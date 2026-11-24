@@ -31,9 +31,9 @@ pub const SOCKS_GRANT_POLICY: u8 = 7;
 /// net.socks5's marker for a grant by box.
 pub const SOCKS_GRANT_BOX: u8 = 8;
 /// net.anon's op for a grant by policy.
-pub const ANON_OP_GRANT_POLICY: u16 = 13;
+pub const ANON_OP_GRANT_POLICY: u16 = 14;
 /// net.anon's op for a grant by box.
-pub const ANON_OP_GRANT_BOX: u16 = 14;
+pub const ANON_OP_GRANT_BOX: u16 = 15;
 /// The answer to a grant made.
 pub const GRANTED: u8 = 0;
 /// The answer a front gives a sender without Network and without a grant,
