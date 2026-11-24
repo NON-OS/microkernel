@@ -54,22 +54,8 @@ impl StdinQueue {
             if !taken {
                 return;
             }
-            self.kept.handed(msg);
             self.bytes -= msg.len();
             self.pending.pop_front();
-        }
-    }
-
-    /// The program wrote: what it was handed is no longer kept.
-    pub fn heard(&mut self) {
-        self.kept.heard();
-    }
-
-    /// A run started again (net_again.rs) is handed its input from the start.
-    pub fn again(&mut self) {
-        for msg in self.kept.take().into_iter().rev() {
-            self.bytes += msg.len();
-            self.pending.push_front(msg);
         }
     }
 }
