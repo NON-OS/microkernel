@@ -44,6 +44,7 @@ pub mod dma;
 pub mod enrol_dev_root;
 pub mod enrol_local_root;
 pub mod errnos;
+pub mod family_fact;
 pub mod futex;
 pub mod hv_backdoor;
 pub mod hv_vmbus;
