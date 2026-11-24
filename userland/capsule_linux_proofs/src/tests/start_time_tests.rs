@@ -14,16 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The `[LINUX-TIME] start` line: every stage in order, `-` for one never
-//! reached, nothing that names a program or a destination; and the marks
-//! sit where the launch passes those stages.
+//! The `[LINUX-TIME] start` line: every stage in order, `-` for one never reached,
+//! nothing naming a program or a destination; the marks sit where the launch passes.
 
 #[path = "../../../capsule_linux/src/linux/start_time/line.rs"]
 mod line;
 
 use line::{line, WORDS};
 
-const MOD: &str = include_str!("../../../capsule_linux/src/linux/start_time/mod.rs");
+const STAGE: &str = include_str!("../../../capsule_linux/src/linux/start_time/stage.rs");
 const START: &str = include_str!("../../../capsule_linux/src/linux/start.rs");
 const START_GUEST: &str = include_str!("../../../capsule_linux/src/linux/start_guest.rs");
 
@@ -40,9 +39,7 @@ fn a_full_run_says_every_stage_in_order() {
 
 #[test]
 fn a_stage_never_reached_is_a_dash_and_a_stop_says_so() {
-    let mut at = [0u64; 10];
-    at[0] = 1;
-    at[1] = 9;
+    let at = [1, 9, 0, 0, 0, 0, 0, 0, 0, 0];
     let said = line(7, &at, 0, 9, "stopped");
     assert!(said.contains(" read 0 prep 8 family - proved - "), "{said}");
     assert!(said.ends_with(" connect - byte - end 9 mapped 0 stopped\n"), "{said}");
@@ -50,13 +47,10 @@ fn a_stage_never_reached_is_a_dash_and_a_stop_says_so() {
 
 #[test]
 fn the_slots_are_the_words_in_order() {
-    let names = [
-        "READ", "PREP", "FAMILY", "PROVED", "LOADED", "RUNNING", "LIBS", "OUT", "CONNECT", "BYTE",
-    ];
-    for (i, name) in names.iter().enumerate() {
-        assert!(MOD.contains(&format!("pub const {name}: usize = {i};")), "{name} is not {i}");
+    for (i, name) in WORDS.iter().map(|w| w.to_uppercase()).enumerate() {
+        assert!(STAGE.contains(&format!("pub const {name}: usize = {i};")), "{name} is not {i}");
     }
-    assert!(MOD.contains(&format!("pub const STAGES: usize = {};", WORDS.len())));
+    assert!(STAGE.contains(&format!("pub const STAGES: usize = {};", WORDS.len())));
 }
 
 #[test]
@@ -77,5 +71,5 @@ fn the_launch_marks_its_stages_where_it_passes_them() {
     let loaded = at(START_GUEST, "start_time::reached(super::start_time::LOADED);");
     assert!(at(START_GUEST, "match prove(path, bytes") < proved && proved < loaded);
     assert!(loaded < at(START_GUEST, "mk_foreign_start("));
-    assert!(START_GUEST.contains("let run = !super::gtk_prep::helping();"), "GTK's tools are not the run");
+    assert!(START_GUEST.contains("let run = !super::gtk_prep::helping();"), "GTK tools");
 }
