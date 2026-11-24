@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::ipc::nonos_inbox::{self, StrictEnqueueError, KERNEL_OWNER};
-use crate::process::caps;
+use crate::ipc::route_gate::route_admits;
 use crate::services::registry::lookup_service;
 
 pub const EACCES: i32 = -13;
@@ -26,7 +26,7 @@ pub const EAGAIN: i32 = -11;
 
 pub fn kernel_check_ipc_permission(caller_pid: u32, target: &str) -> Result<(), i32> {
     let endpoint = lookup_service(target).ok_or(ENOENT)?;
-    if !caps::has(caller_pid, endpoint.caps_required) {
+    if !route_admits(caller_pid, target, &endpoint) {
         return Err(EACCES);
     }
     Ok(())
@@ -43,7 +43,7 @@ pub fn kernel_route_ipc_corr(
     correlation: u64,
 ) -> Result<(), i32> {
     let endpoint = lookup_service(target).ok_or(ENOENT)?;
-    if !caps::has(caller_pid, endpoint.caps_required) {
+    if !route_admits(caller_pid, target, &endpoint) {
         return Err(EACCES);
     }
     // Capsule services route into the owning process inbox. Kernel-owned

@@ -20,10 +20,12 @@
 //   * `nonos_channel`: wire envelope (`IpcMessage`) + MAC-key bootstrap.
 //   * `kernel_ipc`   : router helpers consumed by `syscall::microkernel::ipc`.
 //   * `pipe`         : FIFO used by `process::fd_table`.
+//   * `route_gate`   : the router's capability check, which says a refusal.
 
 pub mod kernel_ipc;
 pub mod nonos_channel;
 pub mod nonos_inbox;
 pub mod pipe;
+mod route_gate;
 
 pub use nonos_channel as channel;
