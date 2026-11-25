@@ -24,6 +24,7 @@ from steps import until
 from .caption import say
 from .dump import dump
 from .plug import unplug
+from .steer import goto
 
 
 def rel(q, dx, dy):
@@ -156,6 +157,14 @@ def run(q, s, out, serial, film=None):
         keys, text, secs = arg.split(":", 2)
         ok = seek(q, serial, [k.split("+") for k in keys.split(",")], text, float(secs))
         print(f"  seek {text!r}: {'reached' if ok else 'NOT REACHED'}", flush=True)
+        if not ok:
+            dump(q, out)
+        return ok
+    elif kind == "goto":
+        point, text, secs = arg.split(":", 2)
+        x, z = (float(v) for v in point.split(","))
+        ok = goto(q, serial, (x, z), text, float(secs))
+        print(f"  goto {text!r}: {'reached' if ok else 'NOT REACHED'}", flush=True)
         if not ok:
             dump(q, out)
         return ok
