@@ -35,7 +35,7 @@ define nonos_catalogue_entry
 "seed_ed25519":$(call nonos_json,$($(1)_KEY_ED_SEED)),"seed_mldsa65":$(call nonos_json,$($(1)_KEY_MLDSA_SEED)),\
 "cert":$(call nonos_json,$($(1)_CERT)),"manifest":$(call nonos_json,$($(1)_MANIFEST)),\
 "trailer":$(call nonos_json,$($(1)_ATTESTATION)),\
-"dev_only":$(if $($(1)_DEV_ONLY),true,false)}
+"dev_only":$(if $($(1)_DEV_ONLY),true,false)$(if $($(1)_TEST_HARNESS),$(_boot_comma)"test_harness":true,)}
 endef
 
 # The development tests (CAPSULE_DEV_ONLY) follow, marked dev_only.
