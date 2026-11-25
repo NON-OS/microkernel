@@ -223,8 +223,9 @@ fn derive_ed25519_public_key(seed: &[u8; 32]) -> [u8; 32] {
 // The enrolled kernel measurement root the pre-jump self-attestation checks
 // against. Every build but a dev one must say what it trusts, so a missing or
 // zero root is a hard build error rather than a silent zero. A dev build may
-// leave it unset: its gate then admits no kernel, and dev mode boots the kernel
-// on signature trust with a warning, as it always has.
+// leave it unset and still compile, but the loader it makes boots nothing: a
+// zero root admits no kernel, and a kernel that does not self-attest is
+// refused in every mode (handle_failed_attestation), signature or not.
 fn generate_kernel_attest_root() {
     let out_dir = env::var("OUT_DIR").expect("OUT_DIR not set");
     let dest = Path::new(&out_dir).join("kernel_attest_root.rs");
