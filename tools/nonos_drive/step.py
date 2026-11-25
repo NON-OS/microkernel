@@ -75,9 +75,14 @@ def seek(q, serial, keys, text, secs):
     """Hold `keys` in short pulses until TEXT shows once more than when the
     step began, or `secs` pass: a walk to a place that does not depend on
     how fast the machine draws its frames."""
-    seen, end = count(serial, text), time.time() + secs
+    seen, end, n = count(serial, text), time.time() + secs, 0
     while time.time() < end:
-        q.key(*keys, hold_ms=200)
+        # QEMU presses a chord's keys in order and lets them go in reverse,
+        # so the first key is held alone at both ends of a pulse and a
+        # diagonal walk drifts its way. Every other pulse is pressed in the
+        # other order, so the drift of one undoes the other's.
+        q.key(*(keys if n % 2 == 0 else keys[::-1]), hold_ms=200)
+        n += 1
         time.sleep(0.25)
         if count(serial, text) > seen:
             return True

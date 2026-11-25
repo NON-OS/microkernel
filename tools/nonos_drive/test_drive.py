@@ -213,6 +213,7 @@ class Seek(unittest.TestCase):
             self.assertTrue(ok, "the line said after the step began counts")
             self.assertEqual(len(q.pulses), 3, "no pulse after the place is reached")
             self.assertEqual(q.pulses[0], (("d", "s"), 200))
+            self.assertEqual(q.pulses[1], (("s", "d"), 200), "the order turns each pulse")
 
     def test_a_place_never_reached_fails_the_step(self):
         with tempfile.TemporaryDirectory() as d:
