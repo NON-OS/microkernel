@@ -76,6 +76,8 @@ SpawnWindow and every capability of the tool started; `log`, `capsules` and
 `receipt` need AttestRead, which the AttestRead versus Network split keeps
 from nsh.front. An escalation is refused, as no second-session launcher
 exists in the guest yet.
+The client sends the terminal's size at login and again whenever it changes
+(`nsh_client/src/connect/resize.rs`), each as a `WINDOW` frame.
 
 ## Ports
 

@@ -19,10 +19,17 @@
 use alloc::vec::Vec;
 use core::time::Duration;
 
+/// Reads the terminal's columns and rows, when it can.
+pub type SizeOf = fn() -> Option<(u16, u16)>;
+
 /// What goes out once the host has let the user in: the terminal's size,
-/// and each escalation grant in turn, the next once the last is answered.
+/// again whenever it changes, and each escalation grant in turn, the next
+/// once the last is answered.
 pub struct Start {
     pub window: Option<(u16, u16)>,
+    /// Reads the terminal's size again, so a resize during the session is
+    /// sent as a new `WINDOW`; None when standard input is not a terminal.
+    pub size: Option<SizeOf>,
     pub escalate: Vec<Vec<u8>>,
     /// How long the host has, from the connection, to admit the login.
     pub handshake: Duration,
