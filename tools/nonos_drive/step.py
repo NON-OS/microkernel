@@ -71,17 +71,20 @@ def after(serial, text, secs):
     return False
 
 
-def seek(q, serial, keys, text, secs):
-    """Hold `keys` in short pulses until TEXT shows once more than when the
-    step began, or `secs` pass: a walk to a place that does not depend on
-    how fast the machine draws its frames."""
+def seek(q, serial, groups, text, secs):
+    """Hold each of `groups` in turn in short pulses until TEXT shows once
+    more than when the step began, or `secs` pass: a walk to a place that
+    does not depend on how fast the machine draws its frames. Single keys
+    taken in turn (d,s) walk between their diagonals evenly; a chord does
+    not quite, as its keys are pressed and let go at different times."""
     seen, end, n = count(serial, text), time.time() + secs, 0
     while time.time() < end:
         # QEMU presses a chord's keys in order and lets them go in reverse,
         # so the first key is held alone at both ends of a pulse and a
         # diagonal walk drifts its way. Every other pulse is pressed in the
         # other order, so the drift of one undoes the other's.
-        q.key(*(keys if n % 2 == 0 else keys[::-1]), hold_ms=200)
+        keys = groups[n % len(groups)]
+        q.key(*(keys if (n // len(groups)) % 2 == 0 else keys[::-1]), hold_ms=200)
         n += 1
         time.sleep(0.25)
         if count(serial, text) > seen:
@@ -136,7 +139,7 @@ def run(q, s, out, serial, film=None):
         time.sleep(int(ms) / 1000 + 0.3)
     elif kind == "seek":
         keys, text, secs = arg.split(":", 2)
-        ok = seek(q, serial, keys.split("+"), text, float(secs))
+        ok = seek(q, serial, [k.split("+") for k in keys.split(",")], text, float(secs))
         print(f"  seek {text!r}: {'reached' if ok else 'NOT REACHED'}", flush=True)
         if not ok:
             dump(q, out)

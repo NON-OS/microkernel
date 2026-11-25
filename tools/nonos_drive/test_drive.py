@@ -223,3 +223,12 @@ class Seek(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()), \
                     unittest.mock.patch.object(step, "dump"):
                 self.assertFalse(step.run(q, "seek:a:[WORLD] near Some(Door):1", Path(d), str(serial)))
+
+    def test_keys_by_commas_are_taken_in_turn(self):
+        with tempfile.TemporaryDirectory() as d:
+            serial = Path(d) / "serial.log"
+            serial.write_text("")
+            q = Walker(serial, arrive=4)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertTrue(step.run(q, "seek:d,s:[WORLD] near Some(Stall):10", Path(d), str(serial)))
+            self.assertEqual([k for k, _ in q.pulses], [("d",), ("s",), ("d",), ("s",)])
