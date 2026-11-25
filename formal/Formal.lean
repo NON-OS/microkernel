@@ -19,3 +19,4 @@ import Formal.Proofs.Table
 import Formal.Proofs.Handlers
 import Formal.Proofs.Lifecycle
 import Formal.Proofs.Revoke
+import Formal.Cap.Headline

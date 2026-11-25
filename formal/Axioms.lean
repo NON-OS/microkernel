@@ -40,3 +40,20 @@ import Formal
 #print axioms Formal.ipc_touches_only_receiver
 #print axioms Formal.revoke_bound
 #print axioms Formal.protected_service_answers_to_init
+
+-- The target capability core (Formal/Cap): a specification, not yet bound to code.
+#print axioms Formal.Cap.inv_reachable
+#print axioms Formal.Cap.capability_integrity
+#print axioms Formal.Cap.derived_within_ancestor
+#print axioms Formal.Cap.derivation_acyclic
+#print axioms Formal.Cap.ceiling_respected
+#print axioms Formal.Cap.class_mask_fixed
+#print axioms Formal.Cap.new_mask_bounded
+#print axioms Formal.Cap.revocation_complete
+#print axioms Formal.Cap.revoke_keeps_source
+#print axioms Formal.Cap.delete_keeps_derivation
+#print axioms Formal.Cap.authority_from_authority
+#print axioms Formal.Cap.fresh_process_named_once
+#print axioms Formal.Cap.exit_unnames
+#print axioms Formal.Cap.revokeExec_spec
+#print axioms Formal.Cap.revoke_enabled
