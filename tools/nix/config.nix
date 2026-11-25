@@ -77,9 +77,12 @@ let
 
   # Lets a machine with no IOMMU in service boot with its devices unconfined,
   # said everywhere; a hardened image must refuse those claims instead.
-  # Lets a standard boot share an isolation group between two vendor drivers
-  # when only a port without ACS joins them; a hardened image refuses.
-  postureFeatures = [ "nonos-dma-unconfined-posture" "nonos-shared-group-posture" ];
+  # Would let a boot share an isolation group between two vendor drivers when
+  # only a port without ACS joins them. Traffic between the two devices never
+  # reaches the IOMMU, so one could read and write the other's registers and
+  # rings: no release image carries it, and the second claim is refused.
+  sharedGroupFeatures = [ "nonos-shared-group-posture" ];
+  postureFeatures = [ "nonos-dma-unconfined-posture" ] ++ sharedGroupFeatures;
 
   # Keeps the kernel's own console lines in memory for the Terminal's `log`
   # (src/sys/serial/tail.rs); a hardened image keeps nothing.
@@ -103,7 +106,7 @@ let
       privacy = "amnesic until the person chooses to install; only a program granted the network capability can open a socket, and the Nym mixnet client is there for those that use it; no capsule can write to the serial console (a development image can); the kernel keeps its own console lines in memory for the Terminal's log; nsh.front listens on TCP 2222 only while the route is Direct, never through Nym or Anyone, and serves no one on a machine with no TPM or no enrolment";
       kernel = [ "microkernel-full-gui" "nonos-server" "nonos-unconfined-storage-only" ];
       loader = "standard";
-      drop = debugFeatures;
+      drop = debugFeatures ++ sharedGroupFeatures;
     };
     server = {
       about = "the standard system with the nsh/1 host: nsh.front serves attested logins on TCP 2222 over the Direct route, and nsh.attest holds the host keys the machine makes at its first boot, sealed to its TPM";
@@ -111,7 +114,7 @@ let
       privacy = "standard, and nsh.front listens on TCP 2222 while the route is Direct, never through Nym or Anyone; it admits only the users the machine's own role table grants, once the client has checked the machine's attestation; with no TPM it serves no one";
       kernel = [ "microkernel-full-gui" "nonos-server" "nonos-unconfined-storage-only" ];
       loader = "standard";
-      drop = debugFeatures;
+      drop = debugFeatures ++ sharedGroupFeatures;
     };
     hardened = {
       about = "the full system with Secure Boot and a TPM required at boot and no serial console for capsules";
@@ -225,6 +228,11 @@ let
     # image a release loader (standard, production) boots may carry them.
     assert lib.assertMsg (!(lib.any (f: builtins.elem f enabled) debugFeatures) || level loader < level "standard")
       "nonos.toml: profile ${c.profile} with loader ${loader} cannot carry ${toString debugFeatures}";
+    # Two devices behind a port without ACS reach each other's registers
+    # without passing the IOMMU: no image a real-hardware loader (standard,
+    # production) boots may let two drivers hold such a pair.
+    assert lib.assertMsg (!(lib.any (f: builtins.elem f enabled) sharedGroupFeatures) || level loader < level "standard")
+      "nonos.toml: profile ${c.profile} with loader ${loader} cannot carry ${toString sharedGroupFeatures}";
     assert lib.assertMsg (builtins.isBool c.dev) "nonos.toml: dev is true or false";
     assert lib.assertMsg (builtins.isInt c.rollback_index && c.rollback_index >= 1) "nonos.toml: rollback_index is an integer from 1";
     assert lib.assertMsg (builtins.isString c.linux_packages && builtins.match "[A-Za-z0-9.-]*(:[0-9]+)?" c.linux_packages != null)

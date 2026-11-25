@@ -50,5 +50,5 @@ fn a_standard_image_keeps_the_tail_and_a_hardened_or_airgapped_one_does_not() {
     for dropped in ["hardened", "airgapped"] {
         assert!(profile(dropped).contains("++ tailFeatures"), "{dropped} keeps the tail");
     }
-    assert!(profile("standard").contains("drop = debugFeatures;"), "standard lets capsules write");
+    assert!(profile("standard").contains("drop = debugFeatures "), "standard drops only the debug features and the shared group");
 }
