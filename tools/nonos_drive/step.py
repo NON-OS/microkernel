@@ -71,6 +71,19 @@ def after(serial, text, secs):
     return False
 
 
+def seek(q, serial, keys, text, secs):
+    """Hold `keys` in short pulses until TEXT shows once more than when the
+    step began, or `secs` pass: a walk to a place that does not depend on
+    how fast the machine draws its frames."""
+    seen, end = count(serial, text), time.time() + secs
+    while time.time() < end:
+        q.key(*keys, hold_ms=200)
+        time.sleep(0.25)
+        if count(serial, text) > seen:
+            return True
+    return False
+
+
 def subtitle(text, film):
     """A `say:` step: the drive's log names it; a drive filmed (`film`, a
     record.Film) draws it from the next frame on and notes when, in the
@@ -116,6 +129,13 @@ def run(q, s, out, serial, film=None):
         keys, _, ms = arg.rpartition(":")
         q.key(*keys.split("+"), hold_ms=int(ms))
         time.sleep(int(ms) / 1000 + 0.3)
+    elif kind == "seek":
+        keys, text, secs = arg.split(":", 2)
+        ok = seek(q, serial, keys.split("+"), text, float(secs))
+        print(f"  seek {text!r}: {'reached' if ok else 'NOT REACHED'}", flush=True)
+        if not ok:
+            dump(q, out)
+        return ok
     elif kind == "type":
         q.type_text(arg)
     elif kind == "move":

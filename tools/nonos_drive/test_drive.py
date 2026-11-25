@@ -186,3 +186,39 @@ class Drag(unittest.TestCase):
         step.run(q, "press:right", Path("."), "s")
         step.run(q, "release:right", Path("."), "s")
         self.assertEqual([e["data"]["button"] for e in q.events], ["right", "right"])
+
+
+class Walker:
+    """Takes key pulses; the `arrive`th one reaches the place, which then
+    says so on the serial log, as the world does."""
+
+    def __init__(self, serial, arrive):
+        self.serial, self.arrive, self.pulses = serial, arrive, []
+
+    def key(self, *keys, hold_ms=0):
+        self.pulses.append((keys, hold_ms))
+        if len(self.pulses) == self.arrive:
+            with self.serial.open("a") as f:
+                f.write("[WORLD] near Some(Stall)\n")
+
+
+class Seek(unittest.TestCase):
+    def test_it_walks_until_the_place_is_reached_and_no_further(self):
+        with tempfile.TemporaryDirectory() as d:
+            serial = Path(d) / "serial.log"
+            serial.write_text("[WORLD] near Some(Stall)\n")
+            q = Walker(serial, arrive=3)
+            with contextlib.redirect_stdout(io.StringIO()):
+                ok = step.run(q, "seek:d+s:[WORLD] near Some(Stall):10", Path(d), str(serial))
+            self.assertTrue(ok, "the line said after the step began counts")
+            self.assertEqual(len(q.pulses), 3, "no pulse after the place is reached")
+            self.assertEqual(q.pulses[0], (("d", "s"), 200))
+
+    def test_a_place_never_reached_fails_the_step(self):
+        with tempfile.TemporaryDirectory() as d:
+            serial = Path(d) / "serial.log"
+            serial.write_text("")
+            q = Walker(serial, arrive=0)
+            with contextlib.redirect_stdout(io.StringIO()), \
+                    unittest.mock.patch.object(step, "dump"):
+                self.assertFalse(step.run(q, "seek:a:[WORLD] near Some(Door):1", Path(d), str(serial)))
