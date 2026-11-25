@@ -24,8 +24,13 @@
 //! runner only, never a production host.
 
 pub mod client;
+pub mod client_tty;
 pub mod serve;
+pub mod served;
 pub mod shell;
+pub mod term;
+pub mod tty_keys;
+pub mod tty_size;
 
 use crate::kit::roles_build::NOW;
 use std::fs::File;

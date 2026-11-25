@@ -19,14 +19,29 @@
 //! that pair with `nshd`'s fixture host. It verifies the host's attestation
 //! before sending any credential; a host that fails is refused. Use it to
 //! watch a genuine remote attested post-quantum handshake succeed.
-//! Usage: `nsh-fixture-client HOST:PORT [shell command ...]`.
+//! Usage: `nsh-fixture-client HOST:PORT [shell command ...]`, or
+//! `nsh-fixture-client --tty HOST:PORT` to type into the session at this
+//! terminal, as with `nsh`.
 
 use nsh_server_proofs::kit::demo::client::run_client;
+use nsh_server_proofs::kit::demo::client_tty::run_tty;
 use std::io::Write;
 use std::net::TcpStream;
 
 fn main() {
-    let mut args = std::env::args().skip(1);
+    let mut args = std::env::args().skip(1).peekable();
+    if args.peek().is_some_and(|a| a == "--tty") {
+        args.next();
+        let target = args.next().unwrap_or_else(|| {
+            eprintln!("usage: nsh-fixture-client --tty HOST:PORT");
+            std::process::exit(2);
+        });
+        let sock = TcpStream::connect(&target).unwrap_or_else(|e| {
+            eprintln!("nsh-fixture-client: connect {target}: {e}");
+            std::process::exit(1);
+        });
+        std::process::exit(run_tty(sock).unwrap_or(255));
+    }
     let target = args.next().unwrap_or_else(|| {
         eprintln!("usage: nsh-fixture-client HOST:PORT [shell command ...]");
         std::process::exit(2);
@@ -38,7 +53,9 @@ fn main() {
         eprintln!("nsh-fixture-client: connect {target}: {e}");
         std::process::exit(1);
     });
-    eprintln!("nsh-fixture-client: dialed {target}; verifying host attestation before any credential");
+    eprintln!(
+        "nsh-fixture-client: dialed {target}; verifying host attestation before any credential"
+    );
     let out = run_client(sock, &[line.as_bytes(), b"exit\n"]);
     if let Some(r) = out.refusal {
         eprintln!("nsh-fixture-client: REFUSED (attestation/policy): {r:?}");

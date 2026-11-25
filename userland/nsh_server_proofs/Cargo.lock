@@ -231,6 +231,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_shell_proofs"
+version = "0.1.0"
+dependencies = [
+ "nonos_hash",
+ "nonos_shell",
+]
+
+[[package]]
 name = "nsh_attest"
 version = "0.1.0"
 dependencies = [
@@ -308,6 +316,7 @@ dependencies = [
  "nonos_ed25519",
  "nonos_hash",
  "nonos_shell",
+ "nonos_shell_proofs",
  "nsh_attest",
  "nsh_client",
  "nsh_crypto",

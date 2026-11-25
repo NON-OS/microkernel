@@ -108,8 +108,7 @@ fn run(net: &mut Net, child: u32, listener: u32, s: &mut Host, away: &mut Away) 
     let mut seq = 1u32;
     while !s.is_over() && clock::now() < deadline {
         newcomers::round(net, listener, away);
-        let mut progressed = false;
-        let mut rand = rng::fill;
+        let (mut progressed, mut rand) = (false, rng::fill);
         match net.recv(child, seq) {
             Recv::Data(d) => {
                 seq = seq.wrapping_add(1).max(1);
@@ -120,6 +119,7 @@ fn run(net: &mut Net, child: u32, listener: u32, s: &mut Host, away: &mut Away) 
             Recv::Gone => break,
         }
         s.tick(clock::now(), &mut rand);
+        shell.tick(s);
         let mut todo = s.events();
         while !todo.is_empty() {
             for e in &todo {

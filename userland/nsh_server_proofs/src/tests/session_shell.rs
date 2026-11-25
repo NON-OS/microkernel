@@ -31,7 +31,7 @@ use nsh_wire::EntryBody;
 
 /// A machine that answers nothing, as a capsule with no grant beyond the
 /// session's would.
-struct Bare;
+pub(super) struct Bare;
 
 impl Host for Bare {
     fn random(&mut self, _: &mut [u8]) -> bool {

@@ -7,6 +7,26 @@
       "seed": true
     },
     {
+      "crate": "userland/nonos_shell_proofs",
+      "target": "edit_decode"
+    },
+    {
+      "crate": "userland/nonos_shell_proofs",
+      "target": "edit_keys"
+    },
+    {
+      "crate": "userland/nonos_shell_proofs",
+      "target": "edit_paste"
+    },
+    {
+      "crate": "userland/nonos_shell_proofs",
+      "target": "edit_line"
+    },
+    {
+      "crate": "userland/nonos_shell_proofs",
+      "target": "term_keys"
+    },
+    {
       "crate": "nonos-attest-path",
       "target": "v3_path"
     },

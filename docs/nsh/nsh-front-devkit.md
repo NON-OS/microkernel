@@ -46,8 +46,17 @@ shared so the format cannot drift). `nsh.attest` only answers the pid the
 kernel bound the `nsh.front` service name to (`src/caller.rs`).
 
 The session shell (`capsule_nsh_front/src/shell.rs`) is the shared NØNOS shell
-(`userland/nonos_shell`), the command language the GUI terminal reads: pipes
-and the filters after `|`, `if`/`for`/`while`, variables, aliases and history.
+behind a terminal (`nonos_shell::term`): the line editor every NØNOS shell types
+into and the command language the GUI terminal reads: pipes and the filters
+after `|`, `if`/`for`/`while`, variables, aliases and history. The client's
+terminal is in raw mode, so every key reaches the editor, which echoes and
+draws it: a two-line prompt, colours as the line is typed, history
+suggestions, Tab completion with a menu, Ctrl-R, commands over several lines.
+`WINDOW` frames size it. A command is recorded once, whole, before its output; the keys that
+made it are drawn, never recorded as commands. Command output reaches the
+terminal with every control character but the line end and tab shown escaped
+(`nonos_shell::term::visible`), so no command, and no name it prints, can send
+the client's terminal an escape.
 `help` (also `commands`) lists every name it runs. Each builtin asks the
 machine only through `nonos_shell::host::Host`, which nsh.front answers from
 its own grant (`capsule_nsh_front/src/shell_host.rs`): randomness, the clocks,

@@ -21,7 +21,9 @@
 //! only ever listen on a trusted, isolated network (e.g. a QEMU/KVM guest or a
 //! lab box). Usage: `nshd [HOST:PORT]` (default 0.0.0.0:2222, or $NSHD_ADDR).
 //! With $NSHD_RECORDS naming a directory, every session's record and its
-//! checkpoints are kept there (`nsh_record_store`).
+//! checkpoints are kept there (`nsh_record_store`). With $NSHD_SHELL=nonos
+//! the session runs the NONOS shell (line editor and shared session) in
+//! place of `/bin/sh`.
 
 use nsh_record_store::Store;
 use nsh_server::{EndReason, Event as S};
@@ -46,6 +48,10 @@ fn main() {
     if let Some(st) = &store {
         eprintln!("nshd: keeping session records in {}", st.dir().display());
     }
+    let nonos = std::env::var("NSHD_SHELL").is_ok_and(|v| v == "nonos");
+    if nonos {
+        eprintln!("nshd: sessions run the NONOS shell");
+    }
     let bound = listener.local_addr().map(|a| a.to_string()).unwrap_or(addr);
     eprintln!("nshd: nsh/1 attested host (fixture kernel) listening on {bound}");
     eprintln!("nshd: suite 1 - X-Wing (X25519+ML-KEM-768) KEX; Ed25519+ML-DSA-65 host signature");
@@ -59,7 +65,7 @@ fn main() {
         };
         let peer = sock.peer_addr().map(|a| a.to_string()).unwrap_or_default();
         eprintln!("nshd: <- {peer} connected; running HOST_PROOF / USER_AUTH handshake");
-        let events = serve_conn(sock, store.as_ref());
+        let events = serve_conn(sock, store.as_ref(), nonos);
         let admitted = events.iter().any(|e| matches!(e, S::Admit(_)));
         let exited = events.iter().any(|e| matches!(e, S::Closed(EndReason::Exit)));
         eprintln!("nshd: -> {peer} admitted={admitted} clean_exit={exited}");

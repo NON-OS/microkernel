@@ -19,7 +19,6 @@ mod anchor;
 mod attest_reply;
 mod challenge;
 mod host_keys;
-mod line;
 mod marks;
 mod net_rule;
 mod no_identity;

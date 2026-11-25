@@ -36,12 +36,12 @@ before it takes the first client.
 | File | What it holds |
 |---|---|
 | `main.rs`, `setup.rs`, `server.rs` | startup, waiting for the two peers, the listener and the accept loop |
-| `session.rs`, `accepted.rs`, `read.rs`, `line.rs` | one connection driven through `nsh_server`, and what each accept, read and input line means |
+| `session.rs`, `accepted.rs`, `read.rs` | one connection driven through `nsh_server`, and what each accept and read means |
 | `newcomers.rs`, `turn_away.rs`, `unready.rs`, `limits.rs` | `BUSY` for newcomers, why the host cannot serve yet, and the time bounds on a connection |
 | `sock.rs`, `net_ask.rs`, `net_rule.rs` | the client of `net.sockets`, and the `nslookup` and `ping` a session may ask for |
 | `attest.rs`, `host.rs`, `relay.rs`, `reply.rs` | the calls relayed to `nsh.attest`: the attestation bridge, the host's keys as this capsule reaches them (never the keys), and the reply checks |
 | `records.rs`, `marks.rs`, `clock.rs` | the machine's records for one connection, the newest role table and revocation list served, and the host clock |
-| `shell.rs`, `shell_host.rs`, `procs.rs` | the shell behind the session, what it may ask of this machine, and the process table for `ps` |
+| `shell.rs`, `shell_host.rs`, `procs.rs` | the shell behind the session (`nonos_shell::term`: the line editor and the shared session), what it may ask of this machine, and the process table for `ps` |
 | `rng.rs`, `refused_said.rs`, `relay_said.rs` | the entropy the server signs with, and the serial lines for a refusal and for a failed relay |
 
 ## Proofs
