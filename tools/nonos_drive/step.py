@@ -112,6 +112,10 @@ def run(q, s, out, serial, film=None):
     elif kind == "key":
         q.key(*arg.split("+"))
         time.sleep(0.3)
+    elif kind == "hold":
+        keys, _, ms = arg.rpartition(":")
+        q.key(*keys.split("+"), hold_ms=int(ms))
+        time.sleep(int(ms) / 1000 + 0.3)
     elif kind == "type":
         q.type_text(arg)
     elif kind == "move":

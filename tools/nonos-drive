@@ -34,6 +34,8 @@ Each step is one of:
     shot:NAME           screenshot to DIR/NAME.png
     key:A+B             press keys together, QEMU qcode names (ret, tab, esc,
                         ctrl, alt, shift, f1, a ...)
+    hold:A+B:MS         press keys together and hold them MS milliseconds:
+                        one key-down, then one key-up, as a held key is
     type:TEXT           type text
     move:DX,DY          move the mouse by DX, DY
     abs:X,Y[,W,H]       move the pointer to pixel X,Y of a W x H screen
