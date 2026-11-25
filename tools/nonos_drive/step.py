@@ -73,10 +73,11 @@ def after(serial, text, secs):
 
 def seek(q, serial, groups, text, secs):
     """Hold each of `groups` in turn in short pulses until TEXT shows once
-    more than when the step began, or `secs` pass: a walk to a place that
-    does not depend on how fast the machine draws its frames. Single keys
-    taken in turn (d,s) walk between their diagonals evenly; a chord does
-    not quite, as its keys are pressed and let go at different times."""
+    more than when the step began and is still the last of its kind, or
+    `secs` pass: a walk to a place that does not depend on how fast the
+    machine draws its frames. Single keys taken in turn (d,s) walk between
+    their diagonals evenly; a chord does not quite, as its keys are pressed
+    and let go at different times."""
     seen, end, n = count(serial, text), time.time() + secs, 0
     while time.time() < end:
         # QEMU presses a chord's keys in order and lets them go in reverse,
@@ -87,9 +88,23 @@ def seek(q, serial, groups, text, secs):
         q.key(*(keys if (n // len(groups)) % 2 == 0 else keys[::-1]), hold_ms=200)
         n += 1
         time.sleep(0.25)
-        if count(serial, text) > seen:
+        # A let-go that reaches the machine late walks on past the place, so
+        # it counts only once the figure is still there after the pulses.
+        now = count(serial, text)
+        if now > seen and stays(serial, text):
             return True
+        seen = now
     return False
+
+
+def stays(serial, text):
+    """The last line of TEXT's kind, after a moment, is still TEXT: a place
+    reached is the last one the figure came near."""
+    time.sleep(1.5)
+    kind = " ".join(text.split()[:2])
+    with open(serial, errors="replace") as f:
+        last = [l for l in f.read().splitlines() if l.startswith(kind)]
+    return bool(last) and text in last[-1]
 
 
 def subtitle(text, film):
