@@ -55,6 +55,7 @@ mod shared;
 mod streams;
 mod table;
 mod unconfined;
+mod unconfined_rule;
 mod unmap;
 mod unreserve;
 mod verdict;
