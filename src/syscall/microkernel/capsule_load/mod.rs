@@ -17,6 +17,7 @@
 mod copy;
 mod errno;
 mod handle;
+pub(crate) mod limits;
 mod request;
 
 pub use handle::sys_capsule_load;

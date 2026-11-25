@@ -60,6 +60,8 @@ pub mod ticket_lock;
 /// The nsh/1 host's gate: the server profile alone, and the split.
 #[path = "nsh_gate/mod.rs"]
 pub mod nsh_gate;
+#[path = "capsule_load_limits/mod.rs"]
+pub mod capsule_load_limits;
 
 /// Each `formal/` invariant held to the Rust it abstracts.
 #[cfg(test)]
