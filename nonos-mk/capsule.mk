@@ -142,6 +142,11 @@ $(CAPSULE_SLUG)_CARGO_FEATURES   := $(_NONOS_CAPSULE_CARGO_FEATURES)
 $(CAPSULE_SLUG)_PREBUILT_BIN     := $(if $(NONOS_CAPSULE_BINS),$(NONOS_CAPSULE_BINS)/$(CAPSULE_SLUG)/$(CAPSULE_BIN_NAME),$(_NONOS_CAPSULE_PREBUILT_BIN))
 $(CAPSULE_SLUG)_KERNEL_MIRROR    := $(CAPSULE_KERNEL_MIRROR)
 $(CAPSULE_SLUG)_DEV_ONLY         := $(strip $(CAPSULE_DEV_ONLY))
+# A capsule whose program is a libtest harness (the std test suite): the
+# binary target is compiled with rustc --test, so libtest's main runs the
+# crate's #[test] functions. Abort-on-panic needs panic-abort-tests, under
+# which libtest runs each test in a child process of its own.
+$(CAPSULE_SLUG)_TEST_HARNESS     := $(strip $(CAPSULE_TEST_HARNESS))
 # Cargo features for the development capsule set alone (the flake's
 # capsules-dev, which only an image that is not a release takes). No make
 # lane builds with them; scripts/check_dev_capsule_set.py holds every release
@@ -210,10 +215,12 @@ $$($(1)_BIN): $$(USERLAND_LIBC) $$($(1)_CAPSULE_MK) \
 	@cd $$($(1)_DIR) && \
 		RUSTUP_TOOLCHAIN=$$(TOOLCHAIN) \
 		$$(if $$($(1)_RUSTFLAGS),RUSTFLAGS="$$($(1)_RUSTFLAGS)",) \
-		$$(CARGO) build --release --target ../$$($(1)_TARGET).json \
+		$$(CARGO) $$(if $$($(1)_TEST_HARNESS),rustc --bin $$($(1)_BIN_NAME),build) \
+		--release --target ../$$($(1)_TARGET).json \
 		$$(if $$($(1)_CARGO_FEATURES),--features $$($(1)_CARGO_FEATURES),) \
 		-Zbuild-std=$$($(1)_BUILD_STD) \
-		$$(if $$($(1)_BUILD_STD_FEAT),-Zbuild-std-features=$$($(1)_BUILD_STD_FEAT),)
+		$$(if $$($(1)_BUILD_STD_FEAT),-Zbuild-std-features=$$($(1)_BUILD_STD_FEAT),) \
+		$$(if $$($(1)_TEST_HARNESS),-- --test -Zpanic-abort-tests,)
 	@touch $$@
 endif
 
@@ -367,6 +374,7 @@ undefine CAPSULE_PREBUILT_BIN
 undefine CAPSULE_KERNEL_MIRROR
 undefine CAPSULE_DEV_ONLY
 undefine CAPSULE_DEV_CARGO_FEATURES
+undefine CAPSULE_TEST_HARNESS
 undefine CAPSULE_NOT_IN_IMAGE
 undefine CAPSULE_EXTRA_DEPS
 undefine CAPSULE_EXTRA_ORDER_DEPS

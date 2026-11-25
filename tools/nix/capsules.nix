@@ -154,10 +154,15 @@ let
         # -Zlocation-detail=none keeps source paths out of panic locations
         #, as the make build does (nonos-mk/capsule.mk).
         export RUSTFLAGS='--cfg curve25519_dalek_backend="serial" -Zlocation-detail=none${lib.optionalString e.needs_rt " -Clink-arg=${rt}/nonos_rt.o"}'
-        cargo build --frozen --release --target ../${userTarget}.json \
+        # A libtest harness capsule (CAPSULE_TEST_HARNESS) compiles its binary
+        # with rustc --test, as nonos-mk/capsule.mk does; the field is absent
+        # from every other row, so their entries are unchanged.
+        cargo ${if e.test_harness or false then "rustc --bin ${e.bin}" else "build"} \
+          --frozen --release --target ../${userTarget}.json \
           ${lib.optionalString (e.cargo_features != "") "--features ${e.cargo_features}"} \
           -Zbuild-std=${e.build_std} \
-          ${lib.optionalString (e.build_std_features != "") "-Zbuild-std-features=${e.build_std_features}"}
+          ${lib.optionalString (e.build_std_features != "") "-Zbuild-std-features=${e.build_std_features}"} \
+          ${lib.optionalString (e.test_harness or false) "-- --test -Zpanic-abort-tests"}
         mkdir -p $out
         cp target/${e.target}/release/${e.bin} $out/${e.bin}
       '';
