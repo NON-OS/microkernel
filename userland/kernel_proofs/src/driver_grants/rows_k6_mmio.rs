@@ -61,3 +61,32 @@ fn a_descriptor_that_overflows_is_refused_not_wrapped() {
     assert_eq!(page_span(u64::MAX - 0xFFF, 1), None, "past the top");
     assert_eq!(page_span(0, u64::MAX), None, "a page count that overflows");
 }
+
+/// The loop `touches` is written as answers as the `.any()` it replaced, on
+/// every request and table drawn from a grid of edges: empty, inverted,
+/// abutting, overlapping, wrapped at the top, and several ranges at once.
+#[test]
+fn the_loop_answers_as_the_any_it_replaced() {
+    fn any(start: u64, end: u64, f: &[(u64, u64)]) -> bool {
+        start < end && f.iter().any(|&(lo, hi)| lo < hi && start < hi && lo < end)
+    }
+    let edges = [0, 1, 0xFFF, 0x1000, 0x1001, 0x2000, 0x3000, u64::MAX - 1, u64::MAX];
+    let mut ranges = Vec::new();
+    for &lo in &edges {
+        for &hi in &edges {
+            ranges.push((lo, hi));
+        }
+    }
+    let tables: Vec<Vec<(u64, u64)>> = core::iter::once(Vec::new())
+        .chain(ranges.iter().map(|&r| alloc::vec![r]))
+        .chain(ranges.windows(3).map(|w| w.to_vec()))
+        .collect();
+    let mut checked = 0u64;
+    for t in &tables {
+        for &(s, e) in &ranges {
+            assert_eq!(touches(s, e, t), any(s, e, t), "[{s:#x}, {e:#x}) against {t:x?}");
+            checked += 1;
+        }
+    }
+    assert!(checked > 10_000);
+}

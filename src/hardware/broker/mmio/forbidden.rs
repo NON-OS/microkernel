@@ -25,9 +25,21 @@
 
 /// Whether the pages `[start, end)` touch any `[lo, hi)` of `forbidden`.
 /// An empty or inverted range touches nothing; a forbidden range with
-/// `hi <= lo` is skipped.
+/// `hi <= lo` is skipped. A plain loop, so the extraction behind
+/// mmio_grant_confined takes it with no closure to model.
 pub(crate) fn touches(start: u64, end: u64, forbidden: &[(u64, u64)]) -> bool {
-    start < end && forbidden.iter().any(|&(lo, hi)| lo < hi && start < hi && lo < end)
+    if start >= end {
+        return false;
+    }
+    let mut i = 0;
+    while i < forbidden.len() {
+        let (lo, hi) = forbidden[i];
+        if lo < hi && start < hi && lo < end {
+            return true;
+        }
+        i += 1;
+    }
+    false
 }
 
 /// EFI memory types that are not RAM: reserved (0), MMIO (11), MMIO port
