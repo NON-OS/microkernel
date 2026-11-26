@@ -19,7 +19,8 @@ check-dark-features: check-nsh-release-refused
 # unless it is the server profile's (nonos-server), and nsh.front refuses to
 # build without nsh.attest (src/lib.rs): each refused check must fail, and
 # fail on that refusal, not on something else first. A server kernel, and a
-# development twin (nonos-production beside nonos-dev-attest) with both
+# development twin (nonos-production beside nonos-dev-attest, marked by
+# nonos-dev-twin) with both
 # capsules, must not hit the refusal.
 NSH_RELEASE_REFUSAL := ship in the server profile alone
 NSH_PAIR_REFUSAL := so it needs nonos-capsule-nsh-attest
@@ -40,12 +41,12 @@ check-nsh-release-refused:
 	  fi; \
 	  echo "check-nsh-release-refused: the nsh capsules allowed in a $$p server kernel"; \
 	done; \
-	$(DARK_CHECK) --no-default-features --features microkernel-core,nonos-production,nonos-dev-attest,$(NSH_PAIR) > nsh-release.log 2>&1; \
+	$(DARK_CHECK) --no-default-features --features microkernel-core,nonos-production,nonos-dev-attest,nonos-dev-twin,$(NSH_PAIR) > nsh-release.log 2>&1; \
 	if grep -q "$(NSH_RELEASE_REFUSAL)" nsh-release.log; then \
 	  echo "check-nsh-release-refused: a development twin refused the nsh capsules"; rm -f nsh-release.log; exit 1; \
 	fi; \
 	echo "check-nsh-release-refused: the nsh capsules allowed in a development twin"; \
-	if $(DARK_CHECK) --no-default-features --features microkernel-core,nonos-production,nonos-dev-attest,nonos-capsule-nsh-front > nsh-release.log 2>&1 \
+	if $(DARK_CHECK) --no-default-features --features microkernel-core,nonos-production,nonos-dev-attest,nonos-dev-twin,nonos-capsule-nsh-front > nsh-release.log 2>&1 \
 	  || ! grep -q "$(NSH_PAIR_REFUSAL)" nsh-release.log; then \
 	  echo "check-nsh-release-refused: nsh.front built without nsh.attest"; rm -f nsh-release.log; exit 1; \
 	fi; \

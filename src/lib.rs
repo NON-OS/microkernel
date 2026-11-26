@@ -47,14 +47,32 @@ compile_error!(
      proof; it is for development images and never part of a production build."
 );
 
+// A production kernel with nonos-dev-attest admits capsules on their path
+// alone. Only the development twin pairs them, and it says so with
+// nonos-dev-twin; any other pairing is a mistake and does not compile
+// (NKA-2026-026).
+#[cfg(all(
+    feature = "nonos-production",
+    feature = "nonos-dev-attest",
+    not(feature = "nonos-dev-twin")
+))]
+compile_error!(
+    "nonos-dev-attest beside nonos-production admits capsules without their STARK \
+     proof; only the development twin pairs them, with nonos-dev-twin."
+);
+
 // The nsh/1 host ships in the server profile alone: a release or production
 // kernel carries the nsh capsules only with nonos-server, which turns on both,
-// and a development twin (nonos-dev-attest) may carry them for its tests.
+// and a development twin (nonos-dev-twin with nonos-dev-attest) may carry them
+// for its tests.
 // Every desktop profile refuses them at compile time.
 #[cfg(all(
     any(
         feature = "nonos-release",
-        all(feature = "nonos-production", not(feature = "nonos-dev-attest"))
+        all(
+            feature = "nonos-production",
+            not(all(feature = "nonos-dev-twin", feature = "nonos-dev-attest"))
+        )
     ),
     not(feature = "nonos-server"),
     any(feature = "nonos-capsule-nsh-front", feature = "nonos-capsule-nsh-attest")

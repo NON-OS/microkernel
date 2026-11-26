@@ -203,10 +203,15 @@ let
       # reads the drivers' lines. It adds none a kernel never had (core).
       drop = (if c.dev then lib.subtractLists debugFeatures p.drop else p.drop)
         ++ lib.optionals (!c.install) installFeatures;
-      features = without drop (p.kernel ++ lib.optional c.smp "nonos-smp" ++ c.features
+      listed = p.kernel ++ lib.optional c.smp "nonos-smp" ++ c.features
         ++ lib.optional (c.dev && !(builtins.elem "nonos-dev-attest" p.kernel)) "nonos-dev-attest"
         ++ lib.optionals (loader == "dev-qemu") marketDevFeatures
-        ++ lib.optional (loader != "dev-qemu") "nonos-release");
+        ++ lib.optional (loader != "dev-qemu") "nonos-release";
+      # A kernel that admits capsules on their path alone says so with the
+      # development twin's marker; beside nonos-production it does not compile
+      # without it (src/lib.rs).
+      features = without drop (listed
+        ++ lib.optional (builtins.elem "nonos-dev-attest" listed) "nonos-dev-twin");
       enabled = closure features;
       missing = builtins.filter (f: !(kernelFeatures ? ${f})) features;
       leaked = builtins.filter (f: builtins.elem f enabled) drop;

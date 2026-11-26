@@ -82,9 +82,11 @@ fn check_against(
  * check above: the context is built here from the ELF about to run, the
  * capabilities about to be granted and the epoch, and the path must fold to
  * the kernel's own root. A capsule whose bytes, capabilities or slot differ is
- * refused exactly as a release refuses it. The feature exists only in images
- * built with the loader's development policy, and never with
- * nonos-production (src/lib.rs).
+ * refused exactly as a release refuses it. The nix build turns the feature on
+ * only with the loader's development policy (tools/nix/config.nix), and
+ * nonos-release refuses it at compile time (src/lib.rs). nonos-production
+ * takes it only beside nonos-dev-twin: the development twin takes this
+ * path, and any other production pairing does not compile.
  */
 #[cfg(feature = "nonos-dev-attest")]
 fn dev_path(

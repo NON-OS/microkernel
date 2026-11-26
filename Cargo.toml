@@ -307,8 +307,10 @@ dbg-ring = []
 # checks in `dealloc_impl` are unaffected either way.
 heap-track = []
 
-# Production posture. Capsule attestation is enforced in every build: a missing
-# or failed STARK proof is fatal at spawn.
+# Production posture. Capsule attestation is enforced: a missing or failed
+# STARK proof is fatal at spawn, unless nonos-dev-attest is on beside it, which
+# compiles only with nonos-dev-twin, the development twin
+# (mk/56-nsh-release.mk, src/lib.rs).
 nonos-production = []
 
 # Pre-iretq audit. The scheduler walks the target CR3 through the
@@ -343,8 +345,17 @@ nonos-fault-proof = []
 # A development image: the gates admit a capsule, the kernel and the loader on
 # their Merkle path alone, with no STARK proof, so a test image is enrolled in
 # seconds. Only the dev profile turns it on, beside the loader's development
-# policy; nonos-production refuses it (src/lib.rs).
+# policy, and tools/nix/config.nix refuses it with any other loader.
+# nonos-release refuses it at compile time (src/lib.rs). nonos-production takes
+# it only beside nonos-dev-twin, so a production kernel that admits capsules on
+# their path says so in its feature list.
 nonos-dev-attest = ["nonos-boot-measure/dev-attest"]
+# The development twin's marker: a kernel with nonos-dev-attest, as every
+# development image has it (tools/nix/config.nix) and the twin built to test
+# the nsh capsules (mk/56-nsh-release.mk). nonos-production beside
+# nonos-dev-attest without it does not compile (src/lib.rs), so the pairing
+# cannot happen by mistake.
+nonos-dev-twin = []
 # the project's development opt-in to unconfined DMA: a device no
 # IOMMU domain confines may still be claimed and handed its physical address.
 # Never in a release: lib.rs refuses it beside nonos-production or
