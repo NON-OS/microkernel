@@ -197,10 +197,12 @@ include userland/capsule_$slug/Capsule.mk
 # Regenerate the kernel registry's generated block from apps.list: one
 # tool_capsule! entry per installed app, between the nonos-app markers.
 # Everything outside the markers (the hand-registered first-party tools and
-# the frame around the list) is kept as it is.
+# the frame around the list) is kept as it is. An app whose line names
+# capabilities (a fifth column, a hex mask) is spawned with those instead of
+# the sandbox set; its Capsule.mk must declare the same.
 regen_registry() {
-  local body="" slug bin sp rp tmp
-  while read -r slug bin sp rp; do
+  local body="" slug bin sp rp caps tmp
+  while read -r slug bin sp rp caps; do
     [ -z "${slug:-}" ] && continue
     body+="        tool_capsule!("$'\n'
     body+="            \"tool.$slug\","$'\n'
@@ -208,7 +210,8 @@ regen_registry() {
     body+="            \"endpoint.tool.$slug.reply\","$'\n'
     body+="            $rp,"$'\n'
     body+="            \"../../../target/upstream-$bin/bin/$bin\","$'\n'
-    body+="            \"$bin\""$'\n'
+    body+="            \"$bin\"${caps:+,}"$'\n'
+    [ -n "${caps:-}" ] && body+="            $caps"$'\n'
     body+="        ),"$'\n'
   done < <(grep -vE '^\s*#|^\s*$' "$APPS")
   if ! grep -q '// nonos-app:begin' "$REGISTRY" || ! grep -q '// nonos-app:end' "$REGISTRY"; then
@@ -231,7 +234,7 @@ regen_registry() {
 regen_tool_apps() {
   local table="$ROOT/userland/capsule_desktop_shell/src/state/tool_apps.rs" body="" slug bin sp rp n=0
   [ -d "$(dirname "$table")" ] || return 0
-  while read -r slug bin sp rp; do
+  while read -r slug bin sp rp _; do
     [ -z "${slug:-}" ] && continue
     body+="    ToolApp { label: b\"$slug\", service: b\"tool.$slug\" },"$'\n'
     n=$((n + 1))
