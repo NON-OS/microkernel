@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/arch/x86_64/abi.rs.
+[package]
+name = "nonos_m_arch_x86_64_abi"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+x86_64 = { version = "0.14", default-features = false, features = ["instructions"] }

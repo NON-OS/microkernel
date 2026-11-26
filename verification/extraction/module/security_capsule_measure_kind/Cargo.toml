@@ -1,0 +1,13 @@
+# NONOS Operating System
+# Extraction root for src/security/capsule_measure/kind.rs.
+[package]
+name = "nonos_m_security_capsule_measure_kind"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+blake3 = { version = "1.5", default-features = false, features = ["pure"] }
+sha3 = { version = "0.10", default-features = false }

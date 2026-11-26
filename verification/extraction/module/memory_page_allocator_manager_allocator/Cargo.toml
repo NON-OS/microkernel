@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/memory/page_allocator/manager/allocator.rs.
+[package]
+name = "nonos_m_memory_page_allocator_manager_allocator"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+x86_64 = { version = "0.14", default-features = false, features = ["instructions"] }

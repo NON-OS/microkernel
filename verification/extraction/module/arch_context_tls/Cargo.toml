@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/arch/context/tls.rs.
+[package]
+name = "nonos_m_arch_context_tls"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

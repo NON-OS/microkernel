@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/hardware/broker/acpi/platform_paths.rs.
+[package]
+name = "nonos_m_hardware_broker_acpi_platform_paths"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex", "lazy", "rwlock"] }

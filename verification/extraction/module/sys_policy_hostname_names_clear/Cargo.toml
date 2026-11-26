@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/sys/policy/hostname/names_clear.rs.
+[package]
+name = "nonos_m_sys_policy_hostname_names_clear"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

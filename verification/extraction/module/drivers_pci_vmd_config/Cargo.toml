@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/drivers/pci/vmd/config.rs.
+[package]
+name = "nonos_m_drivers_pci_vmd_config"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex", "lazy", "rwlock"] }

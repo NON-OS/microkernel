@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/arch/x86_64/acpi/parser/other/dmar_ioapic_source.rs.
+[package]
+name = "nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

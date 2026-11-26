@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/smp/topology/detection/probe_x86_64/plan.rs.
+[package]
+name = "nonos_m_smp_topology_detection_probe_x86_64_plan"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

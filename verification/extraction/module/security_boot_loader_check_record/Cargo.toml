@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/security/boot/loader_check/record.rs.
+[package]
+name = "nonos_m_security_boot_loader_check_record"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

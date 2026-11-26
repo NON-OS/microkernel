@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/memory/mmio/ordering/ops.rs.
+[package]
+name = "nonos_m_memory_mmio_ordering_ops"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

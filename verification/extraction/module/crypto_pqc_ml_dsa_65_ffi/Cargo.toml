@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/crypto/pqc/ml_dsa_65/ffi.rs.
+[package]
+name = "nonos_m_crypto_pqc_ml_dsa_65_ffi"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

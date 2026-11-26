@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/memory/paging/types/permissions/ops.rs.
+[package]
+name = "nonos_m_memory_paging_types_permissions_ops"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

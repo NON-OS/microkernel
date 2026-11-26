@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/hardware/inventory/classify_network.rs.
+[package]
+name = "nonos_m_hardware_inventory_classify_network"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

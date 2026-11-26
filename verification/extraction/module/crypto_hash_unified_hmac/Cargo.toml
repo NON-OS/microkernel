@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/crypto/hash/unified/hmac.rs.
+[package]
+name = "nonos_m_crypto_hash_unified_hmac"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

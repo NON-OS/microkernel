@@ -1,0 +1,13 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+
+#[path = "../../../../../../../../src/arch/aarch64/acpi/le.rs"]
+pub mod le;
+
+#[path = "../../../../../../../../src/arch/aarch64/acpi/pcct_types.rs"]
+pub mod pcct_types;
+
+#[path = "../../../../../../../../src/arch/aarch64/acpi/sdt.rs"]
+pub mod sdt;
+
+#[path = "../../../../../../../../src/arch/aarch64/acpi/spcr_tail.rs"]
+pub mod spcr_tail;

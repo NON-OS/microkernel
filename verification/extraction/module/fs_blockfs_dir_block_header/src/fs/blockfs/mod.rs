@@ -1,0 +1,19 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+
+#[path = "../../../../../../../src/fs/blockfs/dir_block_header.rs"]
+pub mod dir_block_header;
+
+#[path = "../../../../../../../src/fs/blockfs/dir_consts.rs"]
+pub mod dir_consts;
+
+#[path = "../../../../../../../src/fs/blockfs/read_u32.rs"]
+pub mod read_u32;
+
+#[path = "../../../../../../../src/fs/blockfs/read_u64.rs"]
+pub mod read_u64;
+
+#[path = "../../../../../../../src/fs/blockfs/write_u32.rs"]
+pub mod write_u32;
+
+#[path = "../../../../../../../src/fs/blockfs/write_u64.rs"]
+pub mod write_u64;

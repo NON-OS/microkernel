@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/process/foreign/wait/wake_rule.rs.
+[package]
+name = "nonos_m_process_foreign_wait_wake_rule"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
