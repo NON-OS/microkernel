@@ -25,6 +25,7 @@ mod duration;
 mod err;
 mod ipc;
 mod socket;
+mod status;
 mod syscall;
 
 pub(crate) use addr::{endpoint, unspecified, v4_parts};

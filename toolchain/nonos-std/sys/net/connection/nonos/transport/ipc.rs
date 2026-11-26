@@ -21,6 +21,7 @@
 
 use super::consts::{BODY, ERRNO_TIMEDOUT, SK_MAGIC, SK_NAME};
 use super::err::err;
+pub(crate) use super::status::{dns_error, status_error};
 use super::syscall::{sys5, sys6, tag4};
 use crate::io;
 use crate::vec::Vec;
@@ -35,7 +36,8 @@ pub(crate) fn ipc(
 ) -> io::Result<Vec<u8>> {
     match ipc_answer(service, magic, op, body, reply_cap, timeout_ms)? {
         (0, rx) => Ok(rx),
-        _ => Err(err("net op rejected")),
+        (status, _) if service == SK_NAME => Err(status_error(op, status)),
+        (status, _) => Err(dns_error(status)),
     }
 }
 
@@ -119,11 +121,4 @@ pub(crate) fn sk_status(op: u16, body: &[u8], cap: usize, timeout_ms: u64) -> io
         (0, rx) => Ok(Ok(rx)),
         (status, _) => Ok(Err(status)),
     }
-}
-
-// A reply status that was not a retry (sk_status already filtered those):
-// the request itself was refused.
-pub(crate) fn status_error(op: u16, status: u16) -> io::Error {
-    let _ = (op, status);
-    err("net op refused")
 }
