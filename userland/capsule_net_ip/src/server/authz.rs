@@ -42,3 +42,14 @@ pub fn authorized(sender_pid: u32, service: &[u8]) -> bool {
 pub fn admin(sender_pid: u32) -> bool {
     authorized(sender_pid, ADMIN_SERVICE)
 }
+
+/// Whether `sender_pid` may send or take `proto` packets (carry.rs), with
+/// net.tcp's and net.udp's pids as the registry holds them now.
+pub fn carries(sender_pid: u32, proto: Option<u8>) -> bool {
+    let (tcp, udp) = match proto {
+        Some(super::carry::PROTO_TCP) => (owner_pid(b"net.tcp"), None),
+        Some(super::carry::PROTO_UDP) => (None, owner_pid(b"net.udp")),
+        _ => (None, None),
+    };
+    super::carry::may_carry(proto, sender_pid, tcp, udp)
+}
