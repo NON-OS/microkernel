@@ -110,6 +110,13 @@ def sync():
                 (TREE / rel).unlink(missing_ok=True)
 
 
+def in_copy(names):
+    """The names the copy holds. Once the copy has its own trust set, sync
+    leaves the checkout's trust files out, so a trust file new in the
+    checkout is named by tracked() and absent here."""
+    return [rel for rel in names if os.path.lexists(TREE / rel)]
+
+
 def commit():
     """The copy is its own repository, so the seal can stage what it writes and
     the flake can build it, with no history of the real one."""
@@ -119,7 +126,7 @@ def commit():
     sh("git", "add", "-A")
     # What the checkout tracks against its own ignore rules (.cargo/config.toml
     # is one), added by name, so the copy holds exactly the same source.
-    files = "\0".join(tracked()).encode()
+    files = "\0".join(in_copy(tracked())).encode()
     r = subprocess.run(["git", "add", "-f", "--pathspec-from-file=-", "--pathspec-file-nul"],
                        cwd=TREE, input=files)
     if r.returncode != 0:
