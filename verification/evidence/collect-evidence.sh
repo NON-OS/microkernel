@@ -13,9 +13,9 @@
 # mechanically extracted from real MIR by Charon and Aeneas, the Verus and Kani
 # harnesses, and the runnable proof crates, plus the pinned toolchains and the
 # axiom policy. It is deterministic: run twice on the same tree and the bytes
-# match. CI regenerates it and diffs against the committed verification/EVIDENCE.json,
-# so the file in the repo is always an accurate, CI-checked statement of the
-# verification surface. The green Lean, Verus, Kani and extraction jobs are the
+# match. The static-evidence flake check (tools/nix/checks.nix) regenerates it
+# and diffs against the committed verification/evidence/EVIDENCE.json, so a
+# stale file fails the checks. The green Lean, Verus, Kani and extraction jobs are the
 # proof that the surface actually checks; this file is the inventory of it.
 #
 # Run from the repository root.
@@ -132,7 +132,7 @@ jq -Sn \
     axiom_policy: {
       allowed: ["propext", "Classical.choice", "Quot.sound"],
       forbidden: ["sorryAx"],
-      note: "The core corpus under verification/lean depends on at most the three standard axioms, and proof-corpus-root.sh refuses to emit a root otherwise. A sorry would surface as sorryAx and fail CI.",
+      note: "Every theorem AxiomProfile.lean names depends on at most the three standard axioms, read from the bracketed list Lean prints (check_axiom_profile.py), and no source under verification/lean declares an axiom or writes sorry; proof-corpus-root.sh refuses to emit a root otherwise, and the lean workflow fails. AxiomCensus.lean extends the same check to every theorem in the built environment.",
       extraction_tier: {
         introduced_by: "bv_decide",
         axiom_shape: "One generated axiom per theorem, named <theorem>._native.bv_decide.ax_N, whose statement is an equation Std.Tactic.BVDecide.Reflect.verifyBVExpr <expr> <cert> = true. verifyBVExpr is a function, not the axiom; the axiom asserts that evaluating it returned true.",

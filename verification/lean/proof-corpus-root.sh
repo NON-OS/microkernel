@@ -15,7 +15,11 @@
 #     root;
 #   - the pinned lean-toolchain, so the checker version is part of the claim;
 #   - the axiom summary emitted by AxiomProfile, so the root only forms when
-#     every load-bearing theorem depends on Lean's standard axioms alone.
+#     every theorem AxiomProfile names depends on Lean's standard axioms
+#     alone, and no source in the corpus declares an axiom or writes sorry.
+#     AxiomCensus.lean then holds every theorem in the built environment to
+#     the same three axioms; the census gates the root and is not hashed
+#     into it.
 #
 # The build must pass and the axiom profile must be clean (no sorryAx, no axiom
 # outside the standard three) or this script exits non-zero and prints nothing.
@@ -35,19 +39,38 @@ sha_stdin() { $SHA256 | cut -d' ' -f1; }
 # 1. The proofs must actually check.
 lake build >/dev/null 2>&1 || { echo "proof-corpus-root: lake build failed" >&2; exit 1; }
 
-# 2. The axiom profile must be clean: standard axioms only, never sorryAx.
-axioms="$(lake env lean AxiomProfile.lean 2>/dev/null)"
-if printf '%s' "$axioms" | grep -qiE 'sorryAx|sorry'; then
-  echo "proof-corpus-root: AxiomProfile references sorry; refusing to commit" >&2
+# 2. The axiom profile must be clean: every theorem it names has exactly one
+# record, and every axiom in each record's bracketed list is one of the
+# standard three (check_axiom_profile.py). Lean quotes theorem names and not
+# axioms, so reading quoted names alone passed any axiom (NKA-2026-014).
+if ! axioms="$(lake env lean AxiomProfile.lean 2>&1)"; then
+  echo "proof-corpus-root: AxiomProfile did not check" >&2
+  printf '%s\n' "$axioms" >&2
   exit 1
 fi
-# Every axiom line must name only the standard three. Any other axiom is a hole.
-bad="$(printf '%s\n' "$axioms" \
-  | grep -oE "'[^']+'" \
-  | grep -vE "Nonos\.|propext|Classical\.choice|Quot\.sound" || true)"
-if [ -n "$bad" ]; then
-  echo "proof-corpus-root: non-standard axiom in corpus:" >&2
-  printf '%s\n' "$bad" >&2
+if ! printf '%s\n' "$axioms" | python3 check_axiom_profile.py AxiomProfile.lean; then
+  echo "proof-corpus-root: axiom profile not clean; refusing to commit" >&2
+  exit 1
+fi
+# The census covers every theorem in the built environment, not only the ones
+# the profile names; it is a gate and is not hashed into the root.
+declared="$(grep -rhE '^theorem ' Nonos --include='*.lean' | wc -l | tr -d ' ')"
+if ! census="$(lake env lean AxiomCensus.lean 2>&1)" \
+    || ! printf '%s\n' "$census" | python3 check_axiom_profile.py --census "$declared"; then
+  echo "proof-corpus-root: axiom census not clean; refusing to commit" >&2
+  exit 1
+fi
+# The profile covers the theorems it names. An axiom declared, or a sorry
+# written, anywhere in the corpus is refused here as well, whatever the
+# profile names. (`admit` is not searched for: the corpus defines a function
+# of that name, and an `admit` tactic leaves sorryAx, which the closure shows
+# for every profiled theorem.)
+hatches="$(grep -rEn \
+  '\bsorry\b|^[[:space:]]*((private|protected|noncomputable|unsafe|partial)[[:space:]]+)*axiom[[:space:]]' \
+  Nonos.lean Nonos --include='*.lean' | grep -v 'no sorry anywhere' || true)"
+if [ -n "$hatches" ]; then
+  echo "proof-corpus-root: escape hatch in corpus:" >&2
+  printf '%s\n' "$hatches" >&2
   exit 1
 fi
 

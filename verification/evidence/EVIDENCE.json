@@ -15,7 +15,7 @@
     "forbidden": [
       "sorryAx"
     ],
-    "note": "The core corpus under verification/lean depends on at most the three standard axioms, and proof-corpus-root.sh refuses to emit a root otherwise. A sorry would surface as sorryAx and fail CI."
+    "note": "Every theorem AxiomProfile.lean names depends on at most the three standard axioms, read from the bracketed list Lean prints (check_axiom_profile.py), and no source under verification/lean declares an axiom or writes sorry; proof-corpus-root.sh refuses to emit a root otherwise, and the lean workflow fails. AxiomCensus.lean extends the same check to every theorem in the built environment."
   },
   "proof_systems": {
     "kani": {
