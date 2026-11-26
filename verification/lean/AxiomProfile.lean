@@ -357,9 +357,15 @@ import Nonos
 
 -- ELF relocation write size: any supported relocation writes at most 8 bytes,
 -- an unknown type is refused, and an admitted relocation writes only in-segment.
-#print axioms Nonos.ElfReloc.writeSize_le_8
-#print axioms Nonos.ElfReloc.other_unsupported
-#print axioms Nonos.ElfReloc.admitted_no_oob
+#print axioms Nonos.ElfReloc.written_is_aligned_and_covered
+#print axioms Nonos.ElfReloc.misaligned_is_refused
+#print axioms Nonos.ElfReloc.uncovered_is_refused
+#print axioms Nonos.ElfReloc.other_types_write_nothing
+#print axioms Nonos.ElfReloc.aligned_word_in_one_page
+#print axioms Nonos.ElfReloc.crossing_word_is_refused
+#print axioms Nonos.ElfReloc.piece_in_page
+#print axioms Nonos.ElfReloc.piece_nonempty
+#print axioms Nonos.ElfReloc.aligned_word_is_one_piece
 
 -- ELF program-header bounds: an accepted table lies wholly inside the image, so
 -- every header the loader reads is in bounds.

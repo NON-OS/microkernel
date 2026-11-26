@@ -13,11 +13,13 @@ below show a safe access's first and last bytes are in range, every index of a
 safe access lands inside the buffer, shrinking a safe access stays safe, and an
 oversized access is refused, the spatial-safety facts the copy paths rely on.
 
-The kernel's ELF relocator gates each write with the range test in
-`src/elf/reloc/apply/range.rs`, which `in_segment` delegates to. The
-`mechanism_proofs` crate includes that file and proves with Kani that an
-in-range access sits wholly inside the segment with neither end overflowing, so
-this spatial check is proven of the code the loader runs.
+The kernel's ELF loader gates each relocation write with `covers` in
+`src/elf/loader/core/writable.rs`: the write is admitted only when it lies
+wholly inside one writable segment, with its end guarded against overflow. The
+`mechanism_proofs` crate includes that file and proves with Kani that a covered
+access sits wholly inside its segment with neither end overflowing, and tests
+it against this model, so the spatial check is proven of the code the loader
+runs. `Nonos.ElfReloc` adds the alignment and the page split the store makes.
 -/
 
 namespace Nonos.Bounds

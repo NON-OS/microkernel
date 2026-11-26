@@ -53,6 +53,17 @@ axiom core.result.Result.map_err
   core.ops.function.FnOnce O E F) :
   core.result.Result T E → O → Result (core.result.Result T F)
 
+/-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::any]:
+    Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 326:12-329:45
+    Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::any]
+    Visibility: public -/
+@[rust_fun
+  "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::any"]
+axiom core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any
+  {T : Type} {F : Type} (opsfunctionFnMutFTupleSharedATBoolInst :
+  core.ops.function.FnMut F T Bool) :
+  core.slice.iter.Iter T → F → Result (Bool × (core.slice.iter.Iter T))
+
 /-- [nonos_elf::elf::errors::types::state::ElfError]
     Source: 'src/elf/../../../../../src/elf/errors/types/state.rs', lines 18:0-59:1
     Visibility: public -/
@@ -130,6 +141,84 @@ structure elf.types.program.state.ProgramHeader where
   p_filesz : Std.U64
   p_memsz : Std.U64
   p_align : Std.U64
+
+/-- [nonos_elf::elf::loader::core::writable::Range]
+    Source: 'src/elf/loader/core/../../../../../../../src/elf/loader/core/writable.rs', lines 30:0-33:1 -/
+structure elf.loader.core.writable.Range where
+  start : Std.U64
+  «end» : Std.U64
+
+/-- [nonos_elf::elf::loader::core::writable::covers::closure]
+    Source: 'src/elf/loader/core/../../../../../../../src/elf/loader/core/writable.rs', lines 46:22-46:59 -/
+def elf.loader.core.writable.covers.closure := Std.U64 × Std.U64
+
+/-- [nonos_elf::elf::loader::core::writable::covers::{impl core::ops::function::FnMut<(&'_ nonos_elf::elf::loader::core::writable::Range,), bool> for nonos_elf::elf::loader::core::writable::covers::closure<'_0, '_1>}::call_mut]:
+    Source: 'src/elf/loader/core/../../../../../../../src/elf/loader/core/writable.rs', lines 46:22-46:59 -/
+def
+  elf.loader.core.writable.covers.closure.Insts.CoreOpsFunctionFnMutTupleSharedRangeBool.call_mut
+  (c : elf.loader.core.writable.covers.closure)
+  (tupled_args : elf.loader.core.writable.Range) :
+  Result (Bool × elf.loader.core.writable.covers.closure)
+  := do
+  let (i, i1) := c
+  if i >= tupled_args.start
+  then ok (i1 <= tupled_args.«end», c)
+  else ok (false, c)
+
+/-- [nonos_elf::elf::loader::core::writable::covers::{impl core::ops::function::FnOnce<(&'_ nonos_elf::elf::loader::core::writable::Range,), bool> for nonos_elf::elf::loader::core::writable::covers::closure<'_0, '_1>}::call_once]:
+    Source: 'src/elf/loader/core/../../../../../../../src/elf/loader/core/writable.rs', lines 46:22-46:59 -/
+def
+  elf.loader.core.writable.covers.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRangeBool.call_once
+  (c : elf.loader.core.writable.covers.closure)
+  (r : elf.loader.core.writable.Range) :
+  Result Bool
+  := do
+  let (b, _) ←
+    elf.loader.core.writable.covers.closure.Insts.CoreOpsFunctionFnMutTupleSharedRangeBool.call_mut
+      c r
+  ok b
+
+/-- Trait implementation: [nonos_elf::elf::loader::core::writable::covers::{impl core::ops::function::FnOnce<(&'_ nonos_elf::elf::loader::core::writable::Range,), bool> for nonos_elf::elf::loader::core::writable::covers::closure<'_0, '_1>}]
+    Source: 'src/elf/loader/core/../../../../../../../src/elf/loader/core/writable.rs', lines 46:22-46:59 -/
+@[reducible]
+def
+  elf.loader.core.writable.covers.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRangeBool
+  : core.ops.function.FnOnce elf.loader.core.writable.covers.closure
+  elf.loader.core.writable.Range Bool := {
+  call_once :=
+    elf.loader.core.writable.covers.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRangeBool.call_once
+}
+
+/-- Trait implementation: [nonos_elf::elf::loader::core::writable::covers::{impl core::ops::function::FnMut<(&'_ nonos_elf::elf::loader::core::writable::Range,), bool> for nonos_elf::elf::loader::core::writable::covers::closure<'_0, '_1>}]
+    Source: 'src/elf/loader/core/../../../../../../../src/elf/loader/core/writable.rs', lines 46:22-46:59 -/
+@[reducible]
+def
+  elf.loader.core.writable.covers.closure.Insts.CoreOpsFunctionFnMutTupleSharedRangeBool
+  : core.ops.function.FnMut elf.loader.core.writable.covers.closure
+  elf.loader.core.writable.Range Bool := {
+  FnOnceInst :=
+    elf.loader.core.writable.covers.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRangeBool
+  call_mut :=
+    elf.loader.core.writable.covers.closure.Insts.CoreOpsFunctionFnMutTupleSharedRangeBool.call_mut
+}
+
+/-- [nonos_elf::elf::loader::core::writable::covers]:
+    Source: 'src/elf/loader/core/../../../../../../../src/elf/loader/core/writable.rs', lines 42:0-47:1 -/
+def elf.loader.core.writable.covers
+  (ranges : Slice elf.loader.core.writable.Range) (offset : Std.U64)
+  (len : Std.U64) :
+  Result Bool
+  := do
+  let o ← lift (U64.checked_add offset len)
+  match o with
+  | none => ok false
+  | some end1 =>
+    let i ← core.slice.Slice.iter ranges
+    let (b, _) ←
+      core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any
+        elf.loader.core.writable.covers.closure.Insts.CoreOpsFunctionFnMutTupleSharedRangeBool
+        i (offset, end1)
+    ok b
 
 /-- [nonos_elf::elf::loader::core::parse_header::bounds::program_header_bounds::closure]
     Source: 'src/elf/loader/core/parse_header/../../../../../../../../src/elf/loader/core/parse_header/bounds.rs', lines 23:48-23:87 -/
@@ -218,47 +307,5 @@ def elf.loader.core.parse_header.bounds.program_header_bounds
     core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
       (Std.Usize × Std.Usize × Std.Usize) (core.convert.FromSame
       elf.errors.types.state.ElfError) residual
-
-/-- [nonos_elf::elf::reloc::apply::range::in_range]:
-    Source: 'src/elf/reloc/apply/../../../../../../../src/elf/reloc/apply/range.rs', lines 25:0-30:1 -/
-def elf.reloc.apply.range.in_range
-  (addr : Std.U64) (size : Std.U64) (start : Std.U64) (seg_size : Std.U64) :
-  Result Bool
-  := do
-  let o ← lift (U64.checked_add start seg_size)
-  let o1 ← lift (U64.checked_add addr size)
-  match o with
-  | none => ok false
-  | some end1 =>
-    match o1 with
-    | none => ok false
-    | some addr_end =>
-      if addr >= start
-      then ok (addr_end <= end1)
-      else ok false
-
-/-- [nonos_elf::elf::reloc::utils::supported::is_supported]:
-    Source: 'src/elf/reloc/utils/../../../../../../../src/elf/reloc/utils/supported.rs', lines 19:0-39:1
-    Visibility: public -/
-def elf.reloc.utils.supported.is_supported
-  (reloc_type : Std.U32) : Result Bool := do
-  match reloc_type with
-  | 0#uscalar => ok true
-  | 1#uscalar => ok true
-  | 2#uscalar => ok true
-  | 3#uscalar => ok true
-  | 4#uscalar => ok true
-  | 6#uscalar => ok true
-  | 7#uscalar => ok true
-  | 8#uscalar => ok true
-  | 9#uscalar => ok true
-  | 10#uscalar => ok true
-  | 11#uscalar => ok true
-  | 12#uscalar => ok true
-  | 13#uscalar => ok true
-  | 14#uscalar => ok true
-  | 15#uscalar => ok true
-  | 37#uscalar => ok true
-  | _ => ok false
 
 end nonos_elf

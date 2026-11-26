@@ -176,8 +176,7 @@
       "generated": "Elf.lean",
       "starts": [
         "nonos_elf::elf::loader::core::parse_header::bounds::program_header_bounds",
-        "nonos_elf::elf::reloc::apply::range::in_range",
-        "nonos_elf::elf::reloc::utils::supported::is_supported"
+        "nonos_elf::elf::loader::core::writable::covers"
       ]
     },
     {
@@ -760,19 +759,6 @@
         "nonos_x_nonos_inbox_stats::inboxstats_record_enqueue",
         "nonos_x_nonos_inbox_stats::inboxstats_record_dequeue",
         "nonos_x_nonos_inbox_stats::inboxstats_record_dropped"
-      ]
-    },
-    {
-      "name": "core_section",
-      "crate": "nonos_x_core_section",
-      "dir": "verification/extraction/sweep/core_section",
-      "lean": "CoreSection",
-      "generated": "CoreSection.lean",
-      "starts": [
-        "nonos_x_core_section::parsedsection_is_alloc",
-        "nonos_x_core_section::parsedsection_is_symtab",
-        "nonos_x_core_section::parsedsection_is_strtab",
-        "nonos_x_core_section::parsedsection_is_rela"
       ]
     },
     {
@@ -1390,16 +1376,6 @@
       ]
     },
     {
-      "name": "registry_version",
-      "crate": "nonos_x_registry_version",
-      "dir": "verification/extraction/sweep/registry_version",
-      "lean": "RegistryVersion",
-      "generated": "RegistryVersion.lean",
-      "starts": [
-        "nonos_x_registry_version::libraryversion_new"
-      ]
-    },
-    {
       "name": "types_device_id",
       "crate": "nonos_x_types_device_id",
       "dir": "verification/extraction/sweep/types_device_id",
@@ -1641,16 +1617,6 @@
       "generated": "TypesSnapshot.lean",
       "starts": [
         "nonos_x_types_snapshot::dmastatssnapshot_new"
-      ]
-    },
-    {
-      "name": "apply_range",
-      "crate": "nonos_x_apply_range",
-      "dir": "verification/extraction/sweep/apply_range",
-      "lean": "ApplyRange",
-      "generated": "ApplyRange.lean",
-      "starts": [
-        "nonos_x_apply_range::in_range"
       ]
     },
     {
@@ -2090,55 +2056,6 @@
         "nonos_x_paging_types_permissions_flags::pagepermissions_remove",
         "nonos_x_paging_types_permissions_flags::pagepermissions_insert",
         "nonos_x_paging_types_permissions_flags::pagepermissions_is_wx_violation"
-      ]
-    },
-    {
-      "name": "elf_dynlink_info_state",
-      "crate": "nonos_x_elf_dynlink_info_state",
-      "dir": "verification/extraction/tree/elf_dynlink_info_state",
-      "lean": "ElfDynlinkInfoState",
-      "generated": "ElfDynlinkInfoState.lean",
-      "starts": [
-        "nonos_x_elf_dynlink_info_state::dynlinkinfo_new"
-      ]
-    },
-    {
-      "name": "elf_loader_image_dynamic",
-      "crate": "nonos_x_elf_loader_image_dynamic",
-      "dir": "verification/extraction/tree/elf_loader_image_dynamic",
-      "lean": "ElfLoaderImageDynamic",
-      "generated": "ElfLoaderImageDynamic.lean",
-      "starts": [
-        "nonos_x_elf_loader_image_dynamic::dynamicinfo_new",
-        "nonos_x_elf_loader_image_dynamic::dynamicinfo_needs_relocation",
-        "nonos_x_elf_loader_image_dynamic::dynamicinfo_needs_linking",
-        "nonos_x_elf_loader_image_dynamic::dynamicinfo_rela_count",
-        "nonos_x_elf_loader_image_dynamic::dynamicinfo_plt_rela_count"
-      ]
-    },
-    {
-      "name": "elf_stack_layout_layout_info",
-      "crate": "nonos_x_elf_stack_layout_layout_info",
-      "dir": "verification/extraction/tree/elf_stack_layout_layout_info",
-      "lean": "ElfStackLayoutLayoutInfo",
-      "generated": "ElfStackLayoutLayoutInfo.lean",
-      "starts": [
-        "nonos_x_elf_stack_layout_layout_info::stacklayout_stack_size",
-        "nonos_x_elf_stack_layout_layout_info::stacklayout_used_size",
-        "nonos_x_elf_stack_layout_layout_info::stacklayout_available_size"
-      ]
-    },
-    {
-      "name": "elf_symbol_resolver_resolved",
-      "crate": "nonos_x_elf_symbol_resolver_resolved",
-      "dir": "verification/extraction/tree/elf_symbol_resolver_resolved",
-      "lean": "ElfSymbolResolverResolved",
-      "generated": "ElfSymbolResolverResolved.lean",
-      "starts": [
-        "nonos_x_elf_symbol_resolver_resolved::resolvedsymbol_is_function",
-        "nonos_x_elf_symbol_resolver_resolved::resolvedsymbol_is_object",
-        "nonos_x_elf_symbol_resolver_resolved::resolvedsymbol_is_global",
-        "nonos_x_elf_symbol_resolver_resolved::resolvedsymbol_is_weak"
       ]
     },
     {
