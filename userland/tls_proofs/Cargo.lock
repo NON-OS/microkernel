@@ -789,9 +789,13 @@ dependencies = [
  "chacha20poly1305",
  "hmac",
  "p256",
+ "p384",
+ "rsa",
+ "sha1",
  "sha2",
  "tls_proofs_route_shim",
  "tls_proofs_shim",
+ "x25519-dalek",
 ]
 
 [[package]]

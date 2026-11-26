@@ -20,6 +20,10 @@
       "target": "tls_record"
     },
     {
+      "crate": "userland/tls_proofs",
+      "target": "tls_inproc_verify"
+    },
+    {
       "crate": "userland/kernel_proofs",
       "target": "elf_header"
     },

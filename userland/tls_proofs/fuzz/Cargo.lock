@@ -844,7 +844,13 @@ name = "tls_proofs-fuzz"
 version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
+ "p256",
+ "p384",
+ "rsa",
+ "sha1",
+ "sha2",
  "tls_proofs",
+ "x25519-dalek",
 ]
 
 [[package]]

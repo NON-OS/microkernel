@@ -63,7 +63,15 @@ fn a_whole_verified_handshake_costs_one_kernel_round_trip() {
     let done = state.verify(b"", 0, false).expect("verifies");
     assert!(crate::handshake_state::reply(done, &request()).is_ok());
     let c = nonos_libc::counts();
-    assert_eq!((c.kernel_round_trips, c.x25519), (1, 1), "the X25519 agreement alone");
-    assert_eq!(c.rsa, 1, "the CertificateVerify signature");
+    #[cfg(not(feature = "inproc-crypto"))]
+    {
+        assert_eq!((c.kernel_round_trips, c.x25519), (1, 1), "the X25519 agreement alone");
+        assert_eq!(c.rsa, 1, "the CertificateVerify signature");
+    }
+    #[cfg(feature = "inproc-crypto")]
+    {
+        // Agreement and signature both ran in the caller: nothing reached the pool.
+        assert_eq!((c.kernel_round_trips, c.x25519, c.rsa), (0, 0, 0));
+    }
     assert_eq!((c.p256, c.p384, c.sha384, c.other_ipc), (0, 0, 0, 0));
 }

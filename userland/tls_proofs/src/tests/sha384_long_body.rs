@@ -29,7 +29,10 @@ fn a_p384_signature_over_a_long_body_verifies() {
     nonos_libc::reset();
     assert_eq!(verify_link(P384_MANY_NAMES, spki), Ok(true));
     let c = nonos_libc::counts();
+    #[cfg(not(feature = "inproc-crypto"))]
     assert_eq!((c.p384, c.sha384), (1, 0), "hashed here, signature checked by the pool");
+    #[cfg(feature = "inproc-crypto")]
+    assert_eq!((c.p384, c.sha384), (0, 0), "hashed and checked here");
 }
 
 #[test]

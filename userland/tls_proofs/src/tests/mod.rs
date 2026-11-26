@@ -39,6 +39,8 @@ mod chain_names_forged;
 mod wallet_names;
 mod chain_validity;
 mod crypto_requests;
+#[cfg(feature = "inproc-crypto")]
+mod crypto_inproc;
 mod crypto_wait;
 mod der_build;
 mod fake_server;
