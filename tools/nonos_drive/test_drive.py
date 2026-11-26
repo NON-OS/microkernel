@@ -234,10 +234,10 @@ class Seek(unittest.TestCase):
             self.assertEqual([k for k, _ in q.pulses], [("d",), ("s",), ("d",), ("s",)])
 
 
-class Ground:
-    """A figure on the ground: each pulse walks it as the world would and
-    logs where it is; within reach of (8.2, 5.4) it is near the lectern.
-    A wall at z 5.0 stops it, as the house does."""
+class Street:
+    """A figure on the street: each pulse runs it as the world would and
+    logs where it is; within reach of x 470 it is at the almanac. The
+    city's west end, x 14, stops it."""
 
     def __init__(self, serial, at):
         self.serial, self.at, self.pulses = serial, at, []
@@ -245,28 +245,34 @@ class Ground:
     def key(self, *keys, hold_ms=0):
         from nonos_drive.steer import KEYS, SPEED
         self.pulses.append(keys[0])
-        dx, dz = KEYS[keys[0]]
-        step = SPEED * hold_ms / 1000 / 2 ** 0.5
-        x, z = self.at[0] + dx * step, max(5.0, self.at[1] + dz * step)
-        self.at = (x, z)
-        near = "Some(Book)" if (x - 8.2) ** 2 + (z - 5.4) ** 2 < 1.4 ** 2 else "None"
+        x = max(14.0, self.at + KEYS[keys[0]][0] * SPEED * hold_ms / 1000)
+        self.at = x
+        near = "Some(Book)" if abs(x - 470.0) < 22.0 else "None"
         with self.serial.open("a") as f:
-            f.write(f"[WORLD] near {near} at x {x:.1f}, z {z:.1f}\n")
+            f.write(f"[WORLD] near {near} at x {x:.1f}, z 0.0\n")
 
 
 class Goto(unittest.TestCase):
-    def test_it_steers_to_the_place_from_where_the_figure_is(self):
+    def run_from(self, x):
         with tempfile.TemporaryDirectory() as d:
             serial = Path(d) / "serial.log"
-            serial.write_text("[WORLD] keys held 0000 at x 3.0, z 8.0\n")
-            q = Ground(serial, (3.0, 8.0))
+            serial.write_text(f"[WORLD] keys held 0000 at x {x:.1f}, z 0.0\n")
+            q = Street(serial, x)
             with contextlib.redirect_stdout(io.StringIO()):
-                ok = step.run(q, "goto:8.2,5.4:[WORLD] near Some(Book):20", Path(d), str(serial))
-            self.assertTrue(ok)
-            self.assertIn("d", q.pulses, "east and north is screen right")
+                ok = step.run(q, "goto:470,0:[WORLD] near Some(Book):30", Path(d), str(serial))
+            return ok, q.pulses
+
+    def test_it_runs_east_to_a_place_from_where_the_figure_is(self):
+        ok, pulses = self.run_from(112.0)
+        self.assertTrue(ok)
+        self.assertEqual(set(pulses), {"d"}, "east is the right key")
+
+    def test_it_runs_west_to_a_place_past_it(self):
+        ok, pulses = self.run_from(700.0)
+        self.assertTrue(ok)
+        self.assertEqual(set(pulses), {"a"}, "west is the left key")
 
     def test_the_way_left_picks_the_key(self):
         from nonos_drive.steer import ranked
-        self.assertEqual(ranked(1.0, -1.0)[0], "d")
-        self.assertEqual(ranked(-1.0, 1.0)[0], "a")
-        self.assertEqual(ranked(0.0, -1.0)[:2], ["d", "w"])
+        self.assertEqual(ranked(10.0, 0.0)[0], "d")
+        self.assertEqual(ranked(-10.0, 0.0)[0], "a")

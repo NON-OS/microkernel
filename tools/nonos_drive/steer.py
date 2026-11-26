@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""A `goto:` step: walk the Terminal's figure to a point on the ground by
+"""A `goto:` step: run the Terminal's figure to a point on its street by
 the position the world logs with every key, not by keys chosen up front.
 On a busy guest a key's let-go can come seconds late, so a route of fixed
 pulses ends somewhere else each run; steering from where the figure is
@@ -24,14 +24,14 @@ import math
 import re
 import time
 
-# The ground direction of each walking key: screen right is (1, -1), screen
-# up (-1, -1), as nonos_scene's `Renderer::walk` maps them.
-KEYS = {"d": (1.0, -1.0), "w": (-1.0, -1.0), "a": (-1.0, 1.0), "s": (1.0, 1.0)}
+# The street direction of each running key, x and z: the street runs east
+# and west and has no depth, so z is always 0 (nonos_scene's `Renderer::walk`).
+KEYS = {"d": (1.0, 0.0), "a": (-1.0, 0.0)}
 
 AT = re.compile(r"^\[WORLD\] .* at x (-?\d+\.\d+), z (-?\d+\.\d+)$")
 
-# Walking speed in world units a second (nonos_scene's actor::SPEED).
-SPEED = 2.4
+# Running speed in the street's pixels a second (nonos_scene's hero::SPEED).
+SPEED = 64.0
 
 
 def where(serial):
@@ -59,8 +59,7 @@ def goto(q, serial, target, text, secs):
     """Pulse the key that heads most toward `target` until the last place
     the figure came near is TEXT and it is still there a moment later, or
     `secs` pass. A pulse is shorter as the way left shrinks, and a figure
-    that a pulse did not move tries the next best key, to slide off what
-    stands in its way."""
+    that a pulse did not move tries the other key."""
     end, stuck, was = time.time() + secs, 0, None
     while time.time() < end:
         at = where(serial)
