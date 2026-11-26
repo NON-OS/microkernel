@@ -149,3 +149,35 @@ fn encoded_response_headers_decode_back_to_the_request_fields() {
         assert_eq!(back.payload_len, payload_len);
     }
 }
+
+/// Random runs of descriptors through one ring, as a hostile part writes
+/// them back: a frame goes up only when its descriptor has EOP, no errors,
+/// a length that fits, and does not end a frame whose earlier pieces had no
+/// EOP. Checked against a model that tracks the pieces (ledger H-13).
+#[test]
+fn a_run_of_hostile_descriptors_never_hands_up_a_piece_or_a_tail() {
+    for seed in 1..2_000u64 {
+        let mut s = seed;
+        let mut ring = [RxDesc::default(); RX_DESC_COUNT];
+        let mut rx = rx_ring(&mut ring);
+        let mut in_frame = false;
+        for _ in 0..(3 * RX_DESC_COUNT) {
+            let at = rx.head as usize;
+            let r = xorshift(&mut s);
+            let status = RX_STATUS_DD | if r & 3 == 0 { 0 } else { RX_STATUS_EOP };
+            let errors = if (r >> 2) & 15 == 0 { 1 } else { 0 };
+            let length = match (r >> 6) & 3 {
+                0 => 0,
+                1 => (r >> 8) as u16,
+                _ => 14 + ((r >> 8) % 1500) as u16,
+            };
+            ring[at] = RxDesc { length, status, errors, ..RxDesc::default() };
+            let (_, len) = rx.consume().expect("a written-back descriptor");
+            let eop = status & RX_STATUS_EOP != 0;
+            let whole = eop && !in_frame && errors == 0 && length != 0
+                && length as usize <= MAX_ETHERNET_FRAME;
+            assert_eq!(len, if whole { length } else { 0 }, "seed {seed}");
+            in_frame = !eop;
+        }
+    }
+}
