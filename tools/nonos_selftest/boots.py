@@ -22,14 +22,43 @@ throwaway keys it makes there (guard.py holds every boot to that)."""
 
 import collections
 import os
+import re
 
 TREE = "target/dev/tree"
 DEV_IMAGE = f"{TREE}/target/release/selftest-dev/nonos.img"
 
 # log: its serial log's absolute path. until: patterns that, once all are in
 # the log, end the boot after `settle` seconds; with none the command ends by
-# itself. cwd: where it runs. env: what it adds to the environment.
-Boot = collections.namedtuple("Boot", "name cmd log until settle cwd env")
+# itself. cwd: where it runs. env: what it adds to the environment. fail: the
+# log so far to why the boot cannot show its patterns any more, or None.
+Boot = collections.namedtuple("Boot", "name cmd log until settle cwd env fail", defaults=(None,))
+
+START = re.compile(r"\[ATTACK-START\] capsule pid (\d+)")
+DONE = "[ATTACK-DONE] capsule"
+PANIC = re.compile(r"KERNEL PANIC|\[PANIC")
+
+
+def attack_cut_short(body):
+    """Why the capsule boot can no longer reach [ATTACK-FAULT], or None. The
+    kernel ending the attack capsule itself ([CAP-KILL] for its pid) before
+    [ATTACK-DONE] means every attempt after that one never runs: since
+    kill-on-deny, a gated call the capsule's manifest does not declare ends it
+    instead of returning EPERM. A kernel panic ends every boot."""
+    if PANIC.search(body):
+        return "the kernel panicked; see the serial log"
+    started = START.search(body)
+    if not started:
+        return None
+    pid = started.group(1)
+    kill = re.search(rf"\[CAP-KILL\] pid={pid} [^\n]*syscall=(\w+)", body[started.end():])
+    if not kill:
+        return None
+    done = body.find(DONE, started.end())
+    if done != -1 and done < started.end() + kill.start():
+        return None
+    return (f"the kernel ended the attack capsule (pid {pid}) at {kill.group(1)}, before "
+            f"[ATTACK-DONE]: kill-on-deny ends it at its first gated attempt, so the "
+            f"attempts after it never run and [ATTACK-FAULT] never comes")
 
 
 def in_copy(root):
@@ -45,7 +74,7 @@ def capsule(root, out, iommu):
     log = os.path.join(out, "capsule.log")
     cmd = ["nix", "run", ".#qemu", "--", "--image", os.path.join(root, DEV_IMAGE), "--fresh",
            "--headless", "--smp", "1", "--serial", log, *(["--lane", "iommu=intel"] if iommu else [])]
-    return Boot("capsule", cmd, log, [r"\[ATTACK-FAULT\]"], 30, root, {})
+    return Boot("capsule", cmd, log, [r"\[ATTACK-FAULT\]"], 30, root, {}, attack_cut_short)
 
 
 def attest(root, out):

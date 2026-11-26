@@ -17,7 +17,8 @@
 
 """One boot, bounded. The command runs in a process group of its own, so the
 whole of it (make, nix, QEMU) is stopped at once: when every pattern it waits
-for is in its log and `settle` seconds have passed, or at the bound."""
+for is in its log and `settle` seconds have passed, when `fail` finds in the
+log a reason the boot can no longer show them, or at the bound."""
 
 import os
 import re
@@ -55,8 +56,10 @@ def stop(proc, grace=10):
             pass
 
 
-def run(cmd, log, until, settle, bound, cwd=None, env=None):
-    """How the boot ended: "exited N", "seen", or "bound"."""
+def run(cmd, log, until, settle, bound, cwd=None, env=None, fail=None):
+    """How the boot ended: "exited N", "seen", "failed: why", or "bound".
+    `fail` takes the log so far and returns why the boot cannot finish, or
+    None; the boot is stopped the moment it says so, never left to the bound."""
     pending = [re.compile(p) for p in until]
     proc = subprocess.Popen(cmd, cwd=cwd, env={**os.environ, **(env or {})}, start_new_session=True)
     deadline, seen_at = time.monotonic() + bound, None
@@ -66,8 +69,11 @@ def run(cmd, log, until, settle, bound, cwd=None, env=None):
             if rc is not None:
                 return f"exited {rc}"
             now = time.monotonic()
+            body = text(log) if (fail or (seen_at is None and pending)) else ""
+            why = fail(body) if fail else None
+            if why:
+                return f"failed: {why}"
             if seen_at is None and pending:
-                body = text(log)
                 pending = [p for p in pending if not p.search(body)]
                 if not pending:
                     seen_at = now

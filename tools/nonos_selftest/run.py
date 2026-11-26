@@ -27,9 +27,9 @@ from . import watch
 RAN = ("seen", "exited 0", "planned")
 
 
-def start(name, cmd, log, until, settle, bound, cwd=None, env=None):
+def start(name, cmd, log, until, settle, bound, cwd=None, env=None, fail=None):
     try:
-        return watch.run(cmd, log, until, settle, bound, cwd, env)
+        return watch.run(cmd, log, until, settle, bound, cwd, env, fail)
     except OSError as e:
         return f"cannot start {e.filename or cmd[0]}: {e.strerror}"
 
@@ -50,7 +50,7 @@ def boot(b, bound, dry):
     if os.path.exists(b.log):
         os.remove(b.log)
     os.makedirs(os.path.dirname(b.log), exist_ok=True)
-    return start(b.name, b.cmd, b.log, b.until, b.settle, bound, b.cwd, b.env)
+    return start(b.name, b.cmd, b.log, b.until, b.settle, bound, b.cwd, b.env, b.fail)
 
 
 def verdict(results, check_rc):

@@ -27,7 +27,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-from nonos_selftest import watch  # noqa: E402
+from nonos_selftest import boots, watch  # noqa: E402
 
 watch.POLL = 0.05
 
@@ -69,6 +69,43 @@ class Watch(unittest.TestCase):
     def test_a_command_that_ends_says_how(self):
         self.assertEqual(watch.run(script("raise SystemExit(3)"), self.log, [], 0, 10), "exited 3")
         self.assertEqual(watch.run(script("pass"), self.log, ["x"], 0, 10), "exited 0")
+
+    def test_a_boot_that_cannot_finish_is_stopped_at_once_with_why(self):
+        body = (f"import time; open({self.log!r},'w').write('[ATTACK-START] capsule pid 9\\n"
+                f"[CAP-KILL] pid=9 capsule=test.attack syscall=MkMmioMap(0x1) allowlist=manifest:0x119\\n');"
+                "time.sleep(60)")
+        t = time.monotonic()
+        how = watch.run(script(body), self.log, [r"\[ATTACK-FAULT\]"], 0, 30, fail=boots.attack_cut_short)
+        self.assertTrue(how.startswith("failed: the kernel ended the attack capsule (pid 9) at MkMmioMap"), how)
+        self.assertLess(time.monotonic() - t, 10, "not left to the bound")
+
+
+class AttackCutShort(unittest.TestCase):
+    START = "[ATTACK-START] capsule pid 12\n"
+
+    def test_its_own_kill_before_done_is_the_reason(self):
+        log = self.START + "[ATTACK] cap-escape refused: x\n[CAP-KILL] pid=12 capsule=test.attack syscall=MkMmioMap(0x9) allowlist=manifest:0x119\n"
+        self.assertIn("MkMmioMap", boots.attack_cut_short(log))
+
+    def test_another_pids_kill_is_not(self):
+        log = self.START + "[CAP-KILL] pid=7 capsule=app.x syscall=MkMmioMap(0x9) allowlist=manifest:0x1\n"
+        self.assertIsNone(boots.attack_cut_short(log))
+
+    def test_a_kill_after_done_is_not(self):
+        log = self.START + "[ATTACK-DONE] capsule\n[CAP-KILL] pid=12 capsule=test.attack syscall=MkKill(0x3) allowlist=manifest:0x119\n"
+        self.assertIsNone(boots.attack_cut_short(log))
+
+    def test_a_pid_that_only_starts_the_same_is_not_confused(self):
+        log = self.START + "[CAP-KILL] pid=123 capsule=app.y syscall=MkMmioMap(0x9) allowlist=manifest:0x1\n"
+        self.assertIsNone(boots.attack_cut_short(log))
+
+    def test_nothing_yet_and_a_clean_run_are_not(self):
+        self.assertIsNone(boots.attack_cut_short(""))
+        self.assertIsNone(boots.attack_cut_short(self.START + "[ATTACK-DONE] capsule\n[ATTACK-FAULT] pid 12 writes address 0x0\n"))
+
+    def test_a_panic_ends_every_boot(self):
+        self.assertIn("panicked", boots.attack_cut_short("[PANIC] at src/x.rs\n"))
+        self.assertIn("panicked", boots.attack_cut_short("KERNEL PANIC\n"))
 
 
 if __name__ == "__main__":
