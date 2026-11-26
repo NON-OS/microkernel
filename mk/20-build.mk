@@ -497,6 +497,19 @@ $(UPSTREAM_TOKIO_SMOKE_BIN): $(NONOS_RT_OBJ) $(NONOS_STD_PAL_STAMP) \
 .PHONY: nonos-mk-upstream-tokio-smoke
 nonos-mk-upstream-tokio-smoke: $(UPSTREAM_TOKIO_SMOKE_BIN)
 
+# The Go toolchain with the NONOS port (GOOS=nonos, GOARCH=amd64): the
+# go1.27.4 release source with userland/nonos_go/patches applied, built by
+# the Go on PATH or GOROOT_BOOTSTRAP. Programs for NONOS build with
+# GOOS=nonos GOARCH=amd64 $(GO_NONOS) build.
+GO_NONOS_DIR := $(TARGET_DIR)/nonos_go
+GO_NONOS     := $(GO_NONOS_DIR)/go/bin/go
+$(GO_NONOS): userland/nonos_go/build.sh $(wildcard userland/nonos_go/patches/*.patch)
+	@echo "Building Go 1.27.4 with the NONOS port..."
+	@bash userland/nonos_go/build.sh $(abspath $(GO_NONOS_DIR))
+
+.PHONY: nonos-mk-go
+nonos-mk-go: $(GO_NONOS)
+
 # Installed crates.io command-line tools, cross-compiled unmodified for
 # x86_64-nonos from the byte-identical source vendored under upstream-src (cargo
 # only honors [patch] for path builds, so shimmed crates must build with --path).

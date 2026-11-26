@@ -191,6 +191,30 @@ let
     sha256 = "f77b8032dc584527975f34aa5a897d0ef5a785573fda778771a614ff9da501d9";
   };
 
+  # The Go toolchain with the NONOS port (userland/nonos_go): the go1.27.4
+  # release source, its sha256 as go.dev/dl publishes it, with the port's
+  # patches, bootstrapped by nixpkgs' Go 1.26. It builds programs for
+  # GOOS=nonos GOARCH=amd64 as static PIE capsules.
+  goSrcTarball = pkgs.fetchurl {
+    url = "https://go.dev/dl/go1.27.4.src.tar.gz";
+    sha256 = "73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099";
+  };
+  goNonos = pkgs.stdenvNoCC.mkDerivation {
+    name = "nonos-go-1.27.4";
+    src = src.paths [ "userland/nonos_go" ];
+    nativeBuildInputs = [ pkgs.go_1_26 pkgs.gnupatch pkgs.gawk ];
+    dontConfigure = true;
+    buildPhase = ''
+      export HOME=$TMPDIR
+      GOROOT_BOOTSTRAP=${pkgs.go_1_26}/share/go GO_SRC_TARBALL=${goSrcTarball} \
+        bash userland/nonos_go/build.sh $TMPDIR/nonos_go
+    '';
+    installPhase = ''
+      cp -r $TMPDIR/nonos_go/go $out
+    '';
+    dontFixup = true;
+  };
+
   upstreamTool =
     { tool, dir, lock, features ? "", rdrand ? false }:
     build {
@@ -337,6 +361,6 @@ let
   withDev = builtins.filter (e: devFeatures ? ${e.slug}) catalogue;
 in
 {
-  inherit catalogue rustStd mkRustStd rt upstream bySlug;
+  inherit catalogue rustStd mkRustStd rt upstream bySlug goNonos;
   bySlugDev = bySlug // lib.listToAttrs (map (e: lib.nameValuePair e.slug (compiled (devOf e))) withDev);
 }
