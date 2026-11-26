@@ -19,7 +19,15 @@
 #     alone, and no source in the corpus declares an axiom or writes sorry.
 #     AxiomCensus.lean then holds every theorem in the built environment to
 #     the same three axioms; the census gates the root and is not hashed
-#     into it.
+#     into it;
+#   - every source file under verification/extraction and formal/ (path +
+#     sha256), build output aside. The level-1 bindings rest on the extraction
+#     tier (REFINEMENT.md): its crates mount the kernel source, its Lean is
+#     what Charon and Aeneas produce from them, and its refinement theorems
+#     import formal/, the whole-system model. A change there changes the
+#     root. This script hashes those trees; it does not build them. The
+#     extraction's own gate is the verify workflow (regen.py for drift, lake
+#     build, stated_axioms.py), which needs Mathlib and the Aeneas library.
 #
 # The build must pass and the axiom profile must be clean (no sorryAx, no axiom
 # outside the standard three) or this script exits non-zero and prints nothing.
@@ -86,13 +94,21 @@ trap 'rm -f "$manifest"' EXIT
   done < <(find Nonos -name '*.lean' | LC_ALL=C sort)
   # The axiom profile output, hashed, folds the proven-clean fact into the root.
   printf 'axioms %s\n' "$(printf '%s' "$axioms" | sha_stdin)"
+  # What the bindings rest on, by path from verification/lean, without build output
+  # (.lake, cargo's target, Charon's .llbc, Python caches).
+  while IFS= read -r f; do
+    printf '%s %s\n' "$f" "$(sha "$f")"
+  done < <(find ../extraction ../../formal \( -name .lake -o -name target -o -name __pycache__ \) \
+             -prune -o -type f ! -name '*.llbc' -print | LC_ALL=C sort)
 } > "$manifest"
 
 root="$(sha "$manifest")"
 count="$(grep -rhc '^theorem ' Nonos/*.lean Nonos/Stark/*.lean | awk '{s+=$1} END{print s}')"
 modules="$(find Nonos -name '*.lean' | wc -l | tr -d ' ')"
+bound="$(grep -c '^\.\./' "$manifest")"
 
 echo "proof-corpus-root: $root"
 echo "  modules:  $modules"
 echo "  theorems: $count"
+echo "  extraction and formal files: $bound"
 echo "  toolchain: $(cat lean-toolchain)"

@@ -8,7 +8,7 @@
     "extraction_tier": {
       "axiom_shape": "One generated axiom per theorem, named <theorem>._native.bv_decide.ax_N, whose statement is an equation Std.Tactic.BVDecide.Reflect.verifyBVExpr <expr> <cert> = true. verifyBVExpr is a function, not the axiom; the axiom asserts that evaluating it returned true.",
       "introduced_by": "bv_decide",
-      "scope": "verification/extraction only, never the core corpus and never the release root",
+      "scope": "verification/extraction only, never the core corpus. The release root hashes the extraction sources (proof-corpus-root.sh) but forms only behind the core corpus axiom gate, which admits none of these axioms.",
       "theorems_carrying_it": 11,
       "what_it_trusts": "That the LRAT certificate checker, run as compiled code rather than in the Lean kernel, answered correctly. The SAT solver itself is not trusted, because its certificate is checked. This is the same class of trust as native_decide."
     },
@@ -19,16 +19,16 @@
   },
   "proof_systems": {
     "kani": {
-      "harnesses": 115
+      "harnesses": 116
     },
     "lean_extraction": {
       "bv_decide_calls": 10,
       "bv_decide_theorems": 11,
       "counts": {
-        "extracted": 1174,
-        "proven": 1174,
-        "substantive": 533,
-        "trivial": 641,
+        "extracted": 1154,
+        "proven": 1154,
+        "substantive": 527,
+        "trivial": 627,
         "unproven": 0
       },
       "description": "Functions lowered from real Rust MIR by Charon and translated to Lean by Aeneas. Counted three ways, because they are not equally proven: substantive carries a property about behaviour, trivial carries only the theorem that its generated wrapper is the method it forwards to, and unproven carries nothing.",
@@ -79,8 +79,7 @@
         "nonos_ed_field::ed25519_ct_eq_32",
         "nonos_ed_field::shared_ct_eq_32",
         "nonos_elf::elf::loader::core::parse_header::bounds::program_header_bounds",
-        "nonos_elf::elf::reloc::apply::range::in_range",
-        "nonos_elf::elf::reloc::utils::supported::is_supported",
+        "nonos_elf::elf::loader::core::writable::covers",
         "nonos_iommu::agaw_context_aw",
         "nonos_iommu::agaw_page_table_levels",
         "nonos_iommu::arch::x86_64::iommu::regs::cap::agaw::preferred_levels",
@@ -282,7 +281,6 @@
         "nonos_x_apic_plan::x2apic_icr",
         "nonos_x_apic_timer_mode::calibrate_timer",
         "nonos_x_apic_timer_mode::divider_to_code",
-        "nonos_x_apply_range::in_range",
         "nonos_x_arch_aarch64_fpu_slot::fpsimdslot_zeroed",
         "nonos_x_arch_riscv64_fpu_slot::fpslot_zeroed",
         "nonos_x_arch_x86_64_cpu_identification_types::cpuid_new",
@@ -436,10 +434,6 @@
         "nonos_x_context_types::processcontext_new",
         "nonos_x_contract_args::syscallargs_arg",
         "nonos_x_core_scale::ticks_to_ms",
-        "nonos_x_core_section::parsedsection_is_alloc",
-        "nonos_x_core_section::parsedsection_is_rela",
-        "nonos_x_core_section::parsedsection_is_strtab",
-        "nonos_x_core_section::parsedsection_is_symtab",
         "nonos_x_cpu_cache_assoc::decode_l2_assoc",
         "nonos_x_cpu_msr_stats::increment_reads",
         "nonos_x_cpu_msr_stats::increment_writes",
@@ -514,19 +508,6 @@
         "nonos_x_drivers_security_pci::build_config_address",
         "nonos_x_drivers_security_pci::is_config_write_allowed",
         "nonos_x_drivers_security_pci::is_sensitive_config_read",
-        "nonos_x_elf_dynlink_info_state::dynlinkinfo_new",
-        "nonos_x_elf_loader_image_dynamic::dynamicinfo_needs_linking",
-        "nonos_x_elf_loader_image_dynamic::dynamicinfo_needs_relocation",
-        "nonos_x_elf_loader_image_dynamic::dynamicinfo_new",
-        "nonos_x_elf_loader_image_dynamic::dynamicinfo_plt_rela_count",
-        "nonos_x_elf_loader_image_dynamic::dynamicinfo_rela_count",
-        "nonos_x_elf_stack_layout_layout_info::stacklayout_available_size",
-        "nonos_x_elf_stack_layout_layout_info::stacklayout_stack_size",
-        "nonos_x_elf_stack_layout_layout_info::stacklayout_used_size",
-        "nonos_x_elf_symbol_resolver_resolved::resolvedsymbol_is_function",
-        "nonos_x_elf_symbol_resolver_resolved::resolvedsymbol_is_global",
-        "nonos_x_elf_symbol_resolver_resolved::resolvedsymbol_is_object",
-        "nonos_x_elf_symbol_resolver_resolved::resolvedsymbol_is_weak",
         "nonos_x_encode_attrs::attrs",
         "nonos_x_encode_attrs::cbaser",
         "nonos_x_encode_attrs::coherent",
@@ -925,7 +906,6 @@
         "nonos_x_region_types_stats::regionstats_total_memory",
         "nonos_x_registers_plic::plic_base",
         "nonos_x_registers_plic::plic_new",
-        "nonos_x_registry_version::libraryversion_new",
         "nonos_x_resource_limits::has_at_least",
         "nonos_x_resource_nonce_compose::compose",
         "nonos_x_riscv64_boot_hart_id_store::store",
@@ -1330,10 +1310,6 @@
           "sha256": "81f526bf635a7ba739784e4919d2fe793f3fc8600961aac75813d18742aea1cd"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/ApplyRange.lean",
-          "sha256": "448969604284fac8bef42ad1c724c33c2489a3e9a30091f527c77d87c32d428d"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/ArchAarch64FpuSlot.lean",
           "sha256": "017f783320cebc453838a8665c2cd24eec4386b33096c4b98b72ccfafbb24d34"
         },
@@ -1622,10 +1598,6 @@
           "sha256": "8b2264dcd88d1467e46dfdd518213256cb1e4849041c074fee067bd2147c23a6"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/CoreSection.lean",
-          "sha256": "a1e2015514cda8d342f4667c68c9d846bfb1ca9fa8c627b8493fd4107b459aee"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/CpuCacheAssoc.lean",
           "sha256": "f5d3a0eeabeb95f93925e4c125c4b0c863ffaf93160a9e609b9a467124cd673d"
         },
@@ -1751,23 +1723,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/Elf.lean",
-          "sha256": "000aeffdabc1318190f5ebaef942f935cfa2ca92a3aa517fdfbb3d13db74c987"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ElfDynlinkInfoState.lean",
-          "sha256": "253d68aaddc8a2accc0036c02e6adb247fcba1df2b41ed3a8d941881d951a0ae"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ElfLoaderImageDynamic.lean",
-          "sha256": "0ac05edc82c2be3a829cf7e6ed3ec8ae7f8f93e7410e045b65505d995fa5ad53"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ElfStackLayoutLayoutInfo.lean",
-          "sha256": "32cd329a9b639d42f2d831d070de226f1dd1a18df4857ee239e7c62c458dbb78"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ElfSymbolResolverResolved.lean",
-          "sha256": "601814947cb85dd0d5d2aee619a6ff4ff5df6968ef533cf677403eac4daafac5"
+          "sha256": "f6ff56e604ee9f08dcaa2fa61539dc4187a3311d2c31737238478d57ef10e614"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/EncodeAttrs.lean",
@@ -2354,10 +2310,6 @@
           "sha256": "59f146b25c54af7b8125bbe16559718219eb37e6d097528ff6e93def6aa7101b"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/RegistryVersion.lean",
-          "sha256": "0fec1890309201631b1fdc2cc28bce2894bf420a930a8679744959d7d051a587"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/ResourceLimits.lean",
           "sha256": "07894ceb9cbf282999f1fa925dcb71330f916063dee3e23a9a8605e6bef4745a"
         },
@@ -2784,11 +2736,11 @@
       ]
     },
     "lean_specification": {
-      "axiom_profiled_theorems": 651,
+      "axiom_profiled_theorems": 657,
       "mathlib": false,
       "modules": 201,
       "sorry_count": 0,
-      "theorems": 1604,
+      "theorems": 1610,
       "toolchain": "leanprover/lean4:v4.15.0"
     },
     "runnable": {

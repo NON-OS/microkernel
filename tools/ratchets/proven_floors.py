@@ -25,11 +25,19 @@
 # and it went with them (979 to 978). The PAC key and capability page crates
 # (nonos_x_pac_key, nonos_x_cap_pages) were retired with their one extracted
 # function each, packey_new and best_leaf_level, when the code they mirrored was
-# removed from the kernel (1176 to 1174).
-FLOOR = 1174
+# removed from the kernel (1176 to 1174). Deleting the ELF loader's dead
+# trees (dynlink, embedded, reloc, stack, symbol and eleven more, with the
+# loader's own unused load, dynamic and section paths) retired the bindings of
+# 21 functions with them: in_range and is_supported from the elf crate, and the
+# whole apply_range, core_section, elf_dynlink_info_state,
+# elf_loader_image_dynamic, elf_stack_layout_layout_info,
+# elf_symbol_resolver_resolved and registry_version crates. The elf crate now
+# extracts the loader's live relocation bound, covers, in their place, one
+# function proven (1174 - 21 + 1 = 1154; substantive 533 - 7 + 1 = 527).
+FLOOR = 1154
 GAP_CEILING = 0
 # Functions carrying a property beyond "this wrapper is its method". That
 # wrapper theorem is real, and it is what ties a manifest entry to the method a
 # theorem talks about, but on its own it says nothing about behaviour. Counting
 # the two together would be the inflation this file exists to stop.
-SUBSTANTIVE_FLOOR = 533
+SUBSTANTIVE_FLOOR = 527

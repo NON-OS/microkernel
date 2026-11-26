@@ -138,7 +138,7 @@ jq -Sn \
         axiom_shape: "One generated axiom per theorem, named <theorem>._native.bv_decide.ax_N, whose statement is an equation Std.Tactic.BVDecide.Reflect.verifyBVExpr <expr> <cert> = true. verifyBVExpr is a function, not the axiom; the axiom asserts that evaluating it returned true.",
         what_it_trusts: "That the LRAT certificate checker, run as compiled code rather than in the Lean kernel, answered correctly. The SAT solver itself is not trusted, because its certificate is checked. This is the same class of trust as native_decide.",
         theorems_carrying_it: $sat_theorems_note,
-        scope: "verification/extraction only, never the core corpus and never the release root"
+        scope: "verification/extraction only, never the core corpus. The release root hashes the extraction sources (proof-corpus-root.sh) but forms only behind the core corpus axiom gate, which admits none of these axioms."
       }
     },
     proof_systems: {
