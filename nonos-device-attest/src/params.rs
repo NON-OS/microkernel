@@ -38,10 +38,16 @@ pub const MASK_COLUMNS: usize = 2;
 
 /*
  * The point this statement is proven at: the v2 transcript's shape A, set by
- * the STARK project on 2026-09-30. 80.8 provable bits on the query phase, with
- * the DEEP and fold rounds above that because this trace is smaller than the
- * pool's. The old 64/1/16 point was 65.8 provable and never ships. A proof's
- * header carries these, and the verifier refuses any other point.
+ * the STARK project on 2026-09-30. Its documents give 80.8 provable bits on
+ * the query phase, pricing a fresh query draw at the full 2^28 grind. The
+ * grind is chained in chunks and the query positions are drawn after the last
+ * nonce, so a prover keeps the earlier nonces and redoes only the last chunk,
+ * 2^25 work, for each fresh draw: about 77.8 bits on the query phase
+ * (NKA-2026-016, in the STARKs repository this crate takes its prover and
+ * verifier from; not re-derived here). The DEEP and fold rounds sit above
+ * that because this trace is smaller than the pool's. The old 64/1/16 point
+ * was 65.8 provable by the same documents and never ships. A proof's header
+ * carries these, and the verifier refuses any other point.
  */
 pub const N_QUERIES: usize = 19;
 pub const GRIND_BITS: u32 = 28;
