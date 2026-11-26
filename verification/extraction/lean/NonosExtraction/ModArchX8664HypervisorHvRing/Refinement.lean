@@ -10,6 +10,21 @@ set_option maxHeartbeats 400000
 open nonos_m_arch_x86_64_hypervisor_hv_ring
 namespace NonosExtraction.ModArchX8664HypervisorHvRingRefinement
 
+/-- `new` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_hypervisor_hv_ring_Ring_new_never_fails  :
+    arch.x86_64.hypervisor.hv.ring.Ring.new ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.hypervisor.hv.ring.Ring.new; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.hypervisor.hv.ring.Ring.new, lift])
+  | no_sorry (unfold arch.x86_64.hypervisor.hv.ring.Ring.new; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.hypervisor.hv.ring.Ring.new; simp_all)
+  | no_sorry (unfold arch.x86_64.hypervisor.hv.ring.Ring.new; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.hypervisor.hv.ring.Ring.new; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.hypervisor.hv.ring.Ring.new; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `full` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -25,5 +40,22 @@ theorem arch_x86_64_hypervisor_hv_ring_Ring_full_never_fails (self : arch.x86_64
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold arch.x86_64.hypervisor.hv.ring.Ring.full; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_hypervisor_hv_ring_Ring_Insts_CoreDefaultDefault_default_never_fails  :
+    arch.x86_64.hypervisor.hv.ring.Ring.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.hypervisor.hv.ring.Ring.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.hypervisor.hv.ring.Ring.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold arch.x86_64.hypervisor.hv.ring.Ring.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.hypervisor.hv.ring.Ring.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold arch.x86_64.hypervisor.hv.ring.Ring.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.hypervisor.hv.ring.Ring.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.hypervisor.hv.ring.Ring.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+#print axioms NonosExtraction.ModArchX8664HypervisorHvRingRefinement.arch_x86_64_hypervisor_hv_ring_Ring_new_never_fails
 #print axioms NonosExtraction.ModArchX8664HypervisorHvRingRefinement.arch_x86_64_hypervisor_hv_ring_Ring_full_never_fails
+#print axioms NonosExtraction.ModArchX8664HypervisorHvRingRefinement.arch_x86_64_hypervisor_hv_ring_Ring_Insts_CoreDefaultDefault_default_never_fails
 end NonosExtraction.ModArchX8664HypervisorHvRingRefinement

@@ -85,9 +85,25 @@ theorem sys_clock_civil_time_CivilTime_Insts_CoreCmpEq_assert_fields_are_eq_neve
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold sys.clock.civil.time.CivilTime.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem sys_clock_civil_time_CivilTime_Insts_CoreDefaultDefault_default_never_fails  :
+    sys.clock.civil.time.CivilTime.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold sys.clock.civil.time.CivilTime.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [sys.clock.civil.time.CivilTime.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold sys.clock.civil.time.CivilTime.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold sys.clock.civil.time.CivilTime.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold sys.clock.civil.time.CivilTime.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold sys.clock.civil.time.CivilTime.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold sys.clock.civil.time.CivilTime.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModSysClockCivilTimeRefinement.sys_clock_civil_days_is_leap_year_never_fails
 #print axioms NonosExtraction.ModSysClockCivilTimeRefinement.sys_clock_civil_days_days_in_year_never_fails
 #print axioms NonosExtraction.ModSysClockCivilTimeRefinement.sys_clock_civil_time_CivilTime_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModSysClockCivilTimeRefinement.sys_clock_civil_time_CivilTime_Insts_CoreCmpPartialEqCivilTime_eq_never_fails
 #print axioms NonosExtraction.ModSysClockCivilTimeRefinement.sys_clock_civil_time_CivilTime_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModSysClockCivilTimeRefinement.sys_clock_civil_time_CivilTime_Insts_CoreDefaultDefault_default_never_fails
 end NonosExtraction.ModSysClockCivilTimeRefinement

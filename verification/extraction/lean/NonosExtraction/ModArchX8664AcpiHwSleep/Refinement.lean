@@ -26,6 +26,22 @@ theorem arch_x86_64_acpi_hw_fadt_decode_FadtInfo_is_hw_reduced_never_fails (self
   | no_sorry (unfold arch.x86_64.acpi.hw.fadt_decode.FadtInfo.is_hw_reduced; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold arch.x86_64.acpi.hw.fadt_decode.FadtInfo.is_hw_reduced; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.hw.gas.Gas.is_accessible.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `empty` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_hw_gas_Gas_empty_never_fails  :
+    arch.x86_64.acpi.hw.gas.Gas.empty ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.empty; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.hw.gas.Gas.empty, lift])
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.empty; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.empty; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.empty; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.empty; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.empty; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.empty; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.hw.gas.Gas.is_accessible.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 /-- `is_present` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -181,6 +197,22 @@ theorem arch_x86_64_acpi_hw_sleep_SleepError_Insts_CoreCmpEq_assert_fields_are_e
   | no_sorry (unfold arch.x86_64.acpi.hw.sleep.SleepError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold arch.x86_64.acpi.hw.sleep.SleepError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.hw.gas.Gas.is_accessible.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `pm1_halves` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_hw_sleep_pm1_halves_never_fails (evt : arch.x86_64.acpi.hw.gas.Gas) :
+    arch.x86_64.acpi.hw.sleep.pm1_halves evt ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.hw.sleep.pm1_halves; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.hw.sleep.pm1_halves, lift])
+  | no_sorry (unfold arch.x86_64.acpi.hw.sleep.pm1_halves; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.hw.sleep.pm1_halves; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.hw.sleep.pm1_halves; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.hw.sleep.pm1_halves; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.hw.sleep.pm1_halves; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.acpi.hw.sleep.pm1_halves; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.hw.gas.Gas.is_accessible.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 /-- `pm1_control_values` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -214,6 +246,7 @@ theorem arch_x86_64_acpi_hw_sleep_sleep_control_value_never_fails (types : arch.
   | no_sorry (unfold arch.x86_64.acpi.hw.sleep.sleep_control_value; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.hw.gas.Gas.is_accessible.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModArchX8664AcpiHwSleepRefinement.arch_x86_64_acpi_hw_fadt_decode_FadtInfo_is_hw_reduced_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiHwSleepRefinement.arch_x86_64_acpi_hw_gas_Gas_empty_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiHwSleepRefinement.arch_x86_64_acpi_hw_gas_Gas_is_present_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiHwSleepRefinement.arch_x86_64_acpi_hw_gas_Gas_at_offset_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiHwSleepRefinement.arch_x86_64_acpi_hw_gas_Gas_access_bits_loop0_never_fails
@@ -225,6 +258,7 @@ theorem arch_x86_64_acpi_hw_sleep_sleep_control_value_never_fails (types : arch.
 #print axioms NonosExtraction.ModArchX8664AcpiHwSleepRefinement.arch_x86_64_acpi_hw_sleep_SleepError_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiHwSleepRefinement.arch_x86_64_acpi_hw_sleep_SleepError_Insts_CoreCmpPartialEqSleepError_eq_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiHwSleepRefinement.arch_x86_64_acpi_hw_sleep_SleepError_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiHwSleepRefinement.arch_x86_64_acpi_hw_sleep_pm1_halves_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiHwSleepRefinement.arch_x86_64_acpi_hw_sleep_pm1_control_values_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiHwSleepRefinement.arch_x86_64_acpi_hw_sleep_sleep_control_value_never_fails
 end NonosExtraction.ModArchX8664AcpiHwSleepRefinement

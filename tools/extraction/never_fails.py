@@ -137,7 +137,7 @@ def candidates(text, source):
                 loop = tuple(x.strip() for x in tm.group(3).split(','))
             else:
                 continue
-        m = re.match(r'(.*?)\s:\s*(Result\b.*)$', rest.strip(), re.S)
+        m = re.match(r'(.*?)(?:^|\s):\s*(Result\b.*)$', rest.strip(), re.S)
         if not m:
             continue  # a constant or a type, not a function
         groups = binders(m.group(1))

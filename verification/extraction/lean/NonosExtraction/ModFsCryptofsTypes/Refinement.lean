@@ -10,6 +10,21 @@ set_option maxHeartbeats 400000
 open nonos_m_fs_cryptofs_types
 namespace NonosExtraction.ModFsCryptofsTypesRefinement
 
+/-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem fs_cryptofs_types_CryptoFsStatistics_Insts_CoreDefaultDefault_default_never_fails  :
+    fs.cryptofs.types.CryptoFsStatistics.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold fs.cryptofs.types.CryptoFsStatistics.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [fs.cryptofs.types.CryptoFsStatistics.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold fs.cryptofs.types.CryptoFsStatistics.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold fs.cryptofs.types.CryptoFsStatistics.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold fs.cryptofs.types.CryptoFsStatistics.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold fs.cryptofs.types.CryptoFsStatistics.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold fs.cryptofs.types.CryptoFsStatistics.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -55,6 +70,7 @@ theorem fs_cryptofs_types_FileInfo_Insts_CoreCloneClone_clone_never_fails (self 
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold fs.cryptofs.types.FileInfo.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+#print axioms NonosExtraction.ModFsCryptofsTypesRefinement.fs_cryptofs_types_CryptoFsStatistics_Insts_CoreDefaultDefault_default_never_fails
 #print axioms NonosExtraction.ModFsCryptofsTypesRefinement.fs_cryptofs_types_CryptoFsStatistics_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModFsCryptofsTypesRefinement.fs_cryptofs_types_FileEntry_plaintext_size_never_fails
 #print axioms NonosExtraction.ModFsCryptofsTypesRefinement.fs_cryptofs_types_FileInfo_Insts_CoreCloneClone_clone_never_fails

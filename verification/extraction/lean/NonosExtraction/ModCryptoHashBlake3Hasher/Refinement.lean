@@ -95,6 +95,21 @@ theorem crypto_hash_blake3_hasher_Hasher_new_internal_never_fails (key_words : A
 /-- `new` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
+theorem crypto_hash_blake3_hasher_Hasher_new_never_fails  :
+    crypto.hash.blake3.hasher.Hasher.new ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold crypto.hash.blake3.hasher.Hasher.new; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [crypto.hash.blake3.hasher.Hasher.new, lift])
+  | no_sorry (unfold crypto.hash.blake3.hasher.Hasher.new; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold crypto.hash.blake3.hasher.Hasher.new; simp_all)
+  | no_sorry (unfold crypto.hash.blake3.hasher.Hasher.new; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold crypto.hash.blake3.hasher.Hasher.new; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold crypto.hash.blake3.hasher.Hasher.new; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `new` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
 theorem crypto_hash_blake3_output_OutputReader_new_never_fails (cv : Array Std.U32 8#usize) (block : Array Std.U32 16#usize) (block_len : Std.U8) (flags : Std.U8) :
     crypto.hash.blake3.output.OutputReader.new cv block block_len flags ⦃ _ => True ⦄ := by
   first
@@ -137,13 +152,30 @@ theorem crypto_hash_blake3_hasher_Hasher_reset_never_fails (self : crypto.hash.b
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold crypto.hash.blake3.hasher.Hasher.reset; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem crypto_hash_blake3_hasher_Hasher_Insts_CoreDefaultDefault_default_never_fails  :
+    crypto.hash.blake3.hasher.Hasher.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold crypto.hash.blake3.hasher.Hasher.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [crypto.hash.blake3.hasher.Hasher.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold crypto.hash.blake3.hasher.Hasher.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold crypto.hash.blake3.hasher.Hasher.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold crypto.hash.blake3.hasher.Hasher.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold crypto.hash.blake3.hasher.Hasher.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold crypto.hash.blake3.hasher.Hasher.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModCryptoHashBlake3HasherRefinement.crypto_hash_blake3_chunk_ChunkState_new_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3HasherRefinement.crypto_hash_blake3_chunk_ChunkState_len_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3HasherRefinement.crypto_hash_blake3_chunk_ChunkState_start_flag_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3HasherRefinement.crypto_hash_blake3_compress_first_8_words_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3HasherRefinement.crypto_hash_blake3_compress_compress_loop_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3HasherRefinement.crypto_hash_blake3_hasher_Hasher_new_internal_never_fails
+#print axioms NonosExtraction.ModCryptoHashBlake3HasherRefinement.crypto_hash_blake3_hasher_Hasher_new_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3HasherRefinement.crypto_hash_blake3_output_OutputReader_new_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3HasherRefinement.crypto_hash_blake3_output_parent_output_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3HasherRefinement.crypto_hash_blake3_hasher_Hasher_reset_never_fails
+#print axioms NonosExtraction.ModCryptoHashBlake3HasherRefinement.crypto_hash_blake3_hasher_Hasher_Insts_CoreDefaultDefault_default_never_fails
 end NonosExtraction.ModCryptoHashBlake3HasherRefinement

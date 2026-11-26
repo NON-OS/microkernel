@@ -10,6 +10,36 @@ set_option maxHeartbeats 400000
 open nonos_m_arch_x86_64_iommu_unit_queue_descriptor
 namespace NonosExtraction.ModArchX8664IommuUnitQueueDescriptorRefinement
 
+/-- `context_global` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_iommu_unit_queue_descriptor_context_global_never_fails  :
+    arch.x86_64.iommu.unit.queue.descriptor.context_global ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.iommu.unit.queue.descriptor.context_global; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.iommu.unit.queue.descriptor.context_global, lift])
+  | no_sorry (unfold arch.x86_64.iommu.unit.queue.descriptor.context_global; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.iommu.unit.queue.descriptor.context_global; simp_all)
+  | no_sorry (unfold arch.x86_64.iommu.unit.queue.descriptor.context_global; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.iommu.unit.queue.descriptor.context_global; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.iommu.unit.queue.descriptor.context_global; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `iec_global` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_iommu_unit_queue_descriptor_iec_global_never_fails  :
+    arch.x86_64.iommu.unit.queue.descriptor.iec_global ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.iommu.unit.queue.descriptor.iec_global; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.iommu.unit.queue.descriptor.iec_global, lift])
+  | no_sorry (unfold arch.x86_64.iommu.unit.queue.descriptor.iec_global; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.iommu.unit.queue.descriptor.iec_global; simp_all)
+  | no_sorry (unfold arch.x86_64.iommu.unit.queue.descriptor.iec_global; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.iommu.unit.queue.descriptor.iec_global; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.iommu.unit.queue.descriptor.iec_global; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `iec_index` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -40,6 +70,8 @@ theorem arch_x86_64_iommu_unit_queue_descriptor_wait_never_fails (status_phys : 
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold arch.x86_64.iommu.unit.queue.descriptor.wait; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+#print axioms NonosExtraction.ModArchX8664IommuUnitQueueDescriptorRefinement.arch_x86_64_iommu_unit_queue_descriptor_context_global_never_fails
+#print axioms NonosExtraction.ModArchX8664IommuUnitQueueDescriptorRefinement.arch_x86_64_iommu_unit_queue_descriptor_iec_global_never_fails
 #print axioms NonosExtraction.ModArchX8664IommuUnitQueueDescriptorRefinement.arch_x86_64_iommu_unit_queue_descriptor_iec_index_never_fails
 #print axioms NonosExtraction.ModArchX8664IommuUnitQueueDescriptorRefinement.arch_x86_64_iommu_unit_queue_descriptor_wait_never_fails
 end NonosExtraction.ModArchX8664IommuUnitQueueDescriptorRefinement

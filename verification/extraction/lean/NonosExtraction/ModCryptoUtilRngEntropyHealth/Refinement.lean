@@ -55,6 +55,21 @@ theorem crypto_util_rng_entropy_health_Fault_Insts_CoreCmpEq_assert_fields_are_e
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold crypto.util.rng.entropy.health.Fault.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `new` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem crypto_util_rng_entropy_health_Health_new_never_fails  :
+    crypto.util.rng.entropy.health.Health.new ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold crypto.util.rng.entropy.health.Health.new; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [crypto.util.rng.entropy.health.Health.new, lift])
+  | no_sorry (unfold crypto.util.rng.entropy.health.Health.new; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold crypto.util.rng.entropy.health.Health.new; simp_all)
+  | no_sorry (unfold crypto.util.rng.entropy.health.Health.new; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold crypto.util.rng.entropy.health.Health.new; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold crypto.util.rng.entropy.health.Health.new; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `proven` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -73,5 +88,6 @@ theorem crypto_util_rng_entropy_health_Health_proven_never_fails (self : crypto.
 #print axioms NonosExtraction.ModCryptoUtilRngEntropyHealthRefinement.crypto_util_rng_entropy_health_Fault_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModCryptoUtilRngEntropyHealthRefinement.crypto_util_rng_entropy_health_Fault_Insts_CoreCmpPartialEqFault_eq_never_fails
 #print axioms NonosExtraction.ModCryptoUtilRngEntropyHealthRefinement.crypto_util_rng_entropy_health_Fault_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModCryptoUtilRngEntropyHealthRefinement.crypto_util_rng_entropy_health_Health_new_never_fails
 #print axioms NonosExtraction.ModCryptoUtilRngEntropyHealthRefinement.crypto_util_rng_entropy_health_Health_proven_never_fails
 end NonosExtraction.ModCryptoUtilRngEntropyHealthRefinement

@@ -10,6 +10,21 @@ set_option maxHeartbeats 400000
 open nonos_m_arch_x86_64_acpi_hw_power_button_arm
 namespace NonosExtraction.ModArchX8664AcpiHwPowerButtonArmRefinement
 
+/-- `empty` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_hw_gas_Gas_empty_never_fails  :
+    arch.x86_64.acpi.hw.gas.Gas.empty ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.empty; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.hw.gas.Gas.empty, lift])
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.empty; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.empty; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.empty; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.empty; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.empty; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `is_present` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -70,8 +85,25 @@ theorem arch_x86_64_acpi_hw_power_button_arm_arm_never_fails (sci_held : Bool) (
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold arch.x86_64.acpi.hw.power_button_arm.arm; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `pm1_halves` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_hw_sleep_pm1_halves_never_fails (evt : arch.x86_64.acpi.hw.gas.Gas) :
+    arch.x86_64.acpi.hw.sleep.pm1_halves evt ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.hw.sleep.pm1_halves; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.hw.sleep.pm1_halves, lift])
+  | no_sorry (unfold arch.x86_64.acpi.hw.sleep.pm1_halves; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.hw.sleep.pm1_halves; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.hw.sleep.pm1_halves; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.hw.sleep.pm1_halves; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.hw.sleep.pm1_halves; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+#print axioms NonosExtraction.ModArchX8664AcpiHwPowerButtonArmRefinement.arch_x86_64_acpi_hw_gas_Gas_empty_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiHwPowerButtonArmRefinement.arch_x86_64_acpi_hw_gas_Gas_is_present_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiHwPowerButtonArmRefinement.arch_x86_64_acpi_hw_gas_Gas_at_offset_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiHwPowerButtonArmRefinement.arch_x86_64_acpi_hw_power_button_arm_ArmStep_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiHwPowerButtonArmRefinement.arch_x86_64_acpi_hw_power_button_arm_arm_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiHwPowerButtonArmRefinement.arch_x86_64_acpi_hw_sleep_pm1_halves_never_fails
 end NonosExtraction.ModArchX8664AcpiHwPowerButtonArmRefinement

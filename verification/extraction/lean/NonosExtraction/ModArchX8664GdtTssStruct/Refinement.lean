@@ -10,6 +10,21 @@ set_option maxHeartbeats 400000
 open nonos_m_arch_x86_64_gdt_tss_struct
 namespace NonosExtraction.ModArchX8664GdtTssStructRefinement
 
+/-- `new` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_gdt_tss_struct_Tss_new_never_fails  :
+    arch.x86_64.gdt.tss_struct.Tss.new ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.gdt.tss_struct.Tss.new; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.gdt.tss_struct.Tss.new, lift])
+  | no_sorry (unfold arch.x86_64.gdt.tss_struct.Tss.new; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.gdt.tss_struct.Tss.new; simp_all)
+  | no_sorry (unfold arch.x86_64.gdt.tss_struct.Tss.new; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.gdt.tss_struct.Tss.new; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.gdt.tss_struct.Tss.new; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `set_rsp0` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -70,6 +85,7 @@ theorem arch_x86_64_gdt_tss_struct_Tss_get_ist_never_fails (self : arch.x86_64.g
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold arch.x86_64.gdt.tss_struct.Tss.get_ist; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+#print axioms NonosExtraction.ModArchX8664GdtTssStructRefinement.arch_x86_64_gdt_tss_struct_Tss_new_never_fails
 #print axioms NonosExtraction.ModArchX8664GdtTssStructRefinement.arch_x86_64_gdt_tss_struct_Tss_set_rsp0_never_fails
 #print axioms NonosExtraction.ModArchX8664GdtTssStructRefinement.arch_x86_64_gdt_tss_struct_Tss_rsp0_never_fails
 #print axioms NonosExtraction.ModArchX8664GdtTssStructRefinement.arch_x86_64_gdt_tss_struct_Tss_set_ist_never_fails

@@ -25,6 +25,36 @@ theorem crypto_asymmetric_ed25519_field_types_Fe_Insts_CoreCloneClone_clone_neve
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold crypto.asymmetric.ed25519.field.types.Fe.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `zero` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem crypto_asymmetric_ed25519_field_types_Fe_zero_never_fails  :
+    crypto.asymmetric.ed25519.field.types.Fe.zero ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold crypto.asymmetric.ed25519.field.types.Fe.zero; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [crypto.asymmetric.ed25519.field.types.Fe.zero, lift])
+  | no_sorry (unfold crypto.asymmetric.ed25519.field.types.Fe.zero; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold crypto.asymmetric.ed25519.field.types.Fe.zero; simp_all)
+  | no_sorry (unfold crypto.asymmetric.ed25519.field.types.Fe.zero; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold crypto.asymmetric.ed25519.field.types.Fe.zero; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold crypto.asymmetric.ed25519.field.types.Fe.zero; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `one` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem crypto_asymmetric_ed25519_field_types_Fe_one_never_fails  :
+    crypto.asymmetric.ed25519.field.types.Fe.one ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold crypto.asymmetric.ed25519.field.types.Fe.one; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [crypto.asymmetric.ed25519.field.types.Fe.one, lift])
+  | no_sorry (unfold crypto.asymmetric.ed25519.field.types.Fe.one; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold crypto.asymmetric.ed25519.field.types.Fe.one; simp_all)
+  | no_sorry (unfold crypto.asymmetric.ed25519.field.types.Fe.one; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold crypto.asymmetric.ed25519.field.types.Fe.one; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold crypto.asymmetric.ed25519.field.types.Fe.one; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `fe_copy` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -41,5 +71,7 @@ theorem crypto_asymmetric_ed25519_field_types_fe_copy_never_fails (a : crypto.as
   | no_sorry (unfold crypto.asymmetric.ed25519.field.types.fe_copy; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModCryptoAsymmetricEd25519FieldTypesRefinement.crypto_asymmetric_ed25519_field_types_Fe_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModCryptoAsymmetricEd25519FieldTypesRefinement.crypto_asymmetric_ed25519_field_types_Fe_zero_never_fails
+#print axioms NonosExtraction.ModCryptoAsymmetricEd25519FieldTypesRefinement.crypto_asymmetric_ed25519_field_types_Fe_one_never_fails
 #print axioms NonosExtraction.ModCryptoAsymmetricEd25519FieldTypesRefinement.crypto_asymmetric_ed25519_field_types_fe_copy_never_fails
 end NonosExtraction.ModCryptoAsymmetricEd25519FieldTypesRefinement

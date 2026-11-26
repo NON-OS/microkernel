@@ -10,6 +10,36 @@ set_option maxHeartbeats 400000
 open nonos_m_arch_x86_64_iommu_amd_vi_dte
 namespace NonosExtraction.ModArchX8664IommuAmdViDteRefinement
 
+/-- `blocked` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_iommu_amd_vi_dte_blocked_never_fails  :
+    arch.x86_64.iommu.amd_vi.dte.blocked ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.dte.blocked; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.iommu.amd_vi.dte.blocked, lift])
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.dte.blocked; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.dte.blocked; simp_all)
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.dte.blocked; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.dte.blocked; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.dte.blocked; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `passthrough` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_iommu_amd_vi_dte_passthrough_never_fails  :
+    arch.x86_64.iommu.amd_vi.dte.passthrough ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.dte.passthrough; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.iommu.amd_vi.dte.passthrough, lift])
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.dte.passthrough; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.dte.passthrough; simp_all)
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.dte.passthrough; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.dte.passthrough; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.dte.passthrough; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `keep_interrupts` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -115,6 +145,8 @@ theorem arch_x86_64_iommu_amd_vi_dte_stray_writer_never_fails (entry : Array Std
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold arch.x86_64.iommu.amd_vi.dte.stray_writer; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+#print axioms NonosExtraction.ModArchX8664IommuAmdViDteRefinement.arch_x86_64_iommu_amd_vi_dte_blocked_never_fails
+#print axioms NonosExtraction.ModArchX8664IommuAmdViDteRefinement.arch_x86_64_iommu_amd_vi_dte_passthrough_never_fails
 #print axioms NonosExtraction.ModArchX8664IommuAmdViDteRefinement.arch_x86_64_iommu_amd_vi_dte_keep_interrupts_never_fails
 #print axioms NonosExtraction.ModArchX8664IommuAmdViDteRefinement.arch_x86_64_iommu_amd_vi_dte_translated_never_fails
 #print axioms NonosExtraction.ModArchX8664IommuAmdViDteRefinement.arch_x86_64_iommu_amd_vi_dte_domain_of_never_fails

@@ -85,6 +85,21 @@ theorem arch_x86_64_iommu_amd_vi_command_invalidate_interrupt_table_never_fails 
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold arch.x86_64.iommu.amd_vi.command.invalidate_interrupt_table; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `invalidate_all` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_iommu_amd_vi_command_invalidate_all_never_fails  :
+    arch.x86_64.iommu.amd_vi.command.invalidate_all ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.command.invalidate_all; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.iommu.amd_vi.command.invalidate_all, lift])
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.command.invalidate_all; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.command.invalidate_all; simp_all)
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.command.invalidate_all; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.command.invalidate_all; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.iommu.amd_vi.command.invalidate_all; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `command_opcode` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -105,5 +120,6 @@ theorem arch_x86_64_iommu_amd_vi_command_command_opcode_never_fails (command : A
 #print axioms NonosExtraction.ModArchX8664IommuAmdViCommandRefinement.arch_x86_64_iommu_amd_vi_command_invalidate_devtab_entry_never_fails
 #print axioms NonosExtraction.ModArchX8664IommuAmdViCommandRefinement.arch_x86_64_iommu_amd_vi_command_invalidate_domain_pages_never_fails
 #print axioms NonosExtraction.ModArchX8664IommuAmdViCommandRefinement.arch_x86_64_iommu_amd_vi_command_invalidate_interrupt_table_never_fails
+#print axioms NonosExtraction.ModArchX8664IommuAmdViCommandRefinement.arch_x86_64_iommu_amd_vi_command_invalidate_all_never_fails
 #print axioms NonosExtraction.ModArchX8664IommuAmdViCommandRefinement.arch_x86_64_iommu_amd_vi_command_command_opcode_never_fails
 end NonosExtraction.ModArchX8664IommuAmdViCommandRefinement

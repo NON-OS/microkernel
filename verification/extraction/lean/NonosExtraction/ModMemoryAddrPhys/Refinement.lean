@@ -85,6 +85,21 @@ theorem memory_addr_phys_PhysAddr_Insts_CoreCmpPartialOrdPhysAddr_partial_cmp_ne
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold memory.addr.phys.PhysAddr.Insts.CoreCmpPartialOrdPhysAddr.partial_cmp; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_addr_phys_PhysAddr_Insts_CoreDefaultDefault_default_never_fails  :
+    memory.addr.phys.PhysAddr.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.addr.phys.PhysAddr.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.addr.phys.PhysAddr.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold memory.addr.phys.PhysAddr.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.addr.phys.PhysAddr.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold memory.addr.phys.PhysAddr.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.addr.phys.PhysAddr.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.addr.phys.PhysAddr.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `new` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -99,6 +114,21 @@ theorem memory_addr_phys_PhysAddr_new_never_fails (addr : Std.U64) :
   | no_sorry (unfold memory.addr.phys.PhysAddr.new; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold memory.addr.phys.PhysAddr.new; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `zero` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_addr_phys_PhysAddr_zero_never_fails  :
+    memory.addr.phys.PhysAddr.zero ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.addr.phys.PhysAddr.zero; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.addr.phys.PhysAddr.zero, lift])
+  | no_sorry (unfold memory.addr.phys.PhysAddr.zero; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.addr.phys.PhysAddr.zero; simp_all)
+  | no_sorry (unfold memory.addr.phys.PhysAddr.zero; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.addr.phys.PhysAddr.zero; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.addr.phys.PhysAddr.zero; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
 /-- `as_u64` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -180,7 +210,9 @@ theorem memory_addr_phys_PhysAddr_align_down_never_fails (self : memory.addr.phy
 #print axioms NonosExtraction.ModMemoryAddrPhysRefinement.memory_addr_phys_PhysAddr_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModMemoryAddrPhysRefinement.memory_addr_phys_PhysAddr_Insts_CoreCmpOrd_cmp_never_fails
 #print axioms NonosExtraction.ModMemoryAddrPhysRefinement.memory_addr_phys_PhysAddr_Insts_CoreCmpPartialOrdPhysAddr_partial_cmp_never_fails
+#print axioms NonosExtraction.ModMemoryAddrPhysRefinement.memory_addr_phys_PhysAddr_Insts_CoreDefaultDefault_default_never_fails
 #print axioms NonosExtraction.ModMemoryAddrPhysRefinement.memory_addr_phys_PhysAddr_new_never_fails
+#print axioms NonosExtraction.ModMemoryAddrPhysRefinement.memory_addr_phys_PhysAddr_zero_never_fails
 #print axioms NonosExtraction.ModMemoryAddrPhysRefinement.memory_addr_phys_PhysAddr_as_u64_never_fails
 #print axioms NonosExtraction.ModMemoryAddrPhysRefinement.memory_addr_phys_PhysAddr_as_usize_never_fails
 #print axioms NonosExtraction.ModMemoryAddrPhysRefinement.memory_addr_phys_PhysAddr_is_null_never_fails

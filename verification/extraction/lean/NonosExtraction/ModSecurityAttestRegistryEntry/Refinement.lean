@@ -25,5 +25,21 @@ theorem security_attest_registry_entry_AttestedCapsule_Insts_CoreCloneClone_clon
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold security.attest_registry.entry.AttestedCapsule.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `empty` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem security_attest_registry_entry_AttestedCapsule_empty_never_fails  :
+    security.attest_registry.entry.AttestedCapsule.empty ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold security.attest_registry.entry.AttestedCapsule.empty; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [security.attest_registry.entry.AttestedCapsule.empty, lift])
+  | no_sorry (unfold security.attest_registry.entry.AttestedCapsule.empty; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold security.attest_registry.entry.AttestedCapsule.empty; simp_all)
+  | no_sorry (unfold security.attest_registry.entry.AttestedCapsule.empty; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold security.attest_registry.entry.AttestedCapsule.empty; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold security.attest_registry.entry.AttestedCapsule.empty; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModSecurityAttestRegistryEntryRefinement.security_attest_registry_entry_AttestedCapsule_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModSecurityAttestRegistryEntryRefinement.security_attest_registry_entry_AttestedCapsule_empty_never_fails
 end NonosExtraction.ModSecurityAttestRegistryEntryRefinement

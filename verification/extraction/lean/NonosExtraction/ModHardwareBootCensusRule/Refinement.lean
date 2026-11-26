@@ -138,6 +138,22 @@ theorem hardware_boot_census_rule_Battery_Insts_CoreCloneClone_clone_never_fails
   | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.battery.closure.Insts.CoreOpsFunctionFnMutTupleSharedDeclaredBool.call_mut, hardware.boot_census.rule.battery.closure.Insts.CoreOpsFunctionFnOnceTupleSharedDeclaredBool.call_once, hardware.boot_census.rule.rows.closure.Insts.CoreOpsFunctionFnMutPairBoolSharedStrSeen.call_mut, hardware.boot_census.rule.rows.closure.Insts.CoreOpsFunctionFnOncePairBoolSharedStrSeen.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_boot_census_rule_Battery_Insts_CoreDefaultDefault_default_never_fails  :
+    hardware.boot_census.rule.Battery.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.boot_census.rule.Battery.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Battery.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.battery.closure.Insts.CoreOpsFunctionFnMutTupleSharedDeclaredBool.call_mut, hardware.boot_census.rule.battery.closure.Insts.CoreOpsFunctionFnOnceTupleSharedDeclaredBool.call_once, hardware.boot_census.rule.rows.closure.Insts.CoreOpsFunctionFnMutPairBoolSharedStrSeen.call_mut, hardware.boot_census.rule.rows.closure.Insts.CoreOpsFunctionFnOncePairBoolSharedStrSeen.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 /-- `eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -185,6 +201,22 @@ theorem hardware_boot_census_rule_Count_Insts_CoreCloneClone_clone_never_fails (
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.battery.closure.Insts.CoreOpsFunctionFnMutTupleSharedDeclaredBool.call_mut, hardware.boot_census.rule.battery.closure.Insts.CoreOpsFunctionFnOnceTupleSharedDeclaredBool.call_once, hardware.boot_census.rule.rows.closure.Insts.CoreOpsFunctionFnMutPairBoolSharedStrSeen.call_mut, hardware.boot_census.rule.rows.closure.Insts.CoreOpsFunctionFnOncePairBoolSharedStrSeen.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_boot_census_rule_Count_Insts_CoreDefaultDefault_default_never_fails  :
+    hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Count.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.battery.closure.Insts.CoreOpsFunctionFnMutTupleSharedDeclaredBool.call_mut, hardware.boot_census.rule.battery.closure.Insts.CoreOpsFunctionFnOnceTupleSharedDeclaredBool.call_once, hardware.boot_census.rule.rows.closure.Insts.CoreOpsFunctionFnMutPairBoolSharedStrSeen.call_mut, hardware.boot_census.rule.rows.closure.Insts.CoreOpsFunctionFnOncePairBoolSharedStrSeen.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -314,6 +346,22 @@ theorem hardware_boot_census_rule_Tally_Insts_CoreCloneClone_clone_never_fails (
   | no_sorry (unfold hardware.boot_census.rule.Tally.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.boot_census.rule.Tally.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.battery.closure.Insts.CoreOpsFunctionFnMutTupleSharedDeclaredBool.call_mut, hardware.boot_census.rule.battery.closure.Insts.CoreOpsFunctionFnOnceTupleSharedDeclaredBool.call_once, hardware.boot_census.rule.rows.closure.Insts.CoreOpsFunctionFnMutPairBoolSharedStrSeen.call_mut, hardware.boot_census.rule.rows.closure.Insts.CoreOpsFunctionFnOncePairBoolSharedStrSeen.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_boot_census_rule_Tally_Insts_CoreDefaultDefault_default_never_fails  :
+    hardware.boot_census.rule.Tally.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.boot_census.rule.Tally.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.boot_census.rule.Tally.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold hardware.boot_census.rule.Tally.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.boot_census.rule.Tally.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold hardware.boot_census.rule.Tally.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Tally.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.boot_census.rule.Tally.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.rule.Tally.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.rule.battery.closure.Insts.CoreOpsFunctionFnMutTupleSharedDeclaredBool.call_mut, hardware.boot_census.rule.battery.closure.Insts.CoreOpsFunctionFnOnceTupleSharedDeclaredBool.call_once, hardware.boot_census.rule.rows.closure.Insts.CoreOpsFunctionFnMutPairBoolSharedStrSeen.call_mut, hardware.boot_census.rule.rows.closure.Insts.CoreOpsFunctionFnOncePairBoolSharedStrSeen.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 /-- `eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -370,9 +418,11 @@ theorem hardware_boot_census_rule_Tally_green_never_fails (self : hardware.boot_
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Row_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Row_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Battery_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Battery_Insts_CoreDefaultDefault_default_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Battery_Insts_CoreCmpPartialEqBattery_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Battery_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Count_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Count_Insts_CoreDefaultDefault_default_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Count_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Declared_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Declared_Insts_CoreCmpPartialEqDeclared_eq_never_fails
@@ -381,6 +431,7 @@ theorem hardware_boot_census_rule_Tally_green_never_fails (self : hardware.boot_
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Facts_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_row_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Tally_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Tally_Insts_CoreDefaultDefault_default_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Tally_Insts_CoreCmpPartialEqTally_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Tally_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusRuleRefinement.hardware_boot_census_rule_Tally_green_never_fails

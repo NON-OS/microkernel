@@ -25,6 +25,21 @@ theorem hardware_broker_acpi_cpu_record_Reg_Insts_CoreCloneClone_clone_never_fai
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.acpi.cpu_record.Reg.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_acpi_cpu_record_Reg_Insts_CoreDefaultDefault_default_never_fails  :
+    hardware.broker.acpi.cpu_record.Reg.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.Reg.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.acpi.cpu_record.Reg.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.Reg.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.Reg.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.Reg.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.Reg.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.Reg.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -69,6 +84,21 @@ theorem hardware_broker_acpi_cpu_record_PState_Insts_CoreCloneClone_clone_never_
   | no_sorry (unfold hardware.broker.acpi.cpu_record.PState.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.acpi.cpu_record.PState.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_acpi_cpu_record_PState_Insts_CoreDefaultDefault_default_never_fails  :
+    hardware.broker.acpi.cpu_record.PState.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.PState.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.acpi.cpu_record.PState.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.PState.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.PState.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.PState.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.PState.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.PState.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
 /-- `eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -115,6 +145,21 @@ theorem hardware_broker_acpi_cpu_record_CState_Insts_CoreCloneClone_clone_never_
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.acpi.cpu_record.CState.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_acpi_cpu_record_CState_Insts_CoreDefaultDefault_default_never_fails  :
+    hardware.broker.acpi.cpu_record.CState.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.CState.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.acpi.cpu_record.CState.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.CState.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.CState.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.CState.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.CState.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.CState.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -160,6 +205,21 @@ theorem hardware_broker_acpi_lpi_record_LpiState_Insts_CoreCloneClone_clone_neve
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.acpi.lpi_record.LpiState.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_acpi_cpu_record_CpuTables_Insts_CoreDefaultDefault_default_never_fails  :
+    hardware.broker.acpi.cpu_record.CpuTables.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.CpuTables.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.acpi.cpu_record.CpuTables.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.CpuTables.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.CpuTables.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.CpuTables.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.CpuTables.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.acpi.cpu_record.CpuTables.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -176,14 +236,18 @@ theorem hardware_broker_acpi_lpi_record_LpiState_Insts_CoreCmpPartialEqLpiState_
   | no_sorry (unfold hardware.broker.acpi.lpi_record.LpiState.Insts.CoreCmpPartialEqLpiState.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuRecordRefinement.hardware_broker_acpi_cpu_record_Reg_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerAcpiCpuRecordRefinement.hardware_broker_acpi_cpu_record_Reg_Insts_CoreDefaultDefault_default_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuRecordRefinement.hardware_broker_acpi_cpu_record_Reg_Insts_CoreCmpPartialEqReg_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuRecordRefinement.hardware_broker_acpi_cpu_record_Reg_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuRecordRefinement.hardware_broker_acpi_cpu_record_PState_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerAcpiCpuRecordRefinement.hardware_broker_acpi_cpu_record_PState_Insts_CoreDefaultDefault_default_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuRecordRefinement.hardware_broker_acpi_cpu_record_PState_Insts_CoreCmpPartialEqPState_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuRecordRefinement.hardware_broker_acpi_cpu_record_PState_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuRecordRefinement.hardware_broker_acpi_cpu_record_CState_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerAcpiCpuRecordRefinement.hardware_broker_acpi_cpu_record_CState_Insts_CoreDefaultDefault_default_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuRecordRefinement.hardware_broker_acpi_cpu_record_CState_Insts_CoreCmpPartialEqCState_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuRecordRefinement.hardware_broker_acpi_cpu_record_CState_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuRecordRefinement.hardware_broker_acpi_lpi_record_LpiState_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerAcpiCpuRecordRefinement.hardware_broker_acpi_cpu_record_CpuTables_Insts_CoreDefaultDefault_default_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuRecordRefinement.hardware_broker_acpi_lpi_record_LpiState_Insts_CoreCmpPartialEqLpiState_eq_never_fails
 end NonosExtraction.ModHardwareBrokerAcpiCpuRecordRefinement

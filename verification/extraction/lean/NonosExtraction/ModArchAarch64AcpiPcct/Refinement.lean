@@ -90,9 +90,26 @@ theorem arch_aarch64_acpi_pcct_Pcct_Insts_CoreCmpEq_assert_fields_are_eq_never_f
   | no_sorry (unfold arch.aarch64.acpi.pcct.Pcct.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold arch.aarch64.acpi.pcct.Pcct.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.aarch64.acpi.pcct.pcct.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once, arch.aarch64.acpi.pcct_subspace.subspace.closure.Insts.CoreOpsFunctionFnOnceTupleOptionPairU32U8.call_once, arch.aarch64.acpi.sdt.table.closure.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8.call_mut, arch.aarch64.acpi.sdt.table.closure.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_aarch64_acpi_pcct_types_Subspace_Insts_CoreDefaultDefault_default_never_fails  :
+    arch.aarch64.acpi.pcct_types.Subspace.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.aarch64.acpi.pcct_types.Subspace.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.aarch64.acpi.pcct_types.Subspace.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold arch.aarch64.acpi.pcct_types.Subspace.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.aarch64.acpi.pcct_types.Subspace.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold arch.aarch64.acpi.pcct_types.Subspace.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.aarch64.acpi.pcct_types.Subspace.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.aarch64.acpi.pcct_types.Subspace.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.aarch64.acpi.pcct_types.Subspace.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.aarch64.acpi.pcct.pcct.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once, arch.aarch64.acpi.pcct_subspace.subspace.closure.Insts.CoreOpsFunctionFnOnceTupleOptionPairU32U8.call_once, arch.aarch64.acpi.sdt.table.closure.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8.call_mut, arch.aarch64.acpi.sdt.table.closure.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModArchAarch64AcpiPcctRefinement.arch_aarch64_acpi_le_u8_at_never_fails
 #print axioms NonosExtraction.ModArchAarch64AcpiPcctRefinement.arch_aarch64_acpi_pcct_types_Subspace_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModArchAarch64AcpiPcctRefinement.arch_aarch64_acpi_spcr_tail_Gas_Insts_CoreCmpPartialEqGas_eq_never_fails
 #print axioms NonosExtraction.ModArchAarch64AcpiPcctRefinement.arch_aarch64_acpi_pcct_types_Reg_Insts_CoreCmpPartialEqReg_eq_never_fails
 #print axioms NonosExtraction.ModArchAarch64AcpiPcctRefinement.arch_aarch64_acpi_pcct_Pcct_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModArchAarch64AcpiPcctRefinement.arch_aarch64_acpi_pcct_types_Subspace_Insts_CoreDefaultDefault_default_never_fails
 end NonosExtraction.ModArchAarch64AcpiPcctRefinement

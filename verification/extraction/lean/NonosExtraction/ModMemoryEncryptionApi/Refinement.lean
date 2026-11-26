@@ -70,6 +70,21 @@ theorem memory_encryption_cbit_validate_validate_c_bit_position_never_fails (c_b
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold memory.encryption.cbit_validate.validate_c_bit_position; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `none` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_encryption_types_EncryptionCapability_none_never_fails  :
+    memory.encryption.types.EncryptionCapability.none ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.encryption.types.EncryptionCapability.none; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.encryption.types.EncryptionCapability.none, lift])
+  | no_sorry (unfold memory.encryption.types.EncryptionCapability.none; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.encryption.types.EncryptionCapability.none; simp_all)
+  | no_sorry (unfold memory.encryption.types.EncryptionCapability.none; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.encryption.types.EncryptionCapability.none; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.encryption.types.EncryptionCapability.none; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `sme_encrypt_page` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -89,5 +104,6 @@ theorem memory_encryption_sme_sme_encrypt_page_sme_encrypt_page_never_fails (phy
 #print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.memory_addr_phys_PhysAddr_as_u64_never_fails
 #print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.memory_encryption_types_EncryptionCapability_best_available_never_fails
 #print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.memory_encryption_cbit_validate_validate_c_bit_position_never_fails
+#print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.memory_encryption_types_EncryptionCapability_none_never_fails
 #print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.memory_encryption_sme_sme_encrypt_page_sme_encrypt_page_never_fails
 end NonosExtraction.ModMemoryEncryptionApiRefinement

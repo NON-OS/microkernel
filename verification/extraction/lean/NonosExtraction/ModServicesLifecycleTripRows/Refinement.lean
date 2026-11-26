@@ -10,6 +10,22 @@ set_option maxHeartbeats 400000
 open nonos_m_services_lifecycle_trip_rows
 namespace NonosExtraction.ModServicesLifecycleTripRowsRefinement
 
+/-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem services_lifecycle_trip_rows_Rows_Insts_CoreDefaultDefault_default_never_fails  :
+    services.lifecycle.trip_rows.Rows.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold services.lifecycle.trip_rows.Rows.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [services.lifecycle.trip_rows.Rows.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold services.lifecycle.trip_rows.Rows.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold services.lifecycle.trip_rows.Rows.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold services.lifecycle.trip_rows.Rows.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold services.lifecycle.trip_rows.Rows.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold services.lifecycle.trip_rows.Rows.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold services.lifecycle.trip_rows.Rows.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [services.lifecycle.trip_rows.Rows.may_take.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU32U32Bool.call_mut, services.lifecycle.trip_rows.Rows.may_take.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU32U32Bool.call_once, services.lifecycle.trip_rows.Rows.next_at.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU32U64Bool.call_once, services.lifecycle.trip_rows.Rows.take.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool.call_mut, services.lifecycle.trip_rows.Rows.take.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 /-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -26,5 +42,23 @@ theorem services_lifecycle_trip_rows_Rows_Insts_CoreCmpEq_assert_fields_are_eq_n
   | no_sorry (unfold services.lifecycle.trip_rows.Rows.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold services.lifecycle.trip_rows.Rows.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [services.lifecycle.trip_rows.Rows.may_take.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU32U32Bool.call_mut, services.lifecycle.trip_rows.Rows.may_take.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU32U32Bool.call_once, services.lifecycle.trip_rows.Rows.next_at.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU32U64Bool.call_once, services.lifecycle.trip_rows.Rows.take.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool.call_mut, services.lifecycle.trip_rows.Rows.take.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `new` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem services_lifecycle_trip_rows_Rows_new_never_fails  :
+    services.lifecycle.trip_rows.Rows.new ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold services.lifecycle.trip_rows.Rows.new; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [services.lifecycle.trip_rows.Rows.new, lift])
+  | no_sorry (unfold services.lifecycle.trip_rows.Rows.new; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold services.lifecycle.trip_rows.Rows.new; simp_all)
+  | no_sorry (unfold services.lifecycle.trip_rows.Rows.new; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold services.lifecycle.trip_rows.Rows.new; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold services.lifecycle.trip_rows.Rows.new; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold services.lifecycle.trip_rows.Rows.new; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [services.lifecycle.trip_rows.Rows.may_take.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU32U32Bool.call_mut, services.lifecycle.trip_rows.Rows.may_take.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU32U32Bool.call_once, services.lifecycle.trip_rows.Rows.next_at.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU32U64Bool.call_once, services.lifecycle.trip_rows.Rows.take.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool.call_mut, services.lifecycle.trip_rows.Rows.take.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+#print axioms NonosExtraction.ModServicesLifecycleTripRowsRefinement.services_lifecycle_trip_rows_Rows_Insts_CoreDefaultDefault_default_never_fails
 #print axioms NonosExtraction.ModServicesLifecycleTripRowsRefinement.services_lifecycle_trip_rows_Rows_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModServicesLifecycleTripRowsRefinement.services_lifecycle_trip_rows_Rows_new_never_fails
 end NonosExtraction.ModServicesLifecycleTripRowsRefinement
