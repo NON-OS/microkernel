@@ -18,8 +18,9 @@ use core::str;
 
 use nonos_libc::{mk_time_millis, mk_yield};
 
-use crate::dns::{first_address, question_matches, Answer, Header, RCODE_NO_ERROR, RCODE_NXDOMAIN};
-use crate::protocol::{E_NAME_INVALID, E_NXDOMAIN, E_SERVFAIL, E_TIMEOUT};
+use crate::dns::Answer;
+use crate::protocol::{E_NAME_INVALID, E_NXDOMAIN, E_TIMEOUT};
+use crate::server::handlers::resolve_reply::parse_response;
 use crate::state::{local_port, next_xid, udp_port, upstream, DNS_PORT};
 use crate::udp_client::{recv_from, send_to};
 
@@ -59,29 +60,15 @@ pub fn exchange(query: &[u8], xid: u16) -> Result<Answer, u16> {
     Err(E_TIMEOUT)
 }
 
-pub fn xid() -> Option<u16> {
-    next_xid()
+/*
+ * The address of the type that was asked for. A NOERROR reply that carries
+ * only another type has no answer to give, and says so the way NXDOMAIN
+ * does: the name has nothing of that type, which retrying will not change.
+ */
+pub fn address<T>(ip: Option<T>) -> Result<T, u16> {
+    ip.ok_or(E_NXDOMAIN)
 }
 
-/*
- * Only a response to this query, with its id and its question, is read any
- * further; anything else from the server's address and port, malformed or
- * not, is ignored and the wait goes on (E_TIMEOUT). It used to be parsed
- * first and a parse failure taken as the server's answer, so one stray or
- * forged packet ended the lookup as SERVFAIL.
- */
-fn parse_response(query: &[u8], payload: &[u8], xid: u16) -> Result<Answer, u16> {
-    let ours = Header::parse(payload)
-        .is_some_and(|h| h.is_response() && h.id == xid && question_matches(query, payload));
-    if !ours {
-        return Err(E_TIMEOUT);
-    }
-    let (hdr, answer) = first_address(payload).map_err(|_| E_SERVFAIL)?;
-    if hdr.rcode() == RCODE_NXDOMAIN {
-        return Err(E_NXDOMAIN);
-    }
-    if hdr.rcode() != RCODE_NO_ERROR {
-        return Err(E_SERVFAIL);
-    }
-    answer.ok_or(E_NXDOMAIN)
+pub fn xid() -> Option<u16> {
+    next_xid()
 }

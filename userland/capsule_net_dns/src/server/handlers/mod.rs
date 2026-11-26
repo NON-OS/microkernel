@@ -19,4 +19,5 @@ pub mod health;
 pub mod resolve_a;
 pub mod resolve_aaaa;
 mod resolve_common;
+mod resolve_reply;
 pub mod upstream;

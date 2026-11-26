@@ -269,10 +269,9 @@ PERM = { code = 10, eai = "EAI_FAIL" }
 # 5 is unassigned. An unknown code is EAI_FAIL. A lookup or call failure
 # (net.dns not registered, or MICL failing) is EAI_AGAIN.
 #
-# At 01f98632b5 the RESOLVE handlers turn every failed exchange into SERVFAIL
-# (they discard the error with `.ok()`), so NXDOMAIN and TIMEOUT never reach
-# a caller and a name that does not exist reads as temporary. The mapping
-# above is the contract; the server is fixed to meet it.
+# The RESOLVE handlers answer with the exchange's own status: NXDOMAIN,
+# TIMEOUT or SERVFAIL. A reply that carries no address of the asked type is
+# NXDOMAIN, as an empty answer section is.
 
 # net.core (src/protocol/dns.rs). smoltcp's resolver does not say why a
 # server answered without an address, so a name that does not exist is

@@ -16,7 +16,7 @@
 
 use crate::dns::build_aaaa_query;
 use crate::protocol::{E_NAME_INVALID, E_OK, E_SERVFAIL, OP_RESOLVE_AAAA};
-use crate::server::handlers::resolve_common::{exchange, name, xid};
+use crate::server::handlers::resolve_common::{address, exchange, name, xid};
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;
 
@@ -34,9 +34,9 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         Ok(n) => n,
         Err(_) => return status(sender_pid, req, E_NAME_INVALID, tx),
     };
-    match exchange(&query[..len], xid).ok().and_then(|a| a.ipv6) {
-        Some(ip) => answer(sender_pid, req, ip, tx),
-        None => status(sender_pid, req, E_SERVFAIL, tx),
+    match exchange(&query[..len], xid).and_then(|a| address(a.ipv6)) {
+        Ok(ip) => answer(sender_pid, req, ip, tx),
+        Err(errno) => status(sender_pid, req, errno, tx),
     }
 }
 
