@@ -1,0 +1,648 @@
+/-
+NONOS Operating System
+Copyright (C) 2026 NONOS Contributors
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version. See <https://www.gnu.org/licenses/>.
+
+Real definitions of the Rust standard-library functions kernel code calls and
+Aeneas does not model. Without these, Aeneas declares each one an axiom in
+every module that calls it, and no theorem about the caller can have a
+standard axiom closure. Each definition follows the function's documented
+behaviour in core, and each carries the specification `step` uses.
+-/
+import Aeneas
+open Aeneas Aeneas.Std Result
+
+namespace NonosExtraction.Std
+
+/-- Saturating multiplication: the product, or the type's maximum. -/
+def satMul {ty : UScalarTy} (x y : UScalar ty) : UScalar ty :=
+  ⟨BitVec.ofNat _ (Min.min (UScalar.max ty) (x.val * y.val))⟩
+
+/-- `div_ceil`: the quotient rounded up. Rust panics on a zero divisor. -/
+def divCeil {ty : UScalarTy} (x y : UScalar ty) : Result (UScalar ty) :=
+  if y.val = 0 then fail .panic
+  else ok ⟨BitVec.ofNat _ ((x.val + y.val - 1) / y.val)⟩
+
+/-- `is_power_of_two`: exactly one bit set. -/
+def isPow2 {ty : UScalarTy} (x : UScalar ty) : Bool :=
+  x.val != 0 && (x.val &&& (x.val - 1)) == 0
+
+/-- The smallest power of two at or above `n` (one for zero). -/
+def nextPow2Nat (n : Nat) : Nat :=
+  if n ≤ 1 then 1 else 2 ^ (Nat.log2 (n - 1) + 1)
+
+/-- `next_power_of_two`. The kernel builds with overflow checks, and core marks
+    this function `#[rustc_inherit_overflow_checks]`, so a result past the
+    type's maximum is a panic, not the wrap-to-zero of an unchecked build. -/
+def nextPow2 {ty : UScalarTy} (x : UScalar ty) : Result (UScalar ty) :=
+  if nextPow2Nat x.val ≤ UScalar.max ty then ok ⟨BitVec.ofNat _ (nextPow2Nat x.val)⟩
+  else fail .panic
+
+theorem satMul_spec {ty : UScalarTy} (x y : UScalar ty) :
+    (ok (satMul x y) : Result (UScalar ty)) ⦃ _ => True ⦄ := by simp
+
+theorem divCeil_spec {ty : UScalarTy} (x y : UScalar ty) (h : y.val ≠ 0) :
+    divCeil x y ⦃ _ => True ⦄ := by simp [divCeil, h]
+
+theorem nextPow2_spec {ty : UScalarTy} (x : UScalar ty) (h : nextPow2Nat x.val ≤ UScalar.max ty) :
+    nextPow2 x ⦃ _ => True ⦄ := by simp [nextPow2, h]
+
+end NonosExtraction.Std
+
+open NonosExtraction.Std
+
+@[rust_fun "core::num::{u8}::saturating_mul"]
+def core.num.U8.saturating_mul (x y : Std.U8) : Result Std.U8 := ok (satMul x y)
+@[rust_fun "core::num::{u16}::saturating_mul"]
+def core.num.U16.saturating_mul (x y : Std.U16) : Result Std.U16 := ok (satMul x y)
+@[rust_fun "core::num::{u32}::saturating_mul"]
+def core.num.U32.saturating_mul (x y : Std.U32) : Result Std.U32 := ok (satMul x y)
+@[rust_fun "core::num::{u64}::saturating_mul"]
+def core.num.U64.saturating_mul (x y : Std.U64) : Result Std.U64 := ok (satMul x y)
+@[rust_fun "core::num::{usize}::saturating_mul"]
+def core.num.Usize.saturating_mul (x y : Std.Usize) : Result Std.Usize := ok (satMul x y)
+
+@[rust_fun "core::num::{u8}::div_ceil"]
+def core.num.U8.div_ceil (x y : Std.U8) : Result Std.U8 := divCeil x y
+@[rust_fun "core::num::{u16}::div_ceil"]
+def core.num.U16.div_ceil (x y : Std.U16) : Result Std.U16 := divCeil x y
+@[rust_fun "core::num::{u32}::div_ceil"]
+def core.num.U32.div_ceil (x y : Std.U32) : Result Std.U32 := divCeil x y
+@[rust_fun "core::num::{u64}::div_ceil"]
+def core.num.U64.div_ceil (x y : Std.U64) : Result Std.U64 := divCeil x y
+@[rust_fun "core::num::{usize}::div_ceil"]
+def core.num.Usize.div_ceil (x y : Std.Usize) : Result Std.Usize := divCeil x y
+
+@[rust_fun "core::num::{u8}::is_power_of_two"]
+def core.num.U8.is_power_of_two (x : Std.U8) : Result Bool := ok (isPow2 x)
+@[rust_fun "core::num::{u16}::is_power_of_two"]
+def core.num.U16.is_power_of_two (x : Std.U16) : Result Bool := ok (isPow2 x)
+@[rust_fun "core::num::{u32}::is_power_of_two"]
+def core.num.U32.is_power_of_two (x : Std.U32) : Result Bool := ok (isPow2 x)
+@[rust_fun "core::num::{u64}::is_power_of_two"]
+def core.num.U64.is_power_of_two (x : Std.U64) : Result Bool := ok (isPow2 x)
+@[rust_fun "core::num::{usize}::is_power_of_two"]
+def core.num.Usize.is_power_of_two (x : Std.Usize) : Result Bool := ok (isPow2 x)
+
+@[rust_fun "core::num::{u8}::next_power_of_two"]
+def core.num.U8.next_power_of_two (x : Std.U8) : Result Std.U8 := nextPow2 x
+@[rust_fun "core::num::{u16}::next_power_of_two"]
+def core.num.U16.next_power_of_two (x : Std.U16) : Result Std.U16 := nextPow2 x
+@[rust_fun "core::num::{u32}::next_power_of_two"]
+def core.num.U32.next_power_of_two (x : Std.U32) : Result Std.U32 := nextPow2 x
+@[rust_fun "core::num::{u64}::next_power_of_two"]
+def core.num.U64.next_power_of_two (x : Std.U64) : Result Std.U64 := nextPow2 x
+@[rust_fun "core::num::{usize}::next_power_of_two"]
+def core.num.Usize.next_power_of_two (x : Std.Usize) : Result Std.Usize := nextPow2 x
+
+@[rust_fun "core::option::{core::option::Option<@T>}::map"]
+def core.option.Option.map {T : Type} {U : Type} {F : Type}
+    (inst : core.ops.function.FnOnce F T U) (o : Option T) (f : F) : Result (Option U) :=
+  match o with
+  | none => ok none
+  | some t => do let u ← inst.call_once f t; ok (some u)
+
+@[rust_fun "core::option::{core::ops::try_trait::Try<core::option::Option<@T>>}::branch"]
+def core.option.Option.Insts.CoreOpsTry_traitTry.branch {T : Type} (o : Option T) :
+    Result (core.ops.control_flow.ControlFlow (Option core.convert.Infallible) T) :=
+  match o with
+  | none => ok (.Break none)
+  | some t => ok (.Continue t)
+
+@[rust_fun
+  "core::option::{core::ops::try_trait::FromResidual<core::option::Option<@T>, core::option::Option<core::convert::Infallible>>}::from_residual"]
+def core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
+    (T : Type) (_ : Option core.convert.Infallible) : Result (Option T) := ok none
+
+/-! Specifications `step` uses at call sites. -/
+
+@[step] theorem core.num.U8.saturating_mul_spec (x y : Std.U8) :
+    core.num.U8.saturating_mul x y ⦃ _ => True ⦄ := by simp [core.num.U8.saturating_mul]
+@[step] theorem core.num.U16.saturating_mul_spec (x y : Std.U16) :
+    core.num.U16.saturating_mul x y ⦃ _ => True ⦄ := by simp [core.num.U16.saturating_mul]
+@[step] theorem core.num.U32.saturating_mul_spec (x y : Std.U32) :
+    core.num.U32.saturating_mul x y ⦃ _ => True ⦄ := by simp [core.num.U32.saturating_mul]
+@[step] theorem core.num.U64.saturating_mul_spec (x y : Std.U64) :
+    core.num.U64.saturating_mul x y ⦃ _ => True ⦄ := by simp [core.num.U64.saturating_mul]
+@[step] theorem core.num.Usize.saturating_mul_spec (x y : Std.Usize) :
+    core.num.Usize.saturating_mul x y ⦃ _ => True ⦄ := by simp [core.num.Usize.saturating_mul]
+
+@[step] theorem core.num.U8.div_ceil_spec (x y : Std.U8) (h : y.val ≠ 0) :
+    core.num.U8.div_ceil x y ⦃ _ => True ⦄ := divCeil_spec x y h
+@[step] theorem core.num.U16.div_ceil_spec (x y : Std.U16) (h : y.val ≠ 0) :
+    core.num.U16.div_ceil x y ⦃ _ => True ⦄ := divCeil_spec x y h
+@[step] theorem core.num.U32.div_ceil_spec (x y : Std.U32) (h : y.val ≠ 0) :
+    core.num.U32.div_ceil x y ⦃ _ => True ⦄ := divCeil_spec x y h
+@[step] theorem core.num.U64.div_ceil_spec (x y : Std.U64) (h : y.val ≠ 0) :
+    core.num.U64.div_ceil x y ⦃ _ => True ⦄ := divCeil_spec x y h
+@[step] theorem core.num.Usize.div_ceil_spec (x y : Std.Usize) (h : y.val ≠ 0) :
+    core.num.Usize.div_ceil x y ⦃ _ => True ⦄ := divCeil_spec x y h
+
+@[step] theorem core.num.U8.is_power_of_two_spec (x : Std.U8) :
+    core.num.U8.is_power_of_two x ⦃ _ => True ⦄ := by simp [core.num.U8.is_power_of_two]
+@[step] theorem core.num.U16.is_power_of_two_spec (x : Std.U16) :
+    core.num.U16.is_power_of_two x ⦃ _ => True ⦄ := by simp [core.num.U16.is_power_of_two]
+@[step] theorem core.num.U32.is_power_of_two_spec (x : Std.U32) :
+    core.num.U32.is_power_of_two x ⦃ _ => True ⦄ := by simp [core.num.U32.is_power_of_two]
+@[step] theorem core.num.U64.is_power_of_two_spec (x : Std.U64) :
+    core.num.U64.is_power_of_two x ⦃ _ => True ⦄ := by simp [core.num.U64.is_power_of_two]
+@[step] theorem core.num.Usize.is_power_of_two_spec (x : Std.Usize) :
+    core.num.Usize.is_power_of_two x ⦃ _ => True ⦄ := by simp [core.num.Usize.is_power_of_two]
+
+@[step] theorem core.option.Option.Insts.CoreOpsTry_traitTry.branch_spec {T : Type}
+    (o : Option T) : core.option.Option.Insts.CoreOpsTry_traitTry.branch o ⦃ _ => True ⦄ := by
+  match o with
+  | none => simp [core.option.Option.Insts.CoreOpsTry_traitTry.branch]
+  | some _ => simp [core.option.Option.Insts.CoreOpsTry_traitTry.branch]
+
+@[step] theorem
+    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual_spec
+    (T : Type) (o : Option core.convert.Infallible) :
+    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual T o
+      ⦃ _ => True ⦄ := by
+  simp [core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual]
+
+/-- `RangeInclusive::contains`: `start <= item` and `item <= end`, where an
+    exhausted range's end bound is exclusive (`RangeBounds::end_bound` returns
+    `Excluded(end)` once the iterator has yielded its last element). -/
+@[rust_fun "core::ops::range::{core::ops::range::RangeInclusive<@Idx>}::contains"]
+def core.ops.range.RangeInclusive.contains {Idx : Type} {U : Type}
+    (_ : core.cmp.PartialOrd Idx Idx) (inst1 : core.cmp.PartialOrd Idx U)
+    (inst2 : core.cmp.PartialOrd U Idx) (r : core.ops.range.RangeInclusive Idx) (item : U) :
+    Result Bool := do
+  let lo ← inst1.le r.start item
+  if lo then
+    if r.exhausted then inst2.lt item r.«end» else inst2.le item r.«end»
+  else ok false
+
+/-! ### Option and Result combinators (batch 2) -/
+
+@[rust_fun "core::option::{core::option::Option<@T>}::ok_or"]
+def core.option.Option.ok_or {T : Type} {E : Type} (o : Option T) (e : E) :
+    Result (core.result.Result T E) :=
+  match o with
+  | some t => Aeneas.Std.Result.ok (.Ok t)
+  | none => Aeneas.Std.Result.ok (.Err e)
+
+@[rust_fun "core::result::{core::result::Result<@T, @E>}::ok"]
+def core.result.Result.ok {T : Type} {E : Type} (r : core.result.Result T E) : Result (Option T) :=
+  match r with
+  | .Ok t => Aeneas.Std.Result.ok (some t)
+  | .Err _ => Aeneas.Std.Result.ok none
+
+@[rust_fun "core::bool::{bool}::then_some"]
+def core.bool.Bool.then_some {T : Type} (b : Bool) (t : T) : Result (Option T) :=
+  Aeneas.Std.Result.ok (if b then some t else none)
+
+@[rust_fun "core::option::{core::option::Option<&'0 @T>}::copied"]
+def core.option.OptionShared0T.copied {T : Type} (_ : core.marker.Copy T) (o : Option T) :
+    Result (Option T) := Aeneas.Std.Result.ok o
+
+@[rust_fun "core::result::{core::result::Result<@T, @E>}::unwrap_or"]
+def core.result.Result.unwrap_or {T : Type} {E : Type} (r : core.result.Result T E) (d : T) :
+    Result T :=
+  match r with
+  | .Ok t => Aeneas.Std.Result.ok t
+  | .Err _ => Aeneas.Std.Result.ok d
+
+@[rust_fun "core::option::{core::option::Option<@T>}::is_some_and"]
+def core.option.Option.is_some_and {T : Type} {T1 : Type}
+    (inst : core.ops.function.FnOnce T1 T Bool) (o : Option T) (f : T1) : Result Bool :=
+  match o with
+  | none => Aeneas.Std.Result.ok false
+  | some t => inst.call_once f t
+
+@[rust_fun "core::result::{core::result::Result<@T, @E>}::map_err"]
+def core.result.Result.map_err {T : Type} {E : Type} {F : Type} {O : Type}
+    (inst : core.ops.function.FnOnce O E F) (r : core.result.Result T E) (op : O) :
+    Result (core.result.Result T F) :=
+  match r with
+  | .Ok t => Aeneas.Std.Result.ok (.Ok t)
+  | .Err e => do let f ← inst.call_once op e; Aeneas.Std.Result.ok (.Err f)
+
+@[rust_fun
+  "core::option::{core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>}::eq"]
+def core.option.Option.Insts.CoreCmpPartialEqOption.eq {T : Type}
+    (inst : core.cmp.PartialEq T T) (a b : Option T) : Result Bool :=
+  match a, b with
+  | none, none => Aeneas.Std.Result.ok true
+  | some x, some y => inst.eq x y
+  | _, _ => Aeneas.Std.Result.ok false
+
+@[step] theorem core.option.Option.ok_or_spec {T E : Type} (o : Option T) (e : E) :
+    core.option.Option.ok_or o e ⦃ _ => True ⦄ := by
+  match o with
+  | none => simp [core.option.Option.ok_or]
+  | some _ => simp [core.option.Option.ok_or]
+@[step] theorem core.result.Result.ok_spec {T E : Type} (r : core.result.Result T E) :
+    core.result.Result.ok r ⦃ _ => True ⦄ := by
+  match r with
+  | .Ok _ => simp [core.result.Result.ok]
+  | .Err _ => simp [core.result.Result.ok]
+@[step] theorem core.bool.Bool.then_some_spec {T : Type} (b : Bool) (t : T) :
+    core.bool.Bool.then_some b t ⦃ _ => True ⦄ := by simp [core.bool.Bool.then_some]
+@[step] theorem core.option.OptionShared0T.copied_spec {T : Type} (i : core.marker.Copy T)
+    (o : Option T) : core.option.OptionShared0T.copied i o ⦃ _ => True ⦄ := by
+  simp [core.option.OptionShared0T.copied]
+@[step] theorem core.result.Result.unwrap_or_spec {T E : Type} (r : core.result.Result T E) (d : T) :
+    core.result.Result.unwrap_or r d ⦃ _ => True ⦄ := by
+  match r with
+  | .Ok _ => simp [core.result.Result.unwrap_or]
+  | .Err _ => simp [core.result.Result.unwrap_or]
+
+/-! Batch 3: option and boolean combinators, tuple and slice equality, slice
+iterator folds, and integer conversions. A combinator that takes a closure
+fails exactly when the closure does, so its specification asks that of the
+closure; `step` then proves the closure at each call site. -/
+
+namespace NonosExtraction.Std
+
+/-- Element-wise slice equality with Rust's short-circuit order. -/
+def listEq {T U : Type} (inst : core.cmp.PartialEq T U) : List T → List U → Result Bool
+  | [], [] => .ok true
+  | a :: xs, b :: ys => do
+    let e ← inst.eq a b
+    if e then listEq inst xs ys else .ok false
+  | _, _ => .ok false
+
+/-- `Iterator::any` over the remaining elements, with the position it stops at. -/
+def iterAny {T F : Type} (inst : core.ops.function.FnMut F T Bool) :
+    List T → F → Nat → Result (Bool × Nat)
+  | [], _, i => .ok (false, i)
+  | x :: xs, f, i => do
+    let r ← inst.call_mut f x
+    if r.1 then .ok (true, i + 1) else iterAny inst xs r.2 (i + 1)
+
+/-- `Iterator::all`: stops at the first element the predicate rejects. -/
+def iterAll {T F : Type} (inst : core.ops.function.FnMut F T Bool) :
+    List T → F → Nat → Result (Bool × Nat)
+  | [], _, i => .ok (true, i)
+  | x :: xs, f, i => do
+    let r ← inst.call_mut f x
+    if r.1 then iterAll inst xs r.2 (i + 1) else .ok (false, i + 1)
+
+/-- `Iterator::fold`. -/
+def iterFold {T B F : Type} (inst : core.ops.function.FnMut F (B × T) B) :
+    List T → B → F → Result B
+  | [], acc, _ => .ok acc
+  | x :: xs, acc, f => do
+    let r ← inst.call_mut f (acc, x)
+    iterFold inst xs r.1 r.2
+
+end NonosExtraction.Std
+
+open NonosExtraction.Std
+
+@[rust_fun "core::option::{core::option::Option<@T>}::filter"]
+def core.option.Option.filter {T P : Type} (inst : core.ops.function.FnOnce P T Bool)
+    (o : Option T) (p : P) : Result (Option T) :=
+  match o with
+  | none => Aeneas.Std.Result.ok none
+  | some t => do
+    let b ← inst.call_once p t
+    Aeneas.Std.Result.ok (if b then some t else none)
+
+@[rust_fun "core::option::{core::option::Option<@T>}::and_then"]
+def core.option.Option.and_then {T U F : Type}
+    (inst : core.ops.function.FnOnce F T (Option U)) (o : Option T) (f : F) :
+    Result (Option U) :=
+  match o with
+  | none => Aeneas.Std.Result.ok none
+  | some t => inst.call_once f t
+
+@[rust_fun "core::option::{core::option::Option<@T>}::is_none_or"]
+def core.option.Option.is_none_or {T T1 : Type} (inst : core.ops.function.FnOnce T1 T Bool)
+    (o : Option T) (f : T1) : Result Bool :=
+  match o with
+  | none => Aeneas.Std.Result.ok true
+  | some t => inst.call_once f t
+
+@[rust_fun "core::option::{core::option::Option<@T>}::as_ref"]
+def core.option.Option.as_ref {T : Type} (o : Option T) : Result (Option T) :=
+  Aeneas.Std.Result.ok o
+
+@[rust_fun "core::option::{core::default::Default for core::option::Option<@T>}::default"]
+def core.option.Option.Insts.CoreDefaultDefault.default (T : Type) : Result (Option T) :=
+  Aeneas.Std.Result.ok none
+
+@[rust_fun "alloc::vec::{core::default::Default for alloc::vec::Vec<@T>}::default"]
+def alloc.vec.Vec.Insts.CoreDefaultDefault.default (T : Type) : Result (alloc.vec.Vec T) :=
+  Aeneas.Std.Result.ok (alloc.vec.Vec.new T)
+
+@[rust_fun "core::option::{core::clone::Clone for core::option::Option<@T>}::clone"]
+def core.option.Option.Insts.CoreCloneClone.clone {T : Type} (inst : core.clone.Clone T)
+    (o : Option T) : Result (Option T) :=
+  match o with
+  | none => Aeneas.Std.Result.ok none
+  | some t => do let t ← inst.clone t; Aeneas.Std.Result.ok (some t)
+
+@[rust_fun "core::bool::{bool}::then"]
+def core.bool.Bool.then {T F : Type} (inst : core.ops.function.FnOnce F Unit T)
+    (b : Bool) (f : F) : Result (Option T) :=
+  if b then do let t ← inst.call_once f (); Aeneas.Std.Result.ok (some t)
+  else Aeneas.Std.Result.ok none
+
+@[rust_fun "core::tuple::{core::cmp::PartialEq<(@U, @T), (@U, @T)>}::eq"]
+def Pair.Insts.CoreCmpPartialEqPair.eq {U T : Type} (i1 : core.cmp.PartialEq U U)
+    (i2 : core.cmp.PartialEq T T) (a b : U × T) : Result Bool := do
+  let e ← i1.eq a.1 b.1
+  if e then i2.eq a.2 b.2 else Aeneas.Std.Result.ok false
+
+@[rust_fun "core::array::equality::{core::cmp::PartialEq<[@T], [@U; @N]>}::eq"]
+def Slice.Insts.CoreCmpPartialEqArray.eq {T U : Type} {N : Std.Usize}
+    (inst : core.cmp.PartialEq T U) (s : Slice T) (a : Array U N) : Result Bool :=
+  if s.val.length = a.val.length then listEq inst s.val a.val
+  else Aeneas.Std.Result.ok false
+
+@[rust_fun "core::array::equality::{core::cmp::PartialEq<[@T], [@U; @N]>}::ne"]
+def Slice.Insts.CoreCmpPartialEqArray.ne {T U : Type} {N : Std.Usize}
+    (inst : core.cmp.PartialEq T U) (s : Slice T) (a : Array U N) : Result Bool := do
+  let e ← Slice.Insts.CoreCmpPartialEqArray.eq inst s a
+  Aeneas.Std.Result.ok (!e)
+
+@[rust_fun
+  "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::any"]
+def core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any {T F : Type}
+    (inst : core.ops.function.FnMut F T Bool) (it : core.slice.iter.Iter T) (f : F) :
+    Result (Bool × core.slice.iter.Iter T) := do
+  let r ← iterAny inst (it.slice.val.drop it.i) f it.i
+  Aeneas.Std.Result.ok (r.1, { it with i := r.2 })
+
+@[rust_fun
+  "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::all"]
+def core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all {T F : Type}
+    (inst : core.ops.function.FnMut F T Bool) (it : core.slice.iter.Iter T) (f : F) :
+    Result (Bool × core.slice.iter.Iter T) := do
+  let r ← iterAll inst (it.slice.val.drop it.i) f it.i
+  Aeneas.Std.Result.ok (r.1, { it with i := r.2 })
+
+@[rust_fun
+  "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::fold"]
+def core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.fold {T B F : Type}
+    (inst : core.ops.function.FnMut F (B × T) B) (it : core.slice.iter.Iter T) (init : B)
+    (f : F) : Result B :=
+  iterFold inst (it.slice.val.drop it.i) init f
+
+@[rust_fun "core::num::{u32}::wrapping_neg"]
+def core.num.U32.wrapping_neg (x : Std.U32) : Result Std.U32 :=
+  Aeneas.Std.Result.ok (UScalar.wrapping_sub 0#u32 x)
+
+/-- `checked_shl`: `None` once the shift reaches the width; bits shifted past
+    the top are discarded, as in Rust. -/
+@[rust_fun "core::num::{u64}::checked_shl"]
+def core.num.U64.checked_shl (x : Std.U64) (s : Std.U32) : Result (Option Std.U64) :=
+  if s.val < 64 then Aeneas.Std.Result.ok (some ⟨x.bv.shiftLeft s.val⟩)
+  else Aeneas.Std.Result.ok none
+
+@[rust_fun
+  "core::convert::num::ptr_try_from_impls::{core::convert::TryFrom<u64, usize, core::num::error::TryFromIntError>}::try_from"]
+def Usize.Insts.CoreConvertTryFromU64TryFromIntError.try_from (x : Std.U64) :
+    Result (core.result.Result Std.Usize core.num.error.TryFromIntError) :=
+  core.num.tryFromUScalar .Usize x
+
+@[rust_fun
+  "core::convert::num::{core::convert::TryFrom<u128, u64, core::num::error::TryFromIntError>}::try_from"]
+def U64.Insts.CoreConvertTryFromU128TryFromIntError.try_from (x : Std.U128) :
+    Result (core.result.Result Std.U64 core.num.error.TryFromIntError) :=
+  core.num.tryFromUScalar .U64 x
+
+@[rust_fun
+  "core::convert::num::{core::convert::TryFrom<u64, u16, core::num::error::TryFromIntError>}::try_from"]
+def U16.Insts.CoreConvertTryFromU64TryFromIntError.try_from (x : Std.U64) :
+    Result (core.result.Result Std.U16 core.num.error.TryFromIntError) :=
+  core.num.tryFromUScalar .U16 x
+
+/-! Specifications. The conversions, defaults and arithmetic never fail; each
+combinator never fails when its closure never fails. -/
+
+@[step] theorem core.num.U32.wrapping_neg_spec (x : Std.U32) :
+    core.num.U32.wrapping_neg x ⦃ _ => True ⦄ := by simp [core.num.U32.wrapping_neg]
+@[step] theorem core.num.U64.checked_shl_spec (x : Std.U64) (s : Std.U32) :
+    core.num.U64.checked_shl x s ⦃ _ => True ⦄ := by
+  unfold core.num.U64.checked_shl; split <;> simp
+@[step] theorem Usize.Insts.CoreConvertTryFromU64TryFromIntError.try_from_spec (x : Std.U64) :
+    Usize.Insts.CoreConvertTryFromU64TryFromIntError.try_from x ⦃ _ => True ⦄ := by
+  unfold Usize.Insts.CoreConvertTryFromU64TryFromIntError.try_from core.num.tryFromUScalar
+  split <;> simp
+@[step] theorem U64.Insts.CoreConvertTryFromU128TryFromIntError.try_from_spec (x : Std.U128) :
+    U64.Insts.CoreConvertTryFromU128TryFromIntError.try_from x ⦃ _ => True ⦄ := by
+  unfold U64.Insts.CoreConvertTryFromU128TryFromIntError.try_from core.num.tryFromUScalar
+  split <;> simp
+@[step] theorem U16.Insts.CoreConvertTryFromU64TryFromIntError.try_from_spec (x : Std.U64) :
+    U16.Insts.CoreConvertTryFromU64TryFromIntError.try_from x ⦃ _ => True ⦄ := by
+  unfold U16.Insts.CoreConvertTryFromU64TryFromIntError.try_from core.num.tryFromUScalar
+  split <;> simp
+@[step] theorem core.option.Option.as_ref_spec {T : Type} (o : Option T) :
+    core.option.Option.as_ref o ⦃ _ => True ⦄ := by simp [core.option.Option.as_ref]
+@[step] theorem core.option.Option.Insts.CoreDefaultDefault.default_spec (T : Type) :
+    core.option.Option.Insts.CoreDefaultDefault.default T ⦃ _ => True ⦄ := by
+  simp [core.option.Option.Insts.CoreDefaultDefault.default]
+@[step] theorem alloc.vec.Vec.Insts.CoreDefaultDefault.default_spec (T : Type) :
+    alloc.vec.Vec.Insts.CoreDefaultDefault.default T ⦃ _ => True ⦄ := by
+  simp [alloc.vec.Vec.Insts.CoreDefaultDefault.default]
+
+@[step] theorem core.option.Option.filter_spec {T P : Type}
+    (inst : core.ops.function.FnOnce P T Bool) (o : Option T) (p : P)
+    (h : ∀ t, inst.call_once p t ⦃ _ => True ⦄) :
+    core.option.Option.filter inst o p ⦃ _ => True ⦄ := by
+  unfold core.option.Option.filter
+  match o with
+  | none => simp
+  | some t =>
+    simp only
+    have := h t
+    cases hc : inst.call_once p t <;> simp_all
+@[step] theorem core.option.Option.and_then_spec {T U F : Type}
+    (inst : core.ops.function.FnOnce F T (Option U)) (o : Option T) (f : F)
+    (h : ∀ t, inst.call_once f t ⦃ _ => True ⦄) :
+    core.option.Option.and_then inst o f ⦃ _ => True ⦄ := by
+  unfold core.option.Option.and_then
+  match o with
+  | none => simp
+  | some t => exact h t
+@[step] theorem core.option.Option.is_none_or_spec {T T1 : Type}
+    (inst : core.ops.function.FnOnce T1 T Bool) (o : Option T) (f : T1)
+    (h : ∀ t, inst.call_once f t ⦃ _ => True ⦄) :
+    core.option.Option.is_none_or inst o f ⦃ _ => True ⦄ := by
+  unfold core.option.Option.is_none_or
+  match o with
+  | none => simp
+  | some t => exact h t
+@[step] theorem core.option.Option.Insts.CoreCloneClone.clone_spec {T : Type}
+    (inst : core.clone.Clone T) (o : Option T) (h : ∀ t, inst.clone t ⦃ _ => True ⦄) :
+    core.option.Option.Insts.CoreCloneClone.clone inst o ⦃ _ => True ⦄ := by
+  unfold core.option.Option.Insts.CoreCloneClone.clone
+  match o with
+  | none => simp
+  | some t =>
+    simp only
+    have := h t
+    cases hc : inst.clone t <;> simp_all
+@[step] theorem core.bool.Bool.then_spec {T F : Type} (inst : core.ops.function.FnOnce F Unit T)
+    (b : Bool) (f : F) (h : inst.call_once f () ⦃ _ => True ⦄) :
+    core.bool.Bool.then inst b f ⦃ _ => True ⦄ := by
+  unfold core.bool.Bool.then
+  split
+  · cases hc : inst.call_once f () <;> simp_all
+  · simp
+@[step] theorem Pair.Insts.CoreCmpPartialEqPair.eq_spec {U T : Type}
+    (i1 : core.cmp.PartialEq U U) (i2 : core.cmp.PartialEq T T) (a b : U × T)
+    (h1 : i1.eq a.1 b.1 ⦃ _ => True ⦄) (h2 : i2.eq a.2 b.2 ⦃ _ => True ⦄) :
+    Pair.Insts.CoreCmpPartialEqPair.eq i1 i2 a b ⦃ _ => True ⦄ := by
+  unfold Pair.Insts.CoreCmpPartialEqPair.eq
+  cases hc : i1.eq a.1 b.1 <;> simp_all
+  split <;> simp_all
+
+theorem NonosExtraction.Std.listEq_spec {T U : Type} (inst : core.cmp.PartialEq T U)
+    (h : ∀ a b, inst.eq a b ⦃ _ => True ⦄) :
+    ∀ xs ys, listEq inst xs ys ⦃ _ => True ⦄
+  | [], [] => by simp [listEq]
+  | [], _ :: _ => by simp [listEq]
+  | _ :: _, [] => by simp [listEq]
+  | a :: xs, b :: ys => by
+    have ha := h a b
+    have ih := NonosExtraction.Std.listEq_spec inst h xs ys
+    simp only [listEq]
+    cases hc : inst.eq a b <;> simp_all
+    split <;> simp_all
+
+@[step] theorem Slice.Insts.CoreCmpPartialEqArray.eq_spec {T U : Type} {N : Std.Usize}
+    (inst : core.cmp.PartialEq T U) (s : Slice T) (a : Array U N)
+    (h : ∀ x y, inst.eq x y ⦃ _ => True ⦄) :
+    Slice.Insts.CoreCmpPartialEqArray.eq inst s a ⦃ _ => True ⦄ := by
+  unfold Slice.Insts.CoreCmpPartialEqArray.eq
+  split
+  · exact NonosExtraction.Std.listEq_spec inst h _ _
+  · simp
+@[step] theorem Slice.Insts.CoreCmpPartialEqArray.ne_spec {T U : Type} {N : Std.Usize}
+    (inst : core.cmp.PartialEq T U) (s : Slice T) (a : Array U N)
+    (h : ∀ x y, inst.eq x y ⦃ _ => True ⦄) :
+    Slice.Insts.CoreCmpPartialEqArray.ne inst s a ⦃ _ => True ⦄ := by
+  unfold Slice.Insts.CoreCmpPartialEqArray.ne
+  have := Slice.Insts.CoreCmpPartialEqArray.eq_spec inst s a h
+  cases hc : Slice.Insts.CoreCmpPartialEqArray.eq inst s a <;> simp_all
+
+theorem NonosExtraction.Std.iterAny_spec {T F : Type} (inst : core.ops.function.FnMut F T Bool)
+    (h : ∀ f x, inst.call_mut f x ⦃ _ => True ⦄) :
+    ∀ xs f i, iterAny inst xs f i ⦃ _ => True ⦄
+  | [], _, _ => by simp [iterAny]
+  | x :: xs, f, i => by
+    have hx := h f x
+    simp only [iterAny]
+    cases hc : inst.call_mut f x with
+    | ok r =>
+      obtain ⟨b, f'⟩ := r
+      have ih := NonosExtraction.Std.iterAny_spec inst h xs f' (i + 1)
+      simp only [bind_tc_ok]
+      split <;> simp_all
+    | fail _ => simp_all
+    | div => simp_all
+theorem NonosExtraction.Std.iterAll_spec {T F : Type} (inst : core.ops.function.FnMut F T Bool)
+    (h : ∀ f x, inst.call_mut f x ⦃ _ => True ⦄) :
+    ∀ xs f i, iterAll inst xs f i ⦃ _ => True ⦄
+  | [], _, _ => by simp [iterAll]
+  | x :: xs, f, i => by
+    have hx := h f x
+    simp only [iterAll]
+    cases hc : inst.call_mut f x with
+    | ok r =>
+      obtain ⟨b, f'⟩ := r
+      have ih := NonosExtraction.Std.iterAll_spec inst h xs f' (i + 1)
+      simp only [bind_tc_ok]
+      split <;> simp_all
+    | fail _ => simp_all
+    | div => simp_all
+theorem NonosExtraction.Std.iterFold_spec {T B F : Type}
+    (inst : core.ops.function.FnMut F (B × T) B)
+    (h : ∀ f a, inst.call_mut f a ⦃ _ => True ⦄) :
+    ∀ xs acc f, iterFold inst xs acc f ⦃ _ => True ⦄
+  | [], _, _ => by simp [iterFold]
+  | x :: xs, acc, f => by
+    have hx := h f (acc, x)
+    simp only [iterFold]
+    cases hc : inst.call_mut f (acc, x) with
+    | ok r =>
+      obtain ⟨acc', f'⟩ := r
+      have ih := NonosExtraction.Std.iterFold_spec inst h xs acc' f'
+      simp_all
+    | fail _ => simp_all
+    | div => simp_all
+
+@[step] theorem core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any_spec
+    {T F : Type} (inst : core.ops.function.FnMut F T Bool) (it : core.slice.iter.Iter T) (f : F)
+    (h : ∀ f x, inst.call_mut f x ⦃ _ => True ⦄) :
+    core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any inst it f
+      ⦃ _ => True ⦄ := by
+  unfold core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any
+  have := NonosExtraction.Std.iterAny_spec inst h (it.slice.val.drop it.i) f it.i
+  cases hc : iterAny inst (it.slice.val.drop it.i) f it.i <;> simp_all
+@[step] theorem core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all_spec
+    {T F : Type} (inst : core.ops.function.FnMut F T Bool) (it : core.slice.iter.Iter T) (f : F)
+    (h : ∀ f x, inst.call_mut f x ⦃ _ => True ⦄) :
+    core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all inst it f
+      ⦃ _ => True ⦄ := by
+  unfold core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all
+  have := NonosExtraction.Std.iterAll_spec inst h (it.slice.val.drop it.i) f it.i
+  cases hc : iterAll inst (it.slice.val.drop it.i) f it.i <;> simp_all
+@[step] theorem core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.fold_spec
+    {T B F : Type} (inst : core.ops.function.FnMut F (B × T) B) (it : core.slice.iter.Iter T)
+    (init : B) (f : F) (h : ∀ f a, inst.call_mut f a ⦃ _ => True ⦄) :
+    core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.fold inst it init f
+      ⦃ _ => True ⦄ :=
+  NonosExtraction.Std.iterFold_spec inst h _ _ _
+
+@[step] theorem core.option.Option.is_some_and_spec {T T1 : Type}
+    (inst : core.ops.function.FnOnce T1 T Bool) (o : Option T) (f : T1)
+    (h : ∀ t, inst.call_once f t ⦃ _ => True ⦄) :
+    core.option.Option.is_some_and inst o f ⦃ _ => True ⦄ := by
+  unfold core.option.Option.is_some_and
+  match o with
+  | none => simp
+  | some t => exact h t
+@[step] theorem core.result.Result.map_err_spec {T E F O : Type}
+    (inst : core.ops.function.FnOnce O E F) (r : core.result.Result T E) (op : O)
+    (h : ∀ e, inst.call_once op e ⦃ _ => True ⦄) :
+    core.result.Result.map_err inst r op ⦃ _ => True ⦄ := by
+  unfold core.result.Result.map_err
+  match r with
+  | .Ok _ => simp
+  | .Err e =>
+    simp only
+    have := h e
+    cases hc : inst.call_once op e <;> simp_all
+@[step] theorem core.option.Option.Insts.CoreCmpPartialEqOption.eq_spec {T : Type}
+    (inst : core.cmp.PartialEq T T) (a b : Option T) (h : ∀ x y, inst.eq x y ⦃ _ => True ⦄) :
+    core.option.Option.Insts.CoreCmpPartialEqOption.eq inst a b ⦃ _ => True ⦄ := by
+  unfold core.option.Option.Insts.CoreCmpPartialEqOption.eq
+  match a, b with
+  | none, none => simp
+  | some x, some y => exact h x y
+  | none, some _ => simp
+  | some _, none => simp
+@[step] theorem core.option.Option.map_spec {T U F : Type}
+    (inst : core.ops.function.FnOnce F T U) (o : Option T) (f : F)
+    (h : ∀ t, inst.call_once f t ⦃ _ => True ⦄) :
+    core.option.Option.map inst o f ⦃ _ => True ⦄ := by
+  unfold core.option.Option.map
+  match o with
+  | none => simp
+  | some t =>
+    simp only
+    have := h t
+    cases hc : inst.call_once f t <;> simp_all
+
+/-- `<[T]>::get` with a `usize` index: the element, and an element is returned
+    only for an index inside the slice. Loops that walk an index while `get`
+    answers need the second half to show the index stays in range. -/
+@[step] theorem core.slice.Slice.get_usize_spec {T : Type} (s : Slice T) (i : Std.Usize) :
+    core.slice.Slice.get (core.slice.index.SliceIndexUsizeSlice T) s i
+      ⦃ o => o = s[i.val]? ∧ ∀ v, o = some v → i.val < s.length ⦄ := by
+  simp only [core.slice.Slice.get, core.slice.index.SliceIndexUsizeSlice,
+    core.slice.index.Usize.get, WP.spec_ok]
+  refine ⟨by simp, fun v h => ?_⟩
+  obtain ⟨hh, _⟩ := List.getElem?_eq_some_iff.mp (by simpa using h)
+  simpa using hh
