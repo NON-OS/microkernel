@@ -84,3 +84,27 @@ import Formal
 #print axioms Formal.Cap.FaultGroup.fault_frame
 #print axioms Formal.Cap.FaultGroup.fault_ends_group
 #print axioms Formal.Cap.FaultGroup.fault_leaves_none_live
+-- The developer workbench (Formal/Workbench.lean). localSign_origin_assumed
+-- is an assumption about the install path, not a headline, and is listed
+-- with I-K3 as assumed rather than here.
+#print axioms Formal.Workbench.member_within_ceiling
+#print axioms Formal.Workbench.workbench_bit_only_in_role
+#print axioms Formal.Workbench.workbench_admit_only_in_guest
+#print axioms Formal.Workbench.revoked_holds_nothing
+#print axioms Formal.Workbench.revoked_receives_nothing
+#print axioms Formal.Workbench.label_never_shed
+#print axioms Formal.Workbench.spawn_label
+#print axioms Formal.Workbench.launch_needs_shell
+#print axioms Formal.Workbench.member_send_confined
+#print axioms Formal.Workbench.grants_change_only_by_shell
+#print axioms Formal.Workbench.revoked_changes_only_by_shell
+#print axioms Formal.Workbench.allow_change_only_by_shell
+#print axioms Formal.Workbench.grant_restores
+#print axioms Formal.Workbench.revoke_kills_tags
+#print axioms Formal.Workbench.revoke_strikes_allow
+#print axioms Formal.Workbench.pause_keeps_epoch
+#print axioms Formal.Workbench.resume_keeps_epoch
+#print axioms Formal.Workbench.pause_resume_keeps_tags
+#print axioms Formal.Workbench.exec_keeps_label
+#print axioms Formal.Workbench.boot_unlabelled
+#print axioms Formal.Workbench.trace_nonvacuous

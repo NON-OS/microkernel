@@ -24,3 +24,4 @@ import Formal.Cap.Ipc
 import Formal.Cap.Mem
 import Formal.Cap.Job
 import Formal.Cap.FaultGroup
+import Formal.Workbench
