@@ -147,11 +147,11 @@ fn rsa_refuses_what_the_pool_frame_could_not_carry_and_keys_that_do_not_parse() 
 
 // capsule_crypto's protocol constants, from its own source.
 #[allow(dead_code)]
-#[path = "../../../capsule_crypto/src/protocol/types.rs"]
-mod pool_types;
-#[allow(dead_code)]
 #[path = "../../../capsule_crypto/src/protocol/primitives.rs"]
 mod pool_primitives;
+#[allow(dead_code)]
+#[path = "../../../capsule_crypto/src/protocol/types.rs"]
+mod pool_types;
 
 #[test]
 fn crypto_inproc_limits_are_the_pools() {
@@ -186,4 +186,37 @@ fn rsa_is_refused_one_byte_past_each_pool_limit() {
     assert!(!rsa(1, 1, &[], &vec![0u8; RSA_FIELD_MAX + 1], &digest));
     let over = vec![0u8; PAYLOAD_MAX - RSA_FIXED + 1];
     assert!(!rsa(1, 1, &[], &[], &over));
+}
+
+/// The pool's rsa_scheme.rs offers SHA-1 (hashid 3) under schemes 0 and 2,
+/// for Alpine package indexes and directory authority certificates, and the
+/// in-process backend shares that file, so `sha1` is linked here too. The
+/// TLS 1.3 handshake never reaches it: every RSA check nonos_tls makes
+/// itself, read from its source, names scheme 0 or 1 and a SHA-2 hash id
+/// (CertificateVerify 0x0804, 0x0805 and 0x0401; certificate links signed
+/// with PKCS#1 SHA-256 or SHA-384, or PSS SHA-256). The callers of the
+/// exported `verify_rsa` outside it, capsule_linux's package signatures and
+/// capsule_net_anon's TLS 1.2, choose their own schemes and are the pool's
+/// existing SHA-1 users; neither builds with `inproc-crypto`.
+#[test]
+fn no_tls_rsa_check_selects_sha1_or_the_unprefixed_scheme() {
+    let sources = [
+        include_str!("../../../nonos_tls/src/cert_verify_msg/verify_cert_verify.rs"),
+        include_str!("../../../nonos_tls/src/verify_link/link.rs"),
+    ];
+    let mut seen = Vec::new();
+    for src in sources {
+        for (at, _) in src.match_indices("verify_rsa::verify_rsa(") {
+            let args = &src[at + "verify_rsa::verify_rsa(".len()..];
+            let mut it = args.split(',').map(str::trim);
+            let scheme: u8 = it.next().unwrap().parse().unwrap();
+            let hashid: u8 = it.next().unwrap().parse().unwrap();
+            seen.push((scheme, hashid));
+        }
+    }
+    // Three CertificateVerify schemes and three certificate link algorithms.
+    assert_eq!(seen.len(), 6, "{seen:?}");
+    for (scheme, hashid) in seen {
+        assert!(scheme <= 1 && hashid <= 1, "scheme {scheme} hash {hashid} reaches past SHA-2");
+    }
 }
