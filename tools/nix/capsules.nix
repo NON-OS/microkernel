@@ -312,6 +312,21 @@ let
     ripgrep = upstreamTool { tool = "rg"; dir = "userland/upstream-src/ripgrep-14.1.1"; lock = ./locks/ripgrep-14.1.1.Cargo.lock; };
     sd = upstreamTool { tool = "sd"; dir = "userland/upstream-src/sd-1.0.0"; lock = src.root + "/userland/upstream-src/sd-1.0.0/Cargo.lock"; };
     tokio-smoke = upstreamTool { tool = "tokio-smoke"; dir = "userland/upstream-src/tokio-smoke"; lock = src.root + "/userland/upstream-src/tokio-smoke/Cargo.lock"; };
+    # The Go port's bring-up proof, a development capsule, built by goNonos.
+    go-proof = pkgs.stdenvNoCC.mkDerivation {
+      name = "nonos-upstream-go-proof";
+      src = src.paths [ "userland/capsule_go_proof/src" ];
+      dontConfigure = true;
+      buildPhase = ''
+        export HOME=$TMPDIR GOCACHE=$TMPDIR/cache GOOS=nonos GOARCH=amd64 CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=
+        cd userland/capsule_go_proof/src
+        ${goNonos}/bin/go build -trimpath -buildvcs=false -o $TMPDIR/go_proof .
+      '';
+      installPhase = ''
+        install -D -m 0755 $TMPDIR/go_proof $out/bin/go_proof
+      '';
+      dontFixup = true;
+    };
   } // lib.genAttrs rdrandTools (t: upstreamTool {
     tool = t;
     dir = "userland/upstream-src/${t}";
