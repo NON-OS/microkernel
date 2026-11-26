@@ -314,6 +314,8 @@ let
       cp $TMPDIR/py/lib/python314.zip $out/lib/python314.zip
       cp $TMPDIR/py/lib/python3.14/os.py $TMPDIR/py/lib/python3.14/build-details.json $out/lib/python3.14/
       cp $TMPDIR/py/lib/python3.14/lib-dynload/README $out/lib/python3.14/lib-dynload/README
+      # The test suite and its runner, for nonos.toml's [store] cpython_tests.
+      cp $TMPDIR/py/lib/python314-tests.zip $TMPDIR/py/lib/nonos_regrtest.py $out/lib/
     '';
   }
   // cpythonTarball "CPYTHON_TARBALL" "https://www.python.org/ftp/python/3.14.10/Python-3.14.10.tar.xz" "de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032"

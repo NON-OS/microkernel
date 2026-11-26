@@ -190,7 +190,7 @@ let
     linux_debian = "";
     # go_tests = "K/N": batch K of N of the Go standard library's tests, for
     # the go_tests capsule; development images only (tools/nonos_seal/go_tests.py).
-    store = { linux = true; media = true; go_tests = ""; };
+    store = { linux = true; media = true; cpython_tests = false; go_tests = ""; };
   };
 
   resolve =

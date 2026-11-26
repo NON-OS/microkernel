@@ -63,3 +63,4 @@ linux_debian = "kali.download:80"
 [store]
 linux = true   # every Linux tool (python3, perl, tclsh, ...), the Qwen runner
 media = true   # the sample films
+cpython_tests = false # CPython's test suite and its runner, /usr/lib/python314-tests.zip
