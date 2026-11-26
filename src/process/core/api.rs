@@ -78,15 +78,6 @@ pub fn is_process_active_by_id(pid: u64) -> bool {
     PROCESS_TABLE.is_active_pid(pid)
 }
 
-#[inline]
-pub fn context_switch(to: Pid) -> Result<(), &'static str> {
-    if PROCESS_TABLE.find_by_pid(to).is_none() {
-        return Err("not found");
-    }
-    CURRENT_PID.store(to, Ordering::SeqCst);
-    Ok(())
-}
-
 /// Clear `CURRENT_PID` if the calling CPU still has `pid` recorded
 /// as current. Called from `process::exit::teardown` after the PCB
 /// has been dropped, so the next scheduler tick or trap handler does

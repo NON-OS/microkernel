@@ -16,9 +16,7 @@
 
 extern crate alloc;
 
-use super::core::{
-    current_pid, get_process_table, suspend_process, ProcessControlBlock, ProcessState,
-};
+use super::core::{current_pid, get_process_table, ProcessControlBlock, ProcessState};
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 use core::sync::atomic::Ordering;
@@ -66,18 +64,6 @@ pub fn terminate_current_with_signal(signo: u8) -> ! {
 /// it with `128 + signo` (see `process::exit::end_group_on_fault`).
 pub fn terminate_process_on_fault(signo: u8) -> ! {
     crate::process::exit::end_group_on_fault(signo)
-}
-
-pub fn stop_process(pid: u32) -> Result<(), i32> {
-    suspend_process(pid).map_err(|_| -3)
-}
-
-pub fn resume_process_by_pid(pid: u32) -> Result<(), i32> {
-    super::core::resume_process(pid).map_err(|_| -3)
-}
-
-pub fn resume_process(pid: u32) -> Result<(), i32> {
-    super::core::resume_process(pid).map_err(|_| -3)
 }
 
 pub fn current_uid() -> u32 {

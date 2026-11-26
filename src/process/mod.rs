@@ -65,7 +65,6 @@ pub use types::Process;
 
 pub use api::{
     current_uid, exit_status, get_current_pty, get_parent_pid, get_process, get_tty_pgrp, get_uid,
-    list_all_pids, release_controlling_tty, resume_process, resume_process_by_pid,
-    set_controlling_tty, set_tty_pgrp, stop_process, terminate_current_with_signal,
-    terminate_process_on_fault, with_process, with_process_mut,
+    list_all_pids, release_controlling_tty, set_controlling_tty, set_tty_pgrp,
+    terminate_current_with_signal, terminate_process_on_fault, with_process, with_process_mut,
 };
