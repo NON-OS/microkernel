@@ -30,7 +30,11 @@ pub fn handle(sender: u32, driver: &mut Driver, req: &Request, tx: &mut [u8]) {
         reply_with_status(sender, tx, req, E_AGAIN);
         return;
     };
-    if len == 0 {
+    // A frame the reply buffer cannot hold whole is refused as an empty one
+    // is: `reply` hands the kernel the buffer and a length, and that length
+    // must never reach past the buffer, whatever the part wrote.
+    let room = tx.len().saturating_sub(RESP_HDR_LEN + STATUS_LEN + RX_PAYLOAD_PREFIX_LEN);
+    if len == 0 || len as usize > room {
         // SAFETY: `driver.regs` is the broker-mapped BAR0 window; RDT is a
         // 4-byte register inside it, and `idx` is a slot below the count.
         unsafe { driver.regs.w32(REG_RDT, idx as u32) };
