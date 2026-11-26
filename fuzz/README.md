@@ -59,6 +59,7 @@ bash nonos-ci/fuzz-run.sh userland/kernel_proofs syscall_gate 10 true
 | firmware AML (DSDT, SSDT) and the hardware behind it | `userland/nonos_aml` block, parser, loader, interpreter | `userland/nonos_aml` `aml` |
 | capsule ELF header | `src/elf` | `userland/kernel_proofs` `elf_header` |
 | web page markup | `capsule_browser` HTML input decode, tokenizer, tree builder and fragment parser | `userland/capsule_browser_html_proofs` `html` |
+| what a server sends the browser | `capsule_browser` `http` head scan (status, interim responses, fields, Content-Length, Transfer-Encoding, Content-Encoding, Content-Type and charset, Location), keep-alive framing, chunked bodies, inflate and Brotli codings, text transcoding (framing never past what arrived, and the same alone) | `userland/browser_http_proofs` `http_response` |
 | Bluetooth controller events and ACL data | `nonos_bt_wire` HCI event and LE meta readers, ACL header, L2CAP reassembly, LE signaling, ATT responses | `userland/nonos_bt_wire_proofs` `bt_wire` |
 | SMBIOS entry point and structure table | `nonos_smbios` entry, walk, structure, text, identity, chassis, quirk; the kernel's entry check and copy | `userland/nonos_smbios_proofs` `smbios` |
 | USB mass storage device answers | `capsule_driver_usb_msc` descriptors, CSW, SCSI replies, request parser, xHCI replies; `nonos_uas` status | `userland/usb_msc_proofs` `usb_msc` |

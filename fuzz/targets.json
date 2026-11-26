@@ -169,6 +169,10 @@
       "target": "html"
     },
     {
+      "crate": "userland/browser_http_proofs",
+      "target": "http_response"
+    },
+    {
       "crate": "userland/nonos_bt_wire_proofs",
       "target": "bt_wire"
     },
