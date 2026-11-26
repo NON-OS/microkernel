@@ -62,5 +62,8 @@ mod xhci_route;
 
 pub(crate) use ident::{Ident, Route};
 pub(crate) use legsup::legsup_before;
-pub(crate) use writable::{clear_only, only, permits, writable};
+pub(crate) use writable::permits;
+// The pieces `permits` is made of, for the host proofs that hold each rule.
+#[cfg(test)]
+pub(crate) use writable::{only, writable};
 pub(crate) use xhci_route::blocks;
