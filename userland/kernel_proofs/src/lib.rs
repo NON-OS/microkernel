@@ -76,3 +76,5 @@ pub mod sys;
 pub mod syscall;
 pub mod time;
 pub mod usercopy;
+#[cfg(test)]
+mod dead_parser_tests;
