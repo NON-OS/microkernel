@@ -538,3 +538,18 @@ fn a_dropped_engine_gives_its_listener_slots_back() {
         assert_eq!(e.dispatch_event(0, "room-check"), 400, "every listener registered");
     }
 }
+
+/// A navigation or history step a page parked and the browser never took
+/// (it leaves them while the reader's own navigation is pending) goes with
+/// that page: the next page's first read finds nothing.
+#[test]
+fn a_parked_navigation_does_not_outlive_its_page() {
+    let _turn = one_page_at_a_time();
+    {
+        let old = page();
+        old.eval("location.href = 'https://elsewhere.test/'; history.back();");
+    }
+    let new = page();
+    assert_eq!(new.take_navigation(), None, "the old page's address was taken on the new page");
+    assert_eq!(new.take_history_step(), None, "the old page's history step was taken on the new page");
+}

@@ -49,4 +49,11 @@ void njs_dom_forget(JSContext *ctx) {
         g_listeners[i].ctx = NULL;
     }
     while (g_lcount > 0 && !g_listeners[g_lcount - 1].live) g_lcount--;
+    /* A navigation or history step this page parked and the browser never
+     * took goes with the page (g_parked_by, dom_events.inc). */
+    if (g_parked_by == ctx) {
+        g_nav[0] = 0;
+        g_step = 0;
+        g_parked_by = NULL;
+    }
 }

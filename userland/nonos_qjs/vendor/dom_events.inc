@@ -153,6 +153,14 @@ static JSValue js_resolve(JSContext *ctx, JSValueConst t, int argc, JSValueConst
  * navigates; doing it from inside would tear down the tree the script is
  * still executing against. */
 static char g_nav[1024];
+/* The context whose script parked the address or the history step. A
+ * request outlives a run on purpose, to be taken after it; it must not
+ * outlive the page: the browser leaves a script's request parked while the
+ * reader's own navigation is pending, and a request left from the old page
+ * would be taken after the next page's first script, sending the reader
+ * from the site they chose to the old page's choice. njs_dom_forget drops
+ * a request whose page is gone. */
+static JSContext *g_parked_by;
 static JSValue js_navigate(JSContext *ctx, JSValueConst t, int argc, JSValueConst *v) {
     (void)t;
     if (argc < 1) return JS_UNDEFINED;
@@ -163,6 +171,7 @@ static JSValue js_navigate(JSContext *ctx, JSValueConst t, int argc, JSValueCons
         int i = 0;
         for (; use[i] && i < (int)sizeof(g_nav) - 1; i++) g_nav[i] = use[i];
         g_nav[i] = 0;
+        g_parked_by = ctx;
         if (abs) free(abs);
         JS_FreeCString(ctx, href);
     }
@@ -189,7 +198,10 @@ static int g_step;
 static JSValue js_history_go(JSContext *ctx, JSValueConst t, int argc, JSValueConst *v) {
     (void)t;
     int n = 0;
-    if (argc >= 1 && JS_ToInt32(ctx, &n, v[0]) == 0 && n != 0) g_step = n;
+    if (argc >= 1 && JS_ToInt32(ctx, &n, v[0]) == 0 && n != 0) {
+        g_step = n;
+        g_parked_by = ctx;
+    }
     return JS_UNDEFINED;
 }
 
