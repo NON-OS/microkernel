@@ -27,7 +27,8 @@ pub fn x25519_public(req: Request<'_>) -> Vec<u8> {
     let mut private = [0u8; X25519_KEY_BYTES];
     private.copy_from_slice(req.payload);
     let secret = StaticSecret::from(private);
-    // StaticSecret wipes its own copy on drop; this one is the caller's.
+    // StaticSecret wipes its own copy on drop; this one is the caller's. A
+    // copy passed by value through `from`'s frame is out of safe reach.
     wipe(&mut private);
     let public = PublicKey::from(&secret);
     encode_response(OP_X25519_PUBLIC, req.flags, req.request_id, 0, public.as_bytes())

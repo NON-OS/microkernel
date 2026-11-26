@@ -29,7 +29,8 @@ pub fn x25519_shared(req: Request<'_>) -> Vec<u8> {
     private.copy_from_slice(&req.payload[..X25519_KEY_BYTES]);
     public.copy_from_slice(&req.payload[X25519_KEY_BYTES..]);
     let secret = StaticSecret::from(private);
-    // StaticSecret wipes its own copy on drop; this one is the caller's.
+    // StaticSecret wipes its own copy on drop; this one is the caller's. A
+    // copy passed by value through `from`'s frame is out of safe reach.
     wipe(&mut private);
     let peer = PublicKey::from(public);
     let shared = secret.diffie_hellman(&peer);
