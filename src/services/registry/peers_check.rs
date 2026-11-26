@@ -52,7 +52,13 @@ pub(crate) fn caller_owns(name: &str) -> bool {
 /// with no name is held to nothing it could be named in, but an endpoint
 /// held to its services, or to a capsule at run time, is held whoever asks.
 pub fn caller_may_reach(target: &str) -> bool {
-    let held_to = lookup_service(target).and_then(|ep| ep.held_to);
+    let ep = lookup_service(target);
+    if let (Some(from), Some(ep)) = (caller_group(), ep.as_ref()) {
+        if !crate::security::workbench::gate::may_reach(from, ep.pid, &[ep.port]) {
+            return false;
+        }
+    }
+    let held_to = ep.and_then(|ep| ep.held_to);
     if !endpoint_admits(target, held_to.as_deref(), caller_owns) {
         let pid = crate::process::current_pid().unwrap_or(0);
         let to = held_to.as_deref().unwrap_or("the services that drive it");

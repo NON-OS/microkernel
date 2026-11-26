@@ -20,6 +20,8 @@
  */
 
 #[cfg(test)]
+mod reach_tests;
+#[cfg(test)]
 mod record_tests;
 #[path = "../../../../src/security/workbench/rule/mod.rs"]
 pub mod rule;

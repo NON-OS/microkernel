@@ -298,7 +298,7 @@ def rule.record.resume
   else ok (core.result.Result.Ok { r with paused := false })
 
 /-- [nonos_x_workbench_rule::rule::send::may_send]:
-    Source: 'src/../../../../../src/security/workbench/rule/send.rs', lines 26:0-42:1
+    Source: 'src/../../../../../src/security/workbench/rule/send.rs', lines 28:0-44:1
     Visibility: public -/
 def rule.send.may_send
   (sender : Option Std.U64) (receiver : Option Std.U64)
@@ -318,11 +318,74 @@ def rule.send.may_send
                   else ok receiver_allowed
 
 /-- [nonos_x_workbench_rule::rule::send::deliverable]:
-    Source: 'src/../../../../../src/security/workbench/rule/send.rs', lines 48:0-50:1
+    Source: 'src/../../../../../src/security/workbench/rule/send.rs', lines 50:0-52:1
     Visibility: public -/
 def rule.send.deliverable
   (stamped : Std.U64) (current : Std.U64) : Result Bool := do
   ok (stamped = current)
+
+/-- [nonos_x_workbench_rule::rule::send::allows_any]: loop body 0:
+    Source: 'src/../../../../../src/security/workbench/rule/send.rs', lines 82:4-89:1
+    Visibility: public -/
+@[rust_loop_body]
+def rule.send.allows_any_loop.body
+  (r : rule.record.Record) (ports : Slice Std.U32) (i : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  let i1 := Slice.len ports
+  if i < i1
+  then
+    let i2 ← Slice.index_usize ports i
+    let b ← rule.record.allows r i2
+    if b
+    then ok (done true)
+    else let i3 ← i + 1#usize
+         ok (cont i3)
+  else ok (done false)
+
+/-- [nonos_x_workbench_rule::rule::send::allows_any]: loop 0:
+    Source: 'src/../../../../../src/security/workbench/rule/send.rs', lines 82:4-89:1
+    Visibility: public -/
+@[rust_loop]
+def rule.send.allows_any_loop
+  (r : rule.record.Record) (ports : Slice Std.U32) (i : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun i1 => rule.send.allows_any_loop.body r ports i1)
+    i
+
+/-- [nonos_x_workbench_rule::rule::send::allows_any]:
+    Source: 'src/../../../../../src/security/workbench/rule/send.rs', lines 80:0-89:1
+    Visibility: public -/
+@[reducible]
+def rule.send.allows_any
+  (r : rule.record.Record) (ports : Slice Std.U32) : Result Bool := do
+  rule.send.allows_any_loop r ports 0#usize
+
+/-- [nonos_x_workbench_rule::rule::send::may_reach]:
+    Source: 'src/../../../../../src/security/workbench/rule/send.rs', lines 60:0-77:1
+    Visibility: public -/
+def rule.send.may_reach
+  (from1 : Option Std.U64) (to1 : Option Std.U64)
+  (from_record : Option rule.record.Record)
+  (to_record : Option rule.record.Record) (ports : Slice Std.U32) :
+  Result Bool
+  := do
+  let revoked ←
+    match to1 with
+    | none => ok false
+    | some _ => match to_record with
+                | none => ok true
+                | some r => ok r.revoked
+  let allowed ←
+    match from1 with
+    | none => ok false
+    | some _ =>
+      match from_record with
+      | none => ok false
+      | some r => rule.send.allows_any r ports
+  rule.send.may_send from1 to1 allowed revoked
 
 /-- [nonos_x_workbench_rule::rule::trailer::MAGIC]
     Source: 'src/../../../../../src/security/workbench/rule/trailer.rs', lines 23:0-23:40
@@ -504,5 +567,16 @@ def spawn_word
     Visibility: public -/
 def record_admits_members (r : rule.record.Record) : Result Bool := do
   rule.record.admits_members r
+
+/-- [nonos_x_workbench_rule::may_reach]:
+    Source: 'src/lib.rs', lines 87:0-95:1
+    Visibility: public -/
+def may_reach
+  (from1 : Option Std.U64) (to1 : Option Std.U64)
+  (from_record : Option rule.record.Record)
+  (to_record : Option rule.record.Record) (ports : Slice Std.U32) :
+  Result Bool
+  := do
+  rule.send.may_reach from1 to1 from_record to_record ports
 
 end nonos_x_workbench_rule

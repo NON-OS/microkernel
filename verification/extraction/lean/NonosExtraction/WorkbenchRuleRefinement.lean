@@ -370,6 +370,69 @@ theorem admits_members_iff (r : rule.record.Record) :
   unfold record_admits_members rule.record.admits_members
   cases r.revoked <;> cases r.paused <;> rfl
 
+/-! ### The send decision with the registry's answers -/
+
+theorem the_may_reach_wrapper_is_its_function (f t : Option Std.U64)
+    (fr tr : Option rule.record.Record) (ps : Slice Std.U32) :
+    may_reach f t fr tr ps = rule.send.may_reach f t fr tr ps := rfl
+
+@[local step]
+private theorem allows_step (r : rule.record.Record) (p : Std.U32) :
+    rule.record.allows r p ⦃ b => b = true ↔ (p ≠ 0#u32 ∧ listed r p 0) ⦄ :=
+  allows_iff r p
+
+/-- One of `ports`, from the `from_`-th on, is on the record's list. -/
+def anyListed (r : rule.record.Record) (ports : Slice Std.U32) (from_ : Nat) : Prop :=
+  ∃ j, from_ ≤ j ∧ ∃ p, ports.val[j]? = some p ∧ p ≠ 0#u32 ∧ listed r p 0
+
+theorem allows_any_loop_spec (r : rule.record.Record) (ports : Slice Std.U32) (i : Std.Usize) :
+    rule.send.allows_any_loop r ports i ⦃ b => b = true ↔ anyListed r ports i.val ⦄ := by
+  unfold rule.send.allows_any_loop
+  apply loop.spec_decr_nat
+    (measure := fun (k : Std.Usize) => ports.length + 1 - k.val)
+    (inv := fun (k : Std.Usize) => i.val ≤ k.val ∧
+      ∀ j, i.val ≤ j → j < k.val → ∀ p, ports.val[j]? = some p → ¬ (p ≠ 0#u32 ∧ listed r p 0))
+  · intro k ⟨hik, hnone⟩
+    unfold rule.send.allows_any_loop.body
+    step*
+    · simp only [true_iff, anyListed]
+      exact ⟨k.val, hik, i2, by rw [i2_post]; simp, by simp_all⟩
+    · refine ⟨by scalar_tac, fun j h1 h2 p hp => ?_, by scalar_tac⟩
+      by_cases hj : j = k.val
+      · subst hj
+        rw [List.getElem?_eq_getElem (by scalar_tac)] at hp
+        have : i2 = p := by rw [i2_post]; exact Option.some.inj hp
+        subst this
+        simp_all
+      · exact hnone j h1 (by scalar_tac) p hp
+    · simp only [Bool.false_eq_true, false_iff, anyListed, not_exists, not_and]
+      intro j h1 p hp hl hlist
+      have hj : j < k.val := by
+        obtain ⟨hlt, -⟩ := List.getElem?_eq_some_iff.mp hp
+        scalar_tac
+      exact hnone j h1 hj p hp ⟨hl, hlist⟩
+  · exact ⟨le_refl _, fun j h1 h2 => absurd h2 (by omega)⟩
+
+@[local step]
+private theorem allows_any_step (r : rule.record.Record) (ports : Slice Std.U32) :
+    rule.send.allows_any r ports ⦃ b => b = true ↔ anyListed r ports 0 ⦄ :=
+  allows_any_loop_spec r ports 0#usize
+
+/-- The decision with the registry's answers in hand, in the model's terms:
+    nothing reaches a labelled receiver whose workbench is revoked or gone;
+    otherwise an unlabelled sender reaches anything, and a member reaches its
+    own workbench and any receiver serving a port its record lists. -/
+theorem may_reach_spec (f t : Option Std.U64) (fr tr : Option rule.record.Record)
+    (ports : Slice Std.U32) :
+    may_reach f t fr tr ports ⦃ b => b = true ↔
+      (¬ (t.isSome ∧ (tr.map (·.revoked)).getD true = true) ∧
+        (f = none ∨ (f.isSome ∧ t = f) ∨
+          ∃ r, f.isSome ∧ fr = some r ∧ anyListed r ports 0)) ⦄ := by
+  unfold may_reach rule.send.may_reach
+  rcases t with _ | y <;> rcases tr with _ | rt <;> rcases f with _ | x <;>
+    rcases fr with _ | rf <;>
+    simp only [bind_tc_ok, rule.send.may_send] <;> step* <;> simp_all
+
 /-! ### Axiom profile -/
 
 #print axioms spawn_label_is_the_model
@@ -389,5 +452,6 @@ theorem admits_members_iff (r : rule.record.Record) :
 #print axioms revoked_allows_nothing
 #print axioms spawn_word_is_the_model
 #print axioms admits_members_iff
+#print axioms may_reach_spec
 
 end NonosExtraction.WorkbenchRule

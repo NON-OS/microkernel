@@ -4200,7 +4200,8 @@
         "nonos_x_workbench_rule::record_pause",
         "nonos_x_workbench_rule::record_resume",
         "nonos_x_workbench_rule::spawn_word",
-        "nonos_x_workbench_rule::record_admits_members"
+        "nonos_x_workbench_rule::record_admits_members",
+        "nonos_x_workbench_rule::may_reach"
       ]
     }
   ]

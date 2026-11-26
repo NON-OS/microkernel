@@ -52,6 +52,11 @@ pub fn caller_may_write_inbox(dest: u32, held: u64) -> bool {
 /// Whether the caller may send straight to `dest`'s own inbox: only when
 /// `dest` serves one of the endpoints on the caller's list.
 pub fn caller_may_reach_pid(dest: u32) -> bool {
+    if let Some(from) = super::peers_check::caller_group() {
+        if !crate::security::workbench::gate::may_reach_pid(from, dest) {
+            return false;
+        }
+    }
     let Some(name) = caller_name() else {
         return true;
     };

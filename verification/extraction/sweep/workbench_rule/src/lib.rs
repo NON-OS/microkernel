@@ -83,3 +83,13 @@ pub fn spawn_word(workbench_role: bool, requested: u64, member_grants: Option<u6
 pub fn record_admits_members(r: &rule::record::Record) -> bool {
     rule::record::admits_members(r)
 }
+
+pub fn may_reach(
+    from: Option<u64>,
+    to: Option<u64>,
+    from_record: Option<&Record>,
+    to_record: Option<&Record>,
+    ports: &[u32],
+) -> bool {
+    rule::send::may_reach(from, to, from_record, to_record, ports)
+}

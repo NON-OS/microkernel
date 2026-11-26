@@ -49,10 +49,12 @@
 # The install word and the member admission check (spawn_word,
 # record_admits_members) came with the member ceiling, refined to the model's
 # spawnWord (1047 to 1049, 476 to 478 substantive).
-FLOOR = 1049
+# The send gate's reach decision and its allowlist search (may_reach) came with
+# their refinement (1049 to 1050, 478 to 479 substantive).
+FLOOR = 1050
 GAP_CEILING = 0
 # Functions carrying a property beyond "this wrapper is its method". That
 # wrapper theorem is real, and it is what ties a manifest entry to the method a
 # theorem talks about, but on its own it says nothing about behaviour. Counting
 # the two together would be the inflation this file exists to stop.
-SUBSTANTIVE_FLOOR = 478
+SUBSTANTIVE_FLOOR = 479
