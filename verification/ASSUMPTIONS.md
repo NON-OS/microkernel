@@ -99,15 +99,15 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:core.option.Option.or_else` | lean-axiom | Aeneas's template stub in CapTable/FunsExternal_Template.lean, which is never compiled; the compiled module defines it by `Option::or_else`'s documented behaviour in CapTable/FunsExternal.lean. |
 | `lean-axiom:core.result.Result.unwrap_or` | lean-axiom | Aeneas's opaque model of `Result::unwrap_or`, an axiom of the extracted module SysTimerTscConvert. |
 | `lean-axiom:U64.Insts.CoreConvertTryFromU128TryFromIntError.try_from` | lean-axiom | Aeneas's opaque model of `u64::try_from(u128)`, an axiom of the extracted module SysTimerTscConvert. |
-| `lean-axiom:Usize.Insts.CoreConvertTryFromU64TryFromIntError.try_from` | lean-axiom | Aeneas's opaque model of `usize::try_from(u64)`, an axiom of the extracted modules Elf, ElfStackLayoutLayoutInfo. |
+| `lean-axiom:Usize.Insts.CoreConvertTryFromU64TryFromIntError.try_from` | lean-axiom | Aeneas's opaque model of `usize::try_from(u64)`, an axiom of the extracted module Elf. |
 | `lean-axiom:alloc.collections.btree.map.BTreeMap` | lean-axiom | Aeneas's opaque model of the `BTreeMap` type, an axiom of the extracted modules ArchX8664PciStatsTypes, DriversPciStatsPciStats. |
 | `lean-axiom:alloc.collections.btree.map.BTreeMapKVGlobal.Insts.CoreDefaultDefault.default` | lean-axiom | Aeneas's opaque model of `BTreeMap::default`, an axiom of the extracted module DriversPciStatsPciStats. |
 | `lean-axiom:alloc.collections.btree.map.BTreeMapKVGlobal.new` | lean-axiom | Aeneas's opaque model of `BTreeMap::new`, an axiom of the extracted modules ArchX8664PciStatsTypes, DriversPciStatsPciStats. |
 | `lean-axiom:alloc.string.String.new` | lean-axiom | Aeneas's opaque model of `String::new`, an axiom of the extracted module ProcfsTypes. |
-| `lean-axiom:alloc.vec.Vec.is_empty` | lean-axiom | Aeneas's opaque model of `Vec::is_empty`, an axiom of the extracted modules CapabilitiesChainChain, ElfLoaderImageDynamic, X8664UefiSignatureTypes and 1 more. |
+| `lean-axiom:alloc.vec.Vec.is_empty` | lean-axiom | Aeneas's opaque model of `Vec::is_empty`, an axiom of the extracted modules CapabilitiesChainChain, X8664UefiSignatureTypes, X8664UefiVariableVariable. |
 | `lean-axiom:core.core_arch.x86.cpuid.__cpuid` | lean-axiom | Aeneas's opaque model of `__cpuid`, an axiom of the extracted module SpectreMitigationsCpuid. |
 | `lean-axiom:core.core_arch.x86.cpuid.__cpuid_count` | lean-axiom | Aeneas's opaque model of `__cpuid_count`, an axiom of the extracted module SpectreMitigationsCpuid. |
-| `lean-axiom:core.mem.size_of` | lean-axiom | Aeneas's opaque model of `size_of`, an axiom of the extracted modules AcpiTablesMadtHeader, Elf, ElfLoaderImageDynamic and 2 more. |
+| `lean-axiom:core.mem.size_of` | lean-axiom | Aeneas's opaque model of `size_of`, an axiom of the extracted modules AcpiTablesMadtHeader, Elf, X8664AcpiTablesMcfgTypes and 1 more. |
 | `lean-axiom:core.num.U64.count_ones` | lean-axiom | Aeneas's opaque model of `u64::count_ones`, an axiom of the extracted module ProcessSignalSetBits. |
 | `lean-axiom:core.num.U64.wrapping_neg` | lean-axiom | Aeneas's opaque model of `u64::wrapping_neg`, an axiom of the extracted module Ct. |
 | `lean-axiom:core.num.U8.wrapping_neg` | lean-axiom | Aeneas's opaque model of `u8::wrapping_neg`, an axiom of the extracted module Ct. |
@@ -118,14 +118,14 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:core.num.U64.div_ceil` | lean-axiom | Aeneas's opaque model of `u64::div_ceil`, an axiom of the extracted module GptArray. |
 | `lean-axiom:core.num.U64.saturating_mul` | lean-axiom | Aeneas's opaque model of `u64::saturating_mul`, an axiom of the extracted module SmpBootBudget. |
 | `lean-axiom:core.ops.range.RangeInclusive.contains` | lean-axiom | Aeneas's opaque model of `RangeInclusive::contains`, an axiom of the extracted module ConfineVirtioRule. |
-| `lean-axiom:core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any` | lean-axiom | Aeneas's opaque model of `Iterator::any` over a slice iterator, an axiom of the extracted module AcpiOwnerGate. |
+| `lean-axiom:core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any` | lean-axiom | Aeneas's opaque model of `Iterator::any` over a slice iterator, an axiom of the extracted modules AcpiOwnerGate, Elf. |
 | `lean-axiom:core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.collect` | lean-axiom | Aeneas's opaque model of `Range::collect`, an axiom of the extracted module SchedulerTaskTypesAffinity. |
 | `lean-axiom:core.option.Option.map` | lean-axiom | Aeneas's opaque model of `Option::map`, an axiom of the extracted module AcpiTablesSlitNeighbors. |
 | `lean-axiom:core.result.Result.is_err` | lean-axiom | Aeneas's opaque model of `Result::is_err`, an axiom of the extracted module X8664VgaOpsLock. |
 | `lean-axiom:core.result.Result.map_err` | lean-axiom | Aeneas's opaque model of `Result::map_err`, an axiom of the extracted module Elf. |
 | `lean-axiom:core.slice.Slice.first` | lean-axiom | Aeneas's opaque model of `<[T]>::first`, an axiom of the extracted module X8664UefiSignatureTypes. |
 | `lean-axiom:core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all` | lean-axiom | Aeneas's template stub in CapTable/FunsExternal_Template.lean, which is never compiled; the compiled module defines it by `Iterator::all`'s documented behaviour in CapTable/FunsExternal.lean. |
-| `lean-axiom:core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any` | lean-axiom | Aeneas's opaque model of `Iterator::any` over a slice iterator, an axiom of the extracted module AcpiOwnerGate. |
+| `lean-axiom:core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any` | lean-axiom | Aeneas's opaque model of `Iterator::any` over a slice iterator, an axiom of the extracted modules AcpiOwnerGate, Elf. |
 | `lean-axiom:core.sync.atomic.Atomic` | lean-axiom | Aeneas's opaque model of the generic `Atomic` type, an axiom of the extracted modules ArchX8664SerialWriter, CacheTypes, CpuMsrStats and 33 more. |
 | `lean-axiom:core.sync.atomic.AtomicBoolAlign1U8.compare_exchange_weak` | lean-axiom | Aeneas's opaque model of `AtomicBool::compare_exchange_weak`, an axiom of the extracted module X8664VgaOpsLock. |
 | `lean-axiom:core.sync.atomic.AtomicBoolAlign1U8.load` | lean-axiom | Aeneas's opaque model of `AtomicBool::load`, an axiom of the extracted modules InterruptApicIdleTimerHaltSafe, ObservabilityPolicy, X8664VgaOpsLock. |

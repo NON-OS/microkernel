@@ -354,10 +354,13 @@ accepted non-empty program-header table satisfies $\mathit{off} + s \cdot n \le
 |\mathit{image}|$ with $s$ the exact entry size and no address-type overflow, so
 every one of its $n$ headers is an in-bounds read.
 
-**Theorem 10 (Bounded relocation writes; `ElfReloc.writeSize_le_8`,
-`admitted_no_oob`).** Every supported relocation type writes at most eight
-bytes; an unsupported type is refused; and an admitted relocation either writes
-nothing or writes wholly inside a segment.
+**Theorem 10 (Bounded relocation writes; `ElfReloc.written_is_aligned_and_covered`,
+`aligned_word_in_one_page`, `piece_in_page`).** The loader writes RELATIVE
+relocations only, each one eight-byte word; a written word is eight-byte aligned
+and lies inside a writable segment, every other place is refused and every other
+type writes nothing; an aligned word never crosses a page, and every piece the
+store splits a span into stays inside its page, so a relocation writes one
+frame.
 
 ## Resource allocation and dispatch
 

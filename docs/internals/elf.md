@@ -1,62 +1,62 @@
 # elf
 
-`src/elf/` is the ELF loader: it parses, validates, maps, relocates and links an ELF image into an address space to build a runnable capsule or process image. It is a pure parser and loader: it imports no crypto and no security code; [security](security.md) wraps it from outside (it measures and attests the same ELF bytes, and the manifest check gates whether a load happens at all).
+`src/elf/` is the kernel's ELF loader: it parses and validates an ELF image, maps its PT_LOAD segments into a target address space, applies its RELATIVE relocations and seals its RELRO pages, and returns the entry point. It does no trust checking. [security](security.md) wraps it from outside: it measures and attests the same ELF bytes, and the manifest check decides whether a load happens at all.
 
-The loader's job ends where execution begins: it produces an image and an entry point in a target address space; the spawn path takes it from there.
+The loader's job ends where execution begins. It returns an entry point in a target address space, and the spawn path takes it from there; it keeps nothing of the image afterwards.
 
-## From bytes to a runnable image
+## From bytes to an entry point
 
 ```mermaid
 flowchart TB
-    spawn["kernel_core capsule spawn"] --> val["validate_elf<br/>minimal/validate/checks.rs:23"]
-    val --> load["load_elf_executable_into(elf, asid)<br/>loader/global.rs:44"]
-    load --> map["map program segments into the address space"]
-    map --> reloc["process_relocations<br/>reloc/apply/process.rs:43"]
-    reloc --> sym["symbol resolve / GOT"]
-    sym --> img["ProcessImage + entry point<br/>process/image/state.rs:33"]
+    spawn["capsule spawn<br/>install/load_elf_into_pid.rs"] --> load["load_elf_entry_into(elf, asid)<br/>loader/global.rs:43"]
+    load --> hdr["parse_elf_header, validate_elf,<br/>program_header_bounds"]
+    hdr --> entry["entry_point: e_entry inside an executable PT_LOAD<br/>core/entry.rs:31"]
+    entry --> map["map_image: PT_LOADs on pages of their own<br/>core/map_image.rs:39"]
+    map --> reloc["apply_relative_relocations<br/>core/relocate.rs:49"]
+    reloc --> store["store_word_in_asid, one page at a time<br/>memory/asid_store/word.rs:25"]
+    reloc --> relro["enforce_relro<br/>core/relro.rs:42"]
     security["security: blake3 measure + manifest/attest"] -.gates.-> load
 ```
 
-A capsule's bytes are validated, then mapped into a target address space by asid, relocated, and symbol-resolved, producing a `ProcessImage` with an entry point. The [security](security.md) layer measures those same bytes and gates the load: the loader itself does no trust checking.
+The entry point is checked before anything is mapped. Relocation runs while the RELRO pages are still writable, and RELRO is enforced after it.
 
 ## The subtree
 
 ```
 src/elf/
-  loader/        global (the load entry points), core/loader/ (load_executable_into, runtime_load)
-  minimal/       validate/ (checks, entry, queries): the fast validity checks
-  process/       builder/ (build, config), image/ (ProcessImage, state, memory)
-  reloc/         apply/ (process relocations), context/ (resolve), utils/
-  types/         header, program, section, symbol, dynamic, reloc, constants
-  symbol/, got/, hash/ (gnu, sysv), dynlink/, libmgr/ (link_map)
-  tls/, init/, fini/, aslr/, auxv/, stack/, cache/, interpreter/, embedded/
+  loader/   global.rs (the load entry point), core/ (the passes over one image),
+            image/segment.rs (LoadedSegment)
+  types/    header, program, section, symbol, dynamic, reloc, constants
+  errors/   ElfError
+  aslr/     the PIE base, drawn from the CPU's random source or the kernel RNG
 ```
 
 ## Key items
 
 | Item | Where | What it does |
 |---|---|---|
-| `load_elf_executable_into` | `src/elf/loader/global.rs:44` | Load an executable into a target address space. |
-| `load_elf_entry_into` | `src/elf/loader/global.rs:50` | Load and return the entry point for a target asid. |
-| `init_elf_loader` / `get_elf_loader` | `src/elf/loader/global.rs:32` / `:40` | Initialize and fetch the global loader. |
-| `struct ElfLoader` | `src/elf/loader/core/loader/state.rs:24` | The loader state. |
-| `validate_elf` | `src/elf/minimal/validate/checks.rs:23` | Fast validity check of ELF bytes. |
-| `entry_from_bytes` | `src/elf/minimal/validate/entry.rs:21` | Read the entry point from bytes. |
-| `ProcessBuilder::build` | `src/elf/process/builder/build.rs:25` | Build a `ProcessImage` from ELF data. |
-| `struct ProcessImage` | `src/elf/process/image/state.rs:33` | The built, mappable process image. |
-| `process_relocations` | `src/elf/reloc/apply/process.rs:43` | Apply the relocation entries. |
-| `struct RelocationContext` | `src/elf/reloc/context/state.rs:23` | The relocation resolution context. |
+| `load_elf_entry_into` | `src/elf/loader/global.rs:43` | Load an executable into a target address space and return its entry point. |
+| `init_elf_loader` / `get_elf_loader` | `src/elf/loader/global.rs:31` / `:39` | Initialize and fetch the global loader. |
+| `struct ElfLoader` | `src/elf/loader/core/loader/state.rs:21` | The loader's state: its ASLR source. |
+| `program_header_bounds` | `src/elf/loader/core/parse_header/bounds.rs:18` | The program-header table lies inside the image (proven, `Nonos.ElfPhdr`). |
+| `entry_point` | `src/elf/loader/core/entry.rs:31` | `e_entry` lies inside an executable PT_LOAD; the base is added checked. |
+| `map_image` | `src/elf/loader/core/map_image.rs:39` | Refuses PT_LOADs that share a page, then maps each one. |
+| `apply_relative_relocations` | `src/elf/loader/core/relocate.rs:49` | RELATIVE only: each place eight aligned bytes inside a writable segment. |
+| `covers` | `src/elf/loader/core/writable.rs:42` | Whether a write lies wholly inside one writable segment (proven, `Nonos.Bounds`). |
+| `enforce_relro` | `src/elf/loader/core/relro.rs:42` | Drops write on the RELRO pages, each inside one writable PT_LOAD. |
+| `store_word_in_asid` | `src/memory/asid_store/word.rs:25` | Writes a relocated word into an address space that is not running. |
 
 ## Wiring
 
-- **Calls into [memory](memory.md):** mapping program segments into an address space is the loader's main outbound dependency.
-- **Self-contained otherwise:** no `crate::crypto` or `crate::security` imports (grep-clean): a pure parser/loader.
+- **Calls into [memory](memory.md):** mapping segments and storing relocated words into the target address space, through the paging manager and `memory::asid_store`.
+- **Calls into crypto for ASLR only:** `aslr/manager/entropy.rs:26` falls back to the kernel RNG when the CPU has no random source. Nothing else in `src/elf` imports crypto or security code.
 - **Called by:** [kernel_core](kernel-core.md): `init/entry/init_runtime.rs` and the capsule-spawn path (`capsule_spawn/runner/install/load_elf_into_pid.rs`).
 - **Wrapped by [security](security.md):** `capsule_attest::measure` BLAKE3-hashes the same ELF bytes, and the manifest/attest verification decides whether the loader runs at all.
+- **Tested on the host by** `userland/elf_loader_proofs` (relocation, entry, RELRO, segment mapping and the store over a model of consecutive frames) and `userland/mechanism_proofs` (Kani over `covers` and the store's page split).
 
 ## See also
 
 - [Processes and capsule spawn](../kernel/processes-and-spawn.md): the spawn path that drives the loader.
-- [kernel_core](kernel-core.md): where `load_elf_*` is called from.
+- [kernel_core](kernel-core.md): where `load_elf_entry_into` is called from.
 - [security](security.md): the measurement and manifest gate around the load.
 - [memory](memory.md): the address space the image is mapped into.
