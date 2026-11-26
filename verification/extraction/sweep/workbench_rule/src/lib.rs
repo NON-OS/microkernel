@@ -75,3 +75,11 @@ pub fn record_pause(r: Record) -> Record {
 pub fn record_resume(r: Record) -> Result<Record, Refusal> {
     rule::record::resume(r)
 }
+
+pub fn spawn_word(workbench_role: bool, requested: u64, member_grants: Option<u64>) -> u64 {
+    rule::caps::spawn_word(workbench_role, requested, member_grants)
+}
+
+pub fn record_admits_members(r: &rule::record::Record) -> bool {
+    rule::record::admits_members(r)
+}

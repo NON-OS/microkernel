@@ -59,6 +59,12 @@ def rule.caps.WB_ROLE_CAPS : Result Std.U64 := do
   let i7 ← rule.caps.WORKBENCH
   ok (i6 ||| i7)
 
+/-- [nonos_x_workbench_rule::rule::caps::WB_CEILING]
+    Source: 'src/../../../../../src/security/workbench/rule/caps.rs', lines 34:0-34:41
+    Visibility: public -/
+@[global_simps, irreducible]
+def rule.caps.WB_CEILING : Result Std.U64 := rule.caps.WB_ROLE_CAPS
+
 /-- [nonos_x_workbench_rule::rule::caps::role_word]:
     Source: 'src/../../../../../src/security/workbench/rule/caps.rs', lines 44:0-50:1
     Visibility: public -/
@@ -80,6 +86,21 @@ def rule.caps.member_caps
   := do
   let i ← lift (ceiling ||| grants)
   ok (requested &&& i)
+
+/-- [nonos_x_workbench_rule::rule::caps::spawn_word]:
+    Source: 'src/../../../../../src/security/workbench/rule/caps.rs', lines 63:0-69:1
+    Visibility: public -/
+def rule.caps.spawn_word
+  (workbench_role : Bool) (requested : Std.U64)
+  (member_grants : Option Std.U64) :
+  Result Std.U64
+  := do
+  let word ← rule.caps.role_word workbench_role requested
+  match member_grants with
+  | none => ok word
+  | some grants =>
+    let i ← rule.caps.WB_CEILING
+    rule.caps.member_caps word i grants
 
 /-- [nonos_x_workbench_rule::rule::label::SpawnLabel]
     Source: 'src/../../../../../src/security/workbench/rule/label.rs', lines 29:0-36:1
@@ -257,8 +278,16 @@ def rule.record.pause
   let i ← lift (core.num.U64.saturating_add r.generation 1#u64)
   ok { r with paused := true, generation := i }
 
+/-- [nonos_x_workbench_rule::rule::record::admits_members]:
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 142:0-144:1
+    Visibility: public -/
+def rule.record.admits_members (r : rule.record.Record) : Result Bool := do
+  if r.revoked
+  then ok false
+  else ok (¬ r.paused)
+
 /-- [nonos_x_workbench_rule::rule::record::resume]:
-    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 140:0-145:1
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 147:0-152:1
     Visibility: public -/
 def rule.record.resume
   (r : rule.record.Record) :
@@ -459,5 +488,21 @@ def record_resume
   Result (core.result.Result rule.record.Record rule.record.Refusal)
   := do
   rule.record.resume r
+
+/-- [nonos_x_workbench_rule::spawn_word]:
+    Source: 'src/lib.rs', lines 79:0-81:1
+    Visibility: public -/
+def spawn_word
+  (workbench_role : Bool) (requested : Std.U64)
+  (member_grants : Option Std.U64) :
+  Result Std.U64
+  := do
+  rule.caps.spawn_word workbench_role requested member_grants
+
+/-- [nonos_x_workbench_rule::record_admits_members]:
+    Source: 'src/lib.rs', lines 83:0-85:1
+    Visibility: public -/
+def record_admits_members (r : rule.record.Record) : Result Bool := do
+  rule.record.admits_members r
 
 end nonos_x_workbench_rule

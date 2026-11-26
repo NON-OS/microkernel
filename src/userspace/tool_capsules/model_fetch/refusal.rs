@@ -31,7 +31,8 @@ pub(super) fn errno(e: SpawnError) -> i64 {
         SpawnError::ProfileRefused => ERRNO_NETDOWN,
         SpawnError::NonosIdCertRejected(_)
         | SpawnError::ManifestRejected(_)
-        | SpawnError::AttestationRejected => ERRNO_PERM,
+        | SpawnError::AttestationRejected
+        | SpawnError::WorkbenchStopped => ERRNO_PERM,
         // Killed while it was being installed: no fetcher is left to run.
         SpawnError::Killed => ERRNO_SRCH,
         _ => ERRNO_NOMEM,

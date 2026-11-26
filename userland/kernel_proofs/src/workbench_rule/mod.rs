@@ -24,4 +24,6 @@ mod record_tests;
 #[path = "../../../../src/security/workbench/rule/mod.rs"]
 pub mod rule;
 #[cfg(test)]
+mod spawn_word_tests;
+#[cfg(test)]
 mod tests;

@@ -10,9 +10,9 @@ later version. See <https://www.gnu.org/licenses/>.
 The developer workbench's decisions, on the extracted code.
 
 `formal/Formal/Workbench.lean` proves its invariants of a model whose steps
-call `spawnLabel`, `memberCaps`, `roleWord`, `maySend` and `needsMark`. Those
-theorems say something about the kernel only once the kernel's functions are
-shown to be those definitions. That is what this file does: each extracted
+call `spawnLabel`, `memberCaps`, `roleWord`, `spawnWord`, `maySend` and
+`needsMark`. Those theorems say something about the kernel only once the
+kernel's functions are shown to be those definitions. That is what this file does: each extracted
 function, from src/security/workbench/rule, never fails and returns exactly
 the model's answer on every input. A theorem of the model whose step uses one
 of these then holds of the code that runs.
@@ -323,6 +323,53 @@ theorem revoked_allows_nothing (r : rule.record.Record) (p : Std.U32) :
   · obtain ⟨-, j, -, hj, -⟩ := hb.mp rfl
     simp [ha] at hj
 
+/-! ### The word a process installs with -/
+
+theorem the_spawn_word_wrapper_is_its_function (w : Bool) (r : Std.U64) (g : Option Std.U64) :
+    spawn_word w r g = rule.caps.spawn_word w r g := rfl
+
+/-- The member ceiling is the model's `wbCeiling`. -/
+theorem wb_ceiling_val :
+    ∃ c, rule.caps.WB_CEILING = ok c ∧ c.val = Formal.Workbench.wbCeiling := by
+  refine ⟨_, by simp [rule.caps.WB_CEILING, rule.caps.WB_ROLE_CAPS, rule.caps.CORE_EXEC,
+    rule.caps.IPC, rule.caps.MEMORY, rule.caps.FOREIGN_EXEC, rule.caps.WORKBENCH]; rfl, ?_⟩
+  decide
+
+/-- Outside the workbench role, `spawn_word` is the model's `spawnWord` for
+    any state whose grants for the label's workbench are the grants the kernel
+    read from its registry: the workbench bit struck, and a member cut to the
+    ceiling and those grants. -/
+theorem spawn_word_is_the_model (s : Formal.Workbench.WState)
+    (lbl : Option Formal.Workbench.WbId) (r : Std.U64) (g : Option Std.U64)
+    (hg : g.map (·.val) = lbl.map s.grants) :
+    ∃ x, spawn_word false r g = ok x ∧
+      x.val = Formal.Workbench.spawnWord s lbl .other r.val := by
+  obtain ⟨w, hw, hwv⟩ := role_word_other_is_the_model r
+  rw [the_role_word_wrapper_is_its_function] at hw
+  cases g with
+  | none =>
+      cases lbl with
+      | none =>
+          exact ⟨w, by simp [spawn_word, rule.caps.spawn_word, hw],
+            by simpa [Formal.Workbench.spawnWord] using hwv⟩
+      | some b => simp at hg
+  | some y =>
+      cases lbl with
+      | none => simp at hg
+      | some b =>
+          simp only [Option.map_some, Option.some.injEq] at hg
+          obtain ⟨c, hc, hcv⟩ := wb_ceiling_val
+          refine ⟨w &&& (c ||| y), ?_, ?_⟩
+          · simp [spawn_word, rule.caps.spawn_word, hw, hc, rule.caps.member_caps, lift]
+          · simp only [Formal.Workbench.spawnWord, Formal.Workbench.memberCaps,
+              UScalar.val_and, UScalar.val_or, hwv, hcv, hg]
+
+/-- A workbench takes new members exactly when it is neither revoked nor paused. -/
+theorem admits_members_iff (r : rule.record.Record) :
+    record_admits_members r = ok (!r.revoked && !r.paused) := by
+  unfold record_admits_members rule.record.admits_members
+  cases r.revoked <;> cases r.paused <;> rfl
+
 /-! ### Axiom profile -/
 
 #print axioms spawn_label_is_the_model
@@ -340,5 +387,7 @@ theorem revoked_allows_nothing (r : rule.record.Record) (p : Std.U32) :
 #print axioms resume_keeps
 #print axioms allows_iff
 #print axioms revoked_allows_nothing
+#print axioms spawn_word_is_the_model
+#print axioms admits_members_iff
 
 end NonosExtraction.WorkbenchRule
