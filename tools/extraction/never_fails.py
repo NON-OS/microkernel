@@ -74,6 +74,12 @@ CLOSURE_ALT = """  | no_sorry (unfold {name}; (try simp only [global_simps, lift
 # index towards a slice's length.
 LOOP_TAC = """  | no_sorry (unfold {name}; apply loop.spec_decr_nat (fun (j : {ty}) => {measure}) (fun _ => True); (case hInv => trivial); (case hBody => intro j _; unfold {name}.body; (try simp only [global_simps, lift, core.option.OptionShared0T.copied, core.option.Option.Insts.CoreCmpPartialEqOption.eq, bind_tc_ok]); step* <;> (try split) <;> (try simp_all) <;> (try step*) <;> first | scalar_tac | simp_all | omega))
 """
+# A loop over a range never fails while the range's end stays within the
+# bound its callers pass: the measure is the count of indices left, and the
+# invariant is the bound. The theorem carries the bound as a hypothesis, which
+# a caller passing a literal range discharges.
+RANGE_LOOP_TAC = """  no_sorry (unfold {name}; apply loop.spec_decr_nat (fun (x : {state}) => x.1.end.val - x.1.start.val) (fun x => x.1.end.val ≤ {bound}); (case hInv => exact hbound); (case hBody => intro x hinv; obtain ⟨it, st⟩ := x; unfold {name}.body; simp only at hinv ⊢; by_cases hlt : it.start.val < it.end.val <;> step* <;> (try simp_all) <;> (try step*) <;> scalar_tac))
+"""
 MACRO = ""
 
 
@@ -119,10 +125,18 @@ def candidates(text, source):
             # a loop whose state is one unsigned counter: try to prove it
             # terminates with a measure, see LOOP_TAC; loop bodies and loops
             # over tuples of state are left out
-            lm = re.match(r'\s*(?:do\s*)?loop\s*\(fun (\w+) =>\s*([\w.]+)[^)]*\)\s*(\w+)\s*\n', after)
-            if 'rust_loop]' not in attr or not lm or lm.group(2) != name + '.body':
+            if 'rust_loop]' not in attr:
                 continue
-            loop = lm.group(3)
+            lm = re.match(r'\s*(?:do\s*)?loop\s*\(fun (\w+) =>\s*([\w.]+)[^)]*\)\s*(\w+)\s*\n', after)
+            tm = re.match(r'\s*(?:do\s*)?loop\s*\(fun \(([^)]*)\) =>\s*([\w.]+)[\s\S]*?\)\s*\(([^)]*)\)\s*\n', after)
+            if lm and lm.group(2) == name + '.body':
+                loop = lm.group(3)
+            elif tm and tm.group(2) == name + '.body':
+                # a loop over a range, its state a tuple headed by the range:
+                # safe for the bounds its callers pass, see RANGE_LOOP_TAC
+                loop = tuple(x.strip() for x in tm.group(3).split(','))
+            else:
+                continue
         m = re.match(r'(.*?)\s:\s*(Result\b.*)$', rest.strip(), re.S)
         if not m:
             continue  # a constant or a type, not a function
@@ -145,6 +159,20 @@ def candidates(text, source):
                         ns_, ty = g[1:-1].split(':', 1)
                         for n in ns_.split():
                             tys[n] = ty.strip()
+                if isinstance(loop, tuple):
+                    if tys.get(loop[0]) != 'core.ops.range.Range Std.Usize' or \
+                            any(n not in tys for n in loop):
+                        continue
+                    # the bound is the end of the literal range each caller
+                    # passes; one theorem per distinct bound
+                    ends = sorted({int(e) for e in re.findall(
+                        re.escape(name) + r'\s*\{\s*start := [^,]*,\s*«end» := (\d+)#usize\s*\}', text)})
+                    if not ends:
+                        continue
+                    c['range_loop'] = {'iter': loop[0], 'state': ' × '.join(tys[n] for n in loop),
+                                       'bound': ends[-1]}
+                    out.append(c)
+                    continue
                 ty = tys.get(loop, '')
                 if ty not in ('Std.Usize', 'Std.U8', 'Std.U16', 'Std.U32', 'Std.U64'):
                     continue
@@ -184,10 +212,16 @@ def emit(module, ns, cands, keep, closures=()):
         lines.extend(('/-- `%s` never fails. Tagged so that the functions calling it can\n'
                       '    step over the call. -/' % c['rust'].split('::')[-1]).split('\n'))
         lines.append('@[step]')
-        lines.append('theorem %s %s :' % (thm, c['binders']))
+        binders = c['binders']
+        if c.get('range_loop'):
+            binders += ' (hbound : %s.end.val ≤ %d)' % (c['range_loop']['iter'], c['range_loop']['bound'])
+        lines.append('theorem %s %s :' % (thm, binders))
         lines.append('    %s ⦃ _ => True ⦄ := by' % call)
         tac = TACTIC
-        if c.get('loop'):
+        if c.get('range_loop'):
+            tac = RANGE_LOOP_TAC.replace('{state}', c['range_loop']['state']).replace(
+                '{bound}', str(c['range_loop']['bound']))
+        elif c.get('loop'):
             tac = '  first\n' + ''.join(LOOP_TAC.replace('{ty}', c['loop']['ty']).replace('{measure}', m)
                                        for m in c['loop']['measures'])
         elif closures:

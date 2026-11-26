@@ -10,6 +10,13 @@ set_option maxHeartbeats 400000
 open nonos_m_security_capsule_measure_kind
 namespace NonosExtraction.ModSecurityCapsuleMeasureKindRefinement
 
+/-- `sha256` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem crypto_hash_unified_sha256_sha256_loop1_loop2_never_fails (iter : core.ops.range.Range Std.Usize) (w : Array Std.U32 64#usize) (a : Std.U32) (b : Std.U32) (c : Std.U32) (d : Std.U32) (e : Std.U32) (f : Std.U32) (g : Std.U32) (hval : Std.U32) (hbound : iter.end.val ≤ 64) :
+    crypto.hash.unified.sha256.sha256_loop1_loop2 iter w a b c d e f g hval ⦃ _ => True ⦄ := by
+  no_sorry (unfold crypto.hash.unified.sha256.sha256_loop1_loop2; apply loop.spec_decr_nat (fun (x : core.ops.range.Range Std.Usize × Std.U32 × Std.U32 × Std.U32 × Std.U32 × Std.U32 × Std.U32 × Std.U32 × Std.U32) => x.1.end.val - x.1.start.val) (fun x => x.1.end.val ≤ 64); (case hInv => exact hbound); (case hBody => intro x hinv; obtain ⟨it, st⟩ := x; unfold crypto.hash.unified.sha256.sha256_loop1_loop2.body; simp only at hinv ⊢; by_cases hlt : it.start.val < it.end.val <;> step* <;> (try simp_all) <;> (try step*) <;> scalar_tac))
+
 /-- `kind` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -25,5 +32,6 @@ theorem security_capsule_measure_kind_kind_never_fails (path_only : Bool) (local
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold security.capsule_measure.kind.kind; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+#print axioms NonosExtraction.ModSecurityCapsuleMeasureKindRefinement.crypto_hash_unified_sha256_sha256_loop1_loop2_never_fails
 #print axioms NonosExtraction.ModSecurityCapsuleMeasureKindRefinement.security_capsule_measure_kind_kind_never_fails
 end NonosExtraction.ModSecurityCapsuleMeasureKindRefinement

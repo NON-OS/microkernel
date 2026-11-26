@@ -70,8 +70,16 @@ theorem crypto_hash_blake3_compress_first_8_words_never_fails (state : Array Std
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold crypto.hash.blake3.compress.first_8_words; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `compress` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem crypto_hash_blake3_compress_compress_loop_never_fails (iter : core.ops.range.Range Std.Usize) (cv : Array Std.U32 8#usize) (state : Array Std.U32 16#usize) (hbound : iter.end.val ≤ 8) :
+    crypto.hash.blake3.compress.compress_loop iter cv state ⦃ _ => True ⦄ := by
+  no_sorry (unfold crypto.hash.blake3.compress.compress_loop; apply loop.spec_decr_nat (fun (x : core.ops.range.Range Std.Usize × Array Std.U32 16#usize) => x.1.end.val - x.1.start.val) (fun x => x.1.end.val ≤ 8); (case hInv => exact hbound); (case hBody => intro x hinv; obtain ⟨it, st⟩ := x; unfold crypto.hash.blake3.compress.compress_loop.body; simp only at hinv ⊢; by_cases hlt : it.start.val < it.end.val <;> step* <;> (try simp_all) <;> (try step*) <;> scalar_tac))
+
 #print axioms NonosExtraction.ModCryptoHashBlake3ChunkRefinement.crypto_hash_blake3_chunk_ChunkState_new_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3ChunkRefinement.crypto_hash_blake3_chunk_ChunkState_len_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3ChunkRefinement.crypto_hash_blake3_chunk_ChunkState_start_flag_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3ChunkRefinement.crypto_hash_blake3_compress_first_8_words_never_fails
+#print axioms NonosExtraction.ModCryptoHashBlake3ChunkRefinement.crypto_hash_blake3_compress_compress_loop_never_fails
 end NonosExtraction.ModCryptoHashBlake3ChunkRefinement

@@ -10,6 +10,27 @@ set_option maxHeartbeats 400000
 open nonos_m_crypto_util_constant_time_compare
 namespace NonosExtraction.ModCryptoUtilConstantTimeCompareRefinement
 
+/-- `ct_eq_32` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem crypto_util_constant_time_compare_ct_eq_32_loop_never_fails (iter : core.ops.range.Range Std.Usize) (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) (diff : Std.U8) (hbound : iter.end.val ≤ 32) :
+    crypto.util.constant_time.compare.ct_eq_32_loop iter a b diff ⦃ _ => True ⦄ := by
+  no_sorry (unfold crypto.util.constant_time.compare.ct_eq_32_loop; apply loop.spec_decr_nat (fun (x : core.ops.range.Range Std.Usize × Std.U8) => x.1.end.val - x.1.start.val) (fun x => x.1.end.val ≤ 32); (case hInv => exact hbound); (case hBody => intro x hinv; obtain ⟨it, st⟩ := x; unfold crypto.util.constant_time.compare.ct_eq_32_loop.body; simp only at hinv ⊢; by_cases hlt : it.start.val < it.end.val <;> step* <;> (try simp_all) <;> (try step*) <;> scalar_tac))
+
+/-- `ct_eq_64` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem crypto_util_constant_time_compare_ct_eq_64_loop_never_fails (iter : core.ops.range.Range Std.Usize) (a : Array Std.U8 64#usize) (b : Array Std.U8 64#usize) (diff : Std.U8) (hbound : iter.end.val ≤ 64) :
+    crypto.util.constant_time.compare.ct_eq_64_loop iter a b diff ⦃ _ => True ⦄ := by
+  no_sorry (unfold crypto.util.constant_time.compare.ct_eq_64_loop; apply loop.spec_decr_nat (fun (x : core.ops.range.Range Std.Usize × Std.U8) => x.1.end.val - x.1.start.val) (fun x => x.1.end.val ≤ 64); (case hInv => exact hbound); (case hBody => intro x hinv; obtain ⟨it, st⟩ := x; unfold crypto.util.constant_time.compare.ct_eq_64_loop.body; simp only at hinv ⊢; by_cases hlt : it.start.val < it.end.val <;> step* <;> (try simp_all) <;> (try step*) <;> scalar_tac))
+
+/-- `ct_eq_16` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem crypto_util_constant_time_compare_ct_eq_16_loop_never_fails (iter : core.ops.range.Range Std.Usize) (a : Array Std.U8 16#usize) (b : Array Std.U8 16#usize) (diff : Std.U8) (hbound : iter.end.val ≤ 16) :
+    crypto.util.constant_time.compare.ct_eq_16_loop iter a b diff ⦃ _ => True ⦄ := by
+  no_sorry (unfold crypto.util.constant_time.compare.ct_eq_16_loop; apply loop.spec_decr_nat (fun (x : core.ops.range.Range Std.Usize × Std.U8) => x.1.end.val - x.1.start.val) (fun x => x.1.end.val ≤ 16); (case hInv => exact hbound); (case hBody => intro x hinv; obtain ⟨it, st⟩ := x; unfold crypto.util.constant_time.compare.ct_eq_16_loop.body; simp only at hinv ⊢; by_cases hlt : it.start.val < it.end.val <;> step* <;> (try simp_all) <;> (try step*) <;> scalar_tac))
+
 /-- `ct_lt_u64` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -40,6 +61,9 @@ theorem crypto_util_constant_time_compare_ct_gt_u64_never_fails (a : Std.U64) (b
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold crypto.util.constant_time.compare.ct_gt_u64; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+#print axioms NonosExtraction.ModCryptoUtilConstantTimeCompareRefinement.crypto_util_constant_time_compare_ct_eq_32_loop_never_fails
+#print axioms NonosExtraction.ModCryptoUtilConstantTimeCompareRefinement.crypto_util_constant_time_compare_ct_eq_64_loop_never_fails
+#print axioms NonosExtraction.ModCryptoUtilConstantTimeCompareRefinement.crypto_util_constant_time_compare_ct_eq_16_loop_never_fails
 #print axioms NonosExtraction.ModCryptoUtilConstantTimeCompareRefinement.crypto_util_constant_time_compare_ct_lt_u64_never_fails
 #print axioms NonosExtraction.ModCryptoUtilConstantTimeCompareRefinement.crypto_util_constant_time_compare_ct_gt_u64_never_fails
 end NonosExtraction.ModCryptoUtilConstantTimeCompareRefinement
