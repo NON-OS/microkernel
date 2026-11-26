@@ -373,6 +373,18 @@ let
       python3 nonos-ci/check-capsule-targets.py
       touch $out
     '';
+    # The shell's character-width table is what the pinned Unicode database
+    # gives (tools/nonos-unicode-width/gen.py): a table edited by hand, or a
+    # generator changed without writing the table again, fails here. -I keeps
+    # the tree's own files off the interpreter's import path.
+    unicode-width = pkgs.runCommand "unicode-width" {
+      src = root;
+      nativeBuildInputs = [ pins.pythonUnicode ];
+    } ''
+      cp -r $src tree && chmod -R u+w tree && cd tree
+      python3 -I tools/nonos-unicode-width/gen.py --check
+      touch $out
+    '';
     # inputs.json is what each cargo build reads; a path dependency, #[path]
     # or include added without regenerating it fails here.
     # Forced: the tree tracks a few files .gitignore names, as the flake
