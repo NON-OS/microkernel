@@ -235,9 +235,8 @@ class Seek(unittest.TestCase):
 
 
 class Ground:
-    """A figure on the ground: each pulse walks it as the world would and
-    logs where it is; within reach of (8.2, 5.4) it is near the lectern.
-    A wall at z 5.0 stops it, as the house does."""
+    """A figure on the yard: each pulse walks it as the world would and
+    logs where it is; within reach of x 168 it is near the lectern."""
 
     def __init__(self, serial, at):
         self.serial, self.at, self.pulses = serial, at, []
@@ -245,28 +244,25 @@ class Ground:
     def key(self, *keys, hold_ms=0):
         from nonos_drive.steer import KEYS, SPEED
         self.pulses.append(keys[0])
-        dx, dz = KEYS[keys[0]]
-        step = SPEED * hold_ms / 1000 / 2 ** 0.5
-        x, z = self.at[0] + dx * step, max(5.0, self.at[1] + dz * step)
-        self.at = (x, z)
-        near = "Some(Book)" if (x - 8.2) ** 2 + (z - 5.4) ** 2 < 1.4 ** 2 else "None"
+        x = self.at[0] + KEYS[keys[0]][0] * SPEED * hold_ms / 1000
+        self.at = (x, 0.0)
+        near = "Some(Book)" if abs(x - 168) < 7 else "None"
         with self.serial.open("a") as f:
-            f.write(f"[WORLD] near {near} at x {x:.1f}, z {z:.1f}\n")
+            f.write(f"[WORLD] near {near} at x {x:.1f}, z 0.0\n")
 
 
 class Goto(unittest.TestCase):
     def test_it_steers_to_the_place_from_where_the_figure_is(self):
         with tempfile.TemporaryDirectory() as d:
             serial = Path(d) / "serial.log"
-            serial.write_text("[WORLD] keys held 0000 at x 3.0, z 8.0\n")
-            q = Ground(serial, (3.0, 8.0))
+            serial.write_text("[WORLD] keys held 0000 at x 96.0, z 0.0\n")
+            q = Ground(serial, (96.0, 0.0))
             with contextlib.redirect_stdout(io.StringIO()):
-                ok = step.run(q, "goto:8.2,5.4:[WORLD] near Some(Book):20", Path(d), str(serial))
+                ok = step.run(q, "goto:168,0:[WORLD] near Some(Book):20", Path(d), str(serial))
             self.assertTrue(ok)
-            self.assertIn("d", q.pulses, "east and north is screen right")
+            self.assertEqual(set(q.pulses), {"d"}, "right along the yard")
 
     def test_the_way_left_picks_the_key(self):
         from nonos_drive.steer import ranked
-        self.assertEqual(ranked(1.0, -1.0)[0], "d")
-        self.assertEqual(ranked(-1.0, 1.0)[0], "a")
-        self.assertEqual(ranked(0.0, -1.0)[:2], ["d", "w"])
+        self.assertEqual(ranked(5.0, 0.0)[0], "d")
+        self.assertEqual(ranked(-5.0, 0.0)[0], "a")
