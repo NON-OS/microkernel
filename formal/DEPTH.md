@@ -374,24 +374,24 @@ The two tools are:
 - `tools/extraction/module_crate.py` extracts every function of a kernel file, whatever its signature.
 - `tools/extraction/never_fails.py` proves, function by function, that the extracted code returns normally on every input: no overflow, out-of-bounds index, division by zero or panic, any of which halts this kernel.
 
-Each theorem is checked by Lean. A proof that rests on `sorry`, or on any axiom beyond the standard three, is dropped rather than counted. Of these proofs, 462 modules are listed in `verification/extraction/modules.json`, and CI rebuilds each one and fails on drift. The result at `551bbd34`, measured on the shipped x86_64 image. Counting rules:
+Each theorem is checked by Lean. A proof that rests on `sorry`, or on any axiom beyond the standard three, is dropped rather than counted. Of these proofs, 462 modules are listed in `verification/extraction/modules.json`, and CI rebuilds each one and fails on drift. The result at the tip of this branch, measured on the shipped x86_64 image built from it. Counting rules:
 
 - A function counts as proved only when a theorem's *statement* names it, directly, through an `open … renaming` alias, or through a crate-root wrapper whose whole body calls it.
 - An earlier rule matched names anywhere in a proof file, including tactic text and doc comments, and over-counted. The 311 reported before that rule was tightened is superseded by these figures. The "start of work" column was measured under the old rule, so it overstates where we began.
 - A function whose translated body is `sorry` is not counted as extracted.
 - Private functions count. Aeneas documents a private function on one line, `Source: … -/`, with no `Visibility:` line, and an earlier pattern skipped every such function, both in the prover and in the scoreboard.
-- Proofs of code with no instructions in the shipped image are listed, not counted: 813 functions (`proved_not_in_image` in `scoreboard.json`).
-  - 285 are derived methods or closures (`clone`, `eq` and the like) the compiler erases.
+- Proofs of code with no instructions in the shipped image are listed, not counted: 844 functions (`proved_not_in_image` in `scoreboard.json`).
+  - 301 are derived methods or closures (`clone`, `eq` and the like) the compiler erases.
   - 66 are aarch64 or riscv64 code.
-  - 462 are ordinary functions nothing in this image calls.
-    - 87 have no caller anywhere in the kernel's `src/`, in any build: their name appears only where it is defined. These are dead code, to be removed together with their proofs. The scoreboard flags them as `no_caller_in_src`.
+  - 477 are ordinary functions nothing in this image calls.
+    - 81 have no caller anywhere in the kernel's `src/`, in any build: their name appears only where it is defined. These are dead code, to be removed together with their proofs. The scoreboard flags them as `no_caller_in_src`.
     - The others are named somewhere else in `src/`. Each may be called in another build, or may share its name with a different function; deciding which needs a check by type, not by text.
 
 | | Start of work | Now |
 |---|---:|---:|
-| Running kernel functions with a property theorem | 132 | 383 |
+| Running kernel functions with a property theorem | 132 | 391 |
 | Extracted kernel functions with code in the image | 253 | 939 |
-| Distinct running kernel functions proved never to fail | — | 308 |
+| Distinct running kernel functions proved never to fail | — | 318 |
 
 ### What blocks the rest
 
