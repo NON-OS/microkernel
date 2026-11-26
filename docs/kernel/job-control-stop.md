@@ -4,7 +4,7 @@ Proposed. Nothing here is merged or built yet. The owner approved one
 minimal call for shell job control, on condition that it passes the
 zero-holes, TCB and verification review before it merges. The TCB review
 approved the design subject to the changes it asked for. The verification
-review returned "changes needed" with four fixes. Both sets are written in
+review returned "changes needed" with four fixes, then approved them. Both sets are written in
 below; where they overlap, the stricter one is taken. The zero-holes
 review is still to come.
 
@@ -233,7 +233,8 @@ The second adds the call:
 | `src/syscall/numbers/defs.rs`, `src/syscall/abi/registry/mk.rs` | the `MkJob` number and its registry row |
 | `src/syscall/contract/cap_table/mk_ipc.rs` | `MkJob => caps.can_ipc()` |
 | `src/syscall/dispatch/router/microkernel_ops/` | the route |
-| `src/syscall/microkernel/job.rs` (new) | a pure `decide(caller, pid, op, facts) -> Result<Act, Errno>` holding every argument, parent and foreign check, with the kernel facts it reads passed in, so it can be extracted and proved on its own; then `process::job::{stop, cont}` |
+| `src/syscall/microkernel/job_decide.rs` (new) | a pure `decide(caller, pid, op, facts) -> Result<Act, Errno>` holding every argument, parent and foreign check, with the kernel facts it reads passed in, so it can be extracted and proved on its own |
+| `src/syscall/microkernel/job.rs` (new) | reads the facts, calls `decide`, then `process::job::{stop, cont}` |
 | `src/process/core/table/thread_spawn.rs` | a new thread inherits its creator's flag under the creator's state lock |
 | `src/process/job.rs` (new) | `set_stopped`, `clear_stopped`, `for_each_in_group`, the reschedule interrupt, the sleeping wait for no member running, and the re-walk until nothing new is flagged |
 | process control block | `stopped: AtomicBool` |
@@ -283,13 +284,26 @@ The second adds the call:
   - a Kani harness: a thread created by a flagged creator is flagged;
   - a Kani harness: `decide` answers a zombie child `0`, and answers every
     pid that is not the caller's child with the same `ERRNO_PERM`;
-  - Lean in `formal/`:
-    - `stop_preserves_ipc`: stopping changes no endpoint, inbox or pending
-      wait;
-    - `stopped_takes_no_step`: a stopped process takes no step;
-    - `job_authorized`: `decide` acts only on the caller's own native
-      child;
-  - `decide` extracted (`tools/extraction`) and its refinement proved;
+  - a Kani harness: the re-walk ends;
+  - the Lean model already built by the verification session,
+    `formal/Formal/Cap/Job.lean` (staging branch `formal/job-control-model`,
+    commit `9aa92b0`). This change merges after it, and the kernel code is
+    held to its theorems rather than to a second model:
+    - `flag_change_keeps_state`: stop and continue touch no scheduling,
+      capability or IPC state;
+    - `stopped_never_queued`: a stopped thread is on no run queue. Together
+      with `claim`'s precondition, this means a stopped thread takes no
+      step;
+    - `queued_at_most_once`: whatever wake races a continue, a thread is
+      queued at most once;
+    - `ready_unstopped_queued`: a wake held during a stop is not lost;
+    - `job_authorized`: only a thread's parent changes its flag, and only
+      for a native thread;
+    - `base_reachable`: every existing capability theorem still holds;
+  - `decide` in a file of its own (`src/syscall/microkernel/job_decide.rs`),
+    extracted (`tools/extraction`). It must be proved never to fail, and to
+    refuse exactly as the table above says. Once the kernel branch builds,
+    it goes to the verification session for that;
   - the cap-table extraction (`tools/extraction/regen.py --only cap_table`)
     regenerated and checked.
 - **Zero holes:** no new capability, no widened check, and nothing reaches
