@@ -33,7 +33,8 @@ Each step is one of:
                         drive's log shows it
     shot:NAME           screenshot to DIR/NAME.png
     key:A+B             press keys together, QEMU qcode names (ret, tab, esc,
-                        ctrl, alt, shift, f1, a ...)
+                        ctrl, alt, shift, f1, a, grave_accent for ` ...);
+                        a name QEMU refuses fails the run
     hold:A+B:MS         press keys together and hold them MS milliseconds:
                         one key-down, then one key-up, as a held key is
     seek:A+B:TEXT:SECS  hold keys in short pulses until TEXT shows on the

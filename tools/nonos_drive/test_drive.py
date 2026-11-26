@@ -188,6 +188,47 @@ class Drag(unittest.TestCase):
         self.assertEqual([e["data"]["button"] for e in q.events], ["right", "right"])
 
 
+class Keys:
+    """QEMU's send-key as it answers: a qcode it knows is pressed, one it
+    does not is refused with its error."""
+
+    KNOWN = {"ctrl", "grave_accent", "e", "ret"}
+
+    def __init__(self):
+        self.pressed = []
+
+    def key(self, *names, hold_ms=80):
+        bad = [n for n in names if n not in self.KNOWN]
+        if bad:
+            return {"error": {"class": "GenericError", "desc": f"Invalid parameter '{bad[0]}'"}}
+        self.pressed.append(names)
+        return {"return": {}}
+
+
+class KeyStep(unittest.TestCase):
+    def run_step(self, s):
+        with tempfile.TemporaryDirectory() as d:
+            q = Keys()
+            with contextlib.redirect_stdout(io.StringIO()) as log:
+                ok = step.run(q, s, Path(d), str(Path(d) / "serial.log"))
+            return ok, q.pressed, log.getvalue()
+
+    def test_a_key_qemu_knows_is_pressed(self):
+        ok, pressed, _ = self.run_step("key:ctrl+grave_accent")
+        self.assertTrue(ok)
+        self.assertEqual(pressed, [("ctrl", "grave_accent")])
+
+    def test_a_key_qemu_refuses_fails_the_step_and_says_so(self):
+        ok, pressed, log = self.run_step("key:ctrl+grave")
+        self.assertFalse(ok, "a run must not go on as if the key were pressed")
+        self.assertEqual(pressed, [])
+        self.assertIn("QEMU refused it", log)
+
+    def test_a_held_key_qemu_refuses_fails_too(self):
+        ok, _, _ = self.run_step("hold:grave:300")
+        self.assertFalse(ok)
+
+
 class Walker:
     """Takes key pulses; the `arrive`th one reaches the place, which then
     says so on the serial log, as the world does."""

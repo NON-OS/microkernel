@@ -108,6 +108,16 @@ def stays(serial, text):
     return bool(last) and text in last[-1]
 
 
+def sent(reply, keys):
+    """Whether QEMU took a key step's keys. A name QEMU does not know (its
+    qcode for ` is grave_accent, not grave) is refused, and a run that went
+    on would act as if the keys were pressed when nothing was."""
+    if isinstance(reply, dict) and "error" in reply:
+        print(f"  key {keys!r}: QEMU refused it: {reply['error'].get('desc', reply['error'])}", flush=True)
+        return False
+    return True
+
+
 def subtitle(text, film):
     """A `say:` step: the drive's log names it; a drive filmed (`film`, a
     record.Film) draws it from the next frame on and notes when, in the
@@ -147,11 +157,13 @@ def run(q, s, out, serial, film=None):
         q.shot(str(out / f"{arg}.png"))
         print(f"  shot {arg}.png", flush=True)
     elif kind == "key":
-        q.key(*arg.split("+"))
+        if not sent(q.key(*arg.split("+")), arg):
+            return False
         time.sleep(0.3)
     elif kind == "hold":
         keys, _, ms = arg.rpartition(":")
-        q.key(*keys.split("+"), hold_ms=int(ms))
+        if not sent(q.key(*keys.split("+"), hold_ms=int(ms)), keys):
+            return False
         time.sleep(int(ms) / 1000 + 0.3)
     elif kind == "seek":
         keys, text, secs = arg.split(":", 2)
