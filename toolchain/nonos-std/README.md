@@ -43,7 +43,7 @@ returns `Unsupported` loudly; nothing pretends.
 | metadata modified time | real | the store stamps it, in milliseconds, on create, write and truncate. With no time known (the store had no clock yet) `modified()` is an error, not 1970. The store does not keep it on disk: a file read back after a reboot carries the time it was loaded, so it reads as newer, never as older, than it is. `accessed()` and `created()` answer `Unsupported`: the store keeps neither |
 | fs readdir | real | `OP_LIST`, kept to the directory's own entries (the first name under `<dir>/`, once each; never empty, `.`, `..` or holding NUL); `DirEntry::path` is the full path and `metadata` stats it. Known limit: the store drops names over 255 bytes and stops a listing at 64 KiB without saying so, so a very large directory reads short until the store gains a continuation cursor |
 | fs errors | mapped | VFS errnos become `ErrorKind` (NotFound, AlreadyExists, ...) |
-| `create_new` (O_EXCL) | approximated | stat-then-create; not atomic in the store |
+| `create_new` (O_EXCL) | real | the file service's `O_EXCL`: the name is checked free and the file created in one request, so of two `create_new` of one name exactly one succeeds and the other is `AlreadyExists` |
 | `set_permissions`, `Permissions::readonly` | real | `OP_CHMOD` (0o644/0o444, directories 0o755/0o555) and the store's writable flag |
 | `canonicalize` | real | lexical, then checked to exist (the store has no links) |
 | symlink, hard link, file times, file locks | Unsupported error | the store has none of them; each call answers `ErrorKind::Unsupported`, never a silent success |
