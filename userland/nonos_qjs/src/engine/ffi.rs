@@ -27,6 +27,7 @@ extern "C" {
     pub(super) fn njs_new_runtime() -> *mut c_void;
     pub(super) fn njs_new_context(rt: *mut c_void) -> *mut c_void;
     pub(super) fn njs_free_context(ctx: *mut c_void);
+    pub(super) fn njs_dom_forget(ctx: *mut c_void);
     pub(super) fn njs_free_runtime(rt: *mut c_void);
     pub(super) fn njs_eval_to_string(ctx: *mut c_void, code: *const u8, len: usize) -> *mut u8;
     pub(super) fn njs_install_dom(ctx: *mut c_void, host: *mut c_void);

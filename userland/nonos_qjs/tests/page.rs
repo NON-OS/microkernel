@@ -30,6 +30,12 @@ use std::time::Instant;
 use nonos_qjs::{Dialog, Engine, Key, Limits, Press, Stop, MOD_ALT, MOD_CTRL, MOD_SHIFT};
 
 static START: OnceLock<Instant> = OnceLock::new();
+/* The bindings keep one listener table per process, as the browser runs
+ * one page per process: the tests here take turns rather than share it. */
+static SERIAL: Mutex<()> = Mutex::new(());
+fn one_page_at_a_time() -> std::sync::MutexGuard<'static, ()> {
+    SERIAL.lock().unwrap_or_else(|e| e.into_inner())
+}
 static COOKIES: Mutex<Vec<String>> = Mutex::new(Vec::new());
 static STYLE_SETS: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
 static WIDTH: AtomicU32 = AtomicU32::new(1024);
@@ -239,6 +245,7 @@ fn timed<T>(f: impl FnOnce() -> T) -> (T, u64) {
 /* One test: the stop flag is process wide, as it is in the capsule. */
 #[test]
 fn a_page_loads_keeps_its_cookies_and_survives_runaway_code() {
+    let _turn = one_page_at_a_time();
     let e = page();
 
     // The load events, in order, with readyState as each listener sees it.
@@ -483,4 +490,51 @@ fn a_page_loads_keeps_its_cookies_and_survives_runaway_code() {
     assert_eq!(out, "queued");
     assert!((BUDGET_MS..BUDGET_MS * 4).contains(&took), "the job queue stopped: {took} ms");
     assert_eq!(e.take_stop(), Some(Stop::Time));
+}
+
+/// A listener belongs to the page whose engine registered it. The browser
+/// drops the engine at every navigation and makes a new one in the same
+/// process, so a listener left in the bindings' table would be called on
+/// the next page, as a function of a runtime already freed.
+#[test]
+fn a_listener_does_not_outlive_the_engine_that_registered_it() {
+    let _turn = one_page_at_a_time();
+    {
+        let old = page();
+        old.eval("document.addEventListener('stale-check', function(){ globalThis.ran = 1 })");
+        assert_eq!(old.dispatch_event(0, "stale-check"), 1, "the old page's own listener fires");
+    }
+    let new = page();
+    assert_eq!(new.dispatch_event(0, "stale-check"), 0, "the old page's listener fired on the new page");
+}
+
+/// A listener that removes itself while it runs, with nothing else holding
+/// it, keeps running: its function is held for the length of the call.
+#[test]
+fn a_listener_that_removes_itself_runs_to_its_end() {
+    let _turn = one_page_at_a_time();
+    let e = page();
+    e.eval(
+        "globalThis.after = 0;\
+         document.addEventListener('self-remove', function f(){\
+           document.removeEventListener('self-remove', f);\
+           var junk = []; for (var i = 0; i < 200; i++) junk.push({i: i});\
+           globalThis.after = junk.length;\
+         });",
+    );
+    assert_eq!(e.dispatch_event(0, "self-remove"), 1);
+    assert_eq!(e.eval("String(globalThis.after)"), "200", "the listener ran on after removing itself");
+    assert_eq!(e.dispatch_event(0, "self-remove"), 0, "and is gone");
+}
+
+/// Listeners let go by one page do not use up the next page's room: three
+/// pages of 400 are 1,200, past the table's 1,024, and every one registers.
+#[test]
+fn a_dropped_engine_gives_its_listener_slots_back() {
+    let _turn = one_page_at_a_time();
+    for _ in 0..3 {
+        let e = page();
+        e.eval("for (var i = 0; i < 400; i++) document.addEventListener('room-check', function(){});");
+        assert_eq!(e.dispatch_event(0, "room-check"), 400, "every listener registered");
+    }
 }

@@ -36,3 +36,17 @@ void njs_install_dom(JSContext *ctx, void *host) {
     njs_leave();
     JS_FreeValue(ctx, r);
 }
+
+/* Let go of every listener `ctx` registered, before the context is freed
+ * (Engine's Drop). Left in the table, each would be called on the next
+ * page's events as a function of a runtime already gone. */
+void njs_dom_forget(JSContext *ctx) {
+    for (int i = 0; i < g_lcount; i++) {
+        if (!owned(i, ctx)) continue;
+        JS_FreeValue(ctx, g_listeners[i].fn);
+        g_listeners[i].fn = JS_UNDEFINED;
+        g_listeners[i].live = 0;
+        g_listeners[i].ctx = NULL;
+    }
+    while (g_lcount > 0 && !g_listeners[g_lcount - 1].live) g_lcount--;
+}

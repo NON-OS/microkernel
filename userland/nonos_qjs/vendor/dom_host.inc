@@ -52,8 +52,27 @@ static struct {
     char type[24];
     JSValue fn;
     int live;
+    /* The context that registered it. A browser drops a page's engine and
+     * makes the next one in the same process, and a listener is that
+     * page's: only its own context ever calls, removes or frees it. */
+    JSContext *ctx;
 } g_listeners[MAX_LISTENERS];
 static int g_lcount = 0;
+
+/* Whether slot `i` holds a listener `ctx` registered. */
+static int owned(int i, JSContext *ctx) {
+    return g_listeners[i].live && g_listeners[i].ctx == ctx;
+}
+
+/* Call listener `i`, holding its function for the length of the call: a
+ * listener that removes itself, or the page's last reference to it, would
+ * otherwise free the function while it runs. */
+static JSValue call_listener(JSContext *ctx, int i, JSValueConst self, JSValue *arg) {
+    JSValue fn = JS_DupValue(ctx, g_listeners[i].fn);
+    JSValue r = JS_Call(ctx, fn, self, 1, (JSValueConst *)arg);
+    JS_FreeValue(ctx, fn);
+    return r;
+}
 
 static int node_of(JSContext *ctx, JSValueConst obj) {
     JSValue v = JS_GetPropertyStr(ctx, obj, "__node");
