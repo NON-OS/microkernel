@@ -48,7 +48,7 @@ lake build                      # builds every theorem; no output beyond "Build 
 ./proof-corpus-root.sh          # builds again, then refuses unless the axiom profile is clean
 ```
 
-`proof-corpus-root.sh` fails if `AxiomProfile.lean` shows `sorryAx`, or any axiom outside `propext`, `Classical.choice` and `Quot.sound` (the `Nonos.` names are the project's own definitions). On success it prints the corpus root, the hash the kernel attestation binds to.
+`proof-corpus-root.sh` fails if any theorem `AxiomProfile.lean` names depends on an axiom outside `propext`, `Classical.choice` and `Quot.sound` (`sorryAx` included), if a theorem it names has no record in the output, or if any source in the corpus declares an axiom or writes `sorry`. `check_axiom_profile.py` reads each theorem's bracketed axiom list; Lean quotes only the theorem's name, so a check of the quoted names passed every axiom until NKA-2026-014. `AxiomCensus.lean` lists every theorem in the built environment with its axioms, and `check_axiom_profile.py --census` holds each to the same three, so a theorem the profile does not name is checked too; the census is a gate and is not hashed into the root. On success it prints the corpus root, the hash the kernel attestation binds to. `python3 -m unittest test_check_axiom_profile`, run in `verification/lean`, tests the parser.
 
 At this release the corpus has 201 modules and 1604 theorems (`verification/evidence/EVIDENCE.json`, `lean_specification`).
 
@@ -110,7 +110,7 @@ The pins, the scope and what extraction does not cover are in `verification/extr
 
 ## 3. The evidence file
 
-`verification/evidence/EVIDENCE.json` is a machine-readable inventory of all of the above: the counts, the pinned toolchains, the axiom policy. CI regenerates it from the tree and fails if it differs from the committed copy. To check it yourself:
+`verification/evidence/EVIDENCE.json` is a machine-readable inventory of all of the above: the counts, the pinned toolchains, the axiom policy. The `static-evidence` flake check regenerates it from the tree and fails if it differs from the committed copy (`tools/nix/checks.nix`). To check it yourself:
 
 ```sh
 bash verification/evidence/collect-evidence.sh > /tmp/evidence.json
