@@ -1,0 +1,25 @@
+#
+# Fuzz targets for mio's NONOS readiness wire, mounted by mio_ready_proofs.
+# Run one with: cargo +nightly-2026-01-16 fuzz run <target>
+
+[package]
+name = "mio_ready_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+mio_ready_proofs = { path = ".." }
+
+[[bin]]
+name = "mio_ready_parse"
+path = "fuzz_targets/mio_ready_parse.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

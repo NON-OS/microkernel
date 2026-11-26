@@ -149,6 +149,10 @@
       "target": "net_tcp_passive"
     },
     {
+      "crate": "userland/mio_ready_proofs",
+      "target": "mio_ready_parse"
+    },
+    {
       "crate": "userland/capsule_browser_html_proofs",
       "target": "html"
     },
