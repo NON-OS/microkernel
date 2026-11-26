@@ -174,9 +174,11 @@ NO_DNS = { code = 16, errno = "EHOSTUNREACH" }   # no DNS server reachable (a co
 # TCP layer's RX_EMPTY is folded into it), and RECV may answer an empty OK for
 # the same; neither means the connection is gone. RECV answers the same after
 # the peer's FIN and after a reset (net.core folds both into RX_EMPTY), so a
-# stream's end of file is POLL's bit2. On the legacy stack, where POLL is not
-# served, a runtime cannot see end of file at all and a read waits until its
-# own timeout.
+# stream's end of file is POLL's bit2: the contract nsh_front and net.anon
+# already read it by. A reset sets bit2 too, so it reads as an end of file,
+# not ECONNRESET, until net.core tells the two apart. On the legacy stack,
+# where POLL is not served, a runtime cannot see end of file at all and a
+# read waits until its own timeout.
 
 # ----------------------------------------------------------------- net.dns
 
