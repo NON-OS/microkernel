@@ -182,7 +182,11 @@ fn may_send_is_the_model_on_every_input() {
         for r in IDS {
             for a in BOOLS {
                 for v in BOOLS {
-                    assert_eq!(may_send(s, r, a, v), model_may_send(s, r, a, v), "{s:?} {r:?} {a} {v}");
+                    assert_eq!(
+                        may_send(s, r, a, v),
+                        model_may_send(s, r, a, v),
+                        "{s:?} {r:?} {a} {v}"
+                    );
                 }
             }
         }
