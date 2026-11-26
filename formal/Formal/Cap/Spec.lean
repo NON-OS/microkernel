@@ -68,7 +68,86 @@ def spawnPost (s : St) (c child : Pid) (mask : Caps) (o : ObjRef) (r : Rights) (
 def exitPost (s : St) (p : Pid) : St :=
   { s with
     procs := setF s.procs p none
-    procObj := fun o => if s.procObj o = some p then none else s.procObj o }.tick
+    procObj := fun o => if s.procObj o = some p then none else s.procObj o
+    ipc := { s.ipc with
+      th := fun q => if q = p ∨ s.ipc.th q = TState.replyWait p then TState.running else s.ipc.th q
+      replyTo := setF s.ipc.replyTo p none } }.tick
+
+/-! ### IPC -/
+
+/-- A send meets a receiver blocked on the endpoint: the message and the
+    sender's badge are delivered; a call leaves the caller waiting for the
+    receiver's reply and gives the receiver its one-shot reply right. -/
+def deliverPost (s : St) (c r : Pid) (b : Badge) (m : List Nat) (call : Bool) : St :=
+  { s with ipc := { s.ipc with
+      inbox := setF s.ipc.inbox r (some (c, b, m))
+      th := setF (setF s.ipc.th r TState.running) c (if call then TState.replyWait r else TState.running)
+      replyTo := if call then setF s.ipc.replyTo r (some c) else s.ipc.replyTo } }.tick
+
+def sendBlockPost (s : St) (c : Pid) (e : ObjRef) (h : Handle) (b : Badge) (m : List Nat)
+    (call : Bool) : St :=
+  { s with ipc := { s.ipc with th := setF s.ipc.th c (TState.sendBlocked e h b m call) } }.tick
+
+/-- A receive takes a sender blocked on the endpoint. -/
+def takePost (s : St) (c q : Pid) (b : Badge) (m : List Nat) (call : Bool) : St :=
+  { s with ipc := { s.ipc with
+      inbox := setF s.ipc.inbox c (some (q, b, m))
+      th := setF s.ipc.th q (if call then TState.replyWait c else TState.running)
+      replyTo := if call then setF s.ipc.replyTo c (some q) else s.ipc.replyTo } }.tick
+
+def recvBlockPost (s : St) (c : Pid) (e : ObjRef) (h : Handle) : St :=
+  { s with ipc := { s.ipc with th := setF s.ipc.th c (TState.recvBlocked e h) } }.tick
+
+/-- `reply`: the reply right is used once. -/
+def replyPost (s : St) (c q : Pid) (m : List Nat) : St :=
+  { s with ipc := { s.ipc with
+      inbox := setF s.ipc.inbox q (some (c, 0, m))
+      th := setF s.ipc.th q TState.running
+      replyTo := setF s.ipc.replyTo c none } }.tick
+
+def signalPost (s : St) (o : ObjRef) (bits : Nat) : St :=
+  { s with ipc := { s.ipc with notif := setF s.ipc.notif o (s.ipc.notif o ||| bits) } }.tick
+
+def waitPost (s : St) (c : Pid) (o : ObjRef) : St :=
+  { s with ipc := { s.ipc with
+      got := setF s.ipc.got c (some (s.ipc.notif o))
+      notif := setF s.ipc.notif o 0 } }.tick
+
+/-! ### Memory objects and address spaces -/
+
+/-- `mem_create`: a new memory object over frames no object owns, and the root
+    capability to it in the caller's table. -/
+def memCreatePost (s : St) (c : Pid) (o : ObjRef) (r : Rights) (h : Handle) (fs : List Nat) :
+    St :=
+  { createPost s c o .memoryObject r h with
+    mem := { s.mem with
+      frames := setF s.mem.frames o fs
+      owner := fun f => if f ∈ fs then some o else s.mem.owner f } }
+
+/-- `as_map`: page `va` of address space `a` maps page `i` of `mo`, frame `f`. -/
+def asMapPost (s : St) (a va mo i f : Nat) (w : Bool) : St :=
+  { s with mem := { s.mem with
+      maps := setF s.mem.maps a (setF (s.mem.maps a) va (some ⟨mo, i, f, w⟩)) } }.tick
+
+def asUnmapPost (s : St) (a va : Nat) : St :=
+  { s with mem := { s.mem with
+      maps := setF s.mem.maps a (setF (s.mem.maps a) va none) } }.tick
+
+/-- `mem_seal`: the object becomes immutable and every writable mapping of it
+    is removed. -/
+def sealPost (s : St) (mo : ObjRef) : St :=
+  { s with mem := { s.mem with
+      sealed := setF s.mem.sealed mo true
+      maps := fun a va => match s.mem.maps a va with
+        | some e => if e.mo = mo ∧ e.write = true then none else some e
+        | none => none } }.tick
+
+/-- Wake every thread blocked through a slot `s'` no longer holds. -/
+def cancelGone (s' : St) (I : Ipc) : Ipc :=
+  { I with th := fun q =>
+      match (I.th q).slot with
+      | some h => if (s'.lookup ⟨q, h⟩).isSome then I.th q else TState.running
+      | none => I.th q }
 
 /-- `x` is derived from `a`: following parent links from `x` reaches `a`. -/
 inductive Desc (s : St) : Slot → Slot → Prop
@@ -88,12 +167,11 @@ structure RevokePost (s s' : St) (a : Slot) : Prop where
   created : s'.created = s.created
   procObj : s'.procObj = s.procObj
   clock : s'.clock = s.clock + 1
-
-/-- The caller may write into `p`'s table: it is `p`, or it holds a Process
-    capability to `p` with the grant right. -/
-def MayWrite (P : Plat) (s : St) (c : Pid) (p : Pid) : Prop :=
-  p = c ∨ ∃ hp kp, s.lookup ⟨c, hp⟩ = some kp ∧ kp.kind = .process ∧ s.procObj kp.obj = some p ∧
-    has kp.rights P.grantRight = true
+  /-- A thread blocked through a slot the revoke cleared is woken; nothing
+      else about IPC changes. -/
+  ipc : s'.ipc = cancelGone s' s.ipc
+  /-- Revoke changes no mapping. -/
+  mem : s'.mem = s.mem
 
 /-- A free, valid slot of a live process whose class mask admits the class. -/
 def Lands (P : Plat) (s : St) (dst : Slot) (cls : Nat) : Prop :=
@@ -107,37 +185,49 @@ inductive Step (P : Plat) : St → St → Prop
   | create (s : St) (c : Pid) (o : ObjRef) (kind : Kind) (r : Rights) (h : Handle) :
       s.created o = none → kind ≠ .process →
       Lands P s ⟨c, h⟩ (P.classOf o kind) →
+      s.ipc.th c = .running →
       Step P s (createPost s c o kind r h)
-  /-- `cap_copy(src, dst_proc, rights)`. -/
-  | copy (s : St) (c : Pid) (hs : Handle) (k : Cap) (dst : Slot) (r : Rights) :
+  /-- `cap_copy(src, rights)`: a derived copy within the caller's own table.
+      Capabilities reach another process only by IPC transfer. -/
+  | copy (s : St) (c : Pid) (hs : Handle) (k : Cap) (hd : Handle) (r : Rights) :
       s.lookup ⟨c, hs⟩ = some k → Within r k.rights →
-      MayWrite P s c dst.pid → Lands P s dst (P.classOf k.obj k.kind) →
-      Step P s (derivePost s ⟨c, hs⟩ dst k r k.badge)
+      Lands P s ⟨c, hd⟩ (P.classOf k.obj k.kind) →
+      s.ipc.th c = .running →
+      Step P s (derivePost s ⟨c, hs⟩ ⟨c, hd⟩ k r k.badge)
   /-- `cap_mint(src, rights, badge)`: only an unbadged endpoint or notification. -/
   | mint (s : St) (c : Pid) (hs : Handle) (k : Cap) (hd : Handle) (r : Rights) (b : Badge) :
       s.lookup ⟨c, hs⟩ = some k → Within r k.rights →
       (k.kind = .endpoint ∨ k.kind = .notification) → k.badge = 0 →
       Lands P s ⟨c, hd⟩ (P.classOf k.obj k.kind) →
+      s.ipc.th c = .running →
       Step P s (derivePost s ⟨c, hs⟩ ⟨c, hd⟩ k r b)
-  /-- A send over an endpoint the sender holds with the grant right carries a
-      capability the sender holds into the receiver's table, derived. -/
-  | transfer (s : St) (c : Pid) (he : Handle) (ke : Cap) (hs : Handle) (k : Cap) (dst : Slot) :
+  /-- A send over an endpoint the sender holds with the Send and Grant rights
+      carries a capability the sender holds into the table of a receiver
+      blocked on that endpoint, derived. This is the only way a capability
+      reaches another process. -/
+  | transfer (s : St) (c : Pid) (he : Handle) (ke : Cap) (hs : Handle) (k : Cap) (dst : Slot)
+      (hr : Handle) :
       s.lookup ⟨c, he⟩ = some ke → ke.kind = .endpoint → has ke.rights P.grantRight = true →
+      has ke.rights P.sendRight = true → s.ipc.th dst.pid = .recvBlocked ke.obj hr →
       s.lookup ⟨c, hs⟩ = some k →
       Lands P s dst (P.classOf k.obj k.kind) →
+      s.ipc.th c = .running →
       Step P s (derivePost s ⟨c, hs⟩ dst k k.rights k.badge)
-  /-- `cap_move(src, dst_proc)`. -/
-  | move (s : St) (c : Pid) (hs : Handle) (k : Cap) (dst : Slot) :
+  /-- `cap_move(src, dst)`: to another slot of the caller's own table. -/
+  | move (s : St) (c : Pid) (hs : Handle) (k : Cap) (hd : Handle) :
       s.lookup ⟨c, hs⟩ = some k →
-      MayWrite P s c dst.pid → Lands P s dst (P.classOf k.obj k.kind) →
-      Step P s (movePost s ⟨c, hs⟩ dst k)
+      Lands P s ⟨c, hd⟩ (P.classOf k.obj k.kind) →
+      s.ipc.th c = .running →
+      Step P s (movePost s ⟨c, hs⟩ ⟨c, hd⟩ k)
   /-- `cap_delete(h)`. -/
   | delete (s : St) (c : Pid) (h : Handle) (k : Cap) :
       s.lookup ⟨c, h⟩ = some k →
+      s.ipc.th c = .running →
       Step P s (deletePost s ⟨c, h⟩ k)
   /-- `cap_revoke(h)`. -/
   | revoke (s s' : St) (c : Pid) (h : Handle) (k : Cap) :
       s.lookup ⟨c, h⟩ = some k → RevokePost s s' ⟨c, h⟩ →
+      s.ipc.th c = .running →
       Step P s s'
   /-- `process_create`: the child's class mask is what was verified, cut by the
       creator's mask and the ceiling; the creator gets the root Process
@@ -147,11 +237,77 @@ inductive Step (P : Plat) : St → St → Prop
       s.maskOf c = some m → has m P.spawnClass = true →
       s.maskOf child = none → s.created o = none →
       0 < h → h < P.slots → s.lookup ⟨c, h⟩ = none → has m (P.classOf o .process) = true →
+      s.ipc.th c = .running →
       Step P s (spawnPost s c child (verified &&& m &&& P.ceiling) o r h)
   /-- Process exit, once its table is empty. -/
   | exit (s : St) (p : Pid) :
       s.maskOf p ≠ none → (∀ h, s.lookup ⟨p, h⟩ = none) →
+      s.ipc.th p = .running →
       Step P s (exitPost s p)
+  /-- `send` or `call` meeting a receiver blocked on the endpoint. -/
+  | send (s : St) (c : Pid) (h : Handle) (k : Cap) (r : Pid) (hr : Handle) (m : List Nat)
+      (call : Bool) :
+      s.ipc.th c = .running → s.lookup ⟨c, h⟩ = some k → k.kind = .endpoint →
+      has k.rights P.sendRight = true → s.ipc.th r = .recvBlocked k.obj hr →
+      Step P s (deliverPost s c r k.badge m call)
+  /-- `send` or `call` with no receiver: the sender blocks. -/
+  | sendBlock (s : St) (c : Pid) (h : Handle) (k : Cap) (m : List Nat) (call : Bool) :
+      s.ipc.th c = .running → s.lookup ⟨c, h⟩ = some k → k.kind = .endpoint →
+      has k.rights P.sendRight = true →
+      Step P s (sendBlockPost s c k.obj h k.badge m call)
+  /-- `receive` taking a sender blocked on the endpoint. A server that owes a
+      reply must give it first. -/
+  | recv (s : St) (c : Pid) (h : Handle) (k : Cap) (q : Pid) (hq : Handle) (b : Badge)
+      (m : List Nat) (call : Bool) :
+      s.ipc.th c = .running → s.lookup ⟨c, h⟩ = some k → k.kind = .endpoint →
+      has k.rights P.recvRight = true → s.ipc.replyTo c = none →
+      s.ipc.th q = .sendBlocked k.obj hq b m call →
+      Step P s (takePost s c q b m call)
+  /-- `receive` with no sender: the receiver blocks. -/
+  | recvBlock (s : St) (c : Pid) (h : Handle) (k : Cap) :
+      s.ipc.th c = .running → s.lookup ⟨c, h⟩ = some k → k.kind = .endpoint →
+      has k.rights P.recvRight = true → s.ipc.replyTo c = none →
+      Step P s (recvBlockPost s c k.obj h)
+  /-- `reply`: answer the call this server took. -/
+  | reply (s : St) (c q : Pid) (m : List Nat) :
+      s.ipc.th c = .running → s.ipc.replyTo c = some q →
+      Step P s (replyPost s c q m)
+  /-- `notify`: OR bits into a notification. -/
+  | signal (s : St) (c : Pid) (h : Handle) (k : Cap) (bits : Nat) :
+      s.ipc.th c = .running → s.lookup ⟨c, h⟩ = some k → k.kind = .notification →
+      has k.rights P.signalRight = true →
+      Step P s (signalPost s k.obj bits)
+  /-- `wait`: take and clear a notification's pending bits. -/
+  | wait (s : St) (c : Pid) (h : Handle) (k : Cap) :
+      s.ipc.th c = .running → s.lookup ⟨c, h⟩ = some k → k.kind = .notification →
+      has k.rights P.waitRight = true →
+      Step P s (waitPost s c k.obj)
+  /-- `mem_create`. -/
+  | memCreate (s : St) (c : Pid) (o : ObjRef) (r : Rights) (h : Handle) (fs : List Nat) :
+      s.created o = none → Lands P s ⟨c, h⟩ (P.classOf o .memoryObject) →
+      (∀ f ∈ fs, s.mem.owner f = none) → s.ipc.th c = .running →
+      Step P s (memCreatePost s c o r h fs)
+  /-- `as_map(as, va, m, offset, pages, perms)`, one page at a time: the caller
+      holds the address space with Map and the memory object with Map, and with
+      MapWrite for a writable mapping, which a sealed object refuses. -/
+  | asMap (s : St) (c : Pid) (ha : Handle) (ka : Cap) (hm : Handle) (km : Cap) (va i f : Nat)
+      (w : Bool) :
+      s.ipc.th c = .running →
+      s.lookup ⟨c, ha⟩ = some ka → ka.kind = .addressSpace → has ka.rights P.asMapRight = true →
+      s.lookup ⟨c, hm⟩ = some km → km.kind = .memoryObject → has km.rights P.mapRight = true →
+      (w = true → has km.rights P.mapWriteRight = true ∧ s.mem.sealed km.obj = false) →
+      (s.mem.frames km.obj)[i]? = some f →
+      Step P s (asMapPost s ka.obj va km.obj i f w)
+  /-- `as_unmap`. -/
+  | asUnmap (s : St) (c : Pid) (ha : Handle) (ka : Cap) (va : Nat) :
+      s.ipc.th c = .running →
+      s.lookup ⟨c, ha⟩ = some ka → ka.kind = .addressSpace → has ka.rights P.asMapRight = true →
+      Step P s (asUnmapPost s ka.obj va)
+  /-- `mem_seal`. -/
+  | memSeal (s : St) (c : Pid) (hm : Handle) (km : Cap) :
+      s.ipc.th c = .running →
+      s.lookup ⟨c, hm⟩ = some km → km.kind = .memoryObject → has km.rights P.sealRight = true →
+      Step P s (sealPost s km.obj)
 
 /-- Boot: init (pid 1) with the ceiling as its mask and an empty table. -/
 def init (P : Plat) : St where
@@ -159,6 +315,8 @@ def init (P : Plat) : St where
   created := fun _ => none
   procObj := fun _ => none
   clock := 0
+  ipc := Ipc.empty
+  mem := Mem.empty
 
 inductive Reachable (P : Plat) : St → Prop
   | boot : Reachable P (init P)

@@ -86,12 +86,13 @@ theorem isDesc_iff {P : Plat} {s : St} (I : Inv P s) (x a : Slot) :
 
 /-- `cap_revoke(a)`: clear every slot the walk finds derived from `a`. -/
 def revokeExec (s : St) (a : Slot) : St :=
-  (s.mapCaps fun x c => if isDesc s s.clock x a then none else some c).tick
+  let s1 := s.mapCaps fun x c => if isDesc s s.clock x a then none else some c
+  { s1 with ipc := cancelGone s1 s.ipc }.tick
 
 theorem lookup_revokeExec (s : St) (a x : Slot) :
     (revokeExec s a).lookup x = if isDesc s s.clock x a then none else s.lookup x := by
-  unfold revokeExec
-  rw [lookup_tick, lookup_mapCaps]
+  show (s.mapCaps fun x c => if isDesc s s.clock x a then none else some c).lookup x = _
+  rw [lookup_mapCaps]
   cases s.lookup x with
   | none => split <;> rfl
   | some c => simp only [Option.some_bind]
@@ -99,7 +100,10 @@ theorem lookup_revokeExec (s : St) (a x : Slot) :
 /-- **The computation meets the specification.** -/
 theorem revokeExec_spec {P : Plat} {s : St} (I : Inv P s) (a : Slot) :
     RevokePost s (revokeExec s a) a where
-  mask := by intro p; unfold revokeExec; rw [maskOf_tick, maskOf_mapCaps]
+  mask := by
+    intro p
+    show (s.mapCaps fun x c => if isDesc s s.clock x a then none else some c).maskOf p = _
+    rw [maskOf_mapCaps]
   sub := by
     intro x k hk
     rw [lookup_revokeExec] at hk
@@ -120,11 +124,14 @@ theorem revokeExec_spec {P : Plat} {s : St} (I : Inv P s) (a : Slot) :
   created := rfl
   procObj := rfl
   clock := rfl
+  ipc := rfl
+  mem := rfl
 
 /-- So the revoke step is never vacuous: from any reachable state, revoking a
-    slot the caller holds is a step. -/
+    slot the caller holds, while it is running, is a step. -/
 theorem revoke_enabled {P : Plat} {s : St} (I : Inv P s) {c : Pid} {h : Handle} {k : Cap}
-    (hk : s.lookup ⟨c, h⟩ = some k) : Step P s (revokeExec s ⟨c, h⟩) :=
-  Step.revoke s _ c h k hk (revokeExec_spec I _)
+    (hk : s.lookup ⟨c, h⟩ = some k) (hr : s.ipc.th c = .running) :
+    Step P s (revokeExec s ⟨c, h⟩) :=
+  Step.revoke s _ c h k hk (revokeExec_spec I _) hr
 
 end Formal.Cap

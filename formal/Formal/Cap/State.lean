@@ -72,11 +72,87 @@ structure Plat where
   classOf : ObjRef → Kind → Nat
   /-- The class a process needs to create a child (SpawnBroker, bit 23). -/
   spawnClass : Nat
-  /-- The right on a Process capability that lets its holder copy into that
-      process's table. -/
+  /-- The Grant right on an endpoint capability: a send through it may carry
+      a capability into the receiver's table. -/
   grantRight : Nat
   /-- Slots per table (4096). -/
   slots : Nat
+  /-- The endpoint rights `Send` and `Receive`, and the notification rights
+      `Signal` and `Wait`, as bit indices in a capability's rights. -/
+  sendRight : Nat
+  recvRight : Nat
+  signalRight : Nat
+  waitRight : Nat
+  /-- MemoryObject rights `Map`, `MapWrite` and `Seal`, and the AddressSpace
+      right `Map`, as bit indices. -/
+  mapRight : Nat
+  mapWriteRight : Nat
+  sealRight : Nat
+  asMapRight : Nat
+
+/-- What a process's thread is doing, as far as IPC is concerned. A blocked
+    thread records the slot whose capability it blocked on, so a revoke that
+    clears that slot can cancel it. -/
+inductive TState where
+  | running
+  /-- Blocked in `send` or `call` on endpoint `ep` through its slot `h`. -/
+  | sendBlocked (ep : ObjRef) (h : Handle) (badge : Badge) (msg : List Nat) (call : Bool)
+  /-- Blocked in `receive` on endpoint `ep` through its slot `h`. -/
+  | recvBlocked (ep : ObjRef) (h : Handle)
+  /-- Made a call that `server` took, and waits for its reply. -/
+  | replyWait (server : Pid)
+  deriving DecidableEq, Repr
+
+/-- The handle a blocked thread waits through, if any. -/
+def TState.slot : TState → Option Handle
+  | .sendBlocked _ h _ _ _ => some h
+  | .recvBlocked _ h => some h
+  | _ => none
+
+structure Ipc where
+  th : Pid → TState
+  /-- The last message a process received: ghost sender pid, badge, payload.
+      The kernel hands the receiver only the badge and payload. -/
+  inbox : Pid → Option (Pid × Badge × List Nat)
+  /-- The one-shot reply right a server holds for the call it took. -/
+  replyTo : Pid → Option Pid
+  /-- Each notification object's word of pending bits. -/
+  notif : ObjRef → Nat
+  /-- The bits a process's last `wait` took. -/
+  got : Pid → Option Nat
+
+def Ipc.empty : Ipc where
+  th := fun _ => .running
+  inbox := fun _ => none
+  replyTo := fun _ => none
+  notif := fun _ => 0
+  got := fun _ => none
+
+/-- One page mapping in an address space: page `page` of memory object `mo`,
+    which is physical frame `frame`, mapped writable or not. -/
+structure MapEnt where
+  mo : ObjRef
+  page : Nat
+  frame : Nat
+  write : Bool
+  deriving DecidableEq, Repr
+
+/-- Memory objects and address spaces (`07-target-object-model.md`, Memory). -/
+structure Mem where
+  /-- The frames of each memory object, in page order. -/
+  frames : ObjRef → List Nat
+  /-- Which memory object a physical frame belongs to. -/
+  owner : Nat → Option ObjRef
+  /-- `mem_seal` has made the object immutable. -/
+  sealed : ObjRef → Bool
+  /-- Each address space's mappings, by virtual page. -/
+  maps : ObjRef → Nat → Option MapEnt
+
+def Mem.empty : Mem where
+  frames := fun _ => []
+  owner := fun _ => none
+  sealed := fun _ => false
+  maps := fun _ _ => none
 
 structure St where
   procs : Pid → Option Proc
@@ -86,6 +162,8 @@ structure St where
   procObj : ObjRef → Option Pid
   /-- Ghost step counter, the source of `Cap.born`. -/
   clock : Nat
+  ipc : Ipc
+  mem : Mem
 
 /-- Point update of a function. -/
 def setF {α β : Type} [DecidableEq α] (f : α → β) (a : α) (b : β) : α → β :=
@@ -186,6 +264,11 @@ theorem maskOf_mapCaps (s : St) (f : Slot → Cap → Option Cap) (p : Pid) :
     (s.put x v).procObj = s.procObj := rfl
 @[simp] theorem clock_put (s : St) (x : Slot) (v : Option Cap) :
     (s.put x v).clock = s.clock := rfl
+@[simp] theorem ipc_tick (s : St) : s.tick.ipc = s.ipc := rfl
+@[simp] theorem mem_tick (s : St) : s.tick.mem = s.mem := rfl
+@[simp] theorem ipc_put (s : St) (x : Slot) (v : Option Cap) : (s.put x v).ipc = s.ipc := rfl
+@[simp] theorem ipc_mapCaps (s : St) (f : Slot → Cap → Option Cap) :
+    (s.mapCaps f).ipc = s.ipc := rfl
 @[simp] theorem created_mapCaps (s : St) (f : Slot → Cap → Option Cap) :
     (s.mapCaps f).created = s.created := rfl
 @[simp] theorem procObj_mapCaps (s : St) (f : Slot → Cap → Option Cap) :

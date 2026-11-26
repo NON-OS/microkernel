@@ -57,3 +57,15 @@ import Formal
 #print axioms Formal.Cap.exit_unnames
 #print axioms Formal.Cap.revokeExec_spec
 #print axioms Formal.Cap.revoke_enabled
+#print axioms Formal.Cap.ipcinv_reachable
+#print axioms Formal.Cap.blocked_sender_holds_send
+#print axioms Formal.Cap.reply_only_to_caller
+#print axioms Formal.Cap.reply_once
+#print axioms Formal.Cap.delivery_authorized
+#print axioms Formal.Cap.notification_authorized
+#print axioms Formal.Cap.badge_origin
+#print axioms Formal.Cap.meminv_reachable
+#print axioms Formal.Cap.no_frame_aliasing
+#print axioms Formal.Cap.sealed_not_writable
+#print axioms Formal.Cap.sealed_stays
+#print axioms Formal.Cap.map_authorized

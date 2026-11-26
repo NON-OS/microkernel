@@ -84,10 +84,10 @@ theorem class_mask_fixed {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m 
     (hm : s.maskOf p = some m) : s'.maskOf p = some m ∨ s'.maskOf p = none := by
   cases st with
   | create c o kind r h => left; rw [maskOf_create]; exact hm
-  | copy c hs k dst r => left; rw [maskOf_derive]; exact hm
+  | copy c hs k hd r => left; rw [maskOf_derive]; exact hm
   | mint c hs k hd r b => left; rw [maskOf_derive]; exact hm
   | transfer c he ke hs k dst => left; rw [maskOf_derive]; exact hm
-  | move c hs k dst => left; rw [maskOf_move]; exact hm
+  | move c hs k hd => left; rw [maskOf_move]; exact hm
   | delete c h k => left; rw [maskOf_delete]; exact hm
   | revoke s' c h k _ R => left; rw [R.mask]; exact hm
   | spawn c m0 child verified o r h _ _ hch =>
@@ -99,6 +99,18 @@ theorem class_mask_fixed {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m 
     split
     · right; rfl
     · left; exact hm
+  | send => left; exact hm
+  | sendBlock => left; exact hm
+  | recv => left; exact hm
+  | recvBlock => left; exact hm
+  | reply => left; exact hm
+  | signal => left; exact hm
+  | wait => left; exact hm
+  | memCreate c o r h =>
+    left; change (createPost s c o .memoryObject r h).maskOf p = _; rw [maskOf_create]; exact hm
+  | asMap => left; exact hm
+  | asUnmap => left; exact hm
+  | memSeal => left; exact hm
 
 /-- **A new process's mask is bounded by its creator's and the ceiling.** -/
 theorem new_mask_bounded {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m' : Caps}
@@ -106,10 +118,10 @@ theorem new_mask_bounded {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m'
     ∃ c mc, s.maskOf c = some mc ∧ Within m' mc ∧ Within m' P.ceiling := by
   cases st with
   | create c o kind r h => rw [maskOf_create, hn] at hm'; cases hm'
-  | copy c hs k dst r => rw [maskOf_derive, hn] at hm'; cases hm'
+  | copy c hs k hd r => rw [maskOf_derive, hn] at hm'; cases hm'
   | mint c hs k hd r b => rw [maskOf_derive, hn] at hm'; cases hm'
   | transfer c he ke hs k dst => rw [maskOf_derive, hn] at hm'; cases hm'
-  | move c hs k dst => rw [maskOf_move, hn] at hm'; cases hm'
+  | move c hs k hd => rw [maskOf_move, hn] at hm'; cases hm'
   | delete c h k => rw [maskOf_delete, hn] at hm'; cases hm'
   | revoke s' c h k _ R => rw [R.mask, hn] at hm'; cases hm'
   | spawn c m0 child verified o r h hm0 =>
@@ -120,6 +132,19 @@ theorem new_mask_bounded {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m'
         within_trans (within_and_left _ _) (within_and_right _ _), within_and_right _ _⟩
     · rw [hn] at hm'; cases hm'
   | exit q => rw [maskOf_exit] at hm'; split at hm' <;> simp_all
+  | send => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
+  | sendBlock => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
+  | recv => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
+  | recvBlock => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
+  | reply => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
+  | signal => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
+  | wait => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
+  | memCreate c o r h =>
+    change (createPost s c o .memoryObject r h).maskOf p = _ at hm'
+    rw [maskOf_create, hn] at hm'; cases hm'
+  | asMap => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
+  | asUnmap => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
+  | memSeal => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
 
 /-! ### Revocation -/
 
@@ -212,7 +237,7 @@ theorem authority_from_authority {P : Plat} {s s' : St} (st : Step P s s')
     split at hk'
     · cases hk'; exact absurd ho hold
     · exact same hk'
-  | copy c hs k dst r hk hr _ hl =>
+  | copy c hs k hd r hk hr hl =>
     obtain ⟨m, hm, _⟩ := hl
     rw [lookup_derive (by rw [hm]; simp)] at hk'
     split at hk'
@@ -224,13 +249,13 @@ theorem authority_from_authority {P : Plat} {s s' : St} (st : Step P s s')
     split at hk'
     · cases hk'; exact ⟨_, k, hk, rfl, rfl, hr⟩
     · exact same hk'
-  | transfer c he ke hs k dst _ _ _ hk hl =>
+  | transfer c he ke hs k dst hr _ _ _ _ _ hk hl =>
     obtain ⟨m, hm, _⟩ := hl
     rw [lookup_derive (by rw [hm]; simp)] at hk'
     split at hk'
     · cases hk'; exact ⟨_, k, hk, rfl, rfl, within_refl _⟩
     · exact same hk'
-  | move c hs k dst hk _ hl =>
+  | move c hs k hd hk hl =>
     obtain ⟨m, hm, _⟩ := hl
     rw [lookup_move (by rw [hm]; simp) (maskOf_of_lookup hk)] at hk'
     split at hk'
@@ -257,6 +282,114 @@ theorem authority_from_authority {P : Plat} {s s' : St} (st : Step P s s')
     split at hk'
     · cases hk'
     · exact same hk'
+  | send => change s.lookup x = _ at hk'; exact same hk'
+  | sendBlock => change s.lookup x = _ at hk'; exact same hk'
+  | recv => change s.lookup x = _ at hk'; exact same hk'
+  | recvBlock => change s.lookup x = _ at hk'; exact same hk'
+  | reply => change s.lookup x = _ at hk'; exact same hk'
+  | signal => change s.lookup x = _ at hk'; exact same hk'
+  | wait => change s.lookup x = _ at hk'; exact same hk'
+  | memCreate c o r h fs ho hl =>
+    obtain ⟨m, hm, _⟩ := hl
+    change (createPost s c o .memoryObject r h).lookup x = _ at hk'
+    rw [lookup_create (by rw [hm]; simp)] at hk'
+    split at hk'
+    · cases hk'; exact absurd ho hold
+    · exact same hk'
+  | asMap => change s.lookup x = _ at hk'; exact same hk'
+  | asUnmap => change s.lookup x = _ at hk'; exact same hk'
+  | memSeal => change s.lookup x = _ at hk'; exact same hk'
+
+/-- **A badge appears only by minting.** Every capability after a step, to an
+    object that existed before it, has the badge of a capability already held
+    to that object, or was minted in that step, in the minter's own table, from
+    an unbadged endpoint or notification capability. With
+    `delivery_authorized`, a badge a server receives was set by a holder of the
+    unbadged capability: a client cannot forge one. -/
+theorem badge_origin {P : Plat} {s s' : St} (st : Step P s s')
+    {x : Slot} {k' : Cap} (hk' : s'.lookup x = some k') (hold : s.created k'.obj ≠ none) :
+    ∃ y k, s.lookup y = some k ∧ k.obj = k'.obj ∧
+      (k.badge = k'.badge ∨ (k.badge = 0 ∧ y.pid = x.pid ∧
+        (k.kind = .endpoint ∨ k.kind = .notification))) := by
+  have same : s.lookup x = some k' → ∃ y k, s.lookup y = some k ∧ k.obj = k'.obj ∧
+      (k.badge = k'.badge ∨ (k.badge = 0 ∧ y.pid = x.pid ∧
+        (k.kind = .endpoint ∨ k.kind = .notification))) :=
+    fun h => ⟨x, k', h, rfl, Or.inl rfl⟩
+  have repar : ∀ (z : Slot) (np : Option Slot) (k1 : Cap), s.lookup x = some k1 →
+      k' = reparent z np k1 → ∃ y k, s.lookup y = some k ∧ k.obj = k'.obj ∧
+        (k.badge = k'.badge ∨ (k.badge = 0 ∧ y.pid = x.pid ∧
+          (k.kind = .endpoint ∨ k.kind = .notification))) := by
+    intro z np k1 h1 he; subst he
+    exact ⟨x, k1, h1, (reparent_obj _ _ _).symm, Or.inl (reparent_badge _ _ _).symm⟩
+  cases st with
+  | create c o kind r h ho _ hl =>
+    obtain ⟨m, hm, _⟩ := hl
+    rw [lookup_create (by rw [hm]; simp)] at hk'
+    split at hk'
+    · cases hk'; exact absurd ho hold
+    · exact same hk'
+  | copy c hs k hd r hk hr hl =>
+    obtain ⟨m, hm, _⟩ := hl
+    rw [lookup_derive (by rw [hm]; simp)] at hk'
+    split at hk'
+    · cases hk'; exact ⟨_, k, hk, rfl, Or.inl rfl⟩
+    · exact same hk'
+  | mint c hs k hd r b hk hr hkind hb hl =>
+    obtain ⟨m, hm, _⟩ := hl
+    rw [lookup_derive (by rw [hm]; simp)] at hk'
+    split at hk'
+    · rename_i hx; cases hk'; subst hx; exact ⟨_, k, hk, rfl, Or.inr ⟨hb, rfl, hkind⟩⟩
+    · exact same hk'
+  | transfer c he ke hs k dst hr _ _ _ _ _ hk hl =>
+    obtain ⟨m, hm, _⟩ := hl
+    rw [lookup_derive (by rw [hm]; simp)] at hk'
+    split at hk'
+    · cases hk'; exact ⟨_, k, hk, rfl, Or.inl rfl⟩
+    · exact same hk'
+  | move c hs k hd hk hl =>
+    obtain ⟨m, hm, _⟩ := hl
+    rw [lookup_move (by rw [hm]; simp) (maskOf_of_lookup hk)] at hk'
+    split at hk'
+    · cases hk'; exact ⟨_, _, hk, rfl, Or.inl rfl⟩
+    · split at hk'
+      · cases hk'
+      · obtain ⟨k1, h1, he⟩ := bind_some_inv hk'; exact repar _ _ k1 h1 he
+  | delete c h k hk =>
+    rw [lookup_delete (maskOf_of_lookup hk)] at hk'
+    split at hk'
+    · cases hk'
+    · obtain ⟨k1, h1, he⟩ := bind_some_inv hk'; exact repar _ _ k1 h1 he
+  | revoke s' c h k _ R => exact same (R.sub x k' hk')
+  | spawn c m child verified o r h hm _ hch ho =>
+    have hne : c ≠ child := by intro he; subst he; rw [hm] at hch; cases hch
+    rw [lookup_spawn (by rw [hm]; simp) hne] at hk'
+    split at hk'
+    · cases hk'; exact absurd ho hold
+    · split at hk'
+      · cases hk'
+      · exact same hk'
+  | exit p =>
+    rw [lookup_exit] at hk'
+    split at hk'
+    · cases hk'
+    · exact same hk'
+  | send => change s.lookup x = _ at hk'; exact same hk'
+  | sendBlock => change s.lookup x = _ at hk'; exact same hk'
+  | recv => change s.lookup x = _ at hk'; exact same hk'
+  | recvBlock => change s.lookup x = _ at hk'; exact same hk'
+  | reply => change s.lookup x = _ at hk'; exact same hk'
+  | signal => change s.lookup x = _ at hk'; exact same hk'
+  | wait => change s.lookup x = _ at hk'; exact same hk'
+  | memCreate c o r h fs ho hl =>
+    obtain ⟨m, hm, _⟩ := hl
+    change (createPost s c o .memoryObject r h).lookup x = _ at hk'
+    rw [lookup_create (by rw [hm]; simp)] at hk'
+    split at hk'
+    · cases hk'; exact absurd ho hold
+    · exact same hk'
+  | asMap => change s.lookup x = _ at hk'; exact same hk'
+  | asUnmap => change s.lookup x = _ at hk'; exact same hk'
+  | memSeal => change s.lookup x = _ at hk'; exact same hk'
 
 /-! ### Process names -/
 

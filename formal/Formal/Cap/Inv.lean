@@ -477,20 +477,76 @@ theorem inv_exit {P : Plat} {s : St} {p : Pid} (I : Inv P s)
       have hqp : q ≠ p := by intro he; subst he; exact hnp hq
       exact ⟨by rw [M, if_neg hqp]; exact h1, by rw [Cr]; exact h2⟩
 
+/-! ### IPC steps
+
+The IPC calls change only IPC state, so the capability invariant carries
+over unchanged. -/
+
+theorem inv_of_same_caps {P : Plat} {s s' : St} (I : Inv P s) (hp : s'.procs = s.procs)
+    (hc : s'.created = s.created) (ho : s'.procObj = s.procObj) (hk : s'.clock = s.clock + 1) :
+    Inv P s' := by
+  have L : ∀ x, s'.lookup x = s.lookup x := fun x => by unfold St.lookup; rw [hp]
+  have M : ∀ p, s'.maskOf p = s.maskOf p := fun p => by unfold St.maskOf; rw [hp]
+  constructor
+  · intro p m h; rw [M] at h; exact I.ceil p m h
+  · intro x k h; rw [L] at h; rw [M]; exact I.cls x k h
+  · intro x k h; rw [L] at h; rw [hc]; exact I.origin x k h
+  · intro x k y h hp'
+    rw [L] at h
+    obtain ⟨k', h1, h2⟩ := I.link x k y h hp'
+    exact ⟨k', by rw [L]; exact h1, h2⟩
+  · intro x k h; rw [L] at h; rw [hk]; have := I.born x k h; omega
+  · intro x k h; rw [L] at h; exact I.valid x k h
+  · intro o p h; rw [ho] at h
+    obtain ⟨h1, h2⟩ := I.pobj o p h
+    exact ⟨by rw [M]; exact h1, by rw [hc]; exact h2⟩
+
+/-- The capability invariant reads no memory or IPC state. -/
+theorem inv_of_agree {P : Plat} {s s' : St} (I : Inv P s) (hp : s'.procs = s.procs)
+    (hc : s'.created = s.created) (ho : s'.procObj = s.procObj) (hk : s'.clock = s.clock) :
+    Inv P s' := by
+  have L : ∀ x, s'.lookup x = s.lookup x := fun x => by unfold St.lookup; rw [hp]
+  have M : ∀ p, s'.maskOf p = s.maskOf p := fun p => by unfold St.maskOf; rw [hp]
+  constructor
+  · intro p m h; rw [M] at h; exact I.ceil p m h
+  · intro x k h; rw [L] at h; rw [M]; exact I.cls x k h
+  · intro x k h; rw [L] at h; rw [hc]; exact I.origin x k h
+  · intro x k y h hp'
+    rw [L] at h
+    obtain ⟨k', h1, h2⟩ := I.link x k y h hp'
+    exact ⟨k', by rw [L]; exact h1, h2⟩
+  · intro x k h; rw [L] at h; rw [hk]; exact I.born x k h
+  · intro x k h; rw [L] at h; exact I.valid x k h
+  · intro o p h; rw [ho] at h
+    obtain ⟨h1, h2⟩ := I.pobj o p h
+    exact ⟨by rw [M]; exact h1, by rw [hc]; exact h2⟩
+
 /-! ### every step, every reachable state -/
 
 theorem inv_step {P : Plat} {s s' : St} (I : Inv P s) (st : Step P s s') : Inv P s' := by
   cases st with
   | create c o kind r h ho _ hl => exact inv_create I ho hl
-  | copy c hs k dst r hk hr _ hl => exact inv_derive I hk hr hl
+  | copy c hs k hd r hk hr hl => exact inv_derive I hk hr hl
   | mint c hs k hd r b hk hr _ _ hl => exact inv_derive I hk hr hl
-  | transfer c he ke hs k dst _ _ _ hk hl => exact inv_derive I hk (within_refl _) hl
-  | move c hs k dst hk _ hl => exact inv_move I hk hl
+  | transfer c he ke hs k dst hr _ _ _ _ _ hk hl => exact inv_derive I hk (within_refl _) hl
+  | move c hs k hd hk hl => exact inv_move I hk hl
   | delete c h k hk => exact inv_delete I hk
   | revoke _ c h k _ R => exact inv_revoke I R
   | spawn c m child verified o r h hm _ hch ho h0 hsl he hcls =>
     exact inv_spawn I hm hch ho h0 hsl he hcls
   | exit p _ hempty => exact inv_exit I hempty
+  | send => exact inv_of_same_caps I rfl rfl rfl rfl
+  | sendBlock => exact inv_of_same_caps I rfl rfl rfl rfl
+  | recv => exact inv_of_same_caps I rfl rfl rfl rfl
+  | recvBlock => exact inv_of_same_caps I rfl rfl rfl rfl
+  | reply => exact inv_of_same_caps I rfl rfl rfl rfl
+  | signal => exact inv_of_same_caps I rfl rfl rfl rfl
+  | wait => exact inv_of_same_caps I rfl rfl rfl rfl
+  | memCreate c o r h fs ho hl =>
+    exact inv_of_agree (inv_create (r := r) I ho hl) rfl rfl rfl rfl
+  | asMap => exact inv_of_same_caps I rfl rfl rfl rfl
+  | asUnmap => exact inv_of_same_caps I rfl rfl rfl rfl
+  | memSeal => exact inv_of_same_caps I rfl rfl rfl rfl
 
 theorem inv_reachable {P : Plat} {s : St} (h : Reachable P s) : Inv P s := by
   induction h with
