@@ -69,3 +69,10 @@ import Formal
 #print axioms Formal.Cap.sealed_not_writable
 #print axioms Formal.Cap.sealed_stays
 #print axioms Formal.Cap.map_authorized
+#print axioms Formal.Cap.Job.qinv_reachable
+#print axioms Formal.Cap.Job.base_reachable
+#print axioms Formal.Cap.Job.stopped_never_queued
+#print axioms Formal.Cap.Job.queued_at_most_once
+#print axioms Formal.Cap.Job.ready_unstopped_queued
+#print axioms Formal.Cap.Job.flag_change_keeps_state
+#print axioms Formal.Cap.Job.job_authorized
