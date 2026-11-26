@@ -22,7 +22,7 @@ CAPSULE_INSTANCE_ENDPOINTS := service:4536:std_tests.1 reply:4537:endpoint.std_t
                               service:4538:std_tests.2 reply:4539:endpoint.std_tests.2.reply \
                               service:4540:std_tests.3 reply:4541:endpoint.std_tests.3.reply
 # CoreExec | IPC | Memory | FileSystem, and ProcessSpawn (1 << 44) for the
-# per-test children. All required: a child is started with exactly its
+# process tests' children. All required: a child is started with exactly its
 # manifest's required set.
 CAPSULE_REQUIRED_CAPS      := 0x100000000059
 # Debug (0x100) is not needed for the results: a test's output goes up its
