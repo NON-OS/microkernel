@@ -71,3 +71,28 @@ fn a_write_may_move_only_the_allowed_bits() {
     assert!(!only(0x001F, 0x0020, 0x0000), "past the completion timeout field");
     assert!(only(0x001F, 0x0010, 0x0000), "completion timeout disable");
 }
+
+/// The claim turns Enable No Snoop off (claim/no_snoop.rs); Intel audio's
+/// driver may turn it off too, but never back on.
+#[test]
+fn intel_audio_may_clear_no_snoop_but_never_set_it() {
+    use super::quirk_bits::permits;
+    for ident in [HDA, DSP] {
+        assert_eq!(permits(&ident, 0x78, 0x0000, 0x0800), Some(true), "cleared");
+        assert_eq!(permits(&ident, 0x78, 0x0010, 0x0010), Some(true), "nothing changed");
+        assert_eq!(permits(&ident, 0x78, 0x0800, 0x0000), Some(false), "set back on");
+        assert_eq!(permits(&ident, 0x78, 0x0810, 0x0010), Some(false), "set with other bits kept");
+        assert_eq!(permits(&ident, 0x78, 0x0001, 0x0000), Some(false), "a bit outside the mask");
+        assert_eq!(permits(&ident, 0x44, 0x0007, 0x0000), Some(true), "TCSEL still both ways");
+        assert_eq!(permits(&ident, 0x10, 0, 0), None, "a register no rule names");
+    }
+    assert_eq!(permits(&AMD_HDA, 0x42, 0x0007, 0x0000), Some(true), "AMD's snoop bits unchanged");
+}
+
+/// The allowlist decides vendor bits with `permits` alone.
+#[test]
+fn the_config_write_allowlist_asks_permits() {
+    let src = include_str!("../../../../src/hardware/broker/pci/allowlist.rs");
+    assert!(src.contains("match permits(ident, register as u32, value, current_register)"));
+    assert!(!src.contains("only(mask, value, current_register)"), "no second path around the rule");
+}

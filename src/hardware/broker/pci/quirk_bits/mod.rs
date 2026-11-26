@@ -23,7 +23,8 @@
 //! - Intel HD Audio (class 04, subclass 03, or 01 for a DSP-mode part):
 //!   TCSEL at 0x44 bits 0-2, the traffic class the controller's requests
 //!   carry; CGCTL at 0x48 bit 6 (MISCBDCGE), a clock gate held off around
-//!   the controller reset on the newer PCHs; DEVC at 0x78 bit 11, no-snoop.
+//!   the controller reset on the newer PCHs; DEVC at 0x78 bit 11, no-snoop,
+//!   which may be cleared and never set (`clear_only`).
 //! - AMD/ATI HD Audio: the snoop control bits at 0x42 bits 0-2.
 //! - A network controller (class 02): PCI Express Device Control 2's
 //!   completion timeout value (bits 0-3) and disable (bit 4), at the PCIe
@@ -61,5 +62,5 @@ mod xhci_route;
 
 pub(crate) use ident::{Ident, Route};
 pub(crate) use legsup::legsup_before;
-pub(crate) use writable::{only, writable};
+pub(crate) use writable::{clear_only, only, permits, writable};
 pub(crate) use xhci_route::blocks;

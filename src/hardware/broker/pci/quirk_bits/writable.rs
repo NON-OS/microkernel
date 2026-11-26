@@ -63,3 +63,26 @@ fn ehci_legsup(before: [u8; 3], offset: u32) -> Option<u16> {
 pub(crate) fn only(mask: u16, new: u16, current: u16) -> bool {
     (new ^ current) & !mask == 0
 }
+
+/// The bits at `offset` a driver of `id` may clear but never set. Intel HD
+/// Audio's DEVC (0x78) is the PCI Express Device Control register of its
+/// PCIe capability at 0x70, and bit 11 is Enable No Snoop, which the claim
+/// cleared so the controller snoops every request (claim/no_snoop.rs). Set
+/// again, the controller could mark its DMA no-snoop and read a stale
+/// frame from memory, or leave a line the CPU then reads stale, and the
+/// grant's frames are flushed when zeroed only where the platform does not
+/// snoop. The driver clears it for Skylake and later and never sets it.
+pub(crate) fn clear_only(id: &Ident, offset: u32) -> u16 {
+    let audio = id.class == 0x04 && matches!(id.subclass, 0x01 | 0x03);
+    match (id.vendor, offset) {
+        (INTEL, 0x78) if audio => 0x0800,
+        _ => 0,
+    }
+}
+
+/// Whether a driver of `id` may write `new` over `current` at `offset`:
+/// only bits `writable` names change, and none `clear_only` names turns on.
+pub(crate) fn permits(id: &Ident, offset: u32, new: u16, current: u16) -> Option<bool> {
+    let mask = writable(id, offset)?;
+    Some(only(mask, new, current) && new & !current & clear_only(id, offset) == 0)
+}
