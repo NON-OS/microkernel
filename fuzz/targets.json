@@ -241,6 +241,10 @@
     {
       "crate": "userland/nonos_qjs",
       "target": "js_eval"
+    },
+    {
+      "crate": "userland/nonos_eth_rpc",
+      "target": "rpc_reply"
     }
   ],
   "not_in_ci": [
