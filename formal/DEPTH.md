@@ -348,3 +348,72 @@ python3 -I formal/scripts/scoreboard.py --elf target/x86_64-nonos/release/nonos-
   --dwarf-obj <dir>/x86_64-nonos/release/deps/nonos_kernel-*-cgu.0.rcgu.o \
   --dwarf-image <dir>/x86_64-nonos/release/deps/nonos_kernel-<hash> --commit <sha>
 ```
+
+## 5. Progress since the first report
+
+### Specification
+
+`formal/Formal/Cap` now covers M1a, M1b and M1c: 128 theorems in 2,860 lines. The full `formal/` build and the axiom gate pass (51 lines), and the only axioms are `propext` and `Quot.sound`. The axiom gate is `check_axioms.sh`.
+
+- **Capabilities.** Cross-process `cap_copy` is dropped; capabilities move between processes only by IPC transfer over an endpoint with Grant. `cap_move` is confined to the caller's table.
+- **IPC.**
+  - `delivery_authorized`: every message is the reply to the receiver's own call, or carries the badge of a Send capability its sender held, to an endpoint the receiver held with Receive.
+  - `badge_origin`: badges appear only by minting.
+  - `reply_only_to_caller` and `reply_once`: reply rights are one-shot.
+  - `notification_authorized`: only Signal holders set notification bits.
+  - Blocked threads hold the capability they blocked through, and revoke cancels them.
+- **Memory.**
+  - `map_authorized`: a page is mapped only by a holder of Map on both the address space and the memory object, and of MapWrite for a writable mapping.
+  - `no_frame_aliasing`: two mappings of one frame are mappings of one object.
+  - `sealed_not_writable`, `sealed_stays`: sealing is effective and permanent.
+
+### Proofs bound to running code
+
+The two tools are:
+
+- `tools/extraction/module_crate.py` extracts every function of a kernel file, whatever its signature.
+- `tools/extraction/never_fails.py` proves, function by function, that the extracted code returns normally on every input: no overflow, out-of-bounds index, division by zero or panic, any of which halts this kernel.
+
+Each theorem is checked by Lean. A proof that rests on `sorry`, or on any axiom beyond the standard three, is dropped rather than counted. Of these proofs, 462 modules are listed in `verification/extraction/modules.json`, and CI rebuilds each one and fails on drift. The result at `551bbd34`, measured on the shipped x86_64 image. Counting rules:
+
+- A function counts as proved only when a theorem's *statement* names it, directly, through an `open … renaming` alias, or through a crate-root wrapper whose whole body calls it.
+- An earlier rule matched names anywhere in a proof file, including tactic text and doc comments, and over-counted. The 311 reported before that rule was tightened is superseded by these figures. The "start of work" column was measured under the old rule, so it overstates where we began.
+- A function whose translated body is `sorry` is not counted as extracted.
+- Private functions count. Aeneas documents a private function on one line, `Source: … -/`, with no `Visibility:` line, and an earlier pattern skipped every such function, both in the prover and in the scoreboard.
+- Proofs of code with no instructions in the shipped image are listed, not counted: 813 functions (`proved_not_in_image` in `scoreboard.json`).
+  - 285 are derived methods or closures (`clone`, `eq` and the like) the compiler erases.
+  - 66 are aarch64 or riscv64 code.
+  - 462 are ordinary functions nothing in this image calls.
+    - 87 have no caller anywhere in the kernel's `src/`, in any build: their name appears only where it is defined. These are dead code, to be removed together with their proofs. The scoreboard flags them as `no_caller_in_src`.
+    - The others are named somewhere else in `src/`. Each may be called in another build, or may share its name with a different function; deciding which needs a check by type, not by text.
+
+| | Start of work | Now |
+|---|---:|---:|
+| Running kernel functions with a property theorem | 132 | 383 |
+| Extracted kernel functions with code in the image | 253 | 939 |
+| Distinct running kernel functions proved never to fail | — | 308 |
+
+### What blocks the rest
+
+- **Loops.** A loop whose state is one unsigned counter is proved when the counter, the room left below its width, or the room left in a slice it walks decreases at every step (`loop.spec_decr_nat`). Loops over a range, whose safety depends on the range their caller passes, still need a bound invariant written by hand.
+- **Formatting impls.** `Formatter` is an axiom in Aeneas's library, which holds back 86 formatting impls. They are not counted: admitting that axiom would break the standard-axioms rule.
+- **Library calls.** `Std/External.lean` gives real definitions, with specifications, to the core functions kernel code calls and Aeneas leaves as axioms: option and boolean combinators, tuple and slice equality, slice-iterator folds, and integer conversions. A combinator's specification asks that its closure never fail, and the prover discharges that by unfolding the closure in place.
+- **Slice indexing.** Many slice-indexing functions can genuinely panic on short input. Their "may fail" result is correct, and each is listed in the run reports.
+- **Large closures.** About 900 kernel files have module closures too large for a per-file crate. A sample of 40 reaches past 3,000 files, which is the whole kernel again. Reaching them needs extraction sliced by item, not by file.
+- **Partial translations.** Where Aeneas skips declarations it cannot translate, the rest of its output is now kept. That brought in 124 more modules. The 56 whose partial output does not compile are dropped.
+
+### Tried and set aside: Aeneas over the whole kernel crate
+
+Charon reads the whole kernel crate for `x86_64-nonos` in under four minutes. Aeneas then aborts on many items in it:
+
+- iterators over references, from both `core` and the kernel;
+- trait-declaration signatures;
+- some type declarations.
+
+Three workarounds were tried. All failed:
+
+- **Excluding modules and re-running Charon.** This costs a full build per exclusion: 48 rounds in two hours, with no batch translated.
+- **Pruning failing declarations from Charon's JSON output.** This converges in 28 rounds, but the dependency cascade leaves 291 of about 37,800 function declarations, and the generated `TypesExternal.lean` does not compile.
+- **Batched starts with bisection.** This is bound by the same build cost.
+
+This route needs Aeneas to handle those constructs upstream. Until then, per-file crates are the working path.
