@@ -68,12 +68,6 @@ def elf.types.constants.ident.EI_DATA : Std.Usize := 5#usize
 @[global_simps, irreducible]
 def elf.types.constants.ident.EI_VERSION : Std.Usize := 6#usize
 
-/-- [nonos_m_elf_types_header_validate::elf::types::constants::machine::EM_X86_64]
-    Source: 'src/elf/../../../../../../src/elf/types/constants/machine.rs', lines 19:0-19:30
-    Visibility: public -/
-@[global_simps, irreducible]
-def elf.types.constants.machine.EM_X86_64 : Std.U16 := 62#u16
-
 /-- [nonos_m_elf_types_header_validate::elf::types::header::state::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::SIZE]
     Source: 'src/elf/../../../../../../src/elf/types/header/state.rs', lines 37:4-37:31
     Visibility: public -/
@@ -134,15 +128,8 @@ def elf.types.header.validate.ElfHeader.is_pie
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
   ok (self.e_type = elf.types.constants.elf_type.ET_DYN)
 
-/-- [nonos_m_elf_types_header_validate::elf::types::header::validate::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::is_x86_64]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 42:4-44:5
-    Visibility: public -/
-def elf.types.header.validate.ElfHeader.is_x86_64
-  (self : elf.types.header.state.ElfHeader) : Result Bool := do
-  ok (self.e_machine = elf.types.constants.machine.EM_X86_64)
-
 /-- [nonos_m_elf_types_header_validate::elf::types::header::validate::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::has_native_header_size]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 45:4-47:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 42:4-44:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.has_native_header_size
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
@@ -156,7 +143,7 @@ def elf.types.header.validate.ElfHeader.has_native_header_size
 def elf.types.program.state.ProgramHeader.SIZE : Std.Usize := 56#usize
 
 /-- [nonos_m_elf_types_header_validate::elf::types::header::validate::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::has_native_program_header_size]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 48:4-50:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 45:4-47:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.has_native_program_header_size
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
@@ -173,7 +160,7 @@ def elf.types.header.validate.ElfHeader.has_native_program_header_size
 def elf.types.section.state.SectionHeader.SIZE : Std.Usize := 64#usize
 
 /-- [nonos_m_elf_types_header_validate::elf::types::header::validate::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::has_native_section_header_size]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 51:4-53:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 48:4-50:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.has_native_section_header_size
   (self : elf.types.header.state.ElfHeader) : Result Bool := do
@@ -184,7 +171,7 @@ def elf.types.header.validate.ElfHeader.has_native_section_header_size
     ok (i = elf.types.section.state.SectionHeader.SIZE)
 
 /-- [nonos_m_elf_types_header_validate::elf::types::header::validate::{nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader}::has_valid_section_name_table_index]:
-    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 54:4-56:5
+    Source: 'src/elf/../../../../../../src/elf/types/header/validate.rs', lines 51:4-53:5
     Visibility: public -/
 def elf.types.header.validate.ElfHeader.has_valid_section_name_table_index
   (self : elf.types.header.state.ElfHeader) : Result Bool := do

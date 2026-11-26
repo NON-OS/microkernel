@@ -100,21 +100,6 @@ theorem elf_types_header_validate_ElfHeader_is_pie_never_fails (self : elf.types
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold elf.types.header.validate.ElfHeader.is_pie; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
-/-- `is_x86_64` never fails. Tagged so that the functions calling it can
-    step over the call. -/
-@[step]
-theorem elf_types_header_validate_ElfHeader_is_x86_64_never_fails (self : elf.types.header.state.ElfHeader) :
-    elf.types.header.validate.ElfHeader.is_x86_64 self ⦃ _ => True ⦄ := by
-  first
-  | no_sorry (unfold elf.types.header.validate.ElfHeader.is_x86_64; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (simp [elf.types.header.validate.ElfHeader.is_x86_64, lift])
-  | no_sorry (unfold elf.types.header.validate.ElfHeader.is_x86_64; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (unfold elf.types.header.validate.ElfHeader.is_x86_64; simp_all)
-  | no_sorry (unfold elf.types.header.validate.ElfHeader.is_x86_64; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
-  | no_sorry (unfold elf.types.header.validate.ElfHeader.is_x86_64; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
-      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
-  | no_sorry (unfold elf.types.header.validate.ElfHeader.is_x86_64; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-
 /-- `has_native_header_size` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -181,7 +166,6 @@ theorem elf_types_header_validate_ElfHeader_has_valid_section_name_table_index_n
 #print axioms NonosExtraction.ModElfTypesHeaderValidateRefinement.elf_types_header_validate_ElfHeader_version_is_current_never_fails
 #print axioms NonosExtraction.ModElfTypesHeaderValidateRefinement.elf_types_header_validate_ElfHeader_is_executable_never_fails
 #print axioms NonosExtraction.ModElfTypesHeaderValidateRefinement.elf_types_header_validate_ElfHeader_is_pie_never_fails
-#print axioms NonosExtraction.ModElfTypesHeaderValidateRefinement.elf_types_header_validate_ElfHeader_is_x86_64_never_fails
 #print axioms NonosExtraction.ModElfTypesHeaderValidateRefinement.elf_types_header_validate_ElfHeader_has_native_header_size_never_fails
 #print axioms NonosExtraction.ModElfTypesHeaderValidateRefinement.elf_types_header_validate_ElfHeader_has_native_program_header_size_never_fails
 #print axioms NonosExtraction.ModElfTypesHeaderValidateRefinement.elf_types_header_validate_ElfHeader_has_native_section_header_size_never_fails

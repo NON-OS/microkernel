@@ -57,37 +57,8 @@ def arch.x86_64.gdt.tss_struct.Tss.rsp0
   (self : arch.x86_64.gdt.tss_struct.Tss) : Result Std.U64 := do
   Array.index_usize self.rsp 0#usize
 
-/-- [nonos_m_arch_x86_64_gdt_tss_struct::arch::x86_64::gdt::tss_struct::{nonos_m_arch_x86_64_gdt_tss_struct::arch::x86_64::gdt::tss_struct::Tss}::set_rsp]:
-    Source: 'src/arch/x86_64/gdt/../../../../../../../../src/arch/x86_64/gdt/tss_struct.rs', lines 53:4-59:5
-    Visibility: public -/
-def arch.x86_64.gdt.tss_struct.Tss.set_rsp
-  (self : arch.x86_64.gdt.tss_struct.Tss) (ring : Std.Usize) (rsp : Std.U64) :
-  Result ((core.result.Result Unit arch.x86_64.gdt.error.GdtError) ×
-    arch.x86_64.gdt.tss_struct.Tss)
-  := do
-  if ring > 2#usize
-  then
-    ok (core.result.Result.Err arch.x86_64.gdt.error.GdtError.InvalidRspIndex,
-      self)
-  else
-    let a ← Array.update self.rsp ring rsp
-    ok (core.result.Result.Ok (), { self with rsp := a })
-
-/-- [nonos_m_arch_x86_64_gdt_tss_struct::arch::x86_64::gdt::tss_struct::{nonos_m_arch_x86_64_gdt_tss_struct::arch::x86_64::gdt::tss_struct::Tss}::get_rsp]:
-    Source: 'src/arch/x86_64/gdt/../../../../../../../../src/arch/x86_64/gdt/tss_struct.rs', lines 61:4-66:5
-    Visibility: public -/
-def arch.x86_64.gdt.tss_struct.Tss.get_rsp
-  (self : arch.x86_64.gdt.tss_struct.Tss) (ring : Std.Usize) :
-  Result (core.result.Result Std.U64 arch.x86_64.gdt.error.GdtError)
-  := do
-  if ring > 2#usize
-  then
-    ok (core.result.Result.Err arch.x86_64.gdt.error.GdtError.InvalidRspIndex)
-  else let i ← Array.index_usize self.rsp ring
-       ok (core.result.Result.Ok i)
-
 /-- [nonos_m_arch_x86_64_gdt_tss_struct::arch::x86_64::gdt::tss_struct::{nonos_m_arch_x86_64_gdt_tss_struct::arch::x86_64::gdt::tss_struct::Tss}::set_ist]:
-    Source: 'src/arch/x86_64/gdt/../../../../../../../../src/arch/x86_64/gdt/tss_struct.rs', lines 68:4-74:5
+    Source: 'src/arch/x86_64/gdt/../../../../../../../../src/arch/x86_64/gdt/tss_struct.rs', lines 53:4-59:5
     Visibility: public -/
 def arch.x86_64.gdt.tss_struct.Tss.set_ist
   (self : arch.x86_64.gdt.tss_struct.Tss) (index : Std.Usize)
@@ -110,7 +81,7 @@ def arch.x86_64.gdt.tss_struct.Tss.set_ist
       ok (core.result.Result.Ok (), { self with ist := a })
 
 /-- [nonos_m_arch_x86_64_gdt_tss_struct::arch::x86_64::gdt::tss_struct::{nonos_m_arch_x86_64_gdt_tss_struct::arch::x86_64::gdt::tss_struct::Tss}::get_ist]:
-    Source: 'src/arch/x86_64/gdt/../../../../../../../../src/arch/x86_64/gdt/tss_struct.rs', lines 76:4-81:5
+    Source: 'src/arch/x86_64/gdt/../../../../../../../../src/arch/x86_64/gdt/tss_struct.rs', lines 61:4-66:5
     Visibility: public -/
 def arch.x86_64.gdt.tss_struct.Tss.get_ist
   (self : arch.x86_64.gdt.tss_struct.Tss) (index : Std.Usize) :
@@ -128,24 +99,5 @@ def arch.x86_64.gdt.tss_struct.Tss.get_ist
       let i ← index - 1#usize
       let i1 ← Array.index_usize self.ist i
       ok (core.result.Result.Ok i1)
-
-/-- [nonos_m_arch_x86_64_gdt_tss_struct::arch::x86_64::gdt::tss_struct::{nonos_m_arch_x86_64_gdt_tss_struct::arch::x86_64::gdt::tss_struct::Tss}::set_iomap_base]:
-    Source: 'src/arch/x86_64/gdt/../../../../../../../../src/arch/x86_64/gdt/tss_struct.rs', lines 83:4-85:5
-    Visibility: public -/
-def arch.x86_64.gdt.tss_struct.Tss.set_iomap_base
-  (self : arch.x86_64.gdt.tss_struct.Tss) (offset : Std.U16) :
-  Result arch.x86_64.gdt.tss_struct.Tss
-  := do
-  ok { self with iomap_base := offset }
-
-/-- [nonos_m_arch_x86_64_gdt_tss_struct::arch::x86_64::gdt::tss_struct::{nonos_m_arch_x86_64_gdt_tss_struct::arch::x86_64::gdt::tss_struct::Tss}::disable_iomap]:
-    Source: 'src/arch/x86_64/gdt/../../../../../../../../src/arch/x86_64/gdt/tss_struct.rs', lines 86:4-88:5
-    Visibility: public -/
-def arch.x86_64.gdt.tss_struct.Tss.disable_iomap
-  (self : arch.x86_64.gdt.tss_struct.Tss) :
-  Result arch.x86_64.gdt.tss_struct.Tss
-  := do
-  let i ← lift (UScalar.cast .U16 arch.x86_64.gdt.constants.TSS_SIZE)
-  ok { self with iomap_base := i }
 
 end nonos_m_arch_x86_64_gdt_tss_struct

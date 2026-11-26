@@ -338,9 +338,4 @@ impl SmpStats {
     pub fn bsp_apic_id(&self) -> u32 {
         self.bsp_apic_id
     }
-
-    /// Get per-CPU stats
-    pub fn per_cpu_stats(&self) -> &[CpuStats] {
-        &self.per_cpu
-    }
 }

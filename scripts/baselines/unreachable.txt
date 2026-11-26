@@ -95,10 +95,6 @@ src/arch/x86_64/gdt/entry_base.rs:55 is_long_mode
 src/arch/x86_64/gdt/segments.rs:56 reload_segments
 src/arch/x86_64/gdt/syscall.rs:24 setup_syscall
 src/arch/x86_64/gdt/tss_entry.rs:73 is_busy
-src/arch/x86_64/gdt/tss_struct.rs:53 set_rsp
-src/arch/x86_64/gdt/tss_struct.rs:61 get_rsp
-src/arch/x86_64/gdt/tss_struct.rs:83 set_iomap_base
-src/arch/x86_64/gdt/tss_struct.rs:86 disable_iomap
 src/arch/x86_64/idt/entry_frame.rs:48 from_kernel
 src/arch/x86_64/idt/entry_frame.rs:57 protection_violation
 src/arch/x86_64/idt/entry_frame.rs:66 reserved_write
@@ -573,7 +569,6 @@ src/elf/tls/info/state.rs:63 template_end
 src/elf/types/dynamic/names.rs:25 tag_name
 src/elf/types/header/names.rs:21 type_name
 src/elf/types/header/names.rs:32 machine_name
-src/elf/types/header/validate.rs:42 is_x86_64
 src/elf/types/program/names.rs:21 type_name
 src/elf/types/program/permissions.rs:33 bss_size
 src/elf/types/program/permissions.rs:37 flags_str
@@ -1174,7 +1169,6 @@ src/smp/types.rs:246 is_in_interrupt
 src/smp/types.rs:251 get_last_error
 src/smp/types.rs:256 get_utilization
 src/smp/types.rs:316 utilization
-src/smp/types.rs:341 per_cpu_stats
 src/sys/boot_log/init.rs:41 disable_display
 src/sys/boot_log/panic_screen.rs:33 show
 src/sys/clock/civil/time.rs:59 to_unix

@@ -588,11 +588,4 @@ def smp.types.SmpStats.impl.bsp_apic_id
   (self : smp.types.SmpStats) : Result Std.U32 := do
   ok self.bsp_apic_id
 
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::SmpStats}::per_cpu_stats]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 343:4-345:5
-    Visibility: public -/
-def smp.types.SmpStats.per_cpu_stats
-  (self : smp.types.SmpStats) : Result (Slice smp.types.CpuStats) := do
-  ok (alloc.vec.Vec.deref self.per_cpu)
-
 end nonos_m_smp_types

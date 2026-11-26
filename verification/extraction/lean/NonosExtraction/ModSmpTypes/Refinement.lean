@@ -235,21 +235,6 @@ theorem smp_types_SmpStats_impl_bsp_apic_id_never_fails (self : smp.types.SmpSta
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold smp.types.SmpStats.impl.bsp_apic_id; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
-/-- `per_cpu_stats` never fails. Tagged so that the functions calling it can
-    step over the call. -/
-@[step]
-theorem smp_types_SmpStats_per_cpu_stats_never_fails (self : smp.types.SmpStats) :
-    smp.types.SmpStats.per_cpu_stats self ⦃ _ => True ⦄ := by
-  first
-  | no_sorry (unfold smp.types.SmpStats.per_cpu_stats; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (simp [smp.types.SmpStats.per_cpu_stats, lift])
-  | no_sorry (unfold smp.types.SmpStats.per_cpu_stats; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (unfold smp.types.SmpStats.per_cpu_stats; simp_all)
-  | no_sorry (unfold smp.types.SmpStats.per_cpu_stats; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
-  | no_sorry (unfold smp.types.SmpStats.per_cpu_stats; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
-      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
-  | no_sorry (unfold smp.types.SmpStats.per_cpu_stats; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-
 #print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuState_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuState_Insts_CoreCmpPartialEqCpuState_eq_never_fails
 #print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuState_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
@@ -265,5 +250,4 @@ theorem smp_types_SmpStats_per_cpu_stats_never_fails (self : smp.types.SmpStats)
 #print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_SmpStats_impl_cpu_count_never_fails
 #print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_SmpStats_impl_cpus_online_never_fails
 #print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_SmpStats_impl_bsp_apic_id_never_fails
-#print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_SmpStats_per_cpu_stats_never_fails
 end NonosExtraction.ModSmpTypesRefinement
