@@ -3,8 +3,10 @@
 Proposed. Nothing here is merged or built yet. The owner approved one
 minimal call for shell job control, on condition that it passes the
 zero-holes, TCB and verification review before it merges. The TCB review
-approved the design subject to the changes it asked for, and those are
-written in below. The zero-holes and verification reviews are still to come.
+approved the design subject to the changes it asked for. The verification
+review returned "changes needed" with four fixes. Both sets are written in
+below; where they overlap, the stricter one is taken. The zero-holes
+review is still to come.
 
 ## What it is for
 
@@ -88,19 +90,34 @@ itself.
 
   The caller sleeps between checks, as `MkWait` does (`sleep_until` and
   then `yield_now`). It never spins, and never waits with interrupts off.
-  The wait is bounded by the target reaching its next preemption point,
-  not by a tick: the reschedule interrupt takes effect only there. A long
-  path in the kernel that cannot be preempted, such as a large usercopy
-  with interrupts masked, holds the wait for as long as it runs. When the
-  caller and the target share one CPU, the caller's sleep is what lets the
-  target be switched out.
+  When the caller and the target share one CPU, the caller's sleep is what
+  lets the target be switched out.
 
-  A member that was running while the group was walked can create a thread
-  before it is switched out, and that thread is not flagged. So once no
-  member is running, the group is walked again, and again, until a walk
-  flags no new member. This ends: a member that is off its CPU cannot
-  create a thread, and after the first drain every flagged member is off
-  its CPU.
+  The wait has a hard limit. The target leaves its CPU at its next
+  preemption point, which is where the reschedule interrupt
+  (`send_reschedule_ipi`, `src/smp/ipi_handler.rs:23`) takes effect. A long
+  kernel path that cannot be preempted, such as a large usercopy with
+  interrupts masked, delays that point, and an interrupt can be lost.
+  - Each time the caller wakes to check, it sends the interrupt again to
+    every CPU still running a member.
+  - If a member is still running at the limit (`JOB_STOP_WAIT_MS`, 100 ms
+    proposed), the call returns `ERRNO_AGAIN` and leaves the flag set.
+  - Leaving the flag set means no member is claimed again. The one still
+    running leaves at its next switch, and calling stop again finishes
+    the wait.
+
+  A thread created during a stop must not escape it, which needs two
+  things:
+  - **Inheritance.** `spawn_thread_in` and `spawn_thread_parked`
+    (`src/process/core/table/thread_spawn.rs:37-44`) copy the creating
+    thread's flag into the new thread under the creator's state lock,
+    before the new thread can be queued. A thread made by a flagged
+    creator is born stopped.
+  - **The re-walk.** A creator that was not yet flagged when it made the
+    thread hands on a clear flag. So once no member is running, the group
+    is walked again, and again, until a walk flags no new member. This
+    ends: a member off its CPU cannot create a thread, and after the drain
+    every flagged member is off its CPU.
 - **Claiming** refuses a process whose flag is set. `claim`
   (`src/process/scheduler/selection/claim.rs:23-35`) is where every CPU,
   whatever path chose the process (`pick`, a hand-off, the fallback), turns
@@ -117,11 +134,14 @@ itself.
   it is, so no wait ends early.
 
   A wake that lands between clearing the flag and queueing could otherwise
-  queue the member twice. To prevent that, `continue` holds the member's
-  state lock across both steps: it clears the flag and, if the member is
-  Ready, queues it, all under the one lock. `wake_process` changes the state
-  under the same lock and queues only when the flag is clear, so exactly
-  one of them queues the member.
+  queue the member twice. Both guards apply:
+  - `continue` holds the member's state lock across both steps. It clears
+    the flag and, if the member is Ready, queues it, all under the one
+    lock. `wake_process` queues only when the flag is clear, under the
+    same lock.
+  - `add_to_run_queue` is made idempotent: queueing a pid already on the
+    queue changes nothing. So even a path that misses the lock cannot
+    queue a member twice.
 - **Teardown** of a stopped process (`MkKill`) does not depend on the flag.
   `teardown` ends a process that is not running, and a stopped one is not
   running. It releases nothing the flag holds, because the flag holds
@@ -160,7 +180,9 @@ One number, `MkJob` (tag `MJOB`), with two arguments:
 | `op` | `1` stop, `2` continue. Any other value returns `ERRNO_INVAL` |
 
 It returns `0` on success, and also when the target is already in the state
-asked for. A shell racing its own `fg` gets an answer, not an error.
+asked for. A shell racing its own `fg` gets an answer, not an error. A stop
+whose wait reaches its limit returns `ERRNO_AGAIN`; the job is flagged, and
+calling stop again finishes it.
 
 **Who may call it.** Only the target's parent: `get_parent_pid(target) ==
 caller`, the same baseline `MkKill` uses.
@@ -170,9 +192,13 @@ caller`, the same baseline `MkKill` uses.
 - A target that is a foreign guest's thread (`foreign::supervisor_of(target)`
   is set) gets `ERRNO_PERM`, so the personality stays the only authority
   over its guests.
-- An ended target is treated as `MkKill` treats it, with the parent check
-  first. A zombie is still the caller's child, and gets `0`. A child that
-  has been reaped has no parent left, and gets `ERRNO_PERM`.
+- The parent check runs first, before anything about the target is
+  looked at. A pid that is not the caller's own child gets `ERRNO_PERM`,
+  whether it never existed, was reaped, or belongs to someone else. That
+  single answer is what makes the call useless for probing which pids
+  exist. The one other answer an ended target can get is `0`, for a zombie
+  that is still the caller's child, and a parent already knows its own
+  children. This is the line `MkKill` draws.
 
 **The capability table.** It is gated as `MkKill` and `MkWait` are, by
 `caps.can_ipc()` (`src/syscall/contract/cap_table/mk_ipc.rs:39-40`). No new
@@ -207,11 +233,13 @@ The second adds the call:
 | `src/syscall/numbers/defs.rs`, `src/syscall/abi/registry/mk.rs` | the `MkJob` number and its registry row |
 | `src/syscall/contract/cap_table/mk_ipc.rs` | `MkJob => caps.can_ipc()` |
 | `src/syscall/dispatch/router/microkernel_ops/` | the route |
-| `src/syscall/microkernel/job.rs` (new) | argument checks, the parent and foreign checks, then `process::job::{stop, cont}` |
+| `src/syscall/microkernel/job.rs` (new) | a pure `decide(caller, pid, op, facts) -> Result<Act, Errno>` holding every argument, parent and foreign check, with the kernel facts it reads passed in, so it can be extracted and proved on its own; then `process::job::{stop, cont}` |
+| `src/process/core/table/thread_spawn.rs` | a new thread inherits its creator's flag under the creator's state lock |
 | `src/process/job.rs` (new) | `set_stopped`, `clear_stopped`, `for_each_in_group`, the reschedule interrupt, the sleeping wait for no member running, and the re-walk until nothing new is flagged |
 | process control block | `stopped: AtomicBool` |
 | `src/process/scheduler/selection/claim.rs` | refuse to claim a stopped process, under the state lock |
 | `src/process/scheduler/dispatch/wake.rs` | queue a woken member only when its flag is clear, under the state lock |
+| `src/process/scheduler/dispatch/run_queue.rs` | `add_to_run_queue` is idempotent |
 | `src/process/core/init.rs` | `reparent_orphans` continues a stopped orphan |
 | `abi/` and `docs/abi/syscalls-numbers.md` | the number and its contract |
 | userland (`nonos_shell`, capsule_terminal) | `Event::Suspend` calls stop on the foreground child; `jobs`, `fg` and `bg`. Built after the kernel side merges |
@@ -230,8 +258,13 @@ The second adds the call:
     the new thread ends up stopped too;
   - a wake racing `continue`, where the member is queued once;
   - the caller and the target on one CPU;
-  - a zombie target, which gets `0`, and a reaped one, which gets
-    `ERRNO_PERM`;
+  - a zombie target, which gets `0`; a reaped one, a pid that never
+    existed and another process's child, which all get `ERRNO_PERM`;
+  - a member that never leaves its CPU before the limit, where the call
+    returns `ERRNO_AGAIN` with the flag still set and a second stop
+    finishes it;
+  - a thread created by a member that is already flagged, which is born
+    stopped;
   - a non-parent caller, a foreign guest thread, a bad `op`, and a pid
     wider than u32.
 - **SMP stress under QEMU** with 2, 4 and 8 CPUs, as in the T13 boots: a
@@ -246,6 +279,17 @@ The second adds the call:
     Ready;
   - a Kani harness: a member that is Ready when continued is queued exactly
     once, whatever wake races the continue;
+  - a Kani harness: `add_to_run_queue` is idempotent;
+  - a Kani harness: a thread created by a flagged creator is flagged;
+  - a Kani harness: `decide` answers a zombie child `0`, and answers every
+    pid that is not the caller's child with the same `ERRNO_PERM`;
+  - Lean in `formal/`:
+    - `stop_preserves_ipc`: stopping changes no endpoint, inbox or pending
+      wait;
+    - `stopped_takes_no_step`: a stopped process takes no step;
+    - `job_authorized`: `decide` acts only on the caller's own native
+      child;
+  - `decide` extracted (`tools/extraction`) and its refinement proved;
   - the cap-table extraction (`tools/extraction/regen.py --only cap_table`)
     regenerated and checked.
 - **Zero holes:** no new capability, no widened check, and nothing reaches
@@ -254,6 +298,15 @@ The second adds the call:
 ## Settled in review
 
 1. **Wait or return at once.** The call waits, sleeping between checks
-   (TCB review). Its bound is given above.
-2. **The unsafe suspend path.** It is deleted in a commit of its own,
-   because nothing calls it (TCB review).
+   (TCB review), and bounded, sending the interrupt again and returning
+   `ERRNO_AGAIN` at the limit with the flag left set (verification
+   review).
+2. **The unsafe suspend path.** The verification review asked for
+   `pause_process` to move off it, or for it to be gated, in a change of
+   its own. The TCB review found that nothing calls any of it. So it is
+   deleted in a commit of its own, branch `kernel-drop-dead-suspend`,
+   which goes further than either review asked.
+3. **Ended pids.** The TCB review asked for `MkKill`'s answers, and the
+   verification review for a single answer that cannot be used to probe.
+   They agree: every pid that is not the caller's child gets the same
+   `ERRNO_PERM`, and only the caller's own zombie child gets `0`.
