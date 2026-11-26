@@ -16,8 +16,12 @@
 
 use core::sync::atomic::{compiler_fence, Ordering};
 
-pub(super) fn wipe(buf: &mut [u8]) {
+/// Overwrite `buf` with zeros in a way the compiler may not drop as a dead
+/// store, so a secret the pool held is gone before its memory is reused.
+pub(crate) fn wipe(buf: &mut [u8]) {
     for byte in buf.iter_mut() {
+        // SAFETY: `byte` is a `&mut u8` from iterating a live `&mut [u8]`, so
+        // it is valid, aligned and exclusively ours for this one write.
         unsafe { core::ptr::write_volatile(byte, 0) };
     }
     compiler_fence(Ordering::SeqCst);

@@ -34,11 +34,14 @@ pub fn run() -> ! {
             continue;
         }
         let n = n as usize;
-        let resp = match decode_request(&buf[..n]) {
+        let mut resp = match decode_request(&buf[..n]) {
             Ok(req) => dispatch(req),
             Err(_) => encode_response(0, 0, 0, EINVAL, &[]),
         };
         let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, resp.as_ptr(), resp.len());
+        // The request may hold keys and plaintext, and the reply a shared
+        // secret, derived key or opened plaintext: neither outlives the turn.
         wipe(&mut buf[..n]);
+        wipe(&mut resp);
     }
 }

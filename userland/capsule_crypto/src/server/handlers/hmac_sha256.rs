@@ -23,17 +23,16 @@ pub fn hmac_sha256(req: Request<'_>) -> Vec<u8> {
     if req.payload.len() < 4 {
         return encode_response(OP_HMAC_SHA256, req.flags, req.request_id, EINVAL, &[]);
     }
-    let key_len = u32::from_le_bytes([
-        req.payload[0],
-        req.payload[1],
-        req.payload[2],
-        req.payload[3],
-    ]) as usize;
+    let key_len =
+        u32::from_le_bytes([req.payload[0], req.payload[1], req.payload[2], req.payload[3]])
+            as usize;
     if key_len > HMAC_KEY_MAX || req.payload.len() < 4 + key_len {
         return encode_response(OP_HMAC_SHA256, req.flags, req.request_id, EMSGSIZE, &[]);
     }
     let key = &req.payload[4..4 + key_len];
     let msg = &req.payload[4 + key_len..];
-    let out = mac(key, msg);
-    encode_response(OP_HMAC_SHA256, req.flags, req.request_id, 0, &out)
+    let mut out = mac(key, msg);
+    let resp = encode_response(OP_HMAC_SHA256, req.flags, req.request_id, 0, &out);
+    crate::server::wipe::wipe(&mut out);
+    resp
 }
