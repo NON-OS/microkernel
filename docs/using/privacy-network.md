@@ -54,7 +54,8 @@ Every program that opens its own connections asks one library, `nonos_route_link
 |---|---|
 | Browser | Starts on the default when it opens; its own network panel changes that for its later requests. A `.onion` address always goes through Tor. See [The Browser](browser.md#which-network-a-page-leaves-through). |
 | Terminal `curl`, `git clone`, `git push` | Follow the default. |
-| Terminal `ping`, `nslookup`, `pull`, `push` | Run only when Direct is the default. Otherwise they print why and send nothing. |
+| Terminal `ping`, `nslookup`, `push` | Run only when Direct is the default. Otherwise they print why and send nothing. |
+| Terminal `pull` | Direct when that is the default; over Tor otherwise, as model downloads go. With Tor not running it prints why and sends nothing. |
 | Wallet | Never Direct. Under a Direct default it uses Nym, or Tor when Nym is not running. |
 | Wallet's NOX Shield | Only Nym or Tor, as the default names them. Under a Direct default it does not connect. |
 | Qwen model downloads | Over Tor, whatever the default. You can choose Direct for one download. |

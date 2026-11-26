@@ -30,6 +30,9 @@ pub mod verify;
 #[path = "../../../capsule_terminal/src/command/builtin/nox/pull/redirect.rs"]
 pub mod redirect;
 
+#[path = "../../../capsule_terminal/src/command/builtin/nox/pull/route.rs"]
+pub mod route;
+
 pub mod term {
     pub mod util {
         pub fn format_u64(mut n: u64, out: &mut [u8]) -> usize {

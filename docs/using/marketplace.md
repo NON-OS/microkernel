@@ -125,7 +125,7 @@ A NONOS program from outside the catalogue comes as one signed file whose name e
 
 ### Put the file in /pkgs
 
-The Launchpad offers each `.nonos` file in the folder `/pkgs` as a tile, named after the file without `.nonos`. The desktop looks in `/pkgs` again each time the file store changes. A fresh boot has no `/pkgs`, and Files cannot read a USB stick, so make the folder in the Terminal and fetch the file into it. `pull` fetches a file over plain HTTP, and runs only when Direct is the default network ([The network a command uses](terminal.md#the-network-a-command-uses)). A file already in the file store can be copied there with `cp`.
+The Launchpad offers each `.nonos` file in the folder `/pkgs` as a tile, named after the file without `.nonos`. The desktop looks in `/pkgs` again each time the file store changes. A fresh boot has no `/pkgs`, and Files cannot read a USB stick, so make the folder in the Terminal and fetch the file into it. `pull` fetches a file over plain HTTP, directly when Direct is the default network and over Tor otherwise ([The network a command uses](terminal.md#the-network-a-command-uses)). A file already in the file store can be copied there with `cp`.
 
 ```sh
 mkdir /pkgs
