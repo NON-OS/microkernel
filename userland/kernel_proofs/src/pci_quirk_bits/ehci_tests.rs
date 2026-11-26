@@ -57,3 +57,17 @@ fn the_capability_id_other_offsets_and_other_hosts_stay_closed() {
         assert_eq!(writable(&other, 0x6A), None, "{prog_if:#x}");
     }
 }
+
+/// USBLEGCTLSTS's SMI enables go off and stay off; the semaphore and the
+/// status half are as they were.
+#[test]
+fn an_ehci_driver_may_turn_smi_enables_off_but_never_on() {
+    use super::quirk_bits::permits;
+    assert_eq!(permits(&at(0x6C), 0x6C, 0x0000, 0xA03F), Some(true), "every SMI off");
+    for bit in [0, 1, 2, 3, 4, 5, 13, 14, 15] {
+        let on = 1u16 << bit;
+        assert_eq!(permits(&at(0x6C), 0x6C, on, 0x0000), Some(false), "SMI enable {bit} turned on");
+    }
+    assert_eq!(permits(&at(0x6A), 0x6A, 0x0101, 0x0001), Some(true), "the OS-owned semaphore set");
+    assert_eq!(permits(&at(0x6E), 0x6E, 0xE000, 0x0000), Some(true), "status cleared by ones");
+}

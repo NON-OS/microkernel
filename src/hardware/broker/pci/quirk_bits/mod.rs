@@ -32,13 +32,15 @@
 //! - The Intel SMBus host (class 0C, subclass 05): HOSTC at 0x40, host
 //!   enable (bit 0) and I2C mode (bit 2).
 //! - A UHCI controller (class 0C, subclass 03, interface 00), any vendor:
-//!   LEGSUP at 0xC0, its firmware trap and SMI enables (7:0), their status
+//!   LEGSUP at 0xC0, its firmware trap and SMI enables (7:0, cleared only),
+//!   their status
 //!   (11:8, 15, each cleared by a one) and PIRQD routing (13), so a polled
 //!   driver turns firmware's legacy keyboard emulation off. Bits 12 and 14
 //!   stay as read (Intel PIIX4 and ICH datasheets, as recalled, unverified).
 //! - An EHCI controller (class 0C, subclass 03, interface 20), any vendor:
 //!   in its USB legacy support capability, wherever its id byte (01h) is,
-//!   the OS-owned semaphore set, and the SMI enables and their status, so
+//!   the OS-owned semaphore set, and the SMI enables (cleared only) and
+//!   their status, so
 //!   the driver takes the controller from firmware (EHCI 1.0 section 5.1,
 //!   as recalled, unverified). Never inside a capability on the standard
 //!   list: the Power Management capability shares the id 01h (listed.rs).

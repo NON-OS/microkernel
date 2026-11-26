@@ -72,10 +72,22 @@ pub(crate) fn only(mask: u16, new: u16, current: u16) -> bool {
 /// frame from memory, or leave a line the CPU then reads stale, and the
 /// grant's frames are flushed when zeroed only where the platform does not
 /// snoop. The driver clears it for Skylake and later and never sets it.
+///
+/// The USB legacy-support SMI and trap enables are the same: a driver takes
+/// the controller from firmware by turning them off, and turned on they
+/// would have firmware's SMM handler run on the controller's events, out of
+/// the kernel's sight, at a rate the driver chose. UHCI's LEGSUP enables are
+/// bits 7:0 at 0xC0; EHCI's USBLEGCTLSTS enables are bits 5:0 and 15:13 of
+/// its low half, where `ehci_legsup` names it. Their status bits are written
+/// with a one to clear them, so a one there turns nothing on.
 pub(crate) fn clear_only(id: &Ident, offset: u32) -> u16 {
     let audio = id.class == 0x04 && matches!(id.subclass, 0x01 | 0x03);
+    let uhci = id.class == 0x0C && id.subclass == 0x03 && id.prog_if == 0x00;
+    let ehci = id.class == 0x0C && id.subclass == 0x03 && id.prog_if == 0x20;
     match (id.vendor, offset) {
         (INTEL, 0x78) if audio => 0x0800,
+        (_, 0xC0) if uhci => 0x00FF,
+        _ if ehci && ehci_legsup(id.before, offset) == Some(0xE03F) => 0xE03F,
         _ => 0,
     }
 }

@@ -51,3 +51,17 @@ fn ohci_ehci_and_xhci_and_other_registers_stay_closed() {
         assert_eq!(writable(&UHCI, offset), None, "{offset:#x}");
     }
 }
+
+/// The traps and SMI enables go off and stay off: the driver's own write
+/// passes, one turning any of them on does not.
+#[test]
+fn a_uhci_driver_may_turn_firmware_traps_off_but_never_on() {
+    use super::quirk_bits::permits;
+    assert_eq!(permits(&UHCI, 0xC0, 0x8F00, 0x2010 | 0x0100), Some(true), "the driver's write");
+    for enable in 0..8 {
+        let on = 1u16 << enable;
+        assert_eq!(permits(&UHCI, 0xC0, on, 0x0000), Some(false), "enable bit {enable} turned on");
+        assert_eq!(permits(&UHCI, 0xC0, on, on), Some(true), "left as firmware set it");
+    }
+    assert_eq!(permits(&UHCI, 0xC0, 0x0F00, 0x0000), Some(true), "status written as ones");
+}
