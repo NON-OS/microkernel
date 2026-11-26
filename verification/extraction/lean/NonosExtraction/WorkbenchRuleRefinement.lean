@@ -16,6 +16,12 @@ shown to be those definitions. That is what this file does: each extracted
 function, from src/security/workbench/rule, never fails and returns exactly
 the model's answer on every input. A theorem of the model whose step uses one
 of these then holds of the code that runs.
+
+The record a workbench is kept under (rule/record.rs) is proved here directly,
+against the properties the registry relies on: a grant stays within what may
+be granted, revoke ends the workbench for good and empties its allowlist, pause
+and resume keep everything the person granted, and the allowlist search answers
+exactly whether a port is listed.
 -/
 
 import NonosExtraction.WorkbenchRule
@@ -169,6 +175,154 @@ theorem short_trailer_is_other (t : Slice Std.U8) (h : t.length < 8) :
     simp only [Slice.len, UScalar.lt_equiv]; simpa using h
   simp [trailer_kind, rule.trailer.trailer_kind, this]
 
+/-! ### The record: what the person may change, and what revoke ends -/
+
+open rule.record in
+/-- A grant is taken only while the workbench stands and only within what may
+    be granted, and it changes nothing of the record but its grants. -/
+theorem grant_taken_only_within (r r' : Record) (g gr : Std.U64)
+    (h : record_grant r g gr = ok (.Ok r')) :
+    r.revoked = false ∧ g.val &&& (~~~gr).val = 0 ∧ r' = { r with grants := g } := by
+  simp only [record_grant, rule.record.grant, lift, bind_tc_ok] at h
+  split at h
+  · simp at h
+  · split at h
+    · simp at h
+    · rename_i hr hz
+      simp at h hz
+      exact ⟨by simpa using hr, hz, h.symm⟩
+
+private theorem and_not_zero (x : Std.U64) : (x &&& ~~~0#u64) = x := by
+  apply UScalar.eq_of_val_eq
+  apply Nat.eq_of_testBit_eq
+  intro i
+  rw [UScalar.val_and, Nat.testBit_and, Bits.testBit_val_not]
+  by_cases hi : i < 64
+  · simp [hi, UScalarTy.numBits]
+  · have := Bits.testBit_val_high x i (by simp [UScalarTy.numBits]; omega)
+    simp [hi, this, UScalarTy.numBits]
+
+/-- With nothing grantable, as `rule::caps::GRANTABLE` is today, every
+    non-empty grant is refused. -/
+theorem nothing_grantable_refuses (r : rule.record.Record) (g : Std.U64) (hg : g ≠ 0#u64) :
+    ∃ e, record_grant r g 0#u64 = ok (.Err e) := by
+  simp only [record_grant, rule.record.grant, lift, bind_tc_ok]
+  split
+  · exact ⟨_, rfl⟩
+  · rw [and_not_zero]
+    simp [hg]
+
+/-- Revoke ends the workbench: revoked and stopped, no grants, an empty
+    allowlist, and the epoch tags were minted under retired, by one unless it
+    has already reached the top. The generation moves the same way, so every
+    message queued before is dropped. -/
+theorem revoke_ends (r : rule.record.Record) :
+    ∃ r', record_revoke r = ok r' ∧ r'.revoked = true ∧ r'.paused = true ∧
+      r'.grants = 0#u64 ∧ r'.allowed = 0#usize ∧
+      r'.epoch.val = min (r.epoch.val + 1) (2 ^ 64 - 1) ∧
+      r'.generation.val = min (r.generation.val + 1) (2 ^ 64 - 1) := by
+  have he := r.epoch.hBounds
+  have hg := r.generation.hBounds
+  simp only [UScalarTy.U64_numBits_eq] at he hg
+  refine ⟨_, rfl, rfl, rfl, rfl, rfl, ?_, ?_⟩ <;>
+  · simp only [core.num.U64.saturating_add, UScalar.saturating_add, UScalar.max,
+      UScalarTy.U64_numBits_eq]
+    show (BitVec.ofNat 64 _).toNat = _
+    rw [BitVec.toNat_ofNat]
+    have h1 : (1#u64 : Std.U64).val = 1 := rfl
+    simp only [h1]
+    omega
+
+/-- Revoke is final: once revoked, nothing grants, allows or resumes again. -/
+theorem revoked_is_final (r : rule.record.Record) (h : r.revoked = true) (g gr : Std.U64)
+    (p : Std.U32) :
+    record_grant r g gr = ok (.Err .Revoked) ∧
+    record_allow r p = ok (.Err .Revoked) ∧
+    record_resume r = ok (.Err .Revoked) := by
+  simp [record_grant, rule.record.grant, record_allow, rule.record.allow, record_resume,
+    rule.record.resume, h]
+
+/-- Pause stops the members and keeps everything the person granted: epoch,
+    grants and allowlist. Only the generation moves, so queued sends drop. -/
+theorem pause_keeps (r : rule.record.Record) :
+    ∃ r', record_pause r = ok r' ∧ r'.paused = true ∧ r'.revoked = r.revoked ∧
+      r'.epoch = r.epoch ∧ r'.grants = r.grants ∧ r'.allow = r.allow ∧
+      r'.allowed = r.allowed :=
+  ⟨_, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- Resume undoes only the pause: the epoch, generation, grants and allowlist
+    are those the workbench had. -/
+theorem resume_keeps (r r' : rule.record.Record) (h : record_resume r = ok (.Ok r')) :
+    r.revoked = false ∧ r' = { r with paused := false } := by
+  simp only [record_resume, rule.record.resume] at h
+  split at h
+  · simp at h
+  · rename_i hr; simp at h; exact ⟨by simpa using hr, h.symm⟩
+
+/-- Ports the record allows: one of the first `allowed` entries, never port 0. -/
+def listed (r : rule.record.Record) (p : Std.U32) (from_ : Nat) : Prop :=
+  ∃ j, from_ ≤ j ∧ j < r.allowed.val ∧ j < 16 ∧ r.allow.val[j]? = some p
+
+/-- The extracted search walks the listed entries and answers whether the port
+    is among them. -/
+theorem allows_loop_spec (r : rule.record.Record) (p : Std.U32) (i : Std.Usize) :
+    rule.record.allows_loop r p i ⦃ b => b = true ↔ listed r p i.val ⦄ := by
+  unfold rule.record.allows_loop
+  apply loop.spec_decr_nat
+    (measure := fun (k : Std.Usize) => 16 - k.val)
+    (inv := fun (k : Std.Usize) => i.val ≤ k.val ∧
+      ∀ j, i.val ≤ j → j < k.val → r.allow.val[j]? ≠ some p)
+  · intro k ⟨hik, hnone⟩
+    unfold rule.record.allows_loop.body
+    simp only [rule.record.MAX_ALLOWED]
+    split
+    · split
+      · have hl : r.allow.val.length = 16 := by simp
+        step*
+        · simp only [listed, true_iff]
+          refine ⟨k.val, hik, by scalar_tac, by scalar_tac, ?_⟩
+          rw [List.getElem?_eq_getElem (by scalar_tac)]
+          simp_all
+        · refine ⟨by scalar_tac, fun j h1 h2 => ?_, by scalar_tac⟩
+          by_cases hj : j = k.val
+          · have hne : i1 ≠ p := by assumption
+            subst hj
+            rw [List.getElem?_eq_getElem (by scalar_tac), ← i1_post]
+            exact fun e => hne (Option.some.inj e)
+          · exact hnone j h1 (by scalar_tac)
+      · simp only [WP.spec_ok, Bool.false_eq_true, false_iff, listed, not_exists, not_and]
+        intro j h1 h2 h3 h4
+        rename_i h16
+        exact hnone j h1 (by scalar_tac) h4
+    · simp only [WP.spec_ok, Bool.false_eq_true, false_iff, listed, not_exists, not_and]
+      intro j h1 h2 h3 h4
+      exact hnone j h1 (by scalar_tac) h4
+  · exact ⟨le_refl _, fun j h1 h2 => absurd h2 (by omega)⟩
+
+/-- Port 0 is never allowed, and otherwise a port is allowed exactly when it
+    is on the list. -/
+theorem allows_iff (r : rule.record.Record) (p : Std.U32) :
+    record_allows r p ⦃ b => b = true ↔ (p ≠ 0#u32 ∧ listed r p 0) ⦄ := by
+  unfold record_allows rule.record.allows
+  split
+  · simp_all
+  · rename_i hp
+    have := allows_loop_spec r p 0#usize
+    simpa [hp] using this
+
+/-- A revoked workbench reaches nothing outside itself. -/
+theorem revoked_allows_nothing (r : rule.record.Record) (p : Std.U32) :
+    ∃ r', record_revoke r = ok r' ∧ record_allows r' p ⦃ b => b = false ⦄ := by
+  obtain ⟨r', h, -, -, -, ha, -⟩ := revoke_ends r
+  refine ⟨r', h, ?_⟩
+  have := allows_iff r' p
+  apply WP.spec_mono this
+  intro b hb
+  cases b
+  · rfl
+  · obtain ⟨-, j, -, hj, -⟩ := hb.mp rfl
+    simp [ha] at hj
+
 /-! ### Axiom profile -/
 
 #print axioms spawn_label_is_the_model
@@ -178,5 +332,13 @@ theorem short_trailer_is_other (t : Slice Std.U8) (h : t.length < 8) :
 #print axioms may_send_is_the_model
 #print axioms needs_mark_is_the_model
 #print axioms short_trailer_is_other
+#print axioms grant_taken_only_within
+#print axioms nothing_grantable_refuses
+#print axioms revoke_ends
+#print axioms revoked_is_final
+#print axioms pause_keeps
+#print axioms resume_keeps
+#print axioms allows_iff
+#print axioms revoked_allows_nothing
 
 end NonosExtraction.WorkbenchRule

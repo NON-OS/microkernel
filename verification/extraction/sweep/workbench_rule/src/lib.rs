@@ -49,3 +49,29 @@ pub fn needs_mark(owner: Option<u64>) -> bool {
 pub fn trailer_kind(trailer: &[u8]) -> TrailerKind {
     rule::trailer::trailer_kind(trailer)
 }
+
+pub use rule::record::{Record, Refusal};
+
+pub fn record_grant(r: Record, grants: u64, grantable: u64) -> Result<Record, Refusal> {
+    rule::record::grant(r, grants, grantable)
+}
+
+pub fn record_allow(r: Record, port: u32) -> Result<Record, Refusal> {
+    rule::record::allow(r, port)
+}
+
+pub fn record_allows(r: Record, port: u32) -> bool {
+    rule::record::allows(&r, port)
+}
+
+pub fn record_revoke(r: Record) -> Record {
+    rule::record::revoke(r)
+}
+
+pub fn record_pause(r: Record) -> Record {
+    rule::record::pause(r)
+}
+
+pub fn record_resume(r: Record) -> Result<Record, Refusal> {
+    rule::record::resume(r)
+}

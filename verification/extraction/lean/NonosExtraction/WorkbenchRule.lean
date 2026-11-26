@@ -123,6 +123,151 @@ def rule.label.spawn_label
 def rule.mark.needs_mark (owner : Option Std.U64) : Result Bool := do
   ok (core.option.Option.is_some owner)
 
+/-- [nonos_x_workbench_rule::rule::record::MAX_ALLOWED]
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 24:0-24:34
+    Visibility: public -/
+@[global_simps, irreducible]
+def rule.record.MAX_ALLOWED : Std.Usize := 16#usize
+
+/-- [nonos_x_workbench_rule::rule::record::Record]
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 27:0-42:1
+    Visibility: public -/
+structure rule.record.Record where
+  revoked : Bool
+  paused : Bool
+  generation : Std.U64
+  epoch : Std.U64
+  grants : Std.U64
+  allow : Array Std.U32 16#usize
+  allowed : Std.Usize
+
+/-- [nonos_x_workbench_rule::rule::record::Refusal]
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 59:0-68:1
+    Visibility: public -/
+@[discriminant isize]
+inductive rule.record.Refusal where
+| Revoked : rule.record.Refusal
+| NotGrantable : rule.record.Refusal
+| Full : rule.record.Refusal
+| NoPort : rule.record.Refusal
+
+/-- [nonos_x_workbench_rule::rule::record::grant]:
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 72:0-80:1
+    Visibility: public -/
+def rule.record.grant
+  (r : rule.record.Record) (grants : Std.U64) (grantable : Std.U64) :
+  Result (core.result.Result rule.record.Record rule.record.Refusal)
+  := do
+  if r.revoked
+  then ok (core.result.Result.Err rule.record.Refusal.Revoked)
+  else
+    let i ← lift (~~~ grantable)
+    let i1 ← lift (grants &&& i)
+    if i1 != 0#u64
+    then ok (core.result.Result.Err rule.record.Refusal.NotGrantable)
+    else ok (core.result.Result.Ok { r with grants })
+
+/-- [nonos_x_workbench_rule::rule::record::allows]: loop body 0:
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 109:4-116:1
+    Visibility: public -/
+@[rust_loop_body]
+def rule.record.allows_loop.body
+  (r : rule.record.Record) (port : Std.U32) (i : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  if i < r.allowed
+  then
+    if i < rule.record.MAX_ALLOWED
+    then
+      let i1 ← Array.index_usize r.allow i
+      if i1 = port
+      then ok (done true)
+      else let i2 ← i + 1#usize
+           ok (cont i2)
+    else ok (done false)
+  else ok (done false)
+
+/-- [nonos_x_workbench_rule::rule::record::allows]: loop 0:
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 109:4-116:1
+    Visibility: public -/
+@[rust_loop]
+def rule.record.allows_loop
+  (r : rule.record.Record) (port : Std.U32) (i : Std.Usize) : Result Bool := do
+  loop
+    (fun i1 => rule.record.allows_loop.body r port i1)
+    i
+
+/-- [nonos_x_workbench_rule::rule::record::allows]:
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 104:0-116:1
+    Visibility: public -/
+def rule.record.allows
+  (r : rule.record.Record) (port : Std.U32) : Result Bool := do
+  if port = 0#u32
+  then ok false
+  else rule.record.allows_loop r port 0#usize
+
+/-- [nonos_x_workbench_rule::rule::record::allow]:
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 84:0-101:1
+    Visibility: public -/
+def rule.record.allow
+  (r : rule.record.Record) (port : Std.U32) :
+  Result (core.result.Result rule.record.Record rule.record.Refusal)
+  := do
+  if r.revoked
+  then ok (core.result.Result.Err rule.record.Refusal.Revoked)
+  else
+    if port = 0#u32
+    then ok (core.result.Result.Err rule.record.Refusal.NoPort)
+    else
+      let b ← rule.record.allows r port
+      if b
+      then ok (core.result.Result.Ok r)
+      else
+        if r.allowed >= rule.record.MAX_ALLOWED
+        then ok (core.result.Result.Err rule.record.Refusal.Full)
+        else
+          let a ← Array.update r.allow r.allowed port
+          let i ← r.allowed + 1#usize
+          ok (core.result.Result.Ok { r with allow := a, allowed := i })
+
+/-- [nonos_x_workbench_rule::rule::record::revoke]:
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 121:0-131:1
+    Visibility: public -/
+def rule.record.revoke
+  (r : rule.record.Record) : Result rule.record.Record := do
+  let i ← lift (core.num.U64.saturating_add r.generation 1#u64)
+  let i1 ← lift (core.num.U64.saturating_add r.epoch 1#u64)
+  let a := Array.repeat 16#usize 0#u32
+  ok
+    {
+      revoked := true,
+      paused := true,
+      generation := i,
+      epoch := i1,
+      grants := 0#u64,
+      allow := a,
+      allowed := 0#usize
+    }
+
+/-- [nonos_x_workbench_rule::rule::record::pause]:
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 135:0-137:1
+    Visibility: public -/
+def rule.record.pause
+  (r : rule.record.Record) : Result rule.record.Record := do
+  let i ← lift (core.num.U64.saturating_add r.generation 1#u64)
+  ok { r with paused := true, generation := i }
+
+/-- [nonos_x_workbench_rule::rule::record::resume]:
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 140:0-145:1
+    Visibility: public -/
+def rule.record.resume
+  (r : rule.record.Record) :
+  Result (core.result.Result rule.record.Record rule.record.Refusal)
+  := do
+  if r.revoked
+  then ok (core.result.Result.Err rule.record.Refusal.Revoked)
+  else ok (core.result.Result.Ok { r with paused := false })
+
 /-- [nonos_x_workbench_rule::rule::send::may_send]:
     Source: 'src/../../../../../src/security/workbench/rule/send.rs', lines 26:0-42:1
     Visibility: public -/
@@ -269,5 +414,50 @@ def needs_mark (owner : Option Std.U64) : Result Bool := do
 def trailer_kind
   (trailer : Slice Std.U8) : Result rule.trailer.TrailerKind := do
   rule.trailer.trailer_kind trailer
+
+/-- [nonos_x_workbench_rule::record_grant]:
+    Source: 'src/lib.rs', lines 55:0-57:1
+    Visibility: public -/
+def record_grant
+  (r : rule.record.Record) (grants : Std.U64) (grantable : Std.U64) :
+  Result (core.result.Result rule.record.Record rule.record.Refusal)
+  := do
+  rule.record.grant r grants grantable
+
+/-- [nonos_x_workbench_rule::record_allow]:
+    Source: 'src/lib.rs', lines 59:0-61:1
+    Visibility: public -/
+def record_allow
+  (r : rule.record.Record) (port : Std.U32) :
+  Result (core.result.Result rule.record.Record rule.record.Refusal)
+  := do
+  rule.record.allow r port
+
+/-- [nonos_x_workbench_rule::record_allows]:
+    Source: 'src/lib.rs', lines 63:0-65:1
+    Visibility: public -/
+def record_allows (r : rule.record.Record) (port : Std.U32) : Result Bool := do
+  rule.record.allows r port
+
+/-- [nonos_x_workbench_rule::record_revoke]:
+    Source: 'src/lib.rs', lines 67:0-69:1
+    Visibility: public -/
+def record_revoke (r : rule.record.Record) : Result rule.record.Record := do
+  rule.record.revoke r
+
+/-- [nonos_x_workbench_rule::record_pause]:
+    Source: 'src/lib.rs', lines 71:0-73:1
+    Visibility: public -/
+def record_pause (r : rule.record.Record) : Result rule.record.Record := do
+  rule.record.pause r
+
+/-- [nonos_x_workbench_rule::record_resume]:
+    Source: 'src/lib.rs', lines 75:0-77:1
+    Visibility: public -/
+def record_resume
+  (r : rule.record.Record) :
+  Result (core.result.Result rule.record.Record rule.record.Refusal)
+  := do
+  rule.record.resume r
 
 end nonos_x_workbench_rule

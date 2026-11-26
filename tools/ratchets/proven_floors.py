@@ -44,10 +44,12 @@
 # The developer workbench's decisions (nonos_x_workbench_rule) came in with a
 # refinement against formal/'s model for each of their seven functions (1034 to
 # 1041, 463 to 470 substantive).
-FLOOR = 1041
+# The workbench record's six transitions (record_* in nonos_x_workbench_rule)
+# came with their refinement (1041 to 1047, 470 to 476 substantive).
+FLOOR = 1047
 GAP_CEILING = 0
 # Functions carrying a property beyond "this wrapper is its method". That
 # wrapper theorem is real, and it is what ties a manifest entry to the method a
 # theorem talks about, but on its own it says nothing about behaviour. Counting
 # the two together would be the inflation this file exists to stop.
-SUBSTANTIVE_FLOOR = 470
+SUBSTANTIVE_FLOOR = 476

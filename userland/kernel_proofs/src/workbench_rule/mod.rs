@@ -19,6 +19,8 @@
  * files, checked against a transcription of formal/Formal/Workbench.lean.
  */
 
+#[cfg(test)]
+mod record_tests;
 #[path = "../../../../src/security/workbench/rule/mod.rs"]
 pub mod rule;
 #[cfg(test)]

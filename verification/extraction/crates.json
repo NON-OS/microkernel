@@ -4192,7 +4192,13 @@
         "nonos_x_workbench_rule::may_send",
         "nonos_x_workbench_rule::deliverable",
         "nonos_x_workbench_rule::needs_mark",
-        "nonos_x_workbench_rule::trailer_kind"
+        "nonos_x_workbench_rule::trailer_kind",
+        "nonos_x_workbench_rule::record_grant",
+        "nonos_x_workbench_rule::record_allow",
+        "nonos_x_workbench_rule::record_allows",
+        "nonos_x_workbench_rule::record_revoke",
+        "nonos_x_workbench_rule::record_pause",
+        "nonos_x_workbench_rule::record_resume"
       ]
     }
   ]
