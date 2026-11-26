@@ -235,6 +235,10 @@
       "target": "minimp3_frames"
     },
     {
+      "crate": "userland/capsule_audio_player",
+      "target": "wav_reader"
+    },
+    {
       "crate": "userland/nonos_qjs",
       "target": "js_eval"
     }

@@ -19,6 +19,8 @@
 # it. The C is built for the host with AddressSanitizer and libFuzzer's
 # coverage, so an out-of-bounds read or write in it stops the run. Run with:
 # cargo +nightly-2026-01-16 fuzz run minimp3_frames
+# The WAV reader beside it is Rust and needs no C:
+# cargo +nightly-2026-01-16 fuzz run wav_reader
 
 [package]
 name = "capsule_audio_player-fuzz"
@@ -39,6 +41,13 @@ cc = "1"
 [[bin]]
 name = "minimp3_frames"
 path = "fuzz_targets/minimp3_frames.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "wav_reader"
+path = "fuzz_targets/wav_reader.rs"
 test = false
 doc = false
 bench = false
