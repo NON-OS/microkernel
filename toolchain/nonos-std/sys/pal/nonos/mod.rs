@@ -9,6 +9,8 @@ pub mod os;
 pub mod thread_regs;
 pub mod trap;
 pub mod time;
+#[cfg(all(feature = "panic-unwind", not(test)))]
+pub mod unwind;
 
 mod common;
 pub use common::*;

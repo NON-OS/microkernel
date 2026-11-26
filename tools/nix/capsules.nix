@@ -106,6 +106,9 @@ let
 
   compiled =
     e:
+    let
+      unwinds = lib.hasInfix "panic_unwind" e.build_std;
+    in
     build {
       name = "nonos-capsule-${e.slug}${e.suffix or ""}";
       src = source e.dir;
@@ -153,7 +156,11 @@ let
         # on any host. Inert for capsules that do not pull curve25519.
         # -Zlocation-detail=none keeps source paths out of panic locations
         #, as the make build does (nonos-mk/capsule.mk).
-        export RUSTFLAGS='--cfg curve25519_dalek_backend="serial" -Zlocation-detail=none${lib.optionalString e.needs_rt " -Clink-arg=${rt}/nonos_rt.o"}'
+        # A capsule whose build-std names panic_unwind unwinds: compiled so,
+        # and linked with the .eh_frame_hdr table the std PAL hands the
+        # unwinder (toolchain/nonos-std/sys/pal/nonos/unwind.rs), as
+        # nonos-mk/capsule.mk does.
+        export RUSTFLAGS='--cfg curve25519_dalek_backend="serial" -Zlocation-detail=none${lib.optionalString e.needs_rt " -Clink-arg=${rt}/nonos_rt.o"}${lib.optionalString unwinds " -Cpanic=unwind -Clink-arg=--eh-frame-hdr"}'
         # A libtest harness capsule (CAPSULE_TEST_HARNESS) compiles its binary
         # with rustc --test, as nonos-mk/capsule.mk does; the field is absent
         # from every other row, so their entries are unchanged.
@@ -162,7 +169,7 @@ let
           ${lib.optionalString (e.cargo_features != "") "--features ${e.cargo_features}"} \
           -Zbuild-std=${e.build_std} \
           ${lib.optionalString (e.build_std_features != "") "-Zbuild-std-features=${e.build_std_features}"} \
-          ${lib.optionalString (e.test_harness or false) "-- --test -Zpanic-abort-tests"}
+          ${lib.optionalString (e.test_harness or false) "-- --test${lib.optionalString (!unwinds) " -Zpanic-abort-tests"}"}
         mkdir -p $out
         cp target/${e.target}/release/${e.bin} $out/${e.bin}
       '';
