@@ -94,11 +94,22 @@ def placed(root: Path, names):
     licence at EFI/nonos/<ESP_DIR>/, which is where the loader reads them."""
     if "firmware\\\\mediatek" not in (root / LOADER_RS).read_text() or ESP_DIR != "firmware/mediatek":
         return [f"{LOADER_RS}: not the package's place, EFI/nonos/{ESP_DIR}"]
-    if not re.search(r'media\.esp\([^)]*\bfirmware\)', (root / SEAL_MAIN).read_text()) or \
+    if not re.search(r'media\.esp\([^)]*\bfirmware\b', (root / SEAL_MAIN).read_text()) or \
             '"firmware", "mediatek"' not in (root / SEAL_MAIN).read_text():
         return [f"{SEAL_MAIN}: does not hand the ESP the artifact tree's firmware/mediatek"]
-    spec = importlib.util.spec_from_file_location("seal_media", root / SEAL_MEDIA)
+    # media.py does `from . import capsules`: it needs a real parent package
+    # to resolve that, built here directly from `root` so each self-test
+    # stand-in gets its own module, never a previous call's cached one.
+    import types
+    pkg_tools = types.ModuleType("tools"); pkg_tools.__path__ = [str(root / "tools")]
+    pkg_seal = types.ModuleType("tools.nonos_seal"); pkg_seal.__path__ = [str(root / "tools" / "nonos_seal")]
+    for m in ("tools", "tools.nonos_seal", "tools.nonos_seal.media", "tools.nonos_seal.capsules"):
+        sys.modules.pop(m, None)
+    sys.modules["tools"] = pkg_tools
+    sys.modules["tools.nonos_seal"] = pkg_seal
+    spec = importlib.util.spec_from_file_location("tools.nonos_seal.media", root / SEAL_MEDIA)
     media = importlib.util.module_from_spec(spec)
+    sys.modules["tools.nonos_seal.media"] = media
     spec.loader.exec_module(media)
     with tempfile.TemporaryDirectory() as d:
         fw, out = Path(d) / "fw", Path(d) / "out"
@@ -238,7 +249,7 @@ def self_test() -> int:
         (t / SEAL_MEDIA).write_text((root / SEAL_MEDIA).read_text().replace("if firmware and", "if False and"))
         cases.append(("the seal packing no package", agreement(t)))
         (t / SEAL_MEDIA).write_text((root / SEAL_MEDIA).read_text())
-        (t / SEAL_MAIN).write_text((root / SEAL_MAIN).read_text().replace(", approval, firmware)", ", approval)"))
+        (t / SEAL_MAIN).write_text((root / SEAL_MAIN).read_text().replace(", approval, firmware,", ", approval,"))
         cases.append(("the seal handing the ESP nothing", agreement(t)))
     missed = [what for what, found in cases if not found]
     print(f"self-test: {len(cases) - len(missed)} of {len(cases)} caught; missed: {missed}")
