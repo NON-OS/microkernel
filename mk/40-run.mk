@@ -106,7 +106,8 @@ NONOS_STORE_DEMO_ENTRIES += \
 # asks for cpython_tests, and the QEMU disk only with NONOS_CPYTHON_TESTS=1.
 NONOS_STORE_CPYTHON_TEST_ENTRIES := \
 		--entry /usr/lib/python314-tests.zip=target/upstream-cpython/lib/python314-tests.zip \
-		--entry /usr/lib/nonos_regrtest.py=target/upstream-cpython/lib/nonos_regrtest.py
+		--entry /usr/lib/nonos_regrtest.py=target/upstream-cpython/lib/nonos_regrtest.py \
+		--entry /usr/lib/python3.14/site-packages/nonos-regrtest.pth=target/upstream-cpython/lib/nonos-regrtest.pth
 
 # The wallpaper collection: every wallpaper, end to end, in
 # nonos-data/wallpapers/catalog.txt's order. vfs streams it from the disk and
