@@ -15,14 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // Binding a UDP socket: walk the resolved addresses, open a datagram socket
-// and issue OP_BIND for each until one takes.
+// and issue OP_BIND for each until one takes. Port 0 is a free port of the
+// dynamic range (transport/ephemeral.rs), and the socket's local address
+// names the one it got.
 
 use super::UdpSocket;
 use crate::io;
 use crate::net::ToSocketAddrs;
 use crate::sys::net::connection::nonos::socket::Socket;
 use crate::sys::net::connection::nonos::transport::{
-    OP_BIND, close, endpoint, err, open_socket, sk, v4_parts,
+    bind_port, close, err, open_socket, v4_parts,
 };
 
 impl UdpSocket {
@@ -37,8 +39,12 @@ impl UdpSocket {
                 }
             };
             let handle = open_socket(2)?;
-            match sk(OP_BIND, &endpoint(handle, ip, port), 0) {
-                Ok(_) => return Ok(UdpSocket::new(Socket::register(handle)?, a)),
+            match bind_port(handle, ip, port) {
+                Ok(p) => {
+                    let mut local = a;
+                    local.set_port(p);
+                    return Ok(UdpSocket::new(Socket::register(handle)?, local));
+                }
                 Err(e) => {
                     close(handle);
                     last = e;

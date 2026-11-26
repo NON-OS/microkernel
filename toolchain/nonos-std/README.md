@@ -58,7 +58,7 @@ returns `Unsupported` loudly; nothing pretends.
 | thread names | no-op | nowhere to put them yet |
 | detached thread stacks | freed | join frees at once; a detached thread's stack is kept until a later spawn or join finds the thread gone (`MPAL`) and frees it |
 | net `TcpStream` connect/read/write | real | `net.sockets` IPC through the userland stack, always a direct socket: this layer does not read the system's chosen network (Nym, Tor or Direct) |
-| net `TcpListener`, `UdpSocket` core | real | same service; IPv4 only |
+| net `TcpListener`, `UdpSocket` core | real | same service; IPv4 only. A bind to port 0 takes a free port of the dynamic range (49152-65535), tried from a random point, and `local_addr` names it |
 | DNS (`ToSocketAddrs` by name) | real | `net.dns`, a lookup in the clear |
 | socket timeouts, nonblocking | real | TCP streams, UDP sockets and listeners keep them and apply them to every call; a lapse in nonblocking mode is `WouldBlock` |
 | socket reads, accept | real | each read states its capacity, so nothing past the caller's buffer is taken, and is numbered, so a read that lapsed asks for the same bytes again. net.sockets answers a read or accept with nothing yet at once, so std waits and asks again (1 ms, backing off to 10 ms) until data, its deadline, or for a stream `OP_POLL` saying the peer finished (end of stream). A poll that fails says nothing (the split stack does not serve it), and a reset reads as nothing yet until net.sockets reports one; the readiness-wait design will replace the asking |
