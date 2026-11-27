@@ -1,0 +1,3 @@
+# tools/std-tls/generate.py writes the throwaway root here for the
+# std-tls-chain feature; it is not committed (tools/std-tls/README.md).
+/src/tls_root.der
