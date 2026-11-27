@@ -22,8 +22,8 @@ use crate::rail::mem::summarize;
 use crate::rail::metrics::Proc;
 
 #[test]
-fn a_memory_row_shows_the_kernel_total_beside_the_resident_sum() {
+fn a_memory_row_shows_what_the_kernel_handed_out_beside_its_total() {
     let mut b = [0u8; 48];
-    let m = summarize(&[Proc { pid: 1, mem_kb: 3952, ..Proc::EMPTY }], 8192);
+    let m = summarize(&[Proc { pid: 1, mem_kb: 64, ..Proc::EMPTY }], 8192, 4240);
     assert_eq!(pair(&mut b, m.used_kb, m.total_kb, mib_into), "3.8 MB / 8.0 MB");
 }

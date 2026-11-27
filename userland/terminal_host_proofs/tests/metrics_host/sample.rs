@@ -32,9 +32,10 @@ fn an_empty_sample_has_no_live_processes() {
     assert_eq!((s.mem, s.disk.used_kb), (Mem::UNKNOWN, Metric::Unknown));
     assert_eq!(s.load_avg.value(), None);
     assert_eq!(s.net.name_str(), "net0");
-    // With no live process the resident sum stays unmeasured; a total still shows.
-    let m = summarize(s.live(), 2048);
+    // With no live process the table was not read: in use stays unmeasured,
+    // a total still shows.
+    let m = summarize(s.live(), 2048, 512);
     assert_eq!((m.used_kb, m.total_kb), (Metric::Unknown, Metric::Known(2048)));
     let one = Proc { mem_kb: 512, ..Proc::EMPTY };
-    assert_eq!(summarize(&[one], 0).used_kb.value(), Some(512));
+    assert_eq!(summarize(&[one], 2048, 512).used_kb.value(), Some(1536));
 }
