@@ -238,7 +238,9 @@ type summary struct {
 
 // parse reads a test binary's -test.v output and emits a record for
 // every test's result. A test's own output is kept until its result, and
-// shown when it failed. A skip's reason is the indented line after it.
+// shown when it failed, with what it prints after its result (an example's got
+// and want) up to the next marker. A skip's reason is the indented line
+// after it.
 func parse(path string, r io.Reader) summary {
 	var s summary
 	sc := bufio.NewScanner(r)
@@ -246,6 +248,8 @@ func parse(path string, r io.Reader) summary {
 	pending := map[string][]string{} // output of tests still running
 	var current string                // the test the output belongs to
 	var skipped string                // a skip waiting for its reason
+	var after string                  // a failed test whose trailing output is still shown
+	afterLines := 0
 	for sc.Scan() {
 		line := sc.Text()
 		s.tail = append(s.tail, line)
@@ -254,6 +258,21 @@ func parse(path string, r io.Reader) summary {
 		}
 		trimmed := strings.TrimLeft(line, " ")
 		marker := strings.HasPrefix(trimmed, "=== ") || strings.HasPrefix(trimmed, "--- ")
+		final := trimmed == "PASS" || trimmed == "FAIL"
+		// A failing example prints its got and want after its result, and a
+		// failing test's late log lines can follow it too: shown up to the
+		// next marker, at most outKeep lines.
+		if after != "" {
+			if marker || final {
+				after = ""
+			} else {
+				if afterLines < outKeep {
+					emit("GOTEST-OUT %s %s", path, line)
+					afterLines++
+				}
+				continue
+			}
+		}
 		if skipped != "" {
 			if !marker && trimmed != "" && trimmed != line {
 				emit("GOTEST %s SKIP %s %s", path, skipped, trimmed)
@@ -286,6 +305,7 @@ func parse(path string, r io.Reader) summary {
 				for _, l := range lines {
 					emit("GOTEST-OUT %s %s", path, l)
 				}
+				after, afterLines = name, 0
 			case "SKIP":
 				// t.Skip's message comes before the result, as
 				// the test's last output line.
