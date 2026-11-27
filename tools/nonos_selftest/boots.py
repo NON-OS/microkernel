@@ -41,10 +41,15 @@ def in_copy(root):
 def capsule(root, out, iommu):
     """The selftest image, the attack capsule last at boot. It runs on after
     the capsule's fault, to show the kernel went on. One CPU: the kernel's
-    trap dump is several writes, which another CPU's line could split."""
+    trap dump is several writes, which another CPU's line could split.
+    The network is isolated: every attempt is judged by the kernel's answer
+    on this machine, and none needs the internet. On a host with an uplink,
+    nat let net.anon spend the one CPU fetching the whole anonymity
+    directory, and the suite behind it ran out of time."""
     log = os.path.join(out, "capsule.log")
     cmd = ["nix", "run", ".#qemu", "--", "--image", os.path.join(root, DEV_IMAGE), "--fresh",
-           "--headless", "--smp", "1", "--serial", log, *(["--lane", "iommu=intel"] if iommu else [])]
+           "--headless", "--smp", "1", "--net", "isolated", "--serial", log,
+           *(["--lane", "iommu=intel"] if iommu else [])]
     return Boot("capsule", cmd, log, [r"\[ATTACK-FAULT\]"], 30, root, {})
 
 
