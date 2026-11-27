@@ -320,6 +320,7 @@
   "src/kernel_core/init/framebuffer/marker.rs",
   "src/kernel_core/process_spawn/capsule_spawn/from_vfs/validity_clock.rs",
   "src/kernel_core/process_spawn/capsule_spawn/runner/built_gate.rs",
+  "src/kernel_core/process_spawn/capsule_spawn/runner/lab_net.rs",
   "src/kernel_core/surface_registry/fence/wait_rule.rs",
   "src/kernel_core/surface_registry/handle.rs",
   "src/kernel_core/surface_registry/input_ring/posted_at.rs",
