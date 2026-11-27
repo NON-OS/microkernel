@@ -113,3 +113,7 @@ import Formal
 #print axioms Formal.Cap.SendToPid.step_parent
 #print axioms Formal.Cap.SendToPid.replies_le_requests
 #print axioms Formal.Cap.SendToPid.stranger_sends_le_asked
+#print axioms Formal.Cap.InboxShare.take_bounded
+#print axioms Formal.Cap.InboxShare.lowers_bounded
+#print axioms Formal.Cap.InboxShare.one_flooder_leaves_room
+#print axioms Formal.Cap.InboxShare.two_flooders_fill
