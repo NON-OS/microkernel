@@ -123,3 +123,7 @@ import Formal
 #print axioms Formal.Cap.InboxTotal.take_own_le
 #print axioms Formal.Cap.InboxTotal.release_own_le
 #print axioms Formal.Cap.InboxTotal.other_inbox_not_own
+#print axioms Formal.Cap.DemandGroup.charge_by_group
+#print axioms Formal.Cap.DemandGroup.run_fills_le
+#print axioms Formal.Cap.DemandGroup.group_fills_bounded
+#print axioms Formal.Cap.DemandGroup.spent_stays_spent
