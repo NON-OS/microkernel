@@ -61,6 +61,59 @@ def attack_cut_short(body):
             f"attempts after it never run and [ATTACK-FAULT] never comes")
 
 
+ATTEMPT = re.compile(r"^\[ATTACK[^\]]*\][^\n]*", re.M)
+# Under emulation on the CI host, attempts come at most seconds apart and the
+# first a few seconds into the serial log; these leave forty-fold room.
+BEFORE_START = 600
+BETWEEN = 300
+
+
+class Stalled:
+    """Why the capsule boot has stopped moving, or None. The bound is the
+    boot's whole budget; a suite stuck behind one phase used to sit in it for
+    an hour and report every group after the phase as never attempted. This
+    ends it at once instead, naming the last attempt seen and the serial's
+    last line, so the phase that held it is in the report."""
+
+    def __init__(self, clock=None):
+        import time
+        self.clock = clock or time.monotonic
+        self.first = None
+        self.count = -1
+        self.moved = None
+
+    def __call__(self, body):
+        now = self.clock()
+        if not body:
+            return None
+        if self.first is None:
+            self.first = now
+        started = START.search(body)
+        if not started:
+            if now - self.first >= BEFORE_START:
+                return (f"no [ATTACK-START] {BEFORE_START} s after the first serial line; "
+                        f"the serial's last line: {last_line(body)}")
+            return None
+        attempts = ATTEMPT.findall(body, started.start())
+        if len(attempts) != self.count:
+            self.count, self.moved = len(attempts), now
+            return None
+        if now - self.moved >= BETWEEN:
+            return (f"the attack suite stalled: nothing new for {BETWEEN} s after "
+                    f"{attempts[-1]!r}; the serial's last line: {last_line(body)}")
+        return None
+
+
+def last_line(body):
+    lines = [line for line in body.splitlines() if line.strip()]
+    return repr(lines[-1][:200]) if lines else "none"
+
+
+def capsule_cannot_finish(stalled):
+    """attack_cut_short first, for its exact reason, then the stall."""
+    return lambda body: attack_cut_short(body) or stalled(body)
+
+
 def in_copy(root):
     """A make lane's place and its signing key: the copy's, never ours."""
     tree = os.path.join(root, TREE)
@@ -79,7 +132,7 @@ def capsule(root, out, iommu):
     cmd = ["nix", "run", ".#qemu", "--", "--image", os.path.join(root, DEV_IMAGE), "--fresh",
            "--headless", "--smp", "1", "--net", "isolated", "--serial", log,
            *(["--lane", "iommu=intel"] if iommu else [])]
-    return Boot("capsule", cmd, log, [r"\[ATTACK-FAULT\]"], 30, root, {}, attack_cut_short)
+    return Boot("capsule", cmd, log, [r"\[ATTACK-FAULT\]"], 30, root, {}, capsule_cannot_finish(Stalled()))
 
 
 def attest(root, out):

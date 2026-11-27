@@ -80,6 +80,63 @@ class Watch(unittest.TestCase):
         self.assertLess(time.monotonic() - t, 10, "not left to the bound")
 
 
+class Clock:
+    def __init__(self):
+        self.t = 0.0
+
+    def __call__(self):
+        return self.t
+
+
+class Stall(unittest.TestCase):
+    """A run held behind one phase ends at once, naming where it stopped,
+    instead of sitting in the boot's whole budget."""
+
+    START = "[ATTACK-START] capsule pid 12\n"
+
+    def setUp(self):
+        self.clock = Clock()
+        self.stalled = boots.Stalled(self.clock)
+
+    def at(self, t, body):
+        self.clock.t = t
+        return self.stalled(body)
+
+    def test_attempts_that_keep_coming_never_stall(self):
+        body = self.START
+        for i in range(20):
+            body += f"[ATTACK] cap-escape refused: try {i}\n"
+            self.assertIsNone(self.at(i * (boots.BETWEEN - 1), body))
+
+    def test_no_new_attempt_for_the_bound_names_the_last_one(self):
+        body = self.START + "[ATTACK] cap-escape refused: a\n[ATTACK] deputy-escape asking the shell\n"
+        self.assertIsNone(self.at(0, body))
+        body += "[ANON] microdescs 5700\n"
+        self.assertIsNone(self.at(boots.BETWEEN - 1, body), "other lines are not progress, but not yet")
+        why = self.at(boots.BETWEEN, body)
+        self.assertIn("stalled", why)
+        self.assertIn("deputy-escape asking the shell", why)
+        self.assertIn("[ANON] microdescs 5700", why)
+
+    def test_a_boot_that_never_starts_the_suite_ends_too(self):
+        body = "[BOOT] kernel\n[ANON] microdescs 100\n"
+        self.assertIsNone(self.at(10, body))
+        self.assertIsNone(self.at(10 + boots.BEFORE_START - 1, body))
+        why = self.at(10 + boots.BEFORE_START, body)
+        self.assertIn("no [ATTACK-START]", why)
+        self.assertIn("microdescs 100", why)
+
+    def test_an_empty_log_starts_no_clock(self):
+        self.assertIsNone(self.at(0, ""))
+        self.assertIsNone(self.at(10 * boots.BEFORE_START, ""))
+        self.assertIsNone(self.at(10 * boots.BEFORE_START + 1, "[BOOT]\n"))
+
+    def test_the_capsule_boot_carries_both_checks(self):
+        (c,) = boots.plan(["capsule"], "/r", "o")
+        self.assertIn("MkMmioMap", c.fail(self.START + "[CAP-KILL] pid=12 capsule=test.attack "
+                                          "syscall=MkMmioMap(0x9) allowlist=manifest:0x119\n"))
+
+
 class AttackCutShort(unittest.TestCase):
     START = "[ATTACK-START] capsule pid 12\n"
 
