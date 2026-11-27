@@ -51,6 +51,7 @@ def abiSyscalls : List (Nat × String × String) := [
   (1347245389, "MUMP", "MkMunmap"),
   (1145848653, "MCLD", "MkCapsuleLoad"),
   (1180058445, "MCVF", "MkCapsuleVerify"),
+  (1414678093, "MFRT", "MkFileRoot"),
   (1415071053, "MEXT", "MkExit"),
   (1279348813, "MPAL", "MkPidAlive"),
   (1413568333, "MWAT", "MkWait"),
@@ -256,6 +257,7 @@ def capTable : List (Nat × Req) := [
   (1347245389, (.and (.has 4) .valid)), -- MkMunmap (mk_proc)
   (1145848653, (.and .valid (.and (.and (.has 0) (.has 3)) (.has 4)))), -- MkCapsuleLoad (mk_proc)
   (1180058445, (.and .valid (.and (.and (.has 0) (.has 3)) (.has 4)))), -- MkCapsuleVerify (mk_proc)
+  (1414678093, (.and .valid (.has 3))), -- MkFileRoot (mk_proc)
   (1415071053, .valid), -- MkExit (mk)
   (1279348813, .valid), -- MkPidAlive (mk)
   (1413568333, (.and (.has 3) .valid)), -- MkWait (mk_ipc)
@@ -458,6 +460,7 @@ def sysMkMmap : Nat := 1346456909 -- MMAP
 def sysMkMunmap : Nat := 1347245389 -- MUMP
 def sysMkCapsuleLoad : Nat := 1145848653 -- MCLD
 def sysMkCapsuleVerify : Nat := 1180058445 -- MCVF
+def sysMkFileRoot : Nat := 1414678093 -- MFRT
 def sysMkExit : Nat := 1415071053 -- MEXT
 def sysMkPidAlive : Nat := 1279348813 -- MPAL
 def sysMkWait : Nat := 1413568333 -- MWAT
@@ -627,8 +630,8 @@ def sysMkAcpiMeasured : Nat := 1414349133 -- MAMT
 def sysMkAcpiLoaded : Nat := 1145848141 -- MALD
 def sysMkAcpiThermalLimit : Nat := 1280590157 -- MATL
 
-/-- Syscalls in the ABI: 199; claimed by the table: 199. -/
-def abiCount : Nat := 199
-def claimedCount : Nat := 199
+/-- Syscalls in the ABI: 200; claimed by the table: 200. -/
+def abiCount : Nat := 200
+def claimedCount : Nat := 200
 
 end Formal.Data

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Who may start a program this machine built, with what, and who may set
-//! where it reaches (rules.rs).
+//! Who may start a program this machine built, with what, and who may read
+//! or set where it reaches (rules.rs).
 
 use super::{LOCAL_CEILING, PROCESS_SPAWN};
 
@@ -55,6 +55,14 @@ pub fn local_admit(local_build: bool, requested: u64, caller_caps: u64) -> Resul
 /// usage, the journal) is refused to a caller held to a root.
 pub fn op_allowed(rooted: bool, whole_store: bool) -> bool {
     !(rooted && whole_store)
+}
+
+/// Whether `caller` may read the file root of `target`, each given as its
+/// thread group: the process itself, or the file service, which is the one
+/// that enforces it (`file_service` is the group that holds its endpoint).
+/// Nobody else learns where another process is held.
+pub fn may_read_root(caller: u32, target: u32, file_service: Option<u32>) -> bool {
+    caller != 0 && (caller == target || file_service == Some(caller))
 }
 
 /// Whether `caller` may set the file root of `target`, whose parent is

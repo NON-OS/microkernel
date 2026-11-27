@@ -23,6 +23,7 @@
 mod form_tests;
 mod mark_tests;
 mod peer_tests;
+mod root_tests;
 mod spawn_tests;
 
 const PCB: &str = include_str!("../../../../../src/process/core/pcb.rs");

@@ -54,7 +54,8 @@ use crate::syscall::microkernel::numbers::*;
 use crate::syscall::microkernel::proc_output::{sys_proc_error, sys_proc_output};
 use crate::syscall::microkernel::proc_stdin::{sys_proc_input, sys_stdin_read};
 use crate::syscall::microkernel::process::{
-    sys_args, sys_exit, sys_getpid, sys_pid_alive, sys_set_tls, sys_thread_spawn, sys_yield,
+    sys_args, sys_exit, sys_file_root, sys_getpid, sys_pid_alive, sys_set_tls, sys_thread_spawn,
+    sys_yield,
 };
 use crate::syscall::microkernel::procstat::sys_proc_stat;
 use crate::syscall::microkernel::prove_job::sys_prove_job;
@@ -77,6 +78,7 @@ pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
         SYS_CAPSULE_LOAD => sys_capsule_load(a.a0),
         SYS_CAPSULE_VERIFY => sys_capsule_verify(a.a0, a.a1),
         SYS_PROC_SPAWN => sys_proc_spawn(a.a0),
+        SYS_FILE_ROOT => sys_file_root(a.a0, a.a1, a.a2),
         SYS_EXIT => sys_exit(a.a0 as i32),
         SYS_PID_ALIVE => u32_arg(a.a0).map_or(ERRNO_INVAL, sys_pid_alive),
         SYS_WAIT => sys_wait(a.a0, a.a1),

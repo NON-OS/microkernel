@@ -51,6 +51,8 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
 
         /* Whether a message's sender holds one right; the installer's question. */
         SyscallNumber::MkCapsOf => caps.is_valid() && caps.grants(Capability::SpawnBroker),
+        /* Asked by the file service, which holds no FileSystem; file_root.rs says who may ask. */
+        SyscallNumber::MkFileRoot => caps.is_valid() && caps.grants(Capability::IPC),
 
         /* A signed program as the caller's own child, inside the caller's caps. */
         SyscallNumber::MkProcSpawn => {

@@ -21,7 +21,7 @@ use alloc::string::String;
 use core::sync::atomic::Ordering;
 
 use super::pcb::ProcessControlBlock;
-use super::PROCESS_TABLE;
+use super::{ProcessState, PROCESS_TABLE};
 
 /// Whether `pid` is a program this machine built, held to the local-build
 /// peer list (process::core::pcb). A pid with no record reads as held: the
@@ -32,9 +32,15 @@ pub fn is_local_build(pid: u32) -> bool {
 
 /// `pid`'s file root: Some(None) for the whole store, Some(Some(root)) for a
 /// process held to one, None when there is no such process, which the file
-/// service refuses rather than reads as unrooted.
+/// service refuses rather than reads as unrooted. A process that has ended
+/// has no root either: its pid is on its way to being someone else's.
 pub fn file_root(pid: u32) -> Option<Option<String>> {
-    PROCESS_TABLE.find_by_pid(pid).map(|p| p.file_root.lock().clone())
+    let p = PROCESS_TABLE.find_by_pid(pid)?;
+    if matches!(*p.state.lock(), ProcessState::Zombie(_) | ProcessState::Terminated(_)) {
+        return None;
+    }
+    let root = p.file_root.lock().clone();
+    Some(root)
 }
 
 /// Hold `pid` to the local-build peer list and to `root`. Only the spawn

@@ -38,6 +38,7 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
             | MkCapsuleLoad
             | MkCapsuleVerify
             | MkProcSpawn
+            | MkFileRoot
             | MkExit
             | MkPidAlive
             | MkWait

@@ -36,6 +36,7 @@ pub enum SyscallNumber {
     MkCapsuleLoad = crate::syscall::abi::tag4(b"MCLD"),
     MkCapsuleVerify = crate::syscall::abi::tag4(b"MCVF"),
     MkProcSpawn = crate::syscall::abi::tag4(b"MSPN"),
+    MkFileRoot = crate::syscall::abi::tag4(b"MFRT"),
     MkExit = crate::syscall::abi::tag4(b"MEXT"),
     MkPidAlive = crate::syscall::abi::tag4(b"MPAL"),
     MkWait = crate::syscall::abi::tag4(b"MWAT"),
