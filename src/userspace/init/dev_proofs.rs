@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The development proofs init spawns once at boot, each when its feature is
-//! on: spawn_proof (processes, files and sockets through std) and go_proof
-//! (the Go port).
+//! on: spawn_proof (processes, files and sockets through std), go_proof
+//! (the Go port) and go_tests (the Go standard library's tests).
 
 use crate::sys::boot_log;
 
@@ -41,3 +41,14 @@ pub(super) fn run_go_proof() {
 
 #[cfg(not(feature = "nonos-capsule-go-proof"))]
 pub(super) fn run_go_proof() {}
+
+#[cfg(feature = "nonos-capsule-go-tests")]
+pub(super) fn run_go_tests() {
+    match crate::userspace::capsule_go_tests::spawn_go_tests_capsule() {
+        Ok(()) => boot_log::ok("GO-TESTS", "capsule spawned"),
+        Err(_) => boot_log::error("GO-TESTS capsule spawn failed"),
+    }
+}
+
+#[cfg(not(feature = "nonos-capsule-go-tests"))]
+pub(super) fn run_go_tests() {}

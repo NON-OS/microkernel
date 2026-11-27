@@ -215,6 +215,25 @@ let
     dontFixup = true;
   };
 
+  # The Go standard library's test binaries for NONOS, with each package's
+  # directory zipped beside its binary and an index of both
+  # (userland/nonos_go/gotests.py); a development image carries a batch of
+  # them for the go_tests capsule to run.
+  goStdTests = pkgs.stdenvNoCC.mkDerivation {
+    name = "nonos-go-std-tests";
+    src = src.paths [ "userland/nonos_go/gotests.py" ];
+    nativeBuildInputs = [ pins.python ];
+    dontConfigure = true;
+    buildPhase = ''
+      export HOME=$TMPDIR GOCACHE=$TMPDIR/cache
+      python3 -I userland/nonos_go/gotests.py build ${goNonos}/bin/go $TMPDIR/std-tests
+    '';
+    installPhase = ''
+      cp -r $TMPDIR/std-tests $out
+    '';
+    dontFixup = true;
+  };
+
   upstreamTool =
     { tool, dir, lock, features ? "", rdrand ? false }:
     build {
@@ -312,6 +331,21 @@ let
     ripgrep = upstreamTool { tool = "rg"; dir = "userland/upstream-src/ripgrep-14.1.1"; lock = ./locks/ripgrep-14.1.1.Cargo.lock; };
     sd = upstreamTool { tool = "sd"; dir = "userland/upstream-src/sd-1.0.0"; lock = src.root + "/userland/upstream-src/sd-1.0.0/Cargo.lock"; };
     tokio-smoke = upstreamTool { tool = "tokio-smoke"; dir = "userland/upstream-src/tokio-smoke"; lock = src.root + "/userland/upstream-src/tokio-smoke/Cargo.lock"; };
+    # The Go standard library's test runner, a development capsule.
+    go-tests = pkgs.stdenvNoCC.mkDerivation {
+      name = "nonos-upstream-go-tests";
+      src = src.paths [ "userland/capsule_go_tests/src" ];
+      dontConfigure = true;
+      buildPhase = ''
+        export HOME=$TMPDIR GOCACHE=$TMPDIR/cache GOOS=nonos GOARCH=amd64 CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=
+        cd userland/capsule_go_tests/src
+        ${goNonos}/bin/go build -trimpath -buildvcs=false -o $TMPDIR/go_tests .
+      '';
+      installPhase = ''
+        install -D -m 0755 $TMPDIR/go_tests $out/bin/go_tests
+      '';
+      dontFixup = true;
+    };
     # The Go port's bring-up proof, a development capsule, built by goNonos.
     go-proof = pkgs.stdenvNoCC.mkDerivation {
       name = "nonos-upstream-go-proof";
@@ -376,6 +410,6 @@ let
   withDev = builtins.filter (e: devFeatures ? ${e.slug}) catalogue;
 in
 {
-  inherit catalogue rustStd mkRustStd rt upstream bySlug goNonos;
+  inherit catalogue rustStd mkRustStd rt upstream bySlug goNonos goStdTests;
   bySlugDev = bySlug // lib.listToAttrs (map (e: lib.nameValuePair e.slug (compiled (devOf e))) withDev);
 }

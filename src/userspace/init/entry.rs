@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::dev_proofs::{run_go_proof, run_spawn_proof};
+use super::dev_proofs::{run_go_proof, run_go_tests, run_spawn_proof};
 use super::{spawn_plan, supervisor::init_loop};
 use crate::sys::boot_log;
 
@@ -26,6 +26,7 @@ pub fn run_init() -> ! {
     run_std_proof();
     run_spawn_proof();
     run_go_proof();
+    run_go_tests();
     run_ripgrep();
     run_sd();
     spawn_plan::spawn_ramfs();

@@ -23,7 +23,7 @@ import os
 import subprocess
 import sys
 
-from . import capsules, chain, floor_gate, keys, market, market_inputs, media, release_set, verify
+from . import capsules, chain, floor_gate, go_tests, keys, market, market_inputs, media, release_set, verify
 from .run import Step, nix_build, nix_json, say
 
 
@@ -144,6 +144,9 @@ def main():
                 os.path.join(out, "packages"), required=cfg["release"] and not path_only, sources=cfg.get("linux_sources", ""))
 
     say("[2/6] capsules")
+    # The Go standard library's tests a development image carries: named
+    # before the capsules are checked, since they are enrolled with them.
+    go_entries = go_tests.prepare(step, cfg, out, nix_build)
     capsules_out, kept = current_capsules(step, tools)
     release_set.refuse(capsules_out, cfg["release"])
     capsules.seal(step, tools, capsules_out, args.release, kept)
@@ -162,7 +165,7 @@ def main():
     esp = media.esp(out, boot_efi, kernel_bin, loader_trailer, boot_root, approval, firmware, floor_gate.staged())
     floor_gate.require(esp, cfg["release"])
     entries = media.store_entries(cfg["store"], capsules_out, linux_out, capsules.catalogue(),
-                                  cfg["enabled"], out)
+                                  cfg["enabled"], out) + go_entries
     img = media.usb(step, out, esp, entries)
     iso = media.iso(step, out, esp)
 
