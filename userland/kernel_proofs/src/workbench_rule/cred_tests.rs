@@ -193,18 +193,40 @@ fn asking_about_no_host_is_never_a_grant() {
     assert!(!grant_for(&revoke(r), Some(&hash(1))));
 }
 
-/// MkWorkbenchOf answers whoever owns the `keyring` endpoint. That is the
-/// whole caller check, so it holds only while the name stays reserved (no
-/// capsule may register it at run time) and baked to the vendor's keyring.
+/// MkWorkbenchOf's table row asks only for a valid token, so its authority is
+/// the handler's own check, and that check is the boundary an identity rests
+/// on. Pinned in the source: the handler's first statement refuses anyone not
+/// owning `keyring`, and nothing reads the pid, the host or the out pointer
+/// before it; `keyring` is reserved and baked to the vendor's keyring alone.
 #[test]
-fn the_keyring_name_stays_reserved_and_baked_to_the_vendor_keyring() {
+fn mk_workbench_of_refuses_everyone_but_the_keyring_before_reading_anything() {
+    let src = include_str!("../../../../src/syscall/microkernel/workbench_of.rs");
+    let head =
+        "pub fn sys_workbench_of(pid: u64, host_ptr: u64, host_len: u64, out_ptr: u64) -> i64 {";
+    let at = src.find(head).expect("the handler's signature moved");
+    let body = &src[at + head.len()..];
+    let lines: Vec<&str> = body.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+    assert_eq!(
+        lines[..3],
+        ["if !crate::services::registry::caller_owns(\"keyring\") {", "return ERRNO_PERM;", "}",],
+        "the keyring check is no longer the handler's first statement"
+    );
+    let gate = body.find("caller_owns(\"keyring\")").unwrap();
+    for read in ["pid", "host_ptr", "host_len", "out_ptr", "usercopy", "host_hash", "standing("] {
+        let first = body.find(read).unwrap_or(usize::MAX);
+        assert!(first > gate, "{read} is used before the keyring check");
+    }
+
     let reserved = include_str!("../../../../src/services/registry/reserved.rs");
     let names = reserved.split("const RESERVED_NAMES").nth(1).unwrap().split("];").next().unwrap();
     assert!(names.contains("\"keyring\""), "keyring left RESERVED_NAMES");
     let baked = include_str!(
         "../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/baked_names.rs"
     );
+    assert_eq!(
+        baked.matches("(\"keyring\",").count(),
+        1,
+        "keyring is baked to more than one capsule"
+    );
     assert!(baked.contains("(\"keyring\", \"systems.nonos.keyring\")"));
-    let call = include_str!("../../../../src/syscall/microkernel/workbench_of.rs");
-    assert!(call.contains("caller_owns(\"keyring\")"));
 }
