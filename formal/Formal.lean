@@ -25,3 +25,4 @@ import Formal.Cap.Mem
 import Formal.Cap.Job
 import Formal.Cap.FaultGroup
 import Formal.Workbench
+import Formal.Cap.SendToPid

@@ -108,3 +108,8 @@ import Formal
 #print axioms Formal.Workbench.exec_keeps_label
 #print axioms Formal.Workbench.boot_unlabelled
 #print axioms Formal.Workbench.trace_nonvacuous
+#print axioms Formal.Cap.SendToPid.reach_only
+#print axioms Formal.Cap.SendToPid.stranger_refused
+#print axioms Formal.Cap.SendToPid.step_parent
+#print axioms Formal.Cap.SendToPid.replies_le_requests
+#print axioms Formal.Cap.SendToPid.stranger_sends_le_asked
