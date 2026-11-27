@@ -38,6 +38,8 @@ out: nothing that builds the library reads them, and the tree tracks no key mate
 throwaway test keys `scripts/release_audit/key_material_checks.sh` allows by name. Its
 `[[test]]` entries in `Cargo.toml` name files that are not here; cargo needs them only to build
 those tests.
+`getrandom-0.2.17`'s NONOS arm fills a buffer from the kernel's CRND 4096 bytes at a time and
+fails, rather than returning, when CRND answers short.
 `ctrlc-3.5.2`, `dirs-6.0.0`, `fd-lock-4.0.4` and `is-terminal-0.4.17` carry a NONOS arm as well;
 no patch block in this directory names them at this commit.
 
