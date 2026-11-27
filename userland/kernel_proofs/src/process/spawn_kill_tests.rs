@@ -82,7 +82,7 @@ fn every_late_publish_comes_before_the_state_is_read() {
     let finish = body(INSTALL, "fn finish(");
     for publish in [
         "adopt_endpoint(",
-        "own_inboxes::register(pid)",
+        "own_inboxes::register(pid, params.stdio)",
         "allocate_kernel_stack(pid)",
         "register_endpoint(params.name",
         "params.gate.record(pid)",
