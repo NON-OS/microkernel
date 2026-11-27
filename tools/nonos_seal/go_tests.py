@@ -25,6 +25,13 @@ capabilities, and enrolled with the set: the store carries it at
 /capsules/go_tests/<name> with its certificate, manifest and trailer, and the
 package's directory at /go_tests/<name>.zip; /go_tests/index lists the batch.
 
+Every test binary and the runner share go_tests' certificate and namespace,
+each with its own manifest and so its own capsule id: revoking the
+certificate revokes them all, and any data a service keys by namespace
+rather than by capsule id is shared between them. A test binary runs in one
+of go_tests' instance endpoint pairs; the kernel gives each spawn the first
+pair no live program holds, so the runner's own pair is never handed out.
+
 Only a development seal takes it: a release refuses the setting."""
 
 import importlib.util
