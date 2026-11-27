@@ -45,7 +45,7 @@ pub use endpoint::ServiceEndpoint;
 pub use error::RegError;
 pub(crate) use held::displays;
 pub use peers_check::caller_may_reach;
-pub(crate) use peers_check::{caller_group, caller_owns};
+pub(crate) use peers_check::{caller_group, caller_owns, caller_peers};
 pub use peers_inbox::{caller_may_reach_pid, caller_may_write_inbox};
 pub use policy::{admits_foreign, caps_admit, required_caps, ANON_FRONTS};
 pub(crate) use reply_name::{claim as claim_reply_name, release as release_reply_name};

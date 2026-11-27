@@ -30,6 +30,11 @@ const PEERS: &[(&str, &[&str])] = &[
     ("shield_prover", &["shield.core"]),
 ];
 
+/// What a program this machine built may reach (security::local_build):
+/// the file service, and nothing else. Its output and input go by the
+/// kernel's own routes, not IPC, and its replies come to its own inbox.
+pub(crate) const LOCAL_PEERS: &[&str] = &["vfs_pool"];
+
 /// The list a capsule is held to, or None when it is not held to one.
 pub(crate) fn peers_of(caller: &str) -> Option<&'static [&'static str]> {
     PEERS.iter().find(|(name, _)| *name == caller).map(|(_, peers)| *peers)

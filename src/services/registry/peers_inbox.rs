@@ -19,8 +19,7 @@
 
 use super::held::endpoint_admits;
 use super::lookup_service;
-use super::peers::peers_of;
-use super::peers_check::{caller_name, caller_owns};
+use super::peers_check::{caller_owns, caller_peers};
 use super::send_rule::writes_inbox;
 
 /// Whether the caller, holding the capability bits `held`, may write
@@ -53,10 +52,7 @@ pub fn caller_may_write_inbox(dest: u32, held: u64) -> bool {
 /// Whether the caller may send straight to `dest`'s own inbox: only when
 /// `dest` serves one of the endpoints on the caller's list.
 pub fn caller_may_reach_pid(dest: u32) -> bool {
-    let Some(name) = caller_name() else {
-        return true;
-    };
-    let Some(peers) = peers_of(&name) else {
+    let Some(peers) = caller_peers() else {
         return true;
     };
     peers.iter().any(|p| lookup_service(p).is_some_and(|ep| ep.pid == dest))

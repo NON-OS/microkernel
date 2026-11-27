@@ -47,6 +47,11 @@ pub fn sys_service_register(name_ptr: u64, name_len: usize, port: u32) -> i64 {
         Ok(s) => s,
         Err(_) => return ERRNO_INVAL,
     };
+    // A program this machine built is a client of the file service only; it
+    // serves nothing, so it registers no name.
+    if crate::process::is_local_build(crate::services::registry::caller_group().unwrap_or(pid)) {
+        return ERRNO_PERM;
+    }
     if let Err(e) = super::register_allowed::allowed(name, port, pid) {
         return e;
     }

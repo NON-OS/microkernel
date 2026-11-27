@@ -20,6 +20,10 @@ use super::held::endpoint_admits;
 use super::lookup_service;
 use super::send_rule::reaches;
 
+#[path = "peers_local.rs"]
+mod peers_local;
+pub(crate) use peers_local::caller_peers;
+
 /*
  * A thread is its process: it runs in the same address space with the same
  * capabilities, so it is held to what its process is held to, under its
@@ -52,6 +56,9 @@ pub(crate) fn caller_owns(name: &str) -> bool {
 /// with no name is held to nothing it could be named in, but an endpoint
 /// held to its services, or to a capsule at run time, is held whoever asks.
 pub fn caller_may_reach(target: &str) -> bool {
+    if peers_local::held_from(target) {
+        return false;
+    }
     let held_to = lookup_service(target).and_then(|ep| ep.held_to);
     if reaches(target, held_to.as_deref(), caller_name().as_deref(), caller_owns) {
         return true;

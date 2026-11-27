@@ -40,6 +40,11 @@ mod peer_rows_tests;
 #[cfg(test)]
 mod spawn_kill_tests;
 
+// A program this machine built: held to the file service on every thread and
+// at every IPC entry point.
+#[cfg(test)]
+mod local_build;
+
 // The authority cells, epoch, mint and reissue of `process::caps`: what a
 // grant, revoke or thread join writes and what the syscall gate reads.
 #[cfg(test)]
