@@ -32,6 +32,7 @@ any step leaves nothing behind.
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -132,7 +133,11 @@ def build(source, max_files=200, keep=False, out=None, leandir=None):
     if nodes is None:
         return None, 'closure: %s' % info
 
+    scratch = {}
+
     def fail(why):
+        if 'dest' in scratch:
+            shutil.rmtree(scratch['dest'], ignore_errors=True)
         if cdir.exists():
             shutil.rmtree(cdir)
         if lean_path.exists():
@@ -160,9 +165,11 @@ def build(source, max_files=200, keep=False, out=None, leandir=None):
                       '--dest-file', '%s.llbc' % name], cdir)
     if rc != 0:
         return fail('charon: %s' % out.strip().splitlines()[-1:])
-    dest = Path('/tmp/module') / name
-    shutil.rmtree(dest, ignore_errors=True)
-    dest.mkdir(parents=True)
+    import tempfile
+    # Aeneas's own output, private to this run: a fixed path would let two
+    # runs, or another user's, read each other's half-written files.
+    dest = Path(tempfile.mkdtemp(prefix='nonos-aeneas-%s-' % name))
+    scratch['dest'] = dest
     rc, out = cc.run(['aeneas', '-backend', 'lean', '-split-files', '%s.llbc' % name,
                       '-dest', str(dest)], cdir)
     # Aeneas exits non-zero when it skips declarations it cannot translate
@@ -202,6 +209,7 @@ def build(source, max_files=200, keep=False, out=None, leandir=None):
     if (lean_path / 'Funs.lean').exists() and not tmpl.exists():
         t = (lean_path / 'Funs.lean').read_text()
         (lean_path / 'Funs.lean').write_text(re.sub(r'^import %sFunsExternal\n' % re.escape(prefix), '', t, flags=re.M))
+    shutil.rmtree(dest, ignore_errors=True)
     if not keep:
         for p in cdir.glob('*.llbc'):
             p.unlink()
@@ -214,28 +222,39 @@ def build(source, max_files=200, keep=False, out=None, leandir=None):
 MANIFEST = ROOT / 'verification/extraction/modules.json'
 
 
-def check():
+def check_one(source, out, leandir):
+    """Rebuild one listed module next to the committed one: None when it
+    matches, else why not."""
+    comps, name, lean = names(source)
+    info, why = build(source, out=out, leandir=leandir)
+    if not info:
+        return 'no longer extracts: %s' % why
+    for f in ('Types.lean', 'TypesExternal.lean', 'Funs.lean'):
+        a, b = LEANDIR / lean / f, leandir / lean / f
+        if a.exists() != b.exists() or (a.exists() and a.read_text() != b.read_text()):
+            return 'drift in %s/%s' % (lean, f)
+    return None
+
+
+def check(jobs=1):
     """Rebuild every module in the manifest next to the committed one and fail
-    on any difference in its translated Types.lean, TypesExternal.lean or Funs.lean: a kernel edit
-    that changes extracted code must be looked at before the proofs are
-    trusted again."""
+    on any difference in its translated Types.lean, TypesExternal.lean or
+    Funs.lean: a kernel edit that changes extracted code must be looked at
+    before the proofs are trusted again. Modules are independent crates, so
+    they are rebuilt `jobs` at a time, each in a process of its own."""
     import tempfile
+    from concurrent.futures import ProcessPoolExecutor
     sources = json.loads(MANIFEST.read_text())['modules']
     # same depth as module/<name>, so the relative source paths Aeneas embeds match
     out = ROOT / 'verification/extraction/modulecheck'
     leandir = Path(tempfile.mkdtemp(prefix='nonos-modcheck-'))
     failures = []
     try:
-        for source in sources:
-            comps, name, lean = names(source)
-            info, why = build(source, out=out, leandir=leandir)
-            if not info:
-                failures.append((source, 'no longer extracts: %s' % why))
-                continue
-            for f in ('Types.lean', 'TypesExternal.lean', 'Funs.lean'):
-                a, b = LEANDIR / lean / f, leandir / lean / f
-                if a.exists() != b.exists() or (a.exists() and a.read_text() != b.read_text()):
-                    failures.append((source, 'drift in %s/%s' % (lean, f)))
+        with ProcessPoolExecutor(max_workers=max(1, jobs)) as ex:
+            results = ex.map(check_one, sources, [out] * len(sources), [leandir] * len(sources))
+            for source, why in zip(sources, results):
+                if why:
+                    failures.append((source, why))
     finally:
         shutil.rmtree(out, ignore_errors=True)
         shutil.rmtree(leandir, ignore_errors=True)
@@ -249,11 +268,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n', 1)[0])
     ap.add_argument('files', nargs='*')
     ap.add_argument('--max-files', type=int, default=200)
+    ap.add_argument('--jobs', type=int, default=os.cpu_count() or 1,
+                    help='modules rebuilt at once by --check')
     ap.add_argument('--check', action='store_true',
                     help='rebuild every module in modules.json and fail on drift')
     a = ap.parse_args()
     if a.check:
-        return check()
+        return check(a.jobs)
     rc = 0
     for f in a.files:
         info, why = build(f, a.max_files)
