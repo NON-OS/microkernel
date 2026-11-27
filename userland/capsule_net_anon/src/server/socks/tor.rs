@@ -34,7 +34,8 @@ pub struct Tor<'a> {
 
 impl Tunnel for Tor<'_> {
     fn open(&mut self, host: &[u8], port: u16, install: bool, tag: &[u8]) -> Result<u16, u8> {
-        let iso = crate::server::isolation_tag::key(self.caller, tag);
+        let iso =
+            crate::server::isolation_tag::key(super::super::caller_group::group(self.caller), tag);
         super::tor_open::open(self.state, self.now, host, port, install, iso)
     }
 
