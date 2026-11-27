@@ -16,10 +16,11 @@
 
 """The Go standard library's tests in a development image.
 
-nonos.toml's [store] go_tests = "K/N" puts batch K of N of the test binaries
-(the flake's go-std-tests, split by userland/nonos_go/gotests.py) in the
-image for the go_tests capsule to run. Each test binary is a program of its
-own, signed under go_tests' identity, with go_tests' endpoints and
+nonos.toml's [store] go_tests = "K/N" puts batch K of the N batches the test
+binaries make (the flake's go-std-tests, packed by userland/nonos_go/gotests.py
+so each fits what one store can carry) in the image for the go_tests capsule
+to run. Each test binary is a program of its own, signed under go_tests'
+identity, with go_tests' endpoints and
 capabilities, and enrolled with the set: the store carries it at
 /capsules/go_tests/<name> with its certificate, manifest and trailer, and the
 package's directory at /go_tests/<name>.zip; /go_tests/index lists the batch.
@@ -61,7 +62,11 @@ def prepare(step, cfg, out, nix_build):
     tests = nix_build(step, "go-std-tests")
     with open(os.path.join(tests, "index.json")) as f:
         index = json.load(f)
-    batch = gotests.batches(index, n)[k - 1]
+    all_batches = gotests.batches(index)
+    if n != len(all_batches):
+        sys.exit(f"  nonos.toml: [store] go_tests = \"{spec}\": the tests make {len(all_batches)} batches, "
+                 f"each one image's store can carry")
+    batch = all_batches[k - 1]
     work = os.path.join(out, "go_tests")
     os.makedirs(work, exist_ok=True)
     entry = {e["slug"]: e for e in capsules.catalogue()}.get(SLUG)
