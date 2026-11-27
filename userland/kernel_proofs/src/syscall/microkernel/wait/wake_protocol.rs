@@ -31,7 +31,23 @@
 //! that the kernel source is this model. The correspondence is by reading,
 //! one step to one line, and each mutant below is a real past or plausible
 //! edit to those lines that the search must catch, so a model too weak to
-//! see the race fails its own tests.
+//! see the race fails its own tests. This is tested evidence for
+//! `recv_from_inbox`, not a proof of it.
+//!
+//! Assumptions, each stated where it holds:
+//! - One receiver per inbox. A thread receives only from its own
+//!   `proc.<tid>` inbox or an endpoint it owns: `resolve_for_recv`
+//!   (`ipc/inbox_name.rs`) maps endpoint 0 to the caller's own inbox and
+//!   refuses a named endpoint whose owner pid is not the caller's. So no two
+//!   threads ever block on one inbox, and the model has one receiver.
+//! - No deadline. The model has no timeout path: a timeout can only wake the
+//!   receiver earlier, which can never strand a message, so the property is
+//!   unaffected. The model says nothing about MIRC's timeout semantics.
+//! - The pass bound is slack, not assumed. Every refused sleep and every
+//!   empty recheck is caused by a sender's bump or enqueue, so with at most
+//!   two senders the receiver makes at most two extra passes. Both the search
+//!   and the Kani harness assert that no explored state reaches
+//!   `MAX_PASSES`, so the bound never cuts a schedule short.
 
 /// The receiver's process state, as `ProcessState` has it for this purpose.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
@@ -98,7 +114,8 @@ struct World {
 
 /// The most loop passes the search lets the receiver make. Each refused
 /// sleep is one pass, and each sender can cause at most one refusal, so two
-/// senders need at most three passes; four leaves margin.
+/// senders need at most three passes; four leaves margin, and every explored
+/// state is asserted to stay below it (`slack`).
 const MAX_PASSES: u8 = 4;
 
 impl World {
@@ -202,6 +219,11 @@ impl World {
         self.senders.iter().all(|s| *s == Sp::Finished)
     }
 
+    /// The pass bound was never what stopped the receiver.
+    fn slack(&self) -> bool {
+        self.passes < MAX_PASSES
+    }
+
     /// The bad end: nobody left to wake it, asleep, with mail waiting.
     fn stranded(&self) -> bool {
         self.senders_done() && self.proc_state == Proc::Sleeping && self.queued > 0
@@ -217,6 +239,7 @@ pub fn find_stranding(v: Variant, senders: usize) -> Option<Vec<u8>> {
 }
 
 fn search(w: &World, v: Variant, trace: &mut Vec<u8>) -> Option<Vec<u8>> {
+    assert!(w.slack(), "the pass bound was reached: {trace:?}");
     if w.stranded() {
         return Some(trace.clone());
     }
@@ -243,10 +266,33 @@ fn search(w: &World, v: Variant, trace: &mut Vec<u8>) -> Option<Vec<u8>> {
     None
 }
 
+/// The most loop passes the receiver makes in any schedule: how far below
+/// `MAX_PASSES` the search stays, so a test can pin the bound's slack.
+pub fn max_passes(v: Variant, senders: usize) -> u8 {
+    fn walk(w: &World, v: Variant) -> u8 {
+        let mut most = w.passes;
+        if w.receiver_can_step() {
+            let mut next = w.clone();
+            next.step_receiver(v);
+            most = most.max(walk(&next, v));
+        }
+        for i in 0..2 {
+            if w.senders[i] != Sp::Finished {
+                let mut next = w.clone();
+                next.step_sender(i);
+                most = most.max(walk(&next, v));
+            }
+        }
+        most
+    }
+    walk(&World::new(senders), v)
+}
+
 /// The number of complete schedules the search walks, so a test can show
 /// the space was explored rather than cut short.
 pub fn schedules(v: Variant, senders: usize) -> u64 {
     fn count(w: &World, v: Variant) -> u64 {
+        assert!(w.slack(), "the pass bound was reached");
         let mut n = 0;
         let mut any = false;
         if w.receiver_can_step() {
@@ -263,7 +309,11 @@ pub fn schedules(v: Variant, senders: usize) -> u64 {
                 n += count(&next, v);
             }
         }
-        if any { n } else { 1 }
+        if any {
+            n
+        } else {
+            1
+        }
     }
     count(&World::new(senders), v)
 }
@@ -280,6 +330,7 @@ mod kani_harness {
         let mut w = World::new(2);
         for _ in 0..36 {
             assert!(!w.stranded());
+            assert!(w.slack());
             let pick: u8 = kani::any();
             kani::assume(pick < 3);
             match pick {
@@ -291,5 +342,6 @@ mod kani_harness {
             }
         }
         assert!(!w.stranded());
+        assert!(w.slack());
     }
 }

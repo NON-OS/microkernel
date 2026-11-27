@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::wake_protocol::{find_stranding, schedules, Variant};
+use super::wake_protocol::{find_stranding, max_passes, schedules, Variant};
 
 #[test]
 fn the_kernel_receive_never_sleeps_on_queued_mail_one_sender() {
@@ -48,4 +48,13 @@ fn reading_the_token_after_the_check_strands_a_receiver() {
 fn the_search_covers_every_schedule() {
     assert_eq!(schedules(Variant::Kernel, 1), 15);
     assert_eq!(schedules(Variant::Kernel, 2), 1292);
+}
+
+/// The pass bound is slack: each extra pass is caused by a sender, so the
+/// receiver makes at most one per sender, below MAX_PASSES (4), and the
+/// search and the Kani harness also assert it in every state they reach.
+#[test]
+fn the_pass_bound_never_cuts_a_schedule_short() {
+    assert!(max_passes(Variant::Kernel, 1) <= 1);
+    assert!(max_passes(Variant::Kernel, 2) <= 2);
 }
