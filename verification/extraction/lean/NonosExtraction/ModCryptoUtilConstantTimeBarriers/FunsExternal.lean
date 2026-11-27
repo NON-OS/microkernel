@@ -39,21 +39,6 @@ axiom core.ptr.read_volatile {T : Type} : ConstRawPtr T → Result T
 @[rust_fun "core::ptr::write_volatile"]
 axiom core.ptr.write_volatile {T : Type} : MutRawPtr T → T → Result Unit
 
-/-- [core::sync::atomic::fence]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 4383:0-4383:29
-    Name pattern: [core::sync::atomic::fence]
-    Visibility: public -/
-@[rust_fun "core::sync::atomic::fence"]
-axiom core.sync.atomic.fence : core.sync.atomic.Ordering → Result Unit
-
-/-- [core::sync::atomic::compiler_fence]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 4461:0-4461:38
-    Name pattern: [core::sync::atomic::compiler_fence]
-    Visibility: public -/
-@[rust_fun "core::sync::atomic::compiler_fence"]
-axiom core.sync.atomic.compiler_fence
-  : core.sync.atomic.Ordering → Result Unit
-
 /-- [nonos_m_crypto_util_constant_time_barriers::crypto::util::constant_time::barriers::serialize_execution]:
     Source: 'src/crypto/util/constant_time/../../../../../../../../src/crypto/util/constant_time/barriers.rs', lines 43:0-58:1
     Visibility: public -/

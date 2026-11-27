@@ -32,39 +32,6 @@ axiom core.ptr.read_volatile {T : Type} : ConstRawPtr T → Result T
 @[rust_fun "core::ptr::write_volatile"]
 axiom core.ptr.write_volatile {T : Type} : MutRawPtr T → T → Result Unit
 
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::new]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 2628:12-2628:50
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::new]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::new"]
-axiom core.sync.atomic.AtomicUsizeAlign8Usize.new
-  :
-  Std.Usize → Result (core.sync.atomic.Atomic Std.Usize
-    (core.sync.atomic.private.Align8 Std.Usize))
-
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 2628:12-2628:50
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new"]
-axiom core.sync.atomic.AtomicU64Align8U64.new
-  :
-  Std.U64 → Result (core.sync.atomic.Atomic Std.U64
-    (core.sync.atomic.private.Align8 Std.U64))
-
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::fetch_add]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 3160:12-3160:81
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::fetch_add]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::fetch_add"]
-axiom core.sync.atomic.AtomicU64Align8U64.fetch_add
-  :
-  core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64) →
-    Std.U64 → core.sync.atomic.Ordering → Result Std.U64
-
 /-- [nonos_m_memory_mmio_ordering_ops::arch::common::mmio_order::imp::access::read_acquire]:
     Source: 'src/arch/common/../../../../../../../src/arch/common/../x86_64/mmio_order/access.rs', lines 58:0-68:1 -/
 axiom arch.common.mmio_order.imp.access.read_acquire

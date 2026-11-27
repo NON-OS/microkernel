@@ -59,28 +59,6 @@ axiom core.slice.Slice.strip_prefix
 axiom Array.Insts.CoreSliceSlicePattern.as_slice
   {T : Type} {N : Std.Usize} : Array T N → Result (Slice T)
 
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::new]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 2628:12-2628:50
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::new]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::new"]
-axiom core.sync.atomic.AtomicUsizeAlign8Usize.new
-  :
-  Std.Usize → Result (core.sync.atomic.Atomic Std.Usize
-    (core.sync.atomic.private.Align8 Std.Usize))
-
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::load]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 2868:12-2868:60
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::load]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::load"]
-axiom core.sync.atomic.AtomicUsizeAlign8Usize.load
-  :
-  core.sync.atomic.Atomic Std.Usize (core.sync.atomic.private.Align8 Std.Usize)
-    → core.sync.atomic.Ordering → Result Std.Usize
-
 /-- [heapless::vec::{heapless::vec::Vec<T, N>}::new]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/heapless-0.8.0/src/vec.rs', lines 60:4-60:30
     Name pattern: [heapless::vec::{heapless::vec::Vec<@T, @N>}::new]

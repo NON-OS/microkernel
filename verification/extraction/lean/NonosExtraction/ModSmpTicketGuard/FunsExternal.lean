@@ -25,15 +25,3 @@ open nonos_m_smp_ticket_guard
 @[rust_fun "core::cell::{core::cell::UnsafeCell<@T>}::get"]
 axiom core.cell.UnsafeCell.get
   {T : Type} : core.cell.UnsafeCell T → Result (MutRawPtr T)
-
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<u32, core::sync::atomic::private::Align4<u32>>}::fetch_add]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 3160:12-3160:81
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<u32, core::sync::atomic::private::Align4<u32>>}::fetch_add]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<u32, core::sync::atomic::private::Align4<u32>>}::fetch_add"]
-axiom core.sync.atomic.AtomicU32Align4U32.fetch_add
-  :
-  core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4 Std.U32) →
-    Std.U32 → core.sync.atomic.Ordering → Result Std.U32
-

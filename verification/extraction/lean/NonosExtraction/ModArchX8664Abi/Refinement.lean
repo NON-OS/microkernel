@@ -40,6 +40,21 @@ theorem memory_addr_virt_VirtAddr_as_u64_never_fails (self : memory.addr.virt.Vi
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold memory.addr.virt.VirtAddr.as_u64; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `sole_cpu_apic_id` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_sole_cpu_sole_cpu_apic_id_never_fails  :
+    smp.sole_cpu.sole_cpu_apic_id ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.sole_cpu.sole_cpu_apic_id; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.sole_cpu.sole_cpu_apic_id, lift])
+  | no_sorry (unfold smp.sole_cpu.sole_cpu_apic_id; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.sole_cpu.sole_cpu_apic_id; simp_all)
+  | no_sorry (unfold smp.sole_cpu.sole_cpu_apic_id; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.sole_cpu.sole_cpu_apic_id; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.sole_cpu.sole_cpu_apic_id; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `apic_id_from_cpuid` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -57,5 +72,6 @@ theorem arch_x86_64_interrupt_apic_plan_apic_id_from_cpuid_never_fails (max_basi
 
 #print axioms NonosExtraction.ModArchX8664AbiRefinement.memory_addr_phys_PhysAddr_as_u64_never_fails
 #print axioms NonosExtraction.ModArchX8664AbiRefinement.memory_addr_virt_VirtAddr_as_u64_never_fails
+#print axioms NonosExtraction.ModArchX8664AbiRefinement.smp_sole_cpu_sole_cpu_apic_id_never_fails
 #print axioms NonosExtraction.ModArchX8664AbiRefinement.arch_x86_64_interrupt_apic_plan_apic_id_from_cpuid_never_fails
 end NonosExtraction.ModArchX8664AbiRefinement

@@ -38,14 +38,6 @@ axiom core.ptr.read_volatile {T : Type} : ConstRawPtr T → Result T
 @[rust_fun "core::ptr::write_volatile"]
 axiom core.ptr.write_volatile {T : Type} : MutRawPtr T → T → Result Unit
 
-/-- [core::sync::atomic::compiler_fence]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 4461:0-4461:38
-    Name pattern: [core::sync::atomic::compiler_fence]
-    Visibility: public -/
-@[rust_fun "core::sync::atomic::compiler_fence"]
-axiom core.sync.atomic.compiler_fence
-  : core.sync.atomic.Ordering → Result Unit
-
 /-- [nonos_m_arch_x86_64_iommu_unit_enable_root_table::arch::x86_64::iommu::unit::access::{nonos_m_arch_x86_64_iommu_unit_enable_root_table::arch::x86_64::iommu::unit::access::RemapUnit}::read32]:
     Source: 'src/arch/x86_64/iommu/unit/../../../../../../../../../src/arch/x86_64/iommu/unit/access.rs', lines 45:4-50:5
     Visibility: public -/

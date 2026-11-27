@@ -31,28 +31,6 @@ axiom
   core.slice.iter.Iter T → P → Result ((Option Std.Usize) ×
     (core.slice.iter.Iter T))
 
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 2628:12-2628:50
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new"]
-axiom core.sync.atomic.AtomicU64Align8U64.new
-  :
-  Std.U64 → Result (core.sync.atomic.Atomic Std.U64
-    (core.sync.atomic.private.Align8 Std.U64))
-
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::fetch_add]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 3160:12-3160:81
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::fetch_add]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::fetch_add"]
-axiom core.sync.atomic.AtomicU64Align8U64.fetch_add
-  :
-  core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64) →
-    Std.U64 → core.sync.atomic.Ordering → Result Std.U64
-
 /-- [alloc::vec::{alloc::vec::Vec<T>}::remove]:
     Source: '/rustc/library/alloc/src/vec/mod.rs', lines 2401:4-2401:47
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::remove]

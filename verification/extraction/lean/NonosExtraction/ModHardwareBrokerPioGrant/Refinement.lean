@@ -26,5 +26,22 @@ theorem hardware_broker_pio_grant_PioGrant_Insts_CoreCloneClone_clone_never_fail
   | no_sorry (unfold hardware.broker.pio.grant.PioGrant.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.broker.pio.grant.PioGrant.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool.call_mut, hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool.call_once, hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnMutTupleSharedPioGrantBool.call_mut, hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPioGrantBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `allocate_id` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_pio_grant_allocate_id_never_fails  :
+    hardware.broker.pio.grant.allocate_id ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.pio.grant.allocate_id; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.pio.grant.allocate_id, lift])
+  | no_sorry (unfold hardware.broker.pio.grant.allocate_id; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.pio.grant.allocate_id; simp_all)
+  | no_sorry (unfold hardware.broker.pio.grant.allocate_id; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.pio.grant.allocate_id; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.pio.grant.allocate_id; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.pio.grant.allocate_id; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool.call_mut, hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool.call_once, hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnMutTupleSharedPioGrantBool.call_mut, hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPioGrantBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModHardwareBrokerPioGrantRefinement.hardware_broker_pio_grant_PioGrant_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerPioGrantRefinement.hardware_broker_pio_grant_allocate_id_never_fails
 end NonosExtraction.ModHardwareBrokerPioGrantRefinement

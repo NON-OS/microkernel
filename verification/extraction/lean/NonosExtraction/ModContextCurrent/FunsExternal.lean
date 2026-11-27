@@ -18,39 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_context_current
 
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 2628:12-2628:50
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new"]
-axiom core.sync.atomic.AtomicU64Align8U64.new
-  :
-  Std.U64 → Result (core.sync.atomic.Atomic Std.U64
-    (core.sync.atomic.private.Align8 Std.U64))
-
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::load]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 2868:12-2868:60
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::load]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::load"]
-axiom core.sync.atomic.AtomicU64Align8U64.load
-  :
-  core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64) →
-    core.sync.atomic.Ordering → Result Std.U64
-
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::store]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 2896:12-2896:64
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::store]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::store"]
-axiom core.sync.atomic.AtomicU64Align8U64.store
-  :
-  core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64) →
-    Std.U64 → core.sync.atomic.Ordering → Result Unit
-
 /-- [nonos_m_context_current::context::current::cpu_id]:
     Source: 'src/context/../../../../../../src/context/current.rs', lines 52:0-73:1 -/
 axiom context.current.cpu_id : Result Std.Usize

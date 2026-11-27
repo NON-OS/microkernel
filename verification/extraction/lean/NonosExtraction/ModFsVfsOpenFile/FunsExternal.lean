@@ -33,14 +33,6 @@ axiom core.ptr.write_volatile {T : Type} : MutRawPtr T → T → Result Unit
 axiom core.str.Str.as_bytes_mut
   : Str → Result ((Slice Std.U8) × (Slice Std.U8 → Str))
 
-/-- [core::sync::atomic::compiler_fence]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 4461:0-4461:38
-    Name pattern: [core::sync::atomic::compiler_fence]
-    Visibility: public -/
-@[rust_fun "core::sync::atomic::compiler_fence"]
-axiom core.sync.atomic.compiler_fence
-  : core.sync.atomic.Ordering → Result Unit
-
 /-- [alloc::string::{alloc::string::String}::clear]:
     Source: '/rustc/library/alloc/src/string.rs', lines 1945:4-1945:27
     Name pattern: [alloc::string::{alloc::string::String}::clear]

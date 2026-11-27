@@ -18,28 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_security_hardening_spectre_mitigations_rsb
 
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::new]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 536:4-536:43
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::new]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::new"]
-axiom core.sync.atomic.AtomicBoolAlign1U8.new
-  :
-  Bool → Result (core.sync.atomic.Atomic Bool
-    (core.sync.atomic.private.Align1 Std.U8))
-
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::load]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 738:4-738:47
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::load]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::load"]
-axiom core.sync.atomic.AtomicBoolAlign1U8.load
-  :
-  core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1 Std.U8) →
-    core.sync.atomic.Ordering → Result Bool
-
 /-- [nonos_m_security_hardening_spectre_mitigations_rsb::security::hardening::spectre_mitigations::msr::wrmsr]:
     Source: 'src/security/hardening/spectre_mitigations/../../../../../../../../src/security/hardening/spectre_mitigations/msr.rs', lines 35:0-48:1 -/
 axiom security.hardening.spectre_mitigations.msr.wrmsr

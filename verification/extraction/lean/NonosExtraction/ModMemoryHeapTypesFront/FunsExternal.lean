@@ -42,17 +42,6 @@ axiom core.ptr.mut_ptr.RawPtrMutT.add
 axiom core.ptr.mut_ptr.RawPtrMutT.write
   {T : Type} : MutRawPtr T → T → Result Unit
 
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::new]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 2628:12-2628:50
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::new]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::new"]
-axiom core.sync.atomic.AtomicUsizeAlign8Usize.new
-  :
-  Std.Usize → Result (core.sync.atomic.Atomic Std.Usize
-    (core.sync.atomic.private.Align8 Std.Usize))
-
 /-- [spin::mutex::{spin::mutex::Mutex<T, R>}::new]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spin-0.9.9/src/mutex.rs', lines 148:4-148:38
     Name pattern: [spin::mutex::{spin::mutex::Mutex<@T, @R>}::new]

@@ -10,6 +10,21 @@ set_option maxHeartbeats 400000
 open nonos_m_crypto_hash_unified_hmac
 namespace NonosExtraction.ModCryptoHashUnifiedHmacRefinement
 
+/-- `compiler_fence` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem crypto_util_constant_time_barriers_compiler_fence_never_fails  :
+    crypto.util.constant_time.barriers.compiler_fence ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [crypto.util.constant_time.barriers.compiler_fence, lift])
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; simp_all)
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `sha256` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -24,6 +39,7 @@ theorem crypto_hash_unified_hmac_hmac_sha256_loop_never_fails (iter : core.ops.r
     crypto.hash.unified.hmac.hmac_sha256_loop iter key_block ipad opad ⦃ _ => True ⦄ := by
   no_sorry (unfold crypto.hash.unified.hmac.hmac_sha256_loop; apply loop.spec_decr_nat (fun (x : core.ops.range.Range Std.Usize × Array Std.U8 64#usize × Array Std.U8 64#usize) => x.1.end.val - x.1.start.val) (fun x => x.1.end.val ≤ 64); (case hInv => exact hbound); (case hBody => intro x hinv; obtain ⟨it, st⟩ := x; unfold crypto.hash.unified.hmac.hmac_sha256_loop.body; simp only at hinv ⊢; by_cases hlt : it.start.val < it.end.val <;> step* <;> (try simp_all) <;> (try step*) <;> scalar_tac))
 
+#print axioms NonosExtraction.ModCryptoHashUnifiedHmacRefinement.crypto_util_constant_time_barriers_compiler_fence_never_fails
 #print axioms NonosExtraction.ModCryptoHashUnifiedHmacRefinement.crypto_hash_unified_sha256_sha256_loop1_loop2_never_fails
 #print axioms NonosExtraction.ModCryptoHashUnifiedHmacRefinement.crypto_hash_unified_hmac_hmac_sha256_loop_never_fails
 end NonosExtraction.ModCryptoHashUnifiedHmacRefinement

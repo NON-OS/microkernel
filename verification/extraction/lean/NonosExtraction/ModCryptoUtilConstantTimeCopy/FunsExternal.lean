@@ -35,12 +35,3 @@ axiom MutASlice.Insts.CoreIterTraitsCollectIntoIteratorMutATIterMut.into_iter
   {T : Type} :
   Slice T → Result ((core.slice.iter.IterMut T) × (core.slice.iter.IterMut T
     → Slice T))
-
-/-- [core::sync::atomic::compiler_fence]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 4461:0-4461:38
-    Name pattern: [core::sync::atomic::compiler_fence]
-    Visibility: public -/
-@[rust_fun "core::sync::atomic::compiler_fence"]
-axiom core.sync.atomic.compiler_fence
-  : core.sync.atomic.Ordering → Result Unit
-

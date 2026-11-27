@@ -131,39 +131,6 @@ axiom core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.map
   core.slice.iter.Iter T → F → Result (core.iter.adapters.map.Map
     (core.slice.iter.Iter T) F)
 
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 2628:12-2628:50
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new"]
-axiom core.sync.atomic.AtomicU64Align8U64.new
-  :
-  Std.U64 → Result (core.sync.atomic.Atomic Std.U64
-    (core.sync.atomic.private.Align8 Std.U64))
-
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::load]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 2868:12-2868:60
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::load]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::load"]
-axiom core.sync.atomic.AtomicU64Align8U64.load
-  :
-  core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64) →
-    core.sync.atomic.Ordering → Result Std.U64
-
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::fetch_add]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 3160:12-3160:81
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::fetch_add]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::fetch_add"]
-axiom core.sync.atomic.AtomicU64Align8U64.fetch_add
-  :
-  core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64) →
-    Std.U64 → core.sync.atomic.Ordering → Result Std.U64
-
 /-- [alloc::vec::{alloc::vec::Vec<T>}::try_reserve]:
     Source: '/rustc/library/alloc/src/vec/mod.rs', lines 1537:4-1537:83
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::try_reserve]

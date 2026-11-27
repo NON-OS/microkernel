@@ -49,10 +49,43 @@ SHARED = LEANDIR / 'Std/External.lean'
 
 
 def shared_names():
-    """The external functions the shared library defines for real."""
+    """The external functions and types the shared library defines for real."""
     if not SHARED.exists():
         return set()
-    return set(re.findall(r'^(?:noncomputable )?def ([\w.]+)', SHARED.read_text(), re.M))
+    return set(re.findall(r'^(?:@\[[^\]]*\]\s*)?(?:noncomputable )?(?:def|inductive|structure|abbrev) ([\w.]+)',
+                          SHARED.read_text(), re.M))
+
+
+DECL = re.compile(r'^(?:@\[[^\]]*\]\s*\n?)?(?:noncomputable )?(?:axiom|def|inductive|structure)\s+([\w.]+)', re.M)
+
+
+def strip_shared(text):
+    """Drop from a generated Types or TypesExternal file every declaration of a
+    core type the shared library defines, so the module's references resolve to
+    the one shared definition, and import the library when anything went.
+    Returns the new text and the names dropped."""
+    have = shared_names()
+    head, sep, rest = text.partition('\n/--')
+    if not sep:
+        return text, []
+    blocks = re.split(r'\n(?=/--)', '/--' + rest)
+    keep, dropped = [], []
+    for b in blocks:
+        m = DECL.search(b)
+        if m and m.group(1) in have:
+            dropped.append(m.group(1))
+            tail = b[b.find('\n\n', m.end()):] if '\n\n' in b[m.end():] else ''
+            # keep whatever follows the declaration in its block, such as the
+            # namespace's closing line
+            if tail.strip():
+                keep.append(tail.lstrip('\n'))
+        else:
+            keep.append(b)
+    if not dropped:
+        return text, []
+    if 'import NonosExtraction.Std.External' not in head:
+        head = head.replace('import Aeneas\n', 'import Aeneas\nimport NonosExtraction.Std.External\n', 1)
+    return head + '\n' + '\n'.join(keep), dropped
 
 
 def external_file(template, module):
@@ -152,12 +185,15 @@ def build(source, max_files=200, keep=False, out=None, leandir=None):
                       t, flags=re.M)
     for f in ('Types.lean', 'Funs.lean'):
         if (dest / f).exists():
-            (lean_path / f).write_text(fix((dest / f).read_text()))
+            t = fix((dest / f).read_text())
+            if f == 'Types.lean':
+                t, _ = strip_shared(t)
+            (lean_path / f).write_text(t)
     # Library types Aeneas does not model are declared opaque here. A theorem
     # that mentions one inherits that declaration as an axiom and is rejected.
     ttmpl = dest / 'TypesExternal_Template.lean'
     if ttmpl.exists():
-        (lean_path / 'TypesExternal.lean').write_text(fix(ttmpl.read_text()))
+        (lean_path / 'TypesExternal.lean').write_text(strip_shared(fix(ttmpl.read_text()))[0])
     axioms, dropped = [], []
     tmpl = dest / 'FunsExternal_Template.lean'
     if tmpl.exists():
@@ -237,6 +273,12 @@ if __name__ == '__main__':
 def refresh_externals(lean):
     """Drop from a generated module's FunsExternal.lean every axiom the shared
     library has since come to define. Returns the axioms still left."""
+    for f in ('Types.lean', 'TypesExternal.lean'):
+        tp = LEANDIR / lean / f
+        if tp.exists():
+            t, dropped = strip_shared(tp.read_text())
+            if dropped:
+                tp.write_text(t)
     path = LEANDIR / lean / 'FunsExternal.lean'
     if not path.exists():
         return []

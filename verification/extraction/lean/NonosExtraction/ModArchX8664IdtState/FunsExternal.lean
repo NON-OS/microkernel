@@ -40,17 +40,6 @@ axiom core.ptr.null (T : Type) : Result (ConstRawPtr T)
 axiom core.ptr.mut_ptr.RawPtrMutT.is_null
   {T : Type} : MutRawPtr T → Result Bool
 
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::new]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 536:4-536:43
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::new]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::new"]
-axiom core.sync.atomic.AtomicBoolAlign1U8.new
-  :
-  Bool → Result (core.sync.atomic.Atomic Bool
-    (core.sync.atomic.private.Align1 Std.U8))
-
 /-- [core::sync::atomic::{core::sync::atomic::Atomic<*mut T, core::sync::atomic::private::Align8<*mut T>>}::new]:
     Source: '/rustc/library/core/src/sync/atomic.rs', lines 1483:4-1483:47
     Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<*mut @T, core::sync::atomic::private::Align8<*mut @T>>}::new]
@@ -84,17 +73,6 @@ axiom core.sync.atomic.AtomicRawPtrMutTAlign8RawPtrMutT.store
   core.sync.atomic.Atomic (MutRawPtr T) (core.sync.atomic.private.Align8
     (MutRawPtr T)) → MutRawPtr T → core.sync.atomic.Ordering → Result
     Unit
-
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 2628:12-2628:50
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new"]
-axiom core.sync.atomic.AtomicU64Align8U64.new
-  :
-  Std.U64 → Result (core.sync.atomic.Atomic Std.U64
-    (core.sync.atomic.private.Align8 Std.U64))
 
 /-- [nonos_m_arch_x86_64_idt_state::arch::x86_64::idt::state::IRQ_HANDLERS::INIT]
     Source: 'src/arch/x86_64/idt/../../../../../../../../src/arch/x86_64/idt/state.rs', lines 39:4-39:72 -/

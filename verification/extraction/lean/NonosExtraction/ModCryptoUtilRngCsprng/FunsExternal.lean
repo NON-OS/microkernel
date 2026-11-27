@@ -35,19 +35,3 @@ axiom MutAArray.Insts.CoreIterTraitsCollectIntoIteratorMutATIterMut.into_iter
     Visibility: public -/
 @[rust_fun "core::ptr::write_volatile"]
 axiom core.ptr.write_volatile {T : Type} : MutRawPtr T → T → Result Unit
-
-/-- [core::sync::atomic::fence]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 4383:0-4383:29
-    Name pattern: [core::sync::atomic::fence]
-    Visibility: public -/
-@[rust_fun "core::sync::atomic::fence"]
-axiom core.sync.atomic.fence : core.sync.atomic.Ordering → Result Unit
-
-/-- [core::sync::atomic::compiler_fence]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 4461:0-4461:38
-    Name pattern: [core::sync::atomic::compiler_fence]
-    Visibility: public -/
-@[rust_fun "core::sync::atomic::compiler_fence"]
-axiom core.sync.atomic.compiler_fence
-  : core.sync.atomic.Ordering → Result Unit
-

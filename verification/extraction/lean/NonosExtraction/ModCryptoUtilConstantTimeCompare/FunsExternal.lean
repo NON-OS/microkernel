@@ -31,12 +31,3 @@ axiom core.num.U64.wrapping_neg : Std.U64 → Result Std.U64
     Visibility: public -/
 @[rust_fun "core::ptr::read_volatile"]
 axiom core.ptr.read_volatile {T : Type} : ConstRawPtr T → Result T
-
-/-- [core::sync::atomic::compiler_fence]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 4461:0-4461:38
-    Name pattern: [core::sync::atomic::compiler_fence]
-    Visibility: public -/
-@[rust_fun "core::sync::atomic::compiler_fence"]
-axiom core.sync.atomic.compiler_fence
-  : core.sync.atomic.Ordering → Result Unit
-

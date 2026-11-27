@@ -18,50 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_arch_x86_64_syscall_manager_init
 
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::new]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 536:4-536:43
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::new]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::new"]
-axiom core.sync.atomic.AtomicBoolAlign1U8.new
-  :
-  Bool → Result (core.sync.atomic.Atomic Bool
-    (core.sync.atomic.private.Align1 Std.U8))
-
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::load]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 738:4-738:47
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::load]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::load"]
-axiom core.sync.atomic.AtomicBoolAlign1U8.load
-  :
-  core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1 Std.U8) →
-    core.sync.atomic.Ordering → Result Bool
-
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::store]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 767:4-767:51
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::store]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::store"]
-axiom core.sync.atomic.AtomicBoolAlign1U8.store
-  :
-  core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1 Std.U8) →
-    Bool → core.sync.atomic.Ordering → Result Unit
-
-/-- [core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::swap]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 800:4-800:58
-    Name pattern: [core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::swap]
-    Visibility: public -/
-@[rust_fun
-  "core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::swap"]
-axiom core.sync.atomic.AtomicBoolAlign1U8.swap
-  :
-  core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1 Std.U8) →
-    Bool → core.sync.atomic.Ordering → Result Bool
-
 /-- [nonos_m_arch_x86_64_syscall_manager_init::arch::x86_64::asm::syscall::syscall_entry_asm]:
     Source: 'src/arch/x86_64/asm/../../../../../../../../src/arch/x86_64/asm/syscall.rs', lines 19:4-19:31
     Visibility: public -/

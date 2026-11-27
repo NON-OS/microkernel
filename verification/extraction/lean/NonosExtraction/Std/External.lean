@@ -646,3 +646,186 @@ theorem NonosExtraction.Std.iterFold_spec {T B F : Type}
   refine ⟨by simp, fun v h => ?_⟩
   obtain ⟨hh, _⟩ := List.getElem?_eq_some_iff.mp (by simpa using h)
   simpa using hh
+
+/-! Atomics. Aeneas leaves the atomic types and their operations as axioms in
+every module that uses them. A cell is modelled by its value: Aeneas passes an
+atomic by shared reference, so an update is not visible to the caller in this
+model, and nothing here claims it is. What is modelled exactly is when an
+operation panics, which is what a never-fails theorem is about: `load` panics
+on `Release` and `AcqRel`, `store` on `Acquire` and `AcqRel`, a
+`compare_exchange` on a failure ordering of `Release` or `AcqRel`, and `fence`
+and `compiler_fence` on `Relaxed`. The arithmetic ones wrap and never panic. -/
+
+@[rust_type "core::sync::atomic::Ordering"]
+inductive core.sync.atomic.Ordering where
+  | Relaxed : core.sync.atomic.Ordering
+  | Release : core.sync.atomic.Ordering
+  | Acquire : core.sync.atomic.Ordering
+  | AcqRel : core.sync.atomic.Ordering
+  | SeqCst : core.sync.atomic.Ordering
+  deriving DecidableEq
+
+@[rust_type "core::sync::atomic::Atomic", reducible] def core.sync.atomic.Atomic (T : Type) (_Storage : Type) : Type := T
+@[rust_type "core::sync::atomic::private::Align1", reducible] def core.sync.atomic.private.Align1 (T : Type) : Type := T
+@[rust_type "core::sync::atomic::private::Align2", reducible] def core.sync.atomic.private.Align2 (T : Type) : Type := T
+@[rust_type "core::sync::atomic::private::Align4", reducible] def core.sync.atomic.private.Align4 (T : Type) : Type := T
+@[rust_type "core::sync::atomic::private::Align8", reducible] def core.sync.atomic.private.Align8 (T : Type) : Type := T
+
+namespace NonosExtraction.Std
+
+/-- The orderings `load` accepts. -/
+@[simp, step_simps] def loadOk : core.sync.atomic.Ordering → Bool
+  | .Release | .AcqRel => false
+  | _ => true
+/-- The orderings `store` accepts. -/
+@[simp, step_simps] def storeOk : core.sync.atomic.Ordering → Bool
+  | .Acquire | .AcqRel => false
+  | _ => true
+/-- The orderings a fence accepts. -/
+@[simp, step_simps] def fenceOk : core.sync.atomic.Ordering → Bool
+  | .Relaxed => false
+  | _ => true
+
+def aLoad {T S : Type} (a : core.sync.atomic.Atomic T S) (o : core.sync.atomic.Ordering) : Result T :=
+  if loadOk o then Aeneas.Std.Result.ok a else .fail .panic
+def aStore {T S : Type} (_a : core.sync.atomic.Atomic T S) (_v : T) (o : core.sync.atomic.Ordering) : Result Unit :=
+  if storeOk o then Aeneas.Std.Result.ok () else .fail .panic
+/-- `swap`, `fetch_add`, `fetch_sub`: the old value; any ordering is valid. -/
+def aRmw {T S : Type} (a : core.sync.atomic.Atomic T S) (_v : T) (_o : core.sync.atomic.Ordering) : Result T :=
+  Aeneas.Std.Result.ok a
+def aCas {T S : Type} [DecidableEq T] (a : core.sync.atomic.Atomic T S) (cur _new : T) (_s f : core.sync.atomic.Ordering) :
+    Result (core.result.Result T T) :=
+  if loadOk f then
+    Aeneas.Std.Result.ok (if a = cur then .Ok a else .Err a)
+  else .fail .panic
+
+end NonosExtraction.Std
+open NonosExtraction.Std
+
+@[rust_fun "core::sync::atomic::fence"]
+def core.sync.atomic.fence (o : core.sync.atomic.Ordering) : Result Unit :=
+  if fenceOk o then Aeneas.Std.Result.ok () else .fail .panic
+@[rust_fun "core::sync::atomic::compiler_fence"]
+def core.sync.atomic.compiler_fence (o : core.sync.atomic.Ordering) : Result Unit :=
+  if fenceOk o then Aeneas.Std.Result.ok () else .fail .panic
+
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::new"]
+def core.sync.atomic.AtomicBoolAlign1U8.new (v : Bool) : Result (core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1 Std.U8)) := Aeneas.Std.Result.ok v
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::load"]
+def core.sync.atomic.AtomicBoolAlign1U8.load (a : core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1 Std.U8)) (o : core.sync.atomic.Ordering) : Result Bool := aLoad a o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::store"]
+def core.sync.atomic.AtomicBoolAlign1U8.store (a : core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1 Std.U8)) (v : Bool) (o : core.sync.atomic.Ordering) : Result Unit := aStore a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::swap"]
+def core.sync.atomic.AtomicBoolAlign1U8.swap (a : core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1 Std.U8)) (v : Bool) (o : core.sync.atomic.Ordering) : Result Bool := aRmw a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u8, core::sync::atomic::private::Align1<u8>>}::new"]
+def core.sync.atomic.AtomicU8Align1U8.new (v : Std.U8) : Result (core.sync.atomic.Atomic Std.U8 (core.sync.atomic.private.Align1 Std.U8)) := Aeneas.Std.Result.ok v
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u8, core::sync::atomic::private::Align1<u8>>}::load"]
+def core.sync.atomic.AtomicU8Align1U8.load (a : core.sync.atomic.Atomic Std.U8 (core.sync.atomic.private.Align1 Std.U8)) (o : core.sync.atomic.Ordering) : Result Std.U8 := aLoad a o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u8, core::sync::atomic::private::Align1<u8>>}::store"]
+def core.sync.atomic.AtomicU8Align1U8.store (a : core.sync.atomic.Atomic Std.U8 (core.sync.atomic.private.Align1 Std.U8)) (v : Std.U8) (o : core.sync.atomic.Ordering) : Result Unit := aStore a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u8, core::sync::atomic::private::Align1<u8>>}::fetch_add"]
+def core.sync.atomic.AtomicU8Align1U8.fetch_add (a : core.sync.atomic.Atomic Std.U8 (core.sync.atomic.private.Align1 Std.U8)) (v : Std.U8) (o : core.sync.atomic.Ordering) : Result Std.U8 := aRmw a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u8, core::sync::atomic::private::Align1<u8>>}::fetch_sub"]
+def core.sync.atomic.AtomicU8Align1U8.fetch_sub (a : core.sync.atomic.Atomic Std.U8 (core.sync.atomic.private.Align1 Std.U8)) (v : Std.U8) (o : core.sync.atomic.Ordering) : Result Std.U8 := aRmw a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u8, core::sync::atomic::private::Align1<u8>>}::swap"]
+def core.sync.atomic.AtomicU8Align1U8.swap (a : core.sync.atomic.Atomic Std.U8 (core.sync.atomic.private.Align1 Std.U8)) (v : Std.U8) (o : core.sync.atomic.Ordering) : Result Std.U8 := aRmw a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u8, core::sync::atomic::private::Align1<u8>>}::compare_exchange"]
+def core.sync.atomic.AtomicU8Align1U8.compare_exchange (a : core.sync.atomic.Atomic Std.U8 (core.sync.atomic.private.Align1 Std.U8)) (c n : Std.U8) (s f : core.sync.atomic.Ordering) : Result (core.result.Result Std.U8 Std.U8) := aCas (T := Std.U8) (S := core.sync.atomic.private.Align1 Std.U8) a c n s f
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u16, core::sync::atomic::private::Align2<u16>>}::new"]
+def core.sync.atomic.AtomicU16Align2U16.new (v : Std.U16) : Result (core.sync.atomic.Atomic Std.U16 (core.sync.atomic.private.Align2 Std.U16)) := Aeneas.Std.Result.ok v
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u16, core::sync::atomic::private::Align2<u16>>}::load"]
+def core.sync.atomic.AtomicU16Align2U16.load (a : core.sync.atomic.Atomic Std.U16 (core.sync.atomic.private.Align2 Std.U16)) (o : core.sync.atomic.Ordering) : Result Std.U16 := aLoad a o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u16, core::sync::atomic::private::Align2<u16>>}::store"]
+def core.sync.atomic.AtomicU16Align2U16.store (a : core.sync.atomic.Atomic Std.U16 (core.sync.atomic.private.Align2 Std.U16)) (v : Std.U16) (o : core.sync.atomic.Ordering) : Result Unit := aStore a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u16, core::sync::atomic::private::Align2<u16>>}::fetch_add"]
+def core.sync.atomic.AtomicU16Align2U16.fetch_add (a : core.sync.atomic.Atomic Std.U16 (core.sync.atomic.private.Align2 Std.U16)) (v : Std.U16) (o : core.sync.atomic.Ordering) : Result Std.U16 := aRmw a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u16, core::sync::atomic::private::Align2<u16>>}::fetch_sub"]
+def core.sync.atomic.AtomicU16Align2U16.fetch_sub (a : core.sync.atomic.Atomic Std.U16 (core.sync.atomic.private.Align2 Std.U16)) (v : Std.U16) (o : core.sync.atomic.Ordering) : Result Std.U16 := aRmw a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u16, core::sync::atomic::private::Align2<u16>>}::swap"]
+def core.sync.atomic.AtomicU16Align2U16.swap (a : core.sync.atomic.Atomic Std.U16 (core.sync.atomic.private.Align2 Std.U16)) (v : Std.U16) (o : core.sync.atomic.Ordering) : Result Std.U16 := aRmw a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u16, core::sync::atomic::private::Align2<u16>>}::compare_exchange"]
+def core.sync.atomic.AtomicU16Align2U16.compare_exchange (a : core.sync.atomic.Atomic Std.U16 (core.sync.atomic.private.Align2 Std.U16)) (c n : Std.U16) (s f : core.sync.atomic.Ordering) : Result (core.result.Result Std.U16 Std.U16) := aCas (T := Std.U16) (S := core.sync.atomic.private.Align2 Std.U16) a c n s f
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u32, core::sync::atomic::private::Align4<u32>>}::new"]
+def core.sync.atomic.AtomicU32Align4U32.new (v : Std.U32) : Result (core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4 Std.U32)) := Aeneas.Std.Result.ok v
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u32, core::sync::atomic::private::Align4<u32>>}::load"]
+def core.sync.atomic.AtomicU32Align4U32.load (a : core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4 Std.U32)) (o : core.sync.atomic.Ordering) : Result Std.U32 := aLoad a o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u32, core::sync::atomic::private::Align4<u32>>}::store"]
+def core.sync.atomic.AtomicU32Align4U32.store (a : core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4 Std.U32)) (v : Std.U32) (o : core.sync.atomic.Ordering) : Result Unit := aStore a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u32, core::sync::atomic::private::Align4<u32>>}::fetch_add"]
+def core.sync.atomic.AtomicU32Align4U32.fetch_add (a : core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4 Std.U32)) (v : Std.U32) (o : core.sync.atomic.Ordering) : Result Std.U32 := aRmw a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u32, core::sync::atomic::private::Align4<u32>>}::fetch_sub"]
+def core.sync.atomic.AtomicU32Align4U32.fetch_sub (a : core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4 Std.U32)) (v : Std.U32) (o : core.sync.atomic.Ordering) : Result Std.U32 := aRmw a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u32, core::sync::atomic::private::Align4<u32>>}::swap"]
+def core.sync.atomic.AtomicU32Align4U32.swap (a : core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4 Std.U32)) (v : Std.U32) (o : core.sync.atomic.Ordering) : Result Std.U32 := aRmw a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u32, core::sync::atomic::private::Align4<u32>>}::compare_exchange"]
+def core.sync.atomic.AtomicU32Align4U32.compare_exchange (a : core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4 Std.U32)) (c n : Std.U32) (s f : core.sync.atomic.Ordering) : Result (core.result.Result Std.U32 Std.U32) := aCas (T := Std.U32) (S := core.sync.atomic.private.Align4 Std.U32) a c n s f
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::new"]
+def core.sync.atomic.AtomicU64Align8U64.new (v : Std.U64) : Result (core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64)) := Aeneas.Std.Result.ok v
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::load"]
+def core.sync.atomic.AtomicU64Align8U64.load (a : core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64)) (o : core.sync.atomic.Ordering) : Result Std.U64 := aLoad a o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::store"]
+def core.sync.atomic.AtomicU64Align8U64.store (a : core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64)) (v : Std.U64) (o : core.sync.atomic.Ordering) : Result Unit := aStore a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::fetch_add"]
+def core.sync.atomic.AtomicU64Align8U64.fetch_add (a : core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64)) (v : Std.U64) (o : core.sync.atomic.Ordering) : Result Std.U64 := aRmw a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::fetch_sub"]
+def core.sync.atomic.AtomicU64Align8U64.fetch_sub (a : core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64)) (v : Std.U64) (o : core.sync.atomic.Ordering) : Result Std.U64 := aRmw a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::swap"]
+def core.sync.atomic.AtomicU64Align8U64.swap (a : core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64)) (v : Std.U64) (o : core.sync.atomic.Ordering) : Result Std.U64 := aRmw a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<u64, core::sync::atomic::private::Align8<u64>>}::compare_exchange"]
+def core.sync.atomic.AtomicU64Align8U64.compare_exchange (a : core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64)) (c n : Std.U64) (s f : core.sync.atomic.Ordering) : Result (core.result.Result Std.U64 Std.U64) := aCas (T := Std.U64) (S := core.sync.atomic.private.Align8 Std.U64) a c n s f
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::new"]
+def core.sync.atomic.AtomicUsizeAlign8Usize.new (v : Std.Usize) : Result (core.sync.atomic.Atomic Std.Usize (core.sync.atomic.private.Align8 Std.Usize)) := Aeneas.Std.Result.ok v
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::load"]
+def core.sync.atomic.AtomicUsizeAlign8Usize.load (a : core.sync.atomic.Atomic Std.Usize (core.sync.atomic.private.Align8 Std.Usize)) (o : core.sync.atomic.Ordering) : Result Std.Usize := aLoad a o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::store"]
+def core.sync.atomic.AtomicUsizeAlign8Usize.store (a : core.sync.atomic.Atomic Std.Usize (core.sync.atomic.private.Align8 Std.Usize)) (v : Std.Usize) (o : core.sync.atomic.Ordering) : Result Unit := aStore a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::fetch_add"]
+def core.sync.atomic.AtomicUsizeAlign8Usize.fetch_add (a : core.sync.atomic.Atomic Std.Usize (core.sync.atomic.private.Align8 Std.Usize)) (v : Std.Usize) (o : core.sync.atomic.Ordering) : Result Std.Usize := aRmw a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::fetch_sub"]
+def core.sync.atomic.AtomicUsizeAlign8Usize.fetch_sub (a : core.sync.atomic.Atomic Std.Usize (core.sync.atomic.private.Align8 Std.Usize)) (v : Std.Usize) (o : core.sync.atomic.Ordering) : Result Std.Usize := aRmw a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::swap"]
+def core.sync.atomic.AtomicUsizeAlign8Usize.swap (a : core.sync.atomic.Atomic Std.Usize (core.sync.atomic.private.Align8 Std.Usize)) (v : Std.Usize) (o : core.sync.atomic.Ordering) : Result Std.Usize := aRmw a v o
+@[rust_fun "core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::compare_exchange"]
+def core.sync.atomic.AtomicUsizeAlign8Usize.compare_exchange (a : core.sync.atomic.Atomic Std.Usize (core.sync.atomic.private.Align8 Std.Usize)) (c n : Std.Usize) (s f : core.sync.atomic.Ordering) : Result (core.result.Result Std.Usize Std.Usize) := aCas (T := Std.Usize) (S := core.sync.atomic.private.Align8 Std.Usize) a c n s f
+
+@[step] theorem core.sync.atomic.AtomicBoolAlign1U8.new_spec (v : Bool) : core.sync.atomic.AtomicBoolAlign1U8.new v ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicBoolAlign1U8.new]
+@[step] theorem core.sync.atomic.AtomicBoolAlign1U8.load_spec (a : core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1 Std.U8)) (o : core.sync.atomic.Ordering) (h : loadOk o = true) : core.sync.atomic.AtomicBoolAlign1U8.load a o ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicBoolAlign1U8.load, aLoad, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.AtomicBoolAlign1U8.store_spec (a : core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1 Std.U8)) (v : Bool) (o : core.sync.atomic.Ordering) (h : storeOk o = true) : core.sync.atomic.AtomicBoolAlign1U8.store a v o ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicBoolAlign1U8.store, aStore, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.AtomicBoolAlign1U8.swap_spec (a : core.sync.atomic.Atomic Bool (core.sync.atomic.private.Align1 Std.U8)) (v : Bool) (o : core.sync.atomic.Ordering) : core.sync.atomic.AtomicBoolAlign1U8.swap a v o ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicBoolAlign1U8.swap, aRmw]
+@[step] theorem core.sync.atomic.AtomicU8Align1U8.new_spec (v : Std.U8) : core.sync.atomic.AtomicU8Align1U8.new v ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicU8Align1U8.new]
+@[step] theorem core.sync.atomic.AtomicU8Align1U8.load_spec (a : core.sync.atomic.Atomic Std.U8 (core.sync.atomic.private.Align1 Std.U8)) (o : core.sync.atomic.Ordering) (h : loadOk o = true) : core.sync.atomic.AtomicU8Align1U8.load a o ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicU8Align1U8.load, aLoad, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.AtomicU8Align1U8.store_spec (a : core.sync.atomic.Atomic Std.U8 (core.sync.atomic.private.Align1 Std.U8)) (v : Std.U8) (o : core.sync.atomic.Ordering) (h : storeOk o = true) : core.sync.atomic.AtomicU8Align1U8.store a v o ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicU8Align1U8.store, aStore, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.AtomicU8Align1U8.fetch_add_spec (a : core.sync.atomic.Atomic Std.U8 (core.sync.atomic.private.Align1 Std.U8)) (v : Std.U8) (o : core.sync.atomic.Ordering) : core.sync.atomic.AtomicU8Align1U8.fetch_add a v o ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicU8Align1U8.fetch_add, aRmw]
+@[step] theorem core.sync.atomic.AtomicU8Align1U8.fetch_sub_spec (a : core.sync.atomic.Atomic Std.U8 (core.sync.atomic.private.Align1 Std.U8)) (v : Std.U8) (o : core.sync.atomic.Ordering) : core.sync.atomic.AtomicU8Align1U8.fetch_sub a v o ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicU8Align1U8.fetch_sub, aRmw]
+@[step] theorem core.sync.atomic.AtomicU8Align1U8.swap_spec (a : core.sync.atomic.Atomic Std.U8 (core.sync.atomic.private.Align1 Std.U8)) (v : Std.U8) (o : core.sync.atomic.Ordering) : core.sync.atomic.AtomicU8Align1U8.swap a v o ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicU8Align1U8.swap, aRmw]
+@[step] theorem core.sync.atomic.AtomicU8Align1U8.compare_exchange_spec (a : core.sync.atomic.Atomic Std.U8 (core.sync.atomic.private.Align1 Std.U8)) (c n : Std.U8) (s f : core.sync.atomic.Ordering) (h : loadOk f = true) : core.sync.atomic.AtomicU8Align1U8.compare_exchange a c n s f ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicU8Align1U8.compare_exchange, aCas, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.AtomicU16Align2U16.new_spec (v : Std.U16) : core.sync.atomic.AtomicU16Align2U16.new v ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicU16Align2U16.new]
+@[step] theorem core.sync.atomic.AtomicU16Align2U16.load_spec (a : core.sync.atomic.Atomic Std.U16 (core.sync.atomic.private.Align2 Std.U16)) (o : core.sync.atomic.Ordering) (h : loadOk o = true) : core.sync.atomic.AtomicU16Align2U16.load a o ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicU16Align2U16.load, aLoad, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.AtomicU16Align2U16.store_spec (a : core.sync.atomic.Atomic Std.U16 (core.sync.atomic.private.Align2 Std.U16)) (v : Std.U16) (o : core.sync.atomic.Ordering) (h : storeOk o = true) : core.sync.atomic.AtomicU16Align2U16.store a v o ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicU16Align2U16.store, aStore, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.AtomicU16Align2U16.fetch_add_spec (a : core.sync.atomic.Atomic Std.U16 (core.sync.atomic.private.Align2 Std.U16)) (v : Std.U16) (o : core.sync.atomic.Ordering) : core.sync.atomic.AtomicU16Align2U16.fetch_add a v o ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicU16Align2U16.fetch_add, aRmw]
+@[step] theorem core.sync.atomic.AtomicU16Align2U16.fetch_sub_spec (a : core.sync.atomic.Atomic Std.U16 (core.sync.atomic.private.Align2 Std.U16)) (v : Std.U16) (o : core.sync.atomic.Ordering) : core.sync.atomic.AtomicU16Align2U16.fetch_sub a v o ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicU16Align2U16.fetch_sub, aRmw]
+@[step] theorem core.sync.atomic.AtomicU16Align2U16.swap_spec (a : core.sync.atomic.Atomic Std.U16 (core.sync.atomic.private.Align2 Std.U16)) (v : Std.U16) (o : core.sync.atomic.Ordering) : core.sync.atomic.AtomicU16Align2U16.swap a v o ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicU16Align2U16.swap, aRmw]
+@[step] theorem core.sync.atomic.AtomicU16Align2U16.compare_exchange_spec (a : core.sync.atomic.Atomic Std.U16 (core.sync.atomic.private.Align2 Std.U16)) (c n : Std.U16) (s f : core.sync.atomic.Ordering) (h : loadOk f = true) : core.sync.atomic.AtomicU16Align2U16.compare_exchange a c n s f ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicU16Align2U16.compare_exchange, aCas, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.AtomicU32Align4U32.new_spec (v : Std.U32) : core.sync.atomic.AtomicU32Align4U32.new v ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicU32Align4U32.new]
+@[step] theorem core.sync.atomic.AtomicU32Align4U32.load_spec (a : core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4 Std.U32)) (o : core.sync.atomic.Ordering) (h : loadOk o = true) : core.sync.atomic.AtomicU32Align4U32.load a o ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicU32Align4U32.load, aLoad, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.AtomicU32Align4U32.store_spec (a : core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4 Std.U32)) (v : Std.U32) (o : core.sync.atomic.Ordering) (h : storeOk o = true) : core.sync.atomic.AtomicU32Align4U32.store a v o ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicU32Align4U32.store, aStore, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.AtomicU32Align4U32.fetch_add_spec (a : core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4 Std.U32)) (v : Std.U32) (o : core.sync.atomic.Ordering) : core.sync.atomic.AtomicU32Align4U32.fetch_add a v o ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicU32Align4U32.fetch_add, aRmw]
+@[step] theorem core.sync.atomic.AtomicU32Align4U32.fetch_sub_spec (a : core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4 Std.U32)) (v : Std.U32) (o : core.sync.atomic.Ordering) : core.sync.atomic.AtomicU32Align4U32.fetch_sub a v o ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicU32Align4U32.fetch_sub, aRmw]
+@[step] theorem core.sync.atomic.AtomicU32Align4U32.swap_spec (a : core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4 Std.U32)) (v : Std.U32) (o : core.sync.atomic.Ordering) : core.sync.atomic.AtomicU32Align4U32.swap a v o ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicU32Align4U32.swap, aRmw]
+@[step] theorem core.sync.atomic.AtomicU32Align4U32.compare_exchange_spec (a : core.sync.atomic.Atomic Std.U32 (core.sync.atomic.private.Align4 Std.U32)) (c n : Std.U32) (s f : core.sync.atomic.Ordering) (h : loadOk f = true) : core.sync.atomic.AtomicU32Align4U32.compare_exchange a c n s f ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicU32Align4U32.compare_exchange, aCas, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.AtomicU64Align8U64.new_spec (v : Std.U64) : core.sync.atomic.AtomicU64Align8U64.new v ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicU64Align8U64.new]
+@[step] theorem core.sync.atomic.AtomicU64Align8U64.load_spec (a : core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64)) (o : core.sync.atomic.Ordering) (h : loadOk o = true) : core.sync.atomic.AtomicU64Align8U64.load a o ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicU64Align8U64.load, aLoad, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.AtomicU64Align8U64.store_spec (a : core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64)) (v : Std.U64) (o : core.sync.atomic.Ordering) (h : storeOk o = true) : core.sync.atomic.AtomicU64Align8U64.store a v o ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicU64Align8U64.store, aStore, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.AtomicU64Align8U64.fetch_add_spec (a : core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64)) (v : Std.U64) (o : core.sync.atomic.Ordering) : core.sync.atomic.AtomicU64Align8U64.fetch_add a v o ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicU64Align8U64.fetch_add, aRmw]
+@[step] theorem core.sync.atomic.AtomicU64Align8U64.fetch_sub_spec (a : core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64)) (v : Std.U64) (o : core.sync.atomic.Ordering) : core.sync.atomic.AtomicU64Align8U64.fetch_sub a v o ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicU64Align8U64.fetch_sub, aRmw]
+@[step] theorem core.sync.atomic.AtomicU64Align8U64.swap_spec (a : core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64)) (v : Std.U64) (o : core.sync.atomic.Ordering) : core.sync.atomic.AtomicU64Align8U64.swap a v o ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicU64Align8U64.swap, aRmw]
+@[step] theorem core.sync.atomic.AtomicU64Align8U64.compare_exchange_spec (a : core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64)) (c n : Std.U64) (s f : core.sync.atomic.Ordering) (h : loadOk f = true) : core.sync.atomic.AtomicU64Align8U64.compare_exchange a c n s f ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicU64Align8U64.compare_exchange, aCas, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.AtomicUsizeAlign8Usize.new_spec (v : Std.Usize) : core.sync.atomic.AtomicUsizeAlign8Usize.new v ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicUsizeAlign8Usize.new]
+@[step] theorem core.sync.atomic.AtomicUsizeAlign8Usize.load_spec (a : core.sync.atomic.Atomic Std.Usize (core.sync.atomic.private.Align8 Std.Usize)) (o : core.sync.atomic.Ordering) (h : loadOk o = true) : core.sync.atomic.AtomicUsizeAlign8Usize.load a o ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicUsizeAlign8Usize.load, aLoad, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.AtomicUsizeAlign8Usize.store_spec (a : core.sync.atomic.Atomic Std.Usize (core.sync.atomic.private.Align8 Std.Usize)) (v : Std.Usize) (o : core.sync.atomic.Ordering) (h : storeOk o = true) : core.sync.atomic.AtomicUsizeAlign8Usize.store a v o ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicUsizeAlign8Usize.store, aStore, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.AtomicUsizeAlign8Usize.fetch_add_spec (a : core.sync.atomic.Atomic Std.Usize (core.sync.atomic.private.Align8 Std.Usize)) (v : Std.Usize) (o : core.sync.atomic.Ordering) : core.sync.atomic.AtomicUsizeAlign8Usize.fetch_add a v o ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicUsizeAlign8Usize.fetch_add, aRmw]
+@[step] theorem core.sync.atomic.AtomicUsizeAlign8Usize.fetch_sub_spec (a : core.sync.atomic.Atomic Std.Usize (core.sync.atomic.private.Align8 Std.Usize)) (v : Std.Usize) (o : core.sync.atomic.Ordering) : core.sync.atomic.AtomicUsizeAlign8Usize.fetch_sub a v o ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicUsizeAlign8Usize.fetch_sub, aRmw]
+@[step] theorem core.sync.atomic.AtomicUsizeAlign8Usize.swap_spec (a : core.sync.atomic.Atomic Std.Usize (core.sync.atomic.private.Align8 Std.Usize)) (v : Std.Usize) (o : core.sync.atomic.Ordering) : core.sync.atomic.AtomicUsizeAlign8Usize.swap a v o ⦃ _ => True ⦄ := by simp [core.sync.atomic.AtomicUsizeAlign8Usize.swap, aRmw]
+@[step] theorem core.sync.atomic.AtomicUsizeAlign8Usize.compare_exchange_spec (a : core.sync.atomic.Atomic Std.Usize (core.sync.atomic.private.Align8 Std.Usize)) (c n : Std.Usize) (s f : core.sync.atomic.Ordering) (h : loadOk f = true) : core.sync.atomic.AtomicUsizeAlign8Usize.compare_exchange a c n s f ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicUsizeAlign8Usize.compare_exchange, aCas, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.fence_spec (o : core.sync.atomic.Ordering) (h : fenceOk o = true) : core.sync.atomic.fence o ⦃ _ => True ⦄ := by simp only [core.sync.atomic.fence, h, if_true, WP.spec_ok]
+@[step] theorem core.sync.atomic.compiler_fence_spec (o : core.sync.atomic.Ordering) (h : fenceOk o = true) : core.sync.atomic.compiler_fence o ⦃ _ => True ⦄ := by simp only [core.sync.atomic.compiler_fence, h, if_true, WP.spec_ok]

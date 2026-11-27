@@ -25,14 +25,6 @@ open nonos_m_fs_cryptofs_types
 @[rust_fun "core::ptr::write_volatile"]
 axiom core.ptr.write_volatile {T : Type} : MutRawPtr T → T → Result Unit
 
-/-- [core::sync::atomic::compiler_fence]:
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 4461:0-4461:38
-    Name pattern: [core::sync::atomic::compiler_fence]
-    Visibility: public -/
-@[rust_fun "core::sync::atomic::compiler_fence"]
-axiom core.sync.atomic.compiler_fence
-  : core.sync.atomic.Ordering → Result Unit
-
 /-- [alloc::vec::{alloc::vec::Vec<T>}::clear]:
     Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3028:4-3028:27
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::clear]

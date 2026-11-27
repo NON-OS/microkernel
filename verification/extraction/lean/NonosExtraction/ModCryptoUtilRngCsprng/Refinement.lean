@@ -10,6 +10,36 @@ set_option maxHeartbeats 400000
 open nonos_m_crypto_util_rng_csprng
 namespace NonosExtraction.ModCryptoUtilRngCsprngRefinement
 
+/-- `compiler_fence` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem crypto_util_constant_time_barriers_compiler_fence_never_fails  :
+    crypto.util.constant_time.barriers.compiler_fence ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [crypto.util.constant_time.barriers.compiler_fence, lift])
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; simp_all)
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `memory_fence` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem crypto_util_constant_time_barriers_memory_fence_never_fails  :
+    crypto.util.constant_time.barriers.memory_fence ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold crypto.util.constant_time.barriers.memory_fence; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [crypto.util.constant_time.barriers.memory_fence, lift])
+  | no_sorry (unfold crypto.util.constant_time.barriers.memory_fence; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold crypto.util.constant_time.barriers.memory_fence; simp_all)
+  | no_sorry (unfold crypto.util.constant_time.barriers.memory_fence; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold crypto.util.constant_time.barriers.memory_fence; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold crypto.util.constant_time.barriers.memory_fence; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `initialize_state` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -84,6 +114,8 @@ theorem crypto_util_rng_csprng_ChaChaRng_impl_blocks_generated_never_fails (self
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold crypto.util.rng.csprng.ChaChaRng.impl.blocks_generated; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+#print axioms NonosExtraction.ModCryptoUtilRngCsprngRefinement.crypto_util_constant_time_barriers_compiler_fence_never_fails
+#print axioms NonosExtraction.ModCryptoUtilRngCsprngRefinement.crypto_util_constant_time_barriers_memory_fence_never_fails
 #print axioms NonosExtraction.ModCryptoUtilRngCsprngRefinement.crypto_util_rng_csprng_ChaChaRng_initialize_state_loop_never_fails
 #print axioms NonosExtraction.ModCryptoUtilRngCsprngRefinement.crypto_util_rng_csprng_ChaChaRng_initialize_state_never_fails
 #print axioms NonosExtraction.ModCryptoUtilRngCsprngRefinement.crypto_util_rng_csprng_ChaChaRng_new_never_fails

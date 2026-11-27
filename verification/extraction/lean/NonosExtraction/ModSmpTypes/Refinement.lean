@@ -10,6 +10,21 @@ set_option maxHeartbeats 400000
 open nonos_m_smp_types
 namespace NonosExtraction.ModSmpTypesRefinement
 
+/-- `new` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_boot_claim_BootClaim_new_never_fails  :
+    smp.boot_claim.BootClaim.new ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.boot_claim.BootClaim.new; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.boot_claim.BootClaim.new, lift])
+  | no_sorry (unfold smp.boot_claim.BootClaim.new; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.boot_claim.BootClaim.new; simp_all)
+  | no_sorry (unfold smp.boot_claim.BootClaim.new; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.boot_claim.BootClaim.new; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.boot_claim.BootClaim.new; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -99,6 +114,231 @@ theorem smp_types_Stage_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self :
   | no_sorry (unfold smp.types.Stage.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold smp.types.Stage.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `new` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_types_CpuDescriptor_new_never_fails  :
+    smp.types.CpuDescriptor.new ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.types.CpuDescriptor.new; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.types.CpuDescriptor.new, lift])
+  | no_sorry (unfold smp.types.CpuDescriptor.new; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.new; simp_all)
+  | no_sorry (unfold smp.types.CpuDescriptor.new; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.types.CpuDescriptor.new; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.new; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `set_state` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_types_CpuDescriptor_set_state_never_fails (self : smp.types.CpuDescriptor) (state : smp.types.CpuState) :
+    smp.types.CpuDescriptor.set_state self state ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.types.CpuDescriptor.set_state; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.types.CpuDescriptor.set_state, lift])
+  | no_sorry (unfold smp.types.CpuDescriptor.set_state; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.set_state; simp_all)
+  | no_sorry (unfold smp.types.CpuDescriptor.set_state; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.types.CpuDescriptor.set_state; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.set_state; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `set_stage` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_types_CpuDescriptor_set_stage_never_fails (self : smp.types.CpuDescriptor) (stage : smp.types.Stage) :
+    smp.types.CpuDescriptor.set_stage self stage ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.types.CpuDescriptor.set_stage; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.types.CpuDescriptor.set_stage, lift])
+  | no_sorry (unfold smp.types.CpuDescriptor.set_stage; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.set_stage; simp_all)
+  | no_sorry (unfold smp.types.CpuDescriptor.set_stage; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.types.CpuDescriptor.set_stage; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.set_stage; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `get_cpu_id` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_types_CpuDescriptor_get_cpu_id_never_fails (self : smp.types.CpuDescriptor) :
+    smp.types.CpuDescriptor.get_cpu_id self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.types.CpuDescriptor.get_cpu_id; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.types.CpuDescriptor.get_cpu_id, lift])
+  | no_sorry (unfold smp.types.CpuDescriptor.get_cpu_id; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_cpu_id; simp_all)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_cpu_id; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.types.CpuDescriptor.get_cpu_id; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_cpu_id; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `get_apic_id` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_types_CpuDescriptor_get_apic_id_never_fails (self : smp.types.CpuDescriptor) :
+    smp.types.CpuDescriptor.get_apic_id self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.types.CpuDescriptor.get_apic_id; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.types.CpuDescriptor.get_apic_id, lift])
+  | no_sorry (unfold smp.types.CpuDescriptor.get_apic_id; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_apic_id; simp_all)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_apic_id; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.types.CpuDescriptor.get_apic_id; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_apic_id; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `set_identity` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_types_CpuDescriptor_set_identity_never_fails (self : smp.types.CpuDescriptor) (cpu_id : Std.U32) (apic_id : Std.U32) (stack_size : Std.Usize) :
+    smp.types.CpuDescriptor.set_identity self cpu_id apic_id stack_size ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.types.CpuDescriptor.set_identity; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.types.CpuDescriptor.set_identity, lift])
+  | no_sorry (unfold smp.types.CpuDescriptor.set_identity; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.set_identity; simp_all)
+  | no_sorry (unfold smp.types.CpuDescriptor.set_identity; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.types.CpuDescriptor.set_identity; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.set_identity; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `get_numa_node` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_types_CpuDescriptor_get_numa_node_never_fails (self : smp.types.CpuDescriptor) :
+    smp.types.CpuDescriptor.get_numa_node self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.types.CpuDescriptor.get_numa_node; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.types.CpuDescriptor.get_numa_node, lift])
+  | no_sorry (unfold smp.types.CpuDescriptor.get_numa_node; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_numa_node; simp_all)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_numa_node; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.types.CpuDescriptor.get_numa_node; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_numa_node; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `get_stack_base` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_types_CpuDescriptor_get_stack_base_never_fails (self : smp.types.CpuDescriptor) :
+    smp.types.CpuDescriptor.get_stack_base self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.types.CpuDescriptor.get_stack_base; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.types.CpuDescriptor.get_stack_base, lift])
+  | no_sorry (unfold smp.types.CpuDescriptor.get_stack_base; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_stack_base; simp_all)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_stack_base; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.types.CpuDescriptor.get_stack_base; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_stack_base; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `get_stack_size` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_types_CpuDescriptor_get_stack_size_never_fails (self : smp.types.CpuDescriptor) :
+    smp.types.CpuDescriptor.get_stack_size self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.types.CpuDescriptor.get_stack_size; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.types.CpuDescriptor.get_stack_size, lift])
+  | no_sorry (unfold smp.types.CpuDescriptor.get_stack_size; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_stack_size; simp_all)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_stack_size; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.types.CpuDescriptor.get_stack_size; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_stack_size; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `get_idle_cycles` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_types_CpuDescriptor_get_idle_cycles_never_fails (self : smp.types.CpuDescriptor) :
+    smp.types.CpuDescriptor.get_idle_cycles self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.types.CpuDescriptor.get_idle_cycles; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.types.CpuDescriptor.get_idle_cycles, lift])
+  | no_sorry (unfold smp.types.CpuDescriptor.get_idle_cycles; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_idle_cycles; simp_all)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_idle_cycles; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.types.CpuDescriptor.get_idle_cycles; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_idle_cycles; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `get_total_cycles` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_types_CpuDescriptor_get_total_cycles_never_fails (self : smp.types.CpuDescriptor) :
+    smp.types.CpuDescriptor.get_total_cycles self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.types.CpuDescriptor.get_total_cycles; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.types.CpuDescriptor.get_total_cycles, lift])
+  | no_sorry (unfold smp.types.CpuDescriptor.get_total_cycles; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_total_cycles; simp_all)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_total_cycles; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.types.CpuDescriptor.get_total_cycles; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_total_cycles; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `get_current_pid` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_types_CpuDescriptor_get_current_pid_never_fails (self : smp.types.CpuDescriptor) :
+    smp.types.CpuDescriptor.get_current_pid self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.types.CpuDescriptor.get_current_pid; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.types.CpuDescriptor.get_current_pid, lift])
+  | no_sorry (unfold smp.types.CpuDescriptor.get_current_pid; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_current_pid; simp_all)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_current_pid; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.types.CpuDescriptor.get_current_pid; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_current_pid; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `get_preempt_disable_count` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_types_CpuDescriptor_get_preempt_disable_count_never_fails (self : smp.types.CpuDescriptor) :
+    smp.types.CpuDescriptor.get_preempt_disable_count self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.types.CpuDescriptor.get_preempt_disable_count; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.types.CpuDescriptor.get_preempt_disable_count, lift])
+  | no_sorry (unfold smp.types.CpuDescriptor.get_preempt_disable_count; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_preempt_disable_count; simp_all)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_preempt_disable_count; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.types.CpuDescriptor.get_preempt_disable_count; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_preempt_disable_count; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `is_in_interrupt` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_types_CpuDescriptor_is_in_interrupt_never_fails (self : smp.types.CpuDescriptor) :
+    smp.types.CpuDescriptor.is_in_interrupt self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.types.CpuDescriptor.is_in_interrupt; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.types.CpuDescriptor.is_in_interrupt, lift])
+  | no_sorry (unfold smp.types.CpuDescriptor.is_in_interrupt; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.is_in_interrupt; simp_all)
+  | no_sorry (unfold smp.types.CpuDescriptor.is_in_interrupt; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.types.CpuDescriptor.is_in_interrupt; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.is_in_interrupt; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `get_last_error` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_types_CpuDescriptor_get_last_error_never_fails (self : smp.types.CpuDescriptor) :
+    smp.types.CpuDescriptor.get_last_error self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.types.CpuDescriptor.get_last_error; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.types.CpuDescriptor.get_last_error, lift])
+  | no_sorry (unfold smp.types.CpuDescriptor.get_last_error; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_last_error; simp_all)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_last_error; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.types.CpuDescriptor.get_last_error; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.types.CpuDescriptor.get_last_error; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
 /-- `cpu_id` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -235,12 +475,28 @@ theorem smp_types_SmpStats_impl_bsp_apic_id_never_fails (self : smp.types.SmpSta
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold smp.types.SmpStats.impl.bsp_apic_id; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+#print axioms NonosExtraction.ModSmpTypesRefinement.smp_boot_claim_BootClaim_new_never_fails
 #print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuState_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuState_Insts_CoreCmpPartialEqCpuState_eq_never_fails
 #print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuState_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_Stage_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_Stage_Insts_CoreCmpPartialEqStage_eq_never_fails
 #print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_Stage_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuDescriptor_new_never_fails
+#print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuDescriptor_set_state_never_fails
+#print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuDescriptor_set_stage_never_fails
+#print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuDescriptor_get_cpu_id_never_fails
+#print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuDescriptor_get_apic_id_never_fails
+#print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuDescriptor_set_identity_never_fails
+#print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuDescriptor_get_numa_node_never_fails
+#print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuDescriptor_get_stack_base_never_fails
+#print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuDescriptor_get_stack_size_never_fails
+#print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuDescriptor_get_idle_cycles_never_fails
+#print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuDescriptor_get_total_cycles_never_fails
+#print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuDescriptor_get_current_pid_never_fails
+#print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuDescriptor_get_preempt_disable_count_never_fails
+#print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuDescriptor_is_in_interrupt_never_fails
+#print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuDescriptor_get_last_error_never_fails
 #print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuStats_impl_cpu_id_never_fails
 #print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuStats_impl_apic_id_never_fails
 #print axioms NonosExtraction.ModSmpTypesRefinement.smp_types_CpuStats_impl_state_never_fails

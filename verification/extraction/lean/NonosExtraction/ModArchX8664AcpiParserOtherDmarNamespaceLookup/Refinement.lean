@@ -42,6 +42,23 @@ theorem arch_x86_64_acpi_parser_other_dmar_andd_Andd_Insts_CoreCloneClone_clone_
   | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_andd.Andd.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_andd.Andd.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.other.acpi_path.same_path.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut, arch.x86_64.acpi.parser.other.acpi_path.same_path.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once, arch.x86_64.acpi.parser.other.dmar_namespace_lookup.namespace_requester.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedAnddBool.call_mut, arch.x86_64.acpi.parser.other.dmar_namespace_lookup.namespace_requester.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedAnddBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `namespace_dropped` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_parser_other_dmar_namespace_lookup_namespace_dropped_never_fails  :
+    arch.x86_64.acpi.parser.other.dmar_namespace_lookup.namespace_dropped ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_namespace_lookup.namespace_dropped; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.parser.other.dmar_namespace_lookup.namespace_dropped, lift])
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_namespace_lookup.namespace_dropped; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_namespace_lookup.namespace_dropped; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_namespace_lookup.namespace_dropped; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_namespace_lookup.namespace_dropped; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_namespace_lookup.namespace_dropped; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_namespace_lookup.namespace_dropped; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.other.acpi_path.same_path.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut, arch.x86_64.acpi.parser.other.acpi_path.same_path.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once, arch.x86_64.acpi.parser.other.dmar_namespace_lookup.namespace_requester.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedAnddBool.call_mut, arch.x86_64.acpi.parser.other.dmar_namespace_lookup.namespace_requester.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedAnddBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModArchX8664AcpiParserOtherDmarNamespaceLookupRefinement.arch_x86_64_acpi_parser_other_acpi_path_padded_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiParserOtherDmarNamespaceLookupRefinement.arch_x86_64_acpi_parser_other_dmar_andd_Andd_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiParserOtherDmarNamespaceLookupRefinement.arch_x86_64_acpi_parser_other_dmar_namespace_lookup_namespace_dropped_never_fails
 end NonosExtraction.ModArchX8664AcpiParserOtherDmarNamespaceLookupRefinement

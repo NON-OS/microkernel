@@ -186,6 +186,22 @@ theorem hardware_broker_acpi_cpu_store_Adopted_Insts_CoreCmpEq_assert_fields_are
   | no_sorry (unfold hardware.broker.acpi.cpu_store.Adopted.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.broker.acpi.cpu_store.Adopted.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.acpi.cpu_store.adopt.closure.Insts.CoreOpsFunctionFnMutTupleSharedCpuTablesBool.call_mut, hardware.broker.acpi.cpu_store.adopt.closure.Insts.CoreOpsFunctionFnOnceTupleSharedCpuTablesBool.call_once, hardware.broker.acpi.cpu_store.tables.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedCpuTablesBool.call_mut, hardware.broker.acpi.cpu_store.tables.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedCpuTablesBool.call_once, hardware.broker.acpi.cpu_store.thermal_limit.rule.ceiling.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPairU64U8Bool.call_mut, hardware.broker.acpi.cpu_store.thermal_limit.rule.ceiling.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPairU64U8Bool.call_once, hardware.broker.acpi.cpu_store.thermal_limit.rule.place.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U8Bool.call_mut, hardware.broker.acpi.cpu_store.thermal_limit.rule.place.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U8Bool.call_once, hardware.broker.acpi.cpu_store.uids.closure.Insts.CoreOpsFunctionFnMutTupleSharedCpuTablesU64.call_mut, hardware.broker.acpi.cpu_store.uids.closure.Insts.CoreOpsFunctionFnOnceTupleSharedCpuTablesU64.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `generation` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_acpi_cpu_store_generation_never_fails  :
+    hardware.broker.acpi.cpu_store.generation ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.acpi.cpu_store.generation; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.acpi.cpu_store.generation, lift])
+  | no_sorry (unfold hardware.broker.acpi.cpu_store.generation; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.acpi.cpu_store.generation; simp_all)
+  | no_sorry (unfold hardware.broker.acpi.cpu_store.generation; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.acpi.cpu_store.generation; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.acpi.cpu_store.generation; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.acpi.cpu_store.generation; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.acpi.cpu_store.adopt.closure.Insts.CoreOpsFunctionFnMutTupleSharedCpuTablesBool.call_mut, hardware.broker.acpi.cpu_store.adopt.closure.Insts.CoreOpsFunctionFnOnceTupleSharedCpuTablesBool.call_once, hardware.broker.acpi.cpu_store.tables.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedCpuTablesBool.call_mut, hardware.broker.acpi.cpu_store.tables.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedCpuTablesBool.call_once, hardware.broker.acpi.cpu_store.thermal_limit.rule.ceiling.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPairU64U8Bool.call_mut, hardware.broker.acpi.cpu_store.thermal_limit.rule.ceiling.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPairU64U8Bool.call_once, hardware.broker.acpi.cpu_store.thermal_limit.rule.place.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U8Bool.call_mut, hardware.broker.acpi.cpu_store.thermal_limit.rule.place.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U8Bool.call_once, hardware.broker.acpi.cpu_store.uids.closure.Insts.CoreOpsFunctionFnMutTupleSharedCpuTablesU64.call_mut, hardware.broker.acpi.cpu_store.uids.closure.Insts.CoreOpsFunctionFnOnceTupleSharedCpuTablesU64.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuStoreRefinement.hardware_broker_acpi_cpu_record_Reg_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuStoreRefinement.hardware_broker_acpi_cpu_record_Reg_Insts_CoreCmpPartialEqReg_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuStoreRefinement.hardware_broker_acpi_cpu_record_PState_Insts_CoreCloneClone_clone_never_fails
@@ -197,4 +213,5 @@ theorem hardware_broker_acpi_cpu_store_Adopted_Insts_CoreCmpEq_assert_fields_are
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuStoreRefinement.hardware_broker_acpi_cpu_store_Adopted_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuStoreRefinement.hardware_broker_acpi_cpu_store_Adopted_Insts_CoreCmpPartialEqAdopted_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerAcpiCpuStoreRefinement.hardware_broker_acpi_cpu_store_Adopted_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerAcpiCpuStoreRefinement.hardware_broker_acpi_cpu_store_generation_never_fails
 end NonosExtraction.ModHardwareBrokerAcpiCpuStoreRefinement

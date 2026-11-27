@@ -10,6 +10,21 @@ set_option maxHeartbeats 400000
 open nonos_m_memory_encryption_api
 namespace NonosExtraction.ModMemoryEncryptionApiRefinement
 
+/-- `increment_calls` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_cpu_cpuid_stats_increment_calls_never_fails  :
+    arch.x86_64.cpu.cpuid_stats.increment_calls ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.cpu.cpuid_stats.increment_calls; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.cpu.cpuid_stats.increment_calls, lift])
+  | no_sorry (unfold arch.x86_64.cpu.cpuid_stats.increment_calls; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.cpu.cpuid_stats.increment_calls; simp_all)
+  | no_sorry (unfold arch.x86_64.cpu.cpuid_stats.increment_calls; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.cpu.cpuid_stats.increment_calls; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.cpu.cpuid_stats.increment_calls; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `new` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -39,6 +54,21 @@ theorem memory_addr_phys_PhysAddr_as_u64_never_fails (self : memory.addr.phys.Ph
   | no_sorry (unfold memory.addr.phys.PhysAddr.as_u64; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold memory.addr.phys.PhysAddr.as_u64; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `new` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_encryption_types_EncryptionStatus_new_never_fails  :
+    memory.encryption.types.EncryptionStatus.new ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.encryption.types.EncryptionStatus.new; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.encryption.types.EncryptionStatus.new, lift])
+  | no_sorry (unfold memory.encryption.types.EncryptionStatus.new; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.encryption.types.EncryptionStatus.new; simp_all)
+  | no_sorry (unfold memory.encryption.types.EncryptionStatus.new; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.encryption.types.EncryptionStatus.new; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.encryption.types.EncryptionStatus.new; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
 /-- `best_available` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -85,6 +115,21 @@ theorem memory_encryption_types_EncryptionCapability_none_never_fails  :
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold memory.encryption.types.EncryptionCapability.none; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `is_encryption_enabled` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_encryption_api_is_encryption_enabled_never_fails  :
+    memory.encryption.api.is_encryption_enabled ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.encryption.api.is_encryption_enabled; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.encryption.api.is_encryption_enabled, lift])
+  | no_sorry (unfold memory.encryption.api.is_encryption_enabled; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.encryption.api.is_encryption_enabled; simp_all)
+  | no_sorry (unfold memory.encryption.api.is_encryption_enabled; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.encryption.api.is_encryption_enabled; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.encryption.api.is_encryption_enabled; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `sme_encrypt_page` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -100,10 +145,61 @@ theorem memory_encryption_sme_sme_encrypt_page_sme_encrypt_page_never_fails (phy
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold memory.encryption.sme.sme_encrypt_page.sme_encrypt_page; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `encrypt_region` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_encryption_api_encrypt_region_never_fails (phys_start : memory.addr.phys.PhysAddr) (_size : Std.Usize) :
+    memory.encryption.api.encrypt_region phys_start _size ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.encryption.api.encrypt_region; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.encryption.api.encrypt_region, lift])
+  | no_sorry (unfold memory.encryption.api.encrypt_region; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.encryption.api.encrypt_region; simp_all)
+  | no_sorry (unfold memory.encryption.api.encrypt_region; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.encryption.api.encrypt_region; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.encryption.api.encrypt_region; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `decrypt_region` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_encryption_api_decrypt_region_never_fails (phys_start : memory.addr.phys.PhysAddr) (_size : Std.Usize) :
+    memory.encryption.api.decrypt_region phys_start _size ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.encryption.api.decrypt_region; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.encryption.api.decrypt_region, lift])
+  | no_sorry (unfold memory.encryption.api.decrypt_region; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.encryption.api.decrypt_region; simp_all)
+  | no_sorry (unfold memory.encryption.api.decrypt_region; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.encryption.api.decrypt_region; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.encryption.api.decrypt_region; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `get_encryption_stats` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_encryption_api_get_encryption_stats_never_fails  :
+    memory.encryption.api.get_encryption_stats ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.encryption.api.get_encryption_stats; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.encryption.api.get_encryption_stats, lift])
+  | no_sorry (unfold memory.encryption.api.get_encryption_stats; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.encryption.api.get_encryption_stats; simp_all)
+  | no_sorry (unfold memory.encryption.api.get_encryption_stats; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.encryption.api.get_encryption_stats; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.encryption.api.get_encryption_stats; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+#print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.arch_x86_64_cpu_cpuid_stats_increment_calls_never_fails
 #print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.memory_addr_phys_PhysAddr_new_never_fails
 #print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.memory_addr_phys_PhysAddr_as_u64_never_fails
+#print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.memory_encryption_types_EncryptionStatus_new_never_fails
 #print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.memory_encryption_types_EncryptionCapability_best_available_never_fails
 #print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.memory_encryption_cbit_validate_validate_c_bit_position_never_fails
 #print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.memory_encryption_types_EncryptionCapability_none_never_fails
+#print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.memory_encryption_api_is_encryption_enabled_never_fails
 #print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.memory_encryption_sme_sme_encrypt_page_sme_encrypt_page_never_fails
+#print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.memory_encryption_api_encrypt_region_never_fails
+#print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.memory_encryption_api_decrypt_region_never_fails
+#print axioms NonosExtraction.ModMemoryEncryptionApiRefinement.memory_encryption_api_get_encryption_stats_never_fails
 end NonosExtraction.ModMemoryEncryptionApiRefinement

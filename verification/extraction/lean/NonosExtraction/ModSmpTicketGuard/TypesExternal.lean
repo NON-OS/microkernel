@@ -2,6 +2,7 @@
 -- [nonos_m_smp_ticket_guard]: external types.
 -- This is a template file: rename it to "TypesExternal.lean" and fill the holes.
 import Aeneas
+import NonosExtraction.Std.External
 open Aeneas Aeneas.Std Result ControlFlow Error
 set_option linter.dupNamespace false
 set_option linter.hashCommand false
@@ -19,18 +20,3 @@ set_option maxRecDepth 2048
     Visibility: public -/
 @[rust_type "core::cell::UnsafeCell"]
 axiom core.cell.UnsafeCell (T : Type) : Type
-
-/-- [core::sync::atomic::private::Align4]
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 270:4-270:24
-    Name pattern: [core::sync::atomic::private::Align4]
-    Visibility: public -/
-@[rust_type "core::sync::atomic::private::Align4"]
-axiom core.sync.atomic.private.Align4 (T : Type) : Type
-
-/-- [core::sync::atomic::Atomic]
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 366:0-366:37
-    Name pattern: [core::sync::atomic::Atomic]
-    Visibility: public -/
-@[rust_type "core::sync::atomic::Atomic"]
-axiom core.sync.atomic.Atomic (T : Type) (Clause0_Storage : Type) : Type
-

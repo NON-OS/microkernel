@@ -2,6 +2,7 @@
 -- [nonos_m_arch_x86_64_cpu_xstate]: external types.
 -- This is a template file: rename it to "TypesExternal.lean" and fill the holes.
 import Aeneas
+import NonosExtraction.Std.External
 open Aeneas Aeneas.Std Result ControlFlow Error
 set_option linter.dupNamespace false
 set_option linter.hashCommand false
@@ -19,25 +20,3 @@ set_option maxRecDepth 2048
     Visibility: public -/
 @[rust_type "core::array::iter::IntoIter"]
 axiom core.array.iter.IntoIter (T : Type) (N : Std.Usize) : Type
-
-/-- [core::sync::atomic::private::Align1]
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 264:4-264:24
-    Name pattern: [core::sync::atomic::private::Align1]
-    Visibility: public -/
-@[rust_type "core::sync::atomic::private::Align1"]
-axiom core.sync.atomic.private.Align1 (T : Type) : Type
-
-/-- [core::sync::atomic::private::Align8]
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 273:4-273:24
-    Name pattern: [core::sync::atomic::private::Align8]
-    Visibility: public -/
-@[rust_type "core::sync::atomic::private::Align8"]
-axiom core.sync.atomic.private.Align8 (T : Type) : Type
-
-/-- [core::sync::atomic::Atomic]
-    Source: '/rustc/library/core/src/sync/atomic.rs', lines 366:0-366:37
-    Name pattern: [core::sync::atomic::Atomic]
-    Visibility: public -/
-@[rust_type "core::sync::atomic::Atomic"]
-axiom core.sync.atomic.Atomic (T : Type) (Clause0_Storage : Type) : Type
-

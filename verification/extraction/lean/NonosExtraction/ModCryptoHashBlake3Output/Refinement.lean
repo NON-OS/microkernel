@@ -32,6 +32,21 @@ theorem crypto_hash_blake3_compress_first_8_words_never_fails (state : Array Std
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold crypto.hash.blake3.compress.first_8_words; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `compiler_fence` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem crypto_util_constant_time_barriers_compiler_fence_never_fails  :
+    crypto.util.constant_time.barriers.compiler_fence ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [crypto.util.constant_time.barriers.compiler_fence, lift])
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; simp_all)
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `new` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -79,6 +94,7 @@ theorem crypto_hash_blake3_output_parent_output_never_fails (left_cv : Array Std
 
 #print axioms NonosExtraction.ModCryptoHashBlake3OutputRefinement.crypto_hash_blake3_compress_compress_loop_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3OutputRefinement.crypto_hash_blake3_compress_first_8_words_never_fails
+#print axioms NonosExtraction.ModCryptoHashBlake3OutputRefinement.crypto_util_constant_time_barriers_compiler_fence_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3OutputRefinement.crypto_hash_blake3_output_OutputReader_new_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3OutputRefinement.crypto_hash_blake3_output_Output_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3OutputRefinement.crypto_hash_blake3_output_parent_output_never_fails

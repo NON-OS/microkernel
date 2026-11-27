@@ -25,5 +25,21 @@ theorem security_hardening_spectre_mitigations_policy_rewrite_on_entry_never_fai
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold security.hardening.spectre_mitigations.policy.rewrite_on_entry; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `has_ibpb` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem security_hardening_spectre_mitigations_cpu_apply_has_ibpb_never_fails  :
+    security.hardening.spectre_mitigations.cpu_apply.has_ibpb ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold security.hardening.spectre_mitigations.cpu_apply.has_ibpb; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [security.hardening.spectre_mitigations.cpu_apply.has_ibpb, lift])
+  | no_sorry (unfold security.hardening.spectre_mitigations.cpu_apply.has_ibpb; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold security.hardening.spectre_mitigations.cpu_apply.has_ibpb; simp_all)
+  | no_sorry (unfold security.hardening.spectre_mitigations.cpu_apply.has_ibpb; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold security.hardening.spectre_mitigations.cpu_apply.has_ibpb; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold security.hardening.spectre_mitigations.cpu_apply.has_ibpb; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModSecurityHardeningSpectreMitigationsCpuApplyRefinement.security_hardening_spectre_mitigations_policy_rewrite_on_entry_never_fails
+#print axioms NonosExtraction.ModSecurityHardeningSpectreMitigationsCpuApplyRefinement.security_hardening_spectre_mitigations_cpu_apply_has_ibpb_never_fails
 end NonosExtraction.ModSecurityHardeningSpectreMitigationsCpuApplyRefinement
