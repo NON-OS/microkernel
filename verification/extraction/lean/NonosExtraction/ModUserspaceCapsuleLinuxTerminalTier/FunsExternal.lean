@@ -18,17 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_userspace_capsule_linux_terminal_tier
 
-/-- [core::convert::num::ptr_try_from_impls::{impl core::convert::TryFrom<usize, core::num::error::TryFromIntError> for u8}::try_from]:
-    Source: '/rustc/library/core/src/convert/num.rs', lines 300:12-300:64
-    Name pattern: [core::convert::num::ptr_try_from_impls::{core::convert::TryFrom<u8, usize, core::num::error::TryFromIntError>}::try_from]
-    Visibility: public -/
-@[rust_fun
-  "core::convert::num::ptr_try_from_impls::{core::convert::TryFrom<u8, usize, core::num::error::TryFromIntError>}::try_from"]
-axiom U8.Insts.CoreConvertTryFromUsizeTryFromIntError.try_from
-  :
-  Std.Usize → Result (core.result.Result Std.U8
-    core.num.error.TryFromIntError)
-
 /-- [core::fmt::{impl core::fmt::Display for &'_0 T}::fmt]:
     Source: '/rustc/library/core/src/fmt/mod.rs', lines 2872:12-2872:58
     Name pattern: [core::fmt::{core::fmt::Display<&'0 @T>}::fmt]
@@ -48,13 +37,6 @@ axiom Str.Insts.CoreFmtDisplay.fmt
   :
   Str → core.fmt.Formatter → Result ((core.result.Result Unit
     core.fmt.Error) × core.fmt.Formatter)
-
-/-- [core::hint::must_use]:
-    Source: '/rustc/library/core/src/hint.rs', lines 613:0-613:39
-    Name pattern: [core::hint::must_use]
-    Visibility: public -/
-@[rust_fun "core::hint::must_use"]
-axiom core.hint.must_use {T : Type} : T → Result T
 
 /-- [core::iter::traits::iterator::Iterator::position]:
     Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 3134:4-3137:37
@@ -84,16 +66,6 @@ axiom core.iter.traits.iterator.Iterator.rposition.default
   core.iter.traits.double_ended.DoubleEndedIterator Self Clause3_Clause0_Item)
   :
   Self → P → Result ((Option Std.Usize) × Self)
-
-/-- [core::option::{core::option::Option<T>}::map_or]:
-    Source: '/rustc/library/core/src/option.rs', lines 1221:4-1224:28
-    Name pattern: [core::option::{core::option::Option<@T>}::map_or]
-    Visibility: public -/
-@[rust_fun "core::option::{core::option::Option<@T>}::map_or"]
-axiom core.option.Option.map_or
-  {T : Type} {U : Type} {F : Type} (opsfunctionFnOnceFTupleTUInst :
-  core.ops.function.FnOnce F T U) :
-  Option T → U → F → Result U
 
 /-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::rposition]:
     Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 399:12-401:69
@@ -138,13 +110,6 @@ axiom
   core.slice.iter.Iter.Insts.CoreIterTraitsDouble_endedDoubleEndedIteratorSharedT.next_back
   {T : Type} :
   core.slice.iter.Iter T → Result ((Option T) × (core.slice.iter.Iter T))
-
-/-- [core::str::{str}::as_bytes]:
-    Source: '/rustc/library/core/src/str/mod.rs', lines 498:4-498:41
-    Name pattern: [core::str::{str}::as_bytes]
-    Visibility: public -/
-@[rust_fun "core::str::{str}::as_bytes"]
-axiom core.str.Str.as_bytes : Str → Result (Slice Std.U8)
 
 /-- [alloc::boxed::{alloc::boxed::Box<T>}::new_uninit]:
     Source: '/rustc/library/alloc/src/boxed.rs', lines 311:4-311:51

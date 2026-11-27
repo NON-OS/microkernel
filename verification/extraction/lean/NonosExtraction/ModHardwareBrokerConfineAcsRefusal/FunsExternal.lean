@@ -48,13 +48,6 @@ axiom U8.Insts.CoreFmtLowerHex.fmt
   Std.U8 → core.fmt.Formatter → Result ((core.result.Result Unit
     core.fmt.Error) × core.fmt.Formatter)
 
-/-- [core::hint::must_use]:
-    Source: '/rustc/library/core/src/hint.rs', lines 613:0-613:39
-    Name pattern: [core::hint::must_use]
-    Visibility: public -/
-@[rust_fun "core::hint::must_use"]
-axiom core.hint.must_use {T : Type} : T → Result T
-
 /-- [alloc::fmt::format]:
     Source: '/rustc/library/alloc/src/fmt.rs', lines 649:0-649:52
     Name pattern: [alloc::fmt::format]

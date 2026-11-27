@@ -31,13 +31,6 @@ axiom
   core.slice.iter.Iter T → P → Result ((Option Std.Usize) ×
     (core.slice.iter.Iter T))
 
-/-- [core::slice::{[T]}::last]:
-    Source: '/rustc/library/core/src/slice/mod.rs', lines 281:4-281:42
-    Name pattern: [core::slice::{[@T]}::last]
-    Visibility: public -/
-@[rust_fun "core::slice::{[@T]}::last"]
-axiom core.slice.Slice.last {T : Type} : Slice T → Result (Option T)
-
 /-- [core::slice::{[T]}::partition_point]:
     Source: '/rustc/library/core/src/slice/mod.rs', lines 4856:4-4858:29
     Name pattern: [core::slice::{[@T]}::partition_point]
@@ -47,15 +40,6 @@ axiom core.slice.Slice.partition_point
   {T : Type} {P : Type} (opsfunctionFnMutPTupleShared0TBoolInst :
   core.ops.function.FnMut P T Bool) :
   Slice T → P → Result Std.Usize
-
-/-- [alloc::vec::{alloc::vec::Vec<T>}::remove]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 2401:4-2401:47
-    Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::remove]
-    Visibility: public -/
-@[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::remove"]
-axiom alloc.vec.Vec.remove
-  {T : Type} (A : Type) :
-  alloc.vec.Vec T → Std.Usize → Result (T × (alloc.vec.Vec T))
 
 /-- [alloc::vec::{alloc::vec::Vec<T>}::pop]:
     Source: '/rustc/library/alloc/src/vec/mod.rs', lines 2850:4-2850:38

@@ -25,5 +25,21 @@ theorem process_core_inbox_name_InboxName_Insts_CoreCloneClone_clone_never_fails
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold process.core.inbox_name.InboxName.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `new` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem process_core_inbox_name_InboxName_new_never_fails (name1 : Str) :
+    process.core.inbox_name.InboxName.new name1 ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold process.core.inbox_name.InboxName.new; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [process.core.inbox_name.InboxName.new, lift])
+  | no_sorry (unfold process.core.inbox_name.InboxName.new; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold process.core.inbox_name.InboxName.new; simp_all)
+  | no_sorry (unfold process.core.inbox_name.InboxName.new; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold process.core.inbox_name.InboxName.new; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold process.core.inbox_name.InboxName.new; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModProcessCoreInboxNameRefinement.process_core_inbox_name_InboxName_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModProcessCoreInboxNameRefinement.process_core_inbox_name_InboxName_new_never_fails
 end NonosExtraction.ModProcessCoreInboxNameRefinement

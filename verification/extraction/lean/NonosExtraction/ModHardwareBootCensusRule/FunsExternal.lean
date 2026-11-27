@@ -38,13 +38,6 @@ axiom core.option.Option.Insts.CoreFmtDebug.fmt
   Option T → core.fmt.Formatter → Result ((core.result.Result Unit
     core.fmt.Error) × core.fmt.Formatter)
 
-/-- [core::str::{str}::as_bytes]:
-    Source: '/rustc/library/core/src/str/mod.rs', lines 498:4-498:41
-    Name pattern: [core::str::{str}::as_bytes]
-    Visibility: public -/
-@[rust_fun "core::str::{str}::as_bytes"]
-axiom core.str.Str.as_bytes : Str → Result (Slice Std.U8)
-
 /-- [core::str::traits::{impl core::cmp::PartialEq<str> for str}::eq]:
     Source: '/rustc/library/core/src/str/traits.rs', lines 29:4-29:37
     Name pattern: [core::str::traits::{core::cmp::PartialEq<str, str>}::eq]

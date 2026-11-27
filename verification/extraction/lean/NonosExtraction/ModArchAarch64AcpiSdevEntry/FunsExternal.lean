@@ -18,17 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_arch_aarch64_acpi_sdev_entry
 
-/-- [core::convert::num::ptr_try_from_impls::{impl core::convert::TryFrom<usize, core::num::error::TryFromIntError> for u8}::try_from]:
-    Source: '/rustc/library/core/src/convert/num.rs', lines 300:12-300:64
-    Name pattern: [core::convert::num::ptr_try_from_impls::{core::convert::TryFrom<u8, usize, core::num::error::TryFromIntError>}::try_from]
-    Visibility: public -/
-@[rust_fun
-  "core::convert::num::ptr_try_from_impls::{core::convert::TryFrom<u8, usize, core::num::error::TryFromIntError>}::try_from"]
-axiom U8.Insts.CoreConvertTryFromUsizeTryFromIntError.try_from
-  :
-  Std.Usize → Result (core.result.Result Std.U8
-    core.num.error.TryFromIntError)
-
 /-- [core::fmt::{impl core::fmt::Debug for (U, T)}::fmt]:
     Source: '/rustc/library/core/src/fmt/mod.rs', lines 3089:16-3089:62
     Name pattern: [core::fmt::{core::fmt::Debug<(@U, @T)>}::fmt]

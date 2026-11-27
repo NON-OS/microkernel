@@ -10,6 +10,21 @@ set_option maxHeartbeats 400000
 open nonos_m_syscall_microkernel_narrow
 namespace NonosExtraction.ModSyscallMicrokernelNarrowRefinement
 
+/-- `u32_arg` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem syscall_microkernel_narrow_u32_arg_never_fails (raw1 : Std.U64) :
+    syscall.microkernel.narrow.u32_arg raw1 ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold syscall.microkernel.narrow.u32_arg; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [syscall.microkernel.narrow.u32_arg, lift])
+  | no_sorry (unfold syscall.microkernel.narrow.u32_arg; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold syscall.microkernel.narrow.u32_arg; simp_all)
+  | no_sorry (unfold syscall.microkernel.narrow.u32_arg; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold syscall.microkernel.narrow.u32_arg; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold syscall.microkernel.narrow.u32_arg; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `u16_arg` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -25,5 +40,22 @@ theorem syscall_microkernel_narrow_u16_arg_never_fails (raw1 : Std.U64) :
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold syscall.microkernel.narrow.u16_arg; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `u8_arg` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem syscall_microkernel_narrow_u8_arg_never_fails (raw1 : Std.U64) :
+    syscall.microkernel.narrow.u8_arg raw1 ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold syscall.microkernel.narrow.u8_arg; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [syscall.microkernel.narrow.u8_arg, lift])
+  | no_sorry (unfold syscall.microkernel.narrow.u8_arg; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold syscall.microkernel.narrow.u8_arg; simp_all)
+  | no_sorry (unfold syscall.microkernel.narrow.u8_arg; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold syscall.microkernel.narrow.u8_arg; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold syscall.microkernel.narrow.u8_arg; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+#print axioms NonosExtraction.ModSyscallMicrokernelNarrowRefinement.syscall_microkernel_narrow_u32_arg_never_fails
 #print axioms NonosExtraction.ModSyscallMicrokernelNarrowRefinement.syscall_microkernel_narrow_u16_arg_never_fails
+#print axioms NonosExtraction.ModSyscallMicrokernelNarrowRefinement.syscall_microkernel_narrow_u8_arg_never_fails
 end NonosExtraction.ModSyscallMicrokernelNarrowRefinement

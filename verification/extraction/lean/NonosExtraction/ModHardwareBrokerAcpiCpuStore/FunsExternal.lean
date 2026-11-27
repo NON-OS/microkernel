@@ -68,16 +68,6 @@ axiom core.iter.traits.iterator.Iterator.position.default
   Clause0_Item Bool) :
   Self → P → Result ((Option Std.Usize) × Self)
 
-/-- [core::option::{core::option::Option<T>}::map_or]:
-    Source: '/rustc/library/core/src/option.rs', lines 1221:4-1224:28
-    Name pattern: [core::option::{core::option::Option<@T>}::map_or]
-    Visibility: public -/
-@[rust_fun "core::option::{core::option::Option<@T>}::map_or"]
-axiom core.option.Option.map_or
-  {T : Type} {U : Type} {F : Type} (opsfunctionFnOnceFTupleTUInst :
-  core.ops.function.FnOnce F T U) :
-  Option T → U → F → Result U
-
 /-- [core::option::{core::option::Option<&'_0 T>}::cloned]:
     Source: '/rustc/library/core/src/option.rs', lines 2161:4-2163:17
     Name pattern: [core::option::{core::option::Option<&'0 @T>}::cloned]

@@ -25,11 +25,3 @@ open nonos_m_process_core_inbox_name
 @[rust_fun "core::str::converts::from_utf8"]
 axiom core.str.converts.from_utf8
   : Slice Std.U8 → Result (core.result.Result Str core.str.error.Utf8Error)
-
-/-- [core::str::{str}::as_bytes]:
-    Source: '/rustc/library/core/src/str/mod.rs', lines 498:4-498:41
-    Name pattern: [core::str::{str}::as_bytes]
-    Visibility: public -/
-@[rust_fun "core::str::{str}::as_bytes"]
-axiom core.str.Str.as_bytes : Str → Result (Slice Std.U8)
-

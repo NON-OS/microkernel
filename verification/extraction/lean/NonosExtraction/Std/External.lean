@@ -829,3 +829,90 @@ def core.sync.atomic.AtomicUsizeAlign8Usize.compare_exchange (a : core.sync.atom
 @[step] theorem core.sync.atomic.AtomicUsizeAlign8Usize.compare_exchange_spec (a : core.sync.atomic.Atomic Std.Usize (core.sync.atomic.private.Align8 Std.Usize)) (c n : Std.Usize) (s f : core.sync.atomic.Ordering) (h : loadOk f = true) : core.sync.atomic.AtomicUsizeAlign8Usize.compare_exchange a c n s f ⦃ _ => True ⦄ := by simp only [core.sync.atomic.AtomicUsizeAlign8Usize.compare_exchange, aCas, h, if_true, WP.spec_ok]
 @[step] theorem core.sync.atomic.fence_spec (o : core.sync.atomic.Ordering) (h : fenceOk o = true) : core.sync.atomic.fence o ⦃ _ => True ⦄ := by simp only [core.sync.atomic.fence, h, if_true, WP.spec_ok]
 @[step] theorem core.sync.atomic.compiler_fence_spec (o : core.sync.atomic.Ordering) (h : fenceOk o = true) : core.sync.atomic.compiler_fence o ⦃ _ => True ⦄ := by simp only [core.sync.atomic.compiler_fence, h, if_true, WP.spec_ok]
+
+/-! Batch 5: narrowing conversions, map_or, last, Vec::remove, must_use. -/
+
+@[rust_fun
+  "core::convert::num::{core::convert::TryFrom<u64, u32, core::num::error::TryFromIntError>}::try_from"]
+def U32.Insts.CoreConvertTryFromU64TryFromIntError.try_from (x : Std.U64) :
+    Result (core.result.Result Std.U32 core.num.error.TryFromIntError) :=
+  core.num.tryFromUScalar .U32 x
+@[rust_fun
+  "core::convert::num::{core::convert::TryFrom<u64, u8, core::num::error::TryFromIntError>}::try_from"]
+def U8.Insts.CoreConvertTryFromU64TryFromIntError.try_from (x : Std.U64) :
+    Result (core.result.Result Std.U8 core.num.error.TryFromIntError) :=
+  core.num.tryFromUScalar .U8 x
+@[rust_fun
+  "core::convert::num::ptr_try_from_impls::{core::convert::TryFrom<usize, u8, core::num::error::TryFromIntError>}::try_from"]
+def U8.Insts.CoreConvertTryFromUsizeTryFromIntError.try_from (x : Std.Usize) :
+    Result (core.result.Result Std.U8 core.num.error.TryFromIntError) :=
+  core.num.tryFromUScalar .U8 x
+
+@[rust_fun "core::option::{core::option::Option<@T>}::map_or"]
+def core.option.Option.map_or {T U F : Type} (inst : core.ops.function.FnOnce F T U)
+    (o : Option T) (d : U) (f : F) : Result U :=
+  match o with
+  | none => Aeneas.Std.Result.ok d
+  | some t => inst.call_once f t
+
+@[rust_fun "core::slice::{[@T]}::last"]
+def core.slice.Slice.last {T : Type} (s : Slice T) : Result (Option T) :=
+  Aeneas.Std.Result.ok s.val.getLast?
+
+/-- `last_mut`: the last element, and the slice with it written back. -/
+@[rust_fun "core::slice::{[@T]}::last_mut"]
+def core.slice.Slice.last_mut {T : Type} (s : Slice T) :
+    Result ((Option T) × (Option T → Slice T)) :=
+  Aeneas.Std.Result.ok (s.val.getLast?, fun o =>
+    match o with
+    | some v => if 0 < s.val.length then Slice.setAtNat s (s.val.length - 1) v else s
+    | none => s)
+
+/-- `Vec::remove`: the element at `i` and the vector without it; Rust panics
+    when `i` is not below the length. -/
+@[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::remove"]
+def alloc.vec.Vec.remove {T : Type} (_A : Type) (v : alloc.vec.Vec T) (i : Std.Usize) :
+    Result (T × (alloc.vec.Vec T)) :=
+  if h : i.val < v.val.length then
+    Aeneas.Std.Result.ok (v.val[i.val]'h,
+      ⟨v.val.eraseIdx i.val, by have := v.property; simp [List.length_eraseIdx, h]; omega⟩)
+  else .fail .panic
+
+@[rust_fun "core::hint::must_use"]
+def core.hint.must_use {T : Type} (x : T) : Result T := Aeneas.Std.Result.ok x
+
+@[step] theorem U32.Insts.CoreConvertTryFromU64TryFromIntError.try_from_spec (x : Std.U64) :
+    U32.Insts.CoreConvertTryFromU64TryFromIntError.try_from x ⦃ _ => True ⦄ := by
+  unfold U32.Insts.CoreConvertTryFromU64TryFromIntError.try_from core.num.tryFromUScalar
+  split <;> simp
+@[step] theorem U8.Insts.CoreConvertTryFromU64TryFromIntError.try_from_spec (x : Std.U64) :
+    U8.Insts.CoreConvertTryFromU64TryFromIntError.try_from x ⦃ _ => True ⦄ := by
+  unfold U8.Insts.CoreConvertTryFromU64TryFromIntError.try_from core.num.tryFromUScalar
+  split <;> simp
+@[step] theorem U8.Insts.CoreConvertTryFromUsizeTryFromIntError.try_from_spec (x : Std.Usize) :
+    U8.Insts.CoreConvertTryFromUsizeTryFromIntError.try_from x ⦃ _ => True ⦄ := by
+  unfold U8.Insts.CoreConvertTryFromUsizeTryFromIntError.try_from core.num.tryFromUScalar
+  split <;> simp
+@[step] theorem core.option.Option.map_or_spec {T U F : Type}
+    (inst : core.ops.function.FnOnce F T U) (o : Option T) (d : U) (f : F)
+    (h : ∀ t, inst.call_once f t ⦃ _ => True ⦄) :
+    core.option.Option.map_or inst o d f ⦃ _ => True ⦄ := by
+  unfold core.option.Option.map_or
+  match o with
+  | none => simp
+  | some t => exact h t
+@[step] theorem core.slice.Slice.last_spec {T : Type} (s : Slice T) :
+    core.slice.Slice.last s ⦃ _ => True ⦄ := by simp [core.slice.Slice.last]
+@[step] theorem core.slice.Slice.last_mut_spec {T : Type} (s : Slice T) :
+    core.slice.Slice.last_mut s ⦃ _ => True ⦄ := by simp [core.slice.Slice.last_mut]
+@[step] theorem alloc.vec.Vec.remove_spec {T : Type} (A : Type) (v : alloc.vec.Vec T)
+    (i : Std.Usize) (h : i.val < v.val.length) :
+    alloc.vec.Vec.remove A v i ⦃ _ => True ⦄ := by
+  simp [alloc.vec.Vec.remove, h]
+@[step] theorem core.hint.must_use_spec {T : Type} (x : T) :
+    core.hint.must_use x ⦃ _ => True ⦄ := by simp [core.hint.must_use]
+/-- `str::as_bytes`: a string is its UTF-8 bytes. -/
+@[rust_fun "core::str::{str}::as_bytes"]
+def core.str.Str.as_bytes (s : Str) : Result (Slice Std.U8) := Aeneas.Std.Result.ok s
+@[step] theorem core.str.Str.as_bytes_spec (s : Str) :
+    core.str.Str.as_bytes s ⦃ _ => True ⦄ := by simp [core.str.Str.as_bytes]

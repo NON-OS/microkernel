@@ -56,16 +56,6 @@ axiom core.num.U8.is_ascii_uppercase : Std.U8 → Result Bool
 @[rust_fun "core::num::{u8}::is_ascii_digit"]
 axiom core.num.U8.is_ascii_digit : Std.U8 → Result Bool
 
-/-- [core::option::{core::option::Option<T>}::map_or]:
-    Source: '/rustc/library/core/src/option.rs', lines 1221:4-1224:28
-    Name pattern: [core::option::{core::option::Option<@T>}::map_or]
-    Visibility: public -/
-@[rust_fun "core::option::{core::option::Option<@T>}::map_or"]
-axiom core.option.Option.map_or
-  {T : Type} {U : Type} {F : Type} (opsfunctionFnOnceFTupleTUInst :
-  core.ops.function.FnOnce F T U) :
-  Option T → U → F → Result U
-
 /-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a [T]> for core::slice::iter::Windows<'a, T>}::position]:
     Source: '/rustc/library/core/src/slice/iter.rs', lines 1350:0-1350:39
     Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Windows<'a, @T>, &'a [@T]>}::position]
@@ -91,13 +81,6 @@ axiom
   core.ops.function.FnMut F (Slice T) Bool) :
   core.slice.iter.Chunks T → F → Result (Bool × (core.slice.iter.Chunks
     T))
-
-/-- [core::slice::{[T]}::last]:
-    Source: '/rustc/library/core/src/slice/mod.rs', lines 281:4-281:42
-    Name pattern: [core::slice::{[@T]}::last]
-    Visibility: public -/
-@[rust_fun "core::slice::{[@T]}::last"]
-axiom core.slice.Slice.last {T : Type} : Slice T → Result (Option T)
 
 /-- [core::slice::{[T]}::windows]:
     Source: '/rustc/library/core/src/slice/mod.rs', lines 1116:4-1116:62

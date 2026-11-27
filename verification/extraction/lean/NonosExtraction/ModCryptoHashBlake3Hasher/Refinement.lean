@@ -10,6 +10,21 @@ set_option maxHeartbeats 400000
 open nonos_m_crypto_hash_blake3_hasher
 namespace NonosExtraction.ModCryptoHashBlake3HasherRefinement
 
+/-- `compiler_fence` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem crypto_util_constant_time_barriers_compiler_fence_never_fails  :
+    crypto.util.constant_time.barriers.compiler_fence ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [crypto.util.constant_time.barriers.compiler_fence, lift])
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; simp_all)
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold crypto.util.constant_time.barriers.compiler_fence; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `new` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -167,6 +182,7 @@ theorem crypto_hash_blake3_hasher_Hasher_Insts_CoreDefaultDefault_default_never_
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold crypto.hash.blake3.hasher.Hasher.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+#print axioms NonosExtraction.ModCryptoHashBlake3HasherRefinement.crypto_util_constant_time_barriers_compiler_fence_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3HasherRefinement.crypto_hash_blake3_chunk_ChunkState_new_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3HasherRefinement.crypto_hash_blake3_chunk_ChunkState_len_never_fails
 #print axioms NonosExtraction.ModCryptoHashBlake3HasherRefinement.crypto_hash_blake3_chunk_ChunkState_start_flag_never_fails

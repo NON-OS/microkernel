@@ -18,16 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_hardware_broker_acpi_thermal_limit_rule
 
-/-- [core::option::{core::option::Option<T>}::map_or]:
-    Source: '/rustc/library/core/src/option.rs', lines 1221:4-1224:28
-    Name pattern: [core::option::{core::option::Option<@T>}::map_or]
-    Visibility: public -/
-@[rust_fun "core::option::{core::option::Option<@T>}::map_or"]
-axiom core.option.Option.map_or
-  {T : Type} {U : Type} {F : Type} (opsfunctionFnOnceFTupleTUInst :
-  core.ops.function.FnOnce F T U) :
-  Option T → U → F → Result U
-
 /-- [core::result::{core::result::Result<T, E>}::is_err]:
     Source: '/rustc/library/core/src/result.rs', lines 646:4-646:38
     Name pattern: [core::result::{core::result::Result<@T, @E>}::is_err]

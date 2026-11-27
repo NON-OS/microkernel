@@ -57,14 +57,6 @@ axiom MutAArray.Insts.CoreIterTraitsCollectIntoIteratorMutATIterMut.into_iter
 @[rust_fun "core::ptr::write_volatile"]
 axiom core.ptr.write_volatile {T : Type} : MutRawPtr T → T → Result Unit
 
-/-- [core::slice::{[T]}::last_mut]:
-    Source: '/rustc/library/core/src/slice/mod.rs', lines 304:4-304:54
-    Name pattern: [core::slice::{[@T]}::last_mut]
-    Visibility: public -/
-@[rust_fun "core::slice::{[@T]}::last_mut"]
-axiom core.slice.Slice.last_mut
-  {T : Type} : Slice T → Result ((Option T) × (Option T → Slice T))
-
 /-- [alloc::vec::{impl core::iter::traits::collect::IntoIterator<&'a mut T, core::slice::iter::IterMut<'a, T>> for &'a mut alloc::vec::Vec<T>}::into_iter]:
     Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3991:4-3991:40
     Name pattern: [alloc::vec::{core::iter::traits::collect::IntoIterator<&'a mut alloc::vec::Vec<@T>, &'a mut @T, core::slice::iter::IterMut<'a, @T>>}::into_iter]

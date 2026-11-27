@@ -18,11 +18,3 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_hardware_broker_dma_import_runs
 
-/-- [core::slice::{[T]}::last_mut]:
-    Source: '/rustc/library/core/src/slice/mod.rs', lines 304:4-304:54
-    Name pattern: [core::slice::{[@T]}::last_mut]
-    Visibility: public -/
-@[rust_fun "core::slice::{[@T]}::last_mut"]
-axiom core.slice.Slice.last_mut
-  {T : Type} : Slice T → Result ((Option T) × (Option T → Slice T))
-
