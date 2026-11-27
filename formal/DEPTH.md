@@ -305,26 +305,27 @@ The TCB session agrees with G1, G2 and G4. It adds one point: teardown is preemp
 - The handler calls `grant_rule::grant_decision`. `extraction/sweep/capability_grant_rule` does not export it; it exports only the four helpers. So the decision that actually runs on the grant path has no extracted proof. Fix: one entry in the sweep crate plus a refinement lemma, as a separate commit.
 - `process::caps::reissue` on `Change::Grant` publishes to group members one by one. If minting fails partway, some threads hold the grant and others do not. Minting is deterministic in practice (the key is present or absent for the whole loop), so this is not a hazard today. It is an unstated assumption, and it belongs in `ASSUMPTIONS.md` or in a pre-check before the loop.
 
-## 4. The scoreboard at `551bbd34`
+## 4. The scoreboard at `82c30b2ae4`
 
 `formal/scripts/scoreboard.py` generates `formal/SCOREBOARD.md` and `formal/scoreboard.json` from the built image. Nothing in them is written by hand.
 
-The run below is x86_64, the default `microkernel-core` feature set, and the release profile (`opt-level 3`, fat LTO).
+The run below is x86_64, the default `microkernel-core` feature set, and the release profile (`opt-level 3`, fat LTO), built from main at `7730829c94` with the verification stack merged on top (`82c30b2ae4`). Main's merges since the last run deleted loader code and added spawn, TPM and NUMA calls, so the denominator moved: 7,726 functions before, 7,858 now.
 
 | Measure | Value |
 |---|---:|
-| Function symbols in the ELF | 2,090 |
-| NØNOS functions with code in the image, inlined included | 6,233 |
+| Function symbols in the ELF | 2,119 |
+| NØNOS functions with code in the image, inlined included | 7,858 |
 | Refined to a whole-kernel spec | 0 |
-| Extracted with a property theorem | 68 (1.1%) |
-| Extracted, wrapper theorem only | 167 (2.7%) |
-| Not extracted; file included by a test or Kani crate | 1,232 (19.8%) |
-| No evidence | 4,766 (76.5%) |
-| Extracted functions in compiled files | 1,106 |
-| … of which have any code in the image | 235 |
-| `unsafe` blocks / `unsafe fn` / `unsafe impl` | 1,170 / 348 / 19 |
-| `asm!` / `global_asm!` / `naked_asm!`, plus `.S` files | 246 / 2 / 16, plus 12 |
-| unsafe and asm sites marked proved or modelled | 0 of 1,801 |
+| Extracted, tied by a theorem to the formal/ model | 6 (0.1%) |
+| Extracted with a property theorem | 410 (5.2%) |
+| Extracted, no property theorem yet | 521 (6.6%) |
+| Not extracted; file included by a test or Kani crate | 1,315 (16.7%) |
+| No evidence | 5,606 (71.3%) |
+| Extracted functions in compiled files | 2,581 |
+| … of which have any code in the image | 937 |
+| `unsafe` blocks / `unsafe fn` / `unsafe impl` | 1,087 / 324 / 17 |
+| `asm!` / `global_asm!` / `naked_asm!`, plus `.S` files | 245 / 2 / 16, plus 12 |
+| unsafe and asm sites marked proved or modelled | 0 of 1,691 |
 | Registered assumptions | 154 |
 | … of which Lean axioms outside the standard three | 74 |
 | seL4's seven open assumptions closed by NØNOS | 0 |
@@ -333,7 +334,7 @@ How each measure is taken:
 
 - **Inlined functions.** These are counted from the DWARF of rustc's post-LTO object. A function counts only if it is inlined into a function whose symbol survives the link. `linker.ld` discards `.debug*`, so the linked image has no DWARF. The debug build's `.text`, `.rodata` and `.data` are the same size as the release image's.
 - **The "tested" tier is file-level.** It means the function's file is `#[path]`-included by a `*_proofs` crate, not that a test exercises that function.
-- **Extracted functions with no code in the image.** The largest single fact here: 871 of the 1,106 extracted functions in compiled files have no instruction DWARF can attribute to them in this image. Either nothing reachable in this feature set calls them, or every call was folded into a constant. The other profiles need the same run before any of these is called dead.
+- **Extracted functions with no code in the image.** The largest single fact here: 1,644 of the 2,581 extracted functions in compiled files have no instruction DWARF can attribute to them in this image. Either nothing reachable in this feature set calls them, or every call was folded into a constant. The other profiles need the same run before any of these is called dead.
 
 Reproduce:
 
@@ -380,18 +381,20 @@ Each theorem is checked by Lean. A proof that rests on `sorry`, or on any axiom 
 - An earlier rule matched names anywhere in a proof file, including tactic text and doc comments, and over-counted. The 311 reported before that rule was tightened is superseded by these figures. The "start of work" column was measured under the old rule, so it overstates where we began.
 - A function whose translated body is `sorry` is not counted as extracted.
 - Private functions count. Aeneas documents a private function on one line, `Source: … -/`, with no `Visibility:` line, and an earlier pattern skipped every such function, both in the prover and in the scoreboard.
-- Proofs of code with no instructions in the shipped image are listed, not counted: 867 functions (`proved_not_in_image` in `scoreboard.json`).
-  - 301 are derived methods or closures (`clone`, `eq` and the like) the compiler erases.
-  - 66 are aarch64 or riscv64 code.
-  - 500 are ordinary functions nothing in this image calls.
-    - 90 have no caller anywhere in the kernel's `src/`, in any build: their name appears only where it is defined. These are dead code, to be removed together with their proofs. The scoreboard flags them as `no_caller_in_src`.
+- Proofs of code with no instructions in the shipped image are listed, not counted: 863 functions (`proved_not_in_image` in `scoreboard.json`).
+  - 302 are derived methods or closures (`clone`, `eq` and the like) the compiler erases.
+  - 56 are in aarch64 or riscv64 files.
+  - 505 are ordinary functions nothing in this image calls.
+    - 87 have no caller anywhere in the kernel's `src/`, in any build: their name appears only where it is defined. These are dead code, to be removed together with their proofs. The scoreboard flags them as `no_caller_in_src`.
     - The others are named somewhere else in `src/`. Each may be called in another build, or may share its name with a different function; deciding which needs a check by type, not by text.
 
 | | Start of work | Now |
 |---|---:|---:|
-| Running kernel functions with a property theorem | 132 | 408 |
-| Extracted kernel functions with code in the image | 253 | 939 |
-| Distinct running kernel functions proved never to fail | — | 337 |
+| Running kernel functions with a property theorem | 132 | 410 |
+| Extracted kernel functions with code in the image | 253 | 937 |
+| Distinct running kernel functions proved never to fail | — | 339 |
+
+The last row counts the property-tier functions of the image that a `_never_fails` theorem's statement names. Counted the same way, the previous image had 336; its reported 337 came from an earlier count.
 
 ### What blocks the rest
 
