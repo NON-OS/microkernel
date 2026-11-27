@@ -10,7 +10,39 @@ set_option maxHeartbeats 400000
 open nonos_m_userspace_capsule_linux_term_ticket_rule
 namespace NonosExtraction.ModUserspaceCapsuleLinuxTermTicketRuleRefinement
 
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem userspace_capsule_linux_term_ticket_rule_Ticket_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : userspace.capsule_linux.term_ticket_rule.Ticket) :
+    userspace.capsule_linux.term_ticket_rule.Ticket.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold userspace.capsule_linux.term_ticket_rule.Ticket.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [userspace.capsule_linux.term_ticket_rule.Ticket.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold userspace.capsule_linux.term_ticket_rule.Ticket.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold userspace.capsule_linux.term_ticket_rule.Ticket.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold userspace.capsule_linux.term_ticket_rule.Ticket.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold userspace.capsule_linux.term_ticket_rule.Ticket.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold userspace.capsule_linux.term_ticket_rule.Ticket.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold userspace.capsule_linux.term_ticket_rule.Ticket.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [userspace.capsule_linux.term_ticket_rule.admit.closure.Insts.CoreOpsFunctionFnOnceTupleTicketBool.call_once, userspace.capsule_linux.term_ticket_rule.end_of.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTicketBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 /-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem userspace_capsule_linux_term_ticket_rule_end_of_closure_Insts_CoreOpsFunctionFnOnceTupleSharedTicketBool_call_once_never_fails (c : userspace.capsule_linux.term_ticket_rule.end_of.closure) (tupled_args : userspace.capsule_linux.term_ticket_rule.Ticket) :
+    userspace.capsule_linux.term_ticket_rule.end_of.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTicketBool.call_once c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold userspace.capsule_linux.term_ticket_rule.end_of.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTicketBool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [userspace.capsule_linux.term_ticket_rule.end_of.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTicketBool.call_once, lift])
+  | no_sorry (unfold userspace.capsule_linux.term_ticket_rule.end_of.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTicketBool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold userspace.capsule_linux.term_ticket_rule.end_of.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTicketBool.call_once; simp_all)
+  | no_sorry (unfold userspace.capsule_linux.term_ticket_rule.end_of.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTicketBool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold userspace.capsule_linux.term_ticket_rule.end_of.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTicketBool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold userspace.capsule_linux.term_ticket_rule.end_of.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTicketBool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold userspace.capsule_linux.term_ticket_rule.end_of.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTicketBool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [userspace.capsule_linux.term_ticket_rule.admit.closure.Insts.CoreOpsFunctionFnOnceTupleTicketBool.call_once, userspace.capsule_linux.term_ticket_rule.end_of.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTicketBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `end_of` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
 theorem userspace_capsule_linux_term_ticket_rule_end_of_never_fails (slot : Option userspace.capsule_linux.term_ticket_rule.Ticket) (terminal : Std.U32) :
@@ -26,5 +58,7 @@ theorem userspace_capsule_linux_term_ticket_rule_end_of_never_fails (slot : Opti
   | no_sorry (unfold userspace.capsule_linux.term_ticket_rule.end_of; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold userspace.capsule_linux.term_ticket_rule.end_of; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [userspace.capsule_linux.term_ticket_rule.admit.closure.Insts.CoreOpsFunctionFnOnceTupleTicketBool.call_once, userspace.capsule_linux.term_ticket_rule.end_of.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTicketBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+#print axioms NonosExtraction.ModUserspaceCapsuleLinuxTermTicketRuleRefinement.userspace_capsule_linux_term_ticket_rule_Ticket_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModUserspaceCapsuleLinuxTermTicketRuleRefinement.userspace_capsule_linux_term_ticket_rule_end_of_closure_Insts_CoreOpsFunctionFnOnceTupleSharedTicketBool_call_once_never_fails
 #print axioms NonosExtraction.ModUserspaceCapsuleLinuxTermTicketRuleRefinement.userspace_capsule_linux_term_ticket_rule_end_of_never_fails
 end NonosExtraction.ModUserspaceCapsuleLinuxTermTicketRuleRefinement

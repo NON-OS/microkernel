@@ -25,6 +25,36 @@ theorem hardware_broker_dma_import_rule_ImportError_Insts_CoreCloneClone_clone_n
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.dma.import.rule.ImportError.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_dma_import_rule_ImportError_Insts_CoreCmpPartialEqImportError_eq_never_fails (self : hardware.broker.dma.import.rule.ImportError) (other : hardware.broker.dma.import.rule.ImportError) :
+    hardware.broker.dma.import.rule.ImportError.Insts.CoreCmpPartialEqImportError.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportError.Insts.CoreCmpPartialEqImportError.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.dma.import.rule.ImportError.Insts.CoreCmpPartialEqImportError.eq, lift])
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportError.Insts.CoreCmpPartialEqImportError.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportError.Insts.CoreCmpPartialEqImportError.eq; simp_all)
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportError.Insts.CoreCmpPartialEqImportError.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportError.Insts.CoreCmpPartialEqImportError.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportError.Insts.CoreCmpPartialEqImportError.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_dma_import_rule_ImportError_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : hardware.broker.dma.import.rule.ImportError) :
+    hardware.broker.dma.import.rule.ImportError.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.dma.import.rule.ImportError.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportError.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportError.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -39,6 +69,36 @@ theorem hardware_broker_dma_import_rule_ImportResult_Insts_CoreCloneClone_clone_
   | no_sorry (unfold hardware.broker.dma.import.rule.ImportResult.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.dma.import.rule.ImportResult.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_dma_import_rule_ImportResult_Insts_CoreCmpPartialEqImportResult_eq_never_fails (self : hardware.broker.dma.import.rule.ImportResult) (other : hardware.broker.dma.import.rule.ImportResult) :
+    hardware.broker.dma.import.rule.ImportResult.Insts.CoreCmpPartialEqImportResult.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportResult.Insts.CoreCmpPartialEqImportResult.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.dma.import.rule.ImportResult.Insts.CoreCmpPartialEqImportResult.eq, lift])
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportResult.Insts.CoreCmpPartialEqImportResult.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportResult.Insts.CoreCmpPartialEqImportResult.eq; simp_all)
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportResult.Insts.CoreCmpPartialEqImportResult.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportResult.Insts.CoreCmpPartialEqImportResult.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportResult.Insts.CoreCmpPartialEqImportResult.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_dma_import_rule_ImportResult_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : hardware.broker.dma.import.rule.ImportResult) :
+    hardware.broker.dma.import.rule.ImportResult.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportResult.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.dma.import.rule.ImportResult.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportResult.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportResult.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportResult.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportResult.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.dma.import.rule.ImportResult.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
 /-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -71,7 +131,11 @@ theorem hardware_broker_dma_import_rule_admit_surface_never_fails (attached : Bo
   | no_sorry (unfold hardware.broker.dma.import.rule.admit_surface; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModHardwareBrokerDmaImportRuleRefinement.hardware_broker_dma_import_rule_ImportError_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerDmaImportRuleRefinement.hardware_broker_dma_import_rule_ImportError_Insts_CoreCmpPartialEqImportError_eq_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerDmaImportRuleRefinement.hardware_broker_dma_import_rule_ImportError_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerDmaImportRuleRefinement.hardware_broker_dma_import_rule_ImportResult_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerDmaImportRuleRefinement.hardware_broker_dma_import_rule_ImportResult_Insts_CoreCmpPartialEqImportResult_eq_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerDmaImportRuleRefinement.hardware_broker_dma_import_rule_ImportResult_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerDmaImportRuleRefinement.hardware_broker_dma_import_rule_Facts_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerDmaImportRuleRefinement.hardware_broker_dma_import_rule_admit_surface_never_fails
 end NonosExtraction.ModHardwareBrokerDmaImportRuleRefinement

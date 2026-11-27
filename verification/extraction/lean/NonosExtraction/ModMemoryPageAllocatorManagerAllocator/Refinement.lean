@@ -42,6 +42,42 @@ theorem memory_page_allocator_manager_allocator_PageAllocator_new_never_fails  :
   | no_sorry (unfold memory.page_allocator.manager.allocator.PageAllocator.new; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold memory.page_allocator.manager.allocator.PageAllocator.new; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedAllocatedPageBool.call_mut, memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedAllocatedPageBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_mut` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_page_allocator_manager_allocator_PageAllocator_get_page_info_closure_Insts_CoreOpsFunctionFnMutTupleSharedSharedAllocatedPageBool_call_mut_never_fails (c :
+  memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure) (tupled_args : memory.page_allocator.types.page.AllocatedPage) :
+    memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedAllocatedPageBool.call_mut c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedAllocatedPageBool.call_mut; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedAllocatedPageBool.call_mut, lift])
+  | no_sorry (unfold memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedAllocatedPageBool.call_mut; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedAllocatedPageBool.call_mut; simp_all)
+  | no_sorry (unfold memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedAllocatedPageBool.call_mut; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedAllocatedPageBool.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedAllocatedPageBool.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedAllocatedPageBool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedAllocatedPageBool.call_mut, memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedAllocatedPageBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_page_allocator_manager_allocator_PageAllocator_get_page_info_closure_Insts_CoreOpsFunctionFnOnceTupleSharedSharedAllocatedPageBool_call_once_never_fails (c :
+  memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure) (ap : memory.page_allocator.types.page.AllocatedPage) :
+    memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedAllocatedPageBool.call_once c ap ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedAllocatedPageBool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedAllocatedPageBool.call_once, lift])
+  | no_sorry (unfold memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedAllocatedPageBool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedAllocatedPageBool.call_once; simp_all)
+  | no_sorry (unfold memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedAllocatedPageBool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedAllocatedPageBool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedAllocatedPageBool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedAllocatedPageBool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedAllocatedPageBool.call_mut, memory.page_allocator.manager.allocator.PageAllocator.get_page_info.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedAllocatedPageBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModMemoryPageAllocatorManagerAllocatorRefinement.memory_addr_virt_VirtAddr_Insts_CoreCmpPartialEqVirtAddr_eq_never_fails
 #print axioms NonosExtraction.ModMemoryPageAllocatorManagerAllocatorRefinement.memory_page_allocator_manager_allocator_PageAllocator_new_never_fails
+#print axioms NonosExtraction.ModMemoryPageAllocatorManagerAllocatorRefinement.memory_page_allocator_manager_allocator_PageAllocator_get_page_info_closure_Insts_CoreOpsFunctionFnMutTupleSharedSharedAllocatedPageBool_call_mut_never_fails
+#print axioms NonosExtraction.ModMemoryPageAllocatorManagerAllocatorRefinement.memory_page_allocator_manager_allocator_PageAllocator_get_page_info_closure_Insts_CoreOpsFunctionFnOnceTupleSharedSharedAllocatedPageBool_call_once_never_fails
 end NonosExtraction.ModMemoryPageAllocatorManagerAllocatorRefinement

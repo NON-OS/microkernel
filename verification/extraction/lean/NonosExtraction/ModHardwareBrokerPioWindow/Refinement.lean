@@ -58,7 +58,41 @@ theorem hardware_broker_pio_window_Refused_Insts_CoreCmpEq_assert_fields_are_eq_
   | no_sorry (unfold hardware.broker.pio.window.Refused.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.broker.pio.window.Refused.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.pio.window.window.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_pio_window_window_closure_1_Insts_CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused_call_once_never_fails (c : hardware.broker.pio.window.window.closure_1) (tupled_args : core.num.error.TryFromIntError) :
+    hardware.broker.pio.window.window.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.pio.window.window.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.pio.window.window.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once, lift])
+  | no_sorry (unfold hardware.broker.pio.window.window.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.pio.window.window.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once; simp_all)
+  | no_sorry (unfold hardware.broker.pio.window.window.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.pio.window.window.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.pio.window.window.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.pio.window.window.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.pio.window.window.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_pio_window_window_closure_Insts_CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused_call_once_never_fails (c : hardware.broker.pio.window.window.closure) (tupled_args : core.num.error.TryFromIntError) :
+    hardware.broker.pio.window.window.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.pio.window.window.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.pio.window.window.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once, lift])
+  | no_sorry (unfold hardware.broker.pio.window.window.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.pio.window.window.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once; simp_all)
+  | no_sorry (unfold hardware.broker.pio.window.window.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.pio.window.window.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.pio.window.window.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.pio.window.window.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.pio.window.window.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModHardwareBrokerPioWindowRefinement.hardware_broker_pio_window_Refused_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerPioWindowRefinement.hardware_broker_pio_window_Refused_Insts_CoreCmpPartialEqRefused_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerPioWindowRefinement.hardware_broker_pio_window_Refused_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerPioWindowRefinement.hardware_broker_pio_window_window_closure_1_Insts_CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused_call_once_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerPioWindowRefinement.hardware_broker_pio_window_window_closure_Insts_CoreOpsFunctionFnOnceTupleTryFromIntErrorRefused_call_once_never_fails
 end NonosExtraction.ModHardwareBrokerPioWindowRefinement

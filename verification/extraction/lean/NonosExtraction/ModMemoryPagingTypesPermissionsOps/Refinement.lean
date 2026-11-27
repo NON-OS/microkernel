@@ -55,7 +55,55 @@ theorem memory_paging_types_permissions_flags_PagePermissions_union_never_fails 
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.union; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `bitor` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_paging_types_permissions_flags_PagePermissions_Insts_CoreOpsBitBitOrPagePermissionsPagePermissions_bitor_never_fails (self : memory.paging.types.permissions.flags.PagePermissions) (rhs : memory.paging.types.permissions.flags.PagePermissions) :
+    memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitOrPagePermissionsPagePermissions.bitor self rhs ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitOrPagePermissionsPagePermissions.bitor; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitOrPagePermissionsPagePermissions.bitor, lift])
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitOrPagePermissionsPagePermissions.bitor; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitOrPagePermissionsPagePermissions.bitor; simp_all)
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitOrPagePermissionsPagePermissions.bitor; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitOrPagePermissionsPagePermissions.bitor; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitOrPagePermissionsPagePermissions.bitor; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `bitor_assign` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_paging_types_permissions_flags_PagePermissions_Insts_CoreOpsBitBitOrAssignPagePermissions_bitor_assign_never_fails (self : memory.paging.types.permissions.flags.PagePermissions) (rhs : memory.paging.types.permissions.flags.PagePermissions) :
+    memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitOrAssignPagePermissions.bitor_assign self rhs ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitOrAssignPagePermissions.bitor_assign; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitOrAssignPagePermissions.bitor_assign, lift])
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitOrAssignPagePermissions.bitor_assign; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitOrAssignPagePermissions.bitor_assign; simp_all)
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitOrAssignPagePermissions.bitor_assign; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitOrAssignPagePermissions.bitor_assign; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitOrAssignPagePermissions.bitor_assign; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `bitand` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_paging_types_permissions_flags_PagePermissions_Insts_CoreOpsBitBitAndPagePermissionsPagePermissions_bitand_never_fails (self : memory.paging.types.permissions.flags.PagePermissions) (rhs : memory.paging.types.permissions.flags.PagePermissions) :
+    memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitAndPagePermissionsPagePermissions.bitand self rhs ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitAndPagePermissionsPagePermissions.bitand; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitAndPagePermissionsPagePermissions.bitand, lift])
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitAndPagePermissionsPagePermissions.bitand; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitAndPagePermissionsPagePermissions.bitand; simp_all)
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitAndPagePermissionsPagePermissions.bitand; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitAndPagePermissionsPagePermissions.bitand; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.paging.types.permissions.flags.PagePermissions.Insts.CoreOpsBitBitAndPagePermissionsPagePermissions.bitand; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModMemoryPagingTypesPermissionsOpsRefinement.memory_paging_types_permissions_flags_PagePermissions_from_bits_never_fails
 #print axioms NonosExtraction.ModMemoryPagingTypesPermissionsOpsRefinement.memory_paging_types_permissions_flags_PagePermissions_impl_bits_never_fails
 #print axioms NonosExtraction.ModMemoryPagingTypesPermissionsOpsRefinement.memory_paging_types_permissions_flags_PagePermissions_union_never_fails
+#print axioms NonosExtraction.ModMemoryPagingTypesPermissionsOpsRefinement.memory_paging_types_permissions_flags_PagePermissions_Insts_CoreOpsBitBitOrPagePermissionsPagePermissions_bitor_never_fails
+#print axioms NonosExtraction.ModMemoryPagingTypesPermissionsOpsRefinement.memory_paging_types_permissions_flags_PagePermissions_Insts_CoreOpsBitBitOrAssignPagePermissions_bitor_assign_never_fails
+#print axioms NonosExtraction.ModMemoryPagingTypesPermissionsOpsRefinement.memory_paging_types_permissions_flags_PagePermissions_Insts_CoreOpsBitBitAndPagePermissionsPagePermissions_bitand_never_fails
 end NonosExtraction.ModMemoryPagingTypesPermissionsOpsRefinement

@@ -25,6 +25,36 @@ theorem syscall_microkernel_ipc_call_verdict_NoAnswer_Insts_CoreCloneClone_clone
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem syscall_microkernel_ipc_call_verdict_NoAnswer_Insts_CoreCmpPartialEqNoAnswer_eq_never_fails (self : syscall.microkernel.ipc.call.verdict.NoAnswer) (other : syscall.microkernel.ipc.call.verdict.NoAnswer) :
+    syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCmpPartialEqNoAnswer.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCmpPartialEqNoAnswer.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCmpPartialEqNoAnswer.eq, lift])
+  | no_sorry (unfold syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCmpPartialEqNoAnswer.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCmpPartialEqNoAnswer.eq; simp_all)
+  | no_sorry (unfold syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCmpPartialEqNoAnswer.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCmpPartialEqNoAnswer.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCmpPartialEqNoAnswer.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem syscall_microkernel_ipc_call_verdict_NoAnswer_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : syscall.microkernel.ipc.call.verdict.NoAnswer) :
+    syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold syscall.microkernel.ipc.call.verdict.NoAnswer.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `wait_ms` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -71,6 +101,8 @@ theorem syscall_microkernel_ipc_call_verdict_stale_reply_never_fails (correlatio
   | no_sorry (unfold syscall.microkernel.ipc.call.verdict.stale_reply; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModSyscallMicrokernelIpcCallVerdictRefinement.syscall_microkernel_ipc_call_verdict_NoAnswer_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModSyscallMicrokernelIpcCallVerdictRefinement.syscall_microkernel_ipc_call_verdict_NoAnswer_Insts_CoreCmpPartialEqNoAnswer_eq_never_fails
+#print axioms NonosExtraction.ModSyscallMicrokernelIpcCallVerdictRefinement.syscall_microkernel_ipc_call_verdict_NoAnswer_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModSyscallMicrokernelIpcCallVerdictRefinement.syscall_microkernel_ipc_call_verdict_wait_ms_never_fails
 #print axioms NonosExtraction.ModSyscallMicrokernelIpcCallVerdictRefinement.syscall_microkernel_ipc_call_verdict_no_answer_never_fails
 #print axioms NonosExtraction.ModSyscallMicrokernelIpcCallVerdictRefinement.syscall_microkernel_ipc_call_verdict_stale_reply_never_fails

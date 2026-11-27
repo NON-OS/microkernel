@@ -26,5 +26,143 @@ theorem smp_topology_detection_probe_x86_64_plan_MadtCpu_Insts_CoreCloneClone_cl
   | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut, smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_topology_detection_probe_x86_64_plan_MadtCpu_Insts_CoreCmpPartialEqMadtCpu_eq_never_fails (self : smp.topology.detection.probe_x86_64.plan.MadtCpu) (other : smp.topology.detection.probe_x86_64.plan.MadtCpu) :
+    smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpPartialEqMadtCpu.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpPartialEqMadtCpu.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpPartialEqMadtCpu.eq, lift])
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpPartialEqMadtCpu.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpPartialEqMadtCpu.eq; simp_all)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpPartialEqMadtCpu.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpPartialEqMadtCpu.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpPartialEqMadtCpu.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpPartialEqMadtCpu.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut, smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_topology_detection_probe_x86_64_plan_MadtCpu_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : smp.topology.detection.probe_x86_64.plan.MadtCpu) :
+    smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.MadtCpu.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut, smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_topology_detection_probe_x86_64_plan_PlanCounts_Insts_CoreDefaultDefault_default_never_fails  :
+    smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut, smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `clone` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_topology_detection_probe_x86_64_plan_PlanCounts_Insts_CoreCloneClone_clone_never_fails (self : smp.topology.detection.probe_x86_64.plan.PlanCounts) :
+    smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCloneClone.clone self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCloneClone.clone, lift])
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCloneClone.clone; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCloneClone.clone; simp_all)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut, smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_topology_detection_probe_x86_64_plan_PlanCounts_Insts_CoreCmpPartialEqPlanCounts_eq_never_fails (self : smp.topology.detection.probe_x86_64.plan.PlanCounts) (other : smp.topology.detection.probe_x86_64.plan.PlanCounts) :
+    smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpPartialEqPlanCounts.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpPartialEqPlanCounts.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpPartialEqPlanCounts.eq, lift])
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpPartialEqPlanCounts.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpPartialEqPlanCounts.eq; simp_all)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpPartialEqPlanCounts.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpPartialEqPlanCounts.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpPartialEqPlanCounts.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpPartialEqPlanCounts.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut, smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_topology_detection_probe_x86_64_plan_PlanCounts_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : smp.topology.detection.probe_x86_64.plan.PlanCounts) :
+    smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.PlanCounts.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut, smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_mut` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_topology_detection_probe_x86_64_plan_plan_closure_Insts_CoreOpsFunctionFnMutTupleSharedMadtCpuBool_call_mut_never_fails {T0 : Type} (coreopsfunctionFnMutT0TupleU32TupleInst :
+  core.ops.function.FnMut T0 Std.U32 Unit) (c : smp.topology.detection.probe_x86_64.plan.plan.closure T0) (tupled_args : smp.topology.detection.probe_x86_64.plan.MadtCpu) :
+    smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut coreopsfunctionFnMutT0TupleU32TupleInst c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut, lift])
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut; simp_all)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut, smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem smp_topology_detection_probe_x86_64_plan_plan_closure_Insts_CoreOpsFunctionFnOnceTupleSharedMadtCpuBool_call_once_never_fails {T0 : Type} (coreopsfunctionFnMutT0TupleU32TupleInst :
+  core.ops.function.FnMut T0 Std.U32 Unit) (c : smp.topology.detection.probe_x86_64.plan.plan.closure T0) (mc : smp.topology.detection.probe_x86_64.plan.MadtCpu) :
+    smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once coreopsfunctionFnMutT0TupleU32TupleInst c mc ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once, lift])
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once; simp_all)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnMutTupleSharedMadtCpuBool.call_mut, smp.topology.detection.probe_x86_64.plan.plan.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMadtCpuBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModSmpTopologyDetectionProbeX8664PlanRefinement.smp_topology_detection_probe_x86_64_plan_MadtCpu_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModSmpTopologyDetectionProbeX8664PlanRefinement.smp_topology_detection_probe_x86_64_plan_MadtCpu_Insts_CoreCmpPartialEqMadtCpu_eq_never_fails
+#print axioms NonosExtraction.ModSmpTopologyDetectionProbeX8664PlanRefinement.smp_topology_detection_probe_x86_64_plan_MadtCpu_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModSmpTopologyDetectionProbeX8664PlanRefinement.smp_topology_detection_probe_x86_64_plan_PlanCounts_Insts_CoreDefaultDefault_default_never_fails
+#print axioms NonosExtraction.ModSmpTopologyDetectionProbeX8664PlanRefinement.smp_topology_detection_probe_x86_64_plan_PlanCounts_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModSmpTopologyDetectionProbeX8664PlanRefinement.smp_topology_detection_probe_x86_64_plan_PlanCounts_Insts_CoreCmpPartialEqPlanCounts_eq_never_fails
+#print axioms NonosExtraction.ModSmpTopologyDetectionProbeX8664PlanRefinement.smp_topology_detection_probe_x86_64_plan_PlanCounts_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModSmpTopologyDetectionProbeX8664PlanRefinement.smp_topology_detection_probe_x86_64_plan_plan_closure_Insts_CoreOpsFunctionFnMutTupleSharedMadtCpuBool_call_mut_never_fails
+#print axioms NonosExtraction.ModSmpTopologyDetectionProbeX8664PlanRefinement.smp_topology_detection_probe_x86_64_plan_plan_closure_Insts_CoreOpsFunctionFnOnceTupleSharedMadtCpuBool_call_once_never_fails
 end NonosExtraction.ModSmpTopologyDetectionProbeX8664PlanRefinement

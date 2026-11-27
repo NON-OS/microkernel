@@ -42,6 +42,23 @@ theorem syscall_microkernel_app_launch_rule_Launch_Insts_CoreCmpPartialEqLaunch_
   | no_sorry (unfold syscall.microkernel.app_launch_rule.Launch.Insts.CoreCmpPartialEqLaunch.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold syscall.microkernel.app_launch_rule.Launch.Insts.CoreCmpPartialEqLaunch.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [syscall.microkernel.app_launch_rule.admit_launch.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairSharedStrSharedStrBool.call_mut, syscall.microkernel.app_launch_rule.admit_launch.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairSharedStrSharedStrBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem syscall_microkernel_app_launch_rule_Launch_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : syscall.microkernel.app_launch_rule.Launch) :
+    syscall.microkernel.app_launch_rule.Launch.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold syscall.microkernel.app_launch_rule.Launch.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [syscall.microkernel.app_launch_rule.Launch.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold syscall.microkernel.app_launch_rule.Launch.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold syscall.microkernel.app_launch_rule.Launch.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold syscall.microkernel.app_launch_rule.Launch.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold syscall.microkernel.app_launch_rule.Launch.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold syscall.microkernel.app_launch_rule.Launch.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold syscall.microkernel.app_launch_rule.Launch.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [syscall.microkernel.app_launch_rule.admit_launch.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairSharedStrSharedStrBool.call_mut, syscall.microkernel.app_launch_rule.admit_launch.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairSharedStrSharedStrBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModSyscallMicrokernelAppLaunchRuleRefinement.syscall_microkernel_app_launch_rule_Launch_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModSyscallMicrokernelAppLaunchRuleRefinement.syscall_microkernel_app_launch_rule_Launch_Insts_CoreCmpPartialEqLaunch_eq_never_fails
+#print axioms NonosExtraction.ModSyscallMicrokernelAppLaunchRuleRefinement.syscall_microkernel_app_launch_rule_Launch_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 end NonosExtraction.ModSyscallMicrokernelAppLaunchRuleRefinement

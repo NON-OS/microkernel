@@ -25,7 +25,67 @@ theorem kernel_core_surface_registry_types_SurfaceFormat_Insts_CoreCloneClone_cl
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_types_SurfaceFormat_Insts_CoreCmpPartialEqSurfaceFormat_eq_never_fails (self : kernel_core.surface_registry.types.SurfaceFormat) (other : kernel_core.surface_registry.types.SurfaceFormat) :
+    kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpPartialEqSurfaceFormat.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpPartialEqSurfaceFormat.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpPartialEqSurfaceFormat.eq, lift])
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpPartialEqSurfaceFormat.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpPartialEqSurfaceFormat.eq; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpPartialEqSurfaceFormat.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpPartialEqSurfaceFormat.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpPartialEqSurfaceFormat.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_types_SurfaceFormat_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : kernel_core.surface_registry.types.SurfaceFormat) :
+    kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `clone` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_types_SurfaceDescriptor_Insts_CoreCloneClone_clone_never_fails (self : kernel_core.surface_registry.types.SurfaceDescriptor) :
+    kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreCloneClone.clone self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreCloneClone.clone, lift])
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreCloneClone.clone; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreCloneClone.clone; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_types_SurfaceDescriptor_Insts_CoreDefaultDefault_default_never_fails  :
+    kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
 theorem kernel_core_surface_registry_types_InputEvent_Insts_CoreCloneClone_clone_never_fails (self : kernel_core.surface_registry.types.InputEvent) :
@@ -39,6 +99,21 @@ theorem kernel_core_surface_registry_types_InputEvent_Insts_CoreCloneClone_clone
   | no_sorry (unfold kernel_core.surface_registry.types.InputEvent.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold kernel_core.surface_registry.types.InputEvent.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `default` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_types_InputEvent_Insts_CoreDefaultDefault_default_never_fails  :
+    kernel_core.surface_registry.types.InputEvent.Insts.CoreDefaultDefault.default ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.types.InputEvent.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.types.InputEvent.Insts.CoreDefaultDefault.default, lift])
+  | no_sorry (unfold kernel_core.surface_registry.types.InputEvent.Insts.CoreDefaultDefault.default; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.types.InputEvent.Insts.CoreDefaultDefault.default; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.types.InputEvent.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.types.InputEvent.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.types.InputEvent.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
 /-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -55,7 +130,44 @@ theorem kernel_core_surface_registry_types_RegistryError_Insts_CoreCloneClone_cl
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold kernel_core.surface_registry.types.RegistryError.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_types_RegistryError_Insts_CoreCmpPartialEqRegistryError_eq_never_fails (self : kernel_core.surface_registry.types.RegistryError) (other : kernel_core.surface_registry.types.RegistryError) :
+    kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpPartialEqRegistryError.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpPartialEqRegistryError.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpPartialEqRegistryError.eq, lift])
+  | no_sorry (unfold kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpPartialEqRegistryError.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpPartialEqRegistryError.eq; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpPartialEqRegistryError.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpPartialEqRegistryError.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpPartialEqRegistryError.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_types_RegistryError_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : kernel_core.surface_registry.types.RegistryError) :
+    kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModKernelCoreSurfaceRegistryTypesRefinement.kernel_core_surface_registry_types_SurfaceFormat_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryTypesRefinement.kernel_core_surface_registry_types_SurfaceFormat_Insts_CoreCmpPartialEqSurfaceFormat_eq_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryTypesRefinement.kernel_core_surface_registry_types_SurfaceFormat_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryTypesRefinement.kernel_core_surface_registry_types_SurfaceDescriptor_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryTypesRefinement.kernel_core_surface_registry_types_SurfaceDescriptor_Insts_CoreDefaultDefault_default_never_fails
 #print axioms NonosExtraction.ModKernelCoreSurfaceRegistryTypesRefinement.kernel_core_surface_registry_types_InputEvent_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryTypesRefinement.kernel_core_surface_registry_types_InputEvent_Insts_CoreDefaultDefault_default_never_fails
 #print axioms NonosExtraction.ModKernelCoreSurfaceRegistryTypesRefinement.kernel_core_surface_registry_types_RegistryError_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryTypesRefinement.kernel_core_surface_registry_types_RegistryError_Insts_CoreCmpPartialEqRegistryError_eq_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryTypesRefinement.kernel_core_surface_registry_types_RegistryError_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 end NonosExtraction.ModKernelCoreSurfaceRegistryTypesRefinement

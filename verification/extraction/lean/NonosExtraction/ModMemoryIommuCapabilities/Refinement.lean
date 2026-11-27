@@ -40,6 +40,36 @@ theorem memory_iommu_vendor_IommuVendor_Insts_CoreCmpPartialEqIommuVendor_eq_nev
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold memory.iommu.vendor.IommuVendor.Insts.CoreCmpPartialEqIommuVendor.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_iommu_capabilities_IommuCapabilities_Insts_CoreCmpPartialEqIommuCapabilities_eq_never_fails (self : memory.iommu.capabilities.IommuCapabilities) (other : memory.iommu.capabilities.IommuCapabilities) :
+    memory.iommu.capabilities.IommuCapabilities.Insts.CoreCmpPartialEqIommuCapabilities.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.iommu.capabilities.IommuCapabilities.Insts.CoreCmpPartialEqIommuCapabilities.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.iommu.capabilities.IommuCapabilities.Insts.CoreCmpPartialEqIommuCapabilities.eq, lift])
+  | no_sorry (unfold memory.iommu.capabilities.IommuCapabilities.Insts.CoreCmpPartialEqIommuCapabilities.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.iommu.capabilities.IommuCapabilities.Insts.CoreCmpPartialEqIommuCapabilities.eq; simp_all)
+  | no_sorry (unfold memory.iommu.capabilities.IommuCapabilities.Insts.CoreCmpPartialEqIommuCapabilities.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.iommu.capabilities.IommuCapabilities.Insts.CoreCmpPartialEqIommuCapabilities.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.iommu.capabilities.IommuCapabilities.Insts.CoreCmpPartialEqIommuCapabilities.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_iommu_capabilities_IommuCapabilities_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : memory.iommu.capabilities.IommuCapabilities) :
+    memory.iommu.capabilities.IommuCapabilities.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.iommu.capabilities.IommuCapabilities.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.iommu.capabilities.IommuCapabilities.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold memory.iommu.capabilities.IommuCapabilities.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.iommu.capabilities.IommuCapabilities.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold memory.iommu.capabilities.IommuCapabilities.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.iommu.capabilities.IommuCapabilities.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.iommu.capabilities.IommuCapabilities.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `none_in_force` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -57,5 +87,7 @@ theorem memory_iommu_capabilities_IommuCapabilities_none_in_force_never_fails (v
 
 #print axioms NonosExtraction.ModMemoryIommuCapabilitiesRefinement.memory_iommu_capabilities_IommuCapabilities_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModMemoryIommuCapabilitiesRefinement.memory_iommu_vendor_IommuVendor_Insts_CoreCmpPartialEqIommuVendor_eq_never_fails
+#print axioms NonosExtraction.ModMemoryIommuCapabilitiesRefinement.memory_iommu_capabilities_IommuCapabilities_Insts_CoreCmpPartialEqIommuCapabilities_eq_never_fails
+#print axioms NonosExtraction.ModMemoryIommuCapabilitiesRefinement.memory_iommu_capabilities_IommuCapabilities_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModMemoryIommuCapabilitiesRefinement.memory_iommu_capabilities_IommuCapabilities_none_in_force_never_fails
 end NonosExtraction.ModMemoryIommuCapabilitiesRefinement

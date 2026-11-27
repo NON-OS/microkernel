@@ -10,6 +10,22 @@ set_option maxHeartbeats 400000
 open nonos_m_security_tpm_transport_tpm2_table
 namespace NonosExtraction.ModSecurityTpmTransportTpm2TableRefinement
 
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem security_tpm_transport_tpm2_table_Tpm2Table_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : security.tpm.transport.tpm2_table.Tpm2Table) :
+    security.tpm.transport.tpm2_table.Tpm2Table.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold security.tpm.transport.tpm2_table.Tpm2Table.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [security.tpm.transport.tpm2_table.Tpm2Table.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold security.tpm.transport.tpm2_table.Tpm2Table.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold security.tpm.transport.tpm2_table.Tpm2Table.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold security.tpm.transport.tpm2_table.Tpm2Table.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold security.tpm.transport.tpm2_table.Tpm2Table.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold security.tpm.transport.tpm2_table.Tpm2Table.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold security.tpm.transport.tpm2_table.Tpm2Table.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [security.tpm.transport.tpm2_table.decode.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8Usize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 /-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -26,5 +42,23 @@ theorem security_tpm_transport_tpm2_table_Tpm2Fault_Insts_CoreCloneClone_clone_n
   | no_sorry (unfold security.tpm.transport.tpm2_table.Tpm2Fault.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold security.tpm.transport.tpm2_table.Tpm2Fault.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [security.tpm.transport.tpm2_table.decode.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8Usize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem security_tpm_transport_tpm2_table_Tpm2Fault_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : security.tpm.transport.tpm2_table.Tpm2Fault) :
+    security.tpm.transport.tpm2_table.Tpm2Fault.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold security.tpm.transport.tpm2_table.Tpm2Fault.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [security.tpm.transport.tpm2_table.Tpm2Fault.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold security.tpm.transport.tpm2_table.Tpm2Fault.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold security.tpm.transport.tpm2_table.Tpm2Fault.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold security.tpm.transport.tpm2_table.Tpm2Fault.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold security.tpm.transport.tpm2_table.Tpm2Fault.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold security.tpm.transport.tpm2_table.Tpm2Fault.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold security.tpm.transport.tpm2_table.Tpm2Fault.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [security.tpm.transport.tpm2_table.decode.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8Usize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+#print axioms NonosExtraction.ModSecurityTpmTransportTpm2TableRefinement.security_tpm_transport_tpm2_table_Tpm2Table_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModSecurityTpmTransportTpm2TableRefinement.security_tpm_transport_tpm2_table_Tpm2Fault_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModSecurityTpmTransportTpm2TableRefinement.security_tpm_transport_tpm2_table_Tpm2Fault_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 end NonosExtraction.ModSecurityTpmTransportTpm2TableRefinement

@@ -10,6 +10,51 @@ set_option maxHeartbeats 400000
 open nonos_m_memory_paging_manager_address_space_leaf_release
 namespace NonosExtraction.ModMemoryPagingManagerAddressSpaceLeafReleaseRefinement
 
+/-- `clone` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_paging_manager_address_space_leaf_release_Leaf_Insts_CoreCloneClone_clone_never_fails (self : memory.paging.manager.address_space.leaf_release.Leaf) :
+    memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCloneClone.clone self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCloneClone.clone, lift])
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCloneClone.clone; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCloneClone.clone; simp_all)
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_paging_manager_address_space_leaf_release_Leaf_Insts_CoreCmpPartialEqLeaf_eq_never_fails (self : memory.paging.manager.address_space.leaf_release.Leaf) (other : memory.paging.manager.address_space.leaf_release.Leaf) :
+    memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpPartialEqLeaf.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpPartialEqLeaf.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpPartialEqLeaf.eq, lift])
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpPartialEqLeaf.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpPartialEqLeaf.eq; simp_all)
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpPartialEqLeaf.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpPartialEqLeaf.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpPartialEqLeaf.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem memory_paging_manager_address_space_leaf_release_Leaf_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : memory.paging.manager.address_space.leaf_release.Leaf) :
+    memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold memory.paging.manager.address_space.leaf_release.Leaf.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `leaf` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -25,5 +70,8 @@ theorem memory_paging_manager_address_space_leaf_release_leaf_never_fails (kept 
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold memory.paging.manager.address_space.leaf_release.leaf; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+#print axioms NonosExtraction.ModMemoryPagingManagerAddressSpaceLeafReleaseRefinement.memory_paging_manager_address_space_leaf_release_Leaf_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModMemoryPagingManagerAddressSpaceLeafReleaseRefinement.memory_paging_manager_address_space_leaf_release_Leaf_Insts_CoreCmpPartialEqLeaf_eq_never_fails
+#print axioms NonosExtraction.ModMemoryPagingManagerAddressSpaceLeafReleaseRefinement.memory_paging_manager_address_space_leaf_release_Leaf_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModMemoryPagingManagerAddressSpaceLeafReleaseRefinement.memory_paging_manager_address_space_leaf_release_leaf_never_fails
 end NonosExtraction.ModMemoryPagingManagerAddressSpaceLeafReleaseRefinement

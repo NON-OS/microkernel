@@ -26,7 +26,39 @@ theorem security_entropy_capsule_client_ask_rule_Asked_Insts_CoreCloneClone_clon
   | no_sorry (unfold security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [security.entropy_capsule.client.ask_rule.answers.closure.Insts.CoreOpsFunctionFnOnceTupleAskedBool.call_once, security.entropy_capsule.client.ask_rule.due.closure.Insts.CoreOpsFunctionFnOnceTupleAskedBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
-/-- `call_once` never fails. Tagged so that the functions calling it can
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem security_entropy_capsule_client_ask_rule_Asked_Insts_CoreCmpPartialEqAsked_eq_never_fails (self : security.entropy_capsule.client.ask_rule.Asked) (other : security.entropy_capsule.client.ask_rule.Asked) :
+    security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpPartialEqAsked.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpPartialEqAsked.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpPartialEqAsked.eq, lift])
+  | no_sorry (unfold security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpPartialEqAsked.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpPartialEqAsked.eq; simp_all)
+  | no_sorry (unfold security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpPartialEqAsked.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpPartialEqAsked.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpPartialEqAsked.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpPartialEqAsked.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [security.entropy_capsule.client.ask_rule.answers.closure.Insts.CoreOpsFunctionFnOnceTupleAskedBool.call_once, security.entropy_capsule.client.ask_rule.due.closure.Insts.CoreOpsFunctionFnOnceTupleAskedBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem security_entropy_capsule_client_ask_rule_Asked_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : security.entropy_capsule.client.ask_rule.Asked) :
+    security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold security.entropy_capsule.client.ask_rule.Asked.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [security.entropy_capsule.client.ask_rule.answers.closure.Insts.CoreOpsFunctionFnOnceTupleAskedBool.call_once, security.entropy_capsule.client.ask_rule.due.closure.Insts.CoreOpsFunctionFnOnceTupleAskedBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `answers` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
 theorem security_entropy_capsule_client_ask_rule_answers_never_fails (asked : Option security.entropy_capsule.client.ask_rule.Asked) (id : Std.U32) (generation : Std.U64) :
@@ -43,5 +75,7 @@ theorem security_entropy_capsule_client_ask_rule_answers_never_fails (asked : Op
   | no_sorry (unfold security.entropy_capsule.client.ask_rule.answers; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [security.entropy_capsule.client.ask_rule.answers.closure.Insts.CoreOpsFunctionFnOnceTupleAskedBool.call_once, security.entropy_capsule.client.ask_rule.due.closure.Insts.CoreOpsFunctionFnOnceTupleAskedBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModSecurityEntropyCapsuleClientAskRuleRefinement.security_entropy_capsule_client_ask_rule_Asked_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModSecurityEntropyCapsuleClientAskRuleRefinement.security_entropy_capsule_client_ask_rule_Asked_Insts_CoreCmpPartialEqAsked_eq_never_fails
+#print axioms NonosExtraction.ModSecurityEntropyCapsuleClientAskRuleRefinement.security_entropy_capsule_client_ask_rule_Asked_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModSecurityEntropyCapsuleClientAskRuleRefinement.security_entropy_capsule_client_ask_rule_answers_never_fails
 end NonosExtraction.ModSecurityEntropyCapsuleClientAskRuleRefinement

@@ -42,6 +42,23 @@ theorem syscall_microkernel_caps_of_rule_Target_Insts_CoreCloneClone_clone_never
   | no_sorry (unfold syscall.microkernel.caps_of.rule.Target.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold syscall.microkernel.caps_of.rule.Target.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [syscall.microkernel.caps_of.rule.answer.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTargetBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem syscall_microkernel_caps_of_rule_answer_closure_Insts_CoreOpsFunctionFnOnceTupleSharedTargetBool_call_once_never_fails (c : syscall.microkernel.caps_of.rule.answer.closure) (tupled_args : syscall.microkernel.caps_of.rule.Target) :
+    syscall.microkernel.caps_of.rule.answer.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTargetBool.call_once c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold syscall.microkernel.caps_of.rule.answer.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTargetBool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [syscall.microkernel.caps_of.rule.answer.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTargetBool.call_once, lift])
+  | no_sorry (unfold syscall.microkernel.caps_of.rule.answer.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTargetBool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold syscall.microkernel.caps_of.rule.answer.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTargetBool.call_once; simp_all)
+  | no_sorry (unfold syscall.microkernel.caps_of.rule.answer.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTargetBool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold syscall.microkernel.caps_of.rule.answer.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTargetBool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold syscall.microkernel.caps_of.rule.answer.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTargetBool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold syscall.microkernel.caps_of.rule.answer.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTargetBool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [syscall.microkernel.caps_of.rule.answer.closure.Insts.CoreOpsFunctionFnOnceTupleSharedTargetBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModSyscallMicrokernelCapsOfRuleRefinement.capabilities_types_defs_Capability_bit_never_fails
 #print axioms NonosExtraction.ModSyscallMicrokernelCapsOfRuleRefinement.syscall_microkernel_caps_of_rule_Target_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModSyscallMicrokernelCapsOfRuleRefinement.syscall_microkernel_caps_of_rule_answer_closure_Insts_CoreOpsFunctionFnOnceTupleSharedTargetBool_call_once_never_fails
 end NonosExtraction.ModSyscallMicrokernelCapsOfRuleRefinement

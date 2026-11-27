@@ -25,6 +25,36 @@ theorem hardware_broker_irq_bind_msi_layout_MsiLayout_Insts_CoreCloneClone_clone
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_irq_bind_msi_layout_MsiLayout_Insts_CoreCmpPartialEqMsiLayout_eq_never_fails (self : hardware.broker.irq.bind.msi_layout.MsiLayout) (other : hardware.broker.irq.bind.msi_layout.MsiLayout) :
+    hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCmpPartialEqMsiLayout.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCmpPartialEqMsiLayout.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCmpPartialEqMsiLayout.eq, lift])
+  | no_sorry (unfold hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCmpPartialEqMsiLayout.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCmpPartialEqMsiLayout.eq; simp_all)
+  | no_sorry (unfold hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCmpPartialEqMsiLayout.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCmpPartialEqMsiLayout.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCmpPartialEqMsiLayout.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_irq_bind_msi_layout_MsiLayout_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : hardware.broker.irq.bind.msi_layout.MsiLayout) :
+    hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.irq.bind.msi_layout.MsiLayout.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `enable_one` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -56,6 +86,8 @@ theorem hardware_broker_irq_bind_msi_layout_disable_never_fails (ctrl : Std.U16)
   | no_sorry (unfold hardware.broker.irq.bind.msi_layout.disable; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModHardwareBrokerIrqBindMsiLayoutRefinement.hardware_broker_irq_bind_msi_layout_MsiLayout_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerIrqBindMsiLayoutRefinement.hardware_broker_irq_bind_msi_layout_MsiLayout_Insts_CoreCmpPartialEqMsiLayout_eq_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerIrqBindMsiLayoutRefinement.hardware_broker_irq_bind_msi_layout_MsiLayout_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerIrqBindMsiLayoutRefinement.hardware_broker_irq_bind_msi_layout_enable_one_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerIrqBindMsiLayoutRefinement.hardware_broker_irq_bind_msi_layout_disable_never_fails
 end NonosExtraction.ModHardwareBrokerIrqBindMsiLayoutRefinement

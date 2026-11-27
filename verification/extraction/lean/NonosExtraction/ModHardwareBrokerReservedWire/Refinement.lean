@@ -26,6 +26,38 @@ theorem hardware_broker_reserved_wire_Reservation_Insts_CoreCloneClone_clone_nev
   | no_sorry (unfold hardware.broker.reserved.wire.Reservation.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.broker.reserved.wire.Reservation.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.reserved.wire.decode.closure.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8OptionReservation.call_mut, hardware.broker.reserved.wire.decode.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8OptionReservation.call_once, hardware.broker.reserved.wire.decode.closure.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut, hardware.broker.reserved.wire.decode.closure.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once, hardware.broker.reserved.wire.encode.closure.Insts.CoreOpsFunctionFnOnceTupleSharedVecReservationBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_reserved_wire_Reservation_Insts_CoreCmpPartialEqReservation_eq_never_fails (self : hardware.broker.reserved.wire.Reservation) (other : hardware.broker.reserved.wire.Reservation) :
+    hardware.broker.reserved.wire.Reservation.Insts.CoreCmpPartialEqReservation.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.reserved.wire.Reservation.Insts.CoreCmpPartialEqReservation.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.reserved.wire.Reservation.Insts.CoreCmpPartialEqReservation.eq, lift])
+  | no_sorry (unfold hardware.broker.reserved.wire.Reservation.Insts.CoreCmpPartialEqReservation.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.reserved.wire.Reservation.Insts.CoreCmpPartialEqReservation.eq; simp_all)
+  | no_sorry (unfold hardware.broker.reserved.wire.Reservation.Insts.CoreCmpPartialEqReservation.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.reserved.wire.Reservation.Insts.CoreCmpPartialEqReservation.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.reserved.wire.Reservation.Insts.CoreCmpPartialEqReservation.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.reserved.wire.Reservation.Insts.CoreCmpPartialEqReservation.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.reserved.wire.decode.closure.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8OptionReservation.call_mut, hardware.broker.reserved.wire.decode.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8OptionReservation.call_once, hardware.broker.reserved.wire.decode.closure.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut, hardware.broker.reserved.wire.decode.closure.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once, hardware.broker.reserved.wire.encode.closure.Insts.CoreOpsFunctionFnOnceTupleSharedVecReservationBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_reserved_wire_Reservation_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : hardware.broker.reserved.wire.Reservation) :
+    hardware.broker.reserved.wire.Reservation.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.reserved.wire.Reservation.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.reserved.wire.Reservation.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold hardware.broker.reserved.wire.Reservation.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.reserved.wire.Reservation.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold hardware.broker.reserved.wire.Reservation.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.reserved.wire.Reservation.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.reserved.wire.Reservation.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.reserved.wire.Reservation.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.reserved.wire.decode.closure.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8OptionReservation.call_mut, hardware.broker.reserved.wire.decode.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8OptionReservation.call_once, hardware.broker.reserved.wire.decode.closure.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut, hardware.broker.reserved.wire.decode.closure.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once, hardware.broker.reserved.wire.encode.closure.Insts.CoreOpsFunctionFnOnceTupleSharedVecReservationBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 /-- `end` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -42,6 +74,25 @@ theorem hardware_broker_reserved_wire_Reservation_end_never_fails (self : hardwa
   | no_sorry (unfold hardware.broker.reserved.wire.Reservation.end; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.broker.reserved.wire.Reservation.end; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.reserved.wire.decode.closure.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8OptionReservation.call_mut, hardware.broker.reserved.wire.decode.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8OptionReservation.call_once, hardware.broker.reserved.wire.decode.closure.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut, hardware.broker.reserved.wire.decode.closure.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once, hardware.broker.reserved.wire.encode.closure.Insts.CoreOpsFunctionFnOnceTupleSharedVecReservationBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_reserved_wire_encode_closure_1_Insts_CoreOpsFunctionFnOnceTupleVecReservationVecU8_call_once_never_fails (c : hardware.broker.reserved.wire.encode.closure_1) (tupled_args : alloc.vec.Vec hardware.broker.reserved.wire.Reservation) :
+    hardware.broker.reserved.wire.encode.closure_1.Insts.CoreOpsFunctionFnOnceTupleVecReservationVecU8.call_once c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.reserved.wire.encode.closure_1.Insts.CoreOpsFunctionFnOnceTupleVecReservationVecU8.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.reserved.wire.encode.closure_1.Insts.CoreOpsFunctionFnOnceTupleVecReservationVecU8.call_once, lift])
+  | no_sorry (unfold hardware.broker.reserved.wire.encode.closure_1.Insts.CoreOpsFunctionFnOnceTupleVecReservationVecU8.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.reserved.wire.encode.closure_1.Insts.CoreOpsFunctionFnOnceTupleVecReservationVecU8.call_once; simp_all)
+  | no_sorry (unfold hardware.broker.reserved.wire.encode.closure_1.Insts.CoreOpsFunctionFnOnceTupleVecReservationVecU8.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.reserved.wire.encode.closure_1.Insts.CoreOpsFunctionFnOnceTupleVecReservationVecU8.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.reserved.wire.encode.closure_1.Insts.CoreOpsFunctionFnOnceTupleVecReservationVecU8.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.reserved.wire.encode.closure_1.Insts.CoreOpsFunctionFnOnceTupleVecReservationVecU8.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.reserved.wire.decode.closure.Insts.CoreOpsFunctionFnMutTupleSharedSliceU8OptionReservation.call_mut, hardware.broker.reserved.wire.decode.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceU8OptionReservation.call_once, hardware.broker.reserved.wire.decode.closure.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut, hardware.broker.reserved.wire.decode.closure.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU64.call_once, hardware.broker.reserved.wire.encode.closure.Insts.CoreOpsFunctionFnOnceTupleSharedVecReservationBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModHardwareBrokerReservedWireRefinement.hardware_broker_reserved_wire_Reservation_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerReservedWireRefinement.hardware_broker_reserved_wire_Reservation_Insts_CoreCmpPartialEqReservation_eq_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerReservedWireRefinement.hardware_broker_reserved_wire_Reservation_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerReservedWireRefinement.hardware_broker_reserved_wire_Reservation_end_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerReservedWireRefinement.hardware_broker_reserved_wire_encode_closure_1_Insts_CoreOpsFunctionFnOnceTupleVecReservationVecU8_call_once_never_fails
 end NonosExtraction.ModHardwareBrokerReservedWireRefinement

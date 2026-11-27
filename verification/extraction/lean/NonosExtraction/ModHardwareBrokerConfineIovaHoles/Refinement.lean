@@ -26,5 +26,22 @@ theorem hardware_broker_confine_iova_space_after_give_back_never_fails (next : S
   | no_sorry (unfold hardware.broker.confine.iova_space.after_give_back; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.broker.confine.iova_space.after_give_back; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.confine.iova_holes.give_back.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64Bool.call_once, hardware.broker.confine.iova_holes.take_hole.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut, hardware.broker.confine.iova_holes.take_hole.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_confine_iova_holes_give_back_closure_Insts_CoreOpsFunctionFnOnceTupleSharedU64Bool_call_once_never_fails (c : hardware.broker.confine.iova_holes.give_back.closure) (tupled_args : Std.U64) :
+    hardware.broker.confine.iova_holes.give_back.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64Bool.call_once c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.confine.iova_holes.give_back.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64Bool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.confine.iova_holes.give_back.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64Bool.call_once, lift])
+  | no_sorry (unfold hardware.broker.confine.iova_holes.give_back.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64Bool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.confine.iova_holes.give_back.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64Bool.call_once; simp_all)
+  | no_sorry (unfold hardware.broker.confine.iova_holes.give_back.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64Bool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.confine.iova_holes.give_back.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64Bool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.confine.iova_holes.give_back.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64Bool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.confine.iova_holes.give_back.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64Bool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.confine.iova_holes.give_back.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64Bool.call_once, hardware.broker.confine.iova_holes.take_hole.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut, hardware.broker.confine.iova_holes.take_hole.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModHardwareBrokerConfineIovaHolesRefinement.hardware_broker_confine_iova_space_after_give_back_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerConfineIovaHolesRefinement.hardware_broker_confine_iova_holes_give_back_closure_Insts_CoreOpsFunctionFnOnceTupleSharedU64Bool_call_once_never_fails
 end NonosExtraction.ModHardwareBrokerConfineIovaHolesRefinement

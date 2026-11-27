@@ -10,6 +10,51 @@ set_option maxHeartbeats 400000
 open nonos_m_kernel_core_surface_registry_pin_view_rule
 namespace NonosExtraction.ModKernelCoreSurfaceRegistryPinViewRuleRefinement
 
+/-- `clone` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_pin_view_rule_Window_Insts_CoreCloneClone_clone_never_fails (self : kernel_core.surface_registry.pin.view_rule.Window) :
+    kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCloneClone.clone self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCloneClone.clone, lift])
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCloneClone.clone; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCloneClone.clone; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_pin_view_rule_Window_Insts_CoreCmpPartialEqWindow_eq_never_fails (self : kernel_core.surface_registry.pin.view_rule.Window) (other : kernel_core.surface_registry.pin.view_rule.Window) :
+    kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCmpPartialEqWindow.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCmpPartialEqWindow.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCmpPartialEqWindow.eq, lift])
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCmpPartialEqWindow.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCmpPartialEqWindow.eq; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCmpPartialEqWindow.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCmpPartialEqWindow.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCmpPartialEqWindow.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_pin_view_rule_Window_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : kernel_core.surface_registry.pin.view_rule.Window) :
+    kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.Window.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `window_back` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -25,5 +70,8 @@ theorem kernel_core_surface_registry_pin_view_rule_window_back_never_fails (owne
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold kernel_core.surface_registry.pin.view_rule.window_back; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryPinViewRuleRefinement.kernel_core_surface_registry_pin_view_rule_Window_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryPinViewRuleRefinement.kernel_core_surface_registry_pin_view_rule_Window_Insts_CoreCmpPartialEqWindow_eq_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryPinViewRuleRefinement.kernel_core_surface_registry_pin_view_rule_Window_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModKernelCoreSurfaceRegistryPinViewRuleRefinement.kernel_core_surface_registry_pin_view_rule_window_back_never_fails
 end NonosExtraction.ModKernelCoreSurfaceRegistryPinViewRuleRefinement

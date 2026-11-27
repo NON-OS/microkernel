@@ -42,6 +42,22 @@ theorem userspace_init_linux_jobs_served_rule_Step_Insts_CoreCmpPartialEqStep_eq
   | no_sorry (unfold userspace.init.linux_jobs.served_rule.Step.Insts.CoreCmpPartialEqStep.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold userspace.init.linux_jobs.served_rule.Step.Insts.CoreCmpPartialEqStep.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [userspace.init.linux_jobs.served_rule.step.closure.Insts.CoreOpsFunctionFnMutPairU32U64PairStepOptionTries.call_mut, userspace.init.linux_jobs.served_rule.step.closure.Insts.CoreOpsFunctionFnOncePairU32U64PairStepOptionTries.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem userspace_init_linux_jobs_served_rule_Step_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : userspace.init.linux_jobs.served_rule.Step) :
+    userspace.init.linux_jobs.served_rule.Step.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold userspace.init.linux_jobs.served_rule.Step.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [userspace.init.linux_jobs.served_rule.Step.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold userspace.init.linux_jobs.served_rule.Step.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold userspace.init.linux_jobs.served_rule.Step.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold userspace.init.linux_jobs.served_rule.Step.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold userspace.init.linux_jobs.served_rule.Step.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold userspace.init.linux_jobs.served_rule.Step.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold userspace.init.linux_jobs.served_rule.Step.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [userspace.init.linux_jobs.served_rule.step.closure.Insts.CoreOpsFunctionFnMutPairU32U64PairStepOptionTries.call_mut, userspace.init.linux_jobs.served_rule.step.closure.Insts.CoreOpsFunctionFnOncePairU32U64PairStepOptionTries.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 /-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -74,6 +90,22 @@ theorem userspace_init_linux_jobs_served_rule_Tries_Insts_CoreCmpPartialEqTries_
   | no_sorry (unfold userspace.init.linux_jobs.served_rule.Tries.Insts.CoreCmpPartialEqTries.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold userspace.init.linux_jobs.served_rule.Tries.Insts.CoreCmpPartialEqTries.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [userspace.init.linux_jobs.served_rule.step.closure.Insts.CoreOpsFunctionFnMutPairU32U64PairStepOptionTries.call_mut, userspace.init.linux_jobs.served_rule.step.closure.Insts.CoreOpsFunctionFnOncePairU32U64PairStepOptionTries.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem userspace_init_linux_jobs_served_rule_Tries_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : userspace.init.linux_jobs.served_rule.Tries) :
+    userspace.init.linux_jobs.served_rule.Tries.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold userspace.init.linux_jobs.served_rule.Tries.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [userspace.init.linux_jobs.served_rule.Tries.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold userspace.init.linux_jobs.served_rule.Tries.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold userspace.init.linux_jobs.served_rule.Tries.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold userspace.init.linux_jobs.served_rule.Tries.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold userspace.init.linux_jobs.served_rule.Tries.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold userspace.init.linux_jobs.served_rule.Tries.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold userspace.init.linux_jobs.served_rule.Tries.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [userspace.init.linux_jobs.served_rule.step.closure.Insts.CoreOpsFunctionFnMutPairU32U64PairStepOptionTries.call_mut, userspace.init.linux_jobs.served_rule.step.closure.Insts.CoreOpsFunctionFnOncePairU32U64PairStepOptionTries.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 /-- `wait_ms` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -92,7 +124,9 @@ theorem userspace_init_linux_jobs_served_rule_wait_ms_never_fails (failed : Std.
 
 #print axioms NonosExtraction.ModUserspaceInitLinuxJobsServedRuleRefinement.userspace_init_linux_jobs_served_rule_Step_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModUserspaceInitLinuxJobsServedRuleRefinement.userspace_init_linux_jobs_served_rule_Step_Insts_CoreCmpPartialEqStep_eq_never_fails
+#print axioms NonosExtraction.ModUserspaceInitLinuxJobsServedRuleRefinement.userspace_init_linux_jobs_served_rule_Step_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModUserspaceInitLinuxJobsServedRuleRefinement.userspace_init_linux_jobs_served_rule_Tries_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModUserspaceInitLinuxJobsServedRuleRefinement.userspace_init_linux_jobs_served_rule_Tries_Insts_CoreCmpPartialEqTries_eq_never_fails
+#print axioms NonosExtraction.ModUserspaceInitLinuxJobsServedRuleRefinement.userspace_init_linux_jobs_served_rule_Tries_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModUserspaceInitLinuxJobsServedRuleRefinement.userspace_init_linux_jobs_served_rule_wait_ms_never_fails
 end NonosExtraction.ModUserspaceInitLinuxJobsServedRuleRefinement

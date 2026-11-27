@@ -26,6 +26,38 @@ theorem hardware_broker_described_window_BusWindow_Insts_CoreCloneClone_clone_ne
   | no_sorry (unfold hardware.broker.described.window.BusWindow.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.broker.described.window.BusWindow.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.described.window.BusWindow.ends_below_4g.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_described_window_BusWindow_Insts_CoreCmpPartialEqBusWindow_eq_never_fails (self : hardware.broker.described.window.BusWindow) (other : hardware.broker.described.window.BusWindow) :
+    hardware.broker.described.window.BusWindow.Insts.CoreCmpPartialEqBusWindow.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.Insts.CoreCmpPartialEqBusWindow.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.described.window.BusWindow.Insts.CoreCmpPartialEqBusWindow.eq, lift])
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.Insts.CoreCmpPartialEqBusWindow.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.Insts.CoreCmpPartialEqBusWindow.eq; simp_all)
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.Insts.CoreCmpPartialEqBusWindow.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.Insts.CoreCmpPartialEqBusWindow.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.Insts.CoreCmpPartialEqBusWindow.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.Insts.CoreCmpPartialEqBusWindow.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.described.window.BusWindow.ends_below_4g.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_described_window_BusWindow_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : hardware.broker.described.window.BusWindow) :
+    hardware.broker.described.window.BusWindow.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.described.window.BusWindow.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.described.window.BusWindow.ends_below_4g.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 /-- `bus_address` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -42,6 +74,25 @@ theorem hardware_broker_described_window_BusWindow_bus_address_never_fails (self
   | no_sorry (unfold hardware.broker.described.window.BusWindow.bus_address; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.broker.described.window.BusWindow.bus_address; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.described.window.BusWindow.ends_below_4g.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_described_window_BusWindow_ends_below_4g_closure_Insts_CoreOpsFunctionFnOnceTupleU64Bool_call_once_never_fails (c : hardware.broker.described.window.BusWindow.ends_below_4g.closure) (tupled_args : Std.U64) :
+    hardware.broker.described.window.BusWindow.ends_below_4g.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.ends_below_4g.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.described.window.BusWindow.ends_below_4g.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once, lift])
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.ends_below_4g.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.ends_below_4g.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once; simp_all)
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.ends_below_4g.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.ends_below_4g.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.ends_below_4g.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.described.window.BusWindow.ends_below_4g.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.described.window.BusWindow.ends_below_4g.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModHardwareBrokerDescribedWindowRefinement.hardware_broker_described_window_BusWindow_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerDescribedWindowRefinement.hardware_broker_described_window_BusWindow_Insts_CoreCmpPartialEqBusWindow_eq_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerDescribedWindowRefinement.hardware_broker_described_window_BusWindow_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerDescribedWindowRefinement.hardware_broker_described_window_BusWindow_bus_address_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerDescribedWindowRefinement.hardware_broker_described_window_BusWindow_ends_below_4g_closure_Insts_CoreOpsFunctionFnOnceTupleU64Bool_call_once_never_fails
 end NonosExtraction.ModHardwareBrokerDescribedWindowRefinement

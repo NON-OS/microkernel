@@ -10,6 +10,51 @@ set_option maxHeartbeats 400000
 open nonos_m_kernel_core_surface_registry_pin_unmap_rule
 namespace NonosExtraction.ModKernelCoreSurfaceRegistryPinUnmapRuleRefinement
 
+/-- `clone` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_pin_unmap_rule_OnUnmap_Insts_CoreCloneClone_clone_never_fails (self : kernel_core.surface_registry.pin.unmap_rule.OnUnmap) :
+    kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCloneClone.clone self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCloneClone.clone, lift])
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCloneClone.clone; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCloneClone.clone; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_pin_unmap_rule_OnUnmap_Insts_CoreCmpPartialEqOnUnmap_eq_never_fails (self : kernel_core.surface_registry.pin.unmap_rule.OnUnmap) (other : kernel_core.surface_registry.pin.unmap_rule.OnUnmap) :
+    kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpPartialEqOnUnmap.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpPartialEqOnUnmap.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpPartialEqOnUnmap.eq, lift])
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpPartialEqOnUnmap.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpPartialEqOnUnmap.eq; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpPartialEqOnUnmap.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpPartialEqOnUnmap.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpPartialEqOnUnmap.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_pin_unmap_rule_OnUnmap_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : kernel_core.surface_registry.pin.unmap_rule.OnUnmap) :
+    kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.OnUnmap.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `on_unmap` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -25,5 +70,8 @@ theorem kernel_core_surface_registry_pin_unmap_rule_on_unmap_never_fails (attach
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.on_unmap; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryPinUnmapRuleRefinement.kernel_core_surface_registry_pin_unmap_rule_OnUnmap_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryPinUnmapRuleRefinement.kernel_core_surface_registry_pin_unmap_rule_OnUnmap_Insts_CoreCmpPartialEqOnUnmap_eq_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryPinUnmapRuleRefinement.kernel_core_surface_registry_pin_unmap_rule_OnUnmap_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModKernelCoreSurfaceRegistryPinUnmapRuleRefinement.kernel_core_surface_registry_pin_unmap_rule_on_unmap_never_fails
 end NonosExtraction.ModKernelCoreSurfaceRegistryPinUnmapRuleRefinement

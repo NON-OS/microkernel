@@ -42,6 +42,74 @@ theorem hardware_broker_pio_grant_allocate_id_never_fails  :
   | no_sorry (unfold hardware.broker.pio.grant.allocate_id; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.broker.pio.grant.allocate_id; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool.call_mut, hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool.call_once, hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnMutTupleSharedPioGrantBool.call_mut, hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPioGrantBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_mut` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_pio_grant_lookup_for_holder_closure_Insts_CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool_call_mut_never_fails (c : hardware.broker.pio.grant.lookup_for_holder.closure) (tupled_args : hardware.broker.pio.grant.PioGrant) :
+    hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool.call_mut c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool.call_mut; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool.call_mut, lift])
+  | no_sorry (unfold hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool.call_mut; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool.call_mut; simp_all)
+  | no_sorry (unfold hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool.call_mut; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool.call_mut, hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool.call_once, hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnMutTupleSharedPioGrantBool.call_mut, hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPioGrantBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_pio_grant_lookup_for_holder_closure_Insts_CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool_call_once_never_fails (c : hardware.broker.pio.grant.lookup_for_holder.closure) (pg : hardware.broker.pio.grant.PioGrant) :
+    hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool.call_once c pg ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool.call_once, lift])
+  | no_sorry (unfold hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool.call_once; simp_all)
+  | no_sorry (unfold hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool.call_mut, hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool.call_once, hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnMutTupleSharedPioGrantBool.call_mut, hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPioGrantBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_mut` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_pio_grant_remove_closure_Insts_CoreOpsFunctionFnMutTupleSharedPioGrantBool_call_mut_never_fails (c : hardware.broker.pio.grant.remove.closure) (tupled_args : hardware.broker.pio.grant.PioGrant) :
+    hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnMutTupleSharedPioGrantBool.call_mut c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnMutTupleSharedPioGrantBool.call_mut; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnMutTupleSharedPioGrantBool.call_mut, lift])
+  | no_sorry (unfold hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnMutTupleSharedPioGrantBool.call_mut; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnMutTupleSharedPioGrantBool.call_mut; simp_all)
+  | no_sorry (unfold hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnMutTupleSharedPioGrantBool.call_mut; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnMutTupleSharedPioGrantBool.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnMutTupleSharedPioGrantBool.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnMutTupleSharedPioGrantBool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool.call_mut, hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool.call_once, hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnMutTupleSharedPioGrantBool.call_mut, hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPioGrantBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_pio_grant_remove_closure_Insts_CoreOpsFunctionFnOnceTupleSharedPioGrantBool_call_once_never_fails (c : hardware.broker.pio.grant.remove.closure) (pg : hardware.broker.pio.grant.PioGrant) :
+    hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPioGrantBool.call_once c pg ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPioGrantBool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPioGrantBool.call_once, lift])
+  | no_sorry (unfold hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPioGrantBool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPioGrantBool.call_once; simp_all)
+  | no_sorry (unfold hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPioGrantBool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPioGrantBool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPioGrantBool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPioGrantBool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool.call_mut, hardware.broker.pio.grant.lookup_for_holder.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool.call_once, hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnMutTupleSharedPioGrantBool.call_mut, hardware.broker.pio.grant.remove.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPioGrantBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModHardwareBrokerPioGrantRefinement.hardware_broker_pio_grant_PioGrant_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerPioGrantRefinement.hardware_broker_pio_grant_allocate_id_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerPioGrantRefinement.hardware_broker_pio_grant_lookup_for_holder_closure_Insts_CoreOpsFunctionFnMutTupleSharedSharedPioGrantBool_call_mut_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerPioGrantRefinement.hardware_broker_pio_grant_lookup_for_holder_closure_Insts_CoreOpsFunctionFnOnceTupleSharedSharedPioGrantBool_call_once_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerPioGrantRefinement.hardware_broker_pio_grant_remove_closure_Insts_CoreOpsFunctionFnMutTupleSharedPioGrantBool_call_mut_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerPioGrantRefinement.hardware_broker_pio_grant_remove_closure_Insts_CoreOpsFunctionFnOnceTupleSharedPioGrantBool_call_once_never_fails
 end NonosExtraction.ModHardwareBrokerPioGrantRefinement

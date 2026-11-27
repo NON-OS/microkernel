@@ -26,6 +26,22 @@ theorem hardware_broker_pci_quirk_bits_writable_only_never_fails (mask : Std.U16
   | no_sorry (unfold hardware.broker.pci.quirk_bits.writable.only; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.broker.pci.quirk_bits.writable.only; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.pci.allowlist.validate.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedMsixInfoBool.call_once, hardware.broker.pci.quirk_bits.writable.writable.closure.Insts.CoreOpsFunctionFnOnceTupleU16Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_pci_quirk_bits_writable_writable_closure_Insts_CoreOpsFunctionFnOnceTupleU16Bool_call_once_never_fails (c : hardware.broker.pci.quirk_bits.writable.writable.closure) (tupled_args : Std.U16) :
+    hardware.broker.pci.quirk_bits.writable.writable.closure.Insts.CoreOpsFunctionFnOnceTupleU16Bool.call_once c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.pci.quirk_bits.writable.writable.closure.Insts.CoreOpsFunctionFnOnceTupleU16Bool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.pci.quirk_bits.writable.writable.closure.Insts.CoreOpsFunctionFnOnceTupleU16Bool.call_once, lift])
+  | no_sorry (unfold hardware.broker.pci.quirk_bits.writable.writable.closure.Insts.CoreOpsFunctionFnOnceTupleU16Bool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.pci.quirk_bits.writable.writable.closure.Insts.CoreOpsFunctionFnOnceTupleU16Bool.call_once; simp_all)
+  | no_sorry (unfold hardware.broker.pci.quirk_bits.writable.writable.closure.Insts.CoreOpsFunctionFnOnceTupleU16Bool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.pci.quirk_bits.writable.writable.closure.Insts.CoreOpsFunctionFnOnceTupleU16Bool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.pci.quirk_bits.writable.writable.closure.Insts.CoreOpsFunctionFnOnceTupleU16Bool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.pci.quirk_bits.writable.writable.closure.Insts.CoreOpsFunctionFnOnceTupleU16Bool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.pci.allowlist.validate.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedMsixInfoBool.call_once, hardware.broker.pci.quirk_bits.writable.writable.closure.Insts.CoreOpsFunctionFnOnceTupleU16Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 /-- `exact` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -106,10 +122,28 @@ theorem hardware_broker_pci_allowlist_validate_msix_control_never_fails (new : S
   | no_sorry (unfold hardware.broker.pci.allowlist.validate_msix_control; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.broker.pci.allowlist.validate_msix_control; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.pci.allowlist.validate.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedMsixInfoBool.call_once, hardware.broker.pci.quirk_bits.writable.writable.closure.Insts.CoreOpsFunctionFnOnceTupleU16Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_pci_allowlist_validate_closure_Insts_CoreOpsFunctionFnOnceTupleSharedSharedMsixInfoBool_call_once_never_fails (c : hardware.broker.pci.allowlist.validate.closure) (tupled_args : drivers.pci.types.msi.MsixInfo) :
+    hardware.broker.pci.allowlist.validate.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedMsixInfoBool.call_once c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.pci.allowlist.validate.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedMsixInfoBool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.pci.allowlist.validate.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedMsixInfoBool.call_once, lift])
+  | no_sorry (unfold hardware.broker.pci.allowlist.validate.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedMsixInfoBool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.pci.allowlist.validate.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedMsixInfoBool.call_once; simp_all)
+  | no_sorry (unfold hardware.broker.pci.allowlist.validate.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedMsixInfoBool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.pci.allowlist.validate.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedMsixInfoBool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.pci.allowlist.validate.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedMsixInfoBool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.pci.allowlist.validate.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedMsixInfoBool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.pci.allowlist.validate.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedMsixInfoBool.call_once, hardware.broker.pci.quirk_bits.writable.writable.closure.Insts.CoreOpsFunctionFnOnceTupleU16Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModHardwareBrokerPciAllowlistRefinement.hardware_broker_pci_quirk_bits_writable_only_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerPciAllowlistRefinement.hardware_broker_pci_quirk_bits_writable_writable_closure_Insts_CoreOpsFunctionFnOnceTupleU16Bool_call_once_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerPciAllowlistRefinement.hardware_broker_pci_command_bits_exact_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerPciAllowlistRefinement.hardware_broker_pci_command_bits_plain_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerPciAllowlistRefinement.hardware_broker_pci_change_merge_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerPciAllowlistRefinement.hardware_broker_pci_change_split_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerPciAllowlistRefinement.hardware_broker_pci_allowlist_validate_msix_control_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerPciAllowlistRefinement.hardware_broker_pci_allowlist_validate_closure_Insts_CoreOpsFunctionFnOnceTupleSharedSharedMsixInfoBool_call_once_never_fails
 end NonosExtraction.ModHardwareBrokerPciAllowlistRefinement

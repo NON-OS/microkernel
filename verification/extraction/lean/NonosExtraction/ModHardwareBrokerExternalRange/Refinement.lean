@@ -25,6 +25,21 @@ theorem hardware_broker_external_range_ExternalRange_Insts_CoreCloneClone_clone_
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.external_range.ExternalRange.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_external_range_ExternalRange_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : hardware.broker.external_range.ExternalRange) :
+    hardware.broker.external_range.ExternalRange.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.external_range.ExternalRange.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.external_range.ExternalRange.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold hardware.broker.external_range.ExternalRange.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.external_range.ExternalRange.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold hardware.broker.external_range.ExternalRange.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.external_range.ExternalRange.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.external_range.ExternalRange.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `bridge_buses` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -41,5 +56,6 @@ theorem hardware_broker_external_range_bridge_buses_never_fails (header_type : S
   | no_sorry (unfold hardware.broker.external_range.bridge_buses; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModHardwareBrokerExternalRangeRefinement.hardware_broker_external_range_ExternalRange_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerExternalRangeRefinement.hardware_broker_external_range_ExternalRange_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerExternalRangeRefinement.hardware_broker_external_range_bridge_buses_never_fails
 end NonosExtraction.ModHardwareBrokerExternalRangeRefinement

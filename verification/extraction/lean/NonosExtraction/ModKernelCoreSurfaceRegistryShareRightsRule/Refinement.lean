@@ -26,5 +26,209 @@ theorem kernel_core_surface_registry_share_rights_rule_share_write_never_fails (
   | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.share_write; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.share_write; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `clone` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_share_rights_rule_Right_Insts_CoreCloneClone_clone_never_fails (self : kernel_core.surface_registry.share.rights_rule.Right) :
+    kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCloneClone.clone self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCloneClone.clone, lift])
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCloneClone.clone; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCloneClone.clone; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_share_rights_rule_Right_Insts_CoreCmpPartialEqRight_eq_never_fails (self : kernel_core.surface_registry.share.rights_rule.Right) (other : kernel_core.surface_registry.share.rights_rule.Right) :
+    kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpPartialEqRight.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpPartialEqRight.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpPartialEqRight.eq, lift])
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpPartialEqRight.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpPartialEqRight.eq; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpPartialEqRight.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpPartialEqRight.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpPartialEqRight.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpPartialEqRight.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_share_rights_rule_Right_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : kernel_core.surface_registry.share.rights_rule.Right) :
+    kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Right.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `clone` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_share_rights_rule_Grant_Insts_CoreCloneClone_clone_never_fails (self : kernel_core.surface_registry.share.rights_rule.Grant) :
+    kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCloneClone.clone self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCloneClone.clone, lift])
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCloneClone.clone; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCloneClone.clone; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_share_rights_rule_Grant_Insts_CoreCmpPartialEqGrant_eq_never_fails (self : kernel_core.surface_registry.share.rights_rule.Grant) (other : kernel_core.surface_registry.share.rights_rule.Grant) :
+    kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpPartialEqGrant.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpPartialEqGrant.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpPartialEqGrant.eq, lift])
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpPartialEqGrant.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpPartialEqGrant.eq; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpPartialEqGrant.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpPartialEqGrant.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpPartialEqGrant.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpPartialEqGrant.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_share_rights_rule_Grant_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : kernel_core.surface_registry.share.rights_rule.Grant) :
+    kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.Grant.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_mut` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_share_rights_rule_grant_closure_1_Insts_CoreOpsFunctionFnMutTupleSharedSharedRightBool_call_mut_never_fails (c : kernel_core.surface_registry.share.rights_rule.grant.closure_1) (tupled_args : kernel_core.surface_registry.share.rights_rule.Right) :
+    kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedSharedRightBool.call_mut c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedSharedRightBool.call_mut; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedSharedRightBool.call_mut, lift])
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedSharedRightBool.call_mut; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedSharedRightBool.call_mut; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedSharedRightBool.call_mut; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedSharedRightBool.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedSharedRightBool.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedSharedRightBool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_share_rights_rule_grant_closure_1_Insts_CoreOpsFunctionFnOnceTupleSharedSharedRightBool_call_once_never_fails (c : kernel_core.surface_registry.share.rights_rule.grant.closure_1) (r : kernel_core.surface_registry.share.rights_rule.Right) :
+    kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedSharedRightBool.call_once c r ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedSharedRightBool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedSharedRightBool.call_once, lift])
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedSharedRightBool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedSharedRightBool.call_once; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedSharedRightBool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedSharedRightBool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedSharedRightBool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.grant.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedSharedRightBool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_mut` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_share_rights_rule_revoke_handle_closure_Insts_CoreOpsFunctionFnMutTupleSharedRightBool_call_mut_never_fails (c : kernel_core.surface_registry.share.rights_rule.revoke_handle.closure) (tupled_args : kernel_core.surface_registry.share.rights_rule.Right) :
+    kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, lift])
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_share_rights_rule_revoke_handle_closure_Insts_CoreOpsFunctionFnOnceTupleSharedRightBool_call_once_never_fails (c : kernel_core.surface_registry.share.rights_rule.revoke_handle.closure) (r : kernel_core.surface_registry.share.rights_rule.Right) :
+    kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once c r ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once, lift])
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_mut` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_share_rights_rule_revoke_pid_closure_Insts_CoreOpsFunctionFnMutTupleSharedRightBool_call_mut_never_fails (c : kernel_core.surface_registry.share.rights_rule.revoke_pid.closure) (tupled_args : kernel_core.surface_registry.share.rights_rule.Right) :
+    kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, lift])
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem kernel_core_surface_registry_share_rights_rule_revoke_pid_closure_Insts_CoreOpsFunctionFnOnceTupleSharedRightBool_call_once_never_fails (c : kernel_core.surface_registry.share.rights_rule.revoke_pid.closure) (r : kernel_core.surface_registry.share.rights_rule.Right) :
+    kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once c r ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once, lift])
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once; simp_all)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnMutTupleSharedMutRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.grant.closure.Insts.CoreOpsFunctionFnOnceTupleSharedMutRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_handle.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnMutTupleSharedRightBool.call_mut, kernel_core.surface_registry.share.rights_rule.revoke_pid.closure.Insts.CoreOpsFunctionFnOnceTupleSharedRightBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModKernelCoreSurfaceRegistryShareRightsRuleRefinement.kernel_core_surface_registry_share_rights_rule_share_write_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryShareRightsRuleRefinement.kernel_core_surface_registry_share_rights_rule_Right_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryShareRightsRuleRefinement.kernel_core_surface_registry_share_rights_rule_Right_Insts_CoreCmpPartialEqRight_eq_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryShareRightsRuleRefinement.kernel_core_surface_registry_share_rights_rule_Right_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryShareRightsRuleRefinement.kernel_core_surface_registry_share_rights_rule_Grant_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryShareRightsRuleRefinement.kernel_core_surface_registry_share_rights_rule_Grant_Insts_CoreCmpPartialEqGrant_eq_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryShareRightsRuleRefinement.kernel_core_surface_registry_share_rights_rule_Grant_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryShareRightsRuleRefinement.kernel_core_surface_registry_share_rights_rule_grant_closure_1_Insts_CoreOpsFunctionFnMutTupleSharedSharedRightBool_call_mut_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryShareRightsRuleRefinement.kernel_core_surface_registry_share_rights_rule_grant_closure_1_Insts_CoreOpsFunctionFnOnceTupleSharedSharedRightBool_call_once_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryShareRightsRuleRefinement.kernel_core_surface_registry_share_rights_rule_revoke_handle_closure_Insts_CoreOpsFunctionFnMutTupleSharedRightBool_call_mut_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryShareRightsRuleRefinement.kernel_core_surface_registry_share_rights_rule_revoke_handle_closure_Insts_CoreOpsFunctionFnOnceTupleSharedRightBool_call_once_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryShareRightsRuleRefinement.kernel_core_surface_registry_share_rights_rule_revoke_pid_closure_Insts_CoreOpsFunctionFnMutTupleSharedRightBool_call_mut_never_fails
+#print axioms NonosExtraction.ModKernelCoreSurfaceRegistryShareRightsRuleRefinement.kernel_core_surface_registry_share_rights_rule_revoke_pid_closure_Insts_CoreOpsFunctionFnOnceTupleSharedRightBool_call_once_never_fails
 end NonosExtraction.ModKernelCoreSurfaceRegistryShareRightsRuleRefinement
