@@ -58,5 +58,28 @@ class NetOff(unittest.TestCase):
         self.assertNotIn("-nic", argv)
 
 
+class NetIsolated(unittest.TestCase):
+    """The same card and DHCP as nat, with nothing leaving the host: what a
+    boot judged on its own behaviour wants, whatever the internet answers."""
+
+    def test_isolated_has_the_nat_card_and_a_restricted_netdev(self):
+        argv = machine.devices("isolated", None, None)
+        self.assertIn("virtio-net-pci,netdev=net0", argv)
+        dev = argv[argv.index("-netdev") + 1]
+        self.assertTrue(dev.startswith("user,id=net0,restrict=on"), dev)
+        self.assertNotIn("-nic", argv)
+
+    def test_nat_is_not_restricted(self):
+        argv = machine.devices("nat", None, None)
+        self.assertNotIn("restrict", argv[argv.index("-netdev") + 1])
+
+    def test_isolated_keeps_a_nic_lane_and_its_forwards(self):
+        argv = machine.devices("isolated", None, None, lanes.plan(["nic=e1000"], "/d").swaps, [(8080, 80)])
+        self.assertIn("e1000,netdev=net0", argv)
+        dev = argv[argv.index("-netdev") + 1]
+        self.assertIn("restrict=on", dev)
+        self.assertIn("hostfwd=tcp:127.0.0.1:8080-:80", dev)
+
+
 if __name__ == "__main__":
     unittest.main()

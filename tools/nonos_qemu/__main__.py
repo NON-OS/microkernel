@@ -77,7 +77,9 @@ def args():
                          "or auto for the one setup picks for --mem")
     ap.add_argument("--smp", type=int, default=0, help="CPUs (default: 8, or this machine's cores when fewer)")
     ap.add_argument("--mem", default="8G", help="memory: Qwen, Linux programs and a second window need more than 2G")
-    ap.add_argument("--net", choices=["nat", "off"], default="nat")
+    ap.add_argument("--net", choices=["nat", "isolated", "off"], default="nat",
+                    help="nat reaches the internet through the host; isolated has the same card and "
+                         "DHCP but reaches nothing past the host; off has no card")
     ap.add_argument("--forward", action="append", default=[], metavar="HOST:GUEST",
                     help="forward a TCP port on the host's loopback to the guest (nsh: 2222:2222)")
     ap.add_argument("--capture", metavar="PCAP",
