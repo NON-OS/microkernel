@@ -26,7 +26,13 @@ pub(super) fn control(tcp_port: u32, stream: u32, frame: &[u8]) {
         Said::OutOfAllowance => {}
         // The gateway could not take what we sent; enough of that and the
         // link goes (link_health.rs).
-        Said::Refused => return crate::server::gateway_refused(),
+        Said::Refused => {
+            if crate::server::refused_send() {
+                trace::say(b"gateway keeps refusing what we send, dropping the link");
+                crate::server::gateway_lost();
+            }
+            return;
+        }
         Said::Other => return,
     }
     /*

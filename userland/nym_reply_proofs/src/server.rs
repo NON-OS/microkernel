@@ -18,9 +18,14 @@
 //! header decode, and the reply the loop answers a refused frame with. The
 //! handlers and the receive loop stay out.
 
+#[path = "../../capsule_net_nym/src/server/link_health/mod.rs"]
+pub mod link_health;
+#[cfg(test)]
+#[path = "link_tests/mod.rs"]
+mod link_tests;
 #[path = "../../capsule_net_nym/src/server/parse_req.rs"]
 pub mod parse_req;
 #[path = "../../capsule_net_nym/src/server/respond.rs"]
 pub mod respond;
-#[path = "../../capsule_net_nym/src/server/link_health.rs"]
-pub mod link_health;
+#[path = "../../capsule_net_nym/src/server/handlers/said.rs"]
+pub mod said;
