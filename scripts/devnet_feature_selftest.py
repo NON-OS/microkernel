@@ -22,6 +22,8 @@ from devnet_feature_lanecases import lane_cases
 TOML = ('[package]\nname = "c"\n\n[features]\n# turns devnet on for capsules-dev\n'
         'devnet = [\n  "nonos_nox_config/devnet",\n  "nonos_route_link/devnet",\n]\nwide = ["x"]\n\n'
         '[dependencies]\nnonos_nox_config = { path = "../nonos_nox_config" }\n')
+STD_TOML = ('[package]\nname = "p"\n\n[features]\nstd-tls-chain = ["dep:rustls"]\nwide = ["x"]\n\n'
+            '[dependencies]\nrustls = { version = "0.23", optional = true }\n')
 MK = "# the dev set knows the local chain\nCAPSULE_DEV_CARGO_FEATURES := devnet\ninclude nonos-mk/capsule.mk\n"
 ENTRY = {"slug": "nox-settle", "cargo_features": "", "dev_only": False}
 DEV = {"slug": "nox-settle", "dev_cargo_features": "devnet"}  # its capsules-dev.json row
@@ -63,6 +65,13 @@ def self_test():
         (scan.anywhere("tools/nix/config.nix", PROFILE.replace('gui" ]', 'gui" "devnet" ]')), False),
         (scan.anywhere("nonos.toml", 'profile = "standard"\nfeatures = ["devnet"]\n'), False),
         (scan.anywhere(".github/workflows/r.yml", "run: cargo build --release --features devnet\n"), False),
+        (scan.cargo("c/Cargo.toml", STD_TOML), True),
+        (scan.cargo("c/Cargo.toml", STD_TOML.replace('wide = ["x"]', 'wide = ["std-tls-chain"]')), False),
+        (scan.cargo("c/Cargo.toml", STD_TOML.replace('std-tls-chain = [', 'devnet = [\n  "std-tls-chain",')), False),
+        (scan.capsule_mk("u/Capsule.mk", MK.replace(":= devnet", ":= std-tls-chain")), True),
+        (scan.capsule_mk("u/Capsule.mk", MK + "CAPSULE_CARGO_FEATURES := std-tls-chain\n"), False),
+        (cat(CAT, ENTRY, cargo_features="std-tls-chain"), False),
+        (scan.anywhere("nonos.toml", 'features = ["std-tls-chain"]\n'), False),
         (tree.pinned(PINS), True),
         (bad_pins(scan.NAMES, '"NONOS-devnet-throwaway-root"', '"NONOS-devnet-root"'), False),
     ] + lane_cases()

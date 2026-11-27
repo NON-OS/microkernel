@@ -16,7 +16,10 @@ of file; each answers the reasons a file breaks them, or nothing."""
 import json
 import re
 
-WORD = re.compile(r"\bdevnet\b")
+# The development-only features: devnet, the local test chain's RPC and its
+# TLS root (tools/devnet/tls); std-tls-chain, spawn_proof's TLS check and the
+# std proof's own throwaway root (tools/std-tls). The same rules hold for each.
+WORD = re.compile(r"\b(devnet|std-tls-chain)\b")
 # The release ELF check names the strings it looks for, one per line.
 NAMES = "tools/nix/release_names.nix"
 NAME_LINE = re.compile(r'^\s*"[^"\s]+"\s*$')
@@ -28,7 +31,8 @@ def lines(text):
 
 
 def cargo(path, text):
-    """A dependency may not turn devnet on; only a feature named devnet may."""
+    """A dependency may not turn a development feature on; only the feature of
+    that name may."""
     out, section, feature = [], "", None
     for n, line in lines(text):
         head = re.match(r"^\s*\[+([^\]]+)\]+\s*$", line)
@@ -38,12 +42,13 @@ def cargo(path, text):
         named = re.match(r"^\s*([A-Za-z0-9_-]+)\s*=", line)
         if section == "features" and named:
             feature = named.group(1)
-        if not WORD.search(line):
+        word = WORD.search(line)
+        if not word:
             continue
         if "dependencies" in section:
-            out.append(f"{path}:{n}: a dependency turns devnet on")
-        elif section == "features" and feature != "devnet":
-            out.append(f"{path}:{n}: feature {feature} turns devnet on")
+            out.append(f"{path}:{n}: a dependency turns {word.group(1)} on")
+        elif section == "features" and feature != word.group(1):
+            out.append(f"{path}:{n}: feature {feature} turns {word.group(1)} on")
     return out
 
 

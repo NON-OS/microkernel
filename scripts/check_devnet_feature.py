@@ -11,8 +11,8 @@
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 # GNU Affero General Public License for more details.
-"""Keep the local test chain (the `devnet` cargo feature, P5) out of every
-release. A capsule is built once per slug, so the feature reaches only the
+"""Keep the local test chain (the `devnet` cargo feature, P5) and the std
+proof's TLS root (`std-tls-chain`, tools/std-tls) out of every release. A capsule is built once per slug, so the feature reaches only the
 flake's development set, capsules-dev, which no release takes. Fails when a
 Cargo.toml dependency or a feature not named devnet turns it on; when a
 Capsule.mk names it outside CAPSULE_DEV_CARGO_FEATURES, or a catalogue
@@ -43,7 +43,7 @@ def main():
     for line in failed:
         print(f"devnet-feature: {line}")
     if not failed:
-        print("devnet-feature: devnet is a development capsule feature alone; no release can turn it on")
+        print("devnet-feature: devnet and std-tls-chain are development capsule features alone; no release can turn either on")
     return 1 if failed else 0
 
 
