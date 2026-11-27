@@ -23,6 +23,7 @@ mod apart;
 mod child;
 mod flood;
 mod job_stop;
+mod local_build;
 mod overflow;
 mod parent;
 mod raw;
@@ -45,6 +46,9 @@ fn main() {
     }
     if mode.as_deref() == Some("count") {
         std::process::exit(job_stop::count());
+    }
+    if mode.as_deref() == Some("local") {
+        std::process::exit(local_build::child());
     }
     if mode.as_deref() == Some("flood") {
         std::process::exit(flood::run());

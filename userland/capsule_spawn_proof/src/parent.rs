@@ -85,6 +85,7 @@ pub fn run() {
     report("socket2 datagrams and timeouts", socket2_datagrams());
     tcp_stream_intact();
     tcp_across_threads();
+    super::local_build::run(report);
     if let Some(r) = super::tls::run() {
         report("tls handshake", r);
     }
