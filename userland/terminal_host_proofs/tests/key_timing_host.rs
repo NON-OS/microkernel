@@ -24,7 +24,7 @@ mod key_timing;
 
 use key_timing::timed_from;
 
-const APP: &str = include_str!("../../capsule_terminal/src/term/terminal/app_impl.rs");
+const APP: &str = include_str!("../../capsule_terminal/src/term/terminal/front.rs");
 const ON_EVENT: &str =
     include_str!("../../capsule_terminal/src/term/terminal/app_impl_on_event.rs");
 const PAINT: &str = include_str!("../../capsule_terminal/src/term/terminal/app_impl_paint.rs");
