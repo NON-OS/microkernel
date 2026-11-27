@@ -1688,7 +1688,7 @@ nonos-mk-usb-img: nonos-mk-esp
 	@sgdisk -Z $(USB_IMG) >/dev/null 2>&1 || true
 	@sgdisk -o -n 1:$$(($(USB_ESP_MIB) * 2048)):0 -t 1:EF00 -c 1:NONOS-ESP $(USB_IMG) >/dev/null
 	@mformat -i $(USB_IMG)@@$(USB_ESP_MIB)M -F ::
-	@mcopy -i $(USB_IMG)@@$(USB_ESP_MIB)M -s $(ESP_DIR)/EFI ::/EFI
+	@$(NONOS_PYTHON) tools/nonos-fat-fill --image $(USB_IMG)@@$(USB_ESP_MIB)M --to ::/EFI $(ESP_DIR)/EFI
 	@mcopy -i $(USB_IMG)@@$(USB_ESP_MIB)M $(ESP_DIR)/startup.nsh ::/
 	@$(NONOS_PYTHON) tools/nonos-store-pack --image $(USB_IMG) --lba 256 $(NONOS_STORE_ENTRIES)
 	@echo "USB image ready at $(USB_IMG)"
