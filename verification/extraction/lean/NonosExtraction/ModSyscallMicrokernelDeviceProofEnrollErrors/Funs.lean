@@ -46,7 +46,7 @@ def syscall.microkernel.errnos.ERRNO_NODEV : Std.I64 := (-19)#i64
 def syscall.microkernel.errnos.ERRNO_INVAL : Std.I64 := (-22)#i64
 
 /-- [nonos_m_syscall_microkernel_device_proof_enroll_errors::syscall::microkernel::errnos::ERRNO_TIMEDOUT]
-    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/errnos.rs', lines 51:0-51:37
+    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/errnos.rs', lines 52:0-52:37
     Visibility: public -/
 @[global_simps, irreducible]
 def syscall.microkernel.errnos.ERRNO_TIMEDOUT : Std.I64 := (-110)#i64

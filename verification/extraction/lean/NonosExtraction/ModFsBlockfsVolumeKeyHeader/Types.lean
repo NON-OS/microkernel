@@ -23,7 +23,7 @@ structure crypto.util.argon2.params.Params where
   p : Std.U32
 
 /-- [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Sealed]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 39:0-44:1 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 40:0-45:1 -/
 structure fs.blockfs_volume.key_header.Sealed where
   params : crypto.util.argon2.params.Params
   salt : Array Std.U8 32#usize
@@ -31,7 +31,7 @@ structure fs.blockfs_volume.key_header.Sealed where
   key_and_tag : Array Std.U8 48#usize
 
 /-- [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Keyed]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 47:0-51:1 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 48:0-52:1 -/
 @[discriminant isize]
 inductive fs.blockfs_volume.key_header.Keyed where
 | Tpm : fs.blockfs_volume.key_header.Keyed

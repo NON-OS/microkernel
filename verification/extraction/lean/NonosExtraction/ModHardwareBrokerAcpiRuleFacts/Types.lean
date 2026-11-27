@@ -28,7 +28,7 @@ inductive hardware.broker.acpi.rule.facts.MemKind where
 | Other : hardware.broker.acpi.rule.facts.MemKind
 
 /-- [nonos_m_hardware_broker_acpi_rule_facts::hardware::broker::acpi::rule::refusal::Hardware]
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/refusal.rs', lines 23:0-34:1
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/refusal.rs', lines 23:0-38:1
     Visibility: public -/
 @[discriminant isize]
 inductive hardware.broker.acpi.rule.refusal.Hardware where
@@ -39,6 +39,7 @@ inductive hardware.broker.acpi.rule.refusal.Hardware where
 | Ecam : hardware.broker.acpi.rule.refusal.Hardware
 | Msix : hardware.broker.acpi.rule.refusal.Hardware
 | PowerControl : hardware.broker.acpi.rule.refusal.Hardware
+| Tpm : hardware.broker.acpi.rule.refusal.Hardware
 
 /-- Trait declaration: [nonos_m_hardware_broker_acpi_rule_facts::hardware::broker::acpi::rule::facts::Facts]
     Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/facts.rs', lines 60:0-74:1

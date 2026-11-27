@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_hardware_broker_acpi_rule_bridge
 
 /-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::refusal::Legacy]
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/refusal.rs', lines 38:0-59:1
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/refusal.rs', lines 42:0-63:1
     Visibility: public -/
 @[discriminant isize]
 inductive hardware.broker.acpi.rule.refusal.Legacy where
@@ -31,7 +31,7 @@ inductive hardware.broker.acpi.rule.refusal.Legacy where
 | ResetRegister : hardware.broker.acpi.rule.refusal.Legacy
 
 /-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::refusal::Hardware]
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/refusal.rs', lines 23:0-34:1
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/refusal.rs', lines 23:0-38:1
     Visibility: public -/
 @[discriminant isize]
 inductive hardware.broker.acpi.rule.refusal.Hardware where
@@ -42,6 +42,7 @@ inductive hardware.broker.acpi.rule.refusal.Hardware where
 | Ecam : hardware.broker.acpi.rule.refusal.Hardware
 | Msix : hardware.broker.acpi.rule.refusal.Hardware
 | PowerControl : hardware.broker.acpi.rule.refusal.Hardware
+| Tpm : hardware.broker.acpi.rule.refusal.Hardware
 
 /-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::facts::MemKind]
     Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/facts.rs', lines 25:0-39:1
@@ -57,7 +58,7 @@ inductive hardware.broker.acpi.rule.facts.MemKind where
 | Other : hardware.broker.acpi.rule.facts.MemKind
 
 /-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::refusal::Refusal]
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/refusal.rs', lines 62:0-75:1
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/refusal.rs', lines 66:0-79:1
     Visibility: public -/
 @[discriminant isize]
 inductive hardware.broker.acpi.rule.refusal.Refusal where

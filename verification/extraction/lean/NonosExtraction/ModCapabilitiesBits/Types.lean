@@ -63,5 +63,6 @@ inductive capabilities.types.defs.Capability where
 | AcpiOwner : capabilities.types.defs.Capability
 | PolicyPush : capabilities.types.defs.Capability
 | PowerControl : capabilities.types.defs.Capability
+| ProcessSpawn : capabilities.types.defs.Capability
 
 end nonos_m_capabilities_bits

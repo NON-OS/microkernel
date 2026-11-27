@@ -16,7 +16,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_syscall_dispatch_router_microkernel_ops_ops1
 
 /-- [nonos_m_syscall_dispatch_router_microkernel_ops_ops1::syscall::dispatch::router::microkernel_ops::ops1::matches]:
-    Source: 'src/syscall/dispatch/router/microkernel_ops/../../../../../../../../../src/syscall/dispatch/router/microkernel_ops/ops1.rs', lines 22:0-67:1 -/
+    Source: 'src/syscall/dispatch/router/microkernel_ops/../../../../../../../../../src/syscall/dispatch/router/microkernel_ops/ops1.rs', lines 22:0-68:1 -/
 def syscall.dispatch.router.microkernel_ops.ops1.matches
   (nr : syscall.numbers.defs.SyscallNumber) : Result Bool := do
   match nr with
@@ -51,6 +51,7 @@ def syscall.dispatch.router.microkernel_ops.ops1.matches
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok true
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok true
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok true
+  | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok true
   | syscall.numbers.defs.SyscallNumber.MkExit => ok true
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok true
   | syscall.numbers.defs.SyscallNumber.MkWait => ok true
@@ -180,6 +181,7 @@ def syscall.dispatch.router.microkernel_ops.ops1.matches
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok false
   | syscall.numbers.defs.SyscallNumber.MkLocalConsent => ok false
   | syscall.numbers.defs.SyscallNumber.MkLocalRestore => ok false
+  | syscall.numbers.defs.SyscallNumber.MkTpmOwner => ok false
   | syscall.numbers.defs.SyscallNumber.MkAppLaunch => ok false
   | syscall.numbers.defs.SyscallNumber.MkAppInstallStatus => ok false
   | syscall.numbers.defs.SyscallNumber.MkAppUninstall => ok false

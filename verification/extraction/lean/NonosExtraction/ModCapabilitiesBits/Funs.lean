@@ -69,6 +69,7 @@ def capabilities.types.defs.Capability.bit
   | capabilities.types.defs.Capability.AcpiOwner => 1#u64 <<< 41#i32
   | capabilities.types.defs.Capability.PolicyPush => 1#u64 <<< 42#i32
   | capabilities.types.defs.Capability.PowerControl => 1#u64 <<< 43#i32
+  | capabilities.types.defs.Capability.ProcessSpawn => 1#u64 <<< 44#i32
 
 /-- [nonos_m_capabilities_bits::capabilities::bits::fold_caps]: loop body 0:
     Source: 'src/capabilities/../../../../../../src/capabilities/bits.rs', lines 35:4-38:5 -/

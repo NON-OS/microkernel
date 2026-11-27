@@ -61,24 +61,24 @@ def crypto.util.argon2.params.Params.Insts.CoreCmpPartialEqParams.eq
 def fs.blockfs_volume.plan_types.PLAN_LBA : Std.U64 := 245760#u64
 
 /-- [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::KEY_LBA]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 34:0-34:45 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 35:0-35:45 -/
 @[global_simps, irreducible]
 def fs.blockfs_volume.key_header.KEY_LBA : Result Std.U64 :=
   fs.blockfs_volume.plan_types.PLAN_LBA + 1#u64
 
 /-- [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::MAGIC]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 35:0-35:36 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 36:0-36:36 -/
 @[global_simps, irreducible]
 def fs.blockfs_volume.key_header.MAGIC : Array Std.U8 8#usize :=
   Array.make 8#usize [ 78#u8, 79#u8, 78#u8, 79#u8, 83#u8, 68#u8, 75#u8, 49#u8 ]
 
 /-- [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::AAD_END]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 36:0-36:37 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 37:0-37:37 -/
 @[global_simps, irreducible]
 def fs.blockfs_volume.key_header.AAD_END : Std.Usize := 56#usize
 
 /-- [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::fmt::Debug for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Sealed}::fmt]:
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 38:9-38:14
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 39:9-39:14
     Visibility: public -/
 def fs.blockfs_volume.key_header.Sealed.Insts.CoreFmtDebug.fmt
   (self : fs.blockfs_volume.key_header.Sealed) (f : core.fmt.Formatter) :
@@ -98,7 +98,7 @@ def fs.blockfs_volume.key_header.Sealed.Insts.CoreFmtDebug.fmt
     "key_and_tag") dyn3
 
 /-- Trait implementation: [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::fmt::Debug for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Sealed}]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 38:9-38:14 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 39:9-39:14 -/
 @[reducible]
 def fs.blockfs_volume.key_header.Sealed.Insts.CoreFmtDebug : core.fmt.Debug
   fs.blockfs_volume.key_header.Sealed := {
@@ -106,7 +106,7 @@ def fs.blockfs_volume.key_header.Sealed.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::clone::Clone for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Sealed}::clone]:
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 38:16-38:21
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 39:16-39:21
     Visibility: public -/
 def fs.blockfs_volume.key_header.Sealed.Insts.CoreCloneClone.clone
   (self : fs.blockfs_volume.key_header.Sealed) :
@@ -115,7 +115,7 @@ def fs.blockfs_volume.key_header.Sealed.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::clone::Clone for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Sealed}]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 38:16-38:21 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 39:16-39:21 -/
 @[reducible]
 def fs.blockfs_volume.key_header.Sealed.Insts.CoreCloneClone : core.clone.Clone
   fs.blockfs_volume.key_header.Sealed := {
@@ -123,7 +123,7 @@ def fs.blockfs_volume.key_header.Sealed.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::marker::Copy for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Sealed}]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 38:23-38:27 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 39:23-39:27 -/
 @[reducible]
 def fs.blockfs_volume.key_header.Sealed.Insts.CoreMarkerCopy : core.marker.Copy
   fs.blockfs_volume.key_header.Sealed := {
@@ -131,14 +131,14 @@ def fs.blockfs_volume.key_header.Sealed.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::marker::StructuralPartialEq for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Sealed}]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 38:29-38:38 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 39:29-39:38 -/
 @[reducible]
 def fs.blockfs_volume.key_header.Sealed.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq fs.blockfs_volume.key_header.Sealed := {
 }
 
 /-- [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::cmp::PartialEq<nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Sealed> for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Sealed}::eq]:
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 38:29-38:38
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 39:29-39:38
     Visibility: public -/
 def fs.blockfs_volume.key_header.Sealed.Insts.CoreCmpPartialEqSealed.eq
   (self : fs.blockfs_volume.key_header.Sealed)
@@ -167,7 +167,7 @@ def fs.blockfs_volume.key_header.Sealed.Insts.CoreCmpPartialEqSealed.eq
   else ok false
 
 /-- Trait implementation: [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::cmp::PartialEq<nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Sealed> for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Sealed}]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 38:29-38:38 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 39:29-39:38 -/
 @[reducible]
 def fs.blockfs_volume.key_header.Sealed.Insts.CoreCmpPartialEqSealed :
   core.cmp.PartialEq fs.blockfs_volume.key_header.Sealed
@@ -177,14 +177,14 @@ def fs.blockfs_volume.key_header.Sealed.Insts.CoreCmpPartialEqSealed :
 }
 
 /-- [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::cmp::Eq for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Sealed}::assert_fields_are_eq]:
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 38:40-38:42
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 39:40-39:42
     Visibility: public -/
 def fs.blockfs_volume.key_header.Sealed.Insts.CoreCmpEq.assert_fields_are_eq
   (self : fs.blockfs_volume.key_header.Sealed) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::cmp::Eq for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Sealed}]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 38:40-38:42 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 39:40-39:42 -/
 @[reducible]
 def fs.blockfs_volume.key_header.Sealed.Insts.CoreCmpEq : core.cmp.Eq
   fs.blockfs_volume.key_header.Sealed := {
@@ -195,7 +195,7 @@ def fs.blockfs_volume.key_header.Sealed.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::fmt::Debug for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Keyed}::fmt]:
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 46:9-46:14
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 47:9-47:14
     Visibility: public -/
 def fs.blockfs_volume.key_header.Keyed.Insts.CoreFmtDebug.fmt
   (self : fs.blockfs_volume.key_header.Keyed) (f : core.fmt.Formatter) :
@@ -217,7 +217,7 @@ def fs.blockfs_volume.key_header.Keyed.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter.debug_tuple_field1_finish f (toStr "Approved") __self_01
 
 /-- Trait implementation: [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::fmt::Debug for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Keyed}]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 46:9-46:14 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 47:9-47:14 -/
 @[reducible]
 def fs.blockfs_volume.key_header.Keyed.Insts.CoreFmtDebug : core.fmt.Debug
   fs.blockfs_volume.key_header.Keyed := {
@@ -225,7 +225,7 @@ def fs.blockfs_volume.key_header.Keyed.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::clone::Clone for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Keyed}::clone]:
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 46:16-46:21
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 47:16-47:21
     Visibility: public -/
 def fs.blockfs_volume.key_header.Keyed.Insts.CoreCloneClone.clone
   (self : fs.blockfs_volume.key_header.Keyed) :
@@ -234,7 +234,7 @@ def fs.blockfs_volume.key_header.Keyed.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::clone::Clone for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Keyed}]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 46:16-46:21 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 47:16-47:21 -/
 @[reducible]
 def fs.blockfs_volume.key_header.Keyed.Insts.CoreCloneClone : core.clone.Clone
   fs.blockfs_volume.key_header.Keyed := {
@@ -242,7 +242,7 @@ def fs.blockfs_volume.key_header.Keyed.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::marker::Copy for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Keyed}]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 46:23-46:27 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 47:23-47:27 -/
 @[reducible]
 def fs.blockfs_volume.key_header.Keyed.Insts.CoreMarkerCopy : core.marker.Copy
   fs.blockfs_volume.key_header.Keyed := {
@@ -250,14 +250,14 @@ def fs.blockfs_volume.key_header.Keyed.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::marker::StructuralPartialEq for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Keyed}]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 46:29-46:38 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 47:29-47:38 -/
 @[reducible]
 def fs.blockfs_volume.key_header.Keyed.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq fs.blockfs_volume.key_header.Keyed := {
 }
 
 /-- [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::cmp::PartialEq<nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Keyed> for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Keyed}::eq]:
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 46:29-46:38
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 47:29-47:38
     Visibility: public -/
 def fs.blockfs_volume.key_header.Keyed.Insts.CoreCmpPartialEqKeyed.eq
   (self : fs.blockfs_volume.key_header.Keyed)
@@ -287,7 +287,7 @@ def fs.blockfs_volume.key_header.Keyed.Insts.CoreCmpPartialEqKeyed.eq
   else ok false
 
 /-- Trait implementation: [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::cmp::PartialEq<nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Keyed> for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Keyed}]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 46:29-46:38 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 47:29-47:38 -/
 @[reducible]
 def fs.blockfs_volume.key_header.Keyed.Insts.CoreCmpPartialEqKeyed :
   core.cmp.PartialEq fs.blockfs_volume.key_header.Keyed
@@ -297,14 +297,14 @@ def fs.blockfs_volume.key_header.Keyed.Insts.CoreCmpPartialEqKeyed :
 }
 
 /-- [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::cmp::Eq for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Keyed}::assert_fields_are_eq]:
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 46:40-46:42
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 47:40-47:42
     Visibility: public -/
 def fs.blockfs_volume.key_header.Keyed.Insts.CoreCmpEq.assert_fields_are_eq
   (self : fs.blockfs_volume.key_header.Keyed) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::{impl core::cmp::Eq for nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::Keyed}]
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 46:40-46:42 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 47:40-47:42 -/
 @[reducible]
 def fs.blockfs_volume.key_header.Keyed.Insts.CoreCmpEq : core.cmp.Eq
   fs.blockfs_volume.key_header.Keyed := {
@@ -315,7 +315,7 @@ def fs.blockfs_volume.key_header.Keyed.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::word]:
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 53:0-55:1 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 54:0-56:1 -/
 def fs.blockfs_volume.key_header.word
   (s : Array Std.U8 512#usize) (at1 : Std.Usize) : Result Std.U32 := do
   let i ← Array.index_usize s at1
@@ -328,7 +328,7 @@ def fs.blockfs_volume.key_header.word
   ok (core.num.U32.from_le_bytes (Array.make 4#usize [ i, i2, i4, i6 ]))
 
 /-- [nonos_m_fs_blockfs_volume_key_header::fs::blockfs_volume::key_header::parse_key_header]:
-    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 59:0-75:1 -/
+    Source: 'src/fs/blockfs_volume/../../../../../../../src/fs/blockfs_volume/key_header.rs', lines 60:0-76:1 -/
 def fs.blockfs_volume.key_header.parse_key_header
   (s : Array Std.U8 512#usize) :
   Result (core.result.Result (Option fs.blockfs_volume.key_header.Keyed)

@@ -63,6 +63,7 @@ inductive capabilities.types.defs.Capability where
 | AcpiOwner : capabilities.types.defs.Capability
 | PolicyPush : capabilities.types.defs.Capability
 | PowerControl : capabilities.types.defs.Capability
+| ProcessSpawn : capabilities.types.defs.Capability
 
 /-- [nonos_m_syscall_microkernel_caps_of_rule::syscall::microkernel::caps_of::rule::Target]
     Source: 'src/syscall/microkernel/caps_of/../../../../../../../../src/syscall/microkernel/caps_of/rule.rs', lines 34:0-38:1 -/

@@ -39,6 +39,13 @@ def boot.handoff.types.boot_evidence.MODULE_KIND_BOOT_ROOT_RECORD : Std.U32 :=
 @[global_simps, irreducible]
 def boot.handoff.types.boot_media.MODULE_KIND_BOOT_MEDIA : Std.U32 := 3#u32
 
+/-- [nonos_m_syscall_microkernel_install_source_kinds::boot::handoff::types::floor_approval::MODULE_KIND_FLOOR_APPROVAL]
+    Source: 'src/boot/handoff/types/../../../../../../../../src/boot/handoff/types/floor_approval.rs', lines 23:0-23:47
+    Visibility: public -/
+@[global_simps, irreducible]
+def boot.handoff.types.floor_approval.MODULE_KIND_FLOOR_APPROVAL : Std.U32 :=
+  10#u32
+
 /-- [nonos_m_syscall_microkernel_install_source_kinds::syscall::microkernel::install_source_kinds::KIND_LOADER_IMAGE]
     Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/install_source_kinds.rs', lines 20:0-20:37
     Visibility: public -/
@@ -74,35 +81,42 @@ def syscall.microkernel.install_source_kinds.KIND_BOOT_TRAILER : Std.U32 :=
 def syscall.microkernel.install_source_kinds.KIND_BOOT_ROOT_RECORD : Std.U32 :=
   boot.handoff.types.boot_evidence.MODULE_KIND_BOOT_ROOT_RECORD
 
+/-- [nonos_m_syscall_microkernel_install_source_kinds::syscall::microkernel::install_source_kinds::KIND_FLOOR_APPROVAL]
+    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/install_source_kinds.rs', lines 34:0-34:93
+    Visibility: public -/
+@[global_simps, irreducible]
+def syscall.microkernel.install_source_kinds.KIND_FLOOR_APPROVAL : Std.U32 :=
+  boot.handoff.types.floor_approval.MODULE_KIND_FLOOR_APPROVAL
+
 /-- [nonos_m_syscall_microkernel_install_source_kinds::syscall::microkernel::install_source_kinds::KIND_KERNEL_APPROVAL]
-    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/install_source_kinds.rs', lines 34:0-34:44
+    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/install_source_kinds.rs', lines 38:0-38:44
     Visibility: public -/
 @[global_simps, irreducible]
 def syscall.microkernel.install_source_kinds.KIND_KERNEL_APPROVAL : Std.U32 :=
   256#u32
 
 /-- [nonos_m_syscall_microkernel_install_source_kinds::syscall::microkernel::install_source_kinds::KIND_IN_USE_DISK]
-    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/install_source_kinds.rs', lines 37:0-37:40
+    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/install_source_kinds.rs', lines 41:0-41:40
     Visibility: public -/
 @[global_simps, irreducible]
 def syscall.microkernel.install_source_kinds.KIND_IN_USE_DISK : Std.U32 :=
   257#u32
 
 /-- [nonos_m_syscall_microkernel_install_source_kinds::syscall::microkernel::install_source_kinds::KIND_FIRMWARE_FIRST]
-    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/install_source_kinds.rs', lines 45:0-45:42
+    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/install_source_kinds.rs', lines 49:0-49:42
     Visibility: public -/
 @[global_simps, irreducible]
 def syscall.microkernel.install_source_kinds.KIND_FIRMWARE_FIRST : Std.U32 :=
   32#u32
 
 /-- [nonos_m_syscall_microkernel_install_source_kinds::syscall::microkernel::install_source_kinds::FIRMWARE_FILES]
-    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/install_source_kinds.rs', lines 46:0-46:34
+    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/install_source_kinds.rs', lines 50:0-50:34
     Visibility: public -/
 @[global_simps, irreducible]
 def syscall.microkernel.install_source_kinds.FIRMWARE_FILES : Std.U32 := 8#u32
 
 /-- [nonos_m_syscall_microkernel_install_source_kinds::syscall::microkernel::install_source_kinds::is_firmware]:
-    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/install_source_kinds.rs', lines 49:0-52:1
+    Source: 'src/syscall/microkernel/../../../../../../../src/syscall/microkernel/install_source_kinds.rs', lines 53:0-56:1
     Visibility: public -/
 def syscall.microkernel.install_source_kinds.is_firmware
   (kind : Std.U64) : Result Bool := do
