@@ -80,17 +80,17 @@ fn a_refused_connect_names_the_network_and_its_cause_and_is_reset() {
         (
             2,
             "the Nym exit's rules refuse that destination",
-            "the Anyone exit's policy refuses that destination",
+            "the Tor exit's policy refuses that destination",
         ),
         (
             4,
             "the Nym mixnet has no exit for that destination",
-            "the Anyone exit could not resolve the host",
+            "the Tor exit could not resolve the host",
         ),
         (
             5,
             "the Nym gateway refused the request",
-            "the host refused the connection from the Anyone exit",
+            "the host refused the connection from the Tor exit",
         ),
     ];
     for (rep, nym, anyone) in cases {

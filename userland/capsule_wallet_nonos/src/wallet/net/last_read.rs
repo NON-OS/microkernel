@@ -26,7 +26,7 @@ use alloc::string::String;
 pub struct LastRead {
     pub block: u64,
     pub host: &'static str,
-    /// How the request went: "Nym" or "Anyone".
+    /// How the request went: "Nym" or "Tor".
     pub route: &'static str,
     pub at_ms: i64,
 }

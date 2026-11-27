@@ -43,7 +43,7 @@ fn time_sync_is_skipped_unless_direct_and_says_why() {
     let nym = direct_refused(Some(NYM)).unwrap_or_default();
     assert!(nym.contains("Nym mixnet") && nym.contains("anonymous"), "{nym}");
     let anyone = direct_refused(Some(ANYONE)).unwrap_or_default();
-    assert!(anyone.contains("Anyone") && anyone.contains("anonymous"), "{anyone}");
+    assert!(anyone.contains("Tor") && anyone.contains("anonymous"), "{anyone}");
     /* Run before the store is up: unreadable is the default, the mixnet. */
     let unread = direct_refused(None).unwrap_or_default();
     assert!(unread.contains("could not be read") && unread.contains("Nym mixnet"), "{unread}");

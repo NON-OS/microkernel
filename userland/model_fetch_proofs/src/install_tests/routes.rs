@@ -28,7 +28,7 @@ use super::*;
 fn an_unreachable_network_is_named_and_not_a_cut_download() {
     let cases = [
         (NYM_UNREACHABLE, Why::NYM_UNREACHABLE, "Nym is not reachable from this machine"),
-        (ANYONE_UNREACHABLE, Why::ANYONE_UNREACHABLE, "Anyone is not reachable from this machine"),
+        (ANYONE_UNREACHABLE, Why::ANYONE_UNREACHABLE, "Tor is not reachable from this machine"),
         (MIRROR_UNREACHABLE, Why::MIRROR_UNREACHABLE, "The model mirror is not reachable"),
     ];
     let cut = String::from_utf8_lossy(said(Why::MODEL_FETCH)).into_owned();
@@ -59,7 +59,7 @@ fn no_exit_answering_is_its_own_reason_and_offers_direct() {
             Why::NYM_NO_EXIT,
             "No Nym exit answered; try again, or press d to download direct",
         ),
-        (ANYONE_NO_EXIT, Why::ANYONE_NO_EXIT, "No Anyone circuit reached the mirror; try again"),
+        (ANYONE_NO_EXIT, Why::ANYONE_NO_EXIT, "No Tor circuit reached the mirror; try again"),
     ] {
         assert_eq!(fetched(i64::from(status)), Err(why));
         let line = String::from_utf8_lossy(said(why)).into_owned();

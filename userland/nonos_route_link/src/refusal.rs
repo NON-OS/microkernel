@@ -50,15 +50,15 @@ impl Proxy {
             (Proxy::Nym, 5) => "the Nym gateway refused the request",
             (Proxy::Nym, 6) => "the request expired crossing the Nym mixnet",
             (Proxy::Nym, _) => "the Nym mixnet refused the connection",
-            (Proxy::Anyone, 1) => "the Anyone network could not open the stream",
-            (Proxy::Anyone, 2) => "the Anyone exit's policy refuses that destination",
-            (Proxy::Anyone, 3) => "the Anyone network is not connected yet, no circuit is built",
-            (Proxy::Anyone, 4) => "the Anyone exit could not resolve the host",
-            (Proxy::Anyone, 5) => "the host refused the connection from the Anyone exit",
-            (Proxy::Anyone, 6) => "the Anyone exit timed out reaching the host",
-            (Proxy::Anyone, _) => "the Anyone network refused the connection",
+            (Proxy::Anyone, 1) => "Tor could not open the stream",
+            (Proxy::Anyone, 2) => "the Tor exit's policy refuses that destination",
+            (Proxy::Anyone, 3) => "Tor is not connected yet, no circuit is built",
+            (Proxy::Anyone, 4) => "the Tor exit could not resolve the host",
+            (Proxy::Anyone, 5) => "the host refused the connection from the Tor exit",
+            (Proxy::Anyone, 6) => "the Tor exit timed out reaching the host",
+            (Proxy::Anyone, _) => "Tor refused the connection",
             (Proxy::OnionService, 3) => {
-                "the Anyone network is not connected yet, no circuit is built"
+                "Tor is not connected yet, no circuit is built"
             }
             (Proxy::OnionService, 4) => {
                 "no descriptor answers for that .onion address, or it is not a valid one"
@@ -118,8 +118,8 @@ impl Proxy {
     pub fn ended(self) -> &'static str {
         match self {
             Proxy::Nym => "the Nym mixnet ended the connection before it opened",
-            Proxy::Anyone => "the Anyone network ended the connection before it opened",
-            Proxy::OnionService => "the Anyone network ended the connection before it opened",
+            Proxy::Anyone => "Tor ended the connection before it opened",
+            Proxy::OnionService => "Tor ended the connection before it opened",
         }
     }
 
@@ -127,8 +127,8 @@ impl Proxy {
     pub fn slow(self) -> &'static str {
         match self {
             Proxy::Nym => "the Nym mixnet did not open the connection in time",
-            Proxy::Anyone => "the Anyone network did not open the connection in time",
-            Proxy::OnionService => "the Anyone network did not open the connection in time",
+            Proxy::Anyone => "Tor did not open the connection in time",
+            Proxy::OnionService => "Tor did not open the connection in time",
         }
     }
 }

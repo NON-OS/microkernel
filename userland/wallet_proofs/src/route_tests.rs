@@ -33,7 +33,7 @@ fn held(default: u8, nym: u32, anon: u32) -> Option<WalletRoute> {
 fn the_status_line_names_the_route_the_requests_took() {
     assert_eq!(route_part(None), None, "nothing is claimed before a check");
     assert_eq!(route_part(held(NYM, 7, 9)), Some("Nym"));
-    assert_eq!(route_part(held(ANYONE, 7, 9)), Some("Anyone"));
+    assert_eq!(route_part(held(ANYONE, 7, 9)), Some("Tor"));
     /* A Direct the wallet is handed is no route, even with the mixnet
      * running: it used to say "Nym" whenever net.nym answered a health
      * check, then "Direct"; the wallet now has no Direct to name. */
@@ -44,7 +44,7 @@ fn the_status_line_names_the_route_the_requests_took() {
 #[test]
 fn the_route_row_says_how_the_rpc_host_is_reached() {
     assert_eq!(route_value(Some(WalletRoute::Nym(7))), "public RPC via Nym");
-    assert_eq!(route_value(Some(WalletRoute::Anon(9))), "public RPC via Anyone");
+    assert_eq!(route_value(Some(WalletRoute::Anon(9))), "public RPC via Tor");
     let direct = WalletRoute::from_link(Route::Direct);
     assert_eq!(route_value(Some(direct)), "no route", "a Direct is shown as none");
     assert_eq!(route_value(Some(WalletRoute::Down(NYM_DOWN))), "no route");

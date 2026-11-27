@@ -25,8 +25,8 @@
 /// The Nym mixnet: who talks to whom is hidden even from an observer of the
 /// whole network, at the cost of delay. The default.
 pub const NYM: u8 = 0;
-/// The Anyone onion network: three relays between this machine and the site,
-/// faster than the mixnet.
+/// Tor: three relays between this machine and the site, faster than the
+/// mixnet. A choice stored as 1 when this was the Anyone network reads as Tor.
 pub const ANYONE: u8 = 1;
 /// No anonymity network: fastest, and every site and the local network see
 /// this machine's address.

@@ -41,7 +41,7 @@ pub fn direct_refused(default: Option<u8>) -> Option<&'static str> {
 }
 
 const NYM: &str = "the chosen network is the Nym mixnet, which is anonymous";
-const ANYONE: &str = "the chosen network is the Anyone onion network, which is anonymous";
+const ANYONE: &str = "the chosen network is Tor, which is anonymous";
 const UNKNOWN: &str =
     "the chosen network is unknown here, so it is taken as the Nym mixnet, which is anonymous";
 const UNREAD: &str =

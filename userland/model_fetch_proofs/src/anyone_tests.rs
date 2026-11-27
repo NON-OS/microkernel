@@ -68,8 +68,8 @@ fn three_minutes_is_the_most_a_download_waits() {
 
 #[test]
 fn the_line_says_the_step() {
-    assert_eq!(line(Some(STEP3)), "Anyone is building its circuit, step 3 of 5");
-    assert_eq!(line(None), "Anyone is starting");
+    assert_eq!(line(Some(STEP3)), "Tor is building its circuit, step 3 of 5");
+    assert_eq!(line(None), "Tor is starting");
 }
 
 mod not_up;

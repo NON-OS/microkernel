@@ -92,11 +92,11 @@ fn an_unreadable_or_unknown_default_is_the_mixnet() {
 #[test]
 fn how_a_route_reads_and_waits() {
     assert_eq!(Route::Nym(SOCKS).name(), "through the Nym mixnet");
-    assert_eq!(Route::Anon(ANON).name(), "through the Anyone onion network");
+    assert_eq!(Route::Anon(ANON).name(), "through Tor");
     assert_eq!(Route::Direct.name(), "over a direct connection");
     assert_eq!(Route::Down(NYM_DOWN).name(), NYM_DOWN);
     assert_eq!(Route::Nym(SOCKS).label(), "Nym");
-    assert_eq!(Route::Anon(ANON).label(), "Anyone");
+    assert_eq!(Route::Anon(ANON).label(), "Tor");
     assert_eq!(Route::Direct.label(), "Direct");
     assert_eq!(Route::Down(UNREAD).label(), "no route");
     /* A direct reader keeps the windows it had; an anonymous one waits. */

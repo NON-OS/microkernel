@@ -53,12 +53,12 @@ pub fn store_offer(route: Route, left: u64) -> Option<String> {
 /// for when it is still starting.
 pub fn path_line(route: Route) -> String {
     match route {
-        Route::Anon(_) => String::from("Downloads over Anyone"),
+        Route::Anon(_) => String::from("Downloads over Tor"),
         Route::Down(_) => String::from(
-            "Downloads over Anyone, which is still starting: Install waits up to 3 minutes for it",
+            "Downloads over Tor, which is still starting: Install waits up to 3 minutes for it",
         ),
         // The install route is Anyone or none (nonos_route_link `for_installs`).
-        Route::Nym(_) => String::from("Downloads over Anyone, never through Nym"),
+        Route::Nym(_) => String::from("Downloads over Tor, never through Nym"),
         Route::Direct => String::from("Downloads over a direct connection"),
     }
 }

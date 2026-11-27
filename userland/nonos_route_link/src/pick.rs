@@ -41,7 +41,7 @@ pub enum Route {
 }
 
 pub const NYM_DOWN: &str = "the Nym mixnet, the default, is not running";
-pub const ANYONE_DOWN: &str = "the Anyone network, the default, is not running";
+pub const ANYONE_DOWN: &str = "Tor, the default, is not running";
 pub const UNREAD: &str = "the default network could not be read and the Nym mixnet is not running";
 pub const ONION_NEEDED: &str =
     "a .onion address is reached only over Tor, through net.anon, which is not running";
@@ -63,7 +63,7 @@ pub fn install_route(anon: u32) -> Route {
 }
 
 pub const ANYONE_INSTALLS_DOWN: &str =
-    "the Anyone network, which downloads installs, is not running yet";
+    "Tor, which downloads installs, is not running yet";
 
 /* A Tor onion service's name: anything ending in ".onion", in any case,
  * with any number of trailing dots. net.anon checks the rest and refuses a
@@ -90,7 +90,7 @@ pub fn private_only(route: Route, nym: u32, anon: u32) -> Route {
     }
 }
 
-pub const PRIVATE_DOWN: &str = "the wallet reads the chain only over Nym or Anyone, and \
+pub const PRIVATE_DOWN: &str = "the wallet reads the chain only over Nym or Tor, and \
      neither is running";
 
 /*

@@ -38,12 +38,12 @@ pub(super) fn exits_reason(code: u8) -> Option<Reason> {
             true,
         ),
         WHY_ANYONE_NO_EXIT => said(
-            "No Anyone circuit reached the mirror; try again, or press d to download direct \
+            "No Tor circuit reached the mirror; try again, or press d to download direct \
              (the mirror sees this machine's address)",
             true,
         ),
         WHY_ANYONE_NOT_UP => said(
-            "Anyone did not build a circuit within 3 minutes; retry, or press d to download \
+            "Tor did not build a circuit within 3 minutes; retry, or press d to download \
              direct (the mirror sees this machine's address)",
             true,
         ),

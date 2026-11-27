@@ -35,7 +35,7 @@ fn a_refusal_names_the_command_the_network_and_what_was_not_sent() {
     );
     let line = refusal_line(b"nslookup", NSLOOKUP, direct_refused(Some(ANYONE)));
     let line = line.unwrap_or_default();
-    assert!(line.starts_with(b"nslookup: the chosen network is the Anyone onion network"));
+    assert!(line.starts_with(b"nslookup: the chosen network is Tor"));
     assert!(line.ends_with(b"a lookup would leave in the clear, so nothing was sent"));
     let line = refusal_line(b"pull", PULL, direct_refused(None)).unwrap_or_default();
     assert!(line.starts_with(b"pull: the default network could not be read"));

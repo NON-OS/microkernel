@@ -27,7 +27,7 @@ impl Route {
     pub fn name(self) -> &'static str {
         match self {
             Route::Nym(_) => "through the Nym mixnet",
-            Route::Anon(_) => "through the Anyone onion network",
+            Route::Anon(_) => "through Tor",
             Route::Direct => "over a direct connection",
             Route::Down(why) => why,
         }
@@ -37,7 +37,7 @@ impl Route {
     pub fn label(self) -> &'static str {
         match self {
             Route::Nym(_) => "Nym",
-            Route::Anon(_) => "Anyone",
+            Route::Anon(_) => "Tor",
             Route::Direct => "Direct",
             Route::Down(_) => "no route",
         }

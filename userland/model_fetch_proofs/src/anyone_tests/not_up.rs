@@ -28,7 +28,7 @@ fn anyone_not_up_is_its_own_reason() {
     assert!(p.retryable());
     let said = String::from_utf8_lossy(p.sentence().unwrap().0).into_owned();
     assert!(
-        said.starts_with("Anyone did not build a circuit within 3 minutes; retry, or press d"),
+        said.starts_with("Tor did not build a circuit within 3 minutes; retry, or press d"),
         "{said}"
     );
     assert!(crate::store::route_offer::ROUTE_REASONS.contains(&33));

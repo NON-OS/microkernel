@@ -89,12 +89,12 @@ fn the_offer_is_made_only_past_the_threshold_through_an_anonymity_network() {
 #[test]
 fn the_offer_says_the_path_the_estimate_and_what_direct_costs() {
     let line = offer_line(Route::Anon(1), 5_000_000_000, "qwen3-8b").unwrap();
-    assert!(line.starts_with("5.00 GB through the Anyone onion network takes about 1 h 23 min"), "{line}");
+    assert!(line.starts_with("5.00 GB through Tor takes about 1 h 23 min"), "{line}");
     assert!(line.contains("at the 1 MB/s assumed for it"), "{line}");
     assert!(line.contains("`qwen get --direct qwen3-8b`"), "{line}");
     assert!(line.contains("the mirror sees this machine's address"), "{line}");
     let store = store_offer(Route::Anon(1), 5_000_000_000).unwrap();
-    assert!(store.starts_with("Through the Anyone onion network: about 1 h 23 min"), "{store}");
+    assert!(store.starts_with("Through Tor: about 1 h 23 min"), "{store}");
     assert!(store.contains("Press d to download direct") && store.contains("mirror sees"), "{store}");
     assert_eq!(store_offer(Route::Nym(1), 5_000_000_000), None);
 }
@@ -170,25 +170,25 @@ fn the_card_says_where_a_download_stands() {
         try_n: 0,
         tries: 0,
     };
-    assert_eq!(progress_line(&s), "1.20 GB of 4.68 GB over Anyone, measuring the rate");
+    assert_eq!(progress_line(&s), "1.20 GB of 4.68 GB over Tor, measuring the rate");
     let s = Status { rate: 2_000_000, route: ANYONE, ..s };
     assert_eq!(
         progress_line(&s),
-        "1.20 GB of 4.68 GB over Anyone, 2 MB/s, about 29 min left"
+        "1.20 GB of 4.68 GB over Tor, 2 MB/s, about 29 min left"
     );
     let broken = Status { stage: BROKEN, ..s };
     assert_eq!(progress_line(&broken), "The connection dropped at 1.20 GB of 4.68 GB; it resumes from there");
     let waiting = Status { stage: BROKEN, try_n: 2, tries: 6, ..s };
     assert_eq!(
         progress_line(&waiting),
-        "The connection dropped; trying again (2 of 6), from 1.20 GB of 4.68 GB over Anyone"
+        "The connection dropped; trying again (2 of 6), from 1.20 GB of 4.68 GB over Tor"
     );
     let b = waiting.encode();
     assert_eq!(Status::decode(&b), Some(waiting));
     let checking = Status { stage: CHECKING, done: s.total, ..s };
     assert!(progress_line(&checking).contains("checking its SHA-256 against the signed pin"));
-    assert_eq!(path_line(Route::Anon(1)), "Downloads over Anyone");
-    assert!(path_line(Route::Down(NYM_DOWN)).starts_with("Downloads over Anyone, which is still starting"));
+    assert_eq!(path_line(Route::Anon(1)), "Downloads over Tor");
+    assert!(path_line(Route::Down(NYM_DOWN)).starts_with("Downloads over Tor, which is still starting"));
 }
 
 /* The store's `d` reaches the fetcher only for a tier, with the default release. */
@@ -223,7 +223,7 @@ fn installs_go_over_anyone_unless_direct_is_asked() {
     assert_eq!(install_route(0), Route::Down(ANYONE_INSTALLS_DOWN));
     assert_eq!(route_for(install_route(9150), false), Route::Anon(9150));
     assert_eq!(route_for(install_route(9150), true), Route::Direct);
-    assert_eq!(route_said(Route::Anon(9150)), "downloading over Anyone");
+    assert_eq!(route_said(Route::Anon(9150)), "downloading over Tor");
     assert_eq!(route_said(Route::Direct), "downloading over a direct connection, as asked");
 }
 
@@ -233,9 +233,9 @@ fn the_card_says_anyone_is_building_its_circuit() {
     use crate::status_wire::{ANYONE, ANYONE_WAIT};
     let s = Status { stage: ANYONE_WAIT, route: ANYONE, total: GB, done: 0, rate: 0, try_n: 3, tries: 5 };
     assert_eq!(Status::decode(&s.encode()), Some(s));
-    assert_eq!(progress_line(&s), "Anyone is building its circuit, step 3 of 5");
+    assert_eq!(progress_line(&s), "Tor is building its circuit, step 3 of 5");
     let starting = Status { try_n: 0, ..s };
-    assert_eq!(progress_line(&starting), "Anyone is starting; the download waits for it");
+    assert_eq!(progress_line(&starting), "Tor is starting; the download waits for it");
 }
 
 /* A fetcher with nothing to count yet says it is starting; the store reads

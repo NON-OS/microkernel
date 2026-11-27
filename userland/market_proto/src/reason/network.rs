@@ -47,7 +47,7 @@ pub(super) fn network_reason(code: u8) -> Option<Reason> {
             true,
         ),
         WHY_ANYONE_UNREACHABLE => said(
-            "Anyone is not reachable from this machine: no connection through it reached the \
+            "Tor is not reachable from this machine: no connection through it reached the \
              model mirror. Check the network, or choose another in Settings",
             true,
         ),

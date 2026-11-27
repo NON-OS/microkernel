@@ -59,7 +59,7 @@ fn a_skip_is_said_once_per_reason() {
             said = Some(why);
         }
     }
-    assert_eq!(lines, 3, "unreadable, then Nym, then Anyone: one line each");
+    assert_eq!(lines, 3, "unreadable, then Nym, then Tor: one line each");
     /* Direct in between: synced, and the next skip is news again. */
     assert_eq!(step(None, said), Step::Sync);
     assert_eq!(step(nym, None), Step::Skip { why: nym.unwrap_or_default(), log: true });
