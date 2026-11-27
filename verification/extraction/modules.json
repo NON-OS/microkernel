@@ -449,6 +449,7 @@
   "src/syscall/microkernel/ipc/call/verdict.rs",
   "src/syscall/microkernel/ipc/recv_meta.rs",
   "src/syscall/microkernel/ipc/wait_rule.rs",
+  "src/syscall/microkernel/job_decide.rs",
   "src/syscall/microkernel/memory/va/map_loop.rs",
   "src/syscall/microkernel/narrow.rs",
   "src/syscall/microkernel/store_errno.rs",
