@@ -163,7 +163,10 @@ def iso(step, out, esp_root):
     step.run("find", work, "-exec", "touch", "-t", IMAGE_TOUCH, "{}", "+")
     step.run("mformat", "-i", boot, "-N", FAT_SERIAL, "-F", "::")
     step.run("python3", "tools/nonos-fat-fill", "--image", boot, "--to", "::/EFI", os.path.join(work, "EFI"))
-    step.run("touch", "-t", IMAGE_TOUCH, boot)
+    # Only the El Torito image goes on the ISO: the loader reads the kernel
+    # from the FAT volume it booted from, so a loose EFI/ beside it is unread.
+    shutil.rmtree(os.path.join(work, "EFI"))
+    step.run("touch", "-t", IMAGE_TOUCH, boot, work)
     target = os.path.join(out, "nonos.iso")
     # xorriso dates what it synthesizes (the boot catalog) from the clock
     # unless SOURCE_DATE_EPOCH is set; a seal run outside the flake had none.
