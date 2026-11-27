@@ -5,7 +5,7 @@
 # against the std layer: the prover proves on every core through its threads.
 #
 #   0x001  CoreExec    run at all
-#   0x004  Network     every read and send, over Nym or Anyone only
+#   0x004  Network     every read and send, over Nym or Tor only
 #   0x008  IPC         the wallet window's calls, net.socks5 and net.anon
 #   0x010  Memory      the prover's heap: about 0.94 GB for a proof from
 #                      the shipped periodic cache, 1.2 GB held after the

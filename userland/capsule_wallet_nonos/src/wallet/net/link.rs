@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One connection to the RPC host, over Nym or Anyone through route link.
+//! One connection to the RPC host, over Nym or Tor through route link.
 //!
 //! Every balance, nonce, fee, broadcast and receipt goes over one of these.
 //! The host name goes unresolved to the exit through net.socks5 or net.anon,

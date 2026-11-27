@@ -23,7 +23,7 @@
 # allow-list (tools/nonos_egress/allowlist.json) names, and the relays its
 # authorities' consensus names.
 #
-# A networked boot of this design is not silent: DHCP, and the Nym and Anyone
+# A networked boot of this design is not silent: DHCP, and the Nym and Tor
 # clients reaching their directories, go out on every boot. A capture with no
 # guest frame is EMPTY, and one with no DHCP or no pinned peer reached is
 # INCOMPLETE: neither passes. So does a boot that stopped before its time.

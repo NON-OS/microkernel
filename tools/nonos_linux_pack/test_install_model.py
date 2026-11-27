@@ -21,19 +21,21 @@ import unittest
 
 from .install_model import KVM, Link, image, today
 
-ANYONE, CLEAR = Link(0.5, 1.5), Link(10.0, 0.05)
+# ONION's figures were measured over the Anyone network, which net.anon
+# joined before Tor; they have not been measured on Tor.
+ONION, CLEAR = Link(0.5, 1.5), Link(10.0, 0.05)
 TELEGRAM = dict(gets=253, apk=136_279_519, installed=377_430_016)
 
 
 class Model(unittest.TestCase):
     def test_todays_telegram_is_the_notes_row(self):
-        t = today(ANYONE, KVM, **TELEGRAM)
+        t = today(ONION, KVM, **TELEGRAM)
         self.assertAlmostEqual(t["total"], 713, delta=1)
         c = today(CLEAR, KVM, **TELEGRAM)
         self.assertAlmostEqual(c["total"], 80, delta=1)
 
     def test_a_cache_hit_moves_nothing(self):
-        r = image(ANYONE, KVM, size=100 * 10**6, chunk=4 << 20, raw=377 * 10**6, installed=377 * 10**6,
+        r = image(ONION, KVM, size=100 * 10**6, chunk=4 << 20, raw=377 * 10**6, installed=377 * 10**6,
                   cached=24)
         self.assertEqual(r["net"], 0)
 

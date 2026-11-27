@@ -127,6 +127,6 @@ fn tor(host: &str) -> Proxy {
     if is_onion(host) {
         Proxy::OnionService
     } else {
-        Proxy::Anyone
+        Proxy::Tor
     }
 }

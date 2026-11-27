@@ -63,7 +63,7 @@ pub fn tor_report(f: &TorFacts) -> RouteReport {
     let hops = if open { sat_u8(f.newest_path) } else { 0 };
     let keyed = if open { sat_u8(f.newest_keyed.min(f.newest_path)) } else { 0 };
     RouteReport {
-        network: Network::Anyone,
+        network: Network::Tor,
         stage,
         signatures_verified: if directory { f.signatures_verified } else { 0 },
         signatures_required: f.signatures_required,

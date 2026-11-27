@@ -49,7 +49,7 @@ pub fn store_offer(route: Route, left: u64) -> Option<String> {
 }
 
 /// The path a download takes, as the card says it before Install: over
-/// Anyone, which installs use whatever network the browser uses, waited
+/// Tor, which installs use whatever network the browser uses, waited
 /// for when it is still starting.
 pub fn path_line(route: Route) -> String {
     match route {
@@ -57,13 +57,13 @@ pub fn path_line(route: Route) -> String {
         Route::Down(_) => String::from(
             "Downloads over Tor, which is still starting: Install waits up to 3 minutes for it",
         ),
-        // The install route is Anyone or none (nonos_route_link `for_installs`).
+        // The install route is Tor or none (nonos_route_link `for_installs`).
         Route::Nym(_) => String::from("Downloads over Tor, never through Nym"),
         Route::Direct => String::from("Downloads over a direct connection"),
     }
 }
 
 /// The reasons an install stops with when the anonymity network or its
-/// exits did not answer, or Anyone did not come up in time
+/// exits did not answer, or Tor did not come up in time
 /// (nonos_market_proto::reason, 28, 29, 31, 32 and 33).
 pub const ROUTE_REASONS: [u8; 5] = [28, 29, 31, 32, 33];

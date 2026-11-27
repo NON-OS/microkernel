@@ -42,12 +42,12 @@ impl Route {
         pick(default_route(), lookup(b"net.socks5"), lookup(b"net.anon"))
     }
 
-    /* The route a wallet's RPC takes (`private_only`): Nym or Anyone, never Direct. */
+    /* The route a wallet's RPC takes (`private_only`): Nym or Tor, never Direct. */
     pub fn for_wallet() -> Route {
         private_only(Route::chosen(), lookup(b"net.socks5"), lookup(b"net.anon"))
     }
 
-    /* The route an install's download takes (`install_route`): Anyone. */
+    /* The route an install's download takes (`install_route`): Tor. */
     pub fn for_installs() -> Route {
         install_route(lookup(b"net.anon"))
     }

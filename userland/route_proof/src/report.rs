@@ -25,7 +25,7 @@ pub const REPORT_LEN: usize = 40;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Network {
     Nym = 1,
-    Anyone = 2,
+    Tor = 2,
 }
 
 /// How far the transport has got. Only `Ready` means traffic can flow.
@@ -53,21 +53,21 @@ pub struct RouteReport {
     pub signatures_verified: u8,
     /// How many it requires before it trusts a directory at all.
     pub signatures_required: u8,
-    /// Relays (Anyone) or mix nodes (Nym) the verified directory names.
+    /// Relays (Tor) or mix nodes (Nym) the verified directory names.
     pub nodes: u32,
     /// How long the directory stays valid from the moment of the report, in
     /// milliseconds. Zero once it has expired.
     pub valid_for_ms: u64,
-    /// Anyone: open circuits. Nym: routes ready to send over (0 or 1).
+    /// Tor: open circuits. Nym: routes ready to send over (0 or 1).
     pub routes_open: u16,
     /// Hops on the open route that proved who they are: a ntor handshake each
-    /// for Anyone, the gateway handshake plus layered Sphinx keys for Nym.
+    /// for Tor, the gateway handshake plus layered Sphinx keys for Nym.
     pub hops_authenticated: u8,
     /// Hops the route is built with (three for both networks).
     pub hops: u8,
-    /// Nym: reply blocks in stock. Anyone: 0.
+    /// Nym: reply blocks in stock. Tor: 0.
     pub surbs: u16,
-    /// Nym: cover traffic is being sent. Anyone: 0.
+    /// Nym: cover traffic is being sent. Tor: 0.
     pub cover_traffic: bool,
     /// Why the transport is not ready, when it says (transport specific, 0 none).
     pub reason: u8,
@@ -102,7 +102,7 @@ pub fn decode(b: &[u8]) -> Option<RouteReport> {
     }
     let network = match b[1] {
         1 => Network::Nym,
-        2 => Network::Anyone,
+        2 => Network::Tor,
         _ => return None,
     };
     let stage = match b[2] {

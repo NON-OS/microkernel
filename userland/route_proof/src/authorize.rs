@@ -34,6 +34,6 @@ pub fn may_report(name: &[u8], caps: u64, network: Network) -> bool {
     }
     match network {
         Network::Nym => name == b"net.nym",
-        Network::Anyone => name == b"net.anon",
+        Network::Tor => name == b"net.anon",
     }
 }

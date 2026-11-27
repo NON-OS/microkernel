@@ -38,8 +38,8 @@ fn an_app_connection_takes_the_chosen_network_and_no_other() {
         let got = way(route);
         match default {
             Some(route::DIRECT) => assert_eq!(got, Way::Direct),
-            Some(route::ANYONE) if anon != 0 => assert_eq!(got, Way::Anyone(Route::Anon(anon))),
-            Some(route::ANYONE) => assert!(matches!(got, Way::Down(_)), "{default:?} {nym} {anon}"),
+            Some(route::TOR) if anon != 0 => assert_eq!(got, Way::Tor(Route::Anon(anon))),
+            Some(route::TOR) => assert!(matches!(got, Way::Down(_)), "{default:?} {nym} {anon}"),
             _ if nym != 0 => assert_eq!(got, Way::Mixnet, "{default:?} {nym} {anon}"),
             _ => assert!(matches!(got, Way::Down(_)), "{default:?} {nym} {anon}"),
         }

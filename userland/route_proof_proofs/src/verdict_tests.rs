@@ -15,16 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::report::{Network, Stage};
-use crate::report_tests::{ready_anyone, ready_nym};
+use crate::report_tests::{ready_tor, ready_nym};
 use crate::verdict::{
-    route_verdict, RouteVerdict, Stale, ROUTE_ANYONE, ROUTE_DIRECT, ROUTE_NYM, STALE_AFTER_MS,
+    route_verdict, RouteVerdict, Stale, ROUTE_TOR, ROUTE_DIRECT, ROUTE_NYM, STALE_AFTER_MS,
 };
 
 #[test]
 fn a_fresh_ready_route_with_every_check_passed_is_anonymous() {
     assert_eq!(
-        route_verdict(Some(ROUTE_ANYONE), Some((ready_anyone(), 1_000))),
-        RouteVerdict::Anonymous(Network::Anyone)
+        route_verdict(Some(ROUTE_TOR), Some((ready_tor(), 1_000))),
+        RouteVerdict::Anonymous(Network::Tor)
     );
     assert_eq!(
         route_verdict(Some(ROUTE_NYM), Some((ready_nym(), 0))),
@@ -49,14 +49,14 @@ fn an_unreadable_or_unknown_route_proves_nothing() {
 #[test]
 fn a_report_about_the_other_network_does_not_count() {
     assert_eq!(
-        route_verdict(Some(ROUTE_NYM), Some((ready_anyone(), 0))),
+        route_verdict(Some(ROUTE_NYM), Some((ready_tor(), 0))),
         RouteVerdict::NotEstablished(Network::Nym, Stale::NoReport)
     );
 }
 
 #[test]
 fn every_single_failed_check_withholds_anonymous() {
-    let ok = ready_anyone();
+    let ok = ready_tor();
     let cases: [(fn(&mut crate::report::RouteReport), u64, Stale); 9] = [
         (|_| {}, STALE_AFTER_MS + 1, Stale::Old),
         (|r| r.stage = Stage::Joining, 0, Stale::Stage(Stage::Joining)),
@@ -72,14 +72,14 @@ fn every_single_failed_check_withholds_anonymous() {
         let mut r = ok;
         spoil(&mut r);
         assert_eq!(
-            route_verdict(Some(ROUTE_ANYONE), Some((r, *age))),
-            RouteVerdict::NotEstablished(Network::Anyone, *why),
+            route_verdict(Some(ROUTE_TOR), Some((r, *age))),
+            RouteVerdict::NotEstablished(Network::Tor, *why),
             "case {i}"
         );
     }
     assert_eq!(
-        route_verdict(Some(ROUTE_ANYONE), None),
-        RouteVerdict::NotEstablished(Network::Anyone, Stale::NoReport)
+        route_verdict(Some(ROUTE_TOR), None),
+        RouteVerdict::NotEstablished(Network::Tor, Stale::NoReport)
     );
 }
 

@@ -49,7 +49,7 @@ impl RouteOpening {
     ) -> Result<RouteOpening, &'static str> {
         let (port_of, proxy) = match route {
             Route::Nym(p) => (p, Proxy::Nym),
-            Route::Anon(p) => (p, Proxy::Anyone),
+            Route::Anon(p) => (p, Proxy::Tor),
             Route::Direct => return Err(NOT_PROXIED),
             Route::Down(why) => return Err(why),
         };

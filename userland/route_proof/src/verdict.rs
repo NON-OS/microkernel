@@ -28,7 +28,7 @@ use crate::report::{Network, RouteReport, Stage};
 
 /// The policy store's route values (policy_proto::route).
 pub const ROUTE_NYM: u8 = 0;
-pub const ROUTE_ANYONE: u8 = 1;
+pub const ROUTE_TOR: u8 = 1;
 pub const ROUTE_DIRECT: u8 = 2;
 
 /// A report older than this says nothing about now.
@@ -72,7 +72,7 @@ pub enum RouteVerdict {
 pub fn route_verdict(chosen: Option<u8>, latest: Option<(RouteReport, u64)>) -> RouteVerdict {
     let network = match chosen {
         Some(ROUTE_NYM) => Network::Nym,
-        Some(ROUTE_ANYONE) => Network::Anyone,
+        Some(ROUTE_TOR) => Network::Tor,
         Some(ROUTE_DIRECT) => return RouteVerdict::Exposed,
         _ => return RouteVerdict::Unknown,
     };

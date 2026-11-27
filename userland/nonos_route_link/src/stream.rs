@@ -114,7 +114,7 @@ pub(crate) fn for_host(route: Route, host: &str) -> (Route, Proxy) {
     } else {
         route
     };
-    let anon = if service { Proxy::OnionService } else { Proxy::Anyone };
+    let anon = if service { Proxy::OnionService } else { Proxy::Tor };
     (route, anon)
 }
 

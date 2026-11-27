@@ -60,7 +60,7 @@ fn the_chat_list_reads_names_last_items_and_unread_counts() {
 }
 
 #[test]
-fn the_core_is_told_its_network_first_and_it_is_one_anyone_can_carry() {
+fn the_core_is_told_its_network_first_and_it_is_one_tor_can_carry() {
     let m = crate::model::state::Model::new();
     assert_eq!(m.outbox.first(), Some(&Cmd::Network), "before the chats are asked for");
     let net = Cmd::Network.text();

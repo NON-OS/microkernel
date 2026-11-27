@@ -26,8 +26,8 @@
 /// whole network, at the cost of delay. The default.
 pub const NYM: u8 = 0;
 /// Tor: three relays between this machine and the site, faster than the
-/// mixnet. A choice stored as 1 when this was the Anyone network reads as Tor.
-pub const ANYONE: u8 = 1;
+/// mixnet. A choice stored as 1 when this was Tor reads as Tor.
+pub const TOR: u8 = 1;
 /// No anonymity network: fastest, and every site and the local network see
 /// this machine's address.
 pub const DIRECT: u8 = 2;

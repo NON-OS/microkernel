@@ -18,9 +18,9 @@
 //! answer the policy store could give, with each anonymity network up or
 //! down, and nothing ever leads to a direct connection but Direct itself.
 
-use nonos_policy_proto::route::{ANYONE, DIRECT, NYM};
+use nonos_policy_proto::route::{TOR, DIRECT, NYM};
 
-use crate::pick::{pick, Route, ANYONE_DOWN, NYM_DOWN, UNREAD};
+use crate::pick::{pick, Route, TOR_DOWN, NYM_DOWN, UNREAD};
 
 const SOCKS: u32 = 4908;
 const ANON: u32 = 4911;
@@ -37,8 +37,8 @@ fn the_whole_table() {
         for (nym, anon) in UP_DOWN {
             let want = match default {
                 Some(DIRECT) => Route::Direct,
-                Some(ANYONE) if anon != 0 => Route::Anon(anon),
-                Some(ANYONE) => Route::Down(ANYONE_DOWN),
+                Some(TOR) if anon != 0 => Route::Anon(anon),
+                Some(TOR) => Route::Down(TOR_DOWN),
                 _ if nym != 0 => Route::Nym(nym),
                 Some(_) => Route::Down(NYM_DOWN),
                 None => Route::Down(UNREAD),
@@ -64,14 +64,14 @@ fn a_network_that_is_down_is_never_replaced_by_another() {
     for default in every_default() {
         for (nym, anon) in UP_DOWN {
             match pick(default, nym, anon) {
-                Route::Anon(port) => assert_eq!((default, port), (Some(ANYONE), ANON)),
+                Route::Anon(port) => assert_eq!((default, port), (Some(TOR), ANON)),
                 Route::Nym(port) => {
-                    assert!(default != Some(ANYONE) && default != Some(DIRECT));
+                    assert!(default != Some(TOR) && default != Some(DIRECT));
                     assert_eq!(port, SOCKS);
                 }
                 Route::Down(_) => match default {
                     Some(DIRECT) => panic!("Direct is never down"),
-                    Some(ANYONE) => assert_eq!(anon, 0),
+                    Some(TOR) => assert_eq!(anon, 0),
                     _ => assert_eq!(nym, 0),
                 },
                 Route::Direct => {}
@@ -181,13 +181,13 @@ fn an_onion_refusal_names_the_onion_service() {
 }
 
 /*
- * An install's download goes over Anyone whatever the default network is,
+ * An install's download goes over Tor whatever the default network is,
  * and is no route, never another network, while net.anon has not
  * registered.
  */
 #[test]
-fn installs_take_anyone_whatever_the_default() {
-    use crate::pick::{install_route, ANYONE_INSTALLS_DOWN};
+fn installs_take_tor_whatever_the_default() {
+    use crate::pick::{install_route, TOR_INSTALLS_DOWN};
     assert_eq!(install_route(9150), Route::Anon(9150));
-    assert_eq!(install_route(0), Route::Down(ANYONE_INSTALLS_DOWN));
+    assert_eq!(install_route(0), Route::Down(TOR_INSTALLS_DOWN));
 }

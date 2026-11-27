@@ -21,7 +21,7 @@ use crate::frame::{
     ATTEST_VERSION, OP_PROOF_ROUTE, OP_ROUTE_REPORT,
 };
 use crate::report::decode;
-use crate::report_tests::{ready_anyone, ready_nym};
+use crate::report_tests::{ready_tor, ready_nym};
 
 #[test]
 fn the_frame_constants_are_the_attest_services() {
@@ -34,11 +34,11 @@ fn the_frame_constants_are_the_attest_services() {
 
 #[test]
 fn the_attest_decoder_reads_a_post_back_to_the_report() {
-    let frame = post_frame(&ready_anyone(), 77);
+    let frame = post_frame(&ready_tor(), 77);
     let (req, payload) = attest::parse(&frame).ok().expect("attest refused the post");
     assert_eq!(req.op, OP_ROUTE_REPORT);
     assert_eq!(req.request_id, 77);
-    assert_eq!(decode(payload), Some(ready_anyone()));
+    assert_eq!(decode(payload), Some(ready_tor()));
 }
 
 #[test]

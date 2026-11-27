@@ -85,8 +85,8 @@ fn a_reply_that_is_not_socks5_is_refused() {
 fn every_refusal_names_its_network() {
     for rep in 0..=u8::MAX {
         assert!(Proxy::Nym.refused(rep).contains("Nym"), "{rep}");
-        assert!(Proxy::Anyone.refused(rep).contains("Tor"), "{rep}");
+        assert!(Proxy::Tor.refused(rep).contains("Tor"), "{rep}");
     }
     assert_eq!(Proxy::Nym.refused(3), "the Nym mixnet is not connected yet");
-    assert_eq!(Proxy::Anyone.refused(4), "the Tor exit could not resolve the host");
+    assert_eq!(Proxy::Tor.refused(4), "the Tor exit could not resolve the host");
 }

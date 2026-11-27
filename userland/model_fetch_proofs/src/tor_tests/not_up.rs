@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Anyone not up in time, as the installer and the store read it.
+//! Tor not up in time, as the installer and the store read it.
 
-/* Anyone not up in time is its own reason, with Retry and the direct choice. */
+/* Tor not up in time is its own reason, with Retry and the direct choice. */
 #[test]
-fn anyone_not_up_is_its_own_reason() {
-    use crate::install::fetch_exit::ANYONE_NOT_UP;
+fn tor_not_up_is_its_own_reason() {
+    use crate::install::fetch_exit::TOR_NOT_UP;
     use crate::install::model_dep::fetched;
     use crate::install::why::Why;
     use crate::store::progress::Progress;
-    assert_eq!(fetched(i64::from(ANYONE_NOT_UP)), Err(Why::ANYONE_NOT_UP));
-    let p = Progress::Failed(Why::ANYONE_NOT_UP.code() as u8);
+    assert_eq!(fetched(i64::from(TOR_NOT_UP)), Err(Why::TOR_NOT_UP));
+    let p = Progress::Failed(Why::TOR_NOT_UP.code() as u8);
     assert!(p.retryable());
     let said = String::from_utf8_lossy(p.sentence().unwrap().0).into_owned();
     assert!(

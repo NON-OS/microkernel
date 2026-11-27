@@ -21,9 +21,9 @@
  * up or the policy store could not be asked.
  */
 
-use nonos_policy_proto::route::{ANYONE, DIRECT, NYM};
+use nonos_policy_proto::route::{TOR, DIRECT, NYM};
 
-use crate::net::pick::{pick, Route, ANYONE_DOWN, NYM_DOWN, UNREAD};
+use crate::net::pick::{pick, Route, TOR_DOWN, NYM_DOWN, UNREAD};
 
 const SOCKS: u32 = 7;
 const ANON: u32 = 9;
@@ -31,7 +31,7 @@ const ANON: u32 = 9;
 #[test]
 fn the_chosen_network_is_the_one_taken() {
     assert_eq!(pick(Some(NYM), SOCKS, ANON), Route::Nym(SOCKS));
-    assert_eq!(pick(Some(ANYONE), SOCKS, ANON), Route::Anon(ANON));
+    assert_eq!(pick(Some(TOR), SOCKS, ANON), Route::Anon(ANON));
     assert_eq!(pick(Some(DIRECT), SOCKS, ANON), Route::Direct);
     assert_eq!(pick(Some(DIRECT), 0, 0), Route::Direct);
     /* No answer from the store, or one this build does not know: the default, the mixnet. */
@@ -43,10 +43,10 @@ fn the_chosen_network_is_the_one_taken() {
 fn a_network_that_is_not_running_is_no_route_and_nothing_falls_back() {
     assert_eq!(pick(Some(NYM), 0, ANON), Route::Down(NYM_DOWN));
     assert_eq!(pick(Some(NYM), 0, 0), Route::Down(NYM_DOWN));
-    assert_eq!(pick(Some(ANYONE), SOCKS, 0), Route::Down(ANYONE_DOWN));
+    assert_eq!(pick(Some(TOR), SOCKS, 0), Route::Down(TOR_DOWN));
     /*
      * The store could not be asked and the mixnet is down: before, this went
-     * to the Anyone network, or with neither up, straight to the mirror.
+     * to Tor, or with neither up, straight to the mirror.
      */
     assert_eq!(pick(None, 0, ANON), Route::Down(UNREAD));
     assert_eq!(pick(None, 0, 0), Route::Down(UNREAD));
@@ -61,15 +61,15 @@ fn only_the_choice_itself_leads_anywhere_but_the_mixnet() {
             let got = pick(default, nym, anon);
             match got {
                 Route::Direct => assert_eq!(default, Some(DIRECT)),
-                Route::Anon(port) => assert_eq!((default, port), (Some(ANYONE), ANON)),
+                Route::Anon(port) => assert_eq!((default, port), (Some(TOR), ANON)),
                 Route::Nym(port) => {
-                    assert!(default != Some(DIRECT) && default != Some(ANYONE));
+                    assert!(default != Some(DIRECT) && default != Some(TOR));
                     assert_eq!(port, SOCKS);
                 }
                 Route::Down(_) => {
                     let up = match default {
                         Some(DIRECT) => true,
-                        Some(ANYONE) => anon != 0,
+                        Some(TOR) => anon != 0,
                         _ => nym != 0,
                     };
                     assert!(!up, "{default:?} {nym} {anon}");

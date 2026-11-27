@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The wallet's route set: Nym, Anyone or none, and never a Direct kind.
+//! The wallet's route set: Nym, Tor or none, and never a Direct kind.
 
-use nonos_policy_proto::route::{ANYONE, DIRECT, NYM};
+use nonos_policy_proto::route::{TOR, DIRECT, NYM};
 
 use crate::pick::{pick, private_only, Route, PRIVATE_DOWN};
 use crate::wallet::net::private_route::{refused, WAITING};
@@ -46,13 +46,13 @@ fn the_wallet_route_set_holds_no_direct_kind() {
 
 // Route::for_wallet as the wallet holds it, over every default and network.
 #[test]
-fn for_wallet_holds_nym_or_anyone_and_never_a_direct() {
+fn for_wallet_holds_nym_or_tor_and_never_a_direct() {
     let held = |d: Option<u8>, nym, anon| {
         let link = private_only(pick(d, nym, anon), nym, anon);
         assert_ne!(link, Route::Direct, "{d:?} {nym} {anon}: the gate is never the path");
         WalletRoute::from_link(link)
     };
-    for default in [Some(DIRECT), Some(NYM), Some(ANYONE), None] {
+    for default in [Some(DIRECT), Some(NYM), Some(TOR), None] {
         for (nym, anon) in [(0, 0), (7, 0), (0, 9), (7, 9)] {
             let r = held(default, nym, anon);
             assert_ne!(r.link(), Some(Route::Direct), "{default:?} {nym} {anon}");

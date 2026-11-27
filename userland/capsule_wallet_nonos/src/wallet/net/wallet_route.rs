@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The routes the wallet holds: Nym, Anyone or none, and no Direct to hold.
+//! The routes the wallet holds: Nym, Tor or none, and no Direct to hold.
 
 use super::private_route::WAITING;
 use super::Route;
@@ -32,7 +32,7 @@ pub enum WalletRoute {
 
 impl WalletRoute {
     /// The one way in from route link. A Direct handed in by mistake is no
-    /// route: it opens nothing and the wallet waits for Nym or Anyone.
+    /// route: it opens nothing and the wallet waits for Nym or Tor.
     pub fn from_link(route: Route) -> WalletRoute {
         match route {
             Route::Nym(port) => WalletRoute::Nym(port),

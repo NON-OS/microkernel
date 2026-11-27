@@ -30,7 +30,7 @@ impl Probe {
         Probe { step: 0, route, exchange: None }
     }
 
-    /* Only Nym or Anyone carries the wallet: their proxy was found running,
+    /* Only Nym or Tor carries the wallet: their proxy was found running,
      * or the route would be down. */
     pub(super) fn route_ready(&self) -> bool {
         refused(self.route).is_none()

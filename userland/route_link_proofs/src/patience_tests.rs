@@ -23,8 +23,8 @@ use crate::refusal::Proxy;
 #[test]
 fn each_network_waits_its_own_patience() {
     assert_eq!((Proxy::Nym.patience_ms(), Route::Nym(4100).patience_ms()), (60_000, 60_000));
-    for anyone in [Proxy::Anyone, Proxy::OnionService] {
-        assert_eq!(anyone.patience_ms(), 30_000);
+    for tor in [Proxy::Tor, Proxy::OnionService] {
+        assert_eq!(tor.patience_ms(), 30_000);
     }
     assert_eq!(Route::Anon(4200).patience_ms(), 30_000);
     assert_eq!(Route::Direct.patience_ms(), 0, "a socket waits on the wire");

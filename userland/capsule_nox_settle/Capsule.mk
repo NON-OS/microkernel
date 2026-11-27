@@ -2,7 +2,7 @@
 # and the store. It holds no key: it reads views and logs, quotes
 # intents, fetches release bytes and verifies their hash, and sends what a
 # key holder signed. Every connection goes over Route::for_wallet(), the Nym
-# mixnet or the Anyone network, never Direct. IPC, Memory, Network, and
+# mixnet or Tor, never Direct. IPC, Memory, Network, and
 # Crypto for nonos_tls's randomness.
 
 CAPSULE_SLUG             := nox-settle

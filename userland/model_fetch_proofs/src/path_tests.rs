@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The path a model download takes and what is said of it: Anyone, as
+ * The path a model download takes and what is said of it: Tor, as
  * installs, never Nym; direct only when they asked for it for that
- * download; an estimate and the offer before a large download over Anyone; the time left only once it can be said honestly; where a
+ * download; an estimate and the offer before a large download over Tor; the time left only once it can be said honestly; where a
  * download stands as the store is answered; the store's `d` read by init
  * for a tier only; and the room refusal for a live boot and a disk.
  */
@@ -28,7 +28,7 @@ use crate::init_direct::{split, DIRECT};
 use crate::net::pick::{pick, Route, NYM_DOWN};
 use crate::offer::{offer_line, route_for, route_said, NOT_NYM};
 use crate::path::{duration, network, offers_direct, ASK_OVER};
-use crate::status_wire::{Status, ANYONE, BROKEN, CHECKING, FETCHING, LEN};
+use crate::status_wire::{Status, TOR, BROKEN, CHECKING, FETCHING, LEN};
 use crate::store::route_offer::{direct_offered, path_line, progress_line, store_offer};
 use nonos_policy_proto::route;
 
@@ -62,7 +62,7 @@ fn a_download_never_goes_through_nym() {
         assert_eq!(offer_line(Route::Nym(port), 100 * GB, "max"), None);
         assert_eq!(route_said(Route::Nym(port)), NOT_NYM);
     }
-    for default in [Some(route::NYM), Some(route::ANYONE), Some(route::DIRECT), None] {
+    for default in [Some(route::NYM), Some(route::TOR), Some(route::DIRECT), None] {
         for (socks, anon) in [(0, 0), (9050, 0), (0, 9150), (9050, 9150)] {
             let r = route_for(pick(default, socks, anon), false);
             assert!(!matches!(r, Route::Nym(_)), "{default:?} {socks} {anon}: {r:?}");
@@ -110,7 +110,7 @@ fn d_is_offered_only_before_install_and_only_where_the_offer_is() {
         assert!(direct_offered(Route::Anon(1), GB / 2, false, Some(why)), "{why}");
         assert!(!direct_offered(Route::Direct, GB / 2, false, Some(why)), "{why}");
     }
-    /* Anyone still starting is Anyone: before Install, the offer stands. */
+    /* Tor still starting is Tor: before Install, the offer stands. */
     assert!(direct_offered(Route::Down(NYM_DOWN), 2 * GB, true, None));
     assert!(direct_offered(Route::Down(NYM_DOWN), GB / 2, false, Some(33)));
     for why in [15u8, 16, 12] {
@@ -142,7 +142,7 @@ fn the_time_left_waits_until_it_can_be_said_honestly() {
 
 #[test]
 fn the_status_answer_reads_back_whole_and_refuses_anything_else() {
-    let s = Status { stage: FETCHING, route: ANYONE, total: 5 * GB, done: GB, rate: 250_000, try_n: 0, tries: 0 };
+    let s = Status { stage: FETCHING, route: TOR, total: 5 * GB, done: GB, rate: 250_000, try_n: 0, tries: 0 };
     let b = s.encode();
     assert_eq!(b.len(), LEN);
     assert_eq!(Status::decode(&b), Some(s));
@@ -163,7 +163,7 @@ fn the_status_answer_reads_back_whole_and_refuses_anything_else() {
 fn the_card_says_where_a_download_stands() {
     let s = Status {
         stage: FETCHING,
-        route: ANYONE,
+        route: TOR,
         total: 4_680_000_000,
         done: 1_200_000_000,
         rate: 0,
@@ -171,7 +171,7 @@ fn the_card_says_where_a_download_stands() {
         tries: 0,
     };
     assert_eq!(progress_line(&s), "1.20 GB of 4.68 GB over Tor, measuring the rate");
-    let s = Status { rate: 2_000_000, route: ANYONE, ..s };
+    let s = Status { rate: 2_000_000, route: TOR, ..s };
     assert_eq!(
         progress_line(&s),
         "1.20 GB of 4.68 GB over Tor, 2 MB/s, about 29 min left"
@@ -212,26 +212,26 @@ fn no_room_names_memory_on_a_live_boot_and_the_disk_otherwise() {
 }
 
 /*
- * Installs download over Anyone, whatever network the browser uses; direct
+ * Installs download over Tor, whatever network the browser uses; direct
  * only when asked for that download; and the route is said as such.
  */
 #[test]
-fn installs_go_over_anyone_unless_direct_is_asked() {
-    use crate::net::pick::{install_route, ANYONE_INSTALLS_DOWN};
+fn installs_go_over_tor_unless_direct_is_asked() {
+    use crate::net::pick::{install_route, TOR_INSTALLS_DOWN};
     use crate::offer::route_said;
     assert_eq!(install_route(9150), Route::Anon(9150));
-    assert_eq!(install_route(0), Route::Down(ANYONE_INSTALLS_DOWN));
+    assert_eq!(install_route(0), Route::Down(TOR_INSTALLS_DOWN));
     assert_eq!(route_for(install_route(9150), false), Route::Anon(9150));
     assert_eq!(route_for(install_route(9150), true), Route::Direct);
     assert_eq!(route_said(Route::Anon(9150)), "downloading over Tor");
     assert_eq!(route_said(Route::Direct), "downloading over a direct connection, as asked");
 }
 
-/* While Anyone builds its circuit, the card says which step it is on. */
+/* While Tor builds its circuit, the card says which step it is on. */
 #[test]
-fn the_card_says_anyone_is_building_its_circuit() {
-    use crate::status_wire::{ANYONE, ANYONE_WAIT};
-    let s = Status { stage: ANYONE_WAIT, route: ANYONE, total: GB, done: 0, rate: 0, try_n: 3, tries: 5 };
+fn the_card_says_tor_is_building_its_circuit() {
+    use crate::status_wire::{TOR, TOR_WAIT};
+    let s = Status { stage: TOR_WAIT, route: TOR, total: GB, done: 0, rate: 0, try_n: 3, tries: 5 };
     assert_eq!(Status::decode(&s.encode()), Some(s));
     assert_eq!(progress_line(&s), "Tor is building its circuit, step 3 of 5");
     let starting = Status { try_n: 0, ..s };
@@ -243,7 +243,7 @@ fn the_card_says_anyone_is_building_its_circuit() {
 #[test]
 fn a_fetcher_starting_answers_and_the_card_says_so() {
     use crate::status_wire::STARTING;
-    let s = Status { stage: STARTING, route: ANYONE, total: 0, done: 0, rate: 0, try_n: 0, tries: 0 };
+    let s = Status { stage: STARTING, route: TOR, total: 0, done: 0, rate: 0, try_n: 0, tries: 0 };
     assert_eq!(Status::decode(&s.encode()), Some(s), "a store reads the starting stage");
     assert!(progress_line(&s).starts_with("The download is starting"));
     let mut unknown = s.encode();
@@ -255,7 +255,7 @@ fn a_fetcher_starting_answers_and_the_card_says_so() {
 #[test]
 fn a_queued_install_says_what_it_waits_behind() {
     use crate::store::progress_text::waiting_behind;
-    let s = Status { stage: FETCHING, route: ANYONE, total: 2 * GB, done: GB / 16, rate: 0, try_n: 0, tries: 0 };
+    let s = Status { stage: FETCHING, route: TOR, total: 2 * GB, done: GB / 16, rate: 0, try_n: 0, tries: 0 };
     let how = progress_line(&s);
     let said = String::from_utf8(waiting_behind(b"Qwen (large, 3B)", Some(&how))).unwrap();
     assert!(said.starts_with("Waiting: Qwen (large, 3B) installs first ("), "{said}");

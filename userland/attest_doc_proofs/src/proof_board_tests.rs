@@ -151,10 +151,10 @@ fn the_headline_never_claims_more_than_every_check_under_it() {
     use Mark::*;
     let routes = [
         RouteVerdict::Anonymous(Network::Nym),
-        RouteVerdict::Anonymous(Network::Anyone),
+        RouteVerdict::Anonymous(Network::Tor),
         RouteVerdict::Exposed,
         RouteVerdict::NotEstablished(Network::Nym, Stale::NoReport),
-        RouteVerdict::NotEstablished(Network::Anyone, Stale::Stage(Stage::Joining)),
+        RouteVerdict::NotEstablished(Network::Tor, Stale::Stage(Stage::Joining)),
         RouteVerdict::Unknown,
     ];
     for b in [Holds, Broken, Unknown] {
@@ -259,19 +259,19 @@ fn every_reason_and_stage_has_its_own_words() {
 #[test]
 fn the_route_evidence_names_the_network_or_the_reason() {
     assert_eq!(
-        words::route_evidence(RouteVerdict::Anonymous(Network::Anyone)),
-        words::network(Network::Anyone)
+        words::route_evidence(RouteVerdict::Anonymous(Network::Tor)),
+        words::network(Network::Tor)
     );
     assert_eq!(words::route_evidence(RouteVerdict::Exposed), b"direct");
     let r = RouteVerdict::NotEstablished(Network::Nym, Stale::DirectoryExpired);
     assert_eq!(words::route_evidence(r), words::why(Stale::DirectoryExpired));
-    assert_ne!(words::network(Network::Nym), words::network(Network::Anyone));
+    assert_ne!(words::network(Network::Nym), words::network(Network::Tor));
 }
 
 #[test]
 fn the_directory_and_hop_lines_carry_the_reports_numbers() {
     let r = nonos_route_proof::RouteReport {
-        network: Network::Anyone,
+        network: Network::Tor,
         stage: Stage::Ready,
         signatures_verified: 6,
         signatures_required: 5,

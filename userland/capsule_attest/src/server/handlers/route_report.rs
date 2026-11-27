@@ -20,7 +20,7 @@
 //! gives the sender's pid, and the process table (which this capsule reads in
 //! full under AttestRead) gives that pid's spawn name and capability mask. The
 //! board then accepts the report only from net.nym about Nym or net.anon about
-//! Anyone, each holding Network.
+//! Tor, each holding Network.
 
 use nonos_route_proof::{Board, PostError};
 

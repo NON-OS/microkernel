@@ -53,7 +53,7 @@ fn dropping_a_stream_resets_it_at_the_proxy() {
 
 #[test]
 fn net_anon_answers_the_connect_once_its_exit_connects() {
-    let Ok(t) = Tunnel::open(FakeProxy::anon(6), Proxy::Anyone, "example.com", 443) else {
+    let Ok(t) = Tunnel::open(FakeProxy::anon(6), Proxy::Tor, "example.com", 443) else {
         panic!("did not open")
     };
     let n = t.carrier.numbered();
@@ -93,12 +93,12 @@ fn a_refused_connect_names_the_network_and_its_cause_and_is_reset() {
             "the host refused the connection from the Tor exit",
         ),
     ];
-    for (rep, nym, anyone) in cases {
+    for (rep, nym, tor) in cases {
         let fake = Shared::new(FakeProxy { rep, ..FakeProxy::nym() });
         assert_eq!(Tunnel::open(fake.clone(), Proxy::Nym, "h.example", 443).err(), Some(nym));
         assert_eq!(fake.0.borrow().resets, 2, "reset on open and on the way out");
         let fake = FakeProxy { rep, ..FakeProxy::anon(2) };
-        assert_eq!(Tunnel::open(fake, Proxy::Anyone, "h.example", 443).err(), Some(anyone));
+        assert_eq!(Tunnel::open(fake, Proxy::Tor, "h.example", 443).err(), Some(tor));
     }
 }
 
@@ -126,7 +126,7 @@ fn a_network_not_connected_yet_is_asked_again_from_a_reset_then_refused_in_time(
 fn a_dead_proxy_is_silent_within_a_bound() {
     let fake = Shared::new(FakeProxy { dead: true, ..FakeProxy::nym() });
     let start = fake.0.borrow().now;
-    let why = Tunnel::open(fake.clone(), Proxy::Anyone, "h.example", 443).err();
+    let why = Tunnel::open(fake.clone(), Proxy::Tor, "h.example", 443).err();
     assert_eq!(why, Some("net.anon stopped answering"));
     /* The reset going in, three tries at the greeting, the reset going out. */
     let spent = fake.0.borrow().now - start;

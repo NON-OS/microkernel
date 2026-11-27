@@ -2,7 +2,7 @@
 # both phone apps run: keys, notes, the chain mirror, deposits, spends and
 # settlement, with its own tests and pinned vectors. What NONOS changes is the
 # transport only: `net::tor` reaches the chosen anonymity network (Nym or
-# Anyone) through nonos_route_link and speaks TLS through nonos_tls, where the
+# Tor) through nonos_route_link and speaks TLS through nonos_tls, where the
 # phones run an embedded Tor. Everything else is the phones' code, so the
 # capsule makes the same bytes the phones make.
 [package]

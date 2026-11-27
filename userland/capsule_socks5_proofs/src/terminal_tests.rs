@@ -31,7 +31,7 @@ use crate::reply::Reply;
 use crate::request::{ask, Ask};
 use crate::route_answer::{decode, Answer, Malformed};
 use crate::route_frame::{next_seq, numbered, reset, FIRST_SEQ};
-use crate::route_pick::{pick, Route, ANYONE_DOWN, NYM_DOWN, UNREAD};
+use crate::route_pick::{pick, Route, TOR_DOWN, NYM_DOWN, UNREAD};
 
 const SOCKS: u32 = 4908;
 const ANON: u32 = 4911;
@@ -119,10 +119,10 @@ fn the_terminal_leaves_by_the_chosen_network_whichever_proxies_run() {
     for (nym, anon) in [(0, 0), (SOCKS, 0), (0, ANON), (SOCKS, ANON)] {
         /* Direct only when chosen, even with net.socks5 running. */
         assert_eq!(pick(Some(route::DIRECT), nym, anon), Route::Direct);
-        /* The Anyone network through net.anon, never through Nym. */
-        let anyone = pick(Some(route::ANYONE), nym, anon);
-        let want = if anon != 0 { Route::Anon(ANON) } else { Route::Down(ANYONE_DOWN) };
-        assert_eq!(anyone, want);
+        /* Tor through net.anon, never through Nym. */
+        let tor = pick(Some(route::TOR), nym, anon);
+        let want = if anon != 0 { Route::Anon(ANON) } else { Route::Down(TOR_DOWN) };
+        assert_eq!(tor, want);
         /* The mixnet, or no route; a value this build does not know too. */
         for default in [Some(route::NYM), Some(200)] {
             let want = if nym != 0 { Route::Nym(SOCKS) } else { Route::Down(NYM_DOWN) };

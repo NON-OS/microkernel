@@ -4,7 +4,7 @@
 //! saying why nothing was sent. The rule is nonos_route_link's, so an
 //! unreadable or unknown default refuses, as the mixnet it stands for.
 
-use nonos_policy_proto::route::{ANYONE, DIRECT, NYM};
+use nonos_policy_proto::route::{TOR, DIRECT, NYM};
 
 use crate::direct_gate::{refusal_line, NSLOOKUP, PING, PULL, PUSH};
 use crate::direct_only::direct_refused;
@@ -33,7 +33,7 @@ fn a_refusal_names_the_command_the_network_and_what_was_not_sent() {
         b"ping: the chosen network is the Nym mixnet, which is anonymous; \
           ICMP cannot cross it and would leave directly, so nothing was sent"
     );
-    let line = refusal_line(b"nslookup", NSLOOKUP, direct_refused(Some(ANYONE)));
+    let line = refusal_line(b"nslookup", NSLOOKUP, direct_refused(Some(TOR)));
     let line = line.unwrap_or_default();
     assert!(line.starts_with(b"nslookup: the chosen network is Tor"));
     assert!(line.ends_with(b"a lookup would leave in the clear, so nothing was sent"));

@@ -68,7 +68,7 @@ pub fn read() -> Snapshot {
     let board = board();
     let latest = match (chosen, board) {
         (Some(nonos_route_proof::ROUTE_NYM), Some((nym, _))) => nym,
-        (Some(nonos_route_proof::ROUTE_ANYONE), Some((_, anyone))) => anyone,
+        (Some(nonos_route_proof::ROUTE_TOR), Some((_, tor))) => tor,
         _ => None,
     };
     Snapshot { boot, census, holders, chosen, board, route: route_verdict(chosen, latest) }

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One HTTPS exchange over Route::for_wallet(): the Nym mixnet or the Anyone
+//! One HTTPS exchange over Route::for_wallet(): the Nym mixnet or the Tor
 //! network, never Direct, and a route that is down is ENETDOWN. nonos_tls
 //! checks the host's chain before the request is sealed. Only a 200 is an
 //! answer: a redirect is refused, never followed to another host.

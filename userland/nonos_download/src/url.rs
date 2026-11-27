@@ -32,7 +32,7 @@ pub struct DlUrl {
 }
 
 /// Read an address. Only https: over plain http the exit relay at the end of
-/// an Anyone circuit reads the file and can change it, and nothing here could
+/// a Tor circuit reads the file and can change it, and nothing here could
 /// tell. A bare `host/path` is taken as https.
 pub fn parse(raw: &str) -> Result<DlUrl, &'static str> {
     let raw = raw.trim();

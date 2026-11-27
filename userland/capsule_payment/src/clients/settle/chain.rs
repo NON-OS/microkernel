@@ -22,7 +22,7 @@ use nonos_settle_proto::{chain_hash, ChannelState, CHANNEL_STATE_LEN, OP_CHANNEL
 use super::call::settle_call;
 
 /// The longest wait for an answer that crosses the mixnet: settle may try
-/// more than one RPC host, each a TLS connection over Nym or Anyone.
+/// more than one RPC host, each a TLS connection over Nym or Tor.
 pub(crate) const ROUTED_MS: u64 = 120_000;
 
 /// Best effort, waiting at most `timeout_ms`: a settle that is down, slow,

@@ -16,7 +16,7 @@
 
 use crate::facts::{tor_report, TorBootstrap, TorFacts};
 use crate::report::{decode, encode, Network, Stage};
-use crate::verdict::{route_verdict, RouteVerdict, Stale, ROUTE_ANYONE};
+use crate::verdict::{route_verdict, RouteVerdict, Stale, ROUTE_TOR};
 
 fn up() -> TorFacts {
     TorFacts {
@@ -35,11 +35,11 @@ fn up() -> TorFacts {
 #[test]
 fn a_transport_with_an_open_circuit_over_a_signed_directory_reads_anonymous() {
     let r = tor_report(&up());
-    assert_eq!(r.network, Network::Anyone);
+    assert_eq!(r.network, Network::Tor);
     assert_eq!(r.stage, Stage::Ready);
     assert_eq!(r.valid_for_ms, 7_200_000);
     assert_eq!(decode(&encode(&r)), Some(r), "every report a transport makes is well formed");
-    assert_eq!(route_verdict(Some(ROUTE_ANYONE), Some((r, 0))), RouteVerdict::Anonymous(Network::Anyone));
+    assert_eq!(route_verdict(Some(ROUTE_TOR), Some((r, 0))), RouteVerdict::Anonymous(Network::Tor));
 }
 
 #[test]
@@ -50,8 +50,8 @@ fn a_ready_directory_with_no_open_circuit_is_still_joining() {
     assert_eq!(r.stage, Stage::Joining);
     assert_eq!((r.hops, r.hops_authenticated), (0, 0));
     assert_eq!(
-        route_verdict(Some(ROUTE_ANYONE), Some((r, 0))),
-        RouteVerdict::NotEstablished(Network::Anyone, Stale::Stage(Stage::Joining))
+        route_verdict(Some(ROUTE_TOR), Some((r, 0))),
+        RouteVerdict::NotEstablished(Network::Tor, Stale::Stage(Stage::Joining))
     );
 }
 
@@ -83,8 +83,8 @@ fn a_circuit_with_a_hop_still_handshaking_does_not_read_authenticated() {
     let r = tor_report(&f);
     assert_eq!((r.hops, r.hops_authenticated), (3, 2));
     assert_eq!(
-        route_verdict(Some(ROUTE_ANYONE), Some((r, 0))),
-        RouteVerdict::NotEstablished(Network::Anyone, Stale::HopUnauthenticated)
+        route_verdict(Some(ROUTE_TOR), Some((r, 0))),
+        RouteVerdict::NotEstablished(Network::Tor, Stale::HopUnauthenticated)
     );
     // More keyed hops than hops can never be reported.
     f.newest_keyed = 9;

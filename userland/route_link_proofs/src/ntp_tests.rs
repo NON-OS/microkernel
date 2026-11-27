@@ -18,7 +18,7 @@
 //! the default network, an unreadable store counts as the mixnet, and a
 //! skip is said once per reason rather than every time it is looked at.
 
-use nonos_policy_proto::route::{ANYONE, DIRECT, NYM};
+use nonos_policy_proto::route::{TOR, DIRECT, NYM};
 
 use crate::direct_only::direct_refused;
 use crate::ntp_decide::{skip_line, step, Step};
@@ -49,11 +49,11 @@ fn before_the_store_is_up_nothing_is_asked() {
 #[test]
 fn a_skip_is_said_once_per_reason() {
     let nym = direct_refused(Some(NYM));
-    let anyone = direct_refused(Some(ANYONE));
+    let tor = direct_refused(Some(TOR));
     /* Boot, store not up yet: said. Looked at again: not said again. */
     let mut said = None;
     let mut lines = 0;
-    for refused in [direct_refused(None), direct_refused(None), nym, nym, nym, anyone, anyone] {
+    for refused in [direct_refused(None), direct_refused(None), nym, nym, nym, tor, tor] {
         if let Step::Skip { why, log } = step(refused, said) {
             lines += usize::from(log);
             said = Some(why);

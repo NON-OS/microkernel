@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The one rule every connection the wallet opens is held to: Nym or Anyone,
+//! The one rule every connection the wallet opens is held to: Nym or Tor,
 //! never Direct. `WalletRoute` has no Direct to hold (`from_link` turns one
 //! into no route); this is the last gate before a stream opens, so a route
 //! that is down opens nothing.

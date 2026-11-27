@@ -17,9 +17,9 @@
 use crate::authorize::{may_report, CAP_NETWORK};
 use crate::report::{decode, encode, Network, RouteReport, Stage, REPORT_LEN, REPORT_VERSION};
 
-pub(crate) fn ready_anyone() -> RouteReport {
+pub(crate) fn ready_tor() -> RouteReport {
     RouteReport {
-        network: Network::Anyone,
+        network: Network::Tor,
         stage: Stage::Ready,
         signatures_verified: 5,
         signatures_required: 5,
@@ -60,7 +60,7 @@ fn xorshift(s: &mut u64) -> u64 {
 
 #[test]
 fn a_report_survives_the_wire_unchanged() {
-    for r in [ready_anyone(), ready_nym()] {
+    for r in [ready_tor(), ready_nym()] {
         let wire = encode(&r);
         assert_eq!(wire.len(), REPORT_LEN);
         assert_eq!(wire[0], REPORT_VERSION);
@@ -70,7 +70,7 @@ fn a_report_survives_the_wire_unchanged() {
 
 #[test]
 fn every_wrong_length_is_refused() {
-    let wire = encode(&ready_anyone());
+    let wire = encode(&ready_tor());
     for n in 0..wire.len() {
         assert_eq!(decode(&wire[..n]), None, "{n} bytes accepted");
     }
@@ -102,14 +102,14 @@ fn unknown_versions_networks_stages_and_flags_are_refused() {
 
 #[test]
 fn more_authenticated_hops_than_hops_is_refused() {
-    let mut r = ready_anyone();
+    let mut r = ready_tor();
     r.hops_authenticated = 4;
     assert_eq!(decode(&encode(&r)), None);
 }
 
 #[test]
 fn a_reserved_byte_set_is_refused() {
-    let wire = encode(&ready_anyone());
+    let wire = encode(&ready_tor());
     for i in 25..REPORT_LEN {
         let mut w = wire;
         w[i] = 1;
@@ -148,16 +148,16 @@ fn random_bytes_never_panic_and_what_decodes_reencodes_identically() {
 
 #[test]
 fn only_each_networks_own_transport_holding_network_may_report() {
-    assert!(may_report(b"net.anon", CAP_NETWORK, Network::Anyone));
+    assert!(may_report(b"net.anon", CAP_NETWORK, Network::Tor));
     assert!(may_report(b"net.nym", CAP_NETWORK | 0x18, Network::Nym));
     // Right name, no Network: it carries nothing, so it may say nothing.
-    assert!(!may_report(b"net.anon", 0x18, Network::Anyone));
+    assert!(!may_report(b"net.anon", 0x18, Network::Tor));
     // The other network's transport.
-    assert!(!may_report(b"net.nym", CAP_NETWORK, Network::Anyone));
+    assert!(!may_report(b"net.nym", CAP_NETWORK, Network::Tor));
     assert!(!may_report(b"net.anon", CAP_NETWORK, Network::Nym));
     // Anything else holding Network: the browser, a socket service, a guest.
     for name in [&b"app.browser"[..], b"net.socks5", b"net.tcp", b"linux", b"net.anon ", b"", b"net.ano"] {
-        assert!(!may_report(name, u64::MAX, Network::Anyone));
+        assert!(!may_report(name, u64::MAX, Network::Tor));
         assert!(!may_report(name, u64::MAX, Network::Nym));
     }
 }

@@ -15,13 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Waiting for the Anyone network before a download: go once net.anon says
+ * Waiting for Tor before a download: go once net.anon says
  * it is ready (or is too old to say), ask again a second later while it
  * builds its circuit, give up after three minutes; the status answer read
  * whole or not at all; the line says the step.
  */
 
-use crate::anyone_wait::{decide, line, read, Heard, Wait, HOLD_MS, STATUS_ASK};
+use crate::tor_wait::{decide, line, read, Heard, Wait, HOLD_MS, STATUS_ASK};
 
 const READY: Heard = Heard { ready: true, step: 5, steps: 5 };
 const STEP3: Heard = Heard { ready: false, step: 3, steps: 5 };

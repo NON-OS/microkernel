@@ -17,12 +17,12 @@
 //! The relay fetch carries containers to (the project's O10): None until one
 //! is pinned, and then nothing leaves the machine; every op is NO_RELAY.
 //! Its budgets: a stream opens within 45 s (nonos_route_link's
-//! OPEN_MS); a read waits 60 s on Nym, 30 s on Anyone; one op takes at most
+//! OPEN_MS); a read waits 60 s on Nym, 30 s on Tor; one op takes at most
 //! 180 s over at most 6 connections.
 
 pub const RELAY: Option<(&str, u16)> = None;
 
 pub const READ_NYM_MS: i64 = 60_000;
-pub const READ_ANYONE_MS: i64 = 30_000;
+pub const READ_TOR_MS: i64 = 30_000;
 pub const OP_MS: i64 = 180_000;
 pub const ROTATIONS: usize = 6;

@@ -28,7 +28,7 @@ use crate::report::{decode, encode, Network, RouteReport, REPORT_LEN};
 
 /// One slot on the wire: present (0 or 1), age in milliseconds, the report.
 pub const SLOT_LEN: usize = 1 + 8 + REPORT_LEN;
-/// The answer: the Nym slot, then the Anyone slot.
+/// The answer: the Nym slot, then the Tor slot.
 pub const ANSWER_LEN: usize = 2 * SLOT_LEN;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,12 +42,12 @@ pub enum PostError {
 #[derive(Clone, Copy, Default)]
 pub struct Board {
     nym: Option<(RouteReport, u64)>,
-    anyone: Option<(RouteReport, u64)>,
+    tor: Option<(RouteReport, u64)>,
 }
 
 impl Board {
     pub const fn new() -> Self {
-        Self { nym: None, anyone: None }
+        Self { nym: None, tor: None }
     }
 
     /// Take `payload` from the process the kernel names `sender_name`, holding
@@ -65,7 +65,7 @@ impl Board {
         }
         let slot = match report.network {
             Network::Nym => &mut self.nym,
-            Network::Anyone => &mut self.anyone,
+            Network::Tor => &mut self.tor,
         };
         *slot = Some((report, now_ms));
         Ok(report.network)
@@ -75,7 +75,7 @@ impl Board {
     pub fn clear(&mut self, network: Network) {
         match network {
             Network::Nym => self.nym = None,
-            Network::Anyone => self.anyone = None,
+            Network::Tor => self.tor = None,
         }
     }
 
@@ -83,7 +83,7 @@ impl Board {
     pub fn latest(&self, network: Network, now_ms: u64) -> Option<(RouteReport, u64)> {
         let slot = match network {
             Network::Nym => self.nym,
-            Network::Anyone => self.anyone,
+            Network::Tor => self.tor,
         };
         slot.map(|(r, at)| (r, now_ms.saturating_sub(at)))
     }
@@ -91,7 +91,7 @@ impl Board {
     pub fn answer(&self, now_ms: u64) -> [u8; ANSWER_LEN] {
         let mut out = [0u8; ANSWER_LEN];
         put(&mut out[..SLOT_LEN], self.latest(Network::Nym, now_ms));
-        put(&mut out[SLOT_LEN..], self.latest(Network::Anyone, now_ms));
+        put(&mut out[SLOT_LEN..], self.latest(Network::Tor, now_ms));
         out
     }
 }
@@ -104,7 +104,7 @@ fn put(slot: &mut [u8], latest: Option<(RouteReport, u64)>) {
     }
 }
 
-/// A board answer as a reader sees it: (Nym, Anyone), each with its age.
+/// A board answer as a reader sees it: (Nym, Tor), each with its age.
 /// `None` for an answer that is not exactly one, or a slot that claims a
 /// report of the other network.
 pub type Latest = Option<(RouteReport, u64)>;
@@ -114,8 +114,8 @@ pub fn read_answer(b: &[u8]) -> Option<(Latest, Latest)> {
         return None;
     }
     let nym = slot(&b[..SLOT_LEN], Network::Nym)?;
-    let anyone = slot(&b[SLOT_LEN..], Network::Anyone)?;
-    Some((nym, anyone))
+    let tor = slot(&b[SLOT_LEN..], Network::Tor)?;
+    Some((nym, tor))
 }
 
 fn slot(b: &[u8], network: Network) -> Option<Latest> {

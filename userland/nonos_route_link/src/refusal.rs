@@ -25,8 +25,8 @@
 pub enum Proxy {
     /* net.socks5, the SOCKS front of the Nym mixnet. */
     Nym,
-    /* net.anon, the Anyone onion network. */
-    Anyone,
+    /* net.anon, Tor. */
+    Tor,
     /* net.anon, to a Tor onion service. */
     OnionService,
 }
@@ -50,13 +50,13 @@ impl Proxy {
             (Proxy::Nym, 5) => "the Nym gateway refused the request",
             (Proxy::Nym, 6) => "the request expired crossing the Nym mixnet",
             (Proxy::Nym, _) => "the Nym mixnet refused the connection",
-            (Proxy::Anyone, 1) => "Tor could not open the stream",
-            (Proxy::Anyone, 2) => "the Tor exit's policy refuses that destination",
-            (Proxy::Anyone, 3) => "Tor is not connected yet, no circuit is built",
-            (Proxy::Anyone, 4) => "the Tor exit could not resolve the host",
-            (Proxy::Anyone, 5) => "the host refused the connection from the Tor exit",
-            (Proxy::Anyone, 6) => "the Tor exit timed out reaching the host",
-            (Proxy::Anyone, _) => "Tor refused the connection",
+            (Proxy::Tor, 1) => "Tor could not open the stream",
+            (Proxy::Tor, 2) => "the Tor exit's policy refuses that destination",
+            (Proxy::Tor, 3) => "Tor is not connected yet, no circuit is built",
+            (Proxy::Tor, 4) => "the Tor exit could not resolve the host",
+            (Proxy::Tor, 5) => "the host refused the connection from the Tor exit",
+            (Proxy::Tor, 6) => "the Tor exit timed out reaching the host",
+            (Proxy::Tor, _) => "Tor refused the connection",
             (Proxy::OnionService, 3) => {
                 "Tor is not connected yet, no circuit is built"
             }
@@ -75,7 +75,7 @@ impl Proxy {
     pub fn full(self) -> &'static str {
         match self {
             Proxy::Nym => "net.socks5 is serving as many programs as it can, try again shortly",
-            Proxy::Anyone => "net.anon is serving as many programs as it can, try again shortly",
+            Proxy::Tor => "net.anon is serving as many programs as it can, try again shortly",
             Proxy::OnionService => {
                 "net.anon is serving as many programs as it can, try again shortly"
             }
@@ -86,7 +86,7 @@ impl Proxy {
     pub fn silent(self) -> &'static str {
         match self {
             Proxy::Nym => "net.socks5 stopped answering",
-            Proxy::Anyone => "net.anon stopped answering",
+            Proxy::Tor => "net.anon stopped answering",
             Proxy::OnionService => "net.anon stopped answering",
         }
     }
@@ -95,7 +95,7 @@ impl Proxy {
     pub fn garbled(self) -> &'static str {
         match self {
             Proxy::Nym => "net.socks5 sent an answer this cannot read",
-            Proxy::Anyone => "net.anon sent an answer this cannot read",
+            Proxy::Tor => "net.anon sent an answer this cannot read",
             Proxy::OnionService => "net.anon sent an answer this cannot read",
         }
     }
@@ -107,7 +107,7 @@ impl Proxy {
                 "net.socks5 no longer holds this connection, most likely because it was \
                  restarted; try again"
             }
-            Proxy::Anyone | Proxy::OnionService => {
+            Proxy::Tor | Proxy::OnionService => {
                 "net.anon no longer holds this connection, most likely because it was \
                  restarted; try again"
             }
@@ -118,7 +118,7 @@ impl Proxy {
     pub fn ended(self) -> &'static str {
         match self {
             Proxy::Nym => "the Nym mixnet ended the connection before it opened",
-            Proxy::Anyone => "Tor ended the connection before it opened",
+            Proxy::Tor => "Tor ended the connection before it opened",
             Proxy::OnionService => "Tor ended the connection before it opened",
         }
     }
@@ -127,7 +127,7 @@ impl Proxy {
     pub fn slow(self) -> &'static str {
         match self {
             Proxy::Nym => "the Nym mixnet did not open the connection in time",
-            Proxy::Anyone => "Tor did not open the connection in time",
+            Proxy::Tor => "Tor did not open the connection in time",
             Proxy::OnionService => "Tor did not open the connection in time",
         }
     }

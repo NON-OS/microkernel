@@ -18,7 +18,7 @@
 //! the reader for answers through an anonymity network: whole flights,
 //! early stops, and every wait bounded by time rather than by a count.
 
-use nonos_policy_proto::route::{ANYONE, DIRECT, NYM};
+use nonos_policy_proto::route::{TOR, DIRECT, NYM};
 
 use crate::pick::{pick, Route, NYM_DOWN};
 use crate::wallet::net::route_text::{route_part, route_value};
@@ -33,7 +33,7 @@ fn held(default: u8, nym: u32, anon: u32) -> Option<WalletRoute> {
 fn the_status_line_names_the_route_the_requests_took() {
     assert_eq!(route_part(None), None, "nothing is claimed before a check");
     assert_eq!(route_part(held(NYM, 7, 9)), Some("Nym"));
-    assert_eq!(route_part(held(ANYONE, 7, 9)), Some("Tor"));
+    assert_eq!(route_part(held(TOR, 7, 9)), Some("Tor"));
     /* A Direct the wallet is handed is no route, even with the mixnet
      * running: it used to say "Nym" whenever net.nym answered a health
      * check, then "Direct"; the wallet now has no Direct to name. */
@@ -52,7 +52,7 @@ fn the_route_row_says_how_the_rpc_host_is_reached() {
 }
 
 /* The wallet's RPC never leaves Direct: a Direct default goes over Nym,
- * else Anyone, and with neither there is no route at all. */
+ * else Tor, and with neither there is no route at all. */
 #[test]
 fn the_wallet_reads_the_chain_only_over_an_anonymity_network() {
     use crate::pick::{private_only, PRIVATE_DOWN};
@@ -62,7 +62,7 @@ fn the_wallet_reads_the_chain_only_over_an_anonymity_network() {
     assert_eq!(private_only(Route::Anon(9), 7, 9), Route::Anon(9));
     assert_eq!(private_only(Route::Nym(7), 0, 9), Route::Nym(7));
     assert_eq!(private_only(Route::Down(NYM_DOWN), 0, 0), Route::Down(NYM_DOWN));
-    for default in [Some(DIRECT), Some(NYM), Some(ANYONE), None] {
+    for default in [Some(DIRECT), Some(NYM), Some(TOR), None] {
         for (nym, anon) in [(0, 0), (7, 0), (0, 9), (7, 9)] {
             let r = private_only(pick(default, nym, anon), nym, anon);
             assert_ne!(r, Route::Direct, "{default:?} {nym} {anon}");

@@ -16,7 +16,7 @@
 
 /*
  * A stream for an install's download: the route installs take
- * (`Route::for_installs`, Anyone or no route at all), with the install
+ * (`Route::for_installs`, Tor or no route at all), with the install
  * mark in its greeting (install.rs) so net.anon gives it the circuit it
  * keeps warm for installs. Refused as `connect` refuses, and never
  * answered by trying another way.
@@ -24,7 +24,7 @@
 
 use crate::install::install_stream;
 use crate::ipc::Ipc;
-use crate::pick::{Route, ANYONE_INSTALLS_DOWN};
+use crate::pick::{Route, TOR_INSTALLS_DOWN};
 use crate::stream::{for_host, RouteStream};
 use crate::tunnel::Tunnel;
 
@@ -37,14 +37,14 @@ impl RouteStream {
                 Tunnel::open_as(Ipc::new(p), anon, host, port, true).map(RouteStream::Proxied)
             }
             (Route::Down(why), _) => Err(why),
-            /* The install route is Anyone or none, and for_host keeps it so. */
-            _ => Err(ANYONE_INSTALLS_DOWN),
+            /* The install route is Tor or none, and for_host keeps it so. */
+            _ => Err(TOR_INSTALLS_DOWN),
         }
     }
 
     /*
      * As `connect_install`, on the caller's named stream `stream`, so an
-     * install holds several downloads at once, all over Anyone and each
+     * install holds several downloads at once, all over Tor and each
      * marked as an install's. the project allows four.
      */
     pub fn connect_install_on(host: &str, port: u16, stream: u32) -> Result<RouteStream, &'static str> {
@@ -58,7 +58,7 @@ impl RouteStream {
                 Tunnel::open_as(Ipc::on(p, stream), anon, host, port, true).map(RouteStream::Proxied)
             }
             (Route::Down(why), _) => Err(why),
-            _ => Err(ANYONE_INSTALLS_DOWN),
+            _ => Err(TOR_INSTALLS_DOWN),
         }
     }
 }
