@@ -360,6 +360,15 @@ def Pair.Insts.CoreCmpPartialEqPair.eq {U T : Type} (i1 : core.cmp.PartialEq U U
   let e ← i1.eq a.1 b.1
   if e then i2.eq a.2 b.2 else Aeneas.Std.Result.ok false
 
+/-- `<[T]>::first`: the first element, if any. -/
+@[rust_fun "core::slice::{[@T]}::first"]
+def core.slice.Slice.first {T : Type} (s : Slice T) : Result (Option T) :=
+  Aeneas.Std.Result.ok s.val.head?
+
+@[step] theorem core.slice.Slice.first_spec {T : Type} (s : Slice T) :
+    core.slice.Slice.first s ⦃ o => o = s.val.head? ⦄ := by
+  simp [core.slice.Slice.first]
+
 @[rust_fun "core::array::equality::{core::cmp::PartialEq<[@T], [@U; @N]>}::eq"]
 def Slice.Insts.CoreCmpPartialEqArray.eq {T U : Type} {N : Std.Usize}
     (inst : core.cmp.PartialEq T U) (s : Slice T) (a : Array U N) : Result Bool :=
