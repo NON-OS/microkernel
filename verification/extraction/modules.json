@@ -367,6 +367,7 @@
   "src/process/core/argv_bound.rs",
   "src/process/core/inbox_name.rs",
   "src/process/core/table/pid_alloc.rs",
+  "src/process/exit/fault_select.rs",
   "src/process/foreign/peer_lock/stripe.rs",
   "src/process/foreign/peer_prot.rs",
   "src/process/foreign/peer_rows_shape.rs",
