@@ -13,14 +13,22 @@ total, the inbox's bytes, `g`'s bytes and `g`'s slots all stay within their
 maxima; the kernel (sender 0) counts against the total and the inbox only.
 
 What it gives, and what it does not:
-- take_bounded: from the empty inbox, no group ever holds more than
-  SHARE_BYTES_MAX bytes or half the slots, whatever it sends.
+- take_bounded, lowers_bounded: a message taken, or any release, keeps
+  every group within SHARE_BYTES_MAX bytes and half the slots, so from the
+  empty inbox no group ever holds more, whatever it sends.
 - one_flooder_leaves_room: while at most one other group holds anything,
   a group within its own share is refused only for the total, never for
   this inbox's bytes or slots.
 - two_flooders_fill: two groups at their shares fill the inbox's bytes, so
   a third group's message is refused although it holds nothing. The share
   stops one flooder, not two.
+
+So the share bounds one sender, not a coalition. Senders working together
+are outside it, and so is the shared total they spend across inboxes:
+today MkIpcSendToPid needs only ambient IPC to reach another process's
+reply inbox, so about six groups at their 8 MiB fill the total and every
+large send is refused system-wide (H-51). That case stays outside this
+statement until H-51 closes; SendToPid.lean states the rule that closes it.
 -/
 
 namespace Formal.Cap.InboxShare
