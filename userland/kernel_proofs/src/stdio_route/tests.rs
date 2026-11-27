@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::route::{
-    err_step, step, when_full, ErrRoute, ErrStep, Full, Route, Routes, StdinRoute, Step, MAX_HOPS, ROUTE_BITS,
+    may_drain, NotTheParent, err_step, step, when_full, ErrRoute, ErrStep, Full, Route, Routes, StdinRoute, Step, MAX_HOPS, ROUTE_BITS,
     STDERR_BITS, STDIN_BITS,
 };
 
@@ -118,4 +118,21 @@ fn a_chain_of_inherited_streams_ends_within_the_hop_bound() {
     // every ancestor and stops at the top one: MAX_DEPTH + 1 steps.
     let depth = crate::spawn_bounds::child_bounds::MAX_DEPTH;
     assert!(depth + 1 <= MAX_HOPS, "depth {depth} against {MAX_HOPS} hops");
+}
+
+#[test]
+fn only_the_parent_may_drain_a_childs_output() {
+    assert_eq!(may_drain(7, Some(7)), Ok(()));
+    assert_eq!(may_drain(8, Some(7)), Err(NotTheParent));
+    // No record of the child: nobody reads it.
+    assert_eq!(may_drain(7, None), Err(NotTheParent));
+    // pid 0 is no process, even against a record that names 0.
+    assert_eq!(may_drain(0, Some(0)), Err(NotTheParent));
+    assert_eq!(may_drain(0, None), Err(NotTheParent));
+    for caller in [1u32, 2, 1000, u32::MAX] {
+        for parent in [None, Some(0), Some(1), Some(caller), Some(caller.wrapping_add(1))] {
+            let ok = may_drain(caller, parent).is_ok();
+            assert_eq!(ok, parent == Some(caller), "caller {caller} parent {parent:?}");
+        }
+    }
 }

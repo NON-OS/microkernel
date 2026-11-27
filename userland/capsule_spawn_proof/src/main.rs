@@ -26,6 +26,7 @@ mod job_stop;
 mod overflow;
 mod parent;
 mod raw;
+mod small_read;
 mod split;
 mod stderr_ends;
 mod stdin_relay;

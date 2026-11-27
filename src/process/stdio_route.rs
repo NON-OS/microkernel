@@ -219,6 +219,21 @@ pub fn err_step(route: ErrRoute) -> ErrStep {
     }
 }
 
+/// Why a drain of a child's output was refused.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct NotTheParent;
+
+/// Whether the process `caller` may drain the output of a process whose
+/// parent is `parent` (MkProcOutput, MkProcError): only that parent, and
+/// never pid 0, which is no process. `parent` is None for a pid with no
+/// living or retained record, and nobody may read that.
+pub fn may_drain(caller: u32, parent: Option<u32>) -> Result<(), NotTheParent> {
+    match parent {
+        Some(p) if caller != 0 && p == caller => Ok(()),
+        _ => Err(NotTheParent),
+    }
+}
+
 /// What a write to a full inbox, reached by `route`, comes to.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Full {

@@ -58,7 +58,7 @@ fn proc_output_checks_the_buffer_before_taking_the_line() {
     // MkProcOutput and MkProcError both drain through this one routine.
     let f = body(PROC_OUTPUT, "fn drain(");
     let check = "crate::usercopy::validate_user_write(buf_ptr, buf_len)";
-    assert!(checks_before_taking(f, check, "try_dequeue_existing("));
+    assert!(checks_before_taking(f, check, "take_front("));
 }
 
 #[test]

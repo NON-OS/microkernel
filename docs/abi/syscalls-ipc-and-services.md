@@ -57,8 +57,8 @@ the ports.
 | Tag | Number | Name | Capability | Gate | Meaning |
 |---|---|---|---|---|---|
 | `MPST` | `0x5453504D` | `MkProcStat` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:40` | Read the process table; redacted unless the caller holds AttestRead or ProcessControl. |
-| `MOUT` | `0x54554F4D` | `MkProcOutput` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:32` | Drain one line a child wrote to its `stdout.<pid>` inbox. |
-| `MERR` | `0x5252454D` | `MkProcError` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:37` | Drain one line a child wrote to its `stderr.<pid>` inbox, which it has only when its parent piped its stderr apart (`MkProcSpawn` route bits 2-3 = 1). A child that has exited keeps its stdout and stderr inboxes until its parent has read both dry. |
+| `MOUT` | `0x54554F4D` | `MkProcOutput` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:32` | Drain one line a child wrote to its `stdout.<pid>` inbox. A line longer than the buffer is read in parts: the rest stays first in line for the next call. |
+| `MERR` | `0x5252454D` | `MkProcError` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:37` | Drain one line a child wrote to its `stderr.<pid>` inbox, which it has only when its parent piped its stderr apart (`MkProcSpawn` route bits 2-3 = 1). A line longer than the buffer is read in parts, as with `MkProcOutput`. A child that has exited keeps its stdout and stderr inboxes until its parent has read both dry. |
 | `MPIN` | `0x4E49504D` | `MkProcInput` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:33` | Feed one message to a child's `stdin.<pid>` inbox. |
 | `MSRD` | `0x4452534D` | `MkStdinRead` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:34` | Read the caller's own stdin. |
 | `MSOW` | `0x574F534D` | `MkStdoutWrite` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_device.rs:41` | Program stdout, to the caller's own `stdout.<pid>` inbox. |
