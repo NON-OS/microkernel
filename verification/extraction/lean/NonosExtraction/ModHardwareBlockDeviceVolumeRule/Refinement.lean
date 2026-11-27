@@ -26,5 +26,39 @@ theorem hardware_block_device_volume_rule_admits_never_fails (volume_io : Bool) 
   | no_sorry (unfold hardware.block_device.volume_rule.admits; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.block_device.volume_rule.admits; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool.call_mut, hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_mut` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_block_device_volume_rule_free_slot_closure_Insts_CoreOpsFunctionFnMutTupleSharedU32Bool_call_mut_never_fails (c : hardware.block_device.volume_rule.free_slot.closure) (tupled_args : Std.U32) :
+    hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool.call_mut c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool.call_mut; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool.call_mut, lift])
+  | no_sorry (unfold hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool.call_mut; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool.call_mut; simp_all)
+  | no_sorry (unfold hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool.call_mut; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool.call_mut, hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_block_device_volume_rule_free_slot_closure_Insts_CoreOpsFunctionFnOnceTupleSharedU32Bool_call_once_never_fails (c : hardware.block_device.volume_rule.free_slot.closure) (i : Std.U32) :
+    hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool.call_once c i ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool.call_once, lift])
+  | no_sorry (unfold hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool.call_once; simp_all)
+  | no_sorry (unfold hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnMutTupleSharedU32Bool.call_mut, hardware.block_device.volume_rule.free_slot.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU32Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModHardwareBlockDeviceVolumeRuleRefinement.hardware_block_device_volume_rule_admits_never_fails
+#print axioms NonosExtraction.ModHardwareBlockDeviceVolumeRuleRefinement.hardware_block_device_volume_rule_free_slot_closure_Insts_CoreOpsFunctionFnMutTupleSharedU32Bool_call_mut_never_fails
+#print axioms NonosExtraction.ModHardwareBlockDeviceVolumeRuleRefinement.hardware_block_device_volume_rule_free_slot_closure_Insts_CoreOpsFunctionFnOnceTupleSharedU32Bool_call_once_never_fails
 end NonosExtraction.ModHardwareBlockDeviceVolumeRuleRefinement

@@ -45,6 +45,22 @@ theorem hardware_block_device_pass_Pass_Insts_CoreDefaultDefault_default_never_f
 /-- `call_once` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
+theorem hardware_block_device_pass_Pass_skips_closure_Insts_CoreOpsFunctionFnOnceTupleU8Bool_call_once_never_fails (c : hardware.block_device.pass.Pass.skips.closure) (tupled_args : Std.U8) :
+    hardware.block_device.pass.Pass.skips.closure.Insts.CoreOpsFunctionFnOnceTupleU8Bool.call_once c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.block_device.pass.Pass.skips.closure.Insts.CoreOpsFunctionFnOnceTupleU8Bool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.block_device.pass.Pass.skips.closure.Insts.CoreOpsFunctionFnOnceTupleU8Bool.call_once, lift])
+  | no_sorry (unfold hardware.block_device.pass.Pass.skips.closure.Insts.CoreOpsFunctionFnOnceTupleU8Bool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.block_device.pass.Pass.skips.closure.Insts.CoreOpsFunctionFnOnceTupleU8Bool.call_once; simp_all)
+  | no_sorry (unfold hardware.block_device.pass.Pass.skips.closure.Insts.CoreOpsFunctionFnOnceTupleU8Bool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.block_device.pass.Pass.skips.closure.Insts.CoreOpsFunctionFnOnceTupleU8Bool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.block_device.pass.Pass.skips.closure.Insts.CoreOpsFunctionFnOnceTupleU8Bool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.block_device.pass.Pass.skips.closure.Insts.CoreOpsFunctionFnOnceTupleU8Bool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.block_device.pass.Pass.skips.closure.Insts.CoreOpsFunctionFnOnceTupleU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `skips` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
 theorem hardware_block_device_pass_Pass_skips_never_fails (self : hardware.block_device.pass.Pass) (endpoint : Option Std.U8) :
     hardware.block_device.pass.Pass.skips self endpoint ⦃ _ => True ⦄ := by
   first
@@ -76,6 +92,7 @@ theorem hardware_block_device_pass_Pass_refused_never_fails (self : hardware.blo
 
 #print axioms NonosExtraction.ModHardwareBlockDevicePassRefinement.hardware_block_device_pass_Pass_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModHardwareBlockDevicePassRefinement.hardware_block_device_pass_Pass_Insts_CoreDefaultDefault_default_never_fails
+#print axioms NonosExtraction.ModHardwareBlockDevicePassRefinement.hardware_block_device_pass_Pass_skips_closure_Insts_CoreOpsFunctionFnOnceTupleU8Bool_call_once_never_fails
 #print axioms NonosExtraction.ModHardwareBlockDevicePassRefinement.hardware_block_device_pass_Pass_skips_never_fails
 #print axioms NonosExtraction.ModHardwareBlockDevicePassRefinement.hardware_block_device_pass_Pass_refused_never_fails
 end NonosExtraction.ModHardwareBlockDevicePassRefinement

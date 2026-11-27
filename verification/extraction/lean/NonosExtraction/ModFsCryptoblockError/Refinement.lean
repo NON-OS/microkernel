@@ -28,6 +28,21 @@ theorem fs_cryptoblock_error_CryptoBlockError_Insts_CoreCloneClone_clone_never_f
 /-- `eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
+theorem fs_cryptoblock_error_CryptoBlockError_Insts_CoreCmpPartialEqCryptoBlockError_eq_never_fails (self : fs.cryptoblock.error.CryptoBlockError) (other : fs.cryptoblock.error.CryptoBlockError) :
+    fs.cryptoblock.error.CryptoBlockError.Insts.CoreCmpPartialEqCryptoBlockError.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold fs.cryptoblock.error.CryptoBlockError.Insts.CoreCmpPartialEqCryptoBlockError.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [fs.cryptoblock.error.CryptoBlockError.Insts.CoreCmpPartialEqCryptoBlockError.eq, lift])
+  | no_sorry (unfold fs.cryptoblock.error.CryptoBlockError.Insts.CoreCmpPartialEqCryptoBlockError.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold fs.cryptoblock.error.CryptoBlockError.Insts.CoreCmpPartialEqCryptoBlockError.eq; simp_all)
+  | no_sorry (unfold fs.cryptoblock.error.CryptoBlockError.Insts.CoreCmpPartialEqCryptoBlockError.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold fs.cryptoblock.error.CryptoBlockError.Insts.CoreCmpPartialEqCryptoBlockError.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold fs.cryptoblock.error.CryptoBlockError.Insts.CoreCmpPartialEqCryptoBlockError.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
 theorem fs_cryptoblock_error_CryptoBlockError_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : fs.cryptoblock.error.CryptoBlockError) :
     fs.cryptoblock.error.CryptoBlockError.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
   first
@@ -41,5 +56,6 @@ theorem fs_cryptoblock_error_CryptoBlockError_Insts_CoreCmpEq_assert_fields_are_
   | no_sorry (unfold fs.cryptoblock.error.CryptoBlockError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModFsCryptoblockErrorRefinement.fs_cryptoblock_error_CryptoBlockError_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModFsCryptoblockErrorRefinement.fs_cryptoblock_error_CryptoBlockError_Insts_CoreCmpPartialEqCryptoBlockError_eq_never_fails
 #print axioms NonosExtraction.ModFsCryptoblockErrorRefinement.fs_cryptoblock_error_CryptoBlockError_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 end NonosExtraction.ModFsCryptoblockErrorRefinement

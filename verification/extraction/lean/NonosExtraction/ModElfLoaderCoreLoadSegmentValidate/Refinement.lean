@@ -42,6 +42,74 @@ theorem elf_types_program_permissions_ProgramHeader_is_executable_never_fails (s
   | no_sorry (unfold elf.types.program.permissions.ProgramHeader.is_executable; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold elf.types.program.permissions.ProgramHeader.is_executable; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem elf_loader_core_load_segment_validate_input_fields_closure_3_Insts_CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError_call_once_never_fails (c : elf.loader.core.load_segment.validate.input_fields.closure_3) (tupled_args : core.num.error.TryFromIntError) :
+    elf.loader.core.load_segment.validate.input_fields.closure_3.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_3.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [elf.loader.core.load_segment.validate.input_fields.closure_3.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once, lift])
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_3.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_3.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; simp_all)
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_3.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_3.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_3.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_3.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem elf_loader_core_load_segment_validate_input_fields_closure_2_Insts_CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError_call_once_never_fails (c : elf.loader.core.load_segment.validate.input_fields.closure_2) (tupled_args : core.num.error.TryFromIntError) :
+    elf.loader.core.load_segment.validate.input_fields.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [elf.loader.core.load_segment.validate.input_fields.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once, lift])
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; simp_all)
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem elf_loader_core_load_segment_validate_input_fields_closure_1_Insts_CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError_call_once_never_fails (c : elf.loader.core.load_segment.validate.input_fields.closure_1) (tupled_args : core.num.error.TryFromIntError) :
+    elf.loader.core.load_segment.validate.input_fields.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [elf.loader.core.load_segment.validate.input_fields.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once, lift])
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; simp_all)
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem elf_loader_core_load_segment_validate_input_fields_closure_Insts_CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError_call_once_never_fails (c : elf.loader.core.load_segment.validate.input_fields.closure) (tupled_args : core.num.error.TryFromIntError) :
+    elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once, lift])
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; simp_all)
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModElfLoaderCoreLoadSegmentValidateRefinement.elf_types_program_permissions_ProgramHeader_is_writable_never_fails
 #print axioms NonosExtraction.ModElfLoaderCoreLoadSegmentValidateRefinement.elf_types_program_permissions_ProgramHeader_is_executable_never_fails
+#print axioms NonosExtraction.ModElfLoaderCoreLoadSegmentValidateRefinement.elf_loader_core_load_segment_validate_input_fields_closure_3_Insts_CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError_call_once_never_fails
+#print axioms NonosExtraction.ModElfLoaderCoreLoadSegmentValidateRefinement.elf_loader_core_load_segment_validate_input_fields_closure_2_Insts_CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError_call_once_never_fails
+#print axioms NonosExtraction.ModElfLoaderCoreLoadSegmentValidateRefinement.elf_loader_core_load_segment_validate_input_fields_closure_1_Insts_CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError_call_once_never_fails
+#print axioms NonosExtraction.ModElfLoaderCoreLoadSegmentValidateRefinement.elf_loader_core_load_segment_validate_input_fields_closure_Insts_CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError_call_once_never_fails
 end NonosExtraction.ModElfLoaderCoreLoadSegmentValidateRefinement

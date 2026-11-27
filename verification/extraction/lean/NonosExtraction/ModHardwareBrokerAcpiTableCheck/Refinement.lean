@@ -26,5 +26,39 @@ theorem hardware_broker_acpi_table_check_TableError_Insts_CoreCloneClone_clone_n
   | no_sorry (unfold hardware.broker.acpi.table_check.TableError.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.broker.acpi.table_check.TableError.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.acpi.table_check.verify.closure.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8.call_mut, hardware.broker.acpi.table_check.verify.closure.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_acpi_table_check_TableError_Insts_CoreCmpPartialEqTableError_eq_never_fails (self : hardware.broker.acpi.table_check.TableError) (other : hardware.broker.acpi.table_check.TableError) :
+    hardware.broker.acpi.table_check.TableError.Insts.CoreCmpPartialEqTableError.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.acpi.table_check.TableError.Insts.CoreCmpPartialEqTableError.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.acpi.table_check.TableError.Insts.CoreCmpPartialEqTableError.eq, lift])
+  | no_sorry (unfold hardware.broker.acpi.table_check.TableError.Insts.CoreCmpPartialEqTableError.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.acpi.table_check.TableError.Insts.CoreCmpPartialEqTableError.eq; simp_all)
+  | no_sorry (unfold hardware.broker.acpi.table_check.TableError.Insts.CoreCmpPartialEqTableError.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.acpi.table_check.TableError.Insts.CoreCmpPartialEqTableError.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.acpi.table_check.TableError.Insts.CoreCmpPartialEqTableError.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.acpi.table_check.TableError.Insts.CoreCmpPartialEqTableError.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.acpi.table_check.verify.closure.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8.call_mut, hardware.broker.acpi.table_check.verify.closure.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_acpi_table_check_TableError_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : hardware.broker.acpi.table_check.TableError) :
+    hardware.broker.acpi.table_check.TableError.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.acpi.table_check.TableError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.acpi.table_check.TableError.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold hardware.broker.acpi.table_check.TableError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.acpi.table_check.TableError.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold hardware.broker.acpi.table_check.TableError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.acpi.table_check.TableError.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.acpi.table_check.TableError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.acpi.table_check.TableError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.acpi.table_check.verify.closure.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8.call_mut, hardware.broker.acpi.table_check.verify.closure.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModHardwareBrokerAcpiTableCheckRefinement.hardware_broker_acpi_table_check_TableError_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerAcpiTableCheckRefinement.hardware_broker_acpi_table_check_TableError_Insts_CoreCmpPartialEqTableError_eq_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerAcpiTableCheckRefinement.hardware_broker_acpi_table_check_TableError_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 end NonosExtraction.ModHardwareBrokerAcpiTableCheckRefinement

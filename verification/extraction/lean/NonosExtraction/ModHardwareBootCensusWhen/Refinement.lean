@@ -74,8 +74,42 @@ theorem hardware_boot_census_when_say_now_never_fails (l : hardware.boot_census.
   | no_sorry (unfold hardware.boot_census.when.say_now; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold hardware.boot_census.when.say_now; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut, hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_mut` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_boot_census_when_whole_lines_closure_Insts_CoreOpsFunctionFnMutTupleSharedU8Bool_call_mut_never_fails (c : hardware.boot_census.when.whole_lines.closure) (tupled_args : Std.U8) :
+    hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut, lift])
+  | no_sorry (unfold hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; simp_all)
+  | no_sorry (unfold hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut, hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_boot_census_when_whole_lines_closure_Insts_CoreOpsFunctionFnOnceTupleSharedU8Bool_call_once_never_fails (c : hardware.boot_census.when.whole_lines.closure) (i : Std.U8) :
+    hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once c i ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once, lift])
+  | no_sorry (unfold hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; simp_all)
+  | no_sorry (unfold hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut, hardware.boot_census.when.whole_lines.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModHardwareBootCensusWhenRefinement.hardware_boot_census_when_Look_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusWhenRefinement.hardware_boot_census_when_Look_Insts_CoreCmpPartialEqLook_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusWhenRefinement.hardware_boot_census_when_Look_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBootCensusWhenRefinement.hardware_boot_census_when_say_now_never_fails
+#print axioms NonosExtraction.ModHardwareBootCensusWhenRefinement.hardware_boot_census_when_whole_lines_closure_Insts_CoreOpsFunctionFnMutTupleSharedU8Bool_call_mut_never_fails
+#print axioms NonosExtraction.ModHardwareBootCensusWhenRefinement.hardware_boot_census_when_whole_lines_closure_Insts_CoreOpsFunctionFnOnceTupleSharedU8Bool_call_once_never_fails
 end NonosExtraction.ModHardwareBootCensusWhenRefinement

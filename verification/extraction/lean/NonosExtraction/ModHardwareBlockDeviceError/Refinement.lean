@@ -25,5 +25,37 @@ theorem hardware_block_device_error_BlockDeviceError_Insts_CoreCloneClone_clone_
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.block_device.error.BlockDeviceError.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_block_device_error_BlockDeviceError_Insts_CoreCmpPartialEqBlockDeviceError_eq_never_fails (self : hardware.block_device.error.BlockDeviceError) (other : hardware.block_device.error.BlockDeviceError) :
+    hardware.block_device.error.BlockDeviceError.Insts.CoreCmpPartialEqBlockDeviceError.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.block_device.error.BlockDeviceError.Insts.CoreCmpPartialEqBlockDeviceError.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.block_device.error.BlockDeviceError.Insts.CoreCmpPartialEqBlockDeviceError.eq, lift])
+  | no_sorry (unfold hardware.block_device.error.BlockDeviceError.Insts.CoreCmpPartialEqBlockDeviceError.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.block_device.error.BlockDeviceError.Insts.CoreCmpPartialEqBlockDeviceError.eq; simp_all)
+  | no_sorry (unfold hardware.block_device.error.BlockDeviceError.Insts.CoreCmpPartialEqBlockDeviceError.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.block_device.error.BlockDeviceError.Insts.CoreCmpPartialEqBlockDeviceError.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.block_device.error.BlockDeviceError.Insts.CoreCmpPartialEqBlockDeviceError.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_block_device_error_BlockDeviceError_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : hardware.block_device.error.BlockDeviceError) :
+    hardware.block_device.error.BlockDeviceError.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.block_device.error.BlockDeviceError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.block_device.error.BlockDeviceError.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold hardware.block_device.error.BlockDeviceError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.block_device.error.BlockDeviceError.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold hardware.block_device.error.BlockDeviceError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.block_device.error.BlockDeviceError.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.block_device.error.BlockDeviceError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModHardwareBlockDeviceErrorRefinement.hardware_block_device_error_BlockDeviceError_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModHardwareBlockDeviceErrorRefinement.hardware_block_device_error_BlockDeviceError_Insts_CoreCmpPartialEqBlockDeviceError_eq_never_fails
+#print axioms NonosExtraction.ModHardwareBlockDeviceErrorRefinement.hardware_block_device_error_BlockDeviceError_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 end NonosExtraction.ModHardwareBlockDeviceErrorRefinement
