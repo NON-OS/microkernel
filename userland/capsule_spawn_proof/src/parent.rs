@@ -85,6 +85,9 @@ pub fn run() {
     report("socket2 datagrams and timeouts", socket2_datagrams());
     tcp_stream_intact();
     tcp_across_threads();
+    if let Some(r) = super::tls::run() {
+        report("tls handshake", r);
+    }
     println!("NONOS SPAWN PROOF DONE");
     std_tests();
 }

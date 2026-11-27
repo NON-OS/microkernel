@@ -1,0 +1,8 @@
+# C compiled for the capsule (ring's, for the TLS check) is built without a
+# stack protector. The build host's cc enables one by default (a distro gcc,
+# or nixpkgs' hardening wrapper), and its code reads the canary at %fs:0x28,
+# where glibc keeps it on Linux. NONOS's thread block keeps nothing there,
+# and no NONOS library defines __stack_chk_fail. Only the capsule triple's C
+# is affected; host build scripts keep the host's flags.
+[env]
+CFLAGS_x86_64_nonos_user = "-fno-stack-protector"

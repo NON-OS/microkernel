@@ -30,6 +30,7 @@ mod small_read;
 mod split;
 mod stderr_ends;
 mod stdin_relay;
+mod tls;
 
 fn main() {
     let mode = std::env::args().nth(1);
