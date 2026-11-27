@@ -58,7 +58,41 @@ theorem arch_x86_64_iommu_unit_enable_release_Released_Insts_CoreCloneClone_clon
   | no_sorry (unfold arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.iommu.unit.enable.release.release_from_firmware.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut, arch.x86_64.iommu.unit.enable.release.release_from_firmware.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once, arch.x86_64.iommu.unit.enable.release.release_protected_regions.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut, arch.x86_64.iommu.unit.enable.release.release_protected_regions.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_iommu_unit_enable_release_Released_Insts_CoreCmpPartialEqReleased_eq_never_fails (self : arch.x86_64.iommu.unit.enable.release.Released) (other : arch.x86_64.iommu.unit.enable.release.Released) :
+    arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpPartialEqReleased.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpPartialEqReleased.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpPartialEqReleased.eq, lift])
+  | no_sorry (unfold arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpPartialEqReleased.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpPartialEqReleased.eq; simp_all)
+  | no_sorry (unfold arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpPartialEqReleased.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpPartialEqReleased.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpPartialEqReleased.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpPartialEqReleased.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.iommu.unit.enable.release.release_from_firmware.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut, arch.x86_64.iommu.unit.enable.release.release_from_firmware.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once, arch.x86_64.iommu.unit.enable.release.release_protected_regions.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut, arch.x86_64.iommu.unit.enable.release.release_protected_regions.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_iommu_unit_enable_release_Released_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : arch.x86_64.iommu.unit.enable.release.Released) :
+    arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.iommu.unit.enable.release.release_from_firmware.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut, arch.x86_64.iommu.unit.enable.release.release_from_firmware.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once, arch.x86_64.iommu.unit.enable.release.release_protected_regions.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut, arch.x86_64.iommu.unit.enable.release.release_protected_regions.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModArchX8664IommuUnitEnableReleaseRefinement.arch_x86_64_iommu_regs_cap_behaviour_has_protected_regions_never_fails
 #print axioms NonosExtraction.ModArchX8664IommuUnitEnableReleaseRefinement.arch_x86_64_iommu_regs_offsets_global_gcmd_without_te_never_fails
 #print axioms NonosExtraction.ModArchX8664IommuUnitEnableReleaseRefinement.arch_x86_64_iommu_unit_enable_release_Released_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModArchX8664IommuUnitEnableReleaseRefinement.arch_x86_64_iommu_unit_enable_release_Released_Insts_CoreCmpPartialEqReleased_eq_never_fails
+#print axioms NonosExtraction.ModArchX8664IommuUnitEnableReleaseRefinement.arch_x86_64_iommu_unit_enable_release_Released_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 end NonosExtraction.ModArchX8664IommuUnitEnableReleaseRefinement

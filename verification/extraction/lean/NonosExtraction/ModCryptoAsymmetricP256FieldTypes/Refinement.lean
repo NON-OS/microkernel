@@ -25,5 +25,21 @@ theorem crypto_asymmetric_p256_field_types_FieldElement_Insts_CoreCloneClone_clo
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem crypto_asymmetric_p256_field_types_FieldElement_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : crypto.asymmetric.p256.field.types.FieldElement) :
+    crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold crypto.asymmetric.p256.field.types.FieldElement.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModCryptoAsymmetricP256FieldTypesRefinement.crypto_asymmetric_p256_field_types_FieldElement_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModCryptoAsymmetricP256FieldTypesRefinement.crypto_asymmetric_p256_field_types_FieldElement_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 end NonosExtraction.ModCryptoAsymmetricP256FieldTypesRefinement

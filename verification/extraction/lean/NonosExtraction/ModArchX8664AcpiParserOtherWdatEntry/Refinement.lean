@@ -13,6 +13,21 @@ namespace NonosExtraction.ModArchX8664AcpiParserOtherWdatEntryRefinement
 /-- `eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
+theorem arch_x86_64_acpi_parser_other_wdat_decode_Kind_Insts_CoreCmpPartialEqKind_eq_never_fails (self : arch.x86_64.acpi.parser.other.wdat_decode.Kind) (other : arch.x86_64.acpi.parser.other.wdat_decode.Kind) :
+    arch.x86_64.acpi.parser.other.wdat_decode.Kind.Insts.CoreCmpPartialEqKind.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Kind.Insts.CoreCmpPartialEqKind.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.parser.other.wdat_decode.Kind.Insts.CoreCmpPartialEqKind.eq, lift])
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Kind.Insts.CoreCmpPartialEqKind.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Kind.Insts.CoreCmpPartialEqKind.eq; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Kind.Insts.CoreCmpPartialEqKind.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Kind.Insts.CoreCmpPartialEqKind.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Kind.Insts.CoreCmpPartialEqKind.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
 theorem arch_x86_64_acpi_parser_other_wdat_decode_Reg_Insts_CoreCmpPartialEqReg_eq_never_fails (self : arch.x86_64.acpi.parser.other.wdat_decode.Reg) (other : arch.x86_64.acpi.parser.other.wdat_decode.Reg) :
     arch.x86_64.acpi.parser.other.wdat_decode.Reg.Insts.CoreCmpPartialEqReg.eq self other ⦃ _ => True ⦄ := by
   first
@@ -25,5 +40,54 @@ theorem arch_x86_64_acpi_parser_other_wdat_decode_Reg_Insts_CoreCmpPartialEqReg_
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Reg.Insts.CoreCmpPartialEqReg.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `clone` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_parser_other_wdat_decode_Instruction_Insts_CoreCloneClone_clone_never_fails (self : arch.x86_64.acpi.parser.other.wdat_decode.Instruction) :
+    arch.x86_64.acpi.parser.other.wdat_decode.Instruction.Insts.CoreCloneClone.clone self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Instruction.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.parser.other.wdat_decode.Instruction.Insts.CoreCloneClone.clone, lift])
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Instruction.Insts.CoreCloneClone.clone; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Instruction.Insts.CoreCloneClone.clone; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Instruction.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Instruction.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Instruction.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_parser_other_wdat_decode_Instruction_Insts_CoreCmpPartialEqInstruction_eq_never_fails (self : arch.x86_64.acpi.parser.other.wdat_decode.Instruction) (other : arch.x86_64.acpi.parser.other.wdat_decode.Instruction) :
+    arch.x86_64.acpi.parser.other.wdat_decode.Instruction.Insts.CoreCmpPartialEqInstruction.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Instruction.Insts.CoreCmpPartialEqInstruction.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.parser.other.wdat_decode.Instruction.Insts.CoreCmpPartialEqInstruction.eq, lift])
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Instruction.Insts.CoreCmpPartialEqInstruction.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Instruction.Insts.CoreCmpPartialEqInstruction.eq; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Instruction.Insts.CoreCmpPartialEqInstruction.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Instruction.Insts.CoreCmpPartialEqInstruction.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_decode.Instruction.Insts.CoreCmpPartialEqInstruction.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_parser_other_wdat_entry_Wdat_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : arch.x86_64.acpi.parser.other.wdat_entry.Wdat) :
+    arch.x86_64.acpi.parser.other.wdat_entry.Wdat.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_entry.Wdat.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.parser.other.wdat_entry.Wdat.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_entry.Wdat.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_entry.Wdat.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_entry.Wdat.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_entry.Wdat.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.wdat_entry.Wdat.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+#print axioms NonosExtraction.ModArchX8664AcpiParserOtherWdatEntryRefinement.arch_x86_64_acpi_parser_other_wdat_decode_Kind_Insts_CoreCmpPartialEqKind_eq_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiParserOtherWdatEntryRefinement.arch_x86_64_acpi_parser_other_wdat_decode_Reg_Insts_CoreCmpPartialEqReg_eq_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiParserOtherWdatEntryRefinement.arch_x86_64_acpi_parser_other_wdat_decode_Instruction_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiParserOtherWdatEntryRefinement.arch_x86_64_acpi_parser_other_wdat_decode_Instruction_Insts_CoreCmpPartialEqInstruction_eq_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiParserOtherWdatEntryRefinement.arch_x86_64_acpi_parser_other_wdat_entry_Wdat_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 end NonosExtraction.ModArchX8664AcpiParserOtherWdatEntryRefinement

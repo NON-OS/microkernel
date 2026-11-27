@@ -58,7 +58,41 @@ theorem arch_x86_64_iommu_own_id_Hop_Insts_CoreCmpEq_assert_fields_are_eq_never_
   | no_sorry (unfold arch.x86_64.iommu.own_id.Hop.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold arch.x86_64.iommu.own_id.Hop.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.iommu.own_id.own_requester_id.closure.Insts.CoreOpsFunctionFnMutTupleSharedSliceHopBool.call_mut, arch.x86_64.iommu.own_id.own_requester_id.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceHopBool.call_once, arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnMutTupleSharedHopBool.call_mut, arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnOnceTupleSharedHopBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_mut` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_iommu_own_id_own_requester_id_closure_closure_Insts_CoreOpsFunctionFnMutTupleSharedHopBool_call_mut_never_fails (c : arch.x86_64.iommu.own_id.own_requester_id.closure.closure) (tupled_args : arch.x86_64.iommu.own_id.Hop) :
+    arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnMutTupleSharedHopBool.call_mut c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnMutTupleSharedHopBool.call_mut; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnMutTupleSharedHopBool.call_mut, lift])
+  | no_sorry (unfold arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnMutTupleSharedHopBool.call_mut; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnMutTupleSharedHopBool.call_mut; simp_all)
+  | no_sorry (unfold arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnMutTupleSharedHopBool.call_mut; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnMutTupleSharedHopBool.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnMutTupleSharedHopBool.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnMutTupleSharedHopBool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.iommu.own_id.own_requester_id.closure.Insts.CoreOpsFunctionFnMutTupleSharedSliceHopBool.call_mut, arch.x86_64.iommu.own_id.own_requester_id.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceHopBool.call_once, arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnMutTupleSharedHopBool.call_mut, arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnOnceTupleSharedHopBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_iommu_own_id_own_requester_id_closure_closure_Insts_CoreOpsFunctionFnOnceTupleSharedHopBool_call_once_never_fails (c : arch.x86_64.iommu.own_id.own_requester_id.closure.closure) (h : arch.x86_64.iommu.own_id.Hop) :
+    arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnOnceTupleSharedHopBool.call_once c h ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnOnceTupleSharedHopBool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnOnceTupleSharedHopBool.call_once, lift])
+  | no_sorry (unfold arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnOnceTupleSharedHopBool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnOnceTupleSharedHopBool.call_once; simp_all)
+  | no_sorry (unfold arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnOnceTupleSharedHopBool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnOnceTupleSharedHopBool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnOnceTupleSharedHopBool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnOnceTupleSharedHopBool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.iommu.own_id.own_requester_id.closure.Insts.CoreOpsFunctionFnMutTupleSharedSliceHopBool.call_mut, arch.x86_64.iommu.own_id.own_requester_id.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSliceHopBool.call_once, arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnMutTupleSharedHopBool.call_mut, arch.x86_64.iommu.own_id.own_requester_id.closure.closure.Insts.CoreOpsFunctionFnOnceTupleSharedHopBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModArchX8664IommuOwnIdRefinement.arch_x86_64_iommu_own_id_Hop_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModArchX8664IommuOwnIdRefinement.arch_x86_64_iommu_own_id_Hop_Insts_CoreCmpPartialEqHop_eq_never_fails
 #print axioms NonosExtraction.ModArchX8664IommuOwnIdRefinement.arch_x86_64_iommu_own_id_Hop_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModArchX8664IommuOwnIdRefinement.arch_x86_64_iommu_own_id_own_requester_id_closure_closure_Insts_CoreOpsFunctionFnMutTupleSharedHopBool_call_mut_never_fails
+#print axioms NonosExtraction.ModArchX8664IommuOwnIdRefinement.arch_x86_64_iommu_own_id_own_requester_id_closure_closure_Insts_CoreOpsFunctionFnOnceTupleSharedHopBool_call_once_never_fails
 end NonosExtraction.ModArchX8664IommuOwnIdRefinement

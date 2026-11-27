@@ -25,6 +25,51 @@ theorem drivers_pci_config_transport_route_Route_Insts_CoreCloneClone_clone_neve
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold drivers.pci.config.transport.route.Route.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem drivers_pci_config_transport_ecam_window_EcamWindow_Insts_CoreCmpPartialEqEcamWindow_eq_never_fails (self : drivers.pci.config.transport.ecam.window.EcamWindow) (other : drivers.pci.config.transport.ecam.window.EcamWindow) :
+    drivers.pci.config.transport.ecam.window.EcamWindow.Insts.CoreCmpPartialEqEcamWindow.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold drivers.pci.config.transport.ecam.window.EcamWindow.Insts.CoreCmpPartialEqEcamWindow.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [drivers.pci.config.transport.ecam.window.EcamWindow.Insts.CoreCmpPartialEqEcamWindow.eq, lift])
+  | no_sorry (unfold drivers.pci.config.transport.ecam.window.EcamWindow.Insts.CoreCmpPartialEqEcamWindow.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold drivers.pci.config.transport.ecam.window.EcamWindow.Insts.CoreCmpPartialEqEcamWindow.eq; simp_all)
+  | no_sorry (unfold drivers.pci.config.transport.ecam.window.EcamWindow.Insts.CoreCmpPartialEqEcamWindow.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold drivers.pci.config.transport.ecam.window.EcamWindow.Insts.CoreCmpPartialEqEcamWindow.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold drivers.pci.config.transport.ecam.window.EcamWindow.Insts.CoreCmpPartialEqEcamWindow.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem drivers_pci_config_transport_route_Route_Insts_CoreCmpPartialEqRoute_eq_never_fails (self : drivers.pci.config.transport.route.Route) (other : drivers.pci.config.transport.route.Route) :
+    drivers.pci.config.transport.route.Route.Insts.CoreCmpPartialEqRoute.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold drivers.pci.config.transport.route.Route.Insts.CoreCmpPartialEqRoute.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [drivers.pci.config.transport.route.Route.Insts.CoreCmpPartialEqRoute.eq, lift])
+  | no_sorry (unfold drivers.pci.config.transport.route.Route.Insts.CoreCmpPartialEqRoute.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold drivers.pci.config.transport.route.Route.Insts.CoreCmpPartialEqRoute.eq; simp_all)
+  | no_sorry (unfold drivers.pci.config.transport.route.Route.Insts.CoreCmpPartialEqRoute.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold drivers.pci.config.transport.route.Route.Insts.CoreCmpPartialEqRoute.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold drivers.pci.config.transport.route.Route.Insts.CoreCmpPartialEqRoute.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem drivers_pci_config_transport_route_Route_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : drivers.pci.config.transport.route.Route) :
+    drivers.pci.config.transport.route.Route.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold drivers.pci.config.transport.route.Route.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [drivers.pci.config.transport.route.Route.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold drivers.pci.config.transport.route.Route.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold drivers.pci.config.transport.route.Route.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold drivers.pci.config.transport.route.Route.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold drivers.pci.config.transport.route.Route.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold drivers.pci.config.transport.route.Route.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `route` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -41,5 +86,8 @@ theorem drivers_pci_config_transport_route_route_never_fails (window : Option dr
   | no_sorry (unfold drivers.pci.config.transport.route.route; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModDriversPciConfigTransportRouteRefinement.drivers_pci_config_transport_route_Route_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModDriversPciConfigTransportRouteRefinement.drivers_pci_config_transport_ecam_window_EcamWindow_Insts_CoreCmpPartialEqEcamWindow_eq_never_fails
+#print axioms NonosExtraction.ModDriversPciConfigTransportRouteRefinement.drivers_pci_config_transport_route_Route_Insts_CoreCmpPartialEqRoute_eq_never_fails
+#print axioms NonosExtraction.ModDriversPciConfigTransportRouteRefinement.drivers_pci_config_transport_route_Route_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModDriversPciConfigTransportRouteRefinement.drivers_pci_config_transport_route_route_never_fails
 end NonosExtraction.ModDriversPciConfigTransportRouteRefinement

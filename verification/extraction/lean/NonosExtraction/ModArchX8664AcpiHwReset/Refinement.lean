@@ -69,6 +69,22 @@ theorem arch_x86_64_acpi_hw_gas_Gas_access_bits_loop2_never_fails (i : Std.U64) 
   | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.access_bits_loop2; apply loop.spec_decr_nat (fun (j : Std.U8) => (2 ^ 128 - j.val)) (fun _ => True); (case hInv => trivial); (case hBody => intro j _; unfold arch.x86_64.acpi.hw.gas.Gas.access_bits_loop2.body; (try simp only [global_simps, lift, core.option.OptionShared0T.copied, core.option.Option.Insts.CoreCmpPartialEqOption.eq, bind_tc_ok]); step* <;> (try split) <;> (try simp_all) <;> (try step*) <;> first | scalar_tac | simp_all | omega))
   | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.access_bits_loop2; apply loop.spec_decr_nat (fun (j : Std.U8) => j.val) (fun _ => True); (case hInv => trivial); (case hBody => intro j _; unfold arch.x86_64.acpi.hw.gas.Gas.access_bits_loop2.body; (try simp only [global_simps, lift, core.option.OptionShared0T.copied, core.option.Option.Insts.CoreCmpPartialEqOption.eq, bind_tc_ok]); step* <;> (try split) <;> (try simp_all) <;> (try step*) <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_hw_gas_Gas_is_accessible_closure_Insts_CoreOpsFunctionFnOnceTupleU64Bool_call_once_never_fails (c : arch.x86_64.acpi.hw.gas.Gas.is_accessible.closure) (tupled_args : Std.U64) :
+    arch.x86_64.acpi.hw.gas.Gas.is_accessible.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.is_accessible.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.hw.gas.Gas.is_accessible.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once, lift])
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.is_accessible.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.is_accessible.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.is_accessible.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.is_accessible.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.is_accessible.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.acpi.hw.gas.Gas.is_accessible.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.hw.gas.Gas.is_accessible.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 /-- `pci_reset_target` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -90,5 +106,6 @@ theorem arch_x86_64_acpi_hw_reset_pci_reset_target_never_fails (address : Std.U6
 #print axioms NonosExtraction.ModArchX8664AcpiHwResetRefinement.arch_x86_64_acpi_hw_gas_Gas_access_bits_loop0_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiHwResetRefinement.arch_x86_64_acpi_hw_gas_Gas_access_bits_loop1_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiHwResetRefinement.arch_x86_64_acpi_hw_gas_Gas_access_bits_loop2_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiHwResetRefinement.arch_x86_64_acpi_hw_gas_Gas_is_accessible_closure_Insts_CoreOpsFunctionFnOnceTupleU64Bool_call_once_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiHwResetRefinement.arch_x86_64_acpi_hw_reset_pci_reset_target_never_fails
 end NonosExtraction.ModArchX8664AcpiHwResetRefinement

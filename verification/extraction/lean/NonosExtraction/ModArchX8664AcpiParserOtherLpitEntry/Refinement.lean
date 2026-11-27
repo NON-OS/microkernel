@@ -26,5 +26,90 @@ theorem arch_x86_64_acpi_parser_other_lpit_entry_Counter_Insts_CoreCloneClone_cl
   | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.other.lpit_decode.native.closure.Insts.CoreOpsFunctionFnOnceTupleCounter.call_once, arch.x86_64.acpi.parser.other.lpit_entry.states.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_parser_other_lpit_entry_Counter_Insts_CoreCmpPartialEqCounter_eq_never_fails (self : arch.x86_64.acpi.parser.other.lpit_entry.Counter) (other : arch.x86_64.acpi.parser.other.lpit_entry.Counter) :
+    arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpPartialEqCounter.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpPartialEqCounter.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpPartialEqCounter.eq, lift])
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpPartialEqCounter.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpPartialEqCounter.eq; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpPartialEqCounter.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpPartialEqCounter.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpPartialEqCounter.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpPartialEqCounter.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.other.lpit_decode.native.closure.Insts.CoreOpsFunctionFnOnceTupleCounter.call_once, arch.x86_64.acpi.parser.other.lpit_entry.states.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_parser_other_lpit_entry_Counter_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : arch.x86_64.acpi.parser.other.lpit_entry.Counter) :
+    arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.Counter.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.other.lpit_decode.native.closure.Insts.CoreOpsFunctionFnOnceTupleCounter.call_once, arch.x86_64.acpi.parser.other.lpit_entry.states.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `clone` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_parser_other_lpit_entry_LpiState_Insts_CoreCloneClone_clone_never_fails (self : arch.x86_64.acpi.parser.other.lpit_entry.LpiState) :
+    arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCloneClone.clone self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCloneClone.clone, lift])
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCloneClone.clone; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCloneClone.clone; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.other.lpit_decode.native.closure.Insts.CoreOpsFunctionFnOnceTupleCounter.call_once, arch.x86_64.acpi.parser.other.lpit_entry.states.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_parser_other_lpit_entry_LpiState_Insts_CoreCmpPartialEqLpiState_eq_never_fails (self : arch.x86_64.acpi.parser.other.lpit_entry.LpiState) (other : arch.x86_64.acpi.parser.other.lpit_entry.LpiState) :
+    arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpPartialEqLpiState.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpPartialEqLpiState.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpPartialEqLpiState.eq, lift])
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpPartialEqLpiState.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpPartialEqLpiState.eq; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpPartialEqLpiState.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpPartialEqLpiState.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpPartialEqLpiState.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpPartialEqLpiState.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.other.lpit_decode.native.closure.Insts.CoreOpsFunctionFnOnceTupleCounter.call_once, arch.x86_64.acpi.parser.other.lpit_entry.states.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_parser_other_lpit_entry_LpiState_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : arch.x86_64.acpi.parser.other.lpit_entry.LpiState) :
+    arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.lpit_entry.LpiState.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.other.lpit_decode.native.closure.Insts.CoreOpsFunctionFnOnceTupleCounter.call_once, arch.x86_64.acpi.parser.other.lpit_entry.states.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModArchX8664AcpiParserOtherLpitEntryRefinement.arch_x86_64_acpi_parser_other_lpit_entry_Counter_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiParserOtherLpitEntryRefinement.arch_x86_64_acpi_parser_other_lpit_entry_Counter_Insts_CoreCmpPartialEqCounter_eq_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiParserOtherLpitEntryRefinement.arch_x86_64_acpi_parser_other_lpit_entry_Counter_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiParserOtherLpitEntryRefinement.arch_x86_64_acpi_parser_other_lpit_entry_LpiState_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiParserOtherLpitEntryRefinement.arch_x86_64_acpi_parser_other_lpit_entry_LpiState_Insts_CoreCmpPartialEqLpiState_eq_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiParserOtherLpitEntryRefinement.arch_x86_64_acpi_parser_other_lpit_entry_LpiState_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 end NonosExtraction.ModArchX8664AcpiParserOtherLpitEntryRefinement

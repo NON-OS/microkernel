@@ -26,6 +26,38 @@ theorem drivers_pci_vmd_domain_bus_cfg_offset_never_fails (bus_start : Std.U8) (
   | no_sorry (unfold drivers.pci.vmd.domain.bus.cfg_offset; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold drivers.pci.vmd.domain.bus.cfg_offset; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedVmdDomainBool.call_mut, drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedVmdDomainBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_mut` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem drivers_pci_vmd_registry_find_closure_Insts_CoreOpsFunctionFnMutTupleSharedSharedVmdDomainBool_call_mut_never_fails (c : drivers.pci.vmd.registry.find.closure) (tupled_args : drivers.pci.vmd.registry.VmdDomain) :
+    drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedVmdDomainBool.call_mut c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedVmdDomainBool.call_mut; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedVmdDomainBool.call_mut, lift])
+  | no_sorry (unfold drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedVmdDomainBool.call_mut; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedVmdDomainBool.call_mut; simp_all)
+  | no_sorry (unfold drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedVmdDomainBool.call_mut; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedVmdDomainBool.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedVmdDomainBool.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedVmdDomainBool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedVmdDomainBool.call_mut, drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedVmdDomainBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem drivers_pci_vmd_registry_find_closure_Insts_CoreOpsFunctionFnOnceTupleSharedSharedVmdDomainBool_call_once_never_fails (c : drivers.pci.vmd.registry.find.closure) (vd : drivers.pci.vmd.registry.VmdDomain) :
+    drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedVmdDomainBool.call_once c vd ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedVmdDomainBool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedVmdDomainBool.call_once, lift])
+  | no_sorry (unfold drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedVmdDomainBool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedVmdDomainBool.call_once; simp_all)
+  | no_sorry (unfold drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedVmdDomainBool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedVmdDomainBool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedVmdDomainBool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedVmdDomainBool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedVmdDomainBool.call_mut, drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedVmdDomainBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 /-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -43,5 +75,7 @@ theorem drivers_pci_vmd_registry_VmdDomain_Insts_CoreCloneClone_clone_never_fail
   | no_sorry (unfold drivers.pci.vmd.registry.VmdDomain.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedVmdDomainBool.call_mut, drivers.pci.vmd.registry.find.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedVmdDomainBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModDriversPciVmdConfigRefinement.drivers_pci_vmd_domain_bus_cfg_offset_never_fails
+#print axioms NonosExtraction.ModDriversPciVmdConfigRefinement.drivers_pci_vmd_registry_find_closure_Insts_CoreOpsFunctionFnMutTupleSharedSharedVmdDomainBool_call_mut_never_fails
+#print axioms NonosExtraction.ModDriversPciVmdConfigRefinement.drivers_pci_vmd_registry_find_closure_Insts_CoreOpsFunctionFnOnceTupleSharedSharedVmdDomainBool_call_once_never_fails
 #print axioms NonosExtraction.ModDriversPciVmdConfigRefinement.drivers_pci_vmd_registry_VmdDomain_Insts_CoreCloneClone_clone_never_fails
 end NonosExtraction.ModDriversPciVmdConfigRefinement

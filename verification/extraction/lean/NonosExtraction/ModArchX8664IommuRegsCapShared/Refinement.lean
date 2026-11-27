@@ -42,6 +42,40 @@ theorem arch_x86_64_iommu_regs_cap_limits_domain_count_never_fails (cap : Std.U6
   | no_sorry (unfold arch.x86_64.iommu.regs.cap.limits.domain_count; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold arch.x86_64.iommu.regs.cap.limits.domain_count; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.iommu.regs.cap.shared.all_support.closure.Insts.CoreOpsFunctionFnMutPairU64SharedU64U64.call_mut, arch.x86_64.iommu.regs.cap.shared.all_support.closure.Insts.CoreOpsFunctionFnOncePairU64SharedU64U64.call_once, arch.x86_64.iommu.regs.cap.shared.shared_address_width.closure.Insts.CoreOpsFunctionFnMutTupleSharedU64U8.call_mut, arch.x86_64.iommu.regs.cap.shared.shared_address_width.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64U8.call_once, arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnMutTupleSharedU64U32.call_mut, arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64U32.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_mut` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_iommu_regs_cap_shared_shared_domain_count_closure_Insts_CoreOpsFunctionFnMutTupleSharedU64U32_call_mut_never_fails (c : arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure) (tupled_args : Std.U64) :
+    arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnMutTupleSharedU64U32.call_mut c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnMutTupleSharedU64U32.call_mut; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnMutTupleSharedU64U32.call_mut, lift])
+  | no_sorry (unfold arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnMutTupleSharedU64U32.call_mut; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnMutTupleSharedU64U32.call_mut; simp_all)
+  | no_sorry (unfold arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnMutTupleSharedU64U32.call_mut; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnMutTupleSharedU64U32.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnMutTupleSharedU64U32.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnMutTupleSharedU64U32.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.iommu.regs.cap.shared.all_support.closure.Insts.CoreOpsFunctionFnMutPairU64SharedU64U64.call_mut, arch.x86_64.iommu.regs.cap.shared.all_support.closure.Insts.CoreOpsFunctionFnOncePairU64SharedU64U64.call_once, arch.x86_64.iommu.regs.cap.shared.shared_address_width.closure.Insts.CoreOpsFunctionFnMutTupleSharedU64U8.call_mut, arch.x86_64.iommu.regs.cap.shared.shared_address_width.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64U8.call_once, arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnMutTupleSharedU64U32.call_mut, arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64U32.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_iommu_regs_cap_shared_shared_domain_count_closure_Insts_CoreOpsFunctionFnOnceTupleSharedU64U32_call_once_never_fails (c : arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure) (i : Std.U64) :
+    arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64U32.call_once c i ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64U32.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64U32.call_once, lift])
+  | no_sorry (unfold arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64U32.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64U32.call_once; simp_all)
+  | no_sorry (unfold arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64U32.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64U32.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64U32.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64U32.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.iommu.regs.cap.shared.all_support.closure.Insts.CoreOpsFunctionFnMutPairU64SharedU64U64.call_mut, arch.x86_64.iommu.regs.cap.shared.all_support.closure.Insts.CoreOpsFunctionFnOncePairU64SharedU64U64.call_once, arch.x86_64.iommu.regs.cap.shared.shared_address_width.closure.Insts.CoreOpsFunctionFnMutTupleSharedU64U8.call_mut, arch.x86_64.iommu.regs.cap.shared.shared_address_width.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64U8.call_once, arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnMutTupleSharedU64U32.call_mut, arch.x86_64.iommu.regs.cap.shared.shared_domain_count.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64U32.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModArchX8664IommuRegsCapSharedRefinement.arch_x86_64_iommu_regs_cap_agaw_preferred_levels_never_fails
 #print axioms NonosExtraction.ModArchX8664IommuRegsCapSharedRefinement.arch_x86_64_iommu_regs_cap_limits_domain_count_never_fails
+#print axioms NonosExtraction.ModArchX8664IommuRegsCapSharedRefinement.arch_x86_64_iommu_regs_cap_shared_shared_domain_count_closure_Insts_CoreOpsFunctionFnMutTupleSharedU64U32_call_mut_never_fails
+#print axioms NonosExtraction.ModArchX8664IommuRegsCapSharedRefinement.arch_x86_64_iommu_regs_cap_shared_shared_domain_count_closure_Insts_CoreOpsFunctionFnOnceTupleSharedU64U32_call_once_never_fails
 end NonosExtraction.ModArchX8664IommuRegsCapSharedRefinement

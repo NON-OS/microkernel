@@ -74,6 +74,38 @@ theorem arch_x86_64_acpi_parser_madt_entries_CpuContext_Insts_CoreCloneClone_clo
   | no_sorry (unfold arch.x86_64.acpi.parser.madt.entries.CpuContext.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold arch.x86_64.acpi.parser.madt.entries.CpuContext.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnMutTupleSharedProcessorInfoBool.call_mut, arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnOnceTupleSharedProcessorInfoBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `call_mut` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_parser_madt_entries_record_processor_closure_Insts_CoreOpsFunctionFnMutTupleSharedProcessorInfoBool_call_mut_never_fails (c : arch.x86_64.acpi.parser.madt.entries.record_processor.closure) (tupled_args : arch.x86_64.acpi.data.processor.ProcessorInfo) :
+    arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnMutTupleSharedProcessorInfoBool.call_mut c tupled_args ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnMutTupleSharedProcessorInfoBool.call_mut; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnMutTupleSharedProcessorInfoBool.call_mut, lift])
+  | no_sorry (unfold arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnMutTupleSharedProcessorInfoBool.call_mut; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnMutTupleSharedProcessorInfoBool.call_mut; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnMutTupleSharedProcessorInfoBool.call_mut; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnMutTupleSharedProcessorInfoBool.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnMutTupleSharedProcessorInfoBool.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnMutTupleSharedProcessorInfoBool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnMutTupleSharedProcessorInfoBool.call_mut, arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnOnceTupleSharedProcessorInfoBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `call_once` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_parser_madt_entries_record_processor_closure_Insts_CoreOpsFunctionFnOnceTupleSharedProcessorInfoBool_call_once_never_fails (c : arch.x86_64.acpi.parser.madt.entries.record_processor.closure) (pi : arch.x86_64.acpi.data.processor.ProcessorInfo) :
+    arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnOnceTupleSharedProcessorInfoBool.call_once c pi ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnOnceTupleSharedProcessorInfoBool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnOnceTupleSharedProcessorInfoBool.call_once, lift])
+  | no_sorry (unfold arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnOnceTupleSharedProcessorInfoBool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnOnceTupleSharedProcessorInfoBool.call_once; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnOnceTupleSharedProcessorInfoBool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnOnceTupleSharedProcessorInfoBool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnOnceTupleSharedProcessorInfoBool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnOnceTupleSharedProcessorInfoBool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnMutTupleSharedProcessorInfoBool.call_mut, arch.x86_64.acpi.parser.madt.entries.record_processor.closure.Insts.CoreOpsFunctionFnOnceTupleSharedProcessorInfoBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 /-- `trigger_mode` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -110,6 +142,8 @@ theorem arch_x86_64_acpi_tables_madt_interrupt_MadtInterruptOverride_polarity_ne
 #print axioms NonosExtraction.ModArchX8664AcpiParserMadtEntriesRefinement.arch_x86_64_acpi_hw_madt_cpu_processor_usable_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiParserMadtEntriesRefinement.arch_x86_64_acpi_hw_madt_cpu_keep_entry_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiParserMadtEntriesRefinement.arch_x86_64_acpi_parser_madt_entries_CpuContext_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiParserMadtEntriesRefinement.arch_x86_64_acpi_parser_madt_entries_record_processor_closure_Insts_CoreOpsFunctionFnMutTupleSharedProcessorInfoBool_call_mut_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiParserMadtEntriesRefinement.arch_x86_64_acpi_parser_madt_entries_record_processor_closure_Insts_CoreOpsFunctionFnOnceTupleSharedProcessorInfoBool_call_once_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiParserMadtEntriesRefinement.arch_x86_64_acpi_tables_madt_interrupt_MadtInterruptOverride_trigger_mode_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiParserMadtEntriesRefinement.arch_x86_64_acpi_tables_madt_interrupt_MadtInterruptOverride_polarity_never_fails
 end NonosExtraction.ModArchX8664AcpiParserMadtEntriesRefinement

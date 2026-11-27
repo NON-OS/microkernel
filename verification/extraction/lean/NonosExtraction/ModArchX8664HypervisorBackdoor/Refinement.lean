@@ -42,6 +42,54 @@ theorem arch_x86_64_hypervisor_backdoor_BackdoorError_Insts_CoreCloneClone_clone
   | no_sorry (unfold arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.hypervisor.classify.lookup.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPairSharedArrayU812HypervisorBool.call_mut, arch.x86_64.hypervisor.classify.lookup.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPairSharedArrayU812HypervisorBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_hypervisor_backdoor_BackdoorError_Insts_CoreCmpPartialEqBackdoorError_eq_never_fails (self : arch.x86_64.hypervisor.backdoor.BackdoorError) (other : arch.x86_64.hypervisor.backdoor.BackdoorError) :
+    arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpPartialEqBackdoorError.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpPartialEqBackdoorError.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpPartialEqBackdoorError.eq, lift])
+  | no_sorry (unfold arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpPartialEqBackdoorError.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpPartialEqBackdoorError.eq; simp_all)
+  | no_sorry (unfold arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpPartialEqBackdoorError.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpPartialEqBackdoorError.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpPartialEqBackdoorError.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpPartialEqBackdoorError.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.hypervisor.classify.lookup.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPairSharedArrayU812HypervisorBool.call_mut, arch.x86_64.hypervisor.classify.lookup.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPairSharedArrayU812HypervisorBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_hypervisor_backdoor_BackdoorError_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : arch.x86_64.hypervisor.backdoor.BackdoorError) :
+    arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.hypervisor.backdoor.BackdoorError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.hypervisor.classify.lookup.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPairSharedArrayU812HypervisorBool.call_mut, arch.x86_64.hypervisor.classify.lookup.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPairSharedArrayU812HypervisorBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_hypervisor_vendor_Hypervisor_Insts_CoreCmpPartialEqHypervisor_eq_never_fails (self : arch.x86_64.hypervisor.vendor.Hypervisor) (other : arch.x86_64.hypervisor.vendor.Hypervisor) :
+    arch.x86_64.hypervisor.vendor.Hypervisor.Insts.CoreCmpPartialEqHypervisor.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.hypervisor.vendor.Hypervisor.Insts.CoreCmpPartialEqHypervisor.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.hypervisor.vendor.Hypervisor.Insts.CoreCmpPartialEqHypervisor.eq, lift])
+  | no_sorry (unfold arch.x86_64.hypervisor.vendor.Hypervisor.Insts.CoreCmpPartialEqHypervisor.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.hypervisor.vendor.Hypervisor.Insts.CoreCmpPartialEqHypervisor.eq; simp_all)
+  | no_sorry (unfold arch.x86_64.hypervisor.vendor.Hypervisor.Insts.CoreCmpPartialEqHypervisor.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.hypervisor.vendor.Hypervisor.Insts.CoreCmpPartialEqHypervisor.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.hypervisor.vendor.Hypervisor.Insts.CoreCmpPartialEqHypervisor.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.hypervisor.vendor.Hypervisor.Insts.CoreCmpPartialEqHypervisor.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.hypervisor.classify.lookup.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPairSharedArrayU812HypervisorBool.call_mut, arch.x86_64.hypervisor.classify.lookup.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPairSharedArrayU812HypervisorBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 /-- `host_answers` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -76,6 +124,9 @@ theorem arch_x86_64_hypervisor_backdoor_rule_answered_never_fails (regs : Array 
 
 #print axioms NonosExtraction.ModArchX8664HypervisorBackdoorRefinement.arch_x86_64_cpu_cpuid_stats_increment_calls_never_fails
 #print axioms NonosExtraction.ModArchX8664HypervisorBackdoorRefinement.arch_x86_64_hypervisor_backdoor_BackdoorError_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModArchX8664HypervisorBackdoorRefinement.arch_x86_64_hypervisor_backdoor_BackdoorError_Insts_CoreCmpPartialEqBackdoorError_eq_never_fails
+#print axioms NonosExtraction.ModArchX8664HypervisorBackdoorRefinement.arch_x86_64_hypervisor_backdoor_BackdoorError_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
+#print axioms NonosExtraction.ModArchX8664HypervisorBackdoorRefinement.arch_x86_64_hypervisor_vendor_Hypervisor_Insts_CoreCmpPartialEqHypervisor_eq_never_fails
 #print axioms NonosExtraction.ModArchX8664HypervisorBackdoorRefinement.arch_x86_64_hypervisor_backdoor_rule_host_answers_never_fails
 #print axioms NonosExtraction.ModArchX8664HypervisorBackdoorRefinement.arch_x86_64_hypervisor_backdoor_rule_answered_never_fails
 end NonosExtraction.ModArchX8664HypervisorBackdoorRefinement

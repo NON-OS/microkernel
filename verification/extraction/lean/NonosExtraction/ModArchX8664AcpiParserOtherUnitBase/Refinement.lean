@@ -26,5 +26,39 @@ theorem arch_x86_64_acpi_parser_other_unit_base_BadBase_Insts_CoreCloneClone_clo
   | no_sorry (unfold arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.other.unit_base.check_base.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut, arch.x86_64.acpi.parser.other.unit_base.check_base.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+/-- `eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_parser_other_unit_base_BadBase_Insts_CoreCmpPartialEqBadBase_eq_never_fails (self : arch.x86_64.acpi.parser.other.unit_base.BadBase) (other : arch.x86_64.acpi.parser.other.unit_base.BadBase) :
+    arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpPartialEqBadBase.eq self other ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpPartialEqBadBase.eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpPartialEqBadBase.eq, lift])
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpPartialEqBadBase.eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpPartialEqBadBase.eq; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpPartialEqBadBase.eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpPartialEqBadBase.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpPartialEqBadBase.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpPartialEqBadBase.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.other.unit_base.check_base.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut, arch.x86_64.acpi.parser.other.unit_base.check_base.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_parser_other_unit_base_BadBase_Insts_CoreCmpEq_assert_fields_are_eq_never_fails (self : arch.x86_64.acpi.parser.other.unit_base.BadBase) :
+    arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpEq.assert_fields_are_eq self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpEq.assert_fields_are_eq, lift])
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpEq.assert_fields_are_eq; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.x86_64.acpi.parser.other.unit_base.BadBase.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.other.unit_base.check_base.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut, arch.x86_64.acpi.parser.other.unit_base.check_base.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
 #print axioms NonosExtraction.ModArchX8664AcpiParserOtherUnitBaseRefinement.arch_x86_64_acpi_parser_other_unit_base_BadBase_Insts_CoreCloneClone_clone_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiParserOtherUnitBaseRefinement.arch_x86_64_acpi_parser_other_unit_base_BadBase_Insts_CoreCmpPartialEqBadBase_eq_never_fails
+#print axioms NonosExtraction.ModArchX8664AcpiParserOtherUnitBaseRefinement.arch_x86_64_acpi_parser_other_unit_base_BadBase_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 end NonosExtraction.ModArchX8664AcpiParserOtherUnitBaseRefinement
