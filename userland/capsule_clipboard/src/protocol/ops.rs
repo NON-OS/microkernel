@@ -17,9 +17,15 @@
 pub const OP_HEALTHCHECK: u16 = 0x0001;
 pub const OP_COPY: u16 = 0x0002;
 pub const OP_PASTE: u16 = 0x0003;
-pub const OP_HISTORY_LIST: u16 = 0x0004;
-pub const OP_HISTORY_GET: u16 = 0x0005;
 pub const OP_CLEAR: u16 = 0x0006;
-pub const OP_SET_IDLE_TIMEOUT: u16 = 0x0007;
 pub const OP_GENERATION: u16 = 0x0008;
 pub const OP_CLEAR_IF: u16 = 0x0009;
+
+/*
+ * 0x0004 and 0x0005 listed and recalled every past copy, and 0x0007 set the
+ * idle clear's timeout, 0 turning it off. No client asked for any of them,
+ * and the service answers any capsule holding IPC, so every past copy,
+ * passwords among them, was any capsule's to read back and to keep past
+ * the idle clear. They are retired: answered E_BAD_OP and never reused.
+ */
+pub const RETIRED_OPS: [u16; 3] = [0x0004, 0x0005, 0x0007];

@@ -18,7 +18,20 @@ use super::types::Clipboard;
 use crate::state::Entry;
 
 impl Clipboard {
+    /// Hold `data` as the one entry of its type. An earlier copy of the same
+    /// type goes, wiped (Entry's drop): a paste hands back only the latest of
+    /// a type, so an older one was kept for nobody.
     pub fn copy(&mut self, content_type: u32, data: &[u8], writer_pid: u32, now_ms: u64) {
+        let mut i = 0;
+        while i < self.items.len() {
+            if self.items[i].content_type == content_type {
+                if let Some(old) = self.items.remove(i) {
+                    self.total_bytes = self.total_bytes.saturating_sub(old.len());
+                }
+            } else {
+                i += 1;
+            }
+        }
         self.items.push_front(Entry { content_type, data: data.to_vec() });
         self.total_bytes += data.len();
         while self.items.len() > self.max_depth || self.total_bytes > self.max_total_bytes {
@@ -35,11 +48,10 @@ impl Clipboard {
     pub fn latest_of_type(&self, content_type: u32) -> Option<&Entry> {
         self.items.iter().find(|e| e.content_type == content_type)
     }
-    pub fn get_by_index(&self, index: usize) -> Option<&Entry> {
-        self.items.get(index)
-    }
-    pub fn iter(&self) -> impl Iterator<Item = &Entry> {
-        self.items.iter()
+    /// How many entries are held, and their bytes; read by the host proofs.
+    #[cfg(test)]
+    pub fn usage(&self) -> (usize, usize) {
+        (self.items.len(), self.total_bytes)
     }
     pub fn clear(&mut self) {
         self.items.clear();

@@ -97,7 +97,7 @@ The mixer in front of the HD Audio driver. It uses the common header with magic 
 
 ### clipboard
 
-Operations: health check 1, copy 2, paste 3, history list 4, history get 5, clear 6 and set idle timeout 7 (`userland/capsule_clipboard/src/protocol/ops.rs:17-23`, `OP_SET_IDLE_TIMEOUT`). It keeps at most 16 entries and 256 KiB in all, 64 KiB per entry, and clears itself after 10 minutes idle by default (`userland/capsule_clipboard/src/protocol/limits.rs:17-24`, `DEFAULT_IDLE_TIMEOUT_MS`). The capsule holds no Debug capability, so it cannot write to the kernel log (`userland/capsule_clipboard/Capsule.mk:10-13`, `CAPSULE_REQUIRED_CAPS`).
+Operations: health check 1, copy 2, paste 3, clear 6, generation 8 and clear-if 9; history list 4, history get 5 and set idle timeout 7 are retired and answered `E_BAD_OP` (`userland/capsule_clipboard/src/protocol/ops.rs:17-31`, `RETIRED_OPS`). It keeps one entry of each content type, a copy replacing and wiping the earlier one, at most 16 entries and 256 KiB in all, 64 KiB per entry, and clears itself after 10 minutes idle (`userland/capsule_clipboard/src/protocol/limits.rs:17-22`, `DEFAULT_IDLE_TIMEOUT_MS`). The capsule holds no Debug capability, so it cannot write to the kernel log (`userland/capsule_clipboard/Capsule.mk:10-13`, `CAPSULE_REQUIRED_CAPS`).
 
 ### compositor, wm and input_router
 

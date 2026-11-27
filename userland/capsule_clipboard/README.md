@@ -17,7 +17,7 @@ copying capsule (terminal, text_editor, ...)
     v
 capsule_clipboard (this capsule)
     ^   |
-    |   |  OP_PASTE / OP_HISTORY_LIST / OP_HISTORY_GET
+    |   |  OP_PASTE
     |   v
 pasting capsule (terminal, text_editor, ...)
 ```
@@ -36,12 +36,15 @@ pasting capsule (terminal, text_editor, ...)
 | Op | Value | Purpose |
 |---|---|---|
 | `OP_HEALTHCHECK` | 0x0001 | liveness ping, returns status only |
-| `OP_COPY` | 0x0002 | push a `content_type:u32 + bytes` entry to the head |
-| `OP_PASTE` | 0x0003 | recall the most-recent entry of a given content type |
-| `OP_HISTORY_LIST` | 0x0004 | list `(content_type, len)` pairs of all entries |
-| `OP_HISTORY_GET` | 0x0005 | recall the entry at a given index |
+| `OP_COPY` | 0x0002 | hold a `content_type:u32 + bytes` entry, replacing (and wiping) the earlier entry of that type |
+| `OP_PASTE` | 0x0003 | recall the entry of a given content type |
 | `OP_CLEAR` | 0x0006 | wipe every entry immediately |
-| `OP_SET_IDLE_TIMEOUT` | 0x0007 | set idle auto-clear timeout (0 disables) |
+
+0x0004 (list every entry), 0x0005 (recall an entry by index) and 0x0007
+(set the idle clear's timeout, 0 turning it off) are retired: no client
+asked for them, and since any capsule holding IPC reaches this port, they
+let any capsule read back every past copy and keep it past the idle
+clear. They answer E_BAD_OP and are never reused (`RETIRED_OPS`).
 
 ## Authority
 
@@ -74,7 +77,8 @@ capability is requested.
 
 1. `_start` initializes the userland heap via `nonos_libc::heap_init`.
 2. The server enters `run()` which creates the bounded `Clipboard`
-   structure with `MAX_DEPTH=16` entries / `MAX_TOTAL_BYTES=256 KiB` /
+   structure with at most one entry per content type, `MAX_DEPTH=16`
+   entries / `MAX_TOTAL_BYTES=256 KiB` /
    `DEFAULT_IDLE_TIMEOUT_MS=600_000` (10 minutes).
 3. Each loop iteration:
    - Reads current wall clock via `mk_time_millis`.
@@ -94,8 +98,6 @@ capability is requested.
 - Payload too large (`> MAX_ENTRY_BYTES`): E_RANGE; entry refused.
 - Response buffer too small for a paste reply: E_RANGE; entry kept,
   not delivered.
-- Idle-timeout out of range on `OP_SET_IDLE_TIMEOUT`: E_RANGE; current
-  timeout unchanged.
 
 ## Current implemented surface
 
@@ -114,7 +116,7 @@ capability is requested.
 | Server loop | `server/runner.rs` |
 | Reply builder | `server/respond.rs` |
 | Handler router | `server/handlers/router.rs` |
-| Per-op handlers | `server/handlers/{health,copy,paste,history_list,history_get,clear,set_idle_timeout}.rs` |
+| Per-op handlers | `server/handlers/{health,copy,paste,clear}.rs` |
 
 ## Wire format
 
@@ -182,9 +184,9 @@ must produce a signed ELF whose SHA matches the embedded manifest
 - [x] Kernel mirror at `src/userspace/capsule_clipboard/`
 - [x] Cert + manifest baked into `nonos-data/trust/capsules/`
 - [x] Spawn wired through `src/userspace/init/spawn_plan/`
-- [x] Idle-timeout privacy auto-clear (default 10 min, configurable
-  via `OP_SET_IDLE_TIMEOUT`, bounded by `MIN_IDLE_TIMEOUT_MS=5s` and
-  `MAX_IDLE_TIMEOUT_MS=24h`)
+- [x] Idle-timeout privacy auto-clear (10 min, fixed)
+- [x] Every entry's bytes wiped when it goes (evicted, replaced, cleared
+  or expired)
 - [x] Bounded depth + bounded total bytes (no unbounded growth)
 - [x] Typed errno surface (no silent failures)
 - [x] No `try_into().unwrap()` in decode path (replaced with explicit
@@ -199,7 +201,8 @@ must produce a signed ELF whose SHA matches the embedded manifest
   explicit user authorization flow and an encrypted-at-rest backing
   store; deferred.
 - No multi-user separation. The capsule serves whatever caller can
-  reach its port: one history is shared by every caller.
+  reach its port: the current entries are shared by every caller. Which
+  capsules may paste is ledger H-46's open part.
 - No content sanitization. Bytes go in and come back unchanged; the
   caller is responsible for character-set handling.
 - No drag-and-drop. That belongs in the compositor + toolkit layer,
@@ -210,7 +213,7 @@ must produce a signed ELF whose SHA matches the embedded manifest
 - `nonos-ci/run-static-checks.sh` clean (per-capsule one-function-per-file
   enforcement, capability mask, README contract sections).
 - `userland/clipboard_proofs` runs the real protocol, router, handlers
-  and history on the host.
+  and entries on the host.
 - `make nonos-mk-host-trust-verify` verifies
   the baked `clipboard.manifest.bin` against the trust anchor.
 - Kernel cargo check matrix passes with `nonos-capsule-clipboard` on

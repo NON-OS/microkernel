@@ -20,19 +20,21 @@
 //! every input: a header naming the op, flags and request id it answers (zeros
 //! for a frame too short to name them), a length field that is the rest of the
 //! reply, and a status. Whatever the requests, the history stays within its
-//! depth and byte bounds, and a paste hands back what was copied.
+//! depth and byte bounds, holds one entry of each type, and a paste hands
+//! back what was copied. Past copies are nobody's to list or recall.
 
 use crate::protocol::{
     Request, E_BAD_LEN, E_BAD_MAGIC, E_BAD_OP, E_BAD_VERSION, E_INVAL, E_RANGE, HDR_LEN,
-    IPC_PAYLOAD_MAX, MAGIC, MAX_DEPTH, MAX_ENTRY_BYTES, MAX_IDLE_TIMEOUT_MS, MAX_TOTAL_BYTES,
-    MIN_IDLE_TIMEOUT_MS, OP_CLEAR, OP_COPY, OP_HEALTHCHECK, OP_HISTORY_GET, OP_HISTORY_LIST,
-    OP_PASTE, OP_SET_IDLE_TIMEOUT, STATUS_LEN, VERSION,
+    IPC_PAYLOAD_MAX, MAGIC, MAX_DEPTH, MAX_ENTRY_BYTES, MAX_TOTAL_BYTES, OP_CLEAR, OP_CLEAR_IF,
+    OP_COPY, OP_GENERATION, OP_HEALTHCHECK, OP_PASTE, RETIRED_OPS, STATUS_LEN, VERSION,
 };
 use crate::server::handlers::route;
-use crate::state::Clipboard;
+use crate::state::{wipe, Clipboard};
 
 const FUZZ_ROUNDS: usize = 200_000;
 const NOW: u64 = 1_000_000;
+/// The pid every frame here comes from.
+const SENDER: u32 = 7;
 
 fn xorshift(s: &mut u64) -> u64 {
     let mut x = *s;
@@ -71,7 +73,7 @@ fn fresh() -> Clipboard {
 /// Route one frame as the loop does and return the reply it would send.
 fn answer(clip: &mut Clipboard, input: &[u8]) -> Vec<u8> {
     let mut out = vec![0u8; IPC_PAYLOAD_MAX];
-    let n = route(clip, &input[..input.len().min(IPC_PAYLOAD_MAX)], &mut out, NOW);
+    let n = route(clip, SENDER, &input[..input.len().min(IPC_PAYLOAD_MAX)], &mut out, NOW);
     assert!(n >= HDR_LEN + STATUS_LEN && n <= out.len(), "a whole reply, {n} bytes");
     out.truncate(n);
     let echo = if input.len() >= HDR_LEN {
@@ -89,14 +91,9 @@ fn status(reply: &[u8]) -> i32 {
     le32(reply, HDR_LEN) as i32
 }
 
-/// The history's depth and total bytes, read back through OP_HISTORY_LIST.
+/// The entries held and their bytes.
 fn history(clip: &mut Clipboard) -> (usize, usize) {
-    let r = answer(clip, &frame(OP_HISTORY_LIST, 0, 1, 0, &[]));
-    assert_eq!(status(&r), 0);
-    let count = le32(&r, HDR_LEN + STATUS_LEN) as usize;
-    assert_eq!(r.len(), HDR_LEN + STATUS_LEN + 4 + count * 8);
-    let total = (0..count).map(|i| le32(&r, HDR_LEN + STATUS_LEN + 8 + i * 8) as usize).sum();
-    (count, total)
+    clip.usage()
 }
 
 #[test]
@@ -111,9 +108,8 @@ fn any_frame_draws_a_whole_reply_and_the_history_stays_bounded() {
             1 => (xorshift(&mut s) % 9) as u16,
             2 | 3 => OP_COPY,
             4 => OP_PASTE,
-            5 => OP_HISTORY_GET,
-            6 => OP_SET_IDLE_TIMEOUT,
-            _ => OP_HISTORY_LIST,
+            5 => OP_CLEAR,
+            _ => RETIRED_OPS[(xorshift(&mut s) % 3) as usize],
         };
         let body_len = match (r >> 8) % 64 {
             0 => MAX_ENTRY_BYTES + 4 - (xorshift(&mut s) % 3) as usize + 1,
@@ -173,10 +169,11 @@ fn boundary_frames() {
     f[4] = 9;
     assert_eq!(status(&answer(&mut clip, &f)), E_BAD_VERSION);
     // Every op with an empty body, one past the last, and the largest.
-    for op in (0..=OP_SET_IDLE_TIMEOUT + 1).chain([u16::MAX]) {
+    for op in (0..=10).chain([u16::MAX]) {
         let want = match op {
-            OP_HEALTHCHECK | OP_HISTORY_LIST | OP_CLEAR => 0,
-            OP_COPY | OP_PASTE | OP_HISTORY_GET | OP_SET_IDLE_TIMEOUT => E_INVAL,
+            OP_HEALTHCHECK | OP_CLEAR | OP_GENERATION => 0,
+            OP_CLEAR_IF => E_BAD_LEN,
+            OP_COPY | OP_PASTE => E_INVAL,
             _ => E_BAD_OP,
         };
         assert_eq!(status(&answer(&mut clip, &frame(op, 0, 14, 0, &[]))), want, "op {op}");
@@ -189,17 +186,54 @@ fn boundary_frames() {
     let p = answer(&mut clip, &frame(OP_PASTE, 0, 16, 4, &[2, 0, 0, 0]));
     assert_eq!(p.len(), HDR_LEN + STATUS_LEN + 4 + MAX_ENTRY_BYTES);
     assert_eq!(p.len(), IPC_PAYLOAD_MAX - 4, "the largest paste fits the reply buffer");
-    let g = answer(&mut clip, &frame(OP_HISTORY_GET, 0, 17, 4, &[0, 0, 0, 0]));
-    assert_eq!(g.len(), HDR_LEN + STATUS_LEN + 8 + MAX_ENTRY_BYTES);
     body.push(0);
     assert_eq!(status(&answer(&mut clip, &frame(OP_COPY, 0, 18, body.len() as u32, &body))), E_RANGE);
-    // History indexes past the end, and idle timeouts outside their bounds.
-    let past = (MAX_DEPTH as u32).to_le_bytes();
-    assert_eq!(status(&answer(&mut clip, &frame(OP_HISTORY_GET, 0, 19, 4, &past))), E_RANGE);
-    for t in [1, MIN_IDLE_TIMEOUT_MS - 1, MAX_IDLE_TIMEOUT_MS + 1, u64::MAX] {
-        let f = frame(OP_SET_IDLE_TIMEOUT, 0, 20, 8, &t.to_le_bytes());
-        assert_eq!(status(&answer(&mut clip, &f)), E_RANGE, "timeout {t}");
+}
+
+/// A capsule holding IPC can no longer list or recall past copies, nor
+/// turn the idle clear off: the three ops are refused with whatever body.
+#[test]
+fn past_copies_are_nobodys_to_read_back() {
+    let mut clip = fresh();
+    let secret = [1u8, 0, 0, 0, b'h', b'u', b'n', b't', b'e', b'r', b'2'];
+    assert_eq!(status(&answer(&mut clip, &frame(OP_COPY, 0, 1, secret.len() as u32, &secret))), 0);
+    let later = [1u8, 0, 0, 0, b'h', b'i'];
+    assert_eq!(status(&answer(&mut clip, &frame(OP_COPY, 0, 2, later.len() as u32, &later))), 0);
+    for op in RETIRED_OPS {
+        for body in [&[][..], &[0, 0, 0, 0][..], &[1, 0, 0, 0][..], &0u64.to_le_bytes()[..]] {
+            let r = answer(&mut clip, &frame(op, 0, 3, body.len() as u32, body));
+            assert_eq!(status(&r), E_BAD_OP, "op {op:#x}");
+            assert_eq!(r.len(), HDR_LEN + STATUS_LEN, "nothing beside the refusal");
+        }
     }
+    // The earlier copy of the same type is gone, not kept behind the paste.
+    assert_eq!(history(&mut clip), (1, 2));
+    let p = answer(&mut clip, &frame(OP_PASTE, 0, 4, 4, &[1, 0, 0, 0]));
+    assert_eq!(&p[HDR_LEN + STATUS_LEN + 4..], b"hi");
+}
+
+#[test]
+fn one_entry_of_each_type() {
+    let mut clip = fresh();
+    for (i, t) in [7u32, 8, 7, 9, 8, 7].into_iter().enumerate() {
+        let mut body = t.to_le_bytes().to_vec();
+        body.extend(std::iter::repeat_n(i as u8, 10 + i));
+        assert_eq!(status(&answer(&mut clip, &frame(OP_COPY, 0, i as u32, body.len() as u32, &body))), 0);
+    }
+    // 7 last held 15 bytes (i = 5), 9 held 13 (i = 3), 8 held 14 (i = 4).
+    assert_eq!(history(&mut clip), (3, 15 + 13 + 14));
+    for (t, i) in [(7u32, 5u8), (8, 4), (9, 3)] {
+        let p = answer(&mut clip, &frame(OP_PASTE, 0, 9, 4, &t.to_le_bytes()));
+        assert_eq!(&p[HDR_LEN + STATUS_LEN + 4..], &vec![i; 10 + i as usize][..], "type {t}");
+    }
+}
+
+#[test]
+fn wipe_zeroes_every_byte() {
+    let mut b = vec![0xA5u8; 4097];
+    wipe(&mut b);
+    assert!(b.iter().all(|&x| x == 0));
+    wipe(&mut []);
 }
 
 #[test]

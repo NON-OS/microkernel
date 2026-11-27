@@ -19,10 +19,7 @@ mod clear_if;
 mod copy;
 mod generation;
 mod health;
-mod history_get;
-mod history_list;
 mod paste;
 mod router;
-mod set_idle_timeout;
 
 pub use router::route;

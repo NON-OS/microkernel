@@ -19,3 +19,6 @@ mod entry;
 
 pub use clipboard::Clipboard;
 pub use entry::Entry;
+// The host proofs (clipboard_proofs) check the wipe on its own.
+#[cfg(test)]
+pub use entry::wipe;
