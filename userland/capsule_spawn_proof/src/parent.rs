@@ -73,6 +73,9 @@ pub fn run() {
     report("stack guard page", stack_guard());
     report("stdout under a slow reader", stdout_backpressure());
     report("job stop and continue", super::job_stop::check());
+    report("stdout and stderr apart", super::apart::streams_apart());
+    report("null stderr, piped stdout", super::stderr_ends::null_stderr());
+    report("a child's panic on its stderr", super::stderr_ends::panic_on_stderr());
     report("file permissions, times and locks", file_meta());
     report("rename and modified time", rename_and_mtime());
     report("create_new is exclusive", create_new_exclusive());
