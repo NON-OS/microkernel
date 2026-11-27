@@ -4,11 +4,12 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 
 pub mod cwd;
+pub mod fatal_line;
 pub mod futex;
 pub mod os;
 pub mod thread_regs;
-pub mod trap;
 pub mod time;
+pub mod trap;
 #[cfg(all(feature = "panic-unwind", not(test)))]
 pub mod unwind;
 

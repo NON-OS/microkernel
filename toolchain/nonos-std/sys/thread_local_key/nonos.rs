@@ -19,6 +19,7 @@ use crate::mem::ManuallyDrop;
 use crate::ptr;
 use crate::sync::atomic::Ordering::{Acquire, Relaxed, Release};
 use crate::sync::atomic::{Atomic, AtomicPtr, AtomicUsize};
+use crate::sys::pal::fatal_line::say as debug_line;
 
 pub type Key = usize;
 pub type Dtor = unsafe extern "C" fn(*mut u8);
@@ -37,7 +38,6 @@ const fn tag4(b: &[u8; 4]) -> i64 {
 }
 
 const N_MK_SET_TLS: i64 = tag4(b"MSTB");
-const N_MK_DEBUG: i64 = tag4(b"MDBG");
 
 fn set_tls_base(base: u64) -> i64 {
     #[cfg(target_arch = "riscv64")]
@@ -47,14 +47,6 @@ fn set_tls_base(base: u64) -> i64 {
     #[cfg(not(target_arch = "riscv64"))]
     unsafe {
         crate::sys::pal::trap::trap(N_MK_SET_TLS, base, 0, 0, 0, 0, 0)
-    }
-}
-
-fn debug_line(msg: &[u8]) {
-    // SAFETY: MDBG copies the (pointer, length) bytes to the kernel serial sink and
-    // never writes back into the buffer.
-    unsafe {
-        crate::sys::pal::trap::trap(N_MK_DEBUG, msg.as_ptr() as u64, msg.len() as u64, 0, 0, 0, 0);
     }
 }
 
