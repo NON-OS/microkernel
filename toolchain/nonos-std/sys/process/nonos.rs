@@ -50,6 +50,7 @@ use crate::num::NonZero;
 use crate::path::{Path, PathBuf};
 use crate::process::StdioPipes;
 use crate::sys::fs::File;
+use crate::sys::pal::local_spawn;
 use crate::{fmt, mem};
 
 const fn tag4(b: &[u8; 4]) -> i64 {
@@ -242,6 +243,21 @@ impl Command {
         crate::sys::pal::cwd::absolute(&p)
     }
 
+    // A local build's file root, sent in place of a manifest: NONOS_FILE_ROOT
+    // as the child will see it, or else its working directory. The kernel
+    // holds it inside this process's own root, and refuses one outside.
+    fn file_root(&self) -> Vec<u8> {
+        let named = self.env.capture().remove(OsStr::new(local_spawn::FILE_ROOT_VAR));
+        let dir = match named {
+            Some(v) => crate::sys::pal::cwd::absolute(Path::new(&v)),
+            None => match &self.cwd {
+                Some(dir) => crate::sys::pal::cwd::absolute(Path::new(dir)),
+                None => crate::sys::pal::cwd::get(),
+            },
+        };
+        dir.into_os_string().into_encoded_bytes()
+    }
+
     fn start_blob(&self) -> io::Result<Vec<u8>> {
         let cwd = match &self.cwd {
             Some(dir) => crate::sys::pal::cwd::absolute(Path::new(dir)),
@@ -319,11 +335,32 @@ impl Command {
             p.push(ext);
             crate::fs::read(&p)
         };
-        let elf = read(".elf")?;
-        let cert = read(".nonos_id_cert.bin")?;
-        let manifest = read(".manifest.bin")?;
-        let trailer = read(".zk_trailer.bin")?;
         let args = self.start_blob()?;
+        // A signed program carries its certificate, manifest and trailer
+        // beside it. One with no certificate is a program this machine built
+        // (cargo's build scripts and tests): with LocalSign it is vouched for
+        // here and started in the local form, held to a file root; without,
+        // it is not this process's to start.
+        let (elf, cert, manifest, trailer, requested) = match read(".nonos_id_cert.bin") {
+            Ok(cert) => {
+                (read(".elf")?, cert, read(".manifest.bin")?, read(".zk_trailer.bin")?, 0)
+            }
+            Err(e)
+                if e.kind() == io::ErrorKind::NotFound
+                    && local_spawn::holds(local_spawn::LOCAL_SIGN) =>
+            {
+                let elf = match read(".elf") {
+                    Ok(elf) => elf,
+                    Err(e) if e.kind() == io::ErrorKind::NotFound => crate::fs::read(&base)?,
+                    Err(e) => return Err(e),
+                };
+                let caps = local_spawn::caps();
+                let refused = |rc| errno(rc, "MkLocalSign refused the program");
+                let trailer = local_spawn::tag(&elf, caps).map_err(refused)?;
+                (elf, Vec::new(), self.file_root(), trailer, caps)
+            }
+            Err(e) => return Err(e),
+        };
         // Where the child's stdout and stderr go, which the kernel applies
         // from its first instruction: a pipe this side reads, with the child
         // waiting when it is full; this process's own stream of that name,
@@ -367,7 +404,7 @@ impl Command {
             cert_ptr: cert.as_ptr() as u64,
             manifest_ptr: manifest.as_ptr() as u64,
             trailer_ptr: trailer.as_ptr() as u64,
-            requested_caps: 0,
+            requested_caps: requested,
             args_ptr: args.as_ptr() as u64,
             elf_len: elf.len() as u32,
             cert_len: cert.len() as u32,

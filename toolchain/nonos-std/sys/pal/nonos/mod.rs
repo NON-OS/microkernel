@@ -6,6 +6,7 @@
 pub mod cwd;
 pub mod fatal_line;
 pub mod futex;
+pub mod local_spawn;
 pub mod os;
 pub mod thread_regs;
 pub mod time;
