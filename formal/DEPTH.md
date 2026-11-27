@@ -380,23 +380,24 @@ Each theorem is checked by Lean. A proof that rests on `sorry`, or on any axiom 
 - An earlier rule matched names anywhere in a proof file, including tactic text and doc comments, and over-counted. The 311 reported before that rule was tightened is superseded by these figures. The "start of work" column was measured under the old rule, so it overstates where we began.
 - A function whose translated body is `sorry` is not counted as extracted.
 - Private functions count. Aeneas documents a private function on one line, `Source: … -/`, with no `Visibility:` line, and an earlier pattern skipped every such function, both in the prover and in the scoreboard.
-- Proofs of code with no instructions in the shipped image are listed, not counted: 844 functions (`proved_not_in_image` in `scoreboard.json`).
+- Proofs of code with no instructions in the shipped image are listed, not counted: 867 functions (`proved_not_in_image` in `scoreboard.json`).
   - 301 are derived methods or closures (`clone`, `eq` and the like) the compiler erases.
   - 66 are aarch64 or riscv64 code.
-  - 477 are ordinary functions nothing in this image calls.
-    - 81 have no caller anywhere in the kernel's `src/`, in any build: their name appears only where it is defined. These are dead code, to be removed together with their proofs. The scoreboard flags them as `no_caller_in_src`.
+  - 500 are ordinary functions nothing in this image calls.
+    - 90 have no caller anywhere in the kernel's `src/`, in any build: their name appears only where it is defined. These are dead code, to be removed together with their proofs. The scoreboard flags them as `no_caller_in_src`.
     - The others are named somewhere else in `src/`. Each may be called in another build, or may share its name with a different function; deciding which needs a check by type, not by text.
 
 | | Start of work | Now |
 |---|---:|---:|
-| Running kernel functions with a property theorem | 132 | 391 |
+| Running kernel functions with a property theorem | 132 | 408 |
 | Extracted kernel functions with code in the image | 253 | 939 |
-| Distinct running kernel functions proved never to fail | — | 318 |
+| Distinct running kernel functions proved never to fail | — | 337 |
 
 ### What blocks the rest
 
 - **Loops.** A loop whose state is one unsigned counter is proved when the counter, the room left below its width, or the room left in a slice it walks decreases at every step (`loop.spec_decr_nat`). Loops over a range, whose safety depends on the range their caller passes, still need a bound invariant written by hand.
 - **Formatting impls.** `Formatter` is an axiom in Aeneas's library, which holds back 86 formatting impls. They are not counted: admitting that axiom would break the standard-axioms rule.
+- **Atomics.** Atomic operations are modelled by when they panic (a load on Release or AcqRel, a store on Acquire or AcqRel, a fence on Relaxed), not by the value an update leaves: Aeneas passes an atomic by shared reference, so a write is not visible to its caller in this model.
 - **Library calls.** `Std/External.lean` gives real definitions, with specifications, to the core functions kernel code calls and Aeneas leaves as axioms: option and boolean combinators, tuple and slice equality, slice-iterator folds, and integer conversions. A combinator's specification asks that its closure never fail, and the prover discharges that by unfolding the closure in place.
 - **Slice indexing.** Many slice-indexing functions can genuinely panic on short input. Their "may fail" result is correct, and each is listed in the run reports.
 - **Large closures.** About 900 kernel files have module closures too large for a per-file crate. A sample of 40 reaches past 3,000 files, which is the whole kernel again. Reaching them needs extraction sliced by item, not by file.
