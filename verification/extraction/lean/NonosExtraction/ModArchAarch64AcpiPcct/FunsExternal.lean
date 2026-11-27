@@ -39,16 +39,6 @@ axiom core.option.Option.Insts.CoreFmtDebug.fmt
   Option T → core.fmt.Formatter → Result ((core.result.Result Unit
     core.fmt.Error) × core.fmt.Formatter)
 
-/-- [core::option::{impl core::cmp::PartialEq<core::option::Option<T>> for core::option::Option<T>}::ne]:
-    Source: '/rustc/library/core/src/option.rs', lines 2438:0-2438:56
-    Name pattern: [core::option::{core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>}::ne]
-    Visibility: public -/
-@[rust_fun
-  "core::option::{core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>}::ne"]
-axiom core.option.Option.Insts.CoreCmpPartialEqOption.ne
-  {T : Type} (cmpPartialEqInst : core.cmp.PartialEq T T) :
-  Option T → Option T → Result Bool
-
 /-- [core::option::{core::option::Option<core::option::Option<T>>}::flatten]:
     Source: '/rustc/library/core/src/option.rs', lines 2845:4-2845:43
     Name pattern: [core::option::{core::option::Option<core::option::Option<@T>>}::flatten]

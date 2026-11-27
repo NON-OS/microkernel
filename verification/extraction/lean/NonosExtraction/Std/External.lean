@@ -233,6 +233,14 @@ def core.option.Option.Insts.CoreCmpPartialEqOption.eq {T : Type}
   | some x, some y => inst.eq x y
   | _, _ => Aeneas.Std.Result.ok false
 
+/-- `Option`'s `ne` is the trait's default, the negation of `eq`. -/
+@[rust_fun
+  "core::option::{core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>}::ne"]
+def core.option.Option.Insts.CoreCmpPartialEqOption.ne {T : Type}
+    (inst : core.cmp.PartialEq T T) (a b : Option T) : Result Bool := do
+  let r ← core.option.Option.Insts.CoreCmpPartialEqOption.eq inst a b
+  Aeneas.Std.Result.ok (!r)
+
 @[step] theorem core.option.Option.ok_or_spec {T E : Type} (o : Option T) (e : E) :
     core.option.Option.ok_or o e ⦃ _ => True ⦄ := by
   match o with
@@ -623,6 +631,12 @@ theorem NonosExtraction.Std.iterFold_spec {T B F : Type}
   | some x, some y => exact h x y
   | none, some _ => simp
   | some _, none => simp
+@[step] theorem core.option.Option.Insts.CoreCmpPartialEqOption.ne_spec {T : Type}
+    (inst : core.cmp.PartialEq T T) (a b : Option T) (h : ∀ x y, inst.eq x y ⦃ _ => True ⦄) :
+    core.option.Option.Insts.CoreCmpPartialEqOption.ne inst a b ⦃ _ => True ⦄ := by
+  unfold core.option.Option.Insts.CoreCmpPartialEqOption.ne
+  have := core.option.Option.Insts.CoreCmpPartialEqOption.eq_spec inst a b h
+  cases hc : core.option.Option.Insts.CoreCmpPartialEqOption.eq inst a b <;> simp_all
 @[step] theorem core.option.Option.map_spec {T U F : Type}
     (inst : core.ops.function.FnOnce F T U) (o : Option T) (f : F)
     (h : ∀ t, inst.call_once f t ⦃ _ => True ⦄) :
