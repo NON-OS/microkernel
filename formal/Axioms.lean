@@ -76,3 +76,11 @@ import Formal
 #print axioms Formal.Cap.Job.ready_queued
 #print axioms Formal.Cap.Job.flag_change_keeps_state
 #print axioms Formal.Cap.Job.job_authorized
+#print axioms Formal.Cap.FaultGroup.pass_frame
+#print axioms Formal.Cap.FaultGroup.pass_ends
+#print axioms Formal.Cap.FaultGroup.pass_status
+#print axioms Formal.Cap.FaultGroup.no_join_after_pass
+#print axioms Formal.Cap.FaultGroup.second_pass_noop
+#print axioms Formal.Cap.FaultGroup.fault_frame
+#print axioms Formal.Cap.FaultGroup.fault_ends_group
+#print axioms Formal.Cap.FaultGroup.fault_leaves_none_live
