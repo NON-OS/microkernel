@@ -103,12 +103,17 @@ def rule.caps.spawn_word
     rule.caps.member_caps word i grants
 
 /-- [nonos_x_workbench_rule::rule::host::MAX_HOST]
-    Source: 'src/../../../../../src/security/workbench/rule/host.rs', lines 25:0-25:32
+    Source: 'src/../../../../../src/security/workbench/rule/host.rs', lines 29:0-29:32
     Visibility: public -/
 @[global_simps, irreducible] def rule.host.MAX_HOST : Std.Usize := 253#usize
 
+/-- [nonos_x_workbench_rule::rule::host::MAX_LABEL]
+    Source: 'src/../../../../../src/security/workbench/rule/host.rs', lines 32:0-32:32
+    Visibility: public -/
+@[global_simps, irreducible] def rule.host.MAX_LABEL : Std.Usize := 63#usize
+
 /-- [nonos_x_workbench_rule::rule::host::host_byte]:
-    Source: 'src/../../../../../src/security/workbench/rule/host.rs', lines 49:0-55:1
+    Source: 'src/../../../../../src/security/workbench/rule/host.rs', lines 82:0-88:1
     Visibility: public -/
 def rule.host.host_byte (b : Std.U8) : Result (Option Std.U8) := do
   if 65#u8 <= b
@@ -188,13 +193,14 @@ def rule.host.host_byte (b : Std.U8) : Result (Option Std.U8) := do
         | _ => ok none
 
 /-- [nonos_x_workbench_rule::rule::host::normal_host]: loop body 0:
-    Source: 'src/../../../../../src/security/workbench/rule/host.rs', lines 36:4-44:1
+    Source: 'src/../../../../../src/security/workbench/rule/host.rs', lines 50:4-77:1
     Visibility: public -/
 @[rust_loop_body]
 def rule.host.normal_host_loop.body
-  (raw1 : Slice Std.U8) (out : Array Std.U8 253#usize) (i : Std.Usize) :
-  Result (ControlFlow ((Array Std.U8 253#usize) × Std.Usize) ((Option
-    Std.Usize) × (Array Std.U8 253#usize)))
+  (raw1 : Slice Std.U8) (out : Array Std.U8 253#usize) (i : Std.Usize)
+  (label : Std.Usize) (prev : Std.U8) :
+  Result (ControlFlow ((Array Std.U8 253#usize) × Std.Usize × Std.Usize ×
+    Std.U8) ((Option Std.Usize) × (Array Std.U8 253#usize)))
   := do
   let i1 := Slice.len raw1
   if i < i1
@@ -203,27 +209,64 @@ def rule.host.normal_host_loop.body
     let o ← rule.host.host_byte i2
     match o with
     | none => ok (done (none, out))
-    | some lower =>
-      let a ← Array.update out i lower
-      let i3 ← i + 1#usize
-      ok (cont (a, i3))
-  else let i2 := Slice.len raw1
-       ok (done (some i2, out))
+    | some c =>
+      if c = 46#u8
+      then
+        if label = 0#usize
+        then ok (done (none, out))
+        else
+          if prev = 45#u8
+          then ok (done (none, out))
+          else
+            let a ← Array.update out i c
+            let i3 ← i + 1#usize
+            ok (cont (a, i3, 0#usize, c))
+      else
+        if label = 0#usize
+        then
+          if c = 45#u8
+          then ok (done (none, out))
+          else
+            let label1 ← label + 1#usize
+            if label1 > rule.host.MAX_LABEL
+            then ok (done (none, out))
+            else
+              let a ← Array.update out i c
+              let i3 ← i + 1#usize
+              ok (cont (a, i3, label1, c))
+        else
+          let label1 ← label + 1#usize
+          if label1 > rule.host.MAX_LABEL
+          then ok (done (none, out))
+          else
+            let a ← Array.update out i c
+            let i3 ← i + 1#usize
+            ok (cont (a, i3, label1, c))
+  else
+    if label = 0#usize
+    then ok (done (none, out))
+    else
+      if prev = 45#u8
+      then ok (done (none, out))
+      else let i2 := Slice.len raw1
+           ok (done (some i2, out))
 
 /-- [nonos_x_workbench_rule::rule::host::normal_host]: loop 0:
-    Source: 'src/../../../../../src/security/workbench/rule/host.rs', lines 36:4-44:1
+    Source: 'src/../../../../../src/security/workbench/rule/host.rs', lines 50:4-77:1
     Visibility: public -/
 @[rust_loop]
 def rule.host.normal_host_loop
-  (raw1 : Slice Std.U8) (out : Array Std.U8 253#usize) (i : Std.Usize) :
+  (raw1 : Slice Std.U8) (out : Array Std.U8 253#usize) (i : Std.Usize)
+  (label : Std.Usize) (prev : Std.U8) :
   Result ((Option Std.Usize) × (Array Std.U8 253#usize))
   := do
   loop
-    (fun (out1, i1) => rule.host.normal_host_loop.body raw1 out1 i1)
-    (out, i)
+    (fun (out1, i1, label1, prev1) => rule.host.normal_host_loop.body raw1 out1
+      i1 label1 prev1)
+    (out, i, label, prev)
 
 /-- [nonos_x_workbench_rule::rule::host::normal_host]:
-    Source: 'src/../../../../../src/security/workbench/rule/host.rs', lines 31:0-44:1
+    Source: 'src/../../../../../src/security/workbench/rule/host.rs', lines 43:0-77:1
     Visibility: public -/
 def rule.host.normal_host
   (raw1 : Slice Std.U8) (out : Array Std.U8 253#usize) :
@@ -236,7 +279,7 @@ def rule.host.normal_host
     let i := Slice.len raw1
     if i > rule.host.MAX_HOST
     then ok (none, out)
-    else rule.host.normal_host_loop raw1 out 0#usize
+    else rule.host.normal_host_loop raw1 out 0#usize 0#usize 46#u8
 
 /-- [nonos_x_workbench_rule::rule::label::SpawnLabel]
     Source: 'src/../../../../../src/security/workbench/rule/label.rs', lines 29:0-36:1
@@ -492,7 +535,7 @@ def rule.record.grant_cred
         ok (core.result.Result.Ok { r with creds := a, cred_count := i })
 
 /-- [nonos_x_workbench_rule::rule::record::admits_members]:
-    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 196:0-198:1
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 206:0-208:1
     Visibility: public -/
 def rule.record.admits_members (r : rule.record.Record) : Result Bool := do
   if r.revoked
@@ -500,7 +543,7 @@ def rule.record.admits_members (r : rule.record.Record) : Result Bool := do
   else ok (¬ r.paused)
 
 /-- [nonos_x_workbench_rule::rule::record::resume]:
-    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 201:0-206:1
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 211:0-216:1
     Visibility: public -/
 def rule.record.resume
   (r : rule.record.Record) :

@@ -17,9 +17,9 @@
 //! A workbench's identity and forge credential grants, and the one host
 //! spelling a grant is made and asked under.
 
-use super::rule::host::{host_byte, normal_host, MAX_HOST};
+use super::rule::host::{host_byte, normal_host, MAX_HOST, MAX_LABEL};
 use super::rule::record::{
-    cred_granted, grant_cred, pause, resume, revoke, Record, Refusal, MAX_CREDS,
+    cred_granted, grant_cred, grant_for, pause, resume, revoke, Record, Refusal, MAX_CREDS,
 };
 
 fn norm(raw: &[u8]) -> Option<Vec<u8>> {
@@ -52,8 +52,13 @@ fn nothing_but_a_dns_name_is_a_host() {
     ] {
         assert_eq!(norm(bad), None, "{bad:?}");
     }
-    assert_eq!(norm(&[b'a'; MAX_HOST]).map(|v| v.len()), Some(MAX_HOST));
-    assert_eq!(norm(&[b'a'; MAX_HOST + 1]), None);
+    // The longest name: labels of 63, 63, 63 and 61 bytes and three dots.
+    let longest = [vec![b'a'; 63], vec![b'a'; 63], vec![b'a'; 63], vec![b'a'; 61]].join(&b'.');
+    assert_eq!(longest.len(), MAX_HOST);
+    assert_eq!(norm(&longest).map(|v| v.len()), Some(MAX_HOST));
+    let mut over = longest.clone();
+    over.push(b'a');
+    assert_eq!(norm(&over), None);
 }
 
 #[test]
@@ -109,4 +114,97 @@ fn pause_and_resume_keep_the_credential_grants() {
     let back = resume(pause(r)).unwrap();
     assert!(cred_granted(&back, &hash(4)));
     assert_eq!(back.identity, [3; 16]);
+}
+
+#[test]
+fn every_label_is_non_empty_short_and_never_starts_or_ends_with_a_hyphen() {
+    for bad in [
+        &b"github.com."[..],
+        b".github.com",
+        b"a..b",
+        b".",
+        b"-a.com",
+        b"a-.com",
+        b"a.-b.com",
+        b"a.com-",
+        b"-",
+    ] {
+        assert_eq!(norm(bad), None, "{:?}", core::str::from_utf8(bad));
+    }
+    for good in [&b"a"[..], b"a-b.c", b"xn--bcher-kva.example", b"1.2.3.4", b"a.b.c"] {
+        assert!(norm(good).is_some(), "{:?}", core::str::from_utf8(good));
+    }
+    let long = [b'a'; MAX_LABEL];
+    assert!(norm(&long).is_some());
+    let mut too_long = vec![b'a'; MAX_LABEL + 1];
+    assert_eq!(norm(&too_long), None);
+    too_long.insert(MAX_LABEL, b'.');
+    assert!(norm(&too_long).is_some(), "two labels of 63 and 1");
+}
+
+/// The keyring's own rule (nonos_gitcred field::host), restated: whatever it
+/// accepts, the kernel accepts as the same bytes, so a grant can be made for
+/// every host an entry can hold and for no other.
+fn keyring_accepts(h: &[u8]) -> bool {
+    !h.is_empty()
+        && h.len() <= 253
+        && h.split(|&b| b == b'.').all(|label| {
+            !label.is_empty()
+                && label.len() <= 63
+                && label.iter().all(|&b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+                && label[0] != b'-'
+                && label[label.len() - 1] != b'-'
+        })
+}
+
+#[test]
+fn the_kernel_and_the_keyring_accept_the_same_lowercase_hosts() {
+    let alphabet = b"a0-.";
+    let mut checked = 0;
+    for len in 1..=6usize {
+        let mut word = vec![0usize; len];
+        loop {
+            let h: Vec<u8> = word.iter().map(|&i| alphabet[i]).collect();
+            assert_eq!(norm(&h).as_deref() == Some(&h[..]), keyring_accepts(&h), "{h:?}");
+            checked += 1;
+            let mut i = 0;
+            while i < len {
+                word[i] += 1;
+                if word[i] < alphabet.len() {
+                    break;
+                }
+                word[i] = 0;
+                i += 1;
+            }
+            if i == len {
+                break;
+            }
+        }
+    }
+    assert_eq!(checked, 4 + 16 + 64 + 256 + 1024 + 4096);
+}
+
+#[test]
+fn asking_about_no_host_is_never_a_grant() {
+    let r = grant_cred(Record::with_identity([5; 16]), hash(1)).unwrap();
+    assert!(grant_for(&r, Some(&hash(1))));
+    assert!(!grant_for(&r, None));
+    assert!(!grant_for(&pause(r), Some(&hash(1))));
+    assert!(!grant_for(&revoke(r), Some(&hash(1))));
+}
+
+/// MkWorkbenchOf answers whoever owns the `keyring` endpoint. That is the
+/// whole caller check, so it holds only while the name stays reserved (no
+/// capsule may register it at run time) and baked to the vendor's keyring.
+#[test]
+fn the_keyring_name_stays_reserved_and_baked_to_the_vendor_keyring() {
+    let reserved = include_str!("../../../../src/services/registry/reserved.rs");
+    let names = reserved.split("const RESERVED_NAMES").nth(1).unwrap().split("];").next().unwrap();
+    assert!(names.contains("\"keyring\""), "keyring left RESERVED_NAMES");
+    let baked = include_str!(
+        "../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/baked_names.rs"
+    );
+    assert!(baked.contains("(\"keyring\", \"systems.nonos.keyring\")"));
+    let call = include_str!("../../../../src/syscall/microkernel/workbench_of.rs");
+    assert!(call.contains("caller_owns(\"keyring\")"));
 }

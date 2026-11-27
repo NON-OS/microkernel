@@ -590,36 +590,42 @@ theorem host_byte_spec (b : Std.U8) :
     accepts a name only at its full length: no separator, port or path can
     reach a grant through it. -/
 theorem normal_host_loop_spec (raw : Slice Std.U8) (out : Array Std.U8 253#usize) (i : Std.Usize)
-    (hraw : raw.length ≤ 253) (hi : i.val ≤ raw.length)
+    (label : Std.Usize) (prev : Std.U8)
+    (hraw : raw.length ≤ 253) (hi : i.val ≤ raw.length) (hlab : label.val ≤ 63)
     (hinv : ∀ j < i.val, ∃ c, out.val[j]? = some c ∧ hostByte c) :
-    rule.host.normal_host_loop raw out i ⦃ res => ∀ n, res.1 = some n →
+    rule.host.normal_host_loop raw out i label prev ⦃ res => ∀ n, res.1 = some n →
       n.val = raw.length ∧ ∀ j < n.val, ∃ c, res.2.val[j]? = some c ∧ hostByte c ⦄ := by
   unfold rule.host.normal_host_loop
   apply loop.spec_decr_nat
-    (measure := fun (st : (Array Std.U8 253#usize) × Std.Usize) => raw.length - st.2.val)
-    (inv := fun (st : (Array Std.U8 253#usize) × Std.Usize) =>
-      st.2.val ≤ raw.length ∧ ∀ j < st.2.val, ∃ c, st.1.val[j]? = some c ∧ hostByte c)
-  · intro ⟨arr, k⟩ ⟨hk, hall⟩
-    simp only at hk hall
+    (measure := fun (st : (Array Std.U8 253#usize) × Std.Usize × Std.Usize × Std.U8) =>
+      raw.length - st.2.1.val)
+    (inv := fun (st : (Array Std.U8 253#usize) × Std.Usize × Std.Usize × Std.U8) =>
+      st.2.1.val ≤ raw.length ∧ st.2.2.1.val ≤ 63 ∧
+        ∀ j < st.2.1.val, ∃ c, st.1.val[j]? = some c ∧ hostByte c)
+  · intro ⟨arr, k, lab, pv⟩ ⟨hk, hlb, hall⟩
+    simp only at hk hlb hall
     have hl : arr.val.length = 253 := by simp
     unfold rule.host.normal_host_loop.body
+    simp only [rule.host.MAX_LABEL]
     step*
     all_goals first
       | scalar_tac
       | (intro n e
          simp only [Option.some.injEq] at e
          subst e
-         have hkl : k.val = raw.length := by simp at *; scalar_tac
          exact ⟨by simp, fun j hj => hall j (by simp at *; scalar_tac)⟩)
-      | (refine ⟨by scalar_tac, fun j hj => ?_, by scalar_tac⟩
+      | (refine ⟨by scalar_tac, by scalar_tac, fun j hj => ?_, by scalar_tac⟩
          rw [a_post, Array.set_val_eq]
          by_cases hjk : j = k.val
          · subst hjk
            rw [List.getElem?_set_self (by scalar_tac)]
-           exact ⟨lower, rfl, o_post lower (by assumption)⟩
+           refine ⟨_, rfl, ?_⟩
+           first
+             | exact o_post _ (by assumption)
+             | (subst_vars; unfold hostByte; simp)
          · rw [List.getElem?_set_ne (fun e => hjk e.symm)]
            exact hall j (by scalar_tac))
-  · exact ⟨hi, hinv⟩
+  · exact ⟨hi, hlab, hinv⟩
 
 /-- A host is accepted only at its full length, from 1 to 253 bytes, and
     every byte it is written as is a lowercase letter, a digit, `-` or `.`:
@@ -634,7 +640,7 @@ theorem normal_host_spec (raw : Slice Std.U8) (out : Array Std.U8 253#usize) :
     | (intro n e; simp at e; done)
     | (have hle : raw.length ≤ 253 := by simp [rule.host.MAX_HOST] at *; scalar_tac
        have hne : raw.length ≠ 0 := by intro h0; simp_all
-       apply WP.spec_mono (normal_host_loop_spec raw out 0#usize hle (by simp) (by simp))
+       apply WP.spec_mono (normal_host_loop_spec raw out 0#usize 0#usize 46#u8 hle (by simp) (by simp) (by simp))
        intro res hres n e
        obtain ⟨h1, h2⟩ := hres n e
        exact ⟨h1, by omega, by omega, h2⟩)
