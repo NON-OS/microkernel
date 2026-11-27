@@ -36,3 +36,12 @@ fn an_unlisted_capsule_is_unaffected() {
     assert!(may_reach("vfs", "net.sockets"));
     assert!(may_reach("shield_core", "shield.prover"));
 }
+
+#[test]
+fn a_local_build_reaches_the_file_service_alone() {
+    assert_eq!(peers::LOCAL_PEERS, ["vfs_pool"]);
+    for other in ["net.sockets", "keyring", "crypto_pool", "entropy_pool", "spawn_proof", "policy"]
+    {
+        assert!(!peers::LOCAL_PEERS.contains(&other), "a local build reaches {other}");
+    }
+}
