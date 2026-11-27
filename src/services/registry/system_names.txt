@@ -301,6 +301,7 @@ endpoint.proof_io.reply
 endpoint.shield_vectors.reply
 endpoint.smp_stress.reply
 endpoint.spawn_proof.1.reply
+endpoint.spawn_proof.2.reply
 endpoint.spawn_proof.reply
 endpoint.std_proof.reply
 endpoint.std_tests.1.reply
@@ -366,6 +367,7 @@ shield_vectors
 smp_stress
 spawn_proof
 spawn_proof.1
+spawn_proof.2
 std_proof
 std_tests
 std_tests.1
