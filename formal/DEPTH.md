@@ -407,7 +407,13 @@ On `7730829c94` those paths did refuse at the mapper:
 
 So no W+X user page was reachable there. But the peer syscalls refused late. A lazy span recorded the protection and a surface was unpinned before the mapper refused. `fix/mmap-wx` moves the refusal to the top of both syscalls, as `peer_prot::wx_refused`, before anything changes. `extraction/peer-prot` proves that rule on the extracted code: `wx_refused_iff`, true exactly when bits 0 and 1 are both set.
 
-What closes the gap on the code side is a source pin. It checks that `install_mapping` and `install_mapping_in_asid` have exactly the two callers `map.rs` and `map_in_asid.rs`, and that each checks `is_wx_violation` before installing. `PolicyRefinement.is_wx_violation_iff` proves the check itself. Until that pin exists, W^X on the running kernel rests on that theorem plus the reading above, not on a theorem about every path. The bootloader's identity map of low memory is W+X and kernel-only until `clear_low_half`: a stated exception.
+The gap on the code side is closed by source pins on `kernel-wx-install-pins` (`kernel_proofs/src/wx_install_pins.rs`):
+
+- `install_mapping` and `install_mapping_in_asid` each have exactly one caller, `map.rs` and `map_in_asid.rs`, found by walking `src/`, so a new caller fails the pin.
+- Each of those callers checks `is_wx_violation` before its one install.
+- The two direct entry writers outside the manager, `MMU::map_single_page` and `AddressSpace::map_page`, check the same before they write.
+
+`PolicyRefinement.is_wx_violation_iff` proves that check on the extracted code. With the pins landed, W^X for the user half of the running kernel is that theorem plus the pins, not the model's premise alone. The bootloader's identity map of low memory is W+X and kernel-only until `clear_low_half`: a stated exception.
 
 ### What blocks the rest
 
