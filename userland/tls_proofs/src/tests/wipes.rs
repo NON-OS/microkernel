@@ -28,3 +28,5 @@ mod no_other_store;
 mod no_other_store_rule;
 #[path = "wipe_glue.rs"]
 mod wipe_glue;
+#[path = "wipe_record.rs"]
+mod wipe_record;

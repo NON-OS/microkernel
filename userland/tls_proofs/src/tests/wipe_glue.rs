@@ -16,7 +16,8 @@
 
 //! Where the TLS secrets are wiped on paths the host cannot watch, read from
 //! the source: the ECDHE secret, every HKDF block, the MAC's output, the
-//! Finished key, a flight's private keys on drop and at each settle.
+//! Finished key, a flight's private keys on drop and at each settle. The
+//! plaintext of every record sealed is in wipe_record.rs.
 
 const SERVER_KEYS: &str = include_str!("../../../nonos_tls/src/server_keys.rs");
 const P256: &str = include_str!("../../../nonos_tls/src/p256_share.rs");
@@ -31,7 +32,7 @@ const WALLET: &str =
     include_str!("../../../capsule_wallet_nonos/src/wallet/net/step/exchange/send.rs");
 const TERMINAL: &str = include_str!("../../../capsule_terminal/src/mixnet/exchange/tls_check.rs");
 
-fn before(text: &str, a: &str, b: &str) -> bool {
+pub(super) fn before(text: &str, a: &str, b: &str) -> bool {
     matches!((text.find(a), text.find(b)), (Some(x), Some(y)) if x < y)
 }
 
