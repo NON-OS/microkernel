@@ -145,7 +145,11 @@ pub fn unregister_inbox(module: &str) -> Option<usize> {
 /// auto-registration. the project liveness check covers the race
 /// where exit teardown unregisters the endpoint+inbox between a
 /// caller's `lookup_service` and the enqueue.
-pub fn try_enqueue_strict(module: &str, msg: IpcMessage) -> Result<(), StrictEnqueueError> {
+pub fn try_enqueue_strict(module: &str, mut msg: IpcMessage) -> Result<(), StrictEnqueueError> {
+    // Stamped with the sender's workbench generation before any inbox lock.
+    if msg.stamp.is_none() {
+        msg.stamp = crate::security::workbench::gate::stamp();
+    }
     let owner = REGISTRY.read().map.get(module).ok_or(StrictEnqueueError::MissingInbox)?.owner();
     // A zombie stays in the table until its tables are freed; it reads no
     // more mail, so it is dead to a sender as it is to `sys_pid_alive`. The
@@ -177,7 +181,8 @@ fn owner_lives(pid: u32) -> bool {
 /// `proc.{pid}`).
 pub fn try_dequeue_existing(module: &str) -> Option<IpcMessage> {
     let reg = REGISTRY.read();
-    reg.map.get(module).and_then(|inbox| inbox.dequeue())
+    let inbox = reg.map.get(module)?;
+    super::take::next_current(inbox)
 }
 
 pub fn peek(module: &str) -> Option<IpcMessage> {

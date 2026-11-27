@@ -28,6 +28,11 @@ pub struct IpcMessage {
     pub data: Vec<u8>,
     pub timestamp_ms: u64,
     pub correlation: u64,
+    /// The sending developer workbench and its generation when the message
+    /// was queued, or None outside every workbench. A message whose
+    /// workbench has since moved on (revoked or paused) is dropped at receive
+    /// (`security::workbench::gate::current`).
+    pub stamp: Option<(u64, u64)>,
     checksum64: u64,
 }
 
@@ -46,6 +51,7 @@ impl IpcMessage {
             data: super::wipe::try_copy(data)?,
             timestamp_ms: ts,
             correlation: 0,
+            stamp: None,
             checksum64: csum,
         })
     }
@@ -63,6 +69,7 @@ impl IpcMessage {
             data: super::wipe::try_copy(data)?,
             timestamp_ms: ts,
             correlation: 0,
+            stamp: None,
             checksum64: csum,
         })
     }
