@@ -157,6 +157,41 @@ itself.
   but that would make a stopped child the only kind of child a parent's
   exit ends.
 
+### As built (branch `kernel-job-control`)
+
+Writing the code showed the run queue already does more than the design
+assumed. The code relies on that, and is simpler and stricter than the
+text above in four places:
+
+1. **The queue is not touched.** The run queue holds every Ready and
+   Running pid, refuses duplicates in `insert`
+   (`src/process/scheduler/dispatch/run_queue.rs`), and drops a pid only
+   when it sleeps or exits. So a stop does not take a Ready member off the
+   queue, a continue does not put one back, and `wake_process` is
+   unchanged. A wake while stopped queues the member as it always did.
+   The member stays queued but is never claimed, and nothing can be queued
+   twice. Continue only clears the flag and wakes an idle CPU. This is what
+   the Lean model's `flag_change_keeps_state` says: the flag is the only
+   thing that changes.
+2. **`run_on` is gated too.** A preempted thread with nothing else to run
+   used to run on through `run_on`
+   (`src/process/scheduler/preemption/hand_off.rs`), which never went
+   through `claim`. It now refuses a flagged thread under the same lock.
+   The CPU then waits in `wait_out_stop`
+   (`src/process/scheduler/preemption/yield_body/stopped.rs`): it runs
+   whatever else is picked, and halts between picks, until `claim` hands
+   the thread back after a continue.
+3. **"Not running" means not in state Running.** The stop waits until no
+   member is Running, not until no CPU's `cpu_running` names it. A CPU
+   waiting in `wait_out_stop` still holds the stopped thread's stack but
+   runs none of its code. A check on `cpu_running` would wait on such a
+   CPU until the time limit.
+4. **A target in the caller's own thread group is refused.** A thread's
+   parent is the thread that created it. Without this, a thread could stop
+   its own group, itself included, with nothing left to continue it.
+   `authorize` answers `ERRNO_PERM`, the same as for any pid that is not
+   the caller's child.
+
 The flag is kept general so other callers can use it, as the workbench
 design does for pause and resume:
 - `set_stopped(pcb)` and `clear_stopped(pcb)` act on one control block,
