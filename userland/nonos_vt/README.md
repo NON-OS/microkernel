@@ -7,7 +7,7 @@ It is a `no_std` library with no capsule, service or capability word of its
 own. `capsule_terminal` uses it to show the output of the programs it starts
 (tool capsules, the Linux personality, `qwen`), and `terminal_line_proofs`
 compiles it on the host. The terminal is described in
-[docs/handbook/apps/terminal.md](../../docs/handbook/apps/terminal.md).
+[docs/using/terminal.md](../../docs/using/terminal.md).
 
 ## What is in it
 

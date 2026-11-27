@@ -4,7 +4,7 @@ Host test crate for the pure parts of the NONOS terminal. It compiles files of
 `userland/capsule_terminal` through `#[path]`, unchanged, and runs them against
 known answers on the host, with no window and no kernel. It depends on
 `nonos_vt` and `nonos_policy_proto` (`Cargo.toml`). The terminal is described
-in [docs/handbook/apps/terminal.md](../../docs/handbook/apps/terminal.md).
+in [docs/using/terminal.md](../../docs/using/terminal.md).
 
 ## What is under test
 
