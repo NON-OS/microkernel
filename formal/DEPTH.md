@@ -396,6 +396,19 @@ Each theorem is checked by Lean. A proof that rests on `sorry`, or on any axiom 
 
 The last row counts the property-tier functions of the image that a `_never_fails` theorem's statement names. Counted the same way, the previous image had 336; its reported 337 came from an earlier count.
 
+### W^X: what the model covers and what it does not
+
+`formal/Formal/Proofs/WX.lean` proves that no reachable state maps a page writable and executable. It does so by taking `perm.wx = false` as a premise of each mapping step (`mmap`, `load`, `protect`). The premise is the claim that every path writing a user leaf refuses W+X. The model has no step for one process mapping into another's address space, so `MkPeerMap`, `MkPeerProtect` and the lazy fill of a guest's span were covered only through the mapper they call, not by a step of their own.
+
+On `7730829c94` those paths did refuse at the mapper:
+
+- `MkPeerMap`, eager and lazy, and `MkPeerProtect` all install through `map_page_in_asid`, whose `is_wx_violation` check refuses W+X.
+- The ELF loader's `plan::build` calls `validate::input_fields`, which refuses a W+X segment before any page is mapped.
+
+So no W+X user page was reachable there. But the peer syscalls refused late. A lazy span recorded the protection and a surface was unpinned before the mapper refused. `fix/mmap-wx` moves the refusal to the top of both syscalls, as `peer_prot::wx_refused`, before anything changes. `extraction/peer-prot` proves that rule on the extracted code: `wx_refused_iff`, true exactly when bits 0 and 1 are both set.
+
+What closes the gap on the code side is a source pin. It checks that `install_mapping` and `install_mapping_in_asid` have exactly the two callers `map.rs` and `map_in_asid.rs`, and that each checks `is_wx_violation` before installing. `PolicyRefinement.is_wx_violation_iff` proves the check itself. Until that pin exists, W^X on the running kernel rests on that theorem plus the reading above, not on a theorem about every path. The bootloader's identity map of low memory is W+X and kernel-only until `clear_low_half`: a stated exception.
+
 ### What blocks the rest
 
 - **Loops.** A loop whose state is one unsigned counter is proved when the counter, the room left below its width, or the room left in a slice it walks decreases at every step (`loop.spec_decr_nat`). Loops over a range, whose safety depends on the range their caller passes, still need a bound invariant written by hand.
