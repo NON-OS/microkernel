@@ -20,6 +20,12 @@
 //! the child's stdout route in bits 0-1 and its stdin route in bits 4-5
 //! (process::stdio_route); the rest must be zero, so a later field can be
 //! given a meaning without a new call.
+//!
+//! `cert_len == 0` selects the local form: a program this machine built
+//! (security::local_build). It has no certificate and no manifest; the
+//! trailer is this machine's tag over the image and `requested_caps`, and
+//! the manifest field carries instead the child's file root, an absolute
+//! path inside the caller's own, as UTF-8 of 1 to 4096 bytes.
 
 #[repr(C)]
 #[derive(Clone, Copy)]

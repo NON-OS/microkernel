@@ -1,0 +1,67 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! `MkProcSpawn`'s local form: a program this machine built, started as the
+//! caller's own child with no certificate and no manifest.
+//!
+//! In their place the kernel checks this machine's own tag (local_build) over
+//! exactly the image and the caps asked for, under a local-build root the
+//! person enrolled this session (local_proof.rs). The caps are held to
+//! `LOCAL_CEILING` and to the caller's own (local_build::rules), and the file
+//! root to the caller's.
+
+use super::super::error::LoadError;
+use super::local_proof::{label, proved, refused};
+use crate::kernel_core::process_spawn::capsule_spawn::{
+    spawn_local_install, AttestedParent, LocalParams,
+};
+use crate::security::local_build::rules;
+
+pub(crate) fn spawn_local_child(
+    elf: &[u8],
+    trailer: &[u8],
+    requested_caps: u64,
+    asked_root: &str,
+    args: &[u8],
+    stdio: crate::process::stdio_route::Routes,
+) -> Result<u32, LoadError> {
+    let caller = crate::process::current_pid().ok_or(LoadError::BeyondParent)?;
+    let parent = AttestedParent::own_process().ok_or(LoadError::BeyondParent)?;
+    super::child_limits::check(parent.pid())?;
+    if elf.is_empty() {
+        return Err(LoadError::EmptyImage);
+    }
+    let (measurement, authority) = proved(elf, trailer, requested_caps)?;
+    let held = crate::process::caps::bits(caller).ok_or(LoadError::BeyondParent)?;
+    let caps = rules::local_admit(true, requested_caps, held).map_err(|r| refused(caller, r))?;
+    // The parent's own root bounds the child's: a parent that has ended has
+    // none to give, and is refused rather than read as the whole store.
+    let parent_root = crate::process::file_root(parent.pid()).ok_or(LoadError::BeyondParent)?;
+    let root = rules::narrow_root(parent_root.as_deref(), asked_root).ok_or(LoadError::FileRoot)?;
+    let name = label(&measurement);
+    let params = LocalParams {
+        name: &name,
+        elf,
+        caps,
+        measurement,
+        authority,
+        root: Some(root),
+        argv: super::child::exact_argv(args),
+        stdio,
+        parent,
+    };
+    spawn_local_install(&params).map_err(LoadError::Spawn)
+}

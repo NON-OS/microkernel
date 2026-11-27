@@ -36,4 +36,11 @@ pub enum LoadError {
     /// The caller already has as many live children, or sits as deep in its
     /// ancestry, as a spawned process may.
     Limit,
+    /// A local-form spawn whose tag is not this machine's, over this image
+    /// and these caps, under a local-build root enrolled this session.
+    NotLocalBuild,
+    /// A local-form spawn asking for a bit outside LOCAL_CEILING.
+    BeyondCeiling,
+    /// A local-form spawn whose file root is not a path inside the caller's.
+    FileRoot,
 }

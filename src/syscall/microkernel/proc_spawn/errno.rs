@@ -1,0 +1,34 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What each refusal of `MkProcSpawn`, signed or local, answers.
+
+use super::super::errnos::{
+    ERRNO_ACCES, ERRNO_AGAIN, ERRNO_BUSY, ERRNO_INVAL, ERRNO_PERM, ERRNO_SRCH,
+};
+use crate::kernel_core::process_spawn::capsule_spawn::{LoadError, SpawnError};
+
+pub(super) fn errno(e: LoadError) -> i64 {
+    match e {
+        LoadError::Manifest | LoadError::EmptyImage | LoadError::FileRoot => ERRNO_INVAL,
+        LoadError::ReservedName | LoadError::BeyondParent | LoadError::BeyondCeiling => ERRNO_PERM,
+        LoadError::Busy => ERRNO_BUSY,
+        LoadError::Limit => ERRNO_AGAIN,
+        // Killed while it was being installed: no such process is left.
+        LoadError::Spawn(SpawnError::Killed) => ERRNO_SRCH,
+        LoadError::TrustAnchor | LoadError::NotLocalBuild | LoadError::Spawn(_) => ERRNO_ACCES,
+    }
+}

@@ -40,6 +40,11 @@ pub(super) fn load_errno(e: LoadError) -> i64 {
         // Raised only by MkProcSpawn's strict load, never by this one.
         LoadError::Busy => ERRNO_BUSY,
         LoadError::Limit => ERRNO_AGAIN,
+        // The local form's refusals: raised only by MkProcSpawn, never by
+        // this load. Each is a refusal of authority or of a malformed root.
+        LoadError::BeyondCeiling => ERRNO_PERM,
+        LoadError::FileRoot => ERRNO_INVAL,
+        LoadError::NotLocalBuild => ERRNO_ACCES,
         LoadError::TrustAnchor | LoadError::Spawn(_) => ERRNO_ACCES,
     }
 }

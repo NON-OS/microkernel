@@ -20,8 +20,10 @@
 //! thread before it is published, and each way a process names another to
 //! talk to asks the mark first.
 
+mod form_tests;
 mod mark_tests;
 mod peer_tests;
+mod spawn_tests;
 
 const PCB: &str = include_str!("../../../../../src/process/core/pcb.rs");
 const BUILD: &str = include_str!("../../../../../src/process/core/table/build_pcb.rs");
