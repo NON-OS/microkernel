@@ -49,7 +49,7 @@ STD_AXIOMS = {'propext', 'Classical.choice', 'Quot.sound'}
 
 DOC_DEF = re.compile(
     r"/-- \[([^\]]+)\]:[^\n]*\n\s*Source: '([^']+)'[^\n]*?(?:\n[^\n]*?)*?-/\s*\n"
-    r"((?:@\[[^\]]*\]\s*\n)?)((?:noncomputable |partial |private )*)def ([^\s(:{\[]+)"
+    r"((?:@\[[^\]]*\]\s*\n)?)((?:noncomputable |partial |private )*)def\s+([^\s(:{\[]+)"
     r"(.*?):=", re.S)
 # Written out in every theorem rather than behind a macro: Lean reports an
 # error raised inside a macro at the macro's definition, which would hide which

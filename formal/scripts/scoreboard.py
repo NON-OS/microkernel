@@ -221,7 +221,7 @@ def extracted_functions():
     read from every generated module's doc comments and the `def` after each."""
     found = defaultdict(list)
     pat = re.compile(r"/-- \[([^\]]+)\]:\s*\n\s*Source: '([^']+)'[^\n]*?(?:\n[^\n]*?)*?-/\s*\n"
-                     r"(?:@\[[^\]]*\]\s*\n)?(?:noncomputable |partial |private )*def ([^\s(:]+)")
+                     r"(?:@\[[^\]]*\]\s*\n)?(?:noncomputable |partial |private )*def\s+([^\s(:]+)")
     for path in glob.glob(os.path.join(ROOT, "verification", "extraction", "**", "*.lean"),
                           recursive=True):
         if "/.lake/" in path:
