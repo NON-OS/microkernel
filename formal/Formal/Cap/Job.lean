@@ -14,13 +14,17 @@ thread lives in a layer beside it: what state the thread is in, whether it is
 stopped, how many times it is on a run queue, its parent, and whether it is a
 foreign guest's. A job state pairs that layer with the capability state.
 
+This follows the code as built (branch kernel-job-control): the run queue
+holds every ready and running thread, refuses a duplicate, and drops a thread
+only when it sleeps or exits; stop and continue change the flag and nothing
+else; and both paths that make a thread run, claim and the hand-off run_on,
+refuse a flagged thread under its state lock.
+
 Every step of the capability model is a step here and leaves the layer alone;
 every scheduler step leaves the capability state alone. Each scheduler step is
-one atomic transition, as the design makes it by taking the thread's state
-lock: stop sets the flag and leaves the queue in one step; continue clears it
-and queues in one; a wake readies and queues in one. The interleavings the
-lock rules out are therefore not steps of this model. That they are ruled out
-in the code is what the Kani harnesses the design lists check.
+one atomic transition, as the code makes it under the thread's state lock.
+The interleavings that lock rules out are therefore not steps of this model;
+that the code takes them under it is what the Kani harnesses check.
 -/
 
 import Formal.Cap.Mem
@@ -38,12 +42,19 @@ inductive TS where
   | dead
   deriving DecidableEq, Repr
 
+/-- On the run queue: the queue holds the ready and the running. -/
+def TS.live : TS → Bool
+  | .ready | .running => true
+  | _ => false
+
 structure Sched where
   ts : Pid → TS
   stopped : Pid → Bool
-  /-- How many times the thread is on a run queue. -/
+  /-- How many times the thread is on the run queue. -/
   queued : Pid → Nat
   parent : Pid → Option Pid
+  /-- The thread group (`thread_group_id`). -/
+  group : Pid → Nat
   /-- A foreign guest's thread: its personality alone controls it. -/
   guest : Pid → Bool
 
@@ -51,52 +62,50 @@ structure JSt where
   base : St
   sched : Sched
 
-/-- Who may stop or continue `p`: its parent, and only for a native thread. -/
+/-- Who may stop or continue `p` (`authorize`): its parent, for a native
+    thread outside the caller's own thread group. -/
 def mayJob (sc : Sched) (caller p : Pid) : Prop :=
-  sc.parent p = some caller ∧ sc.guest p = false
+  sc.parent p = some caller ∧ sc.guest p = false ∧ sc.group p ≠ sc.group caller
+
+/-- Queue a thread unless it is queued already (`insert` refuses a
+    duplicate). -/
+def enqueue (q : Nat) : Nat := if q = 0 then 1 else q
 
 inductive JStep (P : Plat) : JSt → JSt → Prop
   /-- Any step of the capability model. The scheduler layer is untouched. -/
   | base {s s' : St} {sc : Sched} : Step P s s' → JStep P ⟨s, sc⟩ ⟨s', sc⟩
-  /-- `stop`: set the flag, and take the thread off the run queue. Its
-      scheduling state is kept: a sleeper stays asleep, a running thread runs
-      on until its CPU switches. -/
+  /-- `stop`: set the flag. Nothing else changes. -/
   | stop {s : St} {sc : Sched} {caller p : Pid} : mayJob sc caller p →
-      JStep P ⟨s, sc⟩ ⟨s, { sc with
-        stopped := setF sc.stopped p true
-        queued := setF sc.queued p 0 }⟩
-  /-- `continue`: clear the flag and, if the thread is ready and not already
-      queued, queue it, under the one lock. A sleeper or a blocked thread is
-      left as it is. -/
+      JStep P ⟨s, sc⟩ ⟨s, { sc with stopped := setF sc.stopped p true }⟩
+  /-- `continue`: clear the flag. Nothing else changes. -/
   | cont {s : St} {sc : Sched} {caller p : Pid} : mayJob sc caller p →
-      JStep P ⟨s, sc⟩ ⟨s, { sc with
-        stopped := setF sc.stopped p false
-        queued := setF sc.queued p
-          (if sc.ts p = .ready ∧ sc.queued p = 0 then 1 else sc.queued p) }⟩
-  /-- A wake: a sleeper or blocked thread becomes ready, and is queued only
-      when its flag is clear and it is not on a queue already. -/
+      JStep P ⟨s, sc⟩ ⟨s, { sc with stopped := setF sc.stopped p false }⟩
+  /-- A wake: a sleeper or blocked thread becomes ready and is queued, flag
+      or no flag. -/
   | wake {s : St} {sc : Sched} {p : Pid} : (sc.ts p = .sleeping ∨ sc.ts p = .blocked) →
       JStep P ⟨s, sc⟩ ⟨s, { sc with
         ts := setF sc.ts p .ready
-        queued := setF sc.queued p
-          (if sc.stopped p = false ∧ sc.queued p = 0 then 1 else sc.queued p) }⟩
-  /-- A CPU claims a ready thread off its queue; a stopped one it refuses. -/
+        queued := setF sc.queued p (enqueue (sc.queued p)) }⟩
+  /-- A CPU claims a ready thread; a flagged one it refuses. -/
   | claim {s : St} {sc : Sched} {p : Pid} :
-      sc.ts p = .ready → 0 < sc.queued p → sc.stopped p = false →
-      JStep P ⟨s, sc⟩ ⟨s, { sc with
-        ts := setF sc.ts p .running
-        queued := setF sc.queued p (sc.queued p - 1) }⟩
-  /-- A preemption or a yield: the running thread is ready again, and goes
-      back on a queue unless it was stopped meanwhile. -/
+      sc.ts p = .ready → sc.stopped p = false →
+      JStep P ⟨s, sc⟩ ⟨s, { sc with ts := setF sc.ts p .running }⟩
+  /-- The hand-off: a preempted thread with nothing else to run runs on,
+      refused when flagged. -/
+  | runOn {s : St} {sc : Sched} {p : Pid} :
+      sc.ts p = .ready → sc.stopped p = false →
+      JStep P ⟨s, sc⟩ ⟨s, { sc with ts := setF sc.ts p .running }⟩
+  /-- A preemption or a yield: the running thread is ready again, still
+      queued. -/
   | preempt {s : St} {sc : Sched} {p : Pid} : sc.ts p = .running →
-      JStep P ⟨s, sc⟩ ⟨s, { sc with
-        ts := setF sc.ts p .ready
-        queued := setF sc.queued p (if sc.stopped p = false then 1 else 0) }⟩
-  /-- The running thread sleeps or blocks. -/
+      JStep P ⟨s, sc⟩ ⟨s, { sc with ts := setF sc.ts p .ready }⟩
+  /-- The running thread sleeps or blocks, and leaves the queue. -/
   | sleep {s : St} {sc : Sched} {p : Pid} (t : TS) :
       sc.ts p = .running → (t = .sleeping ∨ t = .blocked) →
-      JStep P ⟨s, sc⟩ ⟨s, { sc with ts := setF sc.ts p t }⟩
-  /-- Teardown, stopped or not: off every queue. -/
+      JStep P ⟨s, sc⟩ ⟨s, { sc with
+        ts := setF sc.ts p t
+        queued := setF sc.queued p 0 }⟩
+  /-- Teardown, stopped or not: off the queue. -/
   | exit {s : St} {sc : Sched} {p : Pid} :
       JStep P ⟨s, sc⟩ ⟨s, { sc with
         ts := setF sc.ts p .dead
@@ -108,113 +117,72 @@ def Sched.init : Sched where
   stopped := fun _ => false
   queued := fun _ => 0
   parent := fun _ => none
+  group := fun _ => 0
   guest := fun _ => false
 
 inductive JReachable (P : Plat) : JSt → Prop
   | boot : JReachable P ⟨init P, Sched.init⟩
   | step {j j' : JSt} : JReachable P j → JStep P j j' → JReachable P j'
 
-/-- The queue discipline: a thread is queued at most once; only a ready,
-    unstopped thread is queued; and every ready, unstopped thread is. -/
-structure QInv (sc : Sched) : Prop where
-  atMostOnce : ∀ p, sc.queued p ≤ 1
-  onlyReady : ∀ p, 0 < sc.queued p → sc.ts p = .ready ∧ sc.stopped p = false
-  noLost : ∀ p, sc.ts p = .ready → sc.stopped p = false → sc.queued p = 1
+/-- The queue discipline: a thread is queued once exactly when it is ready
+    or running, and otherwise not at all. -/
+def QInv (sc : Sched) : Prop :=
+  ∀ p, sc.queued p = if (sc.ts p).live then 1 else 0
 
-theorem qinv_init : QInv Sched.init where
-  atMostOnce := by intro p; simp [Sched.init]
-  onlyReady := by intro p h; simp [Sched.init] at h
-  noLost := by intro p h; simp [Sched.init] at h
+theorem qinv_init : QInv Sched.init := by
+  intro p; simp [Sched.init, TS.live]
 
 theorem qinv_step {P : Plat} {j j' : JSt} (hi : QInv j.sched) (hs : JStep P j j') :
     QInv j'.sched := by
-  have ⟨h1, h2, h3⟩ := hi
   cases hs with
   | base _ => exact hi
-  | @stop s sc caller p _ =>
-    dsimp only at h1 h2 h3
-    refine ⟨fun q => ?_, fun q hq => ?_, fun q hr hst => ?_⟩ <;> simp only [setF_apply] at * <;>
-      by_cases hqp : q = p <;> simp only [hqp, if_true, if_false] at * <;>
-      first | omega | exact h1 q | exact h2 q hq | exact h3 q hr hst | simp at hst
-  | @cont s sc caller p _ =>
-    dsimp only at h1 h2 h3
-    refine ⟨fun q => ?_, fun q hq => ?_, fun q hr hst => ?_⟩ <;> simp only [setF_apply] at * <;>
-      by_cases hqp : q = p
-    · subst hqp; rw [if_pos rfl]
-      by_cases hc : (sc.ts q = TS.ready ∧ sc.queued q = 0)
-      · rw [if_pos hc]; omega
-      · rw [if_neg hc]; exact h1 q
-    · simp only [hqp, if_false]; exact h1 q
-    · subst hqp; simp only [if_true] at hq ⊢; split at hq
-      · rename_i h; exact ⟨h.1, trivial⟩
-      · exact ⟨(h2 q hq).1, trivial⟩
-    · simp only [hqp, if_false] at hq ⊢; exact h2 q hq
-    · subst hqp; simp only [if_true]
-      by_cases h0 : sc.queued q = 0
-      · simp [hr, h0]
-      · have := h1 q; simp only [hr, h0, and_false, if_false]; omega
-    · simp only [hqp, if_false] at hst ⊢; exact h3 q hr hst
+  | stop _ => exact hi
+  | cont _ => exact hi
   | @wake s sc p hw =>
-    dsimp only at h1 h2 h3
-    have hnr : sc.ts p ≠ .ready := by rcases hw with h | h <;> rw [h] <;> decide
-    have hq0 : sc.queued p = 0 := by
-      cases h : sc.queued p with
-      | zero => rfl
-      | succ n => exact absurd (h2 p (by omega)).1 hnr
-    refine ⟨fun q => ?_, fun q hq => ?_, fun q hr hst => ?_⟩ <;> simp only [setF_apply] at * <;>
-      by_cases hqp : q = p
-    · subst hqp; rw [if_pos rfl]
-      by_cases hc : (sc.stopped q = false ∧ sc.queued q = 0)
-      · rw [if_pos hc]; omega
-      · rw [if_neg hc]; omega
-    · simp only [hqp, if_false]; exact h1 q
-    · subst hqp; simp only [if_true] at hq ⊢; split at hq
-      · rename_i h; exact ⟨trivial, h.1⟩
-      · omega
-    · simp only [hqp, if_false] at hq ⊢; exact h2 q hq
-    · subst hqp; simp [hst, hq0]
-    · simp only [hqp, if_false] at hr ⊢; exact h3 q hr hst
-  | @claim s sc p hr hq hst =>
-    dsimp only at h1 h2 h3
-    have h1p : sc.queued p = 1 := h3 p hr hst
-    refine ⟨fun q => ?_, fun q hq' => ?_, fun q hr' hst' => ?_⟩ <;> simp only [setF_apply] at * <;>
-      by_cases hqp : q = p
-    · subst hqp; simp only [if_true]; omega
-    · simp only [hqp, if_false]; exact h1 q
-    · subst hqp; simp only [if_true] at hq'; omega
-    · simp only [hqp, if_false] at hq' ⊢; exact h2 q hq'
-    · subst hqp; simp at hr'
-    · simp only [hqp, if_false] at hr' ⊢; exact h3 q hr' hst'
+    intro q
+    have hq := hi q
+    dsimp only at hq ⊢
+    by_cases hqp : q = p
+    · subst hqp
+      have h0 : sc.queued q = 0 := by
+        rw [hq]; rcases hw with h | h <;> simp [h, TS.live]
+      simp [setF_apply, enqueue, h0, TS.live]
+    · simp only [setF_apply, hqp, if_false]; exact hq
+  | @claim s sc p hr _ =>
+    intro q
+    have hq := hi q
+    dsimp only at hq ⊢
+    by_cases hqp : q = p
+    · subst hqp; simp only [setF_apply, if_true]; rw [hq, hr]; rfl
+    · simp only [setF_apply, hqp, if_false]; exact hq
+  | @runOn s sc p hr _ =>
+    intro q
+    have hq := hi q
+    dsimp only at hq ⊢
+    by_cases hqp : q = p
+    · subst hqp; simp only [setF_apply, if_true]; rw [hq, hr]; rfl
+    · simp only [setF_apply, hqp, if_false]; exact hq
   | @preempt s sc p hrun =>
-    dsimp only at h1 h2 h3
-    refine ⟨fun q => ?_, fun q hq => ?_, fun q hr hst => ?_⟩ <;> simp only [setF_apply] at * <;>
-      by_cases hqp : q = p
-    · subst hqp; simp only [if_true]; split <;> omega
-    · simp only [hqp, if_false]; exact h1 q
-    · subst hqp; simp only [if_true] at hq ⊢; split at hq
-      · rename_i h; exact ⟨trivial, h⟩
-      · omega
-    · simp only [hqp, if_false] at hq ⊢; exact h2 q hq
-    · subst hqp; simp [hst]
-    · simp only [hqp, if_false] at hr ⊢; exact h3 q hr hst
-  | @sleep s sc p t hrun ht =>
-    dsimp only at h1 h2 h3
-    refine ⟨h1, fun q hq => ?_, fun q hr hst => ?_⟩ <;> simp only [setF_apply] at * <;>
-      by_cases hqp : q = p
-    · subst hqp; have := (h2 q hq).1; rw [hrun] at this; exact absurd this (by decide)
-    · simp only [hqp, if_false]; exact h2 q hq
-    · subst hqp; simp only [if_true] at hr; rcases ht with h | h <;> subst h <;> simp at hr
-    · simp only [hqp, if_false] at hr; exact h3 q hr hst
+    intro q
+    have hq := hi q
+    dsimp only at hq ⊢
+    by_cases hqp : q = p
+    · subst hqp; simp only [setF_apply, if_true]; rw [hq, hrun]; rfl
+    · simp only [setF_apply, hqp, if_false]; exact hq
+  | @sleep s sc p t _ ht =>
+    intro q
+    have hq := hi q
+    dsimp only at hq ⊢
+    by_cases hqp : q = p
+    · subst hqp; rcases ht with h | h <;> subst h <;> simp [setF_apply, TS.live]
+    · simp only [setF_apply, hqp, if_false]; exact hq
   | @exit s sc p =>
-    dsimp only at h1 h2 h3
-    refine ⟨fun q => ?_, fun q hq => ?_, fun q hr hst => ?_⟩ <;> simp only [setF_apply] at * <;>
-      by_cases hqp : q = p
-    · subst hqp; simp
-    · simp only [hqp, if_false]; exact h1 q
-    · subst hqp; simp at hq
-    · simp only [hqp, if_false] at hq ⊢; exact h2 q hq
-    · subst hqp; simp at hr
-    · simp only [hqp, if_false] at hr ⊢; exact h3 q hr hst
+    intro q
+    have hq := hi q
+    dsimp only at hq ⊢
+    by_cases hqp : q = p
+    · subst hqp; simp [setF_apply, TS.live]
+    · simp only [setF_apply, hqp, if_false]; exact hq
 
 theorem qinv_reachable {P : Plat} {j : JSt} (h : JReachable P j) : QInv j.sched := by
   induction h with
@@ -232,55 +200,85 @@ theorem base_reachable {P : Plat} {j : JSt} (h : JReachable P j) : Reachable P j
     | stop _ => exact ih
     | cont _ => exact ih
     | wake _ => exact ih
-    | claim _ _ _ => exact ih
+    | claim _ _ => exact ih
+    | runOn _ _ => exact ih
     | preempt _ => exact ih
     | sleep _ _ _ => exact ih
     | exit => exact ih
 
 /-! ### The design's properties -/
 
-/-- A stopped thread is never claimed: it is on no queue. -/
-theorem stopped_never_queued {P : Plat} {j : JSt} (h : JReachable P j) {p : Pid}
-    (hs : j.sched.stopped p = true) : j.sched.queued p = 0 := by
-  have hi := qinv_reachable h
-  cases hq : j.sched.queued p with
-  | zero => rfl
-  | succ n =>
-    have := (hi.onlyReady p (by omega)).2
-    rw [hs] at this; exact absurd this (by decide)
+/-- No step starts a stopped thread: a thread that was not running and is
+    running after the step was not flagged. Both paths that make a thread
+    run, claim and run_on, are covered. -/
+theorem never_starts_stopped {P : Plat} {j j' : JSt} (hs : JStep P j j') {p : Pid}
+    (hbefore : j.sched.ts p ≠ .running) (hafter : j'.sched.ts p = .running) :
+    j.sched.stopped p = false := by
+  cases hs with
+  | base _ => exact absurd hafter hbefore
+  | stop _ => exact absurd hafter hbefore
+  | cont _ => exact absurd hafter hbefore
+  | @wake s sc q _ =>
+    by_cases hqp : p = q
+    · subst hqp; simp [setF_apply] at hafter
+    · simp only [setF_apply, hqp, if_false] at hafter; exact absurd hafter hbefore
+  | @claim s sc q _ hst =>
+    by_cases hqp : p = q
+    · subst hqp; exact hst
+    · simp only [setF_apply, hqp, if_false] at hafter; exact absurd hafter hbefore
+  | @runOn s sc q _ hst =>
+    by_cases hqp : p = q
+    · subst hqp; exact hst
+    · simp only [setF_apply, hqp, if_false] at hafter; exact absurd hafter hbefore
+  | @preempt s sc q _ =>
+    by_cases hqp : p = q
+    · subst hqp; simp [setF_apply] at hafter
+    · simp only [setF_apply, hqp, if_false] at hafter; exact absurd hafter hbefore
+  | @sleep s sc q t _ ht =>
+    by_cases hqp : p = q
+    · subst hqp; simp only [setF_apply, if_true] at hafter
+      rcases ht with h | h <;> rw [h] at hafter <;> exact absurd hafter (by decide)
+    · simp only [setF_apply, hqp, if_false] at hafter; exact absurd hafter hbefore
+  | @exit s sc q =>
+    by_cases hqp : p = q
+    · subst hqp; simp [setF_apply] at hafter
+    · simp only [setF_apply, hqp, if_false] at hafter; exact absurd hafter hbefore
 
-/-- A thread is on a run queue at most once, whatever wake races a continue. -/
+/-- A thread is on the run queue at most once. -/
 theorem queued_at_most_once {P : Plat} {j : JSt} (h : JReachable P j) (p : Pid) :
-    j.sched.queued p ≤ 1 :=
-  (qinv_reachable h).atMostOnce p
+    j.sched.queued p ≤ 1 := by
+  rw [qinv_reachable h p]; split <;> omega
 
-/-- No wake is lost: a ready thread that is not stopped is on a queue. -/
-theorem ready_unstopped_queued {P : Plat} {j : JSt} (h : JReachable P j) {p : Pid}
-    (hr : j.sched.ts p = .ready) (hs : j.sched.stopped p = false) :
-    j.sched.queued p = 1 :=
-  (qinv_reachable h).noLost p hr hs
+/-- No wake is lost: a ready thread is queued, stopped or not, so a continue
+    has only to clear the flag. -/
+theorem ready_queued {P : Plat} {j : JSt} (h : JReachable P j) {p : Pid}
+    (hr : j.sched.ts p = .ready) : j.sched.queued p = 1 := by
+  rw [qinv_reachable h p, hr]; rfl
 
-/-- A step that changes a stop flag changes nothing else that matters: no
-    thread's scheduling state, so a sleeper stays asleep and a blocked thread
-    stays blocked, and not the capability state, its IPC state included. -/
+/-- A step that changes a stop flag changes nothing else: no thread's
+    scheduling state, so a sleeper stays asleep, not the run queue, and not
+    the capability state, its IPC state included. -/
 theorem flag_change_keeps_state {P : Plat} {j j' : JSt} (hs : JStep P j j')
     (h : j'.sched.stopped ≠ j.sched.stopped) :
-    j'.sched.ts = j.sched.ts ∧ j'.base = j.base := by
+    j'.sched.ts = j.sched.ts ∧ j'.sched.queued = j.sched.queued ∧ j'.base = j.base := by
   cases hs with
   | base _ => exact absurd rfl h
-  | stop _ => exact ⟨rfl, rfl⟩
-  | cont _ => exact ⟨rfl, rfl⟩
+  | stop _ => exact ⟨rfl, rfl, rfl⟩
+  | cont _ => exact ⟨rfl, rfl, rfl⟩
   | wake _ => exact absurd rfl h
-  | claim _ _ _ => exact absurd rfl h
+  | claim _ _ => exact absurd rfl h
+  | runOn _ _ => exact absurd rfl h
   | preempt _ => exact absurd rfl h
   | sleep _ _ _ => exact absurd rfl h
   | exit => exact absurd rfl h
 
-/-- Only a thread's parent changes its stop flag, and only for a native
-    thread: a foreign guest's personality stays the only authority over it. -/
+/-- Only a thread's parent changes its stop flag, for a native thread outside
+    the parent's own thread group: a foreign guest's personality stays the only
+    authority over it, and no thread stops its own group. -/
 theorem job_authorized {P : Plat} {j j' : JSt} (hs : JStep P j j') {p : Pid}
     (h : j'.sched.stopped p ≠ j.sched.stopped p) :
-    ∃ caller, j.sched.parent p = some caller ∧ j.sched.guest p = false := by
+    ∃ caller, j.sched.parent p = some caller ∧ j.sched.guest p = false ∧
+      j.sched.group p ≠ j.sched.group caller := by
   cases hs with
   | base _ => exact absurd rfl h
   | @stop s sc caller q hm =>
@@ -292,7 +290,8 @@ theorem job_authorized {P : Plat} {j j' : JSt} (hs : JStep P j j') {p : Pid}
     · subst hq; exact ⟨caller, hm⟩
     · simp only [setF_apply, hq, if_false] at h; exact absurd rfl h
   | wake _ => exact absurd rfl h
-  | claim _ _ _ => exact absurd rfl h
+  | claim _ _ => exact absurd rfl h
+  | runOn _ _ => exact absurd rfl h
   | preempt _ => exact absurd rfl h
   | sleep _ _ _ => exact absurd rfl h
   | exit => exact absurd rfl h
