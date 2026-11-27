@@ -23,7 +23,10 @@
 
 extern crate alloc;
 
+pub mod control;
 pub mod cover_model;
+#[path = "../../capsule_net_nym/src/json/mod.rs"]
+pub mod json;
 pub mod crypto;
 pub mod message;
 pub mod mixnet;
@@ -36,6 +39,7 @@ pub mod sphinx;
 pub mod state;
 pub mod surb;
 pub mod topology;
+pub mod trace;
 pub mod ws_frame;
 
 /// The record of fragments sent and not yet acknowledged, and the mix delay
@@ -63,6 +67,8 @@ mod delivery_tests;
 mod frame_tests;
 #[cfg(test)]
 mod ledger_tests;
+#[cfg(test)]
+mod link_health_tests;
 #[cfg(test)]
 mod reassembly_tests;
 #[cfg(test)]

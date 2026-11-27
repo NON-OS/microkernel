@@ -23,27 +23,41 @@ const QUOTE_MAX: usize = 56;
 /// The gateway names this when it priced a packet it had no credit for.
 const OUT_OF_BANDWIDTH: &[u8] = b"out_of_bandwidth";
 
-/// Report what a gateway said in the clear, and say whether it was a refusal
-/// for want of allowance.
+/// What a clear-text frame from the gateway said.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Said {
+    /// It priced a packet it had no credit for: ask for allowance again.
+    OutOfAllowance,
+    /// An error: it refused something we sent (`error`, `typedError`).
+    Refused,
+    /// Anything else, an answer or a notice.
+    Other,
+}
+
+/// Report what a gateway said in the clear, and what kind of thing it was.
 ///
 /// Control messages are JSON, not blobs, and they are where a gateway
 /// explains itself: a refused packet, an exhausted allowance, a session it no
 /// longer recognises. Running them through the blob parser turned every one
 /// of them into the same authentication failure, so the explanation for a
 /// send going nowhere was thrown away each time it arrived.
-pub fn note_control(text: &[u8]) -> bool {
+pub fn note_control(text: &[u8]) -> Said {
     if contains(text, OUT_OF_BANDWIDTH) {
         trace::say(b"gateway refused the packet, no allowance left");
-        return true;
+        return Said::OutOfAllowance;
     }
+    let kind = field(text, "type");
     if let Some(message) = field(text, "message") {
         quote(b"gateway says", message.as_bytes());
-    } else if let Some(kind) = field(text, "type") {
+    } else if let Some(kind) = kind.as_ref() {
         quote(b"gateway control", kind.as_bytes());
     } else {
         quote(b"gateway control, unread", text);
     }
-    false
+    match kind.as_deref() {
+        Some("error") | Some("typedError") => Said::Refused,
+        _ => Said::Other,
+    }
 }
 
 fn field(text: &[u8], key: &str) -> Option<alloc::string::String> {

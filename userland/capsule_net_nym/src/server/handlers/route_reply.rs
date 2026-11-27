@@ -46,6 +46,8 @@ pub fn route_reply(tcp_port: u32, payload: &[u8]) {
     // the far end sends back unprompted.
     if payload.len() == ACK_PLAINTEXT_SIZE {
         if crate::server::acknowledge(payload) {
+            // Sealed under our ack key and carried back: the link works.
+            crate::server::link_proven();
             trace::say_num(b"fragment acknowledged, still waiting on", crate::server::waiting() as u64);
         } else {
             trace::say(b"fragment acknowledged again, or not one of ours");
@@ -58,6 +60,8 @@ pub fn route_reply(tcp_port: u32, payload: &[u8]) {
         trace::say_num(b"push dropped: no reply block key matched, keys held", keys_held() as u64);
         return;
     };
+    // Opened under a key we handed out, so the link carries what we seal.
+    crate::server::link_proven();
     // It came back on one of our blocks, so the far end holds one fewer.
     TABLE.lock().with_sphinx_session(|session| session.surbs.spent());
     let mut pending = PENDING.lock();

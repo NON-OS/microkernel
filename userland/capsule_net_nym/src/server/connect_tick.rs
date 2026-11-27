@@ -16,38 +16,76 @@
 
 use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
+use nonos_libc::mk_uptime_ms;
+use spin::Mutex;
+
+use super::link_health::{LinkHealth, Lost, State};
 use crate::gateway_client;
 use crate::setup;
+use crate::trace;
 
 static CONNECTED: AtomicBool = AtomicBool::new(false);
 static NEXT: AtomicUsize = AtomicUsize::new(0);
-/// Idle ticks left to sit out before the next attempt.
-static SKIP: AtomicUsize = AtomicUsize::new(0);
-/// How many ticks the next failure will wait, doubling each time.
-static BACKOFF: AtomicUsize = AtomicUsize::new(1);
-
-/// Ceiling on the wait. Retrying at tick rate forever leans on gateways other
-/// people pay for; giving up strands the machine after one bad minute.
-const MAX_BACKOFF: usize = 64;
+/// When to dial, and when to stop (link_health.rs).
+static HEALTH: Mutex<LinkHealth> = Mutex::new(LinkHealth::new());
 
 /// Whether a gateway is bound.
 pub fn connected() -> bool {
     CONNECTED.load(Ordering::Relaxed)
 }
 
+/// Whether the mixnet is unavailable: links kept failing before they proved
+/// themselves, and nothing is dialled until the cooldown ends.
+pub fn unavailable() -> bool {
+    matches!(HEALTH.lock().state(), State::Unavailable { .. })
+}
+
+/// Something sealed under our keys came back through the bound link, so it
+/// carries what we seal: losing it later is a loss, not a refusal.
+pub fn link_proven() {
+    HEALTH.lock().proven();
+}
+
+/// The gateway answered something we sent with an error. Enough of them and
+/// the link is dropped as one that refused us.
+pub fn gateway_refused() {
+    let drop_it = HEALTH.lock().refused_send();
+    if drop_it {
+        trace::say(b"gateway keeps refusing what we send, dropping the link");
+        gateway_lost();
+    }
+}
+
 /// Report that the bound gateway stopped accepting bytes.
 ///
-/// The next idle moment dials again. Backoff is reset because this is a
-/// connection that worked and then went away, not a candidate that has been
-/// refusing us.
+/// A link that had proven itself is dialled again at once. One that never
+/// did (a gateway that registers us and then refuses what we seal under the
+/// key it derived) counts as a failure, and enough of them in a row make the
+/// mixnet unavailable for a cooldown (link_health.rs).
 pub fn gateway_lost() {
-    CONNECTED.store(false, Ordering::Relaxed);
+    let was_bound = CONNECTED.swap(false, Ordering::Relaxed);
     // The key belonged to the link that went away; the next one registers anew.
     crate::state::clear_gateway_shared_key();
     // What was queued for it was sealed for that link; its clients are told.
     super::outbound::lost();
-    SKIP.store(0, Ordering::Relaxed);
-    BACKOFF.store(1, Ordering::Relaxed);
+    // Several callers can notice one loss; it is counted once.
+    if !was_bound {
+        return;
+    }
+    match HEALTH.lock().lost(mk_uptime_ms()) {
+        Lost::Worked => {}
+        Lost::Unproven { failures } => {
+            trace::say_num(b"gateway link lost before it carried anything back, in a row", failures as u64)
+        }
+        Lost::Unavailable { until } => unavailable_until(until),
+    }
+}
+
+fn unavailable_until(until: i64) {
+    trace::say_num(
+        b"mixnet unavailable: links keep failing before they carry anything back; next try, uptime s",
+        (until / 1000) as u64,
+    );
 }
 
 /// Try one bootstrap candidate while nothing is asking to be served.
@@ -55,20 +93,16 @@ pub fn gateway_lost() {
 /// One per idle tick, not the whole list at boot: each stage waits a real
 /// round trip, and everything downstream waits on this capsule.
 pub fn connect_tick() {
-    if CONNECTED.load(Ordering::Relaxed) {
-        return;
-    }
-    let skip = SKIP.load(Ordering::Relaxed);
-    if skip > 0 {
-        SKIP.store(skip - 1, Ordering::Relaxed);
+    if CONNECTED.load(Ordering::Relaxed) || !HEALTH.lock().may_dial(mk_uptime_ms()) {
         return;
     }
     let index = NEXT.fetch_add(1, Ordering::Relaxed);
     if gateway_client::connect_candidate(setup::tcp_port(), index) {
+        HEALTH.lock().linked(mk_uptime_ms());
         CONNECTED.store(true, Ordering::Relaxed);
         return;
     }
-    let wait = BACKOFF.load(Ordering::Relaxed);
-    SKIP.store(wait, Ordering::Relaxed);
-    BACKOFF.store((wait * 2).min(MAX_BACKOFF), Ordering::Relaxed);
+    if let Some(until) = HEALTH.lock().refused(mk_uptime_ms()) {
+        unavailable_until(until);
+    }
 }

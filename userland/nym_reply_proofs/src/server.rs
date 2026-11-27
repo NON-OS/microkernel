@@ -22,3 +22,5 @@
 pub mod parse_req;
 #[path = "../../capsule_net_nym/src/server/respond.rs"]
 pub mod respond;
+#[path = "../../capsule_net_nym/src/server/link_health.rs"]
+pub mod link_health;
