@@ -36,7 +36,7 @@ pub mod types;
 
 pub use api::*;
 pub use argv::set_argv;
-pub use local_build::{file_root, is_local_build, mark_local_build};
+pub use local_build::{current_is_local_build, file_root, is_local_build, mark_local_build};
 pub use pcb::ProcessControlBlock;
 pub use suspend::*;
 pub use table::*;

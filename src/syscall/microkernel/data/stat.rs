@@ -22,6 +22,11 @@ use super::kept_name::may_reach;
 use super::name::copy_name;
 
 pub fn sys_data_stat(name_ptr: u64, name_len: u64) -> i64 {
+    // A local build reaches files through the file service, below its root,
+    // and the data volume is no tree under any root.
+    if crate::process::current_is_local_build() {
+        return ERRNO_PERM;
+    }
     let caps = crate::syscall::caps::current_caps_or_default();
     if !caps.can_open_files() {
         return ERRNO_PERM;

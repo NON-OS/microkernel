@@ -21,13 +21,19 @@ use alloc::string::String;
 use core::sync::atomic::Ordering;
 
 use super::pcb::ProcessControlBlock;
-use super::{ProcessState, PROCESS_TABLE};
+use super::{current_pid, ProcessState, PROCESS_TABLE};
 
 /// Whether `pid` is a program this machine built, held to the local-build
 /// peer list (process::core::pcb). A pid with no record reads as held: the
 /// answer may only ever be the stricter one.
 pub fn is_local_build(pid: u32) -> bool {
     PROCESS_TABLE.find_by_pid(pid).map_or(true, |p| p.local_build.load(Ordering::Acquire))
+}
+
+/// Whether the calling thread is a program this machine built. A caller with
+/// no pid reads as one: the answer may only ever be the stricter one.
+pub fn current_is_local_build() -> bool {
+    current_pid().map_or(true, is_local_build)
 }
 
 /// `pid`'s file root: Some(None) for the whole store, Some(Some(root)) for a
