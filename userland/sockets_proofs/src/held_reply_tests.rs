@@ -24,9 +24,9 @@ use nonos_libc::{serial, take_replies};
 use crate::fresh_table::fresh;
 use crate::protocol::{E_NO_TRANSPORT, E_OK, OP_CONNECT};
 use crate::server::install_transport::{install_transport, uninstall_transport};
+use crate::server::pending::verdict::kept;
 use crate::server::request::{current, receive};
 use crate::server::respond::{respond, respond_to};
-use crate::server::verdict::kept;
 use crate::sockets::{Kind, SOCKETS};
 
 fn le32(b: &[u8], off: usize) -> u32 {

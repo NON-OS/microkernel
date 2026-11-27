@@ -17,11 +17,13 @@
 //! Stream connects that are waiting for their handshake.
 
 mod advance;
+mod cancel;
 mod settle;
 mod start;
 mod table;
 mod verdict;
 
 pub use advance::advance;
+pub use cancel::cancel;
 pub use start::start;
 pub use table::waiting;

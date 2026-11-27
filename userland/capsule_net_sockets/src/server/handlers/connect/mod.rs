@@ -36,4 +36,4 @@ pub use handle::handle;
 pub use handle_host::handle_host;
 pub use handle_nb::handle as handle_nb;
 pub use host_target::is_direct;
-pub use pending::{advance, waiting};
+pub use pending::{advance, cancel as cancel_pending, waiting};
