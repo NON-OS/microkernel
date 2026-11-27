@@ -394,6 +394,7 @@
   "src/security/market_capsule/client/linux_policy_wire.rs",
   "src/security/market_capsule/client/status_map.rs",
   "src/security/market_capsule/error.rs",
+  "src/security/tpm/crb/reach_rule.rs",
   "src/security/tpm/device_secret/digest.rs",
   "src/security/tpm/device_secret/public.rs",
   "src/security/tpm/fifo/bus.rs",
