@@ -134,7 +134,7 @@ on `0.0.0.0:2222` through net.sockets' Direct route.
   both postures, and
   checks that it is this refusal that stops the build, not some other error.
 - **The Direct route.** net.sockets opens a listener only when the chosen
-  network is Direct, as it allows a name lookup. Under Nym or Anyone,
+  network is Direct, as it allows a name lookup. Under Nym or Tor,
   OP_LISTEN is refused with no transport and nsh.front keeps reopening
   without ever listening. A dev image that serves nsh must be set to Direct.
 - **No host-side record.** nsh.front holds no filesystem capability and keeps

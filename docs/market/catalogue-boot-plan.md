@@ -10,7 +10,7 @@ catalogue ships, and how its logs become the apps' measured boxes.
   baseline index carries the 17 listings (mk/21 and the seal pass
   `--catalogue` now). The log says which key it was. Re-signing with the
   real key is the project's, offline.
-- QEMU with the IOMMU on, the Anyone network up (installs leave through it),
+- QEMU with the IOMMU on, Tor up (installs leave through it),
   and the serial log kept. Then the test-matrix hardware where it can run.
 
 ## For each app: one boot, one log
@@ -41,8 +41,8 @@ catalogue ships, and how its logs become the apps' measured boxes.
 | flac | `head -c 16000 /dev/urandom > in.raw`; encode it raw (16-bit mono 8 kHz); decode |
 | lame | `lame -r in.raw out.mp3`; `lame --decode out.mp3 back.wav` |
 | geth | `geth --dev --datadir dev console`: `eth.blockNumber`, `exit` |
-| profanity | `linux profanity`: `/connect` a throwaway account on a public server over Anyone, then over Nym; `/omemo gen`; send one OMEMO message to a second throwaway account and read it there; `/quit`. Then once with no network running: the connect must fail with ENETUNREACH on the [LINUX] line, never go direct |
-| monero | `linux monero-wallet-cli --version`; then `linux monerod --version` must be refused at its installed path (a held program); with the network path, `linux monero-wallet-cli --generate-new-wallet w --daemon-address <a public node>:18089` over Anyone, then over Nym, `refresh`, `exit` |
+| profanity | `linux profanity`: `/connect` a throwaway account on a public server over Tor, then over Nym; `/omemo gen`; send one OMEMO message to a second throwaway account and read it there; `/quit`. Then once with no network running: the connect must fail with ENETUNREACH on the [LINUX] line, never go direct |
+| monero | `linux monero-wallet-cli --version`; then `linux monerod --version` must be refused at its installed path (a held program); with the network path, `linux monero-wallet-cli --generate-new-wallet w --daemon-address <a public node>:18089` over Tor, then over Nym, `refresh`, `exit` |
 
 ## Three checks that must fail closed
 

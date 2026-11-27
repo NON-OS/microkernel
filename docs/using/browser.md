@@ -20,14 +20,14 @@ Type in the address bar and press `Enter`. What you typed decides what happens:
 |---|---|
 | An address that starts `http://` or `https://` | opens it as typed |
 | A host name with a real top-level name, such as `example.org/news` | opens it over `https://` |
-| `localhost` or a name ending in `.localhost`, an IPv4 address, or a name ending in `.anyone` | opens it over plain `http://` |
+| `localhost` or a name ending in `.localhost`, an IPv4 address, or a name ending in `.onion` | opens it over plain `http://` |
 | `about:loads`, `about:engine` or any other `about:` name | shows a page the Browser serves itself |
 | `proxy socks5://host:port` or `proxy off` | sets or clears your own SOCKS5 proxy, see below |
 | Anything else, words with spaces included | searches for it |
 
 Searches go to `https://html.duckduckgo.com/html/?q=%s`, the version of DuckDuckGo that works without scripts. The Settings panel shows it as `Search: html.duckduckgo.com`, and nothing changes it. Another scheme typed in the bar, such as `ftp:` or `file:`, is searched for, not opened.
 
-An `.anyone` name opens over plain http because the onion circuit already encrypts the stream end to end and proves the service's key, and no certificate authority signs `.anyone` names.
+A `.onion` name opens over plain http because the onion circuit already encrypts the stream end to end and proves the service's key, and few certificate authorities sign `.onion` names.
 
 While a page loads, Reload turns into a Stop cross, and the page on screen, or the home page, stays until the new page arrives to replace it. The stage a load has reached and its host, `Connecting to`, `Securing`, `Requesting`, `Downloading` or `Rendering`, go to the window's status line, which the page area shows only while it has no page to draw. Short messages, such as the notice when you change network, also show for six seconds in a bubble at the foot of the page, when a page is on screen.
 
@@ -64,15 +64,15 @@ While the page has the keyboard, its scripts hear each key first, and a script t
 
 ## Which network a page leaves through
 
-The Browser uses the same three networks as the rest of NONOS: the [Nym mixnet](../overview/glossary-linux-personality.md#nym-mixnet), the [Anyone network](../overview/glossary-amnesic-boot.md#anyone-network) and Direct. The panel calls them `Nym mixnet`, `Anyone network` and `Direct, not anonymised`.
+The Browser uses the same three networks as the rest of NONOS: the [Nym mixnet](../overview/glossary-linux-personality.md#nym-mixnet), [Tor](../overview/glossary-stark-proof.md#tor-network) and Direct. The panel calls them `Nym mixnet`, `Tor` and `Direct, not anonymised`.
 
 ```mermaid
 flowchart TD
     bar["address bar"] --> about["about: page, served from memory"]
     bar --> host["each connection's host"]
-    host -->|".anyone name"| anon["net.anon"]
+    host -->|".onion name"| anon["net.anon"]
     host -->|"Nym mixnet chosen"| socks["net.socks5"]
-    host -->|"Anyone network chosen"| anon
+    host -->|"Tor chosen"| anon
     host -->|"Direct chosen"| sockets["net.sockets"]
     sockets -->|"proxy set"| proxy["your own SOCKS5 proxy"]
     host -->|"service not running"| refused["Navigation failed: nothing is sent"]
@@ -85,7 +85,7 @@ A Browser process reads the system's `Default network` once, when it starts, fro
 ### Switch the network for this window
 
 1. Open the menu at the right end of the toolbar. The Settings panel lists the three networks with the chosen one marked, then the proxy row and the search engine.
-2. Click a network. The panel closes and a notice says, for example, `Anyone network from the next request.`
+2. Click a network. The panel closes and a notice says, for example, `Tor from the next request.`
 
 A page already loading keeps the network it started on, with one exception: once you leave Direct, nothing more of it leaves directly (see No fallback below). While the panel is open, keys do nothing, and a click outside it closes it. The choice lasts as long as the window's process, is written nowhere, and leaves the system default as it was.
 
@@ -94,25 +94,22 @@ A page already loading keeps the network it started on, with one exception: once
 Every connection takes its way from its own host when it opens:
 
 - Nym mixnet chosen: through `net.socks5`, the SOCKS5 front of the mixnet. The exit looks the name up.
-- Anyone network chosen: through `net.anon`. The exit looks the name up.
+- Tor chosen: through `net.anon`. The exit looks the name up.
 - Direct chosen: through `net.sockets`, with names looked up in the clear by `net.dns`.
-- An `.anyone` name always goes through `net.anon`, whatever you chose, and is refused when `net.anon` is not running.
-- A page reached at an `.anyone` address is a page of the Anyone network: everything it loads leaves through Anyone, its images on ordinary hosts too.
+- A `.onion` name always goes through `net.anon`, whatever you chose, and is refused when `net.anon` is not running.
+- A page reached at a `.onion` address is a page of the Tor network: everything it loads leaves through Tor, its images on ordinary hosts too.
 
 ### No fallback
 
 When the chosen network's service is not running, the page fails and nothing is sent: `The Nym mixnet is chosen, but its service net.socks5 is not running, so nothing was sent.` Nothing is tried over another network. Nothing leaves directly unless the page's network is Direct and Direct is still your choice.
 
-The Browser offers one switch of its own. When Nym exits stop answering, or the mixnet does not connect within its wait, the error page carries a link, `Switch to the Anyone network and load this page again`. The switch lasts until you choose another network in the panel. A page cannot make it for you: the link works only on that error page.
+The Browser offers one switch of its own. When Nym exits stop answering, or the mixnet does not connect within its wait, the error page carries a link, `Switch to Tor and load this page again`, which points at `about:tor`. The switch lasts until you choose another network in the panel. A page cannot make it for you: the link works only on that error page.
 
-### Short .anyone names
-
-A full `.anyone` address has 56 characters before `.anyone`. A shorter one is looked up in a list the Anyone DNS services sign. While such a page is on screen, a band under the toolbar says: `Reached by a short .anyone name from the list the Anyone DNS services sign. A short name is weaker than the full address: the list decides where it points. NONOS refuses a name that changes service within a boot.` Type the full address when you have it.
 
 ## Your own SOCKS5 proxy
 
 - Type `proxy socks5://host:port` in the address bar and press `Enter`, or click `Set proxy (type host:port)` in the Settings panel, which fills in `proxy socks5://` for you. Type `proxy off`, or click `Turn proxy off`, to clear it.
-- It carries traffic only on Direct: with a proxy set and Direct chosen, connections go to your proxy instead of straight to the site, and the address bar reads `Network: direct, SOCKS5 proxy host:port`. With Nym or Anyone chosen it is kept for Direct and carries nothing: a network's own proxy is never stacked on yours.
+- It carries traffic only on Direct: with a proxy set and Direct chosen, connections go to your proxy instead of straight to the site, and the address bar reads `Network: direct, SOCKS5 proxy host:port`. With Nym or Tor chosen it is kept for Direct and carries nothing: a network's own proxy is never stacked on yours.
 - The proxy must take connections without a password: the Browser offers only the no-authentication method. One that asks gets `The SOCKS proxy you set asks for a password, which this browser cannot give.`
 - The host may not hold `/`, `@` or spaces, and the port must be 1 to 65535.
 - The site's name travels to the proxy inside the SOCKS5 request, so the proxy looks it up.
@@ -126,10 +123,10 @@ A mixnet holds every packet at every hop on purpose, so its waits are the longes
 |---|---|---|
 | Direct | 12 seconds, and 8 seconds to connect | 2 minutes |
 | Nym mixnet | 3 minutes | 15 minutes |
-| Anyone network | 30 seconds | 5 minutes |
+| Tor | 30 seconds | 5 minutes |
 
 - A response whose headers have arrived when time runs out is shown as far as it got.
-- While Nym or Anyone is still coming up, or its service has no room, the fetch asks again every second for up to 3 minutes.
+- While Nym or Tor is still coming up, or its service has no room, the fetch asks again every second for up to 3 minutes.
 - A failure that might not happen again (no connection, a send that broke, no answer, a proxy that restarted, silent Nym exits) is tried up to twice more before the error page shows. A certificate or TLS failure is never tried again, nor a form sent with POST once its request may have left.
 
 ## Secure connections
@@ -144,7 +141,7 @@ A mixnet holds every packet at every hop on purpose, so its waits are the longes
 
 - Every request carries `Host`, `User-Agent`, `Accept`, `Accept-Language: en-US,en;q=0.5`, `Accept-Encoding: gzip, deflate` and `Connection`, plus `Cookie` when the jar holds one and the form headers on a POST. It carries no `Referer` and nothing else.
 - The `User-Agent` is the Firefox 128 ESR on Windows string that Tor Browser sends from every platform, so a site sees a common string, not one only NONOS sends. A page's `navigator.userAgent` says the same.
-- Over Direct with no proxy of your own, every site sees this machine's address and your local network sees each name looked up. Over Nym or Anyone, the exit sees the host name and the content of a plain http page. An `.anyone` service is reached inside the Anyone network, with no exit.
+- Over Direct with no proxy of your own, every site sees this machine's address and your local network sees each name looked up. Over Nym or Tor, the exit sees the host name and the content of a plain http page. A `.onion` service is reached inside the Tor network, with no exit.
 
 ## What renders
 
@@ -183,7 +180,7 @@ The Browser is a [capsule](../overview/glossary-boot-root-record.md#capsule) who
 | Name lookups on Direct | in memory, up to 64 names | after 5 minutes each |
 
 - The jar keeps at most 300 cookies, and 50 for one domain, the oldest going first. That is below the 3000 RFC 6265 asks for, since nothing is kept past the process. A script cannot replace an HttpOnly cookie, and a plain http page cannot replace a Secure one.
-- Each network has its own jar, so a cookie set over Nym is never sent over Direct or Anyone.
+- Each network has its own jar, so a cookie set over Nym is never sent over Direct or Tor.
 - The boot-time `app.browser` process, when it does draw a window, outlives that window, so what it holds stays until the process ends, at the latest at restart.
 
 ## Limits
@@ -196,7 +193,7 @@ The Browser is a [capsule](../overview/glossary-boot-root-record.md#capsule) who
 | A server's TLS handshake | 512 KiB |
 | Redirects | five followed, then `too many redirects` |
 | Connections | eight in all, six to one host |
-| Connections through Nym or Anyone | four |
+| Connections through Nym or Tor | four |
 | A kept connection | closed after 20 seconds unused |
 | One document | 60,000 nodes, past which the address bar shows `page truncated` |
 | A PNG, GIF or BMP image | 4,000,000 pixels |
@@ -208,14 +205,14 @@ The error page reads `Navigation failed`, then the reason, then `The browser sto
 
 | The page says | What it means |
 |---|---|
-| `The Nym mixnet is chosen, but its service net.socks5 is not running, so nothing was sent.` | The mixnet's service is down. Choose another network in the panel, or wait. Anyone says the same of `net.anon`. |
-| `An .anyone address is reached only inside the Anyone network, which is not running.` | `net.anon` is down, and an `.anyone` page goes no other way. |
-| `The Nym mixnet did not finish connecting in 3 minutes, so nothing was sent.` | The mixnet never came up. The page offers the switch to Anyone. |
-| `Nym exits are not answering right now; try Anyone.` | `net.socks5` gave up on exits that stayed silent. The page offers the switch to Anyone. |
-| `No answer came back through the Nym mixnet in 3 minutes.` | Nothing arrived within the wait. Through Anyone the wait is 30 seconds. |
+| `The Nym mixnet is chosen, but its service net.socks5 is not running, so nothing was sent.` | The mixnet's service is down. Choose another network in the panel, or wait. Tor says the same of `net.anon`. |
+| `A .onion address is reached only over Tor, through net.anon, which is not running.` | `net.anon` is down, and a `.onion` page goes no other way. |
+| `The Nym mixnet did not finish connecting in 3 minutes, so nothing was sent.` | The mixnet never came up. The page offers the switch to Tor. |
+| `Nym exits are not answering right now; try Tor.` | `net.socks5` gave up on exits that stayed silent. The page offers the switch to Tor. |
+| `No answer came back through the Nym mixnet in 3 minutes.` | Nothing arrived within the wait. Through Tor the wait is 30 seconds. |
 | `example.org did not answer in 12 seconds.` | Direct: the site is down or overloaded. |
 | `No address was found for example.org.` | The name does not exist. Check the spelling. |
-| `Name lookup is not answering: no DNS server is reachable` | Direct: no DNS server answered. Check the network, or choose Nym or Anyone, whose exits look names up. |
+| `Name lookup is not answering: no DNS server is reachable` | Direct: no DNS server answered. Check the network, or choose Nym or Tor, whose exits look names up. |
 | `certificate not trusted: it was issued by an authority this browser does not trust` | The chain ends at a root that is not compiled in. |
 | `certificate name mismatch: the certificate is for a different name, not example.org` | The certificate belongs to another host. |
 | `certificate expired: the site's certificate has expired, or this machine's clock is wrong` | Check the clock the message shows. |
@@ -226,7 +223,7 @@ The error page reads `Navigation failed`, then the reason, then `The browser sto
 
 ## What is tested
 
-The [proof crates](../overview/glossary-peer-list.md#proof-crate) that compile the Browser's own modules on the host pass on this commit: `capsule_browser_proofs` (612 tests), `capsule_browser_html_proofs` (43) and `browser_http_proofs` (32), with `tls_proofs` (129) for the TLS client, `route_link_proofs` (73) for the route rules, and the `qjs-prelude` check of the script bindings. They hold, among other rules, the way each connection takes and the sentence each failure gets. A booted image loading pages through a live Nym gateway or a live Anyone circuit is not tested in this release.
+The [proof crates](../overview/glossary-peer-list.md#proof-crate) that compile the Browser's own modules on the host pass on this commit: `capsule_browser_proofs` (612 tests), `capsule_browser_html_proofs` (43) and `browser_http_proofs` (32), with `tls_proofs` (129) for the TLS client, `route_link_proofs` (73) for the route rules, and the `qjs-prelude` check of the script bindings. They hold, among other rules, the way each connection takes and the sentence each failure gets. A booted image loading pages through a live Nym gateway or a live Tor circuit is not tested in this release.
 
 The real-hardware report for this path covers browser traffic over Wi-Fi on the Realtek RTL8821CE, PCI `10ec:c821`: Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), maintainer hardware report, 6 October 2026; the image commit was not recorded. See [Wi-Fi and networking](wifi-and-networking.md).
 
@@ -238,7 +235,7 @@ The real-hardware report for this path covers browser traffic over Wi-Fi on the 
   - Left out of airgapped images: `networkFeatures` in `tools/nix/config.nix:50-58`; the toolbar: `on_toolbar` in `userland/capsule_browser/src/browser/event/on_toolbar.rs`.
 - Open a page or search
   - A `proxy` command is read first and the rest is sorted by kind: `commit` in `userland/capsule_browser/src/browser/event/omnibox_commit.rs:25-43`, `classify` in `userland/capsule_browser/src/browser/omnibox/classify.rs:41-73`.
-  - The search address: `SEARCH_TEMPLATE` in `userland/capsule_browser/src/browser/settings/search.rs:20`; plain http for `.anyone` names: `HostKind` in `userland/capsule_browser/src/browser/omnibox/classify_host.rs:19-28`.
+  - The search address: `SEARCH_TEMPLATE` in `userland/capsule_browser/src/browser/settings/search.rs:20`; plain http for `.onion` names: `HostKind` in `userland/capsule_browser/src/browser/omnibox/classify_host.rs:19-28`.
   - The page on screen stays until the new one arrives: `commit_doc` in `userland/capsule_browser/src/browser/fetch/commit_doc.rs:25`; load stages: `phase_label` in `userland/capsule_browser/src/browser/fetch/progress.rs:24-35`.
   - The status line shows only without a page: `paint` in `userland/capsule_browser/src/browser/paint/document.rs:25-30`; six-second notices: `tell` in `userland/capsule_browser/src/browser/state/tell.rs:31-35`.
 - Keys
@@ -254,9 +251,8 @@ The real-hardware report for this path covers browser traffic over Wi-Fi on the 
 - Which network a page leaves through
   - The panel's labels: `label` in `userland/capsule_browser/src/browser/net/mixnet/choice.rs:38-44`; the starting network: `from_system_default` in `userland/capsule_browser/src/browser/net/mixnet/system_default.rs:24-33`.
   - The switch notice: `on_click` in `userland/capsule_browser/src/browser/settings/click.rs:32-40`; each connection's way: `way` in `userland/capsule_browser/src/browser/net/mixnet/way.rs:104-117`.
-  - The `.anyone` names: `for_host` in `userland/nonos_route_link/src/pick.rs:117-123`; everything an `.anyone` page loads: `for_page` in `userland/capsule_browser/src/browser/net/mixnet/way.rs:98-101`.
-  - No fallback: `absent` in `userland/capsule_browser/src/browser/net/mixnet/refusal.rs:58-72`, `direct` in `userland/capsule_browser/src/browser/net/mixnet/way.rs:123-125`; the switch to Anyone: `switch_to_anyone` in `userland/capsule_browser/src/browser/fetch/exits/offer.rs:53-63`.
-  - Short names: `ONION_LEN` in `userland/nonos_route_link/src/pick.rs:80`, `SHORT_NOTICE` in `userland/nonos_route_link/src/pick.rs:106-108`.
+  - The `.onion` names: `is_onion` and `for_host` in `userland/nonos_route_link/src/pick.rs:71-109`; everything a `.onion` page loads: `for_page` in `userland/capsule_browser/src/browser/net/mixnet/way.rs:97-100`.
+  - No fallback: `absent` in `userland/capsule_browser/src/browser/net/mixnet/refusal.rs:58-72`, `direct` in `userland/capsule_browser/src/browser/net/mixnet/way.rs:123-125`; the switch to Tor: `SWITCH` in `userland/capsule_browser/src/browser/fetch/exits/rule.rs:55`, `switch_to_anyone` in `userland/capsule_browser/src/browser/fetch/exits/offer.rs:53-63`.
 - Your own SOCKS5 proxy
   - The address bar line: `network_line` in `userland/capsule_browser/src/browser/settings/panel.rs:30-37`; no password: `hello` in `userland/capsule_browser/src/browser/fetch/socks/hello.rs:20-26`.
   - Host and port rules: `parse_socks5` in `userland/capsule_browser/src/browser/proxy/parse_socks5.rs:21-34`; the name sent to the proxy: `request` in `userland/capsule_browser/src/browser/fetch/socks/request.rs`.

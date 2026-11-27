@@ -9,7 +9,7 @@ The Linux personality runs in several roles, each a separate spawn of the same s
 Three consequences:
 
 1. **The whole personality holds Network** for the run: its file code, its terminal, its signal machinery, every guest process it serves, and the socket path of the one program whose policy grants it is a small part of that. A bug anywhere in 82,441 lines of personality is a bug with network authority.
-2. **Network is all or nothing.** The bit opens every network service: `net.tcp`, `net.udp`, `net.dns` and `net.sockets` as well as the anonymity fronts. The rule that a guest's stream goes only through Anyone or Nym, never Direct (`userland/capsule_linux/src/linux/net/guest_route.rs:17-33`), and only to the destinations its policy names, is enforced by the personality's own code, which holds the authority to break it.
+2. **Network is all or nothing.** The bit opens every network service: `net.tcp`, `net.udp`, `net.dns` and `net.sockets` as well as the anonymity fronts. The rule that a guest's stream goes only through Tor or Nym, never Direct (`userland/capsule_linux/src/linux/net/guest_route.rs:17-33`), and only to the destinations its policy names, is enforced by the personality's own code, which holds the authority to break it.
 3. **The network bit is not proved.** The attestation statement covers the manifest's required capabilities (`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:81`); Network is optional for the personality, added by the role (`src/userspace/capsule_linux/run_net.rs:35`).
 
 The restart also costs a whole spawn of the personality (verification, load, stacks, endpoints) before a networked program can start.

@@ -12,7 +12,7 @@ ASRock B650M Pro RS WiFi (AM5): Realtek RTL8125BG 2.5 GbE (10ec:8125), an 802.11
 
 1. Before NONOS, from a Linux live stick: `lspci -nn > lspci.txt`, `lsusb > lsusb.txt`.
 2. Boot with a cable in the board's port; a USB keyboard and mouse. Desktop time.
-3. Network: `log rtl8169 igc net-core dhcp > net.txt`; load a page on Nym, Anyone and Direct.
+3. Network: `log rtl8169 igc net-core dhcp > net.txt`; load a page on Nym, Tor and Direct.
 4. Storage: an NVMe disk and a SATA disk attached; the installer lists both. `log nvme ahci BLOCK > disks.txt`.
 5. Sound: the test sound from the rear jack; `log hda audio usb-audio > audio.txt`.
 6. Reboot with the IOMMU off: `log IOMMU > iommu-off.txt`.

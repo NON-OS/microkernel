@@ -20,7 +20,7 @@ stop.
    keys](security/device-secrets-and-keys.md) and [Randomness and
    cryptography](security/randomness-and-cryptography.md).
 5. [TLS and certificate trust](security/tls-and-certificates.md) and [How the
-   Nym and Anyone transports are built](security/anonymity-transports.md) for
+   Nym and Tor transports are built](security/anonymity-transports.md) for
    what leaves the machine.
 6. [Capabilities](kernel/capabilities.md), [IOMMU](kernel/iommu.md) and [Signing
    and publisher keys](userland/signing-and-publisher-keys.md) for the

@@ -55,5 +55,5 @@ No tests in the crate. `aes_proofs` checks it against FIPS 197, its CTR
 modes against SP 800-38A and its CMAC against RFC 4493, and compiles `sub_byte.rs` and `xtime.rs` by
 `#[path]` to compare the S-box with a table. `nix flake check` runs that as
 `proofs-aes_proofs`. There are no Kani proofs. The relay cell encryption that uses it is described
-in [Anyone](../../docs/handbook/network/anyone.md). The kernel's own AES is a
+in [How the Nym and Tor transports are built](../../docs/security/anonymity-transports.md). The kernel's own AES is a
 separate implementation, in [Kernel crypto](../../docs/handbook/kernel/crypto.md).

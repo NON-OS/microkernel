@@ -280,7 +280,7 @@ Committed logs:
 - `capsule_socks5_proofs`: 65 tests pass on main
 .
 - No committed log of the `tests/live_gateway` unit run or interop runner, no booted run and
- no pcap; Nym and Anyone are listed as not run.
+ no pcap; Nym and Tor are listed as not run.
 
 ## Release checklist
 

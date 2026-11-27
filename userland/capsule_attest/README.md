@@ -48,7 +48,7 @@ not part of them.
 `OP_ROUTE_REPORT` takes who sent it from the kernel, not from the message: the
 sender's pid from the IPC layer, then that pid's spawn name and mask from the
 process table. The board accepts a report about Nym only from `net.nym` and
-about Anyone only from `net.anon`, each holding Network
+about Tor only from `net.anon`, each holding Network
 (`userland/route_proof/src/authorize.rs`). Reports name no relay, gateway or
 key.
 

@@ -8,7 +8,7 @@ the attest service's own protocol decoder (`capsule_attest/src/protocol`).
   long or wrong-version one is refused.
 - `facts_tests` and `nym_facts_tests`: the reports `net.anon` and `net.nym`
   build from their own facts.
-- `board_tests`: only `net.nym` about Nym and `net.anon` about Anyone, each
+- `board_tests`: only `net.nym` about Nym and `net.anon` about Tor, each
   holding Network, may post; a refused post changes nothing; ages are on the
   board's clock.
 - `frame_tests`: the post and the question decode with the attest service's
@@ -22,5 +22,5 @@ Run: `cd userland/route_proof_proofs && cargo test --release`. `nix flake check`
 checks on, then clippy; CI runs `nix flake check` in `.github/workflows/verify.yml`.
 
 See [the Nym mixnet capsule](../../docs/handbook/network/nym.md),
-[the Anyone onion routing capsule](../../docs/handbook/network/anyone.md) and
+[how the Tor transport is built](../../docs/security/anonymity-transports.md) and
 [proofs](../../docs/handbook/verification/proofs.md).

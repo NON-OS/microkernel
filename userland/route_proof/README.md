@@ -10,7 +10,7 @@ rule is proven on the host.
 ## The report
 
 `RouteReport` (`src/report.rs`) is a fixed 40 byte record, version 1: the
-network (Nym or Anyone), the `Stage` (nothing fetched, directory in progress,
+network (Nym or Tor), the `Stage` (nothing fetched, directory in progress,
 directory accepted, carrying traffic, stopped), the directory signatures
 verified and required, the relays or mix nodes the directory names, how long
 it stays valid, the open routes, and how many hops of the open route proved who
@@ -25,7 +25,7 @@ against.
 ## Who may report
 
 `may_report` (`src/authorize.rs`) accepts a report about Nym only from the
-process the kernel spawned as `net.nym`, and about Anyone only from `net.anon`,
+process the kernel spawned as `net.nym`, and about Tor only from `net.anon`,
 each holding Network. The name and capabilities come from the kernel's process
 table, not from the message. `Board::post` (`src/board.rs`) applies it, takes a
 report only when it decodes exactly, and keeps the latest per network with the
@@ -54,7 +54,7 @@ that cannot be read is `Unknown`.
 
 - It proves what the transport says it checked, not what happens on the wire.
   A report is the transport's own account.
-- It covers Nym and Anyone. Direct has no transport to report.
+- It covers Nym and Tor. Direct has no transport to report.
 
 ## Tests
 
@@ -63,4 +63,4 @@ the frames against the attest service's own decoder, and the verdict for every
 combination of route and report. `attest_doc_proofs` uses the crate too.
 
 See [the Nym mixnet capsule](../../docs/handbook/network/nym.md) and
-[the Anyone onion routing capsule](../../docs/handbook/network/anyone.md).
+[how the Tor transport is built](../../docs/security/anonymity-transports.md).

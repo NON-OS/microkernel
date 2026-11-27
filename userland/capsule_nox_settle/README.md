@@ -12,7 +12,7 @@ wire is `settle_proto`.
 meter (payment) / wallet / store
         |  settle_proto: READ, INTENT, GAS, CHANNEL_STATE, OPENED, BROADCAST, FETCH, SETTLE
         v
-capsule_nox_settle --> Route::for_wallet(): the Nym mixnet or the Anyone network
+capsule_nox_settle --> Route::for_wallet(): the Nym mixnet or Tor
                    --> an RPC host (TLS by nonos_tls, the chain checked)
 ```
 
@@ -40,7 +40,7 @@ is `src/userspace/capsule_nox_settle`; init spawns it after the meter
 
 ## The route
 
-Every connection goes over `Route::for_wallet()`: Nym, else Anyone, never
+Every connection goes over `Route::for_wallet()`: Nym, else Tor, never
 Direct. A route that is down answers ENETDOWN. One RPC host is asked per
 chain, the wallet's own list; a failure moves to the next, and a host swapped
 in must first answer eth_chainId with the chain's id. CHANNEL_STATE reads

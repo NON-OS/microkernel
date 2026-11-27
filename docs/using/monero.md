@@ -43,17 +43,17 @@ The wallet asks for a new file name, the 25 words, a seed offset passphrase (emp
 
 ## Choose a node
 
-- **The listed node.** `xmr-node.cakewallet.com:18081` is a public node run by a third party, chosen in the listing so the wallet works on first start. NONOS does not run it and does not vouch for it. A connection to it over Anyone or Nym has not been seen on a boot yet. *design*
+- **The listed node.** `xmr-node.cakewallet.com:18081` is a public node run by a third party, chosen in the listing so the wallet works on first start. NONOS does not run it and does not vouch for it. A connection to it over Tor or Nym has not been seen on a boot yet. *design*
 - **Your own choice.** Give `--daemon-address <host>:<port>`, or `--daemon-address=<host>:<port>`, and it replaces the listed one: a listed option is left out when you name the same option yourself (`userland/capsule_linux/src/linux/app/args_listed.rs`). Write the option out in full. Only the whole name is matched, so an abbreviation leaves the listed address in place as well. *host-tested*
 - **Inside the wallet.** `set_daemon <host>:<port> untrusted` switches node for the rest of the run. *design*
-- **The port.** Public nodes usually serve wallets on 18081 or 18089. The exit relay of the Anyone or Nym network must allow that port. Which ports their exits allow has not been checked here. If the wallet cannot connect, try a node on another port. *design*
-- **No .onion nodes.** A Tor onion address does not work. Anyone is a network of its own: its onion services end in `.anyone`, and it cannot reach Tor's. A `.onion` name goes to the exit as an ordinary name, and the exit cannot connect to it (`userland/nonos_route_link/src/pick.rs`, `is_anyone`). The Nym mixnet cannot reach Tor onion services either. So no onion nodes are listed. *design*
-- **Do not use `--proxy`.** Every connection the wallet makes already leaves over Anyone or Nym, never direct (`userland/capsule_linux/src/linux/net/guest_route.rs`). `--proxy` points the wallet at a SOCKS proxy, by default on this machine, and there is none here, so every connection would fail. *design*
+- **The port.** Public nodes usually serve wallets on 18081 or 18089. The Tor exit relay or Nym exit must allow that port. Which ports their exits allow has not been checked here. If the wallet cannot connect, try a node on another port. *design*
+- **No .onion nodes.** A guest's streams go to `net.anon` only when Tor is the chosen network, and over the Nym mixnet a `.onion` name goes to a Nym exit, which cannot reach a Tor onion service (`userland/capsule_linux/src/linux/net/guest_route.rs`). A connection to an onion node has not been seen on a boot, so no onion nodes are listed. *design*
+- **Do not use `--proxy`.** Every connection the wallet makes already leaves over Tor or Nym, never direct (`userland/capsule_linux/src/linux/net/guest_route.rs`). `--proxy` points the wallet at a SOCKS proxy, by default on this machine, and there is none here, so every connection would fail. *design*
 - **Do not use `--trusted-daemon`.** The listing already gives `--untrusted-daemon`, and the wallet refuses to start with both. A node you do not run should not be trusted anyway. *design*
 
 ## What the node and the network learn
 
-- **Your address stays hidden.** The node sees an Anyone or Nym exit, never this machine. *design*
+- **Your address stays hidden.** The node sees a Tor or Nym exit, never this machine. *design*
 - **The node sees what the wallet asks for.** A remote node sees which blocks and outputs your wallet asks about and when, and the transactions you send through it. From that it can try to link them to one wallet. Running your own node is the stronger choice, and it is not possible here. *design*
 - **What `--untrusted-daemon` changes.** The wallet treats the node as possibly hostile. It refuses commands that need a trusted node, such as `start_mining`. On its first refresh it tells the node less exactly which blocks it already has. It does not stop the node from seeing what the wallet asks about. *design*
 - **What the exit can read.** The wallet tries TLS to the node first, and falls back to plain HTTP when the node has none (its `--daemon-ssl autodetect` default). Over plain HTTP the exit relay can read the same requests the node reads. *design*

@@ -97,11 +97,11 @@ When the wallet cannot be kept, the status line says why and what to do, for exa
 
 ## Network use
 
-The wallet reads the chain over TLS, one batch of calls per refresh, and never over a direct connection. It takes the Nym mixnet or the Anyone network as the default network says; under a Direct default it uses Nym, or Anyone when Nym is not running. With neither running it reads nothing and says `the wallet reads the chain only over Nym or Anyone, and neither is running`.
+The wallet reads the chain over TLS, one batch of calls per refresh, and never over a direct connection. It takes the Nym mixnet or Tor as the default network says; under a Direct default it uses Nym, or Tor when Nym is not running. With neither running it reads nothing and says `the wallet reads the chain only over Nym or Tor, and neither is running`.
 
-The shield is stricter: it uses Nym or Anyone only when the default names one of them, and under a Direct default it does not connect.
+The shield is stricter: it uses Nym or Tor only when the default names one of them, and under a Direct default it does not connect.
 
-The RPC node sees which addresses are asked about. Through Nym or Anyone it does not see this machine's address. See [Privacy networks](privacy-network.md).
+The RPC node sees which addresses are asked about. Through Nym or Tor it does not see this machine's address. See [Privacy networks](privacy-network.md).
 
 ## What the wallet does not do
 
@@ -140,7 +140,7 @@ The code behind each section, at the commit in the footer.
   - PCRs 0, 4, 7 and 9: `BOUND_PCRS` in `src/security/tpm/machine_key/pcrs.rs:24`.
   - The status lines when nothing can be kept: `kept_status` in `userland/capsule_wallet_nonos/src/wallet/event/locking/kept_status.rs:23-42`.
 - Network use
-  - Nym or Anyone for the wallet, never direct: `for_wallet` in `userland/nonos_route_link/src/chosen.rs:46-48`.
+  - Nym or Tor for the wallet, never direct: `for_wallet` in `userland/nonos_route_link/src/chosen.rs:46-48`.
   - No shield connection under a Direct default: `anonymous_route` in `userland/shield_core/src/net/tor/stream.rs:15-19`.
 - What the wallet does not do
   - Swap hidden: `SWAP_OFFERED` in `userland/capsule_wallet_nonos/src/wallet/screen/home_actions.rs:38`.

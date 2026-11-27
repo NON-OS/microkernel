@@ -22,7 +22,7 @@ The commerce plumbing is largely written. What it lacks is a product only NØNOS
 |---|---|---|
 | Prefunded payment channels with cumulative vouchers, budgets and settle | `userland/capsule_payment`, `userland/nonos_nox_meter`, `userland/payment_proto` | Capsule written; no profile ships it |
 | Escrow fair delivery: 1 KiB chunks, Merkle roots, encrypted delivery, key reveal, dispute | `userland/nonos_nox_chunks` | Library written, tested against independent derivations |
-| Chain reads and broadcasts over Nym or Anyone, never direct | `userland/capsule_nox_settle`, `userland/settle_proto` | Capsule written; no profile ships it |
+| Chain reads and broadcasts over Nym or Tor, never direct | `userland/capsule_nox_settle`, `userland/settle_proto` | Capsule written; no profile ships it |
 | Pay-per-use entitlements and their broker | `userland/nonos_nox_license`, `userland/nonos_nox_broker` | Libraries only; no capsule links them |
 | Contracts: Settlement, Escrow, ListingBond, ListingRegistry, ProofAnchor | `userland/nonos_nox_config` | Being redeployed from scratch; every address is `None` today |
 | Price units: install, proof, call, second, byte | `userland/nonos_nox_config` | Defined |
@@ -85,7 +85,7 @@ signed session record is the evidence if the two disagree about time served.
   that is not theirs, under a box they chose. This is `linux --box` (`README.md`, *Run a program you did
   not write*) sold as a service.
 - Someone without the memory for a local model tier.
-- Someone who needs a job done over Nym or Anyone from a machine whose route is already up.
+- Someone who needs a job done over Nym or Tor from a machine whose route is already up.
 
 **The evidence.** An AgentProof receipt (NAPR v0) binds a release kernel, measured into PCR 9, to a
 sealed run of a named program in a named box. Its verifier checks:

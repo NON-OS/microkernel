@@ -23,7 +23,7 @@ the machine takes the Network bit as well as IPC (`NETWORK_SERVICES` in
 
 [IPC services](../userland/ipc-services.md) lists them with their
 [endpoints](glossary-dma-pool.md#endpoint), [IPC](../kernel/ipc.md) covers the kernel
-side, and [How the Nym and Anyone transports are
+side, and [How the Nym and Tor transports are
 built](../security/anonymity-transports.md) covers `net.nym` and `net.anon`.
 
 ## Apps

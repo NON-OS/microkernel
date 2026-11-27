@@ -26,8 +26,8 @@ wiped before the rest of memory is (`quiesce_all_devices` in
 The browser, the Terminal and the wallet connect through the [Nym
 mixnet](glossary-linux-personality.md#nym-mixnet) by default, and Direct is used only when the
 person chose it (`pick` in `userland/nonos_route_link/src/pick.rs:125-139`).
-Downloads for an install go over the [Anyone
-network](glossary-amnesic-boot.md#anyone-network) whatever the default (`install_route` in
+Downloads for an install go over
+[Tor](glossary-stark-proof.md#tor-network) whatever the default (`install_route` in
 `userland/nonos_route_link/src/pick.rs:49-63`), except a model the person asks
 to download direct, with `qwen get --direct` or `d` on its Marketplace card
 (`DIRECT_WORD` in `userland/capsule_model_fetch/src/get/run.rs:42`). The
@@ -39,7 +39,7 @@ on any release image (`spawn_ntp` in
 release builds (e1000, rtl8139, rtl8169, virtio-net, iwlwifi and rtl8821ce) draw
 a random, locally administered station address at bring-up instead of using the
 factory one (`apply` in `userland/nonos_mac/src/local.rs:46-55`). [How the Nym
-and Anyone transports are built](../security/anonymity-transports.md) says what
+and Tor transports are built](../security/anonymity-transports.md) says what
 `net.nym` and `net.anon` implement of each protocol, and what they leave out.
 
 ### Someone who takes the machine while it is off

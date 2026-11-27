@@ -14,7 +14,7 @@ with `nonos-server`, which turns on both nsh capsules:
 
 - **nsh.front** holds CoreExec, Network, IPC and Memory, and nothing else.
   It listens on TCP 2222 while the chosen network is Direct, never through
-  Nym or Anyone, and drives `nsh_server` for one connection at a time. It
+  Nym or Tor, and drives `nsh_server` for one connection at a time. It
   holds **no host secret** and compiles no identity in: there is no
   `include_bytes!` in it and no identity directory beside it.
 - **nsh.attest** holds CoreExec, IPC, Memory, Crypto, FileSystem and

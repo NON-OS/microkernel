@@ -22,7 +22,7 @@
 
 ![The NØNOS desktop](docs/media/desktop.jpg)
 
-A box lists what a program may touch: a window, its own home folder, the network over Nym or Anyone, a
+A box lists what a program may touch: a window, its own home folder, the network over Nym or Tor, a
 terminal, the right to start other programs. Anything not on the list is refused, and the log says why. The
 kernel sends every Linux call to one supervisor, which holds the box and checks it, and gives the program
 no rights of its own. Around that the
@@ -48,7 +48,7 @@ First-boot setup, one screen at a time:
 | | | |
 |---|---|---|
 | ![Keyboard layout](docs/media/setup-keyboard.jpg) | ![Your name](docs/media/setup-name.jpg) | ![Network route](docs/media/setup-route.jpg) |
-| Pick a keyboard layout. Ctrl+Alt+Space switches layouts at any time. | Name the account. | Choose the network the machine's traffic leaves through: the Nym mixnet, the Anyone onion network, or direct. |
+| Pick a keyboard layout. Ctrl+Alt+Space switches layouts at any time. | Name the account. | Choose the network the machine's traffic leaves through: the Nym mixnet, Tor, or direct. |
 | ![Privacy](docs/media/setup-privacy.jpg) | ![Appearance](docs/media/setup-appearance.jpg) | ![Local model](docs/media/setup-model.jpg) |
 | What the machine does without being asked: a random MAC address at each start, memory wiped at shutdown, and no telemetry because there is no switch for it. | Choose which wallpapers are kept in the session and which is the desktop's. | Pick a Qwen model that fits this machine's memory, or none. |
 | ![Apps](docs/media/setup-apps.jpg) | ![Installed software](docs/media/setup-software.jpg) | ![Review](docs/media/setup-review.jpg) |
@@ -88,7 +88,7 @@ Telegram, which runs in the box its listing names.
 | Read your files | `FILES_HOME` gives a program its own home and nothing else | `cat: can't open '/home/nonos/wallet-seed.txt': No such file or directory`. Its `/home` is empty. |
 | Find a wallet anywhere | | `find / -name '*wallet*'` finds nothing, because no file of yours is in its world |
 | Read another program's memory | a Linux program is never granted it | `[LINUX] refused ptrace: a guest does not inspect or steer another` |
-| Open a connection out | `NET_ANON`, over Nym or Anyone | `[LINUX] refused an internet socket: its policy does not grant NET_ANON, NET_LISTEN_LO or SERVE_ONE` |
+| Open a connection out | `NET_ANON`, over Nym or Tor | `[LINUX] refused an internet socket: its policy does not grant NET_ANON, NET_LISTEN_LO or SERVE_ONE` |
 | Start another program | `EXEC` | `[LINUX] refused execve: its policy does not grant EXEC` |
 | Read the keyboard | not in the box | `cat: can't open '/dev/input/event0': No such file or directory` |
 | See other programs | | `ls /proc` shows one process, its own |
@@ -131,7 +131,7 @@ The changes a person would notice:
 
 - Linux programs in windows. A Wayland bridge puts a program's window on the desktop, with a title bar and close, minimise and maximise buttons. KeePassXC, Telegram Desktop, foot and swayimg have drawn their windows on booted images. mpv and zathura are listed.
 - Pseudo-terminals. Linux programs open `/dev/ptmx` and `/dev/pts/N`, so a terminal emulator can start its shell.
-- Monero over Nym and Anyone. The Monero wallet syncs from its node through the mixnet or the onion network. A fresh wallet has refreshed in full on a KVM host.
+- Monero over Nym and Tor. The Monero wallet syncs from its node through the mixnet or the onion network. A fresh wallet has refreshed in full on a KVM host, over the Anyone network that net.anon joined before it moved to Tor.
 - Installing Linux apps. An install checks every package against the signed index and fetches them one at a time over the chosen network. A failure names the package and the check that stopped it.
 - Updates in place. A disk installed by 0.9.3 can be updated to a later release and keep its encrypted data volume.
 
@@ -154,7 +154,7 @@ The words in the last column are the box:
 | `TTY` | the terminal |
 | `FILES_HOME` | the program's own home, and no other files |
 | `EXEC` | the right to start other programs |
-| `NET_ANON` | the network, only over Nym or Anyone |
+| `NET_ANON` | the network, only over Nym or Tor |
 | `NET_LISTEN_LO` | listening on the machine's own loopback and nowhere else |
 | `JIT` | making code as the program runs |
 
@@ -207,11 +207,11 @@ what a box holds.
 | | |
 |---|---|
 | Desktop | a compositor, a window manager and a desktop shell with a dock; windows size themselves from small laptop panels to 4K |
-| Browser | its own HTML parser, CSS layout, a QuickJS engine and TLS with the Mozilla roots; pages load over Nym, Anyone or direct |
+| Browser | its own HTML parser, CSS layout, a QuickJS engine and TLS with the Mozilla roots; pages load over Nym, Tor or direct |
 | Terminal | tabs, pipelines and jobs, built-in commands, `git` over HTTPS, and the Linux tools |
 | Wallet | BIP39 and HD keys held by the keyring capsule, sealed to the TPM, signing in ring 3 |
 | Local model | a private Qwen model installed from the store, checked against its published hashes and kept on the encrypted data volume |
-| Network | Nym mixnet by default, the Anyone onion network, or direct; chosen in setup and changed in Settings |
+| Network | Nym mixnet by default, Tor, or direct; chosen in setup and changed in Settings |
 | Install | amnesic by default; first-boot setup and an installer that writes NØNOS to a disk only when the person types the disk's word |
 | Proofs screen | About shows every admitted capsule with its measurement and enroller, and how traffic is leaving right now |
 
@@ -307,7 +307,7 @@ A program's traffic leaves by the network the person chose:
 
 - Nym mixnet, the default. Each packet is a Sphinx packet across three mix layers to an exit
  gateway, with single-use reply blocks for the way back.
-- Anyone, the onion network: three relays, each knowing only its neighbours.
+- Tor, the onion network: three relays, each knowing only its neighbours.
 - Direct, which the sites reached can see.
 
 When the chosen network is down, the browser, the terminal, the wallet and the Linux guests
@@ -315,13 +315,13 @@ send nothing another way. Network cards transmit from a new locally administered
 boot. The private model runs without the network, and its files come only through the
 installer's checked fetch.
 
-Some traffic does not follow the choice. The Nym and Anyone capsules fetch their directories
+Some traffic does not follow the choice. The Nym and Tor capsules fetch their directories
 and build their paths from boot on every image that carries them, so a machine set to Direct
-still shows Nym and Anyone traffic on its local network. Programs built on the toolchain's Rust
+still shows Nym and Tor traffic on its local network. Programs built on the toolchain's Rust
 std connect direct. The TPM's counter keeps a count of boots. These and the other gaps are listed
 on the privacy page.
 
-![How a program's traffic leaves the machine: Nym, Anyone or direct, through net.socks5](docs/media/diagram-network-routes.svg)
+![How a program's traffic leaves the machine: Nym, Tor or direct, through net.socks5](docs/media/diagram-network-routes.svg)
 
 *Figure 7. How a program's traffic leaves the machine. Sources: [`docs/security/anonymity-transports.md`](docs/security/anonymity-transports.md).*
 

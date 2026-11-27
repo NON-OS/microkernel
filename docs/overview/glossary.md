@@ -8,8 +8,8 @@ carries both, and a link to either name lands on it.
 
 ## Parts
 
-- [Amnesic boot; Anyone network; App skeleton; Application processor;
-  Attestation; Attestation trailer; Baseline; Boot handoff; Boot profile; Boot
+- [Amnesic boot; App skeleton; Application processor; Attestation;
+  Attestation trailer; Baseline; Boot handoff; Boot profile; Boot
   stop](glossary-amnesic-boot.md)
 - [Boot-root record; Build profile; Capability; Capability ceiling; Capability
   token; Capability word; Capsule](glossary-boot-root-record.md)
@@ -26,6 +26,6 @@ carries both, and a link to either name lands on it.
   Role; Rollback floor](glossary-peer-list.md)
 - [Rollback index; Seal; Secure Boot; Serial console; SMP; Spawn
   gate](glossary-rollback-index.md)
-- [STARK proof; Syscall tag; TLB shootdown; Toolkit; TPM; Trust anchor; Trust
-  set; Widget; ZeroState](glossary-stark-proof.md)
+- [STARK proof; Syscall tag; TLB shootdown; Toolkit; Tor network; TPM; Trust
+  anchor; Trust set; Widget; ZeroState](glossary-stark-proof.md)
 - [See also](glossary-see-also.md)
