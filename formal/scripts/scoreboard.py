@@ -216,6 +216,37 @@ def kernel_sources(deps_file):
     return sorted(rels)
 
 
+LEAN_ROOT = os.path.join(ROOT, "verification", "extraction", "lean")
+DEFINED_IN = defaultdict(set)   # Lean definition name -> the modules that define it
+
+
+def lean_module(path):
+    rel = os.path.relpath(path, LEAN_ROOT)
+    return rel[:-len(".lean")].replace(os.sep, ".")
+
+
+def import_closure():
+    """module -> every module it imports, directly or not, within the
+    extraction's Lean root."""
+    direct = {}
+    for path in glob.glob(os.path.join(LEAN_ROOT, "**", "*.lean"), recursive=True):
+        if "/.lake/" in path:
+            continue
+        text = open(path, encoding="utf-8").read()
+        direct[lean_module(path)] = set(re.findall(r"^import\s+([\w.]+)", text, re.M))
+    closed = {}
+
+    def walk(m, seen):
+        for i in direct.get(m, ()):
+            if i not in seen:
+                seen.add(i)
+                walk(i, seen)
+        return seen
+    for m in direct:
+        closed[m] = walk(m, {m})
+    return closed
+
+
 def extracted_functions():
     """(kernel file, fn) -> the Lean definition names Aeneas generated for it,
     read from every generated module's doc comments and the `def` after each."""
@@ -251,6 +282,7 @@ def extracted_functions():
                 continue  # the crate's own forwarding wrapper
             fn = re.split(r"::|\.", name)[-1]
             found[(rel, fn)].append(lean)
+            DEFINED_IN[lean].add(lean_module(path))
     return found
 
 
@@ -316,7 +348,7 @@ def property_texts():
             if alias:
                 stmt = re.sub(r"(?<![\w.])(" + "|".join(map(re.escape, alias)) + r")(?![\w.])",
                               lambda x: alias[x.group(1)], stmt)
-            scratch.append(stmt)
+            scratch.append((lean_module(path), stmt))
     return scratch
 
 
@@ -449,10 +481,24 @@ def main():
     wrappers = wrapper_names()
     lean_names = {k: set(v) | set().union(*[wrappers.get(n, set()) for n in v])
                   for k, v in extracted.items()}
-    prop_blob = "\n".join(property_texts())
-    prop_hits = {k for k, ns in lean_names.items() if names_hit(ns, prop_blob)}
-    formal_blob = "\n".join(open(f, encoding="utf-8").read() for f in formal_files())
-    formal_hits = {k for k, ns in lean_names.items() if names_hit(ns, formal_blob)}
+    # A theorem counts for a function only when its module imports, directly or
+    # not, the module that defines it. Matching by name alone credited a
+    # function with a theorem about another of the same Lean name.
+    closure = import_closure()
+    by_module = defaultdict(list)
+    for mod, stmt in property_texts():
+        by_module[mod].append(stmt)
+    prop_blobs = {m: "\n".join(v) for m, v in by_module.items()}
+    formal_blobs = {lean_module(f): open(f, encoding="utf-8").read() for f in formal_files()}
+
+    def hit(names, blobs):
+        homes = set().union(*[DEFINED_IN.get(n, set()) for n in names])
+        for m, blob in blobs.items():
+            if homes & closure.get(m, {m}) and names_hit(names, blob):
+                return True
+        return False
+    prop_hits = {k for k, ns in lean_names.items() if hit(ns, prop_blobs)}
+    formal_hits = {k for k, ns in lean_names.items() if hit(ns, formal_blobs)}
     tested = tested_files()
 
     tiers = Counter()
