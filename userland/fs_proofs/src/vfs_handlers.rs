@@ -52,5 +52,11 @@ mod owned_tests;
 pub mod paths;
 #[path = "../../capsule_vfs/src/server/fs_gate/reach.rs"]
 pub mod reach;
+// What a caller held to a file root reaches (a local build's).
+#[path = "../../capsule_vfs/src/server/fs_gate/rooted.rs"]
+pub mod rooted;
+#[cfg(test)]
+#[path = "vfs_rooted_tests.rs"]
+mod rooted_tests;
 #[path = "../../capsule_vfs/src/server/fs_gate/scope.rs"]
 pub mod scope;
