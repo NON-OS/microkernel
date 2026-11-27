@@ -57,7 +57,7 @@ returns `Unsupported` loudly; nothing pretends.
 | `available_parallelism` | real | the cores online from the `MPST` (MkProcStat) header; one when the kernel refuses or answers out of range |
 | thread names | no-op | nowhere to put them yet |
 | detached thread stacks | freed | join frees at once; a detached thread's stack is kept until a later spawn or join finds the thread gone (`MPAL`) and frees it |
-| net `TcpStream` connect/read/write | real | `net.sockets` IPC through the userland stack, always a direct socket: this layer does not read the system's chosen network (Nym, Anyone or Direct) |
+| net `TcpStream` connect/read/write | real | `net.sockets` IPC through the userland stack, always a direct socket: this layer does not read the system's chosen network (Nym, Tor or Direct) |
 | net `TcpListener`, `UdpSocket` core | real | same service; IPv4 only |
 | DNS (`ToSocketAddrs` by name) | real | `net.dns`, a lookup in the clear |
 | socket timeouts, nonblocking | real | TCP streams, UDP sockets and listeners keep them and apply them to every call; a lapse in nonblocking mode is `WouldBlock` |
