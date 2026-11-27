@@ -50,8 +50,8 @@ noto-sans-mono-bitmap = { version = "0.3", default-features = false, features = 
 bitflags = "2.4"
 uuid = { version = "1.6", default-features = false, features = ["macro-diagnostics"] }
 bootloader_api = { version = "0.11", default-features = false }
-heapless = { version = "0.8", default-features = false }
-spin = "0.9"
+heapless = { version = "0.9.4", default-features = false }
+spin = "0.9.9"
 goblin = { version = "0.7", default-features = false, features = ["elf32", "elf64", "alloc", "endian_fd"] }
 
 # Signature stack (ed25519-dalek v2, uses sha2 0.10 with force-soft for UEFI)
