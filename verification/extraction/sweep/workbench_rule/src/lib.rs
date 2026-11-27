@@ -1,0 +1,51 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! Extraction root mirroring `src/security/workbench/rule`.
+//!
+//! The workbench's decisions, lowered to Lean so the refinement against
+//! `formal/Formal/Workbench.lean` is about the code that runs. The forwarding
+//! functions below exist because a Charon entry point names a crate-root item;
+//! they add no logic, and the refinement proves each one is its function.
+
+#[path = "../../../../../src/security/workbench/rule/mod.rs"]
+pub mod rule;
+
+pub use rule::label::SpawnLabel;
+pub use rule::trailer::TrailerKind;
+
+pub fn spawn_label(
+    caller: Option<u64>,
+    behalf: Option<u64>,
+    launch: Option<u64>,
+    by_shell: bool,
+) -> SpawnLabel {
+    rule::label::spawn_label(caller, behalf, launch, by_shell)
+}
+
+pub fn role_word(workbench_role: bool, requested: u64) -> u64 {
+    rule::caps::role_word(workbench_role, requested)
+}
+
+pub fn member_caps(requested: u64, ceiling: u64, grants: u64) -> u64 {
+    rule::caps::member_caps(requested, ceiling, grants)
+}
+
+pub fn may_send(
+    sender: Option<u64>,
+    receiver: Option<u64>,
+    receiver_allowed: bool,
+    receiver_revoked: bool,
+) -> bool {
+    rule::send::may_send(sender, receiver, receiver_allowed, receiver_revoked)
+}
+
+pub fn deliverable(stamped: u64, current: u64) -> bool {
+    rule::send::deliverable(stamped, current)
+}
+
+pub fn needs_mark(owner: Option<u64>) -> bool {
+    rule::mark::needs_mark(owner)
+}
+
+pub fn trailer_kind(trailer: &[u8]) -> TrailerKind {
+    rule::trailer::trailer_kind(trailer)
+}

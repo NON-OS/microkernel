@@ -4178,6 +4178,22 @@
       "opaque": [
         "nonos_x_allowlist::syscall::abi::index"
       ]
+    },
+    {
+      "name": "workbench_rule",
+      "crate": "nonos_x_workbench_rule",
+      "dir": "verification/extraction/sweep/workbench_rule",
+      "lean": "WorkbenchRule",
+      "generated": "WorkbenchRule.lean",
+      "starts": [
+        "nonos_x_workbench_rule::spawn_label",
+        "nonos_x_workbench_rule::role_word",
+        "nonos_x_workbench_rule::member_caps",
+        "nonos_x_workbench_rule::may_send",
+        "nonos_x_workbench_rule::deliverable",
+        "nonos_x_workbench_rule::needs_mark",
+        "nonos_x_workbench_rule::trailer_kind"
+      ]
     }
   ]
 }

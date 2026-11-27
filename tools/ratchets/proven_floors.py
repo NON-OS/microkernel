@@ -41,10 +41,13 @@
 # drivers_security_lba, drivers_security_pci, arch_x86_64_pci_stats_types,
 # arch_x86_64_serial_types, arch_x86_64_serial_writer, x86_64_vga_ops_lock; 27
 # and 8). 1174 to 1034 proven, 533 to 463 substantive.
-FLOOR = 1034
+# The developer workbench's decisions (nonos_x_workbench_rule) came in with a
+# refinement against formal/'s model for each of their seven functions (1034 to
+# 1041, 463 to 470 substantive).
+FLOOR = 1041
 GAP_CEILING = 0
 # Functions carrying a property beyond "this wrapper is its method". That
 # wrapper theorem is real, and it is what ties a manifest entry to the method a
 # theorem talks about, but on its own it says nothing about behaviour. Counting
 # the two together would be the inflation this file exists to stop.
-SUBSTANTIVE_FLOOR = 463
+SUBSTANTIVE_FLOOR = 470
