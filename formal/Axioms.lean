@@ -138,3 +138,5 @@ import Formal
 #print axioms Formal.Cap.DmaConsent.enters_xor_wants
 #print axioms Formal.Cap.DmaConsent.wants_only_when_applies
 #print axioms Formal.Cap.DmaConsent.never_both
+#print axioms Formal.Cap.DmaConsent.kernel_enters_only_with_flag
+#print axioms Formal.Cap.DmaConsent.kernel_fails_closed

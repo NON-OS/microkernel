@@ -24,6 +24,11 @@ in the boot menu. A boot that would take it but for the consent stops.
 - never_both, wants_only_when_applies: no boot both takes it and stops for
   consent, and it stops for consent only when the posture applies.
 
+- kernel_enters_only_with_flag, kernel_fails_closed: the kernel takes
+  consent only from DMA_CONSENT (bit 17) in the handoff it was given. With
+  no handoff, or the bit clear, it never takes the posture, and where the
+  posture applies it stops for consent.
+
 Out of scope: that consent comes only from the boot menu, through a
 boot-service-only firmware variable handed over as DMA_CONSENT. That is the
 loader's and the handoff's, not this rule's.
@@ -70,5 +75,41 @@ theorem wants_only_when_applies (b u r c : Bool) (h : wantsConsent b u r c = tru
 theorem never_both (b u r c : Bool) :
     (enters b u r c && wantsConsent b u r c) = false := by
   cases b <;> cases u <;> cases r <;> cases c <;> rfl
+
+/-- DMA_CONSENT, bit 17 of the handoff flags (src/boot/handoff/types/constants.rs). -/
+def DMA_CONSENT : Nat := 2 ^ 17
+
+/-- What the kernel takes as consent (no_iommu.rs): the handoff is there and
+    carries DMA_CONSENT. No handoff, or no bit, is no consent. -/
+def kernelConsent (handoff : Option Nat) : Bool :=
+  match handoff with
+  | some flags => flags &&& DMA_CONSENT != 0
+  | none => false
+
+/-- The kernel admits unconfined DMA only when the handoff it was given has
+    DMA_CONSENT set. -/
+theorem kernel_enters_only_with_flag (built unit refusing : Bool) (h : Option Nat)
+    (he : enters built unit refusing (kernelConsent h) = true) :
+    ∃ flags, h = some flags ∧ flags &&& DMA_CONSENT ≠ 0 := by
+  cases h with
+  | none =>
+    simp [kernelConsent] at he
+    cases built <;> cases unit <;> cases refusing <;> simp [enters] at he
+  | some flags =>
+    refine ⟨flags, rfl, ?_⟩
+    cases built <;> cases unit <;> cases refusing <;> simp_all [enters, kernelConsent]
+
+/-- Fails closed: with no handoff, or a handoff without the bit, the kernel
+    never takes the posture; where it would apply, it stops for consent. -/
+theorem kernel_fails_closed (built unit refusing : Bool) (h : Option Nat)
+    (hn : ∀ flags, h = some flags → flags &&& DMA_CONSENT = 0) :
+    enters built unit refusing (kernelConsent h) = false ∧
+    wantsConsent built unit refusing (kernelConsent h) = (built && !unit && !refusing) := by
+  have hc : kernelConsent h = false := by
+    cases h with
+    | none => rfl
+    | some flags => simp [kernelConsent, hn flags rfl]
+  rw [hc]
+  cases built <;> cases unit <;> cases refusing <;> simp [enters, wantsConsent]
 
 end Formal.Cap.DmaConsent
