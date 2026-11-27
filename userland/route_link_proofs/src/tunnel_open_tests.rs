@@ -141,3 +141,21 @@ fn a_host_socks_cannot_carry_sends_nothing() {
     assert_eq!(why, Some(BAD_HOST));
     assert_eq!(fake.0.borrow().calls, 0);
 }
+
+/*
+ * net.anon's 0x0A, Tor unavailable (capsule_net_anon server/socks/rep.rs):
+ * refused at the first answer, never asked again within OPEN_MS as "not
+ * yet" is, for Tor and for an onion service alike.
+ */
+#[test]
+fn tor_unavailable_is_refused_at_once_and_not_asked_again() {
+    for proxy in [Proxy::Tor, Proxy::OnionService] {
+        let fake = Shared::new(FakeProxy { rep: 0x0A, ..FakeProxy::anon(2) });
+        let start = fake.0.borrow().now;
+        let why = Tunnel::open(fake.clone(), proxy, "h.example", 443).err();
+        assert_eq!(why, Some("Tor is unavailable"));
+        let f = fake.0.borrow();
+        assert!(f.resets <= 2, "one try, reset on the way out: {}", f.resets);
+        assert!(f.now - start < OPEN_MS / 4, "no wait for a network that will not come");
+    }
+}

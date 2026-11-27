@@ -23,8 +23,8 @@
 
 use crate::tor_wait::{decide, line, read, Heard, Wait, HOLD_MS, STATUS_ASK};
 
-const READY: Heard = Heard { ready: true, step: 5, steps: 5 };
-const STEP3: Heard = Heard { ready: false, step: 3, steps: 5 };
+const READY: Heard = Heard { ready: true, step: 5, steps: 5, unavailable: None };
+const STEP3: Heard = Heard { ready: false, step: 3, steps: 5, unavailable: None };
 
 #[test]
 fn the_status_answer_is_read_whole() {
@@ -73,3 +73,26 @@ fn the_line_says_the_step() {
 }
 
 mod not_up;
+
+/* Format 2 (capsule_net_anon server/socks/reply.rs): availability, then why. */
+#[test]
+fn format_two_is_read_and_its_availability_checked() {
+    assert_eq!(read(&[3, 2, 1, 5, 5, 1, 0]), Some(READY));
+    assert_eq!(read(&[3, 2, 0, 3, 5, 0, 0]), Some(STEP3));
+    let gone = read(&[3, 2, 0, 3, 5, 2, 5]).expect("an unavailable answer");
+    assert_eq!(gone.unavailable, Some(5));
+    for bad in [[3u8, 2, 0, 3, 5, 2, 0], [3, 2, 0, 3, 5, 1, 4], [3, 2, 0, 3, 5, 3, 1]] {
+        assert_eq!(read(&bad), None, "{bad:?} is not an answer");
+    }
+    assert_eq!(read(&[3, 2, 0, 3, 5]), None, "format 2 is seven bytes");
+}
+
+/* An unavailable Tor is said at once, never waited out, and never read as a
+ * net.anon too old to answer (which would download at once). */
+#[test]
+fn an_unavailable_tor_gives_up_at_once_with_its_reason() {
+    let gone = read(&[3, 2, 0, 2, 5, 2, 2]);
+    assert_eq!(decide(true, gone, true, 0), Wait::Unavailable(2));
+    assert_eq!(decide(true, gone, true, HOLD_MS + 1), Wait::Unavailable(2));
+    assert_ne!(decide(true, gone, true, 0), Wait::Go);
+}

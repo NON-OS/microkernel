@@ -34,6 +34,11 @@ pub enum Proxy {
 /* The reply code both proxies give while their network has not come up. */
 pub const REP_NOT_YET: u8 = 3;
 
+/// net.anon's answer when Tor is unavailable: not "not yet", so an open
+/// fails at once rather than waiting out OPEN_MS (capsule_net_anon
+/// server/socks/rep.rs).
+pub const REP_UNAVAILABLE: u8 = 0x0A;
+
 impl Proxy {
     /*
      * A refused CONNECT, from its reply code. The same code means different
@@ -50,6 +55,9 @@ impl Proxy {
             (Proxy::Nym, 5) => "the Nym gateway refused the request",
             (Proxy::Nym, 6) => "the request expired crossing the Nym mixnet",
             (Proxy::Nym, _) => "the Nym mixnet refused the connection",
+            (Proxy::Tor, REP_UNAVAILABLE) | (Proxy::OnionService, REP_UNAVAILABLE) => {
+                "Tor is unavailable"
+            }
             (Proxy::Tor, 1) => "Tor could not open the stream",
             (Proxy::Tor, 2) => "the Tor exit's policy refuses that destination",
             (Proxy::Tor, 3) => "Tor is not connected yet, no circuit is built",
