@@ -8,8 +8,11 @@ use super::help_usage::table::USAGE;
 use super::nox_route::find::{names as nox_names, route as nox};
 use super::shell_route::find::{names as shell_names, route as shell};
 
+/// The shell's and nox's routes, the exit check, and the tool table the
+/// job classifier runs a tool from.
 fn runs(name: &[u8]) -> bool {
-    shell(name).is_some() || nox(name).is_some() || want_exit(&[name])
+    let tool = crate::help_rows::tool_table().iter().any(|(t, _)| t == name);
+    shell(name).is_some() || nox(name).is_some() || want_exit(&[name]) || tool
 }
 
 #[test]
