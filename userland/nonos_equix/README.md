@@ -30,10 +30,9 @@ function, and a service cannot tell which one a client used.
 
 ## What holds it
 
-`userland/equix_proofs` checks it against the C build in the tree of the
-Anyone fork of Tor that `net.anon` was first written against
-(`vectors/equix_gen.c` writes `vectors/equix.expect` from
-`src/ext/equix`). The checks are:
+`userland/equix_proofs` checks it against the C build of Tor's own
+`src/ext/equix` (`vectors/equix_gen.c` writes `vectors/equix.expect` from it;
+tor-0.4.9.17 and the Anyone fork it was first built from give the same file). The checks are:
 
 - HashX outputs for four seeds and five inputs each, including the upstream
   suite's published values.

@@ -18,9 +18,8 @@ v1.5 over a bare digest. `hashid` 3 (20 byte SHA-1) is accepted only under schem
 Local helpers: `src/cert/` (locate, PEM decode and parse the signed span, identity key and
 signature of a certificate) and `src/spki.rs` (wrap a PKCS#1 key into the
 SubjectPublicKeyInfo form `verify` takes). The certificate vector is
-`vectors/anyone-authority-cert.txt`; per `Cargo.toml` it was fetched from an authority
-of the Anyone network, which `net.anon` joined before it moved to Tor, on 2026-09-18. The
-certificate format is Tor's. The SHA-1 vector is in `src/tests/sha1_vector.rs`.
+`vectors/tor-authority-cert.txt`: gabelmoo's own certificate, as that Tor directory
+authority served it at `131.188.40.189:80/tor/keys/authority` on 2026-11-27. The SHA-1 vector is in `src/tests/sha1_vector.rs`.
 
 ## What the tests check
 

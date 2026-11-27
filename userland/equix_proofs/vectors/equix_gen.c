@@ -2,10 +2,12 @@
  * Copyright (C) 2026 NONOS Contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Writes equix.expect from the fork's own HashX and Equi-X, so the expected
+ * Writes equix.expect from Tor's own HashX and Equi-X, so the expected
  * values in these proofs come from the reference and not from the port.
- * Run from a checkout of anyone-protocol/ator-protocol (generated at commit
- * 024363a6518018f0a4f8b959b1472d63752222dc), with E=src/ext/equix:
+ * Run from an unpacked tor-0.4.9.17 release, with E=src/ext/equix. It was
+ * first generated from the Anyone fork at commit
+ * 024363a6518018f0a4f8b959b1472d63752222dc; generated again from
+ * tor-0.4.9.17 on 2026-11-27, the output is byte for byte the same:
  *
  *   gcc -O2 -DHASHX_SIZE=8 -I$E/include -I$E/hashx/include -I$E/hashx/src \
  *     -I$E/src equix_gen.c $E/src/{context,equix,solver}.c \
@@ -13,7 +15,7 @@
  *     $E/hashx/src/{hashx,program,program_exec,siphash,siphash_rng}.c \
  *     $E/hashx/src/virtual_memory.c -o equix_gen && ./equix_gen > equix.expect
  *
- * HASHX_SIZE=8 is what the fork's configure.ac sets. The interpreter is
+ * HASHX_SIZE=8 is what Tor's configure.ac sets (equix_hashx_size). The interpreter is
  * forced, which is the only HashX the port has; the compiled one computes
  * the same function.
  *

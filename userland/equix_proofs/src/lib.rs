@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-//! Host proofs for nonos_equix. Expected values come from the fork's own
+//! Host proofs for nonos_equix. Expected values come from Tor's own
 //! HashX and Equi-X through vectors/equix_gen.c, never from the port.
 
 pub mod hex;

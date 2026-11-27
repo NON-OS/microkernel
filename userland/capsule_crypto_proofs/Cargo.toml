@@ -5,8 +5,8 @@
 # the host and includes the real capsule source via `#[path]`, so what is
 # checked is what the pool serves.
 #
-# The vector is a real directory authority certificate, fetched from the
-# Anyone authority at 49.13.145.234:9230 on 2026-09-18. Its signature is not
+# The vector is a real directory authority certificate: gabelmoo's, fetched
+# from the Tor directory authority at 131.188.40.189:80 on 2026-11-27. Its signature is not
 # synthesised here: the certificate is parsed, its digest recomputed, and the
 # signature it already carried is verified.
 [package]

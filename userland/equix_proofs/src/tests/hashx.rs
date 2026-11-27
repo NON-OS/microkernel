@@ -23,7 +23,7 @@ use nonos_equix::HashX;
 
 #[test]
 fn upstream_suite_values() {
-    // tests.c in src/ext/equix/hashx, 32-byte outputs; the fork's build keeps
+    // tests.c in src/ext/equix/hashx, 32-byte outputs; Tor's build keeps
     // the first eight.
     let first = HashX::new(b"This is a test\0").expect("seed 1 is good");
     assert_eq!(first.hash(123456).to_le_bytes(), *b"\xae\xbd\xd5\x0a\xa6\x7c\x93\xaf");

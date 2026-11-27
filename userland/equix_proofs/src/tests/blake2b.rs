@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-//! BLAKE2b against RFC 7693 and against the fork's own BLAKE2b, salted and
+//! BLAKE2b against RFC 7693 and against Tor's own BLAKE2b, salted and
 //! not, across the 128-byte block boundary where an off-by-one would hide.
 
 use super::vectors::blake;

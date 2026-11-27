@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-//! The onion-service puzzle at the Equi-X level: the solutions the fork's
-//! solve loop found, and the solutions in the fork's test_hs_pow.c vectors,
+//! The onion-service puzzle at the Equi-X level: the solutions Tor's
+//! solve loop found, and the solutions in Tor's test_hs_pow.c vectors,
 //! verify under the 100-byte challenge "Tor hs intro v1\0" | blinded key |
 //! seed | nonce | effort, and pass the effort check
 //! BLAKE2b-32(challenge | solution) * effort <= 2^32 - 1.

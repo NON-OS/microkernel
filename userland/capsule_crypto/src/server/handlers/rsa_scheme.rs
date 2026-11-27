@@ -43,7 +43,7 @@ pub fn digest_len(scheme: u8, hashid: u8) -> Option<usize> {
 /*
  * Scheme 2 is PKCS#1 v1.5 with no DigestInfo prefix: the padded block holds the
  * bare digest and nothing saying which hash produced it. TLS never does that and
- * the Anyone and Tor directory protocols always do, so a verifier built for TLS
+ * Tor's directory protocol always does, so a verifier built for TLS
  * rejects every directory signature.
  *
  * `new_unprefixed` reconstructs the whole padded block and compares it, so this
