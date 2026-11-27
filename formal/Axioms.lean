@@ -117,3 +117,9 @@ import Formal
 #print axioms Formal.Cap.InboxShare.lowers_bounded
 #print axioms Formal.Cap.InboxShare.one_flooder_leaves_room
 #print axioms Formal.Cap.InboxShare.two_flooders_fill
+#print axioms Formal.Cap.InboxTotal.totalCap_le
+#print axioms Formal.Cap.InboxTotal.take_total_le
+#print axioms Formal.Cap.InboxTotal.release_total_le
+#print axioms Formal.Cap.InboxTotal.take_own_le
+#print axioms Formal.Cap.InboxTotal.release_own_le
+#print axioms Formal.Cap.InboxTotal.other_inbox_not_own

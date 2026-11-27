@@ -27,3 +27,4 @@ import Formal.Cap.FaultGroup
 import Formal.Workbench
 import Formal.Cap.SendToPid
 import Formal.Cap.InboxShare
+import Formal.Cap.InboxTotal
