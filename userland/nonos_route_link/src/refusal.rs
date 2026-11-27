@@ -27,10 +27,8 @@ pub enum Proxy {
     Nym,
     /* net.anon, the Anyone onion network. */
     Anyone,
-    /* net.anon, to an .anyone onion service inside it. */
-    AnyoneService,
-    /* net.anon, to a service named by a short .anyone name. */
-    AnyoneName,
+    /* net.anon, to a Tor onion service. */
+    OnionService,
 }
 
 /* The reply code both proxies give while their network has not come up. */
@@ -59,24 +57,17 @@ impl Proxy {
             (Proxy::Anyone, 5) => "the host refused the connection from the Anyone exit",
             (Proxy::Anyone, 6) => "the Anyone exit timed out reaching the host",
             (Proxy::Anyone, _) => "the Anyone network refused the connection",
-            (Proxy::AnyoneService, 3) => {
+            (Proxy::OnionService, 3) => {
                 "the Anyone network is not connected yet, no circuit is built"
             }
-            (Proxy::AnyoneService, 4) => {
-                "no descriptor answers for that .anyone address, or it is not a valid one"
+            (Proxy::OnionService, 4) => {
+                "no descriptor answers for that .onion address, or it is not a valid one"
             }
-            (Proxy::AnyoneService, 5) => {
-                "none of the .anyone service's introduction points answered"
+            (Proxy::OnionService, 5) => {
+                "none of the .onion service's introduction points answered"
             }
-            (Proxy::AnyoneService, 6) => "the .anyone service did not answer in time",
-            (Proxy::AnyoneService, _) => "the .anyone service could not be reached",
-            (Proxy::AnyoneName, 3) => "the Anyone network is not connected yet, no circuit is built",
-            (Proxy::AnyoneName, 4) => {
-                "that short .anyone name is not in the signed list, the list is still being \
-                 fetched, or the name changed service this boot and is refused; try again in a \
-                 moment, or use the full address"
-            }
-            (Proxy::AnyoneName, r) => Proxy::AnyoneService.refused(r),
+            (Proxy::OnionService, 6) => "the .onion service did not answer in time",
+            (Proxy::OnionService, _) => "the .onion service could not be reached",
         }
     }
 
@@ -85,7 +76,7 @@ impl Proxy {
         match self {
             Proxy::Nym => "net.socks5 is serving as many programs as it can, try again shortly",
             Proxy::Anyone => "net.anon is serving as many programs as it can, try again shortly",
-            Proxy::AnyoneService | Proxy::AnyoneName => {
+            Proxy::OnionService => {
                 "net.anon is serving as many programs as it can, try again shortly"
             }
         }
@@ -96,7 +87,7 @@ impl Proxy {
         match self {
             Proxy::Nym => "net.socks5 stopped answering",
             Proxy::Anyone => "net.anon stopped answering",
-            Proxy::AnyoneService | Proxy::AnyoneName => "net.anon stopped answering",
+            Proxy::OnionService => "net.anon stopped answering",
         }
     }
 
@@ -105,7 +96,7 @@ impl Proxy {
         match self {
             Proxy::Nym => "net.socks5 sent an answer this cannot read",
             Proxy::Anyone => "net.anon sent an answer this cannot read",
-            Proxy::AnyoneService | Proxy::AnyoneName => "net.anon sent an answer this cannot read",
+            Proxy::OnionService => "net.anon sent an answer this cannot read",
         }
     }
 
@@ -116,7 +107,7 @@ impl Proxy {
                 "net.socks5 no longer holds this connection, most likely because it was \
                  restarted; try again"
             }
-            Proxy::Anyone | Proxy::AnyoneService | Proxy::AnyoneName => {
+            Proxy::Anyone | Proxy::OnionService => {
                 "net.anon no longer holds this connection, most likely because it was \
                  restarted; try again"
             }
@@ -128,7 +119,7 @@ impl Proxy {
         match self {
             Proxy::Nym => "the Nym mixnet ended the connection before it opened",
             Proxy::Anyone => "the Anyone network ended the connection before it opened",
-            Proxy::AnyoneService | Proxy::AnyoneName => "the Anyone network ended the connection before it opened",
+            Proxy::OnionService => "the Anyone network ended the connection before it opened",
         }
     }
 
@@ -137,7 +128,7 @@ impl Proxy {
         match self {
             Proxy::Nym => "the Nym mixnet did not open the connection in time",
             Proxy::Anyone => "the Anyone network did not open the connection in time",
-            Proxy::AnyoneService | Proxy::AnyoneName => "the Anyone network did not open the connection in time",
+            Proxy::OnionService => "the Anyone network did not open the connection in time",
         }
     }
 }

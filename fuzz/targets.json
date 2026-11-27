@@ -258,10 +258,6 @@
     },
     {
       "crate": "userland/anon_onion_proofs",
-      "target": "anon_names"
-    },
-    {
-      "crate": "userland/anon_onion_proofs",
       "target": "anon_network"
     },
     {

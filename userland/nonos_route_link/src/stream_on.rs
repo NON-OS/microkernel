@@ -37,7 +37,7 @@ const NO_STREAM: &str = "a named stream is numbered from 1 to 7";
 impl RouteOpening {
     /*
      * As `begin`, on stream `stream` of the proxy `route` names, 1 to 7.
-     * An .anyone host is the caller's to route: through Anyone it is
+     * A .onion host is the caller's to route: through net.anon it is
      * reported as any other host, and through Nym it is never reached.
      */
     pub fn begin_on(

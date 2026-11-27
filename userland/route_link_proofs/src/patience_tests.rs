@@ -23,7 +23,7 @@ use crate::refusal::Proxy;
 #[test]
 fn each_network_waits_its_own_patience() {
     assert_eq!((Proxy::Nym.patience_ms(), Route::Nym(4100).patience_ms()), (60_000, 60_000));
-    for anyone in [Proxy::Anyone, Proxy::AnyoneService, Proxy::AnyoneName] {
+    for anyone in [Proxy::Anyone, Proxy::OnionService] {
         assert_eq!(anyone.patience_ms(), 30_000);
     }
     assert_eq!(Route::Anon(4200).patience_ms(), 30_000);

@@ -32,7 +32,7 @@ impl Proxy {
     pub fn patience_ms(self) -> u64 {
         match self {
             Proxy::Nym => NYM_PATIENCE_MS,
-            Proxy::Anyone | Proxy::AnyoneService | Proxy::AnyoneName => ANYONE_PATIENCE_MS,
+            Proxy::Anyone | Proxy::OnionService => ANYONE_PATIENCE_MS,
         }
     }
 }

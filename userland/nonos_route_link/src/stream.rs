@@ -105,20 +105,16 @@ impl RouteStream {
 
 /*
  * The route a host is reached on, and which of net.anon's two ways serves
- * it: an .anyone service goes through net.anon whatever the default.
+ * it: a .onion service goes through net.anon whatever the default.
  */
 pub(crate) fn for_host(route: Route, host: &str) -> (Route, Proxy) {
-    let service = crate::pick::is_anyone(host);
+    let service = crate::pick::is_onion(host);
     let route = if service {
         crate::pick::for_host(route, host, nonos_socket::lookup(b"net.anon"))
     } else {
         route
     };
-    let anon = match (service, crate::pick::is_short_anyone(host)) {
-        (true, true) => Proxy::AnyoneName,
-        (true, false) => Proxy::AnyoneService,
-        (false, _) => Proxy::Anyone,
-    };
+    let anon = if service { Proxy::OnionService } else { Proxy::Anyone };
     (route, anon)
 }
 
