@@ -368,6 +368,7 @@
   "src/process/core/inbox_name.rs",
   "src/process/core/table/pid_alloc.rs",
   "src/process/foreign/peer_lock/stripe.rs",
+  "src/process/foreign/peer_prot.rs",
   "src/process/foreign/peer_rows_shape.rs",
   "src/process/foreign/seal/record.rs",
   "src/process/foreign/wait/wake_rule.rs",
