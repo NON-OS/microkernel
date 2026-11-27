@@ -20,7 +20,7 @@ source fails the run until a reviewer commits the new list.
   - names: the TLS name Nym's directory client pins (live.rs)
   - Nym's directory API: its addresses (live.rs), on HTTPS_PORT (fetch_at.rs)
   - Nym's bootstrap gateways, each with its port (state/bootstrap.rs)
-  - Anyone's directory authorities, each with its dir_port (authority/list.rs);
+  - Tor's directory authorities, each with its dir_port (authority/list.rs);
     their consensus names the relays, so they are marked authorities"""
 
 import re
@@ -49,7 +49,7 @@ def scrape(root=Path(".")):
     for m in re.finditer(r"\(\s*\(" + QUAD + r", (\d+)\)", read(NYM / "state/bootstrap.rs")):
         peers.append({"ip": _ip(m), "port": int(m.group(5)), "what": "Nym bootstrap gateway"})
     for m in re.finditer(r"address: " + QUAD + r",\s*dir_port: (\d+),", read(ANON)):
-        peers.append({"ip": _ip(m), "port": int(m.group(5)), "what": "Anyone directory authority",
+        peers.append({"ip": _ip(m), "port": int(m.group(5)), "what": "Tor directory authority",
                       "authority": True})
     if not any(p.get("authority") for p in peers) or len(peers) < 3:
         raise ValueError("the gateways or the authorities moved in the source")

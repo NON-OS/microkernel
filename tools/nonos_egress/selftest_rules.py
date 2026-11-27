@@ -48,10 +48,10 @@ def evasions():
     caught("mac", [arp(NIC, src=NIC)], "the NIC's address once the OS has sent")
     # (c) A consensus the guest sent itself, or one from an authority's address
     # on another port, names no relay.
-    forged = reply((49, 13, 145, 234), 9230, consensus("203.0.113.9"), dport=42000)
+    forged = reply((131, 188, 40, 189), 80, consensus("203.0.113.9"), dport=42000)
     rogue = tcp((203, 0, 113, 9), 9001, b"\x00" * 8)
     caught("peer", [forged, rogue], "a consensus in the egress", naming="203.0.113.9:9001")
-    other = INGRESS + [reply((49, 13, 145, 234), 80, consensus("203.0.113.9"), dport=42000)]
+    other = INGRESS + [reply((131, 188, 40, 189), 9030, consensus("203.0.113.9"), dport=42000)]
     caught("peer", [rogue], "an authority off its port", ingress=other, naming="203.0.113.9:9001")
     # (d) Ethertypes and IP protocols the judge would not have read.
     tagged = eth(b"\x00\x01\x08\x00" + ip(17, (10, 0, 2, 3), b"\x9c\x40\x00\x35\x00\x08\x00\x00"), ethertype=0x8100)

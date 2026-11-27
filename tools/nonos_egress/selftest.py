@@ -20,7 +20,7 @@ from .allow import Allow
 from .judge import judge
 from .selftest_frames import GUEST, arp, consensus, dhcp, hello, offer, pcap, reply, tcp
 
-AUTH = ("49.13.145.234", 9230)
+AUTH = ("131.188.40.189", 80)
 ALLOW = Allow(names=frozenset({"validator.nymtech.net", "www.abcdefgh.net"}),
               peers=frozenset({("92.39.63.14", 443), ("188.172.228.15", 9000), AUTH}),
               authorities=frozenset({AUTH}))
@@ -30,10 +30,10 @@ CLEAN = [
     arp(GUEST),
     tcp((92, 39, 63, 14), 443, hello("validator.nymtech.net")),
     tcp((188, 172, 228, 15), 9000, b"\x00" * 40),
-    tcp((49, 13, 145, 234), 9230, GET),
+    tcp((131, 188, 40, 189), 80, GET),
     tcp((5, 6, 7, 8), 9001, hello("www.abcdefgh.net")),
 ]
-INGRESS = [offer(), reply((49, 13, 145, 234), 9230, consensus("5.6.7.8", "9.9.9.9"))]
+INGRESS = [offer(), reply((131, 188, 40, 189), 80, consensus("5.6.7.8", "9.9.9.9"))]
 
 
 def run(egress, ingress=INGRESS, allow=ALLOW):
@@ -57,5 +57,5 @@ def clean():
     assert r["guest_frames"] == 6 and r["relays_learned"] == 2, r
     assert r["tls_server_names"] == {"validator.nymtech.net": 1, "www.abcdefgh.net": 1}
     assert r["dhcp_parameter_lists"] == [[1, 3, 6]]
-    want = {"188.172.228.15": "pinned", "49.13.145.234": "pinned", "5.6.7.8": "relay", "92.39.63.14": "pinned"}
+    want = {"188.172.228.15": "pinned", "131.188.40.189": "pinned", "5.6.7.8": "relay", "92.39.63.14": "pinned"}
     assert {p["ip"]: p["why"] for p in r["peers"]} == want, r["peers"]
