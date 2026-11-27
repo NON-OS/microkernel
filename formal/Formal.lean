@@ -29,3 +29,4 @@ import Formal.Cap.SendToPid
 import Formal.Cap.InboxShare
 import Formal.Cap.InboxTotal
 import Formal.Cap.DemandGroup
+import Formal.RawNet

@@ -127,3 +127,5 @@ import Formal
 #print axioms Formal.Cap.DemandGroup.run_fills_le
 #print axioms Formal.Cap.DemandGroup.group_fills_bounded
 #print axioms Formal.Cap.DemandGroup.spent_stays_spent
+#print axioms Formal.admission_no_raw_net
+#print axioms Formal.raw_net_bits
