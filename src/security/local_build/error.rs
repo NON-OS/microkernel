@@ -25,7 +25,7 @@ impl LocalBuildError {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::NoIdentity => "no local build identity",
-            Self::ScarceCapability => "a local tag may carry only the ambient capabilities",
+            Self::ScarceCapability => "a local tag may carry only what a local build may hold",
         }
     }
 }

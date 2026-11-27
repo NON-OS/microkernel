@@ -26,12 +26,14 @@ use super::trailer::{context, decode, encode, tag};
 /// `granted_caps`.
 pub fn sign(digest: &[u8; 32], granted_caps: u64) -> Result<Vec<u8>, LocalBuildError> {
     /*
-     * A tag made here admits a capsule holding what it names, so it names
-     * nothing beyond what every process inherits. Minting LocalSign, or any
-     * scarce right, would let a signer hand out authority it cannot be asked
+     * A tag made here admits a program holding what it names, so it names
+     * nothing beyond the local-build ceiling: what every process inherits,
+     * and FileSystem, which the file service holds to the root its parent
+     * gives it (rules.rs). Minting LocalSign, ProcessSpawn, Network or any
+     * scarce right would let a signer hand out authority it cannot be asked
      * to justify.
      */
-    if granted_caps & !crate::process::core::AMBIENT_CAPS != 0 {
+    if granted_caps & !super::rules::LOCAL_CEILING != 0 {
         return Err(LocalBuildError::ScarceCapability);
     }
     let ctx = context(digest, granted_caps);

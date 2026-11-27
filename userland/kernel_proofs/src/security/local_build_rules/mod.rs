@@ -23,6 +23,8 @@ pub mod rules;
 #[cfg(test)]
 mod admit_tests;
 #[cfg(test)]
+mod ceiling_tests;
+#[cfg(test)]
 mod path_tests;
 #[cfg(test)]
 mod root_tests;
