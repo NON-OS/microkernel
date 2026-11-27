@@ -35,6 +35,8 @@ fn the_kernels_forms_and_roots_are_refused_and_a_named_reply_is_not() {
         "endpoint.",
         "proc.12",
         "stdin.x",
+        "stdout.7",
+        "stderr.7",
         "driver.nvme1",
         "driver.bootfb0",
         "net.admin",

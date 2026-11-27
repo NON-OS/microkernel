@@ -54,6 +54,7 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
             | MkBootLogo
             | MkDebug
             | MkStdoutWrite
+            | MkStderrWrite
             | MkPrivateWrite
             | MkStoreWrite
             | MkStoreRead

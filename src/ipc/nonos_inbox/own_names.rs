@@ -39,3 +39,10 @@ pub fn stdin(pid: u32) -> String {
 pub fn stdout(pid: u32) -> String {
     format!("stdout.{}", pid)
 }
+
+/// What it writes to stderr (MkStderrWrite) when its parent pipes that
+/// apart from stdout, drained by the parent (MkProcError). Only a child
+/// started with that route has one.
+pub fn stderr(pid: u32) -> String {
+    format!("stderr.{}", pid)
+}

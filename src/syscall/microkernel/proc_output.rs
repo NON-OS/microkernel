@@ -15,14 +15,50 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Drain one stdout line a child capsule mirrored into its `stdout.<pid>`
-//! inbox (see the MkDebug handler). A launcher polls this to show a
-//! loaded capsule's output in its own window. Returns the number of
-//! bytes copied, 0 when the inbox is empty, or a negative errno.
+//! inbox (see the MkDebug handler), with MkProcOutput, or one stderr line
+//! from its `stderr.<pid>`, with MkProcError. A launcher polls this to show
+//! a loaded capsule's output in its own window. Returns the number of bytes
+//! copied, 0 when the inbox is empty, or a negative errno.
+//!
+//! A child that has exited keeps both inboxes until its parent has read
+//! both dry: the first one found empty releases them only if the other is
+//! empty too, or the child never had it.
 
 use super::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
 use crate::process::{current_process_id, get_parent_pid};
 
+/// Which of a child's output inboxes a call drains.
+#[derive(Clone, Copy)]
+enum Stream {
+    Stdout,
+    Stderr,
+}
+
+impl Stream {
+    fn name(self, pid: u32) -> alloc::string::String {
+        match self {
+            Stream::Stdout => crate::ipc::nonos_inbox::own_names::stdout(pid),
+            Stream::Stderr => crate::ipc::nonos_inbox::own_names::stderr(pid),
+        }
+    }
+
+    fn other(self) -> Stream {
+        match self {
+            Stream::Stdout => Stream::Stderr,
+            Stream::Stderr => Stream::Stdout,
+        }
+    }
+}
+
 pub fn sys_proc_output(pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
+    drain(Stream::Stdout, pid, buf_ptr, buf_len)
+}
+
+pub fn sys_proc_error(pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
+    drain(Stream::Stderr, pid, buf_ptr, buf_len)
+}
+
+fn drain(stream: Stream, pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
     if buf_ptr == 0 || buf_len == 0 || pid == 0 || pid > u32::MAX as u64 {
         return ERRNO_INVAL;
     }
@@ -39,9 +75,11 @@ pub fn sys_proc_output(pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
     if crate::usercopy::validate_user_write(buf_ptr, buf_len).is_err() {
         return ERRNO_FAULT;
     }
-    let name = crate::ipc::nonos_inbox::own_names::stdout(target);
-    let Some(msg) = crate::ipc::nonos_inbox::try_dequeue_existing(&name) else {
-        crate::process::exit::postmortem::release(target);
+    let Some(msg) = crate::ipc::nonos_inbox::try_dequeue_existing(&stream.name(target)) else {
+        // A missing inbox reads as empty: a child without a stderr pipe.
+        if crate::ipc::nonos_inbox::is_empty(&stream.other().name(target)) {
+            crate::process::exit::postmortem::release(target);
+        }
         return 0;
     };
     let n = msg.data.len().min(buf_len);

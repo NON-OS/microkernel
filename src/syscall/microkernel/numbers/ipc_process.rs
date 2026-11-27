@@ -56,5 +56,6 @@ pub const SYS_TIME_ADJUST: u64 = tag4(b"MTAD");
 pub const SYS_BATTERY_STATUS: u64 = tag4(b"MBAT");
 pub const SYS_PROC_STAT: u64 = tag4(b"MPST");
 pub const SYS_PROC_OUTPUT: u64 = tag4(b"MOUT");
+pub const SYS_PROC_ERROR: u64 = tag4(b"MERR");
 pub const SYS_PROC_INPUT: u64 = tag4(b"MPIN");
 pub const SYS_STDIN_READ: u64 = tag4(b"MSRD");

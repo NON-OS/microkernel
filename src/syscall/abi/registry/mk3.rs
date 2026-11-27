@@ -67,6 +67,7 @@ pub(super) const ENTRIES: &[AbiEntry] = &[
     e(b"MTTY", SyscallNumber::MkTtySet, "MkTtySet"),
     e(b"MTTQ", SyscallNumber::MkTtyQuery, "MkTtyQuery"),
     e(b"MSOW", SyscallNumber::MkStdoutWrite, "MkStdoutWrite"),
+    e(b"MSEW", SyscallNumber::MkStderrWrite, "MkStderrWrite"),
     e(b"MPVW", SyscallNumber::MkPrivateWrite, "MkPrivateWrite"),
     e(b"MSWR", SyscallNumber::MkStoreWrite, "MkStoreWrite"),
     e(b"MSRR", SyscallNumber::MkStoreRead, "MkStoreRead"),

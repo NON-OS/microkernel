@@ -34,6 +34,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
          */
         SyscallNumber::MkSetTls => caps.is_valid(),
         SyscallNumber::MkProcOutput => caps.can_ipc(),
+        SyscallNumber::MkProcError => caps.can_ipc(),
         SyscallNumber::MkProcInput => caps.can_ipc(),
         SyscallNumber::MkStdinRead => caps.can_ipc(),
         SyscallNumber::MkWait => caps.can_ipc(),

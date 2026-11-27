@@ -44,6 +44,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
 
         SyscallNumber::MkDebug => caps.can_debug(),
         SyscallNumber::MkStdoutWrite | SyscallNumber::MkPrivateWrite => caps.can_ipc(),
+        SyscallNumber::MkStderrWrite => caps.can_ipc(),
         SyscallNumber::MkStoreWrite | SyscallNumber::MkStoreRead => caps.can_store_write(),
         SyscallNumber::MkDataImport
         | SyscallNumber::MkDataPassphrase

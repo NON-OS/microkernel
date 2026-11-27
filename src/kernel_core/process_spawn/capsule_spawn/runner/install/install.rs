@@ -108,7 +108,7 @@ fn finish(params: &InstallParams<'_>, pid: u32) -> Result<(), SpawnError> {
      */
     adopt_endpoint(params.reply_inbox, pid, Capability::IPC.bit())
         .map_err(|_| SpawnError::EndpointCollision)?;
-    super::own_inboxes::register(pid)?;
+    super::own_inboxes::register(pid, params.stdio)?;
     let entry = super::load_elf_into_pid::load_elf_into_pid(params.elf, pid, params.debug_tag)?;
     params.trace.mark(Phase::ImageLoaded);
     let caps = params.caps_bits;

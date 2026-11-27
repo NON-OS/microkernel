@@ -51,7 +51,7 @@ use crate::syscall::microkernel::log_tail::sys_log_tail;
 use crate::syscall::microkernel::memory::{sys_mmap, sys_munmap};
 use crate::syscall::microkernel::narrow::u32_arg;
 use crate::syscall::microkernel::numbers::*;
-use crate::syscall::microkernel::proc_output::sys_proc_output;
+use crate::syscall::microkernel::proc_output::{sys_proc_error, sys_proc_output};
 use crate::syscall::microkernel::proc_stdin::{sys_proc_input, sys_stdin_read};
 use crate::syscall::microkernel::process::{
     sys_args, sys_exit, sys_getpid, sys_pid_alive, sys_set_tls, sys_thread_spawn, sys_yield,
@@ -59,7 +59,7 @@ use crate::syscall::microkernel::process::{
 use crate::syscall::microkernel::procstat::sys_proc_stat;
 use crate::syscall::microkernel::prove_job::sys_prove_job;
 use crate::syscall::microkernel::spawn_instance::sys_spawn_instance;
-use crate::syscall::microkernel::stdout_write::sys_stdout_write;
+use crate::syscall::microkernel::stdout_write::{sys_stderr_write, sys_stdout_write};
 use crate::syscall::microkernel::time::{
     sys_clock_page, sys_time_adjust, sys_time_millis, sys_time_monotonic, sys_time_rtc,
 };
@@ -97,9 +97,11 @@ pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
         SYS_BATTERY_STATUS => sys_battery_status(a.a0),
         SYS_PROC_STAT => sys_proc_stat(a.a0, a.a1),
         SYS_PROC_OUTPUT => sys_proc_output(a.a0, a.a1, a.a2 as usize),
+        SYS_PROC_ERROR => sys_proc_error(a.a0, a.a1, a.a2 as usize),
         SYS_PROC_INPUT => sys_proc_input(a.a0, a.a1, a.a2 as usize),
         SYS_STDIN_READ => sys_stdin_read(a.a0, a.a1 as usize),
         SYS_STDOUT_WRITE => sys_stdout_write(a.a0, a.a1),
+        SYS_STDERR_WRITE => sys_stderr_write(a.a0, a.a1),
         SYS_STORE_WRITE => sys_store_write(a.a0, a.a1, a.a2),
         SYS_STORE_READ => sys_store_read(a.a0, a.a1, a.a2),
         SYS_ATTEST_STATUS => sys_attest_status(a.a0),

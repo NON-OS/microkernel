@@ -58,9 +58,11 @@ the ports.
 |---|---|---|---|---|---|
 | `MPST` | `0x5453504D` | `MkProcStat` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:40` | Read the process table; redacted unless the caller holds AttestRead or ProcessControl. |
 | `MOUT` | `0x54554F4D` | `MkProcOutput` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:32` | Drain one line a child wrote to its `stdout.<pid>` inbox. |
+| `MERR` | `0x5252454D` | `MkProcError` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:37` | Drain one line a child wrote to its `stderr.<pid>` inbox, which it has only when its parent piped its stderr apart (`MkProcSpawn` route bits 2-3 = 1). A child that has exited keeps its stdout and stderr inboxes until its parent has read both dry. |
 | `MPIN` | `0x4E49504D` | `MkProcInput` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:33` | Feed one message to a child's `stdin.<pid>` inbox. |
 | `MSRD` | `0x4452534D` | `MkStdinRead` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:34` | Read the caller's own stdin. |
 | `MSOW` | `0x574F534D` | `MkStdoutWrite` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_device.rs:41` | Program stdout, to the caller's own `stdout.<pid>` inbox. |
+| `MSEW` | `0x5745534D` | `MkStderrWrite` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_device.rs:47` | Program stderr, where the process's stderr route sends it: by default on along its stdout route, as one stream; its own `stderr.<pid>` inbox, with the same `-EAGAIN` and `-EPIPE` as a piped stdout; its parent's stderr; or nowhere. Returns the length taken. |
 | `MPVW` | `0x5756504D` | `MkPrivateWrite` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_device.rs:41` | Output only the caller's launcher reads, never the serial line. |
 | `MTTY` | `0x5954544D` | `MkTtySet` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_surface.rs:50` | Say which of a child's streams reach a terminal, and its size. |
 | `MTTQ` | `0x5154544D` | `MkTtyQuery` | none | `true` `src/syscall/contract/cap_table/mk_surface.rs:51` | Ask whether stdin, stdout or stderr is on a terminal, and its size; else `ENOTTY`. |

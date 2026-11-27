@@ -128,6 +128,7 @@ MFAF = 0x4641464D
 MCPG = 0x4750434D
 MMON = 0x4E4F4D4D
 MOUT = 0x54554F4D
+MERR = 0x5252454D
 MPCP = 0x5043504D
 MPCR = 0x5243504D
 MPCW = 0x5743504D
@@ -142,6 +143,7 @@ MPUN = 0x4E55504D
 MPUP = 0x5055504D
 MPVW = 0x5756504D
 MSOW = 0x574F534D
+MSEW = 0x5745534D
 MSPI = 0x4950534D
 MSRD = 0x4452534D
 MSRR = 0x5252534D
@@ -766,6 +768,12 @@ caps = ["IPC"]
 args = [{name="pid",type="u64",dir="in"},{name="buf_ptr",type="u64",dir="out"},{name="buf_len",type="usize",dir="in"}]
 ret  = {type="i64"}
 
+[desc.MERR]
+nr   = 0x5252454D
+caps = ["IPC"]
+args = [{name="pid",type="u64",dir="in"},{name="buf_ptr",type="u64",dir="out"},{name="buf_len",type="usize",dir="in"}]
+ret  = {type="i64"}
+
 [desc.MPCR]
 nr   = 0x5243504D
 caps = ["Driver"]
@@ -792,6 +800,12 @@ ret  = {type="i64"}
 
 [desc.MSOW]
 nr   = 0x574F534D
+caps = ["IPC"]
+args = [{name="user_ptr",type="u64",dir="in"},{name="len",type="u64",dir="in"}]
+ret  = {type="i64"}
+
+[desc.MSEW]
+nr   = 0x5745534D
 caps = ["IPC"]
 args = [{name="user_ptr",type="u64",dir="in"},{name="len",type="u64",dir="in"}]
 ret  = {type="i64"}

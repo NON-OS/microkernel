@@ -56,7 +56,13 @@ pub fn stdin_route(pid: u32) -> crate::process::stdio_route::StdinRoute {
     crate::process::stdio_route::Routes::from_bits(bits).stdin
 }
 
-/// Set where `pid`'s stdout goes and its stdin comes from. Only the spawn
+/// Where `pid`'s stderr goes (process::stdio_route).
+pub fn stderr_route(pid: u32) -> crate::process::stdio_route::ErrRoute {
+    let bits = PROCESS_TABLE.find_by_pid(pid).map_or(0, |p| p.stdio_route.load(core::sync::atomic::Ordering::Acquire));
+    crate::process::stdio_route::ErrRoute::from_bits(bits)
+}
+
+/// Set where `pid`'s stdout and stderr go and its stdin comes from. Only the spawn
 /// path calls this, before the process is queued, so its first read and
 /// write already go by them.
 pub fn set_stdio_routes(pid: u32, routes: crate::process::stdio_route::Routes) {

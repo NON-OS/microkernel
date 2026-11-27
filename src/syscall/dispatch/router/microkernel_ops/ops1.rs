@@ -58,6 +58,7 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
             | MkFutexWait
             | MkFutexWake
             | MkProcOutput
+            | MkProcError
             | MkProcInput
             | MkStdinRead
             | MkAttestStatus

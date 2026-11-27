@@ -65,11 +65,11 @@ fn a_capsule_is_spawned_with_stdout_and_its_teardown_keeps_only_that() {
     let drop = kernel!("ipc/nonos_inbox/drop_pid.rs");
     let all = body(drop, "fn unregister_for_pid");
     assert!(
-        all.contains("own_names::stdout(pid)") && all.contains("unregister_all_but_stdout(pid)")
+        all.contains("own_names::stdout(pid)") && all.contains("unregister_all_but_output(pid)")
     );
-    let kept = body(drop, "fn unregister_all_but_stdout");
+    let kept = body(drop, "fn unregister_all_but_output");
     assert!(kept.contains("own_names::stdin(pid)") && kept.contains("own_names::requests(pid)"));
     assert!(!kept.contains("stdout"), "the output stays for the parent");
     let finalize = kernel!("process/exit/finalize.rs");
-    assert!(finalize.contains("unregister_all_but_stdout(pid)"), "a retained exit keeps stdout");
+    assert!(finalize.contains("unregister_all_but_output(pid)"), "a retained exit keeps stdout");
 }

@@ -70,9 +70,11 @@ def abiSyscalls : List (Nat × String × String) := [
   (1413562957, "MBAT", "MkBatteryStatus"),
   (1414746189, "MPST", "MkProcStat"),
   (1414877005, "MOUT", "MkProcOutput"),
+  (1381123405, "MERR", "MkProcError"),
   (1313427533, "MPIN", "MkProcInput"),
   (1146245965, "MSRD", "MkStdinRead"),
   (1464816461, "MSOW", "MkStdoutWrite"),
+  (1464161101, "MSEW", "MkStderrWrite"),
   (1465274445, "MPVW", "MkPrivateWrite"),
   (1381454669, "MSWR", "MkStoreWrite"),
   (1381126989, "MSRR", "MkStoreRead"),
@@ -273,9 +275,11 @@ def capTable : List (Nat × Req) := [
   (1413562957, .valid), -- MkBatteryStatus (mk)
   (1414746189, .valid), -- MkProcStat (mk)
   (1414877005, (.and (.has 3) .valid)), -- MkProcOutput (mk_ipc)
+  (1381123405, (.and (.has 3) .valid)), -- MkProcError (mk_ipc)
   (1313427533, (.and (.has 3) .valid)), -- MkProcInput (mk_ipc)
   (1146245965, (.and (.has 3) .valid)), -- MkStdinRead (mk_ipc)
   (1464816461, (.and (.has 3) .valid)), -- MkStdoutWrite (mk_device)
+  (1464161101, (.and (.has 3) .valid)), -- MkStderrWrite (mk_device)
   (1465274445, (.and (.has 3) .valid)), -- MkPrivateWrite (mk_device)
   (1381454669, (.and (.has 26) .valid)), -- MkStoreWrite (mk_device)
   (1381126989, (.and (.has 26) .valid)), -- MkStoreRead (mk_device)
@@ -473,9 +477,11 @@ def sysMkTimeAdjust : Nat := 1145132109 -- MTAD
 def sysMkBatteryStatus : Nat := 1413562957 -- MBAT
 def sysMkProcStat : Nat := 1414746189 -- MPST
 def sysMkProcOutput : Nat := 1414877005 -- MOUT
+def sysMkProcError : Nat := 1381123405 -- MERR
 def sysMkProcInput : Nat := 1313427533 -- MPIN
 def sysMkStdinRead : Nat := 1146245965 -- MSRD
 def sysMkStdoutWrite : Nat := 1464816461 -- MSOW
+def sysMkStderrWrite : Nat := 1464161101 -- MSEW
 def sysMkPrivateWrite : Nat := 1465274445 -- MPVW
 def sysMkStoreWrite : Nat := 1381454669 -- MSWR
 def sysMkStoreRead : Nat := 1381126989 -- MSRR
@@ -621,8 +627,8 @@ def sysMkAcpiMeasured : Nat := 1414349133 -- MAMT
 def sysMkAcpiLoaded : Nat := 1145848141 -- MALD
 def sysMkAcpiThermalLimit : Nat := 1280590157 -- MATL
 
-/-- Syscalls in the ABI: 197; claimed by the table: 197. -/
-def abiCount : Nat := 197
-def claimedCount : Nat := 197
+/-- Syscalls in the ABI: 199; claimed by the table: 199. -/
+def abiCount : Nat := 199
+def claimedCount : Nat := 199
 
 end Formal.Data
