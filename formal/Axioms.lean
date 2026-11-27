@@ -140,3 +140,10 @@ import Formal
 #print axioms Formal.Cap.DmaConsent.never_both
 #print axioms Formal.Cap.DmaConsent.kernel_enters_only_with_flag
 #print axioms Formal.Cap.DmaConsent.kernel_fails_closed
+#print axioms Formal.Cap.FileRoot.taken_within
+#print axioms Formal.Cap.FileRoot.not_local_refused
+#print axioms Formal.Cap.FileRoot.ceiling_excludes
+#print axioms Formal.Cap.FileRoot.narrow_inside
+#print axioms Formal.Cap.FileRoot.never_widens
+#print axioms Formal.Cap.FileRoot.rooted_no_whole_store
+#print axioms Formal.Cap.FileRoot.read_root_only
