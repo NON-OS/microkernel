@@ -39,6 +39,20 @@ pasting capsule (terminal, text_editor, ...)
 | `OP_COPY` | 0x0002 | hold a `content_type:u32 + bytes` entry, replacing (and wiping) the earlier entry of that type |
 | `OP_PASTE` | 0x0003 | recall the entry of a given content type |
 | `OP_CLEAR` | 0x0006 | wipe every entry immediately |
+| `OP_GENERATION` | 0x0008 | how many times the clipboard changed, and whether the caller made its entry; no content |
+| `OP_CLEAR_IF` | 0x0009 | clear the caller's own entry while it is still the generation it names |
+
+Who is served. The registry gives this endpoint no capability of its own,
+so any capsule holding IPC reaches it. OP_COPY, OP_PASTE and OP_CLEAR are
+served only to the caller at hand: the process that owns the focused
+window, as the window manager answers OP_QUERY_FOCUS, or the desktop
+shell, compared by thread group (MkThreadGroup) so any thread of the app
+counts. Anyone else, or anyone at all when the window manager does not
+answer, gets E_ACCES and the entry is left as it was. OP_CLEAR_IF is held
+to the process that made the current entry (E_ACCES, or E_STALE once the
+generation moved on). The health check and the generation tell nothing of
+the content and are answered to anyone. The attack suite's deputy-escape
+row pastes and copies from the background and must be refused.
 
 0x0004 (list every entry), 0x0005 (recall an entry by index) and 0x0007
 (set the idle clear's timeout, 0 turning it off) are retired: no client
@@ -201,8 +215,8 @@ must produce a signed ELF whose SHA matches the embedded manifest
   explicit user authorization flow and an encrypted-at-rest backing
   store; deferred.
 - No multi-user separation. The capsule serves whatever caller can
-  reach its port: the current entries are shared by every caller. Which
-  capsules may paste is ledger H-46's open part.
+  reach its port, and the entries are the person's, served to whichever
+  app they are working in (see who is served, above).
 - No content sanitization. Bytes go in and come back unchanged; the
   caller is responsible for character-set handling.
 - No drag-and-drop. That belongs in the compositor + toolkit layer,

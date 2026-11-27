@@ -23,7 +23,9 @@ mod ops;
 
 pub use decode::parse;
 pub use encode::{response_header, write_status};
-pub use errno::{E_BAD_LEN, E_BAD_MAGIC, E_BAD_OP, E_BAD_VERSION, E_INVAL, E_RANGE};
+pub use errno::{
+    E_ACCES, E_BAD_LEN, E_BAD_MAGIC, E_BAD_OP, E_BAD_VERSION, E_INVAL, E_RANGE, E_STALE,
+};
 pub use header::{Request, HDR_LEN, MAGIC, VERSION};
 pub use limits::{
     DEFAULT_IDLE_TIMEOUT_MS, IPC_PAYLOAD_MAX, MAX_DEPTH, MAX_ENTRY_BYTES, MAX_TOTAL_BYTES,

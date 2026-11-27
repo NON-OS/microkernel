@@ -14,23 +14,24 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::protocol::{Request, E_BAD_LEN};
+
+use crate::protocol::{Request, E_ACCES, E_INVAL, E_STALE};
 use crate::server::respond;
 use crate::state::Clipboard;
 
-/// Clears only while the clipboard is still at the generation the payload
-/// names (8 bytes, little-endian): a caller's own copy or clear that
-/// nothing has replaced since. Status 0 either way; a generation that no
-/// longer matches is not an error, just a clear that does not happen.
-pub fn run(clipboard: &mut Clipboard, req: &Request, payload: &[u8], out: &mut [u8], now_ms: u64) -> usize {
-    if payload.len() < 8 {
-        return respond::status(out, req, E_BAD_LEN);
-    }
-    let Ok(at_generation) = payload[..8].try_into().map(u64::from_le_bytes) else {
-        return respond::status(out, req, E_BAD_LEN);
+/// Clear the entry `group` copied, while it is still generation `payload`.
+/// A caller that did not copy it is refused; a newer entry is kept.
+pub fn run(clipboard: &mut Clipboard, req: &Request, group: u32, payload: &[u8], out: &mut [u8], now_ms: u64) -> usize {
+    let Ok(raw) = <[u8; 8]>::try_from(payload) else {
+        return respond::status(out, req, E_INVAL);
     };
-    if clipboard.clear_if(at_generation) {
-        clipboard.touch(now_ms);
+    if !clipboard.copied_by(group) {
+        return respond::status(out, req, E_ACCES);
     }
+    if clipboard.generation() != u64::from_le_bytes(raw) {
+        return respond::status(out, req, E_STALE);
+    }
+    clipboard.clear();
+    clipboard.touch(now_ms);
     respond::status(out, req, 0)
 }

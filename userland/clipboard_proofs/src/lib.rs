@@ -37,3 +37,5 @@ pub mod server;
 
 #[cfg(test)]
 mod route_tests;
+#[cfg(test)]
+mod focus_tests;

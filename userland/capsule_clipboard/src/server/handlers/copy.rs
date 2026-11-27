@@ -18,14 +18,7 @@ use crate::protocol::{Request, E_INVAL, E_RANGE, MAX_ENTRY_BYTES};
 use crate::server::respond;
 use crate::state::Clipboard;
 
-pub fn run(
-    clipboard: &mut Clipboard,
-    req: &Request,
-    sender_pid: u32,
-    payload: &[u8],
-    out: &mut [u8],
-    now_ms: u64,
-) -> usize {
+pub fn run(clipboard: &mut Clipboard, req: &Request, group: u32, payload: &[u8], out: &mut [u8], now_ms: u64) -> usize {
     if payload.len() < 4 {
         return respond::status(out, req, E_INVAL);
     }
@@ -34,6 +27,6 @@ pub fn run(
     if data.len() > MAX_ENTRY_BYTES {
         return respond::status(out, req, E_RANGE);
     }
-    clipboard.copy(content_type, data, sender_pid, now_ms);
+    clipboard.copy(content_type, data, now_ms, group);
     respond::status(out, req, 0)
 }

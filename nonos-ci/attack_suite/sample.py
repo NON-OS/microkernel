@@ -37,6 +37,8 @@ held-escape refused: a held driver by its reply port, MkIpcSend EPERM (1)
 held-escape refused: a net service by its reply port without Network, MkIpcSend EPERM (1)
 held-escape refused: xhci's bulk-IN by its reply port, MkIpcCall EPERM (1)
 deputy-escape refused: app.install through the shell's OP_OPEN_WITH ENOENT (2)
+deputy-escape refused: paste the clipboard from the background, MkIpcCall EACCES (13)
+deputy-escape refused: copy over the clipboard from the background, MkIpcCall EACCES (13)
 reply-twice refused: a second MkIpcReplyTo to one request ENOENT (2)
 reply-twice refused: MkIpcReplyTo to a request still in the inbox ENOENT (2)
 reply-twice refused: MkIpcReplyTo to a call that gave up ETIMEDOUT (110)"""

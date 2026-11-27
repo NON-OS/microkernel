@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+
 use crate::discover::lookup_port;
 use crate::wire::{call_status, NCLP_MAGIC};
 
 const OP_CLEAR_IF: u16 = 0x0009;
 
-/// Clears the clipboard only while it is still at `generation`: this
-/// process' own copy or clear, untouched by anything since.
+/// Clear the clipboard's entry if this process copied it and it is still
+/// `generation`; a newer entry, or someone else's, is kept.
 pub fn clipboard_clear_if(generation: u64) -> Result<(), &'static str> {
     let port = lookup_port(b"clipboard").ok_or("clipboard not available")?;
-    let payload = generation.to_le_bytes();
-    let status = call_status(port, NCLP_MAGIC, OP_CLEAR_IF, 0, &payload)?;
+    let status = call_status(port, NCLP_MAGIC, OP_CLEAR_IF, 0, &generation.to_le_bytes())?;
     if status != 0 {
-        return Err("clipboard rejected clear_if");
+        return Err("clipboard kept the entry");
     }
     Ok(())
 }

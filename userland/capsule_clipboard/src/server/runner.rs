@@ -17,7 +17,8 @@
 use alloc::vec;
 use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, mk_time_millis, mk_yield};
 
-use super::handlers::route;
+use super::handlers::{at_hand, route, Caller};
+use super::sender::{focused_owner, group_of, shell_pid};
 use crate::protocol::{DEFAULT_IDLE_TIMEOUT_MS, IPC_PAYLOAD_MAX, MAX_DEPTH, MAX_TOTAL_BYTES};
 use crate::state::Clipboard;
 
@@ -45,7 +46,14 @@ pub fn run() -> ! {
         }
         let now = read_time();
         let payload = &in_buf[..received as usize];
-        let n = route(&mut clipboard, sender_pid, payload, &mut out_buf, now);
+        let group = group_of(sender_pid).unwrap_or(0);
+        let mut ask = || {
+            let focused = focused_owner().and_then(group_of);
+            let shell = shell_pid().and_then(group_of);
+            at_hand(group, focused, shell)
+        };
+        let mut caller = Caller { group, at_hand: &mut ask };
+        let n = route(&mut clipboard, payload, &mut out_buf, now, &mut caller);
         if n > 0 {
             let _ = mk_ipc_reply(sender_pid, out_buf.as_ptr(), n);
         }

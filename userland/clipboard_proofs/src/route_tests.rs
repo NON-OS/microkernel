@@ -25,16 +25,14 @@
 
 use crate::protocol::{
     Request, E_BAD_LEN, E_BAD_MAGIC, E_BAD_OP, E_BAD_VERSION, E_INVAL, E_RANGE, HDR_LEN,
-    IPC_PAYLOAD_MAX, MAGIC, MAX_DEPTH, MAX_ENTRY_BYTES, MAX_TOTAL_BYTES, OP_CLEAR, OP_CLEAR_IF,
-    OP_COPY, OP_GENERATION, OP_HEALTHCHECK, OP_PASTE, RETIRED_OPS, STATUS_LEN, VERSION,
+    IPC_PAYLOAD_MAX, MAGIC, MAX_DEPTH, MAX_ENTRY_BYTES, MAX_TOTAL_BYTES, OP_CLEAR, OP_COPY,
+    OP_HEALTHCHECK, OP_PASTE, RETIRED_OPS, STATUS_LEN, VERSION,
 };
-use crate::server::handlers::route;
+use crate::server::handlers::{route, Caller};
 use crate::state::{wipe, Clipboard};
 
 const FUZZ_ROUNDS: usize = 200_000;
 const NOW: u64 = 1_000_000;
-/// The pid every frame here comes from.
-const SENDER: u32 = 7;
 
 fn xorshift(s: &mut u64) -> u64 {
     let mut x = *s;
@@ -70,12 +68,33 @@ fn fresh() -> Clipboard {
     Clipboard::new(MAX_DEPTH, MAX_TOTAL_BYTES, 0, NOW)
 }
 
-/// Route one frame as the loop does and return the reply it would send.
+/// The process the tests send from, holding focus.
+pub const APP: u32 = 7;
+
+/// Route one frame from APP, at hand, as the loop does, and return the
+/// reply it would send.
 fn answer(clip: &mut Clipboard, input: &[u8]) -> Vec<u8> {
+    answer_from(clip, input, APP, true).0
+}
+
+/// Route one frame from process `group`, at hand or not, and return the
+/// reply and whether the window manager was asked.
+pub fn answer_from(clip: &mut Clipboard, input: &[u8], group: u32, hand: bool) -> (Vec<u8>, bool) {
+    let mut asked = false;
+    let mut ask = || {
+        asked = true;
+        hand
+    };
+    let mut caller = Caller { group, at_hand: &mut ask };
     let mut out = vec![0u8; IPC_PAYLOAD_MAX];
-    let n = route(clip, SENDER, &input[..input.len().min(IPC_PAYLOAD_MAX)], &mut out, NOW);
+    let n = route(clip, &input[..input.len().min(IPC_PAYLOAD_MAX)], &mut out, NOW, &mut caller);
     assert!(n >= HDR_LEN + STATUS_LEN && n <= out.len(), "a whole reply, {n} bytes");
     out.truncate(n);
+    let out = check_reply(out, input, n);
+    (out, asked)
+}
+
+fn check_reply(out: Vec<u8>, input: &[u8], n: usize) -> Vec<u8> {
     let echo = if input.len() >= HDR_LEN {
         Request { op: le16(input, 6), flags: le16(input, 8), request_id: le32(input, 12) }
     } else {
@@ -171,8 +190,8 @@ fn boundary_frames() {
     // Every op with an empty body, one past the last, and the largest.
     for op in (0..=10).chain([u16::MAX]) {
         let want = match op {
-            OP_HEALTHCHECK | OP_CLEAR | OP_GENERATION => 0,
-            OP_CLEAR_IF => E_BAD_LEN,
+            OP_HEALTHCHECK | OP_CLEAR | crate::protocol::OP_GENERATION => 0,
+            crate::protocol::OP_CLEAR_IF => E_INVAL,
             OP_COPY | OP_PASTE => E_INVAL,
             _ => E_BAD_OP,
         };

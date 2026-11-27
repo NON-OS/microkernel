@@ -18,7 +18,11 @@ pub const OP_HEALTHCHECK: u16 = 0x0001;
 pub const OP_COPY: u16 = 0x0002;
 pub const OP_PASTE: u16 = 0x0003;
 pub const OP_CLEAR: u16 = 0x0006;
+/// How many times the clipboard has changed, and whether the caller made
+/// the current entry; no content. Anyone may ask.
 pub const OP_GENERATION: u16 = 0x0008;
+/// Clear, but only the entry the caller copied, and only while it is still
+/// the generation the caller names.
 pub const OP_CLEAR_IF: u16 = 0x0009;
 
 /*
