@@ -27,6 +27,7 @@
 mod consent;
 mod error;
 mod identity;
+pub mod rules;
 mod sign;
 mod trailer;
 
