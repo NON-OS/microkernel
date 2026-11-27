@@ -129,3 +129,12 @@ import Formal
 #print axioms Formal.Cap.DemandGroup.spent_stays_spent
 #print axioms Formal.admission_no_raw_net
 #print axioms Formal.raw_net_bits
+#print axioms Formal.Cap.DmaConsent.enters_needs_consent
+#print axioms Formal.Cap.DmaConsent.refusing_never_enters
+#print axioms Formal.Cap.DmaConsent.hardened_never_enters
+#print axioms Formal.Cap.DmaConsent.air_gapped_never_enters
+#print axioms Formal.Cap.DmaConsent.unit_never_enters
+#print axioms Formal.Cap.DmaConsent.unbuilt_never_enters
+#print axioms Formal.Cap.DmaConsent.enters_xor_wants
+#print axioms Formal.Cap.DmaConsent.wants_only_when_applies
+#print axioms Formal.Cap.DmaConsent.never_both
