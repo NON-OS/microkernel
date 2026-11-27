@@ -448,6 +448,7 @@ let
         meter = p: dev: { profile = p; inherit dev; features = [ "nonos-capsule-payment" ]; };
         nshFeatures = [ "nonos-capsule-nsh-attest" "nonos-capsule-nsh-front" ];
         nsh = p: f: dev: { profile = p; inherit dev; features = [ f ]; };
+        goFeatures = [ "nonos-capsule-go-proof" "nonos-capsule-go-tests" ];
         resolves = raw: (builtins.tryEval (builtins.deepSeq (config.resolve raw).features true)).success;
         release = builtins.filter (p: config.profiles.${p}.loader != "dev-qemu") names;
         # The profiles that start from nonos-server (standard, server) carry
@@ -470,6 +471,12 @@ let
         "config: the qemu profile on a standard loader resolved with an nsh capsule";
       assert lib.assertMsg (lib.all (f: resolves (nsh "qemu" f true)) nshFeatures)
         "config: the qemu development twin refused an nsh capsule";
+      assert lib.assertMsg (!(lib.any (f: lib.any (p: resolves (nsh p f false)) release) goFeatures))
+        "config: a release profile resolved with a Go port capsule";
+      assert lib.assertMsg (lib.all (f: resolves (nsh "dev" f false)) goFeatures)
+        "config: the dev profile refused a Go port capsule";
+      assert lib.assertMsg (!(resolves (nsh "selftest" "nonos-capsule-go-tests" false)))
+        "config: the selftest profile resolved with nonos-capsule-go-tests";
       pkgs.writeText "config" (builtins.toJSON (map (p: (config.resolve (config.file // { profile = p; })).features) (builtins.attrNames config.profiles)));
     # Capsule serial output: a profile's development twin keeps it, and no
     # profile a release loader boots may carry it. The last assertion is the

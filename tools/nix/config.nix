@@ -245,6 +245,16 @@ let
     # test, never in an image any other loader boots.
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-attack" enabled) || loader == "dev-qemu")
       "nonos.toml: nonos-capsule-attack is the attack suite, for development images only (profile selftest)";
+    # The Go port's proof and the Go standard library's test runner run
+    # development programs with Network, FileSystem and ProcessSpawn: never
+    # in an image any other loader boots. The runner's children open real
+    # listeners and write real files, so it stays out of the attack suite's
+    # image too, where a test could perturb the boot the suite judges.
+    assert lib.assertMsg (!(lib.any (f: builtins.elem f enabled) [ "nonos-capsule-go-proof" "nonos-capsule-go-tests" ])
+      || loader == "dev-qemu")
+      "nonos.toml: nonos-capsule-go-proof and nonos-capsule-go-tests are for development images only (dev = true)";
+    assert lib.assertMsg (!(builtins.elem "nonos-capsule-go-tests" enabled && builtins.elem "nonos-capsule-attack" enabled))
+      "nonos.toml: nonos-capsule-go-tests stays out of the attack suite's image (profile selftest)";
     # The meter's sealed manifest is stale and no release profile names it:
     # until the project does, only the development loader carries it.
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-payment" enabled) || loader == "dev-qemu")
