@@ -5674,12 +5674,12 @@ unset egress_out
 # asked for only where the person chooses it. The check's own tests plant
 # each such fallback in the real source first, so a rule that stopped
 # matching cannot pass quietly.
-if failclosed_out="$( (cd tools && python3 -m unittest -q nonos_anon_fail_closed.test_fail_closed) 2>&1 \
+if failclosed_out="$( (cd tools && python3 -m unittest -q nonos_anon_fail_closed.test_fail_closed nonos_anon_fail_closed.test_nym) 2>&1 \
     && python3 tools/nonos-anon-fail-closed 2>&1)"; then
-    note ok "Tor fails closed: nothing falls back to Nym or a direct connection (nonos-anon-fail-closed)"
+    note ok "Tor and net.nym fail closed: nothing falls back to another network or a direct connection (nonos-anon-fail-closed)"
 else
     tail -n 8 <<< "${failclosed_out}" >&2
-    fail_with "nonos-anon-fail-closed: a caller of net.anon can fall back when Tor fails"
+    fail_with "nonos-anon-fail-closed: a caller of net.anon or net.nym can fall back when it fails"
 fi
 unset failclosed_out
 # The development market catalogue (P4) is for a development
