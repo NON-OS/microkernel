@@ -14,14 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_policy_proto::wallpaper_labels::WALLPAPER_LABELS;
-
 use crate::settings::schema::blocks_for;
-use crate::settings::schema::rows::Row;
 use crate::settings::state::State;
 
 use super::metrics::metrics;
-use super::walk_metrics::{block_h, head_h, network_rows, row_h, saved_rows};
+use super::walk_list::list_of;
+use super::walk_metrics::{block_h, head_h, row_h};
 
 #[derive(Clone, Copy)]
 pub enum Item {
@@ -32,55 +30,33 @@ pub enum Item {
     Network(usize),
     Saved(usize),
     Wallpaper(u8),
+    BtDevice(usize),
+    Station,
 }
 
 /// The one place section geometry is defined. The painter and the hit test both
 /// walk it, so a click can never land on pixels a different formula drew.
 pub fn walk<F: FnMut(u32, u32, Item)>(state: &State, mut f: F) {
     let m = metrics();
-    let (row, mut y) = (m.row_h, m.pane_pad_top);
+    let mut y = m.pane_pad_top;
     f(y, m.head_h, Item::Head);
     y += m.head_h;
     for (bi, b) in blocks_for(state.section).iter().enumerate() {
         let bh = block_h(state, b);
         f(y, bh, Item::Card(bi));
-        f(y, head_h(b), Item::CardHead(bi));
-        let mut ry = y + head_h(b);
+        f(y, head_h(state, b), Item::CardHead(bi));
+        let mut ry = y + head_h(state, b);
         for (ri, r) in b.rows.iter().enumerate() {
-            match r {
-                Row::Networks => {
-                    for i in 0..network_rows(state) {
-                        f(ry, row, Item::Network(i));
-                        ry += row;
-                    }
-                }
-                Row::Saved => {
-                    for i in 0..saved_rows(state) {
-                        f(ry, row, Item::Saved(i));
-                        ry += row;
-                    }
-                }
-                Row::Wallpapers => {
-                    for i in 0..WALLPAPER_LABELS.len() {
-                        f(ry, row, Item::Wallpaper(i as u8));
-                        ry += row;
-                    }
-                }
-                other => {
-                    f(ry, row_h(other), Item::Row(bi, ri));
-                    ry += row_h(other);
-                }
+            let Some((n, item, h)) = list_of(state, r) else {
+                f(ry, row_h(r), Item::Row(bi, ri));
+                ry += row_h(r);
+                continue;
+            };
+            for i in 0..n {
+                f(ry, h, item(i));
+                ry += h;
             }
         }
         y += bh + m.card_gap;
     }
-}
-
-pub fn content_h(state: &State) -> u32 {
-    let m = metrics();
-    let mut h = m.pane_pad_top + m.head_h;
-    for b in blocks_for(state.section) {
-        h += block_h(state, b) + m.card_gap;
-    }
-    h + m.pane_pad_top
 }

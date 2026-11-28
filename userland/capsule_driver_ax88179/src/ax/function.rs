@@ -14,41 +14,30 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The configuration Linux would run a listed device in, and in it the
-//! interface products[] matches: class, subclass and protocol ff/ff/00
-//! (USB_DEVICE_AND_INTERFACE_INFO) with a bulk IN and a bulk OUT pipe.
+//! The chip's interface in one configuration: vendor class FFh, subclass
+//! FFh, protocol 0, at alternate 0, as Linux matches it, with a bulk IN and
+//! a bulk OUT; and the interrupt IN its link reports come on, when the
+//! interface has one whose packet size and interval USB allows.
 
-use nonos_usbnet::desc::{config_header, interfaces, CLASS_VENDOR};
-use nonos_usbnet::{Found, Pipes};
+use nonos_usbnet::desc::{interfaces, notify_ep, CLASS_VENDOR};
+use nonos_usbnet::{Notify, Pipes};
+
+const SUBCLASS_VENDOR: u8 = 0xFF;
+const PROTOCOL: u8 = 0x00;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct AxFunction {
-    pub config: u8,
     pub interface: u8,
-    pub alt: u8,
     pub pipes: Pipes,
+    pub status: Option<Notify>,
 }
 
-pub fn find_function(found: &Found) -> Option<AxFunction> {
-    let raw = chosen(found)?;
-    let (_, config) = config_header(raw)?;
+pub fn find_ax(raw: &[u8]) -> Option<AxFunction> {
     let ours = |i: &&nonos_usbnet::desc::Interface| {
-        (i.class, i.subclass, i.protocol) == (CLASS_VENDOR, 0xff, 0) && i.has_bulk_pair()
+        (i.class, i.subclass, i.protocol, i.alt) == (CLASS_VENDOR, SUBCLASS_VENDOR, PROTOCOL, 0)
+            && i.has_bulk_pair()
     };
-    let i = *interfaces(raw).iter().find(ours)?;
-    Some(AxFunction { config, interface: i.number, alt: i.alt, pipes: i.pipes })
-}
-
-/// usb_choose_configuration (Linux drivers/usb/core/generic.c): a device
-/// not of the vendor class runs in its first configuration whose first
-/// interface is not vendor specific, so a class driver takes it; failing
-/// that, in its first configuration.
-fn chosen(found: &Found) -> Option<&alloc::vec::Vec<u8>> {
-    let class_first = |raw: &&alloc::vec::Vec<u8>| {
-        interfaces(raw).first().is_some_and(|i| i.class != CLASS_VENDOR)
-    };
-    let class = (found.info.class != CLASS_VENDOR)
-        .then(|| found.configs.iter().find(class_first))
-        .flatten();
-    class.or(found.configs.first())
+    let ifs = interfaces(raw);
+    let i = ifs.iter().find(ours)?;
+    Some(AxFunction { interface: i.number, pipes: i.pipes, status: notify_ep(raw, i.number) })
 }

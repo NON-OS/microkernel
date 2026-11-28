@@ -4,7 +4,8 @@
 
 //! Which Launchpad tile a point falls on, and what it launches.
 
-use super::grid::{cell_h, cell_origin, cell_w};
+use super::cells::cell_origin;
+use super::grid::{cell_h, cell_w};
 use crate::state::{Context, LAUNCHER_APPS, TOOL_APPS};
 
 /// What a clicked tile launches: a desktop app by index, an installed tool by
@@ -38,7 +39,7 @@ pub(super) fn target(index: usize, installed: usize, packages: usize) -> Target 
 }
 
 /// Resolve a point directly to the target it lands on, using the same
-/// resolved list the current page painted — a cell index can no longer
+/// resolved list the current page painted: a cell index can no longer
 /// drift from the entry actually drawn under the cursor.
 pub fn hit_target(ctx: &Context, px: u32, py: u32) -> Option<Target> {
     let slice = super::view::page_slice(ctx);

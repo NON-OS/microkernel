@@ -37,7 +37,7 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, scroll: u32, view_w: u32, view
     let m = metrics();
     let (card_x, row_h, px) = (m.pane_pad_x, m.row_h, m.note_px);
     let card_w = view_w.saturating_sub(card_x * 2);
-    let query = as_str(state.search.as_slice());
+    let query = as_str(state.search.text.as_slice());
     let n = results::count(query);
     results_head::paint(fb, query, n, m.pane_pad_top as i32 - scroll as i32);
     let head = if n == 0 { "No matches" } else { "Matching settings" };
@@ -56,7 +56,7 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, scroll: u32, view_w: u32, view
         }
         let Some((section, _, field)) = results::at(query, i) else { continue };
         let at = Rect { x: card_x, y: row_y(i), w: card_w, h: row_h };
-        let look = look(state, |t| t == Target::Result(i), i == state.search_cursor);
+        let look = look(state, |t| t == Target::Result(i), i == state.search.cursor);
         results_row::paint(fb, field, section, scroll, at, look);
         if i + 1 < n {
             row::hairline(fb, scroll, card_x, card_w, row_y(i), row_h);

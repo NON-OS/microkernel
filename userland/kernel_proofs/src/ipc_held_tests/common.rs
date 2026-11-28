@@ -19,9 +19,36 @@
 pub(super) const IPC: u64 = 1 << 3;
 pub(super) const NETWORK: u64 = 1 << 2;
 
-pub(super) const WIRED: [&str; 4] =
-    ["driver.virtio_net0", "driver.e1000_0", "driver.rtl8169_0", "driver.rtl8139_0"];
-pub(super) const WIFI: [&str; 2] = ["driver.iwlwifi0", "driver.rtl8821ce0"];
+pub(super) const WIRED: [&str; 17] = [
+    "driver.virtio_net0",
+    "driver.e1000_0",
+    "driver.e1000e_0",
+    "driver.igc_0",
+    "driver.rtl8169_0",
+    "driver.rtl8139_0",
+    "driver.igb_0",
+    "driver.ixgbe_0",
+    "driver.pcnet0",
+    "driver.vmxnet3_0",
+    "driver.tulip0",
+    "driver.netvsc0",
+    "driver.cdc_ecm0",
+    "driver.cdc_ncm0",
+    "driver.rndis0",
+    "driver.ax88179_0",
+    "driver.rtl8153_0",
+];
+pub(super) const WIFI: [&str; 5] = [
+    "driver.iwlwifi0",
+    "driver.rtl8821ce0",
+    "driver.rtl8822ce0",
+    "driver.mt7921e0",
+    "driver.rtl8852be0",
+];
+
+/// An endpoint a process serves: its name, the capabilities it requires,
+/// and the capsule the kernel held it to at run time, if any.
+pub(super) type Gate = (&'static str, u64, Option<&'static str>);
 
 /// A caller that owns exactly the endpoints `names`.
 pub(super) fn owner(names: &'static [&'static str]) -> impl Fn(&str) -> bool {

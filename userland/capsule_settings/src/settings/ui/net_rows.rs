@@ -19,17 +19,17 @@ use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{text, Rect, Row, Scrolled};
 
-use crate::settings::state::wifi_pending::Work;
+use crate::settings::state::wifi::pending::Work;
 use crate::settings::state::State;
 
 use super::bytes::as_str;
 use super::control_geom::right_edge;
 use super::hover_look::{look, pointed};
 use super::metrics::metrics;
+use super::net_empty::empty_scan;
 use super::net_signal::draw_bars;
 use super::target::Target;
 use super::valbuf::ValBuf;
-use crate::wifi::ScanStats;
 
 /// One scanned network at `at`, in content coordinates, through the toolkit
 /// row; the signal bars and the words beside them stay in the room the row
@@ -46,7 +46,7 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, index: usize, scroll: u32, at:
         let label = if scanning {
             "Scanning..."
         } else {
-            empty_scan(&mut why, state.wifi_stats);
+            empty_scan(&mut why, state.wifi_diag.stats);
             why.as_str()
         };
         let room = text::width("Scan", px);
@@ -80,21 +80,3 @@ const BARS_W: u32 = 24;
 
 /// How far left of the row's right edge "Connected" ends, clear of the bars.
 const CONNECTED_AT: u32 = 26;
-
-/*
- * An empty list says where reception stopped, from the driver's scan counters:
- * frames the radio received on the channels it swept, and how many parsed as
- * beacons. No frames is a receiver that hears nothing; frames but no beacons is
- * a parse that fails. Before any sweep the plain line stands.
- */
-fn empty_scan(b: &mut ValBuf, stats: ScanStats) {
-    if stats.steps == 0 {
-        b.push_str("No networks found");
-        return;
-    }
-    b.push_str("No networks: ");
-    b.push_dec(stats.raw);
-    b.push_str(" frames, ");
-    b.push_dec(stats.beacons);
-    b.push_str(" beacons heard");
-}

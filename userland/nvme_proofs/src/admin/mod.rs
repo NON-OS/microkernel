@@ -9,47 +9,55 @@ pub mod hmb;
 mod identity;
 #[path = "../../../capsule_driver_nvme/src/admin/namespace/mod.rs"]
 mod namespace;
-// The real admin queue doorbell offsets (pub(super); wrapped below).
-#[path = "../../../capsule_driver_nvme/src/admin/queue/cq0_head.rs"]
-mod cq0_head;
-#[path = "../../../capsule_driver_nvme/src/admin/queue/sq0_tail.rs"]
-mod sq0_tail;
 // The real enable and disable wait: the decision and the polling loop.
 #[path = "../../../capsule_driver_nvme/src/admin/ready_step.rs"]
 mod ready_step;
 #[path = "../../../capsule_driver_nvme/src/admin/ready_wait.rs"]
 mod ready_wait;
-// The real completion entry, cursor and the wait both queues share.
-#[path = "../../../capsule_driver_nvme/src/admin/completion.rs"]
-mod completion;
-#[path = "../../../capsule_driver_nvme/src/admin/completion_step.rs"]
-mod completion_step;
-#[path = "../../../capsule_driver_nvme/src/admin/completion_wait.rs"]
-mod completion_wait;
-#[path = "../../../capsule_driver_nvme/src/admin/cq_cursor.rs"]
-mod cq_cursor;
+// The real completion entry, its read, the cursor and the shared wait.
+mod completions;
 // The real namespace choice from the active namespace list, and the real
 // step before the reset clears CC.EN.
 #[path = "../../../capsule_driver_nvme/src/admin/active_ns.rs"]
 mod active_ns;
 #[path = "../../../capsule_driver_nvme/src/admin/disable_step.rs"]
 mod disable_step;
+// The real shutdown budget and wait the power-off makes.
+#[path = "../../../capsule_driver_nvme/src/admin/shutdown_step.rs"]
+mod shutdown_step;
+#[path = "../../../capsule_driver_nvme/src/admin/shutdown_wait.rs"]
+mod shutdown_wait;
+// The real CC written at enable, from CAP alone.
+#[path = "../../../capsule_driver_nvme/src/admin/cc_value.rs"]
+mod cc_value;
+// The real submission entries both queues send, the admin queue that sends
+// them, and the controller's enable and disable.
+#[path = "../../../capsule_driver_nvme/src/admin/command/mod.rs"]
+mod command;
+#[path = "../../../capsule_driver_nvme/src/admin/controller.rs"]
+mod controller;
+mod doorbells;
+// With the admin doorbell offsets, which admin_doorbells names.
+#[path = "../../../capsule_driver_nvme/src/admin/queue/mod.rs"]
+mod queue;
 
 pub use active_ns::{first_active_nsid, lists_active_namespaces, FALLBACK_NSID};
-pub use completion::Completion;
-pub use completion_step::{classify, CqStep};
-pub use completion_wait::{wait_for_completion, wait_noting_foreign, DEADLINE_CHECK_SPINS};
-pub use cq_cursor::CqCursor;
+pub use cc_value::cc_value;
+pub use command::{set_features, Submission};
+pub use completions::{classify, read_entry, read_slot, wait_for_completion, Completion};
+pub use completions::{CqCursor, CqStep, DEADLINE_CHECK_SPINS};
+pub use controller::{enable, reset_to_disabled, shut_down};
 pub use disable_step::{
     await_ready_before_disable, disable_start, pre_disable_step, DisableStart, PreDisableStep,
 };
+pub use doorbells::admin_doorbells;
 pub use health::SmartHealth;
 pub use identity::ControllerIdentity;
 pub use namespace::NamespaceIdentity;
+pub use queue::AdminQueue;
 pub use ready_step::{ready_step, ready_timeout_ms, ReadyStep, READY_FLOOR_MS};
 pub use ready_wait::wait_ready;
-
-/// The admin submission tail and completion head doorbells for a stride.
-pub fn admin_doorbells(stride: u8) -> (u32, u32) {
-    (sq0_tail::sq0_tail(stride), cq0_head::cq0_head(stride))
-}
+pub use shutdown_step::{
+    shutdown_budget_ms, shutdown_step, ShutdownStep, SHUTDOWN_CAP_MS, SHUTDOWN_DEFAULT_MS,
+};
+pub use shutdown_wait::await_shutdown;

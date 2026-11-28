@@ -31,6 +31,9 @@ pub struct Scene<'a, K: SurfaceKernel> {
     pub attach: &'a mut AttachCache,
     pub kernel: &'a mut K,
     pub damage: &'a mut DamageAccumulator,
+    /// Layers at or above this z are left out: the trusted band when a
+    /// screenshot is composed, nothing (u32::MAX) for the screen.
+    pub ceiling: u32,
 }
 
 /// Compose `rect` of `dst`: the background, every visible layer bottom to
@@ -42,20 +45,18 @@ pub fn compose<K: SurfaceKernel>(
     cursor: Option<(u32, u32)>,
 ) {
     sw_blitter::fill_rect(dst, rect, BACKGROUND_ARGB);
-    let mut layers = [(Layer::default(), Surface::default()); MAX_ATTACH];
+    let mut layers = [(Layer::default(), Surface::default(), None); MAX_ATTACH];
     let count = visible_layers(s.scene, s.attach, s.kernel, s.damage, &mut layers);
-    for (layer, src) in layers.iter().take(count) {
+    for (layer, src, content) in layers.iter().take(count).filter(|(l, _, _)| l.z < s.ceiling) {
         sw_blitter::composite_layer(dst, *src, layer.x, layer.y, layer.width, layer.height, rect);
+        if let Some(c) = content {
+            super::content::draw(dst, layer, *c, rect);
+        }
     }
     if let Some((x, y)) = cursor {
-        crate::frame_pacer::cursor::blit(
-            dst.base_va,
-            dst.stride,
-            dst.width,
-            dst.height,
-            x,
-            y,
-            rect,
-        );
+        let drawn = layers.iter().take(count).map(|(l, _, _)| l).filter(|l| l.z < s.ceiling);
+        let code = crate::state::cursor_pick::shape_at(drawn, x, y);
+        let size = (dst.width, dst.height);
+        crate::frame_pacer::cursor::blit_shape(dst.base_va, dst.stride, size, (x, y), code, rect);
     }
 }

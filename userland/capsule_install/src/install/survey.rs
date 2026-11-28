@@ -18,7 +18,8 @@
  * The disk list: made when the disks screen opens, made again when a
  * person comes back to it from a stopped install, on R, and on its own
  * while it has nothing to install to or a row for a missing driver. The
- * disk that was selected stays selected when it is still there.
+ * disk that was selected stays selected when it is still there; what an
+ * update would keep of it is read again when it is chosen again.
  */
 
 use nonos_blk_client::survey;
@@ -28,18 +29,17 @@ use super::rescan::due;
 use super::state::{Looked, Screen, State};
 
 pub fn look(state: &mut State) {
-    let keep = state.selected_disk().map(|d| (d.driver, d.instance));
+    let keep = state.selected_disk().map(|d| (d.driver, d.instance, d.unit));
     let started = mk_time_millis();
     let found = survey();
     state.raid = found.raid_hides_disks();
     state.incomplete = found.incomplete();
     state.disks = found.disks;
+    state.keep = None;
     let ended = mk_time_millis();
     state.looked = Some(Looked { ended, took: ended.saturating_sub(started) });
     state.selected = keep
-        .and_then(|(driver, instance)| {
-            state.disks.iter().position(|d| d.driver == driver && d.instance == instance)
-        })
+        .and_then(|k| state.disks.iter().position(|d| (d.driver, d.instance, d.unit) == k))
         .unwrap_or(0);
 }
 

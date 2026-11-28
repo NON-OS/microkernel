@@ -45,9 +45,8 @@ pub fn init_platform_baseline() {
     // nothing to do here.
     let assigned = crate::bus::pci::assign_unassigned();
     if assigned > 0 {
-        crate::sys::serial::print(b"[NONOS] PCI BARs assigned for ");
-        crate::sys::serial::print_dec(assigned as u64);
-        crate::sys::serial::println(b" devices");
+        let mut l = crate::sys::serial::Line::new();
+        l.str(b"[NONOS] PCI BARs assigned for ").dec(assigned as u64).str(b" devices").end();
     }
     // After the BARs are assigned, so the device table records the addresses
     // each device actually decodes at rather than the zeros it booted with.
@@ -55,6 +54,9 @@ pub fn init_platform_baseline() {
     // entry runs, so this is where every architecture gets a device table.
     crate::bus::pci::init();
     seed_hardware_broker();
+    // After the device table, which settles what CPUID alone cannot: a
+    // VirtualBox guest signing as KVM, a TCG guest with the bit clear.
+    crate::arch::report_hypervisor();
     init_entropy();
     init_boot_session_nonce();
     init_token_signing_key();

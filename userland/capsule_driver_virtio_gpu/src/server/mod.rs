@@ -13,7 +13,12 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-mod handlers;
-mod respond;
-mod runner;
-pub use runner::run;
+//! The receive loop on the display wire, what a frame from the
+//! kernel (sender 0) is to it, and a stalled control queue brought back.
+
+mod gone;
+mod recover;
+mod run;
+mod turn;
+
+pub use run::run;

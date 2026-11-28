@@ -14,13 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+pub mod brightness;
+pub mod cursor_shape;
 pub mod damage_commit;
 pub mod display_info;
+pub mod frame_trace;
 pub mod health;
+pub mod input_sources;
+pub mod lid;
+pub mod output_rects;
+pub mod present_body;
+pub mod present_layer;
+pub mod scene_remove_band;
 pub mod scene_submit;
 pub mod wire;
 
 pub use damage_commit::push_damage_commit;
 pub use display_info::query as query_display_info;
 pub use health::healthcheck;
+pub use present_layer::push_present_layer;
 pub use scene_submit::push_scene_submit;

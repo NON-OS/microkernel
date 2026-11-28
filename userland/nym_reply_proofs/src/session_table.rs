@@ -19,6 +19,8 @@
 
 #[path = "../../capsule_net_nym/src/state/table/ended.rs"]
 mod ended;
+#[path = "../../capsule_net_nym/src/state/table/gateway_set.rs"]
+mod gateway_set;
 #[path = "../../capsule_net_nym/src/state/table/ops.rs"]
 mod ops;
 #[path = "../../capsule_net_nym/src/state/table/owner.rs"]
@@ -27,8 +29,6 @@ mod owner;
 mod reset;
 #[path = "../../capsule_net_nym/src/state/table/sphinx.rs"]
 mod sphinx;
-#[path = "../../capsule_net_nym/src/state/table/stream.rs"]
-mod stream;
 #[path = "../../capsule_net_nym/src/state/table/topology_gate.rs"]
 mod topology_gate;
 #[path = "../../capsule_net_nym/src/state/table/types.rs"]

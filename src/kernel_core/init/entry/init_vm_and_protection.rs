@@ -22,13 +22,13 @@ use super::fatal::fatal;
 use crate::memory::mmu;
 
 pub(super) fn init_vm_and_protection() {
-    // VM/paging must be ready before any process creator runs. The process
-    // subsystem only initializes its tables after this; the userspace init
-    // process itself is created exactly once in `microkernel_main`.
+    // VM/paging must be ready before any process creator runs: the process
+    // tables come after this, and init is created once in `microkernel_main`.
+    crate::arch::paging::require_vm_port();
     if let Err(e) = crate::memory::unified::init_unified_vm() {
         fatal("memory: init_unified_vm failed", e);
     }
-    crate::sys::bench::mark(b"vm_ready");
+    super::init_heap_region::init_heap_region();
 
     // Here rather than earlier: CR0.WP starts enforcing read-only kernel
     // mappings, so the tables have to be the ones the kernel will keep. SMAP
@@ -61,15 +61,12 @@ fn arm_stack_guards() {
     use crate::arch::x86_64::gdt;
     let armed = gdt::arm_bsp_guards();
     let want = gdt::guards_per_cpu();
-    crate::sys::serial::print(b"[STACK-GUARD] bsp armed ");
-    crate::sys::serial::print_dec(armed as u64);
-    crate::sys::serial::print(b"/");
-    crate::sys::serial::print_dec(want as u64);
-    if armed == want {
-        crate::sys::serial::println(b"");
-    } else {
-        crate::sys::serial::println(b" WARNING overflow can still reach the next stack");
+    let mut l = crate::sys::serial::Line::new();
+    l.str(b"[STACK-GUARD] bsp armed ").dec(armed as u64).str(b"/").dec(want as u64);
+    if armed != want {
+        l.str(b" WARNING overflow can still reach the next stack");
     }
+    l.end();
 }
 
 #[cfg(not(target_arch = "x86_64"))]
@@ -78,12 +75,14 @@ fn arm_stack_guards() {}
 /*
  * aarch64 has no control-register switch for what init_mmu turns on for x86_64:
  * execute-never and read-only are PXN, UXN and AP[2] in every descriptor the
- * encoder writes. PAN, the SMAP counterpart, is not set at boot, so the line says
- * so rather than claiming a protection this kernel does not enable.
+ * encoder writes. PAN, the SMAP counterpart, is set on every CPU that has it
+ * (arch::aarch64::security::pan), so the line says on, or absent where the CPU
+ * has none, as the [HARDEN] line does.
  */
 #[cfg(target_arch = "aarch64")]
 fn report_el1_protection() {
-    crate::sys::serial::println(
-        b"[CPU-PROT] aarch64 pxn=descriptor uxn=descriptor ro=descriptor pan=off",
-    );
+    use crate::arch::aarch64::cpu::{has_feature, CpuFeature};
+    let pan: &[u8] = if has_feature(CpuFeature::Pan) { b"on" } else { b"absent" };
+    let mut l = crate::sys::serial::Line::new();
+    l.str(b"[CPU-PROT] aarch64 pxn=descriptor uxn=descriptor ro=descriptor pan=").str(pan).end();
 }

@@ -108,4 +108,6 @@ pub enum IconId {
     Tag,
     Trash,
     ChevronLeft,
+    SettingsBluetooth,
+    Simplex,
 }

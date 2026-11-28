@@ -17,10 +17,12 @@
 //! The desktop right-click menu: New Folder / New File, or Open / Rename /
 //! Delete on an icon, drawn as the shared `Menu`.
 
+mod frame;
 mod hit;
 mod items;
 mod paint;
 mod rows;
 
+pub use frame::{frame, reach};
 pub use hit::{hit, lit};
 pub use paint::paint;

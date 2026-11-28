@@ -22,6 +22,11 @@ mod app_impl_on_event;
 mod app_impl_on_tick;
 mod app_impl_paint;
 mod close_tab;
+mod damage;
+pub(crate) mod key_timing;
+mod drop_key;
+#[cfg(feature = "agentproof-headless")]
+pub mod agentproof;
 mod new;
 mod palette_act;
 mod palette_key;
@@ -29,11 +34,14 @@ mod palette_pick;
 mod palette_ptr;
 mod pointer;
 mod rail_click;
+mod rail_repaint;
 mod rail_wheel;
 #[cfg(feature = "nonos-autorun-selftest")]
 pub mod selftest;
+mod split_keys;
 mod tabs;
 mod take_handed;
 mod types;
+pub(crate) mod uptime_row;
 
 pub use types::Terminal;

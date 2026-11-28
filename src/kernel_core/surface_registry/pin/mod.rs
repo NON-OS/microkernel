@@ -14,13 +14,36 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+pub mod busy;
 mod claim_owned;
+pub mod closing;
+mod closing_rule;
+mod dma_rule;
 pub mod drop_attach;
 pub mod exit;
+mod exit_owned;
+pub mod exited;
+mod foreign_windows;
 mod frames_of;
 pub mod gate;
+mod grant_detach;
+pub mod grant_run;
 pub mod held;
+pub mod import_view;
+pub mod kept;
+mod orphan_settle;
 pub mod orphans;
+mod orphans_free;
+mod own_orphans;
+pub mod pin_guest;
+pub mod pin_rule;
+pub(super) mod process_of;
+mod reclaim_rule;
+pub mod register_check;
+mod register_grant;
+pub mod register_race;
+pub mod register_rule;
 mod unmap_receiver;
 pub mod unmap_rule;
+pub mod view_rule;
 mod window;

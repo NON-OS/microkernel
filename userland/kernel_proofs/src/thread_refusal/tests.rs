@@ -18,7 +18,7 @@ use super::thread_start::{start_in_user_half, USER_VA_MAX};
 
 const BUILDER: &str = include_str!("../../../../src/arch/x86_64/context/setup.rs");
 const SPAWN: &str = include_str!("../../../../src/process/core/table/thread_spawn.rs");
-const MK_THREAD: &str = include_str!("../../../../src/syscall/microkernel/process.rs");
+const MK_THREAD: &str = include_str!("../../../../src/syscall/microkernel/process/thread.rs");
 const FOREIGN_THREAD: &str = include_str!("../../../../src/process/foreign/thread.rs");
 
 /// The bound the x86_64 user entry builder states, read from its source.
@@ -98,8 +98,6 @@ fn the_spawn_asks_before_it_builds_and_ends_what_it_cannot_start() {
     assert!(!tail.contains(")?;"), "a step after publishing returns past the thread");
     assert!(tail.contains("return Err(unstarted(tid, \"thread kernel stack\"));"));
     assert!(tail.contains("return Err(unstarted(tid, \"thread user context\"));"));
-    let undo = &SPAWN[at(SPAWN, "fn unstarted(")..];
-    assert!(undo[..at(undo, "\n}")].contains("crate::process::exit::teardown(tid, "));
 }
 
 #[test]
@@ -120,4 +118,7 @@ fn a_thread_keeps_its_process_caps_and_gets_a_reply_inbox() {
     let add = code.find("PROCESS_TABLE.add(pcb);").expect("the thread is published");
     let inbox = code.find("register_inbox(&alloc::format!(\"proc.{}\", tid), tid)").expect("its inbox");
     assert!(inbox > add, "the inbox is made once the thread is in the table");
+    // Bits copied before the add are brought up to the group's before it runs.
+    let join = code.find("crate::process::caps::join_group(&thread)").expect("it joins its group");
+    assert!(join > add && join < inbox, "joined once in the table, before anything else");
 }

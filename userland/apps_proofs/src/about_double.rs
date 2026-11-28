@@ -22,14 +22,22 @@
 pub mod abi;
 #[path = "../../capsule_about/src/about/data/admission.rs"]
 pub mod admission;
+#[path = "../../capsule_about/src/about/data/battery.rs"]
+pub mod battery;
 #[path = "../../capsule_about/src/about/data/caps.rs"]
 pub mod caps;
+#[path = "../../capsule_about/src/about/data/census.rs"]
+pub mod census;
+#[path = "../../capsule_about/src/about/data/dma_words.rs"]
+pub mod dma_words;
 #[path = "about_double_doc.rs"]
 mod doc;
 #[path = "../../capsule_about/src/about/data/layout.rs"]
 pub mod layout;
 #[path = "../../capsule_about/src/about/data/license.rs"]
 pub mod license;
+#[path = "about_double_machine.rs"]
+pub mod machine;
 #[path = "../../capsule_about/src/about/data/own_caps.rs"]
 pub mod own_caps;
 #[path = "../../capsule_about/src/about/data/present.rs"]

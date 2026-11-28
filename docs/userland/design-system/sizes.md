@@ -1,6 +1,6 @@
 # Sizes
 
-The spacing, radii, heights and text sizes every widget is built from, all in logical pixels: one logical pixel is one screen pixel at a [display scale](../../overview/glossary.md#display-scale) of 1x, and [Display scale](scaling.md) turns them into screen pixels.
+The spacing, radii, heights and text sizes every widget is built from, all in logical pixels: one logical pixel is one screen pixel at a [display scale](../../overview/glossary-claim-epoch.md#display-scale) of 1x, and [Display scale](scaling.md) turns them into screen pixels.
 
 ## Where they live
 

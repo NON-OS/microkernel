@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! A live boot's volume. The disk this boot came from carries the NONOS
 //! store but no data plan, so no volume of this machine's is on it: the
 //! volume is made in RAM instead, under a key drawn for this boot and kept
@@ -29,11 +28,16 @@ use super::state::{VolumeState, VOLUME};
 use crate::fs::blockfs;
 use crate::fs::cryptoblock::{ram, set_window};
 
+#[path = "keep_switch.rs"]
+pub(super) mod keep_switch;
+pub use keep_switch::keeping_on;
+
 /// The least a session volume is made with: below it, nothing worth
 /// fetching would fit.
 const LEAST: u64 = 256 << 20;
 
-pub(super) fn open_session_volume() -> Result<(), VolumeError> {
+/// `held`: in place of an installed disk's volume, on a boot that keeps nothing yet.
+pub(super) fn open_session_volume(held: bool) -> Result<(), VolumeError> {
     let mut volume = VOLUME.write();
     if volume.is_some() {
         return Ok(());
@@ -47,18 +51,24 @@ pub(super) fn open_session_volume() -> Result<(), VolumeError> {
         ));
         return Err(VolumeError::NoMemory);
     }
+    // The key first: with no randomness, no volume is started at all.
+    let mut key = [0u8; 32];
+    crate::crypto::rng::fill_random_bytes_secure(&mut key)
+        .map_err(|_| VolumeError::NoRandomness)?;
+    let mut uuid = [0u8; 16];
+    crate::crypto::rng::fill_random_bytes_secure(&mut uuid)
+        .map_err(|_| VolumeError::NoRandomness)?;
     let sectors = room / crate::fs::cryptoblock::SECTOR_BYTES as u64;
     ram::start(sectors).map_err(VolumeError::Device)?;
     set_window(0, sectors).map_err(VolumeError::Window)?;
-    let mut key = [0u8; 32];
-    crate::crypto::rng::fill_random_bytes(&mut key);
-    let mut uuid = [0u8; 16];
-    crate::crypto::rng::fill_random_bytes(&mut uuid);
     let mount = blockfs::format(&key, uuid).map_err(VolumeError::BlockFs)?;
+    let why = if held { "this boot keeps nothing yet" } else { "live boot" };
     say(&format!(
-        "[DATA] live boot: this session's volume is in memory, up to {} MiB, gone at power off",
+        "[DATA] {}: this session's volume is in memory, up to {} MiB, gone at power off",
+        why,
         room >> 20
     ));
     *volume = Some(VolumeState { key, mount });
+    keep_switch::HELD.store(held, core::sync::atomic::Ordering::Release);
     Ok(())
 }

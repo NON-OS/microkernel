@@ -19,8 +19,9 @@
 
 use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply};
 
-use crate::nic::Nic;
+use crate::nic::{Nic, ETH_FRAME_MAX};
 use crate::nnet::{answer, decode, status, Request, Stats, E_INVAL, HDR_LEN};
+use nonos_mac::resend::Kept;
 
 const SERVICE_INBOX: u64 = 0;
 
@@ -30,18 +31,20 @@ pub(super) fn serve_one<N: Nic>(
     wait_ms: u64,
     me: u32,
     nic: Option<&mut N>,
-    stats: &mut Stats,
+    state: (&mut Stats, &mut Kept<ETH_FRAME_MAX>),
 ) {
     let mut from = 0u32;
     let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), wait_ms, &mut from);
-    // A reply that found no waiter comes back to this inbox; what this
-    // capsule sent itself is dropped, never answered.
+    // Sender 0 is a delivery from the kernel itself, which has no one to
+    // answer. A reply that found no waiter comes back to this inbox; what
+    // this capsule sent itself (`me`, read back by its service name, as
+    // MkGetPid needs CoreExec) is dropped, never answered.
     if n <= 0 || from == 0 || from == me {
         return;
     }
     let n = (n as usize).min(rx.len());
     let len = match decode(&rx[..n]) {
-        Some(req) => answer(nic, stats, &req, &rx[HDR_LEN..n], tx),
+        Some(req) => answer(nic, state, &req, &rx[HDR_LEN..n], tx),
         None => {
             let none = Request { op: 0, flags: 0, request_id: 0, payload_len: 0 };
             status(tx, &none, E_INVAL)

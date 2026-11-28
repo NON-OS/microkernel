@@ -1,51 +1,67 @@
-// NONOS Operating System
-// Copyright (C) 2026 NONOS Contributors
-//
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU Affero General Public License for more details.
-//
-// You should have received a copy of the GNU Affero General Public License
-// along with this program. If not, see <https://www.gnu.org/licenses/>.
-
-//! Host-runnable proofs for the RTL8153 driver.
+// NONOS Operating System (AGPL-3.0-or-later)
+//! Host-runnable proofs for capsule_driver_rtl8153: the shipped rtl module,
+//! mounted by path, binds a modelled chip (chip/) on the scripted bus and
+//! moves frames through it.
 
 extern crate alloc;
 
-#[path = "../../capsule_driver_rtl8153/src/r8153/mod.rs"]
-pub mod r8153;
+#[path = "../../capsule_driver_rtl8153/src/rtl/mod.rs"]
+pub mod rtl;
+
+#[cfg(test)]
+mod adapter;
+#[cfg(test)]
+mod chip;
+#[cfg(test)]
+mod glue;
+#[cfg(test)]
+mod helpers;
 
 #[cfg(test)]
 mod bind_tests;
 #[cfg(test)]
-mod chip;
+mod bound_tests;
 #[cfg(test)]
-mod enable_tests;
+mod budget_tests;
 #[cfg(test)]
-mod fail_tests;
+mod config_tests;
+#[cfg(test)]
+mod count_tests;
+#[cfg(test)]
+mod drain_tests;
+#[cfg(test)]
+mod gate_tests;
 #[cfg(test)]
 mod link_tests;
 #[cfg(test)]
 mod ocp_tests;
 #[cfg(test)]
-mod phy_window_tests;
+mod order_tests;
 #[cfg(test)]
-mod queue_tests;
+mod phase_tests;
 #[cfg(test)]
-mod rtl8153b_tests;
+mod phy_tests;
+#[cfg(test)]
+mod privacy_tests;
+#[cfg(test)]
+mod receive_tests;
+#[cfg(test)]
+mod retry_tests;
+#[cfg(test)]
+mod rx_driver_fuzz_tests;
 #[cfg(test)]
 mod rx_fuzz_tests;
 #[cfg(test)]
 mod rx_tests;
 #[cfg(test)]
+mod speed_tests;
+#[cfg(test)]
+mod stall_tests;
+#[cfg(test)]
+mod state_tests;
+#[cfg(test)]
+mod table_tests;
+#[cfg(test)]
 mod tx_tests;
 #[cfg(test)]
 mod version_tests;
-#[cfg(test)]
-mod wait_tests;

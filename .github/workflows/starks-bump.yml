@@ -4,10 +4,10 @@ name: starks-bump
 # Each day this looks at STARKs main. When it has moved, it moves the input,
 # writes the new commit into every Cargo.lock (tools/nonos-starks-sync), runs
 # nix flake check, and opens a pull request with the result. It never merges:
-# ek reads the STARKs change and merges it, or does not.
+# A maintainer reads the STARKs change and merges it, or does not.
 #
 # A pull request opened with the workflow's token does not start other
-# workflows, so ci.yml runs on it when ek pushes to it or reruns it.
+# workflows, so ci.yml runs on it when a maintainer pushes to it or reruns it.
 
 on:
   schedule:

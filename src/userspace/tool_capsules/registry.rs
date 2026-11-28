@@ -19,6 +19,10 @@ use super::spec::ToolCapsule;
 /// beside the generated list rather than in `userland/apps.list`.
 pub(super) const LINUX_TOOL: &[u8] = b"tool.linux";
 
+/// The same, for a `--box` naming destinations: the personality in the one
+/// terminal role that holds Network (capsule_linux::spawn_terminal_net).
+pub(super) const LINUX_NET_TOOL: &[u8] = b"tool.linux.net";
+
 /// Every embedded tool capsule, generated from `userland/apps.list`. Off the
 /// `nonos-tool-capsules` feature (core builds that do not cross-compile the
 /// tool binaries) the list is empty, so nothing is `include_bytes`d.
@@ -92,8 +96,8 @@ pub(super) fn embedded_tools() -> Vec<ToolCapsule> {
          * First-party, hand-registered: the command-line installer. Not a
          * crates.io tool and not in apps.list, so it sits outside the
          * generated block, and it declares the authority the window version
-         * has: disks, the boot image, entropy, the attestation verdict, and
-         * the reboot at the end.
+         * has: disks, the boot image, entropy and the attestation verdict;
+         * its restart is asked of capsule_power.
          */
         #[cfg(feature = "nonos-capsule-install-cli")]
         tool_capsule!(

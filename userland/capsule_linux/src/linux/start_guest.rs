@@ -18,12 +18,13 @@
 
 use nonos_libc::mk_foreign_start;
 
-use super::guest::Guest;
-use super::guest::{STACK_SIZE, STACK_TOP};
+use super::guest::{Guest, STACK_SIZE, STACK_TOP};
 use super::image;
 use super::launch::Launch;
-use super::origin::Origin;
 use super::say::say;
+
+mod prove;
+pub(super) use prove::{keep, prove};
 
 /*
  * The launch is taken, not borrowed: once the program is mapped its bytes are
@@ -32,31 +33,35 @@ use super::say::say;
  */
 pub(super) fn start(guest: &mut Guest, launch: Launch) -> Result<(), &'static [u8]> {
     let (path, bytes) = (&launch.path[..], &launch.bytes[..]);
-    if let Err(why) = prove(path, bytes, &launch.origin) {
-        /* Named, and why, where the person who typed it reads it. */
-        let line = alloc::format!(
-            "linux: {} does not run: its proof was refused ({why})\n",
-            alloc::string::String::from_utf8_lossy(path)
-        );
-        say(line.as_bytes());
-        return Err(&b"[LINUX] unproven program\n"[..]);
-    }
+    guest.app = match prove(path, bytes, &launch.origin) {
+        Ok(app) => app,
+        Err(why) => {
+            /* Named, and why, where the person who typed it reads it. */
+            let line = alloc::format!(
+                "linux: {} does not run: its proof was refused ({why})\n",
+                alloc::string::String::from_utf8_lossy(path)
+            );
+            say(line.as_bytes());
+            return Err(&b"[LINUX] unproven program\n"[..]);
+        }
+    };
+    guest.app = super::boxed::narrow(guest.app);
+    super::terminal_hand::to_terminal(guest)?;
+    super::seal_note::seal_app(&guest.app.app_id);
+    super::run_net::settle(guest.app.mask)?;
+    super::app::grant(&guest.app);
+    let (listing, program) = (&guest.app.policy.listing_id, &guest.app.policy.program_blake3);
+    let key = super::app::home_key(listing, program);
+    super::start_home::open(guest, key)?;
     let (image, entry, interp_base) = image::program(guest, bytes).map_err(|e| e.why())?;
     guest.map(STACK_TOP - STACK_SIZE, STACK_SIZE, true, false);
     let mut argv = alloc::vec![launch.argv0.clone().unwrap_or_else(|| path.to_vec())];
-    argv.extend(launch.args.iter().cloned());
-    let rsp = image::build(guest, STACK_TOP, &image, interp_base, &argv, &super::env::default())
+    argv.extend(super::app::start_args(&launch, &guest.app.policy)?);
+    let env = super::env::with_pwd(&guest.cwd, super::gtk_prep::mesa());
+    let rsp = image::build(guest, STACK_TOP, &image, interp_base, &argv, &env)
         .ok_or(&b"[LINUX] stack refused\n"[..])?;
     match mk_foreign_start(guest.pid, entry, rsp) {
         n if n < 0 => Err(&b"[LINUX] start refused\n"[..]),
         _ => Ok(()),
-    }
-}
-
-/// A program out of the store proves itself against the enrolled set.
-fn prove(path: &[u8], bytes: &[u8], origin: &Origin) -> Result<(), &'static str> {
-    match origin {
-        Origin::BuiltIn => Ok(()),
-        Origin::Store => super::attest::verify(path, bytes).map(|_| ()),
     }
 }

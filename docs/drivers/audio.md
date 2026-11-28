@@ -23,9 +23,9 @@ flowchart LR
   CODEC --> OUT[speakers or headphones]
 ```
 
-A player or app never talks to the driver. It opens a stream on `audio.server`, the audio server [capsule](../overview/glossary.md#capsule) `capsule_audio`, which mixes every stream in 1024-frame periods, about 21 ms each, and offers the driver up to three periods a pass, holding one back while the driver's queue is full (`PERIOD_FRAMES`, `userland/capsule_audio/src/server/pump.rs:25-27`). It takes four streams at once, at most two from one client (`MAX_STREAMS`, `userland/capsule_audio/src/server/streams.rs:19-21`).
+A player or app never talks to the driver. It opens a stream on `audio.server`, the audio server [capsule](../overview/glossary-boot-root-record.md#capsule) `capsule_audio`, which mixes every stream in 1024-frame periods, about 21 ms each, and offers the driver up to three periods a pass, holding one back while the driver's queue is full (`PERIOD_FRAMES`, `userland/capsule_audio/src/server/pump.rs:25-27`). It takes four streams at once, at most two from one client (`MAX_STREAMS`, `userland/capsule_audio/src/server/streams.rs:19-21`).
 
-`driver.hda0` is a [held endpoint](../overview/glossary.md#held-endpoint): only `audio.server` may send to it (`HELD`, `src/services/registry/held_table.rs:20-35`). The driver takes PCM in pieces of at most 4096 bytes (`MAX_PCM_CHUNK`, `userland/capsule_driver_hda/src/protocol/limits.rs:18`) into a 64 KiB queue (`QUEUE_BYTES`, `userland/capsule_driver_hda/src/audio/queue.rs:20`), and copies it into a ring of four 8 KiB periods that the controller plays by DMA (`PERIOD_BYTES`, `userland/capsule_driver_hda/src/controller/bdl.rs:17-19`).
+`driver.hda0` is a [held endpoint](../overview/glossary-hardware-broker.md#held-endpoint): only `audio.server` may send to it (`HELD`, `src/services/registry/held_table.rs:20-35`). The driver takes PCM in pieces of at most 4096 bytes (`MAX_PCM_CHUNK`, `userland/capsule_driver_hda/src/protocol/limits.rs:18`) into a 64 KiB queue (`QUEUE_BYTES`, `userland/capsule_driver_hda/src/audio/queue.rs:20`), and copies it into a ring of four 8 KiB periods that the controller plays by DMA (`PERIOD_BYTES`, `userland/capsule_driver_hda/src/controller/bdl.rs:17-19`).
 
 ## Controllers
 
@@ -35,8 +35,8 @@ The driver takes a PCI function of class 0x04 with subclass 0x03, from any vendo
 - A controller from ATI or AMD graphics (1002), NVIDIA (10de) or an Intel discrete card (8086:490d, 4f90, 4f91, 4f92, e2f7) carries HDMI only (`graphics_audio`, `userland/capsule_driver_hda/src/controller/intel.rs:70-74`).
 - On the Intel Skylake-family ids in `SKL_FAMILY`, a link left on the 6 MHz clock after reset is moved to a faster one, as Linux does (`init_link_clock`, `userland/capsule_driver_hda/src/controller/intel.rs:139-161`), and Apollo Lake (8086:5a98) alone gets its DMA latency lowered (`reduce_dma_latency`, `userland/capsule_driver_hda/src/controller/intel.rs:89-97`).
 - Intel controllers report the playback position in a DMA position buffer; every other vendor is read by LPIB (`position_buffer`, `userland/capsule_driver_hda/src/controller/intel.rs:84-86`).
-- The interrupt is MSI-X if the [hardware broker](../overview/glossary.md#hardware-broker) grants it, else MSI, else the legacy line when firmware routed one, else the driver runs polled (`bind`, `userland/capsule_driver_hda/src/setup/irq.rs:28-47`).
-- The PCI configuration writes Linux makes on Intel and AMD are tried; one the broker refuses is logged as `[HDA] pci ... not written` and passed over (`prepare`, `userland/capsule_driver_hda/src/setup/pci.rs:63-74`). [Broker API](broker-api.md#configuration-space) lists the HD Audio bits the broker lets through.
+- The interrupt is MSI-X if the [hardware broker](../overview/glossary-hardware-broker.md#hardware-broker) grants it, else MSI, else the legacy line when firmware routed one, else the driver runs polled (`bind`, `userland/capsule_driver_hda/src/setup/irq.rs:28-47`).
+- The PCI configuration writes Linux makes on Intel and AMD are tried; one the broker refuses is logged as `[HDA] pci ... not written` and passed over (`prepare`, `userland/capsule_driver_hda/src/setup/pci.rs:63-74`). [Broker API](broker-api-configuration-space.md#configuration-space) lists the HD Audio bits the broker lets through.
 
 ## Codecs
 
@@ -77,11 +77,22 @@ On some Intel laptops the speakers and microphones hang off Intel's audio DSP ov
 
 What the driver does on such a machine:
 
-- An Intel SST engine, the Haswell and Broadwell ULT audio DSP (8086:9c36, 9cb6) or the Atom LPE engine (8086:0f28, 22a8, 119a), is never run as an HD Audio controller, since its registers are the DSP's and not HD Audio's (`intel_sst`, `userland/capsule_driver_hda/src/controller/sst.rs:33-37`). Its presence is logged as `[HDA] intel sst dsp 8086:<id> found, needs SOF` and sets the verdict to code 2 (`start`, `userland/capsule_driver_hda/src/start.rs:39-48`).
+- An Intel SST engine, the Haswell and Broadwell ULT audio DSP (8086:9c36, 9cb6) or the Atom LPE engine (8086:0f28, 22a8, 119a), is never run as an HD Audio controller, since its registers are the DSP's and not HD Audio's (`intel_sst`, `userland/capsule_driver_hda/src/controller/sst.rs:33-37`). Its presence is logged as `[HDA] intel sst dsp 8086:<id> found, needs the SOF DSP driver, which NONOS does not have` and sets the verdict to code 2 (`start`, `userland/capsule_driver_hda/src/start.rs:41-52`).
+- An Intel HD Audio function from Skylake on (the `AZX_DRIVER_SKL` ids) that reports class 0x04 and subclass 0x80 is its DSP, which only SOF runs. It is neither claimed nor driven; it is named the same way, with the same line and code 2, so a machine whose only audio function it is says it needs SOF instead of "no device present" (`intel_dsp`, `userland/capsule_driver_hda/src/controller/sst.rs`). Intel's other 0x0480 functions, the IPU cameras, are not on the id list and name nothing.
 - An Intel controller that can route audio through a DSP (`dsp_capable`, `userland/capsule_driver_hda/src/controller/intel.rs:58-60`) and whose link has no codec, or only the display's HDMI codec, is judged to need SOF, code 2 (`judge`, `userland/capsule_driver_hda/src/controller/verdict.rs:53-64`).
 - An AMD audio coprocessor, vendor 1022 with class 0x04 and subclass 0x80, is the same case for AMD and gives code 6 (`amd_acp`, `userland/capsule_driver_hda/src/controller/intel.rs:77-79`).
 
 A DSP-capable Intel controller that does have an analog codec plays through it as plain HD Audio.
+
+## USB speakers and headsets
+
+A USB Audio Class device is driven by `driver.usb_audio0` over the xHCI isochronous OUT endpoint. While it says a device is ready, the audio server plays through it instead of the fixed sink (`with_usb`, `userland/capsule_audio/src/sink/choose.rs`).
+
+- The device counts as gone when three isochronous batches fail (`LOST_AFTER`, `userland/capsule_driver_usb_audio/src/serve/loss.rs`), or when its port's connect status reads empty. The port is read about once a second, while the device plays as much as while it is idle (`look_now`, `userland/capsule_driver_usb_audio/src/serve/look.rs`).
+- A device that is gone is given back: its slot is disabled and its port is searched again (`give_back`, `userland/capsule_driver_usb_audio/src/serve/gone.rs`).
+- The driver then answers the server's next write `E_NODEV`, and the server chooses its output again at once rather than at its two-second check, so playback moves to the fixed sink (`rechoose_now`, `userland/capsule_audio/src/server/pump_rule.rs`). The period it was writing is kept and goes out first on the fixed sink.
+
+This is written and tested on the host (`usb_audio_proofs`, `audio_proto_proofs`); no boot of it is recorded yet, and `driver.usb_audio0` is not in the shipped images until its publisher key is made.
 
 ## Not supported
 
@@ -93,7 +104,7 @@ A DSP-capable Intel controller that does have an analog codec plays through it a
 
 ## Authority and privacy
 
-- `driver.hda0` holds the [capabilities](../overview/glossary.md#capability) IPC, Memory, Driver, DeviceEnum, Mmio, Irq and Dma, and Debug only in a build with `capsule-serial-debug` (`CAPSULE_OPTIONAL_CAPS`, `userland/capsule_driver_hda/Capsule.mk:18-21`).
+- `driver.hda0` holds the [capabilities](../overview/glossary-boot-root-record.md#capability) IPC, Memory, Driver, DeviceEnum, Mmio, Irq and Dma, and Debug only in a build with `capsule-serial-debug` (`CAPSULE_OPTIONAL_CAPS`, `userland/capsule_driver_hda/Capsule.mk:18-21`).
 - `audio.server` holds IPC and Memory only, with the same optional Debug (`CAPSULE_REQUIRED_CAPS`, `userland/capsule_audio/Capsule.mk:16-19`). It owns no hardware.
 - No sample and no stream state is stored. PCM lives in the queue and the DMA ring only while it plays.
 
@@ -103,7 +114,7 @@ With Debug granted the driver writes `[HDA]` lines and the server `[AUDIO]` line
 
 ## How this is checked
 
-- [Proof crates](../overview/glossary.md#proof-crate) at commit bff12b97, all passing: `hda_proofs` puts modelled codecs on the link, among them a Realtek ALC236, an ALC269, an Intel display codec and QEMU's duplex codec, and holds the reset, the verb rings, the codec walk, the Realtek steps, the jack and the verdicts (116 tests); `audio_proto_proofs` holds the wire format, the refusals and the volume (38); `desktop_proofs` holds the volume key rules among its 230 tests.
+- [Proof crates](../overview/glossary-peer-list.md#proof-crate) at commit bff12b97, all passing: `hda_proofs` puts modelled codecs on the link, among them a Realtek ALC236, an ALC269, an Intel display codec and QEMU's duplex codec, and holds the reset, the verb rings, the codec walk, the Realtek steps, the jack and the verdicts (116 tests); `audio_proto_proofs` holds the wire format, the refusals and the volume (38); `desktop_proofs` holds the volume key rules among its 230 tests.
 - The QEMU run target attaches an `intel-hda` controller with an `hda-duplex` codec (`QEMU_AUDIO`, `mk/10-qemu.mk:109`).
 - Intel HD Audio and the volume keys have one real-hardware report. Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), maintainer hardware report, 6 October 2026; the image commit was not recorded.
 
@@ -112,7 +123,7 @@ With Debug granted the driver writes `[HDA]` lines and the server `[AUDIO]` line
 - [Drivers](README.md)
 - [Input drivers](input/README.md)
 - [Sound and media](../using/audio.md)
-- [Platform: the volume keys](platform.md#the-volume-keys)
+- [Platform: the volume keys](platform-acpi-power-button.md#the-volume-keys)
 - [Broker API](broker-api.md)
 - [Support matrix](../hardware/MATRIX.md)
 - [Reporting a machine](../hardware/report.md)

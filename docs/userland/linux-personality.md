@@ -1,6 +1,6 @@
 # The Linux personality
 
-NONOS runs unmodified x86_64 Linux programs through the [Linux personality](../overview/glossary.md#linux-personality), a [capsule](../overview/glossary.md#capsule) that answers each Linux system call the kernel hands it, while the program itself holds no capability at all.
+NONOS runs unmodified x86_64 Linux programs through the [Linux personality](../overview/glossary-linux-personality.md#linux-personality), a [capsule](../overview/glossary-boot-root-record.md#capsule) that answers each Linux system call the kernel hands it, while the program itself holds no capability at all.
 
 How a person runs these programs from the Terminal is on [Linux programs](../using/linux-programs.md). This page is the developer's view.
 
@@ -20,8 +20,8 @@ sequenceDiagram
   K-->>G: return value
 ```
 
-1. The personality calls `mk_foreign_spawn`, which makes an empty process with a kernel stack and a [capability word](../overview/glossary.md#capability-word) of 0 (`src/process/foreign/spawn.rs:31-79`, `install_spawn`). This [guest](../overview/glossary.md#guest) is supervised by the capsule that made it. One supervisor holds at most 1024 guests and threads; past that the call is `EAGAIN` (`src/process/foreign/room.rs:33-38`, `MAX_GUESTS`).
-2. The personality loads the ELF into the guest and starts it. Before that, a program read from the [file store](../overview/glossary.md#file-store) must prove itself; see [What it runs](#what-it-runs).
+1. The personality calls `mk_foreign_spawn`, which makes an empty process with a kernel stack and a [capability word](../overview/glossary-boot-root-record.md#capability-word) of 0 (`src/process/foreign/spawn.rs:31-79`, `install_spawn`). This [guest](../overview/glossary-dma-pool.md#guest) is supervised by the capsule that made it. One supervisor holds at most 1024 guests and threads; past that the call is `EAGAIN` (`src/process/foreign/room.rs:33-38`, `MAX_GUESTS`).
+2. The personality loads the ELF into the guest and starts it. Before that, a program read from the [file store](../overview/glossary-dma-pool.md#file-store) must prove itself; see [What it runs](#what-it-runs).
 3. When the guest executes `syscall`, the kernel does not recognise the number, parks the guest and wakes its supervisor (`src/process/foreign/trap.rs:26-57`, `redirect`).
 4. The personality waits for such a trap with `mk_foreign_wait`, at most 250 ms at a time, answers it, and between traps settles sleepers, futexes and waits and reaps what has exited (`userland/capsule_linux/src/linux/serve/loop_impl.rs:25-48`, `WAIT_MS`).
 5. The answer goes back with `mk_foreign_reply` and the guest resumes with that value in `rax`. A call that has to block, such as a read on an empty pipe or `futex` wait, is parked inside the personality and answered later.
@@ -30,19 +30,19 @@ Guest memory is read and written through the kernel, by pid, with `mk_peer_read`
 
 ## Which calls are served
 
-The personality answers 220 of the 373 x86_64 Linux system calls, 59.0%. The count comes from this tool, which only reads the source:
+The personality answers 226 of the 373 x86_64 Linux system calls, 60.6%. The count comes from this tool, which only reads the source:
 
 ```sh
 python3 tools/nonos-linux-coverage --list
 ```
 
-It prints `[syscalls] 220 of 373 served (59.0%)` on this tree, then names the 153 unserved calls. The denominator is `userland/capsule_linux/abi/x86_64-syscalls.txt`. The flake check `static-abi` runs the same tool with `--baseline` and fails when fewer than 107 calls are served, the number in `scripts/baselines/linux-syscalls.txt` (`tools/nix/checks.nix:230`, `baseline`).
+It prints `[syscalls] 226 of 373 served (60.6%)` on this tree, then names the 147 unserved calls. The denominator is `userland/capsule_linux/abi/x86_64-syscalls.txt`. The flake check `static-abi` runs the same tool with `--baseline` and fails when fewer than 107 calls are served, the number in `scripts/baselines/linux-syscalls.txt` (`tools/nix/checks.nix:230`, `baseline`).
 
 The calls are routed in two stages. Process, futex, sleep and blocking calls go first, because they can leave the caller parked (`userland/capsule_linux/src/linux/serve/dispatch.rs:40-75`, `route`). The rest go through the file, link, network, memory, process and signal tables and a short list of single calls (`userland/capsule_linux/src/linux/serve/table.rs:30-71`, `plain`). Served, by family:
 
 - Files and paths: `open`, `openat`, `openat2`, `read`, `write`, the vector and positional forms, `stat` and `statx`, `getdents64`, `rename` and `renameat2`, `link` and `symlink`, the `*xattr` calls, `copy_file_range`, `sendfile`, `fsync`, `flock`.
 - Memory: `mmap`, `munmap`, `mprotect`, `mremap`, `brk`, `madvise`, `memfd_create`, the `mlock` family.
-- Processes and threads: `clone`, `fork`, `vfork`, `execve`, `wait4`, `waitid`, `exit`, `exit_group`, `futex`, `set_tid_address`, `arch_prctl`, `prctl`, the uid, gid and session calls except `setreuid`, `setregid`, `setfsuid` and `setfsgid`, `prlimit64`.
+- Processes and threads: `clone`, `fork`, `vfork`, `execve`, `wait4`, `waitid`, `exit`, `exit_group`, `futex`, `set_tid_address`, `arch_prctl`, `prctl`, the uid, gid and session calls, `prlimit64`.
 - Signals and time: `rt_sigaction`, `rt_sigprocmask`, `rt_sigreturn`, `rt_sigsuspend`, `rt_sigtimedwait`, `sigaltstack`, `kill`, `tgkill`, `signalfd4`, POSIX timers, interval timers, `clock_gettime`, `nanosleep`, `clock_nanosleep`.
 - Events: `poll`, `ppoll`, `select`, `pselect6`, the `epoll` calls, `eventfd2`, `timerfd_*`, pipes.
 - Sockets: `socket`, `socketpair`, `connect`, `bind`, `listen`, `accept4`, the send and receive calls, socket options.
@@ -85,9 +85,9 @@ Nineteen more programs are built from pinned upstream sources and signed and enr
 | John the Ripper | `/usr/bin/john`, with its config and word list in `/usr/share/john/` |
 | the Qwen chat program | `/bin/qwenchat`, plus builds for x86-64-v2 and baseline x86-64 |
 
-The list is `userland/linux_userland/Userland.mk:153-181` (`LINUX_USERLAND_GUEST`). Every one of them is carried in the image's [package store](../overview/glossary.md#package-store); the separate package list in `tools/nix/store.json` is empty in this release. Python finds a CA bundle at `/etc/ssl/cert.pem`, so its `ssl` module can verify a TLS peer (`userland/linux_userland/Userland.mk:183-193`, `LINUX_USERLAND_STORE_ENTRIES`). Every guest runs as uid 0: `getuid`, `geteuid`, `getgid` and `getegid` all answer 0 (`userland/capsule_linux/src/linux/serve/table_proc.rs:49`, `GETUID`), and the shipped `/etc/passwd` gives uid 0 the home `/root` (`userland/linux_userland/Userland.mk:211-216`, `LINUX_USERLAND_STORE_DEPS`). How the Qwen model tiers are chosen and installed is on [Local AI](../using/local-ai.md).
+The list is `userland/linux_userland/Userland.mk:153-181` (`LINUX_USERLAND_GUEST`). Every one of them is carried in the image's [package store](../overview/glossary-linux-personality.md#package-store); the separate package list in `tools/nix/store.json` is empty in this release. Python finds a CA bundle at `/etc/ssl/cert.pem`, so its `ssl` module can verify a TLS peer (`userland/linux_userland/Userland.mk:183-193`, `LINUX_USERLAND_STORE_ENTRIES`). Every guest runs as uid 0: `getuid`, `geteuid`, `getgid` and `getegid` all answer 0 (`userland/capsule_linux/src/linux/serve/table_proc.rs:49`, `GETUID`), and the shipped `/etc/passwd` gives uid 0 the home `/root` (`userland/linux_userland/Userland.mk:211-216`, `LINUX_USERLAND_STORE_DEPS`). How the Qwen model tiers are chosen and installed is on [Local AI](../using/local-ai.md).
 
-A program from the file store runs only after it proves itself; the built-in BusyBox is already covered by the personality's own [manifest](../overview/glossary.md#manifest) (`userland/capsule_linux/src/linux/start_guest.rs:56-62`, `prove`). The proof, an [attestation trailer](../overview/glossary.md#attestation-trailer), sits beside the program as `.zk_trailer.bin`. With a certificate and a manifest there too, it is checked by `mk_capsule_verify`, the exact chain the [spawn gate](../overview/glossary.md#spawn-gate) runs (`userland/capsule_linux/src/linux/attest_publisher.rs:21-44`, `mk_capsule_verify`). With a trailer alone, it must be one this machine made for a program holding no capabilities (`userland/capsule_linux/src/linux/attest_local.rs:21-30`, `GUEST_CAPS`). A refused program does not run, and the Terminal says so.
+A program from the file store runs only after it proves itself; the built-in BusyBox is already covered by the personality's own [manifest](../overview/glossary-linux-personality.md#manifest) (`userland/capsule_linux/src/linux/start_guest.rs:56-62`, `prove`). The proof, an [attestation trailer](../overview/glossary-amnesic-boot.md#attestation-trailer), sits beside the program as `.zk_trailer.bin`. With a certificate and a manifest there too, it is checked by `mk_capsule_verify`, the exact chain the [spawn gate](../overview/glossary-rollback-index.md#spawn-gate) runs (`userland/capsule_linux/src/linux/attest_publisher.rs:21-44`, `mk_capsule_verify`). With a trailer alone, it must be one this machine made for a program holding no capabilities (`userland/capsule_linux/src/linux/attest_local.rs:21-30`, `GUEST_CAPS`). A refused program does not run, and the Terminal says so.
 
 The install role also installs Alpine, Debian and pacman packages. A name with `deb:` or `pacman:` in front picks the family, and each family keeps its own tree, so a Debian `jq` never lands on Alpine's (`userland/capsule_linux/src/linux/file/family.rs:31-47`, `PLACES`).
 
@@ -96,17 +96,17 @@ The install role also installs Alpine, Debian and pacman packages. A name with `
 - The guest's `/` is the family's tree in the file store: `/linux` for Alpine and the shipped programs, `/linux-deb` and `/linux-pacman` for the others. No path a guest is given back names that root (`userland/capsule_linux/src/linux/file/root.rs:21-53`, `under_root`).
 - The shared tree is written by installs only. A guest that writes there gets a read-only file system error (`userland/capsule_linux/src/linux/file/root.rs:59-65`, `writable`).
 - `/tmp`, `/dev/shm`, `/home`, `/root`, `/run` and `/var/tmp` are private to the family: they live under `/linux-private/` and a random id, outside every family's tree, and are cleared at the end (`userland/capsule_linux/src/linux/file/private/names.rs:17-56`, `PRIVATE`).
-- Those private directories hold at most 16 MiB and 128 names together, `ENOSPC` past either, because they live in the file store every capsule shares (`userland/capsule_linux/src/linux/file/system/declared/sizes.rs:55-69`, `PRIVATE_NAMES`).
+- Those private directories hold at most 16 MiB and 1536 names together, `ENOSPC` past either, because they live in the file store every capsule shares (`userland/capsule_linux/src/linux/file/system/declared/sizes.rs:55-72`, `PRIVATE_NAMES`). The names are enough for GTK's mime database, built there before a GTK program starts: 1068 names while it is built, fifteen kept after (`userland/capsule_linux/src/linux/gtk_prep/mime.rs:27-62`, `AFTER`).
 - A guest is told it has one CPU, a pid maximum of 32768, 100 clock ticks a second and 64 KiB pipes (`userland/capsule_linux/src/linux/file/system/declared/sizes.rs:23-41`, `PIPE_MAX`). One CPU is only what the personality reports to its guests, while the kernel itself schedules on every core and runs a guest's threads, each a kernel process, on any of them. A shipped Qwen tier is the exception: it is told how many CPUs are online, so its threads fit the machine (`cpus` in `userland/capsule_linux/src/linux/file/system/machine.rs:43-57`).
 
 ## Networking
 
-In this release a guest cannot reach the network. A guest is started only by the personality's base instance and its run and terminal roles, and none of them holds Network (`src/userspace/capsule_linux/spawn.rs:39-53`, `LINUX_CAPS`; `src/userspace/capsule_linux/roles.rs:46-67`, `extra_caps`). The install role does hold it, but it is only ever spawned to install or remove a package, which the personality does itself without starting a guest (`src/userspace/capsule_linux/install.rs:32-45`, `spawn_install`; `userland/capsule_linux/src/linux/start.rs:31-52`, `install_request`). The kernel therefore refuses every call the personality makes to `net.sockets` or `net.anon` on a guest's behalf.
+A guest reaches the network only through a role that holds Network. `app.linux.term.net` runs a box that names destinations, or a program whose own policy grants `NET_ANON`, and `app.linux.run.net` restarts a run whose policy has `NET_ANON`; no other guest role holds Network (`src/userspace/capsule_linux/role_term_net.rs`, `run_net.rs`, `roles.rs`). Traffic goes over the anonymity network the person chose, Nym or Anyone, never Direct ([Run a program in a box](../using/linux-box.md)). The install role also holds Network, and it is spawned only to install or remove a package.
 
 The rules the personality applies before that point:
 
 - A guest binds and listens only on 127.0.0.0/8, which reaches nothing outside its family; anything else is `EACCES`. A datagram to outside the family is `ENETUNREACH`. A raw internet socket is `EPERM`, and any family but `AF_INET` and `AF_UNIX` is `EAFNOSUPPORT` (`userland/capsule_linux/src/linux/net/policy.rs:17-62`, `not_loopback`; `userland/capsule_linux/src/linux/net/socket.rs:45-48`, `EAFNOSUPPORT`).
-- A stream to outside the family is sent by the system's default network. [Anyone](../overview/glossary.md#anyone-network) goes to `net.anon`; [Nym](../overview/glossary.md#nym-mixnet), or a default that cannot be read, goes to the mixnet socket of `net.sockets`; Direct also goes to the mixnet, because a guest is never given a direct socket (`userland/capsule_linux/src/linux/net/guest_route.rs:51-61`, `path`). A chosen network that is not running is `ENETUNREACH`, and nothing else is tried.
+- A stream to outside the family is sent by the system's default network. [Anyone](../overview/glossary-amnesic-boot.md#anyone-network) goes to `net.anon`; [Nym](../overview/glossary-linux-personality.md#nym-mixnet), or a default that cannot be read, goes to the mixnet socket of `net.sockets`; Direct also goes to the mixnet, because a guest is never given a direct socket (`userland/capsule_linux/src/linux/net/guest_route.rs:51-61`, `path`). A chosen network that is not running is `ENETUNREACH`, and nothing else is tried.
 - A family that holds a model gets no internet socket at all, `EACCES`, and a model is not opened while an internet socket is (`userland/capsule_linux/src/linux/net/offline.rs:36-44`, `refuse_inet`).
 
 The network choices themselves are explained on [Privacy networks](../using/privacy-network.md).
@@ -117,6 +117,12 @@ The network choices themselves are explained on [Privacy networks](../using/priv
 - A thread exiting is not the process exiting: `exit` from a thread ends the thread, and `exit_group` ends the process (`userland/capsule_linux/src/linux/serve/dispatch.rs:47-53`, `exit_thread`).
 - The thread pointer is set per thread through the kernel, and `getrandom` returns at most 256 bytes a call from the kernel's random source (`userland/capsule_linux/src/linux/call/thread.rs:28-60`, `getrandom`).
 - Signals are kept and delivered by the personality: actions, masks, alternate stacks, `signalfd`, queued real-time signals, POSIX and interval timers. A caught signal enters its handler through Linux's `rt_sigframe` when the thread returns from a call, when the signal ends a wait it is parked in, or when the kernel stops it running; an uncaught one does what its default says, and a default of ending the process ends all of it (`userland/capsule_linux/src/linux/serve/deliver.rs:17-22`, `rt_sigframe`).
+
+## Pseudo-terminals
+
+A guest can make a pseudo-terminal, as a terminal emulator such as `foot` does before it starts its shell. Opening `/dev/ptmx` makes a pair at the lowest free number and gives its master, at most 64 pairs a family. `TIOCGPTN` gives the number, `TIOCSPTLCK` unlocks it, and `/dev/pts/N` then opens the slave; while it is locked the open is `EIO` (`userland/capsule_linux/src/linux/pty/open.rs:31`, `open`; `userland/capsule_linux/src/linux/pty/lookup.rs:29`, `may_open`). A session leader that opens the slave without `O_NOCTTY`, or asks with `TIOCSCTTY`, takes it as its controlling terminal, and `/dev/tty` then opens it (`userland/capsule_linux/src/linux/pty/ioctl_ctty.rs:42`, `ctty`).
+
+What the master writes passes the slave's line discipline: input mapping, `^C`, `^\` and `^Z` as signals for the foreground group under `ISIG`, line editing and end of file under `ICANON`, and echo (`userland/capsule_linux/src/linux/pty/disc.rs:46`, `receive`). What the slave writes passes output processing, so a newline reaches the master as CR LF under `ONLCR`. Both sides read and set the one set of settings and window size, and a changed size is `SIGWINCH` for the foreground group (`userland/capsule_linux/src/linux/pty/table_io.rs:37`, `resize`). A reader or writer that would wait is parked as on a pipe. Before each answer the personality notes which sides are still open anywhere in the family. When the master has gone, the slave reads end of file and its session leader gets `SIGHUP`. When every slave has gone, the master reads `EIO` and polls as hung up (`userland/capsule_linux/src/linux/pty/note.rs:30`, `note`; `userland/capsule_linux/src/linux/pty/side.rs:31`, `master_read`).
 
 ## Tests
 

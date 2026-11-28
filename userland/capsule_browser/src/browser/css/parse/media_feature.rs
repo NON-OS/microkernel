@@ -16,8 +16,9 @@
 
 use crate::browser::css::calc::viewport;
 
-/* Verdict for one parenthesized media feature against the fixed desktop
- * viewport: mouse pointer, hover, landscape, light scheme.
+/* Verdict for one parenthesized media feature against the cascade's
+ * viewport (calc/viewport.rs), its height too, and a desktop: mouse pointer,
+ * hover, landscape, light scheme.
  * Unknown features fail closed so a block written for capabilities we lack
  * cannot restyle the page. */
 pub(super) fn feature_matches(body: &str, viewport_w: u32) -> bool {

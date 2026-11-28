@@ -20,11 +20,12 @@ pub(super) const SERVICE: &[u8] = b"installer";
 pub(super) const HDR_LEN: usize = 8;
 pub(super) const SEQ: u32 = 1;
 
-pub(super) const OP_HEALTHCHECK: u16 = 1;
 pub(super) const OP_LIST_INSTALLED: u16 = 5;
 pub(super) const OP_LOAD_BY_NAME: u16 = 4;
 pub(super) const OP_PKG_QUERY: u16 = 6;
 pub(super) const OP_PKG_COMMIT: u16 = 7;
+/// How this shell's last load of a name ended.
+pub(super) const OP_LOAD_OUTCOME: u16 = 9;
 
 pub(super) const TIMEOUT_MS: u64 = 300;
 
@@ -43,11 +44,10 @@ pub(super) const ISSUE_TIMEOUT_MS: u64 = 40;
 /// load, it answers once the load is done, long after this.
 pub(super) const PROBE_TIMEOUT_MS: u64 = 20;
 
-/// Ceiling on the optional caps the loaded capsule may receive. The verified
-/// manifest and the identity certificate are the real bounds; this only avoids
-/// restricting a capsule below what it legitimately declares, which would show
-/// up as a silent denial on its first service call.
-pub(super) const REQUESTED_CAPS: u64 = u64::MAX;
+/// None named: the installer asks for the app's own manifest set, and the
+/// kernel refuses a request beyond the manifest. The shell never picks what
+/// an app it launches holds; SpawnWindow lets that exceed the shell's own.
+pub(super) const REQUESTED_CAPS: u64 = 0;
 
 /// Reply buffer size, the same budget the desktop gives a vfs listing. Anything
 /// past it is simply not shown rather than risking a large per-tick allocation.

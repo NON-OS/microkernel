@@ -22,19 +22,17 @@ use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{text, Card, Rect};
 
 use super::bytes::as_str;
-use super::hex::short;
 use super::metrics::metrics;
 use crate::store::state::State;
 
 /// How far each part of the pane drops the next below it, in logical pixels:
-/// the name, the publisher, a version or description line, the air before
-/// and after the description, and the release note.
+/// the name, the publisher, a version or description line, and the air
+/// before and after the description.
 const TITLE_DROP: u32 = 32;
 const PUBLISHER_DROP: u32 = 22;
 const LINE: u32 = 20;
 const BEFORE_DESCRIPTION: u32 = 6;
 const AFTER_DESCRIPTION: u32 = 10;
-const NOTE_DROP: u32 = 24;
 
 pub fn paint(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32) {
     let (r, m, s) = (roles(), metrics(), scale());
@@ -63,6 +61,9 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32
             text::left(fb, left, top, as_str(&line), r.muted, m.small_px);
             top += drop(LINE);
         }
+        if let Some(p) = &listing.known.price {
+            top = super::price_lines::paint(fb, p, left, room, top);
+        }
         top += drop(BEFORE_DESCRIPTION);
         let description = as_str(&d.description);
         for (start, end) in text::wrap(description, room, m.small_px).into_iter().take(4) {
@@ -72,13 +73,8 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32
         top += drop(AFTER_DESCRIPTION);
     }
 
-    top = super::standing::paint(fb, state, left, room, top);
-    if let Some(rel) = listing.known.release.as_ref().filter(|rel| !rel.note.is_empty()) {
-        text::left(fb, left, top, as_str(&rel.note), r.muted, m.small_px);
-        top += drop(NOTE_DROP);
-    }
-    /* One line, so it stays inside the pane under a failure sentence and a note. */
-    let mut line = b"measurement  ".to_vec();
-    line.extend_from_slice(&short(&listing.measurement));
-    text::left(fb, left, top, as_str(&line), r.muted, m.small_px);
+    top = super::proof_pane::paint(fb, state, left, room, top);
+    let bottom = (y + h) as i32 - m.detail_pad as i32;
+    top = super::standing::paint(fb, state, left, room, (top, bottom));
+    super::detail_foot::paint(fb, listing, (left, room), (top, (y + h) as i32));
 }

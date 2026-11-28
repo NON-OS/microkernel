@@ -32,6 +32,8 @@ pub enum Target {
     Control(usize),
     /// A found or saved network's row, counted as `Hit::Network` counts them.
     Network(usize),
+    /// A bonded Bluetooth device's row.
+    BtDevice(usize),
     /// The empty scan row, whose "Scan" asks for one.
     Scan,
     /// A search result's row.

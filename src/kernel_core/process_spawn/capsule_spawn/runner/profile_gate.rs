@@ -31,22 +31,25 @@ use super::profile_refuse::refused;
 pub(in super::super) fn check(name: &str) -> Result<(), SpawnError> {
     let profile = boot_profile();
     if refused(profile, name) {
-        for part in [
-            b"[PROFILE] ".as_slice(),
-            profile.name().as_bytes(),
-            b": not started: ",
-            name.as_bytes(),
-            b"\n",
-        ] {
-            crate::sys::serial::print(part);
-        }
+        let mut l = crate::sys::serial::Line::new();
+        l.str(b"[PROFILE] ").str(profile.name().as_bytes());
+        l.str(b": not started: ").str(name.as_bytes()).end();
         return Err(SpawnError::ProfileRefused);
     }
     Ok(())
 }
 
-/* The caps a capsule runs with under this boot's profile. */
+/* Whether `caps` call the gate below to withhold the Debug they offer. */
+pub(in super::super) fn withholds_debug(caps: u64) -> bool {
+    super::secret_log::unlogged(caps, cfg!(feature = "nonos-dev-attest")) != caps
+}
+
+/*
+ * The caps a capsule runs with under this boot's profile, and with Debug
+ * withheld from a holder of keys, input or a secret off the dev profile.
+ */
 pub(in super::super) fn caps(caps: u64) -> u64 {
+    let caps = super::secret_log::unlogged(caps, cfg!(feature = "nonos-dev-attest"));
     if boot_profile().network() {
         caps
     } else {

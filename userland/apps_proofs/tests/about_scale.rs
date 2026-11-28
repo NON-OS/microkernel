@@ -25,7 +25,7 @@ use apps_proofs::about::section::SECTIONS;
 use apps_proofs::about::ui::chrome::pane_rect;
 use apps_proofs::about::ui::metrics::{metrics, WIN_H, WIN_W};
 use apps_proofs::about::ui::nav_geom::{rect, row_w, row_x};
-use apps_proofs::about::ui::screens::{display, overview, system};
+use apps_proofs::about::ui::screens::{display, overview};
 use apps_proofs::about::ui::{card, gauge, kv};
 use nonos_toolkit::design::scale::{scale, set_scale};
 use nonos_toolkit::widgets::Card;
@@ -67,7 +67,7 @@ fn every_size_grows_with_the_scale_and_the_window_still_holds_it() {
         let last = rect(SECTIONS.len() - 1);
         assert!(last.y + last.h <= pane.y + pane.h, "q={q}: the sidebar's last entry leaves");
         assert!(row_x() + row_w() <= m.sidebar_w, "q={q}: a nav entry leaves the sidebar");
-        let fixed = [overview::content_h, system::content_h, display::content_h].map(|f| f(&pane));
+        let fixed = [overview::content_h, display::content_h].map(|f| f(&pane));
         assert!(fixed.iter().all(|&c| c <= pane.h), "q={q}: a fixed screen scrolls: {fixed:?}");
     }
     set_scale(4);

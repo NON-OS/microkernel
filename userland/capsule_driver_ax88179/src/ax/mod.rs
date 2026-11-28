@@ -14,28 +14,29 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! ASIX AX88179 and AX88178A: matching, register access, bring-up, the
-//! link on the clock, and the vendor framing of both bulk pipes.
+//! The ASIX AX88179 and AX88178A: finding the chip, bringing it up through
+//! its vendor register access, its receive and send framing, and its link.
 
-pub mod access;
-mod autoneg;
 pub mod bind;
-pub mod bits;
-pub mod bulkin;
-mod eee;
+pub mod bring_up;
+pub mod claim;
+pub mod counts;
+pub mod follow;
 pub mod function;
+pub mod ids;
 pub mod link;
-mod link_poll;
-mod link_reset;
 pub mod medium;
-pub mod phy_regs;
-mod power;
-pub mod products;
+mod nic;
+pub mod plan;
 mod receive;
 pub mod regs;
-pub mod rx;
-pub mod station;
+pub mod rx_header;
+pub mod rx_span;
+pub mod status;
+pub mod step;
 mod transfer;
-pub mod tx;
+pub mod tx_header;
+pub mod vendor;
+pub mod watch;
 
 pub use bind::bind;

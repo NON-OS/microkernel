@@ -29,6 +29,8 @@ pub struct Guest {
     pub fds: Vec<Fd>,
     /// Every span backed for the guest, in order; fork copies exactly this.
     pub regions: Vec<crate::linux::guest::Region>,
+    /// Which of those spans map a memfd, and from where in it (memfd_spans.rs).
+    pub memfd_spans: Vec<crate::linux::guest::MemfdSpan>,
     /// Pipe buffers, named by index from the descriptors at each end.
     pub pipes: Vec<Vec<u8>>,
     /// For each pipe, whether a read end and a write end are open anywhere
@@ -96,6 +98,8 @@ pub struct Guest {
     pub blocked: Vec<super::Blocked>,
     /// The image's symbolic links, read once and shared by the family.
     pub links: alloc::rc::Rc<super::Links>,
+    /// The program it runs and the box it runs in (linux::app).
+    pub app: crate::linux::app::AppIdentity,
     /// Lets go of this process's family sockets when it is dropped (net::sock).
     pub sockets: crate::linux::net::sock::Holder,
 }

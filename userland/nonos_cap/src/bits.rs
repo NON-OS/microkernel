@@ -67,3 +67,19 @@ pub const CAP_LOCAL_SIGN: u64 = 8589934592;
 pub const CAP_STREAM_IMPORT: u64 = 17179869184;
 /// Receive this machine's TPM-derived device secret. Held by nonos.prove alone.
 pub const CAP_DEVICE_SECRET: u64 = 34359738368;
+/// Drain and wait on the raw input ring. Held by input_router alone.
+pub const CAP_INPUT_CONSUMER: u64 = 68719476736;
+/// Take frames from a camera. Held by no capsule until a signed policy.
+pub const CAP_CAMERA_CAPTURE: u64 = 137438953472;
+/// Take samples from a microphone. Held by no capsule until a signed policy.
+pub const CAP_MICROPHONE_CAPTURE: u64 = 274877906944;
+/// Copy the whole screen. Held by no capsule until a signed policy.
+pub const CAP_SCREEN_CAPTURE: u64 = 549755813888;
+/// Keep the person's files on the data volume. Held by the user-files broker alone.
+pub const CAP_USER_FILES: u64 = 1099511627776;
+/// Run the firmware's AML and make the ACPI owner's calls. Held by capsule_acpi alone.
+pub const CAP_ACPI_OWNER: u64 = 2199023255552;
+/// Push a policy decision to the kernel. Held by capsule_policy alone.
+pub const CAP_POLICY_PUSH: u64 = 4398046511104;
+/// Power the machine off or reset it. Held by capsule_power and capsule_acpi.
+pub const CAP_POWER_CONTROL: u64 = 8796093022208;

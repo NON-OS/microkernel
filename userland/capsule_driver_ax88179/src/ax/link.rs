@@ -14,62 +14,60 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A bound AX88179 as the frame service sees it.
+//! A bound chip: its pipes, its link, the transfer it hands up, and counts.
 
-use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::Deadline;
+use nonos_usbnet::nic::ETH_FRAME_MAX;
 use nonos_usbnet::xhci::BULK_MAX;
-use nonos_usbnet::{Bus, Nic, Pipes};
+use nonos_usbnet::Pipes;
 
-use super::link_poll::poll_link;
-use super::transfer::{recv, send};
-use super::tx::TX_MAX;
+use super::watch::armed;
+use super::{counts::Counts, function::AxFunction, rx_span::Span, tx_header::TX_HEADER};
 
-pub struct Ax88179<B> {
+/// One bulk IN: all driver.xhci0 moves at once, past the chip's (BULK_IN).
+pub const RX_LEN: usize = BULK_MAX;
+/// Frames taken from one transfer: 4 KiB holds 51 of 60 bytes at most.
+pub const SPANS_MAX: usize = 64;
+
+pub struct Ax<B> {
     pub(super) bus: B,
     pub(super) mac: [u8; 6],
     pub(super) pipes: Pipes,
-    /// The last bulk IN, and the frames in it not yet handed up, as
-    /// offset and length.
+    /// The status endpoint's DCI and what a look arms.
+    pub(super) status: Option<u8>,
+    pub(super) status_len: usize,
+    /// Down from bind until the PHY reports a link; the medium last set.
+    pub(super) link: bool,
+    pub(super) medium: u16,
+    pub(super) looks: u32,
+    /// The rest of a transfer that overran `rx` is let go.
+    pub(super) overrun: bool,
     pub(super) rx: Vec<u8>,
-    pub(super) frames: Vec<(usize, usize)>,
+    /// The frames of the transfer in `rx` and the next to hand up.
+    pub(super) spans: Vec<Span>,
     pub(super) next: usize,
     pub(super) tx: Vec<u8>,
-    /// The speed and duplex bits of PHYSR the medium is set for; `None`
-    /// while the link is down. Linux starts with the carrier off.
-    pub(super) link: Option<u16>,
-    pub(super) next_look: Deadline,
+    pub counts: Counts,
 }
 
-impl<B: Bus> Ax88179<B> {
-    pub fn new(bus: B, mac: [u8; 6], pipes: Pipes) -> Self {
-        let (rx, tx) = (vec![0; BULK_MAX], vec![0; TX_MAX]);
-        let (frames, next, link) = (Vec::new(), 0, None);
-        let next_look = Deadline::after_ms(0);
-        Self { bus, mac, pipes, rx, frames, next, tx, link, next_look }
-    }
-}
-
-impl<B: Bus> Nic for Ax88179<B> {
-    fn mac(&self) -> [u8; 6] {
-        self.mac
-    }
-
-    fn link_up(&self) -> bool {
-        self.link.is_some()
-    }
-
-    fn send(&mut self, frame: &[u8]) -> Result<(), i32> {
-        send(self, frame)
-    }
-
-    fn recv(&mut self, out: &mut [u8]) -> Result<Option<usize>, i32> {
-        recv(self, out)
-    }
-
-    fn tick(&mut self) {
-        poll_link(self)
+impl<B> Ax<B> {
+    pub fn new(bus: B, mac: [u8; 6], f: &AxFunction, status: Option<u8>) -> Self {
+        Self {
+            bus,
+            mac,
+            pipes: f.pipes,
+            status,
+            status_len: armed(f.status.map_or(0, |n| n.max_packet)),
+            link: false,
+            medium: 0,
+            looks: 0,
+            overrun: false,
+            rx: alloc::vec![0; RX_LEN],
+            spans: Vec::with_capacity(SPANS_MAX),
+            next: 0,
+            tx: alloc::vec![0; TX_HEADER + ETH_FRAME_MAX + 1],
+            counts: Counts::default(),
+        }
     }
 }

@@ -1,5 +1,5 @@
 //! Swaps from the public account. A swap review is held under an id like a send
-//! review and confirmed through the same call, so the owner's yes, the chain
+//! review and confirmed through the same call, so the project's yes, the chain
 //! checks and the nonce record are shared.
 
 use super::account_view::VALID_FOR;
@@ -41,9 +41,4 @@ impl Wallet {
         *self.pending.lock().map_err(|_| NetError::Transport)? = Some(pending);
         Ok(view)
     }
-}
-
-/// Whether swaps run on `network`: mainnet, where the pools are.
-pub fn network_has_swaps(network: Network) -> bool {
-    network.chain().swaps.is_some()
 }

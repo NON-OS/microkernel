@@ -38,7 +38,13 @@ pub mod nav_geom;
 pub mod results_geom;
 #[path = "../../capsule_settings/src/settings/ui/target.rs"]
 pub mod target;
+#[path = "../../capsule_settings/src/settings/ui/note_wrap.rs"]
+pub mod note_wrap;
 #[path = "../../capsule_settings/src/settings/ui/walk.rs"]
 pub mod walk;
+#[path = "../../capsule_settings/src/settings/ui/walk_height.rs"]
+pub mod walk_height;
+#[path = "../../capsule_settings/src/settings/ui/walk_list.rs"]
+pub mod walk_list;
 #[path = "../../capsule_settings/src/settings/ui/walk_metrics.rs"]
 pub mod walk_metrics;

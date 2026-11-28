@@ -30,6 +30,7 @@ unless the Rust names one. `--check` fails when the committed file is not
 what this prints, which `nix flake check` runs (inputs drift check).
 """
 
+import fnmatch
 import glob
 import json
 import os
@@ -42,26 +43,23 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = os.path.normpath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(HERE, "inputs.json")
 
-# The crate roots outside the capsule catalogue and the *_proofs crates
-# (tools/nix/checks.nix and image.nix name them).
+# The crate roots outside the capsule catalogue, the *_proofs crates and the
+# test lanes (tools/nix/checks.nix and image.nix name them).
 EXTRA_ROOTS = [
     ".",
     "nonos-bootloader",
-    "nonos-bootloader/boot_proofs",
     "nonos-bootloader/tools/embed-trailer",
     "nonos-bootloader/tools/sign-kernel",
+    "nonos-shield-prove",
     "nonos-sign",
     "nonos-stark-enroll",
+    "nonos-proof-verify",
+    "nonos-proof-verify/wasm",
     "nonos-mk",
     "nonos-verify",
-    "nonos-attest-path",
     "security/nonos-secops",
     "tools/nonos-pack",
     "toolchain/nonos-rt",
-    "userland/nonos_secp256k1",
-    "userland/nonos_ed25519",
-    "userland/nonos_i2cmodel",
-    "userland/attest_receipt",
     "userland/upstream-src/sd-1.0.0",
     "userland/upstream-src/tokio-smoke",
     "userland/upstream-src/grex",
@@ -84,6 +82,12 @@ MARKERS = {
     "models/catalogue.bin": ["nonos-data/models/catalogue.bin"],
 }
 
+# A glob a source names as a string literal: every tracked file or directory
+# it matches, at the glob's own depth, is that crate's input (the system-name
+# proof reads every capsule's Capsule.mk, L61; the app census reads every
+# capsule's source directory; the link-symbol proof reads every linker script).
+GLOBS = ("userland/*/Capsule.mk", "userland/capsule_*/src", "linker*.ld")
+
 # The trust set the seal rewrites as it signs and enrolls. A capsule that read
 # any of it would be rebuilt between its signing and the kernel's build, and
 # the kernel would embed bytes its signed manifest does not name, which the
@@ -97,6 +101,9 @@ LITERAL = re.compile(r'"((?:[^"\\\n]|\\.){1,300})"')
 PATHLIKE = re.compile(r"^[\w./+@-]+$")
 PY_IMPORT = re.compile(r"^\s*(?:from|import)\s+(\w+)", re.M)
 RERUN = re.compile(r"rerun-if-changed=([\w./+@-]+)")
+# A trust file the kernel names through baked_trust!, relative to the trust
+# set's root: the tree's is TRUST (build_baked_trust.rs).
+BAKED = re.compile(r'baked_trust!\(\s*(?:concat!\(\s*)?"([^"]+)"')
 MODULE = re.compile(r"^\s*(?:pub(?:\([\w:]+\))?\s+)?mod\s+(\w+)\s*;", re.M)
 
 
@@ -266,6 +273,16 @@ class Inputs:
                     self.add(p)
             return
         self.include.add(d)
+        # A build script the manifest points at outside the crate's directory
+        # (demo_screen_proofs runs About's own), which no Rust source names.
+        manifest = os.path.join(TOP, d, "Cargo.toml")
+        if os.path.exists(manifest):
+            with open(manifest, "rb") as h:
+                build = tomllib.load(h).get("package", {}).get("build")
+            if isinstance(build, str):
+                script = norm(os.path.join(d, build))
+                if script in FILES and not under(script, d):
+                    self.add(script)
         for nested in CRATES:
             if nested != d and under(nested, d) and nested not in self.crates:
                 self.exclude.add(nested)
@@ -325,10 +342,19 @@ class Inputs:
                 self.literal(f, crate, m.group(1))
             for m in RERUN.finditer(body):
                 self.literal(f, crate, m.group(1))
+            for m in BAKED.finditer(body):
+                rel = os.path.relpath(os.path.join(TRUST, m.group(1)), os.path.dirname(f))
+                self.literal(f, crate, rel + ("/" if m.group(1).endswith("/") else ""))
             self.modules(f, body)
             for marker, files in MARKERS.items():
                 if marker in body:
                     self.signed.update(files)
+            for g in GLOBS:
+                if f'"{g}"' in body:
+                    depth = g.count("/")
+                    for p in sorted(FILES | DIRS):
+                        if p.count("/") == depth and fnmatch.fnmatch(p, g):
+                            self.add(p)
 
     def cargo_configs(self):
         for c in self.crates:
@@ -384,6 +410,10 @@ def roots():
                 and f"{d}/Cargo.lock" in FILES:
             found.add(d)
     found.update(r for r in EXTRA_ROOTS if r == "." or r in CRATES)
+    # A crate that asks for a test lane (scripts/check_test_lanes.py); a
+    # feature lane, <dir>+<feature>, reads what its crate's lane reads.
+    with open(os.path.join(HERE, "test-lanes.json")) as f:
+        found.update(k.partition("+")[0] for k in json.load(f))
     return sorted(found)
 
 

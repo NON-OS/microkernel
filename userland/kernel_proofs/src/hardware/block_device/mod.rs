@@ -17,4 +17,34 @@
 #[path = "../../../../../src/hardware/block_device/error.rs"]
 mod error;
 
+// Reached by pass_tests only.
+#[path = "../../../../../src/hardware/block_device/pass.rs"]
+mod pass;
+#[path = "../../../../../src/hardware/block_device/wait_since.rs"]
+mod wait_since;
+
+// What a pass's end does with a NONOS disk that is not the boot disk.
+#[cfg(test)]
+#[path = "../../../../../src/hardware/block_device/other_disk.rs"]
+mod other_disk;
+
 pub use error::BlockDeviceError;
+
+#[cfg(test)]
+mod other_disk_tests;
+#[cfg(test)]
+mod other_disk_usb_tests;
+#[cfg(test)]
+mod pass_tests;
+
+// Who the block clients serve: a driver, the store's holder, or the data
+// volume's own I/O.
+#[cfg(test)]
+mod volume_gate_glue;
+#[cfg(test)]
+mod volume_gate_openers;
+#[cfg(test)]
+mod volume_gate_tests;
+#[cfg(test)]
+#[path = "../../../../../src/hardware/block_device/volume_rule.rs"]
+mod volume_rule;

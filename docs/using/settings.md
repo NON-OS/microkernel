@@ -4,9 +4,11 @@ Every panel of the Settings window, what each row changes, and how long a change
 
 ## How Settings works
 
-Settings (`app.settings`) is an editor for the [policy store](../overview/glossary.md#policy-store), the service that holds the system's choices. When the window opens it reads every value it shows. Each change you make is sent to the policy store at once, and on success the desktop shows the notice `settings applied`. If the policy store does not answer, the values shown are defaults, the status strip says `Policy service unavailable - values shown are not stored`, and Settings asks again on its own.
+Settings (`app.settings`) is an editor for the [policy store](../overview/glossary-peer-list.md#policy-store), the service that holds the system's choices. When the window opens it reads every value it shows. Each change you make is sent to the policy store at once, and on success the desktop shows the notice `settings applied`. If the policy store does not answer, the values shown are defaults, the status strip says `Policy service unavailable - values shown are not stored`, and Settings asks again on its own.
 
 A row only exists when some code acts on its value. Settings keeps a list of the fields it shows, each with the code that reads it, and the build fails if a row names a field outside that list, or if a listed field has no row.
+
+A card's note breaks across as many lines as the window's width needs, and the card grows to hold them, so no note runs past its card's edge.
 
 ## Moving around
 
@@ -20,9 +22,9 @@ A row only exists when some code acts on its value. Settings keeps a list of the
 | `Ctrl+V`, `Shift+Insert` | Paste into the field being edited. |
 | `Esc` | Close the window. |
 
-Click the search field to find a row by name. The Wi-Fi panel has keys of its own, listed below.
+Click the search field to find a row by name. The Wi-Fi and Bluetooth panels have keys of their own, listed below.
 
-## The nine panels
+## The ten panels
 
 The panels, in sidebar order:
 
@@ -31,6 +33,7 @@ The panels, in sidebar order:
 | General | This machine's name, the clock and notifications. |
 | Network | How NONOS connects to networks and the internet. |
 | Wi-Fi | Find and join a wireless network. |
+| Bluetooth | Pair a keyboard or mouse, and see its battery. |
 | Security | This machine's keys and the protections the kernel keeps on. |
 | Appearance | The wallpaper and how the pointer moves. |
 | Privacy | What this machine keeps once it is switched off. |
@@ -55,6 +58,7 @@ The panels, in sidebar order:
 |---|---|
 | `Default network` | The route the [Browser](browser.md) starts on, and the one Music downloads and the Terminal's `curl` and `git` take: `Nym mixnet`, `Anyone network` or `Direct`. A route never falls back to another. |
 | `Connection`, `IP address`, `Gateway`, `DNS` | What the DHCP client holds, read live. |
+| `Network address` | Where the wired card's address came from, as its driver says. On Hyper-V: `Private, new each boot`, or `Assigned by Hyper-V` with the line under it: Hyper-V drops a chosen address unless MAC spoofing is on for this VM's adapter. Empty for a card that always uses the address it drew for the boot. |
 | `Wireless adapter` | The name of the first wireless controller on the PCI bus, or `None detected`. It names the adapter only; it does not say NONOS drives it. |
 
 The note under `Default network` says Qwen downloads take it. They do not in this release: model downloads take the Anyone network whatever this row says, unless you ask for one download to go direct, and the wallet turns a `Direct` choice into Nym or Anyone. See [Privacy networks](privacy-network.md) for what each route hides and costs.
@@ -71,6 +75,21 @@ The note under `Default network` says Qwen downloads take it. They do not in thi
 
 WPA2-Personal and WPA3-Personal (SAE) networks can be joined. Open networks cannot: the join engine refuses a network with no RSN element. The panel's note `WPA2-Personal or open. WPA3 (SAE) cannot be joined.` is older than this code and says the reverse. The panel's keys: `Enter` or `Space` scans, `C` or a click joins the highlighted network, `D` leaves, `R` switches remembering, `F` forgets the highlighted saved network, and `W` switches the radio. While you type a passphrase, `Tab` shows or hides it, so a symbol the keyboard layout moved can be checked before joining. See [Wi-Fi and networking](wifi-and-networking.md).
 
+### Bluetooth
+
+| Row | What it shows |
+|---|---|
+| `Controller` | Whether the Bluetooth driver found a Bluetooth controller, the laptop's built-in one (on its internal USB) or a USB adapter, and started it: `Controller ready`, or `No Bluetooth controller found`. |
+| `Status` | The link: `Off: not looking for devices`, `Looking for devices`, `Connecting`, `Securing the link`, or which device is connected. |
+| `Scanning` | Whether the driver is looking for keyboards and mice. |
+| `Pairing` | Whether a new device may pair now, and for how many seconds more. Otherwise only paired devices connect. |
+| `Asks` | What pairing needs from you: digits to type on the device, the digits the device shows, or a number to check. |
+| Paired devices | Each paired device by its address, whether it was paired with a check, whether it is connected, and its battery. |
+
+The panel's keys: `S` starts or stops scanning, `P` lets one new device pair within the next minute, `Up` and `Down` choose a device, and `F` forgets it. When a device shows six digits, type them and press `Enter`. When both sides show a number, `Y` says they match and `N` says they do not. `N` also declines a passkey. A device you pair is kept only until the machine switches off.
+
+The Bluetooth driver is in the Standard image and starts wherever the machine has an xHCI USB host; on an RTL8821CE laptop it first loads Realtek's patch into the card's Bluetooth controller. Hardened and Air-Gapped images carry no Bluetooth, so there the panel says `Bluetooth is not running` and its keys ask nothing. To pair a keyboard: press `P`, put the keyboard in pairing mode, and type on it the six digits `Asks` shows, then its `Enter`. A mouse pairs with nothing to type, and is marked `Paired without a check: Just Works`; a keyboard paired that way does not type. See [the Bluetooth driver](../../userland/capsule_driver_bt_usb/README.md).
+
 ### Security
 
 | Row | What it shows |
@@ -86,6 +105,10 @@ The panel also notes that SMEP, SMAP, UMIP, NX and WP are set at boot when the C
 | `Wallpaper` | The desktop's wallpaper. |
 | `Wallpapers kept` and the list under it | Which wallpapers are read from the disk at all. The desktop's own wallpaper is always kept. |
 | `Pointer speed` | How far the pointer moves. It scales mouse movement only. |
+
+Four wallpapers ship, by the NØNOS team: `Canyon neon`, the default, then `Canyon real`, `Canyon real soft` and `Neon sign` (`nonos-data/wallpapers/catalog.txt`, `userland/policy_proto/src/wallpaper_labels.rs`). Each is served only if its bytes match its SHA-256 pin (`userland/nonos_wallpapers/src/pins.rs`). The 62 wallpapers of 0.9.2 and earlier stay in the source tree and are not in the build.
+
+A wallpaper picked in 0.9.2 or earlier was kept by its place in the old list of 63, and that place now names another picture or none. So after an update, a kept choice reads as `Canyon neon` with all four kept, and everything else kept with it, such as the name, keyboard and network, is restored as it was. Pick again in `Wallpaper` to change it. The setup record says this with its version, 7 (`userland/policy_proto/src/setup_record/era.rs`); the settings record says it with an entry naming the list's era (`userland/policy_proto/src/settings_record/era.rs`).
 
 ### Privacy
 
@@ -124,14 +147,14 @@ The panel shows no "signed" badge: Settings cannot check the image's signature i
 
 - No keyboard layout row. The layout is chosen at first boot and cycled with `Ctrl+Alt+Space`; see [Keyboard layouts](keyboard-layouts.md). The policy store has the field, but Settings does not list it.
 - No switch to turn back on an app turned off at setup. Settings does not list that field either.
-- No shutdown or restart. The desktop has no way to power off in this release.
+- No shutdown or restart row. Power Off is in the desktop's menu and on the Power key, and it wipes memory before the machine goes off; see [Keys the desktop answers](desktop.md#keys-the-desktop-answers).
 
 ## How long a change lasts
 
 The policy store keeps its values in memory.
 
 - On an amnesic boot, the default, every change is gone at power off.
-- On a machine where `Keep data across reboots` is on, the policy store writes the values it keeps to `/nonos/settings/values` about a second after your last change, and puts them back at the next boot after setup's answers.
+- On a machine where `Keep data across reboots` is on, the policy store writes the values it keeps to `/nonos/settings/values` about a second after your last change, and puts them back at the next boot after setup's answers. Until they are back, a program asking for one of them gets no answer yet, rather than the default.
 
 ## Where this comes from
 
@@ -144,8 +167,8 @@ The source behind the facts above, at the commit in the footer.
   - The build checks rows against the list of fields: `all_placed` in `userland/capsule_settings/src/settings/schema/coverage.rs:50-61`, and `all_listed` in `userland/capsule_settings/src/settings/schema/coverage_listed.rs:38-60`.
 - Moving around
   - The keys: `on_event_browsing` in `userland/capsule_settings/src/settings/event/on_event_browsing.rs:30`.
-- The nine panels
-  - Sidebar order: `SECTIONS` in `userland/capsule_settings/src/settings/section.rs:30`.
+- The ten panels
+  - Sidebar order: `SECTIONS` in `userland/capsule_settings/src/settings/section.rs:31`.
   - The rows of each panel are in `userland/capsule_settings/src/settings/schema/blocks/`, and the labels come from `label_of` in `userland/policy_proto/src/field_label.rs:19`.
 - Network
   - The three route names: `ROUTE_LABELS` in `userland/policy_proto/src/route.rs:35`.
@@ -155,6 +178,11 @@ The source behind the facts above, at the commit in the footer.
   - Saved only when data is kept: `put` in `userland/nonos_wifi_client/src/saved/write.rs:17-22`.
   - Open networks refused: `OpenNetwork` in `userland/nonos_wifi_core/src/mlme/beacon.rs:50-51`.
   - The panel's keys: `wifi_key` in `userland/capsule_settings/src/settings/event/wifi_key.rs:42-55`.
+- Bluetooth
+  - The panel's keys: `bt_key` in `userland/capsule_settings/src/bluetooth/panel/key.rs:46-67`.
+  - What each key asks of the driver: `act` in `userland/capsule_settings/src/bluetooth/panel/act.rs:31-50`.
+  - Six digits must be typed: `value` in `userland/capsule_settings/src/bluetooth/panel/digits.rs`.
+  - Bonds last for the boot only: `Not yet` in `userland/capsule_driver_bt_usb/README.md`.
 - Privacy
   - `Keep data across reboots` is read only: `read_only` in `userland/capsule_settings/src/settings/schema/read_only.rs:27-29`.
 - Sound

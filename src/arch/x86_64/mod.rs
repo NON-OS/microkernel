@@ -16,6 +16,9 @@
 
 extern crate alloc;
 
+#[cfg(not(feature = "nonos-arch-iommu"))]
+compile_error!("an x86_64 kernel needs nonos-arch-iommu, as arch-x86_64 implies");
+
 pub mod abi;
 pub mod acpi;
 mod api;
@@ -26,13 +29,13 @@ pub mod context;
 pub mod cpu;
 pub mod cpu_random;
 pub mod diag;
+pub(crate) mod early_screen;
 pub mod gdt;
+pub mod hypervisor;
 pub(crate) mod idle;
 pub mod idt;
 pub mod interrupt;
 pub mod interrupt_controller;
-#[cfg(feature = "nonos-arch-iommu")]
-#[cfg(feature = "nonos-arch-iommu")]
 pub mod iommu;
 pub mod multiboot;
 pub mod paging;
@@ -65,9 +68,8 @@ pub use cpu::{cli, hlt, lfence, mfence, pause, rdtsc, sfence, sti};
 pub use port::{inb, inl, inw, outb, outl, outw, Port};
 pub use serial::{write_str as serial_write_str, SerialWriter};
 pub use time::{delay_ms, delay_ns, delay_us, now_ns};
-pub use vga::{clear, print_critical, set_color, write_byte, write_str, Color, ColorCode};
+pub use vga::{clear, set_color, write_byte, write_str, Color, ColorCode};
 
-#[cfg(feature = "nonos-arch-iommu")]
 pub use iommu::types::{
     DomainId as IommuDomainId, IommuPageFlags, SourceId as IommuSourceId, VtdError as IommuVtdError,
 };

@@ -66,6 +66,13 @@ edges between; a controller that becomes ready a millisecond inside its
 CAP.TO is taken. 200,000 random CAP, CSTS and elapsed values never wait past
 the bound or report ready for a CSTS that is not.
 
+## Idling between polls (`idle_tests.rs`)
+
+The ready, pre-disable and shutdown waits idle a millisecond (the shim
+counts `mk_idle_ms`) after every CSTS read that says wait, and not at all
+for a controller already there; an unanswered admin command idles before
+each clock read of its 5 s budget.
+
 ## Completion waits (`completion_tests.rs`)
 
 The admin and I/O queues share one loop (`admin/completion_wait.rs`) over a
@@ -134,9 +141,10 @@ reported in 512-byte sectors.
 ## What stays unproven on the host
 
 The proofs run the driver's decisions and loops, not its MMIO and DMA: the
-volatile reads and writes, the order of calls in `setup/sequence.rs` (that
-the doorbell check and the namespace check are made, and that disable comes
-before enable) and the kernel's uptime clock advancing are read from the
+volatile reads and writes, the order of calls in `setup/sequence/start.rs`
+and `run.rs` (the admin queue, the enable and the namespace check after
+`bring_up.rs`, whose claim, register-block check, disable and Bus Master
+run on the fake) and the kernel's uptime clock advancing are read from the
 code, not executed. So are the console lines reaching serial (they need the
 Debug capability, granted only by a `capsule-serial-debug` build), which
 controller a real machine lists first, and the kernel client's IPC round

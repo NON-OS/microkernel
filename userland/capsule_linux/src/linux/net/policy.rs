@@ -19,8 +19,8 @@
 //! the capsule can connect to it. Anything else is EACCES, said by name.
 //! A raw internet socket reaches below anything that could confine it and
 //! is EPERM; a packet socket is a family socket.rs does not make, so it is
-//! EAFNOSUPPORT. A stream whose chosen network is not
-//! running is ENETUNREACH, with the network's name.
+//! EAFNOSUPPORT. A stream that cannot open on the chosen network is
+//! routed/'s to refuse.
 
 use alloc::format;
 
@@ -32,6 +32,8 @@ use super::sock::Addr;
 /// EACCES for a bind or listen outside loopback, with the address.
 pub fn not_loopback(call: &str, at: Addr) -> u64 {
     let [a, b, c, d] = at.ip;
+    let tag = format!("{call} {a}.{b}.{c}.{d}:{}", at.port);
+    crate::linux::boxed::note(crate::linux::boxed::Kind::Network, tag.as_bytes());
     let line = format!(
         "[LINUX] refused {call} {a}.{b}.{c}.{d}:{}: a guest listens only on 127.0.0.0/8\n",
         at.port
@@ -44,19 +46,12 @@ pub fn not_loopback(call: &str, at: Addr) -> u64 {
 /// carries streams, and a guest's datagrams have no other way out.
 pub fn refuse_out(call: &str, to: Addr) -> u64 {
     let [a, b, c, d] = to.ip;
+    let tag = format!("{call} {a}.{b}.{c}.{d}:{}", to.port);
+    crate::linux::boxed::note(crate::linux::boxed::Kind::Network, tag.as_bytes());
     let line = format!(
         "[LINUX] refused {call} {a}.{b}.{c}.{d}:{}: a guest's datagrams stay in the family\n",
         to.port
     );
-    say(line.as_bytes());
-    errno::fail(errno::ENETUNREACH)
-}
-
-/// ENETUNREACH for a stream whose chosen network is not running, with the
-/// network by name (guest_route.rs). Nothing else is tried.
-pub fn unreachable(to: Addr, why: &str) -> u64 {
-    let [a, b, c, d] = to.ip;
-    let line = format!("[LINUX] refused connect {a}.{b}.{c}.{d}:{}: {why}\n", to.port);
     say(line.as_bytes());
     errno::fail(errno::ENETUNREACH)
 }

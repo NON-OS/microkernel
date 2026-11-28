@@ -13,18 +13,21 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+crate::arch::acpi_only! { pub mod acpi; }
+crate::arch::acpi_only! { else #[path = "acpi_absent.rs"] pub mod acpi; }
 pub mod app_install;
 pub mod app_install_status;
-pub mod app_uninstall;
 pub mod app_launch;
+pub mod app_uninstall;
 pub mod attest;
 pub mod attest_doc;
 pub mod attest_entries;
-pub mod log_tail;
 pub mod attest_policy;
 pub mod battery;
 mod boot_attest;
+pub mod boot_framebuffer;
 pub mod capability;
+pub mod caps_of;
 pub mod capsule_load;
 pub mod capsule_verify;
 pub mod data;
@@ -32,7 +35,8 @@ pub mod debug;
 #[cfg(feature = "nonos-user-entry-proof")]
 pub mod debug_diag;
 pub mod device;
-mod device_proof;
+mod device_list;
+pub(crate) mod device_proof;
 pub mod dispatch;
 #[cfg(feature = "nonos-user-entry-proof")]
 pub mod dispatch_trace;
@@ -41,16 +45,25 @@ pub mod enrol_dev_root;
 pub mod enrol_local_root;
 pub mod errnos;
 pub mod futex;
+pub mod hv_backdoor;
+pub mod hv_vmbus;
 pub mod install_source;
+mod install_source_approval;
+mod install_source_in_use;
+mod install_source_kinds;
 pub mod install_source_modules;
+mod install_source_records;
 pub mod install_source_window;
 pub mod ipc;
 pub mod irq;
 pub mod kill;
+pub mod linux_run_net;
 pub mod local_consent;
 mod local_image;
 pub mod local_sign;
 pub mod local_verify;
+pub mod log_tail;
+pub mod boot_census;
 pub mod memory;
 pub mod mmio;
 pub(crate) mod narrow;
@@ -69,6 +82,8 @@ pub mod procstat_fill;
 pub mod procstat_header;
 pub mod procstat_header_fill;
 pub mod procstat_redact;
+pub mod prove_job;
+pub mod retired;
 pub mod spawn_instance;
 pub mod stdout_write;
 mod store_errno;
@@ -88,7 +103,7 @@ pub use capability::{sys_cap_check, sys_cap_grant, sys_cap_revoke};
 pub use debug::sys_mk_debug;
 pub use device::{sys_device_claim, sys_device_list, sys_device_release};
 pub use dispatch::dispatch_microkernel_syscall;
-pub use dma::{sys_dma_map, sys_dma_unmap};
+pub use dma::{sys_dma_import_surface, sys_dma_map, sys_dma_unimport_surface, sys_dma_unmap};
 pub use enrol_dev_root::{sys_dev_root_confirm, sys_dev_root_request};
 pub use futex::{sys_futex_wait, sys_futex_wake};
 pub use install_source::sys_install_source;
@@ -105,5 +120,5 @@ pub use proc_stdin::{sys_proc_input, sys_stdin_read};
 pub use process::{sys_args, sys_exit, sys_set_tls, sys_thread_spawn, sys_yield};
 pub use procstat::sys_proc_stat;
 pub use stdout_write::sys_stdout_write;
-pub use time::{sys_time_adjust, sys_time_millis, sys_time_monotonic, sys_time_rtc};
+pub use time::{sys_clock_page, sys_time_adjust, sys_time_millis, sys_time_monotonic, sys_time_rtc};
 pub use wait::sys_wait;

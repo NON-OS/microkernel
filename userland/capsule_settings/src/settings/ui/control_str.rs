@@ -31,7 +31,7 @@ use super::metrics::metrics;
 /// `right`.
 const CHEVRON: u32 = 15;
 /// How far left of `right` the choice's words end, clear of the chevron.
-const CHOICE_END: u32 = 17;
+pub const CHOICE_END: u32 = 17;
 
 pub fn paint_plain(fb: &mut PaintBuffer, s: &str, right: u32, screen_y: i32, row_h: u32) {
     let px = metrics().body_px;
@@ -46,12 +46,16 @@ pub fn paint_bool_text(
     screen_y: i32,
     row_h: u32,
 ) {
-    let label = match value {
+    paint_plain(fb, bool_text(value), right, screen_y, row_h);
+}
+
+/// What a read-only yes-or-no row says.
+pub fn bool_text(value: FieldValue) -> &'static str {
+    match value {
         FieldValue::Bool(true) => "Yes",
         FieldValue::Bool(false) => "No",
         _ => "Unknown",
-    };
-    paint_plain(fb, label, right, screen_y, row_h);
+    }
 }
 
 pub fn paint_choice(

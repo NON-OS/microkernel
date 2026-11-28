@@ -6,9 +6,8 @@
 
 use capsule_settings_proofs::settings::manifest::WIDTH;
 use capsule_settings_proofs::settings::schema::blocks_for;
-use capsule_settings_proofs::settings::schema::rows::Row;
-use capsule_settings_proofs::settings::section::{Section, SECTIONS, SECTION_COUNT};
-use capsule_settings_proofs::settings::state::{State, Wifi};
+use capsule_settings_proofs::settings::section::{Section, SECTIONS};
+use capsule_settings_proofs::settings::state::State;
 use capsule_settings_proofs::settings::ui::control_geom::switch_rect;
 use capsule_settings_proofs::settings::ui::hover::target_at;
 use capsule_settings_proofs::settings::ui::metrics::metrics;
@@ -20,9 +19,7 @@ const VIEW_H: u32 = 100_000;
 
 /// Section `section`'s page in a window as wide as the panel opens at the scale.
 fn page(section: Section) -> State {
-    let (wifi, hover, win_w) = (Wifi { saved_count: 0 }, Target::None, scale().px(WIDTH));
-    let (scroll_px, search_scroll, wifi_network_count) = ([0; SECTION_COUNT], 0, 0);
-    State { section, scroll_px, search_scroll, win_w, wifi_network_count, wifi, hover }
+    State::page(section, scale().px(WIDTH))
 }
 
 #[test]
@@ -38,7 +35,7 @@ fn a_row_click_lands_on_the_label_or_control_drawn_at_every_scale() {
     set_scale(4);
 }
 
-/// Checks every editable row on `state`'s page and says how many there were.
+/// Checks every cursor stop on `state`'s page and says how many there were.
 fn rows(state: &State, q: u32) -> usize {
     let m = metrics();
     let (card_x, side) = (m.pane_pad_x, m.sidebar_w);
@@ -47,7 +44,7 @@ fn rows(state: &State, q: u32) -> usize {
     let mut index = 0;
     walk(state, |y, h, item| {
         let editable = match item {
-            Item::Row(bi, ri) => matches!(blocks[bi].rows[ri], Row::Field(_)),
+            Item::Row(bi, ri) => blocks[bi].rows[ri].is_stop(),
             Item::Wallpaper(_) => true,
             _ => false,
         };

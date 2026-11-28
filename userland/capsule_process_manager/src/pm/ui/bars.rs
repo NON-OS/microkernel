@@ -32,11 +32,11 @@ pub const BAR_GAP: u32 = 12;
 // what the bar counts in, so both are shifted down together until the
 // denominator fits. A bar has no muted fill, so a plain tone draws as the
 // bar's disabled fill, the one grey it has.
-pub fn hbar(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32, num: u64, den: u64, tone: Tone) {
+pub fn hbar(fb: &mut PaintBuffer, at: &Rect, num: u64, den: u64, tone: Tone) {
     let shift = (u64::BITS - den.leading_zeros()).saturating_sub(u32::BITS);
     let (done, total) = ((num.min(den) >> shift) as u32, (den >> shift) as u32);
     let look = Look { disabled: tone == Tone::Plain, ..Look::default() };
-    Progress::new(done, total).tone(tone).state(look).draw(fb, Rect { x, y, w, h });
+    Progress::new(done, total).tone(tone).state(look).draw(fb, *at);
 }
 
 // A whole bar row: label cut to a third of the width, the meter across the
@@ -44,15 +44,14 @@ pub fn hbar(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32, num: u64, den:
 // on its last digit.
 pub fn labelled(
     fb: &mut PaintBuffer,
-    x: u32,
-    y: u32,
-    w: u32,
+    at: (u32, u32, u32),
     label: &[u8],
     value: &[u8],
     num: u64,
     den: u64,
     tone: Tone,
 ) {
+    let (x, y, w) = at;
     let (m, c, gap) = (metrics(), card_metrics(), scale().px(BAR_GAP));
     let val_w = mono_width(text::valid(value), m.num_px);
     let label_w = (w / 3).min(w.saturating_sub(val_w + gap * 2));
@@ -62,5 +61,6 @@ pub fn labelled(
     mono_right(fb, x + w, top as i32, text::valid(value), tone.colour(&r), m.num_px);
     let bar_w = w.saturating_sub(label_w + val_w + gap * 2);
     let bar_y = y + c.bar_row_h.saturating_sub(c.bar_h) / 2;
-    hbar(fb, x + label_w + gap, bar_y, bar_w, c.bar_h, num, den, tone);
+    let bar = Rect { x: x + label_w + gap, y: bar_y, w: bar_w, h: c.bar_h };
+    hbar(fb, &bar, num, den, tone);
 }

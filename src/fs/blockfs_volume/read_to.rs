@@ -26,7 +26,8 @@ use crate::fs::blockfs;
 /// Up to `len` bytes of the file at `path` from `offset`, each stage of
 /// them given to `hand` with how many went before it. Stops at the file's
 /// end or when `hand` says false; returns the bytes `hand` took. `hand`
-/// runs under the volume's read lock and must not fault or sleep.
+/// runs under the volume's read hold: it may sleep, but must not fault or
+/// take the volume again.
 pub fn read_to(
     path: &[u8],
     offset: u64,

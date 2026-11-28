@@ -19,7 +19,7 @@ use crate::state::{Context, NotifyLevel, PkgInstallPrompt};
 /// install with no sign that the click registered.
 pub(crate) fn answer(ctx: &mut Context, choice: Choice) {
     ctx.dialog_focus.reset();
-    let Some(prompt) = ctx.pending_pkg_install.take() else {
+    let Some(prompt) = ctx.pending.pending_pkg_install.take() else {
         return;
     };
     if choice == Choice::Leave {

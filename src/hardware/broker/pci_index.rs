@@ -17,7 +17,7 @@
 //! Kernel-private side table mapping a broker `device_id` back to
 //! the PCI bits the kernel needs in order to program MSI/MSI-X on
 //! behalf of a capsule. The wire-form `DeviceRecord` deliberately
-//! does not carry MSI capability descriptors or the BDF — those
+//! does not carry MSI capability descriptors or the BDF: those
 //! are kernel-only and must never reach a capsule. This table is
 //! how the broker bridges between the opaque id the capsule sees
 //! and the structures the PCI layer requires.
@@ -27,15 +27,19 @@ extern crate alloc;
 use alloc::vec::Vec;
 use spin::RwLock;
 
-use crate::drivers::pci::types::{MsiInfo, MsixInfo, PciAddress, PciBar};
+use crate::drivers::pci::types::{MsixInfo, PciAddress, PciBar};
 
 #[derive(Clone, Copy, Debug)]
 pub(in crate::hardware::broker) struct PciHandle {
     pub(in crate::hardware::broker) device_id: u64,
     pub(in crate::hardware::broker) address: PciAddress,
     pub(in crate::hardware::broker) bars: [PciBar; 6],
-    pub(in crate::hardware::broker) msi: Option<MsiInfo>,
     pub(in crate::hardware::broker) msix: Option<MsixInfo>,
+    /// A type 0 header and no Intel VMD: no function whose Bus Master Enable
+    /// or BARs gate others', whose claim the broker refuses.
+    pub(in crate::hardware::broker) standard: bool,
+    /// How it is reset between holders.
+    pub(in crate::hardware::broker) reset: crate::hardware::broker::claim::ResetCaps,
 }
 
 static INDEX: RwLock<Vec<PciHandle>> = RwLock::new(Vec::new());
@@ -52,4 +56,17 @@ pub(in crate::hardware::broker) fn lookup(device_id: u64) -> Option<PciHandle> {
 /// keeps every device's MSI-X table out of a capsule's pages).
 pub(in crate::hardware::broker) fn all() -> Vec<PciHandle> {
     INDEX.read().clone()
+}
+
+crate::arch::msi_only! {
+    #[path = "pci_index/msi.rs"]
+    mod msi;
+    pub(in crate::hardware::broker) use msi::msi_of;
+}
+crate::arch::msi_only! { else #[path = "pci_index/msi_absent.rs"] mod msi; }
+pub(in crate::hardware::broker) use msi::install as install_msi;
+
+crate::arch::acpi_only! {
+    mod late;
+    pub(in crate::hardware::broker) use late::{push, take};
 }

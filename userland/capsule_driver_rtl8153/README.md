@@ -1,181 +1,109 @@
 # capsule_driver_rtl8153
 
-Status: not in the 0.9.2 image. The capsule builds and its host proofs
-pass, but it has no owner certificate and the kernel never spawns it:
-driver.xhci0 has no bulk IN poll or control OUT data stage yet.
+Status: wired, in Standard (`microkernel-full-gui`), not yet signed. The kernel mirror
+(`src/hardware/rtl8153_capsule`) embeds it under `nonos-capsule-driver-rtl8153` and spawns it where
+a USB host is; net.core and net.l2 reach it through `src/services/registry/nics.rs`, and it reaches
+driver.xhci0 as the other USB network capsules do. It has no owner certificate yet, so no image
+carries it until the release seal writes one. Host-proven (`rtl8153_proofs`), not booted on
+hardware: QEMU has no model of the chip.
 
 ## Role
 
-`capsule_driver_rtl8153` drives the Realtek RTL8153 and RTL8153B USB 3.0
-Gigabit Ethernet chips in their vendor mode, as Linux `r8152` does. They
-are the chip of most USB-C Gigabit dongles and of dock Ethernet. It finds
-one on driver.xhci0's ports, brings it up, and serves Ethernet frames to
-net.core over NNET.
+`capsule_driver_rtl8153` drives Realtek RTL8153 and RTL8153B USB 3.0 gigabit Ethernet adapters in
+their vendor configuration: the common laptop dongle, and the wired network for a machine whose
+Wi-Fi NONOS cannot drive. It finds the adapter on driver.xhci0's ports, brings the chip up with
+vendor control transfers, and serves Ethernet frames to net.core over NNET. The search, the xHCI
+client and the NNET service are `nonos_usbnet`'s; this capsule holds the chip's register path, its
+bring-up and its framing (`src/rtl`). How it binds, frames and follows the link, and what it logs:
+[BINDING.md](BINDING.md).
 
 ```text
-RTL8153 adapter or dock
-        |
-        v
-driver.xhci0 -- descriptors, control, bulk OUT, polled bulk IN
-        |
-        v
-driver.rtl8153_0 -- tx_desc / rx_desc framing --> net.core
+RTL8153 / RTL8153B USB adapter (vendor configuration)
+  --> driver.xhci0 -- descriptors, vendor control, bulk OUT, polled bulk IN
+  --> driver.rtl8153_0 -- one descriptor-framed packet per transfer --> net.core
 ```
 
-The search, the xHCI client and the NNET service are `nonos_usbnet`'s;
-this capsule holds the chip's register layer, its bring-up and its
-framing (`src/r8153`).
-
-## Binding
-
-1. The adapter by vendor:product, from r8152's `rtl8152_table` (`ids.rs`).
-2. The vendor configuration: the one whose first interface is class 0xFF,
-   with bulk IN on endpoint 1 and bulk OUT on endpoint 2.
-3. The chip version from PLA_TCR0; RTL_VER_03 to 06 (RTL8153) and 08, 09
-   (RTL8153B) are taken, every other version is refused by name.
-4. The bulk pipes go to driver.xhci0, then SET_CONFIGURATION.
-5. The bring-up in Linux's order (`up/bring_up.rs`), the station address
-   from PLA_BACKUP written to PLA_IDR.
-6. When the link comes up, TX and RX are enabled (`enable/`).
-
-## Framing
-
-TX: one frame per bulk transfer, behind an 8-byte tx_desc (TX_FS, TX_LS,
-length). No padding, as r8152. RX: RX aggregation is turned off so each
-frame comes in its own transfer under BULK_MAX; every transfer is still
-walked as r8152's rx_bottom walks it (24-byte rx_desc, 8-byte steps, CRC
-stripped), and its frames are handed up one per receive.
-
-The link is read from PLA_PHYSTATUS at most once a second and kept.
-
-## Log
-
-`log usbnet` shows `[usbnet rtl8153]` lines: each port tried, a refused
-chip or failed step by name with its errno, `chip RTL8153 (RTL_VER_0x)`
-and `port N up, mac ...` when bound, `link up, 1000 Mb/s full duplex` and
-`link down`.
-
-## Contract
-
-Caps `0x200018` (IPC, Memory, Debug). Service `driver.rtl8153_0` on port
-4258, reply port 4259. Proofs: `userland/rtl8153_proofs`. Hardware notes:
-`docs/hardware/rtl8153.md`.
+The chip's behaviour is read from Linux v6.12 `drivers/net/usb/r8152.c`, for behaviour only: the
+code here is written under its own names, with the bring-up as tables of register steps. Realtek
+publishes no programming reference for the vendor mode.
 
 ## Microkernel contract
 
-The manifest grants `IPC`, `Memory` and `Debug`:
-
-```text
-CAPSULE_REQUIRED_CAPS = 0x200018
-```
-
-The capsule receives requests with `MkIpcRecvFrom` and answers with
-`MkIpcReply`, finds driver.xhci0 with `MkServiceLookup` and calls it with
-`MkIpcCall` (bounded by a timeout), writes its `[usbnet rtl8153]` lines with
-`MkDebug`, and waits on the
-clock between bring-up steps with libc's `mk_idle_ms`. It makes no enumeration, MMIO, IRQ, DMA
-or PIO broker syscall: driver.xhci0 owns the controller.
+`CAPSULE_REQUIRED_CAPS = 0x18`: IPC (0x08) and Memory (0x10), as cdc_ecm. No Crypto: the station
+address is drawn with `CryptoRandom`, which every capsule may call. No CoreExec, InputSource, Driver, DeviceEnum, Mmio, Irq, Dma or Pio: the chip's registers are reached
+through driver.xhci0's control transfers. Debug (0x100) is optional, granted only to a build that
+compiles `capsule-serial-debug`. Its own pid is read back with `MkServiceLookup`, so no CoreExec. It receives requests with `MkIpcRecvFrom`, answers with `MkIpcReply`, and calls driver.xhci0 with `MkIpcCall`.
 
 ## Interface contract
 
-NNET, the protocol net.core speaks with every NIC driver:
-
-| Operation | Input | Output |
-|---|---|---|
-| `OP_HEALTHCHECK` (1) | none | status |
-| `OP_LINK_STATUS` (2) | none | one byte: 1 up, 0 down or no device bound |
-| `OP_MAC_ADDRESS` (3) | none | six bytes, or `E_AGAIN` with no device |
-| `OP_TX_PACKET` (4) | one Ethernet frame, 14 to 1514 bytes | status |
-| `OP_RX_PACKET` (5) | none | `len_le32` and the frame, or `E_AGAIN` |
-| `OP_STATS` (6) | none | twelve 32-bit counters |
+NNET on `driver.rtl8153_0` (port 4258, reply port 4259, reply inbox `endpoint.4294967364`), as
+every NIC driver speaks it: [PROTOCOL.md](PROTOCOL.md).
 
 ## Authority
 
-```text
-allowed:   descriptor classification, RTL8153 binding and framing, frame counters
-forbidden: xHCI ownership, USB scheduling, DMA buffers, routing, sockets, IP policy
-```
-
-The kernel holds `driver.rtl8153_0` to the wired stack (net.core, net.l2), so no
-app reaches it.
+Allowed: the chip's registers through vendor requests 05h, its descriptor framing, frame counters.
+Forbidden: xHCI ownership, USB scheduling, DMA buffers, routing, sockets, IP policy. The kernel holds
+`driver.rtl8153_0` to net.core and net.l2 through the NIC table, so no app reaches it, refuses it in
+Air-Gapped, Safe and Recovery, and holds driver.xhci0 to its USB clients, this one among them.
 
 ## Privacy and persistence
 
-Frames pass through and are not kept past the request that carries them. The
-capsule stores no product strings, serial numbers or frame contents; it holds
-the bound device's bulk pipes, its MAC, its chip version, the cached link state, and the frames of the last transfer received in process memory, dropped when the process ends.
+The station address is drawn from `CryptoRandom` once a run, before the first bind, and written
+into the chip's address register; the chip's own address, in its efuse, is never read. Without
+entropy no device is bound. No log line carries a station address or a serial number; the
+adapter's vendor:product appears only on a failed bind. Frames pass through and are not kept past
+the request that carries them.
 
 ## Runtime lifecycle
 
-Started wherever an xHCI controller is. Until a device is bound the link
-reads down and frames answer `E_AGAIN`; every second the free root ports are
-looked at and each new device is offered to this driver. A device that fails
-eight transfers in a row is given back and looked for again; a port that
-fails three binds is left until it reconnects.
+As the other USB network capsules: started where a USB host is, it looks at every host's free ports
+once a second, binds inside the 15 s bind budget, gives a device back after eight failures in a row
+and looks again (hot-plug), and hands a rebound device the same address. A process exit takes
+nothing with it but its own memory.
 
 ## Failure model
 
-Every bind step that fails is a named failure with its errno on the log, and
-the device's slot is given back. Malformed or hostile transfers from the
-device are dropped whole, never trusted past the bytes that came; a stalled
-pipe is reset on the controller and its halt cleared on the device.
+Every bind step that fails is named with its errno, and the device's slot is given back. Every wait
+on the chip is a bounded number of looks (`src/rtl/bounds.rs`). A chip other than an RTL8153 or
+RTL8153B is refused by name before the device is configured. Every receive length the chip gives
+is bounded against the bytes that came; a stalled pipe is reset and its halt cleared.
 
 ## Current implemented surface
 
-RTL8153 binding as the Linux driver binds it (README sections above, and
-docs/hardware/), and the framing: one frame per transfer out behind its 8-byte tx_desc; every frame of a transfer in behind its 24-byte rx_desc, checked against the transfer, CRC stripped, handed up one per request.
+Binding to the 16 RTL8153-family ids in Linux v6.12's r8152 table, in the adapter's vendor configuration; the chip's version read first, and an RTL8152, RTL8153C, RTL8156 or RTL8156B refused by name before configuring; the bring-up as tables of register steps, every wait bounded (a whole bind under 9.5 s); the drawn station address written into the chip; receive walking Realtek's 24-byte descriptors with every length checked against the bytes received; send with the 8-byte descriptor; the link from `PLA_PHYSTATUS`. Not in the Standard profile: held until Decision 10 is ruled.
 
 ## Wire format
 
-NNET requests carry the 20-byte header (`NNET` magic, version 1, op, flags,
-request id, payload length); replies repeat it and add a 4-byte signed status:
-
-```text
-magic_le32, version_le16, op_le16, flags_le16, 0_le16, request_id_le32, len_le32
-```
+NNET requests carry the 20-byte header `magic_le32, version_le16, op_le16, flags_le16, 0_le16, request_id_le32, len_le32`; replies repeat it and add a 4-byte signed status, then the operation's data, as `nonos_usbnet` defines them for every USB network capsule.
 
 ## State ownership
 
-`driver.rtl8153_0` owns the bound device's bulk pipes, its MAC, its chip version, the cached link state, and the frames of the last transfer received. driver.xhci0 owns slots, endpoint contexts,
-rings and DMA; net.core owns addresses, routes and sockets.
+`driver.rtl8153_0` owns the bound device's bulk pipes and interrupt endpoint, the run's drawn station address, and one receive and one send buffer. driver.xhci0 owns slots, endpoint contexts, rings and DMA; net.core owns addresses, routes and sockets.
 
 ## Operating rules
 
-- Keep USB transfer mechanics in driver.xhci0 and IP policy in net.core.
-- Do not add hardware authority here.
-- Bound every length the device sends before using it.
-- Log one line per step a bind can stop at.
+Keep USB transfer mechanics in driver.xhci0 and IP policy in net.core. Do not add hardware authority here. Bound every length the device sends before using it. Never read or log the chip's factory address or a serial. Log one line per bring-up step that can refuse, naming the step.
 
 ## Release target
 
-```text
-USB device -> driver.xhci0 -> driver.rtl8153_0 -> net.core
-```
-
-DHCP and a web page over a real RTL8153 device.
+`USB device -> driver.xhci0 -> driver.rtl8153_0 -> net.core`: DHCP and a web page over a real RTL8153 or RTL8153B adapter, once Decision 10 is ruled.
 
 ## Release evidence
 
-Build and host-proof evidence only so far (rtl8153_proofs, 27 tests).
-Runtime evidence needs driver.xhci0's polled bulk IN and control OUT data
-stage (docs/hardware/usb-net.md), the kernel spawn, and a real device: none
-is on main yet.
+Build and host-proof evidence only (rtl8153_proofs, 55 tests on a modelled chip, a mutant for every bound; usbnet_proofs for the shared core). QEMU has no RTL8153 and no real adapter has been plugged in.
 
 ## Release checklist
 
-- Capsule builds with zero warnings; clippy clean.
-- rtl8153_proofs passes.
-- driver.xhci0 serves OP_BULK_IN_POLL and control OUT data stages.
-- The kernel spawns the capsule and holds its endpoint.
-- On hardware: `[usbnet rtl8153] port N up, mac ...` and
-  `[NET-CORE] bind: interface up on driver.rtl8153_0`, then DHCP and a page.
+The capsule builds with zero warnings and is clippy clean; rtl8153_proofs passes; the project decides whether it ships and, if so, signs it with net.core, net.l2, the setup wizard and capsule_attack re-signed for the NIC table; on hardware, `[usbnet rtl8153] port N up, drawn station address programmed` and `[NET-CORE] bind: interface up on driver.rtl8153_0`, then DHCP and a page (`docs/hardware/real-hardware-checklist.md`).
 
 ## Explicit non-goals today
 
-RTL8152, RTL8156 and RTL8153C, firmware patches, power management (U1/U2, LPM, UPS, suspend), EEE, checksum offload, TSO, TX aggregation, MAC pass-through for docks.
+Receive aggregation, checksum and segmentation offload, VLAN stripping, EEE, ALDPS and the chip's
+other power saving, the PHY tuning and firmware patches Linux applies, jumbo frames, the RTL8152,
+RTL8153C and RTL8156 families, more than one adapter per capsule.
 
 ## Verification
 
-`cd userland/rtl8153_proofs && cargo test` (27 pass at the time of
-writing); the capsule's `cargo build --release` and `cargo clippy` for
-x86_64-nonos-user. Not verified under QEMU or on hardware.
+`cd userland/rtl8153_proofs && cargo test` (55 pass at the time of writing, with a mutant for
+every bound); the capsule's release build and `cargo clippy` for x86_64-nonos-user, no warnings.
+Not verified under QEMU or on hardware: [real-hardware checklist](../../docs/hardware/real-hardware-checklist.md).

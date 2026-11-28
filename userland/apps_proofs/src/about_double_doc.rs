@@ -43,6 +43,8 @@ pub mod attest_doc {
             iommu_vendor: 1,
             iommu_enforcing: true,
             unconfined_grants: 0,
+            identity_devices: 0,
+            log_len: 4096,
             challenge_echoed: true,
             attest_len: 143,
             signature_len: 72,

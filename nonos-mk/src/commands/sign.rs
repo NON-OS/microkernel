@@ -16,7 +16,7 @@
 
 //! `sign` produces the canonical signed blob. Operator key is held
 //! in memory only for the duration of the call. Output is
-//! deterministic for a given (input, key, serial) triple — the
+//! deterministic for a given (input, key, serial) triple: the
 //! encoder is structural and Ed25519 is deterministic.
 
 use std::path::Path;
@@ -56,7 +56,7 @@ pub fn run(flags: &Flags) -> Result<(), CliError> {
         std::fs::write(json_out, pretty)?;
     }
 
-    let blob = sign_index(index, &key);
+    let blob = sign_index(index, &key)?;
     std::fs::write(out_path, &blob)?;
 
     eprintln!(

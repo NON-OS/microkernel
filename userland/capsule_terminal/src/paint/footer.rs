@@ -21,19 +21,9 @@ use nonos_toolkit::design::size::SPACE;
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{draw, Ink, Label, Rect, Separator};
 
-/// The hint bar: what to press, and what it does.
-///
-/// Two colours rather than one. A single shade for both makes the bar read as
-/// one long sentence, which is why a reader stops seeing it at all; the key
-/// carries the accent so the eye can find it and skip the rest.
-pub const HINTS: &[(&str, &str)] = &[
-    ("Tab", "complete"),
-    ("|", "pipe"),
-    (">", "redirect"),
-    ("^W", "word"),
-    ("^K", "kill"),
-    ("^L", "clear"),
-];
+#[path = "hint_sets.rs"]
+pub mod hint_sets;
+use hint_sets::{hints, Hint, Mode};
 
 /// Height the hint bar needs: one line of body text and `SPACE.xs` above and
 /// below it.
@@ -42,17 +32,17 @@ pub fn footer_h() -> u32 {
     Label::new("").size().1.saturating_add(pad.saturating_mul(2))
 }
 
-/// The key and label boxes of each hint that fits whole in `at`, from
+/// The key and label boxes of each of `set` that fits whole in `at`, from
 /// `SPACE.lg` in. A key sits `SPACE.xs` from its label and pairs `SPACE.lg`
 /// apart, so the pairs group before they read left to right; a pair that would
 /// run under the right edge is left off rather than cut.
-pub fn hint_boxes(at: Rect) -> Vec<(Rect, Rect)> {
+pub fn hint_boxes(at: Rect, set: &[Hint]) -> Vec<(Rect, Rect)> {
     let s = scale();
     let (pad, near) = (s.px(u32::from(SPACE.lg)), s.px(u32::from(SPACE.xs)));
     let right = at.x.saturating_add(at.w).saturating_sub(pad);
     let mut x = at.x.saturating_add(pad);
     let mut out = Vec::new();
-    for (key, label) in HINTS {
+    for (key, label) in set {
         let (kw, lw) = (Label::new(key).size().0, Label::new(label).size().0);
         let end = x.saturating_add(kw).saturating_add(near).saturating_add(lw);
         if end > right {
@@ -65,15 +55,17 @@ pub fn hint_boxes(at: Rect) -> Vec<(Rect, Rect)> {
     out
 }
 
-/// The bar on the window's chrome under a hairline. While a search is open
-/// the search bar's hint takes its place, so the keys are left off.
-pub fn draw_footer(fb: &mut PaintBuffer, at: Rect, hints: bool) {
+/// The bar on the window's chrome under a hairline, naming the keys of
+/// `mode`. While the find bar is open its own hint takes the bar, so the keys
+/// are left off.
+pub fn draw_footer(fb: &mut PaintBuffer, at: Rect, mode: Mode) {
     draw::fill(fb, at, roles().surface);
     Separator::new().draw(fb, Rect { h: scale().hair(), ..at });
-    if !hints {
+    if mode == Mode::Find {
         return;
     }
-    for ((key, label), (k, l)) in HINTS.iter().zip(hint_boxes(at)) {
+    let set = hints(mode);
+    for ((key, label), (k, l)) in set.iter().zip(hint_boxes(at, set)) {
         Label::new(key).ink(Ink::Accent).draw(fb, k);
         Label::new(label).ink(Ink::Muted).draw(fb, l);
     }

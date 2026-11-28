@@ -14,28 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_policy_proto::wallpaper_labels::WALLPAPER_LABELS;
-
 use crate::settings::schema::rows::{Block, Live, Row};
 use crate::settings::state::State;
 
 use super::field_note::note_of;
 use super::metrics::metrics;
+use super::note_wrap;
+use super::walk_list::list_of;
 
-pub fn head_h(b: &Block) -> u32 {
-    let m = metrics();
-    if b.note.is_some() {
-        m.card_head_note_h
-    } else {
-        m.card_head_h
-    }
+pub fn head_h(state: &State, b: &Block) -> u32 {
+    b.note.map_or(metrics().card_head_h, |n| note_wrap::head_h(n, state.win_w))
 }
 
 pub fn row_h(r: &Row) -> u32 {
     let m = metrics();
     match r {
         Row::Field(f) if note_of(*f).is_some() => m.row_note_h,
-        Row::Live(_, Live::AudioOutput) => m.row_note_h,
+        Row::Live(_, Live::AudioOutput | Live::NymCover) => m.row_note_h,
         _ => m.row_h,
     }
 }
@@ -50,15 +45,13 @@ pub fn saved_rows(state: &State) -> usize {
     state.wifi.saved_count.max(1)
 }
 
+/// The bonded devices, or one row saying there are none or why the list
+/// could not be read.
+pub fn bt_rows(state: &State) -> usize {
+    state.bt.bond_count.max(1)
+}
+
 pub fn block_h(state: &State, b: &Block) -> u32 {
-    let (mut h, row) = (head_h(b), metrics().row_h);
-    for r in b.rows {
-        h += match r {
-            Row::Networks => row * network_rows(state) as u32,
-            Row::Saved => row * saved_rows(state) as u32,
-            Row::Wallpapers => row * WALLPAPER_LABELS.len() as u32,
-            other => row_h(other),
-        };
-    }
-    h
+    let rows = b.rows.iter().map(|r| list_of(state, r).map_or(row_h(r), |l| l.2 * l.0 as u32));
+    head_h(state, b) + rows.sum::<u32>()
 }

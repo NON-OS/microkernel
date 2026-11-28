@@ -16,7 +16,7 @@
 
 //! The scheme table, in the order `THEME_LABELS` lists the names.
 
-use super::{house, light, published};
+use super::{house, light, nonos, published};
 
 /// The five roles every scheme has to fill. Anything the desktop draws resolves
 /// to one of these, which is what keeps a new theme from being a half of one.
@@ -35,8 +35,8 @@ pub struct Scheme {
  * added to one without the other would paint a window in another theme's colours.
  * `every_theme_name_has_a_scheme` in `theme_proofs` fails if the two lengths part.
  */
-pub const SCHEMES: [Scheme; 9] = [
-    house::AURORA,
+pub const SCHEMES: [Scheme; 10] = [
+    nonos::INK,
     house::SLATE,
     published::NORD,
     published::DRACULA,
@@ -44,6 +44,7 @@ pub const SCHEMES: [Scheme; 9] = [
     house::MONO,
     house::FOREST,
     house::SUNSET,
+    nonos::PAPER,
     light::LIGHT,
 ];
 

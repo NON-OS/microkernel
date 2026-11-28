@@ -24,6 +24,7 @@ use spin::Mutex;
 
 use super::error::DriverUsbMscError as E;
 use super::protocol::*;
+use super::status::lift;
 use crate::services::lifecycle::transport;
 
 /// 0x1_0000_0013: the reply inbox the capsule's spawn registers.
@@ -31,7 +32,7 @@ pub(crate) const REPLY_INBOX: &str = "endpoint.4294967315";
 const SENDER_NAME: &str = "kernel.driver_usb_msc";
 
 static TRANSPORT_LOCK: Mutex<()> = Mutex::new(());
-static SEQ: AtomicU32 = AtomicU32::new(1);
+pub(super) static SEQ: AtomicU32 = AtomicU32::new(1);
 
 /// Send `op` with `body`; the reply's data on status 0.
 pub(super) fn round_trip(op: u16, body: &[u8]) -> Result<Vec<u8>, E> {
@@ -54,18 +55,11 @@ pub(super) fn round_trip(op: u16, body: &[u8]) -> Result<Vec<u8>, E> {
         transport::TransportError::TransportFailure => E::TransportFailure,
         transport::TransportError::ProtocolMismatch => E::ProtocolMismatch,
     })?;
-    match resp.status {
-        0 => Ok(resp.body),
-        E_AGAIN => Err(E::NotReady),
-        E_NODEV => Err(E::NoDevice),
-        E_ACCES => Err(E::AccessDenied),
-        E_INVAL => Err(E::InvalidArgument),
-        E_NXIO => Err(E::OutOfRange),
-        E_MSGSIZE => Err(E::OversizedRequest),
-        E_NOTSUP => Err(E::BlockSize),
-        /*
-         * E_IO, and any status the driver does not document.
-         */
-        _ => Err(E::DeviceFailure),
-    }
+    lift(resp.status).map(|()| resp.body)
+}
+
+/// The lock, sender and reply inbox, as the leave phase holds them: the same
+/// lock, so its request is never sent behind another caller's.
+pub(super) fn wire_parts() -> (&'static Mutex<()>, &'static str, &'static str) {
+    (&TRANSPORT_LOCK, SENDER_NAME, REPLY_INBOX)
 }

@@ -21,14 +21,22 @@ pub(crate) fn publisher_gate(
     spec: &CapsuleSpecVerified<'_>,
     namespace: &str,
     attest_caps: u64,
+    measured: &[u8; 32],
 ) -> Result<Option<Proved>, SpawnError> {
     if !matches!(super::tier::classify(namespace), super::tier::Tier::Publisher) {
         return Err(SpawnError::AttestationRejected);
+    }
+    // Never a name the image's own capsules declare, running or not,
+    // nor one under a root or in a form only the system takes.
+    use crate::services::registry::{is_reserved_form, is_system_name};
+    let system = |n: &str| is_system_name(n) || is_reserved_form(n);
+    if system(spec.name) || system(spec.reply_inbox) {
+        return Err(SpawnError::EndpointCollision);
     }
     /*
      * A publisher's capsule runs only with a v4 trailer that verifies, path and
      * STARK, under the vendor root or a root the person enrolled: the same gate,
      * which refuses a capsule that carries none.
      */
-    super::attest_gate::attest_gate(spec, attest_caps)
+    super::attest_gate::attest_gate(spec, attest_caps, measured)
 }

@@ -19,11 +19,6 @@ pub const NOX_TOKEN: [u8; 20] = [
     0x5d, 0x2c, 0x9e, 0xca,
 ];
 
-pub const SETTLEMENT: [u8; 20] = [
-    0x1b, 0x52, 0x2b, 0x9d, 0x62, 0x98, 0x6f, 0x4a, 0xd0, 0xe7, 0xe8, 0x81, 0xba, 0xd4, 0x64, 0xb6,
-    0xe7, 0xe3, 0x73, 0x17,
-];
-
 pub const APPROVE_SELECTOR: [u8; 4] = [0x09, 0x5e, 0xa7, 0xb3];
 
 // NOX staking proxy (mainnet), and the stake(uint256) selector. Staking is a
@@ -42,8 +37,5 @@ pub const UNSTAKE_POSITION_SELECTOR: [u8; 4] = [0x4a, 0x23, 0x5e, 0xb6];
 // weights it more heavily. The term is seconds, and only the five the
 // contract names are accepted.
 pub const STAKE_LOCKED_SELECTOR: [u8; 4] = [0x17, 0xb1, 0x8c, 0x89];
-
-// ERC-20 transfer(address,uint256) selector, for sending NOX.
-pub const TRANSFER_SELECTOR: [u8; 4] = [0xa9, 0x05, 0x9c, 0xbb];
 
 pub const CHAIN_ID: u8 = 1;

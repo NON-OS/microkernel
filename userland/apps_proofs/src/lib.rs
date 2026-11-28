@@ -750,6 +750,8 @@ pub mod about {
     pub mod format;
     #[path = "../../capsule_about/src/about/format_hex.rs"]
     pub mod format_hex;
+    #[path = "../../capsule_about/src/about/log_words.rs"]
+    pub mod log_words;
     #[path = "../../capsule_about/src/about/scroll_wheel.rs"]
     pub mod scroll_wheel;
     #[path = "../../capsule_about/src/about/section.rs"]
@@ -762,6 +764,8 @@ pub mod about {
 
 #[cfg(test)]
 mod about_hover_tests;
+#[cfg(test)]
+mod about_log_tests;
 #[cfg(test)]
 mod about_nav_tests;
 

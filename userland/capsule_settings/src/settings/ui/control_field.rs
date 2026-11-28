@@ -54,10 +54,16 @@ pub fn paint_string(
     let top = text::centre_top(0, row_h, px) + screen_y;
     let r = roles();
     let fg = if editing { r.accent } else { r.text_2 };
-    match string_text(state, value, editing) {
-        /* The tier's name, and with nothing set the tier qwen runs then. */
-        Some(b) if field == Field::QwenTier => text::right(fb, right, top, as_str(shown(b)), fg, px),
+    match string_shown(state, field, value) {
         Some(b) => text::right(fb, right, top, as_str(b), fg, px),
         None => text::right(fb, right, top, "--", r.muted, px),
     };
+}
+
+/// What a text row shows: the value being typed, the stored one, or, for the
+/// Qwen row, the tier's name, which with nothing set is the tier qwen runs.
+pub fn string_shown<'a>(state: &'a State, field: Field, value: &'a FieldValue) -> Option<&'a [u8]> {
+    let editing = state.editing && current_field(state) == Some(field);
+    let b = string_text(state, value, editing)?;
+    Some(if field == Field::QwenTier { shown(b) } else { b })
 }

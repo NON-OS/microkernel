@@ -17,55 +17,59 @@
 //! `install <name>`: fetch a package and everything under it.
 
 use alloc::string::String;
-use alloc::vec;
 use alloc::vec::Vec;
 
 use nonos_libc::mk_debug;
 
-use super::fetch::fetch;
-use super::index_load::load_index;
-use super::place::unpack;
+use super::fetch::get::fetch;
+use super::get::closure::{closure, Closed};
+use super::get::index::load_index;
+use super::get::package::path_of;
+use super::get::window::window;
+use super::place::all::unpack;
+use super::timing;
 
 pub(super) const RELEASE: &str = "v3.20";
 pub(super) const ARCH: &str = "x86_64";
 pub(super) const BRANCHES: [&str; 2] = ["main", "community"];
 
-/// Alpine's install; `family::install` sends the other families elsewhere.
-pub fn install(name: &str, pin: &[u8; 32]) -> Result<(), super::Why> {
-    super::http::reachable(super::mirror::mirror().0)?;
+/// Alpine's install, extras and all; `family::install` sends the other families elsewhere.
+pub fn install(name: &str, pin: &[u8; 32], extras: &[&str]) -> Result<(), super::Why> {
+    timing::timed(|| install_all(name, pin, extras))
+}
+
+fn install_all(name: &str, pin: &[u8; 32], extras: &[&str]) -> Result<(), super::Why> {
+    super::http::reach::reachable(super::mirror::mirror().0)?;
     let Some(index) = load_index() else {
         say(b"[LINUX] no package index\n");
-        return Err(super::Why::Index);
+        return Err(super::Why::INDEX);
     };
-    let max = super::limit::max_packages();
-    let mut wanted: Vec<String> = vec![String::from(name)];
-    let mut done: Vec<String> = Vec::new();
-    while let Some(next) = wanted.pop() {
-        let found = match next.strip_prefix("so:") {
-            Some(lib) => index.by_lib(lib),
-            None => index.by_name(&next),
-        };
-        let Some(pkg) = found else {
-            say(b"[LINUX] nothing provides it\n");
-            return Err(super::Why::NotProvided);
-        };
-        if done.contains(&pkg.name) {
-            continue;
-        }
-        if done.len() == max {
-            let line = alloc::format!("[LINUX] refused: closure passes {max} packages\n");
-            say(line.as_bytes());
-            return Err(super::Why::TooLarge);
-        }
-        let Some(files) = fetch(pkg, (pkg.name == name).then_some(pin)) else {
-            return Err(super::Why::Package);
-        };
+    timing::packages();
+    let (max, have) = (super::limit::max_packages(), super::package_record::installed());
+    let pkgs = closure(&index, name, extras, &have, max).map_err(|why| match why {
+        Closed::NotProvided => refused("nothing provides it", super::Why::NOT_PROVIDED),
+        Closed::TooLarge => refused(
+            &alloc::format!("refused: closure passes {max} packages"),
+            super::Why::TOO_LARGE,
+        ),
+    })?;
+    // Fetched in a window (get/window.rs), verified and placed in this order.
+    let paths: Option<Vec<String>> = pkgs.iter().map(|p| path_of(p)).collect();
+    let paths = paths.ok_or(super::Why::INDEX)?;
+    let sizes: Vec<usize> = pkgs.iter().map(|p| p.size).collect();
+    window(&paths, &sizes, &mut |at, apk| {
+        let pkg = pkgs[at];
+        let files = fetch(pkg, apk.unwrap_or_default(), (pkg.name == name).then_some(pin))?;
         say(b"[LINUX] provenance Verified: index signature and checksums match\n");
-        unpack(&files, &pkg.name, pkg.name == name)?;
-        done.push(pkg.name.clone());
-        wanted.extend(pkg.depends.iter().cloned());
-    }
-    Ok(())
+        timing::placing(|| unpack(&files, &pkg.name, pkg.name == name, false)).map(drop)
+    })?;
+    let names: Vec<String> = pkgs.iter().map(|p| p.name.clone()).collect();
+    super::record::closure::keep(name, &names)
+}
+
+fn refused(why: &str, code: super::Why) -> super::Why {
+    say(alloc::format!("[LINUX] {why}\n").as_bytes());
+    code
 }
 
 fn say(line: &[u8]) {

@@ -17,7 +17,7 @@
 use super::id::IconId;
 
 impl IconId {
-    pub const ALL: [IconId; 92] = [
+    pub const ALL: [IconId; 94] = [
         IconId::About,
         IconId::AudioPlayer,
         IconId::Browser,
@@ -110,5 +110,7 @@ impl IconId {
         IconId::Tag,
         IconId::Trash,
         IconId::ChevronLeft,
+        IconId::SettingsBluetooth,
+        IconId::Simplex,
     ];
 }

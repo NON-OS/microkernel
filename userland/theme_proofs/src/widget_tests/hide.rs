@@ -39,7 +39,8 @@ impl Hide {
             return run.contains(drawn.strip_suffix('…').unwrap_or(drawn));
         }
         let Hide::Text(run) = self else { return false };
-        let head = drawn.strip_suffix('…').is_some_and(|s| run.starts_with(s));
-        drawn == run || head || drawn.strip_prefix('…').is_some_and(|s| run.ends_with(s))
+        let head = drawn.strip_suffix('…').is_some_and(|s| !s.is_empty() && run.starts_with(s));
+        let tail = drawn.strip_prefix('…').is_some_and(|s| !s.is_empty() && run.ends_with(s));
+        drawn == run || head || tail
     }
 }

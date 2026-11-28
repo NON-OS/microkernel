@@ -25,7 +25,7 @@ use crate::settings::section::{Section, SECTIONS};
 use crate::settings::ui::hover::{hover_to, target_at};
 use crate::settings::ui::metrics::metrics;
 use crate::settings::ui::target::Target;
-use crate::settings::ui::walk::content_h;
+use crate::settings::ui::walk_height::content_h;
 
 #[test]
 fn a_move_off_a_row_onto_empty_space_repaints() {

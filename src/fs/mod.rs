@@ -70,8 +70,8 @@ pub use fd::{
 
 pub use path::{
     components, cstr_to_string, extension, file_name, is_absolute, is_relative, join,
-    join_normalize, join_secure, normalize_path, parent, validate_path, validate_path_secure,
-    PathError, PathResult, MAX_PATH_LEN,
+    join_normalize, join_secure, normalize_path, parent, validate_path, PathError, PathResult,
+    MAX_PATH_LEN,
 };
 
 pub use cache::{
@@ -81,15 +81,15 @@ pub use cache::{
 
 pub use utils::{
     classify_file, is_hidden_file, is_sensitive_file, list_hidden_files, scan_files_with_config,
-    scan_for_sensitive_files, FileCategory, FileClassification, ScanConfig, ScanResult,
-    SensitivityLevel, UtilsError, UtilsResult,
+    FileCategory, FileClassification, ScanConfig, ScanResult, SensitivityLevel, UtilsError,
+    UtilsResult,
 };
 
 pub use storage::{
     get_filesystem_breakdown, get_inode_stats, get_storage_health, get_storage_stats,
     get_storage_usage_percent, get_total_available_bytes, get_total_used_bytes,
     FilesystemBreakdown, InodeStats, StorageError, StorageHealth, StorageHealthStatus,
-    StorageQuota, StorageResult, StorageStats,
+    StorageResult, StorageStats,
 };
 
 pub use errors::{FsSubsystemError, FsSubsystemResult};
@@ -99,8 +99,8 @@ pub use manager::{
 pub use mapping::{FileMapping, MappingProtection};
 pub use ops::{
     chmod, chown, clear_caches, init, is_directory, link, mkdir, mknod, mount,
-    process_pending_operations, read_file, read_file_bytes, readlink, rename, rmdir,
-    run_filesystem_sync, set_times, set_times_at, symlink, truncate, umount, unlink, write_file,
+    process_pending_operations, read_file, readlink, rename, rmdir, run_filesystem_sync, set_times,
+    set_times_at, symlink, truncate, umount, unlink, write_file,
 };
 
 pub use api::{

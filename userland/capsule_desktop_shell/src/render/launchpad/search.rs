@@ -31,7 +31,7 @@ pub(crate) fn hit(ctx: &Context, px: u32, py: u32) -> bool {
 pub(super) fn paint(ctx: &Context) {
     let (x, y, w, h) = rect(ctx);
     let p = ctx.palette;
-    let border = if ctx.launchpad_query.is_empty() { p.line_soft } else { p.accent };
+    let border = if ctx.launchpad_ui.launchpad_query.is_empty() { p.line_soft } else { p.accent };
     panel(ctx, Rect { x, y, w, h }, palette::R_DOCK, p.tile_fill, border);
 
     let pad = px(14);
@@ -39,11 +39,11 @@ pub(super) fn paint(ctx: &Context) {
     let avail = w.saturating_sub(2 * pad);
     let top_y = top_y_centered(y, h, UI_PX);
 
-    if ctx.launchpad_query.is_empty() {
+    if ctx.launchpad_ui.launchpad_query.is_empty() {
         let s = text::clip_by(PLACEHOLDER, avail as i32, query_w);
         text_aa(ctx, text_x, top_y, s, p.text_dim, UI_PX);
     } else {
-        let s = text::clip_by(&ctx.launchpad_query, avail as i32, query_w);
+        let s = text::clip_by(&ctx.launchpad_ui.launchpad_query, avail as i32, query_w);
         text_aa(ctx, text_x, top_y, s, p.text, UI_PX);
         let caret_x = text_x + measure_aa(s, UI_PX) + px(2);
         text_aa(ctx, caret_x, top_y, "_", p.accent, UI_PX);

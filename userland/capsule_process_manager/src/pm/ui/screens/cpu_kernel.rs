@@ -60,16 +60,8 @@ pub(super) fn kernel(state: &State, fb: &mut PaintBuffer, r: &Rect) {
         mono_right(fb, right, top as i32, text::valid(&buf[..n]), c.accent, m.num_px);
         let sx = x + s.px(LABEL_W) + s.px(GAP);
         let sw = right.saturating_sub(s.px(VALUE_W) + s.px(GAP)).saturating_sub(sx);
-        spark::rate(
-            fb,
-            sx,
-            y + trace_pad / 2,
-            sw,
-            spark_h,
-            ring,
-            ring.peak() + ring.peak() / 4 + 1,
-            c.accent,
-        );
+        let at = Rect { x: sx, y: y + trace_pad / 2, w: sw, h: spark_h };
+        spark::rate(fb, &at, ring, ring.peak() + ring.peak() / 4 + 1, c.accent);
         y += row_h;
     }
 }

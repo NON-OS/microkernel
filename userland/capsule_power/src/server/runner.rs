@@ -19,6 +19,8 @@ use alloc::vec;
 use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply};
 
 use super::handlers::route;
+use crate::off::rule::Caller;
+use crate::off::who::classify;
 use crate::protocol::IPC_PAYLOAD_MAX;
 use crate::state::PowerState;
 
@@ -41,7 +43,17 @@ pub fn run() -> ! {
         if !nonos_libc::recv_ready(received) || sender_pid == 0 {
             continue;
         }
-        let n = route(&mut state, &in_buf[..received as usize], &mut out_buf);
+        let req = &in_buf[..received as usize];
+        // The sender is the pid the kernel stamped; the request is not read.
+        let from = classify(|s| super::caller::runs(sender_pid, s));
+        let from_shell = from == Caller::Shell;
+        // `power` and `power.off` share this inbox: a POFF frame is the
+        // shell's power-off, anything else is the `power` protocol.
+        let n = if crate::off::wire::is_poff(req) {
+            crate::off::requested(req, from_shell, &mut out_buf)
+        } else {
+            route(&mut state, req, from, &mut out_buf)
+        };
         if n > 0 {
             let _ = mk_ipc_reply(sender_pid, out_buf.as_ptr(), n);
         }

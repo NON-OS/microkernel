@@ -1,6 +1,6 @@
 # Display scale
 
-How an app drawn in [logical pixels](sizes.md) comes out the right size on a large panel: one [display scale](../../overview/glossary.md#display-scale) per process, set by the app skeleton from the display, applied by every widget, and carried into web pages as a device pixel ratio.
+How an app drawn in [logical pixels](sizes.md) comes out the right size on a large panel: one [display scale](../../overview/glossary-claim-epoch.md#display-scale) per process, set by the app skeleton from the display, applied by every widget, and carried into web pages as a device pixel ratio.
 
 ## Quarters
 
@@ -16,7 +16,7 @@ The scale is counted in quarters of a screen pixel per logical pixel: 4 is 1x, 5
 
 ## Who sets it
 
-The toolkit cannot depend on the [app skeleton](../../overview/glossary.md#app-skeleton), so the skeleton sets it. When it boots an app it fits the window to the display, and `learn_display` stores the menubar, the dock and the frame's quarters, then calls `set_scale(widget_quarters(w, h))` (`userland/app_skeleton/src/runner/chrome.rs:91-96`, `learn_display`). `widget_quarters` is the frame's own scale (`userland/app_skeleton/src/runner/chrome.rs:102-104`), so the widgets and the window frame round them always agree.
+The toolkit cannot depend on the [app skeleton](../../overview/glossary-amnesic-boot.md#app-skeleton), so the skeleton sets it. When it boots an app it fits the window to the display, and `learn_display` stores the menubar, the dock and the frame's quarters, then calls `set_scale(widget_quarters(w, h))` (`userland/app_skeleton/src/runner/chrome.rs:91-96`, `learn_display`). `widget_quarters` is the frame's own scale (`userland/app_skeleton/src/runner/chrome.rs:102-104`), so the widgets and the window frame round them always agree.
 
 The quarters come from the canvas's short side, by one rule shared with first-boot setup and the installer: 8 from 2160, 6 from 1440, 5 from 1000, otherwise 4 (`userland/capsule_install/brand/src/scale_rule.rs:23-30`, `quarters_for`). The skeleton and the desktop shell mount that file rather than copying it (`userland/app_skeleton/src/runner/chrome.rs:34-35`; `userland/capsule_desktop_shell/src/state/scale.rs:25-31`). The compositor already hands a panel of 2560 by 1440 or more a canvas half its size, and the rule goes by that canvas, so nothing is scaled twice (`userland/capsule_desktop_shell/src/state/scale.rs:17-24`).
 

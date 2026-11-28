@@ -14,114 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 pub(super) use super::microkernel_handle::handle;
-use crate::syscall::numbers::SyscallNumber::{self, *};
+use crate::syscall::numbers::SyscallNumber;
+
+mod ops1;
+mod ops2;
+mod ops3;
+mod ops4;
+
+/// The Mk* calls the microkernel dispatch handles, kept in four parts.
 pub(super) fn matches(nr: SyscallNumber) -> bool {
-    matches!(
-        nr,
-        MkIpcSend
-            | MkIpcRecv
-            | MkIpcCall
-            | MkIpcRecvFrom
-            | MkIpcReply
-            | MkIpcSendToPid
-            | MkServiceLookup
-            | MkServiceRegister
-            | MkMmap
-            | MkMunmap
-            | MkCapsuleLoad
-            | MkCapsuleVerify
-            | MkExit
-            | MkPidAlive
-            | MkWait
-            | MkKill
-            | MkGetPid
-            | MkArgs
-            | MkThreadSpawn
-            | MkSetTls
-            | MkYield
-            | MkTimeMillis
-            | MkTimeMonotonic
-            | MkTimeRtc
-            | MkTimeAdjust
-            | MkBatteryStatus
-            | MkProcStat
-            | MkFutexWait
-            | MkFutexWake
-            | MkProcOutput
-            | MkProcInput
-            | MkStdinRead
-            | MkAttestStatus
-            | MkAttestDoc
-            | MkAttestEntries
-            | MkLogTail
-            | MkAttestPolicy
-            | MkBootAttest
-            | MkDeviceSecret
-            | MkBootSlots
-            | MkEnroll
-            | MkInstallSource
-            | MkDevRootRequest
-            | MkDevRootConfirm
-            | MkCapGrant
-            | MkCapRevoke
-            | MkCapCheck
-            | MkDeviceList
-            | MkDeviceClaim
-            | MkDeviceRelease
-            | MkMmioMap
-            | MkMmioUnmap
-            | MkIrqBind
-            | MkIrqUnbind
-            | MkIrqAck
-            | MkIrqPoll
-            | MkIrqWait
-            | MkDmaMap
-            | MkDmaUnmap
-            | MkPciConfigRead
-            | MkPciConfigWrite
-            | MkPioGrant
-            | MkPioRead
-            | MkPioWrite
-            | MkPioRelease
-            | MkDebug
-            | MkStdoutWrite
-            | MkPrivateWrite
-            | MkStoreWrite
-            | MkStoreRead
-            | MkDataImport
-            | MkDataStat
-            | MkDataRead
-            | MkDataPassphrase
-            | MkDataFeedBegin
-            | MkDataFeed
-            | MkDataRemove
-            | MkSpawnInstance
-            | MkForeignSpawn
-            | MkForeignStart
-            | MkForeignWait
-            | MkForeignReply
-            | MkForeignContext
-            | MkForeignSignal
-            | MkForeignInterrupt
-            | MkPeerMap
-            | MkPeerCopy
-            | MkPeerProtect
-            | MkForeignThread
-            | MkPeerTls
-            | MkForeignFork
-            | MkPeerUnmap
-            | MkForeignExec
-            | MkLocalSign
-            | MkLocalVerify
-            | MkAppInstall
-            | MkDevRootLocal
-            | MkLocalConsent
-            | MkLocalRestore
-            | MkAppLaunch
-            | MkAppInstallStatus
-            | MkAppUninstall
-            | MkToolRun
-            | MkTtySet
-            | MkTtyQuery
-    )
+    ops1::matches(nr) || ops2::matches(nr) || ops3::matches(nr) || ops4::matches(nr)
 }

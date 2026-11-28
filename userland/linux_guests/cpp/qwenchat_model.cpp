@@ -2,6 +2,7 @@
 #include "qwenchat.h"
 #include "qwenmem_file.h"
 #include "qwenpool.h"
+#include "qwenvision.h"
 
 #include <cerrno>
 #include <cstdio>
@@ -64,6 +65,11 @@ bool chat_open(const ChatArgs &a, Chat &c) {
     /* A refused part stops here, before the plan or the loader open it again. */
     if (!chat_import(c, a.model)) return false;
     if (!mem_plan(a.model.c_str(), a.n_ctx, UBATCH, c.mem)) return c.err = ENOMEM, false;
+    /* A vision tier needs its projector and its image's buffers too (qwenvision.h). */
+    if (!a.mmproj.empty()) {
+        c.mem.need += model_bytes(a.mmproj.c_str()) + VISION_MARGIN;
+        if (c.mem.free >= 0 && c.mem.need > c.mem.free) return c.err = ENOMEM, false;
+    }
     llama_backend_init();
     llama_model_params mp = llama_model_default_params();
     mp.n_gpu_layers = 0;
@@ -76,6 +82,7 @@ bool chat_open(const ChatArgs &a, Chat &c) {
     c.model = llama_model_load_from_file(a.model.c_str(), mp);
     if (!c.model) return c.err = c.stopped ? ECANCELED : errno ? errno : EINVAL, false;
     c.vocab = llama_model_get_vocab(c.model);
+    c.rewinds = !llama_model_is_recurrent(c.model) && !llama_model_is_hybrid(c.model);
     const int trained = llama_model_n_ctx_train(c.model);
     c.n_ctx = a.n_ctx ? a.n_ctx : c.mem.n_ctx ? c.mem.n_ctx : trained > 0 && trained < 4096 ? trained : 4096;
     if (a.n_reply > c.n_ctx / 2) return c.err = EINVAL, false;

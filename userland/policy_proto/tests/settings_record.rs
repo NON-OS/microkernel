@@ -30,8 +30,8 @@ fn every_kept() -> Vec<(Field, Value<'static>)> {
         (Field::ClockFormat24, Value::Bool(false)),
         (Field::NotificationsEnabled, Value::Bool(true)),
         (Field::WifiRadio, Value::Bool(false)),
-        (Field::Wallpaper, Value::U8(62)),
-        (Field::WallpapersKept, Value::U64((1 << 62) | (1 << 3))),
+        (Field::Wallpaper, Value::U8(3)),
+        (Field::WallpapersKept, Value::U64((1 << 3) | (1 << 1))),
         (Field::MouseSensitivity, Value::U8(7)),
         (Field::SoundEnabled, Value::Bool(true)),
         (Field::Volume, Value::U8(40)),
@@ -40,6 +40,9 @@ fn every_kept() -> Vec<(Field, Value<'static>)> {
         (Field::NetworkRoute, Value::U8(1)),
         (Field::KeyboardLayout, Value::U8(2)),
         (Field::AppsOff, Value::U8(4)),
+        (Field::AutoLockTimeout, Value::U8(15)),
+        (Field::LockOnLid, Value::Bool(false)),
+        (Field::LockInhibitHolds, Value::Bool(true)),
     ]
 }
 
@@ -75,8 +78,8 @@ fn an_entry_this_build_does_not_keep_is_skipped() {
 fn a_record_that_does_not_frame_is_refused_whole() {
     let raw = encode([(Field::Volume, Value::U8(9)), (Field::Username, Value::Str(b"ada"))]);
     for cut in 5..raw.len() {
-        if cut == 9 {
-            continue; // a whole first entry and nothing after it frames
+        if cut == 9 || cut == 14 {
+            continue; // the era entry, then the first value, each frames whole
         }
         assert!(decode_values(&raw[..cut]).is_none(), "cut at {cut}");
     }
@@ -84,4 +87,13 @@ fn a_record_that_does_not_frame_is_refused_whole() {
     // A kept field whose length is not its kind's.
     let bad = [b'N', b'S', b'V', b'1', 0x1E, 0x01, 2, 2, 1, 2];
     assert!(decode_values(&bad).is_none());
+}
+
+#[test]
+fn the_lock_fields_decode_by_their_ids_and_are_kept() {
+    assert!(nonos_policy_proto::decode_field(0x0130) == Some(Field::LockOnLid));
+    assert!(nonos_policy_proto::decode_field(0x0131) == Some(Field::LockInhibitHolds));
+    for f in [Field::AutoLockTimeout, Field::LockOnLid, Field::LockInhibitHolds] {
+        assert!(KEPT.contains(&f));
+    }
 }

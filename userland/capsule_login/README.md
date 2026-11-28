@@ -32,9 +32,9 @@ Ops:
 
 ## Authority
 
-The manifest grants `IPC`, `Memory`, `GraphicsDisplayQuery` and
-`GraphicsSurfaceCreate` through `CAPSULE_REQUIRED_CAPS = 0x1818`: the lock
-screen asks the display its size and registers its own surface. No device,
+The manifest grants `IPC`, `Memory`, `GraphicsSurfaceCreate` and `Keyring`
+through `CAPSULE_REQUIRED_CAPS = 0x10001018`: the lock screen registers its own
+surface (the compositor tells it the size) and asks the keyring to unlock. No device,
 MMIO, IRQ, DMA, PIO, network, filesystem, admin, or debug authority is
 requested.
 
@@ -71,7 +71,7 @@ and peers do not mutate session state directly.
 - Only one active session exists at a time.
 - `END_SESSION` requires caller pid ownership.
 - A session whose owner ended without ending it is locked again before the next request is
-  served, and the shell told, as the owner's own end would have (`src/server/reap.rs`,
+  served, and the shell told, as the project's own end would have (`src/server/reap.rs`,
   `src/state/context/owner_ended.rs`, held by `userland/login_proofs`).
 - Key validation is delegated to keyring; no credential bytes are stored in the
   capsule.

@@ -55,6 +55,8 @@ impl Words {
 fn shown(ctx: &Context) -> Option<(Prompt, Words, Rect)> {
     let which = up(ctx)?;
     let words = match which {
+        Prompt::Attention => Some(super::attention::words()),
+        Prompt::PowerOff => Some(super::power_off::words()),
         Prompt::Live => Some(super::live_prompt::words()),
         Prompt::Delete => super::delete_prompt::words(ctx),
         Prompt::Consent => super::consent::words(ctx),
@@ -63,10 +65,11 @@ fn shown(ctx: &Context) -> Option<(Prompt, Words, Rect)> {
     Some((which, words, bounds(ctx.width, ctx.height)))
 }
 
-/// Paints the prompt that is up, ringing the button the keyboard is on
-/// unless it is the acting one, drawn disabled while the prompt holds it.
-pub fn paint(ctx: &Context) {
-    let Some((_, words, at)) = shown(ctx) else {
+/// Paints the prompt that is up when `here` takes it, ringing the button the
+/// keyboard is on unless it is the acting one, drawn disabled while the
+/// prompt holds it. The chrome calls it at each prompt's own depth.
+pub fn paint(ctx: &Context, here: fn(Prompt) -> bool) {
+    let Some((_, words, at)) = shown(ctx).filter(|(which, ..)| here(*which)) else {
         return;
     };
     let focus = if ctx.dialog_focus.focused() == Choice::Act { 0 } else { 1 };

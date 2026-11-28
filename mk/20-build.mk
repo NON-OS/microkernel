@@ -144,7 +144,7 @@ $(BOOTLOADER_DIR)/target/x86_64-unknown-uefi/release/nonos_boot.efi: \
 		NONOS_MLDSA65_PUBKEY=$(abspath $(KERNEL_MLDSA65_PUB)) \
 		NONOS_KERNEL_ATTEST_ROOT=$(abspath $(KERNEL_ATTEST_ROOT_BIN)) \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
-		RUSTFLAGS='-C panic=abort -C target-feature=+crt-static --cfg curve25519_dalek_backend="serial" --remap-path-prefix=$(abspath .)=/nonos -C link-arg=/DEBUG:NONE' \
+		RUSTFLAGS='-C panic=abort -C target-feature=+crt-static --cfg curve25519_dalek_backend="serial" --remap-path-prefix=$(abspath .)=/nonos -Zlocation-detail=none -C link-arg=/DEBUG:NONE' \
 		$(CARGO) build --target x86_64-unknown-uefi --release \
 			--features $(BOOTLOADER_POLICY)
 # The RUSTFLAGS line above is authoritative and mirrors the target
@@ -152,7 +152,9 @@ $(BOOTLOADER_DIR)/target/x86_64-unknown-uefi/release/nonos_boot.efi: \
 # whenever the env var is set. The two additions make the loader
 # byte-reproducible: checkout paths would otherwise reach the binary
 # through panic locations, and the linker's debug directory carries a
-# PDB record no UEFI release has any use for.
+# PDB record no UEFI release has any use for. -Zlocation-detail=none then
+# drops the relative src/...rs path the remap leaves in each panic location
+#.
 
 nonos-mk-bootloader: $(BOOTLOADER_DIR)/target/x86_64-unknown-uefi/release/nonos_boot.efi
 
@@ -188,7 +190,9 @@ USERLAND_LIBC := $(USERLAND_DIR)/libc/target/$(NONOS_USER_TARGET)/release/libnon
 # absolute path because capsules build from their own subdirectories and pass
 # it to the linker as -Clink-arg. cargo clean removes it; the rule below
 # rebuilds it. Override NONOS_RT_OBJ only if you have a reason to.
-NONOS_RT_OBJ  ?= $(abspath $(TARGET_DIR))/nonos_rt.o
+# One per user target: an x86_64 object linked into an aarch64 capsule would
+# fail at link at best. x86_64 keeps the path it always had.
+NONOS_RT_OBJ  ?= $(abspath $(TARGET_DIR))/$(if $(filter x86_64-nonos-user,$(NONOS_USER_TARGET)),,$(NONOS_USER_TARGET)/)nonos_rt.o
 USERLAND_LIBC_SRCS := $(shell find $(USERLAND_DIR)/libc/src -name '*.rs') \
                       $(USERLAND_DIR)/libc/Cargo.toml \
                       $(USERLAND_DIR)/$(NONOS_USER_TARGET).json
@@ -235,6 +239,7 @@ nonos-mk-libc: $(USERLAND_LIBC)
 
 $(NONOS_RT_OBJ): $(NONOS_RT_SRCS) | $(TARGET_DIR)/.nonos-toolchain.stamp
 	@echo "Building NONOS std startup object..."
+	@mkdir -p $(dir $(NONOS_RT_OBJ))
 	@cd toolchain/nonos-rt && \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
 		$(CARGO) rustc --release --target ../../userland/$(NONOS_USER_TARGET).json \
@@ -290,7 +295,7 @@ UPSTREAM_RIPGREP_BIN     := $(TARGET_DIR)/upstream-ripgrep/rg
 $(UPSTREAM_RIPGREP_BIN): $(NONOS_RT_OBJ) $(NONOS_STD_PAL_STAMP) \
 		userland/$(NONOS_USER_TARGET).json | $(TARGET_DIR)/.nonos-toolchain.stamp
 	@echo "Building upstream ripgrep $(UPSTREAM_RIPGREP_VERSION) for NONOS (unmodified crates.io source)..."
-	@RUSTUP_TOOLCHAIN=$(TOOLCHAIN) $(UPSTREAM_CARGO_ENV) RUSTFLAGS="-Clink-arg=$(abspath $(NONOS_RT_OBJ))" \
+	@RUSTUP_TOOLCHAIN=$(TOOLCHAIN) $(UPSTREAM_CARGO_ENV) RUSTFLAGS="-Zlocation-detail=none -Clink-arg=$(abspath $(NONOS_RT_OBJ))" \
 		$(CARGO) install ripgrep --version $(UPSTREAM_RIPGREP_VERSION) \
 		--target $(abspath userland/$(NONOS_USER_TARGET).json) \
 		-Zbuild-std=std,panic_abort -Zbuild-std-features=compiler-builtins-mem \
@@ -311,7 +316,7 @@ $(UPSTREAM_SD_BIN): $(NONOS_RT_OBJ) $(NONOS_STD_PAL_STAMP) \
 		userland/$(NONOS_USER_TARGET).json | $(TARGET_DIR)/.nonos-toolchain.stamp
 	@echo "Building upstream sd $(UPSTREAM_SD_VERSION) for NONOS (unmodified crates.io source)..."
 	@cd $(UPSTREAM_SD_SRC) && RUSTUP_TOOLCHAIN=$(TOOLCHAIN) $(UPSTREAM_CARGO_ENV) \
-		RUSTFLAGS="-Clink-arg=$(abspath $(NONOS_RT_OBJ))" \
+		RUSTFLAGS="-Zlocation-detail=none -Clink-arg=$(abspath $(NONOS_RT_OBJ))" \
 		$(CARGO) install --path . \
 		--target $(abspath userland/$(NONOS_USER_TARGET).json) \
 		-Zbuild-std=std,panic_abort -Zbuild-std-features=compiler-builtins-mem \
@@ -330,7 +335,7 @@ $(UPSTREAM_TOKIO_SMOKE_BIN): $(NONOS_RT_OBJ) $(NONOS_STD_PAL_STAMP) \
 		userland/$(NONOS_USER_TARGET).json | $(TARGET_DIR)/.nonos-toolchain.stamp
 	@echo "Building tokio-smoke runtime gate for NONOS (tokio via mio backend + socket2 shim)..."
 	@cd $(UPSTREAM_TOKIO_SMOKE_SRC) && RUSTUP_TOOLCHAIN=$(TOOLCHAIN) $(UPSTREAM_CARGO_ENV) \
-		RUSTFLAGS="-Clink-arg=$(abspath $(NONOS_RT_OBJ))" \
+		RUSTFLAGS="-Zlocation-detail=none -Clink-arg=$(abspath $(NONOS_RT_OBJ))" \
 		$(CARGO) install --path . \
 		--target $(abspath userland/$(NONOS_USER_TARGET).json) \
 		-Zbuild-std=std,panic_abort -Zbuild-std-features=compiler-builtins-mem \
@@ -361,7 +366,7 @@ $(TARGET_DIR)/upstream-$(1)/bin/$(1): $(NONOS_RT_OBJ) $(NONOS_STD_PAL_STAMP) \
 		userland/$(NONOS_USER_TARGET).json | $(TARGET_DIR)/.nonos-toolchain.stamp
 	@echo "Building upstream $(1) for NONOS (unmodified crates.io source)..."
 	@cd userland/upstream-src/$(1) && RUSTUP_TOOLCHAIN=$(TOOLCHAIN) $(UPSTREAM_CARGO_ENV) \
-		RUSTFLAGS="-Clink-arg=$(abspath $(NONOS_RT_OBJ)) --cfg getrandom_backend=\"rdrand\"" \
+		RUSTFLAGS="-Zlocation-detail=none -Clink-arg=$(abspath $(NONOS_RT_OBJ)) --cfg getrandom_backend=\"rdrand\"" \
 		$(CARGO) install --path . $(or $($(1)_CARGO_FEATURES),$(NONOS_TOOL_FEATURES_DEFAULT)) \
 		--target $(abspath userland/$(NONOS_USER_TARGET).json) \
 		-Zbuild-std=std,panic_abort -Zbuild-std-features=compiler-builtins-mem \
@@ -395,8 +400,8 @@ nonos-mk-host-trust-elfs: $(USERLAND_LIBC) $(MARKETPLACE_ABI_LIB) \
 		$(driver-e1000_BIN) \
 		$(net-l2_BIN) $(net-ip_BIN) $(net-udp_BIN) $(net-dhcp_BIN) \
 		$(input-router_BIN) $(compositor_BIN) $(wm_BIN) $(desktop-shell_BIN) \
-		$(image-codec_BIN) $(clipboard_BIN) $(login_BIN) $(wallpaper_BIN) \
-		$(toolkit_BIN) $(about_BIN) $(install_BIN) $(calculator_BIN) $(clock_BIN) $(snake_BIN) $(terminal_BIN) \
+		$(image-codec_BIN) $(clipboard_BIN) $(user-files_BIN) $(login_BIN) $(wallpaper_BIN) \
+		$(toolkit_BIN) $(about_BIN) $(install_BIN) $(calculator_BIN) $(clock_BIN) $(snake_BIN) $(simplex-ui_BIN) $(terminal_BIN) \
 		$(file-manager_BIN) $(text-editor_BIN) $(settings_BIN) $(process-manager_BIN)
 	@echo "Capsule ELFs built for the host-trust artifact proof."
 
@@ -472,9 +477,6 @@ include userland/capsule_proof_io/Capsule.mk
 include userland/capsule_std_proof/Capsule.mk
 include userland/capsule_ripgrep/Capsule.mk
 include userland/capsule_sd/Capsule.mk
-ifneq ($(wildcard userland/capsule_flacprobe/Capsule.mk),)
-  include userland/capsule_flacprobe/Capsule.mk
-endif
 include userland/capsule_csview/Capsule.mk
 include userland/capsule_huniq/Capsule.mk
 include userland/capsule_tokei/Capsule.mk
@@ -499,6 +501,7 @@ include userland/capsule_image_codec/Capsule.mk
 include userland/capsule_image_viewer/Capsule.mk
 include userland/capsule_video_player/Capsule.mk
 include userland/capsule_clipboard/Capsule.mk
+include userland/capsule_user_files/Capsule.mk
 include userland/capsule_login/Capsule.mk
 include userland/toolkit/Capsule.mk
 include userland/capsule_about/Capsule.mk
@@ -506,6 +509,7 @@ include userland/capsule_install/Capsule.mk
 include userland/capsule_prove/Capsule.mk
 include userland/tool_install/Capsule.mk
 include userland/capsule_model_fetch/Capsule.mk
+include userland/capsule_prove_fetch/Capsule.mk
 include userland/capsule_app_store/Capsule.mk
 include userland/capsule_linux/Capsule.mk
 include userland/capsule_hello/Capsule.mk
@@ -519,9 +523,11 @@ include userland/capsule_calculator/Capsule.mk
 include userland/capsule_clock/Capsule.mk
 include userland/capsule_browser/Capsule.mk
 include userland/capsule_snake/Capsule.mk
+include userland/capsule_simplex_ui/Capsule.mk
 include userland/capsule_wallet_nonos/Capsule.mk
 include userland/capsule_shield/Capsule.mk
 include userland/capsule_shield_vectors/Capsule.mk
+include userland/capsule_attack/Capsule.mk
 include userland/capsule_terminal/Capsule.mk
 include userland/capsule_file_manager/Capsule.mk
 include userland/capsule_text_editor/Capsule.mk
@@ -532,6 +538,7 @@ include userland/capsule_process_manager/Capsule.mk
 include userland/capsule_vfs/Capsule.mk
 include userland/capsule_market/Capsule.mk
 include userland/capsule_payment/Capsule.mk
+include userland/capsule_nox_settle/Capsule.mk
 include userland/capsule_installer/Capsule.mk
 include userland/capsule_driver_virtio_rng/Capsule.mk
 include userland/capsule_driver_ps2_input/Capsule.mk
@@ -540,19 +547,65 @@ include userland/capsule_driver_virtio_gpu/Capsule.mk
 include userland/capsule_driver_virtio_net/Capsule.mk
 include userland/capsule_driver_iwlwifi/Capsule.mk
 include userland/capsule_driver_rtl8821ce/Capsule.mk
+include userland/capsule_driver_rtl8822ce/Capsule.mk
+include userland/capsule_driver_mt7921/Capsule.mk
+include userland/capsule_driver_rtl8852be/Capsule.mk
 include userland/capsule_driver_i2c_pci/Capsule.mk
 include userland/capsule_driver_i2c_hid/Capsule.mk
 include userland/capsule_driver_xhci/Capsule.mk
 include userland/capsule_driver_usb_hid/Capsule.mk
 include userland/capsule_driver_usb_msc/Capsule.mk
 include userland/capsule_driver_e1000/Capsule.mk
+include userland/capsule_driver_e1000e/Capsule.mk
+include userland/capsule_driver_igc/Capsule.mk
+include userland/capsule_driver_igb/Capsule.mk
+include userland/capsule_driver_ixgbe/Capsule.mk
 include userland/capsule_driver_rtl8139/Capsule.mk
 include userland/capsule_driver_rtl8169/Capsule.mk
+include userland/capsule_driver_pcnet/Capsule.mk
+include userland/capsule_driver_vmxnet3/Capsule.mk
+include userland/capsule_driver_tulip/Capsule.mk
+include userland/capsule_driver_virtio_input/Capsule.mk
+include userland/capsule_driver_vmware_svga/Capsule.mk
 include userland/capsule_driver_ahci/Capsule.mk
 include userland/capsule_driver_hda/Capsule.mk
+include userland/capsule_driver_ac97/Capsule.mk
+include userland/capsule_driver_vmmdev/Capsule.mk
+include userland/capsule_driver_vmmouse/Capsule.mk
+include userland/capsule_driver_vmbus/Capsule.mk
+include userland/capsule_driver_storvsc/Capsule.mk
+include userland/capsule_driver_netvsc/Capsule.mk
+include userland/capsule_driver_piix_ide/Capsule.mk
+include userland/capsule_driver_virtio_scsi/Capsule.mk
+include userland/capsule_driver_pvscsi/Capsule.mk
+include userland/capsule_driver_buslogic/Capsule.mk
+include userland/capsule_driver_mpt/Capsule.mk
 include userland/capsule_audio/Capsule.mk
 include userland/capsule_audio_player/Capsule.mk
 include userland/capsule_driver_nvme/Capsule.mk
+include userland/capsule_driver_sdhci/Capsule.mk
+include userland/capsule_driver_ufs/Capsule.mk
+include userland/capsule_driver_bga/Capsule.mk
+include userland/capsule_driver_intel_display/Capsule.mk
+include userland/capsule_driver_usb_audio/Capsule.mk
+include userland/capsule_driver_usb_hub/Capsule.mk
+include userland/capsule_driver_uvc/Capsule.mk
+include userland/capsule_driver_cdc_acm/Capsule.mk
+include userland/capsule_driver_ccid/Capsule.mk
+include userland/capsule_driver_fido/Capsule.mk
+include userland/capsule_driver_spi/Capsule.mk
+include userland/capsule_driver_spi_hid/Capsule.mk
+include userland/capsule_driver_usb_mic/Capsule.mk
+include userland/capsule_driver_cdc_ecm/Capsule.mk
+include userland/capsule_driver_cdc_ncm/Capsule.mk
+include userland/capsule_driver_rndis/Capsule.mk
+include userland/capsule_driver_ax88179/Capsule.mk
+include userland/capsule_driver_rtl8153/Capsule.mk
+include userland/capsule_driver_bt_usb/Capsule.mk
+include userland/capsule_driver_smbus/Capsule.mk
+include userland/capsule_driver_uhci/Capsule.mk
+include userland/capsule_driver_ohci/Capsule.mk
+include userland/capsule_driver_ehci/Capsule.mk
 include userland/capsule_net_l2/Capsule.mk
 include userland/capsule_net_core/Capsule.mk
 include userland/capsule_net_ip/Capsule.mk
@@ -565,9 +618,12 @@ include userland/capsule_net_sockets/Capsule.mk
 include userland/capsule_net_nym/Capsule.mk
 include userland/capsule_net_anon/Capsule.mk
 include userland/capsule_socks5/Capsule.mk
+include userland/capsule_nsh_attest/Capsule.mk
+include userland/capsule_nsh_front/Capsule.mk
 include userland/capsule_wallpaper/Capsule.mk
 include userland/capsule_attest/Capsule.mk
 include userland/capsule_power/Capsule.mk
+include userland/capsule_acpi/Capsule.mk
 
 # The Linux userland every image carries in its store. Before the enrollment
 # below, which takes the capsule set as it stands when it is read.
@@ -691,12 +747,22 @@ nonos-mk-kernel-attest: $(KERNEL_ATTEST_STAMP)
 
 # Enroll the bootloader as built, then check it with the bootloader leaf kind.
 # Run after the loader's last rebuild, since the root is over its exact bytes.
+# Kept when the root and trailer on disk already prove these exact bytes: a
+# proof is not deterministic, so re-proving an unchanged loader gave a new
+# root on every nonos-mk-esp and the trust tree never settled.
 .PHONY: nonos-mk-bootloader-attest
 nonos-mk-bootloader-attest: $(NONOS_STARK_ENROLL)
-	@echo "Enrolling the bootloader..."
 	@mkdir -p $(dir $(BOOTLOADER_ATTEST_ROOT_BIN)) $(dir $(BOOTLOADER_ATTEST_TRAILER))
-	@$(NONOS_STARK_ENROLL) bootloader $(BOOTLOADER_DIR)/target/x86_64-unknown-uefi/release/nonos_boot.efi \
-		$(BOOTLOADER_ATTEST_ROOT_BIN) $(BOOTLOADER_ATTEST_TRAILER)
+	@if [ -f $(BOOTLOADER_ATTEST_ROOT_BIN) ] && [ -f $(BOOTLOADER_ATTEST_TRAILER) ] && \
+		$(NONOS_STARK_ENROLL) verify-bootloader $(BOOTLOADER_ATTEST_ROOT_BIN) \
+		$(BOOTLOADER_DIR)/target/x86_64-unknown-uefi/release/nonos_boot.efi $(BOOTLOADER_ATTEST_TRAILER) \
+		>/dev/null 2>&1; then \
+		echo "Kept the bootloader's enrollment: its trailer proves these bytes"; \
+	else \
+		echo "Enrolling the bootloader..."; \
+		$(NONOS_STARK_ENROLL) bootloader $(BOOTLOADER_DIR)/target/x86_64-unknown-uefi/release/nonos_boot.efi \
+			$(BOOTLOADER_ATTEST_ROOT_BIN) $(BOOTLOADER_ATTEST_TRAILER); \
+	fi
 	@$(NONOS_STARK_ENROLL) verify-bootloader $(BOOTLOADER_ATTEST_ROOT_BIN) \
 		$(BOOTLOADER_DIR)/target/x86_64-unknown-uefi/release/nonos_boot.efi $(BOOTLOADER_ATTEST_TRAILER)
 
@@ -714,10 +780,11 @@ NONOS_DESKTOP_GUI_CAPSULE_CHECKS = \
 	$(installer_VERIFY) $(linux_VERIFY) \
 	$(input-router_VERIFY) $(compositor_VERIFY) $(wm_VERIFY) \
 	$(desktop-shell_VERIFY) $(image-codec_VERIFY) $(image-viewer_VERIFY) $(clipboard_VERIFY) \
+	$(user-files_VERIFY) \
 	$(login_VERIFY) $(wallpaper_VERIFY) $(toolkit_VERIFY) \
 	$(boot-splash_VERIFY) $(about_VERIFY) $(install_VERIFY) $(calculator_VERIFY) $(clock_VERIFY) \
 	$(browser_VERIFY) $(web_VERIFY) \
-	$(snake_VERIFY) $(wallet-nonos_VERIFY) $(terminal_VERIFY) \
+	$(snake_VERIFY) $(simplex-ui_VERIFY) $(wallet-nonos_VERIFY) $(terminal_VERIFY) \
 	$(file-manager_VERIFY) $(text-editor_VERIFY) $(settings_VERIFY) \
 	$(process-manager_VERIFY) $(attest_VERIFY) $(power_VERIFY)
 
@@ -820,13 +887,18 @@ KERNEL_SIGNING_KEY = $(if $(filter /%,$(SIGNING_KEY)),$(SIGNING_KEY),$(shell pwd
 # nonos_kernel_build: compile the kernel with one cargo feature set. Every
 # profile target is one call to this, so the build command lives in exactly one
 # place; only the feature string differs. $(1) is the human label for the log,
-# $(2) is the comma-separated feature list passed to cargo.
+# $(2) is the comma-separated feature list; nonos-smp is added (05-smp.mk).
+# What the kernel ELF on disk was built as: its profile, then its features.
+# nonos-mk-esp names it, and warns when it is the bare default (B-02).
+KERNEL_PROFILE_RECORD := $(TARGET_DIR)/kernel.profile
+
 define nonos_kernel_build
 	@echo "Building kernel ($(1))..."
 	@NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
 		$(CARGO) build $(KERNEL_BUILD_FLAGS) \
-		--no-default-features --features $(2)
+		--no-default-features --features $(2)$(NONOS_SMP_FEATURE)
+	@printf '%s\n' '$(1)' '$(2)$(NONOS_SMP_FEATURE)' > $(KERNEL_PROFILE_RECORD)
 	@$(NONOS_PYTHON) scripts/check_unenforced.py --list
 endef
 
@@ -840,11 +912,33 @@ endef
 # The signer then dual-signed and attested a microkernel-core image while the
 # log still said microkernel-full-gui. The key has to exist; its age says
 # nothing about whether this ELF is current.
-$(TARGET_DIR)/x86_64-nonos/release/nonos-kernel: | $(SIGNING_KEY)
+#
+# make runs with -j (mk/00-config.mk), so a pack named beside a profile build
+# (make nonos-mk-desktop-gui-prod nonos-mk-esp, the documented desktop path)
+# reached this rule through kernel_signed.bin while the profile build wrote
+# the same ELF: in a fresh tree both built at once and the bare core kernel
+# could land last and be packed (B-02). A kernel-building goal on the command
+# line now runs first, and this rule keeps the ELF it finds.
+KERNEL_BUILD_GOALS := nonos-mk-attest-refusal-test nonos-mk-audio-player-smoketest-test \
+	nonos-mk-bench-micro nonos-mk-capsules nonos-mk-core-attested nonos-mk-core \
+	nonos-mk-desktop-gui-prod nonos-mk-driver-hda-smoketest-test nonos-mk-ethernet-prod \
+	nonos-mk-from-config nonos-mk-image-viewer-test nonos-mk-input-probe-inject-prod \
+	nonos-mk-install-prod nonos-mk-smp-prod nonos-mk-terminal-test \
+	nonos-mk-video-player-test nonos-mk-zerostate
+$(TARGET_DIR)/x86_64-nonos/release/nonos-kernel: | $(SIGNING_KEY) $(filter $(KERNEL_BUILD_GOALS),$(MAKECMDGOALS))
+	@# One shell: an exit in a line of its own would end only that line.
+	@if [ -e $@ ]; then \
+		echo "Kernel already built as: $$(head -n1 $(KERNEL_PROFILE_RECORD) 2>/dev/null); kept"; \
+	else $(MAKE) --no-print-directory nonos-mk-kernel-default; fi
+
+# The default kernel itself, reached only through the rule above.
+.PHONY: nonos-mk-kernel-default
+nonos-mk-kernel-default: | $(SIGNING_KEY)
 	@echo "Building kernel (default = microkernel-core)..."
 	@NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
 		$(CARGO) build $(KERNEL_BUILD_FLAGS)
+	@printf '%s\n' 'microkernel-core (default)' 'microkernel-core' > $(KERNEL_PROFILE_RECORD)
 
 nonos-mk-check: nonos-mk-check-deps nonos-mk-ensure-signing-key
 	@echo "cargo check (microkernel-core)..."
@@ -855,12 +949,23 @@ nonos-mk-check: nonos-mk-check-deps nonos-mk-ensure-signing-key
 
 # A note on aarch64-nonos.json, which cannot carry comments of its own: the cpu
 # stays "generic" so codegen targets ARMv8.0, and the feature bits only let the
-# assembler accept the mnemonics the kernel writes by hand: pointer authentication,
-# the speculation barriers, memory tagging (gcr_el1) and the v8.5 RNG (rndr). Named
-# one by one rather than as an architecture version, because +v8.5a would also let
-# LLVM emit v8.5 instructions into ordinary code and those fault on a Cortex-A72.
-# Every one of these is reached through a runtime ID register check, so a single
-# binary runs on a Pi and still uses tagging and PAC on an Apple M-series.
+# assembler accept the mnemonics the kernel writes by hand: the speculation
+# barriers, memory tagging (gcr_el1) and the v8.5 RNG (rndr). Named one by one
+# rather than as an architecture version, because +v8.5a would also let LLVM
+# emit v8.5 instructions into ordinary code and those fault on a Cortex-A72.
+# +pauth is left out for that reason: with it, pac-ret returns through RETAA,
+# which a Cortex-A72 does not have, instead of AUTIASP and RET, which it runs
+# as hints. The key registers are written by encoding, and the one function
+# that signs by hand turns the extension on for its own block. Branch
+# protection itself is a rustflag (.cargo/config.toml), and the ELF check
+# fails an image without it or with a combined PAuth instruction. Every
+# feature is reached through a runtime ID register check, so one binary runs
+# on a Pi and still signs return addresses on an Apple M-series.
+# The relocation model is "pie" and the link a static PIE: the image carries
+# .rela.dyn and _start applies it (src/arch/aarch64/boot/relocate), so it runs
+# at any 2 MiB aligned base a loader picks, not only at the 0x4008_0000 it is
+# linked at. The ELF is therefore ET_DYN; the Image made from it is unchanged
+# in form.
 #
 # Build the aarch64 kernel.
 #
@@ -872,7 +977,7 @@ nonos-mk-check: nonos-mk-check-deps nonos-mk-ensure-signing-key
 # Each aarch64 recipe names the aarch64 user target. This makefile exports
 # x86_64-nonos-user for the whole userland pipeline, and build.rs refuses to
 # embed capsules built for another architecture than the kernel's.
-.PHONY: nonos-mk-arm nonos-mk-arm-trap-sp0 nonos-mk-arm-trap-kernel-abort nonos-mk-arm-bench nonos-mk-bench-micro nonos-mk-arm-run nonos-mk-arm-gui nonos-mk-arm-gui-capsules nonos-mk-arm-gui-run
+.PHONY: nonos-mk-arm nonos-mk-arm-image nonos-mk-arm-run-image nonos-mk-arm-trap-sp0 nonos-mk-arm-trap-kernel-abort nonos-mk-arm-bench nonos-mk-bench-micro nonos-mk-arm-run nonos-mk-arm-gui nonos-mk-arm-gui-capsules nonos-mk-arm-gui-run
 nonos-mk-arm: | $(SIGNING_KEY)
 	@echo "Building kernel (aarch64, microkernel-core + nonos-arch-preview)..."
 	@NONOS_USER_TARGET=aarch64-nonos-user \
@@ -880,6 +985,17 @@ nonos-mk-arm: | $(SIGNING_KEY)
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
 		$(CARGO) build $(ARM_KERNEL_BUILD_FLAGS) \
 		--no-default-features --features microkernel-core$(_boot_comma)nonos-arch-preview
+
+# The same kernel as an arm64 Image, for loaders that hand over a device tree.
+# QEMU's -kernel passes one in x0 for an Image and none for an ELF, and the
+# header start.S puts first is what tells the two apart. objcopy keeps it: the
+# Image is the load segments from the link address on, BSS left to the kernel.
+LLVM_OBJCOPY ?= llvm-objcopy
+ARM_IMAGE := $(TARGET_DIR)/aarch64-nonos/release/nonos-kernel.img
+
+nonos-mk-arm-image: nonos-mk-arm
+	@$(LLVM_OBJCOPY) -O binary $(TARGET_DIR)/aarch64-nonos/release/nonos-kernel $(ARM_IMAGE)
+	@echo "Image: $(ARM_IMAGE)"
 
 # The same image with one deliberate exception compiled in, for the aarch64 boot
 # lane. Each stops at its exception by design, and scripts/check_aarch64_boot.py
@@ -904,9 +1020,9 @@ nonos-mk-arm-trap-kernel-abort: | $(SIGNING_KEY)
 
 # Boot the aarch64 kernel under QEMU. Every flag here is load bearing.
 #
-#   gic-version=3   virt defaults to a GICv2, and the kernel drives a v3. Without
-#                   this the redistributor is not there and the first access to it
-#                   aborts.
+#   gic-version=3   virt defaults to a GICv2. The kernel drives either, chosen
+#                   from the device tree or, booted as an ELF without one, from
+#                   the CPU's ID registers; v3 is what this lane checks.
 #   -cpu max        advertises the optional features, so the paths guarded by an
 #                   ID register check are the ones that actually run. It is the
 #                   closer proxy for a Neoverse or an M series part than a72 is,
@@ -914,9 +1030,10 @@ nonos-mk-arm-trap-kernel-abort: | $(SIGNING_KEY)
 #   virtio-rng-pci  the RNG refuses to seed from nothing, so without an entropy
 #                   source the boot stops at init_rng and says so.
 #
-# QEMU passes no device tree when it boots an ELF, so x0 arrives as zero and the
-# board facts come from the defaults in BootInfo. That path is what this target
-# exercises; a device tree boot needs an Image-format target instead.
+# Every run boots the arm64 Image, as real loaders do, with QEMU's device tree
+# in x0. The kernel is a static PIE that relocates itself, so its ELF is ET_DYN,
+# which not every QEMU's ELF loader takes; the Image is the boot protocol's own
+# form and the one a Pi's firmware and U-Boot load.
 ARM_QEMU_FLAGS := -M virt,gic-version=3 -cpu max -m 512 -nographic \
 		-serial mon:stdio -device virtio-rng-pci
 
@@ -938,10 +1055,12 @@ nonos-mk-arm-bench: nonos-mk-ensure-signing-key
 nonos-mk-bench-micro: nonos-mk-check-deps nonos-mk-ensure-signing-key
 	$(call nonos_kernel_build,microkernel-core + nonos-bench-micro,microkernel-core$(_boot_comma)nonos-bench-micro)
 
-nonos-mk-arm-run: nonos-mk-arm
-	@echo "Booting aarch64 kernel under QEMU (ctrl-a x to quit)..."
-	@qemu-system-aarch64 $(ARM_QEMU_FLAGS) \
-		-kernel $(TARGET_DIR)/aarch64-nonos/release/nonos-kernel
+nonos-mk-arm-run: nonos-mk-arm-image
+	@echo "Booting aarch64 Image under QEMU with its device tree (ctrl-a x to quit)..."
+	@qemu-system-aarch64 $(ARM_QEMU_FLAGS) -kernel $(ARM_IMAGE)
+
+# The name earlier lanes used for the Image boot, which is now every boot.
+nonos-mk-arm-run-image: nonos-mk-arm-run
 
 # The desktop needs a framebuffer, so this swaps -nographic for a virtio-gpu and
 # keeps the serial log on the terminal. virt has no VGA to fall back on: without
@@ -952,9 +1071,9 @@ ARM_GUI_QEMU_FLAGS := -M virt,gic-version=3 -cpu max -m 2048 \
 		-serial mon:stdio
 
 nonos-mk-arm-gui-run: nonos-mk-arm-gui
+	@$(LLVM_OBJCOPY) -O binary $(TARGET_DIR)/aarch64-nonos/release/nonos-kernel $(ARM_IMAGE)
 	@echo "Booting aarch64 desktop under QEMU..."
-	@qemu-system-aarch64 $(ARM_GUI_QEMU_FLAGS) \
-		-kernel $(TARGET_DIR)/aarch64-nonos/release/nonos-kernel
+	@qemu-system-aarch64 $(ARM_GUI_QEMU_FLAGS) -kernel $(ARM_IMAGE)
 
 nonos-mk-core: nonos-mk-check-deps nonos-mk-ensure-signing-key
 	$(call nonos_kernel_build,microkernel-core,microkernel-core)
@@ -1009,7 +1128,7 @@ nonos-mk-run-from-config: $(QEMU_BLK_IMG) $(QEMU_OVMF_VARS_RW)
 	@test -f $(ESP_DIR)/EFI/nonos/kernel.bin || { echo "no image; run 'make from-config' first"; exit 1; }
 	@mkdir -p $(dir $(QEMU_SERIAL_LOG))
 	@echo "Booting the from-config image in QEMU (serial log: $(QEMU_SERIAL_LOG))..."
-	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp 1 -machine q35 \
+	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp $(QEMU_SMP) -machine q35 \
 		-drive "format=raw,file=fat:rw:$(ESP_DIR)" \
 		-drive if=pflash,format=raw,readonly=on,file="$(OVMF)" \
 		$(QEMU_BLK) $(QEMU_GPU) $(QEMU_NET) $(QEMU_USB) $(QEMU_RNG) \
@@ -1084,14 +1203,15 @@ nonos-mk-audio-player-smoketest-test: $(proof-io_ARTIFACTS) \
 
 # nonos-mk-desktop-gui-prod: the QEMU-bootable profile. This is NOT just a lighter
 # cut of zerostate; it deliberately excludes the real-hardware driver capsules
-# (iwlwifi, rtl8821ce, rtl8169, e1000, rtl8139, ahci, hda, nvme, usb-msc, i2c)
+# (iwlwifi, rtl8821ce, rtl8822ce, rtl8852be, rtl8169, e1000, rtl8139, ahci, hda, nvme, usb-msc, i2c)
 # that have no counterpart under QEMU and block on spawn when their hardware is
 # absent. The runtime, debug, and benchmark boot targets use this so a QEMU boot
 # reaches the ready marker. The full hardware image is nonos-mk-zerostate, which
 # is what ships and what the ISO carries; do not fold this into it.
-# The capsules that link against the std platform layer. That layer issues
-# syscalls with raw x86_64 registers, so these do not cross-compile to aarch64
-# yet and are kept separate from the base set.
+# The capsules that link against the std platform layer, kept separate from
+# the base set. The layer reaches the kernel through its pal trap, with each
+# architecture's registers (toolchain/nonos-std/sys/pal/nonos/trap.rs), so they
+# build for every user target; the arm desktop does not carry them yet.
 # tokio-smoke is deliberately absent. It is the async runtime gate: a timer
 # raced against an idle accept, forever, to prove the mio waker self-wakes.
 # That is a test, and in the desktop image it held a steady share of a core for
@@ -1100,7 +1220,6 @@ nonos-mk-audio-player-smoketest-test: $(proof-io_ARTIFACTS) \
 DESKTOP_STD_TOOL_ARTIFACTS := $(std-proof_ARTIFACTS) $(ripgrep_ARTIFACTS) \
 		$(install-cli_ARTIFACTS) \
 		$(sd_ARTIFACTS) \
-		$(flacprobe_ARTIFACTS) \
 		$(csview_ARTIFACTS) \
 		$(huniq_ARTIFACTS) \
 		$(tokei_ARTIFACTS) \
@@ -1118,7 +1237,7 @@ DESKTOP_BASE_SLUGS := proof-io ramfs keyring entropy crypto vfs \
 		driver-virtio-net driver-ps2-input driver-xhci driver-usb-hid driver-usb-msc \
 		net-core net-sockets net-nym net-anon socks5 policy wallpaper_catalog \
 		installer input-router compositor wm desktop-shell image-codec \
-		clipboard login wallpaper toolkit about install install-cli model-fetch linux boot-splash \
+		clipboard user-files login wallpaper toolkit about install install-cli model-fetch linux boot-splash \
 		calculator market app_store setup-wizard \
 		browser wallet-nonos terminal file-manager text-editor \
 		settings process-manager attest power prove \
@@ -1212,6 +1331,8 @@ nonos-mk-arm-gui: nonos-mk-check-deps nonos-mk-ensure-signing-key
 # real-hardware drivers, for booting under QEMU.
 nonos-mk-zerostate: nonos-mk-all-capsules-attested \
 		$(driver-iwlwifi_ARTIFACTS) $(driver-rtl8821ce_ARTIFACTS) \
+		$(driver-rtl8822ce_ARTIFACTS) \
+		$(driver-rtl8852be_ARTIFACTS) \
 		nonos-mk-verify-desktop-gui-capsules \
 		nonos-mk-check-deps nonos-mk-ensure-signing-key
 	$(call nonos_kernel_build,zerostate: microkernel-full-gui + nonos-smp,microkernel-full-gui$(_boot_comma)nonos-smp)
@@ -1314,6 +1435,12 @@ nonos-mk-esp: \
 	@$(MAKE) --no-print-directory $(BOOTLOADER_DIR)/target/x86_64-unknown-uefi/release/nonos_boot.efi
 	@$(MAKE) --no-print-directory nonos-mk-bootloader-attest
 	@$(MAKE) --no-print-directory $(TARGET_DIR)/kernel_attested.bin
+	@profile="$$(sed -n 1p $(KERNEL_PROFILE_RECORD) 2>/dev/null)"; \
+	features="$$(sed -n 2p $(KERNEL_PROFILE_RECORD) 2>/dev/null)"; \
+	echo "Packing the kernel built as: $${profile:-no record of its build}"; \
+	if [ "$$features" = "microkernel-core" ]; then \
+		echo "WARNING: this kernel starts no capsules; for a desktop: make nonos-mk-desktop-gui-prod nonos-mk-esp"; \
+	fi
 	@echo "Packaging EFI System Partition..."
 	@mkdir -p $(ESP_DIR)/EFI/Boot $(ESP_DIR)/EFI/nonos
 	@cp $(BOOTLOADER_DIR)/target/x86_64-unknown-uefi/release/nonos_boot.efi $(ESP_DIR)/EFI/Boot/BOOTX64.EFI
@@ -1323,6 +1450,11 @@ nonos-mk-esp: \
 	@cp $(TARGET_DIR)/boot_root.approval $(ESP_DIR)/EFI/nonos/boot_root.approval
 	@printf "timeout=0\ndefault=nonos\n" > $(ESP_DIR)/EFI/nonos/boot.cfg
 	@echo 'fs0:\EFI\Boot\BOOTX64.EFI' > $(ESP_DIR)/startup.nsh
+	@# The firmware package (MediaTek MT7921/MT7922): pinned files beside the
+	@# image, never inside it; the loader reads them at boot. Without them the
+	@# medium is still packed and mt7921e reports the package missing.
+	@$(if $(filter 0,$(NONOS_FIRMWARE_PACKAGE)),true,$(NONOS_PYTHON) scripts/firmware_package.py \
+		--esp $(ESP_DIR) $(NONOS_FIRMWARE_FROM) --optional)
 	@# The ELF just linked is a byte prefix of what was staged, or the pack
 	@# chain raced the link and this ESP boots an older kernel. Checked here
 	@# rather than in each boot target, so nothing that consumes an ESP can
@@ -1334,7 +1466,7 @@ nonos-mk-esp: \
 
 # The record the kernel checks the loader against, for this build's bootloader
 # root. Without it every image halts at "The bootloader could not be checked".
-# ek's signed record is used when it names this root, and refused when it
+# the signed record is used when it names this root, and refused when it
 # names another; with no record, the scratch policy key signs one, at the
 # rollback index the loader raises the TPM floor to.
 .PHONY: nonos-mk-boot-root-record
@@ -1343,7 +1475,7 @@ nonos-mk-boot-root-record:
 	@if [ -f "$(BOOT_ROOT_APPROVAL)" ]; then \
 		[ "$$(od -An -v -tx1 -N32 "$(BOOT_ROOT_APPROVAL)")" = \
 		  "$$(od -An -v -tx1 -N32 "$(BOOTLOADER_ATTEST_ROOT_BIN)")" ] || { \
-			echo "$(BOOT_ROOT_APPROVAL) names another bootloader root; ek signs one for this build"; \
+			echo "$(BOOT_ROOT_APPROVAL) names another bootloader root; a maintainer signs one for this build"; \
 			exit 1; }; \
 		cp "$(BOOT_ROOT_APPROVAL)" $(TARGET_DIR)/boot_root.approval; \
 		echo "boot-root record: the signed release record"; \
@@ -1353,7 +1485,7 @@ nonos-mk-boot-root-record:
 			--out $(TARGET_DIR)/boot_root.approval >/dev/null; \
 		echo "boot-root record: SCRATCH, signed by $(DEVICE_POLICY_KEY), epoch $(NONOS_ROLLBACK_INDEX)"; \
 	else \
-		echo "no boot-root record: commit ek's $(BOOT_ROOT_APPROVAL), or make a scratch"; \
+		echo "no boot-root record: commit the signed $(BOOT_ROOT_APPROVAL), or make a scratch"; \
 		echo "policy key at $(DEVICE_POLICY_KEY) (nonos-ci/scratch-trust-bootstrap.sh)"; \
 		exit 1; \
 	fi
@@ -1368,6 +1500,11 @@ nonos-mk-boot-root-record:
 # session runs its Linux tree and apps from the stick and keeps its state
 # there. mk/40-run.mk adds the store's contents as prerequisites.
 USB_ESP_MIB := 128
+# Where the firmware package comes from: a linux-firmware tree named by
+# NONOS_FIRMWARE_SOURCE, or the pinned commit fetched once into target/.
+# NONOS_FIRMWARE_PACKAGE=0 packs a medium without it.
+NONOS_FIRMWARE_PACKAGE ?= 1
+NONOS_FIRMWARE_FROM = $(if $(NONOS_FIRMWARE_SOURCE),--source $(NONOS_FIRMWARE_SOURCE),--fetch $(TARGET_DIR)/firmware/linux-firmware)
 nonos-mk-usb-img: nonos-mk-esp
 	@echo "Building GPT/FAT32 USB image $(USB_IMG) ($(USB_IMG_MB) MiB)..."
 	@dd if=/dev/zero of=$(USB_IMG) bs=1048576 count=$(USB_IMG_MB) status=none 2>/dev/null \

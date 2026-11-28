@@ -29,12 +29,16 @@ impl Context {
             self.hover = None;
         }
         self.grabs.release(pid);
+        self.idle.forget(pid);
         self.key_targets.forget_pid(pid);
         if self.shell_pid == pid {
             self.shell_pid = 0;
         }
         if self.last_focus_pid == pid {
             self.last_focus_pid = 0;
+        }
+        if self.last_input == pid {
+            self.last_input = 0;
         }
     }
 }

@@ -18,17 +18,13 @@ use super::family::HardwareFamily::{self, *};
 
 pub fn missing_path(family: HardwareFamily) -> Option<&'static str> {
     Some(match family {
-        NetworkIwlwifi => "firmware start, scan, association, RX/TX data path",
-        AudioHda => "stream DMA ring, playback path",
-        InputI2cHid => "HID-over-I2C input report path",
-        SerialI2c => "I2C transfer engine",
-        DisplayNativeIntel | DisplayNativeAmd | DisplayNativeNvidia => {
-            "native modeset and scanout driver"
+        NetworkRealtekWifi => {
+            "no driver for this Realtek Wi-Fi part (RTL8852AE, RTL8852CE and kin)"
         }
-        UsbEhci => "EHCI host controller driver",
-        UsbOhci => "OHCI host controller driver",
-        UsbUhci => "UHCI host controller driver",
-        SerialSpi => "SPI controller driver",
+        DisplayNativeAmd | DisplayNativeNvidia => {
+            "native display driver: firmware framebuffer only"
+        }
+        StorageVmd => "no driver of its own: the kernel brings up the drives behind it",
         _ => return None,
     })
 }

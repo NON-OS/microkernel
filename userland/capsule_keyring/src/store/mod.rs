@@ -19,8 +19,11 @@ mod delete;
 mod ended;
 mod eth_secret;
 mod eth_valid;
+mod insert;
+mod list;
 mod lock;
 mod metadata;
+mod named;
 mod retrieve;
 mod shield_seed;
 mod state;
@@ -31,4 +34,4 @@ mod wipe;
 
 pub use eth_valid::eth_secret_valid;
 pub use shield_seed::{Words, MAX_WORDS as SHIELD_MAX_WORDS};
-pub use types::{KeyMetadata, KeyType, Store, StoreError};
+pub use types::{KeyMetadata, KeyType, Store, StoreError, MAX_KEYS, MAX_KEYS_PER_OWNER};

@@ -14,14 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host proofs for net.core: the request decode any client can reach, DNS
-//! lookups, autojoin, the link and lease watches, and TCP liveness. The
-//! `#[path]` includes pull in the real source by the `crate::` paths it uses.
+//! Host proofs for net.core, run on its shipped source through `#[path]`.
+
+// The listener table and its step name `alloc::vec::Vec`, as in net.core.
+extern crate alloc;
 
 // The wire's errnos, magics and ops, which the decode names.
 #[path = "../../capsule_net_core/src/protocol/mod.rs"]
 pub mod protocol;
 
+// The receive-batch exchange with a NIC driver, and what the probe means.
+pub mod device;
 // The header decode, the refusal and the reply; not the handlers or loop.
 pub mod server;
 
@@ -49,18 +52,23 @@ pub mod lease_wait;
 #[path = "../../capsule_net_core/src/iface/link_watch.rs"]
 pub mod link_watch;
 
+// What net.core says when DHCP reports no lease, and the handler that says it.
+#[path = "../../capsule_net_core/src/iface/dhcp/deconfigured_line.rs"]
+pub mod deconfigured_line;
+#[cfg(test)]
+mod deconfigured_line_tests;
+
 // How long a TCP connection may go unanswered before it is given up.
 #[path = "../../capsule_net_core/src/server/handlers/tcp/connect/liveness.rs"]
 pub mod tcp_liveness;
 
+// Whether a driver serves receive batches, and how a batch is read.
+pub mod batch;
+
 #[cfg(test)]
 mod autojoin_tests;
-#[cfg(test)]
-mod dns_errno_tests;
-#[cfg(test)]
-mod dns_pending_tests;
-#[cfg(test)]
-mod dns_verdict_tests;
+pub mod dns;
+pub mod ip;
 #[cfg(test)]
 mod lease_wait_tests;
 #[cfg(test)]
@@ -68,8 +76,5 @@ mod link_watch_tests;
 #[cfg(test)]
 mod refusal_tests;
 #[cfg(test)]
-mod tcp_link;
-#[cfg(test)]
-mod tcp_liveness_tests;
-#[cfg(test)]
-mod tcp_pair;
+mod tcp;
+pub mod dhcp;

@@ -1,6 +1,6 @@
 # Widgets
 
-What a [widget](../../overview/glossary.md#widget) is, how an app draws one and feeds it input, and how the host proofs hold every widget to the same rules. The widgets themselves are listed in [Widget list](widget-list.md).
+What a [widget](../../overview/glossary-stark-proof.md#widget) is, how an app draws one and feeds it input, and how the host proofs hold every widget to the same rules. The widgets themselves are listed in [Widget list](widget-list.md).
 
 ## Where they live
 

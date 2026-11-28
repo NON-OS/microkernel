@@ -23,15 +23,15 @@ use nonos_toolkit::widgets::Tone;
 
 use crate::pm::format::u32_decimal;
 
-use super::super::bars;
 use super::super::metrics::card_metrics;
+use super::super::{bars, chrome::Rect};
 
 /// The meter at the card's foot: `n` of `d`, tinted.
 pub(super) fn meter(fb: &mut PaintBuffer, at: (u32, u32, u32), band: u32, n: u64, d: u64, t: Tone) {
     let c = card_metrics();
     let bar_y = (at.1 + c.card_h).saturating_sub(c.card_pad + c.bar_h).max(band);
     let w = at.2.saturating_sub(c.card_pad * 2);
-    bars::hbar(fb, at.0 + c.card_pad, bar_y, w, c.bar_h, n, d, t);
+    bars::hbar(fb, &Rect { x: at.0 + c.card_pad, y: bar_y, w, h: c.bar_h }, n, d, t);
 }
 
 pub(super) fn load_tint(pct: u32) -> Tone {

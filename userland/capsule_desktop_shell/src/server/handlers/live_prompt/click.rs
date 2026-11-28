@@ -15,7 +15,7 @@ const INSTALLER: &[u8] = b"app.install";
 /// Install NONOS opens the installer; Not now, Esc or a press outside the
 /// panel puts the offer away for this session.
 pub fn answer(ctx: &mut Context, choice: Choice) {
-    ctx.live_prompt = LivePrompt::Done;
+    ctx.pending.live_prompt = LivePrompt::Done;
     ctx.dialog_focus.reset();
     if choice == Choice::Act {
         crate::apps_off::open(ctx, INSTALLER);

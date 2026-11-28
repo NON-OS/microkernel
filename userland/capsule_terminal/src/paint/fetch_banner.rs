@@ -14,14 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The NONOS block banner, the same art the build prints. The mono face the
-//! toolkit loads is NotoSansMono, and it carries every codepoint the art uses:
-//! the full block at U+2588 and the double box-drawing run from U+2550 to
-//! U+255D. Checked rather than assumed, because a missing glyph here does not
-//! fail, it draws a row of tofu boxes across the first thing anyone sees.
+//! The NONOS block banner, the art the build prints, drawn from its full
+//! blocks as rectangles: no glyph, so nothing can come out as tofu or smear.
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::theme::derive::{mix, opaque};
 
 use crate::term::theme::types::Theme;
 
@@ -34,24 +32,39 @@ pub(crate) const BANNER: [&str; 6] = [
     "╚═╝  ╚═══╝ ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝ ╚══════╝",
 ];
 
-const BANNER_PX: f32 = 13.0;
-const BANNER_ROW: u32 = 15;
+const CELL_W: u32 = 8; // one block of the art, in logical pixels
+const CELL_H: u32 = 15;
+const DEPTH: u32 = 3; // how far the side falls back, down and to the right
+/// What the face is lit towards and the side falls back towards.
+const WHITE: u32 = u32::MAX;
+const BLACK: u32 = 0;
 
-// Draw the banner at (x, y), inside `right`. Returns the y just below it, or
-// `y` unchanged when the art is too wide for the space and is omitted.
+// Draw the banner at (x, y), inside `right`, as the emblem is drawn: the face
+// lit from above, the side in shadow in place of the art's box strokes.
+// Returns the y below it, or `y` unchanged when too wide and left out.
 pub fn draw_banner(fb: &mut PaintBuffer, x: i32, y: i32, right: i32, t: &Theme) -> i32 {
-    let (px, row) = (scale().font(BANNER_PX), scale().px(BANNER_ROW) as i32);
-    let mut w = 0;
-    for line in BANNER {
-        w = w.max(fb.measure_ttf_mono(line, px));
-    }
-    if x + w > right {
+    let s = scale();
+    let (cw, ch_h, depth) = (s.px(CELL_W), s.px(CELL_H), s.px(DEPTH));
+    let cols = BANNER.iter().map(|l| l.chars().count()).max().unwrap_or(0) as i32;
+    if x + cols * cw as i32 + depth as i32 > right || x < 0 || y < 0 {
         return y;
     }
-    let mut yy = y;
-    for line in BANNER {
-        let _ = fb.text_ttf_mono(x, yy, line, t.accent, px);
-        yy += row;
+    let side = opaque(mix(t.accent, BLACK, 150));
+    for pass in 0..2 {
+        for (r, line) in BANNER.iter().enumerate() {
+            let top = opaque(mix(t.accent, WHITE, 90 - r as u8 * 18));
+            for (c, ch) in line.chars().enumerate() {
+                if ch != '\u{2588}' {
+                    continue;
+                }
+                let (cx, cy) = (x as u32 + c as u32 * cw, y as u32 + r as u32 * ch_h);
+                if pass == 0 {
+                    fb.fill_rect(cx + depth, cy + depth, cw, ch_h, side);
+                } else {
+                    fb.fill_rect(cx, cy, cw, ch_h, top);
+                }
+            }
+        }
     }
-    yy
+    y + (BANNER.len() as u32 * ch_h + depth) as i32
 }

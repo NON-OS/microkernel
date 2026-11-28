@@ -17,12 +17,14 @@
 use alloc::{boxed::Box, vec::Vec};
 
 use nonos_boot::handoff::types::{
-    InstallHandoff, Module, BOOT_MEDIA_LEN, MODULE_KIND_BOOT_MEDIA, MODULE_KIND_DISK_MIRROR,
-    MODULE_KIND_KERNEL_IMAGE, MODULE_KIND_LOADER_IMAGE, MODULE_KIND_STORE,
+    BootMedia, InstallHandoff, Module, BOOT_MEDIA_LEN, BOOT_MEDIA_USB, MODULE_KIND_BOOT_MEDIA,
+    MODULE_KIND_KERNEL_IMAGE, MODULE_KIND_LOADER_IMAGE,
 };
-use nonos_boot::loader::file::{boot_partition, disk_mirror, load_file_from_esp, store_copy};
+use nonos_boot::loader::file::{boot_device, boot_partition, load_file_from_esp, BootDevice};
 use nonos_boot::menu::BootIntent;
 use uefi::prelude::*;
+
+use super::boot_disk::boot_disk;
 
 pub fn install_source(
     st: &SystemTable<Boot>,
@@ -30,44 +32,35 @@ pub fn install_source(
     intent: BootIntent,
     evidence: [Module; 3],
 ) -> InstallHandoff {
-    let loader = match load_file_from_esp(st, uefi::cstr16!("\\EFI\\BOOT\\BOOTX64.EFI")) {
-        Ok(bytes) => region(Vec::leak(bytes), MODULE_KIND_LOADER_IMAGE),
-        Err(_) => Module::default(),
-    };
+    let loader = load_file_from_esp(st, super::loader_path::LOADER_PATH)
+        .map_or(Module::default(), |b| region(Vec::leak(b), MODULE_KIND_LOADER_IMAGE));
     let (store, mirror) = boot_disk(st);
     InstallHandoff {
         source: [loader, region(kernel_data, MODULE_KIND_KERNEL_IMAGE), boot_media(st)],
         evidence,
         store,
         mirror,
+        firmware: super::firmware_package::firmware_package(st),
         requested: intent == BootIntent::Install,
         profile: 0,
     }
 }
 
 fn boot_media(st: &SystemTable<Boot>) -> Module {
-    match boot_partition(st.boot_services()) {
+    let bs = st.boot_services();
+    let usb = boot_device(bs) == BootDevice::UsbStick;
+    match boot_partition(bs).or_else(|| usb.then(BootMedia::default)) {
         Some(record) => Module {
-            base: Box::leak(Box::new(record)) as *const _ as u64,
+            base: Box::leak(Box::new(BootMedia {
+                flags: if usb { BOOT_MEDIA_USB } else { 0 },
+                ..record
+            })) as *const _ as u64,
             size: BOOT_MEDIA_LEN as u64,
             kind: MODULE_KIND_BOOT_MEDIA,
             reserved: 0,
         },
         None => Module::default(),
     }
-}
-
-fn boot_disk(st: &SystemTable<Boot>) -> (Module, Module) {
-    let bs = st.boot_services();
-    let Some(((base, size), disk)) = store_copy(bs) else {
-        return (Module::default(), Module::default());
-    };
-    let store = Module { base, size, kind: MODULE_KIND_STORE, reserved: 0 };
-    let mirror = match disk_mirror(bs, disk) {
-        Some((base, size)) => Module { base, size, kind: MODULE_KIND_DISK_MIRROR, reserved: 0 },
-        None => Module::default(),
-    };
-    (store, mirror)
 }
 
 fn region(bytes: &[u8], kind: u32) -> Module {

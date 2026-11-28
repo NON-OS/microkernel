@@ -16,9 +16,8 @@
 
 //! A whole line, assembled before the port is touched.
 //!
-//! `print`, `print_dec` and `print_hex` each take the serial lock for the
-//! duration of that call, so a line built from several of them is several
-//! critical sections with gaps between. On one CPU nothing can run in the
+//! `print` takes the serial lock for the duration of one call, so a line
+//! printed a piece at a time is several critical sections with gaps between. On one CPU nothing can run in the
 //! gaps. On four, two CPUs' lines interleave character by character:
 //!
 //!   [SMP-PROOF] cpu_count=[APIC] Setting up timer at 1100 UP
@@ -32,12 +31,12 @@
 //! inside the held region would take it again. So the line is built in a
 //! caller-owned buffer and handed to the port in one call.
 
-use super::print::println;
+use super::print::line;
 
 /// Bytes a single diagnostic line may carry. Longer lines are truncated
 /// rather than split, because half a line that looks whole is what this
 /// module exists to prevent.
-const LINE_MAX: usize = 192;
+const LINE_MAX: usize = 256;
 
 pub struct Line {
     buf: [u8; LINE_MAX],
@@ -97,17 +96,42 @@ impl Line {
         self
     }
 
+    /// As `hex`, in lower case, for the lines that have always printed so.
+    pub fn hex_lower(&mut self, val: u64) -> &mut Self {
+        const HEX: &[u8] = b"0123456789abcdef";
+        self.str(b"0x");
+        for i in (0..16).rev() {
+            self.push(HEX[((val >> (i * 4)) & 0xF) as usize]);
+        }
+        self
+    }
+
+    /// Emit text that may carry its own final newline, as `format_args!`
+    /// text does: that one newline is the line's end, not a blank line.
+    pub fn end_text(&mut self) {
+        while self.len > 0 && matches!(self.buf[self.len - 1], b'\n' | b'\r') {
+            self.len -= 1;
+        }
+        self.end();
+    }
+
     /// Emit the line, one lock acquisition, one newline.
     pub fn end(&self) {
-        println(&self.buf[..self.len]);
+        line(&self.buf[..self.len]);
     }
 }
 
-#[cfg(target_arch = "aarch64")]
 impl Line {
     /// Emit the line from a path that will never return, without waiting on a
     /// lock that may never be released. See `core::write_fatal_line`.
     pub fn end_fatal(&self) {
         super::core::write_fatal_line(&self.buf[..self.len]);
+    }
+}
+
+impl core::fmt::Write for Line {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        self.str(s.as_bytes());
+        Ok(())
     }
 }

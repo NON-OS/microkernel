@@ -23,12 +23,25 @@ path = "src/main.rs"
 # (echo, vfs round trip, pipe, statement gating) and emit graded
 # [TERMINAL-TEST] serial markers for the boot harness.
 nonos-autorun-selftest = []
+# A headless AgentProof run (src/term/terminal/agentproof): reads the job the
+# image holds, runs it, copies the screen to serial and exits. Only a Gauntlet
+# image turns it on, in its own copy of the tree; scripts/check_copy_only_features.py
+# fails any committed build that names it.
+agentproof-headless = []
+# What only terminal_line_proofs reads (the route tables' name lists, the
+# last box report's policy); never on in the capsule.
+line-proofs = []
 
 [dependencies]
+# The shell command LANGUAGE (parse, expand, statement/redirect grammar, route
+# tables, pipe filters, the ShellOut sink), shared with a headless nsh session
+# so both run the same shell. The capsule keeps the GUI pieces and the builtins.
+nonos_shell = { path = "../nonos_shell" }
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_app_skeleton = { path = "../app_skeleton" }
 nonos_inflate = { path = "../inflate" }
 nonos_base64 = { path = "../base64" }
+nonos_hash = { path = "../nonos_hash" }
 nonos_bench_core = { path = "../../nonos-bench" }
 nonos_git = { path = "../nonos_git" }
 nonos_http = { path = "../nonos_http" }
@@ -36,6 +49,8 @@ nonos_policy_proto = { path = "../policy_proto" }
 # Whether this boot is live, for which Qwen tier runs by default.
 nonos_policy_client = { path = "../policy_client" }
 nonos_market_proto = { path = "../market_proto" }
+# The chain INSTALL_READY reads a sold listing's bond on (v1.4.23).
+nonos_nox_config = { path = "../nonos_nox_config" }
 nonos_socket = { path = "../nonos_socket" }
 nonos_tls = { path = "../nonos_tls" }
 nonos_toolkit = { path = "../toolkit", default-features = false }

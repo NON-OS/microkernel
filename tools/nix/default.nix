@@ -19,7 +19,13 @@ let
     linuxUserland = userland.all;
     busybox = userland.busybox;
     packageMirror = config.file.linux_packages or "";
+    debMirror = config.file.linux_debian or "";
   };
+  # The release set: every catalogue capsule except the development-only ones.
+  # nsh.front takes its host identity from files that are never committed, so a
+  # release build cannot compile it, and the seal never enrols a dev_only one.
+  releaseCapsules = lib.filterAttrs (n: _: !(devOnlySlugs ? ${n})) capsules.bySlug;
+  devOnlySlugs = lib.listToAttrs (map (e: lib.nameValuePair e.slug true) (builtins.filter (e: e.dev_only) capsules.catalogue));
   image = import ./image.nix { inherit pkgs lib pins rustBuild src capsules self; };
   config = import ./config.nix { inherit lib; root = src.root; };
 
@@ -31,7 +37,7 @@ let
     [ (k + "/Cargo.lock") (k + "/nonos-bootloader/Cargo.lock") cargo.rustSrcLock ./locks/ripgrep-14.1.1.Cargo.lock ./locks/ripgrep-15.2.0.Cargo.lock ./locks/fd-find-10.5.0.Cargo.lock ]
     ++ map (e: k + "/${e.dir}/Cargo.lock") (builtins.filter (e: e.prebuilt == "") capsules.catalogue)
     ++ map (t: k + "/userland/upstream-src/${t}/Cargo.lock") [ "sd-1.0.0" "tokio-smoke" "grex" "dotenv-linter" "pastel" "jsonxf" "tokei" "huniq" "csview" ]
-    ++ map (d: k + "/${d}/Cargo.lock") [ "toolchain/nonos-rt" "nonos-sign" "nonos-stark-enroll" "nonos-bootloader/tools/embed-trailer" "nonos-bootloader/tools/sign-kernel" "nonos-mk" "tools/nonos-pack" "nonos-verify" ];
+    ++ map (d: k + "/${d}/Cargo.lock") [ "toolchain/nonos-rt" "nonos-sign" "nonos-stark-enroll" "nonos-bootloader/tools/embed-trailer" "nonos-bootloader/tools/sign-kernel" "nonos-mk" "tools/nonos-pack" "nonos-verify" "nonos-proof-verify" "nonos-proof-verify/wasm" ];
 
   sbom = import ./sbom.nix { inherit pkgs lib pins userland lockFiles self; };
   artifacts = import ./artifacts.nix { inherit pkgs lib pins capsules userland image sbom; };
@@ -48,7 +54,7 @@ let
 
   shell = import ./shell.nix { inherit pkgs lib pins userland capsules; };
   checks = import ./checks.nix {
-    inherit pkgs lib pins cargo rustBuild src capsules config self starks;
+    inherit pkgs lib pins cargo rustBuild src capsules config image self starks periodic;
     busybox = userland.busybox;
   };
   apps = import ./apps.nix { inherit pkgs lib hostTools shell; };
@@ -65,7 +71,10 @@ in
 
     kernel = image.kernel configured;
     bootloader = image.bootloader configured;
-    capsules = pkgs.linkFarm "nonos-capsules" (lib.mapAttrsToList (n: v: { name = n; path = v; }) capsules.bySlug);
+    capsules = pkgs.linkFarm "nonos-capsules" (lib.mapAttrsToList (n: v: { name = n; path = v; }) releaseCapsules);
+    # The development images' set (capsules.nix, bySlugDev): what the seal
+    # builds for an image that is not a release, and refuses for one.
+    capsules-dev = pkgs.linkFarm "nonos-capsules-dev" (lib.mapAttrsToList (n: v: { name = n; path = v; }) capsules.bySlugDev);
     linux-userland = userland.all;
     busybox = userland.busybox;
     # The STARK verifier for a web page, nox_verify_wasm from NON-OS/STARKs at
@@ -82,6 +91,23 @@ in
         mkdir -p $out
         cp target/wasm32-unknown-unknown/release/nox_verify_wasm.wasm $out/verifier.wasm
         cp nox_verify_wasm/js/*.mjs $out/
+      '';
+    };
+    # The proof verifier's page: nonos-proof-verify compiled to wasm, beside
+    # the page that runs it. The module runs the host tool's own command line,
+    # so the page and `nonos-proof-verify` answer alike (web/smoke.mjs).
+    proof-verify-web = rustBuild {
+      name = "nonos-proof-verify-web";
+      src = src.crate "nonos-proof-verify/wasm" [ ];
+      lockFiles = [ (src.root + "/nonos-proof-verify/wasm/Cargo.lock") ];
+      rust = pins.rustShell;
+      cc = false;
+      script = ''
+        cd nonos-proof-verify/wasm
+        cargo build --frozen --release --target wasm32-unknown-unknown
+        mkdir -p $out
+        cp target/wasm32-unknown-unknown/release/nonos_proof_verify_wasm.wasm $out/
+        cp ../web/index.html ../web/app.js ../web/npv.mjs $out/
       '';
     };
     # The periodic cache nonos.shield embeds, built and checked by nox_bench

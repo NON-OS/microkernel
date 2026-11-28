@@ -19,7 +19,8 @@
 
 use super::items::{title, TITLE_COUNT};
 use super::menu::{at, items};
-use super::metrics::{inset, pad_x, title_w, title_x};
+use super::metrics::{inset, pad_x};
+use super::title_geom::{title_w, title_x};
 use crate::render::layout::menubar_height;
 use crate::render::menu_view::draw;
 use crate::render::palette;

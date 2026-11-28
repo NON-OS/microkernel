@@ -3,7 +3,7 @@ name: build-for-enrollment
 # The reproducible builder half of the enrollment ceremony. It builds the
 # complete verified capsule set with `nix build .#capsules`, the same build
 # every machine gets from the same commit, and publishes the ELFs with a
-# BLAKE3 manifest. It signs nothing and holds nothing: ek downloads the
+# BLAKE3 manifest. It signs nothing and holds nothing: a maintainer downloads the
 # artifact, verifies it, and enrolls it where the keys live
 # (tools/nonos-enroll --from, or nix run .#seal, which builds the same
 # bytes). What gets enrolled is exactly what anyone can rebuild and match.
@@ -54,7 +54,7 @@ jobs:
           wc -l < "${out}/BLAKE3SUMS" | tr -d ' ' > "${out}/COUNT"
           echo "capsules: $(cat ${out}/COUNT), commit $(cut -c1-9 ${out}/COMMIT)"
 
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: enrollment-build
           path: enrollment-build/

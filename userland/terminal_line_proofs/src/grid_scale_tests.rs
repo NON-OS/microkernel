@@ -71,7 +71,7 @@ fn the_banner_and_swatches_step_by_the_scale() {
         set_scale(q);
         let s = scale();
         let (end, px) = with_fb(1600, 400, |fb| draw_banner(fb, 0, 10, 1600, &DARK));
-        assert_eq!(end, 10 + BANNER.len() as i32 * s.px(15) as i32, "q={q}");
+        assert_eq!(end, 10 + (BANNER.len() as u32 * s.px(15) + s.px(3)) as i32, "q={q}");
         assert!(px.iter().any(|&p| p != 0));
         assert_eq!(with_fb(1600, 400, |fb| draw_banner(fb, 0, 10, 40, &DARK)).0, 10);
         let (_, px) = with_fb(200, 40, |fb| draw_palette(fb, 0, 0, &[1, 2, 3]));

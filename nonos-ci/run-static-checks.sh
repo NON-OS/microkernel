@@ -204,6 +204,10 @@ for capsule_dir in userland/capsule_driver_*; do
         driver_doc_fail=1
         continue
     fi
+    # A README over 75 lines is split into parts under the crate's docs/,
+    # linked from it; the contract is read across the README and its parts.
+    # A crate without docs/ reads its README alone, as before.
+    doc_text="$(cat "${readme}" "${capsule_dir}"/docs/*.md 2>/dev/null || true)"
     for section in \
         '## Role' \
         '## Microkernel contract' \
@@ -221,20 +225,20 @@ for capsule_dir in userland/capsule_driver_*; do
         '## Release checklist' \
         '## Explicit non-goals today' \
         '## Verification'; do
-        if ! grep -Fq "${section}" "${readme}"; then
+        if ! grep -Fq -- "${section}" <<<"${doc_text}"; then
             fail_with "${readme} missing required section: ${section}"
             driver_doc_fail=1
         fi
     done
-    if ! grep -Fq '```text' "${readme}"; then
+    if ! grep -Fq '```text' <<<"${doc_text}"; then
         fail_with "${readme} must include an ASCII architecture diagram"
         driver_doc_fail=1
     fi
-    if ! grep -Fq 'CAPSULE_REQUIRED_CAPS' "${readme}"; then
+    if ! grep -Fq 'CAPSULE_REQUIRED_CAPS' <<<"${doc_text}"; then
         fail_with "${readme} must name the manifest capability mask"
         driver_doc_fail=1
     fi
-    if ! grep -Eq 'Mk(DeviceList|DeviceClaim|MmioMap|PioGrant|DmaMap|IrqBind|IpcRecv)' "${readme}"; then
+    if ! grep -Eq 'Mk(DeviceList|DeviceClaim|MmioMap|PioGrant|DmaMap|IrqBind|IpcRecv)' <<<"${doc_text}"; then
         fail_with "${readme} must name the Mk/broker syscall contract"
         driver_doc_fail=1
     fi
@@ -471,6 +475,49 @@ fi
 tlb_local_callers="$( { grep -rn 'tlb::invalidate_page\|tlb::invalidate_all' src --include='*.rs' || true; } | { grep -v '^src/memory/paging/' || true; } | { grep -v '^src/arch/' || true; } | wc -l | tr -d '[:space:]')"
 run_baseline 'tlb::invalidate_* callers outside paging/arch' "${baselines_dir}/tlb-local-callers.txt" "${tlb_local_callers}"
 
+# aarch64: a number becomes a pointer only in src/arch/aarch64/mmu/pointer.rs,
+# which says whether it is RAM (the direct map, which no user root can take
+# away), a boot device window or a window the kernel mapped. The compiler
+# refuses the cast everywhere else under src/arch/aarch64
+# (`#![deny(fuzzy_provenance_casts)]` in its mod.rs, the lint enabled in
+# lib.rs). This holds the deny in place, refuses a module-wide allow and the
+# provenance APIs that would step around the lint, and counts the
+# statement-level exceptions, which only shrink.
+a64_ptr_file='src/arch/aarch64/mmu/pointer.rs'
+if grep -Fxq '#![deny(fuzzy_provenance_casts)]' src/arch/aarch64/mod.rs \
+    && grep -Fxq '#![feature(strict_provenance_lints)]' src/lib.rs; then
+    note ok "aarch64 denies integer-to-pointer casts outside ${a64_ptr_file}"
+else
+    fail_with "src/arch/aarch64/mod.rs must deny fuzzy_provenance_casts, and src/lib.rs enable strict_provenance_lints"
+fi
+a64_ptr_inner="$( { grep -rn '#!\[.*fuzzy_provenance_casts' src/arch/aarch64 --include='*.rs' || true; } | { grep -v "^src/arch/aarch64/mod.rs:\|^${a64_ptr_file}:" || true; } )"
+a64_ptr_apis="$( { grep -rnE 'with_exposed_provenance|from_exposed_addr|without_provenance|transmute.*\b(u64|usize)\b' src/arch/aarch64 --include='*.rs' || true; } | { grep -v "^${a64_ptr_file}:" || true; } )"
+if [ -n "${a64_ptr_inner}${a64_ptr_apis}" ]; then
+    fail_with "aarch64: an address made a pointer around ${a64_ptr_file}"
+    printf '%s\n' "${a64_ptr_inner}" "${a64_ptr_apis}" >&2
+else
+    note ok "no module-wide allow or provenance API steps around ${a64_ptr_file}"
+fi
+a64_ptr_count="$( { grep -rn 'allow(fuzzy_provenance_casts)' src/arch/aarch64 --include='*.rs' || true; } | { grep -v "^${a64_ptr_file}:" || true; } | wc -l | tr -d '[:space:]')"
+run_baseline 'aarch64 integer-to-pointer casts outside mmu/pointer.rs' "${baselines_dir}/aarch64-pointer-casts.txt" "${a64_ptr_count}"
+unset a64_ptr_file a64_ptr_inner a64_ptr_apis a64_ptr_count
+
+# aarch64: TPIDR_EL1 has one meaning, the address of this CPU's per-CPU block
+# (smp::percpu), which the vectors read the PAC keys out of at fixed offsets
+# (asm/percpu.h). It was once also a key-slot pointer, and the two writers
+# took turns. Only the per-CPU base setter may write it, and the powerdown
+# resume (asm/suspend.S) may put back the value it wrote, from this CPU's
+# own context slot and nothing else (userland/suspend_proofs). LOAD is that
+# file's restore macro, so it is looked for as well as a bare MSR.
+tpidr_writers="$( { grep -rniE '(msr|LOAD)[[:space:]]+tpidr_el1' src --include='*.rs' --include='*.S' --include='*.h' || true; } | { grep -v '^src/arch/percpu_base.rs:' || true; } | { grep -vE '^src/arch/aarch64/asm/suspend\.S:[0-9]+:[[:space:]]+LOAD[[:space:]]+tpidr_el1, CTX_TPIDR_EL1$' || true; } )"
+if [ -n "${tpidr_writers}" ]; then
+    fail_with "TPIDR_EL1 written outside src/arch/percpu_base.rs and the resume's one restore"
+    printf '%s\n' "${tpidr_writers}" >&2
+else
+    note ok "TPIDR_EL1 written only by the per-CPU base setter, and put back by the resume"
+fi
+unset tpidr_writers
+
 # Driver capsule isolation. The userland virtio-rng driver capsule
 # must reach hardware only through the broker. Pulling kernel
 # driver modules in (`crate::drivers::*`) would defeat the
@@ -534,18 +581,35 @@ else
 fi
 unset blk_dead_code
 
-# Setup-phase rollback. Every setup/* file that performs a broker
-# call past `claim` must also unwind every prior grant on a
-# failure path. The check below requires each of the three later
-# phases (mmio/irq/dma) to issue the broker release/unmap/unbind
-# calls for the prior phases — a missing rollback is caught
-# lexically.
-for needle in 'mk_device_release' 'mk_mmio_unmap|regs\.release' 'mk_irq_unbind' ; do
-    if ! grep -rqE "${needle}" userland/capsule_driver_virtio_blk/src/setup ; then
-        fail_with "capsule_driver_virtio_blk setup must roll back via ${needle} on failure"
+# Setup-phase rollback. A failed bring-up (setup/sequence.rs)
+# and a recovery (setup/quiesce.rs) each give every grant back through the
+# claim's release, which stops bus mastering before it frees any; each
+# transport's bring-up resets the device on failure and a recovery resets it
+# before the release; the driver unmaps no DMA itself, so no frame is freed
+# while the device can still reach it. (It used to unmap each phase's grants
+# in turn, the ring included, with the device still pointed at them.) Each
+# file is held on its own: one release left elsewhere does not excuse it.
+for blk_release in setup/sequence.rs setup/quiesce.rs ; do
+    if ! grep -q 'mk_device_release(' "userland/capsule_driver_virtio_blk/src/${blk_release}" ; then
+        fail_with "capsule_driver_virtio_blk ${blk_release} must give the device back via mk_device_release"
     fi
 done
-note ok "capsule_driver_virtio_blk setup phases roll back prior broker grants"
+for blk_phase in setup/legacy.rs setup/modern/run.rs setup/quiesce.rs ; do
+    if ! grep -qE '\.reset\(\)|reset_until\(' "userland/capsule_driver_virtio_blk/src/${blk_phase}" ; then
+        fail_with "capsule_driver_virtio_blk ${blk_phase} must reset the device before the claim goes"
+    fi
+done
+blk_q="userland/capsule_driver_virtio_blk/src/setup/quiesce.rs"
+blk_reset_at="$( { grep -n '\.reset()' "${blk_q}" || true; } | head -1 | cut -d: -f1)"
+blk_release_at="$( { grep -n 'mk_device_release(' "${blk_q}" || true; } | head -1 | cut -d: -f1)"
+if [ -n "${blk_reset_at}" ] && [ -n "${blk_release_at}" ] && [ "${blk_reset_at}" -gt "${blk_release_at}" ]; then
+    fail_with "capsule_driver_virtio_blk setup/quiesce.rs must reset the device before it gives it back"
+fi
+unset blk_q blk_reset_at blk_release_at
+if grep -rq 'mk_dma_unmap' userland/capsule_driver_virtio_blk/src ; then
+    fail_with "capsule_driver_virtio_blk must not unmap DMA itself; the release does, after a reset"
+fi
+note ok "capsule_driver_virtio_blk setup resets, then gives every grant back with the claim"
 
 # Endpoint string is the contract a kernel-side client opens
 # against. Marker line in `main.rs` and the comment in
@@ -615,18 +679,18 @@ done
 note ok "capsule_driver_virtio_gpu setup phases roll back prior broker grants"
 
 # Polled driver: the legacy pin is disabled in setup/pci.rs, no IRQ bind.
-if ! grep -q 'CAPSULE_REQUIRED_CAPS    := 0x1B9018' userland/capsule_driver_virtio_gpu/Capsule.mk ||
+if ! grep -q 'CAPSULE_REQUIRED_CAPS    := 0xB9018' userland/capsule_driver_virtio_gpu/Capsule.mk ||
    ! grep -q 'mk_device_claim' userland/capsule_driver_virtio_gpu/src/setup/claim.rs ||
    ! grep -rq 'mk_mmio_map' userland/capsule_driver_virtio_gpu/src/setup/mmio ||
    ! grep -qE '\| *MK_PCI_CMD_INTX_DISABLE' userland/capsule_driver_virtio_gpu/src/setup/pci.rs ||
    ! grep -q 'mk_dma_map' userland/capsule_driver_virtio_gpu/src/setup/dma.rs ||
-   ! grep -rq 'GPU_CFG_NUM_SCANOUTS' userland/capsule_driver_virtio_gpu/src/constants ||
-   ! grep -q 'OP_DISPLAY_INFO' userland/capsule_driver_virtio_gpu/src/protocol/ops.rs ||
+   ! grep -rq 'GPU_CFG_EVENTS_READ' userland/capsule_driver_virtio_gpu/src/constants ||
+   ! grep -q 'impl Display for Gpu' userland/capsule_driver_virtio_gpu/src/display/wire.rs ||
    ! grep -rq 'spawn_driver_virtio_gpu_capsule' src/userspace/init/ ||
    ! grep -q 'pub mod virtio_gpu_capsule' src/hardware/mod.rs; then
-    fail_with "capsule_driver_virtio_gpu must expose brokered device setup + display-info IPC"
+    fail_with "capsule_driver_virtio_gpu must expose brokered device setup + the display wire"
 else
-    note ok "capsule_driver_virtio_gpu exposes brokered device setup + display-info IPC"
+    note ok "capsule_driver_virtio_gpu exposes brokered device setup + the display wire"
 fi
 
 gpu_endpoint_marker="$( { grep -rn 'driver\.virtio_gpu0' userland/capsule_driver_virtio_gpu src/hardware/virtio_gpu_capsule --include='*.rs' || true; } )"
@@ -678,9 +742,8 @@ else
 fi
 unset net_dead_code
 
-# Setup-phase rollback for the network driver. Same shape as the
-# virtio_blk gate: each later phase has to issue the prior
-# phase's release/unmap/unbind on failure.
+# Setup-phase rollback for the network driver: each later phase has to
+# issue the prior phase's release/unmap/unbind on failure.
 # A driver that polls binds no interrupt, so it has none to unbind; it
 # must take the device off its legacy pin instead.
 for needle in 'mk_device_release' 'mk_mmio_unmap' 'mk_irq_unbind' ; do
@@ -745,21 +808,78 @@ else
 fi
 unset e1000_dead_code
 
-# Polled driver, no IRQ phase; setup/rollback.rs tears down grants.
+# A Rust file's code with every comment taken out, `//` to the end of the
+# line and `/* */` (nested, across lines) alike, so a call commented out
+# either way is not counted as made. String literals are not parsed; the
+# files it reads hold no comment marker inside one.
+rust_code() {
+    awk '
+        {
+            line = $0; code = ""
+            while (line != "") {
+                if (depth > 0) {
+                    o = index(line, "/*"); c = index(line, "*/")
+                    if (c == 0 && o == 0) { line = ""; break }
+                    if (o > 0 && (c == 0 || o < c)) { depth++; line = substr(line, o + 2) }
+                    else { depth--; line = substr(line, c + 2) }
+                    continue
+                }
+                l = index(line, "//"); b = index(line, "/*")
+                if (l > 0 && (b == 0 || l < b)) { code = code substr(line, 1, l - 1); line = ""; break }
+                if (b > 0) { code = code substr(line, 1, b - 1); depth = 1; line = substr(line, b + 2); continue }
+                code = code line; line = ""
+            }
+            print code
+        }
+    ' "$1"
+}
+
+# Polled driver, no IRQ phase; setup/rollback.rs releases the device, and
+# the kernel's release clears Bus Master, then frees every grant. Each needle
+# is a call, matched in the file's code (rust_code), not in a comment.
 for phase_file in \
-    userland/capsule_driver_e1000/src/setup/mmio.rs:mk_device_release \
-    'userland/capsule_driver_e1000/src/setup/rollback.rs:mk_dma_unmap(' \
-    'userland/capsule_driver_e1000/src/setup/rollback.rs:mk_mmio_unmap(' \
-    userland/capsule_driver_e1000/src/setup/dma.rs:rollback ; do
+    'userland/capsule_driver_e1000/src/setup/mmio.rs:mk_device_release(dev.device_id)' \
+    'userland/capsule_driver_e1000/src/setup/rollback.rs:mk_device_release(device_id)' \
+    'userland/capsule_driver_e1000/src/setup/dma.rs:rollback::after(' ; do
     file="${phase_file%%:*}"
     needle="${phase_file##*:}"
     if [ ! -f "${file}" ]; then
         fail_with "missing ${file}"
-    elif ! grep -q "${needle}" "${file}"; then
+    elif ! { rust_code "${file}" || true; } | grep -qF "${needle}"; then
         fail_with "${file} must roll back via ${needle} on failure"
     fi
 done
 note ok "capsule_driver_e1000 setup phases roll back prior broker grants"
+
+# The same rollback gate for capsule_driver_e1000e.
+for phase_file in \
+    'userland/capsule_driver_e1000e/src/setup/mmio.rs:mk_device_release(dev.device_id)' \
+    'userland/capsule_driver_e1000e/src/setup/rollback.rs:mk_device_release(device_id)' \
+    'userland/capsule_driver_e1000e/src/setup/dma.rs:rollback::after(' ; do
+    file="${phase_file%%:*}"
+    needle="${phase_file##*:}"
+    if [ ! -f "${file}" ]; then
+        fail_with "missing ${file}"
+    elif ! { rust_code "${file}" || true; } | grep -qF "${needle}"; then
+        fail_with "${file} must roll back via ${needle} on failure"
+    fi
+done
+note ok "capsule_driver_e1000e setup phases roll back prior broker grants"
+
+# The same rollback gate for capsule_driver_igc.
+for phase_file in \
+    'userland/capsule_driver_igc/src/setup/mmio.rs:mk_device_release(dev.device_id)' \
+    'userland/capsule_driver_igc/src/setup/rollback.rs:mk_device_release(device_id)' \
+    'userland/capsule_driver_igc/src/setup/dma.rs:rollback::after(' ; do
+    file="${phase_file%%:*}"
+    needle="${phase_file##*:}"
+    if [ ! -f "${file}" ]; then
+        fail_with "missing ${file}"
+    elif ! { rust_code "${file}" || true; } | grep -qF "${needle}"; then
+        fail_with "${file} must roll back via ${needle} on failure"
+    fi
+done
+note ok "capsule_driver_igc setup phases roll back prior broker grants"
 
 if ! grep -q 'OP_STATS' userland/capsule_driver_e1000/src/protocol/ops.rs ||
    ! grep -q 'STATS_PAYLOAD_LEN: usize = 48' userland/capsule_driver_e1000/src/protocol/limits.rs ||
@@ -821,7 +941,7 @@ unset iwl_dead_code
 for phase_file in \
     userland/capsule_driver_iwlwifi/src/setup/mmio.rs:mk_device_release \
     userland/capsule_driver_iwlwifi/src/setup/irq.rs:mk_mmio_unmap \
-    userland/capsule_driver_iwlwifi/src/setup/dma.rs:mk_irq_unbind ; do
+    userland/capsule_driver_iwlwifi/src/setup/grants.rs:mk_irq_unbind ; do
     file="${phase_file%%:*}"
     needle="${phase_file##*:}"
     if [ ! -f "${file}" ]; then
@@ -832,17 +952,14 @@ for phase_file in \
 done
 note ok "capsule_driver_iwlwifi setup phases roll back prior broker grants"
 
-if ! grep -q 'CAPSULE_REQUIRED_CAPS    := 0xF8038' userland/capsule_driver_iwlwifi/Capsule.mk ||
+if ! grep -q 'CAPSULE_REQUIRED_CAPS    := 0xF8018' userland/capsule_driver_iwlwifi/Capsule.mk ||
    ! grep -q 'mk_device_claim' userland/capsule_driver_iwlwifi/src/setup/claim.rs ||
    ! grep -q 'mk_mmio_map' userland/capsule_driver_iwlwifi/src/setup/mmio.rs ||
    ! grep -q 'mk_irq_bind' userland/capsule_driver_iwlwifi/src/setup/irq.rs ||
-   ! grep -q 'mk_dma_map' userland/capsule_driver_iwlwifi/src/setup/dma.rs ||
-   ! grep -q 'include_bytes!' userland/capsule_driver_iwlwifi/src/firmware/blob.rs ||
-   ! grep -q 'OP_FIRMWARE_INFO' userland/capsule_driver_iwlwifi/src/protocol/ops.rs ||
-   ! grep -q 'OP_FIRMWARE_STAGE' userland/capsule_driver_iwlwifi/src/protocol/ops.rs ||
-   ! grep -q 'OP_ALIVE_WAIT' userland/capsule_driver_iwlwifi/src/protocol/ops.rs ||
-   ! grep -rq 'stage_firmware' userland/capsule_driver_iwlwifi/src/firmware/stage ||
-   ! grep -q 'OP_RF_STATE' userland/capsule_driver_iwlwifi/src/protocol/ops.rs ||
+   ! grep -q 'mk_dma_map' userland/capsule_driver_iwlwifi/src/server/radio/grant.rs ||
+   ! cat userland/capsule_driver_iwlwifi/src/firmware/blob.rs userland/capsule_driver_iwlwifi/src/firmware/blob/files.rs 2>/dev/null | grep -q 'include_bytes!' ||
+   ! grep -q 'pub fn gen3_blob' userland/capsule_driver_iwlwifi/src/firmware/blob.rs ||
+   ! grep -q 'OP_STATUS' userland/capsule_driver_iwlwifi/src/server/control/kinds.rs ||
    ! grep -rq 'spawn_driver_iwlwifi_capsule' src/userspace/init/ ||
    ! grep -q 'pub mod iwlwifi_capsule' src/hardware/mod.rs; then
     fail_with "capsule_driver_iwlwifi must expose brokered setup + firmware/RF IPC"
@@ -908,10 +1025,9 @@ for phase_file in \
 done
 note ok "capsule_driver_i2c_pci setup phases roll back prior broker grants"
 
-if ! grep -q 'CAPSULE_REQUIRED_CAPS    := 0x78018' userland/capsule_driver_i2c_pci/Capsule.mk ||
+if ! grep -q 'CAPSULE_REQUIRED_CAPS    := 0x38018' userland/capsule_driver_i2c_pci/Capsule.mk ||
    ! grep -q 'mk_device_claim' userland/capsule_driver_i2c_pci/src/setup/claim.rs ||
    ! grep -q 'mk_mmio_map' userland/capsule_driver_i2c_pci/src/setup/mmio.rs ||
-   ! grep -q 'mk_irq_bind' userland/capsule_driver_i2c_pci/src/setup/irq.rs ||
    ! grep -q 'OP_REGISTER_SNAPSHOT' userland/capsule_driver_i2c_pci/src/protocol/ops.rs ||
    ! grep -q 'OP_TRANSFER' userland/capsule_driver_i2c_pci/src/protocol/ops.rs ||
    ! grep -q 'OP_PROBE' userland/capsule_driver_i2c_pci/src/protocol/ops.rs ||
@@ -947,7 +1063,13 @@ if ! grep -q 'CAPSULE_REQUIRED_CAPS    := 0x200018' userland/capsule_driver_i2c_
    ! grep -q 'driver\.i2c_pci0' userland/capsule_driver_i2c_hid/src/i2c_client/service.rs ||
    ! grep -q 'MkServiceLookup' userland/capsule_driver_i2c_hid/README.md ||
    ! grep -q 'OP_DESCRIPTOR' userland/capsule_driver_i2c_hid/src/protocol/ops.rs ||
-   ! grep -q 'fn probe_bus(.*: &mut \[u8; HID_DESC_LEN\])' userland/capsule_driver_i2c_hid/src/hid/probe/scan.rs ||
+   ! grep -qE '^pub fn probe_addr\($' userland/capsule_driver_i2c_hid/src/hid/probe/direct.rs ||
+   ! grep -qE '^[^/]*query_acpi_hid\(port\)' userland/capsule_driver_i2c_hid/src/setup/run.rs ||
+   ! grep -qE '^[^/]*probe_addr\(port, addr, reg, ' userland/capsule_driver_i2c_hid/src/setup/run.rs ||
+   ! grep -qE '^    if !state\.found\(\) && !state\.done && state\.probe_window\.expired\(\) \{$' userland/capsule_driver_i2c_hid/src/setup/run.rs ||
+   grep -rqE '^[^/]*(CANDIDATE_ADDRS|fn probe_bus)' userland/capsule_driver_i2c_hid/src ||
+   [ "$(ls userland/capsule_driver_i2c_hid/src/hid/probe | tr '\n' ' ')" != "direct.rs mod.rs read_at.rs " ] ||
+   [ "$(grep -rlE '^[^/]*read_descriptor_at\(' userland/capsule_driver_i2c_hid/src | sort | tr '\n' ' ')" != "userland/capsule_driver_i2c_hid/src/hid/probe/direct.rs userland/capsule_driver_i2c_hid/src/hid/probe/read_at.rs " ] ||
    ! grep -rq 'spawn_driver_i2c_hid_capsule' src/userspace/init/ ||
    ! grep -q 'pub mod capsule_driver_i2c_hid' src/userspace/mod.rs; then
     fail_with "capsule_driver_i2c_hid must expose bounded HID descriptor discovery"
@@ -1011,17 +1133,18 @@ else
 fi
 unset rtl8139_mmio
 
-# Polled driver, no IRQ phase; setup/rollback.rs tears down grants.
+# Polled driver, no IRQ phase; setup/rollback.rs releases the device, and
+# the kernel's release clears Bus Master, then frees every grant. Each needle
+# is a call, matched in the file's code (rust_code), not in a comment.
 for phase_file in \
-    userland/capsule_driver_rtl8139/src/setup/pio_grant.rs:mk_device_release \
-    'userland/capsule_driver_rtl8139/src/setup/rollback.rs:mk_dma_unmap(' \
-    'userland/capsule_driver_rtl8139/src/setup/rollback.rs:mk_pio_release(' \
-    userland/capsule_driver_rtl8139/src/setup/dma.rs:after_pio ; do
+    'userland/capsule_driver_rtl8139/src/setup/pio_grant.rs:mk_device_release(dev.device_id)' \
+    'userland/capsule_driver_rtl8139/src/setup/rollback.rs:mk_device_release(device_id)' \
+    'userland/capsule_driver_rtl8139/src/setup/dma.rs:rollback::after_pio(' ; do
     file="${phase_file%%:*}"
     needle="${phase_file##*:}"
     if [ ! -f "${file}" ]; then
         fail_with "missing ${file}"
-    elif ! grep -q "${needle}" "${file}"; then
+    elif ! { rust_code "${file}" || true; } | grep -qF "${needle}"; then
         fail_with "${file} must roll back via ${needle} on failure"
     fi
 done
@@ -1103,17 +1226,18 @@ else
 fi
 unset rtl8169_dead_code
 
-# Polled driver, no IRQ phase; setup/rollback.rs tears down grants.
+# Polled driver, no IRQ phase; setup/rollback.rs releases the device, and
+# the kernel's release clears Bus Master, then frees every grant. Each needle
+# is a call, matched in the file's code (rust_code), not in a comment.
 for phase_file in \
-    userland/capsule_driver_rtl8169/src/setup/mmio.rs:mk_device_release \
-    'userland/capsule_driver_rtl8169/src/setup/rollback.rs:mk_dma_unmap(' \
-    'userland/capsule_driver_rtl8169/src/setup/rollback.rs:mk_mmio_unmap(' \
-    userland/capsule_driver_rtl8169/src/setup/dma.rs:rollback ; do
+    'userland/capsule_driver_rtl8169/src/setup/mmio.rs:mk_device_release(dev.device_id)' \
+    'userland/capsule_driver_rtl8169/src/setup/rollback.rs:mk_device_release(device_id)' \
+    'userland/capsule_driver_rtl8169/src/setup/dma.rs:rollback::after(' ; do
     file="${phase_file%%:*}"
     needle="${phase_file##*:}"
     if [ ! -f "${file}" ]; then
         fail_with "missing ${file}"
-    elif ! grep -q "${needle}" "${file}"; then
+    elif ! { rust_code "${file}" || true; } | grep -qF "${needle}"; then
         fail_with "${file} must roll back via ${needle} on failure"
     fi
 done
@@ -1248,10 +1372,10 @@ done
 note ok "capsule_driver_ps2_input setup phases roll back prior broker grants"
 
 if ! grep -q 'OP_CONTROLLER_STATUS' userland/capsule_driver_ps2_input/src/protocol/ops.rs ||
-   ! grep -q 'CONTROLLER_STATUS_PAYLOAD_LEN: usize = 28' userland/capsule_driver_ps2_input/src/protocol/limits.rs ||
+   ! grep -q 'CONTROLLER_STATUS_PAYLOAD_LEN: usize = 16' userland/capsule_driver_ps2_input/src/protocol/limits.rs ||
    ! grep -q 'controller_status::handle' userland/capsule_driver_ps2_input/src/server/runner/run.rs ||
    ! grep -q 'STATUS_OFFSET' userland/capsule_driver_ps2_input/src/server/handlers/controller_status.rs ||
-   ! grep -q 'ctx.ring.queued' userland/capsule_driver_ps2_input/src/server/handlers/controller_status.rs; then
+   ! grep -q 'ctx.mouse_ring.queued' userland/capsule_driver_ps2_input/src/server/handlers/controller_status.rs; then
     fail_with "capsule_driver_ps2_input must expose brokered i8042 status and ring telemetry"
 else
     note ok "capsule_driver_ps2_input exposes brokered i8042 status and ring telemetry"
@@ -1397,21 +1521,24 @@ unset usb_hid_forbidden_hw
 
 if ! grep -q 'CAPSULE_REQUIRED_CAPS    := 0x200018' userland/capsule_driver_usb_hid/Capsule.mk ||
    ! grep -q 'OP_PROBE_CONFIG' userland/capsule_driver_usb_hid/src/protocol/ops.rs ||
-   ! grep -q 'OP_FEED_KEYBOARD_REPORT' userland/capsule_driver_usb_hid/src/protocol/ops.rs ||
-   ! grep -q 'OP_FEED_MOUSE_REPORT' userland/capsule_driver_usb_hid/src/protocol/ops.rs ||
    ! grep -q 'hid_bindings' userland/capsule_driver_usb_hid/src/descriptors/parse.rs ||
-   ! grep -q 'Keyboard::new' userland/capsule_driver_usb_hid/src/state/mod.rs ||
-   ! grep -q 'Mouse::new' userland/capsule_driver_usb_hid/src/state/mod.rs ||
-   ! grep -q 'probe_config' src/userspace/capsule_driver_usb_hid/client/mod.rs ||
-   ! grep -q 'feed_keyboard_report' src/userspace/capsule_driver_usb_hid/client/mod.rs ||
-   ! grep -q 'feed_mouse_report' src/userspace/capsule_driver_usb_hid/client/mod.rs ||
-   ! grep -q 'poll_keys' src/userspace/capsule_driver_usb_hid/client/mod.rs ||
-   ! grep -q 'poll_mouse' src/userspace/capsule_driver_usb_hid/client/mod.rs ||
+   ! grep -q 'Keyboard::new' userland/capsule_driver_usb_hid/src/orchestrator/device_for.rs ||
+   ! grep -q 'Mouse::new' userland/capsule_driver_usb_hid/src/orchestrator/device_for.rs ||
    ! grep -q 'capsule_driver_usb_hid' src/userspace/mod.rs ||
    ! grep -rq 'spawn_driver_usb_hid_capsule' src/userspace/init/; then
     fail_with "capsule_driver_usb_hid must expose HID descriptor + boot-report path"
 else
     note ok "capsule_driver_usb_hid exposes HID descriptor + boot-report path"
+fi
+
+# A report fed in over IPC was posted as typed input, and a key poll read
+# back what was typed: neither op may come back, in the driver's
+# wire, its server, or the kernel's client of it.
+if grep -rqE 'OP_FEED_|OP_POLL_' userland/capsule_driver_usb_hid/src/protocol \
+        userland/capsule_driver_usb_hid/src/server src/userspace/capsule_driver_usb_hid; then
+    fail_with "capsule_driver_usb_hid must not serve a report feed or event poll op"
+else
+    note ok "capsule_driver_usb_hid serves no report feed or event poll op"
 fi
 
 usb_hid_endpoint_marker="$( { grep -rn 'driver\.usb_hid0' userland/capsule_driver_usb_hid --include='*.rs' src/userspace/capsule_driver_usb_hid --include='*.rs' || true; } )"
@@ -1719,8 +1846,9 @@ unset nvme_dead_code
 
 # irq::bind is best-effort and cannot fail; the BrokerHandles Drop unmaps MMIO.
 for phase_file in \
-    userland/capsule_driver_nvme/src/setup/sequence/bring_up.rs:mk_device_release \
-    userland/capsule_driver_nvme/src/setup/mmio.rs:mk_device_release \
+    'userland/capsule_driver_nvme/src/setup/sequence/bring_up.rs:release(dev.device_id, claim_epoch)' \
+    'userland/capsule_driver_nvme/src/setup/mmio.rs:release(device_id, claim_epoch)' \
+    'userland/capsule_driver_nvme/src/handles/release.rs:mk_device_release(device_id)' \
     'userland/capsule_driver_nvme/src/handles/broker_handles_drop.rs:impl Drop for BrokerHandles' \
     'userland/capsule_driver_nvme/src/handles/broker_handles_drop.rs:mk_mmio_unmap(' ; do
     file="${phase_file%%:*}"
@@ -1837,10 +1965,10 @@ fi
 # Capability split for the driver-broker syscalls. `MkMmioMap` and
 # `MkMmioUnmap` must route through `can_mmio()`; `MkDeviceClaim` /
 # `MkDeviceRelease` through `can_driver()`; only `MkDeviceList` may
-# share the old `can_device_enum()`. The cap_table::mk module is
-# the single source of truth, so the gate inspects that file
+# share the old `can_device_enum()`. The cap_table::mk_device module
+# holds the driver-broker rows, so the gate inspects that file
 # directly.
-mk_table='src/syscall/contract/cap_table/mk.rs'
+mk_table='src/syscall/contract/cap_table/mk_device.rs'
 if [ ! -f "${mk_table}" ]; then
     fail_with "missing ${mk_table}"
 elif ! grep -qE 'MkMmioMap[^=]*\|[^=]*MkMmioUnmap[^=]*=>[[:space:]]*caps\.can_mmio\(\)' "${mk_table}"; then
@@ -1932,7 +2060,7 @@ fi
 # and route the resulting rejection through `BadLengthForClass`.
 dma_limits='src/hardware/broker/dma/limits.rs'
 dma_validate='src/hardware/broker/dma/map/validate.rs'
-dma_errno_map='src/syscall/microkernel/dma.rs'
+dma_errno_map='src/syscall/microkernel/dma/errno.rs'
 dma_types='src/hardware/broker/dma/types.rs'
 if [ ! -f "${dma_limits}" ]; then
     fail_with "missing ${dma_limits} (DMA class-aware page bounds)"
@@ -1958,7 +2086,7 @@ unset dma_limits dma_validate dma_errno_map dma_types
 # refuses, so a wide id is never truncated to the wrong CPU (a plain
 # `as u8` would send 0x104 to CPU 4). Both the MSI and MSI-X route
 # paths take the destination from `dest_apic_id()?`.
-msi_msg='src/drivers/pci/types/msi.rs'
+msi_msg='src/drivers/pci/types/msi_message.rs'
 msi_dest='src/hardware/broker/irq/bind/message.rs'
 msix_real='src/hardware/broker/irq/msix_ops/real.rs'
 msi_route='src/hardware/broker/irq/bind/msi_route.rs'
@@ -2013,8 +2141,14 @@ unset gsi_owners gsi_state gsi_claim ioapic_bind broker_release
 # bit, the broker grant record, and revocation. This gate keeps
 # `map_device_memory` callers in the kernel TCB only (memory/paging
 # itself, memory/mmio, memory/unified LAPIC rebind, drivers, apic,
-# virtio, IOMMU unit probe, TPM register window, aarch64 PCI windows).
-device_map_external="$( { grep -rn 'map_device_memory' src --include='*.rs' || true; } | { grep -v '^src/memory/paging/' || true; } | { grep -v '^src/memory/mmio/' || true; } | { grep -v '^src/memory/unified/' || true; } | { grep -v '^src/drivers/' || true; } | { grep -v '^src/arch/x86_64/apic/' || true; } | { grep -v '^src/arch/x86_64/interrupt/' || true; } | { grep -v '^src/interrupts/' || true; } | { grep -v '^src/sys/serial' || true; } | { grep -vE '^src/arch/[a-z0-9_]+/iommu/' || true; } | { grep -v '^src/security/tpm/mmio/map\.rs:' || true; } | { grep -v '^src/arch/aarch64/boot/pci_windows\.rs:' || true; } | { grep -v '^src/arch/x86_64/acpi/hw/port_bus\.rs:' || true; } | { grep -v '^src/arch/x86_64/time/hpet\.rs:' || true; } )"
+# virtio, IOMMU unit probe, TPM register window, aarch64 PCI windows, and
+# the broker's stop for a device-tree device, which maps its registers for
+# the kernel alone so it can halt the device's DMA when its capsule lets go,
+# the Raspberry Pi firmware mailbox, which only the kernel talks to, the
+# aarch64 broadcast timer frame, which keeps sleeping CPUs' deadlines, and an
+# ACPI SD host's first register page, which the kernel maps for itself alone
+# so a claim's stop can reset the host before its DMA grants go (F-128)).
+device_map_external="$( { grep -rn 'map_device_memory' src --include='*.rs' || true; } | { grep -v '^src/memory/paging/' || true; } | { grep -v '^src/memory/mmio/' || true; } | { grep -v '^src/memory/unified/' || true; } | { grep -v '^src/drivers/' || true; } | { grep -v '^src/arch/x86_64/apic/' || true; } | { grep -v '^src/arch/x86_64/interrupt/' || true; } | { grep -v '^src/interrupts/' || true; } | { grep -v '^src/sys/serial' || true; } | { grep -vE '^src/arch/[a-z0-9_]+/iommu/' || true; } | { grep -v '^src/security/tpm/mmio/map\.rs:' || true; } | { grep -v '^src/arch/aarch64/boot/pci_windows\.rs:' || true; } | { grep -v '^src/hardware/broker/described/register\.rs:' || true; } | { grep -v '^src/arch/aarch64/firmware/state\.rs:' || true; } | { grep -v '^src/arch/x86_64/acpi/hw/port_bus\.rs:' || true; } | { grep -v '^src/arch/x86_64/time/hpet\.rs:' || true; } | { grep -v '^src/arch/aarch64/timer/broadcast/start\.rs:' || true; } | { grep -v '^src/hardware/broker/dma/sd_hosts\.rs:' || true; } )"
 if [ -n "${device_map_external}" ]; then
     fail_with "map_device_memory called from outside the kernel TCB; user-facing MMIO must go through the broker"
     printf '%s\n' "${device_map_external}" >&2
@@ -2167,6 +2301,7 @@ else
 fi
 unset mk_tool_drift
 
+# >>> operator-key block
 # Operator pubkey trust list must compile in. keys.rs pulls the
 # marketplace operator pubkey in from the committed .pub with
 # include_bytes!, and TRUSTED_OPERATORS wires it in. The key is
@@ -2177,16 +2312,32 @@ trust_keys='userland/capsule_market/src/bootstrap_trust/keys.rs'
 operator_pubkey_hex='bbeaa6c15c496575134e0c72d8d75d7d6128c9fdf3723761f44026a0adf522f2'
 trust_key_rel="$( { grep -A1 'const NOX_OPERATOR_V1: \[u8; 32\] =' "${trust_keys}" 2>/dev/null || true; } | { grep -oE 'include_bytes!\("[^"]+marketplace_operator_ed25519\.pub"\)' || true; } | head -n 1 | sed -E 's/^include_bytes!\("//; s/"\)$//')"
 trust_key_file="$(dirname "${trust_keys}")/${trust_key_rel}"
+# NONOS_STATIC_SKIP_KEYS=1 leaves .keys/ unread, as a session's run must:
+# the trust list's shape is still checked, the key bytes are not.
 if [ ! -f "${trust_keys}" ]; then
     fail_with "missing ${trust_keys} (operator trust list)"
-elif [ -z "${trust_key_rel}" ] || [ ! -f "${trust_key_file}" ] ||
-     [ "$(od -An -tx1 -v "${trust_key_file}" | tr -d ' \n')" != "${operator_pubkey_hex}" ] ||
+elif [ -z "${trust_key_rel}" ] ||
      ! grep -qE 'TRUSTED_OPERATORS: &\[\[u8; 32\]\] = &\[NOX_OPERATOR_V1\]' "${trust_keys}"; then
+    fail_with "marketplace operator pubkey missing from bootstrap_trust or not the committed key"
+elif [ "${NONOS_STATIC_SKIP_KEYS:-0}" = 1 ]; then
+    note skip "operator pubkey bytes not compared: NONOS_STATIC_SKIP_KEYS=1 leaves .keys/ unread"
+elif [ ! -f "${trust_key_file}" ] ||
+     [ "$(od -An -tx1 -v "${trust_key_file}" | tr -d ' \n')" != "${operator_pubkey_hex}" ]; then
     fail_with "marketplace operator pubkey missing from bootstrap_trust or not the committed key"
 else
     note ok "marketplace operator pubkey baked into capsule_market trust list"
 fi
 unset trust_keys operator_pubkey_hex trust_key_rel trust_key_file
+# <<< operator-key block
+# The block above, run traced on a fake tree: skipped, it opens nothing under
+# .keys/ and still checks the trust list's shape; --selftest shows each
+# mutant of it fails.
+if python3 -I nonos-ci/check-skip-keys.py --selftest >/dev/null; then
+    note ok "NONOS_STATIC_SKIP_KEYS=1 leaves .keys/ unread and the trust list checked"
+else
+    python3 -I nonos-ci/check-skip-keys.py --selftest >&2 || true
+    fail_with "the operator-key block reads .keys/ when skipped, or checks too little"
+fi
 
 boot_build='nonos-bootloader/build.rs'
 if [ ! -f "${boot_build}" ]; then
@@ -2202,7 +2353,36 @@ elif ! grep -q 'NONOS_KERNEL_ATTEST_ROOT is all zeroes' "${boot_build}"; then
 else
     note ok "bootloader fails closed on its signing key and the enrolled kernel root"
 fi
+# The loader's build script writes only under OUT_DIR, so no build puts a key
+# in nonos-bootloader/keys/ or .keys/; --selftest shows each mutant fails it.
+if python3 -I nonos-ci/check-build-writes.py --selftest "${boot_build}" >/dev/null; then
+    note ok "bootloader build.rs writes nothing outside OUT_DIR, so never a key in the tree"
+else
+    python3 -I nonos-ci/check-build-writes.py --selftest "${boot_build}" >&2 || true
+    fail_with "bootloader build.rs writes outside OUT_DIR"
+fi
 unset boot_build
+# "[INIT] Capsules spawned" is printed only when no capsule failed to spawn;
+# every boot check fails the "capsule spawn incomplete" line in its place, and
+# --selftest shows each check, with that clause taken out, passing it.
+if spawn_out="$(python3 -I nonos-ci/check-spawn-incomplete.py --selftest 2>&1)"; then
+    note ok "every boot check fails a boot whose capsules did not all spawn"
+else
+    tail -n 5 <<< "${spawn_out}" >&2
+    fail_with "a boot check passes a boot whose capsules did not all spawn"
+fi
+unset spawn_out
+# The kernel embeds its trust set only through baked_trust!, so a build pointed
+# at a test set (NONOS_BAKED_TRUST_DIR) replaces every file of it; a trust file
+# included by its literal path would keep the tree's copy in that build.
+literal_trust="$( { grep -rnE '"(\.\./)+nonos-data/trust/' src --include='*.rs' || true; } )"
+if [ -n "${literal_trust}" ]; then
+    fail_with "a kernel file includes the trust set by a literal path, not through baked_trust!"
+    printf '%s\n' "${literal_trust}" >&2
+else
+    note ok "the kernel embeds its trust set only through baked_trust!"
+fi
+unset literal_trust
 
 boot_features='nonos-bootloader/Cargo.toml'
 if ! grep -q '^hardened-production = \["production"\]' "${boot_features}"; then
@@ -2352,7 +2532,7 @@ else
         fi
         cap_name="${cap_dir##*/}"
         # Source-only skeleton capsules (no Capsule.mk, not included
-        # from the root Makefile) don't ship — they're seedlings that
+        # from the root Makefile) don't ship: they're seedlings that
         # don't need a matrix row until they're promoted into the
         # build.
         if [ ! -f "${cap_dir}/Capsule.mk" ]; then
@@ -2378,7 +2558,7 @@ unset matrix
 # capsule surfaces below may carry an `#[allow(dead_code)]`,
 # `#[allow(unused...)]`, or `#![allow(warnings)]` attribute;
 # a real cleanup beats a silenced lint. capsule_crypto is on
-# this list even while the in-flight Ed25519 slice is dirty —
+# this list even while the in-flight Ed25519 slice is dirty:
 # any temporary suppression in that branch must be removed
 # before the slice merges.
 warning_suppress_capsules="
@@ -2463,6 +2643,7 @@ declare_pair nonos-capsule-desktop-shell      src/userspace/capsule_desktop_shel
 declare_pair nonos-capsule-wm                 src/userspace/capsule_wm
 declare_pair nonos-capsule-login              src/userspace/capsule_login
 declare_pair nonos-capsule-clipboard          src/userspace/capsule_clipboard
+declare_pair nonos-capsule-user-files         src/userspace/capsule_user_files
 declare_pair nonos-capsule-image-codec        src/userspace/capsule_image_codec
 declare_pair nonos-capsule-toolkit            src/userspace/capsule_toolkit
 declare_pair nonos-capsule-about              src/userspace/capsule_about
@@ -2509,10 +2690,10 @@ unset unguarded_driver_spawns
 compositor_ops='userland/compositor/src/protocol/ops.rs'
 compositor_runner='userland/compositor/src/server/runner'
 compositor_prime='userland/compositor/src/setup/prime.rs'
-compositor_wire='userland/compositor/src/gfx_client/wire.rs'
+compositor_wire='userland/compositor/src/display/call.rs'
 if [ ! -f "${compositor_ops}" ] || [ ! -d "${compositor_runner}" ] \
         || [ ! -f "${compositor_prime}" ] || [ ! -f "${compositor_wire}" ]; then
-    fail_with "compositor runtime missing protocol/runner/setup/gfx_client modules"
+    fail_with "compositor runtime missing protocol/runner/setup/display wire modules"
 elif ! grep -q 'OP_SCENE_SUBMIT' "${compositor_ops}"; then
     fail_with "${compositor_ops} must define OP_SCENE_SUBMIT"
 elif ! grep -q 'OP_SCENE_REMOVE' "${compositor_ops}"; then
@@ -2525,14 +2706,14 @@ elif ! grep -rq 'mk_ipc_recv_from' "${compositor_runner}"; then
     fail_with "${compositor_runner} must receive via mk_ipc_recv_from"
 elif ! grep -rq 'mk_surface_attach' userland/compositor/src/setup; then
     fail_with "compositor setup must map the primary surface via mk_surface_attach"
-elif ! grep -rq 'mk_ipc_call' userland/compositor/src/gfx_client/wire; then
+elif ! grep -q 'mk_ipc_call' "${compositor_wire}"; then
     fail_with "${compositor_wire} must drive gfx requests via mk_ipc_call"
 elif find userland/compositor/src -name '*.rs' -print0 2>/dev/null \
         | xargs -0 grep -lE 'nonos_surface_create|nonos_surface_present_full|nonos_surface_destroy' 2>/dev/null \
         | grep -q .; then
     fail_with "compositor still uses legacy nonos_surface_* graphics syscalls"
 else
-    note ok "compositor runtime owns scene/damage/cursor through the Mk* + gfx_client path"
+    note ok "compositor runtime owns scene/damage/cursor through the Mk* + display wire path"
 fi
 unset compositor_ops compositor_runner compositor_prime compositor_wire
 
@@ -2587,8 +2768,10 @@ unset compositor_ops compositor_focus compositor_input
 ps2_cap_gate='src/hardware/ps2_kbd_capsule/capability.rs'
 ps2_error='src/hardware/ps2_kbd_capsule/error.rs'
 ps2_runner='userland/capsule_driver_ps2_input/src/server/runner/run.rs'
-if [ ! -f "${ps2_cap_gate}" ] || [ ! -f "${ps2_error}" ] || [ ! -f "${ps2_runner}" ]; then
-    fail_with "Phase-5 input proof sources missing (ps2 capability/error/runner)"
+ps2_post='userland/capsule_driver_ps2_input/src/keymap/post.rs'
+if [ ! -f "${ps2_cap_gate}" ] || [ ! -f "${ps2_error}" ] || [ ! -f "${ps2_runner}" ] || \
+        [ ! -f "${ps2_post}" ]; then
+    fail_with "Phase-5 input proof sources missing (ps2 capability/error/runner/post)"
 elif ! grep -q 'CAP_DRIVER' "${ps2_cap_gate}"; then
     fail_with "${ps2_cap_gate} must gate calls on CAP_DRIVER"
 elif ! grep -q 'AccessDenied' "${ps2_cap_gate}"; then
@@ -2597,12 +2780,16 @@ elif ! grep -q 'AccessDenied' "${ps2_error}"; then
     fail_with "${ps2_error} must carry AccessDenied err-name mapping"
 elif ! grep -q 'mk_ipc_recv(0' "${ps2_runner}"; then
     fail_with "${ps2_runner} must receive requests through mk_ipc_recv"
-elif ! grep -q 'OP_POLL_EVENTS' "${ps2_runner}"; then
-    fail_with "${ps2_runner} must route OP_POLL_EVENTS in driver loop"
+elif ! grep -q 'OP_POLL_MOUSE' "${ps2_runner}"; then
+    fail_with "${ps2_runner} must route OP_POLL_MOUSE in driver loop"
+elif ! grep -q 'mk_input_event_post' "${ps2_post}"; then
+    fail_with "${ps2_post} must post each key to the kernel input ring (mk_input_event_post)"
+elif grep -rq 'OP_POLL_EVENTS' userland/capsule_driver_ps2_input/src; then
+    fail_with "capsule_driver_ps2_input must not serve OP_POLL_EVENTS: a ring of typed scan codes is retained input"
 else
     note ok "phase5 denied-cap and ps2 input event flow source markers present"
 fi
-unset ps2_cap_gate ps2_error ps2_runner
+unset ps2_cap_gate ps2_error ps2_runner ps2_post
 
 # Phase-6 desktop shell policy ownership: wallpaper/tray/notify/
 # spotlight policy and endpoint loop live in the desktop-shell capsule.
@@ -3024,13 +3211,17 @@ unset cleanup_src
 # returns to a global bump.
 mmap_src='src/syscall/microkernel/memory/mmap.rs'
 munmap_src='src/syscall/microkernel/memory/munmap.rs'
+# The per-page loop lives in unmap_range.rs; sys_munmap frees through it.
+unmap_range_src='src/syscall/microkernel/memory/va/unmap_range.rs'
 if [ ! -f "${mmap_src}" ] || [ ! -f "${munmap_src}" ]; then
     fail_with "missing ${mmap_src} or ${munmap_src}"
 elif grep -qE '\bNEXT_USER_VA\b' "${mmap_src}" "${munmap_src}"; then
     fail_with "memory split reintroduced a global NEXT_USER_VA; reserve via pcb.mmap_va"
 elif ! awk '/pub fn sys_mmap/,/^\}/' "${mmap_src}" | grep -qE 'reserve_va\(' ; then
     fail_with "${mmap_src} sys_mmap must reserve via the per-pid allocator"
-elif ! awk '/pub fn sys_munmap/,/^\}/' "${munmap_src}" | grep -qE 'deallocate_frame\(' ; then
+elif ! { awk '/pub fn sys_munmap/,/^\}/' "${munmap_src}" | grep -qE 'deallocate_frame\(' \
+        || { awk '/pub fn sys_munmap/,/^\}/' "${munmap_src}" | grep -qE 'unmap_range\(' \
+             && awk '/fn unmap_range/,/^\}/' "${unmap_range_src}" | grep -qE 'deallocate_frame\(' ; } ; } ; then
     fail_with "${munmap_src} sys_munmap must deallocate the unmapped frames"
 elif ! awk '/pub fn sys_munmap/,/^\}/' "${munmap_src}" | grep -qE 'release_va\(' ; then
     fail_with "${munmap_src} sys_munmap must update per-pid mmap-VA state"
@@ -3124,9 +3315,9 @@ else
     libc_mmap="$( { grep -R -h -E '^pub(\([^)]*\))? const N_MK_MMAP: i64 = ' "${libc_numbers}" --include='*.rs' 2>/dev/null || true; } | head -n 1 | sed 's/.*= //; s/;.*//')"
     libc_exit="$( { grep -R -h -E '^pub(\([^)]*\))? const N_MK_EXIT: i64 = ' "${libc_numbers}" --include='*.rs' 2>/dev/null || true; } | head -n 1 | sed 's/.*= //; s/;.*//')"
     libc_yield="$( { grep -R -h -E '^pub(\([^)]*\))? const N_MK_YIELD: i64 = ' "${libc_numbers}" --include='*.rs' 2>/dev/null || true; } | head -n 1 | sed 's/.*= //; s/;.*//')"
-    kern_mmap="$(grep -E '^pub const SYS_MMAP: u64 = ' src/syscall/microkernel/numbers.rs | sed 's/.*= //; s/;.*//')"
-    kern_exit="$(grep -E '^pub const SYS_EXIT: u64 = ' src/syscall/microkernel/numbers.rs | sed 's/.*= //; s/;.*//')"
-    kern_yield="$(grep -E '^pub const SYS_YIELD: u64 = ' src/syscall/microkernel/numbers.rs | sed 's/.*= //; s/;.*//')"
+    kern_mmap="$(grep -hE '^pub const SYS_MMAP: u64 = ' src/syscall/microkernel/numbers.rs src/syscall/microkernel/numbers/*.rs | sed 's/.*= //; s/;.*//')"
+    kern_exit="$(grep -hE '^pub const SYS_EXIT: u64 = ' src/syscall/microkernel/numbers.rs src/syscall/microkernel/numbers/*.rs | sed 's/.*= //; s/;.*//')"
+    kern_yield="$(grep -hE '^pub const SYS_YIELD: u64 = ' src/syscall/microkernel/numbers.rs src/syscall/microkernel/numbers/*.rs | sed 's/.*= //; s/;.*//')"
 
     abi_drift=0
     if [ "${libc_mmap}" != "${kern_mmap}" ]; then
@@ -3209,7 +3400,7 @@ unset ist_indices_used ist_init_missing ist_loop_slots sym const
 
 # Kernel-half clone source. `create_address_space` must source the
 # canonical kernel CR3 from `KERNEL_ASID`'s registered AddressSpace,
-# never from `self.active_page_table` — once the scheduler runs, the
+# never from `self.active_page_table`: once the scheduler runs, the
 # active CR3 is whatever user CR3 is currently loaded.
 clone_src='src/memory/paging/manager/address_space/clone.rs'
 seed_src='src/memory/paging/manager/address_space/kernel_half.rs'
@@ -3217,7 +3408,7 @@ create_src='src/memory/paging/manager/address_space/create.rs'
 if [ ! -f "${clone_src}" ]; then
     fail_with "missing ${clone_src}"
 elif grep -qE '^[^/]*let[[:space:]]+[a-z_]+[[:space:]]*=[[:space:]]*self\.active_page_table' "${clone_src}"; then
-    fail_with "${clone_src} clones kernel half from active_page_table — must use KERNEL_ASID"
+    fail_with "${clone_src} clones kernel half from active_page_table; must use KERNEL_ASID"
 elif ! grep -qE '\.get\(&KERNEL_ASID\)' "${clone_src}"; then
     fail_with "${clone_src} does not source kernel half from KERNEL_ASID"
 elif [ ! -f "${seed_src}" ]; then
@@ -3256,7 +3447,7 @@ else
 fi
 unset pop_src seg_src
 
-# Usercopy hygiene — applies across the whole usercopy tree. The
+# Usercopy hygiene: applies across the whole usercopy tree. The
 # layer must not contain inline asm (CR3 reads route through
 # arch::x86_64::paging::read_cr3); must not duplicate page-table
 # constants; must not dereference user virtual addresses directly.
@@ -3269,7 +3460,7 @@ fi
 
 ucopy_asm="$( { grep -RInF 'asm!(' ${ucopy_dir} --include='*.rs' || true; } )"
 if [ -n "${ucopy_asm}" ]; then
-    fail_with "${ucopy_dir} contains inline asm — route through arch::x86_64"
+    fail_with "${ucopy_dir} contains inline asm; route through arch::x86_64"
     printf '%s\n' "${ucopy_asm}" >&2
 else
     note ok "usercopy free of inline asm"
@@ -3280,7 +3471,7 @@ ucopy_magic="$( { grep -RInE '0xFFFF_8000_0000_0000|0x000F_FFFF_FFFF_F000' ${uco
     | grep -v '/tests/' \
     || true; } )"
 if [ -n "${ucopy_magic}" ]; then
-    fail_with "${ucopy_dir} contains magic page-table constants — use paging::constants"
+    fail_with "${ucopy_dir} contains magic page-table constants; use paging::constants"
     printf '%s\n' "${ucopy_magic}" >&2
 else
     note ok "usercopy production code free of magic page-table constants"
@@ -3289,7 +3480,7 @@ unset ucopy_magic
 
 ucopy_raw_user_deref="$( { grep -RInE 'user_(ptr|src|dst|addr)[[:space:]]+as[[:space:]]+\*(const|mut)' ${ucopy_dir} --include='*.rs' || true; } )"
 if [ -n "${ucopy_raw_user_deref}" ]; then
-    fail_with "${ucopy_dir} dereferences a user pointer directly — copy through DIRECTMAP_BASE + phys"
+    fail_with "${ucopy_dir} dereferences a user pointer directly; copy through DIRECTMAP_BASE + phys"
     printf '%s\n' "${ucopy_raw_user_deref}" >&2
 else
     note ok "usercopy never casts a user_ptr to *const/*mut"
@@ -3298,7 +3489,7 @@ unset ucopy_raw_user_deref
 
 ucopy_addr_deref="$( { grep -RInE 'ptr::read\([[:space:]]*addr[[:space:]]+as[[:space:]]+\*const|read_volatile\([[:space:]]*addr[[:space:]]+as[[:space:]]+\*const' ${ucopy_dir} --include='*.rs' || true; } )"
 if [ -n "${ucopy_addr_deref}" ]; then
-    fail_with "${ucopy_dir} reads a user address directly — translate via walk::translate first"
+    fail_with "${ucopy_dir} reads a user address directly; translate via walk::translate first"
     printf '%s\n' "${ucopy_addr_deref}" >&2
 else
     note ok "usercopy never reads a user address through a raw pointer"
@@ -3333,16 +3524,16 @@ if [ ! -f "${access_src}" ]; then
 elif ! grep -qE 'fn translate_read|fn translate_write' "${access_src}"; then
     fail_with "${access_src} must define translate_read and translate_write"
 elif grep -qE 'pub(\([^)]*\))?[[:space:]]+fn translate\b' "${levels_src}"; then
-    fail_with "${levels_src} exposes a generic translate — must keep walking private"
+    fail_with "${levels_src} exposes a generic translate; must keep walking private"
 elif grep -qE '^pub(\([^)]*\))?[[:space:]]+use[[:space:]].*::translate\b' "${walk_mod}"; then
-    fail_with "${walk_mod} re-exports a generic translate — only translate_read/translate_write may be public"
+    fail_with "${walk_mod} re-exports a generic translate; only translate_read/translate_write may be public"
 elif ! grep -qE 'translate_read' "${direct_src}" || ! grep -qE 'translate_write' "${direct_src}"; then
     fail_with "${direct_src} must call translate_read for copy_from_user and translate_write for copy_to_user"
 elif ! grep -qE 'translate_read\(' "${string_src}" &&
      { ! grep -qE 'scan_until_nul\(' "${string_src}" || ! grep -qE 'translate_read\(' "${string_scan_src}"; }; then
     fail_with "${string_src} must call translate_read"
 elif grep -qE '\bfn[[:space:]]+walk_page_table\b|\bfn[[:space:]]+walk\b' "${validate_src}"; then
-    fail_with "${validate_src} carries its own walker — delegate to walk::translate_read/_write"
+    fail_with "${validate_src} carries its own walker; delegate to walk::translate_read/_write"
 else
     note ok "usercopy uses access-aware translate_read / translate_write everywhere"
 fi
@@ -3354,7 +3545,7 @@ unset walk_mod access_src direct_src string_src string_scan_src validate_src lev
 duplicate='src/syscall/validation/user_ptr.rs'
 if [ -f "${duplicate}" ]; then
     if grep -qE 'ptr::copy_nonoverlapping' "${duplicate}"; then
-        fail_with "${duplicate} carries a duplicate raw copy path — route through crate::usercopy or delete"
+        fail_with "${duplicate} carries a duplicate raw copy path; route through crate::usercopy or delete"
     else
         note ok "${duplicate} carries no raw user-copy path"
     fi
@@ -3368,11 +3559,11 @@ unset ucopy_dir
 # every byte transfer through `crate::usercopy`. A `*const u8` /
 # `*mut u8` parameter on a sys_* signature is a footgun: it lets a
 # future caller skip validation. Handlers also must not cast user
-# values back to raw byte pointers — usercopy owns that conversion.
+# values back to raw byte pointers: usercopy owns that conversion.
 mk_dir='src/syscall/microkernel'
 mk_raw_ptr_sigs="$( { grep -RnE 'pub[[:space:]]+fn[[:space:]]+sys_[a-z_]+\b[^;]*\*(const|mut)[[:space:]]+u8' ${mk_dir} --include='*.rs' || true; } )"
 if [ -n "${mk_raw_ptr_sigs}" ]; then
-    fail_with "${mk_dir} carries Mk* handler signatures that take *const u8 / *mut u8 — pass u64 and route through crate::usercopy"
+    fail_with "${mk_dir} carries Mk* handler signatures that take *const u8 / *mut u8; pass u64 and route through crate::usercopy"
     printf '%s\n' "${mk_raw_ptr_sigs}" >&2
 else
     note ok "Mk* handlers receive user pointers as u64, not raw pointers"
@@ -3388,7 +3579,7 @@ if grep -q 'let (virt, want) = match install_source_window::window(' "${mk_dir}/
 fi
 mk_user_casts="$( { grep -RnE 'as[[:space:]]+\*(const|mut)[[:space:]]+u8' ${mk_dir} --include='*.rs' || true; } | { grep -vE "${mk_cast_allowed}" || true; } )"
 if [ -n "${mk_user_casts}" ]; then
-    fail_with "${mk_dir} casts user values to raw byte pointers — usercopy owns that conversion"
+    fail_with "${mk_dir} casts user values to raw byte pointers; usercopy owns that conversion"
     printf '%s\n' "${mk_user_casts}" >&2
 else
     note ok "Mk* handlers free of raw user-pointer casts"
@@ -3397,7 +3588,7 @@ unset mk_user_casts mk_cast_allowed
 
 mk_local_validate="$( { grep -RnE 'fn[[:space:]]+(walk_page_table|validate_user|in_user_range|read_cstr_from_user)' ${mk_dir} --include='*.rs' || true; } )"
 if [ -n "${mk_local_validate}" ]; then
-    fail_with "${mk_dir} reimplements user validation locally — call crate::usercopy"
+    fail_with "${mk_dir} reimplements user validation locally; call crate::usercopy"
     printf '%s\n' "${mk_local_validate}" >&2
 else
     note ok "Mk* handlers do not reimplement usercopy validation"
@@ -3415,7 +3606,7 @@ local_errno_consts="$( { grep -RnE '^[[:space:]]*const[[:space:]]+E[A-Z_]+:[[:sp
     | grep -v '/errnos\.rs' \
     || true; } )"
 if [ -n "${local_errno_consts}" ]; then
-    fail_with "${mk_dir} carries local errno constants — use super::errnos::ERRNO_*"
+    fail_with "${mk_dir} carries local errno constants; use super::errnos::ERRNO_*"
     printf '%s\n' "${local_errno_consts}" >&2
 else
     note ok "microkernel handlers route errnos through errnos.rs"
@@ -3431,7 +3622,7 @@ dispatch_dir='src/syscall/microkernel/dispatch'
 if [ ! -d "${dispatch_dir}" ]; then
     fail_with "missing ${dispatch_dir}"
 elif grep -rqE 'crate::sys::serial::|serial::print|serial::println' "${dispatch_dir}" 2>/dev/null; then
-    fail_with "${dispatch_dir} carries unconditional serial output — move tracing into dispatch_trace.rs"
+    fail_with "${dispatch_dir} carries unconditional serial output; move tracing into dispatch_trace.rs"
 elif [ ! -f 'src/syscall/microkernel/dispatch_trace.rs' ]; then
     fail_with "missing src/syscall/microkernel/dispatch_trace.rs (gated tracing module)"
 elif ! grep -qE 'feature = "nonos-user-entry-proof"' src/syscall/microkernel/mod.rs; then
@@ -3442,7 +3633,7 @@ fi
 unset dispatch_dir
 
 # `pcb_ops.rs::capability_token` runs on every syscall. It must not
-# emit serial output and must not invoke `sign_capability_token` —
+# emit serial output and must not invoke `sign_capability_token`:
 # the in-kernel derived token is never crossed across a trust
 # boundary, so the signing cost is unmotivated and would saturate
 # serial during ramfs / driver smoke runs.
@@ -3450,9 +3641,9 @@ pcb_ops_src='src/process/core/pcb_ops.rs'
 if [ ! -f "${pcb_ops_src}" ]; then
     fail_with "missing ${pcb_ops_src}"
 elif grep -qE 'crate::sys::serial::|serial::print|serial::println' "${pcb_ops_src}"; then
-    fail_with "${pcb_ops_src} carries unconditional serial output — capability_token runs every syscall"
+    fail_with "${pcb_ops_src} carries unconditional serial output; capability_token runs every syscall"
 elif grep -qE 'sign_capability_token' "${pcb_ops_src}"; then
-    fail_with "${pcb_ops_src} signs the in-kernel capability_token — the dispatch path must not pay Ed25519"
+    fail_with "${pcb_ops_src} signs the in-kernel capability_token; the dispatch path must not pay Ed25519"
 else
     note ok "capability_token() is silent and does not sign on the dispatch path"
 fi
@@ -3463,10 +3654,11 @@ unset pcb_ops_src
 # every fork is intersected against. Production builds keep
 # hardware authority (Driver/DeviceEnum/Mmio/Irq/Dma/Pio), Admin,
 # Debug, and the graphics caps out of the ambient set. The
-# const_assert in the file enforces this at compile time; this
-# gate proves the const_assert and the forbidden mask still exist
-# and that no forbidden bit was textually added to the ambient.
-inherit_src='src/process/core/table/inherit.rs'
+# const_assert beside the masks, in ambient.rs since the set moved out
+# of inherit.rs, enforces this at compile time; this gate proves the
+# const_assert and the forbidden mask still exist and that no
+# forbidden bit was textually added to the ambient.
+inherit_src='src/process/core/table/ambient.rs'
 if [ ! -f "${inherit_src}" ]; then
     fail_with "missing ${inherit_src}"
 elif ! grep -qE '^(pub(\([^)]*\))?[[:space:]]+)?const AMBIENT_CAPS:' "${inherit_src}"; then
@@ -3557,7 +3749,7 @@ unset graphics_cap_src graphics_park_src
 # Graphics capabilities stay out of the ambient inheritance set.
 # `FORBIDDEN_AMBIENT` already includes them; this gate fails loud
 # if a graphics variant is silently dropped from the forbidden mask.
-inherit_src='src/process/core/table/inherit.rs'
+inherit_src='src/process/core/table/ambient.rs'
 graphics_in_ambient="$(awk '/^(pub(\([^)]*\))?[ \t]+)?const AMBIENT_CAPS:/{g=1} g{print; if (/;/) exit}' "${inherit_src}" \
     | grep -E 'Capability::Graphics(DisplayQuery|SurfaceCreate|SurfaceMap|Present)' || true)"
 graphics_in_forbidden="$(awk '/^const FORBIDDEN_AMBIENT:/{g=1} g{print; if (/;/) exit}' "${inherit_src}" \
@@ -3581,7 +3773,7 @@ if [ ! -f "${router_src}" ]; then
     fail_with "missing ${router_src}"
 elif ! grep -qE '^#\[cfg\(feature = "nonos-user-entry-proof"\)\]$' "${router_src}"; then
     if grep -qE 'crate::sys::serial::' "${router_src}"; then
-        fail_with "${router_src} carries unconditional serial output — gate behind nonos-user-entry-proof"
+        fail_with "${router_src} carries unconditional serial output; gate behind nonos-user-entry-proof"
     else
         note ok "syscall dispatch router carries no unconditional serial output"
     fi
@@ -3608,7 +3800,7 @@ debug_src='src/syscall/microkernel/debug.rs'
 if [ ! -f "${debug_src}" ]; then
     fail_with "missing ${debug_src}"
 elif grep -qE '\[MkDebug-DIAG\]' "${debug_src}"; then
-    fail_with "${debug_src} carries inline diagnostic output — move into debug_diag.rs"
+    fail_with "${debug_src} carries inline diagnostic output; move into debug_diag.rs"
 elif [ ! -f 'src/syscall/microkernel/debug_diag.rs' ]; then
     fail_with "missing src/syscall/microkernel/debug_diag.rs (gated diagnostic module)"
 else
@@ -3617,18 +3809,18 @@ fi
 unset debug_src
 
 # `microkernel/capability` is the MkCap* syscall surface and nothing
-# else. The directory carries `mod.rs` and `handlers.rs` only — there
+# else. The directory carries `mod.rs` and `handlers.rs` only: there
 # is no parallel per-pid capability table, no `init.rs` bootstrap, and
 # no legacy `grant_caps_internal` / `check_caps_internal`. Authority
 # lives in `pcb.caps_bits` and is mutated through `process::caps`.
 flat_cap='src/syscall/microkernel/capability.rs'
 cap_dir='src/syscall/microkernel/capability'
 if [ -e "${flat_cap}" ]; then
-    fail_with "${flat_cap} reappeared — capability is a directory of {mod,handlers}.rs"
+    fail_with "${flat_cap} reappeared; capability is a directory of {mod,handlers}.rs"
 elif [ ! -f "${cap_dir}/mod.rs" ] || [ ! -f "${cap_dir}/handlers.rs" ]; then
     fail_with "${cap_dir} missing one of {mod,handlers}.rs"
 elif [ -e "${cap_dir}/table.rs" ] || [ -e "${cap_dir}/init.rs" ]; then
-    fail_with "${cap_dir} carries a parallel per-pid table — authority belongs in pcb.caps_bits via process::caps"
+    fail_with "${cap_dir} carries a parallel per-pid table; authority belongs in pcb.caps_bits via process::caps"
 else
     note ok "microkernel capability is handler-only; no parallel per-pid table"
 fi
@@ -3641,7 +3833,7 @@ unset cap_dir
 # the single enforceable path.
 parallel_cap_api="$( { grep -RnE '(check_caps_internal|grant_caps_internal|init_cap_for_init)\b' src --include='*.rs' || true; } )"
 if [ -n "${parallel_cap_api}" ]; then
-    fail_with "parallel capability API resurfaced — route through process::caps"
+    fail_with "parallel capability API resurfaced; route through process::caps"
     printf '%s\n' "${parallel_cap_api}" >&2
 else
     note ok "no parallel capability API; authorization routes through process::caps"
@@ -3739,7 +3931,7 @@ gs10_user_rsp="$( { grep -RIn 'gs:0x10' src --include='*.rs' \
     | grep -iE 'user.?rsp|user.?stack|saved.?rsp|saved.?stack' \
     || true; } )"
 if [ -n "${gs10_user_rsp}" ]; then
-    fail_with "gs:0x10 used as saved user stack — must be gs:0x28"
+    fail_with "gs:0x10 used as saved user stack; must be gs:0x28"
     printf '%s\n' "${gs10_user_rsp}" >&2
 else
     note ok "no caller treats gs:0x10 as saved user stack"
@@ -3786,7 +3978,7 @@ unset trampoline
 # number 1.
 write_helper="$( { grep -RIn '\bnonos_libc::write\b' userland --include='*.rs' || true; } )"
 if [ -n "${write_helper}" ]; then
-    fail_with "userland uses nonos_libc::write — debug output must go through mk_debug"
+    fail_with "userland uses nonos_libc::write; debug output must go through mk_debug"
     printf '%s\n' "${write_helper}" >&2
 else
     note ok "userland free of nonos_libc::write"
@@ -3811,7 +4003,7 @@ fi
 unset libc_debug_helper
 
 libc_mk_debug="$( { grep -R -h -E '^pub(\([^)]*\))? const N_MK_DEBUG: i64 = ' userland/libc/src/syscall/numbers --include='*.rs' 2>/dev/null || true; } | head -n 1 | sed 's/.*= //; s/;.*//')"
-kern_mk_debug="$(grep -E '^pub const SYS_MK_DEBUG: u64 = ' src/syscall/microkernel/numbers.rs | sed 's/.*= //; s/;.*//')"
+kern_mk_debug="$(grep -hE '^pub const SYS_MK_DEBUG: u64 = ' src/syscall/microkernel/numbers.rs src/syscall/microkernel/numbers/*.rs | sed 's/.*= //; s/;.*//')"
 if [ "${libc_mk_debug}" != "${kern_mk_debug}" ] || [ -z "${libc_mk_debug}" ]; then
     fail_with "ABI drift: libc N_MK_DEBUG=${libc_mk_debug} vs kernel SYS_MK_DEBUG=${kern_mk_debug}"
 else
@@ -3894,10 +4086,12 @@ unset cap_dir forbidden_cap_files
 # raw old-format Mk numeric IDs may remain as syscall constants.
 defs_src='src/syscall/numbers/defs.rs'
 sys_src='src/syscall/microkernel/numbers.rs'
+# numbers.rs keeps its constants in parts, in numbers/.
+sys_dir='src/syscall/microkernel/numbers'
 libc_numbers='userland/libc/src/syscall/numbers'
 
 defs_non_tag="$(awk '/^pub enum SyscallNumber/{f=1; next} f && /^}/{exit} f && /=/' "${defs_src}" \
-    | grep -vE '=[[:space:]]*tag4\(b"[A-Z0-9]{4}"\)' || true)"
+    | grep -vE '=[[:space:]]*(crate::syscall::abi::)?tag4\(b"[A-Z0-9]{4}"\)' || true)"
 if [ -n "${defs_non_tag}" ]; then
     fail_with "${defs_src} has SyscallNumber discriminants that are not tag4(b\"....\")"
     printf '%s\n' "${defs_non_tag}" >&2
@@ -3906,7 +4100,7 @@ else
 fi
 unset defs_non_tag
 
-sys_non_tag="$(grep -E '^pub const SYS_' "${sys_src}" | grep -vE '=[[:space:]]*tag4\(b"[A-Z0-9]{4}"\);' || true)"
+sys_non_tag="$(grep -hE '^pub const SYS_' "${sys_src}" "${sys_dir}"/*.rs | grep -vE '=[[:space:]]*tag4\(b"[A-Z0-9]{4}"\);' || true)"
 if [ -n "${sys_non_tag}" ]; then
     fail_with "${sys_src} has SYS_* constants that are not tag4(b\"....\")"
     printf '%s\n' "${sys_non_tag}" >&2
@@ -3927,8 +4121,8 @@ unset libc_non_tag
 # No old-format numeric syscall IDs may remain as syscall
 # constants in the active syscall surfaces. Old Mk range was
 # 0x1000..0x1050; old parked range was 900..1309.
-old_mk_lits="$( { grep -nE '=[[:space:]]*0x10[0-5][0-9a-fA-F]\b' "${defs_src}" "${sys_src}" || true; grep -R -n -E '=[[:space:]]*0x10[0-5][0-9a-fA-F]\b' "${libc_numbers}" --include='*.rs' 2>/dev/null || true; } )"
-old_parked_lits="$( { grep -nE '=[[:space:]]*(9[0-9]{2}|10[0-9]{2}|11[0-9]{2}|12[0-9]{2}|13[0-9]{2})[[:space:]]*;' "${defs_src}" "${sys_src}" || true; grep -R -n -E '=[[:space:]]*(9[0-9]{2}|10[0-9]{2}|11[0-9]{2}|12[0-9]{2}|13[0-9]{2})[[:space:]]*;' "${libc_numbers}" --include='*.rs' 2>/dev/null || true; } )"
+old_mk_lits="$( { grep -nE '=[[:space:]]*0x10[0-5][0-9a-fA-F]\b' "${defs_src}" "${sys_src}" "${sys_dir}"/*.rs || true; grep -R -n -E '=[[:space:]]*0x10[0-5][0-9a-fA-F]\b' "${libc_numbers}" --include='*.rs' 2>/dev/null || true; } )"
+old_parked_lits="$( { grep -nE '=[[:space:]]*(9[0-9]{2}|10[0-9]{2}|11[0-9]{2}|12[0-9]{2}|13[0-9]{2})[[:space:]]*;' "${defs_src}" "${sys_src}" "${sys_dir}"/*.rs || true; grep -R -n -E '=[[:space:]]*(9[0-9]{2}|10[0-9]{2}|11[0-9]{2}|12[0-9]{2}|13[0-9]{2})[[:space:]]*;' "${libc_numbers}" --include='*.rs' 2>/dev/null || true; } )"
 if [ -n "${old_mk_lits}" ]; then
     fail_with "old Mk numeric IDs (0x10xx) remain in syscall constants"
     printf '%s\n' "${old_mk_lits}" >&2
@@ -3938,7 +4132,7 @@ elif [ -n "${old_parked_lits}" ]; then
 else
     note ok "no old-format syscall numeric IDs remain in active surfaces"
 fi
-unset old_mk_lits old_parked_lits defs_src sys_src libc_numbers
+unset old_mk_lits old_parked_lits defs_src sys_src sys_dir libc_numbers
 
 # ABI registry coverage. The registry was split into one file per
 # domain under `src/syscall/abi/registry/`; the union of those
@@ -3960,7 +4154,7 @@ elif ! grep -qE '^[[:space:]]+abi::lookup_id\(' "${convert_src}"; then
 elif grep -qE '^[[:space:]]+[0-9]+[[:space:]]*=>[[:space:]]*Some\(Self::' "${convert_src}"; then
     fail_with "${convert_src} carries a parallel numeric match table; route through the registry"
 else
-    enum_variants="$(sed -n '/^pub enum SyscallNumber/,/^}/p' "${syscall_defs}" | grep -oE '[A-Z][A-Za-z0-9]+ *= *tag4' | awk '{print $1}' | sort -u)"
+    enum_variants="$(sed -n '/^pub enum SyscallNumber/,/^}/p' "${syscall_defs}" | grep -oE '[A-Z][A-Za-z0-9]+ *= *(crate::syscall::abi::)?tag4' | awk '{print $1}' | sort -u)"
     registry_variants="$(cat ${abi_registry_files} | grep -oE 'SyscallNumber::[A-Za-z0-9]+' | sed 's/.*:://' | sort)"
     registry_unique="$(printf '%s\n' "${registry_variants}" | sort -u)"
     if [ "${registry_variants}" != "${registry_unique}" ]; then
@@ -4038,12 +4232,12 @@ unset abi_registry_dir abi_registry_files syscall_defs convert_src graphics_park
 # call that delivers to a pid's default inbox; `MkServiceLookup` is
 # the only way to resolve a service name to a port at runtime. All
 # three must be present in numbers, abi registry, dispatch table,
-# cap table, audit names, and libc — any one missing breaks the
+# cap table, audit names, and libc: any one missing breaks the
 # capsule-to-capsule transport story.
 ipc_primitives='src/syscall/microkernel/ipc/recv_from.rs src/syscall/microkernel/ipc/send_to_pid.rs src/syscall/microkernel/ipc/lookup.rs'
 ipc_dispatch='src/syscall/microkernel/dispatch/ipc.rs'
 ipc_defs='src/syscall/numbers/defs.rs'
-ipc_cap='src/syscall/contract/cap_table/mk.rs'
+ipc_cap='src/syscall/contract/cap_table/mk_ipc.rs'
 ipc_libc='userland/libc/src/ipc/recv_from.rs userland/libc/src/ipc/send_to_pid.rs userland/libc/src/ipc/lookup.rs'
 ipc_missing=
 for f in ${ipc_primitives} ${ipc_libc}; do
@@ -4051,11 +4245,11 @@ for f in ${ipc_primitives} ${ipc_libc}; do
 done
 if [ -n "${ipc_missing}" ]; then
     fail_with "missing IPC primitives:${ipc_missing}"
-elif ! grep -qE 'MkIpcRecvFrom = tag4' "${ipc_defs}"; then
+elif ! grep -qE 'MkIpcRecvFrom = (crate::syscall::abi::)?tag4' "${ipc_defs}"; then
     fail_with "${ipc_defs} must declare MkIpcRecvFrom"
-elif ! grep -qE 'MkIpcSendToPid = tag4' "${ipc_defs}"; then
+elif ! grep -qE 'MkIpcSendToPid = (crate::syscall::abi::)?tag4' "${ipc_defs}"; then
     fail_with "${ipc_defs} must declare MkIpcSendToPid"
-elif ! grep -qE 'MkServiceLookup = tag4' "${ipc_defs}"; then
+elif ! grep -qE 'MkServiceLookup = (crate::syscall::abi::)?tag4' "${ipc_defs}"; then
     fail_with "${ipc_defs} must declare MkServiceLookup"
 elif ! grep -qE 'SYS_IPC_RECV_FROM => sys_ipc_recv_from' "${ipc_dispatch}"; then
     fail_with "${ipc_dispatch} must dispatch SYS_IPC_RECV_FROM"
@@ -4088,7 +4282,7 @@ cargo_files="$(find . -maxdepth 5 -name 'Cargo.toml' \
 
 cargo_int80="$( { grep -nE '\bint80\b' ${cargo_files} 2>/dev/null || true; } )"
 if [ -n "${cargo_int80}" ]; then
-    fail_with "Cargo metadata advertises int80 — NØNOS uses x86_64 syscall/sysret"
+    fail_with "Cargo metadata advertises int80; NØNOS uses x86_64 syscall/sysret"
     printf '%s\n' "${cargo_int80}" >&2
 else
     note ok "no Cargo metadata declares int80 gateway"
@@ -4195,6 +4389,15 @@ else
     bash nonos-ci/check-capsule-ports.sh src/hardware src/fs src/security src/userspace >&2 || true
 fi
 
+# The same numbers as each Capsule.mk records them, reply inboxes included,
+# and each spawn file held to its Capsule.mk.
+if python3 -I nonos-ci/check-capsule-endpoints.py . >/dev/null 2>&1; then
+    note ok "capsule endpoints unique and spawn files match their Capsule.mk"
+else
+    fail_with "capsule endpoint collision or Capsule.mk drift"
+    python3 -I nonos-ci/check-capsule-endpoints.py . >&2 || true
+fi
+
 # init_handoff must run validate_security on every BootHandoffV1
 # before the kernel consumes any bootloader-provided field.
 handoff_init=src/boot/handoff/api/init.rs
@@ -4232,7 +4435,7 @@ fi
 unset ta_dir
 
 # NØNOS-ID certificate module: schema/, decode/, verify/, derive.rs,
-# policy.rs. The binary decoder is the authority — there is no JSON
+# policy.rs. The binary decoder is the authority: there is no JSON
 # schema mirror anymore (the wire format is binary).
 idc_dir=src/security/nonos_id_cert
 if [ ! -d "${idc_dir}" ]; then
@@ -4282,7 +4485,7 @@ unset mf_dir
 
 # Forbidden trust-chain naming. We renamed away from "publisher root"
 # (now: NØNOS Trust Anchor) and "Dilithium" (now: ML-DSA-65). Any
-# lingering reference in trust-chain source is a regression — the
+# lingering reference in trust-chain source is a regression: the
 # wire format and the docs must agree.
 forbid_dirs="src/security/nonos_trust_anchor src/security/nonos_id_cert src/security/capsule_manifest src/userspace/capsule_proof_io src/fs/ramfs_capsule src/security/keyring_capsule src/security/entropy_capsule src/security/crypto_capsule src/fs/vfs_capsule src/security/market_capsule src/hardware/virtio_rng_capsule src/hardware/ps2_kbd_capsule src/hardware/virtio_blk_capsule src/hardware/virtio_net_capsule src/hardware/xhci_capsule"
 forbid_tokens="publisher_root PUBLISHER_ROOT Dilithium DILITHIUM PqSig QuantumSig"
@@ -4404,7 +4607,9 @@ else
         'MSSH=0x4853534D' \
         'MSAT=0x5441534D' \
         'MSRL=0x4C52534D' \
-        'MSPR=0x5250534D'; do
+        'MSPR=0x5250534D' \
+        'MSFR=0x5246534D' \
+        'MSFW=0x5746534D'; do
         key="${kv%%=*}"
         value="${kv##*=}"
         if ! grep -qiE "^${key}[[:space:]]*=[[:space:]]*${value}$" "${graphics_sys_abi}"; then
@@ -4447,7 +4652,9 @@ else
         'N_MK_SURFACE_SHARE=MSSH' \
         'N_MK_SURFACE_ATTACH=MSAT' \
         'N_MK_SURFACE_RELEASE=MSRL' \
-        'N_MK_SURFACE_PRESENT=MSPR'; do
+        'N_MK_SURFACE_PRESENT=MSPR' \
+        'N_MK_SURFACE_FENCE_RELEASE=MSFR' \
+        'N_MK_SURFACE_FENCE_WAIT=MSFW'; do
         key="${kv%%=*}"
         tag="${kv##*=}"
         if ! grep -R -qE "^pub\(crate\) const ${key}: i64 = tag4\(b\"${tag}\"\);$" "${libc_sys_numbers}" --include='*.rs' 2>/dev/null; then
@@ -4599,7 +4806,7 @@ unset fb_init_src
 # removal under the legacy-clean-up program. The gate excludes
 # them by exact directory match. Adding a new `crate::network::`
 # use site anywhere else fails the gate.
-network_legacy_skip='src/crypto/asymmetric/curve25519/mod.rs src/test/network_tests.rs src/security/network src/security/monitoring/leak_detection.rs src/entry/network.rs src/sys/settings/network src/sys/settings/mod.rs src/fs/sysfs/class/net.rs src/fs/api.rs'
+network_legacy_skip='src/crypto/asymmetric/curve25519/mod.rs src/test/network_tests.rs src/security/network src/entry/network.rs src/sys/settings/network src/sys/settings/mod.rs src/fs/sysfs/class/net.rs src/fs/api.rs'
 network_use_hits=''
 while IFS= read -r line; do
     path="${line%%:*}"
@@ -4619,7 +4826,7 @@ ${line}"
     fi
 done < <(grep -rEn --include='*.rs' 'crate::network::' src 2>/dev/null || true)
 if [ -n "${network_use_hits}" ]; then
-    fail_with "crate::network::* use sites in active kernel paths — network capsules ship as signed userland capsules under crate::userspace::capsule_net_*"
+    fail_with "crate::network::* use sites in active kernel paths; network capsules ship as signed userland capsules under crate::userspace::capsule_net_*"
     echo "${network_use_hits}" >&2
 else
     note ok "no crate::network::* use sites in active kernel paths"
@@ -4647,7 +4854,7 @@ ${h}"
     fi
 done
 if [ -n "${net_allow_hits}" ]; then
-    fail_with "#[allow(dead_code|unused)] found in net capsule paths — fix by narrowing exports or completing the code path"
+    fail_with "#[allow(dead_code|unused)] found in net capsule paths; fix by narrowing exports or completing the code path"
     echo "${net_allow_hits}" >&2
 else
     note ok "no #[allow(dead_code|unused)] in net capsule paths"
@@ -4656,7 +4863,7 @@ unset net_capsule_dirs net_allow_hits d h
 
 # Every `userland/capsule_*` directory must carry a README contract
 # document. The kernel verifier does not consume it, but reviewers
-# do — and missing READMEs leak through the publish gate.
+# do: and missing READMEs leak through the publish gate.
 missing_readmes=''
 for d in userland/capsule_*; do
     if [ ! -d "${d}" ]; then
@@ -4774,7 +4981,7 @@ unset slot_leaks
 # input_ops modules. Every Mk{Surface,Display,Input}* variant must have
 # a dispatcher arm; routing the syscall through the legacy graphics
 # backend would skip the refcount machinery.
-sr_syscalls='MkSurfaceRegister MkSurfaceShare MkSurfaceAttach MkSurfaceRelease MkSurfacePresent MkDisplayVsyncWait MkInputEventPost MkInputEventDrain'
+sr_syscalls='MkSurfaceRegister MkSurfaceShare MkSurfaceAttach MkSurfaceRelease MkSurfacePresent MkDisplayVsyncWait MkSurfaceFenceRelease MkSurfaceFenceWait MkInputEventPost MkInputEventDrain'
 missing_sr=''
 for nm in ${sr_syscalls}; do
     if ! grep -q "SyscallNumber::${nm}" src/syscall/dispatch/router/dispatch_fn.rs \
@@ -4790,7 +4997,7 @@ done
 if [ -n "${missing_sr}" ]; then
     fail_with "surface/input syscalls without dispatcher arm: ${missing_sr}"
 else
-    note ok "all 8 surface/input syscalls routed through surface_ops/input_ops"
+    note ok "all 10 surface/input syscalls routed through surface_ops/input_ops"
 fi
 unset sr_syscalls missing_sr nm
 
@@ -4865,6 +5072,629 @@ else
     fail_with "check_mirror_caps: a spawn mirror or README disagrees with its manifest"
 fi
 unset mirror_out
+
+# A publisher's capsule declaring a name outside its namespace is refused at
+# load (name_rule.rs), so it would install and never start.
+if pub_out="$(python3 scripts/check_publisher_names.py --self-test 2>&1 &&
+              python3 scripts/check_publisher_names.py 2>&1)"; then
+    note ok "every publisher capsule's names are under its namespace (check_publisher_names)"
+else
+    tail -n 5 <<< "${pub_out}" >&2
+    fail_with "check_publisher_names: a publisher capsule declares a name outside its namespace"
+fi
+unset pub_out
+
+# Draining the raw input ring reads every key typed. Its bit belongs to the
+# input router and to no driver; the seal refuses it elsewhere too.
+# capsule_linux dials a local-network mirror directly, past nonos_route_link,
+# only in a development build: the dev-mirror feature gates every piece of
+# that path, and no release set builds with it (docs/build/dev-mirror.md).
+if dev_mirror_out="$(python3 scripts/check_dev_mirror.py 2>&1)" \
+    && python3 scripts/check_dev_mirror.py --self-test >/dev/null 2>&1; then
+    note ok "capsule_linux's direct dial is development only (check_dev_mirror)"
+else
+    printf '%s\n' "${dev_mirror_out}" >&2
+    fail_with "check_dev_mirror: capsule_linux's direct dial reaches a release build"
+fi
+unset dev_mirror_out
+
+if drain_out="$(python3 scripts/check_input_drain_cap.py 2>&1)"; then
+    note ok "InputDrain is held by the input router alone (check_input_drain_cap)"
+else
+    tail -n 5 <<< "${drain_out}" >&2
+    fail_with "check_input_drain_cap: a capsule other than the input router asks for InputDrain"
+fi
+unset drain_out
+
+# A camera's frames and a microphone's samples never pass the kernel, so the
+# bits that gate them are kept scarce by signing alone: no capsule until
+# a signed policy names one.
+if capture_out="$(python3 scripts/check_capture_caps.py 2>&1)"; then
+    note ok "CameraCapture, MicrophoneCapture and ScreenCapture are held by no capsule (check_capture_caps)"
+else
+    tail -n 5 <<< "${capture_out}" >&2
+    fail_with "check_capture_caps: a capsule asks for a capture bit (camera, microphone, screen)"
+fi
+unset capture_out
+# A capsule the catalogue says the kernel spawns must have its spawn mirror,
+# and its feature named in kernel source: capsule_power had neither, and the
+# shell's power-off found no service on any image.
+if mirrors_out="$(python3 scripts/check_kernel_mirrors.py 2>&1)" &&
+   python3 scripts/check_kernel_mirrors.py --self-test >/dev/null 2>&1; then
+    note ok "every catalogued kernel spawn has its mirror and its feature (check_kernel_mirrors)"
+else
+    tail -n 5 <<< "${mirrors_out}" >&2
+    fail_with "check_kernel_mirrors: a capsule the kernel should spawn has no mirror"
+fi
+unset mirrors_out
+# The flake builds capsules from tools/nix's catalogues, so one left behind by
+# a new role makes the spawn refuse it on the next image. Only `nix flake
+# check` compared them; here the same comparison runs from make's own output.
+cat_dir="$(mktemp -d)"
+if (for which in capsule capsule-dev store; do
+        make -s --no-print-directory NONOS_IN_FLAKE=1 NONOS_QUIET=1 \
+            "nonos-mk-${which}-catalogue" > "${cat_dir}/${which}.json" || exit 1
+    done) && cat_out="$(TMPDIR="${cat_dir}" python3 -I tools/nix/catalogues.py --check 2>&1)"; then
+    note ok "tools/nix catalogues match what make says the capsules are (catalogues.py)"
+else
+    tail -n 5 <<< "${cat_out:-make failed}" >&2
+    fail_with "catalogues: tools/nix is stale; regenerate with python3 tools/nix/catalogues.py"
+fi
+rm -rf "${cat_dir}"
+unset cat_dir cat_out
+
+# SPHINCS+, NTRU and Classic McEliece do not ship: nothing turns on the
+# feature that builds them.
+if bash nonos-ci/check-pqc-unvetted.sh >/dev/null 2>&1; then
+    note ok "no default, profile or build turns on pqc-unvetted"
+else
+    bash nonos-ci/check-pqc-unvetted.sh >&2 || true
+    fail_with "pqc-unvetted is turned on by a build: those schemes do not ship"
+fi
+
+# Every image starts every CPU: no profile, mk lane or QEMU lane drops back to
+# the boot CPU alone, as 0.9.2's did (cpu-2).
+if smp_out="$(python3 nonos-ci/check-smp-default.py 2>&1)"; then
+    note ok "every build and QEMU lane starts every CPU (check-smp-default)"
+else
+    printf '%s\n' "${smp_out}" >&2
+    fail_with "check-smp-default: a build or QEMU lane runs on one CPU"
+fi
+unset smp_out
+
+# No kernel lock is taken again by a path that already holds it, by name across
+# src/ (lock_retake/graph.py says what is read); its fixtures run first.
+retake_check='nonos-ci/check-lock-retake.py'
+if retake_out="$(python3 "${retake_check}" --self 2>&1 && python3 "${retake_check}" 2>&1)"; then
+    note ok "no kernel lock taken again on a path that holds it (check-lock-retake)"
+else
+    printf '%s\n' "${retake_out}" >&2
+    fail_with "check-lock-retake: a lock is taken again on a path that holds it"
+fi
+unset retake_out retake_check
+# Every crate's tests run in a lane or are listed with an owner, and
+# tools/nix/test-lanes.json is what the manifests' markers say.
+if lanes_out="$(python3 scripts/check_test_lanes.py 2>&1)"; then
+    note ok "every crate's tests run in a lane or are listed (check_test_lanes)"
+else
+    tail -n 5 <<< "${lanes_out}" >&2
+    fail_with "check_test_lanes: a test runs in no lane and is not listed"
+fi
+unset lanes_out
+# The keymap a Wayland guest is given is generated data; regenerating it is a
+# deliberate step (tools/nonos-linux-keymap), and this holds it to its pin.
+if keymap_out="$(python3 scripts/check_keymap.py 2>&1)"; then
+    note ok "the guest keymap is the pinned one (check_keymap)"
+else
+    tail -n 5 <<< "${keymap_out}" >&2
+    fail_with "check_keymap: keymap-us.xkb differs from its pin"
+fi
+unset keymap_out
+
+# Every Wayland global foot looks for is offered, or held back with a reason.
+if foot_out="$(python3 scripts/check_foot_globals.py 2>&1)"; then
+    note ok "foot's Wayland globals are offered or held (check_foot_globals)"
+else
+    tail -n 5 <<< "${foot_out}" >&2
+    fail_with "check_foot_globals: a global foot looks for is neither offered nor held"
+fi
+unset foot_out
+
+# Every gate between a Linux guest and the outside is where its table says.
+if gates_out="$(python3 scripts/check_linux_gates.py 2>&1)"; then
+    note ok "a Linux guest's gates are where guest-gates.txt says (check_linux_gates)"
+else
+    tail -n 10 <<< "${gates_out}" >&2
+    fail_with "check_linux_gates: a guest gate moved, went, or a new file answers a frame"
+fi
+unset gates_out
+# K6f: each driver capsule's discover table stays inside its kernel scope row
+# (src/hardware/broker/scope_table.rs), and the row admits no id range the
+# table never names; the self-test first, so a parser that stopped seeing ids
+# cannot pass by finding none.
+if scope_out="$(python3 scripts/check_driver_scope.py --self-test 2>&1 \
+    && python3 scripts/check_driver_scope.py 2>&1)"; then
+    note ok "every driver's discover table and its scope row agree (check_driver_scope)"
+else
+    tail -n 5 <<< "${scope_out}" >&2
+    fail_with "check_driver_scope: a driver capsule and its scope row disagree"
+fi
+unset scope_out
+# The MediaTek firmware package is pinned once, in the mt7921e driver, and
+# the loader's paths, the kernel's served kinds and the nix artifact's list
+# agree with it; no pinned file is committed or included in a source. The
+# self-test first, so a check that stopped reading the pins cannot pass.
+if mtk_out="$(python3 scripts/check_mediatek_firmware.py --self-test 2>&1 \
+    && python3 scripts/check_mediatek_firmware.py 2>&1)"; then
+    note ok "the MediaTek firmware package agrees with its pins and is not in the tree (check_mediatek_firmware)"
+else
+    tail -n 5 <<< "${mtk_out}" >&2
+    fail_with "check_mediatek_firmware: a MediaTek firmware pin disagrees, or its bytes are in the tree"
+fi
+unset mtk_out
+# G-84: every display driver the compositor tries, with a capsule, is in the
+# full desktop image or on a list that may only shrink; the self-test first,
+# so a scan that stopped seeing drivers cannot pass by finding none.
+if display_out="$(python3 scripts/check_display_profiles.py --self-test 2>&1 \
+    && python3 scripts/check_display_profiles.py 2>&1)"; then
+    note ok "every display driver ships in the full desktop image (check_display_profiles)"
+else
+    tail -n 5 <<< "${display_out}" >&2
+    fail_with "check_display_profiles: a display driver is left out of microkernel-full-gui"
+fi
+unset display_out
+# The copy-only features (selftest-panic, agentproof-headless) are for a dev
+# image's copy alone: no committed build may carry them; the self-test first.
+if copy_only_out="$(python3 scripts/check_copy_only_features.py --self-test 2>&1 \
+    && python3 scripts/check_copy_only_features.py 2>&1)"; then
+    note ok "no committed build carries a copy-only feature (check_copy_only_features)"
+else
+    tail -n 5 <<< "${copy_only_out}" >&2
+    fail_with "check_copy_only_features: a committed build carries a copy-only feature"
+fi
+unset copy_only_out
+# The surface registry's GATE is a spin lock: a holder that reaches a function
+# taking it again spins forever with interrupts off, and the surface path on
+# every CPU stops behind it (orphans::reclaim and reclaim_dma, the black
+# desktop). The self-test first, so a scan that stopped seeing holders cannot
+# pass by finding none.
+if gate_out="$(python3 scripts/check_gate_reentry.py --self-test 2>&1 \
+    && python3 scripts/check_gate_reentry.py 2>&1)"; then
+    note ok "no surface registry function takes GATE while holding it (check_gate_reentry)"
+else
+    tail -n 5 <<< "${gate_out}" >&2
+    fail_with "check_gate_reentry: a GATE holder reaches a function that takes GATE again"
+fi
+unset gate_out
+# The IPC pending-reply table's PENDING is a spin lock the served mark takes at
+# every dequeue: a holder that calls out (the inbox, the scheduler, delivery) or
+# back into PENDING, a mark under another lock, or a dequeue never marked, and
+# replies wait forever or answer a request still in the inbox. Self-test first.
+if pending_out="$(python3 scripts/check_pending_order.py --self-test 2>&1 \
+    && python3 scripts/check_pending_order.py 2>&1)"; then
+    note ok "PENDING is taken in one order and every dequeue marks (check_pending_order)"
+else
+    tail -n 5 <<< "${pending_out}" >&2
+    fail_with "check_pending_order: a PENDING holder calls out, or a dequeue skips the served mark"
+fi
+unset pending_out
+
+# nonos-stark-enroll writes the policy roots. A crate it builds that compiles
+# one in is rebuilt by every enrolment, and the stamps made with the old
+# binary go stale: the kernel was re-enrolled after the loader baked its root,
+# and the loader refused it. The self-test first, so a scan that stopped
+# seeing includes cannot pass by finding none.
+if enrol_out="$(python3 scripts/check_enrol_inputs.py --self-test 2>&1 \
+    && python3 scripts/check_enrol_inputs.py 2>&1)"; then
+    note ok "the enrolment tool compiles in none of the roots it writes (check_enrol_inputs)"
+else
+    tail -n 5 <<< "${enrol_out}" >&2
+    fail_with "check_enrol_inputs: nonos-stark-enroll compiles in a trust file it writes"
+fi
+unset enrol_out
+
+# A capsule built into the kernel with an empty ELF, cert, manifest or trailer
+# must not compile: each embedding module asserts its consts are not empty, and
+# a spawn reads an empty embedded image as "not built" (B-02). The self-test
+# first, so a scan that stopped seeing embeds cannot pass by finding none.
+if embed_out="$(python3 scripts/check_embed_asserts.py --self-test 2>&1 \
+    && python3 scripts/check_embed_asserts.py 2>&1)"; then
+    note ok "every embedded capsule refuses to compile with an empty file (check_embed_asserts)"
+else
+    tail -n 5 <<< "${embed_out}" >&2
+    fail_with "check_embed_asserts: an embedded capsule lacks its empty-image assert"
+fi
+unset embed_out
+
+# nonos-mk-esp names the kernel it packs and warns when it is the bare
+# microkernel-core, which starts no capsules (B-02).
+if esp_out="$(python3 scripts/check_esp_profile.py --self-test 2>&1 \
+    && python3 scripts/check_esp_profile.py 2>&1)"; then
+    note ok "nonos-mk-esp names the kernel it packs and warns on a core kernel (check_esp_profile)"
+else
+    tail -n 5 <<< "${esp_out}" >&2
+    fail_with "check_esp_profile: nonos-mk-esp lost its kernel record or its warning"
+fi
+unset esp_out
+# The documented desktop path packs the desktop: under -j the default kernel
+# rule waits for a profile build on the command line and keeps its ELF, and
+# the committed image ceiling admits every capsule's own ceiling (B-02).
+if kgoal_out="$(python3 scripts/check_kernel_goals.py --self-test 2>&1 \
+    && python3 scripts/check_kernel_goals.py 2>&1 \
+    && python3 scripts/check_image_ceiling.py --self-test 2>&1 \
+    && python3 scripts/check_image_ceiling.py 2>&1)"; then
+    note ok "a profile build beside nonos-mk-esp is what gets packed, and the ceiling admits it (check_kernel_goals, check_image_ceiling)"
+else
+    tail -n 6 <<< "${kgoal_out}" >&2
+    fail_with "check_kernel_goals/check_image_ceiling: the make path can pack the wrong kernel or refuse its capsules"
+fi
+unset kgoal_out
+
+# The GPU pages in docs/hardware say what each GPU gets today; the check holds
+# them to the code they describe. The self-test first, so a check that stopped
+# reading the pages cannot pass by finding nothing.
+if gpu_doc_out="$(python3 scripts/check_gpu_doc.py --self-test 2>&1 \
+    && python3 scripts/check_gpu_doc.py 2>&1)"; then
+    note ok "the GPU pages match the tree (check_gpu_doc)"
+else
+    tail -n 5 <<< "${gpu_doc_out}" >&2
+    fail_with "check_gpu_doc: docs/hardware/gpu*.md is out of step with the tree"
+fi
+unset gpu_doc_out
+
+# Setup, Settings, About and the Terminal show the release; each reads it from
+# VERSION, so bumping that file is the whole bump. The self-test first, so a
+# scan that stopped reading the sources cannot pass by finding nothing.
+if release_out="$(python3 scripts/check_release_string.py --self-test 2>&1 \
+    && python3 scripts/check_release_string.py 2>&1)"; then
+    note ok "every screen's release comes from VERSION (check_release_string)"
+else
+    tail -n 5 <<< "${release_out}" >&2
+    fail_with "check_release_string: a screen spells the release instead of reading VERSION"
+fi
+unset release_out
+
+# nonos-harden reads GO over a nonos-verify gap only when the gap is on
+# scripts/baselines/declared-limits.txt; the list follows the source and may
+# only shrink. The self-test first, so a parser that stopped seeing gaps
+# cannot pass by finding none.
+if limits_out="$(python3 scripts/check_declared_limits.py --self-test 2>&1 \
+    && python3 scripts/check_declared_limits.py 2>&1)"; then
+    note ok "nonos-harden's declared limits are in the source and only shrink (check_declared_limits)"
+else
+    tail -n 5 <<< "${limits_out}" >&2
+    fail_with "check_declared_limits: the declared-limits list names a gap it may not"
+fi
+unset limits_out
+# An AP asked to park parks only at a checkpoint of bring_up, where it holds
+# no lock, before the boot CPU sends INIT; the self-test first, so a parser
+# that stopped seeing statements cannot pass by finding none.
+if park_out="$(python3 scripts/check_ap_checkpoints.py --self-test 2>&1 \
+    && python3 scripts/check_ap_checkpoints.py 2>&1)"; then
+    note ok "every AP bring-up step is followed by a checkpoint outside any lock (check_ap_checkpoints)"
+else
+    tail -n 5 <<< "${park_out}" >&2
+    fail_with "check_ap_checkpoints: an AP could park holding a lock, or a step has no checkpoint"
+fi
+unset park_out
+# The SMP boot proofs (shootdown trace, forced park, forced stall) are defined
+# alone and named by no profile, image list, make lane or workflow; the kernel
+# refuses them only beside production and release. Self-test first.
+if proofs_out="$(python3 scripts/check_proof_features.py --self-test 2>&1 \
+    && python3 scripts/check_proof_features.py 2>&1)"; then
+    note ok "no profile or image enables an SMP boot proof (check_proof_features)"
+else
+    tail -n 5 <<< "${proofs_out}" >&2
+    fail_with "check_proof_features: a profile, image or lane enables an SMP boot proof"
+fi
+unset proofs_out
+# The power button is armed only once device interrupt routing is up: armed
+# at the broker's seeding the SCI's mask is refused and the button stays dead
+# The order in the source, and the line a q35 boot cell must carry.
+if pbo_out="$(python3 scripts/check_power_button_order.py --self-test 2>&1 \
+    && python3 scripts/check_power_button_order.py 2>&1 \
+    && (cd scripts && python3 -m unittest -q bootmatrix.test_power 2>&1))"; then
+    note ok "the power button is armed after routing, and q35 cells must see it armed"
+else
+    tail -n 5 <<< "${pbo_out}" >&2
+    fail_with "power button: armed before device interrupt routing, or the q35 verdict does not hold it"
+fi
+unset pbo_out
+# Every boot matrix cell waits for the kernel's boot census and fails a red
+# one, naming each missing device (track 8).
+if census_out="$(cd scripts && python3 -m unittest -q bootmatrix.test_census 2>&1)"; then
+    note ok "boot matrix cells must end on a green boot census"
+else
+    tail -n 5 <<< "${census_out}" >&2
+    fail_with "boot census: the boot matrix's census verdict does not hold"
+fi
+unset census_out
+# An AP whose stack or boot context cannot be made fails before INIT is sent;
+# that failure prints its reason ("not started: ...") instead of folding into
+# a bare false. Only ap_start/one.rs calls ap_unit::start, and nothing drops it.
+if aps_out="$(python3 scripts/check_ap_start_reasons.py --self-test 2>&1 \
+    && python3 scripts/check_ap_start_reasons.py 2>&1)"; then
+    note ok "every failed AP start says why (check_ap_start_reasons)"
+else
+    tail -n 5 <<< "${aps_out}" >&2
+    fail_with "ap start: a failed AP start is discarded without its reason"
+fi
+unset aps_out
+# Which architectures are ACPI platforms, and which bind MSI, is said once, by
+# acpi_only! and msi_only! in src/arch/acpi_capsule/gate.rs; modules that exist
+# only there are declared inside, and nothing but mod and use (rustfmt skips them).
+if gates_out="$(python3 scripts/check_platform_gates.py --self-test 2>&1 \
+    && python3 scripts/check_platform_gates.py 2>&1)"; then
+    note ok "the platform gates name their arches alone and hold only mod and use (check_platform_gates)"
+else
+    tail -n 5 <<< "${gates_out}" >&2
+    fail_with "platform gates: a gate names another arch, or holds code"
+fi
+unset gates_out
+# An x86_64 kernel without nonos-arch-iommu is not one: the platform init
+# reaches the IOMMU unconditionally. arch-x86_64 implies it, every kernel feature
+# set resolves to it, and src/arch/x86_64 refuses to compile without it.
+if xio_out="$(python3 scripts/check_x86_iommu_feature.py --self-test 2>&1 \
+    && python3 scripts/check_x86_iommu_feature.py 2>&1)"; then
+    note ok "no x86_64 kernel feature set lacks nonos-arch-iommu (check_x86_iommu_feature)"
+else
+    tail -n 5 <<< "${xio_out}" >&2
+    fail_with "x86_64 iommu feature: a kernel feature set can leave nonos-arch-iommu out"
+fi
+unset xio_out
+# The pre-push check every unit runs (tools/nonos-unit-check): rustfmt, the
+# 75-line rule, no new #[allow], no key material. Its self-test makes each
+# finding in a scratch repository and proves a clean unit passes.
+if uc_out="$(python3 tools/nonos-unit-check --self-test 2>&1)"; then
+    note ok "the unit check catches what it says (nonos-unit-check)"
+else
+    tail -n 5 <<< "${uc_out}" >&2
+    fail_with "nonos-unit-check: its self-test failed"
+fi
+unset uc_out
+# The judge of the shootdown boot proof's log: a full flush reaching every
+# AP and a user-asid round reaching only the AP that holds the asid. The boot
+# is local (no lane may build the proof); its judge is held here.
+if spl_out="$(python3 scripts/check_shootdown_proof_log.py --self-test 2>&1)"; then
+    note ok "the shootdown proof's log judge rejects its bad logs"
+else
+    tail -n 5 <<< "${spl_out}" >&2
+    fail_with "check_shootdown_proof_log: the judge accepts a bad log"
+fi
+unset spl_out
+# A kernel feature that gates code and that no lane turns on is dark; the dark
+# set may only shrink (scripts/baselines/dark-features.txt). The SMP boot
+# proofs and pqc-unvetted are lit by the compile-only check-dark-features.
+if dark_out="$(python3 scripts/check_dark_features.py --self-test 2>&1 \
+    && python3 scripts/check_dark_features.py 2>&1)"; then
+    note ok "no kernel feature joined the dark set (check_dark_features)"
+else
+    tail -n 8 <<< "${dark_out}" >&2
+    fail_with "check_dark_features: a feature gates code that no lane builds"
+fi
+unset dark_out
+# The ipc.call diag lines name the endpoint and timing, never a pid: kernel
+# lines leave the machine in photos and bug reports (K10, K19, B-04).
+if ipcpid_out="$(python3 scripts/check_ipc_diag_no_pid.py --self-test 2>&1 \
+    && python3 scripts/check_ipc_diag_no_pid.py 2>&1)"; then
+    note ok "no ipc.call diag line can format a pid (check_ipc_diag_no_pid)"
+else
+    tail -n 5 <<< "${ipcpid_out}" >&2
+    fail_with "check_ipc_diag_no_pid: an ipc.call diag line can format a pid"
+fi
+unset ipcpid_out
+# Guests.mk's scratch publisher pairs are minted under target/, never .keys/,
+# which holds the operator's own keys (B-03).
+if gkeys_out="$(python3 scripts/check_guest_keys.py --self-test 2>&1 \
+    && python3 scripts/check_guest_keys.py 2>&1)"; then
+    note ok "Linux guests' scratch keys are minted under target/ (check_guest_keys)"
+else
+    tail -n 6 <<< "${gkeys_out}" >&2
+    fail_with "check_guest_keys: Guests.mk mints or signs from outside target/"
+fi
+unset gkeys_out
+# The test guests' box names only services the Linux policy build takes; a
+# reserved one stopped every guest image from building (B-03).
+if gbox_out="$(python3 scripts/check_guest_box.py --self-test 2>&1 \
+    && python3 scripts/check_guest_box.py 2>&1)"; then
+    note ok "the Linux guests' box names only services the policy build takes (check_guest_box)"
+else
+    tail -n 6 <<< "${gbox_out}" >&2
+    fail_with "check_guest_box: GuestPolicies.mk names a service the policy build refuses"
+fi
+unset gbox_out
+# No kernel serial line is written in pieces: on more than one CPU another
+# CPU's line lands between them. A line is a Line, a whole literal, or a
+# process's own bytes. The self-test first, so a scan that stopped seeing
+# pieces cannot pass by finding none.
+if whole_out="$(python3 scripts/check_serial_whole_lines.py --self-test 2>&1 \
+    && python3 scripts/check_serial_whole_lines.py 2>&1)"; then
+    note ok "no kernel serial line is written in pieces (check_serial_whole_lines)"
+else
+    tail -n 5 <<< "${whole_out}" >&2
+    fail_with "check_serial_whole_lines: a kernel serial line is written in pieces"
+fi
+unset whole_out
+# A release console carries no process's bytes and no Linux guest's name:
+# MkDebug, StdoutWrite and the fd stdio path copy to serial only behind
+# capsule-serial-debug, which no release profile keeps, and a process is named
+# on a line only through Line::who. The self-test first.
+if private_out="$(python3 scripts/check_private_serial.py --self-test 2>&1 \
+    && python3 scripts/check_private_serial.py 2>&1)"; then
+    note ok "no process bytes or guest names reach a release console (check_private_serial)"
+else
+    tail -n 5 <<< "${private_out}" >&2
+    fail_with "check_private_serial: a process's bytes or a guest's name reach a release console"
+fi
+unset private_out
+# A release takes the capsules as make declares them, never the development
+# set (capsules-dev): the lines that choose it are pinned, and a release seal
+# handed it refuses by what was built, not by the flag. The self-tests first,
+# so a check that stopped seeing a mutant cannot pass quietly.
+if devset_out="$(python3 scripts/check_dev_capsule_set.py --self-test 2>&1 \
+    && python3 scripts/check_dev_capsule_set.py 2>&1 \
+    && python3 scripts/check_seal_dev_refusal.py 2>&1)"; then
+    note ok "no release takes the development capsule set (check_dev_capsule_set, check_seal_dev_refusal)"
+else
+    tail -n 8 <<< "${devset_out}" >&2
+    fail_with "check_dev_capsule_set: a release path can take the development capsule set"
+fi
+unset devset_out
+
+# Every argv the kernel writes is held to one bound, the one userland reads
+# it into (src/process/core/argv_bound.rs; check_argv_bound).
+if argv_out="$(python3 scripts/check_argv_bound.py --self-test 2>&1 \
+    && python3 scripts/check_argv_bound.py 2>&1)"; then
+    note ok "every argv is held to one bound, the one userland reads (check_argv_bound)"
+else
+    tail -n 6 <<< "${argv_out}" >&2
+    fail_with "check_argv_bound: an argv can pass what userland reads"
+fi
+unset argv_out
+
+# The host relay a development image installs through serves a package the
+# market catalogue lists only as the bytes its lock pins, and a NONOS mirror
+# content tar only as the bytes its name pins (nonos-mirror-relay).
+if relay_out="$( (cd tools && python3 -m unittest -q nonos_mirror_relay.test_pins nonos_mirror_relay.test_content nonos_mirror_relay.test_image) 2>&1)"; then
+    note ok "the mirror relay serves a locked package or a content tar only as its pinned bytes (nonos_mirror_relay)"
+else
+    tail -n 8 <<< "${relay_out}" >&2
+    fail_with "nonos_mirror_relay: the relay can serve a locked package or content as other bytes"
+fi
+unset relay_out
+
+# The Gauntlet's verdict and its receipt check, with no image: a run passes
+# only when its report came whole and its receipt verified, and a receipt
+# with one byte flipped was refused (tools/agentproof_gauntlet).
+if gauntlet_out="$( (cd tools && python3 -m unittest -q agentproof_gauntlet.test_verdict \
+    agentproof_gauntlet.test_verdict_edges agentproof_gauntlet.test_receipt \
+    agentproof_gauntlet.test_receipt_rule) 2>&1)"; then
+    note ok "the Gauntlet judges a run by its report and a receipt that verifies (agentproof_gauntlet)"
+else
+    tail -n 8 <<< "${gauntlet_out}" >&2
+    fail_with "agentproof_gauntlet: the verdict or the receipt check is wrong"
+fi
+unset gauntlet_out
+# The market catalogue tool (tools/nonos_market_catalogue): the listings it
+# writes, the lock it seals against and its hostile-input refusals. It ran in
+# no lane once, and two failures sat unseen; now a failure stops the checks.
+if catalogue_out="$(python3 -m unittest discover -s tools/nonos_market_catalogue -t tools \
+    -p 'test_[!m]*.py' 2>&1)"; then
+    note ok "the market catalogue tool's suite passes (nonos_market_catalogue)"
+else
+    tail -n 8 <<< "${catalogue_out}" >&2
+    fail_with "nonos_market_catalogue: its suite fails"
+fi
+unset catalogue_out
+
+# Its mutants, each a refusal removed that the suite must then catch: the
+# suite once a mutant, so its own block, as market-catalogue-mutants is its
+# own lane in checks.nix.
+if mutants_out="$(python3 -m unittest discover -s tools/nonos_market_catalogue -t tools \
+    -p 'test_mutants.py' 2>&1)"; then
+    note ok "every catalogue mutant is caught by its suite (nonos_market_catalogue mutants)"
+else
+    tail -n 8 <<< "${mutants_out}" >&2
+    fail_with "nonos_market_catalogue: a mutant survives its suite"
+fi
+unset mutants_out
+
+# The other tools' suites, as static-hygiene runs them, and the guard that no
+# tools/ test file runs in no lane (check_tool_suites, its self-test first).
+for suite in nonos_data_plan nonos_linux_pack nonos_linux_sources nonos_office_roundtrip nonos_qemu nonos_qwen_tier nonos_zero_state; do
+    if suite_out="$(python3 -m unittest discover -s "tools/${suite}" -t tools -p 'test_*.py' 2>&1)"; then
+        note ok "tools/${suite}: its suite passes"
+    else
+        tail -n 8 <<< "${suite_out}" >&2
+        fail_with "tools/${suite}: its suite fails"
+    fi
+done
+unset suite suite_out
+if suites_out="$(python3 scripts/check_tool_suites.py --self-test 2>&1 \
+    && python3 scripts/check_tool_suites.py 2>&1)"; then
+    note ok "every tools/ test file runs in a lane (check_tool_suites)"
+else
+    tail -n 8 <<< "${suites_out}" >&2
+    fail_with "check_tool_suites: a tools/ test file runs in no lane"
+fi
+unset suites_out
+
+# A drive whose `until` step times out leaves every CPU's registers and the
+# code at each one's PC behind, read from that CPU; an unplug step pulls a
+# device out or fails the run; a drive filmed (--record) stops ffmpeg, then
+# QEMU, then Xvfb, and the tutorial's steps are all steps it knows
+# (tools/nonos_drive).
+if drive_out="$( (cd tools && python3 -m unittest -q nonos_drive.test_drive \
+    nonos_drive.test_plug nonos_drive.test_record) 2>&1)"; then
+    note ok "a drive that stops at a step leaves every CPU's state, and unplugs (nonos_drive)"
+else
+    tail -n 8 <<< "${drive_out}" >&2
+    fail_with "nonos_drive: a timed-out step leaves no state, or an unplug step lies"
+fi
+unset drive_out
+
+# A drive's type: step sends every printable character as the keys that type
+# it, and refuses one with no key instead of dropping it; a say: caption is
+# renamed into place whole; each rule's mutant fails the keys or caption
+# suite (tools/nonos_drive/mutants.json).
+if keys_out="$( (cd tools && python3 -m unittest -q nonos_drive.test_keys nonos_drive.test_caption \
+    nonos_drive.test_mutants) 2>&1)"; then
+    note ok "a typed line reaches the guest whole, or the drive stops (nonos_drive)"
+else
+    tail -n 8 <<< "${keys_out}" >&2
+    fail_with "nonos_drive: a typed character can be dropped without a word"
+fi
+unset keys_out
+
+# Every way off the machine is listed: a capsule that gains Network, or an
+# address, host or build-time endpoint new to a networked capsule's source,
+# fails until docs/security/privacy.md names it with why and how to turn it
+# off; a row the code no longer has fails too. The audit's own tests run first.
+if egress_out="$( (cd tools && python3 -m unittest -q nonos_egress_audit.test_egress) 2>&1 \
+    && python3 tools/nonos-egress-audit 2>&1)"; then
+    note ok "every outbound path is listed in docs/security/privacy.md (nonos-egress-audit)"
+else
+    tail -n 8 <<< "${egress_out}" >&2
+    fail_with "nonos-egress-audit: a way off the machine is not listed, or a row is stale"
+fi
+unset egress_out
+# The development market catalogue (P4) is for a development
+# seal in nonos-dev-image's copy alone, signed by that copy's throwaway key:
+# no release path names it, and the seal's choice of it still holds when run.
+# The self-test first, so a scan that stopped seeing it cannot pass quietly.
+if devcat_out="$(python3 scripts/check_dev_catalogue.py --self-test 2>&1 \
+    && python3 scripts/check_dev_catalogue.py 2>&1)"; then
+    note ok "only a development seal takes the test catalogue (check_dev_catalogue)"
+else
+    tail -n 8 <<< "${devcat_out}" >&2
+    fail_with "check_dev_catalogue: a release path can take the development catalogue"
+fi
+unset devcat_out
+# The local test chain (P5) is a development capsule feature alone: no
+# release profile, capsule declaration, dependency, lane or workflow turns it
+# on (that a release never takes the development set is check_dev_capsule_set's,
+# above). The self-test first, so a scan that stopped seeing it cannot pass
+# quietly.
+if devnet_out="$(python3 scripts/check_devnet_feature.py --self-test 2>&1 \
+    && python3 scripts/check_devnet_feature.py 2>&1)"; then
+    note ok "no release can turn the local test chain on (check_devnet_feature)"
+else
+    tail -n 8 <<< "${devnet_out}" >&2
+    fail_with "check_devnet_feature: a release profile or capsule can turn the local test chain on"
+fi
+unset devnet_out
+
+# Only the broker turns an MSI or MSI-X message on, through interrupt
+# remapping; the compat builders that wrote one straight to the local APIC are
+# gone. The self-test first, so a check that stopped seeing a mutant cannot pass.
+if msib_out="$(python3 scripts/check_msi_builders.py --self-test 2>&1 \
+    && python3 scripts/check_msi_builders.py 2>&1)"; then
+    note ok "no compat MSI builder in src/drivers/pci: only the broker turns a message on (check_msi_builders)"
+else
+    tail -n 6 <<< "${msib_out}" >&2
+    fail_with "check_msi_builders: a builder that writes an unremapped MSI message is back"
+fi
+unset msib_out
 
 if [ "${fail}" -ne 0 ]; then
     echo

@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::security::dev_roots::Authority;
 use crate::security::nonos_trust_anchor::NonosTrustAnchorPolicy;
 
 use super::super::attested_parent::AttestedParent;
+use super::super::launch_trace::Trace;
 use super::super::spec::{CapsuleSpecVerified, SpawnError};
 use super::install::{install, InstallParams};
 use super::preflight;
@@ -29,21 +29,27 @@ pub fn spawn_verified(
     trust_anchor: &NonosTrustAnchorPolicy,
     now_ms: Option<u64>,
 ) -> Result<u32, SpawnError> {
-    spawn_verified_as(spec, trust_anchor, now_ms, None)
+    spawn_verified_as(spec, trust_anchor, now_ms, None, None)
 }
 
-// Same as `spawn_verified`, but attributes the spawned process to
-// `on_behalf_of` (a kernel-attested pid) instead of the caller. Used by the
-// capsule-load-from-store path when the caller holds spawn-broker authority.
+// As `spawn_verified`, parented to `on_behalf_of`, a kernel-attested pid, not
+// the caller (the store load, with spawn-broker authority); holding `argv`.
 pub(crate) fn spawn_verified_as(
     spec: &CapsuleSpecVerified<'_>,
     trust_anchor: &NonosTrustAnchorPolicy,
     now_ms: Option<u64>,
     on_behalf_of: Option<AttestedParent>,
+    argv: Option<alloc::vec::Vec<alloc::string::String>>,
 ) -> Result<u32, SpawnError> {
     crate::sys::bench::mark_named(b"capsule_spawn_start", spec.name.as_bytes());
+    // No binary, certificate or manifest: an image built without this capsule.
+    let embedded = [spec.elf, spec.nonos_id_cert_bytes, spec.manifest_bytes];
+    if embedded.iter().all(|b| b.is_empty()) {
+        return Err(SpawnError::FeatureDisabled);
+    }
     super::profile_gate::check(spec.name)?;
-    let preflighted = match preflight::run(spec, trust_anchor, now_ms) {
+    let trace = Trace::begin(spec.name);
+    let preflighted = match preflight::run(spec, trust_anchor, now_ms, &trace) {
         Ok(preflighted) => preflighted,
         Err(err) => {
             crate::sys::bench::mark_named(b"capsule_verify_fail", spec.name.as_bytes());
@@ -51,32 +57,23 @@ pub(crate) fn spawn_verified_as(
         }
     };
     crate::sys::bench::mark_named(b"capsule_preflight_ok", spec.name.as_bytes());
-    let pid = install(&InstallParams {
+    /*
+     * The gate's record, the capsule's namespace and its spawn tier are
+     * written inside install, before the pid can run, so its first call
+     * already finds them.
+     */
+    install(&InstallParams {
         name: spec.name,
         service_port: spec.service_port,
         reply_inbox: spec.reply_inbox,
         reply_port: spec.reply_port,
         elf: spec.elf,
         caps_bits: preflighted.install_caps,
+        caps_envelope: preflighted.envelope,
         debug_tag: spec.debug_tag,
         on_behalf_of,
-    })?;
-    /*
-     * First point at which a pid exists. What goes in is the measurement the
-     * gate checked, never one recomputed from the image. A capsule that ran
-     * on a publisher signature alone is recorded under that authority rather
-     * than left out: the registry claims to be complete, and a receipt that
-     * omits a running program is the one lie a verifier cannot catch.
-     */
-    let (measurement, authority) = match preflighted.proved {
-        Some(proved) => (proved.measurement, proved.authority),
-        None => (preflighted.capsule_id, Authority::Publisher),
-    };
-    crate::security::attest_registry::record_attested(
-        pid,
-        measurement,
-        super::profile_gate::caps(preflighted.install_caps),
-        authority,
-    );
-    Ok(pid)
+        gate: &preflighted,
+        argv,
+        trace: &trace,
+    })
 }

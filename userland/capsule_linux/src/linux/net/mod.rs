@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Sockets: the family's own, kept in `sock`, and a stream outside the
-//! family, which net.sockets carries over the mixnet, or net.anon over the
-//! Anyone network when that is the network chosen (guest_route.rs).
+//! family over the network chosen (guest_route.rs), which routed/ opens and
+//! carries: through net.socks5 on the Nym mixnet, net.anon on Anyone.
 
 mod accept;
 mod anon_answer;
@@ -26,16 +26,11 @@ mod anon_stream;
 mod anon_wire;
 mod api;
 mod bind;
-mod call;
+mod bind_any;
 mod call_kind;
 mod cap;
 mod close;
 mod connect;
-mod connect_anon;
-mod connect_dgram;
-mod connect_dial;
-mod connect_lo;
-mod connect_out;
 mod dest;
 mod dgram;
 mod dgram_addr;
@@ -43,44 +38,42 @@ pub mod dns;
 mod fd;
 mod flags;
 mod guest_route;
-mod host_body;
 mod iov;
 mod listen;
 mod mmsg;
-mod mmsg_each;
 mod msg;
-mod msg_hdr;
-mod msg_recv;
 mod name;
 mod named;
 mod offline;
-mod ops;
 mod opt;
 mod pair;
 mod peer_addr;
 mod policy;
 mod poll;
-mod poll_set;
-mod poll_socket;
+/* A development build's local mirror, dialled directly (dev-mirror). */
+#[cfg(feature = "dev-mirror")]
 pub mod raw;
+#[cfg(any(feature = "dev-mirror", feature = "install-fast-route"))]
 pub mod raw_io;
 mod ready_sets;
 mod recvfrom;
 mod resolver;
+#[cfg(feature = "dev-mirror")]
 pub mod route;
+mod routed;
 mod select;
 mod shutdown;
 pub mod sock;
 mod sockaddr;
-mod sockaddr_out;
 mod socket;
-mod stream;
+mod socket_kind;
+#[cfg(any(feature = "dev-mirror", feature = "install-fast-route"))]
+pub(crate) mod sockets;
 mod try_call;
-mod xfer_in;
-mod xfer_out;
+mod xfer;
 
-/* The route every capsule holding Network leaves by, read in guest_route.rs. */
-use nonos_route_link::{Route, ANYONE_DOWN};
+/* The route every capsule holding Network leaves by, and its bounds (routed/). */
+use nonos_route_link::{pick, Proxy, Route, ANYONE_DOWN, NOT_YET_GAP_MS, OPEN_MS};
 
 pub use api::*;
 pub use offline::{any_inet, refuse_socket};

@@ -18,35 +18,8 @@ use super::super::{Gateway, Session};
 use super::topology_gate;
 use super::types::{Table, TableError, PER_OWNER, TABLE_CAP};
 use crate::crypto::Key;
-use crate::state;
 
 impl Table {
-    /// Bind a gateway, dropping sessions only when it is a different one.
-    ///
-    /// Sessions are keyed to the gateway that carries them, so a change has
-    /// to clear them. Rebinding the same gateway does not, and clearing
-    /// regardless meant a client that opened a session could have it taken
-    /// away by a reconnect it never asked for.
-    pub fn set_gateway(&mut self, gateway: Gateway) -> Option<Gateway> {
-        let changed = match self.gateway {
-            Some(current) => current.ip != gateway.ip || current.port != gateway.port,
-            None => false,
-        };
-        if changed {
-            self.reset_sessions();
-        } else {
-            // The same gateway on a new connection. Sessions keep their
-            // numbers, and the replies already promised to them still come
-            // home through this gateway, but each holds a copy of the link it
-            // sends on, and the old link is closed: every send went to a dead
-            // stream, failed, and dropped the binding again.
-            for session in self.sessions.iter_mut() {
-                session.gateway = gateway;
-            }
-        }
-        self.gateway.replace(gateway)
-    }
-
     pub fn open(&mut self, owner: u32, key: Key) -> Result<u32, TableError> {
         if self.sessions.len() >= TABLE_CAP || self.held_by(owner) >= PER_OWNER {
             return Err(TableError::Full);
@@ -67,10 +40,6 @@ impl Table {
         self.sessions.iter_mut().find(|s| s.owner == owner && s.id == id).map(f)
     }
 
-    pub fn with_id_mut<R>(&mut self, id: u32, f: impl FnOnce(&mut Session) -> R) -> Option<R> {
-        self.sessions.iter_mut().find(|s| s.id == id).map(f)
-    }
-
     pub fn close(&mut self, owner: u32, id: u32) -> bool {
         let Some(pos) = self.sessions.iter().position(|s| s.owner == owner && s.id == id) else {
             return false;
@@ -80,9 +49,10 @@ impl Table {
         true
     }
 
-    /// Whether no session is open. Nothing calls it: the directory tick
-    /// fetches whenever a fetch is due (topology/refresh.rs), whether or not
-    /// a client holds a session.
+    /// Whether no session is open. Only the proofs call it: the directory
+    /// tick fetches whenever a fetch is due (topology/refresh.rs), whether or
+    /// not a client holds a session.
+    #[cfg(test)]
     pub fn idle(&self) -> bool {
         self.sessions.is_empty()
     }

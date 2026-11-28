@@ -1,6 +1,6 @@
 # Colours
 
-Where every colour an app draws comes from: five seeds per theme, the 26 [roles](../../overview/glossary.md#role) worked out from them, and the contrast floors the host proofs hold each role to.
+Where every colour an app draws comes from: five seeds per theme, the 26 [roles](../../overview/glossary-peer-list.md#role) worked out from them, and the contrast floors the host proofs hold each role to.
 
 ## Seeds
 

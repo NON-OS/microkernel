@@ -25,8 +25,10 @@ use nonos_toolkit::widgets::{Menu, Rect};
 /// The open menu, chosen by whether it targets an item, and the rect it is
 /// drawn at: under the press that opened it, kept on the screen.
 pub(super) fn placed(ctx: &Context) -> Option<(Menu<'static>, Rect)> {
-    let (x, y) = ctx.desktop_menu?;
-    let m = Menu::new(if ctx.menu_target.is_some() { &ITEM_ITEMS } else { &EMPTY_ITEMS });
+    let (x, y) = ctx.desk_ui.desktop_menu?;
+    let rows: &'static [_] =
+        if ctx.desk_ui.menu_target.is_some() { &ITEM_ITEMS } else { &EMPTY_ITEMS };
+    let m = Menu::new(rows);
     let at = m.place(Rect { x, y, w: 0, h: 0 }, bounds(ctx.width, ctx.height));
     Some((m, at))
 }

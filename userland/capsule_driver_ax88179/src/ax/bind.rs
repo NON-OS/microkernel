@@ -14,53 +14,49 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Binding an AX88179 or AX88178A as Linux ax88179_bind does: the vendor
-//! interface's pipes, then ax88179_reset in its order. The link is read
-//! afterwards, on the clock (link_poll.rs).
+//! Binding an AX88179 or AX88178A: a listed vendor and product (ids.rs)
+//! with the chip's vendor interface in one of its configurations
+//! (function.rs), every interface of that configuration held with the
+//! host, the pipes given to the controller, the device configured, then
+//! brought up (bring_up.rs) with the run's drawn station address written
+//! into it. The factory address is never read. Each step that stops the
+//! bind is named; a listed device with no vendor interface is another
+//! driver's (a class configuration), never failed here.
 
-use nonos_usbnet::{Bind, Bus, Found, Setup};
+use alloc::vec::Vec;
 
-use super::access::Step;
-use super::autoneg::restart_autoneg;
-use super::eee::disable_eee;
-use super::function::{find_function, AxFunction};
-use super::link::Ax88179;
-use super::power::{auto_detach, power_up};
-use super::products::listed;
-use super::receive::receive_setup;
-use super::station::station;
+use nonos_usbnet::desc::config_header;
+use nonos_usbnet::{Bind, Bus, Found, Setup, Station};
 
-pub fn bind<B: Bus>(mut bus: B, found: &Found) -> Bind<Ax88179<B>> {
-    if !listed(found.info.vendor, found.info.product) {
+use super::bring_up::{bring_up, Pause, Stop};
+use super::claim::{hold, Claim};
+use super::function::{find_ax, AxFunction};
+use super::ids::is_ax;
+use super::link::Ax;
+
+pub fn bind<B: Bus + Claim + Pause>(mut bus: B, found: &Found, drawn: Station) -> Bind<Ax<B>> {
+    if !is_ax(found.info.vendor, found.info.product) {
         return Bind::NotOurs;
     }
-    let Some(f) = find_function(found) else { return Bind::NotOurs };
-    match start(&mut bus, &f) {
-        Ok(mac) => Bind::Ours(Ax88179::new(bus, mac, f.pipes)),
+    let pick = |raw: &Vec<u8>| Some((config_header(raw)?.1, find_ax(raw)?));
+    let mut ax = found.configs.iter().filter_map(|raw| Some((pick(raw)?, raw)));
+    let Some(((value, f), raw)) = ax.next() else { return Bind::NotOurs };
+    let held = hold(&mut bus, found.port, raw);
+    match held.and_then(|_| start(&mut bus, value, &f, drawn.bytes())) {
+        Ok(()) => {
+            // Without its reports the link is read from the PHY (watch.rs).
+            let status = f.status.and_then(|ep| bus.configure_interrupt(ep).ok());
+            Bind::Ours(Ax::new(bus, drawn.bytes(), &f, status))
+        }
         Err((what, e)) => Bind::Failed(what, e),
     }
 }
 
-/// The controller is given the pipes before the device is told to use
-/// them (xHCI 1.2, 4.3.5), as for the other USB network drivers.
-fn start<B: Bus>(bus: &mut B, f: &AxFunction) -> Result<[u8; 6], Step> {
+fn start<B: Bus + Pause>(bus: &mut B, value: u8, f: &AxFunction, mac: [u8; 6]) -> Result<(), Stop> {
+    // The controller is given the pipes before the device is told to use
+    // them (xHCI 1.2, 4.3.5, as recalled, unverified).
     bus.configure_bulk(&f.pipes).map_err(|e| ("bulk pipes refused", e))?;
-    let config = Setup::set_configuration(f.config);
+    let config = Setup::set_configuration(value);
     bus.control_out(config, &[]).map_err(|e| ("SET_CONFIGURATION refused", e))?;
-    // usbnet_get_endpoints selects the setting; ax88179_bind does not look
-    // at the answer, and a device with one setting may stall it.
-    let _ = bus.control_out(Setup::set_interface(f.interface, f.alt), &[]);
-    reset(bus)
-}
-
-/// ax88179_reset, step by step. The LED setup from the EEPROM is left
-/// out: the chip's own LED defaults stay.
-fn reset<B: Bus>(bus: &mut B) -> Result<[u8; 6], Step> {
-    power_up(bus)?;
-    auto_detach(bus)?;
-    let mac = station(bus)?;
-    receive_setup(bus)?;
-    disable_eee(bus)?;
-    restart_autoneg(bus)?;
-    Ok(mac)
+    bring_up(bus, mac)
 }

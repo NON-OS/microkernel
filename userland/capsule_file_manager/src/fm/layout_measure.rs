@@ -17,8 +17,7 @@
 //! The live layout numbers, stashed in state each paint, and the listing's
 //! `Pane` read back from them.
 
-use super::layout::{content_w, metrics, px};
-use super::manifest::WIDTH;
+use super::layout::{content_w, metrics};
 use super::pane::Pane;
 use super::state::{State, ViewKind};
 
@@ -35,7 +34,7 @@ pub fn measure(state: &mut State, win_h: u32) {
             state.view_rows = (avail / m.row_h).max(1) as usize;
         }
         ViewKind::Grid => {
-            state.grid_cols = (content_w(px(WIDTH)) / m.grid_cell_w).max(1);
+            state.grid_cols = (content_w(state.win_w) / m.grid_cell_w).max(1);
             let avail = win_h.saturating_sub(m.grid_top + m.footer_h);
             let rows = (avail / m.grid_cell_h).max(1);
             state.view_rows = (rows * state.grid_cols) as usize;

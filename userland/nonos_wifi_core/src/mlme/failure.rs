@@ -18,6 +18,7 @@
 //! more than "it failed": the refusal's own status or reason code where the
 //! access point gave one, and which step refused otherwise.
 
+use super::MlmeState;
 use crate::rsn::SelectError;
 use crate::sae::SaeFailure;
 use crate::wpa::supplicant::Failure;
@@ -39,9 +40,13 @@ pub enum MlmeFailure {
     BadPassphrase,
     /// SAE was selected but the caller supplied no randomness for it.
     NoEntropy,
+    /// SAE could not start: four tries at rand and mask from the join's
+    /// randomness gave no usable commit (about 2^-124; `start_sae`).
+    SaeStart,
     /// Open System authentication was refused with this status code.
     AuthRejected(u16),
-    /// The SAE exchange failed.
+    /// The SAE exchange ran out of time, and this is why the last frame
+    /// from the access point was discarded.
     Sae(SaeFailure),
     /// Association was refused with this status code.
     AssocRejected(u16),
@@ -51,4 +56,7 @@ pub enum MlmeFailure {
     Left(u16),
     /// The four-way handshake failed on an authentic message.
     Handshake(Failure),
+    /// The step named ran out of its own time with nothing from the access
+    /// point to end it (`Mlme::deadline`).
+    Timeout(MlmeState),
 }

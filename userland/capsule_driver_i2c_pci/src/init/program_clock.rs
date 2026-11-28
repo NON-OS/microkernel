@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::scl;
+use super::sda_hold::sda_hold;
 use crate::constants::*;
 use crate::regs::Regs;
 
@@ -24,8 +25,8 @@ const SDA_HOLD_MIN_VERSION: u32 = 0x3131_312A;
 // Writes the standard and fast SCL count pairs plus the SDA hold time. Only
 // valid while IC_ENABLE is 0; these registers are read-only once enabled.
 // IC_SDA_HOLD exists from core version 1.11a; on an older core the write
-// would land on an offset the core does not decode, so it is skipped as
-// Linux skips it.
+// would land on an offset the core does not decode, so it is skipped
+// (DW_apb_i2c databook's version history, as recalled, unverified).
 pub(super) fn program_clock(regs: Regs, clock_hz: u32) {
     let ss = scl::standard(clock_hz);
     let fs = scl::fast(clock_hz);
@@ -35,6 +36,6 @@ pub(super) fn program_clock(regs: Regs, clock_hz: u32) {
     regs.write32(IC_FS_SCL_LCNT, fs.lcnt);
     regs.write32(IC_FS_SPKLEN, scl::fs_spklen(clock_hz));
     if regs.read32(IC_COMP_VERSION) >= SDA_HOLD_MIN_VERSION {
-        regs.write32(IC_SDA_HOLD, scl::sda_hold(clock_hz));
+        regs.write32(IC_SDA_HOLD, sda_hold(clock_hz));
     }
 }

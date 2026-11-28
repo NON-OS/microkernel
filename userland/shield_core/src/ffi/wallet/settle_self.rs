@@ -6,7 +6,7 @@
 use super::shield_view::{refused, shown};
 use super::{Pending, Wallet};
 use crate::error::{NetError, WalletError};
-use crate::evm::shield::{review_shield, ShieldChecked, ShieldOrder};
+use crate::evm::shield::{review_shield, ShieldChecked, ShieldOrder, ETH_SHORT};
 use crate::evm::{self, Network};
 use crate::ffi::evm::parse_evm_address;
 use crate::ffi::PublicShield;
@@ -51,6 +51,7 @@ impl Wallet {
         let review = match review_shield(&tor, &from, &order, &sends)? {
             ShieldChecked::Ready(review) => review,
             ShieldChecked::Refused(why) => return Ok(refused(0, why)),
+            ShieldChecked::ShortOfEth(_) => return Ok(refused(0, ETH_SHORT)),
         };
         let id = self.next_review_id();
         let view = shown(id, &review, [0, 0, 0]);
@@ -63,7 +64,7 @@ impl Wallet {
             note: None,
         };
         *self.pending.lock().map_err(|_| NetError::Transport)? = Some(pending);
-        // Confirmed, the hand-off is marked as the owner's to land (`confirm_public_send`).
+        // Confirmed, the hand-off is marked as the project's to land (`confirm_public_send`).
         *self.settles.lock().map_err(|_| NetError::Transport)? = Some((id, dir));
         Ok(view)
     }

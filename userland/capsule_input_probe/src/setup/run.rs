@@ -20,6 +20,7 @@
 use nonos_libc::mk_surface_release;
 
 use super::{discover, surface};
+use crate::clients::placement::Placement;
 use crate::clients::{compositor, display_info};
 use crate::render;
 use crate::state::Context;
@@ -36,16 +37,8 @@ pub fn run() -> Result<Context, &'static str> {
     let (backing_va, handle) = surface::make(width, height, stride)?;
     let ctx = Context::new(backing_va, width, height, stride, compositor_port, router_port);
     render::redraw(&ctx);
-    let submit = compositor::push_scene_submit(
-        compositor_port,
-        1,
-        handle as u64,
-        0,
-        0,
-        width,
-        height,
-        OVERLAY_Z,
-    );
+    let at = Placement { x: 0, y: 0, width, height, z: OVERLAY_Z };
+    let submit = compositor::push_scene_submit(compositor_port, 1, handle as u64, &at);
     if submit.is_err() {
         let _ = mk_surface_release(handle as u64);
         return Err("compositor scene submit failed");

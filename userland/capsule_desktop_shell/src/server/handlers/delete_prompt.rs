@@ -15,7 +15,7 @@ use crate::state::Context;
 /// Delete removes the item; Cancel, Esc or a press outside keeps it.
 pub fn answer(ctx: &mut Context, choice: Choice) {
     ctx.dialog_focus.reset();
-    if let Some(target) = ctx.pending_delete.answer(choice == Choice::Act) {
+    if let Some(target) = ctx.pending.pending_delete.answer(choice == Choice::Act) {
         desktop::delete_entry(ctx, &target.name, target.is_dir);
     }
     repaint(ctx);

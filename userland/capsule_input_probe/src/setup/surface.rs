@@ -23,12 +23,13 @@ use nonos_libc::{
 const PROT_READ_WRITE: i32 = 0x3;
 const MAP_PRIVATE_ANON: i32 = 0x22;
 
-/// The surface's backing address and its shared handle.
+/// The surface's backing address and its handle, shared with the compositor.
+/// A refused map answers a negative errno, never null (sys_mmap).
 pub fn make(width: u32, height: u32, stride: u32) -> Result<(u64, i64), &'static str> {
     let byte_len = (stride as u64).checked_mul(height as u64).ok_or("surface size overflow")?;
     let base =
         mk_mmap(core::ptr::null_mut(), byte_len as usize, PROT_READ_WRITE, MAP_PRIVATE_ANON, -1, 0);
-    if base.is_null() {
+    if (base as isize) <= 0 {
         return Err("backing mmap failed");
     }
     let backing_va = base as u64;
@@ -40,12 +41,14 @@ pub fn make(width: u32, height: u32, stride: u32) -> Result<(u64, i64), &'static
         byte_len,
         base_va: backing_va,
         flags: 0,
+        owner_pid: 0,
+        writable: 0,
     };
     let sid = mk_surface_register(&desc);
     if sid < 0 {
         return Err("surface register rejected");
     }
-    let handle = mk_surface_share(sid as u64);
+    let handle = mk_surface_share(sid as u64, super::discover::lookup_compositor_pid()?, 0);
     if handle <= 0 {
         return Err("surface share rejected");
     }

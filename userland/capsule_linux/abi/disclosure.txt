@@ -33,7 +33,7 @@ rt_sigtimedwait | which of its own signals came, with its siginfo: a sender's pi
 rt_sigqueueinfo | as kill | as kill
 rt_sigsuspend | nothing; it returns EINTR once one of its own signals is handled | its own state
 rt_tgsigqueueinfo | as kill | as kill
-ioctl | its own descriptor flags and buffered byte counts; on a terminal, the settings it set, the terminal's size in cells and its own group and session in the family's numbering; ENOTTY otherwise, EBADF for a closed descriptor | its own state; the size is of the person's own terminal and is shown only to a family running on it
+ioctl | its own descriptor flags and buffered byte counts; on a terminal, the settings it set, the terminal's size in cells and its own group and session in the family's numbering; on a pseudo-terminal the family made, its number, lock, settings, size and groups, all set within the family; ENOTTY otherwise, EBADF for a closed descriptor | its own state; the size is of the person's own terminal and is shown only to a family running on it
 pread64 | bytes of its own files | as read
 readv | as read | as read
 writev | as write | as write
@@ -126,6 +126,7 @@ arch_prctl | its own thread pointer | its own state
 gettid | the calling thread's number in the family | family numbering
 tkill | as kill | as kill
 tgkill | as kill | as kill
+pidfd_send_signal | as kill, for the child its pidfd names | as kill
 time | the wall clock in seconds | as gettimeofday
 futex | wakes among its own threads | its own state
 getdents64 | names in the Linux tree or its private dirs | as open
@@ -152,6 +153,7 @@ faccessat | as access | as open
 pselect6 | as select | as poll
 ppoll | as poll | as poll
 set_robust_list | 0 | a constant
+get_robust_list | no list, 24 bytes long, for the caller's own thread; another thread's is refused | a constant, and whose list it is stays unsaid
 utimensat | success, or refusal outside its private dirs; the times it sets read back through stat | as rename; the times are its own
 utimes | as utimensat | as utimensat
 utime | as utimensat | as utimensat
@@ -221,6 +223,10 @@ getresuid | 0, 0, 0 | a fixed identity, the same on every install
 getresgid | 0, 0, 0 | a fixed identity, the same on every install
 setresuid | success only for the identity already held | the identity cannot change
 setresgid | success only for the identity already held | the identity cannot change
+setreuid | success only for the identity already held | the identity cannot change
+setregid | success only for the identity already held | the identity cannot change
+setfsuid | 0, the id already held | a fixed identity, the same on every install
+setfsgid | 0, the id already held | a fixed identity, the same on every install
 getpriority | the nice value set for a process of the family | its own state; no process outside the family is named
 setpriority | success or refusal of a nice value for a process of the family | its own state; no process outside the family is named
 personality | PER_LINUX, the only persona served | the same on every install

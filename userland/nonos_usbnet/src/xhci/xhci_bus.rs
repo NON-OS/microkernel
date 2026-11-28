@@ -16,8 +16,8 @@
 
 //! The `Bus` of a device addressed on driver.xhci0.
 
-use super::{bulk, control};
-use crate::bus::{Bus, Pipes};
+use super::{bulk, control, interrupt, interrupt_out, pipe};
+use crate::bus::{Bus, Notify, Pipes};
 use crate::setup::Setup;
 
 #[derive(Clone, Copy)]
@@ -34,7 +34,7 @@ impl Bus for XhciBus {
         control::control_out(self.xhci, self.slot, setup, data)
     }
     fn configure_bulk(&mut self, pipes: &Pipes) -> Result<(), i32> {
-        bulk::configure_bulk(self.xhci, self.slot, pipes)
+        pipe::configure_bulk(self.xhci, self.slot, pipes)
     }
     fn bulk_out(&mut self, data: &[u8]) -> Result<usize, i32> {
         bulk::bulk_out(self.xhci, self.slot, data)
@@ -43,6 +43,15 @@ impl Bus for XhciBus {
         bulk::bulk_in_poll(self.xhci, self.slot, out)
     }
     fn reset_bulk(&mut self, dir_in: bool) -> Result<(), i32> {
-        bulk::reset_bulk(self.xhci, self.slot, dir_in)
+        pipe::reset_bulk(self.xhci, self.slot, dir_in)
+    }
+    fn configure_interrupt(&mut self, ep: Notify) -> Result<u8, i32> {
+        interrupt::configure_interrupt(self.xhci, self.slot, ep)
+    }
+    fn interrupt_in_poll(&mut self, dci: u8, out: &mut [u8]) -> Result<Option<usize>, i32> {
+        interrupt::interrupt_in_poll(self.xhci, self.slot, dci, out)
+    }
+    fn interrupt_out(&mut self, dci: u8, data: &[u8]) -> Result<usize, i32> {
+        interrupt_out::interrupt_out(self.xhci, self.slot, dci, data)
     }
 }

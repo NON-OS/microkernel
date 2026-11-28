@@ -19,7 +19,9 @@ use core::sync::atomic::{AtomicBool, Ordering};
 use super::allocator::ALLOCATOR;
 use super::span;
 
-const INITIAL_HEAP_SIZE: usize = 16 * 1024 * 1024;
+/// The heap every capsule gets unless it asks for more (`init_sized`): what
+/// a driver that holds large buffers sizes them against.
+pub const INITIAL_HEAP_SIZE: usize = 16 * 1024 * 1024;
 
 static INITIALIZED: AtomicBool = AtomicBool::new(false);
 
@@ -27,6 +29,10 @@ static INITIALIZED: AtomicBool = AtomicBool::new(false);
 pub enum HeapError {
     AlreadyInitialized,
     MmapFailed,
+    /// `grow` before the heap was bound.
+    NotInitialized,
+    /// `grow`'s piece did not begin where the heap ends.
+    NotContiguous,
 }
 
 /// Bind the global allocator to the default 16 MiB region. One-shot: the
@@ -55,5 +61,7 @@ pub fn init_sized(bytes: usize) -> Result<(), HeapError> {
     unsafe {
         ALLOCATOR.init(base, bytes);
     }
+    super::grow::bound(base, bytes);
+    super::stats::sized(bytes);
     Ok(())
 }

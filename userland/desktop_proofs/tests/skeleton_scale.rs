@@ -26,6 +26,7 @@ const DISPLAYS: [(u32, u32); 5] =
 
 const BOOT: &str = include_str!("../../app_skeleton/src/runner/boot.rs");
 const FIT: &str = include_str!("../../app_skeleton/src/runner/fit_display.rs");
+const RULE: &str = include_str!("../../app_skeleton/src/runner/fit_rule.rs");
 
 fn at(src: &str, needle: &str) -> usize {
     src.find(needle).unwrap_or_else(|| panic!("{needle} is gone"))
@@ -51,7 +52,7 @@ fn the_scale_is_set_before_the_window_opens_or_paints() {
     let fit = at(BOOT, "fit_to_display(");
     assert!(fit < at(BOOT, "open_window("));
     assert!(fit < at(BOOT, "prime_frame(&mut app"));
-    assert!(at(FIT, "learn_display(") < at(FIT, "chrome_growth_at("));
+    assert!(at(FIT, "learn_display(") < at(FIT, "fit_manifest(manifest"));
 }
 
 #[test]
@@ -59,6 +60,6 @@ fn the_content_area_grows_by_the_widget_scale_before_the_frame() {
     let grow = at(FIT, "s.px(manifest.width)");
     assert!(at(FIT, "learn_display(") < at(FIT, "let s = scale();"));
     assert!(at(FIT, "let s = scale();") < grow);
-    assert!(at(FIT, "s.px(manifest.height)") < at(FIT, "chrome_growth_at("));
-    assert!(grow < at(FIT, "WINDOW_FRACTION / 100"));
+    assert!(at(FIT, "s.px(manifest.height)") < at(FIT, "fit_manifest(manifest"));
+    assert!(at(RULE, "chrome_growth_at(") < at(RULE, "WINDOW_FRACTION / 100"));
 }

@@ -1,0 +1,41 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The order a package's pack goes in and out of the store in, and the name
+//! each family's pack has, and the closure a run loads packs by, as they ship.
+
+#[path = "../../../../capsule_linux/src/linux/file/store/pack/closure.rs"]
+pub mod closure;
+#[path = "../../../../capsule_linux/src/linux/file/store/pack/paths.rs"]
+pub mod paths;
+#[path = "../../../../capsule_linux/src/linux/file/store/pack/refused.rs"]
+pub mod refused;
+#[path = "../../../../capsule_linux/src/linux/file/store/pack/shelf.rs"]
+pub mod shelf;
+#[path = "../../../../capsule_linux/src/linux/file/store/pack/swap.rs"]
+pub mod swap;
+#[path = "../../../../capsule_linux/src/linux/file/store/pack/swap_head.rs"]
+pub mod swap_head;
+
+#[path = "../../../../capsule_linux/src/linux/file/store/pages.rs"]
+pub mod pages;
+
+#[cfg(test)]
+mod pack_tests;
+#[cfg(test)]
+mod pages_tests;
+#[cfg(test)]
+mod refused_tests;

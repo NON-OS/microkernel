@@ -23,7 +23,7 @@
 
 use alloc::format;
 
-use nonos_policy_proto::wallpaper_labels::WALLPAPER_LABELS;
+use nonos_policy_proto::wallpaper_labels::{WALLPAPER_DEFAULT, WALLPAPER_LABELS};
 use nonos_policy_proto::wallpapers_kept::{kept, ALL};
 
 use crate::render::layout::WALL_AFTER_LINES;
@@ -34,10 +34,9 @@ use crate::state::Context;
 
 use super::appearance_rows;
 
-/// The desktop's wallpaper until another is chosen: Special Variant 09, the
-/// one the wallpaper capsule carries for the first frame and the policy
-/// store's own default.
-pub const DESKTOP_DEFAULT: u8 = 55;
+/// The desktop's wallpaper until another is chosen: the one the wallpaper
+/// capsule carries for the first frame and the policy store's own default.
+pub const DESKTOP_DEFAULT: u8 = WALLPAPER_DEFAULT;
 
 const K_SPACE: u32 = 0x20;
 const K_A: u32 = 0x61;
@@ -66,16 +65,15 @@ pub fn count(ctx: &Context) -> u32 {
 pub fn draw(ctx: &Context) {
     let sub = b"SPACE keeps or drops one. ENTER makes it the desktop's and goes on.";
     render::frame(ctx, b"Appearance", sub, b"SPACE KEEP  ENTER DESKTOP  ESC BACK");
-    let spx = ctx.stride as usize / 4;
-    let (w, h) = (ctx.width, ctx.height);
     let l = render::layout_of(ctx);
-    let (buf, x) = (render::buffer(ctx), l.col_x);
+    let (cv, x) = (&mut render::canvas(ctx), l.col_x);
     let room = l.line_rows(WALL_AFTER_LINES, 2);
-    let y = appearance_rows::draw(buf, spx, w, h, x, l.body_y, ctx, room);
+    let y = appearance_rows::draw(cv, x, l.body_y, ctx, room);
     let total = WALLPAPER_LABELS.len();
-    let kept_line = format!("{} of {total} kept; the desktop's is {}.", count(ctx), shown(name(ctx)));
-    let y = lines::text(buf, spx, w, h, x, y + l.gap, &[kept_line.as_bytes()], FG);
-    lines::text(buf, spx, w, h, x, y + l.gap, KEEPING, HINT);
+    let kept_line =
+        format!("{} of {total} kept; the desktop's is {}.", count(ctx), shown(name(ctx)));
+    let y = lines::text(cv, x, y + l.gap, &[kept_line.as_bytes()], FG);
+    lines::text(cv, x, y + l.gap, KEEPING, HINT);
 }
 
 fn shown(name: &[u8]) -> &str {

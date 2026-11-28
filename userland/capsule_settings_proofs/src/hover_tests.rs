@@ -19,8 +19,8 @@
 
 use nonos_app_skeleton::EventOutcome::{Idle, Repaint};
 
-use crate::settings::section::{Section, SECTIONS, SECTION_COUNT};
-use crate::settings::state::{State, Wifi};
+use crate::settings::section::{Section, SECTIONS};
+use crate::settings::state::State;
 use crate::settings::ui::hover::{hover_to, target_at};
 use crate::settings::ui::metrics::metrics;
 use crate::settings::ui::target::Target;
@@ -35,10 +35,7 @@ pub(crate) fn label_x() -> i32 {
 }
 
 pub(crate) fn page(section: Section) -> State {
-    let wifi = Wifi { saved_count: 0 };
-    let scroll_px = [0; SECTION_COUNT];
-    let hover = Target::None;
-    State { section, scroll_px, search_scroll: 0, win_w: 900, wifi_network_count: 0, wifi, hover }
+    State::page(section, 900)
 }
 
 pub(crate) fn at(state: &State, y: u32) -> Target {

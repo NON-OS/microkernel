@@ -14,7 +14,7 @@ use crate::state::Context;
 /// Approve launches the app; Cancel, Esc or a press outside does not.
 pub(crate) fn answer(ctx: &mut Context, choice: Choice) {
     ctx.dialog_focus.reset();
-    if let Some(name) = ctx.pending_consent.take() {
+    if let Some(name) = ctx.pending.pending_consent.take() {
         if choice == Choice::Act {
             super::installed_launch::launch(ctx, &name);
         }

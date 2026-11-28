@@ -18,7 +18,7 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::font::ttf::line_height;
 use nonos_toolkit::theme::{roles, Opaque};
-use nonos_toolkit::widgets::text::{centre, centre_top, left, truncate, width};
+use nonos_toolkit::widgets::text::{centre, truncate};
 use nonos_toolkit::widgets::Rect;
 
 use super::card;
@@ -41,27 +41,23 @@ pub fn height() -> u32 {
 // A ring, the value it stands for, and one line of provenance under it. The
 // arc and the track share a centre and a radius, so the filled sweep is always
 // exactly the fraction `num/den` of the ring the eye compares it against.
+/// At `(x, y)`, `w` wide; the ring filled `num` of `den`.
 pub fn tile(
     fb: &mut PaintBuffer,
-    x: u32,
-    y: u32,
-    w: u32,
+    (x, y, w): (u32, u32, u32),
     label: &[u8],
     value: &[u8],
     sub: &[u8],
-    num: u64,
-    den: u64,
+    (num, den): (u64, u64),
 ) {
     let (r, m, s) = (roles(), metrics(), scale());
-    let (ring_r, ring_t, value_px) = (s.px(TILE_RING_R), s.px(TILE_RING_T), m.value_px);
+    let (ring_r, ring_t) = (s.px(TILE_RING_R), s.px(TILE_RING_T));
     card::panel(fb, x, y as i32, w, height());
     let cx = x + w / 2;
     let cy = y + s.px(TILE_RING_TOP) + ring_r;
     fb.ring(cx, cy, ring_r, ring_t, r.border_strong.argb());
     fb.ring_arc(cx, cy, ring_r, ring_t, num, den.max(1), r.accent.argb());
-    let value_top = centre_top(cy - ring_r, ring_r * 2, value_px);
-    let value_w = width(valid(value), value_px);
-    left(fb, cx.saturating_sub(value_w / 2), value_top, valid(value), r.text, value_px);
+    super::gauge_value::paint(fb, (cx, cy), (ring_r, ring_t), value);
     let inner = card::inner(w);
     let label_y = cy + ring_r + m.card_pad;
     label_line(fb, x, label_y, inner, label, r.text);

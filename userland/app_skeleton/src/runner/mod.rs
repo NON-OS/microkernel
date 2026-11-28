@@ -14,14 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod apply_drain;
+mod asks;
 mod boot;
+mod booted;
+pub mod changed_band;
+pub mod changed_runs;
 pub mod chrome;
 mod click_focus;
 mod control;
 mod decorations;
 mod dispatch;
 mod drag;
-mod drain_ipc;
 mod ensure_primed;
 #[cfg(feature = "runtime")]
 mod entry;
@@ -31,37 +35,42 @@ mod ephemeral;
 mod fail;
 mod finish_band;
 mod fit_display;
+pub mod fit_rule;
 mod frame_finish;
-pub mod full_screen_ask;
 #[cfg(feature = "runtime")]
 mod frame_loop;
+pub mod full_screen_ask;
 mod held;
+pub mod hover_part;
+pub mod hide_steps;
 mod idle;
-mod maximize;
+pub mod inbox;
 pub mod min_size;
-mod move_window;
 pub mod no_window;
-mod off_screen;
 mod open_peers;
 #[cfg(feature = "runtime")]
 mod pace;
 mod paint_draw;
 mod paint_frame;
-mod paint_once;
+mod paint_hover;
 mod paint_partial;
+mod present_frame;
 mod press_part;
 mod prime_frame;
+pub mod rect_ask;
+mod rect_follow;
 mod refresh_input;
 mod reopen;
 mod repaint;
 mod request_id;
-mod resize_window;
-mod restore;
 mod run_loop;
 mod service_frame;
+pub mod swap_paint;
 mod teardown;
 pub mod teardown_steps;
 mod theme_follow;
+mod window_ops;
+pub mod work_rect;
 
 #[cfg(feature = "runtime")]
 pub use entry::run;

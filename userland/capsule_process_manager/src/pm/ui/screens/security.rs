@@ -52,6 +52,6 @@ fn posture(state: &State, fb: &mut PaintBuffer, r: &Rect) {
         let len = u32_decimal(*value, &mut buf);
         let x = r.x + i as u32 * (w + gap);
 
-        card::paint(fb, x, r.y, w, *icon, caption, &buf[..len], b"", sub);
+        card::paint(fb, (x, r.y, w), *icon, caption, &buf[..len], b"", sub);
     }
 }

@@ -15,7 +15,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 """nix run .#seal [-- --profile P] [--release]: seal the build into a
-bootable image with ek's keys. See __init__.py for the phases."""
+bootable image with the release keys. See __init__.py for the phases."""
 
 import argparse
 import json
@@ -23,7 +23,7 @@ import os
 import subprocess
 import sys
 
-from . import capsules, chain, keys, market, media, verify
+from . import capsules, chain, keys, market, market_inputs, media, release_set, verify
 from .run import Step, nix_build, nix_json, say
 
 
@@ -85,9 +85,16 @@ def current_capsules(step, tools):
     bytes builds them twice."""
     commit = f"{keys.TRUST}/COMMIT"
     recorded = open(commit).read().strip() if os.path.isfile(commit) else ""
-    if recorded and unchanged_since(recorded):
-        say(f"  no capsule source changed since {recorded[:12]}, their enrolled commit")
-        built = nix_build(step, "capsules")
+    # A source that differs in text (a comment, a lint) often builds the same
+    # bytes, and the enrollment is a statement about bytes. So the recorded
+    # commit is tried either way, and the capsules are enrolled again only when
+    # the check on what was built says they must be.
+    if recorded:
+        if unchanged_since(recorded):
+            say(f"  no capsule source changed since {recorded[:12]}, their enrolled commit")
+        else:
+            say(f"  capsule sources differ from {recorded[:12]}, their enrolled commit; checking whether the built bytes do")
+        built = nix_build(step, capsules.attr())
         if capsules.enrolled(step, tools, capsules.specs(built)):
             say("  kept: the enrollment in the tree proves these capsules")
             return built, True
@@ -96,7 +103,7 @@ def current_capsules(step, tools):
         f.write(head)
     keys.stage(commit)
     say(f"  the capsules changed: enrolling them at {head.strip()[:12]}")
-    return nix_build(step, "capsules"), False
+    return nix_build(step, capsules.attr()), False
 
 
 def main():
@@ -120,7 +127,7 @@ def main():
         sys.exit("  " + cfg["blocked"])
     if args.release and not cfg["release"]:
         sys.exit(f"  profile {cfg['profile']} uses the development loader and is never sealed for release")
-    serial = market.serial()
+    serial = market_inputs.serial()
     say(f"sealing {cfg['name']}: {cfg['about']}")
     # A development image (nonos-dev-attest): every trailer is the path alone,
     # which only that image's gates take, so it is enrolled in seconds. Its
@@ -134,10 +141,11 @@ def main():
     say("[1/6] inputs")
     linux_out = nix_build(step, "linux-userland")
     market.seal(step, tools, linux_out, serial, args.mirror, cfg.get("linux_packages", ""),
-                os.path.join(out, "packages"), required=cfg["release"] and not path_only)
+                os.path.join(out, "packages"), required=cfg["release"] and not path_only, sources=cfg.get("linux_sources", ""))
 
     say("[2/6] capsules")
     capsules_out, kept = current_capsules(step, tools)
+    release_set.refuse(capsules_out, cfg["release"])
     capsules.seal(step, tools, capsules_out, args.release, kept)
 
     say("[3/6] kernel")
@@ -150,7 +158,8 @@ def main():
     kernel_bin = chain.sign_kernel(step, tools, elf, kernel_trailer, cfg["rollback_index"], work, path_only)
     boot_root, approval = chain.records(step, cfg["rollback_index"], work)
     boot_efi = chain.secure_boot(step, efi, args.release and cfg["loader"] == "production")
-    esp = media.esp(out, boot_efi, kernel_bin, loader_trailer, boot_root, approval)
+    firmware = os.path.join(nix_build(step, attr), "firmware", "mediatek")
+    esp = media.esp(out, boot_efi, kernel_bin, loader_trailer, boot_root, approval, firmware)
     entries = media.store_entries(cfg["store"], capsules_out, linux_out, capsules.catalogue(),
                                   cfg["enabled"], out)
     img = media.usb(step, out, esp, entries)
@@ -162,7 +171,7 @@ def main():
     step.run("python3", "scripts/build_receipt.py", "--policy-root", capsules.CAPSULE_ROOT,
              "--kernel-attest-root", chain.KERNEL_ROOT, "--bootloader", efi, "--enrolled-elf", elf,
              "--kernel", kernel_bin, "--artifact", iso, "--artifact", img, "--out", os.path.join(out, "build-receipt.json"))
-    verify.reproduced(step, attr, elf, efi, capsules_out)
+    verify.reproduced(step, attr, elf, efi, capsules_out, cfg["release"])
     with open(os.path.join(nix_build(step, attr), "nonos-build.json")) as f:
         build_manifest = json.load(f)
     verify.record(out, cfg, build_manifest, {"esp": esp, "usb": img, "iso": iso, "kernel": kernel_bin,

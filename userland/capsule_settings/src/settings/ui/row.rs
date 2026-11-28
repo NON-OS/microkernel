@@ -17,7 +17,7 @@
 use nonos_app_skeleton::PaintBuffer;
 use nonos_policy_proto::label_of;
 use nonos_toolkit::design::scale::scale;
-use nonos_toolkit::widgets::{Ink, Rect, Row as ListRow, Scrolled, Separator};
+use nonos_toolkit::widgets::{Ink, Rect, Row as ListRow, Scrolled, Separator, State as Look};
 
 use crate::settings::schema::rows::{Row, Tone};
 use crate::settings::state::State;
@@ -25,21 +25,22 @@ use crate::settings::state::State;
 use super::bytes::as_str;
 use super::control;
 use super::control_geom::{right_edge, slider_x};
+use super::control_room::room;
 use super::field_note::note_of;
 use super::hover_look::look;
 use super::live_value::{note, resolve};
 
 /// Draws a card's row at `at`, in content coordinates, through the toolkit
-/// row; a field's control then goes in the room the row leaves for it.
-/// `index` is the row's among the section's editable rows: the keyboard
-/// cursor's row draws focused, and the pointer's draws hovered or pressed.
+/// row; a field's control then goes in the room the row leaves for it, and
+/// the label and note end short of the value. `index` is the row's among the
+/// section's cursor stops: the keyboard cursor's row draws focused, and the
+/// pointer's draws hovered or pressed.
 pub fn paint(fb: &mut PaintBuffer, state: &State, row: &Row, scroll: u32, at: Rect, index: usize) {
     match row {
         Row::Field(f) => {
-            let cursor = state.cursor[state.section.index()] == index;
-            let look = look(state, |t| t.on_row(index), cursor);
-            let room = right_edge(at.x, at.w) - slider_x(at.x, at.w);
-            let line = ListRow::new(as_str(label_of(*f))).trailing(room).state(look);
+            let column = right_edge(at.x, at.w) - slider_x(at.x, at.w);
+            let line = ListRow::new(as_str(label_of(*f)));
+            let line = line.trailing(column.max(room(state, *f))).state(stop(state, index));
             let line = note_of(*f).map_or(line, |n| line.note(n));
             line.draw(&mut Scrolled::new(fb, scroll), at);
             control::paint(fb, state, *f, at, scroll, index);
@@ -50,12 +51,28 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, row: &Row, scroll: u32, at: Re
             let line = note(state, *live).map_or(line, |n| line.note(n));
             line.draw(&mut Scrolled::new(fb, scroll), at);
         }
-        Row::Networks | Row::Saved | Row::Wallpapers => {}
+        Row::Action(label, action) => {
+            let (value, tone) = super::action_value::resolve(state, *action);
+            let line = ListRow::new(label).value(value).value_ink(ink(tone));
+            line.state(stop(state, index)).draw(&mut Scrolled::new(fb, scroll), at);
+        }
+        Row::Access(k) => {
+            let look = stop(state, index);
+            super::access_row::paint(fb, state, *k, scroll, at, look);
+        }
+        Row::Networks | Row::Saved | Row::Wallpapers | Row::BtDevices | Row::Station => {}
     }
 }
 
+/// The look of the cursor stop `index`: focused under the keyboard cursor,
+/// hovered or pressed under the pointer.
+fn stop(state: &State, index: usize) -> Look {
+    let cursor = state.cursor[state.section.index()] == index;
+    look(state, |t| t.on_row(index), cursor)
+}
+
 /// The toolkit ink a live value's tone reads in.
-fn ink(tone: Tone) -> Ink {
+pub(super) fn ink(tone: Tone) -> Ink {
     match tone {
         Tone::Ok => Ink::Ok,
         Tone::Warn => Ink::Warn,

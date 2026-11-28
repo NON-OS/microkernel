@@ -14,11 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The marketplace window: the catalogue the market capsule serves, the three
-//! namespaces it carries, and why any one listing can or cannot be installed
-//! on this machine.
+//! The marketplace window: the catalogue the market capsule serves, its three
+//! namespaces, and why any one listing can or cannot be installed on this machine.
 
 mod app;
+mod asked;
+mod asked_label;
+mod channel_held;
 mod event;
 mod event_actions;
 mod event_click;
@@ -30,30 +32,44 @@ mod event_tab;
 mod fetch_status;
 mod fill;
 mod fill_order;
+mod fill_step;
 pub(crate) mod install;
+mod install_direct;
 mod install_primary;
+mod install_remove;
 mod listing;
-mod poll;
-mod progress;
-mod progress_text;
-mod refused;
-mod route_offer;
-pub mod market;
+mod machine;
 mod manifest;
+pub mod market;
+mod meter_call;
 mod model_card;
 mod model_weights;
 mod next_step;
+mod order_line;
+mod order_watch;
+mod orders;
+mod payee;
+mod poll;
+pub mod price;
+mod progress;
+mod progress_text;
+mod proof;
+mod purchase;
+mod purchase_said;
+mod reasons;
+mod refused;
+mod route_offer;
 pub mod search;
+mod source;
 mod state;
 mod state_move;
+mod state_ops;
 mod state_refresh;
 mod state_select;
 mod state_window;
 mod tab;
-mod state_ops;
-mod tone;
 mod tier_fit;
-mod machine;
+mod tone;
 mod ui;
 mod verdict;
 

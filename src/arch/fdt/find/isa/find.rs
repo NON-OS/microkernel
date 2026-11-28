@@ -30,9 +30,9 @@ pub fn find_boot_hart(fdt: &Fdt) -> Result<Option<IsaFlags>, FdtError> {
     let mut in_cpus = false;
     let mut at_cpu = false;
 
-    while let Some(event) = walker.next()? {
+    while let Some(event) = walker.next_event()? {
         match event {
-            Event::BeginNode { name } => {
+            Event::BeginNode { name, .. } => {
                 depth += 1;
                 if depth == 1 && name == b"cpus" {
                     in_cpus = true;

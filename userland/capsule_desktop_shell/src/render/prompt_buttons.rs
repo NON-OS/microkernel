@@ -33,9 +33,15 @@ pub const INSTALL: Buttons = [("Install NONOS", Kind::Primary), ("Not now", Kind
 /// it does not read as the safe one.
 pub const DELETE: Buttons = [("Delete", Kind::Danger), ("Cancel", Kind::Secondary)];
 
+/// The secure attention prompt: hide the screen, or go back.
+pub const HIDE: Buttons = [("Hide screen", Kind::Primary), ("Back", Kind::Secondary)];
+
+/// Power off: the button that ends the session is a `Danger` one.
+pub const POWER_OFF: Buttons = [("Power Off", Kind::Danger), ("Cancel", Kind::Secondary)];
+
 /// Whether the prompt with `set` arms its `Danger` button, filling it with
-/// `danger`: only a Delete's does, as asking is the second step of the
-/// Delete chosen from the menu.
+/// `danger`: a Delete's and a Power Off's do, as asking is the second step
+/// of the one chosen from a menu.
 pub fn armed(set: &Buttons) -> bool {
-    *set == DELETE
+    *set == DELETE || *set == POWER_OFF
 }

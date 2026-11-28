@@ -14,9 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::access_knob::Knob;
+pub use super::bt_live::BtLive;
 use nonos_policy_proto::Field;
 
-/// A value the panel reads from the running system rather than from policy.
+/// A value the panel reads from the running system, not from policy.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Live {
     LinkState,
@@ -33,22 +35,32 @@ pub enum Live {
     WifiRemember,
     MachineKey,
     AudioOutput,
+    NymCover,
+    Bt(BtLive),
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+/// A row that asks another part of the system to do something.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Action {
+    /// The shell's prompt that chooses or changes the lock screen's
+    /// passphrase, in its trusted band: Settings never sees the passphrase.
+    LockPassphrase,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Tone {
     Ok,
     Warn,
     Idle,
 }
 
-/// The badge on a card header. `Net` and `Radio` resolve against live state at
-/// paint time. There is no fixed badge: a card's badge reports something read.
+/// The badge on a card header, resolved against live state at paint time.
 #[derive(Clone, Copy)]
 pub enum Pill {
     None,
     Net,
     Radio,
+    Bt,
 }
 
 #[derive(Clone, Copy)]
@@ -57,8 +69,11 @@ pub enum Row {
     Live(&'static str, Live),
     Networks,
     Saved,
-    /// Every wallpaper in the collection, a row each, switched kept or not.
-    Wallpapers,
+    Wallpapers,   // Every wallpaper, a row each.
+    Access(Knob), // A row the compositor holds (`access_knob`).
+    BtDevices,
+    Station, // Where the wired address came from, when its driver says.
+    Action(&'static str, Action),
 }
 
 #[derive(Clone, Copy)]

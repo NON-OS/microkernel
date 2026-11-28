@@ -31,7 +31,7 @@ the `starks` input in `flake.lock`, which follows STARKs main. The manifests
 that use it name only the branch; `tools/nonos-starks-sync` writes the
 input's commit into every `Cargo.lock`, and `nix flake check` fails if one
 disagrees. `starks-bump.yml` moves the input when main moves and opens a pull
-request for ek, since the trust path changes only by ek's merge. `nix develop` drops you into the
+request for a maintainer, since the trust path changes only by a maintainer's merge. `nix develop` drops you into the
 same tools for work by hand; `make` is a short way to type all of this
 (`make help`).
 
@@ -46,11 +46,12 @@ unchanged.
 
 | profile | the image | loader policy |
 |---|---|---|
-| `standard` | the full system for real hardware: every driver, the desktop, first-boot setup, the installer | standard |
-| `hardened` | standard, with no serial console for capsules | production: Secure Boot and a TPM required |
+| `standard` | the full system for real hardware: every driver, the desktop, first-boot setup, the installer; no serial console for capsules | standard |
+| `hardened` | standard, with Secure Boot and a TPM required at boot | production: Secure Boot and a TPM required |
 | `airgapped` | hardened, with no network driver, network stack or online program compiled in; installs from offline media only | production |
 | `qemu` | the desktop for virtual machines, without the drivers only real hardware has | standard-qemu |
 | `dev` | qemu with the loader's development policy; never sealed for release | dev-qemu |
+| `selftest` | dev with the attack suite's capsule, run at boot and judged by `tools/nonos-selftest`; never sealed for release | dev-qemu |
 | `core` | the microkernel and its base capsules, no desktop | standard-qemu |
 
 A profile sets floors. Asking it for less (a weaker loader, a feature it takes
@@ -89,12 +90,18 @@ ones it sealed.
 
 The kernel and loader embed what the tree holds: the capsule trust set under
 `nonos-data/trust`, the kernel root, and the kernel's public keys. The seal
-writes those files and ek commits them, so the next `nix build` gives exactly
+writes those files and a maintainer commits them, so the next `nix build` gives exactly
 the sealed artifacts. Until the kernel's public keys are committed under
 `nonos-data/trust/keys/`, `nix build` leaves the loader out and writes
 `bootloader/README` saying why (`tools/nix/artifacts.nix`).
 
-## Seal (ek)
+A trust set that is there can still be stale: a `Capsule.mk` that narrows or
+widens a grant changes `capsules.json` at once, and the sealed manifest only
+at the next seal. The kernel build refuses to start while any capsule it ships
+has a sealed manifest granting other caps (`scripts/check_sealed_caps.py`), so
+no image ships an old grant under new code; the seal rewrites the manifest.
+
+## Seal
 
 ```
 nix run.#seal -- [--profile P] [--release]

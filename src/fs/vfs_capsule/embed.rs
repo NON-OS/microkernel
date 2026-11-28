@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-vfs")]
-pub(super) const VFS_ELF: &[u8] =
-    include_bytes!(concat!(
+pub(super) const VFS_ELF: &[u8] = include_bytes!(concat!(
     "../../../userland/capsule_vfs/target/",
     env!("NONOS_USER_TARGET"),
     "/release/vfs"
@@ -24,15 +23,23 @@ pub(super) const VFS_ELF: &[u8] =
 
 #[cfg(feature = "nonos-capsule-vfs")]
 pub(super) const VFS_NONOS_ID_CERT_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/vfs.nonos_id_cert.bin");
+    crate::baked_trust!("capsules/vfs.nonos_id_cert.bin");
 
 #[cfg(feature = "nonos-capsule-vfs")]
-pub(super) const VFS_MANIFEST_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/vfs.manifest.bin");
+pub(super) const VFS_MANIFEST_BYTES: &[u8] = crate::baked_trust!("capsules/vfs.manifest.bin");
 
 #[cfg(feature = "nonos-capsule-vfs")]
-pub(super) const VFS_ATTESTATION_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/vfs.zk_trailer.bin");
+pub(super) const VFS_ATTESTATION_BYTES: &[u8] = crate::baked_trust!("capsules/vfs.zk_trailer.bin");
+
+// A capsule built in with an empty file never compiles (B-02).
+#[cfg(feature = "nonos-capsule-vfs")]
+const _: () = assert!(
+    !VFS_ELF.is_empty()
+        && !VFS_NONOS_ID_CERT_BYTES.is_empty()
+        && !VFS_MANIFEST_BYTES.is_empty()
+        && !VFS_ATTESTATION_BYTES.is_empty(),
+    "vfs_capsule built in with an empty image"
+);
 
 #[cfg(not(feature = "nonos-capsule-vfs"))]
 pub(super) const VFS_ELF: &[u8] = &[];

@@ -2,7 +2,7 @@ extern crate alloc;
 use crate::viewer::gallery::layout::{cell_rect, grid, header_h, thumb_h, thumb_w, Grid};
 use crate::viewer::gallery::state::GalleryState;
 use crate::viewer::says::{gallery_next, gallery_note};
-use crate::viewer::scale::{draw_nn, Dst};
+use crate::viewer::scale::{draw_nn, Dst, Placement};
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::theme::derive::mix;
@@ -89,7 +89,7 @@ fn blit_thumbs(fb: &mut PaintBuffer, g: &GalleryState, gr: &Grid, n: usize) {
             let (tw, th) = (g.entries[i].tw, g.entries[i].th);
             let ox = x + ((thumb_w() - tw) / 2) as i32;
             let oy = y + ((thumb_h() - th) / 2) as i32;
-            draw_nn(&mut dst, thumb, tw, th, ox, oy, tw, th);
+            draw_nn(&mut dst, thumb, tw, th, &Placement { dx: ox, dy: oy, dw: tw, dh: th });
         }
     }
 }

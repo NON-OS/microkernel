@@ -19,5 +19,7 @@
 
 /// A dock tile, a menu-bar title's highlight, a desktop entry's backing.
 pub const R_TILE: u32 = 8;
+/// The window switcher's strip.
+pub const R_CARD: u32 = 12;
 /// The dock, and the Launchpad's search field.
 pub const R_DOCK: u32 = 18;

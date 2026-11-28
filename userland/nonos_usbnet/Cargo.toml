@@ -4,7 +4,7 @@
 # What every USB network class driver shares: the client side of
 # driver.xhci0, the descriptor walk, the NNET frame service net.core and
 # net.l2 speak, and the search for the device. Each driver capsule
-# (cdc_ecm, cdc_ncm, rndis, ax88179, rtl8153) brings only its own binding
+# (cdc_ecm, cdc_ncm, rndis) brings only its own binding
 # and framing.
 
 [package]
@@ -18,6 +18,8 @@ description = "NONOS userland USB network class driver core"
 
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
+# The one rule every NIC driver draws its station address by.
+nonos_mac = { path = "../nonos_mac" }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

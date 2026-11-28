@@ -27,5 +27,8 @@ pub struct Scrollback {
     /// alone. A program that turns output processing off gets bare feeds.
     pub onlcr: bool,
     /// The theme the palette was last taken from, as `choice::key` gives it.
-    pub(super) theme_of: Option<(u16, u32)>,
+    pub theme_of: Option<(u16, u32)>,
+    /// Counts the writes that reached the screen, so a job's tick can tell
+    /// whether it showed anything (jobs/pump_shown.rs).
+    pub fed: u64,
 }

@@ -50,10 +50,9 @@ pub fn spawn_driver_rtl8169_capsule() -> Result<(), SpawnError> {
         target_triple: TARGET_TRIPLE,
         requested_caps: Capability::IPC.bit()
             | Capability::Memory.bit()
-            // The station address is drawn rather than read out of the IDR,
-            // and CryptoRandom is gated on this capability. The draw fails
-            // closed, so without it the card never comes up.
-            | Capability::Crypto.bit()
+            // The manifest's optional Debug, for the driver's own "rtl8169:" lines;
+            // 0 unless the kernel is built with capsule-serial-debug.
+            | crate::capabilities::serial_debug_cap()
             | Capability::Driver.bit()
             | Capability::DeviceEnum.bit()
             | Capability::Mmio.bit()

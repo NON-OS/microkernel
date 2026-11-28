@@ -17,7 +17,7 @@
 //! Working the roles out from a theme's seeds.
 
 use super::super::colour::{Opaque, Translucent};
-use super::super::contrast::{BODY, LARGE};
+use super::super::contrast::{BODY, BODY_DRAWN, LARGE};
 use super::super::derive::{mix, with_alpha};
 use super::super::legible::{ACCENT_TEXT_TARGET, MUTED_TARGET, QUIET_TARGET, VALUE_TARGET};
 use super::super::legible_walk::walk_on;
@@ -53,7 +53,7 @@ pub fn from_theme(t: &Theme) -> Roles {
         quiet: Opaque::new(walk_on(text, bg, &grounds, QUIET_TARGET, LARGE)),
         disabled: Opaque::new(mix(border, text, 57)),
         accent: Opaque::new(accent),
-        accent_text: Opaque::new(walk_on(text, accent, &grounds, ACCENT_TEXT_TARGET, BODY)),
+        accent_text: Opaque::new(walk_on(text, accent, &grounds, ACCENT_TEXT_TARGET, BODY_DRAWN)),
         on_accent: Opaque::new(on_accent(accent, bg, text)),
         accent_wash: Translucent::new(accent_wash),
         accent_edge: Translucent::new(with_alpha(accent, 0x59)),

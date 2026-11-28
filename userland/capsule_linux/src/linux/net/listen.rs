@@ -28,6 +28,10 @@ pub fn listen(guest: &mut Guest, fd: u64, backlog: u64) -> u64 {
         Ok(id) => id,
         Err(e) => return e,
     };
+    /* NET_LISTEN_LO, or SERVE_ONE's one listener, served before it listens. */
+    if let Err(e) = super::serve_one::gate(guest, id) {
+        return e;
+    }
     sock::with(|t| {
         let Some(s) = t.get(id) else {
             return errno::fail(errno::EBADF);

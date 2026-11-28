@@ -46,5 +46,5 @@ pub fn look(state: &State, mine: impl Fn(Target) -> bool, focused: bool) -> Look
 /// The result count while a search is on screen, which turns the pane's
 /// targets into result rows.
 pub fn found(state: &State) -> Option<usize> {
-    searching(state).then(|| results::count(as_str(state.search.as_slice())))
+    searching(state).then(|| results::count(as_str(state.search.text.as_slice())))
 }

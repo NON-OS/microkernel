@@ -21,6 +21,8 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{draw, Ink, Label, Pill, Rect, Separator, Tone};
 
+use crate::store::asked::Asked;
+use crate::store::listing::Listing;
 use crate::store::progress::Progress;
 use crate::store::state::State;
 use crate::store::tier_fit::hidden_line;
@@ -50,7 +52,7 @@ pub fn paint(fb: &mut PaintBuffer, state: &State) {
         keys.extend(enter.iter().map(u8::to_ascii_lowercase));
         keys.extend_from_slice(b"    ");
     }
-    /* A large tier download through Nym or Anyone may be taken direct, by choice. */
+    /* A large tier download over Anyone may be taken direct, by choice. */
     if current.is_some_and(|l| crate::store::install::direct_offered_for(state, l)) {
         keys.extend_from_slice(b"d download direct    ");
     }
@@ -69,7 +71,8 @@ pub fn paint(fb: &mut PaintBuffer, state: &State) {
 fn answer(fb: &mut PaintBuffer, state: &State, lane: Rect) -> u32 {
     let right = |w: u32| Rect { x: lane.x + lane.w.saturating_sub(w), w: w.min(lane.w), ..lane };
     if let Some(asked) = state.asked {
-        let pill = Pill::new(as_str(asked.label())).tone(Tone::Accent);
+        let said = opening(asked, state.current()).unwrap_or_else(|| asked.label().to_vec());
+        let pill = Pill::new(as_str(&said)).tone(Tone::Accent);
         let at = right(pill.size().0);
         pill.draw(fb, at);
         return at.w;
@@ -80,4 +83,11 @@ fn answer(fb: &mut PaintBuffer, state: &State, lane: Rect) -> u32 {
     let at = right(label.size().0);
     label.draw(fb, at);
     at.w
+}
+
+/// Open's answer with the command that runs the app in the Terminal.
+fn opening(asked: Asked, current: Option<&Listing>) -> Option<alloc::vec::Vec<u8>> {
+    let name = current?.id.strip_prefix(b"linux.")?;
+    let said = b"starting it; a terminal app runs in the Terminal: linux ";
+    (asked == Asked::Opening).then(|| [&said[..], name].concat())
 }

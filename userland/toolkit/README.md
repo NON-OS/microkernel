@@ -17,7 +17,7 @@ app's buffer, and `app_skeleton` re-exports its `paint` module as
 | `font` | the bitmap atlas and TrueType rendering through `ab_glyph` (`font/ttf`) |
 | `decorations` | the window frame: titlebar, the close, minimize and maximize buttons, `hit_test`, the titlebar accessory rect |
 | `widgets` | the shared widgets every app draws with, and the text helpers |
-| `design` | colour, border, shadow, spacing and typography tokens |
+| `design` | the NØNOS tokens (the UI identity rules): the brand colour roles Ink and Paper are seeded from, the spacing scale and widget sizes, the text roles, the UI scale and the motion durations |
 | `theme` | colour schemes, contrast checks, derived palettes, the theme store |
 | `image` | decoders for BMP, GIF, JPEG and PNG, raw LZ4 pixels, scaling |
 | `icons` | the icon table and its painter |

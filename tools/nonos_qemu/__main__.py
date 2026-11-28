@@ -30,9 +30,14 @@
   new seal or --fresh starts it again from the sealed image.
   nix run .#qemu -- --install-target      with a blank NVMe disk to install to
   nix run .#qemu -- --installed           the installed disk alone
+  nix run .#qemu -- --lane nic=e1000e --lane emmc
+                                          device lanes, to boot a driver (lanes.py)
   nix run .#qemu -- --headless --timeout 300 --expect '\\[BOOT-ATTEST\\].*enrolled'
                                           a boot smoke: passes when every
-                                          pattern is on the serial console"""
+                                          pattern is on the serial console
+  DISPLAY=:99 nix run .#qemu -- --shown   full screen on that X display, with
+                                          no menu bar, the serial to --serial:
+                                          what nonos-drive --record films"""
 
 import argparse
 import os
@@ -42,7 +47,7 @@ import subprocess
 import sys
 import time
 
-from . import disk, machine, tpm
+from . import disk, extra, iommu, lanes, machine, siblings, tpm
 
 TARGET = "target/qemu"
 
@@ -54,6 +59,8 @@ def args():
     ap.add_argument("--image", help="a USB image to boot instead of a sealed one")
     ap.add_argument("--tpm", action="store_true", help="attach a software TPM")
     ap.add_argument("--fresh", action="store_true", help="start the data disk again from the sealed image")
+    ap.add_argument("--keep-machine", action="store_true",
+                    help="boot on the last boot's EFI variable store and system partition as it left them")
     ap.add_argument("--stick", action="store_true", help="boot the sealed stick alone, with no data volume")
     ap.add_argument("--usb", action="store_true",
                     help="with --stick, plug the stick into the xHCI controller as a USB mass-storage device")
@@ -63,11 +70,21 @@ def args():
     ap.add_argument("--smp", type=int, default=0, help="CPUs (default: 8, or this machine's cores when fewer)")
     ap.add_argument("--mem", default="8G", help="memory: Qwen, Linux programs and a second window need more than 2G")
     ap.add_argument("--net", choices=["nat", "off"], default="nat")
+    ap.add_argument("--forward", action="append", default=[], metavar="HOST:GUEST",
+                    help="forward a TCP port on the host's loopback to the guest (nsh: 2222:2222)")
+    ap.add_argument("--capture", metavar="PCAP",
+                    help="write every frame the guest sends to this capture, and what it is sent to "
+                         "PCAP-in.pcap beside it (tools/nonos-pcap-egress reads both)")
     ap.add_argument("--install-target", action="store_true", help="attach a blank NVMe disk to install to")
     ap.add_argument("--installed", action="store_true", help="boot the NVMe disk the installer wrote, alone")
-    ap.add_argument("--headless", action="store_true", help="no window; serial to --serial")
+    ap.add_argument("--lane", action="append", default=[], metavar="LANE",
+                    help="add a device lane: " + ", ".join(lanes.NAMES))
+    shown = ap.add_mutually_exclusive_group()
+    shown.add_argument("--headless", action="store_true", help="no window; serial to --serial")
+    shown.add_argument("--shown", action="store_true",
+                       help="a full-screen window with no menu bar, for a recording; serial to --serial")
     ap.add_argument("--serial", default=f"{TARGET}/serial.log")
-    ap.add_argument("--timeout", type=int, default=0, help="seconds before a headless boot is stopped")
+    ap.add_argument("--timeout", type=int, default=0, help="seconds before a headless or shown boot is stopped")
     ap.add_argument("--expect", action="append", default=[], help="a pattern the serial console must show")
     return ap.parse_args()
 
@@ -86,20 +103,20 @@ def sealed_image(profile):
 
 
 def watch(proc, serial, timeout, expect):
-    """Waits for every pattern on the serial console. With none, a boot that
-    is still running at the timeout passes; one that stopped did not."""
+    """Waits for every pattern on the serial console. With none, a boot still running at the
+    timeout passes; one that stopped did not, nor one whose capsules did not all spawn."""
     deadline = time.time() + timeout
     pending = [re.compile(p) for p in expect]
     while time.time() < deadline:
         time.sleep(2)
-        with open(serial, errors="replace") if os.path.exists(serial) else open(os.devnull) as f:
-            text = f.read()
+        text = open(serial, errors="replace").read() if os.path.exists(serial) else ""
+        if "[INIT] capsule spawn incomplete" in text:
+            return print("the serial console says [INIT] capsule spawn incomplete") or 1
         pending = [p for p in pending if not p.search(text)]
         if expect and not pending:
             return 0
         if proc.poll() is not None:
-            print(f"QEMU stopped (exit {proc.returncode}) before the boot finished")
-            return 1
+            return print(f"QEMU stopped (exit {proc.returncode}) before the boot finished") or 1
     if pending:
         print("not on the serial console after %ds: %s" % (timeout, ", ".join(p.pattern for p in pending)))
         return 1
@@ -117,7 +134,7 @@ def main():
             shutil.copyfile(source, stick)
         else:
             boot = (os.path.join(TARGET, "esp"), os.path.join(TARGET, "data.img"))
-            disk.prepare(source, *boot, a.fresh, disk.resolve(a.model, a.mem))
+            disk.prepare(source, *boot, a.fresh, disk.resolve(a.model, a.mem), a.keep_machine)
     target = os.path.join(TARGET, "install-target.img")
     if a.install_target and not os.path.exists(target):
         with open(target, "wb") as f:
@@ -126,9 +143,24 @@ def main():
         sys.exit("no install target yet: boot with --install-target and install first")
     if a.usb and (not a.stick or a.installed):
         sys.exit("--usb plugs in the sealed stick: give it with --stick")
-    vars_copy = os.path.join(TARGET, "OVMF_VARS.fd")
-    shutil.copyfile(os.environ["OVMF_VARS"], vars_copy)
-    os.chmod(vars_copy, 0o644)
+    try:
+        lane = lanes.plan(a.lane, TARGET, machine.audio())
+    except lanes.LaneError as e:
+        sys.exit(str(e))
+    if a.keep_machine and (a.fresh or a.stick or a.installed):
+        sys.exit("--keep-machine boots on the last boot's data disk, partition and variables: not with --fresh, --stick or --installed")
+    forwards = [machine.forward(f) for f in a.forward]
+    if None in forwards:
+        sys.exit("--forward takes HOST:GUEST, two ports from 1 to 65535")
+    if forwards and a.net == "off":
+        sys.exit("--forward needs the network: drop --net off")
+    if a.capture and a.net == "off":
+        sys.exit("--capture records the network, and --net off has none")
+    capture = machine.capture(a.capture) if a.capture else []
+    if ("nic" in lane.swaps and a.net == "off") or ("tpm" in lane.swaps and not a.tpm):
+        sys.exit("a nic= lane needs the network on, and tpm-tis needs --tpm: each swaps a device in")
+    lanes.make_images(lane.images)
+    vars_copy = disk.vars_store(TARGET, os.environ["OVMF_VARS"], a.keep_machine)
     # One TPM for this machine, kept across boots; a new one with a new data disk.
     swtpm, sock, made = tpm.start(os.path.abspath(os.path.join(TARGET, "swtpm")), a.fresh) \
         if a.tpm else (None, None, False)
@@ -139,18 +171,19 @@ def main():
               "deleting the install target lets the installer make a new one", flush=True)
     # The volume key is bound to the kernel the loader measured (PCR 9): an image
     # sealed since opens no volume an older one made, by design.
-    serial = ["-serial", f"file:{a.serial}"] if a.headless else ["-serial", "mon:stdio"]
+    to_file = a.headless or a.shown
     cmd = ["qemu-system-x86_64", "-machine", "q35", "-m", a.mem, "-smp", str(machine.cpus(a.smp)), *machine.accel(),
            *machine.firmware(os.environ["OVMF"], vars_copy),
            *machine.disks(boot, target if (a.install_target or a.installed) else None, a.installed, a.usb),
-           *machine.devices(a.net, sock, os.path.join(TARGET, "qmp.sock")),
+           *machine.devices(a.net, sock, os.path.join(TARGET, "qmp.sock"), lane.swaps, forwards), *capture, *lane.args,
            *(machine.usb_stick(stick) if a.usb else []),
-           *serial, *machine.display(a.headless), "-no-reboot"]
-    print(" ".join(cmd), flush=True)
+           *machine.serial(a.serial, to_file), *machine.display(a.headless, a.shown),
+           "-no-reboot", *extra.words()]
+    print(" ".join(cmd := iommu.apply(siblings.apply(cmd, lane.swaps), lane.swaps.get("iommu"))), flush=True)
     proc = None
     try:
         proc = subprocess.Popen(cmd)
-        rc = watch(proc, a.serial, a.timeout, a.expect) if a.headless and a.timeout else proc.wait()
+        rc = watch(proc, a.serial, a.timeout, a.expect) if to_file and a.timeout else proc.wait()
     finally:
         if proc and proc.poll() is None:
             proc.terminate()

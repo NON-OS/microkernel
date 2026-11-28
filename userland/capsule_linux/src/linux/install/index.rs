@@ -21,32 +21,41 @@ pub use super::pkg::Pkg;
 use alloc::string::String;
 use alloc::vec::Vec;
 
+#[path = "index_installed.rs"]
+mod installed;
+/// Each soname, and each name or provided name, to the package that has it.
+/// The lookups are in index_find.rs, and index_installed.rs.
+#[derive(Default)]
 pub struct Index {
-    pkgs: Vec<Pkg>,
-    /// soname, and name or provided name, to the package that has it.
-    libs: Vec<(String, usize)>,
-    names: Vec<(String, usize)>,
+    pub(super) pkgs: Vec<Pkg>,
+    pub(super) libs: Vec<(String, usize)>,
+    pub(super) names: Vec<(String, usize)>,
 }
 
 impl Index {
-    /// Records are stored at their blank line; `D:` and `p:` follow `V:`.
-    pub fn parse(raw: &[u8]) -> Index {
+    /// Records end at a blank line; `D:` and `p:` follow `V:`. Each is
+    /// marked as listed by `branch`.
+    pub fn add(&mut self, raw: &[u8], branch: usize) {
         let text = String::from_utf8_lossy(raw);
-        let mut index = Index { pkgs: Vec::new(), libs: Vec::new(), names: Vec::new() };
         let (mut cur, mut provides) = (Pkg::default(), Vec::new());
         for line in text.lines().chain(core::iter::once("")) {
             let rest = line.get(2..).unwrap_or("");
             match line.as_bytes().first() {
-                None => index.finish(core::mem::take(&mut cur), core::mem::take(&mut provides)),
+                None => {
+                    cur.branch = branch;
+                    self.finish(core::mem::take(&mut cur), core::mem::take(&mut provides))
+                }
                 Some(b'C') => cur.checksum = super::auth::checksum(rest),
                 Some(b'P') => cur.name = String::from(rest),
+                Some(b'S') => cur.size = rest.parse().unwrap_or(0),
+                Some(b'I') => cur.installed = rest.parse().unwrap_or(0),
                 Some(b'V') => cur.version = String::from(rest),
                 Some(b'D') => cur.read_depends(rest),
+                Some(b'i') => cur.read_install_if(rest),
                 Some(b'p') => provides = rest.split_whitespace().map(bare).collect(),
                 _ => {}
             }
         }
-        index
     }
 
     fn finish(&mut self, pkg: Pkg, provides: Vec<String>) {
@@ -63,13 +72,5 @@ impl Index {
             }
         }
         self.pkgs.push(pkg);
-    }
-
-    pub fn by_lib(&self, soname: &str) -> Option<&Pkg> {
-        self.libs.iter().find(|(k, _)| k == soname).and_then(|(_, i)| self.pkgs.get(*i))
-    }
-
-    pub fn by_name(&self, name: &str) -> Option<&Pkg> {
-        self.names.iter().find(|(k, _)| k == name).and_then(|(_, i)| self.pkgs.get(*i))
     }
 }

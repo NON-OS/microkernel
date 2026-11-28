@@ -14,24 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The dock: a tile for each app, then the Launchpad slot.
+
 use alloc::vec::Vec;
 
+use super::dock_marks::{draw_divider, draw_launchpad_button, icon_size, running_dot};
 use super::dock_view::{self, Tile};
-use super::layout::{
-    bottom_dock_rect, dock_box_inset, dock_divider_w, dock_pad, dock_stride, launchpad_slot_x,
-    taskbar_entry_w,
-};
+use super::layout::{bottom_dock_rect, dock_box_inset, dock_pad, dock_stride, taskbar_entry_w};
 use super::surface::surface;
-use super::ui_font;
 use crate::state::{Context, DOCK_APPS, LAUNCHER_APPS, TASKBAR_NO_ACTIVE};
 use nonos_toolkit::widgets::Rect;
 
 /* An app's mark at the share of its tile the Launchpad's badges give it. */
 const GLYPH_LOGICAL: u32 = 21;
-
-fn icon_size() -> u32 {
-    taskbar_entry_w()
-}
 
 /* The app tiles' boxes, which the paint, the light and the click all use. */
 fn tile_boxes(width: u32, height: u32) -> Vec<Rect> {
@@ -47,31 +42,6 @@ pub fn dock_tile_hit(width: u32, height: u32, x: u32, y: u32) -> Option<usize> {
 
 pub fn dock_lit(ctx: &Context) -> (Option<usize>, Option<usize>) {
     dock_view::lit(&tile_boxes(ctx.width, ctx.height), &ctx.tile_pointer)
-}
-
-fn draw_divider(ctx: &Context, box_top: u32, box_h: u32) {
-    let slot_x = launchpad_slot_x(bottom_dock_rect(ctx.width, ctx.height));
-    let sc = ui_font::scale();
-    let h = box_h.saturating_sub(ui_font::px(12));
-    let x = slot_x.saturating_sub(dock_divider_w() / 2);
-    surface(ctx).blend_rect(x, box_top + (box_h - h) / 2, sc, h, ctx.palette.line);
-}
-
-fn draw_launchpad_button(ctx: &Context, box_top: u32, box_h: u32) {
-    let slot_x = launchpad_slot_x(bottom_dock_rect(ctx.width, ctx.height));
-    // Sized to the tile the way an app icon is, so the row reads evenly rather
-    // than ending on something larger or smaller than its neighbours.
-    let size = icon_size();
-    let x = slot_x + (taskbar_entry_w().saturating_sub(size)) / 2;
-    let y = box_top + (box_h.saturating_sub(size)) / 2;
-    super::icons::draw_logo(ctx, x, y, size);
-}
-
-fn running_dot(ctx: &Context, cx: u32, active: bool) {
-    let dock = bottom_dock_rect(ctx.width, ctx.height);
-    let cy = dock.y + dock.h - ui_font::px(2);
-    let argb = if active { ctx.palette.accent } else { ctx.palette.accent_dim };
-    surface(ctx).circle(cx, cy, ui_font::px(2), argb);
 }
 
 fn tile(ctx: &Context, index: usize) -> Tile {

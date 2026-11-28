@@ -27,7 +27,7 @@ pub fn init_bsp() -> Result<(), &'static str> {
         return Ok(());
     }
 
-    let bsp_apic = crate::arch::interrupt_controller::local_id();
+    let bsp_apic = crate::arch::interrupt_controller::latch_boot_cpu_id()?;
     #[cfg(target_arch = "x86_64")]
     super::super::ap::record_boot_tsc_adjust();
     BSP_APIC_ID.store(bsp_apic, Ordering::Release);
@@ -44,8 +44,7 @@ pub fn init_bsp() -> Result<(), &'static str> {
      * table that has them. Binding them here was the old shape, and what it
      * bound them into was a second descriptor table the kernel never loads.
      */
-    #[cfg(target_arch = "aarch64")]
-    super::super::ipi_dispatch::register_ipi_handlers();
+    crate::arch::interrupt_controller::register_ipi_handlers();
 
     crate::log_info!("[SMP] BSP initialized: APIC ID={}, {} CPUs detected", bsp_apic, cpu_count);
 

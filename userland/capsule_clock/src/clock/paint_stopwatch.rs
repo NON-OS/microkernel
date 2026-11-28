@@ -26,10 +26,11 @@ use crate::clock::state::State;
 use crate::clock::tabs::Tab;
 
 /// Where the readout's top left corner sits, in logical pixels, and its glyph
-/// size as a multiple of the 8 pixel bitmap face at 1x.
+/// size as a multiple of the 8 pixel bitmap face at 1x: eight glyphs, each 9
+/// x that on, at 4 end at x 324, inside the 360 the clock is laid out for.
 const READOUT_X: u32 = 40;
 const READOUT_Y: u32 = 150;
-const READOUT_GLYPHS: u32 = 5;
+const READOUT_GLYPHS: u32 = 4;
 
 pub fn paint(state: &State, fb: &mut PaintBuffer) {
     let e = state.sw.elapsed(state.now_ms);

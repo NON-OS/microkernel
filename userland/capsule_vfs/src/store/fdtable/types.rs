@@ -17,12 +17,13 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-pub(super) const MAX_FILES: usize = 2048;
-pub(super) const MAX_OPEN_FDS: usize = 256;
-/// The most handles one owner holds open at once, so no one client can take
-/// every handle from the rest.
+pub(super) const MAX_FILES: usize = 8192;
+pub(super) const MAX_OPEN_FDS: usize = 1024;
+/// The most handles one owner holds open at once, so no one client takes them
+/// all; a Linux run holds one a package, about 150 for a Qt or GTK 4 app.
 pub const PER_OWNER_FDS: usize = MAX_OPEN_FDS / 2;
-pub(super) const MAX_FILE_BYTES: usize = 1 << 26;
+/// The largest file: a program up to capsule_linux's PROGRAM_MAX (128 MiB).
+pub(super) const MAX_FILE_BYTES: usize = 1 << 27;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StoreError {
@@ -57,12 +58,12 @@ pub(super) struct File {
      */
     pub(super) mtime: u64,
     /*
-     * Unix-style permission bits; only the owner-write bit (0o200) is enforced.
+     * Unix-style permission bits; only the project-write bit (0o200) is enforced.
      */
     pub(super) mode: u16,
     /*
      * The pid that created the file, as the kernel stamped it on the request.
-     * Persisting a file to the block store is the owner's right alone; files
+     * Persisting a file to the block store is the project's right alone; files
      * staged from the package store carry zero and nobody persists them.
      */
     pub(super) owner: u32,

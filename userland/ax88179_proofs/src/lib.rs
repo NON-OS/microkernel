@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Host-runnable proofs for the AX88179 / AX88178A driver.
+//! Host-runnable proofs for the AX88179 driver.
 
 extern crate alloc;
 
@@ -7,26 +7,32 @@ extern crate alloc;
 pub mod ax;
 
 #[cfg(test)]
+mod aggregate;
+#[cfg(test)]
 mod bind_tests;
-#[cfg(test)]
-mod bound;
-#[cfg(test)]
-mod calls;
 #[cfg(test)]
 mod chip;
 #[cfg(test)]
-mod failure_tests;
+mod fuzz_rx_tests;
 #[cfg(test)]
-mod layout;
+mod harness;
+#[cfg(test)]
+mod hostile_rx_tests;
+#[cfg(test)]
+mod ids_tests;
+#[cfg(test)]
+mod init_tests;
 #[cfg(test)]
 mod link_tests;
 #[cfg(test)]
-mod match_tests;
+mod model;
 #[cfg(test)]
-mod medium_tests;
-#[cfg(test)]
-mod queue_tests;
+mod rx_model;
 #[cfg(test)]
 mod rx_tests;
+#[cfg(test)]
+mod seen;
+#[cfg(test)]
+mod status_tests;
 #[cfg(test)]
 mod tx_tests;

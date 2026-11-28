@@ -23,8 +23,11 @@
 
 extern crate alloc;
 
+pub mod cover_model;
 pub mod crypto;
 pub mod message;
+pub mod mixnet;
+pub mod outbound;
 pub mod packet;
 pub mod protocol;
 pub mod reply;
@@ -39,6 +42,7 @@ pub mod ws_frame;
 /// they are sent with: both pure, compiled in from net.nym as they ship.
 #[path = "../../capsule_net_nym/src/ack/ledger.rs"]
 pub mod ack_ledger;
+#[allow(clippy::duplicate_mod)]
 #[path = "../../capsule_net_nym/src/mixnet/exp_delay.rs"]
 pub mod exp_delay;
 
@@ -49,6 +53,8 @@ pub mod socks5_batch;
 
 #[cfg(test)]
 mod blocks_tests;
+#[cfg(test)]
+mod cover_tests;
 #[cfg(test)]
 mod delay_tests;
 #[cfg(test)]
@@ -62,6 +68,10 @@ mod reassembly_tests;
 #[cfg(test)]
 mod refusal_tests;
 #[cfg(test)]
+mod sender_tests;
+#[cfg(test)]
 mod session_share_tests;
 #[cfg(test)]
 mod surb_tests;
+#[cfg(test)]
+mod wipes;

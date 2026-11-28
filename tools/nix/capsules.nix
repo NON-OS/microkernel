@@ -5,7 +5,7 @@
 # --release for x86_64-nonos-user with -Zbuild-std, from the capsule's own
 # directory and its own lock. The prebuilt capsules (the crates.io tools and
 # the Linux userland) take their binary from the rule that makes it.
-{ pkgs, lib, pins, rustBuild, src, periodic, linuxUserland, busybox, packageMirror ? "" }:
+{ pkgs, lib, pins, rustBuild, src, periodic, linuxUserland, busybox, packageMirror ? "", debMirror ? "" }:
 let
   catalogue = lib.importJSON ./capsules.json;
   userTarget = "x86_64-nonos-user";
@@ -88,7 +88,7 @@ let
   };
 
   # The market index and the model catalogue are signed by the market
-  # operator, so the capsules embed the signed files ek commits under
+  # operator, so the capsules embed the signed files a maintainer commits under
   # nonos-data/. Without them the capsules embed nothing, as make does without
   # the operator seed.
   signedInputs = ''
@@ -107,7 +107,7 @@ let
   compiled =
     e:
     build {
-      name = "nonos-capsule-${e.slug}";
+      name = "nonos-capsule-${e.slug}${e.suffix or ""}";
       src = source e.dir;
       lockFiles = [ (src.root + "/${e.dir}/Cargo.lock") ];
       rust = if e.needs_rt then rustStd else pins.rust;
@@ -122,10 +122,22 @@ let
         ${lib.optionalString (e.slug == "linux") ''
           # The personality's built-in BusyBox, built from source here; the
           # committed guests/busybox.elf is the same bytes, for make.
-          cp ${busybox}/busybox ${e.dir}/guests/busybox.elf${lib.optionalString (packageMirror != "") ''
+          cp ${busybox}/busybox ${e.dir}/guests/busybox.elf
+          # The vendor programs its policies.txt binds, by their BLAKE3, as
+          # userland/linux_userland/Policies.mk points make at them.
+          export NONOS_LINUX_USERLAND=${linuxUserland}${lib.optionalString (packageMirror != "") ''
 
           # The NONOS package mirror in-tree tools install from (nonos.toml).
-          export NONOS_PACKAGE_MIRROR=${packageMirror}''}
+          export NONOS_PACKAGE_MIRROR=${packageMirror}''}${lib.optionalString (debMirror != "") ''
+
+          # The Debian archive Debian-family listings install from (nonos.toml
+          # linux_debian): Kali's, the one the catalogue lists from and whose
+          # key the personality pins (build.rs NONOS_DEB_KEYRING).
+          export NONOS_DEB_MIRROR=${debMirror}
+          export NONOS_DEB_HOST=${lib.head (lib.splitString ":" debMirror)}
+          export NONOS_DEB_ROOT=/kali
+          export NONOS_DEB_SUITE=kali-rolling
+          export NONOS_DEB_COMPONENTS=main''}
         ''}
         ${lib.optionalString (e.slug == "shield" || e.slug == "shield-vectors") ''
           # The periodic cache the prover proves from, embedded in the capsule.
@@ -139,7 +151,9 @@ let
         # The kernel and image builds already pin serial (mk/20-build.mk,
         # image.nix); the capsule build must match so the artifact is the same
         # on any host. Inert for capsules that do not pull curve25519.
-        export RUSTFLAGS='--cfg curve25519_dalek_backend="serial"${lib.optionalString e.needs_rt " -Clink-arg=${rt}/nonos_rt.o"}'
+        # -Zlocation-detail=none keeps source paths out of panic locations
+        #, as the make build does (nonos-mk/capsule.mk).
+        export RUSTFLAGS='--cfg curve25519_dalek_backend="serial" -Zlocation-detail=none${lib.optionalString e.needs_rt " -Clink-arg=${rt}/nonos_rt.o"}'
         cargo build --frozen --release --target ../${userTarget}.json \
           ${lib.optionalString (e.cargo_features != "") "--features ${e.cargo_features}"} \
           -Zbuild-std=${e.build_std} \
@@ -179,7 +193,7 @@ let
           tar xzf ${ripgrepCrate} -C ${dir} --strip-components=1
           cmp ${dir}/Cargo.lock ${lock}
         ''}
-        export RUSTFLAGS='-Clink-arg=${rt}/nonos_rt.o${lib.optionalString rdrand " --cfg getrandom_backend=\"rdrand\""}'
+        export RUSTFLAGS='-Zlocation-detail=none -Clink-arg=${rt}/nonos_rt.o${lib.optionalString rdrand " --cfg getrandom_backend=\"rdrand\""}'
         # One codegen unit, as make builds them (mk/20-build.mk): fat LTO over
         # several units merges them in the order the threads finish.
         export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
@@ -224,8 +238,25 @@ let
     '';
 
   one = e: if e.prebuilt != "" then prebuilt e else compiled e;
+  bySlug = lib.listToAttrs (map (e: lib.nameValuePair e.slug (one e)) catalogue);
+
+  # The development capsule set: bySlug, but each capsule that declares
+  # CAPSULE_DEV_CARGO_FEATURES built again with them, as
+  # nonos-capsule-<slug>-dev, the name the seal refuses for a release. Only an
+  # image that is not a release takes this set (image.nix, artifacts.nix, the
+  # seal). The features come from capsules-dev.json, which only this reads, so
+  # no release derivation sees them.
+  devFeatures = lib.listToAttrs (map (r: lib.nameValuePair r.slug r.dev_cargo_features) (lib.importJSON ./capsules-dev.json));
+  devOf =
+    e:
+    assert lib.assertMsg (e.prebuilt == "") "capsule ${e.slug}: a prebuilt capsule cannot take CAPSULE_DEV_CARGO_FEATURES";
+    e // {
+      cargo_features = lib.concatStringsSep "," (builtins.filter (f: f != "") [ e.cargo_features devFeatures.${e.slug} ]);
+      suffix = "-dev";
+    };
+  withDev = builtins.filter (e: devFeatures ? ${e.slug}) catalogue;
 in
 {
-  inherit catalogue rustStd mkRustStd rt upstream;
-  bySlug = lib.listToAttrs (map (e: lib.nameValuePair e.slug (one e)) catalogue);
+  inherit catalogue rustStd mkRustStd rt upstream bySlug;
+  bySlugDev = bySlug // lib.listToAttrs (map (e: lib.nameValuePair e.slug (compiled (devOf e))) withDev);
 }

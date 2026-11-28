@@ -1,5 +1,5 @@
 //! The accounts of a session: how many, which is active, and changing either.
-//! Adding one needs the seed, so the caller unlocks the vault again and the owner is confirmed.
+//! Adding one needs the seed, so the caller unlocks the vault again and the project is confirmed.
 
 use super::book::{Book, MAX_ACCOUNTS};
 use super::slot::Slot;
@@ -62,8 +62,9 @@ impl Session {
         if index >= MAX_ACCOUNTS {
             return Err(WalletError::NoSuchAccount);
         }
+        let next = index.checked_add(1).ok_or(WalletError::NoSuchAccount)?;
         self.more.push(Slot::open(paths, seed, index)?);
-        self.next_public = super::open::next_public(seed, index.saturating_add(1));
+        self.next_public = super::open::next_public(seed, next);
         self.select(paths, index)?;
         Ok(index)
     }

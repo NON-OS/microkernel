@@ -15,14 +15,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod attest_gate;
+pub(crate) mod built_gate;
 mod install;
 pub(crate) mod preflight;
+mod preflighted;
 mod profile_gate;
 mod profile_refuse;
 mod publisher_gate;
+mod secret_log;
 mod tier;
 mod verified;
+mod verified_argv;
 
 pub(crate) use tier::{classify as classify_tier, Tier};
 pub use verified::spawn_verified;
 pub(crate) use verified::spawn_verified_as;
+pub use verified_argv::spawn_verified_with_argv;

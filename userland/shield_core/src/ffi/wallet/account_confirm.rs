@@ -1,5 +1,8 @@
-//! The owner's yes to a held review: a send, a swap or a deposit. The review must be current and
+//! the project's yes to a held review: a send, a swap or a deposit. The review must be current and
 //! worked out for the account now unlocked, and a deposit's note is stored before it leaves.
+
+#[path = "account_confirm_history.rs"]
+mod history;
 
 use super::account_view::VALID_FOR;
 use super::Wallet;
@@ -32,7 +35,7 @@ impl Wallet {
             self.with_mut(|s| Ok(s.record(crate::store::Row::Deposit(note))?))?;
         }
         let hash = evm::broadcast(self.tor()?.as_ref(), pending.network, &pending.tx, &key)?;
-        // A settlement the owner sent: its spend is never handed to a lander again.
+        // A settlement the project sent: its spend is never handed to a lander again.
         let settles = self.settles.lock().ok().and_then(|mut s| s.take());
         if let Some((_, dir)) = settles.filter(|(id, _)| *id == pending.id) {
             let _ = crate::wallet::kept::mark_settling(&dir);
@@ -48,29 +51,5 @@ impl Wallet {
             hash: to_hex(&hash),
             link: format!("{}{}", pending.network.chain().explorer, to_hex(&hash)),
         })
-    }
-}
-
-impl Wallet {
-    /// A deposit gone out, into the history. Sent either way: a failed write loses the entry,
-    /// never the deposit, whose note is already kept.
-    fn note_deposit(&self, note: &crate::notes::NotePlaintext, hash: [u8; 32]) {
-        use crate::store::activity::{Activity, DEPOSIT_SENT};
-        let mut a = Activity::new(DEPOSIT_SENT, crate::wallet::history::clock());
-        a.asset_id = note.asset_id;
-        a.value = note.value;
-        a.tx = hash;
-        a.cm = crate::wallet::history::cm_of(note);
-        let _ = self.with_mut(|s| Ok(crate::wallet::history::note(s, a)?));
-    }
-
-    /// The owner's settlement of the spend in `dir`, into the history.
-    fn note_settled(&self, dir: &std::path::Path, hash: [u8; 32]) {
-        use crate::store::activity::{Activity, SETTLED_SELF};
-        let Ok([tag, _]) = crate::wallet::publish::handoff_nullifiers(dir) else { return };
-        let mut a = Activity::new(SETTLED_SELF, crate::wallet::history::clock());
-        a.tag = tag;
-        a.tx = hash;
-        let _ = self.with_mut(|s| Ok(crate::wallet::history::note(s, a)?));
     }
 }

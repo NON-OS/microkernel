@@ -12,8 +12,8 @@ personality answers otherwise. The handbook pages are
 
 Only for test images. `mk/20-build.mk` includes `Guests.mk` when `NONOS_LINUX_GUESTS=1`, and
 `Guests.mk` stops with an error unless `NONOS_DEV=1`, because it mints a scratch publisher
-pair for each guest on first use (`guest_<name>_publisher` under `.keys/`, the public halves
-under `nonos-data/trust/keys/`). No CI workflow and no flake derivation builds this directory.
+pair for each guest on first use (`guest_<name>_publisher`, seed and public half together
+under `target/linux-guest-keys/`, never `.keys/`; `scripts/check_guest_keys.py` holds it). No CI workflow and no flake derivation builds this directory.
 The guest image drops the demo and media store entries, and `Userland.mk` empties the bundled
 userland's store lists, so the guests fit the store the vfs loads.
 
@@ -28,7 +28,7 @@ names a file with the program to boot and its arguments (`GuestFiles.mk`).
 
 | Where | What |
 | --- | --- |
-| `src/`, `Cargo.toml` | Rust guests built static and non-PIE for `x86_64-unknown-linux-musl`: `suite` runs every single-process probe in one boot; `holder` and `reader` are the memory pair; `window` is a Wayland client; `signal` proves a handler runs and returns |
+| `src/`, `Cargo.toml` | Rust guests built static and non-PIE for `x86_64-unknown-linux-musl`: `suite` runs every single-process probe in one boot; `holder` and `reader` are the memory pair; `window` is a Wayland client; `scroll` keeps a window scrolling from two buffers, a frame at each frame callback, replaces both buffers every 240 frames as a resize does, and says how long its frames take and how much memory the machine has free; `signal` proves a handler runs and returns |
 | `c/`, `CGuests.mk`, `LifeGuests.mk`, `GuestProofs.mk` | C guests against musl: threads, futex and epoll waits, sockets (`csock`, `cudp`, `cunix`, `cpolicy`), the memory proofs in one `memproof` binary, process lifecycle and signals, and the file and `/proc` proofs (`cfiles`, `cproc`) |
 | `Guests.mk` (`dyn`, `libprobe`, `ldmusl`) | a dynamically linked program, its library and musl's loader, each proved like a program |
 | `go/`, `GoSuite.mk` | static Go guests (`gohello`, `goconc`, `gopoll`, `gopreempt`, `gohttp`, `goos`, `goexec`); Go's own standard-library tests as guests when `NONOS_LINUX_GO_SUITE=1` |

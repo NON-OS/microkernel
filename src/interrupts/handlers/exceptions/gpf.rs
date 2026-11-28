@@ -18,8 +18,6 @@ use x86_64::structures::idt::InterruptStackFrame;
 
 use super::context::{log_exception_with_code, ExceptionContext};
 use super::rip_probe::rip_byte_range_mapped;
-use crate::arch::x86_64::diag::print_hex_u64;
-use crate::interrupts::idt::halt_loop;
 use crate::interrupts::stats;
 
 #[derive(Debug, Clone, Copy)]
@@ -59,30 +57,27 @@ pub fn handle(frame: InterruptStackFrame, error_code: u64) {
     let gpf_error = GpfErrorCode::from_bits(error_code);
     if !ctx.is_user_mode() {
         emit_fatal_notice(&gpf_error);
+        // Straight to the panic path: nothing between the fatal line and it
+        // allocates or takes a lock, since the fault may have come while this
+        // CPU held one (the heap's, the serial port's).
+        crate::boot::panic::fatal();
     }
     log_exception_with_code("GENERAL PROTECTION FAULT", &ctx, error_code);
     stats::increment_exceptions();
 
     analyze_gpf(&ctx, &gpf_error);
 
-    if ctx.is_user_mode() {
-        terminate_user_process();
-    } else {
-        kernel_panic(&ctx);
-    }
+    terminate_user_process();
 }
 
 fn emit_fatal_notice(error: &GpfErrorCode) {
-    crate::sys::serial::print(b"[PANIC GP] fatal general protection fault in kernel mode");
-    crate::sys::serial::print(b" selector=");
-    print_hex_u64(error.selector_index() as u64);
-    crate::sys::serial::print(b" external=");
-    crate::sys::serial::print(&[b'0' + error.is_external() as u8]);
-    crate::sys::serial::print(b" idt=");
-    crate::sys::serial::print(&[b'0' + error.is_idt() as u8]);
-    crate::sys::serial::print(b" ldt=");
-    crate::sys::serial::print(&[b'0' + error.is_ldt() as u8]);
-    crate::sys::serial::println(b" -- CPU halting, boot terminated");
+    let mut l = crate::sys::serial::Line::new();
+    l.str(b"[PANIC GP] fatal general protection fault in kernel mode");
+    l.str(b" selector=").hex_lower(error.selector_index() as u64);
+    l.str(b" external=").str(&[b'0' + error.is_external() as u8]);
+    l.str(b" idt=").str(&[b'0' + error.is_idt() as u8]);
+    l.str(b" ldt=").str(&[b'0' + error.is_ldt() as u8]);
+    l.str(b" -- to the panic path: wipe, power off").end_fatal();
 }
 
 fn analyze_gpf(ctx: &ExceptionContext, error: &GpfErrorCode) {
@@ -142,9 +137,4 @@ fn log_instruction_context(ctx: &ExceptionContext) {
 fn terminate_user_process() -> ! {
     crate::log::logger::log_error!("Terminating user process: general protection fault");
     crate::process::exit::exit_and_yield(0x8000_0000u32 as i32, true)
-}
-
-fn kernel_panic(_ctx: &ExceptionContext) {
-    crate::log::logger::log_critical("KERNEL PANIC: General protection fault in kernel mode");
-    halt_loop();
 }

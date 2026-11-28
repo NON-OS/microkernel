@@ -16,13 +16,13 @@
 
 //! The ink for text and icons drawn on the accent.
 
-use super::super::contrast::at_least;
+use super::super::contrast::{at_least, BODY_DRAWN};
 
 /// The first of the ground, the text, black and white that reads on the accent at
-/// body-text contrast, or white if none of them does.
+/// body-text contrast with a tenth to spare, or white if none of them does.
 pub(super) fn on_accent(accent: u32, bg: u32, text: u32) -> u32 {
     [bg, text, 0xFF00_0000, 0xFFFF_FFFF]
         .into_iter()
-        .find(|&ink| at_least(ink, accent, 45))
+        .find(|&ink| at_least(ink, accent, BODY_DRAWN))
         .unwrap_or(0xFFFF_FFFF)
 }

@@ -1,8 +1,11 @@
 # capsule_driver_igc
 
-Status: not in the 0.9.2 image. The capsule builds and its host proofs
-pass, but it has no owner certificate and the kernel never spawns it:
-it is not yet wired into the kernel mirror and the stack.
+Status: wired, not yet signed. The kernel mirror (`src/hardware/igc_capsule`)
+embeds and spawns it under `nonos-capsule-driver-igc` (the
+`microkernel-driver-igc` build), the broker scope row `driver.igc_0` admits
+its id list, and net.core and net.l2 reach it through
+`src/services/registry/nics.rs`. It has no owner certificate yet, so no image
+carries it until the project signs it.
 
 ## Role
 
@@ -26,10 +29,14 @@ driver.igc_0 -- broker MMIO + DMA rings --> I225 / I226 (internal PHY)
 
 - `MkDeviceList` finds the first Intel Ethernet function whose ID is in
   the igc table (every `IGC_DEV_ID_*` in Linux igc_hw.h).
-- `MkDeviceClaim` claims it; `MkPciConfigWrite` turns on Memory Space and
-  Bus Master Enable.
-- `MkMmioMap` maps BAR0; `MkDmaMap` takes the RX ring, RX buffers, TX ring
-  and TX buffers.
+- `MkDeviceClaim` claims it; `MkPciConfigWrite` turns on Memory Space with
+  Bus Master off, and turns Bus Master on only after the reset, once both
+  rings name the driver's own memory and before either queue is enabled.
+- `MkMmioMap` maps BAR0, which must reach `BAR0_MIN_BYTES` (64 KiB, the
+  register file up to TXDCTL(0)) in the device record and as mapped;
+  `MkDmaMap` takes the RX ring, RX buffers, TX ring and TX buffers.
+- `MkDeviceRelease` gives the device back. It clears Bus Master and reads it
+  back before it frees every grant, so the driver unmaps nothing by hand.
 - `MkIpcRecv` and `MkIpcSend` serve `service:4272:driver.igc_0`.
 - `CryptoRandom` draws the station address each boot.
 
@@ -39,12 +46,14 @@ No interrupt is bound and IMS is never written.
 
 Same operations as `driver.e1000_0`: `OP_HEALTHCHECK`, `OP_LINK_STATUS`
 (1 byte), `OP_MAC_ADDRESS` (6 bytes), `OP_TX_PACKET`, `OP_RX_PACKET`
-(length and frame), `OP_STATS` (48-byte snapshot).
+(length and frame), `OP_RX_BATCH` (every waiting frame, numbered, kept
+until the next number), `OP_STATS` (48-byte snapshot).
 
 ## Authority
 
-`CAPSULE_REQUIRED_CAPS = 0xB8038`: IPC, Memory, Crypto, Driver,
-DeviceEnum, Mmio, Dma. `CAPSULE_OPTIONAL_CAPS = 0x100` (Debug) is granted
+`CAPSULE_REQUIRED_CAPS = 0xB8018`: IPC, Memory, Driver, DeviceEnum,
+Mmio, Dma. No Crypto: `CryptoRandom`, which draws the station address, is
+open to every capsule. `CAPSULE_OPTIONAL_CAPS = 0x100` (Debug) is granted
 only by a `capsule-serial-debug` build; without it the `igc:` lines are
 dropped. No Irq, Network, filesystem or admin authority.
 
@@ -57,17 +66,32 @@ without entropy. Nothing is stored.
 
 ## Runtime lifecycle
 
-Discover, claim, enable bus mastering, map, take DMA grants, then bring the
-part up in Linux's order (PCIe master stop, global reset, address and
-filters, PHY power-up under the SW/FW semaphore, link, MAC enables, TX
-queue, RX queue) and serve IPC until the process ends.
+Discover, claim with Bus Master off, map, take DMA grants, then bring the
+part up in Linux's order (PCIe master stop, global reset, both queues
+written off, address and filters, PHY power-up under the SW/FW semaphore,
+link, MAC enables, both rings named, Bus Master on, TX queue, RX queue) and
+serve IPC until the process ends. Queue 0 may come out of the reset
+enabled, as Linux notes; it is turned off and read back on the clock, and
+only a queue or engine that will not turn off ends the attempt.
+
+A transmit watchdog runs on every send: frames in flight with the link up
+and none completed for 5 s is a hung transmitter. Both queues are stood
+down, the part reset, both rings restart from slot 0, and the part goes
+back on the air under the same station address, Bus Master staying on.
+
+Teardown is stand-down (both queues and engines off), reset, Bus Master off
+(the masked Command write, which names the bits it changes; the plain one
+only ORs bits on), then `MkDeviceRelease`, which is the real guard: it
+clears Bus Master with a read-back before freeing every grant.
 
 ## Failure model
 
-No device: one line and `EXIT_ABSENT`. A failing step stands the part
-down, gives back every grant, logs `igc: <step>`, and the attempt is
-retried on the shared bounded schedule; running out is `EXIT_GAVE_UP`.
-Link down and RX empty are answers, not errors.
+No device: one line and `EXIT_ABSENT`. A failing step gives the device back
+as teardown does, logs `igc: <step>`, and the attempt is retried on the
+shared bounded schedule; running out is `EXIT_GAVE_UP`. A hung transmitter
+is logged (`tx hang, reset: done` or the step that failed), and a failed
+reset is tried again a whole watchdog bound later. Link down and RX empty
+are answers, not errors.
 
 ## Current implemented surface
 
@@ -101,7 +125,7 @@ line and a `link up` line, and DHCP completing through `net.core`.
 
 ## Release checklist
 
-- Wired into the kernel mirror and the stack, sealed by the owner.
+- Sealed: its trust set was written at the 0.9.3.5 seal (nonos-data/trust/capsules/driver_igc.*).
 - One I225/I226 boot photographed with the lines in `docs/hardware/igc.md`.
 
 ## Explicit non-goals today

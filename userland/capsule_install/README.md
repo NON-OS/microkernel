@@ -16,7 +16,10 @@ spawns it on demand, or first and full screen when setup or the boot menu asks f
 
 Screens run in a fixed order (`src/install/state/screen.rs`): Welcome, Proofs, Disks,
 Confirm, Writing, Verifying, Done, with Failed after Writing or Verifying. Nothing touches the
-disk before Confirm (`src/install/job/prepare.rs`, `src/install/job/start.rs`).
+disk before Confirm (`src/install/job/prepare.rs`, `src/install/job/start.rs`). On a NØNOS disk
+whose data an update can keep, Confirm offers to update it in place, writing the ESP and the store
+alone (`src/install/state/choice.rs`, `nonos_disk::read_installed`); on a boot from an installed
+NØNOS, Welcome offers to prepare it for that update (`src/install/handover/`).
 
 - The image bytes come from the kernel via `mk_install_source` and are copied once into
   capsule memory (`src/install/source/load.rs`); the heap is sized from those sizes
@@ -38,22 +41,24 @@ disk before Confirm (`src/install/job/prepare.rs`, `src/install/job/start.rs`).
 From `Capsule.mk`:
 
 ```make
-CAPSULE_REQUIRED_CAPS    := 0x84009A79
+CAPSULE_REQUIRED_CAPS    := 0x84009879
 CAPSULE_OPTIONAL_CAPS    := 0x100
 ```
 
 The comment above it reads
-`CoreExec|IPC|Memory|Crypto|FileSystem|Admin|GraphicsDisplayQuery|GraphicsSurfaceCreate|`
+`CoreExec|IPC|Memory|Crypto|FileSystem|GraphicsDisplayQuery|GraphicsSurfaceCreate|`
 `DeviceEnum|StoreWrite|AttestRead`, which matches the bits set; the optional bit is Debug.
 FileSystem is for what it carries, which it reads from vfs, and vfs serves only a holder of FileSystem.
 
 The header comment gives the reasons: the graphics pair for a window, DeviceEnum to list disks
 and read the boot image, Crypto for the GUIDs it mints (`crypto_random` in `prepare.rs`),
 StoreWrite for the disk itself (the disk drivers serve raw sectors to the kernel and to
-StoreWrite holders alone), Admin for the reboot (`mk_admin_reboot` in
-`src/install/event/after.rs`), and AttestRead for
+StoreWrite holders alone), and AttestRead for
 the capsule census (`mk_attest_entries` in `src/install/source/census.rs`). Debug is used by
 `mk_debug` in `src/install/full/start.rs`; only a `capsule-serial-debug` build grants it.
+It holds no Admin: Restart (`src/install/event/after.rs`) asks capsule_power's `power`
+service to reboot (`power_restart` in libc), which admits the two installers by the
+service their process owns, and wipes as a power-off does.
 
 ## Interface
 

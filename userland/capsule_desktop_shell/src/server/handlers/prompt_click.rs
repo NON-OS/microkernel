@@ -11,16 +11,17 @@
 
 use super::dialog_key::answer;
 use crate::state::dialog_keys::press;
+use crate::state::input_source_rule::Routed;
 use crate::state::Context;
 
 /// Whether a prompt was up and took the press at `(px, py)`.
-pub fn click(ctx: &mut Context, px: u32, py: u32) -> bool {
+pub fn click(ctx: &mut Context, by: Routed, px: u32, py: u32) -> bool {
     let at = (i32::try_from(px).unwrap_or(i32::MAX), i32::try_from(py).unwrap_or(i32::MAX));
     let Some((which, button)) = crate::render::prompts::hit(ctx, at.0, at.1) else {
         return false;
     };
     if let Some(choice) = press(button, crate::render::prompts::cut(ctx)) {
-        answer(ctx, which, choice);
+        answer(ctx, by, which, choice);
     }
     true
 }

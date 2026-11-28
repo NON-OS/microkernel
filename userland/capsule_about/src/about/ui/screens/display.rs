@@ -18,7 +18,7 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::widgets::Rect;
 
-use crate::about::data::display::virtio_announced;
+use crate::about::data::display::announced_display;
 use crate::about::data::present;
 use crate::about::state::State;
 
@@ -50,7 +50,7 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, rect: &Rect) {
 // from the same service lookup the compositor makes, asked as the card paints.
 fn path(fb: &mut PaintBuffer, y: i32, w: u32) {
     let (m, top) = (metrics(), titled(fb, 0, y, w, path_h(), b"Present path"));
-    let way = present::path(virtio_announced());
+    let way = present::path(announced_display());
     chain::paint(fb, m.card_pad, top, &way.hops);
     let row_y = top + (m.chain_h + scale().px(PATH_GAP)) as i32;
     kv(fb, m.card_pad, row_y, card::inner(w), b"Backend", way.backend, false);

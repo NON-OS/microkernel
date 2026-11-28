@@ -22,8 +22,7 @@
 use crate::command::output::Output;
 use crate::term::state::State;
 use crate::term::theme::choice;
-
-const NAMES: &[&[u8]] = &[b"system", b"dark", b"dim", b"light", b"abyss"];
+use crate::term::theme_pick::{Pick, NAMES};
 
 pub fn run(state: &mut State, argv: &[&[u8]]) {
     match argv.get(1) {
@@ -34,7 +33,13 @@ pub fn run(state: &mut State, argv: &[&[u8]]) {
                 list(state);
             }
         },
-        None => list(state),
+        None => {
+            // The picker: Up and Down try each theme on the window itself.
+            let now = state.scrollback.theme_of.map_or(choice::SYSTEM, |k| k.0);
+            state.theme_pick = Some(Pick::open(now, choice::COUNT));
+            let tip = b"theme: Up and Down try each one, Enter keeps it, Esc goes back";
+            Output::new(&mut state.scrollback).writeln(tip);
+        }
     }
 }
 

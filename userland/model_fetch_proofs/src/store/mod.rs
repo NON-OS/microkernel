@@ -27,6 +27,8 @@ pub mod progress;
 pub mod progress_text;
 #[path = "../../../capsule_app_store/src/store/route_offer.rs"]
 pub mod route_offer;
+#[cfg(test)]
+mod stall_tests;
 #[path = "../../../capsule_app_store/src/store/tier_fit.rs"]
 pub mod tier_fit;
 #[path = "../../../capsule_app_store/src/store/tone.rs"]

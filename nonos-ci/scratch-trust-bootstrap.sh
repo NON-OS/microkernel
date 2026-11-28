@@ -82,9 +82,15 @@ mv .keys/nonos_trust_anchor_mldsa65.pub nonos-data/trust/keys/
 # The device policy key signs the boot-root record the kernel checks the loader
 # against, and kernel.approval. The kernel compiles in its public point, x || y,
 # so a scratch image carries a scratch key end to end, made as the ceremony
-# makes the real one.
-echo "[scratch-trust-bootstrap] generating scratch device policy key (P-256)"
-openssl ecparam -name prime256v1 -genkey -noout -out .keys/device_policy_p256.pem
+# makes the real one. One already made is kept, as a release keeps the
+# ceremony's: the data volume's key is wrapped under a policy that names it,
+# so an image sealed again with a new one opens no volume an earlier one made.
+if [ -f .keys/device_policy_p256.pem ]; then
+    echo "[scratch-trust-bootstrap] keeping the scratch device policy key (P-256)"
+else
+    echo "[scratch-trust-bootstrap] generating scratch device policy key (P-256)"
+    openssl ecparam -name prime256v1 -genkey -noout -out .keys/device_policy_p256.pem
+fi
 chmod 600 .keys/device_policy_p256.pem
 openssl ec -in .keys/device_policy_p256.pem -pubout -outform DER 2>/dev/null | tail -c 64 \
     > nonos-data/trust/policy/device_policy_p256.pub
@@ -155,12 +161,21 @@ echo "[scratch-trust-bootstrap] wiping stale committed policy + certs + manifest
 # root over capsule hashes and capability masks, independent of signing keys,
 # and the kernel embeds it at compile time; keep the committed one.
 rm -f nonos-data/trust/policy/nonos_trust_anchor.policy.bin
-# ek's boot-root record names the sealed bootloader and is signed by the
+# The boot-root record names the sealed bootloader and is signed by the
 # committed device policy key, which this runner replaced with a scratch one;
 # without it the build signs a record for its own loader (nonos-mk-boot-root-record).
 rm -f nonos-data/trust/policy/boot_root.approval
 rm -f nonos-data/trust/capsules/*.nonos_id_cert.bin
 rm -f nonos-data/trust/capsules/*.manifest.bin
+
+# The image ceiling a make-built kernel bakes is a sealed file that predates
+# the capabilities above bit 39, so the kernel refuses the capsules that ask
+# for them (policy, power, acpi, user-files) and the boot never finishes
+# spawning. This runner's trust set is scratch already; the ceiling is written
+# here as the nix build writes its own, from the catalogue.
+python3 -c 'import json, struct; u = 0
+for e in json.load(open("tools/nix/capsules.json")): u |= int(e["caps_ceiling"], 16)
+open("nonos-data/trust/policy/image_capability_ceiling.bin", "wb").write(struct.pack("<Q", u))'
 
 echo "[scratch-trust-bootstrap] building userland libc"
 make nonos-mk-libc

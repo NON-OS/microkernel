@@ -14,16 +14,30 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The one key chord no window may take: Ctrl+Alt+Esc. However a window
+//! The key chords no window may take. Ctrl+Alt+Esc: However a window
 //! behaves (a full screen game, a hung app that never draws again, one that
 //! swallows every key), the chord goes to the desktop shell, which brings
 //! Process Manager forward to end it. It is held before focus is asked for,
 //! so a window that has focus never sees it.
+//!
+//! Ctrl+Alt+Delete is the secure attention chord: it goes to the shell alone,
+//! ahead of any grab or hold, so whatever is on screen a user can bring up
+//! the lock screen or a prompt's real owner knowing no window answered it.
+//!
+//! Ctrl+Alt+T opens the Terminal or brings it forward. The focused window
+//! never sees it, but it is not reserved: under a grab or a hold it goes where
+//! every key goes, and the shell never answers it over a prompt.
+//!
+//! Alt+Tab moves focus to the next window (Shift+Alt+Tab, the one before),
+//! the switcher the shell draws. Like Ctrl+Alt+T it goes over focus only.
 
 /// nonos_libc INPUT_KIND_KEY_DOWN.
 const KEY_DOWN: u16 = 0;
 /// The escape key's code.
 const KEY_ESC: u32 = 0x1B;
+/// The delete key's code (capsule_driver_ps2_input keymap/set1/keycodes.rs
+/// KEYCODE_DEL; app_skeleton input/keys.rs KEY_DELETE).
+pub const KEY_DELETE: u32 = 0x120A;
 /// The modifier bits a key event carries in its flags (app_skeleton
 /// input/modifiers.rs MOD_CTRL and MOD_ALT).
 const MOD_CTRL: u16 = 1 << 1;
@@ -33,4 +47,51 @@ const MOD_ALT: u16 = 1 << 2;
 /// modifier held with it does not stop it being the chord.
 pub fn is_reserved_chord(kind: u16, code: u32, flags: u16) -> bool {
     kind == KEY_DOWN && code == KEY_ESC && flags & MOD_CTRL != 0 && flags & MOD_ALT != 0
+}
+
+/// Whether a key event is the press of the secure attention chord.
+pub fn is_secure_attention(kind: u16, code: u32, flags: u16) -> bool {
+    kind == KEY_DOWN && code == KEY_DELETE && flags & MOD_CTRL != 0 && flags & MOD_ALT != 0
+}
+
+/// The letter T, as the keymaps deliver it with Ctrl and Alt held.
+const KEY_T: u32 = b't' as u32;
+const KEY_T_UP: u32 = b'T' as u32;
+
+/// Whether a key event is the press of the Terminal chord.
+pub fn is_terminal_chord(kind: u16, code: u32, flags: u16) -> bool {
+    let t = code == KEY_T || code == KEY_T_UP;
+    kind == KEY_DOWN && t && flags & MOD_CTRL != 0 && flags & MOD_ALT != 0
+}
+
+/// The tab key's code (app_skeleton input/keys.rs KEY_TAB).
+const MOD_SHIFT: u16 = 1 << 0;
+const KEY_F: u32 = b'f' as u32;
+const KEY_F_UP: u32 = b'F' as u32;
+
+/// Ctrl+Alt+Shift+F: the shell turns the compositor's frame trace on or off.
+pub fn is_trace_chord(kind: u16, code: u32, flags: u16) -> bool {
+    let f = code == KEY_F || code == KEY_F_UP;
+    let held = MOD_CTRL | MOD_ALT | MOD_SHIFT;
+    kind == KEY_DOWN && f && flags & held == held
+}
+
+const MOD_META: u16 = 1 << 3;
+const KEY_L: u32 = b'l' as u32;
+const KEY_L_UP: u32 = b'L' as u32;
+
+/// Super+L: lock the screen. Super alone of the modifiers, so Ctrl+Super+L
+/// and the like stay the focused window's.
+pub fn is_lock_chord(kind: u16, code: u32, flags: u16) -> bool {
+    let l = code == KEY_L || code == KEY_L_UP;
+    let others = MOD_CTRL | MOD_ALT | MOD_SHIFT;
+    kind == KEY_DOWN && l && flags & MOD_META != 0 && flags & others == 0
+}
+
+const KEY_TAB: u32 = 0x09;
+
+/// Whether a key event is the press of the window switcher's chord: Tab with
+/// Alt and without Ctrl, so Ctrl+Tab and Ctrl+Alt+Tab stay the window's.
+pub fn is_switch_chord(kind: u16, code: u32, flags: u16) -> bool {
+    kind == KEY_DOWN && code == KEY_TAB && flags & MOD_ALT != 0 && flags & MOD_CTRL == 0
 }

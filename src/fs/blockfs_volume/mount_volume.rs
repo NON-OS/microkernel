@@ -15,7 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::error::VolumeError;
-use super::key_to_array::key_to_array;
+use key_to_array::key_to_array;
+
+#[path = "key_to_array.rs"]
+mod key_to_array;
 use super::state::{VolumeState, VOLUME};
 use crate::fs::blockfs;
 use crate::security::keyring_capsule::retrieve;
@@ -23,7 +26,9 @@ use crate::security::keyring_capsule::retrieve;
 pub fn mount_volume(key_id: u32) -> Result<(), VolumeError> {
     let bytes = retrieve(key_id).map_err(VolumeError::Keyring)?;
     let key = key_to_array(&bytes)?;
+    // The keyring's round trip is done; the mount and the install are one hold.
+    let mut v = VOLUME.write();
     let mount = blockfs::mount(&key).map_err(VolumeError::BlockFs)?;
-    *VOLUME.write() = Some(VolumeState { key, mount });
+    *v = Some(VolumeState { key, mount });
     Ok(())
 }

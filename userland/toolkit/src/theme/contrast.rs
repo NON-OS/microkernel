@@ -46,6 +46,12 @@ pub fn at_least(a: u32, b: u32, floor_tenths: u32) -> bool {
 /// The body-text floor, WCAG 2.1 success criterion 1.4.3 at level AA.
 pub const BODY: u32 = 45;
 
+/// The body floor with a tenth to spare, for an ink worked out to meet it.
+/// Text is drawn antialiased, and even a glyph's fullest pixel falls a little
+/// short of its ink, so an ink that meets the floor with nothing to spare reads
+/// under it as drawn.
+pub const BODY_DRAWN: u32 = BODY + 1;
+
 /// The floor for large text and for anything that is not text: the same criterion,
 /// which is where hint text and a hairline are allowed to sit.
 pub const LARGE: u32 = 30;

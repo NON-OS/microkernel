@@ -20,11 +20,15 @@
 extern crate alloc;
 
 mod apps_off;
+mod bench;
+mod bench_line;
 mod compositor_client;
 mod frametime;
 mod input_router_client;
 mod installer_client;
+mod keyring_client;
 mod market_client;
+mod power_off_client;
 mod protocol;
 mod render;
 mod server;
@@ -38,11 +42,14 @@ mod wm_client;
 
 use nonos_libc::{heap_init, mk_exit};
 
+/// # Safety
+/// The kernel enters here once, on the capsule's own fresh stack.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {
         mk_exit(1);
     }
+    bench::began();
     let ctx = wait_for_setup::wait_for_setup();
     server::run(ctx);
 }

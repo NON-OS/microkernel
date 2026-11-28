@@ -131,9 +131,9 @@ mod blk_pci_tests;
 #[cfg(test)]
 mod blk_span_tests;
 #[cfg(test)]
-mod blk_word_tests;
+pub mod blk_wire;
 #[cfg(test)]
-mod stream_hash;
+mod blk_word_tests;
 #[cfg(test)]
 mod desktop_tests;
 #[cfg(test)]
@@ -145,9 +145,9 @@ mod files_fixture;
 #[cfg(test)]
 mod files_tests;
 #[cfg(test)]
-mod fm_tests;
-#[cfg(test)]
 mod fm_paste_tests;
+#[cfg(test)]
+mod fm_tests;
 #[cfg(test)]
 mod fm_text_tests;
 #[cfg(test)]
@@ -189,6 +189,8 @@ mod store_owner_tests;
 #[cfg(test)]
 mod store_tests;
 #[cfg(test)]
+mod stream_hash;
+#[cfg(test)]
 mod tags_blob_tests;
 #[cfg(test)]
 mod tags_tests;
@@ -199,14 +201,16 @@ mod vfs_budget_tests;
 #[cfg(test)]
 mod vfs_fd_share_tests;
 #[cfg(test)]
-mod vfs_private_reap_tests;
-#[cfg(test)]
 mod vfs_gate_tests;
 #[cfg(test)]
 mod vfs_path_tests;
+#[cfg(test)]
+mod vfs_private_reap_tests;
 
 // The kernel directory-record layout: entry offsets, name matching, chaining.
 pub mod blockfs_dir;
+#[cfg(test)]
+mod blockfs_ring;
 
 // The kernel's byte helpers both blockfs layers read and write through. Each
 // file is mounted once, here at the root, because the kernel declares its
@@ -223,6 +227,9 @@ pub mod crypto;
 // The kernel's file index trees, `crate::fs::cryptoblock` its real sector constants.
 #[cfg(test)]
 mod blockfs_tree;
+// The kernel's block reclaim, walked over volumes laid out by its own code.
+#[cfg(test)]
+mod blockfs_reclaim;
 // The kernel's disk plan parser.
 #[cfg(test)]
 mod data_plan;

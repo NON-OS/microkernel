@@ -107,9 +107,45 @@ jobs:
           cat "$EV/manifest.json"
       - name: Upload lean evidence
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: lean-proofs-${{ github.run_id }}-${{ github.run_attempt }}
           path: lean-evidence/
+          retention-days: 30
+          if-no-files-found: error
+
+  # The whole-system model in formal/: its tables are regenerated from the
+  # Rust and must match what is committed, `lake build` checks every theorem,
+  # and the headline theorems' axiom closure may name nothing beyond Lean's
+  # standard axioms. A sorry, an admit or an axiom declaration fails the run.
+  formal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+      - name: Generated tables match the Rust
+        run: python3 -I formal/scripts/gen_tables.py --check
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          curl --retry 5 --retry-all-errors -fsSL https://elan.lean-lang.org/elan-init.sh -o elan-init.sh
+          bash elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify theorems (lake build)
+        run: lake build
+        working-directory: formal
+      - name: Axiom profile
+        working-directory: formal
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/formal-evidence"
+          scripts/check_axioms.sh "$GITHUB_WORKSPACE/formal-evidence/axioms.txt"
+          cat "$GITHUB_WORKSPACE/formal-evidence/axioms.txt"
+      - name: Upload formal evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: formal-proofs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: formal-evidence/
           retention-days: 30
           if-no-files-found: error

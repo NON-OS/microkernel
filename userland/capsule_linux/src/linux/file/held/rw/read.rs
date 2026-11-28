@@ -21,7 +21,7 @@ use alloc::vec::Vec;
 use crate::linux::abi::errno;
 use crate::linux::guest::{Guest, Kind};
 
-use super::super::super::{cache, desc, models, resolve, store, synth_ops};
+use super::super::super::{cache, desc, models, resolve, store, synth_ops, user};
 
 /* The most one call moves. */
 pub const MAX_IO: usize = 1 << 20;
@@ -37,12 +37,17 @@ pub fn read_at(guest: &mut Guest, fd: u64, at: u64, len: usize) -> Result<Vec<u8
         return Err(errno::EBADF);
     }
     let len = len.min(MAX_IO);
+    if let Some(done) = user::read(entry, at, len) {
+        return done;
+    }
     if let Some(model) = models::read(&entry.path, at, len) {
         return model;
     }
     if let Some(made) = synth_ops::read(&entry.path, at, len) {
         return made;
     }
+    /* What a shared map changed of these bytes is the file's: it goes in first. */
+    super::super::shared_maps::before_read(&entry.path, at, len as u64);
     if let Some(held) = cache::read(&entry.path, at, len) {
         return Ok(held);
     }

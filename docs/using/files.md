@@ -4,8 +4,8 @@ Where your files live on NONOS, how to work with them in Files, and exactly what
 
 ## The short version
 
-- Every file you see lives in the [file store](../overview/glossary.md#file-store), `vfs_pool`, which holds it in memory. At power off it is gone, unless it was written to the disk.
-- NONOS forgets by default. The first mode setup offers is `Amnesic (default)`: RAM only, nothing written to any disk. This is an [amnesic boot](../overview/glossary.md#amnesic-boot).
+- Every file you see lives in the [file store](../overview/glossary-dma-pool.md#file-store), `vfs_pool`, which holds it in memory. At power off it is gone, unless it was written to the disk.
+- NONOS forgets by default. The first mode setup offers is `Amnesic (default)`: RAM only, nothing written to any disk. This is an [amnesic boot](../overview/glossary-amnesic-boot.md#amnesic-boot).
 - Even on a system installed to a disk, Files and Editor do not write your files to the disk in this release. The Terminal's `keep` command is the one way to keep a file you made. See [What is kept after power off](#what-is-kept-after-power-off).
 
 ## What Files shows
@@ -77,7 +77,7 @@ The file store refuses a write with "no room" (`ENOSPC`) past these limits, inst
 
 - 2048 names in all, and one program may create at most a quarter of them.
 - 64 MiB for one file.
-- 160 MiB for all files together.
+- An eighth of the machine's memory for all programs' files together, at least 160 MiB and at most 512 MiB. The packages NØNOS itself staged at boot do not count against it.
 
 ## What is kept after power off
 
@@ -94,7 +94,7 @@ The file store is memory. A file reaches the disk only when the program that cre
 On an amnesic boot, the default, nothing is kept:
 
 - Every request to keep a file is refused, and the store logs `[VFS] refused persist: amnesic boot`.
-- On a live stick, the [data volume](../overview/glossary.md#data-volume) that holds Qwen models is held in memory, and nothing of this machine's is written to the stick.
+- On a live stick, the [data volume](../overview/glossary-claim-epoch.md#data-volume) that holds Qwen models is held in memory, and nothing of this machine's is written to the stick.
 - Setup asks its questions again at the next boot. If you install NONOS from this boot, the installer carries your answers to the new disk.
 
 On a machine where `Keep data across reboots` is on, as on a NONOS installed to a disk, these are kept:
@@ -109,7 +109,7 @@ On a machine where `Keep data across reboots` is on, as on a NONOS installed to 
 - Files you created in the Terminal and kept with `keep`.
 - NONOS packages installed with the Terminal's `pkg install`, or from a `.nonos` file in `/pkgs`. See [Install a package file](marketplace.md#install-a-package-file).
 
-Everything in this list but the Qwen models and the data volume that holds them is kept in the package [store](../overview/glossary.md#store) on the disk, which is not encrypted. Anyone who holds the disk can read a kept file there, unless the program that kept it sealed it first, as the Wi-Fi list and the wallet's key and recovery words are.
+Everything in this list but the Qwen models and the data volume that holds them is kept in the package [store](../overview/glossary-linux-personality.md#store) on the disk, which is not encrypted. Anyone who holds the disk can read a kept file there, unless the program that kept it sealed it first, as the Wi-Fi list and the wallet's key and recovery words are.
 
 These are not kept, even on an installed disk:
 
@@ -117,6 +117,7 @@ These are not kept, even on an installed disk:
 - Music downloads in `/home/nonos/music`.
 - Terminal history, scrollback, variables and aliases.
 - Linux packages installed from the store. Each is held in memory until restart.
+- A Linux app's home. See [A Linux app's home](#a-linux-apps-home).
 
 To keep a file, make it in the Terminal and keep it there:
 
@@ -132,6 +133,16 @@ Not tested in this release.
 - Only the process that created a file may keep it, so a file made in Files, or in another Terminal window, cannot be kept from this one.
 - Once a path is kept, `keep` can replace its copy on disk only with contents of exactly the same length. Any other change is refused, and removing a kept file frees no disk space.
 - The disk store holds at most 512 entries and 96 MiB of loaded files, the signed programs it already carries included. A kept path is at most 96 printable ASCII characters.
+
+## A Linux app's home
+
+A Linux app whose box grants FILES_HOME gets a home: its `/root`, which is its `HOME`, and its `/home`. What it writes there is still there the next time it runs, until you restart. Its `/tmp` and other scratch folders are emptied after every run.
+
+- Each listing has its own home. A new release of an app keeps the home, and two apps never see each other's home, even if two publishers use the same listing name.
+- A home lives in memory and never reaches the disk. It is gone after a restart, on every kind of boot.
+- Uninstalling an app erases its home, so if you install it again it starts with an empty one.
+- A home holds at most 16 MiB and 128 files and folders, and all homes together hold at most 128 MiB. The Monero wallet's home holds 64 MiB, because its wallet saves a cache of more than 16 MiB beside the last one (`userland/capsule_linux/src/linux/app/home_listings.rs`, `MONERO_HOME`). A write past any limit fails with "No space left on device", and the Terminal says once per run that the app's home is full, with its size. Removing files always works.
+- Moving a file into or out of the home is a copy, as moving between two disks is.
 
 ## Where this comes from
 
@@ -154,9 +165,9 @@ The code behind each section, at the commit in the footer.
   - Content search skips files over 1 MiB and binary files: `SEARCH_MAX_FILE_BYTES` in `userland/capsule_vfs/src/store/fdtable/search.rs:24`, applied in `userland/capsule_vfs/src/store/fdtable/search.rs:65-69`.
 - Limits of the file store
   - 2048 names and 64 MiB for one file: `MAX_FILES` and `MAX_FILE_BYTES` in `userland/capsule_vfs/src/store/fdtable/types.rs:20-25`.
-  - A quarter of the names for one program, 160 MiB in all, and a refusal the store survives: `DATA_BYTES_MAX` and `NAMES_PER_OWNER` in `userland/capsule_vfs/src/store/fdtable/budget.rs:26-42`.
+  - A quarter of the names for one program, the memory share, and a refusal the store survives: `NAMES_PER_OWNER` in `userland/capsule_vfs/src/store/fdtable/budget.rs:26-42`, `for_ram` in `userland/capsule_vfs/src/store/fdtable/budget_size.rs`, and the heap sized from it in `userland/capsule_vfs/src/main.rs`.
 - What is kept after power off
-  - The keep gate: `require_persistent` in `userland/capsule_vfs/src/server/handlers/persist_gate.rs:35-39`.
+  - The keep gate: `require_persistent` in `userland/capsule_vfs/src/server/handlers/persist_gate.rs:40-47`.
   - An installed disk turns the field back on: `apply` in `userland/capsule_policy/src/restore/apply.rs:30-32`.
   - A live stick's volume stays in memory: `is_live` in `src/fs/blockfs_volume/plan_types.rs:57`, and `open_session_volume` in `src/fs/blockfs_volume/open_machine.rs:66-67`.
   - Setup's answers handed to the installer: `stage` in `userland/capsule_setup_wizard/src/keep/save.rs:52`.
@@ -165,6 +176,9 @@ The code behind each section, at the commit in the footer.
   - Packages kept only on a boot that keeps data: `may_persist` in `userland/capsule_vfs/src/server/handlers/store_install.rs:62`.
   - Kept files written to the store as they are: `append` in `userland/capsule_vfs/src/blk/store_write.rs:39-84`.
   - Linux packages held in memory until restart: `installed_line` in `userland/market_proto/src/reason.rs:106-113`.
+  - A Linux app's home, keyed by its listing: `home_key` in `userland/capsule_linux/src/linux/app/home_key.rs`, kept under `/linux-home` by `userland/capsule_linux/src/linux/file/private/home.rs`.
+  - The home's limits: `HOME`, `HOME_NAMES` and `HOMES` in `userland/capsule_linux/src/linux/file/system/declared/home.rs`, held by `home_allows` in `userland/capsule_linux/src/linux/file/system/space/quota/allow.rs`.
+  - A home erased on uninstall: `userland/capsule_linux/src/linux/install/remove/home.rs`.
   - Only the creating process may keep a file: `persistable` in `userland/capsule_vfs/src/store/fdtable/persist.rs:27`.
   - A kept path replaced only at the same length: `store_replace` in `userland/capsule_vfs/src/blk/store_write.rs:86-90`.
   - A changed length refused with `EEXIST`, and no space freed by a removal: `userland/capsule_vfs/README.md:114-116`.

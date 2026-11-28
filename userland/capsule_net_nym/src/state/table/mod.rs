@@ -15,11 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod ended;
+mod gateway_set;
 mod ops;
 mod owner;
 mod reset;
 mod sphinx;
-mod stream;
 mod topology_gate;
 mod types;
 

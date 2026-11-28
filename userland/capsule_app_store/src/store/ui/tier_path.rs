@@ -16,7 +16,7 @@
 
 //! The path a Qwen tier's model takes, in the detail pane: while it comes,
 //! how far, how fast and by which network; before Install, the network it
-//! would leave by, and for a large download through Nym or Anyone the
+//! would leave by, and for a large download over Anyone the
 //! estimate and the offer of a direct one, which `d` takes. The stick tier
 //! says it is imported from a release stick with no network when this
 //! stick carries it; whether it does is the kernel's to say at the import.
@@ -46,7 +46,14 @@ const STICK: &str = "The stick tier: Install imports it from a release stick wit
      network when this stick carries it, and downloads it otherwise.";
 
 /// Paints and returns the y to carry on from.
-pub fn paint(fb: &mut PaintBuffer, state: &State, l: &Listing, left: u32, room: u32, top: i32) -> i32 {
+pub fn paint(
+    fb: &mut PaintBuffer,
+    state: &State,
+    l: &Listing,
+    left: u32,
+    room: u32,
+    top: i32,
+) -> i32 {
     let Some(tier) = tier_of(&l.id) else { return top };
     let r = roles();
     let mut said: [(Option<String>, Opaque); 3] =

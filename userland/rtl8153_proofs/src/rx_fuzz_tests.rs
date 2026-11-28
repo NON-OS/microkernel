@@ -1,35 +1,59 @@
-// NONOS Operating System
-// Copyright (C) 2026 NONOS Contributors
-//
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU Affero General Public License for more details.
-//
-// You should have received a copy of the GNU Affero General Public License
-// along with this program. If not, see <https://www.gnu.org/licenses/>.
+// NONOS Operating System (AGPL-3.0-or-later)
+//! Hostile transfers: random descriptors, honest packets among them, cut
+//! anywhere. Every frame that comes up lies wholly inside the transfer, is
+//! where the walk says, and the walk always ends.
 
-//! Arbitrary RX transfers up to BULK_MAX: the walk never reads outside
-//! the bytes that came.
+use crate::rtl::rx::{next, Next, DESC, RX_BUFFER};
+use crate::rx_tests::packet;
 
-use crate::r8153::rx::{frames, RX_DESC};
+pub fn rand(seed: &mut u64) -> u64 {
+    *seed ^= *seed << 13;
+    *seed ^= *seed >> 7;
+    *seed ^= *seed << 17;
+    *seed
+}
+
+/// A transfer of honest packets and lies, cut at a random length.
+pub fn hostile(seed: &mut u64) -> Vec<u8> {
+    let mut t = Vec::new();
+    while t.len() < RX_BUFFER && !rand(seed).is_multiple_of(5) {
+        t.resize(t.len().next_multiple_of(8), 0);
+        match rand(seed) % 3 {
+            0 => t.extend(packet(60 + (rand(seed) % 1460) as usize, 0, rand(seed) as u8)),
+            1 => t.extend((0..rand(seed) % 64).map(|_| rand(seed) as u8)),
+            // A descriptor alone, its length whatever the seed says.
+            _ => t.extend(packet(0, rand(seed) as u32, 0x5a)),
+        }
+    }
+    let cut = (rand(seed) % (t.len() as u64 + 1)) as usize;
+    t.truncate(cut.min(RX_BUFFER - 1));
+    t
+}
+
+/// Where the frames of `t` are: (start, len), each checked inside `t`.
+pub fn walk(t: &[u8]) -> Vec<(usize, usize)> {
+    let (mut at, mut out) = (0, Vec::new());
+    for _ in 0..=t.len() {
+        match next(t, at) {
+            Next::Frame { start, len, next } => {
+                assert!(start + len + 4 <= t.len() && start == at + DESC && next > at);
+                out.push((start, len));
+                at = next;
+            }
+            Next::End | Next::Broken => return out,
+        }
+    }
+    panic!("the walk of a {}-byte transfer did not end", t.len());
+}
 
 #[test]
-fn no_transfer_makes_the_walk_read_outside_it() {
-    let mut x = 0x2545_f491_4f6c_dd1du64;
+fn hostile_transfers_never_give_a_byte_from_outside_them() {
+    let mut seed = 0x9e37_79b9_7f4a_7c15;
     for _ in 0..20_000 {
-        x ^= x << 13;
-        x ^= x >> 7;
-        x ^= x << 17;
-        let len = (x % 4097) as usize;
-        let t: Vec<u8> = (0..len).map(|i| (x >> (i % 56)) as u8).collect();
-        let mut seen = 0;
-        let n = frames(&t, |f| seen += f.len());
-        assert!(seen <= t.len() && n <= t.len() / (RX_DESC + 60) + 1);
+        let t = hostile(&mut seed);
+        for (start, len) in walk(&t) {
+            assert!((56..=32_763).contains(&len), "{len}");
+            assert!(start + len <= t.len());
+        }
     }
 }

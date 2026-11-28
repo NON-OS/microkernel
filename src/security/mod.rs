@@ -23,12 +23,14 @@ pub mod boot;
 pub mod boot_session;
 pub mod capsule_attest;
 pub mod capsule_manifest;
+pub mod capsule_measure;
 pub mod crypto;
 pub mod crypto_capsule;
 pub mod dev_roots;
 pub mod entropy_capsule;
 pub mod hardening;
 pub mod image_ceiling;
+pub mod admission_cache;
 pub mod kernel_attest;
 pub mod keyring_capsule;
 pub mod local_build;
@@ -44,15 +46,13 @@ pub mod quantum;
 pub mod tpm;
 pub(crate) mod zerostate;
 
-pub use boot::firmware;
-pub use boot::secure_boot;
+pub use boot::{firmware, secure_boot};
 
 pub use boot::{
     firmware_init, generate_attestation_report, get_boot_measurements, get_policy,
     is_boot_chain_verified, is_enforcing, record_boot_measurements, secure_boot_init, set_policy,
-    verify_boot_chain, verify_code_signature, verify_kernel, AttestationReport, BootMeasurements,
-    FirmwareDB, SecureBootError, SecureBootPolicy, SecureBootResult, SecureBootStats,
-    TrustedBootKeys,
+    AttestationReport, BootMeasurements, FirmwareDB, SecureBootError, SecureBootPolicy,
+    SecureBootResult, SecureBootStats, TrustedBootKeys,
 };
 
 pub use crypto::constant_time;
@@ -108,16 +108,14 @@ pub use monitoring::rootkit;
 pub use monitoring::{
     audit_event, audit_init, clear_audit_log, get_audit_log, get_recent_events, is_enabled,
     log_event, log_security_event, log_security_violation, monitor_stats, rootkit_init,
-    rootkit_last_scan, rootkit_scan, set_enabled, AuditEvent, AuditSeverity, MonitorStats,
-    RootkitScanResult, SecurityAuditEvent, SecurityEvent, SecurityEventType,
+    rootkit_last_scan, rootkit_scan, AuditEvent, AuditSeverity, MonitorStats, RootkitScanResult,
+    SecurityAuditEvent, SecurityEvent, SecurityEventType,
 };
 
 pub use policy::advanced;
-pub use policy::capability;
 pub use policy::session;
 
 pub use policy::advanced::*;
-pub use policy::capability::*;
 pub use policy::session::{
     chdir, current_cwd, current_uid, current_username, environ, get_stats as session_get_stats,
     getenv, init as session_init, session_manager, setenv, PrivilegeLevel, SessionManager,

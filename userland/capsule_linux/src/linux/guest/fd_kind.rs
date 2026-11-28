@@ -48,4 +48,8 @@ pub enum Kind {
     Device,
     /// A signalfd: signals of a mask, read as records.
     Signal,
+    /// One side of a pseudo-terminal this capsule holds (linux::pty).
+    Pty,
+    /// A pidfd: the one process a clone's CLONE_PIDFD named (call::pidfd).
+    Pidfd,
 }

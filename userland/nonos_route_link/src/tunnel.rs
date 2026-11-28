@@ -21,20 +21,21 @@
  *
  * Both proxies key a conversation on the caller's pid, so a capsule holds
  * one stream through each at a time: opening one ends the last. Opening
- * starts with a reset, so nothing a crashed or abandoned stream left behind
- * is read as this one's, and dropping a stream resets it again, which ends
- * its tunnel at the proxy.
+ * starts with a reset that reached the proxy, so nothing a crashed or
+ * abandoned stream left behind is read as this one's, and dropping a
+ * stream resets it again, which ends its tunnel at the proxy.
  */
 
 use alloc::vec;
 use alloc::vec::Vec;
 
 use crate::answer::ANSWER_BUF;
-use crate::bounds::{NOT_YET_GAP_MS, OPEN_MS, POLL_GAP_MS, RESET_WAIT_MS};
-use crate::carrier::Carrier;
+use crate::bounds::{POLL_GAP_MS, RESET_WAIT_MS};
+use crate::carrier::{Carrier, NO_ROOM};
 use crate::frame::{reset, FIRST_SEQ};
-use crate::refusal::{Proxy, BAD_HOST, REP_NOT_YET};
-use crate::socks::{connect_reply, connect_request, method_reply, Parsed, GREETING, REP_OK};
+use crate::install::greeting;
+use crate::refusal::{Proxy, REP_NOT_YET};
+use crate::socks::{connect_reply, method_reply, Parsed, REP_OK};
 
 pub struct Tunnel<C: Carrier> {
     pub(crate) carrier: C,
@@ -51,42 +52,18 @@ pub struct Tunnel<C: Carrier> {
     pub(crate) unanswered: Option<crate::slice::Unanswered>,
     /* How long the reset that ends this stream waits for its answer. */
     pub(crate) reset_wait_ms: u64,
+    /* The greeting carries the install mark (install.rs). */
+    pub(crate) install: bool,
 }
 
 /* How one attempt at opening ended, when it did not open. */
-enum Attempt {
+pub(crate) enum Attempt {
     /* The network runs but has not connected; worth asking again. */
     NotYet,
     Refused(&'static str),
 }
 
 impl<C: Carrier> Tunnel<C> {
-    /*
-     * A stream to `host` on `port` through `proxy`, or the sentence that
-     * says why there is none. Bounded by OPEN_MS whatever the proxy does.
-     */
-    pub fn open(
-        carrier: C,
-        proxy: Proxy,
-        host: &str,
-        port: u16,
-    ) -> Result<Tunnel<C>, &'static str> {
-        let ask = connect_request(host, port).ok_or(BAD_HOST)?;
-        let mut t = Tunnel::unopened(carrier, proxy);
-        let until = t.carrier.now_ms().saturating_add(OPEN_MS);
-        loop {
-            t.restart();
-            match t.handshake(&ask, until) {
-                Ok(()) => return Ok(t),
-                Err(Attempt::NotYet) if t.carrier.now_ms() < until => {
-                    t.carrier.pause(NOT_YET_GAP_MS)
-                }
-                Err(Attempt::NotYet) => return Err(proxy.refused(REP_NOT_YET)),
-                Err(Attempt::Refused(why)) => return Err(why),
-            }
-        }
-    }
-
     /* A conversation not begun yet: nothing has been sent to the proxy. */
     pub(crate) fn unopened(carrier: C, proxy: Proxy) -> Tunnel<C> {
         Tunnel {
@@ -98,6 +75,7 @@ impl<C: Carrier> Tunnel<C> {
             rx: vec![0; ANSWER_BUF],
             unanswered: None,
             reset_wait_ms: RESET_WAIT_MS,
+            install: false,
         }
     }
 
@@ -105,26 +83,26 @@ impl<C: Carrier> Tunnel<C> {
         self.proxy
     }
 
-    /* A conversation from the start: the proxy forgets the last one. */
-    pub(crate) fn restart(&mut self) {
-        self.forget();
-        self.seq = FIRST_SEQ;
+    /* A conversation from the start; false when its reset never reached the proxy. */
+    pub(crate) fn restart(&mut self) -> bool {
+        (self.seq, self.closed, self.unanswered) = (FIRST_SEQ, false, None);
         self.pending.clear();
-        self.closed = false;
-        self.unanswered = None;
+        self.forget()
     }
 
     /*
      * Ask the proxy to forget this caller's conversation, ending its tunnel.
-     * No answer is needed: a proxy with nothing to forget is the normal case,
-     * and one that is not there fails the greeting that follows.
+     * No answer is needed: the proxy takes what the kernel queued in order,
+     * so a greeting after a queued reset meets a fresh conversation. False
+     * when the kernel had no room for it: the proxy still holds the last
+     * conversation, and a greeting now would be carried to its far end.
      */
-    fn forget(&mut self) {
-        let _ = self.carrier.call(&reset(), self.reset_wait_ms, &mut self.rx);
+    fn forget(&mut self) -> bool {
+        !NO_ROOM.contains(&self.carrier.call(&reset(), self.reset_wait_ms, &mut self.rx))
     }
 
-    fn handshake(&mut self, ask: &[u8], until: i64) -> Result<(), Attempt> {
-        self.exchange(&GREETING).map_err(Attempt::Refused)?;
+    pub(crate) fn handshake(&mut self, ask: &[u8], until: i64) -> Result<(), Attempt> {
+        self.exchange(greeting(self.install)).map_err(Attempt::Refused)?;
         if !self.await_reply(until, method_reply)? {
             return Err(Attempt::Refused(self.proxy.full()));
         }

@@ -21,23 +21,17 @@ use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::theme::{roles, Opaque};
 use nonos_toolkit::widgets::text;
 
-use nonos_market_proto::installed_line;
-
-use crate::store::next_step::refused_uninstall;
-use crate::store::progress::Progress;
-use crate::store::progress_text::waiting_behind;
-use crate::store::route_offer::progress_line;
 use crate::store::state::State;
 use crate::store::tone::Tone;
-use crate::store::verdict::Verdict;
 
 use super::bytes::as_str;
 use super::gates;
+use super::headline::headline;
 use super::metrics::metrics;
 
 /// At most this many lines of the sentence: a reason a person must act on
 /// is read whole, not cut at the pane's edge.
-const SENTENCE_LINES: usize = 2;
+const SENTENCE_LINES: usize = 3;
 
 /// A sentence line's step, the air after the sentence and after the gates,
 /// and how far a one-line notice drops what follows, in logical pixels.
@@ -46,53 +40,17 @@ const AFTER_SENTENCE: u32 = 8;
 const AFTER_GATES: u32 = 14;
 const NOTICE_DROP: u32 = 26;
 
-/// Paints and returns the y to carry on from. `room` is the pane's width
-/// for text.
-pub fn paint(fb: &mut PaintBuffer, state: &State, left: u32, room: u32, mut top: i32) -> i32 {
+/// Paints from `span`'s top, no gate row below its bottom, and returns the
+/// y to carry on from. `room` is the pane's width for text.
+pub fn paint(fb: &mut PaintBuffer, state: &State, left: u32, room: u32, span: (i32, i32)) -> i32 {
+    let (mut top, bottom) = span;
     let Some(listing) = state.current() else { return top };
     let (m, s) = (metrics(), scale());
     let drop = |logical: u32| s.px(logical) as i32;
     match listing.known.readiness {
         Some(r) => {
-            let v = Verdict::of(&r);
-            let hue = match v {
-                Verdict::Ready => Tone::Ok,
-                Verdict::Installed => Tone::Accent,
-                Verdict::Blocked => Tone::Danger,
-            };
-            /*
-             * Once the person has asked, what happened is the headline; the
-             * verdict from before they asked would contradict it. Installed
-             * says where it is held, which differs by kind and by boot
-             * (`installed_line`): never "kept" for what goes at restart.
-             */
-            let (line, tone) = match listing.progress {
-                Progress::Installed => (installed_line(&listing.id).as_bytes(), Tone::Ok),
-                p if refused_uninstall(p, listing.removing) => {
-                    let said = b"The system would not start the uninstall; press u to ask again";
-                    (&said[..], Tone::Danger)
-                }
-                p => p.sentence().unwrap_or((v.sentence(), hue)),
-            };
-            /*
-             * While a tier's model comes, what the fetcher says of it is the
-             * headline: how far, or which exit it is waiting on.
-             */
-            let fetching = state.fetch_of(listing).map(|s| progress_line(&s));
-            /* Queued behind another install: which, and how far it has got. */
-            let behind = (listing.progress == Progress::Queued)
-                .then(|| state.ahead_of(listing))
-                .flatten()
-                .map(|ahead| {
-                    let how = state.fetch_of(ahead).map(|s| progress_line(&s));
-                    waiting_behind(&ahead.name, how.as_deref())
-                });
-            let (line, tone) = match (&fetching, &behind) {
-                (Some(said), _) => (said.as_bytes(), Tone::Accent),
-                (None, Some(said)) => (&said[..], Tone::Muted),
-                (None, None) => (line, tone),
-            };
-            let line = as_str(line);
+            let (line, tone) = headline(state, listing, &r);
+            let line = as_str(&line);
             for (start, end) in text::wrap(line, room, m.body_px).into_iter().take(SENTENCE_LINES) {
                 text::left(fb, left, top, &line[start..end], ink(tone), m.body_px);
                 top += drop(LINE);
@@ -103,7 +61,7 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, left: u32, room: u32, mut top:
              * Where the gates end, not a guess at their height: a guess once
              * put the measurement on top of the last gate.
              */
-            top = gates::paint(fb, left, room, top, &r) + drop(AFTER_GATES);
+            top = gates::paint(fb, (left, room), (top, bottom), &r) + drop(AFTER_GATES);
         }
         /*
          * Asked and not answered, or the market went quiet before this one
@@ -123,7 +81,7 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, left: u32, room: u32, mut top:
 }
 
 /// The role a tone of the store's words is painted in.
-fn ink(tone: Tone) -> Opaque {
+pub(super) fn ink(tone: Tone) -> Opaque {
     let r = roles();
     match tone {
         Tone::Muted => r.muted,

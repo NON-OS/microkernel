@@ -32,7 +32,6 @@ use super::hover_look::{look, pointed};
 use super::metrics::metrics;
 use super::target::Target;
 
-/// The kept set as the panel last read it: every wallpaper until it has.
 /// The kept set as the store gave it; None when it was not read. Every
 /// switch showed On then, and a toggle wrote that guess over the real set.
 pub fn kept_set(state: &State) -> Option<u64> {

@@ -30,8 +30,8 @@ pub mod display {
         Some((2560, 1440))
     }
 
-    pub fn virtio_announced() -> bool {
-        true
+    pub fn announced_display() -> Option<&'static str> {
+        Some("driver.virtio_gpu0")
     }
 }
 

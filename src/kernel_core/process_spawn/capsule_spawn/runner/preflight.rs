@@ -14,34 +14,29 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::security::capsule_manifest::{verify_with_publisher, DeclaredEndpoint, EndpointKind};
+use crate::security::capsule_manifest::{
+    verify_with_publisher_measured, DeclaredEndpoint, EndpointKind,
+};
 use crate::security::nonos_id_cert::{
     decode as decode_id_cert, verify as verify_id_cert, IdCertVerifyError, NONOS_PRODUCTION_POLICY,
 };
 use crate::security::nonos_trust_anchor::NonosTrustAnchorPolicy;
 
+use super::super::launch_trace::{Phase, Trace};
 use super::super::spec::{CapsuleSpecVerified, SpawnError};
-use crate::security::capsule_attest::Proved;
-
-pub(crate) struct Preflighted {
-    /// What the spawn gate proved and who proved it, recorded once a pid
-    /// exists. `None` when nothing was proved.
-    pub proved: Option<Proved>,
-    pub install_caps: u64,
-    /// The publisher-signed identity of manifest and image, checked by
-    /// `verify_with_publisher`.
-    pub capsule_id: [u8; 32],
-}
+use super::{attest_gate::attest_gate, preflighted::Preflighted};
 
 pub(crate) fn run(
     spec: &CapsuleSpecVerified,
     trust_anchor: &NonosTrustAnchorPolicy,
     now_ms: Option<u64>,
+    trace: &Trace,
 ) -> Result<Preflighted, SpawnError> {
     let cert = decode_id_cert(spec.nonos_id_cert_bytes)
         .map_err(|e| SpawnError::NonosIdCertRejected(IdCertVerifyError::Decode(e)))?;
     let verified_id =
         verify_id_cert(spec.nonos_id_cert_bytes, trust_anchor, &NONOS_PRODUCTION_POLICY, now_ms)?;
+    trace.mark(Phase::CertVerified);
 
     let declared = [
         DeclaredEndpoint { kind: EndpointKind::Service, port: spec.service_port, name: spec.name },
@@ -52,29 +47,42 @@ pub(crate) fn run(
         },
     ];
 
-    let verification = verify_with_publisher(
+    /*
+     * The image is measured once: the manifest's payload hash and the
+     * attestation's digest are the same BLAKE3 of the same bytes.
+     */
+    let measured = crate::security::capsule_attest::measure::measure(spec.elf);
+    let verification = verify_with_publisher_measured(
         spec.manifest_bytes,
         spec.nonos_id_cert_bytes,
         &cert,
         &verified_id,
         trust_anchor,
         &NONOS_PRODUCTION_POLICY,
-        spec.elf,
+        &measured,
         spec.target_triple,
         spec.requested_caps,
         &declared,
     )?;
+    trace.mark(Phase::ManifestVerified);
     let install_caps = verification.1;
-    crate::security::image_ceiling::would_refuse(spec.name, install_caps);
+    // The image ceiling binds every capsule: over it, no spawn.
+    let ceiling = crate::security::image_ceiling::ceiling();
+    if crate::security::image_ceiling::gate(install_caps, ceiling).is_err() {
+        crate::security::image_ceiling::report(spec.name, install_caps);
+        return Err(SpawnError::ImageCeiling);
+    }
     let capsule_id = verification.0.capsule_id;
     let required_caps = verification.0.manifest.required_caps;
+    let envelope = (required_caps | verification.0.manifest.optional_caps) & ceiling;
     let namespace = verification.0.manifest.namespace_str();
-    let proved = match super::tier::classify(namespace) {
-        super::tier::Tier::Enrolled => super::attest_gate::attest_gate(spec, required_caps)?,
+    let namespace_hash = *blake3::hash(namespace.as_bytes()).as_bytes();
+    let (proved, system) = match super::tier::classify(namespace) {
+        super::tier::Tier::Enrolled => (attest_gate(spec, required_caps, &measured)?, true),
         super::tier::Tier::Publisher => {
-            super::publisher_gate::publisher_gate(spec, namespace, required_caps)?
+            (super::publisher_gate::publisher_gate(spec, namespace, required_caps, &measured)?, false)
         }
     };
-
-    Ok(Preflighted { install_caps, proved, capsule_id })
+    trace.mark(Phase::Attested);
+    Ok(Preflighted { install_caps, envelope, proved, capsule_id, namespace_hash, system })
 }

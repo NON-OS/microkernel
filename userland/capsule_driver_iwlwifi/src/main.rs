@@ -19,38 +19,21 @@
 
 extern crate alloc;
 
-// WPA2 CCMP data protection: AES-128 in CCM mode. Reached through OP_CCMP.
-mod ccmp;
 mod constants;
 mod discover;
-// The WPA2 four-way handshake message layer: EAPOL-Key parsing and MIC
-// verification. Reached through OP_EAPOL_VERIFY.
-mod eapol;
-// The 802.11 frame layer: the management frames the scan, auth and association
-// steps are built from. Reached through the OP_MGMT_BUILD / OP_BEACON_PARSE
-// server operations.
-mod dot11;
 mod driver;
 mod firmware;
-// The host-command queue: how the driver hands commands and frames to the alive
-// firmware. Reached through OP_HCMD_ISSUE.
-mod hcmd;
 mod init;
-mod mlme;
+mod mmio;
 // Which PCI function is a supported adapter, decided without the INTx line.
 mod pci_match;
-mod protocol;
 mod regs;
-// The receive path: reading the firmware's responses and notifications. Reached
-// through OP_RX_POLL.
-mod rx;
 mod server;
 mod setup;
-// The WPA2 security core: the key derivation the four-way handshake rests on.
-// Reached through OP_WPA_PTK.
-mod wpa;
+// What discovery leads to, and the line for a card that is not run.
+mod verdict;
 
-use nonos_libc::{heap_init, mk_exit, start_driver};
+use nonos_libc::{heap_init, mk_debug, mk_exit, start_driver, EXIT_GAVE_UP};
 
 const DRIVER: &[u8] = b"driver.iwlwifi";
 
@@ -58,16 +41,26 @@ const DRIVER: &[u8] = b"driver.iwlwifi";
 /// The capsule entry point. The kernel loader calls this once on a fresh stack
 /// with the capsule's heap region reserved; it must never be called from Rust.
 ///
-/// Without a supported adapter the driver says so and leaves (`EXIT_ABSENT`)
-/// before claiming anything. An adapter that is there is brought up on the
-/// shared bounded schedule, each failed attempt giving back every grant, and
-/// running out is `EXIT_GAVE_UP`.
+/// Without an Intel Wi-Fi function the driver says so and leaves
+/// (`EXIT_ABSENT`) before claiming anything. One that is there but not run
+/// here is named in one line and the driver leaves (`EXIT_GAVE_UP`), nothing
+/// claimed. An adapter it runs is brought up on the shared bounded schedule,
+/// each failed attempt giving back every grant, and running out is
+/// `EXIT_GAVE_UP`.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {
         mk_exit(1);
     }
-    let driver = match start_driver(DRIVER, discover::find_iwlwifi(), |dev| setup::run(*dev)) {
+    let found = match discover::find_iwlwifi() {
+        Ok(found) => found,
+        Err(device) => {
+            let (line, len) = verdict::not_run_line(device);
+            let _ = mk_debug(line.as_ptr(), len);
+            mk_exit(EXIT_GAVE_UP)
+        }
+    };
+    let driver = match start_driver(DRIVER, found, |dev| setup::run(*dev)) {
         Ok(driver) => driver,
         Err(code) => mk_exit(code),
     };

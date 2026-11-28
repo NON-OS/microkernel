@@ -22,15 +22,19 @@
 
 use super::types::Theme;
 
+#[path = "profiles_pick.rs"]
+mod profiles_pick;
+pub use profiles_pick::{by_index, by_name};
+
 pub const DARK: Theme = Theme {
     bg: 0xFF07_090B,
     fg: 0xFFD6_DCE3,
     accent: 0xFF5A_E6D0,
     path: 0xFF7C_F0A8,
-    dim: 0xFF56_5E69,
+    dim: 0xFF7A_828D,
     ok: 0xFF35_D07A,
-    err: 0xFFE5_484D,
-    run: 0xFF56_5E69,
+    err: 0xFFE6_494E,
+    run: 0xFF5F_6772,
 };
 
 pub const DIM: Theme = Theme {
@@ -38,10 +42,10 @@ pub const DIM: Theme = Theme {
     fg: 0xFFE2_E8EF,
     accent: 0xFF5A_E6D0,
     path: 0xFF7C_F0A8,
-    dim: 0xFF6B_747E,
+    dim: 0xFF7D_8690,
     ok: 0xFF35_D07A,
-    err: 0xFFE5_484D,
-    run: 0xFF6B_747E,
+    err: 0xFFEA_4D52,
+    run: 0xFF7D_8690,
 };
 
 pub const LIGHT: Theme = Theme {
@@ -49,10 +53,10 @@ pub const LIGHT: Theme = Theme {
     fg: 0xFF1D_1D1F,
     accent: 0xFF0E_7A70,
     path: 0xFF15_694A,
-    dim: 0xFF6A_727C,
+    dim: 0xFF65_6D77,
     ok: 0xFF12_784A,
     err: 0xFFB0_1218,
-    run: 0xFF8A_9099,
+    run: 0xFF83_8992,
 };
 
 pub const ABYSS: Theme = Theme {
@@ -60,29 +64,10 @@ pub const ABYSS: Theme = Theme {
     fg: 0xFFC8_D2DC,
     accent: 0xFF5A_E6D0,
     path: 0xFF7C_F0A8,
-    dim: 0xFF4A_525B,
+    dim: 0xFF77_7F88,
     ok: 0xFF35_D07A,
     err: 0xFFE5_484D,
-    run: 0xFF4A_525B,
+    run: 0xFF5B_636C,
 };
 
 pub const COUNT: u16 = 4;
-
-pub fn by_index(i: u16) -> &'static Theme {
-    match i {
-        1 => &DIM,
-        2 => &LIGHT,
-        3 => &ABYSS,
-        _ => &DARK,
-    }
-}
-
-pub fn by_name(n: &[u8]) -> Option<u16> {
-    match n {
-        b"dark" | b"blackarch" | b"black" | b"blue" | b"matrix" => Some(0),
-        b"dim" | b"glass" | b"smoke" | b"clear" => Some(1),
-        b"light" => Some(2),
-        b"abyss" => Some(3),
-        _ => None,
-    }
-}

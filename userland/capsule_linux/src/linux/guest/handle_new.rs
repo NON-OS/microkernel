@@ -30,6 +30,7 @@ impl Guest {
             mmap_next: MMAP_BASE,
             fds: Fd::standard(),
             regions: Vec::new(),
+            memfd_spans: Vec::new(),
             pipes: Vec::new(),
             pipe_ends: Vec::new(),
             event_used: Vec::new(),
@@ -64,6 +65,7 @@ impl Guest {
             sleepers: Vec::new(),
             blocked: Vec::new(),
             links: Default::default(),
+            app: crate::linux::app::AppIdentity::NOTHING,
             sockets: crate::linux::net::sock::Holder::new(pid),
         }
     }

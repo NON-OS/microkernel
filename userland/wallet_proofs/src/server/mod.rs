@@ -16,7 +16,30 @@
 
 //! The keyring's `server` modules the words check names, from capsule source.
 
+/// One request answered, and both buffers wiped after the reply.
+#[cfg(test)]
+#[path = "../../../capsule_keyring/src/server/answer.rs"]
+pub mod answer;
+/// The keyring's EIP-1559 field builder, held to an encoding written apart.
+#[cfg(test)]
+pub mod eip1559;
+/// The lock screen's verifier as the keyring keeps it, with no I/O.
+#[cfg(test)]
+#[path = "../../../capsule_keyring/src/lock/keeper.rs"]
+pub mod lock_keeper;
+/// The keyring's wire types, and the ops it retired.
+pub mod protocol;
+/// The keyring's RLP encoders, which its transactions are built from.
+#[cfg(test)]
+#[path = "../../../capsule_keyring/src/server/rlp/mod.rs"]
+pub mod rlp;
 #[path = "../../../capsule_keyring/src/server/secp.rs"]
 pub mod secp;
+/// The keyring's typed-data allowlist and the checks around it.
+#[path = "../../../capsule_keyring/src/server/typed/mod.rs"]
+pub mod typed;
+#[cfg(test)]
+#[path = "../../../capsule_keyring/src/server/wipe.rs"]
+mod wipe;
 #[path = "../../../capsule_keyring/src/server/words_own.rs"]
 pub mod words_own;

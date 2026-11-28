@@ -16,7 +16,9 @@
 
 mod align;
 mod event;
-mod walker;
+mod pass;
+mod read;
+mod step;
 
 pub use event::Event;
-pub use walker::Walker;
+pub use pass::Walker;

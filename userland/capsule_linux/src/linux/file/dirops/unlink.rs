@@ -22,7 +22,7 @@ use crate::linux::guest::Guest;
 use super::super::at::resolve_at;
 use super::super::meta::look;
 use super::super::resolve::key;
-use super::super::{cache, modes, store_name, synth};
+use super::super::{cache, modes, shared_maps, store_name, synth};
 use super::dirs::remove_dir;
 
 pub fn unlinkat(guest: &Guest, dirfd: u64, path: u64, flags: u64) -> u64 {
@@ -35,6 +35,9 @@ pub fn unlinkat(guest: &Guest, dirfd: u64, path: u64, flags: u64) -> u64 {
      * rmdir on top of one syscall.
      */
     const AT_REMOVEDIR: u64 = 0x200;
+    if let Some(done) = super::super::user::unlink(guest, &at, flags & AT_REMOVEDIR != 0) {
+        return done;
+    }
     if flags & AT_REMOVEDIR != 0 {
         return remove_dir(&at);
     }
@@ -48,12 +51,13 @@ pub fn unlinkat(guest: &Guest, dirfd: u64, path: u64, flags: u64) -> u64 {
     match look(&at) {
         None => return errno::fail(errno::ENOENT),
         Some((_, true)) => return errno::fail(errno::EISDIR),
-        Some(_) if synth::owns(&at) || key(&at).writable().is_err() => {
+        Some(_) if synth::refused_write(&at) || key(&at).writable().is_err() => {
             return errno::fail(errno::EROFS)
         }
         Some(_) => {}
     }
     cache::forget(&at);
+    shared_maps::unlinked(&at);
     modes::forget(&at);
     super::super::times::forget(&at);
     super::super::xattr_table::forget(&at);

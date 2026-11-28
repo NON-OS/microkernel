@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-pub const VQ_REGION_SIZE: u64 = 16384;
+pub const VQ_REGION_SIZE: usize = 16384;
 pub const VQ_MAX_SIZE: u16 = 256;
 pub const VQ_DESC_OFFSET: usize = 0;
 pub const VQ_AVAIL_OFFSET: usize = 4096;
@@ -23,3 +23,4 @@ pub const VQ_STAGING_LEN: usize = 4096;
 pub const VRING_DESC_F_NEXT: u16 = 1;
 pub const VRING_DESC_F_WRITE: u16 = 2;
 pub const CTRLQ_INDEX: u16 = 0;
+pub const CURSORQ_INDEX: u16 = 1;

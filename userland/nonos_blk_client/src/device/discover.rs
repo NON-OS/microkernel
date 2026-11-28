@@ -28,12 +28,15 @@
 use alloc::vec::Vec;
 
 use super::handle::BlockDevice;
+use super::units::each_unit;
+use super::unserved::unserved;
 use crate::driver::{Controller, Driver, ALL};
 use crate::error::BlkError;
 
 pub struct Found {
     pub driver: Driver,
     pub instance: u8,
+    pub unit: u16,
     pub device: Result<BlockDevice, BlkError>,
 }
 
@@ -43,19 +46,19 @@ pub fn discover(present: &[Controller]) -> Vec<Found> {
     for &driver in ALL.iter() {
         let mut served = 0u8;
         for instance in 0..driver.instances() {
-            let device = match BlockDevice::open(driver, instance) {
-                Ok(Some(device)) => Ok(device),
-                Ok(None) => continue,
-                Err(e) => Err(e),
-            };
-            served += 1;
-            out.push(Found { driver, instance, device });
+            let Some(port) = BlockDevice::lookup(driver, instance) else { continue };
+            let rows = each_unit(driver.units(), |u| BlockDevice::at(driver, instance, port, u));
+            served += u8::from(!rows.is_empty());
+            for (unit, device) in rows {
+                out.push(Found { driver, instance, unit, device });
+            }
         }
         let on_bus = present.iter().filter(|&&c| driver.serves(c)).count();
-        for k in 0..unserved(driver, on_bus, served) {
+        for k in 0..unserved(one_disk_each(driver), on_bus, served) {
             out.push(Found {
                 driver,
                 instance: served.saturating_add(k),
+                unit: 0,
                 device: Err(BlkError::NoService),
             });
         }
@@ -63,15 +66,9 @@ pub fn discover(present: &[Controller]) -> Vec<Found> {
     out
 }
 
-/// Controllers with no service behind them. An NVMe controller is one
-/// disk, so each one past those served is one missing. The SATA driver
-/// serves a disk from whichever of the machine's AHCI controllers holds
-/// one, and a virtio-blk device can be the medium this boot came from, so
-/// for those only a driver serving nothing is a missing disk.
-fn unserved(driver: Driver, on_bus: usize, served: u8) -> u8 {
-    let missing = match driver {
-        Driver::Nvme => on_bus.saturating_sub(served as usize),
-        Driver::Ahci | Driver::VirtioBlk => usize::from(served == 0 && on_bus > 0),
-    };
-    missing.min(u8::MAX as usize) as u8
+/// An NVMe controller is one disk, a UFS host one device. SATA and eMMC serve
+/// their disk from whichever controller holds one, a virtio-blk device can be
+/// the medium this boot came from, and a card reader is never counted missing.
+fn one_disk_each(driver: Driver) -> bool {
+    matches!(driver, Driver::Nvme | Driver::Ufs)
 }

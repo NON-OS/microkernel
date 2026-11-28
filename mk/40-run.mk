@@ -1,7 +1,7 @@
 # Booting the image under QEMU (GUI, headless, serial, GDB, TPM), plus the
 # static and verification gates that run over the built kernel.
 
-.PHONY: nonos-mk-boot-matrix nonos-mk-boot-matrix-esp-smp nonos-mk-boot-matrix-esp-up nonos-mk-check-caps nonos-mk-debug nonos-mk-plan-a-runtime nonos-mk-run nonos-mk-run-input-probe-inject-serial-log nonos-mk-run-iommu-serial-log nonos-mk-run-nat nonos-mk-run-net nonos-mk-run-serial nonos-mk-run-serial-log nonos-mk-run-serial-nat nonos-mk-run-serial-net nonos-mk-run-smp-serial-log nonos-mk-scan nonos-mk-static nonos-mk-swtpm-start nonos-mk-swtpm-stop nonos-mk-verify nonos-mk-verify-fast
+.PHONY: nonos-mk-boot-matrix nonos-mk-boot-matrix-esp-eth nonos-mk-boot-matrix-esp-smp nonos-mk-boot-matrix-esp-up nonos-mk-check-caps nonos-mk-debug nonos-mk-plan-a-runtime nonos-mk-run nonos-mk-run-input-probe-inject-serial-log nonos-mk-run-iommu-serial-log nonos-mk-run-nat nonos-mk-run-net nonos-mk-run-serial nonos-mk-run-serial-log nonos-mk-run-serial-nat nonos-mk-run-serial-net nonos-mk-run-smp-serial-log nonos-mk-scan nonos-mk-static nonos-mk-swtpm-start nonos-mk-swtpm-stop nonos-mk-verify nonos-mk-verify-fast
 
 # Build a kernel profile, then pack the ESP from it.
 #
@@ -19,6 +19,41 @@ define nonos_kernel_and_esp
 endef
 
 # QEMU
+
+# Device lanes, opt-in, to boot one driver under QEMU: QEMU_LANES names them,
+# as in `make QEMU_LANES="nic=e1000e emmc" nonos-mk-run-serial-log`, and
+# nonos-mk-run, nonos-mk-run-serial and nonos-mk-run-serial-log add them.
+# tools/nonos_qemu/lane_disks.py and lane_devices.py hold the lanes, so make and
+# `nix run .#qemu -- --lane` boot the same machine. A nic= lane takes the
+# virtio NIC's place, vmware-svga the virtio GPU's, and tpm-tis tpm-crb's
+# (nonos-mk-run's TPM). A new lane is a line there, not here.
+QEMU_LANES ?=
+QEMU_LANE_DIR := $(TARGET_DIR)/lanes
+nonos_lanes = $(NONOS_PYTHON) tools/nonos-qemu-lanes $(1) --dir "$(QEMU_LANE_DIR)" \
+	--audio $(QEMU_AUDIODEV) $(QEMU_LANES)
+ifneq ($(strip $(QEMU_LANES)),)
+QEMU_LANE_ARGS := $(shell $(call nonos_lanes,args))
+QEMU_LANE_NIC := $(shell $(call nonos_lanes,nic))
+QEMU_LANE_TPM := $(shell $(call nonos_lanes,tpm))
+QEMU_LANE_GPU := $(shell $(call nonos_lanes,gpu))
+QEMU_LANE_IMAGES := nonos-mk-lane-images
+ifneq ($(QEMU_LANE_NIC),)
+QEMU_NET := $(subst virtio-net-pci,$(QEMU_LANE_NIC),$(QEMU_NET))
+QEMU_NET_DESC := $(subst virtio-net,$(QEMU_LANE_NIC),$(QEMU_NET_DESC))
+endif
+ifneq ($(QEMU_LANE_TPM),)
+QEMU_TPM := $(subst tpm-crb,$(QEMU_LANE_TPM),$(QEMU_TPM))
+endif
+ifneq ($(QEMU_LANE_GPU),)
+QEMU_GPU := -device $(QEMU_LANE_GPU)
+endif
+endif
+
+# A lane named wrong fails here, before a boot without it.
+.PHONY: nonos-mk-lane-images
+nonos-mk-lane-images:
+	@$(call nonos_lanes,images)
+	@echo "  Lanes: $(QEMU_LANES)"
 
 $(QEMU_BLK_IMG):
 	@mkdir -p $(dir $@)
@@ -97,19 +132,19 @@ $(QEMU_OVMF_VARS_RW): $(OVMF_VARS)
 # ESP packed earlier ships a kernel one generation behind the tree. They sit
 # in the recipe rather than the prerequisite list: a prerequisite list states
 # no order, it only states a set.
-nonos-mk-run: nonos-mk-swtpm-start $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAMP) $(QEMU_OVMF_VARS_RW)
+nonos-mk-run: nonos-mk-swtpm-start $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAMP) $(QEMU_OVMF_VARS_RW) $(QEMU_LANE_IMAGES)
 	$(call nonos_kernel_and_esp,nonos-mk-zerostate)
 	@echo "Booting NONOS in QEMU..."
 	@echo "  Network: $(QEMU_NET_DESC)"
-	@echo "  TPM: swtpm CRB"
+	@echo "  TPM: swtpm $(if $(QEMU_LANE_TPM),TIS,CRB)"
 	@echo "  Quit: Ctrl+A then X"
 	@rm -f "$(QEMU_QMP_SOCK)"
-	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp 1 -machine q35 \
+	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp $(QEMU_SMP) -machine q35 \
 		-drive "format=raw,file=fat:rw:$(ESP_DIR)" \
 		-drive if=pflash,format=raw,unit=0,readonly=on,file="$(OVMF)" \
 		-drive if=pflash,format=raw,unit=1,file="$(QEMU_OVMF_VARS_RW)" \
 		$(QEMU_BLK) $(QEMU_GPU) $(QEMU_NET) $(QEMU_USB) $(QEMU_RNG) $(QEMU_TPM) $(QEMU_AUDIO) \
-		$(QEMU_QMP) \
+		$(QEMU_LANE_ARGS) $(QEMU_QMP) \
 		-serial mon:stdio -vga none -display $(QEMU_DISPLAY) -no-reboot
 
 nonos-mk-run-net:
@@ -161,7 +196,7 @@ nonos-mk-run-wizard: $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAMP) $(QEMU_OVMF_VARS_RW
 	$(call nonos_kernel_and_esp,nonos-mk-desktop-gui-prod)
 	@echo "Booting NONOS (first-boot setup; skipped once a boot kept its answers)..."
 	@echo "  Network: $(QEMU_NET_DESC); quit: Ctrl+A then X"
-	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp 1 -machine q35 \
+	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp $(QEMU_SMP) -machine q35 \
 		-drive "format=raw,file=fat:rw:$(ESP_DIR)" \
 		-drive if=pflash,format=raw,unit=0,readonly=on,file="$(OVMF)" \
 		-drive if=pflash,format=raw,unit=1,file="$(QEMU_OVMF_VARS_RW)" \
@@ -172,21 +207,21 @@ nonos-mk-terminal-only-run: $(QEMU_OVMF_VARS_RW)
 	$(call nonos_kernel_and_esp,nonos-mk-terminal-only-prod)
 	@echo "Booting NONOS terminal-only in QEMU..."
 	@echo "  Quit: Ctrl+A then X"
-	@$(QEMU) -m 1G -cpu $(QEMU_CPU) -smp 1 -machine q35 \
+	@$(QEMU) -m 1G -cpu $(QEMU_CPU) -smp $(QEMU_SMP) -machine q35 \
 		-drive "format=raw,file=fat:rw:$(ESP_DIR)" \
 		-drive if=pflash,format=raw,unit=0,readonly=on,file="$(OVMF)" \
 		-drive if=pflash,format=raw,unit=1,file="$(QEMU_OVMF_VARS_RW)" \
 		$(QEMU_GPU) $(QEMU_RNG) \
 		-serial mon:stdio -no-reboot
 
-nonos-mk-run-serial: $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAMP)
+nonos-mk-run-serial: $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAMP) $(QEMU_LANE_IMAGES)
 	$(call nonos_kernel_and_esp,nonos-mk-desktop-gui-prod)
 	@echo "Booting NONOS serial console in QEMU..."
 	@echo "  Network: $(QEMU_NET_DESC)"
-	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp 1 -machine q35 \
+	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp $(QEMU_SMP) -machine q35 \
 		-drive "format=raw,file=fat:rw:$(ESP_DIR)" \
 		-drive if=pflash,format=raw,readonly=on,file="$(OVMF)" \
-		$(QEMU_BLK) $(QEMU_GPU) $(QEMU_NET) $(QEMU_USB) $(QEMU_RNG) \
+		$(QEMU_BLK) $(QEMU_GPU) $(QEMU_NET) $(QEMU_USB) $(QEMU_RNG) $(QEMU_LANE_ARGS) \
 		-serial mon:stdio -display none -no-reboot
 
 nonos-mk-run-serial-net:
@@ -195,16 +230,16 @@ nonos-mk-run-serial-net:
 nonos-mk-run-serial-nat:
 	@$(MAKE) --no-print-directory QEMU_NET_MODE=nat nonos-mk-run-serial
 
-nonos-mk-run-serial-log: $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAMP)
+nonos-mk-run-serial-log: $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAMP) $(QEMU_LANE_IMAGES)
 	$(call nonos_kernel_and_esp,nonos-mk-desktop-gui-prod)
 	@mkdir -p $(dir $(QEMU_SERIAL_LOG))
 	@echo "Booting NONOS serial console in QEMU..."
 	@echo "  Network: $(QEMU_NET_DESC)"
 	@echo "  Serial log: $(QEMU_SERIAL_LOG)"
-	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp 1 -machine q35 \
+	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp $(QEMU_SMP) -machine q35 \
 		-drive "format=raw,file=fat:rw:$(ESP_DIR)" \
 		-drive if=pflash,format=raw,readonly=on,file="$(OVMF)" \
-		$(QEMU_BLK) $(QEMU_GPU) $(QEMU_NET) $(QEMU_USB) $(QEMU_RNG) \
+		$(QEMU_BLK) $(QEMU_GPU) $(QEMU_NET) $(QEMU_USB) $(QEMU_RNG) $(QEMU_LANE_ARGS) \
 		-serial "file:$(QEMU_SERIAL_LOG)" -display none -no-reboot
 
 nonos-mk-run-input-probe-inject-serial-log: nonos-mk-input-probe-inject-esp $(QEMU_BLK_IMG) $(QEMU_OVMF_VARS_RW)
@@ -212,7 +247,7 @@ nonos-mk-run-input-probe-inject-serial-log: nonos-mk-input-probe-inject-esp $(QE
 	@echo "Booting NONOS input-probe inject serial console in QEMU..."
 	@echo "  Network: $(QEMU_NET_DESC)"
 	@echo "  Serial log: $(QEMU_SERIAL_LOG)"
-	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp 1 -machine q35 \
+	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp $(QEMU_SMP) -machine q35 \
 		-drive "format=raw,file=fat:rw:$(NONOS_INPUT_PROBE_INJECT_ESP)" \
 		-drive if=pflash,format=raw,readonly=on,file="$(OVMF)" \
 		$(QEMU_BLK) $(QEMU_GPU) $(QEMU_NET) $(QEMU_USB) $(QEMU_RNG) \
@@ -347,6 +382,7 @@ nonos-mk-check-assumptions:
 
 nonos-mk-static: nonos-mk-check-caps nonos-mk-check-assumptions
 	@./nonos-ci/run-static-checks.sh
+	@$(NONOS_PYTHON) nonos-ci/check-capsule-targets.py
 
 # Ring 0's size against its budget, from the kernel the last build produced.
 # Run after `nonos-mk-capsules`; TCB_BUDGET picks another profile's file.
@@ -448,7 +484,7 @@ nonos-mk-run-install: nonos-mk-swtpm-start $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAM
 	@echo "Booting NONOS with a blank NVMe install target..."
 	@echo "  Target: $(INSTALL_TARGET_IMG) (nvme, serial NONOS-TARGET)"
 	@echo "  Quit: Ctrl+A then X"
-	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp 1 -machine q35 \
+	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp $(QEMU_SMP) -machine q35 \
 		-drive "format=raw,file=fat:rw:$(ESP_DIR)" \
 		-drive if=pflash,format=raw,unit=0,readonly=on,file="$(OVMF)" \
 		-drive if=pflash,format=raw,unit=1,file="$(QEMU_OVMF_VARS_RW)" \
@@ -461,7 +497,7 @@ nonos-mk-run-install: nonos-mk-swtpm-start $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAM
 nonos-mk-run-installed: nonos-mk-swtpm-start $(QEMU_OVMF_VARS_RW)
 	@test -f $(INSTALL_TARGET_IMG) || { echo "no install target yet: run make qemu-install and install first"; exit 1; }
 	@echo "Booting the disk the installer wrote, as the only disk..."
-	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp 1 -machine q35 \
+	@$(QEMU) -m $(QEMU_MEM) $(QEMU_ACCEL_ARGS) -smp $(QEMU_SMP) -machine q35 \
 		-drive if=pflash,format=raw,unit=0,readonly=on,file="$(OVMF)" \
 		-drive if=pflash,format=raw,unit=1,file="$(QEMU_OVMF_VARS_RW)" \
 		-drive "file=$(INSTALL_TARGET_IMG),if=none,id=tgt,format=raw" \
@@ -470,13 +506,15 @@ nonos-mk-run-installed: nonos-mk-swtpm-start $(QEMU_OVMF_VARS_RW)
 		-serial mon:stdio -vga none -display $(QEMU_DISPLAY) -no-reboot
 
 # The DMA-protection boot. Every other lane starts QEMU with no remapping
-# hardware, so the kernel finds neither a DMAR unit nor an IVRS table and
-# says so:
+# hardware, so the kernel finds neither a DMAR unit nor an IVRS table and,
+# in an image that carries nonos-dma-unconfined-posture, boots with its
+# devices unconfined and says so on its own line:
 #
-#     [IOMMU] no DMAR remapping unit and no IVRS table; IOMMU domains refused; DMA is unrestricted
+#     [IOMMU] posture=dma-unconfined reason=no-remapping-hardware-described profile=Standard built=1; ...
 #
-# which means the IOMMU bring-up compiled into every image has never run. This
-# lane presents an intel-iommu so it does. TCG rather than hvf: the hypervisor
+# A hardened image refuses every bus-master claim there instead. Either way
+# the VT-d bring-up compiled into every image does not run on those lanes.
+# This lane presents an intel-iommu so it does, and every device is confined. TCG rather than hvf: the hypervisor
 # framework does not emulate VT-d, so this boots slowly on purpose. It is a
 # proof lane, not an iteration lane.
 nonos-mk-run-iommu-serial-log: nonos-mk-desktop-gui-prod $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAMP) $(QEMU_OVMF_VARS_RW)
@@ -484,7 +522,7 @@ nonos-mk-run-iommu-serial-log: nonos-mk-desktop-gui-prod $(QEMU_BLK_IMG) $(QEMU_
 	@mkdir -p $(dir $(QEMU_IOMMU_SERIAL_LOG))
 	@echo "Booting NONOS with an IOMMU in QEMU (TCG, slow)..."
 	@echo "  Serial log: $(QEMU_IOMMU_SERIAL_LOG)"
-	@$(QEMU) -m $(QEMU_MEM) -cpu max -smp 1 \
+	@$(QEMU) -m $(QEMU_MEM) -cpu max -smp $(QEMU_SMP) \
 		-machine q35,kernel-irqchip=split \
 		-device intel-iommu,$(QEMU_IOMMU_OPTS) \
 		-drive "format=raw,file=fat:rw:$(ESP_DIR)" \
@@ -502,8 +540,9 @@ nonos-mk-run-iommu-serial-log: nonos-mk-desktop-gui-prod $(QEMU_BLK_IMG) $(QEMU_
 # amd-iommu, a kill during store traffic followed by a reboot of the same
 # disk, and the store on a USB stick with 512 and with 4096-byte blocks. A cell fails on any boot that misses readiness, reports a fault, brings
 # up fewer CPUs than it was given, prints an [IOMMU] posture line other than
-# the one its IOMMU calls for, or says DMA is unrestricted with an intel-iommu
-# present.
+# the one its IOMMU calls for, says DMA is unrestricted or takes the no-IOMMU
+# posture with an intel-iommu present, or runs without a unit in service and
+# does not say posture=dma-unconfined (scripts/bootmatrix/iommu.py).
 BOOT_MATRIX_DIR ?= $(TARGET_DIR)/boot-matrix
 BOOT_MATRIX_REPEAT ?= 5
 BOOT_MATRIX_TIMEOUT ?= 300
@@ -515,6 +554,12 @@ nonos-mk-boot-matrix-esp-up:
 nonos-mk-boot-matrix-esp-smp:
 	$(call nonos_kernel_and_esp,nonos-mk-smp-prod)
 	@rm -rf $(BOOT_MATRIX_DIR)/esp-smp && mkdir -p $(BOOT_MATRIX_DIR) && cp -R $(ESP_DIR) $(BOOT_MATRIX_DIR)/esp-smp
+
+# The device cells with a NIC (scripts/bootmatrix/devices.py): the desktop with
+# the wired drivers QEMU models, so each card must take a lease through itself.
+nonos-mk-boot-matrix-esp-eth:
+	$(call nonos_kernel_and_esp,nonos-mk-ethernet-prod)
+	@rm -rf $(BOOT_MATRIX_DIR)/esp-eth && mkdir -p $(BOOT_MATRIX_DIR) && cp -R $(ESP_DIR) $(BOOT_MATRIX_DIR)/esp-eth
 
 nonos-mk-boot-matrix: $(QEMU_BLK_IMG) $(QEMU_BLK_STORE_STAMP) $(QEMU_OVMF_VARS_RW)
 	@profiles="$$($(NONOS_PYTHON) scripts/boot_matrix.py --profiles $(BOOT_MATRIX_CELLS))"; \

@@ -1,45 +1,57 @@
-// NONOS Operating System
-// Copyright (C) 2026 NONOS Contributors
-//
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU Affero General Public License for more details.
-//
-// You should have received a copy of the GNU Affero General Public License
-// along with this program. If not, see <https://www.gnu.org/licenses/>.
-
-//! The link read on the clock, at most once a second, and kept.
-
-use std::time::Duration;
+// NONOS Operating System (AGPL-3.0-or-later)
+//! The link from the chip's link word: read one tick in LOOK_EVERY, up
+//! only once receive is on, the gap set for the speed, down at once with
+//! receive gated and the MAC reset, and a failed read said.
 
 use nonos_usbnet::Nic;
 
-use crate::chip::{bound, reads_of, PLA};
-
-const PHYSTATUS: u16 = 0xe908;
+use crate::chip::{Access, PLA};
+use crate::helpers::{bound, last, link_to, up, wrote, GIGA_UP};
+use crate::rtl::watch::LOOK_EVERY;
 
 #[test]
-fn the_link_is_read_at_most_once_a_second_and_link_up_never_reads_it() {
-    let (mut nic, bus, chip) = bound(0x5c10);
-    let mut out = [0u8; 1514];
-    nic.recv(&mut out).unwrap();
-    nic.recv(&mut out).unwrap();
-    assert!(!nic.link_up());
-    assert_eq!(reads_of(&bus, PHYSTATUS), 1);
-    chip.borrow_mut().regs.put(PLA, PHYSTATUS, &0x0013u16.to_le_bytes());
-    assert!(!nic.link_up(), "the kept value until the next look");
-    std::thread::sleep(Duration::from_millis(1_050));
-    nic.recv(&mut out).unwrap();
-    assert!(nic.link_up());
-    assert_eq!(reads_of(&bus, PHYSTATUS), 2);
-    chip.borrow_mut().regs.put(PLA, PHYSTATUS, &0u16.to_le_bytes());
-    std::thread::sleep(Duration::from_millis(1_050));
-    nic.recv(&mut out).unwrap();
-    assert!(!nic.link_up());
+fn the_link_reads_down_from_bind_and_follows_the_word() {
+    let (p, mut r) = bound(0x5c30);
+    assert!(!r.link_up());
+    p.chip.borrow_mut().link = GIGA_UP;
+    for _ in 1..LOOK_EVERY {
+        r.tick().unwrap();
+        assert!(!r.link_up(), "looked before its turn");
+    }
+    r.tick().unwrap();
+    assert!(r.link_up());
+    link_to(&p, &mut r, 0).unwrap();
+    assert!(!r.link_up());
+    let down =
+        last(&p, |a| matches!(*a, Access::Write(PLA, 0xc010, _, v) if v & 0x0f == 0)).unwrap();
+    let reset = last(&p, wrote(PLA, 0xe810, 0x1000_0000)).unwrap();
+    assert!(down < reset);
+    link_to(&p, &mut r, GIGA_UP).unwrap();
+    assert!(r.link_up(), "the link came back");
+}
+
+#[test]
+fn a_link_up_at_bind_reads_up_at_once() {
+    let p = crate::chip::plug(0x6010);
+    p.chip.borrow_mut().link = GIGA_UP;
+    let nonos_usbnet::Bind::Ours(r) = crate::helpers::try_bind(&p) else { panic!("not bound") };
+    assert!(r.link_up());
+}
+
+#[test]
+fn half_duplex_at_100_takes_the_long_gap_and_full_duplex_the_short() {
+    for (word, gap) in [(0x08 | 0x02, 0x0200), (0x08 | 0x02 | 0x01, 0x0300), (GIGA_UP, 0x0300)] {
+        let (p, mut r) = bound(0x5c10);
+        link_to(&p, &mut r, word).unwrap();
+        assert_eq!(p.chip.borrow().stored(PLA, 0xe610) >> 16 & 0x0308, gap, "{word:02x}");
+    }
+}
+
+#[test]
+fn a_link_word_that_cannot_be_read_fails_the_tick() {
+    let (p, mut r) = up(0x5c00);
+    let n = p.chip.borrow().transfers;
+    p.chip.borrow_mut().fail_after = Some(n);
+    assert_eq!(link_to(&p, &mut r, 0), Err(-71));
+    assert!(r.link_up(), "a read that failed changed the link");
 }

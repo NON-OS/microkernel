@@ -1,74 +1,73 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The link read on the clock, at most once a second, cached for
-//! link_up, and the medium set for it as ax88179_link_reset sets it.
+//! The link from the PHY: down from bind, up with the model's writes once
+//! the PHY reports one, the medium following speed and duplex, and the
+//! receiver restart bounded however long the FIFO reads busy.
 
-use std::time::{Duration, Instant};
+use nonos_usbnet::mock::MockBus;
+use nonos_usbnet::Nic;
 
-use nonos_usbnet::mock::Call;
-use nonos_usbnet::{Nic, Setup};
+use crate::ax::follow::RESTARTS;
+use crate::ax::link::Ax;
+use crate::ax::watch::{DOWN_EVERY, LOOK_EVERY};
+use crate::chip::{healthy, Chip};
+use crate::harness::{bound, bound_with};
+use crate::model::{link_up, Want};
+use crate::seen::{phy_reads, vendor};
 
-use crate::bound::bound;
-use crate::calls::mac_w;
-use crate::chip::Chip;
-
-const PHYSR: Call = Call::In(Setup::new(0xC0, 0x02, 3, 0x11), 2);
-const FIFO: Call = Call::In(Setup::new(0xC0, 0x81, 0x8c, 0), 4);
+pub fn ticks(ax: &mut Ax<MockBus>, n: u32) -> Vec<Result<(), i32>> {
+    (0..n).map(|_| ax.tick()).collect()
+}
 
 #[test]
-fn a_gigabit_link_is_found_its_medium_set_and_the_answer_cached() {
-    let chip = Chip::default();
-    let (bus, mut nic) = bound(&chip);
-    let start = bus.0.borrow().calls.len();
-    chip.physr.set(0xa400);
-    nic.tick();
-    assert!(nic.link_up());
-    let calls = bus.0.borrow().calls[start..].to_vec();
-    let expected = vec![
-        PHYSR,
-        mac_w(0x0b, &[0, 0]),
-        mac_w(0x0b, &[0xaa, 0x03]),
-        FIFO,
-        Call::In(Setup::new(0xC0, 0x01, 0x02, 1), 1),
-        PHYSR,
-        mac_w(0x2e, &[7, 0x4f, 0, 2, 0xff]),
-        mac_w(0x22, &[0x3b, 0x01]),
+fn the_link_is_down_until_the_phy_reports_one_then_set_as_the_model_says() {
+    let (bus, mut ax, chip) = bound();
+    ticks(&mut ax, DOWN_EVERY);
+    assert_eq!((ax.link_up(), vendor(&bus)), (false, vec![Want::In(2, 3, 0x11, 2)]));
+    chip.borrow_mut().phy = 0xA400;
+    bus.0.borrow_mut().calls.clear();
+    ticks(&mut ax, DOWN_EVERY);
+    let mut want = vec![Want::In(2, 3, 0x11, 2)];
+    want.extend(link_up(0x013B));
+    assert_eq!((ax.link_up(), vendor(&bus)), (true, want));
+}
+
+#[test]
+fn the_medium_follows_speed_and_duplex() {
+    let cases = [
+        (0xA400, 0x013B), // gigabit, full
+        (0x8400, 0x0139), // gigabit, half
+        (0x6400, 0x0332), // 100, full
+        (0x4400, 0x0330), // 100, half
+        (0x2400, 0x0132), // 10, full
+        (0x0400, 0x0130), // 10, half
+        (0xE400, 0x0132), // speed 11b, taken as 10
     ];
-    assert_eq!(calls, expected);
-    let n = bus.0.borrow().calls.len();
-    nic.tick();
-    (0..100).for_each(|_| assert!(nic.link_up()));
-    assert_eq!(bus.0.borrow().calls.len(), n, "no look within the second, none in link_up");
+    for (phy, medium) in cases {
+        let (bus, mut ax, _) = bound_with(Chip { phy, ..healthy() });
+        ticks(&mut ax, DOWN_EVERY);
+        assert_eq!(
+            vendor(&bus).last(),
+            Some(&Want::Out(1, 0x22, 2, u16::to_le_bytes(medium).to_vec()))
+        );
+    }
 }
 
 #[test]
-fn a_dropped_link_and_a_renegotiated_one_are_seen_on_the_next_look() {
-    let chip = Chip::default();
-    let (bus, mut nic) = bound(&chip);
-    chip.physr.set(0xa400);
-    nic.tick();
-    std::thread::sleep(Duration::from_millis(1_050));
-    chip.physr.set(0x6400);
-    nic.tick();
-    assert!(nic.link_up());
-    let last = bus.0.borrow().calls.last().cloned();
-    assert_eq!(last, Some(mac_w(0x22, &[0x32, 0x03])), "100 full duplex");
-    std::thread::sleep(Duration::from_millis(1_050));
-    chip.physr.set(0x0000);
-    nic.tick();
-    assert!(!nic.link_up());
-    assert_eq!(bus.0.borrow().calls.last().cloned(), Some(PHYSR));
+fn a_fifo_that_never_drains_costs_restarts_rounds_and_no_more() {
+    let (bus, mut ax, _) = bound_with(Chip { phy: 0xA400, fifo: 1 << 30, ..healthy() });
+    ticks(&mut ax, DOWN_EVERY);
+    let seen = vendor(&bus);
+    let rx = seen.iter().filter(|w| matches!(w, Want::Out(1, 0x0b, ..))).count();
+    let fifo = seen.iter().filter(|w| matches!(w, Want::In(0x81, ..))).count();
+    assert_eq!((rx, fifo, ax.link_up()), (2 * RESTARTS, RESTARTS, true));
 }
 
 #[test]
-fn a_tx_fifo_that_stays_busy_leaves_the_link_down_after_a_tenth_of_a_second() {
-    let chip = Chip { fifo_busy: true, ..Chip::default() };
-    let (bus, mut nic) = bound(&chip);
-    chip.physr.set(0xa400);
-    let t = Instant::now();
-    nic.tick();
-    let took = t.elapsed();
-    assert!(!nic.link_up());
-    assert!(took >= Duration::from_millis(100) && took < Duration::from_millis(900), "{took:?}");
-    let reads = bus.0.borrow().calls.iter().filter(|c| **c == FIFO).count();
-    assert!(reads >= 2, "the FIFO is read again until the deadline");
+fn a_link_already_set_is_not_written_again() {
+    let (bus, mut ax, _) = bound_with(Chip { phy: 0xA400, ..healthy() });
+    ticks(&mut ax, DOWN_EVERY);
+    bus.0.borrow_mut().calls.clear();
+    ticks(&mut ax, LOOK_EVERY * 16 * 2);
+    assert!(phy_reads(&bus) >= 1, "the sure look read the PHY");
+    assert!(vendor(&bus).iter().all(|w| matches!(w, Want::In(..))), "and wrote nothing");
 }

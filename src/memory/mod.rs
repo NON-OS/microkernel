@@ -40,9 +40,9 @@ pub mod encryption;
 pub mod frame_alloc;
 pub mod hardening;
 pub mod heap;
-// The backend inside picks VT-d or the unsupported stand-in by target and
-// feature, so this builds anywhere. An ARM board has no SMMU driver behind it
-// yet, which means every mapping request is refused rather than ignored.
+// The backend inside picks VT-d, AMD-Vi or Arm's SMMUv3 by target and
+// feature, and with no unit in service every mapping request is refused
+// rather than ignored.
 pub mod iommu;
 pub mod kaslr;
 pub mod layout;
@@ -65,8 +65,8 @@ pub use api::{get_memory_stats, get_process_vm_areas, read_process_memory};
 pub use buddy_alloc as allocator;
 pub use frame_alloc as nonos_frame_alloc;
 pub use hardening::{
-    get_all_process_regions, init_module_memory_protection, read_bytes,
-    verify_kernel_data_integrity, verify_kernel_page_tables,
+    init_module_memory_protection, read_bytes, verify_kernel_data_integrity,
+    verify_kernel_page_tables,
 };
 pub use iommu::{DeviceAddress, DomainId, IommuDomain, IommuError, IommuProtection};
 pub use layout as nonos_layout;

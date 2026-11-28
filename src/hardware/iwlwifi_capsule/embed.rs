@@ -23,15 +23,25 @@ pub(super) const DRIVER_IWLWIFI_ELF: &[u8] = include_bytes!(concat!(
 
 #[cfg(feature = "nonos-capsule-driver-iwlwifi")]
 pub(super) const DRIVER_IWLWIFI_NONOS_ID_CERT_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/driver_iwlwifi.nonos_id_cert.bin");
+    crate::baked_trust!("capsules/driver_iwlwifi.nonos_id_cert.bin");
 
 #[cfg(feature = "nonos-capsule-driver-iwlwifi")]
 pub(super) const DRIVER_IWLWIFI_MANIFEST_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/driver_iwlwifi.manifest.bin");
+    crate::baked_trust!("capsules/driver_iwlwifi.manifest.bin");
 
 #[cfg(feature = "nonos-capsule-driver-iwlwifi")]
 pub(super) const DRIVER_IWLWIFI_ATTESTATION_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/driver_iwlwifi.zk_trailer.bin");
+    crate::baked_trust!("capsules/driver_iwlwifi.zk_trailer.bin");
+
+// A capsule built in with an empty file never compiles (B-02).
+#[cfg(feature = "nonos-capsule-driver-iwlwifi")]
+const _: () = assert!(
+    !DRIVER_IWLWIFI_ELF.is_empty()
+        && !DRIVER_IWLWIFI_NONOS_ID_CERT_BYTES.is_empty()
+        && !DRIVER_IWLWIFI_MANIFEST_BYTES.is_empty()
+        && !DRIVER_IWLWIFI_ATTESTATION_BYTES.is_empty(),
+    "iwlwifi_capsule built in with an empty image"
+);
 
 #[cfg(not(feature = "nonos-capsule-driver-iwlwifi"))]
 pub(super) const DRIVER_IWLWIFI_ELF: &[u8] = &[];

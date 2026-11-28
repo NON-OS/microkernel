@@ -14,7 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod given_up;
+mod late_drops;
+mod marks;
+mod settle;
+mod silence;
+mod silence_table;
 mod sys_ipc_call;
-mod trace;
+mod token;
+mod verdict;
 
+pub(super) use late_drops::note_drop;
 pub use sys_ipc_call::sys_ipc_call;

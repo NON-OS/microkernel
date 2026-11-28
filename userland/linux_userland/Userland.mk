@@ -208,6 +208,21 @@ LINUX_USERLAND_STORE_DEPS += $(addprefix $(LINUX_USERLAND_OUT)/tcl8.6/,$(LINUX_U
 LINUX_USERLAND_STORE_ENTRIES += $(foreach f,$(LINUX_USERLAND_TCL),\
 	--entry /linux/usr/lib/tcl8.6/$(f)=$(LINUX_USERLAND_OUT)/tcl8.6/$(f))
 
+# The fonts a Linux window program draws its text in (tools/linux-userland/
+# fonts.sh), where Alpine's own font-dejavu puts them, so the fontconfig a
+# program installs with it finds them. Data, with the fonts' licence beside
+# them. Without a font, swayimg drew its text from a face it never loaded and
+# ended on a null read; a GTK or Qt program would show no text at all.
+LINUX_USERLAND_FONTS := DejaVuSans.ttf DejaVuSans-Bold.ttf DejaVuSansMono.ttf DejaVuSerif.ttf LICENSE
+$(LINUX_USERLAND_OUT)/fonts/DejaVuSans.ttf: $(LINUX_USERLAND_TOOLS) $(call LINUX_USERLAND_RECIPE,fonts)
+	@echo "Fetching the Linux userland fonts from their pinned release..."
+	@tools/nonos-linux-userland-build fonts $(LINUX_USERLAND_OUT)
+$(addprefix $(LINUX_USERLAND_OUT)/fonts/,$(filter-out DejaVuSans.ttf,$(LINUX_USERLAND_FONTS))): $(LINUX_USERLAND_OUT)/fonts/DejaVuSans.ttf
+	@test -f $@
+LINUX_USERLAND_STORE_DEPS += $(addprefix $(LINUX_USERLAND_OUT)/fonts/,$(LINUX_USERLAND_FONTS))
+LINUX_USERLAND_STORE_ENTRIES += $(foreach f,$(LINUX_USERLAND_FONTS),\
+	--entry /linux/usr/share/fonts/dejavu/$(f)=$(LINUX_USERLAND_OUT)/fonts/$(f))
+
 # Who the guest is. Every guest runs as uid 0, and a program that asks for its
 # home by uid (John, through getpwuid, before HOME) needs the answer here:
 # /root, one of the family's private directories. Without it John keeps
@@ -222,6 +237,12 @@ LINUX_USERLAND_STORE_DEPS += $(LINUX_USERLAND_TOUR)
 LINUX_USERLAND_STORE_ENTRIES += $(foreach f,$(LINUX_USERLAND_TOUR),\
 	--entry /linux/usr/share/nonos/tour/$(notdir $(f))=$(f))
 
+# The keymap a Wayland guest is given (capsule_linux wayland/keymap_file.rs):
+# US, evdev, compiled by tools/nonos-linux-keymap and pinned by
+# scripts/check_keymap.py. Data, with its licence in keymap-us.NOTICE.
+LINUX_USERLAND_STORE_DEPS += $(LINUX_USERLAND_DIR)/keymap-us.xkb
+LINUX_USERLAND_STORE_ENTRIES += --entry /linux/usr/share/nonos/keymap.xkb=$(LINUX_USERLAND_DIR)/keymap-us.xkb
+
 # The other names the programs answer to, in the table the personality
 # follows: one `path target` pair a line, committed in nonos-links, which the
 # flake reads too. BusyBox's programs need none: the personality runs them
@@ -235,3 +256,6 @@ ifeq ($(NONOS_LINUX_GUESTS),1)
 LINUX_USERLAND_STORE_DEPS :=
 LINUX_USERLAND_STORE_ENTRIES :=
 endif
+
+# The vendor programs above, bound to their boxes in the personality.
+include $(LINUX_USERLAND_DIR)/Policies.mk

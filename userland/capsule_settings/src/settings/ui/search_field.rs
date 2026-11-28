@@ -36,8 +36,8 @@ pub fn width() -> u32 {
 /// while the pointer is over it; a field draws no press.
 pub fn paint(fb: &mut PaintBuffer, state: &State) {
     let (w, h) = (fb.width, fb.height);
-    let query = as_str(state.search.as_slice());
-    let focused = state.search_focused;
+    let query = as_str(state.search.text.as_slice());
+    let focused = state.search.focused;
     Field::new(query)
         .icon(IconId::SettingsSearch)
         .placeholder("Search settings")

@@ -19,16 +19,11 @@
 
 extern crate alloc;
 
-mod r8153;
+mod glue;
+mod rtl;
 
 use nonos_libc::{heap_init, mk_exit};
-use nonos_usbnet::say::say;
 use nonos_usbnet::xhci::XhciBus;
-use nonos_usbnet::{Bind, Found};
-
-use r8153::Rtl8153;
-
-const TAG: &[u8] = b"rtl8153";
 
 /// # Safety
 /// The capsule entry point. The kernel loader calls this once on a fresh stack
@@ -38,20 +33,5 @@ pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {
         mk_exit(1);
     }
-    nonos_usbnet::run(TAG, bind);
-}
-
-/// The driver's binding, with the chip it found and its link changes put
-/// on the log; the proofs run the binding without a log.
-fn bind(bus: XhciBus, found: &Found) -> Bind<Rtl8153<XhciBus>> {
-    let mut out = r8153::bind(bus, found);
-    if let Bind::Ours(nic) = &mut out {
-        nic.note = note;
-        say(TAG, &[b"chip ", nic.version().name()]);
-    }
-    out
-}
-
-fn note(parts: &[&[u8]]) {
-    say(TAG, parts);
+    nonos_usbnet::run(b"rtl8153", "driver.rtl8153_0", rtl::bind::<XhciBus>);
 }

@@ -20,7 +20,7 @@ const TITLE: &str = "Install package?";
 const TRUNCATED: &str = "! caps hidden - do not approve";
 
 pub(super) fn words(ctx: &Context) -> Option<Words> {
-    let s = &ctx.pending_pkg_install.as_ref()?.summary;
+    let s = &ctx.pending.pending_pkg_install.as_ref()?.summary;
     let tier = if s.tier == 2 { "Publisher-signed" } else { "NONOS-enrolled" };
     let mut caps = Vec::with_capacity(320);
     super::cap_names::append(s.caps, &mut caps);

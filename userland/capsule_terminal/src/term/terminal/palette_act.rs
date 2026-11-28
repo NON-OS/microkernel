@@ -47,9 +47,10 @@ impl Terminal {
         EventOutcome::Repaint
     }
 
+    /// The theme picker, open on the theme in use (`theme` with no name).
     pub(super) fn theme_next(&mut self) -> EventOutcome {
-        self.theme = choice::next(self.theme);
-        self.prefs_dirty = true;
+        let pick = crate::term::theme_pick::Pick::open(self.theme, choice::COUNT);
+        self.cur().theme_pick = Some(pick);
         EventOutcome::Repaint
     }
 }

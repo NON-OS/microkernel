@@ -30,7 +30,7 @@ use crate::fs::cryptoblock::flush_held;
 
 /* Seal `chunk` after what `pid`'s stream holds. How far it has come. */
 pub fn stream_write(pid: u32, chunk: &[u8]) -> Result<u64, StreamError> {
-    let mut live = LIVE.lock();
+    let mut live = crate::smp::lock_responsive(&LIVE);
     let l = match live.as_mut() {
         Some(l) if l.pid == pid => l,
         _ => return Err(StreamError::NotBegun),

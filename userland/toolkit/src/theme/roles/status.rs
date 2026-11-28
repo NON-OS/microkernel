@@ -17,7 +17,7 @@
 //! Status inks that keep their hue and still read on every ground.
 
 use super::super::colour::Opaque;
-use super::super::contrast::BODY;
+use super::super::contrast::BODY_DRAWN;
 use super::super::lift::lift;
 
 /*
@@ -30,5 +30,5 @@ use super::super::lift::lift;
  * every state ground asks, keeping its hue on the way.
  */
 pub(super) fn status(seed: Opaque, light: bool, grounds: &[u32]) -> Opaque {
-    Opaque::new(lift(seed.argb(), light, grounds, BODY))
+    Opaque::new(lift(seed.argb(), light, grounds, BODY_DRAWN))
 }

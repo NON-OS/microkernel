@@ -86,4 +86,12 @@ impl App for Browser {
     fn on_accessory_event(&mut self, event: InputEvent) -> EventOutcome {
         self.strip_event(event)
     }
+
+    fn paint_whole_next(&mut self) {
+        damage::whole_next(self.tabs.active_mut());
+    }
+
+    fn painted_damage_alone(&self) -> bool {
+        !self.tabs.active().track.painted_all
+    }
 }

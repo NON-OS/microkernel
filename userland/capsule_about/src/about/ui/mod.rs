@@ -17,6 +17,7 @@
 pub mod card;
 pub mod chrome;
 pub mod gauge;
+pub mod gauge_value;
 pub mod hit;
 pub mod hover;
 pub mod kv;

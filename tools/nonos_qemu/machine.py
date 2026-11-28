@@ -46,11 +46,26 @@ def cpus(asked):
     return max(1, min(8, os.cpu_count() or 1))
 
 
-def display(headless):
+# The window a recording films (nonos-drive --record): GTK on the X display
+# in DISPLAY, the whole screen, the guest scaled to it, and no menu bar.
+SHOWN = "gtk,zoom-to-fit=on,full-screen=on,show-menubar=off"
+
+
+def display(headless, shown=False):
+    """No display at all, the window a recording films (`shown`), or a
+    window to use."""
     if headless:
         return ["-display", "none"]
+    if shown:
+        return ["-vga", "none", "-display", SHOWN]
     ui = "cocoa" if platform.system() == "Darwin" else "gtk"
     return ["-vga", "none", "-display", f"{ui},zoom-to-fit=on"]
+
+
+def serial(path, to_file):
+    """The serial console to the file at `path`, as a drive reads it, or to
+    this terminal with the monitor beside it."""
+    return ["-serial", f"file:{path}"] if to_file else ["-serial", "mon:stdio"]
 
 
 def firmware(code, vars_copy):
@@ -88,16 +103,59 @@ def usb_stick(path, block_size=512):
     return ["-drive", f"file={path},if=none,id=usbstick,format=raw", "-device", stick]
 
 
-def devices(net, tpm_sock, qmp):
-    args = ["-device", "virtio-vga,disable-modern=on,vectors=0,edid=on,xres=1920,yres=1080",
-            "-device", "qemu-xhci,id=xhci", "-device", "virtio-rng-pci"]
+def ingress_path(path):
+    """Where `capture` writes what the network sent the guest, beside `path`."""
+    root, ext = os.path.splitext(path)
+    return root + "-in" + (ext or ".pcap")
+
+
+def capture(path):
+    """Two filter-dumps on net0. queue=rx is the netdev's receive queue, so
+    every frame the guest sent and nothing else, to `path` (the egress the
+    judge reads); queue=tx is what the network sent the guest, to
+    ingress_path(path), read only for relays. A comma in an option value is
+    written twice, or QEMU takes it as the next option."""
+    def esc(p):
+        return p.replace(",", ",,")
+
+    return ["-object", f"filter-dump,id=egress0,netdev=net0,queue=rx,file={esc(path)}",
+            "-object", f"filter-dump,id=ingress0,netdev=net0,queue=tx,file={esc(ingress_path(path))}"]
+
+
+def audio():
+    return "coreaudio" if platform.system() == "Darwin" else "none"
+
+
+def forward(spec):
+    """A `HOST:GUEST` port pair for `--forward`, each 1 to 65535, or None."""
+    parts = spec.split(":")
+    if len(parts) != 2 or not all(p.isdigit() for p in parts):
+        return None
+    host, guest = int(parts[0]), int(parts[1])
+    return (host, guest) if 0 < host < 65536 and 0 < guest < 65536 else None
+
+
+def netdev(forwards):
+    """The user-mode network, with each forward bound to the host's loopback
+    only, so a guest's listener is never reachable from another machine."""
+    return "user,id=net0" + "".join(f",hostfwd=tcp:127.0.0.1:{h}-:{g}" for h, g in forwards)
+
+
+def devices(net, tpm_sock, qmp, swaps=None, forwards=()):
+    """`swaps`, a lane's (lanes.py), puts a model in place of the virtio GPU,
+    the virtio NIC or tpm-crb. `forwards` are (host, guest) TCP ports."""
+    swap = swaps or {}
+    gpu = swap.get("gpu", "virtio-vga,vectors=0,edid=on,xres=1920,yres=1080")
+    args = ["-device", gpu, "-device", "qemu-xhci,id=xhci", "-device", "virtio-rng-pci"]
     if net == "nat":
-        args += ["-device", "virtio-net-pci,netdev=net0", "-netdev", "user,id=net0"]
+        args += ["-device", f"{swap.get('nic', 'virtio-net-pci')},netdev=net0", "-netdev", netdev(forwards)]
+    else:
+        # No NIC at all: without this, q35 adds its default e1000e.
+        args += ["-nic", "none"]
     if tpm_sock:
         args += ["-chardev", f"socket,id=chrtpm,path={tpm_sock}", "-tpmdev", "emulator,id=tpm0,chardev=chrtpm",
-                 "-device", "tpm-crb,tpmdev=tpm0"]
-    audio = "coreaudio" if platform.system() == "Darwin" else "none"
-    args += ["-audiodev", f"{audio},id=snd0", "-device", "intel-hda", "-device", "hda-duplex,audiodev=snd0"]
+                 "-device", f"{swap.get('tpm', 'tpm-crb')},tpmdev=tpm0"]
+    args += ["-audiodev", f"{audio()},id=snd0", "-device", "intel-hda", "-device", "hda-duplex,audiodev=snd0"]
     if qmp:
         args += ["-qmp", f"unix:{qmp},server,nowait"]
     return args

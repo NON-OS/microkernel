@@ -1,13 +1,14 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 #
-# Host-runnable proofs for the RTL8153 driver: the shipped r8153 module
-# runs here through #[path], binding a register model of the chip behind
-# usbnet_proofs's scripted bus, and its RX and TX framing is checked on
-# transfers built from r8152's struct rx_desc and struct tx_desc.
+# Host-runnable proofs for the RTL8153 driver: the shipped rtl module runs
+# here through #[path], binding a modelled RTL8153 or RTL8153B (its
+# registers behind vendor control transfers, as Linux v6.12 r8152.c shows
+# them reached) on the scripted bus usbnet_proofs gives, and moving frames
+# through it.
 [package]
 name = "rtl8153_proofs"
-version = "0.3.0"
+version = "0.1.0"
 edition = "2021"
 
 [lib]
@@ -15,7 +16,6 @@ path = "src/lib.rs"
 
 [dependencies]
 nonos_usbnet = { package = "usbnet_proofs", path = "../usbnet_proofs" }
-nonos_libc = { package = "xhci_proofs_libc_shim", path = "../xhci_proofs/libc_shim" }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

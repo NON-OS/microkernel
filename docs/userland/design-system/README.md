@@ -2,7 +2,7 @@
 
 The shared look of NONOS apps: one set of theme colours, one list of widgets, one display scale, and the theme the person picks reaching every app. An app imports a widget and draws it; it names no colour and does no pixel arithmetic of its own.
 
-**Status:** built on `feat/toolkit-design-system`, phases 1 to 17 done at 8cf2e318a. Every app on the [app skeleton](../../overview/glossary.md#app-skeleton) draws with shared widgets, follows the theme and high contrast chosen in Settings, and scales with the display. The host proofs pass, and a boot at 8cf2e318a reached the desktop with the apps drawn at their usual size; no boot on a large panel has been made. The decision behind it is [ADR 0001](../../../adr/0001-toolkit-design-system.md).
+**Status:** built on `feat/toolkit-design-system`, phases 1 to 17 done at 8cf2e318a. Every app on the [app skeleton](../../overview/glossary-amnesic-boot.md#app-skeleton) draws with shared widgets, follows the theme and high contrast chosen in Settings, and scales with the display. The host proofs pass, and a boot at 8cf2e318a reached the desktop with the apps drawn at their usual size; no boot on a large panel has been made. The decision behind it is [ADR 0001](../../../adr/0001-toolkit-design-system.md).
 
 ## How it fits together
 
@@ -26,10 +26,10 @@ All of it except Settings and the policy store runs inside each app's own proces
 | Part | What it is | Where | Page |
 |---|---|---|---|
 | Seeds | the five colours that define a theme | `userland/toolkit/src/theme/schemes/` | [Colours](colours.md) |
-| [Roles](../../overview/glossary.md#role) | the 26 named colours widgets draw with, worked out from the seeds | `userland/toolkit/src/theme/roles/` | [Colours](colours.md) |
+| [Roles](../../overview/glossary-peer-list.md#role) | the 26 named colours widgets draw with, worked out from the seeds | `userland/toolkit/src/theme/roles/` | [Colours](colours.md) |
 | Sizes | spacing, radii, heights, text sizes, in logical pixels | `userland/toolkit/src/design/` | [Sizes](sizes.md) |
-| [Display scale](../../overview/glossary.md#display-scale) | logical to screen pixels, set per process from the display | `userland/toolkit/src/design/scale.rs` | [Display scale](scaling.md) |
-| [Widgets](../../overview/glossary.md#widget) | `new`, builders, `draw`, `hit`, and the input that drives their state | `userland/toolkit/src/widgets/` | [Widgets](widgets.md), [Widget list](widget-list.md) |
+| [Display scale](../../overview/glossary-claim-epoch.md#display-scale) | logical to screen pixels, set per process from the display | `userland/toolkit/src/design/scale.rs` | [Display scale](scaling.md) |
+| [Widgets](../../overview/glossary-stark-proof.md#widget) | `new`, builders, `draw`, `hit`, and the input that drives their state | `userland/toolkit/src/widgets/` | [Widgets](widgets.md), [Widget list](widget-list.md) |
 | Icons | 92 masks, drawn at any size in any ink | `userland/toolkit/src/icons/` | [Widget list](widget-list.md#icons) |
 | Theme choice | the setting, carried from Settings to every app | `userland/app_skeleton/src/runner/theme_follow.rs` | [Themes](themes.md) |
 | Toolkit service | health check and animation clock, nothing drawn | `userland/toolkit/src/server/` | [Toolkit service](toolkit-service.md) |

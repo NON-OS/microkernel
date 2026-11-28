@@ -27,9 +27,33 @@ pub mod circuit;
 #[path = "../../capsule_net_anon/src/protocol/mod.rs"]
 pub mod protocol;
 
+// How long the directory waits out a network that is not up yet.
+#[path = "../../capsule_net_anon/src/manager/cold_wait_rule.rs"]
+pub mod cold_wait_rule;
+
+// The warm circuit kept for installs: when it is drawn, who takes it, and
+// when it goes.
+#[path = "../../capsule_net_anon/src/manager/warm_rule.rs"]
+pub mod warm_rule;
+/* The order an install's several streams take circuits in. */
+#[path = "../../capsule_net_anon/src/manager/spread_rule.rs"]
+pub mod spread_rule;
+
+// The SOCKS greeting, and the install mark it may carry.
+#[path = "../../capsule_net_anon/src/server/socks/wire.rs"]
+pub mod wire;
+
 // The header decode and the reply; not the handlers, the SOCKS front or the
 // receive loop.
 pub mod server;
 
 #[cfg(test)]
+mod cold_wait_tests;
+#[cfg(test)]
 mod refusal_tests;
+#[cfg(test)]
+mod spread_tests;
+#[cfg(test)]
+mod warm_tests;
+#[cfg(test)]
+mod wire_tests;

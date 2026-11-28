@@ -22,16 +22,24 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use super::role_spawn::spawn_role;
+use super::role_term_net::TERMINAL_NET;
 use super::roles::{Role, INSTALL, RUN, TERMINAL};
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
 
-/// Spawn the installer for `package`, which must hash to `pinned`. With
-/// `direct`, a Qwen tier's model is downloaded over a direct connection
+/// Spawn the installer for `package`, which must hash to `pinned`. `market`
+/// is the release's policy | listing_key | release_key and listed arguments,
+/// None only for a release with no guest_policy: one hex word, or "-".
+/// With `direct`, a Qwen tier's model is downloaded over a direct connection
 /// for this install only: the person chose it in the store, where it is
 /// said that the mirror then sees this machine's address.
-pub fn spawn_install(package: &str, pinned: &[u8; 32], direct: bool) -> Result<u32, SpawnError> {
-    let hex: String = pinned.iter().map(|b| alloc::format!("{b:02x}")).collect();
-    let mut argv = vec![String::from("install"), String::from(package), hex];
+pub fn spawn_install(
+    package: &str,
+    pinned: &[u8; 32],
+    market: Option<(&[u8; 320], &[u8])>,
+    direct: bool,
+) -> Result<u32, SpawnError> {
+    let m = market.map_or_else(|| String::from("-"), |(m, args)| hex(m) + &hex(args));
+    let mut argv = vec![String::from("install"), String::from(package), hex(pinned), m];
     if direct {
         argv.push(String::from("direct"));
     }
@@ -46,7 +54,7 @@ pub fn spawn_uninstall(package: &str) -> Result<u32, SpawnError> {
 
 /// Spawn the personality to run the program `package` installed.
 pub fn spawn_run(package: &str) -> Result<u32, SpawnError> {
-    spawn(&RUN, vec![String::from("run"), String::from(package)])
+    spawn(&RUN, super::served_word::run_words(package))
 }
 
 /// Spawn the personality for the terminal's `linux` command. `argv` is the
@@ -55,8 +63,15 @@ pub fn spawn_terminal(argv: Vec<String>) -> Result<u32, SpawnError> {
     spawn(&TERMINAL, argv)
 }
 
+/// The same, in the terminal role that holds Network (roles::TERMINAL_NET).
+pub fn spawn_terminal_net(argv: Vec<String>) -> Result<u32, SpawnError> {
+    spawn(&TERMINAL_NET, argv)
+}
+
 fn spawn(role: &Role, argv: Vec<String>) -> Result<u32, SpawnError> {
-    let pid = spawn_role(role)?;
-    crate::process::with_process(pid, |pcb| *pcb.argv.lock() = argv);
-    Ok(pid)
+    spawn_role(role, Some(argv))
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| alloc::format!("{b:02x}")).collect()
 }

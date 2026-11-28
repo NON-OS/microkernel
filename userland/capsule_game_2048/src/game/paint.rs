@@ -16,8 +16,8 @@
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
-use nonos_toolkit::theme::contrast::{at_least, BODY, LARGE};
-use nonos_toolkit::theme::derive::mix;
+use nonos_toolkit::theme::contrast::{at_least, BODY};
+use nonos_toolkit::theme::derive::{mix, opaque};
 use nonos_toolkit::theme::{roles, Roles};
 use tools_2048::Game;
 
@@ -36,7 +36,10 @@ const BOARD_PAD: u32 = 9;
 const TITLE: (u32, u32, u32) = (24, 34, 4);
 const SCORE_LABEL: (u32, u32, u32) = (210, 40, 1);
 const SCORE: (u32, u32, u32) = (210, 58, 2);
-const OVER: (u32, u32, u32) = (64, 250, 4);
+const OVER: (u32, u32, u32) = (60, 250, 3);
+/// The band of the ground game over sits on, so it reads over any tile:
+/// nine glyphs at 3 are 240 wide, centred in the 360 laid out.
+const OVER_BAND: (u32, u32, u32, u32) = (24, 240, 312, 44);
 const DIGIT_HALF: u32 = 5;
 const DIGIT_RISE: u32 = 8;
 const DIGIT_GLYPHS: u32 = 2;
@@ -67,9 +70,8 @@ pub fn paint(fb: &mut PaintBuffer, game: &Game<4>, over: bool) {
     fb.fill_rect(bx, by, s.px(STEP * 4), s.px(STEP * 4), board_bg);
     let tile_side = s.px(TILE);
     let board = game.board();
-    for r in 0..4 {
-        for c in 0..4 {
-            let v = board[r][c];
+    for (r, row) in board.iter().enumerate() {
+        for (c, &v) in row.iter().enumerate() {
             let x = ox + s.px(ORIGIN_X + c as u32 * STEP);
             let y = oy + s.px(ORIGIN_Y + r as u32 * STEP);
             let tile = tile_color(&theme, v);
@@ -84,8 +86,10 @@ pub fn paint(fb: &mut PaintBuffer, game: &Game<4>, over: bool) {
         }
     }
     if over {
+        let (bx, by) = (ox + s.px(OVER_BAND.0), oy + s.px(OVER_BAND.1));
+        fb.fill_rect(bx, by, s.px(OVER_BAND.2), s.px(OVER_BAND.3), theme.bg.argb());
         let (x, y, g) = at(OVER);
-        fb.text_scaled(x, y, b"GAME OVER", accent, g);
+        fb.text_scaled(x, y, b"GAME OVER", theme.accent_text.argb(), g);
     }
 }
 
@@ -116,14 +120,12 @@ fn tile_color(r: &Roles, v: u64) -> u32 {
 }
 
 /// The text colour when it reads on the tile at the body floor; otherwise the
-/// ground when that does; otherwise text again if it clears the large-text
-/// floor, which only a low-contrast scheme such as Solar needs.
+/// ground when that does; otherwise black or white, one of which always does,
+/// which only a low-contrast scheme such as Solar needs.
 fn tile_ink(r: &Roles, tile: u32) -> u32 {
-    let (text, ground) = (r.text.argb(), r.bg.argb());
-    let reads = at_least(text, tile, BODY);
-    if reads || !at_least(ground, tile, BODY) && at_least(text, tile, LARGE) {
-        text
-    } else {
-        ground
-    }
+    let (black, white) = (opaque(0), opaque(u32::MAX));
+    [r.text.argb(), r.bg.argb(), black, white]
+        .into_iter()
+        .find(|&ink| at_least(ink, tile, BODY))
+        .unwrap_or(white)
 }

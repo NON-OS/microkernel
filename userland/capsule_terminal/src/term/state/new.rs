@@ -46,6 +46,18 @@ impl State {
             sel: None,
             find: None,
             cooked: crate::event::cooked::Cooked::default(),
+            git_branch: alloc::vec::Vec::new(),
+            completions: alloc::vec::Vec::new(),
+            splash_art: Default::default(),
+            uptime_row: core::cell::Cell::new(None),
+            theme_pick: None,
+            key_lat: crate::term::latency::Latency::new(),
         }
+    }
+}
+
+impl Default for State {
+    fn default() -> Self {
+        Self::new()
     }
 }

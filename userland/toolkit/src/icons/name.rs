@@ -15,7 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::id::IconId;
-
 impl IconId {
     pub fn name(self) -> &'static str {
         match self {
@@ -111,6 +110,8 @@ impl IconId {
             IconId::Tag => "fs_tag",
             IconId::Trash => "fs_trash",
             IconId::ChevronLeft => "action_chevron_left",
+            IconId::SettingsBluetooth => "settings_bluetooth",
+            IconId::Simplex => "simplex",
         }
     }
 }

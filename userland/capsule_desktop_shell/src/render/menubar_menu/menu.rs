@@ -21,8 +21,8 @@
 use alloc::vec::Vec;
 
 use super::items::rows;
-use super::metrics::{title_w, title_x};
 use super::off_rows::off;
+use super::title_geom::{title_w, title_x};
 use crate::render::layout::menubar_height;
 use crate::render::menu_view::bounds;
 use crate::state::Context;

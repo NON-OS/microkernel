@@ -19,7 +19,7 @@
 
 use super::items::TITLE_COUNT;
 use super::menu::{at, items};
-use super::metrics::{title_w, title_x};
+use super::title_geom::{title_w, title_x};
 use crate::render::layout::menubar_height;
 use crate::render::menu_view;
 use crate::render::topbar::brand_right;

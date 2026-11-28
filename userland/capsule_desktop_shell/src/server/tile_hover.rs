@@ -25,7 +25,7 @@ use crate::state::Context;
 type Lit = ((Option<usize>, Option<usize>), Option<usize>);
 
 fn lit(ctx: &Context) -> Lit {
-    (dock_lit(ctx), if ctx.launchpad { tabs_lit(ctx) } else { None })
+    (dock_lit(ctx), if ctx.launchpad_ui.launchpad { tabs_lit(ctx) } else { None })
 }
 
 fn redraw(ctx: &mut Context, was: Lit) {

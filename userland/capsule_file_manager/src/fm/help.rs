@@ -18,7 +18,6 @@ use nonos_app_skeleton::{EventOutcome, InputEvent, PaintBuffer};
 use nonos_toolkit::theme::roles;
 
 use super::layout::px;
-use super::manifest::HEIGHT;
 use super::state::{Mode, State};
 
 const LEFT: u32 = 16;
@@ -57,7 +56,8 @@ pub fn paint_help(fb: &mut PaintBuffer) {
         fb.text_scaled(left, y, line.as_bytes(), r.muted.argb(), glyphs);
         y += px(LINE_H);
     }
-    fb.text_scaled(left, px(HEIGHT - 22), b"any key to close", r.quiet.argb(), glyphs);
+    let foot = fb.height.saturating_sub(px(22)).max(y);
+    fb.text_scaled(left, foot, b"any key to close", r.quiet.argb(), glyphs);
 }
 
 // Any key dismisses the help back to browsing.

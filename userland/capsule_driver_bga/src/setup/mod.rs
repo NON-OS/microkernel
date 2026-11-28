@@ -16,7 +16,9 @@
 
 mod claim;
 mod driver;
+pub mod fresh;
 mod mmio;
+pub mod mode;
 mod pci;
 mod sequence;
 

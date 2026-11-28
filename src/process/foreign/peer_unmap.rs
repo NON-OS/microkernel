@@ -16,8 +16,10 @@
 
 //! Taking pages away from a guest.
 
+use crate::kernel_core::surface_registry::pin::held::Held;
+use crate::kernel_core::surface_registry::pin::pin_guest::unpin_meeting;
 use crate::memory::addr::VirtAddr;
-use crate::memory::paging::manager::{translate_in_asid, unmap_page_in_asid};
+use crate::memory::paging::manager::unmap_span_in_asid;
 use crate::memory::paging::types::PagePermissions;
 use crate::syscall::microkernel::errnos::ERRNO_INVAL;
 
@@ -28,7 +30,9 @@ fn span_ok(addr: u64, len: u64) -> bool {
 }
 
 /// `MkPeerUnmap`: drop `[addr, addr + len)` from a guest the caller
-/// supervises.
+/// supervises. A surface pinned over the span is unpinned first, and a frame
+/// a reader of it still maps is left to the registry, freed once that reader
+/// lets go, as an owner's munmap leaves it (`Held`).
 pub fn sys_peer_unmap(pid: u64, addr: u64, len: u64) -> i64 {
     let Some(caller) = crate::process::current_pid() else {
         return ERRNO_INVAL;
@@ -40,18 +44,18 @@ pub fn sys_peer_unmap(pid: u64, addr: u64, len: u64) -> i64 {
     if !span_ok(addr, len) {
         return ERRNO_INVAL;
     }
+    let group = crate::hardware::broker::holder_of(pid as u32);
+    unpin_meeting(group, addr, len);
+    let mut held = Held::collect(group, addr, len);
     let perms = PagePermissions::READ | PagePermissions::USER;
-    let mut dropped = 0;
-    for i in 0..len.div_ceil(PAGE) {
-        let va = VirtAddr::new(addr + i * PAGE);
-        if translate_in_asid(asid, va).is_none() {
-            continue;
-        }
-        if let Ok(frame) = unmap_page_in_asid(asid, va, perms) {
+    let pages = len.div_ceil(PAGE) as usize;
+    let frames = unmap_span_in_asid(asid, VirtAddr::new(addr), pages, perms);
+    for &(va, frame) in &frames {
+        if !held.holds(va.as_u64(), frame) {
             let _ = crate::memory::frame_alloc::deallocate_frame(frame);
-            dropped += 1;
         }
     }
-    super::guest_stats::resident(pid as u32, 0, dropped);
+    held.settle();
+    super::guest_stats::resident(pid as u32, 0, frames.len() as _);
     0
 }

@@ -56,25 +56,13 @@ pub fn track_window_closed(state: &mut TaskbarState, pid: u32, window_id: u32) -
     Some(index)
 }
 
-/// Forget every window whose process `alive` says has ended, as if its close
-/// had come: the running mark, the menubar's app and the dock follow, and a
-/// full-screen window of that process no longer hides the dock
-/// (dock_rule.rs). Returns the apps that lost a window, as a mask by
-/// launcher index; the dock's own change is in `visible`.
-///
-/// Only the window manager's close event cleared a window here. When that
-/// event never came (its process left without one, or the event was lost),
-/// the app stayed marked running and named in the menubar for the rest of
-/// the session.
-pub fn forget_dead_windows(state: &mut TaskbarState, alive: impl Fn(u32) -> bool) -> u64 {
-    let mut lost = 0u64;
-    super::dock_rule::forget_dead_full_screen(state, &alive);
-    while let Some(w) = state.windows.iter().find(|w| !alive(w.pid)).copied() {
-        if let Some(index) = track_window_closed(state, w.pid, w.window_id) {
-            lost |= 1u64.checked_shl(index as u32).unwrap_or(0);
-        }
-    }
-    lost
+/// The app of `pid`'s window `window_id`, when the shell saw it open. A
+/// focus notice for a window the shell tracks is named from here, not by
+/// asking the service registry for each launcher app's instance names in
+/// turn (up to 85 lookups on every click that moves the focus).
+pub fn app_of_window(state: &TaskbarState, pid: u32, window_id: u32) -> Option<usize> {
+    let w = state.windows.iter().find(|w| w.window_id == window_id && w.pid == pid)?;
+    Some(w.app as usize)
 }
 
 /// Whether any window of app `index` is still open.

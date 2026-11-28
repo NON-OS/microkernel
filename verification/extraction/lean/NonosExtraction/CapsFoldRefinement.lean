@@ -81,6 +81,14 @@ def ofIdx : Nat → Option Cap
   | 33 => some .LocalSign
   | 34 => some .StreamImport
   | 35 => some .DeviceSecret
+  | 36 => some .InputConsumer
+  | 37 => some .CameraCapture
+  | 38 => some .MicrophoneCapture
+  | 39 => some .ScreenCapture
+  | 40 => some .UserFiles
+  | 41 => some .AcpiOwner
+  | 42 => some .PolicyPush
+  | 43 => some .PowerControl
   | _ => none
 
 theorem ofIdx_idx (c : Cap) : ofIdx (idx c) = some c := by

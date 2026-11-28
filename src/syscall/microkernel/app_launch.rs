@@ -16,14 +16,26 @@
 
 //! `MkAppLaunch`: start the program a distribution package installed.
 
-use crate::syscall::microkernel::errnos::{ERRNO_BUSY, ERRNO_INVAL};
+use crate::services::registry::{caller_group, caller_owns, serves::LISTINGS};
+use crate::syscall::microkernel::errnos::{ERRNO_BUSY, ERRNO_INVAL, ERRNO_PERM};
+use crate::userspace::capsule_linux::note_launch;
 
 use super::app_install::id;
 
-/// `MkAppLaunch(listing_ptr, listing_len)`. Queues the run for init; whether
-/// the program may start is the exec gate's answer, which checks the trailer
-/// the machine minted when it installed the package.
-pub fn sys_app_launch(listing_ptr: u64, listing_len: u64) -> i64 {
+#[path = "app_launch_rule.rs"]
+mod rule;
+use rule::{admit_launch, Launch};
+#[path = "app_launch_take.rs"]
+mod take;
+#[path = "app_launch_word.rs"]
+mod word;
+
+/// `MkAppLaunch(listing_ptr, listing_len, word_ptr, word_len)`. Queues the
+/// run for init; whether the program may start is the exec gate's answer,
+/// which checks the trailer the machine minted when it installed the
+/// package. EPERM for a capsule SERVES lists asking for a listing not its
+/// own (app_launch_rule.rs); EINVAL for a word it may not give (take.rs).
+pub fn sys_app_launch(listing_ptr: u64, listing_len: u64, word_ptr: u64, word_len: u64) -> i64 {
     let listing = match id(listing_ptr, listing_len) {
         Ok(Some(s)) => s,
         Ok(None) => return ERRNO_INVAL,
@@ -34,11 +46,37 @@ pub fn sys_app_launch(listing_ptr: u64, listing_len: u64) -> i64 {
     else {
         return ERRNO_INVAL;
     };
-    if crate::userspace::capsule_linux::run_busy() {
+    let free = crate::syscall::caps::current_caps_or_default().can_app_install()
+        || caller_owns("desktop_shell");
+    let admitted = admit_launch(free, caller_owns, &listing, LISTINGS);
+    if admitted == Launch::Refused {
+        return ERRNO_PERM;
+    }
+    let word = match take::taken(free, &listing, word_ptr, word_len) {
+        Ok(word) => word,
+        Err(e) => return e,
+    };
+    if crate::userspace::capsule_linux::run_busy() || crate::userspace::init::run_waiting() {
         return ERRNO_BUSY;
     }
-    match crate::userspace::init::request_run(name) {
+    // Noted before it is queued, so init cannot start it unnoted.
+    note_launch(if free { None } else { caller_group() }, &name, word.as_deref());
+    // A served launch starts its SERVES-paired core. When that core's image
+    // is not placed in this session, init installs the paired listing first,
+    // in its release's box, and the launch is answered busy until the core is
+    // placed and its run queued; the window asks again on a busy answer. The
+    // install is init's own (request_served_run), for this one listing
+    // admit_launch just paired, so the window never holds AppInstall. A free
+    // launch runs what is already placed, as before.
+    let queued = match admitted {
+        Launch::Served => crate::userspace::init::request_served_run(listing, name),
+        _ => crate::userspace::init::request_run(name),
+    };
+    match queued {
         true => 0,
-        false => ERRNO_BUSY,
+        false => {
+            note_launch(None, "", None);
+            ERRNO_BUSY
+        }
     }
 }

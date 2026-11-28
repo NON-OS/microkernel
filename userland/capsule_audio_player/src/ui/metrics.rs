@@ -16,8 +16,9 @@
 
 //! The section-08 type scale and the space and radius ramps, in logical
 //! pixels: `metrics()` reads each once at the display scale. Every size here
-//! already clears the 17 px readable floor the toolkit clamps draw and measure
-//! to, so a run measured at one of these sizes is the run that gets painted.
+//! already clears the readable floor the toolkit clamps draw and measure to
+//! (`ttf::MIN_UI_PX`, 14), so a run measured at one of these sizes is the run
+//! that gets painted.
 
 use nonos_toolkit::design::scale::scale;
 

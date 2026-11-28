@@ -26,7 +26,7 @@ pub mod gateway;
 #[allow(clippy::new_without_default)]
 #[path = "../../capsule_net_nym/src/state/replay.rs"]
 pub mod replay;
-#[path = "../../capsule_net_nym/src/state/session.rs"]
+#[path = "../../capsule_net_nym/src/state/session/mod.rs"]
 pub mod session;
 
 /// The session table, file by file, so a proof can hold a table of its own
@@ -39,3 +39,13 @@ pub mod table;
 
 pub use gateway::{Gateway, Transport};
 pub use session::Session;
+
+/// The client identity and the gateway key, the two secrets net.nym keeps for
+/// the life of the boot, so a proof can watch their wipes.
+#[path = "../../capsule_net_nym/src/state/identity.rs"]
+pub mod identity;
+#[path = "../../capsule_net_nym/src/state/key_slot.rs"]
+pub mod key_slot;
+#[path = "../../capsule_net_nym/src/state/shared_key.rs"]
+pub mod shared_key;
+pub use shared_key::keep_gateway_key_for;

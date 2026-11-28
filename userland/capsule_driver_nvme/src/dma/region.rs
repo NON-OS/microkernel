@@ -18,6 +18,16 @@ use nonos_libc::{mk_dma_map, mk_dma_unmap, DmaMapOut};
 
 use crate::error::{NvmeError, NvmeResult};
 
+/// The page every grant must start on: queues, PRP entries and host memory
+/// buffer descriptors all name whole 4 KiB pages.
+const PAGE_MASK: u64 = 0xfff;
+
+/// Memory the controller may be given. Dropping a region unmaps nothing:
+/// memory the controller may have seen goes back only with the device's
+/// release, which turns bus mastering off before it drains the grants, so
+/// no frame is freed while the device can still write it (C2). A failed
+/// disable, a command never answered, or a drop order cannot change that.
+/// `unmap` gives back memory the controller never took.
 pub struct DmaRegion {
     grant_id: u64,
     user_va: u64,
@@ -31,6 +41,13 @@ impl DmaRegion {
         if r < 0 {
             return Err(NvmeError::BrokerCallFailed);
         }
+        // A short grant would let the controller write past what is ours; a
+        // misaligned one would be named by addresses it does not start at.
+        // Neither has been handed to the controller, so it goes back now.
+        if out.length < length || (out.user_va | out.device_addr) & PAGE_MASK != 0 {
+            let _ = mk_dma_unmap(out.grant_id);
+            return Err(NvmeError::DmaGrantShort);
+        }
         Ok(Self { grant_id: out.grant_id, user_va: out.user_va, device_addr: out.device_addr })
     }
 
@@ -41,10 +58,10 @@ impl DmaRegion {
     pub const fn device_addr(&self) -> u64 {
         self.device_addr
     }
-}
 
-impl Drop for DmaRegion {
-    fn drop(&mut self) {
+    /// Unmap now. Only for memory whose address no command has carried, or
+    /// that the controller refused.
+    pub fn unmap(self) {
         let _ = mk_dma_unmap(self.grant_id);
     }
 }

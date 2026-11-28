@@ -55,7 +55,9 @@ fn syscalls() -> Option<u64> {
 /// did meanwhile.
 pub fn spin() {
     let Some(before) = syscalls() else {
-        note(b"[ATTACK-NOTE] fault-containment: MkProcStat gave no header, the loop was not tried\n");
+        note(
+            b"[ATTACK-NOTE] fault-containment: MkProcStat gave no header, the loop was not tried\n",
+        );
         return;
     };
     let start = mk_uptime_ms();
@@ -64,7 +66,7 @@ pub fn spin() {
     let mut n: u32 = 0;
     loop {
         n = core::hint::black_box(n.wrapping_add(1));
-        if n % CHECK_EVERY == 0 {
+        if n.is_multiple_of(CHECK_EVERY) {
             mine += 1;
             if mk_uptime_ms() - start >= SPIN_MS {
                 break;
@@ -93,12 +95,7 @@ pub fn fault() -> ! {
     // SAFETY: the write is the attack. It faults, and the kernel ends this
     // capsule before the instruction completes.
     unsafe {
-        core::arch::asm!(
-            "mov qword ptr [{at}], {v}",
-            at = in(reg) NOWHERE,
-            v = in(reg) 0x4E4F_4E4F_5345_4743u64,
-            options(nostack),
-        );
+        core::ptr::write_volatile(NOWHERE as *mut u64, 0x4E4F_4E4F_5345_4743u64);
     }
     verdict(b"fault-containment", b"a write to the null page", 0);
     mk_exit(1)

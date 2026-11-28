@@ -34,6 +34,8 @@ mod pinned_coder;
 mod pinned_qwen25;
 mod pinned_qwen25_big;
 mod pinned_qwen3;
+mod pinned_qwen35;
+mod pinned_vl;
 mod read;
 mod size;
 mod stat;
@@ -42,6 +44,7 @@ mod verified;
 
 pub use direct::read_into;
 pub use held::held;
+pub use name::owns;
 pub use open::open;
 pub use read::read;
 pub use size::size_of as ensure;

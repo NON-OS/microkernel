@@ -1,13 +1,13 @@
 # NONOS userland: capsule_driver_ax88179
 # eK@nonos.systems
 #
-# ASIX AX88179 / AX88178A USB Gigabit Ethernet capsule. It sits above
+# ASIX AX88179 and AX88178A USB 3.0 gigabit Ethernet capsule. It sits above
 # driver.xhci0 through nonos_usbnet and serves Ethernet frames to net.core
 # over NNET. It has no controller, MMIO, IRQ or DMA authority.
 
 [package]
 name = "nonos_capsule_driver_ax88179"
-version = "0.3.0"
+version = "0.1.0"
 edition = "2021"
 publish = false
 license = "AGPL-3.0"

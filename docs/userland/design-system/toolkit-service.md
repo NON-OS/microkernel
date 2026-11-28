@@ -1,6 +1,6 @@
 # Toolkit service
 
-The `toolkit` [capsule](../../overview/glossary.md#capsule): a small service, no longer started at boot, which answers a health check and keeps one animation clock. It draws nothing and carries no theme. Apps draw with the toolkit library linked into each of them, not with this service.
+The `toolkit` [capsule](../../overview/glossary-boot-root-record.md#capsule): a small service, no longer started at boot, which answers a health check and keeps one animation clock. It draws nothing and carries no theme. Apps draw with the toolkit library linked into each of them, not with this service.
 
 ## Library and service
 

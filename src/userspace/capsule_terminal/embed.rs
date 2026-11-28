@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-terminal")]
-pub(crate) const TERMINAL_ELF: &[u8] =
-    include_bytes!(concat!(
+pub(crate) const TERMINAL_ELF: &[u8] = include_bytes!(concat!(
     "../../../userland/capsule_terminal/target/",
     env!("NONOS_USER_TARGET"),
     "/release/terminal"
@@ -24,15 +23,25 @@ pub(crate) const TERMINAL_ELF: &[u8] =
 
 #[cfg(feature = "nonos-capsule-terminal")]
 pub(crate) const TERMINAL_NONOS_ID_CERT_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/terminal.nonos_id_cert.bin");
+    crate::baked_trust!("capsules/terminal.nonos_id_cert.bin");
 
 #[cfg(feature = "nonos-capsule-terminal")]
 pub(crate) const TERMINAL_MANIFEST_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/terminal.manifest.bin");
+    crate::baked_trust!("capsules/terminal.manifest.bin");
 
 #[cfg(feature = "nonos-capsule-terminal")]
 pub(crate) const TERMINAL_ATTESTATION_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/terminal.zk_trailer.bin");
+    crate::baked_trust!("capsules/terminal.zk_trailer.bin");
+
+// A capsule built in with an empty file never compiles (B-02).
+#[cfg(feature = "nonos-capsule-terminal")]
+const _: () = assert!(
+    !TERMINAL_ELF.is_empty()
+        && !TERMINAL_NONOS_ID_CERT_BYTES.is_empty()
+        && !TERMINAL_MANIFEST_BYTES.is_empty()
+        && !TERMINAL_ATTESTATION_BYTES.is_empty(),
+    "capsule_terminal built in with an empty image"
+);
 
 #[cfg(not(feature = "nonos-capsule-terminal"))]
 pub(crate) const TERMINAL_ELF: &[u8] = &[];

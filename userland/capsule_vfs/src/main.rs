@@ -21,22 +21,26 @@ extern crate alloc;
 
 mod blk;
 mod protocol;
+mod ram;
 mod server;
 mod store;
 
 use nonos_libc::{heap_init_sized, mk_exit};
+use store::budget_size::{for_ram, DATA_BYTES_MAX, HEAP_BESIDE};
 
-/// The whole store is loaded into this heap, up to MAX_TOTAL_BYTES (96 MiB),
-/// with room beside it for a replaced file's new bytes and the buffers the
-/// server works in: 3.2 times the store, rounded up. The kernel backs a page
-/// only when it is first touched, so the size reserves address space, not
-/// RAM a small store never uses.
-const VFS_HEAP: usize = 320 * 1024 * 1024;
-
+/// # Safety
+/// The kernel enters here once, on the capsule's own fresh stack.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
-    if heap_init_sized(VFS_HEAP).is_err() {
+    /*
+     * The heap holds the clients' budget, sized to the machine, and the
+     * staged packages and the server beside it. MkMmap backs every page it
+     * maps, so only the floor is bound before vfs serves; the rest of the
+     * budget is grown to between requests (server/grow.rs).
+     */
+    let wanted = ram::total().map_or(DATA_BYTES_MAX, for_ram);
+    if heap_init_sized(DATA_BYTES_MAX + HEAP_BESIDE).is_err() {
         mk_exit(1);
     }
-    server::run();
+    server::run(wanted);
 }

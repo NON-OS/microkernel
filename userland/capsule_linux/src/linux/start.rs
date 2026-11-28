@@ -18,53 +18,44 @@
 
 use nonos_libc::{mk_exit, mk_foreign_spawn};
 
+use super::guest::Guest;
 pub(super) use super::say::say;
 use super::serve::serve;
 use super::source::source;
 use super::start_guest::start;
 pub(super) use super::start_say::routine;
-use super::{file::family::choose, guest::Guest};
 
 pub fn run() -> ! {
+    super::start_say::clock::begin();
     super::heap::init();
     routine(b"[LINUX] personality up\n");
-    if let Some((name, pin)) = super::request::install_request() {
-        say(b"[LINUX] installing\n");
-        // A USB boot loads the store from the stick a minute or more after the
-        // desktop is up: an install asked for before then waits for it rather
-        // than reading a store that is not there yet.
-        let _ = super::settle::wait_settled();
-        let pkg = choose(&name);
-        super::file::allow_shared_writes();
-        // The exit code names the reason, which the store shows.
-        let done = super::install::install(pkg, &pin);
-        say(if done.is_ok() { b"[LINUX] installed\n" } else { b"[LINUX] install failed\n" });
-        mk_exit(done.map_or_else(|why| why.code(), |()| 0))
+    if let Some(asked) = super::request_install::install_request() {
+        super::start_install::install(asked)
     }
     if let Some(name) = super::request::uninstall_request() {
-        say(b"[LINUX] uninstalling\n");
-        let pkg = choose(&name);
-        super::file::allow_shared_writes();
-        // The exit code names the reason, which the store shows.
-        let done = super::install::uninstall(pkg);
-        say(if done.is_ok() { b"[LINUX] uninstalled\n" } else { b"[LINUX] uninstall failed\n" });
-        mk_exit(done.map_or_else(|why| why.code(), |()| 0))
+        super::start_install::uninstall(&name)
     }
     /* source() has said why when it starts nothing. */
-    let Some(launch) = source() else { mk_exit(1) };
-    let pid = mk_foreign_spawn(b"linux");
-    if pid < 0 {
-        say(b"[LINUX] no guest, errno ");
-        let e = (-pid) as u32;
-        let digits = [b'0' + (e / 10 % 10) as u8, b'0' + (e % 10) as u8, b'\n'];
-        say(&digits);
-        mk_exit(1)
-    }
-    super::call::mark_start();
+    let Some(launch) = source() else { super::start_stop::stop("no program to run", 1) };
     if !super::file::prepare_private() {
         say(b"[LINUX] no private directories, not starting\n");
-        mk_exit(1)
+        super::start_stop::stop("no private folders", 1)
     }
+    // The role first: a program that belongs in the network role starts
+    // again there before anything here runs for it (run_net::early).
+    super::run_net::early(&launch);
+    // GTK's tools run before the program's guest exists: one made beside it
+    // joins its seal family and starts it, and the seal then refuses the
+    // program's note (seal_note.rs), so the run would not be kept.
+    super::start_say::clock::prep(|| super::gtk_prep::prepare(&launch.bytes));
+    // Before the guest exists, so the shell has the run's tile by the time
+    // the guest's first window opens (window_tile.rs).
+    super::window_tile::name_to_shell();
+    let pid = mk_foreign_spawn(b"linux");
+    if pid < 0 {
+        super::start_stop::no_guest(pid)
+    }
+    super::call::mark_start();
     let mut guest = Guest::new(pid as u32);
     guest.links = alloc::rc::Rc::new(super::guest::Links::load());
     let code = match start(&mut guest, launch) {
@@ -75,7 +66,7 @@ pub fn run() -> ! {
         Err(step) => {
             super::file::clear_private();
             say(step);
-            mk_exit(2)
+            super::start_stop::stop(super::start_stop::why(step), 2)
         }
     };
     super::file::clear_private();

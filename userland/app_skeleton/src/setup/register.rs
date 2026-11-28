@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use crate::discover::lookup_service;
 use nonos_libc::{
     mk_surface_register, mk_surface_share, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
 };
@@ -24,7 +25,7 @@ pub(super) fn register_and_share(
     height: u32,
     stride: u32,
     byte_len: u64,
-) -> Result<u64, &'static str> {
+) -> Result<(u64, u64), &'static str> {
     let desc = SurfaceDescriptor {
         width,
         height,
@@ -33,14 +34,18 @@ pub(super) fn register_and_share(
         byte_len,
         base_va: backing_va,
         flags: 0,
+        owner_pid: 0,
+        writable: 0,
     };
     let sid = mk_surface_register(&desc);
     if sid < 0 {
         return Err("surface register rejected");
     }
-    let handle = mk_surface_share(sid as u64);
+    // Only the compositor maps it, read-only.
+    let compositor = lookup_service(b"compositor").ok_or("compositor not announced")?;
+    let handle = mk_surface_share(sid as u64, compositor.pid, 0);
     if handle <= 0 {
         return Err("surface share rejected");
     }
-    Ok(handle as u64)
+    Ok((sid as u64, handle as u64))
 }

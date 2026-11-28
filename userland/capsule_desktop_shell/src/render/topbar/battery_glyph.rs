@@ -23,7 +23,7 @@ use crate::state::Context;
 
 pub(super) fn battery_glyph(ctx: &Context, x: u32, y: u32, pct: Option<u32>) {
     let s = scale();
-    let t = (3 * s + 1) / 2;
+    let t = (3 * s).div_ceil(2);
     let mut fb = surface(ctx);
     let shell = ctx.palette.text_dim;
 

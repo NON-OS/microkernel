@@ -16,10 +16,6 @@
 
 mod append;
 mod chain;
-mod prose;
-mod runtime_text;
-mod tile_text;
-
 mod display_surface;
 mod licenses_banner;
 mod licenses_cols;
@@ -33,10 +29,15 @@ mod proofs_network;
 mod proofs_route;
 mod proofs_session;
 mod proofs_verdict;
+mod prose;
+mod runtime_text;
 mod system_build;
+mod system_devices;
+mod system_power;
 mod system_runtime;
 mod system_space;
 mod system_uptime;
+mod tile_text;
 mod trust_caps;
 mod trust_caps_list;
 mod trust_chain;
@@ -45,6 +46,7 @@ mod trust_pills;
 mod verify_boot;
 mod verify_boot_body;
 mod verify_census;
+mod verify_dma_evidence;
 mod verify_doc;
 mod verify_doc_body;
 mod verify_doc_cover;
@@ -58,6 +60,7 @@ mod verify_mark;
 mod verify_open;
 mod verify_row;
 mod verify_spawn;
+mod verify_spawn_firmware;
 mod verify_spawn_row;
 
 pub mod display;

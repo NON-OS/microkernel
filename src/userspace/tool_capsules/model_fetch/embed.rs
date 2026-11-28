@@ -28,16 +28,21 @@ pub(super) const ELF: &[u8] = include_bytes!(concat!(
 ));
 
 #[cfg(feature = "nonos-capsule-model-fetch")]
-pub(super) const CERT: &[u8] =
-    include_bytes!("../../../../nonos-data/trust/capsules/model-fetch.nonos_id_cert.bin");
+pub(super) const CERT: &[u8] = crate::baked_trust!("capsules/model-fetch.nonos_id_cert.bin");
 
 #[cfg(feature = "nonos-capsule-model-fetch")]
-pub(super) const MANIFEST: &[u8] =
-    include_bytes!("../../../../nonos-data/trust/capsules/model-fetch.manifest.bin");
+pub(in super::super) const MANIFEST: &[u8] =
+    crate::baked_trust!("capsules/model-fetch.manifest.bin");
 
 #[cfg(feature = "nonos-capsule-model-fetch")]
-pub(super) const ATTESTATION: &[u8] =
-    include_bytes!("../../../../nonos-data/trust/capsules/model-fetch.zk_trailer.bin");
+pub(super) const ATTESTATION: &[u8] = crate::baked_trust!("capsules/model-fetch.zk_trailer.bin");
+
+// A capsule built in with an empty file never compiles (B-02).
+#[cfg(feature = "nonos-capsule-model-fetch")]
+const _: () = assert!(
+    !ELF.is_empty() && !CERT.is_empty() && !MANIFEST.is_empty() && !ATTESTATION.is_empty(),
+    "model_fetch built in with an empty image"
+);
 
 #[cfg(not(feature = "nonos-capsule-model-fetch"))]
 pub(super) const ELF: &[u8] = &[];
@@ -46,7 +51,7 @@ pub(super) const ELF: &[u8] = &[];
 pub(super) const CERT: &[u8] = &[];
 
 #[cfg(not(feature = "nonos-capsule-model-fetch"))]
-pub(super) const MANIFEST: &[u8] = &[];
+pub(in super::super) const MANIFEST: &[u8] = &[];
 
 #[cfg(not(feature = "nonos-capsule-model-fetch"))]
 pub(super) const ATTESTATION: &[u8] = &[];

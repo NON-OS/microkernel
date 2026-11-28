@@ -38,7 +38,7 @@ pub fn sanitize_process_memory(pid: u64) {
     crate::log::info!("[SANITIZE] Sanitizing memory for process {}", pid);
 
     // The ranges below are user virtual addresses in the target process, which
-    // is not the address space this runs in. They are resolved in the owner's
+    // is not the address space this runs in. They are resolved in the project's
     // address space and wiped through the directmap; dereferencing them here
     // would fault, or hit the caller's own pages at the same addresses.
     let Some(asid) = crate::memory::paging::manager::lookup_asid_for_process(pid as u32) else {
@@ -72,6 +72,13 @@ pub fn zerostate_shutdown_wipe() {
         sanitize_process_memory(process.pid as u64);
     }
 
+    // A process's VMAs need not name every page it maps: its image's data,
+    // an arena or a stack can lie outside them. Its page tables name them
+    // all, so every live address space is walked and scrubbed as well.
+    if crate::memory::paging::manager::scrub_every_user_space().is_none() {
+        crate::sys::serial::print(b"[ZS] user frames not scrubbed: the paging lock is held\n");
+    }
+
     // Kernel stacks hold what the kernel did for each process: bytes copied
     // in from user space, key material a syscall touched. They come from the
     // page allocator, so neither the heap erase nor the process wipe reaches
@@ -82,6 +89,10 @@ pub fn zerostate_shutdown_wipe() {
     // and would go with the erase below, but clearing it structurally also
     // drops what the caches hold outside the heap.
     crate::fs::clear_caches();
+
+    // The host and domain names the person typed live in statics, which the
+    // heap erase below never reaches.
+    crate::sys::policy::hostname_wipe();
 
     // The key vault walks a map that lives in the heap, so it has to run while
     // the heap is still readable.
@@ -104,8 +115,8 @@ pub fn zerostate_shutdown_wipe() {
     // claims the heap first and init returns early once it is initialized. The
     // wipe was erasing an unmapped range while every heap-resident secret, IPC
     // payloads and loader scratch among them, stayed in DRAM.
-    if let Some((heap_start, heap_size)) = crate::memory::heap::get_allocator().extent() {
-        dod_5220_erase(heap_start, heap_size);
+    for (start, size) in crate::memory::heap::get_allocator().extents().into_iter().flatten() {
+        dod_5220_erase(start, size);
     }
 }
 
@@ -125,7 +136,7 @@ pub fn init() -> Result<(), &'static str> {
 
     crate::log::info!("[SECURITY] Initializing memory sanitization...");
 
-    init_stack_canary();
+    init_stack_canary()?;
 
     SANITIZATION_LEVEL.store(SanitizationLevel::Standard as u64, Ordering::SeqCst);
 

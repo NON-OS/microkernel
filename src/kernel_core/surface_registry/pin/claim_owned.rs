@@ -16,11 +16,10 @@
 
 use alloc::vec::Vec;
 
-use crate::kernel_core::surface_registry::attach_map::snapshot::{has_foreign_holder, records_of};
+use crate::kernel_core::surface_registry::attach_map::snapshot::has_foreign_holder;
 use crate::kernel_core::surface_registry::table::SLOTS;
 use crate::kernel_core::surface_registry::types::{encode_handle, SurfaceHandle};
 
-use super::frames_of::frames_of;
 use super::unmap_rule::{on_unmap, OnUnmap};
 use super::window::Window;
 
@@ -30,9 +29,12 @@ use super::window::Window;
  * frees its slot. A fully unmapped window that another process still has
  * attached becomes an orphan the registry frees later, slot and frames. A
  * partly unmapped attached window stays live and keeps the unmapped frames
- * allocated. Caller holds the gate, so no attach runs meanwhile.
+ * allocated, unless it is a guest's pin, which becomes an orphan then too
+ * (unmap_rule.rs): a guest owns no surface but its pins. Caller holds the
+ * gate, so no attach runs meanwhile.
  */
 pub(super) fn claim_owned(pid: u32, addr: u64, end: u64, out: &mut Vec<Window>) {
+    let pin = crate::process::foreign::is_foreign(pid);
     let mut hits: Vec<(usize, SurfaceHandle, bool)> = Vec::new();
     for (idx, entry) in SLOTS.lock().iter().enumerate() {
         let Some(slot) = entry.as_ref() else { continue };
@@ -51,7 +53,7 @@ pub(super) fn claim_owned(pid: u32, addr: u64, end: u64, out: &mut Vec<Window>) 
             continue;
         }
         let base = slot.owner_base_va;
-        match on_unmap(attached, whole) {
+        match on_unmap(attached, whole, pin) {
             OnUnmap::Free => {
                 slot.frames = Vec::new();
                 drop(slots);
@@ -59,22 +61,15 @@ pub(super) fn claim_owned(pid: u32, addr: u64, end: u64, out: &mut Vec<Window>) 
             }
             OnUnmap::Detach => slot.frames = Vec::new(),
             OnUnmap::Orphan => {
-                let mut w = Window::held(base, core::mem::take(&mut slot.frames));
+                let frames = core::mem::take(&mut slot.frames);
+                drop(slots);
+                // Seen by every holder's release and exit from now.
+                super::orphan_settle::publish(pid, handle, frames.clone());
+                let mut w = Window::held(base, frames);
                 w.orphan = Some((pid, handle));
                 out.push(w);
             }
             OnUnmap::Keep => out.push(Window::held(base, slot.frames.clone())),
-        }
-    }
-}
-
-/* Windows `pid` attached from other owners that overlap [addr, end). */
-pub(super) fn foreign_windows(pid: u32, addr: u64, end: u64, out: &mut Vec<Window>) {
-    for (handle, base) in records_of(pid) {
-        let Some((owner, frames)) = frames_of(handle) else { continue };
-        let win_end = base.saturating_add(frames.len() as u64 * 4096);
-        if owner != pid && base < end && addr < win_end {
-            out.push(Window::held(base, frames));
         }
     }
 }

@@ -15,22 +15,26 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub mod about;
+// Shared with nsh: these live in nonos_shell and run there as here.
+pub use nonos_shell::builtin::{b64, echo, hash, hex, printf, rand, seq};
+pub mod attest;
+pub mod audit;
 pub mod bench;
 pub mod cap_names;
 pub mod capsules;
 pub mod clear;
 pub mod direct_gate;
 pub mod display;
-pub mod echo;
 pub mod exit_check;
 pub mod fs;
 pub mod git;
 pub mod help;
 mod help_layout;
 pub mod help_one;
-mod help_pages;
+pub mod help_pages;
 mod help_tools;
 mod help_unknown;
+mod help_usage;
 pub mod history_cmd;
 pub mod jobs;
 pub mod log;
@@ -48,9 +52,9 @@ pub mod receipt;
 pub mod service;
 pub mod theme;
 pub mod tool;
-mod tool_list;
 mod tool_busy;
-mod tool_refused;
+mod tool_list;
+pub(crate) mod tool_refused;
 pub mod version;
 pub mod which;
 pub mod whoami;

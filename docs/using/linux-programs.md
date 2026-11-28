@@ -19,12 +19,12 @@ Not tested in this release.
 
 All but `linux sqlite3` come from the tour the image carries at `/usr/share/nonos/tour/README` in the Linux tree, which lists a few more, such as `linux zstd -b1`.
 
-- A bare name is looked for along the guest's PATH; a name with a slash is a path in the Linux tree. `linux` alone prints `usage: linux <program> [arguments]`.
-- The program's output appears in the Terminal and the keyboard is its input. `Ctrl+C` interrupts it.
+- A bare name is looked for along the guest's PATH; a name with a slash is a path in the Linux tree. `linux` alone prints `usage: linux [--box strict|offline|learn|allow:<folder|net:host:port>,...] <program> [arguments]`. To run a program in a sealed box and get a report of what it tried, see [Run a program in a box](linux-box.md).
+- The program's output appears in the Terminal and the keyboard is its input. `Ctrl+C` sends it SIGINT, which a program may catch or ignore, as on Linux. Pressed three times within 2 seconds, it ends the program with SIGKILL, which no program can catch; after the second press the Terminal says `linux: press Ctrl+C once more within 2 seconds to end the program`. A program ended this way exits with status 137.
 - One Linux program runs at a time. A second one is refused with `linux: a Linux program is already running in a terminal; one runs at a time, so end it (Ctrl-C) first`.
 - A name nothing holds is answered with `command not found`, and the line says where it looked.
 
-The program runs under the [Linux personality](../overview/glossary.md#linux-personality), the [capsule](../overview/glossary.md#capsule) `capsule_linux`, which answers every Linux system call the program makes. The kernel itself knows nothing of Linux.
+The program runs under the [Linux personality](../overview/glossary-linux-personality.md#linux-personality), the [capsule](../overview/glossary-boot-root-record.md#capsule) `capsule_linux`, which answers every Linux system call the program makes. The kernel itself knows nothing of Linux.
 
 ```mermaid
 sequenceDiagram
@@ -40,6 +40,13 @@ sequenceDiagram
 ```
 
 The Terminal asks the kernel to start `capsule_linux` in the terminal role. Before any page of a program from the store runs, the personality checks that it carries a proof that verifies. The store programs below are signed under the Linux userland publisher and enrolled like any capsule. The built-in BusyBox is part of the personality's own image, measured when the personality was admitted.
+
+
+## Programs with a window
+
+A program whose box grants `WAYLAND` opens its own window on the NØNOS desktop. The personality carries a Wayland bridge: the program speaks the Wayland protocol to it, and the bridge hands the drawing to the compositor and the window manager, so the window has a title bar, moves, resizes and closes like any other. The box decides what else the program reaches. KeePassXC, for example, has a window and a home folder and no network.
+
+Seven programs in the catalogue are listed with a window: swayimg, Telegram Desktop, KeePassXC, foot, mpv, zathura and DarkFi's chat app. For Telegram the evidence shows its welcome screen and no more. [What is new in 0.9.3](../release/0.9.3-what-is-new.md) lists the boots that show each one.
 
 ## What is installed
 
@@ -81,7 +88,7 @@ John the Ripper's incremental-mode charset files are not shipped, so `john --inc
 
 - The Linux tree is read-only to a program, and a write to it is answered with `read-only file system`.
 - Each run gets its own `/tmp`, `/dev/shm`, `/home`, `/root`, `/run` and `/var/tmp`. They are made when the program starts and removed when it ends.
-- Those directories hold at most 16 MiB and 128 names together. Past either, a write fails with ENOSPC.
+- Those directories hold at most 16 MiB and 1536 names together. Past either, a write fails with ENOSPC.
 
 So a file a program writes is gone when it exits. Move data between NONOS and a program with the Terminal's redirects:
 
@@ -100,7 +107,7 @@ See [Files](files.md) for the NONOS side.
 
 ## Network
 
-A program started with `linux` has no internet. The kernel starts the personality for the Terminal in the role `app.linux.term`, which asks for no optional [capability](../overview/glossary.md#capability), so the network services refuse it. `wget`, or an HTTP request from `python3`, to an internet host fails.
+A program started with `linux` has no internet. The kernel starts the personality for the Terminal in the role `app.linux.term`, which asks for no optional [capability](../overview/glossary-boot-root-record.md#capability), so the network services refuse it. `wget`, or an HTTP request from `python3`, to an internet host fails.
 
 Inside the program's own family, sockets work: it may bind and listen on 127.0.0.0/8 and use Unix sockets. A bind or listen anywhere else is EACCES, a datagram leaving the family is ENETUNREACH, and a raw socket is EPERM.
 
@@ -132,6 +139,7 @@ The source behind the facts above, at the commit in the footer.
 - Run a program
   - The tour's commands, `zstd` among them: `userland/linux_userland/tour/README:5-16`.
   - PATH lookup and the usage line: `requested` in `userland/capsule_linux/src/linux/terminal.rs:52-65`.
+  - Ctrl+C three times: `Presses` in `userland/capsule_linux/src/linux/console/intr_press.rs`, sent by `settle_tty_interrupt` in `userland/capsule_linux/src/linux/serve/family_tty.rs`.
   - Store programs signed under the Linux userland publisher: `LINUX_USERLAND_CAPSULE` in `userland/linux_userland/Userland.mk:104-107`.
 - What is installed
   - The store's Linux programs: `linux` in `tools/nix/store.json:100`.
@@ -143,7 +151,7 @@ The source behind the facts above, at the commit in the footer.
 - Files: what a program sees, and how to share them
   - The tree is read-only: `writable` in `userland/capsule_linux/src/linux/file/root.rs:59-65`.
   - The private directories: `PRIVATE` in `userland/capsule_linux/src/linux/file/private/names.rs:28`.
-  - 16 MiB and 128 names: `PRIVATE` and `PRIVATE_NAMES` in `userland/capsule_linux/src/linux/file/system/declared/sizes.rs:68-69`.
+  - 16 MiB and 1536 names: `PRIVATE` and `PRIVATE_NAMES` in `userland/capsule_linux/src/linux/file/system/declared/sizes.rs:71-72`.
   - Input under 1 MiB: `read_input` in `userland/capsule_terminal/src/jobs/tool_redirect.rs:91-103`.
   - Output kept up to 1 MiB: `finish` in `userland/capsule_terminal/src/jobs/capture.rs:83-99`.
   - A pipe is refused: `admit` in `userland/capsule_terminal/src/command/dispatch/tool_admit.rs:32-43`.

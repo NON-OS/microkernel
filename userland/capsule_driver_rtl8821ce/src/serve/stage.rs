@@ -24,9 +24,10 @@ pub enum Stage {
     Ready = 0,
     /// The device could not be claimed or its registers mapped.
     NotClaimed = 1,
-    /// The power-on sequence never reached readiness.
-    PowerFailed = 2,
-    /// The register window read back dead after power-on.
+    // 2 (power failed) is not served: such a chip is given back and the
+    // driver leaves (`start::bring_up`), as is one dead at bring-up.
+    /// The card read back all ones while serving: it left the bus. The radio
+    /// is down from then on.
     DeadMmio = 3,
     /// The firmware download did not complete.
     FirmwareFailed = 4,

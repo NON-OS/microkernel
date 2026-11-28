@@ -24,21 +24,44 @@
 //!
 //! A charge comes from evaluating the battery's `_BST` and `_BIX`/`_BIF`
 //! methods, which read the embedded controller through an EmbeddedControl
-//! OperationRegion. That needs an AML interpreter, and the kernel does not
-//! have one: it scans AML for device declarations and constant packages and
-//! never executes it. So no percentage is ever returned today, and none is
-//! invented: a plausible fixed number is the one answer that cannot be
+//! OperationRegion. The kernel runs no AML; capsule_acpi does, and reports
+//! what it read through MkAcpiPower. While that report is fresh it is the
+//! answer; without one the kernel falls back to its own scan of the tables,
+//! which can say a battery is absent but never what it holds. No number is
+//! ever invented: a plausible fixed one is the one answer that cannot be
 //! checked and cannot be corrected.
+//!
+//! `form` 0 asks for that percentage. `form` 1 asks for the fresh report's
+//! whole word instead (`power_report`: charge, present, charging,
+//! discharging, AC), so the bar can say "Charging"; without a fresh report
+//! it answers as form 0 does. Any other form is EINVAL.
 
-use super::errnos::ERRNO_NOTSUP;
+use super::errnos::{ERRNO_INVAL, ERRNO_NODEV, ERRNO_NOTSUP};
 
-pub fn sys_battery_status() -> i64 {
-    #[cfg(target_arch = "x86_64")]
-    {
-        if crate::arch::x86_64::acpi::parser::with_data(|d| d.power_devices.battery) == Some(false)
-        {
-            return super::errnos::ERRNO_NODEV;
-        }
+/// MkBatteryStatus's forms.
+pub const FORM_PERCENT: u64 = 0;
+pub const FORM_STATE: u64 = 1;
+
+crate::arch::acpi_only! {
+    mod report;
+}
+crate::arch::acpi_only! {
+    else
+    #[path = "battery/report_absent.rs"]
+    mod report;
+}
+
+pub fn sys_battery_status(form: u64) -> i64 {
+    let fresh = match form {
+        FORM_PERCENT => report::answer(),
+        FORM_STATE => report::state(),
+        _ => return ERRNO_INVAL,
+    };
+    if let Some(answer) = fresh {
+        return answer;
+    }
+    if crate::arch::acpi_tables_declare_battery() == Some(false) {
+        return ERRNO_NODEV;
     }
     ERRNO_NOTSUP
 }

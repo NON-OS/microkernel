@@ -18,7 +18,7 @@ The `nonos_libc` wrapper of each call is named beside it
 ## Authority model
 
 Each call passes two checks. The syscall contract first asks the caller's
-capability token for the call's bit (`src/syscall/contract/cap_table/mk.rs`);
+capability token for the call's bit (`src/syscall/contract/cap_table/mk_device.rs`);
 a caller without it gets `EPERM` before any handler runs. The handler then
 checks device ownership: a call on a device must come from the pid that holds
 the device's claim and must name the claim's current epoch, and a call on a
@@ -30,14 +30,14 @@ grant must come from the pid that holds the grant.
 | `Driver` | `can_driver` | `MkDeviceClaim`, `MkDeviceRelease`, `MkPciConfigRead`, `MkPciConfigWrite` |
 | `Mmio` | `can_mmio` | `MkMmioMap`, `MkMmioUnmap` |
 | `Irq` | `can_irq` | `MkIrqBind`, `MkIrqUnbind`, `MkIrqAck`, `MkIrqPoll`, `MkIrqWait` |
-| `Dma` | `can_dma` | `MkDmaMap`, `MkDmaUnmap` |
+| `Dma` | `can_dma` | `MkDmaMap`, `MkDmaUnmap`; with `GraphicsSurfaceMap`, `MkDmaImportSurface`, `MkDmaUnimportSurface` |
 | `Pio` | `can_pio` | `MkPioGrant`, `MkPioRead`, `MkPioWrite`, `MkPioRelease` |
 
 Each gate also admits `Admin`
 (`src/capabilities/token/types/authority_broker.rs`, `authority_admin.rs`).
 The two PCI configuration handlers ask for `Driver` itself as well, so an
 `Admin` token without `Driver` is refused there with `EPERM`
-(`src/syscall/microkernel/pci.rs`).
+(`src/syscall/microkernel/pci/config.rs`).
 
 ## Device records
 
@@ -75,7 +75,7 @@ DeviceRecord                       Bar
  = 176 bytes
 ```
 
-- `bus_kind`: 1 PCI, 2 ACPI, 3 virtual (`device/bus.rs`).
+- `bus_kind`: 1 PCI, 2 ACPI, 3 virtual, 5 firmware: the boot framebuffer (`device/bus.rs`).
 - `bar_count` is the span of BAR slots in use, not a compacted count; the
   hardware BAR index is kept and an empty slot is zeroed.
 - `Bar.kind`: 0 none, 1 MMIO, 2 port I/O. `Bar.flags`: 1 prefetchable,
@@ -83,7 +83,13 @@ DeviceRecord                       Bar
   carries the DesignWare source clock in Hz.
 - `flags`: `DEVICE_FLAG_CLAIMED` (1) and `DEVICE_FLAG_DISABLED` (2) are
   defined (`device/flags.rs`); no path sets either, so a listed record never
-  reports a claim.
+  reports a claim. `DEVICE_FLAG_DMA_NONCOHERENT` (4) says the device's DMA
+  does not snoop the CPU's caches (no `dma-coherent` in the tree, for it or
+  its PCI host bridge). Its `MkDmaMap` COHERENT and WC grants come from the
+  uncached pool, which the kernel too maps Non-cacheable, and fail with
+  `-ENOMEM` when that pool is empty or absent. Its cacheable grants need
+  `mk_dma_sync_for_device` before the device reads and
+  `mk_dma_sync_for_cpu` after it writes.
 - A PCI record carries `irq_line` and `irq_pin` from configuration space and
   `irq_source = irq_line`. An ACPI-bus I2C-HID record gives several fields its
   own meaning (`src/hardware/broker/acpi_i2c/hid_record.rs`).
@@ -222,12 +228,45 @@ it is not (`src/hardware/broker/dma/map/`, `confine/map.rs`).
   from the display pool or high memory; `DMA_MAP_DMA32` (2) keeps the frames
   below 4 GiB (`ENOMEM` when there are none) and the device address too
   (`ERANGE` when it would not fit); `DMA_MAP_COHERENT` (4) maps uncached;
-  `DMA_MAP_WC` (8) maps write-combining. `DMA_MAP_HIGH` with `DMA_MAP_DMA32`, or
-  `DMA_MAP_COHERENT` with `DMA_MAP_WC`, is `ENOTSUP`, as is any unknown bit.
+  `DMA_MAP_WC` (8) maps write-combining; `DMA_MAP_TO_DEVICE` (0x10) lets a
+  confined device only read the grant and `DMA_MAP_FROM_DEVICE` (0x20) only
+  write it (read and write on a VT-d unit without CAP.ZLR). `DMA_MAP_HIGH` with
+  `DMA_MAP_DMA32`, `DMA_MAP_COHERENT` with `DMA_MAP_WC`, or the two directions
+  together, is `ENOTSUP`, as is any unknown bit.
 
 `MkDmaUnmap` takes the grant from the device first, then scrubs the frames and
 frees them; frames the device's domain will not give up are kept out of use
 (`src/hardware/broker/dma/teardown.rs`).
+
+## Surface imports (direct scanout)
+
+```text
+MkDmaImportSurface(device_id: u64, claim_epoch: u64, handle: u64,
+                   out: *mut DmaImportOut) -> 0                         MDIS 0x5349444D
+MkDmaUnimportSurface(import_id: u64) -> 0                               MDUS 0x5355444D
+
+DmaImportOut { u64 device_addr; u64 length; u64 import_id; }            // 24 bytes
+```
+
+`mk_dma_import_surface`, `mk_dma_unimport_surface`
+(`src/syscall/microkernel/dma/import.rs`, `src/hardware/broker/dma/import/`).
+A display driver lends its device a surface another capsule drew, so the
+plane scans it out with no copy. Both calls need `Dma` and
+`GraphicsSurfaceMap`.
+
+- The caller holds the device's claim at `claim_epoch` (`EPERM`, `ESTALE`)
+  and an IOMMU is in service and confines the device (`ENODEV`): there is no
+  physical-address fallback, whatever the boot posture.
+- The caller holds `handle` attached (`EPERM`): the surface's owner named it
+  a receiver, and the attach is what keeps the frames allocated.
+- The surface's frames are mapped read only into the device's domain at one
+  IOVA run, page 0 first, and written out of the CPU caches before the call
+  returns. Eight imports a holder at most (`ENOSPC`).
+- `MkDmaUnimportSurface` takes the run out of the domain and waits for the
+  IOTLB invalidation before it returns. The holder's release of the attach,
+  a device release or revoke, and the holder's exit do the same first.
+- An unmap the unit does not confirm leaves the frames quarantined: the
+  allocator never hands them out again (`src/memory/phys/quarantine.rs`).
 
 ## PCI configuration
 
@@ -243,10 +282,17 @@ to its width, inside the first 256 bytes, and returns the value
 (`src/hardware/broker/pci/read.rs`). A write is one 16-bit register and may
 change only the Command register's Memory Space (bit 1), Bus Master (bit 2) and
 Interrupt Disable (bit 10) bits, the MSI-X Message Control register's Function
-Mask and Enable bits, and the vendor bits `pci/quirk_bits.rs` names for audio
+Mask and Enable bits, and the vendor bits `pci/quirk_bits/` names for audio
 and network functions (`src/hardware/broker/pci/allowlist.rs`). Anything else
 is `EINVAL`. A value too wide to be a 16-bit register is refused by the
 dispatch arm with `EINVAL` rather than written with its top half dropped.
+
+A Command value holding only those three bits is ORed onto the register, so
+the plain call turns them on but never off. Bits 16 to 31 of `offset` carry a
+change mask instead (`mk_pci_config_update`): each named bit takes the value's
+setting, every other bit stays, and a value bit outside the mask is `EINVAL`
+(`src/hardware/broker/pci/change.rs`). Bits 12 to 15 of `offset` are `EINVAL`.
+The masked register is then judged by the same rules.
 
 ## Port I/O grants
 
@@ -343,7 +389,7 @@ src/syscall/microkernel/device.rs  MkDeviceList, MkDeviceClaim, MkDeviceRelease
 src/syscall/microkernel/mmio/      MkMmioMap, MkMmioUnmap, MmioMapOut
 src/syscall/microkernel/irq/       MkIrqBind/Poll/Ack/Wait/Unbind, IrqBindOut, IrqPollOut
 src/syscall/microkernel/dma.rs     MkDmaMap, MkDmaUnmap, DmaMapOut
-src/syscall/microkernel/pci.rs     MkPciConfigRead, MkPciConfigWrite
+src/syscall/microkernel/pci/       MkPciConfigRead, MkPciConfigWrite
 src/syscall/microkernel/pio/       MkPioGrant/Read/Write/Release (x86_64), PioGrantOut
 src/hardware/broker/claim/         the claim table, the epoch, release and exit cleanup
 src/hardware/broker/confine/       the per-capsule IOMMU domain

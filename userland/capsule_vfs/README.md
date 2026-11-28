@@ -66,13 +66,27 @@ says holds FileSystem, and refuses every other request with `EACCES` before
 any handler runs (`src/server/fs_gate.rs`). the kernel is asked with
 `MkCapCheck` on each request; no verdict is kept.
 
+a Linux app's home (`/linux-home`) and each run's private files
+(`/linux-private`) are reached only by a caller the kernel says holds
+ForeignExec, which only capsule_linux holds; any path a request names is
+normalized and asked about first, and a copy or removal of the root is held
+off them too. no listing outside those trees, no search and no recent-files
+journal shows a name inside them (`src/server/fs_gate/guard.rs`).
+
 ## Privacy and persistence
 
 files are held in the capsule's 320 MiB heap and are gone at power off. a file
 reaches the disk only through `OP_STORE_PERSIST`, which the capsule allows only
-when the policy service says `Field::Persistent` is true (an all-zero payload,
-which withdraws a record, is always allowed), and only for a file the caller
-created. app installs reach it through `OP_STORE_INSTALL`, from the registered
+when the policy service says `Field::Persistent` is true, and only for a file
+the caller created. on a boot that keeps nothing an all-zero payload is taken
+only as a withdrawal: it replaces, at its own length, a record the disk
+already holds, and a name the disk does not hold stays off it
+(`src/server/handlers/persist_rule.rs`, `src/blk/store_withdraw.rs`). Any
+replacement writes the new bytes to a free extent, repoints the table entry
+in one sector, then zeroes the extent the record left
+(`src/blk/store_replace.rs`), so the old bytes leave the disk, not only the
+table. `OP_STORE_REMOVE` is refused and `OP_STORE_UNINSTALL`
+drops only the RAM half on such a boot, so the disk is left as it was found. app installs reach it through `OP_STORE_INSTALL`, from the registered
 `installer` only. unlinked files are wiped before their memory is freed
 (`src/store/fdtable/zeroize.rs`).
 
@@ -164,6 +178,8 @@ the store's on-disk layout and its tests. build and sign with
 
 - [ ] `CAPSULE_REQUIRED_CAPS` unchanged at `0x04000018`, `Debug` optional only.
 - [ ] the FileSystem gate refuses a sender without FileSystem that is not pid 0.
+- [ ] `/linux-home` and `/linux-private` are refused to a caller without
+      ForeignExec, and left out of listings, searches and the journal.
 - [ ] `userland/fs_proofs` passes, including budget, reaping and torn writes.
 - [ ] store append and removal leave the old or the new table on a power cut,
       never a half-written one.

@@ -16,7 +16,7 @@
 
 use nonos_libc::mk_service_lookup;
 
-use crate::protocol::{Request, E_INVAL, E_PERM, FOCUS_SET_REQ_LEN};
+use crate::protocol::{Request, E_INVAL, E_PERM};
 use crate::server::respond;
 use crate::state::{raise_rule, scene_raise, Context};
 
@@ -24,7 +24,7 @@ const WM_SERVICE: &[u8] = b"wm";
 
 /// The window manager's pid now, looked up on every request so a restarted
 /// window manager is recognised at once.
-fn wm_pid() -> Option<u32> {
+pub(super) fn wm_pid() -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
     let rc = mk_service_lookup(WM_SERVICE.as_ptr(), WM_SERVICE.len(), &mut port, &mut pid);
     (rc >= 0 && pid != 0).then_some(pid)
@@ -40,17 +40,14 @@ pub fn handle(
     if !raise_rule::may_raise(sender_pid, wm_pid()) {
         return respond::status(sender_pid, req, E_PERM, tx);
     }
-    if body.len() != FOCUS_SET_REQ_LEN {
-        return respond::status(sender_pid, req, E_INVAL, tx);
-    }
-    let Some(target_pid) = super::u32_at(body, 0) else {
+    let Some(target_pid) = crate::requests::pointer::focus_set(body) else {
         return respond::status(sender_pid, req, E_INVAL, tx);
     };
     // The window manager sends this whenever a window is focused or raised in
     // its stack, so the target's layer goes on top of its band here too and
-    // the two orders stay one order. Only the raised layer's rectangle can
-    // show anything new, and it is repainted whole, so nothing is left
-    // half-drawn under the window that came up.
+    // the two orders stay one order. Only where the raised layer was covered
+    // by a layer it rose over can show anything new, and that is what
+    // raise_by_pid hands back to repaint (state/scene_raise.rs).
     ctx.focus.set(target_pid);
     if let Some(rect) = scene_raise::raise_by_pid(&mut ctx.scene, target_pid) {
         ctx.damage.accumulate(rect);

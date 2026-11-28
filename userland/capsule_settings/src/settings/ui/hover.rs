@@ -42,7 +42,7 @@ pub fn target_at(state: &State, x: i32, y: i32, view_h: u32, found: Option<usize
         return Target::None;
     }
     if let Some(n) = found {
-        return index_at(y, state.search_scroll, n).map_or(Target::None, Target::Result);
+        return index_at(y, state.search.scroll, n).map_or(Target::None, Target::Result);
     }
     let pane_w = state.win_w.saturating_sub(side);
     let scroll = state.scroll_px[state.section.index()];
@@ -50,6 +50,7 @@ pub fn target_at(state: &State, x: i32, y: i32, view_h: u32, found: Option<usize
         Hit::Field { index, control: false } => Target::Row(index),
         Hit::Field { index, control: true } => Target::Control(index),
         Hit::Network(i) => Target::Network(i),
+        Hit::BtDevice(i) => Target::BtDevice(i),
         Hit::Scan => Target::Scan,
         Hit::None => Target::None,
     }

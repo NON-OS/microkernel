@@ -33,6 +33,8 @@ app_skeleton's vfs client. A name written as one entry of a table of names
 is not a message to that service. A crates.io tool is held to the tool
 sandbox, SANDBOX_CAPS, which its manifest must name, and to the bits vfs
 asks, which it must be spawned with.
+MkAppLaunch asks no bit of a capsule that owns the desktop shell's endpoint or
+one SERVES pairs with a listing (cap_audit_launch), as the kernel asks none.
 Each bit is then reported as used (with the file and line of one use), as no
 evidence found, or, for a bit something needs and the mask lacks, as one that
 would fail at runtime.
@@ -56,7 +58,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import cap_audit_kernel as kern  # noqa: E402
+import cap_audit_launch as launch  # noqa: E402
 import cap_audit_userland as user  # noqa: E402
+from cap_audit_sandbox import sandbox_report  # noqa: E402
 
 RANK = {kern.HARD: 0, kern.CONDITIONAL: 1, kern.SOFT: 2, kern.DIAGNOSTIC: 3}
 STATUS = {kern.HARD: "used", kern.CONDITIONAL: "conditional", kern.SOFT: "soft",
@@ -85,9 +89,15 @@ class Kernel:
 
     def __init__(self, root, handle_of):
         self.bits = kern.bits(root)
-        self.syscalls = kern.syscall_gates(root)
+        self.syscalls = launch.syscall_gates(root)
         self.handlers = kern.handler_gates(root)
         self.network, self.network_cite = kern.network_services(root)
+        self.keyed, self.keyed_cite = kern.key_services(root)
+        unseen = [n for n in self.keyed + self.network
+                  if not (user.NAME_LIT.fullmatch(n) or n in user.WORD_SERVICES)]
+        if unseen:
+            raise kern.SourceMoved(f"service names the userland scan cannot see: {unseen}; "
+                                   "add them to WORD_SERVICES in cap_audit_userland.py")
         self.owner_cite = kern.endpoint_owner_cite(root)
         self.acls = kern.service_acls(root, handle_of)
         self.grant_cite = kern.grant_rule_cite(root)
@@ -158,7 +168,7 @@ def assess(capsule, uses, kernel, root_crate):
             missing.append(("one of " + ", ".join(sorted(gate.names)), shortfall))
 
     for use in uses:
-        for tag in sorted(use.tags):
+        for tag in sorted(launch.asked(use.tags, kernel.syscalls, capsule)):
             gate = kernel.syscalls.get(tag)
             if gate is None:
                 if use.raw:
@@ -175,6 +185,10 @@ def assess(capsule, uses, kernel, root_crate):
                 apply(kern.Gate(f"names network service {use.literal}", "all", {"Network"},
                                 kern.CONDITIONAL, kernel.network_cite,
                                 "sending to it takes Network; naming it alone does not"), use)
+            if use.literal in kernel.keyed:
+                apply(kern.Gate(f"names key service {use.literal}", "all", {"Keyring"},
+                                kern.CONDITIONAL, kernel.keyed_cite,
+                                "sending to it takes Keyring; naming it alone does not"), use)
             for acl in kernel.acls:
                 if use.literal in acl.literal and not use.listed:
                     apply(acl, use)
@@ -190,6 +204,11 @@ def assess(capsule, uses, kernel, root_crate):
                         "spawn registers the endpoint and refuses an owner without IPC"),
               spawn)
     for name in capsule.service_names:
+        if name in kernel.keyed:
+            apply(kern.Gate(f"owns key service {name}", "all", {"Keyring"}, kern.HARD,
+                            kernel.keyed_cite,
+                            "spawn refuses an owner of a key service without Keyring"),
+                  spawn)
         if name in kernel.network:
             apply(kern.Gate(f"owns network service {name}", "all", {"Network"}, kern.HARD,
                             kernel.network_cite,
@@ -209,23 +228,6 @@ def _best(findings, root_crate):
         seen.add(f.use.cite)
         out.append(f)
     return out
-
-
-def sandbox_report(capsule, kernel, grant):
-    """For a crates.io tool: the grant it is spawned with, the sandbox bits
-    its manifest lacks (the spawn gate refuses the grant), and the bits vfs
-    asks that it is not installed with (it cannot open a file). None for a
-    capsule that is not a crates.io tool."""
-    registry = capsule.bin_name in kernel.sandboxed
-    if not registry and capsule.fields.get("CAPSULE_DOMAIN") != "crates.io":
-        return None
-    if registry:
-        grant = kernel.sandbox
-    installed = capsule.required | (capsule.optional & (grant or 0))
-    return {"grant": f"0x{(grant or 0):X}",
-            "from": kernel.sandbox_cite if registry else (capsule.mirror or "its manifest"),
-            "lacks": kernel.names(kernel.sandbox & ~capsule.granted),
-            "vfs_unheld": kernel.names(kernel.vfs_bits & ~installed)}
 
 
 def audit_one(root, capsule, kernel, wrappers, cache):

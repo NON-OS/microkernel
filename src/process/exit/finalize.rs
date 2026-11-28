@@ -14,24 +14,31 @@ pub(super) fn finalize_teardown(pid: Pid) {
         None => return,
     };
 
+    // Its devices first, once no CPU runs a thread of its group: tried again
+    // on a later tick, before anything here is undone, never dropped.
+    if !super::devices::release_if_last(pid, false, false) {
+        super::pending::enqueue(pid);
+        return;
+    }
+    // Before the tables go: what they must keep is frozen first.
+    super::surfaces::give_up_if_last(pid, &pcb);
+    let heir = crate::process::address_space::lifecycle::holder::holder_after(&pcb);
     crate::process::address_space::lifecycle::release(&pcb);
-    let _ = crate::hardware::broker::release_all_for_pid(pid, false);
-    let _ = crate::hardware::broker::irq_release_all_for_pid(pid);
-    let _ = crate::hardware::broker::dma_release_all_for_pid(pid, false);
-    #[cfg(target_arch = "x86_64")]
-    let _ = crate::hardware::broker::pio_release_all_for_pid(pid);
+    crate::hardware::broker::mmio::fence::after_exit(pid, heir.map(|h| h.pid));
     /* Done at the exit already; again here for an exit that came another way. */
     release_names(pid, &pcb);
     if !super::postmortem::is_retained(pid) {
         let _ = crate::ipc::nonos_inbox::unregister_for_pid(pid);
     } else {
         /*
-         * Output is kept for the parent to drain; input has no reader left.
+         * Output is kept for the parent to drain; requests and input have
+         * no reader left.
          */
-        let _ = crate::ipc::nonos_inbox::unregister_stdin_for_pid(pid);
+        let _ = crate::ipc::nonos_inbox::unregister_all_but_stdout(pid);
     }
 
     crate::syscall::microkernel::tty_table::forget(pid);
+    crate::syscall::microkernel::ipc::forget_dead_server(pid);
     crate::process::clear_interrupt_context(pid);
     crate::process::clear_fpu_state(pid);
     crate::process::core::init::reparent_orphans(pid);

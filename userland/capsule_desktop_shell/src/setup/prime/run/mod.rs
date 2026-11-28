@@ -16,15 +16,16 @@
 
 mod build_context;
 mod commit_overlay;
+mod finish;
 mod healthcheck_peers;
 mod input_mask;
 mod register_overlay;
 mod require_status;
-mod run;
+mod steps;
 mod subscribe_input;
 mod subscribe_input_router;
 mod subscribe_wm;
 
-pub use run::run;
+pub use steps::run;
 pub use subscribe_input::subscribe_input;
 pub use subscribe_wm::subscribe_wm;

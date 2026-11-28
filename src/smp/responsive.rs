@@ -34,7 +34,10 @@
 //! interrupted. Interrupts stay masked, so the single-CPU reasoning above is
 //! untouched, and the cross-CPU request is still serviced.
 
-use spin::{Mutex, MutexGuard};
+use core::panic::Location;
+
+use super::responsive_lock::Responsive;
+use super::spin_holders::stack_mark;
 
 /// Acquire `lock`, servicing TLB shootdowns while it is contended.
 ///
@@ -42,12 +45,11 @@ use spin::{Mutex, MutexGuard};
 /// disabled. `handle_shootdown_ipi` is written to be driven either by its
 /// vector or by hand: it clears this CPU's pending flag before acknowledging,
 /// so being called from both cannot acknowledge one round twice.
-pub fn lock_responsive<T>(lock: &Mutex<T>) -> MutexGuard<'_, T> {
-    loop {
-        if let Some(guard) = lock.try_lock() {
-            return guard;
-        }
-        super::serve::serve_shootdowns();
-        core::hint::spin_loop();
-    }
+///
+/// A wait that lasts `REPORT_MS` says so once, naming this call site and the
+/// one that took the lock (spin_report.rs): a spin that can never end, such as
+/// a holder taking its own lock again, is otherwise a CPU stopped in silence.
+#[track_caller]
+pub fn lock_responsive<L: Responsive>(lock: &L) -> L::Guard<'_> {
+    lock.take_at(Location::caller(), stack_mark())
 }

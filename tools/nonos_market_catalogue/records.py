@@ -17,6 +17,15 @@
 
 FREE = {"kind": "free", "amount_atomic": "0", "period_seconds": 0}
 NOX = {"symbol": "NOX", "decimals": 18, "chain_id": 1, "contract_address": ""}
+# Schema 3 sells nothing here: no payee, nothing to bind, nothing to pin.
+# The bond id is derived by the encoder, and sign-release stamps each
+# release with the hash of this block before signing it.
+FREE_COMMERCE = {
+    "payee": "0x" + "00" * 20,
+    "unit": "install",
+    "unit_price": "0",
+    "settle_mode": "free",
+}
 
 
 def validation(note: str, validator: str, when_ms: int) -> dict:
@@ -40,11 +49,13 @@ def release(rid, manifest, package, url, arches, caps, note, validator,
         "kernel_abi_min": 1,
         "required_capabilities": caps,
         "zk_trailer_hash": trailer,
+        "ext": {},
         "validation": validation(note, validator, when_ms),
     }
 
 
-def entry(listing, capsule_id, name, publisher, pubkey, text, releases):
+def entry(listing, capsule_id, name, publisher, pubkey, text, releases, logo=""):
+    """`logo` is the BLAKE3 of the listing's logo raster, "" for none."""
     return {
         "listing_id": listing,
         "capsule_id": capsule_id,
@@ -53,7 +64,9 @@ def entry(listing, capsule_id, name, publisher, pubkey, text, releases):
         "publisher_pubkey": pubkey,
         "publisher_eth_address": "00" * 20,
         "description": text,
+        "logo_hash": logo,
         "price": FREE,
         "token": NOX,
+        "commerce": dict(FREE_COMMERCE),
         "releases": releases,
     }

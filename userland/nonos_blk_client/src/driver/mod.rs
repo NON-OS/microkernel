@@ -14,10 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The three dialects, and the controllers on the bus they serve.
+//! The drivers' dialects, and the controllers on the bus they serve.
 
+mod bus;
+mod dialect;
+mod names;
 mod pci;
 mod table;
 
-pub use pci::{classify, Controller};
+pub use dialect::CAPACITY_BODY_MAX;
+pub use pci::{classify, Controller, INTEL_VMD};
 pub use table::{Driver, ALL};

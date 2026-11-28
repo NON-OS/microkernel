@@ -20,20 +20,51 @@
 use super::section::{Section, SECTION_COUNT};
 use super::ui::target::Target;
 
-/// The page on show, its scroll, the window's width and the Wi-Fi lists'
-/// lengths, which is all the walk and the hit tests read; and the hover, so
-/// a proof can show that setting it moves nothing.
+/// The page on show, its scroll, the window's width, the lists' lengths and
+/// whether the address row shows, which is all the walk and the hit tests
+/// read; and the hover, so a proof can show that setting it moves nothing.
 pub struct State {
     pub section: Section,
     pub scroll_px: [u32; SECTION_COUNT],
-    pub search_scroll: u32,
+    pub search: Search,
     pub win_w: u32,
     pub wifi_network_count: usize,
     pub wifi: Wifi,
+    pub wifi_diag: WifiDiag,
+    pub bt: Bt,
     pub hover: Target,
 }
 
+/// The search results' scroll, as `Search` keeps it.
+#[derive(Default)]
+pub struct Search {
+    pub scroll: u32,
+}
+
 /// The saved networks' count, as `WifiExtra` keeps it.
+#[derive(Default)]
 pub struct Wifi {
     pub saved_count: usize,
+}
+
+/// Where the wired card's address came from, as `WifiDiag` keeps it.
+#[derive(Default)]
+pub struct WifiDiag {
+    pub station: Option<u32>,
+}
+
+/// The bonded devices' count, as the Bluetooth `Panel` keeps it.
+#[derive(Default)]
+pub struct Bt {
+    pub bond_count: usize,
+}
+
+impl State {
+    /// Section `section`'s page, `win_w` wide, nothing scrolled, found or
+    /// saved, and nothing under the pointer.
+    pub fn page(section: Section, win_w: u32) -> State {
+        let (scroll_px, hover) = ([0; SECTION_COUNT], Target::None);
+        let (search, wifi, wifi_diag, bt) = Default::default();
+        State { section, scroll_px, search, win_w, wifi_network_count: 0, wifi, wifi_diag, bt, hover }
+    }
 }

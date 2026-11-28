@@ -23,15 +23,25 @@ pub(crate) const INSTALLER_ELF: &[u8] = include_bytes!(concat!(
 
 #[cfg(feature = "nonos-capsule-installer")]
 pub(crate) const INSTALLER_NONOS_ID_CERT_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/installer.nonos_id_cert.bin");
+    crate::baked_trust!("capsules/installer.nonos_id_cert.bin");
 
 #[cfg(feature = "nonos-capsule-installer")]
 pub(crate) const INSTALLER_MANIFEST_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/installer.manifest.bin");
+    crate::baked_trust!("capsules/installer.manifest.bin");
 
 #[cfg(feature = "nonos-capsule-installer")]
 pub(crate) const INSTALLER_ATTESTATION_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/installer.zk_trailer.bin");
+    crate::baked_trust!("capsules/installer.zk_trailer.bin");
+
+// A capsule built in with an empty file never compiles (B-02).
+#[cfg(feature = "nonos-capsule-installer")]
+const _: () = assert!(
+    !INSTALLER_ELF.is_empty()
+        && !INSTALLER_NONOS_ID_CERT_BYTES.is_empty()
+        && !INSTALLER_MANIFEST_BYTES.is_empty()
+        && !INSTALLER_ATTESTATION_BYTES.is_empty(),
+    "capsule_installer built in with an empty image"
+);
 
 #[cfg(not(feature = "nonos-capsule-installer"))]
 pub(crate) const INSTALLER_ELF: &[u8] = &[];

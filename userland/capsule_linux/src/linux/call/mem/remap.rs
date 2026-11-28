@@ -28,6 +28,9 @@ pub fn mremap(guest: &mut Guest, old: u64, old_len: u64, new_len: u64, flags: u6
         Ok(lens) => lens,
         Err(e) => return errno::fail(e),
     };
+    if crate::linux::file::shared_maps::holds(guest.pid, old, old_len) {
+        return errno::fail(errno::ENOSYS);
+    }
     /*
      * Every end is checked, since both lengths are the guest's: an old span
      * that wraps would pass the one-mapping walk below having walked nothing.
@@ -63,6 +66,8 @@ pub fn mremap(guest: &mut Guest, old: u64, old_len: u64, new_len: u64, flags: u6
         if guest.span_kept(old, old_len) {
             guest.mark_kept(old_end, grow);
         }
+        /* A memfd mapped there reaches further into its file. */
+        crate::linux::guest::memfd_spans::grown(&mut guest.memfd_spans, old, old_len, grow);
         return errno::ok(old);
     }
     if flags & MREMAP_MAYMOVE == 0 {

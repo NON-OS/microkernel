@@ -31,6 +31,9 @@ pub fn dispatch_microkernel_syscall(
 }
 
 fn route(nr: u64, args: Args) -> i64 {
+    if let Some(result) = crate::syscall::microkernel::retired::handle(nr) {
+        return result;
+    }
     if let Some(result) = ipc::handle(nr, args) {
         return result;
     }
@@ -63,6 +66,11 @@ fn route_tail(nr: u64, args: Args) -> i64 {
         return result;
     }
     if let Some(result) = data::handle(nr, args) {
+        return result;
+    }
+    if let Some(result) =
+        crate::syscall::microkernel::acpi::handle(nr, args.a0, args.a1, args.a2, args.a3)
+    {
         return result;
     }
     -1

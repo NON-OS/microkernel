@@ -21,12 +21,18 @@
 
 mod call;
 mod failure;
+mod follow;
 mod info;
 mod install;
+mod install_said;
 mod list;
+pub mod list_row;
+mod ready;
 mod run;
 mod stage_text;
 mod uninstall;
+mod watch;
 mod wrap;
 
+pub use follow::tick as follow_installs;
 pub use run::run;

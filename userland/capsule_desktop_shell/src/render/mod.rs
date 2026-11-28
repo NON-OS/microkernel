@@ -14,21 +14,31 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+pub mod attention;
+mod blit;
+mod blit_mean;
+mod blit_over;
 mod bottom_taskbar;
 mod cap_names;
 mod cap_table;
+mod changed_rows;
 pub mod chrome;
 pub mod consent;
 mod delete_prompt;
 pub mod desktop_icons;
 pub mod desktop_menu;
+mod dialog_kit;
+mod dialog_text;
+mod dock_marks;
 mod dock_view;
 pub mod fill;
 mod icons;
+mod input_menu;
 pub mod launchpad;
 mod layer;
-pub mod live_prompt;
 pub mod layout;
+pub mod live_prompt;
+pub mod lock;
 pub mod measure_aa;
 mod menu_view;
 pub mod menubar_menu;
@@ -37,11 +47,13 @@ mod page_tabs;
 pub mod palette;
 pub mod panel;
 pub mod pkg_consent;
+mod power_off;
 mod prompt_buttons;
 mod prompt_view;
 pub mod prompts;
 pub mod shadow_reach;
 pub mod surface;
+mod switch;
 pub mod text_aa;
 mod toast_view;
 pub mod toasts;
@@ -51,7 +63,7 @@ mod whole_frame;
 mod whole_prompt;
 
 pub use bottom_taskbar::{dock_lit, dock_tile_hit, paint_bottom_taskbar};
-pub use chrome::paint_chrome;
+pub use chrome::{paint_chrome, paint_chrome_in, Changed};
 pub use icons::{draw_app_icon, draw_tool_icon};
 pub use layout::menubar_rect;
 pub use toasts::sync_toast_layer;

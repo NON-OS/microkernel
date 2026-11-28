@@ -15,11 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod budget;
+pub(crate) mod budget_size;
 mod chmod;
 mod close;
 mod copy;
-mod streamed;
 mod dirstat;
+mod held;
 mod install;
 mod journal;
 mod lookup;
@@ -36,6 +37,7 @@ mod rmdir;
 mod search;
 mod seed;
 mod seek;
+mod streamed;
 mod time;
 mod truncate;
 mod types;

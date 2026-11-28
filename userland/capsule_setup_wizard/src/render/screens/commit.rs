@@ -1,6 +1,7 @@
 use nonos_policy_proto::Field;
 
 use crate::clients::policy;
+use crate::keep::Answers;
 use crate::state::Context;
 
 use super::unsaved::{
@@ -9,10 +10,13 @@ use super::unsaved::{
 use super::{appearance, keyboard, mode};
 
 /*
- * Persistent is written before anything is kept: vfs asks the policy store
- * for it on every persist and refuses one on an amnesic boot. An answer
+ * Persistent is written before anything is kept: the policy store then
+ * tells the kernel, which vfs asks on every persist, refusing one on an
+ * amnesic boot. An answer
  * the store refuses, or every one with no store to ask, is recorded in
- * `ctx.unsaved` for the review screen to name.
+ * `ctx.unsaved` for the review screen to name. The answers themselves go
+ * where `keep::answers_for` says: Install holds them in memory for the
+ * installer, so the disk this boot came from starts setup afresh.
  */
 pub fn commit(ctx: &mut Context) {
     let keep = mode::keeps(ctx);
@@ -46,11 +50,19 @@ pub fn commit(ctx: &mut Context) {
         note(&mut u, PERSISTENCE, policy::set_bool(p, Field::Persistent as u32, keep));
     }
     ctx.unsaved = u;
+    // The lock screen's passphrase to the keyring, which keeps only its
+    // slow hash; both copies are wiped once it took it. Kept for a second
+    // Enter when it did not.
+    if let Some(chosen) = ctx.lock.chosen() {
+        ctx.lock.failed = !crate::clients::keyring::set(chosen);
+        if !ctx.lock.failed {
+            ctx.lock.forget();
+        }
+    }
     crate::consent::apply(ctx.local_sel == 1, ctx.local_was, keep);
-    if keep {
-        crate::keep::save(ctx);
-    } else {
-        crate::keep::stage(ctx);
+    match crate::keep::answers_for(ctx.mode_sel) {
+        Answers::Save => crate::keep::save(ctx),
+        Answers::Stage => crate::keep::stage(ctx),
     }
     crate::network::keep(ctx);
 }

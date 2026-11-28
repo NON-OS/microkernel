@@ -52,8 +52,8 @@ pub struct Cols {
 }
 
 /// A trailing column's width: its header label measured off the free function
-/// -- so the hit-test sizes it exactly as the painter did, at the size
-/// `MIN_UI_PX` clamps to -- padded, then floored at what its values need.
+/// -- so the hit-test sizes it exactly as the painter did, at the size the
+/// toolkit draws it -- padded, then floored at what its values need.
 fn col_w(label: &str, min: u32) -> u32 {
     (text::width(label, font(HEAD_PX)) + px(COL_PAD) * 2).max(px(min))
 }

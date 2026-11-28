@@ -21,6 +21,8 @@ extern crate alloc;
 
 mod bootstrap;
 mod keep;
+mod progress;
+mod progress_say;
 mod push;
 mod restore;
 mod server;
@@ -28,6 +30,8 @@ mod store;
 
 use nonos_libc::{heap_init, mk_exit};
 
+/// # Safety
+/// The kernel enters here once, on the capsule's own fresh stack.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {
@@ -37,5 +41,7 @@ pub unsafe extern "C" fn _start() -> ! {
         mk_exit(2);
     }
     push::seed_kernel();
+    // Every vfs call is bounded, so none holds the loop past a client's wait.
+    nonos_app_skeleton::clients::vfs::set_deadline_ms(progress::VFS_DEADLINE_MS);
     server::run(bootstrap::SERVICE_PORT as u64);
 }

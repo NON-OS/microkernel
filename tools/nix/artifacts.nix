@@ -11,6 +11,9 @@
 #   bootloader/           BOOTX64 before enrollment and Secure Boot signing,
 #                         once the tree holds the kernel's public keys
 #   capsules/<slug>/      every capsule ELF the trust set enrolls
+#   firmware/mediatek/    the firmware package, beside the image and never in
+#                         it: linux-firmware's pinned files and their licence,
+#                         for EFI/nonos/firmware/mediatek on the boot medium
 #   linux/                the Linux userland and its data files
 #   nonos.cdx.json        the software bill of materials
 { pkgs, lib, pins, capsules, userland, image, sbom }:
@@ -18,12 +21,13 @@ cfg:
 let
   kernel = image.kernel cfg;
   loader = image.bootloader cfg;
+  firmware = import ./firmware.nix { inherit pkgs lib; };
   loaderNote = "not built: the loader compiles in the kernel's public keys and root, and the tree "
-    + "has none until ek's first seal is committed (tools/nix/README.md, Seal)";
+    + "has none until the first seal is committed (tools/nix/README.md, Seal)";
   kernelReady = image.kernelReady cfg;
   kernelNote = "not built: the kernel embeds the certificate, manifest and trailer of every capsule it "
     + "ships, and the tree has none for ${lib.concatStringsSep ", " (image.unsealed cfg.enabled)} until "
-    + "ek's next seal is committed (tools/nix/README.md, Seal)";
+    + "the next seal is committed (tools/nix/README.md, Seal)";
   config = builtins.toJSON {
     inherit (cfg) profile about smp install loader rollback_index store features name installer network release taken_out;
     enabled = builtins.filter (f: lib.hasPrefix "nonos-capsule-" f || lib.hasPrefix "microkernel-" f || f == "nonos-smp") cfg.enabled;
@@ -61,12 +65,13 @@ pkgs.runCommand "nonos-${cfg.name}" {
   nativeBuildInputs = [ pins.python ];
   passthru = { inherit kernel loader cfg; };
 } ''
-  mkdir -p $out/kernel $out/bootloader $out/capsules $out/linux
+  mkdir -p $out/kernel $out/bootloader $out/capsules $out/linux $out/firmware/mediatek
+  cp ${firmware}/* $out/firmware/mediatek/
   ${if kernelReady then "cp ${kernel}/nonos-kernel $out/kernel/" else "echo ${lib.escapeShellArg kernelNote} > $out/kernel/README"}
   ${if image.loaderReady then "cp ${loader}/nonos_boot.efi $out/bootloader/" else "echo ${lib.escapeShellArg loaderNote} > $out/bootloader/README"}
   ${lib.concatMapStrings (e: ''
     mkdir -p $out/capsules/${e.slug}
-    cp ${capsules.bySlug.${e.slug}}/${e.bin} $out/capsules/${e.slug}/${e.bin}
+    cp ${(image.capsuleSet cfg).${e.slug}}/${e.bin} $out/capsules/${e.slug}/${e.bin}
   '') (builtins.filter (e: !e.dev_only || !cfg.release) capsules.catalogue)}
   # -r: a program can carry its own data directory (Tcl's script library).
   cp -rL ${userland.all}/* $out/linux/

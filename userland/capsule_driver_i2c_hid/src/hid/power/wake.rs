@@ -16,22 +16,23 @@
 
 use super::await_reset::await_reset;
 use super::command_register::command_register;
+use super::set_power::{set_power, POWER_ON};
 use super::settle::{POWER_ON_MS, RETRY_MS};
 use crate::i2c_client::write_read;
 use nonos_libc::mk_idle_ms;
 
 const OPCODE_RESET: u8 = 0x01;
-const OPCODE_SET_POWER: u8 = 0x08;
-const POWER_ON: u8 = 0x00;
 
 /// The I2C-HID power-up sequence. Wire framing per the HID-over-I2C spec: after
 /// the two command-register bytes, the THIRD byte carries the report id (or
 /// power state) in its low nibble and the report type in the high nibble, and
 /// the OPCODE goes in the FOURTH byte: RESET is [reg, 0x00, 0x01] and
-/// SET_POWER(ON) is [reg, 0x00, 0x08]. Order follows the spec and Linux
-/// i2c-hid: power on first, wait (ELAN and Goodix pads need it before they
-/// accept commands), then RESET and wait for the reset sentinel. SET_IDLE is not sent:
-/// its short 4-byte form is nonstandard and Linux omits it for touchpads.
+/// SET_POWER(ON) is [reg, 0x00, 0x08]. Order follows Microsoft's HID over
+/// I2C v1.0 (section 7.2, as recalled, unverified): power on first, wait
+/// (ELAN and Goodix pads need it before they accept commands), then RESET
+/// and wait for the reset sentinel. SET_IDLE is not sent: its short 4-byte
+/// form is not the spec's, and touchpads work without it (as observed on
+/// devices, unverified).
 /// Returns false when the command register is absent or a write is rejected;
 /// the caller keeps polling regardless, which still serves devices that wake
 /// without the handshake.
@@ -41,15 +42,14 @@ pub fn wake(port: u32, addr: u8, desc: &[u8; 30], input_reg: u16) -> bool {
         return false;
     }
     let reg = cmd_reg.to_le_bytes();
-    let set_power = [reg[0], reg[1], POWER_ON, OPCODE_SET_POWER];
-    // Linux i2c_hid_set_power: some STM-based and Weida Tech parts need
-    // about 400 us after the first clock edge to wake and NACK the first
-    // power-on, so it is sent once more after a short pause. Then 60 ms,
-    // what Goodix's Windows driver waits and several pads need before they
-    // take RESET.
-    if write_read(port, addr, &set_power, &mut []).is_none() {
+    // Some STM-based and Weida Tech parts need about 400 us after the first
+    // clock edge to wake and NACK the first power-on (as observed on
+    // devices, unverified), so it is sent once more after a short pause.
+    // Then 60 ms, which several pads need before they take RESET (observed,
+    // unverified).
+    if !set_power(port, addr, cmd_reg, POWER_ON) {
         let _ = mk_idle_ms(RETRY_MS);
-        if write_read(port, addr, &set_power, &mut []).is_none() {
+        if !set_power(port, addr, cmd_reg, POWER_ON) {
             say("[i2chid] SET_POWER(ON) NACKed twice, pad not reset\n");
             return false;
         }

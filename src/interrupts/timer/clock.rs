@@ -26,8 +26,8 @@ use super::hooks;
 use super::state;
 
 /*
- * The EWMA decay constants in the load-average module assume a five-second
- * sampling period; the LAPIC preemption timer runs at 100 Hz.
+ * The load average's weights are worked for a five-second sample
+ * (`fs/procfs/loadavg_math.rs`); the LAPIC preemption timer runs at 100 Hz.
  */
 const LOAD_SAMPLE_TICKS: u64 = 500;
 
@@ -43,8 +43,7 @@ pub(super) fn advance() {
 pub(super) fn paced_work() {
     if state::get_ticks() % 10 == 0 {
         crate::process::alarm::tick();
-        #[cfg(target_arch = "x86_64")]
-        crate::arch::x86_64::acpi::power_button::poll(state::get_ticks());
+        crate::arch::acpi_power_button_tick(state::get_ticks());
     }
 
     if state::get_ticks() % LOAD_SAMPLE_TICKS == 0 {

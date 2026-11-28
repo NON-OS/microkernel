@@ -39,6 +39,10 @@ pub enum RouteStream {
 
 impl RouteStream {
     pub fn connect(route: Route, host: &str, port: u16) -> Result<RouteStream, &'static str> {
+        // A devnet build dials the local test chain's one name at the
+        // development host (P5); the name itself still goes to TLS.
+        #[cfg(feature = "devnet")]
+        let host = crate::devnet::dial_at(host);
         let (route, anon) = for_host(route, host);
         match route {
             Route::Direct => {
@@ -103,7 +107,7 @@ impl RouteStream {
  * The route a host is reached on, and which of net.anon's two ways serves
  * it: an .anyone service goes through net.anon whatever the default.
  */
-fn for_host(route: Route, host: &str) -> (Route, Proxy) {
+pub(crate) fn for_host(route: Route, host: &str) -> (Route, Proxy) {
     let service = crate::pick::is_anyone(host);
     let route = if service {
         crate::pick::for_host(route, host, nonos_socket::lookup(b"net.anon"))
@@ -123,7 +127,7 @@ fn for_host(route: Route, host: &str) -> (Route, Proxy) {
  * wait (`opening.rs`). Direct is the caller's own socket to make, and a
  * route that is down is refused with its reason, as `connect` refuses it.
  */
-pub struct RouteOpening(Opening<Ipc>);
+pub struct RouteOpening(pub(crate) Opening<Ipc>);
 
 impl RouteOpening {
     /* No call made through it waits longer than `slice_ms`. */

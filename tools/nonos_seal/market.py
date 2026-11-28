@@ -21,76 +21,31 @@ committed under nonos-data/, where the flake reads them. Without the operator
 key both stay empty, as they always have."""
 
 import os
-import shutil
-import subprocess
+from pathlib import Path
 
-from . import keys
+from nonos_linux_sources.ensure import ensure as linux_sources
+
+from . import capsules, dev_market, keys
+from . import market_logos
+from .market_inputs import place_userland
 from .run import say
 
 INDEX = "nonos-data/market/index.bin"
 CATALOGUE = "nonos-data/models/catalogue.bin"
-USERLAND = "target/linux-userland"
+IMAGES = "nonos-data/market/images"
 
 
-def committed(*paths):
-    """Whether every path is tracked and the same as at HEAD."""
-    for path in paths:
-        tracked = subprocess.run(["git", "ls-files", "--error-unmatch", "--", path],
-                                 capture_output=True).returncode == 0
-        same = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", path]).returncode == 0
-        if not (os.path.isfile(path) and tracked and same):
-            return False
-    return True
-
-
-def place_userland(linux_out):
-    """The index names the Qwen runner by the BLAKE3 of the binary the store
-    carries, which the catalogue tool reads from target/linux-userland."""
-    shutil.rmtree(USERLAND, ignore_errors=True)
-    os.makedirs(USERLAND)
-    # Every file, with the data some programs keep in a directory of their
-    # own (Tcl's script library), as plain writable copies: the output's
-    # links are followed and the store's read-only modes are not kept.
-    for d, _, names in os.walk(linux_out, followlinks=True):
-        rel = os.path.relpath(d, linux_out)
-        os.makedirs(os.path.join(USERLAND, rel), exist_ok=True)
-        for name in sorted(names):
-            shutil.copyfile(os.path.join(d, name), os.path.join(USERLAND, rel, name))
-
-
-# What the market index and the model catalogue are made from. Their serial
-# is the time of the last commit that changed any of these, not of HEAD, so a
-# commit that changes none of them signs the same two files, and the capsules
-# that embed them keep their bytes and their enrollment.
-SOURCES = [
-    "userland/capsule_market", "userland/capsule_linux/src/linux/file/models",
-    "tools/nonos-market-index", "tools/nonos-market-catalogue", "tools/nonos_market_catalogue",
-    "tools/nonos-market-sign-releases", "tools/nonos-qwen-tier.py", "tools/nonos_qwen_tier",
-    "tools/nix/userland.nix", "tools/nix/sources.txt", "nonos-mk",
-]
-
-
-def serial():
-    """The commit time of the last change to SOURCES, or of HEAD when the
-    history does not reach one."""
-    def last(*paths):
-        return subprocess.run(["git", "log", "-1", "--format=%ct", "--", *paths],
-                              capture_output=True, text=True, check=True).stdout.strip()
-    return last(*[p for p in SOURCES if os.path.exists(p)]) or last()
-
-
-def seal(step, tools, linux_out, serial, mirror, package_mirror="", packages="", required=False):
+def seal(step, tools, linux_out, serial, mirror, package_mirror="", packages="", required=False, sources=""):
     # An image people will use needs both catalogues: without them the
     # Marketplace lists nothing and no Qwen tier can be fetched. Only a
     # development image may go without; this asks only whether the key is
     # there, never what it holds.
     if not os.path.isfile(keys.OPERATOR_SEED):
-        # The operator signs deterministically from SOURCES, so the index and
-        # catalogue a seal committed are the ones it would sign again for an
-        # unchanged tree. A seal without the seed (a CI runner's) keeps those,
-        # under the operator key in the tree: it signs nothing, so it can
-        # forge nothing, and the image checks both signatures itself.
-        if committed(INDEX, CATALOGUE, keys.OPERATOR_PUB):
+        # The operator signs deterministically from SOURCES, so the index and catalogue a seal
+        # committed are the ones it would sign again for an unchanged tree. A seal without the
+        # seed (a CI runner's) keeps those, and the logos they sign, under the operator key in the
+        # tree: it signs nothing, so it can forge nothing, and the image checks both signatures.
+        if market_logos.kept(INDEX, CATALOGUE, keys.OPERATOR_PUB):
             say("  no market operator key: kept the index and the model catalogue the operator signed")
             place_userland(linux_out)
             return
@@ -100,19 +55,40 @@ def seal(step, tools, linux_out, serial, mirror, package_mirror="", packages="",
         say("  no market operator key: the index and the model catalogue stay empty (a development image)")
         return
     place_userland(linux_out)
+    # The source recipes' content (SimpleX, DarkFi), each held to its pin,
+    # made present when it is not: a clean tree seals with no hand step. A
+    # release stops on any recipe nothing here gives; a development build
+    # leaves it out of its catalogue, said by name.
+    absent_ok = capsules.DEVELOPMENT
+    if package_mirror and sources:
+        try:
+            for package, came in linux_sources(Path(sources).resolve(), absent_ok=absent_ok):
+                say(f"  {package}: from {came}")
+        except ValueError as why:
+            raise SystemExit(f"  the source recipes' content: {why}") from None
     for path in (INDEX, CATALOGUE):
         os.makedirs(os.path.dirname(path), exist_ok=True)
+    # A development image in nonos-dev-image's copy also lists the test
+    # catalogue's entries, under the copy's throwaway key; a release never does.
+    extra = []
+    if dev_market.chosen():
+        extra = dev_market.extra()
     step.run("python3", "tools/nonos-market-index", "--out", INDEX, "--cli", tools.market_index,
              "--seed", keys.OPERATOR_SEED, "--pubkey", keys.OPERATOR_PUB,
              "--linux-list", "userland/capsule_market/linux-packages.txt",
              "--guest-list", "userland/capsule_market/linux-guests.json", "--serial", serial,
-             # The in-tree tools the image does not carry, listed only when it
-             # is built with a NONOS package mirror, their content written to
-             # `packages` for ek to put on it.
+             # The catalogue's apps: from Alpine, under the keys the device pins, each with its box.
+             "--catalogue", "userland/capsule_market/linux-catalogue.json",
+             # The in-tree tools the image does not carry, listed only with a NONOS
+             # package mirror, their content written to `packages` for the maintainers to put on it.
              *(["--tool-list", "userland/capsule_market/linux-tools.json",
-                "--package-mirror", package_mirror, "--package-out", packages] if package_mirror else []),
-             env={"SOURCE_DATE_EPOCH": serial})
+                "--package-mirror", package_mirror, "--package-out", packages, *(["--sources", sources] if sources else []),
+                *(["--sources-absent-ok"] if sources and absent_ok else []),
+             # The app images: each entry's listing, served from the same mirror.
+             "--images", IMAGES] if package_mirror else []),
+             *extra, env={"SOURCE_DATE_EPOCH": serial})
     step.run("python3", "tools/nonos-qwen-tier.py", "catalogue", "--out", CATALOGUE,
              "--seed", keys.OPERATOR_SEED, "--pubkey", keys.OPERATOR_PUB, "--serial", serial,
              *(["--nonos-mirror", mirror] if mirror else []))
+    market_logos.agree()
     keys.stage(INDEX, CATALOGUE)

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
-//! `install nonos-<tool>`: an in-tree tool the image does not carry, from
+//! `install nonos-<tool>`: an in-tree tool the image does not carry, or a
+//! source recipe's program (deb:nonos-<tool> in the Debian family), from
 //! the NONOS package mirror this image was built for (NONOS_PACKAGE_MIRROR,
 //! name:port, from nonos.toml's linux_packages). The content is fetched
 //! through the network the person chose, held to the market's pin, and
@@ -26,32 +26,37 @@
 use nonos_libc::mk_debug;
 
 use super::auth::Verified;
-use super::http::{get_as, reachable};
+use super::http::resume::whole;
+use super::http::reach::reachable;
 use super::mirror::parse;
-use super::place::unpack;
+use super::place::all::unpack;
 use super::tools::{content_path, PREFIX};
 use super::Why;
 
 pub fn install(tool: &str, pin: &[u8; 32]) -> Result<(), Why> {
     let Some(at) = option_env!("NONOS_PACKAGE_MIRROR").filter(|m| !m.is_empty()) else {
         say(b"[LINUX] this image was built without a NONOS package mirror\n");
-        return Err(Why::NoMirror);
+        return Err(Why::NO_MIRROR);
     };
     let (name, port, _) = parse(at);
     reachable(name)?;
-    let Some(content) = get_as(name, port, name, &content_path(pin)) else {
+    let Some(content) = whole(name, port, name, &content_path(pin)) else {
         say(b"[LINUX] the tool did not download\n");
-        return Err(Why::Package);
+        super::refuse::tell(tool, "", "it did not download");
+        return Err(Why::PACKAGE);
     };
     if blake3::hash(&content).as_bytes() != pin {
         say(b"[LINUX] the tool is not the one the market listed\n");
-        return Err(Why::Package);
+        super::refuse::tell(tool, "", "it is not the one the market listed");
+        return Err(Why::PACKAGE);
     }
     say(b"[LINUX] provenance Verified: the market's pin matches\n");
     // Held to the signed index's pin above, so these are authenticated bytes.
     let files = Verified::checked(content);
+    // A program built for glibc brings the Debian packages its content pins.
+    super::deb::install_needs(&files, tool)?;
     let listing = alloc::format!("{PREFIX}{tool}");
-    unpack(&files, &listing, true).map(|_| ())
+    unpack(&files, &listing, true, false).map(|_| ())
 }
 
 fn say(line: &[u8]) {

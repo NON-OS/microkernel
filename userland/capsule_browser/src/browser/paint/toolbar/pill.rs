@@ -22,7 +22,7 @@ use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{Rect as TextBox, Surface};
 
 use crate::browser::omnibox::geometry::{notice_w, pill_text};
-use crate::browser::omnibox::Focus;
+use crate::browser::omnibox::{Focus, LineEdit};
 use crate::browser::paint::toolbar::{badge, look::lead, route::route_of};
 use crate::browser::paint::{field_text, FieldInk};
 use crate::browser::state::{State, View};
@@ -46,14 +46,17 @@ fn ink() -> FieldInk {
 /* The rounded address field: a lock on an https page and a search glyph
  * otherwise, the edit text scrolled to keep the caret in its box, a
  * notice when the page was cut short, the route badge at its right end,
- * lit where the pointer is, and an accent ring while it has the keyboard. */
+ * lit where the pointer is, and an accent ring while it has the keyboard.
+ * Over the start page its search pill is the field typed in, so this one
+ * stays a plain placeholder there: never two carets or a stale copy. */
 pub(super) fn paint(state: &State, g: &ToolbarGeom, fb: &mut PaintBuffer) {
     let p = g.pill;
     if p.w <= 0 || p.h <= 0 {
         return;
     }
     let (x, y, w, h) = (p.x as u32, p.y as u32, p.w as u32, p.h as u32);
-    let (focused, r, s) = (state.ui.kbd == Focus::Omnibox, roles(), scale());
+    let home = state.on_start;
+    let (focused, r, s) = (!home && state.ui.kbd == Focus::Omnibox, roles(), scale());
     let (radius, icon) = (s.px(RADIUS), s.px(ICON));
     fb.fill_rect(x, y, w, h, r.surface.argb());
     fb.fill_round(x, y, w, h, radius, r.raised.argb());
@@ -65,8 +68,12 @@ pub(super) fn paint(state: &State, g: &ToolbarGeom, fb: &mut PaintBuffer) {
     fb.icon(lead(secure), p.x as u32 + s.px(ICON_X), top, icon, r.muted.argb());
     let bar = Rect::new(0, 0, fb.width as i32, fb.height as i32);
     let t = pill_text(bar, state.ui.truncated);
-    let at = (focused, state.ui.text_off);
-    field_text(fb, (t.x, t.y, t.w, t.h), &state.ui.omnibox, at, HINT, ink());
+    let blank = LineEdit::new();
+    let (ed, off) = match home {
+        true => (&blank, 0),
+        false => (&state.ui.omnibox, state.ui.text_off),
+    };
+    field_text(fb, (t.x, t.y, t.w, t.h), ed, (focused, off), HINT, ink());
     if state.ui.truncated {
         notice(fb, t);
     }

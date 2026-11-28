@@ -16,13 +16,15 @@
 
 use crate::memory::layout::DIRECTMAP_BASE;
 
-// SAFETY: ek@nonos.systems — DIRECTMAP_BASE + phys is the canonical
+// SAFETY: ek@nonos.systems: DIRECTMAP_BASE + phys is the canonical
 // kernel mapping for the frames; the run is owned exclusively by the
 // broker between `alloc_contiguous` and `records::insert`, so no
 // other path aliases the VA. Volatile prevents elision.
 pub(super) fn zero_run(physical_start: u64, length: u64) {
     let kva = (DIRECTMAP_BASE + physical_start) as *mut u64;
     let words = (length / 8) as usize;
+    // SAFETY: as the function's comment says, the run is the broker's alone,
+    // mapped at DIRECTMAP_BASE, and `words` stays inside it.
     unsafe {
         for i in 0..words {
             core::ptr::write_volatile(kva.add(i), 0);

@@ -14,9 +14,12 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# Fuzz target for the Linux personality's readers of guest and package input,
-# mounted by capsule_linux_proofs. Run with:
+# Fuzz targets for the Linux personality's readers of guest and package input,
+# and of the frames SERVE_ONE's capsule sends, mounted by capsule_linux_proofs.
+# Run with:
 # cargo +nightly-2026-01-16 fuzz run linux_inputs
+# cargo +nightly-2026-01-16 fuzz run serve_wire
+# cargo +nightly-2026-01-16 fuzz run linux_socks
 
 [package]
 name = "capsule_linux_proofs-fuzz"
@@ -30,10 +33,54 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 nonos_capsule_linux_proofs = { path = ".." }
+nonos_inflate = { path = "../../inflate" }
+nonos_serve_wire = { path = "../../nonos_serve_wire" }
 
 [[bin]]
 name = "linux_inputs"
 path = "fuzz_targets/linux_inputs.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "box_word"
+path = "fuzz_targets/box_word.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "termios2_set"
+path = "fuzz_targets/termios2_set.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "tty_input_map"
+path = "fuzz_targets/tty_input_map.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "serve_wire"
+path = "fuzz_targets/serve_wire.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "linux_socks"
+path = "fuzz_targets/linux_socks.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "damage_boxes"
+path = "fuzz_targets/damage_boxes.rs"
 test = false
 doc = false
 bench = false

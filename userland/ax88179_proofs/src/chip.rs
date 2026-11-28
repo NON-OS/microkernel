@@ -1,59 +1,52 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! A scripted AX88179 behind MockBus: register reads answered with the
-//! values a test sets, every call recorded, one named request refused.
+//! A scripted AX88179: its descriptors as it shows them on SuperSpeed (as
+//! recalled, unverified: vendor interface 0 with interrupt IN 81h, bulk IN
+//! 82h, bulk OUT 03h), its PHY and FIFO answers, and writes refused on
+//! demand.
 
-use std::cell::Cell;
-use std::rc::Rc;
+use nonos_usbnet::mock::Call;
 
-use nonos_usbnet::mock::{Call, MockBus};
-use nonos_usbnet::Setup;
+pub const DEVICE: [u8; 18] =
+    [18, 1, 0, 3, 0xff, 0xff, 0, 9, 0x95, 0x0b, 0x90, 0x17, 0, 1, 1, 2, 3, 1];
+pub const CONFIG: [u8; 57] = [
+    9, 2, 57, 0, 1, 1, 0, 0xa0, 0x32, // configuration 1
+    9, 4, 0, 0, 3, 0xff, 0xff, 0, 0, // vendor interface
+    7, 5, 0x81, 3, 8, 0, 11, 6, 0x30, 0, 0, 8, 0, // status, interrupt IN
+    7, 5, 0x82, 2, 0, 4, 0, 6, 0x30, 3, 0, 0, 0, // bulk IN, 1024
+    7, 5, 0x03, 2, 0, 4, 0, 6, 0x30, 3, 0, 0, 0, // bulk OUT, 1024
+];
 
-/// A locally administered unicast address, made up for the tests.
-pub const MAC: [u8; 6] = [0x02, 0x00, 0x00, 0x17, 0x90, 0x01];
-/// BMCR with auto-negotiation enabled (bit 12) and full duplex, 1000.
-pub const BMCR: u16 = 0x1140;
-
+/// What the chip answers: PHY registers 0 and 11h, the FIFO word, and the
+/// vendor write (counted from 0) it refuses.
 pub struct Chip {
-    pub node_id: Vec<u8>,
-    pub physr: Rc<Cell<u16>>,
-    pub link_sts: u8,
-    pub eeprom: Option<u16>,
-    pub fifo_busy: bool,
-    /// A request refused: bRequest, wValue, wIndex, and the errno.
-    pub refuse: Option<(u8, u16, u16, i32)>,
+    pub control: u16,
+    pub phy: u16,
+    pub phy_fails: bool,
+    pub fifo: u32,
+    pub refuse: Option<usize>,
+    pub outs: usize,
 }
 
-impl Default for Chip {
-    fn default() -> Self {
-        let physr = Rc::new(Cell::new(0));
-        let (node_id, link_sts) = (MAC.to_vec(), 0x04);
-        Self { node_id, physr, link_sts, eeprom: None, fifo_busy: false, refuse: None }
-    }
+pub fn healthy() -> Chip {
+    Chip { control: 0x1140, phy: 0, phy_fails: false, fifo: 0, refuse: None, outs: 0 }
 }
 
-impl Chip {
-    pub fn bus(&self) -> MockBus {
-        let (id, physr, sts) = (self.node_id.clone(), self.physr.clone(), self.link_sts);
-        let (eeprom, busy, refuse) = (self.eeprom, self.fifo_busy, self.refuse);
-        MockBus::new(Box::new(move |call| {
-            let key = |s: &Setup| (s.request, s.value, s.index);
-            match (call, refuse) {
-                (Call::In(s, _) | Call::Out(s, _), Some((r, v, i, e))) if key(s) == (r, v, i) => {
-                    Err(e)
-                }
-                (Call::In(s, _), _) => match key(s) {
-                    (0x01, 0x10, 6) => Ok(id.clone()),
-                    (0x01, 0x02, 1) => Ok(vec![sts]),
-                    (0x01, 0x33, 1) => Ok(vec![0x03]),
-                    (0x01, 0x26, 2) => Ok(vec![0x20, 0x00]),
-                    (0x02, 3, 0x11) => Ok(physr.get().to_le_bytes().to_vec()),
-                    (0x02, 3, 0x00) => Ok(BMCR.to_le_bytes().to_vec()),
-                    (0x04, 0x43, 1) => eeprom.map(|w| w.to_le_bytes().to_vec()).ok_or(-32),
-                    (0x81, 0x8c, 0) => Ok(((busy as u32) << 30).to_le_bytes().to_vec()),
-                    _ => Err(-32),
-                },
-                _ => Ok(vec![]),
+pub fn answer(c: &mut Chip, call: &Call) -> Result<Vec<u8>, i32> {
+    match call {
+        Call::In(s, _) if s.request_type == 0xC0 => match (s.request, s.value, s.index) {
+            (2, 3, 0) => Ok(c.control.to_le_bytes().to_vec()),
+            (2, 3, 0x11) if !c.phy_fails => Ok(c.phy.to_le_bytes().to_vec()),
+            (0x81, 0x8C, 0) => Ok(c.fifo.to_le_bytes().to_vec()),
+            _ => Err(-32),
+        },
+        Call::Out(s, _) if s.request_type == 0x40 => {
+            c.outs += 1;
+            if c.refuse == Some(c.outs - 1) {
+                Err(-32)
+            } else {
+                Ok(vec![])
             }
-        }))
+        }
+        _ => Ok(vec![]),
     }
 }

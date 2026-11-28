@@ -50,7 +50,7 @@ pub(super) fn paint(state: &State, fb: &mut PaintBuffer, r: &Rect, h: u32) {
      * The part of busy that was the processes' own code, drawn over it: the
      * gap between the two lines is the kernel working on their behalf.
      */
-    spark::rate(fb, x, py, w, ph, &state.history.user, 100, c.ok);
+    spark::rate(fb, &Rect { x, y: py, w, h: ph }, &state.history.user, 100, c.ok);
     let sat = py + ph - ph * SATURATION / 100;
     dashed(fb, x, sat, w, c.danger);
     text::left(fb, x, sat + scale().px(DASH), b"SATURATION", c.danger, metrics().body_px);

@@ -18,4 +18,9 @@ pub(in crate::syscall::contract) struct ResolveContext {
     pub(in crate::syscall::contract) current_asid: u32,
     pub(in crate::syscall::contract) boot_session_nonce: Option<[u8; 16]>,
     pub(in crate::syscall::contract) capsule_revocation_epoch: u64,
+    /// Whether the caller may ask for a launch its caps do not give: the
+    /// desktop shell the kernel spawned, or a capsule SERVES pairs with one.
+    pub(in crate::syscall::contract) caller_launches: fn() -> bool,
+    /// The syscalls the token permits, derived when the token was installed.
+    pub(in crate::syscall::contract) allowlist: crate::syscall::contract::allowlist::Allowlist,
 }

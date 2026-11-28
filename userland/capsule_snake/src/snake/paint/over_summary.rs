@@ -18,7 +18,7 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::{Ink, Row};
 
 use crate::snake::state::Game;
-use crate::snake::ui::over_geom_rows::{summary_row, HEADS, SUMMARY_ROWS};
+use crate::snake::ui::over_geom_rows::{summary_row, HEADS};
 use crate::snake::ui::text::as_str;
 
 use super::num::Digits;
@@ -28,9 +28,9 @@ use super::{num, receipt};
 /// Each figure of the run as a shared row: its head left, its value right.
 pub fn paint(game: &Game, fb: &mut PaintBuffer) {
     let (w, h) = (fb.width, fb.height);
-    for index in 0..SUMMARY_ROWS {
+    for (index, &heading) in HEADS.iter().enumerate() {
         let value = value(game, index);
-        let row = Row::new(as_str(HEADS[index])).value(as_str(value.as_bytes()));
+        let row = Row::new(as_str(heading)).value(as_str(value.as_bytes()));
         row.value_ink(Ink::Text).draw(fb, summary_row(w, h, index));
     }
 }

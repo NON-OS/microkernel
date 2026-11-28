@@ -17,10 +17,12 @@ the image (`src/linux/image/`), and enters the serve loop. Main modules under `s
 - `serve/`: the loop, dispatch and per-area tables (`table_file.rs`, `table_net.rs`, ...).
 - `guest/`: a hosted process: descriptors, memory, signals, links.
 - `file/`: the guest's filesystem view over the store, path walk, epoll, eventfd, timerfd.
-- `net/`: family-local sockets, and streams carried by `net.sockets` or `net.anon`.
+- `net/`: family-local sockets, and streams carried through `net.socks5` or `net.anon` (`net/routed/`).
 - `unix/`, `wayland/`: the display connection and a Wayland server for guest windows.
 - `console/`, `terminal*.rs`: terminal runs. `install/`: fetch, authenticate, unpack.
-- `attest*.rs`, `origin.rs`: proving a program before it runs.
+- `attest*.rs`, `origin.rs`: proving a program before it runs. `app/`: the policy it is
+  bound to: the vendor's (`policies.txt`, compiled into `nonos_linux_policy::vendor`), a
+  vouched file beside it, or the project's default.
 
 ## How a guest syscall is served
 
@@ -41,14 +43,16 @@ From `Capsule.mk`:
 ```make
 # = CoreExec 0x1 | IPC 0x8 | Memory 0x10 | Crypto 0x20 | FileSystem 0x40
 #   | Debug 0x100 | GfxQuery 0x800 | GfxCreate 0x1000 | StoreWrite 0x4000000
-#   | ForeignExec 0x100000000 | LocalSign 0x200000000 = 0x304001979
-CAPSULE_REQUIRED_CAPS    := 0x304001979
-CAPSULE_OPTIONAL_CAPS    := 0x4
+#   | ForeignExec 0x100000000 = 0x104001979
+CAPSULE_REQUIRED_CAPS    := 0x104001979
+CAPSULE_OPTIONAL_CAPS    := 0x600000004
 ```
 
-The comment says no other capsule holds ForeignExec, and that Network (0x4) is optional and
-requested only by the install role. Extra instance endpoints for install, run and terminal
-roles are listed in `CAPSULE_INSTANCE_ENDPOINTS`.
+The comment says no other capsule holds ForeignExec, and that Network (0x4), LocalSign
+(0x200000000) and StreamImport (0x400000000) are optional: the install role asks for all three,
+StreamImport so it may start the model fetcher within its own capabilities, and the run.net role
+for Network alone, so no run of a guest holds the right to vouch or to feed the data volume. Extra instance endpoints for the install,
+run, run.net and terminal roles are listed in `CAPSULE_INSTANCE_ENDPOINTS`.
 
 ## Interface
 
@@ -58,37 +62,160 @@ instance endpoints above. Arguments: `install <name> <hash>` or `run <name> [cli
 
 The installer's exit code is its reason (`install/why.rs`), which the store shows in words.
 
+## Boxed runs
+
+The terminal's `linux --box <box> <program> [args]` runs the program held to a named box
+(`src/linux/boxed/`, armed in `terminal_box.rs`):
+
+- `strict`: no network; only the run's own `/tmp` is written.
+- `offline`: no network; the image is read-only, and the run's own folders (`/tmp`, `/home`,
+  `/root`, `/run`, `/var/tmp`, `/dev/shm`) are written.
+- `allow:<folder>,...`: only the folders named, each inside those, are written. A destination
+  item (`net:<IPv4 or name>:<port>`) lets the run open TCP streams to it, over the anonymity
+  network, and to nothing else. Such a box runs only in the terminal role that holds Network
+  (`app.linux.term.net`), which runs no other box (`boxed/terminal_run.rs`); the report names
+  each destination reached (`boxed/connected.rs`, `boxed/net_report.rs`).
+
+Each box grants a terminal and execve; every program the run execs is held to it too. The box
+narrows the program's own policy (`app/identity_box.rs`) and never widens it, but for one case:
+a program with no policy of its own (the project's default) gets NET_ANON from a box naming
+destinations, held to exactly that list, and so does each such program the run execs. A
+program whose published policy grants no network has none in any box. Each box has one hash,
+BLAKE3 under `NONOS.linux.box.v1` of its canonical form (`boxed/hash.rs`).
+
+At the end the run sends a `BOX REPORT v1` to the terminal that started it: the box and its hash,
+what the program actually had (the box narrowed by its own policy), each kind of refused action
+with its count and first three examples, whether it started, and the exit status, followed by one
+`[BOX] v=1 preset=... policy=... refused=N <kind>=N ... started=yes|no exit=N source=capsule_linux`
+line. The terminal names the run a key ahead of its words (`--box-key=<hex>`), and every report
+frame opens with `TAG_BOX` and that key (`boxed/frames.rs`), so the guest, which writes the same
+channel and never sees the key, cannot forge the report; the terminal draws it after the run's
+output ends and writes the `[BOX]` line to the serial log. A full inbox is waited on, not dropped.
+A run that stops before its guest starts still reports why (`start_stop.rs`). A refused action is
+counted once for each kind per call. The counts are this capsule's enforcement, not the kernel's
+sealed histogram, which counts by errno.
+
+The program's app_id is noted to slot 0 of the kernel's seal before its guest starts
+(`seal_note.rs`, I-C6), so a family running a proved program is kept to be proved; the
+capsule's own BusyBox, whose app_id no verifier takes, is not noted.
+
 ## Network
 
 A guest's sockets stay inside the family, except a stream to an address outside
 127.0.0.0/8. That stream follows the network the person chose, read for each connection the
 way every capsule holding Network reads it: `nonos_route_link`'s pick over the policy store's
-default network and the anonymity networks that run (`net/guest_route.rs`).
+default network and the anonymity networks that run (`net/guest_route.rs`). `net/routed/`
+opens and carries it.
 
-- Anyone: a net.anon stream, opened through its handle front (`net/connect_anon.rs`,
-  `net/anon_*.rs`). A name the guest looked up goes to the exit unresolved, a literal address
-  as its dotted quad, so nothing here looks a name up. With net.anon not running the connect
-  is ENETUNREACH, the serial log says `[LINUX] refused connect <ip>:<port>: the Anyone
-  network, the default, is not running`, and nothing else is tried.
-- Nym, or a default that cannot be read: a net.sockets mixnet socket, as before. A mixnet
-  with no gateway is ENETUNREACH.
-- Direct: the mixnet as well. A guest never reaches the network directly, whatever the
-  default. That is deliberate (`net/connect_out.rs`, `design/install-network.md`).
+- The host goes by name. A name the guest looked up was answered here with a stand-in address
+  in 100.64.0.0/10 (`net/dns/`); a connect to that address goes as the name, unresolved, and the
+  exit resolves it. A literal address goes as its dotted quad. Nothing on this machine looks a
+  name up, and nothing is ever sent in the clear.
+- Anyone: a net.anon stream, opened through its handle front (`net/routed/anyone.rs`); once
+  open the socket holds it as its own net.anon stream (`net/anon_*.rs`).
+- Nym: one of net.socks5's named streams, opened as an install's own stream is on Route::Nym,
+  by `nonos_route_link`'s opening (`RouteOpening::begin_on`: a reset, the SOCKS5 greeting, a
+  CONNECT naming the host as a DOMAINNAME, ATYP 3), and carried in slices of 50 ms so no guest
+  waits on another's (`net/routed/nym.rs`, `link.rs`, `pump.rs`). This capsule is one caller
+  for every guest, so each stream names its own stream number at the proxy, 1 to 7: an eighth
+  at once is ENOBUFS. net.sockets' mixnet socket is never used: its frames carry an address and
+  refuse every name, which left a guest with no way to reach a host by name over Nym.
+- Direct: Nym as well. A guest never reaches the network directly, whatever the default. That
+  is deliberate (`net/guest_route.rs`).
+- A close does not lose what was written. A Nym stream closed, or left by a guest that exits,
+  with written bytes net.socks5 has not taken yet is kept, held by no socket, and carried on by
+  the serve loop until they have gone, in order and once, for 10 s at most; when the family
+  ends, the capsule carries them before it exits (`net/routed/closing.rs`, `linger.rs`,
+  `queue.rs`). What came back unread is dropped, and SO_LINGER of 0 s drops the queue too, as
+  Linux's reset does. On Anyone nothing is queued here: a write is told only what net.anon has
+  already sent as RELAY_DATA, and the close's RELAY_END follows it on the same circuit.
+- Not ready yet: a default the policy store does not give (no store yet, or the restore not
+  done), a network whose service has not registered, or net.anon with no directory, link or
+  circuit, is asked again each second, up to the 45 s an install's own open allows
+  (`nonos_route_link`'s OPEN_MS), and is then ENETUNREACH (`net/routed/retry.rs`). A default
+  that cannot be read never becomes Nym. A blocking connect waits; a non-blocking one is
+  EINPROGRESS and is told by POLLOUT and SO_ERROR, as on Linux. A destination that refuses (the
+  exit's policy, the host, no exit for it) is refused at once and not asked again, and no
+  failure on one network is answered by trying another.
+- When a stream cannot open, the run's own Terminal window says so in one line, naming the
+  network and a reason and never the host or the port, for example
+  `[LINUX] net: Nym could not open a stream: the Nym mixnet is not connected yet`
+  (`net/routed/line.rs`, `said.rs`). It is a private write to the run's window, which never
+  reaches serial; a run on no terminal says it on the debug channel, which a release keeps off
+  serial.
+
+A family holding NET_ANON also has a SOCKS endpoint at 127.0.0.1:9050, unless one of its own
+sockets listens there (`net/routed/endpoint.rs`). It takes SOCKS5 with no authentication,
+SOCKS4 and SOCKS4a, CONNECT only, to an IPv4 address or a name (`net/routed/socks/`). IPv6 is
+refused with reply 8, BIND and UDP ASSOCIATE with reply 7, and a request longer than 512 bytes
+is refused. A whole CONNECT is held to the same policy and route as a plain connect, and opens
+on the chosen network by name: a name stays a name, a stand-in address goes back to being its
+name, a literal address goes as its dotted quad. The reply is success once the stream is open,
+or general failure, not allowed, network unreachable, host unreachable or connection refused
+from why it did not; then the guest's socket is the stream. No line names the destination, only
+its length. So a program that speaks SOCKS needs nothing else, for example
+`monero-wallet-cli --proxy 127.0.0.1:9050 --daemon-address <node>:18089`.
 
 Datagrams outside the family stay ENETUNREACH, binds and listens outside loopback EACCES, a
 raw internet socket EPERM (`net/policy.rs`), and any family but AF_INET and AF_UNIX, packet
 sockets among them, EAFNOSUPPORT (`net/socket.rs`). net.anon has no half-close, so shutting only
-the writing side of an Anyone stream is EOPNOTSUPP, as it is on the mixnet; shutting both
-sides closes it. A connect over Anyone returns once net.anon has sent the exit its BEGIN, so
-a far end that refuses is reported by the first read, as ECONNREFUSED. net.anon gives one
+the writing side of an Anyone stream is EOPNOTSUPP, and a stream on Nym has none at all;
+shutting both sides of an Anyone stream closes it. A connect over Anyone returns once net.anon
+has sent the exit its BEGIN, so a far end that refuses is reported by the first read, as
+ECONNREFUSED. net.anon gives one
 caller at most 16 streams and this capsule is one caller for all its guests: a connect past
 that is ENOBUFS. net.anon cannot be asked whether bytes wait without taking them, so a poll
 or read takes them into the socket's own buffer, which never holds more than one 32 KiB reply
 (`net/sock/anon_rx.rs`).
 
-net.sockets and net.anon both take Network to reach. Only the install role is spawned with it
-(`CAPSULE_OPTIONAL_CAPS := 0x4`, `src/userspace/capsule_linux/roles.rs`); in the run and
-terminal roles neither service answers a guest.
+net.socks5 and net.anon both take Network to reach. The run and terminal roles are spawned
+without it, so there neither service answers a guest. A run whose program's policy has
+NET_ANON asks the kernel, by `MkLinuxRunNet` naming its own pid, to be started again as
+`app.linux.run.net`, which holds Network, binds the same policy again and exits unless it has
+NET_ANON (`src/linux/run_net.rs`, `src/userspace/capsule_linux/run_net.rs`). That role answers
+no requests: its inbox takes only input_router's events, checked by sender. The install role
+holds Network as well (`src/userspace/capsule_linux/roles.rs`).
+
+A policy whose `net_dests_hash` names a destination list reaches only what the list allows,
+the address or the name the guest looked up, on the ports it names (`app/reach.rs`,
+`nonos_linux_policy::dests`). After an exec it is held to every list on the way, two at most;
+a third takes NET_ANON away. Only a vendor row carries its list today (`dests=` in
+`policies.txt`); a policy naming a list this capsule does not hold is served without NET_ANON.
+
+## Wayland
+
+`src/linux/wayland/` is the server a guest window talks to. What it does, plainly:
+- A window is shown whole and takes input everywhere, so a region (`region.rs`) and a
+  surface's opaque and input regions, transform and scale change nothing. They are still
+  objects a client can name, destroy and reuse.
+- Only a toplevel's commit reaches the screen (`commit.rs`). Subsurfaces are kept as
+  objects; their pixels are not composed onto the window yet.
+- An XRGB8888 buffer is shown opaque (`opaque.rs`); only ARGB8888 and XRGB8888 are taken.
+- A guest's selection and primary selection are its own (`clip/`): offered to all its devices,
+  read by its clients, never offered to another guest. Text alone goes to and from the user's
+  clipboard service, only within 5 s of a key or button the focused window got (`clip/desk.rs`).
+  A drag is cancelled at once, and a cursor shape a guest asks for changes nothing: the
+  cursor is the compositor's own.
+- Decorations are always server-side (`decoration.rs`): the window manager frames a guest's
+  window like any other.
+- zxdg_output_manager_v1 says the one screen's logical place and size, as wl_output does.
+  wp_viewporter makes viewports, but their source and destination change nothing: a buffer is
+  shown at its own size (`route_output.rs`).
+- xdg_activation_v1 issues tokens, done on commit, but activating changes nothing: a guest has
+  one window and focus is the person's. A single-pixel buffer is a real wl_buffer, but only
+  pixels from shared memory are shown, so a commit of one shows nothing (`route_misc.rs`).
+- A popup is dismissed as soon as it is asked for (`route_rest.rs`): a guest's window is one
+  surface, and a menu it opens is not shown. Moving, resizing and minimizing are the window
+  manager's, which the person drives, so a guest asking does nothing. The cursor is the
+  compositor's own, so a cursor surface is taken and never shown, and touch is never sent
+  (`route_seat.rs`). Every object a request makes is made, so a request naming an id the
+  client never made, or one already gone, is its own mistake: it is answered with
+  wl_display.error (invalid_object), which ends the client, and nothing more from it is
+  served (`display_error.rs`).
+- Keys are sent as the evdev keys of a US board, with the xkb modifier masks (`evdev.rs`,
+  `xkb_mods.rs`); buttons as BTN_LEFT onward, the wheel as axis events (`pointer_codes.rs`).
+  Other layouts need the scancode in the input event. No leave events are sent: the router
+  sends input only while the window has focus.
 
 ## Installing a shipped Qwen tier
 
@@ -115,7 +242,7 @@ volume). A name in the namespace that is no shipped tier is reason 13. Proofs:
   model while an internet socket is open.
 - A program read from the store is checked by `prove` in `start_guest.rs` before it runs, and
   refused if the check fails (`origin.rs`, `attest.rs`).
-- Package keyrings are pinned at build time by `build.rs`; see `design/package-trust.md`.
+- Package keyrings are pinned at build time by `build.rs`.
 
 ## What a guest can make this capsule hold
 

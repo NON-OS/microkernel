@@ -29,6 +29,7 @@ dependencies = [
  "libm",
  "nonos_app_skeleton",
  "nonos_audio_proto",
+ "nonos_hwreport",
  "nonos_route_proof",
  "nonos_toolkit",
 ]
@@ -69,6 +70,10 @@ dependencies = [
 
 [[package]]
 name = "nonos_audio_proto"
+version = "0.1.0"
+
+[[package]]
+name = "nonos_hwreport"
 version = "0.1.0"
 
 [[package]]

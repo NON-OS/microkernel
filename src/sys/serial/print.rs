@@ -26,44 +26,24 @@ pub fn print(s: &[u8]) {
     with_serial_lock(|| emit(s));
 }
 
-pub fn print_str(s: &str) {
-    print(s.as_bytes());
+/// A process's own bytes (MkDebug, stdout), in one write as it gave them; a
+/// line it splits across calls is its own (column.rs keeps the kernel's whole).
+pub fn passthrough(s: &[u8]) {
+    print(s);
+}
+
+/// A whole line, begun at column 0 (column.rs), in one write under the lock.
+pub fn line(s: &[u8]) {
+    with_serial_lock(|| {
+        emit(super::column::opening());
+        emit(s);
+        emit(b"\r\n");
+    });
 }
 
 pub fn println(s: &[u8]) {
     with_serial_lock(|| {
         emit(s);
         emit(b"\r\n");
-    });
-}
-
-pub fn print_hex(val: u64) {
-    const HEX: &[u8] = b"0123456789ABCDEF";
-    with_serial_lock(|| {
-        emit(b"0x");
-        for i in (0..16).rev() {
-            let nibble = ((val >> (i * 4)) & 0xF) as usize;
-            write_byte(HEX[nibble]);
-        }
-    });
-}
-
-pub fn print_dec(mut val: u64) {
-    with_serial_lock(|| {
-        if val == 0 {
-            write_byte(b'0');
-            return;
-        }
-        let mut buf = [0u8; 20];
-        let mut i = 0;
-        while val > 0 {
-            buf[i] = b'0' + (val % 10) as u8;
-            val /= 10;
-            i += 1;
-        }
-        while i > 0 {
-            i -= 1;
-            write_byte(buf[i]);
-        }
     });
 }

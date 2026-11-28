@@ -15,23 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub mod api;
+mod argv;
+pub mod argv_bound;
+mod entered;
 pub mod inbox_name;
 pub mod init;
-pub mod isolation;
 pub mod pcb;
-mod pcb_memory;
 mod pcb_memory_share;
 mod pcb_ops;
 mod pcb_reserve_unmapped;
-mod pcb_vma_cut;
 mod pcb_vmas;
+pub(crate) mod spawn_tier;
 pub mod suspend;
 pub mod table;
 pub mod thread_group;
 pub mod types;
 
 pub use api::*;
-pub use isolation::*;
+pub use argv::set_argv;
 pub use pcb::ProcessControlBlock;
 pub use suspend::*;
 pub use table::*;

@@ -75,6 +75,9 @@ import Nonos
 #print axioms Nonos.Loader.accepted_entry_inside_file
 #print axioms Nonos.NetParse.a_pointer_ends_the_walk
 #print axioms Nonos.Paging.confined_preserves_no_wx
+#print axioms Nonos.PagingGlobal.user_never_global
+#print axioms Nonos.PagingGlobal.kernel_keeps_global
+#print axioms Nonos.PagingGlobal.user_entry_never_survives_switch
 #print axioms Nonos.Path.leading_dotdot_neutralized
 #print axioms Nonos.Secure.every_trace_is_secure
 #print axioms Nonos.Secure.dma_owned_by_caller
@@ -374,13 +377,15 @@ import Nonos
 #print axioms Nonos.Fairness.rotateN_to_head
 #print axioms Nonos.Fairness.reaches_head
 
--- Trusted-path audit fixes (PR #405). Each theorem pins the property the code
+-- Trusted-path audit fixes (a pull request). Each theorem pins the property the code
 -- change establishes, on Lean's standard axioms alone.
 #print axioms Nonos.FrameNoAlias.alloc_no_alias
 #print axioms Nonos.FrameNoAlias.bump_aliases
 #print axioms Nonos.FrameNoAlias.fixed_none_on_empty
-#print axioms Nonos.InputConsumer.drain_implies_post
+#print axioms Nonos.InputConsumer.post_iff_source
+#print axioms Nonos.InputConsumer.drain_iff_consumer
 #print axioms Nonos.InputConsumer.irq_only_cannot_drain
+#print axioms Nonos.InputConsumer.the_router_drains_without_posting
 -- And who can hold a token to stamp with in the first place: only the process
 -- the call was addressed to, spent once.
 #print axioms Nonos.ReplyAuthorization.a_reply_token_comes_from_a_call_to_the_replier
@@ -778,3 +783,26 @@ import Nonos
 #print axioms Nonos.IommuSnoop.the_default_is_conservative
 #print axioms Nonos.IommuSnoop.reading_the_record_is_sound
 #print axioms Nonos.IommuSnoop.reading_the_record_is_sound_before_the_probe
+
+-- The grant envelope, the spawn trims, the image ceiling gate, the derived
+-- syscall allowlist and the surface share rights.
+#print axioms Nonos.GrantEnvelope.decision_iff
+#print axioms Nonos.GrantEnvelope.grants_stay_in_envelope
+#print axioms Nonos.GrantEnvelope.old_rule_exceeds_envelope
+#print axioms Nonos.GrantEnvelope.new_rule_refuses_it
+#print axioms Nonos.SecretLog.unlogged_idem
+#print axioms Nonos.SecretLog.secrets_kept
+#print axioms Nonos.ImageCeilingGate.gate_ok_iff
+#print axioms Nonos.ProfileTrim.offline_has_no_network
+#print axioms Nonos.ProfileTrim.trim_keeps_secrets
+#print axioms Nonos.AllowlistBits.derive_is_table
+#print axioms Nonos.AllowlistBits.decide_eq_allowed
+#print axioms Nonos.ShareRights.revoked_pid_not_receiver
+#print axioms Nonos.ShareRights.grant_bounded
+#print axioms Nonos.ShareRights.attach_named_or_owner
+#print axioms Nonos.InheritBound.inherited_never_forbidden
+#print axioms Nonos.InheritBound.chain_narrows
+#print axioms Nonos.ResolverChain.resolve_ok_iff
+#print axioms Nonos.ResolverChain.stale_epoch_refused
+#print axioms Nonos.RevokeBound.decision_iff
+#print axioms Nonos.RevokeBound.narrows_old

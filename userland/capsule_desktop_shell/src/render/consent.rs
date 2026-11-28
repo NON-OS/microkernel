@@ -15,10 +15,11 @@ use crate::render::ui_font::valid_str;
 use crate::state::Context;
 
 const TITLE: &str = "Launch third-party app?";
+
 const NOTE: &str = "Its signature is checked as it loads; it gets only its manifest's permissions.";
 
 pub(super) fn words(ctx: &Context) -> Option<Words> {
-    let name = valid_str(ctx.pending_consent.as_deref()?);
+    let name = valid_str(ctx.pending.pending_consent.as_deref()?);
     Some(Words {
         title: TITLE.into(),
         body: format!("{name}: {NOTE}"),

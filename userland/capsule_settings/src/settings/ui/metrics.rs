@@ -17,11 +17,9 @@
 //! Panel geometry.
 //!
 //! Every size here is a logical pixel, read once at the display scale through
-//! `metrics()`. The AA text facade clamps at `ttf::MIN_UI_PX` (17.0) for draw
-//! *and* measure. A caption asked for at 13px renders at 17px but measures at
-//! 17px too, so rows sized for a smaller caption would overflow the box they
-//! were measured into. The scale below starts at the floor and the rows are
-//! tall enough to hold two lines of it.
+//! `metrics()`. The AA text facade clamps proportional text at
+//! `ttf::MIN_UI_PX` (14) for draw *and* measure. The scale below starts at the
+//! body size, 17, and the rows are tall enough to hold two lines of it.
 
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::font::ttf::line_height;

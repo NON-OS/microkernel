@@ -81,6 +81,6 @@ fn entry(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, row: (&Row, u64), ram_kb:
     );
     let bx = x + c.panel_pad + name_w + gap;
     let bw = right.saturating_sub(value_w * 3 + gap).saturating_sub(bx);
-    let by = y + (c.bar_row_h - c.bar_h) / 2;
-    bars::hbar(fb, bx, by, bw, c.bar_h, row.mem_kb, den, state_tint(row.state));
+    let bar = Rect { x: bx, y: y + (c.bar_row_h - c.bar_h) / 2, w: bw, h: c.bar_h };
+    bars::hbar(fb, &bar, row.mem_kb, den, state_tint(row.state));
 }

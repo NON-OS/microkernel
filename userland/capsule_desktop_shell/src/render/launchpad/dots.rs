@@ -18,7 +18,7 @@ fn with_strip<R>(ctx: &Context, f: impl FnOnce(Tabs, Rect) -> R) -> R {
     let n = pages(ctx);
     let names = if n < 2 { Vec::new() } else { labels(n) };
     let words: Vec<&str> = names.iter().map(String::as_str).collect();
-    let tabs = Tabs::new(&words, ctx.launchpad_page);
+    let tabs = Tabs::new(&words, ctx.launchpad_ui.launchpad_page);
     f(tabs, place(&tabs, ctx.width, ctx.height, dots_band()))
 }
 

@@ -16,22 +16,27 @@
 
 
 //! Where Alpine's packages come from: Alpine's CDN, by name. The name is
-//! resolved by the network the install leaves through (http_route.rs), never
-//! in the clear unless Direct is the person's choice. A build sets
-//! NONOS_ALPINE_MIRROR to name:port, or to a.b.c.d:port for a mirror on the
-//! local network, to use another; Alpine's own signatures authenticate the
+//! resolved by the network the install leaves through (http/route.rs), never
+//! in the clear unless Direct is the person's choice. A development build
+//! (dev-mirror) takes the host's relay instead, at the address QEMU's user
+//! network gives the host, dialled directly (docs/build/dev-mirror.md). No
+//! setting moves either: build.rs refuses NONOS_ALPINE_MIRROR in every
+//! build. Alpine's own signatures and the market's pin authenticate the
 //! bytes whichever mirror serves them.
 
-const DEFAULT: &str = "dl-cdn.alpinelinux.org:80";
+#[cfg(not(feature = "dev-mirror"))]
+const AT: &str = "dl-cdn.alpinelinux.org:80";
+#[cfg(feature = "dev-mirror")]
+const AT: &str = "10.0.2.2:8080";
 
 /// The name a CDN serves Alpine's tree under, the Host line for a mirror
 /// given by address.
 pub const HOST_LINE: &str = "dl-cdn.alpinelinux.org";
 
-/// The mirror this image was built for: its name or address, its port, and
+/// The mirror this build fetches from: its name or address, its port, and
 /// the Host line it is asked with.
 pub fn mirror() -> (&'static str, u16, &'static str) {
-    parse(option_env!("NONOS_ALPINE_MIRROR").unwrap_or(DEFAULT))
+    parse(AT)
 }
 
 /// `name:port` or `a.b.c.d:port`, the port 80 when absent or unreadable. A
@@ -44,4 +49,21 @@ pub fn parse(at: &str) -> (&str, u16, &str) {
         false => name,
     };
     (name, port.parse().unwrap_or(80), host)
+}
+
+/// Where a mirror named when the image was built, `at` and `port`, is
+/// dialled: the mirror itself. A development build (dev-mirror) dials the
+/// host's relay in its place, as it does for Alpine, and asks it with the
+/// mirror's own name as the Host line, so the relay fetches from that
+/// mirror; the guest checks the archive's signature whichever serves it.
+#[cfg(not(feature = "dev-mirror"))]
+pub fn dialled(at: &'static str, port: u16) -> (&'static str, u16) {
+    (at, port)
+}
+
+/// The same, in a development build: the host's relay.
+#[cfg(feature = "dev-mirror")]
+pub fn dialled(_: &'static str, _: u16) -> (&'static str, u16) {
+    let (at, port, _) = mirror();
+    (at, port)
 }

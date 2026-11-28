@@ -1,0 +1,79 @@
+# bt_usb_proofs
+
+Host tests for `capsule_driver_bt_usb`. The capsule's own `link`, `usb`
+choice and limit, and `hid` modifier files are compiled here through
+`#[path]`, unchanged. Everything in `src/` is `#[cfg(test)]`.
+
+`air/` is the far side of the USB pipes the capsule drives:
+- a controller that answers bring-up through the HCI proofs' simulator,
+  and scan, connect, encryption, Disconnect and LE Connection Update as
+  Vol 4, Part E describes them. It cuts events into 16-octet transfers
+  and fails the proof on a transfer longer than what was armed;
+- the SMP proofs' responder, written apart from the initiator under test;
+- the HOGP proofs' peripheral and its databases;
+- ACL both ways in 27-octet packets, each freed with Number of Completed
+  Packets; it fails the proof if the host asks over ATT before the link is
+  encrypted.
+
+Once the host has had nothing to do for a while, scripted acts run:
+notifications, signaling frames, raw events, and the link dropping. The
+environment's clock moves a millisecond each time it is read, and the
+peer's user types whatever passkey the capsule shows.
+
+24 tests:
+
+| File | Tests | What it checks |
+|---|---|---|
+| `usb_tests.rs` | 3 | an event read arms the whole packet and never more than 64 octets; the Bluetooth configuration and its value taken; another device, an empty list, an over-long event packet, a short header and non-configuration descriptors told apart |
+| `pick_tests.rs` | 4 | the HID service in either UUID list; a HID appearance, and others not; report types a central may not answer passed over; broken advertising data ends the walk without a match |
+| `modifier_tests.rs` | 2 | the eight modifier usages to their boot report bits; the layout chord |
+| `find_tests.rs` | 2 | no HID device: the look ends after 10 s, passive, with the scan stopped; the scan stops before connecting |
+| `link_tests.rs` | 1 | a keyboard heard, connected, paired by passkey entry, encrypted with the responder's key, HID ready, a key down and up posted, the link lost |
+| `mouse_tests.rs` | 2 | a mouse pairs by Just Works with nothing shown and its motion and button posted and released; a key held when the link drops is released |
+| `refuse_tests.rs` | 4 | Numeric Comparison declined and no key used; a refused key ends the link and Disconnect closes it; a silent peripheral runs out the ATT timer; a hardware error ends the link |
+| `signal_tests.rs` | 3 | timing in range accepted and applied with LE Connection Update; out of range rejected and not applied; an LE credit channel request rejected |
+| `credit_tests.rs` | 1 | three LE buffers freed late: the public key waits whole for buffers, and pairing finishes |
+| `early_tests.rs` | 1 | the peer reads the Device Name before pairing and is answered on the clear link |
+| `trust_tests.rs` | 1 | a keyboard paired by Just Works moves the pointer but its keys are not posted, and the log says so |
+
+Breaks tried, each caught by at least one test: the 64-octet cap, the
+configuration header length, the connectable report types, a zero-length
+advertising structure, the scan left on, an accepted update not applied,
+Numeric Comparison accepted, a refused key ignored, held input not
+released, the modifier bits, the Disconnect reason, a PDU dropped when no
+buffer is free, the peer's early reads not answered, and keys posted from
+a Just Works bond.
+
+## Intel firmware download
+
+`src/intel/` mounts the capsule's `src/vendor/intel/` unchanged and runs it
+against `model*.rs`, an Intel controller written from btintel.c's and
+btusb.c's description: Read Version in TLV and old form, Read Boot Params,
+Secure Send on bulk OUT with a Command Complete for each fragment, the
+Secure Send Result once the last data octet has come, Intel Reset into the
+firmware answered by the bootup event alone, DDC and the event mask. Events
+go out in 16-octet interrupt transfers, or on bulk IN. The firmware sent is
+the carried linux-firmware files themselves.
+
+| File | Tests | What it checks |
+|---|---|---|
+| `intel/version_tests.rs` | 5 | the TLV fields kept, the running build and the bootloader's minimum, a TLV past the end, a stray octet, a short value, a firmware id that is not a name, the old form |
+| `intel/name_tests.rs` | 4 | CNVi/CNVr packing; ibt-0041-0041, ibt-1040-0041, ibt-0291-0291; Blazar's -iml and firmware id; ibt-19-32-1 in decimal, SfP and later not |
+| `intel/carried_tests.rs` | 2 | every carried file frames whole for each engine and names its boot address and build, and has a DDC unless a loader; WHENCE's links and ibt-20-0-3 |
+| `intel/runs_tests.rs` | 1 | aligned runs only |
+| `intel/iml_tests.rs` | 3 | a BE201: loader, DSBR, the firmware the loader names, DDC named from the loader's version; a loader naming nothing carried; a running BE201 matched against its loader's build |
+| `intel/ccp_tests.rs` | 2 | an AX200 takes ibt-20-1-3 (also as 0-3) and ibt-20-1-4; a running one left running |
+| `intel/send_tests.rs` | 4 | 252-octet fragments, kind first; the ECDSA header, then every command; the RSA header in five fragments; headers missing for an engine |
+| `intel/flow_tests.rs` | 5 | an AX210 loaded, booted, DDC, mask, Reset; events on bulk IN and a result before the last Complete; the carried build already running not loaded; another build sent back; a product not marked combined left alone |
+| `intel/legacy_tests.rs` | 4 | an AX201 in the old form by its link; a TLV-answering HrP asked again; Limited_CCE refused; a running AX201 left running |
+| `intel/refuse_tests.rs` | 4 | rejected firmware not booted and sent back; a refused fragment; firmware not carried refused by name; another platform or variant |
+| `intel/timeout_tests.rs` | 2 | no bootup event: a second, then back to the bootloader; no Secure Send Result: five seconds |
+| `intel/ddc_tests.rs` | 2 | DDC entries length first; the carried DDC entry by entry after boot |
+
+`verification/host_mutants/bt-intel.json` holds a mutant for each rule of
+the loader (45), each killed by `intel::`:
+`tools/nonos-host-mutants verification/host_mutants/bt-intel.json`.
+
+```
+RUST_TEST_THREADS=1 cargo test --release --config profile.release.overflow-checks=true
+```

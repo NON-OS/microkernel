@@ -28,9 +28,16 @@ pub mod theme;
 #[path = "../../toolkit/src/protocol/mod.rs"]
 pub mod protocol;
 
+/// The NØNOS design tokens the schemes and their proofs read, at the
+/// `crate::design` path `theme/schemes/nonos.rs` names.
+#[path = "toolkit_design.rs"]
+pub mod design;
+
 #[cfg(test)]
 mod wcag;
 
+#[cfg(test)]
+mod brand_roles_tests;
 #[cfg(test)]
 mod category_ink_tests;
 #[cfg(test)]
@@ -43,6 +50,10 @@ mod contrast_tests;
 mod derive_alpha_tests;
 #[cfg(test)]
 mod derive_tests;
+#[cfg(test)]
+mod design_token_tests;
+#[cfg(test)]
+mod nonos_scheme_tests;
 #[cfg(test)]
 mod oklab;
 #[cfg(test)]

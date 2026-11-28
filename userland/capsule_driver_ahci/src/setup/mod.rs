@@ -17,6 +17,7 @@
 mod claim;
 mod driver;
 mod irq;
+mod master;
 mod mmio;
 mod open;
 mod pci;
@@ -24,6 +25,7 @@ mod probe;
 mod remap;
 mod say_hba;
 mod say_port;
+mod say_port_map;
 mod say_skipped;
 mod sequence;
 mod serve;

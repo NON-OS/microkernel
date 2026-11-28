@@ -16,7 +16,7 @@
 
 // Every layout size the restyle uses, in logical pixels: `metrics()` and
 // `card_metrics()` read each once at the display scale. Nothing here is sized
-// below ttf::MIN_UI_PX (17.0), which clamps both draw and measure. The window's
+// below ttf::MIN_UI_PX (14), which clamps both draw and measure. The window's
 // opening size stays logical, as the manifest declares it, and so do the row
 // height and column widths, which the shared table scales itself.
 

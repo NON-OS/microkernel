@@ -17,7 +17,7 @@ const FOLDER_NOTE: &str =
     "The folder and everything in it are removed. There is no Trash to get them back from.";
 
 pub(super) fn words(ctx: &Context) -> Option<Words> {
-    let target = ctx.pending_delete.target()?;
+    let target = ctx.pending.pending_delete.target()?;
     Some(Words {
         title: format!("Delete \"{}\"?", target.name),
         body: (if target.is_dir { FOLDER_NOTE } else { FILE_NOTE }).into(),

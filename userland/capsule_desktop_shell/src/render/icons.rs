@@ -47,6 +47,7 @@ pub(super) fn icon_id(icon: LauncherIcon) -> IconId {
         LauncherIcon::VideoPlayer => IconId::VideoPlayer,
         LauncherIcon::Install => IconId::Install,
         LauncherIcon::Qwen => IconId::Qwen,
+        LauncherIcon::Simplex => IconId::Simplex,
     }
 }
 

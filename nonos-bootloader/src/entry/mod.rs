@@ -17,10 +17,13 @@
 mod action;
 mod approval;
 mod boot;
+mod boot_disk;
 mod boot_evidence;
 mod dev;
+mod firmware_package;
 mod init;
 mod install_source;
+mod loader_path;
 mod mode;
 mod pipeline;
 mod proofs;

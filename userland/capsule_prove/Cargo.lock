@@ -23,6 +23,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "agentproof_policy"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos_linux_policy",
+]
+
+[[package]]
+name = "agentproof_receipt"
+version = "0.1.0"
+dependencies = [
+ "agentproof_policy",
+ "blake3",
+ "nonos_linux_policy",
+ "nonos_proof_abi",
+]
+
+[[package]]
 name = "arrayvec"
 version = "0.7.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -86,6 +104,15 @@ name = "find-msvc-tools"
 version = "0.1.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aedcfb3409746eddb02b9e19ebda1c3394f759a152e48ee875a0844d1b955484"
+
+[[package]]
+name = "isolation_stark"
+version = "0.1.0"
+dependencies = [
+ "nonos-stark",
+ "nonos_proof_abi",
+ "stark_proofs",
+]
 
 [[package]]
 name = "libc"
@@ -153,6 +180,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_linux_policy"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+]
+
+[[package]]
 name = "nonos_policy_client"
 version = "0.1.0"
 dependencies = [
@@ -165,11 +199,27 @@ name = "nonos_policy_proto"
 version = "0.3.0"
 
 [[package]]
+name = "nonos_proof_abi"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos-device-attest",
+ "nonos-stark",
+ "nox_verify",
+]
+
+[[package]]
 name = "nonos_prove"
 version = "0.1.0"
 dependencies = [
+ "agentproof_policy",
+ "agentproof_receipt",
+ "isolation_stark",
  "nonos-device-attest",
+ "nonos-stark",
  "nonos_app_skeleton",
+ "nonos_linux_policy",
+ "nonos_proof_abi",
  "nonos_toolkit",
  "nonos_userland_libc",
 ]
@@ -188,6 +238,14 @@ name = "nonos_userland_libc"
 version = "0.3.0"
 dependencies = [
  "linked_list_allocator",
+]
+
+[[package]]
+name = "nox_verify"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#a41bb8bb0dacfea614acc6fb500d0b96abd78d2b"
+dependencies = [
+ "nonos-stark",
 ]
 
 [[package]]

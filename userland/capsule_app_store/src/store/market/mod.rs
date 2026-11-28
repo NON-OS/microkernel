@@ -18,7 +18,11 @@
 
 mod detail;
 mod failure;
+mod kec;
 mod list;
+mod logo;
+mod policy;
+mod price;
 mod ready;
 mod release;
 mod service;
@@ -26,7 +30,11 @@ mod wire;
 
 pub use detail::{fetch as get_app, Detail};
 pub use failure::Failure;
+pub use kec::Kec;
 pub use list::fetch as list_apps;
+pub use logo::{fetch as get_logo, Logo};
+pub use policy::fetch as get_linux_policy;
+pub use price::fetch as get_price;
 pub use ready::{fetch as install_ready, Readiness, GATES};
 pub use release::{fetch as get_release, Release};
 pub use service::{next_id, port};

@@ -24,22 +24,27 @@ use super::mount_or_format::mount_or_format;
 use super::opened::install;
 use super::passphrase_key::stretch;
 use super::plan_types::Plan;
+use super::state::VolumeState;
 use super::ring_blank::ring_blank;
 use crate::crypto::constant_time::secure_zero;
-use crate::crypto::rng::fill_random_bytes;
+use crate::crypto::rng::fill_random_bytes_secure;
 use crate::crypto::util::argon2::RECOMMENDED;
 
-pub(super) fn create_keyed(passphrase: &[u8], plan: &Plan) -> Result<(), VolumeError> {
+pub(super) fn create_keyed(
+    v: &mut Option<VolumeState>,
+    passphrase: &[u8],
+    plan: &Plan,
+) -> Result<(), VolumeError> {
     if !ring_blank(plan.volume_base)? {
         crate::log::warn!("[DATA] a volume exists already; not creating one over it");
         return Err(VolumeError::VolumeExists);
     }
     let mut sealed =
         Sealed { params: RECOMMENDED, salt: [0; 32], nonce: [0; 12], key_and_tag: [0; 48] };
-    fill_random_bytes(&mut sealed.salt);
-    fill_random_bytes(&mut sealed.nonce);
+    fill_random_bytes_secure(&mut sealed.salt).map_err(|_| VolumeError::NoRandomness)?;
+    fill_random_bytes_secure(&mut sealed.nonce).map_err(|_| VolumeError::NoRandomness)?;
     let mut key = [0u8; 32];
-    fill_random_bytes(&mut key);
+    fill_random_bytes_secure(&mut key).map_err(|_| VolumeError::NoRandomness)?;
     let mut kek = stretch(passphrase, &sealed)?;
     let done = seal_key(&kek, &mut sealed, &key);
     secure_zero(&mut kek);
@@ -54,7 +59,7 @@ pub(super) fn create_keyed(passphrase: &[u8], plan: &Plan) -> Result<(), VolumeE
      * an open with the same passphrase then finishes the volume.
      */
     let opened = mount_or_format(&key, plan, &Keyed::Passphrase(sealed));
-    let result = opened.map(|mount| install(plan, key, mount));
+    let result = opened.map(|mount| install(v, plan, key, mount));
     secure_zero(&mut key);
     result
 }

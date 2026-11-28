@@ -23,6 +23,6 @@ use crate::state::Context;
 
 pub fn paint(ctx: &Context) {
     if let Some((menu, at)) = placed(ctx) {
-        draw(&mut surface(ctx), menu, at, &ctx.menu_pointer);
+        draw(&mut surface(ctx), menu, at, &ctx.desk_ui.menu_pointer);
     }
 }

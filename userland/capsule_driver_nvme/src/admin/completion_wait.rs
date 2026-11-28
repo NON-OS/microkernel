@@ -33,37 +33,16 @@ pub fn wait_for_completion<R, D, X>(
     cursor: &mut CqCursor,
     sq_id: u16,
     cid: u16,
-    read_slot: R,
-    ring_head: D,
-    expired: X,
-) -> NvmeResult<()>
-where
-    R: FnMut(u16) -> Completion,
-    D: FnMut(u16),
-    X: FnMut() -> bool,
-{
-    wait_noting_foreign(cursor, sq_id, cid, read_slot, ring_head, expired, |_| {})
-}
-
-/// `wait_for_completion`, telling `foreign` the command id of each completion
-/// it consumes for another command: a command whose own wait ran out is known
-/// to be finished only when its completion is seen here.
-pub fn wait_noting_foreign<R, D, X, F>(
-    cursor: &mut CqCursor,
-    sq_id: u16,
-    cid: u16,
     mut read_slot: R,
     mut ring_head: D,
     mut expired: X,
-    mut foreign: F,
 ) -> NvmeResult<()>
 where
     R: FnMut(u16) -> Completion,
     D: FnMut(u16),
     X: FnMut() -> bool,
-    F: FnMut(u16),
 {
-    let mut spins = 0u32;
+    let (mut spins, mut last) = (0u32, false);
     loop {
         let entry = read_slot(cursor.head);
         match classify(entry, cursor.phase, sq_id, cid) {
@@ -77,16 +56,19 @@ where
             // at the head for good: a completion that arrives after its own
             // wait timed out would fail every later command on the queue.
             CqStep::Foreign => {
-                foreign(entry.cid);
                 cursor.advance();
                 ring_head(cursor.head);
             }
             CqStep::Empty => {}
         }
-        spins = spins.wrapping_add(1);
-        if spins.is_multiple_of(DEADLINE_CHECK_SPINS) && expired() {
+        // The deadline can pass while the wait is parked or not running, with
+        // the completion written meanwhile: the slot is read once more after
+        // it, and only then is the wait given up.
+        if last {
             return Err(NvmeError::ControllerTimeout);
         }
+        spins = spins.wrapping_add(1);
+        last = last || (spins.is_multiple_of(DEADLINE_CHECK_SPINS) && expired());
         core::hint::spin_loop();
     }
 }

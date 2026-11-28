@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[cfg(feature = "nonos-capsule-keyring")]
-pub(super) const KEYRING_ELF: &[u8] =
-    include_bytes!(concat!(
+pub(super) const KEYRING_ELF: &[u8] = include_bytes!(concat!(
     "../../../userland/capsule_keyring/target/",
     env!("NONOS_USER_TARGET"),
     "/release/keyring"
@@ -24,15 +23,25 @@ pub(super) const KEYRING_ELF: &[u8] =
 
 #[cfg(feature = "nonos-capsule-keyring")]
 pub(super) const KEYRING_NONOS_ID_CERT_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/keyring.nonos_id_cert.bin");
+    crate::baked_trust!("capsules/keyring.nonos_id_cert.bin");
 
 #[cfg(feature = "nonos-capsule-keyring")]
 pub(super) const KEYRING_MANIFEST_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/keyring.manifest.bin");
+    crate::baked_trust!("capsules/keyring.manifest.bin");
 
 #[cfg(feature = "nonos-capsule-keyring")]
 pub(super) const KEYRING_ATTESTATION_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/keyring.zk_trailer.bin");
+    crate::baked_trust!("capsules/keyring.zk_trailer.bin");
+
+// A capsule built in with an empty file never compiles (B-02).
+#[cfg(feature = "nonos-capsule-keyring")]
+const _: () = assert!(
+    !KEYRING_ELF.is_empty()
+        && !KEYRING_NONOS_ID_CERT_BYTES.is_empty()
+        && !KEYRING_MANIFEST_BYTES.is_empty()
+        && !KEYRING_ATTESTATION_BYTES.is_empty(),
+    "keyring_capsule built in with an empty image"
+);
 
 #[cfg(not(feature = "nonos-capsule-keyring"))]
 pub(super) const KEYRING_ELF: &[u8] = &[];

@@ -28,15 +28,6 @@ pub fn staged(guest: &Guest, fd: u64) -> Option<Vec<u8>> {
     }
 }
 
-/// Where a mapped memfd lives in the guest, which is what a shm pool
-/// needs to find its pixels.
-pub fn mapped_at(guest: &Guest, fd: u64) -> Option<(u64, u64)> {
-    match guest.fds.get(fd as usize) {
-        Some(e) if e.kind == Kind::Memfd && e.offset != 0 => Some((e.offset, e.size)),
-        _ => None,
-    }
-}
-
 /// Record the address a mapping landed on. The offset field carries it,
 /// because a memfd has no read position for it to mean anything else.
 pub fn set_mapped(guest: &mut Guest, fd: u64, at: u64) {
@@ -44,5 +35,13 @@ pub fn set_mapped(guest: &mut Guest, fd: u64, at: u64) {
         if entry.kind == Kind::Memfd {
             entry.offset = at;
         }
+    }
+}
+
+/// The memfd identity behind `fd`, which its dups share (fd_make.rs).
+pub fn memfd_id(guest: &Guest, fd: u64) -> Option<u32> {
+    match guest.fds.get(fd as usize) {
+        Some(e) if e.kind == Kind::Memfd => Some(e.handle),
+        _ => None,
     }
 }

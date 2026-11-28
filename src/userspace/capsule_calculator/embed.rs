@@ -23,15 +23,25 @@ pub(crate) const CALCULATOR_ELF: &[u8] = include_bytes!(concat!(
 
 #[cfg(feature = "nonos-capsule-calculator")]
 pub(crate) const CALCULATOR_NONOS_ID_CERT_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/calculator.nonos_id_cert.bin");
+    crate::baked_trust!("capsules/calculator.nonos_id_cert.bin");
 
 #[cfg(feature = "nonos-capsule-calculator")]
 pub(crate) const CALCULATOR_MANIFEST_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/calculator.manifest.bin");
+    crate::baked_trust!("capsules/calculator.manifest.bin");
 
 #[cfg(feature = "nonos-capsule-calculator")]
 pub(crate) const CALCULATOR_ATTESTATION_BYTES: &[u8] =
-    include_bytes!("../../../nonos-data/trust/capsules/calculator.zk_trailer.bin");
+    crate::baked_trust!("capsules/calculator.zk_trailer.bin");
+
+// A capsule built in with an empty file never compiles (B-02).
+#[cfg(feature = "nonos-capsule-calculator")]
+const _: () = assert!(
+    !CALCULATOR_ELF.is_empty()
+        && !CALCULATOR_NONOS_ID_CERT_BYTES.is_empty()
+        && !CALCULATOR_MANIFEST_BYTES.is_empty()
+        && !CALCULATOR_ATTESTATION_BYTES.is_empty(),
+    "capsule_calculator built in with an empty image"
+);
 
 #[cfg(not(feature = "nonos-capsule-calculator"))]
 pub(crate) const CALCULATOR_ELF: &[u8] = &[];

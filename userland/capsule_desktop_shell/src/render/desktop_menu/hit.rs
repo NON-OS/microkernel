@@ -26,5 +26,6 @@ pub fn hit(ctx: &Context, px: u32, py: u32) -> Option<usize> {
 }
 
 pub fn lit(ctx: &Context) -> (Option<usize>, Option<usize>) {
-    placed(ctx).map_or((None, None), |(menu, at)| menu_view::lit(&menu, at, &ctx.menu_pointer))
+    let pointer = &ctx.desk_ui.menu_pointer;
+    placed(ctx).map_or((None, None), |(menu, at)| menu_view::lit(&menu, at, pointer))
 }

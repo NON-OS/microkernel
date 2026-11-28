@@ -314,6 +314,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_app_image"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+]
+
+[[package]]
 name = "nonos_app_skeleton"
 version = "0.3.0"
 dependencies = [
@@ -328,13 +335,20 @@ name = "nonos_capsule_linux"
 version = "0.1.0"
 dependencies = [
  "blake3",
+ "nonos_app_image",
  "nonos_app_skeleton",
  "nonos_ed25519",
  "nonos_hash",
  "nonos_inflate",
+ "nonos_linux_pack",
+ "nonos_linux_policy",
  "nonos_openpgp",
+ "nonos_pixel_rows",
  "nonos_route_link",
+ "nonos_serve_wire",
  "nonos_tls",
+ "nonos_toolkit",
+ "nonos_user_files",
  "nonos_userland_libc",
  "nonos_xz",
  "nonos_zstd",
@@ -358,12 +372,30 @@ name = "nonos_inflate"
 version = "0.3.0"
 
 [[package]]
+name = "nonos_linux_pack"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+]
+
+[[package]]
+name = "nonos_linux_policy"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+]
+
+[[package]]
 name = "nonos_openpgp"
 version = "0.1.0"
 dependencies = [
  "nonos_hash",
  "sha1",
 ]
+
+[[package]]
+name = "nonos_pixel_rows"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_policy_client"
@@ -386,6 +418,10 @@ dependencies = [
  "nonos_socket",
  "nonos_userland_libc",
 ]
+
+[[package]]
+name = "nonos_serve_wire"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_socket"
@@ -412,6 +448,13 @@ dependencies = [
  "ab_glyph",
  "nonos_userland_libc",
  "spin",
+]
+
+[[package]]
+name = "nonos_user_files"
+version = "0.1.0"
+dependencies = [
+ "blake3",
 ]
 
 [[package]]

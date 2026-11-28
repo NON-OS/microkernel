@@ -15,19 +15,32 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_app_skeleton::PaintBuffer;
-use nonos_toolkit::widgets::{Card, Pill, Rect, Scrolled, Tone as Look};
+use nonos_toolkit::font::ttf::line_height;
+use nonos_toolkit::theme::roles;
+use nonos_toolkit::widgets::{text, Card, Pill, Rect, Scrolled, Tone as Look};
 
 use crate::settings::schema::rows::{Block, Tone};
 use crate::settings::state::State;
 
 use super::card_pill::block_pill;
 use super::metrics::metrics;
+use super::note_wrap::{lines, note_w};
 
 /// Draws block `b`'s card, head included, at `at` in content coordinates.
-pub fn paint(fb: &mut PaintBuffer, b: &Block, scroll: u32, at: Rect) {
-    let card = Card::new().title(b.title);
-    let card = b.note.map_or(card, |note| card.note(note));
-    card.draw(&mut Scrolled::new(fb, scroll), at);
+/// The note breaks between words to the card's width, under the title, in
+/// the lines the walker sized the head by.
+pub fn paint(fb: &mut PaintBuffer, state: &State, b: &Block, scroll: u32, at: Rect) {
+    let fb = &mut Scrolled::new(fb, scroll);
+    Card::new().title(b.title).draw(fb, at);
+    let Some(note) = b.note else { return };
+    let (m, muted) = (metrics(), roles().muted);
+    let lh = line_height(m.body_px).max(0) as u32;
+    let title_y = at.y + m.card_head_h.saturating_sub(lh) / 2;
+    let mut top = (title_y + lh + m.head_line_gap) as i32;
+    lines(note, note_w(state.win_w), |line| {
+        text::left(fb, at.x + m.card_pad_x, top, line, muted, m.note_px);
+        top += line_height(m.note_px);
+    });
 }
 
 pub fn paint_pill(fb: &mut PaintBuffer, state: &State, b: &Block, x: u32, screen_y: i32, w: u32) {

@@ -18,6 +18,11 @@
 
 use super::metrics::metrics;
 
+#[path = "geometry_controls.rs"]
+mod geometry_controls;
+
+pub use geometry_controls::{action_rect, on_action, on_remove, remove_rect};
+
 /// The y the first card starts at.
 pub fn list_top() -> u32 {
     let m = metrics();
@@ -49,30 +54,4 @@ pub fn slot_at(y: i32, rows: usize) -> Option<usize> {
         true => Some(slot as usize),
         false => None,
     }
-}
-
-/// The action control inside a card whose box is `x, top, w`.
-pub fn action_rect(x: u32, top: u32, w: u32) -> (u32, u32, u32, u32) {
-    let m = metrics();
-    let ax = x + w.saturating_sub(m.card_pad + m.action_w);
-    let ay = top + (m.card_h - m.action_h) / 2;
-    (ax, ay, m.action_w, m.action_h)
-}
-
-/// The Remove control an installed card shows, left of the action.
-pub fn remove_rect(x: u32, top: u32, w: u32) -> (u32, u32, u32, u32) {
-    let (ax, ay, aw, ah) = action_rect(x, top, w);
-    (ax.saturating_sub(aw + metrics().card_pad / 2), ay, aw, ah)
-}
-
-/// Whether a point is inside the Remove control.
-pub fn on_remove(x: i32, y: i32, card_x: u32, top: u32, w: u32) -> bool {
-    let (rx, ry, rw, rh) = remove_rect(card_x, top, w);
-    x >= rx as i32 && x < (rx + rw) as i32 && y >= ry as i32 && y < (ry + rh) as i32
-}
-
-/// Whether a point is inside that control.
-pub fn on_action(x: i32, y: i32, card_x: u32, top: u32, w: u32) -> bool {
-    let (ax, ay, aw, ah) = action_rect(card_x, top, w);
-    x >= ax as i32 && x < (ax + aw) as i32 && y >= ay as i32 && y < (ay + ah) as i32
 }

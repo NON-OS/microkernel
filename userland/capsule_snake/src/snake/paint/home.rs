@@ -23,7 +23,7 @@ use nonos_toolkit::widgets::{text, Button, Kind, State};
 
 use crate::snake::input::target::Target;
 use crate::snake::state::{Game, Phase};
-use crate::snake::ui::home_geom::{action, wordmark, ACTIONS, LABELS};
+use crate::snake::ui::home_geom::{action, wordmark, LABELS};
 use crate::snake::ui::metrics::metrics;
 use crate::snake::ui::text::as_str;
 
@@ -34,11 +34,11 @@ const TAGLINE: &str = "Steer the line, take the light, stay alive";
 pub fn paint(game: &Game, fb: &mut PaintBuffer) {
     let (w, h) = (fb.width, fb.height);
     mark(fb, w, h);
-    for index in 0..ACTIONS {
+    for (index, &label) in LABELS.iter().enumerate() {
         let r = action(w, h, index);
         let (kind, disabled) = style(game, index);
         let look = State { disabled, ..game.hover.look(game.screen, Target::HomeAction(index)) };
-        Button::new(as_str(LABELS[index])).kind(kind).state(look).draw(fb, r);
+        Button::new(as_str(label)).kind(kind).state(look).draw(fb, r);
         if index == 0 {
             glow::bloom(fb, r, scale().px(CONTROL_RADIUS));
         }

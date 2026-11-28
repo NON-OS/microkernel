@@ -5,35 +5,50 @@
 # What stays in its own workflow, because it needs a network or a toolchain no
 # lock can pin yet: Kani (cargo kani setup downloads CBMC), Verus, the
 # Charon/Aeneas extraction, cargo-fuzz runs and cargo-audit's advisory feed.
-{ pkgs, lib, pins, cargo, rustBuild, src, capsules, config, self, starks, busybox }:
+{ pkgs, lib, pins, cargo, rustBuild, src, capsules, config, image, self, starks, busybox, periodic }:
 let
   # The static and drift checks read the tree as a reviewer does, docs and
   # all; every cargo check reads only its own crate (tools/nix/inputs.py).
   root = src.everything;
   kernelSource = src.crate "." [ "x86_64-nonos.json" ];
   userlandDirs = builtins.attrNames (lib.filterAttrs (_: t: t == "directory") (builtins.readDir (src.root + "/userland")));
-  kernelFeatureSets = [ "mldsa3,mlkem768" "mldsa2,mlkem512" "mldsa5,mlkem1024" "dbg-ring,heap-track" "crypto-curve25519" "crypto-ed25519-dalek" "nonos-iommu-amdvi" "nonos-iommu-intremap" ];
+  kernelFeatureSets = [ "mldsa3,mlkem768" "mldsa2,mlkem512" "mldsa5,mlkem1024" "dbg-ring,heap-track" "crypto-curve25519" "crypto-ed25519-dalek" "nonos-dev-unconfined-dma,nonos-dev-unremapped-interrupts" "nonos-launch-trace,nonos-bringup-trace,nonos-syscall-token-mac-every-call" ];
   hasLock = d: builtins.pathExists (src.root + "/${d}/Cargo.lock");
 
-  # Every *_proofs crate, the host crates CI tests beside them, and the
-  # bootloader's proofs.
+  # Every *_proofs crate, and every crate whose manifest asks for the lane
+  # ([package.metadata.nonos] test-lane = true), each mapped to its test-args.
+  # scripts/check_test_lanes.py writes test-lanes.json from the manifests.
+  lanes = lib.importJSON ./test-lanes.json;
   proofDirs =
     map (d: "userland/${d}") (builtins.filter (d: lib.hasSuffix "_proofs" d && hasLock "userland/${d}") userlandDirs)
-    ++ [
-      "nonos-bootloader/boot_proofs"
-      "userland/nonos_secp256k1"
-      "userland/nonos_ed25519"
-      "userland/nonos_i2cmodel"
-      "userland/attest_receipt"
-      "nonos-attest-path"
-      "nonos-sign"
-    ];
+    ++ builtins.attrNames lanes;
 
   # The live TPM suites run against a software TPM; a skipped live test fails
   # the check rather than passing quietly.
   needsTpm = [ "userland/tpm_enroll_proofs" "userland/tpm_key_proofs" ];
+  # The proof crates that run x86 code or Linux system calls on the host, or
+  # build ELF assembly: they pass on an x86_64 Linux machine, the only one that
+  # has them, and are not part of the checks on any other.
+  needsX86Linux = [
+    "userland/kernel_proofs" "userland/market_proofs" "userland/demo_screen_proofs"
+    "userland/user_files_proofs" "userland/std_pal_proofs" "userland/loader_arm_proofs"
+    "userland/capsule_wayland_proofs"
+  ];
+  # The proof crates whose lock reaches the host's OpenSSL (nonos-harden's HTTP
+  # client); their build script needs pkg-config and the library.
+  needsOpenssl = [ "nonos-harden" ];
+  # The proof crates whose tests listen on the loopback. A macOS build sandbox
+  # refuses bind() unless the derivation asks for local networking; Linux's
+  # has its own loopback and the derivation is left as it was there.
+  needsLoopback = [ "userland/nsh_server_proofs" ];
+  loopback = lib.optionalAttrs pkgs.stdenv.isDarwin { __darwinAllowLocalNetworking = true; };
   # certtool is what swtpm_localca signs the EK certificate with.
   tpmTools = [ pins.swtpm pkgs.tpm2-tools pkgs.openssl pkgs.gnutls ];
+
+  # The proof crates handed the periodic cache nonos.shield ships, by
+  # NONOS_PERIODIC_CACHE, as capsules.nix hands it to the capsule. A test that
+  # finds it missing says so, and the check fails on that line.
+  needsPeriodic = [ "userland/shield_vectors_proofs" ];
 
   # A shell repository of the tree, so the checks that ask git which files are
   # tracked get a real answer instead of an empty list.
@@ -59,57 +74,74 @@ let
   #   lintNone  never linted before the flake, and not clean
   lintLib = [
     "attest_doc_proofs" "capsule_browser_proofs" "crypto_proofs" "fs_proofs" "http_proofs"
-    "nym_reply_proofs" "route_proof_proofs" "terminal_line_proofs"
+    "nym_reply_proofs" "route_proof_proofs"
   ];
   lintNone = [ "boot_slots_proofs" "editor_proofs" "input_proofs" ];
   clippy =
-    dir:
+    dir: features:
     let
       name = builtins.baseNameOf dir;
     in
     if builtins.elem name lintNone then ""
-    else if builtins.elem name lintLib then "cargo clippy --frozen --release -- -D warnings"
-    else "cargo clippy --frozen --release --all-targets -- -D warnings";
+    else if builtins.elem name lintLib then "cargo clippy --frozen --release ${features} -- -D warnings"
+    else "cargo clippy --frozen --release --all-targets ${features} -- -D warnings";
 
-  # nonos-sign's `artifacts` test reads the capsule ELFs and the trust set a
-  # seal wrote together, so it belongs to the seal, whose verify phase checks
-  # the same signatures against the same ELFs; here it would read a tree with
-  # no ELFs in it.
-  testArgs = dir: lib.optionalString (dir == "nonos-sign") "--lib --bins --test host_trust --test release";
+  # What a marked crate's manifest adds to cargo test, as nonos-sign's does.
+  testArgs = key: lanes.${key} or "";
+
+  # A feature lane is <dir>+<feature> (feature-lanes in the manifest): the
+  # crate's tests and its lint again with that feature on.
+  laneParts = key: lib.splitString "+" key;
+  laneName = key: "proofs-${builtins.replaceStrings [ "+" ] [ "-" ] (builtins.baseNameOf key)}";
 
   proof =
-    dir:
+    key:
     let
+      dir = builtins.head (laneParts key);
+      features = lib.concatMapStrings (f: "--features ${f}") (builtins.tail (laneParts key));
       tpm = builtins.elem dir needsTpm;
+      cache = builtins.elem dir needsPeriodic;
+      ssl = builtins.elem dir needsOpenssl;
     in
     rustBuild {
-      name = "proofs-${builtins.baseNameOf dir}";
+      name = laneName key;
       # Its crate, the crates it reaches and the sources it mounts by #[path].
       src = src.crate dir [ ];
       lockFiles = [ (src.root + "/${dir}/Cargo.lock") ];
-      nativeBuildInputs = [ pkgs.git ] ++ lib.optionals tpm tpmTools;
+      nativeBuildInputs = [ pkgs.git ] ++ lib.optionals tpm tpmTools ++ lib.optionals ssl [ pkgs.pkg-config ];
+      extra = lib.optionalAttrs ssl { buildInputs = [ pkgs.openssl ]; }
+        // lib.optionalAttrs (builtins.elem dir needsLoopback) loopback;
       # Overflow checks stay on in the release test build. Capsules ship
       # without them, so an overflow wraps silently on a device; a proof built
       # the same way agrees with the wrapped value and passes. net.ntp's 1968
       # timestamp wrapped the clock that way, with its proof green.
       script = ''
         export RUST_TEST_THREADS=1
+        ${lib.optionalString cache "export NONOS_PERIODIC_CACHE=${periodic}/periodic.top"}
         cd ${dir}
-        cargo test --frozen --release --config profile.release.overflow-checks=true ${testArgs dir} 2>&1 | tee $TMPDIR/test.log
+        cargo test --frozen --release --config profile.release.overflow-checks=true ${testArgs key} 2>&1 | tee $TMPDIR/test.log
         ${lib.optionalString tpm ''
           if grep -E "live test skipped|certificate test skipped|live derivation not exercised" $TMPDIR/test.log; then
             echo "a live TPM test was skipped" >&2; exit 1
           fi
         ''}
-        ${clippy dir}
+        ${lib.optionalString cache ''
+          if grep "real cache test skipped" $TMPDIR/test.log; then
+            echo "a real periodic cache test was skipped" >&2; exit 1
+          fi
+        ''}
+        ${clippy dir features}
         mkdir -p $out && cp $TMPDIR/test.log $out/
       '';
     };
 
   # The live TPM suites need tpm2-tools, which nixpkgs builds only for Linux,
   # so they run on every Linux machine and in CI, and not on a Mac.
-  proofChecks = lib.listToAttrs (map (d: lib.nameValuePair "proofs-${builtins.baseNameOf d}" (proof d))
-    (builtins.filter (d: pkgs.stdenv.hostPlatform.isLinux || !(builtins.elem d needsTpm)) proofDirs));
+  proofChecks = lib.listToAttrs (map (d: lib.nameValuePair (laneName d) (proof d))
+    (builtins.filter (d:
+      (pkgs.stdenv.hostPlatform.isLinux || !(builtins.elem d needsTpm))
+      && (pkgs.stdenv.hostPlatform.isx86_64 && pkgs.stdenv.hostPlatform.isLinux
+          || !(builtins.elem (builtins.head (laneParts d)) needsX86Linux))) proofDirs));
 
   # A cargo build or test of one crate against its lock, as a check.
   cargoCheck =
@@ -178,9 +210,19 @@ let
 
   # Every profile's kernel type-checks with exactly the features nonos.toml
   # resolves for it, so a profile that names a feature its code cannot build
-  # with fails here and not on ek's machine. The capsule ELFs the kernel
-  # embeds are empty stand-ins, and so is the trust set of a capsule the seal
+  # with fails here and not on a maintainer's machine. The capsule ELFs the kernel
+  # embeds are one-byte stand-ins, and so is the trust set of a capsule the seal
   # has not written yet: this checks the code, `nix build` checks the image.
+  # One byte, not none: a capsule built in with an empty file fails to compile
+  # (each embed's `const _: () = assert!`), as a real build's should.
+  # The files each stand-in is made at, one a line. A file, not the script:
+  # written inline, one command per file, the script outgrew the 128 KiB a
+  # single environment string may hold, and every profile check failed to
+  # start ("Argument list too long").
+  standIns = pkgs.writeText "kernel-profile-stand-ins" (lib.concatMapStrings (f: f + "\n")
+    (lib.concatMap (e: [ "${e.dir}/target/${e.target}/release/${e.bin}" e.cert e.manifest e.trailer ]
+      ++ lib.optional (e.prebuilt != "") e.prebuilt) capsules.catalogue));
+
   profileChecks = lib.mapAttrs' (p: _:
     let
       cfg = config.resolve (config.file // { profile = p; });
@@ -194,9 +236,9 @@ let
       script = ''
         printf 'NONOS-CI-FORK-DEV-SEED-32-BYTE!!' > $TMPDIR/build-placeholder.seed
         export NONOS_SIGNING_KEY=$TMPDIR/build-placeholder.seed
-        ${lib.concatMapStrings (f: ''
-          [ -e "${f}" ] || { mkdir -p "$(dirname "${f}")"; : > "${f}"; }
-        '') (lib.concatMap (e: [ "${e.dir}/target/${e.target}/release/${e.bin}" e.cert e.manifest e.trailer ] ++ lib.optional (e.prebuilt != "") e.prebuilt) capsules.catalogue)}
+        while IFS= read -r f; do
+          [ -e "$f" ] || { mkdir -p "$(dirname "$f")"; printf '\0' > "$f"; }
+        done < ${standIns}
         cargo check --frozen --target x86_64-nonos.json -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem \
           --no-default-features --features ${lib.concatStringsSep "," cfg.features}
       '';
@@ -206,10 +248,10 @@ let
 
   static =
     name: script:
-    pkgs.runCommand "static-${name}" {
+    pkgs.runCommand "static-${name}" ({
       src = root;
-      nativeBuildInputs = [ python pkgs.git pkgs.jq pkgs.gnugrep pkgs.gawk pkgs.findutils pkgs.diffutils pkgs.bash pkgs.which pins.rust ];
-    } ''
+      nativeBuildInputs = [ python pkgs.git pkgs.jq pkgs.gnugrep pkgs.gawk pkgs.findutils pkgs.diffutils pkgs.bash pkgs.which pkgs.b3sum pkgs.gnupg pins.rust ];
+    } // loopback) ''
       cp -r $src tree && chmod -R u+w tree && cd tree
       ${gitTree}
       ${script}
@@ -224,24 +266,71 @@ let
       "scripts/check_stubs.py --self-test" "scripts/check_stubs.py"
       "scripts/check_allows.py --self-test" "scripts/check_allows.py"
       "scripts/check_unreachable.py --self-test" "scripts/check_unreachable.py"
+      "scripts/cap_audit_kill.py --self-test" "scripts/cap_audit_kill.py --strict"
       "scripts/check_driver_proofs.py"
       "scripts/check_dark_features.py --self-test" "scripts/check_dark_features.py"
+      "scripts/check_test_lanes.py --self-test" "scripts/check_test_lanes.py"
+      "-m unittest discover -s tools/nonos_selftest -p 'test_*.py'"
+      "-m unittest discover -s tools/agentproof_gauntlet -t tools -p 'test_*.py'"
+      # The market catalogue tool's suite but its mutants (market-catalogue-mutants);
+      # its digests are BLAKE3, so b3sum.
+      "-m unittest discover -s tools/nonos_market_catalogue -t tools -p 'test_[!m]*.py'"
+      # The other tools' suites, each a few seconds; check_tool_suites fails
+      # on any tools/ test file no lane here or in run-static-checks.sh runs.
+      "-m unittest discover -s tools/nonos_data_plan -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_linux_pack -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_linux_sources -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_office_roundtrip -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_qemu -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_qwen_tier -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_zero_state -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_bringup_gate -t tools -p 'test_*.py'"
+      # Flat modules (test_serves imports test_features), so no -t.
+      "-m unittest discover -s tools/nonos_dev_image_tests -p 'test_*.py'"
+      "scripts/check_tool_suites.py --self-test" "scripts/check_tool_suites.py"
+    ]);
+    # The catalogue's mutants: the suite once a mutant, so a lane of its own.
+    market-catalogue-mutants = static "catalogue-mutants" (scripts [
+      "-m unittest discover -s tools/nonos_market_catalogue -t tools -p 'test_mutants.py'"
     ]);
     # verify.yml, abi-contracts and syscall-reach
     static-abi = static "abi" (scripts [
-      "scripts/check_syscall_abi.py" "scripts/check_abi_stable.py"
+      "scripts/check_syscall_abi.py --self-test" "scripts/check_syscall_abi.py" "scripts/check_abi_stable.py"
       "nonos-ci/attack_suite_check.py --self-test" "nonos-ci/boot_attest_check.py --self-test"
       "scripts/check_capsule_ports.py --self-test" "scripts/check_capsule_ports.py"
       "scripts/check_handoff_mirror.py --self-test" "scripts/check_handoff_mirror.py"
-      "scripts/check_prebuilt.py" "scripts/check_syscall_args.py" "scripts/check_caps_abi.py"
+      "scripts/check_blk_wire.py --self-test" "scripts/check_blk_wire.py"
+      "scripts/check_prebuilt.py" "scripts/check_syscall_args.py" "scripts/gen_caps_abi.py --self-test" "scripts/check_caps_abi.py"
       "scripts/check_userland_caps.py" "scripts/check_cap_parity.py" "scripts/check_service_caps.py"
-      "scripts/check_attest_params.py" "tools/nonos-assumptions"
+      "scripts/check_baked_names.py --self-test" "scripts/check_baked_names.py"
+      "scripts/check_copy_only_features.py --self-test" "scripts/check_copy_only_features.py"
+      "tools/nonos-cap-audit --self-test" "tools/nonos-cap-audit"
+      "tools/nonos-pcap-egress --self-test" "tools/nonos_egress/mutants.py" "tools/nonos-efi-vars --self-test" "scripts/check_sealed_caps.py --self-test"
+      "scripts/check_kernel_wait.py --self-test" "scripts/check_kernel_wait.py"
+      "scripts/check_redacted_addresses.py --self-test" "scripts/check_redacted_addresses.py"
+      "scripts/check_volume_io.py --self-test" "scripts/check_volume_io.py"
+      "scripts/check_pending_order.py --self-test" "scripts/check_pending_order.py"
+      "scripts/check_attest_params.py" "tools/nonos-assumptions --self-test" "tools/nonos-assumptions"
       "scripts/check_unenforced.py" "scripts/check_unenforced.py --self-test"
+      "tools/ratchets/linux_calls.py --self-test"
       "tools/nonos-linux-coverage --baseline scripts/baselines/linux-syscalls.txt"
       "tools/nonos-wayland-coverage --baseline scripts/baselines/wayland-globals.txt"
       "tools/ratchets/disclosure.py" "tools/nonos-mutant --check"
+      "tools/nonos-ui-measure --self-test" "tools/nonos-unit-check --self-test"
       "scripts/check_syscall_reach.py --baseline scripts/baselines/syscall-unreachable-count.txt"
+      "nonos-ci/check-ui-copy.py --self-test" "nonos-ci/check-ui-copy.py"
     ]);
+    # Every capsule a release profile ships has its sealed trust set, but for
+    # those scripts/baselines/unsealed.txt names, which may only shrink.
+    static-release-trust =
+      let
+        resolved = map (p: config.resolve (config.file // { profile = p; })) (builtins.attrNames config.profiles);
+        slugs = lib.unique (lib.concatMap (c: map (e: e.slug) (image.shipped c.enabled)) (builtins.filter (c: c.release) resolved));
+      in
+      static "release-trust" (scripts [
+        "scripts/check_release_trust.py --self-test"
+        "scripts/check_release_trust.py --baseline scripts/baselines/unsealed.txt --doc docs/build/feature-inventory.md ${toString slugs}"
+      ]);
     # make nonos-mk-static: the grep gates over the whole tree
     static-tree = static "tree" ''
       export HOME=$TMPDIR CARGO_NET_OFFLINE=true
@@ -266,10 +355,22 @@ let
       nativeBuildInputs = [ pkgs.gnumake python pkgs.findutils pkgs.coreutils pins.rust ];
     } ''
       cp -r $src tree && chmod -R u+w tree && cd tree
-      for c in capsule store; do
+      for c in capsule capsule-dev store; do
         make -s --no-print-directory NONOS_IN_FLAKE=1 NONOS_QUIET=1 nonos-mk-$c-catalogue 2>/dev/null > $TMPDIR/$c.json
       done
       python3 tools/nix/catalogues.py --check
+      touch $out
+    '';
+    # Every capsule make builds is built for the user target asked of it
+    # (nonos-ci/check-capsule-targets.py): until C-23 the rule built x86_64
+    # whatever the aarch64 lanes asked. make -n only, so nothing is built.
+    capsule-targets = pkgs.runCommand "capsule-targets" {
+      src = root;
+      nativeBuildInputs = [ pkgs.gnumake python pkgs.findutils pkgs.coreutils pins.rust ];
+    } ''
+      cp -r $src tree && chmod -R u+w tree && cd tree
+      export HOME=$TMPDIR
+      python3 nonos-ci/check-capsule-targets.py
       touch $out
     '';
     # inputs.json is what each cargo build reads; a path dependency, #[path]
@@ -294,6 +395,34 @@ let
       done
       touch $out
     '';
+    # nonos-shield-prove, the prover nonos.shield proves with, reproduces
+    # those four vectors byte for byte and verifies them, at the STARKs
+    # commit flake.lock pins. Four proofs of minutes each, so its own check,
+    # not the proof lane.
+    shield-prove-vectors = cargoCheck {
+      name = "shield-prove-vectors";
+      dir = "nonos-shield-prove";
+      script = ''
+        export STARKS_SPEC=${starks}/spec
+        cd nonos-shield-prove
+        cargo test --frozen --release --features parallel -- --include-ignored
+      '';
+    };
+    # Test 5 on the host: shield_vectors_proofs' binary proves the four wallet
+    # vectors with capsule_shield_vectors' own modules, transfer-eth from
+    # nothing (the tree it builds held to the shipped cache) and the other
+    # three from the shipped cache, each held to the pinned bytes. About four
+    # minutes, so its own check: the proof lane's cargo test never runs the
+    # binary.
+    shield-vectors-prove = cargoCheck {
+      name = "shield-vectors-prove";
+      dir = "userland/shield_vectors_proofs";
+      script = ''
+        export NONOS_PERIODIC_CACHE=${periodic}/periodic.top
+        cd userland/shield_vectors_proofs
+        cargo run --frozen --release
+      '';
+    };
     # The committed BusyBox, which make embeds, is the one the flake builds
     # from source. Linux only, as CI checks it; a Mac builds its own anyway.
     busybox-source = pkgs.runCommand "busybox-source" { } (if pkgs.stdenv.hostPlatform.isLinux then ''
@@ -306,8 +435,56 @@ let
       cmp ${cargo.rustSrcLock} $(readlink -f ${pins.rust}/lib/rustlib/src)/rust/library/Cargo.lock
       touch $out
     '';
-    # nonos.toml resolves, for every profile, against Cargo.toml's features.
-    config = pkgs.writeText "config" (builtins.toJSON (map (p: (config.resolve (config.file // { profile = p; })).features) (builtins.attrNames config.profiles)));
+    # nonos.toml resolves, for every profile, against Cargo.toml's features;
+    # a release image that asks for the meter fails to evaluate, while its
+    # development twin, the same request with dev = true, resolves; and every
+    # development twin carries the meter, and settle unless the profile takes
+    # the network out. Neither nsh capsule resolves for a release profile that does
+    # not start from nonos-server, or for a standard loader on qemu; the qemu
+    # development twin takes both.
+    config =
+      let
+        names = builtins.attrNames config.profiles;
+        meter = p: dev: { profile = p; inherit dev; features = [ "nonos-capsule-payment" ]; };
+        nshFeatures = [ "nonos-capsule-nsh-attest" "nonos-capsule-nsh-front" ];
+        nsh = p: f: dev: { profile = p; inherit dev; features = [ f ]; };
+        resolves = raw: (builtins.tryEval (builtins.deepSeq (config.resolve raw).features true)).success;
+        release = builtins.filter (p: config.profiles.${p}.loader != "dev-qemu") names;
+        # The profiles that start from nonos-server (standard, server) carry
+        # the nsh capsules by design; every other release profile refuses them.
+        withoutServer = builtins.filter (p: !(builtins.elem "nonos-server" config.profiles.${p}.kernel)) release;
+        carries = p: lib.all (f: builtins.elem f (config.resolve { profile = p; dev = true; }).enabled
+          || builtins.elem f config.profiles.${p}.drop) [ "nonos-capsule-payment" "nonos-capsule-nox-settle" ];
+      in
+      assert lib.assertMsg (release != [ ] && !(lib.any (p: resolves (meter p false)) release))
+        "config: a release profile resolved with nonos-capsule-payment, the meter";
+      assert lib.assertMsg (lib.all (p: resolves (meter p true)) names)
+        "config: a development twin refused nonos-capsule-payment, the meter";
+      assert lib.assertMsg (lib.all carries names)
+        "config: a development twin left out the meter or settle";
+      assert lib.assertMsg (!(lib.any (f: lib.any (p: resolves (nsh p f false)) withoutServer) nshFeatures))
+        "config: a release profile without nonos-server resolved with an nsh capsule";
+      assert lib.assertMsg (lib.all (p: lib.all (f: resolves (nsh p f false)) nshFeatures) (builtins.filter (p: builtins.elem "nonos-server" config.profiles.${p}.kernel) release))
+        "config: a nonos-server profile refused an nsh capsule";
+      assert lib.assertMsg (!(lib.any (f: resolves (nsh "qemu" f false // { loader = "standard"; })) nshFeatures))
+        "config: the qemu profile on a standard loader resolved with an nsh capsule";
+      assert lib.assertMsg (lib.all (f: resolves (nsh "qemu" f true)) nshFeatures)
+        "config: the qemu development twin refused an nsh capsule";
+      pkgs.writeText "config" (builtins.toJSON (map (p: (config.resolve (config.file // { profile = p; })).features) (builtins.attrNames config.profiles)));
+    # Capsule serial output: a profile's development twin keeps it, and no
+    # profile a release loader boots may carry it. The last assertion is the
+    # rule's self-test: qemu, which keeps it, refused on a standard loader.
+    profile-serial =
+      let
+        has = r: builtins.elem "capsule-serial-debug" r.enabled;
+        res = p: dev: config.resolve (config.file // { profile = p; inherit dev; });
+        onStandard = config.resolve (config.file // { profile = "qemu"; dev = false; loader = "standard"; });
+      in
+      assert has (res "standard" true) && has (res "hardened" true);
+      assert !(has (res "standard" false)) && !(has (res "hardened" false)) && !(has (res "airgapped" false));
+      assert has (res "core" true) == has (res "core" false);
+      assert !(builtins.tryEval (has onStandard)).success;
+      pkgs.writeText "profile-serial" "a development twin keeps capsule serial output; a release loader never";
   };
 
   # The determinism property, proved on Linux alone. A capsule is built twice in
@@ -377,5 +554,8 @@ let
         '';
       };
     };
+
+  # No release capsule carries the local test chain's names (P5).
+  releaseChecks.release-names = import ./release_names.nix { inherit pkgs lib capsules; };
 in
-proofChecks // cargoChecks // profileChecks // staticChecks // driftChecks // reproChecks
+proofChecks // cargoChecks // profileChecks // staticChecks // driftChecks // reproChecks // releaseChecks

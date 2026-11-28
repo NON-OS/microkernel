@@ -21,12 +21,13 @@ use crate::server::parse_req::Request;
 use crate::sockets::{Kind, SocketKey, SOCKETS};
 use crate::{clients::dns, state};
 
+use super::super::route_chosen::direct_chosen;
 use super::host_target::host_target;
 use super::{finish_host, parse_host, status_host};
 
 /* Said once per refusal, without the name, which the log does not keep. */
-const NAME_REFUSED: &[u8] = b"[SOCKETS] connect by name refused on a mixnet socket: \
-the mixnet carries addresses, and the name would be resolved in the clear\n";
+const NAME_REFUSED: &[u8] = b"[SOCKETS] connect by name refused: the socket is a mixnet one \
+or the chosen network is not Direct, and the name would be resolved in the clear\n";
 
 pub fn handle_host(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let (handle, port, host) = match parse_host::parse(body) {
@@ -38,7 +39,7 @@ pub fn handle_host(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         return status_host::status(pid, req, E_NO_HANDLE, tx);
     };
     let resolve = |name: &[u8]| dns::resolve_a(state::dns(), name);
-    match host_target(kind == Kind::Mixnet, host, resolve) {
+    match host_target(kind == Kind::Mixnet, host, direct_chosen, resolve) {
         Ok(ip) => finish_host::finish(pid, req, key, ip, port, tx),
         Err(errno) => {
             if errno == E_NAME_REFUSED {

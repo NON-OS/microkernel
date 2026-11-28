@@ -33,6 +33,17 @@ pub const NOTIFY_KIND_CLOSED: u32 = 1;
 /// closed event, which ends it too. Subscribers that know only kinds 0 and 1
 /// drop this one, so the envelope and its version are unchanged.
 pub const NOTIFY_KIND_FULL_SCREEN: u32 = 2;
+/// Focus moved, by any path: `owner_pid` and `window_id` name the window
+/// focused now, both 0 when nothing has focus (focus/notice.rs).
+pub const NOTIFY_KIND_FOCUSED: u32 = 3;
+/// To a window's owner alone, never broadcast: that window has the keyboard
+/// now (`x` 1) or no longer has it (`x` 0). Sent on the same edge as
+/// NOTIFY_KIND_FOCUSED, the loser told first (focus/notice.rs keys_notices).
+pub const NOTIFY_KIND_KEYS: u32 = 4;
+/// To a popup's owner alone: the popup was closed by the window manager (its
+/// parent went, moved or was minimised, or a press fell outside a grabbing
+/// popup). It is gone from the hit test; the project takes its layer off.
+pub const NOTIFY_KIND_POPUP_DONE: u32 = 5;
 
 pub fn encode_notify(
     out: &mut [u8; NOTIFY_LEN],

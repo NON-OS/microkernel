@@ -17,13 +17,12 @@
 //! Init's residual loop after every capsule has been spawned. Walks
 //! the lifecycle registry once per second; any capsule that exited is
 //! observed `Dead` on its next IPC. The kernel does not actively
-//! probe capsules — liveness arrives through the existing process
+//! probe capsules: liveness arrives through the existing process
 //! state machine.
 
 use crate::process::core::Priority;
 
 const TICK_INTERVAL_MS: u64 = 1000;
-const PARK_SLICE_MS: u64 = 20;
 
 pub(crate) fn init_loop() -> ! {
     let mut last_tick = 0u64;
@@ -35,6 +34,8 @@ pub(crate) fn init_loop() -> ! {
         if now >= last_tick + TICK_INTERVAL_MS {
             crate::services::lifecycle::tick();
             super::watch::tick(now);
+            super::super::spawn_plan::spawn_late();
+            crate::hardware::boot_census::tick(crate::sys::clock::since_boot_ms());
             last_tick = now;
         }
         #[cfg(feature = "microkernel-setup-wizard")]
@@ -49,9 +50,10 @@ pub(crate) fn init_loop() -> ! {
         // to Normal while there is queued window work and drop back to Low when
         // idle, so the drain runs promptly without making an idle init costly.
         let want = crate::userspace::init::instance_spawns_pending()
-            || crate::userspace::init::installs_pending();
+            || crate::userspace::init::installs_pending()
+            || crate::userspace::init::prove_job_pending();
         if want != boosted {
-            set_init_priority(if want { Priority::Normal } else { Priority::Low });
+            super::park::set_init_priority(if want { Priority::Normal } else { Priority::Low });
             boosted = want;
         }
         // Perform any window-instance spawns the shell requested. Running
@@ -59,29 +61,9 @@ pub(crate) fn init_loop() -> ! {
         // calling capsule's syscall, which is what stopped the caller from
         // resuming (it faulted on its own code under the wrong page tables).
         crate::userspace::init::service_instance_spawns();
+        crate::arch::acpi_from_init();
         crate::userspace::init::service_installs();
-        park();
+        crate::userspace::init::service_prove_job();
+        super::park::park();
     }
-}
-
-// A bare yield left init permanently runnable, so `select_next_process`
-// never came up empty and the scheduler's `sti; hlt` idle path was
-// unreachable: the vCPU spun at full load with an idle desktop. Sleeping
-// on a short deadline takes init off the run queue between passes, which
-// lets the CPU actually halt, while still draining the shell's window
-// spawn requests inside one compositor frame. Falling back to the yield
-// keeps the loop live if init runs before its pid is current.
-fn park() {
-    let Some(pid) = crate::process::current_pid() else {
-        crate::sched::yield_now();
-        return;
-    };
-    let wake = crate::time::timestamp_millis().saturating_add(PARK_SLICE_MS);
-    crate::sched::sleep_until(pid, wake);
-    crate::sched::yield_now();
-}
-
-// Set init's priority through the one setter that holds the lock with irqs off.
-fn set_init_priority(p: Priority) {
-    super::super::set_init_priority(p);
 }

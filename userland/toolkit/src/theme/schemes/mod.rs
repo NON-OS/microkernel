@@ -19,6 +19,7 @@
 mod contrast;
 mod house;
 mod light;
+mod nonos;
 mod published;
 mod table;
 
