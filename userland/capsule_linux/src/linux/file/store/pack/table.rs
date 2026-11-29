@@ -16,12 +16,12 @@
 
 //! The packs this family reads, of the running program's closure when it
 //! keeps one (running.rs), each loaded once: its index held to the format,
-//! the trailer over it verified as this machine's, its store handle kept open
-//! for the run. That handle is the run's hold: the store refuses to replace or
-//! remove a pack another process holds open, so an update waits for the run.
+//! its trailer verified as this machine's, its store handle kept open for the
+//! run, the run's hold: the store replaces no pack another process holds open.
 
 use alloc::vec::Vec;
 use core::cell::RefCell;
+use core::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
 use nonos_app_skeleton::clients::vfs::{self, VfsStream};
 use nonos_libc::mk_getpid;
@@ -41,9 +41,9 @@ struct Table(RefCell<Option<(Family, Vec<Loaded>)>>);
 unsafe impl Sync for Table {}
 
 static TABLE: Table = Table(RefCell::new(None));
+pub static LOADS: AtomicU64 = AtomicU64::new(0);
 
-/// `f` over the chosen family's packs, loaded on first use; a table loaded
-/// under another family holds that family's, so it is dropped, not served.
+/// `f` over the chosen family's packs, loaded on first use, and anew for another.
 pub fn with<R>(f: impl FnOnce(&mut [Loaded]) -> R) -> R {
     let (mut table, family) = (TABLE.0.borrow_mut(), chosen());
     if table.as_ref().is_some_and(|(of, _)| *of != family) {
@@ -52,10 +52,9 @@ pub fn with<R>(f: impl FnOnce(&mut [Loaded]) -> R) -> R {
     f(&mut table.get_or_insert_with(|| (family, load_all(family))).1)
 }
 
-/// Drop every pack this process holds; the next read loads them again. Called
-/// before a pack is replaced or removed, so this process's own hold is never
-/// in its way, and after, so it reads what is there now.
+/// Drop every pack this process holds, so the next read loads what is there.
 pub fn forget() {
+    LOADS.fetch_add(1, Relaxed);
     *TABLE.0.borrow_mut() = None;
 }
 
