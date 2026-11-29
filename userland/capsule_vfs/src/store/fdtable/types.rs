@@ -34,6 +34,7 @@ pub enum StoreError {
     Exists,
     NotEmpty,
     IsDir,
+    NotDir,
     Inval,
 }
 
