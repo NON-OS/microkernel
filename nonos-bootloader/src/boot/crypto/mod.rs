@@ -20,5 +20,5 @@ mod rollback;
 mod run;
 mod signature;
 
-pub use rollback::commit_rollback;
+pub use rollback::{commit_rollback, floor_approval_file};
 pub use run::run_crypto_verification;
