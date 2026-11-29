@@ -17,12 +17,12 @@
 use alloc::vec::Vec;
 use nonos_libc::mk_ipc_call_timeout;
 
-use super::connect::Conn;
+use super::connect::Tcp;
 use super::frame::{frame, status, HDR, OP_CLOSE, OP_SEND, SEG_MAX};
 
 pub(super) const IO_MS: u64 = 6000;
 
-impl Conn {
+impl Tcp {
     pub fn send(&self, data: &[u8]) -> bool {
         let mut off = 0;
         while off < data.len() {

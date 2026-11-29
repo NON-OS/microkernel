@@ -15,10 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::super::ensure_pid::ensure_pid;
+use super::conn::Via;
 use super::ctx::Ctx;
+use super::route::{way, Way};
 use super::walk::walk;
 use super::{args, progress, store};
-use crate::command::builtin::direct_gate::{refusal_line, PULL};
+use crate::command::builtin::direct_gate::{refusal_line, PULL_OFF_DIRECT};
 use crate::command::builtin::offline_probe::offline;
 use crate::term::cwd::resolve;
 use crate::term::state::State;
@@ -40,20 +42,28 @@ pub fn run(state: &mut State, argv: &[&[u8]]) -> bool {
             return false;
         }
     };
-    let refused = nonos_route_link::direct_refusal();
-    if let Some(line) = refusal_line(b"pull", PULL, refused) {
-        state.scrollback.push_error(&line);
-        return false;
-    }
-    if let Some(line) = offline(b"pull") {
-        state.scrollback.push_error(&line);
-        return false;
-    }
-    let ip = match super::resolve::resolve_host(&a.target.hostname) {
-        Ok(ip) => ip,
-        Err(e) => {
-            state.scrollback.push_error(e.as_bytes());
+    // Off Direct a pull goes through Tor (route.rs); only on
+    // Direct is the name resolved here and the host reached from this machine.
+    let direct = nonos_route_link::direct_refusal().is_none();
+    let anon = nonos_socket::lookup(b"net.anon");
+    let ip = match way(direct, anon) {
+        Err(why) => {
+            state.scrollback.push_error(&refusal_line(b"pull", PULL_OFF_DIRECT, Some(why)).unwrap_or_default());
             return false;
+        }
+        Ok(Way::Anon(port)) => Via::Anon(port),
+        Ok(Way::Direct) => {
+            if let Some(line) = offline(b"pull") {
+                state.scrollback.push_error(&line);
+                return false;
+            }
+            match super::resolve::resolve_host(&a.target.hostname) {
+                Ok(ip) => Via::Direct(ip),
+                Err(e) => {
+                    state.scrollback.push_error(e.as_bytes());
+                    return false;
+                }
+            }
         }
     };
     let pid = ensure_pid(state);

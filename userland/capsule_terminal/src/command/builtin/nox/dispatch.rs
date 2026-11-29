@@ -36,10 +36,7 @@ pub fn dispatch(state: &mut State, args: &[&[u8]]) -> Outcome {
         Some(Nox::Apps(cmd)) => run_apps::run(state, cmd, args, rest),
         Some(Nox::Shell(cmd)) => run_shell::run(state, cmd, args, rest),
         Some(Nox::Host(cmd)) => run_host::run(state, cmd, args, rest),
-        None => {
-            unknown::run(state, args[0]);
-            false
-        }
+        None => unknown::run(state, args[0], rest),
     };
     state.last_status = if ok { 0 } else { 1 };
     Outcome::Repaint
