@@ -3,6 +3,7 @@
 // stay minimal until the kernel exposes an environment surface.
 #![deny(unsafe_op_in_unsafe_fn)]
 
+pub mod cwd;
 pub mod futex;
 pub mod os;
 pub mod thread_regs;

@@ -1,5 +1,6 @@
-// NONOS std PAL: stdout/stderr via the kernel stdout syscall, which mirrors
-// the bytes into this process's `proc.<pid>` inbox for its launcher to drain.
+// NONOS std PAL: stdout/stderr via the kernel stdout syscall, which sends
+// the bytes where this process's stdout route says: its own `stdout.<pid>`
+// inbox for its launcher or parent to drain, its parent's stdout, or nowhere.
 // Stdin reads this process's kernel stdin channel, fed by a launcher (the
 // terminal). The kernel read does not block; `read` yields and asks again
 // until bytes arrive.
@@ -35,17 +36,16 @@ fn raw_yield() {
     }
 }
 
-// Program stdout. Unlike the kernel debug syscall this needs no `Capability::Debug`:
-// the kernel only mirrors the bytes into this process's `proc.<pid>` inbox,
-// which its launcher drains.
+// Program stdout. Unlike the kernel debug syscall this needs no `Capability::Debug`.
+// The length taken, or a negative errno: EAGAIN for a full pipe its reader
+// will drain, EPIPE when that reader has gone.
 #[inline]
-unsafe fn stdout_write(ptr: *const u8, len: usize) {
-    let ret: i64;
-    unsafe {
-        ret = crate::sys::pal::trap::trap(N_MK_STDOUT_WRITE, ptr as u64, len as u64, 0, 0, 0, 0);
-    }
-    let _ = ret;
+unsafe fn stdout_write(ptr: *const u8, len: usize) -> i64 {
+    unsafe { crate::sys::pal::trap::trap(N_MK_STDOUT_WRITE, ptr as u64, len as u64, 0, 0, 0, 0) }
 }
+
+const EAGAIN: i64 = -11;
+const EPIPE: i64 = -32;
 
 pub struct Stdin;
 pub struct Stdout;
@@ -86,12 +86,30 @@ impl Stdout {
 }
 
 impl io::Write for Stdout {
+    // Every byte the kernel took, in chunks. A full pipe is waited on, as a
+    // blocking write waits: its reader is alive and will drain it. The
+    // kernel's answer was ignored, so a full pipe lost what was written
+    // while the caller was told it went.
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
         let mut off = 0;
+        let mut nap = 1u64;
         while off < buf.len() {
             let n = core::cmp::min(CHUNK, buf.len() - off);
-            unsafe { stdout_write(buf[off..].as_ptr(), n) };
-            off += n;
+            let rc = unsafe { stdout_write(buf[off..].as_ptr(), n) };
+            if rc > 0 {
+                off += rc as usize;
+                nap = 1;
+                continue;
+            }
+            match rc {
+                EAGAIN => {
+                    crate::thread::sleep(crate::time::Duration::from_millis(nap));
+                    nap = (nap * 2).min(10);
+                }
+                _ if off > 0 => return Ok(off),
+                EPIPE => return Err(io::Error::from(io::ErrorKind::BrokenPipe)),
+                _ => return Err(io::const_error!(io::ErrorKind::Other, "MkStdoutWrite refused the write")),
+            }
         }
         Ok(buf.len())
     }
@@ -103,10 +121,17 @@ impl io::Write for Stdout {
 
 pub const STDIN_BUF_SIZE: usize = 8 * 1024;
 
+// Unix lets a write to a closed stdout descriptor (EBADF) pass as done.
+// NONOS has no closed stdout: a process with no one reading already has its
+// writes taken. What fails is real, a broken pipe above all, and is said.
 pub fn is_ebadf(_err: &io::Error) -> bool {
-    true
+    false
 }
 
-pub fn panic_output() -> Option<Vec<u8>> {
-    Some(Vec::new())
+// Where a panic's message goes: stderr, which on NONOS is the program's one
+// output stream. It returned a fresh Vec, so every panic message was written
+// into a buffer and dropped, and a failing program, a test among them, ended
+// with no word of why.
+pub fn panic_output() -> Option<Stderr> {
+    Some(Stderr::new())
 }
