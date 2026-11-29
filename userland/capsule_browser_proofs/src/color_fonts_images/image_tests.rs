@@ -64,3 +64,39 @@ fn icons_decode_their_largest_entry() {
         assert!(e <= 0.5, "{name}: mean error {e:.2} against PIL");
     }
 }
+
+/// lossy.webp's VP8 frame cut to its frame header, its first partition and
+/// `tokens` bytes of token data, optionally claiming `dims` (14-bit width
+/// and height) instead of its own, in a RIFF whose sizes say so.
+fn lossy_cut(tokens: usize, dims: Option<(u16, u16)>) -> Vec<u8> {
+    let f = fixture("lossy.webp");
+    let at = f.windows(4).position(|w| w == b"VP8 ").expect("VP8 chunk") + 8;
+    let tag = u32::from_le_bytes([f[at], f[at + 1], f[at + 2], 0]);
+    let first = (tag >> 5) as usize & 0x7_ffff;
+    let mut frame = f[at..at + 10 + first + tokens].to_vec();
+    if let Some((w, h)) = dims {
+        frame[6..8].copy_from_slice(&w.to_le_bytes());
+        frame[8..10].copy_from_slice(&h.to_le_bytes());
+    }
+    let mut out = b"RIFF".to_vec();
+    out.extend_from_slice(&(4 + 8 + frame.len() as u32).to_le_bytes());
+    out.extend_from_slice(b"WEBPVP8 ");
+    out.extend_from_slice(&(frame.len() as u32).to_le_bytes());
+    out.extend_from_slice(&frame);
+    out
+}
+
+#[test]
+fn a_lossy_webp_whose_data_runs_out_is_refused() {
+    // Its own size with its token data cut short, as libwebp refuses it
+    // ("premature end of file").
+    let cut = lossy_cut(64, None);
+    let nat = natural(&cut).expect("the header still reads");
+    assert!(decode_body(&cut, nat).is_err(), "a frame decoded from missing data");
+    // A few hundred bytes claiming 7.2 million pixels: before, the missing
+    // data read as zeros and the whole frame was reconstructed and filtered.
+    let tiny = lossy_cut(64, Some((4000, 1800)));
+    assert!(tiny.len() < 4096, "{} bytes", tiny.len());
+    assert_eq!(natural(&tiny), Some((4000, 1800)));
+    assert!(decode_body(&tiny, (4000, 1800)).is_err(), "7.2 Mpx decoded from {} bytes", tiny.len());
+}
