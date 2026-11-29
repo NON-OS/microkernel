@@ -33,10 +33,12 @@ pub mod input_offers;
 pub mod input_source_rule;
 pub mod instance;
 pub mod launch;
+#[cfg(feature = "desktop-dock")]
 pub mod launchpad_wheel;
 pub mod lid;
 pub mod live_prompt;
 pub mod lock;
+pub mod login_terminal;
 pub mod menubar;
 pub mod notify;
 pub mod open_arg;
@@ -60,18 +62,16 @@ pub mod trusted_rule;
 pub mod volume;
 pub mod wm_notice;
 
-pub use apps::{DOCK_APPS, LAUNCHER_APPS};
-pub use chrome::{TASKBAR_WINDOW_ID, TOAST_WINDOW_ID};
+pub use apps::LAUNCHER_APPS;
+pub use chrome::TOAST_WINDOW_ID;
 pub use context::Context;
 pub use menubar::{new_menubar_state, MenubarState};
 pub use notify::NotifyLevel;
 pub use pkg_prompt::PkgInstallPrompt;
 pub use taskbar::{
-    app_of_window, dock_pointer, dock_work, expect_run_window, expect_window,
-    expire_taskbar_pulses, expire_taskbar_visibility, focus_moved, forget_dead_windows, go_step,
-    mark_taskbar_launch, new_taskbar_state, raise_tracked, reach_by, reveal_taskbar, run_named,
-    run_window_app, set_full_screen, track_window_closed, track_window_opened, windows_overdue,
-    GoStep, Reach, TaskbarState, Uptime, TASKBAR_NO_ACTIVE,
+    app_of_window, expect_run_window, expect_window, focus_moved, forget_dead_windows, go_step,
+    new_taskbar_state, raise_tracked, reach_by, run_named, run_window_app, track_window_closed,
+    track_window_opened, windows_overdue, GoStep, Reach, TaskbarState, Uptime, TASKBAR_NO_ACTIVE,
 };
 pub use toasts::ToastQueue;
 pub use tool_apps::TOOL_APPS;
