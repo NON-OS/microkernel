@@ -42,3 +42,72 @@ fn a_face_without_kerning_measures_as_its_glyphs() {
     let (whole, parts) = (width(key, "To"), width(key, "T") + width(key, "o"));
     assert!((whole - parts).abs() <= 1, "{whole} against {parts}");
 }
+
+/// GeistVariable.ttf with its GPOS replaced by one whose single 'kern'
+/// feature names `lookups` lookups, each the same lookup of `subtables`
+/// pair subtables whose coverage holds no glyph: every pair is looked up
+/// in every subtable and found in none, the most work a face can ask for.
+fn many_kern_subtables(lookups: u16, subtables: u16) -> Vec<u8> {
+    fn put16(v: &mut Vec<u8>, x: u16) {
+        v.extend_from_slice(&x.to_be_bytes());
+    }
+    let mut gpos = Vec::new();
+    // Header: version 1.0, ScriptList (none), FeatureList, LookupList.
+    let feature_list = 10u16;
+    let feature = 2 + 6;
+    let lookup_list = feature_list as usize + feature + 4 + 2 * lookups as usize;
+    for x in [1, 0, 0, feature_list, lookup_list as u16] {
+        put16(&mut gpos, x);
+    }
+    // FeatureList: one 'kern' record, its table right after.
+    put16(&mut gpos, 1);
+    gpos.extend_from_slice(b"kern");
+    put16(&mut gpos, feature as u16);
+    put16(&mut gpos, 0);
+    put16(&mut gpos, lookups);
+    for i in 0..lookups {
+        put16(&mut gpos, i);
+    }
+    // LookupList: every entry the one lookup just after the list.
+    assert_eq!(gpos.len(), lookup_list);
+    let lookup = 2 + 2 * lookups as usize;
+    put16(&mut gpos, lookups);
+    for _ in 0..lookups {
+        put16(&mut gpos, lookup as u16);
+    }
+    // The lookup: type 2, every subtable the one PairPos after it.
+    let pair = 6 + 2 * subtables as usize;
+    for x in [2, 0, subtables] {
+        put16(&mut gpos, x);
+    }
+    for _ in 0..subtables {
+        put16(&mut gpos, pair as u16);
+    }
+    // PairPos format 1: coverage at 10 (format 1, no glyphs), XAdvance, no sets.
+    for x in [1, 10, 4, 0, 0, 1, 0] {
+        put16(&mut gpos, x);
+    }
+
+    let mut f = font("GeistVariable.ttf");
+    let tables = u16::from_be_bytes([f[4], f[5]]) as usize;
+    let at = (0..tables).map(|i| 12 + 16 * i).find(|&e| &f[e..e + 4] == b"GPOS").expect("GPOS");
+    while f.len() % 4 != 0 {
+        f.push(0);
+    }
+    let start = f.len() as u32;
+    f[at + 8..at + 12].copy_from_slice(&start.to_be_bytes());
+    f[at + 12..at + 16].copy_from_slice(&(gpos.len() as u32).to_be_bytes());
+    f.extend_from_slice(&gpos);
+    f
+}
+
+#[test]
+fn a_face_asking_for_endless_kerning_is_measured_in_bounded_time() {
+    let key = family_key("kern test many subtables");
+    assert!(ingest_font(key, many_kern_subtables(20_000, 10_000)));
+    let start = std::time::Instant::now();
+    let w = width(key, "The quick brown fox jumps over the lazy dog");
+    let took = start.elapsed();
+    assert!(w > 0);
+    assert!(took.as_secs_f32() < 2.0, "took {took:?}");
+}
