@@ -17,6 +17,7 @@
 use alloc::vec::Vec;
 
 use super::constants::SUITE_AES128_GCM_SHA256;
+use super::traffic_keys::wipe;
 
 pub fn seal(
     suite: u16,
@@ -38,10 +39,15 @@ pub fn seal(
         let mut k = [0u8; 16];
         k.copy_from_slice(&key[..16]);
         let ct = super::aes_gcm::seal(&k, &nonce, &head, &plain);
+        wipe(&mut k);
+        wipe(&mut plain);
         head.extend_from_slice(&ct);
         return Some(head);
     }
-    let ct = super::chacha_record::seal(key, &nonce, &head, &plain)?;
-    head.extend_from_slice(&ct);
+    let ct = super::chacha_record::seal(key, &nonce, &head, &plain);
+    // The plaintext can be a request carrying a credential: no copy of it
+    // outlives the record.
+    wipe(&mut plain);
+    head.extend_from_slice(&ct?);
     Some(head)
 }
