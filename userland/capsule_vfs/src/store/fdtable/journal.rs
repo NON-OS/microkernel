@@ -18,6 +18,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::types::Store;
+use crate::store::owned::hidden;
 
 // Ring depth for the access journal. Bounded so a long-running session cannot
 // grow the store's footprint without limit.
@@ -36,8 +37,15 @@ impl Store {
         self.journal.truncate(JOURNAL_CAP);
     }
 
-    // Most recently accessed paths, newest first, capped at `max`.
+    // Most recently accessed paths, newest first, capped at `max`. A path in
+    // a guarded or owned tree is left out before the cap, as `shown` leaves
+    // those nodes out of a walk, so the cap never answers for one.
     pub fn journal_list(&self, max: usize) -> Vec<(u64, &str)> {
-        self.journal.iter().take(max.min(JOURNAL_CAP)).map(|(t, p)| (*t, p.as_str())).collect()
+        self.journal
+            .iter()
+            .filter(|(_, p)| !hidden(p))
+            .take(max.min(JOURNAL_CAP))
+            .map(|(t, p)| (*t, p.as_str()))
+            .collect()
     }
 }
