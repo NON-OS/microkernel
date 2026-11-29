@@ -35,7 +35,8 @@ pub use lookup::{with_face, with_weighted};
 static FONTS: Mutex<Vec<Face>> = Mutex::new(Vec::new());
 
 const MAX_FONTS: usize = 12;
-const MAX_FONT_BYTES: usize = 2 * 1024 * 1024;
+/// The largest face installed; an unwrapped WOFF is held to it too.
+pub(super) const MAX_FONT_BYTES: usize = 2 * 1024 * 1024;
 
 /* Validate and install a fetched face under its family key, parsing it once
 here: every measure and draw after this reuses the parsed face. Returns true
