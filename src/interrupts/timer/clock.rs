@@ -27,7 +27,7 @@ use super::state;
 
 /*
  * The load average's weights are worked for a five-second sample
- * (`fs/procfs/loadavg_math.rs`); the LAPIC preemption timer runs at 100 Hz.
+ * (`process/scheduler/loadavg/math.rs`); the LAPIC preemption timer runs at 100 Hz.
  */
 const LOAD_SAMPLE_TICKS: u64 = 500;
 
@@ -47,7 +47,7 @@ pub(super) fn paced_work() {
     }
 
     if state::get_ticks() % LOAD_SAMPLE_TICKS == 0 {
-        crate::fs::procfs::update_load_averages();
+        crate::process::scheduler::loadavg::update_load_averages();
     }
 
     #[cfg(all(target_arch = "x86_64", feature = "nonos-arch-iommu"))]

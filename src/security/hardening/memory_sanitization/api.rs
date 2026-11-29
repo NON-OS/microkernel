@@ -85,11 +85,6 @@ pub fn zerostate_shutdown_wipe() {
     // them.
     wipe_kernel_stacks();
 
-    // Filesystem caches and the cryptofs state. Most of this is heap resident
-    // and would go with the erase below, but clearing it structurally also
-    // drops what the caches hold outside the heap.
-    crate::fs::clear_caches();
-
     // The host and domain names the person typed live in statics, which the
     // heap erase below never reaches.
     crate::sys::policy::hostname_wipe();
