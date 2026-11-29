@@ -14,9 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! aarch64 backend for `arch::interrupt_controller`: the GIC.
+//! aarch64 backend for `arch::interrupt_controller`, and the one place the
+//! rest of the kernel takes, finishes and routes interrupts through. The GIC
+//! stands behind it unless the device tree names an Apple AIC (`apple_aic`).
 
+mod apple_aic;
+pub mod bring_up;
+pub mod entry;
 mod intid;
+pub mod lines;
 mod ops;
 
 pub use intid::intid_of;

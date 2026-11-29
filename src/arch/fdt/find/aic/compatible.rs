@@ -14,19 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-mod bars;
-pub mod bars_io;
-pub mod bars_mem;
-mod capabilities;
-mod capabilities_errors;
-mod capabilities_find;
-mod capabilities_msix;
-mod commands;
-mod device;
-mod device_accessors;
-mod device_new;
-mod device_struct;
+use super::info::AicVersion;
 
-pub use bars_io::parse_io_bar;
-pub use bars_mem::parse_mem_bar;
-pub use device::PciDevice;
+/// The generic name each revision's nodes end with. AIC3, from the M3
+/// (t8122) on, ends with t8122's own name, which the bindings use as its
+/// fallback.
+pub(super) const NEEDLES: &[&[u8]] = &[b"apple,t8122-aic3", b"apple,aic2", b"apple,aic"];
+
+pub(super) fn version(needle: usize) -> AicVersion {
+    match needle {
+        0 => AicVersion::V3,
+        1 => AicVersion::V2,
+        _ => AicVersion::V1,
+    }
+}

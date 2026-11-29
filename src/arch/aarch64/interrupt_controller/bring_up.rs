@@ -14,29 +14,30 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::device::PciDevice;
-use super::error::{PciError, PciResult};
-use super::scan_core::scan_pci_bus;
-use alloc::vec::Vec;
-use core::sync::atomic::{AtomicBool, Ordering};
-use spin::RwLock;
+//! Bringing the interrupt controller up, on the boot CPU and on each CPU
+//! after it.
 
-pub static INITIALIZED: AtomicBool = AtomicBool::new(false);
-pub static DEVICE_CACHE: RwLock<Vec<PciDevice>> = RwLock::new(Vec::new());
+use super::apple_aic;
+use crate::arch::aarch64::boot::info::BootInfo;
+use crate::arch::aarch64::gic;
 
-pub fn is_initialized() -> bool {
-    INITIALIZED.load(Ordering::Acquire)
-}
-
-pub fn init() -> PciResult<()> {
-    if INITIALIZED.swap(true, Ordering::AcqRel) {
-        return Err(PciError::AlreadyInitialized);
+/// The AIC when the device tree named one instead of a GIC, else the GIC.
+pub fn bring_up(boot_info: &BootInfo) -> Result<(), &'static str> {
+    if let Some(aic) = &boot_info.aic {
+        return apple_aic::bring_up(aic);
     }
-    let devices = scan_pci_bus()?;
-    crate::log::info!("PCI: found {} devices", devices.len());
-    Ok(())
+    gic::init_gic(
+        boot_info.gic_version,
+        boot_info.gic_dist_base,
+        boot_info.gic_cpu_base,
+        boot_info.gic_redist_base,
+    )
+    .map(|_| ())
 }
 
-pub fn get_cached_devices() -> Vec<PciDevice> {
-    DEVICE_CACHE.read().clone()
+pub fn bring_up_cpu() -> Result<(), &'static str> {
+    if apple_aic::active() {
+        return apple_aic::bring_up_cpu();
+    }
+    gic::init_gic_cpu()
 }

@@ -21,4 +21,7 @@ pub enum UartKind {
     /// The BCM2835 auxiliary "mini" UART, the Pi's default console: a 16550
     /// register set at a four-byte stride with its own baud register.
     MiniUart,
+    /// Apple silicon's console, a Samsung S5L-style UART: 32-bit registers,
+    /// its line set up by iBoot before the kernel runs.
+    Samsung,
 }

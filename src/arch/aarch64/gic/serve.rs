@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::acked::Acked;
+use super::acked::{Acked, RAW_GROUP0};
 use super::state::{cpu_base, version};
 use super::version::GicVersion;
 use super::{icc, v2};
@@ -29,8 +29,19 @@ pub fn acknowledge_interrupt() -> Option<Acked> {
 }
 
 /// Write `raw`, an acknowledge value, back as this CPU's end of interrupt.
+/// The interrupt an FIQ was taken for: a Group 0 interrupt on a GICv3. A
+/// GICv2 signals nothing as FIQ here (GICC_CTLR.FIQEn is left clear), and
+/// no other FIQ source is known yet, so either gives None.
+pub fn acknowledge_fiq() -> Option<Acked> {
+    match version()? {
+        GicVersion::V3 => icc::acknowledge_group0().map(|intid| Acked { intid, raw: intid | RAW_GROUP0 }),
+        GicVersion::V2 => None,
+    }
+}
+
 pub(super) fn end(raw: u32) {
     match version() {
+        Some(GicVersion::V3) if raw & RAW_GROUP0 != 0 => icc::end_group0(raw & !RAW_GROUP0),
         Some(GicVersion::V3) => icc::end_interrupt(raw),
         Some(GicVersion::V2) => v2::end(cpu_base(), raw),
         None => {}

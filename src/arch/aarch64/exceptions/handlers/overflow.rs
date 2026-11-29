@@ -14,24 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum BarType {
-    Io,
-    Memory,
-}
+use crate::arch::aarch64::exceptions::frame::ExceptionFrame;
 
-#[derive(Debug, Clone, Copy)]
-pub struct PciBar {
-    pub base_addr: u64,
-    pub size: u64,
-    pub bar_type: BarType,
-    pub prefetchable: bool,
-    pub is_64bit: bool,
-}
+use super::fatal::stack_overflow;
 
-#[derive(Debug, Clone, Copy)]
-pub struct PciCapability {
-    pub id: u8,
-    pub offset: u8,
-    pub next: u8,
+/// asm/vectors.S, __aarch64_stack_overflow: `frame` on this CPU's overflow
+/// stack, for an exception the kernel stack could not take.
+#[no_mangle]
+pub(crate) extern "C" fn aarch64_exc_stack_overflow(frame: *mut ExceptionFrame) -> ! {
+    // SAFETY: the frame the entry just built, which nothing else holds.
+    stack_overflow(unsafe { &*frame })
 }

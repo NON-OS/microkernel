@@ -34,6 +34,25 @@ pub fn enable_irq(irq: u32) {
     }
 }
 
+/// Move SGI or PPI `irq` to Group 0 on this CPU's redistributor and signal
+/// Group 0 here, so a GICv3 delivers it as an FIQ. False, with nothing
+/// changed, on a GICv2, for an SPI, or on a GIC with two security states,
+/// where Group 0 belongs to the secure world.
+pub fn move_to_group0_here(irq: u32) -> bool {
+    if irq >= 32 || version() != Some(GicVersion::V3) {
+        return false;
+    }
+    if !GicDistributor::new(dist_base()).single_security_state() {
+        return false;
+    }
+    let Some(frame) = super::frames::this_cpu() else {
+        return false;
+    };
+    super::icc::enable_group0();
+    frame.set_group0(irq);
+    true
+}
+
 pub fn disable_irq(irq: u32) {
     if irq >= LINES {
         return;

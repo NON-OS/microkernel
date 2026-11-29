@@ -20,6 +20,7 @@ mod constants;
 mod device;
 mod enable;
 mod find;
+mod group;
 mod init;
 mod lpis;
 mod pending;

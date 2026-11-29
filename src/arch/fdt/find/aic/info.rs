@@ -14,26 +14,34 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+/// The revision an AIC node declares.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[repr(u8)]
-pub enum VgaError {
-    None = 0,
-    NotInitialized = 1,
-    AlreadyInitialized = 2,
-    InvalidConsole = 3,
-    InvalidPosition = 4,
-    LockContention = 5,
+pub enum AicVersion {
+    V1,
+    V2,
+    V3,
 }
 
-impl VgaError {
-    pub const fn as_str(self) -> &'static str {
+impl AicVersion {
+    pub fn number(self) -> u64 {
         match self {
-            Self::None => "no error",
-            Self::NotInitialized => "VGA not initialized",
-            Self::AlreadyInitialized => "VGA already initialized",
-            Self::InvalidConsole => "invalid console index",
-            Self::InvalidPosition => "invalid cursor position",
-            Self::LockContention => "VGA lock contention",
+            AicVersion::V1 => 1,
+            AicVersion::V2 => 2,
+            AicVersion::V3 => 3,
         }
     }
+}
+
+/// An AIC as its node describes it.
+#[derive(Debug, Clone, Copy)]
+pub struct AicInfo {
+    pub version: AicVersion,
+    /// The register block, `reg` 0 (`core` from AIC2 on).
+    pub core: (u64, u64),
+    /// The event register, `reg` 1 (`event`), from AIC2 on. AIC1 reads its
+    /// events from the core block.
+    pub event: Option<(u64, u64)>,
+    /// 3: type, number, flags. 4: type, die, number, flags, on the SoCs
+    /// built from more than one die.
+    pub interrupt_cells: u32,
 }

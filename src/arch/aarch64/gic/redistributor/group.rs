@@ -14,28 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::super::state::{PANIC_MODE, VGA_LOCK};
-use core::sync::atomic::Ordering;
+use super::constants::{GICR_IGROUPR0, GICR_IGRPMODR0};
+use super::device::GicRedistributor;
 
-pub fn acquire_lock() -> bool {
-    if PANIC_MODE.load(Ordering::Relaxed) {
-        return true;
-    }
-
-    let mut attempts = 0;
-    while VGA_LOCK.compare_exchange_weak(false, true, Ordering::Acquire, Ordering::Relaxed).is_err()
-    {
-        attempts += 1;
-        if attempts > 1000 {
-            return false;
+impl GicRedistributor {
+    /// Put SGI or PPI `irq` in Group 0 on this redistributor: IGROUPR0 and
+    /// IGRPMODR0 both clear. With one security state, as a kernel with no
+    /// EL3 under it sees, a Group 0 interrupt is signalled to EL1 as an FIQ.
+    pub fn set_group0(&self, irq: u32) {
+        if irq < 32 {
+            let bit = 1u32 << irq;
+            self.write_reg(GICR_IGRPMODR0, self.read_reg(GICR_IGRPMODR0) & !bit);
+            self.write_reg(GICR_IGROUPR0, self.read_reg(GICR_IGROUPR0) & !bit);
         }
-        core::hint::spin_loop();
-    }
-    true
-}
-
-pub fn release_lock() {
-    if !PANIC_MODE.load(Ordering::Relaxed) {
-        VGA_LOCK.store(false, Ordering::Release);
     }
 }

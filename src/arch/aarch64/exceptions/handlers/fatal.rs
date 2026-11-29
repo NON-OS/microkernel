@@ -46,6 +46,38 @@ pub(super) fn fatal(tag: &[u8], frame: &ExceptionFrame) -> ! {
     cpu::halt()
 }
 
+/// Report a kernel stack that ran off its bottom in the stack window. `frame`
+/// is on this CPU's overflow stack; its SP is where the stack stood when the
+/// exception came, at most a frame above the unmapped half below it.
+pub(super) fn stack_overflow(frame: &ExceptionFrame) -> ! {
+    if terminal::enter() {
+        let slot = crate::arch::aarch64::mmu::STACK_SLOT;
+        // The stack that ran out is the one whose bottom the SP is under.
+        let bottom = (frame.sp.saturating_sub(1) & !(slot - 1)) + slot;
+        let mut line = Line::new();
+        line.str(b"[TRAP] kernel stack overflow cpu=").dec(cpu::id::cpu_id() as u64);
+        line.str(b" stack=").hex(bottom).str(b"..").hex(bottom + crate::arch::aarch64::mmu::STACK_SIZE);
+        line.str(b" esr=").hex(frame.esr);
+        if far_is_valid(frame.esr) {
+            line.str(b" far=").hex(frame.far);
+        }
+        registers(&mut line, frame).end_fatal();
+        #[cfg(feature = "nonos-trap-proof-stack-overflow")]
+        OVERFLOWS_REPORTED.fetch_add(1, core::sync::atomic::Ordering::Release);
+    }
+    cpu::halt()
+}
+
+#[cfg(feature = "nonos-trap-proof-stack-overflow")]
+static OVERFLOWS_REPORTED: core::sync::atomic::AtomicUsize = core::sync::atomic::AtomicUsize::new(0);
+
+/// How many stack overflows have been reported in full, for the proof that
+/// waits on one.
+#[cfg(feature = "nonos-trap-proof-stack-overflow")]
+pub(crate) fn overflows_reported() -> usize {
+    OVERFLOWS_REPORTED.load(core::sync::atomic::Ordering::Acquire)
+}
+
 /// Report a terminal interrupt. `intid` is what the GIC acknowledged, or none
 /// when the vector was taken with nothing acknowledged.
 pub(super) fn fatal_interrupt(tag: &[u8], intid: Option<u32>, frame: &ExceptionFrame) -> ! {

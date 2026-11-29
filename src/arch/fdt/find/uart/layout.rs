@@ -29,7 +29,7 @@ pub(super) fn layout(
     kind: UartKind,
 ) -> Result<Option<(u8, u8)>, FdtError> {
     match kind {
-        UartKind::Pl011 => Ok(Some((0, 4))),
+        UartKind::Pl011 | UartKind::Samsung => Ok(Some((0, 4))),
         UartKind::MiniUart => Ok(Some((2, 4))),
         UartKind::Ns16550 => {
             let shift = cell(fdt, node, b"reg-shift", 0)?;

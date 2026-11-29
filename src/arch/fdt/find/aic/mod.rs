@@ -14,23 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::state::{get_port, primary_port_index, SerialStatsSnapshot};
+//! Apple's interrupt controller, the AIC, as Linux's bindings name it
+//! (Documentation/devicetree/bindings/interrupt-controller/apple,aic.yaml and
+//! apple,aic2.yaml). Every AIC lists its SoC's own name first and a generic
+//! one last, and only the generic one is matched here, so a SoC the bindings
+//! do not list yet is still recognised by the revision it declares.
 
-pub fn get_stats(port_index: usize) -> Option<SerialStatsSnapshot> {
-    let state = get_port(port_index)?;
-    Some(state.stats.snapshot())
-}
+mod compatible;
+mod find;
+mod info;
 
-pub fn get_primary_stats() -> SerialStatsSnapshot {
-    let port_index = primary_port_index();
-    get_stats(port_index).unwrap_or_default()
-}
-
-pub fn reset_stats(port_index: usize) -> bool {
-    if let Some(state) = get_port(port_index) {
-        state.stats.reset();
-        true
-    } else {
-        false
-    }
-}
+pub use find::find;
+pub use info::{AicInfo, AicVersion};

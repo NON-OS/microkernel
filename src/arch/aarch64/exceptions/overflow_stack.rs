@@ -14,38 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::fmt::{self, Write};
+//! One small stack per CPU for reporting a kernel stack overflow from, when
+//! the stack that ran out cannot take the frame (asm/vectors.S,
+//! __aarch64_stack_overflow, which indexes these by the per-CPU block's CPU
+//! number and repeats the size and count as OVERFLOW_STACK_SHIFT and
+//! OVERFLOW_STACKS).
 
-use super::ops::write_str_to_port;
-use super::state::primary_port_index;
+use crate::arch::aarch64::boot::stack::MAX_CPUS;
 
-pub struct SerialWriter {
-    port_index: usize,
-}
+const OVERFLOW_STACK_SIZE: usize = 1 << 13;
 
-impl SerialWriter {
-    pub fn new() -> Self {
-        Self { port_index: primary_port_index() }
-    }
+const _: () = assert!(MAX_CPUS == 256);
 
-    pub fn for_port(port_index: usize) -> Self {
-        Self { port_index }
-    }
+#[repr(C, align(16))]
+struct OverflowStacks([[u8; OVERFLOW_STACK_SIZE]; MAX_CPUS]);
 
-    pub fn port_index(&self) -> usize {
-        self.port_index
-    }
-}
-
-impl Write for SerialWriter {
-    fn write_str(&mut self, s: &str) -> fmt::Result {
-        let _ = write_str_to_port(self.port_index, s);
-        Ok(())
-    }
-}
-
-impl Default for SerialWriter {
-    fn default() -> Self {
-        Self::new()
-    }
-}
+/// Written only by a CPU that is stopping, each on its own slot.
+#[no_mangle]
+static mut AARCH64_OVERFLOW_STACKS: OverflowStacks =
+    OverflowStacks([[0; OVERFLOW_STACK_SIZE]; MAX_CPUS]);

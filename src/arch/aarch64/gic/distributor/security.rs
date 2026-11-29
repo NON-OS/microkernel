@@ -14,9 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::ops::write_str;
+use super::constants::{CTLR_DS, GICD_CTLR};
+use super::device::GicDistributor;
 
-#[inline]
-pub fn print(s: &str) {
-    write_str(s)
+impl GicDistributor {
+    /// Whether the GIC has one security state as this kernel sees it:
+    /// GICD_CTLR.DS set, or no security extensions, which read the same. Only
+    /// then is Group 0 the kernel's to use; with two, Group 0 is the secure
+    /// world's and a non-secure write of ICC_IGRPEN0_EL1 is not the kernel's
+    /// to make.
+    pub fn single_security_state(&self) -> bool {
+        self.read_reg(GICD_CTLR) & CTLR_DS != 0
+    }
 }
