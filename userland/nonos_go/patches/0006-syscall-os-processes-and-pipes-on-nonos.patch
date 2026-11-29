@@ -1,0 +1,717 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Thu, 26 Nov 2026 17:25:59 +0000
+Subject: [PATCH] syscall, os: processes and pipes on nonos
+
+StartProcess starts a signed program with MkProcSpawn as this process's
+child: the program's four files in the store (its ELF image, identity
+certificate, manifest and attestation trailer), found by path, or under
+/capsules for a bare name, with ".elf" or without. The child's
+arguments follow the start header that carries its working directory
+and environment. The parent needs ProcessSpawn, and is asked whether it
+holds it first, since a call outside its manifest ends a capsule.
+
+A child shares no descriptors with its parent. Its output (standard
+output and error are one stream on NONOS) is a queue the parent drains
+with MkProcOutput, and its input a queue the parent feeds with
+MkProcInput, so a goroutine copies the output to the descriptor given
+for it and another copies the input descriptor to the child, closing
+the child's input at its end. The parent's own standard input is not
+passed on. Wait4 waits with MkWait, which answers the exit code, and
+then for the output to be copied out.
+
+Pipes are the process's own, between goroutines, so os/exec's pipes
+work, and the store's missing /dev/null is opened as a null device.
+With no network poller yet, os keeps every descriptor blocking: a pipe
+put in non-blocking mode had nothing to wait on, and its reader saw
+EAGAIN.
+---
+ src/os/file_unix.go          |   6 +
+ src/os/pipe_nonos.go         |   9 +-
+ src/syscall/exec_nonos.go    | 464 +++++++++++++++++++++++++++++++++++
+ src/syscall/fs_nonos.go      |  45 +++-
+ src/syscall/syscall_nonos.go |  30 ---
+ 5 files changed, 519 insertions(+), 35 deletions(-)
+ create mode 100644 src/syscall/exec_nonos.go
+
+diff --git a/src/os/file_unix.go b/src/os/file_unix.go
+index af03812f..4711ece0 100644
+--- a/src/os/file_unix.go
++++ b/src/os/file_unix.go
+@@ -153,6 +153,12 @@ func newFile(fd int, name string, kind newFileKind, nonBlocking bool) *File {
+ 	}}
+ 
+ 	pollable := kind == kindOpenFile || kind == kindPipe || kind == kindSock || nonBlocking
++	if runtime.GOOS == "nonos" {
++		// NONOS has no network poller yet: a descriptor put in
++		// non-blocking mode would have nothing to wait on, so every
++		// descriptor stays blocking.
++		pollable = false
++	}
+ 
+ 	// Things like regular files and FIFOs in kqueue on *BSD/Darwin
+ 	// may not work properly (or accurately according to its manual).
+diff --git a/src/os/pipe_nonos.go b/src/os/pipe_nonos.go
+index 1d92ac30..d0f65bb0 100644
+--- a/src/os/pipe_nonos.go
++++ b/src/os/pipe_nonos.go
+@@ -9,7 +9,12 @@ import "syscall"
+ // Pipe returns a connected pair of Files; reads from r return bytes written to w.
+ // It returns the files and an error, if any.
+ //
+-// NONOS has no pipe object, so Pipe always fails with ENOSYS.
++// On NONOS a pipe is the process's own, between its goroutines; a child
++// process is given one end through the relays syscall.StartProcess runs.
+ func Pipe() (r *File, w *File, err error) {
+-	return nil, nil, NewSyscallError("pipe", syscall.ENOSYS)
++	var p [2]int
++	if e := syscall.Pipe(p[:]); e != nil {
++		return nil, nil, NewSyscallError("pipe", e)
++	}
++	return newFile(p[0], "|0", kindPipe, false), newFile(p[1], "|1", kindPipe, false), nil
+ }
+diff --git a/src/syscall/exec_nonos.go b/src/syscall/exec_nonos.go
+new file mode 100644
+index 00000000..50804752
+--- /dev/null
++++ b/src/syscall/exec_nonos.go
+@@ -0,0 +1,464 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package syscall
++
++import (
++	"runtime"
++	"sync"
++	"unsafe"
++)
++
++// Processes and pipes on NONOS.
++//
++// A program is started with MkProcSpawn as this process's child. NONOS
++// runs only signed programs: a program is four files in the store, its
++// ELF image, identity certificate, manifest and attestation trailer, which
++// the kernel verifies as any capsule load before it runs; the child holds
++// no capability its parent lacks, and the parent needs ProcessSpawn.
++//
++// A child has no descriptors of its parent's. Its standard output (and
++// standard error, the same stream on NONOS) is a queue the parent drains
++// with MkProcOutput, and its standard input a queue the parent feeds with
++// MkProcInput. So the descriptors StartProcess is given are served by
++// goroutines here: one copies the child's output to the descriptor given
++// for it, another copies the descriptor given for input to the child.
++// Pipes are this process's own, between its goroutines.
++
++const (
++	sysMSPN = 0x4E50534D // MkProcSpawn(req)
++	sysMOUT = 0x54554F4D // MkProcOutput(pid, buf, len)
++	sysMPIN = 0x4E49504D // MkProcInput(pid, buf, len); len 0 closes it
++	sysMWAT = 0x5441574D // MkWait(pid, timeout_ms)
++	sysMPAL = 0x4C41504D // MkPidAlive(pid)
++	sysMCCK = 0x4B43434D // MkCapCheck(pid, mask)
++)
++
++// capProcessSpawn is Capability::ProcessSpawn.
++const capProcessSpawn = 1 << 44
++
++const (
++	argvMax  = 4096 // the kernel's bound on a child's argument block
++	outChunk = 4096 // a child's output arrives in messages of at most 256 bytes
++	inChunk  = 4096
++	waitMs   = 1000
++)
++
++// A pipeBuf is a pipe between goroutines of this process.
++type pipeBuf struct {
++	mu      sync.Mutex
++	cond    sync.Cond
++	buf     []byte
++	rclosed bool
++	wclosed bool
++}
++
++// pipeMax is how much a pipe holds before a writer waits.
++const pipeMax = 64 << 10
++
++func newPipe() *pipeBuf {
++	p := &pipeBuf{}
++	p.cond.L = &p.mu
++	return p
++}
++
++func (p *pipeBuf) read(b []byte, nonblock bool) (int, error) {
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	for len(p.buf) == 0 {
++		if p.wclosed {
++			return 0, nil
++		}
++		if nonblock {
++			return 0, EAGAIN
++		}
++		p.cond.Wait()
++	}
++	n := copy(b, p.buf)
++	p.buf = p.buf[n:]
++	if len(p.buf) == 0 {
++		p.buf = nil
++	}
++	p.cond.Broadcast()
++	return n, nil
++}
++
++func (p *pipeBuf) write(b []byte) (int, error) {
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	done := 0
++	for done < len(b) {
++		for len(p.buf) >= pipeMax && !p.rclosed {
++			p.cond.Wait()
++		}
++		if p.rclosed {
++			return done, EPIPE
++		}
++		k := min(len(b)-done, pipeMax-len(p.buf))
++		p.buf = append(p.buf, b[done:done+k]...)
++		done += k
++		p.cond.Broadcast()
++	}
++	return done, nil
++}
++
++func (p *pipeBuf) closeEnd(write bool) {
++	p.mu.Lock()
++	if write {
++		p.wclosed = true
++	} else {
++		p.rclosed = true
++		p.buf = nil
++	}
++	p.cond.Broadcast()
++	p.mu.Unlock()
++}
++
++func Pipe(fd []int) error {
++	if len(fd) != 2 {
++		return EINVAL
++	}
++	p := newPipe()
++	fd[0] = install(&openFile{refs: 1, kind: kindPipe, read: true, pipe: p})
++	fd[1] = install(&openFile{refs: 1, kind: kindPipe, write: true, pipe: p})
++	return nil
++}
++
++// ProcAttr holds the attributes of a new process: its working directory,
++// its environment, and the descriptors for its standard input, output and
++// error.
++type ProcAttr struct {
++	Dir   string
++	Env   []string
++	Files []uintptr
++	Sys   *SysProcAttr
++}
++
++// WaitStatus is how a child ended: the code it exited with. NONOS ends a
++// killed process without a signal to report, so a child ended by Kill
++// reports the code the kernel gave it.
++type WaitStatus struct {
++	exited bool
++	code   int32
++}
++
++func (w WaitStatus) Exited() bool       { return w.exited }
++func (w WaitStatus) ExitStatus() int    { return int(w.code) }
++func (w WaitStatus) Signaled() bool     { return false }
++func (w WaitStatus) Signal() Signal     { return 0 }
++func (w WaitStatus) CoreDump() bool     { return false }
++func (w WaitStatus) Stopped() bool      { return false }
++func (w WaitStatus) Continued() bool    { return false }
++func (w WaitStatus) StopSignal() Signal { return 0 }
++func (w WaitStatus) TrapCause() int     { return -1 }
++
++// spawnRequest is MkProcSpawn's request, laid out as the kernel reads it.
++type spawnRequest struct {
++	elfPtr, certPtr, manifestPtr, trailerPtr uint64
++	requestedCaps                            uint64
++	argsPtr                                  uint64
++	elfLen, certLen, manifestLen, trailerLen uint32
++	argsLen                                  uint32
++	_                                        uint32
++}
++
++// A child is a started process this one has not waited for yet.
++type child struct {
++	relays sync.WaitGroup // the copies of its streams
++}
++
++var (
++	childMu  sync.Mutex
++	children = map[int]*child{}
++)
++
++func holdsSpawn() bool {
++	pid, _, _ := RawSyscall(sysMGPD, 0, 0, 0)
++	if int(pid) <= 0 {
++		return false
++	}
++	r, _, e := RawSyscall(sysMCCK, pid, capProcessSpawn, 0)
++	return e == 0 && r == 1
++}
++
++// programBase answers the store path a program's four files share: the
++// name without ".elf", under /capsules when it is a bare name.
++func programBase(name string) (string, error) {
++	if len(name) > 4 && name[len(name)-4:] == ".elf" {
++		name = name[:len(name)-4]
++	}
++	hasSlash := false
++	for i := 0; i < len(name); i++ {
++		if name[i] == '/' {
++			hasSlash = true
++			break
++		}
++	}
++	if !hasSlash {
++		name = "/capsules/" + name
++	}
++	return absPath(name)
++}
++
++func readWhole(path string) ([]byte, error) {
++	fd, err := Open(path, O_RDONLY, 0)
++	if err != nil {
++		return nil, err
++	}
++	defer Close(fd)
++	var out []byte
++	buf := make([]byte, vfsMaxRead)
++	for {
++		n, err := Read(fd, buf)
++		if err != nil {
++			return nil, err
++		}
++		if n == 0 {
++			return out, nil
++		}
++		out = append(out, buf[:n]...)
++	}
++}
++
++// startBlock is the child's argument block: the start header with its
++// working directory and environment, then its arguments, NUL-separated.
++func startBlock(dir string, env, argv []string) ([]byte, error) {
++	words := make([]string, 0, 3+len(env)+len(argv))
++	words = append(words, "\x01nonos-start/1", "cwd="+dir)
++	for _, kv := range env {
++		words = append(words, "env="+kv)
++	}
++	words = append(words, "\x01")
++	words = append(words, argv...)
++	var b []byte
++	for i, w := range words {
++		for j := 0; j < len(w); j++ {
++			if w[j] == 0 {
++				return nil, EINVAL
++			}
++		}
++		if i > 0 {
++			b = append(b, 0)
++		}
++		b = append(b, w...)
++	}
++	if len(b) > argvMax {
++		return nil, E2BIG
++	}
++	return b, nil
++}
++
++// hold takes a reference on the open file at fd for a relay, or answers
++// nil when fd names no open file.
++func hold(fd uintptr) *openFile {
++	fdMu.Lock()
++	defer fdMu.Unlock()
++	if fd >= uintptr(len(fdTab)) || fdTab[fd] == nil {
++		return nil
++	}
++	f := fdTab[fd]
++	f.refs++
++	return f
++}
++
++func drop(f *openFile) {
++	fdMu.Lock()
++	release(f)
++	fdMu.Unlock()
++}
++
++func StartProcess(argv0 string, argv []string, attr *ProcAttr) (pid int, handle uintptr, err error) {
++	if attr == nil {
++		attr = &ProcAttr{}
++	}
++	if !holdsSpawn() {
++		// A call outside the signed manifest ends the caller, so the
++		// capability is asked about first.
++		return 0, 0, EPERM
++	}
++	base, err := programBase(argv0)
++	if err != nil {
++		return 0, 0, err
++	}
++	dir := attr.Dir
++	if dir == "" {
++		dir = getcwd()
++	} else if dir, err = absPath(dir); err != nil {
++		return 0, 0, err
++	}
++	args, err := startBlock(dir, attr.Env, argv)
++	if err != nil {
++		return 0, 0, err
++	}
++	var files [4][]byte
++	for i, ext := range [4]string{".elf", ".nonos_id_cert.bin", ".manifest.bin", ".zk_trailer.bin"} {
++		if files[i], err = readWhole(base + ext); err != nil {
++			return 0, 0, err
++		}
++		if len(files[i]) == 0 {
++			return 0, 0, ENOEXEC
++		}
++	}
++	req := spawnRequest{
++		elfPtr:      uint64(uintptr(unsafe.Pointer(&files[0][0]))),
++		certPtr:     uint64(uintptr(unsafe.Pointer(&files[1][0]))),
++		manifestPtr: uint64(uintptr(unsafe.Pointer(&files[2][0]))),
++		trailerPtr:  uint64(uintptr(unsafe.Pointer(&files[3][0]))),
++		argsPtr:     uint64(uintptr(unsafe.Pointer(&args[0]))),
++		elfLen:      uint32(len(files[0])),
++		certLen:     uint32(len(files[1])),
++		manifestLen: uint32(len(files[2])),
++		trailerLen:  uint32(len(files[3])),
++		argsLen:     uint32(len(args)),
++	}
++	r, _, e := Syscall(sysMSPN, uintptr(unsafe.Pointer(&req)), 0, 0)
++	runtime.KeepAlive(files)
++	runtime.KeepAlive(args)
++	if e != 0 {
++		return 0, 0, e
++	}
++	pid = int(r)
++
++	c := &child{}
++	var in, out *openFile
++	if len(attr.Files) > 0 {
++		in = hold(attr.Files[0])
++	}
++	if len(attr.Files) > 1 {
++		out = hold(attr.Files[1])
++	}
++	// The parent's own standard input is not passed on: a child reads
++	// only what it is given.
++	if in != nil && in.kind == kindStdin {
++		drop(in)
++		in = nil
++	}
++	if in == nil {
++		Syscall(sysMPIN, uintptr(pid), 0, 0)
++	} else {
++		c.relays.Add(1)
++		go feedInput(pid, in, &c.relays)
++	}
++	c.relays.Add(1)
++	go copyOutput(pid, out, &c.relays)
++
++	childMu.Lock()
++	children[pid] = c
++	childMu.Unlock()
++	return pid, 0, nil
++}
++
++func alive(pid int) bool {
++	r, _, e := RawSyscall(sysMPAL, uintptr(pid), 0, 0)
++	return e == 0 && r != 0
++}
++
++// copyOutput copies what the child prints to out until the child is gone
++// and its queue empty. With out nil, or once out fails, the output is
++// read and dropped, so the child never waits on a full queue.
++func copyOutput(pid int, out *openFile, wg *sync.WaitGroup) {
++	defer wg.Done()
++	buf := make([]byte, outChunk)
++	pause := int64(1)
++	for {
++		n, _, e := Syscall(sysMOUT, uintptr(pid), uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
++		if e == 0 && n > 0 {
++			if out != nil {
++				if _, err := writeOpen(out, buf[:n]); err != nil {
++					drop(out)
++					out = nil
++				}
++			}
++			pause = 1
++			continue
++		}
++		if e != 0 || !alive(pid) {
++			// One more read after the child is gone takes what it
++			// printed last.
++			if e == 0 {
++				for {
++					n, _, e := Syscall(sysMOUT, uintptr(pid), uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
++					if e != 0 || n == 0 {
++						break
++					}
++					if out != nil {
++						writeOpen(out, buf[:n])
++					}
++				}
++			}
++			if out != nil {
++				drop(out)
++			}
++			return
++		}
++		sleepMs(pause)
++		pause = min(pause*2, 10)
++	}
++}
++
++// feedInput copies in to the child's input queue, and closes the queue at
++// the end of in.
++func feedInput(pid int, in *openFile, wg *sync.WaitGroup) {
++	defer wg.Done()
++	defer drop(in)
++	defer Syscall(sysMPIN, uintptr(pid), 0, 0)
++	buf := make([]byte, inChunk)
++	for {
++		n, err := readOpen(in, buf)
++		if err != nil || n == 0 {
++			return
++		}
++		for off := 0; off < n; {
++			_, _, e := Syscall(sysMPIN, uintptr(pid), uintptr(unsafe.Pointer(&buf[off])), uintptr(n-off))
++			if e == 0 {
++				break
++			}
++			if e != EBUSY || !alive(pid) {
++				return
++			}
++			sleepMs(2)
++		}
++	}
++}
++
++// Wait4 waits for the child pid to end and its output to be copied out.
++// Only a named child can be waited for, and options are not supported.
++func Wait4(pid int, wstatus *WaitStatus, options int, rusage *Rusage) (wpid int, err error) {
++	if pid <= 0 || options != 0 {
++		return 0, EINVAL
++	}
++	childMu.Lock()
++	c := children[pid]
++	childMu.Unlock()
++	if c == nil {
++		return 0, ECHILD
++	}
++	// MkWait answers the exit code, which may be negative too, or
++	// -ETIMEDOUT and -ECHILD.
++	var code int32
++	for {
++		runtime_entersyscall()
++		r := rawSyscall6(sysMWAT, uintptr(pid), waitMs, 0, 0, 0, 0)
++		runtime_exitsyscall()
++		if r == -int64(ETIMEDOUT) {
++			continue
++		}
++		if r == -int64(ECHILD) {
++			return 0, ECHILD
++		}
++		code = int32(r)
++		break
++	}
++	c.relays.Wait()
++	childMu.Lock()
++	delete(children, pid)
++	childMu.Unlock()
++	if wstatus != nil {
++		*wstatus = WaitStatus{exited: true, code: code}
++	}
++	if rusage != nil {
++		*rusage = Rusage{}
++	}
++	return pid, nil
++}
+diff --git a/src/syscall/fs_nonos.go b/src/syscall/fs_nonos.go
+index d49235d0..e9e3fc15 100644
+--- a/src/syscall/fs_nonos.go
++++ b/src/syscall/fs_nonos.go
+@@ -366,8 +366,14 @@ const (
+ 	kindStdout
+ 	kindFile
+ 	kindDir
++	kindPipe // one end of a pipe within this process
++	kindNull // the null device
+ )
+ 
++// devNull is the null device's name, os.DevNull. The store has no
++// devices; Open makes this one itself.
++const devNull = "/dev/null"
++
+ type openFile struct {
+ 	refs   int
+ 	kind   fdKind
+@@ -380,6 +386,8 @@ type openFile struct {
+ 	mu      sync.Mutex // a directory's listing
+ 	entries []dirEntry
+ 	listed  bool
++
++	pipe *pipeBuf // a pipe end's buffer
+ }
+ 
+ type dirEntry struct {
+@@ -421,7 +429,14 @@ func install(f *openFile) int {
+ 
+ func release(f *openFile) error {
+ 	f.refs--
+-	if f.refs > 0 || f.kind != kindFile {
++	if f.refs > 0 {
++		return nil
++	}
++	if f.kind == kindPipe {
++		f.pipe.closeEnd(f.write)
++		return nil
++	}
++	if f.kind != kindFile {
+ 		return nil
+ 	}
+ 	_, err := vfsCall(vfsOpClose, handleBody(f.handle, 0), 0)
+@@ -469,6 +484,10 @@ func Open(path string, openmode int, perm uint32) (int, error) {
+ 	}
+ 	acc := openmode & (O_RDONLY | O_WRONLY | O_RDWR)
+ 	f := &openFile{refs: 1, path: abs, read: acc != O_WRONLY, write: acc != O_RDONLY}
++	if abs == devNull {
++		f.kind = kindNull
++		return install(f), nil
++	}
+ 	if openmode&O_APPEND != 0 {
+ 		f.flags |= FDFLAG_APPEND
+ 	}
+@@ -586,6 +605,11 @@ func Read(fd int, b []byte) (int, error) {
+ 	if err != nil {
+ 		return 0, err
+ 	}
++	return readOpen(f, b)
++}
++
++// readOpen reads from an open file, whatever descriptor names it.
++func readOpen(f *openFile, b []byte) (int, error) {
+ 	if !f.read {
+ 		return 0, EBADF
+ 	}
+@@ -595,6 +619,10 @@ func Read(fd int, b []byte) (int, error) {
+ 	switch f.kind {
+ 	case kindStdin:
+ 		return readStdin(f, b)
++	case kindPipe:
++		return f.pipe.read(b, f.flags&FDFLAG_NONBLOCK != 0)
++	case kindNull:
++		return 0, nil
+ 	case kindDir:
+ 		return 0, EISDIR
+ 	case kindFile:
+@@ -640,6 +668,11 @@ func Write(fd int, b []byte) (int, error) {
+ 	if err != nil {
+ 		return 0, err
+ 	}
++	return writeOpen(f, b)
++}
++
++// writeOpen writes to an open file, whatever descriptor names it.
++func writeOpen(f *openFile, b []byte) (int, error) {
+ 	if !f.write {
+ 		return 0, EBADF
+ 	}
+@@ -658,6 +691,10 @@ func Write(fd int, b []byte) (int, error) {
+ 			done += int(n)
+ 		}
+ 		return done, nil
++	case kindPipe:
++		return f.pipe.write(b)
++	case kindNull:
++		return len(b), nil
+ 	case kindDir:
+ 		return 0, EISDIR
+ 	case kindFile:
+@@ -795,9 +832,12 @@ func Fstat(fd int, st *Stat_t) error {
+ 		return err
+ 	}
+ 	switch f.kind {
+-	case kindStdin, kindStdout:
++	case kindStdin, kindStdout, kindNull:
+ 		*st = Stat_t{Filetype: FILETYPE_CHARACTER_DEVICE, Nlink: 1, Mode: 0600}
+ 		return nil
++	case kindPipe:
++		*st = Stat_t{Filetype: FILETYPE_UNKNOWN, Nlink: 1, Mode: 0600}
++		return nil
+ 	}
+ 	// The protocol stats by path; a file renamed while open is missed.
+ 	return Stat(f.path, st)
+@@ -1084,4 +1124,3 @@ func UtimesNano(path string, ts []Timespec) error         { return ENOSYS }
+ func Readlink(path string, buf []byte) (n int, err error) { return 0, EINVAL }
+ func Link(path, link string) error                        { return ENOSYS }
+ func Symlink(path, link string) error                     { return ENOSYS }
+-func Pipe(fd []int) error                                 { return ENOSYS }
+diff --git a/src/syscall/syscall_nonos.go b/src/syscall/syscall_nonos.go
+index 3380e7ec..d7327acb 100644
+--- a/src/syscall/syscall_nonos.go
++++ b/src/syscall/syscall_nonos.go
+@@ -255,18 +255,6 @@ const (
+ 	S_IXOTH = 01
+ )
+ 
+-type WaitStatus uint32
+-
+-func (w WaitStatus) Exited() bool       { return false }
+-func (w WaitStatus) ExitStatus() int    { return 0 }
+-func (w WaitStatus) Signaled() bool     { return false }
+-func (w WaitStatus) Signal() Signal     { return 0 }
+-func (w WaitStatus) CoreDump() bool     { return false }
+-func (w WaitStatus) Stopped() bool      { return false }
+-func (w WaitStatus) Continued() bool    { return false }
+-func (w WaitStatus) StopSignal() Signal { return 0 }
+-func (w WaitStatus) TrapCause() int     { return 0 }
+-
+ // Rusage is the resource usage os/exec reports for a finished process.
+ // NONOS does not account a process's user and system time separately, so
+ // both stay zero.
+@@ -275,16 +263,6 @@ type Rusage struct {
+ 	Stime Timeval
+ }
+ 
+-// ProcAttr holds the attributes os.StartProcess passes for a new process.
+-// Process spawn on NONOS is not part of this port yet, so StartProcess
+-// returns ENOSYS whatever these hold.
+-type ProcAttr struct {
+-	Dir   string
+-	Env   []string
+-	Files []uintptr
+-	Sys   *SysProcAttr
+-}
+-
+ type SysProcAttr struct {
+ }
+ 
+@@ -319,14 +297,6 @@ func Sendfile(outfd int, infd int, offset *int64, count int) (written int, err e
+ 	return 0, ENOSYS
+ }
+ 
+-func StartProcess(argv0 string, argv []string, attr *ProcAttr) (pid int, handle uintptr, err error) {
+-	return 0, 0, ENOSYS
+-}
+-
+-func Wait4(pid int, wstatus *WaitStatus, options int, rusage *Rusage) (wpid int, err error) {
+-	return 0, ENOSYS
+-}
+-
+ func Umask(mask int) int {
+ 	return 0
+ }
