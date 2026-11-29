@@ -53,6 +53,7 @@ pub fn vfs(code: i32) -> &'static [u8] {
 /// What the Launchpad shows when its search leaves no app, tool or package
 /// standing: that nothing matched, and the two ways out. None while
 /// something matches, or before anything is typed.
+#[cfg(feature = "desktop-dock")]
 pub fn launchpad_empty(query: &str, matched: usize) -> Option<[&'static str; 2]> {
     if matched != 0 || query.is_empty() {
         return None;
