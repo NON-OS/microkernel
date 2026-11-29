@@ -18,9 +18,11 @@
 //! the on-demand spawn that admits them when a person opens Install.
 
 mod embed;
+mod identity;
 mod instance;
 mod spawn;
 mod state;
 
+pub use identity::{installer_measurement, record_cli};
 pub use instance::{install_running, spawn_install_instance};
 pub use spawn::CLI_CAPS;
