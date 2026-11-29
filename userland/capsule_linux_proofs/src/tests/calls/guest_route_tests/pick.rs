@@ -16,24 +16,24 @@
 
 //! What each network choice gives a guest's stream.
 
-use nonos_policy_proto::route::{ANYONE, DIRECT, NYM};
+use nonos_policy_proto::route::{DIRECT, NYM, TOR};
 
 use super::table::{every_default, ANON, SOCKS, UP_DOWN};
 use crate::linux::net::guest_route::{path, Net, Path, SOCKS_DOWN};
 use crate::pick::{pick, Route};
 
 #[test]
-fn anyone_with_net_anon_up_goes_to_net_anon_and_nowhere_else() {
+fn tor_with_net_anon_up_goes_to_net_anon_and_nowhere_else() {
     for nym in [0, SOCKS] {
-        assert_eq!(path(Some(ANYONE), nym, ANON), Path::Anyone(ANON));
+        assert_eq!(path(Some(TOR), nym, ANON), Path::Tor(ANON));
     }
 }
 
 #[test]
-fn anyone_with_net_anon_down_waits_for_it_and_never_takes_nym() {
+fn tor_with_net_anon_down_waits_for_it_and_never_takes_nym() {
     for nym in [0, SOCKS] {
-        let got = path(Some(ANYONE), nym, 0);
-        assert!(matches!(got, Path::Wait(Net::Anyone, _)), "nym={nym}: {got:?}");
+        let got = path(Some(TOR), nym, 0);
+        assert!(matches!(got, Path::Wait(Net::Tor, _)), "nym={nym}: {got:?}");
     }
 }
 
@@ -64,11 +64,11 @@ fn an_unreadable_default_is_waited_for_and_never_becomes_nym() {
 }
 
 #[test]
-fn only_the_anyone_default_ever_reaches_net_anon() {
+fn only_the_tor_default_ever_reaches_net_anon() {
     for default in every_default() {
         for (nym, anon) in UP_DOWN {
-            if matches!(path(default, nym, anon), Path::Anyone(_)) {
-                assert_eq!(default, Some(ANYONE), "nym={nym} anon={anon}");
+            if matches!(path(default, nym, anon), Path::Tor(_)) {
+                assert_eq!(default, Some(TOR), "nym={nym} anon={anon}");
             }
         }
     }
