@@ -100,7 +100,7 @@ Some stops draw nothing new and leave the last screen up: a CPU exception in the
 
 ## Programs that do not start
 
-On Safe Mode, Air-Gapped and Recovery boots the kernel refuses network drivers and services, and on Safe Mode also the audio driver and server, Snake and the hello demo. It logs each one as `[PROFILE] Safe Mode: not started: driver.hda0` and the like. That is the mode doing its job: boot Standard to have them ([Boot modes](boot-modes.md)).
+On Safe Mode, Air-Gapped and Recovery boots the kernel refuses network drivers and services, and on Safe Mode also the audio driver and server and the hello demo. It logs each one as `[PROFILE] Safe Mode: not started: driver.hda0` and the like. That is the mode doing its job: boot Standard to have them ([Boot modes](boot-modes.md)).
 
 ## Setup and Wi-Fi
 
