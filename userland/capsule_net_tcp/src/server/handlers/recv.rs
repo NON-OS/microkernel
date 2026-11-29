@@ -30,8 +30,14 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         Ok(h) => h,
         Err(_) => return status(sender_pid, req, E_BAD_LEN, tx),
     };
-    // The reply carries the bytes after its 20 byte header, and no more.
-    let cap = tx.len().saturating_sub(20);
+    // The reply carries the bytes after its 20 byte header, and no more than
+    // the caller said it can hold: bytes taken from the socket and then
+    // refused by a smaller buffer would be lost.
+    let room = tx.len().saturating_sub(20);
+    let cap = match u32_at(body, 4) {
+        Ok(asked) => room.min(asked as usize),
+        Err(_) => room,
+    };
     for _ in 0..WAIT_TRIES {
         match pop_rx(sender_pid, handle, cap) {
             Some(payload) => return answer(sender_pid, req, &payload, tx),
