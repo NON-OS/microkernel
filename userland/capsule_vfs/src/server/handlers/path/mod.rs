@@ -18,6 +18,6 @@ mod is_read_only;
 mod normalize;
 mod normalize_to_buffer;
 
-pub(super) use is_read_only::is_read_only;
+pub(super) use is_read_only::{encloses_read_only, is_read_only};
 pub(crate) use normalize::normalize;
 pub(crate) use normalize_to_buffer::normalize_to_buffer;
