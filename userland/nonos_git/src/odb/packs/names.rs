@@ -28,7 +28,7 @@ use crate::storage::Storage;
 /// A pack is only usable with its index, so a `.pack` whose `.idx` is missing
 /// is skipped rather than reported: it is what a half-finished fetch leaves
 /// behind, and the objects are not reachable through it either way.
-pub(super) fn pack_names<S: Storage>(storage: &S, git_dir: &str) -> Vec<String> {
+pub(in crate::odb) fn pack_names<S: Storage>(storage: &S, git_dir: &str) -> Vec<String> {
     let dir = format!("{git_dir}/objects/pack");
     let mut out = Vec::new();
     let Ok(entries) = storage.read_dir(&dir) else {
