@@ -24,15 +24,19 @@
 //! TSS RSP0 before iretq-ing into a CPL=3 capsule. Distinct from the user
 //! stack: a CPL=3 trap must not land on the same memory the capsule was using.
 
+#[cfg(not(target_arch = "aarch64"))]
 use crate::memory::addr::VirtAddr;
+#[cfg(not(target_arch = "aarch64"))]
 use crate::memory::buddy_alloc::{allocate_guarded, free_guarded, BuddyAllocError};
 use crate::process::core::{Pid, PROCESS_TABLE};
 use crate::process::userspace::constants::KERNEL_STACK_SIZE;
 use core::sync::atomic::Ordering;
 
+#[cfg(not(target_arch = "aarch64"))]
 const PAGE_SIZE: usize = 4096;
 
 /// The mapped pages of one kernel stack, without its guard.
+#[cfg(not(target_arch = "aarch64"))]
 pub(crate) const KERNEL_STACK_PAGES: usize = (KERNEL_STACK_SIZE + PAGE_SIZE - 1) / PAGE_SIZE;
 
 #[derive(Debug, Clone, Copy)]
@@ -45,8 +49,29 @@ pub(crate) enum KernelStackError {
 /// on the PCB. Returns the top (16-byte aligned). The base is page-aligned
 /// and `KERNEL_STACK_SIZE` a multiple of the page size, so
 /// `top - KERNEL_STACK_SIZE` is the base `free_guarded` takes back.
+///
+/// On aarch64 the stack is a slot of the stack window instead, whose 32 KiB
+/// below it are never mapped and whose overrun the exception entry stops
+/// (`arch::aarch64::mmu::alloc_thread_stack`).
 pub(crate) fn allocate_kernel_stack(pid: Pid) -> Result<u64, KernelStackError> {
     let pcb = PROCESS_TABLE.find_by_pid(pid).ok_or(KernelStackError::NoSuchProcess)?;
+    #[cfg(target_arch = "aarch64")]
+    {
+        const _: () = assert!(KERNEL_STACK_SIZE as u64 == crate::arch::aarch64::mmu::STACK_SIZE);
+        let top = crate::arch::aarch64::mmu::alloc_thread_stack().map_err(|e| {
+            let mut l = crate::sys::serial::Line::new();
+            l.str(b"[KSTACK] alloc err: ").str(e.as_str().as_bytes()).end();
+            KernelStackError::Allocation
+        })?;
+        pcb.kernel_stack_top.store(top, Ordering::Release);
+        return Ok(top);
+    }
+    #[cfg(not(target_arch = "aarch64"))]
+    allocate_guarded_stack(&pcb)
+}
+
+#[cfg(not(target_arch = "aarch64"))]
+fn allocate_guarded_stack(pcb: &crate::process::core::ProcessControlBlock) -> Result<u64, KernelStackError> {
     let base = allocate_guarded(KERNEL_STACK_PAGES).map_err(|e| {
         let mut l = crate::sys::serial::Line::new();
         l.str(b"[KSTACK] alloc err: ").str(buddy_err_name(e).as_bytes()).end();
@@ -69,6 +94,7 @@ pub(crate) fn allocate_kernel_stack(pid: Pid) -> Result<u64, KernelStackError> {
     Ok(top_aligned)
 }
 
+#[cfg(not(target_arch = "aarch64"))]
 fn buddy_err_name(e: BuddyAllocError) -> &'static str {
     match e {
         BuddyAllocError::NotInitialized => "NotInitialized",

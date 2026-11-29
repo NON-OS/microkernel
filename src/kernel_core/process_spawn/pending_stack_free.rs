@@ -28,9 +28,12 @@ use core::sync::atomic::Ordering;
 use spin::Mutex;
 
 use crate::arch::{Arch, ArchOps};
+#[cfg(not(target_arch = "aarch64"))]
 use crate::memory::addr::VirtAddr;
+#[cfg(not(target_arch = "aarch64"))]
 use crate::memory::buddy_alloc::free_guarded;
 use crate::process::core::{Pid, PROCESS_TABLE};
+#[cfg(not(target_arch = "aarch64"))]
 use crate::process::userspace::constants::KERNEL_STACK_SIZE;
 use crate::smp::MAX_CPUS;
 
@@ -69,10 +72,26 @@ pub(crate) fn drain() {
         None => return,
     };
     for top in drained {
-        let base = VirtAddr::new(top - KERNEL_STACK_SIZE as u64);
-        if free_guarded(base, super::kernel_stack::KERNEL_STACK_PAGES).is_err() {
-            let mut l = crate::sys::serial::Line::new();
-            l.str(b"[KSTACK] free refused at ").hex(base.as_u64()).str(b": its pages stay mapped").end();
-        }
+        release(top);
+    }
+}
+
+/// Give back the stack whose top is `top`: a slot of the stack window on
+/// aarch64 (`arch::aarch64::mmu::free_thread_stack`), guarded pages anywhere
+/// else.
+#[cfg(target_arch = "aarch64")]
+fn release(top: u64) {
+    if let Err(e) = crate::arch::aarch64::mmu::free_thread_stack(top) {
+        let mut l = crate::sys::serial::Line::new();
+        l.str(b"[KSTACK] free refused at ").hex(top).str(b": ").str(e.as_str().as_bytes()).end();
+    }
+}
+
+#[cfg(not(target_arch = "aarch64"))]
+fn release(top: u64) {
+    let base = VirtAddr::new(top - KERNEL_STACK_SIZE as u64);
+    if free_guarded(base, super::kernel_stack::KERNEL_STACK_PAGES).is_err() {
+        let mut l = crate::sys::serial::Line::new();
+        l.str(b"[KSTACK] free refused at ").hex(base.as_u64()).str(b": its pages stay mapped").end();
     }
 }
