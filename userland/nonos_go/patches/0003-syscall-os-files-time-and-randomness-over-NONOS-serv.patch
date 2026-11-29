@@ -1,0 +1,4361 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Thu, 26 Nov 2026 12:28:43 +0000
+Subject: [PATCH 3/3] syscall, os: files, time and randomness over NONOS
+ services
+
+The syscall package for nonos is a native one: process identity, kill,
+time and randomness are system calls, and files are requests to the
+vfs_pool service over IPC. vfs_pool keys a caller's descriptors by the
+calling thread, so every file request goes through one locked thread
+per process, which keeps descriptors usable from any goroutine.
+Descriptors are the process's own table over vfs_pool handles, with
+dup counted by reference. Directories list as WASI preview 1 dirent
+records, so package os reads them as it does on wasip1.
+
+The store has no permissions, owners, times, links or pipes; those
+calls fail with ENOSYS, and readlink with EINVAL. There is no process
+spawn yet: StartProcess fails with ENOSYS, os/exec finds a program by
+PATH and internal/testenv probes exec before a test relies on it.
+
+Examples in tests capture their output through a temporary file.
+The net package does not build for nonos yet.
+---
+ src/crypto/internal/sysrand/rand_nonos.go     |   13 +
+ src/crypto/x509/root_unix.go                  |    2 +-
+ src/internal/filepathlite/path_unix.go        |    2 +-
+ src/internal/poll/errno_unix.go               |    2 +-
+ src/internal/poll/fd_fsync_posix.go           |    2 +-
+ src/internal/poll/fd_nonos.go                 |  232 ++++
+ src/internal/poll/fd_poll_nonos.go            |   61 +
+ src/internal/poll/fd_posix.go                 |   11 +-
+ src/internal/poll/fd_posix_sock.go            |   18 +
+ src/internal/poll/fd_unix.go                  |  354 +-----
+ src/internal/poll/fd_unix_sock.go             |  367 ++++++
+ src/internal/poll/fstatat_unix.go             |    2 +-
+ src/internal/poll/hook_nonos.go               |   10 +
+ src/internal/syscall/unix/at_nonos.go         |  112 ++
+ src/internal/syscall/unix/constants.go        |    2 +-
+ src/internal/syscall/unix/fcntl_nonos.go      |   17 +
+ src/internal/syscall/unix/nofollow_posix.go   |    2 +-
+ .../syscall/unix/nonblocking_nonos.go         |   31 +
+ src/internal/syscall/unix/utimes.go           |    2 +-
+ src/internal/syscall/unix/utimes_nonos.go     |   15 +
+ src/internal/testenv/exec.go                  |    5 +-
+ src/internal/testenv/testenv_notunix.go       |    2 +-
+ src/mime/type_unix.go                         |    2 +-
+ src/os/dir_unix.go                            |    2 +-
+ src/os/dirent_nonos.go                        |   53 +
+ src/os/eloop_other.go                         |    2 +-
+ src/os/exec/lp_nonos.go                       |   71 ++
+ src/os/exec_posix.go                          |    2 +-
+ src/os/exec_unix.go                           |    2 +-
+ src/os/executable_nonos.go                    |   13 +
+ src/os/file_nonos.go                          |   22 +
+ src/os/file_open_nonos.go                     |   31 +
+ src/os/file_posix.go                          |    2 +-
+ src/os/file_unix.go                           |    2 +-
+ src/os/path_unix.go                           |    2 +-
+ src/os/pidfd_other.go                         |    2 +-
+ src/os/pipe_nonos.go                          |   15 +
+ src/os/removeall_at.go                        |    2 +-
+ src/os/removeall_unix.go                      |    2 +-
+ src/os/root_openat.go                         |    2 +-
+ src/os/root_unix.go                           |    2 +-
+ src/os/signal/signal_unix.go                  |    2 +-
+ src/os/stat_nonos.go                          |   49 +
+ src/os/stat_unix.go                           |    2 +-
+ src/os/statat_unix.go                         |    2 +-
+ src/os/sticky_bsd.go                          |    2 +-
+ src/os/sticky_notbsd.go                       |    2 +-
+ src/os/sys_bsd.go                             |    2 +-
+ src/os/sys_nonos.go                           |   11 +
+ src/os/user/listgroups_unix.go                |    2 +-
+ src/os/user/lookup_unix.go                    |    2 +-
+ src/os/wait_unimp.go                          |    2 +-
+ src/os/zero_copy_posix.go                     |    2 +-
+ src/path/filepath/path_unix.go                |    2 +-
+ src/syscall/asm_nonos_amd64.s                 |   21 +
+ src/syscall/dirent.go                         |    2 +-
+ src/syscall/env_unix.go                       |    2 +-
+ src/syscall/fs_nonos.go                       | 1087 +++++++++++++++++
+ src/syscall/os_nonos.go                       |   12 +
+ src/syscall/syscall_nonos.go                  |  508 ++++++++
+ src/syscall/tables_nonos.go                   |  315 +++++
+ src/syscall/timestruct.go                     |    2 +-
+ src/testing/run_example.go                    |    2 +-
+ src/testing/run_example_nonos.go              |   73 ++
+ src/time/sys_unix.go                          |    2 +-
+ src/time/zoneinfo_nonos.go                    |   13 +
+ 66 files changed, 3213 insertions(+), 403 deletions(-)
+ create mode 100644 src/crypto/internal/sysrand/rand_nonos.go
+ create mode 100644 src/internal/poll/fd_nonos.go
+ create mode 100644 src/internal/poll/fd_poll_nonos.go
+ create mode 100644 src/internal/poll/fd_posix_sock.go
+ create mode 100644 src/internal/poll/fd_unix_sock.go
+ create mode 100644 src/internal/poll/hook_nonos.go
+ create mode 100644 src/internal/syscall/unix/at_nonos.go
+ create mode 100644 src/internal/syscall/unix/fcntl_nonos.go
+ create mode 100644 src/internal/syscall/unix/nonblocking_nonos.go
+ create mode 100644 src/internal/syscall/unix/utimes_nonos.go
+ create mode 100644 src/os/dirent_nonos.go
+ create mode 100644 src/os/exec/lp_nonos.go
+ create mode 100644 src/os/executable_nonos.go
+ create mode 100644 src/os/file_nonos.go
+ create mode 100644 src/os/file_open_nonos.go
+ create mode 100644 src/os/pipe_nonos.go
+ create mode 100644 src/os/stat_nonos.go
+ create mode 100644 src/os/sys_nonos.go
+ create mode 100644 src/syscall/asm_nonos_amd64.s
+ create mode 100644 src/syscall/fs_nonos.go
+ create mode 100644 src/syscall/os_nonos.go
+ create mode 100644 src/syscall/syscall_nonos.go
+ create mode 100644 src/syscall/tables_nonos.go
+ create mode 100644 src/testing/run_example_nonos.go
+ create mode 100644 src/time/zoneinfo_nonos.go
+
+diff --git a/src/crypto/internal/sysrand/rand_nonos.go b/src/crypto/internal/sysrand/rand_nonos.go
+new file mode 100644
+index 00000000..cdaaf452
+--- /dev/null
++++ b/src/crypto/internal/sysrand/rand_nonos.go
+@@ -0,0 +1,13 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package sysrand
++
++import "syscall"
++
++func read(b []byte) error {
++	// The kernel's CryptoRandom fills each request whole or fails it;
++	// RandomGet splits b into requests it accepts.
++	return syscall.RandomGet(b)
++}
+diff --git a/src/crypto/x509/root_unix.go b/src/crypto/x509/root_unix.go
+index 3f84b55f..06704ad9 100644
+--- a/src/crypto/x509/root_unix.go
++++ b/src/crypto/x509/root_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build aix || dragonfly || freebsd || (js && wasm) || linux || netbsd || openbsd || solaris || wasip1
++//go:build aix || dragonfly || freebsd || (js && wasm) || linux || netbsd || openbsd || solaris || wasip1 || nonos
+ 
+ package x509
+ 
+diff --git a/src/internal/filepathlite/path_unix.go b/src/internal/filepathlite/path_unix.go
+index e31f1ae7..f160e01c 100644
+--- a/src/internal/filepathlite/path_unix.go
++++ b/src/internal/filepathlite/path_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || wasip1
++//go:build unix || (js && wasm) || wasip1 || nonos
+ 
+ package filepathlite
+ 
+diff --git a/src/internal/poll/errno_unix.go b/src/internal/poll/errno_unix.go
+index d1a18abd..21a4e8b6 100644
+--- a/src/internal/poll/errno_unix.go
++++ b/src/internal/poll/errno_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || wasip1
++//go:build unix || wasip1 || nonos
+ 
+ package poll
+ 
+diff --git a/src/internal/poll/fd_fsync_posix.go b/src/internal/poll/fd_fsync_posix.go
+index 469ca75b..954e2e52 100644
+--- a/src/internal/poll/fd_fsync_posix.go
++++ b/src/internal/poll/fd_fsync_posix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build aix || dragonfly || freebsd || (js && wasm) || linux || netbsd || openbsd || solaris || wasip1
++//go:build aix || dragonfly || freebsd || (js && wasm) || linux || netbsd || openbsd || solaris || wasip1 || nonos
+ 
+ package poll
+ 
+diff --git a/src/internal/poll/fd_nonos.go b/src/internal/poll/fd_nonos.go
+new file mode 100644
+index 00000000..3f48378e
+--- /dev/null
++++ b/src/internal/poll/fd_nonos.go
+@@ -0,0 +1,232 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package poll
++
++import (
++	"internal/byteorder"
++	"sync/atomic"
++	"syscall"
++	"unsafe"
++)
++
++type SysFile struct {
++	// RefCountPtr is a pointer to the reference count of Sysfd.
++	//
++	// When the os and net packages share a file, they copy the FD and
++	// count references to the descriptor instead of duplicating it, as on
++	// wasip1, so closing one copy leaves the others working.
++	RefCountPtr *int32
++
++	// RefCount is the reference count of Sysfd. When a copy of an FD is made,
++	// it points to the reference count of the original FD instance.
++	RefCount int32
++
++	// Cache for the file type, lazily initialized when Seek is called.
++	Filetype uint32
++
++	// If the file represents a directory, this field contains the current
++	// readdir position. It is reset to zero if the program calls Seek(0, 0).
++	Dircookie uint64
++
++	// Absolute path of the file, as returned by syscall.PathOpen;
++	// this is used by Fchdir to emulate setting the current directory
++	// to an open file descriptor.
++	Path string
++
++}
++
++func (s *SysFile) init() {
++	if s.RefCountPtr == nil {
++		s.RefCount = 1
++		s.RefCountPtr = &s.RefCount
++	}
++}
++
++func (s *SysFile) ref() SysFile {
++	atomic.AddInt32(s.RefCountPtr, +1)
++	return SysFile{RefCountPtr: s.RefCountPtr}
++}
++
++func (s *SysFile) destroy(fd int) error {
++	if s.RefCountPtr != nil && atomic.AddInt32(s.RefCountPtr, -1) > 0 {
++		return nil
++	}
++
++	// We don't use ignoringEINTR here because POSIX does not define
++	// whether the descriptor is closed if close returns EINTR.
++	// If the descriptor is indeed closed, using a loop would race
++	// with some other goroutine opening a new descriptor.
++	// (The Linux kernel guarantees that it is closed on an EINTR error.)
++	return CloseFunc(fd)
++}
++
++// Copy creates a copy of the FD.
++//
++// The FD instance points to the same underlying file descriptor. The file
++// descriptor isn't closed until all FD instances that refer to it have been
++// closed/destroyed.
++func (fd *FD) Copy() FD {
++	return FD{
++		Sysfd:         fd.Sysfd,
++		SysFile:       fd.SysFile.ref(),
++		IsStream:      fd.IsStream,
++		ZeroReadIsEOF: fd.ZeroReadIsEOF,
++		isBlocking:    fd.isBlocking,
++		isFile:        fd.isFile,
++	}
++}
++
++// dupCloseOnExecOld returns ENOSYS: NONOS starts no process that could
++// inherit a descriptor, so there is no close-on-exec to set.
++func dupCloseOnExecOld(fd int) (int, string, error) {
++	return -1, "dup", syscall.ENOSYS
++}
++
++// Fchdir wraps syscall.Fchdir.
++func (fd *FD) Fchdir() error {
++	if err := fd.incref(); err != nil {
++		return err
++	}
++	defer fd.decref()
++	return syscall.Chdir(fd.Path)
++}
++
++// ReadDir wraps syscall.ReadDir.
++// We treat this like an ordinary system call rather than a call
++// that tries to fill the buffer.
++func (fd *FD) ReadDir(buf []byte, cookie syscall.Dircookie) (int, error) {
++	if err := fd.incref(); err != nil {
++		return 0, err
++	}
++	defer fd.decref()
++	for {
++		n, err := syscall.ReadDir(fd.Sysfd, buf, cookie)
++		if err != nil {
++			n = 0
++			if err == syscall.EAGAIN && fd.pd.pollable() {
++				if err = fd.pd.waitRead(fd.isFile); err == nil {
++					continue
++				}
++			}
++		}
++		// Do not call eofError; caller does not expect to see io.EOF.
++		return n, err
++	}
++}
++
++func (fd *FD) ReadDirent(buf []byte) (int, error) {
++	n, err := fd.ReadDir(buf, fd.Dircookie)
++	if err != nil {
++		return 0, err
++	}
++	if n <= 0 {
++		return n, nil // EOF
++	}
++
++	// We assume that the caller of ReadDirent will consume the entire buffer
++	// up to the last full entry, so we scan through the buffer looking for the
++	// value of the last next cookie.
++	b := buf[:n]
++
++	for len(b) > 0 {
++		next, ok := direntNext(b)
++		if !ok {
++			break
++		}
++		size, ok := direntReclen(b)
++		if !ok {
++			break
++		}
++		if size > uint64(len(b)) {
++			break
++		}
++		fd.Dircookie = syscall.Dircookie(next)
++		b = b[size:]
++	}
++
++	// Trim a potentially incomplete trailing entry; this is necessary because
++	// the code in src/os/dir_unix.go does not deal well with partial values in
++	// calls to direntReclen, etc... and ends up causing an early EOF before all
++	// directory entries were consumed. ReadDirent is called with a large enough
++	// buffer (8 KiB) that at least one entry should always fit, tho this seems
++	// a bit brittle but cannot be addressed without a large change of the
++	// algorithm in the os.(*File).readdir method.
++	return n - len(b), nil
++}
++
++// Seek wraps syscall.Seek.
++func (fd *FD) Seek(offset int64, whence int) (int64, error) {
++	if err := fd.incref(); err != nil {
++		return 0, err
++	}
++	defer fd.decref()
++	// syscall.Filetype is a uint8 but we store it as a uint32 in SysFile in
++	// order to use atomic load/store on the field, which is why we have to
++	// perform this type conversion.
++	fileType := syscall.Filetype(atomic.LoadUint32(&fd.Filetype))
++
++	if fileType == syscall.FILETYPE_UNKNOWN {
++		var stat syscall.Stat_t
++		if err := fd.Fstat(&stat); err != nil {
++			return 0, err
++		}
++		fileType = stat.Filetype
++		atomic.StoreUint32(&fd.Filetype, uint32(fileType))
++	}
++
++	if fileType == syscall.FILETYPE_DIRECTORY {
++		// If the file descriptor is opened on a directory, we reset the readdir
++		// cookie when seeking back to the beginning to allow reusing the file
++		// descriptor to scan the directory again.
++		if offset == 0 && whence == 0 {
++			fd.Dircookie = 0
++			return 0, nil
++		} else {
++			return 0, syscall.EINVAL
++		}
++	}
++
++	return syscall.Seek(fd.Sysfd, offset, whence)
++}
++
++// The dirent record syscall.ReadDir writes: the WASI preview 1 layout,
++// d_next, d_ino, d_namlen, d_type, then the name.
++const sizeOfDirent = 24
++
++func direntReclen(buf []byte) (uint64, bool) {
++	namelen, ok := direntNamlen(buf)
++	return sizeOfDirent + namelen, ok
++}
++
++func direntNamlen(buf []byte) (uint64, bool) {
++	return readInt(buf, unsafe.Offsetof(syscall.Dirent{}.Namlen), unsafe.Sizeof(syscall.Dirent{}.Namlen))
++}
++
++func direntNext(buf []byte) (uint64, bool) {
++	return readInt(buf, unsafe.Offsetof(syscall.Dirent{}.Next), unsafe.Sizeof(syscall.Dirent{}.Next))
++}
++
++// readInt returns the size-bytes unsigned integer in native byte order at offset off.
++func readInt(b []byte, off, size uintptr) (u uint64, ok bool) {
++	if len(b) < int(off+size) {
++		return 0, false
++	}
++	return readIntLE(b[off:], size), true
++}
++
++func readIntLE(b []byte, size uintptr) uint64 {
++	switch size {
++	case 1:
++		return uint64(b[0])
++	case 2:
++		return uint64(byteorder.LEUint16(b))
++	case 4:
++		return uint64(byteorder.LEUint32(b))
++	case 8:
++		return uint64(byteorder.LEUint64(b))
++	default:
++		panic("internal/poll: readInt with unsupported size")
++	}
++}
+diff --git a/src/internal/poll/fd_poll_nonos.go b/src/internal/poll/fd_poll_nonos.go
+new file mode 100644
+index 00000000..e6bb6b3c
+--- /dev/null
++++ b/src/internal/poll/fd_poll_nonos.go
+@@ -0,0 +1,61 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package poll
++
++import "time"
++
++// NONOS has no integrated network poller yet, and package syscall has
++// no sockets on it yet: every descriptor here is a file or a standard
++// stream, ready whenever it is asked, and blocking calls block their
++// thread. So a descriptor is never pollable and takes no deadline.
++
++type pollDesc struct {
++	closing bool
++}
++
++func (pd *pollDesc) init(fd *FD) error { return nil }
++
++func (pd *pollDesc) close() {}
++
++func (pd *pollDesc) evict() { pd.closing = true }
++
++func (pd *pollDesc) prepare(mode int, isFile bool) error {
++	if pd.closing {
++		return errClosing(isFile)
++	}
++	return nil
++}
++
++func (pd *pollDesc) prepareRead(isFile bool) error { return pd.prepare('r', isFile) }
++
++func (pd *pollDesc) prepareWrite(isFile bool) error { return pd.prepare('w', isFile) }
++
++func (pd *pollDesc) wait(mode int, isFile bool) error {
++	if pd.closing {
++		return errClosing(isFile)
++	}
++	return ErrNoDeadline
++}
++
++func (pd *pollDesc) waitRead(isFile bool) error { return pd.wait('r', isFile) }
++
++func (pd *pollDesc) waitWrite(isFile bool) error { return pd.wait('w', isFile) }
++
++func (pd *pollDesc) waitCanceled(mode int) {}
++
++func (pd *pollDesc) pollable() bool { return false }
++
++// SetDeadline sets the read and write deadlines associated with fd.
++func (fd *FD) SetDeadline(t time.Time) error { return ErrNoDeadline }
++
++// SetReadDeadline sets the read deadline associated with fd.
++func (fd *FD) SetReadDeadline(t time.Time) error { return ErrNoDeadline }
++
++// SetWriteDeadline sets the write deadline associated with fd.
++func (fd *FD) SetWriteDeadline(t time.Time) error { return ErrNoDeadline }
++
++// IsPollDescriptor reports whether fd is the descriptor being used by the poller.
++// This is only used for testing.
++func IsPollDescriptor(fd uintptr) bool { return false }
+diff --git a/src/internal/poll/fd_posix.go b/src/internal/poll/fd_posix.go
+index 12f13864..13d47c12 100644
+--- a/src/internal/poll/fd_posix.go
++++ b/src/internal/poll/fd_posix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || wasip1 || windows
++//go:build unix || (js && wasm) || wasip1 || nonos || windows
+ 
+ package poll
+ 
+@@ -20,15 +20,6 @@ func (fd *FD) eofError(n int, err error) error {
+ 	return err
+ }
+ 
+-// Shutdown wraps syscall.Shutdown.
+-func (fd *FD) Shutdown(how int) error {
+-	if err := fd.incref(); err != nil {
+-		return err
+-	}
+-	defer fd.decref()
+-	return syscall.Shutdown(fd.Sysfd, how)
+-}
+-
+ // Fchown wraps syscall.Fchown.
+ func (fd *FD) Fchown(uid, gid int) error {
+ 	if err := fd.incref(); err != nil {
+diff --git a/src/internal/poll/fd_posix_sock.go b/src/internal/poll/fd_posix_sock.go
+new file mode 100644
+index 00000000..6ff57f03
+--- /dev/null
++++ b/src/internal/poll/fd_posix_sock.go
+@@ -0,0 +1,18 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build unix || (js && wasm) || wasip1 || windows
++
++package poll
++
++import "syscall"
++
++// Shutdown wraps syscall.Shutdown.
++func (fd *FD) Shutdown(how int) error {
++	if err := fd.incref(); err != nil {
++		return err
++	}
++	defer fd.decref()
++	return syscall.Shutdown(fd.Sysfd, how)
++}
+diff --git a/src/internal/poll/fd_unix.go b/src/internal/poll/fd_unix.go
+index bebf01a8..0b7f739d 100644
+--- a/src/internal/poll/fd_unix.go
++++ b/src/internal/poll/fd_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || wasip1
++//go:build unix || (js && wasm) || wasip1 || nonos
+ 
+ package poll
+ 
+@@ -199,168 +199,6 @@ func (fd *FD) Pread(p []byte, off int64) (int, error) {
+ 	return n, err
+ }
+ 
+-// ReadFrom wraps the recvfrom network call.
+-func (fd *FD) ReadFrom(p []byte) (int, syscall.Sockaddr, error) {
+-	if err := fd.readLock(); err != nil {
+-		return 0, nil, err
+-	}
+-	defer fd.readUnlock()
+-	if err := fd.pd.prepareRead(fd.isFile); err != nil {
+-		return 0, nil, err
+-	}
+-	for {
+-		n, sa, err := syscall.Recvfrom(fd.Sysfd, p, 0)
+-		if err != nil {
+-			if err == syscall.EINTR {
+-				continue
+-			}
+-			n = 0
+-			if err == syscall.EAGAIN && fd.pd.pollable() {
+-				if err = fd.pd.waitRead(fd.isFile); err == nil {
+-					continue
+-				}
+-			}
+-		}
+-		err = fd.eofError(n, err)
+-		return n, sa, err
+-	}
+-}
+-
+-// ReadFromInet4 wraps the recvfrom network call for IPv4.
+-func (fd *FD) ReadFromInet4(p []byte, from *syscall.SockaddrInet4) (int, error) {
+-	if err := fd.readLock(); err != nil {
+-		return 0, err
+-	}
+-	defer fd.readUnlock()
+-	if err := fd.pd.prepareRead(fd.isFile); err != nil {
+-		return 0, err
+-	}
+-	for {
+-		n, err := unix.RecvfromInet4(fd.Sysfd, p, 0, from)
+-		if err != nil {
+-			if err == syscall.EINTR {
+-				continue
+-			}
+-			n = 0
+-			if err == syscall.EAGAIN && fd.pd.pollable() {
+-				if err = fd.pd.waitRead(fd.isFile); err == nil {
+-					continue
+-				}
+-			}
+-		}
+-		err = fd.eofError(n, err)
+-		return n, err
+-	}
+-}
+-
+-// ReadFromInet6 wraps the recvfrom network call for IPv6.
+-func (fd *FD) ReadFromInet6(p []byte, from *syscall.SockaddrInet6) (int, error) {
+-	if err := fd.readLock(); err != nil {
+-		return 0, err
+-	}
+-	defer fd.readUnlock()
+-	if err := fd.pd.prepareRead(fd.isFile); err != nil {
+-		return 0, err
+-	}
+-	for {
+-		n, err := unix.RecvfromInet6(fd.Sysfd, p, 0, from)
+-		if err != nil {
+-			if err == syscall.EINTR {
+-				continue
+-			}
+-			n = 0
+-			if err == syscall.EAGAIN && fd.pd.pollable() {
+-				if err = fd.pd.waitRead(fd.isFile); err == nil {
+-					continue
+-				}
+-			}
+-		}
+-		err = fd.eofError(n, err)
+-		return n, err
+-	}
+-}
+-
+-// ReadMsg wraps the recvmsg network call.
+-func (fd *FD) ReadMsg(p []byte, oob []byte, flags int) (int, int, int, syscall.Sockaddr, error) {
+-	if err := fd.readLock(); err != nil {
+-		return 0, 0, 0, nil, err
+-	}
+-	defer fd.readUnlock()
+-	if err := fd.pd.prepareRead(fd.isFile); err != nil {
+-		return 0, 0, 0, nil, err
+-	}
+-	for {
+-		n, oobn, sysflags, sa, err := syscall.Recvmsg(fd.Sysfd, p, oob, flags)
+-		if err != nil {
+-			if err == syscall.EINTR {
+-				continue
+-			}
+-			// TODO(dfc) should n and oobn be set to 0
+-			if err == syscall.EAGAIN && fd.pd.pollable() {
+-				if err = fd.pd.waitRead(fd.isFile); err == nil {
+-					continue
+-				}
+-			}
+-		}
+-		err = fd.eofError(n, err)
+-		return n, oobn, sysflags, sa, err
+-	}
+-}
+-
+-// ReadMsgInet4 is ReadMsg, but specialized for syscall.SockaddrInet4.
+-func (fd *FD) ReadMsgInet4(p []byte, oob []byte, flags int, sa4 *syscall.SockaddrInet4) (int, int, int, error) {
+-	if err := fd.readLock(); err != nil {
+-		return 0, 0, 0, err
+-	}
+-	defer fd.readUnlock()
+-	if err := fd.pd.prepareRead(fd.isFile); err != nil {
+-		return 0, 0, 0, err
+-	}
+-	for {
+-		n, oobn, sysflags, err := unix.RecvmsgInet4(fd.Sysfd, p, oob, flags, sa4)
+-		if err != nil {
+-			if err == syscall.EINTR {
+-				continue
+-			}
+-			// TODO(dfc) should n and oobn be set to 0
+-			if err == syscall.EAGAIN && fd.pd.pollable() {
+-				if err = fd.pd.waitRead(fd.isFile); err == nil {
+-					continue
+-				}
+-			}
+-		}
+-		err = fd.eofError(n, err)
+-		return n, oobn, sysflags, err
+-	}
+-}
+-
+-// ReadMsgInet6 is ReadMsg, but specialized for syscall.SockaddrInet6.
+-func (fd *FD) ReadMsgInet6(p []byte, oob []byte, flags int, sa6 *syscall.SockaddrInet6) (int, int, int, error) {
+-	if err := fd.readLock(); err != nil {
+-		return 0, 0, 0, err
+-	}
+-	defer fd.readUnlock()
+-	if err := fd.pd.prepareRead(fd.isFile); err != nil {
+-		return 0, 0, 0, err
+-	}
+-	for {
+-		n, oobn, sysflags, err := unix.RecvmsgInet6(fd.Sysfd, p, oob, flags, sa6)
+-		if err != nil {
+-			if err == syscall.EINTR {
+-				continue
+-			}
+-			// TODO(dfc) should n and oobn be set to 0
+-			if err == syscall.EAGAIN && fd.pd.pollable() {
+-				if err = fd.pd.waitRead(fd.isFile); err == nil {
+-					continue
+-				}
+-			}
+-		}
+-		err = fd.eofError(n, err)
+-		return n, oobn, sysflags, err
+-	}
+-}
+-
+ // Write implements io.Writer.
+ func (fd *FD) Write(p []byte) (int, error) {
+ 	if err := fd.writeLock(); err != nil {
+@@ -439,196 +277,6 @@ func (fd *FD) Pwrite(p []byte, off int64) (int, error) {
+ 	}
+ }
+ 
+-// WriteToInet4 wraps the sendto network call for IPv4 addresses.
+-func (fd *FD) WriteToInet4(p []byte, sa *syscall.SockaddrInet4) (int, error) {
+-	if err := fd.writeLock(); err != nil {
+-		return 0, err
+-	}
+-	defer fd.writeUnlock()
+-	if err := fd.pd.prepareWrite(fd.isFile); err != nil {
+-		return 0, err
+-	}
+-	for {
+-		err := unix.SendtoInet4(fd.Sysfd, p, 0, sa)
+-		if err == syscall.EINTR {
+-			continue
+-		}
+-		if err == syscall.EAGAIN && fd.pd.pollable() {
+-			if err = fd.pd.waitWrite(fd.isFile); err == nil {
+-				continue
+-			}
+-		}
+-		if err != nil {
+-			return 0, err
+-		}
+-		return len(p), nil
+-	}
+-}
+-
+-// WriteToInet6 wraps the sendto network call for IPv6 addresses.
+-func (fd *FD) WriteToInet6(p []byte, sa *syscall.SockaddrInet6) (int, error) {
+-	if err := fd.writeLock(); err != nil {
+-		return 0, err
+-	}
+-	defer fd.writeUnlock()
+-	if err := fd.pd.prepareWrite(fd.isFile); err != nil {
+-		return 0, err
+-	}
+-	for {
+-		err := unix.SendtoInet6(fd.Sysfd, p, 0, sa)
+-		if err == syscall.EINTR {
+-			continue
+-		}
+-		if err == syscall.EAGAIN && fd.pd.pollable() {
+-			if err = fd.pd.waitWrite(fd.isFile); err == nil {
+-				continue
+-			}
+-		}
+-		if err != nil {
+-			return 0, err
+-		}
+-		return len(p), nil
+-	}
+-}
+-
+-// WriteTo wraps the sendto network call.
+-func (fd *FD) WriteTo(p []byte, sa syscall.Sockaddr) (int, error) {
+-	if err := fd.writeLock(); err != nil {
+-		return 0, err
+-	}
+-	defer fd.writeUnlock()
+-	if err := fd.pd.prepareWrite(fd.isFile); err != nil {
+-		return 0, err
+-	}
+-	for {
+-		err := syscall.Sendto(fd.Sysfd, p, 0, sa)
+-		if err == syscall.EINTR {
+-			continue
+-		}
+-		if err == syscall.EAGAIN && fd.pd.pollable() {
+-			if err = fd.pd.waitWrite(fd.isFile); err == nil {
+-				continue
+-			}
+-		}
+-		if err != nil {
+-			return 0, err
+-		}
+-		return len(p), nil
+-	}
+-}
+-
+-// WriteMsg wraps the sendmsg network call.
+-func (fd *FD) WriteMsg(p []byte, oob []byte, sa syscall.Sockaddr) (int, int, error) {
+-	if err := fd.writeLock(); err != nil {
+-		return 0, 0, err
+-	}
+-	defer fd.writeUnlock()
+-	if err := fd.pd.prepareWrite(fd.isFile); err != nil {
+-		return 0, 0, err
+-	}
+-	for {
+-		n, err := syscall.SendmsgN(fd.Sysfd, p, oob, sa, 0)
+-		if err == syscall.EINTR {
+-			continue
+-		}
+-		if err == syscall.EAGAIN && fd.pd.pollable() {
+-			if err = fd.pd.waitWrite(fd.isFile); err == nil {
+-				continue
+-			}
+-		}
+-		if err != nil {
+-			return n, 0, err
+-		}
+-		return n, len(oob), err
+-	}
+-}
+-
+-// WriteMsgInet4 is WriteMsg specialized for syscall.SockaddrInet4.
+-func (fd *FD) WriteMsgInet4(p []byte, oob []byte, sa *syscall.SockaddrInet4) (int, int, error) {
+-	if err := fd.writeLock(); err != nil {
+-		return 0, 0, err
+-	}
+-	defer fd.writeUnlock()
+-	if err := fd.pd.prepareWrite(fd.isFile); err != nil {
+-		return 0, 0, err
+-	}
+-	for {
+-		n, err := unix.SendmsgNInet4(fd.Sysfd, p, oob, sa, 0)
+-		if err == syscall.EINTR {
+-			continue
+-		}
+-		if err == syscall.EAGAIN && fd.pd.pollable() {
+-			if err = fd.pd.waitWrite(fd.isFile); err == nil {
+-				continue
+-			}
+-		}
+-		if err != nil {
+-			return n, 0, err
+-		}
+-		return n, len(oob), err
+-	}
+-}
+-
+-// WriteMsgInet6 is WriteMsg specialized for syscall.SockaddrInet6.
+-func (fd *FD) WriteMsgInet6(p []byte, oob []byte, sa *syscall.SockaddrInet6) (int, int, error) {
+-	if err := fd.writeLock(); err != nil {
+-		return 0, 0, err
+-	}
+-	defer fd.writeUnlock()
+-	if err := fd.pd.prepareWrite(fd.isFile); err != nil {
+-		return 0, 0, err
+-	}
+-	for {
+-		n, err := unix.SendmsgNInet6(fd.Sysfd, p, oob, sa, 0)
+-		if err == syscall.EINTR {
+-			continue
+-		}
+-		if err == syscall.EAGAIN && fd.pd.pollable() {
+-			if err = fd.pd.waitWrite(fd.isFile); err == nil {
+-				continue
+-			}
+-		}
+-		if err != nil {
+-			return n, 0, err
+-		}
+-		return n, len(oob), err
+-	}
+-}
+-
+-// Accept wraps the accept network call.
+-func (fd *FD) Accept() (int, syscall.Sockaddr, string, error) {
+-	if err := fd.readLock(); err != nil {
+-		return -1, nil, "", err
+-	}
+-	defer fd.readUnlock()
+-
+-	if err := fd.pd.prepareRead(fd.isFile); err != nil {
+-		return -1, nil, "", err
+-	}
+-	for {
+-		s, rsa, errcall, err := accept(fd.Sysfd)
+-		if err == nil {
+-			return s, rsa, "", err
+-		}
+-		switch err {
+-		case syscall.EINTR:
+-			continue
+-		case syscall.EAGAIN:
+-			if fd.pd.pollable() {
+-				if err = fd.pd.waitRead(fd.isFile); err == nil {
+-					continue
+-				}
+-			}
+-		case syscall.ECONNABORTED:
+-			// This means that a socket on the listen
+-			// queue was closed before we Accept()ed it;
+-			// it's a silly error, so try again.
+-			continue
+-		}
+-		return -1, nil, errcall, err
+-	}
+-}
+-
+ // Fchmod wraps syscall.Fchmod.
+ func (fd *FD) Fchmod(mode uint32) error {
+ 	if err := fd.incref(); err != nil {
+diff --git a/src/internal/poll/fd_unix_sock.go b/src/internal/poll/fd_unix_sock.go
+new file mode 100644
+index 00000000..0a59cb72
+--- /dev/null
++++ b/src/internal/poll/fd_unix_sock.go
+@@ -0,0 +1,367 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build unix || (js && wasm) || wasip1
++
++package poll
++
++import (
++	"internal/syscall/unix"
++	"syscall"
++)
++
++// The socket methods of FD, apart from fd_unix.go so a GOOS whose
++// syscall package has no sockets yet (nonos) builds the rest.
++
++// ReadFrom wraps the recvfrom network call.
++func (fd *FD) ReadFrom(p []byte) (int, syscall.Sockaddr, error) {
++	if err := fd.readLock(); err != nil {
++		return 0, nil, err
++	}
++	defer fd.readUnlock()
++	if err := fd.pd.prepareRead(fd.isFile); err != nil {
++		return 0, nil, err
++	}
++	for {
++		n, sa, err := syscall.Recvfrom(fd.Sysfd, p, 0)
++		if err != nil {
++			if err == syscall.EINTR {
++				continue
++			}
++			n = 0
++			if err == syscall.EAGAIN && fd.pd.pollable() {
++				if err = fd.pd.waitRead(fd.isFile); err == nil {
++					continue
++				}
++			}
++		}
++		err = fd.eofError(n, err)
++		return n, sa, err
++	}
++}
++
++// ReadFromInet4 wraps the recvfrom network call for IPv4.
++func (fd *FD) ReadFromInet4(p []byte, from *syscall.SockaddrInet4) (int, error) {
++	if err := fd.readLock(); err != nil {
++		return 0, err
++	}
++	defer fd.readUnlock()
++	if err := fd.pd.prepareRead(fd.isFile); err != nil {
++		return 0, err
++	}
++	for {
++		n, err := unix.RecvfromInet4(fd.Sysfd, p, 0, from)
++		if err != nil {
++			if err == syscall.EINTR {
++				continue
++			}
++			n = 0
++			if err == syscall.EAGAIN && fd.pd.pollable() {
++				if err = fd.pd.waitRead(fd.isFile); err == nil {
++					continue
++				}
++			}
++		}
++		err = fd.eofError(n, err)
++		return n, err
++	}
++}
++
++// ReadFromInet6 wraps the recvfrom network call for IPv6.
++func (fd *FD) ReadFromInet6(p []byte, from *syscall.SockaddrInet6) (int, error) {
++	if err := fd.readLock(); err != nil {
++		return 0, err
++	}
++	defer fd.readUnlock()
++	if err := fd.pd.prepareRead(fd.isFile); err != nil {
++		return 0, err
++	}
++	for {
++		n, err := unix.RecvfromInet6(fd.Sysfd, p, 0, from)
++		if err != nil {
++			if err == syscall.EINTR {
++				continue
++			}
++			n = 0
++			if err == syscall.EAGAIN && fd.pd.pollable() {
++				if err = fd.pd.waitRead(fd.isFile); err == nil {
++					continue
++				}
++			}
++		}
++		err = fd.eofError(n, err)
++		return n, err
++	}
++}
++
++// ReadMsg wraps the recvmsg network call.
++func (fd *FD) ReadMsg(p []byte, oob []byte, flags int) (int, int, int, syscall.Sockaddr, error) {
++	if err := fd.readLock(); err != nil {
++		return 0, 0, 0, nil, err
++	}
++	defer fd.readUnlock()
++	if err := fd.pd.prepareRead(fd.isFile); err != nil {
++		return 0, 0, 0, nil, err
++	}
++	for {
++		n, oobn, sysflags, sa, err := syscall.Recvmsg(fd.Sysfd, p, oob, flags)
++		if err != nil {
++			if err == syscall.EINTR {
++				continue
++			}
++			// TODO(dfc) should n and oobn be set to 0
++			if err == syscall.EAGAIN && fd.pd.pollable() {
++				if err = fd.pd.waitRead(fd.isFile); err == nil {
++					continue
++				}
++			}
++		}
++		err = fd.eofError(n, err)
++		return n, oobn, sysflags, sa, err
++	}
++}
++
++// ReadMsgInet4 is ReadMsg, but specialized for syscall.SockaddrInet4.
++func (fd *FD) ReadMsgInet4(p []byte, oob []byte, flags int, sa4 *syscall.SockaddrInet4) (int, int, int, error) {
++	if err := fd.readLock(); err != nil {
++		return 0, 0, 0, err
++	}
++	defer fd.readUnlock()
++	if err := fd.pd.prepareRead(fd.isFile); err != nil {
++		return 0, 0, 0, err
++	}
++	for {
++		n, oobn, sysflags, err := unix.RecvmsgInet4(fd.Sysfd, p, oob, flags, sa4)
++		if err != nil {
++			if err == syscall.EINTR {
++				continue
++			}
++			// TODO(dfc) should n and oobn be set to 0
++			if err == syscall.EAGAIN && fd.pd.pollable() {
++				if err = fd.pd.waitRead(fd.isFile); err == nil {
++					continue
++				}
++			}
++		}
++		err = fd.eofError(n, err)
++		return n, oobn, sysflags, err
++	}
++}
++
++// ReadMsgInet6 is ReadMsg, but specialized for syscall.SockaddrInet6.
++func (fd *FD) ReadMsgInet6(p []byte, oob []byte, flags int, sa6 *syscall.SockaddrInet6) (int, int, int, error) {
++	if err := fd.readLock(); err != nil {
++		return 0, 0, 0, err
++	}
++	defer fd.readUnlock()
++	if err := fd.pd.prepareRead(fd.isFile); err != nil {
++		return 0, 0, 0, err
++	}
++	for {
++		n, oobn, sysflags, err := unix.RecvmsgInet6(fd.Sysfd, p, oob, flags, sa6)
++		if err != nil {
++			if err == syscall.EINTR {
++				continue
++			}
++			// TODO(dfc) should n and oobn be set to 0
++			if err == syscall.EAGAIN && fd.pd.pollable() {
++				if err = fd.pd.waitRead(fd.isFile); err == nil {
++					continue
++				}
++			}
++		}
++		err = fd.eofError(n, err)
++		return n, oobn, sysflags, err
++	}
++}
++
++// WriteToInet4 wraps the sendto network call for IPv4 addresses.
++func (fd *FD) WriteToInet4(p []byte, sa *syscall.SockaddrInet4) (int, error) {
++	if err := fd.writeLock(); err != nil {
++		return 0, err
++	}
++	defer fd.writeUnlock()
++	if err := fd.pd.prepareWrite(fd.isFile); err != nil {
++		return 0, err
++	}
++	for {
++		err := unix.SendtoInet4(fd.Sysfd, p, 0, sa)
++		if err == syscall.EINTR {
++			continue
++		}
++		if err == syscall.EAGAIN && fd.pd.pollable() {
++			if err = fd.pd.waitWrite(fd.isFile); err == nil {
++				continue
++			}
++		}
++		if err != nil {
++			return 0, err
++		}
++		return len(p), nil
++	}
++}
++
++// WriteToInet6 wraps the sendto network call for IPv6 addresses.
++func (fd *FD) WriteToInet6(p []byte, sa *syscall.SockaddrInet6) (int, error) {
++	if err := fd.writeLock(); err != nil {
++		return 0, err
++	}
++	defer fd.writeUnlock()
++	if err := fd.pd.prepareWrite(fd.isFile); err != nil {
++		return 0, err
++	}
++	for {
++		err := unix.SendtoInet6(fd.Sysfd, p, 0, sa)
++		if err == syscall.EINTR {
++			continue
++		}
++		if err == syscall.EAGAIN && fd.pd.pollable() {
++			if err = fd.pd.waitWrite(fd.isFile); err == nil {
++				continue
++			}
++		}
++		if err != nil {
++			return 0, err
++		}
++		return len(p), nil
++	}
++}
++
++// WriteTo wraps the sendto network call.
++func (fd *FD) WriteTo(p []byte, sa syscall.Sockaddr) (int, error) {
++	if err := fd.writeLock(); err != nil {
++		return 0, err
++	}
++	defer fd.writeUnlock()
++	if err := fd.pd.prepareWrite(fd.isFile); err != nil {
++		return 0, err
++	}
++	for {
++		err := syscall.Sendto(fd.Sysfd, p, 0, sa)
++		if err == syscall.EINTR {
++			continue
++		}
++		if err == syscall.EAGAIN && fd.pd.pollable() {
++			if err = fd.pd.waitWrite(fd.isFile); err == nil {
++				continue
++			}
++		}
++		if err != nil {
++			return 0, err
++		}
++		return len(p), nil
++	}
++}
++
++// WriteMsg wraps the sendmsg network call.
++func (fd *FD) WriteMsg(p []byte, oob []byte, sa syscall.Sockaddr) (int, int, error) {
++	if err := fd.writeLock(); err != nil {
++		return 0, 0, err
++	}
++	defer fd.writeUnlock()
++	if err := fd.pd.prepareWrite(fd.isFile); err != nil {
++		return 0, 0, err
++	}
++	for {
++		n, err := syscall.SendmsgN(fd.Sysfd, p, oob, sa, 0)
++		if err == syscall.EINTR {
++			continue
++		}
++		if err == syscall.EAGAIN && fd.pd.pollable() {
++			if err = fd.pd.waitWrite(fd.isFile); err == nil {
++				continue
++			}
++		}
++		if err != nil {
++			return n, 0, err
++		}
++		return n, len(oob), err
++	}
++}
++
++// WriteMsgInet4 is WriteMsg specialized for syscall.SockaddrInet4.
++func (fd *FD) WriteMsgInet4(p []byte, oob []byte, sa *syscall.SockaddrInet4) (int, int, error) {
++	if err := fd.writeLock(); err != nil {
++		return 0, 0, err
++	}
++	defer fd.writeUnlock()
++	if err := fd.pd.prepareWrite(fd.isFile); err != nil {
++		return 0, 0, err
++	}
++	for {
++		n, err := unix.SendmsgNInet4(fd.Sysfd, p, oob, sa, 0)
++		if err == syscall.EINTR {
++			continue
++		}
++		if err == syscall.EAGAIN && fd.pd.pollable() {
++			if err = fd.pd.waitWrite(fd.isFile); err == nil {
++				continue
++			}
++		}
++		if err != nil {
++			return n, 0, err
++		}
++		return n, len(oob), err
++	}
++}
++
++// WriteMsgInet6 is WriteMsg specialized for syscall.SockaddrInet6.
++func (fd *FD) WriteMsgInet6(p []byte, oob []byte, sa *syscall.SockaddrInet6) (int, int, error) {
++	if err := fd.writeLock(); err != nil {
++		return 0, 0, err
++	}
++	defer fd.writeUnlock()
++	if err := fd.pd.prepareWrite(fd.isFile); err != nil {
++		return 0, 0, err
++	}
++	for {
++		n, err := unix.SendmsgNInet6(fd.Sysfd, p, oob, sa, 0)
++		if err == syscall.EINTR {
++			continue
++		}
++		if err == syscall.EAGAIN && fd.pd.pollable() {
++			if err = fd.pd.waitWrite(fd.isFile); err == nil {
++				continue
++			}
++		}
++		if err != nil {
++			return n, 0, err
++		}
++		return n, len(oob), err
++	}
++}
++
++// Accept wraps the accept network call.
++func (fd *FD) Accept() (int, syscall.Sockaddr, string, error) {
++	if err := fd.readLock(); err != nil {
++		return -1, nil, "", err
++	}
++	defer fd.readUnlock()
++
++	if err := fd.pd.prepareRead(fd.isFile); err != nil {
++		return -1, nil, "", err
++	}
++	for {
++		s, rsa, errcall, err := accept(fd.Sysfd)
++		if err == nil {
++			return s, rsa, "", err
++		}
++		switch err {
++		case syscall.EINTR:
++			continue
++		case syscall.EAGAIN:
++			if fd.pd.pollable() {
++				if err = fd.pd.waitRead(fd.isFile); err == nil {
++					continue
++				}
++			}
++		case syscall.ECONNABORTED:
++			// This means that a socket on the listen
++			// queue was closed before we Accept()ed it;
++			// it's a silly error, so try again.
++			continue
++		}
++		return -1, nil, errcall, err
++	}
++}
+diff --git a/src/internal/poll/fstatat_unix.go b/src/internal/poll/fstatat_unix.go
+index cde8551a..0d912ebc 100644
+--- a/src/internal/poll/fstatat_unix.go
++++ b/src/internal/poll/fstatat_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || wasip1
++//go:build unix || wasip1 || nonos
+ 
+ package poll
+ 
+diff --git a/src/internal/poll/hook_nonos.go b/src/internal/poll/hook_nonos.go
+new file mode 100644
+index 00000000..765f4520
+--- /dev/null
++++ b/src/internal/poll/hook_nonos.go
+@@ -0,0 +1,10 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package poll
++
++import "syscall"
++
++// CloseFunc is used to hook the close call.
++var CloseFunc func(int) error = syscall.Close
+diff --git a/src/internal/syscall/unix/at_nonos.go b/src/internal/syscall/unix/at_nonos.go
+new file mode 100644
+index 00000000..6a858b54
+--- /dev/null
++++ b/src/internal/syscall/unix/at_nonos.go
+@@ -0,0 +1,112 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package unix
++
++import (
++	"syscall"
++	_ "unsafe" // for go:linkname
++)
++
++// The *at calls on NONOS resolve the directory descriptor to its path
++// and make the path call: the vfs_pool service is path based (see
++// package syscall). The store has no symlinks, permissions or owners.
++
++const (
++	AT_FDCWD            = -0x2
++	AT_REMOVEDIR        = 0x200
++	AT_SYMLINK_NOFOLLOW = 0x100
++
++	// UTIME_OMIT is the sentinel value to indicate that a time value should not
++	// be changed. It is useful for example to indicate for example with UtimesNano
++	// to avoid changing AccessTime or ModifiedTime.
++	// Its value must match syscall/fs_nonos.go
++	UTIME_OMIT = -0x2
++)
++
++//go:linkname fdPath syscall.fdPath
++func fdPath(fd int) (string, error)
++
++func at(dirfd int, path string) (string, error) {
++	if path != "" && path[0] == '/' {
++		return path, nil
++	}
++	dir, err := fdPath(dirfd)
++	if err != nil {
++		return "", err
++	}
++	if path == "" {
++		return dir, nil
++	}
++	return dir + "/" + path, nil
++}
++
++func Unlinkat(dirfd int, path string, flags int) error {
++	p, err := at(dirfd, path)
++	if err != nil {
++		return err
++	}
++	if flags&AT_REMOVEDIR != 0 {
++		return syscall.Rmdir(p)
++	}
++	return syscall.Unlink(p)
++}
++
++func Openat(dirfd int, path string, flags int, perm uint32) (int, error) {
++	return syscall.Openat(dirfd, path, flags, perm)
++}
++
++func Fstatat(dirfd int, path string, stat *syscall.Stat_t, flags int) error {
++	p, err := at(dirfd, path)
++	if err != nil {
++		return err
++	}
++	return syscall.Stat(p, stat)
++}
++
++func Readlinkat(dirfd int, path string, buf []byte) (int, error) {
++	p, err := at(dirfd, path)
++	if err != nil {
++		return 0, err
++	}
++	return syscall.Readlink(p, buf)
++}
++
++func Mkdirat(dirfd int, path string, mode uint32) error {
++	p, err := at(dirfd, path)
++	if err != nil {
++		return err
++	}
++	return syscall.Mkdir(p, mode)
++}
++
++func Fchmodat(dirfd int, path string, mode uint32, flags int) error {
++	return syscall.ENOSYS
++}
++
++func Fchownat(dirfd int, path string, uid, gid int, flags int) error {
++	return syscall.ENOSYS
++}
++
++func Renameat(olddirfd int, oldpath string, newdirfd int, newpath string) error {
++	o, err := at(olddirfd, oldpath)
++	if err != nil {
++		return err
++	}
++	n, err := at(newdirfd, newpath)
++	if err != nil {
++		return err
++	}
++	return syscall.Rename(o, n)
++}
++
++func Linkat(olddirfd int, oldpath string, newdirfd int, newpath string, flag int) error {
++	return syscall.ENOSYS
++}
++
++func Symlinkat(oldpath string, newdirfd int, newpath string) error {
++	return syscall.ENOSYS
++}
+diff --git a/src/internal/syscall/unix/constants.go b/src/internal/syscall/unix/constants.go
+index 6a78dda7..dc6e33a8 100644
+--- a/src/internal/syscall/unix/constants.go
++++ b/src/internal/syscall/unix/constants.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || wasip1
++//go:build unix || wasip1 || nonos
+ 
+ package unix
+ 
+diff --git a/src/internal/syscall/unix/fcntl_nonos.go b/src/internal/syscall/unix/fcntl_nonos.go
+new file mode 100644
+index 00000000..797e7e77
+--- /dev/null
++++ b/src/internal/syscall/unix/fcntl_nonos.go
+@@ -0,0 +1,17 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package unix
++
++import "syscall"
++
++func Fcntl(fd int, cmd int, arg int) (int, error) {
++	if cmd == syscall.F_GETFL {
++		flags, err := fd_fdstat_get_flags(fd)
++		return int(flags), err
++	}
++	return 0, syscall.ENOSYS
++}
+diff --git a/src/internal/syscall/unix/nofollow_posix.go b/src/internal/syscall/unix/nofollow_posix.go
+index 3a5e0af0..7d22ff44 100644
+--- a/src/internal/syscall/unix/nofollow_posix.go
++++ b/src/internal/syscall/unix/nofollow_posix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build (unix && !dragonfly && !freebsd && !netbsd) || wasip1
++//go:build (unix && !dragonfly && !freebsd && !netbsd) || wasip1 || nonos
+ 
+ package unix
+ 
+diff --git a/src/internal/syscall/unix/nonblocking_nonos.go b/src/internal/syscall/unix/nonblocking_nonos.go
+new file mode 100644
+index 00000000..8c8c09a1
+--- /dev/null
++++ b/src/internal/syscall/unix/nonblocking_nonos.go
+@@ -0,0 +1,31 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package unix
++
++import (
++	"syscall"
++	_ "unsafe" // for go:linkname
++)
++
++func IsNonblock(fd int) (nonblocking bool, err error) {
++	flags, e1 := fd_fdstat_get_flags(fd)
++	if e1 != nil {
++		return false, e1
++	}
++	return flags&syscall.FDFLAG_NONBLOCK != 0, nil
++}
++
++func HasNonblockFlag(flag int) bool {
++	return flag&syscall.FDFLAG_NONBLOCK != 0
++}
++
++// This helper is implemented in the syscall package. It means we don't have
++// to redefine the fd_fdstat_get host import or the fdstat struct it
++// populates.
++//
++//go:linkname fd_fdstat_get_flags syscall.fd_fdstat_get_flags
++func fd_fdstat_get_flags(fd int) (uint32, error)
+diff --git a/src/internal/syscall/unix/utimes.go b/src/internal/syscall/unix/utimes.go
+index 332a4b69..0f18c80c 100644
+--- a/src/internal/syscall/unix/utimes.go
++++ b/src/internal/syscall/unix/utimes.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix && !wasip1
++//go:build unix && !wasip1 && !nonos
+ 
+ package unix
+ 
+diff --git a/src/internal/syscall/unix/utimes_nonos.go b/src/internal/syscall/unix/utimes_nonos.go
+new file mode 100644
+index 00000000..247766e9
+--- /dev/null
++++ b/src/internal/syscall/unix/utimes_nonos.go
+@@ -0,0 +1,15 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package unix
++
++import "syscall"
++
++// Utimensat: the NONOS store keeps a modification stamp of its own and
++// takes no times from a caller.
++func Utimensat(dirfd int, path string, times *[2]syscall.Timespec, flag int) error {
++	return syscall.ENOSYS
++}
+diff --git a/src/internal/testenv/exec.go b/src/internal/testenv/exec.go
+index 7b251b60..0448c55e 100644
+--- a/src/internal/testenv/exec.go
++++ b/src/internal/testenv/exec.go
+@@ -43,7 +43,7 @@ func MustHaveExec(t testing.TB) {
+ 
+ var tryExec = sync.OnceValue(func() error {
+ 	switch runtime.GOOS {
+-	case "wasip1", "js", "ios":
++	case "wasip1", "js", "ios", "nonos":
+ 	default:
+ 		// Assume that exec always works on non-mobile platforms and Android.
+ 		return nil
+@@ -56,7 +56,8 @@ var tryExec = sync.OnceValue(func() error {
+ 	//
+ 	// As of 2023-04-19 wasip1 and js don't have exec syscalls at all, but we
+ 	// may as well use the same path so that this branch can be tested without
+-	// an ios environment.
++	// an ios environment. nonos starts processes only once its os/exec is
++	// wired to process spawn, so it probes too.
+ 
+ 	if !testing.Testing() {
+ 		// This isn't a standard 'go test' binary, so we don't know how to
+diff --git a/src/internal/testenv/testenv_notunix.go b/src/internal/testenv/testenv_notunix.go
+index a7df5f5d..061ad4ad 100644
+--- a/src/internal/testenv/testenv_notunix.go
++++ b/src/internal/testenv/testenv_notunix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build windows || plan9 || (js && wasm) || wasip1
++//go:build windows || plan9 || (js && wasm) || wasip1 || nonos
+ 
+ package testenv
+ 
+diff --git a/src/mime/type_unix.go b/src/mime/type_unix.go
+index 90414c1a..d03fe767 100644
+--- a/src/mime/type_unix.go
++++ b/src/mime/type_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || wasip1
++//go:build unix || (js && wasm) || wasip1 || nonos
+ 
+ package mime
+ 
+diff --git a/src/os/dir_unix.go b/src/os/dir_unix.go
+index 8f1aabec..3efd4ba8 100644
+--- a/src/os/dir_unix.go
++++ b/src/os/dir_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build aix || dragonfly || freebsd || (js && wasm) || wasip1 || linux || netbsd || openbsd || solaris
++//go:build aix || dragonfly || freebsd || (js && wasm) || wasip1 || nonos || linux || netbsd || openbsd || solaris
+ 
+ package os
+ 
+diff --git a/src/os/dirent_nonos.go b/src/os/dirent_nonos.go
+new file mode 100644
+index 00000000..34258aac
+--- /dev/null
++++ b/src/os/dirent_nonos.go
+@@ -0,0 +1,53 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package os
++
++import (
++	"syscall"
++	"unsafe"
++)
++
++// The dirent record syscall.ReadDir writes: the WASI preview 1 layout,
++// d_next, d_ino, d_namlen, d_type, then the name.
++const sizeOfDirent = 24
++
++func direntIno(buf []byte) (uint64, bool) {
++	return readInt(buf, unsafe.Offsetof(syscall.Dirent{}.Ino), unsafe.Sizeof(syscall.Dirent{}.Ino))
++}
++
++func direntReclen(buf []byte) (uint64, bool) {
++	namelen, ok := direntNamlen(buf)
++	return sizeOfDirent + namelen, ok
++}
++
++func direntNamlen(buf []byte) (uint64, bool) {
++	return readInt(buf, unsafe.Offsetof(syscall.Dirent{}.Namlen), unsafe.Sizeof(syscall.Dirent{}.Namlen))
++}
++
++func direntType(buf []byte) FileMode {
++	off := unsafe.Offsetof(syscall.Dirent{}.Type)
++	if off >= uintptr(len(buf)) {
++		return ^FileMode(0) // unknown
++	}
++	switch syscall.Filetype(buf[off]) {
++	case syscall.FILETYPE_BLOCK_DEVICE:
++		return ModeDevice
++	case syscall.FILETYPE_CHARACTER_DEVICE:
++		return ModeDevice | ModeCharDevice
++	case syscall.FILETYPE_DIRECTORY:
++		return ModeDir
++	case syscall.FILETYPE_REGULAR_FILE:
++		return 0
++	case syscall.FILETYPE_SOCKET_DGRAM:
++		return ModeSocket
++	case syscall.FILETYPE_SOCKET_STREAM:
++		return ModeSocket
++	case syscall.FILETYPE_SYMBOLIC_LINK:
++		return ModeSymlink
++	}
++	return ^FileMode(0) // unknown
++}
+diff --git a/src/os/eloop_other.go b/src/os/eloop_other.go
+index aace57bd..00e0db67 100644
+--- a/src/os/eloop_other.go
++++ b/src/os/eloop_other.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build aix || darwin || dragonfly || freebsd || linux || openbsd || solaris || wasip1
++//go:build aix || darwin || dragonfly || freebsd || linux || openbsd || solaris || wasip1 || nonos
+ 
+ package os
+ 
+diff --git a/src/os/exec/lp_nonos.go b/src/os/exec/lp_nonos.go
+new file mode 100644
+index 00000000..10d5e3b2
+--- /dev/null
++++ b/src/os/exec/lp_nonos.go
+@@ -0,0 +1,71 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package exec
++
++import (
++	"errors"
++	"io/fs"
++	"os"
++	"path/filepath"
++	"strings"
++)
++
++// ErrNotFound is the error resulting if a path search failed to find an executable file.
++var ErrNotFound = errors.New("executable file not found in $PATH")
++
++// findExecutable reports whether file names a regular file. The NONOS
++// store keeps no permission bits, so a file is a candidate whatever its
++// mode; whether it may run is the spawn's decision, which checks its
++// signature.
++func findExecutable(file string) error {
++	d, err := os.Stat(file)
++	if err != nil {
++		return err
++	}
++	if d.Mode().IsRegular() {
++		return nil
++	}
++	return fs.ErrPermission
++}
++
++// lookPath searches for a file named file in the directories named by the
++// PATH environment variable. If file contains a slash, it is tried directly
++// and PATH is not consulted.
++func lookPath(file string) (string, error) {
++	if err := validateLookPath(filepath.Clean(file)); err != nil {
++		return "", &Error{file, err}
++	}
++	if strings.Contains(file, "/") {
++		err := findExecutable(file)
++		if err == nil {
++			return file, nil
++		}
++		return "", &Error{file, err}
++	}
++	for _, dir := range filepath.SplitList(os.Getenv("PATH")) {
++		if dir == "" {
++			// As in a Unix shell, an empty PATH entry means the
++			// current directory.
++			dir = "."
++		}
++		path := filepath.Join(dir, file)
++		if err := findExecutable(path); err == nil {
++			if !filepath.IsAbs(path) {
++				if execerrdot.Value() != "0" {
++					return path, &Error{file, ErrDot}
++				}
++				execerrdot.IncNonDefault()
++			}
++			return path, nil
++		}
++	}
++	return "", &Error{file, ErrNotFound}
++}
++
++// lookExtensions is a no-op on non-Windows platforms, since
++// they do not restrict executables to specific extensions.
++func lookExtensions(path, dir string) (string, error) {
++	return path, nil
++}
+diff --git a/src/os/exec_posix.go b/src/os/exec_posix.go
+index 9f83db15..34ca140d 100644
+--- a/src/os/exec_posix.go
++++ b/src/os/exec_posix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || wasip1 || windows
++//go:build unix || (js && wasm) || wasip1 || nonos || windows
+ 
+ package os
+ 
+diff --git a/src/os/exec_unix.go b/src/os/exec_unix.go
+index d2ceb0ce..75bab307 100644
+--- a/src/os/exec_unix.go
++++ b/src/os/exec_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || wasip1
++//go:build unix || (js && wasm) || wasip1 || nonos
+ 
+ package os
+ 
+diff --git a/src/os/executable_nonos.go b/src/os/executable_nonos.go
+new file mode 100644
+index 00000000..3fd061ac
+--- /dev/null
++++ b/src/os/executable_nonos.go
+@@ -0,0 +1,13 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package os
++
++import "errors"
++
++// executable: NONOS starts a native program from a verified image held
++// by the kernel, not from a file the program can name or reopen.
++func executable() (string, error) {
++	return "", errors.New("os: a NONOS program has no executable path")
++}
+diff --git a/src/os/file_nonos.go b/src/os/file_nonos.go
+new file mode 100644
+index 00000000..aaca35af
+--- /dev/null
++++ b/src/os/file_nonos.go
+@@ -0,0 +1,22 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package os
++
++import "internal/poll"
++
++// PollFD returns the poll.FD of the file.
++//
++// Other packages in std that also import internal/poll (such as net)
++// can use a type assertion to access this extension method so that
++// they can pass the *poll.FD to functions like poll.Splice.
++//
++// There is an equivalent function in net.rawConn.
++//
++// PollFD is not intended for use outside the standard library.
++func (f *file) PollFD() *poll.FD {
++	return &f.pfd
++}
+diff --git a/src/os/file_open_nonos.go b/src/os/file_open_nonos.go
+new file mode 100644
+index 00000000..65c37dea
+--- /dev/null
++++ b/src/os/file_open_nonos.go
+@@ -0,0 +1,31 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package os
++
++import (
++	"internal/poll"
++	"syscall"
++)
++
++func open(filePath string, flag int, perm uint32) (int, poll.SysFile, error) {
++	if filePath == "" {
++		return -1, poll.SysFile{}, syscall.EINVAL
++	}
++	absPath := filePath
++	// os.(*File).Chdir is emulated by setting the working directory to the
++	// absolute path that this file was opened at, which is why we have to
++	// resolve and capture it here.
++	if filePath[0] != '/' {
++		wd, err := syscall.Getwd()
++		if err != nil {
++			return -1, poll.SysFile{}, err
++		}
++		absPath = joinPath(wd, filePath)
++	}
++	fd, err := syscall.Open(absPath, flag, perm)
++	return fd, poll.SysFile{Path: absPath}, err
++}
+diff --git a/src/os/file_posix.go b/src/os/file_posix.go
+index 12fc523f..761fc76c 100644
+--- a/src/os/file_posix.go
++++ b/src/os/file_posix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || wasip1 || windows
++//go:build unix || (js && wasm) || wasip1 || nonos || windows
+ 
+ package os
+ 
+diff --git a/src/os/file_unix.go b/src/os/file_unix.go
+index 6f9cab78..af03812f 100644
+--- a/src/os/file_unix.go
++++ b/src/os/file_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || wasip1
++//go:build unix || (js && wasm) || wasip1 || nonos
+ 
+ package os
+ 
+diff --git a/src/os/path_unix.go b/src/os/path_unix.go
+index 0189bcd2..e92b8ae4 100644
+--- a/src/os/path_unix.go
++++ b/src/os/path_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || wasip1
++//go:build unix || (js && wasm) || wasip1 || nonos
+ 
+ package os
+ 
+diff --git a/src/os/pidfd_other.go b/src/os/pidfd_other.go
+index 7a282307..a2d6f40a 100644
+--- a/src/os/pidfd_other.go
++++ b/src/os/pidfd_other.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build (unix && !linux) || (js && wasm) || wasip1 || windows
++//go:build (unix && !linux) || (js && wasm) || wasip1 || nonos || windows
+ 
+ package os
+ 
+diff --git a/src/os/pipe_nonos.go b/src/os/pipe_nonos.go
+new file mode 100644
+index 00000000..1d92ac30
+--- /dev/null
++++ b/src/os/pipe_nonos.go
+@@ -0,0 +1,15 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package os
++
++import "syscall"
++
++// Pipe returns a connected pair of Files; reads from r return bytes written to w.
++// It returns the files and an error, if any.
++//
++// NONOS has no pipe object, so Pipe always fails with ENOSYS.
++func Pipe() (r *File, w *File, err error) {
++	return nil, nil, NewSyscallError("pipe", syscall.ENOSYS)
++}
+diff --git a/src/os/removeall_at.go b/src/os/removeall_at.go
+index 9a7cea61..6964cbaa 100644
+--- a/src/os/removeall_at.go
++++ b/src/os/removeall_at.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || wasip1 || windows
++//go:build unix || wasip1 || nonos || windows
+ 
+ package os
+ 
+diff --git a/src/os/removeall_unix.go b/src/os/removeall_unix.go
+index 61e848d5..f876eabc 100644
+--- a/src/os/removeall_unix.go
++++ b/src/os/removeall_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || wasip1
++//go:build unix || wasip1 || nonos
+ 
+ package os
+ 
+diff --git a/src/os/root_openat.go b/src/os/root_openat.go
+index ee786176..c9be3bda 100644
+--- a/src/os/root_openat.go
++++ b/src/os/root_openat.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || windows || wasip1
++//go:build unix || windows || wasip1 || nonos
+ 
+ package os
+ 
+diff --git a/src/os/root_unix.go b/src/os/root_unix.go
+index 36db082e..a0917c9d 100644
+--- a/src/os/root_unix.go
++++ b/src/os/root_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || wasip1
++//go:build unix || wasip1 || nonos
+ 
+ package os
+ 
+diff --git a/src/os/signal/signal_unix.go b/src/os/signal/signal_unix.go
+index 21dfa416..8f0ae70b 100644
+--- a/src/os/signal/signal_unix.go
++++ b/src/os/signal/signal_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || wasip1 || windows
++//go:build unix || (js && wasm) || wasip1 || nonos || windows
+ 
+ package signal
+ 
+diff --git a/src/os/stat_nonos.go b/src/os/stat_nonos.go
+new file mode 100644
+index 00000000..6b972815
+--- /dev/null
++++ b/src/os/stat_nonos.go
+@@ -0,0 +1,49 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package os
++
++import (
++	"internal/filepathlite"
++	"syscall"
++	"time"
++)
++
++func fillFileStatFromSys(fs *fileStat, name string) {
++	fs.name = filepathlite.Base(name)
++	fs.size = int64(fs.sys.Size)
++	fs.modTime = time.Unix(0, int64(fs.sys.Mtime))
++
++	switch fs.sys.Filetype {
++	case syscall.FILETYPE_BLOCK_DEVICE:
++		fs.mode |= ModeDevice
++	case syscall.FILETYPE_CHARACTER_DEVICE:
++		fs.mode |= ModeDevice | ModeCharDevice
++	case syscall.FILETYPE_DIRECTORY:
++		fs.mode |= ModeDir
++	case syscall.FILETYPE_SOCKET_DGRAM:
++		fs.mode |= ModeSocket
++	case syscall.FILETYPE_SOCKET_STREAM:
++		fs.mode |= ModeSocket
++	case syscall.FILETYPE_SYMBOLIC_LINK:
++		fs.mode |= ModeSymlink
++	}
++
++	// The NONOS store has no permission bits. Programs expect a file they
++	// can open to show some, so report the owner's: rwx for a directory,
++	// rw for a file.
++	if fs.sys.Filetype == syscall.FILETYPE_DIRECTORY {
++		fs.mode |= 0700
++	} else {
++		fs.mode |= 0600
++	}
++}
++
++// For testing.
++func atime(fi FileInfo) time.Time {
++	st := fi.Sys().(*syscall.Stat_t)
++	return time.Unix(0, int64(st.Atime))
++}
+diff --git a/src/os/stat_unix.go b/src/os/stat_unix.go
+index 9a1f2121..fa7fdb75 100644
+--- a/src/os/stat_unix.go
++++ b/src/os/stat_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || wasip1
++//go:build unix || (js && wasm) || wasip1 || nonos
+ 
+ package os
+ 
+diff --git a/src/os/statat_unix.go b/src/os/statat_unix.go
+index 8552e490..f2a97d56 100644
+--- a/src/os/statat_unix.go
++++ b/src/os/statat_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build aix || darwin || dragonfly || freebsd || wasip1 || linux || netbsd || openbsd || solaris
++//go:build aix || darwin || dragonfly || freebsd || wasip1 || nonos || linux || netbsd || openbsd || solaris
+ 
+ package os
+ 
+diff --git a/src/os/sticky_bsd.go b/src/os/sticky_bsd.go
+index a6d93395..c79a8060 100644
+--- a/src/os/sticky_bsd.go
++++ b/src/os/sticky_bsd.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build aix || darwin || dragonfly || freebsd || (js && wasm) || netbsd || openbsd || solaris || wasip1
++//go:build aix || darwin || dragonfly || freebsd || (js && wasm) || netbsd || openbsd || solaris || wasip1 || nonos
+ 
+ package os
+ 
+diff --git a/src/os/sticky_notbsd.go b/src/os/sticky_notbsd.go
+index 1d289b0f..62a5a5e1 100644
+--- a/src/os/sticky_notbsd.go
++++ b/src/os/sticky_notbsd.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build !aix && !darwin && !dragonfly && !freebsd && !js && !netbsd && !openbsd && !solaris && !wasip1
++//go:build !aix && !darwin && !dragonfly && !freebsd && !js && !netbsd && !openbsd && !solaris && !wasip1 && !nonos
+ 
+ package os
+ 
+diff --git a/src/os/sys_bsd.go b/src/os/sys_bsd.go
+index 63120fb9..55714ee2 100644
+--- a/src/os/sys_bsd.go
++++ b/src/os/sys_bsd.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build darwin || dragonfly || freebsd || (js && wasm) || netbsd || openbsd || wasip1
++//go:build darwin || dragonfly || freebsd || (js && wasm) || netbsd || openbsd || wasip1 || nonos
+ 
+ package os
+ 
+diff --git a/src/os/sys_nonos.go b/src/os/sys_nonos.go
+new file mode 100644
+index 00000000..daae3cd8
+--- /dev/null
++++ b/src/os/sys_nonos.go
+@@ -0,0 +1,11 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package os
++
++// supportsCloseOnExec reports whether the platform supports the
++// O_CLOEXEC flag.
++const supportsCloseOnExec = false
+diff --git a/src/os/user/listgroups_unix.go b/src/os/user/listgroups_unix.go
+index f370ec19..e2c9f55e 100644
+--- a/src/os/user/listgroups_unix.go
++++ b/src/os/user/listgroups_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build (((unix && !android) || (js && wasm) || wasip1) && ((!cgo && !darwin) || osusergo)) || aix
++//go:build (((unix && !android) || (js && wasm) || wasip1 || nonos) && ((!cgo && !darwin) || osusergo)) || aix
+ 
+ package user
+ 
+diff --git a/src/os/user/lookup_unix.go b/src/os/user/lookup_unix.go
+index a4308269..1ec6d26a 100644
+--- a/src/os/user/lookup_unix.go
++++ b/src/os/user/lookup_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build ((unix && !android) || (js && wasm) || wasip1) && ((!cgo && !darwin) || osusergo)
++//go:build ((unix && !android) || (js && wasm) || wasip1 || nonos) && ((!cgo && !darwin) || osusergo)
+ 
+ package user
+ 
+diff --git a/src/os/wait_unimp.go b/src/os/wait_unimp.go
+index 810e35da..09ed1452 100644
+--- a/src/os/wait_unimp.go
++++ b/src/os/wait_unimp.go
+@@ -5,7 +5,7 @@
+ // aix, darwin, js/wasm, openbsd, solaris and wasip1/wasm don't implement
+ // waitid/wait6.
+ 
+-//go:build aix || darwin || (js && wasm) || openbsd || solaris || wasip1
++//go:build aix || darwin || (js && wasm) || openbsd || solaris || wasip1 || nonos
+ 
+ package os
+ 
+diff --git a/src/os/zero_copy_posix.go b/src/os/zero_copy_posix.go
+index 161144fe..17c8cd59 100644
+--- a/src/os/zero_copy_posix.go
++++ b/src/os/zero_copy_posix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || js || wasip1 || windows
++//go:build unix || js || wasip1 || nonos || windows
+ 
+ package os
+ 
+diff --git a/src/path/filepath/path_unix.go b/src/path/filepath/path_unix.go
+index 6bc974db..c24fbb13 100644
+--- a/src/path/filepath/path_unix.go
++++ b/src/path/filepath/path_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || wasip1
++//go:build unix || (js && wasm) || wasip1 || nonos
+ 
+ package filepath
+ 
+diff --git a/src/syscall/asm_nonos_amd64.s b/src/syscall/asm_nonos_amd64.s
+new file mode 100644
+index 00000000..502698b1
+--- /dev/null
++++ b/src/syscall/asm_nonos_amd64.s
+@@ -0,0 +1,21 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++#include "textflag.h"
++
++// func rawSyscall6(trap, a1, a2, a3, a4, a5, a6 uintptr) int64
++//
++// nonos-sys-v1: number in AX, arguments in DI, SI, DX, R10, R8, R9, the
++// answer in AX (a negative errno on failure); CX and R11 are clobbered.
++TEXT ·rawSyscall6(SB),NOSPLIT,$0-64
++	MOVQ	trap+0(FP), AX
++	MOVQ	a1+8(FP), DI
++	MOVQ	a2+16(FP), SI
++	MOVQ	a3+24(FP), DX
++	MOVQ	a4+32(FP), R10
++	MOVQ	a5+40(FP), R8
++	MOVQ	a6+48(FP), R9
++	SYSCALL
++	MOVQ	AX, ret+56(FP)
++	RET
+diff --git a/src/syscall/dirent.go b/src/syscall/dirent.go
+index 00946412..54952d76 100644
+--- a/src/syscall/dirent.go
++++ b/src/syscall/dirent.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || wasip1
++//go:build unix || (js && wasm) || wasip1 || nonos
+ 
+ package syscall
+ 
+diff --git a/src/syscall/env_unix.go b/src/syscall/env_unix.go
+index e1d7e213..fa420e12 100644
+--- a/src/syscall/env_unix.go
++++ b/src/syscall/env_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || plan9 || wasip1
++//go:build unix || (js && wasm) || plan9 || wasip1 || nonos
+ 
+ // Unix environment variables.
+ 
+diff --git a/src/syscall/fs_nonos.go b/src/syscall/fs_nonos.go
+new file mode 100644
+index 00000000..d49235d0
+--- /dev/null
++++ b/src/syscall/fs_nonos.go
+@@ -0,0 +1,1087 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package syscall
++
++// Files on NONOS are a service: vfs_pool, reached over IPC (MkIpcCall).
++// Its protocol is path based. A file is opened by absolute path and
++// answers a handle that reads, writes, seeks and closes; stat, list,
++// mkdir, unlink, rmdir, rename and truncate take a path. The service has
++// no file descriptors, no symlinks, no permissions and no times beyond
++// a modification stamp; those calls answer ENOSYS here.
++//
++// So the descriptors are this package's: a table in the process, the
++// lowest free number first, 0 standard input (MkStdinRead), 1 and 2
++// standard output (MkStdoutWrite, one stream for both). Nothing is
++// inherited across a spawn. The current directory is the package's too,
++// a string that starts at "/" (or where a start header put it) and is
++// joined lexically: vfs_pool sees absolute paths only. The C library
++// and the Rust std layer keep the same three rules.
++
++import (
++	"internal/byteorder"
++	"internal/stringslite"
++	"runtime"
++	"sync"
++	"unsafe"
++)
++
++type Dircookie = uint64
++
++type timestamp = uint64
++
++type Filetype = uint8
++
++const (
++	FILETYPE_UNKNOWN Filetype = iota
++	FILETYPE_BLOCK_DEVICE
++	FILETYPE_CHARACTER_DEVICE
++	FILETYPE_DIRECTORY
++	FILETYPE_REGULAR_FILE
++	FILETYPE_SOCKET_DGRAM
++	FILETYPE_SOCKET_STREAM
++	FILETYPE_SYMBOLIC_LINK
++)
++
++// Dirent is the record ReadDir writes, in the WASI preview 1 layout,
++// which package os parses for this GOOS as it does for wasip1.
++type Dirent struct {
++	// The offset of the next directory entry stored in this directory.
++	Next Dircookie
++	// The serial number of the file referred to by this directory entry.
++	Ino uint64
++	// The length of the name of the directory entry.
++	Namlen uint32
++	// The type of the file referred to by this directory entry.
++	Type Filetype
++	// Name of the directory entry.
++	Name *byte
++}
++
++const direntHeader = 24
++
++func direntIno(buf []byte) (uint64, bool) {
++	return readInt(buf, unsafe.Offsetof(Dirent{}.Ino), unsafe.Sizeof(Dirent{}.Ino))
++}
++
++func direntReclen(buf []byte) (uint64, bool) {
++	namelen, ok := direntNamlen(buf)
++	return direntHeader + namelen, ok
++}
++
++func direntNamlen(buf []byte) (uint64, bool) {
++	return readInt(buf, unsafe.Offsetof(Dirent{}.Namlen), unsafe.Sizeof(Dirent{}.Namlen))
++}
++
++const (
++	LOOKUP_SYMLINK_FOLLOW = 0x00000001
++)
++
++const (
++	FDFLAG_APPEND   = 0x0001
++	FDFLAG_DSYNC    = 0x0002
++	FDFLAG_NONBLOCK = 0x0004
++	FDFLAG_RSYNC    = 0x0008
++	FDFLAG_SYNC     = 0x0010
++)
++
++const (
++	FILESTAT_SET_ATIM     = 0x0001
++	FILESTAT_SET_ATIM_NOW = 0x0002
++	FILESTAT_SET_MTIM     = 0x0004
++	FILESTAT_SET_MTIM_NOW = 0x0008
++)
++
++const ImplementsGetwd = true
++
++type Stat_t struct {
++	Dev      uint64
++	Ino      uint64
++	Filetype uint8
++	Nlink    uint64
++	Size     uint64
++	Atime    uint64
++	Mtime    uint64
++	Ctime    uint64
++
++	Mode int
++
++	// Uid and Gid are always zero on NONOS.
++	Uid uint32
++	Gid uint32
++}
++
++// The vfs_pool protocol, as the Rust std layer speaks it
++// (toolchain/nonos-std/sys/fs/nonos/transport).
++const (
++	vfsMagic     = 0x4E4F5646
++	vfsStatusOff = 20
++	vfsBodyOff   = 24
++
++	vfsOpOpen     = 1
++	vfsOpClose    = 2
++	vfsOpRead     = 3
++	vfsOpWrite    = 4
++	vfsOpStat     = 5
++	vfsOpList     = 6
++	vfsOpMkdir    = 8
++	vfsOpUnlink   = 9
++	vfsOpRename   = 10
++	vfsOpRmdir    = 11
++	vfsOpTruncate = 13
++	vfsOpSeek     = 16
++
++	vfsOCreate = 1
++	vfsOTrunc  = 1 << 1
++	vfsOAppend = 1 << 2
++
++	// The longest path the protocol carries, and the most one read
++	// answers and one write takes.
++	vfsMaxPath  = 255
++	vfsMaxRead  = 65536
++	vfsMaxWrite = 65528
++
++	// How long one file call waits for the service.
++	vfsCallMs = 30000
++
++	// stat flags: bit 0 says directory.
++	vfsStatDir = 1
++)
++
++var (
++	vfsMu   sync.Mutex
++	vfsPort uint32 // 0 until vfs_pool is found
++)
++
++// vfsWaitMs is how long a file call waits for vfs_pool to register, as
++// it may not have yet when a program starts early in boot.
++const vfsWaitMs = 30000
++
++// vfsLookup answers vfs_pool's port, finding it on first use. Only a
++// found port is kept: a service still starting is looked up again.
++func vfsLookup() (uint32, error) {
++	vfsMu.Lock()
++	defer vfsMu.Unlock()
++	if vfsPort != 0 {
++		return vfsPort, nil
++	}
++	name := "vfs_pool"
++	var waited int64
++	for {
++		var port, owner uint32
++		_, _, e := RawSyscall6(sysMSVL, uintptr(unsafe.Pointer(unsafe.StringData(name))), uintptr(len(name)),
++			uintptr(unsafe.Pointer(&port)), uintptr(unsafe.Pointer(&owner)), 0, 0)
++		if e == 0 && port != 0 {
++			vfsPort = port
++			return port, nil
++		}
++		if waited >= vfsWaitMs {
++			return 0, ENXIO
++		}
++		sleepMs(50)
++		waited += 50
++	}
++}
++
++// sleepMs sleeps the calling goroutine's thread for ms milliseconds.
++func sleepMs(ms int64) {
++	var word uint32
++	Syscall(sysMFTW, uintptr(unsafe.Pointer(&word)), 0, uintptr(ms))
++}
++
++// vfs_pool takes a request only from the thread whose pid it names, and
++// keeps each open handle for that thread alone. A Go program moves its
++// goroutines between threads, so every vfs_pool call is made by one
++// thread of the process: a goroutine locked to its own thread, serving
++// the others over a channel. A caller parks on the channel; no other
++// thread waits in the kernel for vfs_pool. (When the service keys
++// handles by thread group, this thread can go.)
++type vfsRequest struct {
++	op       uint16
++	body     []byte
++	replyCap int
++	done     chan vfsReply
++}
++
++type vfsReply struct {
++	rx  []byte
++	err error
++}
++
++var (
++	vfsStart    sync.Once
++	vfsRequests chan *vfsRequest
++)
++
++func vfsServe() {
++	runtime.LockOSThread()
++	self := uint32(Getpid()) // this thread's pid, which vfs_pool checks
++	for r := range vfsRequests {
++		byteorder.LEPutUint32(r.body, self)
++		rx, err := vfsDo(r.op, r.body, r.replyCap)
++		r.done <- vfsReply{rx, err}
++	}
++}
++
++// vfsCall sends one request, made on the vfs thread, and answers the
++// reply's body. Every request body starts with the caller's pid, which
++// the vfs thread fills in.
++func vfsCall(op uint16, body []byte, replyCap int) ([]byte, error) {
++	vfsStart.Do(func() {
++		vfsRequests = make(chan *vfsRequest)
++		go vfsServe()
++	})
++	r := &vfsRequest{op: op, body: body, replyCap: replyCap, done: make(chan vfsReply, 1)}
++	vfsRequests <- r
++	reply := <-r.done
++	return reply.rx, reply.err
++}
++
++func vfsDo(op uint16, body []byte, replyCap int) ([]byte, error) {
++	vfsPort, err := vfsLookup()
++	if err != nil {
++		return nil, err
++	}
++	tx := make([]byte, vfsStatusOff, vfsStatusOff+len(body))
++	byteorder.LEPutUint32(tx[0:], vfsMagic)
++	byteorder.LEPutUint16(tx[4:], 1)
++	byteorder.LEPutUint16(tx[6:], op)
++	byteorder.LEPutUint32(tx[16:], uint32(len(body)))
++	tx = append(tx, body...)
++	rx := make([]byte, vfsBodyOff+replyCap)
++	n, _, e := Syscall6(sysMICL, uintptr(vfsPort), uintptr(unsafe.Pointer(&tx[0])), uintptr(len(tx)),
++		uintptr(unsafe.Pointer(&rx[0])), uintptr(len(rx)), vfsCallMs)
++	runtime.KeepAlive(tx)
++	if e != 0 {
++		return nil, e
++	}
++	if n < vfsBodyOff {
++		return nil, EIO
++	}
++	if status := int32(byteorder.LEUint32(rx[vfsStatusOff:])); status != 0 {
++		if status < 0 && status >= -4095 {
++			return nil, Errno(-status)
++		}
++		return nil, EIO
++	}
++	return rx[vfsBodyOff:n], nil
++}
++
++// pathBody is the {pid, len, path} prefix most requests start with; the
++// vfs thread fills in the pid.
++func pathBody(abs string, extra int) []byte {
++	b := make([]byte, 5, 5+len(abs)+extra)
++	b[4] = byte(len(abs))
++	return append(b, abs...)
++}
++
++func handleBody(h uint32, extra int) []byte {
++	b := make([]byte, 8, 8+extra)
++	byteorder.LEPutUint32(b[4:], h)
++	return b
++}
++
++// The current directory.
++var (
++	cwdMu sync.Mutex
++	cwd   string
++)
++
++func runtime_nonosStartCwd() string
++
++func getcwd() string {
++	cwdMu.Lock()
++	defer cwdMu.Unlock()
++	if cwd == "" {
++		cwd = "/"
++		if c := runtime_nonosStartCwd(); len(c) > 0 && c[0] == '/' {
++			cwd = cleanPath(c)
++		}
++	}
++	return cwd
++}
++
++// absPath makes path absolute against the current directory and cleans
++// it lexically (NONOS has no symlinks, so ".." is lexical).
++func absPath(path string) (string, error) {
++	if path == "" {
++		return "", ENOENT
++	}
++	if path[0] != '/' {
++		path = getcwd() + "/" + path
++	}
++	p := cleanPath(path)
++	if len(p) > vfsMaxPath {
++		return "", ENAMETOOLONG
++	}
++	if stringslite.IndexByte(p, 0) >= 0 {
++		return "", EINVAL
++	}
++	return p, nil
++}
++
++// cleanPath is path.Clean for absolute paths.
++func cleanPath(p string) string {
++	out := make([]byte, 0, len(p))
++	for i := 0; i < len(p); {
++		for i < len(p) && p[i] == '/' {
++			i++
++		}
++		j := i
++		for j < len(p) && p[j] != '/' {
++			j++
++		}
++		elem := p[i:j]
++		i = j
++		switch elem {
++		case "", ".":
++		case "..":
++			k := len(out) - 1
++			for k >= 0 && out[k] != '/' {
++				k--
++			}
++			if k < 0 {
++				k = 0
++			}
++			out = out[:k]
++		default:
++			out = append(out, '/')
++			out = append(out, elem...)
++		}
++	}
++	if len(out) == 0 {
++		return "/"
++	}
++	return string(out)
++}
++
++// The descriptor table.
++type fdKind uint8
++
++const (
++	kindStdin fdKind = iota + 1
++	kindStdout
++	kindFile
++	kindDir
++)
++
++type openFile struct {
++	refs   int
++	kind   fdKind
++	handle uint32 // vfs_pool's handle for a file
++	path   string // absolute; stat and truncate go by path
++	read   bool
++	write  bool
++	flags  uint32 // FDFLAG_*
++
++	mu      sync.Mutex // a directory's listing
++	entries []dirEntry
++	listed  bool
++}
++
++type dirEntry struct {
++	name  string
++	isDir bool
++}
++
++var (
++	fdMu  sync.Mutex
++	fdTab = []*openFile{
++		{refs: 1, kind: kindStdin, read: true},
++		{refs: 1, kind: kindStdout, write: true},
++		{refs: 1, kind: kindStdout, write: true},
++	}
++)
++
++func lookup(fd int) (*openFile, error) {
++	fdMu.Lock()
++	defer fdMu.Unlock()
++	if fd < 0 || fd >= len(fdTab) || fdTab[fd] == nil {
++		return nil, EBADF
++	}
++	return fdTab[fd], nil
++}
++
++// install puts f at the lowest free descriptor.
++func install(f *openFile) int {
++	fdMu.Lock()
++	defer fdMu.Unlock()
++	for i, e := range fdTab {
++		if e == nil {
++			fdTab[i] = f
++			return i
++		}
++	}
++	fdTab = append(fdTab, f)
++	return len(fdTab) - 1
++}
++
++func release(f *openFile) error {
++	f.refs--
++	if f.refs > 0 || f.kind != kindFile {
++		return nil
++	}
++	_, err := vfsCall(vfsOpClose, handleBody(f.handle, 0), 0)
++	return err
++}
++
++func stat(abs string) (size uint64, isDir bool, mtimeMs uint64, err error) {
++	if abs == "/" {
++		// The store holds no entry for its root; the root always is.
++		return 0, true, 0, nil
++	}
++	rx, err := vfsCall(vfsOpStat, pathBody(abs, 0), 24)
++	if err != nil {
++		return 0, false, 0, err
++	}
++	if len(rx) < 12 {
++		return 0, false, 0, EIO
++	}
++	size = byteorder.LEUint64(rx)
++	isDir = byteorder.LEUint32(rx[8:])&vfsStatDir != 0
++	if len(rx) >= 20 {
++		mtimeMs = byteorder.LEUint64(rx[12:])
++	}
++	return size, isDir, mtimeMs, nil
++}
++
++func fillStat(st *Stat_t, size uint64, isDir bool, mtimeMs uint64) {
++	*st = Stat_t{Size: size, Nlink: 1}
++	ns := mtimeMs * 1e6
++	st.Mtime, st.Atime, st.Ctime = ns, ns, ns
++	// The store has no permissions; Go programs expect some bits set.
++	if isDir {
++		st.Filetype = FILETYPE_DIRECTORY
++		st.Mode = 0700
++	} else {
++		st.Filetype = FILETYPE_REGULAR_FILE
++		st.Mode = 0600
++	}
++}
++
++func Open(path string, openmode int, perm uint32) (int, error) {
++	abs, err := absPath(path)
++	if err != nil {
++		return -1, err
++	}
++	acc := openmode & (O_RDONLY | O_WRONLY | O_RDWR)
++	f := &openFile{refs: 1, path: abs, read: acc != O_WRONLY, write: acc != O_RDONLY}
++	if openmode&O_APPEND != 0 {
++		f.flags |= FDFLAG_APPEND
++	}
++	_, isDir, _, serr := stat(abs)
++	switch {
++	case serr == nil && isDir:
++		if f.write || openmode&(O_CREATE|O_TRUNC) != 0 {
++			return -1, EISDIR
++		}
++		f.kind = kindDir
++		return install(f), nil
++	case serr == nil && openmode&(O_CREATE|O_EXCL) == O_CREATE|O_EXCL:
++		// The protocol has no atomic exclusive create; the check
++		// before it is exact unless another process races it.
++		return -1, EEXIST
++	case serr != nil && serr != ENOENT:
++		return -1, serr
++	case serr == ENOENT && openmode&O_CREATE == 0:
++		return -1, ENOENT
++	case openmode&O_DIRECTORY != 0:
++		return -1, ENOTDIR
++	}
++	var flags uint32
++	if openmode&O_CREATE != 0 {
++		flags |= vfsOCreate
++	}
++	if openmode&O_TRUNC != 0 {
++		flags |= vfsOTrunc
++	}
++	if openmode&O_APPEND != 0 {
++		flags |= vfsOAppend
++	}
++	b := pathBody(abs, 4)
++	b = byteorder.LEAppendUint32(b, flags)
++	rx, err := vfsCall(vfsOpOpen, b, 8)
++	if err != nil {
++		return -1, err
++	}
++	if len(rx) < 4 {
++		return -1, EIO
++	}
++	f.kind = kindFile
++	f.handle = byteorder.LEUint32(rx)
++	return install(f), nil
++}
++
++// Openat opens path relative to the directory open at dirFd.
++func Openat(dirFd int, path string, openmode int, perm uint32) (int, error) {
++	if path != "" && path[0] == '/' {
++		return Open(path, openmode, perm)
++	}
++	d, err := lookup(dirFd)
++	if err != nil {
++		return -1, err
++	}
++	if d.kind != kindDir {
++		return -1, ENOTDIR
++	}
++	return Open(d.path+"/"+path, openmode, perm)
++}
++
++func Close(fd int) error {
++	fdMu.Lock()
++	if fd < 0 || fd >= len(fdTab) || fdTab[fd] == nil {
++		fdMu.Unlock()
++		return EBADF
++	}
++	f := fdTab[fd]
++	fdTab[fd] = nil
++	err := release(f)
++	fdMu.Unlock()
++	return err
++}
++
++// CloseOnExec has nothing to do: no descriptor is inherited by a child.
++func CloseOnExec(fd int) {}
++
++func Dup(fd int) (int, error) {
++	f, err := lookup(fd)
++	if err != nil {
++		return -1, err
++	}
++	fdMu.Lock()
++	f.refs++
++	fdMu.Unlock()
++	return install(f), nil
++}
++
++func Dup2(fd, newfd int) error {
++	f, err := lookup(fd)
++	if err != nil {
++		return err
++	}
++	if newfd < 0 {
++		return EBADF
++	}
++	if fd == newfd {
++		return nil
++	}
++	fdMu.Lock()
++	defer fdMu.Unlock()
++	for newfd >= len(fdTab) {
++		fdTab = append(fdTab, nil)
++	}
++	if old := fdTab[newfd]; old != nil {
++		release(old)
++	}
++	f.refs++
++	fdTab[newfd] = f
++	return nil
++}
++
++func Read(fd int, b []byte) (int, error) {
++	f, err := lookup(fd)
++	if err != nil {
++		return 0, err
++	}
++	if !f.read {
++		return 0, EBADF
++	}
++	if len(b) == 0 {
++		return 0, nil
++	}
++	switch f.kind {
++	case kindStdin:
++		return readStdin(f, b)
++	case kindDir:
++		return 0, EISDIR
++	case kindFile:
++		want := len(b)
++		if want > vfsMaxRead {
++			want = vfsMaxRead
++		}
++		body := byteorder.LEAppendUint32(handleBody(f.handle, 4), uint32(want))
++		rx, err := vfsCall(vfsOpRead, body, want)
++		if err != nil {
++			return 0, err
++		}
++		return copy(b, rx), nil
++	}
++	return 0, EBADF
++}
++
++// readStdin reads the process's standard input channel. MkStdinRead
++// does not block: an empty channel answers 0, and the reader yields and
++// asks again (or answers EAGAIN when non-blocking); a negative answer is
++// the end of input.
++func readStdin(f *openFile, b []byte) (int, error) {
++	for {
++		n, _, e := Syscall(sysMSRD, uintptr(unsafe.Pointer(&b[0])), uintptr(len(b)), 0)
++		if e != 0 {
++			return 0, nil
++		}
++		if n > 0 {
++			return int(n), nil
++		}
++		if f.flags&FDFLAG_NONBLOCK != 0 {
++			return 0, EAGAIN
++		}
++		Syscall(sysMYLD, 0, 0, 0)
++	}
++}
++
++// MkStdoutWrite takes at most this many bytes per call.
++const msowMax = 256
++
++func Write(fd int, b []byte) (int, error) {
++	f, err := lookup(fd)
++	if err != nil {
++		return 0, err
++	}
++	if !f.write {
++		return 0, EBADF
++	}
++	switch f.kind {
++	case kindStdout:
++		done := 0
++		for done < len(b) {
++			chunk := len(b) - done
++			if chunk > msowMax {
++				chunk = msowMax
++			}
++			n, _, e := Syscall(sysMSOW, uintptr(unsafe.Pointer(&b[done])), uintptr(chunk), 0)
++			if e != 0 {
++				return done, e
++			}
++			done += int(n)
++		}
++		return done, nil
++	case kindDir:
++		return 0, EISDIR
++	case kindFile:
++		done := 0
++		for done < len(b) || len(b) == 0 {
++			chunk := len(b) - done
++			if chunk > vfsMaxWrite {
++				chunk = vfsMaxWrite
++			}
++			body := append(handleBody(f.handle, chunk), b[done:done+chunk]...)
++			rx, err := vfsCall(vfsOpWrite, body, 8)
++			if err != nil {
++				return done, err
++			}
++			if len(rx) < 4 {
++				return done, EIO
++			}
++			n := int(byteorder.LEUint32(rx))
++			done += n
++			if len(b) == 0 || n < chunk {
++				break
++			}
++		}
++		return done, nil
++	}
++	return 0, EBADF
++}
++
++func seek(f *openFile, offset int64, whence int) (int64, error) {
++	body := handleBody(f.handle, 9)
++	body = append(body, byte(whence))
++	body = byteorder.LEAppendUint64(body, uint64(offset))
++	rx, err := vfsCall(vfsOpSeek, body, 8)
++	if err != nil {
++		return 0, err
++	}
++	if len(rx) < 8 {
++		return 0, EIO
++	}
++	return int64(byteorder.LEUint64(rx)), nil
++}
++
++func Seek(fd int, offset int64, whence int) (int64, error) {
++	f, err := lookup(fd)
++	if err != nil {
++		return 0, err
++	}
++	switch f.kind {
++	case kindFile:
++		if whence < 0 || whence > 2 {
++			return 0, EINVAL
++		}
++		return seek(f, offset, whence)
++	case kindDir:
++		// Rewinding a directory lists it afresh.
++		if offset == 0 && whence == 0 {
++			f.mu.Lock()
++			f.listed, f.entries = false, nil
++			f.mu.Unlock()
++			return 0, nil
++		}
++		return 0, EINVAL
++	}
++	return 0, ESPIPE
++}
++
++// Pread and Pwrite move the file's offset and put it back: the protocol
++// has no positioned read or write. Calls on one descriptor from several
++// goroutines are serialized by package os's FD locking.
++func Pread(fd int, b []byte, offset int64) (int, error) {
++	f, err := lookup(fd)
++	if err != nil {
++		return 0, err
++	}
++	if f.kind != kindFile {
++		return 0, ESPIPE
++	}
++	cur, err := seek(f, 0, 1)
++	if err != nil {
++		return 0, err
++	}
++	if _, err := seek(f, offset, 0); err != nil {
++		return 0, err
++	}
++	n, rerr := Read(fd, b)
++	if _, err := seek(f, cur, 0); err != nil && rerr == nil {
++		rerr = err
++	}
++	return n, rerr
++}
++
++func Pwrite(fd int, b []byte, offset int64) (int, error) {
++	f, err := lookup(fd)
++	if err != nil {
++		return 0, err
++	}
++	if f.kind != kindFile {
++		return 0, ESPIPE
++	}
++	cur, err := seek(f, 0, 1)
++	if err != nil {
++		return 0, err
++	}
++	if _, err := seek(f, offset, 0); err != nil {
++		return 0, err
++	}
++	n, werr := Write(fd, b)
++	if _, err := seek(f, cur, 0); err != nil && werr == nil {
++		werr = err
++	}
++	return n, werr
++}
++
++func Stat(path string, st *Stat_t) error {
++	abs, err := absPath(path)
++	if err != nil {
++		return err
++	}
++	size, isDir, mtime, err := stat(abs)
++	if err != nil {
++		return err
++	}
++	fillStat(st, size, isDir, mtime)
++	return nil
++}
++
++// Lstat is Stat: the store has no symlinks.
++func Lstat(path string, st *Stat_t) error {
++	return Stat(path, st)
++}
++
++func Fstat(fd int, st *Stat_t) error {
++	f, err := lookup(fd)
++	if err != nil {
++		return err
++	}
++	switch f.kind {
++	case kindStdin, kindStdout:
++		*st = Stat_t{Filetype: FILETYPE_CHARACTER_DEVICE, Nlink: 1, Mode: 0600}
++		return nil
++	}
++	// The protocol stats by path; a file renamed while open is missed.
++	return Stat(f.path, st)
++}
++
++func Mkdir(path string, perm uint32) error {
++	abs, err := absPath(path)
++	if err != nil {
++		return err
++	}
++	_, err = vfsCall(vfsOpMkdir, pathBody(abs, 0), 0)
++	return err
++}
++
++func Unlink(path string) error {
++	abs, err := absPath(path)
++	if err != nil {
++		return err
++	}
++	_, err = vfsCall(vfsOpUnlink, pathBody(abs, 0), 0)
++	if err != nil && err != ENOENT {
++		// unlink of a directory is EISDIR, whatever the store answers
++		// (it answers ENOTEMPTY for one with entries).
++		if _, isDir, _, serr := stat(abs); serr == nil && isDir {
++			return EISDIR
++		}
++	}
++	return err
++}
++
++func Rmdir(path string) error {
++	abs, err := absPath(path)
++	if err != nil {
++		return err
++	}
++	_, err = vfsCall(vfsOpRmdir, pathBody(abs, 0), 0)
++	return err
++}
++
++func Rename(from, to string) error {
++	a, err := absPath(from)
++	if err != nil {
++		return err
++	}
++	b, err := absPath(to)
++	if err != nil {
++		return err
++	}
++	body := pathBody(a, 1+len(b))
++	body = append(body, byte(len(b)))
++	body = append(body, b...)
++	_, err = vfsCall(vfsOpRename, body, 0)
++	return err
++}
++
++func Truncate(path string, length int64) error {
++	if length < 0 {
++		return EINVAL
++	}
++	abs, err := absPath(path)
++	if err != nil {
++		return err
++	}
++	body := byteorder.LEAppendUint64(pathBody(abs, 8), uint64(length))
++	_, err = vfsCall(vfsOpTruncate, body, 0)
++	return err
++}
++
++func Ftruncate(fd int, length int64) error {
++	f, err := lookup(fd)
++	if err != nil {
++		return err
++	}
++	if f.kind != kindFile {
++		return EINVAL
++	}
++	if !f.write {
++		return EBADF
++	}
++	return Truncate(f.path, length)
++}
++
++// Fsync has nothing to wait for: vfs_pool answers a write once the
++// store holds it.
++func Fsync(fd int) error {
++	_, err := lookup(fd)
++	return err
++}
++
++func Getwd() (string, error) {
++	return getcwd(), nil
++}
++
++func Chdir(path string) error {
++	abs, err := absPath(path)
++	if err != nil {
++		return err
++	}
++	_, isDir, _, err := stat(abs)
++	if err != nil {
++		return err
++	}
++	if !isDir {
++		return ENOTDIR
++	}
++	getcwd()
++	cwdMu.Lock()
++	cwd = abs
++	cwdMu.Unlock()
++	return nil
++}
++
++func Fchdir(fd int) error {
++	f, err := lookup(fd)
++	if err != nil {
++		return err
++	}
++	if f.kind != kindDir {
++		return ENOTDIR
++	}
++	return Chdir(f.path)
++}
++
++// ReadDir writes the directory open at fd, from entry cookie on, as
++// Dirent records into buf and answers the bytes written. A record that
++// does not fit is written in part, filling buf, which tells the caller
++// to grow it (as WASI's fd_readdir does).
++func ReadDir(fd int, buf []byte, cookie Dircookie) (int, error) {
++	f, err := lookup(fd)
++	if err != nil {
++		return 0, err
++	}
++	if f.kind != kindDir {
++		return 0, ENOTDIR
++	}
++	f.mu.Lock()
++	defer f.mu.Unlock()
++	if !f.listed || cookie == 0 {
++		rx, err := vfsCall(vfsOpList, pathBody(f.path, 0), 65536)
++		if err != nil {
++			return 0, err
++		}
++		f.entries = f.entries[:0]
++		for len(rx) > 0 {
++			n := int(rx[0])
++			if len(rx) < 1+n {
++				break
++			}
++			name := string(rx[1 : 1+n])
++			rx = rx[1+n:]
++			isDir := len(name) > 0 && name[len(name)-1] == '/'
++			for len(name) > 0 && name[len(name)-1] == '/' {
++				name = name[:len(name)-1]
++			}
++			// vfs_pool lists by absolute path, the directory itself
++			// included: keep its direct children, by their own names.
++			if name != "" && name[0] == '/' {
++				prefix := f.path + "/"
++				if f.path == "/" {
++					prefix = "/"
++				}
++				if !stringslite.HasPrefix(name, prefix) {
++					continue
++				}
++				name = name[len(prefix):]
++			}
++			if name == "" || name == "." || name == ".." || stringslite.IndexByte(name, '/') >= 0 {
++				continue
++			}
++			f.entries = append(f.entries, dirEntry{name, isDir})
++		}
++		f.listed = true
++	}
++	w := 0
++	for i := cookie; i < uint64(len(f.entries)); i++ {
++		e := f.entries[i]
++		rec := make([]byte, direntHeader+len(e.name))
++		byteorder.LEPutUint64(rec[0:], i+1)
++		byteorder.LEPutUint64(rec[8:], i+1)
++		byteorder.LEPutUint32(rec[16:], uint32(len(e.name)))
++		if e.isDir {
++			rec[20] = FILETYPE_DIRECTORY
++		} else {
++			rec[20] = FILETYPE_REGULAR_FILE
++		}
++		copy(rec[direntHeader:], e.name)
++		n := copy(buf[w:], rec)
++		w += n
++		if n < len(rec) {
++			break
++		}
++	}
++	return w, nil
++}
++
++// fd_fdstat_get_flags answers a descriptor's FDFLAG_* bits.
++// internal/syscall/unix reads it.
++//
++//go:linkname fd_fdstat_get_flags
++func fd_fdstat_get_flags(fd int) (uint32, error) {
++	f, err := lookup(fd)
++	if err != nil {
++		return 0, err
++	}
++	return f.flags, nil
++}
++
++// fdPath answers the absolute path of the directory open at fd, or the
++// current directory for AT_FDCWD (-2). internal/syscall/unix reads it to
++// resolve the *at calls.
++//
++//go:linkname fdPath
++func fdPath(fd int) (string, error) {
++	if fd == -2 {
++		return getcwd(), nil
++	}
++	f, err := lookup(fd)
++	if err != nil {
++		return "", err
++	}
++	if f.kind != kindDir {
++		return "", ENOTDIR
++	}
++	return f.path, nil
++}
++
++func fd_fdstat_get_type(fd int) (uint8, error) {
++	f, err := lookup(fd)
++	if err != nil {
++		return 0, err
++	}
++	switch f.kind {
++	case kindDir:
++		return FILETYPE_DIRECTORY, nil
++	case kindFile:
++		return FILETYPE_REGULAR_FILE, nil
++	}
++	return FILETYPE_CHARACTER_DEVICE, nil
++}
++
++func SetNonblock(fd int, nonblocking bool) error {
++	f, err := lookup(fd)
++	if err != nil {
++		return err
++	}
++	fdMu.Lock()
++	if nonblocking {
++		f.flags |= FDFLAG_NONBLOCK
++	} else {
++		f.flags &^= FDFLAG_NONBLOCK
++	}
++	fdMu.Unlock()
++	return nil
++}
++
++// crndMax is the most CryptoRandom fills in one call; the kernel refuses
++// a longer request with EINVAL.
++const crndMax = 4096
++
++// RandomGet fills b from the kernel's CryptoRandom, in crndMax pieces.
++func RandomGet(b []byte) error {
++	for len(b) > 0 {
++		k := min(len(b), crndMax)
++		r, _, e := RawSyscall(sysCRND, uintptr(unsafe.Pointer(&b[0])), uintptr(k), 0)
++		if e != 0 {
++			return e
++		}
++		if int(r) != k {
++			return EIO
++		}
++		b = b[k:]
++	}
++	return nil
++}
++
++// What the store does not model: permissions, owners, times, links and
++// pipes.
++func Chmod(path string, mode uint32) error                { return ENOSYS }
++func Fchmod(fd int, mode uint32) error                    { return ENOSYS }
++func Chown(path string, uid, gid int) error               { return ENOSYS }
++func Fchown(fd int, uid, gid int) error                   { return ENOSYS }
++func Lchown(path string, uid, gid int) error              { return ENOSYS }
++func UtimesNano(path string, ts []Timespec) error         { return ENOSYS }
++func Readlink(path string, buf []byte) (n int, err error) { return 0, EINVAL }
++func Link(path, link string) error                        { return ENOSYS }
++func Symlink(path, link string) error                     { return ENOSYS }
++func Pipe(fd []int) error                                 { return ENOSYS }
+diff --git a/src/syscall/os_nonos.go b/src/syscall/os_nonos.go
+new file mode 100644
+index 00000000..99ef64d4
+--- /dev/null
++++ b/src/syscall/os_nonos.go
+@@ -0,0 +1,12 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package syscall
++
++// ProcExit ends the process with code (see runtime.exit on NONOS).
++func ProcExit(code int32) {
++	Exit(int(code))
++}
+diff --git a/src/syscall/syscall_nonos.go b/src/syscall/syscall_nonos.go
+new file mode 100644
+index 00000000..3380e7ec
+--- /dev/null
++++ b/src/syscall/syscall_nonos.go
+@@ -0,0 +1,508 @@
++// Copyright 2023 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package syscall
++
++import (
++	"errors"
++	"internal/byteorder"
++	"internal/oserror"
++	"internal/strconv"
++	"unsafe"
++)
++
++// An Errno is an unsigned number describing an error condition.
++// It implements the error interface. The zero Errno is by convention
++// a non-error, so code to convert from Errno to error should use:
++//
++//	var err = nil
++//	if errno != 0 {
++//		err = errno
++//	}
++type Errno uint32
++
++func (e Errno) Error() string {
++	if 0 <= int(e) && int(e) < len(errorstr) {
++		s := errorstr[e]
++		if s != "" {
++			return s
++		}
++	}
++	return "errno " + strconv.Itoa(int(e))
++}
++
++func (e Errno) Is(target error) bool {
++	switch target {
++	case oserror.ErrPermission:
++		return e == EACCES || e == EPERM
++	case oserror.ErrExist:
++		return e == EEXIST || e == ENOTEMPTY
++	case oserror.ErrNotExist:
++		return e == ENOENT
++	case errors.ErrUnsupported:
++		return e == ENOSYS
++	}
++	return false
++}
++
++func (e Errno) Temporary() bool {
++	return e == EINTR || e == EMFILE || e.Timeout()
++}
++
++func (e Errno) Timeout() bool {
++	return e == EAGAIN || e == ETIMEDOUT
++}
++
++// A Signal is a number describing a process signal.
++// It implements the [os.Signal] interface.
++type Signal uint8
++
++const (
++	SIGNONE Signal = iota
++	SIGHUP
++	SIGINT
++	SIGQUIT
++	SIGILL
++	SIGTRAP
++	SIGABRT
++	SIGBUS
++	SIGFPE
++	SIGKILL
++	SIGUSR1
++	SIGSEGV
++	SIGUSR2
++	SIGPIPE
++	SIGALRM
++	SIGTERM
++	SIGCHLD
++	SIGCONT
++	SIGSTOP
++	SIGTSTP
++	SIGTTIN
++	SIGTTOU
++	SIGURG
++	SIGXCPU
++	SIGXFSZ
++	SIGVTARLM
++	SIGPROF
++	SIGWINCH
++	SIGPOLL
++	SIGPWR
++	SIGSYS
++)
++
++func (s Signal) Signal() {}
++
++func (s Signal) String() string {
++	switch s {
++	case SIGNONE:
++		return "no signal"
++	case SIGHUP:
++		return "hangup"
++	case SIGINT:
++		return "interrupt"
++	case SIGQUIT:
++		return "quit"
++	case SIGILL:
++		return "illegal instruction"
++	case SIGTRAP:
++		return "trace/breakpoint trap"
++	case SIGABRT:
++		return "abort"
++	case SIGBUS:
++		return "bus error"
++	case SIGFPE:
++		return "floating point exception"
++	case SIGKILL:
++		return "killed"
++	case SIGUSR1:
++		return "user defined signal 1"
++	case SIGSEGV:
++		return "segmentation fault"
++	case SIGUSR2:
++		return "user defined signal 2"
++	case SIGPIPE:
++		return "broken pipe"
++	case SIGALRM:
++		return "alarm clock"
++	case SIGTERM:
++		return "terminated"
++	case SIGCHLD:
++		return "child exited"
++	case SIGCONT:
++		return "continued"
++	case SIGSTOP:
++		return "stopped (signal)"
++	case SIGTSTP:
++		return "stopped"
++	case SIGTTIN:
++		return "stopped (tty input)"
++	case SIGTTOU:
++		return "stopped (tty output)"
++	case SIGURG:
++		return "urgent I/O condition"
++	case SIGXCPU:
++		return "CPU time limit exceeded"
++	case SIGXFSZ:
++		return "file size limit exceeded"
++	case SIGVTARLM:
++		return "virtual timer expired"
++	case SIGPROF:
++		return "profiling timer expired"
++	case SIGWINCH:
++		return "window changed"
++	case SIGPOLL:
++		return "I/O possible"
++	case SIGPWR:
++		return "power failure"
++	case SIGSYS:
++		return "bad system call"
++	default:
++		return "signal " + strconv.Itoa(int(s))
++	}
++}
++
++const (
++	Stdin  = 0
++	Stdout = 1
++	Stderr = 2
++)
++
++const (
++	O_RDONLY = 0
++	O_WRONLY = 1
++	O_RDWR   = 2
++
++	O_CREAT     = 0100
++	O_CREATE    = O_CREAT
++	O_TRUNC     = 01000
++	O_APPEND    = 02000
++	O_EXCL      = 0200
++	O_SYNC      = 010000
++	O_DIRECTORY = 020000
++	O_NOFOLLOW  = 0400
++
++	O_CLOEXEC = 0
++)
++
++const (
++	F_DUPFD   = 0
++	F_GETFD   = 1
++	F_SETFD   = 2
++	F_GETFL   = 3
++	F_SETFL   = 4
++	F_GETOWN  = 5
++	F_SETOWN  = 6
++	F_GETLK   = 7
++	F_SETLK   = 8
++	F_SETLKW  = 9
++	F_RGETLK  = 10
++	F_RSETLK  = 11
++	F_CNVT    = 12
++	F_RSETLKW = 13
++
++	F_RDLCK   = 1
++	F_WRLCK   = 2
++	F_UNLCK   = 3
++	F_UNLKSYS = 4
++)
++
++const (
++	S_IFMT        = 0000370000
++	S_IFSHM_SYSV  = 0000300000
++	S_IFSEMA      = 0000270000
++	S_IFCOND      = 0000260000
++	S_IFMUTEX     = 0000250000
++	S_IFSHM       = 0000240000
++	S_IFBOUNDSOCK = 0000230000
++	S_IFSOCKADDR  = 0000220000
++	S_IFDSOCK     = 0000210000
++
++	S_IFSOCK = 0000140000
++	S_IFLNK  = 0000120000
++	S_IFREG  = 0000100000
++	S_IFBLK  = 0000060000
++	S_IFDIR  = 0000040000
++	S_IFCHR  = 0000020000
++	S_IFIFO  = 0000010000
++
++	S_UNSUP = 0000370000
++
++	S_ISUID = 0004000
++	S_ISGID = 0002000
++	S_ISVTX = 0001000
++
++	S_IREAD  = 0400
++	S_IWRITE = 0200
++	S_IEXEC  = 0100
++
++	S_IRWXU = 0700
++	S_IRUSR = 0400
++	S_IWUSR = 0200
++	S_IXUSR = 0100
++
++	S_IRWXG = 070
++	S_IRGRP = 040
++	S_IWGRP = 020
++	S_IXGRP = 010
++
++	S_IRWXO = 07
++	S_IROTH = 04
++	S_IWOTH = 02
++	S_IXOTH = 01
++)
++
++type WaitStatus uint32
++
++func (w WaitStatus) Exited() bool       { return false }
++func (w WaitStatus) ExitStatus() int    { return 0 }
++func (w WaitStatus) Signaled() bool     { return false }
++func (w WaitStatus) Signal() Signal     { return 0 }
++func (w WaitStatus) CoreDump() bool     { return false }
++func (w WaitStatus) Stopped() bool      { return false }
++func (w WaitStatus) Continued() bool    { return false }
++func (w WaitStatus) StopSignal() Signal { return 0 }
++func (w WaitStatus) TrapCause() int     { return 0 }
++
++// Rusage is the resource usage os/exec reports for a finished process.
++// NONOS does not account a process's user and system time separately, so
++// both stay zero.
++type Rusage struct {
++	Utime Timeval
++	Stime Timeval
++}
++
++// ProcAttr holds the attributes os.StartProcess passes for a new process.
++// Process spawn on NONOS is not part of this port yet, so StartProcess
++// returns ENOSYS whatever these hold.
++type ProcAttr struct {
++	Dir   string
++	Env   []string
++	Files []uintptr
++	Sys   *SysProcAttr
++}
++
++type SysProcAttr struct {
++}
++
++func Sysctl(key string) (string, error) {
++	if key == "kern.hostname" {
++		return "nonos", nil
++	}
++	return "", ENOSYS
++}
++
++func Getuid() int {
++	return 1
++}
++
++func Getgid() int {
++	return 1
++}
++
++func Geteuid() int {
++	return 1
++}
++
++func Getegid() int {
++	return 1
++}
++
++func Getgroups() ([]int, error) {
++	return []int{1}, nil
++}
++
++func Sendfile(outfd int, infd int, offset *int64, count int) (written int, err error) {
++	return 0, ENOSYS
++}
++
++func StartProcess(argv0 string, argv []string, attr *ProcAttr) (pid int, handle uintptr, err error) {
++	return 0, 0, ENOSYS
++}
++
++func Wait4(pid int, wstatus *WaitStatus, options int, rusage *Rusage) (wpid int, err error) {
++	return 0, ENOSYS
++}
++
++func Umask(mask int) int {
++	return 0
++}
++
++type Timespec struct {
++	Sec  int64
++	Nsec int64
++}
++
++func (ts *Timespec) timestamp() timestamp {
++	return timestamp(ts.Sec*1e9) + timestamp(ts.Nsec)
++}
++
++func (ts *Timespec) setTimestamp(t timestamp) {
++	ts.Sec = int64(t / 1e9)
++	ts.Nsec = int64(t % 1e9)
++}
++
++type Timeval struct {
++	Sec  int64
++	Usec int64
++}
++
++func (tv *Timeval) timestamp() timestamp {
++	return timestamp(tv.Sec*1e9) + timestamp(tv.Usec*1e3)
++}
++
++func (tv *Timeval) setTimestamp(t timestamp) {
++	tv.Sec = int64(t / 1e9)
++	tv.Usec = int64((t % 1e9) / 1e3)
++}
++
++func setTimespec(sec, nsec int64) Timespec {
++	return Timespec{Sec: sec, Nsec: nsec}
++}
++
++func setTimeval(sec, usec int64) Timeval {
++	return Timeval{Sec: sec, Usec: usec}
++}
++
++type clockid = uint32
++
++const (
++	clockRealtime clockid = iota
++	clockMonotonic
++	clockProcessCPUTimeID
++	clockThreadCPUTimeID
++)
++
++type Rlimit struct {
++	Cur uint64
++	Max uint64
++}
++
++const (
++	RLIMIT_NOFILE = iota
++)
++
++func Getrlimit(which int, lim *Rlimit) error {
++	return ENOSYS
++}
++
++// rawSyscall6 enters the kernel with a nonos-sys-v1 call: the number
++// in AX, the arguments in DI, SI, DX, R10, R8, R9. The answer is a value
++// or a negative errno.
++func rawSyscall6(trap, a1, a2, a3, a4, a5, a6 uintptr) int64
++
++//go:linkname runtime_entersyscall runtime.entersyscall
++func runtime_entersyscall()
++
++//go:linkname runtime_exitsyscall runtime.exitsyscall
++func runtime_exitsyscall()
++
++func split(r int64) (uintptr, Errno) {
++	if r < 0 && r >= -4095 {
++		return 0, Errno(-r)
++	}
++	return uintptr(r), 0
++}
++
++// Syscall6 makes a call that may block, so the runtime hands the
++// thread's P to another thread meanwhile.
++func Syscall6(trap, a1, a2, a3, a4, a5, a6 uintptr) (r1, r2 uintptr, err Errno) {
++	runtime_entersyscall()
++	r := rawSyscall6(trap, a1, a2, a3, a4, a5, a6)
++	runtime_exitsyscall()
++	r1, err = split(r)
++	return r1, 0, err
++}
++
++func Syscall(trap, a1, a2, a3 uintptr) (r1, r2 uintptr, err Errno) {
++	return Syscall6(trap, a1, a2, a3, 0, 0, 0)
++}
++
++func RawSyscall6(trap, a1, a2, a3, a4, a5, a6 uintptr) (r1, r2 uintptr, err Errno) {
++	r1, err = split(rawSyscall6(trap, a1, a2, a3, a4, a5, a6))
++	return r1, 0, err
++}
++
++func RawSyscall(trap, a1, a2, a3 uintptr) (r1, r2 uintptr, err Errno) {
++	return RawSyscall6(trap, a1, a2, a3, 0, 0, 0)
++}
++
++// System call numbers, from abi/syscalls.toml: four ASCII bytes read
++// little-endian.
++const (
++	sysMGPD = 0x4450474D // MkGetPid()
++	sysMKIL = 0x4C494B4D // MkKill(pid, sig)
++	sysCRND = 0x444E5243 // CryptoRandom(buf, len)
++	sysMSOW = 0x574F534D // MkStdoutWrite(ptr, len)
++	sysMSRD = 0x4452534D // MkStdinRead(ptr, len)
++	sysMYLD = 0x444C594D // MkYield()
++	sysMSVL = 0x4C56534D // MkServiceLookup(name, len, port_out, pid_out)
++	sysMICL = 0x4C43494D // MkIpcCall(port, req, len, rsp, cap, timeout_ms)
++	sysMEXT = 0x5458454D // MkExit(code)
++	sysMPST = 0x5453504D // MkProcStat(buf, max_entries)
++	sysMFTW = 0x5754464D // MkFutexWait(vaddr, expected, timeout_ms)
++)
++
++// F_DUPFD_CLOEXEC is zero: NONOS has no fcntl, and no descriptor is
++// inherited by a child, so Dup is already close-on-exec.
++const F_DUPFD_CLOEXEC = 0
++
++func Getpid() int {
++	r, _, _ := RawSyscall(sysMGPD, 0, 0, 0)
++	return int(r)
++}
++
++// Getppid answers the parent pid the process table records for this
++// process (MkProcStat), or 0 when it records none.
++func Getppid() int {
++	const header, entry, ppidAt = 184, 136, 64
++	n, _, e := RawSyscall(sysMPST, 0, 0, 0)
++	if e != 0 || n == 0 {
++		return 0
++	}
++	n += 8
++	buf := make([]byte, header+int(n)*entry)
++	got, _, e := RawSyscall(sysMPST, uintptr(unsafe.Pointer(&buf[0])), n, 0)
++	if e != 0 {
++		return 0
++	}
++	self := uint32(Getpid())
++	for i := 0; i < int(got); i++ {
++		p := buf[header+i*entry:]
++		if byteorder.LEUint32(p) == self {
++			return int(byteorder.LEUint32(p[ppidAt:]))
++		}
++	}
++	return 0
++}
++
++// now is the runtime's wall clock (runtime.syscall_now).
++func now() (sec int64, nsec int32)
++
++func Gettimeofday(tv *Timeval) error {
++	sec, nsec := now()
++	tv.Sec = sec
++	tv.Usec = int64(nsec / 1e3)
++	return nil
++}
++
++// Kill sends signum to pid with MkKill, which takes SIGINT, SIGTERM and
++// SIGKILL and ends its target at once: NONOS delivers no signal to a
++// handler. A process may end its own children; any other pid needs the
++// ProcessControl capability.
++func Kill(pid int, signum Signal) error {
++	if pid <= 0 {
++		return EINVAL
++	}
++	if pid == Getpid() {
++		ProcExit(128 + int32(signum))
++	}
++	_, _, e := RawSyscall(sysMKIL, uintptr(pid), uintptr(signum), 0)
++	if e != 0 {
++		return e
++	}
++	return nil
++}
+diff --git a/src/syscall/tables_nonos.go b/src/syscall/tables_nonos.go
+new file mode 100644
+index 00000000..506da18c
+--- /dev/null
++++ b/src/syscall/tables_nonos.go
+@@ -0,0 +1,315 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++package syscall
++
++// NONOS numbers its errors as Linux does (abi/syscalls.toml [errors]),
++// and so do the services behind its IPC; the C library and the Rust std
++// layer share this table.
++
++// Errors
++const (
++	E2BIG           = Errno(0x7)
++	EACCES          = Errno(0xd)
++	EADDRINUSE      = Errno(0x62)
++	EADDRNOTAVAIL   = Errno(0x63)
++	EADV            = Errno(0x44)
++	EAFNOSUPPORT    = Errno(0x61)
++	EAGAIN          = Errno(0xb)
++	EALREADY        = Errno(0x72)
++	EBADE           = Errno(0x34)
++	EBADF           = Errno(0x9)
++	EBADFD          = Errno(0x4d)
++	EBADMSG         = Errno(0x4a)
++	EBADR           = Errno(0x35)
++	EBADRQC         = Errno(0x38)
++	EBADSLT         = Errno(0x39)
++	EBFONT          = Errno(0x3b)
++	EBUSY           = Errno(0x10)
++	ECANCELED       = Errno(0x7d)
++	ECHILD          = Errno(0xa)
++	ECHRNG          = Errno(0x2c)
++	ECOMM           = Errno(0x46)
++	ECONNABORTED    = Errno(0x67)
++	ECONNREFUSED    = Errno(0x6f)
++	ECONNRESET      = Errno(0x68)
++	EDEADLK         = Errno(0x23)
++	EDEADLOCK       = Errno(0x23)
++	EDESTADDRREQ    = Errno(0x59)
++	EDOM            = Errno(0x21)
++	EDOTDOT         = Errno(0x49)
++	EDQUOT          = Errno(0x7a)
++	EEXIST          = Errno(0x11)
++	EFAULT          = Errno(0xe)
++	EFBIG           = Errno(0x1b)
++	EHOSTDOWN       = Errno(0x70)
++	EHOSTUNREACH    = Errno(0x71)
++	EIDRM           = Errno(0x2b)
++	EILSEQ          = Errno(0x54)
++	EINPROGRESS     = Errno(0x73)
++	EINTR           = Errno(0x4)
++	EINVAL          = Errno(0x16)
++	EIO             = Errno(0x5)
++	EISCONN         = Errno(0x6a)
++	EISDIR          = Errno(0x15)
++	EISNAM          = Errno(0x78)
++	EKEYEXPIRED     = Errno(0x7f)
++	EKEYREJECTED    = Errno(0x81)
++	EKEYREVOKED     = Errno(0x80)
++	EL2HLT          = Errno(0x33)
++	EL2NSYNC        = Errno(0x2d)
++	EL3HLT          = Errno(0x2e)
++	EL3RST          = Errno(0x2f)
++	ELIBACC         = Errno(0x4f)
++	ELIBBAD         = Errno(0x50)
++	ELIBEXEC        = Errno(0x53)
++	ELIBMAX         = Errno(0x52)
++	ELIBSCN         = Errno(0x51)
++	ELNRNG          = Errno(0x30)
++	ELOOP           = Errno(0x28)
++	EMEDIUMTYPE     = Errno(0x7c)
++	EMFILE          = Errno(0x18)
++	EMLINK          = Errno(0x1f)
++	EMSGSIZE        = Errno(0x5a)
++	EMULTIHOP       = Errno(0x48)
++	ENAMETOOLONG    = Errno(0x24)
++	ENAVAIL         = Errno(0x77)
++	ENETDOWN        = Errno(0x64)
++	ENETRESET       = Errno(0x66)
++	ENETUNREACH     = Errno(0x65)
++	ENFILE          = Errno(0x17)
++	ENOANO          = Errno(0x37)
++	ENOBUFS         = Errno(0x69)
++	ENOCSI          = Errno(0x32)
++	ENODATA         = Errno(0x3d)
++	ENODEV          = Errno(0x13)
++	ENOENT          = Errno(0x2)
++	ENOEXEC         = Errno(0x8)
++	ENOKEY          = Errno(0x7e)
++	ENOLCK          = Errno(0x25)
++	ENOLINK         = Errno(0x43)
++	ENOMEDIUM       = Errno(0x7b)
++	ENOMEM          = Errno(0xc)
++	ENOMSG          = Errno(0x2a)
++	ENONET          = Errno(0x40)
++	ENOPKG          = Errno(0x41)
++	ENOPROTOOPT     = Errno(0x5c)
++	ENOSPC          = Errno(0x1c)
++	ENOSR           = Errno(0x3f)
++	ENOSTR          = Errno(0x3c)
++	ENOSYS          = Errno(0x26)
++	ENOTBLK         = Errno(0xf)
++	ENOTCONN        = Errno(0x6b)
++	ENOTDIR         = Errno(0x14)
++	ENOTEMPTY       = Errno(0x27)
++	ENOTNAM         = Errno(0x76)
++	ENOTRECOVERABLE = Errno(0x83)
++	ENOTSOCK        = Errno(0x58)
++	ENOTSUP         = Errno(0x5f)
++	ENOTTY          = Errno(0x19)
++	ENOTUNIQ        = Errno(0x4c)
++	ENXIO           = Errno(0x6)
++	EOPNOTSUPP      = Errno(0x5f)
++	EOVERFLOW       = Errno(0x4b)
++	EOWNERDEAD      = Errno(0x82)
++	EPERM           = Errno(0x1)
++	EPFNOSUPPORT    = Errno(0x60)
++	EPIPE           = Errno(0x20)
++	EPROTO          = Errno(0x47)
++	EPROTONOSUPPORT = Errno(0x5d)
++	EPROTOTYPE      = Errno(0x5b)
++	ERANGE          = Errno(0x22)
++	EREMCHG         = Errno(0x4e)
++	EREMOTE         = Errno(0x42)
++	EREMOTEIO       = Errno(0x79)
++	ERESTART        = Errno(0x55)
++	ERFKILL         = Errno(0x84)
++	EROFS           = Errno(0x1e)
++	ESHUTDOWN       = Errno(0x6c)
++	ESOCKTNOSUPPORT = Errno(0x5e)
++	ESPIPE          = Errno(0x1d)
++	ESRCH           = Errno(0x3)
++	ESRMNT          = Errno(0x45)
++	ESTALE          = Errno(0x74)
++	ESTRPIPE        = Errno(0x56)
++	ETIME           = Errno(0x3e)
++	ETIMEDOUT       = Errno(0x6e)
++	ETOOMANYREFS    = Errno(0x6d)
++	ETXTBSY         = Errno(0x1a)
++	EUCLEAN         = Errno(0x75)
++	EUNATCH         = Errno(0x31)
++	EUSERS          = Errno(0x57)
++	EWOULDBLOCK     = Errno(0xb)
++	EXDEV           = Errno(0x12)
++	EXFULL          = Errno(0x36)
++)
++
++// Error table
++var errorstr = [...]string{
++	1:   "operation not permitted",
++	2:   "no such file or directory",
++	3:   "no such process",
++	4:   "interrupted system call",
++	5:   "input/output error",
++	6:   "no such device or address",
++	7:   "argument list too long",
++	8:   "exec format error",
++	9:   "bad file descriptor",
++	10:  "no child processes",
++	11:  "resource temporarily unavailable",
++	12:  "cannot allocate memory",
++	13:  "permission denied",
++	14:  "bad address",
++	15:  "block device required",
++	16:  "device or resource busy",
++	17:  "file exists",
++	18:  "invalid cross-device link",
++	19:  "no such device",
++	20:  "not a directory",
++	21:  "is a directory",
++	22:  "invalid argument",
++	23:  "too many open files in system",
++	24:  "too many open files",
++	25:  "inappropriate ioctl for device",
++	26:  "text file busy",
++	27:  "file too large",
++	28:  "no space left on device",
++	29:  "illegal seek",
++	30:  "read-only file system",
++	31:  "too many links",
++	32:  "broken pipe",
++	33:  "numerical argument out of domain",
++	34:  "numerical result out of range",
++	35:  "resource deadlock avoided",
++	36:  "file name too long",
++	37:  "no locks available",
++	38:  "function not implemented",
++	39:  "directory not empty",
++	40:  "too many levels of symbolic links",
++	42:  "no message of desired type",
++	43:  "identifier removed",
++	44:  "channel number out of range",
++	45:  "level 2 not synchronized",
++	46:  "level 3 halted",
++	47:  "level 3 reset",
++	48:  "link number out of range",
++	49:  "protocol driver not attached",
++	50:  "no CSI structure available",
++	51:  "level 2 halted",
++	52:  "invalid exchange",
++	53:  "invalid request descriptor",
++	54:  "exchange full",
++	55:  "no anode",
++	56:  "invalid request code",
++	57:  "invalid slot",
++	59:  "bad font file format",
++	60:  "device not a stream",
++	61:  "no data available",
++	62:  "timer expired",
++	63:  "out of streams resources",
++	64:  "machine is not on the network",
++	65:  "package not installed",
++	66:  "object is remote",
++	67:  "link has been severed",
++	68:  "advertise error",
++	69:  "srmount error",
++	70:  "communication error on send",
++	71:  "protocol error",
++	72:  "multihop attempted",
++	73:  "RFS specific error",
++	74:  "bad message",
++	75:  "value too large for defined data type",
++	76:  "name not unique on network",
++	77:  "file descriptor in bad state",
++	78:  "remote address changed",
++	79:  "can not access a needed shared library",
++	80:  "accessing a corrupted shared library",
++	81:  ".lib section in a.out corrupted",
++	82:  "attempting to link in too many shared libraries",
++	83:  "cannot exec a shared library directly",
++	84:  "invalid or incomplete multibyte or wide character",
++	85:  "interrupted system call should be restarted",
++	86:  "streams pipe error",
++	87:  "too many users",
++	88:  "socket operation on non-socket",
++	89:  "destination address required",
++	90:  "message too long",
++	91:  "protocol wrong type for socket",
++	92:  "protocol not available",
++	93:  "protocol not supported",
++	94:  "socket type not supported",
++	95:  "operation not supported",
++	96:  "protocol family not supported",
++	97:  "address family not supported by protocol",
++	98:  "address already in use",
++	99:  "cannot assign requested address",
++	100: "network is down",
++	101: "network is unreachable",
++	102: "network dropped connection on reset",
++	103: "software caused connection abort",
++	104: "connection reset by peer",
++	105: "no buffer space available",
++	106: "transport endpoint is already connected",
++	107: "transport endpoint is not connected",
++	108: "cannot send after transport endpoint shutdown",
++	109: "too many references: cannot splice",
++	110: "connection timed out",
++	111: "connection refused",
++	112: "host is down",
++	113: "no route to host",
++	114: "operation already in progress",
++	115: "operation now in progress",
++	116: "stale file handle",
++	117: "structure needs cleaning",
++	118: "not a XENIX named type file",
++	119: "no XENIX semaphores available",
++	120: "is a named type file",
++	121: "remote I/O error",
++	122: "disk quota exceeded",
++	123: "no medium found",
++	124: "wrong medium type",
++	125: "operation canceled",
++	126: "required key not available",
++	127: "key has expired",
++	128: "key has been revoked",
++	129: "key was rejected by service",
++	130: "owner died",
++	131: "state not recoverable",
++	132: "operation not possible due to RF-kill",
++}
++
++// Do the interface allocations only once for common
++// Errno values.
++var (
++	errEAGAIN error = EAGAIN
++	errEINVAL error = EINVAL
++	errENOENT error = ENOENT
++)
++
++// errnoErr returns common boxed Errno values, to prevent
++// allocations at runtime.
++//
++// We set both noinline and nosplit to reduce code size, this function has many
++// call sites in the syscall package, inlining it causes a significant increase
++// of the compiled code; the function call ultimately does not make a difference
++// in the performance of syscall functions since the time is dominated by calls
++// to the imports and path resolution.
++//
++//go:noinline
++//go:nosplit
++func errnoErr(e Errno) error {
++	switch e {
++	case 0:
++		return nil
++	case EAGAIN:
++		return errEAGAIN
++	case EINVAL:
++		return errEINVAL
++	case ENOENT:
++		return errENOENT
++	}
++	return e
++}
+diff --git a/src/syscall/timestruct.go b/src/syscall/timestruct.go
+index b1d03ef2..7fdd94d7 100644
+--- a/src/syscall/timestruct.go
++++ b/src/syscall/timestruct.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || wasip1
++//go:build unix || (js && wasm) || wasip1 || nonos
+ 
+ package syscall
+ 
+diff --git a/src/testing/run_example.go b/src/testing/run_example.go
+index b2c5c3d1..bae795ad 100644
+--- a/src/testing/run_example.go
++++ b/src/testing/run_example.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build !js && !wasip1
++//go:build !js && !wasip1 && !nonos
+ 
+ // TODO(@musiol, @odeke-em): re-unify this entire file back into
+ // example.go when js/wasm gets an os.Pipe implementation
+diff --git a/src/testing/run_example_nonos.go b/src/testing/run_example_nonos.go
+new file mode 100644
+index 00000000..50dfe55a
+--- /dev/null
++++ b/src/testing/run_example_nonos.go
+@@ -0,0 +1,73 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package testing
++
++import (
++	"fmt"
++	"io"
++	"os"
++	"strings"
++	"time"
++)
++
++// runExample captures an example's output through a temporary file, since
++// NONOS has no pipes.
++func runExample(eg InternalExample) (ok bool) {
++	if chatty.on {
++		fmt.Printf("%s=== RUN   %s\n", chatty.prefix(), eg.Name)
++	}
++
++	// Capture stdout in a temporary file.
++	stdout := os.Stdout
++	f := createTempFile(eg.Name)
++	os.Stdout = f
++	finished := false
++	start := time.Now()
++
++	// Clean up in a deferred call so we can recover if the example panics.
++	defer func() {
++		timeSpent := time.Since(start)
++
++		// Restore stdout, get output and remove temporary file.
++		os.Stdout = stdout
++		var buf strings.Builder
++		_, seekErr := f.Seek(0, io.SeekStart)
++		_, readErr := io.Copy(&buf, f)
++		out := buf.String()
++		f.Close()
++		os.Remove(f.Name())
++		if seekErr != nil {
++			fmt.Fprintf(os.Stderr, "testing: seek temp file: %v\n", seekErr)
++			os.Exit(1)
++		}
++		if readErr != nil {
++			fmt.Fprintf(os.Stderr, "testing: read temp file: %v\n", readErr)
++			os.Exit(1)
++		}
++
++		err := recover()
++		ok = eg.processRunResult(out, timeSpent, finished, err)
++	}()
++
++	// Run example.
++	eg.F()
++	finished = true
++	return
++}
++
++func createTempFile(exampleName string) *os.File {
++	for i := 0; ; i++ {
++		name := fmt.Sprintf("%s/go-example-stdout-%s-%d.txt", os.TempDir(), exampleName, i)
++		f, err := os.OpenFile(name, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0600)
++		if err != nil {
++			if os.IsExist(err) {
++				continue
++			}
++			fmt.Fprintf(os.Stderr, "testing: open temp file: %v\n", err)
++			os.Exit(1)
++		}
++		return f
++	}
++}
+diff --git a/src/time/sys_unix.go b/src/time/sys_unix.go
+index 63634ace..77497890 100644
+--- a/src/time/sys_unix.go
++++ b/src/time/sys_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || wasip1
++//go:build unix || (js && wasm) || wasip1 || nonos
+ 
+ package time
+ 
+diff --git a/src/time/zoneinfo_nonos.go b/src/time/zoneinfo_nonos.go
+new file mode 100644
+index 00000000..f5d64729
+--- /dev/null
++++ b/src/time/zoneinfo_nonos.go
+@@ -0,0 +1,13 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package time
++
++// NONOS keeps no zoneinfo database and no local zone setting, so Local is
++// UTC unless the program loads a zone itself.
++var platformZoneSources = []string{}
++
++func initLocal() {
++	localLoc.name = "Local"
++}
