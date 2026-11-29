@@ -9,6 +9,9 @@
 QEMU := qemu-system-x86_64
 OVMF ?=
 OVMF_VARS ?=
+# The aarch64 build of the same edk2, for the arm64 boot lanes.
+AAVMF ?=
+AAVMF_VARS ?=
 
 QEMU_MEM := 2G
 QEMU_CPU := max
