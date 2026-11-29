@@ -44,7 +44,6 @@ mod rows;
 mod scroll_paint;
 mod select_list;
 mod shadow;
-mod short_notice;
 mod tinted;
 
 pub(crate) use band::band_rows;
