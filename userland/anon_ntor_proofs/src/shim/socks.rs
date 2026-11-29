@@ -18,6 +18,10 @@
 //! files that reach the manager are left out; the conversation is driven
 //! against a tunnel the tests play.
 
+#[path = "../../../capsule_net_anon/src/server/socks/auth.rs"]
+mod auth;
+#[path = "../../../capsule_net_anon/src/server/socks/auth_wire.rs"]
+mod auth_wire;
 #[path = "../../../capsule_net_anon/src/server/socks/conv.rs"]
 pub mod conv;
 #[path = "../../../capsule_net_anon/src/server/socks/frame.rs"]
@@ -29,7 +33,7 @@ mod kept;
 #[path = "../../../capsule_net_anon/src/server/socks/relay.rs"]
 mod relay;
 #[path = "../../../capsule_net_anon/src/server/socks/rep.rs"]
-mod rep;
+pub mod rep;
 #[path = "../../../capsule_net_anon/src/server/socks/reply.rs"]
 mod reply;
 #[path = "../../../capsule_net_anon/src/server/socks/request.rs"]

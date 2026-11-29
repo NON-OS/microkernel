@@ -14,10 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
-//! Onion-service proof of work. The puzzle itself is held to the fork's own
+//! Onion-service proof of work. The puzzle itself is held to Tor's own
 //! solve loop (equix_proofs/vectors/equix.expect, made by equix_gen.c from
-//! the fork's src/ext/equix and hs_pow.c), the extension field to
+//! Tor's src/ext/equix and hs_pow.c), the extension field to
 //! test_hs_pow.c's encoded vectors, the INTRODUCE1 cell to
 //! hs_ntor_vector.py, and the descriptor line to onion_descriptor.py, which
 //! writes it as hs_descriptor.c does.
@@ -25,11 +24,12 @@
 use alloc::vec::Vec;
 
 use crate::hex;
-use crate::onion::cache::{CacheKey, DescCache};
 use crate::onion::cells::introduce1;
-use crate::onion::desc::{decode, IntroPoint};
+use crate::onion::desc::decode;
 use crate::onion::hs_ntor::intro_keys;
-use crate::onion::pow::{effort, extension, params, PowParams, PowSolution, Puzzle, CLIENT_MAX_EFFORT, EXTENSION_BYTES};
+use crate::onion::pow::{
+    effort, extension, params, PowParams, PowSolution, Puzzle, CLIENT_MAX_EFFORT,
+};
 
 const GEN: &str = include_str!("../../../equix_proofs/vectors/equix.expect");
 const HS: &str = include_str!("../../vectors/hs_ntor_vector.expect");
@@ -47,7 +47,10 @@ fn arr<const N: usize>(text: &str) -> [u8; N] {
 fn a_descriptor_under_load_carries_its_puzzle() {
     let blinded = arr("03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8");
     let desc = decode(DESC_POW, &blinded, &[0x55; 32], NOW, |_| None).expect("decodes");
-    assert_eq!(desc.pow, Some(PowParams { seed: [0xAA; 32], suggested_effort: 250, expires: POW_EXPIRES }));
+    assert_eq!(
+        desc.pow,
+        Some(PowParams { seed: [0xAA; 32], suggested_effort: 250, expires: POW_EXPIRES })
+    );
     assert_eq!(desc.intro_points.len(), 1);
     let plain = decode(DESC, &blinded, &[0x55; 32], NOW, |_| None).expect("decodes");
     assert_eq!(plain.pow, None);
@@ -70,7 +73,8 @@ fn the_line_reads_as_hs_descriptor_c_writes_it() {
     assert_eq!(p.suggested_effort, u32::MAX);
     assert_eq!(p.expires, POW_EXPIRES);
     // Unpadded base64 is the same seed.
-    let line = alloc::format!("pow-params v1 {} 0 2026-10-03T12:00:00\n", SEED_B64.trim_end_matches('='));
+    let line =
+        alloc::format!("pow-params v1 {} 0 2026-10-03T12:00:00\n", SEED_B64.trim_end_matches('='));
     assert_eq!(params(&inner(&line)).unwrap().unwrap().seed, [0xAA; 32]);
 }
 
@@ -103,18 +107,41 @@ fn a_malformed_v1_line_refuses_the_descriptor() {
     }
 }
 
+/*
+ * Tor 0.4.9's decode_pow_params (hs_descriptor.c, tor-0.4.9.17): any number of
+ * lines, other types skipped, a second v1 refused. A v2 offered beside v1 is
+ * how a service would roll out a new puzzle, and it must stay reachable.
+ */
 #[test]
-fn a_second_line_refuses_the_descriptor() {
+fn a_second_v1_line_refuses_the_descriptor() {
     let line = alloc::format!("pow-params v1 {SEED_B64} 10 2026-10-03T12:00:00\n");
     assert!(params(&inner(&alloc::format!("{line}{line}"))).is_err());
-    let other = alloc::format!("pow-params v2 {SEED_B64} 10 2026-10-03T12:00:00\n");
-    assert!(params(&inner(&alloc::format!("{other}{line}"))).is_err());
+}
+
+#[test]
+fn another_kind_beside_v1_is_skipped_in_either_order() {
+    let line = alloc::format!("pow-params v1 {SEED_B64} 10 2026-10-03T12:00:00\n");
+    let other = "pow-params v2 opaque fields of a newer puzzle\n";
+    for text in [alloc::format!("{other}{line}"), alloc::format!("{line}{other}")] {
+        let p = params(&inner(&text)).expect("accepted").expect("v1 read");
+        assert_eq!(p.suggested_effort, 10);
+    }
+    let two_others = alloc::format!("{other}pow-params v3\n");
+    assert_eq!(params(&inner(&two_others)), Ok(None));
+}
+
+#[test]
+fn a_line_with_no_type_refuses_the_descriptor() {
+    assert!(params(&inner("pow-params\n")).is_err());
+    assert!(params(&inner("pow-params \n")).is_err());
 }
 
 #[test]
 fn a_line_inside_an_introduction_point_is_not_the_services() {
     let mut text = inner("");
-    text.extend_from_slice(alloc::format!("pow-params v1 {SEED_B64} 10 2026-10-03T12:00:00\n").as_bytes());
+    text.extend_from_slice(
+        alloc::format!("pow-params v1 {SEED_B64} 10 2026-10-03T12:00:00\n").as_bytes(),
+    );
     assert_eq!(params(&text), Ok(None));
 }
 
@@ -140,41 +167,6 @@ fn effort_follows_hs_client_c() {
     }
 }
 
-#[test]
-fn the_extension_matches_test_hs_pow_c() {
-    // (nonce, effort, seed head, solution, encoded_hex), the last laid out
-    // piece by piece as test_hs_pow.c writes it.
-    for (nonce, effort, head, sol, encoded) in [
-        (
-            "55555555555555555555555555555555",
-            0,
-            "aaaaaaaa",
-            "4312f87ceab844c78e1c793a913812d7",
-            concat!("01", "55555555555555555555555555555555", "00000000", "aaaaaaaa", "4312f87ceab844c78e1c793a913812d7"),
-        ),
-        (
-            "59217255555555555555555555555555",
-            1000000,
-            "aaaaaaaa",
-            "0f3db97b9cac20c1771680a1a34848d3",
-            concat!("01", "59217255555555555555555555555555", "000f4240", "aaaaaaaa", "0f3db97b9cac20c1771680a1a34848d3"),
-        ),
-        (
-            "2eff9fdbc34326d9d2f18ed277469c63",
-            100000,
-            "86fb0acf",
-            "400cb091139f86b352119f6e131802d6",
-            concat!("01", "2eff9fdbc34326d9d2f18ed277469c63", "000186a0", "86fb0acf", "400cb091139f86b352119f6e131802d6"),
-        ),
-    ] {
-        let s = PowSolution { nonce: arr(nonce), effort, seed_head: arr(head), solution: arr(sol) };
-        let field = extension(&s);
-        assert_eq!(field[0], 0x02, "TRUNNEL_EXT_TYPE_POW");
-        assert_eq!(usize::from(field[1]), EXTENSION_BYTES - 2);
-        assert_eq!(field[2..].to_vec(), hex(encoded));
-    }
-}
-
 fn hs(name: &str) -> Vec<u8> {
     let line = HS.lines().find(|l| l.split(' ').next() == Some(name)).expect(name);
     hex(line.split(' ').nth(1).unwrap())
@@ -184,7 +176,13 @@ fn hs(name: &str) -> Vec<u8> {
 fn introduce1_with_a_solution_matches_the_reference_byte_for_byte() {
     let auth = [0x41; 32];
     let x: [u8; 32] = hs("X").try_into().unwrap();
-    let keys = intro_keys(&hs("dh_bx").try_into().unwrap(), &auth, &x, &hs("B").try_into().unwrap(), &[0x42; 32]);
+    let keys = intro_keys(
+        &hs("dh_bx").try_into().unwrap(),
+        &auth,
+        &x,
+        &hs("B").try_into().unwrap(),
+        &[0x42; 32],
+    );
     let mut specs = alloc::vec![2u8, 0, 6, 10, 0, 0, 1, 0x23, 0x29, 2, 20];
     specs.extend_from_slice(&[0x53; 20]);
     let s = PowSolution {
@@ -193,7 +191,9 @@ fn introduce1_with_a_solution_matches_the_reference_byte_for_byte() {
         seed_head: [0xAA; 4],
         solution: arr("0f3db97b9cac20c1771680a1a34848d3"),
     };
-    let cell = introduce1(&auth, &x, &keys, &[0x51; 20], (&[0x52; 32], &specs), Some(&extension(&s))).expect("fits");
+    let cell =
+        introduce1(&auth, &x, &keys, &[0x51; 20], (&[0x52; 32], &specs), Some(&extension(&s)))
+            .expect("fits");
     assert_eq!(cell, hs("introduce1_pow"));
     // The solution rides inside the padding's room: the cell is no longer.
     assert_eq!(cell.len(), hs("introduce1").len());
@@ -290,20 +290,7 @@ fn a_challenge_without_a_program_is_skipped_like_an_unlucky_nonce() {
     assert_ne!(s.nonce, nonce, "the refused nonce is never submitted");
 }
 
-fn point() -> IntroPoint {
-    let blinded = arr("03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8");
-    decode(DESC, &blinded, &[0x55; 32], NOW, |_| None).unwrap().intro_points.remove(0)
-}
-
-#[test]
-fn the_cache_keeps_the_puzzle_and_refetches_when_its_seed_expires() {
-    let mut c = DescCache::default();
-    let key = CacheKey { identity: [1; 32], blinded: [2; 32], period: 7 };
-    let pow = PowParams { seed: [3; 32], suggested_effort: 50, expires: 5000 };
-    assert!(c.insert(key, 1, 10_000, 0, alloc::vec![point()], Some(pow)));
-    assert_eq!(c.get(&[2; 32], 7, 5000).unwrap().1, Some(pow));
-    assert!(c.get(&[2; 32], 7, 5001).is_none(), "a stale seed makes the entry a miss");
-    let key2 = CacheKey { identity: [4; 32], blinded: [5; 32], period: 7 };
-    assert!(c.insert(key2, 1, 10_000, 0, alloc::vec![point()], None));
-    assert_eq!(c.get(&[5; 32], 7, 9999).unwrap().1, None);
-}
+#[path = "onion_pow_cache_tests.rs"]
+mod onion_pow_cache_tests;
+#[path = "onion_pow_extension_tests.rs"]
+mod onion_pow_extension_tests;

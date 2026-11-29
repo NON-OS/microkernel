@@ -28,8 +28,18 @@ pub mod extend;
 #[path = "../../../capsule_net_anon/src/circuit/hop_crypto.rs"]
 pub mod hop_crypto;
 
+#[path = "../../../capsule_net_anon/src/circuit/isolation.rs"]
+pub mod isolation;
+pub use isolation::{may_ride, Isolation};
 #[path = "../../../capsule_net_anon/src/circuit/hop.rs"]
 pub mod hop;
+#[cfg(test)]
+#[path = "../tests/isolation_rule_tests.rs"]
+mod isolation_rule_tests;
+#[path = "../../../capsule_net_anon/src/server/isolation_tag.rs"]
+pub mod isolation_tag;
+#[path = "../../../capsule_net_anon/src/circuit/spare.rs"]
+pub mod spare;
 
 #[path = "../../../capsule_net_anon/src/circuit/open.rs"]
 pub mod open;

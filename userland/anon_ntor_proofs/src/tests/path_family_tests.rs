@@ -16,7 +16,7 @@
 //! Path family.
 
 use crate::path::eligible::excluded;
-use crate::path::{Flags, Relay, Taken};
+use crate::path::{Family, Flags, Relay, Taken};
 
 fn relay(address: [u8; 4], id: u8) -> Relay {
     Relay {
@@ -37,11 +37,12 @@ fn relay(address: [u8; 4], id: u8) -> Relay {
         },
         weight: 1000,
         exits_web: true,
+        family: Family::NONE,
     }
 }
 
 fn taken(relay: &Relay) -> Taken {
-    Taken { identity: relay.rsa_identity, address: relay.address }
+    Taken { identity: relay.rsa_identity, address: relay.address, family: Family::NONE }
 }
 
 #[test]

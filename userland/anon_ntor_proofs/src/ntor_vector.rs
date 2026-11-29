@@ -21,6 +21,12 @@
  * scalars. The two shared points and the three public keys are the curve
  * outputs for those scalars; everything after them is concatenation, which is
  * what the ntor proofs check.
+ *
+ * Source: src/test/ntor_ref.py, sha256
+ * bfe5b040ec541019f73f5a9a117602f1e324bf4f51c318dea2423186984377fb, the same
+ * in the fork and in tor-0.4.9.17.tar.gz (dist.torproject.org), sha256
+ * ff372c41ee7013557fe5b7acd96c909950b27a7959c59fcb87c02591682fabe2, matching its
+ * published .sha256sum; its GPG signature was not checked.
  */
 pub const NODE_ID: &str = "000102030405060708090a0b0c0d0e0f10111213";
 pub const B: &str = "bb50ff9e82a574cfbf820e97f60fb9c143ec7415cf514f8cfd98eff59e059614";

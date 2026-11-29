@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 /* A relay pool and flat weights for the path tests. */
 
-use crate::path::{Flags, Relay, Weights};
+use crate::path::{Family, Flags, Relay, Weights};
 
 pub fn relay(address: [u8; 4], id: u8) -> Relay {
     Relay {
@@ -22,6 +22,7 @@ pub fn relay(address: [u8; 4], id: u8) -> Relay {
         },
         weight: 1000,
         exits_web: true,
+        family: Family::NONE,
     }
 }
 

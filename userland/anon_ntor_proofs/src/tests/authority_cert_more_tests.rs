@@ -18,8 +18,8 @@
 use crate::directory::verify::parse;
 
 /*
- * Served by 49.13.145.234 for v3 identity 88F29CB5FE86A688E31990A3B20BD562D0C089E1
- * on 2026-09-19. A real document rather than a written one, because what is being
+ * Served by gabelmoo (131.188.40.189:80) for v3 identity ED03BB616EB2F60BEC80151114BB25CEF515B226
+ * on 2026-11-27. A real document rather than a written one, because what is being
  * checked is that the fields are where an authority actually puts them.
  */
 const CERT: &[u8] = include_bytes!("../../vectors/authority-cert.txt");
@@ -27,7 +27,8 @@ const CERT: &[u8] = include_bytes!("../../vectors/authority-cert.txt");
 #[test]
 fn the_certificate_is_valid_for_about_a_year() {
     let cert = parse(CERT).expect("parses");
-    let published = 1_782_575_188u64;
+    // dir-key-published 2026-01-09 23:22:35
+    let published = 1_768_000_955u64;
     let span = cert.expires - published;
     assert!(span > 300 * 86_400 && span < 400 * 86_400, "roughly a year, not a day or a decade");
 }

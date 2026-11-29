@@ -24,4 +24,8 @@ pub mod wipe;
 pub use crate::keccak;
 pub use crate::sha1;
 pub use compare::equal;
+#[path = "../../../capsule_net_anon/src/crypto/sha1_once.rs"]
+mod sha1_once;
+pub use crate::sha256::digest as sha256_software;
 pub use nonos_aes::Ctr128Be;
+pub use sha1_once::sha1_digest;

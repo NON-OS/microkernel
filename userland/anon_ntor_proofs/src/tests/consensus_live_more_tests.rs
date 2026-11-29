@@ -17,7 +17,7 @@
 
 use super::consensus_live_fixture::{live, weights_of};
 use crate::directory::consensus::parse;
-use crate::path::{candidates, Position, Relay, Taken};
+use crate::path::{candidates, Family, Position, Relay, Taken};
 
 #[test]
 fn a_middle_survives_the_network_rule_on_a_live_consensus() {
@@ -35,6 +35,7 @@ fn a_middle_survives_the_network_rule_on_a_live_consensus() {
             flags: e.flags,
             weight: e.weight,
             exits_web: true,
+            family: Family::NONE,
         })
         .collect();
     let w = weights_of(&doc);
@@ -48,7 +49,7 @@ fn a_middle_survives_the_network_rule_on_a_live_consensus() {
         .iter()
         .filter(|r| r.address[0] == worst[0] && r.address[1] == worst[1])
         .take(1)
-        .map(|r| Taken { identity: r.rsa_identity, address: r.address })
+        .map(|r| Taken { identity: r.rsa_identity, address: r.address, family: Family::NONE })
         .collect();
     let (left, weights) = candidates(&relays, &w, Position::Middle, &taken);
     assert!(!left.is_empty(), "excluding the busiest /16 still leaves middles");

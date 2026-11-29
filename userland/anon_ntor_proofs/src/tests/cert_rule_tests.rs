@@ -48,11 +48,11 @@ fn named() -> Vec<([u8; 20], [u8; 20])> {
 }
 
 #[test]
-fn three_certificates_are_not_a_quorum_of_seven() {
-    assert_eq!(REQUIRED_SIGNATURES, 4);
-    assert!(!enough(3, REQUIRED_SIGNATURES), "the boot that stalled must keep sweeping");
-    assert!(enough(4, REQUIRED_SIGNATURES));
-    assert!(enough(7, REQUIRED_SIGNATURES));
+fn four_certificates_are_not_a_quorum_of_nine() {
+    assert_eq!(REQUIRED_SIGNATURES, 5);
+    assert!(!enough(4, REQUIRED_SIGNATURES), "the boot that stalled must keep sweeping");
+    assert!(enough(5, REQUIRED_SIGNATURES));
+    assert!(enough(9, REQUIRED_SIGNATURES));
     assert!(!enough(0, REQUIRED_SIGNATURES));
 }
 
@@ -60,7 +60,7 @@ fn three_certificates_are_not_a_quorum_of_seven() {
 fn a_sweep_asks_only_the_authorities_not_held() {
     let held = [4usize, 5, 6];
     let asked: Vec<usize> = (0..AUTHORITIES.len()).filter(|i| wanted(*i, &held, &[])).collect();
-    assert_eq!(asked, [0, 1, 2, 3]);
+    assert_eq!(asked, [0, 1, 2, 3, 7, 8]);
     let all: Vec<usize> = (0..AUTHORITIES.len()).collect();
     assert!((0..AUTHORITIES.len()).all(|i| !wanted(i, &all, &[])), "a full set asks nobody");
 }
@@ -73,24 +73,24 @@ fn a_held_certificate_named_for_refetch_is_asked_again() {
 }
 
 #[test]
-fn the_live_consensus_names_all_seven_authorities() {
+fn the_live_consensus_names_all_nine_authorities() {
     let named = named();
-    assert_eq!(named.len(), 7);
+    assert_eq!(named.len(), 9);
     let none = unheld(&named, &[], &identities());
-    assert_eq!(none, [0, 1, 2, 3, 4, 5, 6], "with nothing held, every authority is fetched");
+    assert_eq!(none, [0, 1, 2, 3, 4, 5, 6, 7, 8], "with nothing held, every authority is fetched");
 }
 
 /*
- * The real certificate of authority 0 (ATORDAeuclive) carries the signing key
- * whose digest the live consensus names for it, FD7D72F7...; held, it is not
- * fetched again, and the six others still are.
+ * The real certificate of authority 3 (gabelmoo) carries the signing key whose
+ * digest the live consensus names for it, 78144C53...; held, it is not fetched
+ * again, and the eight others still are.
  */
 #[test]
 fn a_held_certificate_with_the_named_key_is_not_fetched_again() {
     let cert = parse_cert(CERT).expect("the authority certificate parses");
     let digest = sha1(&cert.signing_pkcs1);
-    assert_eq!(digest.to_vec(), crate::hex("fd7d72f78dd1dd2077899705fb3b171de5054800"));
-    assert_eq!(unheld(&named(), &[(0, digest)], &identities()), [1, 2, 3, 4, 5, 6]);
+    assert_eq!(digest.to_vec(), crate::hex("78144c53b9c9cd541d11cc5f0faf4313018dd9e1"));
+    assert_eq!(unheld(&named(), &[(3, digest)], &identities()), [0, 1, 2, 4, 5, 6, 7, 8]);
 }
 
 #[test]

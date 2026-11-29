@@ -3,7 +3,7 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Client authorization known answer, by the fork's build_descriptor_cookie_keys
+# Client authorization known answer, by Tor's build_descriptor_cookie_keys
 # and decrypt_descriptor_cookie: KEYS = SHAKE-256(subcredential | x25519(sk, pk),
 # 40), CLIENT-ID = KEYS[0:8], COOKIE-KEY = KEYS[8:40], the cookie AES-256-CTR
 # under COOKIE-KEY with the entry's IV. Fixed throwaway scalars.

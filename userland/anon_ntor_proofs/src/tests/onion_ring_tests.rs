@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Join.
-//! The onion address, time periods, blinding and the HSDir ring, held to the
-//! fork's own known answers in src/test/test_hs_common.c.
+//! The onion address, time periods, blinding and the HSDir ring, held to
+//! Tor's own known answers in src/test/test_hs_common.c.
 
 use alloc::vec::Vec;
 
@@ -29,52 +29,55 @@ fn k32(text: &str) -> [u8; 32] {
     hex(text).try_into().expect("32 bytes")
 }
 
-/// test_build_address: the fork's checksum prefix gives "...enctcid".
+/// test_build_address: RFC 8032's first public key is
+/// "25njqamcweflpvkl73j4szahhihoc4xt3ktcgjnpaingr5yhkenl5sid".
 const TOR_KEY: &str = "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a";
-const TOR_ADDR: &str = "25njqamcweflpvkl73j4szahhihoc4xt3ktcgjnpaingr5yhkenctcid";
+const TOR_ADDR: &str = "25njqamcweflpvkl73j4szahhihoc4xt3ktcgjnpaingr5yhkenl5sid";
 
 #[test]
-fn the_forks_address_vector() {
-    let host = alloc::format!("{TOR_ADDR}.anyone");
+fn tors_address_vector() {
+    let host = alloc::format!("{TOR_ADDR}.onion");
     assert_eq!(parse(host.as_bytes()), Some(k32(TOR_KEY)));
     let upper = host.to_ascii_uppercase();
     assert_eq!(parse(upper.as_bytes()), Some(k32(TOR_KEY)));
-    let sub = alloc::format!("www.{TOR_ADDR}.anyone");
+    let sub = alloc::format!("www.{TOR_ADDR}.onion");
     assert_eq!(parse(sub.as_bytes()), Some(k32(TOR_KEY)));
 }
 
 #[test]
 fn addresses_that_are_refused() {
-    /* Tor's own checksum for the same key: valid as .onion, not here. */
-    assert_eq!(parse(b"25njqamcweflpvkl73j4szahhihoc4xt3ktcgjnpaingr5yhkenl5sid.anyone"), None);
-    assert_eq!(parse(alloc::format!("{TOR_ADDR}.onion").as_bytes()), None);
-    assert_eq!(parse(&alloc::format!("{}.anyone", &TOR_ADDR[1..]).into_bytes()), None);
-    assert_eq!(parse(b"anyone.anyone"), None);
-    assert_eq!(parse(b".anyone"), None);
+    /* Anyone's checksum for the same key, ".anyone checksum": not Tor's. */
+    assert_eq!(parse(b"25njqamcweflpvkl73j4szahhihoc4xt3ktcgjnpaingr5yhkenctcid.onion"), None);
+    /* Anyone's suffix is no onion service at all: an ordinary host name. */
+    assert_eq!(parse(alloc::format!("{TOR_ADDR}.anyone").as_bytes()), None);
+    assert!(!is_onion(alloc::format!("{TOR_ADDR}.anyone").as_bytes()));
+    assert_eq!(parse(&alloc::format!("{}.onion", &TOR_ADDR[1..]).into_bytes()), None);
+    assert_eq!(parse(b"onion.onion"), None);
+    assert_eq!(parse(b".onion"), None);
     let mut bad = TOR_ADDR.as_bytes().to_vec();
     bad[0] = b'1';
-    bad.extend_from_slice(b".anyone");
+    bad.extend_from_slice(b".onion");
     assert_eq!(parse(&bad), None);
     /* Version byte changed: the last character carries it. */
     let mut v = TOR_ADDR.as_bytes().to_vec();
     *v.last_mut().unwrap() = b'a';
-    v.extend_from_slice(b".anyone");
+    v.extend_from_slice(b".onion");
     assert_eq!(parse(&v), None);
-    assert!(is_onion(b"foo.anyone") && is_onion(b"X.ANYONE"));
+    assert!(is_onion(b"foo.onion") && is_onion(b"X.ONION"));
     /* The root's trailing dot: still an onion name, never an exit's host. */
-    assert!(is_onion(b"foo.anyone.") && is_onion(b"anything.ANYONE."));
-    assert_eq!(parse(alloc::format!("{TOR_ADDR}.anyone.").as_bytes()), Some(k32(TOR_KEY)));
+    assert!(is_onion(b"foo.onion.") && is_onion(b"anything.ONION."));
+    assert_eq!(parse(alloc::format!("{TOR_ADDR}.onion.").as_bytes()), Some(k32(TOR_KEY)));
     /* Two dots: caught as an onion name, so never sent out, and refused. */
-    assert!(is_onion(alloc::format!("{TOR_ADDR}.anyone..").as_bytes()));
-    assert_eq!(parse(alloc::format!("{TOR_ADDR}.anyone..").as_bytes()), None);
-    assert!(!is_onion(b"example.com.") && !is_onion(b"anyone."));
-    assert!(!is_onion(b"example.com") && !is_onion(b"anyone"));
+    assert!(is_onion(alloc::format!("{TOR_ADDR}.onion..").as_bytes()));
+    assert_eq!(parse(alloc::format!("{TOR_ADDR}.onion..").as_bytes()), None);
+    assert!(!is_onion(b"example.com.") && !is_onion(b"onion."));
+    assert!(!is_onion(b"example.com") && !is_onion(b"onion"));
 }
 
 /// test_time_period and test_time_between_tp_and_srv, with the one hour
 /// voting interval those tests use.
 #[test]
-fn the_forks_time_period_vectors() {
+fn tors_time_period_vectors() {
     let at = |t: u64| Clock { valid_after: t, interval: 3600 };
     assert_eq!(at(1460545200).period(), Some(16903));
     assert_eq!(at(1460548799).period(), Some(16903));
@@ -94,11 +97,14 @@ fn the_forks_time_period_vectors() {
 
 /// test_blinding_basics: time period 1234 is 1973-05-20 01:50:33.
 #[test]
-fn the_forks_blinding_vector() {
+fn tors_blinding_vector() {
     assert_eq!(Clock { valid_after: 106710633, interval: 3600 }.period(), Some(1234));
     let identity = k32("833990B085C1A688C1D4C8B1F6B56AFAF5A2ECA674449E1D704F83765CCB7BC6");
     let blinded = blinded_key(&identity, 1234, 1440).expect("on the curve");
-    assert_eq!(blinded.to_vec(), hex("3A50BF210E8F9EE955AE0014F7A6917FB65EBF098A86305ABB508D1A7291B6D5"));
+    assert_eq!(
+        blinded.to_vec(),
+        hex("3A50BF210E8F9EE955AE0014F7A6917FB65EBF098A86305ABB508D1A7291B6D5")
+    );
     assert_eq!(
         subcredential(&identity, &blinded).to_vec(),
         hex("635D55907816E8D76398A675A50B1C2F3E36B42A5CA77BA3A0441285161AE07D")
@@ -107,7 +113,7 @@ fn the_forks_blinding_vector() {
 
 /// test_hs_indexes.
 #[test]
-fn the_forks_ring_index_vectors() {
+fn tors_ring_index_vectors() {
     let key = [0x42u8; 32];
     assert_eq!(
         store_index(&key, 1, 42, 1440).to_vec(),
@@ -127,8 +133,7 @@ fn the_forks_ring_index_vectors() {
 #[test]
 fn responsible_walks_the_ring_from_each_store_index() {
     let blinded = [7u8; 32];
-    let nodes: Vec<[u8; 32]> =
-        (0u8..20).map(|i| crate::keccak::sha3_256_parts(&[&[i]])).collect();
+    let nodes: Vec<[u8; 32]> = (0u8..20).map(|i| crate::keccak::sha3_256_parts(&[&[i]])).collect();
     let picked = responsible(&nodes, &blinded, 99, 1440);
 
     let mut order: Vec<usize> = (0..nodes.len()).collect();
@@ -152,7 +157,11 @@ fn responsible_walks_the_ring_from_each_store_index() {
     assert_eq!(picked.len(), 6);
 
     assert!(responsible(&[], &blinded, 99, 1440).is_empty());
-    assert_eq!(responsible(&nodes[..2], &blinded, 99, 1440).len(), 2, "a ring smaller than the spread");
+    assert_eq!(
+        responsible(&nodes[..2], &blinded, 99, 1440).len(),
+        2,
+        "a ring smaller than the spread"
+    );
 }
 
 /*
@@ -194,19 +203,5 @@ fn a_lookup_uses_the_value_the_clock_names() {
     );
 }
 
-/* The shield's landers on NONOS (userland/shield_core/src/net/pools.rs), each a
- * whole .anyone address with a good checksum, so a letter mistyped in the list
- * fails here and not on a payment. */
-#[test]
-fn the_shield_landers_are_good_anyone_addresses() {
-    let pools = include_str!("../../../shield_core/src/net/pools.rs");
-    let landers: Vec<&str> = pools
-        .split('"')
-        .filter(|s| s.ends_with(".anyone"))
-        .collect();
-    assert_eq!(landers.len(), 4, "the four standby landers");
-    for host in landers {
-        assert!(is_onion(host.as_bytes()), "{host}");
-        assert!(parse(host.as_bytes()).is_some(), "{host}: checksum or version");
-    }
-}
+#[path = "onion_landers_tests.rs"]
+mod onion_landers_tests;

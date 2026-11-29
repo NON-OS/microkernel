@@ -18,7 +18,7 @@
 //! otherwise the one every exit has.
 
 use crate::directory::microdesc::summary::summary;
-use crate::path::{choose, choose_exit, through, Exits, Ports, Position, Taken};
+use crate::path::{choose, choose_exit, through, Exits, Family, Ports, Position, Taken};
 
 use crate::tests::path_pool::{flat, pool, relay};
 
@@ -53,7 +53,7 @@ fn a_circuit_for_a_port_ends_at_an_exit_that_takes_it() {
 fn for_the_web_ports_the_draw_is_the_one_it_always_was() {
     let (mut relays, exits) = (pool(), exits());
     relays[3].exits_web = false;
-    let taken = [Taken { identity: [5; 20], address: [10, 5, 0, 1] }];
+    let taken = [Taken { identity: [5; 20], address: [10, 5, 0, 1], family: Family::NONE }];
     for roll in 0..5_000u64 {
         let before = choose(&relays, &flat(), Position::Exit, &taken, roll).map(|r| r.rsa_identity);
         let web = choose_exit(&relays, &flat(), &taken, |e| exits.takes(e, 443), roll);
