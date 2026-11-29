@@ -39,8 +39,17 @@ pub(crate) fn reclaim_at_tick(from_user: bool) {
      * busy machine reclaims at its next tick in user code, an idle one at its
      * next tick at all.
      */
-    let holds_no_lock = from_user || crate::process::accounting::is_idle();
-    if holds_no_lock && crate::process::current_pid().is_some() {
+    let idle = crate::process::accounting::is_idle();
+    let holds_no_lock = from_user || idle;
+    /*
+     * Idle with no process is safe too where the CPU waits on its own stack,
+     * not the one it last ran a process on (arch::park_stack): nothing this
+     * CPU stands on is a stack the drain frees, and park left the dead
+     * process's tables before it waited.
+     */
+    let off_dead_stack = crate::process::current_pid().is_some()
+        || (idle && crate::arch::park_stack::parked_on_own_stack());
+    if holds_no_lock && off_dead_stack {
         crate::process::exit::drain_pending_teardowns();
         crate::kernel_core::process_spawn::drain_pending_kernel_stacks();
     }

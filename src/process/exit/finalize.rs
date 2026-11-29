@@ -13,6 +13,15 @@ pub(super) fn finalize_teardown(pid: Pid) {
         Some(p) => p,
         None => return,
     };
+    /*
+     * A spawn still installing this process may yet publish names and
+     * records under its pid. It stays in the table, its pid unused, until the
+     * spawn has taken them back (`core/installing.rs`).
+     */
+    if crate::process::core::installing::is_installing(&pcb) {
+        super::pending::enqueue(pid);
+        return;
+    }
 
     // Its devices first, once no CPU runs a thread of its group: tried again
     // on a later tick, before anything here is undone, never dropped.
@@ -56,17 +65,18 @@ pub(super) fn finalize_teardown(pid: Pid) {
  * is lost by dropping them at once. Each step is a no-op the second time.
  */
 pub(super) fn release_names(pid: Pid, pcb: &crate::process::nonos_core::ProcessControlBlock) {
-    let _ = crate::services::registry::unregister_endpoints_for_pid(pid);
     /*
-     * The reply endpoint is registered kernel-owned (pid 0), so the per-pid
-     * sweep above misses it. Drop it by name and remove its inbox, or an
-     * on-demand window instance that closes would leak its reply slot and the
-     * next spawn into that slot would collide on the stale endpoint.
+     * The reply endpoint and its inbox go first, and only while this pid
+     * still owns the endpoint (services/registry/reply_owner.rs): the name is
+     * the capsule's, and a relaunch that took it between this call and the
+     * second one, when the tables are freed, would otherwise lose its reply
+     * inbox and every answer with it. First, because the per-pid sweep below
+     * would drop the endpoint and leave no record of whose the inbox was.
      */
     if let Some(reply) = *pcb.reply_inbox.read() {
-        let _ = crate::services::registry::unregister_endpoint_by_name(reply.as_str());
-        let _ = crate::ipc::nonos_inbox::unregister_inbox(reply.as_str());
+        let _ = crate::services::registry::release_reply_name(reply.as_str(), pid);
     }
+    let _ = crate::services::registry::unregister_endpoints_for_pid(pid);
     /*
      * A terminal run's slot is free for the next run only with both of its
      * endpoints gone, or that run would collide on them.
