@@ -20,20 +20,24 @@ use core::sync::atomic::{fence, Ordering};
 use super::pure::{is_stable, read_valid};
 use super::state::SeqLock;
 
-impl<T: Copy> SeqLock<T> {
-    /// Read a consistent snapshot. The sequence is sampled before and after the
-    /// copy; the read retries while a writer holds the lock or races it, so a
-    /// torn value is never returned.
-    pub fn read(&self) -> T {
+impl<const N: usize> SeqLock<N> {
+    /// Read a consistent snapshot. The sequence is sampled before and after
+    /// the copy; the read retries while a writer holds the lock or raced it,
+    /// so a torn value is never returned.
+    pub fn read(&self) -> [u64; N] {
         loop {
             let before = self.seq.load(Ordering::Acquire);
             if !is_stable(before) {
                 spin_loop();
                 continue;
             }
-            let value = unsafe { *self.data.get() };
+            let mut value = [0u64; N];
+            for (out, word) in value.iter_mut().zip(&self.words) {
+                *out = word.load(Ordering::Relaxed);
+            }
+            // The copy's loads may not move below the second sample.
             fence(Ordering::Acquire);
-            let after = self.seq.load(Ordering::Acquire);
+            let after = self.seq.load(Ordering::Relaxed);
             if read_valid(before, after) {
                 return value;
             }
