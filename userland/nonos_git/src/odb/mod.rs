@@ -16,6 +16,7 @@
 
 //! The object database: loose objects under `objects`.
 
+mod contains;
 mod error;
 mod object_dir;
 mod object_path;
@@ -23,6 +24,7 @@ mod packs;
 mod read;
 mod write;
 
+pub use contains::contains_object;
 pub use error::OdbError;
 pub use packs::store_pack_files;
 pub use read::read_object;
