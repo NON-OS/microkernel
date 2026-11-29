@@ -80,4 +80,13 @@ capability_table! {
     PolicyPush = 1 << 42,
     /// Power the machine off or reset it, wiping on the way: capsule_power's and capsule_acpi's.
     PowerControl = 1 << 43,
+    /// Start a signed program from the store as the caller's own child, inside the caller's caps.
+    ProcessSpawn = 1 << 44,
+    /// Seal and admit what a developer workbench built, for that workbench alone: the
+    /// workbench personality's, and never ambient (process/core/table/ambient.rs).
+    Workbench = 1 << 45,
+    /// Put a hand-built IP packet on the lab card, past the stack: net.raw's, in a lab build alone.
+    RawNetInject = 1 << 46,
+    /// Read every frame the lab card hears, other hosts' included: net.raw's, in a lab build alone.
+    RawNetCapture = 1 << 47,
 }

@@ -26,9 +26,6 @@ impl CapabilityToken {
     pub fn not_expired(&self) -> bool {
         self.expires_at_ms.map_or(true, |exp| crate::time::timestamp_millis() < exp)
     }
-    pub fn remaining_ms(&self) -> Option<u64> {
-        self.expires_at_ms.map(|exp| exp.saturating_sub(crate::time::timestamp_millis()))
-    }
     pub fn permission_count(&self) -> usize {
         self.permissions.len()
     }

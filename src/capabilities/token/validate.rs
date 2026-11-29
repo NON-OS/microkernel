@@ -18,10 +18,6 @@ use super::revocation::is_revoked;
 use super::types::CapabilityToken;
 use super::verify::verify_token;
 
-pub fn is_token_valid(tok: &CapabilityToken) -> bool {
-    verify_token(tok) && tok.not_expired() && !is_revoked(tok.owner_module, tok.nonce)
-}
-
 pub fn is_token_signature_valid(tok: &CapabilityToken) -> bool {
     verify_token(tok)
 }

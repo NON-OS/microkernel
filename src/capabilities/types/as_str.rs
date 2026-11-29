@@ -63,6 +63,10 @@ impl Capability {
             Self::AcpiOwner => "AcpiOwner",
             Self::PolicyPush => "PolicyPush",
             Self::PowerControl => "PowerControl",
+            Self::ProcessSpawn => "ProcessSpawn",
+            Self::Workbench => "Workbench",
+            Self::RawNetInject => "RawNetInject",
+            Self::RawNetCapture => "RawNetCapture",
         }
     }
 }
