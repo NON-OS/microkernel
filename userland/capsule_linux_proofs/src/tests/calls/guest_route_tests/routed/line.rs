@@ -22,12 +22,12 @@ use crate::linux::net::anon_ops::*;
 use crate::linux::net::guest_route::{Net, SOCKS_DOWN, UNREAD};
 use crate::linux::net::routed::line::{line, word};
 use crate::linux::net::routed::retry::{not_ready, refused};
-use crate::pick::{ANYONE_DOWN, NYM_DOWN};
+use crate::pick::{NYM_DOWN, TOR_DOWN};
 use crate::refusal::Proxy;
 
 /// Every reason a stream that did not open can be given.
 fn reasons() -> Vec<&'static str> {
-    let mut all = vec![UNREAD, SOCKS_DOWN, ANYONE_DOWN, NYM_DOWN];
+    let mut all = vec![UNREAD, SOCKS_DOWN, TOR_DOWN, NYM_DOWN];
     let n = Proxy::Nym;
     all.extend([n.slow(), n.silent(), n.full(), n.garbled(), n.lost(), n.ended()]);
     all.extend((0u8..=8).map(|r| n.refused(r)));
@@ -39,7 +39,7 @@ fn reasons() -> Vec<&'static str> {
 
 #[test]
 fn the_line_names_the_network_and_its_reason_on_one_whole_line() {
-    for net in [Net::Anyone, Net::Nym, Net::Unread] {
+    for net in [Net::Tor, Net::Nym, Net::Unread] {
         for why in reasons() {
             let l = line(net, why);
             assert!(l.starts_with(&format!("[LINUX] net: {} could not open a stream: ", word(net))));
@@ -48,7 +48,7 @@ fn the_line_names_the_network_and_its_reason_on_one_whole_line() {
             assert!(l.len() <= 256, "one write takes it whole: {l}");
         }
     }
-    assert_eq!((word(Net::Anyone), word(Net::Nym)), ("Anyone", "Nym"));
+    assert_eq!((word(Net::Tor), word(Net::Nym)), ("Tor", "Nym"));
 }
 
 #[test]
