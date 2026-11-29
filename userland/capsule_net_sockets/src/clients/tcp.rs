@@ -55,6 +55,46 @@ pub fn recv(port: u32, handle: u32, out: &mut [u8]) -> Result<usize, u16> {
     call(port, MAGIC, RECV, &body, out)
 }
 
+/// What a stream read found.
+pub enum Read {
+    /// Bytes, at least one.
+    Bytes(usize),
+    /// Nothing queued, and the connection is still open.
+    Nothing,
+    /// Nothing queued, and the peer has sent its FIN: the end of the stream.
+    End,
+}
+
+/// A stream read that tells "nothing yet" from "the peer has finished".
+/// net.tcp answers an empty queue the same way in both cases, so an empty
+/// read asks for the connection's state. Once the peer's FIN is in, no more
+/// data can arrive, but some may have been queued with it between the two
+/// calls, so the queue is read once more before the end is reported.
+pub fn read(port: u32, handle: u32, out: &mut [u8]) -> Result<Read, u16> {
+    match recv(port, handle, out) {
+        Ok(n) if n > 0 => return Ok(Read::Bytes(n)),
+        Ok(_) | Err(TCP_RX_EMPTY) => {}
+        Err(e) => return Err(e),
+    }
+    if !peer_finished(state(port, handle)?) {
+        return Ok(Read::Nothing);
+    }
+    match recv(port, handle, out) {
+        Ok(n) if n > 0 => Ok(Read::Bytes(n)),
+        Ok(_) | Err(TCP_RX_EMPTY) => Ok(Read::End),
+        Err(e) => Err(e),
+    }
+}
+
+/// net.tcp's errno for a read that found its queue empty.
+const TCP_RX_EMPTY: u16 = 11;
+
+/// The net.tcp states reached only after the peer's FIN: CloseWait (4),
+/// Closing (7), TimeWait (8) and LastAck (9).
+fn peer_finished(state: u8) -> bool {
+    matches!(state, 4 | 7 | 8 | 9)
+}
+
 pub fn close(port: u32, handle: u32) -> Result<(), u16> {
     call(port, MAGIC, CLOSE, &handle.to_le_bytes(), &mut []).map(|_| ())
 }

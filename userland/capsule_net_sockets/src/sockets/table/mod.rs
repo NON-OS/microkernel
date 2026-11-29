@@ -20,4 +20,4 @@ mod open;
 mod reap;
 mod types;
 
-pub use types::{Socket, SOCKETS};
+pub use types::{Socket, SOCKETS, TABLE_CAP};

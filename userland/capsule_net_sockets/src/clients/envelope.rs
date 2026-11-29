@@ -47,7 +47,11 @@ pub fn call_t(
     if n < 0 {
         return Err(15);
     }
-    parse(magic, op, &resp, out)
+    // Only the bytes net.core sent. The rest of `resp` is the zeros it was
+    // made with, and a reply cut short must fail its length check rather
+    // than have those zeros read as its payload.
+    let got = (n as usize).min(resp.len());
+    parse(magic, op, &resp[..got], out)
 }
 
 fn write(out: &mut [u8], magic: u32, op: u16, len: u32) {

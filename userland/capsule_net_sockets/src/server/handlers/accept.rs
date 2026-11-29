@@ -19,7 +19,7 @@ use crate::protocol::{E_NO_HANDLE, E_OK, E_TABLE_FULL, OP_ACCEPT};
 use crate::server::handlers::io::u32_at;
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;
-use crate::sockets::{Kind, SocketKey, SOCKETS};
+use crate::sockets::{process_of, Kind, SocketKey, SOCKETS};
 use crate::state;
 
 use super::passive::{accept_parent, accept_refused};
@@ -29,7 +29,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         Ok(h) => h,
         Err(e) => return status(pid, req, e, tx),
     };
-    let Some(sock) = SOCKETS.with(SocketKey { pid, handle }, |s| *s) else {
+    let Some(sock) = SOCKETS.with(SocketKey::of(pid, handle), |s| *s) else {
         return status(pid, req, E_NO_HANDLE, tx);
     };
     let parent = match accept_parent(&sock) {
@@ -40,10 +40,12 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         Ok(h) => h,
         Err(tcp_errno) => {
             let (errno, gone) = accept_refused(tcp_errno);
+            // No connection waiting now: the next one is news to a watcher.
+            crate::watch::rearm_after(SocketKey { pid, handle }, crate::watch::table::READ);
             if gone {
                 // Let net.tcp go of it too, should it still hold the port.
                 let _ = tcp::close(state::tcp(), parent);
-                SOCKETS.with(SocketKey { pid, handle }, |s| {
+                SOCKETS.with(SocketKey::of(pid, handle), |s| {
                     s.listening = false;
                     s.transport_handle = 0;
                 });
@@ -51,7 +53,8 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
             return status(pid, req, errno, tx);
         }
     };
-    let Some(key) = SOCKETS.open(pid, Kind::Stream) else {
+    // The accepted connection is the process's, as the listener is.
+    let Some(key) = SOCKETS.open(process_of(pid), Kind::Stream) else {
         let _ = tcp::close(state::tcp(), child);
         return status(pid, req, E_TABLE_FULL, tx);
     };

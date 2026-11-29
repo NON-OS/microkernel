@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::clients::{tcp, udp};
-use crate::protocol::{E_NOT_CONNECTED, E_NO_HANDLE, E_NO_TRANSPORT, E_OK, OP_RECV};
+use crate::protocol::{E_NOT_CONNECTED, E_NO_HANDLE, E_NO_TRANSPORT, E_OK, E_RX_EMPTY, OP_RECV};
 use crate::server::handlers::io::u32_at;
 use crate::server::handlers::mixnet_recv::recv_mixnet;
 use crate::server::handlers::recv_cap::recv_cap;
@@ -33,7 +33,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     /* A reader that numbers its reads sends the number after the handle. */
     let seq = u32_at(body, 4).ok();
     let out = 20..20 + recv_cap(body);
-    let key = SocketKey { pid, handle };
+    let key = SocketKey::of(pid, handle);
     let Some(sock) = SOCKETS.with(key, |s| *s) else {
         return status(pid, req, E_NO_HANDLE, tx);
     };
@@ -52,14 +52,27 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
             }
             respond(pid, OP_RECV, E_OK, req.request_id, n as u32, tx);
         }
-        Err(e) => status(pid, req, e, tx),
+        Err(e) => {
+            // Nothing to read now: the next byte is news to a watcher.
+            if e == E_NO_TRANSPORT {
+                crate::watch::rearm_after(key, crate::watch::table::READ);
+            }
+            status(pid, req, e, tx)
+        }
     }
 }
 
 fn recv_socket(sock: Socket, out: &mut [u8]) -> Result<usize, u16> {
     match sock.kind {
+        // An empty queue on an open stream is E_RX_EMPTY; the end of the
+        // stream is E_OK with no bytes.
         Kind::Stream if sock.transport_handle != 0 => {
-            tcp::recv(state::tcp(), sock.transport_handle, out).map_err(|_| E_NO_TRANSPORT)
+            match tcp::read(state::tcp(), sock.transport_handle, out) {
+                Ok(tcp::Read::Bytes(n)) => Ok(n),
+                Ok(tcp::Read::End) => Ok(0),
+                Ok(tcp::Read::Nothing) => Err(E_RX_EMPTY),
+                Err(_) => Err(E_NO_TRANSPORT),
+            }
         }
         Kind::Datagram => {
             let Some(local) = sock.local else { return Err(E_NOT_CONNECTED) };

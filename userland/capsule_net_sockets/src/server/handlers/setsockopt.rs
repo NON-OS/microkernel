@@ -47,7 +47,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
             return;
         }
     };
-    let key = SocketKey { pid, handle };
+    let key = SocketKey::of(pid, handle);
     let errno = SOCKETS.with(key, |s| apply(s, level, opt)).map_or(E_NO_HANDLE, |e| e);
     let _ = respond(pid, OP_SETSOCKOPT, errno, req.request_id, 0, tx);
 }
