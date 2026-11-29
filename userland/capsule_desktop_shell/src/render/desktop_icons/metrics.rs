@@ -23,7 +23,12 @@ const CELL_W_LOGICAL: u32 = 102;
 const CELL_H_LOGICAL: u32 = 96;
 const LEFT_LOGICAL: u32 = 26;
 const CARET_W_LOGICAL: u32 = 2;
+/// Room at the foot: the dock's band and breathing space above it, or the
+/// breathing space alone with no dock.
+#[cfg(feature = "desktop-dock")]
 const BOTTOM_RESERVE_LOGICAL: u32 = 120;
+#[cfg(not(feature = "desktop-dock"))]
+const BOTTOM_RESERVE_LOGICAL: u32 = 40;
 
 pub(super) fn icon() -> u32 {
     ui_font::px(ICON_LOGICAL)
@@ -46,7 +51,8 @@ pub(super) fn caret_w() -> u32 {
     ui_font::px(CARET_W_LOGICAL)
 }
 
-/// Leave room at the bottom for the floating dock plus a little breathing space.
+/// Leave room at the bottom for the floating dock, when there is one, plus a
+/// little breathing space.
 pub(super) fn bottom_reserve() -> u32 {
     ui_font::px(BOTTOM_RESERVE_LOGICAL)
 }
