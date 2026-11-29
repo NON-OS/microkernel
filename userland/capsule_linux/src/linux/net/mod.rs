@@ -16,7 +16,7 @@
 
 //! Sockets: the family's own, kept in `sock`, and a stream outside the
 //! family over the network chosen (guest_route.rs), which routed/ opens and
-//! carries: through net.socks5 on the Nym mixnet, net.anon on Anyone.
+//! carries: through net.socks5 on the Nym mixnet, net.anon on Tor.
 
 mod accept;
 mod anon_answer;
@@ -73,7 +73,7 @@ mod try_call;
 mod xfer;
 
 /* The route every capsule holding Network leaves by, and its bounds (routed/). */
-use nonos_route_link::{pick, Proxy, Route, ANYONE_DOWN, NOT_YET_GAP_MS, OPEN_MS};
+use nonos_route_link::{pick, Proxy, Route, NOT_YET_GAP_MS, OPEN_MS, TOR_DOWN};
 
 pub use api::*;
 pub use offline::{any_inet, refuse_socket};
