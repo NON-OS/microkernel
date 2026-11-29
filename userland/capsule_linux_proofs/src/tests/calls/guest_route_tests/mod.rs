@@ -20,7 +20,7 @@
 //! carry an address, so every name a guest looked up was refused and the
 //! Monero wallet reached no node. Held here over every default the policy
 //! store could hold, or none, with each network up or down, through
-//! nonos_route_link's own pick: Anyone goes to net.anon, Nym and Direct go
+//! nonos_route_link's own pick: Tor goes to net.anon, Nym and Direct go
 //! by name to net.socks5, and a default that cannot be read, or a network
 //! whose service has not registered, is waited for and never becomes Nym.
 //! With it, the SOCKS endpoint (socks/) and a stream that did not open:
