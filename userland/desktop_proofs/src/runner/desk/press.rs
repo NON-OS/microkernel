@@ -60,6 +60,7 @@ impl Desk {
     /// is down, else to the window under the pointer in its own coordinates.
     pub fn motion(&mut self, x: u32, y: u32) {
         self.route(InputKind::PointerAbs, x, y);
+        #[cfg(feature = "desktop-dock")]
         if self.shell != 0 {
             self.shell_motion(y);
         }
