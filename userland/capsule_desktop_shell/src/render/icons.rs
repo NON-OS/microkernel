@@ -36,7 +36,6 @@ pub(super) fn icon_bytes(icon: LauncherIcon) -> &'static [u8] {
         LauncherIcon::ProcessManager => IconId::Processes,
         LauncherIcon::About => IconId::About,
         LauncherIcon::Calculator => IconId::Calc,
-        LauncherIcon::Snake => IconId::Snake,
         LauncherIcon::Store => IconId::Store,
         LauncherIcon::Wallet => IconId::Wallet,
         LauncherIcon::Browser => IconId::Browser,
@@ -58,6 +57,7 @@ pub fn draw_fs_icon(ctx: &Context, x: u32, y: u32, size: u32, is_dir: bool) {
 
 /// An installed-tool tile from its own 96x96 glyph mask, in the same badge
 /// and cyan tile language as the desktop apps.
+#[cfg(feature = "desktop-dock")]
 pub fn draw_tool_icon(ctx: &Context, x: u32, y: u32, size: u32, glyph: &'static [u8]) {
     badge::badge(ctx, x, y, size, glyph, CYAN);
 }
