@@ -16,7 +16,6 @@
 
 use super::super::super::error::BuddyAllocResult;
 use super::super::super::stats::ALLOCATION_STATS;
-use super::super::super::types::AllocStats;
 use super::super::core::VmapAllocator;
 use crate::memory::addr::VirtAddr;
 use crate::memory::layout;
@@ -26,10 +25,6 @@ pub(super) static VMAP_ALLOCATOR: Mutex<VmapAllocator> = Mutex::new(VmapAllocato
 
 pub fn init() -> BuddyAllocResult<()> {
     VMAP_ALLOCATOR.lock().init()
-}
-
-pub fn get_allocation_stats() -> AllocStats {
-    ALLOCATION_STATS.get_stats(VMAP_ALLOCATOR.lock().allocated_count())
 }
 
 pub fn is_valid_allocation(addr: VirtAddr) -> bool {
