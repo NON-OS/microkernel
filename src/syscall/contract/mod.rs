@@ -28,6 +28,7 @@ mod cap_table;
 mod capability;
 mod deny;
 mod dispatch;
+pub(crate) mod member;
 mod resolver;
 
 pub use args::SyscallArgs;

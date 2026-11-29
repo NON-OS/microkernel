@@ -58,7 +58,7 @@ fn end_if_undeclared(number: SyscallNumber) {
     if verdict(envelope, number) == Verdict::Kill {
         crate::log::log_error!("{}", kill_line(proc.pid, &proc.name(), number, envelope));
         drop(proc);
-        crate::process::terminate_current_with_signal(crate::process::signal::SIGSYS);
+        crate::process::terminate_process_on_fault(crate::process::signal::SIGSYS);
     }
 }
 

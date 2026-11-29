@@ -38,6 +38,11 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         SyscallNumber::MkStdinRead => caps.can_ipc(),
         SyscallNumber::MkWait => caps.can_ipc(),
         SyscallNumber::MkKill => caps.can_ipc(),
+        /*
+         * Stops or continues the caller's own native child only
+         * (`job_decide`): no wider than MkKill, which may already end it.
+         */
+        SyscallNumber::MkJob => caps.can_ipc(),
 
         SyscallNumber::MkIpcCall
         | SyscallNumber::MkIpcRecv

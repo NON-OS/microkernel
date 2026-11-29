@@ -36,6 +36,10 @@ pub struct Capability {
 impl Capability {
     pub fn resolve(number: SyscallNumber, args: &SyscallArgs) -> Option<Self> {
         let proc = crate::process::current_process()?;
+        // A workbench member makes only the calls its table names.
+        if proc.workbench != 0 && !super::member::member_may_call(number) {
+            return None;
+        }
         let authority = proc.authority();
         let ctx = ResolveContext {
             current_asid: crate::memory::paging::manager::lookup_asid_for_process(proc.pid)
