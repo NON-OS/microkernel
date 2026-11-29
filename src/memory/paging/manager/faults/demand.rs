@@ -28,6 +28,7 @@ impl PagingManager {
     pub(super) fn handle_demand_fault(
         &mut self,
         virtual_addr: VirtAddr,
+        group: u32,
         stats: &PagingStatistics,
     ) -> PagingResult<PendingFlush> {
         let pid = crate::process::current_pid().unwrap_or(0);
@@ -49,11 +50,11 @@ impl PagingManager {
         }
 
         /*
-         * Charge the page against the faulting process's demand budget. A
-         * runaway capsule is refused here and killed by the fault path instead
-         * of exhausting physical memory.
+         * Charge the page to the faulting thread group's demand budget, which
+         * its threads share. A runaway capsule is refused here and ended by
+         * the fault path instead of exhausting physical memory.
          */
-        if !super::demand_cap::charge(pid) {
+        if !super::demand_cap::charge(group) {
             return Err(PagingError::UnhandledPageFault);
         }
 
