@@ -77,7 +77,7 @@ fn get_digest_carries_only_the_session() {
 #[test]
 fn create_primary_binds_the_policy_into_the_template() {
     let policy = [0x5Au8; DIGEST_LEN];
-    let cmd = build_create(&policy);
+    let cmd = build_create(&policy, 0x4000_0009 /* TPM_RS_PW */);
     assert_eq!(size_of(&cmd), cmd.len());
     assert_eq!(&cmd[..2], &[0x80, 0x02], "sessions tag");
     assert_eq!(&cmd[6..10], &[0, 0, 0x01, 0x31]);
