@@ -14,13 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
-//! A v3 descriptor as the fork's hs_descriptor.c encodes one, written with
+//! A v3 descriptor as Tor's hs_descriptor.c encodes one, written with
 //! sha3, aes and ed25519-dalek.
 
 use std::string::String;
-use std::{format, vec};
 use std::vec::Vec;
+use std::{format, vec};
 
 use aes::Aes256;
 use base64::engine::general_purpose::{STANDARD, STANDARD_NO_PAD};
@@ -28,9 +27,10 @@ use base64::Engine;
 use ctr::cipher::{KeyIvInit, StreamCipher};
 use ed25519_dalek::{Signer, SigningKey};
 use sha3::digest::{ExtendableOutput, Update, XofReader};
-use sha3::{Digest, Sha3_256, Shake256};
+use sha3::Shake256;
 
 use super::blind::Blinded;
+use super::descriptor_layer::{layer, pem};
 
 /// One introduction point as the service lists it.
 pub struct IntroListing {
@@ -58,7 +58,12 @@ pub fn pow_seed() -> [u8; 32] {
     super::keys::bytes32("pow-seed", 0)
 }
 
-pub fn cert(kind: u8, certified: &[u8; 32], signer_public: &[u8; 32], sign: impl Fn(&[u8]) -> [u8; 64]) -> Vec<u8> {
+pub fn cert(
+    kind: u8,
+    certified: &[u8; 32],
+    signer_public: &[u8; 32],
+    sign: impl Fn(&[u8]) -> [u8; 64],
+) -> Vec<u8> {
     let mut body = vec![1u8, kind];
     body.extend_from_slice(&600_000u32.to_be_bytes());
     body.push(1);
@@ -72,51 +77,31 @@ pub fn cert(kind: u8, certified: &[u8; 32], signer_public: &[u8; 32], sign: impl
     body
 }
 
-fn pem(kind: &str, data: &[u8]) -> String {
-    let b = STANDARD.encode(data);
-    let lines: Vec<&str> = b.as_bytes().chunks(64).map(|c| core::str::from_utf8(c).unwrap()).collect();
-    format!("-----BEGIN {kind}-----\n{}\n-----END {kind}-----\n", lines.join("\n"))
-}
-
-fn layer(plain: &str, secret: &[u8], subcred: &[u8; 32], revision: u64, salt: [u8; 16], constant: &[u8]) -> Vec<u8> {
-    let mut data = plain.as_bytes().to_vec();
-    data.resize(data.len().div_ceil(10_000) * 10_000, 0);
-    let mut kdf = Shake256::default();
-    for part in [secret, subcred, &revision.to_be_bytes(), &salt, constant] {
-        kdf.update(part);
-    }
-    let mut keys = [0u8; 80];
-    kdf.finalize_xof().read(&mut keys);
-    let mut cipher = ctr::Ctr128BE::<Aes256>::new(keys[..32].into(), keys[32..48].into());
-    cipher.apply_keystream(&mut data);
-    let mut mac = Sha3_256::new();
-    Digest::update(&mut mac, 32u64.to_be_bytes());
-    Digest::update(&mut mac, &keys[48..]);
-    Digest::update(&mut mac, 16u64.to_be_bytes());
-    Digest::update(&mut mac, salt);
-    Digest::update(&mut mac, &data);
-    let mut out = salt.to_vec();
-    out.extend_from_slice(&data);
-    out.extend_from_slice(&mac.finalize());
-    out
-}
-
 /// The whole descriptor text.
-pub fn build(blinded: &Blinded, subcred: &[u8; 32], intro: &[IntroListing], faults: Faults) -> Vec<u8> {
+pub fn build(
+    blinded: &Blinded,
+    subcred: &[u8; 32],
+    intro: &[IntroListing],
+    faults: Faults,
+) -> Vec<u8> {
     let signing = SigningKey::from_bytes(&super::keys::bytes32("desc-signing", 0));
     let signing_public = signing.verifying_key().to_bytes();
     let revision = 7u64;
 
     let mut inner = String::from("create2-formats 2\n");
     if let Some(effort) = faults.pow_effort {
-        inner += &format!("pow-params v1 {} {effort} 2030-01-01T00:00:00\n", STANDARD.encode(pow_seed()));
+        inner += &format!(
+            "pow-params v1 {} {effort} 2030-01-01T00:00:00\n",
+            STANDARD.encode(pow_seed())
+        );
     }
     for (index, point) in intro.iter().enumerate() {
         inner += &format!("introduction-point {}\n", STANDARD.encode(&point.specs));
         inner += &format!("onion-key ntor {}\n", STANDARD_NO_PAD.encode(point.onion_key));
         let auth_public = point.auth.verifying_key().to_bytes();
         inner += "auth-key\n";
-        let mut auth_cert = cert(0x09, &auth_public, &signing_public, |m| signing.sign(m).to_bytes());
+        let mut auth_cert =
+            cert(0x09, &auth_public, &signing_public, |m| signing.sign(m).to_bytes());
         if faults.bad_first_intro_cert && index == 0 {
             let last = auth_cert.len() - 1;
             auth_cert[last] ^= 1;
@@ -125,22 +110,30 @@ pub fn build(blinded: &Blinded, subcred: &[u8; 32], intro: &[IntroListing], faul
         inner += &format!("enc-key ntor {}\n", STANDARD_NO_PAD.encode(point.enc_public));
         inner += "enc-key-cert\n";
         let cross = super::keys::bytes32("enc-cross", 0);
-        inner += &pem("ED25519 CERT", &cert(0x0B, &cross, &signing_public, |m| signing.sign(m).to_bytes()));
+        inner += &pem(
+            "ED25519 CERT",
+            &cert(0x0B, &cross, &signing_public, |m| signing.sign(m).to_bytes()),
+        );
     }
     let cookie: [u8; 16] = super::keys::bytes32("descriptor-cookie", 0)[..16].try_into().unwrap();
     let mut inner_secret = blinded.public.to_vec();
     if faults.client_auth {
         inner_secret.extend_from_slice(&cookie);
     }
-    let encrypted = layer(&inner, &inner_secret, subcred, revision, [1; 16], b"hsdir-encrypted-data");
+    let encrypted =
+        layer(&inner, &inner_secret, subcred, revision, [1; 16], b"hsdir-encrypted-data");
 
     /* The client list: sixteen entries, one real when the service restricts
      * its clients, keyed as build_descriptor_cookie_keys keys it. */
     let (ephemeral, ephemeral_public) = super::keys::x25519("desc-auth-ephemeral", 0);
-    let mut middle = format!("desc-auth-type x25519\ndesc-auth-ephemeral-key {}\n", STANDARD_NO_PAD.encode(ephemeral_public));
+    let mut middle = format!(
+        "desc-auth-type x25519\ndesc-auth-ephemeral-key {}\n",
+        STANDARD_NO_PAD.encode(ephemeral_public)
+    );
     for i in 0u8..16 {
         let entry = if faults.client_auth && i == 5 {
-            let client_public = x25519_dalek::PublicKey::from(&x25519_dalek::StaticSecret::from(client_secret()));
+            let client_public =
+                x25519_dalek::PublicKey::from(&x25519_dalek::StaticSecret::from(client_secret()));
             let seed = ephemeral.diffie_hellman(&client_public);
             let mut kdf = Shake256::default();
             kdf.update(subcred);
@@ -149,7 +142,8 @@ pub fn build(blinded: &Blinded, subcred: &[u8; 32], intro: &[IntroListing], faul
             kdf.finalize_xof().read(&mut keys);
             let iv = [0x31u8; 16];
             let mut encrypted = cookie;
-            ctr::Ctr128BE::<Aes256>::new(keys[8..40].into(), &iv.into()).apply_keystream(&mut encrypted);
+            ctr::Ctr128BE::<Aes256>::new(keys[8..40].into(), &iv.into())
+                .apply_keystream(&mut encrypted);
             (keys[..8].to_vec(), iv, encrypted)
         } else {
             ([i; 8].to_vec(), [i; 16], [i; 16])
@@ -163,9 +157,11 @@ pub fn build(blinded: &Blinded, subcred: &[u8; 32], intro: &[IntroListing], faul
     }
     middle += "encrypted\n";
     middle += &pem("MESSAGE", &encrypted);
-    let superencrypted = layer(&middle, &blinded.public, subcred, revision, [2; 16], b"hsdir-superencrypted-data");
+    let superencrypted =
+        layer(&middle, &blinded.public, subcred, revision, [2; 16], b"hsdir-superencrypted-data");
 
-    let mut doc = String::from("hs-descriptor 3\ndescriptor-lifetime 180\ndescriptor-signing-key-cert\n");
+    let mut doc =
+        String::from("hs-descriptor 3\ndescriptor-lifetime 180\ndescriptor-signing-key-cert\n");
     doc += &pem("ED25519 CERT", &cert(0x08, &signing_public, &blinded.public, |m| blinded.sign(m)));
     doc += &format!("revision-counter {revision}\nsuperencrypted\n");
     doc += &pem("MESSAGE", &superencrypted);

@@ -14,12 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The simulated Anyone network and a net.anon manager joined to it.
+//! The simulated Tor network and a net.anon manager joined to it.
 
 mod blind;
+mod calls;
 mod descriptor;
+mod descriptor_layer;
 mod keys;
 mod net;
+mod net_relay;
 mod ntor;
 mod ring;
 mod service;
@@ -30,7 +33,8 @@ use crate::manager::{link_tick, onion_tick, pump_tick, sendme_tick, Bootstrap, M
 use crate::path::Weights;
 
 pub use descriptor::{client_secret, Faults};
-pub use net::{relay, SimRelay, World};
+pub use net::{SimRelay, World};
+pub use net_relay::relay;
 pub use service::Service;
 
 /// A fixed throwaway 32 bytes named by `label`.
@@ -154,26 +158,5 @@ impl Net {
                 (stage, s.inbound.clone())
             }
         }
-    }
-
-    /// Open a stream as caller 7, the stream id or the refusal named.
-    pub fn open(&mut self, host: &[u8], port: u16) -> Result<u16, &'static str> {
-        use crate::manager::SendError;
-        crate::manager::open_stream(&mut self.state, host, port, self.now, 7, false, 0).map_err(
-            |e| match e {
-                SendError::BadOnion => "bad onion",
-                SendError::TableFull => "table full",
-                SendError::NoCircuit => "no circuit",
-                SendError::NoExit => "no exit",
-                SendError::NamesPending => "names pending",
-                SendError::NameUnknown => "name unknown",
-                SendError::NameChanged => "name changed",
-                _ => "other",
-            },
-        )
-    }
-
-    pub fn log(&self) -> Vec<std::string::String> {
-        nonos_libc::take_log()
     }
 }

@@ -3,7 +3,7 @@
 # net.anon's onion service client run end to end on the host: the capsule's
 # own manager, circuit, onion, directory and stream code, over a link that is
 # a queue, against a simulated network whose relays and service are written
-# independently from the fork's rules.
+# independently from Tor's rules.
 
 [package]
 name = "anon_onion_proofs"
