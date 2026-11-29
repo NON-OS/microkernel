@@ -70,6 +70,8 @@ impl Swtpm {
             std::thread::sleep(Duration::from_millis(20));
         }
         PORT.store(port, Ordering::SeqCst);
+        /* A new TPM holds no key the last one loaded. */
+        crate::security::tpm::ak::forget();
         Some(t)
     }
 }
