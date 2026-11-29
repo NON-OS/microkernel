@@ -15,10 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub const KERNEL_STACK_SIZE: usize = 32768;
-pub const IRQ_STACK_SIZE: usize = 8192;
-pub const EXCEPTION_STACK_SIZE: usize = 8192;
 
-#[repr(C, align(16))]
+// Each bank slot is one stack in the window, which maps it page by page.
+const _: () = assert!(KERNEL_STACK_SIZE as u64 == crate::arch::aarch64::mmu::STACK_SIZE);
+const _: () = assert!(core::mem::size_of::<KernelStack>() == KERNEL_STACK_SIZE);
+
+#[repr(C, align(4096))]
 pub struct KernelStack {
     data: [u8; KERNEL_STACK_SIZE],
 }
@@ -37,32 +39,3 @@ impl KernelStack {
     }
 }
 
-#[repr(C, align(16))]
-pub struct IrqStack {
-    data: [u8; IRQ_STACK_SIZE],
-}
-
-impl IrqStack {
-    pub const fn new() -> Self {
-        Self { data: [0; IRQ_STACK_SIZE] }
-    }
-
-    pub fn top(&self) -> u64 {
-        self.data.as_ptr() as u64 + IRQ_STACK_SIZE as u64
-    }
-}
-
-#[repr(C, align(16))]
-pub struct ExceptionStack {
-    data: [u8; EXCEPTION_STACK_SIZE],
-}
-
-impl ExceptionStack {
-    pub const fn new() -> Self {
-        Self { data: [0; EXCEPTION_STACK_SIZE] }
-    }
-
-    pub fn top(&self) -> u64 {
-        self.data.as_ptr() as u64 + EXCEPTION_STACK_SIZE as u64
-    }
-}

@@ -18,8 +18,8 @@
 
 use super::super::boot::info::MemoryType as BootMemoryType;
 use super::geometry::{BLOCK_2M, ENTRIES, GIB};
-use super::l2_pool::l2_under;
-use super::{image_map, state, PageAttributes};
+use super::l1_span::{l2_for, Half};
+use super::{image_map, PageAttributes};
 
 /// Identity map `[base, base + size)`. Each block goes in the level 2 table
 /// of the gigabyte it is in, so a region may span any number of them.
@@ -35,10 +35,7 @@ pub(super) unsafe fn map_range(base: u64, size: u64, kind: BootMemoryType) -> Re
     let end = base.saturating_add(size);
     while phys < end {
         let l1_idx = (phys / GIB) as usize;
-        let l2 = match l1_idx < ENTRIES {
-            true => l2_under(state::l1(), l1_idx).ok_or(phys)?,
-            false => return Err(phys),
-        };
+        let l2 = l2_for(phys, Half::Identity).ok_or(phys)?;
         let l2_idx = ((phys / BLOCK_2M) % ENTRIES as u64) as usize;
         /*
          * The image sits inside a region the firmware calls Available, and its

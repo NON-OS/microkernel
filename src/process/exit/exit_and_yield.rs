@@ -33,6 +33,16 @@ pub fn exit_and_yield(exit_code: i32, by_signal: bool) -> ! {
          */
         crate::process::scheduler::selection::adopt_current(pid);
         teardown(pid, exit_code, by_signal);
+        /*
+         * Another CPU may hold this process's teardown (MkKill, or a fault
+         * ending its group). It is not to be left until that teardown has
+         * made it a zombie, or the scheduler could pick it again; the wait
+         * answers shootdowns, as that teardown may need this CPU to.
+         */
+        while super::fault_group::alive(pid) {
+            crate::smp::serve_shootdowns();
+            core::hint::spin_loop();
+        }
     }
     super::park::park(pid.unwrap_or(0))
 }

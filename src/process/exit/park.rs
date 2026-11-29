@@ -34,6 +34,12 @@ use crate::process::scheduler::selection::{
 pub(crate) fn park(pid: Pid) -> ! {
     clear_current_if(pid);
     leave_address_space();
+    // Off the dead process's stack where the CPU has one of its own, so a
+    // tick while it waits may release that stack (arch::park_stack).
+    crate::arch::park_stack::run_parked(park_loop)
+}
+
+extern "C" fn park_loop(_: *const ()) -> ! {
     loop {
         /*
          * Published before the queue is read, so a wake sent after the

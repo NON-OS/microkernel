@@ -18,8 +18,7 @@
 //! volume file opened for the guest. Nothing passes through the
 //! supervisor's own memory.
 
-use crate::memory::addr::{PhysAddr, VirtAddr};
-use crate::memory::paging::manager::translate_in_asid;
+use crate::memory::addr::PhysAddr;
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL};
 
 use super::peer_guard::{in_user_half, supervised_asid, MAX_SPAN, PAGE};
@@ -39,7 +38,7 @@ pub fn fill_guest(caller: u32, pid: u64, guest_addr: u64, bytes: &[u8]) -> Resul
         let page = va & !(PAGE - 1);
         let offset = va - page;
         let chunk = core::cmp::min(PAGE - offset, len - done);
-        let phys = translate_in_asid(asid, VirtAddr::new(page)).ok_or(ERRNO_FAULT)?;
+        let phys = super::lazy::resolve(asid, page).ok_or(ERRNO_FAULT)?;
         let at = PhysAddr::new(phys.as_u64() + offset);
         let virt = crate::memory::unified::phys_to_virt(at).ok_or(ERRNO_FAULT)?;
         let from = &bytes[done as usize..(done + chunk) as usize];

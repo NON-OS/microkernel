@@ -7,6 +7,7 @@
  * last word, not TPIDR_EL1 being set, is what lets the vectors touch the key
  * registers, which a CPU without pointer authentication does not have. */
 
+#define PERCPU_CPU_ID 8
 #define PERCPU_PAC_USER 136
 #define PERCPU_PAC_KERNEL 152
 #define PERCPU_PAC_ON 168

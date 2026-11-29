@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::arch::aarch64::gic::{enable_irq, irq_held_by, register_irq_handler};
+use crate::arch::aarch64::interrupt_controller::lines;
 use crate::arch::aarch64::timer::set_timer;
 
 use super::handler::{timer_tick, TICK_PERIOD_NS};
@@ -25,8 +25,10 @@ pub fn install_on_cpu() -> Result<(), &'static str> {
     if intid == 0 {
         return Err("timer intid unset (DTB /timer node missing or unparsed)");
     }
-    register_irq_handler(intid, timer_tick).map_err(|_| "gic timer irq registration failed")?;
-    enable_irq(intid);
+    lines::claim(intid, timer_tick).map_err(|_| "the timer's interrupt is already claimed")?;
+    lines::open(intid);
+    #[cfg(feature = "nonos-proof-timer-fiq")]
+    super::fiq_proof::move_tick_here();
     set_timer(TICK_PERIOD_NS);
     Ok(())
 }
@@ -49,10 +51,12 @@ pub fn arm_on_secondary() -> Result<(), &'static str> {
     if intid == 0 {
         return Err("timer intid unset (DTB /timer node missing or unparsed)");
     }
-    if !irq_held_by(intid, timer_tick) {
+    if !lines::held_by(intid, timer_tick) {
         return Err("the boot CPU's timer tick is not registered");
     }
-    enable_irq(intid);
+    lines::open(intid);
+    #[cfg(feature = "nonos-proof-timer-fiq")]
+    super::fiq_proof::move_tick_here();
     set_timer(TICK_PERIOD_NS);
     Ok(())
 }

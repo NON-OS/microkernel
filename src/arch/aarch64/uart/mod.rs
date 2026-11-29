@@ -27,6 +27,8 @@ mod line;
 mod ns16550;
 mod pl011;
 mod regs;
+mod samsung;
+mod samsung_status;
 mod state;
 mod transfer;
 mod wait;

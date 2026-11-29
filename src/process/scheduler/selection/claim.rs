@@ -19,14 +19,16 @@ use super::on_cpu::held_elsewhere;
 /// Take `pid` from `Ready` to `Running` under the state lock, reporting
 /// whether this caller made the transition. A pid another CPU is still
 /// running on, or still leaving, is `Ready` only on paper: its stack is in
-/// use, so it is refused until that CPU is off it (see `on_cpu`).
+/// use, so it is refused until that CPU is off it (see `on_cpu`). A pid that
+/// job control stopped is refused too: this is the one place a process is
+/// made Running by a pick, so a stopped one never runs (`process::job`).
 pub(super) fn claim(pid: u32) -> bool {
     use crate::process::nonos_core::{ProcessState, PROCESS_TABLE};
     let Some(pcb) = PROCESS_TABLE.find_by_pid(pid) else {
         return false;
     };
     let mut state = pcb.state.lock();
-    if *state == ProcessState::Ready && !held_elsewhere(pid) {
+    if *state == ProcessState::Ready && !pcb.is_stopped() && !held_elsewhere(pid) {
         *state = ProcessState::Running;
         true
     } else {

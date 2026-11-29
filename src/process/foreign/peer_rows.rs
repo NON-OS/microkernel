@@ -18,8 +18,6 @@
 //! window's changed box costs a supervisor, one call however many rows it
 //! has, and none of the bytes between them.
 
-use crate::memory::addr::VirtAddr;
-use crate::memory::paging::manager::translate_in_asid;
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL};
 
 use super::peer_chunk::{chunk_copy, validate};
@@ -85,7 +83,7 @@ fn read_row(asid: u32, va: u64, buf: u64, len: u64) -> Result<(), ()> {
         let page = at & !(PAGE - 1);
         let offset = at - page;
         let chunk = core::cmp::min(PAGE - offset, len - done);
-        let phys = translate_in_asid(asid, VirtAddr::new(page)).ok_or(())?;
+        let phys = super::lazy::resolve(asid, page).ok_or(())?;
         chunk_copy(phys, offset, buf + done, chunk, false)?;
         done += chunk;
     }

@@ -19,15 +19,11 @@ use core::sync::atomic::AtomicU64;
 
 use crate::process::signal::constants::SIG_COUNT;
 use crate::process::signal::queued::QueuedSignal;
-use crate::process::signal::sigaction::Sigaction;
 
 pub struct SignalState {
     pub(super) pending: AtomicU64,
     pub(super) blocked: AtomicU64,
-    pub(super) actions: [Sigaction; SIG_COUNT],
     pub(super) queue: VecDeque<QueuedSignal>,
-    pub(super) trampoline: AtomicU64,
-    pub(super) saved_mask: Option<u64>,
 }
 
 impl Default for SignalState {
@@ -41,10 +37,7 @@ impl SignalState {
         Self {
             pending: AtomicU64::new(0),
             blocked: AtomicU64::new(0),
-            actions: core::array::from_fn(|_| Sigaction::default()),
             queue: VecDeque::new(),
-            trampoline: AtomicU64::new(0),
-            saved_mask: None,
         }
     }
 }

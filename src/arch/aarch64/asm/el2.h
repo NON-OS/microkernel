@@ -5,13 +5,24 @@
  * Bits from the Arm ARM (DDI 0487), each gated on the ID register that
  * says the feature exists; a bit for an absent feature is RES0 or RES1 and
  * is written as such. Leaves x0 alone, for the secondary's context id.
+ *
+ * Some CPUs run EL2 with HCR_EL2.E2H stuck at 1: those that say so with
+ * ID_AA64MMFR4_EL1.E2H0 negative, and Apple's M series, which predate that
+ * field and say nothing. E2H changes the layout of CNTHCTL_EL2 and
+ * CPTR_EL2, and turns an EL2 write of an _EL1 register into a write of
+ * its EL2 twin, so the steps that depend on it read E2H back from
+ * HCR_EL2 and take the layout the CPU actually has.
  *   HCR_EL2       RW: EL1 is AArch64. APK and API with pointer
  *                 authentication, or EL1's key writes and PAC
  *                 instructions trap. ATA with MTE2, or GCR_EL1 does.
- *   CNTHCTL_EL2   bits 1:0, EL1 reaches the physical counter and timer
+ *                 E2H where E2H0 says it cannot be 0; TGE stays 0.
+ *   CNTHCTL_EL2   EL1PCEN and EL1PCTEN, EL1 reaches the physical counter
+ *                 and timer: bits 1:0, or bits 11:10 with E2H
  *   CNTVOFF_EL2   virtual counter equals physical
- *   CPTR_EL2      RES1 bits only, 0x33ff, less TZ with SVE and TSM with
- *                 SME, which are RES1 only without them
+ *   CPTR_EL2      without E2H, RES1 bits only, 0x33ff, less TZ with SVE
+ *                 and TSM with SME, which are RES1 only without them.
+ *                 With E2H it takes CPACR_EL1's layout, where 0 traps:
+ *                 FPEN, and ZEN with SVE and SMEN with SME, all 0b11
  *   ZCR_EL2       LEN at its largest, so EL1's vector length is uncapped
  *   HSTR_EL2      no trapped system registers
  *   HFG*TR_EL2    with fine-grained traps, none set
@@ -21,7 +32,17 @@
  *                 buffers owned by EL1 (E2PB, E2TB = 0b11), not trapped
  *   ICC_SRE_EL2   on a GICv3, SRE plus Enable, or EL1 cannot turn on its
  *                 own system-register interface
- *   SCTLR_EL1     MMU and caches off, RES1 bits 11/20/22/23/28/29 */
+ *   VM_TMR_FIQ_ENA_EL2  on Apple's cores only (MIDR_EL1 implementer
+ *                 0x61), an IMP-DEF register, s3_5_c15_c1_3 in m1n1's
+ *                 cpu_regs.h: ENA_V and ENA_P, bits 0 and 1, let EL1's
+ *                 virtual and physical timers raise their FIQs. Linux,
+ *                 running at EL2, clears and sets them to mask and unmask
+ *                 its guests' timers (irq-apple-aic.c); EL1's tick is one
+ *                 of those timers here, and with ENA_P clear it never
+ *                 comes. Any other core leaves the encoding alone.
+ *   SCTLR_EL1     MMU and caches off, RES1 bits 11/20/22/23/28/29;
+ *                 written as SCTLR_EL12 with E2H, since sctlr_el1 would
+ *                 name SCTLR_EL2 */
 .macro drop_from_el2
     mrs     x9, CurrentEL
     cmp     x9, #(2 << 2)
@@ -40,23 +61,42 @@
     cmp     x10, #2
     b.lo    3f
     orr     x9, x9, #(1 << 56)          /* ATA */
-3:  msr     hcr_el2, x9
+3:  mrs     x10, S3_0_C0_C7_4           /* ID_AA64MMFR4_EL1 */
+    sbfx    x10, x10, #24, #4           /* E2H0, signed */
+    tbz     x10, #63, 15f
+    orr     x9, x9, #(1 << 34)          /* E2H, which such a CPU holds at 1 */
+15: msr     hcr_el2, x9
+    isb
 
+    /* From here E2H is read back rather than assumed: a CPU that predates
+     * the E2H0 field can hold it at 1 and report nothing. */
     mrs     x9, cnthctl_el2
-    orr     x9, x9, #3
-    msr     cnthctl_el2, x9
+    mrs     x10, hcr_el2
+    tbnz    x10, #34, 16f
+    orr     x9, x9, #3                  /* EL1PCEN, EL1PCTEN */
+    b       17f
+16: orr     x9, x9, #(3 << 10)          /* the same two, where E2H moves them */
+17: msr     cnthctl_el2, x9
     msr     cntvoff_el2, xzr
     msr     hstr_el2, xzr
 
-    mov     x9, #0x33ff
     mrs     x10, id_aa64pfr0_el1
     ubfx    x11, x10, #32, #4           /* SVE */
+    mrs     x12, id_aa64pfr1_el1
+    ubfx    x12, x12, #24, #4           /* SME */
+    mrs     x9, hcr_el2
+    tbnz    x9, #34, 18f
+    mov     x9, #0x33ff
     cbz     x11, 4f
     bic     x9, x9, #(1 << 8)           /* TZ */
-4:  mrs     x12, id_aa64pfr1_el1
-    ubfx    x12, x12, #24, #4           /* SME */
-    cbz     x12, 5f
+4:  cbz     x12, 5f
     bic     x9, x9, #(1 << 12)          /* TSM */
+    b       5f
+18: mov     x9, #(3 << 20)              /* FPEN */
+    cbz     x11, 19f
+    orr     x9, x9, #(3 << 16)          /* ZEN */
+19: cbz     x12, 5f
+    orr     x9, x9, #(3 << 24)          /* SMEN */
 5:  msr     cptr_el2, x9
     isb
     cbz     x11, 6f
@@ -100,9 +140,21 @@
     msr     S3_4_C12_C9_5, x9
     isb
 
-10: mov     x9, #0x0838
+10: mrs     x9, midr_el1
+    ubfx    x9, x9, #24, #8             /* Implementer */
+    cmp     x9, #0x61                   /* Apple */
+    b.ne    22f
+    mrs     x9, S3_5_C15_C1_3           /* VM_TMR_FIQ_ENA_EL2 */
+    orr     x9, x9, #3                  /* ENA_V | ENA_P */
+    msr     S3_5_C15_C1_3, x9
+22: mov     x9, #0x0838
     movk    x9, #0x30C5, lsl #16
+    mrs     x10, hcr_el2
+    tbnz    x10, #34, 20f
     msr     sctlr_el1, x9
+    b       21f
+20: msr     S3_5_C1_C0_0, x9            /* SCTLR_EL12 */
+21:
     mov     x9, #0x3C5                  /* EL1h, DAIF masked */
     msr     spsr_el2, x9
     adr     x9, 9f

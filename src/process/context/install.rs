@@ -17,20 +17,6 @@
 use super::Context;
 use crate::process::core::INTERRUPT_SAVED_CONTEXTS;
 
-/// Atomically apply `f` to the saved user `Context` for `pid`. Returns
-/// `true` if the entry existed and was modified, `false` if no saved
-/// context was present.
-pub fn modify_saved_context(pid: u32, f: impl FnOnce(&mut Context)) -> bool {
-    let mut map = INTERRUPT_SAVED_CONTEXTS.write();
-    match map.get_mut(&pid) {
-        Some(ctx) => {
-            f(ctx);
-            true
-        }
-        None => false,
-    }
-}
-
 /// Snapshot the saved user `Context` for `pid`.
 pub fn read_saved_context(pid: u32) -> Option<Context> {
     INTERRUPT_SAVED_CONTEXTS.read().get(&pid).copied()

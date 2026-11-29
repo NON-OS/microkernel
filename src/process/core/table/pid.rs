@@ -28,7 +28,7 @@ pub fn allocate_tid() -> Option<Pid> {
     /* The single serialized PID allocator. */
     let _guard = PID_ALLOC_LOCK.lock();
     let current = NEXT_PID.load(Ordering::SeqCst);
-    match super::pid_alloc::choose_pid(current, |p| PROCESS_TABLE.is_active_pid(p as u64)) {
+    match super::pid_alloc::choose_pid(current, |p| PROCESS_TABLE.is_taken_pid(p)) {
         Some((pid, next)) => {
             NEXT_PID.store(next, Ordering::SeqCst);
             crate::process::exit::purge_for_new_pid(pid);

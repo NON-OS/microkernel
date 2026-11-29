@@ -28,6 +28,7 @@ mod sctlr;
 mod tcr;
 
 pub(super) use id::has_16_bit_asid;
+pub use id::{granules, Granules};
 pub(super) use mair::configure_mair;
 pub(super) use sctlr::enable_mmu;
 pub(super) use tcr::configure_tcr;

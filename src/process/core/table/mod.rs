@@ -29,9 +29,13 @@ mod thread_end;
 mod thread_spawn;
 mod thread_start;
 mod types;
+mod workbench;
 
 pub(crate) use ambient::AMBIENT_CAPS;
 pub use claim::{claim_new, release_new};
+pub(crate) use create::create_installing;
+/* Its one caller outside this module is the foreign personality, x86_64 only. */
+#[cfg(target_arch = "x86_64")]
 pub(crate) use create::create_process_with_parent;
 pub use create::{create_process, create_process_with_mem};
 pub use current_pid::CURRENT_PID;
@@ -39,3 +43,4 @@ pub use pid::allocate_tid;
 pub use thread_spawn::{admit_thread, spawn_thread, spawn_thread_in, spawn_thread_parked};
 pub(crate) use thread_start::start_in_user_half;
 pub use types::{ProcessTable, PROCESS_TABLE};
+pub use workbench::workbench_of;

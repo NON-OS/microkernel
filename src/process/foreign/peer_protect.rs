@@ -17,11 +17,10 @@
 //! Changing the protection of pages a guest already has.
 
 use crate::kernel_core::surface_registry::pin::pin_guest::unpin_meeting;
-use crate::memory::addr::VirtAddr;
-use crate::memory::paging::manager::protect_span_in_asid;
 use crate::memory::paging::types::PagePermissions;
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL};
 
+use super::peer_prot::wx_refused;
 use super::peer_guard::{
     in_user_half, supervised_asid, MAX_SPAN, PAGE, PROT_EXEC, PROT_NONE, PROT_WRITE,
 };
@@ -41,12 +40,14 @@ pub fn sys_peer_protect(pid: u64, addr: u64, len: u64, prot: u64) -> i64 {
         Ok(pair) => pair,
         Err(e) => return e,
     };
-    if !span_ok(addr, len) {
+    // Refused before anything changes: no surface is unpinned and no lazy
+    // span records a protection the kernel would not map (peer_prot.rs).
+    if !span_ok(addr, len) || wx_refused(prot) {
         return ERRNO_INVAL;
     }
     unpin_meeting(crate::hardware::broker::holder_of(pid as u32), addr, len);
-    let perms = perms_of(prot);
-    match protect_span_in_asid(asid, VirtAddr::new(addr), len.div_ceil(PAGE) as usize, perms) {
+    super::lazy::reprotect(asid, addr, addr + len, prot);
+    match super::lazy::protect(asid, addr, len, perms_of(prot)) {
         true => 0,
         false => ERRNO_FAULT,
     }

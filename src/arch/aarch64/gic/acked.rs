@@ -19,6 +19,11 @@
 /// `raw` is what the acknowledge register returned and what the end of
 /// interrupt has to write back. On GICv3 that is the INTID itself; GICv2 adds
 /// the sending CPU to an SGI's value and refuses an EOI that leaves it out.
+/// Set in `Acked::raw` for an interrupt acknowledged as Group 0, which ends
+/// through ICC_EOIR0_EL1 rather than EOIR1. No INTID or GICv2 IAR value
+/// reaches bit 31.
+pub(super) const RAW_GROUP0: u32 = 1 << 31;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Acked {
     pub intid: u32,

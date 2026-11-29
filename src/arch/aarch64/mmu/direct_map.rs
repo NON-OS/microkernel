@@ -26,8 +26,8 @@
 use core::sync::atomic::{AtomicU64, Ordering};
 
 use super::geometry::{BLOCK_2M, ENTRIES, GIB};
-use super::l2_pool::l2_under;
-use super::{image_map, kernel_va, state, PageAttributes};
+use super::l1_span::{l2_for, Half};
+use super::{image_map, kernel_va, PageAttributes};
 
 /// The first physical address the direct map could not reach, or `u64::MAX`.
 static DIRECT_END: AtomicU64 = AtomicU64::new(u64::MAX);
@@ -39,8 +39,8 @@ pub fn direct_map_end() -> u64 {
 }
 
 /// Map `[base, base + size)` into the direct window with 2 MiB blocks.
-/// `KERNEL_SPACE_START` is 512 GiB aligned, so the level 1 index is the
-/// physical gigabyte.
+/// `KERNEL_SPACE_START` is 512 GiB aligned, so each 512 GiB of physical
+/// address space has a level 0 entry of its own (`l1_span`).
 ///
 /// # Safety
 ///
@@ -53,7 +53,7 @@ pub(super) unsafe fn map_direct_range(base: u64, size: u64) {
     let end = base.saturating_add(size);
     while phys < end {
         let l1_idx = (phys / GIB) as usize;
-        let l2 = if l1_idx < ENTRIES { l2_under(state::l1_high(), l1_idx) } else { None };
+        let l2 = l2_for(phys, Half::Direct);
         let Some(l2) = l2 else {
             DIRECT_END.fetch_min(phys, Ordering::Relaxed);
             return;

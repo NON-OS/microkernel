@@ -35,17 +35,27 @@ pub(super) fn requeue(pid: u32) {
     }
 }
 
-/// Nothing else was picked: a Ready `pid` runs on.
-pub(super) fn run_on(pid: u32) {
+/// Nothing else was picked: a Ready `pid` runs on, unless job control has
+/// stopped it. Returns false only for a stopped `pid`, which the caller must
+/// not return into. Like `claim`, the check is made under the state lock a
+/// stop sets the flag under, so a stop either lands before this, and the
+/// process does not run on, or after it, and the stop waits for it to leave
+/// Running at its next preemption point.
+pub(super) fn run_on(pid: u32) -> bool {
     // A yield set the slice to 0; picking itself again starts a fresh one, or
     // the slice never counts down to the tick that preempts it.
     super::state::set_time_slice(super::state::DEFAULT_TIME_SLICE);
-    if let Some(pcb) = PROCESS_TABLE.find_by_pid(pid) {
-        let mut state = pcb.state.lock();
-        if matches!(*state, ProcessState::Ready) {
-            *state = ProcessState::Running;
-        }
+    let Some(pcb) = PROCESS_TABLE.find_by_pid(pid) else {
+        return true;
+    };
+    let mut state = pcb.state.lock();
+    if pcb.is_stopped() {
+        return false;
     }
+    if matches!(*state, ProcessState::Ready) {
+        *state = ProcessState::Running;
+    }
+    true
 }
 
 /// Count a switch to `next`.

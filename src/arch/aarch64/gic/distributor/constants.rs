@@ -29,3 +29,4 @@ pub(super) const CTLR_ENABLE_G0: u32 = 1 << 0;
 pub(super) const CTLR_ENABLE_G1NS: u32 = 1 << 1;
 pub(super) const CTLR_ARE_S: u32 = 1 << 4;
 pub(super) const CTLR_ARE_NS: u32 = 1 << 5;
+pub(super) const CTLR_DS: u32 = 1 << 6;

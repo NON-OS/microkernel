@@ -16,11 +16,25 @@
 
 use core::arch::asm;
 
-pub(super) fn switch_to(kernel_top: u64, irq_top: u64) {
-    unsafe {
-        asm!("mov sp, {0}", in(reg) kernel_top, options(nostack));
-        asm!("msr sp_el0, {0}", in(reg) irq_top, options(nostack));
-    }
+/// Continue in `f(arg)` on the stack whose top is `top`, leaving the current
+/// stack and every frame on it behind.
+///
+/// # Safety
+/// `top` the 16-byte aligned top of a mapped stack nothing else runs on, and
+/// `arg` valid for `f` without anything on the stack being left.
+pub(super) unsafe fn run_on(top: u64, arg: *const (), f: extern "C" fn(*const ()) -> !) -> ! {
+    // x16: an indirect branch through it lands on the `bti c` a function
+    // starts with. x29 and x30 zeroed, so a backtrace ends at `f`.
+    asm!(
+        "mov sp, {top}",
+        "mov x29, xzr",
+        "mov x30, xzr",
+        "br x16",
+        top = in(reg) top,
+        in("x0") arg,
+        in("x16") f,
+        options(noreturn),
+    )
 }
 
 pub(super) fn current_stack_pointer() -> u64 {

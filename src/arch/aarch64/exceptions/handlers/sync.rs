@@ -64,5 +64,5 @@ fn refuse_fp(frame: &ExceptionFrame) -> ! {
         .hex(frame.elr)
         .str(b" signal=SIGILL")
         .end();
-    crate::process::terminate_current_with_signal(SIGILL)
+    crate::process::terminate_process_on_fault(SIGILL)
 }

@@ -44,7 +44,7 @@ mod wait;
 pub use acked::Acked;
 pub use api::{chosen_version, init_gic, init_gic_cpu};
 pub use distributor::GicDistributor;
-pub use enable::{disable_irq, enable_irq};
+pub use enable::{disable_irq, enable_irq, move_to_group0_here};
 pub use icc::set_priority_mask;
 pub use in_service::{
     complete as complete_interrupt, enter as enter_service, leave as leave_service,
@@ -56,7 +56,7 @@ pub use irq_handlers::{
 };
 pub use redistributor::GicRedistributor;
 pub use route::route_spi_here;
-pub use serve::acknowledge_interrupt;
+pub use serve::{acknowledge_fiq, acknowledge_interrupt};
 pub use sgi::{send_sgi, send_sgi_all_others};
 pub use trigger::configure_spi;
 pub use version::GicVersion;

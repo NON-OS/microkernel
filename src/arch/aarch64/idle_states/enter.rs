@@ -31,9 +31,9 @@ use crate::arch::aarch64::cpu::mpidr_affinity;
 /// Wait for an interrupt and take it. Called and returns with IRQs masked.
 pub fn wait() {
     let Some(chosen) = chosen() else {
-        // `wfi` with IRQs open: a no-op when a wake is already pending, so
-        // none is lost between unmasking and waiting.
-        unsafe { asm!("msr daifclr, #2", "wfi", "msr daifset, #2", options(nomem, nostack)) };
+        // `wfi` with IRQs and FIQs open: a no-op when a wake is already
+        // pending, so none is lost between unmasking and waiting.
+        unsafe { asm!("msr daifclr, #3", "wfi", "msr daifset, #3", options(nomem, nostack)) };
         return;
     };
     // Entered masked, as a WFI may be: an IRQ pending at the GIC still ends
@@ -47,7 +47,7 @@ pub fn wait() {
     }
     // The ISB is a context synchronization event, at which a pending,
     // now unmasked interrupt is taken before the mask goes back.
-    unsafe { asm!("msr daifclr, #2", "isb", "msr daifset, #2", options(nomem, nostack)) };
+    unsafe { asm!("msr daifclr, #3", "isb", "msr daifset, #3", options(nomem, nostack)) };
 }
 
 /// The state this CPU may enter now, if any beats a plain WFI.

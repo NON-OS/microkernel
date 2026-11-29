@@ -23,6 +23,8 @@ pub mod abi;
 // The ACPI tables, parsed but not yet read: the UEFI boot path will hand
 // them over (`acpi/mod.rs`).
 pub mod acpi;
+// Apple silicon's AIC and per-core FIQ sources (`apple/mod.rs`).
+pub mod apple;
 pub mod asm;
 pub mod boot;
 mod constants;

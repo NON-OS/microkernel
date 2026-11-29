@@ -29,9 +29,10 @@ use core::mem::size_of;
 use super::direct_map::direct_map_end;
 use super::geometry::KERNEL_SPACE_START;
 use super::kernel_va::io;
+use crate::memory::layout::DIRECTMAP_SIZE;
 
-/// The direct map's one top-level slot, 512 GiB.
-const DIRECT_SPAN: u64 = 1 << 39;
+/// The physical addresses the direct map's window can hold.
+const DIRECT_SPAN: u64 = DIRECTMAP_SIZE;
 
 fn mmu_on() -> bool {
     let sctlr: u64;

@@ -47,7 +47,7 @@ pub fn show(file: &str, line: u32) {
     draw_text(fb, 24 * s, 76 * s, b"details on the serial console", HINT_COLOR);
 }
 
-pub(super) fn draw_text(fb: &KernelFramebuffer, x0: u32, y: u32, text: &[u8], color: u32) -> u32 {
+pub(crate) fn draw_text(fb: &KernelFramebuffer, x0: u32, y: u32, text: &[u8], color: u32) -> u32 {
     let advance = 8 * scale(fb);
     let mut x = x0;
     for &b in text {

@@ -40,5 +40,6 @@ pub fn get_init_process() -> Option<alloc::sync::Arc<ProcessControlBlock>> {
 pub fn reparent_orphans(dead_pid: u32) {
     for child in PROCESS_TABLE.get_children_of(dead_pid) {
         child.ppid.store(1, Ordering::Release);
+        crate::process::job::continue_stopped_orphan(&child);
     }
 }

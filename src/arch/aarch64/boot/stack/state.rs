@@ -16,9 +16,11 @@
 
 use core::cell::UnsafeCell;
 
-use super::types::{ExceptionStack, IrqStack, KernelStack};
+use super::types::KernelStack;
 
 pub const MAX_CPUS: usize = 256;
+
+const _: () = assert!(MAX_CPUS == crate::arch::aarch64::mmu::CPU_SLOTS);
 
 struct StackBank<T, const N: usize> {
     slots: UnsafeCell<[T; N]>,
@@ -42,23 +44,13 @@ impl<T, const N: usize> StackBank<T, N> {
 
 static KERNEL_STACKS: StackBank<KernelStack, MAX_CPUS> =
     StackBank::new([const { KernelStack::new() }; MAX_CPUS]);
-static IRQ_STACKS: StackBank<IrqStack, MAX_CPUS> =
-    StackBank::new([const { IrqStack::new() }; MAX_CPUS]);
-static EXCEPTION_STACKS: StackBank<ExceptionStack, MAX_CPUS> =
-    StackBank::new([const { ExceptionStack::new() }; MAX_CPUS]);
 
 pub(super) fn kernel_top(cpu_id: usize) -> Option<u64> {
     KERNEL_STACKS.get(cpu_id).map(KernelStack::top)
 }
 
-pub(super) fn kernel_base(cpu_id: usize) -> Option<u64> {
+/// Where CPU `cpu_id`'s slot of the bank is, by the address it is reached at
+/// now: the stack window maps the stack onto it.
+pub fn bank_base(cpu_id: usize) -> Option<u64> {
     KERNEL_STACKS.get(cpu_id).map(KernelStack::base)
-}
-
-pub(super) fn irq_top(cpu_id: usize) -> Option<u64> {
-    IRQ_STACKS.get(cpu_id).map(IrqStack::top)
-}
-
-pub(super) fn exception_top(cpu_id: usize) -> Option<u64> {
-    EXCEPTION_STACKS.get(cpu_id).map(ExceptionStack::top)
 }

@@ -28,8 +28,9 @@ use core::sync::atomic::{AtomicUsize, Ordering};
 
 use super::state::PageTable;
 
-/// Enough for 32 GiB of RAM identity and direct mapped, registers beside it.
-const L2_POOL: usize = 72;
+/// Enough for 128 GiB of RAM identity and direct mapped, an M5 Max's most,
+/// with registers in sixteen more gigabytes beside it: 1.1 MiB of tables.
+const L2_POOL: usize = 288;
 static mut KERNEL_L2: [PageTable; L2_POOL] = [PageTable::new(); L2_POOL];
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 

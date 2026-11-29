@@ -16,9 +16,8 @@
 
 use crate::arch::aarch64::context::save_user_frame;
 use crate::arch::aarch64::exceptions::frame::ExceptionFrame;
-use crate::arch::aarch64::gic::{
-    acknowledge_interrupt, complete_interrupt, dispatch_irq, enter_service, leave_service,
-};
+use crate::arch::aarch64::interrupt_controller::entry::{self, Taken};
+use crate::arch::aarch64::interrupt_controller::lines;
 
 use super::fatal::fatal_interrupt;
 use crate::arch::aarch64::timer::is_preemption_tick;
@@ -38,27 +37,33 @@ pub(crate) extern "C" fn aarch64_exc_irq_lower(frame: *mut ExceptionFrame) {
 }
 
 fn handle(frame: &ExceptionFrame, tag: &[u8], from_user: bool) {
-    let Some(acked) = acknowledge_interrupt() else {
+    let Some(taken) = entry::take_irq() else {
         return;
     };
-    let outer = enter_service(acked);
+    serve(taken, frame, tag, from_user)
+}
+
+/// Run the handler for an acknowledged interrupt and finish it, for the IRQ
+/// vectors and, with a Group 0 interrupt, the FIQ ones (fiq.rs).
+pub(super) fn serve(taken: Taken, frame: &ExceptionFrame, tag: &[u8], from_user: bool) {
+    let outer = entry::enter(taken);
     // Before the tick runs: it switches away from a thread killed elsewhere,
     // and gives way to a woken band, only on a tick that interrupted EL0.
     // The vector says which: lower-EL entries sit from 0x400 (Arm ARM,
     // vector table offsets; recalled, unverified).
-    if is_preemption_tick(acked.intid) {
+    if is_preemption_tick(taken.line) {
         crate::process::accounting::set_tick_origin(from_user);
     }
-    let handled = dispatch_irq(acked.intid);
+    let handled = lines::serve(taken.line);
     // A handler may have finished it already; this finishes it otherwise.
-    complete_interrupt();
-    leave_service(outer);
+    entry::complete();
+    entry::leave(outer);
     if !handled {
-        fatal_interrupt(tag, Some(acked.intid), frame)
+        fatal_interrupt(tag, Some(taken.line), frame)
     }
     // After the interrupt is finished, as x86_64's tick does it: a teardown
     // queued by an exit is finished here, or never on this architecture.
-    if is_preemption_tick(acked.intid) {
+    if is_preemption_tick(taken.line) {
         crate::process::exit::reclaim_at_tick(from_user);
     }
     if from_user {

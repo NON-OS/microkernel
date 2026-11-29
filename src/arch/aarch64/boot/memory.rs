@@ -68,7 +68,13 @@ pub(crate) fn init_boot_memory(info: &BootInfo) {
     }
     reserve::apply(info, &ram, pool.as_ref());
     serial::println(b"[MEM] phys init OK");
-    let pool = pool.map(uncached::cut);
+    let pool = match pool {
+        Some(pool) => Some(uncached::cut(pool)),
+        None => {
+            uncached::from_span(info, &ram, (start, end), image_bounds);
+            None
+        }
+    };
     dma::init_display_pool();
     let (dma_base, dma_pages) = pool.map_or((0, 0), |p| (p.base, p.pages));
     dma::init_low32_pool(dma_base, dma_pages);

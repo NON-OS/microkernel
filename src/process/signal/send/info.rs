@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::process::signal::error::SignalError;
-use crate::process::signal::helpers::{can_be_ignored, is_valid_signal};
+use crate::process::signal::helpers::is_valid_signal;
 use crate::process::signal::siginfo::SigInfo;
 use crate::process::with_process_mut;
 
@@ -25,9 +25,6 @@ pub fn send_signal_info(target_pid: u32, signo: u8, info: SigInfo) -> Result<(),
     }
     with_process_mut(target_pid, |pcb| {
         let mut signals = pcb.signals.lock();
-        if signals.get_action(signo).is_ignored() && can_be_ignored(signo) {
-            return Ok(());
-        }
         signals.queue_signal(signo, info)
     })
     .ok_or(SignalError::ProcessNotFound)?

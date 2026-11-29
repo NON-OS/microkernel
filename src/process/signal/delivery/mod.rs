@@ -16,10 +16,7 @@
 
 pub mod default;
 pub mod dispatch;
-pub mod install;
-pub mod sigreturn;
 pub mod syscall_return;
 
 pub use dispatch::dispatch_one;
-pub use sigreturn::sigreturn_current;
 pub use syscall_return::run_on_syscall_return;
