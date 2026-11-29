@@ -40,13 +40,15 @@ the kernel image via `src/security/nonos_trust_anchor/baked.rs`.
 ## Verified capsules
 
 Every root-included `userland/*/Capsule.mk` entry ships with a
-committed NØNOS-ID cert, CapsuleManifest v3, and Groth16 capsule
-attestation trailer under `capsules/`. The current fleet contains
-57 capsules. The verifier accepts a capsule only when the cert
-decodes against the baked trust-anchor policy, the manifest verifies
-under the capsule publisher keys, the manifest `payload_hash` matches
-the ELF bytes, and the ZK trailer binds the capsule hash and exact
-capability mask.
+committed NØNOS-ID cert, CapsuleManifest v3, and STARK capsule
+attestation trailer (`NATTV4`, `nonos-attest-path`) under `capsules/`.
+The committed set holds 168 of each: `*.nonos_id_cert.bin`,
+`*.manifest.bin` and `*.zk_trailer.bin`. The verifier accepts a capsule
+only when the cert decodes against the baked trust-anchor policy, the
+manifest verifies under the capsule publisher keys, the manifest
+`payload_hash` matches the ELF bytes, and the trailer's Merkle path and
+STARK proof bind the capsule hash and exact capability mask under the
+policy root.
 
 Per-capsule identity (handle, namespace, endpoints, caps, publisher
 key paths, validity window) lives in each `userland/<capsule>/Capsule.mk`;
