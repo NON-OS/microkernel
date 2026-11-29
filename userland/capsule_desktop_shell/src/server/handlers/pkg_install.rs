@@ -13,8 +13,11 @@ use nonos_app_skeleton::log_line::{say as log, Line};
 use crate::render::sync_toast_layer;
 use crate::state::says::{named, package};
 use crate::state::toast::TOAST_TEXT_MAX;
-use crate::state::{Context, NotifyLevel, PkgInstallPrompt};
+#[cfg(feature = "desktop-dock")]
+use crate::state::PkgInstallPrompt;
+use crate::state::{Context, NotifyLevel};
 
+#[cfg(feature = "desktop-dock")]
 pub fn begin(ctx: &mut Context, index: usize) {
     let Some(name) = ctx.store_apps.pkg_files.get(index) else { return };
     let mut path = Vec::with_capacity(b"/pkgs/".len() + name.len());
