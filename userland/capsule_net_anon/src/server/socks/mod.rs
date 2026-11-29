@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! SOCKS5 over IPC into the Anyone network.
+//! SOCKS5 over IPC into Tor.
 //!
 //! The browser speaks RFC 1928 as bytes to this service, as it does to
 //! net.socks5 for Nym, and the frames share the service port with the API:
@@ -22,9 +22,8 @@
 //! Names travel to the exit to resolve, so no lookup leaves this machine.
 
 mod answer;
-mod anyone;
-mod anyone_open;
-mod anyone_stream;
+mod auth;
+mod auth_wire;
 mod conv;
 mod frame;
 mod front;
@@ -36,6 +35,9 @@ mod reply;
 mod request;
 mod stage;
 mod stages;
+mod tor;
+mod tor_open;
+mod tor_stream;
 mod tunnel;
 mod turn;
 mod who;

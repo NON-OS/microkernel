@@ -30,6 +30,8 @@ pub const UNSENT_MAX: usize = 256 * 1024;
 pub enum Stage {
     #[default]
     Greeting,
+    /// Reading the username and password (RFC 1929) the caller chose to give.
+    Auth,
     Request,
     Connecting(u16),
     Relay(u16),
