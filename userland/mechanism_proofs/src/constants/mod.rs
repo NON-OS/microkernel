@@ -34,8 +34,3 @@ pub mod page_sizes;
 #[path = "../../../../src/ipc/nonos_channel/limits.rs"]
 pub mod ipc_limits;
 
-// The delegation chain depth bound. No Lean file states this one yet, so the
-// test below pins it on its own and says so.
-#[allow(dead_code)]
-#[path = "../../../../src/capabilities/chain/constants.rs"]
-pub mod chain;

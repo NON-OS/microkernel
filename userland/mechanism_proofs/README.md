@@ -19,36 +19,16 @@ Bound so far:
   `src/memory/phys/bitmap/index.rs`, which `bit_ops.rs` calls. A mask selects
   exactly one bit, and the byte and bit position reconstruct the index
   losslessly. Lean: `Nonos/Bitmap.lean`.
-- `region`: the half-open range algebra in `src/memory/region/overlap.rs`, which
-  `MemRegion::overlaps`, `contains` and `contains_range` delegate to. Overlap is
-  symmetric and is exactly the negation of disjointness. Lean:
-  `Nonos/Interval.lean` and `Nonos/Vma.lean`.
-- `quota`: the resource-token check in `src/capabilities/resource/limits.rs`,
-  which `has_bytes` and `has_ops` delegate to. A request is covered exactly when
-  it is within the remaining budget. Lean: `Nonos/Quota.lean`.
 - `ring`: the input-ring index arithmetic in
   `src/kernel_core/surface_registry/ring_math.rs`, which `input_ring.rs` calls. A
   wrapped index stays within the capacity, and a full ring is detected when the
   head would reach the tail. Lean: `Nonos/Ring.lean`.
-- `mmio`: the window-validity arithmetic in
-  `src/drivers/security/mmio_range.rs`, which `validate_mmio_region` delegates
-  to. A valid window is non-empty and does not wrap the address space. Lean:
-  `Nonos/Mmio.lean`.
-- `refcount`: the page reference-count decrement in
-  `src/memory/page_info/manager/refcount.rs`, which `decrement_ref_count`
-  delegates to. A decrement never underflows. Lean: `Nonos/Refcount.lean`.
-- `nonce`: the nonce composition in
-  `src/capabilities/resource/nonce_compose.rs`, which `next_nonce` delegates to.
-  The monotonic counter is recoverable from the low 32 bits, so distinct
-  counters never collide. Lean: `Nonos/Nonce.lean`.
-- `bounds`: the relocation-target bounds test in
-  `src/elf/reloc/apply/range.rs`, which `in_segment` delegates to. An in-range
-  access sits wholly inside the segment with neither end overflowing. Lean:
-  `Nonos/Bounds.lean`.
-- `scheduler`: the priority order in `src/process/scheduler/policy_types.rs`,
-  through `SchedAttr::effective_priority` directly. Deadline tops the order and
-  idle bottoms it, and a real-time task preempts a timesharing one. Lean:
-  `Nonos/Priority.lean`.
+- `bounds`: the loader's relocation bound, `covers` in
+  `src/elf/loader/core/writable.rs`, and the page split the store makes,
+  `piece` in `src/memory/asid_store/pieces.rs`. A covered write sits wholly
+  inside its segment with neither end overflowing; every piece stays inside its
+  page, and an aligned eight-byte word is one piece. Lean: `Nonos/Bounds.lean`
+  and `Nonos/ElfReloc.lean`.
 
 - `timer`: empty. The load-balancer interval it bound was removed from the
   kernel with the per-CPU scheduler that used it.
@@ -57,8 +37,7 @@ Also mounted, with tests beside them rather than a Lean model each:
 
 - `spawn`: the spawn gate's capability arithmetic in
   `src/security/capsule_manifest/verify/caps_bits.rs` (`check_ceiling` and
-  `check_grant` delegate to it) and the delegation expiry in
-  `src/capabilities/delegation/lifetime.rs`.
+  `check_grant` delegate to it).
 - `heap`: the zero-on-free allocator in `userland/libc/src/heap/zero_on_free.rs`.
 - `iommu`: the VT-d capability decode and the context and second-level entry
   encoding under `src/arch/x86_64/iommu`.

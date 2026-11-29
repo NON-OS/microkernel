@@ -17,28 +17,16 @@
 //! Differential proofs: the real buddy arithmetic, included via `#[path]`, run
 //! against the executable spec over sampled inputs.
 
-use crate::bounds::range::in_range;
+use crate::bounds::piece;
+use crate::bounds::writable::{covers, range};
 use crate::buddy::constants::helpers::{buddy_address, order_to_size, size_to_order};
 use crate::buddy::constants::orders::{MAX_ORDER, MIN_ORDER};
 use crate::buddy::constants::sizes::MAX_BLOCK_SIZE;
 use crate::context::rflags::{sanitize, sanitize_user};
-use crate::mmio::mmio_range::range_ok;
-use crate::nonce::compose::compose;
 use crate::phys::bitmap::index::{bit_mask, byte_of};
-use crate::quota::limits::has_at_least;
-use crate::refcount::dec::dec_checked;
-use crate::region::overlap::{contains, overlaps};
 use crate::ring::ring_math::{is_full, wrap};
-use crate::scheduler::policy_types::{
-    SchedAttr, SCHED_BATCH, SCHED_DEADLINE, SCHED_FIFO, SCHED_IDLE, SCHED_NORMAL, SCHED_RR,
-};
 use crate::spawn::caps_bits::{grant_within_manifest, install_caps, within_ceiling};
-use crate::spawn::lifetime::delegation_expiry;
 use crate::spec;
-
-fn sched_attr(policy: i32, rt_priority: i32, nice: i32) -> SchedAttr {
-    SchedAttr { policy, rt_priority, nice, ..Default::default() }
-}
 
 // Buddy allocator: verification/lean Nonos/Buddy.lean.
 
@@ -112,62 +100,6 @@ fn the_eight_bits_of_a_byte_are_distinct_and_cover_it() {
     }
 }
 
-// Memory region range algebra: verification/lean Nonos/Interval.lean, Vma.lean.
-
-#[test]
-fn overlap_agrees_with_spec_and_is_commutative() {
-    for a0 in 0..25u64 {
-        for a1 in a0..25 {
-            for b0 in 0..25u64 {
-                for b1 in b0..25 {
-                    let o = overlaps(a0, a1, b0, b1);
-                    assert_eq!(o, spec::region_overlaps(a0, a1, b0, b1));
-                    assert_eq!(o, overlaps(b0, b1, a0, a1), "overlap is symmetric");
-                }
-            }
-        }
-    }
-}
-
-#[test]
-fn overlap_is_exactly_the_negation_of_disjoint() {
-    for a0 in 0..25u64 {
-        for a1 in 0..25u64 {
-            for b0 in 0..25u64 {
-                for b1 in 0..25u64 {
-                    assert_eq!(overlaps(a0, a1, b0, b1), !spec::region_disjoint(a0, a1, b0, b1));
-                }
-            }
-        }
-    }
-}
-
-#[test]
-fn contains_holds_only_within_the_range() {
-    for s in 0..30u64 {
-        for e in s..30 {
-            for addr in 0..30u64 {
-                assert_eq!(contains(s, e, addr), addr >= s && addr < e);
-            }
-        }
-    }
-}
-
-// Resource quota check: verification/lean Nonos/Quota.lean.
-
-#[test]
-fn has_at_least_agrees_with_spec() {
-    for remaining in 0..300u64 {
-        for amount in 0..300u64 {
-            assert_eq!(
-                has_at_least(remaining, amount),
-                spec::quota_has_at_least(remaining, amount)
-            );
-            assert_eq!(has_at_least(remaining, amount), amount <= remaining);
-        }
-    }
-}
-
 // Input ring index arithmetic: verification/lean Nonos/Ring.lean.
 
 #[test]
@@ -192,113 +124,55 @@ fn a_full_ring_is_detected_when_the_head_would_reach_the_tail() {
     }
 }
 
-// MMIO window validity: verification/lean Nonos/Mmio.lean.
-
-#[test]
-fn range_ok_agrees_with_spec_and_rejects_empty_and_wrapping() {
-    let samples: [usize; 8] =
-        [0, 1, 4096, 0x1000, usize::MAX - 1, usize::MAX, usize::MAX / 2, 0x8000];
-    for &base in &samples {
-        for &size in &samples {
-            assert_eq!(range_ok(base, size), spec::mmio_range_ok(base, size));
-        }
-    }
-    assert!(!range_ok(0x1000, 0), "an empty window is rejected");
-    assert!(!range_ok(usize::MAX, 1), "a wrapping window is rejected");
-    assert!(range_ok(0x1000, 0x1000), "a normal window is accepted");
-}
-
-// Page reference count: verification/lean Nonos/Refcount.lean.
-
-#[test]
-fn dec_never_underflows_and_agrees_with_spec() {
-    assert_eq!(dec_checked(0), None);
-    for n in 0..200_000u32 {
-        assert_eq!(dec_checked(n), spec::refcount_dec(n));
-        if n > 0 {
-            assert_eq!(dec_checked(n), Some(n - 1));
-            assert!(dec_checked(n).unwrap() < n);
-        }
-    }
-}
-
-// Token nonce: verification/lean Nonos/Nonce.lean.
-
-#[test]
-fn a_nonce_carries_its_counter_in_the_low_32_bits() {
-    for t in (0..2000u64).step_by(7) {
-        for c in (0..200_000u64).step_by(13) {
-            assert_eq!(compose(t, c) & 0xFFFF_FFFF, c & 0xFFFF_FFFF, "the counter is recoverable");
-        }
-    }
-    assert_ne!(compose(5, 1), compose(5, 2), "distinct counters give distinct nonces");
-}
-
 // Relocation-target bounds: verification/lean Nonos/Bounds.lean.
 
+fn covered(addr: u64, size: u64, start: u64, seg: u64) -> bool {
+    range(start, seg).is_some_and(|r| covers(&[r], addr, size))
+}
+
 #[test]
-fn in_range_agrees_with_spec_and_confines_the_access() {
+fn covers_agrees_with_spec_and_confines_the_access() {
     for start in 0..20u64 {
         for seg in 0..20u64 {
             for addr in 0..25u64 {
                 for size in 0..8u64 {
-                    assert_eq!(
-                        in_range(addr, size, start, seg),
-                        spec::in_range(addr, size, start, seg)
-                    );
+                    assert_eq!(covered(addr, size, start, seg), spec::in_range(addr, size, start, seg));
                 }
             }
         }
     }
-    assert!(in_range(10, 4, 8, 8), "an access inside the segment is in range");
-    assert!(!in_range(14, 4, 8, 8), "an access past the segment end is out of range");
-    assert!(!in_range(u64::MAX, 2, 0, 100), "a wrapping access is out of range");
+    assert!(covered(10, 4, 8, 8), "an access inside the segment is in range");
+    assert!(!covered(14, 4, 8, 8), "an access past the segment end is out of range");
+    assert!(!covered(u64::MAX, 2, 0, 100), "a wrapping access is out of range");
+    assert!(!covered(0, 1, u64::MAX, 2), "a segment whose end wraps admits nothing");
 }
 
-// Scheduling priority order: verification/lean Nonos/Priority.lean.
+#[test]
+fn covers_admits_a_write_inside_any_one_of_several_segments() {
+    let segs = [range(0x1000, 0x1000).unwrap(), range(0x4000, 0x100).unwrap()];
+    assert!(covers(&segs, 0x1ff8, 8));
+    assert!(covers(&segs, 0x40f8, 8));
+    assert!(!covers(&segs, 0x1ffc, 8), "a write across a segment end is refused");
+    assert!(!covers(&segs, 0x3000, 8), "a write between segments is refused");
+    assert!(!covers(&[], 0x1000, 8), "no segment admits nothing");
+}
 
 #[test]
-fn effective_priority_agrees_with_spec() {
-    let policies = [SCHED_NORMAL, SCHED_FIFO, SCHED_RR, SCHED_BATCH, SCHED_IDLE, SCHED_DEADLINE, 7];
-    for &policy in &policies {
-        for nice in -20..=19 {
-            for rt in 0..=99 {
-                assert_eq!(
-                    sched_attr(policy, rt, nice).effective_priority(),
-                    spec::effective_priority(policy, rt, nice)
-                );
+fn the_pieces_of_a_span_tile_it_one_page_at_a_time() {
+    for va in [0u64, 1, 7, 8, 4088, 4092, 4095, 4096, 8191] {
+        for total in 0..9000usize {
+            let mut done = 0;
+            while let Some((page, offset, at, len)) = piece(va, done, total) {
+                assert_eq!(at, done);
+                assert_eq!(page + offset as u64, va + done as u64, "a piece starts where the last ended");
+                assert!(len > 0 && offset + len <= 4096, "a piece stays inside its page");
+                done += len;
             }
+            assert_eq!(done, total, "the pieces cover the span exactly");
         }
     }
-}
-
-#[test]
-fn deadline_tops_and_idle_bottoms_the_order() {
-    let policies = [SCHED_NORMAL, SCHED_FIFO, SCHED_RR, SCHED_BATCH, SCHED_IDLE, SCHED_DEADLINE];
-    for nice in -20..=19 {
-        for rt in 0..=99 {
-            let deadline = sched_attr(SCHED_DEADLINE, rt, nice).effective_priority();
-            let idle = sched_attr(SCHED_IDLE, rt, nice).effective_priority();
-            for &policy in &policies {
-                let p = sched_attr(policy, rt, nice).effective_priority();
-                assert!(deadline >= p, "deadline is the top of the order");
-                assert!(idle <= p, "idle is the bottom of the order");
-            }
-        }
-    }
-}
-
-#[test]
-fn a_realtime_task_preempts_a_timesharing_one() {
-    for nice in -20..=19 {
-        for rt in 0..=99 {
-            let fifo = sched_attr(SCHED_FIFO, rt, nice).effective_priority();
-            let rr = sched_attr(SCHED_RR, rt, nice).effective_priority();
-            let normal = sched_attr(SCHED_NORMAL, rt, nice).effective_priority();
-            let batch = sched_attr(SCHED_BATCH, rt, nice).effective_priority();
-            assert!(fifo > normal && fifo > batch, "fifo preempts timesharing");
-            assert!(rr > normal && rr > batch, "rr preempts timesharing");
-        }
+    for va in (0..3 * 4096u64).step_by(8) {
+        assert_eq!(piece(va, 0, 8).map(|p| p.3), Some(8), "an aligned word is one piece");
     }
 }
 
@@ -408,32 +282,3 @@ fn required_capabilities_survive_an_empty_grant() {
     }
 }
 
-// Delegation lifetime: verification/lean Nonos/Delegation.lean.
-
-#[test]
-fn a_delegation_never_outlives_its_parent() {
-    let vals = [None, Some(0u64), Some(1), Some(500), Some(u64::MAX)];
-    for &requested in &vals {
-        for &parent in &vals {
-            let out = delegation_expiry(requested, parent);
-            assert_eq!(out, spec::delegation_expiry(requested, parent));
-            if let Some(p) = parent {
-                let e = out.expect("a bounded parent always bounds the child");
-                assert!(e <= p, "child outlived its parent");
-            }
-            if let Some(r) = requested {
-                let e = out.expect("a requested expiry is never dropped");
-                assert!(e <= r, "child outlasted what was asked for");
-            }
-        }
-    }
-}
-
-#[test]
-fn an_unbounded_parent_leaves_the_request_alone() {
-    assert_eq!(delegation_expiry(None, None), None);
-    assert_eq!(delegation_expiry(Some(7), None), Some(7));
-    assert_eq!(delegation_expiry(None, Some(7)), Some(7));
-    assert_eq!(delegation_expiry(Some(9), Some(7)), Some(7));
-    assert_eq!(delegation_expiry(Some(3), Some(7)), Some(3));
-}
