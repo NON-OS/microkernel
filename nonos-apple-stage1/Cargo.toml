@@ -1,0 +1,61 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# The NONOS first stage for Apple silicon: the raw boot object iBoot loads
+# from a NONOS volume beside macOS. Built for aarch64-unknown-none-softfloat as a
+# static position-independent executable linked at 0 (link.ld), then made a
+# raw image whose entry is 0x800 in (kmutil configure-boot --raw
+# --entry-point 2048 --lowest-virtual-address 0).
+[package]
+name = "nonos-apple-stage1"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+
+[[bin]]
+name = "nonos-apple-stage1"
+path = "src/main.rs"
+test = false
+bench = false
+
+# The kernel checks, the UEFI loader's own: the same image format, the same
+# hybrid signature, the same self-attestation, against the same trust anchors
+# (build.rs). blake3 is built pure, so no C or SIMD of its own reaches a
+# stage that uses no FP or SIMD register.
+[dependencies]
+blake3 = { version = "1.5", default-features = false, features = ["pure"] }
+ed25519-dalek = { version = "2.1.1", default-features = false }
+# Pinned at the version that fixed RUSTSEC-2024-0344, as the loader pins it.
+curve25519-dalek = { version = "4.1.3", default-features = false }
+sha2 = { version = "0.10", default-features = false, features = ["force-soft"] }
+nonos-attest-path = { path = "../nonos-attest-path" }
+nonos-mldsa65 = { path = "../nonos-mldsa65" }
+# The commit the loader's lock holds, named here so the stage cannot drift.
+nox_verify = { git = "https://github.com/NON-OS/STARKs.git", rev = "a41bb8bb0dacfea614acc6fb500d0b96abd78d2b" }
+
+[build-dependencies]
+blake3 = "1.5"
+ed25519-dalek = { version = "2.1", default-features = false }
+
+# The loader's image checks name a development-only feature, dev-attest,
+# that admits a path-only trailer. The stage never has it: declared here as
+# a known cfg so the shared files build without warnings, never as a
+# feature anything can turn on.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("dev-attest"))'] }
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+lto = true
+codegen-units = 1
+debug = false
+
+[profile.dev]
+panic = "abort"
+
+[workspace]
+
+[features]
+# Under QEMU, report each step through Arm semihosting.
+semihosting = []
