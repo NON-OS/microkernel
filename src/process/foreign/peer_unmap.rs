@@ -44,6 +44,7 @@ pub fn sys_peer_unmap(pid: u64, addr: u64, len: u64) -> i64 {
     if !span_ok(addr, len) {
         return ERRNO_INVAL;
     }
+    super::lazy::unmark(asid, addr, addr + len);
     let group = crate::hardware::broker::holder_of(pid as u32);
     unpin_meeting(group, addr, len);
     let mut held = Held::collect(group, addr, len);

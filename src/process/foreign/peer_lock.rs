@@ -54,5 +54,6 @@ pub(super) fn hold(pid: u32) -> Option<(u32, Held)> {
 /// either finished first or finds no guest. Calls on other guests go on.
 pub fn without_peer_calls<R>(asid: u32, f: impl FnOnce() -> R) -> R {
     let _held = crate::smp::lock_responsive(&ADDRESS_SPACES[stripe_of(asid)]);
+    super::lazy::forget(asid);
     f()
 }

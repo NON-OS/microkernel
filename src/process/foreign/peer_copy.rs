@@ -16,8 +16,6 @@
 
 //! Moving bytes between a supervisor and a guest it created.
 
-use crate::memory::addr::VirtAddr;
-use crate::memory::paging::manager::translate_in_asid;
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL};
 
 use super::peer_chunk::{chunk_copy, validate};
@@ -45,7 +43,7 @@ pub fn sys_peer_copy(pid: u64, guest_addr: u64, buf: u64, len: u64, to_guest: u6
         let page = va & !(PAGE - 1);
         let offset = va - page;
         let chunk = core::cmp::min(PAGE - offset, len - done);
-        let Some(phys) = translate_in_asid(asid, VirtAddr::new(page)) else {
+        let Some(phys) = super::lazy::resolve(asid, page) else {
             return ERRNO_FAULT;
         };
         if chunk_copy(phys, offset, buf + done, chunk, writing).is_err() {

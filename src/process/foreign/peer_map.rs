@@ -20,14 +20,16 @@ use crate::memory::addr::VirtAddr;
 use crate::memory::paging::manager::{map_page_in_asid, translate_in_asid};
 use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_NOMEM};
 
+use super::lazy::LAZY;
 use super::peer_guard::{in_user_half, supervised_asid, MAX_SPAN, PAGE};
+use super::peer_prot::wx_refused;
 use super::peer_protect::perms_of;
 
 fn span_ok(addr: u64, len: u64) -> bool {
     len != 0 && len <= MAX_SPAN && addr % PAGE == 0 && in_user_half(addr, len)
 }
 
-/// `MkPeerMap`: map `[addr, addr + len)` in a guest the caller supervises.
+/// `MkPeerMap`: back `[addr, addr + len)` of a supervised guest, now or (LAZY) when touched.
 pub fn sys_peer_map(pid: u64, addr: u64, len: u64, prot: u64) -> i64 {
     let Some(caller) = crate::process::current_pid() else {
         return ERRNO_INVAL;
@@ -36,8 +38,11 @@ pub fn sys_peer_map(pid: u64, addr: u64, len: u64, prot: u64) -> i64 {
         Ok(pair) => pair,
         Err(e) => return e,
     };
-    if !span_ok(addr, len) {
+    if !span_ok(addr, len) || wx_refused(prot) {
         return ERRNO_INVAL;
+    }
+    if prot & LAZY != 0 && super::lazy::mark(asid, addr, addr + len, prot & !LAZY) {
+        return 0;
     }
     let perms = perms_of(prot);
     let mut mapped = 0;
@@ -51,13 +56,9 @@ pub fn sys_peer_map(pid: u64, addr: u64, len: u64, prot: u64) -> i64 {
              * Out of frames is said once per refused call, with the numbers,
              * on the serial console: warnings reach only the screen by then.
              */
+            let (n, free) = (len.div_ceil(PAGE), crate::memory::frame_alloc::total_free_frames());
             let line = alloc::format!(
-                "[PEER] pid {} got {} of {} pages at {:#x}; {} frames free",
-                pid,
-                i,
-                len.div_ceil(PAGE),
-                addr,
-                crate::memory::frame_alloc::total_free_frames()
+                "[PEER] pid {pid} got {i} of {n} pages at {addr:#x}; {free} frames free"
             );
             crate::sys::serial::println(line.as_bytes());
             return ERRNO_NOMEM;
