@@ -20,7 +20,7 @@ extern crate alloc;
 use alloc::vec::Vec;
 
 use crate::transport::{Transport, TransportError};
-use crate::wire::{parse_advertisement, RemoteRef};
+use crate::wire::{advertised_caps, parse_advertisement, RemoteRef};
 
 /// The service name a fetch advertises under.
 pub(super) const UPLOAD_PACK: &str = "git-upload-pack";
@@ -40,4 +40,20 @@ pub fn discover<T: Transport>(
     path.push_str(service);
     let body = transport.get(&path)?;
     parse_advertisement(&body).map_err(|_| TransportError::Malformed)
+}
+
+/// The advertisement and the capabilities the server listed with it.
+///
+/// A request built from these claims only what the server offered, which is
+/// what a fetch that sends shallow or deepen lines has to check first.
+pub fn discover_with_caps<T: Transport>(
+    transport: &mut T,
+    service: &str,
+) -> Result<(Vec<RemoteRef>, Vec<alloc::string::String>), TransportError> {
+    let mut path = alloc::string::String::from("/info/refs?service=");
+    path.push_str(service);
+    let body = transport.get(&path)?;
+    let refs = parse_advertisement(&body).map_err(|_| TransportError::Malformed)?;
+    let caps = advertised_caps(&body).map_err(|_| TransportError::Malformed)?;
+    Ok((refs, caps))
 }
