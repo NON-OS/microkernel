@@ -47,12 +47,13 @@ impl Store {
             .count() as u64
     }
 
-    /// Every path under `prefix` that `viewer` may see. A Linux family's
+    /// Every path under `prefix` that `viewer` may see, from what `shown`
+    /// leaves, so a guarded name never spends the budget. A Linux family's
     /// scratch directories are its own: listed to the process that made
     /// them, and to no file manager, editor or other capsule.
     pub fn list(&self, prefix: &str, max_bytes: usize, viewer: u32) -> Vec<u8> {
         let mut out = Vec::new();
-        for f in self.files.iter() {
+        for f in self.shown(prefix) {
             if !f.name.starts_with(prefix) || (f.name.starts_with(PRIVATE) && f.owner != viewer) {
                 continue;
             }
