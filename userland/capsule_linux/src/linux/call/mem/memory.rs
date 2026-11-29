@@ -58,6 +58,9 @@ pub fn munmap(guest: &mut Guest, addr: u64, len: u64) -> u64 {
     match guest.unmap(start, span) {
         rc if rc == -errno::ENOMEM => errno::fail(errno::ENOMEM),
         rc if rc < 0 => errno::fail(errno::EINVAL),
-        _ => errno::ok(0),
+        _ => {
+            super::map_reuse::freed(guest.pid, start, span);
+            errno::ok(0)
+        }
     }
 }
