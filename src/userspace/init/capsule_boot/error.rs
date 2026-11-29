@@ -41,5 +41,6 @@ pub(super) fn message(prefix: &str, err: SpawnError) -> alloc::string::String {
         SpawnError::ImageCeiling => {
             alloc::format!("{}: refused, its caps exceed the image ceiling", prefix)
         }
+        SpawnError::Killed => alloc::format!("{}: killed while it was being installed", prefix),
     }
 }
