@@ -3,6 +3,14 @@
 This directory holds a vendored snapshot of [PQClean](https://github.com/PQClean/PQClean),
 the reference C implementations of post-quantum cryptographic primitives.
 
+Upstream commit: `3730b32aa50ba9e712592c1476bdd048f5f6ed7e`. Every file here
+other than this one is byte-identical to that commit's, and upstream's `test/`
+directory (129 files) is left out. The directories compiled below are also
+identical to upstream's last commit, `0586a824fc0d49df0b6b6e9179d8d15d06d0974f`;
+the 20 upstream CI workflow files under `.github/workflows` are the ones that
+differ between the two. Checked file by file against a clone of upstream for
+NKA-2026-017.
+
 ## Why it is vendored
 
 Upstream PQClean enters read-only archive status in July 2026. The kernel
@@ -15,9 +23,9 @@ audit can replay any past kernel build without external network access.
 Only the algorithms used by NONOS:
 
 - `crypto_sign/ml-dsa-65/clean/` -- hybrid manifest + cert signatures
-- `crypto_kem/ml-kem-512/clean/`
-- `crypto_kem/ml-kem-768/clean/`
-- `crypto_kem/ml-kem-1024/clean/`
+- `crypto_kem/ml-kem-512/clean/`, `crypto_kem/ml-kem-768/clean/` or
+  `crypto_kem/ml-kem-1024/clean/`: `build.rs` compiles one of the three per
+  kernel build
 - `common/fips202.c`, `common/randombytes.c`, `common/aes.c` (as needed)
 
 All other algorithm directories (Falcon, HQC, McEliece, SPHINCS+, ML-DSA-44,
@@ -27,22 +35,28 @@ ML-DSA-87) are present on disk but never compiled by `build.rs` (kernel) or
 
 ## Tamper detection
 
-The vendored tree's git object hash is pinned. CI verifies the hash on
-every push via `nonos-ci/check-pqclean-pin.sh`. Any modification to any
-file under this directory changes the tree hash and fails the gate.
+A hash of the vendored tree's committed listing is pinned: every path under
+this directory with its git object id, this file left out, hashed with
+`git hash-object`. `nonos-ci/check-pqclean-pin.sh` computes it from `HEAD`
+and compares; `nonos-ci/run-static-checks.sh` runs it, and CI runs that
+through the `static-tree` flake check (`tools/nix/checks.nix`). It hashes
+`HEAD`, so it checks committed state, which is what CI builds. Any committed change
+to a file under this directory changes the hash and fails the check. It pins
+the bytes vendored here, and says nothing of upstream by itself; the upstream
+commit above is what ties them to PQClean.
 
 Current pin:
 
 ```
-PQCLEAN_TREE_SHA=2306482bedca390e1c9e83508a86a81f7f6a83a2
+PQCLEAN_TREE_SHA=0fd27931b0d2587e95c0715c2d9065a07dcc7304
 ```
 
 To intentionally update the snapshot:
 
 1. Replace the tree contents.
 2. Run `git add third_party/pqclean`.
-3. Read the new hash with `git rev-parse HEAD:third_party/pqclean` (use
-   `--no-index` against the index for an uncommitted check).
+3. Commit, then read the new hash the way the check computes it:
+   `git ls-tree -r HEAD third_party/pqclean | grep -v PROVENANCE.md | git hash-object --stdin`.
 4. Update `PQCLEAN_TREE_SHA` above and in `nonos-ci/check-pqclean-pin.sh`.
 5. Re-run the host-signer test suite (`cd nonos-sign && cargo test
    --release --test artifacts`) and confirm the manifest verifier still
