@@ -23,7 +23,6 @@ pub(super) fn spawn() {
     spawn_calculator();
     spawn_clock();
     spawn_browser();
-    spawn_snake();
     spawn_wallet_nonos();
     spawn_terminal();
     spawn_file_manager();
@@ -164,14 +163,6 @@ fn spawn_audio_player() {
 }
 #[cfg(not(feature = "nonos-capsule-audio-player"))]
 fn spawn_audio_player() {}
-
-#[cfg(feature = "nonos-capsule-snake")]
-fn spawn_snake() {
-    use crate::userspace::capsule_snake as c;
-    super::boot::capsule("APP-SNAKE", "app_snake", c::spawn_snake_capsule, c::shared_state);
-}
-#[cfg(not(feature = "nonos-capsule-snake"))]
-fn spawn_snake() {}
 
 /*
  * The Linux personality. Spawned at boot while it hosts one embedded
