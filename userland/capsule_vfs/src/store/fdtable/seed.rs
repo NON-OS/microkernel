@@ -47,6 +47,7 @@ impl Store {
         self.seed_file("/images/field.png", include_bytes!("../../../testimages/field.png"));
         self.seed_capsule_store();
         self.seed_audio_store();
+        self.seed_recon_lab();
     }
 
     #[cfg(not(feature = "seed-terminal-store"))]
@@ -67,6 +68,31 @@ impl Store {
     fn seed_audio_store(&mut self) {
         self.seed_file("/audio/boot_tone.wav", include_bytes!("../../testassets/boot_tone.wav"));
         self.seed_file("/audio/boot_tone.mp3", include_bytes!("../../testassets/boot_tone.mp3"));
+    }
+
+    #[cfg(not(feature = "seed-recon-lab"))]
+    fn seed_recon_lab(&mut self) {}
+
+    /// The recon probe's development lab: the trust root, a scope that names
+    /// only the QEMU host's lab server (10.0.2.2), and the scope's signature
+    /// by the lab key in the trust root.
+    #[cfg(feature = "seed-recon-lab")]
+    fn seed_recon_lab(&mut self) {
+        let _ = self.mkdir("/etc", 0);
+        let _ = self.mkdir("/etc/nonos-recon", 0);
+        let _ = self.mkdir("/home/nonos/recon", 0);
+        self.seed_file(
+            "/etc/nonos-recon/allowed_signers",
+            include_bytes!("../../../testassets/recon-lab/allowed_signers"),
+        );
+        self.seed_file(
+            "/home/nonos/recon/scope.toml",
+            include_bytes!("../../../testassets/recon-lab/scope.toml"),
+        );
+        self.seed_file(
+            "/home/nonos/recon/scope.toml.sig",
+            include_bytes!("../../../testassets/recon-lab/scope.toml.sig"),
+        );
     }
 
     fn seed_file(&mut self, name: &str, data: &[u8]) {
