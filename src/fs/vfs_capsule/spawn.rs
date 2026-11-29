@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::client::REPLY_INBOX;
 use super::embed::{VFS_ATTESTATION_BYTES, VFS_ELF, VFS_MANIFEST_BYTES, VFS_NONOS_ID_CERT_BYTES};
 use super::state;
 use crate::capabilities::Capability;
@@ -34,6 +33,9 @@ const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
 // CAP_VFS is the caller-facing gate, not the capsule's bit. The
 // capsule itself only needs IPC + Memory. Manifest is the source
 // of truth at spawn time.
+/// The inbox the capsule's replies are addressed to.
+const REPLY_INBOX: &str = "endpoint.4294967301";
+
 pub fn spawn_vfs_capsule() -> Result<(), SpawnError> {
     let trust_anchor = decode_trust_anchor(BAKED_TRUST_ANCHOR_POLICY)
         .map_err(|_| SpawnError::NonosIdCertRejected(IdCertVerifyError::TrustAnchorPolicy))?;
