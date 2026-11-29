@@ -18,6 +18,10 @@ const TIMEOUT_MS: u64 = 2000;
 
 pub(super) const POLL_READABLE: u8 = 0x01;
 pub(super) const POLL_WRITABLE: u8 = 0x02;
+// Bits 0x04 (the peer has finished, nothing left to read) and 0x08 (a
+// nonblocking connect failed; socket2's take_error reads the reason) are
+// also in the reply, at the same positions as ready::HUP and ready::ERR, and
+// are read through those, not named again here.
 
 // Resolve the net.sockets service port by name (MSVL), or None if unavailable.
 fn resolve_port() -> Option<u32> {
@@ -50,7 +54,13 @@ pub(super) fn sk(op: u16, body: &[u8], reply_cap: usize) -> Option<Vec<u8>> {
 // need a deadline at least as long as net.sockets' own establish wait; the
 // default is fine for the non-blocking ops.
 pub(super) fn sk_timed(op: u16, body: &[u8], reply_cap: usize, timeout_ms: u64) -> Option<Vec<u8>> {
-    let port = resolve_port()?;
+    sk_code(op, body, reply_cap, timeout_ms).ok()
+}
+
+/// `sk_timed`, saying why a call failed: `Err(Some(status))` for a refusal
+/// from net.sockets, `Err(None)` when the call itself failed.
+pub(super) fn sk_code(op: u16, body: &[u8], reply_cap: usize, timeout_ms: u64) -> Result<Vec<u8>, Option<u16>> {
+    let port = resolve_port().ok_or(None)?;
 
     let mut tx = Vec::with_capacity(BODY + body.len());
     tx.extend_from_slice(&SK_MAGIC.to_le_bytes());
@@ -76,13 +86,14 @@ pub(super) fn sk_timed(op: u16, body: &[u8], reply_cap: usize, timeout_ms: u64) 
         )
     };
     if n < BODY as i64 {
-        return None;
+        return Err(None);
     }
-    if u16::from_le_bytes([rx[8], rx[9]]) != 0 {
-        return None;
+    let status = u16::from_le_bytes([rx[8], rx[9]]);
+    if status != 0 {
+        return Err(Some(status));
     }
     rx.truncate(n as usize);
-    Some(rx)
+    Ok(rx)
 }
 
 // Read a little-endian u32 from `buf` at `off`, or 0 if the reply is short.
@@ -105,9 +116,19 @@ pub(super) fn endpoint(handle: u32, ip: [u8; 4], port: u16) -> [u8; 10] {
 // One OP_POLL round trip for `handle`, returning its readiness bits. A failed
 // or short reply reports no readiness, which the selector treats as "not ready
 // this round".
+//
+// net.sockets polls connected streams only, and answers E_NOT_CONNECTED (12)
+// for a listener or a socket not yet connected. Until it can push readiness
+// (the readiness-wait design), such a socket counts as readable, so the
+// accept or read the reader then makes settles it, with WouldBlock when
+// nothing is there: a listener otherwise never became readable and a tokio
+// server never accepted.
 pub(super) fn poll_handle(handle: u32) -> u8 {
-    match sk(OP_POLL, &handle.to_le_bytes(), 1) {
-        Some(rx) => rx.get(BODY).copied().unwrap_or(0),
-        None => 0,
+    match sk_code(OP_POLL, &handle.to_le_bytes(), 1, TIMEOUT_MS) {
+        Ok(rx) => rx.get(BODY).copied().unwrap_or(0),
+        Err(Some(E_NOT_CONNECTED)) => POLL_READABLE,
+        Err(_) => 0,
     }
 }
+
+const E_NOT_CONNECTED: u16 = 12;
