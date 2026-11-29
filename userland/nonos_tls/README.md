@@ -64,7 +64,7 @@ their own loop; `AppReader`, `application_write`, `application_request` and
 
 `userland/tls_proofs` includes the crate's sources on the host, with a stand-in
 libc that answers crypto calls with the crypto capsule's own handlers. It runs
-the RFC 8448 handshake trace, bytes captured from a live Anyone relay, the chain
+the RFC 8448 handshake trace, bytes captured from a live relay of the Anyone network (which `net.anon` joined before Tor), the chain
 a re-signing gateway served, a played server, and the record, chain, name and
 flight-order rules. `.github/workflows/fuzz.yml` fuzzes it.
 
