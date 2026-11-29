@@ -37,10 +37,12 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
             | MkMunmap
             | MkCapsuleLoad
             | MkCapsuleVerify
+            | MkProcSpawn
             | MkExit
             | MkPidAlive
             | MkWait
             | MkKill
+            | MkJob
             | MkGetPid
             | MkArgs
             | MkThreadSpawn
