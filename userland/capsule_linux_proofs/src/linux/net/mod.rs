@@ -29,7 +29,7 @@ pub mod dns;
 /* The route every capsule holding Network leaves by, and its bounds and
  * refusals: nonos_route_link's own. */
 pub use crate::bounds::{NOT_YET_GAP_MS, OPEN_MS};
-pub use crate::pick::{pick, Route, ANYONE_DOWN};
+pub use crate::pick::{pick, Route, TOR_DOWN};
 pub use crate::refusal::Proxy;
 
 #[path = "../../../../capsule_linux/src/linux/net/guest_route.rs"]

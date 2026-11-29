@@ -14,10 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! mmap, mprotect, mremap and munmap: what each refuses from its arguments.
+//! mmap, mprotect, mremap and munmap: what each refuses from its arguments;
+//! the NUMA policy a guest is told; and the address space a guest gave
+//! back, offered again and forgotten when the process ends.
 
 #[path = "../../../../../capsule_linux/src/linux/call/mem/map_args/mod.rs"]
 pub mod map_args;
+#[path = "../../../../../capsule_linux/src/linux/call/mem/map_reuse_table.rs"]
+pub mod map_reuse_table;
+#[cfg(test)]
+mod map_reuse_tests;
+#[path = "../../../../../capsule_linux/src/linux/call/mem/numa.rs"]
+pub mod numa;
+#[cfg(test)]
+mod numa_tests;
 #[path = "../../../../../capsule_linux/src/linux/call/mem/prot_args.rs"]
 pub mod prot_args;
 #[path = "../../../../../capsule_linux/src/linux/call/mem/prot_unpinned.rs"]

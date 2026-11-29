@@ -46,6 +46,19 @@ pub mod shm_rule;
 pub mod shared_maps;
 pub mod store;
 
+/* `..` meeting a walk's root, which the capsule logs (file/clamp.rs) and
+ * the walk tests and fuzz target count instead. */
+pub mod clamp {
+    use core::sync::atomic::{AtomicU32, Ordering};
+    pub static CLAMPED: AtomicU32 = AtomicU32::new(0);
+    pub fn note(_path: &[u8]) {
+        CLAMPED.fetch_add(1, Ordering::Relaxed);
+    }
+}
+
+/* The path walk as it ships, with the link lookup handed in (walk_core.rs). */
+pub mod walk;
+
 /* The family a pack's name is in (pack/paths.rs), where the capsule keeps it. */
 pub use crate::family;
 pub use crate::resolve::{key, visible};

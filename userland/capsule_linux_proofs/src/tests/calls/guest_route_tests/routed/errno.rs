@@ -51,6 +51,6 @@ fn the_proxy_failing_is_no_route_out() {
 #[test]
 fn another_network_s_sentence_is_not_read_as_nym_s() {
     for rep in [2u8, 4, 5, 6] {
-        assert_eq!(errno_of(Proxy::Anyone.refused(rep)), ENETUNREACH, "Anyone's {rep}");
+        assert_eq!(errno_of(Proxy::Tor.refused(rep)), ENETUNREACH, "Tor's {rep}");
     }
 }

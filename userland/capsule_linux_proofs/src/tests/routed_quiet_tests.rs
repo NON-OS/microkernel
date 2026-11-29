@@ -21,7 +21,7 @@
 //! is never held back, and none waits past QUIET_MAX_MS.
 
 #[path = "../../../capsule_linux/src/linux/net/routed/pass.rs"]
-mod pass;
+pub(super) mod pass;
 #[path = "../../../capsule_linux/src/linux/net/routed/quiet.rs"]
 mod quiet;
 

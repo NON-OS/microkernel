@@ -20,6 +20,9 @@
 
 use crate::gtk_needs::wanted;
 
+#[path = "gtk_linked_tests.rs"]
+mod linked;
+
 const GTK3: &[u8] = b"\0libgtk-3.so.0\0libc.musl-x86_64.so.1\0";
 const QT5: &[u8] = b"\0libQt5Widgets.so.5\0libQt5Core.so.5\0";
 const QT6: &[u8] = b"\0libQt6Core.so.6\0";

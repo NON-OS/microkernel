@@ -85,4 +85,12 @@ test = false
 doc = false
 bench = false
 
+
+[[bin]]
+name = "path_walk"
+path = "fuzz_targets/path_walk.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
