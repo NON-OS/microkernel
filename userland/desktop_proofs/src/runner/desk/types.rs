@@ -17,7 +17,7 @@
 //! A window's client side, and the desk that holds every part of the path.
 
 use super::super::drag::DragState;
-use crate::damage::{DamageAccumulator, Rect as Damage};
+use crate::damage::DamageAccumulator;
 use crate::focus::FocusModel;
 use crate::press::Press;
 use crate::scene::SceneTable;
@@ -65,8 +65,11 @@ pub struct Desk {
     /// shows the window under it where it is clear.
     pub chrome: Vec<u8>,
     /// The shell's dock: its rule (state/taskbar, the real code) and rect.
+    #[cfg(feature = "desktop-dock")]
     pub taskbar: crate::taskbar::TaskbarState,
+    #[cfg(feature = "desktop-dock")]
     pub dock: (u32, u32, u32, u32),
     /// Rects the shell committed as damage for its dock.
-    pub dock_commits: Vec<Damage>,
+    #[cfg(feature = "desktop-dock")]
+    pub dock_commits: Vec<crate::damage::Rect>,
 }
