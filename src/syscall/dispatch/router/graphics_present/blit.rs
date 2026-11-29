@@ -69,6 +69,26 @@ pub(super) fn blit(
     if rect_x.saturating_add(rect_w) > fb_w || rect_y.saturating_add(rect_h) > fb_h {
         return util::errno(EINVAL);
     }
+    // The workbench's consent strip: while it shows a code its rows are the
+    // kernel's and no frame covers them; once it is gone, the next frame
+    // draws them again from the surface, which holds the whole screen.
+    let (rect_x, rect_y, rect_w, rect_h) = match crate::security::workbench::ask::band(&fb) {
+        (Some(top), _) => {
+            let top = top as usize;
+            if rect_y >= top {
+                return SyscallResult::success_audited(0);
+            }
+            (rect_x, rect_y, rect_w, rect_h.min(top - rect_y))
+        }
+        // The strip's rows plus this frame's: from the higher of the two
+        // tops to the bottom, the full width, one rectangle.
+        (None, true) => {
+            let top = crate::security::workbench::ask::strip_top(&fb) as usize;
+            let y = rect_y.min(top);
+            (0, y, fb_w, fb_h - y)
+        }
+        (None, false) => (rect_x, rect_y, rect_w, rect_h),
+    };
     // Four-byte aligned so the destination stores below can move whole pixels.
     // A bare `[u8; N]` is only byte aligned, and reading `u32`s out of it would
     // depend on where the stack happened to put it.
@@ -91,6 +111,10 @@ pub(super) fn blit(
             let chunk = core::cmp::min(bounce.0.len(), row_bytes - copied);
             let src = surface + (src_row_off + copied) as u64;
             if copy_from_user(src, &mut bounce.0[..chunk]).is_err() {
+                crate::security::workbench::ask::after_present(
+                    rect_y as u32,
+                    (rect_y + row + 1) as u32,
+                );
                 return util::errno(EFAULT);
             }
             // Surface pixels are ARGB8888, stored B,G,R,A in memory, which is
@@ -112,5 +136,6 @@ pub(super) fn blit(
             copied += chunk;
         }
     }
+    crate::security::workbench::ask::after_present(rect_y as u32, (rect_y + rect_h) as u32);
     SyscallResult::success_audited(0)
 }
