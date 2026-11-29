@@ -1,0 +1,273 @@
+# libc-test on a development image (tools/nonos-dev-image), driven with
+# tools/nonos-drive. First boot walks setup by keys the way
+# tools/nonos_zero_state/steps/setup.steps does (US layout, UTC, Amnesic, no
+# network, the defaults after), with a throwaway passphrase that only this
+# disposable image ever sees, typed as the name, the computer name and the
+# lock screen's passphrase twice. Then the Terminal runs `libc-test resume`
+# until the run reaches its summary. The runner works in batches of about
+# 240 s (runner.c says why); the Ctrl-C before each round stops a test that
+# has hung, and is nothing at a prompt. The screen locks when idle, so each
+# round first types the passphrase and Enter: that unlocks it, and when it
+# is not locked it is a harmless "not found" at the prompt. The results are the
+# RUN/PASS/FAIL/CRASH/SKIP/TIMEOUT/SUMMARY lines, on the Terminal and in
+# serial.log.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+key:ret
+wait:20
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-01
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-02
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-03
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-04
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-05
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-06
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-07
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-08
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-09
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-10
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-11
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-12
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-13
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-14
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-15
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-16
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-17
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-18
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-19
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-20
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-21
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-22
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-23
+type:libctest1
+key:ret
+wait:10
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-24
