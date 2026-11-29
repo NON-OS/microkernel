@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Fri, 27 Nov 2026 20:27:09 +0000
+Subject: [PATCH] cmd/compile: a nil check's sigpanic returns to its own
+ position on nonos
+
+The traceback reads a frame whose callee is sigpanic at the return
+address itself, as a trap, not at the instruction before it. On nonos the
+explicit nil check's call to sigpanic returned to whatever came after the
+check, so a nil dereference inside an inlined function was attributed to
+its caller: runtime's TestTracebackInlined/sigpanic saw ttiSigpanic1()
+where ttiSigpanic3(...) and ttiSigpanic2(...) belong. A UD2 now follows
+the call, never reached, carrying the check's own position.
+---
+ src/cmd/compile/internal/amd64/ssa.go | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/src/cmd/compile/internal/amd64/ssa.go b/src/cmd/compile/internal/amd64/ssa.go
+index efd5adbe..3984263d 100644
+--- a/src/cmd/compile/internal/amd64/ssa.go
++++ b/src/cmd/compile/internal/amd64/ssa.go
+@@ -1606,7 +1606,12 @@ func ssaGenValue(s *ssagen.State, v *ssa.Value) {
+ 			// NONOS delivers no fault to a native program, so the check
+ 			// is explicit: on nil, call sigpanic as a fault would have.
+ 			// The traceback treats a frame whose callee is sigpanic as
+-			// stopped at a trap, as it does for an injected call.
++			// stopped at a trap, as it does for an injected call, and so
++			// reads the frame's position at the return address itself,
++			// not the instruction before it. That address holds a UD2,
++			// never reached since sigpanic does not return, so that it
++			// carries this check's position, inlined frames and all,
++			// rather than whatever code comes after the check.
+ 			r := v.Args[0].Reg()
+ 			p := s.Prog(x86.ATESTQ)
+ 			p.From.Type = obj.TYPE_REG
+@@ -1619,6 +1624,7 @@ func ssaGenValue(s *ssagen.State, v *ssa.Value) {
+ 			call.To.Type = obj.TYPE_MEM
+ 			call.To.Name = obj.NAME_EXTERN
+ 			call.To.Sym = ir.Syms.SigPanic
++			s.Prog(x86.AUD2)
+ 			jne.To.SetTarget(s.Prog(obj.ANOP))
+ 			if logopt.Enabled() {
+ 				logopt.LogOpt(v.Pos, "nilcheck", "genssa", v.Block.Func.Name)
