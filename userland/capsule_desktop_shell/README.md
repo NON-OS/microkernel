@@ -6,9 +6,18 @@
 two full-screen surfaces: the desk at `z` 1, under every application
 window (which the compositor stacks at `z` 2), with the desktop icons;
 and the chrome at `z` 3 000 000, over every window, with the menu bar,
-the dock, the tray, menus, the Launchpad, toasts and dialogs. The
+the tray, menus, toasts and dialogs, and in a build with the dock the dock
+and the Launchpad. The
 layering, input grabs and work area are described in
 [0.9.2-notes.md](../../docs/handbook/desktop/0.9.2-notes.md).
+The dock and the Launchpad are the Cargo feature `desktop-dock`, off by
+default (`Capsule.mk` says how to turn it on). Off, the shell draws neither,
+registers no window with the wm, sets no band at the foot of the screen,
+answers `OP_SPOTLIGHT_OPEN` as an op it does not serve, and runs no dock sync
+or dock timers; the menu bar keeps its menus, status and clock, without the
+Launchpad's magnifier and menu rows. On, the shell registers the dock's popup
+window and tells the wm the dock's band (`OP_BOTTOM_BAND_SET`), which new
+windows are placed and sized clear of.
 It consumes the compositor, wm and input router services and coordinates
 with the wallpaper and market capsules. No graphics hardware is touched
 directly. The handbook page is
@@ -51,7 +60,7 @@ wm / wallpaper / market (peer IPC)
 | `OP_TRAY_UPDATE` | 0x0003 | change a tray entry's label |
 | `OP_TRAY_REMOVE` | 0x0004 | drop a tray entry |
 | `OP_NOTIFY` | 0x0005 | post a transient notification |
-| `OP_SPOTLIGHT_OPEN` | 0x0006 | open the Launchpad and its search, or close it |
+| `OP_SPOTLIGHT_OPEN` | 0x0006 | open the Launchpad and its search, or close it; served only with `desktop-dock` |
 | `OP_OPEN_WITH` | 0x0007 | open a file in another app; only the editor, the image viewer and the players, and only a path starting with `/`; any other app is refused with a `[CAP-DENY]` line (`state/open_arg/opener.rs`) |
 | `OP_TAKE_OPEN_ARG` | 0x0008 | the opened app takes the file it was opened with; a Terminal window takes a tool tile's `run:` or `type:` command line instead (`state/open_arg/`) |
 | `OP_ACCESSIBILITY` | 0x0009 | from a window of Settings only (E_PERM otherwise): one display's colour filter, contrast and magnifier, passed to the compositor as NCMP 0x000F, its status answered (`server/handlers/accessibility.rs`) |
@@ -61,6 +70,8 @@ wm / wallpaper / market (peer IPC)
 | `OP_LOCK_PROMPT` | 0x0011 | from a window of Settings only (E_PERM otherwise), empty body: open the shell's passphrase prompt in the trusted band (change the passphrase, the current one first, or choose one where none is set); answered before the prompt opens, and Settings never sees the passphrase (`server/handlers/lock_prompt.rs`) |
 | `OP_LOCK_STANDING` | 0x0012 | from a window of Settings only, empty body: u32 1 when a lock screen passphrase is set, 0 when not |
 | `OP_LINUX_WINDOW` | 0x0013 | from app.linux.run only (E_PERM otherwise, by the pid the kernel stamps): the package a window run started for, sent before its guest starts; the body is the package name, at most 64 bytes. A Qwen tier (`qwen-<tier>`) awaits the run's window as the Qwen tile's, however Qwen was opened, so its icon raises a minimised one; any other package ends the wait, so its window is no tile's (`server/handlers/linux_window.rs`, `state/taskbar/linux_run.rs`) |
+| `OP_LAUNCH_LIST` | 0x0014 | from a Terminal process with a window on this desktop only (E_PERM otherwise, by the pid the kernel stamps and the windows the wm reported): the apps, tools and installed apps that can be opened by name, each with whether it is open, and a generation that moves only when they change; a request holding the generation now is answered "unchanged" (`server/handlers/launch_by_name/`, wire in `userland/launch_proto`) |
+| `OP_LAUNCH` | 0x0015 | from the same Terminal only: open one label exactly as listed, through the menus' paths (an open app raised, else opened; a tool's command handed to a Terminal; an installed app's consent asked on screen), answered with opened, raised, awaiting consent or refused and the shell's own words, the same line a refusal shows on screen |
 
 ## Lock screen
 
@@ -121,8 +132,9 @@ crypto cap.
      mmaps the backing.
    - `register::register_overlay()` publishes surface + scene_submit at z=1.
    - Healthchecks each peer; sets wallpaper policy.
-   - `open_chrome_windows` registers the dock with the wm as a popup
-     window, so the hit test sends clicks on it to the shell.
+   - With `desktop-dock`, `open_chrome_windows` registers the dock with the
+     wm as a popup window, so the hit test sends clicks on it to the shell,
+     and sets the dock's band at the foot of the screen.
    `wait_for_setup` retries the whole setup every 250 ms until it holds.
 3. Server loop drains IPC, refreshes the clock, retries its input and wm
    subscriptions, removes ended clients' tray items, and repaints the
