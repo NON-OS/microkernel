@@ -24,7 +24,10 @@
  * thread has none), and serial stays the source of truth for trust logs.
  */
 pub(in crate::syscall::microkernel) fn mirror_to_proc_inbox(bytes: &[u8]) {
-    let Some(pid) = crate::process::current_pid() else {
+    // The process's stdout, whichever of its threads writes: a worker
+    // thread has no inbox of its own, so what it printed was dropped and a
+    // parent reading the program's output never saw it.
+    let Some(pid) = crate::process::current_process_id() else {
         return;
     };
     let name = crate::ipc::nonos_inbox::own_names::stdout(pid);

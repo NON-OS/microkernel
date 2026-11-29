@@ -27,8 +27,8 @@ use crate::hardware::broker::acpi::loaded_rule::MAX_LOADED;
 use crate::hardware::broker::acpi::table_loaded::{record_loaded, LoadedError};
 use crate::process::current_pid;
 use crate::services::registry::lookup_service;
-use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOSPC, ERRNO_PERM};
-use alloc::vec;
+use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOMEM, ERRNO_NOSPC, ERRNO_PERM};
+use crate::usercopy::{read_user_bytes, UsercopyError};
 
 pub fn sys_acpi_loaded(ptr: u64, len: u64) -> i64 {
     let owner = lookup_service("acpi").map(|e| e.pid);
@@ -39,10 +39,12 @@ pub fn sys_acpi_loaded(ptr: u64, len: u64) -> i64 {
     let Some(len) = usize::try_from(len).ok().filter(|l| (1..=MAX_LOADED).contains(l)) else {
         return ERRNO_INVAL;
     };
-    let mut bytes = vec![0u8; len];
-    if crate::usercopy::copy_from_user(ptr, &mut bytes).is_err() {
-        return ERRNO_FAULT;
-    }
+    // Fallible, so a heap that cannot hold the table refuses the call.
+    let bytes = match read_user_bytes(ptr, len) {
+        Ok(v) => v,
+        Err(UsercopyError::SizeTooLarge) => return ERRNO_NOMEM,
+        Err(_) => return ERRNO_FAULT,
+    };
     match record_loaded(&bytes) {
         Ok(()) => 0,
         Err(LoadedError::Malformed) => ERRNO_INVAL,
