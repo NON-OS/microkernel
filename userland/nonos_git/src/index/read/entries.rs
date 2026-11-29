@@ -46,6 +46,13 @@ pub(super) fn read_entries(body: &[u8], count: usize) -> Result<Vec<IndexEntry>,
         let size = at(36);
         let mut raw = [0u8; 20];
         raw.copy_from_slice(&body[pos + 40..pos + 60]);
+        let flags = u16::from_be_bytes([body[pos + 60], body[pos + 61]]);
+        // The extended-flags bit belongs to version 3; a version 2 index
+        // carrying it is not one this reads.
+        if flags & 0x4000 != 0 {
+            return Err(IndexError::Entry);
+        }
+        let stage = ((flags >> 12) & 0x3) as u8;
         pos += FIXED;
 
         // The path runs to the first NUL: the flags' length field is only
@@ -59,6 +66,7 @@ pub(super) fn read_entries(body: &[u8], count: usize) -> Result<Vec<IndexEntry>,
             mode: mode_from_word(mode_word).ok_or(IndexError::Entry)?,
             id: ObjectId::from_bytes(raw),
             size,
+            stage,
         });
 
         pos = end + 1 + (8 - ((end + 1 - start) % 8)) % 8;
