@@ -47,6 +47,16 @@ pub(super) fn stopped() -> bool {
 pub(crate) fn stop_drawing() {
     TAKERS.fetch_add(1, SeqCst);
     super::drawing::wait_quiet();
+    leave_no_code();
+}
+
+/// The console has stopped and its last draw has ended; nothing is granted
+/// yet. A consent code on the screen is voided and its rows blanked, so
+/// whoever is given the framebuffer next cannot read it there.
+pub(crate) fn leave_no_code() {
+    if let Some(fb) = super::state::framebuffer_state() {
+        crate::security::workbench::ask::screen_taken(fb);
+    }
 }
 
 /// Latched under the claims' lock as the covering claim is made ready, so a
