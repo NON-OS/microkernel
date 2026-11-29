@@ -34,7 +34,7 @@ What this capsule actually does, and where its edges are.
   "interactive" with DOMContentLoaded and to "complete" with load.
 - Cookies: Set-Cookie on every response, a Cookie header on matching
   requests, document.cookie without HttpOnly ones. In memory only, one jar
-  per network (Direct, Nym, Anyone) so a cookie never crosses networks,
+  per network (Direct, Nym, Tor) so a cookie never crosses networks,
   bounded at 300 cookies and 50 per domain, gone when the browser exits.
 - Requests send the Firefox 128 ESR User-Agent Tor Browser sends.
 - Scripts execute against the live DOM at load, on clicks (bubbling), on
