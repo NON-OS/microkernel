@@ -64,5 +64,8 @@ static JSValue make_element(JSContext *ctx, int node) {
     install_event_ext(ctx, el);
     JS_SetPropertyUint32(ctx, reg, (uint32_t)node, JS_DupValue(ctx, el));
     JS_FreeValue(ctx, reg);
+    /* The global this call took above. Kept, it held the page's whole
+     * object graph past the engine's end, one page's heap per navigation. */
+    JS_FreeValue(ctx, global);
     return el;
 }
