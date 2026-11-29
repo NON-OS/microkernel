@@ -35,6 +35,7 @@ mod cert_verify_msg;
 mod chain_anchor;
 mod chain_walk;
 mod crypto_port;
+#[cfg(not(feature = "inproc-crypto"))]
 mod crypto_status;
 mod der_tlv;
 mod ecdsa_sig_raw;
@@ -43,6 +44,8 @@ mod roots;
 mod rtc_now;
 mod spki_point;
 mod verify_link;
+#[cfg(feature = "inproc-crypto")]
+mod crypto_inproc;
 mod verify_p256;
 mod verify_p384;
 mod verify_rsa;
