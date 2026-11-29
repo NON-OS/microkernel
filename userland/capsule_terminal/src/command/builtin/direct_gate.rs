@@ -34,8 +34,9 @@ pub const PING: &[u8] = b"ICMP cannot cross it and would leave directly";
 pub const NSLOOKUP: &[u8] = b"a lookup would leave in the clear";
 
 /// What `pull` would have done, and what goes the chosen way instead.
-pub const PULL: &[u8] =
-    b"pull reaches the host directly (curl and git go through the chosen network)";
+/// A pull off Direct goes through Tor (nox/pull/route.rs);
+/// this is said, after the reason, when that network is not running.
+pub const PULL_OFF_DIRECT: &[u8] = b"a pull never falls back to Direct";
 
 /// What `push` would have done, and what goes the chosen way instead.
 pub const PUSH: &[u8] =

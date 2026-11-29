@@ -23,9 +23,10 @@ use super::net::NET;
 use super::settings::SETTINGS;
 use super::system::SYSTEM;
 use super::text::TEXT;
+use super::tools::TOOLS;
 
 /// One group's rows: name, usage, what it does.
 type Group = &'static [(&'static [u8], &'static [u8], &'static [u8])];
 
 /// Every group, in order; rows keep their order within each.
-pub(crate) const USAGE: &[Group] = &[FILES, TEXT, JOBS, SYSTEM, SETTINGS, NET, CRYPTO, APPS];
+pub(crate) const USAGE: &[Group] = &[FILES, TEXT, JOBS, SYSTEM, SETTINGS, NET, CRYPTO, APPS, TOOLS];

@@ -29,14 +29,14 @@ mod write_redirect;
 // re-exported here at the module paths the capsule has always used, so the
 // exec groups, the pipeline and the builtins keep compiling unchanged while a
 // headless nsh session consumes the very same code.
-use nonos_shell::{filter, redirect, statements, tool_admit};
 pub use nonos_shell::route;
+use nonos_shell::{filter, redirect, statements, tool_admit};
 
-pub use nonos_shell::alias_expand::alias_expand;
-pub use nonos_shell::expand::expand;
 pub(crate) use filter::count::{wc_row, word_count};
 pub(crate) use filter::input::lines_of;
 pub(crate) use filter::{apply as apply_filter, input::spec_for, input::without};
+pub use nonos_shell::alias_expand::alias_expand;
+pub use nonos_shell::expand::expand;
 pub use outcome::Outcome;
 pub(crate) use pipeline::{is_filter, run_stage, split_stages};
 pub(crate) use redirect::{is_operator, plan as redirect_plan, Sink, Source};

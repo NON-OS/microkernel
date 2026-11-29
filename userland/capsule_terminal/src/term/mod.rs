@@ -16,8 +16,8 @@
 
 pub mod banner;
 pub mod block;
-pub mod context;
 pub mod complete_list;
+pub mod context;
 pub mod cwd;
 pub mod dimensions;
 pub mod drop;

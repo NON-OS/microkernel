@@ -14,14 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where the titlebar strip puts each control: the tabs from the left, the
-//! new-tab button after the last of them, and the tool buttons at the right.
-//! The painter and the click both read their boxes from here.
+//! Where the titlebar strip puts each control: the tabs from the right of
+//! the world/console switch, the new-tab button after the last of them, and
+//! the tool buttons at the right. The painter and the click both read their
+//! boxes from here.
 
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::size::{SPACE, TABS_H};
 use nonos_toolkit::icons::IconId;
 use nonos_toolkit::widgets::{Rect, Tabs};
+
+use super::tab_bar::mode_switch::switch_w;
 
 /// The tool buttons, left to right: a new tab, the command palette, the
 /// next theme. Every one of them does something.
@@ -32,7 +35,7 @@ const TAB_W: u32 = 160;
 /// The strip's width before the frame clamps it, for `tabs` tabs.
 pub fn nominal_w(tabs: usize) -> u32 {
     let s = scale();
-    let tabs = s.px(TAB_W).saturating_mul(tabs as u32);
+    let tabs = s.px(TAB_W).saturating_mul(tabs as u32).saturating_add(switch_w());
     tabs.saturating_add(s.px(TABS_H).saturating_mul(TOOLS.len() as u32 + 1))
 }
 
@@ -42,10 +45,13 @@ pub fn tools(w: u32, h: u32) -> [Rect; 3] {
     core::array::from_fn(|i| Rect { x: base + i as u32 * h, y: 0, w: h, h })
 }
 
-/// The box the tabs are laid in, leaving room for the new-tab button.
+/// The box the tabs are laid in, after the switch and leaving room for the
+/// new-tab button.
 pub fn tab_area(w: u32, h: u32) -> Rect {
     let gap = scale().px(u32::from(SPACE.xs));
-    Rect { x: 0, y: 0, w: w.saturating_sub(h.saturating_mul(TOOLS.len() as u32 + 1) + gap), h }
+    let right = w.saturating_sub(h.saturating_mul(TOOLS.len() as u32 + 1) + gap);
+    let x = switch_w().min(right);
+    Rect { x, y: 0, w: right - x, h }
 }
 
 /// The new-tab button, a square as tall as a tab, just after the last one.
@@ -53,8 +59,9 @@ pub fn plus(tabs: &Tabs, w: u32, h: u32, n: usize) -> Rect {
     let area = tab_area(w, h);
     let gap = scale().px(u32::from(SPACE.xs));
     let last = n.checked_sub(1).and_then(|i| tabs.tab(area, i));
-    let (x, y, side) = last.map_or((0, 0, h), |b| (b.x + b.w + gap, b.y, b.h));
-    Rect { x: x.min(area.x + area.w + gap), y, w: side, h: side }
+    let (x, y, side) = last.map_or((area.x, 0, h), |b| (b.x + b.w + gap, b.y, b.h));
+    let room = w.saturating_sub(h.saturating_mul(TOOLS.len() as u32 + 1));
+    Rect { x: x.min(room), y, w: side, h: side }
 }
 
 /// The close mark at the end of a tab: the padding after its label. A tab

@@ -18,6 +18,9 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::icons::IconId;
 use nonos_toolkit::widgets::{IconButton, Tabs};
 
+#[path = "mode_switch.rs"]
+pub mod mode_switch;
+
 use super::strip::{close, plus, tab_area, tools, TOOLS};
 use super::strip_ptr::StripPointer;
 use super::strip_spot::Spot;

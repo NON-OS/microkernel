@@ -16,8 +16,8 @@
 
 //! Finding a profile by its number, or by a name typed for it.
 
-use super::{ABYSS, DARK, DIM, LIGHT};
 use super::super::types::Theme;
+use super::{ABYSS, DARK, DIM, LIGHT};
 
 pub fn by_index(i: u16) -> &'static Theme {
     match i {

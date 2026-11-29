@@ -64,7 +64,7 @@ mod syntax;
 pub mod tab_bar;
 pub mod tab_label;
 mod user_host;
-mod vt;
+pub(crate) mod vt;
 
 pub use compose::{paint_tabs, Scene};
 pub use constants::text_left;

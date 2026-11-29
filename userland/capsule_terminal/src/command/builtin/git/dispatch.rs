@@ -18,7 +18,9 @@
 use crate::command::output::Output;
 use crate::term::state::State;
 
-use super::{add, clone, commit, init, log, push, remote, status};
+use super::{
+    add, clone, commit, config, diff, fetch, init, log, merge, pull, push, rebase, remote, status,
+};
 
 pub fn run(state: &mut State, argv: &[&[u8]]) {
     let Some(sub) = argv.first() else {
@@ -29,10 +31,16 @@ pub fn run(state: &mut State, argv: &[&[u8]]) {
     match *sub {
         b"init" => init::run(state),
         b"clone" => clone::run(state, rest),
+        b"config" => config::run(state, rest),
+        b"diff" => diff::run(state, rest),
+        b"fetch" => fetch::run(state, rest),
+        b"merge" => merge::run(state, rest),
+        b"rebase" => rebase::run(state, rest),
+        b"pull" => pull::run(state, rest),
         b"push" => push::run(state, rest),
         b"remote" => remote::run(state, rest),
         b"add" => add::run(state, rest),
-        b"status" => status::run(state),
+        b"status" => status::run(state, rest),
         b"log" => log::run(state),
         b"commit" => commit::run(state, message(rest)),
         _ => usage(state),
@@ -53,5 +61,7 @@ fn message<'a>(rest: &'a [&'a [u8]]) -> &'a [u8] {
 
 fn usage(state: &mut State) {
     let mut out = Output::new(&mut state.scrollback);
-    out.writeln(b"usage: git <init|clone <url>|add|status|commit -m <msg>|log|push|remote>");
+    out.writeln(
+        b"usage: git <init|clone <url>|add|status|diff|commit -m <msg>|log|fetch|pull|merge|rebase|push|remote|config>",
+    );
 }

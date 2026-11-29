@@ -28,6 +28,7 @@ const CURSOR_COUNT: u8 = 4;
 /// keeps naming the profile that was saved.
 const SYSTEM_FIRST: u16 = 3;
 const RAILS_MASK: u8 = 0b11;
+const WORLD_MASK: u8 = 0b11;
 
 pub fn decode(b: &[u8]) -> Prefs {
     if b.len() < HEAD {
@@ -56,6 +57,7 @@ pub fn decode(b: &[u8]) -> Prefs {
         },
         cursor: if cursor < CURSOR_COUNT { cursor } else { 0 },
         rails: b[10] & RAILS_MASK,
+        world: b[11] & WORLD_MASK,
         projects: list,
         project_count: count,
     }

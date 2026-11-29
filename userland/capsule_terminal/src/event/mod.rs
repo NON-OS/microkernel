@@ -29,7 +29,6 @@ mod find_bar;
 mod find_seek;
 mod interrupt;
 mod key_first;
-mod theme_keys;
 pub(crate) mod keymap;
 mod on_ctrl;
 mod on_down;
@@ -47,6 +46,7 @@ mod readline;
 mod run_line;
 pub(crate) mod search;
 pub(crate) mod search_edit;
+mod theme_keys;
 mod word_candidates;
 
 pub use fg_input::send as send_to_program;

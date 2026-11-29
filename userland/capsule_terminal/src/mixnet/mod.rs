@@ -18,7 +18,7 @@
 //!
 //! Anything the terminal fetches, `curl` and `git` included, leaves the way
 //! the browser, the wallet and the model fetcher leave: through the Nym
-//! mixnet or the Anyone network, or directly only when Direct is the
+//! mixnet or Tor, or directly only when Direct is the
 //! default, so a shell is not the hole in a machine that is otherwise
 //! anonymised. The client is nonos_route_link's; the terminal keeps none of
 //! its own.

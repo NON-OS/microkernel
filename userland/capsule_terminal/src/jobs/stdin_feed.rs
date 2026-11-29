@@ -46,7 +46,12 @@ impl StdinQueue {
     pub fn feed(&mut self, pid: u32) {
         for _ in 0..TICK_MESSAGES {
             let Some(msg) = self.pending.front() else { return };
-            if mk_proc_input(pid as u64, msg.as_ptr(), msg.len() as u64) <= 0 {
+            // An empty message is the end of input (stdin_end.rs).
+            let taken = match msg.is_empty() {
+                true => super::stdin_end::hand_end(pid),
+                false => mk_proc_input(pid as u64, msg.as_ptr(), msg.len() as u64) > 0,
+            };
+            if !taken {
                 return;
             }
             self.kept.handed(msg);

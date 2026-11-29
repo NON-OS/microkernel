@@ -26,9 +26,9 @@ pub struct Terminal {
     pub(crate) tabs: Vec<State>,
     pub(crate) active: usize,
     pub(crate) split: Option<usize>, // the tab shown beside the active one
-    pub(crate) dropped: bool, // F12: the window stands under the menubar, full width
-    pub(crate) line_only: bool, // the last key changed the input line and nothing else
-    pub(crate) partial: bool, // this frame repaints the input row alone (damage.rs)
+    pub(crate) dropped: bool,        // F12: the window stands under the menubar, full width
+    pub(crate) line_only: bool,      // the last key changed the input line and nothing else
+    pub(crate) partial: bool,        // this frame repaints the input row alone (damage.rs)
     // After a whole frame, the window's other buffer is out of date; a count of
     // frames to repaint in full before a row-only frame trusts a buffer's body
     // (damage.rs). The window is double-buffered, so one such frame is stale.
@@ -80,6 +80,8 @@ pub struct Terminal {
     /// handed command (take_handed.rs, handed::cadence).
     pub(crate) started_ms: i64,
     pub(crate) handed_due_ms: i64,
+    /// The world in front of the shell (crate::world).
+    pub(crate) world: crate::world::World,
 }
 
 impl Terminal {

@@ -47,7 +47,7 @@ pub(super) fn run(out: &mut Output<'_>) {
 
 /// What the machine says first, then the market's verdict. Only a Linux
 /// listing is installed by the system, so only one is asked about.
-fn standing(e: &Entry) -> &'static str {
+pub(super) fn standing(e: &Entry) -> &'static str {
     let stage = match e.id.starts_with(b"linux.") {
         true => Stage::of(mk_app_install_status(&e.id)),
         false => Stage::Idle,

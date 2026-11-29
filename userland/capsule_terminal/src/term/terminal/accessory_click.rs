@@ -37,4 +37,14 @@ impl Terminal {
         }
         EventOutcome::Repaint
     }
+
+    /// The title bar's switch: step to the world (`world`) or the console
+    /// through the same door as Ctrl+`, and draw what is behind it whole.
+    pub(super) fn step_to(&mut self, world: bool) -> EventOutcome {
+        if !self.world.step_to(world) {
+            return EventOutcome::Idle;
+        }
+        (self.partial, self.whole_owed) = (false, true);
+        EventOutcome::Repaint
+    }
 }

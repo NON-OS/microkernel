@@ -30,6 +30,9 @@ pub(crate) fn drawn(names: &[&str], active: usize, (w, h): (u32, u32)) -> Vec<(S
     out.push((Spot::Plus, plus(&tabs, w, h, names.len())));
     for i in 0..names.len() {
         let body = tabs.tab(tab_area(w, h), i).unwrap();
+        if body.w == 0 {
+            continue;
+        }
         let mark = close(body).filter(|_| names.len() > 1);
         out.push((Spot::Tab(i), Rect { w: mark.map_or(body.w, |m| m.x - body.x), ..body }));
         out.extend(mark.map(|m| (Spot::Close(i), m)));

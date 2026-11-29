@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Opening the connection on the network the person chose. A tunnel
-//! through the Nym mixnet or the Anyone network is opened a slice at a
+//! through the Nym mixnet or Tor is opened a slice at a
 //! time; it is the slow one, many seconds of SOCKS round trips through
 //! relays. A route that is down is refused with its reason, and nothing
 //! tries another way.
@@ -35,7 +35,7 @@ impl Exchange {
             return Err(why);
         }
         /*
-         * An .anyone service goes through net.anon whatever the default, so
+         * A .onion service goes through net.anon whatever the default, so
          * the opening is asked first even on Direct; it declines a host that
          * is to be reached directly.
          */

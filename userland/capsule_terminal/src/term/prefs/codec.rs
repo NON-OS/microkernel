@@ -41,7 +41,7 @@ pub fn encode(p: &Prefs) -> [u8; LEN] {
     out[8] = p.font_scale;
     out[9] = p.cursor;
     out[10] = p.rails;
-    out[11] = 0;
+    out[11] = p.world;
     projects::encode_into(p, &mut out[HEAD..]);
     out
 }
