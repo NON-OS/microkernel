@@ -17,8 +17,8 @@
 
 """Write seed corpora for the net.anon fuzz targets from the proofs' own
 vectors, so the fuzzer starts inside real documents: descriptors (signed,
-with a proof-of-work line, and the fork's bad-signature one), consensus and
-microdescriptor documents, a names list, cells and HTTP answers."""
+with a proof-of-work line, and Tor's bad-signature one), consensus and
+microdescriptor documents, cells and HTTP answers."""
 
 import argparse
 import pathlib
@@ -44,15 +44,8 @@ def main():
           b"2026-10-03T12:00:00\nintroduction-point AwAGAQIDBCMpAhSqqqqqqqqqqqqqqqqqqqqqqqqqqgMgu7u7\n")
     write(d, "auth", b"desc-auth-type x25519\ndesc-auth-ephemeral-key iIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIg\n"
           b"auth-client AAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAA AAAAAAAAAAAAAAAAAAAAAA\n")
-    write(d, "key", b"iywfqrj6xyqey574vjtljswxhzeoeqfvlmpqfueva4stooiu3blo7sqd:descriptor:x25519:"
+    write(d, "key", b"25njqamcweflpvkl73j4szahhihoc4xt3ktcgjnpaingr5yhkenl5sid:descriptor:x25519:"
           b"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
-
-    n = root / "anon_names"
-    write(n, "list", b"anyone-hosts-version 1\nanyone-hosts-status signed\npublished 2026-10-01 00:00:00\n"
-          b"valid-until 2026-11-01 00:00:00\nlander.anyone iywfqrj6xyqey574vjtljswxhzeoeqfvlmpqfueva4stooiu3blo7sqd.anyone\n"
-          b"anyone-hosts-signature gadmrvl67444hgzrhsnhzknxaimfnzp6az3wq4d2j7hrf7th34elrrad.anyone\n"
-          b"-----BEGIN SIGNATURE-----\n" + b"A" * 64 + b"\n" + b"A" * 22 + b"==\n-----END SIGNATURE-----\n")
-    write(n, "http", b"HTTP/1.0 200 OK\r\n\r\n" + (n / "list").read_bytes())
 
     w = root / "anon_network"
     for f in ["consensus-microdesc.txt", "microdescs.txt"]:

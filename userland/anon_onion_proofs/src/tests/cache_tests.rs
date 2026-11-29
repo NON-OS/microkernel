@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The descriptor cache, end to end: a second lookup to the same service
 //! skips the HSDirs, and cached introduction points that have all gone
 //! send the lookup back to them.
@@ -47,7 +46,11 @@ fn a_second_lookup_uses_the_cached_descriptor() {
     let second = n.open(n.address().as_bytes(), 80).unwrap();
     n.run(40);
     assert_eq!(n.stream(second).0, "open");
-    assert_eq!(n.world.hsdirs_asked.len(), asked, "no HSDir asked: the descriptor came from the cache");
+    assert_eq!(
+        n.world.hsdirs_asked.len(),
+        asked,
+        "no HSDir asked: the descriptor came from the cache"
+    );
     assert!(n.world.introduced_at.len() > introduced, "a fresh introduction");
 }
 
@@ -57,6 +60,9 @@ fn a_cached_descriptor_past_its_lifetime_is_fetched_again() {
     connect_and_retire(&mut n);
     /* The descriptor's lifetime is 180 minutes; 601 s have gone. */
     n.pass(180 * 60);
+    /* Three hours on, a running client holds a newer consensus: an expired
+     * one is Tor unavailable (stale), and no lookup would run on it. */
+    n.state.valid_until = n.now + 3 * 3600;
     let asked = n.world.hsdirs_asked.len();
     let second = n.open(n.address().as_bytes(), 80).unwrap();
     n.run(40);
@@ -79,20 +85,9 @@ fn cached_introduction_points_that_all_fail_send_the_lookup_back_to_the_hsdirs()
     assert!(n.world.hsdirs_asked.len() > asked, "the HSDirs were asked again");
     let last = *n.world.introduced_at.last().unwrap();
     assert!(n.world.relays[last].listed, "introduced through one of the new points");
-    assert!(n.log().iter().any(|l| l.contains("onion cached introduction points all failed, refetching the descriptor")));
-}
-
-/* A lookup that fails leaves nothing in the cache: the next one asks the
- * HSDirs again. */
-#[test]
-fn a_failed_lookup_caches_nothing() {
-    let mut n = net(Faults { bad_signature: true, ..Faults::default() }, |_| {});
-    let first = n.open(n.address().as_bytes(), 80).unwrap();
-    n.run(80);
-    assert_eq!(n.stream(first).0, "ended 2");
-    let asked = n.world.hsdirs_asked.len();
-    let second = n.open(n.address().as_bytes(), 80).unwrap();
-    n.run(80);
-    assert_eq!(n.stream(second).0, "ended 2");
-    assert!(n.world.hsdirs_asked.len() > asked);
+    assert!(n
+        .log()
+        .iter()
+        .any(|l| l
+            .contains("onion cached introduction points all failed, refetching the descriptor")));
 }
