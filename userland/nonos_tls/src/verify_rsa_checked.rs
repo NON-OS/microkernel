@@ -16,15 +16,22 @@
 
 //! One RSA signature check in the crypto pool, and whether it answered.
 
+#[cfg(not(feature = "inproc-crypto"))]
 use alloc::vec;
+#[cfg(not(feature = "inproc-crypto"))]
 use alloc::vec::Vec;
 
-use super::crypto_port::{Checked, PoolSilent, ETIMEDOUT};
+use super::crypto_port::Checked;
+#[cfg(not(feature = "inproc-crypto"))]
+use super::crypto_port::{PoolSilent, ETIMEDOUT};
 
+#[cfg(not(feature = "inproc-crypto"))]
 const MAGIC: u32 = 0x4e4f_4358;
+#[cfg(not(feature = "inproc-crypto"))]
 const OP_RSA_VERIFY: u16 = 21;
 
 /// As `verify_rsa`, telling a pool that never answered from a bad signature.
+/// With `inproc-crypto` the check runs in the caller and always answers.
 pub fn verify_rsa_checked(
     scheme: u8,
     hashid: u8,
@@ -32,6 +39,18 @@ pub fn verify_rsa_checked(
     sig: &[u8],
     digest: &[u8],
 ) -> Checked {
+    #[cfg(feature = "inproc-crypto")]
+    {
+        Ok(super::crypto_inproc::rsa(scheme, hashid, spki, sig, digest))
+    }
+    #[cfg(not(feature = "inproc-crypto"))]
+    {
+        via_pool(scheme, hashid, spki, sig, digest)
+    }
+}
+
+#[cfg(not(feature = "inproc-crypto"))]
+fn via_pool(scheme: u8, hashid: u8, spki: &[u8], sig: &[u8], digest: &[u8]) -> Checked {
     // The frame gives each length two bytes. A longer key or signature would
     // be cut to its low sixteen bits and its tail read as the next field.
     let (Ok(spki_len), Ok(sig_len)) = (u16::try_from(spki.len()), u16::try_from(sig.len())) else {
