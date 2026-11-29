@@ -78,3 +78,6 @@ mod refusal_tests;
 #[cfg(test)]
 mod tcp;
 pub mod dhcp;
+pub mod udp;
+// net.core's readiness hop: the watch table it runs and the engine.
+pub mod watch;
