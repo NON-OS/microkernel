@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+mod bits_fit;
 mod build_decode_tables;
 mod constants;
 mod huffman_table;
