@@ -20,7 +20,6 @@ mod chords;
 mod desk;
 mod drag;
 mod frame;
-mod hover;
 mod key;
 mod menu;
 mod motion;
