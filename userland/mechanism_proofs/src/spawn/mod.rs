@@ -20,8 +20,3 @@
 #[path = "../../../../src/security/capsule_manifest/verify/caps_bits.rs"]
 pub mod caps_bits;
 
-// The real expiry meet of a capability delegation. create_delegation
-// delegates to this.
-#[allow(dead_code)]
-#[path = "../../../../src/capabilities/delegation/lifetime.rs"]
-pub mod lifetime;
