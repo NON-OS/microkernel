@@ -27,12 +27,14 @@
 //! is derived per record, so recovering the wallet's key does not open the
 //! settings, which sealing under the machine key directly would have allowed.
 
+mod either;
 mod error;
 mod record;
-mod root;
+pub(crate) mod root;
 mod shield;
 mod wipe;
 
+pub use either::{open_either, Sealed};
 pub use error::VaultError;
 pub use record::{open_secret, seal_secret, BLOB_LEN};
 pub use shield::{open_seed, seal_seed, SEED_BLOB_LEN};
