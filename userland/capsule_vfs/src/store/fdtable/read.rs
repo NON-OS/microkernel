@@ -35,9 +35,11 @@ impl Store {
             return Ok(out);
         }
         let data = &self.files[file_idx].data;
-        let avail = data.len().saturating_sub(pos);
-        let n = if max < avail { max } else { avail };
-        let out = data[pos..pos + n].to_vec();
+        // SEEK may leave the position past the end (a write there fills the
+        // gap); a read from there is at end of file and moves nothing.
+        let from = pos.min(data.len());
+        let n = max.min(data.len() - from);
+        let out = data[from..from + n].to_vec();
         if let Some(entry) = self.fds[fd as usize].as_mut() {
             entry.pos = pos + n;
         }

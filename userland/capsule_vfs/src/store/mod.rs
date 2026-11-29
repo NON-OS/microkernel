@@ -15,6 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod fdtable;
+pub(crate) mod guarded;
+pub(crate) mod owned;
 
 pub(crate) use fdtable::budget_size;
 pub use fdtable::{SeekWhence, Store, StoreError};

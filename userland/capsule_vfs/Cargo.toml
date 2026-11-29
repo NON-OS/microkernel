@@ -25,6 +25,7 @@ nonos_disk_map = { path = "../nonos_disk_map" }
 [features]
 seed-terminal-store = []
 seed-audio-store = []
+seed-recon-lab = []
 
 [profile.release]
 panic    = "abort"

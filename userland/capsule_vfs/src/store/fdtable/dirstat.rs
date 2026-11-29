@@ -26,7 +26,8 @@ fn in_subtree(name: &str, prefix: &str) -> bool {
 }
 
 impl Store {
-    // Recursive occupancy under `prefix`: file count, directory count, and the
+    // Recursive occupancy under `prefix`, over what `shown` leaves: file
+    // count, directory count, and the
     // summed size of the files. Stops after `max_nodes` entries and reports
     // truncation so a caller can render a lower bound rather than a wrong total.
     pub fn dirstat(&self, prefix: &str, max_nodes: usize) -> (u32, u32, u64, bool) {
@@ -34,7 +35,7 @@ impl Store {
         let mut dirs = 0u32;
         let mut bytes = 0u64;
         let mut seen = 0usize;
-        for f in self.files.iter() {
+        for f in self.shown(prefix) {
             if !in_subtree(&f.name, prefix) {
                 continue;
             }

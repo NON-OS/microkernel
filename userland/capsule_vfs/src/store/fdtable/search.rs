@@ -41,7 +41,9 @@ fn is_binary(data: &[u8]) -> bool {
 }
 
 impl Store {
-    // Store-wide search. Returns (kind, line, path): kind 0 is a file matched
+    // Store-wide search over what `shown` leaves, so a guarded file is never
+    // a hit and never takes a place under the cap. Returns (kind, line,
+    // path): kind 0 is a file matched
     // by name and kind 2 a directory matched by name, both with line 0; kind 1
     // is a content match with a 1-based line. Name hits sort before content
     // hits so the result is deterministic.
@@ -60,7 +62,7 @@ impl Store {
         };
         let mut names = Vec::new();
         let mut content = Vec::new();
-        for f in self.files.iter() {
+        for f in self.shown("/") {
             if flags & FLAG_NAMES != 0 && fold(&f.name).contains(needle.as_str()) {
                 let kind = if f.is_dir { KIND_DIR_NAME } else { KIND_NAME };
                 names.push((kind, 0u32, f.name.as_str()));
