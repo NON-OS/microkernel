@@ -1,0 +1,184 @@
+_posixsubprocess: start a child with posix_spawn on NONOS
+
+NONOS has no fork; a program is started from its signed files with
+MkProcSpawn, which the C library's posix_spawn makes (userland/nonos_musl,
+spawn.c). Under __NONOS__, fork_exec gives the streams subprocess prepared
+to posix_spawn as file actions and the working directory as a chdir
+action, and refuses what a forked child would do before exec that NONOS
+has no meaning for: preexec_fn, a session or process group, a user or
+groups to become, descriptors to pass. Errors name the working directory
+or the program, as the forked child's report would. The fork path itself
+(child_exec, do_fork_exec, the PyOS_*Fork calls) is not compiled: NONOS
+builds without HAVE_FORK, and CPython declares those only with it.
+
+--- a/Modules/_posixsubprocess.c	2026-11-26 15:10:00.036320372 +0000
++++ b/Modules/_posixsubprocess.c	2026-11-26 16:26:49.859205813 +0000
+@@ -662,6 +662,7 @@
+  * If vfork-unsafe functionality is desired after vfork(), consider using
+  * syscall() to obtain it.
+  */
++#ifndef __NONOS__
+ Py_NO_INLINE static void
+ child_exec(char *const exec_array[],
+            char *const argv[],
+@@ -864,6 +865,103 @@
+ }
+ 
+ 
++#endif /* !__NONOS__: child_exec */
++
++#ifdef __NONOS__
++#include <spawn.h>
++
++/* An OSError with errno and a message, for what NONOS refuses. */
++static void
++nonos_refuse(int err, const char *what)
++{
++    PyObject *exc = PyObject_CallFunction(PyExc_OSError, "is", err, what);
++    if (exc != NULL) {
++        PyErr_SetObject((PyObject *)Py_TYPE(exc), exc);
++        Py_DECREF(exc);
++    }
++}
++
++/* NONOS has no fork: a program is started from its signed files, never
++ * copied from a running one (userland/nonos_musl, spawn.c). The child is
++ * started with posix_spawn, the streams subprocess prepared given to it as
++ * file actions and the working directory as a chdir action. What a forked
++ * child would do before exec that NONOS has no meaning for is refused,
++ * never skipped: preexec_fn, a new session or process group, a user, group
++ * or groups to become, descriptors to pass. A child inherits no other
++ * descriptor, which is what close_fds asks. On failure the exception is
++ * set, naming the working directory or the program as subprocess's own
++ * child would, and -1 is returned. */
++static pid_t
++nonos_spawn(char *const exec_array[], char *const argv[], char *const envp[],
++            const char *cwd, int p2cread, int c2pwrite, int errwrite,
++            int errpipe_write, int call_setsid, pid_t pgid_to_set,
++            gid_t gid, Py_ssize_t extra_group_size, uid_t uid,
++            const int *fds_to_keep, Py_ssize_t fds_to_keep_len,
++            PyObject *preexec_fn)
++{
++    if (preexec_fn != Py_None) {
++        nonos_refuse(ENOTSUP, "preexec_fn needs fork, which NONOS does not have");
++        return -1;
++    }
++    if (call_setsid || pgid_to_set >= 0) {
++        nonos_refuse(ENOTSUP, "NONOS has no sessions or process groups");
++        return -1;
++    }
++    if (gid != (gid_t)-1 || extra_group_size >= 0 || uid != (uid_t)-1) {
++        nonos_refuse(EPERM, "NONOS has no users or groups to become");
++        return -1;
++    }
++    for (Py_ssize_t i = 0; i < fds_to_keep_len; i++) {
++        if (fds_to_keep[i] != errpipe_write) {
++            nonos_refuse(ENOTSUP, "a NONOS child inherits no descriptors: pass_fds cannot be kept");
++            return -1;
++        }
++    }
++    if (cwd != NULL) {
++        struct stat st;
++        if (stat(cwd, &st) != 0 || (!S_ISDIR(st.st_mode) && (errno = ENOTDIR))) {
++            PyErr_SetFromErrnoWithFilename(PyExc_OSError, cwd);
++            return -1;
++        }
++    }
++
++    posix_spawn_file_actions_t fa;
++    int rc = posix_spawn_file_actions_init(&fa);
++    if (rc == 0 && p2cread != -1) rc = posix_spawn_file_actions_adddup2(&fa, p2cread, 0);
++    if (rc == 0 && c2pwrite != -1) rc = posix_spawn_file_actions_adddup2(&fa, c2pwrite, 1);
++    if (rc == 0 && errwrite != -1) rc = posix_spawn_file_actions_adddup2(&fa, errwrite, 2);
++    if (rc == 0 && cwd != NULL) rc = posix_spawn_file_actions_addchdir_np(&fa, cwd);
++    if (rc != 0) {
++        errno = rc;
++        PyErr_SetFromErrno(PyExc_OSError);
++        posix_spawn_file_actions_destroy(&fa);
++        return -1;
++    }
++
++    pid_t pid = -1;
++    int saved = 0;
++    for (Py_ssize_t i = 0; exec_array[i] != NULL; i++) {
++        rc = posix_spawn(&pid, exec_array[i], &fa, NULL, argv,
++                         envp != NULL ? envp : environ);
++        if (rc == 0) {
++            break;
++        }
++        /* As child_exec does: the first error other than "not here". */
++        if (saved == 0 || (rc != ENOENT && rc != ENOTDIR && (saved == ENOENT || saved == ENOTDIR))) {
++            saved = rc;
++        }
++    }
++    posix_spawn_file_actions_destroy(&fa);
++    if (rc != 0) {
++        errno = saved ? saved : rc;
++        PyErr_SetFromErrnoWithFilename(PyExc_OSError, exec_array[0]);
++        return -1;
++    }
++    return pid;
++}
++#endif /* __NONOS__ */
++
++#ifndef __NONOS__
+ /* The main purpose of this wrapper function is to isolate vfork() from both
+  * subprocess_fork_exec() and child_exec(). A child process created via
+  * vfork() executes on the same stack as the parent process while the latter is
+@@ -960,6 +1058,7 @@
+     _exit(255);
+     return 0;  /* Dead code to avoid a potential compiler warning. */
+ }
++#endif /* !__NONOS__: do_fork_exec */
+ 
+ /*[clinic input]
+ _posixsubprocess.fork_exec as subprocess_fork_exec
+@@ -1231,6 +1330,7 @@
+     /* This must be the last thing done before fork() because we do not
+      * want to call PyOS_BeforeFork() if there is any chance of another
+      * error leading to the cleanup: code without calling fork(). */
++#ifndef __NONOS__
+     if (preexec_fn != Py_None) {
+         preexec_fn_args_tuple = PyTuple_New(0);
+         if (!preexec_fn_args_tuple)
+@@ -1238,6 +1338,7 @@
+         PyOS_BeforeFork();
+         need_after_fork = 1;
+     }
++#endif
+ 
+     /* NOTE: When old_sigmask is non-NULL, do_fork_exec() may use vfork(). */
+     const void *old_sigmask = NULL;
+@@ -1264,6 +1365,13 @@
+     }
+ #endif
+ 
++#ifdef __NONOS__
++    pid = nonos_spawn(exec_array, argv, envp, cwd, p2cread, c2pwrite, errwrite,
++                      errpipe_write, call_setsid, pgid_to_set, gid,
++                      extra_group_size, uid, c_fds_to_keep, fds_to_keep_len,
++                      preexec_fn);
++    /* nonos_spawn has set the exception itself. */
++#else
+     pid = do_fork_exec(exec_array, argv, envp, cwd,
+                        p2cread, p2cwrite, c2pread, c2pwrite,
+                        errread, errwrite, errpipe_read, errpipe_write,
+@@ -1278,6 +1386,7 @@
+         /* Capture errno for the exception. */
+         saved_errno = errno;
+     }
++#endif
+ 
+ #ifdef VFORK_USABLE
+     if (old_sigmask) {
+@@ -1297,8 +1406,10 @@
+     }
+ #endif
+ 
++#ifndef __NONOS__
+     if (need_after_fork)
+         PyOS_AfterFork_Parent();
++#endif
+ 
+ cleanup:
+     if (c_fds_to_keep != NULL) {
