@@ -40,7 +40,7 @@ impl State {
             redirect_count: 0,
             suppress_history_push: false,
             retries: 0,
-            anyone_retry: None,
+            tor_retry: None,
             proxy: None,
             images: crate::browser::image::Store::new(),
             image_queue: Vec::new(),
