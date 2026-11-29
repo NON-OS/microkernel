@@ -14,10 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod approval_file;
 mod check;
 mod commit;
 mod floor;
+mod policy;
 mod raise;
 
+pub use approval_file::floor_approval_file;
 pub use check::check_rollback;
 pub use commit::commit_rollback;
