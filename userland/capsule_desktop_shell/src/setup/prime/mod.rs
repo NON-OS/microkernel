@@ -15,6 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub(crate) mod bands;
+#[cfg(feature = "desktop-dock")]
+mod keep_band;
+#[cfg(feature = "desktop-dock")]
 mod open_chrome_windows;
 mod overlay;
 pub(crate) mod patient;
