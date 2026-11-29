@@ -35,10 +35,16 @@ fn admit(m: [u8; 32], rec: Record, trailer: &[u8]) -> Result<Admitted, BootError
 
 /*
  * With a TPM. The log must replay to the live PCR 4, so no event was dropped
- * or added; then the last application it names is what ran last before the
- * kernel, the bootloader or anything started after it. The record must be
- * signed and at or above the TPM's floor, so an old root cannot come back.
- * Then that measurement's slot under that root.
+ * or added; then the last application it names must be the enrolled
+ * bootloader, which shuts out anything started after it. Applications the
+ * firmware measured before it are not examined: the kernel holds no list of
+ * the machine's boot managers. One of them could have loaded the bootloader,
+ * which measures it, and never started it (NKA-2026-012). So `Admitted` here
+ * says the last application measured into PCR 4 is enrolled, not that the
+ * bootloader ran; the remote nsh verifier, which holds the machine's
+ * enrolment, checks every application (docs/nsh/nsh-v1-attest.md, PCR 4).
+ * The record must be signed and at or above the TPM's floor, so an old root
+ * cannot come back. Then that measurement's slot under that root.
  */
 pub fn measured(
     log: &[u8],

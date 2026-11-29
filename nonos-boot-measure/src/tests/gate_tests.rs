@@ -59,3 +59,20 @@ fn without_a_tpm_the_loader_file_is_checked_and_a_changed_byte_is_refused() {
     let r = self_reported(&changed, &signed(5), TRAILER, verifier);
     assert_eq!(r, Err(BootError::Path));
 }
+
+/// NKA-2026-012, as the verdict states it: an application the firmware
+/// measured before the loader, which could have loaded the loader and never
+/// started it, is not examined. The kernel holds no list of the machine's
+/// boot managers to examine it against; the remote nsh verifier does.
+#[test]
+fn an_application_measured_before_the_loader_is_not_examined() {
+    use super::boot_log::boot;
+    use super::log_build::{ev, extend, EV_APP};
+    let foreign = digest(77);
+    let (mut log, mut pcr) = boot(&[ev(4, EV_APP, foreign)]);
+    pcr = extend(pcr, foreign);
+    log.extend(ev(4, EV_APP, measurement()));
+    pcr = extend(pcr, measurement());
+    let a = measured(&log, &pcr, 5, &signed(5), TRAILER, verifier).expect("admitted");
+    assert_eq!(a.measurement, measurement());
+}

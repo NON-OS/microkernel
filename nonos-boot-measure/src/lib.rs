@@ -18,9 +18,10 @@
 //!
 //! The firmware hashes every UEFI application it starts with the PE Authenticode
 //! SHA-256, extends PCR 4 with it and appends an event to the TCG log. The log
-//! replayed must give the live PCR 4, and then its last application event is
-//! what ran last before the kernel: the bootloader, or whatever was started
-//! after it, which then fails the bootloader's enrollment. The boot-root record
+//! replayed must give the live PCR 4, and then its last application event
+//! must be the enrolled bootloader, so nothing was started after it. An
+//! application measured before it is not examined here (gate/verdict.rs), so
+//! a pass does not show that the bootloader is what started the kernel. The boot-root record
 //! says which bootloader tree the release vouches for, at which epoch.
 //!
 //! Every length here comes from the bytes being read, so every one is bounded
