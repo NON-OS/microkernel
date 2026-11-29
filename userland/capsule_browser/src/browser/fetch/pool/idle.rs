@@ -46,12 +46,24 @@ impl Idle {
         let (host, port, handle, tls) = (k.host, k.port, k.handle, Some(k.tls));
         let (buf, consumed, tx_seq, used) = (k.buf, k.consumed, k.tx_seq, k.used);
         let way = k.way;
-        Idle { host, port, https: true, handle, tls, buf, consumed, tx_seq, used, since_ms: now, way }
+        Idle {
+            host,
+            port,
+            https: true,
+            handle,
+            tls,
+            buf,
+            consumed,
+            tx_seq,
+            used,
+            since_ms: now,
+            way,
+        }
     }
 
     /// Whether a request for `url`, which leaves `way`, may go on this
     /// connection. A connection through Nym never carries a request whose
-    /// host now goes through Anyone, or direct, and the other way about.
+    /// host now goes through Tor, or direct, and the other way about.
     pub fn serves(&self, url: &Url, way: Way) -> bool {
         self.host == url.host
             && self.port == url.port
