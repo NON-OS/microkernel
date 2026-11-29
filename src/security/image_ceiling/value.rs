@@ -48,6 +48,19 @@ pub const fn ceiling() -> u64 {
     declared & UNRESTRICTED
 }
 
+/*
+ * A release image is built from a trust set that carries its ceiling (the
+ * nix build writes one per profile, tools/nix/image.nix). A ceiling file that
+ * is missing, short or zero reads back above as unrestricted, so for a
+ * release a staging mistake would widen every capsule's limit without a word
+ * (NKA-2026-023). Such a release does not compile.
+ */
+#[cfg(feature = "nonos-release")]
+const _: () = assert!(
+    BAKED.len() == 8 && is_restricted(),
+    "nonos-release needs an image capability ceiling: nonos-data/trust/policy/image_capability_ceiling.bin is missing, not 8 bytes, zero or every capability"
+);
+
 /// Lets a verifier tell a deliberate restriction from a default.
 pub const fn is_restricted() -> bool {
     ceiling() != UNRESTRICTED

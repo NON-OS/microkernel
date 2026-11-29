@@ -24,3 +24,16 @@ use x86_64::registers::control::Cr2;
 pub(super) fn fault_address() -> u64 {
     Cr2::read_raw()
 }
+
+/// The fault's address, or None when it was a Linux guest's first touch of
+/// a page its supervisor granted lazily, now backed, so the access is retried
+/// with nothing logged (process/foreign/lazy). Only a user data access to a
+/// page not present qualifies.
+pub(super) fn unfilled(error_code: u64) -> Option<u64> {
+    const PRESENT: u64 = 1 << 0;
+    const USER: u64 = 1 << 2;
+    const FETCH: u64 = 1 << 4;
+    let va = fault_address();
+    let miss = error_code & (PRESENT | FETCH) == 0 && error_code & USER != 0;
+    (!(miss && crate::process::foreign::lazy_fault(va))).then_some(va)
+}

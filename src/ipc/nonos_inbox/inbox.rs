@@ -22,7 +22,7 @@ use alloc::collections::VecDeque;
 use core::sync::atomic::Ordering;
 use spin::Mutex;
 
-use super::budget::{self, Held};
+use super::budget::{self, Held, Own};
 use super::stats::{InboxStats, InboxStatsSnapshot};
 use crate::ipc::nonos_channel::IpcMessage;
 
@@ -32,7 +32,19 @@ use crate::ipc::nonos_channel::IpcMessage;
  * runs only while no kernel lock is held (`timer_trampoline/reclaim.rs`), so
  * a plain spin lock serves.
  */
-static TOTAL: Mutex<usize> = Mutex::new(0);
+static TOTAL: Mutex<Books> = Mutex::new(Books { bytes: 0, own: Own::new() });
+
+/// The bytes waiting in every inbox, and how many of them each thread group
+/// has waiting in inboxes its own threads own (budget.rs, NKA-2026-008).
+struct Books {
+    bytes: usize,
+    own: Own,
+}
+
+/// What every inbox together may hold on this machine's kernel heap.
+fn total_cap() -> usize {
+    budget::total_cap(crate::memory::heap::heap_total_size())
+}
 
 /// What `msg` is charged while it waits: its payload, both names, and the
 /// fixed overhead.
@@ -40,11 +52,31 @@ fn charge(msg: &IpcMessage) -> usize {
     budget::cost(msg.data.len().saturating_add(msg.from.len()).saturating_add(msg.to.len()))
 }
 
-/// The queued messages and what they are charged, under one lock so the two
-/// never disagree.
+/// The queued messages, each with the sender it was charged to and whether
+/// to that group's own allowance, and what they are charged, under one lock
+/// so the two never disagree.
 struct Queue {
-    msgs: VecDeque<IpcMessage>,
+    msgs: VecDeque<(IpcMessage, u32, bool)>,
     held: Held,
+}
+
+/*
+ * The sender a message is charged to: the thread group of the pid the kernel
+ * stamped on it (budget.rs says why a group and not a pid), or 0 for the
+ * kernel's own. A pid no longer in the table is charged as itself. Read
+ * before the queue lock is taken, so this path never holds the process
+ * table and an inbox together.
+ */
+fn charged_to(msg: &IpcMessage) -> u32 {
+    group_of(budget::sender_of(&msg.from))
+}
+
+/// The thread group of `pid`, `pid` itself when it is gone, 0 for the kernel.
+fn group_of(pid: u32) -> u32 {
+    match pid {
+        0 => 0,
+        pid => crate::process::get_process(pid).map_or(pid, |p| p.thread_group_id()),
+    }
 }
 
 /// Per-module message inbox with bounded capacity. `owner` is the
@@ -61,7 +93,7 @@ pub(super) struct Inbox {
 
 impl Inbox {
     pub(super) fn new(capacity: usize, owner: u32) -> Self {
-        let queue = Queue { msgs: VecDeque::with_capacity(capacity), held: Held::new() };
+        let queue = Queue { msgs: VecDeque::with_capacity(capacity), held: Held::new(capacity) };
         Self { queue: Mutex::new(queue), capacity, owner, stats: InboxStats::new() }
     }
 
@@ -97,10 +129,19 @@ impl Inbox {
     /// Try to enqueue without blocking. Refused when the inbox holds
     /// `capacity` messages or the message does not fit the byte budget.
     pub(super) fn try_enqueue(&self, msg: IpcMessage) -> Result<(), IpcMessage> {
+        let sender = charged_to(&msg);
+        // A message into an inbox the sender's own group owns: a thread's
+        // inbox, or the group's own service inbox.
+        let own = sender != 0 && sender == group_of(self.owner);
+        let cap = total_cap();
         let mut q = self.queue.lock();
-        let sender = budget::sender_of(&msg.from);
-        if q.msgs.len() < self.capacity && q.held.admit(&mut TOTAL.lock(), sender, charge(&msg)) {
-            q.msgs.push_back(msg);
+        let admitted = q.msgs.len() < self.capacity && {
+            let mut books = TOTAL.lock();
+            let Books { bytes, own: groups } = &mut *books;
+            q.held.admit_with(bytes, cap, groups, sender, own, charge(&msg))
+        };
+        if admitted {
+            q.msgs.push_back((msg, sender, own));
             let size = q.msgs.len();
             drop(q);
             self.stats.record_enqueue(size);
@@ -115,8 +156,11 @@ impl Inbox {
     #[inline]
     pub(super) fn dequeue(&self) -> Option<IpcMessage> {
         let mut q = self.queue.lock();
-        let msg = q.msgs.pop_front()?;
-        q.held.release(&mut TOTAL.lock(), budget::sender_of(&msg.from), charge(&msg));
+        let (msg, sender, own) = q.msgs.pop_front()?;
+        let mut books = TOTAL.lock();
+        let Books { bytes, own: groups } = &mut *books;
+        q.held.release_with(bytes, groups, sender, own, charge(&msg));
+        drop(books);
         drop(q);
         self.stats.record_dequeue();
         Some(msg)
@@ -124,7 +168,7 @@ impl Inbox {
 
     /// Peek at next message without removing
     pub(super) fn peek(&self) -> Option<IpcMessage> {
-        self.queue.lock().msgs.front().cloned()
+        self.queue.lock().msgs.front().map(|(msg, _, _)| msg.clone())
     }
 
     /// Get statistics snapshot
@@ -146,7 +190,9 @@ impl Inbox {
         let mut q = self.queue.lock();
         let count = q.msgs.len();
         q.msgs.clear();
-        q.held.release_all(&mut TOTAL.lock());
+        let mut books = TOTAL.lock();
+        let Books { bytes, own: groups } = &mut *books;
+        q.held.release_all_with(bytes, groups);
         count
     }
 }
@@ -155,6 +201,8 @@ impl Inbox {
 /// bytes back to the total.
 impl Drop for Inbox {
     fn drop(&mut self) {
-        self.queue.get_mut().held.release_all(&mut TOTAL.lock());
+        let mut books = TOTAL.lock();
+        let Books { bytes, own: groups } = &mut *books;
+        self.queue.get_mut().held.release_all_with(bytes, groups);
     }
 }
