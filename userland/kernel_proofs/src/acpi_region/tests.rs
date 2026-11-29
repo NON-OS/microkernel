@@ -25,7 +25,7 @@ fn firmware_memory_and_free_device_space_are_granted() {
     let m = pc();
     assert_eq!(memory(0xF_0000, 0x1_0000, &m), Ok(()), "reserved");
     assert_eq!(memory(0x7FE0_0000, 0x20_0000, &m), Ok(()), "ACPI reclaimable then NVS");
-    assert_eq!(memory(0xFED4_0000, 0x5000, &m), Ok(()), "unmapped device space (a TPM)");
+    assert_eq!(memory(0xFED9_0000, 0x1000, &m), Ok(()), "unmapped device space");
     assert_eq!(memory(0xC_0000, 0x1000, &m), Ok(()), "a hole in the map below 1 MiB");
 }
 
@@ -50,6 +50,12 @@ fn claimed_windows_and_kernel_hardware_are_refused() {
     assert_eq!(memory(0xFEB0_4000, 0x1000, &m), Ok(()), "beside the window, not in it");
     assert_eq!(memory(0xFEC0_0000, 0x20, &m), Err(Refusal::Protected(Hardware::IoApic)));
     assert_eq!(memory(0xFECF_F000, 0x8_0000, &m), Err(Refusal::Protected(Hardware::Hpet)));
+    assert_eq!(
+        memory(0xFED4_0000, 0x1000, &m),
+        Err(Refusal::Protected(Hardware::Tpm)),
+        "the TPM's registers, which the kernel alone drives"
+    );
+    assert_eq!(memory(0xFED4_4F00, 0x200, &m), Err(Refusal::Protected(Hardware::Tpm)), "its last locality");
     assert_eq!(
         memory(0xEFFF_F000, 0x1000, &m),
         Err(Refusal::Protected(Hardware::Ecam)),
