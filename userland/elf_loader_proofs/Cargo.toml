@@ -1,0 +1,18 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host-runnable proofs for the kernel ELF loader (src/elf/loader/core) and
+# the stores it makes into a capsule's address space (src/memory/asid_store).
+# The real kernel files are included via #[path] and run over a model of
+# physical memory whose frames are consecutive, as the next-fit allocator
+# hands them out, so a store that leaves its frame shows up in the frame
+# after it.
+[package]
+name = "elf_loader_proofs"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
