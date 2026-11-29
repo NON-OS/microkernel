@@ -45,7 +45,7 @@ pub fn send(guest: &Guest, id: u32, bytes: &[u8]) -> u64 {
     }
     let sent = table::with(h, |e| match &mut e.phase {
         Phase::Open(link) => link.send(bytes),
-        Phase::Route { .. } | Phase::Anyone { .. } | Phase::Nym { .. } => Err(EAGAIN),
+        Phase::Route { .. } | Phase::Tor { .. } | Phase::Nym { .. } => Err(EAGAIN),
         Phase::Failed(errno) => Err(*errno),
         Phase::Asking(_) | Phase::Closed => Err(EPIPE),
     });
