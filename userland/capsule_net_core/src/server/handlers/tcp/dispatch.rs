@@ -15,13 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::protocol::tcp::{
-    E_BAD_OP, MAGIC_NTCP, OP_ACCEPT, OP_CLOSE, OP_CONNECT, OP_LISTEN, OP_POLL, OP_RECV, OP_SEND,
-    OP_STATE,
+    E_BAD_OP, MAGIC_NTCP, OP_ACCEPT, OP_ARM, OP_CLOSE, OP_CONNECT, OP_LISTEN, OP_POLL, OP_RECV,
+    OP_SEND, OP_STATE, OP_UNWATCH, OP_WATCH,
 };
 use crate::server::parse_req::Request;
 use crate::server::respond::reply;
 
-use super::{accept, close, connect, listen, poll, recv, send, state};
+use super::{accept, close, connect, listen, poll, recv, send, state, watch};
 
 pub fn dispatch(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     match req.op {
@@ -33,6 +33,9 @@ pub fn dispatch(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         OP_CLOSE => close::handle(sender_pid, req, body, tx),
         OP_STATE => state::handle(sender_pid, req, body, tx),
         OP_POLL => poll::handle(sender_pid, req, body, tx),
+        OP_WATCH => watch::handle_watch(sender_pid, req, body, tx),
+        OP_UNWATCH => watch::handle_unwatch(sender_pid, req, body, tx),
+        OP_ARM => watch::handle_arm(sender_pid, req, body, tx),
         _ => {
             let _ = reply(sender_pid, MAGIC_NTCP, req.op, E_BAD_OP, req.request_id, &[], tx);
         }

@@ -16,8 +16,12 @@
 
 pub mod bind;
 pub mod dispatch;
+pub mod poll;
+pub mod poll_bits;
+pub mod poll_body;
 pub mod recv;
 pub mod send;
 pub mod unbind;
+pub mod watch;
 
 pub use dispatch::dispatch;

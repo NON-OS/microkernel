@@ -56,7 +56,7 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
 
     let code = code.unwrap_or(E_NO_CONFIG);
     if code == E_OK {
-        remember_ident(ident);
+        remember_ident(sender_pid, ident);
     }
     let _ = reply(sender_pid, MAGIC_NIP4, req.op, code, req.request_id, &[], tx);
 }

@@ -44,6 +44,8 @@ fn alive(pid: u32) -> bool {
 /// Close every connection and unbind every port whose client has ended, as
 /// that client's own close and unbind would have.
 pub fn reap_now() {
+    // A watcher that ended is told nothing more; its objects go below.
+    crate::watch::forget_ended(alive);
     let mut conns = handles::take_ended(alive);
     conns.extend(listeners::take_ended(alive));
     let mut cut = Vec::new();

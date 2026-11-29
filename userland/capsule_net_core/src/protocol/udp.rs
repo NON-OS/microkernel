@@ -20,6 +20,17 @@ pub const OP_BIND: u16 = 2;
 pub const OP_UNBIND: u16 = 3;
 pub const OP_SEND: u16 = 4;
 pub const OP_RECV: u16 = 5;
+// Non-consuming readiness for one bound port: bit0 a RECV would return a
+// datagram, bit1 a SEND would be queued. A reactor waiting on many sockets
+// asks this instead of draining them; UDP has no end of stream, so there is
+// no FINISHED bit.
+pub const OP_POLL: u16 = 6;
+pub const POLL_READABLE: u8 = 0x01;
+pub const POLL_WRITABLE: u8 = 0x02;
+// WATCH, UNWATCH and ARM for a bound port, as on net.tcp (watch/).
+pub const OP_WATCH: u16 = 7;
+pub const OP_UNWATCH: u16 = 8;
+pub const OP_ARM: u16 = 9;
 
 pub const E_OK: u16 = 0;
 pub const E_BAD_OP: u16 = 3;
@@ -29,3 +40,7 @@ pub const E_BIND_FAILED: u16 = 6;
 pub const E_NOT_CONNECTED: u16 = 12;
 pub const E_RX_EMPTY: u16 = 8;
 pub const E_BAD_ADDR: u16 = 14;
+/// A WATCH with every watch slot taken.
+pub const E_NO_ROOM: u16 = 16;
+/// SEND off the Direct route from anyone but an anonymity transport.
+pub const E_REFUSED: u16 = 15;

@@ -14,11 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::protocol::udp::{E_BAD_OP, MAGIC_NUDP, OP_BIND, OP_RECV, OP_SEND, OP_UNBIND};
+use crate::protocol::udp::{
+    E_BAD_OP, MAGIC_NUDP, OP_ARM, OP_BIND, OP_POLL, OP_RECV, OP_SEND, OP_UNBIND, OP_UNWATCH,
+    OP_WATCH,
+};
 use crate::server::parse_req::Request;
 use crate::server::respond::reply;
 
-use super::{bind, recv, send, unbind};
+use super::{bind, poll, recv, send, unbind, watch};
 
 pub fn dispatch(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     match req.op {
@@ -26,6 +29,10 @@ pub fn dispatch(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         OP_UNBIND => unbind::handle(sender_pid, req, body, tx),
         OP_SEND => send::handle(sender_pid, req, body, tx),
         OP_RECV => recv::handle(sender_pid, req, body, tx),
+        OP_POLL => poll::handle(sender_pid, req, body, tx),
+        OP_WATCH => watch::handle_watch(sender_pid, req, body, tx),
+        OP_UNWATCH => watch::handle_unwatch(sender_pid, req, body, tx),
+        OP_ARM => watch::handle_arm(sender_pid, req, body, tx),
         _ => {
             let _ = reply(sender_pid, MAGIC_NUDP, req.op, E_BAD_OP, req.request_id, &[], tx);
         }

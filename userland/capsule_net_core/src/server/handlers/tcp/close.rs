@@ -45,6 +45,10 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
 
     state::with_iface(|_iface, sockets, _dev| release(sockets, sock_handle));
     handles::free(app_handle, sender_pid);
+    crate::watch::unwatch(crate::watch::key::Watched::Conn {
+        owner: sender_pid,
+        index: app_handle,
+    });
 
     let _ = reply(sender_pid, MAGIC_NTCP, OP_CLOSE, E_OK, req.request_id, &[], tx);
 }

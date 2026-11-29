@@ -14,22 +14,37 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::sync::atomic::{AtomicU32, Ordering};
+use core::sync::atomic::{AtomicU64, Ordering};
 
-/// The identifier the last send bound the socket to.
+/// The identifier the last send bound the socket to, and who sent it.
 ///
 /// A poll carries only a protocol byte, so it has no identifier of its own to
 /// bind with. Remembering what was last sent is what lets a poll reach the
-/// same socket the request went out on. Zero means nothing has been sent yet.
-static LAST: AtomicU32 = AtomicU32::new(0);
+/// same socket the request went out on. The sender is kept with it: any
+/// process holding net.ip's endpoint may poll, and the replies to one
+/// process's echo (the host that answered, and the payload) are that
+/// process's alone. A poll from anyone else finds nothing, and does not
+/// take the reply away from the process waiting for it. Zero means nothing
+/// has been sent yet.
+static LAST: AtomicU64 = AtomicU64::new(0);
 
-pub fn remember_ident(ident: u16) {
-    LAST.store(ident as u32, Ordering::Relaxed);
+/// `ident` was sent by `pid`.
+pub fn remember_ident(pid: u32, ident: u16) {
+    LAST.store(pack(pid, ident), Ordering::Relaxed);
 }
 
-pub fn last_ident() -> Option<u16> {
-    match LAST.load(Ordering::Relaxed) {
-        0 => None,
-        v => Some(v as u16),
-    }
+/// The identifier `pid` last sent with, if the last send was `pid`'s.
+pub fn last_ident(pid: u32) -> Option<u16> {
+    owned_by(LAST.load(Ordering::Relaxed), pid)
+}
+
+pub fn pack(pid: u32, ident: u16) -> u64 {
+    (u64::from(pid) << 16) | u64::from(ident)
+}
+
+/// The identifier in `last` when `pid` sent it; none for an unsent slot or
+/// another sender.
+pub fn owned_by(last: u64, pid: u32) -> Option<u16> {
+    let (owner, ident) = ((last >> 16) as u32, last as u16);
+    (last != 0 && ident != 0 && owner == pid).then_some(ident)
 }

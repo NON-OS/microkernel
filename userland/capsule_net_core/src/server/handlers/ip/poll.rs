@@ -33,7 +33,7 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     if body[0] != PROTO_ICMP {
         return fail(sender_pid, req, E_BAD_PROTO, tx);
     }
-    let Some(ident) = last_ident() else {
+    let Some(ident) = last_ident(sender_pid) else {
         return fail(sender_pid, req, E_EMPTY, tx);
     };
 

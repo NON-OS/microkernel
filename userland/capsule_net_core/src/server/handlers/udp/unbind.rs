@@ -39,6 +39,7 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         sockets.remove(sock_handle);
     });
     udp_ports::remove(sender_pid, local_port);
+    crate::watch::unwatch(crate::watch::key::Watched::Udp { owner: sender_pid, port: local_port });
 
     let _ = reply(sender_pid, MAGIC_NUDP, OP_UNBIND, E_OK, req.request_id, &[], tx);
 }
