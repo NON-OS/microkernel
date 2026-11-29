@@ -16,13 +16,12 @@
 //! What every step of a pull needs to know.
 
 use super::args::PullArgs;
-use super::conn::Via;
 
 /// The three values that were being threaded through every call: who is
 /// pulling, where from, and under what options. They travel together and
 /// never change during a pull, so they travel as one thing.
 pub struct Ctx<'a> {
     pub pid: u32,
-    pub ip: Via,
+    pub ip: [u8; 4],
     pub args: &'a PullArgs,
 }

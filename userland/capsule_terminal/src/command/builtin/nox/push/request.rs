@@ -18,7 +18,7 @@ use alloc::vec::Vec;
 
 use nonos_libc::mk_yield;
 
-use super::super::pull::conn::{connect, Conn, Rx, Via};
+use super::super::pull::conn::{connect, Conn, Rx};
 use super::super::pull::http;
 
 const EMPTY_BUDGET: u32 = 64;
@@ -32,9 +32,7 @@ pub fn put(
     body: &[u8],
     extra: &[u8],
 ) -> Result<(), &'static str> {
-    // Push stays on Direct: it is refused before this when the default is
-    // not (direct_gate.rs PUSH).
-    let conn = connect(Via::Direct(ip), host, port).ok_or("push: connect failed")?;
+    let conn = connect(ip, port).ok_or("push: connect failed")?;
     let sent = conn.send(&http::build_put_head(host, path, body.len(), extra))
         && (body.is_empty() || conn.send(body));
     if !sent {

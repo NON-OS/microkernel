@@ -18,15 +18,7 @@ use alloc::vec::Vec;
 
 use crate::term::state::State;
 
-#[path = "unknown_open.rs"]
-mod open;
-
-/// A name nothing runs: an app of the desktop's opened by it, else said to
-/// be not found. True when an app opened.
-pub fn run(state: &mut State, verb: &[u8], rest: &[&[u8]]) -> bool {
-    if let Some(opened) = open::open(state, verb, rest) {
-        return opened;
-    }
+pub fn run(state: &mut State, verb: &[u8]) {
     let mut line = Vec::new();
     line.extend_from_slice(verb);
     line.extend_from_slice(b": not found");
@@ -51,5 +43,4 @@ pub fn run(state: &mut State, verb: &[u8], rest: &[&[u8]]) -> bool {
         _ => line.extend_from_slice(b". 'help' lists what there is"),
     }
     state.scrollback.push_error(&line);
-    false
 }

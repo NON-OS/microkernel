@@ -30,8 +30,7 @@ fn tenths(n: u64, out: &mut Vec<u8>) {
     out.push(b'0' + (n % 10) as u8);
 }
 
-/// Memory in use over the machine's, as the kernel counts it (rail::mem):
-/// `1.9 GiB / 7.0 GiB (27%)`.
+/// Resident memory over the machine's: `1.9 GiB / 7.0 GiB (27%)`.
 pub fn memory(used_kb: Option<u64>, total_kb: Option<u64>) -> Vec<u8> {
     let mut out = Vec::new();
     let gib = |kb: u64, out: &mut Vec<u8>| {

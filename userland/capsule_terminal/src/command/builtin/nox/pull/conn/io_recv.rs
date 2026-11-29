@@ -18,13 +18,13 @@ use alloc::vec;
 use alloc::vec::Vec;
 use nonos_libc::mk_ipc_call_timeout;
 
-use super::connect::{Rx, Tcp};
+use super::connect::{Conn, Rx};
 use super::frame::{frame, payload_len, status, HDR, OP_RECV, OP_STATE, RX_CAP};
 use super::io_send::IO_MS;
 
 const E_RX_EMPTY: u16 = 11;
 
-impl Tcp {
+impl Conn {
     pub fn recv(&self, out: &mut Vec<u8>) -> Rx {
         let tx = frame(OP_RECV, &self.handle.to_le_bytes());
         let mut rx = vec![0u8; RX_CAP];

@@ -34,7 +34,7 @@ pub mod help_one;
 pub mod help_pages;
 mod help_tools;
 mod help_unknown;
-pub(crate) mod help_usage;
+mod help_usage;
 pub mod history_cmd;
 pub mod jobs;
 pub mod log;

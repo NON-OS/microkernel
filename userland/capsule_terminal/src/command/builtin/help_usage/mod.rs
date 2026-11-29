@@ -22,6 +22,5 @@ mod jobs;
 mod net;
 mod settings;
 mod system;
-pub(crate) mod table;
+pub(super) mod table;
 mod text;
-mod tools;

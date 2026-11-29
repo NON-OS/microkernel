@@ -45,14 +45,18 @@ pub fn prepare(state: &mut State, args: &[&[u8]]) -> Option<HttpJob> {
         state.scrollback.push_error(b"http: bad url");
         return None;
     };
+    // A short .anyone name is only as good as the signed list it came from.
+    if nonos_route_link::is_short_anyone(&url.host) {
+        state.scrollback.push_line(nonos_route_link::SHORT_NOTICE.as_bytes());
+    }
     let route = Route::chosen();
     if !matches!(route, Route::Down(_)) {
         let mut line = Vec::from(&b"http: connecting to "[..]);
         line.extend_from_slice(url.host.as_bytes());
         line.push(b' ');
         line.extend_from_slice(route.name().as_bytes());
-        // A .onion service goes through net.anon even on Direct (mixnet/exchange/open.rs).
-        if route == Route::Direct && !nonos_route_link::is_onion(&url.host) {
+        // An .anyone service goes through net.anon even on Direct (mixnet/exchange/open.rs).
+        if route == Route::Direct && !nonos_route_link::is_anyone(&url.host) {
             line.extend_from_slice(DIRECT_SEES);
         }
         state.scrollback.push_line(&line);

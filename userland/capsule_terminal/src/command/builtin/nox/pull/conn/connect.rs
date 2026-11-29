@@ -20,8 +20,7 @@ use super::frame::{frame, lookup, status, HDR, OP_CONNECT};
 
 const CONNECT_MS: u64 = 9000;
 
-/// A connection through net.tcp, on the Direct route.
-pub struct Tcp {
+pub struct Conn {
     pub(super) port: u32,
     pub(super) handle: u32,
 }
@@ -32,7 +31,7 @@ pub enum Rx {
     Gone,
 }
 
-pub(super) fn tcp(ip: [u8; 4], port: u16) -> Option<Tcp> {
+pub fn connect(ip: [u8; 4], port: u16) -> Option<Conn> {
     let svc = lookup()?;
     let mut body = [0u8; 6];
     body[..4].copy_from_slice(&ip);
@@ -51,5 +50,5 @@ pub(super) fn tcp(ip: [u8; 4], port: u16) -> Option<Tcp> {
         return None;
     }
     let handle = u32::from_le_bytes([rx[20], rx[21], rx[22], rx[23]]);
-    Some(Tcp { port: svc, handle })
+    Some(Conn { port: svc, handle })
 }

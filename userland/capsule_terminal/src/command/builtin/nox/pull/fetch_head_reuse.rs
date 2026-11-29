@@ -16,12 +16,12 @@
 
 //! A HEAD on a kept connection, reconnecting once when it went stale.
 
-use super::super::conn::{connect, Conn, Via};
+use super::super::conn::{connect, Conn};
 use super::fetch_head::head_len;
 
 pub fn head_reuse(
     conn: &mut Option<Conn>,
-    ip: Via,
+    ip: [u8; 4],
     port: u16,
     host: &[u8],
     path: &[u8],
@@ -29,7 +29,7 @@ pub fn head_reuse(
 ) -> Option<usize> {
     for _ in 0..2 {
         if conn.is_none() {
-            *conn = connect(ip, host, port);
+            *conn = connect(ip, port);
         }
         let c = match conn {
             Some(c) => c,

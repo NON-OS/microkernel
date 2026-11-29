@@ -18,18 +18,18 @@
 
 use alloc::vec::Vec;
 
-use super::super::conn::{connect, Rx, Via};
+use super::super::conn::{connect, Rx};
 use super::super::http;
 use super::{finish, Fetched, CLOSE_WAIT, EMPTY_BUDGET, MAX_FETCH};
 
 pub(super) fn attempt(
-    ip: Via,
+    ip: [u8; 4],
     port: u16,
     host: &[u8],
     path: &[u8],
     extra: &[u8],
 ) -> Result<Fetched, (bool, &'static str)> {
-    let conn = connect(ip, host, port).ok_or((true, "connect failed"))?;
+    let conn = connect(ip, port).ok_or((true, "connect failed"))?;
     if !conn.send(&http::build_get(host, path, extra)) {
         conn.close();
         return Err((true, "send failed"));

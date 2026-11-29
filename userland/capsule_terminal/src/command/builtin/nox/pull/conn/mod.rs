@@ -18,12 +18,7 @@ mod connect;
 mod frame;
 mod io_recv;
 mod io_send;
-mod link;
-mod routed;
 mod transport;
-mod via;
 
-pub use connect::Rx;
-pub use link::{connect, Conn};
+pub use connect::{connect, Conn, Rx};
 pub use transport::Transport;
-pub use via::Via;

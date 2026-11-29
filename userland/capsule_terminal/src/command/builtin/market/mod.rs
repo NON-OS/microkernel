@@ -29,7 +29,6 @@ mod list;
 pub mod list_row;
 mod ready;
 mod run;
-pub mod shelf;
 mod stage_text;
 mod uninstall;
 mod watch;

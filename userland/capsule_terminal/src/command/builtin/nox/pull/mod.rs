@@ -26,7 +26,6 @@ pub mod progress;
 pub mod recurse;
 pub mod redirect;
 pub mod resolve;
-pub mod route;
 mod run;
 pub mod scan;
 pub mod store;

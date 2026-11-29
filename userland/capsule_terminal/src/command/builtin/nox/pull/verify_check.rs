@@ -17,7 +17,7 @@
 //! `--verify`'s round trip: the sidecar fetched on the same connection, the
 //! body hashed by the kernel, and the two judged by `verify::judge`.
 
-use super::conn::{Conn, Via};
+use super::conn::Conn;
 use super::verify::{judge, sidecar_path};
 
 /// SHA-256 of `data`, from the kernel; none when it refuses.
@@ -30,7 +30,7 @@ pub fn hash_sha256(data: &[u8]) -> Option<[u8; 32]> {
 /// Fetch `path`'s sidecar and hold `body` to it.
 pub fn check(
     conn: &mut Option<Conn>,
-    ip: Via,
+    ip: [u8; 4],
     port: u16,
     host: &[u8],
     path: &[u8],

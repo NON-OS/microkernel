@@ -13,46 +13,42 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! `git status`: as `git status -uno` prints it (nonos_git::render_status).
-//! Untracked files are not listed: that needs .gitignore, which is not
-//! read yet, so `-u` is refused rather than listing what git would ignore.
+//! `git status`
 
-use nonos_git::{render_status, status, RepoError};
+extern crate alloc;
+
+use alloc::vec::Vec;
+
+use nonos_git::{read_index, resolve_head};
 
 use crate::command::output::Output;
 use crate::term::state::State;
 
 use super::repo::{storage, GIT_DIR};
 
-pub(super) fn run(state: &mut State, argv: &[&[u8]]) {
+pub(super) fn run(state: &mut State) {
     let s = storage(state);
-    let result = match argv {
-        [] | [b"-uno"] | [b"--untracked-files=no"] => status(&s, GIT_DIR, ""),
-        [a] if a.starts_with(b"-u") || a.starts_with(b"--untracked-files") => {
-            Output::new(&mut state.scrollback).writeln(
-                b"git status: untracked files are not listed yet (.gitignore is not read)",
-            );
-            return;
-        }
-        _ => {
-            Output::new(&mut state.scrollback).writeln(b"usage: git status [-uno]");
-            return;
-        }
-    };
+    let head = resolve_head(&s, GIT_DIR);
+    let staged = read_index(&s, GIT_DIR);
     let mut out = Output::new(&mut state.scrollback);
-    match result {
-        Ok(st) => {
-            // Blank lines are part of git's layout and are kept.
-            for line in render_status(&st).lines() {
-                out.writeln(line.as_bytes());
-            }
-        }
-        Err(RepoError::NotARepository) | Err(RepoError::NoHead) => {
-            out.writeln(b"fatal: not a git repository (or any of the parent directories): .git")
-        }
-        Err(RepoError::RebaseState) => {
-            out.writeln(b"git status: the rebase state in .git/rebase-merge could not be read")
-        }
-        Err(_) => out.writeln(b"git status: the repository could not be read"),
+
+    let Ok(entries) = staged else {
+        out.writeln(b"git status: not a repository");
+        return;
+    };
+
+    out.writeln(b"On branch main");
+    if head.is_none() {
+        out.writeln(b"No commits yet");
+    }
+    if entries.is_empty() {
+        out.writeln(b"nothing staged");
+        return;
+    }
+    out.writeln(b"Changes to be committed:");
+    for e in entries {
+        let mut line = Vec::from(&b"    "[..]);
+        line.extend_from_slice(e.path.as_bytes());
+        out.writeln(&line);
     }
 }
