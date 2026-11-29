@@ -21,7 +21,7 @@ use crate::capabilities::Capability;
 use crate::syscall::dispatch::crypto::error::{map_capsule_error, CryptoErrorContext};
 use crate::syscall::dispatch::{errno, require_capability};
 use crate::syscall::SyscallResult;
-use crate::usercopy::copy_from_user;
+use crate::usercopy::{read_user_bytes, UsercopyError};
 
 pub fn handle_crypto_hash(algo: u64, data: u64, len: u64, out: u64, out_len: u64) -> SyscallResult {
     if let Err(e) = require_capability(Capability::Crypto) {
@@ -30,10 +30,13 @@ pub fn handle_crypto_hash(algo: u64, data: u64, len: u64, out: u64, out_len: u64
     if data == 0 || len == 0 || len > 1024 * 1024 {
         return errno(22);
     }
-    let mut input = alloc::vec![0u8; len as usize];
-    if copy_from_user(data, &mut input).is_err() {
-        return errno(14);
-    }
+    // Fallible: a heap that cannot hold the input refuses the call (ENOMEM)
+    // instead of ending in the OOM path, which powers the machine off.
+    let input = match read_user_bytes(data, len as usize) {
+        Ok(v) => v,
+        Err(UsercopyError::SizeTooLarge) => return errno(12),
+        Err(_) => return errno(14),
+    };
     match algorithm::digest(algo, &input) {
         Ok(digest) => output::write_or_truncate(&digest, out, out_len),
         Err(e) => map_capsule_error(e, CryptoErrorContext::Digest),
