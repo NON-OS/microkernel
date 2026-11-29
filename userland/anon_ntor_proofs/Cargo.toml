@@ -6,8 +6,9 @@
 # capsule source through `#[path]`, so what is checked is what ships.
 #
 # The expected values are not produced by this code. They come from
-# src/test/ntor_ref.py in the anyone-protocol/ator-protocol tree, from
-# FIPS 197 for AES, and from FIPS 180 for SHA-1.
+# src/test/ntor_ref.py in Tor's tree (tor-0.4.9.17, byte-identical to the copy
+# in the Anyone fork they were first taken from), from FIPS 197 for AES, and
+# from FIPS 180 for SHA-1.
 [package]
 name = "anon_ntor_proofs"
 version = "0.1.0"
@@ -19,6 +20,11 @@ license = "AGPL-3.0-or-later"
 path = "src/lib.rs"
 
 [dependencies]
+# The crypto pool's own RSA scheme code (capsule_crypto rsa_scheme.rs), so the
+# directory's anchor and quorum checks verify real signatures on the host.
+rsa = { version = "0.9", default-features = false, features = ["sha2"] }
+sha1 = { version = "0.10", default-features = false, features = ["oid"] }
+sha2 = { version = "0.10", default-features = false, features = ["force-soft", "oid"] }
 nonos_aes = { path = "../nonos_aes" }
 nonos_ed25519 = { path = "../nonos_ed25519" }
 nonos_equix = { path = "../nonos_equix" }

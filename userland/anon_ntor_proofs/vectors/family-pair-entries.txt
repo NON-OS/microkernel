@@ -1,0 +1,14 @@
+r prsv ZzS9X6P6U04Z0o+vszYi8bSoZjM 2038-01-01 00:00:00 79.137.34.95 9100 0
+a [2001:41d0:305:2100::9a9]:9100
+m 8AstZ4Ilj9hDlURy5fF08FwaiuNIISJ1HZdBmdEXPPg
+s Fast Guard Running Stable V2Dir Valid
+v Tor 0.4.9.17
+pr Conflux=1 Cons=1-2 Desc=1-4 DirCache=2 FlowCtrl=1-2 HSDir=2 HSIntro=4-5 HSRend=1-2 Link=3-5 LinkAuth=3 Microdesc=1-3 Padding=2 Relay=2-6
+w Bandwidth=47000
+r prsv gUj2w9rJj5lBTx9Geww+vgeaW90 2038-01-01 00:00:00 147.90.234.34 9200 0
+a [2602:f6f6:2:bab9::1]:9200
+m DDRn/ep+m9VT9Ni5J0DCJduvqD+mfyfW8262cGtrZb0
+s Exit Fast Guard Running Stable V2Dir Valid
+v Tor 0.4.9.17
+pr Conflux=1 Cons=1-2 Desc=1-4 DirCache=2 FlowCtrl=1-2 HSDir=2 HSIntro=4-5 HSRend=1-2 Link=3-5 LinkAuth=3 Microdesc=1-3 Padding=2 Relay=2-6
+w Bandwidth=6000

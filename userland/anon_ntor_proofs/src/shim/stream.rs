@@ -45,6 +45,8 @@ pub mod stage;
 
 #[path = "../../../capsule_net_anon/src/stream/table.rs"]
 pub mod table;
+#[path = "../../../capsule_net_anon/src/stream/table_end.rs"]
+mod table_end;
 
 #[path = "../../../capsule_net_anon/src/stream/grant.rs"]
 pub mod grant;

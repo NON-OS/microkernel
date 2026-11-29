@@ -17,12 +17,19 @@
 //! The live documents the directory proofs run against.
 
 /*
- * Served by authority 49.13.145.234:9230 on 2026-09-18. The consensus is
- * trimmed to six relays and the whole footer so it can live in the tree;
- * nothing about its syntax is altered.
+ * The Tor network's consensus valid after 2026-11-27 14:00, served by gabelmoo
+ * (131.188.40.189:80). It is trimmed to six relays (three Guards, all on
+ * ORPort 9001) and the whole footer so it can live in the tree; nothing
+ * about its syntax is altered.
  */
 /// A microdescriptor flavour consensus as the network served it.
 pub const CONSENSUS: &[u8] = include_bytes!("../vectors/consensus-microdesc.txt");
 
-/// Three microdescriptors, fetched for three Guard flagged relays in it.
+/// Three microdescriptors, fetched from gabelmoo for the three Guard
+/// flagged relays in it; each hashes to the digest its `m` line names.
 pub const MICRODESCS: &[u8] = include_bytes!("../vectors/microdescs.txt");
+
+/// Every authority certificate gabelmoo served at /tor/keys/all on
+/// 2026-11-27: the nine current authorities' and seven of keys no
+/// authority in the list holds (retired authorities, and bastet's).
+pub const TOR_CERTS: &[u8] = include_bytes!("../vectors/tor-authority-certs.txt");

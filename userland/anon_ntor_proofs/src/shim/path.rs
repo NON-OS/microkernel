@@ -28,6 +28,9 @@ mod select;
 #[path = "../../../capsule_net_anon/src/path/through.rs"]
 mod through;
 
+#[path = "../../../capsule_net_anon/src/path/short.rs"]
+mod short;
+
 #[path = "../../../capsule_net_anon/src/path/ports.rs"]
 mod ports;
 
@@ -42,9 +45,10 @@ pub mod guard_pick;
 
 pub use exits::Exits;
 pub use ports::Ports;
-pub use relay::{Flags, Relay};
+pub use relay::{Family, Flags, Relay, FAMILY_MAX};
 pub use select::candidates::candidates;
 pub use select::{any_exit, choose, choose_exit, eligible, Taken};
+pub use short::short_of;
 pub use through::through;
 pub use weights::{weight_for, Position, Weights};
 
