@@ -1,0 +1,21 @@
+sysconfig: NONOS's platform is nonos-<machine>
+
+os.uname() on NONOS names the system NONOS and its kernel release, so
+get_platform() fell through to the generic osname-release-machine form,
+nonos-0.9-x86_64, which changes with every kernel release though the C
+library's ABI does not. As for Linux, the release is left out:
+nonos-x86_64, which build-details.json also says (build.sh).
+
+--- a/Lib/sysconfig/__init__.py	2026-11-26 18:29:48.009878243 +0000
++++ b/Lib/sysconfig/__init__.py	2026-11-26 18:29:49.158742167 +0000
+@@ -718,6 +718,10 @@
+         # i386, etc.
+         # XXX what about Alpha, SPARC, etc?
+         return  f"{osname}-{machine}"
++    elif osname == "nonos":
++        # NONOS, as Linux: its C library keeps one ABI across kernel
++        # releases, so the release is no part of the platform.
++        return f"{osname}-{machine}"
+     elif osname[:5] == "sunos":
+         if release[0] >= "5":           # SunOS 5 == Solaris 2
+             osname = "solaris"
