@@ -1,0 +1,23 @@
+[package]
+name = "nonos_capsule_spawn_proof"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "Proof capsule: std::process on NONOS through MkProcSpawn"
+
+[[bin]]
+name = "spawn_proof"
+path = "src/main.rs"
+
+[dependencies]
+# NONOS's socket2, for its datagram check.
+socket2 = { path = "../vendor/socket2-shim" }
+
+[profile.release]
+panic = "abort"
+opt-level = "z"
+lto = true
+codegen-units = 1
+debug = false
+strip = true
