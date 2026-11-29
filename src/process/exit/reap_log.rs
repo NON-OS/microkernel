@@ -21,37 +21,50 @@ use spin::Mutex;
 
 use crate::process::core::Pid;
 
-static REAP_LOG: Mutex<BTreeMap<Pid, (Pid, i32)>> = Mutex::new(BTreeMap::new());
+/// pid -> (parent, status, the order it was kept in, whether a thread's).
+static REAP_LOG: Mutex<BTreeMap<Pid, (Pid, i32, u64, bool)>> = Mutex::new(BTreeMap::new());
+static KEPT: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
 const REAP_LOG_CAP: usize = 64;
 
 /// Keep `pid`'s status for its parent, evicting to stay inside the cap. An
 /// install or removal init ran with this pid is marked finished here too.
-pub(super) fn record(pid: Pid, parent: Pid, code: i32) {
+///
+/// Full, it lets go of a thread's status before a process's, the one kept
+/// longest first. It used to drop the lowest pid: a process's threads take
+/// pids above its own, so a child whose workers ended just before it was the
+/// first to go, and its parent's MkWait found no child (the upstream std test
+/// shared_chan_stress, on a boot).
+pub(super) fn record(pid: Pid, parent: Pid, code: i32, thread: bool) {
     #[cfg(feature = "microkernel-setup-wizard")]
     super::kept::note(pid, code);
     crate::userspace::init::install_ended(pid, code);
+    let order = KEPT.fetch_add(1, core::sync::atomic::Ordering::Relaxed);
     let mut log = REAP_LOG.lock();
-    if log.len() >= REAP_LOG_CAP {
-        if let Some((&oldest, _)) = log.iter().next() {
-            log.remove(&oldest);
+    if log.len() >= REAP_LOG_CAP && !log.contains_key(&pid) {
+        let evict = log
+            .iter()
+            .min_by_key(|(_, &(_, _, kept, was_thread))| (!was_thread, kept))
+            .map(|(&p, _)| p);
+        if let Some(p) = evict {
+            log.remove(&p);
         }
     }
-    log.insert(pid, (parent, code));
+    log.insert(pid, (parent, code, order, thread));
 }
 
 /// A status left in place, for a reader that is not the parent reaping it.
 pub(crate) fn peek_exit_status(pid: Pid) -> Option<i32> {
-    REAP_LOG.lock().get(&pid).map(|&(_, code)| code)
+    REAP_LOG.lock().get(&pid).map(|&(_, code, _, _)| code)
 }
 
 pub(crate) fn reap_exit_status(pid: Pid) -> Option<i32> {
-    REAP_LOG.lock().remove(&pid).map(|(_, code)| code)
+    REAP_LOG.lock().remove(&pid).map(|(_, code, _, _)| code)
 }
 
 pub(crate) fn reap_exit_status_for(pid: Pid, parent: Pid) -> Option<i32> {
     let mut log = REAP_LOG.lock();
     match log.get(&pid) {
-        Some(&(logged_parent, code)) if logged_parent == parent => {
+        Some(&(logged_parent, code, _, _)) if logged_parent == parent => {
             log.remove(&pid);
             Some(code)
         }
@@ -64,5 +77,5 @@ pub(crate) fn reap_exit_status_for(pid: Pid, parent: Pid) -> Option<i32> {
 pub(super) fn purge_for_new_pid(pid: Pid) {
     let mut log = REAP_LOG.lock();
     log.remove(&pid);
-    log.retain(|_, &mut (parent, _)| parent != pid);
+    log.retain(|_, &mut (parent, _, _, _)| parent != pid);
 }

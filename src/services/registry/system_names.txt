@@ -48,9 +48,6 @@ app.settings.1
 app.settings.2
 app.setup_wizard
 app.simplex
-app.snake
-app.snake.1
-app.snake.2
 app.store
 app.terminal
 app.terminal.1
@@ -262,9 +259,6 @@ endpoint.app.settings.2.reply
 endpoint.app.settings.reply
 endpoint.app.setup_wizard.reply
 endpoint.app.simplex.reply
-endpoint.app.snake.1.reply
-endpoint.app.snake.2.reply
-endpoint.app.snake.reply
 endpoint.app.store.reply
 endpoint.app.terminal.1.reply
 endpoint.app.terminal.2.reply
@@ -304,7 +298,13 @@ endpoint.power.reply
 endpoint.proof_io.reply
 endpoint.shield_vectors.reply
 endpoint.smp_stress.reply
+endpoint.spawn_proof.1.reply
+endpoint.spawn_proof.reply
 endpoint.std_proof.reply
+endpoint.std_tests.1.reply
+endpoint.std_tests.2.reply
+endpoint.std_tests.3.reply
+endpoint.std_tests.reply
 endpoint.test.attack.reply
 endpoint.tokio_smoke.reply
 endpoint.tool.csview.reply
@@ -355,7 +355,13 @@ proof_io
 ramfs
 shield_vectors
 smp_stress
+spawn_proof
+spawn_proof.1
 std_proof
+std_tests
+std_tests.1
+std_tests.2
+std_tests.3
 test.attack
 tokio_smoke
 tool.csview

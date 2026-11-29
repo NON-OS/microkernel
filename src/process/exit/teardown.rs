@@ -54,7 +54,7 @@ pub fn teardown(pid: Pid, exit_code: i32, by_signal: bool) {
      * release checks for such a CPU, so one of the two always sees the other.
      */
     crate::kernel_core::process_spawn::defer_kernel_stack_release(pid);
-    super::reap_log::record(pid, pcb.parent_pid(), exit_code);
+    super::reap_log::record(pid, pcb.parent_pid(), exit_code, pcb.thread_group_id() != pid);
     /*
      * A thread's inbox carries its replies, not output a parent drains: it
      * goes now. Kept, every finished worker took a slot of the 64 and could
