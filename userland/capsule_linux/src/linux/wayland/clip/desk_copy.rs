@@ -20,18 +20,17 @@
 //! has been pasted, clears the desktop's too, but only while it still holds
 //! the text this guest put there, so nothing copied since is lost.
 
-use alloc::vec;
-
-use nonos_app_skeleton::clients::clipboard::{clipboard_clear, clipboard_copy, clipboard_paste};
+use nonos_app_skeleton::clients::clipboard::{clipboard_clear_if, clipboard_copy, clipboard_generation};
 
 use crate::linux::guest::Guest;
 
-use super::desk_yield::digest;
-
-/// The most of the desktop's text compared: the service's largest entry.
-const MOST: usize = 64 << 10;
-
-/// The guest set `source` as its clipboard selection, or none.
+/*
+ * The desktop clipboard serves its content only to the app holding focus,
+ * and this bridge acts in the background too: it gives way when the desk
+ * copied something newer, and takes back its own copy when the guest's
+ * source goes. Both go by the clipboard's generation, which says that the
+ * entry changed and whether this process made it, never what it holds.
+ */
 pub fn copy(guest: &mut Guest, source: Option<u32>) {
     super::desk_read::stop(guest);
     match source {
@@ -47,26 +46,25 @@ pub fn yield_to_desk(guest: &mut Guest) {
     if guest.scene.clip.copied.is_none() {
         return;
     }
-    let mut now = vec![0u8; MOST];
-    let n = clipboard_paste(&mut now).unwrap_or(0).min(MOST);
-    if super::desk_yield::desk_newer(guest.scene.clip.copied, &now[..n]) {
+    let now = clipboard_generation().ok().map(|(now, _)| now);
+    if super::desk_yield::desk_newer(guest.scene.clip.copied, now) {
         let (to, clip) = (&mut guest.display.to_client, &mut guest.scene.clip);
         super::desk_yield::give_way(&guest.objects, clip, to);
     }
 }
 
-/// A whole selection read: copied, and its digest kept.
 pub(super) fn copied(guest: &mut Guest, text: &[u8]) {
-    if clipboard_copy(text).is_ok() {
-        guest.scene.clip.copied = Some(digest(text));
+    guest.scene.clip.copied = None;
+    if clipboard_copy(text).is_err() {
+        return;
+    }
+    if let Ok((now, true)) = clipboard_generation() {
+        guest.scene.clip.copied = Some(now);
     }
 }
 
 fn clear(guest: &mut Guest) {
-    let Some(ours) = guest.scene.clip.copied.take() else { return };
-    let mut now = vec![0u8; MOST];
-    let n = clipboard_paste(&mut now).unwrap_or(0).min(MOST);
-    if n != 0 && digest(&now[..n]) == ours {
-        let _ = clipboard_clear();
+    if let Some(ours) = guest.scene.clip.copied.take() {
+        let _ = clipboard_clear_if(ours);
     }
 }
