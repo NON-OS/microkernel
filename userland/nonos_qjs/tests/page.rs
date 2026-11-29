@@ -484,3 +484,17 @@ fn a_page_loads_keeps_its_cookies_and_survives_runaway_code() {
     assert!((BUDGET_MS..BUDGET_MS * 4).contains(&took), "the job queue stopped: {took} ms");
     assert_eq!(e.take_stop(), Some(Stop::Time));
 }
+
+/// An event type that is not a string throws, as a browser's does, and
+/// registers nothing: a Symbol has no name for the bindings to copy.
+#[test]
+fn a_listener_type_with_no_string_throws_and_registers_nothing() {
+    let e = page();
+    let got = e.eval(
+        "var r = []; try { document.addEventListener(Symbol('t'), function(){}); r.push('none') }\
+         catch (x) { r.push(x instanceof TypeError) }\
+         try { document.addEventListener({toString(){ throw 7 }}, function(){}); r.push('none') }\
+         catch (x) { r.push(x) } r.join(',')",
+    );
+    assert_eq!(got, "true,7");
+}
