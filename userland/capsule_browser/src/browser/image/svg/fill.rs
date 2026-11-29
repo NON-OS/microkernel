@@ -24,11 +24,23 @@ type P = [f32; 2];
 /* Scanline fill of a set of subpaths already in device coordinates, over
  * the rows of the raster's band. Each subpath closes implicitly. Crossings
  * at the sample row carry a winding direction so both fill rules evaluate
- * from the same list. */
-pub(super) fn fill_polys(r: &mut Raster, polys: &[Vec<P>], brush: &Brush, evenodd: bool) {
+ * from the same list.
+ *
+ * The fill is paid for from `work` before it is done: each row it scans
+ * costs its edges and the width it may paint. A fill `work` cannot pay for
+ * is not painted, and spends what is left, so nothing after it is either. */
+pub(super) fn fill_polys(
+    r: &mut Raster,
+    polys: &[Vec<P>],
+    brush: &Brush,
+    evenodd: bool,
+    work: &mut u64,
+) {
     let (mut y_min, mut y_max) = (f32::MAX, f32::MIN);
+    let (mut x_min, mut x_max) = (f32::MAX, f32::MIN);
     for p in polys.iter().flatten() {
         (y_min, y_max) = (y_min.min(p[1]), y_max.max(p[1]));
+        (x_min, x_max) = (x_min.min(p[0]), x_max.max(p[0]));
     }
     if y_min > y_max {
         return;
@@ -36,6 +48,12 @@ pub(super) fn fill_polys(r: &mut Raster, polys: &[Vec<P>], brush: &Brush, evenod
     let (band0, band1) = r.rows();
     let y0 = (y_min as i32).max(band0);
     let y1 = ((y_max + 1.0) as i32).min(band1);
+    let rows = (y1 - y0).max(0) as u64;
+    let span = (x_max.min(r.w as f32) - x_min.max(0.0) + 1.0).max(0.0) as u64;
+    let edges = polys.iter().map(|p| p.len() as u64).sum::<u64>();
+    if !pay(work, rows.saturating_mul(edges.saturating_add(span))) {
+        return;
+    }
     let mut xs: Vec<(f32, i32)> = Vec::new();
     for y in y0..y1 {
         let sy = y as f32 + 0.5;
@@ -67,6 +85,20 @@ pub(super) fn fill_polys(r: &mut Raster, polys: &[Vec<P>], brush: &Brush, evenod
                     }
                 }
             }
+        }
+    }
+}
+
+/// Take `cost` from `work`; when it cannot be paid, spend it all.
+pub(super) fn pay(work: &mut u64, cost: u64) -> bool {
+    match work.checked_sub(cost) {
+        Some(left) => {
+            *work = left;
+            true
+        }
+        None => {
+            *work = 0;
+            false
         }
     }
 }
