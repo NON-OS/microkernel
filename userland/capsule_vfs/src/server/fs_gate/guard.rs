@@ -21,22 +21,14 @@
 //! database, keys. vfs served them to any FileSystem holder, so the file
 //! manager, or any capsule given the bit, could open, list or search them.
 //! Now only a caller the kernel says holds ForeignExec reaches them, and
-//! only capsule_linux holds it (fs_gate.rs). Listings, searches and the
-//! recent-files journal never show them to anyone.
+//! only capsule_linux holds it (fs_gate.rs). Listings, searches, directory
+//! totals and the recent-files journal never show or count them for anyone:
+//! the store leaves them out of every walk before it counts, sorts or caps
+//! (store/fdtable/shown.rs), so no cap or sum answers for them.
 
 use alloc::vec::Vec;
 
-/// The guarded trees, matched as whole path components.
-pub const GUARDED: [&str; 2] = ["/linux-home", "/linux-private"];
-
-/// Whether the normalized `path` is a guarded tree or inside one; never a
-/// name that only begins with the same bytes, such as /linux-homes.
-pub fn guarded(path: &str) -> bool {
-    GUARDED.iter().any(|tree| match path.strip_prefix(tree) {
-        Some(rest) => rest.is_empty() || rest.starts_with('/'),
-        None => false,
-    })
-}
+pub use crate::store::guarded::{guarded, GUARDED};
 
 /// Whether the normalized `path` is guarded or holds a guarded tree, as the
 /// root does: what a recursive copy or removal of it would reach.
@@ -48,14 +40,15 @@ pub fn touches(path: &str) -> bool {
     guarded(path) || GUARDED.iter().any(|tree| above(tree))
 }
 
-/// A listing's `<u8 len><name>` entries without any in a guarded tree.
+/// A listing's `<u8 len><name>` entries without any in a guarded or owned
+/// tree (`hidden`).
 /// A malformed tail is dropped, as no listing vfs makes has one.
 pub fn strip_listing(body: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(body.len());
     let mut rest = body;
     while let Some((&len, tail)) = rest.split_first() {
         let Some(name) = tail.get(..len as usize) else { break };
-        if !core::str::from_utf8(name).is_ok_and(guarded) {
+        if !core::str::from_utf8(name).is_ok_and(crate::store::owned::hidden) {
             out.push(len);
             out.extend_from_slice(name);
         }
