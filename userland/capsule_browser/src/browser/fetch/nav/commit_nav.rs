@@ -18,13 +18,16 @@
 
 use super::outcome::{redirect, unreached};
 use super::teardown::teardown;
+use super::trace_line::trace;
 use crate::browser::fetch::land::free;
 use crate::browser::fetch::land::respond::{dead_kept, response};
 use crate::browser::fetch::net_wire::NetWire;
 use crate::browser::fetch::types::{Fetch, Phase};
-use crate::browser::fetch::{exits, fail, finish, incomplete, load_log, nav_trace, tls_reason, words};
-use crate::browser::net::Source;
+use crate::browser::fetch::{
+    exits, fail, finish, incomplete, load_log, nav_trace, tls_reason, words,
+};
 use crate::browser::net::mixnet::{silent_now, Network, Way};
+use crate::browser::net::Source;
 use crate::browser::state::State;
 
 /// Land the navigation `job`. Always a change worth drawing.
@@ -103,8 +106,8 @@ pub(in crate::browser::fetch) fn land_nav(
             }
             trace(w, &job, &nav_trace::stopped(&job, &said));
             fail::fail(state, code, &said, again(&mut job));
-            if state.pending_nav.is_none() && exits::offers_anyone(code, job.net()) {
-                exits::offer_anyone(state, &said);
+            if state.pending_nav.is_none() && exits::offers_tor(code, job.net()) {
+                exits::offer_tor(state, &said);
             }
             /* No retry is coming, and the page shown is the error. */
             if state.pending_nav.is_none() {
@@ -113,10 +116,4 @@ pub(in crate::browser::fetch) fn land_nav(
         }
     }
     true
-}
-
-/// The load's line on the serial console (`nav_trace`).
-fn trace(w: &mut NetWire, job: &Fetch, what: &str) {
-    let line = nav_trace::line(job, w.now_ms(), what);
-    load_log::note(w, &line);
 }
