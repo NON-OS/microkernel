@@ -29,7 +29,7 @@ use crate::browser::net::mixnet::Network;
 pub struct Jars {
     direct: Jar,
     nym: Jar,
-    anyone: Jar,
+    tor: Jar,
 }
 
 impl Default for Jars {
@@ -40,14 +40,14 @@ impl Default for Jars {
 
 impl Jars {
     pub const fn new() -> Jars {
-        Jars { direct: Jar::new(), nym: Jar::new(), anyone: Jar::new() }
+        Jars { direct: Jar::new(), nym: Jar::new(), tor: Jar::new() }
     }
 
     pub fn of(&mut self, net: Network) -> &mut Jar {
         match net {
             Network::Direct => &mut self.direct,
             Network::Nym => &mut self.nym,
-            Network::Anyone => &mut self.anyone,
+            Network::Tor => &mut self.tor,
         }
     }
 
@@ -55,7 +55,7 @@ impl Jars {
         match net {
             Network::Direct => &self.direct,
             Network::Nym => &self.nym,
-            Network::Anyone => &self.anyone,
+            Network::Tor => &self.tor,
         }
     }
 }
