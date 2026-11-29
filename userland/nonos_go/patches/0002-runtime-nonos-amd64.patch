@@ -1,0 +1,1038 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Thu, 26 Nov 2026 12:28:43 +0000
+Subject: [PATCH 2/3] runtime: nonos/amd64
+
+The runtime on NONOS system calls (the nonos-sys-v1 ABI): threads from
+MkThreadSpawn with their own FS base, futexes on MkFutexWait and
+MkFutexWake, time from the kernel's clock page and MkTimeMillis, entropy
+from CryptoRandom, arguments from MkArgs, and output through MkStdoutWrite.
+
+Memory follows the reserve and commit split the runtime has for
+Windows. A reservation is the runtime's own bookkeeping over address
+windows the kernel does not hand out; a commit maps those pages at a
+fixed address, which MkMmap fills eagerly, and decommit unmaps them.
+
+The kernel delivers no signals: there is no asynchronous preemption,
+and a nil dereference arrives as the compiler's explicit check. The
+main goroutine stays on the first thread, and exit stops every other
+thread of the process before the first one ends, since MkExit ends
+only the calling thread. There is no network poller yet.
+---
+ src/runtime/libinit.go        |   2 +-
+ src/runtime/lock_futex.go     |   2 +-
+ src/runtime/mem_nonos.go      | 172 ++++++++++
+ src/runtime/netpoll_stub.go   |   2 +-
+ src/runtime/os_nonos.go       | 573 ++++++++++++++++++++++++++++++++++
+ src/runtime/proc.go           |   9 +-
+ src/runtime/rt0_nonos_amd64.s |  19 ++
+ src/runtime/stubs2.go         |   2 +-
+ src/runtime/stubs3.go         |   2 +-
+ src/runtime/sys_nonos_amd64.s | 114 +++++++
+ src/runtime/timestub2.go      |   2 +-
+ 11 files changed, 892 insertions(+), 7 deletions(-)
+ create mode 100644 src/runtime/mem_nonos.go
+ create mode 100644 src/runtime/os_nonos.go
+ create mode 100644 src/runtime/rt0_nonos_amd64.s
+ create mode 100644 src/runtime/sys_nonos_amd64.s
+
+diff --git a/src/runtime/libinit.go b/src/runtime/libinit.go
+index 2c81f616..632d452e 100644
+--- a/src/runtime/libinit.go
++++ b/src/runtime/libinit.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build 386 || amd64 || arm || arm64 || loong64 || ppc64 || ppc64le || riscv64 || s390x
++//go:build (386 || amd64 || arm || arm64 || loong64 || ppc64 || ppc64le || riscv64 || s390x) && !nonos
+ 
+ package runtime
+ 
+diff --git a/src/runtime/lock_futex.go b/src/runtime/lock_futex.go
+index 1cf146b4..43719a72 100644
+--- a/src/runtime/lock_futex.go
++++ b/src/runtime/lock_futex.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build dragonfly || freebsd || linux
++//go:build dragonfly || freebsd || linux || nonos
+ 
+ package runtime
+ 
+diff --git a/src/runtime/mem_nonos.go b/src/runtime/mem_nonos.go
+new file mode 100644
+index 00000000..3a08ddbe
+--- /dev/null
++++ b/src/runtime/mem_nonos.go
+@@ -0,0 +1,172 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package runtime
++
++import (
++	"internal/runtime/atomic"
++	"unsafe"
++)
++
++// NONOS commits memory when it maps it: MkMmap backs every page with a
++// zeroed frame at once, and there is no reserve-only mapping. The
++// runtime's address-space states therefore map as on Windows:
++//
++//	Reserved: an address range this file has handed out, nothing mapped.
++//	Prepared: the same; the runtime never touches Prepared memory.
++//	Ready:    mapped read-write with MkMmap at its fixed address.
++//
++// Reservations are bookkeeping in this process. A reservation the
++// runtime did not hint at comes from reserveBase upward, far above where
++// the kernel's own mmap allocator places anything; a hinted one is taken
++// as given when it lies in the range below. MkMmap at a fixed address
++// refuses any page already present, so a collision with a mapping the
++// kernel made fails loudly here instead of overwriting it.
++
++const (
++	_PROT_READ_WRITE = 0x2 // MkMmap maps readable always; 0x2 adds write.
++
++	// MkMmap and MkMunmap each cover at most this much per call
++	// (abi/syscalls.toml limits.max_mmap_bytes).
++	maxMapChunk = 256 << 20
++
++	memPageSize = 4096
++
++	// The range hinted reservations may take: from 4 GiB up to the end
++	// of the kernel's mmap range, outside the window below.
++	hintLow  = 4 << 30
++	hintHigh = 0x7000_0000_0000
++
++	// The window unhinted reservations come from.
++	reserveBase = 0x5000_0000_0000
++	reserveEnd  = 0x6000_0000_0000
++)
++
++var reserveNext uintptr = reserveBase
++
++// reserveUnhinted hands out n bytes of address space, page aligned, from
++// the reservation window. Addresses are not reused: the window holds
++// 16 TiB.
++func reserveUnhinted(n uintptr) unsafe.Pointer {
++	n = alignUp(n, memPageSize)
++	for {
++		at := atomic.Loaduintptr(&reserveNext)
++		if at+n < at || at+n > reserveEnd {
++			return nil
++		}
++		if atomic.Casuintptr(&reserveNext, at, at+n) {
++			return unsafe.Pointer(at)
++		}
++	}
++}
++
++func sysReserveOS(v unsafe.Pointer, n uintptr, _ string) unsafe.Pointer {
++	p := uintptr(v)
++	if p != 0 && p&(memPageSize-1) == 0 && p >= hintLow && p+n > p && p+n <= hintHigh &&
++		(p+n <= reserveBase || p >= reserveEnd) {
++		return v
++	}
++	return reserveUnhinted(n)
++}
++
++func sysMapOS(v unsafe.Pointer, n uintptr, _ string) {
++	// Reserved to Prepared changes nothing: Prepared memory is not touched.
++}
++
++// commit maps [v, v+n) read-write. A range of which some pages are
++// already mapped is committed page by page, the mapped ones left as
++// they are.
++func commit(v unsafe.Pointer, n uintptr) {
++	p := uintptr(v)
++	end := alignUp(p+n, memPageSize)
++	p = alignDown(p, memPageSize)
++	for p < end {
++		chunk := end - p
++		if chunk > maxMapChunk {
++			chunk = maxMapChunk
++		}
++		r := nonosSyscall6(_SYS_MMAP, p, chunk, _PROT_READ_WRITE, 0, 0, 0)
++		switch {
++		case r == int64(p):
++		case r == -_EINVAL:
++			commitPages(p, chunk)
++		default:
++			commitFailed(p, chunk, r)
++		}
++		p += chunk
++	}
++}
++
++func commitPages(p, n uintptr) {
++	for end := p + n; p < end; p += memPageSize {
++		r := nonosSyscall6(_SYS_MMAP, p, memPageSize, _PROT_READ_WRITE, 0, 0, 0)
++		if r != int64(p) && r != -_EINVAL {
++			commitFailed(p, memPageSize, r)
++		}
++	}
++}
++
++const _ENOMEM = 12
++
++func commitFailed(p, n uintptr, r int64) {
++	print("runtime: MkMmap of ", n, " bytes at ", hex(p), " failed: ", r, "\n")
++	if r == -_ENOMEM {
++		throw("out of memory")
++	}
++	throw("runtime: failed to commit pages")
++}
++
++// decommit unmaps [v, v+n). The kernel frees the frames of the pages
++// that were mapped and skips the rest.
++func decommit(v unsafe.Pointer, n uintptr) {
++	p := alignDown(uintptr(v), memPageSize)
++	end := alignUp(uintptr(v)+n, memPageSize)
++	for p < end {
++		chunk := end - p
++		if chunk > maxMapChunk {
++			chunk = maxMapChunk
++		}
++		r := nonosSyscall6(_SYS_MUMP, p, chunk, 0, 0, 0, 0)
++		if r < 0 {
++			print("runtime: MkMunmap of ", chunk, " bytes at ", hex(p), " failed: ", r, "\n")
++			throw("runtime: failed to decommit pages")
++		}
++		p += chunk
++	}
++}
++
++func sysAllocOS(n uintptr, _ string) unsafe.Pointer {
++	v := reserveUnhinted(n)
++	if v == nil {
++		return nil
++	}
++	commit(v, n)
++	return v
++}
++
++func sysUsedOS(v unsafe.Pointer, n uintptr) {
++	commit(v, n)
++}
++
++func sysUnusedOS(v unsafe.Pointer, n uintptr) {
++	decommit(v, n)
++}
++
++func sysFreeOS(v unsafe.Pointer, n uintptr) {
++	decommit(v, n)
++}
++
++func sysFaultOS(v unsafe.Pointer, n uintptr) {
++	// Unmapped, the range faults on any access, and stays reserved.
++	decommit(v, n)
++}
++
++func sysHugePageOS(v unsafe.Pointer, n uintptr)         {}
++func sysNoHugePageOS(v unsafe.Pointer, n uintptr)       {}
++func sysHugePageCollapseOS(v unsafe.Pointer, n uintptr) {}
++
++// A page commit finds already mapped is left with what it held.
++func needZeroAfterSysUnusedOS() bool {
++	return true
++}
+diff --git a/src/runtime/netpoll_stub.go b/src/runtime/netpoll_stub.go
+index dc5d708b..4e44280a 100644
+--- a/src/runtime/netpoll_stub.go
++++ b/src/runtime/netpoll_stub.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build plan9
++//go:build plan9 || nonos
+ 
+ package runtime
+ 
+diff --git a/src/runtime/os_nonos.go b/src/runtime/os_nonos.go
+new file mode 100644
+index 00000000..a29a436f
+--- /dev/null
++++ b/src/runtime/os_nonos.go
+@@ -0,0 +1,573 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++// NONOS runs native programs on its own system call ABI, nonos-sys-v1.
++// Threads, futexes, memory and clocks are system calls; files, sockets
++// and name lookups are services reached over IPC (see package syscall).
++//
++// NONOS delivers no signals to a native program: a fault ends the
++// faulting thread, and MkKill ends its target outright. So this port
++// has no signal handlers, no asynchronous preemption and no SIGPROF
++// profiling; the compiler emits explicit nil checks for this GOOS so a
++// nil dereference still panics.
++
++package runtime
++
++import (
++	"internal/abi"
++	"internal/goarch"
++	"internal/runtime/atomic"
++	"unsafe"
++)
++
++// System call numbers, from abi/syscalls.toml.
++const (
++	_SYS_MEXT = 0x5458454D // MkExit(code)
++	_SYS_MYLD = 0x444C594D // MkYield()
++	_SYS_MFTW = 0x5754464D // MkFutexWait(vaddr, expected, timeout_ms)
++	_SYS_MFTK = 0x4B54464D // MkFutexWake(vaddr, count)
++	_SYS_MTMS = 0x534D544D // MkTimeMillis(): wall clock, ms since the epoch
++	_SYS_MMON = 0x4E4F4D4D // MkTimeMonotonic(): ms since boot
++	_SYS_MCPG = 0x4750434D // MkClockPage(): address of the clock page
++	_SYS_MSOW = 0x574F534D // MkStdoutWrite(ptr, len)
++	_SYS_MSRD = 0x4452534D // MkStdinRead(ptr, len)
++	_SYS_MKAR = 0x52414B4D // MkArgs(buf, len)
++	_SYS_MPST = 0x5453504D // MkProcStat(buf, max_entries)
++	_SYS_CRND = 0x444E5243 // CryptoRandom(buf, len)
++	_SYS_MKIL = 0x4C494B4D // MkKill(pid, sig)
++	_SYS_MMAP = 0x50414D4D // MkMmap(addr, len, prot, flags)
++	_SYS_MUMP = 0x504D554D // MkMunmap(addr, len)
++)
++
++// Errors, negated, as the kernel returns them.
++const (
++	_EINVAL = 22
++	_ENOSYS = 38
++	_EBADF  = 9
++)
++
++// MkStdoutWrite takes at most this many bytes per call.
++const _MSOW_MAX = 256
++
++func nonosSyscall6(num, a1, a2, a3, a4, a5, a6 uintptr) int64
++
++// nonosExitSelf ends the calling thread with code.
++func nonosExitSelf(code int32)
++
++// nonosThreadSpawn starts a thread at nonosThreadStart with its stack
++// pointer at stk, which points at {mp, gp, fn}. It answers the new
++// thread's id or a negative errno.
++func nonosThreadSpawn(stk uintptr) int64
++
++func nonosThreadStart()
++
++// exitThread ends the calling thread once *wait is stored to.
++func exitThread(wait *atomic.Uint32)
++
++type mOS struct {
++	waitsema uint32 // semaphore for parking on locks
++}
++
++// NONOS has no signals.
++const _NSIG = 0
++
++const _SIGSEGV = 0xb
++
++type sigset struct{}
++
++type gsignalStack struct{}
++
++const preemptMSupported = false
++
++func preemptM(mp *m) {
++	// No asynchronous preemption without signals; goroutines are
++	// preempted cooperatively at function prologues.
++}
++
++func osinit() {
++	physPageSize = 4096
++	numCPUStartup = getCPUCount()
++}
++
++// MkProcStat answers a header (ProcStatHeader in the kernel) whose
++// cpus_online, the low half of word 16, counts the cores online, from
++// header version 4 on.
++const (
++	_PROC_STAT_CPUS_SINCE = 4
++	_MAX_CPUS             = 256
++)
++
++func getCPUCount() int32 {
++	var buf [128]uint64
++	r := nonosSyscall6(_SYS_MPST, uintptr(unsafe.Pointer(&buf[0])), 1, 0, 0, 0, 0)
++	version := uint32(buf[1] >> 32)
++	if r < 0 || version < _PROC_STAT_CPUS_SINCE {
++		return 1
++	}
++	// Word 16 is cpus_online (low half) then boot_flags (high half).
++	n := uint32(buf[16])
++	if n < 1 || n > _MAX_CPUS {
++		return 1
++	}
++	return int32(n)
++}
++
++// sigpanic is called by the explicit nil checks the compiler emits for
++// NONOS (see cmd/compile/internal/amd64), where a nil dereference would
++// otherwise end the thread: it panics as a delivered fault does.
++func sigpanic() {
++	gp := getg()
++	if !canpanic() {
++		throw("nil pointer dereference during runtime execution")
++	}
++	gp.sig = _SIGSEGV
++	panicmem()
++}
++
++//go:nosplit
++func osyield() {
++	nonosSyscall6(_SYS_MYLD, 0, 0, 0, 0, 0, 0)
++}
++
++//go:nosplit
++func osyield_no_g() {
++	osyield()
++}
++
++// usleep sleeps for at least usec microseconds. The kernel's sleeps are
++// in whole milliseconds: a futex wait on a word nobody wakes.
++var usleepWord uint32
++
++//go:nosplit
++func usleep(usec uint32) {
++	if usec == 0 {
++		osyield()
++		return
++	}
++	ms := (uintptr(usec) + 999) / 1000
++	nonosSyscall6(_SYS_MFTW, uintptr(unsafe.Pointer(&usleepWord)), 0, ms, 0, 0, 0)
++}
++
++//go:nosplit
++func usleep_no_g(usec uint32) {
++	usleep(usec)
++}
++
++// futexsleep sleeps while *addr == val, for at most ns nanoseconds when
++// ns >= 0. The kernel wakes a waiter with no deadline at least every
++// 20 ms and one with a deadline after at most 60 s; both read as a
++// spurious wakeup, which every caller tolerates.
++//
++//go:nosplit
++func futexsleep(addr *uint32, val uint32, ns int64) {
++	var ms uintptr
++	if ns >= 0 {
++		ms = uintptr((ns + 999999) / 1000000)
++		if ms == 0 {
++			ms = 1
++		}
++	}
++	nonosSyscall6(_SYS_MFTW, uintptr(unsafe.Pointer(addr)), uintptr(val), ms, 0, 0, 0)
++}
++
++// futexwakeup wakes up to cnt threads sleeping on addr.
++//
++//go:nosplit
++func futexwakeup(addr *uint32, cnt uint32) {
++	ret := nonosSyscall6(_SYS_MFTK, uintptr(unsafe.Pointer(addr)), uintptr(cnt), 0, 0, 0, 0)
++	if ret >= 0 {
++		return
++	}
++	systemstack(func() {
++		print("futexwakeup addr=", addr, " returned ", ret, "\n")
++	})
++	*(*int32)(unsafe.Pointer(uintptr(0x1006))) = 0x1006
++}
++
++// May run with m.p==nil, so write barriers are not allowed.
++//
++//go:nowritebarrier
++func newosproc(mp *m) {
++	stk := unsafe.Pointer(mp.g0.stack.hi)
++	// {mp, gp, fn} at the top of the new thread's stack, 16-byte aligned.
++	sp := (uintptr(stk) - 4*goarch.PtrSize) &^ 15
++	words := (*[3]uintptr)(unsafe.Pointer(sp))
++	words[0] = uintptr(unsafe.Pointer(mp))
++	words[1] = uintptr(unsafe.Pointer(mp.g0))
++	words[2] = abi.FuncPCABI0(mstart)
++	// MkThreadSpawn answers ENOMEM when the kernel is briefly short of a
++	// kernel stack or a pid; try again for a while, as on Linux for EAGAIN.
++	var ret int64
++	for tries := 0; tries < 20; tries++ {
++		ret = nonosThreadSpawn(sp)
++		if ret != -_ENOMEM {
++			break
++		}
++		usleep(uint32(tries+1) * 1000)
++	}
++	if ret < 0 {
++		print("runtime: failed to create new OS thread (have ", mcount(), " already; errno=", -ret, ")\n")
++		throw("newosproc")
++	}
++}
++
++// Called to initialize a new m (including the bootstrap m).
++// Called on the parent thread (main thread in case of bootstrap), can allocate memory.
++func mpreinit(mp *m) {
++	mp.gsignal = malg(32 * 1024)
++	mp.gsignal.m = mp
++}
++
++// Called to initialize a new m (including the bootstrap m).
++// Called on the new thread, cannot allocate memory.
++func minit() {
++	if getg().m.procid == 0 {
++		getg().m.procid = uint64(nonosSyscall6(_SYS_MGPD, 0, 0, 0, 0, 0, 0))
++	}
++}
++
++// Called from dropm to undo the effect of an minit.
++func unminit() {}
++
++// Called from exitm, but not from drop, to undo the effect of thread-owned
++// resources in minit, semacreate, or elsewhere. Do not take locks after calling this.
++func mdestroy(mp *m) {}
++
++const _SYS_MGPD = 0x4450474D // MkGetPid(): the calling thread's id
++
++//go:nosplit
++func sigsave(p *sigset) {}
++
++//go:nosplit
++func msigrestore(sigmask sigset) {}
++
++//go:nosplit
++//go:nowritebarrierrec
++func clearSignalHandlers() {}
++
++//go:nosplit
++func sigblock(exiting bool) {}
++
++func signame(sig uint32) string {
++	return ""
++}
++
++func crash() {
++	abort()
++}
++
++func initsig(preinit bool) {}
++
++func setProcessCPUProfiler(hz int32) {}
++func setThreadCPUProfiler(hz int32)  {}
++func sigdisable(uint32)              {}
++func sigenable(uint32)               {}
++func sigignore(uint32)               {}
++
++// os.sigpipe is called on a write to a broken pipe; NONOS has no
++// SIGPIPE, so the write simply fails with EPIPE.
++//
++//go:linkname os_sigpipe os.sigpipe
++func os_sigpipe() {}
++
++//go:linkname syscall_now syscall.now
++func syscall_now() (sec int64, nsec int32) {
++	sec, nsec, _ = time_now()
++	return
++}
++
++// exit ends the process with code.
++//
++// MkExit ends the calling thread only, and the kernel does not yet end
++// a thread group when one of its threads exits (the fix is asked of the
++// kernel). Until it does, exit first ends every other thread this one
++// may end: MkKill succeeds on a thread whose parent is the caller and
++// refuses the rest. The main goroutine stays on the first thread for
++// the life of the program (see runtime.main), so an exit from it ends
++// every thread the program started through that thread, and the code
++// is what the parent's MkWait reads.
++//
++//go:nosplit
++func exit(code int32) {
++	self := getg().m
++	for mp := (*m)(atomic.Loadp(unsafe.Pointer(&allm))); mp != nil; mp = mp.alllink {
++		if mp == self || mp.procid == 0 {
++			continue
++		}
++		nonosSyscall6(_SYS_MKIL, uintptr(mp.procid), 9, 0, 0, 0, 0)
++	}
++	nonosExitSelf(code)
++}
++
++// The clock page: a read-only page the kernel maps into every process,
++// from which the monotonic clock reads with RDTSC and no system call.
++const (
++	_CLKPG_MAGIC        = 0x0047504b4c43584e // "NXCLKPG\0"
++	_CLKPG_VERSION      = 1
++	_CLKPG_W_MAGIC      = 0
++	_CLKPG_W_VERSION    = 1
++	_CLKPG_W_SEQ        = 2
++	_CLKPG_W_FLAGS      = 3
++	_CLKPG_W_HZ         = 4
++	_CLKPG_W_BOOT_COUNT = 5
++	_CLKPG_USER_COUNTER = 1
++
++	clockPageUnasked = 0
++	clockPageAbsent  = 1
++)
++
++var clockPage uintptr
++
++//go:nosplit
++func clockPageWords() *[6]uint64 {
++	va := atomic.Loaduintptr(&clockPage)
++	if va == clockPageUnasked {
++		r := nonosSyscall6(_SYS_MCPG, 0, 0, 0, 0, 0, 0)
++		if r > 0 && r&0xfff == 0 {
++			va = uintptr(r)
++			w := (*[6]uint64)(unsafe.Pointer(va))
++			if atomic.Load64(&w[_CLKPG_W_MAGIC]) != _CLKPG_MAGIC ||
++				atomic.Load64(&w[_CLKPG_W_VERSION]) != _CLKPG_VERSION {
++				va = clockPageAbsent
++			}
++		} else {
++			va = clockPageAbsent
++		}
++		atomic.Storeuintptr(&clockPage, va)
++	}
++	if va == clockPageAbsent {
++		return nil
++	}
++	return (*[6]uint64)(unsafe.Pointer(va))
++}
++
++//go:nosplit
++func nanotime1() int64 {
++	if w := clockPageWords(); w != nil {
++		for {
++			s1 := atomic.Load64(&w[_CLKPG_W_SEQ])
++			if s1&1 != 0 {
++				continue
++			}
++			flags := atomic.Load64(&w[_CLKPG_W_FLAGS])
++			hz := atomic.Load64(&w[_CLKPG_W_HZ])
++			boot := atomic.Load64(&w[_CLKPG_W_BOOT_COUNT])
++			now := uint64(cputicks())
++			if atomic.Load64(&w[_CLKPG_W_SEQ]) != s1 {
++				continue
++			}
++			if flags&_CLKPG_USER_COUNTER == 0 || hz == 0 {
++				break
++			}
++			var d uint64
++			if now > boot {
++				d = now - boot
++			}
++			// (d * 1e9) / hz without overflow while hz < 9.2e9.
++			return int64((d/hz)*1e9 + (d%hz)*1e9/hz)
++		}
++	}
++	ms := nonosSyscall6(_SYS_MMON, 0, 0, 0, 0, 0, 0)
++	return ms * 1000000
++}
++
++func walltime() (sec int64, nsec int32) {
++	ms := nonosSyscall6(_SYS_MTMS, 0, 0, 0, 0, 0, 0)
++	return ms / 1000, int32(ms%1000) * 1000000
++}
++
++// write1 writes to standard output or standard error, the only files
++// the runtime itself writes. NONOS has one output stream per process,
++// MkStdoutWrite, which carries both.
++//
++//go:nosplit
++func write1(fd uintptr, p unsafe.Pointer, n int32) int32 {
++	if fd != 1 && fd != 2 {
++		return -_EBADF
++	}
++	done := int32(0)
++	for done < n {
++		chunk := n - done
++		if chunk > _MSOW_MAX {
++			chunk = _MSOW_MAX
++		}
++		r := nonosSyscall6(_SYS_MSOW, uintptr(p)+uintptr(done), uintptr(chunk), 0, 0, 0, 0)
++		if r < 0 {
++			if done > 0 {
++				return done
++			}
++			return int32(r)
++		}
++		done += int32(r)
++	}
++	return done
++}
++
++// The runtime opens, reads and closes no files on NONOS: there is no
++// /proc, no /sys and no /dev to read. These answer as a system without
++// such files would.
++func open(name *byte, mode, perm int32) int32 { return -1 }
++func closefd(fd int32) int32                  { return -1 }
++
++func read(fd int32, p unsafe.Pointer, n int32) int32 {
++	if fd != 0 {
++		return -_EBADF
++	}
++	return int32(nonosSyscall6(_SYS_MSRD, uintptr(p), uintptr(n), 0, 0, 0, 0))
++}
++
++// readRandom fills r from the kernel's entropy and answers how many
++// bytes it wrote.
++// crndMax is the most CryptoRandom fills in one call; the kernel refuses
++// a longer request with EINVAL.
++const crndMax = 4096
++
++// readRandom fills r from the kernel's CryptoRandom in crndMax pieces and
++// returns how many bytes it filled: all of r, or fewer if a call failed.
++func readRandom(r []byte) int {
++	n := 0
++	for n < len(r) {
++		k := len(r) - n
++		if k > crndMax {
++			k = crndMax
++		}
++		if nonosSyscall6(_SYS_CRND, uintptr(unsafe.Pointer(&r[n])), uintptr(k), 0, 0, 0, 0) != int64(k) {
++			return n
++		}
++		n += k
++	}
++	return n
++}
++
++// nonosArgs reads this process's arguments with MkArgs: NUL-separated,
++// the program's name first. A process started by MkProcSpawn may carry
++// a start header among the first arguments:
++//
++//	"\x01nonos-start/1", "cwd=<path>", "env=K=V", ..., "\x01"
++//
++// which is taken out here; its cwd and environment become the process's.
++func nonosArgs() []string {
++	need := nonosSyscall6(_SYS_MKAR, 0, 0, 0, 0, 0, 0)
++	if need <= 0 {
++		// A process started with no arguments (a capsule the kernel
++		// spawns at boot) still gets argv[0]: its own name, as the
++		// process table records it.
++		if name := nonosSelfName(); name != "" {
++			return []string{name}
++		}
++		return nil
++	}
++	buf := make([]byte, need)
++	n := nonosSyscall6(_SYS_MKAR, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)), 0, 0, 0, 0)
++	if n <= 0 {
++		return nil
++	}
++	buf = buf[:n]
++	var all []string
++	start := 0
++	for i := 0; i <= len(buf); i++ {
++		if i == len(buf) || buf[i] == 0 {
++			if i == len(buf) && start == i {
++				break
++			}
++			all = append(all, string(buf[start:i]))
++			start = i + 1
++		}
++	}
++	return nonosTakeStartHeader(all)
++}
++
++// The process table as MkProcStat writes it: a ProcStatHeader, then one
++// ProcStatEntry per live pid (src/syscall/microkernel/procstat_*.rs in
++// the NONOS tree, both repr(C)).
++const (
++	_PROC_STAT_HEADER   = 184
++	_PROC_STAT_ENTRY    = 136
++	_PROC_ENTRY_NAMELEN = 5
++	_PROC_ENTRY_NAME    = 40
++	_PROC_NAME_LEN      = 24
++)
++
++// nonosSelfName answers this process's name from the process table.
++func nonosSelfName() string {
++	n := nonosSyscall6(_SYS_MPST, 0, 0, 0, 0, 0, 0)
++	if n <= 0 {
++		return ""
++	}
++	n += 8 // room for processes that start meanwhile
++	buf := make([]byte, _PROC_STAT_HEADER+int(n)*_PROC_STAT_ENTRY)
++	got := nonosSyscall6(_SYS_MPST, uintptr(unsafe.Pointer(&buf[0])), uintptr(n), 0, 0, 0, 0)
++	self := uint32(nonosSyscall6(_SYS_MGPD, 0, 0, 0, 0, 0, 0))
++	for i := int64(0); i < got; i++ {
++		e := buf[_PROC_STAT_HEADER+int(i)*_PROC_STAT_ENTRY:]
++		pid := uint32(e[0]) | uint32(e[1])<<8 | uint32(e[2])<<16 | uint32(e[3])<<24
++		if pid != self {
++			continue
++		}
++		l := int(e[_PROC_ENTRY_NAMELEN])
++		if l > _PROC_NAME_LEN {
++			l = _PROC_NAME_LEN
++		}
++		return string(e[_PROC_ENTRY_NAME : _PROC_ENTRY_NAME+l])
++	}
++	return ""
++}
++
++const nonosStartMagic = "\x01nonos-start/1"
++
++// nonosStartEnv and nonosStartCwd are what a start header carried.
++var (
++	nonosStartEnv []string
++	nonosStartCwd string
++)
++
++func nonosTakeStartHeader(all []string) []string {
++	at := -1
++	for i := 0; i < len(all) && i < 2; i++ {
++		if all[i] == nonosStartMagic {
++			at = i
++			break
++		}
++	}
++	if at < 0 {
++		return all
++	}
++	end := -1
++	for i := at + 1; i < len(all); i++ {
++		if all[i] == "\x01" {
++			end = i
++			break
++		}
++	}
++	if end < 0 {
++		// An unterminated header is not a header: keep every argument.
++		return all
++	}
++	for _, f := range all[at+1 : end] {
++		switch {
++		case len(f) > 4 && f[:4] == "cwd=":
++			nonosStartCwd = f[4:]
++		case len(f) > 4 && f[:4] == "env=":
++			nonosStartEnv = append(nonosStartEnv, f[4:])
++		}
++	}
++	out := make([]string, 0, len(all)-(end-at+1))
++	out = append(out, all[:at]...)
++	out = append(out, all[end+1:]...)
++	return out
++}
++
++// goenvs runs right after goargs in schedinit. The kernel passes no
++// arguments on the stack, so goargs found none: both the arguments and
++// the environment come from MkArgs here.
++func goenvs() {
++	argslice = nonosArgs()
++	// Never nil: a nil envs reads as "not yet initialized" to gogetenv.
++	envs = append(make([]string, 0, len(nonosStartEnv)), nonosStartEnv...)
++}
++
++//go:linkname syscall_runtime_nonosStartCwd syscall.runtime_nonosStartCwd
++func syscall_runtime_nonosStartCwd() string {
++	return nonosStartCwd
++}
+diff --git a/src/runtime/proc.go b/src/runtime/proc.go
+index b8d4d150..e681b206 100644
+--- a/src/runtime/proc.go
++++ b/src/runtime/proc.go
+@@ -280,7 +280,14 @@ func main() {
+ 	close(mainInitDoneChan)
+ 
+ 	needUnlock = false
+-	unlockOSThread()
++	if GOOS != "nonos" {
++		unlockOSThread()
++	}
++	// On NONOS the main goroutine stays on the first thread for the life
++	// of the program. The kernel ends one thread, not its group, when a
++	// thread exits, and a parent's MkWait reads the first thread's exit:
++	// so main must return, and os.Exit from main must run, on that
++	// thread (see exit in os_nonos.go).
+ 
+ 	if isarchive || islibrary {
+ 		// A program compiled with -buildmode=c-archive or c-shared
+diff --git a/src/runtime/rt0_nonos_amd64.s b/src/runtime/rt0_nonos_amd64.s
+new file mode 100644
+index 00000000..b2a1ab3c
+--- /dev/null
++++ b/src/runtime/rt0_nonos_amd64.s
+@@ -0,0 +1,19 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++#include "textflag.h"
++
++// The NONOS kernel enters a native program at its ELF entry with the
++// stack pointer at the top of a 2 MiB stack and nothing on it: the
++// arguments are read later with MkArgs, not from the stack. rt0_go
++// still wants argc and argv, so it is handed an empty argument vector.
++TEXT _rt0_amd64_nonos(SB),NOSPLIT,$-8
++	MOVQ	$0, DI
++	MOVQ	$runtime·nonosEmptyArgv(SB), SI
++	JMP	runtime·rt0_go(SB)
++
++// argv[0] = nil, envp[0] = nil.
++DATA runtime·nonosEmptyArgv+0(SB)/8, $0
++DATA runtime·nonosEmptyArgv+8(SB)/8, $0
++GLOBL runtime·nonosEmptyArgv(SB),RODATA,$16
+diff --git a/src/runtime/stubs2.go b/src/runtime/stubs2.go
+index 39bde15b..7e30aee7 100644
+--- a/src/runtime/stubs2.go
++++ b/src/runtime/stubs2.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build !aix && !darwin && !js && !openbsd && !plan9 && !solaris && !wasip1 && !windows
++//go:build !aix && !darwin && !js && !nonos && !openbsd && !plan9 && !solaris && !wasip1 && !windows
+ 
+ package runtime
+ 
+diff --git a/src/runtime/stubs3.go b/src/runtime/stubs3.go
+index c3749f34..d3a44209 100644
+--- a/src/runtime/stubs3.go
++++ b/src/runtime/stubs3.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build !aix && !darwin && !freebsd && !openbsd && !plan9 && !solaris && !wasip1
++//go:build !aix && !darwin && !freebsd && !nonos && !openbsd && !plan9 && !solaris && !wasip1
+ 
+ package runtime
+ 
+diff --git a/src/runtime/sys_nonos_amd64.s b/src/runtime/sys_nonos_amd64.s
+new file mode 100644
+index 00000000..2fb4fdff
+--- /dev/null
++++ b/src/runtime/sys_nonos_amd64.s
+@@ -0,0 +1,114 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//
++// System calls and other sys.stuff for AMD64, NONOS.
++//
++// The native ABI is nonos-sys-v1 (abi/syscalls.toml in the NONOS tree):
++// SYSCALL with the number in AX, arguments in DI, SI, DX, R10, R8, R9,
++// the answer in AX, a negative errno on failure. CX and R11 are clobbered.
++// A number is four ASCII bytes read little-endian.
++
++#include "go_asm.h"
++#include "go_tls.h"
++#include "textflag.h"
++
++#define SYS_MEXT	0x5458454D	// MkExit(code)
++#define SYS_MTSP	0x5053544D	// MkThreadSpawn(entry, stack)
++#define SYS_MSTB	0x4254534D	// MkSetTls(base)
++#define SYS_MGPD	0x4450474D	// MkGetPid()
++
++// func nonosSyscall6(num, a1, a2, a3, a4, a5, a6 uintptr) int64
++TEXT runtime·nonosSyscall6(SB),NOSPLIT,$0-64
++	MOVQ	num+0(FP), AX
++	MOVQ	a1+8(FP), DI
++	MOVQ	a2+16(FP), SI
++	MOVQ	a3+24(FP), DX
++	MOVQ	a4+32(FP), R10
++	MOVQ	a5+40(FP), R8
++	MOVQ	a6+48(FP), R9
++	SYSCALL
++	MOVQ	AX, ret+56(FP)
++	RET
++
++// func exitThread(wait *atomic.Uint32)
++//
++// MkExit ends the calling thread only. The store to *wait tells the
++// runtime this thread no longer uses its stack, so nothing after it may
++// touch the stack.
++TEXT runtime·exitThread(SB),NOSPLIT,$0-8
++	MOVQ	wait+0(FP), AX
++	MOVL	$0, (AX)
++	MOVL	$0, DI
++	MOVL	$SYS_MEXT, AX
++	SYSCALL
++	// MkExit does not return; if it did, stop here.
++	INT	$3
++	JMP	0(PC)
++
++// func nonosExitSelf(code int32)
++TEXT runtime·nonosExitSelf(SB),NOSPLIT,$0-4
++	MOVL	code+0(FP), DI
++	MOVL	$SYS_MEXT, AX
++	SYSCALL
++	INT	$3
++	JMP	0(PC)
++
++// set tls base to DI
++TEXT runtime·settls(SB),NOSPLIT,$0
++	ADDQ	$8, DI	// ELF wants to use -8(FS)
++	MOVL	$SYS_MSTB, AX
++	SYSCALL
++	CMPQ	AX, $0
++	JEQ	2(PC)
++	MOVL	$0xf1, 0xf1  // crash
++	RET
++
++// func nonosThreadSpawn(stk uintptr) int64
++//
++// stk points at {mp, gp, fn}, three words at the top of the new
++// thread's g0 stack. The kernel starts the thread at nonosThreadStart
++// with its stack pointer at stk.
++TEXT runtime·nonosThreadSpawn(SB),NOSPLIT,$0-16
++	MOVQ	$runtime·nonosThreadStart(SB), DI
++	MOVQ	stk+0(FP), SI
++	MOVL	$SYS_MTSP, AX
++	SYSCALL
++	MOVQ	AX, ret+8(FP)
++	RET
++
++// The first instruction a new thread runs. SP points at {mp, gp, fn}.
++TEXT runtime·nonosThreadStart(SB),NOSPLIT|NOFRAME|TOPFRAME,$0
++	MOVQ	0(SP), R13	// m
++	MOVQ	8(SP), R9	// g
++	MOVQ	16(SP), R12	// fn
++
++	// TLS: the thread's FS base is &m.tls[1], so g lives at -8(FS).
++	LEAQ	m_tls(R13), DI
++	ADDQ	$8, DI
++	MOVL	$SYS_MSTB, AX
++	SYSCALL
++	CMPQ	AX, $0
++	JEQ	2(PC)
++	MOVL	$0xf1, 0xf1  // crash
++
++	// m.procid = this thread's id.
++	MOVL	$SYS_MGPD, AX
++	SYSCALL
++	MOVQ	AX, m_procid(R13)
++
++	get_tls(CX)
++	MOVQ	R13, g_m(R9)
++	MOVQ	R9, g(CX)
++	MOVQ	R9, R14 // set g register
++	CALL	runtime·stackcheck(SB)
++
++	// fn is the PC of an ABI0 function (mstart).
++	CALL	R12
++
++	// mstart does not return; if it did, end this thread.
++	MOVL	$111, DI
++	MOVL	$SYS_MEXT, AX
++	SYSCALL
++	JMP	-3(PC)
+diff --git a/src/runtime/timestub2.go b/src/runtime/timestub2.go
+index 336bac4b..82c74f4f 100644
+--- a/src/runtime/timestub2.go
++++ b/src/runtime/timestub2.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build !aix && !darwin && !freebsd && !openbsd && !solaris && !wasip1 && !windows && !(linux && amd64) && !plan9
++//go:build !aix && !darwin && !freebsd && !nonos && !openbsd && !solaris && !wasip1 && !windows && !(linux && amd64) && !plan9
+ 
+ package runtime
+ 
