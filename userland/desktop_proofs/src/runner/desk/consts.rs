@@ -27,16 +27,19 @@ pub(super) const SHELL_LAYER_Z: u32 = 1;
 pub(super) const SHELL_CHROME_Z: u32 = 3_000_000;
 
 /// The shell's dock window (state/chrome.rs TASKBAR_WINDOW_ID).
+#[cfg(feature = "desktop-dock")]
 pub const DOCK_WINDOW_ID: u32 = 0x5442_4152;
 
 /// The ring of shadow the shell draws round the dock at one to one
 /// (render/panel.rs shadow_panel, px(3)).
+#[cfg(feature = "desktop-dock")]
 pub(super) const DOCK_SHADOW: u32 = 3;
 
 /// What the chrome surface holds at a pixel: nothing (transparent, the
 /// windows under it show), the dock's panel, or its shadow.
 pub(super) const CLEAR: u8 = 0;
 
+#[cfg(feature = "desktop-dock")]
 pub(super) const PANEL: u8 = 1;
 
 pub(super) const SHADOW: u8 = 2;
