@@ -78,13 +78,10 @@ pub fn clear_chrome(ctx: &mut Context) {
 /// Close the Launchpad and the menus and forget a lit menu-bar title; whether
 /// any of them was up, so the chrome has to be drawn again.
 pub fn close_chrome(ctx: &mut Context) -> bool {
-    let up = ctx.launchpad_ui.launchpad
+    let up = super::launchpad_gate::close_if_open(ctx)
         || ctx.desk_ui.desktop_menu.is_some()
         || ctx.menubar.open.is_some()
         || ctx.menubar.hover.is_some();
-    if ctx.launchpad_ui.launchpad {
-        super::launchpad::close(ctx);
-    }
     ctx.desk_ui.desktop_menu = None;
     ctx.desk_ui.menu_hover = None;
     ctx.desk_ui.menu_target = None;
