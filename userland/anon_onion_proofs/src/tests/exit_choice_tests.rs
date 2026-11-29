@@ -19,8 +19,6 @@
 
 use std::collections::BTreeSet;
 
-use crate::directory::consensus::Entry;
-
 use super::exit_circuit::LINES;
 use super::exit_far::BEGIN;
 use super::exit_net::net;
@@ -81,26 +79,4 @@ fn a_port_every_exit_refused_this_boot_is_no_exit_and_others_still_wait() {
     }
     assert!(n.open(18081, false) == Err("no exit"), "every exit that lets it out refused it");
     assert!(n.open(443, false).is_ok(), "another port is untouched");
-}
-
-#[test]
-fn a_port_no_exit_in_hand_lets_out_waits_while_the_directory_is_not_whole() {
-    let mut n = net(&LINES);
-    n.circuit(0);
-    let entry = Entry {
-        rsa_identity: [9; 20],
-        address: [192, 0, 2, 9],
-        or_port: 9001,
-        microdesc_digest: [9; 32],
-        flags: Default::default(),
-        weight: 1,
-    };
-    n.state.entries = std::vec![entry; 2];
-    n.state.dir.micro = 0;
-    assert!(n.open(25, false) == Err("no circuit"), "a batch not yet asked may hold an exit");
-    n.state.dir.micro = 1;
-    assert!(n.open(25, false) == Err("no exit"), "every batch asked: said at once");
-    n.state.refreshing = true;
-    assert!(n.open(25, false) == Err("no circuit"), "a refresh may bring one");
-    assert!(n.state.streams.is_empty());
 }

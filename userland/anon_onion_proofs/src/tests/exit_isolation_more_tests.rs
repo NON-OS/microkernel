@@ -36,19 +36,21 @@ fn an_onion_circuit_takes_no_stream_to_a_host() {
 #[test]
 fn room_is_never_made_from_the_warm_circuit() {
     let mut n = net(&LINES);
-    let held = [n.circuit(0), n.circuit(3), n.circuit(4)];
+    let held = n.fill();
+    let max = held.len();
+    let idle = held[max - 1];
     for c in n.state.circuits.iter_mut() {
-        c.warm = c.id != held[2];
+        c.warm = c.id != idle;
     }
     let id = n.open(18081, false).expect("waits");
     n.tick(1);
-    assert!(!n.state.circuits.iter().any(|c| c.id == held[2]), "the idle one went");
-    assert!(held[..2].iter().all(|w| n.state.circuits.iter().any(|c| c.id == *w)));
-    /* The circuit drawn for it fails, and three warm ones are held. */
+    assert!(!n.state.circuits.iter().any(|c| c.id == idle), "the idle one went");
+    assert!(held[..max - 1].iter().all(|w| n.state.circuits.iter().any(|c| c.id == *w)));
+    /* The circuit drawn for it fails, and the table is full of warm ones. */
     n.state.circuits.retain(|c| c.warm);
     n.circuit(6);
     n.state.circuits.last_mut().unwrap().warm = true;
     n.tick(1);
-    assert_eq!(n.state.circuits.len(), 3, "none of them is dropped");
+    assert_eq!(n.state.circuits.len(), max, "none of them is dropped");
     assert_eq!(n.stream(id).0, 0, "and the stream still waits");
 }
