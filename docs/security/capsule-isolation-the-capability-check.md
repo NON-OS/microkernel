@@ -17,7 +17,7 @@ The kernel keeps the word inside a [capability
 token](../overview/glossary-boot-root-record.md#capability-token), and the token is what the
 check reads. `new_token` binds the bits to the pid, the address space ID, this
 boot's session nonce and the process's revocation epoch, then signs the result
-(`src/process/caps.rs:38-59`). The signature, `mac64`, is two keyed BLAKE3
+(`src/process/caps/mod.rs:63-75`, `src/process/caps/mint.rs:34-51`). The signature, `mac64`, is two keyed BLAKE3
 hashes over a 128-byte encoding of those fields
 (`src/capabilities/token/material.rs:41-52`). Its key is 32 bytes drawn at boot
 by `init_token_signing_key`

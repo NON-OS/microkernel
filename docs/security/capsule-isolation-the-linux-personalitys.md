@@ -11,7 +11,7 @@ which calls are served and which are refused.
 
 A guest holds nothing. `empty_guest` creates the process, installs an empty
 capability set with `install_spawn`, and logs `[FOREIGN] guest pid=<pid>
-caps=<mask>` with the mask read back (`src/process/foreign/spawn.rs:53-79`).
+caps=<mask>` with the mask read back (`src/process/foreign/spawn_guest.rs:27-53`).
 With no bits, every NONOS call a guest could make fails the cap table, except
 `MkTtyQuery`, which only describes the caller's own streams
 (`src/syscall/contract/cap_table/mk_surface.rs:45-51`).
