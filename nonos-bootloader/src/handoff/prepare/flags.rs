@@ -25,6 +25,7 @@ pub fn build_handoff_flags(
     smep: bool,
     smap: bool,
     umip: bool,
+    dma_consent: bool,
 ) -> u64 {
     let mut f: u64 = 0;
     if fb_available {
@@ -52,6 +53,9 @@ pub fn build_handoff_flags(
     }
     if umip {
         f |= flags::UMIP;
+    }
+    if dma_consent {
+        f |= flags::DMA_CONSENT;
     }
     f |= flags::WX;
     f |= flags::NXE;

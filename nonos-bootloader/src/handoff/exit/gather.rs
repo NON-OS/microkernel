@@ -52,6 +52,14 @@ pub fn gather_system_info(
         .as_bytes(),
     );
     let (smep, smap, umip) = detect_cpu_security_features();
+    let dma_consent = crate::boot_entry::dma_consent(st.runtime_services());
+    if dma_consent {
+        crate::display::log_panel::log_ok(if crate::boot_entry::EMULATION_CONSENT {
+            b"device memory: allowed by this emulation build"
+        } else {
+            b"device memory: allowed in the boot menu"
+        });
+    }
     let acpi_rsdp = get_acpi_rsdp(st);
     HandoffInitParams {
         fb_info,
@@ -67,6 +75,7 @@ pub fn gather_system_info(
             smep,
             smap,
             umip,
+            dma_consent,
         ),
         entry_point: kernel.entry_point as u64,
         cmdline_addr: allocs.cmdline_addr,
