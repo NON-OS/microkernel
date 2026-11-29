@@ -21,7 +21,7 @@ use super::super::boot::info::{BootInfo, MemoryRegion, MemoryType};
 use super::direct_map::map_direct_range;
 use super::geometry::DIRECT_L0_INDEX;
 use super::ram_map::map_range;
-use super::state;
+use super::{stack_window, state};
 use crate::sys::serial;
 
 /// Fill the tables `state::l0` roots.
@@ -50,4 +50,20 @@ pub(super) unsafe fn build(boot_info: &BootInfo) {
         map_direct_range(region.base, region.size);
     }
     super::boot_devices::map_devices(boot_info);
+    map_cpu_stacks();
+}
+
+/// Every CPU's stack into the stack window, each on its slot of the image's
+/// stack bank. The image is one to one here, so the bank's address is where
+/// it sits in RAM.
+unsafe fn map_cpu_stacks() {
+    stack_window::build();
+    for cpu in 0..stack_window::CPU_SLOTS {
+        let Some(base) = crate::arch::aarch64::boot::stack::bank_base(cpu) else {
+            break;
+        };
+        if !stack_window::map_cpu_stack(cpu, super::image_pa(base)) {
+            serial::println(b"[MMU] a CPU stack did not map into the stack window");
+        }
+    }
 }

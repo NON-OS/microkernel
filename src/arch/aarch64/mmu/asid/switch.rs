@@ -26,12 +26,13 @@ use crate::arch::aarch64::mmu::{control, state, ttbr};
 
 static POOL: Mutex<Option<Pool>> = Mutex::new(None);
 
-/// Run `f` on the pool with IRQs masked: a switch can be reached from an
-/// interrupt, and one taken while this CPU holds the lock would spin on it.
+/// Run `f` on the pool with IRQs and FIQs masked: a switch can be reached
+/// from an interrupt, and one taken while this CPU holds the lock would spin
+/// on it.
 fn with_pool<T>(f: impl FnOnce(&mut Pool) -> T) -> T {
     let daif: u64;
-    // SAFETY: reading DAIF and masking IRQ at EL1; restored below.
-    unsafe { asm!("mrs {}, daif", "msr daifset, #2", out(reg) daif, options(nostack)) };
+    // SAFETY: reading DAIF and masking IRQ and FIQ at EL1; restored below.
+    unsafe { asm!("mrs {}, daif", "msr daifset, #3", out(reg) daif, options(nostack)) };
     let out = {
         let mut held = POOL.lock();
         let bits = if control::has_16_bit_asid() { 16 } else { 8 };

@@ -52,6 +52,12 @@ impl PageTable {
         self.is_block(index).then_some(self.entries[index] & PTE_ADDR_MASK)
     }
 
+    /// The frame a level 3 page entry maps, which shares its low two bits
+    /// with a table entry at the levels above.
+    pub fn page_address(&self, index: usize) -> Option<u64> {
+        self.table_address(index)
+    }
+
     pub fn set_table(&mut self, index: usize, table_addr: u64) {
         self.entries[index] = (table_addr & PTE_ADDR_MASK) | PTE_TABLE | PTE_VALID;
     }

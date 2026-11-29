@@ -26,22 +26,22 @@
 //! block, which the boot path cut from the reserved DMA pool, so nothing
 //! misses it while it is invalid.
 
-use super::geometry::{BLOCK_2M, ENTRIES, GIB, KERNEL_SPACE_START};
-use super::l2_pool::existing_l2;
-use super::{image_map, state, tlb, MemoryType, PageAttributes};
+use super::geometry::{BLOCK_2M, ENTRIES, KERNEL_SPACE_START};
+use super::l1_span::{existing_l2_for, Half};
+use super::{image_map, tlb, MemoryType, PageAttributes};
 
 /// Kernel data, read and write, never executed, Normal Non-cacheable.
 const UNCACHED: PageAttributes =
     PageAttributes::new(MemoryType::NormalNC, true, false, false, true, true, true);
 
 pub fn make_block_uncached(pa: u64) -> Result<(), &'static str> {
-    if pa % BLOCK_2M != 0 || image_map::overlaps_image(pa) || pa / GIB >= ENTRIES as u64 {
+    if pa % BLOCK_2M != 0 || image_map::overlaps_image(pa) {
         return Err("not an aligned block of RAM outside the image");
     }
-    let (l1, l2) = ((pa / GIB) as usize, ((pa / BLOCK_2M) % ENTRIES as u64) as usize);
+    let l2 = ((pa / BLOCK_2M) % ENTRIES as u64) as usize;
     let direct = KERNEL_SPACE_START + pa;
     // SAFETY: the boot CPU, before any capsule exists; one borrow each.
-    let high = unsafe { existing_l2(state::l1_high(), l1) }.ok_or("no direct map there")?;
+    let high = unsafe { existing_l2_for(pa, Half::Direct) }.ok_or("no direct map there")?;
     if high.block_address(l2) != Some(pa) {
         return Err("the direct map does not hold that block whole");
     }
@@ -52,7 +52,7 @@ pub fn make_block_uncached(pa: u64) -> Result<(), &'static str> {
     high.set_block(l2, pa, &UNCACHED);
     tlb::flush_tlb_page(direct);
     // SAFETY: as above.
-    if let Some(low) = unsafe { existing_l2(state::l1(), l1) } {
+    if let Some(low) = unsafe { existing_l2_for(pa, Half::Identity) } {
         if low.block_address(l2) == Some(pa) {
             low.clear_entry(l2);
             tlb::flush_tlb_page(pa);
