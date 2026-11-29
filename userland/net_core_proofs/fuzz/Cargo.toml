@@ -37,4 +37,25 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "net_udp_poll"
+path = "fuzz_targets/net_udp_poll.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "net_watch_body"
+path = "fuzz_targets/net_watch_body.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "net_watch_hop"
+path = "fuzz_targets/net_watch_hop.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
