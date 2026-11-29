@@ -58,6 +58,7 @@ pub fn add<S: Storage>(
             // still stages correctly, since the size is a cache and the blob id
             // is what the commit is built from.
             size: content.len().min(u32::MAX as usize) as u32,
+            stage: 0,
         },
     );
     write_index(storage, git_dir, &entries)?;
