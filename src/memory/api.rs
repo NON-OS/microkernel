@@ -16,12 +16,6 @@
 
 extern crate alloc;
 
-use crate::memory::unified::{get_memory_system_stats, MemorySystemStats};
-
-pub fn get_memory_stats() -> MemorySystemStats {
-    get_memory_system_stats()
-}
-
 pub fn read_process_memory(pid: u32, addr: u64, buf: &mut [u8]) -> Result<usize, i32> {
     if buf.is_empty() {
         return Ok(0);
@@ -44,17 +38,4 @@ pub fn read_process_memory(pid: u32, addr: u64, buf: &mut [u8]) -> Result<usize,
     let copy_len = buf.len().min((vma_end - addr) as usize);
     crate::usercopy::copy_from_user(addr, &mut buf[..copy_len]).map_err(i32::from)?;
     Ok(copy_len)
-}
-
-pub fn get_process_vm_areas(pid: u32) -> alloc::vec::Vec<(u64, u64, u32)> {
-    crate::process::PROCESS_TABLE
-        .find_by_pid(pid)
-        .map(|pcb| {
-            pcb.memory_state()
-                .vmas
-                .iter()
-                .map(|v| (v.start.as_u64(), v.end.as_u64(), v.flags as u32))
-                .collect()
-        })
-        .unwrap_or_default()
 }

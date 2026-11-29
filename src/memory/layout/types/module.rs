@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::super::constants::{PERM_EXEC, PERM_READ, PERM_WRITE};
+use super::super::constants::{PERM_EXEC, PERM_WRITE};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModuleRegion {
@@ -27,11 +27,6 @@ pub struct ModuleRegion {
 impl ModuleRegion {
     pub const fn new(base: u64, size: usize, name: &'static str, permissions: u32) -> Self {
         Self { base, size, name, permissions }
-    }
-
-    #[inline]
-    pub const fn is_readable(&self) -> bool {
-        (self.permissions & PERM_READ) != 0
     }
 
     #[inline]

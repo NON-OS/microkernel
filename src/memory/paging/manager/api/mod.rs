@@ -19,6 +19,7 @@ mod asid_lookup;
 mod faults;
 mod globals;
 mod init;
+mod leaf_page;
 mod live_permissions;
 mod lookup;
 mod mapping;
@@ -32,6 +33,7 @@ mod span_protect_in_asid;
 mod stats;
 mod tables_asid;
 mod tlb_ops;
+mod with_page_in_asid;
 
 pub use address_space::{
     cleanup_address_space_keeping, create_address_space, hand_over_address_space,
@@ -62,6 +64,7 @@ pub use span_in_asid::unmap_span_in_asid;
 pub use span_protect_in_asid::protect_span_in_asid;
 pub use stats::{get_memory_usage, get_paging_stats};
 pub use tables_asid::lookup_asid_for_tables;
+pub use with_page_in_asid::with_page_in_asid;
 pub use tlb_ops::{
     disable_write_protection, enable_write_protection, flush_tlb, get_current_cr3,
     invalidate_all_pages, invalidate_page, set_cr3,

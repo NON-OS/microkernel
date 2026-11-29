@@ -18,15 +18,17 @@
 //! code, the loader's and firmware's own included: an RMRR over
 //! the kernel image is as much RAM as one over memory the allocator hands out.
 
-use spin::Mutex;
+use spin::RwLock;
 
 use super::usable_runs::Runs;
 
-static KEPT: Mutex<Runs> = Mutex::new(Runs::EMPTY);
+/// Written once at boot, read by every copy to or from user memory, so a
+/// reader never waits on another reader.
+static KEPT: RwLock<Runs> = RwLock::new(Runs::EMPTY);
 
 /// Keep `sorted`, the boot map's RAM regions ordered by start.
 pub fn keep(sorted: &[(u64, u64)]) {
-    let mut kept = KEPT.lock();
+    let mut kept = KEPT.write();
     for &(start, end) in sorted {
         kept.add(start, end);
     }
@@ -35,6 +37,15 @@ pub fn keep(sorted: &[(u64, u64)]) {
 /// Whether `[start, end)` shares a byte with usable RAM, or might: before
 /// the map was kept, or past the room kept, the answer is yes.
 pub fn touches_usable(start: u64, end: u64) -> bool {
-    let kept = KEPT.lock();
+    let kept = KEPT.read();
     kept.len == 0 || kept.touches(start, end)
+}
+
+/// Whether every byte of `[start, end)` is RAM, so the kernel may read and
+/// write it through the directmap. Before the map was kept (the kernel's
+/// own copies during early boot, before any process exists) and past the
+/// room kept, the answer is yes (usable_runs.rs `covers`).
+pub fn covers_ram(start: u64, end: u64) -> bool {
+    let kept = KEPT.read();
+    kept.len == 0 || kept.covers(start, end)
 }

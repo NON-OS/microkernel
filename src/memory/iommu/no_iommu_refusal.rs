@@ -25,6 +25,8 @@
 const AIR_GAPPED: &str = "air-gapped needs an IOMMU to confine device DMA; this machine has none";
 const HARDENED: &str = "hardened needs an IOMMU to confine device DMA; this machine has none";
 const AGENTPROOF: &str = "AgentProof needs an IOMMU to confine device DMA; this machine has none";
+const CONSENT: &str = "no IOMMU is confining device DMA, so devices would reach all memory; \
+turn on VT-d or AMD-Vi in the firmware, or allow Device memory in the boot menu";
 
 /// The promise that stops the boot.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -32,10 +34,14 @@ pub(crate) enum Needs {
     AirGapped,
     Hardened,
     AgentProof,
+    /// A Standard boot of a build with the posture, without the person's
+    /// consent to it (no_iommu_rule::wants_consent).
+    Consent,
 }
 
 /// Every promise, in the order a held refusal is numbered (no_iommu_stop.rs).
-pub(crate) const ALL: [Needs; 3] = [Needs::AirGapped, Needs::Hardened, Needs::AgentProof];
+pub(crate) const ALL: [Needs; 4] =
+    [Needs::AirGapped, Needs::Hardened, Needs::AgentProof, Needs::Consent];
 
 impl Needs {
     /// The line on the panel and on serial.
@@ -44,6 +50,7 @@ impl Needs {
             Self::AirGapped => AIR_GAPPED,
             Self::Hardened => HARDENED,
             Self::AgentProof => AGENTPROOF,
+            Self::Consent => CONSENT,
         }
     }
 }

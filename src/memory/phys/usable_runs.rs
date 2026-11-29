@@ -16,8 +16,10 @@
 
 //! The boot map's usable RAM as merged runs, so a firmware region a
 //! device is to reach for good can be checked against memory the allocator
-//! hands out. Past the room kept, every question answers "touches": a region
-//! is refused rather than guessed. Pure, so the host proofs hold it.
+//! hands out, and a frame a user page maps can be checked to be memory
+//! before the kernel copies through it. Past the room kept, every question
+//! answers "touches": a region is refused rather than guessed. Pure, so the
+//! host proofs hold it.
 
 pub(crate) const ROOM: usize = 128;
 
@@ -55,5 +57,18 @@ impl Runs {
     /// Whether `[start, end)` shares a byte with usable RAM, or might.
     pub(crate) fn touches(&self, start: u64, end: u64) -> bool {
         self.full || self.runs[..self.len].iter().any(|&(s, e)| s < end && start < e)
+    }
+
+    /// Whether every byte of `[start, end)` is RAM. Runs that touch are
+    /// merged, so a range of RAM lies inside one run. Past the room kept the
+    /// map is not all known and the answer is yes: this question gates the
+    /// kernel's copies to and from user memory, and refusing what may be RAM
+    /// would break every copy on that machine, where yes only leaves it as
+    /// it was before the question was asked.
+    pub(crate) fn covers(&self, start: u64, end: u64) -> bool {
+        if end <= start {
+            return false;
+        }
+        self.full || self.runs[..self.len].iter().any(|&(s, e)| s <= start && end <= e)
     }
 }
