@@ -1,5 +1,7 @@
 Test fixtures for the WOFF2 font proofs (woff2_tests.rs), unchanged from
-their upstream releases:
+their upstream releases, and for the WOFF 1.0 proofs (tests/woff_inflate.rs):
+GeistVariable.woff is GeistVariable.ttf packed into WOFF 1.0 here, each
+table zlib-compressed and otherwise unchanged:
 
 GeistVariable.ttf, GeistVariable.woff2
   Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
