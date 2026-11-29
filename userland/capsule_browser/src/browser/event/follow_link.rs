@@ -28,7 +28,7 @@ use crate::browser::url;
 pub(super) fn follow_link(state: &mut State, href: &str) -> EventOutcome {
     /* The offer a page about silent Nym exits makes: the browser's own
      * link, taken only while that page is the one on screen. */
-    if crate::browser::fetch::exits::switch_to_anyone(state, href) {
+    if crate::browser::fetch::exits::switch_to_tor(state, href) {
         return EventOutcome::Repaint;
     }
     let resolved = match state.base.as_ref() {
