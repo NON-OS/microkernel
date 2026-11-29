@@ -19,11 +19,7 @@ mod register;
 mod state;
 mod types;
 
-pub use api::{
-    current_stack_pointer, get_exception_stack, get_irq_stack, get_kernel_stack, setup_stack,
-    stack_remaining, StackError, StackResult,
-};
-pub use state::MAX_CPUS;
-pub use types::{
-    ExceptionStack, IrqStack, KernelStack, EXCEPTION_STACK_SIZE, IRQ_STACK_SIZE, KERNEL_STACK_SIZE,
-};
+pub(crate) use api::run_on;
+pub use api::{boot_cpu_onto_window, current_stack_pointer, get_kernel_stack, stack_remaining};
+pub use state::{bank_base, MAX_CPUS};
+pub use types::{KernelStack, KERNEL_STACK_SIZE};

@@ -17,6 +17,7 @@
 use super::limits::{MAX_CPUS, MAX_MEMORY_REGIONS};
 use super::memory::MemoryRegion;
 use crate::arch::aarch64::gic::GicVersion;
+use crate::arch::fdt::find::aic::AicInfo;
 use crate::arch::fdt::find::msi::MsiController;
 use crate::arch::fdt::find::smmu::{IommuMap, SmmuInfo};
 use crate::arch::fdt::find::uart::UartInfo;
@@ -38,6 +39,9 @@ pub struct BootInfo {
     pub gic_redist_base: u64,
     /// GICv2's CPU interface.
     pub gic_cpu_base: u64,
+    /// The Apple AIC the tree names in place of a GIC, which leaves every
+    /// `gic_*` field above absent.
+    pub aic: Option<AicInfo>,
     pub cpu_count: u32,
     /// Each CPU's MPIDR affinity in tree order: how PSCI and the GIC name it.
     pub cpu_affinities: [u64; MAX_CPUS],

@@ -8,9 +8,31 @@
 .equ FRAME_SIZE, 304
 .equ FRAME_PAC_IA, 288
 
+#include "percpu.h"
+
+/* The stack window (mmu/stack_window.rs): every kernel stack in it sits in
+ * the lower half of a slot aligned to twice its size, so an address in the
+ * window is on a stack exactly when this bit is clear. */
+.equ STACK_SLOT_HALF_BIT, 15
+/* VA bits 63:39 of the window, as ASR #39 gives them: level 0 entry 509,
+ * KSTACK_WINDOW_BASE in memory/layout. */
+.equ STACK_WINDOW_TAG, -3
+/* exceptions/overflow_stack.rs */
+.equ OVERFLOW_STACK_SHIFT, 13
+.equ OVERFLOW_STACKS, 256
+
 .macro SAVE_GPRS
     sub     sp, sp, #FRAME_SIZE
+    SAVE_GPRS_HERE
+.endm
+
+/* The frame's registers, at an SP already lowered by FRAME_SIZE. */
+.macro SAVE_GPRS_HERE
     stp     x0,  x1,  [sp, #0]
+    SAVE_X2_UP
+.endm
+
+.macro SAVE_X2_UP
     stp     x2,  x3,  [sp, #16]
     stp     x4,  x5,  [sp, #32]
     stp     x6,  x7,  [sp, #48]
@@ -221,9 +243,37 @@ __aarch64_tramp_targets:
  * frame pointer, then restores and erets. A handler that diverges
  * (halt) never reaches the eret path. */
 
+/* Lower SP by a frame, and go to __aarch64_stack_overflow instead when the
+ * frame would land below the bottom of a stack in the stack window. Pushing
+ * it there would fault, and the fault would come back here and push lower
+ * again, until it walked into the stack of the slot below. The test needs
+ * no memory and no free register: x0 is borrowed by adding it to SP and
+ * taken back by subtracting, as Linux does on arm64. A stack outside the
+ * window, the boot stack before the move or a thread's, passes as before. */
+.macro KERNEL_STACK_CHECK
+    sub     sp, sp, #FRAME_SIZE
+    add     sp, sp, x0                  /* sp = new sp + x0 */
+    sub     x0, sp, x0                  /* x0 = new sp */
+    tbnz    x0, #STACK_SLOT_HALF_BIT, 9f
+    sub     x0, sp, x0                  /* x0 back */
+    sub     sp, sp, x0                  /* sp = new sp */
+    b       8f
+9:  sub     x0, sp, x0
+    sub     sp, sp, x0
+    msr     tpidrro_el0, x0             /* held until the window test is done */
+    mov     x0, sp
+    asr     x0, x0, #39
+    cmn     x0, #-STACK_WINDOW_TAG
+    b.eq    __aarch64_stack_overflow
+    mrs     x0, tpidrro_el0
+    msr     tpidrro_el0, xzr
+8:
+.endm
+
 .balign 16
 __aarch64_sync_current:
-    SAVE_GPRS
+    KERNEL_STACK_CHECK
+    SAVE_GPRS_HERE
     SAVE_SYSREGS_KERNEL
     mov     x0, sp
     bl      aarch64_exc_sync_current
@@ -233,7 +283,8 @@ __aarch64_sync_current:
 
 .balign 16
 __aarch64_irq_current:
-    SAVE_GPRS
+    KERNEL_STACK_CHECK
+    SAVE_GPRS_HERE
     SAVE_SYSREGS_KERNEL
     mov     x0, sp
     bl      aarch64_exc_irq_current
@@ -243,7 +294,8 @@ __aarch64_irq_current:
 
 .balign 16
 __aarch64_fiq_current:
-    SAVE_GPRS
+    KERNEL_STACK_CHECK
+    SAVE_GPRS_HERE
     SAVE_SYSREGS_KERNEL
     mov     x0, sp
     bl      aarch64_exc_fiq_current
@@ -253,7 +305,8 @@ __aarch64_fiq_current:
 
 .balign 16
 __aarch64_serror_current:
-    SAVE_GPRS
+    KERNEL_STACK_CHECK
+    SAVE_GPRS_HERE
     SAVE_SYSREGS_KERNEL
     mov     x0, sp
     bl      aarch64_exc_serror_current
@@ -320,3 +373,44 @@ INVALID_ENTRY __aarch64_invalid_aarch32_sync,   aarch64_exc_invalid_aarch32, 0
 INVALID_ENTRY __aarch64_invalid_aarch32_irq,    aarch64_exc_invalid_aarch32, 1
 INVALID_ENTRY __aarch64_invalid_aarch32_fiq,    aarch64_exc_invalid_aarch32, 2
 INVALID_ENTRY __aarch64_invalid_aarch32_serror, aarch64_exc_invalid_aarch32, 3
+
+/* A kernel stack in the window ran out (KERNEL_STACK_CHECK). x0 is in
+ * TPIDRRO_EL0 and SP is where the frame would have gone, below the stack.
+ * The frame is built on this CPU's overflow stack instead and the CPU is
+ * stopped with a report: nothing returns from here. x1 is parked in SP_EL0,
+ * which the kernel does not run on and which this CPU will not take back
+ * to EL0. */
+.balign 16
+__aarch64_stack_overflow:
+    msr     sp_el0, x1
+    mrs     x0, tpidr_el1
+    cbz     x0, 1f
+    ldr     w0, [x0, #PERCPU_CPU_ID]
+    cmp     x0, #OVERFLOW_STACKS
+    b.lo    2f
+1:  mov     x0, #0
+2:  add     x0, x0, #1
+    lsl     x0, x0, #OVERFLOW_STACK_SHIFT
+    adrp    x1, AARCH64_OVERFLOW_STACKS
+    add     x1, x1, :lo12:AARCH64_OVERFLOW_STACKS
+    add     x1, x1, x0                  /* this CPU's overflow stack top */
+    mov     x0, sp
+    mov     sp, x1
+    sub     sp, sp, #FRAME_SIZE
+    SAVE_X2_UP
+    mrs     x1, tpidrro_el0
+    msr     tpidrro_el0, xzr
+    mrs     x2, sp_el0
+    stp     x1, x2,   [sp, #0]
+    add     x0, x0, #FRAME_SIZE         /* SP as the exception found it */
+    str     x0,       [sp, #248]
+    mrs     x0, elr_el1
+    mrs     x1, spsr_el1
+    stp     x0, x1,   [sp, #256]
+    mrs     x0, esr_el1
+    mrs     x1, far_el1
+    stp     x0, x1,   [sp, #272]
+    mov     x0, sp
+    bl      aarch64_exc_stack_overflow
+3:  wfi
+    b       3b

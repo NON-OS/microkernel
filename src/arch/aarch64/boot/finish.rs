@@ -31,6 +31,16 @@ pub(super) fn set_parsed(parsed: bool) {
 }
 
 pub(super) fn finish(info: &BootInfo) -> ! {
+    // Onto the boot CPU's guarded stack before anything runs deep. The
+    // BootInfo stays where it is, on the stack being left, which nothing
+    // reuses.
+    super::stack::boot_cpu_onto_window(info as *const BootInfo as *const (), finish_on_window)
+}
+
+extern "C" fn finish_on_window(info: *const ()) -> ! {
+    // SAFETY: the BootInfo `finish` was given, on the stack it left, which
+    // stays mapped and unused.
+    let info = unsafe { &*(info as *const BootInfo) };
     // Before any other CPU starts, so each exposed one finds the trampoline
     // built when it decides, and before any user root exists.
     epd1::activate(spectre::boot_exposed());
@@ -41,6 +51,8 @@ pub(super) fn finish(info: &BootInfo) -> ! {
 
     #[cfg(feature = "nonos-trap-proof-kernel-abort")]
     super::trap_proof::kernel_data_abort();
+    #[cfg(feature = "nonos-trap-proof-stack-overflow")]
+    super::trap_proof::overflow_after_cpu1();
 
     if PARSED.load(Ordering::Relaxed) {
         serial::println(b"[NONOS] aarch64 boot init done");

@@ -14,9 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+#[cfg(feature = "nonos-proof-timer-fiq")]
+mod fiq_proof;
 mod handler;
 mod install;
 mod state;
 
 pub use install::{arm_on_secondary, install_on_cpu};
-pub use state::{configure, is_preemption_tick};
+pub use state::{configure, is_preemption_tick, tick_line};
+#[cfg(feature = "nonos-proof-timer-fiq")]
+pub use fiq_proof::count_fiq_tick;

@@ -28,6 +28,16 @@ pub fn is_preemption_tick(intid: u32) -> bool {
     intid != 0 && intid == phys_intid()
 }
 
+/// The line the preemption tick is claimed under, once the device tree's
+/// timer node gave one. An interrupt controller with no INTID of its own for
+/// the timer serves this line when the timer fires.
+pub fn tick_line() -> Option<u32> {
+    match phys_intid() {
+        0 => None,
+        line => Some(line),
+    }
+}
+
 pub(super) fn phys_intid() -> u32 {
     PHYS_INTID.load(Ordering::Acquire)
 }

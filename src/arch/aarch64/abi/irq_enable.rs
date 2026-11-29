@@ -18,5 +18,7 @@ use core::arch::asm;
 
 #[inline(always)]
 pub(super) unsafe fn enable() {
-    asm!("msr daifclr, #2", options(nostack));
+    // IRQ and FIQ together: a GICv3 Group 0 interrupt, and on Apple silicon
+    // the timer and IPIs, arrive as FIQs (exceptions/handlers/fiq.rs).
+    asm!("msr daifclr, #3", options(nostack));
 }

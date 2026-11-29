@@ -32,6 +32,7 @@ const fn pack(kind: UartKind, shift: u8, width: u8) -> u32 {
         UartKind::Pl011 => 0,
         UartKind::Ns16550 => 1,
         UartKind::MiniUart => 2,
+        UartKind::Samsung => 3,
     };
     kind | (shift as u32) << 8 | (width as u32) << 16
 }
@@ -51,7 +52,8 @@ pub(super) fn layout() -> (UartKind, u8, u8) {
     let kind = match packed & 0xFF {
         0 => UartKind::Pl011,
         1 => UartKind::Ns16550,
-        _ => UartKind::MiniUart,
+        2 => UartKind::MiniUart,
+        _ => UartKind::Samsung,
     };
     (kind, (packed >> 8) as u8, (packed >> 16) as u8)
 }

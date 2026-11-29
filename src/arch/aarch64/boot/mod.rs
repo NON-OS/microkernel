@@ -31,8 +31,15 @@ mod refuse;
 mod relocate;
 pub mod stack;
 mod start_clock;
-#[cfg(any(feature = "nonos-trap-proof-sp0", feature = "nonos-trap-proof-kernel-abort"))]
+#[cfg(any(
+    feature = "nonos-trap-proof-sp0",
+    feature = "nonos-trap-proof-kernel-abort",
+    feature = "nonos-trap-proof-stack-overflow",
+    feature = "nonos-trap-proof-thread-stack"
+))]
 mod trap_proof;
+#[cfg(feature = "nonos-trap-proof-thread-stack")]
+pub(crate) use trap_proof::thread_stack_overflow;
 
 pub use acpi::acpi_rsdp;
 pub use entry::kernel_entry;
@@ -42,4 +49,3 @@ pub(crate) use memory::init_boot_memory;
 pub use multicore::start_secondary_cpus;
 pub(crate) use pci_windows::remap as remap_pci_windows;
 pub(crate) use refuse::refuse;
-pub use stack::setup_stack;
