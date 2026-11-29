@@ -10,10 +10,6 @@ pub(super) const fn tag4(b: &[u8; 4]) -> i64 {
 }
 
 // No-argument syscall (MYLD reschedules the caller).
-pub(super) unsafe fn sys0(num: i64) {
-    sys6(num, 0, 0, 0, 0, 0, 0);
-}
-
 pub(super) unsafe fn sys5(num: i64, a1: u64, a2: u64, a3: u64, a4: u64, a5: u64) -> i64 {
     sys6(num, a1, a2, a3, a4, a5, 0)
 }
