@@ -16,19 +16,19 @@
 
 //! Reading one microdescriptor's keys and exit summary.
 
+use crate::crypto::sha256_software;
 use crate::directory::base64::decode;
-use crate::directory::lines::{arg, lines};
+use crate::directory::lines::{arg, args, lines};
 
 use super::policy::exits_web;
 use super::summary::summary;
 use super::types::Microdesc;
 
 /*
- * The RSA `onion-key` is read past, not required. microdesc_parse.c in the fork
- * moves it from NEED_KEY_1024 to OPT_KEY_1024 and stops storing it, TAP being
- * gone. A parser written to Tor's grammar rejects any microdescriptor without
- * it; live relays still publish one, so only a parser accepting both is safe
- * across the fleet.
+ * The RSA `onion-key` is read past, not required: TAP is gone, and Tor's
+ * microdesc_parse.c no longer needs the key. Live relays still publish one
+ * (all 200 of a sample of the 2026-11-27 consensus did), and a relay may stop,
+ * so only a parser accepting both is safe across the network.
  */
 pub fn parse(body: &[u8]) -> Option<Microdesc> {
     let mut out = Microdesc::default();
@@ -52,6 +52,21 @@ pub fn parse(body: &[u8]) -> Option<Microdesc> {
                     out.ed25519_identity.copy_from_slice(&raw);
                 }
             }
+            /*
+             * dir-spec, "family-ids": the families the authorities proved this
+             * relay belongs to, one ID each. Two relays sharing any ID are one
+             * family. IDs of an unrecognised format are kept like any other, as
+             * the spec asks. A repeated line adds to the set rather than
+             * replacing it, so a second line can never take a family away.
+             */
+            b"family-ids" => {
+                for id in args(line.rest) {
+                    let key = sha256_software(id);
+                    if !out.family_ids.contains(&key) {
+                        out.family_ids.push(key);
+                    }
+                }
+            }
             b"p" => {
                 out.exits_web = exits_web(line.rest);
                 out.ports = summary(line.rest).unwrap_or_default();
@@ -60,8 +75,9 @@ pub fn parse(body: &[u8]) -> Option<Microdesc> {
         }
     }
     /*
-     * ntor key for the handshake, Ed25519 identity to pin the EXTEND2. The fork
-     * made the latter mandatory in every descriptor.
+     * ntor key for the handshake, Ed25519 identity to pin the EXTEND2. Tor's
+     * authorities list no relay without an Ed25519 identity: all 200 of a
+     * sample of the 2026-11-27 consensus carried both.
      */
     if !seen_ntor || out.ed25519_identity.iter().all(|b| *b == 0) {
         return None;
