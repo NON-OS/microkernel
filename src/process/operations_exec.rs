@@ -48,18 +48,6 @@ pub fn set_umask(mask: u32) -> u32 {
     old_mask
 }
 
-pub fn set_root(path: &str) -> Result<(), &'static str> {
-    let current = current_process().ok_or("no current process")?;
-
-    if !crate::fs::is_directory(path) {
-        return Err("not a directory");
-    }
-
-    let mut root = current.root_dir.lock();
-    *root = String::from(path);
-    Ok(())
-}
-
 pub fn update_memory_usage(process_id: u64, delta: i64) {
     if let Some(pcb) = PROCESS_TABLE.find_by_pid(process_id as u32) {
         let memory = pcb.memory_state();
