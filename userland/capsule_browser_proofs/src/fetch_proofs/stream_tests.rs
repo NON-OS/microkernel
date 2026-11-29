@@ -23,23 +23,22 @@ use super::fetch_wire::FakeWire;
 use super::pool_reuse_tests::OK;
 use crate::browser::fetch::pool::{retain, Pool};
 use crate::browser::fetch::types::Phase;
-use crate::browser::net::mixnet::frames::{numbered, reset};
-use crate::browser::net::mixnet::streams::{lowest_free, STREAMS};
 use crate::browser::net::mixnet::Network;
 
 #[test]
-fn a_request_on_a_kept_anyone_stream_reads_the_anyone_jar() {
+fn a_request_on_a_kept_tor_stream_reads_the_tor_jar() {
     let now = 1_791_028_800;
     let host_url = url_of("http://kept-jar.example/");
     let set = |v: &str| format!("HTTP/1.1 200 OK\r\nSet-Cookie: {v}; Path=/\r\n\r\n");
-    crate::browser::cookie::store::absorb(Network::Anyone, &host_url, set("a=1").as_bytes(), now);
+    crate::browser::cookie::store::absorb(Network::Tor, &host_url, set("a=1").as_bytes(), now);
     crate::browser::cookie::store::absorb(Network::Nym, &host_url, set("n=1").as_bytes(), now);
     let mut w = FakeWire::at(0);
     w.mixnet = true;
-    w.anyone = true;
+    w.tor = true;
     w.writable = true;
     let mut pool = Pool::new();
-    let handle = pool.start(&mut w, url_of("http://kept-jar.example/a"), None).expect("start").handle;
+    let handle =
+        pool.start(&mut w, url_of("http://kept-jar.example/a"), None).expect("start").handle;
     pool.step(&mut w, 30);
     w.deliver(handle, &[5, 0]);
     pool.step(&mut w, 30);
@@ -47,12 +46,12 @@ fn a_request_on_a_kept_anyone_stream_reads_the_anyone_jar() {
     pool.step(&mut w, 30);
     w.deliver(handle, OK);
     let mut job = pool.step(&mut w, 30).remove(0);
-    assert_eq!(job.net(), Network::Anyone);
+    assert_eq!(job.net(), Network::Tor);
     let body = core::mem::take(&mut job.buf);
     pool.park(&mut w, retain(&mut job, &body, 0).expect("kept"));
     let before = w.sent.len();
     let next = pool.start(&mut w, url_of("http://kept-jar.example/b"), None).expect("start");
-    assert_eq!((next.handle, next.net()), (handle, Network::Anyone));
+    assert_eq!((next.handle, next.net()), (handle, Network::Tor));
     let sent = &w.sent[before].1;
     let has = |l: &str| sent.windows(l.len()).any(|x| x == l.as_bytes());
     assert!(has("\r\nCookie: a=1\r\n") && !has("n=1"), "{}", String::from_utf8_lossy(sent));
@@ -61,30 +60,13 @@ fn a_request_on_a_kept_anyone_stream_reads_the_anyone_jar() {
 const CONNECTED: [u8; 10] = [5, 0, 0, 1, 0, 0, 0, 0, 0, 0];
 
 #[test]
-fn a_new_conversation_names_the_lowest_free_stream_and_no_more_than_the_proxy_gives() {
-    assert_eq!(lowest_free(&[]), Some(1));
-    assert_eq!(lowest_free(&[1, 2, 4]), Some(3));
-    let all: Vec<u32> = (1..=STREAMS).collect();
-    assert_eq!(lowest_free(&all), None);
-    /* The proxy gives one caller eight, stream 0 among them. */
-    const { assert!(STREAMS < 8) };
-}
-
-#[test]
-fn a_named_stream_goes_in_the_new_frames_and_stream_0_in_the_old() {
-    assert_eq!(reset(0), vec![1]);
-    assert_eq!(reset(3), vec![3, 3, 0, 0, 0]);
-    assert_eq!(numbered(0, 5, b"x"), vec![2, 5, 0, 0, 0, b'x']);
-    assert_eq!(numbered(2, 5, b"x"), vec![4, 2, 0, 0, 0, 5, 0, 0, 0, b'x']);
-}
-
-#[test]
 fn a_proxied_connection_is_kept_and_its_next_request_skips_the_handshake() {
     let mut w = FakeWire::at(0);
     w.mixnet = true;
     w.writable = true;
     let mut pool = Pool::new();
-    let handle = pool.start(&mut w, url_of("http://example.org/a.png"), None).expect("start").handle;
+    let handle =
+        pool.start(&mut w, url_of("http://example.org/a.png"), None).expect("start").handle;
     assert!(pool.step(&mut w, 30).is_empty());
     w.deliver(handle, &[5, 0]);
     assert!(pool.step(&mut w, 30).is_empty());
@@ -122,8 +104,8 @@ fn a_kept_connection_never_carries_a_request_whose_host_now_goes_another_way() {
     let body = core::mem::take(&mut job.buf);
     let idle = retain(&mut job, &body, 0).expect("kept");
     pool.park(&mut w, idle);
-    w.anyone = true;
+    w.tor = true;
     let next = pool.start(&mut w, url_of("http://example.org/b"), None).expect("start");
-    assert_ne!(next.handle, handle, "Nym's stream is not used for Anyone");
+    assert_ne!(next.handle, handle, "Nym's stream is not used for Tor");
     assert_eq!(next.phase, Phase::SocksHello, "a fresh stream, its own handshake");
 }
