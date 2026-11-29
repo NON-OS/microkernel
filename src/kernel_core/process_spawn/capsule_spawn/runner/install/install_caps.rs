@@ -16,9 +16,21 @@
 
 use super::super::super::spec::SpawnError;
 use crate::process::caps as proc_caps;
+use crate::security::workbench::registry;
+use crate::security::workbench::rule::caps::spawn_word;
+use crate::security::workbench::rule::record::admits_members;
 
 pub(super) fn install_caps(pid: u32, caps_bits: u64, envelope: u64) -> Result<(), SpawnError> {
-    /* Every spawn path installs its caps here; the boot profile trims them. */
+    /*
+     * Every spawn path installs its caps here; the boot profile trims them.
+     * First the workbench rule: the workbench bit is struck from every role
+     * (no capsule holds the workbench role yet), and a member is cut to the
+     * ceiling and its workbench's grants. The envelope is cut the same way,
+     * so no later grant hands a member back what the cut took.
+     */
+    let member = member_grants(pid)?;
+    let caps_bits = spawn_word(false, caps_bits, member);
+    let envelope = spawn_word(false, envelope, member);
     let caps = super::super::profile_gate::caps(caps_bits);
     proc_caps::install_spawn(pid, caps).ok_or(SpawnError::ProcessCreation)?;
     /*
@@ -34,4 +46,19 @@ pub(super) fn install_caps(pid: u32, caps_bits: u64, envelope: u64) -> Result<()
         proc_caps::mark_debug_withheld(pid);
     }
     Ok(())
+}
+
+/*
+ * The grants of the workbench the process is in, or None outside one. A
+ * label naming a workbench the registry no longer holds, or one revoked or
+ * paused, refuses the spawn: nothing new runs in a stopped workbench.
+ */
+fn member_grants(pid: u32) -> Result<Option<u64>, SpawnError> {
+    let Some(id) = crate::process::core::workbench_of(pid) else {
+        return Ok(None);
+    };
+    match registry::record(id) {
+        Some(r) if admits_members(&r) => Ok(Some(r.grants)),
+        _ => Err(SpawnError::WorkbenchStopped),
+    }
 }

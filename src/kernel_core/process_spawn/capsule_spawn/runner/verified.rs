@@ -29,7 +29,7 @@ pub fn spawn_verified(
     trust_anchor: &NonosTrustAnchorPolicy,
     now_ms: Option<u64>,
 ) -> Result<u32, SpawnError> {
-    spawn_verified_as(spec, trust_anchor, now_ms, None, None)
+    spawn_verified_as(spec, trust_anchor, now_ms, None, None, crate::process::stdio_route::Routes::DEFAULT)
 }
 
 // As `spawn_verified`, parented to `on_behalf_of`, a kernel-attested pid, not
@@ -40,6 +40,7 @@ pub(crate) fn spawn_verified_as(
     now_ms: Option<u64>,
     on_behalf_of: Option<AttestedParent>,
     argv: Option<alloc::vec::Vec<alloc::string::String>>,
+    stdio: crate::process::stdio_route::Routes,
 ) -> Result<u32, SpawnError> {
     crate::sys::bench::mark_named(b"capsule_spawn_start", spec.name.as_bytes());
     // No binary, certificate or manifest: an image built without this capsule.
@@ -74,6 +75,7 @@ pub(crate) fn spawn_verified_as(
         on_behalf_of,
         gate: &preflighted,
         argv,
+        stdio,
         trace: &trace,
     })
 }

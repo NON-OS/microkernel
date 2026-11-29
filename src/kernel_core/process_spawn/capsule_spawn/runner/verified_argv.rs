@@ -31,5 +31,5 @@ pub fn spawn_verified_with_argv(
     now_ms: Option<u64>,
     argv: Vec<String>,
 ) -> Result<u32, SpawnError> {
-    spawn_verified_as(spec, trust_anchor, now_ms, None, Some(argv))
+    spawn_verified_as(spec, trust_anchor, now_ms, None, Some(argv), crate::process::stdio_route::Routes::DEFAULT)
 }

@@ -18,12 +18,11 @@ use super::super::super::launch_trace::Phase;
 use super::super::super::spec::SpawnError;
 use super::params::InstallParams;
 use crate::capabilities::Capability;
-use crate::ipc::nonos_inbox;
 use crate::kernel_core::process_spawn::{
     allocate_kernel_stack, allocate_user_stack, setup_initial_user_context,
 };
 use crate::process::core::inbox_name::InboxName;
-use crate::process::core::{create_process_with_parent, ProcessState};
+use crate::process::core::{create_installing, ProcessState};
 use crate::services::registry::{adopt_endpoint, register_endpoint, required_caps};
 
 pub(crate) fn run(params: &InstallParams<'_>) -> Result<u32, SpawnError> {
@@ -39,10 +38,9 @@ pub(crate) fn run(params: &InstallParams<'_>) -> Result<u32, SpawnError> {
     if InboxName::new(params.reply_inbox).is_none() {
         return Err(SpawnError::InboxName);
     }
-    nonos_inbox::register_or_get_bootstrap_inbox(params.reply_inbox);
-    register_endpoint(params.reply_inbox, params.reply_port, 0, 0)
+    crate::services::registry::claim_reply_name(params.reply_inbox, params.reply_port)
         .map_err(|_| super::trace::collided(params.name))?;
-    let pid = match create_process_with_parent(
+    let pid = match create_installing(
         params.name,
         ProcessState::Ready,
         super::priority::for_capsule(params.name),
@@ -60,7 +58,8 @@ pub(crate) fn run(params: &InstallParams<'_>) -> Result<u32, SpawnError> {
     if named != Some(true) {
         forget_reply(params.reply_inbox);
         crate::process::exit::teardown(pid, SPAWN_FAILED, false);
-        return Err(named.map_or(SpawnError::ProcessCreation, |_| SpawnError::InboxName));
+        let refused = named.map_or(SpawnError::ProcessCreation, |_| SpawnError::InboxName);
+        return super::settle::settle(pid, Err(refused));
     }
     /*
      * From here the process exists and holds the reply inbox. A step that
@@ -69,22 +68,35 @@ pub(crate) fn run(params: &InstallParams<'_>) -> Result<u32, SpawnError> {
      * under this name collides on the slot (a Settings window that could not
      * get memory once could then never open again).
      */
-    match finish(params, pid) {
+    let outcome = match finish(params, pid) {
         Ok(()) => Ok(pid),
         Err(e) => {
+            /*
+             * A kill tears the process down under the spawn, and the step it
+             * broke then fails on its own terms (an endpoint already gone,
+             * an address space taken). Say what happened, read before this
+             * spawn's own teardown makes every process here look ended.
+             */
+            let e = if super::settle::ended(pid) { SpawnError::Killed } else { e };
             crate::process::exit::teardown(pid, SPAWN_FAILED, false);
             Err(e)
         }
-    }
+    };
+    /*
+     * The process may have been killed at any step above, and the steps
+     * after the kill published into a zombie. `settle` takes those back and
+     * only then lets finalize free the pid.
+     */
+    super::settle::settle(pid, outcome)
 }
 
 /// The exit status a spawn that failed half way is torn down with.
 const SPAWN_FAILED: i32 = -1;
 
-/* The reply endpoint and inbox registered before a pid existed. */
+/* The reply endpoint and inbox registered before a pid existed, still
+ * unowned: pid 0. */
 fn forget_reply(reply_inbox: &str) {
-    let _ = crate::services::registry::unregister_endpoint_by_name(reply_inbox);
-    let _ = nonos_inbox::unregister_inbox(reply_inbox);
+    let _ = crate::services::registry::release_reply_name(reply_inbox, 0);
 }
 
 fn finish(params: &InstallParams<'_>, pid: u32) -> Result<(), SpawnError> {

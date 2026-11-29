@@ -41,6 +41,9 @@ pub(crate) struct InstallParams<'a> {
     pub gate: &'a Preflighted,
     /// The process's arguments, set before it is queued to run (admit.rs).
     pub argv: Option<Vec<String>>,
+    /// Where its stdout goes and its stdin comes from (process::stdio_route),
+    /// set with its arguments.
+    pub stdio: crate::process::stdio_route::Routes,
     /// Phase marks for this launch; empty unless `nonos-launch-trace`.
     pub trace: &'a Trace,
 }

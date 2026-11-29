@@ -45,11 +45,13 @@ pub(in super::super) fn withholds_debug(caps: u64) -> bool {
 }
 
 /*
- * The caps a capsule runs with under this boot's profile, and with Debug
- * withheld from a holder of keys, input or a secret off the dev profile.
+ * The caps a capsule runs with under this boot's profile, with Debug
+ * withheld from a holder of keys, input or a secret off the dev profile, and
+ * the raw network bits withheld outside a lab build.
  */
 pub(in super::super) fn caps(caps: u64) -> u64 {
     let caps = super::secret_log::unlogged(caps, cfg!(feature = "nonos-dev-attest"));
+    let caps = super::lab_net::spawn_lab_mask(caps, cfg!(feature = "nonos-lab-raw-net"));
     if boot_profile().network() {
         caps
     } else {
