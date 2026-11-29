@@ -1,0 +1,7 @@
+# musl files the NONOS port removes: each made a raw Linux system call that
+# the overlay does not replace under the same name.
+src/thread/x86_64/clone.s
+src/process/x86_64/vfork.s
+# posix_spawnp is defined with posix_spawn in the overlay's
+# src/process/posix_spawn.c, over MkProcSpawn.
+src/process/posix_spawnp.c
