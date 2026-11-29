@@ -104,6 +104,9 @@ service it attacks is not running:
 The capsule boot, in order:
 
 ```
+[ATTACK-GATE] pid 40 tries cap-escape: an MMIO window without Mmio, MkMmioMap
+[KLOG ERR] [CAP-KILL] pid=40 capsule=test.attack syscall=MkMmioMap(0x504d4d4d) allowlist=manifest:0x119
+...
 [SELFTEST] attack capsule spawned
 [ATTACK-START] capsule pid 41
 [KLOG WARN] [CAP-DENY] pid=41 ipc to net.sockets needs caps 0x4, holds 0x119
@@ -117,6 +120,20 @@ The capsule boot, in order:
 The pid and the capability words are examples; the format is the kernel's. When the
 spawn gate refuses the capsule, the boot prints `[ERROR] SELFTEST attack capsule spawn
 failed` instead, and every one of its attacks fails the run as never attempted.
+
+A call outside the capsule's signed manifest is not refused with EPERM: the kernel ends
+the caller with SIGSYS and prints `[CAP-KILL]` (`src/syscall/contract/dispatch.rs`). Made
+in one run, the first such call was the capsule's last attempt, and every row after it
+went untried. So each is made by a process of its own, before the main run: the kernel
+spawns the capsule with argv `gate <n>`, one at a time, each until it has left the
+process table (its reply inbox is released by name a second time when its tables are
+freed), and at least 250 ms apart so every `[CAP-KILL]` fits the serial echo's budget of
+8 lines a second (`src/userspace/capsule_attack/gates.rs`), and the capsule prints `[ATTACK-GATE]` with
+the call it is about to make, then makes it (`userland/capsule_attack/src/gate.rs`). The
+checker (`nonos-ci/attack_suite/gates.py`) counts the gate refused only when the next
+kernel line for that pid, before the next attempt, is a `[CAP-KILL]` at that call. A kill
+at another call, or no kill and no answer of the gate's own, is an escape; a gate the
+kernel let return prints its own verdict, judged as any other.
 
 The capsule cannot report its own fault, so the checker writes that verdict from the
 kernel's lines in the capsule boot's own log (`nonos-ci/attack_suite/fault.py`). The
@@ -184,10 +201,22 @@ date and reason in `nonos-ci/attack_suite/rules.py` and in every report:
 - `kernel-replay`, since 2026-10-24. The loader's rollback floor needs a TPM counter, and
   under QEMU the floor reads Unprotected, so an older signed kernel would boot
   (`nonos-bootloader/src/boot/crypto/rollback/floor.rs`). The floor rule is proven on the
-  host instead, in `boot_proofs` (`floor_rule_tests`, `floor_seq_tests`,
-  `floor_raise_tests`).
+  host instead, in `boot_proofs` (`floor_rule_tests`, `floor_pair_tests`,
+  `floor_shadow_tests`), and the pair's sequence against swtpm in `tpm_enroll_proofs`
+  (`floor_tests`, `floor_shadow_tests`).
 - `chainload`, since 2026-10-24. The loader has no chainload path to attack: its shell
   launcher starts no image (`nonos-bootloader/src/boot/shell/launch.rs`).
+
+## Outside what a capsule can attack
+
+A capsule cannot put the TPM into dictionary-attack lockout, so the suite has no row for it.
+The kernel builds every TPM command with a fixed authorisation, and no capsule can map the
+TPM's registers (`Hardware::Tpm` in the ACPI region rule,
+`src/hardware/broker/mmio/forbidden_tpm.rs`). Another operating system on the same machine
+(adversary A3) can do it, and after `MkTpmOwner` seals the lockout authorisation it lasts
+until the TPM's recovery time passes, with attestation stopped meanwhile. A3 can already
+clear the TPM from the firmware. See
+[Rollback floor authorisation](rollback-floor-authorisation.md#owner-and-lockout-authorisations).
 
 ## How the checker is held to account
 
