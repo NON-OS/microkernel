@@ -1,0 +1,68 @@
+_ctypes: import without executable memory on NONOS
+
+ctypes' module init allocates a libffi closure and frees it, to ready
+libffi's allocator before threads race on it in the free-threaded build.
+A closure needs memory that is writable and then executable: the NONOS
+kernel refuses RW+X pages (W^X), the C library maps no file twice, and
+there is no mprotect, so the allocation always fails and `import ctypes`
+raised MemoryError. Under __NONOS__, init carries on without it, and
+making a C callback (CFUNCTYPE of a Python function) fails with
+OSError(ENOTSUP) saying why; calling into C and the rest of ctypes work.
+
+--- a/Modules/_ctypes/_ctypes.c	2026-11-26 17:52:19.543432286 +0000
+--- a/Modules/_ctypes/_ctypes.c	2026-11-26 17:52:19.543432286 +0000
++++ b/Modules/_ctypes/_ctypes.c	2026-11-26 17:52:46.317430911 +0000
+@@ -6397,10 +6397,21 @@
+     void *codeloc = NULL;
+     void *ptr = Py_ffi_closure_alloc(sizeof(void *), &codeloc);
+     if (ptr == NULL) {
++#ifdef __NONOS__
++        /* NONOS never makes memory both writable and executable (the
++         * kernel refuses RW+X pages, and no file can be mapped twice), so
++         * libffi has nowhere to put a closure: making a C callback fails
++         * (callbacks.c), and the rest of ctypes works without it. The
++         * allocation above only readies libffi's allocator for the
++         * free-threaded build, which this is not. */
++#else
+         PyErr_NoMemory();
+         return -1;
++#endif
++    }
++    else {
++        Py_ffi_closure_free(ptr);
+     }
+-    Py_ffi_closure_free(ptr);
+ 
+     _ctypes_init_fielddesc();
+ 
+--- a/Modules/_ctypes/callbacks.c	2026-11-26 17:52:19.543531710 +0000
++++ b/Modules/_ctypes/callbacks.c	2026-11-26 17:52:46.318424051 +0000
+@@ -16,6 +16,7 @@
+ #endif
+ 
+ #include <ffi.h>
++#include <errno.h>
+ #include "ctypes.h"
+ 
+ #ifdef HAVE_ALLOCA_H
+@@ -409,7 +410,20 @@
+ 
+     p->pcl_write = Py_ffi_closure_alloc(sizeof(ffi_closure), &p->pcl_exec);
+     if (p->pcl_write == NULL) {
++#ifdef __NONOS__
++        /* No memory is ever writable and executable on NONOS (see
++         * _ctypes_mod_exec): a callback has no code to run. */
++        PyObject *why = Py_BuildValue("(is)", ENOTSUP,
++                                      "NONOS keeps memory from being both "
++                                      "writable and executable: ctypes "
++                                      "cannot make a C callback");
++        if (why != NULL) {
++            PyErr_SetObject(PyExc_OSError, why);
++            Py_DECREF(why);
++        }
++#else
+         PyErr_NoMemory();
++#endif
+         goto error;
+     }
+ 

@@ -1,0 +1,39 @@
+# Answers configure cannot find by running a program, for NONOS.
+ac_cv_file__dev_ptmx=no
+ac_cv_file__dev_ptc=no
+ac_cv_buggy_getaddrinfo=no
+# No epoll: the C library has none (epoll_create is ENOSYS), so select.epoll
+# would exist and fail on first use, and selectors.DefaultSelector would
+# pick it. Without it, selectors uses poll, which the library implements.
+ac_cv_func_epoll_create=no
+ac_cv_func_epoll_create1=no
+# Named semaphores (sem_open) need a file mapped shared between processes,
+# which NONOS does not have (mmap of a file MAP_SHARED is ENODEV). Cross
+# compiling, configure assumes they work; told they do not, the
+# multiprocessing module is built without SemLock, and code needing it gets
+# the ImportError CPython gives on any such platform, which tests skip on.
+ac_cv_posix_semaphores_enabled=no
+# No fork: NONOS starts a program from its signed files and never copies a
+# running one, and the C library's fork is ENOSYS. musl declares it, so
+# configure would find it and os.fork would exist and fail; left out, code
+# and tests that check hasattr(os, "fork") take their no-fork path, as on
+# WASI and iOS. No pseudo-terminals either (forkpty, openpty).
+ac_cv_func_fork=no
+ac_cv_func_vfork=no
+ac_cv_func_fork1=no
+ac_cv_func_forkpty=no
+ac_cv_func_openpty=no
+# and not through -lutil or -lbsd either: musl's libutil.a is empty, so the
+# fallback link finds libc's own forkpty and openpty.
+ac_cv_lib_util_forkpty=no
+ac_cv_lib_bsd_forkpty=no
+ac_cv_lib_util_openpty=no
+ac_cv_lib_bsd_openpty=no
+# Modules that exist only to be loaded as shared objects; NONOS programs are
+# static, with no dynamic loader, so they cannot be built and their tests skip.
+py_cv_module__testimportmultiple=n/a
+py_cv_module__testmultiphase=n/a
+py_cv_module__testsinglephase=n/a
+py_cv_module_xxlimited=n/a
+py_cv_module_xxlimited_35=n/a
+py_cv_module__ctypes_test=n/a

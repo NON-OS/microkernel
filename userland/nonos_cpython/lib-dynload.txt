@@ -1,0 +1,4 @@
+CPython on NONOS has no extension modules to load here: NONOS has no dynamic
+loader, and every module is linked into the cpython program. This directory
+exists because CPython's getpath takes it as the sign that it found its
+exec_prefix (/usr), and warns at every start when it is missing.
