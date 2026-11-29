@@ -16,13 +16,11 @@
 
 //! HTTP to a mirror, over the network the person chose.
 
-pub(super) mod anyone;
 mod ask;
 pub(super) mod conn;
 mod conn_io;
-/* Waiting for Anyone before an install downloads, the fetcher's own rule. */
-#[path = "../../../../../capsule_model_fetch/src/get/anyone_wait.rs"]
-mod anyone_wait;
+pub(super) mod tor;
+/* Waiting for Tor before an install downloads, the fetcher's own rule. */
 #[cfg(feature = "dev-mirror")]
 pub(super) mod direct;
 pub(super) mod get;
@@ -33,5 +31,7 @@ mod reopen;
 pub(super) mod resume;
 pub(super) mod route;
 pub(super) mod stream;
+#[path = "../../../../../capsule_model_fetch/src/get/tor_wait.rs"]
+mod tor_wait;
 pub(super) use get::*;
 pub(super) use reach::*;
