@@ -49,7 +49,7 @@ pub use classify::{is_job_command, is_store_tool, Verdict};
 pub use env::JobEnv;
 pub use hang_up::hang_up;
 pub use pump::pump;
-pub use stdin_queue::{StdinQueue, EOT};
+pub use stdin_queue::StdinQueue;
 pub use submit::submit;
 pub use table::{JobProgress, JobState, JobTable};
 pub use work::JobWork;

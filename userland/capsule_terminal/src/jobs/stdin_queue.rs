@@ -16,11 +16,13 @@
 
 //! Input sent to a running program and not yet taken, as whole messages the
 //! kernel hands it one read at a time. Each typed line is its own message, and
-//! so is the lone 0x04 ending input, which merged into a line reads as a character.
+//! so is the end of input (stdin_end.rs), which merged would read as a byte.
 
 use alloc::collections::VecDeque;
 use alloc::vec::Vec;
 
+#[path = "stdin_end.rs"]
+mod stdin_end;
 #[path = "stdin_feed.rs"]
 mod stdin_feed;
 #[path = "stdin_kept.rs"]

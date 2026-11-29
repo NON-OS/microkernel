@@ -21,8 +21,8 @@ use nonos_app_skeleton::PaintBuffer;
 use super::{close_rect, DOT_X, LABEL_PX, RADIUS, TEXT_X};
 use crate::layout::Rect;
 use crate::paint::fit_text::{fit_text, width_of};
-use crate::paint::tokens::{DOT_IDLE, DOT_OK, TAB_ACTIVE, TAB_ACTIVE_EDGE, TAB_IDLE};
 use crate::paint::tokens::TAB_IDLE_EDGE;
+use crate::paint::tokens::{DOT_IDLE, DOT_OK, TAB_ACTIVE, TAB_ACTIVE_EDGE, TAB_IDLE};
 use crate::paint::tokens::{TOOLBAR_ACTIVE, TOOLBAR_LABEL};
 
 pub fn draw_pill(fb: &mut PaintBuffer, r: Rect, label: &[u8], name_len: usize, active: bool) {

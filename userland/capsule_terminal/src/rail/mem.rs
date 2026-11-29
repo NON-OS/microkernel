@@ -17,9 +17,13 @@
 use super::metrics::Proc;
 use super::value::Metric;
 
-/// The memory panel's figures. Resident use is a real sum over the live process
-/// table and the total is the kernel's physical figure from the boot memory map.
-/// NONOS has no swap subsystem, so only that figure has no source to report.
+/// The memory panel's figures. In use is what the kernel has handed out of
+/// physical memory, its total less its free, so the kernel's own memory, the
+/// screens' buffers and the files held in memory all count: on a machine
+/// whose stores live in RAM they are most of what is used, and the processes'
+/// resident pages alone read as a nearly empty machine. The total is the
+/// kernel's figure from the boot memory map. NONOS has no swap subsystem, so
+/// only that figure has no source to report.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Mem {
     pub used_kb: Metric<u64>,
@@ -35,15 +39,14 @@ impl Mem {
     };
 }
 
-/// A live process table always has a resident sum, including the degenerate
-/// zero; an empty one is a failed read rather than a machine using no memory.
-/// A zero total is a memory map the kernel could not read, never a machine with
-/// no RAM, so it stays unmeasured rather than claiming a size.
-pub fn summarize(procs: &[Proc], total_kb: u64) -> Mem {
+/// A live process table is read with its header; an empty one is a failed
+/// read rather than a machine using no memory. A zero total is a memory map
+/// the kernel could not read, never a machine with no RAM, and a free figure
+/// above the total is no reading: neither claims a size.
+pub fn summarize(procs: &[Proc], total_kb: u64, free_kb: u64) -> Mem {
     let total = if total_kb == 0 { Metric::Unknown } else { Metric::Known(total_kb) };
-    if procs.is_empty() {
+    if procs.is_empty() || total_kb == 0 || free_kb > total_kb {
         return Mem { total_kb: total, ..Mem::UNKNOWN };
     }
-    let used = procs.iter().fold(0u64, |acc, p| acc.saturating_add(p.mem_kb));
-    Mem { used_kb: Metric::Known(used), total_kb: total, ..Mem::UNKNOWN }
+    Mem { used_kb: Metric::Known(total_kb - free_kb), total_kb: total, ..Mem::UNKNOWN }
 }

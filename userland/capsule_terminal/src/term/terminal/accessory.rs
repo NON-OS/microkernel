@@ -17,6 +17,7 @@
 use nonos_app_skeleton::{EventOutcome, InputEvent, InputKind, PaintBuffer};
 
 use super::types::Terminal;
+use crate::paint::tab_bar::mode_switch::{draw_switch, switch_hit, SWITCH_W};
 use crate::paint::tab_bar::nominal_w;
 use crate::paint::toolbar::toolbar_hit;
 use crate::term::theme::profiles;
@@ -25,7 +26,8 @@ const LIGHTS_RESERVE: u32 = 128;
 
 impl Terminal {
     pub(super) fn accessory_w(&self) -> u32 {
-        let want = nominal_w(self.tabs.len());
+        // In the world only the switch shows: tabs and tools are the shell's.
+        let want = if self.world.on { SWITCH_W } else { nominal_w(self.tabs.len()) };
         match self.width.checked_sub(LIGHTS_RESERVE) {
             Some(room) => want.min(room),
             None => want,
@@ -34,7 +36,10 @@ impl Terminal {
 
     pub(super) fn paint_accessory_inner(&mut self, fb: &mut PaintBuffer) {
         self.acc_w = fb.width;
-        crate::paint::draw_tab_bar(&self.tabs, self.active, fb);
+        draw_switch(fb, self.world.on);
+        if !self.world.on {
+            crate::paint::draw_tab_bar(&self.tabs, self.active, fb);
+        }
     }
 
     pub(super) fn accessory_event(&mut self, event: InputEvent) -> EventOutcome {
@@ -42,6 +47,12 @@ impl Terminal {
             return EventOutcome::Idle;
         }
         let x = event.x as u32;
+        if let Some(world) = switch_hit(x) {
+            return self.step_to(world);
+        }
+        if self.world.on {
+            return EventOutcome::Idle;
+        }
         if let Some(f) = toolbar_hit(self.acc_w, x, event.y as u32) {
             match f {
                 0 => self.open_tab(),

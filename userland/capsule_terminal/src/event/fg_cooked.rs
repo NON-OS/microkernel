@@ -34,15 +34,10 @@ pub(super) fn cooked(state: &mut State, key: Key, m: Mods) -> EventOutcome {
             'u' => state.cooked.kill_line(&mut fx),
             'w' => state.cooked.kill_word(&mut fx),
             'd' if state.cooked.line.is_empty() => {
-                /*
-                 * A program run through the Linux personality hears a lone
-                 * 0x04 as end of input. A NONOS program has no end-of-input
-                 * on its stdin yet; saying so beats a key that silently does
-                 * nothing.
-                 */
+                // End of input, after what it has not read yet. A program
+                // whose input is already over is told nothing new.
                 if !end_input(state) {
-                    fx.echo
-                        .extend_from_slice(b"^D (end of input is not delivered to this program)\n");
+                    fx.echo.extend_from_slice(b"^D (this program's input is already over)\n");
                 }
             }
             _ => return EventOutcome::Idle,
