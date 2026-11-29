@@ -29,7 +29,7 @@ pub(super) fn header_for(count: u32, now_ms: u64) -> ProcStatHeader {
         count,
         version: PROC_STAT_VERSION,
         mem_total_kb: crate::memory::phys::allocator::phys_total_memory() / 1024,
-        load_avg_fixed: crate::fs::procfs::load_averages_fixed(),
+        load_avg_fixed: crate::process::scheduler::loadavg::load_averages_fixed(),
         idle_ticks: accounting::idle_ticks(),
         mem_free_kb: free_frames * 4,
         heap_used_kb: heap.current_usage as u64 / 1024,
