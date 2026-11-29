@@ -35,6 +35,13 @@ fn main() {
             b.flag("-Dmalloc_usable_size=malloc_size");
         }
         b.flag(format!("-I{root}/vendor"));
+        // Under cargo fuzz (which sets `--cfg fuzzing`), the C gets the
+        // sanitizer and the coverage the Rust side gets, so a bad read or
+        // write in the engine stops the run instead of passing unseen.
+        if std::env::var("CARGO_CFG_FUZZING").is_ok() {
+            b.flag("-fsanitize=address,fuzzer-no-link");
+            b.flag("-fno-omit-frame-pointer");
+        }
         for f in
             ["quickjs.c", "libregexp.c", "libunicode.c", "dtoa.c", "eval_shim.c", "dom_bindings.c"]
         {
