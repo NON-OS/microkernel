@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Nym exits that do not answer, and the one-click switch to Anyone.
+//! Nym exits that do not answer, and the one-click switch to Tor.
 
 mod offer;
 mod rule;
 
-pub use offer::{offer_anyone, switch_to_anyone};
-pub use rule::{exits_silent, offers_anyone, EXIT_SILENT};
+pub use offer::{offer_tor, switch_to_tor};
+pub use rule::{exits_silent, offers_tor, EXIT_SILENT};
