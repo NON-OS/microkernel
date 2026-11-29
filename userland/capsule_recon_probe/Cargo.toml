@@ -1,0 +1,40 @@
+[package]
+name = "nonos-recon-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+description = "Scope-checked HTTP probe for loopback labs, built as a native NONOS capsule on the std platform layer"
+
+[[bin]]
+name = "recon_probe"
+path = "src/main.rs"
+
+[[test]]
+name = "fine_a_fine"
+required-features = ["radice-di-prova"]
+
+[features]
+# Only for tests/fine_a_fine.rs: lets the trust root come from an environment variable.
+radice-di-prova = []
+# Stage markers on stderr, for a development image's serial log.
+traccia = []
+
+[dependencies]
+base64 = { version = "0.22", default-features = false, features = ["alloc"] }
+ed25519-dalek = { version = "2", default-features = false }
+serde_json = "1"
+sha2 = { version = "0.10", default-features = false }
+toml = { version = "0.8", default-features = false, features = ["parse"] }
+
+[profile.release]
+panic = "abort"
+opt-level = "z"
+lto = true
+codegen-units = 1
+debug = false
+strip = true
+
+[lints.rust]
+# NONOS is a custom target (vendor "nonos"), unknown to rustc's list.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_vendor, values("nonos"))'] }
