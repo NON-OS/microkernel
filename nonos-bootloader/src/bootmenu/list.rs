@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::entries::ENTRIES;
+use super::entries::{Pick, ENTRIES};
 use super::layout::Layout;
 use crate::display::gop::hline;
 use crate::display::ink::palette::{BORDER, CYAN, TEXT, TEXT_2, TEXT_3};
@@ -22,16 +22,16 @@ use crate::display::ink::{draw, label, label_width, marker, metrics, round_rect,
 
 /// The entries, numbered as the brand numbers its sections, on thin rules.
 /// The selected one is lit: its number in cyan, a cyan bar at its edge.
-pub(super) fn draw_list(l: &Layout, sel: usize, default: usize) {
+pub(super) fn draw_list(l: &Layout, sel: usize, default: usize, dma_consent: bool) {
     let mono = metrics(Style::Mono);
     marker(l.col_x, l.list_y - mono.line - 4 * l.u, b"START", CYAN, TEXT_2);
     for i in 0..ENTRIES.len() {
-        draw_row(l, i, i == sel, i == default);
+        draw_row(l, i, i == sel, i == default, dma_consent);
     }
     hline(l.col_x, l.list_y + l.row_h * ENTRIES.len() as u32, l.col_w, BORDER);
 }
 
-fn draw_row(l: &Layout, i: usize, selected: bool, default: bool) {
+fn draw_row(l: &Layout, i: usize, selected: bool, default: bool, dma_consent: bool) {
     let u = l.u;
     let top = l.list_y + l.row_h * i as u32;
     hline(l.col_x, top, l.col_w, BORDER);
@@ -45,8 +45,13 @@ fn draw_row(l: &Layout, i: usize, selected: bool, default: bool) {
     }
     label(l.col_x + 3 * u, ny, &num, if selected { CYAN } else { TEXT_3 });
     draw(text_x, ly, ENTRIES[i].label, Style::Label, if selected { TEXT } else { TEXT_2 });
-    if default {
-        let tag: &[u8] = b"DEFAULT";
+    let tag: &[u8] = match ENTRIES[i].action {
+        Pick::DeviceMemory if dma_consent => b"ALLOWED",
+        Pick::DeviceMemory => b"OFF",
+        _ if default => b"DEFAULT",
+        _ => b"",
+    };
+    if !tag.is_empty() {
         let tx = (l.col_x + l.col_w).saturating_sub(label_width(tag));
         label(tx, ny, tag, if selected { CYAN } else { TEXT_3 });
     }

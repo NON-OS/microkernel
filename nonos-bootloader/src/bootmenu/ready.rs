@@ -19,6 +19,7 @@
 //! policy in security/enforce (core.rs and modes/), which stays the only
 //! check: this list decides nothing, it only names what that check will.
 
+use super::entries::Pick;
 use crate::menu::{MenuAction, SecurityMode};
 use crate::security::{SecurityContext, SecurityPolicy};
 
@@ -39,7 +40,10 @@ impl Missing {
 
 /// The policy `action` runs under: the menu can raise the build floor, never
 /// lower it. None for an entry that boots nothing.
-pub(super) fn policy_of(action: MenuAction) -> Option<SecurityPolicy> {
+pub(super) fn policy_of(action: Pick) -> Option<SecurityPolicy> {
+    let Pick::Run(action) = action else {
+        return None;
+    };
     let asked = match action {
         MenuAction::Shutdown => return None,
         MenuAction::Boot(SecurityMode::Hardened) => SecurityPolicy::Hardened,

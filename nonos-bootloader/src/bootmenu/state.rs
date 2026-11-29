@@ -38,10 +38,27 @@ pub(super) struct Frame<'a> {
     pub sec: &'a SecurityContext,
     /// The kind of disk this loader was read from, read once before the menu.
     pub boot: BootDevice,
+    /// The Device memory setting as the firmware keeps it.
+    pub dma_consent: bool,
 }
 
 impl<'a> Frame<'a> {
-    pub fn new(default: usize, total_s: u32, sec: &'a SecurityContext, boot: BootDevice) -> Self {
-        Frame { sel: default, default, remaining_s: total_s, total_s, intro: true, sec, boot }
+    pub fn new(
+        default: usize,
+        total_s: u32,
+        sec: &'a SecurityContext,
+        boot: BootDevice,
+        dma_consent: bool,
+    ) -> Self {
+        Frame {
+            sel: default,
+            default,
+            remaining_s: total_s,
+            total_s,
+            intro: true,
+            sec,
+            boot,
+            dma_consent,
+        }
     }
 }

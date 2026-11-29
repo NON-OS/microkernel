@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::entries::{index_of, ENTRIES};
+use super::entries::{index_of, Pick, ENTRIES};
 use super::nav::Nav;
 use crate::menu::{MenuAction, SecurityMode};
 use crate::security::SecurityPolicy;
 
 /// Move the selection by one key. Enter returns the selected entry's action.
-pub(super) fn apply(nav: Nav, sel: &mut usize) -> Option<MenuAction> {
+pub(super) fn apply(nav: Nav, sel: &mut usize) -> Option<Pick> {
     let n = ENTRIES.len();
     match nav {
         Nav::Enter => return Some(ENTRIES[*sel].action),
