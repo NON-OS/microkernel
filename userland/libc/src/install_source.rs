@@ -30,6 +30,9 @@ pub const INSTALL_SOURCE_BOOT_MEDIA: u64 = 3;
  * and `boot_root.approval` beside the kernel on the ESP. */
 pub const INSTALL_SOURCE_BOOT_TRAILER: u64 = 5;
 pub const INSTALL_SOURCE_BOOT_ROOT_RECORD: u64 = 6;
+/* The release's approvals of the rollback floor's writes, `floor.approval`;
+ * none when the running image carried none. */
+pub const INSTALL_SOURCE_FLOOR_APPROVAL: u64 = 10;
 /* The release's approval of the kernel, `kernel.approval`; the kernel holds
  * none when the running image had none. */
 pub const INSTALL_SOURCE_KERNEL_APPROVAL: u64 = 0x100;

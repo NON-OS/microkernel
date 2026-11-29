@@ -27,8 +27,10 @@ pub mod bringup;
 pub mod broker;
 pub mod caps;
 mod capsule_load;
+mod proc_spawn;
 pub mod capsule_verify;
 mod consent;
+mod tpm_owner;
 pub mod crypto;
 pub mod data;
 pub mod debug;
@@ -82,6 +84,11 @@ pub use broker::*;
 pub use caps::{mk_cap_check, mk_cap_grant, mk_cap_revoke};
 pub use capsule_load::{mk_capsule_load, CapsuleLoadRequest};
 pub use capsule_verify::{mk_capsule_verify, CapsuleVerifyRequest, CapsuleVerifySummary};
+pub use proc_spawn::{mk_proc_spawn, ProcSpawnRequest};
+pub use tpm_owner::{
+    mk_tpm_owner_seal, mk_tpm_owner_state, TPM_FLOOR_PAIR_OURS, TPM_LOCKOUT_AUTH_SET, TPM_OWNER_AUTH_SET,
+    TPM_OWNER_CONSENT,
+};
 pub use consent::{
     mk_dev_root_confirm, mk_dev_root_local, mk_local_consent_grant, mk_local_consent_revoke,
     mk_local_restore,
@@ -112,8 +119,8 @@ pub use graphics::{nonos_display_dimensions, nonos_display_physical_mm, nonos_di
 pub use heap::exports::*;
 pub use install_source::{
     mk_install_source, mk_install_source_size, INSTALL_SOURCE_BOOT_ROOT_RECORD,
-    INSTALL_SOURCE_BOOT_TRAILER, INSTALL_SOURCE_KERNEL_APPROVAL, INSTALL_SOURCE_KERNEL_IMAGE,
-    INSTALL_SOURCE_LOADER_IMAGE,
+    INSTALL_SOURCE_BOOT_TRAILER, INSTALL_SOURCE_FLOOR_APPROVAL, INSTALL_SOURCE_KERNEL_APPROVAL,
+    INSTALL_SOURCE_KERNEL_IMAGE, INSTALL_SOURCE_LOADER_IMAGE,
 };
 pub use ipc::{
     mk_ipc_call, mk_ipc_call_timeout, mk_ipc_recv, mk_ipc_recv_from, mk_ipc_recv_from_at,
