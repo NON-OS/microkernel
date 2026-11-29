@@ -39,7 +39,7 @@ pub fn bits(id: u32) -> Option<u16> {
         let said = if e.out.is_empty() { 0 } else { POLLIN };
         said | match &e.phase {
             Phase::Asking(_) => POLLOUT,
-            Phase::Route { .. } | Phase::Anyone { .. } | Phase::Nym { .. } => 0,
+            Phase::Route { .. } | Phase::Tor { .. } | Phase::Nym { .. } => 0,
             Phase::Open(link) => link.bits(),
             Phase::Closed => POLLIN | POLLOUT | POLLRDHUP | POLLHUP,
             Phase::Failed(_) => POLLOUT | POLLERR | POLLHUP,
