@@ -17,6 +17,7 @@
 mod cow;
 mod cow_race;
 mod demand;
+mod demand_book;
 mod demand_cap;
 mod demand_refuse;
 mod handler;
