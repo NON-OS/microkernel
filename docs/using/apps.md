@@ -1,21 +1,20 @@
 # Everyday apps
 
-How to use Editor, Calculator, Processes and Snake: what each does, its keys, what it keeps and where, its limits and the messages it shows.
+How to use Editor, Calculator and Processes: what each does, its keys, what it keeps and where, its limits and the messages it shows.
 
-## The four apps
+## The three apps
 
-Each is a [capsule](../overview/glossary-boot-root-record.md#capsule) with a tile on the dock and on the Launchpad. All four are in `microkernel-desktop-offline`, the set every desktop [build profile](../overview/glossary-boot-root-record.md#build-profile) includes, so the standard, hardened, air-gapped, qemu and dev images all carry them.
+Each is a [capsule](../overview/glossary-boot-root-record.md#capsule) with a tile on the dock and on the Launchpad. All three are in `microkernel-desktop-offline`, the set every desktop [build profile](../overview/glossary-boot-root-record.md#build-profile) includes, so the standard, hardened, air-gapped, qemu and dev images all carry them.
 
 | App | Service | Required capabilities | What it keeps |
 |---|---|---|---|
 | Editor | `app.text_editor` | `0x1859` | The files you save, in memory only |
 | Calculator | `app.calculator` | `0x1819` | Nothing |
 | Processes | `app.process_manager` | `0x2001819` | Nothing |
-| Snake | `app.snake` | `0x1859` | Its ranks and awards, on disk only on a machine that keeps data |
 
-The required capabilities make up each app's [capability word](../overview/glossary-boot-root-record.md#capability-word). All four hold CoreExec, IPC, Memory, GraphicsDisplayQuery and GraphicsSurfaceCreate. Editor and Snake add FileSystem, which the [file store](../overview/glossary-dma-pool.md#file-store) requires of every caller. Processes adds ProcessControl, which lets it read every field of every row of the process table and end other processes. None of them holds Network. An image built with `capsule-serial-debug` (standard, qemu and dev, not hardened or air-gapped) also grants each app Debug, its optional capability `0x100`, so it can write log lines to the serial console.
+The required capabilities make up each app's [capability word](../overview/glossary-boot-root-record.md#capability-word). All three hold CoreExec, IPC, Memory, GraphicsDisplayQuery and GraphicsSurfaceCreate. Editor adds FileSystem, which the [file store](../overview/glossary-dma-pool.md#file-store) requires of every caller. Processes adds ProcessControl, which lets it read every field of every row of the process table and end other processes. None of them holds Network. An image built with `capsule-serial-debug` (standard, qemu and dev, not hardened or air-gapped) also grants each app Debug, its optional capability `0x100`, so it can write log lines to the serial console.
 
-First-boot setup can turn Editor and Calculator off. Processes and Snake have no switch. A click on an app that setup turned off shows a notice ending `turned off at setup`. The other dock apps are on [The desktop](desktop.md).
+First-boot setup can turn Editor and Calculator off. Processes has no switch. A click on an app that setup turned off shows a notice ending `turned off at setup`. The other dock apps are on [The desktop](desktop.md).
 
 ## Editor
 
@@ -190,77 +189,6 @@ The left of the status strip shows the worst finding of the monitor, or `NO FIND
 
 A table with no rows says why: `reading process table`, `process table unavailable: the kernel refused the read`, `No process matches the current filter or search`, or `The kernel listed no processes`. Processes reads at most 256 processes at a time, and it keeps the last 60 readings of CPU share and memory, for the whole system and for each live process. It holds no FileSystem capability, so it writes no file.
 
-## Snake
-
-Snake is a game on a 35 by 21 grid. It makes no sound. It has four modes:
-
-| Mode | Rules |
-|---|---|
-| Arcade | Three lives. The pace climbs with every bite. |
-| Classic | One life, one speed, hard walls. The edges never wrap. |
-| Time Attack | 90 seconds and one life. The pace climbs. |
-| Zen | The edges always wrap, and a move that would crash is refused, so the run never ends and never reaches the ranks. |
-
-Four difficulties set the pace: the time between two steps at the start, the shortest it gets, and how much shorter each bite makes it. Classic keeps the starting pace.
-
-| Difficulty | At the start | Fastest | Per bite |
-|---|---|---|---|
-| Easy | 200 ms | 120 ms | 3 ms |
-| Normal | 160 ms | 80 ms | 4 ms |
-| Hard | 120 ms | 60 ms | 5 ms |
-| Insane | 90 ms | 45 ms | 6 ms |
-
-The New Run panel also has three switches: `Obstacles` and `Power-ups`, on at first, and `Wrap edges`, off at first. `Wrap edges` is locked in Zen and Classic, which decide wrapping themselves. While a power-up is active the snake moves at half speed and each bite scores double.
-
-On the home screen, the `Daily challenge` card names the day's mode and difficulty, taken from the clock's day number, so all sixteen pairs come round in sixteen days. A click sets that pair on the New Run panel. The `Best run` card opens the ranks.
-
-### Snake keys
-
-| Screen | Keys |
-|---|---|
-| Home | `Enter` opens the New Run panel. |
-| New Run | `Enter` starts, `Esc` goes home. |
-| Playing | Arrows or `W`, `A`, `S`, `D` steer, and the first one starts the run. A turn straight back is ignored. `Space`, `P` or `Esc` pauses. |
-| Paused | `Space`, `P`, `Esc` or `Enter` resumes. |
-| Game over | `Enter` or `Space` plays again, `Esc` goes home. |
-| Ranks | `Enter` or `Esc` goes home. |
-
-The buttons under the board are `Pause`, `Restart` and `Home`. The pause panel offers `Resume`, `Restart`, `Settings` and `Home`. In the Safe Mode [boot profile](../overview/glossary-amnesic-boot.md#boot-profile) the kernel does not start Snake at all.
-
-### Where Snake keeps its ranks
-
-Snake keeps its ten best runs by score, and up to 64 awards, in `/games/snake/ranks.dat` and `/games/snake/awards.dat`. A game over writes both files into the file store, once, never during play. Snake then asks the store to keep them on disk only when the [policy store](../overview/glossary-peer-list.md#policy-store) field `Keep data across reboots` is on. On an [amnesic boot](../overview/glossary-amnesic-boot.md#amnesic-boot) it does not ask.
-
-```mermaid
-flowchart TD
-    over["game over"] --> write["write ranks.dat and awards.dat"]
-    write -->|"failed"| notsaved["Ranks not saved"]
-    write --> keeps{"Keep data across reboots"}
-    keeps -->|"off"| memory["Ranks kept until power off"]
-    keeps -->|"on"| persist["persist to the disk store"]
-    persist -->|"accepted"| disk["Ranks saved to disk"]
-    persist -->|"refused"| memory
-```
-
-The Ranks screen says, beside Back, what became of the last save or load:
-
-| Line | Meaning |
-|---|---|
-| `Ranks saved to disk` | Both files reached the disk. |
-| `Ranks kept until power off: this boot keeps nothing on disk` | The boot keeps no data, or the store answered `access denied`. |
-| `Ranks kept until power off:` with another reason | The store refused to keep them, for that reason. |
-| `Ranks not saved:` with a reason | The write into the file store failed. |
-| `Stored ranks not read:` with a reason | A ranks or awards file exists but did not read or decode. |
-
-A first game with no files yet says nothing. If the file store stops answering, Snake stops trying for the life of the window, and its ranks then say `Ranks not saved: the file service did not answer`.
-
-On a NONOS installed to a disk, two rules narrow this. The file store lets only the process that created a file keep it, and the disk store replaces a kept file only with one of exactly the same length. The ranks file grows by 12 bytes with each of the first ten runs. A later Snake window, and every window after a restart, finds a ranks file it did not create: the copy read back from the disk at boot belongs to no process. Read from the code, the disk therefore keeps the ranks as the first save that reached it left them, and later saves stay in memory:
-
-- A save of a different length says `Ranks kept until power off: already exists`.
-- A save of a file this window did not create says `Ranks kept until power off: this boot keeps nothing on disk`, because Snake reads every `access denied` as an amnesic boot.
-
-This has not been tested on an installed machine in this release.
-
 ## Image Viewer and Clock
 
 Image Viewer and Clock are in no image that a build profile makes: no profile turns on `nonos-capsule-image-viewer` or `nonos-capsule-clock`. Their code is in the source tree, and the `apps_proofs` proof crate tests parts of it on the build machine. The image viewer is also built into `microkernel-image-viewer-smoketest`, a test kernel with no desktop that exercises only its rotate, scale and viewport steps.
@@ -288,9 +216,6 @@ Clock has no tile anywhere, so nothing leads to it. The date and time on the men
 - Processes keys: the key table in `userland/capsule_process_manager/src/pm/ui/keys_table.rs`.
 - Ending a process: two presses, `end_selected` at `userland/capsule_process_manager/src/pm/state/kill.rs:39-58`. End Process sends `MkKill` with `SIGTERM`: `userland/capsule_process_manager/src/pm/state/types.rs:31-34`. Who may end what: `sys_kill` at `src/syscall/microkernel/kill.rs:26-62`. The kernel's answer: `kill_note` at `userland/capsule_process_manager/src/pm/state/notes.rs:69-76`. Protected processes: `CRITICAL` at `userland/capsule_process_manager/src/pm/critical.rs:21-34`.
 - What the status strip says: findings, `evaluate` in `userland/capsule_process_manager/src/pm/security/monitor.rs`. Watched services: `SERVICES` in `userland/capsule_process_manager/src/pm/security/watchlist.rs`. Empty table: `empty_table` in `userland/capsule_process_manager/src/pm/state/notes.rs`. Process limit: `MAX_PROCS` in `userland/capsule_process_manager/src/pm/state/types.rs`. Readings kept: `SAMPLES` in `userland/capsule_process_manager/src/pm/state/samples.rs`.
-- Snake: grid, `COLS` in `userland/capsule_snake/src/snake/grid.rs`. Modes: `userland/capsule_snake/src/snake/state/mode.rs`. Paces: `TABLE` at `userland/capsule_snake/src/snake/state/difficulty.rs:30-35`. Power-ups: `bite_value` and `pace` in `userland/capsule_snake/src/snake/step/pace.rs`. Daily challenge: `pick` at `userland/capsule_snake/src/snake/state/daily.rs:26-31`.
-- Snake keys: no Snake in Safe Mode, `NOT_SAFE` at `src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs:30`.
-- Where Snake keeps its ranks: file paths, `RANKS` at `userland/capsule_snake/src/snake/store/paths.rs:17-19`. A `persist` call only when `keeps_state` holds: `userland/capsule_snake/src/snake/store/save.rs:54-56`. Ranks line: `line` at `userland/capsule_snake/src/snake/state/kept.rs:97-104`. Store gate: `userland/capsule_snake/src/snake/store/gate.rs`. On an installed disk, creator only: `persistable` in `userland/capsule_vfs/src/store/fdtable/persist.rs`. Same length only: `permitted` in `userland/capsule_vfs/src/blk/store_rules.rs`. Run record: `RUN_LEN` in `userland/capsule_snake/src/snake/store/codec.rs`. Boot copy owned by no process: `stage` in `userland/capsule_vfs/src/store/fdtable/packages.rs`. Every `access denied` read as amnesic: `of_file` at `userland/capsule_snake/src/snake/state/kept.rs:54-63`.
 - Image Viewer and Clock: no profile turns them on, `Cargo.toml` and `tools/nix/config.nix`. Code: `userland/capsule_image_viewer` and `userland/capsule_clock`. No window for `app.image_viewer`: `PendingApp::named` at `src/userspace/init/instance_spawn/named.rs:23-41`. The notice: `not_opened` at `userland/capsule_desktop_shell/src/state/says.rs:46-51`. Preview fallback: `open_selected` in `userland/capsule_file_manager/src/fm/event_open.rs`. Hexdump test: `is_binary` in `userland/capsule_file_manager/src/fm/preview_is_binary.rs`. Menu bar clock: `userland/capsule_desktop_shell/src/render/topbar/status.rs`.
 
 ## See also
