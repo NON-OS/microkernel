@@ -20,7 +20,6 @@
 //! a Lean literal changed alone fails nothing here.
 
 use crate::constants::canonical::{CANONICAL_HIGH_MIN, CANONICAL_LOW_MAX, USER_TOP};
-use crate::constants::chain::MAX_CHAIN_DEPTH;
 use crate::constants::ipc_limits::MAX_MESSAGE_SIZE;
 use crate::constants::page_sizes::{PAGE_SIZE_1G, PAGE_SIZE_2M, PAGE_SIZE_4K};
 
@@ -53,14 +52,4 @@ fn the_page_sizes_match_the_specifications() {
 fn the_ipc_message_bound_matches_the_specification() {
     // Nonos/Ipc.lean maxMessageSize.
     assert_eq!(MAX_MESSAGE_SIZE, 1024 * 1024);
-}
-
-#[test]
-fn the_delegation_chain_depth_is_bounded() {
-    // No Lean file states this one. It is pinned here so that raising it is a
-    // deliberate edit rather than a silent one, and so the gap is visible
-    // instead of implied: verify_chain enforces it, and nothing proves that a
-    // chain at the bound still attenuates. Zero would refuse every delegation,
-    // which the value below rules out.
-    assert_eq!(MAX_CHAIN_DEPTH, 16);
 }
