@@ -37,4 +37,7 @@ pub struct IndexEntry {
     pub id: ObjectId,
     /// Size of the staged content, which git carries in the entry.
     pub size: u32,
+    /// 0 for a merged path; 1, 2 and 3 for the base, ours and theirs of a
+    /// path a merge left in conflict. Entries sort by path, then stage.
+    pub stage: u8,
 }
