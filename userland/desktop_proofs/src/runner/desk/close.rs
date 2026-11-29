@@ -27,6 +27,7 @@ impl Desk {
         self.drop_layer(pid);
         let _ = self.windows.remove(pid, wid);
         self.apps.retain(|a| a.pid != pid);
+        #[cfg(feature = "desktop-dock")]
         if self.shell != 0 {
             crate::taskbar::set_full_screen(&mut self.taskbar, pid, wid, false);
         }
