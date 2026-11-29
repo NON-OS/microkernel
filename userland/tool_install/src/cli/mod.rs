@@ -23,6 +23,7 @@ mod list;
 mod receipt;
 mod run;
 mod source;
+mod tpm_owner;
 mod write;
 
 pub fn run(args: &[String]) -> i32 {
