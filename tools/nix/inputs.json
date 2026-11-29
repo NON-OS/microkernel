@@ -37,6 +37,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/recon_probe.manifest.bin",
+   "nonos-data/trust/capsules/recon_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/recon_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/shield_vectors.manifest.bin",
    "nonos-data/trust/capsules/shield_vectors.nonos_id_cert.bin",
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin"
@@ -1009,6 +1012,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/recon_probe.manifest.bin",
+   "nonos-data/trust/capsules/recon_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/recon_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/shield_vectors.manifest.bin",
    "nonos-data/trust/capsules/shield_vectors.nonos_id_cert.bin",
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin"
@@ -4232,6 +4238,15 @@
   "md": [],
   "signed": []
  },
+ "userland/capsule_recon_probe": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/capsule_recon_probe"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/capsule_settings": {
   "exclude": [
    "userland/toolkit/image_tests"
@@ -5484,6 +5499,7 @@
    "userland/capsule_prove_fetch/src",
    "userland/capsule_qrgen/src",
    "userland/capsule_ramfs/src",
+   "userland/capsule_recon_probe/src",
    "userland/capsule_settings/src",
    "userland/capsule_settings_proofs/src",
    "userland/capsule_setup_wizard/src",
@@ -5500,6 +5516,7 @@
    "userland/capsule_text_editor/src",
    "userland/capsule_user_files/src",
    "userland/capsule_vfs/src",
+   "userland/capsule_vfs/testassets",
    "userland/capsule_vfs/testimages",
    "userland/capsule_video_player/assets",
    "userland/capsule_video_player/src",
@@ -5726,6 +5743,9 @@
    "nonos-data/trust/capsules/attack.manifest.bin",
    "nonos-data/trust/capsules/attack.nonos_id_cert.bin",
    "nonos-data/trust/capsules/attack.zk_trailer.bin",
+   "nonos-data/trust/capsules/recon_probe.manifest.bin",
+   "nonos-data/trust/capsules/recon_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/recon_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/shield_vectors.manifest.bin",
    "nonos-data/trust/capsules/shield_vectors.nonos_id_cert.bin",
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin"
@@ -5975,6 +5995,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/recon_probe.manifest.bin",
+   "nonos-data/trust/capsules/recon_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/recon_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/shield_vectors.manifest.bin",
    "nonos-data/trust/capsules/shield_vectors.nonos_id_cert.bin",
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin"
@@ -6320,6 +6343,7 @@
    "userland/capsule_vfs/src/server/handlers/util.rs",
    "userland/capsule_vfs/src/store/fdtable",
    "userland/capsule_vfs/src/testassets",
+   "userland/capsule_vfs/testassets",
    "userland/capsule_vfs/testimages",
    "userland/crypto_proofs",
    "userland/fs_proofs",
@@ -7247,6 +7271,7 @@
    "userland/capsule_prove_fetch/Capsule.mk",
    "userland/capsule_qrgen/Capsule.mk",
    "userland/capsule_ramfs/Capsule.mk",
+   "userland/capsule_recon_probe/Capsule.mk",
    "userland/capsule_ripgrep/Capsule.mk",
    "userland/capsule_sd/Capsule.mk",
    "userland/capsule_settings/Capsule.mk",
@@ -7299,6 +7324,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/recon_probe.manifest.bin",
+   "nonos-data/trust/capsules/recon_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/recon_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/shield_vectors.manifest.bin",
    "nonos-data/trust/capsules/shield_vectors.nonos_id_cert.bin",
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin"
@@ -9268,6 +9296,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/recon_probe.manifest.bin",
+   "nonos-data/trust/capsules/recon_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/recon_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/shield_vectors.manifest.bin",
    "nonos-data/trust/capsules/shield_vectors.nonos_id_cert.bin",
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin"
@@ -9291,6 +9322,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/recon_probe.manifest.bin",
+   "nonos-data/trust/capsules/recon_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/recon_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/shield_vectors.manifest.bin",
    "nonos-data/trust/capsules/shield_vectors.nonos_id_cert.bin",
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin"
@@ -9402,6 +9436,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/recon_probe.manifest.bin",
+   "nonos-data/trust/capsules/recon_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/recon_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/shield_vectors.manifest.bin",
    "nonos-data/trust/capsules/shield_vectors.nonos_id_cert.bin",
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin"
@@ -10130,6 +10167,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/recon_probe.manifest.bin",
+   "nonos-data/trust/capsules/recon_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/recon_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/shield_vectors.manifest.bin",
    "nonos-data/trust/capsules/shield_vectors.nonos_id_cert.bin",
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin"
@@ -10153,6 +10193,10 @@
    ".cargo",
    "userland/capsule_net_core/src/protocol/tcp.rs",
    "userland/capsule_net_core/src/server/handlers/tcp/accept.rs",
+   "userland/capsule_net_sockets/src/clients/envelope.rs",
+   "userland/capsule_net_sockets/src/clients/tcp.rs",
+   "userland/capsule_net_sockets/src/clients/tcp_send.rs",
+   "userland/capsule_net_sockets/src/clients/tcp_status.rs",
    "userland/capsule_net_sockets/src/protocol",
    "userland/capsule_net_sockets/src/server/handlers/accept.rs",
    "userland/capsule_net_sockets/src/server/handlers/connect/install_transport.rs",
@@ -10351,6 +10395,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/recon_probe.manifest.bin",
+   "nonos-data/trust/capsules/recon_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/recon_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/shield_vectors.manifest.bin",
    "nonos-data/trust/capsules/shield_vectors.nonos_id_cert.bin",
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin"
@@ -10466,6 +10513,7 @@
    "src/syscall/microkernel/debug.rs",
    "src/syscall/types/errnos/posix.rs",
    "src/userspace/capsule_linux/terminal/tier.rs",
+   "src/userspace/capsule_recon_probe",
    "src/userspace/init/app_choice/bits.rs",
    "src/userspace/tool_capsules/registry.rs",
    "userland/app_skeleton",
@@ -10479,6 +10527,7 @@
    "userland/capsule_model_fetch/src/need",
    "userland/capsule_model_fetch/src/need.rs",
    "userland/capsule_net_core/src/server/runner/cadence.rs",
+   "userland/capsule_recon_probe/Capsule.mk",
    "userland/capsule_terminal/src/command/builtin/direct_gate.rs",
    "userland/capsule_terminal/src/command/builtin/exit_check.rs",
    "userland/capsule_terminal/src/command/builtin/fs/grep_paint.rs",
@@ -10599,7 +10648,11 @@
    "userland/toolkit"
   ],
   "md": [],
-  "signed": []
+  "signed": [
+   "nonos-data/trust/capsules/recon_probe.manifest.bin",
+   "nonos-data/trust/capsules/recon_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/recon_probe.zk_trailer.bin"
+  ]
  },
  "userland/theme_proofs": {
   "exclude": [],
@@ -10658,6 +10711,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/recon_probe.manifest.bin",
+   "nonos-data/trust/capsules/recon_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/recon_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/shield_vectors.manifest.bin",
    "nonos-data/trust/capsules/shield_vectors.nonos_id_cert.bin",
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin"

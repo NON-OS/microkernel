@@ -476,6 +476,7 @@ nonos-mk-trust-policy: $(NONOS_TRUST_ANCHOR_POLICY_BIN)
 include userland/capsule_proof_io/Capsule.mk
 include userland/capsule_std_proof/Capsule.mk
 include userland/capsule_ripgrep/Capsule.mk
+include userland/capsule_recon_probe/Capsule.mk
 include userland/capsule_sd/Capsule.mk
 include userland/capsule_csview/Capsule.mk
 include userland/capsule_huniq/Capsule.mk

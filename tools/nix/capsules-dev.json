@@ -1,7 +1,15 @@
 [
  {
+  "slug": "recon-probe",
+  "dev_cargo_features": "traccia"
+ },
+ {
   "slug": "linux",
   "dev_cargo_features": "dev-mirror"
+ },
+ {
+  "slug": "vfs",
+  "dev_cargo_features": "seed-recon-lab"
  },
  {
   "slug": "payment",
