@@ -15,11 +15,22 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-//! The kernel's build stages the release policy key for `device_secret`'s
-//! `from_boot`. Here it is the all-zero key a build without one stages, which
-//! leaves `from_boot` reading no approval.
+//! The kernel's build stages the release policy key, which `device_secret`'s
+//! `from_boot` and the owner module's name check of the floor pair read.
+//! Here it is the test release key the live tests sign with, seed 7
+//! (security/tpm/live/floor_release.rs, which pins that the two agree).
+
+/// x || y of the P-256 key whose scalar is 32 bytes of 7.
+const TEST_RELEASE_KEY: &str = concat!(
+    "1e18532fd4754c02f3041d9c75ceb33b83ffd81ac7ce4fe882ccb1c98bc5896e",
+    "a46c311c4e2ff40dd96a3653e6e45445d32dfe486eced75c7a90c6a18881c0a3",
+);
 
 fn main() {
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR"));
-    std::fs::write(out.join("device_policy_p256.pub"), [0u8; 64]).expect("stage key");
+    let key: Vec<u8> = (0..128)
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&TEST_RELEASE_KEY[i..i + 2], 16).expect("hex"))
+        .collect();
+    std::fs::write(out.join("device_policy_p256.pub"), key).expect("stage key");
 }
