@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::render::layout::bottom_dock_rect;
-use crate::state::{Context, TASKBAR_WINDOW_ID};
+use crate::state::chrome::TASKBAR_WINDOW_ID;
+use crate::state::Context;
 use crate::wm_client;
 use nonos_libc::mk_idle_ms;
 
@@ -25,13 +26,16 @@ const WINDOW_KIND_POPUP: u32 = 3;
  * back at once when nothing else wants the processor, so sixteen of them
  * were spent in microseconds on a window manager that was only a frame
  * behind, and the whole desktop setup went round again. */
-const OPEN_RETRIES: u32 = nonos_app_skeleton::setup::patience::WINDOW_OPEN.attempts * 4;
-const REST_MS: u64 = nonos_app_skeleton::setup::patience::WINDOW_OPEN.rest_ms;
+pub(super) const OPEN_RETRIES: u32 = nonos_app_skeleton::setup::patience::WINDOW_OPEN.attempts * 4;
+pub(super) const REST_MS: u64 = nonos_app_skeleton::setup::patience::WINDOW_OPEN.rest_ms;
 
+/// The dock's window, then the band it keeps at the foot of the screen, which
+/// the window manager places windows clear of. Neither exists with no dock.
 pub fn open_chrome_windows(ctx: &mut Context) -> Result<(), &'static str> {
     let bottom = bottom_dock_rect(ctx.width, ctx.height);
     open_retry(ctx, TASKBAR_WINDOW_ID, bottom.x, bottom.y, bottom.width, bottom.height)
-        .map_err(|_| "wm rejected taskbar window_open")
+        .map_err(|_| "wm rejected taskbar window_open")?;
+    super::keep_band::keep_band(ctx)
 }
 
 fn open_retry(
