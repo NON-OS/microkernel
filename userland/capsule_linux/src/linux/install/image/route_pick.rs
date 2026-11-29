@@ -1,5 +1,5 @@
 //! Which route an image's chunks come over, and how many at once. The
-//! mixnet route (Anyone, as every install) is the only one a build takes
+//! mixnet route (Tor, as every install) is the only one a build takes
 //! unless it was built with `install-fast-route` AND the person turned the
 //! fast route on in /etc/nonos-install-fast-route. No release profile
 //! builds the feature: it waits for the project's sign-off (
@@ -9,7 +9,7 @@
 /// How chunks travel.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Route {
-    /// Over Anyone, through route_link, named and resolved at the exit.
+    /// Over Tor, through route_link, named and resolved at the exit.
     Mixnet,
     /// Straight to the mirror's address, off the mixnet.
     Fast,
@@ -18,7 +18,9 @@ pub enum Route {
 /// What the person set: the word `on` alone turns the fast route on;
 /// anything else, or no file, leaves it off.
 pub fn asked(setting: Option<&[u8]>) -> bool {
-    setting.is_some_and(|s| s.split(|b| b.is_ascii_whitespace()).find(|w| !w.is_empty()) == Some(b"on"))
+    setting.is_some_and(|s| {
+        s.split(|b| b.is_ascii_whitespace()).find(|w| !w.is_empty()) == Some(b"on")
+    })
 }
 
 /// The route for this install: Fast only when the build carries it, the
