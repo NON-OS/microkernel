@@ -59,6 +59,7 @@ pub(super) fn screen(state: &State, fb: &mut PaintBuffer, body: Body) {
         Screen::Disks => screens::disks::paint(state, fb, body),
         Screen::Confirm => screens::confirm::paint(state, fb, body),
         Screen::Writing | Screen::Verifying => screens::writing::paint(state, fb, body),
+        Screen::Owner => screens::owner::paint(state, fb, body),
         Screen::Done => screens::done::paint(state, fb, body),
         Screen::Failed => screens::failed::paint(state, fb, body),
     }

@@ -23,6 +23,7 @@ use nonos_app_skeleton::PaintBuffer;
 
 use crate::install::format::{bytes, hex_prefix};
 use crate::install::state::State;
+use crate::install::tpm_owner::Owned;
 use crate::install::ui::frame::Body;
 use crate::install::ui::widgets::{card, kv};
 use crate::install::ui::{text, theme};
@@ -68,4 +69,20 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, b: Body) {
         None => ("The computer boots NØNOS from its own disk from now on.", theme::MUTED),
     };
     text::line(fb, b.x, y + m.line_h, said, tone, m.body_px);
+    if let Some(owned) = state.owned {
+        let (said, tone) = owned_text(owned);
+        text::line(fb, b.x, y + 2 * m.line_h, &said, tone, m.body_px);
+    }
+}
+
+/// What became of the TPM ownership question.
+fn owned_text(owned: Owned) -> (alloc::string::String, u32) {
+    match owned {
+        Owned::Sealed => ("NØNOS owns this computer's TPM.".into(), theme::OK),
+        Owned::Declined => ("The TPM was left as it was.".into(), theme::MUTED),
+        Owned::Stopped { errno, done } => (
+            alloc::format!("The TPM was not taken over ({errno}, steps done {done:#x})."),
+            theme::WARN,
+        ),
+    }
 }

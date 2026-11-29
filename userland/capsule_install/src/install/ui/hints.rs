@@ -53,6 +53,7 @@ pub fn hints(state: &State) -> (&'static str, &'static str) {
         }
         Screen::Writing => ("", "writing the table, do not power off"),
         Screen::Verifying => ("", "do not power off"),
+        Screen::Owner => ("N leave as it is", "Y take ownership"),
         Screen::Done if active() => ("", "Enter restart now"),
         Screen::Done => ("Esc close", "Enter restart now"),
         Screen::Failed => (leave, "Enter choose another disk"),
