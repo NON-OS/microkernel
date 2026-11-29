@@ -22,7 +22,7 @@
 use super::source::code_of;
 
 #[rustfmt::skip]
-const APPS: [&str; 14] = [
+const APPS: [&str; 13] = [
     include_str!("../../../../src/userspace/capsule_about/spawn.rs"),
     include_str!("../../../../src/userspace/capsule_audio_player/spawn.rs"),
     include_str!("../../../../src/userspace/capsule_browser/spawn.rs"),
@@ -32,7 +32,6 @@ const APPS: [&str; 14] = [
     include_str!("../../../../src/userspace/capsule_process_manager/spawn.rs"),
     include_str!("../../../../src/userspace/capsule_prove/spawn.rs"),
     include_str!("../../../../src/userspace/capsule_settings/spawn.rs"),
-    include_str!("../../../../src/userspace/capsule_snake/spawn.rs"),
     include_str!("../../../../src/userspace/capsule_terminal/spawn.rs"),
     include_str!("../../../../src/userspace/capsule_text_editor/spawn.rs"),
     include_str!("../../../../src/userspace/capsule_video_player/spawn.rs"),
