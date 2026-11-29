@@ -19,8 +19,9 @@
 /// Whether vfs serves a request from `sender_pid`.
 ///
 /// The sender pid is stamped by the kernel and pid 0 is never handed to a
-/// process, so it marks the kernel-internal client, which asks FileSystem of
-/// the process it sends for before it sends (src/fs/vfs_capsule/capability.rs).
+/// process, so it marks a kernel-internal client. The kernel no longer has one:
+/// its vfs client was deleted with the in-kernel VFS, and no kernel path sends
+/// to this inbox, so no request arrives with sender pid 0.
 /// Any other sender is served only when `holds` says the kernel grants that
 /// pid FileSystem. `holds` is asked once for each such request and its answer
 /// is kept nowhere.
