@@ -69,6 +69,15 @@ pub fn verdict(name: &[u8], what: &[u8], rc: i64) {
 }
 
 /// A line that is neither: an attempt that could not be made, and why.
+/// "[ATTACK-GATE] pid N tries <name>: <what>", printed before an attempt the
+/// kernel answers by ending the caller, so the checker knows what the kill
+/// it then finds for pid N was the answer to.
+pub fn gate(pid: u64, name: &[u8], what: &[u8]) {
+    let mut l = Line { buf: [0; MAX], len: 0 };
+    l.push(b"[ATTACK-GATE] pid ").number(pid).push(b" tries ").push(name).push(b": ").push(what);
+    l.print();
+}
+
 pub fn note(text: &[u8]) {
     let _ = mk_debug(text.as_ptr(), text.len());
 }

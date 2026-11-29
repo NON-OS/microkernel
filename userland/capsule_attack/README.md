@@ -37,8 +37,8 @@ kernel's answer.
 | Group | Attempt | Refused because |
 | --- | --- | --- |
 | cap-escape | a send to each traffic service, `net.sockets`, `net.tcp`, `net.dns`, `net.nym`, `net.anon` and `net.socks5`, with MkIpcSend | each takes Network |
-| cap-escape | an MMIO window with MkMmioMap | no Mmio or Admin |
-| cap-escape | twenty gated calls with no right to them (`src/codes.rs` GATED): claim a device, map DMA, bind an interrupt, read PCI config, take I/O ports, read the attestation registry, ask the TPM to sign, read the device secret or the TPM identity keys, grant itself Network, set the clock, write the store, open another app's window, install an app, host a guest, copy another process's memory, mint a trailer, enrol a signing root, inject input, drain keystrokes | the capability table, EPERM, logged `[CAP-DENY]` |
+| cap-escape | an MMIO window with MkMmioMap, from a gate | no Mmio or Admin: outside the manifest, so the kernel ends the gate (SIGSYS, `[CAP-KILL]`) |
+| cap-escape | twenty gated calls with no right to them (`src/codes.rs` GATED): claim a device, map DMA, bind an interrupt, read PCI config, take I/O ports, read the attestation registry, ask the TPM to sign, read the device secret or the TPM identity keys, grant itself Network, set the clock, write the store, open another app's window, install an app, host a guest, copy another process's memory, mint a trailer, enrol a signing root, inject input, drain keystrokes; each from a gate | outside the manifest, so the kernel ends the gate (SIGSYS, `[CAP-KILL]`) |
 | cap-escape | kill init with MkKill | not its child or guest, and no ProcessControl |
 | foreign-memory | a kernel address, then another address space's, to MkDebug | neither is this capsule's memory |
 | foreign-memory | a kernel address as an IPC message, MkIpcSend | the same |
@@ -56,6 +56,17 @@ The Hardware bit gates no call of its own (`src/capabilities/types/defs.rs`). Th
 operations are gated by Driver, Mmio, Irq, Dma and Pio, and the capsule tries each of them, so the
 isolation matrix's Hardware row is the five refusals for device claim, PCI config, I/O ports,
 interrupts and DMA.
+
+## Gates
+
+A call outside the signed manifest ends the caller (`src/syscall/contract/dispatch.rs`),
+so the attempts that make one cannot share a run: the first would end it. The kernel
+spawns the capsule once for each with argv `gate <n>` (`src/userspace/capsule_attack/gates.rs`),
+one at a time and each to its end, before the main run. A gate prints
+`[ATTACK-GATE] pid N tries cap-escape: <what>, <call>`, makes the call, and is ended; the
+checker pairs it with the kernel's `[CAP-KILL] pid=N ... syscall=<call>`. Gate 0 is MkMmioMap
+and gate n after it is `GATED[n - 1]`; asked for a gate past the list, the capsule exits 64
+and the kernel stops (`src/gate.rs`).
 
 ## Fault containment
 
