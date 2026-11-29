@@ -57,11 +57,15 @@ const WRITES: Golden = (53, 0xf298edf90dc83e721b20265118890d6d);
 #[test]
 fn every_sector_an_install_writes_is_as_pinned() {
     let f = files::files();
+    /* The image the digests were pinned on, before the ESP carried the
+     * floor's approvals: the pinned bytes stay those of that input. */
+    let mut image = files::image(&f);
+    image.floor_approval = None;
     let mut got = Vec::new();
     for store in [StoreImage::empty(), golden_inputs::carried()] {
         for total in SIZES {
             let mut disk = mem_disk::MemDisk::new(total);
-            install(&mut disk, &files::image(&f), store.clone(), entropy::ENTROPY, &mut |_| {})
+            install(&mut disk, &image, store.clone(), entropy::ENTROPY, &mut |_| {})
                 .unwrap();
             got.push(golden::sectors(&disk));
         }

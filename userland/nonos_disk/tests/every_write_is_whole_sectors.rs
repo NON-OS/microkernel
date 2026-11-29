@@ -46,6 +46,7 @@ fn every_write_is_whole_sectors() {
         boot_trailer: &[0x11; 70_011],
         boot_root: &[0x22; 186],
         kernel_approval: None,
+        floor_approval: None,
     };
     let sectors = (8u64 << 30) / SECTOR_SIZE as u64;
     let mut sink = StrictSink { sectors, writes: Vec::new(), flushed_after: None };

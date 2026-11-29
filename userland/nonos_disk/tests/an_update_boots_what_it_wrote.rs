@@ -63,7 +63,8 @@ fn an_updated_disk_holds_the_newer_release_and_its_store() {
     assert_eq!(file("/EFI/nonos/kernel.bin"), Some(image.kernel_bin));
     assert_eq!(file("/EFI/BOOT/BOOTX64.EFI"), Some(image.boot_efi));
     assert_eq!(file("/EFI/nonos/boot.cfg"), Some(image.boot_cfg));
-    assert_eq!(v.files.len(), 7, "every file the image has, and no other");
+    assert_eq!(file("/EFI/nonos/floor.approval"), image.floor_approval, "the floor's approvals");
+    assert_eq!(v.files.len(), 8, "every file the image has, and no other");
     let on_disk = disk.read_sectors(STORE_BASE_LBA, store.bytes().len() / 512);
     assert_eq!(vfs::load(&on_disk), [("/capsules/kept.elf".to_string(), vec![0x42; 9_000])]);
     assert_eq!(read_installed(&mut disk).for_image(&image), Ready(found), "an update again");
