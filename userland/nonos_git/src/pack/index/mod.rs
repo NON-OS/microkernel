@@ -25,5 +25,5 @@ mod write;
 
 pub use build::build;
 pub use entries::entries;
-pub use read::lookup;
+pub use read::{lookup, lookup_in};
 pub use write::write_index;
