@@ -58,7 +58,7 @@ pub fn waiting(f: &Fetch, now: i64) -> bool {
 /// its network when it was asked. Waiting on the network, the line says
 /// what the network is doing and for how long the page has waited, so a
 /// cold network reads as working, not hung: "Connecting to example.org:
-/// Anyone is still building its circuit (step 5 of 5), 40 s".
+/// Tor is still building its circuit (step 5 of 5), 40 s".
 pub fn status_at(f: &Fetch, now: i64, heard: Option<Heard>) -> String {
     if !waiting(f, now) {
         return status(f);
@@ -71,8 +71,8 @@ pub fn status_at(f: &Fetch, now: i64, heard: Option<Heard>) -> String {
             proxy_name(net)
         ),
         (Some(line), _) => line,
-        (None, Some(Wait::NotYet)) => alloc::format!("waiting for the {} to connect", net.label()),
-        (None, None) => alloc::format!("through the {}", net.label()),
+        (None, Some(Wait::NotYet)) => alloc::format!("waiting for {} to connect", net.in_text()),
+        (None, None) => alloc::format!("through {}", net.in_text()),
     };
     alloc::format!("{} {}: {}, {} s", phase_label(f.phase), f.url.host, doing, secs)
 }
@@ -80,7 +80,7 @@ pub fn status_at(f: &Fetch, now: i64, heard: Option<Heard>) -> String {
 /// The service that carries `net`.
 fn proxy_name(net: Network) -> &'static str {
     match net {
-        Network::Anyone => "net.anon",
+        Network::Tor => "net.anon",
         Network::Nym | Network::Direct => "net.socks5",
     }
 }
