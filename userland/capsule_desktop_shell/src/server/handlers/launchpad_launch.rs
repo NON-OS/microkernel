@@ -2,6 +2,8 @@
 // Copyright (C) 2026 NONOS Contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+#![cfg(feature = "desktop-dock")]
+
 //! A Launchpad tile chosen: an app opened, a command-line tool handed to the
 //! Terminal, an installed app put to its consent, or a package installed;
 //! then the Launchpad closes.
@@ -37,6 +39,7 @@ pub(super) fn launch(ctx: &mut Context, t: Target) {
         Target::Installed(i) => {
             if let Some(name) = ctx.store_apps.installed_apps.get(i).cloned() {
                 ctx.pending.pending_consent = Some(name);
+                ctx.pending.consent_raised = None;
             }
         }
         Target::Package(i) => super::pkg_install::begin(ctx, i),
