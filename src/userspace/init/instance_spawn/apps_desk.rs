@@ -36,16 +36,6 @@ pub(super) fn spawn_about() -> Result<u32, SpawnError> {
     Err(SpawnError::FeatureDisabled)
 }
 
-#[cfg(feature = "nonos-capsule-snake")]
-pub(super) fn spawn_snake() -> Result<u32, SpawnError> {
-    crate::userspace::capsule_snake::spawn_snake_instance()
-}
-
-#[cfg(not(feature = "nonos-capsule-snake"))]
-pub(super) fn spawn_snake() -> Result<u32, SpawnError> {
-    Err(SpawnError::FeatureDisabled)
-}
-
 #[cfg(feature = "nonos-capsule-wallet-nonos")]
 pub(super) fn spawn_wallet_nonos() -> Result<u32, SpawnError> {
     crate::userspace::capsule_wallet_nonos::spawn_wallet_nonos_instance()
