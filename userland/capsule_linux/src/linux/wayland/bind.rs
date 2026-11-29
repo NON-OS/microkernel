@@ -46,7 +46,7 @@ pub fn bind(guest: &mut Guest, registry: u32, args: &mut Args<'_>) {
         let message = format!("invalid bind of global {name} at version {version}");
         return super::display_error::fatal(guest, registry, &message);
     }
-    if !guest.objects.bound(id, global.object, version) {
+    if !guest.objects.bound_by_client(id, global.object, version) {
         return;
     }
     match global.object {

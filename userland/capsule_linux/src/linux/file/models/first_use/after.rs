@@ -34,7 +34,7 @@ pub(in super::super) fn after(done: i64, tier: &str) {
     if -done == errno::ENOENT {
         say(format!(
             "qwen: the {tier} tier is not on this machine yet. `qwen get {tier}` fetches it \
-             over Anyone and checks it against its pin; then ask again.\n"
+             over Tor and checks it against its pin; then ask again.\n"
         )
         .as_bytes());
         return;

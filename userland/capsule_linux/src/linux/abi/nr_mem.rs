@@ -22,3 +22,6 @@ pub const MUNLOCK: u64 = 150;
 pub const MLOCKALL: u64 = 151;
 pub const MUNLOCKALL: u64 = 152;
 pub const MLOCK2: u64 = 325;
+pub const MBIND: u64 = 237;
+pub const SET_MEMPOLICY: u64 = 238;
+pub const GET_MEMPOLICY: u64 = 239;

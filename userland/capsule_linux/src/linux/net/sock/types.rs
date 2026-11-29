@@ -55,7 +55,7 @@ pub struct Sock {
     pub error: i64,
     pub opts: Opts,
     /// What carries a stream that reaches outside the family: one routed/
-    /// carries, or a net.anon stream (the Anyone network).
+    /// carries, or a net.anon stream (Tor).
     pub svc: Option<Backend>,
     /// Its stream opened after its connect returned: the next connect
     /// answers 0, once, as Linux's does (routed/connect.rs).

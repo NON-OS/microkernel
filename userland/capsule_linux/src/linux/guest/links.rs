@@ -27,7 +27,7 @@
 #[path = "links/edit.rs"]
 mod edit;
 
-use alloc::vec::Vec;
+use alloc::{collections::BTreeMap, vec::Vec};
 use core::cell::RefCell;
 
 use crate::linux::file::visible;
@@ -38,7 +38,7 @@ const MAX_HOPS: usize = 16;
 /// Shared by every process in the family through one `Rc`, so a link one of
 /// them makes is there for the others, as on Linux.
 #[derive(Default)]
-pub struct Links(pub(super) RefCell<Vec<(Vec<u8>, Vec<u8>)>>);
+pub struct Links(pub(super) RefCell<BTreeMap<Vec<u8>, Vec<u8>>>);
 
 impl Links {
     /// `path` with every link in it followed; the last component too when
@@ -64,7 +64,7 @@ impl Links {
 
     /// The target of `path` itself, when it is a link.
     pub fn target(&self, path: &[u8]) -> Option<Vec<u8>> {
-        self.0.borrow().iter().find(|(from, _)| from == path).map(|(_, to)| to.clone())
+        self.0.borrow().get(path).cloned()
     }
 
     fn first_in(&self, path: &[u8], last: bool) -> Option<(usize, Vec<u8>)> {

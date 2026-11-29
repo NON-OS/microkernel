@@ -22,11 +22,11 @@
 
 use nonos_route_link::{Proxy, Slice};
 
-use super::anyone::{try_open, Tried};
 use super::entry::{Entry, Phase};
 use super::link::Link;
 use super::nym::SLICE_MS;
 use super::outcome::{fail, Outcome};
+use super::tor::{try_open, Tried};
 use super::{nym_errno::errno_of, retry};
 use crate::linux::abi::errno::ENETUNREACH;
 
@@ -50,7 +50,7 @@ pub fn step(e: &mut Entry, now: i64, spare: Option<u32>, turn: (u32, Option<u32>
         e.stepped = now;
     }
     match &mut e.phase {
-        Phase::Anyone { port, again } if now >= *again => match try_open(*port, &e.dest) {
+        Phase::Tor { port, again } if now >= *again => match try_open(*port, &e.dest) {
             Tried::Opened(id) => Outcome::Anon { port: *port, id },
             Tried::Refused(errno, why) => fail(e, errno, why),
             Tried::NotReady(why) => {

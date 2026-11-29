@@ -22,6 +22,9 @@
 //! a Qt program whose packages bring GTK along (KeePassXC's do) would have
 //! the caches made at every launch and never read.
 
+#[path = "linked.rs"]
+mod linked;
+
 const GTK: [&[u8]; 3] = [b"libgtk-3.so", b"libgtk-4.so", b"libgdk_pixbuf-2.0.so"];
 const QT: [&[u8]; 2] = [b"libQt5Core.so", b"libQt6Core.so"];
 
@@ -29,7 +32,14 @@ fn names(program: &[u8], libs: &[&[u8]]) -> bool {
     libs.iter().any(|l| program.windows(l.len()).any(|w| w == *l))
 }
 
-/// `pixbuf` when the run's store has gdk-pixbuf's loaders.
+/// `pixbuf` when the run's store has gdk-pixbuf's loaders. The libraries are
+/// the program's needed ones when it has a dynamic section (linked.rs), and a
+/// search of its bytes otherwise.
 pub fn wanted(program: &[u8], pixbuf: bool) -> bool {
-    names(program, &GTK) || (pixbuf && !names(program, &QT))
+    let needed = linked::needed(program);
+    let links = |libs: &[&[u8]]| match &needed {
+        Some(n) => n.iter().any(|name| libs.iter().any(|l| name.starts_with(l))),
+        None => names(program, libs),
+    };
+    links(&GTK) || (pixbuf && !links(&QT))
 }

@@ -52,9 +52,9 @@ pub fn route(e: &mut Entry, now: i64, spare: Option<u32>) -> Option<Outcome> {
                 None => Outcome::Failed(ENETUNREACH),
             })
         }
-        Path::Anyone(port) => {
-            e.why.0 = Net::Anyone;
-            e.phase = Phase::Anyone { port, again: now };
+        Path::Tor(port) => {
+            e.why.0 = Net::Tor;
+            e.phase = Phase::Tor { port, again: now };
             None
         }
         Path::Nym(port) => {

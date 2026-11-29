@@ -31,11 +31,12 @@ pub(super) fn name(visible: &[u8]) -> &[u8] {
 }
 
 /// Its size and whether it is a directory: one a pack names, or one with a
-/// pack's files below it.
+/// pack's files below it; a name no pack has is known at once (names.rs).
 pub fn stat(visible: &[u8]) -> Option<(u64, bool)> {
     let n = name(visible);
     with(|packs| {
-        packs.iter().find_map(|p| match p.index.find(n) {
+        let looked = (!super::names::absent(packs, n)).then_some(packs.iter()).into_iter();
+        looked.flatten().find_map(|p| match p.index.find(n) {
             Some(e) => Some((e.data.len() as u64, e.kind == Kind::Dir)),
             None if !n.is_empty() && !p.index.under(n).is_empty() => Some((0, true)),
             None => None,
@@ -43,8 +44,7 @@ pub fn stat(visible: &[u8]) -> Option<(u64, bool)> {
     })
 }
 
-/// Its bytes, up to `max`, read whole and served only once they are its
-/// digest: a cut read is never checked, so it is never served.
+/// Its bytes, up to `max`, read whole and served only once they are its digest.
 pub fn read(visible: &[u8], max: u32) -> Option<Result<Vec<u8>, &'static str>> {
     let n = name(visible);
     with(|packs| {

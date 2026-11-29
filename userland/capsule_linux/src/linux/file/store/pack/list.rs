@@ -26,6 +26,10 @@ pub fn list(dir: &[u8]) -> Vec<Vec<u8>> {
     let n = name(dir);
     with(|packs| {
         let mut out = Vec::new();
+        /* Nothing below a name no pack has (names.rs): no pack is searched. */
+        if super::names::absent(packs, n) {
+            return out;
+        }
         for p in packs.iter() {
             let range = match n.is_empty() {
                 true => 0..p.index.len(),

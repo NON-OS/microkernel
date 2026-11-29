@@ -20,7 +20,7 @@
 //!
 //! - On Nym it is a named stream through net.socks5, by name (nym.rs),
 //!   opened and carried in slices (link.rs), and stays in this table.
-//! - On Anyone it is a stream net.anon opens (anyone.rs); once open the
+//! - On Tor it is a stream net.anon opens (anyone.rs); once open the
 //!   socket holds it as its own net.anon stream (sock/adopt.rs).
 //! - A network not ready yet is asked again each second, up to the 45 s an
 //!   install allows, and then refused (retry.rs). A destination that
@@ -32,7 +32,6 @@
 
 mod adopt;
 mod answer;
-mod anyone;
 mod apply;
 mod ask;
 mod bits;
@@ -64,6 +63,7 @@ mod socks;
 mod step;
 mod table;
 mod take;
+mod tor;
 
 pub use bits::bits;
 pub use closing::{flush as flush_closing, settle as settle_closing, wake_ms as closing_ms};

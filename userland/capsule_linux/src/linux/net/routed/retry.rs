@@ -19,11 +19,12 @@
 //! link, no circuit) is asked again a second later, until OPEN_MS from the
 //! connect, nonos_route_link's own bound, and the connect is then
 //! ENETUNREACH. A destination that refuses is never asked again here, nor
-//! a port no exit in the consensus lets out: that is ENETUNREACH at once.
+//! a port no exit in the consensus lets out, nor a directory on which no
+//! path can be drawn: those are ENETUNREACH at once.
 
 use super::super::anon_ops::{
     E_BAD_LEN, E_DIRECTORY_STALE, E_NO_CIRCUIT, E_NO_DIRECTORY, E_NO_EXIT, E_NO_LINK, E_NO_PATH,
-    E_NO_TCP, E_TABLE_FULL,
+    E_NO_TCP, E_TABLE_FULL, E_UNAVAILABLE,
 };
 use super::super::{NOT_YET_GAP_MS, OPEN_MS};
 
@@ -45,7 +46,6 @@ pub fn not_ready(status: u16) -> Option<&'static str> {
         E_NO_TCP => "net.anon has no network link yet",
         E_NO_DIRECTORY => "no relay directory has been fetched yet",
         E_DIRECTORY_STALE => "its relay directory is out of date",
-        E_NO_PATH => "no path through the relays can be chosen yet",
         E_NO_LINK => "no link to a guard relay is up yet",
         E_NO_CIRCUIT => "no circuit is built yet",
         _ => return None,
@@ -57,6 +57,8 @@ pub fn not_ready(status: u16) -> Option<&'static str> {
 pub fn refused(status: Option<u16>) -> &'static str {
     match status {
         Some(E_NO_EXIT) => "no exit in the consensus lets this port out",
+        Some(E_NO_PATH) => "no path through the relays in its directory can be drawn",
+        Some(E_UNAVAILABLE) => "Tor is unavailable",
         Some(E_TABLE_FULL) => "this program holds as many streams as net.anon gives one",
         Some(E_BAD_LEN) => "net.anon could not read the request",
         Some(_) => "net.anon refused the stream",

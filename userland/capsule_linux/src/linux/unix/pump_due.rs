@@ -17,10 +17,11 @@
 //! When the display's inbox is worth reading. Every pass of the serve loop
 //! read it, at least one IPC receive a pass, so a program's every call paid
 //! for input that had not come: a quarter of a Qt program's start. The
-//! kernel's wait says when a message came (it returns 0) and when nothing
-//! did (a timeout); the inbox is read then, and every EVERY_MS besides, so
-//! a program busy with calls still takes its input in time, and a batch
-//! that left more behind is read again within it.
+//! kernel's wait returns 0 when a message came, and the inbox is read then,
+//! and every EVERY_MS besides, so a program busy with calls still takes its
+//! input in time, and a batch that left more behind is read again within
+//! it. A timeout brings nothing: a many-threaded program's waits time out
+//! every few milliseconds, and each read the inbox for nothing.
 
 use core::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
 
@@ -29,10 +30,9 @@ pub const EVERY_MS: u64 = 8;
 static DUE: AtomicBool = AtomicBool::new(true);
 static LAST: AtomicU64 = AtomicU64::new(0);
 
-/// The wait's answer `rc`, passed on; a message or a timeout makes the
-/// inbox due.
+/// The wait's answer `rc`, passed on; a message (0) makes the inbox due.
 pub fn waited(rc: i64) -> i64 {
-    if rc <= 0 {
+    if rc == 0 {
         DUE.store(true, Relaxed);
     }
     rc

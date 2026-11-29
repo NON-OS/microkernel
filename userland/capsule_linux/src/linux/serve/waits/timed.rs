@@ -45,6 +45,7 @@ pub fn timed(guest: &mut Guest, tid: u32, nr: u64, a: [u64; 6]) -> Answer {
     let now = now_ms(CLOCK_MONOTONIC).unwrap_or(0);
     let deadline = limit.map(|ms| now.saturating_add(ms));
     let mut wait = Blocked { tid, nr, args: a, deadline, done: 0 };
+    crate::linux::net::poll_kept::begin(tid);
     let value = match attempt(guest, &mut wait) {
         Some(v) => v,
         None if deadline.is_some_and(|d| d <= now) => expire(guest, &wait),

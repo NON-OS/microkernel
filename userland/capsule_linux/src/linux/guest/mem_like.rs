@@ -45,10 +45,13 @@ impl Guest {
         let mut done = 0;
         while done < len {
             let take = (len - done).min(MAX_SPAN);
-            let Some(bytes) = self.read(from + done, take as usize) else {
+            let (Some(src), Some(dst)) = (from.checked_add(done), to.checked_add(done)) else {
                 return false;
             };
-            if self.write(to + done, &bytes) < bytes.len() as i64 {
+            let Some(bytes) = self.read(src, take as usize) else {
+                return false;
+            };
+            if self.write(dst, &bytes) < bytes.len() as i64 {
                 return false;
             }
             done += take;

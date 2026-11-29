@@ -111,7 +111,7 @@ opens and carries it.
   in 100.64.0.0/10 (`net/dns/`); a connect to that address goes as the name, unresolved, and the
   exit resolves it. A literal address goes as its dotted quad. Nothing on this machine looks a
   name up, and nothing is ever sent in the clear.
-- Anyone: a net.anon stream, opened through its handle front (`net/routed/anyone.rs`); once
+- Tor: a net.anon stream, opened through its handle front (`net/routed/anyone.rs`); once
   open the socket holds it as its own net.anon stream (`net/anon_*.rs`).
 - Nym: one of net.socks5's named streams, opened as an install's own stream is on Route::Nym,
   by `nonos_route_link`'s opening (`RouteOpening::begin_on`: a reset, the SOCKS5 greeting, a
@@ -127,7 +127,7 @@ opens and carries it.
   the serve loop until they have gone, in order and once, for 10 s at most; when the family
   ends, the capsule carries them before it exits (`net/routed/closing.rs`, `linger.rs`,
   `queue.rs`). What came back unread is dropped, and SO_LINGER of 0 s drops the queue too, as
-  Linux's reset does. On Anyone nothing is queued here: a write is told only what net.anon has
+  Linux's reset does. On Tor nothing is queued here: a write is told only what net.anon has
   already sent as RELAY_DATA, and the close's RELAY_END follows it on the same circuit.
 - Not ready yet: a default the policy store does not give (no store yet, or the restore not
   done), a network whose service has not registered, or net.anon with no directory, link or
@@ -159,8 +159,8 @@ its length. So a program that speaks SOCKS needs nothing else, for example
 Datagrams outside the family stay ENETUNREACH, binds and listens outside loopback EACCES, a
 raw internet socket EPERM (`net/policy.rs`), and any family but AF_INET and AF_UNIX, packet
 sockets among them, EAFNOSUPPORT (`net/socket.rs`). net.anon has no half-close, so shutting only
-the writing side of an Anyone stream is EOPNOTSUPP, and a stream on Nym has none at all;
-shutting both sides of an Anyone stream closes it. A connect over Anyone returns once net.anon
+the writing side of a Tor stream is EOPNOTSUPP, and a stream on Nym has none at all;
+shutting both sides of a Tor stream closes it. A connect over Tor returns once net.anon
 has sent the exit its BEGIN, so a far end that refuses is reported by the first read, as
 ECONNREFUSED. net.anon gives one
 caller at most 16 streams and this capsule is one caller for all its guests: a connect past

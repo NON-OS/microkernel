@@ -17,6 +17,8 @@
 //! Every store operation this personality makes for a guest.
 
 mod bytes;
+mod listed;
+mod missing;
 mod names;
 pub mod pack;
 mod packed;

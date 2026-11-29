@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What carries a stream that reaches outside the family: a stream this
-//! capsule carries itself (routed/), or a net.anon stream (the Anyone
+//! capsule carries itself (routed/), or a net.anon stream (the Tor
 //! network), with the bytes taken from net.anon the guest has not read yet.
 
 mod anon;

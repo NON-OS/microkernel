@@ -27,9 +27,9 @@
  */
 
 use super::fetch_exit::{
-    of_errno, ANYONE_NOT_UP, ANYONE_NO_EXIT, ANYONE_UNREACHABLE, BUSY, DONE, LOCKED,
-    MIRROR_UNREACHABLE, MISMATCH, NO_CATALOGUE, NO_MEMORY, NO_NETWORK, NO_ROOM, NO_VOLUME,
-    NYM_NO_EXIT, NYM_UNREACHABLE, REFUSED, TOO_LITTLE_MEMORY, UNKEPT, USAGE, VOLUME_FAILED,
+    of_errno, BUSY, DONE, LOCKED, MIRROR_UNREACHABLE, MISMATCH, NO_CATALOGUE, NO_MEMORY,
+    NO_NETWORK, NO_ROOM, NO_VOLUME, NYM_NO_EXIT, NYM_UNREACHABLE, REFUSED, TOO_LITTLE_MEMORY,
+    TOR_NOT_UP, TOR_NO_EXIT, TOR_UNREACHABLE, UNKEPT, USAGE, VOLUME_FAILED,
 };
 use super::why::Why;
 
@@ -109,12 +109,12 @@ pub fn fetched(status: i64) -> Result<(), Why> {
         TOO_LITTLE_MEMORY => Err(Why::MODEL_TOO_LARGE),
         /* The network runs and reached no mirror: said as unreachable, not as a cut download. */
         NYM_UNREACHABLE => Err(Why::NYM_UNREACHABLE),
-        ANYONE_UNREACHABLE => Err(Why::ANYONE_UNREACHABLE),
+        TOR_UNREACHABLE => Err(Why::TOR_UNREACHABLE),
         MIRROR_UNREACHABLE => Err(Why::MIRROR_UNREACHABLE),
         /* Exits that did not answer: not a cut download, and direct is offered. */
         NYM_NO_EXIT => Err(Why::NYM_NO_EXIT),
-        ANYONE_NO_EXIT => Err(Why::ANYONE_NO_EXIT),
-        ANYONE_NOT_UP => Err(Why::ANYONE_NOT_UP),
+        TOR_NO_EXIT => Err(Why::TOR_NO_EXIT),
+        TOR_NOT_UP => Err(Why::TOR_NOT_UP),
         /* No mirror served it, or it was stopped before it ended. */
         REFUSED => Err(Why::MODEL_FETCH),
         _ => Err(Why::MODEL_FETCH),

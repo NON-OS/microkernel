@@ -49,6 +49,10 @@ pub fn place(guest: &Guest, req: &MapReq) -> Result<Place, i64> {
             return Ok(exactly(got));
         }
     }
+    /* A span the guest gave back, before the cursor climbs (map_reuse.rs). */
+    if let Some(got) = super::map_reuse::take(guest, req.len) {
+        return Ok(exactly(got));
+    }
     let (at, span) = super::map_free::free_span(guest, req.len)?;
     Ok(Place { at, span, from_cursor: true })
 }

@@ -33,7 +33,7 @@ impl Links {
         if !room(self.0.borrow().len()) {
             return Err(errno::ENOSPC);
         }
-        self.0.borrow_mut().push((path, target));
+        self.0.borrow_mut().insert(path, target);
         Ok(())
     }
 }

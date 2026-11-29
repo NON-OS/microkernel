@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One try at a stream over the Anyone network, through net.anon's handle
+//! One try at a stream over Tor, through net.anon's handle
 //! front. The host goes as written, a name or a dotted quad: the exit
 //! resolves a name, so nothing on this machine looks one up. net.anon
 //! answers an open as soon as its BEGIN is sent, so a far end that refuses

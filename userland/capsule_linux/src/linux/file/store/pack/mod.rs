@@ -24,6 +24,7 @@
 mod closure;
 mod list;
 mod load;
+mod names;
 mod paths;
 mod put;
 mod refused;
@@ -42,3 +43,4 @@ pub use put::{put, remove};
 pub use running::run_closure;
 pub use serve::{paged, read, read_pages, stat};
 pub use shelf::Held;
+pub use table::LOADS;

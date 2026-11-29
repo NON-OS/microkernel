@@ -18,6 +18,7 @@ use super::super::mirror::parse;
 use super::super::place::all::unpack;
 use super::super::{timing, Why};
 use super::fetch::{self, Mirror};
+use super::member::{carries_program, fits};
 use super::named::{image_path, list_path};
 use super::route_pick::{asked, route, width, Route};
 use super::sched::Sched;
@@ -51,18 +52,21 @@ fn install_all(pkg: &str, pin: &[u8; 32]) -> Result<(), Why> {
         Some(raw) => raw,
         None => {
             reach(&m)?;
-            let raw = fetch::list(&m, &list_path(pin)).ok_or_else(|| refused("its chunk list did not download"))?;
+            let raw = fetch::list(&m, &list_path(pin))
+                .ok_or_else(|| refused("its chunk list did not download"))?;
             cache::keep_list(pin, &raw);
             raw
         }
     };
-    let list = ChunkList::parse(&raw, pin).map_err(|_| refused("its chunk list is not the one the market listed"))?;
+    let list = ChunkList::parse(&raw, pin)
+        .map_err(|_| refused("its chunk list is not the one the market listed"))?;
     say("provenance Verified: the chunk list is the market's pin");
     timing::packages();
     fetch_missing(&m, pin, &list)?;
     let mut get = |i: usize| cache::chunk(pin, &list, i).or_else(|| fetched(&m, pin, &list, i));
     let mut get = assemble::Chunks::new(&mut get);
-    let head = assemble::head(&list, &mut get).ok_or_else(|| refused("its head could not be read"))?;
+    let head =
+        assemble::head(&list, &mut get).ok_or_else(|| refused("its head could not be read"))?;
     let head = Head::parse(&head).map_err(|_| refused("its head is not an image"))?;
     let want = super::super::market::hold::wanted();
     if want.is_some() {
@@ -71,8 +75,10 @@ fn install_all(pkg: &str, pin: &[u8; 32]) -> Result<(), Why> {
     let (mut names, mut bound) = (Vec::new(), false);
     for member in &head.members {
         fits(member, list.chunk)?;
-        let stored = assemble::bytes(&list, &member.at, &mut get).ok_or_else(|| refused("a member could not be read"))?;
-        let tar = timing::verifying(|| open::tar(member, stored)).ok_or_else(|| refused("a member is not its digest"))?;
+        let stored = assemble::bytes(&list, &member.at, &mut get)
+            .ok_or_else(|| refused("a member could not be read"))?;
+        let tar = timing::verifying(|| open::tar(member, stored))
+            .ok_or_else(|| refused("a member is not its digest"))?;
         // The member placed under the listing's name: the one carrying the
         // program a market policy names, or with no policy the listed one.
         let chosen = match want {
@@ -116,7 +122,7 @@ fn fast_mirror() -> Option<&'static str> {
     }
 }
 
-/// The route is up: Anyone has a circuit, or the fast route needs none.
+/// The route is up: Tor has a circuit, or the fast route needs none.
 fn reach(m: &Mirror) -> Result<(), Why> {
     match m.route {
         Route::Mixnet => reachable(m.at),
@@ -170,30 +176,12 @@ fn fetch_missing(m: &Mirror, pin: &[u8; 32], list: &ChunkList) -> Result<(), Why
     }
 }
 
-/// Whether a member's tar carries the program `want` names (bound.rs).
-fn carries_program(tar: &[u8], want: &[u8; 32]) -> bool {
-    let all = super::super::tar::entries(tar);
-    let pairs: Vec<(&[u8], &[u8])> = all.iter().map(|e| (e.name.as_slice(), e.body)).collect();
-    timing::verifying(|| super::bound::carries(&pairs, want, |b| *blake3::hash(b).as_bytes()))
-}
-
-/// Whether `member` can be placed in the heap left; when not, the install
-/// ends as UNPACK_MEMORY, naming it, before any of it is read.
-fn fits(member: &nonos_app_image::Member, chunk: u32) -> Result<(), Why> {
-    let need = super::room::needs(member.raw, chunk);
-    let h = nonos_libc::heap_stats();
-    if need <= h.size.saturating_sub(h.used) as u64 {
-        return Ok(());
-    }
-    let name = String::from_utf8_lossy(member.name);
-    say(&alloc::format!("not enough memory to place {name} ({need} bytes)"));
-    Err(Why::UNPACK_MEMORY)
-}
-
 /// Chunk `i` fetched now, when it was not kept or is no longer its digest.
 fn fetched(m: &Mirror, pin: &[u8; 32], list: &ChunkList, i: usize) -> Option<Vec<u8>> {
     let r = list.range(i)?;
-    let b = (0..=AGAIN).find_map(|_| fetch::chunk(m, &image_path(pin), &r, list.total).filter(|b| list.holds(i, b)))?;
+    let b = (0..=AGAIN).find_map(|_| {
+        fetch::chunk(m, &image_path(pin), &r, list.total).filter(|b| list.holds(i, b))
+    })?;
     cache::keep_chunk(pin, i, &b);
     Some(b)
 }
@@ -204,7 +192,7 @@ fn refused(why: &str) -> Why {
     Why::PACKAGE
 }
 
-fn say(line: &str) {
+pub(super) fn say(line: &str) {
     let line = alloc::format!("[LINUX] image: {line}\n");
     let _ = mk_debug(line.as_ptr(), line.len());
 }

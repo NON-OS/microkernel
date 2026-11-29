@@ -19,7 +19,7 @@
 //! network and which anonymity networks run, by nonos_route_link's own
 //! `pick`, so a guest and every capsule holding Network cannot disagree:
 //!
-//! - Anyone: net.anon's handle front, the host by name.
+//! - Tor: net.anon's handle front, the host by name.
 //! - Nym: net.socks5, a SOCKS5 CONNECT naming the host unresolved, as an
 //!   install's own stream goes (routed/nym.rs). Never net.sockets' mixnet
 //!   socket, whose frames carry an address and so refuse every name.
@@ -32,12 +32,12 @@
 //!
 //! No failure on one network is answered by trying another.
 
-use super::{pick, Route, ANYONE_DOWN};
+use super::{pick, Route, TOR_DOWN};
 
 /// The network a stream opens on, or waits for.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Net {
-    Anyone,
+    Tor,
     Nym,
     /// The default could not be read, so no network is known.
     Unread,
@@ -47,8 +47,8 @@ pub enum Net {
 pub enum Path {
     /// net.socks5's SOCKS front, at this port: the Nym mixnet, by name.
     Nym(u32),
-    /// net.anon's handle front, at this port: the Anyone onion network.
-    Anyone(u32),
+    /// net.anon's handle front, at this port: Tor.
+    Tor(u32),
     /// Not yet, on this network, for this reason.
     Wait(Net, &'static str),
 }
@@ -64,11 +64,11 @@ pub fn path(default: Option<u8>, nym: u32, anon: u32) -> Path {
         return Path::Wait(Net::Unread, UNREAD);
     };
     match pick(Some(chosen), nym, anon) {
-        Route::Anon(port) => Path::Anyone(port),
+        Route::Anon(port) => Path::Tor(port),
         Route::Nym(port) => Path::Nym(port),
         Route::Direct if nym != 0 => Path::Nym(nym),
         Route::Direct => Path::Wait(Net::Nym, SOCKS_DOWN),
-        Route::Down(why) if why == ANYONE_DOWN => Path::Wait(Net::Anyone, why),
+        Route::Down(why) if why == TOR_DOWN => Path::Wait(Net::Tor, why),
         Route::Down(why) => Path::Wait(Net::Nym, why),
     }
 }

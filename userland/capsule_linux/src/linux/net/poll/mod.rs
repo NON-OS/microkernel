@@ -17,6 +17,6 @@
 //! What a socket is ready for, for poll, select and epoll.
 
 pub(super) mod answer;
+pub mod kept;
 pub(super) mod ready;
-pub(super) mod set;
 pub(super) mod socket;

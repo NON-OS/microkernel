@@ -20,9 +20,8 @@ use alloc::vec::Vec;
 
 use crate::linux::guest::Guest;
 
+use super::walk_core::{walk_with, Step};
 use super::link::link_at;
-use super::state::{joined, names, Walk};
-use super::step::{Step, MAX_HOPS};
 
 /*
  * The walk `follow` makes, with `check` asked about each step first; its
@@ -47,29 +46,7 @@ pub fn walk_under(
     root: &[u8],
     path: Vec<u8>,
     last: bool,
-    mut check: impl FnMut(Step) -> Result<(), i64>,
+    check: impl FnMut(Step) -> Result<(), i64>,
 ) -> Result<Vec<u8>, i64> {
-    let last = last || path.last() == Some(&b'/');
-    let done: Vec<Vec<u8>> = names(root).collect();
-    let mut w = Walk { todo: names(&path).collect(), floor: done.len(), done, hops: 0 };
-    while let Some(name) = w.todo.pop_front() {
-        if name == b".." {
-            w.up(&path);
-            check(Step::At(&joined(&w.done)))?;
-            continue;
-        }
-        w.done.push(name);
-        let at = joined(&w.done);
-        if w.todo.is_empty() && !last {
-            check(Step::At(&at))?;
-            break;
-        }
-        let Some(to) = link_at(guest, &at).filter(|_| w.hops < MAX_HOPS) else {
-            check(Step::At(&at))?;
-            continue;
-        };
-        check(Step::Link { at: &at, to: &to })?;
-        w.enter_link(&to);
-    }
-    Ok(joined(&w.done))
+    walk_with(|at| link_at(guest, at), root, path, last, check)
 }

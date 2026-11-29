@@ -38,7 +38,7 @@ pub enum Phase {
         again: i64,
     },
     /// Opening through net.anon's handle front, asked again at `again`.
-    Anyone {
+    Tor {
         port: u32,
         again: i64,
     },
@@ -58,6 +58,6 @@ pub enum Phase {
 impl Phase {
     /// Still opening, on either network or waiting for one.
     pub fn opening(&self) -> bool {
-        matches!(self, Phase::Route { .. } | Phase::Anyone { .. } | Phase::Nym { .. })
+        matches!(self, Phase::Route { .. } | Phase::Tor { .. } | Phase::Nym { .. })
     }
 }
