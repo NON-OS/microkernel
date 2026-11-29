@@ -18,12 +18,12 @@
 //! put it in a tab: run as if it had been typed and Enter pressed, through
 //! the same `on_enter` a key reaches, so it is echoed, kept in history and its
 //! output lands in that tab; or left on the prompt with the cursor at its end
-//! for the person to add arguments. With the world in front, the Terminal
-//! steps through to the console first, so what was handed is seen to run.
+//! for the person to add arguments.
 
 use nonos_libc::mk_time_millis;
 
-use super::{tabs::MAX_TABS, types::Terminal};
+use super::tabs::MAX_TABS;
+use super::types::Terminal;
 use crate::event::on_enter;
 use crate::term::handed::{self, cadence, Active, Handed, Pick};
 
@@ -54,7 +54,6 @@ impl Terminal {
                 return true;
             }
         }
-        self.whole_owed |= self.world.step_to(false);
         let state = self.cur();
         match command {
             Handed::Run(line) => {

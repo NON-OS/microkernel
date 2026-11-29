@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::tab_bar::mode_switch::SWITCH_W;
 use crate::layout::Rect;
 
 #[path = "tab_pill_draw.rs"]
@@ -36,7 +35,7 @@ const TEXT_X: u32 = 20;
 /// new-tab chip. A zero width means the tab does not fit and must not be drawn
 /// or hit-tested.
 pub fn pill_rect(i: usize, avail_w: u32) -> Rect {
-    let x = SWITCH_W + i as u32 * PILL_W;
+    let x = i as u32 * PILL_W;
     let fits = x + PILL_W + PLUS_W <= avail_w;
     Rect { x, y: 0, w: if fits { PILL_W - GAP } else { 0 }, h: PILL_H }
 }
@@ -49,6 +48,6 @@ pub fn close_rect(pill: Rect) -> Rect {
 
 /// Rect of the new-tab chip that follows `n` tabs.
 pub fn plus_rect(n: usize, avail_w: u32) -> Rect {
-    let x = (SWITCH_W + n as u32 * PILL_W).min(avail_w.saturating_sub(PLUS_W));
+    let x = (n as u32 * PILL_W).min(avail_w.saturating_sub(PLUS_W));
     Rect { x, y: 0, w: PLUS_W - GAP, h: PILL_H }
 }

@@ -16,16 +16,12 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
-#[path = "mode_switch.rs"]
-pub mod mode_switch;
-
 use super::tab_chip::draw_chip;
 use super::tab_label::{tab_label, LABEL_CAP};
 use super::tab_pill::{draw_pill, pill_rect, plus_rect, PILL_W, PLUS_W};
 use super::tokens::TOOLBAR_ACTIVE;
 use super::toolbar::{draw_toolbar, TOOLBAR_W};
 use crate::term::state::State;
-use mode_switch::SWITCH_W;
 
 /// Width of the accessory left to the tabs and the new-tab chip once the
 /// feature buttons have taken their right-aligned share.
@@ -35,7 +31,7 @@ pub fn tabs_avail(acc_w: u32) -> u32 {
 
 /// Accessory width the bar asks the frame for, before the frame clamps it.
 pub fn nominal_w(tabs: usize) -> u32 {
-    SWITCH_W + tabs as u32 * PILL_W + PLUS_W + TOOLBAR_W
+    tabs as u32 * PILL_W + PLUS_W + TOOLBAR_W
 }
 
 pub fn draw_tab_bar(tabs: &[State], active: usize, fb: &mut PaintBuffer) {

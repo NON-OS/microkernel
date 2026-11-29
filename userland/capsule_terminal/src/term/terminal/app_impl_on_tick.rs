@@ -42,15 +42,6 @@ impl Terminal {
     }
 
     fn flush_prefs(&mut self) {
-        // The world's walkthrough was finished or skipped: remember it.
-        if self.world.take_walked() {
-            (self.prefs.world, self.prefs_dirty) = (self.prefs.world | 1, true);
-        }
-        // The side the window is left on is the side it opens on.
-        let shell = u8::from(!self.world.on) << 1;
-        if self.prefs.world & 2 != shell {
-            (self.prefs.world, self.prefs_dirty) = (self.prefs.world & !2 | shell, true);
-        }
         if !self.prefs_dirty {
             self.prefs_ticks = 0;
             return;

@@ -66,7 +66,7 @@ pub mod tokens;
 mod tool_icon;
 pub mod toolbar;
 mod user_host;
-pub(crate) mod vt;
+mod vt;
 
 pub use compose::{paint_tabs, Scene};
 pub use constants::TEXT_LEFT;

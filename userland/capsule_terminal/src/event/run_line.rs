@@ -16,10 +16,10 @@
 
 use nonos_libc::mk_time_millis;
 
-use super::print_started::print_started;
 use crate::command;
 use crate::jobs;
 use crate::term::state::State;
+use super::print_started::print_started;
 
 /// Run each statement of `line`, gated by `&&` and `||`, until a foreground job or exit.
 pub(super) fn run_line(state: &mut State, line: &[u8]) -> command::Outcome {

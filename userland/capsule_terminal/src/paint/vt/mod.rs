@@ -21,7 +21,7 @@ mod block;
 mod body;
 mod box_arms;
 mod box_draw;
-pub(crate) mod cell;
+mod cell;
 mod cursor;
 mod deco;
 mod fill;
