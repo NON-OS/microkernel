@@ -19,9 +19,9 @@
 //! flight that had arrived. A mixnet holds every packet at every hop on
 //! purpose, so its budgets are larger in proportion.
 //!
-//! Anyone does not: an onion circuit relays at once, so an answer that has
+//! Tor does not: an onion circuit relays at once, so an answer that has
 //! not come in 30 s is not coming, the bound route_link holds its readers to
-//! on that network. Under the mixnet's three minutes a dead Anyone stream
+//! on that network. Under the mixnet's three minutes a dead Tor stream
 //! kept the reader looking at "Connecting" for as long.
 
 use crate::browser::net::mixnet::Network;
@@ -56,7 +56,7 @@ pub const NYM: Budget = Budget {
     reuse_ms: 48_000,
 };
 
-pub const ANYONE: Budget = Budget {
+pub const TOR: Budget = Budget {
     silent_ms: 30_000,
     total_ms: 300_000,
     connect_ms: 30_000,
@@ -69,6 +69,6 @@ pub fn budget(net: Network) -> &'static Budget {
     match net {
         Network::Direct => &DIRECT,
         Network::Nym => &NYM,
-        Network::Anyone => &ANYONE,
+        Network::Tor => &TOR,
     }
 }
