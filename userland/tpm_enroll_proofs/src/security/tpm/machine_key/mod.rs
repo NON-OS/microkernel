@@ -33,6 +33,8 @@ pub mod hmac;
 pub mod pcrs;
 #[path = "../../../../../../src/security/tpm/machine_key/policy.rs"]
 pub mod policy;
+#[path = "../../../../../../src/security/tpm/machine_key/primary.rs"]
+pub mod primary;
 #[path = "../../../../../../src/security/tpm/machine_key/run.rs"]
 pub mod run;
 #[path = "../../../../../../src/security/tpm/machine_key/session.rs"]
