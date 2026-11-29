@@ -15,8 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod allocator;
+mod classes;
 mod grow;
 mod init;
+mod size_class;
 mod span;
 mod stats;
 mod zero_on_free;
@@ -27,8 +29,8 @@ pub use stats::{reset_peak, stats, Stats};
 
 /// What the crate's root names the heap's calls by.
 pub mod exports {
-    pub use super::init::INITIAL_HEAP_SIZE as HEAP_SIZE;
     pub use super::grow::grow as heap_grow;
+    pub use super::init::INITIAL_HEAP_SIZE as HEAP_SIZE;
     pub use super::init::{init as heap_init, init_sized as heap_init_sized, HeapError};
     pub use super::stats::{
         reset_peak as heap_reset_peak, stats as heap_stats, Stats as HeapStats,

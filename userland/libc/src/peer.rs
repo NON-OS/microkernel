@@ -26,9 +26,10 @@ use crate::syscall::{
 /// Pages of a guest may be written, and may be executed.
 pub const PEER_PROT_WRITE: u64 = 1 << 0;
 pub const PEER_PROT_EXEC: u64 = 1 << 1;
-/// Pages the guest may not touch at all, their bytes kept for a later
-/// protection that opens them: PROT_NONE.
+/// PROT_NONE: no guest access, the bytes kept for a protection that opens them.
 pub const PEER_PROT_NONE: u64 = 1 << 2;
+/// Each page backed when first touched; a kernel without it backs at once.
+pub const PEER_PROT_LAZY: u64 = 1 << 3;
 
 /// Back a span of a guest's address space with fresh zeroed frames.
 pub fn mk_peer_map(pid: u32, addr: u64, len: u64, prot: u64) -> i64 {
@@ -40,8 +41,7 @@ pub fn mk_peer_protect(pid: u32, addr: u64, len: u64, prot: u64) -> i64 {
     call_raw(N_MK_PEER_PROTECT, [pid as u64, addr, len, prot, 0, 0])
 }
 
-/// Take a span back from a guest. What exec needs, so a replacing
-/// image cannot see the pages of the one it replaced.
+/// Take a span back from a guest, so a replacing image sees none of it.
 pub fn mk_peer_unmap(pid: u32, addr: u64, len: u64) -> i64 {
     call_raw(N_MK_PEER_UNMAP, [pid as u64, addr, len, 0, 0, 0])
 }
