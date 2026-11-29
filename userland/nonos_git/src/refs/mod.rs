@@ -20,12 +20,18 @@ mod head;
 mod name;
 mod read_head;
 mod resolve_head;
+mod resolve_rev;
 mod set_head_branch;
+mod tips;
 mod update_ref;
+mod update_remote_ref;
 
 pub use head::Head;
 pub use name::is_valid_ref_name;
 pub use read_head::read_head;
 pub use resolve_head::resolve_head;
+pub use resolve_rev::resolve_rev;
 pub use set_head_branch::set_head_branch;
+pub use tips::ref_tips;
 pub use update_ref::update_ref;
+pub use update_remote_ref::update_remote_ref;
