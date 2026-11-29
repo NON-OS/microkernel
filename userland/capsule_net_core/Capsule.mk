@@ -20,5 +20,9 @@ CAPSULE_REQUIRED_CAPS    := 0x0047d
 # kernel mirror folds it in through serial_debug_cap().
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_core
+# Lets a connect off the Direct route still reach the host's own dev-mirror
+# relay at 10.0.2.2:8080 (capsule_linux's own install/mirror.rs carries the
+# matching feature; docs/build/dev-mirror.md), never set in a release build.
+CAPSULE_DEV_CARGO_FEATURES := dev-mirror
 
 include nonos-mk/capsule.mk

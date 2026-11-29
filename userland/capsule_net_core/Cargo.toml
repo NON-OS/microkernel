@@ -9,6 +9,13 @@ license = "AGPL-3.0"
 name = "net_core"
 path = "src/main.rs"
 
+[features]
+# A development image's dev-mirror relay (docs/build/dev-mirror.md): the one
+# destination net.tcp answers a connect for off the Direct route, since it is
+# the host's own loopback (capsule_linux carries the matching feature for the
+# address itself). No release build carries it.
+dev-mirror = []
+
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_policy_client = { path = "../policy_client" }

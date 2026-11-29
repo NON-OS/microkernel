@@ -4,6 +4,10 @@
   "dev_cargo_features": "dev-mirror"
  },
  {
+  "slug": "net-core",
+  "dev_cargo_features": "dev-mirror"
+ },
+ {
   "slug": "payment",
   "dev_cargo_features": "devnet"
  },
