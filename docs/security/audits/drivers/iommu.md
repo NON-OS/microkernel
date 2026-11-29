@@ -18,7 +18,7 @@ VT-d bring-up, capsule domains and invalidation in ring 0; the AMD-Vi backend is
 - **medium** `acpi/tables/sdt/header.rs:45`: the DMAR/IVRS checksum reads header.length bytes with no bound, and DRHD register bases are not validated. -> K11
 - **medium** `acpi/parser/other/dmar.rs:83`: the DMAR flags, HAW, RMRR, ATSR, SATC and the DRHD register-size field are ignored. -> K11 (RMRR K2, opt-in flag K1)
 - **medium** `iommu/unit/fault/drain.rs:51`: faults are only logged, at most 8 lines a poll; a faulting device is never blocked, FECTL is unused, and the AMD event log stops for good after one overflow. -> none
-- **medium** `src/hardware/broker/confine/attach.rs:90`: no ACS or isolation-group check before confining, so peer-to-peer writes reach other devices' BARs. -> K11
+- **medium** `src/hardware/broker/confine/attach.rs:56`: no ACS or isolation-group check before confining, so peer-to-peer writes reach other devices' BARs. -> K11. Since the audit, `attach_as` calls `admit` here before confining, which takes the device's isolation group from the ACS walk and refuses a device it cannot place (`src/hardware/broker/confine/gates.rs:30-42`).
 - **medium** `src/drivers/pci/vmd/registry.rs:56`: PCIe-to-PCI bridge requester-id aliases are not handled, so such a device keeps translating through the identity domain. -> K11
 - **medium** `iommu/domain/destroy_domain.rs:46`: destroyed domains leak all their page-table frames; a capsule restart loop exhausts them. -> none
 - **medium** `iommu/amd_vi/control.rs:59`: AMD-Vi never sets Control.Coherent or flushes table writes, and never checks EFR.HATS before using Mode 4. -> none (near K4)

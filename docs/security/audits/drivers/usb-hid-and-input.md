@@ -18,7 +18,7 @@ IPC-only USB HID class driver above driver.xhci0: boot keyboards and mice, hubs,
 - **medium** `orchestrator/binding.rs:24`: no keyboard LED output reports, so Caps Lock state is invisible at a password prompt. -> wave 4
 - **medium** `server/pump_once.rs:25`: every endpoint is polled over IPC about 1000 times a second, and there is no suspend. -> wave 4
 - InputSource also lets this capsule drain every keystroke: see kernel-grants-and-ipc.md, authority_broker.rs:72 (high, was medium, K8).
-- low: `orchestrator/poll/drain_endpoint.rs:32` drain loop has no per-pass cap; `xhci/call.rs:53` xHCI replies not matched to their request; `src/userspace/capsule_driver_usb_hid/client/probe.rs:63` kernel mirror client out of sync; `userland/capsule_driver_usb_hid/README.md:244` README contradicts the code; `descriptors/parse.rs:24` file over 75 lines.
+- low: `orchestrator/poll/drain_endpoint.rs:32` drain loop has no per-pass cap; `xhci/call.rs:53` xHCI replies not matched to their request; kernel mirror client out of sync, since resolved: its probe call is gone, and it now sends only `OP_HEALTHCHECK` and `OP_GET_STATE`, whose codes match the driver's (`src/userspace/capsule_driver_usb_hid/protocol/ops.rs:17-22`); `userland/capsule_driver_usb_hid/README.md:244` README contradicts the code; `descriptors/parse.rs:24` file over 75 lines.
 
 ## capsule_driver_i2c_hid: partial
 

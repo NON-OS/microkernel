@@ -27,15 +27,15 @@ virtio-gpu 2D scanout for the compositor (one shared primary surface), polled. P
 - **medium** `userland/virtio_gpu_proofs/src/tests/modern_tests.rs:47`: the proofs pin the ACCESS_PLATFORM-optional behaviour and do not cover handlers, setup or late completions. -> K5, D7 (invert it)
 - low: `setup/probe_3d/run.rs:67` 3D probe grant never returned; `device/cmd/submit_3d.rs:31` 3D is a boot self-test whose stated limits do not match the queue; `device/virtqueue/desc.rs:23` 25 unsafe uses, 2 SAFETY comments; `setup/sequence.rs:26` five files over 75 lines.
 
-## capsule_driver_bga: skeleton
+## capsule_driver_bga: in the image, serves the display wire
 
-Parked Bochs Graphics Adapter source: no Capsule.mk, no image, serves nothing. Paths under userland/capsule_driver_bga/src/ unless they start with userland/.
+Bochs Graphics Adapter driver. When audited it was parked source with no Capsule.mk that served nothing; it now has a Capsule.mk (`userland/capsule_driver_bga/Capsule.mk:13`, `nonos-capsule-driver-bga`), `microkernel-full-gui` builds it in (`Cargo.toml:1178`), and it announces `driver.bga0` and serves the display wire (`main.rs:59`, `announce.rs:21`). The findings below are as audited against the parked source; `main.rs:33`, the sleep after the mode set, no longer holds. Paths under userland/capsule_driver_bga/src/ unless they start with userland/.
 
 - **low**, was high (at worst the capsule faults; no effect outside it, and nothing ships it) `setup/sequence.rs:41`: the framebuffer clear writes 3 MiB without checking the mapped BAR0 length. -> D8
 - **low**, was high (the documented parked state) `main.rs:33`: once the mode is set it only sleeps holding the claim, with no IPC and no surface. -> wave 4 (named there)
 - **medium** `dispi/set_mode.rs:30`: the DISPI mode is written blind: no ID handshake, no read-back, no video-memory check. -> wave 4
 - **medium** `setup/pci.rs:22`: Bus Master is enabled for a device that never does DMA, and Memory Space is not. -> wave 4 (K6 refuses Bus Master without Dma)
-- low: `userland/bga_proofs/src/clear_tests.rs:56` the clear is tested against its own span, not the mapping.
+- low: the clear was tested against its own span, not the mapping. That test is gone, and `a_mapping_one_pixel_short_of_the_mode_is_refused` now checks that the clear stops at the end of the mapping (`userland/bga_proofs/src/tests/bring_up/setup_bound_tests.rs:30-31`).
 
 ## capsule_driver_rtsx: partial, not in the image
 
