@@ -26,7 +26,11 @@ use super::residuals::{residuals, Nz};
 
 /// Read and reconstruct every macroblock in raster order, each row's
 /// tokens from its partition, and return the loop-filter strength each
-/// one takes (inner edges filter when it carried coefficients).
+/// one takes (inner edges filter when it carried coefficients). None once
+/// either reader has run past its data, as libwebp refuses the frame
+/// ("premature end of file"): reading on would rebuild the rest of the
+/// frame from zeros, so a few hundred bytes could stand for a frame of
+/// millions of pixels.
 pub(super) fn macroblocks(
     hdr: &Header<'_>,
     br: &mut Bools<'_>,
@@ -65,6 +69,9 @@ pub(super) fn macroblocks(
                     &mut c,
                 )
             };
+            if br.eof || token.eof {
+                return None;
+            }
             reconstruct(f, (mbx, mby), &mb, &c);
             let st = hdr.strength[mb.seg][mb.i4x4 as usize];
             strengths.push(Strength { inner: st.inner || coded, ..st });
