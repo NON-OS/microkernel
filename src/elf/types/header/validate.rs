@@ -16,7 +16,7 @@
 
 use super::state::ElfHeader;
 use crate::elf::types::{
-    constants::{class, data, elf_type, ident, machine, ELF_MAGIC},
+    constants::{class, data, elf_type, ident, ELF_MAGIC},
     ProgramHeader, SectionHeader,
 };
 
@@ -38,9 +38,6 @@ impl ElfHeader {
     }
     pub fn is_pie(&self) -> bool {
         self.e_type == elf_type::ET_DYN
-    }
-    pub fn is_x86_64(&self) -> bool {
-        self.e_machine == machine::EM_X86_64
     }
     pub fn has_native_header_size(&self) -> bool {
         usize::from(self.e_ehsize) == Self::SIZE

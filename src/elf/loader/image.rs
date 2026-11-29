@@ -14,10 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-mod dynamic;
-mod image;
 mod segment;
 
-pub use dynamic::DynamicInfo;
-pub use image::ElfImage;
 pub use segment::LoadedSegment;

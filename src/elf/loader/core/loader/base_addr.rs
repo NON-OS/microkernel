@@ -27,11 +27,3 @@ pub(super) fn load_base(header: &ElfHeader, aslr: &mut AslrManager) -> Result<Vi
         aslr.randomize_base(DEFAULT_PIE_BASE).ok_or(ElfError::Other("no entropy for ASLR"))?;
     Ok(VirtAddr::new(base))
 }
-
-pub(super) fn entry_point(header: &ElfHeader, base_addr: VirtAddr) -> VirtAddr {
-    if header.is_pie() {
-        base_addr + header.e_entry
-    } else {
-        VirtAddr::new(header.e_entry)
-    }
-}

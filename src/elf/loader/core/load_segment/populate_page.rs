@@ -14,17 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::ptr;
-
 use crate::elf::errors::ElfError;
 use crate::memory::addr::VirtAddr;
+use crate::memory::asid_store::fill_frame;
 use crate::memory::frame_alloc;
-use crate::memory::layout::DIRECTMAP_BASE;
 use crate::memory::paging::manager::map_page_in_asid;
 use crate::memory::paging::types::PagePermissions;
 
 const PAGE: usize = 4096;
 
+/// Back `page_va` in `target_asid` with a fresh frame holding `src` at
+/// `dst_off` and zeros elsewhere. The frame is filled before it is mapped,
+/// through `fill_frame`, which refuses bytes that would leave it; the
+/// caller's clamp to the page is no longer the only bound on the copy.
 pub(super) fn populate_page(
     target_asid: u32,
     page_va: VirtAddr,
@@ -35,21 +37,13 @@ pub(super) fn populate_page(
     if dst_off >= PAGE {
         return Err(ElfError::MemoryAllocationFailed);
     }
+    let len = src.len().min(PAGE - dst_off);
     let frame = frame_alloc::allocate_frame().ok_or(ElfError::MemoryAllocationFailed)?;
-    if map_page_in_asid(target_asid, page_va, frame, perms).is_err() {
+    if fill_frame(frame, dst_off, &src[..len]).is_err()
+        || map_page_in_asid(target_asid, page_va, frame, perms).is_err()
+    {
         frame_alloc::deallocate_frame(frame).map_err(|_| ElfError::MemoryAllocationFailed)?;
         return Err(ElfError::MemoryAllocationFailed);
-    }
-
-    let dst = (DIRECTMAP_BASE + frame.as_u64()) as *mut u8;
-
-    unsafe {
-        ptr::write_bytes(dst, 0, PAGE);
-        if !src.is_empty() {
-            let space = PAGE - dst_off;
-            let len = if src.len() < space { src.len() } else { space };
-            ptr::copy_nonoverlapping(src.as_ptr(), dst.add(dst_off), len);
-        }
     }
     Ok(())
 }

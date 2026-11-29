@@ -13,7 +13,6 @@
 
 use super::{base_addr, state::ElfLoader};
 use crate::elf::errors::ElfError;
-use crate::elf::types::{phdr_type, ProgramHeader};
 use crate::memory::addr::VirtAddr;
 
 impl ElfLoader {
@@ -27,11 +26,9 @@ impl ElfLoader {
         let (_, _, ph_count) =
             super::super::parse_header::program_header_bounds(elf_data, &header)?;
         let base_addr = base_addr::load_base(&header, &mut self.aslr_manager)?;
-        for index in 0..ph_count {
-            let header_at =
-                super::super::parse_header::parse_program_header_at(elf_data, &header, index)?;
-            map_load_segment(elf_data, &header_at, base_addr, target_asid)?;
-        }
+        // Checked before anything is mapped, so a refused image costs nothing.
+        let entry = super::super::entry::entry_point(elf_data, &header, ph_count, base_addr)?;
+        super::super::map_image::map_image(elf_data, &header, ph_count, base_addr, target_asid)?;
         super::super::relocate::apply_relative_relocations(
             elf_data,
             &header,
@@ -39,19 +36,10 @@ impl ElfLoader {
             base_addr,
             target_asid,
         )?;
+        // Relocation runs while the RELRO pages are still writable: the store
+        // asks for a writable leaf (asid_store), so enforcing RELRO first
+        // would refuse every relocation that lands in it.
         super::super::relro::enforce_relro(elf_data, &header, ph_count, base_addr, target_asid)?;
-        Ok(base_addr::entry_point(&header, base_addr))
+        Ok(entry)
     }
-}
-
-fn map_load_segment(
-    elf_data: &[u8],
-    header: &ProgramHeader,
-    base_addr: VirtAddr,
-    target_asid: u32,
-) -> Result<(), ElfError> {
-    if header.p_type == phdr_type::PT_LOAD {
-        super::super::load_segment::load_segment(elf_data, header, base_addr, target_asid)?;
-    }
-    Ok(())
 }
