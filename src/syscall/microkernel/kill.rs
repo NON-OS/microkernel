@@ -34,7 +34,8 @@ pub fn sys_kill(pid: u64, sig: u64) -> i64 {
     // Baseline: a process may kill its own children. Beyond that, killing an
     // unrelated pid needs the ProcessControl capability, held only by the
     // process manager, so a compromised app cannot terminate other capsules.
-    let is_parent = caller != 0 && get_parent_pid(target) == Some(caller);
+    let process = crate::process::current_process_id().unwrap_or(0);
+    let is_parent = process != 0 && get_parent_pid(target) == Some(process);
     /*
      * A foreign supervisor ends the guests it hosts. A guest thread's parent
      * is its group leader, not the supervisor, so without this a guest's

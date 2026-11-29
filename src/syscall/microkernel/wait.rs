@@ -25,14 +25,17 @@ pub fn sys_wait(pid: u64, timeout_ms: u64) -> i64 {
     if caller == 0 {
         return ERRNO_CHILD;
     }
+    // The parent is the caller's process; the thread asking is the one that
+    // sleeps between looks.
+    let process = crate::process::current_process_id().unwrap_or(caller);
     let Some(pid) = u32_arg(pid) else {
         return ERRNO_INVAL;
     };
     match get_parent_pid(pid) {
-        Some(parent) if parent == caller => {}
+        Some(parent) if parent == process => {}
         Some(_) => return ERRNO_CHILD,
         None => {
-            return match crate::process::exit::reap_exit_status_for(pid, caller) {
+            return match crate::process::exit::reap_exit_status_for(pid, process) {
                 Some(code) => code as i64,
                 None => ERRNO_CHILD,
             };

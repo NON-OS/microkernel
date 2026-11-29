@@ -39,9 +39,13 @@ use crate::syscall::microkernel::enrol_local_root::sys_dev_root_local;
 use crate::syscall::microkernel::errnos::ERRNO_INVAL;
 use crate::syscall::microkernel::futex::{sys_futex_wait, sys_futex_wake};
 use crate::syscall::microkernel::install_source::sys_install_source;
+use crate::syscall::microkernel::job::sys_job;
 use crate::syscall::microkernel::kill::sys_kill;
 use crate::syscall::microkernel::linux_run_net::sys_linux_run_net;
 use crate::syscall::microkernel::local_consent::{sys_local_consent, sys_local_restore};
+use crate::syscall::microkernel::tpm_owner::sys_tpm_owner;
+use crate::syscall::microkernel::workbench_consent::sys_workbench_consent;
+use crate::syscall::microkernel::workbench_of::sys_workbench_of;
 use crate::syscall::microkernel::boot_census::sys_boot_census;
 use crate::syscall::microkernel::log_tail::sys_log_tail;
 use crate::syscall::microkernel::memory::{sys_mmap, sys_munmap};
@@ -59,6 +63,7 @@ use crate::syscall::microkernel::stdout_write::sys_stdout_write;
 use crate::syscall::microkernel::time::{
     sys_clock_page, sys_time_adjust, sys_time_millis, sys_time_monotonic, sys_time_rtc,
 };
+use crate::syscall::microkernel::proc_spawn::sys_proc_spawn;
 use crate::syscall::microkernel::tool_run::sys_tool_run;
 use crate::syscall::microkernel::tty::{sys_tty_query, sys_tty_set};
 use crate::syscall::microkernel::wait::sys_wait;
@@ -71,10 +76,12 @@ pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
         SYS_MUNMAP => sys_munmap(a.a0, a.a1 as usize),
         SYS_CAPSULE_LOAD => sys_capsule_load(a.a0),
         SYS_CAPSULE_VERIFY => sys_capsule_verify(a.a0, a.a1),
+        SYS_PROC_SPAWN => sys_proc_spawn(a.a0),
         SYS_EXIT => sys_exit(a.a0 as i32),
         SYS_PID_ALIVE => u32_arg(a.a0).map_or(ERRNO_INVAL, sys_pid_alive),
         SYS_WAIT => sys_wait(a.a0, a.a1),
         SYS_KILL => sys_kill(a.a0, a.a1),
+        SYS_JOB => sys_job(a.a0, a.a1),
         SYS_GETPID => sys_getpid(),
         SYS_ARGS => sys_args(a.a0, a.a1 as usize),
         SYS_THREAD_SPAWN => sys_thread_spawn(a.a0, a.a1),
@@ -132,6 +139,9 @@ pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
         SYS_DEV_ROOT_LOCAL => sys_dev_root_local(),
         SYS_LOCAL_CONSENT => sys_local_consent(a.a0, a.a1),
         SYS_LOCAL_RESTORE => sys_local_restore(a.a0),
+        SYS_TPM_OWNER => sys_tpm_owner(a.a0, a.a1, a.a2),
+        SYS_WORKBENCH_OF => sys_workbench_of(a.a0, a.a1, a.a2, a.a3),
+        SYS_WORKBENCH_CONSENT => sys_workbench_consent(a.a0, a.a1, a.a2, a.a3),
         SYS_APP_LAUNCH => sys_app_launch(a.a0, a.a1, a.a2, a.a3),
         SYS_APP_INSTALL_STATUS => sys_app_install_status(a.a0, a.a1, a.a2, a.a3, a.a4),
         SYS_APP_UNINSTALL => sys_app_uninstall(a.a0, a.a1),

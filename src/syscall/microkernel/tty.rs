@@ -21,7 +21,7 @@
 
 use super::errnos::{ERRNO_INVAL, ERRNO_NOTTY, ERRNO_PERM};
 use super::tty_table::{self, Tty, STREAMS_ALL};
-use crate::process::{current_pid, get_parent_pid};
+use crate::process::{current_process_id, get_parent_pid};
 
 /// `MkTtySet(pid, streams, cols, rows)`. Only the parent of `pid` may say
 /// what its streams are on, the same rule that lets it drain them; anyone
@@ -32,7 +32,7 @@ pub fn sys_tty_set(pid: u64, streams: u64, cols: u64, rows: u64) -> i64 {
     {
         return ERRNO_INVAL;
     }
-    let caller = current_pid().unwrap_or(0);
+    let caller = current_process_id().unwrap_or(0);
     if caller == 0 || get_parent_pid(pid as u32) != Some(caller) {
         return ERRNO_PERM;
     }
@@ -46,7 +46,8 @@ pub fn sys_tty_query(fd: u64) -> i64 {
     if fd > 2 {
         return ERRNO_NOTTY;
     }
-    let Some(pid) = current_pid() else { return ERRNO_NOTTY };
+    // The process's terminal, whichever of its threads asks.
+    let Some(pid) = crate::process::current_process_id() else { return ERRNO_NOTTY };
     match tty_table::get(pid) {
         Some(t) if t.streams & (1 << fd) != 0 => ((t.rows as i64) << 16) | t.cols as i64,
         _ => ERRNO_NOTTY,

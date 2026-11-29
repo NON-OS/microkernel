@@ -24,14 +24,17 @@
 
 mod read;
 
-use super::errnos::{ERRNO_BUSY, ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOENT, ERRNO_PERM};
+use super::errnos::{ERRNO_BUSY, ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOENT, ERRNO_NOMEM, ERRNO_PERM};
 use crate::ipc::nonos_inbox::StrictEnqueueError;
-use crate::process::{current_pid, get_parent_pid};
+use crate::process::{current_process_id, get_parent_pid};
 
 pub use read::sys_stdin_read;
 
+/// `MkProcInput(pid, buf, len)`: queue `len` bytes on a child's stdin. A
+/// zero-length write closes it: the child reads what was queued before, then
+/// end of input, until the parent writes again.
 pub fn sys_proc_input(pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
-    if buf_ptr == 0 || buf_len == 0 || pid == 0 || pid > u32::MAX as u64 {
+    if (buf_ptr == 0 && buf_len != 0) || pid == 0 || pid > u32::MAX as u64 {
         return ERRNO_INVAL;
     }
     if buf_len > crate::ipc::nonos_channel::MAX_MESSAGE_SIZE {
@@ -42,17 +45,21 @@ pub fn sys_proc_input(pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
     // capsule's stdin by passing its pid, since the inbox name is derived
     // from the argument.
     let target = pid as u32;
-    let caller = current_pid().unwrap_or(0);
+    // The caller's process is the parent, whichever of its threads asks.
+    let caller = current_process_id().unwrap_or(0);
     if caller == 0 || get_parent_pid(target) != Some(caller) {
         return ERRNO_PERM;
     }
-    if crate::usercopy::validate_user_read(buf_ptr, buf_len).is_err() {
+    if buf_len != 0 && crate::usercopy::validate_user_read(buf_ptr, buf_len).is_err() {
         return ERRNO_FAULT;
     }
-    let mut data = alloc::vec![0u8; buf_len];
-    if crate::usercopy::copy_from_user(buf_ptr, &mut data).is_err() {
-        return ERRNO_FAULT;
-    }
+    // Fallible: the length is the caller's, and an infallible allocation the
+    // heap refuses ends in the OOM path, which powers the machine off.
+    let mut data = match crate::usercopy::read_user_bytes(buf_ptr, buf_len) {
+        Ok(v) => v,
+        Err(crate::usercopy::UsercopyError::SizeTooLarge) => return ERRNO_NOMEM,
+        Err(_) => return ERRNO_FAULT,
+    };
     let name = alloc::format!("stdin.{}", target);
     let from = alloc::format!("proc.{}", caller);
     let msg = crate::ipc::nonos_channel::IpcMessage::new(&from, &name, &data);
