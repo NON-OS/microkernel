@@ -25,6 +25,15 @@ pub mod zero_on_free;
 #[cfg(test)]
 #[path = "../../../../userland/nonos_alloc/src/zero_on_free.rs"]
 pub mod zero_on_free_alloc;
+// The sizes the wrapper keeps freed small blocks of.
+#[cfg(test)]
+#[path = "../../../../userland/libc/src/heap/classes.rs"]
+pub mod classes;
+#[cfg(test)]
+mod classes_tests;
+#[cfg(test)]
+#[path = "../../../../userland/libc/src/heap/size_class.rs"]
+pub mod size_class;
 // The counters the wrapper bumps on each alloc and free.
 #[cfg(test)]
 #[path = "../../../../userland/libc/src/heap/stats.rs"]
