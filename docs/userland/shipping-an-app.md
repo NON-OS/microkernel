@@ -54,7 +54,7 @@ On this tree it prints `capsule ports: 498 ports declared, 0 shared`.
 
 ### Choosing the capability word
 
-Start from hello's five bits and add one only for a call your app makes. 0x1819 is `CORE_EXEC`, `IPC`, `MEMORY`, `GRAPHICS_DISPLAY_QUERY` and `GRAPHICS_SURFACE_CREATE` (`abi/caps.toml:6-18`, `GRAPHICS_SURFACE_CREATE`). Snake adds FileSystem for the files it keeps through vfs, 0x1859 (`userland/capsule_snake/Capsule.mk:12`, `CAPSULE_REQUIRED_CAPS`), because vfs answers only a sender the kernel says holds FileSystem (`userland/capsule_vfs/src/server/fs_gate.rs:38-44`, `CAP_FILE_SYSTEM`). Clock adds TimeSet to set the time, 0x401819 (`userland/capsule_clock/Capsule.mk:12`, `CAPSULE_REQUIRED_CAPS`). [Capabilities](../abi/capabilities.md) lists every bit.
+Start from hello's five bits and add one only for a call your app makes. 0x1819 is `CORE_EXEC`, `IPC`, `MEMORY`, `GRAPHICS_DISPLAY_QUERY` and `GRAPHICS_SURFACE_CREATE` (`abi/caps.toml:6-18`, `GRAPHICS_SURFACE_CREATE`). Editor adds FileSystem for the files it opens and saves through vfs, 0x1859 (`userland/capsule_text_editor/Capsule.mk:12`, `CAPSULE_REQUIRED_CAPS`), because vfs answers only a sender the kernel says holds FileSystem (`userland/capsule_vfs/src/server/fs_gate.rs:40-52`, `CAP_FILE_SYSTEM`). Clock adds TimeSet to set the time, 0x401819 (`userland/capsule_clock/Capsule.mk:12`, `CAPSULE_REQUIRED_CAPS`). [Capabilities](../abi/capabilities.md) lists every bit.
 
 - Keep Debug, 0x100, optional, as hello does. `serial_debug_cap` adds it to what the spawn site offers only in a kernel built with `capsule-serial-debug` (`src/capabilities/serial_debug.rs:41-50`, `serial_debug_cap`), which the hardened and airgapped [build profiles](../overview/glossary-boot-root-record.md#build-profile) leave out.
 - The kernel installs the required bits plus the optional bits the spawn site grants (`src/security/capsule_manifest/verify/caps_bits.rs:45-47`, `install_caps`), and refuses an offer wider than the [manifest](../overview/glossary-linux-personality.md#manifest) with `GrantOutsideManifest` (`src/security/capsule_manifest/verify/caps.rs:31-38`, `check_grant`).
@@ -86,9 +86,9 @@ Not tested in this release.
 
 ## 3. The Cargo feature and the profile
 
-The kernel embeds the capsule only when its feature is on. hello's is `nonos-capsule-hello = []` (`Cargo.toml:131`). Its name must equal `CAPSULE_FEATURE` in the declaration.
+The kernel embeds the capsule only when its feature is on. hello's is `nonos-capsule-hello = []` (`Cargo.toml:186`). Its name must equal `CAPSULE_FEATURE` in the declaration.
 
-The feature then goes into a feature set. hello's is in `microkernel-full-gui` (`Cargo.toml:632-647`). Only the standard, hardened and airgapped build profiles build that set; the qemu and dev profiles build `microkernel-desktop-gui` instead, so they carry no hello (`tools/nix/config.nix:69-106`, `profiles`). An offline app every desktop image should carry goes into `microkernel-desktop-offline`, beside `nonos-capsule-calculator` and `nonos-capsule-snake` (`Cargo.toml:538-587`). An app that goes online belongs in `microkernel-desktop-base`, beside `nonos-capsule-browser` (`Cargo.toml:591-606`). It also goes into `networkFeatures`, so the airgapped image leaves it out (`tools/nix/config.nix:48-57`, `networkFeatures`). [Profiles](../build/profiles.md) explains the sets.
+The feature then goes into a feature set. hello's is in `microkernel-full-gui` (`Cargo.toml:1163-1215`). Only the standard, server, hardened and airgapped build profiles build that set; the qemu and dev profiles build `microkernel-desktop-gui` instead, so they carry no hello (`tools/nix/config.nix:99-174`, `profiles`). An offline app every desktop image should carry goes into `microkernel-desktop-offline`, beside `nonos-capsule-calculator` (`Cargo.toml:1060-1111`). An app that goes online belongs in `microkernel-desktop-base`, beside `nonos-capsule-browser` (`Cargo.toml:1115-1130`). It also goes into `networkFeatures`, so the airgapped image leaves it out (`tools/nix/config.nix:50-67`, `networkFeatures`). [Profiles](../build/profiles.md) explains the sets.
 
 ## 4. The kernel mirror
 
@@ -130,12 +130,12 @@ A click on the tile, on the dock or in the Launchpad, ends in `request_service` 
 
 ### More than one window
 
-An app that opens a new window per click, as Snake does, also needs:
+An app that opens a new window per click, as Editor does, also needs:
 
-- `CAPSULE_INSTANCE_ENDPOINTS` with a service and reply pair per extra window (`userland/capsule_snake/Capsule.mk:10`, `CAPSULE_INSTANCE_ENDPOINTS`).
-- No more than `INSTANCE_SLOTS`, four, extra windows: the shell looks for no more by name (`userland/capsule_desktop_shell/src/state/instance.rs:28-31`, `INSTANCE_SLOTS`).
-- An `InstanceEndpoint` table and a `spawn_<name>_instance` that calls `spawn_next_instance` in the mirror (`src/userspace/capsule_snake/spawn.rs:40-72`, `SNAKE_INSTANCES`). When every slot is live, `spawn_next` hands back a running window to focus (`src/kernel_core/process_spawn/capsule_spawn/instance/mod.rs:67`, `spawn_next`).
-- A `PendingApp` variant (`src/userspace/init/instance_spawn/queue.rs:25-41`, `PendingApp`), its name in `named` (`src/userspace/init/instance_spawn/named.rs:23-42`, `named`) and an arm in `service` (`src/userspace/init/instance_spawn/service.rs:25-43`, `service`).
+- `CAPSULE_INSTANCE_ENDPOINTS` with a service and reply pair per extra window (`userland/capsule_text_editor/Capsule.mk:10`, `CAPSULE_INSTANCE_ENDPOINTS`).
+- No more than `INSTANCE_SLOTS`, four, extra windows: the shell looks for no more by name (`userland/capsule_desktop_shell/src/state/instance/matcher.rs:22`, `INSTANCE_SLOTS`).
+- An `InstanceEndpoint` table and a `spawn_<name>_instance` that calls `spawn_next_instance` in the mirror (`src/userspace/capsule_text_editor/spawn.rs:41-75`, `TEXT_EDITOR_INSTANCES`). When every slot is live, `spawn_next` hands back a running window to focus (`src/kernel_core/process_spawn/capsule_spawn/instance/mod.rs:67`, `spawn_next`).
+- A `PendingApp` variant (`src/userspace/init/instance_spawn/queue.rs:25-41`, `PendingApp`), its name in `named` (`src/userspace/init/instance_spawn/named.rs:23-42`, `named`) and an arm in `service` (`src/userspace/init/instance_spawn/service.rs:32-68`, `service`).
 
 ## 7. Publisher keys, signing and enrollment
 
