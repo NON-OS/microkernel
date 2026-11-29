@@ -45,7 +45,9 @@ pub fn encode(entries: &[IndexEntry]) -> Vec<u8> {
         out.extend_from_slice(entry.id.as_bytes());
 
         let name = entry.path.as_bytes();
-        out.extend_from_slice(&(core::cmp::min(name.len(), 0x0FFF) as u16).to_be_bytes());
+        let flags =
+            (u16::from(entry.stage & 0x3) << 12) | core::cmp::min(name.len(), 0x0FFF) as u16;
+        out.extend_from_slice(&flags.to_be_bytes());
         out.extend_from_slice(name);
         out.resize(out.len() + 8 - ((out.len() - start) % 8), 0);
     }
