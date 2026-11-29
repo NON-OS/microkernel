@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""Check that a release image, or its ESP directory, carries a floor.approval
+fit to ship: the same check the seal runs before it writes release media
+(tools/nonos_seal/floor_gate.py, tools/nonos_policy/floor_check.py).
+
+    nonos-release-floor-check --image target/release/<profile>/nonos.img
+    nonos-release-floor-check --esp target/release/<profile>/esp
+
+It reads the declared platform families and boot paths from
+nonos-data/trust/policy/floor_paths.toml and the release policy key the loader
+pins from nonos-data/trust/policy/device_policy_p256.pub, unless --paths and
+--key name others. Exit 0 when the file is fit, 1 with every reason when not.
+An image's ESP is read with mtools (mcopy)."""
+
+import argparse
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nonos_seal import floor_gate  # noqa: E402
+
+ESP_TYPE = bytes.fromhex("28732ac11ff8d211ba4b00a0c93ec93b")  # C12A7328-F81F-11D2-BA4B-00A0C93EC93B
+
+
+def esp_offset(image):
+    """The byte offset of the image's EFI system partition, from its GPT."""
+    with open(image, "rb") as f:
+        f.seek(512)
+        header = f.read(92)
+        if header[:8] != b"EFI PART":
+            sys.exit(f"{image}: no GPT")
+        lba, count, size = struct.unpack_from("<QII", header, 72)
+        f.seek(lba * 512)
+        table = f.read(count * size)
+    for i in range(count):
+        entry = table[i * size:(i + 1) * size]
+        if entry[:16] == ESP_TYPE:
+            return struct.unpack_from("<Q", entry, 32)[0] * 512
+    sys.exit(f"{image}: no EFI system partition")
+
+
+def from_image(image, into):
+    """Copy the image's floor.approval, if any, into an ESP tree at `into`."""
+    if shutil.which("mcopy") is None:
+        sys.exit("reading an image needs mtools (mcopy): run it in nix develop, or pass --esp")
+    target = os.path.join(into, floor_gate.ESP_APPROVAL)
+    os.makedirs(os.path.dirname(target))
+    found = subprocess.run(["mcopy", "-n", "-i", f"{image}@@{esp_offset(image)}",
+                            "::/" + floor_gate.ESP_APPROVAL, target], capture_output=True)
+    if found.returncode != 0 and os.path.exists(target):
+        os.remove(target)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    where = ap.add_mutually_exclusive_group(required=True)
+    where.add_argument("--image", help="a release image (nonos.img)")
+    where.add_argument("--esp", help="an ESP directory")
+    ap.add_argument("--paths", default=floor_gate.PATHS, help="the declared families and boot paths")
+    ap.add_argument("--key", default=floor_gate.RELEASE_KEY, help="the release policy key, 64 bytes")
+    a = ap.parse_args(argv)
+    with tempfile.TemporaryDirectory() as tmp:
+        esp = a.esp
+        if a.image:
+            from_image(a.image, tmp)
+            esp = tmp
+        found = floor_gate.problems(esp, a.paths, a.key)
+    if found:
+        print("floor.approval is not fit to ship:\n  " + "\n  ".join(found))
+        return 1
+    print("floor.approval covers every declared platform family and boot path")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
