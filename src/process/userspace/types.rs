@@ -207,13 +207,6 @@ impl ThreadControlBlock {
         tcb
     }
 
-    pub fn set_name(&mut self, name: &str) {
-        let bytes = name.as_bytes();
-        let len = core::cmp::min(bytes.len(), 31);
-        self.name[..len].copy_from_slice(&bytes[..len]);
-        self.name[len] = 0;
-    }
-
     pub fn name(&self) -> &str {
         let len = self.name.iter().position(|&c| c == 0).unwrap_or(32);
         core::str::from_utf8(&self.name[..len]).unwrap_or("unknown")
