@@ -16,6 +16,8 @@
 
 mod accessory;
 mod accessory_click;
+#[cfg(feature = "agentproof-headless")]
+pub mod agentproof;
 mod app_impl;
 mod app_impl_manifest;
 mod app_impl_on_event;
@@ -23,10 +25,10 @@ mod app_impl_on_tick;
 mod app_impl_paint;
 mod close_tab;
 mod damage;
-pub(crate) mod key_timing;
 mod drop_key;
-#[cfg(feature = "agentproof-headless")]
-pub mod agentproof;
+mod front;
+mod front_world;
+pub(crate) mod key_timing;
 mod new;
 mod palette_act;
 mod palette_key;
