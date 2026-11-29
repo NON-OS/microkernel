@@ -45,6 +45,17 @@ impl AttestedParent {
         Some(Self(raw))
     }
 
+    /// The caller's own process: the caller itself, or, for a thread, the
+    /// process it belongs to. This needs no broker right, since a thread
+    /// already acts as its process. A child a thread starts then belongs to
+    /// the process, so any of its threads may wait for it, feed it and read
+    /// it, and it is not handed elsewhere when the spawning thread ends.
+    pub(crate) fn own_process() -> Option<Self> {
+        let pid = crate::process::current_process_id()?;
+        crate::process::get_process(pid)?;
+        Some(Self(pid))
+    }
+
     pub(crate) fn pid(self) -> Pid {
         self.0
     }

@@ -29,7 +29,7 @@ pub use runner::{spawn_verified, spawn_verified_with_argv};
 pub use spec::{CapsuleSpecVerified, SpawnError};
 // Runtime capsule loading from the VFS store, driven by the install syscall.
 pub(crate) use from_vfs::validity_now_ms;
-pub(crate) use from_vfs::{beyond_parent, child_caps, load_capsule_from_vfs};
+pub(crate) use from_vfs::{beyond_parent, child_caps, load_capsule_from_vfs, spawn_child};
 pub use from_vfs::{CapsuleArtifacts, LoadError};
 // Spawning an extra window instance of an embedded, attested app capsule.
 pub use instance::{spawn_next as spawn_next_instance, InstanceEndpoint, InstanceSpawn};

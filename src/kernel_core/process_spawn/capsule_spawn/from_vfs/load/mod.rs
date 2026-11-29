@@ -19,12 +19,17 @@ mod asked;
 mod baked_apps;
 mod baked_names;
 mod bound;
+mod child;
+mod child_bounds;
+mod child_limits;
 mod empty;
 mod endpoint;
 mod name_rule;
 mod names;
+mod slot;
 mod spawn;
 mod trust;
 
 pub(crate) use bound::{installed as child_caps, missing as beyond_parent};
+pub(crate) use child::spawn_child;
 pub(crate) use spawn::load_capsule_from_vfs;

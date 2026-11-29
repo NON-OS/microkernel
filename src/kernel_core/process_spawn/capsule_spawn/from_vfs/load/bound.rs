@@ -41,6 +41,13 @@ pub(crate) fn missing(child: u64, parent: u64) -> u64 {
 }
 
 /// What the manifest installs for `requested`, as the verified spawn will.
+/// The bits a child spawned with `MkProcSpawn` would hold past its parent's own
+/// and the ambient set. Unlike `missing`, holding `SpawnWindow` exempts nothing:
+/// a program that starts its own children never launches beyond itself.
+pub(crate) fn strict_missing(child: u64, parent: u64) -> u64 {
+    child & !(parent | AMBIENT_CAPS)
+}
+
 pub(crate) fn installed(manifest: &CapsuleManifest, requested: u64) -> u64 {
     manifest.required_caps | (manifest.optional_caps & requested)
 }
