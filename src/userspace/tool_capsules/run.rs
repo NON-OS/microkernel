@@ -53,7 +53,21 @@ pub fn run_named(name: &[u8], argv: &[u8]) -> Result<u32, i64> {
     }
     let tool = embedded(name)?;
     super::bound::check(tool.manifest, tool.caps, name)?;
-    spawn(&tool, argv)
+    let pid = spawn(&tool, argv)?;
+    /* The command-line installer writes disks: its pid is kept for
+     * MkTpmOwner's installer check (capsule_install/identity.rs). */
+    if name == INSTALL_CLI_TOOL {
+        crate::userspace::capsule_install::record_cli(pid);
+    }
+    Ok(pid)
+}
+
+/// The command-line installer's service name.
+const INSTALL_CLI_TOOL: &[u8] = b"tool.install";
+
+/// The ELF of the embedded tool `name`, the bytes the spawn gate measures.
+pub fn embedded_elf(name: &[u8]) -> Option<&'static [u8]> {
+    embedded(name).ok().map(|t| t.elf)
 }
 
 /// The kernel's own run of an embedded tool, for init's boot self-test: the

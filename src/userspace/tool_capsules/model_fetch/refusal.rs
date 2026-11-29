@@ -17,7 +17,9 @@
 /* Why the fetcher did not start, as the errno the Terminal names. */
 
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
-use crate::syscall::microkernel::errnos::{ERRNO_BUSY, ERRNO_NETDOWN, ERRNO_NOMEM, ERRNO_PERM};
+use crate::syscall::microkernel::errnos::{
+    ERRNO_BUSY, ERRNO_NETDOWN, ERRNO_NOMEM, ERRNO_PERM, ERRNO_SRCH,
+};
 
 pub(super) fn errno(e: SpawnError) -> i64 {
     match e {
@@ -30,6 +32,8 @@ pub(super) fn errno(e: SpawnError) -> i64 {
         SpawnError::NonosIdCertRejected(_)
         | SpawnError::ManifestRejected(_)
         | SpawnError::AttestationRejected => ERRNO_PERM,
+        // Killed while it was being installed: no fetcher is left to run.
+        SpawnError::Killed => ERRNO_SRCH,
         _ => ERRNO_NOMEM,
     }
 }
