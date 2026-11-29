@@ -19,7 +19,8 @@
 use super::dock_marks::{draw_divider, draw_launchpad_button, icon_size, running_dot};
 use super::layout::{bottom_dock_rect, dock_box_inset, dock_gap, dock_pad, taskbar_entry_w, Rect};
 use super::palette;
-use crate::state::{Context, DOCK_APPS, LAUNCHER_APPS, TASKBAR_NO_ACTIVE};
+use crate::state::apps::DOCK_APPS;
+use crate::state::{Context, LAUNCHER_APPS, TASKBAR_NO_ACTIVE};
 
 const TILE_RADIUS_LOGICAL: u32 = 10;
 
