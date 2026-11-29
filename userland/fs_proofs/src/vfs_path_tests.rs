@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::{is_read_only, normalize};
+use crate::{encloses_read_only, is_read_only, normalize};
 
 #[test]
 fn collapses_duplicate_slashes() {
@@ -62,10 +62,35 @@ fn dots_that_are_names_are_kept() {
 }
 
 #[test]
-fn read_only_covers_capsules_tree_only() {
+fn read_only_covers_capsules_tree() {
     assert!(is_read_only("/capsules"));
     assert!(is_read_only("/capsules/std_proof.elf"));
     assert!(is_read_only("/capsules/nested/deep.bin"));
+}
+
+/// The recon probe's trust root decides which signed scopes it accepts, so no
+/// client may add a key to it, replace it or create it.
+#[test]
+fn read_only_covers_the_recon_trust_root() {
+    assert!(is_read_only("/etc/nonos-recon"));
+    assert!(is_read_only("/etc/nonos-recon/allowed_signers"));
+    assert!(!is_read_only("/etc/nonos-reconX"));
+    assert!(!is_read_only("/etc/nonos-recon-old"));
+    assert!(!is_read_only("/etc"));
+    assert!(!is_read_only("/etc/hosts"));
+    assert!(!is_read_only("/home/nonos/recon/scope.toml"), "the scope is the user's; its signature guards it");
+}
+
+/// Renaming or removing a directory moves or deletes what is under it, so a
+/// directory that holds a read-only tree is refused too, and nothing else is.
+#[test]
+fn a_directory_that_holds_a_read_only_tree_is_itself_kept() {
+    for path in ["/", "/etc"] {
+        assert!(encloses_read_only(path), "{path}");
+    }
+    for path in ["/etc/nonos-recon", "/capsules", "/home", "/etc2", "/et", "/etc/hosts", "/capsules/a"] {
+        assert!(!encloses_read_only(path), "{path}");
+    }
 }
 
 #[test]

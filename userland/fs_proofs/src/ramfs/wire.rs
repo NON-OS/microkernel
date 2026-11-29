@@ -14,8 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! ramfs requests as the kernel's client frames them
-//! (`src/fs/ramfs_capsule/protocol/encode.rs`): a sequence number, the op,
+//! ramfs requests as the server reads them: a sequence number, the op,
 //! a zero word, then the op's fields; and its replies, a sequence number and
 //! a status.
 
