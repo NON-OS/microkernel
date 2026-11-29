@@ -17,7 +17,9 @@
 //! Proofs for nonos_shell. `kit` holds the recording sink and the scripted
 //! host every proof runs against.
 
+pub mod edit_kit;
 pub mod kit;
+pub mod screen;
 
 #[cfg(test)]
 mod tests;

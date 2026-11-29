@@ -124,6 +124,8 @@ fn help_lists_every_name_type_knows() {
     let mut s = Session::default();
     let help = run(&mut s, "help");
     for name in ["alias", "unalias", "type", "which"] {
-        assert!(help[0].split(' ').any(|w| w == name), "{name} in {help:?}");
+        // One line a command: its name, then what it does.
+        let listed = help.iter().any(|l| l.split_whitespace().next() == Some(name));
+        assert!(listed, "{name} in {help:?}");
     }
 }
