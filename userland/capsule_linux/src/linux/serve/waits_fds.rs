@@ -20,6 +20,7 @@ use alloc::vec::Vec;
 
 use crate::linux::abi::{nr, nr_path as np};
 use crate::linux::guest::{Blocked, Guest};
+use crate::linux::net::poll_kept;
 
 /// More than a guest can have open, so a longer list is read no further.
 const MOST: u64 = 256;
@@ -28,10 +29,13 @@ pub fn watched(guest: &Guest, wait: &Blocked) -> Vec<u64> {
     let a = wait.args;
     match wait.nr {
         nr::READ | nr::WRITE | nr::READV | nr::WRITEV | np::SENDFILE => alloc::vec![a[0]],
-        nr::POLL | np::PPOLL => (0..a[1].min(MOST))
-            .filter_map(|i| guest.read(a[0] + i * 8, 4))
-            .map(|raw| u64::from(u32::from_le_bytes([raw[0], raw[1], raw[2], raw[3]])))
-            .collect(),
+        nr::POLL | np::PPOLL => {
+            /* The array the poll keeps, else read in one copy, not one a descriptor. */
+            let len = a[1].min(MOST) as usize * 8;
+            let raw = poll_kept::array(wait.tid, a[0]).or_else(|| guest.read(a[0], len));
+            let fd = |p: &[u8]| u64::from(u32::from_le_bytes([p[0], p[1], p[2], p[3]]));
+            raw.map_or(Vec::new(), |r| r.chunks_exact(8).take(len / 8).map(fd).collect())
+        }
         np::SELECT | np::PSELECT6 => [a[1], a[2]]
             .into_iter()
             .filter(|&at| at != 0)
