@@ -39,10 +39,10 @@ impl Wire for FakeWire {
         if let Some(routes) = self.routes {
             return routes.way(host);
         }
-        match (self.mixnet, self.anyone) {
+        match (self.mixnet, self.tor) {
             (false, _) => Way::Direct,
             (true, false) => Way::Proxy { net: Network::Nym, port: 41, proxy: Proxy::Nym },
-            (true, true) => Way::Proxy { net: Network::Anyone, port: 42, proxy: Proxy::Anyone },
+            (true, true) => Way::Proxy { net: Network::Tor, port: 42, proxy: Proxy::Tor },
         }
     }
     fn open(&mut self, way: Way) -> Result<u32, Refused> {
