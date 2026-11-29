@@ -182,18 +182,18 @@ fn a_post_is_tried_again_only_if_its_request_never_left() {
 }
 
 #[test]
-fn anyone_waits_thirty_seconds_and_nym_keeps_its_three_minutes() {
-    assert_eq!(budget(Network::Anyone).silent_ms, 30_000);
+fn tor_waits_thirty_seconds_and_nym_keeps_its_three_minutes() {
+    assert_eq!(budget(Network::Tor).silent_ms, 30_000);
     assert_eq!(budget(Network::Nym).silent_ms, 180_000);
     let mut w = FakeWire::at(0);
     w.mixnet = true;
-    w.anyone = true;
+    w.tor = true;
     let mut f = open(&mut w, url_of("https://example.org/"), None).expect("open");
     step(&mut w, &mut f);
     w.advance(30_001);
     step(&mut w, &mut f);
-    assert_eq!(f.error, Some("timed out"), "Anyone: a silent half minute is enough");
-    w.anyone = false;
+    assert_eq!(f.error, Some("timed out"), "Tor: a silent half minute is enough");
+    w.tor = false;
     let mut f = open(&mut w, url_of("https://example.org/"), None).expect("open");
     step(&mut w, &mut f);
     w.advance(30_001);

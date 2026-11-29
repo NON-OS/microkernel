@@ -4,7 +4,6 @@
 //! and "rust borrow checker" loaded a "bad url" page, "rust" went to
 //! https://rust/ and localhost:8080 was tried over TLS.
 
-use crate::browser::omnibox::parts::{encode_query, host_kind, HostKind};
 use crate::browser::omnibox::{classify, Nav};
 use crate::browser::url::parse;
 
@@ -25,7 +24,7 @@ fn text_is_classified_as_a_browser_would() {
     let q = "example.com/?u=https://x.org";
     assert_eq!(classify(q, S), Nav::Url(alloc::format!("https://{q}")));
     assert_eq!(classify("nonos.software", S), Nav::Url("https://nonos.software".into()));
-    assert_eq!(classify("search.anyone/q", S), Nav::Url("http://search.anyone/q".into()));
+    assert_eq!(classify("search.onion/q", S), Nav::Url("http://search.onion/q".into()));
     assert_eq!(classify("10.0.2.2:8088/x", S), Nav::Url("http://10.0.2.2:8088/x".into()));
     let full = "https://example.com/a?b=c";
     assert_eq!(classify(full, S), Nav::Url(full.into()));
@@ -40,21 +39,6 @@ fn a_url_inside_a_query_is_not_a_scheme() {
     assert_eq!(u.path, "/?u=https://x.org");
     assert!(parse("ftp://x.org").is_none());
     assert_eq!(parse("http://a.org/b").map(|u| u.host), Some("a.org".into()));
-}
-
-#[test]
-fn host_recognition() {
-    assert_eq!(host_kind("example.com"), Some(HostKind::Public));
-    assert_eq!(host_kind("xn--bcher-kva.example"), Some(HostKind::Public));
-    assert_eq!(host_kind("127.0.0.1:80"), Some(HostKind::Local));
-    assert_eq!(host_kind("search.anyone"), Some(HostKind::Onion));
-    assert_eq!(host_kind("SEARCH.Anyone:8080"), Some(HostKind::Onion));
-    assert_eq!(host_kind("anyone"), None, "a bare word is a search");
-    assert_eq!(host_kind("a.b.c.999"), None);
-    assert_eq!(host_kind("file.txt2"), None);
-    assert_eq!(host_kind("-bad.com"), None);
-    assert_eq!(host_kind("example.com:0"), None);
-    assert_eq!(encode_query("a b&c"), "a+b%26c");
 }
 
 #[test]
@@ -80,3 +64,6 @@ fn an_address_of_another_scheme_is_refused_as_not_a_web_address() {
     assert_eq!(refusal("http://"), "bad url", "a web scheme it could not read");
     assert_eq!(refusal("://x"), "bad url");
 }
+
+#[path = "classify_host_tests.rs"]
+mod host_tests;

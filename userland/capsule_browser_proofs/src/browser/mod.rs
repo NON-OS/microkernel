@@ -112,9 +112,9 @@ pub mod manifest;
 pub mod recv_pending;
 
 /* The fetch machine: its socket calls behind a trait, its TLS the real one. */
-pub mod fetch;
 #[path = "../../../capsule_browser/src/browser/cookie/mod.rs"]
 pub mod cookie;
+pub mod fetch;
 #[path = "../../../capsule_browser/src/browser/http/mod.rs"]
 pub mod http;
 pub mod net;
