@@ -20,7 +20,7 @@
 
 use super::TcpStream;
 use crate::io::{self, BorrowedCursor, IoSlice, IoSliceMut};
-use crate::sys::net::connection::nonos::transport::{BODY, MAX_PAYLOAD, OP_RECV, OP_SEND, sk_timed};
+use crate::sys::net::connection::nonos::transport::{MAX_PAYLOAD, OP_SEND, recv_numbered, sk_timed};
 use crate::sys::unsupported;
 use crate::vec::Vec;
 use core::sync::atomic::Ordering::Relaxed;
@@ -34,23 +34,17 @@ impl TcpStream {
         let handle = self.socket.handle()?;
         let nb = self.nonblocking.load(Relaxed);
         let t = if nb { 1 } else { self.read_timeout_ms.load(Relaxed) };
-        let rx = match sk_timed(OP_RECV, &handle.to_le_bytes(), MAX_PAYLOAD, t) {
-            Ok(rx) => rx,
+        match recv_numbered(handle, buf, t, true) {
             Err(e) if nb && e.kind() == io::ErrorKind::TimedOut => {
-                return Err(io::Error::from(io::ErrorKind::WouldBlock));
+                Err(io::Error::from(io::ErrorKind::WouldBlock))
             }
-            Err(e) => return Err(e),
-        };
-        let data = &rx[BODY..];
-        let n = data.len().min(buf.len());
-        buf[..n].copy_from_slice(&data[..n]);
-        Ok(n)
+            other => other,
+        }
     }
 
     pub fn read_buf(&self, mut cursor: BorrowedCursor<'_>) -> io::Result<()> {
-        let mut tmp = [0u8; 1536];
-        let n = self.read(&mut tmp)?;
-        cursor.append(&tmp[..n]);
+        let n = self.read(cursor.ensure_init().init_mut())?;
+        cursor.advance(n);
         Ok(())
     }
 

@@ -38,7 +38,7 @@ impl UdpSocket {
             };
             let handle = open_socket(2)?;
             match sk(OP_BIND, &endpoint(handle, ip, port), 0) {
-                Ok(_) => return Ok(UdpSocket { socket: Socket::register(handle)?, local: a }),
+                Ok(_) => return Ok(UdpSocket::new(Socket::register(handle)?, a)),
                 Err(e) => {
                     close(handle);
                     last = e;

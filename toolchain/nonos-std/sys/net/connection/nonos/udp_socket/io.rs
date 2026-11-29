@@ -24,13 +24,13 @@ use super::UdpSocket;
 use crate::io;
 use crate::net::{SocketAddr, ToSocketAddrs};
 use crate::sys::net::connection::nonos::transport::{
-    OP_CONNECT, endpoint, err, recv_on, send_on, sk, unspecified, v4_parts,
+    OP_CONNECT, endpoint, err, recv_numbered, send_timed, sk, unspecified, v4_parts,
 };
 use crate::sys::unsupported;
 
 impl UdpSocket {
     pub fn recv_from(&self, buf: &mut [u8]) -> io::Result<(usize, SocketAddr)> {
-        let n = recv_on(self.socket.handle()?, buf)?;
+        let n = self.recv(buf)?;
         Ok((n, unspecified()))
     }
     pub fn peek_from(&self, _: &mut [u8]) -> io::Result<(usize, SocketAddr)> {
@@ -40,16 +40,18 @@ impl UdpSocket {
         let handle = self.socket.handle()?;
         let (ip, port) = v4_parts(addr)?;
         sk(OP_CONNECT, &endpoint(handle, ip, port), 0)?;
-        send_on(handle, buf)
+        self.lapse(send_timed(handle, buf, self.write_wait()))
     }
     pub fn recv(&self, buf: &mut [u8]) -> io::Result<usize> {
-        recv_on(self.socket.handle()?, buf)
+        let handle = self.socket.handle()?;
+        self.lapse(recv_numbered(handle, buf, self.read_wait(), false))
     }
     pub fn peek(&self, _: &mut [u8]) -> io::Result<usize> {
         unsupported()
     }
     pub fn send(&self, buf: &[u8]) -> io::Result<usize> {
-        send_on(self.socket.handle()?, buf)
+        let handle = self.socket.handle()?;
+        self.lapse(send_timed(handle, buf, self.write_wait()))
     }
     pub fn connect<A: ToSocketAddrs>(&self, addr: A) -> io::Result<()> {
         let handle = self.socket.handle()?;
@@ -63,7 +65,10 @@ impl UdpSocket {
                 }
             };
             match sk(OP_CONNECT, &endpoint(handle, ip, port), 0) {
-                Ok(_) => return Ok(()),
+                Ok(_) => {
+                    *self.peer.lock().unwrap_or_else(|e| e.into_inner()) = Some(a);
+                    return Ok(());
+                }
                 Err(e) => last = e,
             }
         }
