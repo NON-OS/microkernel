@@ -29,9 +29,8 @@ extern crate alloc;
 mod api;
 
 pub mod addr;
-pub mod boot_memory;
+pub mod asid_store;
 pub mod buddy_alloc;
-pub mod dma;
 // AMD SME/SEV and Intel TME/MKTME, detected through CPUID and driven through
 // model-specific registers. ARM's equivalent is CCA/RME, which is a different
 // mechanism with a different trust model, not a port of this one.
@@ -49,19 +48,16 @@ pub mod layout;
 pub mod mmio;
 #[cfg(target_arch = "x86_64")]
 pub mod mmu;
-pub mod page_allocator;
 pub mod page_info;
 pub mod paging;
 pub mod phys;
 pub mod proof;
-pub mod region;
 pub mod safety;
-pub mod secure_memory;
 pub mod stats;
 pub mod unified;
 
 pub use addr::{PhysAddr, VirtAddr};
-pub use api::{get_memory_stats, get_process_vm_areas, read_process_memory};
+pub use api::read_process_memory;
 pub use buddy_alloc as allocator;
 pub use frame_alloc as nonos_frame_alloc;
 pub use hardening::{
@@ -72,11 +68,8 @@ pub use iommu::{DeviceAddress, DomainId, IommuDomain, IommuError, IommuProtectio
 pub use layout as nonos_layout;
 #[cfg(target_arch = "x86_64")]
 pub use paging as nonos_paging;
-pub use secure_memory as memory;
 pub use unified::{
-    allocate_secure_region, flush_tlb_all, flush_tlb_range, get_memory_system_stats,
-    get_unified_vm_stats, handle_unified_page_fault, init_all_memory_subsystems, init_unified_vm,
-    is_address_mapped, map_memory, phys_to_virt, translate_virtual, unmap_memory, validate_access,
-    verify_all_memory_integrity, virt_to_phys, MemoryProtection, MemorySystemStats, MemoryType,
-    UnifiedVmStats,
+    flush_tlb_all, flush_tlb_range, handle_unified_page_fault, init_all_memory_subsystems,
+    init_unified_vm, is_address_mapped, map_memory, phys_to_virt, translate_virtual, unmap_memory,
+    verify_all_memory_integrity, virt_to_phys, MemoryProtection, MemoryType,
 };
