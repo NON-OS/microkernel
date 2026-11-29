@@ -8,6 +8,9 @@
 static JSValue el_add_listener(JSContext *ctx, JSValueConst t, int argc, JSValueConst *v) {
     if (argc < 2) return JS_UNDEFINED;
     const char *type = JS_ToCString(ctx, v[0]);
+    /* A type with no string (a Symbol, or an object whose toString throws)
+     * has already raised its TypeError; there is no name to copy. */
+    if (!type) return JS_EXCEPTION;
     if (g_lcount < MAX_LISTENERS) {
         int i = g_lcount++;
         g_listeners[i].node = node_of(ctx, t);
