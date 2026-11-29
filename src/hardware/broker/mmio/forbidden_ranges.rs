@@ -16,7 +16,7 @@
 
 //! The physical ranges forbidden.rs refuses, gathered once: RAM from the
 //! boot memory map, the kernel image as it is mapped, each IOMMU's
-//! registers. None when the memory map is missing or malformed, and every
+//! registers, the TPM's. None when the memory map is missing or malformed, and every
 //! MMIO grant is then refused: without it no BAR can be shown not to be RAM.
 
 extern crate alloc;
@@ -50,6 +50,7 @@ fn gather() -> Option<Vec<(u64, u64)>> {
     let mut out = ram()?;
     super::forbidden_image::push(&mut out);
     super::forbidden_iommu::push(&mut out);
+    super::forbidden_tpm::push(&mut out);
     Some(out)
 }
 

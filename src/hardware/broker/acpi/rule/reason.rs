@@ -34,6 +34,7 @@ impl Refusal {
             Refusal::Protected(Hardware::Ecam) => "PCI configuration window",
             Refusal::Protected(Hardware::Msix) => "MSI-X table or pending bits",
             Refusal::Protected(Hardware::PowerControl) => "FADT power control register",
+            Refusal::Protected(Hardware::Tpm) => "TPM register window",
             Refusal::Legacy(Legacy::Dma) => "DMA controller ports",
             Refusal::Legacy(Legacy::Pic) => "PIC ports",
             Refusal::Legacy(Legacy::Pit) => "PIT ports",
