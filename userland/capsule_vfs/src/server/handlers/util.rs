@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::blk::error::BlkError;
-use crate::protocol::{EACCES, EBADF, EEXIST, EINVAL, EISDIR, ENOENT, ENOSPC, ENOTEMPTY};
+use crate::protocol::{EACCES, EBADF, EEXIST, EINVAL, EISDIR, ENOENT, ENOSPC, ENOTDIR, ENOTEMPTY};
 use crate::protocol::{EIO, ENODEV, EUCLEAN};
 use crate::store::StoreError;
 
@@ -46,6 +46,7 @@ pub(super) fn map_store_err(e: StoreError) -> i32 {
         StoreError::Exists => EEXIST,
         StoreError::NotEmpty => ENOTEMPTY,
         StoreError::IsDir => EISDIR,
+        StoreError::NotDir => ENOTDIR,
         StoreError::Inval => EINVAL,
     }
 }
@@ -63,15 +64,39 @@ fn resolve_caller(payload_pid: u32, sender_pid: u32) -> Option<u32> {
 // Caller pid is the first 4 bytes of every payload. For a CPL=3 sender
 // (`sender_pid != 0`) the payload pid must match the kernel-attested
 // sender pid; the kernel-side mirror (`sender_pid == 0`) is the TCB and
-// keeps the payload pid. Returns `(attested_pid, rest)`, EINVAL on a
-// too-short payload, or EACCES on an impersonation attempt.
+// keeps the payload pid. Returns `(owner, rest)`, EINVAL on a too-short
+// payload, or EACCES on an impersonation attempt.
+//
+// The owner is the attested pid's process, not the thread. A thread is a
+// pid of its own, and handles were keyed by it, so a file opened on one
+// thread of a program was a bad handle on every other: a writer thread, a
+// thread pool, cargo's jobs. Handles, file ownership and quotas belong to
+// the process; a handle is closed when the process ends (reap.rs), not
+// when the thread that opened it does.
 pub(super) fn split_caller(payload: &[u8], sender_pid: u32) -> Result<(u32, &[u8]), i32> {
     if payload.len() < 4 {
         return Err(EINVAL);
     }
     let payload_pid = u32::from_le_bytes([payload[0], payload[1], payload[2], payload[3]]);
     match resolve_caller(payload_pid, sender_pid) {
-        Some(pid) => Ok((pid, &payload[4..])),
+        Some(pid) => Ok((process_of(pid), &payload[4..])),
         None => Err(EACCES),
+    }
+}
+
+/// MkThreadGroup: a thread's process, or a process's own pid.
+const THREAD_GROUP: i64 = u32::from_le_bytes(*b"MTGR") as i64;
+
+// The process `pid` runs in. Owner 0, the kernel speaking for itself, stays
+// 0. A pid the kernel no longer names (its sender ended after sending) keeps
+// its own pid: nothing it opens outlives the next reap.
+fn process_of(pid: u32) -> u32 {
+    if pid == 0 {
+        return 0;
+    }
+    let g = nonos_libc::mk_syscall_raw(THREAD_GROUP, [u64::from(pid), 0, 0, 0, 0, 0]);
+    match u32::try_from(g) {
+        Ok(g) if g != 0 => g,
+        _ => pid,
     }
 }
