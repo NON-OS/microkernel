@@ -32,6 +32,7 @@ pub(crate) const OP_CONNECT: u16 = 6;
 pub(crate) const OP_SEND: u16 = 7;
 pub(crate) const OP_RECV: u16 = 8;
 pub(crate) const OP_CLOSE: u16 = 9;
+pub(crate) const OP_POLL: u16 = 13;
 
 // The kernel's synchronous IPC call returns this when its deadline lapses.
 pub(crate) const ERRNO_TIMEDOUT: i64 = -110;

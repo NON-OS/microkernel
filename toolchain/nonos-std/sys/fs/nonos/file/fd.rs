@@ -45,10 +45,10 @@ impl FromInner<FileDesc> for File {
     // yields a dead file whose operations the service rejects.
     fn from_inner(desc: FileDesc) -> File {
         match get(desc.as_raw_fd()) {
-            Some(Backing::File { port, pid, handle }) => {
-                File { port, pid, fd: handle, path: Vec::new(), desc }
+            Some(Backing::File { port, handle }) => {
+                File { port, fd: handle, path: Vec::new(), desc }
             }
-            _ => File { port: 0, pid: 0, fd: 0, path: Vec::new(), desc },
+            _ => File { port: 0, fd: 0, path: Vec::new(), desc },
         }
     }
 }

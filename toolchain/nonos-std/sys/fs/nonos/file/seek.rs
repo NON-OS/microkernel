@@ -19,13 +19,13 @@
 
 use super::File;
 use crate::io::{self, SeekFrom};
-use crate::sys::fs::nonos::transport::{BODY_OFF, OP_SEEK, SEEK_CUR, SEEK_END, SEEK_SET, call, err};
+use crate::sys::fs::nonos::transport::{BODY_OFF, OP_SEEK, SEEK_CUR, SEEK_END, SEEK_SET, call, err, getpid};
 use crate::vec::Vec;
 
 impl File {
     fn seek_raw(&self, whence: u8, offset: i64) -> io::Result<u64> {
         let mut body = Vec::with_capacity(21);
-        body.extend_from_slice(&self.pid.to_le_bytes());
+        body.extend_from_slice(&getpid().to_le_bytes());
         body.extend_from_slice(&self.fd.to_le_bytes());
         body.push(whence);
         body.extend_from_slice(&offset.to_le_bytes());

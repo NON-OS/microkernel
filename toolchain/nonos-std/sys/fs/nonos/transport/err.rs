@@ -28,7 +28,9 @@ pub(crate) fn vfs_err(status: i32) -> Error {
     let kind = match status {
         -2 => ErrorKind::NotFound,
         -13 => ErrorKind::PermissionDenied,
+        -16 => ErrorKind::ResourceBusy,
         -17 => ErrorKind::AlreadyExists,
+        -20 => ErrorKind::NotADirectory,
         -21 => ErrorKind::IsADirectory,
         -22 => ErrorKind::InvalidInput,
         -28 => ErrorKind::StorageFull,

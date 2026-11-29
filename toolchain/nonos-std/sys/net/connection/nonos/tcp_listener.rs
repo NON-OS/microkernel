@@ -17,8 +17,9 @@
 // A listening TCP socket over net.sockets: bind then listen on a resolved
 // address, and accept a connection into a fresh TcpStream. The handle is
 // owned through a `Socket` descriptor so close is RAII in the fd table. The
-// local address is remembered for socket_addr; ttl and the v6/nonblocking
-// options the userland stack does not track report fixed values.
+// local address is remembered for socket_addr. Nonblocking is kept on the
+// listener; ttl takes the stack's 64 and only_v6 answers Unsupported, the
+// stack being IPv4 only.
 
 use crate::fmt;
 use crate::io;
@@ -27,13 +28,17 @@ use crate::sys::FromInner;
 use crate::sys::net::connection::nonos::socket::Socket;
 use crate::sys::net::connection::nonos::tcp_stream::TcpStream;
 use crate::sys::net::connection::nonos::transport::{
-    BODY, OP_ACCEPT, OP_BIND, OP_LISTEN, close, endpoint, err, open_socket, read_u32, sk,
-    unspecified, v4_parts,
+    BODY, OP_ACCEPT, OP_BIND, OP_LISTEN, TTL, close, endpoint, err, no, open_socket, read_u32, sk,
+    sk_status, status_error, unspecified, v4_parts,
 };
+use core::sync::atomic::AtomicBool;
+use core::sync::atomic::Ordering::Relaxed;
 
 pub struct TcpListener {
     socket: Socket,
     local: SocketAddr,
+    // Nonblocking, accept waits 1 ms and answers WouldBlock when none came.
+    nonblocking: AtomicBool,
 }
 
 impl TcpListener {
@@ -59,7 +64,7 @@ impl TcpListener {
             close(handle);
             return Err(e);
         }
-        Ok(TcpListener { socket: Socket::register(handle)?, local: *addr })
+        Ok(TcpListener { socket: Socket::register(handle)?, local: *addr, nonblocking: AtomicBool::new(false) })
     }
 
     pub(crate) fn socket(&self) -> &Socket {
@@ -73,30 +78,52 @@ impl TcpListener {
     pub fn socket_addr(&self) -> io::Result<SocketAddr> {
         Ok(self.local)
     }
+    /// net.sockets does not report the peer of an accepted connection, so
+    /// the address returned is 0.0.0.0:0, and the stream's peer_addr says
+    /// Unsupported rather than repeat it.
+    ///
+    /// net.sockets answers an accept with no connection waiting at once,
+    /// with E_NO_TRANSPORT or E_RX_EMPTY, so a blocking accept waits here and
+    /// asks again; a nonblocking one answers WouldBlock.
     pub fn accept(&self) -> io::Result<(TcpStream, SocketAddr)> {
         let handle = self.socket.handle()?;
-        let child = read_u32(&sk(OP_ACCEPT, &handle.to_le_bytes(), 8)?, BODY);
+        let mut nap = 1u64;
+        let rx = loop {
+            match sk_status(OP_ACCEPT, &handle.to_le_bytes(), 8, 0)? {
+                Ok(rx) => break rx,
+                Err(6 | 17) if self.nonblocking.load(Relaxed) => {
+                    return Err(io::Error::from(io::ErrorKind::WouldBlock));
+                }
+                Err(6 | 17) => {
+                    crate::thread::sleep(crate::time::Duration::from_millis(nap));
+                    nap = (nap * 2).min(10);
+                }
+                Err(status) => return Err(status_error(OP_ACCEPT, status)),
+            }
+        };
+        let child = read_u32(&rx, BODY);
         Ok((TcpStream::wrap(child, unspecified())?, unspecified()))
     }
     pub fn duplicate(&self) -> io::Result<TcpListener> {
         crate::sys::unsupported()
     }
-    pub fn set_ttl(&self, _: u32) -> io::Result<()> {
-        Ok(())
+    pub fn set_ttl(&self, ttl: u32) -> io::Result<()> {
+        if ttl == TTL { Ok(()) } else { no("the NONOS network stack sends with a fixed time to live of 64") }
     }
     pub fn ttl(&self) -> io::Result<u32> {
-        Ok(64)
+        Ok(TTL)
     }
     pub fn set_only_v6(&self, _: bool) -> io::Result<()> {
-        Ok(())
+        no("the NONOS network stack is IPv4 only")
     }
     pub fn only_v6(&self) -> io::Result<bool> {
-        Ok(false)
+        no("the NONOS network stack is IPv4 only")
     }
     pub fn take_error(&self) -> io::Result<Option<io::Error>> {
         Ok(None)
     }
-    pub fn set_nonblocking(&self, _: bool) -> io::Result<()> {
+    pub fn set_nonblocking(&self, on: bool) -> io::Result<()> {
+        self.nonblocking.store(on, Relaxed);
         Ok(())
     }
 }
@@ -105,7 +132,7 @@ impl FromInner<Socket> for TcpListener {
     // Reconstruction from a bare descriptor: the bound address is not
     // recoverable from the table, so socket_addr reads as unspecified.
     fn from_inner(socket: Socket) -> TcpListener {
-        TcpListener { socket, local: unspecified() }
+        TcpListener { socket, local: unspecified(), nonblocking: AtomicBool::new(false) }
     }
 }
 

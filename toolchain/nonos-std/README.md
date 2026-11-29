@@ -22,24 +22,33 @@ returns `Unsupported` loudly; nothing pretends.
 | Surface | State | Backing |
 |---|---|---|
 | heap (`alloc`) | real | dlmalloc over `MMAP`, spin-locked (thread-safe) |
-| `println!` / stdout / stderr | real | `MSOW` (MkStdoutWrite) in 240-byte chunks: mirrored to the `proc.<pid>` inbox, and written to the serial console only when the capsule holds Debug |
-| stdin | real | `MSRD` reads this process's kernel stdin channel, fed by a launcher (the terminal). The kernel read does not block: an empty read yields (`MYLD`) and asks again, and a negative return reads as end of input; no EOF-on-close yet |
+| `println!` / stdout / stderr, panic messages | real | `MSOW` (MkStdoutWrite) in 240-byte chunks, where the process's stdout route sends them: its own `stdout.<pid>` inbox, written to the serial console too only when the capsule holds Debug; its parent's stdout; or nowhere. A full pipe its parent reads is waited on, never dropped; a pipe whose reader has gone is `BrokenPipe`, and `println!` reports it as on Unix. A panic's message goes to stderr, so a parent reading the child's output sees it |
+| stdin | real | `MSRD` reads this process's kernel stdin channel, fed by a launcher or a parent. The kernel read does not block: an empty read yields (`MYLD`) and asks again. A parent's zero-length `MkProcInput` closes it, and the read then returns `-ENOENT`, which is end of input |
 | `IsTerminal` | real | `MTTQ`: true for a standard stream the launcher said reaches its screen (`MTTY`); a stage feeding a pipe or a file, or a process no terminal started, gets false |
 | `args` | real | `MKAR` |
-| env vars | real, process-local | in-process map; nothing is inherited across spawns yet |
-| `current_dir` | fixed `/` | capsules see the VFS from its root; `chdir` unsupported |
+| env vars | real | in-process map, seeded before `main` from the start header a launcher or parent sends; `Command` passes the parent's environment with its changes |
+| `current_dir`, `set_current_dir` | real | held by std (`pal/nonos/cwd.rs`), set from the start header, changed by `chdir`; every relative path resolves against it |
+| `current_exe` | real | `/capsules/<argv[0]>.elf`, or the `.elf` beside a path argv[0]; NotFound when no such image is in the store; `Command::new(current_exe()?)` starts the same program |
+| `split_paths`, `join_paths` | real | `:` separated |
 | `temp_dir` | real | `/tmp` seeded in the VFS store |
 | time (`Instant`, `SystemTime`) | real, ms resolution | `SystemTime` is real wall time (`MTMS`, RTC-seeded at boot, NTP-corrected); `Instant` is the monotonic clock (`MMON`, TSC base, no NTP) so it never runs backwards |
 | random | real | kernel entropy syscall |
 | fs open/read/write/close | real | `vfs_pool` IPC (`OP_OPEN/READ/WRITE/CLOSE`) |
 | fs seek/tell | real | `OP_SEEK` (added with this layer) |
 | fs stat/metadata, `File::metadata` | real | `OP_STAT` (by path; open files re-stat their path) |
-| fs mkdir/rmdir/unlink/rename/truncate | real | `OP_MKDIR/RMDIR/UNLINK/RENAME/TRUNCATE` |
-| fs readdir | real | `OP_LIST` |
+| fs mkdir/rmdir/unlink/truncate | real | `OP_MKDIR/RMDIR/UNLINK/TRUNCATE` |
+| fs rename | real | `OP_RENAME` with rename(2)'s rules: a taken name is replaced in the same step (a file by a file, an empty directory by a directory), so a write to a temporary renamed over the real name is atomic; a directory never moves inside itself (`InvalidInput`), nor a file below its own name (`NotADirectory`); a file onto a directory is `IsADirectory`, a directory onto a file `NotADirectory`, onto a non-empty one `DirectoryNotEmpty` |
+| file handles across threads | real | the file service keys a handle to the process (`MTGR`), not the thread that opened it, so a `File` opened on one thread is read, written and sought on any other; it is closed when the process ends, not when the opening thread does |
+| sockets across threads | real | net.sockets keys a socket to the process (`MTGR`), so a `TcpStream`, `TcpListener` or `UdpSocket` made on one thread is used on any other, and lasts until the process ends |
+| metadata modified time | real | the store stamps it, in milliseconds, on create, write and truncate. With no time known (the store had no clock yet) `modified()` is an error, not 1970. The store does not keep it on disk: a file read back after a reboot carries the time it was loaded, so it reads as newer, never as older, than it is. `accessed()` and `created()` answer `Unsupported`: the store keeps neither |
+| fs readdir | real | `OP_LIST`, kept to the directory's own entries (the first name under `<dir>/`, once each; never empty, `.`, `..` or holding NUL); `DirEntry::path` is the full path and `metadata` stats it. Known limit: the store drops names over 255 bytes and stops a listing at 64 KiB without saying so, so a very large directory reads short until the store gains a continuation cursor |
 | fs errors | mapped | VFS errnos become `ErrorKind` (NotFound, AlreadyExists, ...) |
 | `create_new` (O_EXCL) | approximated | stat-then-create; not atomic in the store |
-| symlink/hardlink/canonicalize/times/locks | unsupported | the VFS does not model them |
-| `remove_dir_all`, `File::duplicate` | unsupported | no recursive op / no by-fd dup in the protocol |
+| `set_permissions`, `Permissions::readonly` | real | `OP_CHMOD` (0o644/0o444, directories 0o755/0o555) and the store's writable flag |
+| `canonicalize` | real | lexical, then checked to exist (the store has no links) |
+| symlink, hard link, file times, file locks | Unsupported error | the store has none of them; each call answers `ErrorKind::Unsupported`, never a silent success |
+| `remove_dir_all` | real | walks `read_dir`, then removes each entry |
+| `File::duplicate` | Unsupported error | the protocol has no by-fd dup |
 | threads: spawn/join/sleep/yield | real | `MTSP` spawn, `MPAL`+`MYLD` polling join, `MTMS` sleep |
 | thread-local (`thread_local!`) | real | per-thread key table, address carried in fs base via `MSTB`, restored by the scheduler per task |
 | TLS destructors | real | dtor list run at thread exit / runtime cleanup |
@@ -47,14 +56,19 @@ returns `Unsupported` loudly; nothing pretends.
 | mpsc channels | real | thread parking above |
 | `available_parallelism` | real | the cores online from the `MPST` (MkProcStat) header; one when the kernel refuses or answers out of range |
 | thread names | no-op | nowhere to put them yet |
-| detached thread stacks | leaked | join frees; without join nobody learns when the task dies |
+| detached thread stacks | freed | join frees at once; a detached thread's stack is kept until a later spawn or join finds the thread gone (`MPAL`) and frees it |
 | net `TcpStream` connect/read/write | real | `net.sockets` IPC through the userland stack, always a direct socket: this layer does not read the system's chosen network (Nym, Anyone or Direct) |
 | net `TcpListener`, `UdpSocket` core | real | same service; IPv4 only |
 | DNS (`ToSocketAddrs` by name) | real | `net.dns`, a lookup in the clear |
-| socket options/timeouts/peek/nonblocking | mostly no-op | the sockets protocol does not carry them yet |
+| socket timeouts, nonblocking | real | TCP streams, UDP sockets and listeners keep them and apply them to every call; a lapse in nonblocking mode is `WouldBlock` |
+| socket reads, accept | real | each read states its capacity, so nothing past the caller's buffer is taken, and is numbered, so a read that lapsed asks for the same bytes again. net.sockets answers a read or accept with nothing yet at once, so std waits and asks again (1 ms, backing off to 10 ms) until data, its deadline, or for a stream `OP_POLL` saying the peer finished (end of stream). A poll that fails says nothing (the split stack does not serve it), and a reset reads as nothing yet until net.sockets reports one; the readiness-wait design will replace the asking |
+| socket errors | mapped | each net.sockets status becomes its `ErrorKind` (refused, timed out, address in use, not connected, ...), the table shared with the C library (`abi/services.toml`) |
+| socket options | real or Unsupported | what the stack does is accepted (no Nagle delay, no linger, TTL 64) and anything else answers `Unsupported`; no broadcast or multicast |
+| local address of a stream, peer of an accepted stream, a datagram's source | Unsupported error / 0.0.0.0:0 | net.sockets does not report them; `accept` and `recv_from` must return an address and give 0.0.0.0:0 |
+| `shutdown`, `peek` | Unsupported error | net.sockets has no half close or peek |
 | IPv6, multicast | unsupported | userland stack is IPv4 |
-| `process::Command` (spawn subprocesses) | unsupported | capsule spawn is the installer's job, by design |
-| stack overflow guard pages | none | thread stacks are heap allocations |
+| `process::Command` | real | `MkProcSpawn`: the program's four signed files from `/capsules/<name>` or a path, verified by the kernel and bounded inside the caller; needs `ProcessSpawn`, and a caller without it gets `PermissionDenied` without making the call. Piped stdin (closed on drop) and stdout, `wait`, `try_wait`, `kill`, `output`. The parent names the child's stdout route at spawn and the kernel keeps to it from the child's first write: a piped stdout makes the child wait when it is full (nothing written is lost); an inherited one goes to this process's own stdout; a null one goes nowhere. stderr shares stdout, so a piped stderr reads empty: a separate stderr needs kernel calls of its own, not yet there. An inherited stdin reads through to this process's own: the child reads what this process would, as a Unix child shares its parent's stdin. A file or another child's pipe as a stream is refused: it needs a relay |
+| stack overflow guard pages | real | each thread stack is its own mapping between two unmapped guard pages (`MkMmap` `MAP_GUARDED`); the target's inline stack probes touch every page of a large frame, so an overflow faults at the guard. The main thread's stack is the kernel's |
 | unwinding | none | `panic=abort` everywhere |
 
 ## Kernel pieces this layer leans on

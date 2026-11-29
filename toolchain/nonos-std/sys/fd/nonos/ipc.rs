@@ -38,7 +38,7 @@ const HDR: usize = 20;
 pub(super) fn close_backing(backing: Backing) {
     match backing {
         Backing::Socket { handle } => close_socket(handle),
-        Backing::File { port, pid, handle } => close_file(port, pid, handle),
+        Backing::File { port, handle } => close_file(port, handle),
     }
 }
 
@@ -85,8 +85,13 @@ fn close_socket(handle: u32) {
 }
 
 // vfs OP_CLOSE on `handle`, addressed to the port captured at open so the
-// close reaches the same pool worker that owns the handle.
-fn close_file(port: u32, pid: u32, handle: u32) {
+// close reaches the same pool worker that owns the handle. The request names
+// the thread closing, which the service attests the sender as; it keys the
+// handle to that thread's process, so any thread of it may close.
+fn close_file(port: u32, handle: u32) {
+    // SAFETY: MGPD takes no arguments and touches no memory.
+    let pid = unsafe { sys5(tag4(b"MGPD"), 0, 0, 0, 0, 0) };
+    let Ok(pid) = u32::try_from(pid) else { return };
     let mut tx = [0u8; HDR + 8];
     header(VFS_MAGIC, VFS_OP_CLOSE, 8, &mut tx);
     tx[HDR..HDR + 4].copy_from_slice(&pid.to_le_bytes());

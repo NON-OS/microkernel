@@ -29,14 +29,15 @@ const FIRST_FD: usize = 3;
 const MAX_FDS: usize = 1024;
 
 // What a descriptor stands for. `Socket` is a net.sockets stream or datagram
-// handle; `File` is a vfs handle together with the service port and pid its
-// close call must carry. Copy so a lookup never holds the table lock while
+// handle; `File` is a vfs handle together with the service port its close
+// call must reach. No pid: whichever thread closes names itself, and the
+// service keys the handle to the process. Copy so a lookup never holds the table lock while
 // the caller uses the result; Eq so close can tell whether another descriptor
 // still shares the same backing.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Backing {
     Socket { handle: u32 },
-    File { port: u32, pid: u32, handle: u32 },
+    File { port: u32, handle: u32 },
 }
 
 static TABLE: Mutex<[Option<Backing>; MAX_FDS]> = Mutex::new([None; MAX_FDS]);

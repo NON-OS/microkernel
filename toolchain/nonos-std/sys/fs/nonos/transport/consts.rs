@@ -31,6 +31,7 @@ pub(crate) const OP_UNLINK: u16 = 9;
 pub(crate) const OP_RENAME: u16 = 10;
 pub(crate) const OP_RMDIR: u16 = 11;
 pub(crate) const OP_TRUNCATE: u16 = 13;
+pub(crate) const OP_CHMOD: u16 = 15;
 pub(crate) const OP_SEEK: u16 = 16;
 pub(crate) const O_CREATE: u32 = 1;
 pub(crate) const O_TRUNC: u32 = 1 << 1;

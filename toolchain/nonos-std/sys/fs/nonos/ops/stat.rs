@@ -32,13 +32,15 @@ pub fn stat(p: &Path) -> io::Result<FileAttr> {
     }
     let size = u64::from_le_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]]);
     let flags = read_u32(b, 8);
-    // mtime is appended after size+flags; older replies omit it, so default to 0.
+    // mtime is appended after size+flags; older replies omit it. 0 says no
+    // time is known, which modified() reports as an error.
     let mtime = if b.len() >= 20 {
         u64::from_le_bytes([b[12], b[13], b[14], b[15], b[16], b[17], b[18], b[19]])
     } else {
         0
     };
-    Ok(FileAttr::new(size, flags & 1 != 0, mtime))
+    // FLAG_DIR is bit 0 and FLAG_WRITABLE bit 1 (capsule_vfs handlers/stat.rs).
+    Ok(FileAttr::new(size, flags & 1 != 0, mtime, flags & 2 != 0))
 }
 
 pub fn lstat(p: &Path) -> io::Result<FileAttr> {

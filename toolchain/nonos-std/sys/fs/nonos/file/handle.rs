@@ -28,7 +28,10 @@ use crate::vec::Vec;
 
 pub struct File {
     pub(super) port: u32,
-    pub(super) pid: u32,
+    // No pid: each request names the thread sending it (getpid), which the
+    // file service attests the sender as, and the service keys the handle to
+    // that thread's process. A pid kept from open named the opening thread,
+    // and every other thread's request was refused as an impersonation.
     pub(super) fd: u32,
     // Kept for the by-path operations the protocol lacks by-fd forms of
     // (fstat, ftruncate). Renaming the file while it is open makes these

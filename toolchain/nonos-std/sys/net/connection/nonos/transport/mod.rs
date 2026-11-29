@@ -33,6 +33,6 @@ pub(crate) use consts::{
     OP_SEND,
 };
 pub(crate) use duration::{dur_to_ms, ms_to_dur};
-pub(crate) use err::{err, read_u32};
-pub(crate) use ipc::{ipc, sk, sk_timed};
-pub(crate) use socket::{close, open_socket, recv_on, send_on};
+pub(crate) use err::{TTL, err, no, read_u32};
+pub(crate) use ipc::{ipc, sk, sk_status, sk_timed, status_error};
+pub(crate) use socket::{close, open_socket, recv_numbered, send_timed};

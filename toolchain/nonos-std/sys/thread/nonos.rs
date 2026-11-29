@@ -6,10 +6,10 @@
 // pal's trampoline (thread_regs) calls the one with the other. Join polls
 // MPAL (pid-alive) with a yield between probes; the kernel reaps a dead task
 // from the process table within a timer tick, after which its user stack is
-// provably untouched and can be freed. Detached threads leak their stack,
-// since nobody learns when the task dies.
+// provably untouched and can be unmapped. A detached thread's stack is kept
+// until a later spawn or join finds the thread gone. Each stack is its own
+// mapping between two guard pages (MkMmap MAP_GUARDED).
 
-use crate::alloc::{GlobalAlloc, Layout, System};
 use crate::ffi::CStr;
 use crate::io;
 use crate::num::NonZero;
@@ -27,6 +27,32 @@ const N_MK_PID_ALIVE: i64 = tag4(b"MPAL");
 const N_MK_EXIT: i64 = tag4(b"MEXT");
 const N_MK_GETPID: i64 = tag4(b"MGPD");
 const N_MK_PROC_STAT: i64 = tag4(b"MPST");
+const N_MK_MMAP: i64 = tag4(b"MMAP");
+const N_MK_MUNMAP: i64 = tag4(b"MUMP");
+
+// Read and write, and MAP_GUARDED: the kernel keeps an unmapped page on each
+// side of the stack, so an overflow faults instead of running into whatever
+// lies below it. Rust's stack probes touch every page of a large frame, so
+// no frame jumps the guard.
+const STACK_FLAGS: u64 = 0x1 | 0x2 | 0x100;
+const PAGE: usize = 4096;
+
+/// A thread stack of `size` bytes (a page multiple), between guard pages.
+fn map_stack(size: usize) -> Option<*mut u8> {
+    // SAFETY: MMAP with no address maps fresh pages and touches no memory
+    // of the caller's.
+    let r = unsafe { crate::sys::pal::trap::trap(N_MK_MMAP, 0, size as u64, STACK_FLAGS, 0, 0, 0) };
+    (r > 0).then_some(r as *mut u8)
+}
+
+/// Give back a stack `map_stack` made, its guards with it.
+///
+/// # Safety
+/// No thread may run on the stack any more.
+unsafe fn unmap_stack(base: *mut u8, size: usize) {
+    // SAFETY: the caller's; MUMP of exactly the mapped range.
+    let _ = unsafe { crate::sys::pal::trap::trap(N_MK_MUNMAP, base as u64, size as u64, 0, 0, 0, 0) };
+}
 
 pub const DEFAULT_MIN_STACK_SIZE: usize = 1 << 20;
 
@@ -72,7 +98,7 @@ fn thread_spawn(entry: u64, stack: u64) -> i64 {
 pub struct Thread {
     tid: u32,
     stack: *mut u8,
-    stack_layout: Layout,
+    stack_size: usize,
 }
 
 // SAFETY: the raw stack pointer is only dereferenced by the spawned thread;
@@ -105,17 +131,18 @@ fn run_init(data: *mut ThreadInit) {
 
 impl Thread {
     pub unsafe fn new(stack: usize, init: Box<ThreadInit>) -> io::Result<Thread> {
-        // Sixteen-byte alignment for the ABI, and room above the entry stack
-        // pointer for the two words the trampoline reads.
+        sweep_detached();
+        // Whole pages, so the stack meets its guard pages exactly; the top is
+        // page aligned, which gives the ABI's sixteen bytes and room above
+        // the entry stack pointer for the two words the trampoline reads.
         let size = stack.max(DEFAULT_MIN_STACK_SIZE);
-        let size = size.checked_add(15).map(|s| s & !15).unwrap_or(size);
-        let layout = Layout::from_size_align(size, 16)
-            .map_err(|_| io::const_error!(io::ErrorKind::InvalidInput, "bad stack size"))?;
-        // SAFETY: layout is non-zero and valid.
-        let base = unsafe { System.alloc(layout) };
-        if base.is_null() {
+        let size = size
+            .checked_add(PAGE - 1)
+            .map(|s| s & !(PAGE - 1))
+            .ok_or(io::const_error!(io::ErrorKind::InvalidInput, "bad stack size"))?;
+        let Some(base) = map_stack(size) else {
             return Err(io::const_error!(io::ErrorKind::OutOfMemory, "thread stack allocation"));
-        }
+        };
         let data = Box::into_raw(init);
         let top = base as u64 + size as u64;
         let entry_sp = top - 16;
@@ -133,11 +160,11 @@ impl Thread {
             // and this thread still owns both allocations.
             unsafe {
                 drop(Box::from_raw(data));
-                System.dealloc(base, layout);
+                unmap_stack(base, size);
             }
             return Err(io::const_error!(io::ErrorKind::Uncategorized, "thread spawn rejected"));
         }
-        Ok(Thread { tid: tid as u32, stack: base, stack_layout: layout })
+        Ok(Thread { tid: tid as u32, stack: base, stack_size: size })
     }
 
     pub fn join(self) {
@@ -146,18 +173,51 @@ impl Thread {
         }
         // The task is gone from the process table, so nothing can execute
         // on this stack anymore.
-        // SAFETY: `stack` came from System.alloc with `stack_layout` and is
-        // freed exactly once; `self` is consumed here, skipping Drop's leak.
-        unsafe { System.dealloc(self.stack, self.stack_layout) };
+        // SAFETY: the thread is gone, so nothing runs on the stack; it is
+        // unmapped once, and `self` is forgotten so Drop does not park it.
+        unsafe { unmap_stack(self.stack, self.stack_size) };
         crate::mem::forget(self);
+        sweep_detached();
     }
 }
 
 impl Drop for Thread {
     fn drop(&mut self) {
-        // Detached thread: its lifetime is unknowable without a wait
-        // primitive, so the stack allocation is intentionally leaked.
+        // A detached thread: its stack can go only once the thread is gone,
+        // which nothing waits for. It is kept on a list, and each later
+        // spawn or join frees the stacks of threads the kernel no longer
+        // has. Leaked before, a program that detached threads in a loop lost
+        // a megabyte of memory for each.
+        let mut parked = DETACHED.lock().unwrap_or_else(|e| e.into_inner());
+        parked.push(Parked { tid: self.tid, stack: self.stack, size: self.stack_size });
     }
+}
+
+struct Parked {
+    tid: u32,
+    stack: *mut u8,
+    size: usize,
+}
+
+// SAFETY: a parked stack is touched only by the sweep below, under the lock.
+unsafe impl Send for Parked {}
+
+static DETACHED: crate::sync::Mutex<Vec<Parked>> = crate::sync::Mutex::new(Vec::new());
+
+/// Free the stacks of detached threads that have ended. A tid the kernel
+/// has given to someone else reads as alive, so a stack is only ever freed
+/// late, never while its thread could still run on it.
+fn sweep_detached() {
+    let Ok(mut parked) = DETACHED.try_lock() else { return };
+    parked.retain(|p| {
+        if pid_alive(p.tid) {
+            return true;
+        }
+        // SAFETY: the thread is gone from the process table, so nothing runs
+        // on this stack; it leaves the list as it is unmapped, so once.
+        unsafe { unmap_stack(p.stack, p.size) };
+        false
+    });
 }
 
 // MkProcStat's header (src/syscall/microkernel/procstat_header.rs), read

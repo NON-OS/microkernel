@@ -33,6 +33,8 @@ cp "$HERE/sys/pal/nonos/common.rs"       "$SYS/pal/nonos/common.rs"
 cp "$HERE/sys/pal/nonos/futex.rs"        "$SYS/pal/nonos/futex.rs"
 cp "$HERE/sys/pal/nonos/trap.rs"         "$SYS/pal/nonos/trap.rs"
 cp "$HERE/sys/pal/nonos/thread_regs.rs"  "$SYS/pal/nonos/thread_regs.rs"
+cp "$HERE/sys/pal/nonos/cwd.rs"          "$SYS/pal/nonos/cwd.rs"
+cp "$HERE/sys/process/nonos.rs"          "$SYS/process/nonos.rs"
 rm -rf "$SYS/net/connection/nonos" "$SYS/net/connection/nonos.rs"
 cp -R "$HERE/sys/net/connection/nonos"   "$SYS/net/connection/nonos"
 rm -rf "$SYS/fd/nonos" "$SYS/fd/nonos.rs"
@@ -84,6 +86,8 @@ insert_before(f"{sysdir}/random/mod.rs", '    // Tier 1\n', ARM_FILL, 'target_ve
 insert_before(f"{sysdir}/stdio/mod.rs", '    any(target_family = "unix"', ARM, 'target_vendor = "nonos"')
 insert_before(f"{sysdir}/fs/mod.rs", '    any(target_family = "unix", target_os = "wasi") => {', ARM_IMP, 'target_vendor = "nonos"')
 insert_before(f"{sysdir}/pal/mod.rs", '    unix => {', ARM_PAL, 'target_vendor = "nonos"')
+# process: spawn through MkProcSpawn (sys/process/nonos.rs)
+insert_before(f"{sysdir}/process/mod.rs", '    _ => {\n        mod unsupported;\n        use unsupported as imp;', ARM_IMP, 'target_vendor = "nonos"')
 insert_before(f"{sysdir}/net/connection/mod.rs", '    any(\n        all(target_family = "unix", not(target_os = "l4re")),', ARM, 'target_vendor = "nonos"')
 
 ARM_THREAD = ('    target_vendor = "nonos" => {\n        mod nonos;\n'
@@ -273,6 +277,17 @@ NONOS_FD_SEAM = ('\n#[cfg(target_vendor = "nonos")]\n'
     'pub fn nonos_register_socket(handle: u32) -> crate::io::Result<RawFd> {\n'
     '    crate::sys::fd::register_socket(handle)\n'
     '}\n')
+# Paths: NONOS paths are Unix paths ('/' separated, rooted at '/', no
+# prefix), and std already parses them with sys/path/unix.rs. Its
+# is_absolute asks for a Windows-style prefix as well on any target outside
+# its list, so on NONOS no path was ever absolute: Path::is_absolute was
+# false for "/tmp", and std::path::absolute and current_exe's callers were
+# misled. A root is enough here, as on Unix.
+sub_once(f"{sysdir}/path/unix.rs",
+    'if cfg!(any(unix, target_os = "hermit", target_os = "wasi", target_os = "motor")) {',
+    'if cfg!(any(unix, target_os = "hermit", target_os = "wasi", target_os = "motor", target_vendor = "nonos")) {',
+    'target_os = "motor", target_vendor = "nonos")) {')
+
 sub_once(f"{stddir}/src/os/fd/mod.rs",
     '#[stable(feature = "os_fd", since = "1.66.0")]\npub use raw::*;',
     '#[stable(feature = "os_fd", since = "1.66.0")]\npub use raw::*;\n' + NONOS_FD_SEAM,
@@ -280,4 +295,4 @@ sub_once(f"{stddir}/src/os/fd/mod.rs",
 PY
 
 echo "NONOS std PAL applied to $STD"
-echo "modules: alloc, io_error, random, stdio, args, fs, pal(time, futex), net(connection), fd(os::fd), thread, thread_local(keys), sync(futex)"
+echo "modules: alloc, io_error, random, stdio, args, fs, pal(time, futex, cwd), net(connection), fd(os::fd), process, thread, thread_local(keys), sync(futex)"
