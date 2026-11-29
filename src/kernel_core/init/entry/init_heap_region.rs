@@ -28,4 +28,12 @@ pub(super) fn init_heap_region() {
         }
         Err(_) => l.str(b"[HEAP] no second region: the bootstrap heap alone").end(),
     }
+    // The buddy vmap allocator backs every kernel stack `allocate_guarded`
+    // hands out (process_spawn/kernel_stack.rs). Paging is up by now, so its
+    // free lists can be built; every process creator, init included, runs
+    // after this.
+    if crate::memory::buddy_alloc::init().is_err() {
+        let mut l = crate::sys::serial::Line::new();
+        l.str(b"[VMAP] buddy allocator init failed").end();
+    }
 }
