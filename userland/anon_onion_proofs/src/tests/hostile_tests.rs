@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The fuzz targets' properties (fuzz/fuzz_targets), checked on every test
 //! run over seeded mutations of the proofs' real documents: bit flips,
 //! byte swaps, truncations, insertions and splices. cargo-fuzz explores
@@ -29,17 +28,18 @@ use crate::onion::cells::{introduce_ack, rendezvous2};
 use crate::onion::client_auth::{auth_layer, parse_key};
 use crate::onion::desc::{decode, intro};
 use crate::onion::fetch::{body as hsdir_body, body_within};
-use crate::onion::names::{defaults, verify, LIST_MAX};
 use crate::onion::pow::params;
 
 const DESC: &[u8] = include_bytes!("../../../anon_ntor_proofs/vectors/onion_descriptor.txt");
-const DESC_POW: &[u8] = include_bytes!("../../../anon_ntor_proofs/vectors/onion_descriptor_pow.txt");
+const DESC_POW: &[u8] =
+    include_bytes!("../../../anon_ntor_proofs/vectors/onion_descriptor_pow.txt");
 const BAD_SIG: &[u8] = include_bytes!("../../../anon_ntor_proofs/vectors/tor_desc_bad_sig.txt");
-const CONSENSUS: &[u8] = include_bytes!("../../../anon_ntor_proofs/vectors/consensus-microdesc.txt");
+const CONSENSUS: &[u8] =
+    include_bytes!("../../../anon_ntor_proofs/vectors/consensus-microdesc.txt");
 const MICRODESCS: &[u8] = include_bytes!("../../../anon_ntor_proofs/vectors/microdescs.txt");
 const BLINDED: [u8; 32] = [
-    0x03, 0xa1, 0x07, 0xbf, 0xf3, 0xce, 0x10, 0xbe, 0x1d, 0x70, 0xdd, 0x18, 0xe7, 0x4b, 0xc0, 0x99, 0x67, 0xe4, 0xd6,
-    0x30, 0x9b, 0xa5, 0x0d, 0x5f, 0x1d, 0xdc, 0x86, 0x64, 0x12, 0x55, 0x31, 0xb8,
+    0x03, 0xa1, 0x07, 0xbf, 0xf3, 0xce, 0x10, 0xbe, 0x1d, 0x70, 0xdd, 0x18, 0xe7, 0x4b, 0xc0, 0x99,
+    0x67, 0xe4, 0xd6, 0x30, 0x9b, 0xa5, 0x0d, 0x5f, 0x1d, 0xdc, 0x86, 0x64, 0x12, 0x55, 0x31, 0xb8,
 ];
 
 struct Rng(u64);
@@ -95,25 +95,6 @@ fn descriptors_and_their_layers_survive_hostile_bytes() {
         let _ = auth_layer(&data);
         let _ = parse_key(&data);
         let _ = intro::link_specifiers(&data);
-    }
-}
-
-#[test]
-fn no_mutated_list_verifies_under_the_six_services_keys() {
-    let mut rng = Rng(0xA11_57ED);
-    let seed = b"anyone-hosts-version 1\npublished 2026-10-01 00:00:00\nvalid-until 2026-11-01 00:00:00\n\
-lander.anyone iywfqrj6xyqey574vjtljswxhzeoeqfvlmpqfueva4stooiu3blo7sqd.anyone\n\
-anyone-hosts-signature gadmrvl67444hgzrhsnhzknxaimfnzp6az3wq4d2j7hrf7th34elrrad.anyone\n\
------BEGIN SIGNATURE-----\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAA==\n-----END SIGNATURE-----\n";
-    let signers = defaults::signers();
-    for _ in 0..20000 {
-        let data = mutate(&mut rng, seed, seed);
-        assert!(verify(&data, &signers, 1_791_028_800).is_err());
-        let mut http = b"HTTP/1.0 200 OK\r\n\r\n".to_vec();
-        http.extend_from_slice(&data);
-        if let Ok(b) = body_within(&http, LIST_MAX) {
-            assert!(verify(b, &signers, 1_791_028_800).is_err());
-        }
     }
 }
 

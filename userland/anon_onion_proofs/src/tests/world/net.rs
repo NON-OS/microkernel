@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The relays, the rendezvous point, the introduction points and the onion
 //! service, answering what net.anon sends down its link.
 
@@ -29,10 +28,11 @@ use x25519_dalek::StaticSecret;
 use crate::cell::{pack, unpack, Cell, Frame, RelayHeader, CELL_RELAY, CELL_RELAY_EARLY};
 use crate::circuit::{open, seal, Hop};
 use crate::link::Link;
-use crate::path::{Flags, Relay};
+use crate::path::Relay;
 
 use super::descriptor::Faults;
-use super::keys::{self, Draw};
+use super::keys::Draw;
+use super::net_relay::specs;
 use super::ntor;
 use super::service::Service;
 
@@ -202,7 +202,13 @@ impl World {
                 r.listed = true;
             }
         }
-        let spares: Vec<usize> = (0..self.relays.len()).filter(|i| self.relays[*i].listed && self.relays[*i].intro_index.is_none() && !self.relays[*i].relay.flags.hsdir).collect();
+        let spares: Vec<usize> = (0..self.relays.len())
+            .filter(|i| {
+                self.relays[*i].listed
+                    && self.relays[*i].intro_index.is_none()
+                    && !self.relays[*i].relay.flags.hsdir
+            })
+            .collect();
         for (k, at) in spares.into_iter().enumerate() {
             self.relays[at].intro_index = Some(k);
         }
@@ -244,7 +250,8 @@ impl World {
             }
             CELL_RELAY | CELL_RELAY_EARLY => {
                 let Some(circuit) = self.circuits.get_mut(&cell.circuit) else { return Vec::new() };
-                let opened = open(&mut circuit.hops, &mut cell.payload).expect("every client cell is for some hop");
+                let opened = open(&mut circuit.hops, &mut cell.payload)
+                    .expect("every client cell is for some hop");
                 let header = unpack(&cell.payload);
                 let body = crate::cell::body(&cell.payload).expect("length fits").to_vec();
                 let who = circuit.who[opened.hop];
@@ -263,12 +270,15 @@ impl World {
         let at = self.by_rsa(&skin[..20]).expect("CREATE2 names a known relay");
         let (y, _) = self.draw.x25519();
         let (reply, hop) = ntor::answer(skin, &self.relays[at].onion, &y);
-        self.circuits.insert(cell.circuit, SimCircuit {
+        self.circuits.insert(
+            cell.circuit,
+            SimCircuit {
                 hops: vec![hop],
                 who: vec![Who::Relay(at)],
                 streams: BTreeMap::new(),
                 flow: Flow { package: CIRCWINDOW_START, ..Flow::default() },
-            });
+            },
+        );
         let mut out = Cell::new(cell.circuit, CELL_CREATED2);
         out.payload[..2].copy_from_slice(&64u16.to_be_bytes());
         out.payload[2..66].copy_from_slice(&reply);
@@ -276,7 +286,14 @@ impl World {
     }
 
     /// A relay message from the client to hop `hop`.
-    fn relay_cell(&mut self, id: u32, hop: usize, who: Who, header: RelayHeader, body: &[u8]) -> Vec<Cell> {
+    fn relay_cell(
+        &mut self,
+        id: u32,
+        hop: usize,
+        who: Who,
+        header: RelayHeader,
+        body: &[u8],
+    ) -> Vec<Cell> {
         match (header.command, who) {
             (EXTEND2, Who::Relay(_)) => self.extend2(id, hop, body),
             (BEGIN_DIR, Who::Relay(at)) => {
@@ -294,7 +311,11 @@ impl World {
             (INTRODUCE1, Who::Relay(at)) => self.introduce1(id, hop, at, body),
             (BEGIN, Who::Service) => {
                 self.service_begins.push(body.to_vec());
-                self.circuits.get_mut(&id).unwrap().streams.insert(header.stream, StreamKind::Service);
+                self.circuits
+                    .get_mut(&id)
+                    .unwrap()
+                    .streams
+                    .insert(header.stream, StreamKind::Service);
                 vec![self.reply(id, hop, CONNECTED, header.stream, &[])]
             }
             (DATA, Who::Service) => {
@@ -303,7 +324,9 @@ impl World {
                 self.stream_out(id, hop, header.stream, &reply)
             }
             (SENDME, _) if self.strict_windows => self.sendme(id, header.stream, body),
-            (BEGIN, Who::Relay(_)) => panic!("a BEGIN reached a relay: {:?}", core::str::from_utf8(body)),
+            (BEGIN, Who::Relay(_)) => {
+                panic!("a BEGIN reached a relay: {:?}", core::str::from_utf8(body))
+            }
             _ => Vec::new(),
         }
     }
@@ -324,7 +347,9 @@ impl World {
         }
         let hlen = u16::from_be_bytes([body[at + 2], body[at + 3]]) as usize;
         let skin = body[at + 4..at + 4 + hlen].to_vec();
-        let target = self.by_rsa(&rsa.expect("EXTEND2 names an RSA identity")).expect("EXTEND2 to a known relay");
+        let target = self
+            .by_rsa(&rsa.expect("EXTEND2 names an RSA identity"))
+            .expect("EXTEND2 to a known relay");
         let relay = &self.relays[target].relay;
         let mut want_addr = relay.address.to_vec();
         want_addr.extend_from_slice(&relay.or_port.to_be_bytes());
@@ -340,13 +365,27 @@ impl World {
         vec![self.reply(id, hop, EXTENDED2, 0, &out)]
     }
 
-    fn hsdir_request(&mut self, id: u32, hop: usize, at: usize, stream: u16, body: &[u8]) -> Vec<Cell> {
+    fn hsdir_request(
+        &mut self,
+        id: u32,
+        hop: usize,
+        at: usize,
+        stream: u16,
+        body: &[u8],
+    ) -> Vec<Cell> {
         if self.circuits[&id].streams.get(&stream) != Some(&StreamKind::Dir) {
             return Vec::new();
         }
         self.hsdirs_asked.push(at);
-        let want = format!("GET /tor/hs/3/{} HTTP/1.0\r\n\r\n", STANDARD_NO_PAD.encode(self.service.blinded.public));
-        assert_eq!(core::str::from_utf8(body).unwrap(), want, "the HSDir request names the blinded key");
+        let want = format!(
+            "GET /tor/hs/3/{} HTTP/1.0\r\n\r\n",
+            STANDARD_NO_PAD.encode(self.service.blinded.public)
+        );
+        assert_eq!(
+            core::str::from_utf8(body).unwrap(),
+            want,
+            "the HSDir request names the blinded key"
+        );
         let answer = if self.relays[at].garbage {
             b"HTTP/1.0 200 OK\r\n\r\nhs-descriptor 3\nthis is not a descriptor\n".to_vec()
         } else if self.relays[at].holds {
@@ -364,61 +403,49 @@ impl World {
         self.introduced_at.push(at);
         /* The service's view, recorded even when this point refuses, so a
          * test can follow the effort from one introduction to the next. */
-        let pow = self.service.introduce(index, body).expect("the service reads the introduction").pow;
+        let pow =
+            self.service.introduce(index, body).expect("the service reads the introduction").pow;
         let seen = pow.map(|p| (p.effort, self.pow_holds(&p)));
         self.pow_seen.push(seen);
         if let Some(p) = pow {
             self.pow_nonces.push(p.nonce);
         }
         if let Some(status) = self.relays[at].refuse {
-            return vec![self.reply(id, hop, INTRODUCE_ACK, 0, &[(status >> 8) as u8, status as u8, 0])];
+            return vec![self.reply(
+                id,
+                hop,
+                INTRODUCE_ACK,
+                0,
+                &[(status >> 8) as u8, status as u8, 0],
+            )];
         }
-        let request = self.service.introduce(index, body).expect("the service accepts the introduction");
+        let request =
+            self.service.introduce(index, body).expect("the service accepts the introduction");
         let mut out = vec![self.reply(id, hop, INTRODUCE_ACK, 0, &[0, 0, 0])];
         if !self.meets {
             return out;
         }
-        let rp_circuit = *self.cookies.get(&request.cookie).expect("the cookie names an established rendezvous point");
+        let rp_circuit = *self
+            .cookies
+            .get(&request.cookie)
+            .expect("the cookie names an established rendezvous point");
         let rp = match self.circuits[&rp_circuit].who[2] {
             Who::Relay(r) => r,
             Who::Service => unreachable!(),
         };
-        assert_eq!(request.rp_onion_key, self.relays[rp].relay.ntor_onion_key, "the client named the rendezvous point's key");
+        assert_eq!(
+            request.rp_onion_key, self.relays[rp].relay.ntor_onion_key,
+            "the client named the rendezvous point's key"
+        );
         assert_eq!(request.rp_specs, specs(&self.relays[rp].relay), "and its link specifiers");
         let (y, _) = self.draw.x25519();
-        let (handshake, keys) = self.service.rendezvous(index, &request, &y, self.bad_rendezvous_mac);
+        let (handshake, keys) =
+            self.service.rendezvous(index, &request, &y, self.bad_rendezvous_mac);
         out.push(self.reply(rp_circuit, 2, RENDEZVOUS2, 0, &handshake));
         let circuit = self.circuits.get_mut(&rp_circuit).unwrap();
         circuit.hops.push(ntor::service_hop(&keys));
         circuit.who.push(Who::Service);
         out
-    }
-
-    /// hs_pow_verify: the seed head names the service's seed, the nonce has
-    /// not been seen, the Equi-X solution holds for the challenge, and
-    /// BLAKE2b-32(challenge | solution) * effort fits in 32 bits. The effort
-    /// check uses the blake2 crate, not the client's BLAKE2b; Equi-X is the
-    /// nonos_equix verifier, which equix_proofs holds to the fork's own.
-    fn pow_holds(&self, p: &super::service::PowField) -> bool {
-        use blake2::digest::{Update as _, VariableOutput};
-        let seed = super::descriptor::pow_seed();
-        if p.seed_head != seed[..4] || self.pow_nonces.contains(&p.nonce) {
-            return false;
-        }
-        let mut challenge = b"Tor hs intro v1\0".to_vec();
-        challenge.extend_from_slice(&self.service.blinded.public);
-        challenge.extend_from_slice(&seed);
-        challenge.extend_from_slice(&p.nonce);
-        challenge.extend_from_slice(&p.effort.to_be_bytes());
-        if nonos_equix::verify(&challenge, &nonos_equix::Solution::from_bytes(&p.solution)).is_err() {
-            return false;
-        }
-        let mut h = blake2::Blake2bVar::new(4).unwrap();
-        h.update(&challenge);
-        h.update(&p.solution);
-        let mut r = [0u8; 4];
-        h.finalize_variable(&mut r).unwrap();
-        u64::from(u32::from_be_bytes(r)) * u64::from(p.effort) <= u64::from(u32::MAX)
     }
 
     /// `bytes` as DATA cells on `stream` from hop `hop`, then END DONE: all at
@@ -433,7 +460,8 @@ impl World {
             flow.backlog.push_back((hop, END, stream, vec![6]));
             return self.flush(id);
         }
-        let mut out: Vec<Cell> = bytes.chunks(498).map(|piece| self.reply(id, hop, DATA, stream, piece)).collect();
+        let mut out: Vec<Cell> =
+            bytes.chunks(498).map(|piece| self.reply(id, hop, DATA, stream, piece)).collect();
         out.push(self.reply(id, hop, END, stream, &[6]));
         out
     }
@@ -509,49 +537,5 @@ impl World {
     }
 }
 
-/// A relay's link specifiers as the descriptor and INTRODUCE1 write them.
-pub fn specs(relay: &Relay) -> Vec<u8> {
-    let mut out = vec![3u8, 0, 6];
-    out.extend_from_slice(&relay.address);
-    out.extend_from_slice(&relay.or_port.to_be_bytes());
-    out.extend_from_slice(&[2, 20]);
-    out.extend_from_slice(&relay.rsa_identity);
-    out.extend_from_slice(&[3, 32]);
-    out.extend_from_slice(&relay.ed25519_identity);
-    out
-}
-
-/// A relay numbered `i`, every flag a lookup needs, on its own /16.
-pub fn relay(i: u32) -> SimRelay {
-    let (onion, ntor_key) = keys::x25519("relay-ntor", i);
-    let ed = ed25519_dalek::SigningKey::from_bytes(&keys::bytes32("relay-ed", i)).verifying_key().to_bytes();
-    let mut rsa = [0u8; 20];
-    rsa.copy_from_slice(&keys::bytes32("relay-rsa", i)[..20]);
-    SimRelay {
-        relay: Relay {
-            address: [10, i as u8, 0, 1],
-            or_port: 9001,
-            rsa_identity: rsa,
-            ed25519_identity: ed,
-            ntor_onion_key: ntor_key,
-            flags: Flags {
-                running: true,
-                valid: true,
-                fast: true,
-                stable: true,
-                guard: true,
-                exit: false,
-                authority: false,
-                hsdir: true,
-            },
-            weight: 1000,
-            exits_web: false,
-        },
-        onion,
-        holds: false,
-        refuse: None,
-        intro_index: None,
-        garbage: false,
-        listed: true,
-    }
-}
+#[path = "net_pow.rs"]
+mod net_pow;

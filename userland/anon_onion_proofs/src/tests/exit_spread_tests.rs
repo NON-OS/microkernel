@@ -16,9 +16,9 @@
 
 //! An install's streams over separate circuits (spread_rule.rs): one
 //! installer's four streams take four circuits, the warm one first; a fifth
-//! joins one; another installer's streams are not counted against it; a
-//! stream refused before it connected goes to a circuit its others are not
-//! on; and browsing never takes the warm circuit.
+//! joins one; and browsing never takes the warm circuit. Another installer's
+//! streams never ride its circuits (isolation_tests.rs); a stream sent again
+//! goes where its others are not (exit_spread_again_tests.rs).
 
 use std::collections::BTreeSet;
 use std::vec::Vec;
@@ -47,14 +47,6 @@ fn four_streams_of_one_installer_take_four_circuits_warm_first() {
 }
 
 #[test]
-fn another_installers_streams_do_not_count_against_it() {
-    let (mut n, ids) = four();
-    let a = n.open_for(443, true, 41).expect("opened");
-    let b = n.open_for(443, true, 42).expect("opened");
-    assert_eq!((n.stream(a).0, n.stream(b).0), (ids[0], ids[0]), "each installer's first takes the warm one");
-}
-
-#[test]
 fn browsing_never_takes_the_warm_circuit_beside_an_installs_streams() {
     let (mut n, ids) = four();
     for _ in 0..3 {
@@ -64,19 +56,4 @@ fn browsing_never_takes_the_warm_circuit_beside_an_installs_streams() {
         let s = n.open(443, false).expect("opened");
         assert_ne!(n.stream(s).0, ids[0]);
     }
-}
-
-#[test]
-fn a_stream_refused_before_it_connected_goes_where_its_others_are_not() {
-    let mut n = net(&LINES);
-    let ids: Vec<u32> = [0, 3, 4, 6, 7].into_iter().map(|exit| n.circuit(exit)).collect();
-    n.state.circuits[0].warm = true;
-    let streams: Vec<u16> = (0..3).map(|_| n.open_for(443, true, 41).expect("opened")).collect();
-    let before: Vec<u32> = streams.iter().map(|s| n.stream(*s).0).collect();
-    let broken = streams[1];
-    n.answer(before[1], END, broken, &[4]);
-    let after = n.stream(broken).0;
-    assert!(after != 0, "sent to another exit at once");
-    assert!(!before.contains(&after) || after == before[1], "not onto a sibling's circuit: {before:?} -> {after}");
-    assert!(ids.contains(&after));
 }
