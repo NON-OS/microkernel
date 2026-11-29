@@ -35,12 +35,14 @@ pub(super) fn container(name: &str) -> bool {
 }
 
 /// Painting one band: the definitions, the band, the clip masks of the
-/// open groups, how deep `use` references nest, and how many more tags
-/// may be visited, which bounds the work references can multiply.
+/// open groups, how deep `use` references nest, how many more tags may be
+/// visited, which bounds the work references can multiply, and the
+/// painting work left for the whole image, every band's included.
 pub(super) struct Walk<'d, 'r> {
     pub defs: &'d Defs<'d>,
     pub r: &'r mut Raster,
     pub masks: Vec<Raster>,
     pub depth: u32,
     pub budget: u32,
+    pub work: u64,
 }
