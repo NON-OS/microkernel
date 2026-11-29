@@ -16,11 +16,11 @@ choice](../using/privacy-network.md), except where a row says otherwise.
 | `ethereum-rpc.publicnode.com`, `mainnet.gateway.tenderly.co`, `rpc.mevblocker.io` | Wallet | You open the wallet on mainnet; never Direct | Do not open the wallet |
 | `ethereum-sepolia-rpc.publicnode.com`, `sepolia.gateway.tenderly.co` | Wallet | The same on Sepolia | The same |
 | `rpc.sepolia.ethpandaops.io` | Wallet | The same on Sepolia | The same |
-| `1.rpc.thirdweb.com`, `eth.rpc.blxrbdn.com`, `eth-mainnet.public.blastapi.io` | Shield | You use the NOX Shield on mainnet; Nym or Anyone only | Do not use the Shield |
+| `1.rpc.thirdweb.com`, `eth.rpc.blxrbdn.com`, `eth-mainnet.public.blastapi.io` | Shield | You use the NOX Shield on mainnet; Nym or Tor only | Do not use the Shield |
 | `rpc.flashbots.net`, `sepolia.rpc.thirdweb.com` | Shield | The same | The same |
-| `huggingface.co` | Model fetch | You download a Qwen model; Anyone unless you ask for Direct | Do not download |
-| `dl-cdn.alpinelinux.org` | Linux installer | You install a Linux package; Anyone, or direct to a private address | Do not install |
-| `tool.linux.net` | Terminal | You run, in the Terminal, a Linux program whose signed market policy grants NET_ANON. The personality asks the kernel for that program's network ticket and exits; the Terminal starts the same command once more as this role, whose traffic goes over Anyone only and only where the program's policy lets it reach. No other program, and no run started any other way, can ask for it | Do not run that program, or uninstall it |
+| `huggingface.co` | Model fetch | You download a Qwen model; Tor unless you ask for Direct | Do not download |
+| `dl-cdn.alpinelinux.org` | Linux installer | You install a Linux package; Tor, or direct to a private address | Do not install |
+| `tool.linux.net` | Terminal | You run, in the Terminal, a Linux program whose signed market policy grants NET_ANON. The personality asks the kernel for that program's network ticket and exits; the Terminal starts the same command once more as this role, whose traffic goes over Tor only and only where the program's policy lets it reach. No other program, and no run started any other way, can ask for it | Do not run that program, or uninstall it |
 
 The browser and the terminal go wherever you point them; this list covers only
 the places their code names. The model catalogue carries the Qwen file URLs as
@@ -34,16 +34,11 @@ signed data, written at build time by `tools/nonos_qwen_tier/download.py`.
 
 | Address | Who | When | How to turn it off |
 |---|---|---|---|
-| `iywfqrj6xyqey574vjtljswxhzeoeqfvlmpqfueva4stooiu3blo7sqd.anyone` | Shield | Pool landers, as Anyone onion services | Do not use the Shield |
-| `5swdytwdtcspbntuofrknlqa7ls2nw2zol2o6tts2jv5hs67n4ee5nad.anyone` | Shield | The same | The same |
-| `ywhgp672zlndlpjubaq23yhbuy526335jfgl2zr74emhgoepovh56lid.anyone` | Shield | The same | The same |
-| `wusdfhdpumeamiyex3v625zled37m2lw24x4bxr3mngu75ryz7vurvad.anyone` | Shield | The same | The same |
-| `dns-stage-1.anyone.anyone`, `hnsywhyh3zvvqzkmum7b3fxueii3bueeqjbwkfpngcqktxmubedrf5yd.anyone` | `net_anon` | A short `.anyone` name is looked up | Use full addresses |
-| `dns-stage-2.anyone.anyone`, `xxfuq2xfwq7vxgadwywmtmfzeyk5j2oxhjhbn3onaq5h7yp7e3tpmkqd.anyone` | `net_anon` | The same | The same |
-| `dns-stage-3.anyone.anyone`, `xvtw2foswsovdutimyjo66zy3k26uehfcwdgrakut43cw4fto2djo2qd.anyone` | `net_anon` | The same | The same |
-| `dns-live-1.anyone.anyone`, `gadmrvl67444hgzrhsnhzknxaimfnzp6az3wq4d2j7hrf7th34elrrad.anyone` | `net_anon` | The same | The same |
-| `dns-live-2.anyone.anyone`, `kjlkfrfxquevo64qv4gssl3t52tiuay2muj7u4rox4llxboj4c4ypcid.anyone` | `net_anon` | The same | The same |
-| `dns-live-3.anyone.anyone`, `jntoblprbfgcpldwuzobmzsdjs6mtwtr3dtn3mtgdjnk6j7x2frcabad.anyone` | `net_anon` | The same | The same |
+| `mforujillfk4w5h2zqgxdzendn3qb2zes4r2h57ownojshhmtcdzgdyd.onion` | Shield | Pool landers, as Tor onion services, the first tried first | Do not use the Shield |
+| `lfpw5uoslfiqmwsc7o2d2qts3grmfnixrhae3hkgkv6x4dlxpvafp4yd.onion` | Shield | The same | The same |
+| `7ywwruseitmycfjwh2upbecetm6edej7pkxpp4xtzmtioes4ubs63kad.onion` | Shield | The same | The same |
+| `g7uyxmffgim7sneprrkdp4ecshupvd3kuaadho6f7e2gcd3gazimriyd.onion` | Shield | The same | The same |
+| `ewjq3ue43pclh6qyx3triup7org64nykbjgy7tmderlzzx27kstfdiqd.onion` | Shield | The same | The same |
 
 Hidden services never leave their network: this machine reaches them through a
 circuit and never learns or dials their address.
