@@ -16,12 +16,13 @@
 
 //! Choosing which circuit a new stream goes down.
 
-use crate::circuit::{CircuitStage, Purpose};
+use crate::circuit::{may_ride, Isolation};
 use crate::trace;
 
 use super::super::spread_rule::rank;
 use super::super::state::Manager;
-use super::super::warm_rule::{may_take, spent};
+use super::circuit_fits::scan;
+pub(super) use super::circuit_fits::{fits, usable};
 
 /*
  * Taking the first open circuit every time is what made browsing over the mixnet
@@ -45,13 +46,22 @@ pub(super) fn pick(
     port: u16,
     install: bool,
     caller: u32,
+    iso: Isolation,
 ) -> Option<usize> {
     let (cursor, n) = (state.circuit_cursor, state.circuits.len());
-    let takes = |i: usize| usable(state, i, now, install) && fits(state, i, port);
+    /* Never a circuit another key has ridden (circuit/isolation.rs). */
+    let takes = |i: usize| {
+        may_ride(state.circuits[i].isolation, iso)
+            && usable(state, i, now, install)
+            && fits(state, i, port)
+    };
     let mine = |i: usize| {
         let id = state.circuits[i].id;
         caller != 0
-            && state.streams.iter().any(|s| s.caller == caller && s.circuit == id && s.stage.is_live())
+            && state
+                .streams
+                .iter()
+                .any(|s| s.caller == caller && s.circuit == id && s.stage.is_live())
     };
     let ranked = |i: usize| {
         let c = &state.circuits[i];
@@ -69,21 +79,4 @@ pub(super) fn pick(
     let best = best?;
     state.circuit_cursor = best.wrapping_add(1);
     Some(best)
-}
-
-fn scan(n: usize, cursor: usize, takes: impl Fn(usize) -> bool) -> Option<usize> {
-    (0..n).map(|step| (cursor.wrapping_add(step)) % n).find(|&i| takes(i))
-}
-
-/// Whether the exit of the circuit at `index` takes a stream to `port`.
-pub(super) fn fits(state: &Manager, index: usize, port: u16) -> bool {
-    state.circuits[index].path.last().is_some_and(|exit| state.exits.takes(exit, port))
-}
-
-pub(super) fn usable(state: &Manager, index: usize, now: u64, install: bool) -> bool {
-    let c = &state.circuits[index];
-    c.stage == CircuitStage::Open
-        && c.purpose == Purpose::General
-        && may_take(install, c.warm)
-        && !spent(c.warm, c.failures, c.opened_at, now)
 }

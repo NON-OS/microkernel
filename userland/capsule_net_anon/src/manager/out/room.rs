@@ -24,10 +24,10 @@ use super::super::state::Manager;
 use super::super::warm_rule::may_take;
 
 /*
- * Three general circuits are the most held, and with each exit letting out
- * only the web ports a stream to another port would wait for one of them to
- * go stale, ten minutes. One that is open and carries no live stream is torn
- * down instead, with a DESTROY as retire.rs sends, and the next draw is for
+ * CIRCUIT_MAX general circuits are the most held, and a stream whose port no
+ * held exit lets out, or whose app no held circuit is bound to
+ * (circuit/isolation.rs), would wait for one of them to go stale, ten
+ * minutes. One that is open and carries no live stream is torn down instead, with a DESTROY as retire.rs sends, and the next draw is for
  * the port. A circuit carrying a stream is never touched, whatever its exit,
  * and nor is the warm one, which is kept for installs.
  */

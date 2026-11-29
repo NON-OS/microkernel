@@ -31,6 +31,12 @@ pub fn not_up() {
     NOT_UP.store(true, Ordering::Relaxed);
 }
 
+/// Whether the last connect was refused because the network is not up, as
+/// `after_sweep` is about to read it.
+pub fn network_down() -> bool {
+    NOT_UP.load(Ordering::Relaxed)
+}
+
 /// When to sweep again, after one that left `held` certificates in hand.
 pub fn after_sweep(held: usize, now: u64) -> u64 {
     let not_up = NOT_UP.swap(false, Ordering::Relaxed);

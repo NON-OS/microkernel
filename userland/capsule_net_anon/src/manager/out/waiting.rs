@@ -17,6 +17,9 @@
 //! The streams waiting for a circuit whose exit takes their port, each turn.
 
 use crate::stream::StreamStage;
+use crate::stream::REASON_NOROUTE;
+
+use super::super::availability::{self, Availability};
 use crate::trace;
 
 use super::super::state::Manager;
@@ -30,10 +33,22 @@ use super::want::{Want, WEB};
 /// must take: the first port still waited on, or the web ports.
 pub fn waiting(state: &mut Manager, now: u64) -> Want {
     let mut want = None;
+    /*
+     * A stream held before Tor became unavailable must not open after it:
+     * it ends now, as its own wait would, rather than sending its BEGIN down
+     * a circuit that opens later. Streams already open carry on.
+     */
+    let unavailable = matches!(availability::of(state, now), Availability::Unavailable(_));
     for at in 0..state.streams.len() {
         let stream = &mut state.streams[at];
         let Some(held) = stream.held.as_ref() else { continue };
         if stream.circuit != 0 || stream.stage != StreamStage::Opening {
+            continue;
+        }
+        if unavailable {
+            stream.stage = StreamStage::Ended(REASON_NOROUTE);
+            stream.held = None;
+            trace::say_num(b"held stream ended, tor unavailable", stream.id as u64);
             continue;
         }
         if now >= held.until {
@@ -43,8 +58,10 @@ pub fn waiting(state: &mut Manager, now: u64) -> Want {
             continue;
         }
         let (port, install) = (held.port, held.install);
-        let caller = state.streams[at].caller;
-        if !pick(state, now, port, install, caller).is_some_and(|index| attach(state, at, index)) {
+        let (caller, iso) = (state.streams[at].caller, state.streams[at].isolation);
+        if !pick(state, now, port, install, caller, iso)
+            .is_some_and(|index| attach(state, at, index))
+        {
             want = want.or(Some((port, install)));
         }
     }

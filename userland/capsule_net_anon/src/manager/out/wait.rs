@@ -16,6 +16,7 @@
 
 //! A stream that waits for a circuit whose exit takes its port.
 
+use crate::circuit::Isolation;
 use crate::path::{any_exit, Relay};
 use crate::stream::{begin_body, Held, Stream};
 use crate::trace;
@@ -33,6 +34,7 @@ use super::send_relay::SendError;
 /// with no exit for the port in a whole directory it is refused as NoExit,
 /// which asking again does not change while this consensus holds
 /// (no_exit.rs). A directory still filling may yet bring one: NoCircuit.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn wait(
     state: &mut Manager,
     host: &[u8],
@@ -41,6 +43,7 @@ pub(super) fn wait(
     owner: u32,
     install: bool,
     caller: u32,
+    iso: Isolation,
 ) -> Result<u16, SendError> {
     if no_exit(state, port) {
         trace::say(b"stream refused, no exit in the consensus takes its port");
@@ -57,6 +60,7 @@ pub(super) fn wait(
     let mut stream = Stream::new(id, 0);
     stream.owner = owner;
     stream.caller = caller;
+    stream.isolation = iso;
     stream.held = Some(Held::new(body, port, now, install));
     state.streams.push(stream);
     trace::say_num(b"stream waits for an exit that takes its port", id as u64);

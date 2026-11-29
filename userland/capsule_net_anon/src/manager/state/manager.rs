@@ -39,7 +39,7 @@ pub struct Manager {
     /*
      * The earliest time the bootstrap may try again. A stack with no address of
      * its own refuses every connect instantly, so retrying on the next turn swept
-     * all seven authorities per turn: one boot measured 147 refusals.
+     * every authority per turn: one boot measured 147 refusals.
      */
     pub retry_after: u64,
     /// Certificates that anchored, by authority index.
@@ -50,6 +50,9 @@ pub struct Manager {
     pub refetch: Vec<usize>,
     /// Consensus entries, kept while their microdescriptors arrive.
     pub entries: Vec<Entry>,
+    /// `entries[..missing]` are those whose microdescriptor was not held when
+    /// the consensus was installed: the only ones the batches ask for.
+    pub missing: usize,
     /// Microdescriptors that have arrived and matched a digest the consensus
     /// named, keyed by that digest.
     pub micro: Vec<([u8; 32], Microdesc)>,
@@ -77,8 +80,6 @@ pub struct Manager {
     /// Client authorization keys, each with the pid that gave it. Memory
     /// only; the secrets are wiped when an entry goes.
     pub client_keys: Vec<(ClientKey, u32)>,
-    /// Short names: the signed list, this boot's pins, and its fetch.
-    pub names: crate::manager::names::NameState,
     /// One link to one guard, shared by every circuit, as a relay expects.
     pub link: Option<Link>,
     pub circuits: Vec<Circuit>,
@@ -101,9 +102,25 @@ pub struct Manager {
     /// A consensus that was Ready is being replaced; the relays, weights and
     /// times in hand serve until the new set is whole (refresh_rule.rs).
     pub refreshing: bool,
+    /// When this bootstrap began, in whole seconds; 0 until the first idle
+    /// turn. The cold deadline (availability.rs) runs from here.
+    pub began: u64,
+    /// The last thing the bootstrap or the link met that went wrong.
+    pub last: Option<super::super::availability::Why>,
+    /// A signed consensus said this client is too old. Cleared when one is
+    /// installed.
+    pub outdated: bool,
+    /// Since when a link has been wanted and not open; 0 otherwise.
+    pub link_wanted_since: u64,
+    /// The availability last written to the serial log, so a change is
+    /// said once.
+    pub said: Option<super::super::availability::Availability>,
     /// The new consensus's times, weights and signatures, held during a
     /// refresh until its relays are swapped in.
     pub next: Option<NextConsensus>,
+    /// Whole joins in a row that drew no path, which set how long the next
+    /// fetch waits (no_path_rule.rs).
+    pub no_path: u32,
 }
 
 /// What a refreshed consensus brings beyond its relays.
