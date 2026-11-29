@@ -24,12 +24,14 @@ mod ports;
 mod refused;
 mod relay;
 mod select;
+mod short;
 mod through;
 mod weights;
 
 pub use build::{draw_middle, draw_path, draw_path_through};
 pub use exits::Exits;
 pub use ports::Ports;
-pub use relay::{Flags, Relay};
+pub use relay::{Family, Flags, Relay, FAMILY_MAX};
 pub use select::{any_exit, Taken};
+pub use short::short_of;
 pub use weights::Weights;

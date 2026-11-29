@@ -14,27 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
-//! An Anyone onion address: `<56 base32 characters>.anyone`.
-//!
-//! The fork keeps Tor's v3 layout (rend-spec-v3 section 6) and changes the
-//! suffix and the checksum prefix: `.anyone` and ".anyone checksum"
-//! (HS_SERVICE_ADDR_SUFFIX and HS_SERVICE_ADDR_CHECKSUM_PREFIX in its
-//! src/feature/hs/hs_common.h). An address is the service's Ed25519 identity
-//! key, two checksum bytes and the version, base32 encoded.
+//! A Tor v3 onion address: `<56 base32 characters>.onion` (rend-spec-v3
+//! section 6, HS_SERVICE_ADDR_SUFFIX and HS_SERVICE_ADDR_CHECKSUM_PREFIX in
+//! Tor's src/feature/hs/hs_common.h). An address is the service's Ed25519
+//! identity key, two checksum bytes and the version, base32 encoded.
 
 use crate::crypto::keccak::sha3_256_parts;
 
 /// The suffix a host name must end in to be looked up as an onion service.
-pub const SUFFIX: &[u8] = b".anyone";
-const CHECKSUM_PREFIX: &[u8] = b".anyone checksum";
+pub const SUFFIX: &[u8] = b".onion";
+const CHECKSUM_PREFIX: &[u8] = b".onion checksum";
 const VERSION: u8 = 3;
 const ENCODED_BYTES: usize = 56;
 
 /// Whether `host` names an onion service at all. A name that ends in the
 /// suffix but is not a valid address is still an onion name: it is refused,
 /// never sent to an exit as a host name. The root's trailing dot names the
-/// same thing (`x.anyone.`), and nonos_route_link passes it through as
+/// same thing (`x.onion.`), and nonos_route_link passes it through as
 /// written, so it is an onion name too; read without it, it went to an exit
 /// in a BEGIN and named the service there.
 pub fn is_onion(host: &[u8]) -> bool {
@@ -53,7 +49,7 @@ fn rooted(host: &[u8]) -> &[u8] {
 }
 
 /// The identity key `host` names. Any labels before the address are
-/// ignored, as Tor ignores them (`www.<address>.anyone` names the same
+/// ignored, as Tor ignores them (`www.<address>.onion` names the same
 /// service). `None` for a wrong length, a bad character, a version other
 /// than 3 or a checksum that does not match.
 pub fn parse(host: &[u8]) -> Option<[u8; 32]> {
@@ -83,29 +79,6 @@ pub fn parse(host: &[u8]) -> Option<[u8; 32]> {
         return None;
     }
     Some(key)
-}
-
-/// The address of the service whose identity key is `key`, lowercase, the
-/// suffix included: what a resolved short name is shown as.
-pub fn encode(key: &[u8; 32]) -> [u8; ENCODED_BYTES + 7] {
-    let mut raw = [0u8; 35];
-    raw[..32].copy_from_slice(key);
-    raw[32..34].copy_from_slice(&checksum(key));
-    raw[34] = VERSION;
-    let alphabet = b"abcdefghijklmnopqrstuvwxyz234567";
-    let mut out = [0u8; ENCODED_BYTES + 7];
-    let (mut acc, mut bits, mut at) = (0u64, 0u32, 0usize);
-    for byte in raw {
-        acc = (acc << 8) | u64::from(byte);
-        bits += 8;
-        while bits >= 5 {
-            bits -= 5;
-            out[at] = alphabet[((acc >> bits) & 31) as usize];
-            at += 1;
-        }
-    }
-    out[ENCODED_BYTES..].copy_from_slice(SUFFIX);
-    out
 }
 
 fn checksum(key: &[u8; 32]) -> [u8; 2] {

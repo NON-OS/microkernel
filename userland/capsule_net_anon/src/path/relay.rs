@@ -33,6 +33,45 @@ pub struct Flags {
     pub hsdir: bool,
 }
 
+/// Family IDs one relay may carry. A relay declaring more is left out of the
+/// relay set (manager/relays.rs) rather than kept with some of them dropped:
+/// a dropped ID is a family the path would no longer keep apart.
+pub const FAMILY_MAX: usize = 8;
+
+/// The families a relay belongs to, as indices into the family IDs of the
+/// consensus it was joined under. Indices from two different consensuses are
+/// never compared: a path is drawn from one relay set.
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+pub struct Family {
+    ids: [u32; FAMILY_MAX],
+    len: u8,
+}
+
+impl Family {
+    /// In no family: shares nothing with anything.
+    pub const NONE: Family = Family { ids: [0; FAMILY_MAX], len: 0 };
+
+    /// `None` when there are more than `FAMILY_MAX`.
+    pub fn of(ids: &[u32]) -> Option<Family> {
+        if ids.len() > FAMILY_MAX {
+            return None;
+        }
+        let mut out = Family::NONE;
+        out.ids[..ids.len()].copy_from_slice(ids);
+        out.len = ids.len() as u8;
+        Some(out)
+    }
+
+    pub fn ids(&self) -> &[u32] {
+        &self.ids[..self.len as usize]
+    }
+
+    /// True when the two have a family ID in common.
+    pub fn shares(&self, other: &Family) -> bool {
+        self.ids().iter().any(|id| other.ids().contains(id))
+    }
+}
+
 /// One relay, assembled from a consensus entry and the microdescriptor it
 /// points at. Both halves are required: the consensus says where a relay is
 #[derive(Clone)]
@@ -48,6 +87,8 @@ pub struct Relay {
     pub weight: u32,
     /// True when the relay's exit policy accepts port 80 or 443.
     pub exits_web: bool,
+    /// The families it was proved to belong to (`family-ids`).
+    pub family: Family,
 }
 
 impl Relay {

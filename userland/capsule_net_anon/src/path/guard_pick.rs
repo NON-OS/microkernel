@@ -29,7 +29,7 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 
-use super::relay::Relay;
+use super::relay::{Family, Relay};
 use super::select::{choose, Taken};
 use super::weights::{Position, Weights};
 
@@ -42,7 +42,13 @@ pub fn give_up(given_up: &mut Vec<Taken>, relay: &Relay) {
     if given_up.len() >= GIVEN_UP_MAX {
         given_up.remove(0);
     }
-    given_up.push(Taken { identity: relay.rsa_identity, address: relay.address });
+    /* The guard itself and its /16, not its family: a family is not
+     * unreachable because one of its relays was. */
+    given_up.push(Taken {
+        identity: relay.rsa_identity,
+        address: relay.address,
+        family: Family::NONE,
+    });
 }
 
 /// Draw a guard that avoids every guard in `given_up`. When that leaves
@@ -78,4 +84,3 @@ pub const LINK_YOUNG_SECONDS: u64 = 30;
 pub fn died_young(opened_at: u64, now: u64) -> bool {
     now < opened_at.saturating_add(LINK_YOUNG_SECONDS)
 }
-

@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Client authorization keys, as callers hand them over.
 
 use crate::onion::address::{is_onion, parse, SUFFIX};
@@ -28,7 +27,7 @@ const KEYS_MAX: usize = 16;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum KeyError {
-    /// Not a key line in the fork's `.auth_private` format.
+    /// Not a key line in Tor's `.auth_private` format.
     Malformed,
     /// Another caller gave the key held for that service, and only it may
     /// replace or take it back.
@@ -66,7 +65,11 @@ pub fn forget_client_key(state: &mut Manager, address: &[u8], owner: u32) -> Res
         parse(&host)
     }
     .ok_or(KeyError::Malformed)?;
-    let at = state.client_keys.iter().position(|(k, _)| k.identity == identity).ok_or(KeyError::Malformed)?;
+    let at = state
+        .client_keys
+        .iter()
+        .position(|(k, _)| k.identity == identity)
+        .ok_or(KeyError::Malformed)?;
     if state.client_keys[at].1 != owner {
         return Err(KeyError::NotYours);
     }

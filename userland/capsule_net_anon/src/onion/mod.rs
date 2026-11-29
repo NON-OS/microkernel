@@ -14,13 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
-//! Onion services on the Anyone network: the client side.
-//!
-//! The fork keeps Tor's v3 onion services and renames the suffix and the
-//! checksum prefix. Everything here is pure and held in anon_ntor_proofs
-//! against the fork's own known answers; manager/onion drives it over the
-//! network.
+//! Tor v3 onion services: the client side (rend-spec-v3). Everything here
+//! is pure and held in anon_ntor_proofs against Tor's own known answers;
+//! manager/onion drives it over the network.
 
 pub mod address;
 pub mod blind;
@@ -32,7 +28,6 @@ pub mod desc;
 pub mod fetch;
 pub mod hs_ntor;
 pub mod lookup;
-pub mod names;
 pub mod period;
 pub mod pow;
 pub mod ring;

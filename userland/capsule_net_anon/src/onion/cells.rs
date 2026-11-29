@@ -14,9 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The relay messages a client sends and reads to reach an onion service
-//! (the fork's hs_cell.c and src/trunnel/hs/*.trunnel).
+//! (Tor's hs_cell.c and src/trunnel/hs/*.trunnel).
 
 extern crate alloc;
 
