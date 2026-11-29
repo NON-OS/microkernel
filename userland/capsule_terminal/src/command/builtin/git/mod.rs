@@ -18,9 +18,17 @@
 mod add;
 pub mod clone;
 mod commit;
+mod config;
+mod diff;
 mod dispatch;
+mod fetch;
+mod identity;
 mod init;
 mod log;
+mod merge;
+mod rebase;
+mod origin;
+mod pull;
 mod push;
 mod remote;
 mod repo;
