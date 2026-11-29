@@ -24,17 +24,38 @@ use nonos_git::{Storage, StorageError};
 
 pub struct DirStorage {
     root: PathBuf,
+    /// Every byte handed out by `read` and `read_at`, so a test can measure
+    /// what an operation reads.
+    reads: std::cell::Cell<u64>,
 }
 
 impl DirStorage {
     pub fn new(root: PathBuf) -> DirStorage {
-        DirStorage { root }
+        DirStorage { root, reads: std::cell::Cell::new(0) }
+    }
+
+    /// Bytes read so far.
+    #[allow(dead_code)]
+    pub fn bytes_read(&self) -> u64 {
+        self.reads.get()
     }
 }
 
 impl Storage for DirStorage {
     fn read(&self, path: &str) -> Result<Vec<u8>, StorageError> {
-        fs::read(self.root.join(path)).map_err(map_err)
+        let out = fs::read(self.root.join(path)).map_err(map_err)?;
+        self.reads.set(self.reads.get() + out.len() as u64);
+        Ok(out)
+    }
+
+    fn read_at(&self, path: &str, offset: u64, len: usize) -> Result<Vec<u8>, StorageError> {
+        use std::io::{Read, Seek, SeekFrom};
+        let mut file = fs::File::open(self.root.join(path)).map_err(map_err)?;
+        file.seek(SeekFrom::Start(offset)).map_err(map_err)?;
+        let mut out = Vec::new();
+        file.take(len as u64).read_to_end(&mut out).map_err(map_err)?;
+        self.reads.set(self.reads.get() + out.len() as u64);
+        Ok(out)
     }
 
     fn write(&mut self, path: &str, data: &[u8]) -> Result<(), StorageError> {
@@ -64,6 +85,32 @@ impl Storage for DirStorage {
 
     fn is_dir(&self, path: &str) -> bool {
         self.root.join(path).is_dir()
+    }
+
+    fn remove_file(&mut self, path: &str) -> Result<(), StorageError> {
+        let full = self.root.join(path);
+        if full.is_dir() {
+            return Err(StorageError::Io);
+        }
+        fs::remove_file(full).map_err(map_err)
+    }
+
+    fn remove_dir(&mut self, path: &str) -> Result<(), StorageError> {
+        let full = self.root.join(path);
+        if !full.exists() {
+            return Err(StorageError::NotFound);
+        }
+        if !full.is_dir() {
+            return Err(StorageError::Io);
+        }
+        // remove_dir refuses a directory with anything in it.
+        fs::remove_dir(full).map_err(|_| StorageError::Io)
+    }
+
+    fn set_executable(&mut self, path: &str, executable: bool) -> Result<(), StorageError> {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = if executable { 0o755 } else { 0o644 };
+        fs::set_permissions(self.root.join(path), fs::Permissions::from_mode(mode)).map_err(map_err)
     }
 }
 
