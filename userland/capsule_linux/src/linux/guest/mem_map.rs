@@ -32,7 +32,9 @@ impl Guest {
         if maps_full(self.regions.len(), self.regions.len() + 1) {
             return -1;
         }
-        let rc = map_span(self.pid, start, span, peer_prot(write, exec, true));
+        /* Code is filled at once from proved bytes; the rest when touched. */
+        let lazy = if exec { 0 } else { nonos_libc::peer::PEER_PROT_LAZY };
+        let rc = map_span(self.pid, start, span, peer_prot(write, exec, true) | lazy);
         if rc < 0 {
             return rc;
         }
