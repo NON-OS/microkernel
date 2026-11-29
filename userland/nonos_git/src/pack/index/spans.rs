@@ -36,7 +36,7 @@ pub(super) fn spans(pack: &[u8]) -> Result<Vec<(usize, u32)>, PackError> {
     // ones that were sent.
     super::super::checksum::verify(pack)?;
     let count = header::parse(pack)? as usize;
-    let mut out = Vec::with_capacity(count);
+    let mut out = Vec::with_capacity(count.min(super::super::header::RESERVE_CAP));
     let mut at = header::HEADER_LEN;
 
     for _ in 0..count {
