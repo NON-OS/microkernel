@@ -19,8 +19,9 @@
 //! Its own record name, so its key is derived apart from the account key's
 //! and neither record opens as the other.
 
-use nonos_vault::{open as vault_open, seal as vault_seal, OVERHEAD};
+use nonos_vault::{seal as vault_seal, OVERHEAD};
 
+use super::either::{open_either, Sealed};
 use super::error::VaultError;
 use super::root::machine_root;
 use super::wipe::wipe32;
@@ -46,21 +47,17 @@ pub fn seal_seed(seed: &[u8; SEED_LEN]) -> Result<[u8; SEED_BLOB_LEN], VaultErro
     sealed.map(|_| out).map_err(VaultError::from)
 }
 
-pub fn open_seed(bytes: &[u8]) -> Result<[u8; SEED_LEN], VaultError> {
-    let mut root = machine_root().map_err(|_| VaultError::NoKey)?;
+/// The sealed seed, and under which root it opened (either.rs).
+pub fn open_seed(bytes: &[u8]) -> Result<([u8; SEED_LEN], Sealed), VaultError> {
     let mut seed = [0u8; SEED_LEN];
-    let opened = vault_open(&root, RECORD, bytes, &mut seed);
-    wipe32(&mut root);
-    match opened {
-        Ok(SEED_LEN) => Ok(seed),
-        other => {
+    match open_either(RECORD, bytes, &mut seed) {
+        Ok((SEED_LEN, sealed)) => Ok((seed, sealed)),
+        Ok(_) => {
             for b in seed.iter_mut() {
                 unsafe { core::ptr::write_volatile(b, 0) };
             }
-            Err(match other {
-                Err(e) => VaultError::from(e),
-                Ok(_) => VaultError::from(nonos_vault::VaultError::BadLength),
-            })
+            Err(VaultError::from(nonos_vault::VaultError::BadLength))
         }
+        Err(e) => Err(e),
     }
 }

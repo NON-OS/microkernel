@@ -20,6 +20,7 @@ mod distinct;
 mod encode;
 mod errno;
 mod gated;
+mod gitcred_callers;
 mod lock_callers;
 mod ops;
 mod retired;
@@ -32,6 +33,7 @@ pub use decode::decode_request;
 pub use encode::encode_response;
 pub use errno::{EACCES, EBUSY, EINVAL, ENOENT, ENOSPC};
 pub use gated::wallet_only;
+pub use gitcred_callers::gitcred_may_ask;
 pub use lock_callers::lock_may_ask;
 pub use retired::retired;
 pub use types::{

@@ -24,6 +24,7 @@ dependencies = [
 name = "nonos_capsule_keyring"
 version = "0.3.0"
 dependencies = [
+ "nonos_gitcred",
  "nonos_hd",
  "nonos_lock",
  "nonos_nox_config",
@@ -32,6 +33,10 @@ dependencies = [
  "nonos_userland_libc",
  "nonos_vault",
 ]
+
+[[package]]
+name = "nonos_gitcred"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_hash"

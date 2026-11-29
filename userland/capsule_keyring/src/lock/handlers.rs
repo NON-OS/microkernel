@@ -32,6 +32,7 @@ use nonos_lock::SALT_LEN;
 use super::blob::{self, ReadError};
 use super::keeper::{Keeper, Outcome};
 use crate::protocol::{encode_response, Request};
+use crate::vault::Sealed;
 
 /// The verifier, and the blob made for it last.
 #[derive(Default)]
@@ -103,9 +104,25 @@ fn load(lock: &mut Lock, payload: &[u8], sender: u32, now: i64) -> (i32, Vec<u8>
         return (E_EXIST, Vec::new());
     }
     match blob::read(bytes) {
-        Ok(record) => {
+        Ok((record, sealed)) => {
             let _ = lock.keeper.load(record, now);
-            lock.blob = bytes.to_vec();
+            /*
+             * A blob sealed under the legacy root (ledger H-21) is made again
+             * under this capsule's bound root. The shell reads the blob back
+             * with OP_LOCK_STATE, which it asks right after a load and every
+             * few seconds, and writes it over the old one when it differs.
+             */
+            match sealed {
+                Sealed::Bound => lock.blob = bytes.to_vec(),
+                Sealed::Legacy => {
+                    lock.remake();
+                    // Not made now (no entropy): keep the blob that opened,
+                    // never an empty one the shell would write over it.
+                    if lock.blob.is_empty() {
+                        lock.blob = bytes.to_vec();
+                    }
+                }
+            }
             (OK, Vec::new())
         }
         Err(ReadError::NoKey) => (E_NOENT, Vec::new()),

@@ -24,7 +24,9 @@ use alloc::vec::Vec;
 use nonos_libc::{machine_key, MACHINE_KEY_NO_TPM};
 use nonos_lock::blob::{frame, split, Kind, BLOB_MAX, SEAL_ROOM};
 use nonos_lock::{Record, RECORD_LEN};
-use nonos_vault::{open as vault_open, seal as vault_seal, OVERHEAD, ROOT_LABEL};
+use nonos_vault::{seal as vault_seal, OVERHEAD, ROOT_LABEL};
+
+use crate::vault::{open_either, Sealed, VaultError};
 
 const RECORD: &[u8] = b"keyring.lock.verifier";
 
@@ -79,27 +81,35 @@ fn seal(root: &[u8; 32], plain: &[u8; RECORD_LEN], out: &mut [u8; BLOB_MAX]) -> 
     framed
 }
 
-/// The record in `bytes`, as `make` wrote it on this machine.
-pub fn read(bytes: &[u8]) -> Result<Record, ReadError> {
+/// The record in `bytes`, as `make` wrote it on this machine, and under which
+/// root a sealed one opened: a record sealed under the legacy root (ledger
+/// H-21) is to be made again, so the shell replaces the blob any capsule
+/// holding Crypto could open.
+pub fn read(bytes: &[u8]) -> Result<(Record, Sealed), ReadError> {
     let (kind, body) = split(bytes).ok_or(ReadError::Malformed)?;
-    let key = machine_key(ROOT_LABEL);
-    match (kind, key) {
-        (Kind::Plain, Err(MACHINE_KEY_NO_TPM)) => Record::decode(body).ok_or(ReadError::Malformed),
-        (Kind::Plain, Ok(mut root)) => {
-            wipe(&mut root);
-            Err(ReadError::NoKey)
-        }
-        (Kind::Sealed, Ok(mut root)) => {
+    match kind {
+        Kind::Plain => match machine_key(ROOT_LABEL) {
+            Err(MACHINE_KEY_NO_TPM) => {
+                Record::decode(body).map(|r| (r, Sealed::Bound)).ok_or(ReadError::Malformed)
+            }
+            Ok(mut root) => {
+                wipe(&mut root);
+                Err(ReadError::NoKey)
+            }
+            Err(_) => Err(ReadError::NoKey),
+        },
+        Kind::Sealed => {
             let mut plain = [0u8; RECORD_LEN];
-            let opened = vault_open(&root, RECORD, body, &mut plain);
-            wipe(&mut root);
-            let record = match opened {
-                Ok(RECORD_LEN) => Record::decode(&plain).ok_or(ReadError::Malformed),
-                _ => Err(ReadError::Malformed),
+            let record = match open_either(RECORD, body, &mut plain) {
+                Ok((RECORD_LEN, sealed)) => {
+                    Record::decode(&plain).map(|r| (r, sealed)).ok_or(ReadError::Malformed)
+                }
+                Ok(_) => Err(ReadError::Malformed),
+                Err(VaultError::NoKey) => Err(ReadError::NoKey),
+                Err(_) => Err(ReadError::Malformed),
             };
             wipe(&mut plain);
             record
         }
-        (_, Err(_)) => Err(ReadError::NoKey),
     }
 }

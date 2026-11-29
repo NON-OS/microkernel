@@ -29,3 +29,10 @@ pub(super) fn wipe32(buf: &mut [u8; 32]) {
     }
     compiler_fence(Ordering::SeqCst);
 }
+
+pub(super) fn wipe_slice(buf: &mut [u8]) {
+    for byte in buf.iter_mut() {
+        unsafe { core::ptr::write_volatile(byte, 0) };
+    }
+    compiler_fence(Ordering::SeqCst);
+}

@@ -16,8 +16,9 @@
 
 //! The wallet's record: a 32-byte secp256k1 secret, sealed.
 
-use nonos_vault::{open as vault_open, seal as vault_seal, OVERHEAD};
+use nonos_vault::{seal as vault_seal, OVERHEAD};
 
+use super::either::{open_either, Sealed};
 use super::error::VaultError;
 use super::root::machine_root;
 use super::wipe::wipe32;
@@ -49,21 +50,16 @@ pub fn seal_secret(secret: &[u8; SECRET_LEN]) -> Result<[u8; BLOB_LEN], VaultErr
     sealed.map(|_| out).map_err(VaultError::from)
 }
 
-/// Open a record sealed by this machine.
-pub fn open_secret(bytes: &[u8]) -> Result<[u8; SECRET_LEN], VaultError> {
-    let mut root = machine_root().map_err(|_| VaultError::NoKey)?;
+/// Open a record sealed by this machine, and say under which root: a record
+/// sealed under the legacy root is to be sealed again (either.rs).
+pub fn open_secret(bytes: &[u8]) -> Result<([u8; SECRET_LEN], Sealed), VaultError> {
     let mut secret = [0u8; SECRET_LEN];
-    let opened = vault_open(&root, RECORD, bytes, &mut secret);
-    wipe32(&mut root);
-    match opened {
-        Ok(_) => Ok(secret),
-        Err(e) => {
-            /*
-             * A failed open can still have written into the buffer before the
-             * tag was checked, so it is scrubbed rather than returned.
-             */
+    match open_either(RECORD, bytes, &mut secret) {
+        Ok((SECRET_LEN, sealed)) => Ok((secret, sealed)),
+        Ok(_) => {
             wipe32(&mut secret);
-            Err(VaultError::from(e))
+            Err(VaultError::from(nonos_vault::VaultError::BadLength))
         }
+        Err(e) => Err(e),
     }
 }
