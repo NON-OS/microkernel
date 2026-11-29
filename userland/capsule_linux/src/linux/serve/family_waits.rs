@@ -61,5 +61,8 @@ impl Family {
             }
             self.take_back(i);
         }
+        /* A poll answered, timed out or cut short by a signal keeps nothing. */
+        let parked = |tid| self.guests.iter().any(|g| g.blocked.iter().any(|w| w.tid == tid));
+        crate::linux::net::poll_kept::keep_only(parked);
     }
 }
