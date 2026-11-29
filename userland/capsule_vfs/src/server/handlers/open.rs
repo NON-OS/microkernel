@@ -20,11 +20,13 @@ use core::str;
 use super::path::{is_read_only, normalize};
 use super::util::{map_store_err, split_caller};
 use crate::protocol::{
-    encode_response, Request, EACCES, EINVAL, MAX_PATH_BYTES, OP_OPEN, O_APPEND, O_CREATE, O_TRUNC,
+    encode_response, Request, EACCES, EINVAL, MAX_PATH_BYTES, OP_OPEN, O_APPEND, O_CREATE, O_EXCL,
+    O_TRUNC,
 };
 use crate::store::{Store, StoreError};
 
-// Payload: u32 caller_pid, u8 path_len, path bytes, u32 flags.
+// Payload: u32 caller_pid, u8 path_len, path bytes, u32 flags (O_CREATE, O_TRUNC, O_APPEND,
+// O_EXCL).
 pub fn open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let (pid, rest) = match split_caller(req.payload, sender_pid) {
         Ok(v) => v,
@@ -55,6 +57,12 @@ pub fn open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let create = flags & O_CREATE != 0;
     let truncate = flags & O_TRUNC != 0;
     let append = flags & O_APPEND != 0;
+    // O_EXCL means a new file: it needs O_CREATE, and truncating a file that
+    // must not exist yet asks for nothing.
+    let exclusive = flags & O_EXCL != 0;
+    if exclusive && !create {
+        return encode_response(OP_OPEN, req.flags, req.request_id, EINVAL, &[]);
+    }
     let Some(path) = normalize(path) else {
         return encode_response(OP_OPEN, req.flags, req.request_id, EINVAL, &[]);
     };
@@ -66,10 +74,17 @@ pub fn open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     }
     let writable = !read_only;
     // A full table may be full of handles whose clients have ended.
-    let opened = match store.open(&path, pid, create, truncate, append, writable) {
+    let open = |store: &mut Store| {
+        if exclusive {
+            store.open_new(&path, pid, append, writable)
+        } else {
+            store.open(&path, pid, create, truncate, append, writable)
+        }
+    };
+    let opened = match open(store) {
         Err(StoreError::Full) => {
             crate::server::reap::reap_now(store);
-            store.open(&path, pid, create, truncate, append, writable)
+            open(store)
         }
         other => other,
     };

@@ -14,6 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+/// The trees no client may change: the signed capsule artifacts, and the
+/// recon probe's trust root, whose keys decide which scopes it accepts. vfs
+/// seeds both itself at boot, outside these handlers.
+const READ_ONLY_ROOTS: [&str; 2] = ["/capsules", "/etc/nonos-recon"];
+
+/// Whether `path` is one of the read-only trees or lies inside one.
 pub(crate) fn is_read_only(path: &str) -> bool {
-    path == "/capsules" || path.starts_with("/capsules/")
+    READ_ONLY_ROOTS.iter().any(|root| within(path, root))
+}
+
+/// Whether `path` is a directory that holds a read-only tree. Renaming or
+/// removing it would move or delete that tree with it, so both are refused.
+pub(crate) fn encloses_read_only(path: &str) -> bool {
+    READ_ONLY_ROOTS.iter().any(|root| *root != path && (path == "/" || within(root, path)))
+}
+
+fn within(path: &str, root: &str) -> bool {
+    path == root || path.strip_prefix(root).is_some_and(|rest| rest.starts_with('/'))
 }

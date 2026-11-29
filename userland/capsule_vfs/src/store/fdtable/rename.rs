@@ -46,4 +46,23 @@ impl Store {
         self.files[idx].name = String::from(new);
         Ok(())
     }
+
+    /// Rename as POSIX does: a file moved onto an existing file replaces it,
+    /// in one step, so a reader sees the old file or the new one and never
+    /// neither. That is how a program swaps in a new version of a file it
+    /// wrote beside it. A directory on either side is refused as `Exists`,
+    /// as the plain rename refuses it, and so is anything else `rename` would.
+    pub fn rename_replacing(&mut self, old: &str, new: &str) -> StoreResult<()> {
+        let from = self.find(old).ok_or(StoreError::NotFound)?;
+        if old == new {
+            return Ok(());
+        }
+        if let Some(to) = self.find(new) {
+            if self.files[from].is_dir || self.files[to].is_dir {
+                return Err(StoreError::Exists);
+            }
+            self.remove_at(to);
+        }
+        self.rename(old, new)
+    }
 }

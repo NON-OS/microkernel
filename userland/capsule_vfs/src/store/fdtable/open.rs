@@ -36,6 +36,9 @@ impl Store {
         if self.held_by(owner_pid) >= PER_OWNER_FDS {
             return Err(StoreError::Full);
         }
+        // A free handle is found before a file is created, so a full table
+        // refuses without leaving a new empty file behind.
+        let fd_slot = self.fds.iter().position(|s| s.is_none()).ok_or(StoreError::Full)?;
         let file_idx = match self.find(path) {
             Some(i) => i,
             None => self.create_file(path, create, owner_pid)?,
@@ -57,10 +60,28 @@ impl Store {
             super::zeroize::zeroize(&mut self.files[file_idx].data);
             self.files[file_idx].data.clear();
         }
-        let fd_slot = self.fds.iter().position(|s| s.is_none()).ok_or(StoreError::Full)?;
-        let pos = if append { self.files[file_idx].data.len() } else { 0 };
-        self.fds[fd_slot] = Some(OpenFd { file_idx, owner_pid, pos, append, writable });
+        // Every handle starts at the beginning, append ones too, as O_APPEND does: an append
+        // handle's writes go to the end whatever its position (write.rs), and its reads start
+        // at the top, so a file opened to read and append is read whole first.
+        self.fds[fd_slot] = Some(OpenFd { file_idx, owner_pid, pos: 0, append, writable });
         Ok(fd_slot as u32)
+    }
+
+    /// Create `path` and open it, or refuse with `Exists` if it is there: O_EXCL. The store
+    /// serves one request at a time, so no other client can create the file between the check
+    /// and the create, and of two callers asking for the same new file exactly one gets it. That
+    /// is what a lock file relies on.
+    pub fn open_new(
+        &mut self,
+        path: &str,
+        owner_pid: u32,
+        append: bool,
+        writable: bool,
+    ) -> Result<u32, StoreError> {
+        if self.find(path).is_some() {
+            return Err(StoreError::Exists);
+        }
+        self.open(path, owner_pid, true, false, append, writable)
     }
 
     fn create_file(&mut self, path: &str, create: bool, owner: u32) -> StoreResult<usize> {
