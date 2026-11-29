@@ -34,7 +34,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         Ok(h) => h,
         Err(e) => return status(pid, req, e, tx),
     };
-    let key = SocketKey { pid, handle };
+    let key = SocketKey::of(pid, handle);
     let Some(sock) = SOCKETS.with(key, |s| *s) else {
         return status(pid, req, E_NO_HANDLE, tx);
     };

@@ -14,8 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod owner;
 mod table;
 mod types;
 
-pub use table::{Socket, SOCKETS};
+pub use table::{Socket, SOCKETS, TABLE_CAP};
+pub use owner::process_of;
 pub use types::{Kind, LocalAddr4, RemoteAddr4, SocketKey};

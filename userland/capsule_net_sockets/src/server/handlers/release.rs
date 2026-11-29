@@ -27,6 +27,9 @@ use crate::state;
 /// caller to keep, as a close that could not reach its transport does.
 pub fn release(sock: &Socket) -> Result<(), u16> {
     let key = sock.key;
+    // Nothing more is told of it; the transport's close below ends
+    // net.core's watch on it.
+    crate::watch::unwatch(sock, false);
     if sock.kind == Kind::Stream
         && sock.transport_handle != 0
         && tcp::close(state::tcp(), sock.transport_handle).is_err()

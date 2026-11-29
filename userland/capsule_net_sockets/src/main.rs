@@ -24,6 +24,7 @@ mod protocol;
 mod server;
 mod sockets;
 mod state;
+mod watch;
 
 use nonos_libc::{heap_init, mk_exit, mk_ipc_recv};
 
@@ -51,7 +52,7 @@ pub unsafe extern "C" fn _start() -> ! {
 fn wait_for_setup() {
     let mut idle = [0u8; 1];
     loop {
-        if state::discover().is_ok() {
+        if state::discover() {
             return;
         }
         let _ = mk_ipc_recv(OWN_INBOX, idle.as_mut_ptr(), idle.len(), RETRY_BACKOFF_MS);

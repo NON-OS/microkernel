@@ -16,6 +16,7 @@
 
 use super::{
     accept, bind, close, connect, getsockopt, health, listen, poll, recv, send, setsockopt, socket,
+    watch,
 };
 use crate::protocol::*;
 use crate::server::parse_req::Request;
@@ -36,6 +37,9 @@ pub fn dispatch(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) -> bool {
         OP_GETSOCKOPT => getsockopt::handle(pid, req, body, tx),
         OP_SETSOCKOPT => setsockopt::handle(pid, req, body, tx),
         OP_POLL => poll::handle(pid, req, body, tx),
+        OP_WATCH => watch::handle_watch(pid, req, body, tx),
+        OP_UNWATCH => watch::handle_unwatch(pid, req, body, tx),
+        OP_ARM => watch::handle_arm(pid, req, body, tx),
         _ => return false,
     }
     true

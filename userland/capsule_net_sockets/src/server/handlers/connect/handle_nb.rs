@@ -37,7 +37,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         respond(pid, OP_CONNECT_NB, E_BAD_ADDR, req.request_id, 0, tx);
         return;
     }
-    let key = SocketKey { pid, handle };
+    let key = SocketKey::of(pid, handle);
     let Some(sock) = SOCKETS.with(key, |s| *s) else {
         respond(pid, OP_CONNECT_NB, E_NO_HANDLE, req.request_id, 0, tx);
         return;

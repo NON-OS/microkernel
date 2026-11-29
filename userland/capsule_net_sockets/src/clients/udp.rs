@@ -23,6 +23,7 @@ const BIND: u16 = 2;
 const UNBIND: u16 = 3;
 const SEND: u16 = 4;
 const RECV: u16 = 5;
+const POLL: u16 = 6;
 
 pub fn bind(port: u32, local: u16) -> Result<(), u16> {
     call(port, MAGIC, BIND, &local.to_le_bytes(), &mut []).map(|_| ())
@@ -43,4 +44,14 @@ pub fn send(port: u32, local: u16, dst: [u8; 4], dst_port: u16, payload: &[u8]) 
 
 pub fn recv(port: u32, local: u16, out: &mut [u8]) -> Result<usize, u16> {
     call(port, MAGIC, RECV, &local.to_le_bytes(), out)
+}
+
+/// net.core's readiness bits for the bound `local` port, without taking a
+/// datagram: bit0 one is waiting, bit1 a send would be queued.
+pub fn poll(port: u32, local: u16) -> Result<u8, u16> {
+    let mut out = [0u8; 1];
+    if call(port, MAGIC, POLL, &local.to_le_bytes(), &mut out)? != 1 {
+        return Err(4);
+    }
+    Ok(out[0])
 }
