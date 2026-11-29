@@ -17,6 +17,12 @@
 //! net.sockets' mixnet frame and the remainders a short read leaves, from
 //! the capsule's own source. The read that calls the transport stays out.
 
+#[path = "../../capsule_net_sockets/src/server/handlers/bind.rs"]
+pub mod bind;
+#[path = "../../capsule_net_sockets/src/server/handlers/ephemeral.rs"]
+pub mod ephemeral;
+#[path = "../../capsule_net_sockets/src/server/handlers/io.rs"]
+pub mod io;
 #[path = "../../capsule_net_sockets/src/server/handlers/listen_route.rs"]
 pub mod listen_route;
 #[path = "../../capsule_net_sockets/src/server/handlers/listen_who.rs"]
@@ -27,3 +33,5 @@ pub mod mixnet_frame;
 pub mod mixnet_residual;
 #[path = "../../capsule_net_sockets/src/server/handlers/passive.rs"]
 pub mod passive;
+#[path = "../../capsule_net_sockets/src/server/handlers/poll.rs"]
+pub mod poll;
