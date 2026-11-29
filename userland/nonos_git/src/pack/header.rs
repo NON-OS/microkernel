@@ -33,5 +33,20 @@ pub(super) fn parse(data: &[u8]) -> Result<u32, PackError> {
     if version != 2 && version != 3 {
         return Err(PackError::Version(version));
     }
-    Ok(u32::from_be_bytes([data[8], data[9], data[10], data[11]]))
+    let count = u32::from_be_bytes([data[8], data[9], data[10], data[11]]);
+    // Every entry takes at least a header byte and a byte of zlib, so a count
+    // the bytes between header and trailer cannot hold is refused here,
+    // before anything is reserved for it.
+    let room = (data.len() - HEADER_LEN - 20) / MIN_ENTRY;
+    if count as usize > room {
+        return Err(PackError::Truncated);
+    }
+    Ok(count)
 }
+
+/// The fewest bytes one entry can take.
+const MIN_ENTRY: usize = 2;
+
+/// The most entries reserved for at once from a count the pack states. Past
+/// this the vector grows as entries are actually read.
+pub(super) const RESERVE_CAP: usize = 4096;
