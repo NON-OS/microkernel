@@ -24,16 +24,18 @@ use super::source::{stamp, KERNEL};
 
 /// The kernel's own post: source 0 (source.rs).
 pub fn post_input(ev: InputEvent) -> Result<(), RegistryError> {
-    post_stamped(ev, KERNEL)
+    post_stamped(ev, KERNEL, 0)
 }
 
 /// MkInputEventPost by `pid`: stamped with its process's source, whatever
 /// the poster wrote in bits 8 to 13 of `flags`.
 pub fn post_input_from(pid: u32, ev: InputEvent) -> Result<(), RegistryError> {
-    post_stamped(ev, super::sources::source_of(pid))
+    let group = super::sources::group_of(pid);
+    post_stamped(ev, super::sources::source_of(pid), group)
 }
 
-fn post_stamped(mut ev: InputEvent, source: u8) -> Result<(), RegistryError> {
+/// `poster` is the posting process's thread group, 0 for the kernel.
+fn post_stamped(mut ev: InputEvent, source: u8, poster: u32) -> Result<(), RegistryError> {
     ev.flags = stamp(ev.flags, source);
     ev.timestamp_ns = posted_ns(crate::sys::clock::since_boot_ms());
     if ev.kind >= KIND_DIAG_BASE {
@@ -41,6 +43,11 @@ fn post_stamped(mut ev: InputEvent, source: u8) -> Result<(), RegistryError> {
         if let Some(c) = DIAG.get(slot) {
             c.fetch_add(1, Ordering::Relaxed);
         }
+        return Ok(());
+    }
+    // While the kernel asks the person for a code, their key presses are
+    // its own and enter no ring (security/workbench/ask.rs).
+    if crate::security::workbench::ask::takes(ev.kind, ev.code, poster) {
         return Ok(());
     }
     push(&mut RING.lock(), ev)?;
