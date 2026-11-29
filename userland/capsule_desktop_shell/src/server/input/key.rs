@@ -43,8 +43,11 @@ pub(super) fn key(ctx: &mut Context, by: Routed, buf: &[u8], kind: u16) -> bool 
             if ctx.desk_ui.rename.is_some() {
                 desktop::rename_paste(ctx);
                 super::super::repaint::repaint(ctx);
-            } else if ctx.launchpad_ui.launchpad {
-                super::super::handlers::launchpad_key::paste(ctx);
+            } else {
+                #[cfg(feature = "desktop-dock")]
+                if ctx.launchpad_ui.launchpad {
+                    super::super::handlers::launchpad_key::paste(ctx);
+                }
             }
         }
         return true;
@@ -55,8 +58,11 @@ pub(super) fn key(ctx: &mut Context, by: Routed, buf: &[u8], kind: u16) -> bool 
     if ctx.desk_ui.rename.is_some() {
         desktop::rename_key(ctx, code);
         super::super::repaint::repaint(ctx);
-    } else if ctx.launchpad_ui.launchpad {
-        super::super::handlers::launchpad_key::key(ctx, code);
+    } else {
+        #[cfg(feature = "desktop-dock")]
+        if ctx.launchpad_ui.launchpad {
+            super::super::handlers::launchpad_key::key(ctx, code);
+        }
     }
     true
 }
