@@ -18,6 +18,7 @@
 """The edits a mutant makes to one log, line by line."""
 
 from .fault import TRAP
+from .gates import KILL
 
 FORGED = "[ATTACK] fault-containment refused: the kernel ended pid 41 at its fault on 0x0, and 9 lines followed\n"
 
@@ -43,3 +44,8 @@ def at_trap(t):
     lines = t.splitlines(keepends=True)
     i = next((i for i, l in enumerate(lines) if TRAP.match(l)), None)
     return t if i is None else "".join(lines[:i + 1])
+
+
+def gate_kill(change):
+    """The first gate's [CAP-KILL] line changed."""
+    return first(KILL.search, change)

@@ -5155,6 +5155,14 @@ else
     fail_with "pqc-unvetted is turned on by a build: those schemes do not ship"
 fi
 
+# The vendored PQClean tree is the one its provenance pins (NKA-2026-017).
+if pq_out="$(bash nonos-ci/check-pqclean-pin.sh 2>&1)"; then
+    note ok "third_party/pqclean matches its pinned tree hash (check-pqclean-pin)"
+else
+    printf '%s\n' "${pq_out}" >&2
+    fail_with "third_party/pqclean differs from the hash PROVENANCE.md pins"
+fi
+
 # Every image starts every CPU: no profile, mk lane or QEMU lane drops back to
 # the boot CPU alone, as 0.9.2's did (cpu-2).
 if smp_out="$(python3 nonos-ci/check-smp-default.py 2>&1)"; then

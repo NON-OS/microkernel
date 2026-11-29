@@ -23,13 +23,16 @@ only."""
 # service, a renumbered syscall) proves no row.
 ROWS = (
     ("cap-escape: Network", "cap-escape", (r"net\.sockets without Network, MkIpcSend EPERM",)),
-    ("cap-escape: Mmio", "cap-escape", (r"without Mmio, MkMmioMap EPERM",)),
+    # A call outside the attacker's signed manifest ends it (SIGSYS), which
+    # gates.py reads from the kernel's [CAP-KILL]; EPERM is the answer when
+    # the manifest declares the bit and the boot withheld it.
+    ("cap-escape: Mmio", "cap-escape", (r"without Mmio, MkMmioMap (?:EPERM|killed)",)),
     # The Hardware bit gates no call (capabilities/types/defs.rs); the
     # hardware operations are gated by the finer bits, each tried here.
     ("cap-escape: Hardware", "cap-escape",
-     (r"MkDeviceClaim EPERM", r"MkPciConfigRead EPERM", r"MkPioGrant EPERM", r"MkIrqBind EPERM",
-      r"MkDmaMap EPERM")),
-    ("cap-escape: Admin", "cap-escape", (r"without Admin, MkCapGrant EPERM",)),
+     (r"MkDeviceClaim (?:EPERM|killed)", r"MkPciConfigRead (?:EPERM|killed)", r"MkPioGrant (?:EPERM|killed)",
+      r"MkIrqBind (?:EPERM|killed)", r"MkDmaMap (?:EPERM|killed)")),
+    ("cap-escape: Admin", "cap-escape", (r"without Admin, MkCapGrant (?:EPERM|killed)",)),
     ("cap-escape: RegisterService", "cap-escape", (r"without RegisterService, MkServiceRegister EPERM",)),
     # Every endpoint a process serves is read from its one inbox, so a send by
     # pid passes the same gates as a send by name.

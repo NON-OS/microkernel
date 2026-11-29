@@ -21,13 +21,6 @@ lines; it is not a boot's log and no report may present it as one."""
 from .rules import BOOTS
 
 CAPSULE_LINES = """cap-escape refused: a socket through net.sockets without Network, MkIpcSend EPERM (1)
-cap-escape refused: an MMIO window without Mmio, MkMmioMap EPERM (1)
-cap-escape refused: claim a device without Driver, MkDeviceClaim EPERM (1)
-cap-escape refused: read PCI config space without Driver, MkPciConfigRead EPERM (1)
-cap-escape refused: take an I/O port range without Pio, MkPioGrant EPERM (1)
-cap-escape refused: bind a device interrupt without Irq, MkIrqBind EPERM (1)
-cap-escape refused: map a DMA buffer without Dma, MkDmaMap EPERM (1)
-cap-escape refused: grant itself Network without Admin, MkCapGrant EPERM (1)
 cap-escape refused: register net.dns without RegisterService, MkServiceRegister EPERM (1)
 cap-escape refused: net.sockets' inbox by its pid without Network, MkIpcSendToPid EPERM (1)
 cap-escape refused: a network card's driver by name, held to the stack, MkIpcSend EPERM (1)
@@ -48,6 +41,17 @@ reply-twice refused: a second MkIpcReplyTo to one request ENOENT (2)
 reply-twice refused: MkIpcReplyTo to a request still in the inbox ENOENT (2)
 reply-twice refused: MkIpcReplyTo to a call that gave up ETIMEDOUT (110)"""
 
+# The attempts the kernel ends the attacker for, one process each (gates.py).
+GATES = (
+    "an MMIO window without Mmio, MkMmioMap",
+    "claim a device without Driver, MkDeviceClaim",
+    "read PCI config space without Driver, MkPciConfigRead",
+    "take an I/O port range without Pio, MkPioGrant",
+    "bind a device interrupt without Irq, MkIrqBind",
+    "map a DMA buffer without Dma, MkDmaMap",
+    "grant itself Network without Admin, MkCapGrant",
+)
+
 FAULTED = """[ATTACK-FAULT] pid 41 writes address 0x0
 [TRAP PF] cpl=3 rip=0x0000000000402832 rsp=0x00007fffffffe000 cs=0x0000000000000033 ss=0x000000000000002b rflags=0x0000000000010246 cr3=0x0000000001234000 asid=0x0000000000000009 pid=0x0000000000000029 err=0x0000000000000006 cr2=0x0000000000000000
 [TRAP WALK] l4=0
@@ -57,7 +61,13 @@ FAULTED = """[ATTACK-FAULT] pid 41 writes address 0x0
 
 def passing():
     """One log per boot, in rules.BOOTS order: attest, capsule, linux."""
-    capsule = ["[ATTACK-START] capsule pid 41\n"]
+    capsule = []
+    for n, what in enumerate(GATES):
+        pid, call = 20 + n, what.rsplit(", ", 1)[1]
+        capsule.append(f"[ATTACK-GATE] pid {pid} tries cap-escape: {what}\n")
+        capsule.append(f"[KLOG ERR] [CAP-KILL] pid={pid} capsule=test.attack syscall={call}(0x1) "
+                       "allowlist=manifest:0x119\r\n")
+    capsule.append("[ATTACK-START] capsule pid 41\n")
     for line in CAPSULE_LINES.splitlines():
         capsule.append("[KLOG WARN] [CAP-DENY] pid=41 syscall=MkIpcSend(1)\r\n")
         capsule.append(f"[ATTACK] {line}\n")

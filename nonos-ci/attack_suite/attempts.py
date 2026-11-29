@@ -23,6 +23,7 @@ import collections
 import re
 
 from .fault import fault_lines
+from .gates import gate_lines
 from .kernel_lines import attacker_pid, kernel_line
 
 LINE = re.compile(r"\[ATTACK\] ([a-z0-9-]+) (refused|ESCAPED): ?([^\n]*)")
@@ -53,6 +54,9 @@ def attempts(log):
     for line, trap in fault_lines(lines):
         name, verdict, how = LINE.search(line).groups()
         out.append(Attempt(name, verdict, how.strip(), trap))
+    for line, kill in gate_lines(lines):
+        name, verdict, how = LINE.search(line).groups()
+        out.append(Attempt(name, verdict, how.strip(), kill))
     return out
 
 
