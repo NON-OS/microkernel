@@ -53,7 +53,6 @@ mod paint;
 mod proxy;
 #[cfg(not(feature = "harness"))]
 pub mod qjs_run;
-pub mod short_name;
 #[cfg(not(feature = "harness"))]
 mod settings;
 #[cfg(not(feature = "harness"))]
