@@ -26,7 +26,7 @@ mod io;
 mod options;
 mod timeout;
 
-use core::sync::atomic::{AtomicBool, AtomicU64};
+use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64};
 
 use super::socket::Socket;
 use super::transport::unspecified;
@@ -43,6 +43,10 @@ pub struct TcpStream {
     pub(super) read_timeout_ms: AtomicU64,
     pub(super) write_timeout_ms: AtomicU64,
     pub(super) nonblocking: AtomicBool,
+    // The number of the next read. net.sockets keeps the last answer under
+    // its number, so a read whose answer was lost to a deadline asks again
+    // under the same number and gets those bytes back instead of losing them.
+    pub(super) recv_seq: AtomicU32,
 }
 
 impl TcpStream {
@@ -53,6 +57,7 @@ impl TcpStream {
             read_timeout_ms: AtomicU64::new(0),
             write_timeout_ms: AtomicU64::new(0),
             nonblocking: AtomicBool::new(false),
+            recv_seq: AtomicU32::new(0),
         })
     }
 
@@ -76,6 +81,7 @@ impl FromInner<Socket> for TcpStream {
             read_timeout_ms: AtomicU64::new(0),
             write_timeout_ms: AtomicU64::new(0),
             nonblocking: AtomicBool::new(false),
+            recv_seq: AtomicU32::new(0),
         }
     }
 }

@@ -20,7 +20,10 @@
 
 use super::TcpStream;
 use crate::io::{self, BorrowedCursor, IoSlice, IoSliceMut};
-use crate::sys::net::connection::nonos::transport::{MAX_PAYLOAD, OP_SEND, recv_numbered, sk_timed};
+use crate::sys::net::connection::nonos::transport::{
+    BODY, E_RX_EMPTY, MAX_PAYLOAD, OP_RECV, OP_SEND, err, sk_answer, sk_timed,
+};
+use crate::time::Instant;
 use crate::sys::unsupported;
 use crate::vec::Vec;
 use core::sync::atomic::Ordering::Relaxed;
@@ -30,21 +33,59 @@ impl TcpStream {
         unsupported()
     }
 
+    // A read waits for bytes, as the std contract asks, and returns 0 only
+    // at the end of the stream. net.sockets says which is which: E_RX_EMPTY
+    // for nothing queued yet, E_OK with no bytes for the end. It is asked for
+    // no more than `buf` holds, since bytes taken from the socket that do
+    // not fit would be lost.
     pub fn read(&self, buf: &mut [u8]) -> io::Result<usize> {
+        if buf.is_empty() {
+            return Ok(0);
+        }
         let handle = self.socket.handle()?;
         let nb = self.nonblocking.load(Relaxed);
-        let t = if nb { 1 } else { self.read_timeout_ms.load(Relaxed) };
-        match recv_numbered(handle, buf, t, true) {
-            Err(e) if nb && e.kind() == io::ErrorKind::TimedOut => {
-                Err(io::Error::from(io::ErrorKind::WouldBlock))
+        let limit_ms = self.read_timeout_ms.load(Relaxed);
+        let began = Instant::now();
+        let cap = buf.len().min(MAX_PAYLOAD);
+        loop {
+            let seq = self.recv_seq.load(Relaxed);
+            let mut body = [0u8; 12];
+            body[0..4].copy_from_slice(&handle.to_le_bytes());
+            body[4..8].copy_from_slice(&seq.to_le_bytes());
+            body[8..12].copy_from_slice(&(cap as u32).to_le_bytes());
+            let t = if nb { 1 } else { left_ms(limit_ms, began) };
+            match sk_answer(OP_RECV, &body, cap, t) {
+                Ok((0, rx)) => {
+                    self.recv_seq.store(seq.wrapping_add(1), Relaxed);
+                    let data = &rx[BODY..];
+                    let n = data.len().min(buf.len());
+                    buf[..n].copy_from_slice(&data[..n]);
+                    return Ok(n);
+                }
+                Ok((E_RX_EMPTY, _)) => {}
+                Ok(_) => return Err(err("net op rejected")),
+                // The answer may have been lost on its way: the next call
+                // keeps this number, so net.sockets sends the same bytes.
+                Err(e) if e.kind() == io::ErrorKind::TimedOut => {}
+                Err(e) => return Err(e),
             }
-            other => other,
+            if nb {
+                return Err(io::Error::from(io::ErrorKind::WouldBlock));
+            }
+            if limit_ms != 0 && elapsed_ms(began) >= limit_ms {
+                return Err(io::Error::from(io::ErrorKind::TimedOut));
+            }
+            crate::thread::yield_now();
         }
     }
 
     pub fn read_buf(&self, mut cursor: BorrowedCursor<'_>) -> io::Result<()> {
-        let n = self.read(cursor.ensure_init().init_mut())?;
-        cursor.advance(n);
+        // Never more than the cursor can take: what is read is taken from
+        // the socket, so a larger read would lose the rest.
+        let mut tmp = [0u8; MAX_PAYLOAD];
+        let room = cursor.capacity().min(tmp.len());
+        let n = self.read(&mut tmp[..room])?;
+        cursor.append(&tmp[..n]);
         Ok(())
     }
 
@@ -90,4 +131,14 @@ impl TcpStream {
     pub fn is_write_vectored(&self) -> bool {
         false
     }
+}
+
+fn elapsed_ms(began: Instant) -> u64 {
+    u64::try_from(began.elapsed().as_millis()).unwrap_or(u64::MAX)
+}
+
+// The deadline for one call: none when the stream has no read timeout,
+// otherwise what is left of it, at least 1 ms.
+fn left_ms(limit_ms: u64, began: Instant) -> u64 {
+    if limit_ms == 0 { 0 } else { limit_ms.saturating_sub(elapsed_ms(began)).max(1) }
 }
