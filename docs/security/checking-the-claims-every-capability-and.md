@@ -50,16 +50,16 @@ python3 scripts/check_unenforced.py
 python3 scripts/check_unenforced.py --list
 ```
 
-At this commit the first fails and exits 1:
+At this commit the first passes and exits 0:
 
 ```text
-unenforced: a new control that does not run at src/arch/x86_64/amd_vi/dte.rs:62 allows_write
-unenforced: 77 sites, 2 closed since the baseline, 1 new
+unenforced: 74 sites, 15 closed since the baseline, 0 new
 ```
 
-`allows_write`, in the AMD-Vi device table code, is called from nothing in `src`
-(`src/arch/x86_64/amd_vi/dte.rs:62`). `--list` prints all 77 sites, `can_read`,
-`can_write` and `can_hardware` among them.
+An earlier run reported `allows_write`, in the AMD-Vi device table code, as a
+new control called from nothing; `stray_writer` now calls it
+(`src/arch/x86_64/iommu/amd_vi/dte.rs:66-75`). `--list` prints all 74 sites,
+`can_read`, `can_write` and `can_hardware` among them.
 
 `scripts/check_cap_parity.py` compares the kernel's bits with the two userland
 tables a capsule names them through (`KERNEL_BITS`, `USER_BITS` and

@@ -37,7 +37,7 @@ The allow-list is a committed file, `tools/nonos_egress/allowlist.json` (format 
 
 - Nym's directory API: `live.rs` and `fetch_at.rs`'s `HTTPS_PORT`, in `capsule_net_nym/src/directory_sync`;
 - the Nym gateways it enters through, each with its port: `capsule_net_nym/src/state/bootstrap.rs` (it reaches no mix node itself);
-- Anyone's directory authorities, each with its `dir_port`: `capsule_net_anon/src/directory/authority/list.rs`. These are marked as authorities.
+- Tor's directory authorities, each with its `dir_port`: `capsule_net_anon/src/directory/authority/list.rs`. These are marked as authorities.
 
 `--check-allowlist` scrapes those sources (`scrape.py`) and exits 2 when they say something else, so a changed pin waits for a reviewer to commit the new list. The firmware's DHCP, from the NIC's address before the OS sends, is held to the three DHCP rules too; it is spared only the guest's other rules. Relays come from the ingress: each TCP stream an authority sent from its pinned address and port is joined, its HTTP body inflated when it is zlib, and each `r` line's address with its ORPort (and DirPort, when it has one) taken.
 
