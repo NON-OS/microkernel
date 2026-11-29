@@ -29,6 +29,7 @@ pub mod error;
 mod fifo;
 pub mod machine_key;
 mod mmio;
+pub mod owner;
 pub mod pcr_extend;
 pub mod quote;
 mod resend;

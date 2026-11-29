@@ -38,6 +38,19 @@ pub struct Approval {
 /// when the key bootstrap has not provisioned one.
 const RELEASE_KEY: &[u8; 64] = include_bytes!(concat!(env!("OUT_DIR"), "/device_policy_p256.pub"));
 
+/// The release policy key as x and y, `None` when none was provisioned. The
+/// floor pair's authPolicy names the same key (security::tpm::owner).
+pub fn release_key() -> Option<([u8; 32], [u8; 32])> {
+    if RELEASE_KEY.iter().all(|&b| b == 0) {
+        return None;
+    }
+    let mut x = [0u8; 32];
+    let mut y = [0u8; 32];
+    x.copy_from_slice(&RELEASE_KEY[..32]);
+    y.copy_from_slice(&RELEASE_KEY[32..]);
+    Some((x, y))
+}
+
 /*
  * The approval the bootloader handed over, under this kernel's own key. The
  * file names a key too, and it must be this one: an approval under any other

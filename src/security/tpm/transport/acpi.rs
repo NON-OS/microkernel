@@ -48,7 +48,7 @@ pub fn tpm2_table() -> Option<Tpm2Table> {
 }
 
 /// The start method the firmware published.
-pub(super) fn start_method() -> Option<u32> {
+pub(in crate::security::tpm) fn start_method() -> Option<u32> {
     tpm2_table().map(|t| t.start_method)
 }
 

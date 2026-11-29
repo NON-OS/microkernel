@@ -56,6 +56,14 @@ pub fn load_ak() -> Result<u32, TpmError> {
     }
 }
 
+/// Forget the loaded key, as a TPM reset does. The host tests start a new
+/// TPM for each test in one process, and a handle from the last one names
+/// nothing in the next.
+#[cfg(test)]
+pub fn forget() {
+    AK_HANDLE.store(0, Ordering::Release);
+}
+
 /// The loaded key, or `None` before bring-up ran.
 pub fn ak_handle() -> Option<u32> {
     match AK_HANDLE.load(Ordering::Acquire) {

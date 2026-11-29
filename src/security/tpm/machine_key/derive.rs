@@ -25,11 +25,11 @@
 use spin::Mutex;
 
 use super::consts::{DIGEST_LEN, LABEL_MAX, NONCE_LEN};
-use super::create::{build_create, parse_create};
 use super::error::KeyError;
 use super::flush::build_flush;
 use super::hmac::{build_hmac, parse_hmac};
 use super::pcrs::BOUND_PCRS;
+use super::primary::{create_primary, current, OwnerAuth};
 use super::policy::{build_get_digest, build_policy_pcr, parse_get_digest, parse_policy_pcr};
 use super::run::run;
 use super::session::{build_start, parse_start};
@@ -41,6 +41,15 @@ pub(in crate::security::tpm) static IN_PROGRESS: Mutex<()> = Mutex::new(());
 
 /// The key for `label` on this machine in this boot state, or why not.
 pub fn derive(label: &[u8]) -> Result<[u8; DIGEST_LEN], KeyError> {
+    derive_as(label, None)
+}
+
+/// [`derive`] with the owner authorised `how`, or as it is now for `None`.
+/// SEAL derives one probe both ways before it seals (owner/seal.rs).
+pub(in crate::security::tpm) fn derive_as(
+    label: &[u8],
+    how: Option<OwnerAuth>,
+) -> Result<[u8; DIGEST_LEN], KeyError> {
     if label.is_empty() || label.len() > LABEL_MAX {
         return Err(KeyError::BadLabel);
     }
@@ -48,15 +57,19 @@ pub fn derive(label: &[u8]) -> Result<[u8; DIGEST_LEN], KeyError> {
     let mut nonce = [0u8; NONCE_LEN];
     fill_random_bytes_secure(&mut nonce).map_err(|_| KeyError::NoRandomness)?;
     let session = parse_start(&run(&build_start(&nonce))?)?;
-    let result = under_session(session, label);
+    let result = match how {
+        Some(h) => Ok(h),
+        None => current(),
+    }
+    .and_then(|h| under_session(session, label, h));
     let _ = run(&build_flush(session));
     result
 }
 
-fn under_session(session: u32, label: &[u8]) -> Result<[u8; DIGEST_LEN], KeyError> {
+fn under_session(session: u32, label: &[u8], how: OwnerAuth) -> Result<[u8; DIGEST_LEN], KeyError> {
     parse_policy_pcr(&run(&build_policy_pcr(session, &BOUND_PCRS))?)?;
     let policy = parse_get_digest(&run(&build_get_digest(session))?)?;
-    let key = parse_create(&run(&build_create(&policy))?)?;
+    let key = create_primary(&policy, how)?;
     let result = run(&build_hmac(key, session, label)).and_then(|r| parse_hmac(&r));
     let _ = run(&build_flush(key));
     result

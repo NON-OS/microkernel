@@ -24,9 +24,12 @@ mod area;
 mod buffer;
 mod exec;
 mod locality;
+mod reach;
+pub(crate) mod reach_rule;
 mod regs;
 mod response;
 mod transact;
 mod wait;
 
 pub(in crate::security::tpm) use transact::transact;
+pub use reach::reach;
