@@ -23,6 +23,7 @@
 //!          9..24   zero; 2: Argon2id KiB, passes, lanes from 12 (u32 each)
 //!         24..56   zero; 2: the salt
 //!         56..116  2, 3: the nonce the volume key is sealed under, the key, its tag
+//!        116..128  the floor shadow, `SHDW` and a u64 (shadow_field.rs)
 //!
 //! The volume key is random and only sealed, by the Argon2id output (2) or
 //! by a key the TPM gives an approved kernel (3, key_pick.rs), with bytes

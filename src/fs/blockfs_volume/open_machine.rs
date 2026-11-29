@@ -43,7 +43,9 @@ pub fn open_machine_volume() -> Result<(), VolumeError> {
      * machine's is on it and the volume is held in RAM. Any other refusal,
      * a disk not ready among them, is said as it is.
      */
-    let plan = match read_plan() {
+    let read = read_plan();
+    super::live::decide(&read);
+    let plan = match read {
         Err(VolumeError::Plan(PlanError::NoPlan)) => return open_session_volume(false),
         /*
          * No disk the kernel drives, on a boot the loader read the store for:
@@ -70,5 +72,12 @@ pub fn open_machine_volume() -> Result<(), VolumeError> {
     if v.is_some() {
         return Ok(());
     }
-    open_into::open_into(&mut v, &plan)
+    let opened = open_into::open_into(&mut v, &plan);
+    drop(v);
+    // The volume opened on an installed disk: this boot's rollback index
+    // is kept in the floor shadow (floor_shadow.rs).
+    if opened.is_ok() {
+        super::floor_shadow::record();
+    }
+    opened
 }
