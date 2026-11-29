@@ -41,7 +41,16 @@ pub fn seal(key: &[u8; 32], nonce: &[u8; 12], aad: &[u8], plain: &[u8]) -> Optio
     let mut out = Vec::with_capacity(plain.len() + 16);
     out.extend_from_slice(plain);
     let cipher = ChaCha20Poly1305::new(Key::from_slice(key));
-    let tag = cipher.encrypt_in_place_detached(Nonce::from_slice(nonce), aad, &mut out).ok()?;
-    out.extend_from_slice(&tag);
-    Some(out)
+    match cipher.encrypt_in_place_detached(Nonce::from_slice(nonce), aad, &mut out) {
+        Ok(tag) => {
+            out.extend_from_slice(&tag);
+            Some(out)
+        }
+        Err(_) => {
+            // Refused before or during encryption: what is left may be
+            // plaintext.
+            super::traffic_keys::wipe(&mut out);
+            None
+        }
+    }
 }

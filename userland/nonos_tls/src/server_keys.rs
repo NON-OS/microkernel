@@ -47,6 +47,9 @@ pub fn server_keys(client: &ClientFlight, record: &[u8]) -> Option<ServerContext
 /// by value, so no copy of it is left behind in a frame.
 fn agree(client: &ClientFlight, peer: &ServerShare, shared: &mut [u8; 32]) -> bool {
     match peer {
+        #[cfg(feature = "inproc-crypto")]
+        ServerShare::X25519(key) => super::crypto_inproc::x25519_shared(&client.private, key, shared),
+        #[cfg(not(feature = "inproc-crypto"))]
         ServerShare::X25519(key) => {
             let (private, out) = (client.private.as_ptr(), shared.as_mut_ptr());
             nonos_libc::crypto_x25519_shared(private, key.as_ptr(), out) == 32

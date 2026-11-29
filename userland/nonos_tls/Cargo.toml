@@ -13,6 +13,15 @@ crate-type = ["rlib"]
 # development capsule set turns it on, through settle's own devnet feature.
 devnet = []
 
+# Every crypto_pool operation TLS uses, run in the caller instead: the X25519
+# key and agreement, and the RSA (PKCS#1 v1.5 and PSS), ECDSA P-256 and P-384
+# signature checks. For a capsule that must not reach the pool, such as a
+# workbench member: the pool is one process that would see its handshake key.
+# The only kernel crypto left is CryptoRandom. The RSA scheme is the pool's
+# own file (capsule_crypto rsa_scheme.rs), included by path; the crates,
+# versions and features are the pool's, so both give the same answers.
+inproc-crypto = ["dep:rsa", "dep:sha1", "dep:p384", "dep:x25519-dalek", "p256/ecdsa", "sha2/oid"]
+
 # The key schedule, the transcript hash and the record AEAD run in the caller.
 # The secrets they touch (traffic secrets, record keys, the X25519 private key)
 # already live in the caller's memory, so doing the arithmetic next to them
@@ -29,3 +38,8 @@ chacha20poly1305 = { version = "0.10", default-features = false }
 # The private scalar lives in the caller like the X25519 key, so the
 # agreement runs next to it, as the key schedule does.
 p256 = { version = "0.13", default-features = false, features = ["arithmetic", "ecdh"] }
+# Only with `inproc-crypto`; versions and features as capsule_crypto's.
+rsa = { version = "0.9", default-features = false, features = ["sha2"], optional = true }
+sha1 = { version = "0.10", default-features = false, features = ["oid"], optional = true }
+p384 = { version = "0.13", default-features = false, features = ["ecdsa"], optional = true }
+x25519-dalek = { version = "=2.0.1", default-features = false, features = ["static_secrets", "zeroize"], optional = true }

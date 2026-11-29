@@ -19,7 +19,7 @@ use alloc::vec::Vec;
 use super::constants::{EXT_SUPPORTED_GROUPS, GROUP_SECP256R1, GROUP_X25519};
 
 /*
- * X25519 first, then secp256r1: relays of the Tor lineage (Anyone) answer
+ * X25519 first, then secp256r1: relays of the Tor lineage (Tor) answer
  * ECDHE over P-256 alone and refuse a hello that names only X25519.
  */
 pub fn ext_groups(out: &mut Vec<u8>) {

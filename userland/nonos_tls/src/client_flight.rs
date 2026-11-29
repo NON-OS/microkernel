@@ -41,6 +41,9 @@ pub fn client_flight(host: &[u8]) -> Option<ClientFlight> {
     if nonos_libc::crypto_random(session.as_mut_ptr(), session.len()) != session.len() as i64 {
         return None;
     }
+    #[cfg(feature = "inproc-crypto")]
+    super::crypto_inproc::x25519_public(private, &mut public);
+    #[cfg(not(feature = "inproc-crypto"))]
     if nonos_libc::crypto_x25519_public(private.as_ptr(), public.as_mut_ptr()) != 32 {
         return None;
     }
