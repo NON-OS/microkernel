@@ -40,7 +40,12 @@ pub fn finish(state: &mut State, error: Option<String>) {
         (Phase::Writing(s), true) => s.last_attempt().map(|a| attempt_text(a, &s.plan().layout)),
         _ => None,
     };
-    state.screen = if error.is_some() { Screen::Failed } else { Screen::Done };
+    state.screen = match error {
+        Some(_) => Screen::Failed,
+        /* An update keeps the machine's TPM as the first install left it. */
+        None if !state.updating() && crate::install::tpm_owner::offered() => Screen::Owner,
+        None => Screen::Done,
+    };
     state.outcome = Some(Outcome {
         disk_guid,
         partition_guid,
