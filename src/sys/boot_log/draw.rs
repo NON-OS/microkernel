@@ -37,7 +37,7 @@ pub(super) fn put_pixel(fb: &KernelFramebuffer, x: u32, y: u32, native: u32) {
     unsafe { core::ptr::write_volatile(addr as *mut u32, native) }
 }
 
-pub(super) fn fill_rect(fb: &KernelFramebuffer, x: u32, y: u32, w: u32, h: u32, color: u32) {
+pub(crate) fn fill_rect(fb: &KernelFramebuffer, x: u32, y: u32, w: u32, h: u32, color: u32) {
     let native = to_native(color, fb.bgr);
     for dy in 0..h {
         for dx in 0..w {
@@ -53,7 +53,7 @@ pub(super) fn fill_rect(fb: &KernelFramebuffer, x: u32, y: u32, w: u32, h: u32, 
 // The console's font pixels per framebuffer pixel: the compositor's HiDPI
 // rule, so the boot log, the panic screen and the desktop agree, and a
 // panel whose EDID gives its size is judged by its density, not its mode.
-pub(super) fn scale(fb: &KernelFramebuffer) -> u32 {
+pub(crate) fn scale(fb: &KernelFramebuffer) -> u32 {
     fb.hidpi_scale()
 }
 
