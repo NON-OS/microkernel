@@ -23,3 +23,5 @@ pub mod device_kind;
 #[allow(clippy::manual_is_multiple_of)]
 #[path = "../../src/loader/file/gpt_entry.rs"]
 pub mod gpt_entry;
+#[path = "../../src/loader/file/floor_shadow.rs"]
+pub mod floor_shadow;

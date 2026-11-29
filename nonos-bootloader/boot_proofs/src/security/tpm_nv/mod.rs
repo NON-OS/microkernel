@@ -17,9 +17,31 @@
 // The loader's rollback counter: its commands, the read's mapping and the
 // read and raise sequences, all transport-free (REVIEW R20). Only the TCG2
 // wrapper, floor.rs, stays behind.
+#[path = "../../../../src/security/tpm_nv/approvals.rs"]
+pub mod approvals;
+#[path = "../../../../src/security/tpm_nv/authorize.rs"]
+pub mod authorize;
 #[path = "../../../../src/security/tpm_nv/consts.rs"]
 pub mod consts;
 #[path = "../../../../src/security/tpm_nv/floor_cmd.rs"]
 pub mod floor_cmd;
 #[path = "../../../../src/security/tpm_nv/floor_seq.rs"]
 pub mod floor_seq;
+#[path = "../../../../src/security/tpm_nv/name_check.rs"]
+pub mod name_check;
+#[path = "../../../../src/security/tpm_nv/old_pair.rs"]
+pub mod old_pair;
+#[path = "../../../../src/security/tpm_nv/pair.rs"]
+pub mod pair;
+#[path = "../../../../src/security/tpm_nv/pair_cmd.rs"]
+pub mod pair_cmd;
+#[path = "../../../../src/security/tpm_nv/pcr4.rs"]
+pub mod pcr4;
+#[path = "../../../../src/security/tpm_nv/policy_cmd.rs"]
+pub mod policy_cmd;
+#[path = "../../../../src/security/tpm_nv/policy_digest.rs"]
+pub mod policy_digest;
+#[path = "../../../../src/security/tpm_nv/submit.rs"]
+pub mod submit;
+#[path = "../../../../src/security/tpm_nv/wire.rs"]
+pub mod wire;

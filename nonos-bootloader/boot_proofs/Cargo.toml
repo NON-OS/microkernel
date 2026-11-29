@@ -20,6 +20,8 @@ path = "src/lib.rs"
 # The real state serialization derives a domain-separated integrity tag with
 # BLAKE3; same crate/version the bootloader pins.
 blake3 = { version = "1.5", default-features = false, features = ["pure"] }
+# The floor's policy digests (tpm_nv/policy_digest.rs), as the bootloader pins.
+sha2 = { version = "0.10", default-features = false, features = ["force-soft"] }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

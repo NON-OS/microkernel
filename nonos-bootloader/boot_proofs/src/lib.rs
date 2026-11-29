@@ -21,6 +21,7 @@
 
 extern crate alloc;
 
+pub mod boot_entry;
 pub mod display;
 pub mod handoff;
 pub mod image_format;
@@ -32,6 +33,8 @@ pub mod security;
 #[cfg(test)]
 mod boot_device_tests;
 #[cfg(test)]
+mod boot_entry_tests;
+#[cfg(test)]
 mod display_mode_tests;
 #[cfg(test)]
 mod display_order_tests;
@@ -40,11 +43,13 @@ mod fb_window_tests;
 #[cfg(test)]
 mod floor_cmd_tests;
 #[cfg(test)]
-mod floor_raise_tests;
-#[cfg(test)]
 mod floor_rule_tests;
 #[cfg(test)]
-mod floor_seq_tests;
+mod raise_rule_tests;
+#[cfg(test)]
+mod floor_pair_tests;
+#[cfg(test)]
+mod floor_shadow_tests;
 #[cfg(test)]
 mod gpt_entry_tests;
 #[cfg(test)]
@@ -56,5 +61,3 @@ mod mmap_size_tests;
 
 #[cfg(kani)]
 mod kani_proofs;
-#[cfg(test)]
-mod scripted_tpm;
