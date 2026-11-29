@@ -52,10 +52,14 @@ const FORBIDDEN_AMBIENT: u64 = Capability::Admin.bit()
     | Capability::UserFiles.bit()
     | Capability::AcpiOwner.bit()
     | Capability::PolicyPush.bit()
-    | Capability::PowerControl.bit();
+    | Capability::PowerControl.bit()
+    | Capability::ProcessSpawn.bit()
+    | Capability::Workbench.bit()
+    | Capability::RawNetInject.bit()
+    | Capability::RawNetCapture.bit();
 
 const _: () = assert!(
     AMBIENT_CAPS & FORBIDDEN_AMBIENT == 0,
     "AMBIENT_CAPS holds a FORBIDDEN_AMBIENT bit: hardware, Admin, Debug, graphics, SpawnBroker, \
-     DeviceSecret, InputConsumer, a capture bit, UserFiles or a slice of Admin"
+     DeviceSecret, InputConsumer, a capture bit, UserFiles, Workbench or a slice of Admin"
 );

@@ -29,6 +29,11 @@ impl ProcessTable {
     pub fn get_all_processes(&self) -> Vec<Arc<ProcessControlBlock>> {
         self.inner.read().clone()
     }
+    /// Whether any process in the table, a zombie included, belongs to
+    /// thread group `tgid`.
+    pub fn has_group(&self, tgid: Pid) -> bool {
+        self.inner.read().iter().any(|p| p.thread_group_id() == tgid)
+    }
     pub fn find_by_pid(&self, pid: Pid) -> Option<Arc<ProcessControlBlock>> {
         self.inner.read().iter().find(|p| p.pid == pid).cloned()
     }
@@ -48,6 +53,12 @@ impl ProcessTable {
     }
     pub fn is_active_pid(&self, pid: u64) -> bool {
         self.inner.read().iter().any(|p| p.pid as u64 == pid)
+    }
+    /// Whether `pid` names a process in the table, or the thread group of
+    /// one: a leader reaped while its threads run on leaves its pid as their
+    /// tgid, and a new process given that pid would join their group.
+    pub fn is_taken_pid(&self, pid: Pid) -> bool {
+        self.inner.read().iter().any(|p| p.pid == pid || p.thread_group_id() == pid)
     }
     pub fn get_children_of(&self, parent_pid: Pid) -> Vec<Arc<ProcessControlBlock>> {
         self.inner.read().iter().filter(|p| p.parent_pid() == parent_pid).cloned().collect()

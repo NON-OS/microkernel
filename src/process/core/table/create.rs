@@ -17,12 +17,13 @@
 use core::sync::atomic::Ordering;
 
 use super::super::types::{Pid, Priority, ProcessState};
-use super::build_pcb::build_pcb;
+use super::build_pcb::{build_pcb, Standing};
 use super::current_pid::CURRENT_PID;
 use super::inherit::compute_inherited_caps;
 use super::pid::allocate_tid;
 use super::types::PROCESS_TABLE;
 use crate::kernel_core::process_spawn::capsule_spawn::AttestedParent;
+use crate::security::workbench::rule::label::{spawn_label, SpawnLabel};
 
 pub fn create_process(
     name: &str,
@@ -51,6 +52,32 @@ pub(crate) fn create_process_with_parent(
     mem_kb: u64,
     parent_override: Option<AttestedParent>,
 ) -> Result<Pid, &'static str> {
+    create_flagged(name, state, prio, mem_kb, parent_override, 0)
+}
+
+/// Same as `create_process_with_parent`, for a capsule spawn: the process
+/// enters the table already marked as installing, so a kill that reaches it
+/// before the spawn lets it go cannot free its pid (`core/installing.rs`).
+pub(crate) fn create_installing(
+    name: &str,
+    state: ProcessState,
+    prio: Priority,
+    mem_kb: u64,
+    parent_override: Option<AttestedParent>,
+) -> Result<Pid, &'static str> {
+    let mark = super::super::installing::INSTALLING;
+    create_flagged(name, state, prio, mem_kb, parent_override, mark)
+}
+
+/* `flags` are set on the PCB before it is visible in the table. */
+fn create_flagged(
+    name: &str,
+    state: ProcessState,
+    prio: Priority,
+    mem_kb: u64,
+    parent_override: Option<AttestedParent>,
+    flags: u64,
+) -> Result<Pid, &'static str> {
     if name.is_empty() {
         return Err("empty name");
     }
@@ -59,9 +86,32 @@ pub(crate) fn create_process_with_parent(
         .map(AttestedParent::pid)
         .unwrap_or_else(|| CURRENT_PID.load(Ordering::Relaxed));
     let caps = compute_inherited_caps(pid, parent_pid);
-    let pcb = build_pcb(pid, parent_pid, name, state, prio, mem_kb / 4, caps)?;
+    /*
+     * The caller's workbench and the beneficiary's: a broker spawning for a
+     * member makes a member, and a member asking a broker makes one too.
+     * Two different workbenches in one spawn are refused. Nothing here can
+     * launch into a workbench: that is the shell's, through its own call.
+     */
+    let caller = super::workbench::workbench_of(CURRENT_PID.load(Ordering::Relaxed));
+    let behalf = parent_override.and_then(|p| super::workbench::workbench_of(p.pid()));
+    let workbench = match spawn_label(caller, behalf, None, false) {
+        SpawnLabel::Refused => return Err("caller and beneficiary are in different workbenches"),
+        SpawnLabel::Unlabelled => None,
+        SpawnLabel::Member(w) => Some(w),
+    };
+    let pcb = build_pcb(
+        pid,
+        parent_pid,
+        name,
+        state,
+        prio,
+        mem_kb / 4,
+        Standing { caps, workbench },
+        None,
+    )?;
     crate::process::address_space::lifecycle::allocate(&pcb)?;
     crate::process::caps::rebind_address_space(&pcb).ok_or("boot session nonce missing")?;
+    pcb.flags.fetch_or(flags, Ordering::Release);
     PROCESS_TABLE.add(pcb);
     Ok(pid)
 }

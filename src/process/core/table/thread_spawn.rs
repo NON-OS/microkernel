@@ -21,7 +21,7 @@ extern crate alloc;
 use core::sync::atomic::Ordering;
 
 use super::super::types::{Pid, Priority, ProcessState};
-use super::build_pcb::build_pcb;
+use super::build_pcb::{build_pcb, Standing};
 use super::current_pid::CURRENT_PID;
 use super::pid::allocate_tid;
 use super::thread_end::{parent_ended, unstarted};
@@ -56,10 +56,33 @@ pub fn spawn_thread_parked(parent_pid: Pid, entry: u64, stack: u64) -> Result<Pi
      * call with the same memory.
      */
     let caps = parent.caps_bits.load(Ordering::Acquire);
-    let pcb = build_pcb(tid, parent_pid, "thread", ProcessState::New, Priority::Normal, 0, caps)?;
+    /*
+     * The process's mmap allocator, not one of its own: the thread runs on
+     * the process's tables, and an allocator of its own handed out ranges the
+     * process already held, skipped them one attempt at a time and gave up
+     * (ENOMEM) on a large request, and two threads could take the same range.
+     * Held by Arc, it outlives a leader that exits before its workers.
+     */
+    let va = Some(alloc::sync::Arc::clone(&parent.mmap_va));
+    /* A thread is in its process's workbench, as it holds its capabilities. */
+    let workbench = (parent.workbench != 0).then_some(parent.workbench);
+    let standing = Standing { caps, workbench };
+    let pcb =
+        build_pcb(tid, parent_pid, "thread", ProcessState::New, Priority::Normal, 0, standing, va)?;
     crate::process::address_space::lifecycle::inherit(&pcb, &parent);
     pcb.tgid.store(parent.tgid.load(Ordering::Relaxed), Ordering::Relaxed);
     pcb.declared_caps.store(parent.declared_caps.load(Ordering::Acquire), Ordering::Release);
+    /*
+     * Born stopped if its creator is stopped (`process::job`): read under the
+     * creator's state lock, the lock a stop flags it under, and set before
+     * the thread is in the table where a claim could find it. A creator not
+     * yet flagged hands on a clear flag; the stop's next walk finds the new
+     * thread in the table and flags it.
+     */
+    {
+        let _creator = parent.state.lock();
+        pcb.stopped.store(parent.is_stopped(), Ordering::Release);
+    }
     crate::process::caps::rebind_address_space(&pcb).ok_or("boot session nonce missing")?;
     let thread = alloc::sync::Arc::clone(&pcb);
     PROCESS_TABLE.add(pcb);
