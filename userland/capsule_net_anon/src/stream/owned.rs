@@ -42,7 +42,7 @@ pub fn owned(streams: &[Stream], owner: u32, id: u16) -> Option<usize> {
 
 /// Whether `owner` may open one more stream in a table of at most `max`. No
 /// one caller holds more than half, so none can take every stream from the
-/// rest: one that did would refuse Anyone to every other program.
+/// rest: one that did would refuse Tor to every other program.
 pub fn may_open(streams: &[Stream], owner: u32, max: usize) -> bool {
     streams.len() < max && streams.iter().filter(|s| s.owner == owner).count() < max / 2
 }

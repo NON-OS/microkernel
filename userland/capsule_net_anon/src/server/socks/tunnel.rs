@@ -47,13 +47,16 @@ pub struct Progress {
     pub ready: bool,
     pub step: u8,
     pub steps: u8,
+    /// Availability and reason as OP_STATUS gives them (0 starting, 1 up,
+    /// 2 unavailable; the reason is 0 unless unavailable).
+    pub available: (u8, u8),
 }
 
 /// What carries a conversation's stream.
 pub trait Tunnel {
-    /// Open a stream to `host` on `port`, an `install`'s if its greeting
-    /// said so (wire.rs), or the SOCKS reply code that says why not.
-    fn open(&mut self, host: &[u8], port: u16, install: bool) -> Result<u16, u8>;
+    /// Open a stream to `host` on `port`, an `install`'s if its greeting said
+    /// so (wire.rs), tagged `tag` (auth.rs), or the reply code saying why not.
+    fn open(&mut self, host: &[u8], port: u16, install: bool, tag: &[u8]) -> Result<u16, u8>;
     fn far(&self, id: u16) -> Far;
     fn send(&mut self, id: u16, data: &[u8]) -> Result<usize, Unsent>;
     /// Take up to `max` bytes that have arrived on the stream.
@@ -85,6 +88,6 @@ impl Progress {
             _ if !linked => 4,
             _ => 5,
         };
-        Progress { ready: opens && circuits > 0, step, steps: Progress::STEPS }
+        Progress { ready: opens && circuits > 0, step, steps: Progress::STEPS, available: (0, 0) }
     }
 }

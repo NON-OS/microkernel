@@ -19,6 +19,7 @@
 mod dispatch;
 mod handlers;
 mod idle;
+pub(crate) mod isolation_tag;
 mod parse_req;
 mod reap;
 mod report;

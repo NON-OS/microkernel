@@ -35,16 +35,18 @@ pub const E_STREAM_CLOSED: u16 = 15;
 pub const E_DIRECTORY_STALE: u16 = 18;
 /// Send window closed. The caller waits for a SENDME, it is not a failure.
 pub const E_WOULD_BLOCK: u16 = 20;
-/// The host ends in `.anyone` but is not a valid onion address.
+/// The host ends in `.onion` but is not a valid onion address.
 pub const E_BAD_ONION: u16 = 21;
 /// Another caller gave the client authorization key held for that service.
 pub const E_KEY_HELD: u16 = 22;
-/// A short name, and the signed names list is still being fetched: ask again.
-pub const E_NAMES_PENDING: u16 = 23;
-/// A short name the current signed list does not have.
-pub const E_NAME_UNKNOWN: u16 = 24;
-/// A short name that now names another service than earlier this boot.
-pub const E_NAME_CHANGED: u16 = 25;
+/* 23, 24 and 25 answered for Tor's short names, which Tor does not have;
+ * they are not given to anything else. */
 /// No exit in the consensus lets the stream's port out, or every one that
 /// does refused it this boot: no circuit built later would carry it.
 pub const E_NO_EXIT: u16 = 26;
+/// Tor is unavailable: the bootstrap missed its deadline, no guard can be
+/// reached, the directory has expired, or the network requires a newer
+/// client. The body is one byte, the reason (manager/availability.rs, Why).
+/// Not worth asking again at once, unlike E_NO_DIRECTORY: the caller should
+/// say Tor is unavailable and why, and never carry on by another route.
+pub const E_UNAVAILABLE: u16 = 27;

@@ -37,9 +37,11 @@ pub const OP_CIRCUIT_PATH: u16 = 10;
 /// Hand net.anon a client authorization key line for an onion service, or
 /// with a bare address, take back the one this caller gave.
 pub const OP_CLIENT_AUTH: u16 = 11;
-/*
- * A short .anyone name turned into the address it stands for, with the
- * sentence a caller shows beside it: a short name is weaker than an
- * address, and the user is told so where the name is used.
- */
-pub const OP_RESOLVE_NAME: u16 = 12;
+/* 12 turned a Tor short name into an address; Tor has no short names,
+ * and the number is not given to anything else. */
+
+/// OP_OPEN_STREAM with an isolation tag: port as two bytes, the tag's length
+/// as one, the tag, then the host. Streams of one caller with different tags
+/// never share a circuit (circuit/isolation.rs); OP_OPEN_STREAM is this with
+/// an empty tag.
+pub const OP_OPEN_STREAM_TAGGED: u16 = 13;

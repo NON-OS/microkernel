@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The net.anon capsule: an Anyone Protocol onion routing transport.
+//! The net.anon capsule: a Tor onion routing client.
 //!
 //! Three hops over ntor, cells across a TLS link whose peer is proved by its
-//! CERTS chain, relays drawn from a consensus verified against the seven
-//! authorities.
+//! CERTS chain, relays drawn from a consensus verified against the Tor
+//! network's nine directory authorities.
 
 #![no_std]
 #![no_main]
@@ -43,14 +43,26 @@ mod stream;
 mod tcp_client;
 mod trace;
 
-use nonos_libc::{heap_init, mk_exit};
+use nonos_libc::{heap_init_sized, mk_exit};
+
+/*
+ * The heap. Loading a consensus holds the compressed body, the inflated one
+ * while its buffer doubles, and the document and relays it replaces.
+ * Measured on the host with the consensus of 27 November 2026: inflating
+ * its 3,438,737 bytes peaked at 10.2 MB and the parsed document holds
+ * 1.2 MB, so the 16 MiB default left under 4 MB for everything else. A
+ * document at response::INFLATED_MAX peaked at 16.7 MB inflating; with the
+ * largest compressed body the reader keeps and the state it replaces it
+ * comes to about 24 MB, inside 32 MiB.
+ */
+const ANON_HEAP: usize = 32 * 1024 * 1024;
 
 /// # Safety
 ///
 /// The loader calls this once, on a fresh stack, as the process entry.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
-    if heap_init().is_err() {
+    if heap_init_sized(ANON_HEAP).is_err() {
         mk_exit(1);
     }
     trace::say(b"starting");

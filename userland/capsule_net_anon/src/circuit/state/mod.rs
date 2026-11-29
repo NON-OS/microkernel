@@ -19,6 +19,7 @@
 pub(super) mod circuit;
 mod circuit_new;
 mod pending;
+mod purpose;
 mod stage;
 
 pub use circuit::{Circuit, Purpose};

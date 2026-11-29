@@ -20,6 +20,7 @@ use nonos_libc::mk_time_millis;
 
 use crate::stream::StreamStage;
 
+use crate::manager::{availability, Availability};
 use crate::manager::{
     circuit_tick, directory_tick, link_tick, onion_tick, pump_tick, retire_tick, sendme_tick,
     Manager,
@@ -41,6 +42,9 @@ use crate::manager::{
  * would never draw a replacement exit.
  */
 pub fn idle(state: &mut Manager, now: u64) {
+    if state.began == 0 {
+        state.began = now.max(1);
+    }
     directory_tick(state, now);
     link_tick(state, now);
     retire_tick(state, now);
@@ -48,6 +52,33 @@ pub fn idle(state: &mut Manager, now: u64) {
     onion_tick(state, now);
     pump_tick(state, now);
     sendme_tick(state);
+    say_state(state, now);
+}
+
+/*
+ * One serial line each time the availability changes, and only then:
+ * `[ANON] state Starting`, `[ANON] state Up`, or `[ANON] state Unavailable
+ * reason=<word>`. The self-test reads it on an isolated boot; a person reads
+ * it in the log. It names no relay and no destination.
+ */
+fn say_state(state: &mut Manager, now: u64) {
+    let now_is = availability::of(state, now);
+    if state.said == Some(now_is) {
+        return;
+    }
+    state.said = Some(now_is);
+    match now_is {
+        Availability::Starting => crate::trace::say(b"state Starting"),
+        Availability::Up => crate::trace::say(b"state Up"),
+        Availability::Unavailable(why) => {
+            let mut line = [0u8; 48];
+            let head = b"state Unavailable reason=";
+            let word = why.word();
+            line[..head.len()].copy_from_slice(head);
+            line[head.len()..head.len() + word.len()].copy_from_slice(word);
+            crate::trace::say(&line[..head.len() + word.len()]);
+        }
+    }
 }
 
 /// How long the serve loop waits for a request before idling, when nothing
