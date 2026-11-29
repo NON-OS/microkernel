@@ -38,6 +38,34 @@ pub trait ShellOut {
     fn full(&self) -> bool {
         false
     }
+
+    /// Append one line made of parts, each with what it is. A sink that
+    /// shows no colour (a pipe, the scrollback, a proof) gets the parts
+    /// joined, exactly the line `writeln` would have had; a terminal sink
+    /// colours each part as its tone says.
+    fn styled(&mut self, parts: &[(Tone, &[u8])]) {
+        let mut line = alloc::vec::Vec::new();
+        for (_, p) in parts {
+            line.extend_from_slice(p);
+        }
+        self.writeln(&line);
+    }
+}
+
+/// What a part of an output line is, for a sink that colours.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tone {
+    Plain,
+    /// A heading or a column's title.
+    Heading,
+    /// The name of a command.
+    Name,
+    /// What is verified or went well.
+    Good,
+    /// What failed or is refused.
+    Bad,
+    /// A label, or what matters less than the text beside it.
+    Quiet,
 }
 
 /// A `ShellOut` that drops every line. Useful to a headless caller that wants a
@@ -58,6 +86,11 @@ impl<T: ShellOut + ?Sized> ShellOut for &mut T {
     #[inline]
     fn full(&self) -> bool {
         (**self).full()
+    }
+
+    #[inline]
+    fn styled(&mut self, parts: &[(Tone, &[u8])]) {
+        (**self).styled(parts)
     }
 }
 

@@ -17,7 +17,7 @@
 //! which prints it. The GUI terminal never sets it; nsh.front sets it from
 //! the login it admitted, before the first line runs.
 
-use crate::out::ShellOut;
+use crate::out::{ShellOut, Tone};
 use alloc::vec::Vec;
 
 /// The login a session runs as.
@@ -72,15 +72,14 @@ pub(super) fn whoami(who: Option<&Who>, out: &mut dyn ShellOut) -> bool {
         out.writeln(NO_LOGIN);
         return false;
     };
-    out.writeln(&[&b"user "[..], &shown(&who.user)].concat());
-    out.writeln(&[&b"role "[..], &shown(&who.role)].concat());
-    let mut key = Vec::with_capacity(11 + 128);
-    key.extend_from_slice(b"key sha512 ");
+    out.styled(&[(Tone::Quiet, b"user "), (Tone::Plain, &shown(&who.user))]);
+    out.styled(&[(Tone::Quiet, b"role "), (Tone::Plain, &shown(&who.role))]);
+    let mut key = Vec::with_capacity(128);
     for b in who.subject {
         key.push(HEX[usize::from(b >> 4)]);
         key.push(HEX[usize::from(b & 0x0f)]);
     }
-    out.writeln(&key);
+    out.styled(&[(Tone::Quiet, b"key sha512 "), (Tone::Plain, &key)]);
     true
 }
 
