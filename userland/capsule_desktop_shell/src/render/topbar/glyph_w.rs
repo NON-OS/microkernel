@@ -20,6 +20,7 @@ use crate::render::ui_font;
 
 const BATT_GLYPH_W_LOGICAL: u32 = 26;
 const NET_GLYPH_W_LOGICAL: u32 = 16;
+#[cfg(feature = "desktop-dock")]
 const SEARCH_GLYPH_W_LOGICAL: u32 = 15;
 
 pub(super) fn batt_glyph_w() -> u32 {
@@ -30,6 +31,19 @@ pub(super) fn net_glyph_w() -> u32 {
     NET_GLYPH_W_LOGICAL * ui_font::scale()
 }
 
+#[cfg(feature = "desktop-dock")]
 pub(super) fn search_glyph_w() -> u32 {
     SEARCH_GLYPH_W_LOGICAL * ui_font::scale()
+}
+
+/// The room the magnifier takes in the cluster, its gap after it included;
+/// none with no Launchpad for it to open.
+#[cfg(feature = "desktop-dock")]
+pub(super) fn search_slot_w() -> u32 {
+    search_glyph_w() + super::metrics::gap()
+}
+
+#[cfg(not(feature = "desktop-dock"))]
+pub(super) fn search_slot_w() -> u32 {
+    0
 }

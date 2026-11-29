@@ -18,11 +18,16 @@ const TITLE: &str = "Launch third-party app?";
 
 const NOTE: &str = "Its signature is checked as it loads; it gets only its manifest's permissions.";
 
+/// For a prompt a Terminal's request raised, so it is not taken for the
+/// person's own tap, and since no key approves it.
+const ASKED: &str = "The Terminal asked for this, not a tap of yours. Click Approve to allow it.";
+
 pub(super) fn words(ctx: &Context) -> Option<Words> {
     let name = valid_str(ctx.pending.pending_consent.as_deref()?);
+    let note = if ctx.pending.consent_raised.is_some() { ASKED } else { NOTE };
     Some(Words {
         title: TITLE.into(),
-        body: format!("{name}: {NOTE}"),
+        body: format!("{name}: {note}"),
         buttons: APPROVE,
         warn_cut: None,
     })

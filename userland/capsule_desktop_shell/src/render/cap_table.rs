@@ -18,7 +18,7 @@
 //! from `src/capabilities/types/defs.rs`. `scripts/check_userland_caps.py`
 //! holds this table to the kernel's.
 
-pub(super) const NAMES: [&[u8]; 44] = [
+pub(super) const NAMES: [&[u8]; 48] = [
     b"CoreExec",
     b"IO",
     b"Network",
@@ -63,4 +63,8 @@ pub(super) const NAMES: [&[u8]; 44] = [
     b"AcpiOwner",
     b"PolicyPush",
     b"PowerControl",
+    b"ProcessSpawn",
+    b"Workbench",
+    b"RawNetInject",
+    b"RawNetCapture",
 ];

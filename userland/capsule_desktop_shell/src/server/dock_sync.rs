@@ -27,8 +27,10 @@
 //! press there reaches the dock. A call that fails is tried again on the
 //! next sync.
 
-use crate::render::layout::bottom_dock_rect;
-use crate::state::{dock_work, Context, TASKBAR_WINDOW_ID};
+use crate::render::layout::{bottom_dock_rect, FOOT_BAND_LOGICAL};
+use crate::state::chrome::TASKBAR_WINDOW_ID;
+use crate::state::taskbar::dock_work;
+use crate::state::Context;
 use crate::wm_client;
 
 use super::refresh_taskbar::refresh_taskbar;
@@ -53,6 +55,10 @@ pub fn sync(ctx: &mut Context) {
             );
             if opened.is_ok() {
                 ctx.taskbar.window_open = true;
+                // Kept with the window: a window manager that started again
+                // has lost the band along with the dock's window.
+                let rid = ctx.issue_request_id();
+                let _ = wm_client::bottom_band_set(ctx.ports.wm_port, rid, FOOT_BAND_LOGICAL);
             }
         }
         Some(false) => {

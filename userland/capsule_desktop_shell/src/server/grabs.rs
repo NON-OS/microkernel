@@ -23,7 +23,7 @@ use crate::state::Context;
 pub fn sync(ctx: &mut Context) {
     let want = wanted(Modal {
         drag: ctx.desk_ui.drag_from.is_some(),
-        launchpad: ctx.launchpad_ui.launchpad,
+        launchpad: launchpad_open(ctx),
         menu: ctx.desk_ui.desktop_menu.is_some() || ctx.menubar.open.is_some(),
         dialog: ctx.pending.pending_consent.is_some()
             || ctx.pending.pending_pkg_install.is_some()
@@ -52,4 +52,15 @@ pub fn sync(ctx: &mut Context) {
         let answer = crate::input_router_client::grab(port, rid, mask);
         ctx.links.grab_held = after_request(ctx.links.grab_held, mask, answer);
     }
+}
+
+/// The Launchpad is up; never, with no dock and so no Launchpad.
+#[cfg(feature = "desktop-dock")]
+fn launchpad_open(ctx: &Context) -> bool {
+    ctx.launchpad_ui.launchpad
+}
+
+#[cfg(not(feature = "desktop-dock"))]
+fn launchpad_open(_ctx: &Context) -> bool {
+    false
 }

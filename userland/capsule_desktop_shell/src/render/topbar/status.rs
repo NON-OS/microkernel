@@ -20,12 +20,11 @@
 //! left of it.
 
 use super::battery_glyph::battery_glyph;
-use super::cluster::{cluster_x, search_box};
-use super::glyph_w::{batt_glyph_w, net_glyph_w, search_glyph_w};
+use super::cluster::cluster_x;
+use super::glyph_w::{batt_glyph_w, net_glyph_w, search_slot_w};
 use super::metrics::gap;
 use super::net_glyph::net_glyph;
 use super::search_box::{fitted, has_gauge};
-use super::search_glyph::search_glyph;
 use crate::render::layout::menubar_rect;
 use crate::render::text_aa::text_aa_bytes;
 use crate::render::ui_font::{px, scale, top_y_centered, STATUS_PX};
@@ -64,9 +63,7 @@ pub(super) fn status(ctx: &Context) {
     }
     net_glyph(ctx, x, glyph_y, online);
     x += net_glyph_w() + gap();
-    if let Some((sx, sy, _)) = search_box(ctx, btext, when) {
-        search_glyph(ctx, sx, sy);
-    }
-    x += search_glyph_w() + gap();
+    super::magnifier::magnifier(ctx, btext, when);
+    x += search_slot_w();
     text_aa_bytes(ctx, x, text_y, when, ctx.palette.text, STATUS_PX);
 }

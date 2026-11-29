@@ -32,6 +32,7 @@ use super::windows::track_window_closed;
 /// the session.
 pub fn forget_dead_windows(state: &mut TaskbarState, alive: impl Fn(u32) -> bool) -> u64 {
     let mut lost = 0u64;
+    #[cfg(feature = "desktop-dock")]
     super::dock_full::forget_dead_full_screen(state, &alive);
     while let Some(w) = state.windows.iter().find(|w| !alive(w.pid)).copied() {
         if let Some(index) = track_window_closed(state, w.pid, w.window_id) {

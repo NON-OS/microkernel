@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where the toasts go: each toast's box, stacked up from above the dock at
-//! the right with the first up at the top, and the area the whole stack can
-//! reach, which a frame that changes the toasts composes again.
+//! Where the toasts go: each toast's box, stacked up from above the dock (or
+//! the bottom edge, with no dock) at the right with the first up at the top,
+//! and the area the whole stack can reach, which a frame that changes the
+//! toasts composes again.
 
 use alloc::vec::Vec;
 
@@ -24,7 +25,7 @@ use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::size::{SPACE, TOAST_W};
 use nonos_toolkit::widgets::Toast;
 
-use crate::render::layout::{bottom_dock_rect, Rect};
+use crate::render::layout::{foot_top, Rect};
 use crate::render::toast_view::stack;
 use crate::render::ui_font::{px, valid_str};
 use crate::state::toasts::MAX_TOASTS;
@@ -39,8 +40,7 @@ const FULL: &str = "m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m 
 m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m";
 
 fn foot(display_width: u32, display_height: u32) -> u32 {
-    let dock = bottom_dock_rect(display_width, display_height);
-    dock.y.saturating_sub(px(TOAST_DOCK_GAP_LOGICAL))
+    foot_top(display_width, display_height).saturating_sub(px(TOAST_DOCK_GAP_LOGICAL))
 }
 
 fn room(display_width: u32) -> u32 {

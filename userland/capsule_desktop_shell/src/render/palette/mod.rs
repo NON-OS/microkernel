@@ -24,5 +24,7 @@ mod radius;
 mod table;
 
 pub use from_roles::current;
-pub use radius::{R_CARD, R_DOCK, R_TILE};
+#[cfg(feature = "desktop-dock")]
+pub use radius::R_DOCK;
+pub use radius::{R_CARD, R_TILE};
 pub use table::ShellPalette;

@@ -2,6 +2,8 @@
 // Copyright (C) 2026 NONOS Contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+#![cfg(feature = "desktop-dock")]
+
 //! Keystrokes typed into the Launchpad search field. The codes and the length
 //! cap match the inline-rename field so the shell's two text inputs share one
 //! contract.

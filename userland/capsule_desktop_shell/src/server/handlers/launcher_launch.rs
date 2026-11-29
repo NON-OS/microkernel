@@ -14,14 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A dock icon pressed: the app's open window raised, or the app opened,
-//! and a toast saying which.
+//! A dock icon pressed, or the Terminal's chord: the app's open window
+//! raised, or the app opened, and a toast saying which.
 
 use crate::apps_off::toast_failed;
 use crate::server::handlers::launcher_request::{self, LaunchOutcome};
 use crate::server::refresh_taskbar::refresh_after;
 use crate::state::apps::LauncherApp;
-use crate::state::{mark_taskbar_launch, Context, NotifyLevel};
+#[cfg(feature = "desktop-dock")]
+use crate::state::taskbar::mark_taskbar_launch;
+use crate::state::{Context, NotifyLevel};
 
 pub(super) fn launch_at(ctx: &mut Context, index: usize, app: &LauncherApp) {
     // Uptime: the dock's pulse and the window wait never read the
@@ -35,6 +37,7 @@ pub(super) fn launch_at(ctx: &mut Context, index: usize, app: &LauncherApp) {
     // forgotten. With none left the app is opened afresh, never
     // handed to an instance with no window to show.
     if launcher_request::focus_app(ctx, index) == LaunchOutcome::Focused {
+        #[cfg(feature = "desktop-dock")]
         mark_taskbar_launch(&mut ctx.taskbar, index, now);
         refresh_after(ctx, named);
         return;
@@ -50,12 +53,18 @@ pub(super) fn launch_at(ctx: &mut Context, index: usize, app: &LauncherApp) {
                 crate::server::toast_clock::now(),
             );
             crate::apps_off::say_default(ctx, crate::server::toast_clock::now());
+            #[cfg(feature = "desktop-dock")]
             mark_taskbar_launch(&mut ctx.taskbar, index, now);
         }
         // The kernel spawned nothing and woke an instance of the app
         // instead: its idle base, or the app's one window process.
-        LaunchOutcome::Focused => mark_taskbar_launch(&mut ctx.taskbar, index, now),
-        LaunchOutcome::Failed => toast_failed(ctx, app.service, crate::server::toast_clock::now()),
+        LaunchOutcome::Focused => {
+            #[cfg(feature = "desktop-dock")]
+            mark_taskbar_launch(&mut ctx.taskbar, index, now);
+        }
+        LaunchOutcome::Failed => {
+            let _ = toast_failed(ctx, app.service, crate::server::toast_clock::now());
+        }
     }
     crate::apps_off::expect(ctx, app.service, outcome, now);
     refresh_after(ctx, named);

@@ -14,28 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The menu-bar titles and the rows each one drops down. Row order is the
-//! action selector the input handler switches on, so the tables and the
-//! dispatcher stay in lockstep.
+//! The menu-bar titles and the rows each one drops down (rows.rs), each row
+//! with the action it runs (action.rs).
 
+use super::action::{MenuAction, Row};
+use super::rows::{APP_ITEMS, DESKTOP_ITEMS, FILE_ITEMS, GO_ITEMS, HELP_ITEMS, VIEW_ITEMS};
 use crate::state::apps::LauncherApp;
 use crate::state::{Context, LAUNCHER_APPS, TASKBAR_NO_ACTIVE};
 
 pub(super) const TITLE_COUNT: usize = 5;
 
 const APPS: &[LauncherApp] = &LAUNCHER_APPS;
-
-// Power Off is last in the first menu, which is there whatever has focus.
-const APP_ITEMS: [&str; 5] =
-    ["Focus Window", "Show all apps", "About this system", INPUT, POWER_OFF];
-const DESKTOP_ITEMS: [&str; 5] =
-    ["Refresh Desktop", "Show all apps", "About this system", INPUT, POWER_OFF];
-const INPUT: &str = "Display Input";
-const POWER_OFF: &str = "Power Off";
-const FILE_ITEMS: [&str; 3] = ["New Folder", "New File", "Open Files"];
-const VIEW_ITEMS: [&str; 3] = ["Show Launchpad", "Show Dock", "Refresh Desktop"];
-const GO_ITEMS: [&str; 3] = ["Terminal", "Browser", "Settings"];
-const HELP_ITEMS: [&str; 2] = ["About this system", "Processes"];
 
 pub fn focused(ctx: &Context) -> Option<usize> {
     if ctx.taskbar.active == TASKBAR_NO_ACTIVE {
@@ -58,13 +47,18 @@ pub(super) fn title(ctx: &Context, index: usize) -> &'static str {
     }
 }
 
-pub(super) fn rows(ctx: &Context, index: usize) -> &'static [&'static str] {
+pub(super) fn rows(ctx: &Context, index: usize) -> &'static [Row] {
     match index {
-        0 if focused(ctx).is_some() => &APP_ITEMS,
-        0 => &DESKTOP_ITEMS,
-        1 => &FILE_ITEMS,
-        2 => &VIEW_ITEMS,
-        3 => &GO_ITEMS,
-        _ => &HELP_ITEMS,
+        0 if focused(ctx).is_some() => APP_ITEMS,
+        0 => DESKTOP_ITEMS,
+        1 => FILE_ITEMS,
+        2 => VIEW_ITEMS,
+        3 => GO_ITEMS,
+        _ => HELP_ITEMS,
     }
+}
+
+/// The action of row `row` under title `title`, None past its last row.
+pub fn action(ctx: &Context, title: usize, row: usize) -> Option<MenuAction> {
+    rows(ctx, title).get(row).map(|r| r.1)
 }

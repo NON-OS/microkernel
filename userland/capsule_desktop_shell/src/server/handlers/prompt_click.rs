@@ -9,7 +9,7 @@
 //! button is the one the prompt's `Dialog` draws under the point
 //! (render/prompts.rs).
 
-use super::dialog_key::answer;
+use super::dialog_key::{answer, Prompt};
 use crate::state::dialog_keys::press;
 use crate::state::input_source_rule::Routed;
 use crate::state::Context;
@@ -21,7 +21,11 @@ pub fn click(ctx: &mut Context, by: Routed, px: u32, py: u32) -> bool {
         return false;
     };
     if let Some(choice) = press(button, crate::render::prompts::cut(ctx)) {
-        answer(ctx, by, which, choice);
+        if which == Prompt::Consent {
+            super::consent::click(ctx, choice);
+        } else {
+            answer(ctx, by, which, choice);
+        }
     }
     true
 }

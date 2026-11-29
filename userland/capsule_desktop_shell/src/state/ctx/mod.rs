@@ -16,8 +16,11 @@
 
 //! The groups of the shell's context (`state/context.rs`).
 
+pub mod consent_guard;
 pub mod desk_ui;
 pub mod flip;
+pub mod launch_list;
+#[cfg(feature = "desktop-dock")]
 pub mod launchpad_ui;
 pub mod links;
 pub mod pending;

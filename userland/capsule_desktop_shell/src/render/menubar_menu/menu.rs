@@ -20,6 +20,7 @@
 
 use alloc::vec::Vec;
 
+use super::action::Row;
 use super::items::rows;
 use super::off_rows::off;
 use super::title_geom::{title_w, title_x};
@@ -32,14 +33,14 @@ use nonos_toolkit::widgets::{Item, Menu, Rect};
 /// a row whose app is off is drawn disabled; without it, it is still hit, so
 /// a press on it says why it opens nothing. Both give the same geometry.
 pub(super) fn items(ctx: &Context, index: usize, dim: bool) -> Vec<Item<'static>> {
-    let item = |(row, &label): (usize, &&'static str)| {
-        if dim && off(index, row) {
+    let item = |&(label, action): &Row| {
+        if dim && off(action) {
             Item::new(label).disabled()
         } else {
             Item::new(label)
         }
     };
-    rows(ctx, index).iter().enumerate().map(item).collect()
+    rows(ctx, index).iter().map(item).collect()
 }
 
 /// The rect the drop-down of `items` is drawn at: right under its title,

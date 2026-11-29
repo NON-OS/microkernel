@@ -20,17 +20,18 @@
  * drawn dim, and the dispatcher opens nothing for it.
  */
 
+use super::action::MenuAction;
 use crate::apps_off::is_off;
 
-fn service(title: usize, row: usize) -> Option<&'static [u8]> {
-    match (title, row) {
-        (1, 2) => Some(b"app.file_manager"),
-        (3, 1) => Some(b"app.browser"),
+fn service(action: MenuAction) -> Option<&'static [u8]> {
+    match action {
+        MenuAction::OpenFiles => Some(b"app.file_manager"),
+        MenuAction::Browser => Some(b"app.browser"),
         _ => None,
     }
 }
 
 /* Whether a row opens an app that is off. */
-pub(super) fn off(title: usize, row: usize) -> bool {
-    service(title, row).is_some_and(is_off)
+pub(super) fn off(action: MenuAction) -> bool {
+    service(action).is_some_and(is_off)
 }

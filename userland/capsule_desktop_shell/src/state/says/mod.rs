@@ -23,4 +23,6 @@ mod launch;
 mod refusals;
 
 pub use launch::{named, not_opened, NOTHING_REFUSED, NOT_ASKED, NO_WINDOW, OFF_AT_SETUP};
-pub use refusals::{launchpad_empty, package, vfs, NO_REPLY};
+#[cfg(feature = "desktop-dock")]
+pub use refusals::launchpad_empty;
+pub use refusals::{package, vfs, NO_REPLY};

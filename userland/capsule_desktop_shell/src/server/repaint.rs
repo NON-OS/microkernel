@@ -24,11 +24,15 @@
 //! second time.
 
 use crate::compositor_client::push_damage_commit;
-use crate::render::layout::{dock_area_rect, Rect};
+use crate::render::layout::Rect;
 use crate::render::toasts::place::toast_rect;
 use crate::render::{menubar_menu, menubar_rect, paint_chrome, paint_chrome_in, Changed};
-use crate::state::taskbar::{dropdown_parts, focus_parts, part_frame, Area, Parts};
+use crate::state::taskbar::{
+    dock_owed as owed_by_dock, dropdown_parts, part_frame, settle_drawn, Area, Parts,
+};
 use crate::state::Context;
+
+pub use super::repaint_focus::repaint_focus;
 
 pub fn repaint(ctx: &mut Context) {
     let whole = (0, 0, ctx.width, ctx.height);
@@ -36,7 +40,7 @@ pub fn repaint(ctx: &mut Context) {
         let rid = ctx.issue_request_id();
         let _ = push_damage_commit(ctx.ports.compositor_port, rid, x, y, w, h);
     }
-    ctx.taskbar.drawn = ctx.taskbar.visible;
+    settle_drawn(&mut ctx.taskbar);
     super::trusted_band::sync(ctx);
 }
 
@@ -47,29 +51,6 @@ pub fn repaint(ctx: &mut Context) {
 /// whole.
 pub fn repaint_part(ctx: &mut Context, r: Rect) {
     let Some(parts) = owed_parts(ctx, &[area(r)], dock_owed(ctx)) else {
-        return repaint(ctx);
-    };
-    show_parts(ctx, parts);
-    super::trusted_band::sync(ctx);
-}
-
-/// The focused app changed (the window manager's Focused notice): the menu
-/// bar's first title and the dock's mark name it, so the bar and the dock's
-/// area are composed again and nothing between them
-/// (state/taskbar/focus_parts.rs). The whole chrome is drawn as ever; the
-/// frame is presented with the bar named, and the dock's area is committed
-/// after, from the frame now on screen, with the toasts' area when toasts
-/// not yet drawn go on it. A frame the same as the one on screen is not
-/// shown, and nothing is committed.
-pub fn repaint_focus(ctx: &mut Context) {
-    let bar = area(menubar_rect(ctx.width));
-    let dock = area(dock_area_rect(ctx.width, ctx.height));
-    let menu_open = ctx.menubar.open.is_some();
-    let whole_owed = dock_owed(ctx) || ctx.lock.screen.covers();
-    let Some(strips) = focus_parts(bar, dock, whole_owed, menu_open) else {
-        return repaint(ctx);
-    };
-    let Some(parts) = owed_parts(ctx, &strips, false) else {
         return repaint(ctx);
     };
     show_parts(ctx, parts);
@@ -116,10 +97,10 @@ pub(super) fn show_parts(ctx: &mut Context, parts: Parts) {
     }
 }
 
-fn dock_owed(ctx: &Context) -> bool {
-    ctx.taskbar.drawn != ctx.taskbar.visible
+pub(super) fn dock_owed(ctx: &Context) -> bool {
+    owed_by_dock(&ctx.taskbar)
 }
 
-fn area(r: Rect) -> Area {
+pub(super) fn area(r: Rect) -> Area {
     (r.x, r.y, r.w, r.h)
 }

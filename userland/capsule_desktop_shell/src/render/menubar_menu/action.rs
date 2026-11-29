@@ -14,20 +14,28 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The dock's reveal from the pointer's height.
+//! What a menu-bar row does, and a row: its label with its action.
 
-use crate::render::layout::dock_area_rect;
-use crate::state::{dock_pointer, Context};
-
-/// The pointer, mirrored to the shell by the input router wherever it is,
-/// over windows too: touching the bottom edge brings the dock hidden by a
-/// full-screen window, and leaving the dock's area puts it away again
-/// (state/taskbar/dock_rule.rs). The dock's sync after this batch draws the
-/// change and opens or closes its window.
-pub(super) fn hover_reveal(ctx: &mut Context, y: u32) {
-    if ctx.height == 0 {
-        return;
-    }
-    let top = dock_area_rect(ctx.width, ctx.height).y;
-    dock_pointer(&mut ctx.taskbar, y, ctx.height, top);
+/// What a menu row does (server/handlers/menubar_action.rs).
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum MenuAction {
+    FocusWindow,
+    RefreshDesktop,
+    #[cfg(feature = "desktop-dock")]
+    ShowLaunchpad,
+    #[cfg(feature = "desktop-dock")]
+    ShowDock,
+    About,
+    DisplayInput,
+    PowerOff,
+    NewFolder,
+    NewFile,
+    OpenFiles,
+    Terminal,
+    Browser,
+    Settings,
+    Processes,
 }
+
+/// A row: its label and its action.
+pub type Row = (&'static str, MenuAction);

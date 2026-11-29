@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+#![cfg(feature = "desktop-dock")]
+
 use super::launcher_launch::launch_at;
 use crate::render::dock_tile_hit;
 use crate::render::layout::{bottom_dock_rect, dock_box_inset, launchpad_slot_x, taskbar_entry_w};

@@ -17,8 +17,8 @@
 //! An input frame from the router: checked, then the secure attention
 //! chord first, keys, the wheel, a drag's release, motion and presses.
 
-use crate::protocol::{read_i32, read_u16, read_u32};
-use crate::server::handlers::{self, launchpad};
+use crate::protocol::{read_u16, read_u32};
+use crate::server::handlers;
 use crate::state::input_source_rule::Routed;
 use crate::state::Context;
 use nonos_libc::{INPUT_KIND_KEY_DOWN, INPUT_KIND_WHEEL};
@@ -62,9 +62,7 @@ pub fn handle(ctx: &mut Context, by: Routed, buf: &[u8]) -> bool {
     // Launchpad holds while open; it was dropped here, so the pages could
     // only be turned by their dots.
     if kind == INPUT_KIND_WHEEL {
-        if ctx.launchpad_ui.launchpad {
-            launchpad::wheel(ctx, read_i32(buf, 28).unwrap_or(0));
-        }
+        crate::server::dock_hooks::wheel(ctx, buf);
         return true;
     }
     super::pointer::pointer(ctx, by, buf, kind)

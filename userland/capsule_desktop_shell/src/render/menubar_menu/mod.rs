@@ -17,6 +17,7 @@
 //! The menu-bar drop-downs: a row of titles that follows the focused app, and
 //! the floating panel one opens.
 
+mod action;
 mod frame;
 mod hit;
 mod items;
@@ -24,10 +25,12 @@ mod menu;
 mod metrics;
 mod off_rows;
 mod paint;
+mod rows;
 mod title_geom;
 
+pub use action::MenuAction;
 pub use frame::{frame, reach};
 pub use hit::{lit, row_hit, title_hit};
-pub use items::focused;
+pub use items::{action, focused};
 pub use paint::{paint, paint_titles};
 pub use title_geom::titles_right;

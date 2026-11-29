@@ -22,7 +22,9 @@
 use super::build_context::build_context;
 use crate::render::paint_chrome;
 use crate::setup::prime::bands::{CHROME_Z, DESK_Z};
-use crate::setup::prime::{open_chrome_windows, overlay, peers};
+#[cfg(feature = "desktop-dock")]
+use crate::setup::prime::open_chrome_windows;
+use crate::setup::prime::{overlay, peers};
 use crate::state::ctx::flip::Flip;
 use crate::state::Context;
 
@@ -54,6 +56,9 @@ pub(super) fn finish(
     // again, so a busy compositor here does not send setup round.
     super::commit_overlay::commit_overlay(&mut ctx);
     crate::bench::mark(b"committed");
+    // The dock's window and its band; with no dock the shell has no window
+    // with the window manager until a toast is up.
+    #[cfg(feature = "desktop-dock")]
     open_chrome_windows::open_chrome_windows(&mut ctx)?;
     crate::bench::mark(b"windows");
     super::subscribe_wm::subscribe_wm(&mut ctx, peers.wm_port);

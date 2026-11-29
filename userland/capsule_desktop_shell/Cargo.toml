@@ -15,11 +15,18 @@ path = "src/main.rs"
 [features]
 default = []
 shell-frametime = []
+# The dock of app icons at the foot of the screen and the Launchpad's grid,
+# with the band the window manager keeps clear for the dock. Off: neither is
+# drawn, registered with the window manager or listening, and windows size and
+# place against the whole height below the menu bar. Capsule.mk turns it on.
+desktop-dock = []
 
 [dependencies]
 # The tone the alert and the startup chime ask the audio service for, and the
 # two switches that decide whether either is heard.
 nonos_audio_proto = { path = "../audio_proto" }
+# The launch requests a Terminal makes by an app's name (server/handlers/launch_by_name).
+nonos_launch_proto = { path = "../launch_proto" }
 nonos_policy_client = { path = "../policy_client" }
 nonos_policy_proto = { path = "../policy_proto" }
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }

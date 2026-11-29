@@ -19,6 +19,7 @@
 //! (the live and delete prompts, the two consents), the toasts' panel, the
 //! Launchpad.
 
+#[cfg(feature = "desktop-dock")]
 use crate::server::handlers::launchpad;
 use crate::state::input_source_rule::Routed;
 use crate::state::Context;
@@ -43,6 +44,7 @@ pub(super) fn consumed(ctx: &mut Context, by: Routed, px: u32, py: u32) -> bool 
     }
     // The Launchpad, while open, captures every click: a tile launches its app
     // or tool, and anything else dismisses the overlay.
+    #[cfg(feature = "desktop-dock")]
     if ctx.launchpad_ui.launchpad {
         launchpad::click(ctx, px, py);
         return true;

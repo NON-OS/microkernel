@@ -34,11 +34,12 @@ pub fn click(ctx: &mut Context, px: u32, py: u32) -> bool {
     let Some(title) = ctx.menubar.open else {
         return false;
     };
-    let row = menubar_menu::row_hit(ctx, px, py);
+    let action =
+        menubar_menu::row_hit(ctx, px, py).and_then(|r| menubar_menu::action(ctx, title, r));
     ctx.menubar.open = None;
     ctx.menubar.pointer = Pointer::new();
-    if let Some(row) = row {
-        activate(ctx, title, row);
+    if let Some(action) = action {
+        activate(ctx, action);
     }
     true
 }

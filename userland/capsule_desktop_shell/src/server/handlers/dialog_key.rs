@@ -88,7 +88,7 @@ pub(crate) fn answer(ctx: &mut Context, by: Routed, which: Prompt, choice: Choic
         Prompt::PowerOff => super::power_off::answer(ctx, by, choice),
         Prompt::Live => super::live_prompt::answer(ctx, choice),
         Prompt::Delete => super::delete_prompt::answer(ctx, choice),
-        Prompt::Consent => super::consent::answer(ctx, choice),
+        Prompt::Consent => super::consent::key(ctx, choice),
         Prompt::Package => super::pkg_consent::answer(ctx, choice),
     }
 }

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+#![cfg(feature = "desktop-dock")]
+
 //! Flip Spotlight and repaint. Shared by the IPC open request and the menu
 //! bar's magnifier so both leave the screen in the same state.
 

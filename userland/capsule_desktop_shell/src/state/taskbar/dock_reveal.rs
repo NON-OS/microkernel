@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+#![cfg(feature = "desktop-dock")]
+
 //! The hidden dock brought back: by the pointer at the bottom edge, or for
 //! a while by a press on the brand.
 

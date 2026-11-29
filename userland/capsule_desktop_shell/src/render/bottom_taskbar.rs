@@ -22,7 +22,8 @@ use super::dock_marks::{draw_divider, draw_launchpad_button, icon_size, running_
 use super::dock_view::{self, Tile};
 use super::layout::{bottom_dock_rect, dock_box_inset, dock_pad, dock_stride, taskbar_entry_w};
 use super::surface::surface;
-use crate::state::{Context, DOCK_APPS, LAUNCHER_APPS, TASKBAR_NO_ACTIVE};
+use crate::state::apps::DOCK_APPS;
+use crate::state::{Context, LAUNCHER_APPS, TASKBAR_NO_ACTIVE};
 use nonos_toolkit::widgets::Rect;
 
 /* An app's mark at the share of its tile the Launchpad's badges give it. */

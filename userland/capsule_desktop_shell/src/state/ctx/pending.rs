@@ -33,8 +33,14 @@ pub struct Pending {
     /// The /pkgs package whose install awaits the consent modal, carrying the
     /// summary pkg_query returned, or None when no dialog is up.
     pub pending_pkg_install: Option<crate::state::PkgInstallPrompt>,
+    /// The uptime a Terminal's request raised the consent prompt at, None
+    /// when the person's own tap did (consent_guard.rs).
+    pub consent_raised: Option<i64>,
     /// The offer to install NONOS, shown once at the start of a live session.
     pub live_prompt: crate::state::live_prompt::LivePrompt,
+    /// The Terminal owed at login when there is no dock.
+    #[cfg(not(feature = "desktop-dock"))]
+    pub login_terminal: crate::state::login_terminal::LoginTerminal,
     /// A desktop Delete waiting on its confirmation.
     pub pending_delete: crate::state::delete_prompt::DeletePrompt,
 }
@@ -52,7 +58,10 @@ impl Pending {
             pending_command: None,
             pending_consent: None,
             pending_pkg_install: None,
+            consent_raised: None,
             live_prompt: crate::state::live_prompt::LivePrompt::new(),
+            #[cfg(not(feature = "desktop-dock"))]
+            login_terminal: crate::state::login_terminal::LoginTerminal::new(),
             pending_delete: crate::state::delete_prompt::DeletePrompt::new(),
         }
     }

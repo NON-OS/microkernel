@@ -160,7 +160,7 @@ pub mod server {
 
 #[cfg(test)]
 mod shell_cut_tests;
-#[cfg(test)]
+#[cfg(all(test, feature = "desktop-dock"))]
 mod shell_dock_tests;
 #[cfg(test)]
 mod shell_label_tests;

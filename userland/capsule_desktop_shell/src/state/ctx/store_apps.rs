@@ -36,6 +36,8 @@ pub struct StoreApps {
     /// The Launchpad launch the installer is still loading, followed on the
     /// shell's turns (`server/handlers/installed_launch_poll.rs`).
     pub launch: Option<crate::state::launch::Launch>,
+    /// The launch list a Terminal was last answered (`launch_list.rs`).
+    pub launch_list: super::launch_list::LaunchList,
 }
 
 impl Default for StoreApps {
@@ -54,6 +56,7 @@ impl StoreApps {
             pkg_files_loaded: false,
             installed_pids: alloc::collections::BTreeMap::new(),
             launch: None,
+            launch_list: super::launch_list::LaunchList::new(),
         }
     }
 }

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+#![cfg(feature = "desktop-dock")]
+
 //! When the dock is shown: always, except while a full-screen window shows.
 //!
 //! The green button fills the display down to its bottom edge, the band the

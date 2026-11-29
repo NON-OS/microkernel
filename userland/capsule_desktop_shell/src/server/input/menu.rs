@@ -18,7 +18,7 @@
 //! it, and a right-press on the desktop opens it for the icon or empty space.
 
 use super::open_item::open_item;
-use crate::render::layout::{bottom_dock_rect, menubar_height};
+use crate::render::layout::{foot_top, menubar_height};
 use crate::render::{desktop_icons, desktop_menu};
 use crate::server::desktop;
 use crate::state::Context;
@@ -51,11 +51,12 @@ pub(super) fn pick(ctx: &mut Context, px: u32, py: u32) {
     }
 }
 
-/// Open the menu at the press, between the menu bar and the dock. With no
+/// Open the menu at the press, between the menu bar and the dock (the
+/// bottom edge, with no dock). With no
 /// drop-down to close, only the menu and its shadow are repainted.
 pub(super) fn open(ctx: &mut Context, px: u32, py: u32) {
-    let dock_top = bottom_dock_rect(ctx.width, ctx.height).y.saturating_sub(18);
-    if py > menubar_height() && py < dock_top {
+    let foot = foot_top(ctx.width, ctx.height).saturating_sub(18);
+    if py > menubar_height() && py < foot {
         let alone = ctx.menubar.open.is_none();
         ctx.desk_ui.menu_target = desktop_icons::hit(ctx, px, py);
         ctx.menubar.open = None;

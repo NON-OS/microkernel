@@ -44,7 +44,7 @@ pub fn sync_toast_layer(ctx: &mut Context) {
     // dock owes a show or hide or the lock screen is up.
     let r = toast_rect(ctx.width, ctx.height);
     if ctx.toast_view.toasts_drawn != ctx.toasts.generation() {
-        let owed = ctx.taskbar.drawn != ctx.taskbar.visible || ctx.lock.screen.covers();
+        let owed = crate::state::taskbar::dock_owed(&ctx.taskbar) || ctx.lock.screen.covers();
         let changed = match owed {
             true => Changed::Whole,
             false => Changed::Part(r.x, r.y, r.w, r.h),
