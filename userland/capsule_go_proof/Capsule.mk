@@ -1,0 +1,39 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+# The Go port's bring-up proof: a native Go program (GOOS=nonos) built by
+# the port's toolchain from src/, spawned at boot in a development image.
+CAPSULE_DEV_ONLY           := 1
+CAPSULE_SLUG               := go-proof
+CAPSULE_HANDLE             := go_proof
+CAPSULE_DOMAIN             := systems.nonos
+CAPSULE_DIR                := userland/capsule_go_proof
+CAPSULE_BIN_NAME           := go_proof
+CAPSULE_FEATURE            := nonos-capsule-go-proof
+CAPSULE_NAMESPACE          := systems.nonos.go_proof
+CAPSULE_SERVICE_ENDPOINT   := service:4552:go_proof
+CAPSULE_REPLY_ENDPOINT     := reply:4553:endpoint.go_proof.reply
+# The os/exec check starts a second copy of the program as its child.
+CAPSULE_INSTANCE_ENDPOINTS := service:4554:go_proof.1 reply:4555:endpoint.go_proof.1.reply
+# CoreExec | Network | IPC | Memory | FileSystem, and ProcessSpawn (1 << 44)
+# for the child. All required: a child is started with its manifest's
+# required set.
+CAPSULE_REQUIRED_CAPS      := 0x10000000005D
+CAPSULE_OPTIONAL_CAPS      := 0x100
+CAPSULE_PREBUILT_BIN       := target/upstream-go-proof/bin/go_proof
+CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_go_proof
+
+include nonos-mk/capsule.mk
