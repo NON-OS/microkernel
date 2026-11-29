@@ -45,7 +45,7 @@ pub fn search(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     };
     let hits = store.search(query, flags, max_hits.min(SEARCH_MAX_HITS));
     // A Linux app's files are never a hit, whoever asks (guard.rs).
-    let shown = |p: &&str| p.len() <= MAX_WIRE_NAME && !super::guard::guarded(p);
+    let shown = |p: &&str| p.len() <= MAX_WIRE_NAME && !crate::store::owned::hidden(p);
     let sendable: Vec<_> = hits.iter().filter(|(_, _, p)| shown(p)).collect();
     let mut body = Vec::new();
     body.extend_from_slice(&(sendable.len() as u32).to_le_bytes());
