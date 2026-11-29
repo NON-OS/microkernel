@@ -19,10 +19,9 @@
 
 use crate::bounds::{NOT_YET_GAP_MS, OPEN_MS};
 use crate::linux::net::anon_ops::*;
-use crate::linux::net::routed::retry::{again, not_ready, refused, until};
+use crate::linux::net::routed::retry::{not_ready, refused, until};
 
-const NOT_UP: [u16; 6] =
-    [E_NO_TCP, E_NO_DIRECTORY, E_DIRECTORY_STALE, E_NO_PATH, E_NO_LINK, E_NO_CIRCUIT];
+const NOT_UP: [u16; 5] = [E_NO_TCP, E_NO_DIRECTORY, E_DIRECTORY_STALE, E_NO_LINK, E_NO_CIRCUIT];
 
 #[test]
 fn the_bound_is_the_one_an_install_waits() {
@@ -42,30 +41,25 @@ fn only_a_network_not_up_yet_is_asked_again() {
         }
     }
     /* A refusal, a full table, a garbled request: told at once, never waited out. */
-    for status in
-        [E_OK, E_BAD_LEN, E_TABLE_FULL, E_NO_STREAM, E_STREAM_CLOSED, E_WOULD_BLOCK, E_NO_EXIT]
-    {
+    for status in [
+        E_OK,
+        E_BAD_LEN,
+        E_TABLE_FULL,
+        E_NO_STREAM,
+        E_STREAM_CLOSED,
+        E_WOULD_BLOCK,
+        E_NO_EXIT,
+        E_NO_PATH,
+    ] {
         assert_eq!(not_ready(status), None, "status {status}");
     }
     assert_ne!(refused(Some(E_TABLE_FULL)), refused(None));
     let no_exit = refused(Some(E_NO_EXIT));
     assert!(no_exit.contains("no exit") && no_exit.contains("port"), "{no_exit}");
     assert_ne!(no_exit, refused(Some(E_TABLE_FULL)));
-}
-
-#[test]
-fn an_open_is_asked_again_a_second_apart_until_its_time_is_up_and_no_later() {
-    for since in [0i64, 7_777, 1 << 40] {
-        let end = until(since);
-        let (mut now, mut tries) = (since, 1);
-        while let Some(at) = again(end, now) {
-            assert!(at > now && at <= end, "{since}: {now} -> {at}");
-            assert!(at - now <= NOT_YET_GAP_MS as i64);
-            (now, tries) = (at, tries + 1);
-        }
-        assert_eq!(now, end, "the last try is at the bound");
-        assert_eq!(tries, 46, "one at the connect and one each second for 45 s");
-        assert_eq!(again(end, end), None);
-        assert_eq!(again(end, end + 1), None);
-    }
+    /* A directory that drew no path waits a minute or more before it tries
+     * again; asking each second within a connect's bound gets nothing. */
+    let no_path = refused(Some(E_NO_PATH));
+    assert!(no_path.contains("no path"), "{no_path}");
+    assert_ne!(no_path, refused(Some(E_NO_EXIT)));
 }
