@@ -14,10 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::dock_hooks;
 use crate::state::wm_notice::{decode_wm_notice, WmEvent};
-use crate::state::{
-    app_of_window, focus_moved, set_full_screen, Context, TASKBAR_WINDOW_ID, TOAST_WINDOW_ID,
-};
+use crate::state::{app_of_window, focus_moved, Context, TOAST_WINDOW_ID};
 
 pub fn handle(ctx: &mut Context, buf: &[u8]) -> bool {
     let Some(notice) = decode_wm_notice(buf) else {
@@ -27,7 +26,7 @@ pub fn handle(ctx: &mut Context, buf: &[u8]) -> bool {
         return true;
     };
     let (owner_pid, window_id) = (notice.owner_pid, notice.window_id);
-    if window_id == TASKBAR_WINDOW_ID || window_id == TOAST_WINDOW_ID {
+    if dock_hooks::is_dock_window(window_id) || window_id == TOAST_WINDOW_ID {
         return true;
     }
     super::wm_notify_switch::note(ctx, owner_pid, window_id, notice.event);
@@ -36,11 +35,11 @@ pub fn handle(ctx: &mut Context, buf: &[u8]) -> bool {
     // this batch draws it and opens or closes its window.
     match notice.event {
         WmEvent::FullScreen(on) => {
-            set_full_screen(&mut ctx.taskbar, owner_pid, window_id, on);
+            dock_hooks::full_screen(&mut ctx.taskbar, owner_pid, window_id, on);
             return true;
         }
         WmEvent::Closed => {
-            set_full_screen(&mut ctx.taskbar, owner_pid, window_id, false);
+            dock_hooks::full_screen(&mut ctx.taskbar, owner_pid, window_id, false);
         }
         WmEvent::Focused => {
             // A window the shell saw open is named by its open; any other
