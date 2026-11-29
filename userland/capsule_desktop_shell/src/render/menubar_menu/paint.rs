@@ -62,7 +62,7 @@ pub fn paint(ctx: &Context) {
     let w = panel_w(ctx, index);
     let r = Rect { x: ox, y: oy, width: w, height: panel_h(ctx, index) };
     shadow_panel(ctx, r, palette::R_CARD, palette::PANEL, palette::LINE);
-    for (i, label) in rows(ctx, index).iter().enumerate() {
+    for (i, &(label, action)) in rows(ctx, index).iter().enumerate() {
         let top = oy + pad_y() + i as u32 * row_h();
         if ctx.menubar.hover == Some(i) {
             let width = w.saturating_sub(inset() * 2);
@@ -70,6 +70,6 @@ pub fn paint(ctx: &Context) {
             round_fill(ctx, hl, palette::R_TILE, palette::ACCENT_HOVER);
         }
         let text_y = top_y_centered(top, row_h(), UI_PX);
-        text_aa(ctx, ox + row_pad_x(), text_y, label, row_fg(index, i), UI_PX);
+        text_aa(ctx, ox + row_pad_x(), text_y, label, row_fg(action), UI_PX);
     }
 }
