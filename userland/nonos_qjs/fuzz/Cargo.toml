@@ -1,0 +1,49 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+#
+# Fuzz target for the JavaScript engine the browser runs every page's
+# scripts in (QuickJS-ng, C), with the limits the capsule sets. The C is
+# built with AddressSanitizer and libFuzzer's coverage (build.rs). Run with:
+# cargo +nightly-2026-01-16 fuzz run js_eval -- -dict=js.dict
+
+[package]
+name = "nonos_qjs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+nonos_qjs = { path = "..", features = ["hosted"] }
+
+[[bin]]
+name = "js_eval"
+path = "fuzz_targets/js_eval.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "dom_eval"
+path = "fuzz_targets/dom_eval.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
