@@ -70,15 +70,7 @@ impl CpuStats {
         )
     }
 
-    pub fn total_idle_ns(&self) -> u64 {
-        self.idle_time * 1_000_000
-    }
-
     pub fn per_cpu(&self) -> alloc::vec::Vec<CpuStats> {
         alloc::vec![*self]
     }
-}
-
-pub fn get_cpu_stats() -> CpuStats {
-    CpuStats::current()
 }

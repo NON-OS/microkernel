@@ -64,8 +64,9 @@ pub(crate) fn perform_yield_inline() {
                 if is_dead(pid) {
                     continue;
                 }
-            } else {
-                run_on(pid);
+            } else if !run_on(pid) {
+                // Stopped since the pick: it does not run on here.
+                super::wait_out_stop(pid);
             }
             return;
         }

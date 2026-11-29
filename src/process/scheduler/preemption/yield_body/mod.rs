@@ -16,5 +16,7 @@
 
 mod idle;
 mod perform;
+mod stopped;
 
 pub(crate) use perform::perform_yield_inline;
+pub(crate) use stopped::wait_out_stop;

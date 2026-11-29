@@ -35,9 +35,10 @@ pub(super) fn candidates(sorted: &[u32], current: u32) -> Vec<(u32, usize)> {
     for pcb in PROCESS_TABLE.find_sorted(sorted) {
         /*
          * Skipped rather than left to the claim to refuse: a pick that always
-         * lands on the same held pid would use up every claim attempt on it.
+         * lands on the same held or stopped pid would use up every claim
+         * attempt on it. The claim still checks both, under the lock.
          */
-        if pcb.pid == current || held_elsewhere(pcb.pid) {
+        if pcb.pid == current || held_elsewhere(pcb.pid) || pcb.is_stopped() {
             continue;
         }
         if *pcb.state.lock() != ProcessState::Ready {
@@ -66,7 +67,7 @@ pub(super) fn select_fallback(pids: &[u32], current: u32) -> Option<u32> {
         return None;
     }
     PROCESS_TABLE.find_by_pid(current).and_then(|pcb| {
-        if *pcb.state.lock() == ProcessState::Ready {
+        if *pcb.state.lock() == ProcessState::Ready && !pcb.is_stopped() {
             Some(current)
         } else {
             None
