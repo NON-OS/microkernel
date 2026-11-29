@@ -23,7 +23,7 @@ The key is the release's P-256 policy key, the one that approves kernels for the
 device secret. Like every verb here, these never create a key.
 """
 
-from . import boot_root
+from . import boot_root, floor
 
 
 def sign(args, read_root, load_key):
@@ -56,3 +56,39 @@ def add(sub, read_root, load_key):
     p.add_argument("--record", required=True, help="a boot_root.approval file")
     p.add_argument("--pub", required=True, help="P-256 policy public key, PEM")
     p.set_defaults(fn=lambda a: show(a, load_key))
+
+
+def sign_floor(args, load_key):
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import ec, utils
+
+    key, _, _ = load_key(args.key, private=True)
+
+    def sign(digest):
+        # The TPM verifies ECDSA over the digest as given: signed prehashed.
+        der = key.sign(digest, ec.ECDSA(utils.Prehashed(hashes.SHA256())))
+        key.public_key().verify(der, digest, ec.ECDSA(utils.Prehashed(hashes.SHA256())))
+        r, s = utils.decode_dss_signature(der)
+        return r.to_bytes(32, "big"), s.to_bytes(32, "big")
+
+    pcr4s = [bytes.fromhex(h) for h in args.pcr4]
+    if any(len(p) != 32 for p in pcr4s):
+        raise SystemExit("--pcr4 takes a SHA-256 PCR value, 64 hex digits")
+    data = floor.approvals(sign, pcr4s, dev=args.dev)
+    with open(args.out, "wb") as f:
+        f.write(data)
+    for p in pcr4s:
+        print(f"pcr4      {p.hex()}")
+    print(f"entries   {(len(data) - len(floor.MAGIC)) // 100}")
+    print(f"wrote {args.out}")
+
+
+def add_floor(sub, load_key):
+    p = sub.add_parser("floor", help="sign the rollback floor's write approvals")
+    p.add_argument("--key", required=True, help="P-256 policy key, PEM")
+    p.add_argument("--pcr4", required=True, action="append",
+                   help="a PCR 4 value the enrolled loader leaves, per platform family")
+    p.add_argument("--out", required=True, help="where to write floor.approval")
+    p.add_argument("--dev", action="store_true",
+                   help="mark the file as signed by a development scratch key (make dev-floor-approve)")
+    p.set_defaults(fn=lambda a: sign_floor(a, load_key))

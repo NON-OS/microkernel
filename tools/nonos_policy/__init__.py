@@ -13,4 +13,7 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Release approvals beside nonos-policy-approve: the boot-root record."""
+"""Release approvals beside nonos-policy-approve: the boot-root record, and
+the rollback floor's write approvals (floor.py, NKA-2026-006), the release's
+declared floor paths (floor_paths.py) and the check that a floor.approval is
+fit to ship (floor_check.py)."""
