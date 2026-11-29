@@ -14,22 +14,38 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// By-path metadata setters. The store has a flat model with no permission
-// bits or per-file times to change, so setting permissions or times (with or
-// without following a link, of which there are none) is an accepted no-op.
+// By-path metadata setters: permissions through the store's chmod, and file
+// times refused as Unsupported, since the store has no call to set them.
 
 use crate::io;
 use crate::path::Path;
 use crate::sys::fs::nonos::attr::{FilePermissions, FileTimes};
+use crate::sys::fs::nonos::ops::stat;
+use crate::sys::fs::nonos::transport::{OP_CHMOD, call, getpid, path_body, vfs_port};
 
-pub fn set_perm(_p: &Path, _perm: FilePermissions) -> io::Result<()> {
-    Ok(())
+// NONOS permissions say only whether a file may be written, so a mode follows
+// from that and the file's type: the owner's write bit set or clear, read
+// (and for a directory, search) always. The store's chmod records the mode;
+// a path under a read-only part of the store answers PermissionDenied.
+pub fn set_perm(p: &Path, perm: FilePermissions) -> io::Result<()> {
+    let is_dir = stat(p)?.file_type().is_dir();
+    let mode: u16 = match (is_dir, perm.readonly()) {
+        (true, false) => 0o755,
+        (true, true) => 0o555,
+        (false, false) => 0o644,
+        (false, true) => 0o444,
+    };
+    let mut body = path_body(getpid(), p)?;
+    body.extend_from_slice(&mode.to_le_bytes());
+    call(vfs_port()?, OP_CHMOD, &body, 0).map(drop)
 }
 
+// The store stamps a file's modified time as it writes and keeps no other
+// time, and has no call to set one. Saying it was done would be untrue.
 pub fn set_times(_p: &Path, _times: FileTimes) -> io::Result<()> {
-    Ok(())
+    Err(io::const_error!(io::ErrorKind::Unsupported, "the NONOS store keeps no settable file times"))
 }
 
-pub fn set_times_nofollow(_p: &Path, _times: FileTimes) -> io::Result<()> {
-    Ok(())
+pub fn set_times_nofollow(p: &Path, times: FileTimes) -> io::Result<()> {
+    set_times(p, times)
 }

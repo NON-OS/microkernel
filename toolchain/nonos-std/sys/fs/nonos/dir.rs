@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Directory reads and creation over the VFS: readdir issues OP_LIST and
-// unpacks the length-prefixed name list, DirBuilder issues OP_MKDIR. The
-// store marks a directory by a trailing slash on its listed name.
+// Directory reads and creation over the VFS: readdir issues OP_LIST and keeps
+// the directory's own entries from the length-prefixed name list,
+// DirBuilder issues OP_MKDIR. The store marks a directory by a trailing
+// slash on its listed name.
 
 use super::attr::{FileAttr, FileType};
 use super::transport::{BODY_OFF, OP_LIST, OP_MKDIR, call, getpid, path_body, vfs_port};
@@ -32,6 +33,9 @@ pub struct ReadDir {
 
 #[derive(Clone)]
 pub struct DirEntry {
+    // The directory read, as the caller named it, so path() is that joined
+    // with the entry's name, as std promises.
+    pub(super) dir: PathBuf,
     pub(super) name: PathBuf,
     pub(super) is_dir: bool,
 }
@@ -54,13 +58,13 @@ impl Iterator for ReadDir {
 
 impl DirEntry {
     pub fn path(&self) -> PathBuf {
-        self.name.clone()
+        self.dir.join(&self.name)
     }
     pub fn file_name(&self) -> OsString {
         self.name.as_os_str().to_os_string()
     }
     pub fn metadata(&self) -> io::Result<FileAttr> {
-        Ok(FileAttr::new(0, self.is_dir, 0))
+        super::ops::stat(&self.path())
     }
     pub fn file_type(&self) -> io::Result<FileType> {
         Ok(FileType::new(self.is_dir))
@@ -80,6 +84,15 @@ impl DirBuilder {
 pub fn readdir(p: &Path) -> io::Result<ReadDir> {
     let port = vfs_port()?;
     let rx = call(port, OP_LIST, &path_body(getpid(), p)?, 65536)?;
+    // OP_LIST answers every stored name that begins with the path, whole and
+    // at every depth: the directory itself, everything beneath it, and a
+    // sibling that only shares the prefix ("/tmp/a" for "/tmp/ab"). A
+    // directory's entries are the first component under "<dir>/", once each,
+    // as capsule_linux reads the same listing (file/dir_children.rs). Taken
+    // as they came, a listing held the directory itself, so remove_dir_all
+    // recursed into its own path until the stack ran out.
+    let dir = crate::sys::pal::cwd::absolute(p).into_os_string().into_encoded_bytes();
+    let at: &[u8] = if dir == b"/" { b"" } else { &dir };
     let mut out: Vec<DirEntry> = Vec::new();
     let mut body = &rx[BODY_OFF..];
     while !body.is_empty() {
@@ -87,12 +100,28 @@ pub fn readdir(p: &Path) -> io::Result<ReadDir> {
         if body.len() < 1 + len {
             break;
         }
-        if let Ok(name) = crate::str::from_utf8(&body[1..1 + len]) {
-            let is_dir = name.ends_with('/');
-            let trimmed = name.trim_end_matches('/');
-            out.push(DirEntry { name: PathBuf::from(trimmed), is_dir });
-        }
+        let key = &body[1..1 + len];
         body = &body[1 + len..];
+        if key.len() <= at.len() + 1 || !key.starts_with(at) || key[at.len()] != b'/' {
+            continue;
+        }
+        let rest = &key[at.len() + 1..];
+        let end = rest.iter().position(|b| *b == b'/').unwrap_or(rest.len());
+        let Ok(name) = crate::str::from_utf8(&rest[..end]) else {
+            continue;
+        };
+        // Never an entry, as the C library's readdir agrees: no name, the
+        // directory itself or its parent, or a name holding NUL.
+        if name.is_empty() || name == "." || name == ".." || name.contains('\0') {
+            continue;
+        }
+        // A directory is listed with a trailing '/', or shows by what is
+        // stored beneath it.
+        let is_dir = end < rest.len();
+        match out.iter_mut().find(|e| e.name.as_os_str() == name) {
+            Some(seen) => seen.is_dir |= is_dir,
+            None => out.push(DirEntry { dir: p.to_path_buf(), name: PathBuf::from(name), is_dir }),
+        }
     }
     Ok(ReadDir { entries: out.into_iter() })
 }

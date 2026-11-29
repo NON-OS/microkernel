@@ -44,6 +44,15 @@ pub fn copy(from: &Path, to: &Path) -> io::Result<u64> {
     wo.create(true);
     wo.truncate(true);
     let out = File::open(to, &wo)?;
-    out.write(&data)?;
+    // A write takes at most one store message's worth, so the rest follows
+    // until all of it is in; a write that takes nothing is an error, not a
+    // copy cut short in silence.
+    let mut done = 0;
+    while done < data.len() {
+        match out.write(&data[done..])? {
+            0 => return Err(io::const_error!(io::ErrorKind::WriteZero, "the store took none of the copy")),
+            n => done += n,
+        }
+    }
     Ok(data.len() as u64)
 }

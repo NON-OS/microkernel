@@ -58,7 +58,7 @@ impl File {
         body.extend_from_slice(&flags.to_le_bytes());
         let rx = call(port, OP_OPEN, &body, 8)?;
         let fd = read_u32(&rx, BODY_OFF);
-        let desc = match install(Backing::File { port, pid, handle: fd }) {
+        let desc = match install(Backing::File { port, handle: fd }) {
             // SAFETY: the slot was just installed and is owned by no other
             // value, so the descriptor takes sole ownership.
             Ok(raw) => unsafe { FileDesc::from_raw_fd(raw) },
@@ -71,6 +71,6 @@ impl File {
                 return Err(e);
             }
         };
-        Ok(File { port, pid, fd, path: pb, desc })
+        Ok(File { port, fd, path: pb, desc })
     }
 }

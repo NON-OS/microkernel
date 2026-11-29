@@ -20,13 +20,21 @@
 
 use super::File;
 use crate::io::{self, IoSlice};
-use crate::sys::fs::nonos::transport::{BODY_OFF, OP_WRITE, call, read_u32};
+use crate::sys::fs::nonos::transport::{BODY_OFF, OP_WRITE, call, getpid, read_u32};
 use crate::vec::Vec;
+
+// The most one OP_WRITE carries: the store's payload ceiling
+// (capsule_vfs protocol MAX_PAYLOAD_BYTES, 65536) less the pid and fd ahead
+// of the data. A larger buffer went out as one message the store's frame
+// cannot hold, and the call failed outright; a write takes what fits and
+// says how much, as write may, and write_all sends the rest.
+const MAX_WRITE: usize = 65536 - 8;
 
 impl File {
     pub fn write(&self, buf: &[u8]) -> io::Result<usize> {
+        let buf = &buf[..buf.len().min(MAX_WRITE)];
         let mut body = Vec::with_capacity(8 + buf.len());
-        body.extend_from_slice(&self.pid.to_le_bytes());
+        body.extend_from_slice(&getpid().to_le_bytes());
         body.extend_from_slice(&self.fd.to_le_bytes());
         body.extend_from_slice(buf);
         let rx = call(self.port, OP_WRITE, &body, 8)?;

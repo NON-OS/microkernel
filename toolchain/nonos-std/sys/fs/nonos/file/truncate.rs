@@ -19,13 +19,13 @@
 
 use super::File;
 use crate::io;
-use crate::sys::fs::nonos::transport::{OP_TRUNCATE, call};
+use crate::sys::fs::nonos::transport::{OP_TRUNCATE, call, getpid};
 use crate::vec::Vec;
 
 impl File {
     pub fn truncate(&self, size: u64) -> io::Result<()> {
         let mut body = Vec::with_capacity(13 + self.path.len());
-        body.extend_from_slice(&self.pid.to_le_bytes());
+        body.extend_from_slice(&getpid().to_le_bytes());
         body.push(self.path.len() as u8);
         body.extend_from_slice(&self.path);
         body.extend_from_slice(&size.to_le_bytes());

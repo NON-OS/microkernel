@@ -14,29 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Path helpers for the VFS backend: read the process working directory
-// (MGCW), turn a std Path into the service's length-checked byte form
-// (joining a relative path onto that kernel-held directory; std's own chdir
-// is unsupported in the PAL, so std cannot change it), and build the
-// pid+path request body most operations start from.
+// Path helpers for the VFS backend: turn a std Path into the service's
+// length-checked byte form, joining a relative path onto std's working
+// directory, and build the pid+path request body most operations start from.
 
 use super::err::err;
-use super::syscall::{sys3, tag4};
 use crate::io;
 use crate::path::Path;
 use crate::vec::Vec;
 
-const N_MK_GETCWD: i64 = tag4(b"MGCW");
-
-// This process's working directory, for resolving a relative path. Empty if
-// the kernel has none, in which case a relative path is taken from the root.
+// This process's working directory, for resolving a relative path: std's
+// own (pal/nonos/cwd.rs), set by the start header and by chdir.
 pub(crate) fn cwd_bytes() -> Vec<u8> {
-    let mut buf = [0u8; 255];
-    let n = unsafe { sys3(N_MK_GETCWD, buf.as_mut_ptr() as u64, buf.len() as u64, 0) };
-    if n <= 0 {
-        return Vec::new();
-    }
-    buf[..(n as usize).min(buf.len())].to_vec()
+    crate::sys::pal::cwd::get().into_os_string().into_encoded_bytes()
 }
 
 pub(crate) fn path_bytes(p: &Path) -> io::Result<Vec<u8>> {
