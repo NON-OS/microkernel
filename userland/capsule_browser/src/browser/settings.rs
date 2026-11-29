@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The settings panel behind the menu button. It says which network requests
-//! leave through, lets the reader choose Direct, Nym or Anyone for the next
+//! leave through, lets the reader choose Direct, Nym or Tor for the next
 //! request, keeps the manual SOCKS5 proxy for the direct network (focusing the
 //! address bar with the command prefix), and names the search it falls back to.
 
