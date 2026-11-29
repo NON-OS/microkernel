@@ -26,6 +26,9 @@ pub mod asid_directory;
 /// MkForeignWait returns once a message comes to its caller's own inbox.
 #[path = "foreign_wake/mod.rs"]
 pub mod foreign_wake;
+/// A Linux guest's lazily granted spans (process/foreign/lazy).
+#[path = "foreign_lazy/mod.rs"]
+pub mod foreign_lazy;
 /// Small blocks kept by size in front of the kernel heap's hole lists.
 #[path = "heap_bins/mod.rs"]
 pub mod heap_bins;

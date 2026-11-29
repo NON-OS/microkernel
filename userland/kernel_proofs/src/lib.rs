@@ -25,6 +25,12 @@ mod audit_percpu;
 #[cfg(test)]
 mod clock_page_map;
 #[cfg(test)]
+mod syscall_frame_tests;
+#[cfg(test)]
+mod tpm_window_tests;
+#[cfg(test)]
+mod live_boot_tests;
+#[cfg(test)]
 mod caps_lock_order_tests;
 pub mod bus;
 pub mod capabilities;
@@ -62,6 +68,14 @@ pub mod security;
 #[path = "../../../src/services/registry/policy.rs"]
 pub mod service_policy;
 pub mod services;
+/// How far one program may go starting others.
+pub mod spawn_bounds;
+/// What MkMmap's flags argument may carry.
+pub mod mmap_flags;
+/// The file service's rename rule.
+pub mod vfs_rename;
+/// Where a spawned child's stdout goes.
+pub mod stdio_route;
 /// What init reads setup to have asked for.
 pub mod setup_outcome;
 pub mod store_copy_span;
