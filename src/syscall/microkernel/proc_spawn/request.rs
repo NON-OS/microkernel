@@ -1,0 +1,39 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The request `MkProcSpawn` reads from the caller. The layout is the
+//! capsule load's without its broker field: a spawned child is always the
+//! caller's own, so there is no pid to attribute it to. `reserved` carries
+//! the child's stdout route in bits 0-1 and its stdin route in bits 4-5
+//! (process::stdio_route); the rest must be zero, so a later field can be
+//! given a meaning without a new call.
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub(super) struct ProcSpawnRequest {
+    pub elf_ptr: u64,
+    pub cert_ptr: u64,
+    pub manifest_ptr: u64,
+    pub trailer_ptr: u64,
+    pub requested_caps: u64,
+    pub args_ptr: u64,
+    pub elf_len: u32,
+    pub cert_len: u32,
+    pub manifest_len: u32,
+    pub trailer_len: u32,
+    pub args_len: u32,
+    pub reserved: u32,
+}
