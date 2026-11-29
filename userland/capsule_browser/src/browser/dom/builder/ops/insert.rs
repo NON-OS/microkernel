@@ -16,7 +16,7 @@
 
 use crate::browser::html::tokenizer::Tag;
 
-use super::super::super::limits::{MAX_DEPTH, TRUNC_DEPTH};
+use super::super::super::limits::MAX_DEPTH;
 use super::super::super::node::Ns;
 use super::state::Builder;
 
@@ -55,20 +55,5 @@ impl Builder {
     /// few the rules pop straight after inserting.
     pub(in super::super) fn insert_void(&mut self, tag: Tag) -> Option<usize> {
         self.insert_element(tag, Ns::Html, false)
-    }
-
-    /// Close the current node to keep the stack within its cap, undoing what
-    /// opening it did to the list of active formatting elements so that it
-    /// is not reopened by the next character.
-    fn make_room(&mut self) {
-        let Some(id) = self.pop() else {
-            return;
-        };
-        self.dom.truncated |= TRUNC_DEPTH;
-        self.remove_fmt(id);
-        let markers = ["applet", "caption", "marquee", "object", "td", "template", "th"];
-        if self.is_any(id, &markers) {
-            self.clear_to_marker();
-        }
     }
 }

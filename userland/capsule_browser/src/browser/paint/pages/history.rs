@@ -62,7 +62,7 @@ pub fn paint(shell: &Shell, g: &ListGeom, fb: &mut PaintBuffer, c: &mut Controls
 /* The route's icon and name: Shield and Ok on an anonymising route, Globe
  * on the direct one, Shield on the proxy, both of those muted. */
 fn route(fb: &mut PaintBuffer, t: Area, r: Route) {
-    let ink = if matches!(r, Route::Mixnet | Route::Anyone) { Ink::Ok } else { Ink::Muted };
+    let ink = if matches!(r, Route::Mixnet | Route::Tor) { Ink::Ok } else { Ink::Muted };
     let id = if r == Route::Direct { IconId::Globe } else { IconId::Shield };
     let side = scale().px(ICON).min(t.h);
     draw::icon(fb, id, t.x, t.y + (t.h - side) / 2, side, ink.colour(&roles()));

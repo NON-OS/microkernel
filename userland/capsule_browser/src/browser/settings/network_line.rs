@@ -21,7 +21,7 @@ use crate::browser::net::mixnet::{self, Network};
 use crate::browser::state::State;
 
 /// The networks the settings page's Route row offers, left to right.
-pub const NETWORKS: [Network; 3] = [Network::Nym, Network::Anyone, Network::Direct];
+pub const NETWORKS: [Network; 3] = [Network::Nym, Network::Tor, Network::Direct];
 
 /// What the settings page says the next request leaves through. A manual
 /// proxy only carries traffic on the direct network, so it is named there

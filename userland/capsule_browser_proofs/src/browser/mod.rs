@@ -26,8 +26,6 @@ pub mod shell;
 pub mod ui;
 #[path = "../../../capsule_browser/src/browser/url/mod.rs"]
 pub mod url;
-#[path = "../../../capsule_browser/src/browser/short_name.rs"]
-pub mod short_name;
 #[path = "../../../capsule_browser/src/browser/paint/tokens/mod.rs"]
 pub mod tokens;
 /* The toolbar's controls and its route badge, drawn from shared widgets

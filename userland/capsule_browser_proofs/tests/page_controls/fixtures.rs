@@ -27,7 +27,7 @@ fn on(page: Page) -> Shell {
 /// History with a visit over each route.
 pub fn history() -> Shell {
     let mut s = on(Page::History);
-    let routes = [Route::Direct, Route::Mixnet, Route::Anyone, Route::Socks];
+    let routes = [Route::Direct, Route::Mixnet, Route::Tor, Route::Socks];
     for (i, route) in routes.into_iter().enumerate() {
         let (url, host) = (format!("http://site{i}.example/"), format!("site{i}.example"));
         s.visits.push(Visit { url, title: format!("Site {i}"), host, at_ms: i as i64, route });

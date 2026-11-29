@@ -14,22 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The short .anyone name notice: a `Warn` toast across the top of the
-//! page while the page shown was reached by a short name. It is drawn after
-//! every page paint, so a scroll or a partial repaint never leaves the page
-//! without it.
+//! One line of a navigation's progress on the serial console.
 
-use nonos_app_skeleton::PaintBuffer;
+use crate::browser::fetch::net_wire::NetWire;
+use crate::browser::fetch::types::Fetch;
+use crate::browser::fetch::{load_log, nav_trace};
+use crate::browser::net::Source;
 
-use crate::browser::short_name::{notice_for, notice_panel};
-use crate::browser::state::{State, View};
-
-pub fn paint(state: &State, fb: &mut PaintBuffer) {
-    if state.view != View::Page {
-        return;
-    }
-    if let Some(notice) = state.ui.history.current().and_then(notice_for) {
-        let (toast, at) = notice_panel(notice, fb.width);
-        toast.draw(fb, at);
-    }
+/// The load's line on the serial console (`nav_trace`).
+pub(super) fn trace(w: &mut NetWire, job: &Fetch, what: &str) {
+    let line = nav_trace::line(job, w.now_ms(), what);
+    load_log::note(w, &line);
 }

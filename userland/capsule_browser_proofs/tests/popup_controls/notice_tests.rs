@@ -15,8 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use capsule_browser_proofs::browser::omnibox::geometry::{bubble_at, bubble_h};
-use capsule_browser_proofs::browser::short_name::{notice_panel, SHORT_NOTICE};
-use capsule_browser_proofs::browser::ui::limits::MIN_CONTENT_W;
 use nonos_toolkit::design::size::TOOLTIP_MAX_W;
 
 use super::kit::{at_scale, changed, inside, paint, px, H, W};
@@ -36,20 +34,5 @@ fn the_bubble_sits_in_its_band_at_the_bottom_left_of_the_page() {
             assert!(!drawn.is_empty() && drawn.iter().all(|&p| inside(at, p)), "at {q}");
         }
         assert!(bubble_at(&alert, W, W, H).1.w > px(TOOLTIP_MAX_W), "an alert takes the width");
-    }
-}
-
-#[test]
-fn the_short_name_notice_is_drawn_whole_inside_the_page() {
-    let narrowest = MIN_CONTENT_W as u32;
-    for q in [4, 5, 6, 8] {
-        let _g = at_scale(q);
-        for w in [px(narrowest), narrowest, W] {
-            let (toast, at) = notice_panel(SHORT_NOTICE, w);
-            assert_eq!(toast.size(), toast.text_lines(64).size(), "no line cut at {w} at {q}");
-            assert!(at.x + at.w <= w && at.y + at.h <= H, "{at:?} inside {w} at {q}");
-            let drawn = changed(&paint(|_| {}), &paint(|fb| toast.draw(fb, at)));
-            assert!(!drawn.is_empty() && drawn.iter().all(|&p| inside(at, p)), "at {q}");
-        }
     }
 }

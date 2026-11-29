@@ -23,7 +23,7 @@ use crate::browser::state::State;
 pub fn route_of(state: &State) -> Route {
     match (mixnet::chosen(), state.proxy.is_some()) {
         (Network::Nym, _) => Route::Mixnet,
-        (Network::Anyone, _) => Route::Anyone,
+        (Network::Tor, _) => Route::Tor,
         (Network::Direct, true) => Route::Socks,
         (Network::Direct, false) => Route::Direct,
     }

@@ -13,7 +13,7 @@ desktop shell
     |
     | launch app.browser
     v
-browser -- MkIpc --> net.socks5 (Nym) | net.anon (Anyone) | net.sockets (Direct)
+browser -- MkIpc --> net.socks5 (Nym) | net.anon (Tor) | net.sockets (Direct)
     |
     `-- MkSurface* --> compositor
 ```
@@ -50,18 +50,18 @@ offline desktop (`microkernel-desktop-offline`) does not.
 The browser starts on the system's default network from the policy store
 (`Field::NetworkRoute`), or the Nym mixnet when the store holds none, and the
 settings panel changes it for the next request. Nym goes through
-`net.socks5`, Anyone through `net.anon`, Direct through `net.sockets` with
+`net.socks5`, Tor through `net.anon`, Direct through `net.sockets` with
 names asked of `net.dns`. When the chosen network's service is not running
 the navigation fails and nothing is sent.
 
 Each connection takes its way from its own host when it opens
 (`src/browser/net/mixnet/way.rs`, by `nonos_route_link::for_host`): an
-`.anyone` address goes through `net.anon` whatever the choice, or is refused
-when `net.anon` is not running; everything an `.anyone` page asks for leaves
-through Anyone, its clearnet images too; any other page's connections take
+`.onion` address goes through `net.anon` whatever the choice, or is refused
+when `net.anon` is not running; everything a `.onion` page asks for leaves
+through Tor, its clearnet images too; any other page's connections take
 the reader's network. Direct is taken only on a page whose network is Direct
 while the reader still has Direct chosen, and no refusal is ever answered by
-going another way. A typed `.anyone` name is opened over plain http, the
+going another way. A typed `.onion` name is opened over plain http, the
 onion circuit already encrypting it. The rule is held in
 `capsule_browser_proofs` (`way_tests.rs`).
 
@@ -96,7 +96,7 @@ eight connections, six to one host, and four through a network's proxy, where
 each is a stream of its own (frames naming a stream, `net/mixnet/streams.rs`)
 and a finished one is kept for the next request to its host, skipping the
 SOCKS handshake and the tunnel. Every wait is bounded by a budget: Nym's
-longest, Anyone's half a minute of silence, direct shortest.
+longest, Tor's half a minute of silence, direct shortest.
 
 ## Failure model
 

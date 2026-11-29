@@ -16,11 +16,18 @@
 
 use alloc::vec::Vec;
 
+use super::registry::MAX_FONT_BYTES;
 use super::sfnt_header::sfnt_header;
 
 // Unwrap a WOFF 1.0 container back into the sfnt the rasterizer parses:
 // rebuild the header and table directory and inflate each table that was
 // deflated. Anything that is not a WOFF passes through unchanged.
+//
+// The tables' declared lengths are summed before anything is inflated: a
+// few kilobytes of deflate expand to megabytes, and all the tables are
+// held at once, so a font whose tables add up past the largest face the
+// registry installs is refused here, and each table inflates no further
+// than its own declared length.
 pub(super) fn unwrap_woff(bytes: Vec<u8>) -> Option<Vec<u8>> {
     if bytes.len() < 44 || &bytes[..4] != b"wOFF" {
         return Some(bytes);
@@ -29,6 +36,12 @@ pub(super) fn unwrap_woff(bytes: Vec<u8>) -> Option<Vec<u8>> {
     if num == 0 || num > 64 || bytes.len() < 44 + num * 20 {
         return None;
     }
+    let fits = (0..num).try_fold(0usize, |sum, i| {
+        let e = 44 + i * 20 + 12;
+        let orig_len = u32::from_be_bytes(bytes[e..e + 4].try_into().ok()?) as usize;
+        sum.checked_add(orig_len.next_multiple_of(4)).filter(|&s| s <= MAX_FONT_BYTES)
+    });
+    fits?;
     let mut out = sfnt_header(&bytes[4..8], num);
     let mut tables: Vec<(usize, Vec<u8>, [u8; 4], u32)> = Vec::new();
     let mut offset = 12 + num * 16;
@@ -41,7 +54,7 @@ pub(super) fn unwrap_woff(bytes: Vec<u8>) -> Option<Vec<u8>> {
         let checksum = u32::from_be_bytes(bytes[e + 16..e + 20].try_into().ok()?);
         let src = bytes.get(src_off..src_off.checked_add(comp_len)?)?;
         let data = if comp_len < orig_len {
-            let inflated = nonos_inflate::zlib(src)?;
+            let inflated = nonos_inflate::zlib_partial(src, orig_len).complete()?;
             if inflated.len() != orig_len {
                 return None;
             }

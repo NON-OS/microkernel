@@ -20,9 +20,9 @@ pub enum HostKind {
     /* localhost or an IPv4 literal: reached over plain http by default. */
     Local,
     Public,
-    /* An .anyone onion service: reached over plain http by default. The
-     * onion circuit already encrypts it end to end and proves the service's
-     * key, and no certificate authority signs an .anyone name, so https by
+    /* A .onion service: reached over plain http by default. The onion
+     * circuit already encrypts it end to end and proves the service's key,
+     * and few certificate authorities sign a .onion name, so https by
      * default would refuse every service that serves http, which is most. */
     Onion,
 }
@@ -47,7 +47,7 @@ pub fn host_kind(auth: &str) -> Option<HostKind> {
     if labels.len() < 2 || !labels.iter().all(|l| label_ok(l)) {
         return None;
     }
-    if nonos_route_link::is_anyone(host) {
+    if nonos_route_link::is_onion(host) {
         return Some(HostKind::Onion);
     }
     let tld = labels[labels.len() - 1];

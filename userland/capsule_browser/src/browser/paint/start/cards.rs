@@ -49,7 +49,7 @@ pub fn paint(state: &State, shell: &Shell, g: &StartGeom, fb: &mut PaintBuffer) 
     }
     card(fb, freq, "Frequently visited", if top.is_empty() { &EMPTY } else { &lines });
     let route = route_of(state);
-    let ink = if matches!(route, Route::Mixnet | Route::Anyone) { Ink::Ok } else { Ink::Muted };
+    let ink = if matches!(route, Route::Mixnet | Route::Tor) { Ink::Ok } else { Ink::Muted };
     let end = endpoint(state);
     card(fb, net, "Network", &[(route.name(), ink, None), (&end, Ink::Muted, None)]);
     let tabs = format!("Open tabs: {}", shell.cards.len());
@@ -66,7 +66,7 @@ pub fn paint(state: &State, shell: &Shell, g: &StartGeom, fb: &mut PaintBuffer) 
 fn endpoint(state: &State) -> String {
     match (mixnet::chosen(), state.proxy.as_ref()) {
         (Network::Nym, _) => String::from("Through the Nym mixnet"),
-        (Network::Anyone, _) => String::from("Through the Anyone network"),
+        (Network::Tor, _) => String::from("Through Tor"),
         (Network::Direct, Some(p)) => format!("SOCKS5 proxy {}:{}", p.host, p.port),
         (Network::Direct, None) => String::from("Not anonymised"),
     }

@@ -17,7 +17,7 @@ fn the_route_pills_filter_newest_first() {
         on("https://a/", Route::Direct),
         on("https://b/", Route::Mixnet),
         on("https://c/", Route::Socks),
-        on("https://d/", Route::Anyone),
+        on("https://d/", Route::Tor),
     ];
     assert_eq!(filter(&v, 0), [3, 2, 1, 0]);
     assert_eq!(filter(&v, 1), [1]);

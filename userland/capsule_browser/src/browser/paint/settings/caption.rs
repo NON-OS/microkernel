@@ -21,7 +21,7 @@ use super::look::Shows;
 use crate::browser::ui::settings_geom::Control;
 
 const APPEARANCE: [&str; 3] = ["Light", "Dark", "System"];
-const NETWORKS: [&str; 3] = ["Mixnet (Nym)", "Anyone", "Direct"];
+const NETWORKS: [&str; 3] = ["Mixnet (Nym)", "Tor", "Direct"];
 const ENGINES: [&str; 2] = ["DuckDuckGo", "Custom"];
 const THEMES: [&str; 3] = ["Light", "Sepia", "Dark"];
 const WIDTHS: [&str; 3] = ["Narrow", "Standard", "Wide"];

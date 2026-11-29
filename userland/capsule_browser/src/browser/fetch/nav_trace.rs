@@ -16,7 +16,7 @@
 
 //! One serial line per page load, so `log BROWSER` names how a page that did
 //! not load ended: "[BROWSER] github.com: tls stopped (tls handshake refused)
-//! after 12 s, 4 KB in, over Anyone". The page shows the same reason in
+//! after 12 s, 4 KB in, over Tor". The page shows the same reason in
 //! words; the line is for a machine where nobody wrote the words down.
 
 use alloc::format;
@@ -43,7 +43,7 @@ pub fn over(net: Network) -> &'static str {
     match net {
         Network::Direct => "Direct",
         Network::Nym => "Nym",
-        Network::Anyone => "Anyone",
+        Network::Tor => "Tor",
     }
 }
 

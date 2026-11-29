@@ -20,26 +20,24 @@ use super::choice::Network;
 
 impl Network {
     /// What a refused SOCKS CONNECT means on this network, from its reply
-    /// code. The same code names a different cause on each: Anyone answers
+    /// code. The same code names a different cause on each: Tor answers
     /// 3 while it has no directory, guard link or circuit yet, and 4 when
     /// the exit could not resolve the name.
     pub fn refused(self, rep: u8) -> &'static str {
         match (self, rep) {
-            (Network::Anyone, 0x01) => {
-                "The Anyone network could not open a stream to the host. Try again later."
-            }
-            (Network::Anyone, 0x02) => "The Anyone exit's policy does not allow that destination.",
-            (Network::Anyone, 0x03) => {
-                "The Anyone network is not connected yet: it has no directory or circuit. Try \
+            (Network::Tor, 0x01) => "Tor could not open a stream to the host. Try again later.",
+            (Network::Tor, 0x02) => "The Tor exit's policy does not allow that destination.",
+            (Network::Tor, 0x03) => {
+                "Tor is not connected yet: it has no directory or circuit. Try \
                  again in a minute."
             }
-            (Network::Anyone, 0x04) => {
-                "The Anyone exit could not find an address for the host. Check the spelling of \
+            (Network::Tor, 0x04) => {
+                "The Tor exit could not find an address for the host. Check the spelling of \
                  the address."
             }
-            (Network::Anyone, 0x05) => "The host refused the connection from the Anyone exit.",
-            (Network::Anyone, 0x06) => {
-                "The Anyone exit timed out reaching the host. It may be down; try again later."
+            (Network::Tor, 0x05) => "The host refused the connection from the Tor exit.",
+            (Network::Tor, 0x06) => {
+                "The Tor exit timed out reaching the host. It may be down; try again later."
             }
             (_, 0x01) => "The Nym mixnet could not build the request for this address.",
             (_, 0x02) => "The Nym exit's rules refuse that destination.",
@@ -63,8 +61,8 @@ impl Network {
                  was sent. Choose another network in the browser's settings, or try again once \
                  it has started."
             }
-            Network::Anyone => {
-                "The Anyone network is chosen, but its service net.anon is not running, so \
+            Network::Tor => {
+                "Tor is chosen, but its service net.anon is not running, so \
                  nothing was sent. Choose another network in the browser's settings, or try \
                  again once it has started."
             }

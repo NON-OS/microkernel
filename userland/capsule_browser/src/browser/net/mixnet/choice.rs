@@ -30,7 +30,7 @@ use core::sync::atomic::{AtomicU8, Ordering};
 pub enum Network {
     Direct,
     Nym,
-    Anyone,
+    Tor,
 }
 
 impl Network {
@@ -39,7 +39,17 @@ impl Network {
         match self {
             Network::Direct => "Direct, not anonymised",
             Network::Nym => "Nym mixnet",
-            Network::Anyone => "Anyone network",
+            Network::Tor => "Tor",
+        }
+    }
+
+    /// The network as a sentence names it: "through the Nym mixnet",
+    /// "through Tor".
+    pub fn in_text(self) -> &'static str {
+        match self {
+            Network::Direct => "a direct connection",
+            Network::Nym => "the Nym mixnet",
+            Network::Tor => "Tor",
         }
     }
 }
@@ -49,7 +59,7 @@ static CHOSEN: AtomicU8 = AtomicU8::new(1);
 pub fn chosen() -> Network {
     match CHOSEN.load(Ordering::Relaxed) {
         0 => Network::Direct,
-        2 => Network::Anyone,
+        2 => Network::Tor,
         _ => Network::Nym,
     }
 }
@@ -58,7 +68,7 @@ pub fn choose(n: Network) {
     let v = match n {
         Network::Direct => 0,
         Network::Nym => 1,
-        Network::Anyone => 2,
+        Network::Tor => 2,
     };
     CHOSEN.store(v, Ordering::Relaxed);
 }

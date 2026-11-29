@@ -56,7 +56,6 @@ mod proxy;
 pub mod qjs_run;
 #[cfg(not(feature = "harness"))]
 mod reader;
-pub mod short_name;
 #[cfg(not(feature = "harness"))]
 mod settings;
 #[cfg(not(feature = "harness"))]

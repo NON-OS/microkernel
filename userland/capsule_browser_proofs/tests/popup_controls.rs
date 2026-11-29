@@ -17,8 +17,8 @@
 //! The browser's pop-ups as shared widgets, at 1x and 2x: a select's list
 //! is a Menu whose options light and are chosen only where they are drawn,
 //! the current option ticked, a heading never lit or chosen, opening by its
-//! select inside the page; the link bubble is a Tooltip and the short-name
-//! notice a Toast, each placed and drawn inside the page, the notice whole.
+//! select inside the page; the link bubble is a Tooltip placed and drawn
+//! inside the page.
 
 #[path = "popup_controls/held_tests.rs"]
 mod held_tests;

@@ -24,7 +24,7 @@ use crate::browser::ui::rect::Rect;
 /// direct one, with or without the manual proxy.
 pub fn pill(route: Route, state: State) -> Pill<'static> {
     let tone = match route {
-        Route::Mixnet | Route::Anyone => Tone::Ok,
+        Route::Mixnet | Route::Tor => Tone::Ok,
         Route::Socks | Route::Direct => Tone::Plain,
     };
     Pill::new(route.name()).tone(tone).state(state)

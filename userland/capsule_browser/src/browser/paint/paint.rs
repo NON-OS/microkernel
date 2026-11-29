@@ -41,10 +41,7 @@ pub fn paint(state: &mut State, shell: &Shell, fb: &mut PaintBuffer, parts: Dama
         let mut page = region(fb, lay.content);
         match state.on_own {
             true => own(state, shell, &mut page),
-            false => {
-                page_parts::page_full(state, &mut page);
-                super::short_notice::paint(state, &mut page);
-            }
+            false => page_parts::page_full(state, &mut page),
         }
         return;
     }
@@ -59,7 +56,6 @@ pub fn paint(state: &mut State, shell: &Shell, fb: &mut PaintBuffer, parts: Dama
         true => {}
         false => {
             page_parts::page_parts(state, &mut page, parts);
-            super::short_notice::paint(state, &mut page);
         }
     }
 }

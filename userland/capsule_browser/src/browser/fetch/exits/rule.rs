@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! When a failed page is the Nym exits' doing, and when to offer Anyone.
+//! When a failed page is the Nym exits' doing, and when to offer Tor.
 //!
 //! net.socks5 walks away from an exit that answers nothing for its silence
 //! budget, and ends every stream bound to it. The browser saw only a close,
@@ -24,8 +24,8 @@
 //! fails, and a larger count means the exits went silent under it. That is
 //! tried again like any failure worth one more try, on the exit net.socks5
 //! takes next; once the tries are spent the page says Nym exits are not
-//! answering and offers Anyone with one click. A Nym navigation that waited
-//! its whole bound for the mixnet to connect offers Anyone as well.
+//! answering and offers Tor with one click. A Nym navigation that waited
+//! its whole bound for the mixnet to connect offers Tor as well.
 //!
 //! Pure; the proofs hold it.
 
@@ -46,13 +46,13 @@ pub fn exits_silent(net: Network, code: &str, before: Option<u8>, after: Option<
 }
 
 /// Whether the page that says `code` for a navigation through `net`
-/// offers to switch to the Anyone network.
-pub fn offers_anyone(code: &str, net: Network) -> bool {
+/// offers to switch to Tor.
+pub fn offers_tor(code: &str, net: Network) -> bool {
     net == Network::Nym && matches!(code, EXIT_SILENT | NOT_READY)
 }
 
 /// The address the offer's link goes to.
-pub const SWITCH: &str = "about:anyone";
+pub const SWITCH: &str = "about:tor";
 
 /// The page that says `said` and offers the switch, as HTML.
 pub fn offer_html(said: &str) -> alloc::string::String {
@@ -68,7 +68,7 @@ pub fn offer_html(said: &str) -> alloc::string::String {
     alloc::format!(
         "<!doctype html><title>Nym exits are not answering</title>\
          <h2>Navigation failed</h2><p>{text}</p>\
-         <p><a href=\"{SWITCH}\">Switch to the Anyone network and load this page again</a></p>\
+         <p><a href=\"{SWITCH}\">Switch to Tor and load this page again</a></p>\
          <p>The switch lasts until you choose another network in the browser's settings.</p>"
     )
 }

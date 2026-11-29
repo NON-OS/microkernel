@@ -30,7 +30,13 @@ type P = [f32; 2];
  * dash of each subpath becomes a quad per segment plus its joins and caps,
  * all wound the same way and filled once with the nonzero rule, so their
  * union paints and overlaps never double a translucent stroke. */
-pub(super) fn stroke_polys(r: &mut Raster, polys: &[Vec<P>], brush: &Brush, pen: &Pen) {
+pub(super) fn stroke_polys(
+    r: &mut Raster,
+    polys: &[Vec<P>],
+    brush: &Brush,
+    pen: &Pen,
+    work: &mut u64,
+) {
     let hw = (pen.width / 2.0).max(0.35);
     let mut parts: Vec<Vec<P>> = Vec::new();
     for poly in polys {
@@ -39,7 +45,7 @@ pub(super) fn stroke_polys(r: &mut Raster, polys: &[Vec<P>], brush: &Brush, pen:
             outline(&line, hw, pen, closed && pen.dashes == 0, &mut parts);
         }
     }
-    fill_polys(r, &parts, brush, false);
+    fill_polys(r, &parts, brush, false, work);
 }
 
 fn outline(line: &[P], hw: f32, pen: &Pen, closed: bool, parts: &mut Vec<Vec<P>>) {

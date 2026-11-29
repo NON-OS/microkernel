@@ -32,6 +32,7 @@ pub(super) mod place;
 pub(super) mod pop_until;
 pub(super) mod reconstruct;
 pub(super) mod reset;
+pub(super) mod room;
 pub(super) mod same;
 pub(super) mod scope;
 pub(super) mod stack;

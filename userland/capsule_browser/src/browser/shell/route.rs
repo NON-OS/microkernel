@@ -21,18 +21,18 @@ pub enum Route {
     Direct,
     Socks,
     Mixnet,
-    Anyone,
+    Tor,
 }
 
 impl Route {
     /// Every route, in the order the toolbar badge can name them.
-    pub const ALL: [Route; 4] = [Route::Mixnet, Route::Anyone, Route::Socks, Route::Direct];
+    pub const ALL: [Route; 4] = [Route::Mixnet, Route::Tor, Route::Socks, Route::Direct];
 
     /// What the toolbar badge and the pages call the route.
     pub fn name(self) -> &'static str {
         match self {
             Route::Mixnet => "Mixnet",
-            Route::Anyone => "Anyone",
+            Route::Tor => "Tor",
             Route::Socks => "SOCKS",
             Route::Direct => "Direct",
         }
@@ -40,14 +40,14 @@ impl Route {
 }
 
 /// The History page's filter pills, in order.
-pub const FILTERS: [&str; 4] = ["All", "Mixnet", "Anyone", "Direct"];
+pub const FILTERS: [&str; 4] = ["All", "Mixnet", "Tor", "Direct"];
 
 /// Whether a visit over `route` shows under filter pill `i`. A SOCKS proxy
 /// carries traffic only on the direct network, so Direct lists it too.
 pub fn keeps(i: u8, route: Route) -> bool {
     match i {
         1 => route == Route::Mixnet,
-        2 => route == Route::Anyone,
+        2 => route == Route::Tor,
         3 => matches!(route, Route::Direct | Route::Socks),
         _ => true,
     }
