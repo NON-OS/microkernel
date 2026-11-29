@@ -1,0 +1,81 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Thu, 26 Nov 2026 13:36:34 +0000
+Subject: [PATCH] all: build the standard library's tests for nonos
+
+Tests of fifos, pipes and signals do not build for nonos, which has
+none of them, and os/exec's descriptor check uses Fstat as on Unix.
+With this every package in std has a test binary for nonos.
+---
+ src/internal/runtime/wasitest/nonblock_test.go | 2 +-
+ src/os/exec/internal/fdtest/exists_unix.go     | 2 +-
+ src/os/pipe_test.go                            | 2 +-
+ src/os/rawconn_test.go                         | 2 +-
+ src/runtime/semasleep_test.go                  | 2 +-
+ 5 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/src/internal/runtime/wasitest/nonblock_test.go b/src/internal/runtime/wasitest/nonblock_test.go
+index f5f6bb84..d98f570a 100644
+--- a/src/internal/runtime/wasitest/nonblock_test.go
++++ b/src/internal/runtime/wasitest/nonblock_test.go
+@@ -3,7 +3,7 @@
+ // license that can be found in the LICENSE file.
+ 
+ // Not all systems have syscall.Mkfifo.
+-//go:build !aix && !plan9 && !solaris && !wasm && !windows
++//go:build !aix && !plan9 && !solaris && !wasm && !windows && !nonos
+ 
+ package wasi_test
+ 
+diff --git a/src/os/exec/internal/fdtest/exists_unix.go b/src/os/exec/internal/fdtest/exists_unix.go
+index 472a802d..60d3e147 100644
+--- a/src/os/exec/internal/fdtest/exists_unix.go
++++ b/src/os/exec/internal/fdtest/exists_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || wasm
++//go:build unix || wasm || nonos
+ 
+ // Package fdtest provides test helpers for working with file descriptors across exec.
+ package fdtest
+diff --git a/src/os/pipe_test.go b/src/os/pipe_test.go
+index ccae6f61..7bc69dfb 100644
+--- a/src/os/pipe_test.go
++++ b/src/os/pipe_test.go
+@@ -4,7 +4,7 @@
+ 
+ // Test broken pipes on Unix systems.
+ //
+-//go:build !plan9 && !js && !wasip1
++//go:build !plan9 && !js && !wasip1 && !nonos
+ 
+ package os_test
+ 
+diff --git a/src/os/rawconn_test.go b/src/os/rawconn_test.go
+index 8aae7ae6..d912ce2b 100644
+--- a/src/os/rawconn_test.go
++++ b/src/os/rawconn_test.go
+@@ -4,7 +4,7 @@
+ 
+ // Test use of raw connections.
+ //
+-//go:build !plan9 && !js && !wasip1
++//go:build !plan9 && !js && !wasip1 && !nonos
+ 
+ package os_test
+ 
+diff --git a/src/runtime/semasleep_test.go b/src/runtime/semasleep_test.go
+index 4f2eea9d..2bfb1408 100644
+--- a/src/runtime/semasleep_test.go
++++ b/src/runtime/semasleep_test.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build !plan9 && !windows && !js && !wasip1
++//go:build !plan9 && !windows && !js && !wasip1 && !nonos
+ 
+ package runtime_test
+ 

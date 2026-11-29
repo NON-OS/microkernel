@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Thu, 26 Nov 2026 15:31:38 +0000
+Subject: [PATCH] net: an unconnected UDP socket has no destination on nonos
+
+WriteTo points the service's socket at its target, as a SEND needs, so
+Write on an unconnected socket went wherever the last WriteTo had sent.
+It now fails with EDESTADDRREQ, as it does on Unix; only a connected
+socket writes to its peer.
+---
+ src/net/fd_nonos.go | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/src/net/fd_nonos.go b/src/net/fd_nonos.go
+index 1ded9fed..8dae310b 100644
+--- a/src/net/fd_nonos.go
++++ b/src/net/fd_nonos.go
+@@ -199,11 +199,13 @@ func (fd *netFD) Read(p []byte) (int, error) {
+ 
+ func (fd *netFD) Write(p []byte) (int, error) {
+ 	if fd.sotype == syscall.SOCK_DGRAM {
++		// Only a connected socket has a destination of its own: the
++		// peer an unconnected one last sent to with WriteTo is not one.
++		if !fd.isConnected {
++			return 0, wrapSyscallError(writeSyscallName, syscall.EDESTADDRREQ)
++		}
+ 		fd.wmu.Lock()
+ 		defer fd.wmu.Unlock()
+-		if fd.peer == nil {
+-			return 0, syscall.EDESTADDRREQ
+-		}
+ 		return fd.sendDatagram(p)
+ 	}
+ 	fd.wmu.Lock()
