@@ -1,0 +1,10 @@
+# The development lab's scope: the QEMU host's lab server and nothing else.
+[engagement]
+nome = "nonos dev lab"
+autorizzato_da = "the owner of this development machine"
+riferimento = "LAB-QEMU-1"
+valido_dal = 2026-01-01
+valido_fino = 2027-12-31
+
+[scope]
+include = ["10.0.2.2/32"]
