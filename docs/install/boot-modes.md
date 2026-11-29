@@ -59,7 +59,7 @@ Hardened and Air-Gapped are the two modes that need a TPM, because it holds the 
 
 On the kernel's side, Hardened changes nothing: the kernel treats it as Standard for the network and the apps. The other modes change what starts:
 
-- On Safe Mode, Air-Gapped and Recovery boots the [spawn gate](../overview/glossary-rollback-index.md#spawn-gate) refuses every network driver, every `net.` service and the model fetcher. Safe Mode also refuses every audio driver, playback and capture alike (`driver.hda0`, `driver.ac97_0`, `driver.usb_audio0`, `driver.usb_mic0`), `audio.server`, `app.snake` and `app.hello`.
+- On Safe Mode, Air-Gapped and Recovery boots the [spawn gate](../overview/glossary-rollback-index.md#spawn-gate) refuses every network driver, every `net.` service and the model fetcher. Safe Mode also refuses every audio driver, playback and capture alike (`driver.hda0`, `driver.ac97_0`, `driver.usb_audio0`, `driver.usb_mic0`), `audio.server` and `app.hello`.
 - On those three boots every program that does start loses the Network [capability](../overview/glossary-boot-root-record.md#capability), so none can bring a network up later.
 - Each refusal goes to the kernel log as `[PROFILE] <mode>: not started: <name>`.
 - Init keeps apps off by mode: every optional app on Safe Mode, the Browser and the Marketplace on Air-Gapped, and everything but Files and the Editor on Recovery, beside the Terminal and Settings every boot has.
