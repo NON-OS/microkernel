@@ -1,0 +1,22 @@
+[package]
+name = "nonos_scene"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+description = "Pixel-art neon street for the NONOS terminal, drawn into character cells and driven by the kernel's counters"
+
+# Its own workspace: the terminal builds it as a path dependency, and its
+# host tests and harness run here on their own.
+[workspace]
+
+# Its tests run in nix flake check's proofs-nonos_scene lane.
+[package.metadata.nonos]
+test-lane = true
+
+[lib]
+path = "src/lib.rs"
+
+[[example]]
+name = "host_demo"
+path = "examples/host_demo/main.rs"
+
