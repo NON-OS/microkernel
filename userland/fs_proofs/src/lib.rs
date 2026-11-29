@@ -102,6 +102,9 @@ pub fn normalize_to_buffer(src: &[u8], out: &mut [u8]) -> usize {
 pub fn is_read_only(path: &str) -> bool {
     vfs_path::is_read_only(path)
 }
+pub fn encloses_read_only(path: &str) -> bool {
+    vfs_path::encloses_read_only(path)
+}
 pub use fmt_time_src::fmt_time;
 pub use human_size_src::human_size;
 

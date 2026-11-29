@@ -34,6 +34,9 @@ pub mod protocol;
 // The header decode and the refusal reply.
 pub mod server;
 
+// The client for net.tcp, whose stream read tells nothing yet from the end.
+pub mod tcp_client;
+
 #[cfg(test)]
 mod fresh_table;
 #[cfg(test)]
@@ -46,3 +49,5 @@ mod refusal_tests;
 mod residual_tests;
 #[cfg(test)]
 mod table_tests;
+#[cfg(test)]
+mod tcp_read_tests;
