@@ -16,7 +16,7 @@
 
 //! How long to wait after a directory sweep that reached no authority, as a
 //! pure rule. Before the link is up every authority is refused at once, and
-//! a sweep a second would ask seven times a second for nothing. The wait
+//! a sweep a second would ask every authority every second for nothing. The wait
 //! doubles from one second to half a minute, and is said only when it grows,
 //! so a boot without a network says so a handful of times, not every second.
 //!

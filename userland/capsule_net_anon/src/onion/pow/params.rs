@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The descriptor's "pow-params" line, in the inner encrypted layer:
 //! `pow-params v1 <seed, base64> <suggested effort> <expiry, ISO time>`.
 
@@ -32,22 +31,30 @@ pub struct PowParams {
     pub expires: u64,
 }
 
-/// A v1 line that does not parse, or a second puzzle line. The fork refuses
-/// the descriptor for either.
+/// A v1 line that does not parse, a second v1 line, or a puzzle line with no
+/// type at all. Tor refuses the descriptor for each.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct BadPowParams;
 
+/*
+ * As Tor 0.4.9's decode_pow_params reads them (hs_descriptor.c, tor-0.4.9.17):
+ * any number of "pow-params" lines, each naming its puzzle type first. A type
+ * other than v1 is skipped, so a service can offer a newer puzzle beside v1
+ * and still be reached by a client that solves only v1. The 0.4.8 code this
+ * client was first written against allowed one line and refused a descriptor
+ * with two, which would have made such a service unreachable from here. Two
+ * v1 lines, a v1 line short of its three fields, or a line with no type at
+ * all (its token rule is GE(1)) still refuse the descriptor.
+ */
+
 /// The puzzle a descriptor's inner layer asks for. `Ok(None)` when it asks
-/// for none, or only for a kind this client does not know, which it may
-/// ignore since solving is never required. `Err` when a v1 line is
-/// malformed or a second line appears: the fork refuses that descriptor,
-/// and so does this client.
+/// for none, or only for kinds this client does not know, which it may
+/// ignore since solving is never required.
 ///
 /// Only the header before the first introduction point counts; a line of
 /// that name inside an introduction point's section is not the service's.
 pub fn params(inner: &[u8]) -> Result<Option<PowParams>, BadPowParams> {
     let mut found = None;
-    let mut seen = false;
     for line in lines(inner) {
         if line.keyword == b"introduction-point" {
             break;
@@ -55,12 +62,13 @@ pub fn params(inner: &[u8]) -> Result<Option<PowParams>, BadPowParams> {
         if line.keyword != b"pow-params" {
             continue;
         }
-        if seen {
-            return Err(BadPowParams);
+        match arg(line.rest, 0) {
+            None => return Err(BadPowParams),
+            Some(b"v1") => {}
+            Some(_) => continue,
         }
-        seen = true;
-        if arg(line.rest, 0) != Some(b"v1".as_slice()) {
-            continue;
+        if found.is_some() {
+            return Err(BadPowParams);
         }
         found = Some(v1(line.rest).ok_or(BadPowParams)?);
     }

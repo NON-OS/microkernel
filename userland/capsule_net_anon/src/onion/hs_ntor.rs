@@ -14,8 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
-//! The client half of hs-ntor (the fork's src/core/crypto/hs_ntor.c).
+//! The client half of hs-ntor (Tor's src/core/crypto/hs_ntor.c).
 //!
 //! Pure: the two X25519 results are computed by the caller with the
 //! ephemeral key it holds, so this file never sees a secret scalar.
@@ -49,7 +48,13 @@ impl Drop for IntroKeys {
 /// hs_ntor_client_get_introduce1_keys, given `dh_bx` = EXP(B, x). `auth` is
 /// the introduction point's auth key, `client` our X, `enc` the service's
 /// B at that point.
-pub fn intro_keys(dh_bx: &[u8; 32], auth: &[u8; 32], client: &[u8; 32], enc: &[u8; 32], subcredential: &[u8; 32]) -> IntroKeys {
+pub fn intro_keys(
+    dh_bx: &[u8; 32],
+    auth: &[u8; 32],
+    client: &[u8; 32],
+    enc: &[u8; 32],
+    subcredential: &[u8; 32],
+) -> IntroKeys {
     let mut kdf = Shake256::new();
     for part in [&dh_bx[..], auth, client, enc, PROTOID, T_HSENC, M_HSEXPAND, subcredential] {
         kdf.update(part);

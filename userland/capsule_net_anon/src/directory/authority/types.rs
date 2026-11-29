@@ -24,6 +24,7 @@ pub struct Authority {
     pub v3ident: [u8; 20],
 }
 
-/// Four of seven. A client accepting one signature follows any single authority
-/// that is compromised or merely wrong.
+/// Five of nine, more than half, as Tor's own client requires. A client
+/// accepting one signature follows any single authority that is compromised
+/// or merely wrong.
 pub const REQUIRED_SIGNATURES: usize = super::list::AUTHORITIES.len() / 2 + 1;

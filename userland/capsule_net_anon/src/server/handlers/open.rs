@@ -16,57 +16,41 @@
 
 //! Opening a stream on behalf of a caller.
 
-use crate::manager::{open_stream, Bootstrap, Manager, SendError};
-use crate::protocol::{
-    E_BAD_LEN, E_BAD_ONION, E_DIRECTORY_STALE, E_NAMES_PENDING, E_NAME_CHANGED, E_NAME_UNKNOWN,
-    E_NO_CIRCUIT, E_NO_DIRECTORY, E_NO_EXIT, E_NO_LINK, E_NO_PATH, E_OK, E_TABLE_FULL, HDR_LEN,
-};
+use crate::circuit::Isolation;
+use crate::manager::Manager;
+use crate::protocol::E_BAD_LEN;
 
-/// Request body: port as two bytes, then the host.
-///
+use super::opened::opened;
+
+/// Request body: port as two bytes, then the host. The stream is isolated
+/// by the sender's pid alone.
 pub fn open(state: &mut Manager, sender: u32, body: &[u8], now: u64, tx: &mut [u8]) -> (u16, u32) {
     if body.len() < 3 {
         return (E_BAD_LEN, 0);
     }
-    if let Some(why) = not_ready(state, now) {
-        return (why, 0);
-    }
     let port = u16::from_le_bytes([body[0], body[1]]);
-    match open_stream(state, &body[2..], port, now, sender, false, 0) {
-        Ok(id) => {
-            tx[HDR_LEN..HDR_LEN + 2].copy_from_slice(&id.to_le_bytes());
-            (E_OK, 2)
-        }
-        Err(SendError::TableFull) => (E_TABLE_FULL, 0),
-        Err(SendError::TooLong) => (E_BAD_LEN, 0),
-        Err(SendError::NoLink) => (E_NO_LINK, 0),
-        Err(SendError::NoExit) => (E_NO_EXIT, 0),
-        Err(SendError::BadOnion) => (E_BAD_ONION, 0),
-        Err(SendError::NamesPending) => (E_NAMES_PENDING, 0),
-        Err(SendError::NameUnknown) => (E_NAME_UNKNOWN, 0),
-        Err(SendError::NameChanged) => (E_NAME_CHANGED, 0),
-        Err(_) => (E_NO_CIRCUIT, 0),
-    }
+    opened(state, sender, Isolation::of_pid(sender), port, &body[2..], now, tx)
 }
 
-/*
- * A caller that cannot open a stream deserves to know which of four different
- * situations it is in. Answering one blanket error for all of them is how a front
- * end ends up retrying a transport that is still bootstrapping and giving up on
- * one that merely has no circuit yet.
- */
-pub fn not_ready(state: &Manager, now: u64) -> Option<u16> {
-    if state.bootstrap != Bootstrap::Ready && !state.refreshing {
-        return Some(E_NO_DIRECTORY);
+/// Request body: port as two bytes, the tag's length as one, the tag, then
+/// the host. The stream is isolated by the sender's pid and the tag.
+pub fn open_tagged(
+    state: &mut Manager,
+    sender: u32,
+    body: &[u8],
+    now: u64,
+    tx: &mut [u8],
+) -> (u16, u32) {
+    let (Some(port), Some(&n)) = (body.get(..2), body.get(2)) else {
+        return (E_BAD_LEN, 0);
+    };
+    let Some(tag) = body.get(3..3 + n as usize) else {
+        return (E_BAD_LEN, 0);
+    };
+    let host = &body[3 + n as usize..];
+    if host.is_empty() {
+        return (E_BAD_LEN, 0);
     }
-    if now >= state.valid_until {
-        return Some(E_DIRECTORY_STALE);
-    }
-    if state.relays.is_empty() {
-        return Some(E_NO_PATH);
-    }
-    if state.link.is_none() {
-        return Some(E_NO_LINK);
-    }
-    None
+    let iso = crate::server::isolation_tag::key(sender, tag);
+    opened(state, sender, iso, u16::from_le_bytes([port[0], port[1]]), host, now, tx)
 }

@@ -1,7 +1,7 @@
 # NONOS userland: capsule_net_anon
 # eK@nonos.systems
 #
-# Anyone Protocol onion routing transport capsule. Owns relay link
+# Tor onion routing transport capsule. Owns relay link
 # sessions, ntor circuit crypto, stream multiplexing and the directory
 # the network publishes.
 
@@ -12,7 +12,7 @@ edition = "2021"
 publish = false
 license = "AGPL-3.0"
 authors = ["eK@nonos.systems"]
-description = "NONOS userland Anyone Protocol onion routing capsule"
+description = "NONOS userland Tor onion routing capsule"
 
 [[bin]]
 name = "net_anon"

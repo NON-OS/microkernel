@@ -36,9 +36,9 @@ pub(super) struct Batch {
  */
 
 pub(super) fn gather_one(state: &mut Manager) -> Batch {
-    let total = batch_count(&state.entries);
+    let total = batch_count(&state.entries[..state.missing]);
     let Some((address, dir_port, path)) =
-        batch_at(&state.entries, state.authority_cursor, state.dir.micro)
+        batch_at(&state.entries[..state.missing], state.authority_cursor, state.dir.micro)
     else {
         return Batch { added: 0, last: true };
     };
@@ -59,7 +59,8 @@ pub(super) fn gather_one(state: &mut Manager) -> Batch {
         let Ok(digest) = sha256(piece) else { continue };
         /* Only the digests this request asked for: an answer should contain
          * what was asked, not whatever any batch named. */
-        if !batch_entries(&state.entries, asked).iter().any(|e| e.microdesc_digest == digest) {
+        let wanted = &state.entries[..state.missing];
+        if !batch_entries(wanted, asked).iter().any(|e| e.microdesc_digest == digest) {
             continue;
         }
         let Err(at) = state.micro.binary_search_by(|(held, _)| held.cmp(&digest)) else {

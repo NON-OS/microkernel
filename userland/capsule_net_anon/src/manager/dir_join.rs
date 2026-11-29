@@ -16,11 +16,14 @@
 
 //! Bringing microdescriptors in one request at a time.
 
-use crate::path::draw_path;
+use crate::path::{draw_path, short_of};
 use crate::trace;
 
+use super::availability::Why;
 use super::dir_micro::gather_one;
-use super::refresh_rule::{refresh_join, RefreshJoin};
+use super::dir_ready::drew_a_path;
+use super::dir_refresh::refresh;
+use super::no_path_rule::seconds;
 use super::relays::join;
 use super::state::{Bootstrap, Manager};
 
@@ -34,17 +37,18 @@ use super::state::{Bootstrap, Manager};
  */
 
 /// Fetch the next batch and promote to Ready once a path can be drawn.
-pub fn tick(state: &mut Manager) {
+pub fn tick(state: &mut Manager, now: u64) {
     let batch = gather_one(state);
     if batch.added == 0 && !batch.last {
         return;
     }
     if state.refreshing {
-        return refresh(state, batch.last);
+        return refresh(state, batch.last, now);
     }
     (state.relays, state.exits.ports) = join(&state.entries, &state.micro);
     if draw_path(&state.relays, &state.weights).is_some() {
         trace::say_two(b"directory usable", state.relays.len() as u64, state.entries.len() as u64);
+        drew_a_path(state, now);
         state.bootstrap = Bootstrap::Ready;
         return;
     }
@@ -53,41 +57,25 @@ pub fn tick(state: &mut Manager) {
          * Every batch asked for and still no path. Not a stall to sit in: the
          * consensus may have been served with microdescriptors the authorities no
          * longer hold, so the whole document is dropped and fetched again rather
-         * than retried against the same digests for ever.
+         * than retried against the same digests for ever. Not at once, though:
+         * a network that cannot give a path now gives the same answer on the
+         * next turn (no_path_rule.rs).
          */
-        trace::say(b"every microdescriptor asked for and no path, refetching");
-        state.bootstrap = Bootstrap::Anchored;
+        trace::say(b"every microdescriptor asked for and no path");
+        let why = short_of(&state.relays, &state.weights);
+        no_path(state, why, now);
     }
 }
 
-/// One batch of a refresh: the relays in hand serve until the new set is
-/// whole and draws a path, and then it replaces them in one step.
-fn refresh(state: &mut Manager, last: bool) {
-    let Some(next) = state.next.clone() else {
-        state.bootstrap = Bootstrap::Anchored;
-        return;
-    };
-    let (joined, ports) = join(&state.entries, &state.micro);
-    match refresh_join(last, draw_path(&joined, &next.weights).is_some()) {
-        RefreshJoin::Keep => {}
-        RefreshJoin::Swap => {
-            trace::say_two(b"directory refreshed", joined.len() as u64, state.entries.len() as u64);
-            (state.relays, state.exits.ports) = (joined, ports);
-            state.weights = next.weights;
-            state.valid_after = next.valid_after;
-            state.fresh_until = next.fresh_until;
-            state.srv_current = next.srv_current;
-            state.srv_previous = next.srv_previous;
-            state.valid_until = next.valid_until;
-            state.consensus_signatures = next.signatures;
-            state.next = None;
-            state.refreshing = false;
-            state.bootstrap = Bootstrap::Ready;
-        }
-        RefreshJoin::Refetch => {
-            trace::say(b"refreshed consensus draws no path, refetching while the old one serves");
-            state.next = None;
-            state.bootstrap = Bootstrap::Anchored;
-        }
-    }
+/// Say why a whole join drew no path, `why` being the hop nothing may fill,
+/// and wait before fetching again. Past the cold deadline, or once the
+/// directory serving meanwhile expires, Tor is unavailable for this reason.
+pub(super) fn no_path(state: &mut Manager, why: Option<&'static [u8]>, now: u64) {
+    trace::say(why.unwrap_or(b"each hop has a candidate: no random bytes to draw with"));
+    state.last = Some(Why::NoPath);
+    state.no_path = state.no_path.saturating_add(1);
+    let wait = seconds(state.no_path);
+    trace::say_num(b"directory refetches after seconds", wait);
+    state.retry_after = now.saturating_add(wait);
+    state.bootstrap = Bootstrap::Anchored;
 }

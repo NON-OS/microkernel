@@ -36,15 +36,24 @@ pub const REPLY_LOST: u8 = 2;
 
 /// The answer to a status ask: this marker, a format version, whether a
 /// stream can be opened now, the step the network is at, and how many there
-/// are (`tunnel::Progress`). Five bytes, as net.socks5 gives them.
+/// are (`tunnel::Progress`), as net.socks5 gives them; then, from format 2,
+/// whether Tor is available and why not (OP_STATUS's last two bytes).
 pub const REPLY_STATUS: u8 = 3;
 
-/// The format of a status answer.
-pub const STATUS_VERSION: u8 = 1;
+/// The format of a status answer. 2 adds availability and its reason.
+pub const STATUS_VERSION: u8 = 2;
 
 /// The answer to a status ask.
 pub fn progress(p: Progress) -> Vec<u8> {
-    Vec::from([REPLY_STATUS, STATUS_VERSION, u8::from(p.ready), p.step, p.steps])
+    Vec::from([
+        REPLY_STATUS,
+        STATUS_VERSION,
+        u8::from(p.ready),
+        p.step,
+        p.steps,
+        p.available.0,
+        p.available.1,
+    ])
 }
 
 /// An answer, marker first. The marker makes "nothing yet" a real answer:

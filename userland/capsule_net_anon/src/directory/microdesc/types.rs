@@ -16,6 +16,10 @@
 
 //! The half of a relay that only a microdescriptor carries.
 
+extern crate alloc;
+
+use alloc::vec::Vec;
+
 use super::summary::Summary;
 
 /// What a microdescriptor contributes to a usable relay.
@@ -30,4 +34,7 @@ pub struct Microdesc {
     /// The summary itself, for a stream to any other port. A malformed line
     /// leaves the default, which lets nothing out.
     pub ports: Summary,
+    /// SHA-256 of each family ID on the `family-ids` line, so IDs of any
+    /// format compare as fixed width keys. Empty for a relay in no family.
+    pub family_ids: Vec<[u8; 32]>,
 }

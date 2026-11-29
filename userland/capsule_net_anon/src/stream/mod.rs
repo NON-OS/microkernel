@@ -29,12 +29,13 @@ mod owned;
 mod sendme;
 mod stage;
 pub(crate) mod table;
+mod table_end;
 
 pub use again::{retries, sends_again};
 pub use begin::body as begin_body;
 pub use connected::is_valid as connected_is_valid;
 pub use data::pieces;
-pub use end::{is_clean, needs_another_exit, reason, REASON_DONE};
+pub use end::{is_clean, needs_another_exit, reason, REASON_DONE, REASON_NOROUTE};
 pub use find::find_on;
 pub use held::{keep, Held, WAIT_SECONDS};
 pub use ids::next as next_id;

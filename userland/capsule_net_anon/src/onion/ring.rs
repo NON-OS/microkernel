@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Which HSDirs hold a service's descriptor (hs_get_responsible_hsdirs).
 //!
 //! Every HSDir has an index on a ring, derived from its Ed25519 identity and
@@ -28,7 +27,7 @@ use alloc::vec::Vec;
 
 use crate::crypto::keccak::sha3_256_parts;
 
-/// hsdir_n_replicas and hsdir_spread_fetch, the fork's defaults; the live
+/// hsdir_n_replicas and hsdir_spread_fetch, Tor's defaults; the live
 /// consensus sets neither.
 pub const REPLICAS: u64 = 2;
 pub const SPREAD_FETCH: usize = 3;

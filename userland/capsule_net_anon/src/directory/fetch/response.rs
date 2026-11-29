@@ -29,6 +29,21 @@ pub enum ResponseError {
     Encoding,
 }
 
+/*
+ * The most a directory document may inflate to. nonos_inflate's own bound,
+ * 4 MiB, suits the browser and the Linux capsule, but not Tor's consensus:
+ * the microdesc consensus of 27 November 2026 holds 9,603 relays and
+ * inflates to 3,438,737 bytes, 82% of that bound, so a network a fifth
+ * larger would fail to load and Tor would go unavailable for no fault of
+ * the network's. 8 MiB is room for about 2.4 times today's network, and the
+ * heap (main.rs) is sized so a document at this bound still fits while the
+ * one it replaces is held. Tor's own client bounds a directory download at
+ * 16 MiB before inflating (tor-0.4.9.17 dirclient.c, MAX_DIR_DL_SIZE); the
+ * compressed body is bounded where it is read (manager/body_room.rs), at this
+ * bound and one block of framing.
+ */
+pub const INFLATED_MAX: usize = 8 * 1024 * 1024;
+
 /// The decompressed body of a `200` response.
 ///
 pub fn body(raw: &[u8]) -> Result<Vec<u8>, ResponseError> {
@@ -41,7 +56,7 @@ pub fn body(raw: &[u8]) -> Result<Vec<u8>, ResponseError> {
     if compressed.is_empty() {
         return Ok(Vec::new());
     }
-    nonos_inflate::zlib(compressed).ok_or(ResponseError::Encoding)
+    nonos_inflate::zlib_within(compressed, INFLATED_MAX).ok_or(ResponseError::Encoding)
 }
 
 fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {

@@ -14,16 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The rendezvous point and the introductions (hs_client.c and
 //! hs_circuit.c on the client side).
 
 use crate::crypto::Ephemeral;
-use crate::onion::cells::{introduce1, link_specifiers, RELAY_ESTABLISH_RENDEZVOUS, RELAY_INTRODUCE1};
+use crate::onion::cells::{
+    introduce1, link_specifiers, RELAY_ESTABLISH_RENDEZVOUS, RELAY_INTRODUCE1,
+};
 use crate::onion::desc::IntroPoint;
 use crate::onion::hs_ntor::intro_keys;
 use crate::onion::pow::extension;
-use crate::path::{draw_middle, Flags, Relay};
+use crate::path::{draw_middle, Family, Flags, Relay};
 use crate::trace;
 
 use super::super::out::send_relay;
@@ -56,7 +57,8 @@ pub(super) fn step(state: &mut Manager, job: &mut OnionJob, now: u64) -> Result<
 fn rendezvous(state: &mut Manager, job: &mut OnionJob, now: u64) -> Result<(), u8> {
     let Some(id) = job.rend else {
         let guard = state.guard.as_ref().ok_or(REASON_CONNECTREFUSED)?.relay.clone();
-        let point = draw_middle(&state.relays, &state.weights, &[&guard]).ok_or(REASON_CONNECTREFUSED)?;
+        let point =
+            draw_middle(&state.relays, &state.weights, &[&guard]).ok_or(REASON_CONNECTREFUSED)?;
         job.rend = Some(start(state, &point).ok_or(REASON_CONNECTREFUSED)?);
         job.rendezvous_point = Some(point);
         job.sent = false;
@@ -72,7 +74,8 @@ fn rendezvous(state: &mut Manager, job: &mut OnionJob, now: u64) -> Result<(), u
         Some(false) => Ok(()),
         Some(true) if job.sent => Ok(()),
         Some(true) => {
-            let index = state.circuits.iter().position(|c| c.id == id).ok_or(REASON_CONNECTREFUSED)?;
+            let index =
+                state.circuits.iter().position(|c| c.id == id).ok_or(REASON_CONNECTREFUSED)?;
             let cookie = job.cookie;
             if send_relay(state, index, RELAY_ESTABLISH_RENDEZVOUS, 0, &cookie).is_err() {
                 return restart_rendezvous(state, job);
@@ -170,7 +173,12 @@ fn give_up_intro(state: &mut Manager, job: &mut OnionJob, now: u64) -> Result<()
 
 /// INTRODUCE1 through the open introduction circuit. The ephemeral key is
 /// kept: RENDEZVOUS2 is finished with it.
-fn send_introduce(state: &mut Manager, job: &mut OnionJob, circuit: u32, now: u64) -> Result<(), u8> {
+fn send_introduce(
+    state: &mut Manager,
+    job: &mut OnionJob,
+    circuit: u32,
+    now: u64,
+) -> Result<(), u8> {
     let (Some(point), Some(rp)) = (job.introduced.clone(), job.rendezvous_point.clone()) else {
         return give_up_intro(state, job, now);
     };
@@ -180,13 +188,26 @@ fn send_introduce(state: &mut Manager, job: &mut OnionJob, circuit: u32, now: u6
     let Ok(dh_bx) = ephemeral.shared(&point.enc_key) else {
         return give_up_intro(state, job, now);
     };
-    let keys = intro_keys(&dh_bx, &point.auth_key, &ephemeral.public, &point.enc_key, &job.lookup.subcredential);
+    let keys = intro_keys(
+        &dh_bx,
+        &point.auth_key,
+        &ephemeral.public,
+        &point.enc_key,
+        &job.lookup.subcredential,
+    );
     let specs = link_specifiers(rp.address, rp.or_port, &rp.rsa_identity, &rp.ed25519_identity);
     let field = match &job.pow_state {
         PowState::Solved(solution) => Some(extension(solution)),
         _ => None,
     };
-    let Some(cell) = introduce1(&point.auth_key, &ephemeral.public, &keys, &job.cookie, (&rp.ntor_onion_key, &specs), field.as_ref()) else {
+    let Some(cell) = introduce1(
+        &point.auth_key,
+        &ephemeral.public,
+        &keys,
+        &job.cookie,
+        (&rp.ntor_onion_key, &specs),
+        field.as_ref(),
+    ) else {
         return give_up_intro(state, job, now);
     };
     let Some(index) = state.circuits.iter().position(|c| c.id == circuit) else {
@@ -234,5 +255,6 @@ fn as_relay(point: &IntroPoint) -> Relay {
         flags: Flags::default(),
         weight: 0,
         exits_web: false,
+        family: Family::NONE,
     }
 }

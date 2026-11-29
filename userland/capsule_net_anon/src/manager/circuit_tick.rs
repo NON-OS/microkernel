@@ -20,7 +20,6 @@ use nonos_libc::mk_uptime_ms;
 
 use crate::circuit::{ask_create, client_circuit_id, BuildError, Circuit, CircuitStage, Purpose};
 use crate::circuit::{Pending, HOP_MS};
-use crate::protocol::CIRCUIT_MAX;
 use crate::trace;
 
 use super::circuit_answer::failed;
@@ -44,11 +43,7 @@ pub fn tick(state: &mut Manager, now: u64) {
         }
         return;
     }
-    let general = state.circuits.iter().filter(|c| c.purpose == Purpose::General).count();
-    if !state.usable_at(now) || general >= CIRCUIT_MAX {
-        return;
-    }
-    let warm = !want.waited && super::warm::wanted(state, now, general);
+    let Some(warm) = super::circuit_start::start(state, now, want.waited) else { return };
     let (Some(link), Some(guard)) = (state.link.as_mut(), state.guard.as_ref()) else { return };
     let Some(path) = want.draw(&guard.relay, &state.relays, &state.weights, &state.exits) else {
         trace::say(b"no exit and middle to go with the guard");

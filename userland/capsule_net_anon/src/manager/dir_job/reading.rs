@@ -21,8 +21,10 @@ extern crate alloc;
 use alloc::vec;
 
 use crate::tcp_client::recv;
+use crate::trace;
 
 use super::super::body_closed::finished;
+use super::super::body_room::fits;
 use super::super::body_step::{step, Step};
 use super::job::Job;
 use super::poll::Progress;
@@ -45,6 +47,14 @@ impl Job {
             let Ok(read) = recv(tcp_port, self.handle, &mut chunk) else {
                 return Progress::Fail;
             };
+            if !fits(self.raw.len(), read) {
+                trace::say_addr(
+                    b"dir answer longer than any directory document",
+                    self.address,
+                    self.dir_port,
+                );
+                return Progress::Fail;
+            }
             let closed = read == 0 && finished(tcp_port, self.handle);
             match step(read, closed, now >= self.deadline) {
                 Step::Keep => self.raw.extend_from_slice(&chunk[..read]),
@@ -54,6 +64,7 @@ impl Job {
                  */
                 Step::Drain => match recv(tcp_port, self.handle, &mut chunk) {
                     Ok(0) => return self.ended(),
+                    Ok(more) if !fits(self.raw.len(), more) => return Progress::Fail,
                     Ok(more) => self.raw.extend_from_slice(&chunk[..more]),
                     Err(_) => return self.ended(),
                 },

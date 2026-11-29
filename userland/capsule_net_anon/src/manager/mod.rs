@@ -16,29 +16,37 @@
 
 //! Everything net.anon holds between requests, and the ticks that advance it.
 
+pub mod availability;
+pub mod availability_rule;
 mod batch;
 mod body_closed;
+pub mod body_room;
 mod body_step;
 mod cert_rule;
 mod circuit_answer;
+mod circuit_start;
 mod circuit_tick;
 mod cold_wait;
 pub mod cold_wait_rule;
 mod dir_certs;
 mod dir_consensus;
+pub mod dir_install;
 mod dir_job;
 mod dir_join;
 mod dir_load;
 mod dir_micro;
 mod dir_quorum;
+mod dir_ready;
+mod dir_refresh;
 mod dir_tick;
 mod end_streams;
+mod fetch_rule;
 mod guard;
 mod inbound;
 mod link_lost;
 mod link_stage;
 mod link_tick;
-pub(crate) mod names;
+pub mod no_path_rule;
 mod onion;
 mod out;
 mod pump;
@@ -46,15 +54,16 @@ pub mod refresh_rule;
 mod relays;
 mod retire;
 mod roll;
+pub mod spread_rule;
 mod state;
 mod warm;
-pub mod spread_rule;
 pub mod warm_rule;
+pub mod window_rule;
 
+pub use availability::Availability;
 pub use circuit_tick::tick as circuit_tick;
 pub use dir_tick::tick as directory_tick;
 pub use link_tick::tick as link_tick;
-pub use names::resolve as resolve_name;
 pub use onion::tick as onion_tick;
 pub use onion::{forget_client_key, set_client_key, KeyError};
 pub use out::{open_stream, send_data, send_end, sendme_tick, SendError};

@@ -41,6 +41,7 @@ impl Circuit {
             purpose: Purpose::General,
             service: None,
             warm: false,
+            isolation: None,
         }
     }
 

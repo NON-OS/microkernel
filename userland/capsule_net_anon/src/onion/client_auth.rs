@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Client authorization: reaching a service that encrypts its descriptor's
 //! inner layer to a list of clients (rend-spec-v3 section 2.5.1.2, the
 //! fork's build_descriptor_cookie_keys and decrypt_descriptor_cookie).
@@ -43,7 +42,7 @@ pub const COOKIE_BYTES: usize = 16;
 /// past that is not a descriptor anybody would publish.
 const AUTH_CLIENTS_MAX: usize = 1024;
 
-/// One client's key for one service, from a line in the fork's
+/// One client's key for one service, from a line in Tor's
 /// `.auth_private` format: `<address>:descriptor:x25519:<base32 secret>`.
 pub struct ClientKey {
     pub identity: [u8; 32],
@@ -62,7 +61,7 @@ impl Drop for ClientKey {
     }
 }
 
-/// Parse one key line. The address may carry the `.anyone` suffix or not.
+/// Parse one key line. The address may carry the `.onion` suffix or not.
 /// `None` for any other shape, an auth or key type other than
 /// descriptor/x25519, a secret that is not 32 bytes, or an all zero one.
 pub fn parse_key(line: &[u8]) -> Option<ClientKey> {
@@ -103,11 +102,15 @@ pub fn auth_layer(middle: &[u8]) -> Option<AuthLayer> {
     for line in lines(middle) {
         match line.keyword {
             b"desc-auth-type" => x25519 = arg(line.rest, 0) == Some(b"x25519"),
-            b"desc-auth-ephemeral-key" => ephemeral = arg(line.rest, 0).and_then(decode).and_then(|k| k.try_into().ok()),
+            b"desc-auth-ephemeral-key" => {
+                ephemeral = arg(line.rest, 0).and_then(decode).and_then(|k| k.try_into().ok())
+            }
             b"auth-client" if clients.len() < AUTH_CLIENTS_MAX => {
                 let field = |i| arg(line.rest, i).and_then(decode);
                 if let (Some(id), Some(iv), Some(cookie)) = (field(0), field(1), field(2)) {
-                    if let (Ok(id), Ok(iv), Ok(cookie)) = (id.try_into(), iv.try_into(), cookie.try_into()) {
+                    if let (Ok(id), Ok(iv), Ok(cookie)) =
+                        (id.try_into(), iv.try_into(), cookie.try_into())
+                    {
                         clients.push((id, iv, cookie));
                     }
                 }
@@ -124,7 +127,11 @@ pub fn auth_layer(middle: &[u8]) -> Option<AuthLayer> {
 /// The descriptor cookie, given `seed` = X25519(client secret, the layer's
 /// ephemeral key). Every entry is compared, in constant time, so the time
 /// taken does not say which line is ours. `None` when no entry is.
-pub fn cookie(subcredential: &[u8; 32], seed: &[u8; 32], layer: &AuthLayer) -> Option<[u8; COOKIE_BYTES]> {
+pub fn cookie(
+    subcredential: &[u8; 32],
+    seed: &[u8; 32],
+    layer: &AuthLayer,
+) -> Option<[u8; COOKIE_BYTES]> {
     let mut kdf = Shake256::new();
     kdf.update(subcredential);
     kdf.update(seed);

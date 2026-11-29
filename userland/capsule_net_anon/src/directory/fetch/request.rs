@@ -26,7 +26,8 @@ use alloc::vec::Vec;
  * design, and it is why nothing here reaches for TLS: an authority's DirPort
  * does not speak it.
  *
- * The URL space is still "/tor/..." in the fork, unchanged from upstream.
+ * The URL space is Tor's own "/tor/...". The authorities serve the zlib
+ * form at the .z path: 829 KB for the 3.4 MB consensus of 2026-11-27.
  */
 pub const CONSENSUS_PATH: &[u8] = b"/tor/status-vote/current/consensus-microdesc.z";
 

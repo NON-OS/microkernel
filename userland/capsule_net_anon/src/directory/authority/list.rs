@@ -14,53 +14,82 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The seven authority addresses, copied from the fork's own configuration.
+//! The Tor network's directory authorities.
 
 use super::hex::hex;
 use super::types::Authority;
 
 /*
- * The seven authorities, read out of the fork's src/app/config/auth_dirs.inc.
+ * The nine v3 directory authorities of the Tor network, read out of Tor's
+ * src/app/config/auth_dirs.inc (tor main, 2026-11-27): the address and
+ * DirPort each serves its documents on, and its v3 identity. Serge, the
+ * bridge authority listed there too, has no v3 identity and signs no
+ * consensus, so it is not here.
  *
- * There is no fallback mirror list to go with them. The fork's
- * fallback_dirs.inc holds a comment and nothing else, so these addresses are
- * the only way into the network and every one of them has to be tried before
- * concluding the network is unreachable.
+ * The list was checked against the network itself: the consensus valid
+ * after 2026-11-27 14:00 names exactly these nine in its dir-source lines,
+ * with these addresses and ports, and carries a signature from each; and
+ * each identity hashes to the identity key of a current certificate whose
+ * self-certification verifies (anon_ntor_proofs, tor_authority_tests.rs).
+ *
+ * These are the only ways into the network this client knows: Tor's own
+ * clients first try fallback mirrors over a relay's ORPort, which this
+ * client does not do yet, so every authority is tried before the network
+ * is called unreachable.
  */
 pub const AUTHORITIES: &[Authority] = &[
+    // moria1
     Authority {
-        address: [49, 13, 145, 234],
-        dir_port: 9230,
-        v3ident: hex(b"88F29CB5FE86A688E31990A3B20BD562D0C089E1"),
+        address: [128, 31, 0, 39],
+        dir_port: 9231,
+        v3ident: hex(b"F533C81CEF0BC0267857C99B2F471ADF249FA232"),
     },
+    // tor26
     Authority {
-        address: [5, 161, 108, 187],
-        dir_port: 9230,
-        v3ident: hex(b"9572A9D4141A2AFC43C416E978D805E7C98B3B25"),
+        address: [217, 196, 147, 77],
+        dir_port: 80,
+        v3ident: hex(b"2F3DF9CA0E5D36F2685A2DA67184EB8DCB8CBA8C"),
     },
+    // dizum
     Authority {
-        address: [5, 78, 90, 106],
-        dir_port: 9230,
-        v3ident: hex(b"FFBFD3D2E92EEAA9162335FF8DF259CC62713784"),
+        address: [45, 66, 35, 11],
+        dir_port: 80,
+        v3ident: hex(b"E8A9C45EDE6D711294FADF8E7951F4DE6CA56B58"),
     },
+    // gabelmoo
     Authority {
-        address: [5, 161, 228, 187],
-        dir_port: 9230,
-        v3ident: hex(b"6CE85CF74AB78E4D350E0418234B97F47AB32A20"),
+        address: [131, 188, 40, 189],
+        dir_port: 80,
+        v3ident: hex(b"ED03BB616EB2F60BEC80151114BB25CEF515B226"),
     },
+    // dannenberg
     Authority {
-        address: [5, 78, 94, 15],
-        dir_port: 9230,
-        v3ident: hex(b"39C78145CFDF464E624626D4F78A315387132082"),
+        address: [193, 23, 244, 244],
+        dir_port: 80,
+        v3ident: hex(b"0232AF901C31A04EE9848595AF9BB7620D4C5B2E"),
     },
+    // maatuska
     Authority {
-        address: [95, 216, 32, 105],
-        dir_port: 9230,
-        v3ident: hex(b"5F18C895685A4207E0778FEB2A9CE4C90DABE7A6"),
+        address: [91, 223, 231, 13],
+        dir_port: 443,
+        v3ident: hex(b"49015F787433103580E3B66A1707A00E60F2D15B"),
     },
+    // longclaw
     Authority {
-        address: [176, 9, 29, 53],
-        dir_port: 9230,
-        v3ident: hex(b"271F7D1592BF37AEB67BF48164928720EF9D0648"),
+        address: [199, 58, 81, 140],
+        dir_port: 80,
+        v3ident: hex(b"23D15D965BC35114467363C165C4F724B64B4F66"),
+    },
+    // faravahar
+    Authority {
+        address: [216, 218, 219, 41],
+        dir_port: 80,
+        v3ident: hex(b"70849B868D606BAECFB6128C5E3D782029AA394F"),
+    },
+    // sekhmet
+    Authority {
+        address: [204, 13, 164, 118],
+        dir_port: 80,
+        v3ident: hex(b"E30CF7B3DFA63FBDC5FC9E46EC75C543AB6D7403"),
     },
 ];

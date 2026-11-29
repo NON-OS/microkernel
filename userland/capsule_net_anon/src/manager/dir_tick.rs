@@ -20,6 +20,7 @@ use crate::directory::authority::REQUIRED_SIGNATURES;
 use crate::directory::consensus::is_stale;
 use crate::trace;
 
+use super::availability::Why;
 use super::cert_rule::enough;
 use super::dir_certs::sweep as sweep_certs;
 use super::dir_join;
@@ -44,7 +45,7 @@ pub fn tick(state: &mut Manager, now: u64) {
     match state.bootstrap {
         Bootstrap::Cold => anchor(state, now),
         Bootstrap::Anchored => load(state, now),
-        Bootstrap::Joining => dir_join::tick(state),
+        Bootstrap::Joining => dir_join::tick(state, now),
         Bootstrap::Ready if is_stale(state.fresh_until, now) => {
             trace::say(b"consensus no longer fresh, refetching while it serves");
             state.refreshing = true;
@@ -57,6 +58,13 @@ pub fn tick(state: &mut Manager, now: u64) {
 fn anchor(state: &mut Manager, now: u64) {
     let Some(held) = sweep_certs(state, now) else { return };
     if !enough(held, REQUIRED_SIGNATURES) {
+        state.last = Some(if held > 0 {
+            Why::NoQuorum
+        } else if super::cold_wait::network_down() {
+            Why::NetworkDown
+        } else {
+            Why::NoAuthority
+        });
         /*
          * Too few for any consensus to pass. Before the lease that is every
          * authority refusing instantly; after it, the ones that failed are

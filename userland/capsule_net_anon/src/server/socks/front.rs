@@ -71,7 +71,7 @@ impl Front {
     /// Let go of every conversation of a caller `alive` says has ended. Only
     /// a caller resets its own conversations, so one that crashed kept its
     /// places and its streams open for good, and after CALLERS_MAX of them
-    /// the Anyone front refused every program.
+    /// the Tor front refused every program.
     pub fn reap(&mut self, tunnel: &mut impl Tunnel, alive: impl Fn(u32) -> bool) {
         let ended: Vec<Who> =
             self.held.iter().map(|h| h.0).filter(|&w| !alive(pid_of(w))).collect();

@@ -35,15 +35,8 @@ pub enum SendError {
     WouldBlock,
     TooLong,
     Link,
-    /// A host ending in `.anyone` that is not a valid onion address.
+    /// A host ending in `.onion` that is not a valid onion address.
     BadOnion,
-    /// A short name, and no current signed names list yet; one is being
-    /// fetched.
-    NamesPending,
-    /// A short name the current list does not have.
-    NameUnknown,
-    /// A short name that now names another service than earlier this boot.
-    NameChanged,
 }
 
 pub(crate) fn send_relay(

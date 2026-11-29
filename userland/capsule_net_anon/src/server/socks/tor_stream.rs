@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Reading from and ending an Anyone stream a SOCKS caller holds.
+//! Reading from and ending a Tor stream a SOCKS caller holds.
 
 extern crate alloc;
 

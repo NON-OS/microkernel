@@ -23,13 +23,73 @@ use alloc::vec::Vec;
 use crate::path::Weights;
 
 use super::entry::Entry;
+use super::protocols::Required;
 use super::signature::Signature;
+
+/*
+ * dir-spec: consensus methods 37 and later carry a relay's families only as
+ * `family-ids`, the line path selection reads. Below 37 they are carried, in
+ * whole or part, by the obsolete `family` line, which this client does not
+ * read, so a path drawn from such a consensus could put one family on it
+ * twice. The network has been at method 38 since before this client joined
+ * it; a consensus below 37 is refused, not used without families.
+ */
+pub const MIN_METHOD: u64 = 37;
+
+/// Whether a signed consensus is one this client can use.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Speakable {
+    Yes,
+    /// Computed with a method below `MIN_METHOD`.
+    OldMethod,
+    /// Requires a subprotocol version not spoken here; the entry's index on
+    /// the `required-client-protocols` line.
+    Unmet(usize),
+    /// Its `required-client-protocols` line does not parse.
+    Malformed,
+}
+
+/// What a parsed consensus comes to, decided in this order and no other:
+/// its signatures, then its validity window, then whether this client can
+/// speak the network it describes. A document that fails an earlier check is
+/// never judged by a later one, so an unsigned document can never say this
+/// client is too old, and an expired one is stale, never outdated.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Admission {
+    /// Short of its signature quorum.
+    Unsigned,
+    /// Signed, but `now` is outside its window.
+    Expired,
+    /// Signed and current, but not a network this client can use.
+    Unspeakable(Speakable),
+    Admitted,
+}
+
+/// Admit `doc`, whose signatures did (`quorum`) or did not reach the quorum.
+pub fn admit(doc: &Consensus, quorum: bool, now: u64) -> Admission {
+    if !quorum {
+        return Admission::Unsigned;
+    }
+    if !doc.valid_at(now) {
+        return Admission::Expired;
+    }
+    match doc.speakable() {
+        Speakable::Yes => Admission::Admitted,
+        other => Admission::Unspeakable(other),
+    }
+}
 
 /// A microdescriptor flavour consensus.
 pub struct Consensus {
     pub valid_after: u64,
     pub fresh_until: u64,
     pub valid_until: u64,
+    /// The `consensus-method` the authorities computed it with; zero when the
+    /// line is missing.
+    pub method: u64,
+    /// Whether this client speaks everything `required-client-protocols`
+    /// names. A consensus without the line requires nothing.
+    pub required: Required,
     pub weights: Weights,
     pub entries: Vec<Entry>,
     pub signatures: Vec<Signature>,
@@ -54,6 +114,8 @@ impl Consensus {
             valid_after: 0,
             fresh_until: 0,
             valid_until: 0,
+            method: 0,
+            required: Required::Met,
             weights: Weights::default(),
             entries: Vec::new(),
             signatures: Vec::new(),
@@ -61,6 +123,20 @@ impl Consensus {
             srv_previous: None,
             signed,
             verified_signatures: 0,
+        }
+    }
+
+    /// Whether this client may use the network this document describes.
+    /// Asked only of a signed document: an unsigned one must not be able to
+    /// switch the network off for this client.
+    pub fn speakable(&self) -> Speakable {
+        if self.method < MIN_METHOD {
+            return Speakable::OldMethod;
+        }
+        match self.required {
+            Required::Met => Speakable::Yes,
+            Required::Unmet(entry) => Speakable::Unmet(entry),
+            Required::Malformed => Speakable::Malformed,
         }
     }
 

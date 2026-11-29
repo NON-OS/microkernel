@@ -18,11 +18,14 @@
 
 use crate::manager::Manager;
 use crate::protocol::{
-    E_BAD_OP, E_OK, OP_BUILD_CIRCUIT, OP_CIRCUIT_PATH, OP_CLIENT_AUTH, OP_CLOSE_CIRCUIT, OP_CLOSE_STREAM,
-    OP_HEALTHCHECK, OP_OPEN_STREAM, OP_RECV, OP_RESOLVE_NAME, OP_SEND, OP_STATUS, OP_SYNC_DIRECTORY,
+    E_BAD_OP, E_OK, OP_BUILD_CIRCUIT, OP_CIRCUIT_PATH, OP_CLIENT_AUTH, OP_CLOSE_CIRCUIT,
+    OP_CLOSE_STREAM, OP_HEALTHCHECK, OP_OPEN_STREAM, OP_OPEN_STREAM_TAGGED, OP_RECV, OP_SEND,
+    OP_STATUS, OP_SYNC_DIRECTORY,
 };
 
-use super::handlers::{circuit_path, client_auth, close_circuit, close_stream, open, recv, resolve, send, status};
+use super::handlers::{
+    circuit_path, client_auth, close_circuit, close_stream, open, open_tagged, recv, send, status,
+};
 use super::parse_req::Request;
 
 /// Answer one request, returning the errno and body length to reply with.
@@ -36,8 +39,9 @@ pub fn dispatch(
 ) -> (u16, u32) {
     match req.op {
         OP_HEALTHCHECK => (E_OK, 0),
-        OP_STATUS => (E_OK, status(state, tx)),
+        OP_STATUS => (E_OK, status(state, now, tx)),
         OP_OPEN_STREAM => open(state, sender, body, now, tx),
+        OP_OPEN_STREAM_TAGGED => open_tagged(state, sender, body, now, tx),
         OP_SEND => send(state, sender, body, tx),
         OP_RECV => recv(state, sender, body, tx),
         OP_CLOSE_STREAM => (close_stream(state, sender, body), 0),
@@ -51,7 +55,6 @@ pub fn dispatch(
         OP_SYNC_DIRECTORY | OP_BUILD_CIRCUIT => (E_OK, 0),
         OP_CIRCUIT_PATH => circuit_path(state, body, tx),
         OP_CLIENT_AUTH => (client_auth(state, sender, body), 0),
-        OP_RESOLVE_NAME => resolve(state, body, now, tx),
         _ => (E_BAD_OP, 0),
     }
 }

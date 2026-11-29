@@ -48,5 +48,5 @@ pub fn through(
 }
 
 pub(super) fn took(relay: &Relay) -> Taken {
-    Taken { identity: relay.rsa_identity, address: relay.address }
+    Taken::hop(relay)
 }

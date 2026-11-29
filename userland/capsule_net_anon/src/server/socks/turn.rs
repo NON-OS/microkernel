@@ -51,7 +51,7 @@ impl Front {
             /* Refused, not queued, and nobody else's conversation evicted:
              * the table is full, or this caller holds its whole share. */
             None if self.held.len() >= CALLERS_MAX || self.share(w) >= STREAMS_PER_CALLER => {
-                return encode(true, &method_reply(false));
+                return encode(true, &method_reply(None));
             }
             None => {
                 self.held.push((w, Conv::default()));

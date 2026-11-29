@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The Anyone network as what carries a SOCKS conversation.
+//! Tor as what carries a SOCKS conversation.
 
 extern crate alloc;
 
@@ -25,16 +25,17 @@ use crate::stream::StreamStage;
 
 use super::tunnel::{Far, Progress, Tunnel, Unsent};
 
-pub struct Anyone<'a> {
+pub struct Tor<'a> {
     pub state: &'a mut Manager,
     pub now: u64,
     /// The pid whose conversation is served, 0 when none is (a reap).
     pub caller: u32,
 }
 
-impl Tunnel for Anyone<'_> {
-    fn open(&mut self, host: &[u8], port: u16, install: bool) -> Result<u16, u8> {
-        super::anyone_open::open(self.state, self.now, host, port, install, self.caller)
+impl Tunnel for Tor<'_> {
+    fn open(&mut self, host: &[u8], port: u16, install: bool, tag: &[u8]) -> Result<u16, u8> {
+        let iso = crate::server::isolation_tag::key(self.caller, tag);
+        super::tor_open::open(self.state, self.now, host, port, install, iso)
     }
 
     fn far(&self, id: u16) -> Far {
@@ -55,7 +56,7 @@ impl Tunnel for Anyone<'_> {
     }
 
     fn take(&mut self, id: u16, max: usize) -> Vec<u8> {
-        super::anyone_stream::take(self.state, id, max)
+        super::tor_stream::take(self.state, id, max)
     }
 
     fn waiting(&self, id: u16) -> usize {
@@ -63,7 +64,7 @@ impl Tunnel for Anyone<'_> {
     }
 
     fn close(&mut self, id: u16) {
-        super::anyone_stream::close(self.state, id)
+        super::tor_stream::close(self.state, id)
     }
 
     fn progress(&self) -> Progress {
