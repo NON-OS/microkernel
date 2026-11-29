@@ -1,0 +1,35 @@
+# apple_proofs
+
+Host tests for the pure parts of the kernel's Apple silicon support, mounted by
+`#[path]` from `src/arch/aarch64/apple/`:
+
+- `fiq_sources.rs`: which of a core's own FIQ sources is raising a FIQ (the
+  fast IPI, the EL0 physical and virtual timers, the core and uncore
+  performance counters), and the register values that quiet a counter or mask
+  a timer. Each source is checked against values with every interrupt mode and
+  unrelated bits set and clear, so a decision that reads a field it should not
+  fails; a quieted source can no longer raise one, with its other fields kept.
+- `aic_layout.rs`: the AIC's interrupt counts from its capability registers,
+  refused when no layout could hold them; where each revision's tables sit,
+  each die's after the last; one mask bit per interrupt, shared with no other;
+  the kernel line of each interrupt, one to one and inside the shared range;
+  the event register's fields; and which fast IPI register a request goes
+  through, with only the CPU and cluster set.
+- `aic.rs`: the driver itself, against a model AIC whose offsets are worked
+  out by hand rather than taken from `aic_layout.rs`. An AIC is refused
+  unless its registers fit the windows it was given, and probing writes
+  nothing; reset masks every interrupt on every die and clears every software
+  trigger before it switches AIC2 and AIC3 on, keeping CONFIG's other bits,
+  and points each of AIC1's interrupts at the first CPU; a line masks and
+  unmasks only its own bit, and a line with no interrupt behind it writes
+  nothing; an event read leaves its interrupt masked, even when it is raised
+  again, until it is finished; an interrupt past the last line stays masked;
+  AIC1's own IPIs are acknowledged and masked.
+
+These pin the decisions and register writes against the register fields and offsets Linux's AIC
+driver and Apple PMU header give. They say nothing about the hardware itself:
+none of it has run on an Apple machine.
+
+Run with `RUST_TEST_THREADS=1 cargo test --release --config
+profile.release.overflow-checks=true` from this directory. `nix flake check`
+runs the same as `proofs-apple_proofs`, with clippy.
