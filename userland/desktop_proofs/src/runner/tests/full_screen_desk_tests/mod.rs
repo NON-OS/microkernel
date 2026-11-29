@@ -19,9 +19,19 @@
 //! app (they all go through maximize::toggle), at every display scale.
 
 mod ask;
+#[cfg(feature = "desktop-dock")]
 mod dock_back;
+#[cfg(feature = "desktop-dock")]
 mod dock_edge;
+#[cfg(feature = "desktop-dock")]
 mod dock_hides;
+#[cfg(feature = "desktop-dock")]
 mod dock_rig;
 mod green;
+#[cfg(not(feature = "desktop-dock"))]
+mod no_dock;
+#[cfg(not(feature = "desktop-dock"))]
+mod no_dock_press;
+#[cfg(not(feature = "desktop-dock"))]
+mod no_dock_rig;
 mod rig;

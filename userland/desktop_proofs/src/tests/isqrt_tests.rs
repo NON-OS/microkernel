@@ -28,7 +28,7 @@ fn newton(v: u64) -> u32 {
         return 0;
     }
     let mut x = v;
-    let mut y = (x + 1) / 2;
+    let mut y = x.div_ceil(2);
     while y < x {
         x = y;
         y = (x + v / x) / 2;

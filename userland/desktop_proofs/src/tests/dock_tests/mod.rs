@@ -20,12 +20,20 @@
 
 mod first_open;
 mod focus;
+#[cfg(feature = "desktop-dock")]
 mod focus_parts;
-mod part_frame;
+#[cfg(feature = "desktop-dock")]
+mod focus_repaint;
 mod forget;
+#[cfg(feature = "desktop-dock")]
 mod full_screen;
 mod linux_run;
 mod notices;
+#[cfg(feature = "desktop-dock")]
+mod part_frame;
+#[cfg(feature = "desktop-dock")]
+mod part_frame_owed;
+#[cfg(feature = "desktop-dock")]
 mod reveal;
 mod rig;
 mod run_window;

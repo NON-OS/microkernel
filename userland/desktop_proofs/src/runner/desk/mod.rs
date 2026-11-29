@@ -25,6 +25,7 @@ mod close;
 mod consistent;
 mod consts;
 mod deliver;
+#[cfg(feature = "desktop-dock")]
 mod dock;
 mod event;
 mod full_screen;
@@ -34,10 +35,12 @@ mod paint;
 mod place;
 mod press;
 mod resize;
+mod shell;
 mod shell_sync;
 mod types;
 mod wm;
 
+#[cfg(feature = "desktop-dock")]
 pub use consts::DOCK_WINDOW_ID;
 pub use event::event;
 pub use types::Desk;

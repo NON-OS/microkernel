@@ -32,6 +32,15 @@ mod shell_actions;
 mod shell_desk;
 mod shell_dock;
 mod shell_frames;
+#[cfg(test)]
+mod vfs_client;
+
+// Whether a fresh desktop listing differs from the one shown.
+#[cfg(test)]
+#[path = "../../capsule_desktop_shell/src/server/desktop/same.rs"]
+mod desktop_same;
+#[cfg(test)]
+mod desktop_same_tests;
 
 pub use from_wm::*;
 pub use pointer_path::*;
@@ -42,6 +51,23 @@ pub use shell_frames::*;
 
 #[cfg(test)]
 mod tests;
+// The launch list a Terminal was last answered, and its generation.
+#[path = "../../capsule_desktop_shell/src/state/ctx/launch_list.rs"]
+pub mod shell_launch_list;
+
+// Who may ask the shell for its launch list or a launch.
+#[path = "../../capsule_desktop_shell/src/server/handlers/launch_by_name/may_ask.rs"]
+pub mod shell_launch_sender;
+
+#[cfg(test)]
+mod launch_by_name_pins;
+#[cfg(test)]
+mod launch_by_name_tests;
+#[cfg(test)]
+mod launch_sender_tests;
+
+// The launch requests a Terminal makes of the shell, and who may make them.
+pub mod shell_launch;
 
 // Who the shell believes a key event or a window notice from: only the
 // process the registry names for the input router or the window manager.

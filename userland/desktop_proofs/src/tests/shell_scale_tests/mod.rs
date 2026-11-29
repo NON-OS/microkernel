@@ -20,5 +20,7 @@
 
 mod canvas;
 mod chrome_sizes;
+#[cfg(feature = "desktop-dock")]
+mod chrome_sizes_dock;
 mod latch;
 mod sizes;

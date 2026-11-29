@@ -30,6 +30,7 @@ pub mod taskbar;
 
 pub mod state {
     pub use crate::shell_apps as apps;
+    #[cfg(feature = "desktop-dock")]
     pub use crate::shell_apps::DOCK_APPS;
     pub use crate::taskbar::Uptime;
 }

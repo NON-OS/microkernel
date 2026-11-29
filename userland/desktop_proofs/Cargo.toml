@@ -21,3 +21,14 @@ nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 nonos_audio_proto = { path = "../audio_proto" }
 # The lock screen's passphrase rules, which the shell's prompt follows.
 nonos_lock = { path = "../nonos_lock" }
+# The launch requests a Terminal makes of the shell by an app's name.
+nonos_launch_proto = { path = "../launch_proto" }
+
+# The shell's dock and Launchpad (capsule_desktop_shell's `desktop-dock`). Off,
+# as the shell ships, the tests pin the layout with no dock; the lane with it
+# on runs the dock's own tests (feature-lanes below).
+[features]
+desktop-dock = []
+
+[package.metadata.nonos]
+feature-lanes = ["desktop-dock"]

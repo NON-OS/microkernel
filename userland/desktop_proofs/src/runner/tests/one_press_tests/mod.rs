@@ -20,6 +20,7 @@
 //! its own tabs were, until the release. After every step what the screen
 //! shows is a full frame's worth and is what a press there would hit.
 
+#[cfg(feature = "desktop-dock")]
 mod dock;
 mod random;
 mod rig;

@@ -16,14 +16,18 @@
 
 //! The shell following the window manager's word.
 
+#[cfg(feature = "desktop-dock")]
 use super::consts::DOCK_WINDOW_ID;
 use super::types::Desk;
+#[cfg(feature = "desktop-dock")]
 use crate::geometry::Rect;
+#[cfg(feature = "desktop-dock")]
 use crate::window::{Kind, Visibility, Window};
 
 impl Desk {
     /// server/dock_sync.rs: repaint and commit the dock's area, and open or
     /// close its window, as the rule asks.
+    #[cfg(feature = "desktop-dock")]
     pub fn shell_sync(&mut self) {
         let work = crate::taskbar::dock_work(&self.taskbar);
         if work.paint {
@@ -57,6 +61,13 @@ impl Desk {
             }
             None => {}
         }
+        self.frame();
+    }
+
+    /// With no dock the shell has nothing to sync after the window manager's
+    /// word (server/runner/run.rs runs no dock sync): the frame alone.
+    #[cfg(not(feature = "desktop-dock"))]
+    pub fn shell_sync(&mut self) {
         self.frame();
     }
 }

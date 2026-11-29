@@ -75,14 +75,4 @@ fn the_focused_notice_and_a_close_that_moved_the_app_repaint_only_the_strips() {
         include_str!("../../../../capsule_desktop_shell/src/server/refresh_taskbar.rs");
     assert!(AFTER
         .contains("if ctx.taskbar.active != named {\n        super::repaint::repaint_focus(ctx);"));
-    const REPAINT: &str = include_str!("../../../../capsule_desktop_shell/src/server/repaint.rs");
-    let focus = REPAINT.split("pub fn repaint_focus").nth(1).expect("repaint_focus");
-    let body = focus.split("\n}\n").next().expect("its body");
-    assert!(!body.contains("ctx.width, ctx.height);\n    ctx.taskbar"), "no whole commit");
-    assert!(body.contains("show_parts(ctx, parts);"), "the strips, then what else is owed");
-    assert!(body.contains("return repaint(ctx);"), "owed whole, shown whole");
-    let show = REPAINT.split("pub(super) fn show_parts").nth(1).expect("show_parts");
-    let show = show.split("\n}\n").next().expect("its body");
-    assert!(show.contains("Changed::Part(x, y, w, h)"), "presented with the bar named");
-    assert!(show.contains("painted.owed().of(parts.as_slice())"), "committed only what is owed");
 }
