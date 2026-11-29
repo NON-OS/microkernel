@@ -406,28 +406,6 @@ mod audio_stream_tests;
 #[cfg(test)]
 mod audio_time_tests;
 
-/// Snake: the day's run the home card names and a click sets up, what a click
-/// on a rules switch changes, and what the Ranks screen says became of the
-/// ranks on disk. Mounted as one module so the files' `super::` paths resolve.
-#[path = "."]
-pub mod snake_state {
-    #[path = "../../capsule_snake/src/snake/state/daily.rs"]
-    pub mod daily;
-    #[path = "../../capsule_snake/src/snake/state/difficulty.rs"]
-    pub mod difficulty;
-    #[path = "../../capsule_snake/src/snake/state/kept.rs"]
-    pub mod kept;
-    #[path = "../../capsule_snake/src/snake/state/mode.rs"]
-    pub mod mode;
-    #[path = "../../capsule_snake/src/snake/state/mode_text.rs"]
-    pub mod mode_text;
-    #[path = "../../capsule_snake/src/snake/state/options.rs"]
-    pub mod options;
-}
-
-#[cfg(test)]
-mod snake_tests;
-
 /// About: the Overview badge read from how the kernel admitted the window,
 /// the capability count from the word the kernel holds for it, and the
 /// Display screen's present path. Mounted as About's `data` so the files'
