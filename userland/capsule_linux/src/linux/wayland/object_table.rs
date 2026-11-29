@@ -21,6 +21,7 @@
 
 use alloc::vec::Vec;
 
+use super::super::clip::offer::SERVER_START;
 use super::{Object, MAX_OBJECTS};
 
 pub struct Objects {
@@ -55,10 +56,28 @@ impl Objects {
     /// asked for it makes nothing. An id is free again only after its
     /// delete_id (forget.rs), so a live one given again is the client's error.
     pub fn put(&mut self, id: u32, what: Object) -> bool {
-        self.bound(id, what, self.on)
+        self.clients(id) && self.bound(id, what, self.on)
     }
 
-    /// Record `id` as a global bound at `version`; false as for put.
+    /// Record the id a client gave to wl_registry.bind; false as for put.
+    pub fn bound_by_client(&mut self, id: u32, what: Object, version: u32) -> bool {
+        self.clients(id) && self.bound(id, what, version)
+    }
+
+    /// Whether `id` is one a client may give as a new id: never null and
+    /// never in the server's range, where the ids of offers and of pools
+    /// kept for their buffers (shm.rs) live. libwayland ends a client that
+    /// gives one, and so does serve.rs, through `clash`.
+    fn clients(&mut self, id: u32) -> bool {
+        if id == 0 || id >= SERVER_START {
+            self.clash = self.clash.or(Some(id));
+            return false;
+        }
+        true
+    }
+
+    /// Record `id` as `what` at `version`; false as for put. The server's
+    /// own ids come here directly; a client's go through `clients` first.
     pub fn bound(&mut self, id: u32, what: Object, version: u32) -> bool {
         let full = self.slots.len() >= MAX_OBJECTS;
         if self.failed {
