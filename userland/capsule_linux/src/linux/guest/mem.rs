@@ -41,6 +41,14 @@ pub fn page_len(len: u64) -> Option<u64> {
     len.checked_add(PAGE - 1).map(|l| l & !(PAGE - 1))
 }
 
+/// The guest address `done` bytes into a copy starting at `addr`, or None
+/// when that passes the top of the address space. A copy is split into
+/// MAX_SPAN calls; an address that wrapped would land low in the guest,
+/// at memory the copy was never asked to reach.
+pub fn at_offset(addr: u64, done: usize) -> Option<u64> {
+    addr.checked_add(u64::try_from(done).ok()?)
+}
+
 pub fn page_down(addr: u64) -> u64 {
     addr & !(PAGE - 1)
 }
