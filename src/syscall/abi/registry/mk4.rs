@@ -33,6 +33,7 @@ pub(super) const ENTRIES: &[AbiEntry] = &[
     e(b"MUOS", SyscallNumber::MkUserObjSize, "MkUserObjSize"),
     e(b"MUOD", SyscallNumber::MkUserObjDrop, "MkUserObjDrop"),
     e(b"MCVF", SyscallNumber::MkCapsuleVerify, "MkCapsuleVerify"),
+    e(b"MSPN", SyscallNumber::MkProcSpawn, "MkProcSpawn"),
     e(b"MTBL", SyscallNumber::MkAcpiTable, "MkAcpiTable"),
     e(b"MRGN", SyscallNumber::MkAcpiRegion, "MkAcpiRegion"),
     e(b"MRIO", SyscallNumber::MkAcpiPort, "MkAcpiPort"),
