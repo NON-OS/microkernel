@@ -37,22 +37,22 @@ static JARS: Mutex<Jars> = Mutex::new(Jars::new());
 
 /* The network the page on screen was loaded over, which its scripts'
  * document.cookie reads. A request reads the jar of the way its own bytes
- * take (`Fetch::net`), which is not always the page's: an .anyone image on
- * a page over Nym rides Anyone. Nym until told. */
+ * take (`Fetch::net`), which is not always the page's: a .onion image on
+ * a page over Nym rides net.anon. Nym until told. */
 static PAGE: AtomicU8 = AtomicU8::new(1);
 
 fn to_u8(n: Network) -> u8 {
     match n {
         Network::Direct => 0,
         Network::Nym => 1,
-        Network::Anyone => 2,
+        Network::Tor => 2,
     }
 }
 
 fn from_u8(v: u8) -> Network {
     match v {
         0 => Network::Direct,
-        2 => Network::Anyone,
+        2 => Network::Tor,
         _ => Network::Nym,
     }
 }
