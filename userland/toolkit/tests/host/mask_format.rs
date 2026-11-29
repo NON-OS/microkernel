@@ -1,6 +1,6 @@
 const NAMES: &[&str] = &[
     "about", "audio_player", "browser", "calc", "clock", "editor", "files",
-    "fs_file", "fs_folder", "image_viewer", "processes", "settings", "snake",
+    "fs_file", "fs_folder", "image_viewer", "processes", "settings",
     "terminal", "video_player", "wallet",
 ];
 

@@ -26,7 +26,6 @@ pub enum LauncherIcon {
     ProcessManager,
     About,
     Calculator,
-    Snake,
     Store,
     Wallet,
     Browser,
@@ -45,23 +44,6 @@ pub struct LauncherApp {
     /// Whether the app has a tile on the dock. An app that only opens a file
     /// handed to it (the image viewer) is launched by opening one, and is
     /// still listed in the Launchpad.
+    #[cfg(feature = "desktop-dock")]
     pub dock: bool,
-}
-
-/// An app with a dock tile.
-pub(super) const fn tile(
-    icon: LauncherIcon,
-    label: &'static [u8],
-    service: &'static [u8],
-) -> LauncherApp {
-    LauncherApp { icon, label, service, dock: true }
-}
-
-/// An app opened with a file handed to it, listed in the Launchpad only.
-pub(super) const fn opened_with(
-    icon: LauncherIcon,
-    label: &'static [u8],
-    service: &'static [u8],
-) -> LauncherApp {
-    LauncherApp { icon, label, service, dock: false }
 }

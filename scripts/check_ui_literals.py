@@ -40,7 +40,6 @@ SCOPES = [
     "userland/capsule_app_store/src",
     "userland/capsule_process_manager/src",
     "userland/capsule_about/src",
-    "userland/capsule_snake/src",
     "userland/capsule_hello/src",
     "userland/capsule_qrgen/src",
     "userland/capsule_mdview/src",

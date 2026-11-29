@@ -201,7 +201,7 @@ When the window closes, an app started at boot goes back to waiting. An instance
 
 ## 4. The proof crate
 
-No check requires a proof crate for an app; `check_driver_proofs.py` covers [driver capsules](../overview/glossary-dma-pool.md#driver-capsule) only (`scripts/check_driver_proofs.py:36-48`, `unproved`). The apps that have tests keep their decisions in small files with no drawing or IPC in them, and host tests mount those files unchanged with `#[path]`. Apps without a crate of their own share `userland/apps_proofs`, which mounts, for example, Snake's state files (`userland/apps_proofs/src/lib.rs:409-429`, `snake_state`). It depends on `nonos_app_skeleton` without default features, so the skeleton's types build on the host (`userland/apps_proofs/Cargo.toml:21`, `nonos_app_skeleton`).
+No check requires a proof crate for an app; `check_driver_proofs.py` covers [driver capsules](../overview/glossary-dma-pool.md#driver-capsule) only (`scripts/check_driver_proofs.py:36-48`, `unproved`). The apps that have tests keep their decisions in small files with no drawing or IPC in them, and host tests mount those files unchanged with `#[path]`. Apps without a crate of their own share `userland/apps_proofs`, which mounts, for example, Calculator's files (`userland/apps_proofs/src/lib.rs:31-81`, `calc`). It depends on `nonos_app_skeleton` without default features, so the skeleton's types build on the host (`userland/apps_proofs/Cargo.toml:21`, `nonos_app_skeleton`).
 
 hello has no tests in this release. Its `on_event` is such a file, and a test of it in `apps_proofs` would look like this. It is not in the tree and was not compiled for this release:
 

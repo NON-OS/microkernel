@@ -6,17 +6,6 @@ Part of [Glossary](glossary.md).
 
 <a id="amnesic"></a>A boot that keeps nothing on a disk. Every boot is amnesic until first-boot setup records the choice to install in the policy store's `Persistent` field, labelled `Keep data across reboots`; until then the file store refuses every request to keep a file, and an image built with `install = false` has no setup, so it never keeps anything. Explained in [Design principles](design-principles-amnesic-by-default.md#amnesic-by-default). Code: `userland/capsule_vfs/src/server/handlers/persist_gate.rs`.
 
-## Anyone network
-
-The Anyone onion network, route value `ANYONE`, reached through `net.anon`,
-whose circuits always have three relays. Qwen model downloads and Linux package
-installs take it whatever the default network is, with two exceptions: `qwen get
---direct`, or `d` in the Marketplace, sends one model download directly, and a
-package mirror at a private address is dialled directly. Explained in [Privacy
-networks](../using/privacy-network.md). Code:
-`userland/nonos_route_link/src/chosen.rs`,
-`userland/capsule_net_anon/src/protocol/limits.rs`,
-`userland/capsule_model_fetch/src/get/offer.rs`.
 
 ## App skeleton
 
@@ -70,7 +59,7 @@ proofs](../contributing/tests-and-proofs-static-checks.md#static-checks). Code:
 
 ## Boot profile
 
-<a id="boot-mode"></a>The posture chosen in the boot menu at each boot, also called the boot mode: Standard, Hardened, Safe Mode, Air-Gapped or Recovery. The loader passes it in handoff flag bits 12 to 15 and the kernel reads it as `BootProfile`, Standard when there is no handoff. Only Standard and Hardened let a network driver or service start. The other three take Network from every capsule; Safe Mode also starts no audio and neither Snake nor the Hello demo, and Recovery skips setup. It is not the build profile: it can narrow what the image was built to do, never widen it. Explained in [Boot modes](../install/boot-modes.md). Code: `src/boot/handoff/api/profile.rs`, `src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs`.
+<a id="boot-mode"></a>The posture chosen in the boot menu at each boot, also called the boot mode: Standard, Hardened, Safe Mode, Air-Gapped or Recovery. The loader passes it in handoff flag bits 12 to 15 and the kernel reads it as `BootProfile`, Standard when there is no handoff. Only Standard and Hardened let a network driver or service start. The other three take Network from every capsule; Safe Mode also starts no audio and no Hello demo, and Recovery skips setup. It is not the build profile: it can narrow what the image was built to do, never widen it. Explained in [Boot modes](../install/boot-modes.md). Code: `src/boot/handoff/api/profile.rs`, `src/kernel_core/process_spawn/capsule_spawn/runner/profile_refuse.rs`.
 
 ## Boot stop
 

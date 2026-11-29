@@ -49,7 +49,6 @@ fn nothing_stronger_than_a_viewer_is_started_this_way() {
         "app.about",
         "app.file_manager",
         "app.calculator",
-        "app.snake",
         "",
     ] {
         assert!(!opens_files(s.as_bytes()), "{s}");

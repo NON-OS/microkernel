@@ -40,8 +40,6 @@ pub mod capsule_prove;
 pub mod capsule_ripgrep;
 #[path = "capsule_simplex_ui/mod.rs"]
 pub mod capsule_simplex_ui;
-#[path = "capsule_snake/mod.rs"]
-pub mod capsule_snake;
 #[path = "capsule_terminal/mod.rs"]
 pub mod capsule_terminal;
 #[path = "capsule_text_editor/mod.rs"]
