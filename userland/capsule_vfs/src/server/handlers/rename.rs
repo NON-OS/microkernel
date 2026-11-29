@@ -17,7 +17,7 @@
 use alloc::vec::Vec;
 use core::str;
 
-use super::path::{is_read_only, normalize};
+use super::path::{encloses_read_only, is_read_only, normalize};
 use super::util::{map_store_err, split_caller};
 use crate::protocol::{encode_response, Request, EACCES, EBUSY, EINVAL, MAX_PATH_BYTES, OP_RENAME};
 use crate::store::Store;
@@ -53,13 +53,18 @@ pub fn rename(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let Some(new) = normalize(new) else {
         return encode_response(OP_RENAME, req.flags, req.request_id, EINVAL, &[]);
     };
-    if is_read_only(&old) || is_read_only(&new) {
+    if is_read_only(&old) || is_read_only(&new) || encloses_read_only(&old) {
         return encode_response(OP_RENAME, req.flags, req.request_id, EACCES, &[]);
     }
     if store.held_by_another(&old, pid) || store.held_by_another(&new, pid) {
         return encode_response(OP_RENAME, req.flags, req.request_id, EBUSY, &[]);
     }
-    match store.rename(&old, &new) {
+    // A byte after the new name asks for POSIX's replace: 1 moves a file onto
+    // an existing file in one step. Without it, as callers before it send, an
+    // existing destination is refused.
+    let replace = after.get(1 + nl) == Some(&1);
+    let renamed = if replace { store.rename_replacing(&old, &new) } else { store.rename(&old, &new) };
+    match renamed {
         Ok(()) => encode_response(OP_RENAME, req.flags, req.request_id, 0, &[]),
         Err(e) => encode_response(OP_RENAME, req.flags, req.request_id, map_store_err(e), &[]),
     }
