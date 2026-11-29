@@ -26,6 +26,8 @@ mod accumulator;
 mod aggregate;
 mod aggregate_build;
 mod aggregate_verify;
+#[cfg(test)]
+mod aggregate_depth_tests;
 mod attest;
 mod attest_build;
 mod attest_trailer;
