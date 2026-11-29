@@ -23,12 +23,12 @@ use crate::browser::fetch::open::NO_STREAM;
 use crate::browser::fetch::proxy_fault::{
     NOT_READY, PROXY_ENDED, PROXY_FULL, PROXY_GARBLED, PROXY_GONE, PROXY_LOST,
 };
-use crate::browser::fetch::words::{sentence, words};
+use crate::browser::fetch::words::words;
 use crate::browser::net::mixnet::{Network, Way};
-use nonos_route_link::{Proxy, ANYONE_NEEDED};
+use nonos_route_link::{Proxy, ONION_NEEDED};
 
 const NYM: Way = Way::Proxy { net: Network::Nym, port: 41, proxy: Proxy::Nym };
-const ANYONE: Way = Way::Proxy { net: Network::Anyone, port: 42, proxy: Proxy::Anyone };
+const TOR: Way = Way::Proxy { net: Network::Tor, port: 42, proxy: Proxy::Tor };
 
 /// Every code the fetch machine stops with, by name.
 const CODES: [&str; 33] = [
@@ -64,7 +64,7 @@ const CODES: [&str; 33] = [
     PROXY_FULL,
     NO_STREAM,
     "the page could not be fetched",
-    ANYONE_NEEDED,
+    ONION_NEEDED,
 ];
 
 /// What every line the reader is shown must be.
@@ -73,13 +73,16 @@ fn plain(code: &str, said: &str) {
     assert!(said.len() > code.len() + 10 || said.len() > 40, "{code}: {said}");
     assert!(said.ends_with('.') || said.ends_with(": proxy off"), "{code}: no full stop: {said}");
     let first = said.chars().next().unwrap_or(' ');
-    assert!(first.is_uppercase() || said.starts_with("example.org") || said.starts_with("net."), "{code}: {said}");
+    assert!(
+        first.is_uppercase() || said.starts_with("example.org") || said.starts_with("net."),
+        "{code}: {said}"
+    );
     assert!(!said.contains('\u{2014}'), "{code}: no dashes");
 }
 
 #[test]
 fn every_code_is_said_as_a_sentence_on_every_way() {
-    for way in [Way::Direct, NYM, ANYONE] {
+    for way in [Way::Direct, NYM, TOR] {
         for code in CODES {
             plain(code, &words(code, way, "example.org"));
         }
@@ -88,7 +91,7 @@ fn every_code_is_said_as_a_sentence_on_every_way() {
 
 #[test]
 fn a_network_s_refusals_and_absences_are_sentences() {
-    for net in [Network::Nym, Network::Anyone] {
+    for net in [Network::Nym, Network::Tor] {
         for rep in 1..=6 {
             let said = net.refused(rep);
             plain("socks connect rejected", &words(said, NYM, "example.org"));
@@ -98,37 +101,5 @@ fn a_network_s_refusals_and_absences_are_sentences() {
     plain("absent", Network::Direct.absent());
 }
 
-#[test]
-fn a_close_names_whoever_closed() {
-    let exit = words(EXIT_CLOSED, ANYONE, "example.org");
-    assert!(exit.starts_with("The exit closed") && exit.contains("Anyone network"), "{exit}");
-    let nym = words(EXIT_CLOSED, NYM, "example.org");
-    assert!(nym.contains("could not resolve or reach"), "a Nym exit's failed lookup arrives as a close: {nym}");
-    let restarted = words(PROXY_LOST, ANYONE, "example.org");
-    assert!(restarted.starts_with("net.anon was restarted"), "{restarted}");
-    let gone = words(PROXY_GONE, NYM, "example.org");
-    assert!(gone.starts_with("net.socks5 is no longer running"), "{gone}");
-    assert!(!words(PROXY_LOST, NYM, "example.org").contains("exit"), "the exit is not blamed");
-}
-
-#[test]
-fn a_timeout_says_how_long_was_waited_on_the_way_taken() {
-    let direct = words("timed out", Way::Direct, "example.org");
-    assert!(direct.contains("12 seconds"), "{direct}");
-    let nym = words("timed out", NYM, "example.org");
-    assert!(nym.contains("Nym mixnet") && nym.contains("3 minutes"), "{nym}");
-    let anyone = words("timed out", ANYONE, "example.org");
-    assert!(anyone.contains("Anyone network") && anyone.contains("30 seconds"), "{anyone}");
-    let waited = words(NOT_READY, ANYONE, "example.org");
-    assert!(waited.contains("did not finish connecting in 3 minutes"), "{waited}");
-}
-
-#[test]
-fn a_sentence_already_written_is_kept_with_a_capital_and_a_stop() {
-    assert_eq!(
-        sentence(ANYONE_NEEDED),
-        "An .anyone address is reached only inside the Anyone network, which is not running."
-    );
-    assert_eq!(sentence("Done."), "Done.");
-    assert_eq!(sentence(""), ".");
-}
+#[path = "words_said_tests.rs"]
+mod said_tests;
