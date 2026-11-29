@@ -8,7 +8,7 @@ use std::io;
 use std::net::{self, SocketAddr};
 use std::os::fd::{AsRawFd, FromRawFd};
 
-use super::net::{endpoint, read_u32, sk, sk_timed, BODY};
+use super::net::{endpoint, read_u32, sk, sk_code, BODY};
 
 const OP_SOCKET: u16 = 2;
 const OP_BIND: u16 = 3;
@@ -85,8 +85,13 @@ pub(crate) fn set_reuseaddr(_socket: &net::TcpListener, _reuseaddr: bool) -> io:
 
 pub(crate) fn accept(listener: &net::TcpListener) -> io::Result<(net::TcpStream, SocketAddr)> {
     let handle = handle_of(listener.as_raw_fd())?;
-    let rx = sk_timed(OP_ACCEPT, &handle.to_le_bytes(), 8, BLOCKING_TIMEOUT_MS)
-        .ok_or_else(|| other("net.sockets OP_ACCEPT failed"))?;
+    // No connection waiting is answered at once with status 6 (17 once the
+    // service names it): a nonblocking accept, as mio's always is.
+    let rx = match sk_code(OP_ACCEPT, &handle.to_le_bytes(), 8, BLOCKING_TIMEOUT_MS) {
+        Ok(rx) => rx,
+        Err(Some(6 | 17)) => return Err(io::ErrorKind::WouldBlock.into()),
+        Err(_) => return Err(other("net.sockets OP_ACCEPT failed")),
+    };
     let child = read_u32(&rx, BODY);
     let fd = std::os::fd::nonos_register_socket(child)?;
     // SAFETY: `fd` was just installed for `child` and is owned by no other

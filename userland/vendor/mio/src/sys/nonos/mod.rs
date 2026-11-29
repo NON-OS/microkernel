@@ -7,6 +7,7 @@
 // through the PAL. See MIO-NONOS-DESIGN.md.
 
 mod net;
+mod ready;
 mod selector;
 mod syscall;
 
