@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The page that offers Anyone, and the switch its link makes.
+//! The page that offers Tor, and the switch its link makes.
 
 use alloc::string::String;
 
@@ -30,9 +30,9 @@ use crate::browser::state::State;
  * as an ordinary link. It takes no history entry, as no failure page does,
  * and stays under the address that failed.
  */
-/// Show `said` with a link that switches to Anyone and loads the page that
+/// Show `said` with a link that switches to Tor and loads the page that
 /// failed again.
-pub fn offer_anyone(state: &mut State, said: &str) {
+pub fn offer_tor(state: &mut State, said: &str) {
     let target = state.ui.last_target.clone();
     let html = offer_html(said);
     let mut raw = alloc::format!(
@@ -43,21 +43,21 @@ pub fn offer_anyone(state: &mut State, said: &str) {
     raw.extend_from_slice(html.as_bytes());
     let Some(resp) = http::response::parse(&raw) else { return };
     super::super::commit_doc::commit_doc(state, &resp, raw.len());
-    state.anyone_retry = Some(target);
+    state.tor_retry = Some(target);
     state.status = String::from(said);
 }
 
-/// The offer's link, clicked: choose Anyone, as the settings panel does,
+/// The offer's link, clicked: choose Tor, as the settings panel does,
 /// and load the page that failed again. False for any other link, and for
 /// this one on any page but the offer: a page cannot switch the network.
-pub fn switch_to_anyone(state: &mut State, href: &str) -> bool {
+pub fn switch_to_tor(state: &mut State, href: &str) -> bool {
     if href.trim() != SWITCH {
         return false;
     }
-    let Some(failed) = state.anyone_retry.take() else { return false };
-    choose(Network::Anyone);
+    let Some(failed) = state.tor_retry.take() else { return false };
+    choose(Network::Tor);
     state.pending_nav = Some(failed);
-    state.tell(String::from("Anyone network from now on; loading the page again."));
+    state.tell(String::from("Tor from now on; loading the page again."));
     state.mark(Change::Full);
     true
 }
