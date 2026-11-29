@@ -36,6 +36,7 @@ pub fn run_init() -> ! {
     spawn_plan::spawn_apps();
     run_shield();
     run_shield_vectors();
+    run_recon_probe();
     run_tokio_smoke();
     // Last, so every service it attacks is already up and owns its name.
     #[cfg(feature = "nonos-capsule-attack")]
@@ -97,6 +98,20 @@ fn run_shield_vectors() {
 
 #[cfg(not(feature = "nonos-capsule-shield-vectors"))]
 fn run_shield_vectors() {}
+
+/* A test image's lab run of the recon probe, after vfs and the network are
+ * up: it reads the seeded scope through vfs and probes the lab server over
+ * net.sockets. A standard image runs it only from the terminal. */
+#[cfg(feature = "nonos-recon-probe-lab")]
+fn run_recon_probe() {
+    match crate::userspace::capsule_recon_probe::run_lab() {
+        Ok(()) => boot_log::ok("RECON-PROBE", "lab run spawned"),
+        Err(_) => boot_log::error("RECON-PROBE lab run spawn failed"),
+    }
+}
+
+#[cfg(not(feature = "nonos-recon-probe-lab"))]
+fn run_recon_probe() {}
 
 #[cfg(feature = "nonos-capsule-ripgrep")]
 fn run_ripgrep() {
