@@ -17,7 +17,6 @@
 //! The pointer moving: an icon drag following it, a menu-bar drop-down or
 //! the right-click menu tracking it, and otherwise the dock's reveal.
 
-use super::hover::hover_reveal;
 use crate::render::layout::Rect;
 use crate::render::{desktop_icons, desktop_menu, menubar_menu};
 use crate::server::handlers::menubar_click;
@@ -78,7 +77,7 @@ pub(super) fn motion(ctx: &mut Context, x: i32, y: i32) -> bool {
         }
         return true;
     }
-    hover_reveal(ctx, y as u32);
+    crate::server::dock_hooks::hover(ctx, y as u32);
     true
 }
 
