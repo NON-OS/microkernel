@@ -70,3 +70,20 @@ fn random_arguments_never_panic_and_accepted_spans_stay_inside() {
         }
     }
 }
+
+/// A copy split into MAX_SPAN calls never names an address that wrapped
+/// past the top of the address space: it stops there instead (ledger H-14).
+#[test]
+fn a_copy_never_reaches_an_address_that_wrapped() {
+    use crate::linux::guest::{at_offset, MAX_SPAN};
+    assert_eq!(at_offset(0x4000_0000, 0), Some(0x4000_0000));
+    assert_eq!(at_offset(0x4000_0000, MAX_SPAN as usize), Some(0x4010_0000));
+    assert_eq!(at_offset(u64::MAX - 10, 10), Some(u64::MAX));
+    assert_eq!(at_offset(u64::MAX - 10, 11), None, "one past the top");
+    assert_eq!(at_offset(u64::MAX, MAX_SPAN as usize), None, "a second span from the top");
+    let copy = include_str!("../../../../../capsule_linux/src/linux/guest/mem_copy.rs");
+    assert!(!copy.contains("addr + done"), "no unchecked step left in the copy loops");
+    assert_eq!(copy.matches("at_offset(addr, done)").count(), 2, "read and write both step through it");
+    let like = include_str!("../../../../../capsule_linux/src/linux/guest/mem_like.rs");
+    assert!(!like.contains("from + done") && !like.contains("to + done"));
+}
