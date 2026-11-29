@@ -21,6 +21,11 @@ mod one;
 mod read;
 mod resolve;
 
+/// The longest an entry header can be: the type and size byte, nine more
+/// size bytes, and a base named by 20-byte id. A longer size field is
+/// refused by the varint reader.
+pub(super) const HEADER_MAX: usize = 32;
+
 pub use object::PackObject;
 pub use one::read_at;
 pub use read::read_pack;
