@@ -61,6 +61,8 @@ pub mod frame_cost;
 pub mod geometry_crop;
 #[path = "../../capsule_linux/src/linux/unix/ready_rule.rs"]
 pub mod display_ready;
+#[path = "../../capsule_linux/src/linux/unix/pump_due.rs"]
+pub mod display_pump_due;
 #[path = "../../capsule_linux/src/linux/unix/give_rule.rs"]
 pub mod display_give;
 #[path = "../../capsule_linux/src/linux/unix/path_rule.rs"]
@@ -216,3 +218,7 @@ pub mod seed_rule;
 pub mod gtk_shipped;
 #[cfg(test)]
 mod gtk_shipped_tests;
+#[path = "../../capsule_linux/src/linux/gtk_prep/needs.rs"]
+pub mod gtk_needs;
+#[cfg(test)]
+mod gtk_needs_tests;
