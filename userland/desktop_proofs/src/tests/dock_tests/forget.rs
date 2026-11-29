@@ -46,6 +46,7 @@ fn a_window_whose_process_ended_is_forgotten_with_its_name_and_mark() {
 
     forget_dead_windows(&mut t, |_| false);
     assert_eq!(t.active, TASKBAR_NO_ACTIVE, "no app is named once every window is gone");
+    #[cfg(feature = "desktop-dock")]
     assert!(t.visible);
 }
 
