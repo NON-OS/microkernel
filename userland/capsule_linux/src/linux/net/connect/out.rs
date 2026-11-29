@@ -18,7 +18,7 @@
 //! network the person chose, never the open network, and the guest holds no
 //! capability that could name a socket: there is no second route to disable
 //! and no firewall rule to remove. routed/ opens and carries it: through
-//! net.anon on the Anyone network, through net.socks5 on the Nym mixnet.
+//! net.anon on Tor, through net.socks5 on the Nym mixnet.
 //!
 //! An address this capsule invented for a name goes as the name, and any
 //! other as its dotted quad: the far end's exit resolves a name, so nothing
