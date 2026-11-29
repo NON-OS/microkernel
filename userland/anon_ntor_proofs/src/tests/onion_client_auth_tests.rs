@@ -15,20 +15,23 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Join.
 //! Client authorization, held to vectors/client_auth_vector.expect, written
-//! by vectors/client_auth_vector.py from the fork's cookie derivation.
+//! by vectors/client_auth_vector.py from Tor's cookie derivation (hs_descriptor.c).
 
 use alloc::collections::BTreeMap;
 use alloc::string::String;
-use alloc::vec::Vec;
 
 use crate::hex;
-use crate::onion::client_auth::{auth_layer, cookie, parse_key};
+use crate::onion::client_auth::{auth_layer, cookie};
 
 const EXPECT: &str = include_str!("../../vectors/client_auth_vector.expect");
-const ADDR: &str = "25njqamcweflpvkl73j4szahhihoc4xt3ktcgjnpaingr5yhkenctcid";
+const ADDR: &str = "25njqamcweflpvkl73j4szahhihoc4xt3ktcgjnpaingr5yhkenl5sid";
 
 fn vector() -> BTreeMap<String, String> {
-    EXPECT.lines().filter_map(|l| l.split_once(' ')).map(|(k, v)| (k.into(), v.trim().into())).collect()
+    EXPECT
+        .lines()
+        .filter_map(|l| l.split_once(' '))
+        .map(|(k, v)| (k.into(), v.trim().into()))
+        .collect()
 }
 
 fn middle(v: &BTreeMap<String, String>, ours_at: usize) -> String {
@@ -75,32 +78,5 @@ fn another_clients_seed_or_subcredential_finds_nothing() {
     assert!(auth_layer(b"desc-auth-type ed25519\n").is_none());
 }
 
-#[test]
-fn a_key_line_parses_in_the_forks_format() {
-    let v = vector();
-    let line = alloc::format!("{ADDR}:descriptor:x25519:{}", v["secret_b32"]);
-    let key = parse_key(line.as_bytes()).expect("parses");
-    assert_eq!(key.secret(), &[0x61; 32]);
-    assert_eq!(key.identity.to_vec(), hex("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"));
-    let suffixed = alloc::format!("{ADDR}.anyone:descriptor:x25519:{}\n", v["secret_b32"].to_uppercase());
-    assert!(parse_key(suffixed.as_bytes()).is_some(), "with the suffix, upper case and a newline");
-}
-
-#[test]
-fn key_lines_that_are_refused() {
-    let v = vector();
-    let s = &v["secret_b32"];
-    let bad: Vec<String> = alloc::vec![
-        alloc::format!("{ADDR}:descriptor:ed25519:{s}"),
-        alloc::format!("{ADDR}:intro:x25519:{s}"),
-        alloc::format!("{ADDR}:descriptor:x25519:{}", &s[1..]),
-        alloc::format!("{ADDR}:descriptor:x25519:{}b", &s[..51]),
-        alloc::format!("{ADDR}:descriptor:x25519:{}", "a".repeat(52)),
-        alloc::format!("{}:descriptor:x25519:{s}", &ADDR[1..]),
-        alloc::format!("{ADDR}:descriptor:x25519"),
-        alloc::format!("{ADDR}:descriptor:x25519:{s}:extra"),
-    ];
-    for line in bad {
-        assert!(parse_key(line.as_bytes()).is_none(), "{line}");
-    }
-}
+#[path = "onion_client_auth_key_tests.rs"]
+mod onion_client_auth_key_tests;
