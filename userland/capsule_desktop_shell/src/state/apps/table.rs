@@ -17,9 +17,10 @@
 //! The apps the desktop launches, dock apps first, and how many have a
 //! dock tile.
 
-use super::kinds::{opened_with, tile, LauncherApp, LauncherIcon};
+use super::kinds::{LauncherApp, LauncherIcon};
+use super::make::{opened_with, tile};
 
-pub const LAUNCHER_APPS: [LauncherApp; 17] = [
+pub const LAUNCHER_APPS: [LauncherApp; 16] = [
     tile(LauncherIcon::Terminal, b"Terminal", b"app.terminal"),
     tile(LauncherIcon::FileManager, b"Files", b"app.file_manager"),
     tile(LauncherIcon::TextEditor, b"Editor", b"app.text_editor"),
@@ -35,7 +36,6 @@ pub const LAUNCHER_APPS: [LauncherApp; 17] = [
     tile(LauncherIcon::Qwen, b"Qwen", b"tool.qwen"),
     tile(LauncherIcon::AudioPlayer, b"Music", b"app.audio_player"),
     tile(LauncherIcon::VideoPlayer, b"Video", b"app.video_player"),
-    tile(LauncherIcon::Snake, b"Snake", b"app.snake"),
     tile(LauncherIcon::Simplex, b"SimpleX", b"app.simplex"),
     tile(LauncherIcon::Install, b"Install", b"app.install"),
     /* Opened with a picture (a desktop icon, Files, Open With); no tile. */
@@ -44,6 +44,7 @@ pub const LAUNCHER_APPS: [LauncherApp; 17] = [
 
 /// How many apps have a tile on the dock. The dock's apps lead the table, so
 /// a dock tile's position is its app's index.
+#[cfg(feature = "desktop-dock")]
 pub const DOCK_APPS: usize = {
     let mut n = 0;
     while n < LAUNCHER_APPS.len() && LAUNCHER_APPS[n].dock {
