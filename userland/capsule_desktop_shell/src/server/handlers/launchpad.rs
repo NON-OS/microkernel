@@ -2,6 +2,8 @@
 // Copyright (C) 2026 NONOS Contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+#![cfg(feature = "desktop-dock")]
+
 //! Opening the Launchpad from the dock, and acting on a click while it is open:
 //! a tile launches its app, tool or capsule-store app, a click on the search
 //! pill or the page dots belongs to that chrome, and a click on empty space
