@@ -34,6 +34,20 @@ pub mod protocol;
 // The header decode and the refusal reply.
 pub mod server;
 
+// Readiness pushed to waiters: the watch table and the doorbell format.
+pub mod watch;
+
+// The calls into net.core, as the capsule makes them, and the ports they
+// go to.
+pub mod clients;
+#[path = "../../capsule_net_sockets/src/state.rs"]
+pub mod state;
+
+// The client for net.tcp, whose stream read tells nothing yet from the end.
+pub mod tcp_client;
+
+#[cfg(test)]
+mod envelope_tests;
 #[cfg(test)]
 mod fresh_table;
 #[cfg(test)]
@@ -41,8 +55,22 @@ mod held_reply_tests;
 #[cfg(test)]
 mod passive_tests;
 #[cfg(test)]
+mod poll_tests;
+#[cfg(test)]
 mod refusal_tests;
 #[cfg(test)]
 mod residual_tests;
 #[cfg(test)]
 mod table_tests;
+#[cfg(test)]
+mod watch_level_tests;
+#[cfg(test)]
+mod watch_model_tests;
+#[cfg(test)]
+mod watch_serve_tests;
+#[cfg(test)]
+mod watch_tests;
+#[cfg(test)]
+mod bind_tests;
+#[cfg(test)]
+mod tcp_read_tests;
