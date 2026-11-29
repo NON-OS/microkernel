@@ -16,7 +16,7 @@
 
 use super::request::CapsuleVerifyRequest;
 use super::summary::{fill, CapsuleVerifySummary};
-use crate::syscall::microkernel::capsule_load::read_blob;
+use crate::syscall::microkernel::capsule_load::{read_blob, Artifact};
 use crate::syscall::microkernel::errnos::ERRNO_FAULT;
 
 // Run the exact spawn-time verification chain on four installer-supplied
@@ -41,9 +41,9 @@ fn run(req_ptr: u64, out_ptr: u64) -> Result<(), i64> {
     if crate::usercopy::validate_user_write(out_ptr, out_size).is_err() {
         return Err(ERRNO_FAULT);
     }
-    let elf = read_blob(req.elf_ptr, req.elf_len)?;
-    let cert = read_blob(req.cert_ptr, req.cert_len)?;
-    let manifest = read_blob(req.manifest_ptr, req.manifest_len)?;
+    let elf = read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?;
+    let cert = read_blob(Artifact::Cert, req.cert_ptr, req.cert_len)?;
+    let manifest = read_blob(Artifact::Manifest, req.manifest_ptr, req.manifest_len)?;
     let trailer = read_trailer(req.trailer_ptr, req.trailer_len)?;
     let verified = super::verify::run(&elf, &cert, &manifest, &trailer)?;
     let summary = fill(&verified);
@@ -55,5 +55,5 @@ fn read_trailer(ptr: u64, len: u32) -> Result<alloc::vec::Vec<u8>, i64> {
     if len == 0 {
         return Ok(alloc::vec::Vec::new());
     }
-    read_blob(ptr, len)
+    read_blob(Artifact::Trailer, ptr, len)
 }

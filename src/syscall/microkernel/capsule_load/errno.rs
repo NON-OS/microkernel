@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::kernel_core::process_spawn::capsule_spawn::{LoadError, SpawnError};
-use crate::syscall::microkernel::errnos::{ERRNO_ACCES, ERRNO_EXIST, ERRNO_INVAL, ERRNO_PERM};
+use crate::syscall::microkernel::errnos::{
+    ERRNO_ACCES, ERRNO_AGAIN, ERRNO_BUSY, ERRNO_EXIST, ERRNO_INVAL, ERRNO_PERM, ERRNO_SRCH,
+};
 
 // Map a loader failure to the negative errno the syscall returns. A malformed
 // manifest is an invalid argument; a rejected signature, manifest, or
@@ -29,10 +31,15 @@ pub(super) fn load_errno(e: LoadError) -> i64 {
         // An empty image read from the store (B-02).
         LoadError::EmptyImage => ERRNO_INVAL,
         LoadError::Spawn(SpawnError::EndpointCollision) => ERRNO_EXIST,
+        // Killed while it was being installed: no such process is left.
+        LoadError::Spawn(SpawnError::Killed) => ERRNO_SRCH,
         // A name the image reserves, or outside the publisher's.
         LoadError::ReservedName => ERRNO_PERM,
         // More than its parent holds, from a parent that is no launcher.
         LoadError::BeyondParent => ERRNO_PERM,
+        // Raised only by MkProcSpawn's strict load, never by this one.
+        LoadError::Busy => ERRNO_BUSY,
+        LoadError::Limit => ERRNO_AGAIN,
         LoadError::TrustAnchor | LoadError::Spawn(_) => ERRNO_ACCES,
     }
 }
