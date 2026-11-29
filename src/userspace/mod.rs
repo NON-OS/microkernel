@@ -66,6 +66,7 @@ pub mod capsule_attack;
 pub mod capsule_settings;
 #[cfg(feature = "nonos-capsule-setup-wizard")]
 pub mod capsule_setup_wizard;
+pub mod capsule_spawn_proof;
 pub mod capsule_std_proof;
 pub mod capsule_tokio_smoke;
 pub mod capsule_toolkit;
