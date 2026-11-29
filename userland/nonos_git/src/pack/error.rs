@@ -35,4 +35,6 @@ pub enum PackError {
     BadDelta,
     /// An object's content does not hash to the id the pack implies.
     IdMismatch,
+    /// A size or offset in an object header does not fit in 64 bits.
+    Overflow,
 }

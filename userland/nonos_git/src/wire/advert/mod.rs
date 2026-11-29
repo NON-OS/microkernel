@@ -15,9 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The ref advertisement a fetch begins with.
 
+mod caps;
 mod parse;
 mod ref_line;
 mod remote_ref;
 
+pub use caps::{advertised_caps, has_cap};
 pub use parse::parse_advertisement;
 pub use remote_ref::RemoteRef;

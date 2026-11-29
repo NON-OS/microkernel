@@ -17,6 +17,8 @@
 
 mod history;
 mod objects;
+mod pack;
 mod tree_walk;
 
 pub use objects::objects_to_send;
+pub use pack::pack_to_send;

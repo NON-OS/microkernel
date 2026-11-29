@@ -45,4 +45,39 @@ pub enum RepoError {
     Index(IndexError),
     /// A fetched pack could not be read.
     Pack(PackError),
+    /// `.git/shallow` held a line that is not one hex id.
+    ShallowFile,
+    /// `HEAD` is not on a branch, so there is no branch to move.
+    Detached,
+    /// The branch has commits the target does not, so moving it would lose
+    /// them; that needs a merge, not a fast-forward.
+    NotFastForward,
+    /// A path the update would change has staged or unstaged changes, or an
+    /// untracked file stands where the update would write one.
+    LocalChanges,
+    /// The index still holds a conflict a merge left: there is no tree to
+    /// write until each such path is staged again.
+    Unmerged,
+    /// The two commits have more than one best common ancestor (a
+    /// criss-cross history), which a merge here does not resolve.
+    CrissCross,
+    /// The two commits share no history, which git refuses to merge.
+    Unrelated,
+    /// The merge would put a file where the other side has a directory.
+    PathClash,
+    /// A merge is already in progress (`MERGE_HEAD` exists).
+    MergeInProgress,
+    /// A commit is needed and no identity (user.name and user.email) was
+    /// given to make it under.
+    NoIdentity,
+    /// A rebase is already in progress (`.git/rebase-merge` exists).
+    RebaseInProgress,
+    /// No rebase is in progress to continue, skip or abort.
+    NoRebase,
+    /// A file of the rebase's state did not read as one is written.
+    RebaseState,
+    /// The commits to rebase include a merge, which this does not replay.
+    MergesInRange,
+    /// A commit to rebase names an `encoding`, which this does not keep.
+    Encoding,
 }

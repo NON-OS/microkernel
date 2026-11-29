@@ -40,4 +40,5 @@ mod tables;
 pub use compress::compress;
 pub use error::InflateError;
 pub use inflate::decompress;
+pub use limit::MAX_INFLATED;
 pub use prefix::decompress_prefix;

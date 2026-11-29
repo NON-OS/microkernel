@@ -44,3 +44,30 @@ fn a_damaged_index_is_refused() {
     storage.write(".git/index", b"DIRC").expect("overwrite");
     assert_eq!(read_index(&storage, ".git"), Err(RepoError::Index(IndexError::Truncated)));
 }
+
+/// An index of `count` claimed entries over `body`, its checksum made to match.
+fn claiming(count: u32, body: &[u8]) -> Vec<u8> {
+    let mut out = b"DIRC\0\0\0\x02".to_vec();
+    out.extend_from_slice(&count.to_be_bytes());
+    out.extend_from_slice(body);
+    let sum = nonos_git::Sha1::digest(&out);
+    out.extend_from_slice(&sum);
+    out
+}
+
+#[test]
+fn a_count_the_body_cannot_hold_is_refused_before_anything_is_reserved() {
+    let scratch = Scratch::new("index_count");
+    let mut storage = scratch.storage();
+    init(&mut storage, ".git", "main").expect("init");
+    // Four billion entries claimed over 64 bytes: refused, never reserved
+    // (reserving for them aborted the process before this was checked).
+    storage.write(".git/index", &claiming(u32::MAX, &[0u8; 64])).expect("write");
+    assert_eq!(read_index(&storage, ".git"), Err(RepoError::Index(IndexError::Truncated)));
+    // At the bound: 128 bytes may hold two entries, so two passes the count
+    // check and the zero bytes are refused as an entry instead; three may not.
+    storage.write(".git/index", &claiming(3, &[0u8; 128])).expect("write");
+    assert_eq!(read_index(&storage, ".git"), Err(RepoError::Index(IndexError::Truncated)));
+    storage.write(".git/index", &claiming(2, &[0u8; 128])).expect("write");
+    assert_eq!(read_index(&storage, ".git"), Err(RepoError::Index(IndexError::Entry)));
+}

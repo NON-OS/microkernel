@@ -46,5 +46,17 @@ pub fn parse(data: &[u8]) -> Result<Vec<IndexEntry>, IndexError> {
     }
 
     let count = u32::from_be_bytes([data[8], data[9], data[10], data[11]]) as usize;
+    // The count sizes the entry vector, so one the body cannot hold is
+    // refused before anything is reserved for it.
+    if count > (body.len() - HEADER) / MIN_ENTRY {
+        return Err(IndexError::Truncated);
+    }
     read_entries(body, count)
 }
+
+/// Bytes before the first entry: magic, version, count.
+const HEADER: usize = 12;
+
+/// The smallest entry a version 2 index holds: 62 fixed bytes, a path of at
+/// least one byte, and at least one NUL padding the entry to eight bytes.
+const MIN_ENTRY: usize = 64;

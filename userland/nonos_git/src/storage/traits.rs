@@ -28,6 +28,11 @@ pub trait Storage {
     /// Read a whole file.
     fn read(&self, path: &str) -> Result<Vec<u8>, StorageError>;
 
+    /// Up to `len` bytes of a file from `offset`: fewer only where the file
+    /// ends, none from past its end. A pack is read this way, so one object
+    /// costs the bytes it occupies rather than the whole pack.
+    fn read_at(&self, path: &str, offset: u64, len: usize) -> Result<Vec<u8>, StorageError>;
+
     /// Write a whole file, creating it and any missing parent directories,
     /// replacing any previous contents.
     fn write(&mut self, path: &str, data: &[u8]) -> Result<(), StorageError>;
@@ -45,4 +50,17 @@ pub trait Storage {
 
     /// Whether a path is a directory. False for a file or a missing path.
     fn is_dir(&self, path: &str) -> bool;
+
+    /// Remove a file. A path that is not there is `NotFound`, so a caller
+    /// that only wants it gone can take that as done; a directory is `Io`.
+    fn remove_file(&mut self, path: &str) -> Result<(), StorageError>;
+
+    /// Remove an empty directory. A path that is not there is `NotFound`; a
+    /// file, or a directory with anything in it, is `Io` and stays.
+    fn remove_dir(&mut self, path: &str) -> Result<(), StorageError>;
+
+    /// Mark a file executable (0755) or not (0644). Git records only this one
+    /// bit of a file's mode, and checks it when `core.filemode` is on, which
+    /// a repository made here sets.
+    fn set_executable(&mut self, path: &str, executable: bool) -> Result<(), StorageError>;
 }

@@ -28,7 +28,7 @@ use super::size::{header_size, take};
 
 /// Every offset and length is bounds checked against the base and the stated
 /// target, so a malformed delta is refused rather than read past either.
-pub(in crate::pack) fn apply(base: &[u8], delta: &[u8]) -> Result<Vec<u8>, PackError> {
+pub fn apply(base: &[u8], delta: &[u8]) -> Result<Vec<u8>, PackError> {
     let mut at = 0usize;
     let base_len = header_size(delta, &mut at)?;
     let target_len = header_size(delta, &mut at)?;

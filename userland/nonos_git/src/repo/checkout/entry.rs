@@ -35,8 +35,8 @@ pub enum Written {
     /// A subtree to descend into, with the prefix its children sit under.
     Subtree(String),
     /// A submodule: its commit lives in another repository, so there is
-    /// nothing here to write.
-    Skipped,
+    /// nothing to write but its directory; the index still records it.
+    Gitlink(IndexEntry),
 }
 
 /// Write one entry of a tree into the work tree under `prefix`.
@@ -49,7 +49,16 @@ pub(super) fn write_entry<S: Storage>(
     let path = format!("{prefix}{}", entry.name);
     match entry.mode {
         Mode::Directory => return Ok(Written::Subtree(format!("{path}/"))),
-        Mode::Submodule => return Ok(Written::Skipped),
+        Mode::Submodule => {
+            storage.create_dir_all(&path)?;
+            return Ok(Written::Gitlink(IndexEntry {
+                path,
+                mode: Mode::Submodule,
+                id: entry.id,
+                size: 0,
+                stage: 0,
+            }));
+        }
         _ => {}
     }
     let (kind, content) = read_object(storage, git_dir, &entry.id)?;
@@ -57,10 +66,12 @@ pub(super) fn write_entry<S: Storage>(
         return Err(RepoError::WrongKind);
     }
     storage.write(&path, &content)?;
+    storage.set_executable(&path, entry.mode == Mode::Executable)?;
     Ok(Written::File(IndexEntry {
         path,
         mode: entry.mode,
         id: entry.id,
         size: content.len().min(u32::MAX as usize) as u32,
+        stage: 0,
     }))
 }
