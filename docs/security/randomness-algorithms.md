@@ -41,17 +41,14 @@ The loader's own Ed25519 and ML-DSA-65 checks of the kernel are on [Boot chain a
 
 All three, their wrappers and their round trips are built only under the `pqc-unvetted` feature (`src/crypto/pqc/mod.rs`, `src/crypto/pqc/unvetted/`). Without it, each wrapper that `src/security/quantum` calls refuses with "algorithm not shipped" (`src/crypto/pqc/unvetted_off.rs`). `nonos-ci/check-pqc-unvetted.sh`, run by the static checks, refuses any default, profile, build target or CI file that turns the feature on. Each stays out until it passes its published vectors. The kernel's post-quantum algorithms are ML-KEM-768 and ML-DSA-65, from the pinned PQClean sources.
 
-PQClean is vendored in `third_party/pqclean`, and [PROVENANCE.md](../../third_party/pqclean/PROVENANCE.md) records why. Two of its statements do not match the tree: it lists all three ML-KEM sizes as compiled, while `build.rs` compiles one per build, and it says CI checks the pin on every push. `nonos-ci/check-pqclean-pin.sh` checks that `PROVENANCE.md` declares the pin, then hashes the committed listing of that directory, each file with its object id and `PROVENANCE.md` left out, and compares the hash with `EXPECTED` (`nonos-ci/check-pqclean-pin.sh:20-48`). No CI workflow, CI script or Make target runs it. Run on this commit, it reports drift and exits with status 1:
+PQClean is vendored in `third_party/pqclean`, and [PROVENANCE.md](../../third_party/pqclean/PROVENANCE.md) records why and from where: upstream commit `3730b32aa50b`, every vendored file byte-identical to it and upstream's `test/` left out, with the compiled directories also identical to upstream's last commit `0586a824fc0d`. `build.rs` compiles one of the three ML-KEM sizes per build. `nonos-ci/check-pqclean-pin.sh` checks that `PROVENANCE.md` declares the pin, then hashes the committed listing of that directory, each file with its object id and `PROVENANCE.md` left out, and compares the hash with `EXPECTED` (`nonos-ci/check-pqclean-pin.sh:20-48`). `nonos-ci/run-static-checks.sh` runs it. The pin was stale at the 0.9.3.5 tag (NKA-2026-017) and now holds:
 
 ```sh
 bash nonos-ci/check-pqclean-pin.sh
 ```
 
 ```text
-pqclean tree drift:
-  expected 2306482bedca390e1c9e83508a86a81f7f6a83a2
-  actual   0fd27931b0d2587e95c0715c2d9065a07dcc7304
-if intentional, update PQCLEAN_TREE_SHA in third_party/pqclean/PROVENANCE.md and this script
+ok pqclean tree hash matches pin (0fd27931b0d2587e95c0715c2d9065a07dcc7304)
 ```
 
 ## What rests on trust
@@ -65,7 +62,7 @@ Each [proof crate](../overview/glossary-peer-list.md#proof-crate) below passed i
 | Check | What it covers | Tests |
 |---|---|---|
 | `proofs-crypto_proofs` | the kernel's own SHA-256, SHA-512, SHA-3, BLAKE3, HMAC, HKDF, ChaCha20-Poly1305, AES-128-GCM, Ed25519, P-256, P-384 and RSA PKCS#1 v1.5 code, mounted by `#[path]` and run against RFC, NIST and BLAKE3 team vectors, RSA against a signature made with OpenSSL | 64 |
-| `proofs-capsule_crypto_proofs` | `crypto_pool`'s RSA scheme choice, including SHA-1 and a real Anyone authority certificate | 13 |
+| `proofs-capsule_crypto_proofs` | `crypto_pool`'s RSA scheme choice, including SHA-1 and a real Tor directory authority certificate (gabelmoo's) | 13 |
 | `proofs-nonos-sign` | the host signer, built from the same PQClean ML-DSA-65 sources, with a hybrid sign and verify round trip | 21 |
 | `proofs-service_header_proofs` | the request header decode of `entropy_pool` and seven other services | 16 |
 | `proofs-virtio_rng_proofs` | the virtio-rng driver capsule's queue and registers | 12 |
