@@ -20,18 +20,8 @@ use alloc::vec::Vec;
 
 use crate::linux::guest::Guest;
 
+pub use super::walk_core::Step;
 use super::path::walk;
-
-/* Linux's MAXSYMLINKS: more links than this in one walk is a loop. */
-pub(super) const MAX_HOPS: usize = 40;
-
-/* One step of a walk, for a caller that limits where a walk may go. */
-pub enum Step<'a> {
-    /* The walk stands at this path. */
-    At(&'a [u8]),
-    /* The walk is about to follow the link at `at`, which leads to `to`. */
-    Link { at: &'a [u8], to: &'a [u8] },
-}
 
 /*
  * `path` with every link in it followed, its last name too when `last` is
