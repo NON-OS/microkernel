@@ -1,0 +1,2111 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Thu, 26 Nov 2026 13:36:34 +0000
+Subject: [PATCH] net: sockets and names over net.sockets and net.dns on nonos
+
+Package net on nonos keeps TCP and UDP sockets on the net.sockets
+service and resolves names through net.dns, by way of a new package,
+internal/syscall/nonos, which speaks both services' framing. The service
+keys a socket by the kernel pid of the thread that made it, and on
+NONOS that pid names a thread, so every net.sockets call of a process
+is made by one locked thread serving the others over a channel.
+
+A read finds nothing or the peer gone in the same reply, so a read that
+finds nothing asks POLL: FINISHED is end of file, anything else waits.
+Reads are numbered, so one whose reply came late is asked again without
+losing bytes. With no network poller yet, waiting is a pause that grows
+from 0.5 to 10 ms between asks, ended by the deadline or by Close; a
+connect is started without blocking and waits for POLL to report it
+writable, or finished, which is a refusal.
+
+What the service gives shapes the rest. IPv4 only. No peer address on
+accept (a datagram read gets its source, which the service puts
+in front of it). No half-close, socket options, interface
+list or Unix sockets: those answer ENOTSUP or ENOPROTOOPT. Ports are
+bound from the dynamic range here, since the service has no ephemeral
+ports. Listen is the service's to allow, and it allows only the system's
+front end. net.dns answers A records, so the resolver serves addresses
+and canonical names, /etc/hosts first and localhost itself, and reports
+other record types as not served.
+
+crypto/x509 looks for roots in /etc/ssl and in the Linux personality's
+tree, where a NONOS image keeps the Mozilla bundle.
+---
+ src/crypto/x509/root_nonos.go               |  19 +
+ src/go/build/deps_test.go                   |   2 +-
+ src/internal/syscall/nonos/net.go           | 499 +++++++++++++++++++
+ src/net/cgo_stub.go                         |   2 +-
+ src/net/error_posix.go                      |   2 +-
+ src/net/error_unix.go                       |   2 +-
+ src/net/fd_nonos.go                         | 516 ++++++++++++++++++++
+ src/net/file_nonos.go                       |  17 +
+ src/net/hook_nonos.go                       |  11 +
+ src/net/interface_nonos.go                  |  22 +
+ src/net/internal/socktest/main_test.go      |   2 +-
+ src/net/internal/socktest/main_unix_test.go |   2 +-
+ src/net/internal/socktest/switch_unix.go    |   2 +-
+ src/net/iprawsock_posix.go                  |   2 +-
+ src/net/ipsock_posix.go                     |  76 +--
+ src/net/ipsock_probe_posix.go               |  84 ++++
+ src/net/lookup_nonos.go                     | 150 ++++++
+ src/net/main_nonos_test.go                  |  19 +
+ src/net/net_nonos.go                        | 159 ++++++
+ src/net/platform_nonos_test.go              |  10 +
+ src/net/platform_test.go                    |   4 +-
+ src/net/port_unix.go                        |   2 +-
+ src/net/rawconn_nonos_test.go               |  35 ++
+ src/net/sockaddr_posix.go                   |   2 +-
+ src/net/sockoptip_stub.go                   |   2 +-
+ src/net/tcpsock_posix.go                    |   2 +-
+ src/net/tcpsockopt_stub.go                  |   2 +-
+ src/net/udpsock_posix.go                    |   2 +-
+ src/net/unixsock_posix.go                   |   2 +-
+ src/net/unixsock_readmsg_other.go           |   2 +-
+ src/net/unixsock_test.go                    |   2 +-
+ src/syscall/net_nonos.go                    |  64 +++
+ 32 files changed, 1626 insertions(+), 93 deletions(-)
+ create mode 100644 src/crypto/x509/root_nonos.go
+ create mode 100644 src/internal/syscall/nonos/net.go
+ create mode 100644 src/net/fd_nonos.go
+ create mode 100644 src/net/file_nonos.go
+ create mode 100644 src/net/hook_nonos.go
+ create mode 100644 src/net/interface_nonos.go
+ create mode 100644 src/net/ipsock_probe_posix.go
+ create mode 100644 src/net/lookup_nonos.go
+ create mode 100644 src/net/main_nonos_test.go
+ create mode 100644 src/net/net_nonos.go
+ create mode 100644 src/net/platform_nonos_test.go
+ create mode 100644 src/net/rawconn_nonos_test.go
+ create mode 100644 src/syscall/net_nonos.go
+
+diff --git a/src/crypto/x509/root_nonos.go b/src/crypto/x509/root_nonos.go
+new file mode 100644
+index 00000000..aeb0ef0a
+--- /dev/null
++++ b/src/crypto/x509/root_nonos.go
+@@ -0,0 +1,19 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package x509
++
++// Possible certificate files; stop after finding one. A NONOS image
++// keeps no trust store of its own for programs; the Linux personality's
++// tree carries the Mozilla roots, which a program can read. SSL_CERT_FILE
++// and SSL_CERT_DIR name others.
++var certFiles = []string{
++	"/etc/ssl/cert.pem",
++	"/linux/etc/ssl/cert.pem",
++}
++
++// Possible directories with certificate files; all will be read.
++var certDirectories = []string{
++	"/etc/ssl/certs",
++}
+diff --git a/src/go/build/deps_test.go b/src/go/build/deps_test.go
+index 4959a421..594f80a1 100644
+--- a/src/go/build/deps_test.go
++++ b/src/go/build/deps_test.go
+@@ -149,7 +149,7 @@ var depsRules = `
+ 	RUNTIME, unicode/utf8, unicode/utf16, internal/synctest
+ 	< internal/syscall/windows/sysdll, syscall/js
+ 	< syscall
+-	< internal/syscall/unix, internal/syscall/windows, internal/syscall/windows/registry
++	< internal/syscall/unix, internal/syscall/windows, internal/syscall/windows/registry, internal/syscall/nonos
+ 	< internal/syscall/execenv
+ 	< SYSCALL;
+ 
+diff --git a/src/internal/syscall/nonos/net.go b/src/internal/syscall/nonos/net.go
+new file mode 100644
+index 00000000..dc368dc0
+--- /dev/null
++++ b/src/internal/syscall/nonos/net.go
+@@ -0,0 +1,499 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build nonos
++
++// Package nonos is the client of the NONOS network services: net.sockets,
++// which holds a process's TCP and UDP sockets, and net.dns, which
++// resolves names. Package net builds its connections on it.
++//
++// Every request is one IPC call (MkIpcCall) carrying a 20-byte frame
++// header and a body; the reply has the same header with a status. The
++// service keys each socket by the kernel pid of the thread that made it,
++// which on NONOS names a thread, not the process, so all net.sockets
++// calls of a process are made by one thread: a goroutine locked to its
++// own OS thread, serving the others over a channel.
++package nonos
++
++import (
++	"internal/byteorder"
++	"runtime"
++	"sync"
++	"syscall"
++	"unsafe"
++)
++
++// System calls, as four ASCII bytes, little-endian.
++const (
++	sysMSVL = 0x4C56534D // MkServiceLookup(name, len, *port, *owner)
++	sysMICL = 0x4C43494D // MkIpcCall(port, tx, txlen, rx, rxlen, timeout ms)
++	sysMFTW = 0x5754464D // MkFutexWait(addr, val, timeout ms)
++)
++
++// The frame header, shared by request and reply.
++const (
++	hdrLen     = 20
++	versionOne = 1
++	statusOff  = 8  // reply: u16 status
++	bodyLenOff = 16 // u32 body length
++)
++
++const (
++	sockMagic = 0x4E534B54 // "TKSN"
++	dnsMagic  = 0x4E444E53 // "SNDN"
++)
++
++// net.sockets operations.
++const (
++	opSocket    = 2
++	opBind      = 3
++	opListen    = 4
++	opAccept    = 5
++	opSend      = 7
++	opRecv      = 8
++	opClose     = 9
++	opPoll      = 13
++	opConnectNB = 14
++)
++
++// net.dns operations.
++const opResolveA = 2
++
++// Socket kinds.
++const (
++	KindStream   = 1
++	KindDatagram = 2
++)
++
++// POLL answers one byte of these.
++const (
++	PollReadable = 0x01
++	PollWritable = 0x02
++	PollFinished = 0x04 // nothing left to read and the peer is gone
++)
++
++// MaxSend is the largest body one SEND carries: the service's receive
++// buffer holds a 32 KiB body. MaxRecv is the most one RECV asks for.
++const (
++	MaxSend = 32768 - 4
++	MaxRecv = 32768
++)
++
++// IPC deadlines. The service answers every call at once except SEND,
++// which waits up to 10 s for the transport to take each segment, so a
++// SEND gets that long and a little more.
++const (
++	callMs = 2000
++	sendMs = 11000
++	dnsMs  = 4000
++)
++
++// recvRetries is how many times a RECV whose reply did not come in time
++// is asked again before the read fails with ETIMEDOUT.
++const recvRetries = 3
++
++// net.sockets statuses.
++const (
++	stBadMagic     = 1
++	stBadVersion   = 2
++	stBadOp        = 3
++	stBadLen       = 4
++	stNoHandle     = 5
++	stNoTransport  = 6
++	stTableFull    = 7
++	stBadFamily    = 8
++	stBadKind      = 9
++	stNotBound     = 10
++	stNotConnected = 12
++	stAlreadyBound = 13
++	stBadAddr      = 14
++	stNameRefused  = 15
++	stNoDNS        = 16
++)
++
++// statusErr maps a net.sockets status to an errno. Status 6, "no
++// transport", means something different for each operation, so the
++// caller names the errno it stands for there.
++func statusErr(st uint16, noTransport syscall.Errno) error {
++	switch st {
++	case stNoTransport:
++		return noTransport
++	case stNoHandle:
++		return syscall.EBADF
++	case stTableFull:
++		return syscall.EMFILE
++	case stBadFamily:
++		return syscall.EAFNOSUPPORT
++	case stBadKind:
++		return syscall.EPROTONOSUPPORT
++	case stNotBound:
++		return syscall.EINVAL
++	case stNotConnected:
++		return syscall.ENOTCONN
++	case stAlreadyBound:
++		return syscall.EADDRINUSE
++	case stBadAddr:
++		return syscall.EADDRNOTAVAIL
++	case stNameRefused:
++		return syscall.EACCES
++	case stNoDNS:
++		return syscall.EAGAIN
++	case stBadLen:
++		return syscall.EINVAL
++	}
++	// Bad magic, version or op, or a status this client does not know:
++	// the two ends disagree about the protocol.
++	return syscall.EPROTO
++}
++
++// A service is a NONOS service found by name, its port kept once found.
++type service struct {
++	name  string
++	magic uint32
++	mu    sync.Mutex
++	port  uint32
++}
++
++var (
++	sockets  = &service{name: "net.sockets", magic: sockMagic}
++	resolver = &service{name: "net.dns", magic: dnsMagic}
++)
++
++// lookupWaitMs is how long a call waits for a service to register, as a
++// program may start before the network stack has.
++const lookupWaitMs = 30000
++
++func (s *service) lookup() (uint32, error) {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++	if s.port != 0 {
++		return s.port, nil
++	}
++	var waited int64
++	for {
++		var port, owner uint32
++		_, _, e := syscall.RawSyscall6(sysMSVL, uintptr(unsafe.Pointer(unsafe.StringData(s.name))), uintptr(len(s.name)),
++			uintptr(unsafe.Pointer(&port)), uintptr(unsafe.Pointer(&owner)), 0, 0)
++		if e == 0 && port != 0 {
++			s.port = port
++			return port, nil
++		}
++		if waited >= lookupWaitMs {
++			return 0, syscall.ENETDOWN
++		}
++		sleepMs(50)
++		waited += 50
++	}
++}
++
++// sleepMs sleeps the calling thread for ms milliseconds.
++func sleepMs(ms int64) {
++	var word uint32
++	syscall.Syscall(sysMFTW, uintptr(unsafe.Pointer(&word)), 0, uintptr(ms))
++}
++
++// call sends one request and answers the reply's status and body.
++// A transport error (the service gone, the deadline passed) is err.
++func (s *service) call(op uint16, body []byte, replyCap int, timeoutMs int) (status uint16, rbody []byte, err error) {
++	port, err := s.lookup()
++	if err != nil {
++		return 0, nil, err
++	}
++	tx := make([]byte, hdrLen, hdrLen+len(body))
++	byteorder.LEPutUint32(tx[0:], s.magic)
++	byteorder.LEPutUint16(tx[4:], versionOne)
++	byteorder.LEPutUint16(tx[6:], op)
++	byteorder.LEPutUint32(tx[bodyLenOff:], uint32(len(body)))
++	tx = append(tx, body...)
++	rx := make([]byte, hdrLen+replyCap)
++	n, _, e := syscall.Syscall6(sysMICL, uintptr(port), uintptr(unsafe.Pointer(&tx[0])), uintptr(len(tx)),
++		uintptr(unsafe.Pointer(&rx[0])), uintptr(len(rx)), uintptr(timeoutMs))
++	runtime.KeepAlive(tx)
++	if e != 0 {
++		if e == syscall.ESRCH {
++			// The service is gone; a restarted one registers again.
++			s.mu.Lock()
++			s.port = 0
++			s.mu.Unlock()
++			return 0, nil, syscall.ENETDOWN
++		}
++		return 0, nil, e
++	}
++	if n < hdrLen || byteorder.LEUint32(rx[0:]) != s.magic {
++		return 0, nil, syscall.EPROTO
++	}
++	blen := int(byteorder.LEUint32(rx[bodyLenOff:]))
++	if blen > int(n)-hdrLen {
++		return 0, nil, syscall.EPROTO
++	}
++	return byteorder.LEUint16(rx[statusOff:]), rx[hdrLen : hdrLen+blen], nil
++}
++
++// The socket thread.
++
++type request struct {
++	op        uint16
++	body      []byte
++	replyCap  int
++	timeoutMs int
++	done      chan reply
++}
++
++type reply struct {
++	status uint16
++	body   []byte
++	err    error
++}
++
++var (
++	threadStart sync.Once
++	requests    chan *request
++)
++
++func serve() {
++	runtime.LockOSThread()
++	for r := range requests {
++		st, body, err := sockets.call(r.op, r.body, r.replyCap, r.timeoutMs)
++		r.done <- reply{st, body, err}
++	}
++}
++
++// sockCall makes one net.sockets call on the socket thread.
++func sockCall(op uint16, body []byte, replyCap int, timeoutMs int) (uint16, []byte, error) {
++	threadStart.Do(func() {
++		requests = make(chan *request)
++		go serve()
++	})
++	r := &request{op: op, body: body, replyCap: replyCap, timeoutMs: timeoutMs, done: make(chan reply, 1)}
++	requests <- r
++	rp := <-r.done
++	return rp.status, rp.body, rp.err
++}
++
++func handleBody(h uint32, extra int) []byte {
++	b := make([]byte, 4, 4+extra)
++	byteorder.LEPutUint32(b, h)
++	return b
++}
++
++func endpointBody(h uint32, ip [4]byte, port int) []byte {
++	b := handleBody(h, 6)
++	b = append(b, ip[:]...)
++	return byteorder.LEAppendUint16(b, uint16(port))
++}
++
++// Socket makes a socket of the given kind and answers its handle.
++func Socket(kind int) (uint32, error) {
++	body := make([]byte, 4)
++	byteorder.LEPutUint16(body[0:], 4) // IPv4, the only family
++	byteorder.LEPutUint16(body[2:], uint16(kind))
++	st, rb, err := sockCall(opSocket, body, 4, callMs)
++	if err != nil {
++		return 0, err
++	}
++	if st != 0 {
++		return 0, statusErr(st, syscall.ENETDOWN)
++	}
++	if len(rb) < 4 {
++		return 0, syscall.EPROTO
++	}
++	return byteorder.LEUint32(rb), nil
++}
++
++// Bind binds a socket to a local port. The service binds the port on
++// every address; it takes the address but does not use it.
++func Bind(h uint32, ip [4]byte, port int) error {
++	st, _, err := sockCall(opBind, endpointBody(h, ip, port), 0, callMs)
++	if err != nil {
++		return err
++	}
++	if st != 0 {
++		// For a datagram socket, net.udp refused the port.
++		return statusErr(st, syscall.EADDRINUSE)
++	}
++	return nil
++}
++
++// Listen makes a bound stream socket accept connections. The service
++// allows it only for the system's front end and only on a direct route;
++// any other caller gets EACCES.
++func Listen(h uint32) error {
++	st, _, err := sockCall(opListen, handleBody(h, 0), 0, callMs)
++	if err != nil {
++		return err
++	}
++	if st != 0 {
++		return statusErr(st, syscall.EACCES)
++	}
++	return nil
++}
++
++// Accept takes one pending connection from a listening socket without
++// waiting: with none pending it answers EAGAIN. The service does not
++// report the peer's address.
++func Accept(h uint32) (uint32, error) {
++	st, rb, err := sockCall(opAccept, handleBody(h, 0), 4, callMs)
++	if err != nil {
++		return 0, err
++	}
++	if st != 0 {
++		return 0, statusErr(st, syscall.EAGAIN)
++	}
++	if len(rb) < 4 {
++		return 0, syscall.EPROTO
++	}
++	return byteorder.LEUint32(rb), nil
++}
++
++// ConnectStart sends a stream socket's SYN, or sets a datagram socket's
++// peer, and answers at once. A stream connection is up when Poll reports
++// it writable; a refused one reports finished.
++func ConnectStart(h uint32, ip [4]byte, port int) error {
++	st, _, err := sockCall(opConnectNB, endpointBody(h, ip, port), 0, callMs)
++	if err != nil {
++		return err
++	}
++	if st != 0 {
++		return statusErr(st, syscall.ENETUNREACH)
++	}
++	return nil
++}
++
++// Poll answers a stream socket's state as Poll* bits.
++func Poll(h uint32) (uint8, error) {
++	st, rb, err := sockCall(opPoll, handleBody(h, 0), 1, callMs)
++	if err != nil {
++		return 0, err
++	}
++	if st != 0 {
++		return 0, statusErr(st, syscall.ENOTCONN)
++	}
++	if len(rb) < 1 {
++		return 0, syscall.EPROTO
++	}
++	return rb[0], nil
++}
++
++// Send sends p, at most MaxSend bytes, whole: the service takes every
++// byte or fails the call. EPIPE means the transport would not take it.
++func Send(h uint32, p []byte) error {
++	if len(p) > MaxSend {
++		return syscall.EMSGSIZE
++	}
++	body := append(handleBody(h, len(p)), p...)
++	st, _, err := sockCall(opSend, body, 0, sendMs)
++	if err != nil {
++		return err
++	}
++	if st != 0 {
++		return statusErr(st, syscall.EPIPE)
++	}
++	return nil
++}
++
++// Recv reads what the socket holds into p, without waiting. EAGAIN means
++// there is nothing to read now, or, for a stream, that the peer may have
++// closed: Poll tells the two apart.
++//
++// seq numbers the read: the service keeps the bytes of the last numbered
++// read until a read with a new number, so a read whose reply was lost
++// (its deadline passed) is asked again with the same number and loses
++// nothing. The caller moves to a new number after a read that got bytes.
++func Recv(h uint32, seq uint32, p []byte) (int, error) {
++	want := min(len(p), MaxRecv)
++	body := handleBody(h, 8)
++	body = byteorder.LEAppendUint32(body, seq)
++	body = byteorder.LEAppendUint32(body, uint32(want))
++	for try := 0; ; try++ {
++		st, rb, err := sockCall(opRecv, body, want, callMs)
++		if err == syscall.ETIMEDOUT && try < recvRetries {
++			continue // asked again under the same number
++		}
++		if err != nil {
++			return 0, err
++		}
++		if st != 0 {
++			return 0, statusErr(st, syscall.EAGAIN)
++		}
++		if len(rb) > want {
++			return 0, syscall.EPROTO
++		}
++		return copy(p, rb), nil
++	}
++}
++
++// Close closes a socket.
++func Close(h uint32) error {
++	st, _, err := sockCall(opClose, handleBody(h, 0), 0, callMs)
++	if err != nil {
++		return err
++	}
++	if st != 0 {
++		return statusErr(st, syscall.EIO)
++	}
++	return nil
++}
++
++// DNSError is a failed name resolution.
++type DNSError struct {
++	Status      uint16
++	NotFound    bool // the name has no address
++	Temporary   bool // asking again later may answer
++	Description string
++}
++
++func (e *DNSError) Error() string { return e.Description }
++
++// ResolveA answers name's IPv4 address from net.dns.
++//
++// Two servers answer as net.dns: the net.dns capsule, and net.core on
++// images where it serves names itself. Their statuses differ: 7 is "no
++// such name" from the capsule; net.core sends 10 for that and for a
++// failed upstream alike, and the capsule sends 10 for a refused caller.
++func ResolveA(name string) ([4]byte, error) {
++	var ip [4]byte
++	if len(name) == 0 || len(name) > 255 {
++		return ip, &DNSError{Status: 9, Description: "invalid name"}
++	}
++	st, rb, err := resolver.call(opResolveA, []byte(name), 4, dnsMs)
++	if err != nil {
++		return ip, &DNSError{Temporary: true, Description: "net.dns unreachable: " + err.Error()}
++	}
++	switch st {
++	case 0:
++		if len(rb) != 4 {
++			return ip, &DNSError{Description: "malformed net.dns reply"}
++		}
++		copy(ip[:], rb)
++		return ip, nil
++	case 6:
++		return ip, &DNSError{Status: st, Temporary: true, Description: "no answer from the name server"}
++	case 7:
++		return ip, &DNSError{Status: st, NotFound: true, Description: "no such host"}
++	case 8:
++		return ip, &DNSError{Status: st, Temporary: true, Description: "server failure"}
++	case 9:
++		return ip, &DNSError{Status: st, Description: "invalid name"}
++	case 10:
++		return ip, &DNSError{Status: st, NotFound: true, Description: "no such host, or lookup refused"}
++	case 11:
++		return ip, &DNSError{Status: st, Temporary: true, Description: "no network lease yet"}
++	case 12:
++		return ip, &DNSError{Status: st, Description: "names are not resolved on this route"}
++	}
++	return ip, &DNSError{Status: st, Description: "net.dns status " + itoa(int(st))}
++}
++
++func itoa(v int) string {
++	var b [8]byte
++	i := len(b)
++	for {
++		i--
++		b[i] = byte('0' + v%10)
++		v /= 10
++		if v == 0 {
++			return string(b[i:])
++		}
++	}
++}
+diff --git a/src/net/cgo_stub.go b/src/net/cgo_stub.go
+index 640f5a4f..847c4cd7 100644
+--- a/src/net/cgo_stub.go
++++ b/src/net/cgo_stub.go
+@@ -9,7 +9,7 @@
+ //   (Darwin always provides the cgo functions, in cgo_unix_syscall.go)
+ // - on wasip1, where cgo is never available
+ 
+-//go:build (netgo && unix) || (unix && !cgo && !darwin) || js || wasip1
++//go:build (netgo && unix) || (unix && !cgo && !darwin) || js || wasip1 || nonos
+ 
+ package net
+ 
+diff --git a/src/net/error_posix.go b/src/net/error_posix.go
+index 84f80440..10485ea9 100644
+--- a/src/net/error_posix.go
++++ b/src/net/error_posix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || js || wasip1 || windows
++//go:build unix || js || wasip1 || windows || nonos
+ 
+ package net
+ 
+diff --git a/src/net/error_unix.go b/src/net/error_unix.go
+index d6948670..50e56d0c 100644
+--- a/src/net/error_unix.go
++++ b/src/net/error_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || js || wasip1
++//go:build unix || js || wasip1 || nonos
+ 
+ package net
+ 
+diff --git a/src/net/fd_nonos.go b/src/net/fd_nonos.go
+new file mode 100644
+index 00000000..1ded9fed
+--- /dev/null
++++ b/src/net/fd_nonos.go
+@@ -0,0 +1,516 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package net
++
++import (
++	"context"
++	"internal/poll"
++	"internal/syscall/nonos"
++	"io"
++	"os"
++	"sync"
++	"sync/atomic"
++	"syscall"
++	"time"
++)
++
++const (
++	readSyscallName     = "recv"
++	readFromSyscallName = "recvfrom"
++	readMsgSyscallName  = "recvmsg"
++	writeSyscallName    = "send"
++	writeToSyscallName  = "sendto"
++	writeMsgSyscallName = "sendmsg"
++)
++
++// A netFD is a socket held by the net.sockets service, named by its
++// handle there.
++//
++// NONOS has no network poller yet, so a read that finds nothing, an
++// accept with nothing pending and a connect in progress wait here: they
++// ask the service again after a pause that grows to waitMax, and stop at
++// the deadline or when the socket is closed.
++type netFD struct {
++	// pfd carries the handle for RawConn, whose Control hands it to the
++	// caller. It is never initialized for I/O: reads and writes go to
++	// the service through the methods below.
++	pfd poll.FD
++
++	// immutable until Close
++	family      int
++	sotype      int
++	isConnected bool // handshake completed or use of association with peer
++	net         string
++	laddr       Addr
++	raddr       Addr
++
++	h      uint32 // the net.sockets handle
++	closed atomic.Bool
++
++	rdeadline atomic.Int64 // UnixNano; 0 means none
++	wdeadline atomic.Int64
++
++	rmu sync.Mutex // serializes reads
++	seq uint32     // number of the next read; under rmu
++
++	wmu  sync.Mutex             // serializes writes
++	peer *syscall.SockaddrInet4 // a datagram socket's peer; under wmu
++}
++
++const (
++	waitMin = 500 * time.Microsecond
++	waitMax = 10 * time.Millisecond
++)
++
++func newNonosFD(net string, family, sotype int, h uint32) *netFD {
++	fd := &netFD{family: family, sotype: sotype, net: net, h: h, seq: 1}
++	fd.pfd.Sysfd = int(h)
++	fd.pfd.IsStream = sotype == syscall.SOCK_STREAM
++	fd.pfd.ZeroReadIsEOF = sotype != syscall.SOCK_DGRAM
++	return fd
++}
++
++func (fd *netFD) name() string {
++	var ls, rs string
++	if fd.laddr != nil {
++		ls = fd.laddr.String()
++	}
++	if fd.raddr != nil {
++		rs = fd.raddr.String()
++	}
++	return fd.net + ":" + ls + "->" + rs
++}
++
++func (fd *netFD) ctrlNetwork() string {
++	switch fd.net[len(fd.net)-1] {
++	case '4', '6':
++		return fd.net
++	}
++	return fd.net + "4"
++}
++
++func (fd *netFD) setAddr(laddr, raddr Addr) {
++	fd.laddr = laddr
++	fd.raddr = raddr
++}
++
++// pause waits before the service is asked again: until the deadline in
++// dl if that comes first. It answers errClosing once the socket is
++// closed, and os.ErrDeadlineExceeded once the deadline has passed.
++func (fd *netFD) pause(dl *atomic.Int64, delay *time.Duration) error {
++	if fd.closed.Load() {
++		return ErrClosed
++	}
++	d := *delay
++	if t := dl.Load(); t != 0 {
++		left := time.Duration(t - time.Now().UnixNano())
++		if left <= 0 {
++			return os.ErrDeadlineExceeded
++		}
++		d = min(d, left)
++	}
++	time.Sleep(d)
++	*delay = min(*delay*2, waitMax)
++	if fd.closed.Load() {
++		return ErrClosed
++	}
++	return nil
++}
++
++// expired reports whether the deadline in dl has passed.
++func expired(dl *atomic.Int64) bool {
++	t := dl.Load()
++	return t != 0 && time.Now().UnixNano() >= t
++}
++
++// closedErr answers ErrClosed for an error that comes from using a handle
++// a concurrent Close has released.
++func (fd *netFD) closedErr(err error) error {
++	if fd.closed.Load() {
++		return ErrClosed
++	}
++	return err
++}
++
++func (fd *netFD) Close() error {
++	if fd.closed.Swap(true) {
++		return ErrClosed
++	}
++	return wrapSyscallError("close", nonos.Close(fd.h))
++}
++
++// shutdown is not available: net.sockets has no half-close.
++func (fd *netFD) shutdown(how int) error {
++	return wrapSyscallError("shutdown", syscall.ENOTSUP)
++}
++
++func (fd *netFD) closeRead() error  { return fd.shutdown(syscall.SHUT_RD) }
++func (fd *netFD) closeWrite() error { return fd.shutdown(syscall.SHUT_WR) }
++
++func (fd *netFD) Read(p []byte) (int, error) {
++	if fd.sotype == syscall.SOCK_DGRAM {
++		n, _, err := fd.readFrom(p)
++		return n, err
++	}
++	if len(p) == 0 {
++		return 0, nil
++	}
++	fd.rmu.Lock()
++	defer fd.rmu.Unlock()
++	delay := waitMin
++	for {
++		if fd.closed.Load() {
++			return 0, ErrClosed
++		}
++		if expired(&fd.rdeadline) {
++			return 0, os.ErrDeadlineExceeded
++		}
++		n, err := nonos.Recv(fd.h, fd.seq, p)
++		if err == nil && n > 0 {
++			fd.seq++
++			return n, nil
++		}
++		if err != nil && err != syscall.EAGAIN {
++			return 0, wrapSyscallError(readSyscallName, fd.closedErr(err))
++		}
++		// Nothing to read: the peer may have finished.
++		bits, err := nonos.Poll(fd.h)
++		if err == syscall.ENOTCONN {
++			// The transport is gone without reporting the peer
++			// finished: the connection was reset.
++			err = syscall.ECONNRESET
++		}
++		if err != nil {
++			return 0, wrapSyscallError(readSyscallName, fd.closedErr(err))
++		}
++		if bits&nonos.PollFinished != 0 {
++			return 0, io.EOF
++		}
++		if bits&nonos.PollReadable != 0 {
++			continue
++		}
++		if err := fd.pause(&fd.rdeadline, &delay); err != nil {
++			return 0, err
++		}
++	}
++}
++
++func (fd *netFD) Write(p []byte) (int, error) {
++	if fd.sotype == syscall.SOCK_DGRAM {
++		fd.wmu.Lock()
++		defer fd.wmu.Unlock()
++		if fd.peer == nil {
++			return 0, syscall.EDESTADDRREQ
++		}
++		return fd.sendDatagram(p)
++	}
++	fd.wmu.Lock()
++	defer fd.wmu.Unlock()
++	var n int
++	for {
++		if fd.closed.Load() {
++			return n, ErrClosed
++		}
++		// A SEND under way runs to its end: the deadline is looked at
++		// between pieces.
++		if expired(&fd.wdeadline) {
++			return n, os.ErrDeadlineExceeded
++		}
++		k := min(len(p)-n, nonos.MaxSend)
++		if err := nonos.Send(fd.h, p[n:n+k]); err != nil {
++			return n, wrapSyscallError(writeSyscallName, fd.closedErr(err))
++		}
++		n += k
++		if n == len(p) {
++			return n, nil
++		}
++	}
++}
++
++// sendDatagram sends p as one datagram to fd.peer. The caller holds wmu.
++func (fd *netFD) sendDatagram(p []byte) (int, error) {
++	if fd.closed.Load() {
++		return 0, ErrClosed
++	}
++	if expired(&fd.wdeadline) {
++		return 0, os.ErrDeadlineExceeded
++	}
++	if len(p) > nonos.MaxSend {
++		return 0, wrapSyscallError(writeSyscallName, syscall.EMSGSIZE)
++	}
++	if err := nonos.Send(fd.h, p); err != nil {
++		return 0, wrapSyscallError(writeSyscallName, fd.closedErr(err))
++	}
++	return len(p), nil
++}
++
++// setPeer points a datagram socket at sa, which the service needs before
++// a SEND. The caller holds wmu.
++func (fd *netFD) setPeer(sa *syscall.SockaddrInet4) error {
++	if fd.peer != nil && *fd.peer == *sa {
++		return nil
++	}
++	if err := nonos.ConnectStart(fd.h, sa.Addr, sa.Port); err != nil {
++		return wrapSyscallError("connect", fd.closedErr(err))
++	}
++	p := *sa
++	fd.peer = &p
++	return nil
++}
++
++// readFrom reads one datagram. The service puts its source in front of
++// it, the IPv4 address and then the port, little-endian. A connected
++// socket takes datagrams from its peer only, dropping others.
++func (fd *netFD) readFrom(p []byte) (int, syscall.Sockaddr, error) {
++	fd.rmu.Lock()
++	defer fd.rmu.Unlock()
++	buf := make([]byte, min(len(p)+datagramHeader, nonos.MaxRecv))
++	delay := waitMin
++	for {
++		if fd.closed.Load() {
++			return 0, nil, ErrClosed
++		}
++		if expired(&fd.rdeadline) {
++			return 0, nil, os.ErrDeadlineExceeded
++		}
++		n, err := nonos.Recv(fd.h, fd.seq, buf)
++		if err == nil {
++			fd.seq++
++			if n < datagramHeader {
++				return 0, nil, wrapSyscallError(readFromSyscallName, syscall.EPROTO)
++			}
++			from := &syscall.SockaddrInet4{Port: int(buf[4]) | int(buf[5])<<8}
++			copy(from.Addr[:], buf[:4])
++			if peer := fd.connectedPeer(); peer != nil && *peer != *from {
++				continue
++			}
++			return copy(p, buf[datagramHeader:n]), from, nil
++		}
++		if err != syscall.EAGAIN {
++			return 0, nil, wrapSyscallError(readFromSyscallName, fd.closedErr(err))
++		}
++		// POLL takes stream sockets only: a datagram socket waits.
++		if err := fd.pause(&fd.rdeadline, &delay); err != nil {
++			return 0, nil, err
++		}
++	}
++}
++
++// datagramHeader is the source address in front of a received datagram.
++const datagramHeader = 6
++
++// connectedPeer answers a connected datagram socket's peer, or nil.
++func (fd *netFD) connectedPeer() *syscall.SockaddrInet4 {
++	if !fd.isConnected {
++		return nil
++	}
++	fd.wmu.Lock()
++	defer fd.wmu.Unlock()
++	if fd.peer == nil {
++		return nil
++	}
++	sa := *fd.peer
++	return &sa
++}
++
++func (fd *netFD) readFromInet4(p []byte, sa *syscall.SockaddrInet4) (int, error) {
++	n, from, err := fd.readFrom(p)
++	if from != nil {
++		*sa = *from.(*syscall.SockaddrInet4)
++	}
++	return n, err
++}
++
++func (fd *netFD) readFromInet6(p []byte, sa *syscall.SockaddrInet6) (int, error) {
++	return 0, wrapSyscallError(readFromSyscallName, syscall.EAFNOSUPPORT)
++}
++
++func (fd *netFD) readMsg(p []byte, oob []byte, flags int) (n, oobn, retflags int, sa syscall.Sockaddr, err error) {
++	if flags != 0 {
++		return 0, 0, 0, nil, wrapSyscallError(readMsgSyscallName, syscall.ENOTSUP)
++	}
++	n, sa, err = fd.readFrom(p)
++	return n, 0, 0, sa, err
++}
++
++func (fd *netFD) readMsgInet4(p []byte, oob []byte, flags int, sa *syscall.SockaddrInet4) (n, oobn, retflags int, err error) {
++	if flags != 0 {
++		return 0, 0, 0, wrapSyscallError(readMsgSyscallName, syscall.ENOTSUP)
++	}
++	n, err = fd.readFromInet4(p, sa)
++	return n, 0, 0, err
++}
++
++func (fd *netFD) readMsgInet6(p []byte, oob []byte, flags int, sa *syscall.SockaddrInet6) (n, oobn, retflags int, err error) {
++	return 0, 0, 0, wrapSyscallError(readMsgSyscallName, syscall.EAFNOSUPPORT)
++}
++
++func (fd *netFD) writeTo(p []byte, sa syscall.Sockaddr) (int, error) {
++	sa4, ok := sa.(*syscall.SockaddrInet4)
++	if !ok {
++		return 0, wrapSyscallError(writeToSyscallName, syscall.EAFNOSUPPORT)
++	}
++	return fd.writeToInet4(p, sa4)
++}
++
++func (fd *netFD) writeToInet4(p []byte, sa *syscall.SockaddrInet4) (int, error) {
++	if fd.sotype != syscall.SOCK_DGRAM {
++		return 0, wrapSyscallError(writeToSyscallName, syscall.EISCONN)
++	}
++	fd.wmu.Lock()
++	defer fd.wmu.Unlock()
++	if err := fd.setPeer(sa); err != nil {
++		return 0, err
++	}
++	return fd.sendDatagram(p)
++}
++
++func (fd *netFD) writeToInet6(p []byte, sa *syscall.SockaddrInet6) (int, error) {
++	return 0, wrapSyscallError(writeToSyscallName, syscall.EAFNOSUPPORT)
++}
++
++func (fd *netFD) writeMsg(p []byte, oob []byte, sa syscall.Sockaddr) (n int, oobn int, err error) {
++	if len(oob) > 0 {
++		return 0, 0, wrapSyscallError(writeMsgSyscallName, syscall.ENOTSUP)
++	}
++	if sa == nil {
++		n, err = fd.Write(p)
++		return n, 0, err
++	}
++	n, err = fd.writeTo(p, sa)
++	return n, 0, err
++}
++
++func (fd *netFD) writeMsgInet4(p []byte, oob []byte, sa *syscall.SockaddrInet4) (n int, oobn int, err error) {
++	if len(oob) > 0 {
++		return 0, 0, wrapSyscallError(writeMsgSyscallName, syscall.ENOTSUP)
++	}
++	n, err = fd.writeToInet4(p, sa)
++	return n, 0, err
++}
++
++func (fd *netFD) writeMsgInet6(p []byte, oob []byte, sa *syscall.SockaddrInet6) (n int, oobn int, err error) {
++	return 0, 0, wrapSyscallError(writeMsgSyscallName, syscall.EAFNOSUPPORT)
++}
++
++// accept takes the next connection, waiting for one until the read
++// deadline. The service does not report the peer's address, so the new
++// connection's RemoteAddr is nil.
++func (fd *netFD) accept() (*netFD, error) {
++	delay := waitMin
++	for {
++		if fd.closed.Load() {
++			return nil, ErrClosed
++		}
++		h, err := nonos.Accept(fd.h)
++		if err == nil {
++			nfd := newNonosFD(fd.net, fd.family, fd.sotype, h)
++			nfd.isConnected = true
++			nfd.setAddr(fd.laddr, nil)
++			return nfd, nil
++		}
++		if err != syscall.EAGAIN {
++			return nil, wrapSyscallError("accept", fd.closedErr(err))
++		}
++		if err := fd.pause(&fd.rdeadline, &delay); err != nil {
++			return nil, err
++		}
++	}
++}
++
++// connect starts a stream connection and waits until it is up, refused,
++// or out of time: the context's deadline, or connectWait without one,
++// as long as net.sockets itself gives a connect.
++func (fd *netFD) connect(ctx context.Context, sa *syscall.SockaddrInet4) error {
++	if err := nonos.ConnectStart(fd.h, sa.Addr, sa.Port); err != nil {
++		return wrapSyscallError("connect", err)
++	}
++	if fd.sotype == syscall.SOCK_DGRAM {
++		fd.wmu.Lock()
++		p := *sa
++		fd.peer = &p
++		fd.wmu.Unlock()
++		return nil
++	}
++	end, ok := ctx.Deadline()
++	if !ok {
++		end = time.Now().Add(connectWait)
++	}
++	var dl atomic.Int64
++	dl.Store(end.UnixNano())
++	delay := waitMin
++	for {
++		bits, err := nonos.Poll(fd.h)
++		if err == syscall.ENOTCONN {
++			// The transport went away before the handshake ended.
++			err = syscall.ECONNREFUSED
++		}
++		if err != nil {
++			return wrapSyscallError("connect", err)
++		}
++		if bits&nonos.PollWritable != 0 {
++			return nil
++		}
++		if bits&nonos.PollFinished != 0 {
++			return wrapSyscallError("connect", syscall.ECONNREFUSED)
++		}
++		select {
++		case <-ctx.Done():
++			return mapErr(ctx.Err())
++		default:
++		}
++		if err := fd.pause(&dl, &delay); err != nil {
++			if err == os.ErrDeadlineExceeded {
++				if ctx.Err() != nil {
++					return mapErr(ctx.Err())
++				}
++				return wrapSyscallError("connect", syscall.ETIMEDOUT)
++			}
++			return err
++		}
++	}
++}
++
++// connectWait bounds a connect whose context has no deadline: the time
++// net.sockets gives a blocking connect to complete.
++const connectWait = 8 * time.Second
++
++func (fd *netFD) SetDeadline(t time.Time) error {
++	fd.SetReadDeadline(t)
++	return fd.SetWriteDeadline(t)
++}
++
++func (fd *netFD) SetReadDeadline(t time.Time) error {
++	fd.rdeadline.Store(deadlineNano(t))
++	return nil
++}
++
++func (fd *netFD) SetWriteDeadline(t time.Time) error {
++	fd.wdeadline.Store(deadlineNano(t))
++	return nil
++}
++
++func deadlineNano(t time.Time) int64 {
++	if t.IsZero() {
++		return 0
++	}
++	if n := t.UnixNano(); n > 0 {
++		return n
++	}
++	return 1 // a time before 1970 has passed
++}
++
++// dup is not available: a socket is no descriptor of this process.
++func (fd *netFD) dup() (*os.File, error) {
++	return nil, wrapSyscallError("dup", syscall.ENOTSUP)
++}
++
++// net.sockets has no socket options to set.
++func setReadBuffer(fd *netFD, bytes int) error  { return syscall.ENOPROTOOPT }
++func setWriteBuffer(fd *netFD, bytes int) error { return syscall.ENOPROTOOPT }
++func setKeepAlive(fd *netFD, keepalive bool) error {
++	return syscall.ENOPROTOOPT
++}
++func setLinger(fd *netFD, sec int) error { return syscall.ENOPROTOOPT }
+diff --git a/src/net/file_nonos.go b/src/net/file_nonos.go
+new file mode 100644
+index 00000000..e9059841
+--- /dev/null
++++ b/src/net/file_nonos.go
+@@ -0,0 +1,17 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package net
++
++import (
++	"os"
++	"syscall"
++)
++
++// A NONOS socket is a net.sockets handle, not a file of this process, so
++// no os.File can stand for one.
++
++func fileConn(f *os.File) (Conn, error)             { return nil, syscall.ENOTSUP }
++func fileListener(f *os.File) (Listener, error)     { return nil, syscall.ENOTSUP }
++func filePacketConn(f *os.File) (PacketConn, error) { return nil, syscall.ENOTSUP }
+diff --git a/src/net/hook_nonos.go b/src/net/hook_nonos.go
+new file mode 100644
+index 00000000..bf802505
+--- /dev/null
++++ b/src/net/hook_nonos.go
+@@ -0,0 +1,11 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package net
++
++var (
++	testHookCanceledDial = func() {} // for golang.org/issue/16523
++
++	hostsFilePath = "/etc/hosts"
++)
+diff --git a/src/net/interface_nonos.go b/src/net/interface_nonos.go
+new file mode 100644
+index 00000000..c8c705e6
+--- /dev/null
++++ b/src/net/interface_nonos.go
+@@ -0,0 +1,22 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package net
++
++import "syscall"
++
++// NONOS gives a program no list of the network interfaces: the network
++// stack's services keep them to themselves.
++
++func interfaceTable(ifindex int) ([]Interface, error) {
++	return nil, syscall.ENOTSUP
++}
++
++func interfaceAddrTable(ifi *Interface) ([]Addr, error) {
++	return nil, syscall.ENOTSUP
++}
++
++func interfaceMulticastAddrTable(ifi *Interface) ([]Addr, error) {
++	return nil, syscall.ENOTSUP
++}
+diff --git a/src/net/internal/socktest/main_test.go b/src/net/internal/socktest/main_test.go
+index 967ce679..97a899f1 100644
+--- a/src/net/internal/socktest/main_test.go
++++ b/src/net/internal/socktest/main_test.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build !js && !plan9 && !wasip1 && !windows
++//go:build !js && !plan9 && !wasip1 && !windows && !nonos
+ 
+ package socktest_test
+ 
+diff --git a/src/net/internal/socktest/main_unix_test.go b/src/net/internal/socktest/main_unix_test.go
+index 19ffb28b..9c1eec11 100644
+--- a/src/net/internal/socktest/main_unix_test.go
++++ b/src/net/internal/socktest/main_unix_test.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build !js && !plan9 && !wasip1 && !windows
++//go:build !js && !plan9 && !wasip1 && !windows && !nonos
+ 
+ package socktest_test
+ 
+diff --git a/src/net/internal/socktest/switch_unix.go b/src/net/internal/socktest/switch_unix.go
+index ff928776..2351b748 100644
+--- a/src/net/internal/socktest/switch_unix.go
++++ b/src/net/internal/socktest/switch_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || (js && wasm) || wasip1
++//go:build unix || (js && wasm) || wasip1 || nonos
+ 
+ package socktest
+ 
+diff --git a/src/net/iprawsock_posix.go b/src/net/iprawsock_posix.go
+index b25cb648..e1b744c6 100644
+--- a/src/net/iprawsock_posix.go
++++ b/src/net/iprawsock_posix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || js || wasip1 || windows
++//go:build unix || js || wasip1 || windows || nonos
+ 
+ package net
+ 
+diff --git a/src/net/ipsock_posix.go b/src/net/ipsock_posix.go
+index 1d5e8ef2..c081b036 100644
+--- a/src/net/ipsock_posix.go
++++ b/src/net/ipsock_posix.go
+@@ -2,90 +2,18 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || js || wasip1 || windows
++//go:build unix || js || wasip1 || windows || nonos
+ 
+ package net
+ 
+ import (
+ 	"context"
+-	"internal/poll"
+ 	"net/netip"
+ 	"runtime"
+ 	"syscall"
+ 	_ "unsafe" // for linkname
+ )
+ 
+-// probe probes IPv4, IPv6 and IPv4-mapped IPv6 communication
+-// capabilities which are controlled by the IPV6_V6ONLY socket option
+-// and kernel configuration.
+-//
+-// Should we try to use the IPv4 socket interface if we're only
+-// dealing with IPv4 sockets? As long as the host system understands
+-// IPv4-mapped IPv6, it's okay to pass IPv4-mapped IPv6 addresses to
+-// the IPv6 interface. That simplifies our code and is most
+-// general. Unfortunately, we need to run on kernels built without
+-// IPv6 support too. So probe the kernel to figure it out.
+-func (p *ipStackCapabilities) probe() {
+-	switch runtime.GOOS {
+-	case "js", "wasip1":
+-		// Both ipv4 and ipv6 are faked; see net_fake.go.
+-		p.ipv4Enabled = true
+-		p.ipv6Enabled = true
+-		p.ipv4MappedIPv6Enabled = true
+-		return
+-	}
+-
+-	s, err := sysSocket(syscall.AF_INET, syscall.SOCK_STREAM, syscall.IPPROTO_TCP)
+-	switch err {
+-	case syscall.EAFNOSUPPORT, syscall.EPROTONOSUPPORT:
+-	case nil:
+-		poll.CloseFunc(s)
+-		p.ipv4Enabled = true
+-	}
+-	var probes = []struct {
+-		laddr TCPAddr
+-		value int
+-	}{
+-		// IPv6 communication capability
+-		{laddr: TCPAddr{IP: ParseIP("::1")}, value: 1},
+-		// IPv4-mapped IPv6 address communication capability
+-		{laddr: TCPAddr{IP: IPv4(127, 0, 0, 1)}, value: 0},
+-	}
+-	switch runtime.GOOS {
+-	case "dragonfly", "openbsd":
+-		// The latest DragonFly BSD and OpenBSD kernels don't
+-		// support IPV6_V6ONLY=0. They always return an error
+-		// and we don't need to probe the capability.
+-		probes = probes[:1]
+-	}
+-	for i := range probes {
+-		s, err := sysSocket(syscall.AF_INET6, syscall.SOCK_STREAM, syscall.IPPROTO_TCP)
+-		if err != nil {
+-			continue
+-		}
+-		defer poll.CloseFunc(s)
+-		syscall.SetsockoptInt(s, syscall.IPPROTO_IPV6, syscall.IPV6_V6ONLY, probes[i].value)
+-		sa, err := probes[i].laddr.sockaddr(syscall.AF_INET6)
+-		if err != nil {
+-			continue
+-		}
+-		if err := syscall.Bind(s, sa); err != nil {
+-			// If the bind was denied by a security policy (BPF, seccomp,
+-			// SELinux, etc.), the kernel still supports IPv6 — the socket
+-			// was created and setsockopt succeeded. Only treat errors like
+-			// EADDRNOTAVAIL as lack of support. See go.dev/issue/77430.
+-			if err != syscall.EPERM && err != syscall.EACCES {
+-				continue
+-			}
+-		}
+-		if i == 0 {
+-			p.ipv6Enabled = true
+-		} else {
+-			p.ipv4MappedIPv6Enabled = true
+-		}
+-	}
+-}
+-
+ // favoriteAddrFamily returns the appropriate address family for the
+ // given network, laddr, raddr and mode.
+ //
+@@ -164,7 +92,7 @@ func favoriteAddrFamily(network string, laddr, raddr sockaddr, mode string) (fam
+ 
+ func internetSocket(ctx context.Context, net string, laddr, raddr sockaddr, sotype, proto int, mode string, ctrlCtxFn func(context.Context, string, string, syscall.RawConn) error) (fd *netFD, err error) {
+ 	switch runtime.GOOS {
+-	case "aix", "freebsd", "windows", "openbsd", "js", "wasip1":
++	case "aix", "freebsd", "windows", "openbsd", "js", "wasip1", "nonos":
+ 		if mode == "dial" && raddr.isWildcard() {
+ 			raddr = raddr.toLocal(net)
+ 		}
+diff --git a/src/net/ipsock_probe_posix.go b/src/net/ipsock_probe_posix.go
+new file mode 100644
+index 00000000..e0bcdd2a
+--- /dev/null
++++ b/src/net/ipsock_probe_posix.go
+@@ -0,0 +1,84 @@
++// Copyright 2009 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build unix || js || wasip1 || windows
++
++package net
++
++import (
++	"internal/poll"
++	"runtime"
++	"syscall"
++)
++
++// probe probes IPv4, IPv6 and IPv4-mapped IPv6 communication
++// capabilities which are controlled by the IPV6_V6ONLY socket option
++// and kernel configuration.
++//
++// Should we try to use the IPv4 socket interface if we're only
++// dealing with IPv4 sockets? As long as the host system understands
++// IPv4-mapped IPv6, it's okay to pass IPv4-mapped IPv6 addresses to
++// the IPv6 interface. That simplifies our code and is most
++// general. Unfortunately, we need to run on kernels built without
++// IPv6 support too. So probe the kernel to figure it out.
++func (p *ipStackCapabilities) probe() {
++	switch runtime.GOOS {
++	case "js", "wasip1":
++		// Both ipv4 and ipv6 are faked; see net_fake.go.
++		p.ipv4Enabled = true
++		p.ipv6Enabled = true
++		p.ipv4MappedIPv6Enabled = true
++		return
++	}
++
++	s, err := sysSocket(syscall.AF_INET, syscall.SOCK_STREAM, syscall.IPPROTO_TCP)
++	switch err {
++	case syscall.EAFNOSUPPORT, syscall.EPROTONOSUPPORT:
++	case nil:
++		poll.CloseFunc(s)
++		p.ipv4Enabled = true
++	}
++	var probes = []struct {
++		laddr TCPAddr
++		value int
++	}{
++		// IPv6 communication capability
++		{laddr: TCPAddr{IP: ParseIP("::1")}, value: 1},
++		// IPv4-mapped IPv6 address communication capability
++		{laddr: TCPAddr{IP: IPv4(127, 0, 0, 1)}, value: 0},
++	}
++	switch runtime.GOOS {
++	case "dragonfly", "openbsd":
++		// The latest DragonFly BSD and OpenBSD kernels don't
++		// support IPV6_V6ONLY=0. They always return an error
++		// and we don't need to probe the capability.
++		probes = probes[:1]
++	}
++	for i := range probes {
++		s, err := sysSocket(syscall.AF_INET6, syscall.SOCK_STREAM, syscall.IPPROTO_TCP)
++		if err != nil {
++			continue
++		}
++		defer poll.CloseFunc(s)
++		syscall.SetsockoptInt(s, syscall.IPPROTO_IPV6, syscall.IPV6_V6ONLY, probes[i].value)
++		sa, err := probes[i].laddr.sockaddr(syscall.AF_INET6)
++		if err != nil {
++			continue
++		}
++		if err := syscall.Bind(s, sa); err != nil {
++			// If the bind was denied by a security policy (BPF, seccomp,
++			// SELinux, etc.), the kernel still supports IPv6 — the socket
++			// was created and setsockopt succeeded. Only treat errors like
++			// EADDRNOTAVAIL as lack of support. See go.dev/issue/77430.
++			if err != syscall.EPERM && err != syscall.EACCES {
++				continue
++			}
++		}
++		if i == 0 {
++			p.ipv6Enabled = true
++		} else {
++			p.ipv4MappedIPv6Enabled = true
++		}
++	}
++}
+diff --git a/src/net/lookup_nonos.go b/src/net/lookup_nonos.go
+new file mode 100644
+index 00000000..15881235
+--- /dev/null
++++ b/src/net/lookup_nonos.go
+@@ -0,0 +1,150 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package net
++
++import (
++	"context"
++	"internal/syscall/nonos"
++)
++
++// Names on NONOS are resolved by the net.dns service, which answers IPv4
++// addresses (A records) only. /etc/hosts, when the store has one, is
++// read first, and "localhost" is the loopback address, as RFC 6761 asks.
++
++func lookupProtocol(_ context.Context, name string) (int, error) {
++	return lookupProtocolMap(name)
++}
++
++func (r *Resolver) lookupHost(ctx context.Context, host string) ([]string, error) {
++	ips, err := r.lookupIP(ctx, "ip4", host)
++	if err != nil {
++		return nil, err
++	}
++	addrs := make([]string, len(ips))
++	for i, ip := range ips {
++		addrs[i] = ip.String()
++	}
++	return addrs, nil
++}
++
++func (r *Resolver) lookupIP(ctx context.Context, network, host string) ([]IPAddr, error) {
++	if addrs, _ := lookupStaticHost(host); len(addrs) > 0 {
++		var ips []IPAddr
++		for _, a := range addrs {
++			ip, zone := splitHostZone(a)
++			if p := ParseIP(ip); p != nil && (network != "ip6" || p.To4() == nil) && (network != "ip4" || p.To4() != nil) {
++				ips = append(ips, IPAddr{IP: p, Zone: zone})
++			}
++		}
++		if len(ips) > 0 {
++			return ips, nil
++		}
++	}
++	if isLocalhostName(host) {
++		if network == "ip6" {
++			return []IPAddr{{IP: IPv6loopback}}, nil
++		}
++		return []IPAddr{{IP: IPv4(127, 0, 0, 1)}}, nil
++	}
++	if network == "ip6" {
++		return nil, newDNSError(errNoSuchHost, host, "net.dns")
++	}
++	ip, err := resolveA(ctx, host)
++	if err != nil {
++		return nil, err
++	}
++	return []IPAddr{{IP: IPv4(ip[0], ip[1], ip[2], ip[3])}}, nil
++}
++
++func isLocalhostName(host string) bool {
++	h := host
++	if len(h) > 0 && h[len(h)-1] == '.' {
++		h = h[:len(h)-1]
++	}
++	return isLocalhost(h)
++}
++
++// resolveA asks net.dns for host's address. The call holds a thread for
++// as long as the service takes, up to its own deadline; the context's
++// end stops the wait, not the call.
++func resolveA(ctx context.Context, host string) ([4]byte, error) {
++	if err := acquireThread(ctx); err != nil {
++		return [4]byte{}, newDNSError(mapErr(err), host, "net.dns")
++	}
++	type result struct {
++		ip  [4]byte
++		err error
++	}
++	ch := make(chan result, 1)
++	go func() {
++		defer releaseThread()
++		ip, err := nonos.ResolveA(host)
++		ch <- result{ip, err}
++	}()
++	select {
++	case <-ctx.Done():
++		return [4]byte{}, newDNSError(mapErr(ctx.Err()), host, "net.dns")
++	case r := <-ch:
++		if r.err == nil {
++			return r.ip, nil
++		}
++		de, ok := r.err.(*nonos.DNSError)
++		if !ok {
++			return [4]byte{}, newDNSError(r.err, host, "net.dns")
++		}
++		return [4]byte{}, &DNSError{
++			Err:         de.Description,
++			Name:        host,
++			Server:      "net.dns",
++			IsTemporary: de.Temporary,
++			IsNotFound:  de.NotFound,
++		}
++	}
++}
++
++func (r *Resolver) lookupPort(ctx context.Context, network, service string) (int, error) {
++	return goLookupPort(network, service)
++}
++
++// lookupCNAME answers name itself when it resolves: net.dns follows
++// aliases without reporting them.
++func (r *Resolver) lookupCNAME(ctx context.Context, name string) (string, error) {
++	if _, err := r.lookupIP(ctx, "ip4", name); err != nil {
++		return "", err
++	}
++	return absDomainName(name), nil
++}
++
++// errRecordType is the answer for records net.dns does not serve.
++const errRecordType = "net.dns serves A records only"
++
++func (r *Resolver) lookupSRV(ctx context.Context, service, proto, name string) (string, []*SRV, error) {
++	return "", nil, &DNSError{Err: errRecordType, Name: name, Server: "net.dns"}
++}
++
++func (r *Resolver) lookupMX(ctx context.Context, name string) ([]*MX, error) {
++	return nil, &DNSError{Err: errRecordType, Name: name, Server: "net.dns"}
++}
++
++func (r *Resolver) lookupNS(ctx context.Context, name string) ([]*NS, error) {
++	return nil, &DNSError{Err: errRecordType, Name: name, Server: "net.dns"}
++}
++
++func (r *Resolver) lookupTXT(ctx context.Context, name string) ([]string, error) {
++	return nil, &DNSError{Err: errRecordType, Name: name, Server: "net.dns"}
++}
++
++func (r *Resolver) lookupAddr(ctx context.Context, addr string) ([]string, error) {
++	if names := lookupStaticAddr(addr); len(names) > 0 {
++		return names, nil
++	}
++	return nil, &DNSError{Err: errRecordType, Name: addr, Server: "net.dns"}
++}
++
++// concurrentThreadsLimit bounds the net.dns calls in flight, each of
++// which holds a thread.
++func concurrentThreadsLimit() int {
++	return 64
++}
+diff --git a/src/net/main_nonos_test.go b/src/net/main_nonos_test.go
+new file mode 100644
+index 00000000..afc2cf3c
+--- /dev/null
++++ b/src/net/main_nonos_test.go
+@@ -0,0 +1,19 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package net
++
++import "os/exec"
++
++// NONOS sockets do not pass through the socket-call hooks socktest
++// intercepts, so there are no hooks to install, and a socket cannot be
++// handed to a child process.
++
++func installTestHooks() {}
++
++func uninstallTestHooks() {}
++
++func forceCloseSockets() {}
++
++func addCmdInheritedHandle(cmd *exec.Cmd, fd uintptr) {}
+diff --git a/src/net/net_nonos.go b/src/net/net_nonos.go
+new file mode 100644
+index 00000000..9f4b87d3
+--- /dev/null
++++ b/src/net/net_nonos.go
+@@ -0,0 +1,159 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package net
++
++import (
++	"context"
++	"internal/syscall/nonos"
++	"os"
++	"syscall"
++)
++
++// socket makes a socket on net.sockets: connected to raddr when there is
++// one, otherwise bound to laddr and, for a stream, listening.
++func socket(ctx context.Context, net string, family, sotype, proto int, ipv6only bool, laddr, raddr sockaddr, ctrlCtxFn func(context.Context, string, string, syscall.RawConn) error) (fd *netFD, err error) {
++	if family != syscall.AF_INET {
++		return nil, os.NewSyscallError("socket", syscall.EAFNOSUPPORT)
++	}
++	var kind int
++	switch sotype {
++	case syscall.SOCK_STREAM:
++		kind = nonos.KindStream
++	case syscall.SOCK_DGRAM:
++		kind = nonos.KindDatagram
++	default:
++		return nil, os.NewSyscallError("socket", syscall.EPROTONOSUPPORT)
++	}
++	var lsa, rsa *syscall.SockaddrInet4
++	if laddr != nil {
++		if lsa, err = inet4(laddr); err != nil {
++			return nil, err
++		}
++	}
++	if raddr != nil {
++		if rsa, err = inet4(raddr); err != nil {
++			return nil, err
++		}
++	}
++
++	h, err := nonos.Socket(kind)
++	if err != nil {
++		return nil, os.NewSyscallError("socket", err)
++	}
++	fd = newNonosFD(net, family, sotype, h)
++	made := fd
++	defer func() {
++		if err != nil {
++			made.Close()
++		}
++	}()
++
++	if ctrlCtxFn != nil {
++		var a string
++		if rsa != nil {
++			a = raddr.String()
++		} else if lsa != nil {
++			a = laddr.String()
++		}
++		if err := ctrlCtxFn(ctx, fd.ctrlNetwork(), a, newRawConn(fd)); err != nil {
++			return nil, err
++		}
++	}
++
++	// The service sends a datagram only from a bound port, and keeps
++	// no ephemeral ports of its own, so a socket with no local port, or
++	// port 0, gets one chosen here.
++	if lsa != nil || sotype == syscall.SOCK_DGRAM || rsa == nil {
++		if lsa == nil {
++			lsa = &syscall.SockaddrInet4{}
++		}
++		if err := bindPort(h, lsa); err != nil {
++			return nil, err
++		}
++		fd.laddr = sockaddrToAddr(net, lsa)
++	}
++
++	if rsa == nil {
++		if sotype == syscall.SOCK_STREAM {
++			if err := nonos.Listen(h); err != nil {
++				return nil, os.NewSyscallError("listen", err)
++			}
++		}
++		return fd, nil
++	}
++	if err := fd.connect(ctx, rsa); err != nil {
++		return nil, err
++	}
++	fd.isConnected = true
++	fd.raddr = raddr
++	return fd, nil
++}
++
++// inet4 answers a's IPv4 socket address, or nil for an absent address
++// (a nil *TCPAddr, say); net.sockets has no IPv6.
++func inet4(a sockaddr) (*syscall.SockaddrInet4, error) {
++	sa, err := a.sockaddr(syscall.AF_INET)
++	if err != nil {
++		return nil, err
++	}
++	if sa == nil {
++		return nil, nil
++	}
++	sa4, ok := sa.(*syscall.SockaddrInet4)
++	if !ok {
++		return nil, os.NewSyscallError("socket", syscall.EAFNOSUPPORT)
++	}
++	return sa4, nil
++}
++
++// The dynamic port range of RFC 6335, which ephemeral ports come from.
++const (
++	ephemeralLow   = 49152
++	ephemeralHigh  = 65535
++	ephemeralTries = 64
++)
++
++// bindPort binds h to sa's port, or, for port 0, to a free ephemeral
++// port, which it writes into sa.
++func bindPort(h uint32, sa *syscall.SockaddrInet4) error {
++	if sa.Port != 0 {
++		if err := nonos.Bind(h, sa.Addr, sa.Port); err != nil {
++			return os.NewSyscallError("bind", err)
++		}
++		return nil
++	}
++	for range ephemeralTries {
++		port := ephemeralLow + randIntn(ephemeralHigh-ephemeralLow+1)
++		err := nonos.Bind(h, sa.Addr, port)
++		if err == nil {
++			sa.Port = port
++			return nil
++		}
++		if err != syscall.EADDRINUSE {
++			return os.NewSyscallError("bind", err)
++		}
++	}
++	return os.NewSyscallError("bind", syscall.EADDRINUSE)
++}
++
++func sockaddrToAddr(net string, sa *syscall.SockaddrInet4) Addr {
++	ip := IPv4(sa.Addr[0], sa.Addr[1], sa.Addr[2], sa.Addr[3])
++	switch net {
++	case "udp", "udp4":
++		return &UDPAddr{IP: ip, Port: sa.Port}
++	}
++	return &TCPAddr{IP: ip, Port: sa.Port}
++}
++
++// maxListenerBacklog is the backlog Listen would ask for; net.sockets
++// sizes its own queue and takes none.
++func maxListenerBacklog() int {
++	return syscall.SOMAXCONN
++}
++
++// probe records what net.sockets offers: IPv4, and no IPv6.
++func (p *ipStackCapabilities) probe() {
++	p.ipv4Enabled = true
++}
+diff --git a/src/net/platform_nonos_test.go b/src/net/platform_nonos_test.go
+new file mode 100644
+index 00000000..223f1c5f
+--- /dev/null
++++ b/src/net/platform_nonos_test.go
+@@ -0,0 +1,10 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package net
++
++// net.sockets has no Unix domain sockets.
++func supportsUnixSocket() bool {
++	return false
++}
+diff --git a/src/net/platform_test.go b/src/net/platform_test.go
+index f8317104..fd8f9661 100644
+--- a/src/net/platform_test.go
++++ b/src/net/platform_test.go
+@@ -20,7 +20,7 @@ func testableNetwork(network string) bool {
+ 	case "ip+nopriv":
+ 	case "ip", "ip4", "ip6":
+ 		switch runtime.GOOS {
+-		case "plan9":
++		case "plan9", "nonos":
+ 			return false
+ 		default:
+ 			if os.Getuid() != 0 {
+@@ -148,7 +148,7 @@ func condFatalf(t *testing.T, network string, format string, args ...any) {
+ 	// A few APIs like File and Read/WriteMsg{UDP,IP} are not
+ 	// fully implemented yet on Plan 9 and Windows.
+ 	switch runtime.GOOS {
+-	case "windows", "js", "wasip1":
++	case "windows", "js", "wasip1", "nonos":
+ 		if network == "file+net" {
+ 			t.Logf(format, args...)
+ 			return
+diff --git a/src/net/port_unix.go b/src/net/port_unix.go
+index df73dbab..fd5ed060 100644
+--- a/src/net/port_unix.go
++++ b/src/net/port_unix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || js || wasip1
++//go:build unix || js || wasip1 || nonos
+ 
+ // Read system port mappings from /etc/services
+ 
+diff --git a/src/net/rawconn_nonos_test.go b/src/net/rawconn_nonos_test.go
+new file mode 100644
+index 00000000..54143e86
+--- /dev/null
++++ b/src/net/rawconn_nonos_test.go
+@@ -0,0 +1,35 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package net
++
++import (
++	"syscall"
++)
++
++// A NONOS RawConn hands its callback the net.sockets handle. There is no
++// raw read or write on a handle, and no socket option to set through one.
++
++func readRawConn(c syscall.RawConn, b []byte) (int, error) {
++	return 0, syscall.ENOTSUP
++}
++
++func writeRawConn(c syscall.RawConn, b []byte) error {
++	return syscall.ENOTSUP
++}
++
++func controlRawConn(c syscall.RawConn, addr Addr) error {
++	var handle uintptr
++	if err := c.Control(func(s uintptr) { handle = s }); err != nil {
++		return err
++	}
++	if handle == 0 {
++		return syscall.EBADF
++	}
++	return nil
++}
++
++func controlOnConnSetup(network string, address string, c syscall.RawConn) error {
++	return controlRawConn(c, nil)
++}
+diff --git a/src/net/sockaddr_posix.go b/src/net/sockaddr_posix.go
+index c5604fca..09adaad0 100644
+--- a/src/net/sockaddr_posix.go
++++ b/src/net/sockaddr_posix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || js || wasip1 || windows
++//go:build unix || js || wasip1 || windows || nonos
+ 
+ package net
+ 
+diff --git a/src/net/sockoptip_stub.go b/src/net/sockoptip_stub.go
+index 23891a86..4f9a420a 100644
+--- a/src/net/sockoptip_stub.go
++++ b/src/net/sockoptip_stub.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build js || wasip1
++//go:build js || wasip1 || nonos
+ 
+ package net
+ 
+diff --git a/src/net/tcpsock_posix.go b/src/net/tcpsock_posix.go
+index 7bca8dca..7e1f5f71 100644
+--- a/src/net/tcpsock_posix.go
++++ b/src/net/tcpsock_posix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || js || wasip1 || windows
++//go:build unix || js || wasip1 || windows || nonos
+ 
+ package net
+ 
+diff --git a/src/net/tcpsockopt_stub.go b/src/net/tcpsockopt_stub.go
+index b789e0ae..04ed22bc 100644
+--- a/src/net/tcpsockopt_stub.go
++++ b/src/net/tcpsockopt_stub.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build js || wasip1
++//go:build js || wasip1 || nonos
+ 
+ package net
+ 
+diff --git a/src/net/udpsock_posix.go b/src/net/udpsock_posix.go
+index 99e4359e..48f3c398 100644
+--- a/src/net/udpsock_posix.go
++++ b/src/net/udpsock_posix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || js || wasip1 || windows
++//go:build unix || js || wasip1 || windows || nonos
+ 
+ package net
+ 
+diff --git a/src/net/unixsock_posix.go b/src/net/unixsock_posix.go
+index dc01b387..2cfbb30d 100644
+--- a/src/net/unixsock_posix.go
++++ b/src/net/unixsock_posix.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build unix || js || wasip1 || windows
++//go:build unix || js || wasip1 || windows || nonos
+ 
+ package net
+ 
+diff --git a/src/net/unixsock_readmsg_other.go b/src/net/unixsock_readmsg_other.go
+index 4bef3ee7..d37c5174 100644
+--- a/src/net/unixsock_readmsg_other.go
++++ b/src/net/unixsock_readmsg_other.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build js || wasip1 || windows
++//go:build js || wasip1 || windows || nonos
+ 
+ package net
+ 
+diff --git a/src/net/unixsock_test.go b/src/net/unixsock_test.go
+index 9c2d3091..6cf91993 100644
+--- a/src/net/unixsock_test.go
++++ b/src/net/unixsock_test.go
+@@ -2,7 +2,7 @@
+ // Use of this source code is governed by a BSD-style
+ // license that can be found in the LICENSE file.
+ 
+-//go:build !plan9
++//go:build !plan9 && !nonos
+ 
+ package net
+ 
+diff --git a/src/syscall/net_nonos.go b/src/syscall/net_nonos.go
+new file mode 100644
+index 00000000..e112919e
+--- /dev/null
++++ b/src/syscall/net_nonos.go
+@@ -0,0 +1,64 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package syscall
++
++// The socket constants and address types package net uses. NONOS sockets
++// are not descriptors in this package's table: they are handles held by
++// the net.sockets service, which package net reaches through
++// internal/syscall/nonos.
++
++const (
++	AF_UNSPEC = iota
++	AF_UNIX
++	AF_INET
++	AF_INET6
++)
++
++const (
++	SOCK_STREAM = 1 + iota
++	SOCK_DGRAM
++	SOCK_RAW
++	SOCK_SEQPACKET
++)
++
++const (
++	IPPROTO_IP   = 0
++	IPPROTO_IPV4 = 4
++	IPPROTO_IPV6 = 0x29
++	IPPROTO_TCP  = 6
++	IPPROTO_UDP  = 0x11
++)
++
++// SOMAXCONN is the listen backlog Go asks for; net.sockets keeps its own.
++const SOMAXCONN = 0x80
++
++const (
++	_ = iota
++	IPV6_V6ONLY
++	SO_ERROR
++)
++
++const (
++	SHUT_RD   = 0x1
++	SHUT_WR   = 0x2
++	SHUT_RDWR = SHUT_RD | SHUT_WR
++)
++
++type Sockaddr any
++
++type SockaddrInet4 struct {
++	Port int
++	Addr [4]byte
++}
++
++type SockaddrInet6 struct {
++	Port   int
++	ZoneId uint32
++	Addr   [16]byte
++}
++
++type SockaddrUnix struct {
++	Name string
++}
