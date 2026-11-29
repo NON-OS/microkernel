@@ -35,6 +35,7 @@ mod rescan;
 mod source;
 mod state;
 mod survey;
+mod tpm_owner;
 mod ui;
 
 pub use app::Install;

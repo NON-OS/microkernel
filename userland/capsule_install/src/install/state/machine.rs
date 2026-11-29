@@ -62,6 +62,8 @@ pub struct State {
     /// prepare it for an update, and says here what the kernel answered.
     pub installed: bool,
     pub handover: Option<i64>,
+    /// The answer to the TPM ownership question, once asked.
+    pub owned: Option<crate::install::tpm_owner::Owned>,
 }
 
 /// Milliseconds of uptime.

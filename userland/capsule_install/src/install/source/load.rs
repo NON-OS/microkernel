@@ -28,8 +28,8 @@ use alloc::vec::Vec;
 use nonos_disk::NonosImage;
 use nonos_libc::{
     mk_install_source, mk_install_source_size, INSTALL_SOURCE_BOOT_ROOT_RECORD,
-    INSTALL_SOURCE_BOOT_TRAILER, INSTALL_SOURCE_KERNEL_APPROVAL, INSTALL_SOURCE_KERNEL_IMAGE,
-    INSTALL_SOURCE_LOADER_IMAGE,
+    INSTALL_SOURCE_BOOT_TRAILER, INSTALL_SOURCE_FLOOR_APPROVAL, INSTALL_SOURCE_KERNEL_APPROVAL,
+    INSTALL_SOURCE_KERNEL_IMAGE, INSTALL_SOURCE_LOADER_IMAGE,
 };
 
 /// The loader's configuration as `nonos-mk-esp` writes it. Two lines, and
@@ -45,6 +45,7 @@ pub struct Image {
     pub boot_trailer: &'static [u8],
     pub boot_root: &'static [u8],
     pub kernel_approval: Option<&'static [u8]>,
+    pub floor_approval: Option<&'static [u8]>,
 }
 
 impl Image {
@@ -66,12 +67,16 @@ impl Image {
         /* The running image may carry none; the installed one then has none
          * either, and its device secret stays sealed the same way. */
         let kernel_approval = read_all(INSTALL_SOURCE_KERNEL_APPROVAL).ok().filter(|a| !a.is_empty());
+        /* The same for the floor's approvals: an installed disk carries what
+         * the running image carried. */
+        let floor_approval = read_all(INSTALL_SOURCE_FLOOR_APPROVAL).ok().filter(|a| !a.is_empty());
         Ok(Image {
             loader: Vec::leak(loader),
             kernel: Vec::leak(kernel),
             boot_trailer: Vec::leak(boot_trailer),
             boot_root: Vec::leak(boot_root),
             kernel_approval: kernel_approval.map(Vec::leak).map(|a| &*a),
+            floor_approval: floor_approval.map(Vec::leak).map(|a| &*a),
         })
     }
 
@@ -83,6 +88,7 @@ impl Image {
             boot_trailer: self.boot_trailer,
             boot_root: self.boot_root,
             kernel_approval: self.kernel_approval,
+            floor_approval: self.floor_approval,
         }
     }
 }
