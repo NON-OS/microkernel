@@ -17,6 +17,7 @@
 //! A change through the window manager: minimise and restore.
 
 use super::types::Desk;
+#[cfg(feature = "desktop-dock")]
 use crate::window::full_screen::covers_dock_at;
 use crate::window::Visibility;
 use crate::z_order::raise;
@@ -28,11 +29,15 @@ impl Desk {
     /// takes it (server/wm_notify.rs), then the shell's sync.
     pub(super) fn wm_change(&mut self, pid: u32, change: impl FnOnce(&mut Self, u32)) {
         let wid = 0x5749_4E00 | pid;
+        #[cfg(feature = "desktop-dock")]
         let was = covers_dock_at(&self.windows, pid, wid);
         change(self, wid);
-        let now = covers_dock_at(&self.windows, pid, wid);
-        if now != was && self.shell != 0 {
-            crate::taskbar::set_full_screen(&mut self.taskbar, pid, wid, now);
+        #[cfg(feature = "desktop-dock")]
+        {
+            let now = covers_dock_at(&self.windows, pid, wid);
+            if now != was && self.shell != 0 {
+                crate::taskbar::set_full_screen(&mut self.taskbar, pid, wid, now);
+            }
         }
         self.shell_sync();
     }
