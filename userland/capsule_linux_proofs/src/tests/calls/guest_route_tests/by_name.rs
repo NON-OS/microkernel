@@ -53,7 +53,7 @@ fn the_nym_path_opens_through_route_link_at_net_socks5() {
 fn service(p: Path) -> &'static str {
     match p {
         Path::Nym(_) => "net.socks5",
-        Path::Anyone(_) => "net.anon",
+        Path::Tor(_) => "net.anon",
         Path::Wait(..) => "none yet",
     }
 }
