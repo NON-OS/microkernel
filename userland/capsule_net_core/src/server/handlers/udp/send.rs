@@ -18,14 +18,20 @@ use smoltcp::socket::udp;
 use smoltcp::wire::{IpAddress, IpEndpoint, Ipv4Address};
 
 use crate::protocol::udp::{
-    E_BAD_ADDR, E_BAD_LEN, E_NOT_CONNECTED, E_NO_SOCKET, E_OK, MAGIC_NUDP, OP_SEND,
+    E_BAD_ADDR, E_BAD_LEN, E_NOT_CONNECTED, E_NO_SOCKET, E_OK, E_REFUSED, MAGIC_NUDP, OP_SEND,
 };
+use crate::server::handlers::tcp::listen::may_connect;
 use crate::server::parse_req::Request;
 use crate::server::respond::reply;
 use crate::state;
 use crate::udp_ports;
 
 pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
+    // Off the Direct route only the anonymity transports reach the clearnet.
+    if !may_connect(sender_pid) {
+        let _ = reply(sender_pid, MAGIC_NUDP, OP_SEND, E_REFUSED, req.request_id, &[], tx);
+        return;
+    }
     if body.len() < 8 {
         let _ = reply(sender_pid, MAGIC_NUDP, OP_SEND, E_BAD_LEN, req.request_id, &[], tx);
         return;

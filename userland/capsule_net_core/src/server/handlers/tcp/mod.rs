@@ -28,5 +28,6 @@ pub mod reset;
 pub mod send;
 pub mod smoltcp_state_to_code;
 pub mod state;
+pub mod watch;
 
 pub use dispatch::dispatch;

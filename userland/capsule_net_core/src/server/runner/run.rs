@@ -48,6 +48,9 @@ pub fn run() -> ! {
             }
             Turn::Neither => {}
         }
+        // Every level a watch names can have moved since the last look: by
+        // the poll just run, or by the request handled last time round.
+        crate::watch::sweep();
         // Lookups are answered here, after a poll, never pumped to their end
         // inside dispatch, where they held every other client for up to 3 s.
         if waiting {

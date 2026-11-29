@@ -45,11 +45,16 @@ pub fn is_listener(handle: u32) -> bool {
 }
 
 pub fn open(owner: u32, port: u16, socket: SocketHandle) -> Result<u32, Refusal> {
-    TABLE.lock().open(owner, port, socket)
+    let index = TABLE.lock().open(owner, port, socket)?;
+    // A new listener never inherits a watch left on its handle number.
+    crate::watch::unwatch(crate::watch::key::Watched::Listener { owner, index });
+    Ok(index)
 }
 
 pub fn close(handle: u32, owner: u32) -> Option<Vec<SocketHandle>> {
-    TABLE.lock().close(handle, owner)
+    let taken = TABLE.lock().close(handle, owner)?;
+    crate::watch::unwatch(crate::watch::key::Watched::Listener { owner, index: handle });
+    Some(taken)
 }
 
 /// The oldest connection `handle`'s queue holds whose handshake is done,
