@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::protocol::tcp::{MAGIC_NTCP, OP_CONNECT};
+use crate::protocol::tcp::{E_REFUSED, MAGIC_NTCP, OP_CONNECT};
+use crate::server::handlers::tcp::listen::may_connect_to;
 use crate::server::handlers::tcp::connect::types::ConnectOutcome;
 use crate::server::handlers::tcp::connect::{endpoint, open_socket, reply_outcome};
 use crate::server::parse_req::Request;
@@ -28,6 +29,12 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
             return;
         }
     };
+    // Off the Direct route only the anonymity transports reach the clearnet,
+    // and a development build's own dev-mirror relay (gate.rs).
+    if !may_connect_to(sender_pid, endpoint.remote, endpoint.port) {
+        let _ = reply(sender_pid, MAGIC_NTCP, OP_CONNECT, E_REFUSED, req.request_id, &[], tx);
+        return;
+    }
     // A full table may be full of connections whose clients have ended.
     let outcome = match open_socket::open_socket(sender_pid, endpoint) {
         ConnectOutcome::TableFull => {
