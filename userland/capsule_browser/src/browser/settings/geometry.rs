@@ -23,7 +23,7 @@ pub(super) const ROW_H: i32 = 30;
 pub(super) const ROW_STEP: i32 = 36;
 pub(super) const FIRST_ROW_Y: i32 = PANEL_TOP + 70;
 /* The three networks, top to bottom, then the proxy row and the search line. */
-pub(super) const ROWS: [Network; 3] = [Network::Direct, Network::Nym, Network::Anyone];
+pub(super) const ROWS: [Network; 3] = [Network::Direct, Network::Nym, Network::Tor];
 pub(super) const PROXY_Y: i32 = FIRST_ROW_Y + 3 * ROW_STEP;
 pub(super) const SEARCH_Y: i32 = PROXY_Y + 44;
 
