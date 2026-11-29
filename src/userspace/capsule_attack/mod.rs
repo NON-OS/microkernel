@@ -23,6 +23,7 @@
 compile_error!("the attack suite's capsule is a development test and never ships in a release");
 
 mod embed;
+mod gates;
 mod spawn;
 
 pub use spawn::run;
