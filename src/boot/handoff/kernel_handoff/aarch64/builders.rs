@@ -47,17 +47,23 @@ pub(super) fn cpus(info: &BootInfo) -> CpuTopology {
     CpuTopology { boot_cpu_id: 0, cpu_count: info.cpu_count }
 }
 
-pub(super) fn timing() -> TimingHandoff {
+pub(super) fn timing(loader: Option<&BootHandoffV1>) -> TimingHandoff {
     // CNTFRQ_EL0 is the generic timer's tick rate, and the clock needs it to
     // turn a counter delta into milliseconds. Leaving it unset stops the clock
     // advancing at all, which does not fail loudly: anything waiting on elapsed
     // time waits forever, and the boot simply stops making progress.
     //
     // Zero means firmware never told the part its own frequency and there is
-    // nothing to infer from, so `None` stays the honest answer there. The device
-    // tree carries no wall-clock time either way; the RTC supplies the epoch.
+    // nothing to infer from, so `None` stays the honest answer there.
     let hz = crate::arch::aarch64::timer::frequency();
-    TimingHandoff { fixed_freq_hz: (hz > 0).then_some(hz), unix_epoch_ms: 0 }
+    // The wall clock: the device tree carries none, and the RTC it names is
+    // not always the kernel's. edk2 keeps the PL031 for its own runtime
+    // services and leaves it out of the tree it hands over, so a boot from
+    // UEFI has no RTC to read. A NONOS loader read UEFI's clock before it
+    // left and put it in the handoff; zero, with no loader or a loader that
+    // could not read it, leaves clock::init to the RTC as before.
+    let unix_epoch_ms = loader.map_or(0, |h| h.timing.unix_epoch_ms);
+    TimingHandoff { fixed_freq_hz: (hz > 0).then_some(hz), unix_epoch_ms }
 }
 
 pub(super) fn measurement(loader: Option<&BootHandoffV1>) -> Measurement {

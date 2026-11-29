@@ -42,7 +42,7 @@ impl<'a> KernelHandoff<'a> {
                 stride: fb.stride,
                 cursor_y: fb.cursor_y,
             }),
-            timing: builders::timing(),
+            timing: builders::timing(loader),
             measurement: builders::measurement(loader),
             arch: ArchSpecificHandoff::Aarch64 { info },
         }
