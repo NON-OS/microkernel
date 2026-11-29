@@ -18,30 +18,19 @@
 //! the permissions the live entry grants.
 
 use super::globals::PAGING_MANAGER;
+use super::leaf_page::leaf_page;
 #[cfg(not(target_arch = "x86_64"))]
 use crate::arch::run_without_interrupts as without_interrupts;
 #[cfg(target_arch = "x86_64")]
 use crate::arch::x86_64::idt::without_interrupts;
 use crate::memory::addr::{PhysAddr, VirtAddr};
-use crate::memory::paging::constants::{
-    pte_address, pte_is_executable, pte_is_user, pte_is_writable,
-};
 use crate::memory::paging::types::PagePermissions;
 use crate::smp::lock_responsive;
 
 /// The frame mapped at the 4 KiB page `va` in `asid` and what its entry
-/// grants, or None when no 4 KiB entry maps it.
+/// grants, or None when no 4 KiB entry maps it. The answer is as of the
+/// walk: once this returns, a teardown on another CPU may free the frame,
+/// so a caller that writes through it uses `with_page_in_asid` instead.
 pub fn page_in_asid(asid: u32, va: VirtAddr) -> Option<(PhysAddr, PagePermissions)> {
-    let entry = without_interrupts(|| lock_responsive(&PAGING_MANAGER).leaf_in_asid(asid, va))?;
-    let mut perms = PagePermissions::READ;
-    if pte_is_writable(entry) {
-        perms = perms.insert(PagePermissions::WRITE);
-    }
-    if pte_is_executable(entry) {
-        perms = perms.insert(PagePermissions::EXECUTE);
-    }
-    if pte_is_user(entry) {
-        perms = perms.insert(PagePermissions::USER);
-    }
-    Some((PhysAddr::new(pte_address(entry)), perms))
+    without_interrupts(|| lock_responsive(&PAGING_MANAGER).leaf_in_asid(asid, va)).map(leaf_page)
 }
