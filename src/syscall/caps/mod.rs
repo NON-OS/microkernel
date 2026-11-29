@@ -18,20 +18,7 @@ mod checks;
 mod tokens;
 
 pub use crate::capabilities::{
-    audit, chain, create_token, delegation, multisig, resource, revoke_token,
-    roles, sign_token, verify_token, Capability, CapabilityToken,
+    create_token, revoke_token, sign_token, verify_token, Capability, CapabilityToken,
 };
 
-pub use tokens::{
-    current_caps, current_caps_or_default, is_token_valid, mint_process_token,
-    revoke_process_token,
-};
-
-pub use audit::{get_log, log_use, AuditEntry};
-pub use chain::CapabilityChain;
-pub use delegation::{create_delegation, sign_delegation, verify_delegation, Delegation};
-pub use multisig::{add_signature, create_multisig_token, verify_multisig, MultiSigToken};
-pub use resource::{
-    create_resource_token, sign_resource_token, verify_resource_token, ResourceQuota, ResourceToken,
-};
-pub use roles::{KERNEL, SANDBOXED_MOD, SYSTEM_SERVICE};
+pub use tokens::{current_caps, current_caps_or_default, mint_process_token, revoke_process_token};
