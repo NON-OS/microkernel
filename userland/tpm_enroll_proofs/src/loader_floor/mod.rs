@@ -18,9 +18,37 @@
 //! mapping and the read and raise sequences, here run against swtpm (REVIEW
 //! R20). boot_proofs drives the same files against a scripted TPM.
 
+#[path = "../../../../nonos-bootloader/src/security/tpm_nv/approvals.rs"]
+pub mod approvals;
+#[path = "../../../../nonos-bootloader/src/security/tpm_nv/authorize.rs"]
+pub mod authorize;
 #[path = "../../../../nonos-bootloader/src/security/tpm_nv/consts.rs"]
 pub mod consts;
 #[path = "../../../../nonos-bootloader/src/security/tpm_nv/floor_cmd.rs"]
 pub mod floor_cmd;
 #[path = "../../../../nonos-bootloader/src/security/tpm_nv/floor_seq.rs"]
 pub mod floor_seq;
+#[path = "../../../../nonos-bootloader/src/security/tpm_nv/name_check.rs"]
+pub mod name_check;
+#[path = "../../../../nonos-bootloader/src/security/tpm_nv/old_pair.rs"]
+pub mod old_pair;
+#[path = "../../../../nonos-bootloader/src/security/tpm_nv/pair.rs"]
+pub mod pair;
+#[path = "../../../../nonos-bootloader/src/security/tpm_nv/pair_cmd.rs"]
+pub mod pair_cmd;
+#[path = "../../../../nonos-bootloader/src/security/tpm_nv/pcr4.rs"]
+pub mod pcr4;
+#[path = "../../../../nonos-bootloader/src/security/tpm_nv/policy_cmd.rs"]
+pub mod policy_cmd;
+#[path = "../../../../nonos-bootloader/src/security/tpm_nv/policy_digest.rs"]
+pub mod policy_digest;
+#[path = "../../../../nonos-bootloader/src/security/tpm_nv/submit.rs"]
+pub mod submit;
+#[path = "../../../../nonos-bootloader/src/security/tpm_nv/wire.rs"]
+pub mod wire;
+#[path = "../../../../nonos-bootloader/src/security/anti_rollback/floor_rule.rs"]
+pub mod floor_rule;
+#[path = "../../../../nonos-bootloader/src/security/anti_rollback/raise_rule.rs"]
+pub mod raise_rule;
+#[path = "../../../../nonos-bootloader/src/loader/file/floor_shadow.rs"]
+pub mod floor_shadow;
