@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A request for an install, over the Anyone network (`Route::for_installs`),
+//! A request for an install, over Tor (`Route::for_installs`),
 //! whatever network the browser uses: Nym's exits rotate and end a long
-//! stream part way, Anyone's circuits carry a whole package. The mirror is
-//! named, and the Anyone exit resolves the name, so an install names nothing
-//! in the clear. On a cold boot Anyone takes minutes to build its first
+//! stream part way, Tor's circuits carry a whole package. The mirror is
+//! named, and the Tor exit resolves the name, so an install names nothing
+//! in the clear. On a cold boot Tor takes minutes to build its first
 //! circuit, so an install waits for it, up to three minutes, saying how far
 //! it has got (anyone.rs, the fetcher's own rule). A network that does
 //! not come up, or a stream it cannot open, is a refusal with its reason; no
