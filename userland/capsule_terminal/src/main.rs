@@ -29,7 +29,6 @@ mod paint;
 mod palette;
 mod rail;
 mod term;
-mod world;
 
 #[cfg(all(feature = "nonos-autorun-selftest", feature = "agentproof-headless"))]
 compile_error!("the selftest and the headless AgentProof run are two different terminals");

@@ -51,10 +51,6 @@ impl Storage for VfsStorage {
         super::files::read(self, path)
     }
 
-    fn read_at(&self, path: &str, offset: u64, len: usize) -> Result<Vec<u8>, StorageError> {
-        super::files::read_at(self, path, offset, len)
-    }
-
     fn write(&mut self, path: &str, data: &[u8]) -> Result<(), StorageError> {
         super::files::write(self, path, data)
     }
@@ -73,17 +69,5 @@ impl Storage for VfsStorage {
 
     fn is_dir(&self, path: &str) -> bool {
         super::files::is_dir(self, path)
-    }
-
-    fn remove_file(&mut self, path: &str) -> Result<(), StorageError> {
-        super::files::remove(self, path)
-    }
-
-    fn remove_dir(&mut self, path: &str) -> Result<(), StorageError> {
-        super::dirs::remove_dir(self, path)
-    }
-
-    fn set_executable(&mut self, path: &str, executable: bool) -> Result<(), StorageError> {
-        super::files::set_executable(self, path, executable)
     }
 }

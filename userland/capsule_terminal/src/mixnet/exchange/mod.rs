@@ -22,7 +22,7 @@
 //!
 //! The route is the network the person chose (`Route::chosen`), the rule
 //! every capsule holding Network leaves by: the Nym mixnet through
-//! net.socks5, Tor through net.anon, a direct socket only
+//! net.socks5, the Anyone network through net.anon, a direct socket only
 //! when Direct is the default, and when that network is not running, no
 //! connection and the reason. Nothing here tries another way.
 

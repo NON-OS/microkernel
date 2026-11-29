@@ -40,7 +40,7 @@ pub struct Exchange {
     pub(super) port: u16,
     pub(super) route: Route,
     /// Whether the connection crosses an anonymity network, whose waits are
-    /// longer: the route's own answer, or a .onion service reached on any.
+    /// longer: the route's own answer, or an .anyone service reached on any.
     pub(super) anonymous: bool,
     pub(super) secure: bool,
     /// The wall clock certificates are judged against.
