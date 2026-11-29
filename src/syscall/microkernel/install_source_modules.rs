@@ -22,7 +22,10 @@
 //! translated here, with its last byte checked as well as its first.
 
 use crate::boot::handoff::get_handoff;
-use crate::boot::handoff::types::{Module, BOOT_MEDIA_LEN, MODULE_KIND_BOOT_MEDIA};
+use crate::boot::handoff::types::{
+    floor_approval_shaped, Module, BOOT_MEDIA_LEN, MODULE_KIND_BOOT_MEDIA, MODULE_KIND_FLOOR_APPROVAL,
+    MODULE_KIND_ROLLBACK, ROLLBACK_LEN,
+};
 use crate::memory::addr::PhysAddr;
 use crate::memory::unified::phys_to_virt;
 
@@ -48,5 +51,10 @@ pub fn find(kind: u64) -> Option<Module> {
 }
 
 fn well_formed(m: &Module) -> bool {
-    m.kind != MODULE_KIND_BOOT_MEDIA || m.size == BOOT_MEDIA_LEN as u64
+    match m.kind {
+        MODULE_KIND_BOOT_MEDIA => m.size == BOOT_MEDIA_LEN as u64,
+        MODULE_KIND_ROLLBACK => m.size == ROLLBACK_LEN as u64,
+        MODULE_KIND_FLOOR_APPROVAL => floor_approval_shaped(m.size),
+        _ => true,
+    }
 }
