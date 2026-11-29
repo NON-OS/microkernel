@@ -28,12 +28,33 @@ use uefi::table::boot::BootServices;
  * system must not leave. It now only reads. A counter defined and never
  * incremented cannot be read, so on that first boot alone it is incremented
  * once; after that no boot writes it.
+ *
+ * The counter is read first and defined only when the TPM has no index
+ * there: the define is authorised by the owner, and once MkTpmOwner has
+ * sealed the owner (NKA-2026-006) that authorisation is no longer the empty
+ * password, while the index, defined on an earlier boot, still reads.
  */
 pub fn tpm_counter_selftest(bs: &BootServices) -> Result<u64, u32> {
     if !tpm_present(bs) {
         return Err(RC_NO_TPM);
     }
-    nv_define_counter(bs)?;
+    match nv_read_counter(bs) {
+        Err(rc) if no_such_index(rc) => {
+            nv_define_counter(bs)?;
+            first_read(bs)
+        }
+        Err(rc) if rc == RC_NV_UNINITIALIZED => first_read(bs),
+        other => other,
+    }
+}
+
+/// TPM_RC_HANDLE in format one, at any handle position: nothing defined.
+fn no_such_index(rc: u32) -> bool {
+    rc & 0x80 != 0 && rc & 0x3F == 0x0B
+}
+
+/// A counter defined and never incremented: incremented once, then read.
+fn first_read(bs: &BootServices) -> Result<u64, u32> {
     match nv_read_counter(bs) {
         Err(rc) if rc == RC_NV_UNINITIALIZED => {
             nv_increment(bs)?;

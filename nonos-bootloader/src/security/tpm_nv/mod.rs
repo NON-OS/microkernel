@@ -14,15 +14,30 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod approvals;
+mod authorize;
 mod consts;
 mod define;
 mod floor;
 mod floor_cmd;
 mod floor_seq;
 mod increment;
+mod name_check;
+mod old_pair;
+mod pair;
+mod pair_cmd;
+mod pcr4;
+mod policy_cmd;
+mod policy_digest;
+mod policy_key;
 mod read;
 mod selftest;
+mod submit;
+mod wire;
 
+pub use approvals::Approvals;
+pub use authorize::Policy;
 pub use consts::RC_NO_TPM;
-pub use floor::{commit_floor, read_floor};
+pub use floor::{commit_floor, read_floor, read_pcr4};
+pub use policy_key::release_policy;
 pub use selftest::tpm_counter_selftest;
