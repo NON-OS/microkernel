@@ -29,9 +29,11 @@ pub const MAX_HISTORY_LINE: usize = 4096;
 
 impl Session {
     /// Keep `line` as the newest, dropping the oldest when full. A line of
-    /// spaces alone is not kept.
+    /// spaces alone is not kept, and neither is a line that starts with a
+    /// space: the convention for "run this, do not remember it", which the
+    /// line editor's history keeps too.
     pub(super) fn remember(&mut self, line: &[u8]) {
-        if line.iter().all(|c| *c == b' ' || *c == b'\t') {
+        if line.starts_with(b" ") || line.iter().all(|c| *c == b' ' || *c == b'\t') {
             return;
         }
         if self.history.len() >= MAX_HISTORY {

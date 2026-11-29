@@ -50,6 +50,12 @@ pub mod builtin;
 /// A headless session: lines run through control flow, builtins and filters.
 pub mod session;
 
+/// The line editor: terminal bytes in, a drawn prompt and finished lines out.
+pub mod edit;
+
+/// A shell behind a terminal: the editor and the session together.
+pub mod term;
+
 /// Tokenize a line into words, honouring quotes.
 pub mod parse;
 

@@ -21,6 +21,7 @@
 //! `unalias` and `type` (also `which`), `whoami`, `history`, `clear`, and
 //! `NAME=VALUE`.
 
+use super::help::help;
 use super::history::history;
 use super::names::{alias, kind, unalias};
 use super::release::version;
@@ -32,7 +33,7 @@ use crate::builtin::{
     seq, service, test,
 };
 use crate::host::Host;
-use crate::out::ShellOut;
+use crate::out::{ShellOut, Tone};
 
 pub(super) enum Done {
     Status(i32),
@@ -59,6 +60,7 @@ pub const NAMES: &[&[u8]] = &[
     b"help",
     b"hex",
     b"history",
+    b"man",
     b"mem",
     b"nslookup",
     b"pcr",
@@ -119,7 +121,7 @@ pub(super) fn call(
         b"false" => false,
         b"test" => return Done::Status(test::run(out, w)),
         b"exit" => return exit(out, w),
-        b"help" | b"commands" => help(out),
+        b"help" | b"commands" | b"man" => help(out, w),
         b"version" => version(out, w),
         b"env" => env(s, out),
         b"set" => set(s, out, w),
@@ -144,13 +146,6 @@ fn exit(out: &mut dyn ShellOut, w: &[&[u8]]) -> Done {
             Done::Status(2)
         }
     }
-}
-
-fn help(out: &mut dyn ShellOut) -> bool {
-    out.writeln(&NAMES.join(&b' '));
-    out.writeln(b"control: if ...; then ...; else ...; fi   for N in ...; do ...; done   while ...; do ...; done");
-    out.writeln(b"filters after |: grep sort uniq cut nl wc head tail tac rev");
-    true
 }
 
 /// The cursor home and the screen erased, for the terminal at the other
@@ -209,8 +204,6 @@ fn assign(s: &mut Session, out: &mut dyn ShellOut, word: &[u8], words: usize) ->
             return Done::Status(1);
         }
     }
-    let mut l = word.to_vec();
-    l.extend_from_slice(b": command not found");
-    out.writeln(&l);
+    out.styled(&[(Tone::Name, word), (Tone::Bad, b": command not found")]);
     Done::Status(127)
 }
