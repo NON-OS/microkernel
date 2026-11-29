@@ -24,10 +24,7 @@ impl SignalState {
         Self {
             pending: AtomicU64::new(0),
             blocked: AtomicU64::new(self.blocked.load(Ordering::Relaxed)),
-            actions: core::array::from_fn(|i| self.actions[i].clone()),
             queue: VecDeque::new(),
-            trampoline: AtomicU64::new(self.trampoline.load(Ordering::Relaxed)),
-            saved_mask: None,
         }
     }
 }
