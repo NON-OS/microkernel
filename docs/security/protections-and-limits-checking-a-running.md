@@ -44,6 +44,6 @@ yourself](checking-the-claims.md), with what each printed at this commit.
 - [Measured boot and the TPM](measured-boot-and-tpm.md)
 - [Rollback protection](rollback-protection.md)
 - [TLS and certificate trust](tls-and-certificates.md)
-- [How the Nym and Anyone transports are built](anonymity-transports.md)
+- [How the Nym and Tor transports are built](anonymity-transports.md)
 - [Checking the security claims yourself](checking-the-claims.md)
 - [Reporting a vulnerability](reporting-a-vulnerability.md)

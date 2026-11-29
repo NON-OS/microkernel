@@ -14,7 +14,7 @@ keys](device-secrets-and-keys.md), then the "does not address" table in
 [Protections and limits](protections-and-limits.md).
 
 A person who wants to know what the network sees: [Privacy
-networks](../using/privacy-network.md), then [How the Nym and Anyone transports
+networks](../using/privacy-network.md), then [How the Nym and Tor transports
 are built](anonymity-transports.md) and [TLS and certificate
 trust](tls-and-certificates.md).
 
