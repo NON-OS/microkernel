@@ -43,9 +43,8 @@ pub mod interrupt_controller;
 mod iommu_unit;
 #[cfg(not(target_arch = "x86_64"))]
 mod iommu_window;
-#[cfg(target_arch = "x86_64")]
-pub mod nonos_boot;
 mod outgoing;
+pub(crate) mod park_stack;
 pub mod paging;
 mod pci_intx_source;
 mod percpu_base;
@@ -108,8 +107,6 @@ pub type Arch = aarch64::abi::Aarch64;
 pub type Arch = riscv64::abi::Riscv64;
 #[cfg(target_arch = "aarch64")]
 pub use aarch64::*;
-#[cfg(target_arch = "x86_64")]
-pub use nonos_boot as boot;
 #[cfg(target_arch = "riscv64")]
 pub use riscv64::*;
 #[cfg(target_arch = "x86_64")]

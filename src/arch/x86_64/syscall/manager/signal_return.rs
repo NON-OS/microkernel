@@ -14,9 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use crate::arch::x86_64::asm::SYSCALL_FRAME_WORDS;
 use crate::process::context::Context;
 use crate::process::signal::delivery::run_on_syscall_return;
 
+/// The frame syscall.S saved at entry, as the hook sees it: the syscall's
+/// return value in the slot the saved rax held, then every user register the
+/// entry pushed, in push order reversed. The callee-saved five are here
+/// because the entry saved them before any Rust ran; read live in the hook
+/// they held whatever its own prologue and callers had put there
+/// (NKA-2026-031).
 #[repr(C)]
 pub struct SyscallSavedFrame {
     pub rax: u64,
@@ -26,39 +33,49 @@ pub struct SyscallSavedFrame {
     pub rcx: u64,
     pub r11: u64,
     pub rbp: u64,
+    pub rdi: u64,
+    pub rsi: u64,
+    pub rdx: u64,
+    pub pad: [u64; 2],
+    pub rbx: u64,
+    pub r12: u64,
+    pub r13: u64,
+    pub r14: u64,
+    pub r15: u64,
 }
+
+const _: () = assert!(core::mem::size_of::<SyscallSavedFrame>() == SYSCALL_FRAME_WORDS * 8);
 
 #[no_mangle]
 pub extern "C" fn syscall_return_signal_hook(frame: *const SyscallSavedFrame) {
-    // SAFETY: ek@nonos.systems: after the entry shim drops the
-    // stack-passed sixth argument and the saved syscall number, it
-    // pushes the syscall return value on top of the still-saved
-    // r8/r9/r10/rcx/r11/rbp set. The layout starting at `frame` is
-    // exactly the seven u64 fields of `SyscallSavedFrame`.
+    // SAFETY: ek@nonos.systems: after syscall_handler returns, the entry
+    // shim drops the stack-passed sixth argument, the frame pointer, the pad
+    // and the saved syscall number, then pushes the return value into that
+    // last slot, so `frame` is the base of the SYSCALL_FRAME_WORDS words the
+    // entry saved (syscall.S), laid out as `SyscallSavedFrame`, which the
+    // assertion above holds to that count.
     let frame = unsafe { &*frame };
     run_on_syscall_return(|| capture_user_context(frame));
 }
 
 fn capture_user_context(frame: &SyscallSavedFrame) -> Context {
-    let user_rsp = read_user_rsp();
-    let (rbx, r12, r13, r14, r15) = read_callee_saved();
     Context {
         rax: frame.rax,
-        rbx,
+        rbx: frame.rbx,
         rcx: frame.rcx,
-        rdx: 0,
-        rsi: 0,
-        rdi: 0,
+        rdx: frame.rdx,
+        rsi: frame.rsi,
+        rdi: frame.rdi,
         rbp: frame.rbp,
-        rsp: user_rsp,
+        rsp: read_user_rsp(),
         r8: frame.r8,
         r9: frame.r9,
         r10: frame.r10,
         r11: frame.r11,
-        r12,
-        r13,
-        r14,
-        r15,
+        r12: frame.r12,
+        r13: frame.r13,
+        r14: frame.r14,
+        r15: frame.r15,
         rip: frame.rcx,
         rflags: frame.r11,
     }
@@ -78,34 +95,4 @@ fn read_user_rsp() -> u64 {
         );
     }
     rsp
-}
-
-#[inline]
-fn read_callee_saved() -> (u64, u64, u64, u64, u64) {
-    let rbx: u64;
-    let r12: u64;
-    let r13: u64;
-    let r14: u64;
-    let r15: u64;
-    // SAFETY: ek@nonos.systems: extern "C" preserves rbx/r12-r15
-    // across the call into this hook, so at this point those registers
-    // still hold the user-mode values they had at SYSCALL entry. Each
-    // explicit `mov` captures the live register before any further
-    // Rust code can clobber it.
-    unsafe {
-        core::arch::asm!(
-            "mov {0}, rbx",
-            "mov {1}, r12",
-            "mov {2}, r13",
-            "mov {3}, r14",
-            "mov {4}, r15",
-            out(reg) rbx,
-            out(reg) r12,
-            out(reg) r13,
-            out(reg) r14,
-            out(reg) r15,
-            options(nomem, nostack, preserves_flags),
-        );
-    }
-    (rbx, r12, r13, r14, r15)
 }

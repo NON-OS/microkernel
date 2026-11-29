@@ -50,21 +50,6 @@ impl Tss {
         self.rsp[0]
     }
 
-    pub fn set_rsp(&mut self, ring: usize, rsp: u64) -> Result<(), GdtError> {
-        if ring > 2 {
-            return Err(GdtError::InvalidRspIndex);
-        }
-        self.rsp[ring] = rsp;
-        Ok(())
-    }
-
-    pub fn get_rsp(&self, ring: usize) -> Result<u64, GdtError> {
-        if ring > 2 {
-            return Err(GdtError::InvalidRspIndex);
-        }
-        Ok(self.rsp[ring])
-    }
-
     pub fn set_ist(&mut self, index: usize, stack_top: u64) -> Result<(), GdtError> {
         if index < 1 || index > 7 {
             return Err(GdtError::InvalidIstIndex);
@@ -78,12 +63,5 @@ impl Tss {
             return Err(GdtError::InvalidIstIndex);
         }
         Ok(self.ist[index - 1])
-    }
-
-    pub fn set_iomap_base(&mut self, offset: u16) {
-        self.iomap_base = offset;
-    }
-    pub fn disable_iomap(&mut self) {
-        self.iomap_base = TSS_SIZE as u16;
     }
 }

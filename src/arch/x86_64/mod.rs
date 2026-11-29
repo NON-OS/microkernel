@@ -21,7 +21,6 @@ compile_error!("an x86_64 kernel needs nonos-arch-iommu, as arch-x86_64 implies"
 
 pub mod abi;
 pub mod acpi;
-mod api;
 pub mod asm;
 pub mod boot;
 pub mod console;
@@ -40,17 +39,12 @@ pub mod iommu;
 pub mod multiboot;
 pub mod paging;
 pub mod pat;
-pub mod pci;
 pub mod port;
-pub mod serial;
 pub mod smm;
 pub mod syscall;
 pub mod time;
 pub mod uefi;
-pub mod vga;
 pub mod watchdog;
-
-pub use api::{get_stats, init, init_with_acpi, is_initialized, ArchStats};
 
 pub use gdt::{
     IST_DEBUG, IST_DOUBLE_FAULT, IST_GP, IST_MACHINE_CHECK, IST_NMI, IST_PAGE_FAULT,
@@ -66,9 +60,7 @@ pub use x86_64::structures::idt::InterruptStackFrame;
 
 pub use cpu::{cli, hlt, lfence, mfence, pause, rdtsc, sfence, sti};
 pub use port::{inb, inl, inw, outb, outl, outw, Port};
-pub use serial::{write_str as serial_write_str, SerialWriter};
 pub use time::{delay_ms, delay_ns, delay_us, now_ns};
-pub use vga::{clear, set_color, write_byte, write_str, Color, ColorCode};
 
 pub use iommu::types::{
     DomainId as IommuDomainId, IommuPageFlags, SourceId as IommuSourceId, VtdError as IommuVtdError,

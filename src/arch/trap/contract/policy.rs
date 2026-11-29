@@ -26,7 +26,7 @@ pub(super) fn deliver_user_fault<F: TrapFrame>(
     _cause: &TrapCause,
 ) -> ! {
     let signo = signal::fault_to_signal(kind);
-    crate::process::terminate_current_with_signal(signo)
+    crate::process::terminate_process_on_fault(signo)
 }
 
 // LIMIT: kernel-mode synchronous faults are fatal until extable-style

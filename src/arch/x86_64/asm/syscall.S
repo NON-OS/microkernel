@@ -97,7 +97,8 @@ syscall_entry_asm:
     call    syscall_handler
     add     rsp, 0x20
 
-    /* SyscallSavedFrame{rax, r8, r9, r10, rcx, r11, rbp} at rsp. */
+    /* The return value in the saved rax's slot: the whole saved frame,
+       SyscallSavedFrame in signal_return.rs, at rsp. */
     push    rax
     mov     rdi, rsp
     sub     rsp, 8
