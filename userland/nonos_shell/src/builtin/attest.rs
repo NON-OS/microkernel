@@ -22,7 +22,7 @@ use alloc::vec::Vec;
 
 use super::hex::encode;
 use crate::host::{Attest, Host, PROOF_PATH_ONLY, PROOF_STARK};
-use crate::out::ShellOut;
+use crate::out::{ShellOut, Tone};
 
 pub const NO_RECORD: &[u8] = b"attest: the kernel recorded no measured-boot state";
 
@@ -49,10 +49,10 @@ pub fn pcr(out: &mut dyn ShellOut, host: &mut dyn Host) -> bool {
 }
 
 fn verdict(out: &mut dyn ShellOut, label: &[u8], ok: bool) {
-    let mut line = Vec::from(label);
-    line.resize(18, b' ');
-    line.extend_from_slice(if ok { b"yes" } else { b"no" });
-    out.writeln(&line);
+    let mut padded = Vec::from(label);
+    padded.resize(18, b' ');
+    let said: (Tone, &[u8]) = if ok { (Tone::Good, b"yes") } else { (Tone::Bad, b"no") };
+    out.styled(&[(Tone::Quiet, &padded), said]);
 }
 
 fn proof_line(proof: u8) -> &'static [u8] {

@@ -30,8 +30,10 @@ builtins tied to the terminal's `State` and the GUI stay in
 | `out` | `ShellOut`: the output sink a caller plugs in. |
 | `host` | `Host`: what a builtin asks of the machine (randomness, wall clock, uptime, memory, the process table, the boot's measurement, reading a file). Every answer may be refused. |
 | `builtin` | The shared builtins: `echo printf seq hex b64 hash rand` (moved from the terminal, byte for byte in behaviour), and `basename dirname diff date uptime mem ps ed25519 test` (new). |
-| `session` | The headless session: `Session::run_line(line, out, host)`, with `if`/`for`/`while`, the shared builtins, the pipe filters, the session's own variables and aliases (`alias`, `unalias`, each held to 1024 bytes and 64 a session), `type`/`which`, `history` (the last 64 lines, 4096 bytes of each), `clear`, `version` (the release, from VERSION), `attest` and `pcr` (the measured-boot state the kernel recorded, as the terminal prints it), `commands` (the same list as `help`), and `whoami`, which prints the login nsh.front admitted the session as (user, role, key digest). |
+| `session` | The headless session: `Session::run_line(line, out, host)`, with `if`/`for`/`while`, the shared builtins, the pipe filters, the session's own variables and aliases (`alias`, `unalias`, each held to 1024 bytes and 64 a session), `type`/`which`, `history` (the last 64 lines, 4096 bytes of each), `clear`, `version` (the release, from VERSION), `attest` and `pcr` (the measured-boot state the kernel recorded, as the terminal prints it), `help` and `commands` (every command by group with what it does), `help NAME` and `man NAME` (its page: how it is written, what it does, lines to try; `session/pages.rs` holds one page for exactly each name the session runs, and the completion menu shows each page's summary), and `whoami`, which prints the login nsh.front admitted the session as (user, role, key digest). |
 | `util` | Two pure leaf helpers (`is_space`, `format_u64`). |
+| `edit` | The line editor every NØNOS shell types into: terminal bytes in, a drawn prompt and finished lines out. See "The line editor" below. |
+| `term` | A shell behind a terminal: the editor and the session together, driven by terminal bytes, window sizes and time, answering with the commands to record, the bytes to send and the exit. nsh.front runs one per connection. |
 
 Everything here is a byte-for-byte move of the capsule's former
 `command::{parse, flags, suggest}` and `command::dispatch::{expand,
@@ -40,6 +42,122 @@ were re-homing two leaf helpers (`crate::util`) and the flag module path
 (`crate::flags`), and widening four `pub(crate)`/`pub(super)` items to `pub` so
 the capsule can reach them across the crate boundary (`route::find::{Shell,
 route}`, the four group enums, `filter::apply`).
+
+## The line editor: `edit`
+
+One editor for the remote nsh session and the local terminal alike. It reads
+the bytes a terminal sends and writes the bytes a terminal draws, so it runs
+the same over a sealed nsh session as in a terminal emulator's grid. A host
+keeps one `edit::Editor` for as long as its shell lives:
+
+```rust
+let mut ed = Editor::new(Caps { utf8: true, colour: Colour::Rgb, cols, rows });
+ed.probe_encoding(now, &mut out);           // asks the terminal: UTF-8 or ASCII
+// on Event::Probed: ed.set_prompt(prompt); ed.read_line(&cat, &mut out)
+for e in ed.feed(&bytes, now, &cat, &mut out) {
+    match e {
+        Event::Line(line) => { /* run it, then read_line again */ }
+        Event::Interrupt | Event::Suspend | Event::EndOfInput => { /* for the running program */ }
+        Event::Eof => { /* end */ }
+        Event::Probed { .. } => {}
+    }
+}
+ed.tick(now, &cat, &mut out);               // a lone Escape, an unanswered probe
+ed.resize(cols, rows, &cat, &mut out);
+ed.print_above(job_output, &cat, &mut out); // the line is drawn again below it
+ed.detach(); ed.attach(cols, rows, &cat, &mut out);
+```
+
+What it gives the person typing:
+
+- a two-line prompt: user and host, the directory (its start given up when
+  the row is too narrow), the machine's attestation when the host knows it,
+  the jobs running, and the last exit status when it failed; `╰─Ø` to type
+  after, `╰─#` for root; ASCII (`.-`, `'-$`) on a terminal without UTF-8;
+- Emacs-style editing: character, word and line moves, cut to either end and
+  by word with cuts joined, put back and cycle (`Ctrl-Y`, `Alt-Y`), the last
+  word of the previous command (`Alt-.`), swap, case, undo and redo a word at
+  a time, `Ctrl-V` for a literal key; the full table is in `edit/keys.rs`;
+- commands over several lines: Enter runs a command only when it is whole
+  (quotes closed, no trailing `\`, `|`, `&&` or `||`, every block closed) and
+  starts another line otherwise; `Alt-Enter` always starts one. The lines are
+  joined into the one line the session reads (`edit/join.rs`);
+- bracketed paste: pasted text goes in as text, line ends included, and runs
+  only on Enter;
+- colours as the line is typed, from the shell's own reading of it
+  (`edit/lex.rs`): known and unknown commands, a filter that only works after
+  `|`, keywords, flags, quoted text, `$NAME`, operators, redirects, and paths
+  the host says exist; brand tokens on 16, 256 and 24-bit colour terminals,
+  bold and underline only on a terminal without colour;
+- a suggestion after the cursor from the newest matching history entry,
+  taken whole with Right or End, a word at a time with Alt-F;
+- Up and Down move between the lines of a command, then walk the history
+  entries that start with what was typed;
+- Tab completion of commands, arguments, paths and `$NAME`, best matches
+  first (exact start, then any case, then anywhere in the name), quoted when
+  a name needs it; a shared start goes in, then a menu with descriptions or
+  a grid, walked with Tab, Shift-Tab and the arrows, scrolled with a line
+  saying where;
+- Ctrl-R search through the history, Ctrl-S back, with the match marked;
+- `read_secret` for a passphrase: nothing shown, kept, cut, undone,
+  suggested or completed, and nothing left once it is read or given up;
+- resizing, output above the line, detaching and attaching without losing
+  the line, its undo steps, a search or a menu;
+- any terminal size the client reports, down to one column or one row:
+  a glyph wider than the whole row is drawn as a one-cell `?`, and nothing
+  is drawn further below the cursor than the screen holds (the rest of the
+  line, a suggestion, the search line, the menu), so the editor always knows
+  where the cursor stands and can bring it back to the line;
+- UTF-8 with wide characters and combining marks (widths from the Unicode
+  Character Database, in `edit/width_table.rs`, written by
+  `tools/nonos-unicode-width/gen.py`; `gen.py --check` fails when the table
+  is not what the running Python's Unicode gives), or ASCII, decided by
+  asking the terminal (`probe_encoding`: one column for `Ø` means UTF-8; no
+  answer in 750 ms means ASCII).
+
+### Every name from one place: `edit::Catalog`
+
+Completion, the menu, the colour of a command word and "is this a command"
+all read one `Catalog`: the commands with their kind (keyword, builtin,
+filter, alias, tool, app, installed app), what a command takes, the entries
+of a directory, whether a path exists, the variables. A host's catalog holds
+what it can reach. `edit::SessionCatalog` is the headless session's: its
+names, filters, keywords, aliases and variables, and no files or apps, since
+it holds neither. The terminal's catalog adds its files and the desktop's
+launchable apps, and the terminal's game wraps either to hide commands not
+yet earned.
+
+### Untrusted input and what reaches the terminal
+
+Every byte the terminal sends is input from the other side of the session.
+The decoder (`edit/decode.rs`) holds a control sequence to 32 bytes and
+swallows the rest of a longer one to its end, holds a paste to 16 KiB,
+drops a lone Escape or an unfinished sequence after 50 ms so it cannot
+swallow the next keys, drops bytes that are not UTF-8, and reads a cursor
+position report only as the answer to a probe the editor sent; any other is
+dropped, never typed. The line is held to 8 KiB, the history to 1000 entries
+and 256 KiB, the undo steps to 128, the cuts to 16, keys typed while a
+command runs to 512, output held while detached to 64 KiB.
+
+The painter (`edit/paint.rs`) is the one place bytes for the terminal are
+made from text. A control character, DEL, a C1 control, a bidirectional or
+invisible format character, or a combining mark with nothing to sit on is
+written escaped (`^[`, `<U+202E>`) in reverse video, never as itself; bytes
+that are not UTF-8 are shown as U+FFFD; on an ASCII terminal every
+non-ASCII character is a `?`. This holds for the line, the prompt's fields,
+the suggestion, the menu and the search. Output a host passes to
+`print_above` is the host's own and is written as it is.
+
+### Proofs and fuzzing
+
+`nonos_shell_proofs` drives the editor against a terminal model
+(`src/screen.rs`) that reads exactly the escapes the editor writes and
+records anything else; every proof expects nothing else. `edit_decode.rs`,
+`edit_line.rs`, `edit_screen.rs` and `edit_complete.rs` hold the proofs;
+`fuzz/` holds `edit_decode`, `edit_keys`, `edit_paste` and `edit_line`, all
+run in CI. `cargo run --bin shell_on_host` runs the editor and a session in
+the terminal it is started from, for seeing and recording it on a
+development machine.
 
 ## The output coupling: `out::ShellOut`
 
@@ -63,6 +181,14 @@ in the same order. The shared builtins take `&mut dyn ShellOut`; the terminal
 passes its `Output`, an nsh session passes `out::Crlf`, which ends each line
 with `\r\n` for the terminal at the other end.
 
+A line can also be written in parts, each with a tone (`out::Tone`: heading,
+name, good, bad, quiet): `ShellOut::styled`. A sink that shows no colour
+(a pipe, the scrollback, a proof) gets the parts joined, the same line
+`writeln` would have had. The shell behind a terminal (`term`) makes each
+part safe (`term::visible`) and then colours it for the terminal at hand, so
+the colour is the only escape command output can carry. `help`, `ps`,
+`attest`, `whoami` and "command not found" use it.
+
 ## Headless consumption contract (what nsh adopts)
 
 A headless caller keeps one `session::Session` per connection and hands it
@@ -75,6 +201,10 @@ match session.run_line(line, &mut out, &mut host) {
     Flow::Exit(code) => end(code),
 }
 ```
+
+A host that has a terminal rather than lines runs `term::TermShell`, which
+puts the line editor in front of the session and hands back, in order, the
+commands to record, the bytes to send and the exit (nsh.front does this).
 
 `run_line` splits the line into statements (`;`, `&&`, `||`), reads them into
 control flow (`if`/`then`/`else`/`fi`, `for NAME in WORDS; do ...; done`,
@@ -128,6 +258,9 @@ under the terminal's manifest (`capsule_terminal/Capsule.mk`): FileSystem
   can move. An nsh session would also need the capability itself: nsh.front
   holds none of FileSystem, AppInstall or SpawnWindow, and adding one changes
   its measured capability mask.
+- **The editor in its hosts.** nsh.front runs it (`term::TermShell`). The GUI
+  terminal's own line editor (`event/` and `term/line`) moves to this one,
+  and the game's console hosts it in a `nonos_vt` grid.
 - **The terminal's dispatch spine.** `command::dispatch::{exec, run,
   pipeline, write_redirect}` stays in the terminal: it writes redirects
   through the VFS and runs jobs, which the session refuses. The terminal does

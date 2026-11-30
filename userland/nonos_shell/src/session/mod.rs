@@ -23,8 +23,10 @@
 //! shared pipe filters. Every line is held to `MAX_STEPS` commands and every
 //! `while` to `MAX_ROUNDS` rounds, so no line runs without end.
 
+mod help;
 mod history;
 mod names;
+pub mod pages;
 mod release;
 mod run;
 mod script;

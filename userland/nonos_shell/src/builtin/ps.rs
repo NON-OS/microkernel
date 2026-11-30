@@ -23,7 +23,7 @@
 use alloc::vec::Vec;
 
 use crate::host::{Host, Proc};
-use crate::out::ShellOut;
+use crate::out::{ShellOut, Tone};
 use crate::util::format_u64;
 
 pub const HEADER: &[u8] = b"   pid  ppid  state     name";
@@ -38,7 +38,7 @@ pub fn run(out: &mut dyn ShellOut, host: &mut dyn Host, w: &[&[u8]]) -> bool {
         out.writeln(UNAVAILABLE);
         return false;
     };
-    out.writeln(HEADER);
+    out.styled(&[(Tone::Heading, HEADER)]);
     for p in procs.iter().filter(|p| p.pid != 0) {
         out.writeln(&line(p));
     }
