@@ -51,15 +51,24 @@ def cpus(asked):
 SHOWN = "gtk,zoom-to-fit=on,full-screen=on,show-menubar=off"
 
 
-def display(headless, shown=False):
-    """No display at all, the window a recording films (`shown`), or a
-    window to use."""
+def display(headless, shown=False, vnc=None):
+    """No display at all, the window a recording films (`shown`), a VNC
+    server on 127.0.0.1:(5900+vnc) for a remote viewer (vnc_secret below sets
+    its password), or a window to use."""
     if headless:
         return ["-display", "none"]
     if shown:
         return ["-vga", "none", "-display", SHOWN]
+    if vnc is not None:
+        return ["-display", "none", "-vnc", f"127.0.0.1:{vnc},password-secret=vncpw0"]
     ui = "cocoa" if platform.system() == "Darwin" else "gtk"
     return ["-vga", "none", "-display", f"{ui},zoom-to-fit=on"]
+
+
+def vnc_secret(password):
+    """The VNC password display() names, as a QEMU secret object: never a
+    bare password=on, which (QEMU's own set_password aside) takes none."""
+    return ["-object", f"secret,id=vncpw0,data={password}"]
 
 
 def serial(path, to_file):

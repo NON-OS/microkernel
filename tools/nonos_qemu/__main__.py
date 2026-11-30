@@ -42,6 +42,7 @@
 import argparse
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -83,6 +84,11 @@ def args():
     shown.add_argument("--headless", action="store_true", help="no window; serial to --serial")
     shown.add_argument("--shown", action="store_true",
                        help="a full-screen window with no menu bar, for a recording; serial to --serial")
+    shown.add_argument("--vnc", type=int, metavar="N",
+                       help="a VNC server on 127.0.0.1:(5900+N) instead of a window, for a remote "
+                            "viewer over an SSH tunnel; serial to --serial. --vnc-password sets the "
+                            "password, otherwise one is generated and printed")
+    ap.add_argument("--vnc-password", help="the VNC server's password (with --vnc)")
     ap.add_argument("--serial", default=f"{TARGET}/serial.log")
     ap.add_argument("--timeout", type=int, default=0, help="seconds before a headless or shown boot is stopped")
     ap.add_argument("--expect", action="append", default=[], help="a pattern the serial console must show")
@@ -171,13 +177,19 @@ def main():
               "deleting the install target lets the installer make a new one", flush=True)
     # The volume key is bound to the kernel the loader measured (PCR 9): an image
     # sealed since opens no volume an older one made, by design.
-    to_file = a.headless or a.shown
+    to_file = a.headless or a.shown or a.vnc is not None
+    vnc_password = None
+    vnc_secret = []
+    if a.vnc is not None:
+        vnc_password = a.vnc_password or secrets.token_urlsafe(9)
+        vnc_secret = machine.vnc_secret(vnc_password)
+        print(f"VNC on 127.0.0.1:{5900 + a.vnc}, password: {vnc_password}", flush=True)
     cmd = ["qemu-system-x86_64", "-machine", "q35", "-m", a.mem, "-smp", str(machine.cpus(a.smp)), *machine.accel(),
            *machine.firmware(os.environ["OVMF"], vars_copy),
            *machine.disks(boot, target if (a.install_target or a.installed) else None, a.installed, a.usb),
            *machine.devices(a.net, sock, os.path.join(TARGET, "qmp.sock"), lane.swaps, forwards), *capture, *lane.args,
            *(machine.usb_stick(stick) if a.usb else []),
-           *machine.serial(a.serial, to_file), *machine.display(a.headless, a.shown),
+           *machine.serial(a.serial, to_file), *vnc_secret, *machine.display(a.headless, a.shown, a.vnc),
            "-no-reboot", *extra.words()]
     print(" ".join(cmd := iommu.apply(siblings.apply(cmd, lane.swaps), lane.swaps.get("iommu"))), flush=True)
     proc = None
