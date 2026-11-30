@@ -31,19 +31,11 @@
 //!
 //! | op | caller | request after pid | reply body |
 //! |---|---|---|---|
-<<<<<<< HEAD
 //! | 40 INDEX   | desktop_shell | has u8, index blob (l) if has = 1 | none |
 //! | 41 ENROL   | desktop_shell | expiry u32, host s, prefix l, user s, token l | slot u8, generation u32, entry blob l, index blob l |
 //! | 42 LOAD    | desktop_shell | entry blob (l) | slot u8 |
 //! | 43 REMOVE  | desktop_shell | slot u8, generation u32 | index blob l |
 //! | 45 LIST    | desktop_shell | none | count u8, then per entry: slot u8, generation u32, enrolled u32, expiry u32, host s, prefix l, user s |
-=======
-//! | 40 INDEX   | desktop_shell | has u8, index blob (l) if has = 1 | none |
-//! | 41 ENROL   | desktop_shell | expiry u32, host s, prefix l, user s, token l | slot u8, generation u32, entry blob l, index blob l |
-//! | 42 LOAD    | desktop_shell | entry blob (l) | slot u8 |
-//! | 43 REMOVE  | desktop_shell | slot u8, generation u32 | index blob l |
-//! | 45 LIST    | desktop_shell | none | count u8, then per entry: slot u8, generation u32, enrolled u32, expiry u32, host s, prefix l, user s |
->>>>>>> origin/nonos-gitcred-wire-format
 //! | 46 RELEASE | app.terminal* | scheme s, host s, path l | user s, token l |
 //!
 //! There is no consent op: whether a workbench may use a host's credential
