@@ -25,21 +25,23 @@ use super::rep::reply;
 use super::request::connect;
 use super::stage::{Stage, Step};
 use super::tunnel::Tunnel;
-use super::wire::{greeting, method_reply};
+use super::wire::{greeting, method_reply, METHOD_USER_PASS};
 
 impl Conv {
     pub(super) fn greet(&mut self, out: &mut Vec<u8>) -> Step {
         match greeting(&self.unsent) {
             None => Step::Wait,
             Some(Err(())) => Step::Over,
-            Some(Ok((no_auth, install, used))) => {
-                self.unsent.drain(..used);
-                self.install = install;
-                out.extend_from_slice(&method_reply(no_auth));
-                if !no_auth {
-                    return Step::Over;
-                }
-                self.stage = Stage::Request;
+            Some(Ok(g)) => {
+                self.unsent.drain(..g.used);
+                self.install = g.install;
+                let method = g.method();
+                out.extend_from_slice(&method_reply(method));
+                self.stage = match method {
+                    None => return Step::Over,
+                    Some(METHOD_USER_PASS) => Stage::Auth,
+                    Some(_) => Stage::Request,
+                };
                 Step::Next
             }
         }
@@ -54,7 +56,7 @@ impl Conv {
             }
             Some(Ok((host, port, used))) => {
                 self.unsent.drain(..used);
-                match tunnel.open(&host, port, self.install) {
+                match tunnel.open(&host, port, self.install, &self.tag) {
                     Ok(id) => {
                         self.stage = Stage::Connecting(id);
                         Step::Next

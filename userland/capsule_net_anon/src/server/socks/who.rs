@@ -19,7 +19,7 @@
 //!
 //! A conversation was keyed on the caller's pid alone, so a program held one
 //! at a time and a browser fetched a page's resources one after another, a
-//! SOCKS handshake and an Anyone stream each. A frame may now name a stream
+//! SOCKS handshake and a Tor stream each. A frame may now name a stream
 //! (`frame`), and each stream is a conversation of its own. The pid stays
 //! half of the key and is the kernel's word, never the caller's, so no
 //! caller reaches a stream of another's whatever number it names. A frame

@@ -31,6 +31,9 @@ pub fn tick(state: &mut Manager, now: u64) {
     if state.link.is_some() || !state.usable_at(now) {
         return;
     }
+    if state.link_wanted_since == 0 {
+        state.link_wanted_since = now.max(1);
+    }
     if state.guard.as_ref().is_some_and(Guard::exhausted) {
         trace::say(b"guard unreachable three times, choosing another");
         if let Some(gone) = state.guard.take() {
@@ -50,6 +53,7 @@ pub fn tick(state: &mut Manager, now: u64) {
         Ok(link) => {
             trace::say_addr(b"link open to guard", relay.address, relay.or_port);
             state.link = Some(link);
+            state.link_wanted_since = 0;
             if let Some(g) = state.guard.as_mut() {
                 g.failures = 0;
             }
@@ -58,6 +62,7 @@ pub fn tick(state: &mut Manager, now: u64) {
             if let Some(g) = state.guard.as_mut() {
                 g.failures = g.failures.saturating_add(1);
             }
+            state.last = Some(super::availability::Why::NoGuard);
             /* Which stage gave up, not just that one did. A TLS failure is this client's,
              * a version mismatch is a fork in the protocol. */
             trace::say_addr(stage_of(cause), relay.address, relay.or_port);

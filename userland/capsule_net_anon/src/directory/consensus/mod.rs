@@ -21,13 +21,14 @@ mod document;
 mod entry;
 mod flags;
 mod pem;
+pub mod protocols;
 mod router;
 mod scan;
 mod signature;
 pub mod span;
 mod weights;
 
-pub use document::{is_stale, Consensus};
+pub use document::{admit, is_stale, Admission, Consensus, Speakable, MIN_METHOD};
 pub use entry::Entry;
 pub use pem::object_after;
 pub use scan::parse;

@@ -31,6 +31,12 @@ impl Manager {
             certs: alloc::vec::Vec::new(),
             refetch: alloc::vec::Vec::new(),
             entries: alloc::vec::Vec::new(),
+            missing: 0,
+            began: 0,
+            last: None,
+            outdated: false,
+            link_wanted_since: 0,
+            said: None,
             micro: alloc::vec::Vec::new(),
             dir: Default::default(),
             relays: alloc::vec::Vec::new(),
@@ -44,7 +50,6 @@ impl Manager {
             onion: alloc::vec::Vec::new(),
             desc_cache: Default::default(),
             client_keys: alloc::vec::Vec::new(),
-            names: Default::default(),
             link: None,
             circuits: alloc::vec::Vec::new(),
             streams: alloc::vec::Vec::new(),
@@ -57,6 +62,7 @@ impl Manager {
             exits: Default::default(),
             refreshing: false,
             next: None,
+            no_path: 0,
         }
     }
 

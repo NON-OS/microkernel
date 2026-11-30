@@ -1,5 +1,5 @@
 # net_anon: onion routing privacy capsule above net.tcp. It owns relay
-# link sessions, circuit crypto and directory state for the Anyone
+# link sessions, circuit crypto and directory state for the Tor
 # network, and sits beside net_nym as the second onion transport.
 
 CAPSULE_SLUG             := net-anon
@@ -16,7 +16,7 @@ CAPSULE_REPLY_ENDPOINT   := reply:4485:endpoint.net.anon.reply
 #
 #   0x004 Network   open sockets through net.tcp to relays and authorities
 #   0x008 IPC       serve net.anon, and call net.tcp and the crypto pool
-#   0x010 Memory    the heap a 1.8 MB consensus is parsed in
+#   0x010 Memory    the 32 MiB heap a 3.4 MB consensus is inflated and parsed in
 #   0x020 Crypto    SHA-256, HMAC, HKDF, X25519, Ed25519, RSA verify
 #   0x100 Debug     the [ANON] bring-up markers on the serial log (optional)
 #

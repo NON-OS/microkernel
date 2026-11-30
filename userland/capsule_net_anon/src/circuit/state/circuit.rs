@@ -22,8 +22,11 @@ use alloc::vec::Vec;
 
 use crate::path::Relay;
 
+use super::super::isolation::Isolation;
+
 use super::super::hop::Hop;
 use super::pending::Pending;
+pub use super::purpose::Purpose;
 use super::stage::CircuitStage;
 
 pub struct Circuit {
@@ -65,11 +68,6 @@ pub struct Circuit {
     pub service: Option<[u8; 32]>,
     /// Drawn ahead for installs, and taken by no other stream (warm_rule.rs).
     pub warm: bool,
-}
-
-/// What a circuit was built for.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Purpose {
-    General,
-    Onion,
+    /// The key of its first stream; no other key's rides it (isolation.rs).
+    pub isolation: Option<Isolation>,
 }

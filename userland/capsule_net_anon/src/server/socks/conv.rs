@@ -30,6 +30,9 @@ pub struct Conv {
     pub(super) unsent: Vec<u8>,
     /// The greeting carried the install mark (wire.rs).
     pub(super) install: bool,
+    /// The username and password the caller gave, its tag for the stream
+    /// (circuit/isolation.rs); empty when it gave none.
+    pub(super) tag: Vec<u8>,
 }
 
 impl Conv {
@@ -55,6 +58,7 @@ impl Conv {
         loop {
             let step = match self.stage {
                 Stage::Greeting => self.greet(&mut out),
+                Stage::Auth => self.auth(&mut out),
                 Stage::Request => self.request(tunnel, &mut out),
                 Stage::Connecting(id) => self.connecting(tunnel, id, &mut out),
                 Stage::Relay(id) => self.relay(tunnel, id, &mut out, room),

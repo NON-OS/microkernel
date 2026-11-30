@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! How far the Anyone network has got, as a SOCKS caller is told it.
+//! How far Tor has got, as a SOCKS caller is told it.
 //!
 //! A browser on a cold boot met "not connected yet" at once and showed it as
 //! the page's failure, while the bootstrap went on for minutes behind it.
 //! The caller can now ask how far it is and say so while it waits.
 
 use crate::circuit::CircuitStage;
-use crate::manager::{Bootstrap, Manager};
+use crate::manager::{availability, Bootstrap, Manager};
 
-use super::super::handlers::not_ready;
+use super::super::handlers::{not_ready, wire};
 use super::tunnel::Progress;
 
 pub fn progress(state: &Manager, now: u64) -> Progress {
@@ -35,5 +35,7 @@ pub fn progress(state: &Manager, now: u64) -> Progress {
     };
     let open = state.circuits.iter().filter(|c| c.stage == CircuitStage::Open).count();
     let opens = not_ready(state, now).is_none();
-    Progress::of(stage, state.refreshing, opens, state.link.is_some(), open)
+    let mut p = Progress::of(stage, state.refreshing, opens, state.link.is_some(), open);
+    p.available = wire(availability::of(state, now));
+    p
 }

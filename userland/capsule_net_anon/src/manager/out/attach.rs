@@ -17,6 +17,7 @@
 //! Sending a kept open down a circuit, as a fresh stream there.
 
 use crate::cell::RELAY_BEGIN;
+use crate::circuit::isolation::bind;
 use crate::stream::{pieces, Stream, StreamStage};
 use crate::trace;
 
@@ -33,8 +34,9 @@ pub(super) fn attach(state: &mut Manager, at: usize, index: usize) -> bool {
     let Some(mut held) = state.streams[at].held.take() else { return false };
     let circuit = &state.circuits[index];
     let room = circuit.last_hop().map_or(0, |hop| circuit.hops[hop].package_window.max(0));
-    let id = state.streams[at].id;
+    let (id, iso) = (state.streams[at].id, state.streams[at].isolation);
     if (room as usize) < pieces(&held.early).count()
+        || !bind(&mut state.circuits[index].isolation, iso)
         || send_relay(state, index, RELAY_BEGIN, id, &held.body).is_err()
     {
         state.streams[at].held = Some(held);
@@ -43,6 +45,8 @@ pub(super) fn attach(state: &mut Manager, at: usize, index: usize) -> bool {
     let (early, why) = (core::mem::take(&mut held.early), held.why);
     let mut fresh = Stream::new(id, state.circuits[index].id);
     fresh.owner = state.streams[at].owner;
+    fresh.caller = state.streams[at].caller;
+    fresh.isolation = iso;
     fresh.held = Some(held);
     state.streams[at] = fresh;
     /* The window was checked, so only a link that broke since fails here,

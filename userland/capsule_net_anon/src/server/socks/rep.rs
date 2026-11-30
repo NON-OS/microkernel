@@ -27,6 +27,12 @@ pub const REP_REFUSED: u8 = 5;
 pub const REP_TTL_EXPIRED: u8 = 6;
 pub const REP_CMD_UNSUPPORTED: u8 = 7;
 pub const REP_ATYP_UNSUPPORTED: u8 = 8;
+/// Tor is unavailable (manager/availability_rule.rs). Outside RFC 1928's
+/// assigned codes, so any SOCKS client reads it as a failure, and NONOS's
+/// route link reads it as this one: not worth asking again at once, unlike
+/// REP_NET_UNREACHABLE, and never a reason to try another route. The
+/// reason itself is in the status answer.
+pub const REP_UNAVAILABLE: u8 = 0x0A;
 
 /// A CONNECT reply with code `rep` and an all-zero IPv4 bound address.
 pub fn reply(rep: u8) -> [u8; 10] {

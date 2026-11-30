@@ -14,8 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
-//! Onion-service proof of work, v1 (proposal 327; the fork's hs_pow.c and
+//! Onion-service proof of work, v1 (proposal 327; Tor's hs_pow.c and
 //! hs_client.c). A service under load publishes a seed and a suggested
 //! effort in its descriptor; a client that solves an Equi-X puzzle bound to
 //! that seed, the service's blinded key and an effort is queued ahead of
@@ -30,7 +29,7 @@ mod params;
 mod puzzle;
 
 pub use params::{params, PowParams};
-pub use puzzle::{extension, Puzzle, PowSolution, EXTENSION_BYTES};
+pub use puzzle::{extension, PowSolution, Puzzle, EXTENSION_BYTES};
 
 /// CLIENT_MAX_POW_EFFORT: the highest effort this client will spend, however
 /// much a descriptor suggests. At about 60 ms a solve on a desktop core and

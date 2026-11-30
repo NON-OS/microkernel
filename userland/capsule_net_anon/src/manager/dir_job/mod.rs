@@ -19,7 +19,7 @@
 //! The serve loop answers callers only between turns, so a fetch that waited
 //! inside a turn stopped every caller for as long as it waited: up to eight
 //! seconds for a connection, ten to send and thirty to read, and a sweep of
-//! seven authorities did that seven times in one turn.
+//! the authorities did that once for each of them in one turn.
 
 mod finish;
 mod job;

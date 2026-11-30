@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Running every lookup one step, and ending the ones that are done.
 
-use crate::stream::StreamStage;
+use crate::stream::{StreamStage, REASON_NOROUTE};
 use crate::trace;
 
+use super::super::availability::{self, Availability};
 use super::super::state::Manager;
 use super::circuits::drop_circuit;
 use super::job::{OnionJob, Outcome, Stage};
@@ -28,7 +28,6 @@ use super::job::{OnionJob, Outcome, Stage};
 const REASON_TIMEOUT: u8 = 7;
 
 pub fn tick(state: &mut Manager, now: u64) {
-    super::super::names::tick(state, now);
     if state.onion.is_empty() {
         return;
     }
@@ -55,6 +54,15 @@ fn advance(state: &mut Manager, job: &mut OnionJob, now: u64) -> Option<Outcome>
     if now >= job.deadline {
         trace::say_num(b"onion lookup ran out of time", job.stream as u64);
         return Some(Outcome::Failed(REASON_TIMEOUT));
+    }
+    /*
+     * Tor became unavailable while the lookup ran: it ends now, its circuits
+     * with it, before it can introduce itself or send a BEGIN. A stream the
+     * service already carries is not a lookup and is not ended here.
+     */
+    if matches!(availability::of(state, now), Availability::Unavailable(_)) {
+        trace::say_num(b"onion lookup ended, tor unavailable", job.stream as u64);
+        return Some(Outcome::Failed(REASON_NOROUTE));
     }
     let stepped = match job.stage {
         Stage::Directory => super::directory::step(state, job, now),

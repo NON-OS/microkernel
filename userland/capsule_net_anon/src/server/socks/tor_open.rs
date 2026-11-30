@@ -14,14 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Opening an Anyone stream for a SOCKS CONNECT.
+//! Opening a Tor stream for a SOCKS CONNECT.
 
-use crate::manager::{open_stream, Manager, SendError};
+use crate::circuit::Isolation;
+use crate::manager::{availability, open_stream, Availability, Manager, SendError};
 use crate::stream::FRONT;
 use crate::trace;
 
 use super::super::handlers::not_ready;
-use super::rep::{REP_FAILURE, REP_HOST_UNREACHABLE, REP_NET_UNREACHABLE};
+use super::rep::{REP_FAILURE, REP_HOST_UNREACHABLE, REP_NET_UNREACHABLE, REP_UNAVAILABLE};
 
 /// The stream id, or the SOCKS reply code that says why there is none.
 ///
@@ -33,30 +34,22 @@ pub fn open(
     host: &[u8],
     port: u16,
     install: bool,
-    caller: u32,
+    iso: Isolation,
 ) -> Result<u16, u8> {
+    /* Unavailable is not "not yet": REP_UNAVAILABLE, which a caller does
+     * not ask again, where not ready is REP_NET_UNREACHABLE, which it does. */
+    if let Availability::Unavailable(why) = availability::of(state, now) {
+        trace::say_num(b"socks connect refused, tor unavailable, reason", why as u64);
+        return Err(REP_UNAVAILABLE);
+    }
     if let Some(why) = not_ready(state, now) {
         trace::say_num(b"socks connect refused, not ready, errno", why as u64);
         return Err(REP_NET_UNREACHABLE);
     }
-    match open_stream(state, host, port, now, FRONT, install, caller) {
+    match open_stream(state, host, port, now, FRONT, install, iso) {
         Ok(id) => Ok(id),
         Err(SendError::BadOnion) => {
             trace::say(b"socks connect refused, not a valid onion address");
-            Err(REP_HOST_UNREACHABLE)
-        }
-        /* SOCKS has no word for "ask again shortly"; host unreachable is
-         * the nearest, and the log says which it was. */
-        Err(SendError::NamesPending) => {
-            trace::say(b"socks connect refused, short name list still being fetched");
-            Err(REP_HOST_UNREACHABLE)
-        }
-        Err(SendError::NameUnknown) => {
-            trace::say(b"socks connect refused, short name not in the signed list");
-            Err(REP_HOST_UNREACHABLE)
-        }
-        Err(SendError::NameChanged) => {
-            trace::say(b"socks connect refused, short name changed service this boot");
             Err(REP_HOST_UNREACHABLE)
         }
         Err(SendError::NoExit) => {

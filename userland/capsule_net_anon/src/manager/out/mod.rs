@@ -19,6 +19,7 @@
 mod again;
 mod attach;
 mod buffered;
+mod circuit_fits;
 mod free_id;
 mod no_exit;
 mod open_stream;

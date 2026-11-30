@@ -14,10 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Reaching an onion service: one lookup per stream being opened.
 //!
-//! A stream to a `.anyone` address is answered at once with a stream id, as
+//! A stream to a `.onion` address is answered at once with a stream id, as
 //! a stream to a host name is, and sits in Opening while its lookup runs
 //! over the idle ticks: fetch the descriptor from a responsible HSDir over
 //! BEGIN_DIR, set up a rendezvous point, introduce through one of the
@@ -28,8 +27,11 @@
 mod auth;
 mod circuits;
 mod directory;
+mod hsdirs;
 mod inbound;
 mod job;
+mod met;
+mod met_keys;
 mod open;
 mod pow;
 mod rendezvous;

@@ -61,4 +61,8 @@ pub struct DirWork {
     pub sweep: usize,
     /// Which microdescriptor batch is asked next.
     pub micro: usize,
+    /// Whether any authority answered in the consensus sweep under way, so a
+    /// sweep that ends with nothing says whether none answered or none of
+    /// what they served verified.
+    pub heard: bool,
 }

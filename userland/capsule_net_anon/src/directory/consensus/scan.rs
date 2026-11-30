@@ -16,14 +16,15 @@
 
 //! Walking a consensus once, building its entries as the lines go by.
 
-use crate::directory::lines::lines;
+use crate::directory::lines::{arg, lines};
+use crate::directory::number::decimal;
 use crate::directory::time::parse as parse_time;
 
 use super::build::{collect, push, set};
 use super::document::Consensus;
 use super::entry::Entry;
 use super::span::signed_range;
-use super::{flags, router, weights};
+use super::{flags, protocols, router, weights};
 
 /// Parse a microdescriptor flavour consensus.
 ///
@@ -35,6 +36,8 @@ pub fn parse(body: &[u8]) -> Option<Consensus> {
     for line in lines(body) {
         match line.keyword {
             b"network-status-version" => flavoured = line.rest.ends_with(b"microdesc"),
+            b"consensus-method" => out.method = arg(line.rest, 0).and_then(decimal).unwrap_or(0),
+            b"required-client-protocols" => out.required = protocols::required(line.rest),
             b"valid-after" => out.valid_after = parse_time(line.rest)?,
             b"fresh-until" => out.fresh_until = parse_time(line.rest)?,
             b"valid-until" => out.valid_until = parse_time(line.rest)?,

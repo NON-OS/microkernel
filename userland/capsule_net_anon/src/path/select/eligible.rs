@@ -16,7 +16,7 @@
 
 //! Whether a relay may serve a position at all, before weight is considered.
 
-use super::super::relay::Relay;
+use super::super::relay::{Family, Relay};
 use super::super::weights::Position;
 
 pub(super) fn eligible(relay: &Relay, position: Position) -> bool {
@@ -55,9 +55,21 @@ pub(super) fn eligible_by(
  * in `addrs_in_same_network_family`.
  */
 
+/*
+ * A family is one operator's relays, declared and proved: the authorities
+ * publish a family ID only for a relay holding that family's key. Two of them
+ * on one path are one operator seeing both ends of it, the same failure as
+ * one /16. Tor's path-spec forbids it, and its clients have used family-ids
+ * for it since consensus method 35.
+ */
+
 /// True when `relay` must not be added to a path already holding `taken`.
 pub fn excluded(relay: &Relay, taken: &[Taken]) -> bool {
-    taken.iter().any(|t| t.identity == relay.rsa_identity || same_16(t.address, relay.address))
+    taken.iter().any(|t| {
+        t.identity == relay.rsa_identity
+            || same_16(t.address, relay.address)
+            || t.family.shares(&relay.family)
+    })
 }
 
 /// A hop already committed to the path being drawn.
@@ -65,6 +77,16 @@ pub fn excluded(relay: &Relay, taken: &[Taken]) -> bool {
 pub struct Taken {
     pub identity: [u8; 20],
     pub address: [u8; 4],
+    /// Its families. `Family::NONE` where only the relay itself and its /16
+    /// are to be avoided, as for a guard given up on.
+    pub family: Family,
+}
+
+impl Taken {
+    /// The relay as a hop on the path: itself, its /16 and its families.
+    pub fn hop(relay: &Relay) -> Taken {
+        Taken { identity: relay.rsa_identity, address: relay.address, family: relay.family }
+    }
 }
 
 fn same_16(a: [u8; 4], b: [u8; 4]) -> bool {

@@ -32,5 +32,5 @@ pub(super) fn no_exit(state: &Manager, port: u16) -> bool {
 }
 
 fn whole(state: &Manager) -> bool {
-    !state.refreshing && state.dir.micro >= batch_count(&state.entries)
+    !state.refreshing && state.dir.micro >= batch_count(&state.entries[..state.missing])
 }

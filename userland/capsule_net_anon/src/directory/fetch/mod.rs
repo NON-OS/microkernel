@@ -18,7 +18,7 @@
 
 mod hex;
 mod request;
-mod response;
+pub mod response;
 
 pub use hex::upper;
 pub use request::{get, keys_path, micro_path, CONSENSUS_PATH};

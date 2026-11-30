@@ -20,7 +20,8 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 
-use crate::circuit::window::{STREAM_INCREMENT, STREAM_START};
+use crate::circuit::window::STREAM_START;
+use crate::circuit::Isolation;
 
 use super::stage::StreamStage;
 
@@ -35,6 +36,9 @@ pub struct Stream {
     /// for, so that caller's other streams take other circuits
     /// (manager/spread_rule.rs); 0 for any other stream.
     pub caller: u32,
+    /// Which circuits it may ride (circuit/isolation.rs). Set by whoever
+    /// opens the stream, from the pid the kernel gave the request.
+    pub isolation: Isolation,
     /// Bytes the far end has not yet been asked to read.
     pub inbound: Vec<u8>,
     /// Cells we may still send before the far end grants more.
@@ -55,23 +59,12 @@ impl Stream {
             circuit,
             owner: 0,
             caller: 0,
+            isolation: Isolation::of_pid(0),
             inbound: Vec::new(),
             package_window: STREAM_START,
             deliver_window: STREAM_START,
             delivered_since: 0,
             held: None,
-        }
-    }
-
-    /// The far end granted this stream another STREAM_INCREMENT cells.
-    pub fn credit_package(&mut self) {
-        self.package_window = self.package_window.saturating_add(STREAM_INCREMENT);
-    }
-
-    /// End a stream whose circuit is gone, unless it has already ended.
-    pub fn end_with_circuit(&mut self) {
-        if !matches!(self.stage, StreamStage::Ended(_)) {
-            self.stage = StreamStage::Ended(REASON_DESTROY);
         }
     }
 }

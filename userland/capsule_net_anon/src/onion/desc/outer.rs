@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The outer, plaintext layer of a descriptor and its signature
 //! (desc_decode_plaintext_v3 and desc_sig_is_valid in the fork).
 
@@ -57,14 +56,16 @@ pub fn outer(body: &[u8], blinded: &[u8; 32], now: u64) -> Result<Outer, DescErr
     let mut signature = None;
     for line in lines(body) {
         let slot_taken = match line.keyword {
-            b"descriptor-lifetime" => lifetime.replace(arg(line.rest, 0).and_then(decimal)).is_some(),
+            b"descriptor-lifetime" => {
+                lifetime.replace(arg(line.rest, 0).and_then(decimal)).is_some()
+            }
             b"descriptor-signing-key-cert" => cert.replace(object_after(body, line.at)).is_some(),
             b"revision-counter" => revision.replace(arg(line.rest, 0).and_then(decimal)).is_some(),
             b"superencrypted" => superencrypted.replace(object_after(body, line.at)).is_some(),
             b"signature" => signature.replace((line.at, arg(line.rest, 0))).is_some(),
             _ => false,
         };
-        /* Each of these is exactly once in the fork's token table. A second
+        /* Each of these is exactly once in Tor's token table. A second
          * copy is a document two parsers could read two ways. */
         if slot_taken {
             return Err(DescError::Malformed);

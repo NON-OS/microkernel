@@ -22,8 +22,10 @@ mod destroy;
 mod extend;
 mod hop;
 mod hop_crypto;
+pub mod isolation;
 mod open;
 mod seal;
+pub mod spare;
 mod state;
 pub mod window;
 
@@ -32,6 +34,7 @@ pub use create::client_circuit_id;
 pub use destroy::destroy;
 pub use extend::NextHop;
 pub use hop::Hop;
+pub use isolation::{may_ride, Isolation};
 pub use open::open;
 pub use seal::seal;
 pub use state::{Circuit, CircuitStage, Pending, Purpose};

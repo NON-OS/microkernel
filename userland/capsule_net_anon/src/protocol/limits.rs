@@ -27,9 +27,13 @@ pub const HDR_LEN: usize = 20;
 /// bounded by a cell, so anything longer is split across reads, not refused.
 pub const IPC_PAYLOAD_MAX: usize = 32 * 1024;
 
-/// Three: one working circuit, one being built, one being torn down. Each costs
-/// three ntor handshakes and a TLS session, and a client holding dozens is both
-pub const CIRCUIT_MAX: usize = 3;
+/// General circuits held at once. Each app's streams ride circuits of their
+/// own (circuit/isolation.rs), so this is how many apps are served at once
+/// before an idle one's circuit is given up for the next (out/room.rs). Each
+/// costs three ntor handshakes over the one TLS link to the guard, and only
+/// isolation::SPARE are built ahead of a stream; the rest are built for one
+/// that waits, one at a time (circuit_tick.rs).
+pub const CIRCUIT_MAX: usize = 8;
 
 pub const STREAM_MAX: usize = 32;
 

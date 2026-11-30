@@ -28,6 +28,21 @@ use super::super::state::Manager;
  * one window.
  */
 pub(super) fn data(state: &mut Manager, index: usize, id: u16, body: &[u8]) {
+    /* Room first, before any count moves or a byte is kept: a cell past
+     * either window ends the circuit (window_rule.rs). */
+    let circuit_id = state.circuits[index].id;
+    let room = state.circuits[index].hops.last().map_or(0, |h| h.deliver_window);
+    let stream_room = state
+        .streams
+        .iter()
+        .find(|s| s.circuit == circuit_id && s.id == id)
+        .map(|s| s.deliver_window);
+    if !super::super::window_rule::within_windows(room, stream_room) {
+        crate::trace::say_two(b"cell past the delivery window", circuit_id as u64, id as u64);
+        state.circuits[index].stage = crate::circuit::CircuitStage::Dead;
+        super::super::end_streams::end_streams(state, index);
+        return;
+    }
     let circuit = &mut state.circuits[index];
     if let Some(target) = circuit.hops.len().checked_sub(1) {
         let hop = &mut circuit.hops[target];
