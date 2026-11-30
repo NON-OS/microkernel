@@ -33,6 +33,7 @@ pub(super) fn down() -> Option<&'static str> {
         match decide(port != 0, heard, answered, mk_uptime_ms() - since) {
             Wait::Go => return None,
             Wait::GiveUp => return Some(NOT_UP),
+            Wait::Unavailable(why) => return Some(unavailable(why)),
             Wait::Again(h) => {
                 /* Each step once on the log, so a slow bootstrap is seen to move. */
                 if said != Some(h) {
@@ -47,6 +48,22 @@ pub(super) fn down() -> Option<&'static str> {
 }
 
 const NOT_UP: &str = "Tor did not build a circuit within 3 minutes";
+
+/// `why` is net.anon's own Why, a wire value (availability_rule.rs) never
+/// reused, so the numbers are matched directly rather than shared as a type.
+/// The wording matches capsule_model_fetch's own refusal_tor.rs tor_unavailable.
+fn unavailable(why: u8) -> &'static str {
+    match why {
+        1 => "Tor is unavailable: this machine has no network",
+        2 => "Tor is unavailable: no directory authority answered",
+        3 => "Tor is unavailable: the directory it was served could not be verified",
+        4 => "Tor is unavailable: the network requires a newer version of NONOS",
+        5 => "Tor is unavailable: no guard relay could be reached",
+        6 => "Tor is unavailable: its directory has expired and no newer one could be fetched",
+        7 => "Tor is unavailable: no path through its relays can be drawn",
+        _ => "Tor is unavailable, for a reason this fetcher does not know",
+    }
+}
 
 /* net.anon's port, 0 while it has not registered. */
 fn anon_port() -> u32 {
