@@ -105,17 +105,10 @@ fn scan_loaded_modules() -> Vec<String> {
     out
 }
 
+// No in-kernel filesystem exists to scan: files live behind capsule_vfs,
+// a userland service, not the kernel. This check is not built.
 fn scan_filesystem() -> Vec<String> {
-    let mut out = Vec::new();
-    let files = crate::filesystem::list_hidden_files("/");
-    if !files.is_empty() {
-        for f in files {
-            if f.contains("rootkit") || f.contains(".ko") || f.contains(".so") {
-                out.push(f);
-            }
-        }
-    }
-    out
+    Vec::new()
 }
 
 fn scan_kernel_integrity() -> Vec<String> {

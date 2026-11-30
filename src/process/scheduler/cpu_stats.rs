@@ -35,6 +35,11 @@ pub struct CpuStats {
     pub context_switches: u64,
 }
 
+/// The current CPU's stats, as `CpuStats::current` gives them.
+pub fn get_cpu_stats() -> CpuStats {
+    CpuStats::current()
+}
+
 impl CpuStats {
     pub fn current() -> Self {
         let stats = get_scheduler_stats();

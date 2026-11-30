@@ -53,6 +53,15 @@ impl Payload {
     pub fn zeroed(len: usize) -> Self {
         Self(alloc::vec![0u8; len])
     }
+
+    /// Like `zeroed`, but `None` rather than aborting when the heap cannot
+    /// hold `len` bytes.
+    pub fn try_zeroed(len: usize) -> Option<Self> {
+        let mut v = Vec::new();
+        v.try_reserve_exact(len).ok()?;
+        v.resize(len, 0);
+        Some(Self(v))
+    }
 }
 
 impl Deref for Payload {

@@ -44,6 +44,7 @@ mod periodic;
 pub mod policy;
 pub mod quantum;
 pub mod tpm;
+pub mod workbench;
 pub(crate) mod zerostate;
 
 pub use boot::{firmware, secure_boot};
