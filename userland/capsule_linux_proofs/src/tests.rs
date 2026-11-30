@@ -21,6 +21,7 @@ mod serve_refusal_tests;
 mod terminal_elsewhere_tests;
 mod trace_link_tests;
 
+mod attest_seen_tests;
 mod boxed;
 mod calls;
 mod chown_found_tests;
@@ -36,6 +37,7 @@ mod install_timing_tests;
 mod install_window_tests;
 mod keep_alive_tests;
 mod rlimit_same_tests;
+mod routed_opening_tests;
 mod routed_quiet_tests;
 mod serve_one;
 mod sockets_reply_tests;

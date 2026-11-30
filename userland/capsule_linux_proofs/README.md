@@ -80,7 +80,7 @@ Modules are listed in `src/tests.rs`. Examples:
 - `mutation_tests.rs`: seeded mutation of the Debian and pacman readers, which must return
   without a panic (`damaged_debs_never_panic`).
 - `guest_route_tests.rs`: a guest's stream follows the chosen network over every default
-  and every network up or down: Anyone to net.anon or ENETUNREACH, Nym, an unreadable
+  and every network up or down: Tor to net.anon or ENETUNREACH, Nym, an unreadable
   default and Direct to the mixnet (`the_whole_table`, `direct_keeps_a_guest_on_the_mixnet`).
 - `anon_backend_tests.rs`: a net.anon stream is closed exactly once whether shutdown, the
   last close or freeing comes first (`every_order_of_shutdown_close_and_free_closes_once`),
