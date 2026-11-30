@@ -28,11 +28,21 @@ pub const MAX_SOCKETS: usize = 32;
 static TABLE: Mutex<Handles<SocketHandle, MAX_SOCKETS>> = Mutex::new(Handles::new());
 
 pub fn alloc(owner_pid: u32, handle: SocketHandle) -> Option<u32> {
-    TABLE.lock().alloc(owner_pid, handle)
+    let index = TABLE.lock().alloc(owner_pid, handle)?;
+    fresh(owner_pid, index);
+    Some(index)
 }
 
 pub fn alloc_passive(owner_pid: u32, handle: SocketHandle) -> Option<u32> {
-    TABLE.lock().alloc_passive(owner_pid, handle)
+    let index = TABLE.lock().alloc_passive(owner_pid, handle)?;
+    fresh(owner_pid, index);
+    Some(index)
+}
+
+/// A new connection never inherits a watch left on its handle number by
+/// one that went before it (a close, or a stack rebuilt under it).
+fn fresh(owner: u32, index: u32) {
+    crate::watch::unwatch(crate::watch::key::Watched::Conn { owner, index });
 }
 
 /// The connections listeners took that are still held.

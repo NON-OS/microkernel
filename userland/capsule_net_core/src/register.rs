@@ -22,7 +22,7 @@ const NET_DHCP: &[u8] = b"net.dhcp.client";
 const NET_DNS: &[u8] = b"net.dns";
 const NET_IP: &[u8] = b"net.ip";
 
-const PORT_TCP: u32 = 4476;
+pub(crate) const PORT_TCP: u32 = 4476;
 const PORT_UDP: u32 = 4472;
 const PORT_DHCP: u32 = 4474;
 const PORT_DNS: u32 = 4478;

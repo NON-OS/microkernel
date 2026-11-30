@@ -28,7 +28,15 @@ pub const MAX_UDP_SOCKETS: usize = 16;
 static TABLE: Mutex<Ports<SocketHandle, MAX_UDP_SOCKETS>> = Mutex::new(Ports::new());
 
 pub fn insert(owner_pid: u32, local_port: u16, handle: SocketHandle) -> bool {
-    TABLE.lock().insert(owner_pid, local_port, handle)
+    let inserted = TABLE.lock().insert(owner_pid, local_port, handle);
+    if inserted {
+        // A new bind never inherits a watch left on the port by an old one.
+        crate::watch::unwatch(crate::watch::key::Watched::Udp {
+            owner: owner_pid,
+            port: local_port,
+        });
+    }
+    inserted
 }
 
 pub fn get(owner_pid: u32, local_port: u16) -> Option<SocketHandle> {
