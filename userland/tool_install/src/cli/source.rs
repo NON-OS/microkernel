@@ -20,8 +20,8 @@
 use nonos_disk::NonosImage;
 use nonos_libc::{
     mk_install_source, mk_install_source_size, INSTALL_SOURCE_BOOT_ROOT_RECORD,
-    INSTALL_SOURCE_BOOT_TRAILER, INSTALL_SOURCE_KERNEL_APPROVAL, INSTALL_SOURCE_KERNEL_IMAGE,
-    INSTALL_SOURCE_LOADER_IMAGE,
+    INSTALL_SOURCE_BOOT_TRAILER, INSTALL_SOURCE_FLOOR_APPROVAL, INSTALL_SOURCE_KERNEL_APPROVAL,
+    INSTALL_SOURCE_KERNEL_IMAGE, INSTALL_SOURCE_LOADER_IMAGE,
 };
 
 /// The loader's configuration as `nonos-mk-esp` writes it.
@@ -33,6 +33,7 @@ pub struct Image {
     pub boot_trailer: Vec<u8>,
     pub boot_root: Vec<u8>,
     pub kernel_approval: Option<Vec<u8>>,
+    pub floor_approval: Option<Vec<u8>>,
 }
 
 impl Image {
@@ -51,7 +52,8 @@ impl Image {
             ));
         };
         let kernel_approval = read_all(INSTALL_SOURCE_KERNEL_APPROVAL).ok().filter(|a| !a.is_empty());
-        Ok(Image { loader, kernel, boot_trailer, boot_root, kernel_approval })
+        let floor_approval = read_all(INSTALL_SOURCE_FLOOR_APPROVAL).ok().filter(|a| !a.is_empty());
+        Ok(Image { loader, kernel, boot_trailer, boot_root, kernel_approval, floor_approval })
     }
 
     pub fn as_disk_image(&self) -> NonosImage<'_> {
@@ -62,6 +64,7 @@ impl Image {
             boot_trailer: &self.boot_trailer,
             boot_root: &self.boot_root,
             kernel_approval: self.kernel_approval.as_deref(),
+            floor_approval: self.floor_approval.as_deref(),
         }
     }
 }

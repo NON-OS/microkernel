@@ -16,7 +16,7 @@
 
 //! The install: find the disk by its word, load the image and what this
 //! boot carries, plan the whole disk, show it and confirm, write, read back,
-//! print the receipt, restart if asked. The plan comes first, so a disk too
+//! print the receipt, ask about the TPM, restart if asked. The plan comes first, so a disk too
 //! small is refused before a word is typed and what is written was shown.
 
 use nonos_blk_client::scan;
@@ -72,6 +72,7 @@ pub fn run(word: &str, yes: bool, reboot: bool) -> i32 {
         Err(code) => return code,
     };
     print_receipt(&receipt, verified);
+    super::tpm_owner::ask();
     if reboot {
         return super::receipt::restart();
     }
