@@ -35,6 +35,19 @@ pub fn tool(t: Option<&Swtpm>, cmd: &str, args: &[&str]) -> Vec<u8> {
     out.stdout
 }
 
+/// Whether tpm2-tools' `cmd` with `args` succeeds against `t`, sent with the
+/// empty authorisation a party without the owner's password has. A refusal
+/// is the answer these tests look for, so it does not fail the test.
+pub fn attempt(t: &Swtpm, cmd: &str, args: &[&str]) -> bool {
+    Command::new(cmd)
+        .args(args)
+        .env("TPM2TOOLS_TCTI", t.tcti())
+        .output()
+        .unwrap_or_else(|e| panic!("{cmd} did not run: {e}"))
+        .status
+        .success()
+}
+
 pub fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }

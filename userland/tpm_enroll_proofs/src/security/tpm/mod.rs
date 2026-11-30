@@ -21,8 +21,10 @@ pub mod ak;
 /// The PCR read the attestation document quotes beside.
 #[path = "../../../../../src/security/tpm/boot_reads"]
 pub mod boot_reads {
+    pub mod floor;
     pub mod pcrs;
     pub mod pcrs_round;
+    pub use floor::rollback_floor;
     pub use pcrs::read_pcrs;
 }
 #[path = "../../../../../src/security/tpm/device_secret/mod.rs"]
@@ -32,6 +34,8 @@ pub mod enroll;
 #[path = "../../../../../src/security/tpm/error.rs"]
 pub mod error;
 pub mod machine_key;
+#[path = "../../../../../src/security/tpm/owner/mod.rs"]
+pub mod owner;
 #[path = "../../../../../src/security/tpm/pcr_extend.rs"]
 pub mod pcr_extend;
 #[path = "../../../../../src/security/tpm/quote/mod.rs"]

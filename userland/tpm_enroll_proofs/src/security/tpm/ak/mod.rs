@@ -35,3 +35,5 @@ pub mod template;
 pub use command::create_command;
 pub use identity::ak_public;
 pub use load::{ak_handle, load_ak};
+#[cfg(test)]
+pub use load::forget;

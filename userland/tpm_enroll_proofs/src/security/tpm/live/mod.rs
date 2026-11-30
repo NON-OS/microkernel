@@ -22,15 +22,29 @@ mod cert_ecc_tests;
 mod cert_setup;
 mod cert_tests;
 mod device_secret_tests;
+mod da_lockout_tests;
 mod dir;
 mod ek_tests;
+mod floor_authorisation_tests;
+mod floor_release;
+mod floor_shadow_tests;
+/// The kernel's half of the floor shadow, for floor_shadow_tests.
+#[path = "../../../../../../src/fs/blockfs_volume/shadow_field.rs"]
+mod kernel_shadow;
+/// The kernel's definition of the floor pair, for owner_state_tests.
+#[path = "../../../../../../src/security/tpm/owner/pair_names.rs"]
+mod kernel_pair_names;
 mod floor_tests;
+mod hardened_raise_tests;
+mod owner_state_tests;
 mod pcr_extend_tests;
 mod pcrs_quote_tests;
 mod pcrs_tests;
+mod raw_access_tests;
 mod quote_tests;
 mod release;
 mod resend_tests;
+mod seal_tests;
 mod sign_tests;
 pub(crate) mod steps;
 pub(crate) mod swtpm;
