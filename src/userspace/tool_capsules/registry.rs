@@ -91,6 +91,15 @@ pub(super) fn embedded_tools() -> Vec<ToolCapsule> {
             "../../../target/upstream-csview/bin/csview",
             "csview"
         ),
+        tool_capsule!(
+            "tool.libc-test",
+            4992,
+            "endpoint.tool.libc-test.reply",
+            4993,
+            "../../../target/upstream-libc-test/bin/libc-test",
+            "libc-test",
+            0x15D
+        ),
         // nonos-app:end
         /*
          * First-party, hand-registered: the command-line installer. Not a

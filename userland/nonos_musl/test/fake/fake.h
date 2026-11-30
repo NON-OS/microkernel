@@ -1,0 +1,142 @@
+/*
+ * A fake kernel and fake vfs_pool and net.sockets services, in-process, for
+ * testing the C library's file and socket layers on a host. The services
+ * speak the frames of abi/services.toml. A test can make either one lie: a
+ * status that is no errno, a count past what was sent, a body larger than
+ * was asked for, a listing of its choosing.
+ */
+#ifndef FAKE_H
+#define FAKE_H
+#include <stddef.h>
+#include <stdint.h>
+
+/* What the C library under test exposes (fd.c, sock.c). */
+long __nonos_file_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
+long __nonos_sock_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
+long __nonos_poll_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
+long __nonos_timer_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
+
+/* The calls a test makes, through the layer under test. */
+long fs(long n, long a, long b, long c, long d);
+long sk(long n, long a, long b, long c, long d, long e, long f);
+
+/* Lies. Each applies to the next reply to its op, then clears, unless
+ * sticky is set. 0 leaves the reply honest. */
+struct fake_lie {
+	int op;                  /* the vfs or sockets op to lie on */
+	int sockets;             /* 1: a net.sockets op, 0: a vfs_pool op */
+	int sticky;
+	int32_t status;          /* a vfs status word, or a sockets status code */
+	int set_status;
+	int32_t count_delta;     /* WRITE: add this to the written count */
+	size_t body_len;         /* a body of this many bytes ... */
+	const unsigned char *body;   /* ... with these bytes (zero if null) */
+	int set_body;
+};
+void fake_lie(struct fake_lie l);
+void fake_reset(void);
+
+/* A directory in the store. */
+void fake_dir(const char *path);
+int fake_count(const char *needle);
+
+/* A store path whose LIST reply is exactly this body. */
+void fake_listing(const char *prefix, const unsigned char *body, size_t len);
+
+/* Stored names that LIST answers from, as the store does: a string-prefix
+ * match, in this order, leaving out what does not fit in 64 KiB. Not for
+ * STAT or OPEN: only listings see them. fake_list_calls counts the LISTs. */
+extern const char *const *fake_names;
+extern size_t fake_nnames;
+extern long fake_list_calls;
+
+/* Arguments the kernel hands the next program, NUL-separated, with no NUL
+ * after the last (as src/syscall/microkernel/process/args.rs builds them),
+ * and how much they grow between the size query and the copy. */
+void fake_args(const unsigned char *blob, size_t len, size_t grow);
+
+/* Whom vfs_pool's handles belong to. Under both rules a request's payload
+ * pid must be the sending thread's own. FAKE_BY_THREAD (the default) is the
+ * rule at 551bbd3470: a handle belongs to the thread that opened it.
+ * FAKE_BY_PROCESS is vfs/handles-per-process (b9468839e, not yet
+ * merged): the service maps the sending thread to its process, and
+ * a handle belongs to the process, path requests and CLOSE included. */
+enum { FAKE_BY_THREAD = 0, FAKE_BY_PROCESS = 1 };
+extern int fake_identity;
+
+/* A console: tty says which of fd 0, 1 and 2 the kernel reports on a
+ * terminal (bit n for fd n, MkTtyQuery), and stdin reads are given input,
+ * a piece per read as the Terminal sends a line or a key at a time (pieces
+ * are NUL-separated, len counts all of them). What the program writes to
+ * stdout is kept in fake_stdout. Until this is called there is no console:
+ * stdin reads as closed and stdout writes fail, as before. */
+void fake_console(int tty, const char *input, size_t len);
+extern char fake_stdout[4096];
+extern size_t fake_stdout_len;
+
+/* The child MkProcSpawn starts. The test sets what it will write
+ * (output, NUL-separated pieces, one per MkProcOutput), whether it is
+ * still alive and its exit code; the fake records the request, the start
+ * blob, and what the parent fed its stdin. spawn_cap says whether the
+ * caller holds ProcessSpawn (MkCapCheck). */
+struct fake_child {
+	int spawned;
+	uint32_t pid;
+	uint32_t lens[4];            /* elf, cert, manifest, trailer */
+	unsigned char args[4096];
+	size_t args_len;
+	unsigned char stdin_got[8192];
+	size_t stdin_len;
+	int stdin_closed;
+	const char *output;
+	size_t out_len, out_at;
+	int alive, exit_code;
+	int called_without_cap;      /* MkProcSpawn without ProcessSpawn: the capsule would be ended */
+	uint32_t routes;             /* the reserved word a spawn was made with */
+};
+extern struct fake_child fake_child;
+extern int fake_spawn_cap;
+/* 1: the kernel takes MkProcSpawn's stdio routes (process::stdio_route,
+ * stdout in bits 0-1, stdin in 4-5); 0: one older than them, which refuses
+ * any reserved bit (EINVAL). */
+extern int fake_spawn_routes;
+/* 1: the store's RENAME replaces a taken name in one step, as rename(2)
+ * does; 0: it refuses one (EEXIST), as at 551bbd3470. fake_renames counts
+ * RENAMEs served. */
+extern int fake_store_replaces;
+/* The store's largest file, as MAX_FILE_BYTES; 0 for none. run.sh builds the
+ * library with VFS_MAX_FILE at 1 MiB, the size the tests set here. */
+extern unsigned long fake_max_file;
+extern long fake_renames, fake_unlinks;
+
+/* net.sockets' readiness push, WATCH 15, UNWATCH 16 and ARM 17 (branch
+ * net-sockets-readiness-serve, watch/table.rs).
+ * fake_watch 0 is the service at 551bbd3470, which answers them as ops it
+ * lacks (BAD_OP); 1 serves them. fake_sock_level sets a socket's level
+ * (1 readable, 2 writable, 4 hung up, 8 failed) from any thread, as the
+ * transports under it would, and rings the thread watching it; POLL then
+ * answers the level too. SOCKET hands out handles 1, 2, 3 ... from a reset.
+ * The kernel side: every thread has an inbox, MkIpcSendToPid writes to it
+ * (EPERM when fake_wake_refused) and MkIpcRecvFrom on endpoint 0 reads it,
+ * and a service call loses whatever sits in the caller's inbox, as a
+ * thread waiting on a call's reply drops every uncorrelated message.
+ * fake_watch_cap bounds the service's watch table (0: 64). */
+extern int fake_watch, fake_wake_refused, fake_watch_cap;
+void fake_sock_level(uint32_t handle, unsigned bits);
+extern long fake_doorbells, fake_dropped, fake_arms, fake_watch_calls, fake_inbox_waits;
+/* When the at_watch-th WATCH (1 for the first) is served, socket handle's
+ * level becomes bits within that call: its doorbell lands while the caller
+ * waits on the reply, and is lost. */
+struct fake_rise { long at_watch; uint32_t handle; unsigned bits; };
+extern struct fake_rise fake_rise;
+
+/* Where CONNECT points each socket (by handle), and where the last SEND
+ * went and how long it was: the UDP service sends a datagram only to where
+ * the socket points. */
+struct fake_dest { unsigned char ip[4]; uint16_t port; };
+extern struct fake_dest fake_sk_dest[128], fake_last_send_dest;
+extern long fake_sends, fake_last_send_len;
+
+/* How many times each call reached a fake service. */
+extern long fake_calls;
+#endif

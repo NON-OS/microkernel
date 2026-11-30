@@ -36,6 +36,8 @@ pub const TOOLS: &[(&[u8], &[u8])] = &[
     (b"tokei", b"tokei"),
     (b"huniq", b"huniq"),
     (b"csview", b"csview"),
+    /* The C library's conformance suite (userland/nonos_musl/test). */
+    (b"libc-test", b"libc-test"),
     /* Not a crates.io tool: the Linux personality, running a Linux program. */
     (b"linux", b"linux"),
     /* First-party: the scope-checked HTTP probe, built from this tree. */
