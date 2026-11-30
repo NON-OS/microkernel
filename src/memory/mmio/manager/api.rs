@@ -49,10 +49,6 @@ pub fn unmap_mmio(va: VirtAddr) -> MmioResult<()> {
     MMIO_MANAGER.lock().unmap_region(va)
 }
 
-pub fn get_region_info(va: VirtAddr) -> Option<MmioRegion> {
-    MMIO_MANAGER.lock().find_region(va).copied()
-}
-
 pub fn list_regions() -> Vec<MmioRegion> {
     MMIO_MANAGER.lock().regions().copied().collect()
 }

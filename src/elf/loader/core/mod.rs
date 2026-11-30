@@ -11,16 +11,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod entry;
 mod load_segment;
 mod loader;
-mod parse_dynamic;
+mod map_image;
 mod parse_header;
-mod parse_sections;
 mod relocate;
 mod relro;
-mod section;
 mod writable;
+mod writable_ranges;
 
 pub use loader::ElfLoader;
-pub(crate) use parse_header::{parse_elf_header, parse_program_headers, validate_elf};
-pub use section::ParsedSection;

@@ -14,11 +14,9 @@
 mod bounds;
 mod header;
 mod program_entry;
-mod program_headers;
 mod validate;
 
 pub(crate) use bounds::program_header_bounds;
 pub(crate) use header::parse_elf_header;
 pub(crate) use program_entry::parse_program_header_at;
-pub(crate) use program_headers::parse_program_headers;
 pub(crate) use validate::validate_elf;

@@ -33,13 +33,4 @@ impl HeapStats {
             0
         }
     }
-
-    #[inline]
-    pub fn usage_percent(&self) -> f64 {
-        if self.total_size == 0 {
-            0.0
-        } else {
-            (self.current_usage as f64 / self.total_size as f64) * 100.0
-        }
-    }
 }

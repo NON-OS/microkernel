@@ -21,13 +21,24 @@ use crate::memory::paging::manager::api::{map_page_in_asid, translate_in_asid};
 use crate::memory::paging::types::PagePermissions;
 
 use super::parse_header::parse_program_header_at;
+use super::writable::{covers, Range};
+use super::writable_ranges::writable_ranges;
 
 const PAGE: u64 = 4096;
 
-// Drop the write bit on the PT_GNU_RELRO span (.data.rel.ro + .got) after
-// relocations are applied, so a capsule cannot mutate its own GOT/relro
-// after load. A write into the span then faults instead of corrupting a
-// relocated pointer.
+/*
+ * Drop the write bit on the PT_GNU_RELRO span (.data.rel.ro + .got) after
+ * relocations are applied, so a capsule cannot mutate its own GOT/relro
+ * after load. A write into the span then faults instead of corrupting a
+ * relocated pointer.
+ *
+ * The span is the image's own: one PT_GNU_RELRO at most, every page of it a
+ * page of one writable PT_LOAD, which the loader has just mapped. The walk is
+ * then no longer than the segment's own load was. An unchecked span once
+ * walked up to 2^47 bytes of address space under the global loader lock and
+ * remapped read only whatever it found there, pages the image does not own
+ * included (NKA-2026-021).
+ */
 pub(in crate::elf::loader::core) fn enforce_relro(
     elf_data: &[u8],
     header: &ElfHeader,
@@ -35,23 +46,47 @@ pub(in crate::elf::loader::core) fn enforce_relro(
     base_addr: VirtAddr,
     target_asid: u32,
 ) -> Result<(), ElfError> {
+    let writable = writable_ranges(elf_data, header, ph_count)?;
     let ro = PagePermissions::READ | PagePermissions::USER;
+    let mut seen = false;
     for index in 0..ph_count {
         let ph = parse_program_header_at(elf_data, header, index)?;
         if ph.p_type != phdr_type::PT_GNU_RELRO {
             continue;
         }
-        let lo = base_addr.as_u64().wrapping_add(ph.p_vaddr);
-        let hi = lo.wrapping_add(ph.p_memsz);
+        if seen || !pages_in_segment(&writable, ph.p_vaddr, ph.p_memsz) {
+            return Err(ElfError::RelocationFailed);
+        }
+        seen = true;
+        let lo = base_addr.as_u64().checked_add(ph.p_vaddr).ok_or(ElfError::AddressOverflow)?;
+        let hi = lo.checked_add(ph.p_memsz).ok_or(ElfError::AddressOverflow)?;
         let mut va = lo & !(PAGE - 1);
-        let end = hi.wrapping_add(PAGE - 1) & !(PAGE - 1);
-        while va < end {
+        while va < hi {
+            // A page at a time with interrupts masked, as load_segment maps.
+            crate::smp::serve_shootdowns();
             if let Some(pa) = translate_in_asid(target_asid, VirtAddr::new(va)) {
                 map_page_in_asid(target_asid, VirtAddr::new(va), pa, ro)
                     .map_err(|_| ElfError::RelocationFailed)?;
             }
-            va = va.wrapping_add(PAGE);
+            va += PAGE;
         }
     }
     Ok(())
+}
+
+/// Whether every page that `[vaddr, vaddr + memsz)` touches is a page of one
+/// writable segment. A linker may round PT_GNU_RELRO's end up to a page
+/// boundary past its segment's p_memsz, and that page is still the
+/// segment's last; so the span is checked up to the first byte of its last
+/// page, which a rounded end still lies in.
+fn pages_in_segment(writable: &[Range], vaddr: u64, memsz: u64) -> bool {
+    if memsz == 0 {
+        return covers(writable, vaddr, 0);
+    }
+    let Some(last) = vaddr.checked_add(memsz - 1) else {
+        return false;
+    };
+    let last_page = last & !(PAGE - 1);
+    let through = last_page.max(vaddr) - vaddr + 1;
+    covers(writable, vaddr, through)
 }

@@ -19,7 +19,7 @@ mod core;
 mod io;
 
 pub use api::{
-    get_region_info, get_stats, init, is_mmio_region, list_regions, map_device_memory,
+    get_stats, init, is_mmio_region, list_regions, map_device_memory,
     map_framebuffer, map_mmio, unmap_mmio,
 };
 pub use core::MmioManager;

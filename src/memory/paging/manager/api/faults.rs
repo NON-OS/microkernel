@@ -17,13 +17,24 @@
 use super::globals::{PAGING_MANAGER, PAGING_STATS};
 use crate::arch::run_without_interrupts as without_interrupts;
 use crate::memory::addr::VirtAddr;
+use crate::memory::paging::constants::PF_PRESENT;
 use crate::memory::paging::error::PagingResult;
 use crate::smp::lock_responsive;
 
 pub fn handle_page_fault(virtual_addr: VirtAddr, error_code: u64) -> PagingResult<()> {
+    /*
+     * The thread group a demand fill is charged to, looked up in the process
+     * table before the paging lock is taken, so the fill never holds the
+     * two together. Only a not-present fault can be a demand fill.
+     */
+    let group = if error_code & PF_PRESENT == 0 {
+        crate::process::current_process_id().unwrap_or(0)
+    } else {
+        0
+    };
     let flush = without_interrupts(|| {
         let mut manager = lock_responsive(&PAGING_MANAGER);
-        manager.handle_page_fault(virtual_addr, error_code, &PAGING_STATS)
+        manager.handle_page_fault(virtual_addr, error_code, group, &PAGING_STATS)
     })?;
     /*
      * After the lock: a copy-on-write resolution replaces a present entry and

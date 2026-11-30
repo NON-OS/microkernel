@@ -27,6 +27,7 @@ impl PagingManager {
         &mut self,
         virtual_addr: VirtAddr,
         error_code: u64,
+        group: u32,
         stats: &PagingStatistics,
     ) -> PagingResult<PendingFlush> {
         stats.record_page_fault();
@@ -41,7 +42,7 @@ impl PagingManager {
                 return Err(PagingError::UnhandledPageFault);
             }
             stats.record_demand_load();
-            let filled = self.handle_demand_fault(virtual_addr, stats);
+            let filled = self.handle_demand_fault(virtual_addr, group, stats);
             if filled.is_ok() {
                 // Named only for a fill that happened: the guards inside refuse
                 // the null page and the kernel half, and a refused fault is not

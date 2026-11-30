@@ -22,6 +22,7 @@ mod own_inboxes;
 mod params;
 mod priority;
 mod priority_vm;
+mod settle;
 mod spawn_log;
 mod trace;
 

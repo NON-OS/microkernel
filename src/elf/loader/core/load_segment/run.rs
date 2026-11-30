@@ -31,6 +31,13 @@ pub(in crate::elf::loader::core) fn load_segment(
     base_addr: VirtAddr,
     target_asid: u32,
 ) -> Result<LoadedSegment, ElfError> {
+    // A segment the capsule could both write and run would let it run what
+    // it writes, past the attestation of the bytes it was loaded from. lld
+    // never emits one for a capsule; an image that carries one is refused
+    // before any of its pages is mapped.
+    if header.is_writable() && header.is_executable() {
+        return Err(ElfError::WXViolation);
+    }
     let plan = plan::build(elf_data, header, base_addr)?;
     let perms = pte_perms_from_phdr(header);
     let file_bytes = &elf_data[plan.file_offset..plan.file_end];

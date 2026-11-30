@@ -1,0 +1,37 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! The loader's passes over a mapped image and the files they call.
+
+#[path = "../../../../../../src/elf/loader/core/entry.rs"]
+pub(crate) mod entry;
+
+#[path = "../../../../../../src/elf/loader/core/load_segment/mod.rs"]
+pub(crate) mod load_segment;
+
+#[path = "../../../../../../src/elf/loader/core/map_image.rs"]
+pub(crate) mod map_image;
+
+pub(crate) mod parse_header;
+
+#[path = "../../../../../../src/elf/loader/core/relocate.rs"]
+pub(crate) mod relocate;
+
+#[path = "../../../../../../src/elf/loader/core/relro.rs"]
+pub(crate) mod relro;
+
+#[path = "../../../../../../src/elf/loader/core/writable.rs"]
+mod writable;
+
+#[path = "../../../../../../src/elf/loader/core/writable_ranges.rs"]
+mod writable_ranges;
+
+#[cfg(test)]
+#[path = "../../../bounds_tests.rs"]
+mod bounds_tests;
+
+#[cfg(test)]
+#[path = "../../../map_image_tests.rs"]
+mod map_image_tests;
+
+#[cfg(test)]
+#[path = "../../../relocate_tests.rs"]
+mod relocate_tests;

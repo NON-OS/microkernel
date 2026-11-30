@@ -20,7 +20,6 @@ use crate::elf::errors::ElfError;
 use crate::smp::lock_responsive;
 
 use super::core::ElfLoader;
-use super::image::ElfImage;
 
 /*
  * Held for a whole load, which maps every page of the image and can take
@@ -41,20 +40,8 @@ pub fn get_elf_loader() -> Option<&'static spin::Mutex<ElfLoader>> {
     ELF_LOADER.get()
 }
 
-pub fn load_elf_executable_into(elf_data: &[u8], target_asid: u32) -> Result<ElfImage, ElfError> {
-    let loader = get_elf_loader().ok_or(ElfError::NotInitialized)?;
-    let mut guard = lock_responsive(loader);
-    guard.load_executable_into(elf_data, target_asid)
-}
-
 pub fn load_elf_entry_into(elf_data: &[u8], target_asid: u32) -> Result<u64, ElfError> {
     let loader = get_elf_loader().ok_or(ElfError::NotInitialized)?;
     let mut guard = lock_responsive(loader);
     Ok(guard.load_entry_into(elf_data, target_asid)?.as_u64())
-}
-
-pub fn load_elf_executable(elf_data: &[u8]) -> Result<ElfImage, ElfError> {
-    let loader = get_elf_loader().ok_or(ElfError::NotInitialized)?;
-    let mut guard = lock_responsive(loader);
-    guard.load_executable(elf_data)
 }

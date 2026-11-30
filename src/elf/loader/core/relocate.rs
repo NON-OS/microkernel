@@ -17,11 +17,11 @@
 use crate::elf::errors::ElfError;
 use crate::elf::types::{phdr_type, ElfHeader};
 use crate::memory::addr::VirtAddr;
-use crate::memory::layout::DIRECTMAP_BASE;
-use crate::memory::paging::manager::api::translate_in_asid;
+use crate::memory::asid_store::store_word_in_asid;
 
 use super::parse_header::parse_program_header_at;
-use super::writable::{collect, covers, Range};
+use super::writable::covers;
+use super::writable_ranges::writable_ranges;
 
 const DT_RELA: u64 = 7;
 const DT_RELASZ: u64 = 8;
@@ -96,32 +96,27 @@ pub(in crate::elf::loader::core) fn apply_relative_relocations(
         if r_info & 0xffff_ffff != R_NATIVE_RELATIVE {
             continue;
         }
-        if !covers(&writable, r_offset, RELA_WRITE_SIZE) {
+        /*
+         * The place is eight aligned bytes inside a writable segment, as the
+         * aarch64 boot relocator requires (arch/aarch64/boot/relocate/
+         * apply.rs:49). An aligned word lies in one page, and the store below
+         * translates that page and writes its frame alone: a place at the
+         * last bytes of a page once wrote into the physically next frame,
+         * often the page table populate_page allocated after it
+         * (NKA-2026-020).
+         */
+        if !r_offset.is_multiple_of(RELA_WRITE_SIZE)
+            || !covers(&writable, r_offset, RELA_WRITE_SIZE)
+        {
             return Err(ElfError::RelocationFailed);
         }
-        let va = VirtAddr::new(base_addr.as_u64().wrapping_add(r_offset));
+        // The place as it lands, checked: a wrap refuses, and the store checks
+        // the landed address's own alignment, not only r_offset's.
+        let va = base_addr.as_u64().checked_add(r_offset).ok_or(ElfError::RelocationFailed)?;
         let value = base_addr.as_u64().wrapping_add(r_addend);
-        let pa = translate_in_asid(target_asid, va).ok_or(ElfError::DynamicSectionError)?;
-        unsafe {
-            core::ptr::write((DIRECTMAP_BASE + pa.as_u64()) as *mut u64, value);
-        }
+        store_word_in_asid(target_asid, va, value).map_err(|_| ElfError::RelocationFailed)?;
     }
     Ok(())
-}
-
-fn writable_ranges(
-    elf_data: &[u8],
-    header: &ElfHeader,
-    ph_count: usize,
-) -> Result<alloc::vec::Vec<Range>, ElfError> {
-    let mut segments = alloc::vec::Vec::new();
-    for index in 0..ph_count {
-        let ph = parse_program_header_at(elf_data, header, index)?;
-        if ph.p_type == phdr_type::PT_LOAD && ph.is_writable() {
-            segments.push((ph.p_vaddr, ph.p_memsz));
-        }
-    }
-    Ok(collect(segments.into_iter()))
 }
 
 fn vaddr_to_file_offset(

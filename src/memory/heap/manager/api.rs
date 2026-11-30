@@ -31,3 +31,9 @@ pub fn get_heap_stats() -> HeapStats {
 pub fn get_allocator() -> &'static SecureHeapAllocator {
     &KERNEL_HEAP
 }
+
+/// The kernel heap's size in bytes: the bootstrap region, and the second
+/// region once it is added. 0 before the heap is measured.
+pub fn heap_total_size() -> usize {
+    HEAP_STATS.total_size.load(Ordering::Acquire)
+}

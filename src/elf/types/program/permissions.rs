@@ -15,12 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::state::ProgramHeader;
-use crate::elf::types::{phdr_flags, phdr_type};
+use crate::elf::types::phdr_flags;
 
 impl ProgramHeader {
-    pub fn is_load(&self) -> bool {
-        self.p_type == phdr_type::PT_LOAD
-    }
     pub fn is_readable(&self) -> bool {
         self.p_flags & phdr_flags::PF_R != 0
     }

@@ -21,13 +21,12 @@ use crate::services::registry::nics;
 
 /* Safe Mode: no audio, playback or capture, and no game or demo beside the
  * tools. */
-const NOT_SAFE: [&str; 7] = [
+const NOT_SAFE: [&str; 6] = [
     "driver.hda0",
     "driver.ac97_0",
     "driver.usb_audio0",
     "driver.usb_mic0",
     "audio.server",
-    "app.snake",
     "app.hello",
 ];
 /* Fetches models over the network. */
@@ -41,7 +40,7 @@ pub(super) fn refused(profile: BootProfile, name: &str) -> bool {
     (network && !profile.network()) || (profile.minimal() && not_safe)
 }
 
-/* `name` is the capsule `base` or a numbered instance of it, "app.snake.1". */
+/* `name` is the capsule `base` or a numbered instance of it, "app.text_editor.1". */
 fn is_instance(name: &str, base: &str) -> bool {
     name.strip_prefix(base).is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
 }

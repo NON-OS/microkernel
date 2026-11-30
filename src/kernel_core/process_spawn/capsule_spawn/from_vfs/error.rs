@@ -31,4 +31,9 @@ pub enum LoadError {
     /// The capsule would hold capabilities its parent lacks, and the parent
     /// is no launcher.
     BeyondParent,
+    /// Every service and reply pair the manifest declares is already live.
+    Busy,
+    /// The caller already has as many live children, or sits as deep in its
+    /// ancestry, as a spawned process may.
+    Limit,
 }

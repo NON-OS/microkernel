@@ -27,5 +27,6 @@ pub(super) fn admit(params: &InstallParams<'_>, pid: u32) {
     if let Some(argv) = &params.argv {
         let _ = crate::process::set_argv(pid, argv.clone());
     }
+    crate::process::set_stdio_routes(pid, params.stdio);
     crate::userspace::capsule_linux::admit_terminal_run(params.name, pid);
 }

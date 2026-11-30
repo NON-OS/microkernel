@@ -16,14 +16,22 @@
 
 //! DMA that reaches a device with no IOMMU domain confining it.
 //!
-//! Today that is every broker grant on every machine: `MkDmaMap` hands the
-//! capsule the host-physical address of its buffer and no domain takes part,
-//! whichever vendor was selected. VT-d being in service does not change that,
-//! because bring-up's identity domain maps all of RAM for every enumerated
-//! device. So `enforcing=1` on its own would tell a reader that DMA on the
-//! machine is confined when the mappings drivers actually make go around the
-//! unit. The posture line carries this count beside it, and the attestation
-//! document binds the pair into what the TPM signs.
+//! Where a remapping unit is in service, a device starts in the blocked
+//! domain, or in a domain holding only its own reserved regions
+//! (src/arch/x86_64/iommu/unit/bringup/assign.rs), and reaches nothing else
+//! until it is claimed; a `MkDmaMap` grant is then an IOVA mapped into the
+//! claiming device's own domain (src/hardware/broker/confine). Those grants
+//! are not counted here.
+//!
+//! A grant is counted here only when no domain confines its device
+//! (src/hardware/broker/dma/map/record.rs): under the no-IOMMU posture
+//! (`nonos-dma-unconfined-posture`, a machine whose firmware left the unit
+//! off) or the development opt-in (`nonos-dev-unconfined-dma`). Such a grant
+//! hands the capsule the buffer's host-physical address and the device can
+//! reach any memory. So `enforcing=1` alone does not say every device is
+//! held to its grants; the posture line carries this count beside it, and
+//! the attestation document binds the pair into what the TPM signs (that it
+//! does not yet bind the posture flag itself is ledger H-03).
 //!
 //! The count is of mappings still in place: a grant adds to it and its
 //! release takes it back off.

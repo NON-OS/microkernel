@@ -18,10 +18,6 @@ mod core;
 mod global;
 mod image;
 
-pub(crate) use self::core::{parse_elf_header, parse_program_headers, validate_elf};
-pub use self::core::{ElfLoader, ParsedSection};
-pub use self::global::{
-    get_elf_loader, init_elf_loader, is_initialized, load_elf_entry_into, load_elf_executable,
-    load_elf_executable_into,
-};
-pub use self::image::{DynamicInfo, ElfImage, LoadedSegment};
+pub use self::core::ElfLoader;
+pub use self::global::{get_elf_loader, init_elf_loader, is_initialized, load_elf_entry_into};
+pub use self::image::LoadedSegment;

@@ -14,9 +14,6 @@
 use super::core::VmapAllocator;
 
 impl VmapAllocator {
-    pub fn allocated_count(&self) -> usize {
-        self.allocated_blocks.len()
-    }
     pub fn is_allocated(&self, addr: u64) -> bool {
         self.allocated_blocks.contains_key(&addr)
     }

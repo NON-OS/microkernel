@@ -12,13 +12,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod base_addr;
-mod build_image;
 mod default_impl;
 mod load_entry_into;
-mod load_executable_into;
-mod load_parts;
-mod runtime_load;
-mod section_queries;
 mod state;
 
 pub use state::ElfLoader;

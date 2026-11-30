@@ -22,9 +22,12 @@ use super::vendor::IommuVendor;
  * Every field is a guarantee in force now, never a capacity the hardware
  * reports and the kernel does not use. While `enforcing` is false no device
  * is translated, so every other field is zero or false. `enforcing` says the
- * kernel's tables are live; it does not say a device is held to its grants,
- * since bring-up's identity domain maps all of RAM for every enumerated
- * device.
+ * kernel's tables are live: every device starts blocked, or in a domain of
+ * its own reserved regions, and a claimed device reaches only the IOVAs
+ * granted into its domain. It does not say every device is confined: a
+ * grant made under the no-IOMMU posture or the development opt-in reaches a
+ * device with no domain, and `unconfined_grants` (unconfined.rs) counts
+ * those.
  */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct IommuCapabilities {

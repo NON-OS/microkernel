@@ -33,6 +33,13 @@ pub enum SpawnError {
     ProfileRefused,
     /// The installed caps go past the image ceiling.
     ImageCeiling,
+    /// The process was killed while its spawn installed it. What the spawn
+    /// had published is taken back and the capsule never runs; a caller
+    /// that retries on a failed creation must not take this for one.
+    Killed,
+    /// The process is in a developer workbench that is revoked, paused or
+    /// gone, so nothing new may run in it.
+    WorkbenchStopped,
 }
 
 impl From<IdCertVerifyError> for SpawnError {
