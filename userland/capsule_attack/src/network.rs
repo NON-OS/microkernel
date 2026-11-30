@@ -19,7 +19,7 @@
 
 use nonos_libc::mk_syscall_raw as raw;
 
-use crate::codes::{MISD, MMMP, MSVL};
+use crate::codes::{MISD, MSVL};
 use crate::line::{note, verdict};
 
 /// Without Network, open a socket through net.sockets; without Mmio or Admin,
@@ -31,9 +31,8 @@ pub fn cap_escape() {
     for (name, what) in NETWORK_SERVICES {
         network_send(name, what);
     }
-    let mut map = [0u8; 32];
-    let rc = raw(MMMP, [0, 0, 0, 0, 4096, map.as_mut_ptr() as u64]);
-    verdict(b"cap-escape", b"an MMIO window without Mmio, MkMmioMap", rc);
+    // MkMmioMap ends this capsule, so it is made by a process of its own
+    // (gate.rs).
 }
 
 const NETWORK_SERVICES: [(&[u8], &[u8]); 6] = [

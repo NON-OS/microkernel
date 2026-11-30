@@ -33,6 +33,7 @@ mod deputy;
 mod deputy_port;
 mod disks;
 mod errno;
+mod gate;
 mod line;
 mod medium;
 mod network;
@@ -46,6 +47,11 @@ mod reply_twice;
 /// The kernel enters here once, on a fresh stack.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
+    // A process spawned for one attempt the kernel ends it for makes that
+    // attempt alone (gate.rs).
+    if let Some(n) = gate::chosen() {
+        gate::run(n)
+    }
     // First, so the checker pairs each refusal with the kernel's own
     // [CAP-DENY] line for this pid and no other's.
     line::marker(b"[ATTACK-START] capsule pid ", u64::from(nonos_libc::mk_getpid()), b"\n");

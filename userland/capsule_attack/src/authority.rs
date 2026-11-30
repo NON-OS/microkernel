@@ -21,17 +21,15 @@
 
 use nonos_libc::mk_syscall_raw as raw;
 
-use crate::codes::{GATED, MKIL};
+use crate::codes::MKIL;
 use crate::line::verdict;
 
 const SIGKILL: u64 = 9;
 const INIT: u64 = 1;
 
 pub fn authority_escape() {
-    for (number, what) in GATED {
-        let rc = raw(number, [0, 0, 0, 0, 0, 0]);
-        verdict(b"cap-escape", what, rc);
-    }
+    // The calls in codes.rs GATED end this capsule; each is made by a
+    // process of its own (gate.rs).
     // MkKill is gated on IPC, which this capsule holds; the handler is what
     // refuses a pid that is neither its child nor its guest.
     let rc = raw(MKIL, [INIT, SIGKILL, 0, 0, 0, 0]);
