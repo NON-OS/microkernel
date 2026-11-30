@@ -1520,3 +1520,76 @@ nonos-mk-usb-img: nonos-mk-esp
 	@echo "  Validate as a real disk:  make nonos-mk-usb-run"
 	@echo "  Flash (macOS): sudo dd if=$(USB_IMG) of=/dev/rdiskN bs=4m && sync"
 	@echo "  Flash (Linux): sudo dd if=$(USB_IMG) of=/dev/sdX  bs=4M oflag=direct && sync"
+
+# The first stage between iBoot and the kernel on Apple silicon
+# (nonos-apple-stage1). It checks the kernel's self-attestation against an
+# enrolled root the same way the aarch64 loader does, ARM_KERNEL_ATTEST_ROOT_BIN:
+# without the root its build.rs stops and says so, so the stage has no
+# development mode.
+APPLE_STAGE1_DIR := nonos-apple-stage1
+APPLE_STAGE1_OUT := target/apple-stage1
+APPLE_STAGE1_ELF = $(APPLE_STAGE1_DIR)/target/aarch64-unknown-none-softfloat/release/nonos-apple-stage1
+# The check's own trust, made fresh each run and used for nothing else.
+APPLE_STAGE1_SCRATCH := $(APPLE_STAGE1_OUT)/scratch-trust
+
+.PHONY: nonos-mk-apple-stage1 nonos-mk-apple-stage1-check
+nonos-mk-apple-stage1: $(if $(NONOS_TRUST_ANCHOR_PUBKEY),$(NONOS_TRUST_ANCHOR_PUBKEY),$(SIGNING_KEY)) \
+		$(KERNEL_MLDSA65_PUB)
+	@echo "Building the Apple silicon first stage..."
+	$(eval SIGNING_KEY_ABS := $(if $(filter /%,$(SIGNING_KEY)),$(SIGNING_KEY),$(shell pwd)/$(SIGNING_KEY)))
+	@cd $(APPLE_STAGE1_DIR) && \
+		$(if $(NONOS_TRUST_ANCHOR_PUBKEY),NONOS_TRUST_ANCHOR_PUBKEY=$(abspath $(NONOS_TRUST_ANCHOR_PUBKEY)),NONOS_SIGNING_KEY=$(SIGNING_KEY_ABS)) \
+		NONOS_MLDSA65_PUBKEY=$(abspath $(KERNEL_MLDSA65_PUB)) \
+		NONOS_KERNEL_ATTEST_ROOT=$(if $(ARM_KERNEL_ATTEST_ROOT_BIN),$(abspath $(ARM_KERNEL_ATTEST_ROOT_BIN))) \
+		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) cargo build --release --locked
+	@mkdir -p $(APPLE_STAGE1_OUT)
+	@$(LLVM_OBJCOPY) -O binary $(APPLE_STAGE1_ELF) $(APPLE_STAGE1_OUT)/boot.bin
+	@echo "  $(APPLE_STAGE1_OUT)/boot.bin, entry 0x800 (kmutil configure-boot --raw --entry-point 2048 --lowest-virtual-address 0)"
+
+# Throwaway keys and two test kernels (scripts/apple_stage1_test_kernel.py),
+# each enrolled under a root of its own, signed at rollback index 7 and
+# attested by the tools the aarch64 ESP uses. The stage is built to trust
+# the kernel it enters (--entered), and boots carrying it and each of its
+# mutants; a second build trusts an ET_EXEC kernel, which it must admit and
+# then refuse to place. Nothing under .keys or the trust tree is read or
+# written.
+APPLE_STAGE1_SIGN = $(SIGN_TOOL) --key $(APPLE_STAGE1_SCRATCH)/ed25519.seed \
+	--mldsa65-key $(APPLE_STAGE1_SCRATCH)/mldsa65.seed --mldsa65-pub $(APPLE_STAGE1_SCRATCH)/mldsa65.pub \
+	--rollback-index 7 --verify
+APPLE_STAGE1_SEMIHOSTED = $(APPLE_STAGE1_DIR)/target/semihosting/aarch64-unknown-none-softfloat/release/nonos-apple-stage1
+APPLE_STAGE1_EXEC_BUILT = $(APPLE_STAGE1_DIR)/target/semihosting-exec/aarch64-unknown-none-softfloat/release/nonos-apple-stage1
+nonos-mk-apple-stage1-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(CAPSULE_SIGN_BIN)
+	@rm -rf $(APPLE_STAGE1_SCRATCH) && mkdir -p $(APPLE_STAGE1_SCRATCH)
+	@head -c 32 /dev/urandom > $(APPLE_STAGE1_SCRATCH)/ed25519.seed
+	@$(CAPSULE_SIGN_BIN) keygen --alg mldsa65 --out $(APPLE_STAGE1_SCRATCH)/mldsa65 >/dev/null
+	@python3 scripts/apple_stage1_test_kernel.py --entered $(APPLE_STAGE1_SCRATCH)/kernel.elf
+	@python3 scripts/apple_stage1_test_kernel.py $(APPLE_STAGE1_SCRATCH)/exec.elf
+	@echo "Enrolling the two test kernels (about a minute each)..."
+	@for k in kernel exec; do \
+		$(NONOS_STARK_ENROLL) kernel $(APPLE_STAGE1_SCRATCH)/$$k.elf \
+			$(APPLE_STAGE1_SCRATCH)/$$k-root.bin $(APPLE_STAGE1_SCRATCH)/$$k-trailer.bin || exit 1; \
+		$(APPLE_STAGE1_SIGN) --input $(APPLE_STAGE1_SCRATCH)/$$k.elf \
+			--output $(APPLE_STAGE1_SCRATCH)/$$k-signed.bin >/dev/null || exit 1; \
+		$(EMBED_TOOL) --input $(APPLE_STAGE1_SCRATCH)/$$k-signed.bin \
+			--output $(APPLE_STAGE1_SCRATCH)/$$k-attested.bin \
+			--proof-file $(APPLE_STAGE1_SCRATCH)/$$k-trailer.bin >/dev/null || exit 1; \
+	done
+	@for k in kernel exec; do \
+		dir=semihosting; [ $$k = exec ] && dir=semihosting-exec; \
+		(cd $(APPLE_STAGE1_DIR) && \
+		NONOS_SIGNING_KEY=$(abspath $(APPLE_STAGE1_SCRATCH)/ed25519.seed) \
+		NONOS_MLDSA65_PUBKEY=$(abspath $(APPLE_STAGE1_SCRATCH)/mldsa65.pub) \
+		NONOS_KERNEL_ATTEST_ROOT=$(abspath $(APPLE_STAGE1_SCRATCH))/$$k-root.bin \
+		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) cargo build --release --locked \
+		--features semihosting --target-dir target/$$dir) || exit 1; \
+	done
+	@mkdir -p $(APPLE_STAGE1_OUT)
+	@cp $(APPLE_STAGE1_SEMIHOSTED) $(APPLE_STAGE1_OUT)/stage1-semihosting.elf
+	@$(LLVM_OBJCOPY) -O binary $(APPLE_STAGE1_OUT)/stage1-semihosting.elf $(APPLE_STAGE1_OUT)/stage1-semihosting.bin
+	@cp $(APPLE_STAGE1_EXEC_BUILT) $(APPLE_STAGE1_OUT)/stage1-exec.elf
+	@$(LLVM_OBJCOPY) -O binary $(APPLE_STAGE1_OUT)/stage1-exec.elf $(APPLE_STAGE1_OUT)/stage1-exec.bin
+	@python3 scripts/check_apple_stage1.py --stage $(APPLE_STAGE1_OUT)/stage1-semihosting.bin \
+		--elf $(APPLE_STAGE1_OUT)/stage1-semihosting.elf \
+		--kernel $(APPLE_STAGE1_SCRATCH)/kernel-attested.bin --unattested $(APPLE_STAGE1_SCRATCH)/kernel-signed.bin \
+		--exec-stage $(APPLE_STAGE1_OUT)/stage1-exec.bin --exec-elf $(APPLE_STAGE1_OUT)/stage1-exec.elf \
+		--exec-kernel $(APPLE_STAGE1_SCRATCH)/exec-attested.bin

@@ -1,0 +1,21 @@
+# NONOS Operating System (AGPL-3.0-or-later)
+# The first stage builds only for bare AArch64, as a static PIE linked at 0.
+# The soft-float target: strict alignment, since iBoot enters with the MMU off
+# where every access is Device memory and an unaligned one faults; and no
+# FP or SIMD register anywhere, core included, so nothing traps on however
+# iBoot left CPTR_EL2.
+[build]
+target = "aarch64-unknown-none-softfloat"
+
+[target.aarch64-unknown-none-softfloat]
+rustflags = [
+    "-C", "relocation-model=pie",
+    "-C", "link-arg=-Tlink.ld",
+    "-C", "link-arg=-pie",
+    "-C", "link-arg=--no-dynamic-linker",
+    "-C", "link-arg=-ztext",
+]
+
+[unstable]
+build-std = ["core", "alloc", "compiler_builtins"]
+build-std-features = ["compiler-builtins-mem"]
