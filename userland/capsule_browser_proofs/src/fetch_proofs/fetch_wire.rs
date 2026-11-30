@@ -25,8 +25,8 @@ use crate::browser::net::{Recv, Source};
 pub struct FakeWire {
     pub now: Cell<i64>,
     pub mixnet: bool,
-    /* With `mixnet`, the route is the Anyone network rather than Nym. */
-    pub anyone: bool,
+    /* With `mixnet`, the route is Tor rather than Nym. */
+    pub tor: bool,
     /* When set, every way is decided by these, host by host. */
     pub routes: Option<crate::browser::net::mixnet::Routes>,
     /* The way each socket was opened for, in order. */

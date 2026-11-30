@@ -20,5 +20,5 @@ fn a_proxy_names_the_network_requests_really_take() {
     let nym = said(Outcome::Set("10.0.0.2", 1080), Network::Nym);
     assert!(nym.contains("kept for the direct network"), "{nym}");
     assert!(nym.contains(Network::Nym.label()), "the network in use is named: {nym}");
-    assert_eq!(said(Outcome::Off, Network::Anyone), "SOCKS5 proxy off.");
+    assert_eq!(said(Outcome::Off, Network::Tor), "SOCKS5 proxy off.");
 }

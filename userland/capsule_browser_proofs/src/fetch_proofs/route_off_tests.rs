@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! With Nym or Anyone chosen and its service gone, nothing leaves direct:
+//! With Nym or Tor chosen and its service gone, nothing leaves direct:
 //! not the navigation, a stylesheet, an image, a script, a relaunch, nor a
 //! request on a direct connection kept from a page before. A route that was
 //! off used to mean direct, and the old page's later fetches went out in
@@ -28,14 +28,14 @@ use crate::browser::fetch::pool::{retain, Pool, Refused};
 use crate::browser::net::mixnet::{Network, Routes, Way};
 
 /// Every page the reader may be on with a private network chosen whose
-/// service is not running, Anyone's too for .anyone pages.
+/// service is not running, net.anon's too for .onion pages.
 fn route_off() -> Vec<Routes> {
     let mut all = Vec::new();
-    for host in ["example.org", "search.anyone"] {
+    for host in ["example.org", "search.onion"] {
         all.push(Routes::for_page(host, Network::Nym, 0, 0));
         all.push(Routes::for_page(host, Network::Nym, 0, 42));
-        all.push(Routes::for_page(host, Network::Anyone, 41, 0));
-        all.push(Routes::for_page(host, Network::Anyone, 0, 0));
+        all.push(Routes::for_page(host, Network::Tor, 41, 0));
+        all.push(Routes::for_page(host, Network::Tor, 0, 0));
     }
     all
 }
@@ -45,7 +45,7 @@ const TARGETS: [&str; 5] = [
     "http://cdn.example.org/site.css",
     "https://img.example.net/a.png",
     "http://10.0.2.2:8000/app.js",
-    "http://search.anyone/",
+    "http://search.onion/",
 ];
 
 #[test]
@@ -55,7 +55,7 @@ fn no_way_out_is_direct_while_a_private_network_is_chosen() {
             let host = url_of(target).host;
             assert_ne!(routes.way(&host), Way::Direct, "{routes:?} {target}");
         }
-        for chosen in [Network::Nym, Network::Anyone] {
+        for chosen in [Network::Nym, Network::Tor] {
             assert!(!routes.direct(chosen), "net.sockets is refused below the fetch too");
         }
     }
