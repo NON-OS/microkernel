@@ -23,8 +23,7 @@ pub mod caps_envelope;
 pub mod context;
 pub mod core;
 pub mod exit;
-pub mod fd_table;
-pub mod fd_types;
+pub mod job;
 #[cfg(target_arch = "x86_64")]
 pub mod foreign;
 #[cfg(not(target_arch = "x86_64"))]
@@ -32,8 +31,8 @@ pub mod foreign;
 pub mod foreign;
 pub mod manager;
 pub mod mmap_va;
+pub mod stdio_route;
 pub mod operations_exec;
-pub mod process_fd_table;
 pub mod scheduler;
 pub mod signal;
 pub mod types;
@@ -45,12 +44,12 @@ pub use core as nonos_core;
 pub use core::argv_bound::ARGV_BYTES_MAX;
 pub use core::set_argv;
 pub use core::{
-    allocate_tid, clear_fpu_state, clear_interrupt_context, context_switch, create_process,
-    current_pid, current_process, get_process_stats, get_process_table, has_saved_fpu_state,
+    allocate_tid, clear_fpu_state, clear_interrupt_context, create_process, current_pid,
+    current_process, current_process_id, get_process_stats, get_process_table, has_saved_fpu_state,
     init_fpu, init_process_management, is_process_active, is_process_active_by_id,
-    restore_fpu_state, save_fpu_state, save_interrupt_context, suspend_process, Pid, Priority,
-    ProcessControlBlock, ProcessCredentials, ProcessManagementStats, ProcessMemoryInfo,
-    ProcessState, ProcessTable, ProcessTimeInfo, ThreadGroup, CURRENT_PID,
+    restore_fpu_state, save_fpu_state, save_interrupt_context, set_stdio_routes, stdin_route,
+    stdout_route, Pid, Priority, ProcessControlBlock, ProcessCredentials, ProcessManagementStats,
+    ProcessMemoryInfo, ProcessState, ProcessTable, ProcessTimeInfo, ThreadGroup, CURRENT_PID,
     INTERRUPT_SAVED_CONTEXTS, INTERRUPT_SAVED_FPU_STATES, PROCESS_TABLE,
 };
 pub use manager::{
@@ -58,7 +57,7 @@ pub use manager::{
 };
 pub use operations_exec::{
     enumerate_all_processes, exec_fn, exec_process, exit_current_process, exit_thread,
-    get_all_processes, get_current_process, get_thread_count, get_thread_ids, set_root, set_umask,
+    get_all_processes, get_current_process, get_thread_count, get_thread_ids, set_umask,
     update_memory_usage,
 };
 pub use signal::SignalState;
@@ -68,5 +67,5 @@ pub use api::{
     current_tid, current_uid, exit_status, get_current_pty, get_parent_pid, get_process,
     get_tty_pgrp, get_uid, last_pid, list_all_pids, release_controlling_tty, resume_process,
     resume_process_by_pid, set_comm, set_controlling_tty, set_cwd, set_tty_pgrp, stop_process,
-    terminate_current_with_signal, with_process, with_process_mut,
+    terminate_current_with_signal, terminate_process_on_fault, with_process, with_process_mut,
 };

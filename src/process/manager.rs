@@ -19,7 +19,6 @@ extern crate alloc;
 use alloc::collections::BTreeMap;
 use spin::{Once, RwLock};
 
-use super::core::suspend_process;
 use super::types::Process;
 
 pub struct ProcessManager {
@@ -42,10 +41,6 @@ impl ProcessManager {
 
     pub fn get_active_process_count(&self) -> usize {
         self.processes.read().len()
-    }
-
-    pub fn pause_process(&self, pid: u32) -> Result<(), &'static str> {
-        suspend_process(pid)
     }
 
     pub fn upsert(&self, p: Process) {

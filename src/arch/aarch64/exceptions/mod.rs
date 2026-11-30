@@ -18,6 +18,7 @@ pub mod contract;
 pub mod frame;
 pub mod handlers;
 pub mod install;
+mod overflow_stack;
 pub mod syndrome;
 pub(crate) mod terminal;
 pub mod verify;

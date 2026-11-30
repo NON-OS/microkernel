@@ -47,9 +47,12 @@ pub(in crate::command::builtin::git) fn say_failure(
         TransportError::Unreachable => b"cannot reach the host, check the network",
         TransportError::Closed => b"the connection closed during the transfer",
         TransportError::Status(404) => b"no such repository, or it is private",
-        TransportError::Status(401) | TransportError::Status(403) => {
-            b"the server wants credentials, which this cannot send yet"
+        // Push asks the keyring and says what to do (with_credential.rs);
+        // clone, fetch and pull do not send a credential yet.
+        TransportError::Status(401) => {
+            b"the server wants a credential, which this does not send yet"
         }
+        TransportError::Status(403) => b"the server refused access to this repository",
         TransportError::Status(_) => b"the server refused the request",
         TransportError::Malformed => b"the server sent something unreadable",
         TransportError::Refused => b"the server refused the update",

@@ -46,10 +46,7 @@ pub use conversion::{
     month_name, unix_to_datetime,
 };
 pub use error::{RtcError, RtcResult};
-pub use interrupt::{
-    disable_update_interrupt, enable_update_interrupt, handle_interrupt,
-    is_update_interrupt_enabled,
-};
+pub use interrupt::{disable_update_interrupt, enable_update_interrupt, is_update_interrupt_enabled};
 pub use ops::{
     read_local_time, read_rtc, read_rtc_checked, read_rtc_time, read_unix_timestamp,
     set_unix_timestamp, write_rtc,

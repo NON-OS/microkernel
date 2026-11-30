@@ -24,6 +24,7 @@ mod pending;
 mod priority;
 mod registers;
 mod route;
+mod security;
 mod settle;
 mod sgir;
 mod v2;

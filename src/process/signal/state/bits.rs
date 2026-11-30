@@ -46,12 +46,4 @@ impl SignalState {
     pub fn get_pending_mask(&self) -> u64 {
         self.pending.load(Ordering::Acquire)
     }
-
-    pub fn get_blocked_mask(&self) -> u64 {
-        self.blocked.load(Ordering::Acquire)
-    }
-
-    pub fn set_blocked_mask(&self, mask: u64) {
-        self.blocked.store(mask, Ordering::Release);
-    }
 }

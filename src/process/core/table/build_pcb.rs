@@ -19,9 +19,15 @@
 use super::super::pcb::ProcessControlBlock;
 use super::super::types::{MemoryState, Pid, Priority, ProcessIoStats, ProcessState};
 use crate::memory::addr::VirtAddr;
-use crate::process::process_fd_table::ProcessFdTable;
 use alloc::{string::String, sync::Arc, vec::Vec};
 use core::sync::atomic::{AtomicU32, AtomicU64};
+
+/// What a new block stands in: its capability word and its workbench, given
+/// together so no constructor can set one and forget the other.
+pub(super) struct Standing {
+    pub caps: u64,
+    pub workbench: Option<u64>,
+}
 
 pub(super) fn build_pcb(
     pid: Pid,
@@ -30,14 +36,27 @@ pub(super) fn build_pcb(
     st: ProcessState,
     pr: Priority,
     pg: u64,
-    caps: u64,
+    standing: Standing,
+    mmap_va: Option<Arc<spin::Mutex<crate::process::mmap_va::MmapVa>>>,
 ) -> Result<Arc<ProcessControlBlock>, &'static str> {
+    let Standing { caps, workbench } = standing;
     use super::super::types::{ProcessCredentials, ProcessMemoryInfo, ProcessTimeInfo};
     use crate::process::signal::SignalState;
     use core::sync::atomic::{AtomicI32, AtomicU32 as AU32};
     let token = crate::process::caps::new_token(pid, caps).ok_or("boot session nonce missing")?;
+    /*
+     * A required argument rather than a default, so every way a block is made
+     * has to say which workbench it is in: the compiler, not a review, holds
+     * that no constructor skips it. Id 0 is "none" and is never issued.
+     */
+    let workbench = match workbench {
+        Some(0) => return Err("workbench id 0 is reserved"),
+        Some(w) => w,
+        None => 0,
+    };
     Ok(Arc::new(ProcessControlBlock {
         pid,
+        workbench,
         tgid: AtomicU32::new(pid),
         ppid: AtomicU32::new(ppid),
         pgid: AtomicU32::new(pid),
@@ -54,16 +73,21 @@ pub(super) fn build_pcb(
         thread_group: None,
         argv: spin::Mutex::new(Vec::new()),
         envp: spin::Mutex::new(Vec::new()),
-        syscall_allowlist: spin::RwLock::new(crate::syscall::contract::allowlist::for_token(&token)),
+        syscall_allowlist: spin::RwLock::new(crate::syscall::contract::allowlist::for_token(
+            &token,
+        )),
         capability_token: spin::RwLock::new(token),
         caps_bits: AtomicU64::new(caps),
         caps_manifest_installed: core::sync::atomic::AtomicBool::new(false),
+        teardown_claimed: core::sync::atomic::AtomicBool::new(false),
         caps_envelope: AtomicU64::new(0),
         caps_envelope_set: core::sync::atomic::AtomicBool::new(false),
         declared_caps: AtomicU64::new(0),
         debug_withheld: core::sync::atomic::AtomicBool::new(false),
+        stopped: core::sync::atomic::AtomicBool::new(false),
         revocation_epoch: AtomicU64::new(0),
-        mmap_va: spin::Mutex::new(crate::process::mmap_va::MmapVa::new()),
+        mmap_va: mmap_va.unwrap_or_else(|| Arc::new(spin::Mutex::new(crate::process::mmap_va::MmapVa::new()))),
+        stdio_route: core::sync::atomic::AtomicU8::new(0),
         exit_code: AtomicI32::new(0),
         zk_proofs_generated: AtomicU64::new(0),
         zk_proving_time_ms: AtomicU64::new(0),
@@ -80,7 +104,6 @@ pub(super) fn build_pcb(
         stack_base: AtomicU64::new(0),
         clone_flags: AtomicU64::new(0),
         start_time_ms: AtomicU64::new(crate::time::timestamp_millis()),
-        fd_table: ProcessFdTable::new(),
         signals: spin::Mutex::new(SignalState::default()),
         time_info: spin::Mutex::new(ProcessTimeInfo::default()),
         memory_info: spin::Mutex::new(ProcessMemoryInfo::default()),

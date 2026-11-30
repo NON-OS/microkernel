@@ -17,15 +17,16 @@
 use super::describe;
 use crate::arch::aarch64::boot::info::BootInfo;
 use crate::arch::aarch64::gic::GicVersion;
+use crate::arch::fdt::find::aic;
 use crate::arch::fdt::find::gic::{find, GicVersion as FdtGicVersion};
 use crate::arch::fdt::Fdt;
 
-/// The GIC the tree names. Every board this kernel boots on has one, so a
-/// tree without one we drive is refused rather than met with virt's.
+/// The interrupt controller the tree names: a GIC, or else an Apple AIC. A
+/// tree with neither is refused rather than met with virt's.
 pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u8]> {
-    let g = find(fdt)
-        .map_err(describe)?
-        .ok_or(&b"the device tree names no GIC this kernel drives"[..])?;
+    let Some(g) = find(fdt).map_err(describe)? else {
+        return populate_aic(fdt, info);
+    };
     info.gic_dist_base = g.dist_base;
     // The second `reg` entry is the CPU interface on GICv2 and the first
     // redistributor region on GICv3.
@@ -36,5 +37,36 @@ pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u
         info.gic_version = Some(GicVersion::V2);
         info.gic_cpu_base = g.redist_or_cpu_base;
     }
+    Ok(())
+}
+
+/// The AIC a tree with no GIC names, said as found. virt's GIC addresses
+/// the defaults hold are cleared: nothing of a GIC is there to map.
+fn populate_aic(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u8]> {
+    let a = match aic::find(fdt) {
+        Ok(Some(a)) => a,
+        Ok(None) => return Err(b"the device tree names no GIC or AIC this kernel drives"),
+        Err(e) => return Err(describe(e)),
+    };
+    let (event, event_size) = a.event.unwrap_or((0, 0));
+    crate::sys::serial::Line::new()
+        .str(b"[DT] Apple AIC")
+        .dec(a.version.number())
+        .str(b" core=")
+        .hex(a.core.0)
+        .str(b"+")
+        .hex(a.core.1)
+        .str(b" event=")
+        .hex(event)
+        .str(b"+")
+        .hex(event_size)
+        .str(b" interrupt-cells=")
+        .dec(u64::from(a.interrupt_cells))
+        .end();
+    info.gic_version = None;
+    info.gic_dist_base = 0;
+    info.gic_redist_base = 0;
+    info.gic_cpu_base = 0;
+    info.aic = Some(a);
     Ok(())
 }

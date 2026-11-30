@@ -26,6 +26,11 @@ pub fn teardown(pid: Pid, exit_code: i32, by_signal: bool) {
     if matches!(*pcb.state.lock(), ProcessState::Zombie(_) | ProcessState::Terminated(_)) {
         return;
     }
+    // One teardown per process: a second caller, on this CPU or another,
+    // finds it claimed and leaves the work to the first.
+    if pcb.teardown_claimed.swap(true, Ordering::AcqRel) {
+        return;
+    }
 
     // A guest thread ending on a signal (a fault, not its own exit) is
     // reported to its supervisor, which owns the guest; the Linux personality
@@ -45,6 +50,7 @@ pub fn teardown(pid: Pid, exit_code: i32, by_signal: bool) {
     super::end_note::note(pid, exit_code, by_signal);
     pcb.exit_code.store(exit_code, Ordering::Release);
     *pcb.state.lock() = ProcessState::Zombie(exit_code);
+    super::fault_group::release_claims_of(pid);
     super::devices::stop_then_release(pid, current);
     super::finalize::release_names(pid, &pcb);
     crate::syscall::microkernel::ipc::release_pending_replies_for_pid(pid);
@@ -54,13 +60,19 @@ pub fn teardown(pid: Pid, exit_code: i32, by_signal: bool) {
      * release checks for such a CPU, so one of the two always sees the other.
      */
     crate::kernel_core::process_spawn::defer_kernel_stack_release(pid);
-    super::reap_log::record(pid, pcb.parent_pid(), exit_code);
+    super::reap_log::record(pid, pcb.parent_pid(), exit_code, pcb.thread_group_id() != pid);
     /*
      * A thread's inbox carries its replies, not output a parent drains: it
      * goes now. Kept, every finished worker took a slot of the 64 and could
      * push out a real child's stdout before its parent read it.
      */
     let group = pcb.thread_group_id();
+    /*
+     * A Linux guest's threads are the personality's to end: Linux lets a
+     * main thread exit while the others run on. Read before the foreign row
+     * goes below.
+     */
+    let native_leader = group == pid && crate::process::foreign::supervisor_of(pid).is_none();
     if group != 0 && group != pid {
         super::postmortem::forget_thread(pid);
     } else {
@@ -72,6 +84,9 @@ pub fn teardown(pid: Pid, exit_code: i32, by_signal: bool) {
     super::forget::forget(pid);
     crate::process::foreign::clear(pid);
     super::pending::enqueue(pid);
+    if native_leader {
+        super::group::end_members(pid, exit_code);
+    }
     /*
      * A terminal's runs of the Linux personality, and a run a capsule launched
      * to serve it, end with it: nothing else can read or answer them. This pid

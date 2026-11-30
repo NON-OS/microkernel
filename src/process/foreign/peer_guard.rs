@@ -38,14 +38,7 @@ pub(super) fn in_user_half(addr: u64, len: u64) -> bool {
     }
 }
 
-pub(super) const PROT_WRITE: u64 = 1 << 0;
-pub(super) const PROT_EXEC: u64 = 1 << 1;
-/*
- * No access from the guest at all. The page stays present with the user bit
- * clear, so every guest access faults and the frame keeps its bytes for a
- * later protection that allows access, as Linux keeps them.
- */
-pub(super) const PROT_NONE: u64 = 1 << 2;
+pub(super) use super::peer_prot::{PROT_EXEC, PROT_NONE, PROT_WRITE};
 
 /// The pid a syscall argument names. Refused rather than truncated: `as u32`
 /// on 2^32 + n would name process n, a real one the caller never asked for.

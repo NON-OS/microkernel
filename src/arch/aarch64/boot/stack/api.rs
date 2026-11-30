@@ -15,31 +15,41 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::{register, state};
+use crate::arch::aarch64::mmu;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum StackError {
-    InvalidCpu,
-}
-
-pub type StackResult<T> = Result<T, StackError>;
-
-pub fn setup_stack(cpu_id: usize) -> StackResult<()> {
-    let kernel_top = state::kernel_top(cpu_id).ok_or(StackError::InvalidCpu)?;
-    let irq_top = state::irq_top(cpu_id).ok_or(StackError::InvalidCpu)?;
-    register::switch_to(kernel_top, irq_top);
-    Ok(())
-}
-
+/// The top of CPU `cpu_id`'s stack: in the stack window, where the 32 KiB
+/// above the slot is never mapped, once the window exists, and on the
+/// bank in the image before.
 pub fn get_kernel_stack(cpu_id: usize) -> Option<u64> {
-    state::kernel_top(cpu_id)
+    mmu::cpu_stack_top(cpu_id).or_else(|| state::kernel_top(cpu_id))
 }
 
-pub fn get_irq_stack(cpu_id: usize) -> Option<u64> {
-    state::irq_top(cpu_id)
+/// Move the boot CPU onto its own stack in the stack window and continue in
+/// `f(arg)` there. Stays where it is, and calls `f` from here, when the window
+/// has no stack for it.
+pub fn boot_cpu_onto_window(arg: *const (), f: extern "C" fn(*const ()) -> !) -> ! {
+    let Some(top) = mmu::cpu_stack_top(0) else {
+        crate::sys::serial::println(b"[STACK] no stack window: the boot CPU keeps its unguarded stack");
+        f(arg)
+    };
+    let mut l = crate::sys::serial::Line::new();
+    l.str(b"[STACK] window ").hex(mmu::STACK_WINDOW).str(b": ").dec(mmu::CPU_SLOTS as u64);
+    l.str(b" CPU stacks of ").dec(mmu::STACK_SIZE / 1024).str(b" KiB, ");
+    l.dec((mmu::STACK_SLOT - mmu::STACK_SIZE) / 1024).str(b" KiB unmapped above each; boot CPU to ");
+    l.hex(top).end();
+    // SAFETY: slot 0 is the boot CPU's, mapped by the window and run on by
+    // nothing else; the caller keeps `arg` alive without its own frame.
+    unsafe { register::run_on(top, arg, f) }
 }
 
-pub fn get_exception_stack(cpu_id: usize) -> Option<u64> {
-    state::exception_top(cpu_id)
+/// Continue in `f(arg)` on the stack whose top is `top`, leaving the
+/// current stack and every frame on it behind.
+///
+/// # Safety
+/// As `register::run_on`: `top` the top of a mapped stack nothing else runs
+/// on, `arg` valid for `f` without the current stack.
+pub(crate) unsafe fn run_on(top: u64, arg: *const (), f: extern "C" fn(*const ()) -> !) -> ! {
+    register::run_on(top, arg, f)
 }
 
 pub fn current_stack_pointer() -> u64 {
@@ -49,6 +59,6 @@ pub fn current_stack_pointer() -> u64 {
 pub fn stack_remaining() -> Option<usize> {
     let sp = current_stack_pointer();
     let cpu = super::super::super::cpu::cpu_id();
-    let base = state::kernel_base(cpu)?;
+    let base = get_kernel_stack(cpu)? - mmu::STACK_SIZE;
     Some(sp.saturating_sub(base) as usize)
 }

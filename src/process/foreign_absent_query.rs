@@ -23,6 +23,11 @@ pub fn is_foreign(_pid: u32) -> bool {
     false
 }
 
+/// No guest, so no page of one is ever backed on a fault.
+pub fn lazy_fault(_va: u64) -> bool {
+    false
+}
+
 pub fn supervisor_of(_pid: u32) -> Option<u32> {
     None
 }

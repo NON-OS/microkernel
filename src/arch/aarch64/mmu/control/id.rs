@@ -48,3 +48,27 @@ pub(super) fn intermediate_pa_size() -> u64 {
 pub(in crate::arch::aarch64::mmu) fn has_16_bit_asid() -> bool {
     (read_aa64mmfr0() >> 4) & 0xF == 0b0010
 }
+
+/// Which translation granules the core implements, from ID_AA64MMFR0_EL1.
+/// The kernel's tables use 4 KiB only; 16 KiB matters to Apple's DART, whose
+/// pages are 16 KiB whatever granule the CPU walks with.
+#[derive(Clone, Copy)]
+pub struct Granules {
+    pub g4k: bool,
+    pub g16k: bool,
+    pub g64k: bool,
+    pub mmfr0: u64,
+}
+
+/// Read the three granule fields. TGran4 (31:28) and TGran64 (27:24) are
+/// signed: 0b1111 says absent and any other value present. TGran16 (23:20)
+/// is not: 0b0000 says absent, 0b0001 and 0b0010 present (DDI 0487).
+pub fn granules() -> Granules {
+    let mmfr0 = read_aa64mmfr0();
+    Granules {
+        g4k: (mmfr0 >> 28) & 0xF != 0xF,
+        g16k: (mmfr0 >> 20) & 0xF != 0,
+        g64k: (mmfr0 >> 24) & 0xF != 0xF,
+        mmfr0,
+    }
+}

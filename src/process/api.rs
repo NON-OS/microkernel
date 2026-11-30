@@ -69,6 +69,12 @@ pub fn terminate_current_with_signal(signo: u8) -> ! {
     crate::process::exit::exit_and_yield(signo as i32 + 128, true)
 }
 
+/// A fault's end: the calling thread's whole process ends, every thread of
+/// it with `128 + signo` (see `process::exit::end_group_on_fault`).
+pub fn terminate_process_on_fault(signo: u8) -> ! {
+    crate::process::exit::end_group_on_fault(signo)
+}
+
 pub fn stop_process(pid: u32) -> Result<(), i32> {
     suspend_process(pid).map_err(|_| -3)
 }

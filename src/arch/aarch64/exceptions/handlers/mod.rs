@@ -16,8 +16,12 @@
 
 mod el0_return;
 mod fatal;
+
+#[cfg(feature = "nonos-trap-proof-stack-overflow")]
+pub(crate) use fatal::overflows_reported;
 mod fiq;
 mod invalid;
+mod overflow;
 mod irq;
 mod serror;
 mod svc;

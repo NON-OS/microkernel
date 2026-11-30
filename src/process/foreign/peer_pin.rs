@@ -89,9 +89,8 @@ pub fn sys_peer_pin(pid: u64, desc_ptr: u64, reader: u64, scanout: u64) -> i64 {
     }
 }
 
-/// `MkPeerUnpin`: give up the surface `handle` a pin of guest `pid` made.
-/// No process attaches it again; a reader's view already mapped keeps its
-/// frames until that reader lets go.
+/// `MkPeerUnpin`: give up the surface `handle` a pin of guest `pid` made. No process
+/// attaches it again; a reader's view already mapped keeps its frames until it lets go.
 pub fn sys_peer_unpin(pid: u64, handle: u64) -> i64 {
     let Some(caller) = crate::process::current_pid() else {
         return ERRNO_INVAL;
@@ -159,7 +158,8 @@ fn serves(pid: u32, scanout: bool) -> bool {
 }
 
 fn guest_page(asid: u32, va: u64) -> Option<GuestPage> {
-    let (frame, perms) = page_in_asid(asid, VirtAddr::new(va))?;
+    let (frame, perms) =
+        super::lazy::resolve(asid, va).and_then(|_| page_in_asid(asid, VirtAddr::new(va)))?;
     Some(GuestPage {
         frame: frame.as_u64() & !(PAGE - 1),
         user: perms.contains(PagePermissions::USER),

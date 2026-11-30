@@ -53,12 +53,13 @@ pub fn idle_cpu() {
 #[cfg(target_arch = "aarch64")]
 #[inline(always)]
 pub fn idle_cpu() {
+    // IRQ and FIQ, which on aarch64 move together.
     unsafe {
-        asm!("msr daifset, #2", options(nomem, nostack));
+        asm!("msr daifset, #3", options(nomem, nostack));
     }
     crate::arch::aarch64::idle_states::wait();
     unsafe {
-        asm!("msr daifclr, #2", options(nomem, nostack));
+        asm!("msr daifclr, #3", options(nomem, nostack));
     }
 }
 

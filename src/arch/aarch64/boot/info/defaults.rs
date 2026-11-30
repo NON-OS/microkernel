@@ -37,6 +37,7 @@ impl Default for BootInfo {
             gic_dist_base: 0x0800_0000,
             gic_redist_base: 0x080A_0000,
             gic_cpu_base: 0x0801_0000,
+            aic: None,
             cpu_count: 1,
             cpu_affinities: [0; MAX_CPUS],
             cpu_affinity_count: 0,

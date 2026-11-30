@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::info::BootInfo;
-use crate::arch::aarch64::{cpu, exceptions, gic, mmu, security, uart};
+use crate::arch::aarch64::{cpu, exceptions, interrupt_controller, mmu, security, uart};
 
 pub fn init(boot_info: &BootInfo) {
     if let Err(reason) = uart::init_uart(&boot_info.uart) {
@@ -33,20 +33,37 @@ pub fn init(boot_info: &BootInfo) {
     security::init_all();
     security::pac::bind_this_cpu();
     security::report();
+    check_granule();
     mmu::init_mmu(boot_info);
+}
+
+/// The kernel's tables use the 4 KiB granule and nothing else. A core
+/// without it would fault the first table walk with no console line to say
+/// why, so the granules are named on every boot, and a core that lacks 4 KiB
+/// stops here. Apple's cores are expected to keep it, for Rosetta's 4 KiB
+/// processes; this line is where a first boot on a new one says so.
+fn check_granule() {
+    let g = mmu::granules();
+    crate::sys::serial::Line::new()
+        .str(b"[MMU] granules 4K=")
+        .dec(g.g4k.into())
+        .str(b" 16K=")
+        .dec(g.g16k.into())
+        .str(b" 64K=")
+        .dec(g.g64k.into())
+        .str(b" mmfr0=")
+        .hex(g.mmfr0)
+        .end();
+    if !g.g4k {
+        super::refuse(b"mmu", b"no 4 KiB translation granule (ID_AA64MMFR0_EL1.TGran4)");
+    }
 }
 
 /// The rest of bring-up, wherever the kernel runs after the MMU is on: the
 /// GIC, the timer, the other CPUs, then interrupts.
 pub(super) fn bring_up(boot_info: &BootInfo) {
-    let gic = gic::init_gic(
-        boot_info.gic_version,
-        boot_info.gic_dist_base,
-        boot_info.gic_cpu_base,
-        boot_info.gic_redist_base,
-    );
-    if let Err(reason) = gic {
-        super::refuse(b"gic", reason.as_bytes());
+    if let Err(reason) = interrupt_controller::bring_up::bring_up(boot_info) {
+        super::refuse(b"interrupt controller", reason.as_bytes());
     }
     super::start_clock::start_clock(boot_info);
     if super::multicore::roster::len() > 1 {

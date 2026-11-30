@@ -1,0 +1,171 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Where a process's stdout goes, and what a write does when no one is
+//! reading. The rules alone, with no kernel state, so kernel_proofs tests
+//! them on the host (mod stdio_route); `syscall::microkernel::stdout_write`
+//! applies them.
+//!
+//! A process's own `stdout.<pid>` inbox was the only place its output went,
+//! and a full one dropped the write while the writer was told it went
+//! through. Nothing drains most capsules, so for them that is right: the
+//! inbox fills once and later lines go nowhere, as they always have. A child
+//! started with `MkProcSpawn` has a parent that reads it, and for that child
+//! a lost line is lost data. So the parent says, at spawn, where the child's
+//! stdout goes:
+//! - `Own` (0, the default and what every other start gets): its own inbox,
+//!   a write to a full one dropped.
+//! - `Pipe` (1): its own inbox, which its parent reads; a full one makes the
+//!   writer wait (EAGAIN) while the parent lives, and is a broken pipe
+//!   (EPIPE) once it has gone.
+//! - `Parent` (2): wherever the parent's own stdout goes, by the parent's
+//!   route in turn: the inherited stream.
+//! - `Null` (3): nowhere; the write succeeds.
+//!
+//! Bits 2-3 are kept for stderr's route. Bits 4-5 say where its stdin comes
+//! from:
+//! - `Own` (0, the default): its own `stdin.<pid>` inbox, which its parent
+//!   feeds with MkProcInput and closes with an empty one.
+//! - `Parent` (1): what its parent reads, by the parent's own stdin route:
+//!   the inherited stream, shared as a Unix child shares its parent's.
+//! Values 2 and 3 are kept, and refused.
+
+/// Where one process's stdout goes.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Route {
+    Own,
+    Pipe,
+    Parent,
+    Null,
+}
+
+/// The spawn request's bits that carry stdout's route.
+pub const ROUTE_BITS: u32 = 0x3;
+/// The spawn request's bits that carry stdin's route.
+pub const STDIN_SHIFT: u32 = 4;
+pub const STDIN_BITS: u32 = 0x3 << STDIN_SHIFT;
+
+/// Links a write may follow up through parents before it is refused.
+/// Spawn depth is bounded well below this (child_bounds.rs).
+pub const MAX_HOPS: usize = 32;
+
+/// Where one process's stdin comes from.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum StdinRoute {
+    Own,
+    Parent,
+}
+
+/// A process's routes, as the spawn request gives them and its PCB keeps
+/// them in one byte: stdout in bits 0-1, stdin in bits 4-5.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Routes {
+    pub stdout: Route,
+    pub stdin: StdinRoute,
+}
+
+impl Routes {
+    /// What every start but MkProcSpawn's gets, and a request of zero.
+    pub const DEFAULT: Routes = Routes { stdout: Route::Own, stdin: StdinRoute::Own };
+
+    /// The routes in a spawn request's reserved word. None when a bit
+    /// outside the two fields is set, or stdin's field holds a value not
+    /// yet given a meaning: those are kept for later, so they must be zero.
+    pub fn from_request(reserved: u32) -> Option<Routes> {
+        if reserved & !(ROUTE_BITS | STDIN_BITS) != 0 {
+            return None;
+        }
+        let stdin = match (reserved & STDIN_BITS) >> STDIN_SHIFT {
+            0 => StdinRoute::Own,
+            1 => StdinRoute::Parent,
+            _ => return None,
+        };
+        Some(Routes { stdout: Route::from_bits(reserved as u8), stdin })
+    }
+
+    /// The routes as stored, from their byte.
+    pub fn from_bits(bits: u8) -> Routes {
+        let stdin = if (bits as u32 & STDIN_BITS) >> STDIN_SHIFT == 1 { StdinRoute::Parent } else { StdinRoute::Own };
+        Routes { stdout: Route::from_bits(bits), stdin }
+    }
+
+    pub fn bits(self) -> u8 {
+        let stdin = match self.stdin {
+            StdinRoute::Own => 0,
+            StdinRoute::Parent => 1u8 << STDIN_SHIFT,
+        };
+        self.stdout.bits() | stdin
+    }
+}
+
+impl Route {
+    /// The route as stored, from its two bits.
+    pub fn from_bits(bits: u8) -> Route {
+        match bits & ROUTE_BITS as u8 {
+            0 => Route::Own,
+            1 => Route::Pipe,
+            2 => Route::Parent,
+            _ => Route::Null,
+        }
+    }
+
+    pub fn bits(self) -> u8 {
+        match self {
+            Route::Own => 0,
+            Route::Pipe => 1,
+            Route::Parent => 2,
+            Route::Null => 3,
+        }
+    }
+}
+
+/// What a write does at one process on its way.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Step {
+    /// Into this process's own inbox, by this route (Own or Pipe).
+    Inbox(Route),
+    /// On to this process's parent's stdout.
+    ToParent,
+    /// Nowhere, and it succeeds.
+    Discard,
+}
+
+pub fn step(route: Route) -> Step {
+    match route {
+        Route::Own | Route::Pipe => Step::Inbox(route),
+        Route::Parent => Step::ToParent,
+        Route::Null => Step::Discard,
+    }
+}
+
+/// What a write to a full inbox, reached by `route`, comes to.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Full {
+    /// Dropped, and the write reported done: nothing reads this inbox.
+    Drop,
+    /// The writer is told to wait and write again (EAGAIN).
+    Wait,
+    /// The reader has gone: a broken pipe (EPIPE).
+    Broken,
+}
+
+pub fn when_full(route: Route, reader_alive: bool) -> Full {
+    match route {
+        Route::Pipe if reader_alive => Full::Wait,
+        Route::Pipe => Full::Broken,
+        _ => Full::Drop,
+    }
+}

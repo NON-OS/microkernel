@@ -15,20 +15,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub mod constants;
-// Delivering a signal means writing the register frame the CPU returns into, and
-// holding the frame it interrupted. Both are the x86_64 register file today; the
-// aarch64 equivalent goes in beside the exception frame in `arch::aarch64`.
+// Acting on a pending signal on the way back from a system call. The kernel
+// takes only the default action: it never builds a handler frame on a user
+// stack, since nothing installs a handler.
 #[cfg(target_arch = "x86_64")]
 pub mod delivery;
 pub mod error;
-#[cfg(target_arch = "x86_64")]
-pub mod frame;
 pub mod helpers;
 pub mod name;
 pub mod queued;
 pub mod send;
 pub mod set;
-pub mod sigaction;
 pub mod siginfo;
 pub mod state;
 
@@ -45,6 +42,5 @@ pub use send::{
     send_signal_to_group,
 };
 pub use set::{SignalSet, SignalSetIter};
-pub use sigaction::{KernelSigaction, Sigaction, SigactionFlags};
 pub use siginfo::{KernelSigInfo, SigCode, SigInfo};
 pub use state::SignalState;

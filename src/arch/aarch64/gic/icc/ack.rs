@@ -24,6 +24,25 @@ pub fn acknowledge_interrupt() -> Option<u32> {
     super::super::intid::acknowledged((iar & 0xFF_FFFF) as u32)
 }
 
+/// The Group 0 interrupt this CPU's FIQ is for, if any.
+pub fn acknowledge_group0() -> Option<u32> {
+    let iar: u64;
+    // SAFETY: reading ICC_IAR0_EL1 acknowledges the highest-priority pending
+    // Group 0 interrupt, which is what the FIQ vector is entered for.
+    unsafe {
+        asm!("mrs {0}, icc_iar0_el1", out(reg) iar, options(nostack));
+    }
+    super::super::intid::acknowledged((iar & 0xFF_FFFF) as u32)
+}
+
+/// End a Group 0 interrupt `acknowledge_group0` returned.
+pub fn end_group0(intid: u32) {
+    // SAFETY: a write of the INTID this CPU acknowledged.
+    unsafe {
+        asm!("msr icc_eoir0_el1, {0}", "isb", in(reg) intid as u64, options(nostack));
+    }
+}
+
 pub fn end_interrupt(intid: u32) {
     unsafe {
         asm!("msr icc_eoir1_el1, {0}", "isb", in(reg) intid as u64, options(nostack));

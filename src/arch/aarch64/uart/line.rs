@@ -42,6 +42,11 @@ pub(super) fn line(info: &UartInfo) -> Result<Line, &'static str> {
     let Some(clock) = info.clock_hz else {
         return Ok(Line::Keep);
     };
+    // iBoot leaves Apple's UART running at its own speed, from a clock the
+    // device tree does not give; its divisor is not this kernel's to set.
+    if info.kind == UartKind::Samsung {
+        return Ok(Line::Keep);
+    }
     let baud = info.baud.unwrap_or(DEFAULT_BAUD);
     let line = match info.kind {
         UartKind::Pl011 => {
@@ -49,6 +54,7 @@ pub(super) fn line(info: &UartInfo) -> Result<Line, &'static str> {
         }
         UartKind::Ns16550 => divisor::ns16550(clock, baud).map(Line::Ns16550),
         UartKind::MiniUart => divisor::mini_uart(clock, baud).map(Line::MiniUart),
+        UartKind::Samsung => Some(Line::Keep),
     };
     line.ok_or("the console's clock cannot make its baud rate")
 }

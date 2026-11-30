@@ -18,6 +18,9 @@ pub mod offline_gate;
 pub mod exchange_wait;
 #[path = "../../capsule_terminal/src/git/transport/ask.rs"]
 pub mod git_ask;
+// When a git request is sent with a credential, and what the person is told.
+#[path = "../../capsule_terminal/src/git/transport/with_credential.rs"]
+pub mod with_credential;
 
 #[cfg(test)]
 mod direct_gate_tests;
@@ -25,3 +28,5 @@ mod direct_gate_tests;
 mod network_job_tests;
 #[cfg(test)]
 mod offline_gate_tests;
+#[cfg(test)]
+mod with_credential_tests;

@@ -20,6 +20,7 @@ use super::line::Line;
 use super::ns16550::Ns16550;
 use super::pl011::Pl011;
 use super::regs::Regs;
+use super::samsung::Samsung;
 use super::state;
 
 /// The console as the state last recorded it.
@@ -27,6 +28,7 @@ pub(super) enum Active {
     Pl011(Pl011),
     Ns16550(Ns16550),
     MiniUart(Ns16550),
+    Samsung(Samsung),
 }
 
 impl Active {
@@ -42,6 +44,7 @@ impl Active {
             UartKind::Pl011 => Self::Pl011(Pl011::new(base)),
             UartKind::Ns16550 => Self::Ns16550(Ns16550::new(regs)),
             UartKind::MiniUart => Self::MiniUart(Ns16550::new(regs)),
+            UartKind::Samsung => Self::Samsung(Samsung::new(base)),
         })
     }
 
@@ -50,6 +53,8 @@ impl Active {
             Self::Pl011(u) => u.init(line),
             Self::Ns16550(u) => u.init(line),
             Self::MiniUart(u) => u.init_mini(line),
+            // iBoot set the line up; the kernel only sends and receives.
+            Self::Samsung(_) => {}
         }
     }
 

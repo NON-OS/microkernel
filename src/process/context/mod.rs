@@ -36,4 +36,4 @@ pub use crate::arch::riscv64::context::Context;
 #[cfg(target_arch = "x86_64")]
 pub use full::Context;
 #[cfg(target_arch = "x86_64")]
-pub use install::{modify_saved_context, read_saved_context};
+pub use install::read_saved_context;

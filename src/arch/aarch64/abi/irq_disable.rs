@@ -18,5 +18,6 @@ use core::arch::asm;
 
 #[inline(always)]
 pub(super) unsafe fn disable() {
-    asm!("msr daifset, #2", options(nostack));
+    // IRQ and FIQ together, as `enable` opens them.
+    asm!("msr daifset, #3", options(nostack));
 }

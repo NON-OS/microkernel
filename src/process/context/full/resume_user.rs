@@ -29,7 +29,7 @@ const RFLAGS_IF: u64 = 0x0000_0000_0000_0200;
 impl Context {
     pub fn resume_user(&self) -> ! {
         if self.validate_userspace().is_err() {
-            crate::process::terminate_current_with_signal(SIGSEGV)
+            crate::process::terminate_process_on_fault(SIGSEGV)
         }
         let mut safe_ctx = *self;
         // CPL=3 must always run with interrupts enabled. The context this

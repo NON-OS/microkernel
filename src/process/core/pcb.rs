@@ -22,7 +22,6 @@ use super::types::{
 use crate::arch::context::{SavedUser, UserEntry};
 use crate::capabilities::CapabilityToken;
 use crate::process::mmap_va::MmapVa;
-use crate::process::process_fd_table::ProcessFdTable;
 use crate::process::signal::SignalState;
 use alloc::{string::String, sync::Arc, vec::Vec};
 use core::sync::atomic::{AtomicI32, AtomicU32, AtomicU64, Ordering};
@@ -30,6 +29,14 @@ use spin::{Mutex, RwLock};
 
 pub struct ProcessControlBlock {
     pub pid: Pid,
+    /*
+     * The developer workbench this process belongs to, 0 for none. Set once,
+     * in `build_pcb`, from `security::workbench::rule::label::spawn_label`,
+     * and never written again: a process cannot leave its workbench, and a
+     * child, a thread or a guest inherits it (`table::create`,
+     * `table::thread_spawn`). Read through `table::workbench_of`.
+     */
+    pub workbench: u64,
     pub tgid: AtomicU32,
     pub ppid: AtomicU32,
     pub pgid: AtomicU32,
@@ -63,6 +70,12 @@ pub struct ProcessControlBlock {
      */
     pub caps_manifest_installed: core::sync::atomic::AtomicBool,
     /*
+     * Set by the one teardown that ends this process: whoever ends it
+     * (its own exit, MkKill, a fault ending its group) swaps it first, and
+     * every other caller returns, so no two CPUs run its teardown at once.
+     */
+    pub teardown_claimed: core::sync::atomic::AtomicBool,
+    /*
      * The most a grant may ever give this process: its manifest's required
      * and optional bits under the image ceiling, trimmed by the boot profile,
      * written once at spawn (`process::caps_envelope`). Zero for a process
@@ -80,6 +93,14 @@ pub struct ProcessControlBlock {
     /// The spawn gate withheld the Debug its manifest offered (`secret_log`).
     pub debug_withheld: core::sync::atomic::AtomicBool,
     /*
+     * Stopped by job control (`process::job`). It sits beside `state`,
+     * never in it: a stopped process keeps whatever state it had, and only
+     * the claim that would make it Running refuses it. Written only under
+     * `state`'s lock, so a claim, which reads it under that lock, either
+     * comes before a stop or sees it.
+     */
+    pub stopped: core::sync::atomic::AtomicBool,
+    /*
      * Per-capsule revocation epoch. Advanced by `process::caps::revoke`
      * (never past its top, `caps::epoch`)
      * and minted into each token; the resolver compares the token's
@@ -87,7 +108,15 @@ pub struct ProcessControlBlock {
      * before the most recent revoke.
      */
     pub revocation_epoch: AtomicU64,
-    pub mmap_va: Mutex<MmapVa>,
+    /// The mmap allocator of the address space this runs in. A process
+    /// makes one; each of its threads holds the same one, since they share
+    /// its tables, and it lives as long as any of them.
+    pub mmap_va: Arc<Mutex<MmapVa>>,
+    /// Where this process's stdout goes and its stdin comes from
+    /// (process::stdio_route), set by the parent at MkProcSpawn before the
+    /// process first runs. 0, its own inboxes, for every other start and for
+    /// a thread, whose reads and writes go by its process's routes.
+    pub stdio_route: core::sync::atomic::AtomicU8,
     pub exit_code: AtomicI32,
     pub zk_proofs_generated: AtomicU64,
     pub zk_proving_time_ms: AtomicU64,
@@ -104,7 +133,6 @@ pub struct ProcessControlBlock {
     pub stack_base: AtomicU64,
     pub clone_flags: AtomicU64,
     pub start_time_ms: AtomicU64,
-    pub fd_table: ProcessFdTable,
     pub signals: Mutex<SignalState>,
     pub time_info: Mutex<ProcessTimeInfo>,
     pub memory_info: Mutex<ProcessMemoryInfo>,
@@ -190,6 +218,12 @@ impl ProcessControlBlock {
     pub fn session_id(&self) -> Pid {
         self.sid.load(Ordering::Relaxed)
     }
+    /// Stopped by job control. Read under `state`'s lock where a decision
+    /// to run the process hangs on it (`claim`, `run_on`).
+    #[inline]
+    pub fn is_stopped(&self) -> bool {
+        self.stopped.load(Ordering::Acquire)
+    }
     #[inline]
     pub fn thread_group_id(&self) -> Pid {
         self.tgid.load(Ordering::Acquire)
@@ -230,15 +264,15 @@ impl ProcessControlBlock {
     pub fn get_name(&self) -> String {
         self.name.lock().clone()
     }
-    #[inline]
-    pub fn terminate(&self, code: i32) {
-        self.exit_code.store(code, Ordering::Relaxed);
-        *self.state.lock() = ProcessState::Terminated(code);
-    }
     pub fn set_name(&self, new_name: &str) {
         let mut name = self.name.lock();
         name.clear();
         name.push_str(if new_name.len() > 256 { &new_name[..256] } else { new_name });
+    }
+    #[inline]
+    pub fn terminate(&self, code: i32) {
+        self.exit_code.store(code, Ordering::Relaxed);
+        *self.state.lock() = ProcessState::Terminated(code);
     }
 
     #[inline]

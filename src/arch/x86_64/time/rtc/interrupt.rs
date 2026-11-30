@@ -15,10 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::cmos::{cmos_read, cmos_write};
-use super::constants::{status_b, status_c, Register};
+use super::constants::{status_b, Register};
 use super::error::RtcResult;
-use super::state::{RTC_STATE, STATS_ALARM_INTS, STATS_PERIODIC_INTS, STATS_UPDATE_INTS};
-use core::sync::atomic::Ordering;
+use super::state::RTC_STATE;
 
 pub fn enable_update_interrupt() -> RtcResult<()> {
     let status_b_val = cmos_read(Register::StatusB as u8);
@@ -40,22 +39,4 @@ pub fn disable_update_interrupt() {
 
 pub fn is_update_interrupt_enabled() -> bool {
     RTC_STATE.read().update_enabled
-}
-
-pub fn handle_interrupt() -> u8 {
-    let status_c_val = cmos_read(Register::StatusC as u8);
-
-    if (status_c_val & status_c::UF) != 0 {
-        STATS_UPDATE_INTS.fetch_add(1, Ordering::Relaxed);
-    }
-
-    if (status_c_val & status_c::AF) != 0 {
-        STATS_ALARM_INTS.fetch_add(1, Ordering::Relaxed);
-    }
-
-    if (status_c_val & status_c::PF) != 0 {
-        STATS_PERIODIC_INTS.fetch_add(1, Ordering::Relaxed);
-    }
-
-    status_c_val
 }

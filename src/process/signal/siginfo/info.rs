@@ -35,10 +35,6 @@ impl SigInfo {
         Self { signo, code: SigCode::USER, pid: sender_pid, uid: sender_uid, ..Self::default() }
     }
 
-    pub fn new_kernel(signo: u8) -> Self {
-        Self { signo, code: SigCode::KERNEL, ..Self::default() }
-    }
-
     pub fn new_fault(signo: u8, code: SigCode, addr: u64) -> Self {
         Self { signo, code, addr, ..Self::default() }
     }

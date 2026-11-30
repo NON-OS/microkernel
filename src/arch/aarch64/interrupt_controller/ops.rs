@@ -14,13 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::apple_aic;
 use super::intid::intid_of;
 use crate::arch::aarch64::cpu::cpu_affinity;
 use crate::arch::aarch64::gic;
 use crate::arch::interrupt_controller::Ipi;
 
 /// The GIC addresses a CPU by affinity, so that is what this returns. It is
-/// the same value a redistributor reports as its owner.
+/// the same value a redistributor reports as its owner. The AIC backend
+/// takes it too, and finds the CPU's fast IPI target and pending word by it.
 pub fn local_id() -> u32 {
     cpu_affinity()
 }
@@ -30,13 +32,19 @@ pub fn local_id() -> u32 {
 /// (on GICv2 that includes the sender), so the in-service slot is used rather
 /// than `ipi`, and the dispatcher's own EOI after the handler then does nothing.
 pub fn end_of_interrupt(_ipi: Ipi) {
-    gic::complete_interrupt();
+    super::entry::complete();
 }
 
 pub fn send_ipi(target: u32, ipi: Ipi) -> Result<(), ()> {
+    if apple_aic::active() {
+        return apple_aic::send_ipi(target, intid_of(ipi));
+    }
     gic::send_sgi(target, intid_of(ipi))
 }
 
 pub fn broadcast_ipi(ipi: Ipi) -> Result<(), ()> {
+    if apple_aic::active() {
+        return apple_aic::broadcast_ipi(intid_of(ipi));
+    }
     gic::send_sgi_all_others(intid_of(ipi))
 }

@@ -22,6 +22,7 @@ impl Active {
         match self {
             Self::Pl011(u) => u.tx_ready(),
             Self::Ns16550(u) | Self::MiniUart(u) => u.tx_ready(),
+            Self::Samsung(u) => u.tx_ready(),
         }
     }
 
@@ -29,6 +30,7 @@ impl Active {
         match self {
             Self::Pl011(u) => u.send(byte),
             Self::Ns16550(u) | Self::MiniUart(u) => u.send(byte),
+            Self::Samsung(u) => u.send(byte),
         }
     }
 
@@ -36,6 +38,7 @@ impl Active {
         match self {
             Self::Pl011(u) => u.receive(),
             Self::Ns16550(u) | Self::MiniUart(u) => u.receive(),
+            Self::Samsung(u) => u.receive(),
         }
     }
 }

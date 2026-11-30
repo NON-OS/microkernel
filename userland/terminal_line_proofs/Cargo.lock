@@ -55,6 +55,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_git"
+version = "0.2.0"
+
+[[package]]
+name = "nonos_gitcred"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_policy_proto"
 version = "0.3.0"
 
@@ -104,6 +112,8 @@ name = "terminal_line_proofs"
 version = "0.1.0"
 dependencies = [
  "nonos_app_skeleton",
+ "nonos_git",
+ "nonos_gitcred",
  "nonos_policy_proto",
  "nonos_vt",
 ]

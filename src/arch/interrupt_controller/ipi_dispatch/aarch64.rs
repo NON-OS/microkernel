@@ -21,8 +21,7 @@
 //! every core raises the same INTID for the same meaning.
 
 use super::handlers;
-use crate::arch::aarch64::gic::register_irq_handler;
-use crate::arch::aarch64::interrupt_controller::intid_of;
+use crate::arch::aarch64::interrupt_controller::{intid_of, lines};
 use crate::arch::interrupt_controller::Ipi;
 use crate::sys::serial;
 
@@ -60,7 +59,7 @@ pub(crate) fn register_ipi_handlers() {
         (Ipi::Stop, stop),
     ];
     for (ipi, handler) in table {
-        if register_irq_handler(intid_of(ipi), handler).is_err() {
+        if lines::claim(intid_of(ipi), handler).is_err() {
             // An unclaimed SGI is delivered and then dropped, so the sender
             // waits out its timeout instead of being answered. Worth saying.
             serial::println(b"[SMP] could not claim an IPI SGI");

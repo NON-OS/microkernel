@@ -71,3 +71,101 @@ pub(super) fn kernel_data_abort() {
         .end();
     crate::arch::aarch64::cpu::halt()
 }
+
+/// Recurse until this CPU's stack runs out, which only the stack window's
+/// guard and the vectors' stack check stop.
+#[cfg(any(feature = "nonos-trap-proof-stack-overflow", feature = "nonos-trap-proof-thread-stack"))]
+pub(in crate::arch::aarch64::boot) fn overflow_this_stack() -> ! {
+    crate::sys::serial::Line::new()
+        .str(b"[TRAP-PROOF] cpu=")
+        .dec(crate::arch::aarch64::cpu::id::cpu_id() as u64)
+        .str(b" recursing from sp=")
+        .hex(super::stack::current_stack_pointer())
+        .end();
+    let depth = descend(0);
+    crate::sys::serial::Line::new().str(b"[TRAP-PROOF] recursion came back at depth ").dec(depth).end();
+    crate::arch::aarch64::cpu::halt()
+}
+
+/// The boot CPU's half: wait for CPU 1's overflow report, say this stack, the
+/// one below CPU 1's, came through, then overflow it too.
+#[cfg(feature = "nonos-trap-proof-stack-overflow")]
+pub(in crate::arch::aarch64::boot) fn overflow_after_cpu1() {
+    const SPINS: u64 = 2_000_000_000;
+    let mut spins = 0u64;
+    while crate::arch::aarch64::exceptions::handlers::overflows_reported() == 0 && spins < SPINS {
+        spins += 1;
+        core::hint::spin_loop();
+    }
+    if spins < SPINS {
+        crate::sys::serial::println(b"[TRAP-PROOF] cpu=1 stopped; the boot CPU's stack came through");
+    } else {
+        crate::sys::serial::println(b"[TRAP-PROOF] cpu=1 never stopped");
+    }
+    overflow_this_stack();
+}
+
+#[cfg(any(feature = "nonos-trap-proof-stack-overflow", feature = "nonos-trap-proof-thread-stack"))]
+#[inline(never)]
+#[allow(unconditional_recursion)]
+fn descend(depth: u64) -> u64 {
+    // A frame of a few hundred bytes the optimiser must keep, and a call
+    // that is not in tail position, so each level holds stack.
+    let mut pad = [0u8; 256];
+    core::hint::black_box(&mut pad);
+    let below = descend(core::hint::black_box(depth + 1));
+    below + u64::from(core::hint::black_box(pad[0]))
+}
+
+/// Two thread stacks from the stack window: write to one and free it, show
+/// its pages no longer translate, then recurse on the other until it runs
+/// out, which only the window's guard and the vectors' check stop. Runs once
+/// the frame allocator is up, from microkernel_main.
+#[cfg(feature = "nonos-trap-proof-thread-stack")]
+pub(crate) fn thread_stack_overflow() {
+    use crate::arch::aarch64::mmu;
+    use crate::sys::serial::Line;
+    let (a, b) = match (mmu::alloc_thread_stack(), mmu::alloc_thread_stack()) {
+        (Ok(a), Ok(b)) => (a, b),
+        _ => {
+            crate::sys::serial::println(b"[TRAP-PROOF] no thread stack");
+            crate::arch::aarch64::cpu::halt()
+        }
+    };
+    Line::new().str(b"[TRAP-PROOF] thread stacks a=").hex(a).str(b" b=").hex(b)
+        .str(b" in use=").dec(mmu::thread_stacks_in_use() as u64).end();
+    let low: *mut u64 = mmu::pointer::mapped(a - mmu::STACK_SIZE, 0);
+    let high: *mut u64 = mmu::pointer::mapped(a - 8, 0);
+    // SAFETY: the lowest and highest words of stack a, just mapped and
+    // nobody's but this proof's.
+    let (lo, hi) = unsafe {
+        core::ptr::write_volatile(low, 0x5A5A);
+        core::ptr::write_volatile(high, 0xA5A5);
+        (core::ptr::read_volatile(low), core::ptr::read_volatile(high))
+    };
+    let freed = mmu::free_thread_stack(a).is_ok();
+    Line::new().str(b"[TRAP-PROOF] stack a held ").hex(lo).str(b" ").hex(hi)
+        .str(b"; freed=").dec(freed as u64)
+        .str(b" translates=").dec((translates(a - mmu::STACK_SIZE) || translates(a - 8)) as u64)
+        .str(b" in use=").dec(mmu::thread_stacks_in_use() as u64).end();
+    // SAFETY: b is a thread stack this proof owns and nothing runs on.
+    unsafe { super::stack::run_on(b, core::ptr::null(), on_thread_stack) };
+}
+
+#[cfg(feature = "nonos-trap-proof-thread-stack")]
+extern "C" fn on_thread_stack(_: *const ()) -> ! {
+    overflow_this_stack()
+}
+
+/// Whether a stage 1 EL1 read of `va` translates, by AT, which reports a
+/// fault in PAR_EL1 rather than taking one.
+#[cfg(feature = "nonos-trap-proof-thread-stack")]
+fn translates(va: u64) -> bool {
+    let par: u64;
+    // SAFETY: AT and a read of PAR_EL1 change nothing but PAR_EL1.
+    unsafe {
+        core::arch::asm!("at s1e1r, {va}", "isb", "mrs {par}, par_el1", va = in(reg) va, par = out(reg) par,
+            options(nostack, preserves_flags));
+    }
+    par & 1 == 0
+}

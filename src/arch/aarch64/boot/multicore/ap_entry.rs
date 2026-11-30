@@ -19,7 +19,7 @@ use core::sync::atomic::Ordering;
 use crate::arch::aarch64::boot::refuse;
 use crate::arch::aarch64::cpu;
 use crate::arch::aarch64::exceptions::install_vbar_el1;
-use crate::arch::aarch64::gic::init_gic_cpu;
+use crate::arch::aarch64::interrupt_controller::bring_up::bring_up_cpu;
 use crate::arch::aarch64::security;
 use crate::arch::aarch64::timer::{arm_on_secondary as install_preemption_tick, init_timer_cpu};
 use crate::arch::cpu::idle_cpu;
@@ -53,8 +53,8 @@ pub extern "C" fn aarch64_ap_entry() -> ! {
     install_vbar_el1();
     cpu::init_cpu();
     security::init_all();
-    if let Err(reason) = init_gic_cpu() {
-        refuse(b"secondary gic", reason.as_bytes());
+    if let Err(reason) = bring_up_cpu() {
+        refuse(b"secondary interrupt controller", reason.as_bytes());
     }
     init_timer_cpu();
     if let Err(reason) = install_preemption_tick() {
@@ -65,6 +65,10 @@ pub extern "C" fn aarch64_ap_entry() -> ! {
     // `smp::cpu_id()` answers that index, and IPIs find it by this id.
     crate::smp::register_secondary(index, cpu::cpu_affinity());
     CPUS_ONLINE.fetch_add(1, Ordering::AcqRel);
+    #[cfg(feature = "nonos-trap-proof-stack-overflow")]
+    if index == 1 {
+        super::super::trap_proof::overflow_this_stack();
+    }
 
     loop {
         idle_cpu();

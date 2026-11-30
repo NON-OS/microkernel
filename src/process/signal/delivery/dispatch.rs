@@ -15,33 +15,20 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::default::perform_default;
-use super::install::install_handler_frame;
-use crate::process::signal::siginfo::SigInfo;
 use crate::process::with_process_mut;
 
+/// Take `signo` off `pid`'s pending set, with whatever was queued for it,
+/// and perform its default action. The kernel installs no handlers and has
+/// no call that would, so the default is the only action there is. Returns
+/// whether a handler frame now waits to run, which is never.
 pub fn dispatch_one(pid: u32, signo: u8) -> bool {
-    let result = with_process_mut(pid, |pcb| {
+    let found = with_process_mut(pid, |pcb| {
         let mut sigs = pcb.signals.lock();
-        let info = sigs.dequeue_signal(signo).unwrap_or_else(|| {
+        if sigs.dequeue_signal(signo).is_none() {
             sigs.clear_pending(signo);
-            SigInfo::new_kernel(signo)
-        });
-        let action = sigs.get_action(signo).clone();
-        (info, action)
-    });
-    let (info, action) = match result {
-        Some(v) => v,
-        None => return false,
-    };
-
-    if action.is_handler() {
-        if install_handler_frame(pid, signo, info, &action).is_ok() {
-            return true;
         }
-        perform_default(pid, signo);
-        return false;
-    }
-    if action.is_default() {
+    });
+    if found.is_some() {
         perform_default(pid, signo);
     }
     false

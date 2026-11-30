@@ -56,7 +56,12 @@ pub(crate) fn preempt_current_process() {
             count_switch(next);
             switch_to_process(next);
         }
-        _ => run_on(curr_pid),
+        _ => {
+            // Stopped by job control: it does not run on here.
+            if !run_on(curr_pid) {
+                super::yield_body::wait_out_stop(curr_pid);
+            }
+        }
     }
     /*
      * Killed from another CPU while it ran here, and nothing else ran

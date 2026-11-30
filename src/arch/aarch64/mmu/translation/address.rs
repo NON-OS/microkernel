@@ -16,9 +16,10 @@
 
 use super::stage::translate_stage1_read;
 
-const DIRECT_START: u64 = 0xFFFF_8000_0000_0000;
-/// The direct map's one top-level slot, 512 GiB.
-const DIRECT_END: u64 = DIRECT_START + (1 << 39);
+use crate::memory::layout::{DIRECTMAP_BASE as DIRECT_START, DIRECTMAP_SIZE};
+
+/// The end of the direct map's window.
+const DIRECT_END: u64 = DIRECT_START + DIRECTMAP_SIZE;
 
 /// The physical address behind kernel virtual `virt`. Inside the direct
 /// map it is arithmetic; anywhere else (the heap, mapped windows, the rest
