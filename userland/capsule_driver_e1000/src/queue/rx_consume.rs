@@ -49,7 +49,12 @@ impl RxRing {
             write_volatile(addr_of_mut!((*desc).errors), 0);
         }
         self.head = (self.head + 1) % (RX_DESC_COUNT as u16);
+        // A piece of a longer frame, or the last piece of one (`piecing`
+        // still set from the piece before it), is let go like any other.
+        let tail = self.piecing;
+        self.piecing = status & RX_STATUS_EOP == 0;
         if status & RX_STATUS_EOP == 0
+            || tail
             || errors != 0
             || len == 0
             || len as usize > MAX_ETHERNET_FRAME

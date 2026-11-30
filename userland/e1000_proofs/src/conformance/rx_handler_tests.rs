@@ -69,3 +69,25 @@ fn a_good_frame_is_copied_out_whole_before_its_slot_goes_back() {
         assert_eq!(bar.wrote32(REG_RDT), slot as u32, "the slot just copied, not past it");
     }
 }
+
+/// A frame longer than one buffer arrives as a piece without EOP and then
+/// its tail with EOP. Neither goes up: the tail is not a frame of its own,
+/// whatever it holds. A whole frame after it does.
+#[test]
+fn the_tail_of_a_split_frame_is_not_a_frame() {
+    let bar = window();
+    let mut mem = Memory::new();
+    let mut d = mem.driver(&bar);
+    mem.rx[0] = written(RX_STATUS_DD, 0, RX_BUFFER_LEN as u16);
+    mem.rx[1] = written(RX_STATUS_DD, 0, RX_BUFFER_LEN as u16);
+    mem.rx_buf[2 * RX_BUFFER_LEN..][..60].fill(0x77);
+    mem.rx[2] = written(DONE, 0, 60);
+    mem.rx_buf[3 * RX_BUFFER_LEN..][..64].fill(0x42);
+    mem.rx[3] = written(DONE, 0, 64);
+    let asks: Vec<_> = (0..4).map(|_| ask(OP_RX_PACKET, &[])).collect();
+    let got = serve(&mut d, &asks);
+    let codes: Vec<i32> = got.iter().map(|(_, r)| status(r)).collect();
+    assert_eq!(codes, [E_IO, E_IO, E_IO, 0], "the two pieces and the tail let go, the next frame taken");
+    assert_eq!(got[3].1[RESP_HDR_LEN + STATUS_LEN + 4..], [0x42; 64][..]);
+    assert_eq!(bar.wrote32(REG_RDT), 3, "every slot handed back");
+}

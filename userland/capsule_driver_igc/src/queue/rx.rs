@@ -23,6 +23,11 @@ pub struct RxRing {
     pub buffer_user_va: u64,
     pub buffer_device_addr: u64,
     pub head: u16,
+    /// Inside a frame longer than one buffer: set by a piece without EOP,
+    /// cleared by the piece with EOP. Every piece is let go, the last one
+    /// too, so the tail of an oversized frame never goes up as a frame of
+    /// its own.
+    pub piecing: bool,
 }
 
 /*
@@ -32,7 +37,7 @@ pub struct RxRing {
  */
 impl RxRing {
     pub fn new(ring_user_va: u64, buffer_user_va: u64, buffer_device_addr: u64) -> Self {
-        Self { ring_user_va, buffer_user_va, buffer_device_addr, head: 0 }
+        Self { ring_user_va, buffer_user_va, buffer_device_addr, head: 0, piecing: false }
     }
 
     /// # Safety

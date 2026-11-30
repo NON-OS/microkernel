@@ -68,3 +68,22 @@ fn a_good_frame_is_copied_out_whole_before_its_slot_goes_back() {
         assert_eq!(bar.wrote32(REG_RDT), slot as u32, "the slot just copied, not past it");
     }
 }
+
+/// A frame longer than one buffer: its pieces and its tail are all let go,
+/// and the whole frame after them is taken.
+#[test]
+fn the_tail_of_a_split_frame_is_not_a_frame() {
+    let bar = window();
+    let mut mem = Memory::new();
+    let mut d = mem.driver(&bar);
+    let (mut rx_pool, _tx_pool) = pools(&mut d);
+    mem.rx[0] = RxDesc { buffer_addr: 0, staterr: DD, length: 2048, vlan: 0 };
+    mem.rx[1] = RxDesc { buffer_addr: 0, staterr: DONE, length: 60, vlan: 0 };
+    rx_pool[2 * RX_BUFFER_LEN..][..64].fill(0x42);
+    mem.rx[2] = RxDesc { buffer_addr: 0, staterr: DONE, length: 64, vlan: 0 };
+    let asks: Vec<_> = (0..3).map(|_| ask(OP_RX_PACKET, &[])).collect();
+    let got = serve(&mut d, &asks);
+    let codes: Vec<i32> = got.iter().map(|(_, r)| status(r)).collect();
+    assert_eq!(codes, [E_IO, E_IO, 0], "the piece and the tail let go, the next frame taken");
+    assert_eq!(got[2].1[RESP_HDR_LEN + STATUS_LEN + 4..], [0x42; 64][..]);
+}

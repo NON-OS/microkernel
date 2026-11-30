@@ -17,6 +17,7 @@
 use core::ptr::{addr_of, addr_of_mut, read_volatile, write_volatile};
 
 use crate::constants::queue::RX_DESC_COUNT;
+use crate::constants::rx_bits::RXD_STAT_EOP;
 
 use super::rx::RxRing;
 use super::rx_wb::{parse, Rx};
@@ -40,10 +41,17 @@ impl RxRing {
         nonos_libc::dma_rmb();
         let staterr = unsafe { read_volatile(addr_of!((*desc).staterr)) };
         let length = unsafe { read_volatile(addr_of!((*desc).length)) };
-        let len = match parse(staterr, length) {
-            Rx::NotDone => return None,
-            Rx::Drop => 0,
-            Rx::Frame(n) => n,
+        let parsed = parse(staterr, length);
+        if parsed == Rx::NotDone {
+            return None;
+        }
+        // A piece of a longer frame, or the last piece of one (`piecing`
+        // still set from the piece before it), is let go like any other.
+        let tail = self.piecing;
+        self.piecing = staterr & RXD_STAT_EOP == 0;
+        let len = match parsed {
+            Rx::Frame(n) if !tail => n,
+            _ => 0,
         };
         let idx = self.head;
         unsafe {
