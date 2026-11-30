@@ -878,5 +878,39 @@
    "file": "userland/linux_userland/nonos-links"
   }
  ],
+ "dev": [
+  {
+   "path": "/capsules/shield_vectors.elf",
+   "file": "userland/capsule_shield_vectors/target/x86_64-nonos-user/release/shield_vectors"
+  },
+  {
+   "path": "/capsules/shield_vectors.nonos_id_cert.bin",
+   "file": "nonos-data/trust/capsules/shield_vectors.nonos_id_cert.bin"
+  },
+  {
+   "path": "/capsules/shield_vectors.manifest.bin",
+   "file": "nonos-data/trust/capsules/shield_vectors.manifest.bin"
+  },
+  {
+   "path": "/capsules/shield_vectors.zk_trailer.bin",
+   "file": "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin"
+  },
+  {
+   "path": "/capsules/attack.elf",
+   "file": "userland/capsule_attack/target/x86_64-nonos-user/release/attack"
+  },
+  {
+   "path": "/capsules/attack.nonos_id_cert.bin",
+   "file": "nonos-data/trust/capsules/attack.nonos_id_cert.bin"
+  },
+  {
+   "path": "/capsules/attack.manifest.bin",
+   "file": "nonos-data/trust/capsules/attack.manifest.bin"
+  },
+  {
+   "path": "/capsules/attack.zk_trailer.bin",
+   "file": "nonos-data/trust/capsules/attack.zk_trailer.bin"
+  }
+ ],
  "packages": {}
 }
