@@ -1,0 +1,18 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# The packets a raw-network client hands net.raw and the frames net.raw
+# reads off its lab card: Ethernet II, ARP for IPv4, IPv4, TCP, UDP and
+# ICMP, each read strictly from its RFC, the internet checksum, and the rule
+# net.raw admits a client's packet by (source its own, destination in the
+# lab, lengths and checksums whole). no_std for the capsule; std under
+# `cargo test` for the host proofs in raw_packet_proofs.
+[package]
+name = "nonos_raw_packet"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[lib]
+path = "src/lib.rs"
