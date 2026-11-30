@@ -23,6 +23,7 @@ pub fn run_init() -> ! {
     run_user_entry_proof();
     super::injected::attest_refusal();
     run_std_proof();
+    run_spawn_proof();
     run_ripgrep();
     run_sd();
     spawn_plan::spawn_ramfs();
@@ -74,6 +75,17 @@ fn run_std_proof() {
 
 #[cfg(not(feature = "nonos-capsule-std-proof"))]
 fn run_std_proof() {}
+
+#[cfg(feature = "nonos-capsule-spawn-proof")]
+fn run_spawn_proof() {
+    match crate::userspace::capsule_spawn_proof::spawn_spawn_proof_capsule() {
+        Ok(()) => boot_log::ok("SPAWN-PROOF", "capsule spawned"),
+        Err(_) => boot_log::error("SPAWN-PROOF capsule spawn failed"),
+    }
+}
+
+#[cfg(not(feature = "nonos-capsule-spawn-proof"))]
+fn run_spawn_proof() {}
 
 /* The shield service starts after the network it reads over, and waits for
  * the wallet window. */

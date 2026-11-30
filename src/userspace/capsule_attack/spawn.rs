@@ -14,6 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+extern crate alloc;
+
+use alloc::string::String;
+use alloc::vec::Vec;
+
 use super::embed::{
     ATTACK_ATTESTATION_BYTES, ATTACK_ELF, ATTACK_MANIFEST_BYTES, ATTACK_NONOS_ID_CERT_BYTES,
 };
@@ -35,13 +40,17 @@ const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
 /// the serial line whether it ran: a suite that never started fails the
 /// checker as "never attempted", and this line says why.
 pub fn run() {
-    match spawn() {
-        Ok(()) => boot_log::ok("SELFTEST", "attack capsule spawned"),
+    // First the attempts the kernel ends the capsule for, one process each,
+    // then the main run with every other attempt (gates.rs).
+    super::gates::run();
+    match spawn(None) {
+        Ok(_) => boot_log::ok("SELFTEST", "attack capsule spawned"),
         Err(_) => boot_log::error("SELFTEST attack capsule spawn failed"),
     }
 }
 
-fn spawn() -> Result<(), SpawnError> {
+/// One attack capsule, holding `argv` when it is given one.
+pub(super) fn spawn(argv: Option<Vec<String>>) -> Result<u32, SpawnError> {
     let trust_anchor = decode_trust_anchor(BAKED_TRUST_ANCHOR_POLICY)
         .map_err(|_| SpawnError::NonosIdCertRejected(IdCertVerifyError::TrustAnchorPolicy))?;
 
@@ -63,6 +72,8 @@ fn spawn() -> Result<(), SpawnError> {
             | Capability::Debug.bit(),
         debug_tag: b"",
     };
-    capsule_spawn::spawn_verified(&spec, &trust_anchor, None)?;
-    Ok(())
+    match argv {
+        Some(argv) => capsule_spawn::spawn_verified_with_argv(&spec, &trust_anchor, None, argv),
+        None => capsule_spawn::spawn_verified(&spec, &trust_anchor, None),
+    }
 }

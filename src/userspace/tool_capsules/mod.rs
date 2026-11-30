@@ -22,4 +22,4 @@ mod spec;
 
 #[cfg(feature = "nonos-tool-selftest")]
 pub use run::run_embedded_for_kernel;
-pub use run::run_named;
+pub use run::{embedded_elf, run_named};

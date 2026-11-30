@@ -14,9 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::apps_desk::{
-    spawn_about, spawn_clock, spawn_file_manager, spawn_snake, spawn_wallet_nonos,
-};
+use super::apps_desk::{spawn_about, spawn_clock, spawn_file_manager, spawn_wallet_nonos};
 use super::apps_media::{
     spawn_audio_player, spawn_install, spawn_process_manager, spawn_simplex_ui, spawn_video_player,
 };
@@ -41,7 +39,6 @@ pub(crate) fn service() {
             PendingApp::Calculator => spawn_calculator(),
             PendingApp::Clock => spawn_clock(),
             PendingApp::About => spawn_about(),
-            PendingApp::Snake => spawn_snake(),
             PendingApp::SimplexUi => spawn_simplex_ui(),
             PendingApp::WalletNonos => spawn_wallet_nonos(),
             PendingApp::FileManager => spawn_file_manager(),

@@ -30,7 +30,6 @@ pub enum PendingApp {
     Calculator,
     Clock,
     About,
-    Snake,
     SimplexUi,
     WalletNonos,
     FileManager,
