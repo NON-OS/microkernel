@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Fri, 27 Nov 2026 17:01:16 +0000
+Subject: [PATCH] runtime, reflect: skip the fault-catching tests on nonos
+
+TestSetPanicOnFault reads unmapped addresses and reflect's
+TestTypeFieldReadOnly writes read-only memory, each expecting the fault
+to come back as a panic under debug.SetPanicOnFault. NONOS delivers no
+fault to a program, so on nonos the faulting thread ended and the test
+binary waited for it forever; the tests are skipped there as on js and
+wasip1.
+---
+ src/reflect/all_test.go     | 5 +++++
+ src/runtime/runtime_test.go | 2 +-
+ 2 files changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/src/reflect/all_test.go b/src/reflect/all_test.go
+index 11e3a427..fb7a80ad 100644
+--- a/src/reflect/all_test.go
++++ b/src/reflect/all_test.go
+@@ -6986,6 +6986,11 @@ func TestTypeFieldReadOnly(t *testing.T) {
+ 		// for js or wasip1.
+ 		t.Skip("test does not fault on GOOS=js")
+ 	}
++	if runtime.GOOS == "nonos" {
++		// The write below faults, and NONOS delivers no fault to
++		// the program to turn into a panic.
++		t.Skip("nonos does not support catching faults")
++	}
+ 
+ 	// It's important that changing one StructField.Index
+ 	// value not affect other StructField.Index values.
+diff --git a/src/runtime/runtime_test.go b/src/runtime/runtime_test.go
+index c1c63e3c..fd275155 100644
+--- a/src/runtime/runtime_test.go
++++ b/src/runtime/runtime_test.go
+@@ -213,7 +213,7 @@ func TestSetPanicOnFault(t *testing.T) {
+ //
+ //go:nocheckptr
+ func testSetPanicOnFault(t *testing.T, addr uintptr, nfault *int) {
+-	if GOOS == "js" || GOOS == "wasip1" {
++	if GOOS == "js" || GOOS == "wasip1" || GOOS == "nonos" {
+ 		t.Skip(GOOS + " does not support catching faults")
+ 	}
+ 

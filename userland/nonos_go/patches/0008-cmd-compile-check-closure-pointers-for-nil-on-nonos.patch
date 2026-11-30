@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Fri, 27 Nov 2026 15:10:22 +0000
+Subject: [PATCH] cmd/compile: check closure pointers for nil on nonos
+
+A call through a nil func value faults on the load of its code pointer,
+and NONOS delivers no signal to turn the fault into a panic, so the
+faulting thread ended and left the rest of the program waiting. As on
+AIX, the compiler checks the closure pointer before such a call on nonos;
+a go statement keeps the runtime's "go of nil func value" check.
+runtime's TestCallersDeferNilFuncPanic hung on nonos without this.
+---
+ src/cmd/compile/internal/ssagen/ssa.go | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/cmd/compile/internal/ssagen/ssa.go b/src/cmd/compile/internal/ssagen/ssa.go
+index 7052dc2d..f89d0953 100644
+--- a/src/cmd/compile/internal/ssagen/ssa.go
++++ b/src/cmd/compile/internal/ssagen/ssa.go
+@@ -5224,8 +5224,10 @@ func (s *state) call(n *ir.CallExpr, k callKind, returnResultAddr bool, deferExt
+ // maybeNilCheckClosure checks if a nil check of a closure is needed in some
+ // architecture-dependent situations and, if so, emits the nil check.
+ func (s *state) maybeNilCheckClosure(closure *ssa.Value, k callKind) {
+-	if Arch.LinkArch.Family == sys.Wasm || buildcfg.GOOS == "aix" && k != callGo {
++	if Arch.LinkArch.Family == sys.Wasm || (buildcfg.GOOS == "aix" || buildcfg.GOOS == "nonos") && k != callGo {
+ 		// On AIX, the closure needs to be verified as fn can be nil, except if it's a call go. This needs to be handled by the runtime to have the "go of nil func value" error.
++		// On nonos, a call through a nil func value would fault, and NONOS
++		// delivers no signal to turn the fault into a panic.
+ 		// TODO(neelance): On other architectures this should be eliminated by the optimization steps
+ 		s.nilCheck(closure)
+ 	}
