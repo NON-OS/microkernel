@@ -45,7 +45,7 @@ pub fn run() -> ! {
         }
         let now = read_time();
         let payload = &in_buf[..received as usize];
-        let n = route(&mut clipboard, payload, &mut out_buf, now);
+        let n = route(&mut clipboard, sender_pid, payload, &mut out_buf, now);
         if n > 0 {
             let _ = mk_ipc_reply(sender_pid, out_buf.as_ptr(), n);
         }

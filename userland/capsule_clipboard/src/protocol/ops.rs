@@ -21,3 +21,5 @@ pub const OP_HISTORY_LIST: u16 = 0x0004;
 pub const OP_HISTORY_GET: u16 = 0x0005;
 pub const OP_CLEAR: u16 = 0x0006;
 pub const OP_SET_IDLE_TIMEOUT: u16 = 0x0007;
+pub const OP_GENERATION: u16 = 0x0008;
+pub const OP_CLEAR_IF: u16 = 0x0009;

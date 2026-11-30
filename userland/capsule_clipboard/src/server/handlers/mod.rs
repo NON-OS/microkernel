@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod clear;
+mod clear_if;
 mod copy;
+mod generation;
 mod health;
 mod history_get;
 mod history_list;
