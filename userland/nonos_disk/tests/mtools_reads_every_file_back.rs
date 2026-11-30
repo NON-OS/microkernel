@@ -65,6 +65,7 @@ fn mtools_reads_every_file_back() {
     assert_eq!(run("mtype", &img, &["::/EFI/nonos/bootloader.trailer"]), f.boot_trailer);
     assert_eq!(run("mtype", &img, &["::/EFI/nonos/boot_root.approval"]), f.boot_root);
     assert_eq!(run("mtype", &img, &["::/EFI/nonos/kernel.approval"]), f.kernel_approval);
+    assert_eq!(run("mtype", &img, &["::/EFI/nonos/floor.approval"]), f.floor_approval);
     assert_eq!(run("mtype", &img, &["::/startup.nsh"]), nonos_disk::STARTUP_NSH);
     /*
      * The listing shows the names as written, lowercase where the image

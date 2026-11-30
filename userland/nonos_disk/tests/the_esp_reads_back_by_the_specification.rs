@@ -46,6 +46,9 @@ fn expected(image: &NonosImage<'_>) -> BTreeMap<String, Vec<u8>> {
     if let Some(a) = image.kernel_approval {
         put("/EFI/nonos/kernel.approval", a);
     }
+    if let Some(a) = image.floor_approval {
+        put("/EFI/nonos/floor.approval", a);
+    }
     put("/startup.nsh", STARTUP_NSH);
     want
 }
@@ -86,6 +89,14 @@ fn the_esp_without_the_kernel_approval_reads_back_by_the_specification() {
     let f = files::files();
     let mut image = files::image(&f);
     image.kernel_approval = None;
+    installed(MIN_DISK_SECTORS + 12_345, &image);
+}
+
+#[test]
+fn the_esp_without_the_floor_approvals_reads_back_by_the_specification() {
+    let f = files::files();
+    let mut image = files::image(&f);
+    image.floor_approval = None;
     installed(MIN_DISK_SECTORS + 12_345, &image);
 }
 

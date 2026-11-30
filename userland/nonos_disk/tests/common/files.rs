@@ -26,6 +26,7 @@ pub struct Files {
     pub boot_trailer: Vec<u8>,
     pub boot_root: Vec<u8>,
     pub kernel_approval: Vec<u8>,
+    pub floor_approval: Vec<u8>,
 }
 
 pub fn files() -> Files {
@@ -39,6 +40,7 @@ pub fn files() -> Files {
         boot_trailer: pattern(70_000 + 11, 3),
         boot_root: pattern(186, 4),
         kernel_approval: pattern(128, 5),
+        floor_approval: pattern(8 + 3 * 100, 6),
     }
 }
 
@@ -50,5 +52,6 @@ pub fn image(f: &Files) -> NonosImage<'_> {
         boot_trailer: &f.boot_trailer,
         boot_root: &f.boot_root,
         kernel_approval: Some(&f.kernel_approval),
+        floor_approval: Some(&f.floor_approval),
     }
 }
