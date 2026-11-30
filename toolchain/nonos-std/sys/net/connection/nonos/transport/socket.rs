@@ -73,7 +73,7 @@ static OWED: Mutex<Vec<Owed>> = Mutex::new(Vec::new());
 /// number on its next turn and the service hands the same bytes back.
 ///
 /// net.sockets answers a read with nothing to give at once, with
-/// E_NO_TRANSPORT (6) or E_RX_EMPTY (17), not by waiting. So a read waits
+/// E_NO_TRANSPORT (6) or E_RX_EMPTY (18), not by waiting. So a read waits
 /// here: until data comes, its deadline lapses (TimedOut), or, for a stream,
 /// OP_POLL says the peer has finished (end of stream, Ok(0)). A reset reads
 /// as nothing yet until net.sockets reports one; a datagram socket has no
@@ -109,7 +109,7 @@ pub(crate) fn recv_numbered(handle: u32, buf: &mut [u8], timeout_ms: u64, stream
 
 // The statuses a read with nothing to give yet is answered with.
 const E_NO_TRANSPORT: u16 = 6;
-const E_RX_EMPTY: u16 = 17;
+const E_RX_EMPTY: u16 = 18;
 // OP_POLL's bit for a peer that has finished, nothing left to read.
 const POLL_FINISHED: u8 = 0x04;
 

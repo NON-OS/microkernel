@@ -32,9 +32,12 @@ pub(crate) const OP_CONNECT: u16 = 6;
 pub(crate) const OP_SEND: u16 = 7;
 pub(crate) const OP_RECV: u16 = 8;
 pub(crate) const OP_CLOSE: u16 = 9;
+// Non-consuming readiness poll for a stream socket (ops 10-12 are
+// getsockopt/setsockopt/connect_host, which this PAL does not use).
+pub(crate) const OP_POLL: u16 = 13;
 
 // The kernel's synchronous IPC call returns this when its deadline lapses.
 pub(crate) const ERRNO_TIMEDOUT: i64 = -110;
 // net.sockets' answer to a stream read on an open connection with nothing
 // queued yet. The end of the stream is a read answered with no bytes.
-pub(crate) const E_RX_EMPTY: u16 = 17;
+pub(crate) const E_RX_EMPTY: u16 = 18;

@@ -91,10 +91,10 @@ impl TcpListener {
         let rx = loop {
             match sk_status(OP_ACCEPT, &handle.to_le_bytes(), 8, 0)? {
                 Ok(rx) => break rx,
-                Err(6 | 17) if self.nonblocking.load(Relaxed) => {
+                Err(6 | 18) if self.nonblocking.load(Relaxed) => {
                     return Err(io::Error::from(io::ErrorKind::WouldBlock));
                 }
-                Err(6 | 17) => {
+                Err(6 | 18) => {
                     crate::thread::sleep(crate::time::Duration::from_millis(nap));
                     nap = (nap * 2).min(10);
                 }
