@@ -14,14 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::cell::UnsafeCell;
-use core::sync::atomic::AtomicU32;
+use core::sync::atomic::{AtomicU32, AtomicU64};
 
 use super::state::SeqLock;
 
-impl<T> SeqLock<T> {
+impl<const N: usize> SeqLock<N> {
     /// Create a seqlock holding `value`, with the sequence at zero (stable).
-    pub const fn new(value: T) -> Self {
-        Self { seq: AtomicU32::new(0), data: UnsafeCell::new(value) }
+    pub const fn new(value: [u64; N]) -> Self {
+        let mut words = [const { AtomicU64::new(0) }; N];
+        let mut i = 0;
+        while i < N {
+            words[i] = AtomicU64::new(value[i]);
+            i += 1;
+        }
+        Self { seq: AtomicU32::new(0), words }
     }
 }

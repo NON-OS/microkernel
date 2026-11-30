@@ -21,3 +21,20 @@
 #[allow(dead_code, clippy::manual_is_multiple_of)]
 #[path = "../../../../src/sys/sync/seqlock/pure.rs"]
 pub mod pure;
+
+// The lock itself, as the kernel ships it, for the race proofs below.
+#[allow(dead_code)]
+#[path = "../../../../src/sys/sync/seqlock/new.rs"]
+mod new;
+#[path = "../../../../src/sys/sync/seqlock/read.rs"]
+mod read;
+#[path = "../../../../src/sys/sync/seqlock/state.rs"]
+mod state;
+#[path = "../../../../src/sys/sync/seqlock/write.rs"]
+mod write;
+
+pub use state::SeqLock;
+
+#[cfg(test)]
+#[path = "../race_tests.rs"]
+mod race_tests;

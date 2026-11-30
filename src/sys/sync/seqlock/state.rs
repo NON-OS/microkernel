@@ -14,19 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::cell::UnsafeCell;
-use core::sync::atomic::AtomicU32;
+use core::sync::atomic::{AtomicU32, AtomicU64};
 
-// A sequence lock for read-mostly data. Readers never block and retry on a
-// concurrent write, so reads are wait-free in the common case and always
-// consistent. Writers must be serialised by the caller (the usual pattern is
-// one writer, or a spinlock guarding writes); the sequence goes odd while a
-// write is in flight so any reader that observes it retries.
-pub struct SeqLock<T> {
+/// A sequence lock over `N` words of read-mostly data. Readers never block
+/// and retry while a write is in flight; writers take the lock from one
+/// another through the sequence itself, so any number may call `write`.
+///
+/// The data is atomic words, read and written with relaxed atomics under the
+/// sequence's ordering, so a reader racing a writer reads stale or new words
+/// and never performs a data race; `read_valid` then throws such a copy away.
+/// The lock held a plain `T` before, copied and stored non-atomically, which
+/// is a data race in Rust's memory model (NKA-2026-038).
+pub struct SeqLock<const N: usize> {
     pub(super) seq: AtomicU32,
-    pub(super) data: UnsafeCell<T>,
+    pub(super) words: [AtomicU64; N],
 }
-
-// Safe to share: the sequence discipline guarantees a reader never observes a
-// half-written value, and `T: Send` is required to move it across threads.
-unsafe impl<T: Send> Sync for SeqLock<T> {}
