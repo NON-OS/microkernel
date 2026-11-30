@@ -1,0 +1,25 @@
+[package]
+name = "nonos_std_tests"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "The upstream std integration tests, as one libtest capsule for NONOS"
+autotests = false
+
+# Built with rustc --test (CAPSULE_TEST_HARNESS), so this binary's main is
+# libtest's and the #[test] functions are the program.
+[[bin]]
+name = "std_tests"
+path = "src/main.rs"
+
+# The tests' own dev-dependencies, as ordinary ones: a binary target sees no
+# dev-dependencies.
+[dependencies]
+rand = { version = "0.9.0", default-features = false, features = ["alloc"] }
+rand_xorshift = "0.4.0"
+
+[profile.release]
+panic = "unwind"
+debug = false
+strip = true
