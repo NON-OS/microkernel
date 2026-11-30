@@ -14,8 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
-//! The relay side of ntor (tor-spec 5.1.4, the fork's onion_ntor.c), and
+//! The relay side of ntor (tor-spec 5.1.4, Tor's onion_ntor.c), and
 //! the hop keys a relay runs, the client's keys mirrored.
 
 use hmac::{Hmac, Mac};

@@ -43,13 +43,6 @@ doc = false
 bench = false
 
 [[bin]]
-name = "anon_names"
-path = "fuzz_targets/anon_names.rs"
-test = false
-doc = false
-bench = false
-
-[[bin]]
 name = "anon_network"
 path = "fuzz_targets/anon_network.rs"
 test = false

@@ -21,7 +21,7 @@ use std::vec::Vec;
 
 use crate::circuit::Hop;
 use crate::directory::microdesc::{policy::exits_web, summary::summary};
-use crate::manager::{link_tick, open_stream, Bootstrap, Manager, SendError};
+use crate::manager::{link_tick, Bootstrap, Manager};
 use crate::path::Ports;
 
 pub const T0: u64 = super::world::VALID_AFTER + 120;
@@ -51,22 +51,4 @@ pub fn net(lines: &[&[u8]]) -> Net {
     state.valid_until = T0 + 3 * 3600;
     link_tick(&mut state, T0);
     Net { state, now: T0, far: Vec::new() }
-}
-
-impl Net {
-    /// Open a stream to `port` as caller 7, an install or not, or the refusal.
-    pub fn open(&mut self, port: u16, install: bool) -> Result<u16, &'static str> {
-        self.open_for(port, install, 7)
-    }
-
-    /// As `open`, for the SOCKS caller `caller`.
-    pub fn open_for(&mut self, port: u16, install: bool, caller: u32) -> Result<u16, &'static str> {
-        open_stream(&mut self.state, b"node.example", port, self.now, 7, install, caller).map_err(
-            |e| match e {
-                SendError::NoCircuit => "no circuit",
-                SendError::NoExit => "no exit",
-                _ => "other",
-            },
-        )
-    }
 }

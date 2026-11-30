@@ -43,9 +43,9 @@ fn the_stream_waits_and_the_next_circuit_is_drawn_for_its_port() {
 }
 
 #[test]
-fn with_three_held_an_idle_one_makes_room_and_a_busy_one_never_does() {
+fn with_the_table_full_an_idle_one_makes_room_and_a_busy_one_never_does() {
     let mut n = net(&LINES);
-    let held = [n.circuit(0), n.circuit(3), n.circuit(4)];
+    let held = n.fill();
     let web = n.open(443, false).unwrap();
     let busy = n.stream(web).0;
     let id = n.open(18081, false).unwrap();

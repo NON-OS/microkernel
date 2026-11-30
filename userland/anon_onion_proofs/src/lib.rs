@@ -14,13 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! net.anon's onion service client, end to end on the host.
 //!
 //! The capsule's own modules are compiled here by path, unchanged. Only the
 //! link to the guard is replaced (`link.rs`, a pair of queues) and nonos_libc
 //! (`shim/`). The tests drive the capsule's ticks and play every relay and
-//! the onion service themselves, from the fork's rules and with crypto
+//! the onion service themselves, from Tor's rules and with crypto
 //! crates of their own, so the client is checked against an implementation
 //! that is not itself.
 

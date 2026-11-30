@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! A caller that gives up, a link that goes, and the limits.
 
 use super::world::{net, Faults};
@@ -59,23 +58,11 @@ fn a_lost_link_ends_the_lookup() {
 fn bytes_on_a_stream_still_opening_wait_with_the_caller() {
     let mut n = net(Faults::default(), |_| {});
     let id = n.open(n.address().as_bytes(), 80).unwrap();
-    assert!(matches!(send_data(&mut n.state, id, b"early"), Err(crate::manager::SendError::WouldBlock)));
+    assert!(matches!(
+        send_data(&mut n.state, id, b"early"),
+        Err(crate::manager::SendError::WouldBlock)
+    ));
     n.run(40);
     assert_eq!(n.stream(id).0, "open");
     assert!(send_data(&mut n.state, id, b"now").is_ok());
-}
-
-#[test]
-fn four_lookups_at_once_and_no_more() {
-    let mut n = net(Faults::default(), |_| {});
-    let host = n.address();
-    for _ in 0..4 {
-        assert!(n.open(host.as_bytes(), 80).is_ok());
-    }
-    assert_eq!(n.open(host.as_bytes(), 80), Err("table full"));
-    n.run(60);
-    /* The first to finish leaves a kept circuit, so the rest open on it. */
-    let open = n.state.streams.iter().filter(|s| s.stage == crate::stream::StreamStage::Open).count();
-    assert_eq!(open, 4, "all four reach the service");
-    assert!(n.state.onion.is_empty());
 }

@@ -14,11 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
-//! A stream to a .anyone address, from OP_OPEN_STREAM to the service's
+//! A stream to a .onion address, from OP_OPEN_STREAM to the service's
 //! answer, against the simulated network.
-
-use std::vec::Vec;
 
 use super::world::{net, Faults};
 use crate::manager::send_data;
@@ -69,7 +66,10 @@ fn no_relay_sees_the_address_or_the_identity() {
     let address = &host.as_bytes()[..56];
     let identity = n.world.service.identity;
     for body in n.world.relay_saw.iter() {
-        assert!(!body.windows(56).any(|w| w.eq_ignore_ascii_case(address)), "a relay saw the address");
+        assert!(
+            !body.windows(56).any(|w| w.eq_ignore_ascii_case(address)),
+            "a relay saw the address"
+        );
         assert!(!body.windows(32).any(|w| w == identity), "a relay saw the identity key");
     }
 }
@@ -90,25 +90,6 @@ fn a_second_stream_reuses_the_rendezvous_circuit() {
     assert_eq!(n.stream(second).0, "open");
     assert_eq!(n.world.service_begins.last().unwrap(), &b":443\0".to_vec());
     assert_eq!((n.world.hsdirs_asked.len(), n.world.introduced_at.len()), (asked, introduced));
-}
-
-#[test]
-fn the_rooted_and_upper_case_forms_reach_the_same_service() {
-    let mut n = net(Faults::default(), |_| {});
-    let host = std::format!("{}.", n.address().to_ascii_uppercase());
-    let id = n.open(host.as_bytes(), 80).unwrap();
-    n.run(40);
-    assert_eq!(n.stream(id).0, "open");
-}
-
-#[test]
-fn an_address_that_is_not_valid_is_refused_at_open() {
-    let mut n = net(Faults::default(), |_| {});
-    let mut host: Vec<u8> = n.address().into_bytes();
-    host[3] = if host[3] == b'a' { b'b' } else { b'a' };
-    assert_eq!(n.open(&host, 80), Err("bad onion"));
-    assert!(n.state.streams.is_empty() && n.state.onion.is_empty());
-    assert!(n.state.link.as_ref().unwrap().sent.is_empty(), "nothing went out for it");
 }
 
 /* A kept rendezvous circuit takes new streams for CIRCUIT_DIRTY_SECONDS

@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The onion service: its keys, its descriptor, and how it answers an
 //! INTRODUCE2 with a RENDEZVOUS1 (hs_cell.c and hs_ntor.c, service side).
 
@@ -99,16 +98,20 @@ impl Service {
         let intro = (0..points as u32)
             .map(|i| {
                 let (enc, enc_public) = keys::x25519("service-intro-enc", i);
-                IntroKeys { auth: SigningKey::from_bytes(&keys::bytes32("service-intro-auth", i)), enc, enc_public }
+                IntroKeys {
+                    auth: SigningKey::from_bytes(&keys::bytes32("service-intro-auth", i)),
+                    enc,
+                    enc_public,
+                }
             })
             .collect();
         Self { seed, identity, blinded, subcredential: sub.finalize().into(), intro }
     }
 
-    /// The address, base32 by hand, with the fork's checksum prefix.
+    /// The address, base32 by hand, with Tor's checksum prefix.
     pub fn address(&self) -> String {
         let mut c = Sha3_256::new();
-        Digest::update(&mut c, b".anyone checksum");
+        Digest::update(&mut c, b".onion checksum");
         Digest::update(&mut c, self.identity);
         Digest::update(&mut c, [3u8]);
         let digest = c.finalize();
@@ -126,7 +129,7 @@ impl Service {
                 out.push(alphabet[((acc >> bits) & 31) as usize] as char);
             }
         }
-        out + ".anyone"
+        out + ".onion"
     }
 
     /// The descriptor, listing intro point `i` at the relay whose link
@@ -149,7 +152,11 @@ impl Service {
     pub fn introduce(&self, i: usize, body: &[u8]) -> Result<Request, &'static str> {
         let keys = &self.intro[i];
         let auth_public = keys.auth.verifying_key().to_bytes();
-        if body.len() < 56 + 32 + 32 || body[..20] != [0u8; 20] || body[20] != 2 || body[21..23] != [0, 32] {
+        if body.len() < 56 + 32 + 32
+            || body[..20] != [0u8; 20]
+            || body[20] != 2
+            || body[21..23] != [0, 32]
+        {
             return Err("INTRODUCE1 header");
         }
         if body[23..55] != auth_public || body[55] != 0 {
@@ -159,7 +166,16 @@ impl Service {
         let ciphertext = &body[88..body.len() - 32];
         let dh = keys.enc.diffie_hellman(&PublicKey::from(client)).to_bytes();
         let mut kdf = Shake256::default();
-        for part in [&dh[..], &auth_public, &client, &keys.enc_public, PROTOID, &t(":hs_key_extract"), &t(":hs_key_expand"), &self.subcredential] {
+        for part in [
+            &dh[..],
+            &auth_public,
+            &client,
+            &keys.enc_public,
+            PROTOID,
+            &t(":hs_key_extract"),
+            &t(":hs_key_expand"),
+            &self.subcredential,
+        ] {
             kdf.update(part);
         }
         let mut k = [0u8; 64];
@@ -209,35 +225,7 @@ impl Service {
             pow,
         })
     }
-
-    /// RENDEZVOUS1's handshake for `request` through intro point `i`, with
-    /// the service's ephemeral `y`, and the 128 hop key bytes. `tamper`
-    /// spoils the MAC.
-    pub fn rendezvous(&self, i: usize, request: &Request, y: &StaticSecret, tamper: bool) -> ([u8; 64], [u8; 128]) {
-        let keys = &self.intro[i];
-        let auth = keys.auth.verifying_key().to_bytes();
-        let big_y = PublicKey::from(y).to_bytes();
-        let x = PublicKey::from(request.client);
-        let xy = y.diffie_hellman(&x).to_bytes();
-        let xb = keys.enc.diffie_hellman(&x).to_bytes();
-        let mut secret = Vec::new();
-        for part in [&xy[..], &xb, &auth, &keys.enc_public, &request.client, &big_y, PROTOID] {
-            secret.extend_from_slice(part);
-        }
-        let seed = mac(&secret, &[&t(":hs_key_extract")]);
-        let verify = mac(&secret, &[&t(":hs_verify")]);
-        let mut auth_mac = mac(&[&verify[..], &auth, &keys.enc_public, &big_y, &request.client, PROTOID, b"Server"].concat(), &[&t(":hs_mac")]);
-        if tamper {
-            auth_mac[0] ^= 1;
-        }
-        let mut kdf = Shake256::default();
-        kdf.update(&seed);
-        kdf.update(&t(":hs_key_expand"));
-        let mut hop = [0u8; 128];
-        kdf.finalize_xof().read(&mut hop);
-        let mut handshake = [0u8; 64];
-        handshake[..32].copy_from_slice(&big_y);
-        handshake[32..].copy_from_slice(&auth_mac);
-        (handshake, hop)
-    }
 }
+
+#[path = "service_rendezvous.rs"]
+mod service_rendezvous;
