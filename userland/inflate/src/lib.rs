@@ -53,4 +53,4 @@ pub use members::{members, members_within, Member};
 pub use members_checked::{members_checked, Refused};
 pub use tables::MAX_OUT;
 pub use types::{End, Inflated};
-pub use zlib::{zlib, zlib_partial};
+pub use zlib::{zlib, zlib_partial, zlib_within};

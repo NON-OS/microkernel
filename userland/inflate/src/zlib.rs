@@ -28,6 +28,12 @@ pub fn zlib(data: &[u8]) -> Option<Vec<u8>> {
     zlib_partial(data, MAX_OUT).complete()
 }
 
+/// The whole stream's output, under the caller's bound on it in place of
+/// `MAX_OUT`; `None` when the output would pass it.
+pub fn zlib_within(data: &[u8], limit: usize) -> Option<Vec<u8>> {
+    zlib_partial(data, limit).complete()
+}
+
 /// Decodes as much as it can, stopping at `cap` output bytes. A preset
 /// dictionary (FDICT) or a window over 32 KiB is not a stream this decodes.
 pub fn zlib_partial(data: &[u8], cap: usize) -> Inflated {

@@ -16,7 +16,7 @@
 
 //! The facts this transport checked itself, for the board's report.
 
-use nonos_route_proof::{tor_report, RouteReport, TorBootstrap, TorFacts};
+use nonos_route_proof::{anyone_report, AnyoneBootstrap, AnyoneFacts, RouteReport};
 
 use crate::circuit::CircuitStage;
 use crate::directory::authority::REQUIRED_SIGNATURES;
@@ -31,14 +31,14 @@ use crate::manager::{Bootstrap, Manager};
 pub fn build(state: &Manager, now: u64) -> RouteReport {
     let open = || state.circuits.iter().filter(|c| c.stage == CircuitStage::Open);
     let newest = open().max_by_key(|c| c.id);
-    tor_report(&TorFacts {
+    anyone_report(&AnyoneFacts {
         bootstrap: match state.bootstrap {
             // A refresh serves from the consensus in hand (refresh_rule.rs).
-            _ if state.refreshing => TorBootstrap::Ready,
-            Bootstrap::Cold => TorBootstrap::Cold,
-            Bootstrap::Anchored => TorBootstrap::Anchored,
-            Bootstrap::Joining => TorBootstrap::Joining,
-            Bootstrap::Ready => TorBootstrap::Ready,
+            _ if state.refreshing => AnyoneBootstrap::Ready,
+            Bootstrap::Cold => AnyoneBootstrap::Cold,
+            Bootstrap::Anchored => AnyoneBootstrap::Anchored,
+            Bootstrap::Joining => AnyoneBootstrap::Joining,
+            Bootstrap::Ready => AnyoneBootstrap::Ready,
         },
         usable: state.usable_at(now),
         signatures_verified: state.consensus_signatures,
