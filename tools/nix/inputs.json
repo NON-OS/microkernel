@@ -91,6 +91,7 @@
    "nonos-attest-path",
    "nonos-boot-measure",
    "nonos-bootloader",
+   "nonos-data/trust/policy/device_policy_p256.pub",
    "third_party/pqclean/common",
    "third_party/pqclean/crypto_sign/ml-dsa-65/clean"
   ],

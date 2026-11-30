@@ -1,7 +1,7 @@
 use std::env;
 use std::fs;
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
@@ -17,6 +17,7 @@ fn main() {
 
     generate_keys();
     generate_kernel_attest_root();
+    stage_device_policy_key();
     configure_uefi();
     configure_optimization();
     configure_crypto();
@@ -255,6 +256,28 @@ fn generate_kernel_attest_root() {
     let body = root.iter().map(u8::to_string).collect::<Vec<_>>().join(", ");
     fs::write(&dest, format!("pub static KERNEL_ATTEST_ROOT: [u8; 32] = [{body}];\n"))
         .expect("write kernel_attest_root.rs");
+}
+
+// The release's P-256 policy key, 64 bytes (x || y), staged into this crate's
+// own OUT_DIR for policy_key.rs's include_bytes!. Mirrors the kernel crate's
+// build_trust_stage::stage_device_policy_key (repo-root build.rs) exactly,
+// since this crate lives one directory below the trust set, not alongside it.
+fn stage_device_policy_key() {
+    let out_dir = env::var("OUT_DIR").expect("OUT_DIR not set");
+    println!("cargo:rerun-if-env-changed=NONOS_DEVICE_POLICY_PUBKEY");
+    let named = env::var_os("NONOS_DEVICE_POLICY_PUBKEY").map(PathBuf::from);
+    let src = named.clone().unwrap_or_else(|| {
+        PathBuf::from("../nonos-data/trust/policy/device_policy_p256.pub")
+    });
+    println!("cargo:rerun-if-changed={}", src.display());
+    let dst = Path::new(&out_dir).join("device_policy_p256.pub");
+    let bytes = match fs::read(&src) {
+        Ok(b) if b.len() == 64 => b,
+        Ok(b) => panic!("{} must be 64 bytes (x || y), got {}", src.display(), b.len()),
+        Err(_) if named.is_some() => panic!("{} cannot be read", src.display()),
+        Err(_) => vec![0u8; 64],
+    };
+    fs::write(&dst, bytes).expect("stage device policy key");
 }
 
 fn compute_ed25519_pubkey(scalar: &[u8; 32]) -> [u8; 32] {
