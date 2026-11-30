@@ -8,6 +8,12 @@
 # the virtual hop key expansion (hs_ntor_circuit_key_expansion) and one
 # INTRODUCE1 cell built as hs_cell.c builds it, with and without a proof of
 # work extension. Prints name value lines.
+#
+# Source: src/test/hs_ntor_ref.py, sha256
+# 8cf9efad2e597be3e744947d2462a9e0ab79e4a8ab4841fc297bad983695025b, the same
+# in the fork and in tor-0.4.9.17.tar.gz (dist.torproject.org), sha256
+# ff372c41ee7013557fe5b7acd96c909950b27a7959c59fcb87c02591682fabe2, matching its
+# published .sha256sum; its GPG signature was not checked.
 
 import hashlib, struct
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey

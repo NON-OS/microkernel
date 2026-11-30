@@ -48,26 +48,23 @@ pub mod stream;
 
 pub use directory::base64_encode;
 
+mod rules;
+pub use rules::{availability_rule, body_room, body_step, cert_rule, refresh_rule};
+
 #[path = "../../capsule_net_anon/src/manager/batch.rs"]
 pub mod batch;
-#[path = "../../capsule_net_anon/src/manager/refresh_rule.rs"]
-pub mod refresh_rule;
-#[path = "../../capsule_net_anon/src/manager/cert_rule.rs"]
-pub mod cert_rule;
-#[path = "../../capsule_net_anon/src/manager/body_step.rs"]
-pub mod body_step;
+#[path = "../../capsule_net_anon/src/crypto/keccak/mod.rs"]
+pub mod keccak;
 #[path = "shim/manager.rs"]
 pub mod manager;
+#[path = "shim/onion.rs"]
+pub mod onion;
 #[path = "shim/path.rs"]
 pub mod path;
 /// The capsule's own SHA-256, included so the proofs run the real source rather
 /// than a copy that could drift from it.
 #[path = "../../capsule_net_anon/src/crypto/sha256/mod.rs"]
 pub mod sha256;
-#[path = "../../capsule_net_anon/src/crypto/keccak/mod.rs"]
-pub mod keccak;
-#[path = "shim/onion.rs"]
-pub mod onion;
 
 #[path = "shim/link.rs"]
 pub mod link;

@@ -21,4 +21,4 @@
 #[path = "../../../capsule_net_anon/src/manager/relays.rs"]
 pub mod relays;
 
-pub use relays::join;
+pub use relays::{carry_over, join};

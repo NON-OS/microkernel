@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Path families, the rest.
 
-use crate::path::{candidates, Flags, Position, Relay, Taken, Weights};
+use crate::path::{candidates, Family, Flags, Position, Relay, Taken, Weights};
 use alloc::vec::Vec;
 
 fn relay(address: [u8; 4], id: u8) -> Relay {
@@ -37,11 +37,12 @@ fn relay(address: [u8; 4], id: u8) -> Relay {
         },
         weight: 1000,
         exits_web: true,
+        family: Family::NONE,
     }
 }
 
 fn taken(relay: &Relay) -> Taken {
-    Taken { identity: relay.rsa_identity, address: relay.address }
+    Taken { identity: relay.rsa_identity, address: relay.address, family: Family::NONE }
 }
 
 fn flat() -> Weights {

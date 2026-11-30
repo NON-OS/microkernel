@@ -16,6 +16,7 @@
 //! Batch, continued.
 
 use crate::batch::{batch_at, batch_count};
+use crate::directory::authority::AUTHORITIES;
 use crate::directory::consensus::Entry;
 use alloc::vec::Vec;
 
@@ -37,7 +38,11 @@ fn consecutive_batches_go_to_different_authorities() {
     let first = batch_at(&all, 0, 0).expect("batch zero");
     let second = batch_at(&all, 0, 1).expect("batch one");
     assert_ne!(first.0, second.0, "two batches in a row do not hit one authority");
-    assert_eq!(first.1, 9230, "the DirPort the fork publishes");
+    // Each batch goes to the DirPort that authority serves on: Tor's differ.
+    for (address, port, _) in [&first, &second] {
+        let a = AUTHORITIES.iter().find(|a| a.address == *address).expect("an authority");
+        assert_eq!(*port, a.dir_port);
+    }
 }
 #[test]
 fn nothing_to_ask_for_is_no_requests() {

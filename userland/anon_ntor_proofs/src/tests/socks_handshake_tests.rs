@@ -1,8 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 /* Greeting and CONNECT: what the front answers before any byte is relayed. */
 
-use alloc::vec::Vec;
-
 use super::socks::frame::{ask, is_socks, Ask};
 use super::socks::front::Front;
 use super::socks::tunnel::Far;
@@ -45,21 +43,6 @@ fn an_install_greeting_marks_its_own_open() {
 }
 
 #[test]
-fn a_caller_offering_no_open_method_is_refused_and_closed() {
-    let (mut front, mut t) = (Front::default(), fake());
-    assert_eq!(front.serve(&mut t, PID, &bytes(&[5, 1, 2])), [1, 5, 0xFF]);
-}
-
-#[test]
-fn an_ipv6_destination_is_refused_by_address_type() {
-    let (mut front, mut t) = (Front::default(), fake());
-    front.serve(&mut t, PID, &bytes(&HELLO));
-    let req: Vec<u8> = [&[5u8, 1, 0, 4][..], &[0; 16], &443u16.to_be_bytes()].concat();
-    assert_eq!(front.serve(&mut t, PID, &bytes(&req)), [1, 5, 8, 0, 1, 0, 0, 0, 0, 0, 0]);
-    assert!(t.opened.is_empty());
-}
-
-#[test]
 fn an_ipv4_destination_reaches_the_exit_as_text() {
     let (mut front, mut t) = (Front::default(), fake());
     front.serve(&mut t, PID, &bytes(&HELLO));
@@ -67,9 +50,6 @@ fn an_ipv4_destination_reaches_the_exit_as_text() {
     assert_eq!(t.opened, [(b"93.184.215.14".to_vec(), 80)]);
 }
 
-#[test]
-fn a_network_not_ready_is_answered_as_unreachable() {
-    let (mut front, mut t) = (Front::default(), fake());
-    t.refuse = Some(3);
-    assert_eq!(handshake(&mut front, &mut t), [1, 5, 3, 0, 1, 0, 0, 0, 0, 0, 0]);
-}
+/* The methods a greeting may offer, and username and password as a tag. */
+#[path = "socks_auth_tests.rs"]
+mod socks_auth_tests;

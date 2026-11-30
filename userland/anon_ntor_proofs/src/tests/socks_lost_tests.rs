@@ -1,18 +1,13 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-/* A conversation net.anon no longer holds is said to be lost, and a status
- * ask says how far the network has got. Before, a restarted net.anon read a
- * caller's stream bytes as a SOCKS greeting and closed, which the browser
- * could only report as the exit hanging up; and a cold one refused every
- * CONNECT with no word of how far its bootstrap was. */
+/* A conversation net.anon no longer holds is said to be lost. Before, a
+ * restarted net.anon read a caller's stream bytes as a SOCKS greeting and
+ * closed, which the browser could only report as the exit hanging up. */
 
 use super::socks::front::Front;
-use super::socks::tunnel::{Far, Progress};
 use super::socks_fake::fake;
-use super::socks_frames::{handshake, numbered, PID};
+use super::socks_frames::{numbered, PID};
 
 const LOST: u8 = 2;
-const STATUS: u8 = 3;
-const STATUS_ASK: u8 = 6;
 
 fn on(stream: u32, seq: u32, body: &[u8]) -> Vec<u8> {
     [&[4u8][..], &stream.to_le_bytes(), &seq.to_le_bytes(), body].concat()
@@ -42,28 +37,4 @@ fn an_ended_conversation_gives_back_its_close_not_lost() {
     let refused = front.serve(&mut t, PID, &on(2, 2, &connect));
     assert_eq!(refused[..3], [1, 5, 3]);
     assert_eq!(front.serve(&mut t, PID, &on(2, 2, &connect)), refused, "the kept answer");
-}
-
-#[test]
-fn a_status_ask_says_how_far_and_touches_no_conversation() {
-    let (mut front, mut t) = (Front::default(), fake());
-    t.far = Far::Open;
-    handshake(&mut front, &mut t);
-    t.progress = Progress::of(1, false, false, false, 0);
-    assert_eq!(front.serve(&mut t, PID, &[STATUS_ASK]), [STATUS, 1, 0, 2, 5]);
-    assert!(t.closed.is_empty(), "the open stream is left alone");
-}
-
-#[test]
-fn each_bootstrap_stage_is_its_own_step() {
-    assert_eq!(Progress::of(0, false, false, false, 0).step, 1);
-    assert_eq!(Progress::of(1, false, false, false, 0).step, 2);
-    assert_eq!(Progress::of(2, false, false, false, 0).step, 3);
-    assert_eq!(Progress::of(3, false, false, false, 0).step, 4, "no link to a guard yet");
-    let building = Progress::of(3, false, true, true, 0);
-    assert_eq!((building.step, building.ready), (5, false), "linked, no circuit yet");
-    let ready = Progress::of(3, false, true, true, 1);
-    assert_eq!((ready.step, ready.ready), (5, true));
-    let refreshing = Progress::of(1, true, true, true, 2);
-    assert!(refreshing.ready, "a consensus being refreshed still serves");
 }

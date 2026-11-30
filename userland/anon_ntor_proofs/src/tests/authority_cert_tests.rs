@@ -18,8 +18,8 @@
 use crate::directory::verify::parse;
 
 /*
- * Served by 49.13.145.234 for v3 identity 88F29CB5FE86A688E31990A3B20BD562D0C089E1
- * on 2026-09-19. A real document rather than a written one, because what is being
+ * Served by gabelmoo (131.188.40.189:80) for v3 identity ED03BB616EB2F60BEC80151114BB25CEF515B226
+ * on 2026-11-27. A real document rather than a written one, because what is being
  * checked is that the fields are where an authority actually puts them.
  */
 const CERT: &[u8] = include_bytes!("../../vectors/authority-cert.txt");
@@ -34,12 +34,12 @@ fn a_live_certificate_carries_both_keys_and_its_certification() {
     assert!(to > from && to <= CERT.len(), "the certified span lies inside the document");
 }
 /*
- * `dir-key-expires 2027-06-27 15:46:28` on this certificate. The epoch was
+ * `dir-key-expires 2027-01-09 23:22:35` on this certificate. The epoch was
  * computed outside this crate, so a calendar mistake in the capsule's own date
  * arithmetic shows up here rather than agreeing with itself.
  */
 #[test]
 fn the_expiry_reads_as_the_epoch_the_calendar_gives() {
     let cert = parse(CERT).expect("parses");
-    assert_eq!(cert.expires, 1_814_111_188, "2027-06-27 15:46:28 UTC");
+    assert_eq!(cert.expires, 1_799_536_955, "2027-01-09 23:22:35 UTC");
 }

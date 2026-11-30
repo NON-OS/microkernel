@@ -51,22 +51,15 @@ pub use lines::{arg, args, lines};
 pub use number::{decimal, ipv4, port};
 
 /*
- * The certificate parser, with the span helper it reaches for as `super::span`.
- * Both sit here rather than under a nested module so that reference resolves the
- * way it does in the capsule. Anchoring itself wants an RSA verify that lives
- * behind an IPC call to the crypto capsule, so it has no host equivalent and is
- * not pulled in.
+ * The verify module as the capsule has it: the certificate parser, the anchor
+ * to a pinned identity, and the quorum over a consensus. Its RSA verify is an
+ * IPC call to the crypto capsule there; here it is that capsule's own scheme
+ * code (directory/verify.rs).
  */
+#[path = "directory/verify.rs"]
+pub mod verify;
 
-#[path = "../../../capsule_net_anon/src/directory/verify/span.rs"]
-pub mod span;
-
-#[path = "../../../capsule_net_anon/src/directory/verify/cert.rs"]
-pub mod cert;
-
-pub mod verify {
-    pub use super::cert::parse;
-}
+pub use verify::{cert, span};
 
 #[path = "../../../capsule_net_anon/src/directory/authority/mod.rs"]
 pub mod authority;

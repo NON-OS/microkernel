@@ -11,6 +11,8 @@ pub struct Fake {
     pub opened: Vec<(Vec<u8>, u16)>,
     /// Whether the last open came marked as an install's.
     pub install: Option<bool>,
+    /// The tag the last open was given.
+    pub tag: Vec<u8>,
     pub far: Far,
     pub blocked: bool,
     pub sent: Vec<u8>,
@@ -24,6 +26,7 @@ pub fn fake() -> Fake {
         refuse: None,
         opened: Vec::new(),
         install: None,
+        tag: Vec::new(),
         far: Far::Opening,
         blocked: false,
         sent: Vec::new(),
@@ -34,8 +37,9 @@ pub fn fake() -> Fake {
 }
 
 impl Tunnel for Fake {
-    fn open(&mut self, host: &[u8], port: u16, install: bool) -> Result<u16, u8> {
+    fn open(&mut self, host: &[u8], port: u16, install: bool, tag: &[u8]) -> Result<u16, u8> {
         self.install = Some(install);
+        self.tag = tag.to_vec();
         self.refuse.map_or(Ok(7), Err).inspect(|_| self.opened.push((host.to_vec(), port)))
     }
     fn far(&self, _id: u16) -> Far {

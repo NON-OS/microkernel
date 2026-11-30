@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Writes onion_descriptor.txt: a v3 onion service descriptor built the way
-# the fork's hs_descriptor.c encodes one (cert layout, both encrypted layers,
+# Tor's hs_descriptor.c encodes one (cert layout, both encrypted layers,
 # NUL padding to a multiple of 10000, the prefixed signature), from fixed
 # throwaway test seeds that sign nothing real. The Rust decoder is held to
 # this file and to the values printed below.

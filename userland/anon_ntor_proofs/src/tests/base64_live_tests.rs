@@ -20,21 +20,21 @@ use crate::directory::decode;
 use crate::hex;
 
 /*
- * From the microdescriptor consensus served by authority 49.13.145.234:9230 on
- * 2026-09-18. An identity on an `r` line is 27 characters with no padding; an
+ * From the Tor microdescriptor consensus served by gabelmoo (131.188.40.189:80)
+ * for 2026-11-27 14:00, and a microdescriptor it names. An identity on an `r` line is 27 characters with no padding; an
  * ntor-onion-key is 43. Both unpadded forms have to work or every relay in the
  * consensus is unreadable.
  */
 #[test]
 fn a_live_identity_is_twenty_bytes_unpadded() {
-    let identity = decode(b"AAqxoECWZjs8pI8K+sp0l+t8IbE").expect("identity decodes");
+    let identity = decode(b"AAoQ1DAR6kkoo19hBAX5K0QztNw").expect("identity decodes");
     assert_eq!(identity.len(), 20);
-    assert_eq!(identity, hex("000ab1a04096663b3ca48f0afaca7497eb7c21b1"));
+    assert_eq!(identity, hex("000a10d43011ea4928a35f610405f92b4433b4dc"));
 }
 
 #[test]
 fn a_live_ntor_key_is_thirty_two_bytes_unpadded() {
-    let key = decode(b"4k42YwphMtr96Q1qlyhy6O9RB6h9xzkmtxEMqd3mU3I").expect("key decodes");
+    let key = decode(b"Bx/8tkB+oJW+dbpYJVCgh6CS+H39ut+1Jm9Qs2KSjDg").expect("key decodes");
     assert_eq!(key.len(), 32);
 }
 

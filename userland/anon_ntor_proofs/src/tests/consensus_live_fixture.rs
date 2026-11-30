@@ -26,14 +26,15 @@ use crate::path::Weights;
  * and whether a path can still be drawn once the weights and the network rule are
  * both applied.
  *
- * A whole consensus is 1.8 MB and does not belong in the tree, so the document is
+ * A whole consensus is 3.4 MB and does not belong in the tree, so the document is
  * read from a path in the environment and the test passes quietly when there is
- * none. Fetch one with:
+ * none. Fetch one from an authority, gabelmoo here, with:
  *
- *   curl -s -o cons.z \
- *     http://49.13.145.234:9230/tor/status-vote/current/consensus-microdesc.z
+ *   curl -s -o cons http://131.188.40.189/tor/status-vote/current/consensus-microdesc
  *
- * inflate it, and point ANON_LIVE_CONSENSUS at the result.
+ * and point ANON_LIVE_CONSENSUS at it. tor_authority_tests.rs verifies its
+ * signatures against the certificates in vectors/tor-authority-certs.txt, so
+ * fetch /tor/keys/all from the same authority in the same hour to replace both.
  */
 pub(super) fn live() -> Option<Vec<u8>> {
     let path = std::env::var("ANON_LIVE_CONSENSUS").ok()?;
