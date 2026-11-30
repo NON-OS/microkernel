@@ -49,6 +49,10 @@ pub const HEADER: usize = 8 + 8 + 2 + 1;
 pub const ENTRY: usize = 32 + 8;
 /// Bytes per sibling digest.
 pub const NODE: usize = 32;
+/// The deepest tree the header may name. A slot is a u64 and its direction at
+/// level k is `(slot >> k) & 1`, so a depth past 64 has levels no slot reaches,
+/// and the shift that reads them overflows (NKA-2026-046).
+pub const MAX_DEPTH: usize = u64::BITS as usize;
 
 /// What the proof binds for one capsule: what it is and what it may do.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -120,7 +124,12 @@ pub fn parse_header(blob: &[u8]) -> Option<Layout> {
     let epoch = u64::from_be_bytes(e);
     let count = u16::from_be_bytes([blob[16], blob[17]]) as usize;
     let depth = blob[18] as usize;
-    if count == 0 || depth == 0 {
+    if count == 0 || depth == 0 || depth > MAX_DEPTH {
+        return None;
+    }
+    // A tree of `depth` levels has 2^depth leaves; a slot past them has no
+    // path. `count` is at most 2^16 - 1, so only a shallow tree can fall short.
+    if depth < 16 && count > 1 << depth {
         return None;
     }
     let entries_at = HEADER;
