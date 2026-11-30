@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+"""Approve the rollback floor's writes on a development image, for QEMU.
+
+    make dev-floor-approve PCR4=<hex> [PROFILE=qemu]
+    tools/nonos-dev-floor-approve --pcr4 HEX [--profile qemu]
+    tools/nonos-dev-floor-approve --log boot.log [--profile qemu]
+
+A release ships \\EFI\\nonos\\floor.approval signed with the release key for
+PCR 4 as each platform family measures the loader (docs/security/
+rollback-floor-authorisation.md). A development image ships none, so its
+floor is held to the disk's shadow or is off. This signs one for the PCR 4
+a development boot logged ("floor PCR 4 <hex>"), with the development
+copy's scratch device policy key, and puts it on that image's ESP. The
+loader then logs "floor approvals: dev scratch key".
+
+It refuses unless:
+  - the image is the development twin nonos-dev-image built under
+    target/dev/tree, and the profile's configuration is no release;
+  - the key is the copy's scratch device policy key, the one its build
+    pinned into the loader and kernel, and not the checkout's own.
+"""
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TREE = ROOT / "target/dev/tree"
+sys.path.insert(0, str(ROOT / "tools"))
+from nonos_seal.media import ESP_FILES, ESP_MB  # noqa: E402
+
+PINNED = "nonos-data/trust/policy/device_policy_p256.pub"
+SCRATCH_KEY = TREE / ".keys/device_policy_p256.pem"
+LOGGED = re.compile(r"floor PCR 4 ([0-9a-f]{64})")
+
+
+def refuse(why):
+    sys.exit(f"nonos-dev-floor-approve: {why}; nothing signed")
+
+
+def evaluate(tree, attr):
+    """The flake's configuration of `attr`, as the seal reads it."""
+    out = subprocess.run(["nix", "eval", "--json", f".#{attr}.cfg"], cwd=tree, text=True,
+                         capture_output=True, check=True).stdout
+    return json.loads(out)
+
+
+def dev_image(profile, tree=TREE, cfg_of=evaluate):
+    """The development twin's image, refused unless nonos-dev-image built it
+    and the profile's configuration is no release."""
+    if not (tree / ".git").is_dir():
+        refuse("no development copy under target/dev/tree: run make dev-image first")
+    attr = "dev" if profile == "dev" else f"{profile}-dev"
+    cfg = cfg_of(tree, attr)
+    # The seal's own test of a development image: the development loader
+    # (release false) and path-only attestation.
+    if cfg.get("release", True) or "nonos-dev-attest" not in cfg.get("features", []):
+        refuse(f"profile {attr} is a release configuration")
+    image = tree / "target/release" / cfg["name"] / "nonos.img"
+    if not image.is_file():
+        refuse(f"no development image at {image}: run make dev-image first")
+    return image
+
+
+def scratch_public(tree=TREE, root=ROOT):
+    """The scratch key's public half, refused unless it is the key the copy's
+    build pinned and not the checkout's."""
+    key = tree / ".keys/device_policy_p256.pem"
+    if not key.is_file():
+        refuse("the development copy has no scratch device policy key")
+    der = subprocess.run(["openssl", "ec", "-in", str(key), "-pubout", "-outform", "DER"],
+                         capture_output=True, check=True).stdout
+    public = der[-64:]
+    pinned = (tree / PINNED).read_bytes()
+    if public != pinned:
+        refuse("the scratch key is not the key the development build pinned")
+    own = root / PINNED
+    if own.is_file() and own.read_bytes() == public:
+        refuse("the scratch key is the checkout's own device policy key")
+    return public
+
+
+def pcr4s(args):
+    values = list(args.pcr4)
+    if args.log:
+        values += LOGGED.findall(Path(args.log).read_text(errors="replace"))
+    values = sorted(set(v.lower() for v in values))
+    if not values or any(len(v) != 64 for v in values):
+        refuse("give --pcr4 (64 hex digits) or a boot log with a 'floor PCR 4' line")
+    return values
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    ap.add_argument("--profile", default="qemu", help="the profile whose development twin to approve")
+    ap.add_argument("--pcr4", action="append", default=[], help="a PCR 4 value a development boot logged")
+    ap.add_argument("--log", help="a development boot's log, to take PCR 4 from")
+    args = ap.parse_args()
+    image = dev_image(args.profile)
+    public = scratch_public()
+    values = pcr4s(args)
+    out = image.parent / "floor.approval"
+    cmd = ["python3", str(ROOT / "tools/nonos-policy-approve"), "floor", "--dev",
+           "--key", str(SCRATCH_KEY), "--out", str(out)]
+    for v in values:
+        cmd += ["--pcr4", v]
+    subprocess.run(cmd, check=True)
+    subprocess.run(["mcopy", "-o", "-i", f"{image}@@{ESP_MB}M", str(out), f"::/{ESP_FILES}/floor.approval"],
+                   check=True)
+    print(f"scratch key  {hashlib.sha256(public).hexdigest()[:16]}")
+    print(f"approved on  {image}, ::/{ESP_FILES}/floor.approval")
+
+
+if __name__ == "__main__":
+    main()

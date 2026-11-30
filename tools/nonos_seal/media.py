@@ -24,6 +24,8 @@ import os
 import shutil
 import subprocess
 
+from . import capsules
+
 ESP_FILES = "EFI/nonos"
 BOOT_CFG = b"timeout=0\ndefault=nonos\n"
 STARTUP_NSH = b"\\EFI\\BOOT\\BOOTX64.EFI\r\n"
@@ -52,10 +54,11 @@ IMAGE_DATE, IMAGE_TOUCH, FAT_SERIAL = "2026010100000000", "202601010000.00", "4e
 FIRMWARE_DIR = f"{ESP_FILES}/firmware/mediatek"
 
 
-def esp(out, loader, kernel, loader_trailer, boot_root, approval, firmware=None):
+def esp(out, loader, kernel, loader_trailer, boot_root, approval, firmware=None, floor_approval=None):
     """The ESP. `firmware` is the artifact tree's firmware/mediatek (the pinned
     files and their licence), placed beside the image and never in it; without
-    it the medium boots and mt7921e reports the package missing."""
+    it the medium boots and mt7921e reports the package missing.
+    `floor_approval` is the rollback floor's approvals (floor_gate.py)."""
     root = os.path.join(out, "esp")
     shutil.rmtree(root, ignore_errors=True)
     os.makedirs(os.path.join(root, "EFI/BOOT"))
@@ -64,6 +67,8 @@ def esp(out, loader, kernel, loader_trailer, boot_root, approval, firmware=None)
              f"{ESP_FILES}/bootloader.trailer": loader_trailer, f"{ESP_FILES}/boot_root.approval": boot_root}
     if approval:
         place[f"{ESP_FILES}/kernel.approval"] = approval
+    if floor_approval:
+        place[f"{ESP_FILES}/floor.approval"] = floor_approval
     if firmware and os.path.isdir(firmware):
         os.makedirs(os.path.join(root, FIRMWARE_DIR))
         for name in sorted(os.listdir(firmware)):
@@ -92,6 +97,9 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
         groups = json.load(f)
     entries = []
     wanted = [g for g in ("demo", "media", "linux") if store.get(g, True)]
+    # The development tests' files go only where their capsules were enrolled.
+    if capsules.DEVELOPMENT:
+        wanted.append("dev")
     if "nonos-capsule-wallpaper-catalog" in enabled:
         wanted.append("wallpapers")
     for group in wanted:

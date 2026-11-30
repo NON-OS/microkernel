@@ -23,7 +23,7 @@ import os
 import subprocess
 import sys
 
-from . import capsules, chain, keys, market, market_inputs, media, release_set, verify
+from . import capsules, chain, floor_gate, keys, market, market_inputs, media, release_set, verify
 from .run import Step, nix_build, nix_json, say
 
 
@@ -159,7 +159,8 @@ def main():
     boot_root, approval = chain.records(step, cfg["rollback_index"], work)
     boot_efi = chain.secure_boot(step, efi, args.release and cfg["loader"] == "production")
     firmware = os.path.join(nix_build(step, attr), "firmware", "mediatek")
-    esp = media.esp(out, boot_efi, kernel_bin, loader_trailer, boot_root, approval, firmware)
+    esp = media.esp(out, boot_efi, kernel_bin, loader_trailer, boot_root, approval, firmware, floor_gate.staged())
+    floor_gate.require(esp, cfg["release"])
     entries = media.store_entries(cfg["store"], capsules_out, linux_out, capsules.catalogue(),
                                   cfg["enabled"], out)
     img = media.usb(step, out, esp, entries)

@@ -25,6 +25,7 @@ hands the TPM: key x, key y, r, s, 32 bytes each, big-endian.
         --root kernel_attest_root.bin --key policy_p256.pem --out kernel.approval
     nonos-policy-approve show --transcript ... --root ... --pub policy_p256.pub.pem
     nonos-policy-approve boot-root --root ... --epoch N --key ... --out boot_root.approval
+    nonos-policy-approve floor --key ... --pcr4 HEX [--pcr4 HEX ...] --out floor.approval
 
 It never creates a key. The P-256 policy key comes from the key bootstrap and
 is kept with the release keys: whoever holds it decides which kernels may
@@ -188,6 +189,7 @@ def main():
             p.add_argument("--out", required=True, help="where to write the 128-byte approval")
         p.set_defaults(fn=fn)
     boot_root_cli.add(sub, read_root, load_key)
+    boot_root_cli.add_floor(sub, load_key)
     args = ap.parse_args()
     args.fn(args)
 
