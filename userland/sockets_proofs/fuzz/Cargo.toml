@@ -1,0 +1,50 @@
+[package]
+name = "sockets_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+sockets_proofs = { path = ".." }
+nonos_libc = { package = "net_proofs_shim", path = "../../net_proofs/shim" }
+
+[[bin]]
+name = "sockets_udp_poll_reply"
+path = "fuzz_targets/sockets_udp_poll_reply.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sockets_doorbell"
+path = "fuzz_targets/sockets_doorbell.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sockets_watch_ops"
+path = "fuzz_targets/sockets_watch_ops.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sockets_watch_body"
+path = "fuzz_targets/sockets_watch_body.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sockets_core_doorbell"
+path = "fuzz_targets/sockets_core_doorbell.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
