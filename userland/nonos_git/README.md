@@ -6,7 +6,7 @@ directions, the smart HTTP wire protocol, and clone, fetch and push. It is a
 library with no capsule, service or capability word of its own; its one user
 is `capsule_terminal` (`Cargo.toml` there), and it runs with the terminal's
 authority. The terminal's `git` command is described in
-[docs/using/terminal.md](../../docs/using/terminal.md).
+[docs/handbook/apps/terminal.md](../../docs/handbook/apps/terminal.md).
 
 ## What is in it
 
