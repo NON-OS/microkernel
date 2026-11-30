@@ -30,9 +30,9 @@ mod syscall;
 
 pub(crate) use call::{call, read_u32};
 pub(crate) use consts::{
-    BODY_OFF, O_APPEND, O_CREATE, O_EXCL, O_TRUNC, OP_CLOSE, OP_LIST, OP_MKDIR, OP_OPEN, OP_READ,
-    OP_RENAME, OP_RMDIR, OP_SEEK, OP_STAT, OP_TRUNCATE, OP_UNLINK, OP_WRITE, SEEK_CUR, SEEK_END,
-    SEEK_SET,
+    BODY_OFF, O_APPEND, O_CREATE, O_EXCL, O_TRUNC, OP_CHMOD, OP_CLOSE, OP_LIST, OP_MKDIR, OP_OPEN,
+    OP_READ, OP_RENAME, OP_RMDIR, OP_SEEK, OP_STAT, OP_TRUNCATE, OP_UNLINK, OP_WRITE, SEEK_CUR,
+    SEEK_END, SEEK_SET,
 };
 pub(crate) use err::err;
 pub(crate) use path::{cwd_bytes, path_body, path_bytes};
