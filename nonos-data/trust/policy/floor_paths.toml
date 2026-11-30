@@ -1,0 +1,19 @@
+# The platform families and boot paths this release's rollback floor is
+# approved for, each with the PCR 4 measured on it with this release's loader
+# (docs/security/rollback-floor-authorisation.md, the release steps). The
+# seal refuses release media, and nonos-release-floor-check refuses an image,
+# unless floor.approval has a valid entry for every command at every PCR 4
+# below. Every family declares both paths: "stick", the release medium, and
+# "installed", the installed disk booted through the loader's NØNOS entry.
+# PCR 4 follows the loader, which compiles in the kernel's attestation root,
+# so each release measures again.
+#
+# [[path]]
+# family = "pc-uefi-x86_64"
+# boot = "stick"
+# pcr4 = "<64 hex digits>"
+#
+# [[path]]
+# family = "pc-uefi-x86_64"
+# boot = "installed"
+# pcr4 = "<64 hex digits>"
