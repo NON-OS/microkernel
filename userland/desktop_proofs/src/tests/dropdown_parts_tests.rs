@@ -119,7 +119,7 @@ fn every_drop_down_change_but_a_row_picked_shows_its_parts() {
         include_str!("../../../capsule_desktop_shell/src/server/handlers/menubar_click.rs");
     let click = body(CLICK, "pub fn click(");
     assert!(
-        click.contains("if let Some(row) = row {\n        activate(ctx, title, row);"),
+        click.contains("if let Some(action) = action {\n        activate(ctx, action);"),
         "a row picked is the only activation"
     );
 }

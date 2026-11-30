@@ -39,13 +39,16 @@ pub(super) fn desk() -> Desk {
     d
 }
 
+#[cfg(feature = "desktop-dock")]
 pub(super) const SHELL: u32 = 5;
 
+#[cfg(feature = "desktop-dock")]
 pub(super) const DOCK_WINDOW_ID: u32 = 0x5442_4152;
 
 /// The shell on a 1280 by 800 screen: its dock 64 high, 16 above the bottom
 /// edge; and the editor as fit_to_display sizes and centres it there, 663 high
 /// from y 91, over the dock's top 34 rows.
+#[cfg(feature = "desktop-dock")]
 pub(super) fn desk_with_dock() -> Desk {
     let mut d = Desk::new(1280, 800);
     d.open_shell(SHELL, (440, 720, 400, 64));

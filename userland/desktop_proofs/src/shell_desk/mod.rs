@@ -42,6 +42,10 @@ pub mod launchpad_wheel;
 #[path = "../../../capsule_desktop_shell/src/state/live_prompt.rs"]
 pub mod live_prompt;
 
+// The Terminal opened once at login when there is no dock.
+#[path = "../../../capsule_desktop_shell/src/state/login_terminal.rs"]
+pub mod login_terminal;
+
 // What the shell holds of the router's grabs while a menu, a dialog, the
 // Launchpad, a drag or a rename is up.
 #[path = "../../../capsule_desktop_shell/src/state/grab_rule.rs"]

@@ -17,7 +17,6 @@
 //! Instances told apart by pid, and an app launchable off the dock.
 
 use super::rig::index_of;
-use crate::shell_apps::LAUNCHER_APPS;
 use crate::taskbar::{
     new_taskbar_state, raise_tracked, track_window_closed, track_window_opened, Reach,
 };
@@ -43,9 +42,10 @@ fn instances_sharing_a_window_id_are_told_apart_by_pid() {
 /* The image viewer is in the table, so a picture opens in it and its windows
  * count as its app, but it has no dock tile: the dock's apps lead the table
  * and the viewer comes after them. */
+#[cfg(feature = "desktop-dock")]
 #[test]
 fn the_image_viewer_is_launchable_but_off_the_dock() {
-    use crate::shell_apps::DOCK_APPS;
+    use crate::shell_apps::{DOCK_APPS, LAUNCHER_APPS};
     let viewer = index_of(b"app.image_viewer");
     assert!(!LAUNCHER_APPS[viewer].dock);
     assert!(viewer >= DOCK_APPS);

@@ -42,7 +42,7 @@ fn the_terminal_and_the_process_manager_repaint_only_what_was_up() {
 fn close_chrome_counts_every_thing_it_takes_down() {
     let b = body("pub fn close_chrome(");
     for up in [
-        "ctx.launchpad_ui.launchpad",
+        "super::launchpad_gate::close_if_open(ctx)",
         "ctx.desk_ui.desktop_menu.is_some()",
         "ctx.menubar.open.is_some()",
         "ctx.menubar.hover.is_some()",

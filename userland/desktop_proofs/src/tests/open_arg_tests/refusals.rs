@@ -16,11 +16,16 @@
 
 //! What is never handed over, and how long a command waits.
 
+#[cfg(feature = "desktop-dock")]
 use crate::open_arg::command::{RUN, TYPE};
 use crate::open_arg::pending::COMMAND_TTL_MS;
-use crate::open_arg::{is_path, still_wanted, tool_command};
+use crate::open_arg::still_wanted;
+#[cfg(feature = "desktop-dock")]
+use crate::open_arg::{is_path, tool_command};
+#[cfg(feature = "desktop-dock")]
 use crate::tool_apps::TOOL_APPS;
 
+#[cfg(feature = "desktop-dock")]
 #[test]
 fn a_command_is_never_a_path_and_a_path_never_a_command() {
     for tool in TOOL_APPS.iter() {
@@ -33,6 +38,7 @@ fn a_command_is_never_a_path_and_a_path_never_a_command() {
     }
 }
 
+#[cfg(feature = "desktop-dock")]
 #[test]
 fn a_name_that_is_not_a_plain_word_hands_nothing() {
     for odd in [&b""[..], b"grex; rm -r /", b"a b", b"x\n", b"\xff", b"../grex"] {

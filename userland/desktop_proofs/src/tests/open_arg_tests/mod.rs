@@ -17,6 +17,7 @@
 //! A tool tile hands the Terminal its command, run when the tool shows its
 //! usage bare and typed for its arguments otherwise, in a form no path takes.
 
+#[cfg(feature = "desktop-dock")]
 mod commands;
 mod linux;
 mod openers;

@@ -30,6 +30,8 @@ pub(super) const WINDOW: u32 = 0x5354_4F52;
 
 /// Screen rows of the 800-row screen these tests use: the dock's area from
 /// row 713, the bottom edge's band from 796.
+#[cfg(feature = "desktop-dock")]
 pub(super) const HEIGHT: u32 = 800;
 
+#[cfg(feature = "desktop-dock")]
 pub(super) const DOCK_TOP: u32 = 713;

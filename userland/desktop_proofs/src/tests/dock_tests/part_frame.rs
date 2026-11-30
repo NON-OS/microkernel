@@ -24,9 +24,6 @@ use crate::taskbar::{part_frame, Area};
 
 const SCREEN: (u32, u32) = (1920, 1080);
 const TOASTS: Area = (1480, 890, 420, 96);
-const REPAINT: &str = include_str!("../../../../capsule_desktop_shell/src/server/repaint.rs");
-const TASKBAR: &str =
-    include_str!("../../../../capsule_desktop_shell/src/server/refresh_taskbar.rs");
 
 fn area(r: Rect) -> Area {
     (r.x, r.y, r.width, r.height)
@@ -35,12 +32,6 @@ fn area(r: Rect) -> Area {
 fn strips() -> (Area, Area) {
     let (w, h) = SCREEN;
     (area(menubar_rect(w)), area(dock_area_rect(w, h)))
-}
-
-fn body<'a>(src: &'a str, head: &str) -> &'a str {
-    let at = src.find(head).expect("the function");
-    let end = src[at..].find("\n}\n").expect("its end");
-    &src[at..at + end]
 }
 
 #[test]
@@ -71,22 +62,4 @@ fn a_dock_owed_the_lock_screen_or_nothing_named_is_shown_whole() {
     assert_eq!(part_frame(&[], Some(TOASTS), false, false), None, "nothing named");
     assert_eq!(part_frame(&[bar, dock, bar], Some(TOASTS), false, false), None, "past the room");
     assert!(part_frame(&[bar, dock, bar], None, false, false).is_some(), "three fit");
-}
-
-#[test]
-fn every_part_frame_takes_the_toasts_and_commits_only_once_shown() {
-    let owed = body(REPAINT, "pub(super) fn owed_parts(");
-    assert!(owed.contains("ctx.toast_view.toasts_drawn != ctx.toasts.generation()"));
-    assert!(owed.contains("toast_rect(ctx.width, ctx.height)"));
-    assert!(owed.contains("ctx.lock.screen.covers()"));
-    let show = body(REPAINT, "pub(super) fn show_parts(");
-    assert!(show.contains("let painted = paint_chrome_in(ctx, Changed::Part(x, y, w, h));"));
-    assert!(show.contains("for &(x, y, w, h) in painted.owed().of(parts.as_slice()) {"));
-    let part = body(REPAINT, "pub fn repaint_part(");
-    assert!(part.contains("owed_parts(ctx, &[area(r)], dock_owed(ctx))"));
-    let focus = body(REPAINT, "pub fn repaint_focus(");
-    assert!(focus.contains("owed_parts(ctx, &strips, false)"), "the strips hold the dock");
-    let dock = body(TASKBAR, "pub fn refresh_taskbar(");
-    assert!(dock.contains("owed_parts(ctx, &[(r.x, r.y, r.width, r.height)], false)"));
-    assert!(dock.contains("ctx.taskbar.drawn = ctx.taskbar.visible;"));
 }

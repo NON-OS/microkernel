@@ -17,14 +17,14 @@
 //! What the shell says of a search or a launch that came to nothing.
 
 use super::apps::line;
-use crate::says::{
-    launchpad_empty, not_opened, NOTHING_REFUSED, NOT_ASKED, NO_WINDOW, OFF_AT_SETUP,
-};
+use crate::says::{not_opened, NOTHING_REFUSED, NOT_ASKED, NO_WINDOW, OFF_AT_SETUP};
 use crate::shell_apps::LAUNCHER_APPS;
 use crate::taskbar::expect::EXPECT_MS;
 
+#[cfg(feature = "desktop-dock")]
 #[test]
 fn a_launchpad_search_that_matches_nothing_says_so_and_the_way_back() {
+    use crate::says::launchpad_empty;
     let lines = launchpad_empty("zzz", 0).expect("an empty grid is never left blank");
     assert!(lines[0].starts_with("No app"));
     assert!(lines[1].contains("Backspace") && lines[1].contains("Esc"));
