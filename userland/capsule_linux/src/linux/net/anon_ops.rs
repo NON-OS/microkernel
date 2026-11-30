@@ -54,6 +54,9 @@ pub const E_DIRECTORY_STALE: u16 = 18;
 pub const E_WOULD_BLOCK: u16 = 20;
 /// No exit in the consensus lets the port out: not worth asking again.
 pub const E_NO_EXIT: u16 = 26;
+/// Tor is unavailable; the body is one byte, the reason. Not worth asking
+/// again at once (capsule_net_anon protocol/errno.rs).
+pub const E_UNAVAILABLE: u16 = 27;
 
 /// END reasons, tor-spec 6.3: the far end finished, its circuit was torn
 /// down, the exit gave up waiting for the host.

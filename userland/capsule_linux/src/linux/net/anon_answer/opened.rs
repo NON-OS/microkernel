@@ -18,7 +18,7 @@
 
 use super::super::anon_ops::{
     E_BAD_LEN, E_DIRECTORY_STALE, E_NO_CIRCUIT, E_NO_DIRECTORY, E_NO_EXIT, E_NO_LINK, E_NO_PATH,
-    E_NO_TCP, E_OK, E_TABLE_FULL,
+    E_NO_TCP, E_OK, E_TABLE_FULL, E_UNAVAILABLE,
 };
 use super::open::Reply;
 use crate::linux::abi::errno::{ECONNREFUSED, EIO, ENETUNREACH, ENOBUFS};
@@ -36,7 +36,7 @@ pub fn opened(reply: Reply) -> Result<u16, i64> {
          */
         Some((
             E_NO_TCP | E_NO_DIRECTORY | E_DIRECTORY_STALE | E_NO_PATH | E_NO_LINK | E_NO_CIRCUIT
-            | E_NO_EXIT,
+            | E_NO_EXIT | E_UNAVAILABLE,
             _,
         )) => Err(ENETUNREACH),
         /*
