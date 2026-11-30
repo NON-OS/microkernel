@@ -51,6 +51,7 @@ impl State {
             choice: Choice::Erase,
             installed: running_installed(),
             handover: None,
+            owned: None,
         }
     }
 

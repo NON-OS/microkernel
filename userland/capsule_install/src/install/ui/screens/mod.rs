@@ -32,6 +32,7 @@ mod failed_text;
 pub mod proofs;
 mod proofs_row;
 mod proofs_tint;
+pub mod owner;
 pub mod welcome;
 mod welcome_prepare;
 pub mod writing;

@@ -22,6 +22,7 @@
 use super::after::on_after_key;
 use super::cancel::{cancel, stoppable};
 use super::confirm::on_confirm_key;
+use super::owner::on_owner_key;
 use super::start::on_start_key;
 use crate::install::job::prepare;
 use crate::install::state::{Screen, State};
@@ -65,6 +66,7 @@ pub fn on_event(state: &mut State, e: InputEvent) -> EventOutcome {
         Screen::Confirm => on_confirm_key(state, e.code),
         Screen::Writing if e.code == KEY_ESC && stoppable(state) => cancel(state),
         Screen::Writing | Screen::Verifying => EventOutcome::Idle,
+        Screen::Owner => on_owner_key(state, e.code),
         Screen::Done | Screen::Failed => on_after_key(state, e.code),
     }
 }

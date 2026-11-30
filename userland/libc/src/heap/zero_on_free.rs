@@ -24,18 +24,18 @@
 //! per freed word, on every free, since the allocator cannot tell which blocks
 //! held secrets.
 
-use core::alloc::{GlobalAlloc, Layout};
-use core::ptr;
+use core::{alloc::GlobalAlloc, alloc::Layout, ptr};
 
 use linked_list_allocator::LockedHeap;
 
 pub struct ZeroOnFree {
     inner: LockedHeap,
+    small: super::classes::Classes,
 }
 
 impl ZeroOnFree {
     pub const fn empty() -> Self {
-        Self { inner: LockedHeap::empty() }
+        Self { inner: LockedHeap::empty(), small: super::classes::Classes::new() }
     }
 
     /// Hand the backing region to the inner allocator.
@@ -65,8 +65,8 @@ impl ZeroOnFree {
 // re-enters the free list, so no live allocation is touched.
 unsafe impl GlobalAlloc for ZeroOnFree {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        // SAFETY: forwarded unchanged; the stats count only a block given.
-        super::stats::took(unsafe { self.inner.alloc(layout) }, layout.size())
+        // SAFETY: forwarded, a small block kept by size; the stats count a block given.
+        super::stats::took(unsafe { self.small.alloc(&self.inner, layout) }, layout.size())
     }
 
     unsafe fn dealloc(&self, block: *mut u8, layout: Layout) {
@@ -76,8 +76,8 @@ unsafe impl GlobalAlloc for ZeroOnFree {
             unsafe { wipe(block, layout.size()) };
             super::stats::gave(layout.size());
         }
-        // SAFETY: forwarded unchanged, after the block was cleared in place.
-        unsafe { self.inner.dealloc(block, layout) }
+        // SAFETY: forwarded after the block was cleared in place, a small one kept.
+        unsafe { self.small.free(&self.inner, block, layout) }
     }
 }
 

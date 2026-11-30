@@ -28,6 +28,7 @@ pub(super) fn subtitle(screen: Screen, boot: &Boot) -> &'static str {
         Screen::Confirm => "The plan for this disk. Nothing is written until the word is typed.",
         Screen::Writing => "Writing the new disk. Keep the computer on.",
         Screen::Verifying => "Reading every sector back. Keep the computer on.",
+        Screen::Owner => "One question before the restart.",
         Screen::Done => "Every sector read back as written.",
         Screen::Failed => "The install stopped.",
     }

@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The seven screens, in the order a person meets them. Failed can follow
-//! Writing or Verifying; nothing else is out of order.
+//! The screens, in the order a person meets them. Failed can follow
+//! Writing or Verifying; Owner comes between a good install and Done, and
+//! only when the TPM can be owned; nothing else is out of order.
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Screen {
@@ -25,6 +26,8 @@ pub enum Screen {
     Confirm,
     Writing,
     Verifying,
+    /// After a good install: take ownership of the TPM (tpm_owner).
+    Owner,
     Done,
     Failed,
 }
@@ -38,6 +41,7 @@ impl Screen {
             Screen::Confirm => "Everything on this disk will be erased",
             Screen::Writing => "Writing",
             Screen::Verifying => "Reading back",
+            Screen::Owner => "Protect the rollback floor",
             Screen::Done => "Installed",
             Screen::Failed => "Stopped",
         }
@@ -61,7 +65,7 @@ impl Screen {
             Screen::Disks => 2,
             Screen::Confirm => 3,
             Screen::Writing | Screen::Verifying | Screen::Failed => 4,
-            Screen::Done => 5,
+            Screen::Owner | Screen::Done => 5,
         }
     }
 }
