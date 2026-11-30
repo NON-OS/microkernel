@@ -95,7 +95,7 @@ and `net.anon`, once per run (`src/get/run.rs`). `pick` in
 both hold it for every answer. `src/net/route.rs` then opens the link. Nym
 (the default, also when the policy store holds an unknown value or cannot be
 asked): `net.socks5`, a SOCKS5 CONNECT that sends the host name unresolved.
-Anyone: `net.anon`, a three-hop circuit to an exit that resolves the host.
+Tor: `net.anon`, a three-hop circuit to an exit that resolves the host.
 Direct: TCP through `net.sockets`, only when that is the default. A default
 whose network is not running is no route: a file with bytes still to come is
 put down with its mark and refused, and nothing is asked of another network.

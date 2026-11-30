@@ -27,13 +27,13 @@
  *   0..4    magic "NQF1"
  *   4       stage: FETCHING, CHECKING (the kernel hashing the last bytes),
  *           BROKEN (the connection dropped; it resumes from `done`), or
- *           ANYONE_WAIT (net.anon is building its circuit), or STARTING
+ *           TOR_WAIT (net.anon is building its circuit), or STARTING
  *           (running, nothing to count yet: the route and the size are
  *           still being found)
- *   5       route: 1 Nym, 2 Anyone, 3 Direct
- *   6       BROKEN: the try about to be made, from 2; ANYONE_WAIT: the
+ *   5       route: 1 Nym, 2 Tor, 3 Direct
+ *   6       BROKEN: the try about to be made, from 2; TOR_WAIT: the
  *           step net.anon has reached, 0 before it says; else 0
- *   7       BROKEN: the most tries in a row (get/retry.rs); ANYONE_WAIT:
+ *   7       BROKEN: the most tries in a row (get/retry.rs); TOR_WAIT:
  *           the steps net.anon counts; else 0
  *   8..16   the tier's bytes in all       16..24  bytes on the volume
  *   24..32  bytes a second, measured, or 0 before enough has come to
@@ -50,14 +50,14 @@ pub const LEN: usize = 32;
 pub const FETCHING: u8 = 1;
 pub const CHECKING: u8 = 2;
 pub const BROKEN: u8 = 3;
-/* Waiting for the Anyone network to build its circuit: bytes 6 and 7 are its step and steps. */
-pub const ANYONE_WAIT: u8 = 4;
+/* Waiting for Tor to build its circuit: bytes 6 and 7 are its step and steps. */
+pub const TOR_WAIT: u8 = 4;
 /* Running, with nothing to count yet. Said rather than left unanswered, so
  * a store asking early learns the fetcher is there and working. */
 pub const STARTING: u8 = 5;
 
 /* 1 was Nym; no download goes through it, so no status names it. */
-pub const ANYONE: u8 = 2;
+pub const TOR: u8 = 2;
 pub const DIRECT: u8 = 3;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

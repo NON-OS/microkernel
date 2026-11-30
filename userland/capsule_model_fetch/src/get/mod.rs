@@ -21,8 +21,6 @@
  * the file came, and the next `qwen get` goes on from there.
  */
 
-mod anyone;
-mod anyone_wait;
 mod eta;
 mod file;
 mod memory_need;
@@ -34,5 +32,7 @@ mod put;
 mod refusal;
 mod retry;
 mod run;
+mod tor;
+mod tor_wait;
 
 pub use run::run;

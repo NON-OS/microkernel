@@ -1,11 +1,11 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The routes Shield holds: Nym, Anyone or none, and no Direct to hold.
+//! The routes Shield holds: Nym, Tor or none, and no Direct to hold.
 
 use super::Route;
 
 /// Why a Direct handed in from route link is no route for Shield.
-pub const NYM_OR_ANYONE: &str =
-    "Shield reaches the network only over Nym or Anyone, never by a direct connection";
+pub const NYM_OR_TOR: &str =
+    "Shield reaches the network only over Nym or Tor, never by a direct connection";
 
 /// Every route a Shield stream is opened from. Route link's Direct has no
 /// case here, so no Shield code can take or hand one on.
@@ -21,13 +21,13 @@ pub enum ShieldRoute {
 
 impl ShieldRoute {
     /// The one way in from route link. A Direct handed in is no route: it
-    /// opens nothing and Shield waits for Nym or Anyone.
+    /// opens nothing and Shield waits for Nym or Tor.
     pub fn from_link(route: Route) -> ShieldRoute {
         match route {
             Route::Nym(port) => ShieldRoute::Nym(port),
             Route::Anon(port) => ShieldRoute::Anon(port),
             Route::Down(why) => ShieldRoute::Down(why),
-            Route::Direct => ShieldRoute::Down(NYM_OR_ANYONE),
+            Route::Direct => ShieldRoute::Down(NYM_OR_TOR),
         }
     }
 

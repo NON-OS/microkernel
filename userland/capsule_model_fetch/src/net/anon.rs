@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * A TCP stream through `net.anon`, over a three-hop circuit on the Anyone
+ * A TCP stream through `net.anon`, over a three-hop circuit on the Tor
  * onion network to an exit that resolves and reaches the host.
  */
 

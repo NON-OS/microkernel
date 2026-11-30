@@ -5,7 +5,7 @@
 # person picks, as the signed model catalogue lists them (none in a build
 # without the operator key), from the NONOS model repository when the build
 # named one, else from Hugging Face, over the network the machine
-# runs (the Nym mixnet, the Anyone onion network, or direct), and feeds each
+# runs (the Nym mixnet, Tor, or direct), and feeds each
 # file to the kernel, which seals it into the data volume and keeps it only if
 # its SHA-256 is the signed pin. It holds network sockets and the right to
 # feed the volume, and never sees a conversation.

@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The patience a stream keeps and the milliseconds it gives nonos_tls.
 //!
-//! The route values (Nym 60 000, Anyone 30 000) are nonos_route_link's `Route::patience_ms`,
+//! The route values (Nym 60 000, Tor 30 000) are nonos_route_link's `Route::patience_ms`,
 //! a dependency on the nonos target only, so here they enter as the numbers that function
 //! answers; stream_open passes the function's own answer.
 

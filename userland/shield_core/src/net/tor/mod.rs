@@ -2,17 +2,14 @@
 //! The anonymity network, as the phones' `net::tor` presents it.
 //!
 //! The phones run an embedded Tor. NONOS has its own networks, chosen once
-//! for the whole machine: the Nym mixnet or the Anyone network. This module
+//! for the whole machine: the Nym mixnet or Tor. This module
 //! keeps the phones' interface, `Tor`, `Purpose`, `TorStream` and `tls`, so
 //! every caller above it is the phones' code unchanged, and carries each
 //! stream over the chosen network through `nonos_route_link`. Its route is
 //! `ShieldRoute`, with no Direct case: a Direct default goes over Nym, else
-//! Anyone, and with neither running, or the chosen one down, it refuses.
+//! Tor, and with neither running, or the chosen one down, it refuses.
 //!
-//! What it cannot reach is a `.onion` address: neither Nym nor Anyone serves
-//! Tor's onion services. A connection to one is refused at once, and the
-//! wallet settles from the project's own account, as the phones do when no
-//! lander answers. An Anyone onion service, `.anyone`, is reached: the route
+//! A `.onion` address, a lander's among them, is reached over Tor: the route
 //! link sends it through net.anon whatever the default network is.
 
 mod network;

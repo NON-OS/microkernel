@@ -31,7 +31,7 @@ p256 = { version = "0.13", default-features = false, features = ["arithmetic", "
 
 # Runs that leave the host, on demand only, never part of the proof run.
 [features]
-# Dials live Anyone relays over the internet (tests/live_relay.rs).
+# Dials live Tor relays over the internet (src/tests/live_relay.rs).
 live-relays = []
 # Rewrites fixtures/openssl_tls12_alert.tls from a local openssl s_server.
 record-fixtures = []

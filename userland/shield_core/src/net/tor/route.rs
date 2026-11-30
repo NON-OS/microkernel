@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The route a stream takes: Shield's own route, refused unless it is Nym or Anyone and up.
+//! The route a stream takes: Shield's own route, refused unless it is Nym or Tor and up.
 
 use crate::error::NetError;
 
@@ -10,15 +10,15 @@ use nonos_route_link::Route;
 
 #[cfg(target_vendor = "nonos")]
 impl ShieldRoute {
-    /// Route link's `for_wallet` (the default when it is Nym or Anyone; a
-    /// Direct default over Nym, else Anyone, else no route), held in
+    /// Route link's `for_wallet` (the default when it is Nym or Tor; a
+    /// Direct default over Nym, else Tor, else no route), held in
     /// Shield's own type, which has no Direct.
     pub(super) fn for_shield() -> ShieldRoute {
         ShieldRoute::from_link(Route::for_wallet())
     }
 }
 
-/// The route handed to route link for one stream: Nym or Anyone, refused
+/// The route handed to route link for one stream: Nym or Tor, refused
 /// when Shield has no route.
 #[cfg(target_vendor = "nonos")]
 pub(super) fn anonymous_route() -> std::result::Result<Route, NetError> {

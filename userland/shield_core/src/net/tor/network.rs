@@ -27,9 +27,6 @@ impl Tor {
         (host, port): (&str, u16),
         limit: std::time::Duration,
     ) -> Result<TorStream, NetError> {
-        if host.ends_with(".onion") {
-            return Err(NetError::ProxyRefused);
-        }
         TorStream::open(host, port, limit)
     }
 

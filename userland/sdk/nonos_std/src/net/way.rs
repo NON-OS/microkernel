@@ -24,7 +24,7 @@
 //! - Nym: net.sockets' mixnet socket, which carries an IPv4 address and a
 //!   port only. A connect by name is refused by net.sockets (E_NAME_REFUSED)
 //!   rather than resolved in the clear, so on Nym only an address connects.
-//! - Anyone: the shared route client's tunnel through net.anon, with the name
+//! - Tor: the shared route client's tunnel through net.anon, with the name
 //!   unresolved too.
 //! - A chosen network that is not running: nothing, and the reason.
 //!
@@ -38,12 +38,12 @@ use super::Route;
 pub enum Way {
     Direct,
     Mixnet,
-    Anyone(Route),
+    Tor(Route),
     Down(&'static str),
 }
 
 pub const LOOKUP_OFF_DIRECT: &str =
-    "a name is looked up only on the Direct network; on Nym or Anyone the exit resolves it";
+    "a name is looked up only on the Direct network; on Nym or Tor the exit resolves it";
 pub const DATAGRAMS_OFF_DIRECT: &str = "datagrams leave only on the Direct network";
 pub const LISTEN_OFF_DIRECT: &str =
     "only the Direct network takes connections from outside this machine";
@@ -53,7 +53,7 @@ pub fn way(route: Route) -> Way {
     match route {
         Route::Direct => Way::Direct,
         Route::Nym(_) => Way::Mixnet,
-        Route::Anon(_) => Way::Anyone(route),
+        Route::Anon(_) => Way::Tor(route),
         Route::Down(why) => Way::Down(why),
     }
 }
@@ -64,6 +64,6 @@ pub fn direct_only(route: Route, off: &'static str) -> Result<(), &'static str> 
     match way(route) {
         Way::Direct => Ok(()),
         Way::Down(why) => Err(why),
-        Way::Mixnet | Way::Anyone(_) => Err(off),
+        Way::Mixnet | Way::Tor(_) => Err(off),
     }
 }

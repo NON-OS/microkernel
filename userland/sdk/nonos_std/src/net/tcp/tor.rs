@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A stream over the Anyone network, through the shared route client's
+//! A stream over Tor, through the shared route client's
 //! tunnel to net.anon. net.anon keys that tunnel on the app, so an app holds
-//! one Anyone stream at a time: a second one is refused while the first is
+//! one Tor stream at a time: a second one is refused while the first is
 //! open, rather than ending the first behind its back.
 
 use core::sync::atomic::{AtomicBool, Ordering};
@@ -30,16 +30,16 @@ const READ_WAIT_MS: u64 = 1000;
 
 static HELD: AtomicBool = AtomicBool::new(false);
 
-pub(crate) struct AnyoneStream {
+pub(crate) struct TorStream {
     stream: RouteStream,
 }
 
-impl AnyoneStream {
+impl TorStream {
     pub(crate) fn open(route: Route, host: &str, port: u16) -> Result<Self> {
         if HELD.swap(true, Ordering::AcqRel) {
             return Err(Error::new(
                 ErrorKind::Other,
-                "an app holds one stream over the Anyone network at a time",
+                "an app holds one stream over Tor at a time",
             ));
         }
         match RouteStream::connect(route, host, port) {
@@ -74,7 +74,7 @@ impl AnyoneStream {
     }
 }
 
-impl Drop for AnyoneStream {
+impl Drop for TorStream {
     fn drop(&mut self) {
         HELD.store(false, Ordering::Release);
     }

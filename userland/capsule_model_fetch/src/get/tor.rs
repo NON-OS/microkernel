@@ -15,26 +15,26 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The Anyone network made ready for a download, or the refusal when it does
- * not come up in time (`anyone_wait` decides). While it waits, the line at
+ * Tor made ready for a download, or the refusal when it does
+ * not come up in time (`tor_wait` decides). While it waits, the line at
  * the Terminal and the store's card say how far it has got.
  */
 
 use nonos_libc::{mk_idle_ms, mk_ipc_call_timeout, mk_uptime_ms};
 use nonos_socket::lookup;
 
-use super::anyone_wait::{decide, line, read, Heard, Wait, GAP_MS, STATUS_ASK};
+use super::tor_wait::{decide, line, read, Heard, Wait, GAP_MS, STATUS_ASK};
 use super::refusal::Refusal;
 use crate::net::Route;
 use crate::out::{over, say};
 use crate::serve;
-use crate::status_wire::{Status, ANYONE, ANYONE_WAIT};
+use crate::status_wire::{Status, TOR, TOR_WAIT};
 
 /* A status answer is five bytes; a net.anon busy in a call of its own is given this long. */
 const ASK_MS: u64 = 2_000;
 
 /*
- * Anyone's route once net.anon has a circuit, for a tier of `total` bytes
+ * Tor's route once net.anon has a circuit, for a tier of `total` bytes
  * of which `done` are on the volume.
  */
 pub fn ready(total: u64, done: u64) -> Result<Route, Refusal> {
@@ -54,7 +54,13 @@ pub fn ready(total: u64, done: u64) -> Result<Route, Refusal> {
                 if shown {
                     say("");
                 }
-                return Err(Refusal::anyone_not_up());
+                return Err(Refusal::tor_not_up());
+            }
+            Wait::Unavailable(why) => {
+                if shown {
+                    say("");
+                }
+                return Err(Refusal::tor_unavailable(why));
             }
             Wait::Again(h) => {
                 over(&alloc::format!("  {}", line(h)));
@@ -79,7 +85,7 @@ fn ask(port: u32) -> (Option<Heard>, bool) {
 /* What the store's card is told while it waits. */
 fn publish(h: Option<Heard>, total: u64, done: u64) {
     let (try_n, tries) = h.map_or((0, 5), |h| (h.step, h.steps));
-    serve::set(Status { stage: ANYONE_WAIT, route: ANYONE, total, done, rate: 0, try_n, tries });
+    serve::set(Status { stage: TOR_WAIT, route: TOR, total, done, rate: 0, try_n, tries });
 }
 
 fn pause() {

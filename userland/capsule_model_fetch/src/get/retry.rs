@@ -20,7 +20,7 @@
  * conversation through the route, asking the mirror for the bytes not yet
  * on the volume only. No download goes through Nym (get/offer.rs).
  *
- * Through Anyone a failure is most often an exit that went silent, and a
+ * Through Tor a failure is most often an exit that went silent, and a
  * new stream goes down another circuit. So an anonymity network gets up to `ROTATIONS`
  * tries in a row with no byte between them, backing off from 5 s to 30 s,
  * and no more than `PATIENCE_MS` of them; any byte that comes starts the

@@ -18,6 +18,7 @@ mod any;
 mod ip;
 mod parse;
 mod tosock;
+mod tosock_str;
 mod v4;
 
 pub use any::SocketAddr;
