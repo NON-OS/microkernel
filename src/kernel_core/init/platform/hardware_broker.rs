@@ -33,6 +33,9 @@ pub(super) fn seed_hardware_broker() {
         // Before any claim: a switch port closed now, or its devices one group.
         crate::arch::iommu::acs::close_switches(&devices);
     }
+    // The i8042 sits on x86 port I/O, which no other architecture has: its
+    // records anywhere else would name ports that do not exist.
+    #[cfg(target_arch = "x86_64")]
     let _ = crate::hardware::broker::register_legacy_platform_devices();
     crate::hardware::broker::register_boot_framebuffer();
     // Firmware-described I2C and GPIO. ACPI names them in AML and only x86

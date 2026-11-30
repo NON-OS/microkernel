@@ -14,14 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub mod boundary;
 pub mod init;
 pub mod process_spawn;
-pub mod service;
-pub mod spawn;
 pub mod surface_registry;
 
-pub use boundary::{is_kernel_component, KernelComponent, KERNEL_MODULES};
 pub use init::{microkernel_init, microkernel_main};
-pub use service::{ServiceDescriptor, ServiceId, ServiceState, SERVICE_REGISTRY};
-pub use spawn::{spawn_init, spawn_service, SpawnError};

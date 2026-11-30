@@ -21,6 +21,8 @@ use core::sync::atomic::Ordering;
 
 pub fn microkernel_main() -> ! {
     crate::sys::bench::mark(b"microkernel_main_start");
+    #[cfg(all(target_arch = "aarch64", feature = "nonos-trap-proof-thread-stack"))]
+    crate::arch::aarch64::boot::thread_stack_overflow();
     super::install_refusal::refuse_install_without_installer();
     super::loader_refusal::refuse_unchecked_loader(
         crate::security::boot::loader_check::check_bootloader(),

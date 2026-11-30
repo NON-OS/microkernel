@@ -22,11 +22,14 @@ use super::source::{index_of, SLOTS};
 
 static POSTERS: Mutex<[u32; SLOTS]> = Mutex::new([0; SLOTS]);
 
+/// The thread group of `pid`, or `pid` when it has none.
+pub(super) fn group_of(pid: u32) -> u32 {
+    crate::process::with_process(pid, |p| p.thread_group_id()).filter(|&g| g != 0).unwrap_or(pid)
+}
+
 /// The source a post by `pid` carries: its process's index, by thread group.
 pub(super) fn source_of(pid: u32) -> u8 {
-    let group = crate::process::with_process(pid, |p| p.thread_group_id())
-        .filter(|&g| g != 0)
-        .unwrap_or(pid);
+    let group = group_of(pid);
     let alive = |p: u32| crate::process::with_process(p, |_| ()).is_some();
     index_of(&mut POSTERS.lock(), group, alive)
 }
