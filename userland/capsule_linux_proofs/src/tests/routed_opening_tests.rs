@@ -80,7 +80,7 @@ fn each_opening_stream_steps_within_n_passes() {
 #[test]
 fn a_pass_whose_wait_is_spent_steps_no_opening_stream() {
     let _loop = LOOP.lock().unwrap_or_else(|e| e.into_inner());
-    let mut stepped = [0i64; 3];
+    let mut stepped = vec![0i64; 3];
     pass::begin();
     assert!(pass::take(), "a quiet stream takes the pass's wait first");
     let next = turn(stepped.iter().enumerate().map(|(h, s)| (h as u32, *s)));
