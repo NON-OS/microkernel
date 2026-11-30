@@ -14,29 +14,32 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel image held to the TPM's monotonic rollback floor, by profile.
+//! The kernel image held to the rollback floor, by profile: the protected TPM
+//! pair's floor, raised to the data volume's floor shadow (NKA-2026-006).
 
 use uefi::prelude::*;
 
 use crate::boot::util::fatal_reset;
 use crate::display::{log_warn, show_error_screen};
-use crate::log::logger::{log_error, log_info};
+use crate::log::logger::{log_error, log_info_st};
 use crate::menu::SecurityMode;
+use crate::loader::file::read_floor_shadow;
 use crate::security::{audit, floor_rule, read_floor, AuditEvent, Floor};
 use alloc::format;
 
 pub(super) fn enforce_floor(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: bool, index: u64) {
-    match floor_rule(read_floor(st.boot_services()), mode.requires_tpm()) {
-        Floor::Held(floor) => {
-            log_info("rollback", &format!("tpm floor {} index {}", floor, index));
-            if index < floor && mode.requires_signature() {
-                log_error("rollback", "rollback index below TPM monotonic floor");
-                if gop {
-                    let msg = format!("Rollback: tpm floor {} above image index {}", floor, index);
-                    show_error_screen(msg.as_bytes());
-                }
-                fatal_reset(st, "rollback index below TPM floor");
+    let tpm = super::policy::floor_policy(st).and_then(|p| read_floor(st.boot_services(), &p));
+    let shadow = read_floor_shadow(st.boot_services());
+    log_info_st(st, "rollback", &format!("tpm floor {:?} shadow {:?} index {}", tpm, shadow, index));
+    match floor_rule(tpm, shadow, mode.requires_tpm()) {
+        Floor::Held(floor) => held(st, mode, gop, floor, index),
+        Floor::ShadowOnly(floor) => {
+            log_info_st(st, "rollback", "no TPM floor: held to the data volume's shadow");
+            audit(AuditEvent::PolicyEnforced, 0, b"rollback floor from the shadow only");
+            if gop {
+                log_warn(b"No TPM floor: rollback held by the disk's record alone");
             }
+            held(st, mode, gop, floor, index);
         }
         Floor::Refuse => {
             log_error("rollback", "this profile needs a TPM rollback floor; none could be read");
@@ -50,11 +53,24 @@ pub(super) fn enforce_floor(st: &mut SystemTable<Boot>, mode: SecurityMode, gop:
             fatal_reset(st, "profile requires a TPM rollback floor");
         }
         Floor::Unprotected => {
-            log_info("rollback", "no TPM floor: an older signed kernel would boot");
+            log_info_st(st, "rollback", "no TPM floor: an older signed kernel would boot");
             audit(AuditEvent::PolicyEnforced, 0, b"rollback floor off: no TPM counter");
             if gop {
                 log_warn(b"No TPM: rollback protection is off");
             }
         }
+    }
+}
+
+/* The image's index against `floor`, refused below it when the profile signs. */
+fn held(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: bool, floor: u64, index: u64) {
+    log_info_st(st, "rollback", &format!("floor {} index {}", floor, index));
+    if index < floor && mode.requires_signature() {
+        log_error("rollback", "rollback index below the floor");
+        if gop {
+            let msg = format!("Rollback: floor {} above image index {}", floor, index);
+            show_error_screen(msg.as_bytes());
+        }
+        fatal_reset(st, "rollback index below the floor");
     }
 }

@@ -35,7 +35,7 @@ mod tpm_types;
 mod types;
 mod verify;
 
-pub use anti_rollback::{floor_rule, Floor};
+pub use anti_rollback::{floor_rule, raise_rule, Floor, Raise};
 pub use attestation::{
     generate_attestation_quote, init_attestation, set_bootloader_measurement,
     set_kernel_measurement, set_signature_attestation, set_zk_attestation,
@@ -62,7 +62,9 @@ pub use memory::{
     init_canaries, verify_heap_canary, verify_stack_canary, zeroize_slice, SecureBuffer, SecureKey,
 };
 pub use tpm_extend::{extend_pcr_measurement, measure_boot_components, tpm_present};
-pub use tpm_nv::{commit_floor, read_floor, tpm_counter_selftest, RC_NO_TPM};
+pub use tpm_nv::{
+    commit_floor, read_floor, read_pcr4, release_policy, tpm_counter_selftest, Approvals, Policy, RC_NO_TPM,
+};
 pub use tpm_types::{EV_POST_CODE, PCR_BOOTLOADER, PCR_CAPSULE, PCR_KERNEL};
 pub use types::SecurityContext;
 pub use verify::{verify_kernel_signature_advanced, verify_signature};

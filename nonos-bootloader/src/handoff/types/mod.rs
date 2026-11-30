@@ -22,7 +22,10 @@ mod evidence;
 mod framebuffer;
 mod handoff;
 mod install;
+mod layout;
 mod memory;
+mod floor_approval;
+mod rollback;
 mod security;
 mod system;
 
@@ -38,6 +41,8 @@ pub use framebuffer::FramebufferInfo;
 pub use handoff::BootHandoffV1;
 pub use install::InstallHandoff;
 pub use memory::MemoryMap;
+pub use floor_approval::MODULE_KIND_FLOOR_APPROVAL;
+pub use rollback::{rollback_module, RollbackRecord, MODULE_KIND_ROLLBACK, ROLLBACK_LEN};
 pub use security::{AttestPolicy, Measurements, RngSeed, ZkAttestation};
 pub use system::{
     AcpiInfo, Module, Modules, SmbiosInfo, Timing, MODULE_KIND_BOOT_MEDIA,

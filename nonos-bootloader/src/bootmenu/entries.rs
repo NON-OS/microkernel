@@ -16,10 +16,18 @@
 
 use crate::menu::{MenuAction, SecurityMode};
 
+/// What Enter does on a line: leave the menu with an action, or switch the
+/// Device memory setting and stay.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Pick {
+    Run(MenuAction),
+    DeviceMemory,
+}
+
 /// One line of the menu: what Enter does, its name, one plain sentence, and
 /// in mono what is checked before the kernel runs.
 pub(super) struct Entry {
-    pub action: MenuAction,
+    pub action: Pick,
     pub label: &'static [u8],
     pub about: &'static [u8],
     pub spec: &'static [u8],
@@ -30,7 +38,7 @@ pub(super) struct Entry {
  * only through the explicit dev override, never from this menu. Every word
  * here says only what the loader and the kernel really do in that entry.
  */
-pub(super) const ENTRIES: [Entry; 7] = [
+pub(super) const ENTRIES: [Entry; 8] = [
     entry(
         MenuAction::Boot(SecurityMode::Standard),
         b"Standard",
@@ -52,6 +60,12 @@ pub(super) const ENTRIES: [Entry; 7] = [
         b"Writes to the disk you choose, after you confirm.",
         STD,
     ),
+    Entry {
+        action: Pick::DeviceMemory,
+        label: b"Device memory",
+        about: b"Lets devices reach all memory when no IOMMU is in service. Enter switches it.",
+        spec: b"OFF: SUCH A MACHINE STOPS AND SAYS WHY \xB7 KEPT ON THIS MACHINE",
+    },
     entry(MenuAction::Shutdown, b"Shut down", b"Power off.", b""),
 ];
 
@@ -64,10 +78,10 @@ const fn entry(
     about: &'static [u8],
     spec: &'static [u8],
 ) -> Entry {
-    Entry { action, label, about, spec }
+    Entry { action: Pick::Run(action), label, about, spec }
 }
 
 /// Where `action` sits in the menu, or the first entry.
 pub(super) fn index_of(action: MenuAction) -> usize {
-    ENTRIES.iter().position(|e| e.action == action).unwrap_or(0)
+    ENTRIES.iter().position(|e| e.action == Pick::Run(action)).unwrap_or(0)
 }

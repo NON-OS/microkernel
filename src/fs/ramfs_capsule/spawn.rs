@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::client::REPLY_INBOX;
 use super::embed::{
     RAMFS_ATTESTATION_BYTES, RAMFS_ELF, RAMFS_MANIFEST_BYTES, RAMFS_NONOS_ID_CERT_BYTES,
 };
@@ -32,6 +31,9 @@ const SERVICE_NAME: &str = "ramfs";
 const SERVICE_PORT: u32 = 4096;
 const REPLY_PORT: u32 = 4097;
 const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
+
+/// The inbox the capsule's replies are addressed to.
+const REPLY_INBOX: &str = "endpoint.4294967297";
 
 pub fn spawn_ramfs_capsule() -> Result<(), SpawnError> {
     let trust_anchor = decode_trust_anchor(BAKED_TRUST_ANCHOR_POLICY)

@@ -19,5 +19,7 @@
 //! defined on any TPM and is gone (REVIEW R20).
 
 mod floor_rule;
+mod raise_rule;
 
 pub use floor_rule::{floor_rule, Floor};
+pub use raise_rule::{raise_rule, Raise};

@@ -17,5 +17,9 @@
 // The real rollback-floor rule by profile, unchanged (REVIEW R8).
 #[path = "../../../../src/security/anti_rollback/floor_rule.rs"]
 pub mod floor_rule;
+// The rule for a floor that was not raised, unchanged (NKA-2026-006).
+#[path = "../../../../src/security/anti_rollback/raise_rule.rs"]
+pub mod raise_rule;
 
 pub use floor_rule::{floor_rule, Floor};
+pub use raise_rule::{raise_rule, Raise};

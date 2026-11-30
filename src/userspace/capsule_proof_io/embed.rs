@@ -54,5 +54,3 @@ pub(crate) const PROOF_IO_MANIFEST_BYTES: &[u8] = &[];
 
 #[cfg(not(feature = "nonos-capsule-proof-io"))]
 pub(crate) const PROOF_IO_ATTESTATION_BYTES: &[u8] = &[];
-
-pub(crate) const PROOF_IO_PATH: &str = "/capsules/proof_io";

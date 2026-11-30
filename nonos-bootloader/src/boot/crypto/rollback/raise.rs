@@ -22,27 +22,33 @@ use crate::boot::util::fatal_reset;
 use crate::display::{log_warn as panel_warn, show_error_screen};
 use crate::log::logger::{log_error, log_warn};
 use crate::menu::SecurityMode;
-use crate::security::tpm_present;
+use crate::security::{raise_rule, tpm_present, Raise};
 use alloc::format;
 
 /*
- * The floor stayed below this kernel's index, so the next boot would still
- * admit what this one refused. Hardened and Air-Gapped stop here; elsewhere
- * the screen says so. Without a TPM the check already said rollback is off.
+ * The floor stayed below this kernel's index (raise_rule). A boot path no
+ * approval covers holds the floor on every profile, and policy.rs has said
+ * so once. An approved raise the TPM refused stops Hardened and Air-Gapped;
+ * elsewhere the screen says so. Without a TPM the check already said
+ * rollback is off.
  */
 pub(super) fn raise_failed(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: bool, index: u64) {
-    if mode.requires_tpm() {
-        log_error("rollback", "tpm rollback floor could not be raised");
-        if gop {
-            let msg = format!("Rollback floor could not be raised to index {}", index);
-            show_error_screen(msg.as_bytes());
+    let tpm = tpm_present(st.boot_services());
+    match raise_rule(false, super::policy::path_covered(), tpm, mode.requires_tpm()) {
+        Raise::Raised | Raise::HeldUnapproved | Raise::Quiet => {}
+        Raise::Stop => {
+            log_error("rollback", "tpm rollback floor could not be raised");
+            if gop {
+                let msg = format!("Rollback floor could not be raised to index {}", index);
+                show_error_screen(msg.as_bytes());
+            }
+            fatal_reset(st, "tpm rollback floor not raised");
         }
-        fatal_reset(st, "tpm rollback floor not raised");
-    }
-    if tpm_present(st.boot_services()) {
-        log_warn("rollback", "tpm rollback floor could not be raised");
-        if gop {
-            panel_warn(b"Rollback floor not raised: an older kernel may still boot");
+        Raise::Warn => {
+            log_warn("rollback", "tpm rollback floor could not be raised");
+            if gop {
+                panel_warn(b"Rollback floor not raised: an older kernel may still boot");
+            }
         }
     }
 }

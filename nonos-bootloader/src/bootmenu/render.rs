@@ -50,6 +50,6 @@ pub(super) fn render(f: &Frame<'_>, dirty: Dirty) {
 }
 
 fn draw_body(l: &Layout, f: &Frame<'_>) {
-    draw_list(l, f.sel, f.default);
+    draw_list(l, f.sel, f.default, f.dma_consent);
     draw_about(l, f.sel, f.sec);
 }

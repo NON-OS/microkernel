@@ -26,6 +26,7 @@ extern crate alloc;
 
 pub mod arch;
 pub mod boot;
+pub mod boot_entry;
 pub mod bootmenu;
 pub mod config;
 pub mod crypto;
@@ -43,5 +44,4 @@ pub mod network;
 pub mod paging;
 pub mod safety;
 pub mod security;
-pub mod tpm;
 pub mod verify;

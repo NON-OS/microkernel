@@ -39,10 +39,13 @@ pub fn run_verified_boot(
     let attestation =
         attest_kernel(&mut st, &crypto_result, gop, security.measured_boot_active);
     let kernel_image = run_elf_parse(&mut st, &kernel_data, &crypto_result, gop);
-    commit_rollback(&mut st, &kernel_data, mode, gop);
+    let accepted = commit_rollback(&mut st, &kernel_data, mode, gop);
+    nonos_boot::boot_entry::place_own_entry(&mut st);
     let evidence = boot_evidence(&st);
     let mut install = install_source(&st, &kernel_data, intent, evidence.modules());
     install.profile = mode.handoff_flag();
+    install.rollback = nonos_boot::handoff::types::rollback_module(accepted);
+    install.floor_approval = super::floor_approval::floor_approval_module(&st);
     let policy = super::approval::with_approval(&st, crypto_result.attest_policy());
     super::proofs::show(&st, gop, &crypto_result, &security, &evidence);
     let params = handoff_params(&security, &crypto_result, attestation, policy, install);

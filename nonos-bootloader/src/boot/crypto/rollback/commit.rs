@@ -18,14 +18,21 @@ use uefi::prelude::*;
 
 use crate::boot::util::fatal_reset;
 use crate::image_format::{has_production_footer, parse_image_footer};
-use crate::log::logger::{log_error, log_info};
+use crate::log::logger::{log_error, log_info_st};
 
 use crate::menu::SecurityMode;
 use crate::security::commit_floor;
 
-pub fn commit_rollback(st: &mut SystemTable<Boot>, data: &[u8], mode: SecurityMode, gop: bool) {
+/// The rollback index this boot accepted, for the handoff (the volume service
+/// keeps the highest in the floor shadow); `None` for an image with none.
+pub fn commit_rollback(
+    st: &mut SystemTable<Boot>,
+    data: &[u8],
+    mode: SecurityMode,
+    gop: bool,
+) -> Option<u64> {
     if !has_production_footer(data) {
-        return;
+        return None;
     }
     let parsed = match parse_image_footer(data) {
         Ok(parsed) => parsed,
@@ -34,16 +41,19 @@ pub fn commit_rollback(st: &mut SystemTable<Boot>, data: &[u8], mode: SecurityMo
                 log_error("rollback", "kernel version footer parse failed");
                 fatal_reset(st, e.as_str());
             }
-            return;
+            return None;
         }
     };
     // Raise the floor to the signed rollback_index, the authenticated field
     // the check gates on. image_version is unsigned and must not drive it.
     let rollback_index = parsed.footer.rollback_index as u64;
-    if commit_floor(st.boot_services(), rollback_index) {
-        log_info("rollback", "tpm rollback floor committed");
+    let committed = super::policy::floor_policy(st)
+        .is_some_and(|p| commit_floor(st.boot_services(), &p, rollback_index));
+    if committed {
+        log_info_st(st, "rollback", &alloc::format!("tpm rollback floor committed at {}", rollback_index));
     } else {
         super::raise::raise_failed(st, mode, gop, rollback_index);
     }
+    Some(rollback_index)
 }
 

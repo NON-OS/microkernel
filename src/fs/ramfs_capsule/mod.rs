@@ -14,15 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub mod client;
 mod embed;
-mod error;
-mod protocol;
-mod route;
 mod spawn;
 mod state;
 
-pub use error::CapsuleFsError;
-pub use route::is_capsule_path;
 pub use spawn::{spawn_ramfs_capsule, SpawnError};
-pub use state::{current_generation, shared_state};
+pub use state::shared_state;

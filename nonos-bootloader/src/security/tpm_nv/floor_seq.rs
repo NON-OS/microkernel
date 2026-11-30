@@ -19,54 +19,69 @@
 //! The floor is how far the counter has risen since its base. A TPM starts a
 //! new counter above the highest value any counter on it ever held, and
 //! TPM2_Clear does not reset that, so a counter's own value says nothing of
-//! this machine's releases: a TPM whose counters had counted (the loader's old
-//! self-test counted every boot) read a floor in the thousands and refused
-//! every release, through a TPM clear too. The base is the counter's value
-//! when the floor began, written once to its own index and locked there.
+//! this machine's releases. The base is the counter's value when the floor
+//! began, written once to its own index and locked there.
 //!
-//! A counter the project undefines comes back above the value it had, so the
-//! floor it gives is above the old one, never 0. A base the project
-//! undefines is set again from the counter, which starts the floor at 0: the
-//! owner, who can clear the whole TPM, can reset it, and nobody else can.
-//! An owner index with POLICY_DELETE is refused (TPM_RC_ATTRIBUTES).
+//! Both live in the protected pair (pair.rs, NKA-2026-006): defined under the
+//! owner hierarchy, written only under a policy the release approved for this
+//! loader's PCR 4, and used only when NV_ReadPublic shows the loader's own
+//! definition. When the protected base is first written, the floor of the old
+//! pair (0x01000020, 0x01000021) is carried across: the new base is the new
+//! counter less the old floor. Deletion is closed by the owner and lockout
+//! authorisations once they are set; a TPM clear deletes both indices, and the
+//! floor shadow on the data volume restores the floor (anti_rollback).
 
-use super::floor_cmd::{
-    base_define, base_lock, base_read, base_write, floor_read, rb_define, rb_increment, rb_read,
-    succeeded, FloorRead,
-};
+use super::authorize::{authorized, Policy};
+use super::floor_cmd::{floor_read, succeeded, FloorRead};
+use super::name_check::{found, Found};
+use super::old_pair::old_floor;
+use super::pair::{base_public, counter_public, define, BASE, COUNTER};
+use super::pair_cmd::{increment as nv_increment, read as nv_read, write, write_lock};
+use super::policy_digest::{auth_policy, TPM_CC_NV_INCREMENT, TPM_CC_NV_WRITE, TPM_CC_NV_WRITE_LOCK};
+use super::submit::send;
 
-/// A command and its answer buffer to the bytes answered, `None` if unsent.
-pub trait Submit: FnMut(&[u8], &mut [u8]) -> Option<usize> {}
-impl<F: FnMut(&[u8], &mut [u8]) -> Option<usize>> Submit for F {}
+pub use super::submit::Submit;
 
 /// The most increments one boot makes.
 const MAX_RAISE: u32 = 4096;
 
-fn read(submit: &mut impl Submit) -> FloorRead {
-    read_at(submit, &rb_read())
-}
-
-fn read_at(submit: &mut impl Submit, cmd: &[u8]) -> FloorRead {
-    let mut resp = [0u8; 64];
-    match submit(cmd, &mut resp) {
-        Some(n) => floor_read(&resp, n),
+fn read(submit: &mut impl Submit, index: u32) -> FloorRead {
+    match send(submit, &nv_read(index)) {
+        Some((r, n)) => floor_read(&r, n),
         None => FloorRead::Unreadable,
     }
 }
 
-fn increment(submit: &mut impl Submit) -> bool {
-    let mut resp = [0u8; 64];
-    submit(&rb_increment(), &mut resp).is_some_and(|n| succeeded(&resp, n))
+fn ran(submit: &mut impl Submit, cmd: &[u8]) -> bool {
+    send(submit, cmd).is_some_and(|(r, n)| succeeded(&r, n))
 }
 
-/// The counter's value, defining it first; a define refused because the index
-/// exists is the usual case. One never incremented is incremented once.
-fn counter(submit: &mut impl Submit) -> Option<u64> {
-    let mut resp = [0u8; 64];
-    let _ = submit(&rb_define(), &mut resp);
-    match read(submit) {
+/// One increment of the counter, under the approved policy.
+fn increment(submit: &mut impl Submit, policy: &Policy) -> bool {
+    match authorized(submit, policy, TPM_CC_NV_INCREMENT) {
+        Some(session) => ran(submit, &nv_increment(COUNTER, session)),
+        None => false,
+    }
+}
+
+/// `index` ready for use: the loader's own definition, defined now if absent.
+/// `None` for a squatted index or a define the TPM refused, for instance when
+/// another system holds the owner authorisation.
+fn ours(submit: &mut impl Submit, index: u32, public: &[u8]) -> Option<bool> {
+    match found(submit, index, public) {
+        Found::Ours { written } => Some(written),
+        Found::Absent if ran(submit, &define(public)) => Some(false),
+        _ => None,
+    }
+}
+
+/// The counter's value. One never incremented is incremented once, which
+/// needs the approved policy.
+fn counter(submit: &mut impl Submit, policy: &Policy, auth: &[u8; 32]) -> Option<u64> {
+    ours(submit, COUNTER, &counter_public(auth))?;
+    match read(submit, COUNTER) {
         FloorRead::Value(v) => Some(v),
-        FloorRead::Uninitialized if increment(submit) => match read(submit) {
+        FloorRead::Uninitialized if increment(submit, policy) => match read(submit, COUNTER) {
             FloorRead::Value(v) => Some(v),
             _ => None,
         },
@@ -74,50 +89,62 @@ fn counter(submit: &mut impl Submit) -> Option<u64> {
     }
 }
 
-/// The base, and whether it was set now: a base not yet written is set to the
-/// counter's `value` and locked. One above the counter cannot come from this
-/// loader and reads as none.
-fn base(submit: &mut impl Submit, value: u64) -> Option<(u64, bool)> {
-    let mut resp = [0u8; 64];
-    let _ = submit(&base_define(), &mut resp);
-    match read_at(submit, &base_read()) {
-        FloorRead::Value(b) if b <= value => Some((b, false)),
-        FloorRead::Uninitialized => {
-            let mut resp = [0u8; 64];
-            let written = submit(&base_write(value), &mut resp).is_some_and(|n| succeeded(&resp, n));
-            if !written {
-                return None;
-            }
-            /* A base left unlocked still holds the floor; locked, no write moves it. */
-            let _ = submit(&base_lock(), &mut [0u8; 64]);
-            Some((value, true))
-        }
-        _ => None,
+/// The base, and whether it was set now. A base not yet written is set to
+/// the counter less the old pair's floor, the counter first raised to that
+/// floor when it is below it, then written and locked under the policy.
+fn base(submit: &mut impl Submit, policy: &Policy, auth: &[u8; 32], value: u64) -> Option<(u64, u64, bool)> {
+    let written = ours(submit, BASE, &base_public(auth))?;
+    if written {
+        return match read(submit, BASE) {
+            FloorRead::Value(b) if b <= value => Some((value, b, false)),
+            _ => None,
+        };
     }
+    let carried = old_floor(submit).unwrap_or(0);
+    let mut value = value;
+    let mut steps = 0u32;
+    while value < carried {
+        if steps >= MAX_RAISE || !increment(submit, policy) {
+            return None;
+        }
+        value += 1;
+        steps += 1;
+    }
+    let b = value - carried;
+    let session = authorized(submit, policy, TPM_CC_NV_WRITE)?;
+    if !ran(submit, &write(BASE, b, session)) {
+        return None;
+    }
+    /* A base left unlocked still holds the floor: only the policy writes it. */
+    if let Some(session) = authorized(submit, policy, TPM_CC_NV_WRITE_LOCK) {
+        let _ = ran(submit, &write_lock(BASE, session));
+    }
+    Some((value, b, true))
 }
 
-/// The floor, and whether its base was set on this read (a new TPM, or a base
-/// the project deleted).
-pub fn floor_and_base_with(mut submit: impl Submit) -> Option<(u64, bool)> {
-    let value = counter(&mut submit)?;
-    let (b, set) = base(&mut submit, value)?;
+/// The floor, and whether its base was set on this read (a new TPM, a TPM
+/// cleared, or the first boot after the old pair).
+pub fn floor_and_base_with(mut submit: impl Submit, policy: &Policy) -> Option<(u64, bool)> {
+    let auth = auth_policy(&policy.key_name());
+    let value = counter(&mut submit, policy, &auth)?;
+    let (value, b, set) = base(&mut submit, policy, &auth, value)?;
     Some((value - b, set))
 }
 
 /// The floor.
-pub fn floor_with(submit: impl Submit) -> Option<u64> {
-    floor_and_base_with(submit).map(|(floor, _)| floor)
+pub fn floor_with(submit: impl Submit, policy: &Policy) -> Option<u64> {
+    floor_and_base_with(submit, policy).map(|(floor, _)| floor)
 }
 
-/// Raise the floor to `target`, one increment a step; true once it is at or
-/// above it.
-pub fn raise_with(mut submit: impl Submit, target: u64) -> bool {
-    let Some(mut current) = floor_with(&mut submit) else {
+/// Raise the floor to `target`, one increment a step, each under the
+/// approved policy; true once it is at or above it.
+pub fn raise_with(mut submit: impl Submit, policy: &Policy, target: u64) -> bool {
+    let Some(mut current) = floor_with(&mut submit, policy) else {
         return false;
     };
     let mut steps = 0u32;
     while current < target {
-        if steps >= MAX_RAISE || !increment(&mut submit) {
+        if steps >= MAX_RAISE || !increment(&mut submit, policy) {
             return false;
         }
         current += 1;

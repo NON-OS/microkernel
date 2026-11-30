@@ -16,13 +16,14 @@
 
 use uefi::prelude::*;
 
-use super::entries::ENTRIES;
+use super::entries::{Pick, ENTRIES};
 use super::input::poll;
 use super::intro::intro;
 use super::keys::{apply, default_index};
 use super::nav::Nav;
 use super::render::render;
 use super::state::{Dirty, Frame};
+use crate::boot_entry::{dma_consent, write_dma_consent};
 use crate::display::gop::is_initialized;
 use crate::hardware::HardwareInfo;
 use crate::menu::MenuAction;
@@ -37,7 +38,8 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext, _hw: &HardwareInfo
         return MenuAction::Timeout;
     }
     let default = default_index();
-    let mut f = Frame::new(default, TIMEOUT_S, sec, boot_device(st.boot_services()));
+    let consent = dma_consent(st.runtime_services());
+    let mut f = Frame::new(default, TIMEOUT_S, sec, boot_device(st.boot_services()), consent);
     render(&f, Dirty::All);
     intro(st.boot_services());
     f.intro = false;
@@ -46,7 +48,9 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext, _hw: &HardwareInfo
         if counting {
             let left = TIMEOUT_S.saturating_sub(ticks / TICKS_PER_S);
             if left == 0 {
-                return ENTRIES[default].action;
+                if let Pick::Run(action) = ENTRIES[default].action {
+                    return action;
+                }
             }
             if left != f.remaining_s {
                 f.remaining_s = left;
@@ -58,8 +62,21 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext, _hw: &HardwareInfo
         }
         let before = f.sel;
         let nav = poll(st.boot_services());
-        if let Some(action) = apply(nav, &mut f.sel) {
-            return action;
+        match apply(nav, &mut f.sel) {
+            Some(Pick::Run(action)) => return action,
+            /*
+             * Switched here, in the loader, before any kernel runs: the
+             * setting is the person's, said with the keyboard at the boot
+             * menu. It is kept only if the firmware kept it; what the menu
+             * shows is read back, not assumed.
+             */
+            Some(Pick::DeviceMemory) => {
+                let rt = st.runtime_services();
+                let _ = write_dma_consent(rt, !f.dma_consent);
+                f.dma_consent = dma_consent(rt);
+                dirty = Some(Dirty::All);
+            }
+            None => {}
         }
         if counting && !matches!(nav, Nav::None) {
             counting = false;

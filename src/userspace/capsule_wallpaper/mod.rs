@@ -15,10 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod embed;
-mod seed;
 mod spawn;
 mod state;
 
-pub use seed::seed;
 pub use spawn::spawn_wallpaper_capsule;
 pub use state::shared_state;

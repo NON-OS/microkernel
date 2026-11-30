@@ -29,7 +29,9 @@ use super::system::Module;
  * the TCG log, the loader's trailer and the boot-root record. So does the
  * package store, read whole through the firmware's disk driver, and the
  * live plan's model files when the machine has the memory for them, and the
- * firmware package's files (`entry/firmware_package.rs`).
+ * firmware package's files (`entry/firmware_package.rs`), and the rollback
+ * index this boot accepted (`rollback.rs`), and the floor's approvals
+ * (`floor_approval.rs`).
  */
 #[derive(Copy, Clone, Default)]
 pub struct InstallHandoff {
@@ -38,6 +40,11 @@ pub struct InstallHandoff {
     pub store: Module,
     pub mirror: Module,
     pub firmware: [Module; 8],
+    /* The rollback index this boot accepted (rollback.rs). */
+    pub rollback: Module,
+    /* The release's approvals of the floor's writes, for an installed disk
+     * (floor_approval.rs). */
+    pub floor_approval: Module,
     pub requested: bool,
     pub profile: u64,
 }

@@ -15,8 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub(crate) mod embed;
-mod seed;
 mod spawn;
 
-pub use seed::seed;
 pub use spawn::spawn_proof_io_capsule;

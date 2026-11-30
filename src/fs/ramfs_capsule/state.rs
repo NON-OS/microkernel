@@ -22,10 +22,6 @@ pub(super) fn set_alive(pid: u32) {
     STATE.set_alive(pid);
 }
 
-pub fn current_generation() -> u64 {
-    STATE.generation()
-}
-
 pub fn shared_state() -> &'static CapsuleState {
     &STATE
 }
