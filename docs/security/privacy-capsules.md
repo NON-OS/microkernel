@@ -12,17 +12,17 @@ the capsules whose `Capsule.mk` asks for it. The boot menu's `Air-Gapped`,
 | `capsule_net_core` | The network stack: DHCP, ARP, IP, TCP, UDP and lookups | yes |
 | `capsule_net_sockets` | The socket service programs open connections through | yes |
 | `capsule_net_nym` | The Nym mixnet client | yes |
-| `capsule_net_anon` | The Anyone onion client | yes |
+| `capsule_net_anon` | The Tor onion client | yes |
 | `capsule_socks5` | The SOCKS5 front of the mixnet, which reaches only `net.nym` | yes |
 | `capsule_browser` | Fetches the pages you open | yes |
 | `capsule_terminal` | `curl`, `git`, `ping` and the market commands you type | yes |
-| `capsule_wallet_nonos` | Reads balances and sends what you sign, over Nym or Anyone | yes |
-| `capsule_shield` | The NOX Shield's pool and chain requests, over Nym or Anyone | yes |
+| `capsule_wallet_nonos` | Reads balances and sends what you sign, over Nym or Tor | yes |
+| `capsule_shield` | The NOX Shield's pool and chain requests, over Nym or Tor | yes |
 | `capsule_model_fetch` | Downloads a Qwen model you ask for | yes |
 | `capsule_audio_player` | Downloads a song you ask Music for | yes |
 | `capsule_settings` | Reads the DHCP lease and Wi-Fi state to show them | yes |
 | `capsule_desktop_shell` | Reads the DHCP lease for the top bar's online mark | yes |
-| `capsule_linux` | Its install role, and its `run.net` role for a program whose policy asks for Anyone | yes |
+| `capsule_linux` | Its install role, and its `run.net` role for a program whose policy asks for `NET_ANON` | yes |
 | `capsule_net_l2` | The older stack's link layer; not built with `net_core` | no |
 | `capsule_net_ip` | The older stack's IP layer | no |
 | `capsule_net_udp` | The older stack's UDP | no |
@@ -40,7 +40,7 @@ and `scripts/cap_audit.py --strict` holds it to `Capsule.mk`.
 
 Linux programs get Network only through two of `capsule_linux`'s roles: the
 install role, for the mirror a package comes from, and the `run.net` role, for
-a program whose policy names the Anyone network (`NET_ANON`), which reaches out
+a program whose policy names an anonymity network (`NET_ANON`), which reaches out
 only through the network you chose, never Direct
 (`src/userspace/capsule_linux/roles.rs`, `run_net.rs`). Every other Linux run
 starts without it.

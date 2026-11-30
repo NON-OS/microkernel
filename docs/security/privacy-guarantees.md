@@ -56,7 +56,7 @@ The network and amnesic rows marked 2026-10-25 refer to the image §7 names for 
 |---|---|---|
 | The image sends no DNS, NTP, mDNS, LLMNR, SSDP or NetBIOS packet and no IPv6, and talks only to peers it chose: pinned bootstrap hosts, and relays named by a consensus a pinned authority sent. | booted (§7, 2026-10-25) | `scripts/no_telemetry_qemu_capture.sh`, judged by the current `tools/nonos-pcap-egress` on the guest's egress alone (§7): 2284 guest frames, 0 failures, every peer pinned |
 | No name is looked up through the resolver unless the chosen network is Direct. Off Direct, net.sockets refuses a connect by name on any socket (`host_target`, `userland/capsule_net_sockets/src/server/handlers/connect/host_target.rs`), and net.core refuses RESOLVE_A itself (`route_gate`, `userland/capsule_net_core/src/server/handlers/dns/route_gate.rs`), so a caller that asks net.core directly, the terminal's `ping` and `nox` among them, is refused too. A store that does not answer is not Direct. Not covered: a capsule holding the Network capability can still send UDP or TCP to port 53 by address, on any route; only that capability gates it, and the egress capture fails any such packet (§7). | host-tested | `userland/capsule_linux_proofs` `mixnet_name_tests`; `userland/net_core_proofs` `dns::route_gate_tests` (every route value, and the gate before any query starts). Mutants: the Direct check dropped in net.sockets; the gate open; the gate dropped from RESOLVE_A. Each is caught. |
-| The wallet's RPC never goes Direct (`Route::for_wallet`, `userland/nonos_route_link/src/pick.rs`). Installs go over Anyone by default (`Route::for_installs`). | design | none |
+| The wallet's RPC never goes Direct (`Route::for_wallet`, `userland/nonos_route_link/src/pick.rs`). Installs go over Tor by default (`Route::for_installs`). | design | none |
 | The image has no time sync, so it sends no NTP. `net.ntp` is not spawned beside `net.core` (`spawn_legacy_stack`). | design | the capture (§7) |
 | Telemetry, update checks and captive-portal probes do not exist. | design | grep over `userland/` and `src/` for telemetry, captive, connectivity and update-check endpoints finds none; the capture (§7) |
 
@@ -64,7 +64,7 @@ The network and amnesic rows marked 2026-10-25 refer to the image §7 names for 
 
 - **One Network capability.** A capsule holding it can open a direct socket through net.core or net.sockets whatever route was chosen; the route rule lives in each client (`nonos_route_link`). Splitting it into an anonymous and a direct capability is the fix.
 - **Desktop shell's Network grant.** The shell holds Network only to read the DHCP state.
-- **Bootstrap before consent.** The Nym and Anyone clients reach their directories and a gateway at boot, before the person has chosen anything, so the local network sees a machine using both (`capsule_net_nym/src/server/runner.rs`, `capsule_net_anon/src/server/idle.rs`).
+- **Bootstrap before consent.** The Nym and Tor clients reach their directories and a gateway at boot, before the person has chosen anything, so the local network sees a machine using both (`capsule_net_nym/src/server/runner.rs`, `capsule_net_anon/src/server/idle.rs`).
 
 ## 4. Identifiers
 

@@ -5669,6 +5669,22 @@ else
     fail_with "nonos-egress-audit: a way off the machine is not listed, or a row is stale"
 fi
 unset egress_out
+
+# Tor fails closed: when net.anon says Tor is unavailable (E_UNAVAILABLE,
+# SOCKS 0x0A, its status byte) or is not running, no caller turns that into
+# a stream over the Nym mixnet or a direct connection; a capsule_linux
+# stream on one network never moves to another; and a direct download is
+# asked for only where the person chooses it. The check's own tests plant
+# each such fallback in the real source first, so a rule that stopped
+# matching cannot pass quietly.
+if failclosed_out="$( (cd tools && python3 -m unittest -q nonos_anon_fail_closed.test_fail_closed) 2>&1 \
+    && python3 tools/nonos-anon-fail-closed 2>&1)"; then
+    note ok "Tor fails closed: nothing falls back to Nym or a direct connection (nonos-anon-fail-closed)"
+else
+    tail -n 8 <<< "${failclosed_out}" >&2
+    fail_with "nonos-anon-fail-closed: a caller of net.anon can fall back when Tor fails"
+fi
+unset failclosed_out
 # The development market catalogue (P4) is for a development
 # seal in nonos-dev-image's copy alone, signed by that copy's throwaway key:
 # no release path names it, and the seal's choice of it still holds when run.
