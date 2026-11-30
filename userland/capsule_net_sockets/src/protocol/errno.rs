@@ -36,7 +36,9 @@ pub const E_NAME_REFUSED: u16 = 15;
 /// address (that is E_BAD_ADDR): no DNS server is reachable, so every name
 /// fails the same way until the network comes back.
 pub const E_NO_DNS: u16 = 16;
+/// A WATCH naming a waiter thread outside the caller's own process.
+pub const E_BAD_WAITER: u16 = 17;
 /// A stream read that found nothing queued on a connection that is still
 /// open: nothing has arrived yet. Not the end of the stream, which is a read
 /// answered E_OK with no bytes.
-pub const E_RX_EMPTY: u16 = 17;
+pub const E_RX_EMPTY: u16 = 18;

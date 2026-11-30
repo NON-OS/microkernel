@@ -36,3 +36,10 @@ pub const OP_POLL: u16 = 13;
 // synchronous PAL path; a reactor-driven client (mio/tokio) uses this so a
 // connect never stalls the whole runtime.
 pub const OP_CONNECT_NB: u16 = 14;
+// Readiness pushed to a waiting thread instead of polled (watch/): WATCH a
+// socket for readable or writable, naming a token and a thread of the
+// caller's own process to ring; UNWATCH it; and ARM, sent by that thread,
+// which says the last doorbell arrived and answers what is yet to be told.
+pub const OP_WATCH: u16 = 15;
+pub const OP_UNWATCH: u16 = 16;
+pub const OP_ARM: u16 = 17;

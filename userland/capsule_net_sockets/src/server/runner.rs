@@ -30,17 +30,35 @@ const BUF_LEN: usize = HDR_LEN + RECV_MAX;
  * after this much quiet; with nothing pending it waits for requests alone.
  */
 const PENDING_POLL_MS: u64 = 2;
+/*
+ * How long to wait while a doorbell is owed a retry (a client thread's
+ * inbox was full, or net.core's ARM failed): long enough that a client
+ * that stopped reading does not keep this service spinning.
+ */
+const RETRY_MS: u64 = 10;
 
 pub fn run() -> ! {
     let mut rx = vec![0u8; BUF_LEN];
     let mut tx = vec![0u8; BUF_LEN];
     loop {
         let mut sender = 0u32;
-        let wait = if handlers::connects_waiting() { PENDING_POLL_MS } else { 0 };
+        let wait = if handlers::connects_waiting() {
+            PENDING_POLL_MS
+        } else if crate::watch::owed() {
+            RETRY_MS
+        } else {
+            0
+        };
         let n = receive(&mut rx, wait, &mut sender);
         handlers::advance_connects(&mut tx);
         handlers::reap_if_due();
+        crate::watch::settle();
         if n <= 0 || sender == 0 {
+            continue;
+        }
+        // net.core telling what rose under this service's sockets: no
+        // reply is owed, and it is fanned out to the watching threads.
+        if crate::watch::from_core(sender, &rx[..n as usize]) {
             continue;
         }
         let (req, body) = match parse(&rx[..n as usize]) {

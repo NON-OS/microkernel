@@ -21,10 +21,18 @@ pub enum Kind {
     Mixnet,
 }
 
-#[derive(Clone, Copy)]
+/// A socket's name: the process that owns it (owner.rs) and its handle.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SocketKey {
     pub pid: u32,
     pub handle: u32,
+}
+
+impl SocketKey {
+    /// The socket `handle` of the process `sender` runs in.
+    pub fn of(sender: u32, handle: u32) -> SocketKey {
+        SocketKey { pid: super::owner::process_of(sender), handle }
+    }
 }
 
 #[derive(Clone, Copy)]

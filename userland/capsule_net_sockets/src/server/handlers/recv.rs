@@ -33,7 +33,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     /* A reader that numbers its reads sends the number after the handle. */
     let seq = u32_at(body, 4).ok();
     let out = 20..20 + recv_cap(body);
-    let key = SocketKey { pid, handle };
+    let key = SocketKey::of(pid, handle);
     let Some(sock) = SOCKETS.with(key, |s| *s) else {
         return status(pid, req, E_NO_HANDLE, tx);
     };
@@ -52,7 +52,13 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
             }
             respond(pid, OP_RECV, E_OK, req.request_id, n as u32, tx);
         }
-        Err(e) => status(pid, req, e, tx),
+        Err(e) => {
+            // Nothing to read now: the next byte is news to a watcher.
+            if e == E_NO_TRANSPORT {
+                crate::watch::rearm_after(key, crate::watch::table::READ);
+            }
+            status(pid, req, e, tx)
+        }
     }
 }
 

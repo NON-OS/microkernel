@@ -18,7 +18,7 @@ use crate::protocol::{E_BAD_FAMILY, E_BAD_KIND, E_OK, E_TABLE_FULL, OP_SOCKET};
 use crate::server::handlers::io::u16_at;
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;
-use crate::sockets::{Kind, SOCKETS};
+use crate::sockets::{process_of, Kind, SOCKETS};
 
 pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     match u16_at(body, 0) {
@@ -34,9 +34,10 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         Err(e) => return status(pid, req, e, tx),
     };
     // A full table may be full of sockets whose clients have ended.
-    let opened = SOCKETS.open(pid, kind).or_else(|| {
+    let owner = process_of(pid);
+    let opened = SOCKETS.open(owner, kind).or_else(|| {
         super::reap::reap_dead();
-        SOCKETS.open(pid, kind)
+        SOCKETS.open(owner, kind)
     });
     match opened {
         Some(key) => {

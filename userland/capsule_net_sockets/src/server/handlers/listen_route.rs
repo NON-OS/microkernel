@@ -16,7 +16,7 @@
 
 //! Whether a stream socket may listen. A listener takes connections from
 //! whoever can reach the machine, outside any mixnet, so it is opened only
-//! while the person's chosen network is Direct. Under Nym or Anyone, or with
+//! while the person's chosen network is Direct. Under Nym or Tor, or with
 //! a policy store that does not answer, it is refused as having no
 //! transport, the answer the desktop's net.core already gives. Pure, so the
 //! host proofs hold it.

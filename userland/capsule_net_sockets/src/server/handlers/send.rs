@@ -31,11 +31,15 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         Ok(handle) => handle,
         Err(e) => return status(pid, req, e, tx),
     };
-    let key = SocketKey { pid, handle };
+    let key = SocketKey::of(pid, handle);
     let Some(sock) = SOCKETS.with(key, |s| *s) else {
         return status(pid, req, E_NO_HANDLE, tx);
     };
     let errno = send_socket(sock, &body[4..]);
+    if errno != E_OK {
+        // Not taken now: room to send is news to a watcher.
+        crate::watch::rearm_after(key, crate::watch::table::WRITE);
+    }
     status(pid, req, errno, tx);
 }
 

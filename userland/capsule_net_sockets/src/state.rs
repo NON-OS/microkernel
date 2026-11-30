@@ -19,12 +19,19 @@ use core::sync::atomic::{AtomicU32, Ordering};
 use nonos_libc::mk_service_lookup;
 
 static TCP: AtomicU32 = AtomicU32::new(0);
+/// The process serving net.tcp: the only sender whose doorbell is taken.
+static CORE: AtomicU32 = AtomicU32::new(0);
 static UDP: AtomicU32 = AtomicU32::new(0);
 static NYM: AtomicU32 = AtomicU32::new(0);
 static DNS: AtomicU32 = AtomicU32::new(0);
 
 pub fn tcp() -> u32 {
     TCP.load(Ordering::Acquire)
+}
+
+/// The pid of the process serving net.tcp (net.core), 0 before discovery.
+pub fn core_pid() -> u32 {
+    CORE.load(Ordering::Acquire)
 }
 
 pub fn udp() -> u32 {
@@ -36,7 +43,7 @@ pub fn nym() -> u32 {
     if port != 0 {
         return port;
     }
-    let port = lookup(b"net.nym").unwrap_or(0);
+    let port = lookup(b"net.nym").map_or(0, |(port, _)| port);
     if port != 0 {
         NYM.store(port, Ordering::Release);
     }
@@ -47,19 +54,28 @@ pub fn dns() -> u32 {
     DNS.load(Ordering::Acquire)
 }
 
-pub fn discover() -> Result<(), ()> {
-    TCP.store(lookup(b"net.tcp")?, Ordering::Release);
-    UDP.store(lookup(b"net.udp")?, Ordering::Release);
-    DNS.store(lookup(b"net.dns")?, Ordering::Release);
-    NYM.store(lookup(b"net.nym").unwrap_or(0), Ordering::Release);
-    Ok(())
+/// Find the transports this service sits on: true once TCP, UDP and DNS
+/// all answer; the mixnet is optional and looked for again on use.
+pub fn discover() -> bool {
+    let (Ok((tcp, core)), Ok((udp, _)), Ok((dns, _))) =
+        (lookup(b"net.tcp"), lookup(b"net.udp"), lookup(b"net.dns"))
+    else {
+        return false;
+    };
+    TCP.store(tcp, Ordering::Release);
+    CORE.store(core, Ordering::Release);
+    UDP.store(udp, Ordering::Release);
+    DNS.store(dns, Ordering::Release);
+    NYM.store(lookup(b"net.nym").map_or(0, |(port, _)| port), Ordering::Release);
+    true
 }
 
-fn lookup(name: &[u8]) -> Result<u32, ()> {
+/// The port a service is registered on, and the pid serving it.
+fn lookup(name: &[u8]) -> Result<(u32, u32), ()> {
     let mut port = 0u32;
     let mut pid = 0u32;
     if mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) != 0 || port == 0 {
         return Err(());
     }
-    Ok(port)
+    Ok((port, pid))
 }

@@ -18,6 +18,7 @@ mod accept;
 mod bind;
 mod close;
 mod connect;
+mod ephemeral;
 mod dispatch;
 mod getsockopt;
 mod health;
@@ -40,6 +41,7 @@ mod route_chosen;
 mod send;
 mod setsockopt;
 mod socket;
+mod watch;
 
 pub use connect::{advance as advance_connects, waiting as connects_waiting};
 pub use dispatch::dispatch;

@@ -27,7 +27,7 @@
 //! always did.
 //!
 //! A stream or datagram socket resolves a name only when the person's chosen
-//! network is Direct. Under Nym or Anyone a lookup here would name the host
+//! network is Direct. Under Nym or Tor a lookup here would name the host
 //! in the clear to the resolver and the path, whatever the caller then did
 //! with the address, so it is refused the same way; every caller that keeps
 //! to the choice (nonos_std, the browser, the terminal) only asks on Direct.

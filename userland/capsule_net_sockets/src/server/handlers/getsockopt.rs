@@ -28,7 +28,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
             return;
         }
     };
-    let key = SocketKey { pid, handle };
+    let key = SocketKey::of(pid, handle);
     let _ = match SOCKETS.with(key, |s| write_status(s, &mut tx[20..36])) {
         Some(()) => respond(pid, OP_GETSOCKOPT, E_OK, req.request_id, 16, tx),
         None => respond(pid, OP_GETSOCKOPT, E_NO_HANDLE, req.request_id, 0, tx),

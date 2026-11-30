@@ -27,19 +27,30 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         Ok(v) => v,
         Err(e) => return status(pid, req, e, tx),
     };
-    let key = SocketKey { pid, handle };
+    let key = SocketKey::of(pid, handle);
     let Some(sock) = SOCKETS.with(key, |s| *s) else {
         return status(pid, req, E_NO_HANDLE, tx);
     };
-    if port == 0 {
-        return status(pid, req, E_BAD_ADDR, tx);
-    }
     if sock.bound {
         return status(pid, req, E_ALREADY_BOUND, tx);
     }
-    if sock.kind == Kind::Datagram && udp::bind(state::udp(), port).is_err() {
-        return status(pid, req, E_NO_TRANSPORT, tx);
-    }
+    let port = match (sock.kind, port) {
+        // Any free port, for a datagram socket that asked for none.
+        (Kind::Datagram, 0) => {
+            match super::ephemeral::pick(|p| udp::bind(state::udp(), p).is_ok()) {
+                Some(p) => p,
+                None => return status(pid, req, E_NO_TRANSPORT, tx),
+            }
+        }
+        (_, 0) => return status(pid, req, E_BAD_ADDR, tx),
+        (Kind::Datagram, p) => {
+            if udp::bind(state::udp(), p).is_err() {
+                return status(pid, req, E_NO_TRANSPORT, tx);
+            }
+            p
+        }
+        (_, p) => p,
+    };
     let updated = SOCKETS.with(key, |s| {
         s.local = Some(LocalAddr4 { port });
         s.bound = true;

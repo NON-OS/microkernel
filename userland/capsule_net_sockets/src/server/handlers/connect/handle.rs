@@ -28,7 +28,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     if port == 0 || ip == [0, 0, 0, 0] {
         return status::status(pid, req, E_BAD_ADDR, tx);
     }
-    let key = SocketKey { pid, handle };
+    let key = SocketKey::of(pid, handle);
     let Some(sock) = SOCKETS.with(key, |s| *s) else {
         return status::status(pid, req, E_NO_HANDLE, tx);
     };

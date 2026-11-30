@@ -34,7 +34,7 @@ pub fn handle_host(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         Some(v) => v,
         None => return status_host::status(pid, req, E_BAD_LEN, tx),
     };
-    let key = SocketKey { pid, handle };
+    let key = SocketKey::of(pid, handle);
     let Some(kind) = SOCKETS.with(key, |s| s.kind) else {
         return status_host::status(pid, req, E_NO_HANDLE, tx);
     };
