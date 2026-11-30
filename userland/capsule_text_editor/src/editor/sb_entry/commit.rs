@@ -32,6 +32,9 @@ pub(super) fn commit(entry: &SbEntry, owner_pid: u32) -> EntryOutcome {
     match entry.op {
         EntryOp::NewFile => {
             let path = join(&entry.base, name);
+            if let Some(refused) = taken(owner_pid, &path) {
+                return refused;
+            }
             match vfs::write_file(owner_pid, path.as_bytes(), &[]) {
                 Ok(()) => EntryOutcome::Committed { renamed: None },
                 Err(e) => EntryOutcome::Failed(e),
@@ -49,11 +52,29 @@ pub(super) fn commit(entry: &SbEntry, owner_pid: u32) -> EntryOutcome {
             if new_path == entry.base {
                 return EntryOutcome::Cancelled;
             }
+            if let Some(refused) = taken(owner_pid, &new_path) {
+                return refused;
+            }
             match vfs::rename(owner_pid, entry.base.as_bytes(), new_path.as_bytes()) {
                 Ok(()) => EntryOutcome::Committed { renamed: Some((entry.base.clone(), new_path)) },
                 Err(e) => EntryOutcome::Failed(e),
             }
         }
+    }
+}
+
+/*
+ * A name already taken is refused, not overwritten: a new file there would
+ * empty the one that has it, and a rename would replace it, since the vfs
+ * renames as rename(2) does. Asked just before the change, so a name taken
+ * by another program in between is still replaced; a person picks names
+ * here, not a race.
+ */
+fn taken(owner_pid: u32, path: &str) -> Option<EntryOutcome> {
+    match vfs::lookup(owner_pid, path.as_bytes()) {
+        Ok(None) => None,
+        Ok(Some(_)) => Some(EntryOutcome::Failed("that name is taken")),
+        Err(e) => Some(EntryOutcome::Failed(e)),
     }
 }
 
