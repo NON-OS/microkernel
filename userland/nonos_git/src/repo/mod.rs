@@ -21,11 +21,16 @@ mod add;
 mod checkout;
 mod clone;
 mod commit_tree;
+mod diff;
 pub(crate) mod error;
+mod fast_forward;
+mod fetch;
 mod init;
 mod log;
+mod merge;
 mod push;
 mod read_index;
+mod rebase;
 mod request;
 mod tree_build;
 mod write_index;
@@ -33,12 +38,20 @@ mod write_index;
 pub use add::add;
 pub use checkout::checkout;
 pub use clone::{clone_into, store_pack, CloneRequest};
-pub use commit_tree::commit;
+pub use commit_tree::{commit, nothing_to_commit};
+pub use diff::{diff, DiffOf};
 pub use error::RepoError;
+pub use fast_forward::{fast_forward, flatten, is_ancestor, Forwarded};
+pub use fetch::{check_commits, next_shallow, read_shallow, write_shallow};
 pub use init::init;
 pub use log::{log, LogEntry};
+pub use merge::{abort_merge, merge, merge_bases, read_merge_head, MergeOutcome};
 pub use push::objects_to_send;
 pub use read_index::read_index;
+pub use rebase::{
+    read_rebase_state, rebase, rebase_abort, rebase_continue, rebase_in_progress, rebase_skip,
+    RebaseOutcome, State as RebaseState,
+};
 pub use request::CommitRequest;
 pub use tree_build::write_tree;
 pub use write_index::write_index;

@@ -22,6 +22,7 @@
 #![allow(dead_code, unused_imports)]
 
 mod build;
+mod curl;
 mod git_cmd;
 mod local_git;
 mod receive;
@@ -30,6 +31,7 @@ mod scratch;
 mod storage;
 
 pub use build::{build_repo, signature};
+pub use curl::Curl;
 pub use git_cmd::{git, git_available};
 pub use local_git::LocalGit;
 pub use receive::receive_pack;

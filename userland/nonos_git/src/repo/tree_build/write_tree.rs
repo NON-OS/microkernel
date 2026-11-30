@@ -23,11 +23,16 @@ use crate::storage::Storage;
 use super::build::build;
 use crate::repo::error::RepoError;
 
-/// Write the tree the index describes and return its id.
+/// Write the tree the index describes and return its id. An index that
+/// still holds a conflict (an entry at stage 1, 2 or 3) has no tree: it is
+/// refused as `Unmerged`, as git refuses to commit one.
 pub fn write_tree<S: Storage>(
     storage: &mut S,
     git_dir: &str,
     entries: &[IndexEntry],
 ) -> Result<ObjectId, RepoError> {
+    if entries.iter().any(|e| e.stage != 0) {
+        return Err(RepoError::Unmerged);
+    }
     build(storage, git_dir, entries, "")
 }

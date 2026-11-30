@@ -33,7 +33,7 @@ use super::resolve::resolve;
 pub fn read_pack(data: &[u8]) -> Result<Vec<PackObject>, PackError> {
     super::super::checksum::verify(data)?;
     let count = header::parse(data)? as usize;
-    let mut out: Vec<PackObject> = Vec::with_capacity(count);
+    let mut out: Vec<PackObject> = Vec::with_capacity(count.min(header::RESERVE_CAP));
     let mut at = header::HEADER_LEN;
 
     for _ in 0..count {

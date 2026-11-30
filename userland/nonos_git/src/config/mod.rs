@@ -15,15 +15,23 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The repository config file.
 //!
-//! Only what this needs: the remotes a clone records and a push reads back.
-//! Git's config format is larger than this, so parsing keeps to sections and
-//! `name = value` lines and ignores what it does not recognise rather than
-//! rejecting a file git wrote.
+//! The remotes a clone records and a push reads back (lenient, parse.rs),
+//! and git's own syntax read and written strictly (strict.rs) for values such
+//! as the identity a commit is made under. The lenient walk ignores lines it
+//! does not recognise rather than reject a file git wrote; the strict reader
+//! refuses exactly what git refuses.
 
+mod identity;
 mod parse;
 mod read;
 mod remote;
+mod strict;
 mod write;
 
+pub use identity::{clean as clean_ident, identity, Identity, IdentityError};
 pub use read::remote_url;
 pub use remote::set_remote;
+pub use strict::{
+    entries as config_entries, get as config_get, quote as config_quote, set as config_set,
+    ConfigError, Entry as ConfigEntry, SetError as ConfigSetError,
+};

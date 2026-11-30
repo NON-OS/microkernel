@@ -29,6 +29,7 @@ mod reader;
 mod varint;
 mod write;
 
+pub use delta::apply as apply_delta;
 pub use error::PackError;
 pub use index::{
     build as build_index_rows, entries as index_entries, lookup as pack_lookup,

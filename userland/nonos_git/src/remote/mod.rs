@@ -18,11 +18,19 @@
 mod clone;
 mod discover;
 mod fetch;
+mod fetch_branch;
+mod fetch_error;
+mod fetch_reply;
 mod pack_body;
+mod pull;
 mod push;
 mod report;
 
 pub use clone::clone;
 pub use discover::discover;
 pub use fetch::fetch;
+pub use fetch_branch::{fetch_branch, Depth, Fetched};
+pub use fetch_error::FetchError;
+pub use fetch_reply::{read_fetch_reply, FetchReply};
+pub use pull::pull_ff;
 pub use push::push;

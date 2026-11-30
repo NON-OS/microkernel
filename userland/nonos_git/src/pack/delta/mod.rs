@@ -23,4 +23,4 @@ mod apply;
 mod copy;
 mod size;
 
-pub(in crate::pack) use apply::apply;
+pub use apply::apply;

@@ -65,6 +65,32 @@ impl Storage for DirStorage {
     fn is_dir(&self, path: &str) -> bool {
         self.root.join(path).is_dir()
     }
+
+    fn remove_file(&mut self, path: &str) -> Result<(), StorageError> {
+        let full = self.root.join(path);
+        if full.is_dir() {
+            return Err(StorageError::Io);
+        }
+        fs::remove_file(full).map_err(map_err)
+    }
+
+    fn remove_dir(&mut self, path: &str) -> Result<(), StorageError> {
+        let full = self.root.join(path);
+        if !full.exists() {
+            return Err(StorageError::NotFound);
+        }
+        if !full.is_dir() {
+            return Err(StorageError::Io);
+        }
+        // remove_dir refuses a directory with anything in it.
+        fs::remove_dir(full).map_err(|_| StorageError::Io)
+    }
+
+    fn set_executable(&mut self, path: &str, executable: bool) -> Result<(), StorageError> {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = if executable { 0o755 } else { 0o644 };
+        fs::set_permissions(self.root.join(path), fs::Permissions::from_mode(mode)).map_err(map_err)
+    }
 }
 
 fn map_err(e: std::io::Error) -> StorageError {

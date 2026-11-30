@@ -20,4 +20,5 @@ mod names;
 mod store;
 
 pub use find::read_from_packs;
+pub(in crate::odb) use names::pack_names;
 pub use store::store_pack_files;

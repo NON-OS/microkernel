@@ -45,4 +45,17 @@ pub trait Storage {
 
     /// Whether a path is a directory. False for a file or a missing path.
     fn is_dir(&self, path: &str) -> bool;
+
+    /// Remove a file. A path that is not there is `NotFound`, so a caller
+    /// that only wants it gone can take that as done; a directory is `Io`.
+    fn remove_file(&mut self, path: &str) -> Result<(), StorageError>;
+
+    /// Remove an empty directory. A path that is not there is `NotFound`; a
+    /// file, or a directory with anything in it, is `Io` and stays.
+    fn remove_dir(&mut self, path: &str) -> Result<(), StorageError>;
+
+    /// Mark a file executable (0755) or not (0644). Git records only this one
+    /// bit of a file's mode, and checks it when `core.filemode` is on, which
+    /// a repository made here sets.
+    fn set_executable(&mut self, path: &str, executable: bool) -> Result<(), StorageError>;
 }

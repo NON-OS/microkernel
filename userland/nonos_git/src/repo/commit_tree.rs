@@ -47,6 +47,12 @@ pub fn commit<S: Storage>(
     if let Some(parent) = resolve_head(storage, git_dir) {
         parents.push(parent);
     }
+    // A merge that stopped for conflicts left the other side here; the
+    // commit that concludes it records that side as its second parent.
+    let merge_head = super::merge::read_merge_head(storage, git_dir)?;
+    if let Some(other) = merge_head {
+        parents.push(other);
+    }
 
     let object = Commit {
         tree: request.tree,
@@ -65,5 +71,33 @@ pub fn commit<S: Storage>(
             storage.write(&format!("{git_dir}/HEAD"), line.as_bytes())?;
         }
     }
+    if merge_head.is_some() {
+        super::merge::clear_merge_state(storage, git_dir)?;
+    }
     Ok(id)
+}
+
+/// Whether a commit of `tree` would record nothing new, so that `git
+/// commit` refuses it ("nothing to commit"): the tree is the one HEAD's
+/// commit already has, or with no commit yet, the empty tree. A merge in
+/// progress always has something to record, its second parent, even when
+/// the merged tree equals HEAD's.
+pub fn nothing_to_commit<S: Storage>(
+    storage: &S,
+    git_dir: &str,
+    tree: &ObjectId,
+) -> Result<bool, RepoError> {
+    if super::merge::read_merge_head(storage, git_dir)?.is_some() {
+        return Ok(false);
+    }
+    match resolve_head(storage, git_dir) {
+        Some(head) => {
+            let (kind, body) = crate::odb::read_object(storage, git_dir, &head)?;
+            if kind != ObjectKind::Commit {
+                return Err(RepoError::WrongKind);
+            }
+            Ok(crate::commit::parse(&body)?.tree == *tree)
+        }
+        None => Ok(*tree == crate::object::frame(ObjectKind::Tree, b"").1),
+    }
 }

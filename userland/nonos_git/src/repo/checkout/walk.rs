@@ -56,7 +56,7 @@ pub fn checkout<S: Storage>(
                 storage.create_dir_all(&sub)?;
                 staged.extend(checkout(storage, git_dir, &entry.id, &sub)?);
             }
-            Written::Skipped => {}
+            Written::Gitlink(index_entry) => staged.push(index_entry),
         }
     }
     Ok(staged)

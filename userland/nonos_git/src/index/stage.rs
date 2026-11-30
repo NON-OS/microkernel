@@ -27,9 +27,15 @@ use super::entry::IndexEntry;
 /// Git requires the entries to be sorted so it can binary search them, and
 /// staging the same path twice must replace rather than duplicate it, or the
 /// tree built from the index would hold the path twice.
+///
+/// A path a merge left in conflict has entries at stages 1 to 3; staging it
+/// replaces them all with the one entry, which is how `git add` marks a
+/// conflict resolved.
 pub fn stage(entries: &mut Vec<IndexEntry>, entry: IndexEntry) {
-    match entries.binary_search_by(|e| e.path.as_str().cmp(entry.path.as_str())) {
-        Ok(at) => entries[at] = entry,
-        Err(at) => entries.insert(at, entry),
+    let first = entries.partition_point(|e| e.path.as_str() < entry.path.as_str());
+    let mut end = first;
+    while end < entries.len() && entries[end].path == entry.path {
+        end += 1;
     }
+    entries.splice(first..end, core::iter::once(entry));
 }

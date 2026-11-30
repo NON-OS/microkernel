@@ -31,7 +31,13 @@ pub(super) fn size(
     while more {
         let byte = *data.get(*at).ok_or(PackError::Truncated)?;
         *at += 1;
-        value |= u64::from(byte & 0x7F) << shift;
+        let chunk = u64::from(byte & 0x7F);
+        // A chunk that would shift past bit 63, or lose bits doing so, is a
+        // size no object has; a hostile pack sends one to make this panic.
+        if shift >= 64 || (chunk << shift) >> shift != chunk {
+            return Err(PackError::Overflow);
+        }
+        value |= chunk << shift;
         shift += 7;
         more = byte & 0x80 != 0;
     }
@@ -47,6 +53,10 @@ pub(super) fn offset(data: &[u8], at: &mut usize) -> Result<u64, PackError> {
     while byte & 0x80 != 0 {
         byte = *data.get(*at).ok_or(PackError::Truncated)?;
         *at += 1;
+        // git refuses the same overflow ("offset value overflow").
+        if value >= (u64::MAX >> 7) {
+            return Err(PackError::Overflow);
+        }
         value = ((value + 1) << 7) | u64::from(byte & 0x7F);
     }
     Ok(value)
