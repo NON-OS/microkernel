@@ -29,15 +29,16 @@ use super::consts::{
 use super::error::KeyError;
 use super::wire::{checked, frame, u32_at};
 
-/// The password session handle, for the project hierarchy's own empty auth.
-const TPM_RS_PW: u32 = 0x4000_0009;
-
-pub(in crate::security::tpm) fn build_create(policy: &[u8; DIGEST_LEN]) -> Vec<u8> {
+/// CreatePrimary under the owner hierarchy, authorised by `auth_session`:
+/// the password session for the empty owner authValue, or a policy session
+/// (primary.rs). Either takes the same empty auth area, with continueSession
+/// clear.
+pub(in crate::security::tpm) fn build_create(policy: &[u8; DIGEST_LEN], auth_session: u32) -> Vec<u8> {
     let template = template(policy);
     let mut body = Vec::with_capacity(32 + template.len());
     body.extend_from_slice(&TPM_RH_OWNER.to_be_bytes());
     let mut auth = [0u8; 9];
-    auth[..4].copy_from_slice(&TPM_RS_PW.to_be_bytes());
+    auth[..4].copy_from_slice(&auth_session.to_be_bytes());
     body.extend_from_slice(&(auth.len() as u32).to_be_bytes());
     body.extend_from_slice(&auth);
     // inSensitive: no auth value and no caller data, the TPM supplies the key.

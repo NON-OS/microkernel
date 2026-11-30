@@ -35,12 +35,13 @@ pub use super::install_source_kinds::*;
 /* The modules an installer is given, beside the firmware package's files.
  * The TCG log is not among them: it records this machine's firmware, which
  * an installed disk measures afresh. */
-const SERVED: [u32; 5] = [
+const SERVED: [u32; 6] = [
     KIND_LOADER_IMAGE,
     KIND_KERNEL_IMAGE,
     KIND_BOOT_MEDIA,
     KIND_BOOT_TRAILER,
     KIND_BOOT_ROOT_RECORD,
+    KIND_FLOOR_APPROVAL,
 ];
 
 /// `kind`, `offset` into that image, destination and its length. Returns the

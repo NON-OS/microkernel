@@ -61,6 +61,9 @@ pub(in super::super) fn protected(base: u64, end: u64) -> Option<Hardware> {
     if super::power_regs::touches(SPACE_MEMORY, base, end) {
         return Some(Hardware::PowerControl);
     }
+    if crate::arch::tpm_window().is_some_and(|(at, len)| hit(at, len)) {
+        return Some(Hardware::Tpm);
+    }
     let msix = crate::hardware::broker::mmio::msix_exclusion::protected_regions();
     msix.iter().any(|&(lo, hi)| lo < end && base < hi).then_some(Hardware::Msix)
 }

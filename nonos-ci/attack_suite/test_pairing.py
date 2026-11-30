@@ -20,18 +20,25 @@
 import unittest
 
 from .judge import judge
-from .sample import passing
+from .sample import GATES, passing
 from .test_judge import with_capsule
+
+
+def main_run(attempts):
+    """The capsule's own attempts, not its gates' (gates.py pairs those with
+    the kernel's [CAP-KILL])."""
+    return [a for a in attempts if a.name == "cap-escape" and not a.how.startswith(GATES)]
+
 
 class Pairing(unittest.TestCase):
     def test_capsule_lines_carry_the_attackers_own_deny(self):
-        caps = [a for a in judge(passing()).attempts if a.name == "cap-escape"]
+        caps = main_run(judge(passing()).attempts)
         self.assertTrue(caps)
         self.assertTrue(all(a.kernel and a.kernel.startswith("[KLOG WARN] [CAP-DENY] pid=41 ") for a in caps))
 
     def test_another_pids_deny_is_not_borrowed(self):
         logs = with_capsule(lambda t: t.replace("[CAP-DENY] pid=41", "[CAP-DENY] pid=7"))
-        self.assertTrue(all(a.kernel is None for a in judge(logs).attempts if a.name == "cap-escape"))
+        self.assertTrue(all(a.kernel is None for a in main_run(judge(logs).attempts)))
 
     def test_a_deny_before_the_previous_attempt_is_not_borrowed(self):
         log = ("[ATTACK-START] capsule pid 41\n[CAP-DENY] pid=41 syscall=MkIpcSend(1)\n"

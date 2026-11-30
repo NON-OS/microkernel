@@ -1,0 +1,71 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! How large each artifact of MkCapsuleLoad, MkProcSpawn and MkCapsuleVerify
+//! may be, and the pieces it is copied in. No kernel types: kernel_proofs
+//! mounts this file.
+//!
+//! Every artifact used to take up to 16 MiB, so one call could have the
+//! kernel zero and copy 80 MiB before it read a byte of any of them. Only
+//! the image needs that much. copy.rs holds the other bounds, at compile
+//! time, to the largest encoding each decoder accepts.
+
+/// The image: as large as the installer reads from the store.
+pub(crate) const ELF_MAX: usize = 16 * 1024 * 1024;
+/// A nonos-id certificate or a capsule manifest. Both decoders refuse
+/// trailing bytes and bound every count and length; the largest either
+/// accepts is under 40 KiB.
+pub(crate) const RECORD_MAX: usize = 64 * 1024;
+/// A v4 attestation trailer: a proof of at most 256 KiB and, before it, a
+/// header and a path of at most 1054 bytes.
+pub(crate) const TRAILER_MAX: usize = 260 * 1024;
+/// The argument blob: argv's own bound, ARGV_BYTES_MAX.
+pub(crate) const ARGS_MAX: usize = 4096;
+/// How much is copied between two yields of the CPU.
+pub(crate) const PIECE: usize = 256 * 1024;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Artifact {
+    Elf,
+    Cert,
+    Manifest,
+    Trailer,
+    Args,
+}
+
+impl Artifact {
+    pub(crate) const fn max(self) -> usize {
+        match self {
+            Artifact::Elf => ELF_MAX,
+            Artifact::Cert | Artifact::Manifest => RECORD_MAX,
+            Artifact::Trailer => TRAILER_MAX,
+            Artifact::Args => ARGS_MAX,
+        }
+    }
+}
+
+/// Whether a blob of `len` bytes may be copied as `kind`: never empty, never
+/// past its bound.
+pub(crate) fn admitted(kind: Artifact, len: u32) -> bool {
+    let n = len as usize;
+    n != 0 && n <= kind.max()
+}
+
+/// The (offset, length) pieces a blob of `len` bytes is copied in, in order,
+/// none longer than PIECE.
+pub(crate) fn pieces(len: usize) -> impl Iterator<Item = (usize, usize)> {
+    (0..len).step_by(PIECE).map(move |at| (at, (len - at).min(PIECE)))
+}

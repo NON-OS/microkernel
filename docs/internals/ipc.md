@@ -2,7 +2,7 @@
 
 `src/ipc/` is the kernel's message passing: byte-budgeted per-name inbox queues, a MAC-authenticated channel bus, the router helpers the IPC syscalls call, and FIFO pipes for fd tables. Capsules never share memory to talk; they send messages that wait in kernel inboxes, under a fixed byte budget that bounds how much memory all the waiting messages can hold.
 
-The budget is the load-bearing invariant: all inboxes together hold at most 96 MiB, one inbox at most 16 MiB, and one sender at most half of any one inbox.
+The budget is the load-bearing invariant: all inboxes together hold at most 96 MiB and never more than half the kernel heap, a thread group at most 8 MiB across the inboxes its own threads own, one inbox at most 16 MiB, and one sender, a whole thread group, at most half of any one inbox's bytes and half of its messages.
 
 ## A message through an inbox
 
@@ -11,7 +11,7 @@ flowchart TB
     send["syscall ipc send"] --> route["kernel_route_ipc<br/>kernel_ipc.rs:53"]
     route --> perm["kernel_check_ipc_permission<br/>kernel_ipc.rs:45"]
     perm --> enq["try_enqueue_strict<br/>nonos_inbox/registry.rs:148"]
-    enq --> budget["Held::admit vs budget<br/>nonos_inbox/budget.rs:41-43"]
+    enq --> budget["Held::admit_with vs budget<br/>nonos_inbox/budget.rs:59-73"]
     budget -->|over budget| reject["StrictEnqueueError"]
     budget -->|ok| inbox[("named inbox")]
     recv["syscall ipc recv"] --> deq["try_dequeue_existing<br/>nonos_inbox/registry.rs:178"]
@@ -28,7 +28,7 @@ src/ipc/
   mod.rs
   kernel_ipc.rs      router helpers for the IPC syscalls (permission + route)
   nonos_inbox/       the budgeted per-name inbox queues
-    budget.rs        TOTAL_BYTES_MAX / INBOX_BYTES_MAX / SHARE_BYTES_MAX and admission
+    budget.rs        TOTAL_BYTES_MAX / INBOX_BYTES_MAX / SHARE_BYTES_MAX / OWN_BYTES_MAX and admission
     registry.rs      register_inbox, try_enqueue_strict, try_dequeue_existing
     take.rs, waiter.rs, drop_pid.rs, stats.rs
   nonos_channel/     the MAC-authenticated channel bus
@@ -40,9 +40,11 @@ src/ipc/
 
 | Item | Where | What it does |
 |---|---|---|
-| `TOTAL_BYTES_MAX` | `src/ipc/nonos_inbox/budget.rs:41` | All inboxes together: 96 MiB. |
-| `INBOX_BYTES_MAX` | `src/ipc/nonos_inbox/budget.rs:42` | One inbox: 16 MiB. |
-| `SHARE_BYTES_MAX` | `src/ipc/nonos_inbox/budget.rs:43` | One sender into one inbox: 8 MiB (half an inbox). |
+| `TOTAL_BYTES_MAX` | `src/ipc/nonos_inbox/budget.rs:59` | All inboxes together: 96 MiB. |
+| `INBOX_BYTES_MAX` | `src/ipc/nonos_inbox/budget.rs:60` | One inbox: 16 MiB. |
+| `SHARE_BYTES_MAX` | `src/ipc/nonos_inbox/budget.rs:61` | One sender into one inbox: 8 MiB (half an inbox). |
+| `OWN_BYTES_MAX` | `src/ipc/nonos_inbox/budget.rs:64` | One thread group across the inboxes its own threads own: 8 MiB. |
+| `total_cap` | `src/ipc/nonos_inbox/budget.rs:69` | The total on this machine: half the kernel heap, at most `TOTAL_BYTES_MAX`. |
 | `try_enqueue_strict` | `src/ipc/nonos_inbox/registry.rs:148` | Budgeted enqueue; fails if over budget. |
 | `try_dequeue_existing` | `src/ipc/nonos_inbox/registry.rs:178` | Pop one message from an inbox. |
 | `register_inbox` | `src/ipc/nonos_inbox/registry.rs:86` | Create a named inbox for an owner pid. |

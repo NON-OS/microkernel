@@ -31,6 +31,10 @@ pub enum Hardware {
     Msix,
     /// A power control register the FADT puts in memory (`power`).
     PowerControl,
+    /// The TPM's register window: the kernel alone sends the TPM commands,
+    /// and a capsule holding these pages could send its own, past every
+    /// authorisation the kernel keeps (NKA-2026-006).
+    Tpm,
 }
 
 /// Legacy devices whose ports the kernel owns.

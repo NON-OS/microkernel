@@ -53,3 +53,5 @@ pub(in crate::security::tpm) const PCR_SELECT_BYTES: usize = 3;
 
 /// TPM2B_MAX_BUFFER allows 1024. A label is a name, not a payload.
 pub const LABEL_MAX: usize = 64;
+/* bound_label.rs keeps its own copy, to stay free of imports. */
+const _: () = assert!(LABEL_MAX == super::bound_label::LABEL_MAX);

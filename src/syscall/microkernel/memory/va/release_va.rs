@@ -22,3 +22,13 @@ pub(crate) fn release_va(base: u64, pages: u64) -> bool {
     };
     with_process_mut(pid, |pcb| pcb.mmap_va.lock().release(base, pages)).unwrap_or(false)
 }
+
+/// True when a munmap of `[base, base + pages * 4 KiB)` would take part of
+/// a guarded range, or its guards, but not the whole range (MmapVa::
+/// cuts_guarded). Asked before anything is unmapped.
+pub(crate) fn cuts_guarded(base: u64, pages: u64) -> bool {
+    let Some(pid) = current_pid() else {
+        return false;
+    };
+    with_process_mut(pid, |pcb| pcb.mmap_va.lock().cuts_guarded(base, pages)).unwrap_or(false)
+}

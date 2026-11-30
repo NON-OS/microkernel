@@ -25,8 +25,8 @@ use super::command::{build_policy_authorize, parse_policy_authorize};
 use super::consts::APPROVED_PCRS;
 use super::public::p256_name;
 use super::verify::verified;
-use crate::security::tpm::machine_key::create::{build_create, parse_create};
 use crate::security::tpm::machine_key::flush::build_flush;
+use crate::security::tpm::machine_key::primary::{create_primary, current};
 use crate::security::tpm::machine_key::policy::{
     build_get_digest, build_policy_pcr, parse_get_digest, parse_policy_pcr,
 };
@@ -48,7 +48,7 @@ pub(super) fn under_session<R>(
     ))?)?;
     parse_policy_pcr(&run(&build_policy_pcr(session, machine))?)?;
     let policy = parse_get_digest(&run(&build_get_digest(session))?)?;
-    let key = parse_create(&run(&build_create(&policy))?)?;
+    let key = create_primary(&policy, current()?)?;
     let result = f(key, session);
     let _ = run(&build_flush(key));
     result

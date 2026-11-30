@@ -42,6 +42,12 @@ pub const SYS_DEV_ROOT_LOCAL: u64 = tag4(b"MDRO");
 pub const SYS_LOCAL_CONSENT: u64 = tag4(b"MLCG");
 /// Restore that consent, at setup, from the token a grant returned.
 pub const SYS_LOCAL_RESTORE: u64 = tag4(b"MLCR");
+/// Interim (NKA-2026-006): the TPM owner seal.
+pub const SYS_TPM_OWNER: u64 = tag4(b"MTOW");
+/// The keyring's question about a workbench member (workbench_of.rs).
+pub const SYS_WORKBENCH_OF: u64 = tag4(b"MWBO");
+/// The desktop shell asks the person for a workbench widening (workbench_consent.rs).
+pub const SYS_WORKBENCH_CONSENT: u64 = tag4(b"MWBC");
 /// Start the program a distribution package installed.
 pub const SYS_APP_LAUNCH: u64 = tag4(b"MAPL");
 /// Where an asked-for install stands.

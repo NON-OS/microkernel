@@ -40,6 +40,7 @@ pub(in crate::security::tpm) mod hmac;
 mod kernel_label;
 mod pcrs;
 pub(in crate::security::tpm) mod policy;
+pub(in crate::security::tpm) mod primary;
 pub(in crate::security::tpm) mod run;
 pub(in crate::security::tpm) mod session;
 pub(in crate::security::tpm) mod wire;

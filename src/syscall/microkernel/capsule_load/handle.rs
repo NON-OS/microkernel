@@ -14,13 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::bounds::Artifact;
 use super::copy::read_blob;
 use super::errno::load_errno;
 use super::request::CapsuleLoadRequest;
 use crate::kernel_core::process_spawn::capsule_spawn::{
     load_capsule_from_vfs, AttestedParent, CapsuleArtifacts,
 };
-use crate::syscall::microkernel::errnos::ERRNO_FAULT;
+use crate::capabilities::Capability;
+use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_PERM};
 
 // Load and spawn a capsule whose artifacts were read from the store by the
 // installer and passed in by pointer. Returns the new pid or a negative errno.
@@ -34,6 +36,7 @@ pub fn sys_capsule_load(req_ptr: u64) -> i64 {
 }
 
 fn run(req_ptr: u64) -> Result<i64, i64> {
+    starts_children()?;
     let size = core::mem::size_of::<CapsuleLoadRequest>();
     if crate::usercopy::validate_user_read(req_ptr, size).is_err() {
         return Err(ERRNO_FAULT);
@@ -41,15 +44,15 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
     let req: CapsuleLoadRequest =
         crate::usercopy::read_user_value(req_ptr).map_err(|_| ERRNO_FAULT)?;
     let artifacts = CapsuleArtifacts {
-        elf: read_blob(req.elf_ptr, req.elf_len)?,
-        cert: read_blob(req.cert_ptr, req.cert_len)?,
-        manifest: read_blob(req.manifest_ptr, req.manifest_len)?,
-        trailer: read_blob(req.trailer_ptr, req.trailer_len)?,
+        elf: read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?,
+        cert: read_blob(Artifact::Cert, req.cert_ptr, req.cert_len)?,
+        manifest: read_blob(Artifact::Manifest, req.manifest_ptr, req.manifest_len)?,
+        trailer: read_blob(Artifact::Trailer, req.trailer_ptr, req.trailer_len)?,
     };
     let args = if req.args_len == 0 {
         alloc::vec::Vec::new()
     } else {
-        read_blob(req.args_ptr, req.args_len)?
+        read_blob(Artifact::Args, req.args_ptr, req.args_len)?
     };
     let on_behalf_of = resolve_on_behalf_of(req.on_behalf_of);
     let pid = load_capsule_from_vfs(artifacts, req.requested_caps, &args, on_behalf_of)
@@ -65,6 +68,25 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
 // attribution, exactly as if the field were zero; this never turns into a
 // hard error, since a forged, stale, or dead field must fail closed, not
 // surface a capability probe.
+/*
+ * The table admits any caller with CoreExec, IPC and Memory, which every
+ * application holds, and the ABI cannot publish an all-of with an any-of. So
+ * the handler asks the rest itself: the installer, which may name the new
+ * capsule's parent (SpawnBroker), or a program allowed to start children of
+ * its own (ProcessSpawn). A capsule with neither starts nothing, whatever
+ * signed bytes it can read.
+ */
+fn starts_children() -> Result<(), i64> {
+    let caller = crate::process::current_pid().ok_or(ERRNO_PERM)?;
+    let may = Capability::SpawnBroker.bit() | Capability::ProcessSpawn.bit();
+    if crate::process::caps::bits(caller).is_some_and(|held| held & may != 0) {
+        return Ok(());
+    }
+    let line = alloc::format!("[CAP-DENY] capsule load: pid={caller} holds neither SpawnBroker nor ProcessSpawn");
+    crate::sys::serial::println(line.as_bytes());
+    Err(ERRNO_PERM)
+}
+
 fn resolve_on_behalf_of(raw: u32) -> Option<AttestedParent> {
     AttestedParent::attest(raw)
 }

@@ -18,7 +18,7 @@
 set -euo pipefail
 
 PIN_FILE='third_party/pqclean/PROVENANCE.md'
-EXPECTED='2306482bedca390e1c9e83508a86a81f7f6a83a2'
+EXPECTED='0fd27931b0d2587e95c0715c2d9065a07dcc7304'
 
 if [ ! -f "${PIN_FILE}" ]; then
     echo "missing ${PIN_FILE}" >&2

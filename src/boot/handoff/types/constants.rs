@@ -54,6 +54,9 @@ pub mod flags {
     pub const PROFILE_RECOVERY: u64 = 1 << 15;
     /* No framebuffer, and fb.pixel_format says why (refusal.rs); never with FB. */
     pub const FB_REFUSED: u64 = 1 << 16;
+    /* The boot menu's "Device memory" setting: full memory access allowed to
+     * devices when no IOMMU is in service. Set only by the loader. */
+    pub const DMA_CONSENT: u64 = 1 << 17;
 
     pub use super::super::flag_names::flag_names;
 }

@@ -14,9 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::capabilities::{
-    create_token, revoke_token, Capability, CapabilityToken,
-};
+use crate::capabilities::{create_token, revoke_token, Capability, CapabilityToken};
 
 pub fn current_caps() -> Option<CapabilityToken> {
     let proc = crate::process::current_process()?;
@@ -37,8 +35,4 @@ pub fn mint_process_token(
 
 pub fn revoke_process_token(token: &CapabilityToken) {
     revoke_token(token.owner_module, token.nonce);
-}
-
-pub fn is_token_valid(token: &CapabilityToken) -> bool {
-    token.is_valid()
 }

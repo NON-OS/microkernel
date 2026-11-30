@@ -19,6 +19,7 @@ pub mod fence;
 mod forbidden;
 mod forbidden_image;
 mod forbidden_iommu;
+mod forbidden_tpm;
 mod forbidden_ranges;
 mod map;
 mod map_bar;

@@ -23,9 +23,12 @@ pub mod framebuffer;
 pub mod handoff;
 pub mod info;
 pub mod map_window;
+mod layout;
 pub mod memory;
 mod memory_read;
 pub mod refusal;
+pub mod floor_approval;
+pub mod rollback;
 mod refusal_says;
 pub mod security;
 
@@ -42,6 +45,8 @@ pub use handoff::BootHandoffV1;
 pub use info::{AcpiInfo, Module, Modules, SmbiosInfo, Timing};
 pub use memory::{memory_type, MemoryMap, MemoryMapEntry};
 pub use refusal::{refusal, FbRefusal};
+pub use floor_approval::{floor_approval_shaped, MODULE_KIND_FLOOR_APPROVAL};
+pub use rollback::{RollbackRecord, MODULE_KIND_ROLLBACK, ROLLBACK_LEN};
 pub use security::{AttestPolicy, Measurements, RngSeed, ZkAttestation};
 
 pub const MAX_CMDLINE: usize = constants::MAX_CMDLINE_LEN;

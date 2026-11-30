@@ -20,7 +20,7 @@
 //! bytes copied, 0 when the inbox is empty, or a negative errno.
 
 use super::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
-use crate::process::{current_pid, get_parent_pid};
+use crate::process::{current_process_id, get_parent_pid};
 
 pub fn sys_proc_output(pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
     if buf_ptr == 0 || buf_len == 0 || pid == 0 || pid > u32::MAX as u64 {
@@ -30,7 +30,8 @@ pub fn sys_proc_output(pid: u64, buf_ptr: u64, buf_len: usize) -> i64 {
     // Without this any IPC-capable capsule could read another capsule's output
     // by passing its pid, since the inbox name is derived from the argument.
     let target = pid as u32;
-    let caller = current_pid().unwrap_or(0);
+    // The caller's process is the parent, whichever of its threads reads.
+    let caller = current_process_id().unwrap_or(0);
     if caller == 0 || parent_of(target) != Some(caller) {
         return ERRNO_PERM;
     }

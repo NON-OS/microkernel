@@ -19,7 +19,7 @@ use crate::syscall::microkernel::errnos::ERRNO_INVAL;
 
 use super::accounting::record_munmap;
 use super::consts::{is_user_space, MAX_MMAP_SIZE, PAGE_SIZE};
-use super::va::{release_va, unmap_range};
+use super::va::{cuts_guarded, release_va, unmap_range};
 
 pub fn sys_munmap(addr: u64, length: usize) -> i64 {
     if addr == 0 || length == 0 {
@@ -46,6 +46,12 @@ pub fn sys_munmap(addr: u64, length: usize) -> i64 {
         return ERRNO_INVAL;
     }
     let pages = ((length + PAGE_SIZE - 1) / PAGE_SIZE) as u64;
+    // A guarded range comes back whole or not at all. Refused here, before
+    // the unmap: the release below refused it too, but only after its pages
+    // were gone, and the call still answered 0.
+    if cuts_guarded(addr, pages) {
+        return ERRNO_INVAL;
+    }
     let pid = current_pid().unwrap_or(0);
     unmap_range(pid, addr, pages);
     if !release_va(addr, pages) {

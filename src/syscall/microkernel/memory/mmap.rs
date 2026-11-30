@@ -19,13 +19,19 @@ use crate::process::current_pid;
 use crate::syscall::microkernel::errnos::{ERRNO_INVAL, ERRNO_NOMEM, ERRNO_PERM};
 
 use super::accounting::record_mmap;
-use super::consts::{is_user_space, MAX_MMAP_SIZE, PAGE_SIZE, PROT_EXEC, PROT_WRITE};
-use super::va::{any_mapped, map_fresh, release_va, reserve_va};
+use super::consts::{flags_refused, is_user_space, MAP_GUARDED, MAX_MMAP_SIZE, PAGE_SIZE, PROT_EXEC, PROT_WRITE};
+use super::va::{any_mapped, map_fresh, release_va, reserve_fixed, reserve_va, reserve_va_guarded};
 pub fn sys_mmap(addr: u64, length: usize, prot: u32, _flags: u32) -> i64 {
     let pid = current_pid().unwrap_or(0);
     if length == 0 || length > MAX_MMAP_SIZE {
         return ERRNO_INVAL;
     }
+    // The flags argument carries the protection bits and MAP_GUARDED
+    // (consts.rs flags_refused says what is refused, and why).
+    if flags_refused(addr, prot) {
+        return ERRNO_INVAL;
+    }
+    let guarded = prot & MAP_GUARDED != 0;
     if addr != 0 && !is_user_space(addr, length) {
         return ERRNO_PERM;
     }
@@ -49,7 +55,7 @@ pub fn sys_mmap(addr: u64, length: usize, prot: u32, _flags: u32) -> i64 {
     }
     let allocator_owned = addr == 0;
     let base = if allocator_owned {
-        match reserve_va(pages) {
+        match if guarded { reserve_va_guarded(pages) } else { reserve_va(pages) } {
             Some(b) => b,
             None => return ERRNO_NOMEM,
         }
@@ -62,8 +68,16 @@ pub fn sys_mmap(addr: u64, length: usize, prot: u32, _flags: u32) -> i64 {
     if !allocator_owned && any_mapped(base, pages) {
         return ERRNO_INVAL;
     }
+    // A fixed range is taken from the process's allocator too, under its
+    // lock, so another thread's allocator-chosen mmap cannot be handed it
+    // between the check above and the map below.
+    if !allocator_owned && !reserve_fixed(base, pages) {
+        return ERRNO_INVAL;
+    }
     if !map_fresh(base, pages, perms) {
-        if allocator_owned && !release_va(base, pages) {
+        // A fixed range outside the allocator's window was never recorded,
+        // so only an allocator-chosen one owes a release.
+        if !release_va(base, pages) && allocator_owned {
             crate::sys::serial::println(b"[MMAP] release_va_failed");
         }
         return ERRNO_NOMEM;

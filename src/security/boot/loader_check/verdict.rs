@@ -21,8 +21,11 @@ use spin::Once;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Verdict {
-    /// The TPM's log replays to PCR 4 and the loader it names is enrolled
-    /// under a signed root at or above the rollback floor.
+    /// The TPM's log replays to PCR 4, and the last application it measured
+    /// into PCR 4 is a loader enrolled under a signed root at or above the
+    /// rollback floor. Applications measured before it are not examined, so
+    /// this does not show the loader is what started the kernel
+    /// (nonos-boot-measure/src/gate/verdict.rs).
     Measured(Admitted),
     /// No TPM or no log: the loader file the loader handed over is enrolled,
     /// but nothing measured it, so this is the loader's word only.

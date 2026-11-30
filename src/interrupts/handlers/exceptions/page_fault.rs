@@ -30,7 +30,7 @@ use crate::security::observability::redact::redact_address;
 pub fn handle(frame: InterruptStackFrame, error_code: u64) {
     let _ctx = set_interrupt_context();
 
-    let accessed_address = super::fault_address::fault_address();
+    let Some(accessed_address) = super::fault_address::unfilled(error_code) else { return };
     crate::arch::x86_64::diag::dump_trap(b"PF", &frame, Some(error_code), Some(accessed_address));
     let exception = ExceptionContext::from_frame(&frame);
     let error = PageFaultErrorCode::from_bits(error_code);
@@ -60,6 +60,18 @@ fn try_handle_fault(ctx: &PageFaultContext, error_code: u64) -> bool {
 
     if hardening::check_guard_page_access(virt_addr) {
         crate::sys::serial::Line::new().str(b"[PF] guard page violation").end_fatal();
+        return false;
+    }
+
+    // A guard page of the process's own is never filled: the fault is the
+    // overrun the guard is there to stop, and it ends the thread.
+    if ctx.exception.is_user_mode()
+        && !ctx.error_code.is_protection_violation()
+        && crate::process::core::guard_fault::in_guard_page(ctx.accessed_address)
+    {
+        let pid = crate::process::current_pid().unwrap_or(0);
+        let mut l = crate::sys::serial::Line::new();
+        l.str(b"[PF] guard page pid=").hex(pid as u64).str(b" va=").hex(ctx.accessed_address).end();
         return false;
     }
 

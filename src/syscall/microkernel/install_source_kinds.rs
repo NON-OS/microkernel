@@ -28,6 +28,10 @@ pub const KIND_BOOT_MEDIA: u32 = crate::boot::handoff::types::MODULE_KIND_BOOT_M
  * halts at "The bootloader could not be checked". */
 pub const KIND_BOOT_TRAILER: u32 = crate::boot::handoff::types::MODULE_KIND_BOOT_TRAILER;
 pub const KIND_BOOT_ROOT_RECORD: u32 = crate::boot::handoff::types::MODULE_KIND_BOOT_ROOT_RECORD;
+/* The release's approvals of the rollback floor's writes, `floor.approval`
+ * on the ESP: without them an installed loader cannot start or raise the
+ * floor (NKA-2026-006). */
+pub const KIND_FLOOR_APPROVAL: u32 = crate::boot::handoff::types::MODULE_KIND_FLOOR_APPROVAL;
 /* The release's approval of this kernel, `kernel.approval` on the ESP. The
  * loader hands it over in the attest policy rather than as a module, so it
  * is read from there, under a number no module kind takes. */

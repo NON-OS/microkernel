@@ -17,7 +17,7 @@
 //! The handoff flags' names, in bit order (constants.rs flags re-exports it).
 
 pub fn flag_names(flags: u64) -> &'static [&'static str] {
-    const NAMES: [&str; 17] = [
+    const NAMES: [&str; 18] = [
         "W^X",
         "NXE",
         "SMEP",
@@ -35,6 +35,7 @@ pub fn flag_names(flags: u64) -> &'static [&'static str] {
         "AIRGAP",
         "RECOVERY",
         "FB-REFUSED",
+        "DMA-CONSENT",
     ];
-    &NAMES[..(64 - flags.leading_zeros() as usize).min(17)]
+    &NAMES[..(64 - flags.leading_zeros() as usize).min(18)]
 }

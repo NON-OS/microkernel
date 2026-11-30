@@ -36,8 +36,6 @@ mod proc_mirror;
 
 use super::errnos::{ERRNO_FAULT, ERRNO_INVAL};
 
-pub(super) use proc_mirror::mirror_to_proc_inbox;
-
 const MAX_LEN: usize = 256;
 
 pub fn sys_mk_debug(user_ptr: u64, len: u64) -> i64 {

@@ -32,6 +32,12 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         | SyscallNumber::MkDevRootLocal
         | SyscallNumber::MkLocalConsent
         | SyscallNumber::MkLocalRestore => caps.can_enrol_dev_root(),
+        /* STATE needs no capability; SEAL checks its caller itself. */
+        SyscallNumber::MkTpmOwner => caps.is_valid(),
+        /* The handler answers the keyring alone (caller_owns), so a valid token is the table's whole ask. */
+        SyscallNumber::MkWorkbenchOf => caps.is_valid(),
+        /* The handler answers the desktop shell alone (caller_owns), so a valid token is the table's whole ask. */
+        SyscallNumber::MkWorkbenchConsent => caps.is_valid(),
 
         SyscallNumber::MkTimeAdjust => caps.can_set_time(),
 
@@ -45,6 +51,17 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
 
         /* Whether a message's sender holds one right; the installer's question. */
         SyscallNumber::MkCapsOf => caps.is_valid() && caps.grants(Capability::SpawnBroker),
+
+        /* A signed program as the caller's own child, inside the caller's caps. */
+        SyscallNumber::MkProcSpawn => {
+            caps.is_valid()
+                && caps.grants_all(&[
+                    Capability::CoreExec,
+                    Capability::IPC,
+                    Capability::Memory,
+                    Capability::ProcessSpawn,
+                ])
+        }
 
         SyscallNumber::MkCapsuleVerify => {
             caps.is_valid()

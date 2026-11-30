@@ -40,6 +40,8 @@ pub const ERRNO_NOTTY: i64 = -25;
 pub const ERRNO_FBIG: i64 = -27;
 /* The volume has no room for the bytes still to come. */
 pub const ERRNO_NOSPC: i64 = -28;
+/* A write to a pipe whose reader has exited. */
+pub const ERRNO_PIPE: i64 = -32;
 /* A DMA map whose device address a 32-bit descriptor cannot carry. */
 pub const ERRNO_RANGE: i64 = -34;
 pub const ERRNO_NOSYS: i64 = -38;

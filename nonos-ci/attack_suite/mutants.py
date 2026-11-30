@@ -26,13 +26,16 @@ as the boots wrote them:
   - an escape said without the colon, and an attack line split mid-word;
   - the attacker's fault: its trap for another pid, the log ending at the
     trap, a kernel fault after it, and the fault replaced by a line that
-    claims its refusal."""
+    claims its refusal;
+  - each gate (gates.py): its kill removed, its kill for another pid, its
+    kill at another call, and its line removed."""
 
 import re
 
 from .fault import FAULT, TRAP
+from .gates import GATE
 from .judge import judge
-from .mutant_edits import FORGED, at_trap, first, own, per_line
+from .mutant_edits import FORGED, at_trap, first, gate_kill, own, per_line
 from .rules import ATTACKS, ROWS
 
 def transforms():
@@ -56,6 +59,10 @@ def transforms():
     yield "an attack line split mid-word", lambda t: t + "[ATTACK] cap-escape ESC\nAPED: x\n"
     yield "fault: the trap names another pid", per_line(TRAP.match, lambda l: re.sub(r"pid=0x[0-9a-f]+", "pid=0xffff", l))
     yield "fault: the log ends at the trap", at_trap
+    yield "gate: its kill removed", gate_kill(lambda l: "")
+    yield "gate: its kill names another pid", gate_kill(lambda l: re.sub(r"pid=\d+", "pid=9999", l))
+    yield "gate: its kill names another call", gate_kill(lambda l: re.sub(r"syscall=Mk\w+", "syscall=MkYield", l))
+    yield "gate: its line removed", first(GATE.search, lambda l: "")
     yield "fault: the kernel faults after", lambda t: t + "[PANIC PF] fatal kernel fault, no recovery path rip=0x1\n" \
         if FAULT.search(t) else t
 

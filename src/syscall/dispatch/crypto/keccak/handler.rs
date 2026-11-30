@@ -19,7 +19,7 @@ extern crate alloc;
 use crate::capabilities::Capability;
 use crate::syscall::dispatch::{errno, require_capability};
 use crate::syscall::SyscallResult;
-use crate::usercopy::{copy_from_user, copy_to_user};
+use crate::usercopy::{copy_to_user, read_user_bytes, UsercopyError};
 
 /// keccak256 over a user buffer. Pure hash, no key material.
 ///
@@ -35,10 +35,12 @@ pub fn handle_crypto_keccak256(data: u64, len: u64, out: u64, out_len: u64) -> S
     if out == 0 || out_len != 32 {
         return errno(22);
     }
-    let mut input = alloc::vec![0u8; len as usize];
-    if copy_from_user(data, &mut input).is_err() {
-        return errno(14);
-    }
+    // Fallible, as in hash/handler.rs.
+    let input = match read_user_bytes(data, len as usize) {
+        Ok(v) => v,
+        Err(UsercopyError::SizeTooLarge) => return errno(12),
+        Err(_) => return errno(14),
+    };
     let digest = crate::crypto::sha3::keccak256(&input);
     if copy_to_user(out, &digest).is_err() {
         return errno(14);

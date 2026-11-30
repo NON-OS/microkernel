@@ -17,14 +17,15 @@
 //! A capsule's payload, copied in to a buffer zeroed when it drops (C8).
 
 use crate::ipc::nonos_channel::Payload;
-use crate::syscall::microkernel::errnos::ERRNO_FAULT;
+use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_NOMEM};
 
-/// The `len` bytes at `buf`, or ERRNO_FAULT.
+/// The `len` bytes at `buf`; ERRNO_FAULT, or ERRNO_NOMEM when the heap
+/// cannot hold them.
 pub(super) fn copy_in(buf: u64, len: usize) -> Result<Payload, i64> {
     if crate::usercopy::validate_user_read(buf, len).is_err() {
         return Err(ERRNO_FAULT);
     }
-    let mut data = Payload::zeroed(len);
+    let mut data = Payload::try_zeroed(len).ok_or(ERRNO_NOMEM)?;
     crate::usercopy::copy_from_user(buf, &mut data).map_err(|_| ERRNO_FAULT)?;
     Ok(data)
 }
