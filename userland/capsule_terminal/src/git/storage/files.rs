@@ -59,3 +59,22 @@ pub(super) fn is_dir(s: &VfsStorage, path: &str) -> bool {
     let full = s.full(path);
     matches!(vfs::stat_full(s.owner, full.as_bytes()), Ok((_, true, _, _)))
 }
+
+/// `errmsg(-2)` is "not found"; any other failure is Io, matching what
+/// `read` and `write` already do for the same wire errno.
+fn map_err(e: &str) -> StorageError {
+    if e == "not found" { StorageError::NotFound } else { StorageError::Io }
+}
+
+pub(super) fn remove_file(s: &VfsStorage, path: &str) -> Result<(), StorageError> {
+    let full = s.full(path);
+    vfs::unlink(s.owner, full.as_bytes()).map_err(map_err)
+}
+
+/// 0755 or 0644: the two modes git itself ever asks for (the executable bit),
+/// never a mode a repository's own tree data chose.
+pub(super) fn set_executable(s: &VfsStorage, path: &str, executable: bool) -> Result<(), StorageError> {
+    let full = s.full(path);
+    let mode = if executable { 0o755 } else { 0o644 };
+    vfs::chmod(s.owner, full.as_bytes(), mode).map_err(map_err)
+}

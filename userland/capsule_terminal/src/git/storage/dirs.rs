@@ -52,3 +52,12 @@ pub(super) fn read_dir(s: &VfsStorage, path: &str) -> Result<Vec<String>, Storag
     // The server returns full paths; the trait wants the names inside.
     Ok(paths.iter().filter_map(|p| p.rsplit('/').next().map(String::from)).collect())
 }
+
+/// Only an empty directory: `recursive` is for the trait's own semantics
+/// (an empty directory, refused when it holds anything), not git's rmdir.
+pub(super) fn remove_dir(s: &VfsStorage, path: &str) -> Result<(), StorageError> {
+    let full = s.full(path);
+    vfs::rmdir(s.owner, full.as_bytes(), false).map_err(|e| {
+        if e == "not found" { StorageError::NotFound } else { StorageError::Io }
+    })
+}

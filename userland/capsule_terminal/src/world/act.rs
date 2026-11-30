@@ -57,7 +57,10 @@ impl World {
                 self.guide.pass(Step::Sign);
                 self.panel.open = true;
             }
-            None => return false,
+            // Placed on the street (spot.rs) ahead of their own panel; E
+            // here does nothing yet rather than claim a feature that is
+            // not built.
+            Some(Spot::Board) | Some(Spot::Door) | None => return false,
         }
         true
     }
