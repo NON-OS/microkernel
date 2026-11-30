@@ -89,6 +89,10 @@ def args():
                             "viewer over an SSH tunnel; serial to --serial. --vnc-password sets the "
                             "password, otherwise one is generated and printed")
     ap.add_argument("--vnc-password", help="the VNC server's password (with --vnc)")
+    ap.add_argument("--keymap", default="en-us",
+                   help="the physical keyboard QEMU's VNC server assumes (qemu -k names, "
+                        "e.g. it, de, fr): must match the real keyboard, independent of "
+                        "whatever layout the guest OS itself is set to")
     ap.add_argument("--serial", default=f"{TARGET}/serial.log")
     ap.add_argument("--timeout", type=int, default=0, help="seconds before a headless or shown boot is stopped")
     ap.add_argument("--expect", action="append", default=[], help="a pattern the serial console must show")
@@ -185,6 +189,7 @@ def main():
         vnc_secret = machine.vnc_secret(vnc_password)
         print(f"VNC on 127.0.0.1:{5900 + a.vnc}, password: {vnc_password}", flush=True)
     cmd = ["qemu-system-x86_64", "-machine", "q35", "-m", a.mem, "-smp", str(machine.cpus(a.smp)), *machine.accel(),
+           "-k", a.keymap,
            *machine.firmware(os.environ["OVMF"], vars_copy),
            *machine.disks(boot, target if (a.install_target or a.installed) else None, a.installed, a.usb),
            *machine.devices(a.net, sock, os.path.join(TARGET, "qmp.sock"), lane.swaps, forwards), *capture, *lane.args,
