@@ -21,11 +21,11 @@ pub fn build_decode_tables(t: &mut HuffmanTable) {
     let mut k = 0usize;
     let mut i = 1usize;
     while i <= 16 {
-        let mut j = 1u8;
-        while j <= t.bits[i] {
+        // A count of 255 once wrapped a u8 counter here; parse_dht refuses
+        // such a table (bits_fit.rs), and the loop counts in usize anyway.
+        for _ in 0..t.bits[i] {
             huffsize[k] = i as u8;
             k += 1;
-            j += 1;
         }
         i += 1;
     }

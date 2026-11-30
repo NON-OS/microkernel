@@ -37,4 +37,6 @@ pub mod outputs;
 #[cfg(test)]
 mod decode_fuzz_tests;
 #[cfg(test)]
+mod jpeg_dht_tests;
+#[cfg(test)]
 mod outputs_tests;

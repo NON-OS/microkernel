@@ -28,7 +28,6 @@ pub enum IconId {
     ImageViewer,
     Processes,
     Settings,
-    Snake,
     Store,
     Terminal,
     VideoPlayer,

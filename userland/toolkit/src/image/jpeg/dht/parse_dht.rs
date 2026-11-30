@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 use crate::image::types::DecodeError;
 
+use super::bits_fit::bits_fit;
 use super::build_decode_tables::build_decode_tables;
 use super::constants::MAX_HT;
 use super::huffman_table::HuffmanTable;
@@ -47,6 +48,9 @@ pub fn parse_dht(
         p += 16;
         if count > 256 || p + count > seg.len() {
             return Err(DecodeError::Truncated);
+        }
+        if !bits_fit(&t.bits) {
+            return Err(DecodeError::Unsupported);
         }
         let mut i = 0usize;
         while i < count {
