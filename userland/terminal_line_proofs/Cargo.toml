@@ -32,3 +32,5 @@ nonos_policy_proto = { path = "../policy_proto" }
 # The apps' shared text input (which key types what, the clipboard's first
 # line), which the line editor's paste reads.
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
+nonos_git = { path = "../nonos_git" }
+nonos_gitcred = { path = "../nonos_gitcred" }
