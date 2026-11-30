@@ -18,12 +18,9 @@
  * /tmp/libc-test.at holds one line
  *     <index> <state> <pass> <fail> <crash> <timeout>
  * with state r (test <index> was running), n (the batch ended cleanly and
- * <index> is next), t (a host baseline ended itself on a timeout, as a
- * SIGKILL to a Linux thread ends the process) or d (every test has run),
- * and `libc-test resume` reports an r as CRASH, a t as a timeout, and goes
- * on after it; after a d it gives the same summary again. The d is written
- * where the batches' marks are, because a test that fills memory and keeps
- * it (setenv-oom) can leave the rest of the run unable to make new files. A batch stops starting tests after BATCH_SECONDS, so the Terminal
+ * <index> is next) or t (a host baseline ended itself on a timeout, as a
+ * SIGKILL to a Linux thread ends the process), and `libc-test resume`
+ * reports an r as CRASH, a t as a timeout, and goes on after it. A batch stops starting tests after BATCH_SECONDS, so the Terminal
  * is never held for long. The last line is the summary, with the counts of
  * every batch in this boot.
  */
@@ -115,8 +112,6 @@ static int resume(int n, int *first)
 		*first = 0;
 		if (state == 'n') {
 			from = at;
-		} else if (state == 'd') {
-			from = n;
 		} else {
 			if (at < n && state == 't') {
 				counts[C_TIMEOUT]++;
@@ -289,8 +284,8 @@ int main(int argc, char **argv)
 		else if (r == 0 && t_status == 0) { counts[C_PASS]++; printf("PASS %s\n", t_table[i].name); }
 		else { counts[C_FAIL]++; printf("FAIL %s (status %d)\n", t_table[i].name, r ? r : t_status); }
 	}
-	mark(n, 'd');
 	close(at_fd);
+	remove(AT_FILE);
 	close(open(DONE_FILE, O_WRONLY | O_CREAT, 0644));
 	printf("SUMMARY total %d pass %d fail %d crash %d timeout %d skip %d\n", n + skip,
 		counts[C_PASS], counts[C_FAIL], counts[C_CRASH], counts[C_TIMEOUT], skip);

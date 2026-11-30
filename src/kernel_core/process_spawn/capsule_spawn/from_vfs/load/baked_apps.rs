@@ -40,7 +40,6 @@ pub(crate) const APPS: &[(&str, &str)] = &[
     // The SimpleX window, which a Linux run's served endpoint is held to
     // (services/registry/serves.rs).
     ("app.simplex", "systems.nonos.app.simplex"),
-    ("app.snake", "systems.nonos.app.snake"),
     ("app.store", "systems.nonos.app.store"),
     ("app.terminal", "systems.nonos.app.terminal"),
     ("app.text_editor", "systems.nonos.app.text_editor"),
@@ -51,6 +50,7 @@ pub(crate) const APPS: &[(&str, &str)] = &[
     ("tool.huniq", "systems.nonos.tool.huniq"),
     ("tool.install", "systems.nonos.tool.install"),
     ("tool.jsonxf", "systems.nonos.tool.jsonxf"),
+    ("tool.libc-test", "systems.nonos.tool.libc-test"),
     ("tool.linux", ""),
     ("tool.model-fetch", "systems.nonos.tool.model-fetch"),
     ("tool.pastel", "systems.nonos.tool.pastel"),

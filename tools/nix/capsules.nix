@@ -205,7 +205,33 @@ let
       '';
     };
 
+  # Native C programs: the NONOS C library (userland/nonos_musl, musl with its
+  # Linux system-call layer replaced) built from nixpkgs' own musl source, and
+  # the programs built against it, here the libc-test conformance suite.
+  libcTestSrc = pkgs.fetchgit {
+    url = "https://repo.or.cz/libc-test.git";
+    rev = "63e36e934e8f2bedf645303a90b64098e2af6c8f";
+    hash = "sha256-6oaoIwCFRxcPh2xZrexpU7epIGG5AOAsRzg4gCc8mvQ=";
+  };
+  libcTest = pkgs.stdenvNoCC.mkDerivation {
+    name = "nonos-upstream-libc-test";
+    src = src.paths [ "userland/nonos_musl" ];
+    nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.gnumake ];
+    dontConfigure = true;
+    buildPhase = ''
+      export HOME=$TMPDIR
+      MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
+      LIBC_TEST_CC=$TMPDIR/musl/nonos-cc OBJCOPY=llvm-objcopy \
+        bash userland/nonos_musl/test/build-libc-test.sh ${libcTestSrc} $TMPDIR/lt
+    '';
+    installPhase = ''
+      mkdir -p $out/bin
+      cp $TMPDIR/lt/libc-test $out/bin/libc-test
+    '';
+  };
+
   upstream = {
+    libc-test = libcTest;
     ripgrep = upstreamTool { tool = "rg"; dir = "userland/upstream-src/ripgrep-14.1.1"; lock = ./locks/ripgrep-14.1.1.Cargo.lock; };
     sd = upstreamTool { tool = "sd"; dir = "userland/upstream-src/sd-1.0.0"; lock = src.root + "/userland/upstream-src/sd-1.0.0/Cargo.lock"; };
     tokio-smoke = upstreamTool { tool = "tokio-smoke"; dir = "userland/upstream-src/tokio-smoke"; lock = src.root + "/userland/upstream-src/tokio-smoke/Cargo.lock"; };

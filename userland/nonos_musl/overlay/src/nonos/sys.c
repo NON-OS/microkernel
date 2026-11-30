@@ -424,25 +424,12 @@ static long do_futex(volatile int *uaddr, int op, int val, const struct timespec
 	case FUTEX_WAKE_BITSET:
 		if (val <= 0) return 0;
 		return futex_wake(uaddr, val);
-	case FUTEX_REQUEUE:
-	case FUTEX_CMP_REQUEUE:
-		/* Wake val waiters and move up to val2 (passed where the time is)
-		 * onto uaddr2. Waiters sleep on their word's wake count here, which
-		 * cannot be moved, so every waiter on the word is woken instead: a
-		 * requeued waiter would be woken from uaddr2 later, and one woken
-		 * now finds the word changed and waits again, as a spurious wake
-		 * lets it. musl's condition variables wake their waiters this way
-		 * (unlock_requeue). */
-		if ((op & FUTEX_CMD_MASK) == FUTEX_CMP_REQUEUE && *uaddr != val3) return -EAGAIN;
-		if (val < 0 || (long)to < 0) return -EINVAL;
-		return futex_wake(uaddr, INT_MAX);
 	case FUTEX_LOCK_PI:
 		return futex_lock_pi(uaddr, to);
 	case FUTEX_UNLOCK_PI:
 		return futex_unlock_pi(uaddr);
 	default:
-		/* FUTEX_WAKE_OP, FUTEX_WAIT_REQUEUE_PI and the like: unused by
-		 * musl, and not made here. */
+		/* No requeue in the kernel's futex: musl falls back to a wake. */
 		return -ENOSYS;
 	}
 }
