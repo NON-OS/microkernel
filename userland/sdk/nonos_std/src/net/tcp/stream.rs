@@ -16,7 +16,7 @@
 
 use alloc::format;
 
-use super::anyone::AnyoneStream;
+use super::tor::TorStream;
 use crate::io::{Error, ErrorKind, Read, Result, Write};
 use crate::net::addr::{Target, ToSocketAddrs};
 use crate::net::socket::{Socket, KIND_MIXNET, KIND_STREAM};
@@ -29,12 +29,12 @@ pub struct TcpStream {
 
 enum Inner {
     Socket(Socket),
-    Anyone(AnyoneStream),
+    Tor(TorStream),
 }
 
 impl TcpStream {
     /// Connect over the network the person chose (net/way.rs): a direct
-    /// socket on Direct, the Nym mixnet or the Anyone network otherwise, and
+    /// socket on Direct, the Nym mixnet or Tor otherwise, and
     /// a name is looked up on this machine only on Direct.
     pub fn connect<A: ToSocketAddrs>(addr: A) -> Result<Self> {
         let target = addr.target()?;
@@ -58,12 +58,12 @@ impl TcpStream {
                 }
                 Inner::Socket(socket)
             }
-            Way::Anyone(route) => {
+            Way::Tor(route) => {
                 let (host, port) = match target {
                     Target::Addr([a, b, c, d], port) => (format!("{a}.{b}.{c}.{d}"), port),
                     Target::Name(host, port) => (host, port),
                 };
-                Inner::Anyone(AnyoneStream::open(route, &host, port)?)
+                Inner::Tor(TorStream::open(route, &host, port)?)
             }
             Way::Down(why) => return Err(Error::new(ErrorKind::Other, why)),
         };
@@ -79,7 +79,7 @@ impl Read for TcpStream {
     fn read(&mut self, buf: &mut [u8]) -> Result<usize> {
         match &mut self.inner {
             Inner::Socket(s) => s.recv(buf),
-            Inner::Anyone(s) => s.read(buf),
+            Inner::Tor(s) => s.read(buf),
         }
     }
 }
@@ -88,7 +88,7 @@ impl Write for TcpStream {
     fn write(&mut self, buf: &[u8]) -> Result<usize> {
         match &mut self.inner {
             Inner::Socket(s) => s.send(buf),
-            Inner::Anyone(s) => s.write(buf),
+            Inner::Tor(s) => s.write(buf),
         }
     }
 
