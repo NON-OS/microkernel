@@ -19,7 +19,7 @@ static JSValue el_remove_listener(JSContext *ctx, JSValueConst t, int argc, JSVa
     if (!type) return JS_UNDEFINED;
     int node = node_of(ctx, t);
     for (int i = 0; i < g_lcount; i++) {
-        if (!g_listeners[i].live || g_listeners[i].node != node) continue;
+        if (!owned(i, ctx) || g_listeners[i].node != node) continue;
         if (!type_eq(g_listeners[i].type, type)) continue;
         /* The same function object, not merely one that looks alike: a
          * listener is identified by identity, and two closures built from
@@ -28,6 +28,7 @@ static JSValue el_remove_listener(JSContext *ctx, JSValueConst t, int argc, JSVa
         JS_FreeValue(ctx, g_listeners[i].fn);
         g_listeners[i].fn = JS_UNDEFINED;
         g_listeners[i].live = 0;
+        g_listeners[i].ctx = NULL;
         break;
     }
     JS_FreeCString(ctx, type);
@@ -152,6 +153,14 @@ static JSValue js_resolve(JSContext *ctx, JSValueConst t, int argc, JSValueConst
  * navigates; doing it from inside would tear down the tree the script is
  * still executing against. */
 static char g_nav[1024];
+/* The context whose script parked the address or the history step. A
+ * request outlives a run on purpose, to be taken after it; it must not
+ * outlive the page: the browser leaves a script's request parked while the
+ * reader's own navigation is pending, and a request left from the old page
+ * would be taken after the next page's first script, sending the reader
+ * from the site they chose to the old page's choice. njs_dom_forget drops
+ * a request whose page is gone. */
+static JSContext *g_parked_by;
 static JSValue js_navigate(JSContext *ctx, JSValueConst t, int argc, JSValueConst *v) {
     (void)t;
     if (argc < 1) return JS_UNDEFINED;
@@ -162,6 +171,7 @@ static JSValue js_navigate(JSContext *ctx, JSValueConst t, int argc, JSValueCons
         int i = 0;
         for (; use[i] && i < (int)sizeof(g_nav) - 1; i++) g_nav[i] = use[i];
         g_nav[i] = 0;
+        g_parked_by = ctx;
         if (abs) free(abs);
         JS_FreeCString(ctx, href);
     }
@@ -188,7 +198,10 @@ static int g_step;
 static JSValue js_history_go(JSContext *ctx, JSValueConst t, int argc, JSValueConst *v) {
     (void)t;
     int n = 0;
-    if (argc >= 1 && JS_ToInt32(ctx, &n, v[0]) == 0 && n != 0) g_step = n;
+    if (argc >= 1 && JS_ToInt32(ctx, &n, v[0]) == 0 && n != 0) {
+        g_step = n;
+        g_parked_by = ctx;
+    }
     return JS_UNDEFINED;
 }
 

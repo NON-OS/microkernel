@@ -18,7 +18,8 @@ use core::cell::Cell;
 use core::ffi::c_void;
 
 use super::ffi::{
-    njs_free_context, njs_free_runtime, njs_install_dom, njs_new_context, njs_new_runtime,
+    njs_dom_forget, njs_free_context, njs_free_runtime, njs_install_dom, njs_new_context,
+    njs_new_runtime,
 };
 
 pub struct Engine {
@@ -65,6 +66,9 @@ impl Engine {
 impl Drop for Engine {
     fn drop(&mut self) {
         unsafe {
+            // The bindings' listener table outlives the engine: this page's
+            // listeners leave it before the context they belong to goes.
+            njs_dom_forget(self.ctx);
             njs_free_context(self.ctx);
             njs_free_runtime(self.rt);
         }
