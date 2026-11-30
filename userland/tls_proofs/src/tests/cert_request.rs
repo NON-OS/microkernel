@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A server that asks for a client certificate, as every Anyone relay does.
+//! A server that asks for a client certificate, as the relays the captured
+//! handshakes came from did.
 //!
-//! The fork's tortls_openssl.c calls SSL_CTX_set_verify with SSL_VERIFY_PEER
+//! Tor's tortls_openssl.c calls SSL_CTX_set_verify with SSL_VERIFY_PEER
 //! on the server context too, so OpenSSL puts a CertificateRequest in every
 //! relay's flight. The client answered it with a bare Finished, which the
 //! relay reads as a missing Certificate and ends the link with an alert.
@@ -41,7 +42,9 @@ fn openssl_request() -> Vec<u8> {
 
 /// The client's closing flight, decrypted under its handshake key, with the
 /// transcript hash through the server Finished.
-fn closing_flight(wire: &Wire) -> (Vec<u8>, crate::transcript::Transcript, crate::traffic_keys::TrafficKeys) {
+fn closing_flight(
+    wire: &Wire,
+) -> (Vec<u8>, crate::transcript::Transcript, crate::traffic_keys::TrafficKeys) {
     let (keys, transcript) = wire.handshake.clone().expect("the server answered");
     let record = &wire.from_client;
     assert_eq!(record[0], 23, "the closing flight is one protected record");
@@ -64,7 +67,8 @@ fn a_certificate_request_is_answered_with_an_empty_certificate_then_finished() {
     let certificate = [11u8, 0, 0, 4, 0, 0, 0, 0];
     assert_eq!(&inner[..8], &certificate, "empty context echoed, no certificates");
     transcript.push(&certificate);
-    let mac = crate::finished_value::finished_value(&keys.client_secret, &transcript.digest()).expect("mac");
+    let mac = crate::finished_value::finished_value(&keys.client_secret, &transcript.digest())
+        .expect("mac");
     assert_eq!(&inner[8..12], &[20, 0, 0, 32]);
     assert_eq!(&inner[12..], &mac, "the Finished covers the client's Certificate");
 }
@@ -83,7 +87,8 @@ fn without_a_request_the_flight_is_a_bare_finished() {
     let mut wire = Wire::new();
     assert!(connect_unauthenticated(&mut wire, b"relay.example").is_ok());
     let (inner, transcript, keys) = closing_flight(&wire);
-    let mac = crate::finished_value::finished_value(&keys.client_secret, &transcript.digest()).expect("mac");
+    let mac = crate::finished_value::finished_value(&keys.client_secret, &transcript.digest())
+        .expect("mac");
     assert_eq!(inner.len(), 36);
     assert_eq!(&inner[..4], &[20, 0, 0, 32]);
     assert_eq!(&inner[4..], &mac);

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The real client against live Anyone relays over TCP, on demand only:
+//! The real client against live Tor relays over TCP, on demand only:
 //! `cargo test --release --features live-relays live_relays -- --nocapture`. Relays answer
 //! ECDHE over P-256 alone, so this is the handshake the link layer depends on.
 //! NONOS_LIVE_RELAYS overrides the list as comma separated ip:port.
@@ -41,7 +41,10 @@ impl Io for Tcp {
     }
 }
 
-const RELAYS: &str = "212.132.126.60:9001,109.230.255.78:9001,38.242.206.66:9001";
+/* Three of Tor's directory authorities, at the ORPorts the consensus valid
+ * after 2026-11-27 18:00 lists for them: moria1, gabelmoo and tor26. They are
+ * relays too, and the longest-lived on the network. */
+const RELAYS: &str = "128.31.0.39:9201,131.188.40.189:443,217.196.147.77:443";
 
 #[test]
 fn live_relays_complete_the_handshake() {

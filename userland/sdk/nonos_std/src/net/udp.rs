@@ -26,7 +26,7 @@ pub struct UdpSocket {
 
 impl UdpSocket {
     /// A datagram socket, on the Direct network only: neither the Nym
-    /// mixnet nor the Anyone network carries datagrams (net/way.rs).
+    /// mixnet nor Tor carries datagrams (net/way.rs).
     pub fn bind<A: ToSocketAddrs>(addr: A) -> Result<Self> {
         direct_only(Route::chosen(), DATAGRAMS_OFF_DIRECT)
             .map_err(|why| Error::new(ErrorKind::PermissionDenied, why))?;
