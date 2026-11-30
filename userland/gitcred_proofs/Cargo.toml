@@ -1,0 +1,18 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host-runnable proofs for git credentials as the keyring keeps them: every
+# field rule at its limit, path matching by whole segments, the sealed entry
+# and index formats, rollback of one entry refused, each release rule, and
+# the wire frames, on the real nonos_gitcred source.
+[package]
+name = "gitcred_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_gitcred = { path = "../nonos_gitcred" }

@@ -1,0 +1,33 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Fuzz targets for every reader of git credential bytes the keyring takes:
+# request frames from the shell and the terminal, and sealed entries and
+# indexes after they are opened. Run one with:
+# cargo +nightly-2026-01-16 fuzz run <target>
+
+[package]
+name = "gitcred_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+nonos_gitcred = { path = "../../nonos_gitcred" }
+
+[workspace]
+members = ["."]
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "gitcred_wire"
+path = "fuzz_targets/gitcred_wire.rs"
+test = false
+doc = false
+bench = false
