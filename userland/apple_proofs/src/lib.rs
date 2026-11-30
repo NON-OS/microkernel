@@ -1,0 +1,11 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! Host tests for src/arch/aarch64/apple, mounted by #[path].
+
+pub mod apple;
+
+#[cfg(test)]
+mod aic_layout_tests;
+#[cfg(test)]
+mod aic_tests;
+#[cfg(test)]
+mod fiq_sources_tests;
