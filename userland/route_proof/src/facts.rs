@@ -22,7 +22,7 @@ use crate::report::{Network, RouteReport, Stage};
 
 /// How far net.anon's directory bootstrap has got.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum AnyoneBootstrap {
+pub enum TorBootstrap {
     Cold,
     Anchored,
     Joining,
@@ -31,8 +31,8 @@ pub enum AnyoneBootstrap {
 
 /// What net.anon knows about its own route at one instant.
 #[derive(Clone, Copy, Debug)]
-pub struct AnyoneFacts {
-    pub bootstrap: AnyoneBootstrap,
+pub struct TorFacts {
+    pub bootstrap: TorBootstrap,
     /// The relay set may be used now (directory ready, non-empty, not expired).
     pub usable: bool,
     /// Distinct authorities whose consensus signature verified.
@@ -50,14 +50,14 @@ pub struct AnyoneFacts {
 
 /// The report for those facts. Ready needs a usable directory and an open
 /// circuit; before the directory is joined no directory figure is claimed.
-pub fn anyone_report(f: &AnyoneFacts) -> RouteReport {
-    let directory = matches!(f.bootstrap, AnyoneBootstrap::Joining | AnyoneBootstrap::Ready);
+pub fn tor_report(f: &TorFacts) -> RouteReport {
+    let directory = matches!(f.bootstrap, TorBootstrap::Joining | TorBootstrap::Ready);
     let stage = match f.bootstrap {
-        AnyoneBootstrap::Cold => Stage::Cold,
-        AnyoneBootstrap::Anchored => Stage::Bootstrapping,
-        AnyoneBootstrap::Joining => Stage::Joining,
-        AnyoneBootstrap::Ready if f.open_circuits > 0 && f.usable => Stage::Ready,
-        AnyoneBootstrap::Ready => Stage::Joining,
+        TorBootstrap::Cold => Stage::Cold,
+        TorBootstrap::Anchored => Stage::Bootstrapping,
+        TorBootstrap::Joining => Stage::Joining,
+        TorBootstrap::Ready if f.open_circuits > 0 && f.usable => Stage::Ready,
+        TorBootstrap::Ready => Stage::Joining,
     };
     let open = f.open_circuits > 0;
     let hops = if open { sat_u8(f.newest_path) } else { 0 };

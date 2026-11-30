@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::facts::{anyone_report, AnyoneBootstrap, AnyoneFacts};
+use crate::facts::{tor_report, TorBootstrap, TorFacts};
 use crate::report::{decode, encode, Network, Stage};
 use crate::verdict::{route_verdict, RouteVerdict, Stale, ROUTE_ANYONE};
 
-fn up() -> AnyoneFacts {
-    AnyoneFacts {
-        bootstrap: AnyoneBootstrap::Ready,
+fn up() -> TorFacts {
+    TorFacts {
+        bootstrap: TorBootstrap::Ready,
         usable: true,
         signatures_verified: 6,
         signatures_required: 5,
@@ -34,7 +34,7 @@ fn up() -> AnyoneFacts {
 
 #[test]
 fn a_transport_with_an_open_circuit_over_a_signed_directory_reads_anonymous() {
-    let r = anyone_report(&up());
+    let r = tor_report(&up());
     assert_eq!(r.network, Network::Anyone);
     assert_eq!(r.stage, Stage::Ready);
     assert_eq!(r.valid_for_ms, 7_200_000);
@@ -46,7 +46,7 @@ fn a_transport_with_an_open_circuit_over_a_signed_directory_reads_anonymous() {
 fn a_ready_directory_with_no_open_circuit_is_still_joining() {
     let mut f = up();
     f.open_circuits = 0;
-    let r = anyone_report(&f);
+    let r = tor_report(&f);
     assert_eq!(r.stage, Stage::Joining);
     assert_eq!((r.hops, r.hops_authenticated), (0, 0));
     assert_eq!(
@@ -60,15 +60,15 @@ fn an_expired_relay_set_is_never_ready() {
     let mut f = up();
     f.usable = false;
     f.valid_for_s = 0;
-    assert_eq!(anyone_report(&f).stage, Stage::Joining);
+    assert_eq!(tor_report(&f).stage, Stage::Joining);
 }
 
 #[test]
 fn before_the_directory_is_joined_no_directory_figure_is_claimed() {
-    for b in [AnyoneBootstrap::Cold, AnyoneBootstrap::Anchored] {
+    for b in [TorBootstrap::Cold, TorBootstrap::Anchored] {
         let mut f = up();
         f.bootstrap = b;
-        let r = anyone_report(&f);
+        let r = tor_report(&f);
         assert_eq!(r.signatures_verified, 0);
         assert_eq!(r.nodes, 0);
         assert_eq!(r.valid_for_ms, 0);
@@ -80,7 +80,7 @@ fn before_the_directory_is_joined_no_directory_figure_is_claimed() {
 fn a_circuit_with_a_hop_still_handshaking_does_not_read_authenticated() {
     let mut f = up();
     f.newest_keyed = 2;
-    let r = anyone_report(&f);
+    let r = tor_report(&f);
     assert_eq!((r.hops, r.hops_authenticated), (3, 2));
     assert_eq!(
         route_verdict(Some(ROUTE_ANYONE), Some((r, 0))),
@@ -88,7 +88,7 @@ fn a_circuit_with_a_hop_still_handshaking_does_not_read_authenticated() {
     );
     // More keyed hops than hops can never be reported.
     f.newest_keyed = 9;
-    let r = anyone_report(&f);
+    let r = tor_report(&f);
     assert!(r.hops_authenticated <= r.hops);
     assert!(decode(&encode(&r)).is_some());
 }
@@ -101,7 +101,7 @@ fn huge_counts_saturate_and_still_encode() {
     f.newest_path = usize::MAX;
     f.newest_keyed = usize::MAX;
     f.valid_for_s = u64::MAX;
-    let r = anyone_report(&f);
+    let r = tor_report(&f);
     assert_eq!(r.nodes, u32::MAX);
     assert_eq!(r.routes_open, u16::MAX);
     assert_eq!(r.valid_for_ms, u64::MAX);

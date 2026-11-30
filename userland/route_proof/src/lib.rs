@@ -35,7 +35,7 @@ pub mod verdict;
 
 pub use authorize::may_report;
 pub use facts::{
-    anyone_report, nym_report, AnyoneBootstrap, AnyoneFacts, NymDirectory, NymFacts,
+    nym_report, tor_report, NymDirectory, NymFacts, TorBootstrap, TorFacts,
     NYM_REASON_NO_CLOCK, NYM_REASON_UNTRUSTED,
 };
 pub use frame::{

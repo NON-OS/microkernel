@@ -9,7 +9,7 @@ use crate::render::{self, widgets::lines, widgets::rows};
 use crate::server::step::{default_key, list_nav, Outcome};
 use crate::state::Context;
 
-const ROUTES: &[&[u8]] = &[b"Nym mixnet (default)", b"Anyone network", b"Direct"];
+const ROUTES: &[&[u8]] = &[b"Nym mixnet (default)", b"Tor", b"Direct"];
 
 const WHY: [&[&[u8]]; 3] = [
     &[

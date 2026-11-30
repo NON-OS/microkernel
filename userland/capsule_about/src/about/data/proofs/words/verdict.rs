@@ -25,7 +25,7 @@ pub fn headline(h: Headline) -> &'static [u8] {
             b"Attested, and anonymous over the Nym mixnet"
         }
         Headline::AttestedAndAnonymous(Network::Anyone) => {
-            b"Attested, and anonymous over the Anyone network"
+            b"Attested, and anonymous over Tor"
         }
         Headline::AttestedNotAnonymous => {
             b"Attested, not anonymous: the direct route shows this machine"
@@ -41,7 +41,7 @@ pub fn headline(h: Headline) -> &'static [u8] {
 pub fn network(n: Network) -> &'static [u8] {
     match n {
         Network::Nym => b"Nym mixnet",
-        Network::Anyone => b"Anyone network",
+        Network::Anyone => b"Tor",
     }
 }
 
