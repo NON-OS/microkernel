@@ -65,3 +65,7 @@ pub mod nsh_gate;
 #[cfg(test)]
 #[path = "formal_model/mod.rs"]
 pub(crate) mod formal_model;
+
+/// A dying process releases its reply name only while it owns it (H-19).
+#[path = "reply_owner/mod.rs"]
+pub mod reply_owner;
