@@ -28,6 +28,35 @@ trap-kernel-abort  built with nonos-trap-proof-kernel-abort: exactly two [TRAP]
                    lines, a kernel page fault whose ESR is a same-EL data abort
                    with a level 0 translation fault on a read, and the faulting
                    address with its access, both as the trap contract prints them
+high-ram           the core image entered at EL2 the way m1n1 enters it on
+                   Apple silicon: RAM only from 4 GiB, the kernel loaded at
+                   HIGH_KERNEL and the device tree at HIGH_DTB above it. The
+                   kernel must still move to TTBR1 and map its sections as
+                   declared, which below 4 GiB alone it used to
+esp                the ESP nonos-mk-arm-esp lays out, booted by edk2 rather than
+                   -kernel: the kernel says it took the NONOS loader's handoff
+                   with its signature verified, then reaches the core markers,
+                   and neither loader nor kernel prints a fatal line
+esp-userspace      the same ESP built with a scratch device policy key, so it
+                   also carries the loader's trailer and a boot-root record the
+                   kernel trusts: the kernel admits the loader, enters
+                   userspace and spawns init's capsules, with no trap, refusal,
+                   fatal line or stop at the check of the loader on the way
+trap-stack-overflow built with nonos-trap-proof-stack-overflow, on four CPUs:
+                   CPU 1 recurses until its stack runs out, then the boot CPU,
+                   whose stack is the one below CPU 1's in the stack window,
+                   says it came through and does the same. Exactly two [TRAP]
+                   lines, CPU 1's then CPU 0's, each a kernel stack overflow on
+                   that CPU's own window stack, a same-EL data abort with a
+                   translation fault on a write, and a fault address and SP in
+                   the unmapped half below that stack
+trap-thread-stack  built with nonos-trap-proof-thread-stack: once the frame
+                   allocator is up the boot CPU takes two thread stacks from
+                   the stack window past the CPU stacks, writes the first and
+                   frees it, finds its pages no longer translate, then
+                   recurses on the second. Exactly one [TRAP] line, a kernel
+                   stack overflow on that second stack with its fault address
+                   and SP in the unmapped half below it
 
 QEMU boots the arm64 Image made from the ELF (arm64_image.py), as real
 loaders do, with its device tree in x0. The kernel is a static PIE that
@@ -68,6 +97,39 @@ CORE_MARKERS = ["[KSEC] 4/4 sections mapped as declared", "[NONOS] Core ready",
 NEVER = ["[TRAP]", "KERNEL FATAL TRAP", "[BOOT] refused", "KERNEL PANIC",
          "[UKERNEL] Entering userspace", "[INIT] Starting"]
 
+# Booted through the NONOS loader under edk2, the kernel must say it took the
+# loader's handoff with its signature verified before anything core prints,
+# and the loader must not have stopped on a fatal error first.
+HANDOFF = "[BOOT] NONOS loader handoff taken: kernel verified=1"
+ESP_MARKERS = [HANDOFF] + CORE_MARKERS
+ESP_NEVER = NEVER + ["[FATAL]"]
+# The loader admitted on its own word, there being no TPM under QEMU, then the
+# boot into userspace that the stop above holds every other cell short of.
+ADMITTED = "[BOOT-ATTEST] bootloader self-reported, not measured: enrolled"
+USER_DONE = "[INIT] Capsules spawned"
+USER_MARKERS = [HANDOFF, "[KSEC] 4/4 sections mapped as declared", "[NONOS] Core ready", ADMITTED,
+                "[UKERNEL] Entering userspace", "[INIT] Starting", USER_DONE]
+USER_NEVER = ["[TRAP]", "KERNEL FATAL TRAP", "[BOOT] refused", "KERNEL PANIC", "[FATAL]",
+              "bootloader refused", STOP]
+# Apple's RAM starts above 4 GiB and m1n1 loads the kernel there. virt's RAM
+# starts at 1 GiB, so the high-ram cell boots with 8 GiB, a device tree that
+# declares only the part from 4 GiB, and a stub at the reset vector that does
+# what m1n1 does: enter the Image at EL2, MMU off, x0 the tree.
+HIGH_RAM_MIB = 8192
+HIGH_KERNEL = 0x1_0008_0000
+HIGH_DTB = 0x1_0800_0000
+HIGH_DTB_LINE = f"[NONOS] dtb at 0x{HIGH_DTB:016X}"
+HIGH_MARKERS = [HIGH_DTB_LINE, "[MMU] the kernel runs from TTBR1"] + CORE_MARKERS
+HIGH_NEVER = NEVER + ["high alias incomplete", "W^X not held"]
+# virt's memory node for HIGH_RAM_MIB, <0 0x40000000 2 0>, and the same RAM
+# from 4 GiB up, <1 0 1 0x40000000>: one cell pair each, so the tree keeps
+# its size and the property is rewritten in place.
+VIRT_MEM_REG = bytes.fromhex("00000000400000000000000200000000")
+HIGH_MEM_REG = bytes.fromhex("00000001000000000000000140000000")
+
+# edk2 switches the console mode with CSI sequences that land mid-line.
+CSI = re.compile(r"\x1b\[[0-9;?=]*[A-Za-z]")
+
 HEX = r"0x([0-9A-F]{16})"
 SP0_LINE = re.compile(rf"^\[TRAP\] SP_EL0 vector sync esr={HEX} elr={HEX} spsr={HEX} sp={HEX}$")
 SP0_ESR = 0xF2005350
@@ -80,6 +142,23 @@ ABORT_DETAIL = "[TRAP] far=0x0000400000000000 read not-present EL1"
 EC_DATA_ABORT_SAME = 0x25
 DFSC_TRANSLATION_L0 = 0x04
 WNR = 1 << 6
+
+OVERFLOW_LINE = re.compile(rf"^\[TRAP\] kernel stack overflow cpu=(\d+) stack={HEX}\.\.{HEX} "
+                           rf"esr={HEX} far={HEX} elr={HEX} spsr={HEX} sp={HEX}$")
+OVERFLOW_THROUGH = "[TRAP-PROOF] cpu=1 stopped; the boot CPU's stack came through"
+# src/arch/aarch64/mmu/stack_window.rs: CPU n's stack is the lower half of
+# slot n + 1, and the half below it is never mapped.
+STACK_WINDOW = 0xFFFF_FE80_0000_0000
+STACK_SLOT = 0x1_0000
+STACK_SIZE = 0x8000
+FRAME_SIZE = 304
+DFSC_TRANSLATION = range(0x04, 0x08)
+# src/arch/aarch64/mmu/thread_stacks.rs: thread slots start at the first
+# 2 MiB the CPU stacks' nine level 3 tables leave free.
+THREAD_FIRST = STACK_WINDOW + 9 * 0x20_0000
+THREADS_TAKEN = re.compile(rf"^\[TRAP-PROOF\] thread stacks a={HEX} b={HEX} in use=(\d+)$")
+THREAD_FREED = re.compile(r"^\[TRAP-PROOF\] stack a held 0x([0-9A-F]{16}) 0x([0-9A-F]{16}); "
+                          r"freed=(\d) translates=(\d) in use=(\d+)$")
 
 
 # The kernel's TTBR1 alias of its image: KERNEL_SPACE_START plus the link
@@ -107,10 +186,10 @@ def in_text(elf, addr):
         t == PT_LOAD and f & PF_X and v <= addr < v + m for t, f, v, m in elf.segments())
 
 
-def judge_core(lines, elf):
+def judge_core(lines, elf, markers=CORE_MARKERS, never=NEVER):
     failed = []
     at = 0
-    for marker in CORE_MARKERS:
+    for marker in markers:
         hits = [i for i, line in enumerate(lines) if marker in line]
         if not hits:
             failed.append(f"marker never printed: {marker}")
@@ -118,11 +197,23 @@ def judge_core(lines, elf):
             failed.append(f"marker out of order: {marker}")
         else:
             at = hits[0]
-    for bad in NEVER:
+    for bad in never:
         for line in lines:
             if bad in line:
                 failed.append(f"forbidden line: {line}")
     return failed
+
+
+def judge_high(lines, elf):
+    return judge_core(lines, elf, HIGH_MARKERS, HIGH_NEVER)
+
+
+def judge_esp(lines, elf):
+    return judge_core(lines, elf, ESP_MARKERS, ESP_NEVER)
+
+
+def judge_userspace(lines, elf):
+    return judge_core(lines, elf, USER_MARKERS, USER_NEVER)
 
 
 def judge_sp0(lines, elf):
@@ -169,6 +260,81 @@ def judge_abort(lines, elf):
     return failed + ran_on(lines)
 
 
+def judge_overflow(lines, elf):
+    failed = []
+    traps = trap_lines(lines)
+    if len(traps) != 2:
+        failed.append(f"want exactly two [TRAP] lines, got {len(traps)}")
+    seen = []
+    for line in traps:
+        match = OVERFLOW_LINE.match(line)
+        if not match:
+            failed.append(f"not a stack overflow report: {line}")
+            continue
+        cpu = int(match.group(1))
+        seen.append(cpu)
+        failed += overflow_faults(match, STACK_WINDOW + (cpu + 1) * STACK_SLOT, lines, elf)
+    if seen != [1, 0]:
+        failed.append(f"overflow reports for CPUs {seen}, want CPU 1's then CPU 0's")
+    if OVERFLOW_THROUGH not in lines:
+        failed.append(f"never printed: {OVERFLOW_THROUGH}")
+    elif len(traps) == 2 and not lines.index(traps[0]) < lines.index(OVERFLOW_THROUGH) < lines.index(traps[1]):
+        failed.append("the boot CPU's line is not between the two reports")
+    failed += [f"forbidden line: {line}" for line in lines
+               if "never stopped" in line or "came back" in line or "KERNEL FATAL TRAP" in line]
+    return failed + ran_on(lines)
+
+
+def overflow_faults(match, want_low, lines, elf):
+    """What is wrong with one stack overflow report, against the stack whose
+    bottom is `want_low`."""
+    failed = []
+    cpu = int(match.group(1))
+    low, high, esr, far, elr, _, sp = (int(g, 16) for g in match.groups()[1:])
+    if (low, high) != (want_low, want_low + STACK_SIZE):
+        failed.append(f"cpu {cpu}: stack {low:#x}..{high:#x}, want the window slot "
+                      f"{want_low:#x}..{want_low + STACK_SIZE:#x}")
+    if (esr >> 26) & 0x3F != EC_DATA_ABORT_SAME:
+        failed.append(f"cpu {cpu}: esr {esr:#x} is not a same-EL data abort")
+    if esr & 0x3F not in DFSC_TRANSLATION or not esr & WNR:
+        failed.append(f"cpu {cpu}: esr {esr:#x} is not a translation fault on a write")
+    if not low - (STACK_SLOT - STACK_SIZE) <= far < low:
+        failed.append(f"cpu {cpu}: far {far:#x} is not in the unmapped half below its stack")
+    if not low - (STACK_SLOT - STACK_SIZE) <= sp < low + FRAME_SIZE:
+        failed.append(f"cpu {cpu}: sp {sp:#x} is not at the bottom of its stack")
+    if not in_text(elf, image_address(lines, elr)):
+        failed.append(f"cpu {cpu}: elr {elr:#x} lies in no executable segment of the image")
+    return failed
+
+
+def judge_thread_stack(lines, elf):
+    failed = []
+    taken = next((THREADS_TAKEN.match(line) for line in lines if THREADS_TAKEN.match(line)), None)
+    freed = next((THREAD_FREED.match(line) for line in lines if THREAD_FREED.match(line)), None)
+    if not taken:
+        return ["never printed the two thread stacks it took"]
+    a, b = int(taken.group(1), 16), int(taken.group(2), 16)
+    for name, top in (("a", a), ("b", b)):
+        if not (top - STACK_SIZE - THREAD_FIRST) % STACK_SLOT == 0 or top - STACK_SIZE < THREAD_FIRST:
+            failed.append(f"stack {name} top {top:#x} is not a thread slot of the window")
+    if taken.group(3) != "2":
+        failed.append(f"{taken.group(3)} thread slots in use after taking two")
+    if not freed:
+        failed.append("never said what freeing stack a did")
+    elif freed.groups() != ("0000000000005A5A", "000000000000A5A5", "1", "0", "1"):
+        failed.append(f"stack a after free: {freed.group(0)}")
+    traps = trap_lines(lines)
+    if len(traps) != 1:
+        failed.append(f"want exactly one [TRAP] line, got {len(traps)}")
+    match = next((OVERFLOW_LINE.match(t) for t in traps if OVERFLOW_LINE.match(t)), None)
+    if not match:
+        return failed + ["no stack overflow report"]
+    failed += overflow_faults(match, b - STACK_SIZE, lines, elf)
+    last = max(i for i, line in enumerate(lines) if line.startswith("[TRAP]"))
+    return failed + [f"the boot ran past the trap: {line}" for line in lines[last + 1:]
+                     if line.strip() and not line.startswith("qemu-system-")]
+
+
 def ran_on(lines):
     """A terminal trap parks the CPU, so no kernel line may follow the last one."""
     failed = [f"the boot reached Core ready: {line}" for line in lines if "[NONOS] Core ready" in line]
@@ -181,22 +347,90 @@ CELLS = {
     "core": (judge_core, lambda lines: STOP in "\n".join(lines)),
     "trap-sp0": (judge_sp0, lambda lines: any(SP0_LINE.match(t) for t in trap_lines(lines))),
     "trap-kernel-abort": (judge_abort, lambda lines: ABORT_DETAIL in lines),
+    "high-ram": (judge_high, lambda lines: STOP in "\n".join(lines)),
+    # edk2 restarts the loader after a fatal refusal, so that ends the run too.
+    "esp": (judge_esp, lambda lines: any(s in "\n".join(lines) for s in (STOP, "[FATAL]"))),
+    "esp-userspace": (judge_userspace,
+                      lambda lines: any(s in "\n".join(lines) for s in (USER_DONE, STOP, "[FATAL]"))),
+    "trap-stack-overflow": (judge_overflow,
+                            lambda lines: sum(bool(OVERFLOW_LINE.match(t)) for t in trap_lines(lines)) >= 2),
+    "trap-thread-stack": (judge_thread_stack,
+                          lambda lines: any(OVERFLOW_LINE.match(t) for t in trap_lines(lines))),
 }
+# What a cell boots with beyond QEMU_FLAGS.
+CELL_FLAGS = {"trap-stack-overflow": ["-smp", "4"]}
 
 
-def boot(qemu, elf, cell, deadline, log_path):
-    """Run QEMU on the ELF's Image until the cell is satisfied plus a settle, or the deadline."""
+def kernel_args(elf, cell):
+    """QEMU's -kernel on the ELF's Image, as virt places it at the link address."""
     img = image(elf)
     if text_offset(img) != 0x8_0000:
         raise ValueError(f"text_offset {text_offset(img):#x}: ELR would not match the ELF")
     img_path = Path(tempfile.mkdtemp()) / "kernel.img"
     img_path.write_bytes(img)
-    proc = subprocess.Popen([qemu, *QEMU_FLAGS, "-kernel", str(img_path)],
+    return QEMU_FLAGS + CELL_FLAGS.get(cell, []) + ["-kernel", str(img_path)]
+
+
+def mov64(rd, value, op=0xD2800000):
+    """MOVZ then MOVK for each 16 bits of `value` into x`rd`."""
+    words = []
+    for hw in range(4):
+        words.append(op | hw << 21 | ((value >> (16 * hw)) & 0xFFFF) << 5 | rd)
+        op = 0xF2800000
+    return words
+
+
+def m1n1_stub(dtb, entry):
+    """x0 = dtb, x1-x3 = 0, branch to entry: the arm64 boot protocol's state,
+    at EL2 with the MMU off, as QEMU's reset leaves it for -bios."""
+    orr_zero = [0xAA1F03E0 | rd for rd in (1, 2, 3)]
+    words = mov64(0, dtb) + orr_zero + mov64(4, entry) + [0xD61F0080]
+    return b"".join(w.to_bytes(4, "little") for w in words)
+
+
+def high_args(qemu, elf):
+    """The Image at HIGH_KERNEL with a tree that has no RAM below 4 GiB."""
+    img = image(elf)
+    tmp = Path(tempfile.mkdtemp())
+    machine = "virt,gic-version=3,virtualization=on"
+    stock = tmp / "virt.dtb"
+    subprocess.run([qemu, "-M", f"{machine},dumpdtb={stock}", "-cpu", "max", "-smp", "4",
+                    "-m", str(HIGH_RAM_MIB), "-nographic", "-device", "virtio-rng-pci"],
+                   check=True, capture_output=True)
+    tree = stock.read_bytes()
+    if tree.count(VIRT_MEM_REG) != 1:
+        raise ValueError("virt's tree does not have exactly one memory reg of the expected shape")
+    (tmp / "high.dtb").write_bytes(tree.replace(VIRT_MEM_REG, HIGH_MEM_REG))
+    (tmp / "kernel.img").write_bytes(img)
+    (tmp / "stub.bin").write_bytes(m1n1_stub(HIGH_DTB, HIGH_KERNEL))
+    return ["-M", machine, "-cpu", "max", "-smp", "4", "-m", str(HIGH_RAM_MIB), "-nographic",
+            "-serial", "mon:stdio", "-device", "virtio-rng-pci", "-bios", str(tmp / "stub.bin"),
+            "-device", f"loader,file={tmp / 'high.dtb'},addr={HIGH_DTB:#x},force-raw=on",
+            "-device", f"loader,file={tmp / 'kernel.img'},addr={HIGH_KERNEL:#x},force-raw=on"]
+
+
+def esp_args(esp, firmware, varstore):
+    """edk2 booting the ESP, with acpi=off so it publishes the device tree the
+    loader needs. The variable store is a copy, never the firmware's file."""
+    vars_copy = Path(tempfile.mkdtemp()) / "vars.fd"
+    vars_copy.write_bytes(Path(varstore).read_bytes())
+    flags = [f if f != "virt,gic-version=3" else "virt,gic-version=3,acpi=off" for f in QEMU_FLAGS]
+    flags = [f if f != "512" else "1024" for f in flags]
+    return flags + ["-smp", "4",
+                    "-drive", f"if=pflash,format=raw,readonly=on,file={firmware}",
+                    "-drive", f"if=pflash,format=raw,file={vars_copy}",
+                    "-drive", f"format=raw,file=fat:rw:{esp}"]
+
+
+def boot(qemu, args, cell, deadline, log_path):
+    """Run QEMU until the cell is satisfied plus a settle, or the deadline."""
+    proc = subprocess.Popen([qemu, *args],
                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT)
     lines = []
     reader = threading.Thread(target=lambda: lines.extend(
-        raw.decode("utf-8", "replace").rstrip("\r\n") for raw in proc.stdout), daemon=True)
+        CSI.sub("", raw.decode("utf-8", "replace")).rstrip("\r\n") for raw in proc.stdout),
+        daemon=True)
     reader.start()
     done = CELLS[cell][1]
     started = time.monotonic()
@@ -222,6 +456,34 @@ def self_test():
     good_abort = ["[TRAP] KERNEL FATAL TRAP: Page Fault esr=0x0000000096000004 "
                   "elr=0x00000000400C6D5C sp=0x000000004140FB80 origin=EL1", ABORT_DETAIL]
     good_core = CORE_MARKERS[:]
+    good_thread = [
+        "[TRAP-PROOF] thread stacks a=0xFFFFFE8001208000 b=0xFFFFFE8001218000 in use=2",
+        "[TRAP-PROOF] stack a held 0x0000000000005A5A 0x000000000000A5A5; freed=1 translates=0 in use=1",
+        "[TRAP-PROOF] cpu=0 recursing from sp=0xFFFFFE8001217DB0",
+        "[TRAP] kernel stack overflow cpu=0 stack=0xFFFFFE8001210000..0xFFFFFE8001218000 "
+        "esr=0x0000000096000047 far=0xFFFFFE800120FFC0 elr=0xFFFF8000401ED85C "
+        "spsr=0x0000000000400005 sp=0xFFFFFE800120FFD0",
+    ]
+    good_overflow = [
+        "[TRAP-PROOF] cpu=1 recursing from sp=0xFFFFFE8000027DA0",
+        "[TRAP] kernel stack overflow cpu=1 stack=0xFFFFFE8000020000..0xFFFFFE8000028000 "
+        "esr=0x0000000096000047 far=0xFFFFFE800001FFB0 elr=0xFFFF8000400E9820 "
+        "spsr=0x00000000004003C5 sp=0xFFFFFE800001FFC0",
+        OVERFLOW_THROUGH,
+        "[TRAP-PROOF] cpu=0 recursing from sp=0xFFFFFE8000017C10",
+        "[TRAP] kernel stack overflow cpu=0 stack=0xFFFFFE8000010000..0xFFFFFE8000018000 "
+        "esr=0x0000000096000047 far=0xFFFFFE800000FFA0 elr=0xFFFF8000400E9820 "
+        "spsr=0x0000000000400005 sp=0xFFFFFE800000FFB0",
+    ]
+    # What the boot printed with the vectors' stack check taken out: CPU 1's
+    # fault walked through the guard into the boot CPU's stack.
+    unchecked_overflow = [
+        "[TRAP-PROOF] cpu=1 recursing from sp=0xFFFFFE8000027DA0",
+        "[TRAP] KERNEL FATAL TRAP: Arithmetic esr=0x0000000096000047 elr=0xFFFF8000400E7FEC "
+        "sp=0xFFFFFE8000017F80 origin=EL1",
+        "[TRAP-PROOF] cpu=1 never stopped",
+        "[TRAP-PROOF] cpu=0 recursing from sp=0xFFFFFE8000017C10",
+    ]
     cases = [
         ("core", good_core, True),
         ("core", good_core[:3], False),
@@ -246,6 +508,58 @@ def self_test():
         ("trap-kernel-abort", good_abort[:1], False),
         ("trap-kernel-abort", [ABORT_DETAIL, good_abort[0]], False),
         ("trap-kernel-abort", good_abort + ["[TRAP-PROOF] read of an unmapped address returned 0x0"], False),
+        ("high-ram", HIGH_MARKERS, True),
+        ("high-ram", good_core, False),
+        ("high-ram", HIGH_MARKERS[1:], False),
+        ("high-ram", HIGH_MARKERS + ["[MMU] high alias incomplete: the kernel stays one to one"], False),
+        ("high-ram", [m.replace("4/4", "3/4") for m in HIGH_MARKERS], False),
+        ("esp", [HANDOFF] + good_core, True),
+        ("esp-userspace", USER_MARKERS, True),
+        ("esp-userspace", [HANDOFF] + good_core, False),
+        ("esp-userspace", USER_MARKERS[:4] + ["[BOOT-ATTEST] bootloader refused, code 203", STOP], False),
+        ("esp-userspace", USER_MARKERS[:-1], False),
+        ("esp-userspace", USER_MARKERS[:4] + USER_MARKERS[5:], False),
+        ("esp-userspace", [USER_MARKERS[0], USER_MARKERS[4]] + USER_MARKERS[1:4] + USER_MARKERS[5:], False),
+        ("esp-userspace", USER_MARKERS[:6] + ["[TRAP] KERNEL FATAL TRAP: Page Fault esr=0x000000009600004F "
+                                              "elr=0xFFFF8000758198E4 sp=0xFFFFFF00000171A0 origin=EL1"], False),
+        ("esp", good_core, False),
+        ("esp", good_core[:1] + [HANDOFF] + good_core[1:], False),
+        ("esp", [HANDOFF.replace("verified=1", "verified=0")] + good_core, False),
+        ("esp", ["[FATAL] kernel self-attestation invalid", HANDOFF] + good_core, False),
+        ("esp", [HANDOFF] + good_core + ["[INIT] Starting"], False),
+        ("trap-thread-stack", good_thread, True),
+        ("trap-thread-stack", [good_thread[0], good_thread[1].replace("translates=0", "translates=1")]
+         + good_thread[2:], False),
+        ("trap-thread-stack", [good_thread[0], good_thread[1].replace("freed=1", "freed=0")]
+         + good_thread[2:], False),
+        ("trap-thread-stack", [good_thread[0], good_thread[1].replace("in use=1", "in use=2")]
+         + good_thread[2:], False),
+        ("trap-thread-stack", [good_thread[0].replace("in use=2", "in use=3")] + good_thread[1:], False),
+        ("trap-thread-stack", good_thread[:3] + [good_thread[3].replace(
+            "stack=0xFFFFFE8001210000..0xFFFFFE8001218000", "stack=0xFFFFFE8001200000..0xFFFFFE8001208000")], False),
+        ("trap-thread-stack", good_thread[:3], False),
+        ("trap-thread-stack", [good_thread[0].replace("a=0xFFFFFE8001208000", "a=0xFFFFFE8000018000")]
+         + good_thread[1:], False),
+        ("trap-thread-stack", good_thread + ["[NONOS] boot log held; starting userspace"], False),
+        ("trap-stack-overflow", good_overflow, True),
+        ("trap-stack-overflow", unchecked_overflow, False),
+        ("trap-stack-overflow", good_overflow[:3], False),
+        ("trap-stack-overflow", [good_overflow[i] for i in (0, 4, 2, 3, 1)], False),
+        ("trap-stack-overflow", [line for line in good_overflow if line != OVERFLOW_THROUGH], False),
+        ("trap-stack-overflow", [good_overflow[0], good_overflow[1].replace("FFB0 elr", "8FB0 elr")]
+         + good_overflow[2:], True),
+        ("trap-stack-overflow", [good_overflow[0], good_overflow[1].replace("far=0xFFFFFE800001FFB0",
+                                                                             "far=0xFFFFFE8000017FB0")]
+         + good_overflow[2:], False),
+        ("trap-stack-overflow", [good_overflow[0], good_overflow[1].replace("cpu=1 stack=0xFFFFFE8000020000",
+                                                                             "cpu=1 stack=0xFFFFFE8000010000")]
+         + good_overflow[2:], False),
+        ("trap-stack-overflow", [good_overflow[0], good_overflow[1].replace("96000047", "96000007")]
+         + good_overflow[2:], False),
+        ("trap-stack-overflow", good_overflow[:4] + [good_overflow[4].replace("sp=0xFFFFFE800000FFB0",
+                                                                               "sp=0xFFFFFE8000017C10")], False),
+        ("trap-stack-overflow", good_overflow + ["[NONOS] Core ready"], False),
+        ("trap-stack-overflow", good_overflow + ["qemu-system-aarch64: terminating on signal 15"], True),
     ]
     wrong = [(cell, i) for i, (cell, log, ok) in enumerate(cases)
              if (not CELLS[cell][0](log, None)) != ok]
@@ -274,6 +588,9 @@ def main():
     ap.add_argument("--log", type=Path, help="where the serial log is written")
     ap.add_argument("--deadline", type=float, default=300.0, help="seconds before QEMU is stopped")
     ap.add_argument("--qemu", default="qemu-system-aarch64")
+    ap.add_argument("--esp", type=Path, help="for the esp cell: the ESP directory edk2 boots")
+    ap.add_argument("--firmware", help="for the esp cell: edk2's aarch64 code (AAVMF)")
+    ap.add_argument("--vars", help="for the esp cell: edk2's aarch64 variable store (AAVMF_VARS)")
     ap.add_argument("--replay", type=Path, help="judge this saved log instead of booting")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
@@ -286,8 +603,16 @@ def main():
         lines = a.replay.read_text(errors="replace").splitlines()
         note = f"replayed {a.replay}"
     else:
+        if a.cell in ("esp", "esp-userspace"):
+            if not (a.esp and a.firmware and a.vars):
+                ap.error("the esp cells need --esp, --firmware and --vars")
+            args = esp_args(a.esp, a.firmware, a.vars)
+        elif a.cell == "high-ram":
+            args = high_args(a.qemu, elf)
+        else:
+            args = kernel_args(elf, a.cell)
         log = a.log or Path(tempfile.mkdtemp()) / f"{a.cell}.log"
-        lines, elapsed, satisfied = boot(a.qemu, elf, a.cell, a.deadline, log)
+        lines, elapsed, satisfied = boot(a.qemu, args, a.cell, a.deadline, log)
         note = f"{len(lines)} lines in {elapsed:.0f}s, log {log}" + ("" if satisfied else ", deadline hit")
     failed = CELLS[a.cell][0](lines, elf)
     if failed:

@@ -43,9 +43,14 @@ Not tested in this release.
 ## What CI checks
 
 - `ci-build-aarch64.yml` builds through `nonos-mk-arm` and checks the result is a loadable AArch64 kernel: a static executable whose entry is `_start`, the entry in an executable `PT_LOAD`, no segment both writable and executable, and the manifest and signature sections present (`.github/workflows/ci-build-aarch64.yml:3-12`).
-- `ci-boot-aarch64.yml` boots three images under QEMU `virt` with a GICv3 and `-cpu max`, emulated on an x86_64 runner, and holds each serial log to `scripts/check_aarch64_boot.py` (`.github/workflows/ci-boot-aarch64.yml:3-20`).
-- The `core` image must print the `CORE_MARKERS` in order, `[KSEC] 4/4 sections mapped as declared`, `[NONOS] Core ready` and the two lines of the stop described under [Where a boot stops today](#where-a-boot-stops-today), and none of the `NEVER` lines (`scripts/check_aarch64_boot.py:63-69`). `NEVER` includes `[UKERNEL] Entering userspace` and `[INIT] Starting`: a boot without a loader that started userspace would have skipped the check of the bootloader.
-- The `trap-sp0` and `trap-kernel-abort` images are built with the `nonos-trap-proof-sp0` and `nonos-trap-proof-kernel-abort` features, each of which compiles one deliberate exception into the boot path, `sp_el0_vector` or `kernel_data_abort`; no profile enables either (`src/arch/aarch64/boot/trap_proof.rs:17-59`). Each must print the `[TRAP]` line the architecture defines for it, such as `SP0_ESR` 0xF2005350 for the breakpoint that `BRK_5350` encodes (`scripts/check_aarch64_boot.py:59-63`).
+- `ci-boot-aarch64.yml` boots seven cells under QEMU `virt` with a GICv3 and `-cpu max`, emulated on an x86_64 runner, and holds each serial log to `scripts/check_aarch64_boot.py`: `trap-sp0`, `trap-kernel-abort`, `high-ram`, `esp`, `esp-userspace`, `trap-stack-overflow` and `trap-thread-stack` (the `matrix` in `.github/workflows/ci-boot-aarch64.yml`). The checker also has a `core` cell, which the lane's matrix does not run; it runs by hand as below.
+- The `core` image, booted with `-kernel`, must print the `CORE_MARKERS` in order, `[KSEC] 4/4 sections mapped as declared`, `[NONOS] Core ready` and the two lines of the stop described under [Where a boot stops today](#where-a-boot-stops-today), and none of the `NEVER` lines (`scripts/check_aarch64_boot.py:87-91`). `NEVER` includes `[UKERNEL] Entering userspace` and `[INIT] Starting`: a boot without a loader that started userspace would have skipped the check of the bootloader.
+- The `trap-sp0` and `trap-kernel-abort` images are built with the `nonos-trap-proof-sp0` and `nonos-trap-proof-kernel-abort` features, each of which compiles one deliberate exception into the boot path, `sp_el0_vector` or `kernel_data_abort`; no profile enables either (`src/arch/aarch64/boot/trap_proof.rs:17-59`). Each must print the `[TRAP]` line the architecture defines for it, such as `SP0_ESR` 0xF2005350 for the breakpoint that `BRK_5350` encodes (`scripts/check_aarch64_boot.py:127-131`).
+- The `high-ram` cell boots the core image the way m1n1 boots it on Apple silicon, whose RAM starts above 4 GiB: QEMU's own device tree with its memory rewritten to start at 4 GiB, the Image at `HIGH_KERNEL` (0x1_0008_0000), and a stub at the reset vector that enters it at EL2 with the MMU off and the tree in `x0` (`m1n1_stub`). The kernel must still run from TTBR1 and print `[KSEC] 4/4 sections mapped as declared` (`HIGH_MARKERS`, `HIGH_NEVER`).
+- The `esp` cell builds through `nonos-mk-arm-esp` and lets edk2 boot the result, as under [Booting from the NONOS loader](#booting-from-the-nonos-loader). The kernel must print `HANDOFF`, that it took the loader's handoff with its signature verified, before the core markers, and no `[FATAL]` line from the loader may appear (`ESP_MARKERS`, `ESP_NEVER`).
+- The `esp-userspace` cell builds the same ESP after `nonos-ci/scratch-trust-bootstrap.sh` has made keys for the runner, the device policy key among them, so the ESP also carries the loader's trailer and a boot-root record the kernel trusts (below). The kernel must admit the loader, enter userspace and print `[INIT] Starting` and `[INIT] Capsules spawned`, with no trap, refusal or stop at the check on the way (`USER_MARKERS`, `USER_NEVER`).
+- The `trap-stack-overflow` image is built with `nonos-trap-proof-stack-overflow` and booted on four CPUs. CPU 1 recurses until its stack runs out, then the boot CPU, whose stack is the one below CPU 1's, says it came through and does the same (`overflow_this_stack`, `overflow_after_cpu1`, `src/arch/aarch64/boot/trap_proof.rs:75-118`). The log must hold exactly two stack overflow reports, CPU 1's then CPU 0's, each on that CPU's own slot of the stack window with its fault address and SP in the unmapped half below the stack (`judge_overflow`, `scripts/check_aarch64_boot.py:250-286`).
+- The `trap-thread-stack` image is built with `nonos-trap-proof-thread-stack`. Once the frame allocator is up, the boot CPU takes two thread stacks from the stack window, writes the first, frees it and checks with `AT S1E1R` that neither of its ends still translates, then recurses on the second (`thread_stack_overflow`, `src/arch/aarch64/boot/trap_proof.rs`). The log must show both stacks in thread slots, the first freed and gone, and one stack overflow report on the second (`judge_thread_stack`).
 
 The checker tests itself without QEMU:
 
@@ -53,7 +58,7 @@ The checker tests itself without QEMU:
 python3 scripts/check_aarch64_boot.py --self-test
 ```
 
-On this tree it answers that 19 bad logs were rejected and 4 good ones accepted.
+On this tree it answers that 51 bad logs were rejected and 11 good ones accepted. The `core` cell runs by hand with `--cell core --elf target/aarch64-nonos/release/nonos-kernel`.
 
 ## Boot path
 
@@ -78,26 +83,34 @@ The generic timer ticks every 10 ms and each tick calls the shared scheduler's `
 
 ## What exists
 
-`src/arch/aarch64` holds 292 files and 12508 lines, headers included.
+`src/arch/aarch64` holds 618 files and 29617 lines, headers included.
 
 | Module | Size | What it holds |
 |---|---|---|
-| `abi` (`src/arch/aarch64/mod.rs:17`) | 10 files, 306 lines | the `Aarch64` implementation of `ArchOps` |
-| `asm` (`src/arch/aarch64/mod.rs:18`) | 10 files, 638 lines | `start.S`, the vector table, user entry and resume, FP and SIMD save and restore |
-| `boot` (`src/arch/aarch64/mod.rs:19`) | 26 files, 1474 lines | entry, the device tree adapter, `BootInfo`, the memory map, secondary cores, PCI windows, refusals, trap proofs |
-| `context` (`src/arch/aarch64/mod.rs:21`) | 14 files, 719 lines | first entry to EL0, saving and resuming user frames, the kernel-side switch context |
-| `cpu` (`src/arch/aarch64/mod.rs:22`) | 23 files, 994 lines | barriers, feature registers, MPIDR affinity, interrupt masking, wait for event |
-| `cpu_random` (`src/arch/aarch64/mod.rs:23`) | 3 files, 136 lines | RNDR and RNDRRS from FEAT_RNG |
-| `exceptions` (`src/arch/aarch64/mod.rs:24`) | 28 files, 1293 lines | the vector install, exception frames, syndrome decoding, the trap contract, fatal paths |
-| `fpu` (`src/arch/aarch64/mod.rs:25`) | 10 files, 349 lines | lazy FP and SIMD state per task |
-| `gic` (`src/arch/aarch64/mod.rs:26`) | 38 files, 1371 lines | GICv3 distributor, redistributors, ICC registers, SGIs, interrupt handlers including ones bound for capsules |
-| `interrupt_controller` (`src/arch/aarch64/mod.rs:27`) | 3 files, 104 lines | the shared IPI interface, carried on GIC SGIs |
-| `mmu` (`src/arch/aarch64/mod.rs:28`) | 35 files, 1825 lines | MAIR, TCR and SCTLR, the boot map, the image map, tables, TLB and TTBR |
-| `psci` (`src/arch/aarch64/mod.rs:29`) | 18 files, 726 lines | PSCI calls: CPU on and off, suspend, system off and reset |
-| `rtc` (`src/arch/aarch64/mod.rs:30`) | 3 files, 92 lines | the PL031 real-time clock |
-| `security` (`src/arch/aarch64/mod.rs:31`) | 29 files, 1097 lines | pointer authentication, BTI, MTE, speculation barriers and SSBS |
-| `timer` (`src/arch/aarch64/mod.rs:32`) | 29 files, 928 lines | the generic timer, physical and virtual, deadlines, delays, the preemption tick |
-| `uart` (`src/arch/aarch64/mod.rs:33`) | 11 files, 393 lines | the PL011 console |
+| `abi` (`src/arch/aarch64/mod.rs:22`) | 10 files, 296 lines | the `Aarch64` implementation of `ArchOps` |
+| `acpi` (`src/arch/aarch64/mod.rs:25`) | 39 files, 2106 lines | Arm's ACPI tables parsed from their bytes (MADT, GTDT, SPCR, IORT and more); nothing calls them until a UEFI boot hands the tables over |
+| `asm` (`src/arch/aarch64/mod.rs:26`) | 20 files, 1730 lines | `start.S`, the vector table, user entry and resume, FP and SIMD save and restore |
+| `boot` (`src/arch/aarch64/mod.rs:27`) | 74 files, 3629 lines | entry, the device tree adapter, `BootInfo`, the memory map, secondary cores, PCI windows, refusals, trap proofs |
+| `context` (`src/arch/aarch64/mod.rs:29`) | 16 files, 860 lines | first entry to EL0, saving and resuming user frames, the kernel-side switch context |
+| `cpu` (`src/arch/aarch64/mod.rs:30`) | 28 files, 1158 lines | barriers, feature registers, MPIDR affinity, interrupt masking, wait for event |
+| `cpu_random` (`src/arch/aarch64/mod.rs:31`) | 3 files, 136 lines | RNDR and RNDRRS from FEAT_RNG |
+| `dma` (`src/arch/aarch64/mod.rs:32`) | 3 files, 96 lines | the 2 MiB non-cacheable block cut from the low DMA pool, and whether the PCI host bridge snoops the CPU's caches |
+| `exceptions` (`src/arch/aarch64/mod.rs:33`) | 29 files, 1366 lines | the vector install, exception frames, syndrome decoding, the trap contract, fatal paths |
+| `firmware` (`src/arch/aarch64/mod.rs:34`) | 10 files, 468 lines | the Raspberry Pi's VideoCore firmware through its mailbox: clock rates and the framebuffer |
+| `fpu` (`src/arch/aarch64/mod.rs:35`) | 10 files, 351 lines | lazy FP and SIMD state per task |
+| `gic` (`src/arch/aarch64/mod.rs:36`) | 98 files, 4334 lines | GICv2 and GICv3, with the v3 ITS and the v2m MSI frame: distributor, redistributors, ICC registers, SGIs, interrupt handlers including ones bound for capsules |
+| `idle_states` (`src/arch/aarch64/mod.rs:37`) | 17 files, 811 lines | idle states entered through PSCI CPU_SUSPEND, as the device tree lists them |
+| `interrupt_controller` (`src/arch/aarch64/mod.rs:38`) | 3 files, 106 lines | the shared IPI interface, carried on GIC SGIs |
+| `iommu` (`src/arch/aarch64/mod.rs:39`) | 41 files, 2168 lines | device DMA confinement, through the SMMUv3 |
+| `iort` (`src/arch/aarch64/mod.rs:40`) | 12 files, 689 lines | Arm's IO Remapping Table read into the records the broker takes from a device tree |
+| `mmu` (`src/arch/aarch64/mod.rs:41`) | 59 files, 2970 lines | MAIR, TCR and SCTLR, the boot map, the image map, tables, TLB and TTBR |
+| `platform_devices` (`src/arch/aarch64/mod.rs:43`) | 3 files, 125 lines | the device tree's platform devices, handed to the broker once it can map registers |
+| `psci` (`src/arch/aarch64/mod.rs:44`) | 18 files, 753 lines | PSCI calls: CPU on and off, suspend, system off and reset |
+| `rtc` (`src/arch/aarch64/mod.rs:45`) | 3 files, 93 lines | the PL031 real-time clock |
+| `security` (`src/arch/aarch64/mod.rs:46`) | 49 files, 2360 lines | pointer authentication, BTI, MTE, speculation barriers and SSBS |
+| `smccc` (`src/arch/aarch64/mod.rs:47`) | 4 files, 159 lines | the SMC Calling Convention: the conduit firmware calls take, and SMCCC 1.1's workaround discovery |
+| `timer` (`src/arch/aarch64/mod.rs:48`) | 38 files, 1466 lines | the generic timer, physical and virtual, deadlines, delays, the preemption tick |
+| `uart` (`src/arch/aarch64/mod.rs:50`) | 21 files, 914 lines | the console: PL011, 16550 and the Raspberry Pi's mini UART |
 
 `aarch64-nonos.json` keeps `cpu` at `generic`, so ordinary code is ARMv8.0, and its `features` add pointer authentication, the speculation barriers, memory tagging and the RNG for the instructions the kernel writes by hand (`aarch64-nonos.json:20-21`). The note on `aarch64-nonos.json` in `mk/20-build.mk` gives the reason for `generic`: naming an architecture version instead would let LLVM put newer instructions into ordinary code, and every hand-written use sits behind an ID register check (`mk/20-build.mk:836-843`). `linker_aarch64.ld` links the image at `0x40080000` on the `virt` board and starts writable data on a 2 MB boundary, so the boot map's 2 MB blocks can keep text read only and executable (`__kernel_rw_start`, `linker_aarch64.ld:18-41`).
 
@@ -135,13 +148,34 @@ Under QEMU with AAVMF (`-M virt,gic-version=3,acpi=off -cpu max`), with throwawa
 [ERROR] bootloader not admitted by the kernel's check; stopping
 ```
 
-That boot had no boot-root record, which only a policy key signs, so it stops at the same check.
+That boot had no boot-root record, which only a policy key signs, so it stops at the same check. `nonos-mk-arm-esp` packs one when it can: it enrolls the aarch64 loader under a root of its own beside the build, then takes the record from `ARM_BOOT_ROOT_APPROVAL` when a maintainer has signed one for that root, or has the device policy key at `DEVICE_POLICY_KEY` sign it, and puts both where the loader reads them, `\EFI\nonos\bootloader.trailer` and `\EFI\nonos\boot_root.approval` (`nonos-mk-arm-boot-evidence`, `mk/20-build.mk`). With neither, the ESP is as above. With a scratch policy key the kernel was built with, the same boot goes on:
+
+```
+[BOOT-ATTEST] bootloader self-reported, not measured: enrolled, epoch 1
+[UKERNEL] Creating init
+[UKERNEL] Entering userspace
+[INIT] Starting
+[INIT] Capsules spawned
+```
+
+The core profile starts no capsules, so each of init's says it is not built into this kernel.
+
+Three targets build and boot this chain:
+
+```
+make nonos-mk-arm-bootloader ARM_KERNEL_ATTEST_ROOT_BIN=<root>
+make nonos-mk-arm-esp
+make nonos-mk-arm-esp-run
+```
+
+- `nonos-mk-arm-bootloader` builds the loader for `aarch64-unknown-uefi` with the x86_64 loader's keys, flags and default policy. The loader refuses every kernel when its attestation root is zero, in every policy (`handle_failed_attestation`), so `ARM_KERNEL_ATTEST_ROOT_BIN` names an aarch64 kernel's enrolled root; the x86_64 root is never used for it.
+- `nonos-mk-arm-esp` builds the kernel, enrolls a copy of its ELF with `nonos-stark-enroll`, signs that copy with `sign-kernel`, embeds the trailer and builds the loader against the root, all with the x86_64 chain's tools. It lays out `target/esp-aarch64` with `EFI/Boot/BOOTAA64.EFI` and `EFI/nonos/kernel.bin`.
+- `nonos-mk-arm-esp-run` boots that ESP with `acpi=off`, four CPUs and edk2's aarch64 firmware, which the flake's shell names in `AAVMF` and `AAVMF_VARS`.
 
 ## What is missing
 
-- A sealed image and a runner for it. The loader builds for aarch64 (above), but the Nix image build makes the x86_64 kernel and loader only (`tools/nix/image.nix`), the profiles carry no architecture (`tools/nix/config.nix`), and `tools/nonos_qemu` starts only x86_64 machines. So `make dev-image` has no aarch64 profile, and nothing signs a boot-root record for an aarch64 loader.
+- A sealed image. `nonos-mk-arm-esp` lays out an ESP and `nonos-mk-arm-esp-run` boots it (above), but the Nix image build makes the x86_64 kernel and loader only (`tools/nix/image.nix`), the profiles carry no architecture (`tools/nix/config.nix`), and `tools/nonos_qemu` starts only x86_64 machines. So `make dev-image` has no aarch64 profile, and no maintainer has signed a boot-root record for an aarch64 loader: only a scratch key admits one.
 - Booting from ACPI alone. Servers built to SBSA publish ACPI and no device tree, and the kernel reads its platform only from a tree.
-- Kernel stack guard pages. `arm_stack_guards` exists only on x86_64 (`src/kernel_core/init/entry/init_vm_and_protection.rs`).
 - The capsules that link the std platform layer in the desktop (`DESKTOP_STD_TOOL_ARTIFACTS`, `mk/20-build.mk`). They build for `aarch64-nonos-user`: the layer reaches the kernel through one file per architecture's registers (`toolchain/nonos-std/sys/pal/nonos/trap.rs`). The arm desktop does not carry them yet, and none has run on aarch64.
 - Checks for every profile. The flake's `profileChecks` type-check each profile against `x86_64-nonos.json` only (`tools/nix/checks.nix`).
 

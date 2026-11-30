@@ -72,6 +72,8 @@ pkgs.mkShell {
   NONOS_STD_PATCHED = "1";
   OVMF = "${firmware}/edk2-x86_64-code.fd";
   OVMF_VARS = "${firmware}/edk2-i386-vars.fd";
+  AAVMF = "${firmware}/edk2-aarch64-code.fd";
+  AAVMF_VARS = "${firmware}/edk2-arm-vars.fd";
 
   shellHook = ''
     echo "NONOS: nix build to build, nix flake check to check (tools/nix/README.md)." >&2

@@ -159,6 +159,157 @@ $(BOOTLOADER_DIR)/target/x86_64-unknown-uefi/release/nonos_boot.efi: \
 
 nonos-mk-bootloader: $(BOOTLOADER_DIR)/target/x86_64-unknown-uefi/release/nonos_boot.efi
 
+# The same loader for aarch64-unknown-uefi, which leaves UEFI by the arm64
+# boot protocol (nonos-bootloader/src/arch/aarch64). It is the loader that
+# U-Boot's UEFI would start on a board, and under m1n1 on Apple silicon.
+#
+# The loader checks the kernel's self-attestation against the root baked in
+# here before it jumps, and refuses every kernel when that root is zero, in
+# every policy. So ARM_KERNEL_ATTEST_ROOT_BIN names an aarch64 kernel's
+# enrolled root (nonos-stark-enroll kernel <elf> <root> <trailer>). The
+# x86_64 root is never passed: it vouches for a different image. Without a
+# root a standard or production build stops in build.rs and says so.
+ARM_BOOTLOADER_POLICY ?= $(BOOTLOADER_POLICY)
+ARM_KERNEL_ATTEST_ROOT_BIN ?=
+ARM_BOOT_EFI := $(BOOTLOADER_DIR)/target/aarch64-unknown-uefi/release/nonos_boot.efi
+
+$(ARM_BOOT_EFI): \
+		$(BOOTLOADER_SRCS) \
+		$(if $(NONOS_TRUST_ANCHOR_PUBKEY),$(NONOS_TRUST_ANCHOR_PUBKEY),$(SIGNING_KEY)) \
+		$(KERNEL_MLDSA65_PUB) \
+		$(ARM_KERNEL_ATTEST_ROOT_BIN) \
+		$(TARGET_DIR)/.nonos-toolchain.stamp
+	@echo "Building UEFI bootloader for aarch64 (policy: $(ARM_BOOTLOADER_POLICY))..."
+	$(eval SIGNING_KEY_ABS := $(if $(filter /%,$(SIGNING_KEY)),$(SIGNING_KEY),$(shell pwd)/$(SIGNING_KEY)))
+	@cd $(BOOTLOADER_DIR) && \
+		$(if $(NONOS_TRUST_ANCHOR_PUBKEY),NONOS_TRUST_ANCHOR_PUBKEY=$(abspath $(NONOS_TRUST_ANCHOR_PUBKEY)),NONOS_SIGNING_KEY=$(SIGNING_KEY_ABS)) \
+		NONOS_MLDSA65_PUBKEY=$(abspath $(KERNEL_MLDSA65_PUB)) \
+		NONOS_KERNEL_ATTEST_ROOT=$(if $(ARM_KERNEL_ATTEST_ROOT_BIN),$(abspath $(ARM_KERNEL_ATTEST_ROOT_BIN))) \
+		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
+		RUSTFLAGS='-C panic=abort -C target-feature=+crt-static --cfg curve25519_dalek_backend="serial" --remap-path-prefix=$(abspath .)=/nonos -Zlocation-detail=none -C link-arg=/DEBUG:NONE' \
+		$(CARGO) build --target aarch64-unknown-uefi --release \
+			--features $(ARM_BOOTLOADER_POLICY)
+
+.PHONY: nonos-mk-arm-bootloader
+nonos-mk-arm-bootloader: $(ARM_BOOT_EFI)
+
+# An aarch64 ESP the loader above boots from: the kernel enrolled, signed and
+# carrying its self-attestation trailer, and a loader built against that
+# kernel's root. The steps are the x86_64 chain's (kernel_signed.bin,
+# KERNEL_ATTEST_STAMP, kernel_attested.bin), with the same tools, which read
+# an ELF of either architecture.
+#
+# Enrollment runs on a snapshot of the ELF, and the snapshot is what gets
+# signed, so the bytes the root measures are the bytes the loader is handed
+# even if a later build relinks the loose ELF. The recipe runs every step each
+# time: enrollment takes about a minute, and a root left over from another
+# build of the kernel would only make the loader refuse it.
+ARM_KERNEL_ELF := $(TARGET_DIR)/aarch64-nonos/release/nonos-kernel
+ARM_ATTEST_DIR := $(TARGET_DIR)/aarch64-attest
+ARM_ATTEST_ROOT := $(ARM_ATTEST_DIR)/kernel_attest_root.bin
+ARM_ATTEST_TRAILER := $(ARM_ATTEST_DIR)/kernel.zk_trailer.bin
+ARM_ESP_DIR := $(TARGET_DIR)/esp-aarch64
+
+# The evidence the kernel checks the aarch64 loader against, as nonos-mk-esp
+# lays it out for x86_64: the loader's STARK trailer under a root of its own,
+# and the boot-root record a device policy key signs for that root. The root
+# is the arm loader's, never the x86_64 one in the trust tree, so it lives
+# beside the build. A signed record for it, when a maintainer has made one,
+# is ARM_BOOT_ROOT_APPROVAL; without one the scratch policy key signs, and
+# without that key the ESP carries neither file and the kernel stops at its
+# check of the loader, as it did before.
+ARM_BOOT_ATTEST_DIR := $(TARGET_DIR)/aarch64-boot-attest
+ARM_BOOT_ATTEST_ROOT := $(ARM_BOOT_ATTEST_DIR)/bootloader_attest_root.bin
+ARM_BOOT_ATTEST_TRAILER := $(ARM_BOOT_ATTEST_DIR)/bootloader.zk_trailer.bin
+ARM_BOOT_ROOT_RECORD := $(ARM_BOOT_ATTEST_DIR)/boot_root.approval
+ARM_BOOT_ROOT_APPROVAL ?= $(NONOS_TRUST_DIR)/policy/boot_root_aarch64.approval
+
+.PHONY: nonos-mk-arm-esp nonos-mk-arm-esp-run
+nonos-mk-arm-esp: nonos-mk-ensure-signing-key $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL)
+	@$(MAKE) --no-print-directory nonos-mk-arm
+	@echo "Enrolling the aarch64 kernel self-attestation..."
+	@rm -rf $(ARM_ATTEST_DIR) && mkdir -p $(ARM_ATTEST_DIR)
+	@cp $(ARM_KERNEL_ELF) $(ARM_ATTEST_DIR)/kernel.enrolled.elf
+	@$(NONOS_STARK_ENROLL) kernel $(ARM_ATTEST_DIR)/kernel.enrolled.elf \
+		$(ARM_ATTEST_ROOT) $(ARM_ATTEST_TRAILER)
+	@echo "Signing the aarch64 kernel (Ed25519 + ML-DSA-65, rollback index $(NONOS_ROLLBACK_INDEX))..."
+	@$(SIGN_TOOL) --key $(KERNEL_SIGNING_KEY) --input $(ARM_ATTEST_DIR)/kernel.enrolled.elf \
+		--output $(ARM_ATTEST_DIR)/kernel_signed.bin \
+		--mldsa65-key $(KERNEL_MLDSA65_KEY) \
+		--mldsa65-pub $(KERNEL_MLDSA65_PUB) \
+		--rollback-index $(NONOS_ROLLBACK_INDEX) \
+		--verify
+	@$(EMBED_TOOL) --input $(ARM_ATTEST_DIR)/kernel_signed.bin \
+		--output $(ARM_ATTEST_DIR)/kernel_attested.bin --proof-file $(ARM_ATTEST_TRAILER)
+	@$(MAKE) --no-print-directory nonos-mk-arm-bootloader \
+		ARM_KERNEL_ATTEST_ROOT_BIN=$(abspath $(ARM_ATTEST_ROOT))
+	@rm -rf $(ARM_ESP_DIR)
+	@mkdir -p $(ARM_ESP_DIR)/EFI/Boot $(ARM_ESP_DIR)/EFI/nonos
+	@cp $(ARM_BOOT_EFI) $(ARM_ESP_DIR)/EFI/Boot/BOOTAA64.EFI
+	@cp $(ARM_ATTEST_DIR)/kernel_attested.bin $(ARM_ESP_DIR)/EFI/nonos/kernel.bin
+	@$(MAKE) --no-print-directory nonos-mk-arm-boot-evidence
+	@if [ -f $(ARM_BOOT_ROOT_RECORD) ]; then \
+		cp $(ARM_BOOT_ATTEST_TRAILER) $(ARM_ESP_DIR)/EFI/nonos/bootloader.trailer; \
+		cp $(ARM_BOOT_ROOT_RECORD) $(ARM_ESP_DIR)/EFI/nonos/boot_root.approval; \
+	fi
+	@echo "aarch64 ESP: $(ARM_ESP_DIR)"
+
+# Enroll the aarch64 loader as built and write the record for its root. Kept
+# when the root and trailer on disk already prove these exact bytes, as
+# nonos-mk-bootloader-attest keeps the x86_64 one: a proof is not
+# deterministic, and enrolling takes over a minute. Skipped, with a line
+# saying so, when there is no record to pair the trailer with.
+.PHONY: nonos-mk-arm-boot-evidence
+nonos-mk-arm-boot-evidence: $(NONOS_STARK_ENROLL)
+	@rm -f $(ARM_BOOT_ROOT_RECORD)
+	@if [ ! -f "$(ARM_BOOT_ROOT_APPROVAL)" ] && [ ! -f "$(DEVICE_POLICY_KEY)" ]; then \
+		echo "aarch64 boot evidence: none, no record at $(ARM_BOOT_ROOT_APPROVAL) and no policy key at $(DEVICE_POLICY_KEY);"; \
+		echo "  the kernel will stop at its check of the loader"; \
+		exit 0; \
+	fi; \
+	mkdir -p $(ARM_BOOT_ATTEST_DIR); \
+	if [ -f $(ARM_BOOT_ATTEST_ROOT) ] && [ -f $(ARM_BOOT_ATTEST_TRAILER) ] && \
+		$(NONOS_STARK_ENROLL) verify-bootloader $(ARM_BOOT_ATTEST_ROOT) $(ARM_BOOT_EFI) \
+		$(ARM_BOOT_ATTEST_TRAILER) >/dev/null 2>&1; then \
+		echo "Kept the aarch64 loader's enrollment: its trailer proves these bytes"; \
+	else \
+		echo "Enrolling the aarch64 loader..."; \
+		$(NONOS_STARK_ENROLL) bootloader $(ARM_BOOT_EFI) \
+			$(ARM_BOOT_ATTEST_ROOT) $(ARM_BOOT_ATTEST_TRAILER) || exit 1; \
+	fi; \
+	$(NONOS_STARK_ENROLL) verify-bootloader $(ARM_BOOT_ATTEST_ROOT) $(ARM_BOOT_EFI) \
+		$(ARM_BOOT_ATTEST_TRAILER) || exit 1; \
+	if [ -f "$(ARM_BOOT_ROOT_APPROVAL)" ]; then \
+		[ "$$(od -An -v -tx1 -N32 "$(ARM_BOOT_ROOT_APPROVAL)")" = \
+		  "$$(od -An -v -tx1 -N32 $(ARM_BOOT_ATTEST_ROOT))" ] || { \
+			echo "$(ARM_BOOT_ROOT_APPROVAL) names another aarch64 loader root; a maintainer signs one for this build"; \
+			exit 1; }; \
+		cp "$(ARM_BOOT_ROOT_APPROVAL)" $(ARM_BOOT_ROOT_RECORD); \
+		echo "aarch64 boot-root record: the signed release record"; \
+	else \
+		$(NONOS_PYTHON) tools/nonos-policy-approve boot-root --root $(ARM_BOOT_ATTEST_ROOT) \
+			--epoch $(NONOS_ROLLBACK_INDEX) --key "$(DEVICE_POLICY_KEY)" \
+			--out $(ARM_BOOT_ROOT_RECORD) >/dev/null || exit 1; \
+		echo "aarch64 boot-root record: SCRATCH, signed by $(DEVICE_POLICY_KEY), epoch $(NONOS_ROLLBACK_INDEX)"; \
+	fi
+
+# Boot that ESP under QEMU virt with edk2's aarch64 firmware (AAVMF, from the
+# flake's shell). acpi=off makes the firmware publish the device tree the
+# loader refuses to boot without; the rest are ARM_QEMU_FLAGS' reasons. The
+# variable store is a copy, so a run never writes the firmware's own file.
+ARM_AAVMF_VARS_RW := $(TARGET_DIR)/qemu-AAVMF_VARS.fd
+nonos-mk-arm-esp-run:
+	@test -n "$(AAVMF)" -a -n "$(AAVMF_VARS)" || { \
+		echo "AAVMF and AAVMF_VARS name edk2's aarch64 firmware; the flake's shell sets both"; exit 1; }
+	@$(MAKE) --no-print-directory nonos-mk-arm-esp
+	@cp $(AAVMF_VARS) $(ARM_AAVMF_VARS_RW) && chmod u+w $(ARM_AAVMF_VARS_RW)
+	@echo "Booting the aarch64 ESP under QEMU and AAVMF (ctrl-a x to quit)..."
+	@qemu-system-aarch64 -M virt,gic-version=3,acpi=off -cpu max -smp 4 -m 1024 -nographic \
+		-serial mon:stdio -device virtio-rng-pci \
+		-drive if=pflash,format=raw,readonly=on,file=$(AAVMF) \
+		-drive if=pflash,format=raw,file=$(ARM_AAVMF_VARS_RW) \
+		-drive format=raw,file=fat:rw:$(ARM_ESP_DIR)
+
 # Builds the bootloader twice from identical inputs and proves the two outputs
 # are byte-identical. Reproducibility is what lets anyone rebuild the loader
 # from public source and confirm a published hash, so a single signing key
@@ -402,7 +553,7 @@ nonos-mk-host-trust-elfs: $(USERLAND_LIBC) $(MARKETPLACE_ABI_LIB) \
 		$(net-l2_BIN) $(net-ip_BIN) $(net-udp_BIN) $(net-dhcp_BIN) \
 		$(input-router_BIN) $(compositor_BIN) $(wm_BIN) $(desktop-shell_BIN) \
 		$(image-codec_BIN) $(clipboard_BIN) $(user-files_BIN) $(login_BIN) $(wallpaper_BIN) \
-		$(toolkit_BIN) $(about_BIN) $(install_BIN) $(calculator_BIN) $(clock_BIN) $(snake_BIN) $(simplex-ui_BIN) $(terminal_BIN) \
+		$(toolkit_BIN) $(about_BIN) $(install_BIN) $(calculator_BIN) $(clock_BIN) $(simplex-ui_BIN) $(terminal_BIN) \
 		$(file-manager_BIN) $(text-editor_BIN) $(settings_BIN) $(process-manager_BIN)
 	@echo "Capsule ELFs built for the host-trust artifact proof."
 
@@ -475,7 +626,9 @@ nonos-mk-trust-policy: $(NONOS_TRUST_ANCHOR_POLICY_BIN)
 #   nonos-mk-<slug>-sign      sign cert + manifest
 #   nonos-mk-check-<slug>-keys assert publisher seeds + pubs exist
 include userland/capsule_proof_io/Capsule.mk
+include userland/capsule_spawn_proof/Capsule.mk
 include userland/capsule_std_proof/Capsule.mk
+include userland/capsule_std_tests/Capsule.mk
 include userland/capsule_ripgrep/Capsule.mk
 include userland/capsule_recon_probe/Capsule.mk
 include userland/capsule_sd/Capsule.mk
@@ -524,7 +677,6 @@ include userland/capsule_boot_splash/Capsule.mk
 include userland/capsule_calculator/Capsule.mk
 include userland/capsule_clock/Capsule.mk
 include userland/capsule_browser/Capsule.mk
-include userland/capsule_snake/Capsule.mk
 include userland/capsule_simplex_ui/Capsule.mk
 include userland/capsule_wallet_nonos/Capsule.mk
 include userland/capsule_shield/Capsule.mk
@@ -786,7 +938,7 @@ NONOS_DESKTOP_GUI_CAPSULE_CHECKS = \
 	$(login_VERIFY) $(wallpaper_VERIFY) $(toolkit_VERIFY) \
 	$(boot-splash_VERIFY) $(about_VERIFY) $(install_VERIFY) $(calculator_VERIFY) $(clock_VERIFY) \
 	$(browser_VERIFY) $(web_VERIFY) \
-	$(snake_VERIFY) $(simplex-ui_VERIFY) $(wallet-nonos_VERIFY) $(terminal_VERIFY) \
+	$(simplex-ui_VERIFY) $(wallet-nonos_VERIFY) $(terminal_VERIFY) \
 	$(file-manager_VERIFY) $(text-editor_VERIFY) $(settings_VERIFY) \
 	$(process-manager_VERIFY) $(attest_VERIFY) $(power_VERIFY)
 
@@ -979,7 +1131,7 @@ nonos-mk-check: nonos-mk-check-deps nonos-mk-ensure-signing-key
 # Each aarch64 recipe names the aarch64 user target. This makefile exports
 # x86_64-nonos-user for the whole userland pipeline, and build.rs refuses to
 # embed capsules built for another architecture than the kernel's.
-.PHONY: nonos-mk-arm nonos-mk-arm-image nonos-mk-arm-run-image nonos-mk-arm-trap-sp0 nonos-mk-arm-trap-kernel-abort nonos-mk-arm-bench nonos-mk-bench-micro nonos-mk-arm-run nonos-mk-arm-gui nonos-mk-arm-gui-capsules nonos-mk-arm-gui-run
+.PHONY: nonos-mk-arm nonos-mk-arm-image nonos-mk-arm-run-image nonos-mk-arm-trap-sp0 nonos-mk-arm-trap-kernel-abort nonos-mk-arm-trap-stack-overflow nonos-mk-arm-trap-thread-stack nonos-mk-arm-bench nonos-mk-bench-micro nonos-mk-arm-run nonos-mk-arm-gui nonos-mk-arm-gui-capsules nonos-mk-arm-gui-run
 nonos-mk-arm: | $(SIGNING_KEY)
 	@echo "Building kernel (aarch64, microkernel-core + nonos-arch-preview)..."
 	@NONOS_USER_TARGET=aarch64-nonos-user \
@@ -1019,6 +1171,24 @@ nonos-mk-arm-trap-kernel-abort: | $(SIGNING_KEY)
 		$(CARGO) build $(ARM_KERNEL_BUILD_FLAGS) \
 		--no-default-features \
 		--features microkernel-core$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-trap-proof-kernel-abort
+
+nonos-mk-arm-trap-stack-overflow: | $(SIGNING_KEY)
+	@echo "Building kernel (aarch64, microkernel-core + nonos-trap-proof-stack-overflow)..."
+	@NONOS_USER_TARGET=aarch64-nonos-user \
+		NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
+		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
+		$(CARGO) build $(ARM_KERNEL_BUILD_FLAGS) \
+		--no-default-features \
+		--features microkernel-core$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-trap-proof-stack-overflow
+
+nonos-mk-arm-trap-thread-stack: | $(SIGNING_KEY)
+	@echo "Building kernel (aarch64, microkernel-core + nonos-trap-proof-thread-stack)..."
+	@NONOS_USER_TARGET=aarch64-nonos-user \
+		NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
+		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
+		$(CARGO) build $(ARM_KERNEL_BUILD_FLAGS) \
+		--no-default-features \
+		--features microkernel-core$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-trap-proof-thread-stack
 
 # Boot the aarch64 kernel under QEMU. Every flag here is load bearing.
 #
