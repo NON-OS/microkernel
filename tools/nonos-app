@@ -194,48 +194,34 @@ include userland/capsule_$slug/Capsule.mk
 " "$BUILDMK"
 }
 
-# Regenerate the kernel registry from apps.list by writing the whole file: the
-# static frame plus one generated tool_capsule! entry per installed app.
+# Regenerate the kernel registry's generated block from apps.list: one
+# tool_capsule! entry per installed app, between the nonos-app markers.
+# Everything outside the markers (the hand-registered first-party tools and
+# the frame around the list) is kept as it is.
 regen_registry() {
-  local body="" slug bin sp rp
+  local body="" slug bin sp rp tmp
   while read -r slug bin sp rp; do
     [ -z "${slug:-}" ] && continue
-    body+="        tool_capsule!(\"tool.$slug\", $sp, \"endpoint.tool.$slug.reply\", $rp,"$'\n'
-    body+="            \"../../../target/upstream-$bin/bin/$bin\", \"$bin\"),"$'\n'
+    body+="        tool_capsule!("$'\n'
+    body+="            \"tool.$slug\","$'\n'
+    body+="            $sp,"$'\n'
+    body+="            \"endpoint.tool.$slug.reply\","$'\n'
+    body+="            $rp,"$'\n'
+    body+="            \"../../../target/upstream-$bin/bin/$bin\","$'\n'
+    body+="            \"$bin\""$'\n'
+    body+="        ),"$'\n'
   done < <(grep -vE '^\s*#|^\s*$' "$APPS")
-  cat > "$REGISTRY" <<EOF
-// NONOS Operating System
-// Copyright (C) 2026 NONOS Contributors
-// SPDX-License-Identifier: AGPL-3.0-or-later
-
-//! The list of embedded tool capsules. The block between the generated markers
-//! is written by \`tools/nonos-app\` from \`userland/apps.list\`, the single
-//! source of truth. Adding a tool is \`nonos-app add <crate>\`, not a hand edit.
-
-extern crate alloc;
-
-#[cfg(feature = "nonos-tool-capsules")]
-use alloc::vec;
-use alloc::vec::Vec;
-
-use super::spec::ToolCapsule;
-
-/// Every embedded tool capsule, generated from \`userland/apps.list\`. Off the
-/// \`nonos-tool-capsules\` feature (core builds that do not cross-compile the
-/// tool binaries) the list is empty, so nothing is \`include_bytes\`d.
-#[cfg(not(feature = "nonos-tool-capsules"))]
-pub(super) fn embedded_tools() -> Vec<ToolCapsule> {
-    Vec::new()
-}
-
-#[cfg(feature = "nonos-tool-capsules")]
-pub(super) fn embedded_tools() -> Vec<ToolCapsule> {
-    vec![
-        // nonos-app:begin (generated; do not edit by hand)
-$body        // nonos-app:end
-    ]
-}
-EOF
+  if ! grep -q '// nonos-app:begin' "$REGISTRY" || ! grep -q '// nonos-app:end' "$REGISTRY"; then
+    echo "  error: $REGISTRY has lost its nonos-app markers" >&2
+    return 1
+  fi
+  tmp="$(mktemp)"
+  BODY="$body" awk '
+    /\/\/ nonos-app:begin/ { print; printf "%s", ENVIRON["BODY"]; skip = 1; next }
+    /\/\/ nonos-app:end/ { skip = 0 }
+    !skip { print }
+  ' "$REGISTRY" > "$tmp"
+  mv "$tmp" "$REGISTRY"
   echo "  registry regenerated from apps.list"
 }
 

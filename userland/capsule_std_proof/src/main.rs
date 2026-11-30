@@ -9,6 +9,7 @@
 // off-the-shelf Rust library doing real work on real input, attested and live.
 
 mod big_alloc;
+mod exclusive;
 mod file_io;
 mod random;
 
@@ -53,8 +54,12 @@ fn main() {
         Err(detail) => println!("NONOS std proof FAIL threads: {detail}"),
     }
 
-    let checks: [(&str, fn() -> Result<String, String>); 3] =
-        [("alloc", big_alloc::prove), ("file", file_io::prove), ("random", random::prove)];
+    let checks: [(&str, fn() -> Result<String, String>); 4] = [
+        ("alloc", big_alloc::prove),
+        ("file", file_io::prove),
+        ("exclusive", exclusive::prove),
+        ("random", random::prove),
+    ];
     for (name, check) in checks {
         match check() {
             Ok(detail) => println!("NONOS std proof PASS {name}: {detail}"),

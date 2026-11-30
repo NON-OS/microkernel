@@ -35,3 +35,6 @@ pub(crate) const OP_CLOSE: u16 = 9;
 
 // The kernel's synchronous IPC call returns this when its deadline lapses.
 pub(crate) const ERRNO_TIMEDOUT: i64 = -110;
+// net.sockets' answer to a stream read on an open connection with nothing
+// queued yet. The end of the stream is a read answered with no bytes.
+pub(crate) const E_RX_EMPTY: u16 = 17;

@@ -15,14 +15,18 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // Establishing a TcpStream: walk the resolved addresses, open a socket and
-// issue OP_CONNECT for each until one succeeds. connect_timeout ignores its
-// deadline (the connect op is synchronous in the userland stack).
+// issue OP_CONNECT for each until one succeeds. net.sockets answers a connect
+// when the handshake is up or has failed, and gives up on one after 8 s
+// (capsule_net_sockets connect/pending/start.rs). A plain connect waits a
+// little longer than that, so the service's verdict ends it. connect_timeout
+// waits as long as it is told; a connect it abandons is closed by net.sockets
+// when the handshake settles, since no caller heard it succeed.
 
 use super::TcpStream;
 use crate::io;
 use crate::net::{SocketAddr, ToSocketAddrs};
 use crate::sys::net::connection::nonos::transport::{
-    OP_CONNECT, close, endpoint, err, open_socket, sk, v4_parts,
+    OP_CONNECT, close, endpoint, err, open_socket, sk_timed, v4_parts,
 };
 use crate::time::Duration;
 
@@ -30,7 +34,7 @@ impl TcpStream {
     pub fn connect<A: ToSocketAddrs>(addr: A) -> io::Result<TcpStream> {
         let mut last = err("no address");
         for a in addr.to_socket_addrs()? {
-            match Self::connect_addr(&a) {
+            match Self::connect_addr(&a, CONNECT_WAIT_MS) {
                 Ok(s) => return Ok(s),
                 Err(e) => last = e,
             }
@@ -38,17 +42,25 @@ impl TcpStream {
         Err(last)
     }
 
-    fn connect_addr(addr: &SocketAddr) -> io::Result<TcpStream> {
+    fn connect_addr(addr: &SocketAddr, wait_ms: u64) -> io::Result<TcpStream> {
         let (ip, port) = v4_parts(addr)?;
         let handle = open_socket(1)?;
-        if let Err(e) = sk(OP_CONNECT, &endpoint(handle, ip, port), 0) {
+        if let Err(e) = sk_timed(OP_CONNECT, &endpoint(handle, ip, port), 0, wait_ms) {
             close(handle);
             return Err(e);
         }
         Self::wrap(handle, *addr)
     }
 
-    pub fn connect_timeout(addr: &SocketAddr, _: Duration) -> io::Result<TcpStream> {
-        Self::connect_addr(addr)
+    pub fn connect_timeout(addr: &SocketAddr, timeout: Duration) -> io::Result<TcpStream> {
+        if timeout.is_zero() {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, "zero timeout"));
+        }
+        // At least 1 ms: 0 would ask the kernel for its default wait instead.
+        let ms = timeout.as_millis().clamp(1, u64::MAX as u128) as u64;
+        Self::connect_addr(addr, ms)
     }
 }
+
+/// How long a plain connect waits: past net.sockets' 8 s handshake deadline.
+const CONNECT_WAIT_MS: u64 = 9_000;

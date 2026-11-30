@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::clients::{tcp, udp};
-use crate::protocol::{E_NOT_CONNECTED, E_NO_HANDLE, E_NO_TRANSPORT, E_OK, OP_RECV};
+use crate::protocol::{E_NOT_CONNECTED, E_NO_HANDLE, E_NO_TRANSPORT, E_OK, E_RX_EMPTY, OP_RECV};
 use crate::server::handlers::io::u32_at;
 use crate::server::handlers::mixnet_recv::recv_mixnet;
 use crate::server::handlers::recv_cap::recv_cap;
@@ -58,8 +58,15 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
 
 fn recv_socket(sock: Socket, out: &mut [u8]) -> Result<usize, u16> {
     match sock.kind {
+        // An empty queue on an open stream is E_RX_EMPTY; the end of the
+        // stream is E_OK with no bytes.
         Kind::Stream if sock.transport_handle != 0 => {
-            tcp::recv(state::tcp(), sock.transport_handle, out).map_err(|_| E_NO_TRANSPORT)
+            match tcp::read(state::tcp(), sock.transport_handle, out) {
+                Ok(tcp::Read::Bytes(n)) => Ok(n),
+                Ok(tcp::Read::End) => Ok(0),
+                Ok(tcp::Read::Nothing) => Err(E_RX_EMPTY),
+                Err(_) => Err(E_NO_TRANSPORT),
+            }
         }
         Kind::Datagram => {
             let Some(local) = sock.local else { return Err(E_NOT_CONNECTED) };

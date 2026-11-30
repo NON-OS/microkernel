@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // Metadata and the operations that have no VFS by-fd form. file_attr and
-// size stat the path captured at open; duplicate is unsupported (the
-// protocol has no dup); permission and time setters are accepted no-ops,
-// matching the store's flat model.
+// size stat the path captured at open, and set_permissions sets it there;
+// duplicate is unsupported (the protocol has no dup), and so are file times
+// (the store has no call to set them).
 
 use super::File;
 use crate::io;
@@ -29,7 +29,7 @@ use crate::sys::unsupported;
 
 impl File {
     pub fn file_attr(&self) -> io::Result<FileAttr> {
-        stat(Path::new(crate::str::from_utf8(&self.path).map_err(|_| err("bad path"))?))
+        stat(self.path()?)
     }
 
     pub fn size(&self) -> Option<io::Result<u64>> {
@@ -40,11 +40,15 @@ impl File {
         unsupported()
     }
 
-    pub fn set_permissions(&self, _perm: FilePermissions) -> io::Result<()> {
-        Ok(())
+    pub fn set_permissions(&self, perm: FilePermissions) -> io::Result<()> {
+        crate::sys::fs::nonos::ops::set_perm(self.path()?, perm)
     }
 
-    pub fn set_times(&self, _times: FileTimes) -> io::Result<()> {
-        Ok(())
+    pub fn set_times(&self, times: FileTimes) -> io::Result<()> {
+        crate::sys::fs::nonos::ops::set_times(self.path()?, times)
+    }
+
+    fn path(&self) -> io::Result<&Path> {
+        Ok(Path::new(crate::str::from_utf8(&self.path).map_err(|_| err("bad path"))?))
     }
 }

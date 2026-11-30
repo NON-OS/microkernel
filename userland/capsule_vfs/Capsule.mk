@@ -36,4 +36,10 @@ CAPSULE_KERNEL_MIRROR    := src/fs/vfs_capsule
 # in particular formed the root -> vfs -> trailer -> root cycle that make was
 # dropping with a warning on every build.
 
+# A development image seeds the recon probe's lab under /home/nonos/recon and
+# its trust root at /etc/nonos-recon/allowed_signers (testassets/recon-lab):
+# the scope names only the QEMU host's lab server, and a release never builds
+# this feature.
+CAPSULE_DEV_CARGO_FEATURES := seed-recon-lab
+
 include nonos-mk/capsule.mk

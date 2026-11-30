@@ -14,19 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// File::open: resolve the pool port, approximate create-exclusive with a
-// pre-check (the protocol has no atomic form), and issue OP_OPEN with the
-// translated open flags.
+// File::open: resolve the pool port and issue OP_OPEN with the translated
+// open flags. create_new is O_CREATE|O_EXCL, which vfs checks and creates in
+// one request, so of two programs asking for the same new file one gets it.
 
 use super::File;
-use crate::io::{self, Error, ErrorKind};
+use crate::io;
 use crate::os::fd::FromRawFd;
 use crate::path::Path;
 use crate::sys::fd::{Backing, FileDesc, install};
 use crate::sys::fs::nonos::open_options::OpenOptions;
-use crate::sys::fs::nonos::ops::stat;
 use crate::sys::fs::nonos::transport::{
-    BODY_OFF, O_APPEND, O_CREATE, O_TRUNC, OP_CLOSE, OP_OPEN, call, getpid, path_bytes, read_u32,
+    BODY_OFF, O_APPEND, O_CREATE, O_EXCL, O_TRUNC, OP_CLOSE, OP_OPEN, call, getpid, path_bytes, read_u32,
     vfs_port,
 };
 use crate::vec::Vec;
@@ -35,14 +34,12 @@ impl File {
     pub fn open(path: &Path, opts: &OpenOptions) -> io::Result<File> {
         let port = vfs_port()?;
         let pid = getpid();
-        // The protocol has no atomic create-exclusive; a pre-check is the
-        // honest approximation and reports the common case correctly.
-        if opts.create_new && stat(path).is_ok() {
-            return Err(Error::new(ErrorKind::AlreadyExists, "path exists"));
-        }
         let mut flags = 0u32;
         if opts.create || opts.create_new {
             flags |= O_CREATE;
+        }
+        if opts.create_new {
+            flags |= O_EXCL;
         }
         if opts.truncate {
             flags |= O_TRUNC;

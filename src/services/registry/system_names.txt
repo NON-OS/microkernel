@@ -315,6 +315,7 @@ endpoint.tool.install.reply
 endpoint.tool.jsonxf.reply
 endpoint.tool.model-fetch.reply
 endpoint.tool.pastel.reply
+endpoint.tool.recon-probe.reply
 endpoint.tool.ripgrep.reply
 endpoint.tool.sd.reply
 endpoint.tool.tokei.reply
@@ -366,6 +367,7 @@ tool.install
 tool.jsonxf
 tool.model-fetch
 tool.pastel
+tool.recon-probe
 tool.ripgrep
 tool.sd
 tool.tokei

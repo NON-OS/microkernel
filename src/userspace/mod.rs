@@ -57,6 +57,7 @@ pub mod capsule_payment;
 pub mod capsule_nonos_install;
 pub mod capsule_process_manager;
 pub mod capsule_proof_io;
+pub mod capsule_recon_probe;
 pub mod capsule_sd;
 pub mod capsule_shield;
 #[cfg(feature = "nonos-capsule-shield-vectors")]

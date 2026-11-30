@@ -205,6 +205,43 @@ fn rename_moves_a_file_and_rejects_existing_dest() {
     assert_eq!(s.rename("/b", "/c"), Err(StoreError::Exists));
 }
 
+/// POSIX's rename: a file moved onto an existing file takes its place, which is how a program
+/// swaps in a new version it wrote beside the old one.
+#[test]
+fn a_replacing_rename_swaps_a_file_in_place() {
+    let mut s = Store::new();
+    put(&mut s, "/anchor", b"1 old");
+    put(&mut s, "/anchor.tmp", b"2 new");
+    s.rename_replacing("/anchor.tmp", "/anchor").unwrap();
+    assert_eq!(s.stat("/anchor.tmp"), Err(StoreError::NotFound));
+    assert_eq!(get(&mut s, "/anchor"), b"2 new");
+    // Onto a name that is free it is a plain rename, and onto itself nothing.
+    s.rename_replacing("/anchor", "/moved").unwrap();
+    assert_eq!(get(&mut s, "/moved"), b"2 new");
+    s.rename_replacing("/moved", "/moved").unwrap();
+    assert_eq!(get(&mut s, "/moved"), b"2 new");
+}
+
+/// A replacing rename never takes a directory away, on either side, and a handle to another
+/// file is not disturbed by the entry the rename removed.
+#[test]
+fn a_replacing_rename_keeps_directories_and_other_handles() {
+    let mut s = Store::new();
+    s.mkdir("/d", 1).unwrap();
+    put(&mut s, "/d/x", b"1");
+    put(&mut s, "/f", b"f");
+    assert_eq!(s.rename_replacing("/f", "/d"), Err(StoreError::Exists));
+    assert_eq!(s.rename_replacing("/d", "/f"), Err(StoreError::Exists));
+    assert_eq!(get(&mut s, "/d/x"), b"1");
+    put(&mut s, "/a", b"aaa");
+    put(&mut s, "/b", b"bbb");
+    put(&mut s, "/z", b"zzz");
+    let fd = s.open("/z", PID, false, false, false, true).unwrap();
+    s.rename_replacing("/a", "/b").unwrap();
+    assert_eq!(s.read(fd, PID, 16).unwrap(), b"zzz", "the handle still names its own file");
+    assert_eq!(s.rename_replacing("/missing", "/b"), Err(StoreError::NotFound));
+}
+
 #[test]
 fn rename_rewrites_a_directory_subtree() {
     let mut s = Store::new();
@@ -239,6 +276,21 @@ fn append_mode_writes_at_end() {
     s.write(fd, PID, b"def").unwrap();
     s.close(fd, PID).unwrap();
     assert_eq!(get(&mut s, "/f"), b"abcdef");
+}
+
+/// O_APPEND moves writes, not reads: a handle opened to read and append reads the file from
+/// the top, then its write lands after the last byte, and a second read goes on from there.
+#[test]
+fn an_append_handle_reads_from_the_top_and_writes_at_the_end() {
+    let mut s = Store::new();
+    put(&mut s, "/log", b"one\n");
+    let fd = s.open("/log", PID, false, false, true, true).unwrap();
+    assert_eq!(s.read(fd, PID, 64).unwrap(), b"one\n");
+    s.write(fd, PID, b"two\n").unwrap();
+    s.close(fd, PID).unwrap();
+    let fd = s.open("/log", PID, false, false, true, true).unwrap();
+    assert_eq!(s.read(fd, PID, 64).unwrap(), b"one\ntwo\n", "the second run sees the first's line");
+    s.close(fd, PID).unwrap();
 }
 
 #[test]
@@ -301,4 +353,47 @@ fn seek_on_a_foreign_fd_is_rejected() {
     put(&mut s, "/f", b"abc");
     let fd = s.open("/f", PID, false, false, false, true).unwrap();
     assert_eq!(s.seek(fd, 99, SeekWhence::Set, 0), Err(StoreError::BadFd));
+}
+
+/// O_EXCL: of two callers asking for the same new file, the first gets it and the second is told
+/// it exists, which is what a lock file needs. The file is created empty and opened writable.
+#[test]
+fn an_exclusive_open_creates_once_and_then_refuses() {
+    let mut s = Store::new();
+    let fd = s.open_new("/run.lock", PID, false, true).expect("the first caller creates it");
+    s.write(fd, PID, b"held").unwrap();
+    assert_eq!(s.open_new("/run.lock", 2, false, true), Err(StoreError::Exists));
+    assert_eq!(
+        s.open_new("/run.lock", PID, false, true),
+        Err(StoreError::Exists),
+        "the holder itself cannot take it twice"
+    );
+    s.close(fd, PID).unwrap();
+    assert_eq!(get(&mut s, "/run.lock"), b"held", "a refused open leaves the file as it was");
+    s.unlink("/run.lock").unwrap();
+    let fd = s.open_new("/run.lock", 2, false, true).expect("free again once removed");
+    s.close(fd, 2).unwrap();
+}
+
+/// A full handle table refuses an open before any file is created, so a refused exclusive open
+/// leaves no empty file that would block the next attempt.
+#[test]
+fn a_full_handle_table_creates_nothing() {
+    let mut s = Store::new();
+    put(&mut s, "/f", b"x");
+    // Two owners at their share fill the table: each may hold half of it.
+    let mut held = Vec::new();
+    for owner in [10, 11] {
+        for _ in 0..crate::vfs_store::PER_OWNER_FDS {
+            held.push((s.open("/f", owner, false, false, false, false).unwrap(), owner));
+        }
+    }
+    assert_eq!(s.open_new("/new", PID, false, true), Err(StoreError::Full));
+    assert_eq!(s.open("/new2", PID, true, false, false, true), Err(StoreError::Full));
+    assert_eq!(s.stat("/new").err(), Some(StoreError::NotFound));
+    assert_eq!(s.stat("/new2").err(), Some(StoreError::NotFound));
+    let (fd, owner) = held.pop().unwrap();
+    s.close(fd, owner).unwrap();
+    let fd = s.open_new("/new", PID, false, true).expect("a free handle lets it through");
+    s.close(fd, PID).unwrap();
 }

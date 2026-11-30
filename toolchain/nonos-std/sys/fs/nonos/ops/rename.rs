@@ -25,11 +25,18 @@ pub fn rename(old: &Path, new: &Path) -> io::Result<()> {
     let port = vfs_port()?;
     let ob = path_bytes(old)?;
     let nb = path_bytes(new)?;
-    let mut body = Vec::with_capacity(6 + ob.len() + nb.len());
+    let mut body = Vec::with_capacity(7 + ob.len() + nb.len());
     body.extend_from_slice(&getpid().to_le_bytes());
     body.push(ob.len() as u8);
     body.extend_from_slice(&ob);
     body.push(nb.len() as u8);
     body.extend_from_slice(&nb);
+    // Replace an existing file, as `fs::rename` does on Unix: writing a new
+    // version beside a file and renaming it over the old one is the atomic
+    // way to update it, and fails without this.
+    body.push(RENAME_REPLACE);
     call(port, OP_RENAME, &body, 0).map(|_| ())
 }
+
+// The trailing byte that asks vfs to replace an existing destination file.
+const RENAME_REPLACE: u8 = 1;

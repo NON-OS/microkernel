@@ -19,7 +19,7 @@
 
 use super::File;
 use crate::io::{self, BorrowedCursor, IoSliceMut};
-use crate::sys::fs::nonos::transport::{BODY_OFF, OP_READ, call};
+use crate::sys::fs::nonos::transport::{BODY_OFF, OP_READ, call, getpid};
 use crate::vec::Vec;
 
 impl File {
@@ -29,7 +29,7 @@ impl File {
         }
         let want = buf.len().min(65536) as u32;
         let mut body = Vec::with_capacity(12);
-        body.extend_from_slice(&self.pid.to_le_bytes());
+        body.extend_from_slice(&getpid().to_le_bytes());
         body.extend_from_slice(&self.fd.to_le_bytes());
         body.extend_from_slice(&want.to_le_bytes());
         let rx = call(self.port, OP_READ, &body, 65536)?;
@@ -40,8 +40,11 @@ impl File {
     }
 
     pub fn read_buf(&self, mut cursor: BorrowedCursor<'_>) -> io::Result<()> {
+        // Never more than the cursor can take: the read moves the file
+        // offset, so bytes read past its capacity would be skipped.
         let mut tmp = [0u8; 4096];
-        let n = self.read(&mut tmp)?;
+        let room = cursor.capacity().min(tmp.len());
+        let n = self.read(&mut tmp[..room])?;
         cursor.append(&tmp[..n]);
         Ok(())
     }

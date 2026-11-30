@@ -33,6 +33,23 @@ pub(crate) fn ipc(
     reply_cap: usize,
     timeout_ms: u64,
 ) -> io::Result<Vec<u8>> {
+    match ipc_answer(service, magic, op, body, reply_cap, timeout_ms)? {
+        (0, rx) => Ok(rx),
+        _ => Err(err("net op rejected")),
+    }
+}
+
+// Like `ipc`, but a reply that arrived is returned with its status, so a
+// caller can act on a refusal that is a state (nothing queued yet) rather
+// than a failure.
+pub(crate) fn ipc_answer(
+    service: &[u8],
+    magic: u32,
+    op: u16,
+    body: &[u8],
+    reply_cap: usize,
+    timeout_ms: u64,
+) -> io::Result<(u16, Vec<u8>)> {
     let mut port = 0u32;
     let mut owner = 0u32;
     let rc = unsafe {
@@ -74,11 +91,9 @@ pub(crate) fn ipc(
     if n < BODY as i64 {
         return Err(err("net ipc failed"));
     }
-    if u16::from_le_bytes([rx[8], rx[9]]) != 0 {
-        return Err(err("net op rejected"));
-    }
+    let status = u16::from_le_bytes([rx[8], rx[9]]);
     rx.truncate(n as usize);
-    Ok(rx)
+    Ok((status, rx))
 }
 
 pub(crate) fn sk(op: u16, body: &[u8], cap: usize) -> io::Result<Vec<u8>> {
@@ -89,4 +104,9 @@ pub(crate) fn sk(op: u16, body: &[u8], cap: usize) -> io::Result<Vec<u8>> {
 // carry a socket timeout or nonblocking mode.
 pub(crate) fn sk_timed(op: u16, body: &[u8], cap: usize, timeout_ms: u64) -> io::Result<Vec<u8>> {
     ipc(SK_NAME, SK_MAGIC, op, body, cap, timeout_ms)
+}
+
+// `sk_timed` with the reply's status returned instead of checked.
+pub(crate) fn sk_answer(op: u16, body: &[u8], cap: usize, timeout_ms: u64) -> io::Result<(u16, Vec<u8>)> {
+    ipc_answer(SK_NAME, SK_MAGIC, op, body, cap, timeout_ms)
 }

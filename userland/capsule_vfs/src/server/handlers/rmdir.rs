@@ -17,7 +17,7 @@
 use alloc::vec::Vec;
 use core::str;
 
-use super::path::{is_read_only, normalize};
+use super::path::{encloses_read_only, is_read_only, normalize};
 use super::util::{map_store_err, split_caller};
 use crate::protocol::{encode_response, Request, EACCES, EINVAL, MAX_PATH_BYTES, OP_RMDIR};
 use crate::store::Store;
@@ -45,7 +45,7 @@ pub fn rmdir(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let Some(path) = normalize(path) else {
         return encode_response(OP_RMDIR, req.flags, req.request_id, EINVAL, &[]);
     };
-    if is_read_only(&path) {
+    if is_read_only(&path) || encloses_read_only(&path) {
         return encode_response(OP_RMDIR, req.flags, req.request_id, EACCES, &[]);
     }
     match store.rmdir(&path, recursive) {

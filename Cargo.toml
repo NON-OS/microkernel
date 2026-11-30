@@ -141,6 +141,10 @@ nonos-capsule-attack            = []
 nonos-capsule-nsh-attest        = []
 nonos-capsule-nsh-front         = []
 nonos-capsule-ripgrep           = []
+nonos-capsule-recon-probe       = []
+# Test builds only: run the recon probe once at boot against the lab server on
+# QEMU's host address, with the lab scope that vfs's seed-recon-lab seeds.
+nonos-recon-probe-lab           = ["nonos-capsule-recon-probe"]
 nonos-capsule-sd                = []
 nonos-capsule-tokio-smoke       = []
 # Bake the installed crates.io tools (grex, tokei, ...) into the image. Off for
