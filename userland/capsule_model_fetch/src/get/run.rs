@@ -21,22 +21,20 @@
  * (`crate::exit`), which the installer reads when it is the one asking. */
 
 use alloc::format;
-use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::file::{fetch, Got};
 use super::memory_need::too_large;
+use super::offer::{offer_line, route_for, route_said};
 use super::progress::Whole;
-use crate::catalogue::{Catalogue, File, Tier};
+use super::tor::ready;
+use crate::catalogue::{Catalogue, Tier};
 use crate::errno::no_room;
 use crate::exit::{DONE, NO_ROOM, TOO_LITTLE_MEMORY, USAGE};
 use crate::need::{Room, STICK_TIER};
 use crate::net::Route;
 use crate::out::{say, size};
-use super::anyone::ready;
-use super::offer::{offer_line, route_for, route_said};
-use crate::status_wire::{ANYONE, DIRECT};
-use crate::tiers::{memory, room, status, Status};
+use crate::tiers::{memory, room};
 
 /* The word that asks for a direct download, for this run only. */
 pub const DIRECT_WORD: &[u8] = b"--direct";
@@ -46,7 +44,8 @@ pub const DIRECT_WORD: &[u8] = b"--direct";
  * it with no network; the fetcher cannot read the stick, so it says so and
  * downloads what it was asked for.
  */
-const STICK_NOTE: &str = "  the stick tier: a release stick carries it, and opening it there (`qwen \
+const STICK_NOTE: &str =
+    "  the stick tier: a release stick carries it, and opening it there (`qwen \
      qwen3-0.6b`, or Install in the Store) imports it with no network; this downloads it";
 
 const DIRECT_NOTE: &str = "  over a direct connection, as asked for this download: faster, and \
@@ -74,7 +73,7 @@ pub fn run(cat: &Catalogue, words: &[Vec<u8>]) -> i32 {
     let mut status = DONE;
     for tier in chosen {
         let left = tier.bytes() - have(tier);
-        /* Installs download over Anyone; one that is not up yet is waited for. */
+        /* Installs download over Tor; one that is not up yet is waited for. */
         let shown = if direct { planned } else { Route::Anon(0) };
         say(&format!(
             "qwen get {}: {} in {} file(s), {} still to come, {} of memory to run, {}",
@@ -151,25 +150,6 @@ fn files(tier: &Tier, route: Route, room: Room) -> Result<(), i32> {
     Ok(())
 }
 
-/* Bytes of `tier` the volume holds already, whole files and kept parts. */
-fn have(tier: &Tier) -> u64 {
-    match status(tier) {
-        Status::Installed => tier.bytes(),
-        Status::Partial(have) => have,
-        _ => 0,
-    }
-}
-
-/* The route as the store is told it. */
-fn code(route: Route) -> u8 {
-    match route {
-        Route::Anon(_) => ANYONE,
-        Route::Direct => DIRECT,
-        Route::Nym(_) | Route::Down(_) => 0,
-    }
-}
-
-/* The first eight bytes of a file's pinned SHA-256, in hex. */
-fn short(f: &File) -> String {
-    f.sha256[..8].iter().map(|b| format!("{b:02x}")).collect()
-}
+#[path = "run_parts.rs"]
+mod parts;
+use parts::{code, have, short};

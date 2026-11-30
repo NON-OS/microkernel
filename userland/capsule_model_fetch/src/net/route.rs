@@ -41,10 +41,12 @@ pub fn connect(route: Route, host: &str, port: u16) -> Result<Link, Fault> {
             .map(Link::Direct)
             .map_err(|_| Fault::Net("the mirror could not be reached")),
         Route::Nym(_) => Err(Fault::Net(crate::get::offer::NOT_NYM)),
-        Route::Anon(p) => AnonLink::connect(p, host, port).map(Link::Anon).map_err(|why| match why {
-            Unopened::NoCircuit => Fault::NoSession("Anyone built no circuit to reach it through"),
-            Unopened::Refused => Fault::Net("no Anyone circuit reached the mirror"),
-        }),
+        Route::Anon(p) => {
+            AnonLink::connect(p, host, port).map(Link::Anon).map_err(|why| match why {
+                Unopened::NoCircuit => Fault::NoSession("Tor built no circuit to reach it through"),
+                Unopened::Refused => Fault::Net("no Tor circuit reached the mirror"),
+            })
+        }
         Route::Down(why) => Err(Fault::Net(why)),
     }
 }

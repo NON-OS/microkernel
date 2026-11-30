@@ -30,13 +30,13 @@ use crate::path::{duration, network, offers_direct};
 use crate::size::size;
 
 /* Why a download is not taken through Nym. */
-pub const NOT_NYM: &str = "a download goes over Anyone, as installs do, never through Nym";
+pub const NOT_NYM: &str = "a download goes over Tor, as installs do, never through Nym";
 
 /*
  * The route a download takes: direct only when the person asked for it
- * for this download, else the install route (Anyone), which may be no
+ * for this download, else the install route (Tor), which may be no
  * route at all. Never Nym: its cover traffic holds a download to tens of
- * KiB a second (a project decision of 2026-11-02, 
+ * KiB a second (a project decision of 2026-11-02,
  * ), so a Nym route is refused here, not taken.
  */
 pub fn route_for(chosen: Route, direct_asked: bool) -> Route {
@@ -47,10 +47,10 @@ pub fn route_for(chosen: Route, direct_asked: bool) -> Route {
     }
 }
 
-/* The route as `qwen get` says it: "downloading over Anyone". */
+/* The route as `qwen get` says it: "downloading over Tor". */
 pub fn route_said(route: Route) -> &'static str {
     match route {
-        Route::Anon(_) => "downloading over Anyone",
+        Route::Anon(_) => "downloading over Tor",
         Route::Nym(_) => NOT_NYM,
         Route::Direct => "downloading over a direct connection, as asked",
         Route::Down(why) => why,

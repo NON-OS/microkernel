@@ -23,8 +23,8 @@ use alloc::string::String;
 
 use crate::errno::said;
 use crate::exit::{
-    of_errno, ANYONE_NOT_UP, ANYONE_NO_EXIT, ANYONE_UNREACHABLE, MIRROR_UNREACHABLE, NO_NETWORK,
-    NYM_NO_EXIT, NYM_UNREACHABLE, REFUSED, UNKEPT,
+    of_errno, MIRROR_UNREACHABLE, NO_NETWORK, NYM_NO_EXIT, NYM_UNREACHABLE, REFUSED, TOR_NO_EXIT,
+    TOR_UNREACHABLE, UNKEPT,
 };
 use crate::net::Route;
 
@@ -64,7 +64,7 @@ impl Refusal {
     pub fn unreachable(route: Route, kept: &str) -> Refusal {
         let (status, net) = match route {
             Route::Nym(_) => (NYM_UNREACHABLE, "Nym is"),
-            Route::Anon(_) => (ANYONE_UNREACHABLE, "Anyone is"),
+            Route::Anon(_) => (TOR_UNREACHABLE, "Tor is"),
             _ => (MIRROR_UNREACHABLE, "no mirror is"),
         };
         let said = alloc::format!(
@@ -81,7 +81,7 @@ impl Refusal {
      */
     pub fn no_exit(route: Route, kept: &str) -> Refusal {
         let (status, none) = match route {
-            Route::Anon(_) => (ANYONE_NO_EXIT, "No Anyone circuit reached the mirror"),
+            Route::Anon(_) => (TOR_NO_EXIT, "No Tor circuit reached the mirror"),
             _ => (NYM_NO_EXIT, "No Nym exit answered"),
         };
         let said = alloc::format!(
@@ -91,17 +91,11 @@ impl Refusal {
         Refusal { status, said }
     }
 
-    /* Anyone did not come up in the time a download waits for it. */
-    pub fn anyone_not_up() -> Refusal {
-        let said = String::from(
-            "Anyone did not build a circuit within 3 minutes; try again, or download direct with \
-             `qwen get --direct` (the mirror sees this machine's address)",
-        );
-        Refusal { status: ANYONE_NOT_UP, said }
-    }
-
     /* Any other reason, in words. */
     pub fn other(why: String) -> Refusal {
         Refusal { status: REFUSED, said: why }
     }
 }
+
+#[path = "refusal_tor.rs"]
+mod tor_down;

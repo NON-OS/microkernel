@@ -70,28 +70,28 @@ pub const VOLUME_FAILED: i32 = 12;
 pub const NO_MEMORY: i32 = 13;
 /*
  * The chosen network runs, and no connection through it reached a mirror
- * before a byte came this run: through Nym, through Anyone, or directly.
+ * before a byte came this run: through Nym, through Tor, or directly.
  * Not a download that started and stopped (REFUSED): the network is not
  * reachable from this machine, which a retry alone may not mend.
  */
 pub const NYM_UNREACHABLE: i32 = 14;
-pub const ANYONE_UNREACHABLE: i32 = 15;
+pub const TOR_UNREACHABLE: i32 = 15;
 pub const MIRROR_UNREACHABLE: i32 = 16;
 /*
- * Through Nym, or Anyone, connections opened or the network had a session,
+ * Through Nym, or Tor, connections opened or the network had a session,
  * but every try in a row (get/retry.rs: up to six, over at most three
  * minutes, each a new connection) found no exit that answered. Distinct
  * from the network being unreachable from the start: another try may find
  * a working exit, and a direct download is the person's other choice.
  */
 pub const NYM_NO_EXIT: i32 = 17;
-pub const ANYONE_NO_EXIT: i32 = 18;
+pub const TOR_NO_EXIT: i32 = 18;
 /*
- * The Anyone network, which downloads installs, did not build a circuit in
- * the three minutes a download waits for it (get/anyone_wait.rs). Retry, or
+ * Tor, which downloads installs, did not build a circuit in
+ * the three minutes a download waits for it (get/tor_wait.rs). Retry, or
  * a direct download, which the person chooses.
  */
-pub const ANYONE_NOT_UP: i32 = 19;
+pub const TOR_NOT_UP: i32 = 19;
 
 const EIO: i64 = -5;
 const EAGAIN: i64 = -11;

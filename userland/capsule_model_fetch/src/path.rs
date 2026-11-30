@@ -16,7 +16,7 @@
 
 /*
  * Which path a download takes, and what is said about it before and while
- * it comes. A download leaves over Anyone, as installs do, and never through
+ * it comes. A download leaves over Tor, as installs do, and never through
  * Nym, nor by another network on its own: that route is used unless the
  * person picked a direct download for this one download (`qwen get
  * --direct`, or `d` on the store's card). A download of more than
@@ -43,12 +43,12 @@ pub const ASK_OVER: u64 = 1_000_000_000;
  * through the onion network commonly manages. Said as assumed wherever an
  * estimate rests on it.
  */
-pub const ANYONE_RATE: u64 = 1_000_000;
+pub const TOR_RATE: u64 = 1_000_000;
 
 /* The network named in a sentence, and the rate assumed on it, if any. */
 pub fn network(route: Route) -> Option<(&'static str, u64)> {
     match route {
-        Route::Anon(_) => Some(("the Anyone onion network", ANYONE_RATE)),
+        Route::Anon(_) => Some(("Tor", TOR_RATE)),
         Route::Nym(_) | Route::Direct | Route::Down(_) => None,
     }
 }
