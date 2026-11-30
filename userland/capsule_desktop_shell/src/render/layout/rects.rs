@@ -18,6 +18,7 @@
 //! paints there.
 
 use super::super::ui_font;
+#[cfg(feature = "desktop-dock")]
 use super::dock::{bottom_dock_bottom_inset, bottom_dock_height, bottom_dock_width};
 
 const MENUBAR_H_LOGICAL: u32 = 46;
@@ -38,6 +39,7 @@ pub fn menubar_rect(display_width: u32) -> Rect {
     Rect { x: 0, y: 0, width: display_width, height: menubar_height() }
 }
 
+#[cfg(feature = "desktop-dock")]
 pub fn bottom_dock_rect(display_width: u32, display_height: u32) -> Rect {
     let w = core::cmp::min(bottom_dock_width(), display_width);
     let h = core::cmp::min(bottom_dock_height(), display_height);
@@ -46,6 +48,7 @@ pub fn bottom_dock_rect(display_width: u32, display_height: u32) -> Rect {
     Rect { x, y, width: w, height: h }
 }
 
+#[cfg(feature = "desktop-dock")]
 /// Everything the dock puts on the screen: its panel and the shadow drawn
 /// round it (render/shadow_reach.rs; `px(3)`, render/panel.rs
 /// shadow_spread, and a pixel for rounding), down to the bottom edge. A

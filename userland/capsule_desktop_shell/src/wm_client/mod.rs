@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+#[cfg(feature = "desktop-dock")]
+mod bottom_band_set;
 mod lifecycle_subscribe;
 mod window_close;
 mod window_open;
@@ -23,6 +25,8 @@ use alloc::vec::Vec;
 
 use nonos_libc::mk_ipc_call_timeout;
 
+#[cfg(feature = "desktop-dock")]
+pub use bottom_band_set::bottom_band_set;
 pub use lifecycle_subscribe::lifecycle_subscribe;
 pub use window_close::window_close;
 pub use window_open::window_open;

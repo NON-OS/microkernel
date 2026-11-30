@@ -16,29 +16,29 @@
 
 //! What each menu row does: each arm hands off to the action's own handler.
 
-use crate::render::menubar_menu;
+use crate::render::menubar_menu::{self, MenuAction};
 use crate::server::desktop;
 use crate::server::handlers::launcher_request::{self, LaunchOutcome};
-use crate::server::handlers::launchpad;
-use crate::state::{go_step, reveal_taskbar, Context, GoStep, LAUNCHER_APPS};
+use crate::state::{go_step, Context, GoStep, LAUNCHER_APPS};
 
-pub(super) fn activate(ctx: &mut Context, title: usize, row: usize) {
-    match (title, row) {
-        (0, 0) => front_window(ctx),
-        (0, 1) | (2, 0) => launchpad::open(ctx),
-        (0, 2) | (4, 0) => launch(ctx, b"app.about"),
-        (0, 3) => super::input_menu::open(ctx),
-        (0, 4) => super::power_off::ask(ctx),
-        (1, 0) => desktop::create_entry(ctx, false),
-        (1, 1) => desktop::create_entry(ctx, true),
-        (1, 2) => launch(ctx, b"app.file_manager"),
-        (2, 1) => show_dock(ctx),
-        (2, 2) => refresh_desktop(ctx),
-        (3, 0) => launch(ctx, b"app.terminal"),
-        (3, 1) => launch(ctx, b"app.browser"),
-        (3, 2) => launch(ctx, b"app.settings"),
-        (4, 1) => launch(ctx, b"app.process_manager"),
-        _ => {}
+pub(super) fn activate(ctx: &mut Context, action: MenuAction) {
+    match action {
+        MenuAction::FocusWindow => front_window(ctx),
+        #[cfg(feature = "desktop-dock")]
+        MenuAction::ShowLaunchpad => super::launchpad::open(ctx),
+        MenuAction::About => launch(ctx, b"app.about"),
+        MenuAction::DisplayInput => super::input_menu::open(ctx),
+        MenuAction::PowerOff => super::power_off::ask(ctx),
+        MenuAction::NewFolder => desktop::create_entry(ctx, false),
+        MenuAction::NewFile => desktop::create_entry(ctx, true),
+        MenuAction::OpenFiles => launch(ctx, b"app.file_manager"),
+        #[cfg(feature = "desktop-dock")]
+        MenuAction::ShowDock => crate::server::dock_hooks::reveal(ctx),
+        MenuAction::RefreshDesktop => refresh_desktop(ctx),
+        MenuAction::Terminal => launch(ctx, b"app.terminal"),
+        MenuAction::Browser => launch(ctx, b"app.browser"),
+        MenuAction::Settings => launch(ctx, b"app.settings"),
+        MenuAction::Processes => launch(ctx, b"app.process_manager"),
     }
 }
 
@@ -64,10 +64,6 @@ fn front_window(ctx: &mut Context) {
         let service = LAUNCHER_APPS[index].service;
         crate::apps_off::toast_failed(ctx, service, crate::server::toast_clock::now());
     }
-}
-
-fn show_dock(ctx: &mut Context) {
-    reveal_taskbar(&mut ctx.taskbar, crate::server::dock_clock::now());
 }
 
 fn refresh_desktop(ctx: &mut Context) {

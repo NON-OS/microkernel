@@ -37,24 +37,32 @@ pub struct TrackedWindow {
 pub struct TaskbarState {
     pub open: [bool; TASKBAR_APP_MAX],
     pub windows: alloc::vec::Vec<TrackedWindow>,
+    #[cfg(feature = "desktop-dock")]
     pub pulse_until_ms: [i64; TASKBAR_APP_MAX],
+    #[cfg(feature = "desktop-dock")]
     pub reveal_until_ms: i64,
     pub active: u8,
     /// The dock is shown, as the rule has it (dock_rule.rs).
+    #[cfg(feature = "desktop-dock")]
     pub visible: bool,
     /// The windows the window manager says cover the dock's band, by owner
     /// pid and window id: full screen and not minimised.
+    #[cfg(feature = "desktop-dock")]
     pub full_screen: alloc::vec::Vec<(u32, u32)>,
     /// The pointer touched the bottom edge (or the brand was pressed) while
     /// a full-screen window was up, so the dock is over it.
+    #[cfg(feature = "desktop-dock")]
     pub revealed: bool,
     /// The pointer is in the dock's area, its panel and shadow down to the
     /// bottom edge.
+    #[cfg(feature = "desktop-dock")]
     pub pointer_in_dock: bool,
     /// The dock as last painted and committed: shown, or its area clear.
+    #[cfg(feature = "desktop-dock")]
     pub drawn: bool,
     /// The dock's popup window is open with the window manager, which ranks
     /// it over every window, so presses there reach the dock.
+    #[cfg(feature = "desktop-dock")]
     pub window_open: bool,
     /// The apps a click asked a new window of, and when (expect.rs).
     pub expecting: alloc::vec::Vec<(u8, i64)>,

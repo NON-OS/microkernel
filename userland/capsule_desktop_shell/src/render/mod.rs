@@ -18,9 +18,11 @@ pub mod attention;
 mod blit;
 mod blit_mean;
 mod blit_over;
+#[cfg(feature = "desktop-dock")]
 mod bottom_taskbar;
 mod cap_names;
 mod cap_table;
+mod changed_rows;
 pub mod chrome;
 pub mod consent;
 mod delete_prompt;
@@ -28,6 +30,7 @@ pub mod desktop_icons;
 pub mod desktop_menu;
 mod dialog_kit;
 mod dialog_text;
+#[cfg(feature = "desktop-dock")]
 mod dock_marks;
 pub mod fill;
 mod icons;
@@ -50,11 +53,13 @@ pub mod text_aa;
 pub mod toasts;
 pub mod topbar;
 pub mod ui_font;
-mod changed_rows;
 mod whole_frame;
 
+#[cfg(feature = "desktop-dock")]
 pub use bottom_taskbar::paint_bottom_taskbar;
 pub use chrome::{paint_chrome, paint_chrome_in, Changed};
-pub use icons::{draw_app_icon, draw_tool_icon};
+pub use icons::draw_app_icon;
+#[cfg(feature = "desktop-dock")]
+pub use icons::draw_tool_icon;
 pub use layout::menubar_rect;
 pub use toasts::sync_toast_layer;

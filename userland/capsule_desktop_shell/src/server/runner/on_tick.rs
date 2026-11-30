@@ -21,7 +21,6 @@
 //! overdue launches said, and the dock's pulses expired.
 
 use super::refresh_clock::refresh_clock;
-use crate::server::refresh_taskbar::refresh_taskbar;
 use crate::state::Context;
 
 pub(super) fn on_tick(ctx: &mut Context, tick_ms: i64) {
@@ -66,10 +65,6 @@ pub(super) fn on_tick(ctx: &mut Context, tick_ms: i64) {
     // that did nothing.
     let dock_now = crate::server::dock_clock::now();
     crate::server::launch_overdue::say(ctx, dock_now);
-    let pulse_dirty = crate::state::expire_taskbar_pulses(&mut ctx.taskbar, dock_now);
-    crate::state::expire_taskbar_visibility(&mut ctx.taskbar, dock_now);
-    if pulse_dirty && ctx.taskbar.visible {
-        refresh_taskbar(ctx);
-    }
-    crate::server::dock_sync::sync(ctx);
+    crate::server::dock_hooks::expire(ctx, dock_now);
+    crate::server::terminal_reach::at_login(ctx);
 }

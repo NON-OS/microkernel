@@ -20,20 +20,21 @@
  * drawn dim, and the dispatcher opens nothing for it.
  */
 
+use super::action::MenuAction;
 use crate::apps_off::is_off;
 use crate::render::palette;
 
-fn service(title: usize, row: usize) -> Option<&'static [u8]> {
-    match (title, row) {
-        (1, 2) => Some(b"app.file_manager"),
-        (3, 1) => Some(b"app.browser"),
+fn service(action: MenuAction) -> Option<&'static [u8]> {
+    match action {
+        MenuAction::OpenFiles => Some(b"app.file_manager"),
+        MenuAction::Browser => Some(b"app.browser"),
         _ => None,
     }
 }
 
 /* The colour a row's label is drawn in. */
-pub(super) fn row_fg(title: usize, row: usize) -> u32 {
-    match service(title, row) {
+pub(super) fn row_fg(action: MenuAction) -> u32 {
+    match service(action) {
         Some(s) if is_off(s) => palette::TEXT_MUTED,
         _ => palette::TEXT,
     }

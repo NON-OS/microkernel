@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+#![cfg(feature = "desktop-dock")]
+
 //! The full-screen windows that hide the dock, as the window manager
 //! reports them and as their processes end.
 

@@ -30,6 +30,14 @@ CAPSULE_REQUIRED_CAPS    := 0x1100105D
 CAPSULE_OPTIONAL_CAPS    := 0x100
 # Uncomment for a frame-time measurement build; leave off for release.
 # CAPSULE_CARGO_FEATURES := shell-frametime
+# The dock of app icons and the Launchpad (Cargo feature desktop-dock) are off:
+# the shell draws only the menu bar, registers no window with the window
+# manager and keeps no band at the foot of the screen, so windows place and
+# size against the whole height. Name desktop-dock here (comma-separated with
+# any other feature) to build the shell with both. Every image takes the
+# features named here; a development image can take it alone through
+# CAPSULE_DEV_CARGO_FEATURES.
+# CAPSULE_CARGO_FEATURES := desktop-dock
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_desktop_shell
 
 include nonos-mk/capsule.mk

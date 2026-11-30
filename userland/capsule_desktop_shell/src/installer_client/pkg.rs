@@ -21,9 +21,14 @@
 
 use alloc::vec::Vec;
 
-use super::constants::{HDR_LEN, OP_PKG_COMMIT, OP_PKG_QUERY};
+use super::constants::OP_PKG_COMMIT;
+#[cfg(feature = "desktop-dock")]
+use super::constants::{HDR_LEN, OP_PKG_QUERY};
+#[cfg(feature = "desktop-dock")]
 use super::pkg_decode::{decode_summary, PkgSummary};
-use super::pkg_wire::{call, len_prefixed, ERR_INVALID, ERR_NOT_READY};
+#[cfg(feature = "desktop-dock")]
+use super::pkg_wire::ERR_NOT_READY;
+use super::pkg_wire::{call, len_prefixed, ERR_INVALID};
 
 /// Longest path the installer's own `parse_path` accepts.
 const MAX_PATH: usize = 255;
@@ -31,8 +36,10 @@ const MAX_PATH: usize = 255;
 /// Widest summary the installer emits is 43 fixed bytes plus a 64 byte name and
 /// a 64 byte namespace, so a whole reply always fits and never truncates into a
 /// decode failure.
+#[cfg(feature = "desktop-dock")]
 const QUERY_RX: usize = 256;
 
+#[cfg(feature = "desktop-dock")]
 pub fn pkg_query(path: &[u8]) -> Result<PkgSummary, i32> {
     if path.is_empty() || path.len() > MAX_PATH {
         return Err(ERR_INVALID);

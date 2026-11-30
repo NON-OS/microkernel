@@ -17,10 +17,18 @@
 //! The desktop's two bars, the menu bar and the dock: measured, and placed
 //! on the screen.
 
+#[cfg(feature = "desktop-dock")]
 mod dock;
+mod foot;
 mod rects;
 
+#[cfg(feature = "desktop-dock")]
 pub use dock::{
     dock_box_inset, dock_divider_w, dock_gap, dock_pad, launchpad_slot_x, taskbar_entry_w,
 };
-pub use rects::{bottom_dock_rect, dock_area_rect, menubar_height, menubar_rect, Rect};
+pub use foot::foot_top;
+#[cfg(feature = "desktop-dock")]
+pub use foot::FOOT_BAND_LOGICAL;
+#[cfg(feature = "desktop-dock")]
+pub use rects::{bottom_dock_rect, dock_area_rect};
+pub use rects::{menubar_height, menubar_rect, Rect};

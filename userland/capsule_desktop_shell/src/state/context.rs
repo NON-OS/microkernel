@@ -42,7 +42,7 @@ pub struct Context {
     pub back: alloc::vec::Vec<u32>,
     pub tray: TrayTable,
     pub taskbar: TaskbarState,
-    /// The Launchpad overlay (`ctx/launchpad_ui.rs`).
+    #[cfg(feature = "desktop-dock")]
     pub launchpad_ui: crate::state::ctx::launchpad_ui::LaunchpadUi,
     pub toasts: ToastQueue,
     /// How far the toasts are on screen (`ctx/toast_view.rs`).

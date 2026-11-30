@@ -31,6 +31,7 @@ pub type Area = (u32, u32, u32, u32);
 
 /// The parts to compose again, the bar first; None when the whole frame
 /// is owed or a drop-down is open.
+#[cfg(feature = "desktop-dock")]
 pub fn focus_parts(bar: Area, dock: Area, whole_owed: bool, menu_open: bool) -> Option<[Area; 2]> {
     (!whole_owed && !menu_open).then_some([bar, dock])
 }

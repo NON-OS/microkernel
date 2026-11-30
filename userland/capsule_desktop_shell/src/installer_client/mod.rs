@@ -37,6 +37,8 @@ pub use available::available;
 pub use list_installed::list_installed;
 pub use load::issue_load;
 pub use load_wire::Issued;
-pub use pkg::{pkg_commit, pkg_query};
+pub use pkg::pkg_commit;
+#[cfg(feature = "desktop-dock")]
+pub use pkg::pkg_query;
 pub use pkg_decode::PkgSummary;
 pub use probe::probe;

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+#[cfg(feature = "desktop-dock")]
 use super::layout::bottom_dock_rect;
-use super::paint_bottom_taskbar;
 use crate::state::Context;
 
 mod clear_overlay;
@@ -39,6 +39,7 @@ pub(super) fn paint_over_windows(ctx: &mut Context) {
     // A dragged icon rides under the cursor, over every window, until it is
     // dropped.
     super::desktop_icons::paint_drag_ghost(ctx);
+    #[cfg(feature = "desktop-dock")]
     if ctx.taskbar.visible {
         super::panel::shadow_panel(
             ctx,
@@ -47,9 +48,9 @@ pub(super) fn paint_over_windows(ctx: &mut Context) {
             super::palette::DOCK,
             super::palette::LINE,
         );
-        paint_bottom_taskbar(ctx);
+        super::paint_bottom_taskbar(ctx);
     }
-    // The Launchpad, when open, covers the whole desktop and its dock.
+    #[cfg(feature = "desktop-dock")]
     if ctx.launchpad_ui.launchpad {
         super::launchpad::paint_launchpad(ctx);
     }

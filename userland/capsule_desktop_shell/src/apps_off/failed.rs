@@ -16,6 +16,8 @@
 
 /* A launch that opened nothing, said on screen and in the log. */
 
+use alloc::vec::Vec;
+
 use nonos_app_skeleton::log_line::{say as log, Line};
 
 use super::is_off;
@@ -30,18 +32,16 @@ use crate::state::{Context, NotifyLevel};
  * off at setup, Qwen's own reason, or the kernel's answer to the spawn it
  * refused with no window of the app left to raise.
  */
-pub fn toast_failed(ctx: &mut Context, service: &[u8], now: UptimeMs) {
+pub fn toast_failed(ctx: &mut Context, service: &[u8], now: UptimeMs) -> Vec<u8> {
     let refusal = launcher_request::take_refusal();
     if is_off(service) {
-        say(ctx, service, OFF_AT_SETUP, NotifyLevel::Warn, now);
-        return;
+        return say(ctx, service, OFF_AT_SETUP, NotifyLevel::Warn, now);
     }
     if service == super::qwen::SERVICE {
-        qwen_failed(ctx, now);
-        return;
+        return qwen_failed(ctx, now);
     }
     let tail = not_opened(refusal);
-    say(ctx, service, tail, NotifyLevel::Error, now);
+    let said = say(ctx, service, tail, NotifyLevel::Error, now);
     let line = Line::new(b"LAUNCH").text(label(service)).text(tail);
     let line = match refusal {
         NOT_ASKED => line.text(b" (one window only, and it is not running)"),
@@ -49,10 +49,11 @@ pub fn toast_failed(ctx: &mut Context, service: &[u8], now: UptimeMs) {
         rc => line.text(b" (kernel spawn answer ").num(rc).text(b"; no window of it to raise)"),
     };
     let _ = log(&line);
+    said
 }
 
 /* Qwen opened nothing: its reason, which the Terminal's qwen also gives. */
-pub(super) fn qwen_failed(ctx: &mut Context, now: UptimeMs) {
+pub(super) fn qwen_failed(ctx: &mut Context, now: UptimeMs) -> Vec<u8> {
     let why = super::qwen::why();
     ctx.toasts.push(why, NotifyLevel::Warn, now);
     let _ = log(&Line::new(b"LAUNCH")
@@ -60,4 +61,5 @@ pub(super) fn qwen_failed(ctx: &mut Context, now: UptimeMs) {
         .text(b" (run answer ")
         .num(super::qwen::last())
         .text(b")"));
+    why.to_vec()
 }

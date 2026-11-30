@@ -20,14 +20,22 @@ pub fn new_taskbar_state() -> TaskbarState {
     TaskbarState {
         open: [false; TASKBAR_APP_MAX],
         windows: alloc::vec::Vec::new(),
+        #[cfg(feature = "desktop-dock")]
         pulse_until_ms: [0; TASKBAR_APP_MAX],
+        #[cfg(feature = "desktop-dock")]
         reveal_until_ms: 0,
         active: TASKBAR_NO_ACTIVE,
+        #[cfg(feature = "desktop-dock")]
         visible: true,
+        #[cfg(feature = "desktop-dock")]
         full_screen: alloc::vec::Vec::new(),
+        #[cfg(feature = "desktop-dock")]
         revealed: false,
+        #[cfg(feature = "desktop-dock")]
         pointer_in_dock: false,
+        #[cfg(feature = "desktop-dock")]
         drawn: true,
+        #[cfg(feature = "desktop-dock")]
         window_open: true,
         expecting: alloc::vec::Vec::new(),
         run_window: None,

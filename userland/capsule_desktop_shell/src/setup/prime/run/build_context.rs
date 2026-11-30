@@ -48,6 +48,7 @@ pub fn build_context(
         back: alloc::vec::Vec::new(),
         tray: TrayTable::new(),
         taskbar: new_taskbar_state(),
+        #[cfg(feature = "desktop-dock")]
         launchpad_ui: crate::state::ctx::launchpad_ui::LaunchpadUi::new(),
         toasts: ToastQueue::new(),
         toast_view: crate::state::ctx::toast_view::ToastView::new(),

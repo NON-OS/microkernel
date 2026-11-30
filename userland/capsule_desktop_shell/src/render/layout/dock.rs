@@ -18,7 +18,7 @@
 
 use super::super::ui_font;
 use super::rects::Rect;
-use crate::state::DOCK_APPS;
+use crate::state::apps::DOCK_APPS;
 
 const TASKBAR_ENTRY_W_LOGICAL: u32 = 46;
 const DOCK_GAP_LOGICAL: u32 = 7;
@@ -40,11 +40,11 @@ pub fn dock_stride() -> u32 {
 }
 
 pub fn bottom_dock_height() -> u32 {
-    ui_font::px(64)
+    ui_font::px(super::foot::DOCK_H_LOGICAL)
 }
 
 pub fn bottom_dock_bottom_inset() -> u32 {
-    ui_font::px(16)
+    ui_font::px(super::foot::DOCK_BOTTOM_INSET_LOGICAL)
 }
 
 /// Width of the rule that separates the app run from the Launchpad slot,

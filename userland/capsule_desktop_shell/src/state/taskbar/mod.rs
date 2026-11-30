@@ -18,6 +18,7 @@ mod dock_full;
 mod dock_reveal;
 pub mod dock_rule;
 mod dock_work;
+mod drawn;
 mod dropdown_parts;
 pub mod expect;
 mod expire_pulses;
@@ -38,19 +39,28 @@ mod set_open;
 mod types;
 mod windows;
 
+#[cfg(feature = "desktop-dock")]
 pub use dock_full::set_full_screen;
+#[cfg(feature = "desktop-dock")]
 pub use dock_reveal::{dock_pointer, reveal_taskbar};
+#[cfg(feature = "desktop-dock")]
 pub use dock_work::dock_work;
+pub use drawn::{dock_owed, settle_drawn};
 pub use dropdown_parts::dropdown_parts;
 pub use expect::{expect_window, windows_overdue};
+#[cfg(feature = "desktop-dock")]
 pub use expire_pulses::expire_taskbar_pulses;
+#[cfg(feature = "desktop-dock")]
 pub use expire_visibility::expire_taskbar_visibility;
 pub use first_open::{first_open, FirstOpen};
 pub use focus_moved::focus_moved;
-pub use focus_parts::{focus_parts, Area};
+#[cfg(feature = "desktop-dock")]
+pub use focus_parts::focus_parts;
+pub use focus_parts::Area;
 pub use forget::forget_dead_windows;
 pub use go_step::{go_step, GoStep};
 pub use linux_run::{run_named, LINUX_PACKAGE_MAX};
+#[cfg(feature = "desktop-dock")]
 pub use mark_launch::mark_taskbar_launch;
 pub use new::new_taskbar_state;
 pub use part_frame::{part_frame, Parts};

@@ -51,7 +51,7 @@ pub(super) fn row_h() -> u32 {
 }
 
 pub(super) fn panel_w(ctx: &Context, index: usize) -> u32 {
-    let widest = rows(ctx, index).iter().map(|row| measure_aa(row, UI_PX)).max().unwrap_or(0);
+    let widest = rows(ctx, index).iter().map(|row| measure_aa(row.0, UI_PX)).max().unwrap_or(0);
     (widest + row_pad_x() * 2).max(px(MIN_W_LOGICAL))
 }
 

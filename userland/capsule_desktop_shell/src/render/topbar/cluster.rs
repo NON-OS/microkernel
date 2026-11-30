@@ -15,23 +15,23 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Where the status cluster and the magnifier in it start, from the widths
-//! of what the cluster holds (`search_box`).
+//! of what the cluster holds (`search_box`). With no dock there is no
+//! Launchpad and so no magnifier, and the cluster holds no room for one.
 
-use super::glyph_w::{net_glyph_w, search_glyph_w};
+#[cfg(feature = "desktop-dock")]
+use super::glyph_w::search_glyph_w;
+use super::glyph_w::{net_glyph_w, search_slot_w};
 use super::metrics::{gap, right_margin};
 use super::search_box::battery_w;
 use crate::render::layout::menubar_rect;
 use crate::render::measure_aa::measure_aa_bytes;
-use crate::render::ui_font::{scale, STATUS_PX};
+#[cfg(feature = "desktop-dock")]
+use crate::render::ui_font::scale;
+use crate::render::ui_font::STATUS_PX;
 use crate::state::Context;
 
 pub(super) fn total(btext: &[u8], when: &[u8]) -> u32 {
-    battery_w(btext)
-        + net_glyph_w()
-        + gap()
-        + search_glyph_w()
-        + gap()
-        + measure_aa_bytes(when, STATUS_PX)
+    battery_w(btext) + net_glyph_w() + gap() + search_slot_w() + measure_aa_bytes(when, STATUS_PX)
 }
 
 /// Where the status cluster starts, or None when the bar has no room for it.
@@ -44,6 +44,7 @@ pub(super) fn cluster_x(ctx: &Context, btext: &[u8], when: &[u8]) -> Option<u32>
     Some(bar.x + bar.width - right_margin() - span)
 }
 
+#[cfg(feature = "desktop-dock")]
 pub(super) fn search_box(ctx: &Context, btext: &[u8], when: &[u8]) -> Option<(u32, u32, u32)> {
     let bar = menubar_rect(ctx.width);
     let x = cluster_x(ctx, btext, when)? + battery_w(btext) + net_glyph_w() + gap();

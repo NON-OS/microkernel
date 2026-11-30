@@ -33,6 +33,7 @@ pub struct PkgSummary {
     pub digest: [u8; 32],
 }
 
+#[cfg(feature = "desktop-dock")]
 pub(super) fn decode_summary(p: &[u8]) -> Option<PkgSummary> {
     if p.len() < 42 {
         return None;
@@ -55,6 +56,7 @@ pub(super) fn decode_summary(p: &[u8]) -> Option<PkgSummary> {
 /// The installed name is the last dot-separated segment of the namespace
 /// (`com.example.gui_demo` -> `gui_demo`), matching the installer's own
 /// `install_name`. This is the name the user later launches and removes.
+#[cfg(feature = "desktop-dock")]
 fn slug(ns: &[u8]) -> &[u8] {
     match ns.iter().rposition(|&b| b == b'.') {
         Some(i) => &ns[i + 1..],

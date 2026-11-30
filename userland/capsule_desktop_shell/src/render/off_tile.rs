@@ -31,6 +31,7 @@ use crate::state::Context;
 const BAR_FILL: u32 = palette::PANEL | 0xFF00_0000;
 
 /* A dock tile's fill when its app is neither open nor focused. */
+#[cfg(feature = "desktop-dock")]
 pub fn idle_fill(service: &[u8]) -> u32 {
     if is_off(service) {
         palette::TILE_OFF
@@ -40,6 +41,7 @@ pub fn idle_fill(service: &[u8]) -> u32 {
 }
 
 /* A dock app's mark, over the cell the dock painted for it. */
+#[cfg(feature = "desktop-dock")]
 pub fn dock_glyph(ctx: &Context, x: u32, y: u32, app: &LauncherApp, size: u32) {
     let off = is_off(app.service);
     let tint = if off { dim(palette::ACCENT) } else { palette::ACCENT };

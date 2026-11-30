@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use nonos_launch_proto::{OP_LAUNCH, OP_LAUNCH_LIST};
+
 use crate::protocol::{
     Request, E_BAD_OP, E_INVAL, OP_FOCUS_CHILD, OP_HEALTHCHECK, OP_LINUX_WINDOW, OP_LOCK_PROMPT,
     OP_LOCK_STANDING, OP_NOTIFY, OP_OPEN_WITH, OP_RUN_LINUX, OP_SPOTLIGHT_OPEN, OP_TAKE_OPEN_ARG,
@@ -37,10 +39,19 @@ fn route(ctx: &mut Context, sender_pid: u32, req: Request, body: &[u8], tx: &mut
         OP_TRAY_UPDATE => handlers::tray_update::handle(ctx, sender_pid, &req, body, tx),
         OP_TRAY_REMOVE => handlers::tray_remove::handle(ctx, sender_pid, &req, body, tx),
         OP_NOTIFY => handlers::notify::handle(ctx, sender_pid, &req, body, tx),
+        #[cfg(feature = "desktop-dock")]
         OP_SPOTLIGHT_OPEN if body.is_empty() => {
             handlers::spotlight_open::handle(ctx, sender_pid, &req, tx)
         }
+        // With no dock there is no Launchpad to open: the op is answered as
+        // one the shell does not serve, and nothing is drawn.
+        #[cfg(not(feature = "desktop-dock"))]
+        OP_SPOTLIGHT_OPEN => {
+            let _ = respond::status(sender_pid, &req, E_BAD_OP, tx);
+        }
         OP_OPEN_WITH => handlers::open_with::handle(ctx, sender_pid, &req, body, tx),
+        OP_LAUNCH_LIST => handlers::launch_by_name::list(ctx, sender_pid, &req, body, tx),
+        OP_LAUNCH => handlers::launch_by_name::launch(ctx, sender_pid, &req, body, tx),
         OP_RUN_LINUX => handlers::run_linux::handle(ctx, sender_pid, &req, body, tx),
         OP_LINUX_WINDOW => handlers::linux_window::handle(ctx, sender_pid, &req, body, tx),
         OP_LOCK_PROMPT => handlers::lock_prompt::prompt(ctx, sender_pid, &req, body, tx),

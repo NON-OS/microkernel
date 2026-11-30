@@ -16,6 +16,8 @@
 
 /* An app's toast line, the app named as its tile names it. */
 
+use alloc::vec::Vec;
+
 use crate::state::says::named;
 use crate::state::toast::{UptimeMs, TOAST_TEXT_MAX};
 use crate::state::{Context, NotifyLevel, LAUNCHER_APPS};
@@ -26,15 +28,16 @@ pub(super) fn label(service: &[u8]) -> &'static [u8] {
 }
 
 /* "<App> turned off at setup" or "<App> did not open: why", the app named
- * as its tile names it. */
+ * as its tile names it; the line said, for an asker owed the same words. */
 pub(super) fn say(
     ctx: &mut Context,
     service: &[u8],
     tail: &[u8],
     level: NotifyLevel,
     now: UptimeMs,
-) {
+) -> Vec<u8> {
     let mut line = [0u8; TOAST_TEXT_MAX];
     let n = named(label(service), tail, &mut line);
     ctx.toasts.push(&line[..n], level, now);
+    line[..n].to_vec()
 }

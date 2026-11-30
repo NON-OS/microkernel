@@ -14,22 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where the panel goes: its layer above the dock at the right, as tall as
+//! Where the panel goes: its layer above the dock (or the bottom edge, with
+//! no dock) at the right, as tall as
 //! the queue can grow, and inside it the panel, as wide as its widest toast.
 
 use super::metrics::{toast_dock_gap, toast_max_width, toast_min_width, toast_right_inset};
 use super::rows::{panel_height, row_chrome_width};
-use crate::render::layout::{bottom_dock_rect, Rect};
+use crate::render::layout::{foot_top, Rect};
 use crate::render::measure_aa::measure_aa_bytes;
 use crate::render::ui_font::UI_PX;
 use crate::state::Context;
 
 pub fn toast_rect(display_width: u32, display_height: u32) -> Rect {
-    let dock = bottom_dock_rect(display_width, display_height);
     let height = panel_height();
     let width = toast_max_width().min(display_width.saturating_sub(toast_right_inset() * 2));
     let x = display_width.saturating_sub(width + toast_right_inset());
-    let y = dock.y.saturating_sub(height + toast_dock_gap());
+    let y = foot_top(display_width, display_height).saturating_sub(height + toast_dock_gap());
     Rect { x, y, width, height }
 }
 

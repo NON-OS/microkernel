@@ -69,7 +69,7 @@ fn answer(ctx: &mut Context, by: Routed, which: Dialog, choice: Choice) {
         Dialog::PowerOff => super::power_off::answer(ctx, by, choice),
         Dialog::Live => super::live_prompt::answer(ctx, choice),
         Dialog::Delete => super::delete_prompt::answer(ctx, choice),
-        Dialog::Consent => super::consent::answer(ctx, choice),
+        Dialog::Consent => super::consent::key(ctx, choice),
         Dialog::Package => super::pkg_consent::answer(ctx, choice),
     }
 }

@@ -19,7 +19,10 @@
 
 pub mod focus_rule;
 mod kinds;
+mod make;
 mod table;
 
 pub use kinds::{LauncherApp, LauncherIcon};
-pub use table::{DOCK_APPS, LAUNCHER_APPS};
+#[cfg(feature = "desktop-dock")]
+pub use table::DOCK_APPS;
+pub use table::LAUNCHER_APPS;
