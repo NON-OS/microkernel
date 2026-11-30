@@ -27,7 +27,7 @@ pub fn from_system_default() {
         .and_then(|port| nonos_policy_client::get_u8(port, Field::NetworkRoute));
     match default {
         Some(route::DIRECT) => choose(Network::Direct),
-        Some(route::ANYONE) => choose(Network::Anyone),
+        Some(route::TOR) => choose(Network::Tor),
         Some(_) | None => choose(Network::Nym),
     }
 }

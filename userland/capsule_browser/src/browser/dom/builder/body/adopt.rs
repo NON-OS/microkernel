@@ -23,12 +23,18 @@ impl Builder {
     /// inner loop that clones the formatting elements between the two.
     /// False when the node cap stopped it.
     pub(in super::super) fn adopt(&mut self, fe: usize, fe_pos: usize, fb: usize) -> bool {
-        let common = self.open[fe_pos - 1];
+        /* The root is never a formatting element, so fe_pos is at least 1. */
+        let Some(&common) = fe_pos.checked_sub(1).and_then(|i| self.open.get(i)) else {
+            return false;
+        };
         let mut bookmark = self.fmt_index(fe).unwrap_or(self.fmt.len());
         let mut pos = self.open.iter().rposition(|&x| x == fb).unwrap_or(fe_pos + 1);
         let mut last = fb;
         for inner in 1.. {
-            pos -= 1;
+            let Some(next) = pos.checked_sub(1) else {
+                break;
+            };
+            pos = next;
             let node = self.open[pos];
             if node == fe {
                 break;

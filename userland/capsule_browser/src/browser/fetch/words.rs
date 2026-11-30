@@ -34,7 +34,9 @@ use super::budget::budget;
 use super::closed::EXIT_CLOSED;
 use super::exits::EXIT_SILENT;
 use super::open::NO_STREAM;
-use super::proxy_fault::{NOT_READY, PROXY_ENDED, PROXY_FULL, PROXY_GARBLED, PROXY_GONE, PROXY_LOST};
+use super::proxy_fault::{
+    NOT_READY, PROXY_ENDED, PROXY_FULL, PROXY_GARBLED, PROXY_GONE, PROXY_LOST,
+};
 use super::socks::hold::HOLD_MS;
 use crate::browser::net::mixnet::{Network, Way};
 
@@ -51,16 +53,18 @@ pub fn words(code: &str, way: Way, host: &str) -> String {
             "{host} did not accept a connection: it may be down, or the address may be wrong. \
              Try again later."
         ),
-        "dns failed" => format!("No address was found for {host}. Check the spelling of the address."),
+        "dns failed" => {
+            format!("No address was found for {host}. Check the spelling of the address.")
+        }
         "dns unreachable" => format!(
             "Name lookup is not answering: no DNS server is reachable, so {host} could not be \
-             looked up. Check the network connection, or choose Nym or Anyone, which look names \
+             looked up. Check the network connection, or choose Nym or Tor, which look names \
              up at their exit."
         ),
         "timed out" if way.proxied() => format!(
-            "No answer came back through the {} in {}. The site, its exit or the network may be \
+            "No answer came back through {} in {}. The site, its exit or the network may be \
              down; try again later.",
-            net.label(),
+            net.in_text(),
             span(budget(net).silent_ms)
         ),
         "timed out" => format!(
@@ -76,9 +80,9 @@ pub fn words(code: &str, way: Way, host: &str) -> String {
             "{lead} stopped taking the request. Try again; if it keeps happening, it may have \
              stopped running."
         ),
-        "send failed" => format!(
-            "The connection to {host} broke while the request was being sent. Try again."
-        ),
+        "send failed" => {
+            format!("The connection to {host} broke while the request was being sent. Try again.")
+        }
         "socks hello failed" | "socks connect failed" => String::from(
             "The SOCKS proxy you set did not take the request. Check that it is running, or \
              turn it off by typing: proxy off",
@@ -127,9 +131,9 @@ pub fn words(code: &str, way: Way, host: &str) -> String {
             "A secure record from {host} could not be decrypted, so what came was dropped. \
              Reload to try again."
         ),
-        "tls flight too large" => format!(
-            "{host} sent a handshake larger than the 512 KB this browser accepts."
-        ),
+        "tls flight too large" => {
+            format!("{host} sent a handshake larger than the 512 KB this browser accepts.")
+        }
         /* net.socks5 answers the CONNECT before the exit has tried the
          * host, so a name the Nym exit could not resolve, or a host it
          * could not reach, arrives as this close. */
@@ -171,7 +175,7 @@ pub fn words(code: &str, way: Way, host: &str) -> String {
             net.label()
         ),
         EXIT_SILENT => String::from(
-            "Nym exits are not answering right now; try Anyone. net.socks5 walked away from \
+            "Nym exits are not answering right now; try Tor. net.socks5 walked away from \
              exits that did not answer, and none of those tried after them answered either.",
         ),
         NO_STREAM => format!(
@@ -186,35 +190,7 @@ pub fn words(code: &str, way: Way, host: &str) -> String {
     }
 }
 
-/// `line` as a sentence: a capital first, and a full stop unless it ends
-/// with one already.
-pub fn sentence(line: &str) -> String {
-    let line = line.trim();
-    let mut out = String::with_capacity(line.len() + 1);
-    let mut chars = line.chars();
-    if let Some(first) = chars.next() {
-        out.extend(first.to_uppercase());
-        out.push_str(chars.as_str());
-    }
-    if !out.ends_with(['.', '!', '?', ':']) {
-        out.push('.');
-    }
-    out
-}
-
-/// The service a request through `way` goes to.
-fn service(way: Way) -> &'static str {
-    match way {
-        Way::Proxy { net: Network::Anyone, .. } => "net.anon",
-        Way::Proxy { .. } => "net.socks5",
-        Way::Direct | Way::Refused(_) => "the SOCKS proxy you set",
-    }
-}
-
-/// A span of milliseconds as a person says it.
-fn span(ms: i64) -> String {
-    match ms / 1_000 {
-        s if s >= 120 && s % 60 == 0 => format!("{} minutes", s / 60),
-        s => format!("{s} seconds"),
-    }
-}
+#[path = "words_say.rs"]
+mod say;
+pub use say::sentence;
+use say::{service, span};

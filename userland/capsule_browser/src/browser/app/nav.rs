@@ -37,9 +37,9 @@ pub(super) fn start_pending(state: &mut State) {
     state.ui.origin = Origin::Auto;
     state.ui.nav_gen = state.ui.nav_gen.wrapping_add(1);
     state.ui.last_target = target.clone();
-    /* Whatever loads next, the offer to switch to Anyone was for the page
+    /* Whatever loads next, the offer to switch to Tor was for the page
      * that failed, and goes with it. */
-    state.anyone_retry = None;
+    state.tor_retry = None;
     state.ui.truncated = false;
     state.ui.hover_href = None;
     let result = crate::browser::fetch::load(state, &target);

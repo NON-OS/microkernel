@@ -18,7 +18,7 @@
 //!
 //! A stylesheet is render-blocking: the page is laid out once its sheets are
 //! in, so the reader never sees it unstyled and then restyled. That costs
-//! nothing when sheets come in a few hundred milliseconds. Through Anyone or
+//! nothing when sheets come in a few hundred milliseconds. Through Tor or
 //! Nym each sheet is a stream of its own, and a site such as github.com pulls
 //! in a dozen of them, four at a time: on a slow machine the page stayed
 //! blank for minutes, read as a page that does not load at all. The wait is

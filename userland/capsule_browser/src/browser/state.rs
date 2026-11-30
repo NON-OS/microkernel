@@ -56,9 +56,9 @@ pub struct State {
      * after a back/forward step) instead of adding one. */
     pub suppress_history_push: bool,
     pub retries: u8,
-    /* The address a page offering the Anyone network failed at, which
-     * about:anyone loads again over Anyone (`fetch::exits`). */
-    pub anyone_retry: Option<String>,
+    /* The address a page offering Tor failed at, which
+     * about:tor loads again over Tor (`fetch::exits`). */
+    pub tor_retry: Option<String>,
     pub proxy: Option<ProxyConfig>,
     pub images: crate::browser::image::Store,
     pub image_queue: Vec<String>,

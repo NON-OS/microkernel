@@ -44,8 +44,8 @@ impl Walk<'_, '_> {
         let stroke = p.stroke.and_then(|ink| self.shade(ink, p.stroke_op, b, &p.t));
         let group = p.clip.and_then(|i| self.masks.get(i));
         let own = match own_clip {
-            Some(v) => match clip_mask(self.defs, v, &p.t, b, self.r) {
-                Some(m) => Some(intersect(m, group)),
+            Some(v) => match clip_mask(self.defs, v, &p.t, b, self.r, &mut self.work) {
+                Some(m) => Some(intersect(m, group, &mut self.work)),
                 None => return,
             },
             None => None,
@@ -53,10 +53,11 @@ impl Walk<'_, '_> {
         let clip = own.as_ref().or(group);
         let dev = device(polys, &p.t);
         if let Some(shade) = fill {
-            fill_polys(self.r, &dev, &Brush { shade, clip }, p.evenodd);
+            fill_polys(self.r, &dev, &Brush { shade, clip }, p.evenodd, &mut self.work);
         }
         if let Some(shade) = stroke {
-            stroke_polys(self.r, &dev, &Brush { shade, clip }, &p.pen.scaled(p.t.scale_avg()));
+            let pen = p.pen.scaled(p.t.scale_avg());
+            stroke_polys(self.r, &dev, &Brush { shade, clip }, &pen, &mut self.work);
         }
     }
 

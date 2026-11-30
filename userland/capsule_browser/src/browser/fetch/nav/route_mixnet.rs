@@ -22,8 +22,8 @@ use crate::browser::net::{lookup, mixnet};
 /// A reader who chose a private network gets it or gets no page: when its
 /// service is not running, each request fails by name (`Routes::way`), and
 /// none of them is ever sent direct while the reader believes it is hidden,
-/// which is the one disclosure the route exists to prevent. An .anyone
-/// address is a page of the Anyone network whatever the choice, refused when
+/// which is the one disclosure the route exists to prevent. A .onion
+/// address is a page of net.anon's whatever the choice, refused when
 /// net.anon is not running. The choice and the services are read here, once
 /// per navigation, so a switch takes effect on the next page and never under
 /// a request already in flight.

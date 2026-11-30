@@ -42,8 +42,12 @@ pub const STATUS_ASK: u8 = 6;
 /// The marker of a status answer.
 const STATUS: u8 = 3;
 
-/// The only format there is.
+/// The first format, which both proxies speak.
 const VERSION: u8 = 1;
+
+/// net.anon's format 2: format 1 then whether Tor is available (0 starting,
+/// 1 up, 2 unavailable) and why not (capsule_net_anon manager/availability_rule.rs).
+const VERSION_AVAILABLE: u8 = 2;
 
 /// More steps than either proxy counts is not an answer.
 const STEPS_MAX: u8 = 8;
@@ -57,6 +61,9 @@ pub struct Progress {
     /// Exits net.socks5 walked away from this session for silence, when it
     /// says; net.anon does not.
     pub silent: Option<u8>,
+    /// The reason the network is unavailable, when its proxy says it is.
+    /// A page then fails at once instead of waiting out its bound.
+    pub unavailable: Option<u8>,
 }
 
 /// What asking a proxy how far it has got came to.
@@ -73,48 +80,35 @@ pub enum Heard {
 
 /// The status answer in `raw`, or `None` for bytes that are not one.
 pub fn read(raw: &[u8]) -> Option<Progress> {
-    let (head, silent) = match raw.len() {
-        5 => (raw, None),
-        6 => (&raw[..5], Some(raw[5])),
+    let (head, silent, unavailable) = match raw {
+        [_, VERSION, _, _, _] => (raw, None, None),
+        [_, VERSION, _, _, _, silent] => (&raw[..5], Some(*silent), None),
+        [_, VERSION_AVAILABLE, _, _, _, available, why] => {
+            let unavailable = match (available, why) {
+                (0 | 1, 0) => None,
+                (2, 1..=u8::MAX) => Some(*why),
+                _ => return None,
+            };
+            (&raw[..5], None, unavailable)
+        }
         _ => return None,
     };
-    let &[STATUS, VERSION, ready, step, steps] = head else { return None };
+    let &[STATUS, _, ready, step, steps] = head else { return None };
     let sane = ready <= 1 && (1..=STEPS_MAX).contains(&steps) && (1..=steps).contains(&step);
-    sane.then_some(Progress { ready: ready == 1, step, steps, silent })
-}
-
-/// What the network calls itself in a sentence.
-fn name(net: Network) -> &'static str {
-    match net {
-        Network::Nym => "Nym",
-        Network::Anyone => "Anyone",
-        Network::Direct => "The direct network",
-    }
-}
-
-/// What the network is doing at `step`, as each proxy counts its steps.
-fn doing(net: Network, step: u8) -> &'static str {
-    match (net, step) {
-        (Network::Anyone, 1) => "fetching the directory authorities' keys",
-        (Network::Anyone, 2) => "fetching the list of relays",
-        (Network::Anyone, 3) => "fetching the relays' descriptors",
-        (Network::Anyone, 4) => "connecting to its guard relay",
-        (Network::Anyone, _) => "building its circuit",
-        (Network::Nym, 1) => "waiting for net.nym to start",
-        (Network::Nym, 3) => "trying another exit",
-        (_, _) => "opening its mixnet session",
-    }
+    sane.then_some(Progress { ready: ready == 1, step, steps, silent, unavailable })
 }
 
 /// The status line's words for a network that is not ready, or `None` when
 /// it said nothing that helps: ready, or not asked, or too old to say.
 pub fn still(net: Network, heard: Option<Heard>) -> Option<String> {
     match heard? {
+        Heard::Known(Progress { unavailable: Some(why), .. }) => {
+            Some(format!("{} is unavailable: {}", name(net), unavailable_because(why)))
+        }
         /* An exit did not answer and net.socks5 walked on to the next. */
-        Heard::Known(p) if net == Network::Nym && p.step == 3 => Some(format!(
-            "Nym: exit did not answer, trying another ({})",
-            p.silent.unwrap_or(1)
-        )),
+        Heard::Known(p) if net == Network::Nym && p.step == 3 => {
+            Some(format!("Nym: exit did not answer, trying another ({})", p.silent.unwrap_or(1)))
+        }
         Heard::Known(p) if !p.ready => Some(format!(
             "{} is still {} (step {} of {})",
             name(net),
@@ -129,3 +123,8 @@ pub fn still(net: Network, heard: Option<Heard>) -> Option<String> {
         Heard::Known(_) | Heard::Unknown => None,
     }
 }
+
+#[path = "status_words.rs"]
+mod words;
+pub use words::unavailable_because;
+use words::{doing, name};

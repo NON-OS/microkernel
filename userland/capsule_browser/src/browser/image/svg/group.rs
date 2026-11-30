@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::clip::clip_mask;
+use super::fill::pay;
 use super::raster::Raster;
 use super::state::Paint;
 use super::walk::Walk;
@@ -34,17 +35,17 @@ impl Walk<'_, '_> {
             return None;
         }
         let [x, y, w, h] = self.defs.view;
-        let m = clip_mask(self.defs, value, &p.t, [x, y, x + w, y + h], self.r)?;
-        let m = intersect(m, cur.clip.and_then(|i| self.masks.get(i)));
+        let m = clip_mask(self.defs, value, &p.t, [x, y, x + w, y + h], self.r, &mut self.work)?;
+        let m = intersect(m, cur.clip.and_then(|i| self.masks.get(i)), &mut self.work);
         self.masks.push(m);
         p.clip = Some(self.masks.len() - 1);
         Some(())
     }
 }
 
-/// `m` cut down to where `outer` also covers.
-pub(super) fn intersect(mut m: Raster, outer: Option<&Raster>) -> Raster {
-    if let Some(o) = outer {
+/// `m` cut down to where `outer` also covers, paid for from `work`.
+pub(super) fn intersect(mut m: Raster, outer: Option<&Raster>, work: &mut u64) -> Raster {
+    if let Some(o) = outer.filter(|_| pay(work, m.px.len() as u64)) {
         m.px.iter_mut().zip(&o.px).filter(|(_, o)| **o >> 24 == 0).for_each(|(p, _)| *p = 0);
     }
     m

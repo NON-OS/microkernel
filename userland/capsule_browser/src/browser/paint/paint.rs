@@ -31,7 +31,6 @@ pub fn paint(state: &mut State, fb: &mut PaintBuffer, parts: Damage) {
             View::Home => home_page::paint(state, fb),
             View::Page => page_parts::page_full(state, fb),
         }
-        super::short_notice::paint(state, fb);
         crate::browser::settings::paint(state, fb);
         return;
     }
@@ -46,7 +45,6 @@ pub fn paint(state: &mut State, fb: &mut PaintBuffer, parts: Damage) {
         View::Home => {}
         View::Page => {
             page_parts::page_parts(state, fb, parts);
-            super::short_notice::paint(state, fb);
         }
     }
 }

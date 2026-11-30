@@ -23,6 +23,7 @@ mod route_mixnet;
 mod services;
 mod step;
 mod teardown;
+mod trace_line;
 
 pub use cancel::cancel_all;
 pub use load::load;

@@ -29,7 +29,7 @@ use crate::browser::url::{Scheme, Url};
  * A proxy has nothing to connect, so its greeting goes on the first step.
  *
  * The way out is the host's own (`net::mixnet::way`), taken here once and
- * kept by the fetch: an .anyone host goes through net.anon whatever the
+ * kept by the fetch: a .onion host goes through net.anon whatever the
  * reader chose, and one that cannot go the way it must is refused with the
  * reason, never sent another way. A SOCKS proxy the reader set applies to
  * direct connections only; a network's own proxy is never stacked on it.

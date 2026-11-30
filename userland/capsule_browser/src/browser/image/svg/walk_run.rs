@@ -30,7 +30,7 @@ impl Walk<'_, '_> {
         let (mut pos, mut skip, mut open) = (from, 0u32, 0u32);
         while let Some((tag, next)) = next_tag(self.defs.doc, pos) {
             pos = next;
-            if self.budget == 0 {
+            if self.budget == 0 || self.work == 0 {
                 return;
             }
             self.budget -= 1;

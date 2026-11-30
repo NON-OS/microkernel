@@ -57,7 +57,13 @@ impl Builder {
         }
     }
 
+    /// Close the cell (13.2.6.4.15). The mode says one is open; should the
+    /// stack disagree, only the mode is put right.
     fn close_cell(&mut self) {
+        if !self.in_scope("td", Scope::Table) && !self.in_scope("th", Scope::Table) {
+            self.reset_mode();
+            return;
+        }
         self.implied_end(None);
         self.pop_until_any(&["td", "th"]);
         self.clear_to_marker();

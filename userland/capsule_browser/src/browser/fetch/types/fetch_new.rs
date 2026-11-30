@@ -64,7 +64,7 @@ impl Fetch {
 
     /// The network the request's bytes ride, whose cookie jar it reads and
     /// fills. It is the way the connection opened with, and nothing else:
-    /// an .anyone host is Anyone whatever the reader chose, a page whose
+    /// a .onion host is net.anon's whatever the reader chose, a page whose
     /// route is off opens nothing and so touches no jar, and a request on a
     /// kept connection or a parallel stream rides that connection's way.
     pub fn net(&self) -> crate::browser::net::mixnet::Network {
