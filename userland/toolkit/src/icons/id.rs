@@ -67,4 +67,5 @@ pub enum IconId {
     Qwen,
     SettingsBluetooth,
     Simplex,
+    Snake,
 }

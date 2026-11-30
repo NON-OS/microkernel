@@ -19,7 +19,6 @@
 
 pub mod focus_rule;
 mod kinds;
-mod make;
 mod table;
 
 pub use kinds::{LauncherApp, LauncherIcon};
