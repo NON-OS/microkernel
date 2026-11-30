@@ -1,0 +1,30 @@
+# NONOS shared launch wire format.
+# The two requests a Terminal makes of the desktop shell to open an app by its
+# name: the list of what can be launched, and the launch itself. The shell
+# answers them and the shell's command engine (nonos_shell, for the Terminal
+# and its console) asks them; both read the layout from here, so neither end
+# writes the bytes out by hand.
+
+[package]
+name = "nonos_launch_proto"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+authors = ["eK@nonos.systems"]
+description = "NONOS desktop launch wire format"
+
+[package.metadata.nonos]
+test-lane = true
+
+[lib]
+path = "src/lib.rs"
+
+[profile.release]
+opt-level = 2
+lto = false
+debug = false
+
+[profile.dev]
+opt-level = 0
+debug = true
