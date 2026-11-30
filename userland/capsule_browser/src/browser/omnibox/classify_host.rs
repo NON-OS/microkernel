@@ -47,7 +47,7 @@ pub fn host_kind(auth: &str) -> Option<HostKind> {
     if labels.len() < 2 || !labels.iter().all(|l| label_ok(l)) {
         return None;
     }
-    if nonos_route_link::is_onion(host) {
+    if nonos_route_link::is_anyone(host) {
         return Some(HostKind::Onion);
     }
     let tld = labels[labels.len() - 1];

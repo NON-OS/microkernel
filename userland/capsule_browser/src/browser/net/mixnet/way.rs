@@ -39,7 +39,7 @@
 //!
 //! Pure; the proofs hold it.
 
-use nonos_route_link::{for_host, is_onion, Proxy, Route};
+use nonos_route_link::{for_host, is_anyone, Proxy, Route};
 
 use super::choice::Network;
 
@@ -73,7 +73,7 @@ impl Way {
     /// descriptor answered (route_link's words, as the terminal says them).
     pub fn refused(self, rep: u8) -> &'static str {
         match self {
-            Way::Proxy { proxy: p @ Proxy::OnionService, .. } => p.refused(rep),
+            Way::Proxy { proxy: p @ Proxy::AnyoneService, .. } => p.refused(rep),
             Way::Proxy { net, .. } => net.refused(rep),
             Way::Direct | Way::Refused(_) => "socks connect rejected",
         }
@@ -93,7 +93,7 @@ impl Routes {
     /// The routes of a page reached at `host` while the reader has chosen
     /// `chosen`.
     pub fn for_page(host: &str, chosen: Network, nym: u32, anon: u32) -> Routes {
-        let page = if is_onion(host) { Network::Tor } else { chosen };
+        let page = if is_anyone(host) { Network::Tor } else { chosen };
         Routes { page, nym, anon }
     }
 
@@ -124,9 +124,9 @@ impl Routes {
 
 /// Which of net.anon's ways serves `host`.
 fn tor(host: &str) -> Proxy {
-    if is_onion(host) {
-        Proxy::OnionService
+    if is_anyone(host) {
+        Proxy::AnyoneService
     } else {
-        Proxy::Tor
+        Proxy::Anyone
     }
 }
