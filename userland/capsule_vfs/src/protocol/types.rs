@@ -58,7 +58,9 @@ pub const SEEK_END: u8 = 2;
 pub const O_CREATE: u32 = 1 << 0;
 pub const O_TRUNC: u32 = 1 << 1;
 pub const O_APPEND: u32 = 1 << 2;
-/// With O_CREATE: create the file, and refuse with EEXIST if it already exists.
+/// With O_CREATE: create the file, and refuse with EEXIST if the name is
+/// taken, in the one request, so two clients creating the same name never
+/// both succeed. Without O_CREATE it is EINVAL.
 pub const O_EXCL: u32 = 1 << 3;
 
 pub const MAX_PATH_BYTES: u32 = 256;

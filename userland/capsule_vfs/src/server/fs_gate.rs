@@ -25,16 +25,18 @@
 //! exit and follow its pid to whatever process is handed that pid next.
 
 pub(super) mod guard;
+mod owned;
 mod paths;
 mod reach;
 mod rule;
+mod scope;
 
 use alloc::vec::Vec;
 
-use nonos_libc::mk_cap_check;
+use nonos_libc::{mk_cap_check, mk_service_lookup};
 
 use super::handlers::path::normalize;
-use crate::protocol::{encode_response, Request, EACCES};
+use crate::protocol::{encode_response, Request, EACCES, ENOENT};
 
 /// FileSystem, as abi/caps.toml numbers it.
 pub const CAP_FILE_SYSTEM: u64 = 1 << 6;
@@ -55,9 +57,42 @@ pub fn refusal(req: &Request<'_>, sender_pid: u32) -> Option<Vec<u8>> {
 /// caller is the sender, or for the kernel's own client the pid it sends
 /// for, as `split_caller` reads it; the kernel itself (0) reaches all.
 fn reaches(req: &Request<'_>, sender_pid: u32) -> bool {
-    let Some((pid, rest)) = req.payload.split_first_chunk::<4>() else { return true };
-    let caller = if sender_pid == 0 { u32::from_le_bytes(*pid) } else { sender_pid };
+    // A payload too short for a caller pid names no path, and its handler
+    // refuses it; the gate still asks, so an op it does not know is refused.
+    let (pid, rest) = match req.payload.split_first_chunk::<4>() {
+        Some((pid, rest)) => (u32::from_le_bytes(*pid), rest),
+        None => (sender_pid, &[][..]),
+    };
+    let caller = if sender_pid == 0 { pid } else { sender_pid };
     reach::reaches(req.op, rest, normalize, || {
         caller == 0 || mk_cap_check(caller, CAP_FOREIGN_EXEC)
     })
+}
+
+/// The reply that refuses `req` because it names a path in a tree another
+/// capsule owns (owned.rs), or None when it names none or its caller owns
+/// it. ENOENT, the answer a missing path gets, so a refusal does not tell a
+/// stranger that the wallet, the lock record or the shield's store exists.
+pub fn owned_refusal(req: &Request<'_>, sender_pid: u32) -> Option<Vec<u8>> {
+    let (named, rest) = match req.payload.split_first_chunk::<4>() {
+        Some((pid, rest)) => (u32::from_le_bytes(*pid), rest),
+        None => (sender_pid, &[][..]),
+    };
+    let caller = reach::caller_of(sender_pid, named);
+    if caller == 0
+        || reach::owned_reaches(req.op, rest, normalize, |tree| {
+            owned::owns(tree, caller, service_owner)
+        })
+    {
+        return None;
+    }
+    Some(encode_response(req.op, req.flags, req.request_id, ENOENT, &[]))
+}
+
+/// The pid and port the registry holds `name` under, asked now and kept
+/// nowhere, so an owner that ended is not followed to its pid's next holder.
+fn service_owner(name: &[u8]) -> Option<(u32, u32)> {
+    let (mut port, mut pid) = (0u32, 0u32);
+    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    (rc == 0 && pid != 0).then_some((pid, port))
 }

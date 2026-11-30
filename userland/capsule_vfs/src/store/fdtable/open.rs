@@ -27,6 +27,7 @@ impl Store {
         path: &str,
         owner_pid: u32,
         create: bool,
+        exclusive: bool,
         truncate: bool,
         append: bool,
         writable: bool,
@@ -36,10 +37,13 @@ impl Store {
         if self.held_by(owner_pid) >= PER_OWNER_FDS {
             return Err(StoreError::Full);
         }
+        // Exclusive: the name must be free, checked and created in this one
+        // request, so no other client's open falls between the two.
         // A free handle is found before a file is created, so a full table
         // refuses without leaving a new empty file behind.
         let fd_slot = self.fds.iter().position(|s| s.is_none()).ok_or(StoreError::Full)?;
         let file_idx = match self.find(path) {
+            Some(_) if exclusive => return Err(StoreError::Exists),
             Some(i) => i,
             None => self.create_file(path, create, owner_pid)?,
         };
@@ -81,7 +85,7 @@ impl Store {
         if self.find(path).is_some() {
             return Err(StoreError::Exists);
         }
-        self.open(path, owner_pid, true, false, append, writable)
+        self.open(path, owner_pid, true, false, false, append, writable)
     }
 
     fn create_file(&mut self, path: &str, create: bool, owner: u32) -> StoreResult<usize> {

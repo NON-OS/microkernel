@@ -74,17 +74,10 @@ pub fn open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     }
     let writable = !read_only;
     // A full table may be full of handles whose clients have ended.
-    let open = |store: &mut Store| {
-        if exclusive {
-            store.open_new(&path, pid, append, writable)
-        } else {
-            store.open(&path, pid, create, truncate, append, writable)
-        }
-    };
-    let opened = match open(store) {
+    let opened = match store.open(&path, pid, create, exclusive, truncate, append, writable) {
         Err(StoreError::Full) => {
             crate::server::reap::reap_now(store);
-            open(store)
+            store.open(&path, pid, create, exclusive, truncate, append, writable)
         }
         other => other,
     };
