@@ -36,6 +36,10 @@ mod bridge_rows;
 #[cfg(test)]
 mod peer_rows_tests;
 
+// A kill during a capsule spawn: the install is whole with respect to it.
+#[cfg(test)]
+mod spawn_kill_tests;
+
 // The authority cells, epoch, mint and reissue of `process::caps`: what a
 // grant, revoke or thread join writes and what the syscall gate reads.
 #[cfg(test)]

@@ -50,6 +50,8 @@ pub fn pc() -> Machine {
             (0xFEE0_0000, 0xFEE0_1000, Hardware::LocalApic),
             (0xFEC0_0000, 0xFEC0_1000, Hardware::IoApic),
             (0xFED0_0000, 0xFED0_0400, Hardware::Hpet),
+            // The PC's TPM register window (arch::tpm_window).
+            (0xFED4_0000, 0xFED4_5000, Hardware::Tpm),
             (0xE000_0000, 0xF000_0000, Hardware::Ecam),
         ],
         pci: vec![(0, 0, 3, 0)],

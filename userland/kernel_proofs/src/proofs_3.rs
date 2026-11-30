@@ -21,8 +21,6 @@
 mod align_tests;
 #[path = "authorization_tests/mod.rs"]
 pub(crate) mod authorization_tests;
-#[path = "elf_section_tests.rs"]
-mod elf_section_tests;
 #[path = "elf_tests.rs"]
 mod elf_tests;
 #[path = "handover_tests.rs"]

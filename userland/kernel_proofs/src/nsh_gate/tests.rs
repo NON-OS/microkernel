@@ -54,7 +54,10 @@ fn a_release_kernel_carries_the_nsh_capsules_only_through_nonos_server() {
     let gate = gate_of("ship in the server profile alone");
     for part in [
         "feature = \"nonos-release\"",
-        "all(feature = \"nonos-production\", not(feature = \"nonos-dev-attest\"))",
+        "feature = \"nonos-production\"",
+        // The twin build alone is let off: dev-attest without the twin marker
+        // still counts as production (NKA-026).
+        "not(all(feature = \"nonos-dev-twin\", feature = \"nonos-dev-attest\"))",
         "not(feature = \"nonos-server\")",
         "any(feature = \"nonos-capsule-nsh-front\", feature = \"nonos-capsule-nsh-attest\")",
     ] {
