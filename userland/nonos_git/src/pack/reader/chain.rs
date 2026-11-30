@@ -24,8 +24,6 @@ use crate::oid::ObjectId;
 
 use super::super::entry::{parse as parse_entry, EntryKind};
 use super::super::error::PackError;
-use super::super::window::Window;
-use super::HEADER_MAX;
 
 /// How long a delta chain may be before this gives up.
 ///
@@ -38,13 +36,12 @@ const MAX_CHAIN: usize = 64;
 ///
 /// Only entry headers are read here, never the compressed bodies, so finding
 /// the chain costs nothing beyond parsing a few bytes per link.
-pub(super) fn chain<W, F>(
-    pack: &W,
+pub(super) fn chain<F>(
+    pack: &[u8],
     offset: usize,
     find: &F,
 ) -> Result<(Vec<usize>, ObjectKind), PackError>
 where
-    W: Window + ?Sized,
     F: Fn(&ObjectId) -> Option<usize>,
 {
     let mut links = Vec::new();
@@ -53,9 +50,8 @@ where
         if links.len() > MAX_CHAIN {
             return Err(PackError::MissingBase);
         }
-        let head = pack.window(at as u64, HEADER_MAX)?;
-        let mut cursor = 0;
-        let (entry, _size) = parse_entry(&head, &mut cursor)?;
+        let mut cursor = at;
+        let (entry, _size) = parse_entry(pack, &mut cursor)?;
         links.push(at);
         match entry {
             EntryKind::Whole(kind) => return Ok((links, kind)),

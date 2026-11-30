@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Applying a delta to its base, and making one.
+//! Applying a delta to its base.
 //!
 //! A delta is the base size, the target size, then instructions: a byte with
 //! the top bit set copies a run out of the base, one without inserts literal
@@ -21,8 +21,6 @@
 
 mod apply;
 mod copy;
-mod encode;
 mod size;
 
 pub use apply::apply;
-pub use encode::encode;

@@ -20,11 +20,11 @@ extern crate alloc;
 use alloc::format;
 
 use crate::oid::ObjectId;
-use crate::pack::pack_lookup_in;
+use crate::pack::pack_lookup;
 use crate::storage::Storage;
 
 use super::object_path::object_path;
-use super::packs::{pack_names, StoredFile};
+use super::packs::pack_names;
 
 /// Whether `id` is here, loose or in a pack.
 ///
@@ -36,7 +36,6 @@ pub fn contains_object<S: Storage>(storage: &S, git_dir: &str, id: &ObjectId) ->
         return true;
     }
     pack_names(storage, git_dir).iter().any(|base| {
-        let path = format!("{base}.idx");
-        pack_lookup_in(&StoredFile { storage, path: &path }, id).is_some()
+        storage.read(&format!("{base}.idx")).is_ok_and(|idx| pack_lookup(&idx, id).is_some())
     })
 }

@@ -33,15 +33,6 @@ pub(super) fn write(kind: ObjectKind, size: usize, out: &mut Vec<u8>) {
         ObjectKind::Blob => 3,
         ObjectKind::Tag => 4,
     };
-    header(type_bits, size, out);
-}
-
-/// A REF_DELTA entry's header (type 7); the base id follows it.
-pub(super) fn write_ref_delta(size: usize, out: &mut Vec<u8>) {
-    header(7, size, out);
-}
-
-fn header(type_bits: u8, size: usize, out: &mut Vec<u8>) {
     let mut left = size;
     let mut byte = (type_bits << 4) | (left as u8 & 0x0F);
     left >>= 4;

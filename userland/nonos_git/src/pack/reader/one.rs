@@ -21,14 +21,12 @@ use alloc::vec::Vec;
 
 use crate::object::ObjectKind;
 use crate::oid::ObjectId;
-use crate::zlib::{decompress_prefix, InflateError, MAX_INFLATED};
+use crate::zlib::decompress_prefix;
 
 use super::super::delta::apply;
 use super::super::entry::parse as parse_entry;
 use super::super::error::PackError;
-use super::super::window::Window;
 use super::chain::chain;
-use super::HEADER_MAX;
 
 /// The object at `offset`, with its delta chain resolved.
 ///
@@ -39,14 +37,13 @@ use super::HEADER_MAX;
 ///
 /// A reference delta names its base by id rather than position, which cannot
 /// be followed without an index, so `find` is asked where that id lives.
-pub fn read_at<W, F>(
-    pack: &W,
+pub fn read_at<F>(
+    pack: &[u8],
     offset: usize,
     find: &F,
     _depth: u32,
 ) -> Result<(ObjectKind, Vec<u8>), PackError>
 where
-    W: Window + ?Sized,
     F: Fn(&ObjectId) -> Option<usize>,
 {
     let (mut links, kind) = chain(pack, offset, find)?;
@@ -61,31 +58,10 @@ where
     Ok((kind, content))
 }
 
-/// The body of the entry at `offset`, inflated, and exactly the size its
-/// header declares.
-///
-/// Only a window of the pack is read: the header, then the compressed body
-/// up to a bound past the most zlib's deflate makes of that many bytes. A
-/// valid stream that runs past the window (another encoder's, or stored
-/// blocks padded out) is read again with the window doubled, up to the end
-/// of the pack, so no valid entry is refused for its length.
-fn inflate_at<W: Window + ?Sized>(pack: &W, offset: usize) -> Result<Vec<u8>, PackError> {
-    let head = pack.window(offset as u64, HEADER_MAX)?;
-    let mut at = 0;
-    let (_entry, size) = parse_entry(&head, &mut at)?;
-    if size > MAX_INFLATED as u64 {
-        return Err(PackError::Corrupt);
-    }
-    let size = size as usize;
-    let body = offset as u64 + at as u64;
-    let mut bound = size.saturating_add(size / 1024).saturating_add(128);
-    loop {
-        let w = pack.window(body, bound)?;
-        match decompress_prefix(&w) {
-            Ok((raw, _used)) if raw.len() == size => return Ok(raw),
-            Ok(_) => return Err(PackError::Corrupt),
-            Err(InflateError::Truncated) if w.len() == bound => bound = bound.saturating_mul(2),
-            Err(_) => return Err(PackError::Corrupt),
-        }
-    }
+fn inflate_at(pack: &[u8], offset: usize) -> Result<Vec<u8>, PackError> {
+    let mut at = offset;
+    let (_entry, _size) = parse_entry(pack, &mut at)?;
+    let rest = pack.get(at..).ok_or(PackError::Truncated)?;
+    let (raw, _used) = decompress_prefix(rest).map_err(|_| PackError::Corrupt)?;
+    Ok(raw)
 }

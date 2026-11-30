@@ -22,33 +22,33 @@ use alloc::vec::Vec;
 
 use crate::object::ObjectKind;
 use crate::oid::ObjectId;
-use crate::pack::{pack_lookup_in, read_at};
+use crate::pack::{pack_lookup, read_at};
 use crate::storage::Storage;
 
-use super::file::StoredFile;
 use super::names::pack_names;
 
 /// Find `id` in any pack, or None if no pack holds it.
 ///
-/// The index is consulted first, reading only its fanout and the ids that
-/// share the object's first byte; then only the object's own entries (and
-/// its delta chain's) are read out of the pack, never the whole file.
+/// The index is consulted first, so a pack that does not hold the object
+/// costs one index read rather than a walk of the whole file.
 pub fn read_from_packs<S: Storage>(
     storage: &S,
     git_dir: &str,
     id: &ObjectId,
 ) -> Option<(ObjectKind, Vec<u8>)> {
     for base in pack_names(storage, git_dir) {
-        let idx_path = format!("{base}.idx");
-        let idx = StoredFile { storage, path: &idx_path };
-        let Some(offset) = pack_lookup_in(&idx, id) else {
+        let Ok(idx) = storage.read(&format!("{base}.idx")) else {
             continue;
         };
-        let pack_path = format!("{base}.pack");
-        let pack = StoredFile { storage, path: &pack_path };
+        let Some(offset) = pack_lookup(&idx, id) else {
+            continue;
+        };
+        let Ok(pack) = storage.read(&format!("{base}.pack")) else {
+            continue;
+        };
         // A reference delta names its base by id, which the same index
         // resolves back to an offset in this pack.
-        let find = |want: &ObjectId| pack_lookup_in(&idx, want).map(|at| at as usize);
+        let find = |want: &ObjectId| pack_lookup(&idx, want).map(|at| at as usize);
         if let Ok((kind, data)) = read_at(&pack, offset as usize, &find, 0) {
             return Some((kind, data));
         }

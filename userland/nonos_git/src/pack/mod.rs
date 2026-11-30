@@ -27,15 +27,13 @@ mod header;
 mod index;
 mod reader;
 mod varint;
-mod window;
 mod write;
 
-pub use delta::{apply as apply_delta, encode as encode_delta};
+pub use delta::apply as apply_delta;
 pub use error::PackError;
 pub use index::{
     build as build_index_rows, entries as index_entries, lookup as pack_lookup,
-    lookup_in as pack_lookup_in, write_index as write_pack_index,
+    write_index as write_pack_index,
 };
 pub use reader::{read_at, read_pack, PackObject};
-pub use window::Window;
-pub use write::{write_pack, write_pack_entries, PackEntry};
+pub use write::write_pack;
