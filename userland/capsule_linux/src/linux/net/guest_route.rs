@@ -32,7 +32,7 @@
 //!
 //! No failure on one network is answered by trying another.
 
-use super::{pick, Route, TOR_DOWN};
+use super::{pick, Route, ANYONE_DOWN};
 
 /// The network a stream opens on, or waits for.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -68,7 +68,7 @@ pub fn path(default: Option<u8>, nym: u32, anon: u32) -> Path {
         Route::Nym(port) => Path::Nym(port),
         Route::Direct if nym != 0 => Path::Nym(nym),
         Route::Direct => Path::Wait(Net::Nym, SOCKS_DOWN),
-        Route::Down(why) if why == TOR_DOWN => Path::Wait(Net::Tor, why),
+        Route::Down(why) if why == ANYONE_DOWN => Path::Wait(Net::Tor, why),
         Route::Down(why) => Path::Wait(Net::Nym, why),
     }
 }
