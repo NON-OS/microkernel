@@ -1,0 +1,68 @@
+# CPython's first run on a development image (tools/nonos-dev-image), driven
+# with tools/nonos-drive: first-boot setup as libc-test.steps walks it, then
+# the Terminal runs cpython on a few one-liners. Its output is on the
+# Terminal and, since the capsule holds Debug, in serial.log.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+key:ret
+wait:20
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+type:cpython -c "import sys; print(sys.version)"
+key:ret
+wait:60
+shot:py-01
+type:cpython -c "import os; print(os.getcwd(), sorted(os.listdir('/')))"
+key:ret
+wait:60
+shot:py-02
+type:cpython -c "import json, zlib, hashlib; print(json.dumps({1: 2}), zlib.crc32(b'1'), hashlib.sha256(b'2').hexdigest())"
+key:ret
+wait:60
+shot:py-03
+type:cpython -c "import socket; print(socket.getaddrinfo('localhost', 80)[0])"
+key:ret
+wait:60
+shot:py-04
+type:cpython -c "import threading; t = threading.Thread(target=print, args=(7,)); t.start(); t.join(); print(8)"
+key:ret
+wait:60
+shot:py-05
