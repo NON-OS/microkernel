@@ -93,6 +93,7 @@ fn ps_takes_no_argument() {
 #[test]
 fn ps_is_listed_and_built_in() {
     let mut host = machine();
-    assert!(run(&mut host, "help")[0].split(' ').any(|n| n == "ps"));
+    let help = run(&mut host, "help");
+    assert!(help.iter().any(|l| l.split_whitespace().next() == Some("ps")));
     assert_eq!(run(&mut host, "type ps"), ["ps is built into the shell"]);
 }
