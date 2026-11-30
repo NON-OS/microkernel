@@ -21,21 +21,21 @@ use alloc::string::String;
 
 use crate::path::duration;
 use crate::size::size;
-use crate::status_wire::{Status, ANYONE, ANYONE_WAIT, BROKEN, CHECKING, DIRECT, STARTING};
+use crate::status_wire::{Status, TOR, TOR_WAIT, BROKEN, CHECKING, DIRECT, STARTING};
 
 /// Where a running download stands, as the fetcher answered it.
 pub fn progress_line(s: &Status) -> String {
     let (done, total) = (size(s.done), size(s.total));
     let via = match s.route {
-        ANYONE => "over Anyone",
+        TOR => "over Tor",
         DIRECT => "over a direct connection",
         _ => "",
     };
     match s.stage {
-        ANYONE_WAIT if s.try_n > 0 => {
-            format!("Anyone is building its circuit, step {} of {}", s.try_n, s.tries)
+        TOR_WAIT if s.try_n > 0 => {
+            format!("Tor is building its circuit, step {} of {}", s.try_n, s.tries)
         }
-        ANYONE_WAIT => String::from("Anyone is starting; the download waits for it"),
+        TOR_WAIT => String::from("Tor is starting; the download waits for it"),
         STARTING => {
             String::from("The download is starting: finding its route and the files' sizes")
         }
