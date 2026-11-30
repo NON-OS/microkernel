@@ -45,6 +45,7 @@ static JSValue get_owner_document(JSContext *ctx, JSValueConst t, int a, JSValue
     (void)t; (void)a; (void)v;
     JSValue global = JS_GetGlobalObject(ctx);
     JSValue doc = JS_GetPropertyStr(ctx, global, "document");
+    JS_FreeValue(ctx, global);
     return doc;
 }
 static JSValue get_child_nodes(JSContext *ctx, JSValueConst t, int a, JSValueConst *v) {

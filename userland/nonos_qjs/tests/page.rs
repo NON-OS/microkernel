@@ -553,3 +553,17 @@ fn a_parked_navigation_does_not_outlive_its_page() {
     assert_eq!(new.take_navigation(), None, "the old page's address was taken on the new page");
     assert_eq!(new.take_history_step(), None, "the old page's history step was taken on the new page");
 }
+
+/// An event type that is not a string throws, as a browser's does, and
+/// registers nothing: a Symbol has no name for the bindings to copy.
+#[test]
+fn a_listener_type_with_no_string_throws_and_registers_nothing() {
+    let e = page();
+    let got = e.eval(
+        "var r = []; try { document.addEventListener(Symbol('t'), function(){}); r.push('none') }\
+         catch (x) { r.push(x instanceof TypeError) }\
+         try { document.addEventListener({toString(){ throw 7 }}, function(){}); r.push('none') }\
+         catch (x) { r.push(x) } r.join(',')",
+    );
+    assert_eq!(got, "true,7");
+}
