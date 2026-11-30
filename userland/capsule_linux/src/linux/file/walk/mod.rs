@@ -26,6 +26,7 @@
  * socket, is not walked through, as Linux cannot walk through it either.
  */
 
+mod walk_core;
 mod link;
 mod path;
 mod state;

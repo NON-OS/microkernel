@@ -11,6 +11,7 @@ mod evict;
 #[cfg(feature = "install-fast-route")]
 mod fast;
 mod fetch;
+mod member;
 pub(super) mod named;
 mod open;
 pub(super) mod placed;

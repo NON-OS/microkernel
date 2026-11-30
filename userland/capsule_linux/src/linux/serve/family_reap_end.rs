@@ -35,6 +35,8 @@ impl Family {
             // Its window goes with it, off the screen and out of the window manager.
             crate::linux::wayland::close_window(&mut gone.scene);
             crate::linux::file::exe_forget(gone.pid);
+            // The address space it gave back, kept for its own next mappings.
+            crate::linux::call::mem::forget_freed(gone.pid);
             // Its shared file maps go back to their files before its pages go.
             crate::linux::file::shared_maps::ended(gone.pid);
             let status = gone.exited.unwrap_or(0);

@@ -2,8 +2,8 @@
 
 Every package fetch leaves through the network the person chose: the default
 network setup asks for and Settings changes, as `Route::chosen` reads it
-(`nonos_route_link`). That is the Nym mixnet by default, the Anyone onion
-network when it is chosen, and a direct connection only when Direct is the
+(`nonos_route_link`). That is the Nym mixnet by default, Tor when it is
+chosen, and a direct connection only when Direct is the
 choice. The fetch is `install/http_route.rs`, the same `RouteStream` every
 capsule holding Network leaves by.
 
@@ -12,7 +12,7 @@ whatever the setting, to a mirror given by a fixed address:
 
 - **The mirror is named.** Alpine's mirror is `dl-cdn.alpinelinux.org`, and
   the name is resolved where the connection leaves: at the Nym exit, at the
-  Anyone exit, or by this machine's resolver only when Direct is the choice.
+  Tor exit, or by this machine's resolver only when Direct is the choice.
   So an install names nothing in the clear that the person did not choose to.
 - **No fallback.** A chosen network that is not running is refused before
   anything is fetched (`http::reachable`, exit `NoNetwork`), and a stream it

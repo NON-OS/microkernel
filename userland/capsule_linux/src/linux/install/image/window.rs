@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! An image's missing chunks over Anyone, up to four at once: each stream a
+//! An image's missing chunks over Tor, up to four at once: each stream a
 //! named conversation of the install's own on a circuit none of the others
 //! is on (nonos_route_link connect_install_on, capsule_net_anon
 //! spread_rule.rs), each with one ranged GET in flight, read without
@@ -28,12 +28,11 @@ use core::ops::Range;
 use nonos_app_image::ChunkList;
 
 use super::super::http::conn::Conn;
-use super::super::http_reply::{complete, reusable};
 use super::super::route_read::read::QUIET_MS;
 use super::super::timing;
 use super::fetch::Mirror;
 use super::sched::Sched;
-use super::{cache, span};
+use super::span;
 
 /// Room for a reply's status and headers beside a chunk.
 const HEAD: usize = 16 << 10;
@@ -74,7 +73,14 @@ pub fn fetch(m: &Mirror, pin: &[u8; 32], list: &ChunkList, path: &str, sched: &m
 
 /// Send the GET for `chunk` on the lane's stream, opening it when it has
 /// none or the kept one will not take the send.
-fn ask(m: &Mirror, path: &str, list: &ChunkList, lane: &mut Lane, slot: usize, chunk: usize) -> bool {
+fn ask(
+    m: &Mirror,
+    path: &str,
+    list: &ChunkList,
+    lane: &mut Lane,
+    slot: usize,
+    chunk: usize,
+) -> bool {
     let Some(at) = list.range(chunk) else { return false };
     let req = span::request(path, m.host, &at);
     let sent = lane.conn.as_mut().is_some_and(|c| c.send(req.as_bytes()).is_ok());
@@ -87,39 +93,11 @@ fn ask(m: &Mirror, path: &str, list: &ChunkList, lane: &mut Lane, slot: usize, c
         lane.conn = Some(conn);
     }
     let now = timing::now();
-    (lane.got, lane.at, lane.since, lane.quiet) = (Vec::new(), at, now, now.saturating_add(QUIET_MS));
+    (lane.got, lane.at, lane.since, lane.quiet) =
+        (Vec::new(), at, now, now.saturating_add(QUIET_MS));
     true
 }
 
-/// What the lane's stream has brought: None while its chunk is still coming,
-/// Some(true) when it came whole and is its digest and kept, Some(false)
-/// when the stream broke, went quiet or brought something else.
-fn read(pin: &[u8; 32], list: &ChunkList, lane: &mut Lane, chunk: usize) -> Option<bool> {
-    let conn = lane.conn.as_mut()?;
-    let moved = conn.poll(&mut lane.got);
-    let now = timing::now();
-    if matches!(moved, Ok(n) if n > 0) {
-        lane.quiet = now.saturating_add(QUIET_MS);
-    }
-    let cap = usize::try_from(lane.at.end - lane.at.start).unwrap_or(usize::MAX).saturating_add(HEAD);
-    let whole = complete(&lane.got) && lane.got.len() <= cap;
-    let dead = moved.is_err() || conn.ended() || now > lane.quiet || lane.got.len() > cap;
-    if !whole && !dead {
-        return None;
-    }
-    let raw = core::mem::take(&mut lane.got);
-    timing::got(raw.len(), now.saturating_sub(lane.since));
-    let fit = whole && reusable(&raw) && conn.keepable();
-    if !fit {
-        lane.conn = None;
-    }
-    let bytes = whole.then(|| span::chunk(raw, &lane.at, list.total)).flatten();
-    let ok = bytes.filter(|b| list.holds(chunk, b)).map(|b| {
-        // One the store would not take is fetched again when it is read.
-        let _ = cache::keep_chunk(pin, chunk, &b);
-    });
-    if ok.is_none() {
-        lane.conn = None;
-    }
-    Some(ok.is_some())
-}
+#[path = "window_read.rs"]
+mod lane_read;
+use lane_read::read;

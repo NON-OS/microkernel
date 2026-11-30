@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The stream an install's GETs share, one per mirror (fast downloads, B).
-//! Each GET on Anyone opened a stream of its own: an exit's connect and
+//! Each GET on Tor opened a stream of its own: an exit's connect and
 //! three hops' round trips, seconds each. Now a GET goes out on the stream
 //! the last one left, when that reply ended exactly where its length said
 //! and the mirror did not say it closes (http_reply.rs, reusable). Any other

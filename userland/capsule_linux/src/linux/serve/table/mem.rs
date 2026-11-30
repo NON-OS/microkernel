@@ -35,6 +35,8 @@ pub fn mem_ops(guest: &mut Guest, nr: u64, a: [u64; 6]) -> Option<u64> {
         nr::MLOCKALL => call::mem::mlockall(a[0]),
         nr::MUNLOCKALL => errno::ok(0),
         nr::MADVISE => call::mem::madvise(guest, a[0], a[1], a[2]),
+        nr::GET_MEMPOLICY => call::mem::get_mempolicy(guest, a[0], a[1], a[2], a[4]),
+        nr::SET_MEMPOLICY | nr::MBIND => call::mem::set_mempolicy(),
         _ => return None,
     })
 }

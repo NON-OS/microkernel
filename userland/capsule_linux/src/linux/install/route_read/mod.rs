@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Reading a mirror's reply off a stream through the network the person
-//! chose. Through the Nym mixnet or the Anyone network the first byte of an
+//! chose. Through the Nym mixnet or Tor the first byte of an
 //! answer is many seconds out and the rest can come in pieces seconds apart,
 //! so the reader measures quiet in time, not in empty reads: it waits up to
 //! FIRST_MS for anything, then up to QUIET_MS after each piece. It stops once

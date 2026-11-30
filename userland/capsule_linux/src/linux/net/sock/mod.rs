@@ -22,7 +22,7 @@
 //! A stream to 127.0.0.0/8 is a pair of entries, each holding what the other
 //! wrote. A datagram to a bound loopback port is queued on that entry. A
 //! stream to anywhere else is an entry backed by a stream routed/ carries,
-//! or by a net.anon stream once the Anyone network has opened one.
+//! or by a net.anon stream once Tor has opened one.
 
 mod accepted;
 mod adopt;

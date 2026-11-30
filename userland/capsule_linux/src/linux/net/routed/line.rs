@@ -32,7 +32,7 @@ const REASON_MAX: usize = 180;
 /// What the line calls a network.
 pub fn word(net: Net) -> &'static str {
     match net {
-        Net::Anyone => "Anyone",
+        Net::Tor => "Tor",
         Net::Nym => "Nym",
         Net::Unread => "the default network",
     }

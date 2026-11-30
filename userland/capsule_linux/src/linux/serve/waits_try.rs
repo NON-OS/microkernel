@@ -23,8 +23,7 @@ use crate::linux::abi::{errno, nr, nr_path as np};
 use crate::linux::guest::{Blocked, Guest, Kind};
 use crate::linux::{call, file, net};
 
-/// True for the reads and writes, plain or vectored, that can wait, and a
-/// sendfile to the console.
+/// True for the reads and writes, plain or vectored, that can wait, and a console sendfile.
 pub fn may_wait(guest: &Guest, nr: u64, fd: u64) -> bool {
     let reads = matches!(nr, nr::READ | nr::READV);
     if !reads && !matches!(nr, nr::WRITE | nr::WRITEV | np::SENDFILE) {
@@ -45,9 +44,8 @@ pub fn attempt(guest: &mut Guest, wait: &mut Blocked) -> Option<u64> {
     retry(guest, wait)
 }
 
-/// The same, with the display's input already taken in this pass: the
-/// family's retries take it once for all of a guest's parked calls, not
-/// once each, every trip a kernel call or more.
+/// The same, with the display's input already taken this pass: the family's
+/// retries take it once for all of a guest's parked calls, not once each.
 pub fn retry(guest: &mut Guest, wait: &mut Blocked) -> Option<u64> {
     let a = wait.args;
     let again = |v: u64| Some(v).filter(|&v| v != errno::fail(errno::EAGAIN));
@@ -57,7 +55,7 @@ pub fn retry(guest: &mut Guest, wait: &mut Blocked) -> Option<u64> {
         nr::WRITE | nr::WRITEV => super::waits_write::carry_on(guest, wait),
         nr::READV => again(call::readv(guest, a[0], a[1], a[2])),
         np::SENDFILE => again(file::sendfile(guest, a[0], a[1], a[2], a[3])),
-        nr::POLL | np::PPOLL => Some(net::poll(guest, a[0], a[1])).filter(|&v| v != 0),
+        nr::POLL | np::PPOLL => net::poll_kept::retry(guest, wait.tid, a[0], a[1]),
         np::SELECT | np::PSELECT6 => {
             Some(net::select(guest, a[0], [a[1], a[2], a[3]])).filter(|&v| v != 0)
         }
@@ -70,8 +68,10 @@ pub fn retry(guest: &mut Guest, wait: &mut Blocked) -> Option<u64> {
 /// a select's sets emptied, as Linux leaves them.
 pub fn expire(guest: &mut Guest, wait: &Blocked) -> u64 {
     let a = wait.args;
-    if matches!(wait.nr, np::SELECT | np::PSELECT6) {
-        net::select_clear(guest, a[0], [a[1], a[2], a[3]]);
+    match wait.nr {
+        np::SELECT | np::PSELECT6 => net::select_clear(guest, a[0], [a[1], a[2], a[3]]),
+        nr::POLL | np::PPOLL => net::poll_kept::expire(guest, wait.tid, a[0]),
+        _ => {}
     }
     0
 }

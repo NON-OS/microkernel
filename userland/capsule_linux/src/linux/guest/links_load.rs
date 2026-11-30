@@ -41,6 +41,9 @@ impl Links {
             (from.first() == Some(&b'/') && !to.is_empty())
                 .then(|| (visible(b"/", from), to.to_vec()))
         });
-        Ok(Links(core::cell::RefCell::new(pairs.collect())))
+        /* A path the table names twice links where its first line says. */
+        let mut all = alloc::collections::BTreeMap::new();
+        pairs.for_each(|(from, to)| _ = all.entry(from).or_insert(to));
+        Ok(Links(core::cell::RefCell::new(all)))
     }
 }

@@ -32,21 +32,20 @@ pub fn write(at: &Key, data: &[u8]) -> Result<(), Fail> {
     vfs::write_file(mk_getpid(), at.as_bytes(), data)
 }
 
-/*
- * The store keeps files and no directories: /linux/bin exists only as the
- * prefix of what is in it. A key that is no file but has keys below it is
- * answered as a directory, or `ls /bin` finds nothing to list.
- */
+/// The store keeps files, no directories: a key with keys below it is one,
+/// /linux/bin as well. A shared name found missing is known after (missing.rs).
 pub fn stat(at: &Key) -> Result<(u64, bool), Fail> {
-    vfs::stat(mk_getpid(), at.as_bytes())
-        .or_else(|e| packed_stat(at).or_else(|| implicit_dir(at).map(|_| (0, true))).ok_or(e))
+    super::missing::through(at, || {
+        super::listed::ask(at, vfs::stat)
+            .or_else(|e| packed_stat(at).or_else(|| implicit_dir(at).map(|_| (0, true))).ok_or(e))
+    })
 }
 
 /// A packed file is read-only and as old as the epoch: its pack keeps no time.
 pub fn stat_full(at: &Key) -> Result<(u64, bool, u64, bool), Fail> {
-    vfs::stat_full(mk_getpid(), at.as_bytes()).or_else(|e| {
-        let found = packed_stat(at).or_else(|| implicit_dir(at).map(|_| (0, true)));
-        found.map(|(size, dir)| (size, dir, 0, false)).ok_or(e)
+    super::missing::through(at, || {
+        let found = |e| packed_stat(at).or_else(|| implicit_dir(at).map(|_| (0, true))).ok_or(e);
+        super::listed::ask(at, vfs::stat_full).or_else(|e| found(e).map(|(s, d)| (s, d, 0, false)))
     })
 }
 
@@ -58,7 +57,7 @@ fn implicit_dir(at: &Key) -> Option<()> {
 
 /// The store's keys below `at`, and the packs' in the shared tree, as keys.
 pub fn list(at: &Key) -> Result<Vec<String>, Fail> {
-    let mut keys = vfs::list_paths(mk_getpid(), at.as_bytes());
+    let mut keys = super::listed::below(at);
     if let (Some(v), Ok(keys)) = (packed(at), keys.as_mut()) {
         let root = &at.0[..at.2];
         let packed = super::pack::list(v).into_iter().map(|p| [root, &p].concat());

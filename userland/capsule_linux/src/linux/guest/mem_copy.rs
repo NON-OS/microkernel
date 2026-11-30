@@ -22,9 +22,12 @@ use alloc::vec::Vec;
 use nonos_libc::peer::{mk_peer_read, mk_peer_read_rows, mk_peer_write};
 
 use super::handle::Guest;
-use super::mem::MAX_SPAN;
+use super::mem::{at_offset, MAX_SPAN};
 use super::mem_rows;
 use super::memory::Memory;
+
+/// What a peer call answers for an address it cannot reach.
+const EFAULT: i64 = -14;
 
 impl Memory for Guest {
     fn read_at(&self, at: u64, len: usize) -> Option<Vec<u8>> {
@@ -42,7 +45,8 @@ impl Guest {
         let mut done = 0usize;
         while done < bytes.len() {
             let take = (bytes.len() - done).min(MAX_SPAN as usize);
-            let rc = mk_peer_write(self.pid, addr + done as u64, &bytes[done..done + take]);
+            let Some(at) = at_offset(addr, done) else { return EFAULT };
+            let rc = mk_peer_write(self.pid, at, &bytes[done..done + take]);
             if rc < 0 {
                 return rc;
             }
@@ -63,7 +67,8 @@ impl Guest {
         let mut done = 0usize;
         while done < out.len() {
             let take = (out.len() - done).min(MAX_SPAN as usize);
-            if mk_peer_read(pid, addr + done as u64, &mut out[done..done + take]) < 0 {
+            let Some(at) = at_offset(addr, done) else { return false };
+            if mk_peer_read(pid, at, &mut out[done..done + take]) < 0 {
                 return false;
             }
             done += take;

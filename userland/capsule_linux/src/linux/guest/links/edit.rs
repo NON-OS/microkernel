@@ -26,10 +26,7 @@ use super::Links;
 impl Links {
     /* Remove the link at `path`; false when there is none. */
     pub fn remove(&self, path: &[u8]) -> bool {
-        let mut all = self.0.borrow_mut();
-        let before = all.len();
-        all.retain(|(from, _)| from != path);
-        all.len() != before
+        self.0.borrow_mut().remove(path).is_some()
     }
 
     /*
@@ -41,8 +38,8 @@ impl Links {
             return false;
         };
         let mut all = self.0.borrow_mut();
-        all.retain(|(p, _)| p != from && p[..] != to[..]);
-        all.push((to, target));
+        all.remove(from);
+        all.insert(to, target);
         true
     }
 }
