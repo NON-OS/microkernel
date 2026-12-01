@@ -18,11 +18,12 @@
 
 use nonos_libc::{mk_time_millis, mk_yield};
 
+use super::super::conn::Via;
 use super::fetch_once::attempt;
 use super::{Fetched, BACKOFF_MS, RETRIES};
 
 pub fn get(
-    ip: [u8; 4],
+    ip: Via,
     port: u16,
     host: &[u8],
     path: &[u8],

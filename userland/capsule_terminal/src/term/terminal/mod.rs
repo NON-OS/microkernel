@@ -27,6 +27,7 @@ mod close_tab;
 mod damage;
 mod drop_key;
 mod front;
+mod front_jobs;
 mod front_world;
 pub(crate) mod key_timing;
 mod new;

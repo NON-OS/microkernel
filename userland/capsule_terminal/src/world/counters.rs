@@ -50,6 +50,7 @@ pub fn read() -> Option<Reading> {
             h(offset_of!(ProcStatHeader, mem_total_kb)),
             h(offset_of!(ProcStatHeader, mem_free_kb)),
         ),
+        load: [0, 8, 16].map(|k| h(offset_of!(ProcStatHeader, load_avg_fixed) + k)),
         capsules: Vec::new(),
     };
     for i in 0..(n as usize).min(MAX_PROCS) {
@@ -57,7 +58,9 @@ pub fn read() -> Option<Reading> {
         if c.name().starts_with(b"net.") {
             (r.totals.net_in, r.totals.net_out) = (r.totals.net_in + c.rx, r.totals.net_out + c.tx);
         }
+        r.totals.busy += c.run;
         r.capsules.push(c);
     }
+    r.totals.ticks = r.ticks;
     Some(r)
 }

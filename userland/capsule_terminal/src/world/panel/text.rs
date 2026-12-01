@@ -52,6 +52,10 @@ pub fn lines(now: &Reading, then: Option<(&Reading, u64)>) -> Vec<String> {
     let cpu = (ran * 100).checked_div(now.ticks.saturating_sub(then.ticks)).unwrap_or(0).min(100);
     let (t, p) = (&now.totals, &then.totals);
     out.push(format!("cpu       {cpu}% busy"));
+    // Q11 fixed point, in hundredths: 2048 reads as 1.00.
+    let [a, b, c] =
+        now.load.map(|l| (l * 100 + 1024) / 2048).map(|x| format!("{}.{:02}", x / 100, x % 100));
+    out.push(format!("load      {a} {b} {c}"));
     out.push(format!("switches  {} /s", per_s(t.switches, p.switches)));
     out.push(format!("ipc       {} /s", per_s(t.ipc, p.ipc)));
     out.push(format!(

@@ -24,10 +24,6 @@ pub(crate) const CRYPTO: &[(&[u8], &[u8], &[u8])] = &[
         b"the digest of the arguments, sha256 by default",
     ),
     (b"rand", b"rand [n]", b"n random bytes from the kernel, as hex; sixteen by default"),
-    (
-        b"attest",
-        b"attest",
-        b"the measured-boot state: kernel and program hashes and what verified",
-    ),
+    (b"attest", b"attest", b"the measured-boot state: kernel and program hashes and what verified"),
     (b"pcr", b"pcr", b"the measured-boot hashes alone, one per line"),
 ];

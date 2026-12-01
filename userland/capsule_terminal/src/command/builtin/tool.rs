@@ -38,6 +38,8 @@ pub const TOOLS: &[(&[u8], &[u8])] = &[
     (b"csview", b"csview"),
     /* The C library's conformance suite (userland/nonos_musl/test). */
     (b"libc-test", b"libc-test"),
+    /* CPython 3.14 on the NONOS C library (userland/nonos_cpython). */
+    (b"cpython", b"cpython"),
     /* Not a crates.io tool: the Linux personality, running a Linux program. */
     (b"linux", b"linux"),
     /* First-party: the scope-checked HTTP probe, built from this tree. */

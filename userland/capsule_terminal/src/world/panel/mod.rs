@@ -17,12 +17,15 @@
 //! The signboard's panel: the machine in numbers, the same readings the
 //! world is lit by. A rate needs two readings, so the panel keeps the one
 //! from a second ago and writes its lines once a second; between, it holds
-//! still and costs no repaint.
+//! still and costs no repaint. While it is open it also asks the anonymity
+//! networks whether they are up (`nets`), every few seconds.
 
 use alloc::string::String;
 use alloc::vec::Vec;
 
 mod busy;
+pub(in crate::world) mod nets;
+mod nets_ask;
 mod paint;
 mod text;
 
@@ -36,6 +39,8 @@ pub struct Panel {
     pub open: bool,
     then: Option<Reading>,
     pub lines: Vec<String>,
+    /// The networks' lines and the store's, and when they were asked.
+    nets: Option<(u64, [String; 3])>,
 }
 
 impl Panel {
@@ -50,7 +55,8 @@ impl Panel {
         if span < SPAN_MS && !self.lines.is_empty() {
             return false;
         }
-        let lines = text::lines(now, Some((then, span)));
+        let mut lines = text::lines(now, Some((then, span)));
+        self.ask_nets(now.totals.at_ms, &mut lines);
         self.then = Some(now.clone());
         let changed = lines != self.lines;
         self.lines = lines;

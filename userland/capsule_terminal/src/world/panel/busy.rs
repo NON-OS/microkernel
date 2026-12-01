@@ -26,6 +26,9 @@ use crate::world::reading::Reading;
 /// How many are listed.
 const BUSIEST: usize = 4;
 
+/// The widest name shown; `driver.virtio_net0` and its like fit whole.
+const NAME_W: usize = 20;
+
 pub fn busiest(now: &Reading, then: &Reading, span: u64, out: &mut Vec<String>) {
     let mut list: Vec<(u64, &[u8])> = now
         .capsules
@@ -38,7 +41,9 @@ pub fn busiest(now: &Reading, then: &Reading, span: u64, out: &mut Vec<String>) 
         .collect();
     list.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(b.1)));
     for (rate, name) in list.iter().take(BUSIEST) {
-        out.push(format!("  {:<16}{rate} /s", String::from_utf8_lossy(name)));
+        // A long name is cut, never run into its rate.
+        let name = String::from_utf8_lossy(&name[..name.len().min(NAME_W)]);
+        out.push(format!("  {name:<w$} {rate:>5} /s", w = NAME_W));
     }
     if list.is_empty() {
         out.push(String::from("  all quiet"));

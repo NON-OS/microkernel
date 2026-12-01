@@ -37,7 +37,7 @@ pub const HELP: &[&[u8]] = &[
     b"    from the Hugging Face files each pin names (the Qwen team's, or ggml-org's",
     b"    for Qwen3.5 and Qwen3.6). The kernel keeps a file only if",
     b"    its SHA-256 is the signed pin; Ctrl-C stops, and the next qwen get goes on",
-    b"  a download goes over Anyone, whatever network the browser uses, waited for",
+    b"  a download goes over Tor, whatever network the browser uses, waited for",
     b"    while it starts; one past 1 GB is said with an estimate first, and",
     b"    qwen get --direct TIER downloads it direct: faster, but the mirror sees",
     b"    this machine's address. qwen3-0.6b, the stick tier, is imported from a",

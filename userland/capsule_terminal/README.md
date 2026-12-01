@@ -9,7 +9,7 @@ external programs, the bundled crates.io tools, `qwen` and the Linux
 personality among them, and runs them as foreground or background jobs with
 the keyboard as their stdin. Parsing, the builtins and job control all run
 inside this one capsule; there is no separate shell process. The handbook
-page is [docs/handbook/apps/terminal.md](../../docs/handbook/apps/terminal.md).
+page is [docs/using/terminal.md](../../docs/using/terminal.md).
 
 ```text
 desktop shell -- launch app.terminal --> terminal (nonos_app_skeleton)
@@ -18,6 +18,26 @@ terminal -- MkIpc --> vfs_pool, installer, clipboard, net.*
 terminal -- MkToolRun --> tool.NAME, tool.linux, tool.qwen, tool.model-fetch
 terminal -- MkProcInput / MkProcOutput / MkTtySet --> its child jobs
 ```
+
+## The world
+
+The window opens on the world, a street drawn by `nonos_scene` from the
+kernel's counters, and the shell is the console at its west end
+(`src/world`; the places and keys are in
+[docs/using/terminal.md](../../docs/using/terminal.md#the-street)).
+`term/terminal/front.rs` routes a key or a click to the world first while
+it is in front, then to the shell; `` Ctrl+` `` and the title bar's switch step
+between them through a door that grows from the console's screen. The
+world reads `MkProcStat` four times a second, the same table the rail
+reads, and feeds the scene the jobs of every tab, the desktop shell's
+list of apps and, every five seconds, net.nym's state; the signboard
+asks net.nym, net.anon and the VFS only while it is open, each with a
+short wait. A frame is painted whole and names only the cells that
+changed for the compositor (`world/damage.rs`); the door ends in the
+terminal's tick, never in a paint, so the shell is always drawn after
+it. The world logs `[WORLD]` lines for what the player did and what the
+street follows (places reached, steps through the door, jobs, apps,
+the mixnet, frame timing), which is how a recorded run is checked.
 
 ## Microkernel contract
 
@@ -77,12 +97,15 @@ Terminal window and only one a Launchpad tile left.
 ## Network route
 
 `http` and its aliases, and `git`, connect through `nonos_route_link`'s
-`Route::chosen`: Nym through `net.socks5`, Anyone through `net.anon`, a direct
+`Route::chosen`: Nym through `net.socks5`, Tor through `net.anon`, a direct
 socket only when Direct is the system's default network, and no connection
-with the reason when the chosen network is not running. `ping`, `nslookup` and
-`pull` cannot cross an anonymity network and refuse unless Direct is chosen.
-`push` is not gated: it resolves through `net.dns` and connects over `net.tcp`
-directly whatever network is chosen.
+with the reason when the chosen network is not running. `ping` and `nslookup`
+cannot cross an anonymity network and refuse unless Direct is chosen. `pull`
+goes directly on Direct and through `net.anon` on any other default, as an
+install's download does (`nox/pull/route.rs`); with `net.anon` not running it
+refuses and never falls back to Direct.
+`push` resolves through `net.dns` and connects over `net.tcp` directly, and so
+runs only when Direct is chosen.
 
 ## Privacy and persistence
 

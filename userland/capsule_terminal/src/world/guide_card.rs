@@ -25,8 +25,8 @@ use super::text::{text, Ink};
 use crate::paint::metrics::Metrics;
 
 const ROWS: [(&[u8], &[u8]); 5] = [
-    (b"arrows, W A S D", b"walk"),
-    (b"E", b"use what is here"),
+    (b"left, right, A D", b"run along the street"),
+    (b"E, up, W", b"use what is here"),
     (b"Ctrl+`", b"the console, and back"),
     (b"Esc", b"close, or skip the walkthrough"),
     (b"F1", b"this card"),
@@ -45,7 +45,7 @@ impl Guide {
             return;
         }
         let (x0, y0) = (fb.width - w - m.adv, fb.height - under - h - m.lh / 2);
-        let ink = Ink::frame(fb, (x0, y0, w, h));
+        let ink = Ink::frame(fb, (x0, y0, w, h), 2 * m.lh);
         let right = x0 + w - m.adv;
         let at = |c: u32, r: u32| (x0 + (c + 2) * m.adv, y0 + r * m.lh + m.lh / 2);
         text(fb, &m, at(0, 0), b"KEYS", ink.cyan, right);

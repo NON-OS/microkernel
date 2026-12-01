@@ -27,6 +27,7 @@ impl World {
         if let Some(moving) = self.door_tick(now_ms) {
             return moving;
         }
+        self.follow_goal();
         let (sx, sy) = self.heading();
         let mut panel_moved = false;
         let Some(scene) = self.scene.as_mut() else { return false };
@@ -36,7 +37,7 @@ impl World {
                 panel_moved = self.panel.sample(&r) && self.panel.open;
             }
             self.sampled_ms = now_ms;
-            super::timing::note(self.drive.lit(), &mut self.lit, self.drive.switch_rate);
+            super::log::note(self.drive.lit(), &mut self.lit, self.drive.switch_rate);
         }
         // A slow frame still walks the time that passed, up to a second.
         let dt = ((now_ms - self.shaded_ms).clamp(0, 1000)) as f32 / 1000.0;
@@ -44,11 +45,19 @@ impl World {
         if (sx, sy) != (0.0, 0.0) {
             self.guide.walked((dt * 1000.0) as i64);
         }
-        if super::held::walk_for(scene, (sx, sy), dt)
-            && scene.spot() != Some(nonos_scene::Spot::Sign)
-        {
+        let mut moved = super::walk::walk_for(scene, (sx, sy), dt);
+        // Taps let go before any frame saw them walk now, as long as held.
+        self.held.walked(now_ms.max(0) as u64 * 1_000_000);
+        for (bit, secs) in core::mem::take(&mut self.held.owed) {
+            let (x, y) = super::walk::toward(bit);
+            let back = if secs < 0.0 { -1.0 } else { 1.0 };
+            moved |= bit != 0 && super::walk::walk_for(scene, (x * back, y * back), secs.abs());
+        }
+        if moved && scene.spot() != Some(nonos_scene::Spot::Sign) {
             panel_moved |= core::mem::take(&mut self.panel.open);
         }
+        self.work.poll_apps(now_ms);
+        self.work.poll_net(now_ms, &mut self.inputs);
         let (before, grid) = (nonos_libc::mk_uptime_ms(), (scene.cols, scene.rows));
         let cells = scene.frame(&self.inputs, dt);
         self.inputs.release = 0;

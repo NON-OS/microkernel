@@ -56,15 +56,3 @@ impl Timing {
         *self = Timing { since_ms: now_ms, ..Timing::default() };
     }
 }
-
-/// One line on the debug log when the number of lit windows changes, with
-/// the rate that changed it: evidence the scene follows the kernel's own
-/// counters, and quiet while nothing changes.
-pub fn note(lit: usize, shown: &mut usize, rate: f64) {
-    if lit == *shown {
-        return;
-    }
-    *shown = lit;
-    let line = format!("[WORLD] lit windows {lit}, context switches {} /s\n", rate as u64);
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
-}

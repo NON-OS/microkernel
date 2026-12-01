@@ -29,7 +29,8 @@ pub struct Prefs {
     /// screen at all, which is off by default; bit 0 is kept but unused.
     pub rails: u8,
     /// The world's flags: bit 0 is set once its walkthrough is finished or
-    /// skipped, so it is shown on a first start only.
+    /// skipped, so it is shown on a first start only; bit 1 while the
+    /// window was last left in the shell, so it opens there again.
     pub world: u8,
     pub projects: [Project; MAX_PROJECTS],
     pub project_count: u8,

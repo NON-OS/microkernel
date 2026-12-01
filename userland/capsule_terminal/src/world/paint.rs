@@ -23,9 +23,9 @@ use crate::paint::metrics::Metrics;
 const INK: u32 = 0xff0a_0b0d;
 
 impl World {
-    /// Fit the scene to the window at its font size and draw it: the ink
-    /// ground, then one glyph a cell in the cell's own colour. Only the box
-    /// `take_damage` promised when it promised one (true then), else all.
+    /// Fit the scene to the window at its font size and draw all of it: the
+    /// ink ground, then each cell's pixels and glyph. Always the whole, so
+    /// false: never the damage alone (see `damage`).
     pub fn paint(&mut self, fb: &mut PaintBuffer, font_scale: u32) -> bool {
         // The world is an image made of letters: small cells, many of them,
         // each twice as tall as it is wide so the scene's samples are
@@ -35,30 +35,35 @@ impl World {
         let m = Metrics { px, adv, lh: adv * 2 };
         let started = nonos_libc::mk_uptime_ms();
         let (cols, rows) = ((fb.width / m.adv) as usize, (fb.height / m.lh) as usize);
-        let fitted = self.scene.as_ref().is_some_and(|s| (s.cols, s.rows) == (cols, rows));
         self.fit(cols, rows);
-        if self.cells.is_empty() {
+        // A street not yet shaded is shaded now, but never while the door
+        // moves: its end belongs to the terminal's tick, which then draws
+        // the shell whole. Ended here, mid-paint, the frame is the street
+        // with nothing on it and the shell is never asked for.
+        if self.cells.is_empty() && self.door.is_none() {
             self.tick(nonos_libc::mk_uptime_ms());
         }
         self.dmg.cell = (m.adv, m.lh);
-        let promised =
-            self.dmg.promised.take().filter(|_| fitted && (adv, adv * 2) == self.dmg.cell);
-        let (x0, y0, x1, y1) = promised.unwrap_or((0, 0, cols, rows));
-        let (px0, py0) = (x0 as u32 * m.adv, y0 as u32 * m.lh);
-        match promised {
-            Some(_) => {
-                fb.fill_rect(px0, py0, (x1 - x0) as u32 * m.adv, (y1 - y0) as u32 * m.lh, INK)
-            }
-            None => fb.fill_rect(0, 0, fb.width, fb.height, INK),
+        // Ink where the cells do not reach: the margins, or all of it while
+        // the street has no cells (the door's frames).
+        let (gw, gh) = (cols as u32 * m.adv, rows as u32 * m.lh);
+        if self.cells.len() == cols * rows {
+            fb.fill_rect(gw, 0, fb.width.saturating_sub(gw), fb.height, INK);
+            fb.fill_rect(0, gh, gw, fb.height.saturating_sub(gh), INK);
+        } else {
+            fb.fill_rect(0, 0, fb.width, fb.height, INK);
         }
-        self.draw_cells(fb, &m, cols, (x0, y0, x1, y1.min(rows)));
+        self.draw_cells(fb, &m, cols, (0, 0, cols, rows));
         self.guide.paint(fb, font_scale);
         self.guide.paint_card(fb, font_scale);
         self.panel.paint(fb, font_scale);
-        self.book.paint(fb, font_scale);
-        self.shop.paint(fb, font_scale);
+        let foot = self.guide.foot(fb, font_scale);
+        self.book.paint(fb, font_scale, foot);
+        self.shop.paint(fb, font_scale, foot);
+        self.rooms.paint(fb, font_scale, foot);
+        self.work.board.paint(fb, font_scale, foot);
         self.paint_door(fb, m.adv, m.lh, nonos_libc::mk_uptime_ms());
         self.timing.painted(nonos_libc::mk_uptime_ms() - started);
-        promised.is_some()
+        false
     }
 }

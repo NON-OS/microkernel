@@ -38,16 +38,19 @@ fn tone(standing: &str, ink: &Ink) -> u32 {
 }
 
 impl Shop {
-    pub fn paint(&self, fb: &mut PaintBuffer, font_scale: u32) {
+    /// `foot`: the height the walkthrough's strip keeps at the bottom.
+    pub fn paint(&self, fb: &mut PaintBuffer, font_scale: u32, foot: u32) {
         let m = Metrics::new(fb, font_scale);
         let cols = (fb.width / m.adv).saturating_sub(4).min(96);
-        let lines = (fb.height / m.lh).saturating_sub(2).min(24);
+        let room = fb.height.saturating_sub(foot);
+        let lines = (room / m.lh).saturating_sub(2).min(24);
         if !self.open || cols < 30 || lines < 10 {
             return;
         }
-        let (w, h) = (cols * m.adv, lines * m.lh);
-        let (x0, y0) = ((fb.width - w) / 2, (fb.height - h) / 2);
-        let ink = Ink::frame(fb, (x0, y0, w, h));
+        // Half a line above the title and below the keys, inside the frame.
+        let (w, h) = (cols * m.adv, (lines + 1) * m.lh);
+        let (x0, y0) = ((fb.width - w) / 2, room.saturating_sub(h) / 2);
+        let ink = Ink::frame(fb, (x0, y0, w, h), 3 * m.lh);
         let at = |c: u32, r: u32| (x0 + (c + 2) * m.adv, y0 + r * m.lh + m.lh / 2);
         let right = x0 + w - 2 * m.adv;
         text(fb, &m, at(0, 0), b"THE MARKET", ink.cyan, right);

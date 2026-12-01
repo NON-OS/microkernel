@@ -18,12 +18,12 @@
 
 use alloc::vec::Vec;
 
-use super::super::conn::{connect, Conn};
+use super::super::conn::{connect, Conn, Via};
 use super::{get, get_on, Fetched, MAX_HOPS};
 
 fn fetch_body(
     conn: &mut Option<Conn>,
-    ip: [u8; 4],
+    ip: Via,
     port: u16,
     host: &[u8],
     path: &[u8],
@@ -31,7 +31,7 @@ fn fetch_body(
 ) -> Result<Fetched, &'static str> {
     for _ in 0..2 {
         if conn.is_none() {
-            *conn = connect(ip, port);
+            *conn = connect(ip, host, port);
         }
         let c = match conn {
             Some(c) => c,
@@ -52,7 +52,7 @@ fn fetch_body(
 
 pub fn get_reuse(
     conn: &mut Option<Conn>,
-    ip: [u8; 4],
+    ip: Via,
     port: u16,
     host: &[u8],
     path: &[u8],

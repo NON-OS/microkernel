@@ -17,8 +17,9 @@
 //! The world's keys. The window gets real key-down and key-up events from
 //! the input router, so walking follows exactly what is held: arrows or
 //! W A S D, any two at once for a diagonal, and stopping the moment the
-//! last is let go. E acts where the figure stands (`act`); Ctrl+` steps
-//! between the world and the shell from anywhere.
+//! last is let go. E acts where the figure stands (`act`); a click walks
+//! it to a place and uses it (`click`); Ctrl+` steps between the world and
+//! the shell from anywhere.
 
 use nonos_app_skeleton::{EventOutcome, InputEvent, InputKind, KEY_ESC, KEY_F1, MOD_CTRL};
 
@@ -41,7 +42,7 @@ impl World {
         if !self.on {
             return None;
         }
-        if self.book.open || self.shop.open {
+        if self.paged() {
             return Some(if down { self.read_book(e.code) } else { EventOutcome::Idle });
         }
         if down && (e.code == KEY_F1 || e.code == KEY_ESC && self.guide.card) {
@@ -51,11 +52,15 @@ impl World {
         if down && self.act(e.code) {
             return Some(EventOutcome::Repaint);
         }
+        if self.click(e) {
+            return Some(EventOutcome::Repaint);
+        }
         match e.kind {
-            InputKind::KeyDown => self.held |= bit(e.code),
-            InputKind::KeyUp => self.held &= !bit(e.code),
+            InputKind::KeyDown => self.held.down(bit(e.code), e.timestamp_ns),
+            InputKind::KeyUp => self.held.up(bit(e.code), e.timestamp_ns),
             _ => {}
         }
+        super::log::held(self.held.bits, self.scene.as_ref().map(|s| s.figure_at()));
         Some(EventOutcome::Idle)
     }
 }

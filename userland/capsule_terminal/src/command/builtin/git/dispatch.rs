@@ -40,7 +40,7 @@ pub fn run(state: &mut State, argv: &[&[u8]]) {
         b"push" => push::run(state, rest),
         b"remote" => remote::run(state, rest),
         b"add" => add::run(state, rest),
-        b"status" => status::run(state),
+        b"status" => status::run(state, rest),
         b"log" => log::run(state),
         b"commit" => commit::run(state, message(rest)),
         _ => usage(state),

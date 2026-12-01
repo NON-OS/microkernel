@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The world's cells onto the window, a box of them at a time.
+//! The world's cells onto the window, a box of them at a time: the
+//! picture's pixels, two to a cell, and the odd glyph over them.
 
 use nonos_app_skeleton::PaintBuffer;
 
@@ -23,8 +24,12 @@ use crate::paint::metrics::Metrics;
 use crate::paint::vt::cell::glyph;
 
 impl World {
-    /// The cells in the box `x0, y0, x1, y1` (exclusive), each in its own
-    /// colour, of a grid `cols` wide; a blank cell draws nothing.
+    /// The cells in the box `x0, y0, x1, y1` (exclusive) of a grid `cols`
+    /// wide: each its two square pixels of the picture, and any glyph over
+    /// them in its own colour. Each half of a row of cells is one scanline,
+    /// filled once and copied down the half's height, rather than a
+    /// rectangle a cell: tens of thousands of fills a frame become a few
+    /// hundred copies.
     pub(super) fn draw_cells(
         &self,
         fb: &mut PaintBuffer,
@@ -33,12 +38,31 @@ impl World {
         b: (usize, usize, usize, usize),
     ) {
         let (x0, y0, x1, y1) = b;
+        let (stride, adv, half) = (fb.stride_words as usize, m.adv as usize, m.lh / 2);
+        let left = (x0 * adv).min(fb.width as usize);
+        let right = (x1 * adv).min(fb.width as usize);
+        let mut span = alloc::vec![0u32; right - left];
         for y in y0..y1 {
             let row = self.cells.get(y * cols..(y + 1) * cols).unwrap_or(&[]);
-            for (x, c) in row.iter().enumerate().take(x1).skip(x0) {
-                if c.ch == b' ' {
-                    continue;
+            let cells = || row.iter().enumerate().take(x1).skip(x0);
+            for (part, top, h) in
+                [(0, y as u32 * m.lh, half), (1, y as u32 * m.lh + half, m.lh - half)]
+            {
+                for (x, c) in cells() {
+                    let at = (x * adv).clamp(left, right) - left;
+                    let rgb = c.px[part];
+                    let argb = 0xff00_0000 | u32::from_be_bytes([0, rgb[0], rgb[1], rgb[2]]);
+                    let end = (at + adv).min(span.len());
+                    span[at..end].fill(argb);
                 }
+                for line in top..(top + h).min(fb.height) {
+                    let start = line as usize * stride + left;
+                    if let Some(dst) = fb.pixels.get_mut(start..start + span.len()) {
+                        dst.copy_from_slice(&span);
+                    }
+                }
+            }
+            for (x, c) in cells().filter(|(_, c)| c.ch != b' ') {
                 let (px, py) = (x as u32 * m.adv, y as u32 * m.lh);
                 let argb = 0xff00_0000 | u32::from_be_bytes([0, c.rgb[0], c.rgb[1], c.rgb[2]]);
                 glyph(fb, px, py, c.ch as char, argb, m.px);

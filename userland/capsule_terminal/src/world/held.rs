@@ -45,20 +45,13 @@ pub fn bit(code: u32) -> u8 {
 impl World {
     /// The direction held, on screen: x right, y up.
     pub(super) fn heading(&self) -> (f32, f32) {
-        let on = |b: u8| (self.held & b != 0) as i32 as f32;
-        (on(RIGHT) - on(LEFT), on(UP) - on(DOWN))
+        let on = |b: u8| (self.held.bits & b != 0) as i32 as f32;
+        let keys = (on(RIGHT) - on(LEFT), on(UP) - on(DOWN));
+        // No key held: toward where a click sent the figure, if anywhere.
+        let at = self.scene.as_ref().map(|s| s.figure_at().0);
+        match (self.held.bits, self.held.goal, at) {
+            (0, Some((_, _, east)), Some(_)) => (if east { 1.0 } else { -1.0 }, 0.0),
+            _ => keys,
+        }
     }
-}
-
-/// Walk `scene`'s figure toward `dir` for `dt` seconds, in steps of at most
-/// a tenth of a second, so a slow frame covers the ground the time allowed
-/// and no step is long enough to pass through a wall. True when it moved.
-pub(super) fn walk_for(scene: &mut nonos_scene::Renderer, dir: (f32, f32), dt: f32) -> bool {
-    let (mut left, mut moved) = (dt, false);
-    while left > 0.0 {
-        let step = left.min(0.1);
-        moved |= scene.walk(dir.0, dir.1, step);
-        left -= step;
-    }
-    moved
 }

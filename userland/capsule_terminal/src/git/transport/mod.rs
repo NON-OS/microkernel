@@ -16,13 +16,11 @@
 //! Carrying git's requests to a remote over HTTPS.
 
 pub mod ask;
-mod credential;
 mod https;
 mod https_transport;
 mod io;
 mod round_trip;
 mod stepped;
-pub mod with_credential;
 
 pub use https::Https;
 pub use stepped::Stepped;

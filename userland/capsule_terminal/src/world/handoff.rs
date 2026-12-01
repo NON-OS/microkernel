@@ -26,9 +26,15 @@ use super::book::Turn;
 use super::World;
 
 impl World {
-    /// A key going down while the almanac or the market is open.
+    /// A key going down while a page is open: the almanac, the market, the
+    /// door's list or the jobs board.
     pub(super) fn read_book(&mut self, code: u32) -> EventOutcome {
-        let turn = if self.shop.open { self.shop.key(code) } else { self.book.key(code) };
+        let turn = match (self.shop.open, self.rooms.open, self.work.board.open) {
+            (true, _, _) => self.shop.key(code),
+            (_, true, _) => self.rooms.key(code),
+            (_, _, true) => self.work.board.key(code),
+            _ => self.book.key(code),
+        };
         match turn {
             Turn::Took => {
                 self.guide.pass(super::guide::Step::Console);
@@ -50,8 +56,14 @@ impl World {
         self.book.know(names);
     }
 
+    /// The tab the jobs board's pick runs in, to bring in front first.
+    pub fn take_tab(&mut self) -> Option<usize> {
+        self.work.board.tab.take()
+    }
+
     /// The command picked in the almanac, to type at the prompt.
     pub fn take_typed(&mut self) -> Option<Vec<u8>> {
-        self.book.typed.take().or_else(|| self.shop.typed.take())
+        let book = self.book.typed.take().or_else(|| self.shop.typed.take());
+        book.or_else(|| self.work.board.typed.take())
     }
 }

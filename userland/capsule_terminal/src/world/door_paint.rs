@@ -30,7 +30,10 @@ impl World {
         let t = ((now_ms - d.start_ms) as f32 / DOOR_MS as f32).clamp(0.0, 1.0);
         let e = 1.0 - (1.0 - t) * (1.0 - t);
         let f = if d.entering { e } else { 1.0 - e };
-        let (cx, cy) = ((d.from.0 as u32 * adv) as f32, (d.from.1 as u32 * lh) as f32);
+        // The console's cell on the street as drawn now, so a first step out
+        // of a window that opened in the shell grows from it too.
+        let from = self.scene.as_ref().map_or((0, 0), |s| s.console_cell());
+        let (cx, cy) = ((from.0 as u32 * adv) as f32, (from.1 as u32 * lh) as f32);
         let lerp = |a: f32, b: f32| (a + (b - a) * f) as u32;
         let (x0, y0) = (lerp(cx, 0.0), lerp(cy, 0.0));
         let (x1, y1) =

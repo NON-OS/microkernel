@@ -21,7 +21,7 @@
 //! capability is appended here in the position it takes there. CI holds this
 //! table against the kernel's in `scripts/check_userland_caps.py`.
 
-pub(crate) const CAP_NAMES: [&[u8]; 45] = [
+pub(crate) const CAP_NAMES: [&[u8]; 48] = [
     b"CoreExec",
     b"IO",
     b"Network",
@@ -67,4 +67,7 @@ pub(crate) const CAP_NAMES: [&[u8]; 45] = [
     b"PolicyPush",
     b"PowerControl",
     b"ProcessSpawn",
+    b"Workbench",
+    b"RawNetInject",
+    b"RawNetCapture",
 ];

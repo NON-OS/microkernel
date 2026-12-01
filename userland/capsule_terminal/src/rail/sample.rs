@@ -40,7 +40,7 @@ pub fn poll(prev: &Sample) -> Sample {
     let header: ProcStatHeader =
         unsafe { core::ptr::read_unaligned(buf.as_ptr() as *const ProcStatHeader) };
     out.total_ticks = header.total_ticks;
-    out.mem_total_kb = header.mem_total_kb;
+    (out.mem_total_kb, out.mem_free_kb) = (header.mem_total_kb, header.mem_free_kb);
     out.load_avg = Metric::Known(header.load_avg_fixed);
     let dt = header.total_ticks.saturating_sub(prev.total_ticks);
     let count = (written as usize).min(MAX_PROCS);
@@ -63,6 +63,6 @@ pub fn poll(prev: &Sample) -> Sample {
     out.procs[..out.n]
         .sort_unstable_by(|a, b| b.cpu_pct.cmp(&a.cpu_pct).then(b.mem_kb.cmp(&a.mem_kb)));
     out.cpu_pct = out.live().iter().map(|p| p.cpu_pct).sum::<u32>().min(100);
-    out.mem = summarize(out.live(), out.mem_total_kb);
+    out.mem = summarize(out.live(), out.mem_total_kb, out.mem_free_kb);
     out
 }

@@ -24,10 +24,8 @@ use nonos_http::parse_response;
 use nonos_route_link::RouteStream;
 use nonos_tls::exchange;
 
-use super::credential;
 use super::https::Https;
 use super::io::SocketIo;
-use super::with_credential::Sent;
 
 /// What a remote can make the terminal allocate for one request.
 ///
@@ -39,35 +37,7 @@ use super::with_credential::Sent;
 /// send without end.
 const MAX_RESPONSE: usize = 64 * 1024 * 1024;
 
-/// Send `request`, with the transfer's credential once it has one, and
-/// hand back the body.
-///
-/// A 401 asks the keyring, once a transfer, for the credential covering
-/// this host and path, and sends the request again with it
-/// (with_credential.rs). The header is placed only in a request to the host
-/// the transfer is bound to, and sealed only once that host's certificate
-/// has verified (nonos_tls refuses to seal a request before). No redirect
-/// is followed: any status other than 200 ends the request, so a
-/// credential never goes to another host.
-pub(super) fn round_trip(https: &mut Https, request: Vec<u8>) -> Result<Vec<u8>, TransportError> {
-    let mut credential = core::mem::take(&mut https.credential);
-    let mut refused = None;
-    let (host, path) = (https.remote.host.clone(), https.remote.path.clone());
-    let result = credential.send(
-        &request,
-        &mut refused,
-        |bytes| once(https, bytes),
-        || credential::authorization(&host, &path),
-    );
-    https.credential = credential;
-    if refused.is_some() {
-        https.refused = refused;
-    }
-    result
-}
-
-/// Connect, handshake, send, read: the body of a 200, or the status of
-/// anything else.
+/// Connect, handshake, send, read, and hand back the body.
 ///
 /// The connection goes over the route the transport was made with, the
 /// network the person chose. It used to dial the host directly whatever
@@ -76,9 +46,9 @@ pub(super) fn round_trip(https: &mut Https, request: Vec<u8>) -> Result<Vec<u8>,
 /// network that will not carry the connection, is unreachable with its
 /// reason kept for the person; nothing tries another way.
 ///
-/// A status other than 200 is not a body, because git's own error pages
-/// are valid HTTP and would otherwise be parsed as a pack.
-fn once(https: &mut Https, request: &[u8]) -> Sent {
+/// A status other than 200 is an error rather than a body, because git's own
+/// error pages are valid HTTP and would otherwise be parsed as a pack.
+pub(super) fn round_trip(https: &mut Https, request: Vec<u8>) -> Result<Vec<u8>, TransportError> {
     let stream = match RouteStream::connect(https.route, &https.remote.host, 443) {
         Ok(stream) => stream,
         Err(why) => {
@@ -87,11 +57,11 @@ fn once(https: &mut Https, request: &[u8]) -> Sent {
         }
     };
     let mut io = SocketIo { stream, patience_ms: https.route.patience_ms() };
-    let raw = exchange(&mut io, &https.remote.host, request, https.now, MAX_RESPONSE)
+    let raw = exchange(&mut io, &https.remote.host, &request, https.now, MAX_RESPONSE)
         .map_err(|_| TransportError::Closed)?;
     let response = parse_response(&raw).map_err(|_| TransportError::Malformed)?;
     if response.status != 200 {
-        return Ok(Err(response.status));
+        return Err(TransportError::Status(response.status));
     }
-    Ok(Ok(response.body))
+    Ok(response.body)
 }

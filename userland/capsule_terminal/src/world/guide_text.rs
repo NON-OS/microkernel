@@ -25,12 +25,12 @@ impl Guide {
         match self.step {
             Step::Walk => Some((
                 "This is your machine, drawn from its own counters.",
-                "Walk with the arrow keys or W A S D.",
+                "Run along the street with the left and right arrows, or A and D.",
                 1,
             )),
             Step::Sign => Some((
                 "Each lit window is work the kernel is doing right now.",
-                "Walk to the signboard by the gate and press E to read it.",
+                "Run to the tall neon sign and press E to read it.",
                 2,
             )),
             Step::Console => Some((

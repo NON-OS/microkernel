@@ -14,8 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The window's front: the world (crate::world), which takes keys first
-//! while the shell's jobs keep running behind it, or the shell.
+//! The window's front: the world (crate::world), which takes keys first, or the shell.
 
 use nonos_app_skeleton::{EventOutcome, InputEvent, PaintBuffer};
 
@@ -57,10 +56,11 @@ impl Terminal {
         let repaint = self.on_tick_inner();
         self.line_only &= !repaint;
         if self.world.on {
+            let fed = self.world_feed();
             let moved = self.world.tick(nonos_libc::mk_uptime_ms());
             // The door into the console closed behind: draw the shell whole.
             self.whole_owed |= !self.world.on;
-            return moved;
+            return moved || fed;
         }
         repaint
     }

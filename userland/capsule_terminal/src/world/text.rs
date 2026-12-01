@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Text and boards drawn over the world by its panels: one glyph a cell at
-//! the shell's text size, clipped at a right edge, and an ink board with a
-//! cyan frame. The colours are the brand's.
+//! the shell's text size, clipped at a right edge, and an ink board framed
+//! as a game's panel is. The colours are the brand's.
 
 use nonos_app_skeleton::PaintBuffer;
 
@@ -32,20 +32,8 @@ pub struct Ink {
     pub band: u32,
 }
 
-impl Ink {
-    /// Draw the board at `(x, y, w, h)` and give its colours.
-    pub fn frame(fb: &mut PaintBuffer, (x, y, w, h): (u32, u32, u32, u32)) -> Ink {
-        let ink =
-            Ink { cyan: 0xff66_ffff, paper: 0xffe2_e8ef, dim: 0xff76_797e, band: 0xff13_2c30 };
-        fb.fill_rect(x, y, w, h, 0xff0a_0b0d);
-        for (bx, by, bw, bh) in
-            [(x, y, w, 2), (x, y + h - 2, w, 2), (x, y, 2, h), (x + w - 2, y, 2, h)]
-        {
-            fb.fill_rect(bx, by, bw, bh, ink.cyan);
-        }
-        ink
-    }
-}
+#[path = "text_frame.rs"]
+mod frame;
 
 /// `s` from `(x, y)`, one cell a byte, stopping before `right`.
 pub fn text(

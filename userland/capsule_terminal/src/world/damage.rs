@@ -14,12 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Painting only what changed. A frame in which the figure walks changes
-//! the cells around it and the reach of its lantern, not the whole window,
-//! so the world tells the window runner the box of cells that differ from
-//! what the buffer holds and paints that box alone. Anything drawn over
-//! the world (a panel, the walkthrough, the door) and a buffer the runner
-//! says is stale (`whole`) take the whole window again.
+//! What changed, for the compositor: the world tells the window runner the
+//! box of cells that differ from the last frame, so only that is composed
+//! again, but always paints the whole street into the buffer. A buffer that
+//! holds the whole picture every time cannot show a stale or empty part,
+//! whichever buffer the runner hands over and whether or not a frame it
+//! asked the box for was painted. Anything drawn over the world (a panel,
+//! the walkthrough, the door) and a stale buffer (`whole`) name no box.
 
 use nonos_scene::Cell;
 
@@ -34,8 +35,6 @@ pub struct Damage {
     pub whole: bool,
     /// A cell's size in pixels, as last painted.
     pub cell: (u32, u32),
-    /// The box the next paint was promised to draw alone.
-    pub promised: Option<(usize, usize, usize, usize)>,
 }
 
 impl Damage {
@@ -55,15 +54,14 @@ impl Damage {
 }
 
 impl World {
-    /// The rect the next paint will draw alone, in pixels, or None to draw
-    /// the whole window.
+    /// The rect of the window that changed since the last frame, in
+    /// pixels, or None when the whole of it may have.
     pub fn take_damage(&mut self) -> Option<Rect> {
+        let others = self.overlaid() || self.door.is_some() || self.guide.shown();
         let d = &mut self.dmg;
-        let overlays = self.panel.open || self.book.open || self.shop.open;
-        let others = overlays || self.door.is_some() || self.guide.shown();
         let cells = d.cells.take();
-        d.promised = cells.filter(|_| !(others || core::mem::take(&mut d.whole) || d.cell.0 == 0));
-        let (x0, y0, x1, y1) = d.promised?;
+        let (x0, y0, x1, y1) =
+            cells.filter(|_| !(others || core::mem::take(&mut d.whole) || d.cell.0 == 0))?;
         let (w, h) = d.cell;
         Some(Rect {
             x: x0 as u32 * w,

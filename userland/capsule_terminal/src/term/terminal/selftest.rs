@@ -28,6 +28,7 @@ mod probe;
 mod proc_lifecycle;
 mod vt_grid;
 mod vt_screen;
+mod world_test;
 
 pub use boot::main;
 use ext::run_ext;
@@ -40,6 +41,7 @@ pub fn vt_selftest() {
     vt_grid::run();
     vt_screen::run();
     block_test::run();
+    world_test::run();
 }
 
 fn run(state: &mut State) {

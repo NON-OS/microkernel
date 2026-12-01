@@ -26,16 +26,19 @@ pub(super) const DOOR_MS: i64 = 280;
 pub struct Door {
     pub(super) start_ms: i64,
     pub(super) entering: bool,
-    pub(super) from: (usize, usize),
 }
 
 impl World {
     /// Start stepping into the console (`entering`) or back out to it.
     pub(super) fn open_door(&mut self, entering: bool, now_ms: i64) {
-        let from = self.scene.as_ref().map_or((0, 0), |s| s.console_cell());
-        self.door = Some(Door { start_ms: now_ms, entering, from });
-        (self.on, self.held) = (true, 0);
+        self.door = Some(Door { start_ms: now_ms, entering });
+        self.on = true;
+        self.held.clear();
         self.cells.clear();
+        if entering {
+            self.close_pages();
+        }
+        super::work::note::door(entering);
     }
 
     /// Some(true) while the door moves; at its end the shell is in front
@@ -45,10 +48,21 @@ impl World {
         if now_ms - d.start_ms < DOOR_MS {
             return Some(true);
         }
+        super::work::note::door_done(d.entering);
         if d.entering {
             (self.on, self.cells) = (false, alloc::vec::Vec::new());
         }
         self.door = None;
         Some(true)
+    }
+
+    /// Step to the world (`world`) or into the shell, as Ctrl+` does. False
+    /// when that is already in front.
+    pub fn step_to(&mut self, world: bool) -> bool {
+        if world == self.on {
+            return false;
+        }
+        self.open_door(self.on, nonos_libc::mk_uptime_ms());
+        true
     }
 }

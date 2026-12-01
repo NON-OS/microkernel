@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The walkthrough's strip along the foot of the window: an ink band under
-//! a cyan rule, the step's number in cyan, its two lines in paper, and how
-//! to skip it, dim, at the right. It is drawn at the shell's text size.
+//! The walkthrough's strip along the window's foot: a teal-washed band, a
+//! dot a step (those reached lit), the step's two lines, and how to skip
+//! it, dim, at the right; at the shell's text size.
 
 use nonos_app_skeleton::PaintBuffer;
 
@@ -41,17 +41,30 @@ fn text(fb: &mut PaintBuffer, m: &Metrics, (x, y): (u32, u32), s: &str, argb: u3
 }
 
 impl Guide {
+    /// The height the strip takes at the window's foot, 0 when it is gone,
+    /// so a panel opened over the world stands clear of it.
+    pub fn foot(&self, fb: &PaintBuffer, font_scale: u32) -> u32 {
+        let lh = Metrics::new(fb, font_scale).lh;
+        self.line().map_or(0, |_| (lh * 3).min(fb.height))
+    }
+
     pub fn paint(&self, fb: &mut PaintBuffer, font_scale: u32) {
         let Some((first, second, n)) = self.line() else { return };
         let m = Metrics::new(fb, font_scale);
         let h = (m.lh * 3).min(fb.height);
         let y0 = fb.height - h;
-        fb.fill_rect(0, y0, fb.width, h, INK);
-        fb.fill_rect(0, y0, fb.width, 2, CYAN);
-        let left = m.adv * 2;
-        let num = [b'0' + n, b'/', b'3'];
-        text(fb, &m, (left, y0 + m.lh / 2), core::str::from_utf8(&num).unwrap_or(""), CYAN);
-        let body = left + m.adv * 5;
+        fb.gradient_v(0, y0, fb.width, h, 0xff0f_1a20, INK);
+        fb.fill_rect(0, y0, fb.width, 1, 0xff1f_4f57);
+        fb.fill_rect(0, y0, fb.width / 3, 1, CYAN);
+        let (left, r) = (m.adv * 2, (m.lh / 5).max(2));
+        for k in 0..3u32 {
+            let (cx, cy) = (left + r + k * (3 * r + 2), y0 + m.lh);
+            match k < n as u32 {
+                true => fb.circle(cx, cy, r, CYAN),
+                false => fb.ring(cx, cy, r, 1, DIM),
+            }
+        }
+        let body = left + 9 * r + 4 + m.adv * 2;
         text(fb, &m, (body, y0 + m.lh / 2), first, PAPER);
         text(fb, &m, (body, y0 + m.lh * 3 / 2), second, PAPER);
         let skip_x = fb.width.saturating_sub(m.adv * (SKIP.len() as u32 + 2));

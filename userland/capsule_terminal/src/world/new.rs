@@ -19,12 +19,14 @@ use alloc::vec::Vec;
 use nonos_scene::drive::Drive;
 use nonos_scene::{Inputs, Renderer};
 
-use super::{book, damage, guide, panel, shop, timing, World};
+use super::{book, damage, guide, panel, rooms, shop, taps, timing, work, World};
 
 impl World {
-    pub fn new(walked: bool) -> World {
+    /// A world whose walkthrough was `walked` before, in front unless the
+    /// window was last left in the shell (`shell`).
+    pub fn new(walked: bool, shell: bool) -> World {
         World {
-            on: true,
+            on: !shell,
             scene: None,
             drive: Drive::new(),
             inputs: Inputs::default(),
@@ -32,24 +34,28 @@ impl World {
             shaded_ms: 0,
             cells: Vec::new(),
             lit: 0,
-            held: 0,
+            held: taps::Held::default(),
             timing: timing::Timing::default(),
             door: None,
             panel: panel::Panel::default(),
             guide: guide::Guide::new(walked),
             book: book::Book::default(),
             shop: shop::Shop::default(),
+            rooms: rooms::Rooms::default(),
+            work: work::Work::default(),
             dmg: damage::Damage::default(),
         }
     }
 
-    /// Fit the scene to a grid of `cols` by `rows` cells. Casting the scene
-    /// costs a fraction of a second at a large size, so it happens only
-    /// when the grid changes.
+    /// Fit the scene to a grid of `cols` by `rows` cells, made again only
+    /// when the grid changes. Art that did not decode is logged, once.
     pub fn fit(&mut self, cols: usize, rows: usize) {
         let same = self.scene.as_ref().is_some_and(|s| s.cols == cols && s.rows == rows);
         if !same && cols > 0 && rows > 0 {
-            self.scene = Some(Renderer::new(cols, rows));
+            let scene = Renderer::new(cols, rows);
+            super::log::broken(scene.broken_art());
+            super::work::note::refit(cols, rows);
+            self.scene = Some(scene);
             self.cells.clear();
         }
     }

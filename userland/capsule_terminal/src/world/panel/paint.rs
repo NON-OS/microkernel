@@ -24,7 +24,6 @@ use super::Panel;
 use crate::paint::metrics::Metrics;
 use crate::paint::vt::cell::glyph;
 
-const INK: u32 = 0xff0a_0b0d;
 const CYAN: u32 = 0xff66_ffff;
 const PAPER: u32 = 0xffe2_e8ef;
 /// Paper at half strength, for the closing hint.
@@ -42,12 +41,9 @@ impl Panel {
         let (w, h) = ((wide + 2 * PAD.0) * m.adv, (self.lines.len() as u32 + 2 + 2 * PAD.1) * m.lh);
         let (w, h) = (w.min(fb.width), h.min(fb.height));
         let (x0, y0) = ((fb.width - w) / 2, (fb.height - h) / 4);
-        fb.fill_rect(x0, y0, w, h, INK);
-        for (x, y, rw, rh) in
-            [(x0, y0, w, 2), (x0, y0 + h - 2, w, 2), (x0, y0, 2, h), (x0 + w - 2, y0, 2, h)]
-        {
-            fb.fill_rect(x, y, rw, rh, CYAN);
-        }
+        // The board as every panel over the world has it, its rule under
+        // the title row.
+        crate::world::text::Ink::frame(fb, (x0, y0, w, h), (PAD.1 + 1) * m.lh + m.lh / 2);
         let hint = ["E or Esc to close"];
         let rows = self.lines.iter().map(|l| l.as_str()).chain([""]).chain(hint);
         for (row, line) in rows.enumerate() {

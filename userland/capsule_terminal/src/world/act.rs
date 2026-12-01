@@ -14,17 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! E, where the figure stands: at the console it steps into the shell, at
-//! the signboard it opens the panel, at the lectern the almanac, at the
-//! stall the market. An open panel is closed by E or Esc,
-//! and by walking, which works with it open. Esc with nothing open skips
-//! the first-start walkthrough.
+//! E, or up (W), where the figure stands, as a door is gone into in a
+//! side-scroller: the console steps into the shell, the
+//! signboard opens the panel (closed by E, Esc or walking off), the banner's
+//! box the almanac, the stall the market, the hotel door the machine's apps,
+//! the board this tab's jobs.
+//! Esc with nothing open skips the first-start walkthrough.
 
-use nonos_app_skeleton::KEY_ESC;
+use nonos_app_skeleton::{KEY_ESC, KEY_UP};
 use nonos_scene::Spot;
 
 use super::guide::Step;
 use super::World;
+
+#[path = "click.rs"]
+mod click;
+#[path = "use_spot.rs"]
+mod use_spot;
 
 impl World {
     /// Act on a key going down. True when it did something to repaint.
@@ -37,32 +43,17 @@ impl World {
         if code == KEY_ESC {
             return self.guide.pass(Step::Done);
         }
-        if !e {
+        // Up goes in only at a place: anywhere else the street has no up.
+        let up = code == KEY_UP || matches!(char::from_u32(code), Some('w' | 'W'));
+        if !(e || up) {
             return false;
         }
-        match self.scene.as_ref().and_then(|s| s.spot()) {
-            Some(Spot::Console) => {
-                self.guide.pass(Step::Console);
-                self.open_door(true, nonos_libc::mk_uptime_ms());
-            }
-            Some(Spot::Book) => {
-                self.held = 0;
-                self.book.open();
-            }
-            Some(Spot::Stall) => {
-                self.held = 0;
-                self.shop.open();
-            }
-            Some(Spot::Sign) => {
-                self.guide.pass(Step::Sign);
-                self.panel.open = true;
-            }
-            // Placed on the street (spot.rs) ahead of their own panel; E
-            // here does nothing yet rather than claim a feature that is
-            // not built.
-            Some(Spot::Board) | Some(Spot::Door) | None => return false,
+        let spot = self.scene.as_ref().and_then(|s| s.spot());
+        if spot.is_none() && up {
+            return false;
         }
-        true
+        super::log::pressed(spot);
+        spot.is_some_and(|s| self.use_spot(s))
     }
 
     /// True once, when the first-start walkthrough has been finished or

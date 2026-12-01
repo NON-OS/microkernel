@@ -68,5 +68,7 @@ pub struct Reading {
     pub ticks: u64,
     /// Memory in all and free, in KiB.
     pub mem_kb: (u64, u64),
+    /// The 1, 5 and 15 minute load averages, Q11 fixed point (2048 is 1.00).
+    pub load: [u64; 3],
     pub capsules: Vec<Capsule>,
 }

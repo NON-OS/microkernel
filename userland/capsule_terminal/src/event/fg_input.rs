@@ -18,7 +18,7 @@
 
 use nonos_vt::{MouseMode, Term};
 
-use crate::jobs::{JobWork, EOT};
+use crate::jobs::JobWork;
 use crate::term::state::State;
 
 /// Raw when it drew a full screen, asked for xterm's raw-only modes, or its
@@ -41,12 +41,12 @@ pub fn send(state: &mut State, bytes: &[u8]) -> bool {
     }
 }
 
-/// Ctrl+D on an empty line: end the foreground program's input, when it is
-/// one that hears a lone 0x04 as the end. False when it is not.
+/// Ctrl+D on an empty line: end the foreground program's input, after what
+/// it has not read yet (jobs/stdin_end.rs). False when there is none to end.
 pub(super) fn end_input(state: &mut State) -> bool {
     let Some(id) = state.jobs.foreground() else { return false };
     match state.jobs.get_mut(id).map(|j| &mut j.work) {
-        Some(JobWork::ExternalStage { stdin, .. }) if stdin.hears_eot => stdin.push(&[EOT]),
+        Some(JobWork::ExternalStage { stdin, .. }) => stdin.end(),
         _ => false,
     }
 }

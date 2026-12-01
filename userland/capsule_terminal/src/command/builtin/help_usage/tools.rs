@@ -1,0 +1,36 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! Usage of the programs run as tools: the Linux personality, and the
+//! crates.io programs built for this system (`tool::TOOLS`).
+
+pub(crate) const TOOLS: &[(&[u8], &[u8], &[u8])] = &[
+    (
+        b"linux",
+        b"linux <program> [args...]",
+        b"run a Linux program: BusyBox's built in (sh, ls, dd, sleep...), or one in the store",
+    ),
+    (b"grex", b"grex <string>...", b"a regular expression that matches every string given"),
+    (b"tokei", b"tokei [path...]", b"lines of code, comments and blanks, by language"),
+    (b"pastel", b"pastel <command> [colour...]", b"colours: show, convert, mix and pick them"),
+    (b"jsonxf", b"jsonxf [-m]", b"JSON from stdin pretty-printed, or minified with -m"),
+    (b"csview", b"csview [file]", b"a CSV file drawn as a table"),
+    (b"huniq", b"huniq", b"the lines of stdin, each once, in the order first seen"),
+    (
+        b"dotenv-linter",
+        b"dotenv-linter [path...]",
+        b"mistakes in .env files: duplicate, unordered or malformed keys",
+    ),
+];

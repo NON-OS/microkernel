@@ -19,9 +19,9 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
+use crate::jobs::JobState;
 use crate::paint::line_text::text;
 use crate::paint::metrics::Metrics;
-use crate::jobs::JobState;
 use crate::term::prompt_bits::{fit, jobs_label};
 use crate::term::state::State;
 use crate::term::theme::types::Theme;

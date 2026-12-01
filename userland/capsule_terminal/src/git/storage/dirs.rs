@@ -53,11 +53,14 @@ pub(super) fn read_dir(s: &VfsStorage, path: &str) -> Result<Vec<String>, Storag
     Ok(paths.iter().filter_map(|p| p.rsplit('/').next().map(String::from)).collect())
 }
 
-/// Only an empty directory: `recursive` is for the trait's own semantics
-/// (an empty directory, refused when it holds anything), not git's rmdir.
+/// An empty directory removed. Stat first, so a missing path reads as
+/// `NotFound` and a file is refused before the VFS is asked; the VFS
+/// refuses a directory with anything in it (not recursive).
 pub(super) fn remove_dir(s: &VfsStorage, path: &str) -> Result<(), StorageError> {
     let full = s.full(path);
-    vfs::rmdir(s.owner, full.as_bytes(), false).map_err(|e| {
-        if e == "not found" { StorageError::NotFound } else { StorageError::Io }
-    })
+    match vfs::stat_full(s.owner, full.as_bytes()) {
+        Err(_) => Err(StorageError::NotFound),
+        Ok((_, false, _, _)) => Err(StorageError::Io),
+        Ok(_) => vfs::rmdir(s.owner, full.as_bytes(), false).map_err(|_| StorageError::Io),
+    }
 }

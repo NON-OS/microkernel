@@ -24,3 +24,4 @@ mod settings;
 mod system;
 pub(crate) mod table;
 mod text;
+mod tools;

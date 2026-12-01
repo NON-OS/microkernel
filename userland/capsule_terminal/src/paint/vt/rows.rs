@@ -72,5 +72,5 @@ impl Rows {
 fn last(vt: &Term) -> u64 {
     let cur = vt.cursor_pos();
     let written = vt.line_at(cur.line).is_some_and(|l| l.content_len() > 0);
-    if cur.col > 0 || written { cur.line } else { cur.line.saturating_sub(1) }
+    cur.line.saturating_sub((cur.col == 0 && !written) as u64)
 }

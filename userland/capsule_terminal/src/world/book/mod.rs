@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The almanac on the lectern: every command the shell has, a chapter to
+//! The almanac on the scrolling banner's box: every command the shell has, a chapter to
 //! a group, in the same words `help` prints. Commands already run in this
 //! tab are marked as known, so what is left to find shows. Enter on one
 //! steps into the console with its name typed at the prompt.
@@ -30,8 +30,8 @@ use alloc::vec::Vec;
 use crate::command::builtin::help_usage::table::USAGE;
 
 /// The chapters' titles, in the order of the shell's own groups.
-const CHAPTERS: [&str; 8] =
-    ["Files", "Text", "Jobs", "System", "Settings", "Network", "Crypto", "Apps"];
+const CHAPTERS: [&str; 9] =
+    ["Files", "Text", "Jobs", "System", "Settings", "Network", "Crypto", "Apps", "Tools"];
 
 #[derive(Default)]
 pub struct Book {

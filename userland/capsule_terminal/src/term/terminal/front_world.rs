@@ -16,7 +16,9 @@
 
 //! The terminal's side of the world's hand-offs (world::handoff): the
 //! commands this tab has run, from its history, for the almanac to mark,
-//! and the command the almanac picked, typed at this tab's prompt.
+//! the command the almanac picked, typed at this tab's prompt, after the
+//! tab the jobs board's pick runs in is brought in front (its jobs are fed
+//! in `front_jobs`).
 
 use alloc::vec::Vec;
 
@@ -35,6 +37,9 @@ impl Terminal {
                 }
             }
             self.world.know(names);
+        }
+        if let Some(tab) = self.world.take_tab().filter(|&t| t < self.tabs.len()) {
+            self.active = tab;
         }
         if let Some(line) = self.world.take_typed() {
             self.cur().line.replace(&line);
