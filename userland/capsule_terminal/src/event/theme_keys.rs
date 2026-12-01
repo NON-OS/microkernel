@@ -20,7 +20,7 @@
 use nonos_app_skeleton::{EventOutcome, KEY_DOWN, KEY_ENTER, KEY_ESC, KEY_UP};
 
 use crate::term::state::State;
-use crate::term::theme::profiles::COUNT;
+use crate::term::theme::choice::COUNT;
 use crate::term::theme_pick::{Key, Then};
 
 pub fn key(state: &mut State, code: u32) -> EventOutcome {

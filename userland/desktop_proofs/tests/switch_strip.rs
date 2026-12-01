@@ -19,6 +19,7 @@
 //! the row (capsule_desktop_shell render/switch/geometry.rs).
 
 use desktop_proofs::switch_geometry::{cell, first, fits, panel};
+use nonos_toolkit::theme::derive::opaque;
 
 #[test]
 fn switch_strip_holds_what_the_width_allows() {
@@ -45,29 +46,29 @@ fn switch_strip_is_centred_and_on_screen() {
     for (w, h) in [(1920, 1080), (1280, 800), (800, 600)] {
         let shown = fits(w, 40);
         let p = panel(w, h, shown);
-        assert!(p.x + p.width <= w && p.y + p.height <= h, "{w}x{h}");
-        assert!((p.x * 2 + p.width).abs_diff(w) <= 1, "{w}x{h} centred");
+        assert!(p.x + p.w <= w && p.y + p.h <= h, "{w}x{h}");
+        assert!((p.x * 2 + p.w).abs_diff(w) <= 1, "{w}x{h} centred");
         assert!(p.y >= 48 && p.y < h / 2, "{w}x{h} above the middle, under the bar");
         let mut right = p.x;
         for i in 0..shown {
             let c = cell(p, i);
             assert!(c.x >= right && c.y >= p.y, "{w}x{h} cell {i} after the last");
-            assert!(c.x + c.width <= p.x + p.width && c.y + c.height <= p.y + p.height);
-            right = c.x + c.width;
+            assert!(c.x + c.w <= p.x + p.w && c.y + c.h <= p.y + p.h);
+            right = c.x + c.w;
         }
     }
 }
 
-const PALETTE: &str = include_str!("../../capsule_desktop_shell/src/render/palette.rs");
 const PAINT: &str = include_str!("../../capsule_desktop_shell/src/render/switch/paint.rs");
 
 /// The strip is drawn over windows, so nothing of theirs may read through
 /// its tiles: booted with the 90% panel, a window's text showed between them.
 #[test]
 fn switch_strip_panel_is_opaque() {
-    let line = PALETTE.lines().find(|l| l.contains("const PANEL_SOLID")).expect("PANEL_SOLID");
-    let hex: String = line.split("0x").nth(1).expect("hex").chars().take(9).collect();
-    let argb = u32::from_str_radix(&hex.replace('_', ""), 16).expect("argb");
-    assert_eq!(argb >> 24, 0xFF, "{line}");
-    assert!(PAINT.contains("palette::PANEL_SOLID"), "the strip draws on it");
+    let call = PAINT.lines().find(|l| l.contains("shadow_panel(ctx, p,")).expect("the strip's panel");
+    assert!(call.contains("opaque(k.panel)"), "the strip draws on an opaque panel: {call}");
+    for panel in [0x0000_0000, 0xE61C_1C22, 0x80FF_FFFF, 0xFF20_2024] {
+        assert_eq!(opaque(panel) >> 24, 0xFF, "{panel:#010x}");
+        assert_eq!(opaque(panel) & 0x00FF_FFFF, panel & 0x00FF_FFFF, "{panel:#010x} keeps its colour");
+    }
 }

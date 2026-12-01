@@ -15,9 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::paint::paint_toasts;
-use super::place::{panel_rect, toast_rect};
+use super::place::{laid, toast_rect};
 use super::press::claim_presses;
 use crate::compositor_client::push_damage_commit;
+use crate::render::toast_view::bounds;
 use crate::render::Changed;
 use crate::state::Context;
 
@@ -46,21 +47,21 @@ pub fn sync_toast_layer(ctx: &mut Context) {
         let owed = crate::state::taskbar::dock_owed(&ctx.taskbar) || ctx.lock.screen.covers();
         let changed = match owed {
             true => Changed::Whole,
-            false => Changed::Part(r.x, r.y, r.width, r.height),
+            false => Changed::Part(r.x, r.y, r.w, r.h),
         };
         crate::render::paint_chrome_in(ctx, changed);
     }
     ctx.toast_view.toast_layer_live = live;
-    let panel = live.then(|| panel_rect(ctx, r));
+    let panel = bounds(&laid(ctx).1);
     claim_presses(ctx, panel);
     let rid = ctx.issue_request_id();
-    let _ = push_damage_commit(ctx.ports.compositor_port, rid, r.x, r.y, r.width, r.height);
+    let _ = push_damage_commit(ctx.ports.compositor_port, rid, r.x, r.y, r.w, r.h);
 }
 
 /// The toasts, last in the chrome's frame so they sit over everything in it.
 pub fn paint_in_chrome(ctx: &mut Context) {
     ctx.toast_view.toasts_drawn = ctx.toasts.generation();
     if !ctx.toasts.is_empty() {
-        paint_toasts(ctx, toast_rect(ctx.width, ctx.height));
+        paint_toasts(ctx);
     }
 }

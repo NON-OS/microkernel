@@ -47,6 +47,7 @@ pub mod runner;
 mod store_changed;
 mod store_health;
 mod terminal_reach;
+mod tile_hover;
 pub mod toast_clock;
 mod trusted_band;
 pub mod wallpaper_policy;

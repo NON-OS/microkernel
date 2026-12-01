@@ -14,18 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The toasts' panel: a column of recent notices above the dock, drawn last
-//! in the chrome's frame so it sits over everything in it, and a window of
-//! the shell's while it is up, so a press on it dismisses it rather than
+//! The toasts' panel: a stack of the shared `Toast` above the dock, drawn
+//! last in the chrome's frame so it sits over everything in it, and a window
+//! of the shell's while it is up, so a press on it dismisses it rather than
 //! reaching the window drawn under it.
 
 mod claim;
 mod layer;
-mod metrics;
 mod paint;
 pub mod place;
 mod press;
-mod rows;
 
 pub use layer::{paint_in_chrome, sync_toast_layer};
 pub use press::toast_hit;

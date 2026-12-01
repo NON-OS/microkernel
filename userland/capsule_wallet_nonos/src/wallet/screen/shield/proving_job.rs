@@ -18,10 +18,10 @@
 
 use alloc::format;
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 use shield_wire::*;
 
 use crate::wallet::etna::parts::fact::fact;
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::{CYAN, GAP, LINE_2, TEXT_3};
 use crate::wallet::etna::wrap::wrapped;
 use crate::wallet::etna::Role;

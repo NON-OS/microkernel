@@ -21,12 +21,12 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use super::amounts::{eth, nox, usdc};
 use super::hits::{self, Press};
 use super::status_words::unread_balances;
 use crate::wallet::etna::parts::tile::{row_height, tile, tile_row};
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::GAP;
 use crate::wallet::state::State;
 

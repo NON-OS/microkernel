@@ -19,30 +19,26 @@
 //! shell, which dismisses it.
 
 use super::claim::{after_close, after_open};
-use super::place::{panel_width, toast_rect};
+use super::place::laid;
 use crate::render::layout::Rect;
+use crate::render::toast_view::hit;
 use crate::state::{Context, TOAST_WINDOW_ID};
 use crate::wm_client;
 
 /// Whether a press at (`x`, `y`) lands on the toasts' panel.
 pub fn toast_hit(ctx: &Context, x: u32, y: u32) -> bool {
-    if ctx.toasts.is_empty() {
-        return false;
-    }
-    let r = toast_rect(ctx.width, ctx.height);
-    let w = panel_width(ctx, r.width);
-    let px = r.x + (r.width - w);
-    x >= px && x < px + w && y >= r.y && y < r.y + r.height
+    let (x, y) = (i32::try_from(x).unwrap_or(i32::MAX), i32::try_from(y).unwrap_or(i32::MAX));
+    hit(&laid(ctx).1, x, y)
 }
 
 /// The panel is drawn in the chrome band, over every window; it is a window
 /// of the shell's while it is up, so a press on it reaches the shell (which
 /// dismisses it) instead of the window drawn under it. Reopened on every
-/// change of its rect, since its width follows the widest toast. The window
+/// change of its rect, since it is the bounds of the toasts' stack. The window
 /// is counted closed or open only as the window manager answered (claim.rs),
 /// so a call that failed is made again on the next sync.
 pub(super) fn claim_presses(ctx: &mut Context, panel: Option<Rect>) {
-    let want = panel.map(|p| (p.x, p.y, p.width, p.height));
+    let want = panel.map(|p| (p.x, p.y, p.w, p.h));
     if want == ctx.toast_view.toast_window {
         return;
     }

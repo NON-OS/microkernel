@@ -18,3 +18,4 @@ path = "src/lib.rs"
 [dependencies]
 # The kernel double, whose inbox the window manager's notices are put in.
 nonos_libc = { package = "capsule_wayland_proofs_libc_shim", path = "../libc_shim" }
+nonos_toolkit = { path = "../../toolkit", default-features = false }

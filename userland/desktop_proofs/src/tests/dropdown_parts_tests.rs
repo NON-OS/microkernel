@@ -20,13 +20,15 @@
 
 use crate::render::layout::{menubar_rect, Rect};
 use crate::taskbar::{dropdown_parts, part_frame, Area};
+use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::{Item, Menu};
 
 const SCREEN: (u32, u32) = (1920, 1080);
 const FILE: Area = (195, 55, 242, 133);
 const VIEW: Area = (241, 55, 220, 168);
 
 fn area(r: Rect) -> Area {
-    (r.x, r.y, r.width, r.height)
+    (r.x, r.y, r.w, r.h)
 }
 
 fn pixels(a: &[Area]) -> u64 {
@@ -74,25 +76,36 @@ fn the_reach_holds_the_drop_downs_shadow_as_the_right_click_menus_does() {
         include_str!("../../../capsule_desktop_shell/src/render/menubar_menu/frame.rs");
     const DESK: &str =
         include_str!("../../../capsule_desktop_shell/src/render/desktop_menu/frame.rs");
-    let spread = "let spread = shadow_spread().saturating_add(1);";
-    let shadow = "with_shadow((f.x, f.y, f.width, f.height), spread, ctx.width, ctx.height);";
     for src in [BAR, DESK] {
-        let reach = body(src, "pub fn reach(");
-        assert!(reach.contains("let f = frame(ctx)?;") && reach.contains(spread), "{reach}");
-        assert!(reach.contains(shadow));
+        assert!(body(src, "pub fn reach(").contains("    frame(ctx)"), "the reach is the frame");
     }
     const PAINT: &str =
         include_str!("../../../capsule_desktop_shell/src/render/menubar_menu/paint.rs");
-    let paint = body(PAINT, "pub fn paint(");
-    assert!(paint.contains("shadow_panel(ctx, r, palette::R_CARD, palette::PANEL, palette::LINE);"));
-    assert!(paint.contains("let r = Rect { x: ox, y: oy, width: w, height: panel_h(ctx, index) };"));
-    let frame = body(BAR, "pub fn frame(");
-    assert!(frame
-        .contains("Some(Rect { x, y, width: panel_w(ctx, index), height: panel_h(ctx, index) })"));
-    assert!(
-        frame.contains("let (x, y) = origin(ctx, index);")
-            && paint.contains("let (ox, oy) = origin(ctx, index);")
-    );
+    const DESK_PAINT: &str =
+        include_str!("../../../capsule_desktop_shell/src/render/desktop_menu/paint.rs");
+    assert!(body(BAR, "pub fn frame(").contains("Some(at(ctx, index, &items(ctx, index, false)))"));
+    assert!(body(PAINT, "pub fn paint(").contains("Menu::new(&rows), at(ctx, index, &rows),"));
+    assert!(body(DESK, "pub fn frame(").contains("placed(ctx).map(|(_, at)| at)"));
+    assert!(body(DESK_PAINT, "pub fn paint(").contains("if let Some((menu, at)) = placed(ctx) {"));
+    let rows = [Item::new("About"), Item::new("Settings"), Item::new("Lock"), Item::new("Off")];
+    let menu = Menu::new(&rows);
+    let (w, h) = (640u32, 480u32);
+    let at = menu.place(Rect { x: 200, y: 0, w: 80, h: 30 }, Rect { x: 0, y: 0, w, h });
+    let mut px = vec![0u32; (w * h) as usize];
+    let mut fb = PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h };
+    menu.hovered(Some(1)).draw(&mut fb, at);
+    let inside = |x: u32, y: u32| x >= at.x && x < at.x + at.w && y >= at.y && y < at.y + at.h;
+    let mut drawn = 0;
+    for (i, &p) in px.iter().enumerate() {
+        let (x, y) = (i as u32 % w, i as u32 / w);
+        if p != 0 {
+            drawn += 1;
+            assert!(inside(x, y), "({x}, {y}) drawn outside {at:?}");
+        }
+    }
+    assert!(drawn > 0, "the menu drew");
+    let bottom = (at.y + at.h - 1) * w;
+    assert!(px[(bottom + at.x + at.w / 2) as usize] != 0, "the shadow reaches the rect's foot");
 }
 
 #[test]

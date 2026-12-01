@@ -16,10 +16,10 @@
 //
 // Host-side harness for the window band/rail solver.
 //
-// `src/layout/types.rs` re-exports `Rect` from `nonos_toolkit`, which this
-// crate does not link, so `types` is mirrored here as plain data. The
+// `types` is mirrored here as plain data, so a case builds its own chrome. The
 // arithmetic under test lives entirely in the real `compute.rs` and
-// `limits.rs`, which are pulled in by path.
+// `limits.rs`, which are pulled in by path; `compute.rs` sizes its limits by
+// the toolkit's scale, left at one to one here.
 
 #[path = "layout_host/bands.rs"]
 mod bands;

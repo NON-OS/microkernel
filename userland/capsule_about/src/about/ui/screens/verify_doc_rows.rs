@@ -30,17 +30,18 @@ use crate::about::data::doc_parse::Doc;
 use crate::about::data::verify::Verdict;
 use crate::about::log_words::log_words;
 
-use super::super::kv::ROW_H;
-use super::super::metrics::CARD_PAD;
+use super::super::kv::row_h;
+use super::super::metrics::metrics;
 use super::verify_dma_evidence::dma_evidence;
 use super::verify_row::row;
 
 pub(super) fn rows(fb: &mut PaintBuffer, rows_y: i32, inner: u32, doc: &Doc) {
+    let (m, rh) = (metrics(), row_h());
     let mut log = [0u8; 40];
     let log_n = log_words(doc.log_len, &mut log);
     row(
         fb,
-        CARD_PAD,
+        m.card_pad,
         rows_y,
         inner,
         Verdict::from_bool(doc.challenge_echoed),
@@ -49,8 +50,8 @@ pub(super) fn rows(fb: &mut PaintBuffer, rows_y: i32, inner: u32, doc: &Doc) {
     );
     row(
         fb,
-        CARD_PAD,
-        rows_y + ROW_H as i32,
+        m.card_pad,
+        rows_y + rh as i32,
         inner,
         Verdict::from_bool(doc.registry_complete),
         b"machine recorded everything it runs",
@@ -60,8 +61,8 @@ pub(super) fn rows(fb: &mut PaintBuffer, rows_y: i32, inner: u32, doc: &Doc) {
     let n = dma_evidence(&mut ev, doc);
     row(
         fb,
-        CARD_PAD,
-        rows_y + (ROW_H * 2) as i32,
+        m.card_pad,
+        rows_y + (rh * 2) as i32,
         inner,
         Verdict::from_bool(doc.dma_held()),
         words(doc.dma_held()),

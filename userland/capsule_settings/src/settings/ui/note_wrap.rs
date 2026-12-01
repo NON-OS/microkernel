@@ -19,18 +19,20 @@
 
 use nonos_toolkit::font::ttf::{line_height, measure};
 
-use super::metrics::{CARD_HEAD_NOTE_H, CARD_PAD_X, NOTE_PX, PANE_PAD_X, SIDEBAR_W};
+use super::metrics::metrics;
 
 /// The width a note line may take in a window `win_w` wide.
 pub fn note_w(win_w: u32) -> u32 {
-    win_w.saturating_sub(SIDEBAR_W + PANE_PAD_X * 2 + CARD_PAD_X * 2)
+    let m = metrics();
+    win_w.saturating_sub(m.sidebar_w + m.pane_pad_x * 2 + m.card_pad_x * 2)
 }
 
 /// Calls `f` with each line of `note`, as many words as fit `max_w`, and
 /// says how many lines there were. A word wider than `max_w` takes a line
 /// of its own.
 pub fn lines<'a>(note: &'a str, max_w: u32, mut f: impl FnMut(&'a str)) -> u32 {
-    let fits = |s: &str| measure(s, NOTE_PX, false).max(0) as u32 <= max_w;
+    let px = metrics().note_px;
+    let fits = |s: &str| measure(s, px, false).max(0) as u32 <= max_w;
     let mut rest = note.trim();
     let mut n = 0;
     while !rest.is_empty() {
@@ -49,6 +51,6 @@ pub fn lines<'a>(note: &'a str, max_w: u32, mut f: impl FnMut(&'a str)) -> u32 {
 
 /// The height of a card head whose note is `note`, in a window `win_w` wide.
 pub fn head_h(note: &str, win_w: u32) -> u32 {
-    let n = lines(note, note_w(win_w), |_| {});
-    CARD_HEAD_NOTE_H + n.saturating_sub(1) * line_height(NOTE_PX).max(0) as u32
+    let (m, n) = (metrics(), lines(note, note_w(win_w), |_| {}));
+    m.card_head_note_h + n.saturating_sub(1) * line_height(m.note_px).max(0) as u32
 }

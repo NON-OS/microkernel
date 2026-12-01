@@ -32,31 +32,43 @@ mod dialog_kit;
 mod dialog_text;
 #[cfg(feature = "desktop-dock")]
 mod dock_marks;
+#[cfg(feature = "desktop-dock")]
+mod dock_view;
 pub mod fill;
 mod icons;
 mod input_menu;
 pub mod launchpad;
+mod layer;
 pub mod layout;
 pub mod live_prompt;
 pub mod lock;
 pub mod measure_aa;
+mod menu_view;
 pub mod menubar_menu;
 mod off_tile;
+#[cfg(feature = "desktop-dock")]
+mod page_tabs;
 pub mod palette;
 pub mod panel;
 pub mod pkg_consent;
 mod power_off;
+mod prompt_buttons;
+mod prompt_view;
+pub mod prompts;
+#[cfg(feature = "desktop-dock")]
 pub mod shadow_reach;
 pub mod surface;
 mod switch;
 pub mod text_aa;
+mod toast_view;
 pub mod toasts;
 pub mod topbar;
 pub mod ui_font;
 mod whole_frame;
+mod whole_prompt;
 
 #[cfg(feature = "desktop-dock")]
-pub use bottom_taskbar::paint_bottom_taskbar;
+pub use bottom_taskbar::{dock_lit, dock_tile_hit, paint_bottom_taskbar};
 pub use chrome::{paint_chrome, paint_chrome_in, Changed};
 pub use icons::draw_app_icon;
 #[cfg(feature = "desktop-dock")]

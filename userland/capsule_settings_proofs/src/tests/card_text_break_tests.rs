@@ -20,7 +20,7 @@ use nonos_toolkit::font::ttf::measure;
 
 use crate::card_text::field_note_system;
 use crate::card_text::manifest::WIDTH;
-use crate::card_text::metrics::{CARD_TITLE_PX, NOTE_PX};
+use crate::card_text::metrics::metrics;
 use crate::card_text::note_wrap::{lines, note_w};
 use crate::field_note_user;
 use crate::settings::schema::{blocks_for, ALL_FIELDS};
@@ -37,7 +37,7 @@ fn a_note_that_fits_keeps_one_line() {
     let mut wrapped = 0;
     for note in notes() {
         let n = lines(note, note_w(WIDTH), |_| {});
-        assert_eq!(n == 1, width(note, NOTE_PX) <= note_w(WIDTH), "{note}");
+        assert_eq!(n == 1, width(note, metrics().note_px) <= note_w(WIDTH), "{note}");
         wrapped += (n > 1) as u32;
     }
     assert!(wrapped > 0, "the Network page's note is wider than the card");
@@ -46,19 +46,19 @@ fn a_note_that_fits_keeps_one_line() {
 #[test]
 fn a_word_wider_than_the_card_takes_its_own_line() {
     let mut seen = Vec::new();
-    assert_eq!(lines("a Unbreakable b", width("Unbreakable", NOTE_PX) - 1, |l| seen.push(l)), 3);
+    assert_eq!(lines("a Unbreakable b", width("Unbreakable", metrics().note_px) - 1, |l| seen.push(l)), 3);
     assert_eq!(seen, ["a", "Unbreakable", "b"]);
 }
 
 #[test]
 fn every_title_and_row_note_fits_its_card() {
     for b in SECTIONS.iter().flat_map(|&s| blocks_for(s)) {
-        assert!(width(b.title, CARD_TITLE_PX) <= note_w(WIDTH), "{}", b.title);
+        assert!(width(b.title, metrics().body_px) <= note_w(WIDTH), "{}", b.title);
     }
     for &f in ALL_FIELDS {
         let user = field_note_user::note(f).into_iter();
         for n in user.chain(field_note_system::note(f)) {
-            assert!(width(n, NOTE_PX) <= note_w(WIDTH), "{n}");
+            assert!(width(n, metrics().note_px) <= note_w(WIDTH), "{n}");
         }
     }
 }

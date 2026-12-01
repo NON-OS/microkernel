@@ -31,7 +31,7 @@ fn out_of_range_values_are_clamped() {
         ..Prefs::default()
     });
     let got = decode(&b);
-    assert!(got.theme < 4, "theme {} out of range", got.theme);
+    assert!(got.theme < 5, "theme {} out of range", got.theme);
     assert!(
         got.font_scale >= 1 && got.font_scale <= 6,
         "font_scale {} out of range",

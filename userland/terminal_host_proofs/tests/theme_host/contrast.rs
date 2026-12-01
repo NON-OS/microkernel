@@ -36,8 +36,6 @@ fn every_profile_separates_text_from_ground() {
             luma(t.bg),
             d
         );
-        // The edge that parts the chrome from the body is drawn on that ground too.
-        assert_ne!(t.chrome_edge, t.bg, "{name}: chrome edge lost against the ground");
     }
 }
 

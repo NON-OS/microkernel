@@ -14,10 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The toolkit's `design` module as far as the components name it: colour.
+//! The toolkit's `design` tokens the NØNOS schemes and the token proofs name.
 
-#[path = "../../toolkit/src/design/color.rs"]
-pub mod color;
 #[path = "../../toolkit/src/animation/easing.rs"]
 pub mod easing;
 #[path = "../../toolkit/src/design/motion.rs"]
@@ -28,5 +26,5 @@ pub mod roles;
 mod roles_set;
 #[path = "../../toolkit/src/design/spacing.rs"]
 pub mod spacing;
-#[path = "../../toolkit/src/design/typography.rs"]
-pub mod typography;
+#[path = "../../toolkit/src/design/text_role.rs"]
+pub mod text_role;

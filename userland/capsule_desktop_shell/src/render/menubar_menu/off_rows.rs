@@ -22,7 +22,6 @@
 
 use super::action::MenuAction;
 use crate::apps_off::is_off;
-use crate::render::palette;
 
 fn service(action: MenuAction) -> Option<&'static [u8]> {
     match action {
@@ -32,10 +31,7 @@ fn service(action: MenuAction) -> Option<&'static [u8]> {
     }
 }
 
-/* The colour a row's label is drawn in. */
-pub(super) fn row_fg(action: MenuAction) -> u32 {
-    match service(action) {
-        Some(s) if is_off(s) => palette::TEXT_MUTED,
-        _ => palette::TEXT,
-    }
+/* Whether a row opens an app that is off. */
+pub(super) fn off(action: MenuAction) -> bool {
+    service(action).is_some_and(is_off)
 }

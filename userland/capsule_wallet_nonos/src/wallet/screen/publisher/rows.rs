@@ -22,12 +22,12 @@ use alloc::vec::Vec;
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_marketplace_abi::MarketplaceEntry;
+use nonos_toolkit::widgets::Rect;
 
 use crate::wallet::arm::gate::greyed;
 use crate::wallet::chain;
 use crate::wallet::etna::parts::fact::fact;
 use crate::wallet::etna::parts::quiet::quiet_group;
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::GAP;
 use crate::wallet::publish::{why, Kec};
 use crate::wallet::publisher::{attest_of, attest_rows, binding_plan};

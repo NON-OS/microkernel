@@ -19,10 +19,10 @@
 //! voucher channel's form.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use super::rows::rows;
 use crate::wallet::etna::parts::fact::fact;
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::TEXT_3;
 use crate::wallet::etna::wrap::wrapped;
 use crate::wallet::etna::Role;

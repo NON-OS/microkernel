@@ -21,6 +21,7 @@ use crate::render::{desktop_menu, menubar_menu};
 use crate::server::repaint::{repaint, repaint_dropdown, repaint_part};
 use crate::state::dialog_keys::KEY_ESC;
 use crate::state::Context;
+use nonos_toolkit::widgets::Pointer;
 
 /// Esc closes the menu bar's drop-down or the desktop's right-click menu.
 /// Any other key is swallowed while one is open: the menu holds the keys,
@@ -43,9 +44,9 @@ pub(crate) fn close_menus(ctx: &mut Context) {
     let bar = ctx.menubar.open.map(|_| menubar_menu::reach(ctx));
     let desk = ctx.desk_ui.desktop_menu.map(|_| desktop_menu::reach(ctx));
     ctx.menubar.open = None;
-    ctx.menubar.hover = None;
+    ctx.menubar.pointer = Pointer::new();
     ctx.desk_ui.desktop_menu = None;
-    ctx.desk_ui.menu_hover = None;
+    ctx.desk_ui.menu_pointer = Pointer::new();
     ctx.desk_ui.menu_target = None;
     match (bar, desk) {
         (Some(was), None) => repaint_dropdown(ctx, was),

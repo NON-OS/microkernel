@@ -20,26 +20,33 @@
 //! moment it was taken in place of whose proof admitted it.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::theme::roles;
+use nonos_toolkit::widgets::text::{centre_top, left, mono_left, right, truncate};
 
 use crate::about::data::proofs::firmware::{FIRMWARE_LABEL, FIRMWARE_WHEN};
 use crate::about::data::verify::Attested;
 use crate::about::format_hex::hex_bytes;
-use crate::about::theme::{FOREGROUND, MUTED};
 
-use super::super::kv::ROW_H;
-use super::super::metrics::{BODY_PX, NUM_PX};
-use super::super::text::{fit, line, mono, right, top_of};
-use super::verify_row::MARK_W;
+use super::super::kv::row_h;
+use super::super::metrics::metrics;
+use super::super::mono::valid;
+use super::verify_row::mark_w;
 use super::verify_spawn_row::{NAME_W, PID_W};
 
+/// The air the pid column keeps on its right, in logical pixels.
+const PID_GAP: u32 = 8;
+
 pub(super) fn row(fb: &mut PaintBuffer, x: u32, y: i32, w: u32, a: &Attested) {
-    let top = top_of(y, ROW_H, BODY_PX);
-    let name_x = x + MARK_W;
-    line(fb, name_x, top, FIRMWARE_LABEL, FOREGROUND, BODY_PX);
-    let none = fit(fb, b"no process", BODY_PX, PID_W - 8);
-    line(fb, name_x + NAME_W, top, none, MUTED, BODY_PX);
+    let (m, s, r) = (metrics(), scale(), roles());
+    let (name_w, pid_w) = (s.px(NAME_W), s.px(PID_W));
+    let top = y + centre_top(0, row_h(), m.body_px);
+    let name_x = x + mark_w();
+    left(fb, name_x, top, valid(FIRMWARE_LABEL), r.text_2, m.body_px);
+    let none = truncate("no process", pid_w.saturating_sub(s.px(PID_GAP)), m.body_px);
+    left(fb, name_x + name_w, top, &none, r.muted, m.body_px);
     let mut hex = [0u8; 16];
     let short = hex_bytes(&a.measurement, &mut hex);
-    mono(fb, name_x + NAME_W + PID_W, top, short, FOREGROUND, NUM_PX);
-    right(fb, x + w, top, FIRMWARE_WHEN, MUTED, BODY_PX);
+    mono_left(fb, name_x + name_w + pid_w, top, valid(short), r.text_2, m.num_px);
+    right(fb, x + w, top, valid(FIRMWARE_WHEN), r.muted, m.body_px);
 }

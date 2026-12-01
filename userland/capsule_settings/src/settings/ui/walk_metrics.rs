@@ -18,19 +18,20 @@ use crate::settings::schema::rows::{Block, Live, Row};
 use crate::settings::state::State;
 
 use super::field_note::note_of;
-use super::metrics::{CARD_HEAD_H, ROW_H, ROW_NOTE_H};
+use super::metrics::metrics;
 use super::note_wrap;
 use super::walk_list::list_of;
 
 pub fn head_h(state: &State, b: &Block) -> u32 {
-    b.note.map_or(CARD_HEAD_H, |n| note_wrap::head_h(n, state.win_w))
+    b.note.map_or(metrics().card_head_h, |n| note_wrap::head_h(n, state.win_w))
 }
 
 pub fn row_h(r: &Row) -> u32 {
+    let m = metrics();
     match r {
-        Row::Field(f) if note_of(*f).is_some() => ROW_NOTE_H,
-        Row::Live(_, Live::AudioOutput | Live::NymCover) => ROW_NOTE_H,
-        _ => ROW_H,
+        Row::Field(f) if note_of(*f).is_some() => m.row_note_h,
+        Row::Live(_, Live::AudioOutput | Live::NymCover) => m.row_note_h,
+        _ => m.row_h,
     }
 }
 

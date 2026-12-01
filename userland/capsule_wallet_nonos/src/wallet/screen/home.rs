@@ -19,13 +19,13 @@
 //! things a holder does. In a wide window it is two columns.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use super::hits::{self, Press};
 use super::home_columns::columns;
 use crate::wallet::etna::backdrop::Backdrop;
 use crate::wallet::etna::frame::{begin, end};
 use crate::wallet::etna::frame_spec::FrameSpec;
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::{BACK, GAP, TEXT_2};
 use crate::wallet::etna::wrap::wrapped;
 use crate::wallet::etna::Role;

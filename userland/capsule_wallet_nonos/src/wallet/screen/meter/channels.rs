@@ -21,11 +21,11 @@
 use alloc::format;
 use nonos_app_skeleton::PaintBuffer;
 use nonos_payment_proto::Account;
+use nonos_toolkit::widgets::Rect;
 
 use crate::wallet::arm::gate::greyed;
 use crate::wallet::etna::parts::fact::fact;
 use crate::wallet::etna::parts::quiet::quiet_group;
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::GAP;
 use crate::wallet::meter::channel::channel_line;
 use crate::wallet::nox::nox_text as nox;

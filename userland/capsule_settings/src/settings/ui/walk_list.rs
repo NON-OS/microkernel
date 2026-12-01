@@ -22,9 +22,9 @@ use nonos_policy_proto::wallpaper_labels::WALLPAPER_LABELS;
 
 use crate::settings::schema::rows::Row;
 use crate::settings::state::State;
+use crate::wifi::station::rows;
 
-use super::metrics::ROW_H;
-use super::station_row::station_list;
+use super::metrics::metrics;
 use super::walk::Item;
 use super::walk_metrics::{bt_rows, network_rows, saved_rows};
 
@@ -33,12 +33,21 @@ use super::walk_metrics::{bt_rows, network_rows, saved_rows};
 pub type List = (usize, fn(usize) -> Item, u32);
 
 pub fn list_of(state: &State, r: &Row) -> Option<List> {
+    let row = metrics().row_h;
     match r {
-        Row::Networks => Some((network_rows(state), Item::Network, ROW_H)),
-        Row::Saved => Some((saved_rows(state), Item::Saved, ROW_H)),
-        Row::Wallpapers => Some((WALLPAPER_LABELS.len(), |i| Item::Wallpaper(i as u8), ROW_H)),
-        Row::BtDevices => Some((bt_rows(state), Item::BtDevice, ROW_H)),
+        Row::Networks => Some((network_rows(state), Item::Network, row)),
+        Row::Saved => Some((saved_rows(state), Item::Saved, row)),
+        Row::Wallpapers => Some((WALLPAPER_LABELS.len(), |i| Item::Wallpaper(i as u8), row)),
+        Row::BtDevices => Some((bt_rows(state), Item::BtDevice, row)),
         Row::Station => Some(station_list(state)),
         Row::Field(_) | Row::Live(..) | Row::Access(_) | Row::Action(..) => None,
     }
+}
+
+/// The address row as a list: one entry when the driver said where the
+/// address came from, none when it did not, taller when a note goes with it.
+fn station_list(state: &State) -> List {
+    let (n, noted) = rows(state.wifi_diag.station);
+    let m = metrics();
+    (n, |_| Item::Station, if noted { m.row_note_h } else { m.row_h })
 }

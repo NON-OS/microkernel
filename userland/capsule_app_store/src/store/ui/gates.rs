@@ -17,43 +17,52 @@
 //! Why the selected listing can or cannot be installed: one row per gate.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::theme::roles;
+use nonos_toolkit::widgets::{text, Ink, Rect, Row};
 
 use crate::store::market::{Readiness, GATES};
 use crate::store::reasons::mark;
-use crate::store::theme::{DANGER, MUTED, OK};
 use crate::store::verdict::Verdict;
 
+use super::bytes::as_str;
 use super::gate_fit::shown;
-use super::metrics::{GATE_ROW_H, SMALL_PX};
-use super::text;
+use super::metrics::metrics;
 
-/// The column the verdicts line up in, left of the pane's right edge by
-/// enough that the longest label above still clears it.
-const MARK_X: u32 = 190;
+/// How far the installed note drops the first gate, in logical pixels.
+const INSTALLED_DROP: u32 = 24;
 
 /// Paints and returns the y just below the last gate, drawing no row below
 /// `bottom`. The verdict itself is the sentence above and the card's
-/// button, so it is not repeated here.
-pub fn paint(fb: &mut PaintBuffer, x: u32, mut top: i32, r: &Readiness, bottom: i32) -> i32 {
+/// button, so it is not repeated here. Each gate is a `Row` across the
+/// pane, which pads itself to the text column `left` and `room` describe.
+pub fn paint(
+    fb: &mut PaintBuffer,
+    (left, room): (u32, u32),
+    span: (i32, i32),
+    r: &Readiness,
+) -> i32 {
+    let ((mut top, bottom), m, muted) = (span, metrics(), roles().muted);
     if Verdict::of(r) == Verdict::Installed {
-        // The package gate below will read as a failure.
-        text::line(fb, x, top, b"in this image; nothing to fetch", MUTED, SMALL_PX);
-        top += 24;
+        /* The package gate below will read as a failure. */
+        text::left(fb, left, top, "in this image; nothing to fetch", muted, m.small_px);
+        top += scale().px(INSTALLED_DROP) as i32;
     }
+    let (x, w, row_h) = (left.saturating_sub(m.detail_pad), room + m.detail_pad * 2, m.gate_row_h);
     let n = GATES.len().min(r.gates.len());
-    let room = (bottom - top).max(0) as usize / GATE_ROW_H as usize;
-    let (rows, more) = shown(&r.gates[..n], room);
+    let (rows, more) = shown(&r.gates[..n], (bottom - top).max(0) as usize / row_h as usize);
     for i in rows {
         let pass = r.gates[i];
-        let (mark, hue): (&[u8], u32) = (mark(i, pass, r.bond), if pass { OK } else { DANGER });
-        text::line(fb, x, top, GATES[i], MUTED, SMALL_PX);
-        text::line(fb, x + MARK_X, top, mark, hue, SMALL_PX);
-        top += GATE_ROW_H as i32;
+        let ink = if pass { Ink::Ok } else { Ink::Danger };
+        let at = Rect { x, y: top.max(0) as u32, w, h: row_h };
+        let said = as_str(mark(i, pass, r.bond));
+        Row::new(as_str(GATES[i])).value(said).value_ink(ink).draw(fb, at);
+        top += row_h as i32;
     }
     if more > 0 {
         let line = alloc::format!("and {more} more checks");
-        text::line(fb, x, top, line.as_bytes(), MUTED, SMALL_PX);
-        top += GATE_ROW_H as i32;
+        text::left(fb, left, top, &line, muted, m.small_px);
+        top += row_h as i32;
     }
     top
 }

@@ -17,11 +17,11 @@
 //! The receive screen's body: the lead, then the QR and address shown.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use super::receive_words::*;
 use crate::wallet::etna::parts::qr::qr;
 use crate::wallet::etna::parts::value::value_block;
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::{GAP, TEXT_3};
 use crate::wallet::etna::wrap::wrapped;
 use crate::wallet::etna::Role;

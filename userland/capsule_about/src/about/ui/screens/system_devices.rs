@@ -15,15 +15,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_app_skeleton::PaintBuffer;
-use nonos_libc::mk_boot_census;
 
 use crate::about::data::census::{row, ROWS, VALUE};
+use crate::about::data::machine::boot_census;
 
 use super::super::card::{self, titled};
-use super::super::kv::{kv, ROW_H};
-use super::super::metrics::CARD_PAD;
+use super::super::kv::{kv, row_h};
+use super::super::metrics::metrics;
 
-pub const HEIGHT: u32 = card::OVERHEAD + ROW_H * ROWS as u32;
+pub fn height() -> u32 {
+    card::overhead() + row_h() * ROWS as u32
+}
 
 /// The census's lines: eleven classes and the summary, with room.
 const TEXT: usize = 2048;
@@ -32,12 +34,13 @@ const TEXT: usize = 2048;
 // device, and why one is missing or not read. Before the kernel has said it,
 // one row says so rather than a table of guesses.
 pub fn paint(fb: &mut PaintBuffer, x: u32, y: i32, w: u32) {
-    let top = titled(fb, x, y, w, HEIGHT, b"Devices");
+    let (pad, step) = (metrics().card_pad, row_h());
+    let top = titled(fb, x, y, w, height(), b"Devices");
     let mut text = [0u8; TEXT];
-    let n = mk_boot_census(&mut text);
+    let n = boot_census(&mut text);
     if n <= 0 {
         let said: &[u8] = if n == 0 { b"being taken" } else { b"unavailable" };
-        kv(fb, x + CARD_PAD, top, card::inner(w), b"Census", said, false);
+        kv(fb, x + pad, top, card::inner(w), b"Census", said, false);
         return;
     }
     let mut buf = [0u8; VALUE];
@@ -47,7 +50,7 @@ pub fn paint(fb: &mut PaintBuffer, x: u32, y: i32, w: u32) {
         if i as usize == ROWS {
             break;
         }
-        kv(fb, x + CARD_PAD, top + (i * ROW_H) as i32, card::inner(w), label, &buf[..len], false);
+        kv(fb, x + pad, top + (i * step) as i32, card::inner(w), label, &buf[..len], false);
         i += 1;
     }
 }

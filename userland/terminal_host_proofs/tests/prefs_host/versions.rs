@@ -41,9 +41,28 @@ fn a_v1_record_keeps_its_head_fields() {
     let mut b = encode(&p);
     b[4..6].copy_from_slice(&1u16.to_le_bytes());
     let got = decode(&b[..HEAD]);
-    assert_eq!(got.theme, 2, "v1 theme lost");
+    assert_eq!(got.theme, 3, "v1 Light (2) lost; it is 3 once System leads");
     assert_eq!(got.font_scale, 3, "v1 font scale lost");
     assert_eq!(got.project_count, 0, "v1 record cannot carry projects");
+}
+
+/// A record from before System numbered the named profiles from 0. Each must
+/// still open the profile that was saved, now one place along.
+#[test]
+fn an_older_record_keeps_its_named_profile() {
+    for (old, want) in [(0u16, 1u16), (1, 2), (2, 3), (3, 4), (4, 0), (u16::MAX, 0)] {
+        let mut b = encode(&Prefs::default());
+        b[4] = 2;
+        b[6..8].copy_from_slice(&old.to_le_bytes());
+        assert_eq!(decode(&b).theme, want, "version 2 theme {old}");
+    }
+}
+
+/// A record from this build stores the choice as it is: System stays System.
+#[test]
+fn system_round_trips() {
+    let p = Prefs { theme: 0, ..Prefs::default() };
+    assert_eq!(decode(&encode(&p)).theme, 0);
 }
 
 /// A version from the future is not decodable and must fall back cleanly.

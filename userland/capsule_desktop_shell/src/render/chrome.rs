@@ -16,6 +16,7 @@
 
 #[cfg(feature = "desktop-dock")]
 use super::layout::bottom_dock_rect;
+use crate::server::handlers::dialog_key::Prompt;
 use crate::state::Context;
 
 mod clear_overlay;
@@ -45,8 +46,8 @@ pub(super) fn paint_over_windows(ctx: &mut Context) {
             ctx,
             bottom_dock_rect(ctx.width, ctx.height),
             super::palette::R_DOCK,
-            super::palette::DOCK,
-            super::palette::LINE,
+            ctx.palette.dock,
+            ctx.palette.line,
         );
         super::paint_bottom_taskbar(ctx);
     }
@@ -59,14 +60,12 @@ pub(super) fn paint_over_windows(ctx: &mut Context) {
     super::menubar_menu::paint(ctx);
     // The switcher's strip, over the menus it closed and under every prompt.
     super::switch::paint_switcher(ctx);
-    // The consent modal draws last so it sits above every other layer.
-    super::consent::paint_consent(ctx);
-    super::pkg_consent::paint_pkg_consent(ctx);
-    super::live_prompt::paint_live_prompt(ctx);
-    super::delete_prompt::paint_delete_prompt(ctx);
+    // An app's prompt that is up draws next, over every other layer but the
+    // toasts and the system's own prompts.
+    super::prompts::paint(ctx, Prompt::is_app);
     super::toasts::paint_in_chrome(ctx);
     // Over the toasts: the confirmation is the system's, their words are not.
-    super::power_off::paint_power_off(ctx);
+    super::prompts::paint(ctx, |p| p == Prompt::PowerOff);
     super::input_menu::paint_input_menu(ctx);
     // Last of all: the system's prompt and the hidden screen cover everything above.
     super::attention::paint(ctx);

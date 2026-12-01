@@ -27,6 +27,7 @@ pub mod dma_words;
 pub mod doc_parse;
 pub mod layout;
 pub mod license;
+pub mod machine;
 pub mod own;
 pub mod own_caps;
 pub mod present;

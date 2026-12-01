@@ -24,7 +24,7 @@ use crate::taskbar::{focus_parts, Area};
 const SCREEN: (u32, u32) = (1920, 1080);
 
 fn area(r: Rect) -> Area {
-    (r.x, r.y, r.width, r.height)
+    (r.x, r.y, r.w, r.h)
 }
 
 fn strips() -> (Area, Area) {

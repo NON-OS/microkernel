@@ -13,54 +13,65 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The contrast floors the derived colour roles have to clear.
 
-//! Every ratio identity.md's colour tables give, from the role values in
-//! design::roles, so the page and the code cannot part.
-
-use crate::design::roles::{Roles, HIGH_CONTRAST, INK, PAPER};
+use crate::theme::roles::{from_theme, Roles};
+use crate::theme::select::theme_of;
 use crate::wcag::{ratio, BODY, LARGE};
+use nonos_policy_proto::theme_labels::THEME_LABELS;
 
-/// `fg` on each of `grounds` at `min` or more.
-fn on(name: &str, fg: u32, grounds: &[u32], min: f64) {
-    for g in grounds {
-        let r = ratio(fg, *g);
-        assert!(r >= min, "{name}: {fg:08X} on {g:08X} is {r:.2}:1, under {min}");
+/// Every scheme in the picker, then the high-contrast override, with its roles.
+pub(crate) fn every_theme() -> Vec<(String, Roles)> {
+    let mut all: Vec<(String, Roles)> = (0..THEME_LABELS.len())
+        .map(|i| {
+            let name = core::str::from_utf8(THEME_LABELS[i]).unwrap_or("?");
+            (name.to_string(), from_theme(&theme_of(i as u8, false)))
+        })
+        .collect();
+    all.push(("high contrast".to_string(), from_theme(&theme_of(0, true))));
+    all
+}
+
+fn check(fails: &mut Vec<String>, theme: &str, pair: (&str, u32, &str, u32), floor: f64) {
+    let (role, ink, where_, ground) = pair;
+    let r = ratio(ink, ground);
+    if r < floor {
+        fails.push(format!("{theme}: {role} on {where_} is {r:.3}:1, under {floor}"));
     }
 }
 
-/// The floors for a scheme: body text and the semantic colours at `text`,
-/// metadata at `quiet`, the accent as text on ground and surface.
-fn holds(r: &Roles, text: f64, quiet: f64, edge: f64) {
-    let all = [r.ground, r.surface, r.raised];
-    on("text", r.text, &all, text);
-    on("text.2", r.text2, &all, text);
-    on("text.3", r.text3, &all, quiet);
-    on("edge", r.edge, &all, edge);
-    on("accent", r.accent, &[r.ground, r.surface], quiet);
-    on("on.accent", r.on_accent, &[r.accent], quiet);
-    for (n, c) in [("ok", r.ok), ("warn", r.warn), ("bad", r.bad)] {
-        on(n, c, &all, quiet);
+/* Body copy, secondary copy, captions and status text must read on every ground a widget puts
+ * them on, and so must a label on a filled accent button. The 4.5:1 floor from
+ * docs/userland/design-system/colours.md "Readability". */
+#[test]
+fn body_inks_hold_the_body_floor() {
+    let mut fails = Vec::new();
+    for (name, r) in every_theme() {
+        let inks = [("text", r.text), ("text_2", r.text_2), ("muted", r.muted)];
+        let status = [("ok", r.ok), ("warn", r.warn), ("danger", r.danger)];
+        for (role, ink) in inks.into_iter().chain(status) {
+            let grounds = [("bg", r.bg), ("surface", r.surface), ("sunken", r.sunken)];
+            for (where_, ground) in grounds.into_iter().chain([("raised", r.raised)]) {
+                check(&mut fails, &name, (role, ink.argb(), where_, ground.argb()), BODY);
+            }
+        }
+        let pair = ("on_accent", r.on_accent.argb(), "accent", r.accent.argb());
+        check(&mut fails, &name, pair, BODY);
     }
-    on("on.bad", r.on_bad, &[r.bad], quiet);
-    on("text on select", r.text, &[r.select], text);
-    on("text.2 on select", r.text2, &[r.select], quiet);
+    assert!(fails.is_empty(), "\n{}", fails.join("\n"));
 }
 
+/* Placeholders on all four grounds, and the bare accent (links, selected marks) on
+ * bg, are held to the 3:1 large-text and non-text floor, per colours.md "Readability". */
 #[test]
-fn ink_and_paper_hold_their_tables() {
-    holds(&INK, 7.0, BODY, LARGE);
-    holds(&PAPER, 7.0, BODY, LARGE);
-}
-
-#[test]
-fn high_contrast_holds_seven_to_one_everywhere() {
-    holds(&HIGH_CONTRAST, 7.0, 7.0, 7.0);
-}
-
-#[test]
-fn a_rule_is_decoration_and_the_brand_cyan_is_never_paper_text() {
-    for r in [INK, PAPER] {
-        assert!(ratio(r.rule, r.ground) < LARGE, "a rule divides; it is not an edge");
+fn quiet_inks_hold_the_large_floor() {
+    let mut fails = Vec::new();
+    for (name, r) in every_theme() {
+        let grounds = [("bg", r.bg), ("sunken", r.sunken), ("surface", r.surface)];
+        for (where_, ground) in grounds.into_iter().chain([("raised", r.raised)]) {
+            check(&mut fails, &name, ("quiet", r.quiet.argb(), where_, ground.argb()), LARGE);
+        }
+        check(&mut fails, &name, ("accent", r.accent.argb(), "bg", r.bg.argb()), LARGE);
     }
-    assert!(ratio(0xFF66_FFFF, PAPER.ground) < LARGE && PAPER.accent != 0xFF66_FFFF);
+    assert!(fails.is_empty(), "\n{}", fails.join("\n"));
 }

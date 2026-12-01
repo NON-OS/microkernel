@@ -43,6 +43,8 @@ impl State {
             fetch: None,
             fetch_at_ms: 0,
             others_at_ms: 0,
+            pointer: nonos_toolkit::widgets::Pointer::new(),
+            hover: super::super::ui::target::Target::None,
         }
     }
 }

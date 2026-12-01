@@ -25,14 +25,9 @@ use nonos_libc::{INPUT_KIND_BUTTON_DOWN, INPUT_KIND_TOUCH};
 
 use super::escape_chord::{close_chrome, is_secure_attention};
 use crate::protocol::{read_i32, read_u16, read_u32};
-use crate::render::layout::Rect;
 use crate::server::repaint::repaint;
 use crate::state::dialog_keys::Choice;
 use crate::state::Context;
-
-pub(crate) use super::live_prompt::{
-    install_rect as hide_rect, later_rect as back_rect, panel_rect,
-};
 
 /// Some(true) when the event was the chord's, the hidden screen's or the prompt's
 /// click; None to route it as before.
@@ -53,8 +48,8 @@ pub fn filter(ctx: &mut Context, kind: u16, buf: &[u8]) -> Option<bool> {
         return None;
     }
     let (x, y) = (read_i32(buf, 16).unwrap_or(-1), read_i32(buf, 20).unwrap_or(-1));
-    let hide = x >= 0 && y >= 0 && hit(hide_rect(ctx.width, ctx.height), x as u32, y as u32);
-    answer(ctx, if hide { Choice::Act } else { Choice::Leave });
+    let button = crate::render::prompts::hit(ctx, x, y).and_then(|(_, b)| b);
+    answer(ctx, if button == Some(0) { Choice::Act } else { Choice::Leave });
     Some(true)
 }
 
@@ -63,8 +58,4 @@ pub fn answer(ctx: &mut Context, choice: Choice) {
     ctx.dialog_focus.reset();
     ctx.trusted.attention = ctx.trusted.attention.answer(choice == Choice::Act);
     repaint(ctx);
-}
-
-fn hit(r: Rect, px: u32, py: u32) -> bool {
-    px >= r.x && px < r.x + r.width && py >= r.y && py < r.y + r.height
 }

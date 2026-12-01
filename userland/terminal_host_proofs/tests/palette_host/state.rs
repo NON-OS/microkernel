@@ -38,16 +38,18 @@ fn a_query_longer_than_the_buffer_never_panics() {
     assert_eq!(filter(&index(), p.needle(), &mut out), index().len());
 }
 
+/// The arrow keys move the selection through the shared `Menu::next`
+/// (palette_wash_tests.rs proves its wrap); a new query character starts the
+/// selection again at the first row, so it never points past the new results.
 #[test]
-fn selection_wraps_and_survives_an_empty_result_set() {
+fn an_edit_to_the_query_returns_the_selection_to_the_first_row() {
     let mut p = Palette::new();
-    p.step(-1, 0);
-    assert_eq!(p.sel, 0);
-    p.step(-1, 4);
-    assert_eq!(p.sel, 3);
-    p.step(1, 4);
-    assert_eq!(p.sel, 0);
+    p.show();
+    p.sel = 3;
     p.push(b'x');
+    assert_eq!(p.sel, 0);
+    p.sel = 3;
+    p.backspace();
     assert_eq!(p.sel, 0);
 }
 
@@ -56,7 +58,7 @@ fn hiding_clears_the_query_so_the_next_open_starts_empty() {
     let mut p = Palette::new();
     p.show();
     p.push(b'g');
-    p.step(1, 3);
+    p.sel = 2;
     p.hide();
     assert!(!p.open);
     assert_eq!(p.needle(), b"");

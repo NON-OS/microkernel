@@ -18,6 +18,7 @@
 //! Confirm signs, and nothing else. Enter never confirms it.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use super::super::hits::{self, Press};
 use super::super::page::{edges, lead};
@@ -27,7 +28,6 @@ use crate::wallet::etna::frame::{begin, end};
 use crate::wallet::etna::frame_spec::FrameSpec;
 use crate::wallet::etna::parts::action::Weight;
 use crate::wallet::etna::parts::tile::{row_height, tile, tile_row};
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::send::Draft;
 use crate::wallet::state::State;
 

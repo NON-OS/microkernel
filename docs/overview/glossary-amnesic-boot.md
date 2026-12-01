@@ -7,6 +7,18 @@ Part of [Glossary](glossary.md).
 <a id="amnesic"></a>A boot that keeps nothing on a disk. Every boot is amnesic until first-boot setup records the choice to install in the policy store's `Persistent` field, labelled `Keep data across reboots`; until then the file store refuses every request to keep a file, and an image built with `install = false` has no setup, so it never keeps anything. Explained in [Design principles](design-principles-amnesic-by-default.md#amnesic-by-default). Code: `userland/capsule_vfs/src/server/handlers/persist_gate.rs`.
 
 
+## App skeleton
+
+The library every windowed app is built on, `nonos_app_skeleton`: an app
+implements its `App` trait, with a manifest, an event handler and a painter, and
+hands it to `run`, which opens the window, runs the frame loop, feeds it input,
+follows the theme chosen in Settings and sets the display scale. At start it
+waits for the compositor, the window manager and the input router, and nothing
+else. Explained in [Building an
+app](../userland/design-system/building-an-app.md). Code:
+`userland/app_skeleton/src/app/behavior.rs`,
+`userland/app_skeleton/src/runner/entry.rs`.
+
 ## Application processor
 
 Any CPU other than the boot CPU. On x86_64 the boot CPU starts each one in the

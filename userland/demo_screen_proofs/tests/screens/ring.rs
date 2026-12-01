@@ -19,8 +19,11 @@
 //! across the stroke breaks the ring, which this reads straight off the
 //! frame.
 
-/// About's accent (capsule_about's theme.rs).
-const ACCENT: u32 = 0xFF35_C4E2;
+/// About's accent: the theme's accent role, which its gauges draw in
+/// (capsule_about's ui/gauge.rs).
+fn accent() -> u32 {
+    nonos_toolkit::theme::roles().accent.argb()
+}
 
 /// Of the pixels well inside the stroke of the accent ring in the right
 /// third of a frame `w` wide, below row `top` (the window's content, so the
@@ -28,8 +31,9 @@ const ACCENT: u32 = 0xFF35_C4E2;
 /// the accent, in thousandths. None when no ring is found.
 pub fn whole_per_mille(pixels: &[u32], w: u32, top: u32) -> Option<u32> {
     let (x0, mut lo, mut hi) = (w * 2 / 3, (u32::MAX, u32::MAX), (0u32, 0u32));
+    let accent = accent();
     let at = |i: usize| ((i as u32) % w, (i as u32) / w);
-    for (i, _) in pixels.iter().enumerate().filter(|(_, &p)| p == ACCENT) {
+    for (i, _) in pixels.iter().enumerate().filter(|(_, &p)| p == accent) {
         let (x, y) = at(i);
         if x >= x0 && y >= top {
             (lo, hi) = ((lo.0.min(x), lo.1.min(y)), (hi.0.max(x), hi.1.max(y)));
@@ -48,7 +52,7 @@ pub fn whole_per_mille(pixels: &[u32], w: u32, top: u32) -> Option<u32> {
             let d = ((x as f32 - cx).powi(2) + (y as f32 - cy).powi(2)).sqrt();
             if d >= inner && d <= outer {
                 core += 1;
-                kept += (pixels[(y * w + x) as usize] == ACCENT) as u32;
+                kept += (pixels[(y * w + x) as usize] == accent) as u32;
             }
         }
     }

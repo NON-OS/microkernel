@@ -17,10 +17,10 @@
 //! The Sepolia page's contract addresses, each under its label.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use super::consts::{FAUCET, POLICY, POOL, REGISTRY, VERIFIER};
 use crate::wallet::etna::parts::value::value_block;
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::GAP;
 
 /* Draws the contracts from `y` down and returns the y below them. */

@@ -18,10 +18,10 @@
 
 use alloc::format;
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use super::history_labels::{kind, stage};
 use crate::wallet::etna::parts::tile::{row_height, tile, tile_row};
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::TEXT_3;
 use crate::wallet::etna::wrap::wrapped;
 use crate::wallet::etna::Role;

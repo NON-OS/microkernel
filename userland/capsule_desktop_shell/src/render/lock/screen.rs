@@ -32,12 +32,8 @@ use crate::state::indicators::clock_stamp::{stamp, STAMP_LEN};
 use crate::state::lock::geometry::places;
 use crate::state::lock::{words, Note, Phase};
 use crate::state::Context;
+use nonos_toolkit::theme::roles;
 
-/// Opaque: nothing under it shows through.
-const CURTAIN: u32 = 0xFF07_0B10;
-const FG: u32 = 0xFFDF_EAF7;
-const DIM: u32 = 0xFFAF_BED2;
-const WARN: u32 = 0xFFE8_B75C;
 const TIME_PX: f32 = 64.0;
 
 /// Paint the lock screen when it is up; true when it was.
@@ -45,7 +41,8 @@ pub fn paint(ctx: &Context) -> bool {
     if !ctx.lock.screen.covers() {
         return false;
     }
-    fill(ctx, Rect { x: 0, y: 0, width: ctx.width, height: ctx.height }, CURTAIN);
+    let curtain = roles().bg.argb();
+    fill(ctx, Rect { x: 0, y: 0, w: ctx.width, h: ctx.height }, curtain);
     let mut buf = [0u8; STAMP_LEN];
     let n = stamp(&mut buf, ctx.readings.clock_24h, ctx.readings.tz_hours).unwrap_or(0);
     let when = core::str::from_utf8(&buf[..n]).unwrap_or("");
@@ -64,10 +61,10 @@ pub fn paint(ctx: &Context) -> bool {
 fn one(ctx: &Context, o: (u32, u32, u32, u32), (date, time): (&str, &str), note: &(String, u32)) {
     let p = places(o, px(1));
     let centre = |text: &str, size: f32| o.0 + o.2.saturating_sub(measure_aa(text, size)) / 2;
-    let label = if time.is_empty() { words::LOCKED } else { time };
-    text_aa(ctx, centre(label, TIME_PX), p.time_y, label, FG, TIME_PX);
+    let (label, k) = (if time.is_empty() { words::LOCKED } else { time }, roles());
+    text_aa(ctx, centre(label, TIME_PX), p.time_y, label, k.text.argb(), TIME_PX);
     if !date.is_empty() {
-        text_aa(ctx, centre(date, TITLE_PX), p.date_y, date, DIM, TITLE_PX);
+        text_aa(ctx, centre(date, TITLE_PX), p.date_y, date, k.muted.argb(), TITLE_PX);
     }
     let live = ctx.lock.screen.phase() == Phase::Locked;
     let chars = ctx.lock.screen.field.chars();
@@ -80,21 +77,22 @@ fn one(ctx: &Context, o: (u32, u32, u32, u32), (date, time): (&str, &str), note:
 
 /// What to say under the field, and in what colour.
 fn note_text(ctx: &Context) -> (String, u32) {
-    let s = &ctx.lock.screen;
+    let (s, k) = (&ctx.lock.screen, roles());
+    let (dim, warn) = (k.muted.argb(), k.warn.argb());
     if s.phase() == Phase::Checking {
-        return (String::from(words::CHECKING), DIM);
+        return (String::from(words::CHECKING), dim);
     }
     let wait = s.wait_left(mk_uptime_ms());
     let wrong = match s.note() {
         Note::Wrong { failures } if failures > 1 => format!("{failures} {}", words::WRONG_MANY),
         Note::Wrong { .. } => String::from(words::WRONG_ONE),
-        Note::Unavailable => return (String::from(words::NO_ANSWER), WARN),
+        Note::Unavailable => return (String::from(words::NO_ANSWER), warn),
         Note::None => String::new(),
     };
     if wait > 0 {
         let secs = wait.div_ceil(1000);
         let w = format!("{} {secs} {}", words::WAIT_BEFORE, words::SECONDS);
-        return (if wrong.is_empty() { w } else { format!("{wrong}. {w}") }, WARN);
+        return (if wrong.is_empty() { w } else { format!("{wrong}. {w}") }, warn);
     }
-    (wrong, WARN)
+    (wrong, warn)
 }

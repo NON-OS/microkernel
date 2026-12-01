@@ -19,6 +19,7 @@
 //! and saved ones, and Bluetooth's devices.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use crate::settings::schema::blocks_for;
 use crate::settings::state::State;
@@ -26,23 +27,16 @@ use crate::settings::state::State;
 use super::walk::Item;
 use super::{card, list_rows, page_head};
 
-/// `item` at screen row `sy`, `h` tall, in a card from `card_x`, `card_w` wide.
-pub fn paint(
-    fb: &mut PaintBuffer,
-    state: &State,
-    item: Item,
-    card: (u32, u32),
-    at: (i32, u32),
-    view_h: u32,
-) {
-    let ((card_x, card_w), (sy, h)) = (card, at);
+/// `item` at `at`, in content coordinates, a card's full width.
+pub fn paint(fb: &mut PaintBuffer, state: &State, item: Item, scroll: u32, at: Rect) {
+    let sy = at.y as i32 - scroll as i32;
     let blocks = blocks_for(state.section);
     match item {
         Item::Head => page_head::paint(fb, state.section, sy),
-        Item::Card => card::paint_body(fb, card_x, sy, card_w, h, view_h),
-        Item::CardHead(bi) => card::paint_head(fb, state, &blocks[bi], card_x, sy, card_w),
+        Item::Card(bi) => card::paint(fb, state, &blocks[bi], scroll, at),
+        Item::CardHead(bi) => card::paint_pill(fb, state, &blocks[bi], at.x, sy, at.w),
         Item::Network(_) | Item::Saved(_) | Item::BtDevice(_) | Item::Station => {
-            list_rows::paint(fb, state, item, card_x, card_w, sy, h)
+            list_rows::paint(fb, state, item, scroll, at)
         }
         Item::Row(..) | Item::Wallpaper(_) => {}
     }

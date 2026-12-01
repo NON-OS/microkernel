@@ -23,7 +23,7 @@ use crate::render::menubar_menu;
 use crate::server::handlers::menubar_click;
 use crate::state::input_source_rule::Routed;
 use crate::state::Context;
-use nonos_libc::INPUT_KIND_BUTTON_DOWN;
+use nonos_libc::{INPUT_KIND_BUTTON_DOWN, INPUT_KIND_TOUCH};
 
 pub(super) fn press(ctx: &mut Context, by: Routed, buf: &[u8], kind: u16, x: i32, y: i32) -> bool {
     let (px, py) = (x as u32, y as u32);
@@ -57,5 +57,5 @@ pub(super) fn press(ctx: &mut Context, by: Routed, buf: &[u8], kind: u16, x: i32
         super::menu::open(ctx, px, py);
         return true;
     }
-    super::desk::desk(ctx, x, y)
+    super::desk::desk(ctx, x, y, kind == INPUT_KIND_TOUCH)
 }

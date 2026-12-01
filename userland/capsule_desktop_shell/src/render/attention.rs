@@ -16,52 +16,49 @@
 
 //! The system's prompt and the hidden screen, drawn last in the chrome so
 //! nothing of the shell's covers them; the chrome is then in the trusted
-//! band, so nothing of any window's does either.
+//! band, so nothing of any window's does either. The prompt is the shared
+//! `Dialog` (render/prompts.rs).
 
-use super::dialog_kit::{border, button, fill, margin, BORDER, CANCEL_BG, DIM, FG, PANEL};
-use super::dialog_text::{line, wrap_at};
-use crate::render::layout::Rect;
-use crate::render::ui_font::{line_h, TITLE_PX, UI_PX};
-use crate::server::handlers::attention::{back_rect, hide_rect, panel_rect};
-use crate::state::dialog_keys::Choice;
+use super::fill::fill_rect;
+use super::prompt_buttons::HIDE;
+use super::prompts::Words;
+use super::text_aa::text_aa;
+use crate::render::ui_font::{line_h, px, TITLE_PX, UI_PX};
+use crate::server::handlers::dialog_key::Prompt;
 use crate::state::Context;
+use nonos_toolkit::theme::roles;
+use nonos_toolkit::widgets::text;
 
-const HIDE_BG: u32 = 0xFF1E_4A7A;
-const CURTAIN: u32 = 0xFF07_0B10;
+const TITLE: &str = "Secure attention";
 const NOTE: &str = "Only the system shows this: no window can draw over it or answer it.";
+const MARGIN_LOGICAL: u32 = 20;
+
+pub(super) fn words() -> Words {
+    Words { title: TITLE.into(), body: NOTE.into(), buttons: HIDE, warn_cut: None }
+}
 
 pub fn paint(ctx: &Context) {
     if ctx.trusted.attention.hidden() {
         return paint_hidden(ctx);
     }
-    if !ctx.trusted.attention.prompt() {
-        return;
-    }
-    let p = panel_rect(ctx.width, ctx.height);
-    fill(ctx, p, PANEL);
-    border(ctx, p, BORDER);
-    let (x, max_w) = (p.x + margin(), p.width.saturating_sub(margin() * 2));
-    let mut y = p.y + margin();
-    line(ctx, x, y, "Secure attention", FG, TITLE_PX, max_w);
-    y += line_h(TITLE_PX) + line_h(UI_PX) / 3;
-    let buttons = hide_rect(ctx.width, ctx.height);
-    let mut rest = NOTE;
-    while !rest.is_empty() && y + line_h(UI_PX) <= buttons.y {
-        let end = wrap_at(rest, UI_PX, max_w);
-        line(ctx, x, y, &rest[..end], DIM, UI_PX, max_w);
-        rest = rest[end..].trim_start();
-        y += line_h(UI_PX);
-    }
-    let act = ctx.dialog_focus.focused() == Choice::Act;
-    button(ctx, buttons, HIDE_BG, "Hide screen", act);
-    button(ctx, back_rect(ctx.width, ctx.height), CANCEL_BG, "Back", !act);
+    super::prompts::paint(ctx, |p| p == Prompt::Attention);
 }
 
-/// The whole screen covered, and the one way back said plainly.
+/// The whole screen covered in the theme's opaque ground, and the one way
+/// back said plainly.
 fn paint_hidden(ctx: &Context) {
-    fill(ctx, Rect { x: 0, y: 0, width: ctx.width, height: ctx.height }, CURTAIN);
-    let (w, mid) = (ctx.width.saturating_sub(margin() * 2), ctx.height / 2);
-    line(ctx, margin(), mid.saturating_sub(line_h(TITLE_PX)), "Screen hidden", FG, TITLE_PX, w);
-    let note = "Press Ctrl+Alt+Delete to show it.";
-    line(ctx, margin(), mid + line_h(UI_PX) / 2, note, DIM, UI_PX, w);
+    let r = roles();
+    let whole = (0, 0, ctx.width, ctx.height);
+    fill_rect((ctx.backing_va, ctx.stride, ctx.width, ctx.height), whole, r.bg.argb());
+    let (m, mid) = (px(MARGIN_LOGICAL), ctx.height / 2);
+    let room = ctx.width.saturating_sub(m * 2) as i32;
+    let said = |s: &'static str, size: f32| text::clip_by(s, room, |t| measure(t, size));
+    let title = said("Screen hidden", TITLE_PX);
+    text_aa(ctx, m, mid.saturating_sub(line_h(TITLE_PX)), title, r.text.argb(), TITLE_PX);
+    let note = said("Press Ctrl+Alt+Delete to show it.", UI_PX);
+    text_aa(ctx, m, mid + line_h(UI_PX) / 2, note, r.muted.argb(), UI_PX);
+}
+
+fn measure(t: &str, size: f32) -> i32 {
+    super::measure_aa::measure_aa(t, size) as i32
 }

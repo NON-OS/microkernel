@@ -13,48 +13,49 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-use alloc::format;
-use alloc::string::String;
 
-use nonos_app_skeleton::EventOutcome;
+use nonos_app_skeleton::{feed, EventOutcome, InputEvent};
+use nonos_toolkit::widgets::Step;
 
-use super::geometry::{action_at, Action};
-use crate::browser::net::mixnet;
-use crate::browser::omnibox::Change;
-use crate::browser::state::State;
+use crate::browser::paint::pages::extent::page_scroll;
+use crate::browser::paint::settings::field;
+use crate::browser::shell::Shell;
+use crate::browser::tabs::Tabs;
+use crate::browser::ui::settings_geom::{Control, Field, SettingsGeom};
 
-/// Handle a click while the panel is open. A click on empty space, or anywhere
-/// outside the panel, closes it.
-///
-/// Choosing a network changes where the next request goes and nothing else:
-/// the route itself is taken when that request starts, so a page already
-/// loading finishes on the network it started on.
-pub fn on_click(state: &mut State, x: i32, y: i32) -> EventOutcome {
-    let width =
-        if state.viewport_w > 0 { state.viewport_w } else { crate::browser::manifest::WIDTH };
-    match action_at(x, y, width as i32) {
-        Action::Choose(net) => {
-            mixnet::choose(net);
-            state.settings_open = false;
-            state.tell(format!("{} from the next request.", net.label()));
-        }
-        Action::Proxy if state.proxy.is_some() => {
-            state.proxy = None;
-            state.settings_open = false;
-            state.tell(String::from("SOCKS5 proxy off."));
-        }
-        Action::Proxy => {
-            state.settings_open = false;
-            state.ui.omnibox.set("proxy socks5://");
-            state.focus_omnibox();
-            state.ui.omnibox.caret_to_end();
-            state.fit_text();
-            state.tell(String::from("Type the proxy host:port, then press Enter."));
-        }
-        Action::Close => state.settings_open = false,
-        Action::Ignore => {}
+/// A press at content-local `at` on the settings page, fed to the controls
+/// its last paint laid out, so it acts on what was drawn there and a
+/// disabled button takes nothing. Anything but a field takes the keyboard
+/// from the fields, and anything but Remove all bookmarks disarms it.
+pub fn click(tabs: &mut Tabs, shell: &mut Shell, at: &InputEvent) -> EventOutcome {
+    let hit = match feed(&mut tabs.active_mut().ui.settings, at) {
+        Step::Act(c) => Some(c),
+        _ => None,
+    };
+    if hit != Some(Control::RemoveBookmarks) {
+        shell.settings.armed = false;
     }
-    /* The panel sits over the page: whatever changed, redraw it all. */
-    state.mark(Change::Full);
+    match hit {
+        Some(Control::Field(f)) => {
+            let c = tabs.active().layout.content;
+            let g = SettingsGeom::new(c.w, c.h, page_scroll(shell, c.w, c.h));
+            caret_at(shell, f, &g, at.x);
+            shell.settings.focus = Some(f);
+        }
+        Some(ctl) => {
+            shell.settings.focus = None;
+            super::act::act(tabs, shell, ctl);
+        }
+        None => shell.settings.focus = None,
+    }
     EventOutcome::Repaint
+}
+
+/// Puts the caret of field `f` at the character boundary nearest to a
+/// click at content-local `x`, where the field was drawn before the click.
+fn caret_at(shell: &mut Shell, f: Field, g: &SettingsGeom, x: i32) {
+    let Some(r) = g.rect(Control::Field(f)) else { return };
+    let at = field::caret_at(&shell.settings, f, r, x);
+    let ed = shell.settings.field(f);
+    (ed.caret, ed.anchor) = (at, at);
 }

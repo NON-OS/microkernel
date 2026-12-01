@@ -43,10 +43,13 @@ pub struct Terminal {
     // while the window was minimized): no frame presents a row alone until one
     // has, or that change would never reach the screen.
     pub(crate) whole_owed: bool,
-    pub(crate) width: u32, // from the last paint, so the accessory clears the lights
-    // Accessory width the frame granted, shared by the painter and hit-test.
-    pub(crate) acc_w: u32,
-    pub(crate) theme: u16, // window level, so a new tab inherits the look
+    // Window width from the last paint, so the accessory clears the lights.
+    pub(crate) width: u32,
+    // The pointer over the titlebar strip and the size the frame granted
+    // it, so the painter and the hit-test share one geometry.
+    pub(crate) strip: crate::paint::strip_ptr::StripPointer,
+    // Window level, so a new tab inherits the look instead of resetting it.
+    pub(crate) theme: u16,
     pub(crate) font_scale: u32,
     // The record as it was last read or written, so a save carries the fields
     // this build does not surface instead of resetting them to defaults.
@@ -61,6 +64,8 @@ pub struct Terminal {
     // How far the rail column has been scrolled, in pixels, clamped to the
     // content by the painter and the hit-test alike (`rail_scroll::clamp`).
     pub(crate) rail_scroll: u32,
+    /// The pointer over the rail, for the hover and press its lists draw.
+    pub(crate) rail_ptr: nonos_toolkit::widgets::Pointer,
     // The band solve from the last paint: the event path needs the rail rects
     // and cannot re-solve them, since `Metrics` reads the frame buffer.
     pub(crate) layout: Option<Layout>,

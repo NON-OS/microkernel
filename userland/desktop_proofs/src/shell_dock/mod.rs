@@ -46,4 +46,6 @@ pub mod render {
     pub use crate::ui_font;
     #[path = "../../../capsule_desktop_shell/src/render/layout/mod.rs"]
     pub mod layout;
+    #[path = "../../../capsule_desktop_shell/src/render/measure_aa.rs"]
+    pub mod measure_aa;
 }

@@ -47,6 +47,7 @@ pub(super) fn pointer(ctx: &mut Context, by: Routed, buf: &[u8], kind: u16) -> b
         return super::motion::motion(ctx, x, y);
     }
     if kind == INPUT_KIND_BUTTON_UP {
+        super::super::tile_hover::released(ctx);
         return true;
     }
     if !matches!(kind, INPUT_KIND_TOUCH | INPUT_KIND_BUTTON_DOWN) {

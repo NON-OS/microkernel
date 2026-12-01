@@ -27,6 +27,7 @@ use super::types::Terminal;
 use crate::layout::Rect;
 use crate::paint::draw_input_line::draw_input_line;
 use crate::paint::metrics::Metrics;
+use crate::term::theme::choice;
 
 impl Terminal {
     /// Everything the frame draws besides the line itself.
@@ -43,7 +44,7 @@ impl Terminal {
             vt.view_offset(),
             open | more << 2 | (s.fg_running as usize) << 4 | (s.fresh as usize) << 5,
             s.completions.len() | (s.sel.is_some() as usize) << 16,
-            self.theme as usize,
+            self.theme as usize | (choice::key(self.theme).1 as usize) << 16,
             self.font_scale as usize,
             self.dropped as usize,
             s.last_status as usize,
@@ -82,9 +83,9 @@ impl Terminal {
         let Some(l) = self.layout.filter(|_| core::mem::take(&mut self.partial)) else {
             return false;
         };
-        let theme = crate::term::theme::profiles::by_index(self.theme);
+        let theme = choice::resolve(self.theme).0;
         let m = Metrics::new(fb, self.font_scale);
-        draw_input_line(self.cur_ref(), fb, l.input, m, theme);
+        draw_input_line(self.cur_ref(), fb, l.input, m, &theme);
         true
     }
 }

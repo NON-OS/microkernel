@@ -29,6 +29,15 @@ SMP](../kernel/scheduler-and-smp.md#shootdowns-and-stopping-the-other-cpus).
 Code: `src/memory/paging/manager/shootdown/request.rs`,
 `src/memory/paging/manager/shootdown/slow.rs`.
 
+## Toolkit
+
+`nonos_toolkit`, the library every app links to draw with: theme and roles,
+sizes and the display scale, widgets, icons, TrueType text and the paint layer.
+The same crate also builds the toolkit service, which only answers a health
+check and an animation tick, and is no longer started at boot. Explained in
+[Design system](../userland/design-system/README.md). Code:
+`userland/toolkit/src/lib.rs`.
+
 ## TPM
 
 The TPM 2.0 chip. NONOS keeps its rollback floor there, derives machine keys and
@@ -56,6 +65,16 @@ the loader compiles in the kernel's keys; for a tree that lacks a capsule's
 files, the flake builds no kernel and writes a note naming the capsule.
 Explained in [Build](../build/README.md). Code: `tools/nix/image.nix`,
 `tools/nix/artifacts.nix`.
+
+## Widget
+
+A piece of interface from `nonos_toolkit::widgets`, such as a `Button`, `Row` or
+`Table`: built with `new` and builder methods, given its `State` by the app,
+drawn into a rect with `draw`, and asked what a point hits with `hit`, which
+uses the same geometry as `draw`. A widget keeps no state of its own and takes
+every colour from the roles. Explained in
+[Widgets](../userland/design-system/widgets.md). Code:
+`userland/toolkit/src/widgets/`.
 
 ## ZeroState
 

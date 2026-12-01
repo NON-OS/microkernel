@@ -35,5 +35,5 @@ pub(super) unsafe fn over(cell: *mut u32, r: u32, g: u32, b: u32, a: u32) {
             | ((b * a + db * ia) / 255)
     };
     // SAFETY: cell is inside the surface (the caller's promise).
-    unsafe { core::ptr::write_volatile(cell, 0xFF00_0000 | out) };
+    unsafe { core::ptr::write_volatile(cell, (0xFF << 24) | out) };
 }

@@ -21,9 +21,9 @@ use alloc::vec::Vec;
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_marketplace_abi::MarketplaceEntry;
+use nonos_toolkit::widgets::Rect;
 
 use crate::wallet::etna::parts::quiet::quiet_group;
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::GAP;
 use crate::wallet::publish::{FOCUS_AGENT, FOCUS_AMOUNT, FOCUS_URI};
 use crate::wallet::screen::hits::{self, Press};

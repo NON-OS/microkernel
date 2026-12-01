@@ -61,8 +61,11 @@ pub fn build_context(
         pending: crate::state::ctx::pending::Pending::new(),
         trusted: crate::state::trusted::Trusted::default(),
         dialog_focus: crate::state::dialog_keys::DialogFocus::new(),
+        prompt_pointer: nonos_toolkit::widgets::Pointer::new(),
+        tile_pointer: nonos_toolkit::widgets::Pointer::new(),
         switch: crate::state::ctx::switch::SwitchOrder::default(),
         pointer_shape: Default::default(),
         lock: Default::default(),
+        palette: crate::render::palette::current(),
     }
 }

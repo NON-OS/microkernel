@@ -20,11 +20,11 @@ use alloc::format;
 use alloc::string::String;
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use super::super::hits::{self, Press};
 use crate::wallet::chain;
 use crate::wallet::etna::parts::fact::fact;
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::GAP;
 use crate::wallet::screen::amounts;
 use crate::wallet::screen::shield::parts::{chips, field};

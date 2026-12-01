@@ -34,10 +34,10 @@ use crate::state::Context;
 pub fn refresh_taskbar(ctx: &mut Context) {
     let r = dock_area_rect(ctx.width, ctx.height);
     // The dock's own frame: a show or hide is in its area.
-    match super::repaint::owed_parts(ctx, &[(r.x, r.y, r.width, r.height)], false) {
+    match super::repaint::owed_parts(ctx, &[(r.x, r.y, r.w, r.h)], false) {
         Some(parts) => super::repaint::show_parts(ctx, parts),
         None => {
-            let dock = [(r.x, r.y, r.width, r.height)];
+            let dock = [(r.x, r.y, r.w, r.h)];
             for &(x, y, w, h) in paint_chrome_in(ctx, Changed::Whole).owed().of(&dock) {
                 let rid = ctx.issue_request_id();
                 let _ = push_damage_commit(ctx.ports.compositor_port, rid, x, y, w, h);

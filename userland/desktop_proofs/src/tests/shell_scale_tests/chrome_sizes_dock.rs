@@ -42,8 +42,8 @@ fn the_dock_band_is_the_shells_dock_at_every_scale() {
         // under it, so a dock hidden over a full-screen window leaves none.
         let (d, a) = (bottom_dock_rect(w, h), dock_area_rect(w, h));
         assert!(a.x + px(3) <= d.x && a.y + px(3) <= d.y, "{w}x{h}");
-        assert!(a.x + a.width >= d.x + d.width + px(3), "{w}x{h}");
-        assert_eq!(a.y + a.height, h, "{w}x{h}");
+        assert!(a.x + a.w >= d.x + d.w + px(3), "{w}x{h}");
+        assert_eq!(a.y + a.h, h, "{w}x{h}");
     }
     set_scale(4);
 }

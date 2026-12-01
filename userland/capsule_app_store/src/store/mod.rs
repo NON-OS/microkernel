@@ -24,6 +24,7 @@ mod channel_held;
 mod event;
 mod event_actions;
 mod event_click;
+mod event_hover;
 mod event_keys;
 mod event_rows;
 mod event_search;
@@ -67,8 +68,8 @@ mod state_refresh;
 mod state_select;
 mod state_window;
 mod tab;
-mod theme;
 mod tier_fit;
+mod tone;
 mod ui;
 mod verdict;
 

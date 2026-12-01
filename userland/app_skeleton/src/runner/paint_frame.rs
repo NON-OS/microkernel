@@ -17,7 +17,6 @@
 use nonos_toolkit::decorations::FrameState;
 
 use crate::app::{App, AppManifest};
-use crate::clients::toolkit;
 use crate::discover::Peers;
 use crate::setup::WindowBinding;
 use crate::swap::Damage;
@@ -26,7 +25,6 @@ use super::changed_band::{present_rows, Shown};
 use super::paint_draw::draw;
 use super::present_frame::{present, present_parts, ACQUIRE_MS};
 use super::request_id::next;
-use super::theme_handshake::follow_theme;
 
 /*
  * The compositor reads the buffer a window's layer shows whenever it
@@ -64,7 +62,6 @@ pub(super) fn paint<A: App>(
     if !present(binding, peers.compositor, next(request_id), i, whole) {
         return false;
     }
-    tell_toolkit(binding, peers.toolkit, next(request_id));
     true
 }
 
@@ -102,15 +99,5 @@ pub(super) fn paint_changed<A: App>(
     if !presented {
         return false;
     }
-    tell_toolkit(binding, peers.toolkit, next(request_id));
     true
-}
-
-/// Tell the toolkit of the frame just shown and read back its theme
-/// revision. It attaches and paints nothing for this: a cheap per-frame call.
-pub(super) fn tell_toolkit(binding: &WindowBinding, port: u32, request_id: u32) {
-    let (handle, w, h) = (binding.surface_handle(), binding.width, binding.height);
-    if let Ok(revision) = toolkit::ui_frame(port, request_id, handle, w, h) {
-        follow_theme(port, request_id, revision);
-    }
 }

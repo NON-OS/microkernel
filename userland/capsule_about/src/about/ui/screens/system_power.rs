@@ -15,26 +15,29 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_app_skeleton::PaintBuffer;
-use nonos_libc::mk_battery_state;
 
 use crate::about::data::battery::rows;
+use crate::about::data::machine::battery_state;
 
 use super::super::card::{self, titled};
-use super::super::kv::{kv, ROW_H};
-use super::super::metrics::CARD_PAD;
+use super::super::kv::{kv, row_h};
+use super::super::metrics::metrics;
 
-pub const HEIGHT: u32 = card::OVERHEAD + ROW_H * 3;
+pub fn height() -> u32 {
+    card::overhead() + row_h() * 3
+}
 
 // The battery as the bar reads it, from the same call: the charge, whether
 // firmware says it is charging, and the AC adapter. A row with nothing to
 // say (a desktop's state) is left out rather than drawn as a guess.
 pub fn paint(fb: &mut PaintBuffer, x: u32, y: i32, w: u32) {
-    let top = titled(fb, x, y, w, HEIGHT, b"Power");
+    let (pad, step) = (metrics().card_pad, row_h());
+    let top = titled(fb, x, y, w, height(), b"Power");
     let mut pct = [0u8; 4];
-    let [charge, state, ac] = rows(mk_battery_state(), &mut pct);
+    let [charge, state, ac] = rows(battery_state(), &mut pct);
     let all: [(&[u8], &[u8]); 3] = [(b"Battery", charge), (b"State", state), (b"AC", ac)];
     for (i, (label, value)) in all.into_iter().filter(|r| !r.1.is_empty()).enumerate() {
-        let row_y = top + (i as u32 * ROW_H) as i32;
-        kv(fb, x + CARD_PAD, row_y, card::inner(w), label, value, false);
+        let row_y = top + (i as u32 * step) as i32;
+        kv(fb, x + pad, row_y, card::inner(w), label, value, false);
     }
 }

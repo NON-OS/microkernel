@@ -18,12 +18,10 @@
 //! folder's item count, or the kind of file, cut to fit the cell.
 
 use crate::render::measure_aa::measure_aa;
-use crate::render::palette;
 use crate::render::text_aa::text_aa;
 use crate::render::ui_font::META_PX;
 use crate::state::Context;
 
-const META_FG: u32 = palette::TEXT_DIM;
 pub(super) const META_CAP: usize = 16;
 
 // The dimmer second line, saying what the entry holds or is.
@@ -31,7 +29,7 @@ pub(super) fn paint_meta(ctx: &Context, item: &crate::vfs_client::Entry, cx: u32
     let mut buf = [0u8; META_CAP];
     let meta = meta_text(item, &mut buf);
     let x = cx + cw.saturating_sub(measure_aa(meta, META_PX)) / 2;
-    text_aa(ctx, x, y, meta, META_FG, META_PX);
+    text_aa(ctx, x, y, meta, ctx.palette.text_dim, META_PX);
 }
 
 // A folder says how many entries it holds; a file says what its suffix makes

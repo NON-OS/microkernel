@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A press taken by what is drawn over the desktop, in this order: the
-//! power-off confirmation, the live and delete prompts, the two consents,
-//! the toasts' panel, the Launchpad.
+//! power-off confirmation, the display input menu, the prompt that is up
+//! (the live and delete prompts, the two consents), the toasts' panel, the
+//! Launchpad.
 
 #[cfg(feature = "desktop-dock")]
 use crate::server::handlers::launchpad;
@@ -31,16 +32,7 @@ pub(super) fn consumed(ctx: &mut Context, by: Routed, px: u32, py: u32) -> bool 
     if super::super::handlers::input_menu::click(ctx, by, px, py) {
         return true;
     }
-    if super::super::handlers::live_prompt::click(ctx, px, py) {
-        return true;
-    }
-    if super::super::handlers::delete_prompt::click(ctx, px, py) {
-        return true;
-    }
-    if super::super::handlers::consent::click(ctx, px, py) {
-        return true;
-    }
-    if super::super::handlers::pkg_consent::click(ctx, px, py) {
+    if super::super::handlers::prompt_click::click(ctx, by, px, py) {
         return true;
     }
     // A press on the toasts' panel puts it away; it is drawn over every

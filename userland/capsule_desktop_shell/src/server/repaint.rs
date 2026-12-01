@@ -102,5 +102,5 @@ pub(super) fn dock_owed(ctx: &Context) -> bool {
 }
 
 pub(super) fn area(r: Rect) -> Area {
-    (r.x, r.y, r.width, r.height)
+    (r.x, r.y, r.w, r.h)
 }

@@ -27,7 +27,7 @@ mod tool_icons;
 mod view;
 
 #[cfg(feature = "desktop-dock")]
-pub(crate) use dots::hit as dots_hit;
+pub(crate) use dots::{hit as dots_hit, tabs_lit};
 #[cfg(feature = "desktop-dock")]
 pub use hit::{hit_target, Target};
 #[cfg(feature = "desktop-dock")]

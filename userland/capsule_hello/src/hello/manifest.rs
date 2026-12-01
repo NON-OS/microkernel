@@ -18,7 +18,7 @@ use nonos_app_skeleton::{window_for, AppManifest, WindowKind};
 
 /// The content area paint.rs lays out; the window adds the frame.
 pub const WIDTH: u32 = 360;
-pub const HEIGHT: u32 = 180;
+pub const HEIGHT: u32 = 220;
 const WINDOW: (u32, u32) = window_for(WIDTH, HEIGHT);
 
 const WINDOW_ID: u32 = 0x4845_4C4F;

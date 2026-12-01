@@ -22,6 +22,7 @@ use crate::render::layout::{foot_top, menubar_height};
 use crate::render::{desktop_icons, desktop_menu};
 use crate::server::desktop;
 use crate::state::Context;
+use nonos_toolkit::widgets::Pointer;
 
 /// While the menu is open, the next press picks an item or dismisses it.
 ///
@@ -42,7 +43,7 @@ pub(super) fn pick(ctx: &mut Context, px: u32, py: u32) {
         _ => {}
     }
     ctx.desk_ui.desktop_menu = None;
-    ctx.desk_ui.menu_hover = None;
+    ctx.desk_ui.menu_pointer = Pointer::new();
     ctx.desk_ui.menu_target = None;
     match was {
         Some(r) => super::super::repaint::repaint_part(ctx, r),
@@ -59,9 +60,9 @@ pub(super) fn open(ctx: &mut Context, px: u32, py: u32) {
         let alone = ctx.menubar.open.is_none();
         ctx.desk_ui.menu_target = desktop_icons::hit(ctx, px, py);
         ctx.menubar.open = None;
-        ctx.menubar.hover = None;
+        ctx.menubar.pointer = Pointer::new();
         ctx.desk_ui.desktop_menu = Some((px, py));
-        ctx.desk_ui.menu_hover = None;
+        ctx.desk_ui.menu_pointer = Pointer::new();
         match desktop_menu::reach(ctx).filter(|_| alone) {
             Some(r) => super::super::repaint::repaint_part(ctx, r),
             None => super::super::repaint::repaint(ctx),

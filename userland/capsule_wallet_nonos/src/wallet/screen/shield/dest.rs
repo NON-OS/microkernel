@@ -21,9 +21,9 @@
  */
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use super::chips::chips;
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::GAP;
 use crate::wallet::screen::hits::Press;
 use crate::wallet::state::shield_ui::ShieldUi;

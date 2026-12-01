@@ -51,7 +51,7 @@ pub fn sync(ctx: &mut Context) {
                 rid,
                 TASKBAR_WINDOW_ID,
                 WINDOW_KIND_POPUP,
-                (r.x, r.y, r.width, r.height),
+                (r.x, r.y, r.w, r.h),
             );
             if opened.is_ok() {
                 ctx.taskbar.window_open = true;

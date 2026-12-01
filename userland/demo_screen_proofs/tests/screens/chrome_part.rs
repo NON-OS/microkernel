@@ -34,7 +34,7 @@ use demo_screen_proofs::vfs_client::Entry;
 const SIZES: [(u32, u32); 2] = [(1280, 800), (1920, 1080)];
 
 fn changed_outside(w: u32, a: &Desk, b: &Desk, r: Rect) -> Vec<(u32, u32)> {
-    let inside = |x: u32, y: u32| x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height;
+    let inside = |x: u32, y: u32| x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
     let px = |i: usize| (i as u32 % w, i as u32 / w);
     let differ =
         |p: &[u32], q: &[u32]| -> Vec<usize> { (0..p.len()).filter(|&i| p[i] != q[i]).collect() };
@@ -44,6 +44,20 @@ fn changed_outside(w: u32, a: &Desk, b: &Desk, r: Rect) -> Vec<(u32, u32)> {
     out
 }
 
+/// A point on row `row` of the open menu, found by the menu's own hit test,
+/// so the pointer put there lights that row as a real one would.
+fn on_row(
+    c: &Context,
+    frame: fn(&Context) -> Option<Rect>,
+    hit: fn(&Context, u32, u32) -> Option<usize>,
+    row: usize,
+) -> Option<(i32, i32)> {
+    let f = frame(c)?;
+    let x = f.x + f.w / 2;
+    let y = (f.y..f.y + f.h).find(|&y| hit(c, x, y) == Some(row))?;
+    Some((x as i32, y as i32))
+}
+
 #[test]
 fn a_row_lit_in_the_desktop_menu_changes_its_panel_only() {
     for (w, h) in SIZES {
@@ -51,7 +65,14 @@ fn a_row_lit_in_the_desktop_menu_changes_its_panel_only() {
             paint_seen(
                 w,
                 h,
-                |c| (c.desk_ui.desktop_menu, c.desk_ui.menu_hover) = (Some((w / 3, h / 3)), hover),
+                |c| {
+                    c.desk_ui.desktop_menu = Some((w / 3, h / 3));
+                    let on =
+                        hover.and_then(|r| on_row(c, desktop_menu::frame, desktop_menu::hit, r));
+                    if let Some((x, y)) = on {
+                        c.desk_ui.menu_pointer.moved(x, y);
+                    }
+                },
                 desktop_menu::frame,
             )
         };
@@ -75,7 +96,14 @@ fn a_row_lit_in_a_menubar_drop_down_changes_its_panel_only() {
                 paint_seen(
                     w,
                     h,
-                    |c| (c.menubar.open, c.menubar.hover) = (Some(title), hover),
+                    |c| {
+                        c.menubar.open = Some(title);
+                        let on = hover
+                            .and_then(|r| on_row(c, menubar_menu::frame, menubar_menu::row_hit, r));
+                        if let Some((x, y)) = on {
+                            c.menubar.pointer.moved(x, y);
+                        }
+                    },
                     menubar_menu::frame,
                 )
             };
@@ -112,7 +140,7 @@ fn a_dragged_icon_changes_only_where_it_was_and_is() {
             let (was, now) = (was.expect("drawn"), now.expect("drawn"));
             assert_ne!(a.chrome, b.chrome, "{w}x{h}: the icon moved");
             let within = |(x, y): &(u32, u32), r: Rect| {
-                *x >= r.x && *x < r.x + r.width && *y >= r.y && *y < r.y + r.height
+                *x >= r.x && *x < r.x + r.w && *y >= r.y && *y < r.y + r.h
             };
             let stray: Vec<_> =
                 changed_outside(w, &a, &b, was).into_iter().filter(|p| !within(p, now)).collect();

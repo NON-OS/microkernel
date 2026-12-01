@@ -22,6 +22,7 @@ use nonos_toolkit::decorations::{DecorationHit, FrameState};
 
 use super::boot::INITIAL_PAINT_ATTEMPTS;
 use super::paint_frame::paint;
+use super::theme_follow::follow;
 
 pub(super) fn prime_frame<A: App>(
     app: &mut A,
@@ -30,6 +31,7 @@ pub(super) fn prime_frame<A: App>(
     peers: &Peers,
     request_id: &mut u32,
 ) -> bool {
+    let _ = follow();
     for _ in 0..INITIAL_PAINT_ATTEMPTS {
         let state = FrameState { hover: DecorationHit::None, focused: true };
         if paint(app, manifest, binding, (state, false), peers, request_id) {

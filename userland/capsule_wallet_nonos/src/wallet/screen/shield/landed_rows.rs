@@ -18,12 +18,12 @@
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::{EventOutcome, PaintBuffer};
+use nonos_toolkit::widgets::Rect;
 
 use super::landed_move::{landed, said, ROW_MOVE};
 use crate::wallet::arm::gate::greyed;
 use crate::wallet::etna::parts::fact::fact;
 use crate::wallet::etna::parts::quiet::quiet_group;
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::GAP;
 use crate::wallet::order::fees::exact;
 use crate::wallet::screen::hits::{self, Press};

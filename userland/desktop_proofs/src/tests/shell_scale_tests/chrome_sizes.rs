@@ -31,6 +31,17 @@ fn the_runtimes_chrome_is_the_shells_at_every_scale() {
     use crate::runner::chrome::menubar_for;
     for (w, h) in SCREENS {
         set_scale(quarters_for(w, h));
+        assert_eq!(nonos_toolkit::design::scale::scale().px(46), px(46), "{w}x{h}");
+        crate::shell_label_tests::label_reads_as_shell_text(&format!("{w}x{h}"));
+        crate::shell_menu_tests::menus_light_where_they_are_clicked(&format!("{w}x{h}"));
+        crate::shell_prompt_tests::prompts_light_where_they_are_clicked(&format!("{w}x{h}"));
+        crate::shell_pkg_prompt::tests::pkg_prompt_shows_the_whole_list(&format!("{w}x{h}"), w, h);
+        crate::shell_pkg_prompt::tests::pkg_prompt_holds_approve_while_cut(&format!("{w}x{h}"), w, h);
+        crate::shell_toast_tests::toasts_stack_in_their_boxes(&format!("{w}x{h}"));
+        #[cfg(feature = "desktop-dock")]
+        crate::shell_dock_tests::dock_tiles_light_where_they_are_clicked(&format!("{w}x{h}"));
+        crate::shell_cut_tests::cuts_agree_with_the_old_cut(&format!("{w}x{h}"));
+        crate::shell_page_tabs_tests::page_tabs_select_where_they_are_clicked(&format!("{w}x{h}"));
         assert_eq!(menubar_for(w, h), px(46), "{w}x{h}");
         // Green takes full screen: from the foot of the bar down to the
         // bottom edge, the full width, dock or none.

@@ -30,33 +30,35 @@ use crate::store::progress_text::waiting_behind;
 use crate::store::reasons::reason;
 use crate::store::route_offer::progress_line;
 use crate::store::state::State;
-use crate::store::theme::{ACCENT, DANGER, MUTED, OK};
+use crate::store::tone::Tone;
 use crate::store::verdict::Verdict;
 
-pub(super) fn headline(state: &State, listing: &Listing, r: &Readiness) -> (Vec<u8>, u32) {
+pub(super) fn headline(state: &State, listing: &Listing, r: &Readiness) -> (Vec<u8>, Tone) {
     let v = Verdict::of(r);
     let checking = listing.known.recheck_at.is_some();
     let hue = match v {
-        Verdict::Ready => OK,
-        Verdict::Installed => ACCENT,
-        Verdict::Checking if checking => ACCENT,
-        Verdict::Checking | Verdict::Blocked => DANGER,
+        Verdict::Ready => Tone::Ok,
+        Verdict::Installed => Tone::Accent,
+        Verdict::Checking if checking => Tone::Accent,
+        Verdict::Checking | Verdict::Blocked => Tone::Danger,
     };
-    // A blocked listing says which gate stopped it.
+    /* A blocked listing says which gate stopped it. */
     let said = match v {
         Verdict::Checking | Verdict::Blocked => reason(r, checking).unwrap_or(v.sentence()),
         _ => v.sentence(),
     };
-    // Once the person has asked, what happened is the headline. Installed
-    // says where it is held (`installed_line`): never "kept" for what goes.
+    /*
+     * Once the person has asked, what happened is the headline. Installed
+     * says where it is held (`installed_line`): never "kept" for what goes.
+     */
     let (line, tone) = match listing.progress {
-        Progress::Installed => (installed_line(&listing.id).as_bytes(), OK),
+        Progress::Installed => (installed_line(&listing.id).as_bytes(), Tone::Ok),
         p if refused_uninstall(p, listing.removing) => {
-            (&b"The system would not start the uninstall; press u to ask again"[..], DANGER)
+            (&b"The system would not start the uninstall; press u to ask again"[..], Tone::Danger)
         }
         p => p.sentence().unwrap_or((said, hue)),
     };
-    // While a tier's model comes, the fetcher's line is the headline.
+    /* While a tier's model comes, the fetcher's line is the headline. */
     let fetching = state.fetch_of(listing).map(|s| progress_line(&s));
     /* Queued behind another install: which, and how far it has got. */
     let behind = (listing.progress == Progress::Queued)
@@ -67,8 +69,8 @@ pub(super) fn headline(state: &State, listing: &Listing, r: &Readiness) -> (Vec<
             waiting_behind(&ahead.name, how.as_deref())
         });
     match (fetching, behind) {
-        (Some(said), _) => (said.into_bytes(), ACCENT),
-        (None, Some(said)) => (said, MUTED),
+        (Some(said), _) => (said.into_bytes(), Tone::Accent),
+        (None, Some(said)) => (said, Tone::Muted),
         (None, None) => (with_detail(listing, line), tone),
     }
 }

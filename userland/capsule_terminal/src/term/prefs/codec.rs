@@ -22,7 +22,7 @@ mod codec_decode;
 pub use codec_decode::decode;
 
 pub const MAGIC: [u8; 4] = *b"NTP1";
-pub const VERSION: u16 = 2;
+pub const VERSION: u16 = 3;
 pub const HEAD: usize = 12;
 pub const LEN: usize = HEAD + projects::BYTES;
 

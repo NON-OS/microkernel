@@ -60,6 +60,9 @@ nonos_hwreport = { path = "../nonos_hwreport" }
 nonos_shell = { path = "../nonos_shell" }
 nonos_hash = { path = "../nonos_hash" }
 nonos_policy_client = { package = "demo_screen_proofs_policy_shim", path = "policy_shim" }
+# The game the 2048 palette proof mounts its painter against, as
+# capsule_game_2048 links it.
+tools_2048 = { package = "tools-2048", path = "../upstream-src/tools-2048" }
 
 [features]
 # The terminal's self-test build; never on here.

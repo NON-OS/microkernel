@@ -26,6 +26,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use super::super::hits::{self, Press};
 use super::super::page::{edges, lead};
@@ -35,7 +36,6 @@ use crate::wallet::etna::frame::{begin, end};
 use crate::wallet::etna::frame_spec::FrameSpec;
 use crate::wallet::etna::parts::action::Weight;
 use crate::wallet::etna::parts::quiet::quiet_group;
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::state::State;
 
 const LEAD: &str = "Every account here comes from the same recovery words, numbered as \

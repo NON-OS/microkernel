@@ -16,6 +16,8 @@
 
 use alloc::string::String;
 
+use nonos_toolkit::widgets::Controls;
+
 use super::{Chrome, Origin, PaintTrack};
 use crate::browser::omnibox::{Damage, Focus, History, LineEdit};
 
@@ -29,7 +31,7 @@ impl Chrome {
             current_url: String::new(),
             last_target: String::new(),
             history: History::new(),
-            search: String::from(crate::browser::settings::SEARCH_TEMPLATE),
+            search: String::from(crate::browser::shell::search::DEFAULT_SEARCH),
             text_off: 0,
             hover_href: None,
             notice: None,
@@ -38,6 +40,11 @@ impl Chrome {
             nav_gen: 0,
             loading_gen: 0,
             origin: Origin::Auto,
+            bar: Controls::acting_on_press(),
+            side: Controls::acting_on_press(),
+            settings: Controls::acting_on_press(),
+            reader: Controls::acting_on_press(),
+            pages: Controls::acting_on_press(),
         }
     }
 }

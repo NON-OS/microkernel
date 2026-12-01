@@ -1,0 +1,33 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+use super::Palette;
+
+/// The dark pages: the light ones' ink and surfaces inverted, their accents
+/// lifted so they still read on the darker grounds.
+pub static DARK: Palette = Palette {
+    ground: 0xFF0F_141C,
+    surface: 0xFF16_1C26,
+    sidebar: 0xFF12_1822,
+    field: 0xFF1E_2633,
+    ink: 0xFFE6_EDF5,
+    ink2: 0xFFB8_C4D6,
+    muted: 0xFF8A_97AB,
+    accent: 0xFF5B_8DEF,
+    accent_soft: 0xFF23_3554,
+    sky: 0xFF1C_2B45,
+    shadow: 0x6000_0000,
+};

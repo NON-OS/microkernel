@@ -17,19 +17,28 @@
 //! The inset panel the input line is drawn on.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
 
 use crate::layout::Rect;
-use crate::paint::constants::TEXT_LEFT;
+use crate::paint::constants::text_left;
 use crate::paint::metrics::Metrics;
 use crate::paint::shade::elevate;
 use crate::term::theme::types::Theme;
 
+/// How far, in logical pixels, the input bar rises above the line it holds;
+/// it reaches one pixel further below it.
+const BAR_RISE: u32 = 3;
+/// Width of the bar's accent stripe, in logical pixels.
+const STRIPE_W: u32 = 2;
+
 // Warp-style input bar: an inset panel behind the prompt with a left
 // accent stripe, drawn first so the prompt and text land on top.
 pub(super) fn draw_bar(fb: &mut PaintBuffer, r: Rect, m: Metrics, t: &Theme) {
-    let bar_x = r.x + TEXT_LEFT / 2;
-    let bar_w = r.w.saturating_sub(TEXT_LEFT);
-    let bar_y = r.y.saturating_sub(3);
-    fb.fill_rect(bar_x, bar_y, bar_w, m.lh + 4, elevate(t.bg, 12));
-    fb.fill_rect(bar_x, bar_y, 2, m.lh + 4, t.accent);
+    let (s, inset) = (scale(), text_left());
+    let bar_x = r.x + inset / 2;
+    let bar_w = r.w.saturating_sub(inset);
+    let bar_y = r.y.saturating_sub(s.px(BAR_RISE));
+    let bar_h = m.lh + s.px(BAR_RISE + 1);
+    fb.fill_rect(bar_x, bar_y, bar_w, bar_h, elevate(t.bg, 12));
+    fb.fill_rect(bar_x, bar_y, s.px(STRIPE_W), bar_h, t.accent);
 }

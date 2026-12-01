@@ -21,16 +21,16 @@ mod action;
 mod frame;
 mod hit;
 mod items;
+mod menu;
 mod metrics;
 mod off_rows;
-mod origin;
 mod paint;
 mod rows;
 mod title_geom;
 
 pub use action::MenuAction;
 pub use frame::{frame, reach};
-pub use hit::{row_hit, title_hit};
+pub use hit::{lit, row_hit, title_hit};
 pub use items::{action, focused};
 pub use paint::{paint, paint_titles};
 pub use title_geom::titles_right;

@@ -20,7 +20,7 @@
 
 use spin::Mutex;
 
-use crate::wallet::etna::rect::Rect;
+use nonos_toolkit::widgets::Rect;
 
 #[path = "hits_press.rs"]
 mod press;

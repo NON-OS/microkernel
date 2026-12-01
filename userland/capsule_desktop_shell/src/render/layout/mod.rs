@@ -24,7 +24,7 @@ mod rects;
 
 #[cfg(feature = "desktop-dock")]
 pub use dock::{
-    dock_box_inset, dock_divider_w, dock_gap, dock_pad, launchpad_slot_x, taskbar_entry_w,
+    dock_box_inset, dock_divider_w, dock_pad, dock_stride, launchpad_slot_x, taskbar_entry_w,
 };
 pub use foot::foot_top;
 #[cfg(feature = "desktop-dock")]

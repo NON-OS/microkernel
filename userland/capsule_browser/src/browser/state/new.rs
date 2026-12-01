@@ -16,11 +16,20 @@
 
 use alloc::string::String;
 use alloc::vec::Vec;
+use core::sync::atomic::{AtomicU32, Ordering};
 
-use super::{Chrome, PaintTrack, State, View, CHROME_H};
+use nonos_toolkit::design::scale::scale;
+
+use super::{Chrome, PaintTrack, State, View};
+use crate::browser::manifest::{HEIGHT, WIDTH};
+use crate::browser::ui::layout::{compute, SidebarMode};
+
+static SERIAL: AtomicU32 = AtomicU32::new(0);
 
 impl State {
     pub fn new() -> Self {
+        let (w, h) = (scale().px(WIDTH) as i32, scale().px(HEIGHT) as i32);
+        let layout = compute(w, h, SidebarMode::default());
         State {
             status: String::from("ready"),
             pending_nav: None,
@@ -29,10 +38,10 @@ impl State {
             page_dom: None,
             world: None,
             engine: None,
-            settings_open: false,
             focus: None,
             pending_post: None,
             scroll: 0,
+            laid_q: scale().quarters(),
             sockets_port: 0,
             view: View::Home,
             fetch: None,
@@ -48,8 +57,16 @@ impl State {
             keep: None,
             font_queue: Vec::new(),
             font_seen: Vec::new(),
-            viewport_w: crate::browser::manifest::WIDTH,
-            viewport_h: crate::browser::manifest::HEIGHT - CHROME_H,
+            viewport_w: layout.content.w as u32,
+            viewport_h: layout.content.h as u32,
+            layout,
+            on_start: true,
+            on_own: true,
+            group: None,
+            serial: SERIAL.fetch_add(1, Ordering::Relaxed),
+            title: String::new(),
+            visited: None,
+            downloaded: None,
             css_queue: Vec::new(),
             style_hold: crate::browser::fetch::StyleHold::default(),
             page_css: String::new(),
@@ -58,6 +75,7 @@ impl State {
             pool: crate::browser::fetch::Pool::new(),
             ui: Chrome::new(),
             track: PaintTrack::new(),
+            scope: Default::default(),
         }
     }
 }

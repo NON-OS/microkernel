@@ -16,6 +16,7 @@
 
 //! The painter.
 
+mod bytes;
 mod card;
 pub mod chrome;
 mod counter;
@@ -28,17 +29,16 @@ pub mod geometry;
 mod headline;
 mod headline_failed;
 mod hex;
+pub mod hover;
+mod hover_look;
 pub mod metrics;
 mod price_lines;
 mod proof_pane;
 mod rows;
-mod scrollbar;
-mod searchbar;
 mod standing;
 mod status;
-mod text;
+mod tab_strip;
+pub mod target;
 mod tier_path;
-mod wrap;
-mod wrap_whole;
 
 pub use frame::frame;

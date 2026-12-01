@@ -28,7 +28,7 @@ fn the_record_shape_is_the_documented_one() {
     assert_eq!(HEAD, 12);
     assert_eq!(LEN, HEAD + 1 + MAX_PROJECTS * (1 + PATH_CAP));
     assert_eq!(MAGIC, *b"NTP1");
-    assert_eq!(VERSION, 2);
+    assert_eq!(VERSION, 3);
 }
 
 /// These are the values `State::new` hardcoded before preferences existed, so

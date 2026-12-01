@@ -13,6 +13,8 @@ pub mod fetch_banner;
 // The lift the bars and blocks are drawn on, for the themes' contrast.
 #[path = "../../capsule_terminal/src/paint/shade.rs"]
 pub mod shade;
+/// The search bar's boxes, at the path the capsule names them by.
+pub use crate::find_view;
 
 #[cfg(test)]
 mod banner_tests;

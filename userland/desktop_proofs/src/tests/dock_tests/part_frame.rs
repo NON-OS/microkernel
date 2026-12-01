@@ -26,7 +26,7 @@ const SCREEN: (u32, u32) = (1920, 1080);
 const TOASTS: Area = (1480, 890, 420, 96);
 
 fn area(r: Rect) -> Area {
-    (r.x, r.y, r.width, r.height)
+    (r.x, r.y, r.w, r.h)
 }
 
 fn strips() -> (Area, Area) {

@@ -14,28 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The palette modules, with `Rect` mirrored as plain data.
-
-#[path = "../../../capsule_terminal/src/layout"]
-pub mod layout {
-    pub mod types {
-        #[derive(Clone, Copy, PartialEq, Debug, Default)]
-        pub struct Rect {
-            pub x: u32,
-            pub y: u32,
-            pub w: u32,
-            pub h: u32,
-        }
-    }
-
-    pub use types::Rect;
-}
+//! The palette modules, mounted by path.
 
 #[path = "../../../capsule_terminal/src/palette"]
 pub mod palette {
     pub mod entry;
     pub mod filter;
-    pub mod geom;
     pub mod state;
     pub mod state_edit;
     pub mod verbs;

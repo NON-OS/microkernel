@@ -28,5 +28,5 @@ pub fn ghost_rect(ctx: &Context) -> Option<Rect> {
     ctx.desk_ui.drag_from.and_then(|i| ctx.desktop_items.get(i))?;
     let x = ctx.desk_ui.drag_x.saturating_sub(icon() / 2);
     let y = ctx.desk_ui.drag_y.saturating_sub(icon() / 2);
-    Some(Rect { x, y, width: icon(), height: icon() })
+    Some(Rect { x, y, w: icon(), h: icon() })
 }

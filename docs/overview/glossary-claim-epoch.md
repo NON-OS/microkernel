@@ -39,6 +39,16 @@ gates take a capsule on its Merkle path without the STARK proof, and the seal
 refuses it for a release. Explained in [The
 seal](../build/seal.md#without-the-release-keys). Code: `tools/nonos-dev-image`.
 
+## Device pixel ratio
+
+How many screen pixels the Browser draws per CSS pixel: the display scale, read
+in quarters. A page is laid out in CSS pixels against the pane divided by it,
+then carried into screen pixels in one pass, so it keeps the size its author
+meant; media queries on `resolution` answer it, and scripts see CSS pixels.
+Explained in [Display
+scale](../userland/design-system/scaling.md#in-a-web-page). Code:
+`userland/capsule_browser/src/browser/layout/boxmodel/post/device.rs`.
+
 ## Device secret
 
 Four field words the TPM derives as the witness of the anonymous device proof,
@@ -65,3 +75,13 @@ against the disk and against each other before it uses any; a live stick's plan
 names no volume. Explained in [Storage
 drivers](../drivers/storage/README.md#the-disk-layout). Code:
 `src/fs/blockfs_volume/plan_types.rs`.
+
+## Display scale
+
+How many screen pixels an app draws per logical pixel, counted in quarters: 4 is
+1x, 6 is 1.5x, 8 is 2x. The app skeleton sets it once per process from the
+display's short side, and every widget converts its logical sizes through
+`scale().px`, so an app comes out the same size to the eye on any panel.
+Explained in [Display scale](../userland/design-system/scaling.md). Code:
+`userland/toolkit/src/design/scale.rs`,
+`userland/capsule_install/brand/src/scale_rule.rs`.

@@ -21,10 +21,6 @@
  * the same functions on the host.
  */
 
-#[path = "typed_tail.rs"]
-mod tail;
-pub use tail::tail_start;
-
 /* nox1 then base32 (a to z, 2 to 7) of the 1,253 address bytes: 2,009
  * letters. The checksum inside is checked by the service. */
 const ADDR_LEN: usize = 2009;

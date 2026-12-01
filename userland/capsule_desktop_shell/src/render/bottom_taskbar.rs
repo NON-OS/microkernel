@@ -16,42 +16,60 @@
 
 //! The dock: a tile for each app, then the Launchpad slot.
 
+use alloc::vec::Vec;
+
 use super::dock_marks::{draw_divider, draw_launchpad_button, icon_size, running_dot};
-use super::layout::{bottom_dock_rect, dock_box_inset, dock_gap, dock_pad, taskbar_entry_w, Rect};
-use super::palette;
+use super::dock_view::{self, Tile};
+use super::layout::{bottom_dock_rect, dock_box_inset, dock_pad, dock_stride, taskbar_entry_w};
+use super::surface::surface;
 use crate::state::apps::DOCK_APPS;
 use crate::state::{Context, LAUNCHER_APPS, TASKBAR_NO_ACTIVE};
+use nonos_toolkit::widgets::Rect;
 
-const TILE_RADIUS_LOGICAL: u32 = 10;
+/* An app's mark at the share of its tile the Launchpad's badges give it. */
+const GLYPH_LOGICAL: u32 = 21;
+
+/* The app tiles' boxes, which the paint, the light and the click all use. */
+fn tile_boxes(width: u32, height: u32) -> Vec<Rect> {
+    let dock = bottom_dock_rect(width, height);
+    let (left, top) = (dock.x + dock_pad(), dock.y + dock_box_inset());
+    let h = dock.h - 2 * dock_box_inset();
+    dock_view::row(left, top, taskbar_entry_w(), h, dock_stride(), DOCK_APPS)
+}
+
+pub fn dock_tile_hit(width: u32, height: u32, x: u32, y: u32) -> Option<usize> {
+    dock_view::hit(&tile_boxes(width, height), x as i32, y as i32)
+}
+
+pub fn dock_lit(ctx: &Context) -> (Option<usize>, Option<usize>) {
+    dock_view::lit(&tile_boxes(ctx.width, ctx.height), &ctx.tile_pointer)
+}
+
+fn tile(ctx: &Context, index: usize) -> Tile {
+    let t = &ctx.taskbar;
+    let app = &LAUNCHER_APPS[index];
+    Tile {
+        icon: super::icons::icon_id(app.icon),
+        open: t.open[index],
+        active: t.active != TASKBAR_NO_ACTIVE && t.active as usize == index,
+        pulsing: t.pulse_until_ms[index] > 0,
+        off: crate::apps_off::is_off(app.service),
+    }
+}
 
 pub fn paint_bottom_taskbar(ctx: &Context) {
-    let dock = bottom_dock_rect(ctx.width, ctx.height);
-    let box_top = dock.y + dock_box_inset();
-    let box_h = dock.height - 2 * dock_box_inset();
-    let mut x = dock.x + dock_pad();
-    for (index, app) in LAUNCHER_APPS.iter().enumerate().take(DOCK_APPS) {
-        let open = ctx.taskbar.open[index];
-        let active =
-            ctx.taskbar.active != TASKBAR_NO_ACTIVE && ctx.taskbar.active as usize == index;
-        let pulsing = ctx.taskbar.pulse_until_ms[index] > 0;
-        let bg = if active {
-            palette::TILE_ACTIVE
-        } else if pulsing {
-            palette::TILE_PULSE
-        } else if open {
-            palette::TILE_OPEN
-        } else {
-            super::off_tile::idle_fill(app.service)
-        };
-        let tile = Rect { x, y: box_top, width: taskbar_entry_w(), height: box_h };
-        let edge = if active || pulsing { palette::LINE_HARD } else { palette::LINE_SOFT };
-        super::panel::panel(ctx, tile, TILE_RADIUS_LOGICAL, bg, edge);
-        if open || active || pulsing {
-            running_dot(ctx, x + taskbar_entry_w() / 2, active);
+    let boxes = tile_boxes(ctx.width, ctx.height);
+    let tiles: Vec<Tile> = (0..boxes.len()).map(|i| tile(ctx, i)).collect();
+    dock_view::draw(&mut surface(ctx), &tiles, &boxes, GLYPH_LOGICAL, &ctx.tile_pointer);
+    for (t, at) in tiles.iter().zip(&boxes) {
+        if t.open || t.active || t.pulsing {
+            running_dot(ctx, at.x + at.w / 2, t.active);
         }
-        super::off_tile::dock_glyph(ctx, x, box_top, app, icon_size());
-        x += taskbar_entry_w() + dock_gap();
+        if t.off {
+            super::off_tile::marker(ctx, at.x, at.y, icon_size());
+        }
     }
+    let (box_top, box_h) = boxes.first().map_or((0, 0), |b| (b.y, b.h));
     draw_divider(ctx, box_top, box_h);
     draw_launchpad_button(ctx, box_top, box_h);
 }

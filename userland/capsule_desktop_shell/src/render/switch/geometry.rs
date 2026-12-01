@@ -43,11 +43,11 @@ pub fn first(at: usize, shown: usize) -> usize {
 pub fn panel(w: u32, h: u32, shown: usize) -> Rect {
     let (pw, ph) = (px(2 * PAD + shown as u32 * CELL_W).min(w), px(2 * PAD + CELL_H).min(h));
     let y = (h.saturating_sub(ph) * 2 / 5).max(px(48)).min(h.saturating_sub(ph));
-    Rect { x: w.saturating_sub(pw) / 2, y, width: pw, height: ph }
+    Rect { x: w.saturating_sub(pw) / 2, y, w: pw, h: ph }
 }
 
 /// The `i`th cell shown (0 is the row's first).
 pub fn cell(p: Rect, i: usize) -> Rect {
     let x = p.x + px(PAD + i as u32 * CELL_W);
-    Rect { x, y: p.y + px(PAD), width: px(CELL_W), height: px(CELL_H) }
+    Rect { x, y: p.y + px(PAD), w: px(CELL_W), h: px(CELL_H) }
 }

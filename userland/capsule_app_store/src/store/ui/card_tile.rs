@@ -13,49 +13,51 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-
-//! A card's tile: a square tinted by the listing's source, holding its
-//! logo at its own pixels when the market served one, else a NONOS icon for
-//! its kind, else its initial.
+//! A card's tile: the listing's logo when the market served one, else a
+//! NONOS icon for its kind, both on a plain square, else its initial in a
+//! pill, washed in the accent for a NONOS listing so the namespaces are
+//! told apart before a word is read.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::design::size::CONTROL_RADIUS;
+use nonos_toolkit::theme::roles;
+use nonos_toolkit::widgets::{draw, Pill, Rect, State as Look};
 
 use crate::store::listing::{Listing, Source};
-use crate::store::theme::{TILE_COMMUNITY, TILE_LINUX, TILE_NONOS, TITLE};
 
-use super::super::metrics::{CARD_H, CARD_PAD, NAME_PX, TILE};
-use super::super::text;
+use super::super::bytes::as_str;
+use super::super::metrics::metrics;
 
 #[path = "card_icon.rs"]
 mod card_icon;
 
-/// Inset of a NONOS icon inside the tile.
+/// Inset of a NONOS icon inside the tile, in logical pixels.
 const ICON_INSET: u32 = 6;
 
+/// The tile at `x`, centred down the card whose top is `y`.
 pub(super) fn tile(fb: &mut PaintBuffer, l: &Listing, x: u32, y: u32) {
-    let tile_y = y + (CARD_H - TILE) / 2;
-    fb.fill_rect(x + CARD_PAD, tile_y, TILE, TILE, tint(l.source));
-    if let Some(logo) = &l.known.logo {
-        // Centred on the tile; a card is tall enough for the market's largest.
-        let (s, half) = (logo.side, logo.side / 2);
-        let lx = (x + CARD_PAD + TILE / 2).saturating_sub(half);
-        let ly = (tile_y + TILE / 2).saturating_sub(half);
-        return fb.blit_rgba8_scaled(lx, ly, s, s, &logo.rgba, s, s);
+    let (m, s, r) = (metrics(), scale(), roles());
+    let square = Rect { x, y: y + m.card_h.saturating_sub(m.tile) / 2, w: m.tile, h: m.tile };
+    let icon = card_icon::of(&l.id);
+    if l.known.logo.is_some() || icon.is_some() {
+        draw::round(fb, square, s.px(CONTROL_RADIUS), r.inset);
     }
-    if let Some(icon) = card_icon::of(&l.id) {
-        let (ix, iy, side) =
-            (x + CARD_PAD + ICON_INSET, tile_y + ICON_INSET, TILE - 2 * ICON_INSET);
-        return nonos_toolkit::icons::draw(fb, icon, ix, iy, side, TITLE);
+    if let Some(logo) = &l.known.logo {
+        /* At the display scale, centred on the tile, as the market sized it. */
+        let side = s.px(logo.side);
+        let lx = (square.x + m.tile / 2).saturating_sub(side / 2);
+        let ly = (square.y + m.tile / 2).saturating_sub(side / 2);
+        return fb.blit_rgba8_scaled(lx, ly, side, side, &logo.rgba, logo.side, logo.side);
+    }
+    if let Some(icon) = icon {
+        let inset = s.px(ICON_INSET);
+        let side = m.tile.saturating_sub(inset * 2);
+        return draw::icon(fb, icon, square.x + inset, square.y + inset, side, r.text);
     }
     let initial = [l.name.first().copied().unwrap_or(b'?').to_ascii_uppercase()];
-    let ix = x + CARD_PAD + (TILE - text::width_of(&initial, NAME_PX)) / 2;
-    text::line(fb, ix, text::top_of(tile_y as i32, TILE, NAME_PX), &initial, TITLE, NAME_PX);
-}
-
-fn tint(source: Source) -> u32 {
-    match source {
-        Source::NonOs => TILE_NONOS,
-        Source::Linux | Source::Model => TILE_LINUX,
-        Source::Community => TILE_COMMUNITY,
-    }
+    let own = Look { selected: l.source == Source::NonOs, ..Look::default() };
+    let pill = Pill::new(as_str(&initial)).state(own);
+    let w = pill.size().0;
+    pill.draw(fb, Rect { x: x + m.tile.saturating_sub(w) / 2, y, w, h: m.card_h });
 }

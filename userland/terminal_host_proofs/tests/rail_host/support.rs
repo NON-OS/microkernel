@@ -14,18 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The rail rectangle and reply builders shared by the cases.
+//! The reply builder shared by the cases.
 
-use crate::layout::Rect;
-use crate::paint::rail_band::Band;
-use crate::paint::rail_left_geom::nav_sections;
 use crate::rail::net_decode::{HDR_LEN, REPLY_LEN};
-
-pub const RAIL: Rect = Rect { x: 0, y: 40, w: 240, h: 900 };
-
-pub fn list(offset: u32) -> Band {
-    nav_sections(RAIL, offset, 4, 3).s_list
-}
 
 pub fn lease(state: u8, ip: [u8; 4], prefix: u8) -> [u8; REPLY_LEN] {
     let mut rx = [0u8; REPLY_LEN];

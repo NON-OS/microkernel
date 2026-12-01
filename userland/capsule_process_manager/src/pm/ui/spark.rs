@@ -15,25 +15,28 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::theme::derive::with_alpha;
+use nonos_toolkit::theme::Opaque;
+use nonos_toolkit::widgets::Rect;
 
 use crate::pm::state::{RateRing, Ring, SAMPLES};
 
-use super::chrome::Rect;
-use super::metrics::SPARK_DOT_R;
+const SPARK_DOT_R: u32 = 2;
 
-pub fn cpu(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32, ring: &Ring, tint: u32) {
+pub fn cpu(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32, ring: &Ring, tint: Opaque) {
     plot(fb, &Rect { x, y, w, h }, |i| ring.cpu_at(i) as u32, ring.len(), 100, tint);
 }
 
 /// A per-second figure against `hi`, the ceiling the caller chose (its own
 /// peak for a rate, 100 for a share).
-pub fn rate(fb: &mut PaintBuffer, at: &Rect, ring: &RateRing, hi: u32, tint: u32) {
+pub fn rate(fb: &mut PaintBuffer, at: &Rect, ring: &RateRing, hi: u32, tint: Opaque) {
     plot(fb, at, |i| ring.at(i), ring.len(), hi, tint);
 }
 
 // Memory has no natural ceiling, so the tallest sample in the window sets the
 // scale; the shape is a trend against its own peak, never against a made-up max.
-pub fn mem(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32, ring: &Ring, tint: u32) {
+pub fn mem(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32, ring: &Ring, tint: Opaque) {
     let hi = (0..ring.len()).map(|i| ring.mem_at(i)).max().unwrap_or(0);
     plot(fb, &Rect { x, y, w, h }, |i| ring.mem_at(i), ring.len(), hi, tint);
 }
@@ -44,13 +47,20 @@ fn col(x: u32, w: u32, i: usize, n: usize) -> u32 {
 
 // A single sample has no shape: a flat line would read as a real idle stretch,
 // so the plot stays empty until two points can be joined.
-fn plot(fb: &mut PaintBuffer, r: &Rect, at: impl Fn(usize) -> u32, n: usize, hi: u32, tint: u32) {
+fn plot(
+    fb: &mut PaintBuffer,
+    r: &Rect,
+    at: impl Fn(usize) -> u32,
+    n: usize,
+    hi: u32,
+    tint: Opaque,
+) {
     let &Rect { x, y, w, h } = r;
     if n < 2 || w < 2 || h < 2 || hi == 0 {
         return;
     }
     let n = n.min(SAMPLES);
-    let fill = (tint & 0x00FFFFFF) | 0x38000000;
+    let (fill, tint) = (with_alpha(tint.argb(), 0x38), tint.argb());
     let mut pts = [(0i32, 0i32); SAMPLES];
     for (i, pt) in pts.iter_mut().enumerate().take(n) {
         let px = col(x, w, i, n);
@@ -62,5 +72,5 @@ fn plot(fb: &mut PaintBuffer, r: &Rect, at: impl Fn(usize) -> u32, n: usize, hi:
     }
     fb.polyline_aa(&pts[..n], tint);
     let (dx, dy) = pts[n - 1];
-    fb.circle(dx as u32, dy as u32, SPARK_DOT_R, tint);
+    fb.circle(dx as u32, dy as u32, scale().px(SPARK_DOT_R), tint);
 }

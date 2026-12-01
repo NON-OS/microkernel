@@ -60,6 +60,16 @@ Explained in [IPC](../kernel/ipc.md#the-model). Code:
 `src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs`,
 `src/syscall/microkernel/ipc/reply_inbox.rs`.
 
+## Role
+
+A named colour a widget draws with, such as `surface`, `muted` or `focus_ring`,
+worked out from the five seeds of the theme in force. There are 26;
+`theme::roles()` returns them, and the host proofs hold each ink to its contrast
+floor on every ground it can be drawn on, in every theme. An app uses roles,
+never a colour literal. Explained in
+[Colours](../userland/design-system/colours.md#roles). Code:
+`userland/toolkit/src/theme/roles/`.
+
 ## Rollback floor
 
 How far the TPM NV counter at 0x01000020 has risen above its base at 0x01000021.

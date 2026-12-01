@@ -20,6 +20,11 @@ path = "src/lib.rs"
 nonos_marketplace_abi = { path = "../marketplace_abi", features = ["canonical-encode"] }
 nonos_market_proto = { path = "../market_proto" }
 nonos_payment_proto = { path = "../payment_proto" }
+# The shared widgets the window's tab strip is, and the skeleton's
+# EventOutcome its hover answers with, built for the host without the
+# capsule runtime.
+nonos_toolkit = { path = "../toolkit", default-features = false }
+nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 
 # Host hashes and a real secp256k1 for the schema 3 proofs: the abi takes
 # its hashes and signer recovery injected, and these are the injections.

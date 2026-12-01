@@ -14,22 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Layout, term and rail modules, mirrored or mounted by path.
-
-#[path = "../../../capsule_terminal/src/layout"]
-pub mod layout {
-    pub mod types {
-        #[derive(Clone, Copy, PartialEq, Debug, Default)]
-        pub struct Rect {
-            pub x: u32,
-            pub y: u32,
-            pub w: u32,
-            pub h: u32,
-        }
-    }
-
-    pub use types::Rect;
-}
+//! Term and rail modules, mounted by path.
 
 #[path = "../../../capsule_terminal/src/term"]
 pub mod term {

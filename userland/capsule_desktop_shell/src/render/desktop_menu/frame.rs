@@ -13,30 +13,20 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The open menu's panel on screen: without its shadow, what a change of
-//! the row under the pointer repaints; with it, what the menu opening or
-//! going repaints.
+//! The open menu on screen, its shadow included: what a change of the row
+//! under the pointer, and the menu opening or going, repaints.
 
-use super::height::height;
-use super::metrics::width;
-use super::origin::origin;
+use super::items::placed;
 use crate::render::layout::Rect;
-use crate::render::panel::shadow_spread;
-use crate::render::shadow_reach::with_shadow;
 use crate::state::Context;
 
 pub fn frame(ctx: &Context) -> Option<Rect> {
-    ctx.desk_ui.desktop_menu?;
-    let (x, y) = origin(ctx);
-    Some(Rect { x, y, width: width(ctx), height: height(ctx) })
+    placed(ctx).map(|(_, at)| at)
 }
 
-/// The panel and its shadow's rings (render/panel.rs shadow_panel), a pixel
-/// more for the rounding, on the screen.
+/// The rect the shared `Menu` is placed at holds its shadow too
+/// (render/menu_view.rs), so what the menu opening or going repaints is its
+/// frame.
 pub fn reach(ctx: &Context) -> Option<Rect> {
-    let f = frame(ctx)?;
-    let spread = shadow_spread().saturating_add(1);
-    let (x, y, width, height) =
-        with_shadow((f.x, f.y, f.width, f.height), spread, ctx.width, ctx.height);
-    Some(Rect { x, y, width, height })
+    frame(ctx)
 }

@@ -2,7 +2,7 @@
 //! The theme picker: Up and Down show each theme, wrapping; Enter keeps the
 //! one on show; Esc goes back to the one it opened on; other keys do nothing.
 
-use super::profiles::{by_name, COUNT};
+use super::choice::{by_name, COUNT};
 use super::theme_pick::{Key, Pick, Then, NAMES};
 
 #[test]
@@ -15,13 +15,13 @@ fn every_name_is_its_themes_name() {
 
 #[test]
 fn up_and_down_show_each_theme_and_wrap() {
-    let mut p = Pick::open(1, COUNT);
-    assert_eq!(p.key(Key::Down, COUNT), Then::Show(2));
+    let mut p = Pick::open(2, COUNT);
     assert_eq!(p.key(Key::Down, COUNT), Then::Show(3));
+    assert_eq!(p.key(Key::Down, COUNT), Then::Show(4));
     assert_eq!(p.key(Key::Down, COUNT), Then::Show(0), "past the last, the first");
-    assert_eq!(p.key(Key::Up, COUNT), Then::Show(3), "before the first, the last");
+    assert_eq!(p.key(Key::Up, COUNT), Then::Show(4), "before the first, the last");
     assert_eq!(p.key(Key::Other, COUNT), Then::Stay);
-    assert_eq!(p.at, 3);
+    assert_eq!(p.at, 4);
 }
 
 #[test]

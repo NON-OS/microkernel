@@ -36,6 +36,7 @@ pub fn paint_chrome(ctx: &mut Context) -> Painted {
 /// frame, and so whether the caller owes a damage commit (sent.rs).
 pub fn paint_chrome_in(ctx: &mut Context, changed: Changed) -> Painted {
     let frame_start = crate::frametime::begin();
+    ctx.palette = super::super::palette::current();
     let row_words = (ctx.stride / 4) as usize;
     let words = row_words * ctx.height as usize;
     let (desk, chrome) = (ctx.desk.next_va(), ctx.chrome.next_va());

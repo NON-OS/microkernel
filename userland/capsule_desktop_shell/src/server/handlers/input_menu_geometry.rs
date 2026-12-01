@@ -37,7 +37,7 @@ pub(crate) fn first_row(at: usize) -> usize {
 pub(crate) fn panel_rect(w: u32, h: u32, rows: usize) -> Rect {
     let tall = HEAD_H + rows.min(VISIBLE) as u32 * ROW_H + FOOT_H;
     let (pw, ph) = (ui_font::px(PANEL_W).min(w), ui_font::px(tall).min(h));
-    Rect { x: w.saturating_sub(pw) / 2, y: h.saturating_sub(ph) / 2, width: pw, height: ph }
+    Rect { x: w.saturating_sub(pw) / 2, y: h.saturating_sub(ph) / 2, w: pw, h: ph }
 }
 
 /// The `i`th row shown (0 is the window's first).
@@ -45,12 +45,7 @@ pub(crate) fn row_rect(w: u32, h: u32, rows: usize, i: usize) -> Rect {
     let p = panel_rect(w, h, rows);
     let side = ui_font::px(20);
     let y = p.y + ui_font::px(HEAD_H + i as u32 * ROW_H);
-    Rect {
-        x: p.x + side,
-        y,
-        width: p.width.saturating_sub(2 * side),
-        height: ui_font::px(ROW_H - 4),
-    }
+    Rect { x: p.x + side, y, w: p.w.saturating_sub(2 * side), h: ui_font::px(ROW_H - 4) }
 }
 
 /// The row under the press, None for one outside every row shown.
@@ -58,7 +53,7 @@ pub(crate) fn row_at(menu: &InputMenu, w: u32, h: u32, px: u32, py: u32) -> Opti
     let (rows, first) = (menu.rows().count(), first_row(menu.at()));
     (0..rows.saturating_sub(first).min(VISIBLE)).find_map(|i| {
         let r = row_rect(w, h, rows, i);
-        let hit = px >= r.x && px < r.x + r.width && py >= r.y && py < r.y + r.height;
+        let hit = px >= r.x && px < r.x + r.w && py >= r.y && py < r.y + r.h;
         hit.then_some(first + i)
     })
 }

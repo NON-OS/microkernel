@@ -13,46 +13,45 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-
 //! The foot of the detail pane: the operator's note and the measurement.
 //! The note wraps inside the pane, as the description does, and no line is
 //! drawn past the pane's foot, so a long note is never cut off at the edge.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::theme::roles;
+use nonos_toolkit::widgets::text;
 
+use super::bytes::as_str;
 use super::hex::short;
-use super::metrics::SMALL_PX;
-use super::text;
-use super::wrap::wrap;
+use super::metrics::metrics;
 use crate::store::listing::Listing;
-use crate::store::theme::MUTED;
 
 /// The most lines the note takes.
 const NOTE_LINES: usize = 3;
-const LINE: i32 = 20;
+/// A line's step and the air after the note, in logical pixels.
+const LINE: u32 = 20;
+const AFTER_NOTE: u32 = 4;
 
-pub fn paint(
-    fb: &mut PaintBuffer,
-    listing: &Listing,
-    left: u32,
-    room: u32,
-    mut top: i32,
-    bottom: i32,
-) {
-    let foot = bottom - LINE;
+/// Paints from `span`'s top, no line past its foot.
+pub fn paint(fb: &mut PaintBuffer, listing: &Listing, (left, room): (u32, u32), span: (i32, i32)) {
+    let ((mut top, bottom), m, s, muted) = (span, metrics(), scale(), roles().muted);
+    let step = s.px(LINE) as i32;
+    let foot = bottom - step;
     if let Some(r) = listing.known.release.as_ref().filter(|r| !r.note.is_empty()) {
-        for part in wrap(&r.note, room, SMALL_PX).iter().take(NOTE_LINES) {
+        let note = as_str(&r.note);
+        for (start, end) in text::wrap(note, room, m.small_px).into_iter().take(NOTE_LINES) {
             if top > foot {
                 return;
             }
-            text::line(fb, left, top, part, MUTED, SMALL_PX);
-            top += LINE;
+            text::left(fb, left, top, &note[start..end], muted, m.small_px);
+            top += step;
         }
-        top += 4;
+        top += s.px(AFTER_NOTE) as i32;
     }
     let mut line = b"measurement  ".to_vec();
     line.extend_from_slice(&short(&listing.measurement));
     if top <= foot {
-        text::line(fb, left, top, &line, MUTED, SMALL_PX);
+        text::left(fb, left, top, as_str(&line), muted, m.small_px);
     }
 }

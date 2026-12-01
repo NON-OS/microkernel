@@ -17,6 +17,7 @@
 //! The settings screen, drawn: its lead, its facts and the key list.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use super::facts::facts;
 use super::words::LEAD;
@@ -25,7 +26,6 @@ use crate::wallet::etna::backdrop::Backdrop;
 use crate::wallet::etna::frame::{begin, end};
 use crate::wallet::etna::frame_spec::FrameSpec;
 use crate::wallet::etna::parts::quiet::quiet_group;
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::screen::hits::{self, Press};
 use crate::wallet::screen::page::{edges, lead};
 use crate::wallet::state::State;

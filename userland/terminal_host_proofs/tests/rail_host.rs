@@ -14,19 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-// Host-side harness for the rail's navigation rows and their hit-test.
+// Host-side harness for the rail's telemetry decoders and the figures it
+// shows from them.
 //
-// `Rect` comes from `nonos_toolkit` and `lh()` from the TTF metrics, neither of
-// which this crate links, so both are mirrored here as plain data. The
-// arithmetic under test lives in the real `rail_band.rs`, `rail_row.rs` and
-// `rail_left_geom.rs`, which are pulled in by path. The scrolled-column
-// geometry is covered by `rail_scroll_host.rs`, the formatters by
+// The list geometry, its hit-test and the scrolled column now draw through the
+// toolkit, which this crate does not link; they are proven in
+// `terminal_line_proofs` (rail_*_tests.rs). The formatters are covered by
 // `rail_fmt_host.rs`.
 
 #[path = "rail_host/disk.rs"]
 mod disk;
-#[path = "rail_host/hits.rs"]
-mod hits;
 #[path = "rail_host/memory.rs"]
 mod memory;
 #[path = "rail_host/mounts.rs"]
@@ -35,12 +32,10 @@ mod mounts;
 mod mounts_paint;
 #[path = "rail_host/net.rs"]
 mod net;
-#[path = "rail_host/rows.rs"]
-mod rows;
 #[path = "rail_host/support.rs"]
 mod support;
 #[path = "rail_host/unsupported.rs"]
 mod unsupported;
 
-use mounts::{layout, rail, term};
+use mounts::{rail, term};
 use mounts_paint::paint;

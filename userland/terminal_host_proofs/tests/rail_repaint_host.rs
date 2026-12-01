@@ -136,7 +136,7 @@ fn the_uptime_row_is_the_facts_band() {
     let fetch = include_str!("../../capsule_terminal/src/paint/fetch.rs");
     let drawn = fetch.find("row(fb, ix, y, \"uptime\"").expect("the uptime row");
     let noted = fetch.find(
-        "uptime_at.set(crate::term::terminal::uptime_row::row_rect(ix, y, edge, ROW as u32));",
+        "uptime_at.set(crate::term::terminal::uptime_row::row_rect(ix, y, edge, row_h as u32));",
     );
     assert!(noted.is_some_and(|n| n > drawn), "noted where it was just drawn");
 }
@@ -145,5 +145,7 @@ fn the_uptime_row_is_the_facts_band() {
 #[test]
 fn a_fresh_tab_is_the_one_that_draws_the_banner() {
     let tab = include_str!("../../capsule_terminal/src/paint/compose_tab.rs");
-    assert!(tab.contains("} else if state.fresh {\n        draw_fetch("));
+    let fresh = tab.find("} else if state.fresh {").expect("the fresh branch");
+    let branch = &tab[fresh..fresh + tab[fresh..].find("    } else {").expect("its end")];
+    assert!(branch.contains("\n        draw_fetch("), "{branch}");
 }

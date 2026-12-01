@@ -24,10 +24,10 @@
 use nonos_app_skeleton::{EventOutcome, PaintBuffer};
 use nonos_nox_config::SEPOLIA;
 use nonos_payment_proto::OP_CLAIM;
+use nonos_toolkit::widgets::Rect;
 
 use crate::wallet::arm::gate::greyed;
 use crate::wallet::etna::parts::quiet::quiet_group;
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::meter::job::JobKind;
 use crate::wallet::screen::hits::{self, Press};
 use crate::wallet::state::State;

@@ -14,26 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* A screen rectangle in content-area pixels. */
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Rect {
-    pub x: u32,
-    pub y: u32,
-    pub w: u32,
-    pub h: u32,
+//! Joining and placing the toolkit's rects, for the damage map.
+
+use nonos_toolkit::widgets::Rect;
+
+/// The smallest rect holding both `a` and `b`.
+pub fn union(a: Rect, b: Rect) -> Rect {
+    let (x, y) = (a.x.min(b.x), a.y.min(b.y));
+    let r = (a.x + a.w).max(b.x + b.w);
+    let bottom = (a.y + a.h).max(b.y + b.h);
+    Rect { x, y, w: r - x, h: bottom - y }
 }
 
-impl Rect {
-    pub fn union(self, o: Rect) -> Rect {
-        let (x, y) = (self.x.min(o.x), self.y.min(o.y));
-        let r = (self.x + self.w).max(o.x + o.w);
-        let b = (self.y + self.h).max(o.y + o.h);
-        Rect { x, y, w: r - x, h: b - y }
-    }
-
-    pub fn contains(&self, x: i32, y: i32) -> bool {
-        let (l, t) = (self.x as i64, self.y as i64);
-        let (x, y) = (x as i64, y as i64);
-        x >= l && y >= t && x < l + self.w as i64 && y < t + self.h as i64
-    }
+/// `r`, given relative to `origin`, moved to where `origin` is.
+pub fn within(r: Rect, origin: Rect) -> Rect {
+    Rect { x: origin.x.saturating_add(r.x), y: origin.y.saturating_add(r.y), ..r }
 }

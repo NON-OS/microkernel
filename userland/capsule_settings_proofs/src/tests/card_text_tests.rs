@@ -21,7 +21,7 @@
 use nonos_toolkit::font::ttf::{line_height, measure};
 
 use crate::card_text::manifest::WIDTH;
-use crate::card_text::metrics::{CARD_HEAD_NOTE_H, CARD_TITLE_PX, NOTE_PX};
+use crate::card_text::metrics::metrics;
 use crate::card_text::note_wrap::{head_h, lines, note_w};
 use crate::settings::schema::blocks_for;
 use crate::settings::section::SECTIONS;
@@ -36,20 +36,23 @@ fn width(s: &str, px: f32) -> u32 {
 
 #[test]
 fn every_note_fits_its_card_at_every_width() {
-    let above = 14 + line_height(CARD_TITLE_PX) as u32 + 2;
-    let line = line_height(NOTE_PX) as u32;
-    let below = CARD_HEAD_NOTE_H - above - line;
+    let m = metrics();
+    let title = line_height(m.body_px) as u32;
+    let above = m.card_head_h.saturating_sub(title) / 2 + title + m.head_line_gap;
+    let line = line_height(m.note_px) as u32;
+    assert!(above + line <= m.card_head_note_h, "one note line fits the head");
+    let below = m.card_head_note_h - above - line;
     for note in notes() {
         // The asked window on every display, up to one filling the widest.
         for w in WIDTH..=2560 {
             let mut got = Vec::new();
             let n = lines(note, note_w(w), |l| got.push(l));
             for (i, l) in got.iter().enumerate() {
-                assert!(width(l, NOTE_PX) <= note_w(w), "{w}: {l}");
+                assert!(width(l, m.note_px) <= note_w(w), "{w}: {l}");
                 // A line takes every word that fits: the next one would not.
                 let next = got.get(i + 1).map(|n| n.split(' ').next().unwrap_or(""));
                 let more = next.map(|word| [*l, word].join(" "));
-                assert!(more.is_none_or(|m| width(&m, NOTE_PX) > note_w(w)), "{w}: {l}");
+                assert!(more.is_none_or(|t| width(&t, m.note_px) > note_w(w)), "{w}: {l}");
             }
             let words: Vec<_> = got.iter().flat_map(|l| l.split(' ')).collect();
             assert_eq!(words, note.split_whitespace().collect::<Vec<_>>(), "{w}");

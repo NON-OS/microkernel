@@ -17,17 +17,13 @@
 //! Text set in a column: words broken onto lines no wider than the column,
 //! for the lead sentence and every other run of prose.
 
-use alloc::string::String;
+use alloc::vec::Vec;
 
 use nonos_app_skeleton::PaintBuffer;
-use zeroize::Zeroizing;
+use nonos_toolkit::widgets::text::wrap_by;
 
 use super::roles::Role;
 use super::text::{draw_in, line, width};
-
-#[path = "wrap_height.rs"]
-mod wrap_height;
-pub use wrap_height::wrapped_height;
 
 /// Draw `text` wrapped to `w` and return the height it took.
 pub fn wrapped(
@@ -41,32 +37,18 @@ pub fn wrapped(
 ) -> i32 {
     let step = line(role);
     let mut y = top;
-    let mut row = Zeroizing::new(String::new());
-    for word in text.split(' ') {
-        let trial = joined(&row, word);
-        if !row.is_empty() && width(role, &trial) > w {
-            draw_in(fb, x, y, role, &row, argb);
-            y += step;
-            row = joined("", word);
-        } else {
-            row = trial;
-        }
-    }
-    if !row.is_empty() {
-        draw_in(fb, x, y, role, &row, argb);
+    for (start, end) in lines(w, role, text) {
+        draw_in(fb, x, y, role, &text[start..end], argb);
         y += step;
     }
     y - top
 }
 
-/// `row` and `word` with a space between, at their full size and zeroed when
-/// dropped: wrapped text can be a key or words shown on purpose.
-pub(super) fn joined(row: &str, word: &str) -> Zeroizing<String> {
-    let mut t = Zeroizing::new(String::with_capacity(row.len() + 1 + word.len()));
-    if !row.is_empty() {
-        t.push_str(row);
-        t.push(' ');
-    }
-    t.push_str(word);
-    t
+/// The height `text` wrapped to `w` would take, drawing nothing.
+pub fn wrapped_height(w: i32, role: Role, text: &str) -> i32 {
+    lines(w, role, text).len() as i32 * line(role)
+}
+
+fn lines(w: i32, role: Role, text: &str) -> Vec<(usize, usize)> {
+    wrap_by(text, w, |t| width(role, t))
 }

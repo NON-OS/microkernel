@@ -22,15 +22,12 @@
 
 use super::escape_chord::clear_chrome;
 use crate::power_off_client::send::{send, Sent};
-use crate::render::layout::Rect;
 use crate::server::repaint::repaint;
 use crate::state::dialog_keys::Choice;
 use crate::state::input_source_rule::Routed;
 use crate::state::power_off::POWER_OFF_FAILED;
 use crate::state::system_key::POWER_OFF_UNAVAILABLE;
 use crate::state::{Context, NotifyLevel};
-
-pub(crate) use super::live_prompt::{install_rect as off_rect, later_rect as cancel_rect};
 
 /// Put the confirmation up, over menus and the Launchpad, on Cancel.
 pub fn ask(ctx: &mut Context) {
@@ -39,13 +36,10 @@ pub fn ask(ctx: &mut Context) {
     clear_chrome(ctx);
 }
 
+/// A press while the confirmation is up is its own (prompt_click.rs), on
+/// Power Off or off it.
 pub fn click(ctx: &mut Context, by: Routed, px: u32, py: u32) -> bool {
-    if !ctx.trusted.power_off.showing() {
-        return false;
-    }
-    let off = hit(off_rect(ctx.width, ctx.height), px, py);
-    answer(ctx, by, if off { Choice::Act } else { Choice::Leave });
-    true
+    ctx.trusted.power_off.showing() && super::prompt_click::click(ctx, by, px, py)
 }
 
 /// Power Off sends the request; Cancel, Esc or a press outside closes the
@@ -62,8 +56,4 @@ pub fn answer(ctx: &mut Context, by: Routed, choice: Choice) {
     };
     ctx.toasts.push(said, NotifyLevel::Warn, crate::server::toast_clock::now());
     crate::render::sync_toast_layer(ctx);
-}
-
-fn hit(r: Rect, px: u32, py: u32) -> bool {
-    px >= r.x && px < r.x + r.width && py >= r.y && py < r.y + r.height
 }

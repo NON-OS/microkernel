@@ -26,6 +26,7 @@ use crate::render::sync_toast_layer;
 use crate::state::Context;
 
 pub fn run(mut ctx: Context) -> ! {
+    let _ = nonos_app_skeleton::runner::follow_theme();
     crate::server::paint_initial::paint_initial(&mut ctx);
     // What the keyring holds, the blob kept on disk, and a lock the router
     // still holds from before this shell started.
@@ -38,6 +39,11 @@ pub fn run(mut ctx: Context) -> ! {
     loop {
         let due = super::timed::due(&ctx);
         drain(&mut ctx, &mut rx, &mut tx, wake_at(last_tick_ms, due));
+        if ctx.readings.policy_gap.due(mk_uptime_ms().max(0) as u64)
+            && nonos_app_skeleton::runner::follow_theme()
+        {
+            crate::server::repaint::repaint(&mut ctx);
+        }
         // A menu, a dialog or the Launchpad opened or closed by what was just
         // handled takes or gives back the pointer here.
         crate::server::grabs::sync(&mut ctx);

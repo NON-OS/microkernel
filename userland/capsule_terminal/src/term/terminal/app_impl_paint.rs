@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::term::prefs::RAIL_VISIBLE;
+use crate::term::theme::choice;
 use nonos_app_skeleton::PaintBuffer;
 
 use super::types::Terminal;
@@ -65,13 +66,14 @@ impl Terminal {
     /// Tab `ix` over the whole of `fb`, which sits `dx` from the window's
     /// left; the tab in front also leaves where its cells fell, for the pointer.
     pub(super) fn paint_pane(&mut self, fb: &mut PaintBuffer, ix: usize, dx: u32) {
-        let theme = crate::term::theme::profiles::by_index(self.theme);
+        let (theme, ansi) = choice::resolve(self.theme);
+        let theme = &theme;
         let rail_open = self.prefs.rails & RAIL_VISIBLE != 0;
         let (cols, rows, m) = crate::paint::grid_size(fb, self.font_scale, rail_open);
-        let theme_ix = self.theme;
+        let key = choice::key(self.theme);
         let sb = &mut self.tabs[ix].scrollback;
         let resized = sb.fit(cols, rows, m.adv, m.lh);
-        sb.follow_theme(theme_ix, theme);
+        sb.follow_theme(key, theme, &ansi);
         if resized {
             crate::jobs::tty::resized(&self.tabs[ix]);
         }
@@ -82,6 +84,7 @@ impl Terminal {
             projects: self.prefs.project_slice(),
             monitor: self.prefs.rails & 1 == 0,
             scroll: self.rail_scroll,
+            ptr: &self.rail_ptr,
             pal: &self.palette,
             rail_open,
         };

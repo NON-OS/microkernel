@@ -13,59 +13,65 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-
 //! The proof, under the listing's facts: the question with its two keys,
 //! then while it is made the stage line in their place, then what came of
 //! it, kept until the listing is left.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::theme::{roles, Opaque};
+use nonos_toolkit::widgets::{text, Button, Kind, Rect};
 
-use super::metrics::{BODY_PX, SMALL_PX};
-use super::text;
-use super::wrap::wrap;
+use super::bytes::as_str;
+use super::metrics::metrics;
 use crate::store::proof::proof_said::{again, said, STOPPED};
 use crate::store::proof::proof_seq::Phase;
 use crate::store::proof::proof_words::{question, working, CHECKED, NOT_NOW, PROVE_IT, READY};
 use crate::store::state::State;
-use crate::store::theme::{ACCENT, BUTTON_BG, BUTTON_FG, DANGER, FOREGROUND, MUTED, OK};
 
-const KEY_W: u32 = 112;
-const KEY_H: u32 = 26;
+/// A key's size and the gap between the keys, the air before the keys,
+/// after them and after an outcome, and a body and a small line's step, in
+/// logical pixels.
+const KEY: (u32, u32, u32) = (112, 26, 16);
+const AIR: (u32, u32, u32) = (4, 14, 10);
+const STEP: (u32, u32) = (22, 20);
 
 /// Paints and returns the y to carry on from.
 pub fn paint(fb: &mut PaintBuffer, state: &State, left: u32, room: u32, top: i32) -> i32 {
     let Some(l) = state.current() else { return top };
-    let p = &state.proofs;
+    let (p, r, m, s) = (&state.proofs, roles(), metrics(), scale());
     if p.asking.as_deref() == Some(&l.id[..]) {
-        let mut top = lines(fb, &question(&l.name), FOREGROUND, BODY_PX, (left, room, top));
-        top = lines(fb, CHECKED, MUTED, SMALL_PX, (left, room, top)) + 4;
-        // The primary key filled, as Install is; the quiet one only lettered.
-        let y = text::top_of(top, KEY_H, SMALL_PX);
-        fb.fill_rect(left, top as u32, KEY_W, KEY_H, BUTTON_BG);
-        text::line(fb, left + 12, y, &[&b"y  "[..], PROVE_IT].concat(), BUTTON_FG, SMALL_PX);
-        text::line(fb, left + KEY_W + 16, y, &[&b"n  "[..], NOT_NOW].concat(), MUTED, SMALL_PX);
-        return top + KEY_H as i32 + 14;
+        let top = lines(fb, &question(&l.name), (r.text_2, m.body_px), (left, room, top));
+        let top = lines(fb, CHECKED, (r.muted, m.small_px), (left, room, top));
+        let (y, w, h) = ((top + s.px(AIR.0) as i32).max(0) as u32, s.px(KEY.0), s.px(KEY.1));
+        /* The primary key filled, as Install is; the quiet one only lettered. */
+        let (yes, no) = ([&b"y  "[..], PROVE_IT].concat(), [&b"n  "[..], NOT_NOW].concat());
+        Button::new(as_str(&yes)).kind(Kind::Primary).draw(fb, Rect { x: left, y, w, h });
+        let x = left + w + s.px(KEY.2);
+        Button::new(as_str(&no)).kind(Kind::Plain).draw(fb, Rect { x, y, w, h });
+        return (y + h + s.px(AIR.1)) as i32;
     }
-    let Some(run) = p.run.as_ref().filter(|r| r.listing == l.id) else { return top };
-    let at = (left, room, top);
+    let Some(run) = p.run.as_ref().filter(|run| run.listing == l.id) else { return top };
+    let (at, small) = ((left, room, top), |ink: Opaque| (ink, m.small_px));
     let top = match (run.cancelled, working(run.phase), run.phase) {
-        (true, ..) => lines(fb, STOPPED, MUTED, SMALL_PX, at),
-        (_, Some(line), _) => lines(fb, line, ACCENT, SMALL_PX, at),
+        (true, ..) => lines(fb, STOPPED, small(r.muted), at),
+        (_, Some(line), _) => lines(fb, line, small(r.accent), at),
         (_, None, Phase::Failed(f, past)) => {
-            let top = lines(fb, &said(f, &run.name, !run.release.is_empty()), DANGER, SMALL_PX, at);
-            again(past).map_or(top, |a| lines(fb, a, MUTED, SMALL_PX, (left, room, top)))
+            let top = lines(fb, &said(f, &run.name, !run.release.is_empty()), small(r.danger), at);
+            again(past).map_or(top, |a| lines(fb, a, small(r.muted), (left, room, top)))
         }
-        _ => lines(fb, READY, OK, SMALL_PX, at),
+        _ => lines(fb, READY, small(r.ok), at),
     };
-    top + 10
+    top + s.px(AIR.2) as i32
 }
 
 /// `words` wrapped to the pane, two lines at most; the y after them.
-fn lines(fb: &mut PaintBuffer, words: &[u8], tone: u32, px: f32, at: (u32, u32, i32)) -> i32 {
-    let (left, room, mut top) = at;
-    for part in wrap(words, room, px).iter().take(2) {
-        text::line(fb, left, top, part, tone, px);
-        top += if px == BODY_PX { 22 } else { 20 };
+fn lines(fb: &mut PaintBuffer, words: &[u8], (ink, px): (Opaque, f32), at: (u32, u32, i32)) -> i32 {
+    let ((left, room, mut top), words) = (at, as_str(words));
+    let step = scale().px(if px == metrics().body_px { STEP.0 } else { STEP.1 });
+    for (start, end) in text::wrap(words, room, px).into_iter().take(2) {
+        text::left(fb, left, top, &words[start..end], ink, px);
+        top += step as i32;
     }
     top
 }

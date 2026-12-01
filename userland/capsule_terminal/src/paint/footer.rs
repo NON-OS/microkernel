@@ -14,32 +14,59 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_toolkit::font::ttf::line_height;
+use alloc::vec::Vec;
+use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::design::size::SPACE;
+use nonos_toolkit::theme::roles;
+use nonos_toolkit::widgets::{draw, Ink, Label, Rect, Separator};
 
-#[path = "footer_draw.rs"]
-mod footer_draw;
 #[path = "hint_sets.rs"]
 pub mod hint_sets;
-pub use footer_draw::draw_footer;
+use hint_sets::{hints, Hint, Mode};
 
-// The hint bar: what to press and what it does, for the state the reader is
-// in (`hint_sets`). Two colours, because one shade reads as a single long
-// sentence that a reader stops seeing; the key carries the accent.
-
-/// Space between a key and its label, and between one pair and the next. The
-/// pair gap is wider so the pairs group before they read left to right.
-const KEY_GAP: i32 = 5;
-const PAIR_GAP: i32 = 18;
-
-/// Nominal size of the hint text. The face clamps it up to the readable floor,
-/// so the band has to be sized from the measured line box rather than from this.
-const HINT_PX: f32 = 12.0;
-
-/// Space above the hint line, and below its descenders.
-const PAD_TOP: u32 = 3;
-const PAD_BOT: u32 = 3;
-
-/// Height the hint bar needs for the line it actually draws.
+/// Height the hint bar needs: one line of body text and `SPACE.xs` above and
+/// below it.
 pub fn footer_h() -> u32 {
-    PAD_TOP + line_height(HINT_PX).max(1) as u32 + PAD_BOT
+    let pad = scale().px(u32::from(SPACE.xs));
+    Label::new("").size().1.saturating_add(pad.saturating_mul(2))
+}
+
+/// The key and label boxes of each of `set` that fits whole in `at`, from
+/// `SPACE.lg` in. A key sits `SPACE.xs` from its label and pairs `SPACE.lg`
+/// apart, so the pairs group before they read left to right; a pair that would
+/// run under the right edge is left off rather than cut.
+pub fn hint_boxes(at: Rect, set: &[Hint]) -> Vec<(Rect, Rect)> {
+    let s = scale();
+    let (pad, near) = (s.px(u32::from(SPACE.lg)), s.px(u32::from(SPACE.xs)));
+    let right = at.x.saturating_add(at.w).saturating_sub(pad);
+    let mut x = at.x.saturating_add(pad);
+    let mut out = Vec::new();
+    for (key, label) in set {
+        let (kw, lw) = (Label::new(key).size().0, Label::new(label).size().0);
+        let end = x.saturating_add(kw).saturating_add(near).saturating_add(lw);
+        if end > right {
+            break;
+        }
+        let k = Rect { x, w: kw, ..at };
+        out.push((k, Rect { x: end - lw, w: lw, ..at }));
+        x = end.saturating_add(pad);
+    }
+    out
+}
+
+/// The bar on the window's chrome under a hairline, naming the keys of
+/// `mode`. While the find bar is open its own hint takes the bar, so the keys
+/// are left off.
+pub fn draw_footer(fb: &mut PaintBuffer, at: Rect, mode: Mode) {
+    draw::fill(fb, at, roles().surface);
+    Separator::new().draw(fb, Rect { h: scale().hair(), ..at });
+    if mode == Mode::Find {
+        return;
+    }
+    let set = hints(mode);
+    for ((key, label), (k, l)) in set.iter().zip(hint_boxes(at, set)) {
+        Label::new(key).ink(Ink::Accent).draw(fb, k);
+        Label::new(label).ink(Ink::Muted).draw(fb, l);
+    }
 }

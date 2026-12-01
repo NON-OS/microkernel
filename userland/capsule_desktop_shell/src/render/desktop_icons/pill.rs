@@ -49,8 +49,8 @@ pub(super) fn pill(ctx: &Context, pill_x: u32, label_y: u32, text_w: u32, bg: u3
     let rect = Rect {
         x: pill_x,
         y: label_y.saturating_sub(pill_vpad()),
-        width: text_w + pill_pad() * 2,
-        height: pill_h(),
+        w: text_w + pill_pad() * 2,
+        h: pill_h(),
     };
     crate::render::panel::round_fill(ctx, rect, palette::R_TILE, bg);
 }

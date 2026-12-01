@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The frame's colours. All but the shadow and the close control's hover are
-//! one step from a live theme role (theme/chrome), so a window follows Ink,
+//! one step from a live theme role (theme::roles), so a window follows Ink,
 //! Paper and High contrast with the app inside it.
 
-use crate::theme::chrome;
+use crate::theme::roles;
 use crate::theme::palette::ERROR;
 
 pub const SHADOW: u32 = 0xA000_0508;
@@ -30,37 +30,37 @@ pub const ON_CLOSE_HOVER: u32 = 0xFFFF_FFFF;
 /// The frame behind the title bar and under the app: the window's own
 /// ground, so the bar is part of the window and the rule under it divides.
 pub fn frame_bg() -> u32 {
-    chrome::window_bg()
+    roles().bg.argb()
 }
 
 /// The frame's edge and the rule under the title bar.
 pub fn frame_edge() -> u32 {
-    chrome::hairline()
+    roles().border.argb()
 }
 
 /// The title, dimmed on a window that does not have the keyboard.
 pub fn title_ink(focused: bool) -> u32 {
     if focused {
-        chrome::ink()
+        roles().text.argb()
     } else {
-        chrome::muted()
+        roles().muted.argb()
     }
 }
 
 /// A control's glyph at rest: no colour, so meaning never rests on colour.
 pub fn glyph_rest() -> u32 {
-    chrome::muted()
+    roles().muted.argb()
 }
 
 pub fn glyph_hover() -> u32 {
-    chrome::ink()
+    roles().text.argb()
 }
 
 pub fn control_wash() -> u32 {
-    chrome::hover_wash()
+    roles().hover_wash.argb()
 }
 
 /// The 1 px rule along the top of the focused window: where the keys go.
 pub fn focus_rule() -> u32 {
-    chrome::accent()
+    roles().accent.argb()
 }

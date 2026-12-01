@@ -15,10 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A row's label is cut to the room left of its value, so the two never
-//! overlap (booted: the Qwen model row's note ran under its value). Measured
+//! overlap (booted: the Qwen model row's note ran under its value). Settings
+//! draws its rows with the toolkit row, which cuts with `truncate`; measured
 //! here at a fixed advance; on the device the font's own measure is used.
 
-use crate::text::fit::fit;
+use nonos_toolkit::widgets::text::truncate_by;
+
+/// The toolkit's cut, at a room in the units the tests measure in.
+fn fit(s: &str, room: u32, w: fn(&str) -> u32) -> String {
+    truncate_by(s, room as i32, |t| w(t) as i32)
+}
 
 /// Eight pixels a character, the ellipsis included.
 fn w(s: &str) -> u32 {

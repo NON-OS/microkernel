@@ -16,3 +16,8 @@ pub mod wire;
 pub mod pending;
 #[path = "../../../capsule_settings/src/settings/state/wifi/pending_tick.rs"]
 pub mod pending_tick;
+// Whether the Network page's address row shows, and how tall it is.
+#[path = "../../../capsule_settings/src/wifi/station.rs"]
+pub mod station;
+#[path = "../../../capsule_settings/src/wifi/station_words.rs"]
+mod station_words;

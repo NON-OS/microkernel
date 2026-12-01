@@ -20,8 +20,8 @@
 pub struct DeskUi {
     /// Top-left corner of the desktop right-click menu, or None when hidden.
     pub desktop_menu: Option<(u32, u32)>,
-    /// Which menu row the pointer is over, so it can be highlighted.
-    pub menu_hover: Option<usize>,
+    /// The pointer over the right-click menu, which lights the row under it.
+    pub menu_pointer: nonos_toolkit::widgets::Pointer,
     /// The desktop item the open menu acts on; None means the empty-desktop
     /// menu (New Folder / New File) rather than the per-item one.
     pub menu_target: Option<usize>,
@@ -48,7 +48,7 @@ impl DeskUi {
     pub fn new() -> Self {
         DeskUi {
             desktop_menu: None,
-            menu_hover: None,
+            menu_pointer: nonos_toolkit::widgets::Pointer::new(),
             menu_target: None,
             rename: None,
             rename_buf: alloc::string::String::new(),

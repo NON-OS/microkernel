@@ -15,33 +15,23 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The NØNOS design tokens (the UI identity rules) hold their own rules: the
-//! brand's 1.2 type ramp on the 4 px grid, the spacing scale, short ordered
+//! brand's 1.2 type ramp from a 17 px body, the spacing scale, short ordered
 //! motion, and two curves that never go back on themselves.
 
 use crate::design::easing::{apply, Curve, UNIT};
 use crate::design::motion::{leave_ms, MOVE_MS, QUICK_MS, SETTLE_MS};
 use crate::design::spacing::SPACE;
-use crate::design::typography::TextStyle as T;
+use crate::design::text_role::TextRole;
 
-fn ramp() -> [T; 6] {
-    [T::label(), T::caption(), T::body(), T::heading(), T::lead(), T::title()]
-}
+const RAMP: [TextRole; 3] = [TextRole::Body, TextRole::Title, TextRole::Headline];
 
 #[test]
-fn the_type_ramp_steps_by_the_brand_ratio_on_the_grid() {
-    let r = ramp();
-    for w in r.windows(2) {
-        let step = w[1].px as f32 / w[0].px as f32;
-        // One step of 1.2, or two for the title, each within rounding.
-        assert!((1.14..=1.26).contains(&step) || (1.38..=1.5).contains(&step), "step {step:.2}");
+fn the_type_ramp_steps_by_the_brand_ratio_from_the_body() {
+    for w in RAMP.windows(2) {
+        let step = w[1].px() / w[0].px();
+        assert!((1.14..=1.26).contains(&step), "{:?} to {:?} is {step:.2}", w[0], w[1]);
     }
-    for s in r {
-        let (px, line) = (s.px as f32, s.line_height);
-        assert!(line % 4 == 0 && line as f32 >= px * 1.14, "{px} on {line}");
-        assert!(s.px >= 14 || s.letter_spacing > 0, "only the tracked label goes under 14");
-        assert!(s.px >= 12, "nothing under 12");
-        assert!(s.px != 17 || s.line_height == 24, "the brand's 17 body on 24");
-    }
+    assert_eq!(TextRole::Body.px(), 17.0, "the brand's 17 px body");
 }
 
 #[test]

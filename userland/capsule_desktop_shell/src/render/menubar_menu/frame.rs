@@ -13,29 +13,21 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The open drop-down's panel on screen, without its shadow: what a change
-//! of the row under the pointer repaints.
+//! The open drop-down on screen, its shadow included: what a change of the
+//! row under the pointer, and its opening, closing or going to another
+//! title, repaints besides the bar.
 
-use super::metrics::{panel_h, panel_w};
-use super::origin::origin;
+use super::menu::{at, items};
 use crate::render::layout::Rect;
-use crate::render::panel::shadow_spread;
-use crate::render::shadow_reach::with_shadow;
 use crate::state::Context;
 
 pub fn frame(ctx: &Context) -> Option<Rect> {
     let index = ctx.menubar.open?;
-    let (x, y) = origin(ctx, index);
-    Some(Rect { x, y, width: panel_w(ctx, index), height: panel_h(ctx, index) })
+    Some(at(ctx, index, &items(ctx, index, false)))
 }
 
-/// The open drop-down and its shadow's rings (render/panel.rs shadow_panel),
-/// a pixel more for the rounding, on the screen: what its opening, closing
-/// or going to another title changes besides the bar.
+/// The rect the shared `Menu` is placed at holds its shadow too
+/// (render/menu_view.rs), so it is the reach as well as the frame.
 pub fn reach(ctx: &Context) -> Option<Rect> {
-    let f = frame(ctx)?;
-    let spread = shadow_spread().saturating_add(1);
-    let (x, y, width, height) =
-        with_shadow((f.x, f.y, f.width, f.height), spread, ctx.width, ctx.height);
-    Some(Rect { x, y, width, height })
+    frame(ctx)
 }

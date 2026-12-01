@@ -23,6 +23,8 @@
 const CHORD: &str =
     include_str!("../../../capsule_desktop_shell/src/server/handlers/escape_chord.rs");
 
+const MENUBAR: &str = include_str!("../../../capsule_desktop_shell/src/state/menubar.rs");
+
 fn body<'a>(head: &str) -> &'a str {
     let at = CHORD.find(head).expect("the function");
     let end = CHORD[at..].find("\n}\n").expect("its end");
@@ -45,19 +47,21 @@ fn close_chrome_counts_every_thing_it_takes_down() {
         "super::launchpad_gate::close_if_open(ctx)",
         "ctx.desk_ui.desktop_menu.is_some()",
         "ctx.menubar.open.is_some()",
-        "ctx.menubar.hover.is_some()",
     ] {
         assert!(b.contains(up), "{up}");
     }
     for down in [
         "ctx.desk_ui.desktop_menu = None;",
-        "ctx.desk_ui.menu_hover = None;",
+        "ctx.desk_ui.menu_pointer = Pointer::new();",
         "ctx.desk_ui.menu_target = None;",
         "ctx.menubar.open = None;",
-        "ctx.menubar.hover = None;",
+        "ctx.menubar.pointer = Pointer::new();",
     ] {
         assert!(b.contains(down), "{down}");
     }
+    let bar = MENUBAR.split("pub struct MenubarState {").nth(1).expect("the state");
+    let fields = &bar[..bar.find('}').expect("its end")];
+    assert_eq!(fields.matches(": ").count(), 2, "no lit title outlives the open one: {fields}");
     assert!(!b.contains("repaint("), "the caller says whether to draw");
 }
 

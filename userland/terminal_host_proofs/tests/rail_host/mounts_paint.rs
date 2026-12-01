@@ -14,25 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The rail painters, with the TTF metrics mirrored as plain data.
+//! The rail's figure painters, mounted by path.
 
 #[path = "../../../capsule_terminal/src/paint"]
 pub mod paint {
-    pub mod rail_text {
-        pub const RAIL_PAD: u32 = 12;
-        pub const RAIL_GAP: u32 = 8;
-
-        pub fn lh() -> u32 {
-            22
-        }
-    }
-
-    pub mod rail_band;
-
-    pub mod rail_row;
-
-    pub mod rail_left_geom;
-
     pub mod rail_metric;
 
     pub mod rail_addr;

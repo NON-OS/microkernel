@@ -38,7 +38,6 @@ fn the_glyphs_face_the_right_way() {
     assert!(set(&LOCK, 2, 1) && !set(&LOCK, 4, 6) && !set(&LOCK, 10, 0) && !set(&LOCK, 0, 10));
 }
 
-const PALETTE: &str = include_str!("../../../../capsule_desktop_shell/src/render/palette.rs");
 const SPLASH: &str = include_str!("../../../../capsule_boot_splash/src/warning.rs");
 
 fn token(src: &str, name: &str) -> u32 {
@@ -47,15 +46,41 @@ fn token(src: &str, name: &str) -> u32 {
     u32::from_str_radix(&hex, 16).expect("hex")
 }
 
+fn luminance(c: u32) -> f64 {
+    let lin = |v: u32| {
+        let s = f64::from(v) / 255.0;
+        if s <= 0.03928 {
+            s / 12.92
+        } else {
+            ((s + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    0.2126 * lin((c >> 16) & 0xFF) + 0.7152 * lin((c >> 8) & 0xFF) + 0.0722 * lin(c & 0xFF)
+}
+
+fn contrast(a: u32, b: u32) -> f64 {
+    let (x, y) = (luminance(a), luminance(b));
+    (x.max(y) + 0.05) / (x.min(y) + 0.05)
+}
+
+/// The band keeps its own fixed colours, as no client can restyle what it
+/// is drawn in: an opaque ground, each mark lit in a colour of its own that
+/// reads on it at 3:1 or more, off dim but still there, and the DMA line the
+/// splash's red. The shell's bar now takes the theme's roles
+/// (capsule_desktop_shell render/palette/from_roles.rs), so the band no
+/// longer reads its colours from the shell's tokens.
 #[test]
-fn the_band_takes_the_shells_tokens() {
+fn the_band_is_opaque_and_its_marks_read_on_it() {
     use crate::frame_pacer::indicator_band::*;
-    assert_eq!(BAND_ARGB, token(PALETTE, "BAR") | 0xFF00_0000, "the bar's colour, opaque");
-    assert_eq!(CAMERA_ON, token(PALETTE, "POSITIVE"));
-    assert_eq!(MICROPHONE_ON, token(PALETTE, "WARN"));
-    assert_eq!(SCREEN_ON, token(PALETTE, "ACCENT"));
-    assert_eq!(TRUSTED_ON, token(PALETTE, "TEXT"));
-    assert_eq!(MARK_OFF, token(PALETTE, "TEXT_MUTED"));
-    assert_eq!(DMA_UNCONFINED, token(PALETTE, "NEGATIVE"));
+    assert_eq!(BAND_ARGB >> 24, 0xFF, "nothing shows through the band");
+    let lit = [CAMERA_ON, MICROPHONE_ON, SCREEN_ON, TRUSTED_ON];
+    for (i, &on) in lit.iter().enumerate() {
+        assert_eq!(on >> 24, 0xFF, "mark {i} is opaque");
+        assert!(contrast(on, BAND_ARGB) >= 3.0, "mark {i} reads on the band");
+        assert!(contrast(on, BAND_ARGB) > contrast(MARK_OFF, BAND_ARGB), "mark {i} outshines off");
+        assert!(lit[i + 1..].iter().all(|&o| o != on), "mark {i} has a colour of its own");
+    }
+    assert!(MARK_OFF != BAND_ARGB && MARK_OFF >> 24 == 0xFF, "off is dim, not gone");
+    assert!(contrast(DMA_UNCONFINED, BAND_ARGB) >= 3.0, "the DMA line reads on the band");
     assert_eq!(token(SPLASH, "RED"), DMA_UNCONFINED, "the splash's line is the band's red");
 }

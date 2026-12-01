@@ -16,10 +16,13 @@
 
 //! Grabbing input kinds for the shell, and letting them go.
 
-use nonos_libc::mk_ipc_call_timeout;
+use super::wire::{
+    BODY_LEN, HDR_LEN, MAGIC, OP_GRAB_RELEASE, OP_GRAB_REQUEST, REPLY_TIMEOUT_MS, STATUS_LEN,
+    VERSION,
+};
 use crate::protocol::read_i32;
 use crate::state::grab_rule::Answer;
-use super::wire::{BODY_LEN, HDR_LEN, MAGIC, OP_GRAB_RELEASE, OP_GRAB_REQUEST, REPLY_TIMEOUT_MS, STATUS_LEN, VERSION};
+use nonos_libc::mk_ipc_call_timeout;
 
 /// Grab the given input kinds so they route to us regardless of window focus.
 /// Used for the modal desktop rename; released the moment it ends.

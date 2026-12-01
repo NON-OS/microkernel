@@ -20,7 +20,10 @@ pub use super::tab::{Tab, TABS};
 
 use alloc::vec::Vec;
 
+use nonos_toolkit::widgets::Pointer;
+
 use super::listing::Listing;
+use super::ui::target::Target;
 
 pub struct State {
     pub listings: Vec<Listing>,
@@ -60,4 +63,8 @@ pub struct State {
     pub orders: super::orders::Orders,
     /// The proof of an installed app's run this store asks for (I-B9a).
     pub proofs: super::proof::Proofs,
+    /// The pointer over the content, fed by every move, press and release.
+    pub pointer: Pointer,
+    /// What is under the pointer, so a move repaints only when it changes.
+    pub hover: Target,
 }

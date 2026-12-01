@@ -18,7 +18,7 @@
 
 use crate::command::output::Output;
 use crate::term::state::State;
-use crate::term::theme::profiles::by_index;
+use crate::term::theme::choice::{resolve, SYSTEM};
 
 use super::compose::two_column;
 use super::emblem::emblem;
@@ -48,7 +48,7 @@ pub fn run(state: &mut State) {
         terminal: &r.terminal,
         theme: r.theme,
     };
-    let bg = by_index(state.scrollback.theme_of.unwrap_or(0)).bg & 0x00FF_FFFF;
+    let bg = resolve(state.scrollback.theme_of.map_or(SYSTEM, |k| k.0)).0.bg & 0x00FF_FFFF;
     let rows = two_column(&emblem(bg), &info(&f), GAP);
     let out = &mut Output::new(&mut state.scrollback);
     for (plain, styled) in &rows {

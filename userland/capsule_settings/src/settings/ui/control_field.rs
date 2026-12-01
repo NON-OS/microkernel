@@ -16,6 +16,8 @@
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_policy_proto::Field;
+use nonos_toolkit::theme::roles;
+use nonos_toolkit::widgets::text;
 
 use crate::settings::qwen_tier::shown;
 use crate::settings::state::{current_field, FieldValue, State};
@@ -23,9 +25,7 @@ use crate::settings::state::{current_field, FieldValue, State};
 use super::bytes::as_str;
 use super::control_str::paint_plain;
 use super::control_value::{number_text, string_text};
-use super::metrics::BODY_PX;
-use super::text;
-use super::theme::{ACCENT, IDLE, VALUE_FG};
+use super::metrics::metrics;
 
 pub fn paint_number(
     fb: &mut PaintBuffer,
@@ -33,7 +33,7 @@ pub fn paint_number(
     right: u32,
     screen_y: i32,
     row_h: u32,
-) -> u32 {
+) {
     match number_text(value) {
         Some(v) => paint_plain(fb, v.as_str(), right, screen_y, row_h),
         None => paint_plain(fb, "--", right, screen_y, row_h),
@@ -48,16 +48,22 @@ pub fn paint_string(
     right: u32,
     screen_y: i32,
     row_h: u32,
-) -> u32 {
+) {
     let editing = state.editing && current_field(state) == Some(field);
-    let top = text::centred_top(0, row_h, BODY_PX) + screen_y;
-    let fg = if editing { ACCENT } else { VALUE_FG };
-    match string_text(state, value, editing) {
-        /* The tier's name, and with nothing set the tier qwen runs then. */
-        Some(b) if field == Field::QwenTier => {
-            text::right(fb, right, top, as_str(shown(b)), fg, BODY_PX)
-        }
-        Some(b) => text::right(fb, right, top, as_str(b), fg, BODY_PX),
-        None => text::right(fb, right, top, "--", IDLE, BODY_PX),
-    }
+    let px = metrics().body_px;
+    let top = text::centre_top(0, row_h, px) + screen_y;
+    let r = roles();
+    let fg = if editing { r.accent } else { r.text_2 };
+    match string_shown(state, field, value) {
+        Some(b) => text::right(fb, right, top, as_str(b), fg, px),
+        None => text::right(fb, right, top, "--", r.muted, px),
+    };
+}
+
+/// What a text row shows: the value being typed, the stored one, or, for the
+/// Qwen row, the tier's name, which with nothing set is the tier qwen runs.
+pub fn string_shown<'a>(state: &'a State, field: Field, value: &'a FieldValue) -> Option<&'a [u8]> {
+    let editing = state.editing && current_field(state) == Some(field);
+    let b = string_text(state, value, editing)?;
+    Some(if field == Field::QwenTier { shown(b) } else { b })
 }

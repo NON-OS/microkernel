@@ -20,17 +20,13 @@
 use super::cell_rect::cell_rect;
 use super::meta::paint_meta;
 use super::metrics::icon;
-use super::pill::pill_pad;
 use super::rename::paint_rename;
-use super::tile::scrim;
+use super::tile::{fit_label, scrim};
 use crate::render::icons::draw_fs_icon;
-use crate::render::measure_aa::{measure_aa, truncate_to_width};
-use crate::render::palette;
+use crate::render::measure_aa::measure_aa;
 use crate::render::text_aa::text_aa;
 use crate::render::ui_font::{line_h, px, LABEL_PX};
 use crate::state::Context;
-
-const LABEL_FG: u32 = palette::TEXT;
 
 const GLYPH_GAP_LOGICAL: u32 = 7;
 
@@ -67,7 +63,7 @@ pub fn paint_drag_ghost(ctx: &Context) {
 
 // The name, centred in the cell.
 fn paint_label(ctx: &Context, name: &str, cx: u32, cw: u32, label_y: u32) {
-    let shown = truncate_to_width(name, LABEL_PX, cw.saturating_sub(pill_pad() * 2));
+    let shown = fit_label(name, cw);
     let x = cx + cw.saturating_sub(measure_aa(shown, LABEL_PX)) / 2;
-    text_aa(ctx, x, label_y, shown, LABEL_FG, LABEL_PX);
+    text_aa(ctx, x, label_y, shown, ctx.palette.text, LABEL_PX);
 }

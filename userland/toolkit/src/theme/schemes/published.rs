@@ -50,14 +50,17 @@ pub const DRACULA: Scheme = Scheme {
 /*
  * Solarized dark, by Ethan Schoonover. The published body text for the dark mode
  * is base0 (#839496), which sits at about 4.1:1 on base03 and so misses the 4.5:1
- * the proofs hold every scheme to. Schoonover specifies base1 (#93A1A1) as the
- * emphasised foreground in the same mode, so the emphasised value is what this
- * takes: still his palette, and legible to someone who needs it to be.
+ * the proofs hold every scheme to. The high-contrast option of his own vim scheme
+ * moves each content tone one step up the base scale, so body text becomes base1
+ * and emphasis base2 (#EEE8D5). base1 as the text sits only 4.6:1 on a raised
+ * base02: nothing can step back from it and still read, so a secondary label
+ * would be the text itself. base2 leaves the muted labels room to step back:
+ * still his palette, and legible to someone who needs it to be.
  */
 pub const SOLARIZED_DARK: Scheme = Scheme {
     bg: 0xFF00_2B36,
     surface: 0xFF07_3642,
     accent: 0xFF26_8BD2,
-    text: 0xFF93_A1A1,
+    text: 0xFFEE_E8D5,
     border: 0xFF58_6E75,
 };

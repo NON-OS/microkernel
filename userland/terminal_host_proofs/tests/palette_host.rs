@@ -14,17 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //
-// Host-side harness for the command palette's matcher, query buffer and panel
-// geometry.
+// Host-side harness for the command palette's matcher and query buffer.
 //
-// `Rect` comes from `nonos_toolkit`, which this crate does not link, so it is
-// mirrored here as plain data. `index.rs` is left out on purpose: it
-// borrows `State`, which drags in the whole capsule.
+// The panel and its rows are the toolkit's `Menu` now, placed and hit-tested in
+// `paint/palette_view.rs`; that geometry is proven in `terminal_line_proofs`
+// (palette_menu_tests.rs, palette_ptr_tests.rs, palette_wash_tests.rs).
+// `index.rs` is left out on purpose: it borrows `State`, which drags in the
+// whole capsule.
 
 #[path = "palette_host/filtering.rs"]
 mod filtering;
-#[path = "palette_host/geometry.rs"]
-mod geometry;
 #[path = "palette_host/mounts.rs"]
 mod mounts;
 #[path = "palette_host/state.rs"]
@@ -34,4 +33,4 @@ mod support;
 #[path = "palette_host/verb_words.rs"]
 mod verb_words;
 
-use mounts::{layout, palette};
+use mounts::palette;

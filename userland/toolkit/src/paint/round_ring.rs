@@ -24,7 +24,6 @@ use super::radius;
 
 pub(super) struct Ring {
     pub x: u32,
-    pub y: u32,
     pub w: u32,
     pub h: u32,
     pub r: u32,

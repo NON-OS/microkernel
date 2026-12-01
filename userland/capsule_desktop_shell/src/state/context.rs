@@ -55,7 +55,7 @@ pub struct Context {
     /// Entries at the VFS root, shown as icons on the desktop. Loaded lazily
     /// once the vfs_pool service is up, then refreshed after we mutate it.
     pub desktop_items: alloc::vec::Vec<crate::vfs_client::Entry>,
-    /// Which menu-bar title is open, and the row under the pointer inside it.
+    /// Which menu-bar title is open, and the pointer over its drop-down.
     pub menubar: MenubarState,
     /// The desktop's menu, rename and drag (`ctx/desk_ui.rs`).
     pub desk_ui: crate::state::ctx::desk_ui::DeskUi,
@@ -65,6 +65,11 @@ pub struct Context {
     pub trusted: crate::state::trusted::Trusted,
     /// Which of the open dialog's two buttons the keyboard is on.
     pub dialog_focus: crate::state::dialog_keys::DialogFocus,
+    /// The pointer over the prompt that is up, which lights the button under it.
+    pub prompt_pointer: nonos_toolkit::widgets::Pointer,
+    /// The pointer over the dock's tiles and the Launchpad's page tabs,
+    /// which lights the one under it.
+    pub tile_pointer: nonos_toolkit::widgets::Pointer,
     /// The window switcher's order and run (`ctx/switch`).
     pub switch: crate::state::ctx::switch::SwitchOrder,
     /// The pointer's shape over the chrome (`ctx/pointer_shape.rs`).
@@ -72,4 +77,7 @@ pub struct Context {
     /// The lock screen, its passphrase prompts and the verifier's standing
     /// (`state/lock/`).
     pub lock: crate::state::lock::Lock,
+    /// The colours the shell paints with, worked out from the theme at the
+    /// start of every paint (render/chrome/frame.rs paint_chrome_in).
+    pub palette: crate::render::palette::ShellPalette,
 }

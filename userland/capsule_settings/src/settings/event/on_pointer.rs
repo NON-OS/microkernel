@@ -19,7 +19,7 @@ use super::pointer_row::activate;
 use crate::settings::state::wifi::scan::run_wifi_scan;
 use crate::settings::state::{search_clear, searching, set_section, track_scroll, view_h, State};
 use crate::settings::ui::hit::{at, Hit};
-use crate::settings::ui::metrics::SIDEBAR_W;
+use crate::settings::ui::metrics::metrics;
 use crate::settings::ui::nav_geom;
 use nonos_app_skeleton::EventOutcome;
 
@@ -36,7 +36,8 @@ pub(super) fn on_pointer(state: &mut State, x: i32, y: i32) -> EventOutcome {
 }
 
 fn route(state: &mut State, x: i32, y: i32) -> EventOutcome {
-    if x < SIDEBAR_W as i32 {
+    let side = metrics().sidebar_w;
+    if x < side as i32 {
         let Some(section) = nav_geom::at(x, y) else { return EventOutcome::Idle };
         search_clear(state);
         set_section(state, section);
@@ -48,9 +49,9 @@ fn route(state: &mut State, x: i32, y: i32) -> EventOutcome {
     if searching(state) {
         return results_click(state, y);
     }
-    let pane_w = state.win_w.saturating_sub(SIDEBAR_W);
+    let pane_w = state.win_w.saturating_sub(side);
     let scroll = state.scroll_px[state.section.index()];
-    match at(state, x - SIDEBAR_W as i32, y, scroll, pane_w) {
+    match at(state, x - side as i32, y, scroll, pane_w) {
         Hit::Field { index, control } => {
             state.cursor[state.section.index()] = index;
             track_scroll(state);

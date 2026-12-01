@@ -18,8 +18,9 @@
 //! window as it is reached, Enter keeps the one on show, and Esc goes back to
 //! the one the picker opened on. The moves are here, with no window in them.
 
-/// The themes' names, in their numbers' order.
-pub const NAMES: [&[u8]; 4] = [b"dark", b"dim", b"light", b"abyss"];
+/// The themes' names, in their numbers' order (`theme::choice`): System,
+/// which follows the OS theme, then the named profiles.
+pub const NAMES: [&[u8]; 5] = [b"system", b"dark", b"dim", b"light", b"abyss"];
 
 /// The picker: the theme it opened on and the one on show.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

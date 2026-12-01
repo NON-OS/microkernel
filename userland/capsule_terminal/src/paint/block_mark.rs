@@ -17,8 +17,9 @@
 //! The outcome mark a finished command gets: a tick or a cross, drawn.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
 
-use super::{GAP, MARK};
+use super::{gap, MARK};
 use crate::term::block::Status;
 use crate::term::theme::types::Theme;
 
@@ -30,24 +31,25 @@ use crate::term::theme::types::Theme;
 /// no font in the tree renders well at. A running command has no outcome yet
 /// and gets nothing, which is why the column is empty while it works.
 pub(super) fn status_mark(fb: &mut PaintBuffer, s: Status, right: i32, top: i32, t: &Theme) -> i32 {
-    let x = right - MARK;
-    let mid = top + MARK / 2;
+    let mark = scale().px(MARK) as i32;
+    let x = right - mark;
+    let mid = top + mark / 2;
     match s {
         Status::Running => return right,
         Status::Ok => {
-            for d in 0..2 {
+            for d in 0..2 * scale().hair() as i32 {
                 let pts = [
                     (x, mid + d),
-                    (x + MARK / 3, mid + MARK / 3 + d),
-                    (x + MARK, mid - MARK / 2 + d),
+                    (x + mark / 3, mid + mark / 3 + d),
+                    (x + mark, mid - mark / 2 + d),
                 ];
                 fb.polyline_aa(&pts, t.ok);
             }
         }
         Status::Err => {
-            fb.line_aa(x, mid - MARK / 2, x + MARK, mid + MARK / 2, t.err);
-            fb.line_aa(x, mid + MARK / 2, x + MARK, mid - MARK / 2, t.err);
+            fb.line_aa(x, mid - mark / 2, x + mark, mid + mark / 2, t.err);
+            fb.line_aa(x, mid + mark / 2, x + mark, mid - mark / 2, t.err);
         }
     }
-    x - GAP
+    x - gap()
 }

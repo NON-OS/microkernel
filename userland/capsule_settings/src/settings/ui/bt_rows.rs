@@ -18,28 +18,19 @@
 //! right, whether the link runs on it and its battery.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::{Ink, Rect, Row, Scrolled};
 
 use crate::bluetooth::panel::{addr_text, level_of, made, unreached, Reach};
 use crate::settings::state::State;
 
 use super::bytes::as_str;
-use super::control_geom::right_edge;
-use super::metrics::BODY_PX;
-use super::row_focus;
-use super::row_label;
-use super::text;
-use super::theme::{OK, SUBLABEL_FG};
+use super::hover_look::look;
+use super::target::Target;
 use super::valbuf::ValBuf;
 
-pub fn paint(
-    fb: &mut PaintBuffer,
-    state: &State,
-    index: usize,
-    card_x: u32,
-    card_w: u32,
-    screen_y: i32,
-    row_h: u32,
-) {
+/// The bonded device `index` at `at`, in content coordinates, through the
+/// toolkit row; with none, one row says why.
+pub fn paint(fb: &mut PaintBuffer, state: &State, index: usize, scroll: u32, at: Rect) {
     let p = &state.bt;
     if p.bond_count == 0 {
         let why = match p.reach {
@@ -47,16 +38,13 @@ pub fn paint(
             Reach::Unasked => "--",
             reach => unreached(reach),
         };
-        row_label::paint(fb, card_x, screen_y, row_h, why, None);
+        Row::new(why).draw(&mut Scrolled::new(fb, scroll), at);
         return;
     }
     let i = index.min(p.bond_count - 1);
-    if p.cursor == i {
-        row_focus::paint(fb, card_x, card_w, screen_y, row_h);
-    }
+    let look = look(state, |t| t == Target::BtDevice(i), p.cursor == i);
     let bond = p.bonds[i];
     let addr = addr_text(&bond.addr);
-    row_label::paint(fb, card_x, screen_y, row_h, as_str(&addr), Some(made(&bond)));
     let mut v = ValBuf::new();
     if bond.linked {
         v.push_str("Connected");
@@ -66,7 +54,7 @@ pub fn paint(
         v.push_u32(u32::from(percent));
         v.push_str("%");
     }
-    let colour = if bond.linked { OK } else { SUBLABEL_FG };
-    let top = text::centred_top(0, row_h, BODY_PX) + screen_y;
-    text::right(fb, right_edge(card_x, card_w), top, v.as_str(), colour, BODY_PX);
+    let ink = if bond.linked { Ink::Ok } else { Ink::Muted };
+    let line = Row::new(as_str(&addr)).note(made(&bond)).value(v.as_str()).value_ink(ink);
+    line.state(look).draw(&mut Scrolled::new(fb, scroll), at);
 }

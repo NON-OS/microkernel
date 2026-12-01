@@ -29,5 +29,5 @@ pub use screen::paint as paint_screen;
 use crate::render::layout::Rect;
 
 fn rect(r: (u32, u32, u32, u32)) -> Rect {
-    Rect { x: r.0, y: r.1, width: r.2, height: r.3 }
+    Rect { x: r.0, y: r.1, w: r.2, h: r.3 }
 }

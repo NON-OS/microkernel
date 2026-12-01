@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
 
-use super::constants::TEXT_LEFT;
+use super::constants::text_left;
 use super::draw_cursor::{draw_cursor, Caret};
 use super::line_chars::chars_of;
 use super::line_text::text_parts;
@@ -35,12 +36,12 @@ mod input_bar;
 use input_bar::draw_bar;
 
 pub fn draw_input_line(state: &State, fb: &mut PaintBuffer, r: Rect, m: Metrics, t: &Theme) {
-    let adv = m.adv;
+    let (adv, inset) = (m.adv, text_left());
     let y = r.y;
-    let ox = r.x + TEXT_LEFT;
+    let ox = r.x + inset;
     draw_bar(fb, r, m, t);
     // Character cells that fit between the left inset and an equal right margin.
-    let total_cells = (r.w.saturating_sub(TEXT_LEFT * 2) / adv) as usize;
+    let total_cells = (r.w.saturating_sub(inset * 2) / adv) as usize;
     // Prompt is user@host, path, mark and a space; cap it to half the line so
     // a deep cwd never starves the area left to type in.
     let prompt_cells = draw_prompt(state, fb, ox, y, m, total_cells / 2, t);
@@ -66,7 +67,7 @@ pub fn draw_input_line(state: &State, fb: &mut PaintBuffer, r: Rect, m: Metrics,
     draw_suggestion(state, fb, ghost_x, y, m, room, t);
     let under = chars_of(&body[cursor..]).next();
     let caret = Caret { prompt_cells, cursor_cell, under };
-    draw_cursor(fb, ox, &caret, y + 1, m, t);
+    draw_cursor(fb, ox, &caret, y + scale().hair(), m, t);
 }
 
 // The longest line that is coloured. Past it the tail is drawn plain rather

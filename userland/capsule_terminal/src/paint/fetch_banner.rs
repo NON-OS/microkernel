@@ -18,6 +18,8 @@
 //! blocks as rectangles: no glyph, so nothing can come out as tofu or smear.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::theme::derive::{mix, opaque};
 
 use crate::term::theme::types::Theme;
 
@@ -30,46 +32,39 @@ pub(crate) const BANNER: [&str; 6] = [
     "╚═╝  ╚═══╝ ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝ ╚══════╝",
 ];
 
-const CELL_W: i32 = 8; // one block of the art, in pixels
-const CELL_H: i32 = 15;
-const DEPTH: i32 = 3; // how far the side falls back, down and to the right
+const CELL_W: u32 = 8; // one block of the art, in logical pixels
+const CELL_H: u32 = 15;
+const DEPTH: u32 = 3; // how far the side falls back, down and to the right
+/// What the face is lit towards and the side falls back towards.
+const WHITE: u32 = u32::MAX;
+const BLACK: u32 = 0;
 
 // Draw the banner at (x, y), inside `right`, as the emblem is drawn: the face
 // lit from above, the side in shadow in place of the art's box strokes.
 // Returns the y below it, or `y` unchanged when too wide and left out.
 pub fn draw_banner(fb: &mut PaintBuffer, x: i32, y: i32, right: i32, t: &Theme) -> i32 {
+    let s = scale();
+    let (cw, ch_h, depth) = (s.px(CELL_W), s.px(CELL_H), s.px(DEPTH));
     let cols = BANNER.iter().map(|l| l.chars().count()).max().unwrap_or(0) as i32;
-    if x + cols * CELL_W + DEPTH > right || x < 0 || y < 0 {
+    if x + cols * cw as i32 + depth as i32 > right || x < 0 || y < 0 {
         return y;
     }
-    let side = mix(t.accent, 0xFF00_0000, 150);
+    let side = opaque(mix(t.accent, BLACK, 150));
     for pass in 0..2 {
         for (r, line) in BANNER.iter().enumerate() {
-            let top = mix(t.accent, 0xFFFF_FFFF, 90 - r as u32 * 18);
+            let top = opaque(mix(t.accent, WHITE, 90 - r as u8 * 18));
             for (c, ch) in line.chars().enumerate() {
                 if ch != '\u{2588}' {
                     continue;
                 }
-                let (cx, cy) = (x + c as i32 * CELL_W, y + r as i32 * CELL_H);
+                let (cx, cy) = (x as u32 + c as u32 * cw, y as u32 + r as u32 * ch_h);
                 if pass == 0 {
-                    fb.fill_rect(
-                        (cx + DEPTH) as u32,
-                        (cy + DEPTH) as u32,
-                        CELL_W as u32,
-                        CELL_H as u32,
-                        side,
-                    );
+                    fb.fill_rect(cx + depth, cy + depth, cw, ch_h, side);
                 } else {
-                    fb.fill_rect(cx as u32, cy as u32, CELL_W as u32, CELL_H as u32, top);
+                    fb.fill_rect(cx, cy, cw, ch_h, top);
                 }
             }
         }
     }
-    y + BANNER.len() as i32 * CELL_H + DEPTH
-}
-
-/// `a` toward `b` by `k` of 255, opaque.
-fn mix(a: u32, b: u32, k: u32) -> u32 {
-    let ch = |s: u32| ((a >> s & 0xFF) * (255 - k) + (b >> s & 0xFF) * k) / 255;
-    0xFF00_0000 | ch(16) << 16 | ch(8) << 8 | ch(0)
+    y + (BANNER.len() as u32 * ch_h + depth) as i32
 }

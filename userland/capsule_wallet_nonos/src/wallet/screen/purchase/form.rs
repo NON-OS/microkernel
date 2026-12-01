@@ -18,8 +18,8 @@
 //! it runs and the listing's cap; digits, Tab, Backspace, Enter to open.
 
 use nonos_app_skeleton::{EventOutcome, PaintBuffer, KEY_BACKSPACE, KEY_ENTER, KEY_TAB};
+use nonos_toolkit::widgets::Rect;
 
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::GAP;
 use crate::wallet::meter::budget_form::push_digit;
 use crate::wallet::order::intake::{Pending, Step};

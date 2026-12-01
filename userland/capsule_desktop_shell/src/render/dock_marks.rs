@@ -19,7 +19,7 @@
 
 use super::layout::{bottom_dock_rect, dock_divider_w, launchpad_slot_x, taskbar_entry_w};
 use super::surface::surface;
-use super::{palette, ui_font};
+use super::ui_font;
 use crate::state::Context;
 
 pub(super) fn icon_size() -> u32 {
@@ -32,7 +32,7 @@ pub(super) fn draw_divider(ctx: &Context, box_top: u32, box_h: u32) {
     let sc = ui_font::scale();
     let h = box_h.saturating_sub(ui_font::px(12));
     let x = slot_x.saturating_sub(dock_divider_w() / 2);
-    surface(ctx).fill_rect(x, box_top + (box_h - h) / 2, sc, h, palette::LINE);
+    surface(ctx).blend_rect(x, box_top + (box_h - h) / 2, sc, h, ctx.palette.line);
 }
 
 /// The launchpad button: the brand mark, at the end of the dock.
@@ -56,7 +56,7 @@ pub(super) fn draw_launchpad_button(ctx: &Context, box_top: u32, box_h: u32) {
 // focus and dimmed when it is merely open.
 pub(super) fn running_dot(ctx: &Context, cx: u32, active: bool) {
     let dock = bottom_dock_rect(ctx.width, ctx.height);
-    let cy = dock.y + dock.height - ui_font::px(2);
-    let argb = if active { palette::ACCENT } else { palette::ACCENT_DIM };
+    let cy = dock.y + dock.h - ui_font::px(2);
+    let argb = if active { ctx.palette.accent } else { ctx.palette.accent_dim };
     surface(ctx).circle(cx, cy, ui_font::px(2), argb);
 }

@@ -19,26 +19,33 @@
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::theme::roles;
+use nonos_toolkit::widgets::text;
 
-use super::metrics::SMALL_PX;
-use super::text;
-use super::wrap_whole::wrap_whole;
+use super::bytes::as_str;
+use super::metrics::metrics;
 use crate::store::market::Kec;
 use crate::store::payee::payee_line;
 use crate::store::price::{gas_line, price_line, Price};
-use crate::store::theme::ACCENT;
 
-/// Paints and returns the y to carry on from.
+/// A line's step, in logical pixels.
+const LINE: u32 = 20;
+
+/// Paints and returns the y to carry on from. The payee, an address in
+/// full, is cut inside a word where it is wider than the pane, so every
+/// byte of it is on some line.
 pub fn paint(fb: &mut PaintBuffer, p: &Price, left: u32, room: u32, mut top: i32) -> i32 {
-    text::line(fb, left, top, &price_line(p), ACCENT, SMALL_PX);
-    top += 20;
-    if let Some(gas) = gas_line(p) {
-        text::line(fb, left, top, gas, ACCENT, SMALL_PX);
-        top += 20;
-    }
-    for part in payee_line(&Kec, p).map_or_else(Vec::new, |l| wrap_whole(&l, room, SMALL_PX)) {
-        text::line(fb, left, top, &part, ACCENT, SMALL_PX);
-        top += 20;
+    let (px, ink, step) = (metrics().small_px, roles().accent, scale().px(LINE) as i32);
+    let price = price_line(p);
+    let payee = payee_line(&Kec, p).unwrap_or_else(Vec::new);
+    let payee = as_str(&payee);
+    let mut said: Vec<&str> = alloc::vec![as_str(&price)];
+    said.extend(gas_line(p).map(as_str));
+    said.extend(text::wrap_hard(payee, room, px).into_iter().map(|(a, b)| &payee[a..b]));
+    for line in said {
+        text::left(fb, left, top, line, ink, px);
+        top += step;
     }
     top
 }

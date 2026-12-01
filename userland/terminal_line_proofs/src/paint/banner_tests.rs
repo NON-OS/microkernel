@@ -11,6 +11,8 @@ const W: u32 = 420;
 const H: u32 = 120;
 
 fn drawn() -> Vec<u32> {
+    let _g = crate::strip_boxes::serial();
+    nonos_toolkit::design::scale::set_scale(4);
     let mut px = vec![0u32; (W * H) as usize];
     let mut fb = PaintBuffer { pixels: &mut px, stride_words: W, width: W, height: H };
     let below = draw_banner(&mut fb, 4, 4, W as i32, &DARK);

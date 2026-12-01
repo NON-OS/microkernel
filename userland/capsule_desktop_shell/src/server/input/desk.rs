@@ -22,7 +22,7 @@ use crate::render::desktop_icons;
 use crate::server::{desktop, dock_hooks};
 use crate::state::Context;
 
-pub(super) fn desk(ctx: &mut Context, x: i32, y: i32) -> bool {
+pub(super) fn desk(ctx: &mut Context, x: i32, y: i32, touch: bool) -> bool {
     let (px, py) = (x as u32, y as u32);
     // The magnifier and the brand on the menu bar, with the dock.
     if dock_hooks::bar_press(ctx, px, py) {
@@ -40,7 +40,7 @@ pub(super) fn desk(ctx: &mut Context, x: i32, y: i32) -> bool {
         desktop::grab_drag(ctx);
         return true;
     }
-    // The hidden dock's edge, or the dock itself, with the dock.
+    super::super::tile_hover::pressed(ctx, x, y, touch);
     dock_hooks::foot_press(ctx, px, py);
     true
 }

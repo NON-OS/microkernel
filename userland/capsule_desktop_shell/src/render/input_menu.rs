@@ -19,7 +19,7 @@
 //! input the display lists; the keyboard's row wears the ring, and the
 //! input a display shows now says so.
 
-use super::dialog_kit::{border, button, fill, margin, BORDER, CANCEL_BG, DIM, FG, PANEL};
+use super::dialog_kit::{border, button, fill, ink, margin};
 use super::dialog_text::line;
 use crate::render::ui_font::{line_h, TITLE_PX, UI_PX};
 use crate::server::handlers::input_menu_geometry::{first_row, panel_rect, row_rect, VISIBLE};
@@ -35,20 +35,20 @@ pub fn paint_input_menu(ctx: &Context) {
         return;
     }
     let rows = menu.rows().count();
-    let p = panel_rect(ctx.width, ctx.height, rows);
-    fill(ctx, p, PANEL);
-    border(ctx, p, BORDER);
-    let (x, max_w) = (p.x + margin(), p.width.saturating_sub(margin() * 2));
+    let (p, k) = (panel_rect(ctx.width, ctx.height, rows), ink());
+    fill(ctx, p, k.panel);
+    border(ctx, p, k.border);
+    let (x, max_w) = (p.x + margin(), p.w.saturating_sub(margin() * 2));
     let y = p.y + margin();
-    line(ctx, x, y, TITLE, FG, TITLE_PX, max_w);
-    line(ctx, x, y + line_h(TITLE_PX) + line_h(UI_PX) / 3, NOTE, DIM, UI_PX, max_w);
+    line(ctx, x, y, TITLE, k.fg, TITLE_PX, max_w);
+    line(ctx, x, y + line_h(TITLE_PX) + line_h(UI_PX) / 3, NOTE, k.dim, UI_PX, max_w);
     let first = first_row(menu.at());
     for (i, r) in menu.rows().enumerate().skip(first).take(VISIBLE) {
         let mut text = [0u8; 40];
         let n = label(r.display, r.input, r.showing, &mut text);
         let s = core::str::from_utf8(&text[..n]).unwrap_or("?");
         let at = row_rect(ctx.width, ctx.height, rows, i - first);
-        button(ctx, at, CANCEL_BG, s, i == menu.at());
+        button(ctx, at, k.quiet, s, i == menu.at());
     }
 }
 

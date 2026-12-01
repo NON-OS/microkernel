@@ -20,6 +20,12 @@
 //! the work area (with a small margin so the desktop stays visible) and pull
 //! the origin back so the whole window is on screen, centring when it had to
 //! shrink. Applies to normal windows only; docks and overlays place themselves.
+//!
+//! A manifest's size is logical: the content area grows by the scale the
+//! widgets draw at before the frame is added round it, so an app laid out in
+//! scaled sizes fits the window it opens.
+
+use nonos_toolkit::design::scale::scale;
 
 use crate::app::{AppManifest, WindowKind};
 use crate::clients::compositor;
@@ -29,7 +35,7 @@ use super::fit_rule::fit_manifest;
 use super::request_id::next;
 
 pub(super) fn fit_to_display(
-    manifest: AppManifest,
+    mut manifest: AppManifest,
     peers: &Peers,
     request_id: &mut u32,
 ) -> AppManifest {
@@ -43,5 +49,8 @@ pub(super) fn fit_to_display(
         return manifest;
     }
     super::chrome::learn_display(di.width, di.height);
+    let s = scale();
+    manifest.width = s.px(manifest.width);
+    manifest.height = s.px(manifest.height);
     fit_manifest(manifest, di.width, di.height)
 }

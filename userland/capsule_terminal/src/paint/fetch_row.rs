@@ -17,18 +17,27 @@
 //! The splash panel's measures, and how one labelled fact row is drawn.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
 
 use crate::term::theme::types::Theme;
 
 // Breathing room between the titlebar and the top of the banner. Anchored to
 // the body rect so the art starts inside the content area, not butted against
 // the chrome above it.
-pub(super) const BANNER_PAD: i32 = 14;
-pub(super) const RULE_W: i32 = 300;
+pub(super) const BANNER_PAD: u32 = 14;
+pub(super) const RULE_W: u32 = 300;
 pub(super) const INFO_PX: f32 = 14.0;
-pub(super) const ROW: i32 = 20;
+pub(super) const ROW: u32 = 20;
+/// Where each fact's value starts, past its label.
+const VALUE_X: u32 = 96;
+
+/// `logical` pixels at the display scale, as a signed offset.
+pub(super) fn lp(logical: u32) -> i32 {
+    scale().px(logical) as i32
+}
 
 pub(super) fn row(fb: &mut PaintBuffer, x: i32, y: i32, label: &str, value: &str, t: &Theme) {
-    let _ = fb.text_ttf_mono(x, y, label, t.accent, INFO_PX);
-    let _ = fb.text_ttf_mono(x + 96, y, value, t.fg, INFO_PX);
+    let px = scale().font(INFO_PX);
+    let _ = fb.text_ttf_mono(x, y, label, t.accent, px);
+    let _ = fb.text_ttf_mono(x + lp(VALUE_X), y, value, t.fg, px);
 }

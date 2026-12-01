@@ -19,14 +19,17 @@
 //! show marked; drawn where Tab's list goes, beside the prompt.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::theme::derive::opaque;
+use nonos_toolkit::theme::roles;
 
 use crate::layout::Layout;
-use crate::paint::constants::TEXT_LEFT;
+use crate::paint::constants::text_left;
 use crate::paint::line_text::text;
 use crate::paint::metrics::Metrics;
 use crate::paint::shade::elevate;
 use crate::term::complete_list::top;
-use crate::term::theme::profiles::{by_index, COUNT};
+use crate::term::theme::choice::{resolve, COUNT};
 use crate::term::theme::types::Theme;
 use crate::term::theme_pick::{Pick, NAMES};
 
@@ -35,27 +38,34 @@ const NAME_CELLS: u32 = 8;
 const SWATCH_CELLS: u32 = 3;
 
 pub fn draw(pick: &Pick, fb: &mut PaintBuffer, l: &Layout, m: Metrics, t: &Theme) {
-    let lines = u32::from(COUNT);
+    let (s, lines) = (scale(), u32::from(COUNT));
+    let (edge, inset, rim) = (s.px(super::complete_panel::PANEL_EDGE), s.px(INSET), s.hair());
     let y0 = top(l.input.y, m.lh, lines, l.body.y, l.footer.y);
-    let x = l.input.x + TEXT_LEFT;
+    let x = l.input.x + text_left();
     let w = (2 + NAME_CELLS + 6 * SWATCH_CELLS) * m.adv;
-    fb.fill_rect(x - 6, y0, w + 12, lines * m.lh, elevate(t.bg, 14));
-    fb.fill_rect(x - 6, y0, 2, lines * m.lh, t.accent);
+    fb.fill_rect(x - edge, y0, w + 2 * edge, lines * m.lh, elevate(t.bg, 14));
+    fb.fill_rect(x - edge, y0, s.px(super::complete_panel::STRIPE_W), lines * m.lh, t.accent);
     for i in 0..COUNT {
         let y = y0 + u32::from(i) * m.lh;
         let on = i == pick.at;
         if on {
-            fb.fill_rect(x - 4, y, w + 10, m.lh, elevate(t.bg, 26));
+            let lit = edge - s.px(super::complete_panel::STRIPE_W);
+            fb.fill_rect(x - lit, y, w + edge + lit, m.lh, elevate(t.bg, 26));
             text(fb, x, y, b">", t.accent, m.adv, m.px);
         }
         let name = NAMES.get(usize::from(i)).copied().unwrap_or(b"?");
         text(fb, x + 2 * m.adv, y, name, if on { t.accent } else { t.fg }, m.adv, m.px);
-        let th = by_index(i);
+        let th = resolve(i).0;
         let sw = [th.bg, th.fg, th.accent, th.path, th.ok, th.err];
+        let (sw_w, sw_h) = ((SWATCH_CELLS - 1) * m.adv, m.lh.saturating_sub(2 * inset));
         for (k, c) in sw.iter().enumerate() {
             let sx = x + (2 + NAME_CELLS + k as u32 * SWATCH_CELLS) * m.adv;
-            fb.fill_rect(sx, y + 3, (SWATCH_CELLS - 1) * m.adv, m.lh - 6, t.chrome_edge);
-            fb.fill_rect(sx + 1, y + 4, (SWATCH_CELLS - 1) * m.adv - 2, m.lh - 8, c | 0xFF00_0000);
+            fb.fill_rect(sx, y + inset, sw_w, sw_h, roles().border.argb());
+            let (iw, ih) = (sw_w.saturating_sub(2 * rim), sw_h.saturating_sub(2 * rim));
+            fb.fill_rect(sx + rim, y + inset + rim, iw, ih, opaque(*c));
         }
     }
 }
+
+/// How far, in logical pixels, a swatch sits in from its row's top and bottom.
+const INSET: u32 = 3;

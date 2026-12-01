@@ -26,6 +26,11 @@ use crate::state::Context;
 const DRAG_THRESHOLD: u32 = 6;
 
 pub(super) fn motion(ctx: &mut Context, x: i32, y: i32) -> bool {
+    let lit = crate::render::prompts::lit(ctx);
+    ctx.prompt_pointer.moved(x, y);
+    if crate::render::prompts::lit(ctx) != lit {
+        super::super::repaint::repaint(ctx);
+    }
     // An icon drag in progress follows the pointer once it clears the
     // threshold, and takes priority over menu hover and dock reveal.
     // Each step repaints where the icon was drawn and where it is now
@@ -67,9 +72,9 @@ pub(super) fn motion(ctx: &mut Context, x: i32, y: i32) -> bool {
     // up, which changes the menu's panel only; otherwise fall through to the
     // dock reveal behaviour.
     if ctx.desk_ui.desktop_menu.is_some() {
-        let hovered = desktop_menu::hit(ctx, x as u32, y as u32);
-        if hovered != ctx.desk_ui.menu_hover {
-            ctx.desk_ui.menu_hover = hovered;
+        let lit = desktop_menu::lit(ctx);
+        ctx.desk_ui.menu_pointer.moved(x, y);
+        if desktop_menu::lit(ctx) != lit {
             match desktop_menu::frame(ctx) {
                 Some(panel) => super::super::repaint::repaint_part(ctx, panel),
                 None => super::super::repaint::repaint(ctx),
@@ -77,6 +82,7 @@ pub(super) fn motion(ctx: &mut Context, x: i32, y: i32) -> bool {
         }
         return true;
     }
+    super::super::tile_hover::moved(ctx, x, y);
     crate::server::dock_hooks::hover(ctx, y as u32);
     true
 }
@@ -85,7 +91,7 @@ pub(super) fn motion(ctx: &mut Context, x: i32, y: i32) -> bool {
 fn around(was: Option<Rect>, now: Rect) -> Rect {
     let Some(w) = was else { return now };
     let (x, y) = (w.x.min(now.x), w.y.min(now.y));
-    let right = (w.x.saturating_add(w.width)).max(now.x.saturating_add(now.width));
-    let bottom = (w.y.saturating_add(w.height)).max(now.y.saturating_add(now.height));
-    Rect { x, y, width: right - x, height: bottom - y }
+    let right = (w.x.saturating_add(w.w)).max(now.x.saturating_add(now.w));
+    let bottom = (w.y.saturating_add(w.h)).max(now.y.saturating_add(now.h));
+    Rect { x, y, w: right - x, h: bottom - y }
 }

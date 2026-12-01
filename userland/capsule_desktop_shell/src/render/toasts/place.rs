@@ -14,37 +14,60 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where the panel goes: its layer above the dock (or the bottom edge, with
-//! no dock) at the right, as tall as
-//! the queue can grow, and inside it the panel, as wide as its widest toast.
+//! Where the toasts go: each toast's box, stacked up from above the dock (or
+//! the bottom edge, with no dock) at the right with the first up at the top,
+//! and the area the whole stack can reach, which a frame that changes the
+//! toasts composes again.
 
-use super::metrics::{toast_dock_gap, toast_max_width, toast_min_width, toast_right_inset};
-use super::rows::{panel_height, row_chrome_width};
+use alloc::vec::Vec;
+
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::design::size::{SPACE, TOAST_W};
+use nonos_toolkit::widgets::Toast;
+
 use crate::render::layout::{foot_top, Rect};
-use crate::render::measure_aa::measure_aa_bytes;
-use crate::render::ui_font::UI_PX;
+use crate::render::toast_view::stack;
+use crate::render::ui_font::{px, valid_str};
+use crate::state::toasts::MAX_TOASTS;
 use crate::state::Context;
 
+const TOAST_RIGHT_INSET_LOGICAL: u32 = 12;
+const TOAST_DOCK_GAP_LOGICAL: u32 = 10;
+
+/// Words enough to fill every line a toast may take, so its height is the
+/// tallest a toast can be.
+const FULL: &str = "m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m \
+m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m m";
+
+fn foot(display_width: u32, display_height: u32) -> u32 {
+    foot_top(display_width, display_height).saturating_sub(px(TOAST_DOCK_GAP_LOGICAL))
+}
+
+fn room(display_width: u32) -> u32 {
+    display_width.saturating_sub(px(TOAST_RIGHT_INSET_LOGICAL) * 2)
+}
+
+/// Every pixel the stack can cover: as wide as the widest toast and as tall
+/// as a full queue of the tallest, ending above the dock at the right.
 pub fn toast_rect(display_width: u32, display_height: u32) -> Rect {
-    let height = panel_height();
-    let width = toast_max_width().min(display_width.saturating_sub(toast_right_inset() * 2));
-    let x = display_width.saturating_sub(width + toast_right_inset());
-    let y = foot_top(display_width, display_height).saturating_sub(height + toast_dock_gap());
-    Rect { x, y, width, height }
+    let w = scale().px(TOAST_W).min(room(display_width));
+    let tallest = Toast::new(FULL).size().1;
+    let gap = scale().px(u32::from(SPACE.xs));
+    let h = MAX_TOASTS as u32 * (tallest + gap);
+    let x = display_width.saturating_sub(w + px(TOAST_RIGHT_INSET_LOGICAL));
+    let bottom = foot(display_width, display_height);
+    let y = bottom.saturating_sub(h);
+    Rect { x, y, w, h: bottom - y }
 }
 
-/// Where the panel sits inside `r`: right-aligned, as wide as its widest toast.
-pub(super) fn panel_rect(ctx: &Context, r: Rect) -> Rect {
-    let w = panel_width(ctx, r.width);
-    Rect { x: r.x + (r.width - w), y: r.y, width: w, height: r.height }
-}
-
-pub(super) fn panel_width(ctx: &Context, layer_width: u32) -> u32 {
-    let widest = ctx
+/// Each toast up, in its tone, and the box it is drawn in.
+pub(super) fn laid(ctx: &Context) -> (Vec<Toast<'_>>, Vec<Rect>) {
+    let toasts: Vec<Toast<'_>> = ctx
         .toasts
         .iter_live()
-        .map(|t| measure_aa_bytes(&t.text[..t.len], UI_PX))
-        .max()
-        .unwrap_or(0);
-    (widest + row_chrome_width()).clamp(toast_min_width().min(layer_width), layer_width)
+        .map(|t| Toast::new(valid_str(&t.text[..t.len])).tone(t.level.tone()))
+        .collect();
+    let right = ctx.width.saturating_sub(px(TOAST_RIGHT_INSET_LOGICAL));
+    let boxes = stack(&toasts, right, foot(ctx.width, ctx.height), room(ctx.width));
+    (toasts, boxes)
 }

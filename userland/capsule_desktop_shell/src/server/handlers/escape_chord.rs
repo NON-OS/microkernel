@@ -21,6 +21,7 @@
 use crate::server::handlers::launcher_request::{self, LaunchOutcome};
 use crate::server::repaint::repaint;
 use crate::state::{Context, LAUNCHER_APPS};
+use nonos_toolkit::widgets::Pointer;
 
 /// The router's one rule for the chord, shared rather than copied.
 #[path = "../../../../capsule_input_router/src/route/chord.rs"]
@@ -80,12 +81,11 @@ pub fn clear_chrome(ctx: &mut Context) {
 pub fn close_chrome(ctx: &mut Context) -> bool {
     let up = super::launchpad_gate::close_if_open(ctx)
         || ctx.desk_ui.desktop_menu.is_some()
-        || ctx.menubar.open.is_some()
-        || ctx.menubar.hover.is_some();
+        || ctx.menubar.open.is_some();
     ctx.desk_ui.desktop_menu = None;
-    ctx.desk_ui.menu_hover = None;
+    ctx.desk_ui.menu_pointer = Pointer::new();
     ctx.desk_ui.menu_target = None;
     ctx.menubar.open = None;
-    ctx.menubar.hover = None;
+    ctx.menubar.pointer = Pointer::new();
     up
 }

@@ -24,6 +24,7 @@ use nonos_libc::mk_uptime_ms;
 use super::facts;
 use crate::rail::metrics::{Sample, MAX_PROCS};
 use crate::term::state::State;
+use crate::term::theme_pick::NAMES;
 use crate::term::util::{copy_into, format_u64};
 
 const VERSION: &str = include_str!("../../../../../../VERSION");
@@ -39,12 +40,10 @@ pub(super) struct Read {
     pub theme: &'static [u8],
 }
 
-const THEMES: [&[u8]; 4] = [b"dark", b"dim", b"light", b"abyss"];
-
 pub(super) fn read(state: &State) -> Read {
     let s = crate::rail::sample::poll(&Sample::EMPTY);
     let vt = &state.scrollback.vt;
-    let theme = state.scrollback.theme_of.and_then(|i| THEMES.get(i as usize)).copied();
+    let theme = state.scrollback.theme_of.and_then(|k| NAMES.get(k.0 as usize)).copied();
     let mut up = [0u8; 32];
     let ms = mk_uptime_ms();
     let n = if ms < 0 {

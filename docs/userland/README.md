@@ -11,6 +11,7 @@ Every program NONOS runs outside the kernel runs in ring 3, as a [capsule](../ov
 - [The marketplace catalogue](marketplace-catalogue.md): curated Linux apps listed with their own box, and how to add one; [how each is authenticated](marketplace-catalogue-authentication.md).
 - [libc and the Rust runtimes](libc.md): `nonos_libc`, `nonos_runtime`, the SDK, the toolkit and `std`.
 - [IPC services](ipc-services.md): service names, ports and message formats.
+- [Design system](design-system/README.md): the shared theme colours, widgets and display scale every app screen is drawn with.
 - [The Linux personality](linux-personality.md): which Linux calls are served, which are refused, and why.
 
 ## What a capsule is

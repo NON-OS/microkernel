@@ -29,3 +29,7 @@ nonos_inflate = { path = "../inflate" }
 # The git store trait and error the terminal's VFS adapter implements, so the
 # store's read is checked against the trait git calls it through.
 nonos_git = { path = "../nonos_git" }
+# The scale the window split sizes its limits by and the pointer the palette
+# keeps, as the capsule links them, so the layout and palette state are
+# mounted whole rather than mirrored.
+nonos_toolkit = { path = "../toolkit", default-features = false }

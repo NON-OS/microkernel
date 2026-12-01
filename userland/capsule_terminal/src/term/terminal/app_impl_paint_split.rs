@@ -19,11 +19,20 @@
 //! them, a line of the accent over the pane with the keys, the other dimmed.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::theme::derive::with_alpha;
+use nonos_toolkit::theme::roles;
+use nonos_toolkit::widgets::{draw, Rect};
 
 use super::super::types::Terminal;
 use crate::layout::Layout;
 use crate::paint::metrics::Metrics;
 use crate::term::split::{halves, sides, DIVIDER};
+
+/// The accent line over the pane with the keys, in logical pixels, and how
+/// much of the ground the scrim over the other pane carries.
+const FOCUS_H: u32 = 2;
+const SCRIM_ALPHA: u8 = 0x50;
 
 /// `l` as seen from the window, its pane `dx` from the left.
 pub fn shifted(mut l: Layout, dx: u32) -> Layout {
@@ -41,25 +50,25 @@ impl Terminal {
         for (ix, x, w) in [(left, lx, lw), (right, rx, rw)] {
             self.paint_pane(&mut fb.sub(x, 0, w, h), ix, x);
         }
-        let t = crate::term::theme::profiles::by_index(self.theme);
-        fb.fill_rect(lw, 0, DIVIDER, h, t.chrome_edge);
+        let (t, s) = (crate::term::theme::choice::resolve(self.theme).0, scale());
+        draw::fill(fb, Rect { x: lw, y: 0, w: DIVIDER, h }, roles().border);
         let (fx, fw, ox, ow) =
             if self.active == left { (lx, lw, rx, rw) } else { (rx, rw, lx, lw) };
-        fb.fill_rect(fx, 0, fw, 2, t.accent);
+        fb.fill_rect(fx, 0, fw, s.px(FOCUS_H), t.accent);
         // The pane without the keys sits back under a light scrim.
-        fb.blend_rect(ox, 0, ow, h, (t.bg & 0x00FF_FFFF) | 0x50 << 24);
+        fb.blend_rect(ox, 0, ow, h, with_alpha(t.bg, SCRIM_ALPHA));
     }
 
     /// Where the tab in front drew its cells and bands, for the pointer.
     pub(super) fn record_front(&mut self, l: Layout, m: Metrics, dx: u32) {
-        let s = self.cur_ref();
+        let (s, inset) = (self.cur_ref(), crate::paint::text_left());
         let owned = s.scrollback.vt.alt_active() || s.fg_running;
         self.cells = Some(super::super::pointer::CellGeom {
-            x: dx + l.body.x + crate::paint::TEXT_LEFT,
+            x: dx + l.body.x + inset,
             y: l.body.y,
             adv: m.adv,
             lh: m.lh,
-            pad: crate::paint::TEXT_LEFT,
+            pad: inset,
             shell_rows: (l.body.h / m.lh.max(1)) as usize,
             owned,
         });

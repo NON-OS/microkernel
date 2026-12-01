@@ -22,6 +22,7 @@ use crate::discover::Peers;
 use super::boot::BootedApp;
 use super::hide_steps::waits_for_frame;
 use super::paint_frame::paint_changed;
+use super::theme_follow::follow;
 
 /// The window painted whole, if its last frame was not shown: the first
 /// one, or one that found no buffer free or was refused. It is presented
@@ -39,6 +40,7 @@ pub(super) fn ensure_primed<A: App>(
     if !waits_for_frame(booted.primed, booted.minimized) {
         return true;
     }
+    let _ = follow();
     let state = FrameState { hover: booted.drag.hover, focused: booted.focused };
     let BootedApp { app, manifest, binding, maximized, .. } = booted;
     booted.primed = paint_changed(app, manifest, binding, (state, *maximized), peers, request_id);

@@ -42,6 +42,6 @@ fn every_part_frame_takes_the_toasts_and_commits_only_once_shown() {
     let focus = body(FOCUS, "pub fn repaint_focus(");
     assert!(focus.contains("owed_parts(ctx, &strips, false)"), "the strips hold the dock");
     let dock = body(TASKBAR, "pub fn refresh_taskbar(");
-    assert!(dock.contains("owed_parts(ctx, &[(r.x, r.y, r.width, r.height)], false)"));
+    assert!(dock.contains("owed_parts(ctx, &[(r.x, r.y, r.w, r.h)], false)"));
     assert!(dock.contains("ctx.taskbar.drawn = ctx.taskbar.visible;"));
 }

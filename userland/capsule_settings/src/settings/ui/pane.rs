@@ -15,11 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use crate::settings::schema::blocks_for;
 use crate::settings::state::State;
 
-use super::metrics::PANE_PAD_X;
+use super::metrics::metrics;
 use super::row;
 use super::walk::{walk, Item};
 use super::wallpaper_row;
@@ -27,47 +28,41 @@ use super::wallpaper_row;
 /// Paints the section pane into `fb`, which is the window minus the sidebar.
 /// Every rectangle comes from `walk`, the same walker the hit test uses.
 pub fn paint(fb: &mut PaintBuffer, state: &State, scroll: u32, view_w: u32, view_h: u32) {
-    let card_x = PANE_PAD_X;
-    let card_w = view_w.saturating_sub(PANE_PAD_X * 2);
+    let card_x = metrics().pane_pad_x;
+    let card_w = view_w.saturating_sub(card_x * 2);
     let blocks = blocks_for(state.section);
-    let cursor = state.cursor[state.section.index()];
     let mut field_index = 0usize;
     walk(state, |y, h, item| {
         let sy = y as i32 - scroll as i32;
         let offscreen = sy >= view_h as i32 || sy + h as i32 <= 0;
+        let at = Rect { x: card_x, y, w: card_w, h };
         if let Item::Row(bi, ri) = item {
             let r = &blocks[bi].rows[ri];
-            let selected = r.is_stop() && field_index == cursor;
+            let index = field_index;
             if r.is_stop() {
                 field_index += 1;
             }
             if offscreen {
                 return;
             }
-            if selected {
-                super::row_focus::paint(fb, card_x, card_w, sy, h);
-            }
-            row::paint(fb, state, r, card_x, card_w, sy, h);
+            row::paint(fb, state, r, scroll, at, index);
             if ri + 1 < blocks[bi].rows.len() {
-                row::hairline(fb, card_x, card_w, sy, h);
+                row::hairline(fb, scroll, card_x, card_w, y, h);
             }
             return;
         }
         if let Item::Wallpaper(i) = item {
-            let selected = field_index == cursor;
+            let index = field_index;
             field_index += 1;
             if !offscreen {
-                if selected {
-                    super::row_focus::paint(fb, card_x, card_w, sy, h);
-                }
-                wallpaper_row::paint(fb, state, i, card_x, card_w, sy, h);
-                row::hairline(fb, card_x, card_w, sy, h);
+                wallpaper_row::paint(fb, state, i, scroll, at, index);
+                row::hairline(fb, scroll, card_x, card_w, y, h);
             }
             return;
         }
         if offscreen {
             return;
         }
-        super::pane_items::paint(fb, state, item, (card_x, card_w), (sy, h), view_h);
+        super::pane_items::paint(fb, state, item, scroll, at);
     });
 }

@@ -28,6 +28,7 @@ pub mod on_event_browsing;
 mod on_event_bt;
 pub mod on_event_editing;
 pub mod on_event_wifi;
+mod on_hover;
 pub mod on_pointer;
 pub mod on_search_key;
 pub mod on_search_pointer;

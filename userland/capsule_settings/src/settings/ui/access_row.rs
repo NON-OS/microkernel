@@ -18,30 +18,18 @@
 //! on Appearance: what it sets, and its value now.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::{Rect, Row, Scrolled, State as Look};
 
 use crate::settings::access::text::value;
 use crate::settings::schema::access_knob::Knob;
 use crate::settings::state::State;
 
-use super::control_geom::right_edge;
-use super::metrics::BODY_PX;
-use super::theme::VALUE_FG;
-use super::{row_label, text};
-
-pub fn paint(
-    fb: &mut PaintBuffer,
-    state: &State,
-    k: Knob,
-    card_x: u32,
-    card_w: u32,
-    y: i32,
-    h: u32,
-) {
-    row_label::paint(fb, card_x, y, h, k.label(), None);
-    let top = text::centred_top(0, h, BODY_PX) + y;
+/// The row at `at`, in content coordinates, in the cursor stop's `look`.
+pub fn paint(fb: &mut PaintBuffer, state: &State, k: Knob, scroll: u32, at: Rect, look: Look) {
     let v = match k.on_screens() {
         true => crate::settings::screens::text::value(&state.screens, k),
         false => value(&state.access, k),
     };
-    text::right(fb, right_edge(card_x, card_w), top, v, VALUE_FG, BODY_PX);
+    let line = Row::new(k.label()).value(v).state(look);
+    line.draw(&mut Scrolled::new(fb, scroll), at);
 }

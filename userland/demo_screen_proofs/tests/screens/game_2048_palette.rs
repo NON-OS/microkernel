@@ -14,12 +14,26 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Every 2048 tile's digits read at WCAG AA, 4.5:1 or more, measured as the
-//! Terminal's palette proof measures its colours; and the game-over line,
-//! gold on its band of the ground, reads as well.
+//! Every 2048 tile's digits read on their tile at WCAG AA, 4.5:1 or more, in
+//! every theme the setting offers and in high contrast, measured by WCAG's
+//! own formula here rather than the toolkit's. The game-over line reads at
+//! 4.5:1 on its band of the ground too. The tiles take the theme's roles
+//! (`tile_color`, `tile_ink`), mounted whole so the proof calls them as drawn.
 
-#[path = "../../../capsule_game_2048/src/game/colors.rs"]
-mod colors;
+#[path = "../../../capsule_game_2048/src/game/decimal.rs"]
+mod decimal;
+#[path = "../../../capsule_game_2048/src/game/manifest.rs"]
+mod manifest;
+mod paint {
+    include!("../../../capsule_game_2048/src/game/paint.rs");
+
+    pub fn tile(r: &Roles, v: u64) -> (u32, u32) {
+        let tile = tile_color(r, v);
+        (tile, tile_ink(r, tile))
+    }
+}
+
+use nonos_toolkit::theme::{from_theme, theme_of, Roles, SCHEMES};
 
 const PAINT: &str = include_str!("../../../capsule_game_2048/src/game/paint.rs");
 /// Every value a tile shows, 2 up past 2048, where the palette stops changing.
@@ -42,19 +56,33 @@ fn contrast(a: u32, b: u32) -> f64 {
     (x.max(y) + 0.05) / (x.min(y) + 0.05)
 }
 
+fn every_theme() -> impl Iterator<Item = (String, Roles)> {
+    let named = (0..SCHEMES.len() as u8).map(|i| (format!("theme {i}"), theme_of(i, false)));
+    let high = core::iter::once((String::from("high contrast"), theme_of(0, true)));
+    named.chain(high).map(|(at, t)| (at, from_theme(&t)))
+}
+
 #[test]
-fn every_tiles_digits_read_at_aa() {
-    for v in VALUES {
-        let r = contrast(colors::text_color(v), colors::tile_color(v));
-        assert!(r >= 4.5, "tile {v}: {r:.2}:1");
+fn every_tiles_digits_read_on_it() {
+    for (at, r) in every_theme() {
+        for v in VALUES {
+            let (tile, ink) = paint::tile(&r, v);
+            let got = contrast(ink, tile);
+            assert!(got >= 4.5, "{at}, tile {v}: {ink:08X} on {tile:08X} is {got:.2}:1");
+        }
     }
 }
 
 #[test]
 fn the_digits_are_drawn_in_their_tiles_ink_and_game_over_on_the_ground() {
     let flat: String = PAINT.split_whitespace().collect();
-    assert!(flat.contains("digits,text_color(v),2);"), "the digits use text_color");
-    assert!(flat.contains("fb.fill_rect(ox+24,oy+240,312,44,BG);"), "a band under game over");
-    assert!(PAINT.contains("const ACCENT: u32 = 0xFFEDC22E;"));
-    assert!(contrast(0xFFEDC22E, colors::INK) >= 4.5, "gold on the ground");
+    assert!(flat.contains("digits,tile_ink(&theme,tile),"), "the digits use tile_ink");
+    assert!(flat.contains("s.px(OVER_BAND.2),s.px(OVER_BAND.3),theme.bg.argb());"), "a band");
+    let over = "fb.text_scaled(x,y,b\"GAMEOVER\",theme.accent_text.argb(),g);";
+    assert!(flat.contains(over), "in the accent's text role");
+    for (at, r) in every_theme() {
+        let (gold, ground) = (r.accent_text.argb(), r.bg.argb());
+        let got = contrast(gold, ground);
+        assert!(got >= 4.5, "{at}: game over {gold:08X} on {ground:08X} is {got:.2}:1");
+    }
 }

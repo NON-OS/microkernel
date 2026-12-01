@@ -17,62 +17,81 @@
 use nonos_app_skeleton::{App, AppManifest, EventOutcome, InputEvent, PaintBuffer};
 use nonos_toolkit::decorations::Rect;
 
-use super::event::on_event;
 use super::manifest::manifest;
-use super::state::State;
 
+mod accessory;
+mod browser;
+mod cards;
 mod damage;
+mod dl_save;
+mod downloads;
 mod nav;
 mod paint;
 mod print;
 mod pumps;
+mod route;
+mod strip;
+mod theme;
 mod tick;
+mod tick_tabs;
+mod visits;
 
-pub struct Browser {
-    state: State,
-}
-
-impl Browser {
-    pub fn new() -> Self {
-        Browser { state: State::new() }
-    }
-}
+pub use browser::Browser;
 
 impl App for Browser {
     fn manifest(&self) -> AppManifest {
         manifest()
     }
     fn on_event(&mut self, event: InputEvent) -> EventOutcome {
-        on_event(&mut self.state, event)
+        let out = self.route(event);
+        self.retheme(out)
     }
     fn paint(&mut self, fb: &mut PaintBuffer) {
-        paint::paint_app(&mut self.state, fb);
+        self.shell.cards = cards::cards(&self.tabs);
+        paint::paint_app(self.tabs.active_mut(), &self.shell, fb);
     }
     fn on_tick(&mut self) -> bool {
-        tick::tick_body(&mut self.state)
+        let shown = tick_tabs::tick_tabs(&mut self.tabs, &mut self.shell, &mut self.cursor);
+        let themed = self.rethemed();
+        shown || themed || self.strip_moved()
     }
 
     fn tick_interval_ms(&self) -> i64 {
         50
     }
 
-    /* A request on the wire, a queued navigation, or stylesheets, images or
-     * fonts still to fetch all mean the load must keep stepping. Reporting busy
-     * makes the runner yield rather than sleep, so the page advances through its
-     * fetch stages on its own instead of stalling until the pointer moves. */
+    /* A load still on its way in any tab must keep stepping: busy makes the
+     * runner yield rather than sleep, so pages advance through their fetch
+     * stages on their own instead of stalling until the pointer moves. */
     fn busy(&self) -> bool {
-        self.state.loading()
+        self.tabs.list.iter().any(|s| s.loading())
     }
 
+    /* Only a whole-window repaint draws the tab strip with the frame. */
     fn take_damage(&mut self) -> Option<Rect> {
-        damage::take(&mut self.state)
+        match self.strip_moved() {
+            true => None,
+            false => damage::take(self.tabs.active_mut()),
+        }
+    }
+
+    fn titlebar_accessory_w(&self) -> u32 {
+        self.accessory_w()
+    }
+
+    fn paint_accessory(&mut self, fb: &mut PaintBuffer) {
+        self.paint_strip(fb);
+    }
+
+    fn on_accessory_event(&mut self, event: InputEvent) -> EventOutcome {
+        self.strip_event(event)
     }
 
     fn paint_whole_next(&mut self) {
-        damage::whole_next(&mut self.state);
+        damage::whole_next(self.tabs.active_mut());
     }
 
     fn painted_damage_alone(&self) -> bool {
-        !self.state.track.painted_all
+        !self.tabs.active().track.painted_all
     }
 }

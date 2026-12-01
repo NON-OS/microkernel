@@ -21,6 +21,8 @@ use alloc::vec::Vec;
 use core::cell::RefCell;
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::theme::derive::opaque;
 
 use crate::command::builtin::neofetch::{emblem_light::shade_at, emblem_shape::*};
 
@@ -31,13 +33,16 @@ pub struct Art {
     pub px: Vec<u32>,
 }
 
-/// Draw it 200 pixels high, the facts' height, at `(x, y)` when it fits
-/// left of `right`, as the splash does.
+/// Draw it 200 logical pixels high, the facts' height, at `(x, y)` when it
+/// fits left of `right`, as the splash does.
 pub fn beside(fb: &mut PaintBuffer, at: (u32, u32, u32), bg: u32, art: &RefCell<Art>) {
-    if at.0 + width_for(200) <= at.2 {
-        draw_emblem(fb, at.0, at.1, 200, bg, art);
+    let h = scale().px(BESIDE_H);
+    if at.0 + width_for(h) <= at.2 {
+        draw_emblem(fb, at.0, at.1, h, bg, art);
     }
 }
+
+const BESIDE_H: u32 = 200;
 
 /// Width for a height: the emblem's pixels are seven across to ten down.
 pub fn width_for(h: u32) -> u32 {
@@ -52,7 +57,7 @@ pub fn render(h: u32, bg: u32) -> Vec<u32> {
     for v in 0..h {
         for u in 0..w {
             let at = shade_at(u as f32 * size.0, v as f32 * size.1, size, rgb);
-            px.push(at.map_or(0, |c| 0xFF00_0000 | c[0] << 16 | c[1] << 8 | c[2]));
+            px.push(at.map_or(0, |c| opaque(c[0] << 16 | c[1] << 8 | c[2])));
         }
     }
     px

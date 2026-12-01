@@ -24,8 +24,9 @@ pub mod term {
     }
 
     pub mod theme {
-        pub mod profiles {
-            pub const COUNT: u16 = 4;
+        pub mod choice {
+            pub const SYSTEM: u16 = 0;
+            pub const COUNT: u16 = 5;
         }
     }
 

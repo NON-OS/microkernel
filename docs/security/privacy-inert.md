@@ -9,6 +9,7 @@ These are such values that never become a connection, each with what it is.
 |---|---|---|
 | `0.0.0.0` | Browser | The unspecified address, which the address parser refuses |
 | `127.0.0.1` | Linux personality | Loopback, answered inside the machine |
+| `example.org` | Browser | The hint shown in the empty search-engine field of its settings page |
 | `12.8.4.0` | Terminal | The bit shifts that print an IPv6 group as four hex digits |
 | `www.ibm.com` | Browser | A document type name the page parser matches for quirks mode |
 | `www.w3.org` | Browser | The SVG namespace written into a serialised tag |

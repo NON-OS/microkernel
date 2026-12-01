@@ -20,34 +20,44 @@
 //! that keeps it legible is stacked on two lines at its "x".
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::font::ttf::line_height;
+use nonos_toolkit::theme::roles;
+use nonos_toolkit::widgets::text::{centre_top, left, width};
 
-use crate::about::theme::TITLE;
+use super::metrics::metrics;
+use super::mono::valid;
 
-use super::metrics::{TILE_RING_R, TILE_RING_T, VALUE_PX};
-use super::text;
-
-const STEPS: [f32; 4] = [VALUE_PX, 24.0, 21.0, 19.0];
+/// The smaller steps a value takes, the size it stacks at, and the air it
+/// keeps inside the stroke, in logical pixels.
+const STEPS: [f32; 3] = [24.0, 21.0, 19.0];
 const STACKED_PX: f32 = 19.0;
+const HOLE_AIR: u32 = 4;
 
-pub fn paint(fb: &mut PaintBuffer, cx: u32, cy: u32, value: &[u8]) {
-    let hole = (TILE_RING_R - TILE_RING_T) * 2 - 4;
-    if let Some(px) = STEPS.into_iter().find(|&px| text::width(fb, value, px) <= hole) {
-        centred(fb, cx, cy, value, px, 0);
+/// The value centred at `centre` inside a ring of radius `r` and stroke `t`,
+/// both in drawing pixels.
+pub fn paint(fb: &mut PaintBuffer, centre: (u32, u32), (r, t): (u32, u32), value: &[u8]) {
+    let s = scale();
+    let text = valid(value);
+    let hole = (r.saturating_sub(t) * 2).saturating_sub(s.px(HOLE_AIR));
+    let steps = [metrics().value_px, s.font(STEPS[0]), s.font(STEPS[1]), s.font(STEPS[2])];
+    if let Some(px) = steps.into_iter().find(|&px| width(text, px) <= hole) {
+        centred(fb, centre, r, text, px, 0);
         return;
     }
-    let Some(at) = value.iter().position(|&b| b == b'x') else {
-        centred(fb, cx, cy, value, STACKED_PX, 0);
+    let stacked = s.font(STACKED_PX);
+    let Some(at) = text.find('x') else {
+        centred(fb, centre, r, text, stacked, 0);
         return;
     };
-    let half = line_height(STACKED_PX).max(1) / 2;
-    centred(fb, cx, cy, &value[..at], STACKED_PX, -half);
-    centred(fb, cx, cy, &value[at + 1..], STACKED_PX, half);
+    let half = line_height(stacked).max(1) / 2;
+    centred(fb, centre, r, &text[..at], stacked, -half);
+    centred(fb, centre, r, &text[at + 1..], stacked, half);
 }
 
 // One line centred on the ring, moved `dy` from its middle.
-fn centred(fb: &mut PaintBuffer, cx: u32, cy: u32, line: &[u8], px: f32, dy: i32) {
-    let top = text::top_of((cy - TILE_RING_R) as i32 + dy, TILE_RING_R * 2, px);
-    let w = text::width(fb, line, px);
-    text::line(fb, cx.saturating_sub(w / 2), top, line, TITLE, px);
+fn centred(fb: &mut PaintBuffer, (cx, cy): (u32, u32), r: u32, line: &str, px: f32, dy: i32) {
+    let top = centre_top(cy - r, r * 2, px) + dy;
+    let w = width(line, px);
+    left(fb, cx.saturating_sub(w / 2), top, line, roles().text, px);
 }

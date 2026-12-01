@@ -43,8 +43,8 @@ const CALLERS: &[(&str, &str)] = &[
         include_str!("../../../capsule_image_viewer/src/viewer/decode_surface.rs"),
     ),
     (
-        "capsule_input_probe/src/setup/run.rs",
-        include_str!("../../../capsule_input_probe/src/setup/run.rs"),
+        "capsule_input_probe/src/setup/surface.rs",
+        include_str!("../../../capsule_input_probe/src/setup/surface.rs"),
     ),
     (
         "capsule_install/src/install/full/surface.rs",

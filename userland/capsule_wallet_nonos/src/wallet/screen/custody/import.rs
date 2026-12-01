@@ -18,12 +18,12 @@
 use alloc::format;
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use super::frame::frame;
 use crate::wallet::etna::frame::{begin, end};
 use crate::wallet::etna::parts::action::Weight;
 use crate::wallet::etna::parts::fact::fact;
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::GAP;
 use crate::wallet::screen::hits::{self, Press};
 use crate::wallet::screen::page::{edges, lead};

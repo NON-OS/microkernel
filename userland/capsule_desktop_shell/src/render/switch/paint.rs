@@ -20,13 +20,15 @@ use nonos_libc::mk_uptime_ms;
 use super::face::{face, Face};
 use super::geometry::{cell, first, fits, panel, TILE};
 use crate::render::launchpad::gen_icon;
-use crate::render::measure_aa::{measure_aa, truncate_to_width};
+use crate::render::measure_aa::measure_aa;
 use crate::render::off_tile::tile_icon;
 use crate::render::palette;
 use crate::render::panel::{panel as ring, shadow_panel};
 use crate::render::text_aa::text_aa;
 use crate::render::ui_font::{px, valid_str, UI_PX};
 use crate::state::{Context, LAUNCHER_APPS};
+use nonos_toolkit::theme::derive::opaque;
+use nonos_toolkit::widgets::text as cut;
 
 pub fn paint_switcher(ctx: &Context) {
     let Some(run) = ctx.switch.session.as_ref().filter(|s| s.live(mk_uptime_ms())) else {
@@ -38,14 +40,15 @@ pub fn paint_switcher(ctx: &Context) {
         return;
     }
     let p = panel(ctx.width, ctx.height, shown);
-    shadow_panel(ctx, p, palette::R_CARD, palette::PANEL_SOLID, palette::LINE);
+    let k = ctx.palette;
+    shadow_panel(ctx, p, palette::R_CARD, opaque(k.panel), k.line);
     let from = first(at, shown);
     for (i, &w) in windows.iter().enumerate().skip(from).take(shown) {
         let c = cell(p, i - from);
         if i == at {
-            ring(ctx, c, palette::R_TILE, palette::TILE_ACTIVE, palette::ACCENT);
+            ring(ctx, c, palette::R_TILE, k.accent_hover, k.accent);
         }
-        let (x, y, size) = (c.x + (c.width - px(TILE)) / 2, c.y + px(10), px(TILE));
+        let (x, y, size) = (c.x + (c.w - px(TILE)) / 2, c.y + px(10), px(TILE));
         let label = match face(ctx, w) {
             Face::App(a) => {
                 tile_icon(ctx, x, y, &LAUNCHER_APPS[a], size);
@@ -56,9 +59,10 @@ pub fn paint_switcher(ctx: &Context) {
                 name
             }
         };
-        let fg = if i == at { palette::TEXT } else { palette::TEXT_DIM };
-        let text = truncate_to_width(valid_str(label), UI_PX, c.width - px(12));
-        let tx = c.x + c.width.saturating_sub(measure_aa(text, UI_PX)) / 2;
+        let fg = if i == at { k.text } else { k.text_dim };
+        let room = c.w.saturating_sub(px(12)) as i32;
+        let text = cut::clip_by(valid_str(label), room, |t| measure_aa(t, UI_PX) as i32);
+        let tx = c.x + c.w.saturating_sub(measure_aa(text, UI_PX)) / 2;
         text_aa(ctx, tx, y + size + px(10), text, fg, UI_PX);
     }
 }

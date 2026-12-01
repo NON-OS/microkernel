@@ -160,6 +160,7 @@ dependencies = [
  "nonos_tls",
  "nonos_toolkit",
  "nonos_vt",
+ "tools-2048",
 ]
 
 [[package]]
@@ -297,6 +298,8 @@ dependencies = [
 name = "nonos_app_skeleton"
 version = "0.3.0"
 dependencies = [
+ "nonos_policy_client",
+ "nonos_policy_proto",
  "nonos_toolkit",
  "nonos_userland_libc",
 ]
@@ -518,6 +521,10 @@ name = "subtle"
 version = "2.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
+
+[[package]]
+name = "tools-2048"
+version = "0.4.1"
 
 [[package]]
 name = "ttf-parser"

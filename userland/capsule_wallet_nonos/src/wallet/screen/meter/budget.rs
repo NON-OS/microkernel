@@ -19,11 +19,11 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::GAP;
 use crate::wallet::screen::hits::{self, Press};
 use crate::wallet::screen::shield::parts::field;
 use nonos_app_skeleton::EventOutcome;
+use nonos_toolkit::widgets::Rect;
 
 use crate::wallet::state::State;
 

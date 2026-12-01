@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::design::scale::scale;
 
 use crate::term::block::Block;
 use crate::term::theme::types::Theme;
@@ -28,11 +29,11 @@ use block_mark::status_mark;
 const META_PX: f32 = 11.0;
 
 /// Space between the run marks and the fields they sit beside.
-const GAP: i32 = 8;
+const GAP: u32 = 8;
 
 /// Side of the square the outcome mark is drawn inside, near the cap height of
 /// the text it sits beside.
-const MARK: i32 = 9;
+const MARK: u32 = 9;
 
 /// What a command did, at the right hand end of the line that started it.
 ///
@@ -47,18 +48,22 @@ pub(super) fn draw_meta(
     max_x: u32,
     t: &Theme,
 ) {
-    let baseline = (y + 1) as i32;
+    let (baseline, px) = ((y + scale().hair()) as i32, scale().font(META_PX));
     let mut right = status_mark(fb, b.status, max_x as i32, baseline, t);
 
     if let Ok(ts) = core::str::from_utf8(&b.ts) {
-        right -= fb.measure_ttf(ts, META_PX);
-        let _ = fb.text_ttf(right, baseline, ts, t.dim, META_PX);
-        right -= GAP;
+        right -= fb.measure_ttf(ts, px);
+        let _ = fb.text_ttf(right, baseline, ts, t.dim, px);
+        right -= gap();
     }
 
     let (dbuf, dlen) = crate::term::dur::fmt_dur(b.dur_ms);
     if let Ok(dur) = core::str::from_utf8(&dbuf[..dlen]) {
-        let x = right - fb.measure_ttf(dur, META_PX);
-        let _ = fb.text_ttf(x, baseline, dur, stripe, META_PX);
+        let x = right - fb.measure_ttf(dur, px);
+        let _ = fb.text_ttf(x, baseline, dur, stripe, px);
     }
+}
+
+fn gap() -> i32 {
+    scale().px(GAP) as i32
 }

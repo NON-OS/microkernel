@@ -78,6 +78,10 @@ pub mod qwen_tier;
 #[cfg(test)]
 mod bt_tests;
 #[cfg(test)]
+mod hover_scroll_tests;
+#[cfg(test)]
+mod hover_tests;
+#[cfg(test)]
 pub mod tests;
 
 /* The Nym cover line on the Network page: the request it sends net.nym and

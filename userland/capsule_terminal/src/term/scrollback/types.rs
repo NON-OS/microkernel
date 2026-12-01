@@ -26,8 +26,8 @@ pub struct Scrollback {
     /// the carriage, since the shell and most programs end lines with `\n`
     /// alone. A program that turns output processing off gets bare feeds.
     pub onlcr: bool,
-    /// The theme the palette was last taken from.
-    pub theme_of: Option<u16>,
+    /// The theme the palette was last taken from, as `choice::key` gives it.
+    pub theme_of: Option<(u16, u32)>,
     /// Counts the writes that reached the screen, so a job's tick can tell
     /// whether it showed anything (jobs/pump_shown.rs).
     pub fed: u64,

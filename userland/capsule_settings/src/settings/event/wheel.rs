@@ -23,12 +23,13 @@ use crate::settings::ui::results;
 use crate::settings::ui::results_geom;
 use crate::settings::ui::scroll::max_scroll;
 use nonos_app_skeleton::EventOutcome;
+use nonos_toolkit::design::scale::scale;
 
-// Pixels moved per wheel notch.
+// Logical pixels moved per wheel notch.
 const WHEEL_STEP: u32 = 48;
 
 pub fn wheel(state: &mut State, delta_y: i32) -> EventOutcome {
-    let steps = delta_y.unsigned_abs().min(10) * WHEEL_STEP;
+    let steps = delta_y.unsigned_abs().min(10) * scale().px(WHEEL_STEP);
     if steps == 0 {
         return EventOutcome::Idle;
     }

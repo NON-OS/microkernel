@@ -17,11 +17,11 @@
 //! The home screen below its top line, in two columns or in one.
 
 use nonos_app_skeleton::PaintBuffer;
+use nonos_toolkit::widgets::Rect;
 
 use super::home_pills::pills;
 use super::home_tiles::{coins, more, read};
 use crate::wallet::etna::layout::halves;
-use crate::wallet::etna::rect::Rect;
 use crate::wallet::etna::tokens::GAP;
 use crate::wallet::state::State;
 

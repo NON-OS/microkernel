@@ -16,19 +16,20 @@
 
 //! Where a card's controls are, and whether a point is on one.
 
-use super::super::metrics::{ACTION_H, ACTION_W, CARD_H, CARD_PAD};
+use super::super::metrics::metrics;
 
 /// The action control inside a card whose box is `x, top, w`.
 pub fn action_rect(x: u32, top: u32, w: u32) -> (u32, u32, u32, u32) {
-    let ax = x + w.saturating_sub(CARD_PAD + ACTION_W);
-    let ay = top + (CARD_H - ACTION_H) / 2;
-    (ax, ay, ACTION_W, ACTION_H)
+    let m = metrics();
+    let ax = x + w.saturating_sub(m.card_pad + m.action_w);
+    let ay = top + (m.card_h - m.action_h) / 2;
+    (ax, ay, m.action_w, m.action_h)
 }
 
 /// The Remove control an installed card shows, left of the action.
 pub fn remove_rect(x: u32, top: u32, w: u32) -> (u32, u32, u32, u32) {
     let (ax, ay, aw, ah) = action_rect(x, top, w);
-    (ax.saturating_sub(aw + CARD_PAD / 2), ay, aw, ah)
+    (ax.saturating_sub(aw + metrics().card_pad / 2), ay, aw, ah)
 }
 
 /// Whether a point is inside the Remove control.

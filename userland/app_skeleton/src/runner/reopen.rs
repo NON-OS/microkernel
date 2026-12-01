@@ -22,8 +22,7 @@ use crate::discover::Peers;
 use crate::setup::reopen_surface;
 
 use super::boot::BootedApp;
-use super::paint_frame::{draw_whole, tell_toolkit};
-use super::request_id::next;
+use super::paint_frame::draw_whole;
 
 /// Move the window onto a new surface at `placement`, drawn whole (frame and
 /// content, `maximized` or not) before the compositor shows it, and keep it.
@@ -43,7 +42,6 @@ pub(super) fn reopen<A: App>(
     });
     let Ok(binding) = opened else { return false };
     booted.binding = binding;
-    tell_toolkit(&booted.binding, peers.toolkit, next(request_id));
     booted.maximized = maximized;
     booted.painted = (placement.width, placement.height, state, maximized);
     // The whole window was just drawn: what the app had marked is on it.

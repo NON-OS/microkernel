@@ -20,6 +20,8 @@
 //! and nothing locks without a passphrase; the lid locks when Settings says
 //! so; the record on disk is the keyring's blob and never the passphrase.
 
+use nonos_toolkit::theme::{from_theme, Theme, SCHEMES};
+
 const FRAME: &str = include_str!("../../../../capsule_desktop_shell/src/server/input/frame.rs");
 const CHROME: &str = include_str!("../../../../capsule_desktop_shell/src/render/chrome.rs");
 const BAND: &str = include_str!("../../../../capsule_desktop_shell/src/server/trusted_band.rs");
@@ -46,8 +48,12 @@ fn the_lock_screen_is_painted_alone_and_opaque() {
     let toasts = CHROME.find("super::toasts::paint_in_chrome(ctx)").unwrap();
     assert!(lock < clear && lock < toasts, "nothing of the chrome, toasts included, under it");
     assert!(CHROME[lock..clear].contains("return;"));
-    assert!(SCREEN.contains("const CURTAIN: u32 = 0xFF"), "the curtain is opaque");
-    assert!(SCREEN.contains("Rect { x: 0, y: 0, width: ctx.width, height: ctx.height }, CURTAIN"));
+    assert!(SCREEN.contains("let curtain = roles().bg.argb();"), "the curtain is the ground");
+    assert!(SCREEN.contains("Rect { x: 0, y: 0, w: ctx.width, h: ctx.height }, curtain"));
+    for s in SCHEMES {
+        let t = Theme::from_roles(s.bg & 0x00FF_FFFF, s.surface, s.accent, s.text, s.border);
+        assert_eq!(from_theme(&t).bg.argb() >> 24, 0xFF, "the curtain is opaque in every scheme");
+    }
 }
 
 #[test]
