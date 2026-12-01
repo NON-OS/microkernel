@@ -18,42 +18,32 @@
 
 use alloc::vec::Vec;
 
-use crate::linux::file::{key, store_read, Stream};
+use crate::linux::file::{key, store_read};
 use crate::linux::guest::{Guest, Kind};
+
+use super::map_whole::whole;
 
 /// The same ceiling the exec path reads an image under.
 const MAX_IMAGE: u32 = crate::linux::program_max::PROGRAM_MAX;
 
 /// The bytes of `fd`'s file, if this machine has agreed to execute them. The
 /// mapping is filled from these, not read again: a second read could see a
-/// file rewritten after it was proved, and map those bytes executable.
+/// file rewritten after it was proved, and map those bytes executable. They
+/// come from the descriptor's own stream when it can give them whole
+/// (map_whole.rs), so a library the loader has just read is not read again,
+/// and from the store otherwise; either way they are proved as they are.
 pub fn proven(guest: &mut Guest, fd: u64) -> Option<Vec<u8>> {
     let entry = guest.fds.get_mut(fd as usize).filter(|f| f.kind == Kind::File)?;
-    let bytes = match held(&mut entry.stream) {
+    /*
+     * A descriptor's path was normalised when it was opened, so it
+     * needs no resolving here, only confining.
+     */
+    let at = entry.path.clone();
+    let bytes = match whole(entry, MAX_IMAGE) {
         Some(bytes) => bytes,
-        /*
-         * A descriptor's path was normalised when it was opened, so it
-         * needs no resolving here, only confining.
-         */
-        None => store_read(&key(&entry.path), MAX_IMAGE).ok()?,
+        None => store_read(&key(&at), MAX_IMAGE).ok()?,
     };
-    crate::linux::attest::verify(&entry.path, &bytes).ok()?;
+    crate::linux::attest::verify(&at, &bytes).ok()?;
     Some(bytes)
 }
 
-/*
- * A packed file's bytes, from what its descriptor has already read and
- * checked against the pack's digests: a loader maps a library's whole span
- * before its code, so every page is usually held by then, and reading the
- * file again from the store would check the same bytes twice. The pack is
- * held open for the run, so the file cannot change under the descriptor.
- */
-fn held(stream: &mut Option<Stream>) -> Option<Vec<u8>> {
-    match stream.as_mut()? {
-        Stream::Packed(bytes) => Some(bytes.clone()),
-        Stream::Paged(paged) if paged.size <= u64::from(MAX_IMAGE) => {
-            paged.read_window(0, paged.size as u32).ok()
-        }
-        _ => None,
-    }
-}
