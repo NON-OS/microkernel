@@ -53,6 +53,13 @@ from . import disk, extra, iommu, lanes, machine, siblings, tpm
 TARGET = "target/qemu"
 
 
+def screen(a):
+    if a.size:
+        w, h = a.size.lower().split("x")
+        return int(w), int(h)
+    return (1920, 1080)
+
+
 def args():
     ap = argparse.ArgumentParser(prog="nonos-qemu", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -89,6 +96,7 @@ def args():
                             "viewer over an SSH tunnel; serial to --serial. --vnc-password sets the "
                             "password, otherwise one is generated and printed")
     ap.add_argument("--vnc-password", help="the VNC server's password (with --vnc)")
+    ap.add_argument("--size", metavar="WxH", help="the screen the guest is given (default 1920x1080); smaller sends less to a remote viewer")
     ap.add_argument("--keymap", default="en-us",
                    help="the physical keyboard QEMU's VNC server assumes (qemu -k names, "
                         "e.g. it, de, fr): must match the real keyboard, independent of "
@@ -192,7 +200,7 @@ def main():
            "-k", a.keymap,
            *machine.firmware(os.environ["OVMF"], vars_copy),
            *machine.disks(boot, target if (a.install_target or a.installed) else None, a.installed, a.usb),
-           *machine.devices(a.net, sock, os.path.join(TARGET, "qmp.sock"), lane.swaps, forwards), *capture, *lane.args,
+           *machine.devices(a.net, sock, os.path.join(TARGET, "qmp.sock"), lane.swaps, forwards, screen(a)), *capture, *lane.args,
            *(machine.usb_stick(stick) if a.usb else []),
            *machine.serial(a.serial, to_file), *vnc_secret, *machine.display(a.headless, a.shown, a.vnc),
            "-no-reboot", *extra.words()]

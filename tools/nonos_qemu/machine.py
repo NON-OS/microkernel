@@ -60,7 +60,7 @@ def display(headless, shown=False, vnc=None):
     if shown:
         return ["-vga", "none", "-display", SHOWN]
     if vnc is not None:
-        return ["-display", "none", "-vnc", f"127.0.0.1:{vnc},password-secret=vncpw0"]
+        return ["-display", "none", "-vnc", f"127.0.0.1:{vnc},password-secret=vncpw0,lossy=on"]
     ui = "cocoa" if platform.system() == "Darwin" else "gtk"
     return ["-vga", "none", "-display", f"{ui},zoom-to-fit=on"]
 
@@ -150,11 +150,11 @@ def netdev(forwards):
     return "user,id=net0" + "".join(f",hostfwd=tcp:127.0.0.1:{h}-:{g}" for h, g in forwards)
 
 
-def devices(net, tpm_sock, qmp, swaps=None, forwards=()):
+def devices(net, tpm_sock, qmp, swaps=None, forwards=(), size=(1920, 1080)):
     """`swaps`, a lane's (lanes.py), puts a model in place of the virtio GPU,
     the virtio NIC or tpm-crb. `forwards` are (host, guest) TCP ports."""
     swap = swaps or {}
-    gpu = swap.get("gpu", "virtio-vga,vectors=0,edid=on,xres=1920,yres=1080")
+    gpu = swap.get("gpu", f"virtio-vga,vectors=0,edid=on,xres={size[0]},yres={size[1]}")
     args = ["-device", gpu, "-device", "qemu-xhci,id=xhci", "-device", "virtio-rng-pci"]
     if net == "nat":
         args += ["-device", f"{swap.get('nic', 'virtio-net-pci')},netdev=net0", "-netdev", netdev(forwards)]
