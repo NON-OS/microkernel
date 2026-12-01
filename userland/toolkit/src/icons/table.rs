@@ -69,5 +69,4 @@ pub(super) const MASKS: [&[u8]; 51] = [
     include_bytes!("../../../assets/icons/qwen.a8"),
     include_bytes!("../../../assets/icons/settings_bluetooth.a8"),
     include_bytes!("../../../assets/icons/simplex.a8"),
-    include_bytes!("../../../assets/icons/snake.a8"),
 ];
