@@ -56,12 +56,35 @@ pub fn route() -> Option<u8> {
 }
 
 fn sockets_pid() -> Option<u32> {
-    let name = b"net.sockets";
+    service_pid(b"net.sockets")
+}
+
+/// The pid the service registry gives `name`, or None.
+pub fn service_pid(name: &[u8]) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
     if mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) < 0 {
         return None;
     }
     Some(pid)
+}
+
+/// Whether `sender_pid` may reach an address it names (gate::connect_allowed),
+/// for TCP connect and UDP send alike.
+pub fn may_connect(sender_pid: u32) -> bool {
+    let transports = [service_pid(b"net.nym"), service_pid(b"net.anon")];
+    gate::connect_allowed(sender_pid, &transports, route())
+}
+
+/// The same, for a TCP connect that already has its destination
+/// (gate::connect_allowed_to): the one call site that can exempt the
+/// dev-mirror relay.
+pub fn may_connect_to(
+    sender_pid: u32,
+    remote: smoltcp::wire::IpAddress,
+    port: u16,
+) -> bool {
+    let transports = [service_pid(b"net.nym"), service_pid(b"net.anon")];
+    gate::connect_allowed_to(sender_pid, &transports, route(), remote, port)
 }
 
 fn allowed(sender_pid: u32) -> bool {

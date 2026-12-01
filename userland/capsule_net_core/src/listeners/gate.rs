@@ -46,3 +46,56 @@ pub fn accept_allowed(chosen: Option<u8>) -> bool {
 pub fn passive_may_stay(chosen: Option<u8>) -> bool {
     listeners_may_stay(chosen)
 }
+
+/// Whether `sender_pid` may open a connection or send a datagram to an
+/// address it names: anyone while the user has chosen the Direct route, and
+/// otherwise only the anonymity transports (`transports`, the pids of
+/// net.nym and net.anon as the service registry gave them), whose own
+/// traffic to their entry nodes is how the chosen route is carried. Any
+/// capsule holding Network can reach `net.tcp` and `net.udp`, so the route
+/// the user chose is enforced here and not left to the client library.
+/// Written as a plain loop so the extraction takes it as it stands.
+pub fn connect_allowed(sender_pid: u32, transports: &[Option<u32>], chosen: Option<u8>) -> bool {
+    if chosen == Some(route::DIRECT) {
+        return true;
+    }
+    let mut i = 0;
+    while i < transports.len() {
+        if let Some(pid) = transports[i] {
+            if pid != 0 && pid == sender_pid {
+                return true;
+            }
+        }
+        i += 1;
+    }
+    false
+}
+
+/// The same, plus the one destination a development build dials directly
+/// off whatever route is chosen: the host's own dev-mirror relay, reached
+/// at the address QEMU's user network gives the host
+/// (capsule_linux's install/mirror.rs, docs/build/dev-mirror.md). That
+/// relay is the host's own loopback, never the clearnet, so answering it
+/// outside Direct leaks nothing the route is meant to hide; this build
+/// carries no such address otherwise, since a release mirror is named, not
+/// addressed (mirror.rs::AT).
+pub fn connect_allowed_to(
+    sender_pid: u32,
+    transports: &[Option<u32>],
+    chosen: Option<u8>,
+    remote: smoltcp::wire::IpAddress,
+    port: u16,
+) -> bool {
+    is_dev_mirror(remote, port) || connect_allowed(sender_pid, transports, chosen)
+}
+
+#[cfg(feature = "dev-mirror")]
+fn is_dev_mirror(remote: smoltcp::wire::IpAddress, port: u16) -> bool {
+    use smoltcp::wire::{IpAddress, Ipv4Address};
+    remote == IpAddress::Ipv4(Ipv4Address([10, 0, 2, 2])) && port == 8080
+}
+
+#[cfg(not(feature = "dev-mirror"))]
+fn is_dev_mirror(_remote: smoltcp::wire::IpAddress, _port: u16) -> bool {
+    false
+}
