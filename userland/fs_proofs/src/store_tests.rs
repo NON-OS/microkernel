@@ -195,14 +195,54 @@ fn write_refreshes_mtime() {
 }
 
 #[test]
-fn rename_moves_a_file_and_rejects_existing_dest() {
+fn rename_moves_a_file_and_replaces_an_existing_file_as_rename_2_does() {
     let mut s = Store::new();
     put(&mut s, "/a", b"data");
     s.rename("/a", "/b").unwrap();
     assert_eq!(s.stat("/a"), Err(StoreError::NotFound));
     assert_eq!(get(&mut s, "/b"), b"data");
+    // A file renamed onto a file replaces it in the same step (rename_rule.rs).
     put(&mut s, "/c", b"x");
-    assert_eq!(s.rename("/b", "/c"), Err(StoreError::Exists));
+    s.rename("/b", "/c").unwrap();
+    assert_eq!(s.stat("/b"), Err(StoreError::NotFound));
+    assert_eq!(get(&mut s, "/c"), b"data");
+}
+
+/// POSIX's rename: a file moved onto an existing file takes its place, which is how a program
+/// swaps in a new version it wrote beside the old one.
+#[test]
+fn a_replacing_rename_swaps_a_file_in_place() {
+    let mut s = Store::new();
+    put(&mut s, "/anchor", b"1 old");
+    put(&mut s, "/anchor.tmp", b"2 new");
+    s.rename_replacing("/anchor.tmp", "/anchor").unwrap();
+    assert_eq!(s.stat("/anchor.tmp"), Err(StoreError::NotFound));
+    assert_eq!(get(&mut s, "/anchor"), b"2 new");
+    // Onto a name that is free it is a plain rename, and onto itself nothing.
+    s.rename_replacing("/anchor", "/moved").unwrap();
+    assert_eq!(get(&mut s, "/moved"), b"2 new");
+    s.rename_replacing("/moved", "/moved").unwrap();
+    assert_eq!(get(&mut s, "/moved"), b"2 new");
+}
+
+/// A replacing rename never takes a directory away, on either side, and a handle to another
+/// file is not disturbed by the entry the rename removed.
+#[test]
+fn a_replacing_rename_keeps_directories_and_other_handles() {
+    let mut s = Store::new();
+    s.mkdir("/d", 1).unwrap();
+    put(&mut s, "/d/x", b"1");
+    put(&mut s, "/f", b"f");
+    assert_eq!(s.rename_replacing("/f", "/d"), Err(StoreError::Exists));
+    assert_eq!(s.rename_replacing("/d", "/f"), Err(StoreError::Exists));
+    assert_eq!(get(&mut s, "/d/x"), b"1");
+    put(&mut s, "/a", b"aaa");
+    put(&mut s, "/b", b"bbb");
+    put(&mut s, "/z", b"zzz");
+    let fd = s.open("/z", PID, false, false, false, true).unwrap();
+    s.rename_replacing("/a", "/b").unwrap();
+    assert_eq!(s.read(fd, PID, 16).unwrap(), b"zzz", "the handle still names its own file");
+    assert_eq!(s.rename_replacing("/missing", "/b"), Err(StoreError::NotFound));
 }
 
 /// POSIX's rename: a file moved onto an existing file takes its place, which is how a program
@@ -309,6 +349,22 @@ fn seek_set_moves_the_read_cursor() {
     let fd = s.open("/f", PID, false, false, false, true).unwrap();
     assert_eq!(s.seek(fd, PID, SeekWhence::Set, 4), Ok(4));
     assert_eq!(s.read(fd, PID, 16).unwrap(), b"456789");
+}
+
+#[test]
+fn a_read_past_the_end_returns_nothing_and_keeps_the_position() {
+    // seek lets a handle's position pass the end (a later write fills the
+    // gap); a read from there is at end of file, not a slice out of range:
+    // that panicked, ending vfs_pool for every client.
+    use crate::vfs_store::SeekWhence;
+    let mut s = Store::new();
+    put(&mut s, "/f", b"01234567");
+    let fd = s.open("/f", PID, false, false, false, true).unwrap();
+    assert_eq!(s.seek(fd, PID, SeekWhence::Set, 100), Ok(100));
+    assert_eq!(s.read(fd, PID, 16).unwrap(), b"");
+    assert_eq!(s.seek(fd, PID, SeekWhence::Cur, 0), Ok(100));
+    assert_eq!(s.seek(fd, PID, SeekWhence::Set, 8), Ok(8));
+    assert_eq!(s.read(fd, PID, 16).unwrap(), b"");
 }
 
 #[test]

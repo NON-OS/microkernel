@@ -24,6 +24,8 @@
 pub(crate) use crate::vfs_path as path;
 pub(crate) use crate::vfs_util as util;
 
+#[path = "../../capsule_vfs/src/server/handlers/dirstat.rs"]
+pub mod dirstat;
 #[path = "../../capsule_vfs/src/server/handlers/journal.rs"]
 pub mod journal;
 #[path = "../../capsule_vfs/src/server/handlers/search.rs"]
@@ -38,7 +40,17 @@ mod guard_more_tests;
 #[cfg(test)]
 #[path = "vfs_guard_tests.rs"]
 mod guard_tests;
+#[cfg(test)]
+#[path = "vfs_oracle_tests.rs"]
+mod oracle_tests;
+#[path = "../../capsule_vfs/src/server/fs_gate/owned.rs"]
+pub mod owned;
+#[cfg(test)]
+#[path = "vfs_owned_tests.rs"]
+mod owned_tests;
 #[path = "../../capsule_vfs/src/server/fs_gate/paths.rs"]
 pub mod paths;
 #[path = "../../capsule_vfs/src/server/fs_gate/reach.rs"]
 pub mod reach;
+#[path = "../../capsule_vfs/src/server/fs_gate/scope.rs"]
+pub mod scope;

@@ -54,12 +54,16 @@ mod read;
 mod reap;
 #[path = "../../../capsule_vfs/src/store/fdtable/rename.rs"]
 mod rename;
+#[path = "../../../capsule_vfs/src/store/fdtable/rename_rule.rs"]
+mod rename_rule;
 #[path = "../../../capsule_vfs/src/store/fdtable/rmdir.rs"]
 mod rmdir;
 #[path = "../../../capsule_vfs/src/store/fdtable/search.rs"]
 mod search;
 #[path = "../../../capsule_vfs/src/store/fdtable/seek.rs"]
 mod seek;
+#[path = "../../../capsule_vfs/src/store/fdtable/shown.rs"]
+mod shown;
 #[path = "../../../capsule_vfs/src/store/fdtable/streamed.rs"]
 mod streamed;
 #[path = "../../../capsule_vfs/src/store/fdtable/truncate.rs"]
@@ -74,6 +78,11 @@ mod usage;
 mod write;
 #[path = "../../../capsule_vfs/src/store/fdtable/zeroize.rs"]
 mod zeroize;
+
+#[path = "../../../capsule_vfs/src/store/guarded.rs"]
+pub mod guarded;
+#[path = "../../../capsule_vfs/src/store/owned.rs"]
+pub mod owned;
 
 pub use budget::{DATA_BYTES_MAX, NAMES_PER_OWNER};
 pub use types::{SeekWhence, Store, StoreError, PER_OWNER_FDS};
