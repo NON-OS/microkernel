@@ -24,7 +24,7 @@ use alloc::vec::Vec;
 
 use crate::protocol::{encode_response, Request, EACCES, EINVAL, ENOENT, ENOSPC};
 use crate::store::{Store, StoreError, Words, SHIELD_MAX_WORDS};
-use crate::vault::{open_seed, seal_seed, VaultError, SEED_BLOB_LEN};
+use crate::vault::{open_seed, seal_seed, Sealed, VaultError, SEED_BLOB_LEN};
 
 const PACKED: usize = 1 + 2 * SHIELD_MAX_WORDS;
 
@@ -120,7 +120,7 @@ pub fn shield_open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<
         Ok(k) => k,
         Err(e) => return refused(req.seq, e),
     };
-    let mut packed = match open_seed(&p[HDR..]) {
+    let (mut packed, sealed) = match open_seed(&p[HDR..]) {
         Ok(s) => s,
         Err(e) => {
             wipe(&mut key);
@@ -135,10 +135,21 @@ pub fn shield_open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<
     for (i, slot) in indices.iter_mut().take(count).enumerate() {
         *slot = u16::from_le_bytes([packed[1 + 2 * i], packed[2 + 2 * i]]);
     }
-    wipe(&mut packed);
     // Kept only beside the account they derive: never another wallet's words.
     let theirs = crate::server::words_own::words_derive(&indices[..count], &key);
     wipe(&mut key);
+    /*
+     * Words sealed under the legacy root (ledger H-21) are sealed again under
+     * this capsule's bound root, only once they are known to be this wallet's,
+     * and the new blob goes back for the caller to store in place of the old.
+     * Not sealed now (no entropy): nothing goes back, and the next opening
+     * tries again.
+     */
+    let resealed = match (theirs, sealed) {
+        (true, Sealed::Legacy) => seal_seed(&packed).ok(),
+        _ => None,
+    };
+    wipe(&mut packed);
     if !theirs {
         for w in indices.iter_mut() {
             unsafe { core::ptr::write_volatile(w, 0) };
@@ -150,7 +161,10 @@ pub fn shield_open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<
         unsafe { core::ptr::write_volatile(w, 0) };
     }
     match kept {
-        Ok(_) => encode_response(req.seq, 0, &[]),
+        Ok(_) => match resealed {
+            Some(blob) => encode_response(req.seq, 0, &blob),
+            None => encode_response(req.seq, 0, &[]),
+        },
         Err(StoreError::Full) => encode_response(req.seq, ENOSPC, &[]),
         Err(e) => refused(req.seq, e),
     }

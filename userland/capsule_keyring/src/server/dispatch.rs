@@ -30,6 +30,7 @@ use crate::store::Store;
 pub fn dispatch(
     store: &mut Store,
     lock: &mut crate::lock::Lock,
+    creds: &mut crate::gitcred::Table,
     req: Request<'_>,
     sender_pid: u32,
 ) -> Vec<u8> {
@@ -46,6 +47,12 @@ pub fn dispatch(
             return encode_response(req.seq, EACCES, &[]);
         }
         return crate::lock::handle(lock, req, sender_pid);
+    }
+    if nonos_gitcred::wire::OPS.contains(&req.op) {
+        if !crate::protocol::gitcred_may_ask(req.op, sender_pid, super::registry::owner_of) {
+            return encode_response(req.seq, EACCES, &[]);
+        }
+        return crate::gitcred::handle(creds, req, sender_pid);
     }
     if !super::key_gate::allowed(req.op, sender_pid) {
         return encode_response(req.seq, EACCES, &[]);

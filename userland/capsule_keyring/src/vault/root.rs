@@ -17,14 +17,23 @@
 //! The machine root, fetched and given back.
 
 use nonos_libc::machine_key;
-use nonos_vault::ROOT_LABEL;
+use nonos_vault::{LEGACY_ROOT_LABEL, ROOT_LABEL};
 
-/// The root every capsule's records derive from.
+/// This capsule's root: the machine key under a label the kernel binds to the
+/// keyring's namespace, so no other capsule can derive it (nonos_vault
+/// ROOT_LABEL). Everything is sealed under it.
 ///
 /// Held for exactly the length of one seal or open. `nonos_vault` takes it as
 /// an argument rather than fetching it, so the decision about how long a root
 /// lives in memory belongs here, where the answer is: not longer than the
 /// operation that needed it.
-pub(super) fn machine_root() -> Result<[u8; 32], i64> {
+pub(crate) fn machine_root() -> Result<[u8; 32], i64> {
     machine_key(ROOT_LABEL)
+}
+
+/// The unbound root records were sealed under before (ledger H-21): any
+/// capsule holding Crypto derives it. Only ever used to open a record sealed
+/// before, which is then sealed again under `machine_root`; never to seal.
+pub(crate) fn legacy_root() -> Result<[u8; 32], i64> {
+    machine_key(LEGACY_ROOT_LABEL)
 }

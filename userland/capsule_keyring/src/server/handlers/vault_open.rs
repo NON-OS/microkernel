@@ -27,7 +27,7 @@ use alloc::vec::Vec;
 
 use crate::protocol::{encode_response, Request, EACCES, EINVAL, ENOENT, ENOSPC};
 use crate::store::{eth_secret_valid, KeyType, Store, StoreError};
-use crate::vault::{open_secret, VaultError, BLOB_LEN};
+use crate::vault::{open_secret, seal_secret, Sealed, VaultError, BLOB_LEN};
 
 pub fn vault_open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     const HDR: usize = 4 + 8 + 8;
@@ -42,7 +42,7 @@ pub fn vault_open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u
     };
     let now = u64::from_le_bytes([p[4], p[5], p[6], p[7], p[8], p[9], p[10], p[11]]);
     let expires_at = u64::from_le_bytes([p[12], p[13], p[14], p[15], p[16], p[17], p[18], p[19]]);
-    let mut secret = match open_secret(&p[HDR..]) {
+    let (mut secret, sealed) = match open_secret(&p[HDR..]) {
         Ok(v) => v,
         Err(VaultError::NoKey) => return encode_response(req.seq, ENOENT, &[]),
         Err(_) => return encode_response(req.seq, EINVAL, &[]),
@@ -53,11 +53,29 @@ pub fn vault_open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u
     } else {
         Err(StoreError::NotFound)
     };
+    /*
+     * A blob sealed under the legacy root (ledger H-21) is sealed again under
+     * this capsule's bound root while the secret is in hand, and the new blob
+     * goes back after the id for the caller to store in place of the old one,
+     * which any capsule holding Crypto could open. If it cannot be sealed now
+     * (no entropy), the id alone goes back and the next opening tries again.
+     */
+    let resealed = match (valid && result.is_ok(), sealed) {
+        (true, Sealed::Legacy) => seal_secret(&secret).ok(),
+        _ => None,
+    };
     for b in secret.iter_mut() {
         unsafe { core::ptr::write_volatile(b, 0) };
     }
     match result {
-        Ok(id) => encode_response(req.seq, 0, &id.to_le_bytes()),
+        Ok(id) => {
+            let mut body = Vec::with_capacity(4 + BLOB_LEN);
+            body.extend_from_slice(&id.to_le_bytes());
+            if let Some(blob) = resealed {
+                body.extend_from_slice(&blob);
+            }
+            encode_response(req.seq, 0, &body)
+        }
         Err(StoreError::Full) => encode_response(req.seq, ENOSPC, &[]),
         Err(_) => encode_response(req.seq, EINVAL, &[]),
     }

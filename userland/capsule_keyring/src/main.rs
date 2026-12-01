@@ -20,6 +20,7 @@
 extern crate alloc;
 
 mod entropy;
+mod gitcred;
 mod lock;
 mod protocol;
 mod server;
