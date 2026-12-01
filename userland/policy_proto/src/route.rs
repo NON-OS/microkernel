@@ -32,7 +32,7 @@ pub const ANYONE: u8 = 1;
 /// this machine's address.
 pub const DIRECT: u8 = 2;
 
-pub const ROUTE_LABELS: &[&[u8]] = &[b"Nym mixnet", b"Anyone network", b"Direct"];
+pub const ROUTE_LABELS: &[&[u8]] = &[b"Nym mixnet", b"Tor", b"Direct"];
 
 /// Whether `route` is one this build knows.
 pub fn known(route: u8) -> bool {
