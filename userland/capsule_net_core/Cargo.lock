@@ -143,6 +143,8 @@ checksum = "0ca88d725a0a943b096803bd34e73a4437208b6077654cc4ecb2947a5f91618d"
 name = "nonos_app_skeleton"
 version = "0.3.0"
 dependencies = [
+ "nonos_policy_client",
+ "nonos_policy_proto",
  "nonos_toolkit",
  "nonos_userland_libc",
 ]
