@@ -69,6 +69,5 @@ impl IconId {
         IconId::Qwen,
         IconId::SettingsBluetooth,
         IconId::Simplex,
-        IconId::Snake,
     ];
 }

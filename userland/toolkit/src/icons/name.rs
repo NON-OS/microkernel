@@ -69,7 +69,6 @@ impl IconId {
             IconId::Qwen => "qwen",
             IconId::SettingsBluetooth => "settings_bluetooth",
             IconId::Simplex => "simplex",
-            IconId::Snake => "snake",
         }
     }
 }
