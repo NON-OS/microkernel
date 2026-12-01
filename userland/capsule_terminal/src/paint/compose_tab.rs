@@ -38,6 +38,8 @@ pub fn paint(
     font_scale: u32,
     rail_open: bool,
 ) -> Layout {
+    let msg = b"compose_tab::paint called                 \n";
+    let _ = nonos_libc::mk_debug(msg.as_ptr(), msg.len());
     fb.clear(t.bg);
     draw_header(state, fb, t);
     let (l, m, chrome) = geometry(fb, font_scale, rail_open);
