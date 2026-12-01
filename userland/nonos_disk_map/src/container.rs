@@ -62,9 +62,16 @@ pub const STREAMED_PREFIX: &str = "/Wallpapers/";
 /// left beside the loaded budget and a full table (tests/container_format.rs).
 pub const STREAMED_MAX_BYTES: u64 = 20 * 1024 * 1024;
 
+/// Single entries streamed as well. Each is a capsule's ELF, which the kernel
+/// admits by its certificate, manifest and proof whatever path its bytes take,
+/// so serving it from the device skips no check. The development image's
+/// shield test vectors are the largest, and loading them left the store no
+/// room for CPython's standard library (userland/capsule_cpython).
+pub const STREAMED_FILES: &[&str] = &["/capsules/shield_vectors.elf"];
+
 /// Whether the entry at `name` is streamed rather than loaded.
 pub fn streamed(name: &str) -> bool {
-    name.starts_with(STREAMED_PREFIX)
+    name.starts_with(STREAMED_PREFIX) || STREAMED_FILES.contains(&name)
 }
 
 /// The header and a full table, in whole sectors. vfs appends its first

@@ -46,6 +46,7 @@ HEADER_LEN, ENTRY_LEN, NAME_LEN = 32, 128, 96
 MAX_ENTRIES = 512
 MAX_TOTAL_BYTES = 96 * 1024 * 1024
 STREAMED_PREFIX = "/Wallpapers/"
+STREAMED_FILES = ("/capsules/shield_vectors.elf",)
 STREAMED_MAX_BYTES = 20 * 1024 * 1024
 FNV_OFFSET = 0x6c62272e07bb014262b821756295c58d
 FNV_PRIME = 0x0000000001000000000000000000013b
@@ -104,7 +105,7 @@ def check(image):
             elif not valid_name(name):
                 why = "its name is not one vfs takes"
             else:
-                stream = name.startswith(STREAMED_PREFIX)
+                stream = name.startswith(STREAMED_PREFIX) or name in STREAMED_FILES
                 left = streams if stream else loaded
                 if length > left:
                     why = f"past the {'streamed' if stream else 'loaded'} budget ({left} bytes left)"
@@ -112,7 +113,7 @@ def check(image):
                     streams -= length
                 else:
                     loaded -= length
-            if why is None and digest != bytes(16) and not name.startswith(STREAMED_PREFIX):
+            if why is None and digest != bytes(16) and not (name.startswith(STREAMED_PREFIX) or name in STREAMED_FILES):
                 f.seek(offset)
                 data = f.read(length)
                 if len(data) < length:

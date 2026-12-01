@@ -37,6 +37,8 @@ fn the_store_packer_writes_the_container_the_map_describes() {
     assert_eq!(value(&pack, "MAX_PAYLOAD"), MAX_TOTAL_BYTES);
     assert_eq!(value(&pack, "MAX_STREAMED"), STREAMED_MAX_BYTES);
     assert_eq!(rhs(&pack, "STREAMED_PREFIX"), format!("\"{STREAMED_PREFIX}\""));
+    let files: Vec<String> = STREAMED_FILES.iter().map(|f| format!("\"{f}\",")).collect();
+    assert_eq!(rhs(&pack, "STREAMED_FILES"), format!("({})", files.join(" ")));
 }
 
 /*
@@ -52,6 +54,8 @@ fn the_store_checker_reads_by_the_maps_limits() {
     assert_eq!(value(&check, "MAX_TOTAL_BYTES"), MAX_TOTAL_BYTES);
     assert_eq!(value(&check, "STREAMED_MAX_BYTES"), STREAMED_MAX_BYTES);
     assert_eq!(rhs(&check, "STREAMED_PREFIX"), format!("\"{STREAMED_PREFIX}\""));
+    let files: Vec<String> = STREAMED_FILES.iter().map(|f| format!("\"{f}\",")).collect();
+    assert_eq!(rhs(&check, "STREAMED_FILES"), format!("({})", files.join(" ")));
 }
 
 /*

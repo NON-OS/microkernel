@@ -60,6 +60,11 @@ MAX_PAYLOAD = 96 * 1024 * 1024
 # Entries vfs streams from the device and never loads (nonos_disk_map
 # STREAMED_PREFIX), counted apart: they bound the disk, not vfs's heap.
 STREAMED_PREFIX = "/Wallpapers/"
+STREAMED_FILES = ("/capsules/shield_vectors.elf",)
+
+
+def is_streamed(name):
+    return name.startswith(STREAMED_PREFIX) or name in STREAMED_FILES
 MAX_STREAMED = 20 * 1024 * 1024
 
 
@@ -76,7 +81,7 @@ def main():
     base, entries = args.lba * SEC, parse_entries(args.entry)
     # vfs refuses a whole store over either limit, and the only symptom at boot
     # is an empty tree, so an image it would refuse is not written at all.
-    streamed = sum(len(data) for raw, data in entries if raw.decode("ascii").startswith(STREAMED_PREFIX))
+    streamed = sum(len(data) for raw, data in entries if is_streamed(raw.decode("ascii")))
     payload = sum(len(data) for _, data in entries) - streamed
     if len(entries) > MAX_ENTRIES:
         die("%d entries; vfs reads at most %d" % (len(entries), MAX_ENTRIES))
