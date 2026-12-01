@@ -19,9 +19,16 @@ pub fn verify_p256(
     sig: &[u8; 64],
     digest: &[u8; 32],
 ) -> super::crypto_port::Checked {
-    let mut body = [0u8; 161];
-    body[..65].copy_from_slice(pk);
-    body[65..129].copy_from_slice(sig);
-    body[129..].copy_from_slice(digest);
-    super::crypto_status::crypto_status(18, &body)
+    #[cfg(feature = "inproc-crypto")]
+    {
+        Ok(super::crypto_inproc::p256(pk, sig, digest))
+    }
+    #[cfg(not(feature = "inproc-crypto"))]
+    {
+        let mut body = [0u8; 161];
+        body[..65].copy_from_slice(pk);
+        body[65..129].copy_from_slice(sig);
+        body[129..].copy_from_slice(digest);
+        super::crypto_status::crypto_status(18, &body)
+    }
 }

@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+#[cfg(not(feature = "inproc-crypto"))]
 use core::sync::atomic::{AtomicU32, Ordering};
 
 /*
@@ -23,6 +24,7 @@ use core::sync::atomic::{AtomicU32, Ordering};
  * up yet is found later. Any CPU may race the first store, and every racer
  * stores the same port.
  */
+#[cfg(not(feature = "inproc-crypto"))]
 static PORT: AtomicU32 = AtomicU32::new(0);
 
 /// The longest one call to the pool waits for its answer. Past it the check
@@ -38,8 +40,10 @@ pub struct PoolSilent;
 pub type Checked = Result<bool, PoolSilent>;
 
 /// What the kernel's call returns when the wait runs out.
+#[cfg(not(feature = "inproc-crypto"))]
 pub(crate) const ETIMEDOUT: i64 = -110;
 
+#[cfg(not(feature = "inproc-crypto"))]
 pub fn crypto_port() -> Option<u32> {
     let known = PORT.load(Ordering::Acquire);
     if known != 0 {
