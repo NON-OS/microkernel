@@ -7521,6 +7521,7 @@
    "userland/capsule_calculator/Capsule.mk",
    "userland/capsule_clipboard/Capsule.mk",
    "userland/capsule_clock/Capsule.mk",
+   "userland/capsule_cpython/Capsule.mk",
    "userland/capsule_crypto/Capsule.mk",
    "userland/capsule_csview/Capsule.mk",
    "userland/capsule_desktop_shell/Capsule.mk",

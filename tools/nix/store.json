@@ -63,6 +63,22 @@
   {
    "path": "/capsules/egui_proof.zk_trailer.bin",
    "file": "nonos-data/trust/capsules/egui_proof.zk_trailer.bin"
+  },
+  {
+   "path": "/usr/lib/python314.zip",
+   "file": "target/upstream-cpython/lib/python314.zip"
+  },
+  {
+   "path": "/usr/lib/python3.14/os.py",
+   "file": "target/upstream-cpython/lib/python3.14/os.py"
+  },
+  {
+   "path": "/usr/lib/python3.14/lib-dynload/README",
+   "file": "target/upstream-cpython/lib/python3.14/lib-dynload/README"
+  },
+  {
+   "path": "/usr/lib/python3.14/build-details.json",
+   "file": "target/upstream-cpython/lib/python3.14/build-details.json"
   }
  ],
  "media": [],

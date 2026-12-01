@@ -92,6 +92,14 @@ NONOS_STORE_DEMO_ENTRIES := \
 		--entry /capsules/egui_proof.manifest.bin=$(egui_proof_MANIFEST) \
 		--entry /capsules/egui_proof.zk_trailer.bin=$(egui_proof_ATTESTATION)
 
+# CPython's standard library and the files getpath looks for under its /usr
+# prefix (userland/capsule_cpython), from the build beside the interpreter.
+NONOS_STORE_DEMO_ENTRIES += \
+		--entry /usr/lib/python314.zip=target/upstream-cpython/lib/python314.zip \
+		--entry /usr/lib/python3.14/os.py=target/upstream-cpython/lib/python3.14/os.py \
+		--entry /usr/lib/python3.14/lib-dynload/README=target/upstream-cpython/lib/python3.14/lib-dynload/README \
+		--entry /usr/lib/python3.14/build-details.json=target/upstream-cpython/lib/python3.14/build-details.json
+
 # The wallpaper collection: every wallpaper, end to end, in
 # nonos-data/wallpapers/catalog.txt's order. vfs streams it from the disk and
 # never loads it (nonos_disk_map STREAMED_PREFIX); the wallpaper catalog reads

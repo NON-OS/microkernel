@@ -100,6 +100,15 @@ pub(super) fn embedded_tools() -> Vec<ToolCapsule> {
             "libc-test",
             0x15D
         ),
+        tool_capsule!(
+            "tool.cpython",
+            5212,
+            "endpoint.tool.cpython.reply",
+            5213,
+            "../../../target/upstream-cpython/bin/cpython",
+            "cpython",
+            0x15D
+        ),
         // nonos-app:end
         /*
          * First-party, hand-registered: the command-line installer. Not a

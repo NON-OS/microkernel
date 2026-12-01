@@ -107,6 +107,11 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
             src = entry["file"]
             if src in by_bin:
                 src = by_bin[src]
+            elif src.startswith("target/upstream-") and "/lib/" in src:
+                # A tool's files beside its binary (CPython's standard
+                # library), in the tool capsule's own output.
+                slug, rest = src[len("target/upstream-"):].split("/", 1)
+                src = os.path.join(capsules_out, slug, rest)
             elif src.startswith("target/linux-userland/"):
                 src = os.path.join(linux_out, os.path.relpath(src, "target/linux-userland"))
             elif src == "target/wallpapers/collection":

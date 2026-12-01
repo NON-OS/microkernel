@@ -779,6 +779,7 @@ include userland/capsule_attest/Capsule.mk
 include userland/capsule_power/Capsule.mk
 include userland/capsule_acpi/Capsule.mk
 include userland/capsule_libc_test/Capsule.mk
+include userland/capsule_cpython/Capsule.mk
 
 # The Linux userland every image carries in its store. Before the enrollment
 # below, which takes the capsule set as it stands when it is read.
@@ -1400,7 +1401,8 @@ DESKTOP_STD_TOOL_ARTIFACTS := $(std-proof_ARTIFACTS) $(ripgrep_ARTIFACTS) \
 		$(pastel_ARTIFACTS) \
 		$(dotenv-linter_ARTIFACTS) \
 		$(grex_ARTIFACTS) \
-		$(libc-test_ARTIFACTS)
+		$(libc-test_ARTIFACTS) \
+		$(cpython_ARTIFACTS)
 
 # Named by slug so the two flavours below stay in step. A capsule's
 # `_ARTIFACTS` includes its STARK attestation trailer, and generating one

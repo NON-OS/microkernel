@@ -210,10 +210,12 @@ step configure.log env PKG_CONFIG_LIBDIR="$DEPS/lib/pkgconfig" PKG_CONFIG_PATH= 
 step make.log make -j"$JOBS"
 
 mkdir -p "$OUT/bin" "$OUT/lib"
-# Cross-compiling (--host always differs from --build here), so CPython's
-# Makefile never links the native wrapper script, only python.exe; "python"
-# itself stays the object-directory the Python/*.c sources compile into.
-llvm-strip -o "$OUT/bin/cpython" "$B/python.exe"
+# The interpreter is python.exe where the build tree sits on a filesystem
+# that ignores case (macOS, where "python" is the object directory the
+# Python/*.c sources compile into), and python where it does not (Linux, Nix).
+EXE="$B/python.exe"
+[ -f "$EXE" ] || EXE="$B/python"
+llvm-strip -o "$OUT/bin/cpython" "$EXE"
 V="$("$HOSTPY" -c 'import sys; print("%d%d" % sys.version_info[:2])')"
 "$HOSTPY" -I "$ROOT/tools/nonos-python-stdlib-zip" "$SRC" "$B" "$ROOT" "$OUT/lib/python$V.zip" "$B"
 # The test suite, as one zip the store can carry (it holds at most 512

@@ -53,7 +53,7 @@ SYSCONFIG_PIN = {"EXE": "", "EXEEXT": "", "BUILDEXE": "", "BUILDPYTHON": "python
 SYSCONFIG_RESIDUE = re.compile(rb"\.exe\b")
 
 
-def sources(src):
+def sources(src, build=None):
     lib = os.path.join(src, "Lib")
     for root, dirs, names in os.walk(lib):
         dirs[:] = sorted(d for d in dirs if d not in SKIP)
@@ -61,14 +61,18 @@ def sources(src):
             if name.endswith(".py"):
                 path = os.path.join(root, name)
                 yield os.path.relpath(path, lib), path
-    built = os.path.join(src, open(os.path.join(src, "pybuilddir.txt")).read().strip())
+    # The build directory holds pybuilddir.txt; an in-tree build (the Linux
+    # personality's) is its own source directory, an out-of-tree one
+    # (userland/nonos_cpython) names it as the fifth argument.
+    build = build or src
+    built = os.path.join(build, open(os.path.join(build, "pybuilddir.txt")).read().strip())
     for name in sorted(os.listdir(built)):
         if name.startswith("_sysconfigdata_") and name.endswith(".py"):
             yield name, os.path.join(built, name)
 
 
-def pyc(source, arcname):
-    code = compile(source, f"/usr/lib/python312.zip/{arcname}", "exec", dont_inherit=True)
+def pyc(source, arcname, zipname="python312.zip"):
+    code = compile(source, f"/usr/lib/{zipname}/{arcname}", "exec", dont_inherit=True)
     flags = UNCHECKED_HASH.to_bytes(4, "little")
     return importlib.util.MAGIC_NUMBER + flags + importlib.util.source_hash(source) + marshal.dumps(code)
 
@@ -166,13 +170,14 @@ def main():
         self_test()
         return
     src, build_root, repo_root, out = sys.argv[1:5]
+    build = sys.argv[5] if len(sys.argv) > 5 else None
     # Every spelling the build may have recorded, as given, normalised and
     # with symlinks resolved, the longest first so none leaves a tail.
     def spellings(path, to):
         return [(p, to) for p in {path, os.path.normpath(path), os.path.realpath(path)}]
     maps = sorted(spellings(build_root, "/build") + spellings(repo_root, "/nonos"),
                   key=lambda m: len(m[0]), reverse=True)
-    entries = sorted(sources(src))
+    entries = sorted(sources(src, build))
     with zipfile.ZipFile(out + ".part", "w") as zf:
         for arcname, path in entries:
             data = open(path, "rb").read()
@@ -180,7 +185,7 @@ def main():
                 data = canonicalize_sysconfig(data, maps)
                 residue_check(arcname, data)
             put(zf, arcname, data)
-            put(zf, arcname[:-3] + ".pyc", pyc(data, arcname))
+            put(zf, arcname[:-3] + ".pyc", pyc(data, arcname, os.path.basename(out)))
     os.replace(out + ".part", out)
     print(f"{out}: {len(entries)} modules, {os.path.getsize(out)} bytes")
 
