@@ -274,6 +274,12 @@ endpoint.attest.reply
 endpoint.clipboard.reply
 endpoint.compositor.reply
 endpoint.desktop_shell.reply
+endpoint.go_proof.1.reply
+endpoint.go_proof.reply
+endpoint.go_tests.1.reply
+endpoint.go_tests.2.reply
+endpoint.go_tests.3.reply
+endpoint.go_tests.reply
 endpoint.image_codec.reply
 endpoint.input_router.reply
 endpoint.login.reply
@@ -325,6 +331,12 @@ endpoint.wallpaper.reply
 endpoint.wallpaper_catalog.reply
 endpoint.wm.reply
 entropy_pool
+go_proof
+go_proof.1
+go_tests
+go_tests.1
+go_tests.2
+go_tests.3
 image_codec
 input_router
 installer

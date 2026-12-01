@@ -189,7 +189,6 @@ nonos-capsule-boot-splash       = []
 nonos-capsule-calculator        = []
 nonos-capsule-clock             = []
 nonos-capsule-browser           = []
-nonos-capsule-snake             = []
 nonos-capsule-simplex-ui        = []
 nonos-capsule-wallet-nonos      = []
 nonos-capsule-terminal          = []
@@ -1087,7 +1086,6 @@ microkernel-desktop-offline = [
   "nonos-capsule-driver-hda",
   "nonos-capsule-boot-splash",
   "nonos-capsule-calculator",
-  "nonos-capsule-snake",
   "nonos-capsule-simplex-ui",
   "nonos-capsule-audio-player",
   "nonos-capsule-video-player",

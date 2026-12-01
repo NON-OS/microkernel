@@ -100,11 +100,10 @@ These are the apps the dock and the Launchpad know, in dock order:
 | Qwen | `tool.qwen` | A chat with the local Qwen model. It is not a [capsule](../overview/glossary-boot-root-record.md#capsule): the [Linux personality](../overview/glossary-linux-personality.md#linux-personality) runs it in a window of its own. See [Local model](local-ai.md). |
 | Music | `app.audio_player` | The music player, titled `Resonare`. See [Sound and media](audio.md). |
 | Video | `app.video_player` | The video player. See [Sound and media](audio.md). |
-| Snake | `app.snake` | A game. See [Everyday apps](apps.md#snake). |
 | Install | `app.install` | Writes NONOS onto a disk you choose. See [Install to disk](../install/install-to-disk.md). |
 | Image Viewer | `app.image_viewer` | A picture viewer that no image in this release carries. It has a Launchpad tile and no dock tile, and both the tile and an opened picture end in a notice. See [Image Viewer and Clock](apps.md#image-viewer-and-clock). |
 
-First-boot setup can turn off eight optional groups: Browser, Wallet, the app store (Marketplace), Files, the text editor, Calculator, the media apps (Music, Video, Image Viewer), and Linux with Qwen. Setup shows the desktop, Terminal, Settings and Processes as always on, and About, Snake and Install have no switch either. Settings has no switch to turn an optional app back on in this release: the `Apps turned off at setup` field is not among the fields it lists.
+First-boot setup can turn off eight optional groups: Browser, Wallet, the app store (Marketplace), Files, the text editor, Calculator, the media apps (Music, Video, Image Viewer), and Linux with Qwen. Setup shows the desktop, Terminal, Settings and Processes as always on, and About and Install have no switch either. Settings has no switch to turn an optional app back on in this release: the `Apps turned off at setup` field is not among the fields it lists.
 
 The seven command-line tools also have Launchpad tiles: `grex`, `dotenv-linter`, `pastel`, `jsonxf`, `tokei`, `huniq` and `csview`. They run in the Terminal; see [Command-line tools](command-line-tools.md).
 
@@ -166,7 +165,7 @@ The Proofs headline is one of six sentences:
 | Headline | When |
 |---|---|
 | `Attested, and anonymous over the Nym mixnet` | Every check holds and the route proof says Nym carries the traffic. |
-| `Attested, and anonymous over the Anyone network` | The same, over Anyone. |
+| `Attested, and anonymous over Tor` | The same, over Tor. |
 | `Attested, not anonymous: the direct route shows this machine` | Every check holds, and Direct is the chosen network. |
 | `Attested; the anonymity route is not up, so nothing leaves` | Every check holds, and the chosen network is not carrying traffic yet. |
 | `Not attested: a check below failed` | A check is broken. |

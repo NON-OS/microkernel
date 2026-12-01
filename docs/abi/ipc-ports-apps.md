@@ -14,7 +14,6 @@ Ports 4610 to 5191 of the [well-known service ports](ipc-ports.md#well-known-ser
 | 4726 | `app.text_editor` | 4727 | `capsule_text_editor` |
 | 4728 | `app.settings` | 4729 | `capsule_settings` |
 | 4730 | `app.clock` | 4731 | `capsule_clock` |
-| 4732 | `app.snake` | 4733 | `capsule_snake` |
 | 4734 | `app.nonos_wallet` | 4735 | `capsule_wallet_nonos` |
 | 4736 | `app.process_manager` | 4737 | `capsule_process_manager` |
 | 4746 | `app.image_viewer` | 4747 | `capsule_image_viewer` |

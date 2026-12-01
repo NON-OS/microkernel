@@ -29,7 +29,7 @@ userland/capsule_net_nym d A no_std capsule: a host cargo test stops on a duplic
 userland/capsule_net_nym/tests/live_gateway c A needs the sphinx-packet git source, which the host run could not fetch, and its oracle a live Nym gateway
 userland/capsule_process_manager d C no_std capsule: its tests/host programs (fn main) want a host proofs crate
 userland/capsule_settings d C no_std capsule: its tests/host programs (fn main) want a host proofs crate
-userland/capsule_snake d C no_std capsule: its tests/host programs (fn main) want a host proofs crate
+userland/capsule_std_tests d upstream Rust's own std integration tests, merged into one capsule to run on a booted NONOS (spawn_proof starts it); on the host they would test the host's std, not ours
 userland/nonos_hd c B the host run lacked the crate serde_json
 userland/nonos_qjs c C the host run could not fetch cc v1.2.67
 userland/toolkit d C no_std library and target-only capsule: its tests/host programs want a host proofs crate

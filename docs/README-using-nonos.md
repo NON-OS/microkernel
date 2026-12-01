@@ -8,7 +8,7 @@ Part of [NONOS documentation](README.md).
   on the desktop.
 - [The desktop](using/desktop.md): the menu bar, the dock, the Launchpad,
   windows and the apps that ship.
-- [Everyday apps](using/apps.md): Editor, Calculator, Processes and Snake, their
+- [Everyday apps](using/apps.md): Editor, Calculator and Processes, their
   keys, what each keeps and where each stops.
 - [Terminal](using/terminal.md): tabs, line editing, pipes, jobs, every built-in
   command and git over HTTPS.
@@ -27,7 +27,7 @@ Part of [NONOS documentation](README.md).
   may stay silent.
 - [Wi-Fi and networking](using/wifi-and-networking.md): joining Wi-Fi, plugging
   in a cable, and the join errors.
-- [Privacy networks](using/privacy-network.md): Nym, Anyone and Direct, and what
+- [Privacy networks](using/privacy-network.md): Nym, Tor and Direct, and what
   each one hides and does not hide.
 - [The Browser](using/browser.md): opening pages and searching, which network a
   page leaves through, what a site learns and what the Browser keeps.

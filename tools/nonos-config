@@ -261,7 +261,7 @@ usage: nonos-config [options]
   --print-features          print the resolved cargo feature string and exit
   -h, --help                this help
 Non-interactive example:
-  nonos-config --seed microkernel-desktop-gui --remove snake,browser --add driver-nvme
+  nonos-config --seed microkernel-desktop-gui --remove calculator,browser --add driver-nvme
 EOF
 }
 

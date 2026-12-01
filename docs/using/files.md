@@ -102,7 +102,7 @@ On a machine where `Keep data across reboots` is on, as on a NONOS installed to 
 - Setup's answers: your name, keyboard layout, time zone, wallpaper, the wallpapers kept, Qwen model, the apps turned off, the computer's name and the network route.
 - Every value you change in [Settings](settings.md) that the policy store keeps.
 - Saved Wi-Fi networks, sealed with the TPM machine key.
-- The Terminal's theme, font size and side rail, Files' tags, favourites and view settings, and Snake's scores.
+- The Terminal's theme, font size and side rail, and Files' tags, favourites and view settings.
 - The wallet's files under `/data`, a folder of the file store, not the data volume: its account key and recovery words, which the keyring seals, and three small files that are not secret. See [Wallet](wallet.md).
 - Qwen models installed from the store, in the data volume.
 - The data volume, on the disk, keyed by a key the TPM derives for this machine.
