@@ -12,9 +12,13 @@ powered (`attach` in `src/hardware/broker/claim/claim.rs:33-37`). Where no
 remapping unit is in service, that confinement does not exist, and the boot log
 says so. [Capsule isolation](capsule-isolation.md) covers this.
 
-The keys that protect data across boots are derived, not stored. The [data
-volume](../overview/glossary-claim-epoch.md#data-volume) key comes from the TPM
-through `derive_for_kernel` (`src/fs/blockfs_volume/open_machine.rs:75-78`). An
+The keys that protect data across boots come from the TPM. A [data
+volume](../overview/glossary-claim-epoch.md#data-volume) formatted now has a
+random key, stored only wrapped under a key the TPM gives a kernel the release
+approved on this machine (`fresh` and `kek` in
+`src/fs/blockfs_volume/key_pick.rs:46-61`). A volume formatted earlier, or on a
+boot with no approval, opens with a key derived through `derive_for_kernel` and
+never stored (`legacy` in `src/fs/blockfs_volume/key_pick.rs:37-42`). An
 orderly shutdown or reboot goes through `terminate`, which wipes process memory,
 kernel stacks, the key vault and the heap before handing the machine back to the
 firmware, but leaves the data volume key and other kernel statics

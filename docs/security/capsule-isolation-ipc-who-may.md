@@ -44,7 +44,7 @@ list has one entry, `shield_prover`, which may reach only `shield.core`
 A send straight to a process's [inbox](../overview/glossary-hardware-broker.md#inbox) by pid
 (`MkIpcSendToPid`) must pass the gate of every endpoint that process serves,
 because they are all read from that one inbox (`inbox_admits` in
-`src/services/registry/held.rs:62-70`).
+`src/services/registry/held_gate.rs:51-59`).
 
 The kernel names the sender. `IpcMessage::new` is given `proc.<pid>` of the
 calling process (`src/syscall/microkernel/ipc/send_to_pid.rs:68-70`), so a

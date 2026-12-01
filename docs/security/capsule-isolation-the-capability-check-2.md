@@ -13,9 +13,9 @@ console](../overview/glossary-rollback-index.md#serial-console), and the Termina
 command does not show refusals.
 
 Revoking a bit through `revoke` mints a new token and raises the epoch, so the
-older token fails at the next call (`src/process/caps.rs:99-108`). A process
+older token fails at the next call (`src/process/caps/mod.rs:155-173`, `src/process/caps/reissue.rs:33-52`). A process
 receives its [manifest](../overview/glossary-linux-personality.md#manifest)'s bits once:
-`install_spawn` refuses a second install (`src/process/caps.rs:110-122`). After
+`install_spawn` refuses a second install (`src/process/caps/mod.rs:185-198`). After
 that it gains bits only from an `Admin` holder: `sys_cap_grant` refuses a caller
 without `Admin` and any bit the caller does not hold itself, while
 `sys_cap_revoke` needs `Admin` alone
@@ -24,8 +24,8 @@ without `Admin` and any bit the caller does not hold itself, while
 Two limits apply to the check itself:
 
 - The token is bound to a pid, an address space and a boot, not to a code
-  measurement. `new_token` writes 32 zero bytes into `subject_measurement`
-  (`src/process/caps.rs:52`).
+  measurement. `mint`, which `new_token` calls, writes 32 zero bytes into
+  `subject_measurement` (`src/process/caps/mint.rs:44`).
 - `Admin` stands in for no broker bit at the gate: `can_driver`, `can_mmio`,
   `can_irq`, `can_dma` and `can_pio` each ask for their own bit alone
   (`src/capabilities/token/types/authority_broker.rs:29-51`). A capsule holding

@@ -26,7 +26,7 @@ anything:
 1. A DHCP request for an address, from a random hardware address made this boot.
 2. The Nym mixnet client's directory fetch, its gateway connection and its first
    mix routes, to addresses fixed in the image.
-3. The Anyone client's consensus fetch from its directory authorities, then the
+3. The Tor client's consensus fetch from its directory authorities, then the
    circuits it builds.
 
 Nothing else leaves until you open a program that connects. None of these
@@ -35,7 +35,7 @@ boot: the hardware address is drawn fresh each boot, DHCP sends no host name and
 names the machine only by that address, and both anonymity clients make new
 identities each boot.
 
-What your local network learns: that this machine runs NONOS's Nym and Anyone
+What your local network learns: that this machine runs NONOS's Nym and Tor
 clients. They start under every [network choice](../using/privacy-network.md),
 Direct included.
 
@@ -63,10 +63,10 @@ their first column; the rest of each row is for people.
 
 What the check cannot see: an address put together at run time from parts, or
 one a capsule is handed as data. The places that do this are named in their
-rows: the browser's pages, the Nym and Anyone directories, and the model
+rows: the browser's pages, the Nym and Tor directories, and the model
 catalogue.
 
 ## See also
 
-- [Privacy networks: Nym, Anyone and Direct](../using/privacy-network.md)
+- [Privacy networks: Nym, Tor and Direct](../using/privacy-network.md)
 - [What NONOS protects against](protections-and-limits.md)

@@ -62,5 +62,5 @@ refused.
 Linux programs run as guests of the [Linux
 personality](../overview/glossary-linux-personality.md#linux-personality). The
 kernel creates each guest with an empty capability set through `install_spawn`
-(`src/process/foreign/spawn.rs:65-68`), so a guest reaches nothing except
+(`src/process/foreign/spawn_guest.rs:42-44`), so a guest reaches nothing except
 through the capsule that answers its system calls.

@@ -46,17 +46,18 @@ them on. After the directory arrives, the client dials the gateways it names,
 which this list cannot know ahead. The client's identity is made new each boot
 and kept nowhere.
 
-## The Anyone client
+## The Tor client
 
 | Address | Who | Why | How to turn it off |
 |---|---|---|---|
-| `49.13.145.234`, `5.161.108.187`, `5.78.90.106` | `net_anon` | Directory authorities: the consensus over HTTP, port 9230 | `Air-Gapped` boot |
-| `5.161.228.187`, `5.78.94.15`, `95.216.32.105` | `net_anon` | The same | `Air-Gapped` boot |
-| `176.9.29.53` | `net_anon` | The same, the seventh | `Air-Gapped` boot |
+| `128.31.0.39` (moria1, DirPort 9231), `217.196.147.77` (tor26, 80), `45.66.35.11` (dizum, 80) | `net_anon` | Tor's directory authorities: the consensus over HTTP, on each one's DirPort | `Air-Gapped` boot |
+| `131.188.40.189` (gabelmoo, 80), `193.23.244.244` (dannenberg, 80), `91.223.231.13` (maatuska, 443) | `net_anon` | The same | `Air-Gapped` boot |
+| `199.58.81.140` (longclaw, 80), `216.218.219.41` (faravahar, 80), `204.13.164.118` (sekhmet, 80) | `net_anon` | The same | `Air-Gapped` boot |
 
-The list is `directory/authority/list.rs`; a consensus counts only with four of
-the seven signatures. The client then builds circuits through relays the
-consensus names. It keeps one guard for the boot and writes nothing, so no guard
+The list is `directory/authority/list.rs`; a consensus counts only with five of
+the nine signatures. Tor's own client asks fallback relays first; this one
+asks the authorities themselves. The client then builds circuits through
+relays the consensus names. It keeps one guard for the boot and writes nothing, so no guard
 survives a reboot.
 
 ## What is not yet in your hands

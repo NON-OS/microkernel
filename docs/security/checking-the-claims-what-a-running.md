@@ -11,7 +11,7 @@ Proofs shows whether the running system is attested and whether its network
 route is anonymous. Each half is Holds only when everything under it holds,
 Broken when any piece is broken, and Unknown otherwise, and Unknown is never
 drawn as a pass (`all`,
-`userland/capsule_about/src/about/data/proofs/session.rs:103-111`). The boot
+`userland/capsule_about/src/about/data/proofs/session/verdict.rs:49-57`). The boot
 part is the bootloader's record as the kernel reports it, which the kernel does
 not verify again (`recorded`,
 `userland/capsule_about/src/about/data/verify/mod.rs:24-28`). The [proof

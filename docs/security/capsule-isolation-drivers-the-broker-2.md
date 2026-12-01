@@ -6,7 +6,7 @@ Part of [Capsule isolation](capsule-isolation.md).
 
 - `map_for_caller` maps a BAR slice only for the capsule holding the claim at
   its current epoch, and only inside that BAR
-  (`src/hardware/broker/mmio/map.rs:49-80`). `protected_regions` keeps every
+  (`src/hardware/broker/mmio/map.rs:44-68`). `protected_regions` keeps every
   MSI-X table and pending-bit array out of the mapping
   (`src/hardware/broker/mmio/msix_exclusion.rs:39-52`).
 - `validate` lets a driver change only Command register bits 1, 2 and 10, the

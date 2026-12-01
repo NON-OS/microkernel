@@ -24,7 +24,7 @@ Intel 8254x (QEMU e1000), polled, one ring pair of 32, in the image. Paths under
 - **medium** `server/handlers/rx_packet.rs:57`: the IPC boundary and the RDT hand-back are untested; the same gap is in all six drivers. -> wave 4
 - low: `setup/driver.rs:48` release() unmaps DMA before mk_device_release stops Bus Master (latent, D3); `init/reset.rs:55` Wake-on-LAN left as firmware set it.
 
-## capsule_driver_e1000e: partial, not in the image
+## capsule_driver_e1000e: partial, in the image
 
 Intel 82574/82583 and I217 to I219 on PCH MACs, polled. Paths under userland/capsule_driver_e1000e/src/.
 
@@ -35,7 +35,7 @@ Intel 82574/82583 and I217 to I219 on PCH MACs, polled. Paths under userland/cap
 - **medium** `init/post_phy_reset.rs:19`: NVM PHY configuration (LCD extended config, OEM bits) and the runtime link-change workarounds are not done. -> wave 4
 - **medium** `server/handlers/tx_packet.rs:43`: no transmit-hang detection, on a part known for TX unit hangs. -> D3
 - **medium** `server/handlers/rx_packet.rs:51`: IPC handlers and runner are untested. -> wave 4
-- low: `userland/capsule_driver_e1000e/Capsule.mk:37` not in the image; `setup/driver.rs:50` release() order (latent, D3).
+- low: `userland/capsule_driver_e1000e/Capsule.mk:14` not in the image, since resolved: `microkernel-full-gui` now builds this feature in (`Cargo.toml:1170`); `setup/driver.rs:50` release() order (latent, D3).
 
 ## capsule_driver_igc: partial, not in the image
 
