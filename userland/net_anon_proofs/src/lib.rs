@@ -31,6 +31,12 @@ pub mod protocol;
 #[path = "../../capsule_net_anon/src/manager/cold_wait_rule.rs"]
 pub mod cold_wait_rule;
 
+// How long the directory waits after a whole consensus drew no path.
+#[path = "../../capsule_net_anon/src/manager/fetch_rule.rs"]
+pub mod fetch_rule;
+#[path = "../../capsule_net_anon/src/manager/no_path_rule.rs"]
+pub mod no_path_rule;
+
 // The warm circuit kept for installs: when it is drawn, who takes it, and
 // when it goes.
 #[path = "../../capsule_net_anon/src/manager/warm_rule.rs"]
@@ -40,6 +46,8 @@ pub mod warm_rule;
 pub mod spread_rule;
 
 // The SOCKS greeting, and the install mark it may carry.
+#[path = "../../capsule_net_anon/src/server/socks/auth_wire.rs"]
+pub mod auth_wire;
 #[path = "../../capsule_net_anon/src/server/socks/wire.rs"]
 pub mod wire;
 
@@ -50,10 +58,18 @@ pub mod server;
 #[cfg(test)]
 mod cold_wait_tests;
 #[cfg(test)]
+mod fetch_tests;
+#[cfg(test)]
+mod no_path_source_tests;
+#[cfg(test)]
+mod no_path_tests;
+#[cfg(test)]
 mod refusal_tests;
 #[cfg(test)]
 mod spread_tests;
 #[cfg(test)]
 mod warm_tests;
+#[cfg(test)]
+mod wire_auth_tests;
 #[cfg(test)]
 mod wire_tests;
