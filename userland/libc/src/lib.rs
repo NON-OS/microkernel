@@ -31,6 +31,7 @@ mod proc_spawn;
 pub mod capsule_verify;
 mod consent;
 mod tpm_owner;
+mod workbench_of;
 pub mod crypto;
 pub mod data;
 pub mod debug;
@@ -89,6 +90,7 @@ pub use tpm_owner::{
     mk_tpm_owner_seal, mk_tpm_owner_state, TPM_FLOOR_PAIR_OURS, TPM_LOCKOUT_AUTH_SET, TPM_OWNER_AUTH_SET,
     TPM_OWNER_CONSENT,
 };
+pub use workbench_of::{mk_workbench_of, WorkbenchOf};
 pub use consent::{
     mk_dev_root_confirm, mk_dev_root_local, mk_local_consent_grant, mk_local_consent_revoke,
     mk_local_restore,

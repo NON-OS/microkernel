@@ -69,7 +69,7 @@ pub use error::VaultError;
 pub use open::open;
 pub use seal::seal;
 pub use derive::subkey;
-pub use subkey::{KeyError, MAX_RECORD, ROOT_LABEL};
+pub use subkey::{KeyError, LEGACY_ROOT_LABEL, MAX_RECORD, ROOT_LABEL};
 
 #[cfg(test)]
 mod tests;

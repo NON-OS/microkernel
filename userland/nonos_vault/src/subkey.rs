@@ -29,11 +29,22 @@
 //! The root is fetched, used and wiped inside one call. It is never held.
 
 
+/// The retired, unbound root (ledger H-21): every Crypto holder could once
+/// derive it, so nothing seals under it any more. Kept only so the keyring
+/// and the shield -- the two the kernel still names for it
+/// (src/security/tpm/machine_key/bound_label.rs) -- can open a record sealed
+/// under it before, and reseal it under `ROOT_LABEL`.
+pub const LEGACY_ROOT_LABEL: &[u8] = b"nonos.vault.root.v1";
+
 /// The label a caller must derive the machine root under, published here so
 /// every capsule asks for the same one and a record sealed by any of them is
-/// openable by the rest. Versioned: changing it makes every existing record
-/// unopenable, so a future change takes a new version rather than an edit.
-pub const ROOT_LABEL: &[u8] = b"nonos.vault.root.v1";
+/// openable by the rest. Starts with the kernel's BOUND_PREFIX (1
+/// -- src/security/tpm/machine_key/bound_label.rs), so the kernel derives it
+/// over the label and the caller's own namespace hash: two capsules naming
+/// this exact byte string still get different, un-shared keys. Versioned:
+/// changing it makes every existing record unopenable, so a future change
+/// takes a new version rather than an edit.
+pub const ROOT_LABEL: &[u8] = b"\x01nonos.vault.root.v2";
 
 /// HKDF's info prefix, so a vault subkey can never collide with a key derived
 /// for some other purpose from the same root.
