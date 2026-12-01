@@ -13,36 +13,76 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The commits a push has to carry.
+//! The commits a push has to carry, and where they meet what the receiver
+//! has.
 
 extern crate alloc;
 
+use alloc::collections::BTreeSet;
 use alloc::vec::Vec;
 
 use crate::object::ObjectKind;
-use crate::odb::read_object;
+use crate::odb::{contains_object, read_object};
 use crate::oid::ObjectId;
 use crate::storage::Storage;
 
 use super::super::error::RepoError;
+use super::super::fetch::read_shallow;
 
-/// Walk first parents and merges back from `head`, stopping at anything the
-/// receiver already has, and return the commits in the order found.
+/// What a push carries: the commits the receiver lacks, in the order found
+/// from `head`, and the edge, the commits it has that a carried commit names
+/// as a parent. Everything under an edge commit's tree is the receiver's too.
+pub(super) struct Range {
+    pub carry: Vec<ObjectId>,
+    pub edges: Vec<ObjectId>,
+}
+
+/// The commits reachable from `head` and not from any id in `have` (the
+/// receiver's advertised tips). A tip not held here says nothing about what
+/// it has below it and is passed over; the walks stop at shallow commits,
+/// whose parents are not here.
 ///
-/// A commit the other side has means every commit behind it is there too, so
-/// the walk cuts the whole branch at that point rather than reading past it.
+/// A tip is a commit the receiver has with all its history, so every
+/// ancestor of a tip held here is taken as the receiver's. Stopping only at
+/// the tips themselves, as this used to, carried a branch forked from an
+/// older commit all the way down to the root.
 pub(super) fn commits<S: Storage>(
     storage: &S,
     git_dir: &str,
     head: &ObjectId,
     have: &[ObjectId],
-) -> Result<Vec<ObjectId>, RepoError> {
-    let mut found = Vec::new();
-    let mut queue = Vec::new();
-    queue.push(*head);
-
+) -> Result<Range, RepoError> {
+    let shallow = read_shallow(storage, git_dir)?;
+    let mut theirs = BTreeSet::new();
+    let mut queue: Vec<ObjectId> =
+        have.iter().filter(|id| contains_object(storage, git_dir, id)).copied().collect();
     while let Some(id) = queue.pop() {
-        if have.contains(&id) || found.contains(&id) {
+        if !theirs.insert(id) {
+            continue;
+        }
+        let (kind, content) = read_object(storage, git_dir, &id)?;
+        // An annotated tag's object is the receiver's; what it points at is
+        // reached from the tip the tag peels to, which is advertised too.
+        if kind != ObjectKind::Commit || shallow.contains(&id) {
+            continue;
+        }
+        for parent in crate::commit::parse(&content)?.parents {
+            if contains_object(storage, git_dir, &parent) {
+                queue.push(parent);
+            }
+        }
+    }
+
+    let mut carry = Vec::new();
+    let mut edges = BTreeSet::new();
+    let mut seen = BTreeSet::new();
+    queue.push(*head);
+    while let Some(id) = queue.pop() {
+        if theirs.contains(&id) {
+            edges.insert(id);
+            continue;
+        }
+        if !seen.insert(id) {
             continue;
         }
         let (kind, content) = read_object(storage, git_dir, &id)?;
@@ -50,8 +90,10 @@ pub(super) fn commits<S: Storage>(
             return Err(RepoError::WrongKind);
         }
         let commit = crate::commit::parse(&content)?;
-        found.push(id);
-        queue.extend_from_slice(&commit.parents);
+        carry.push(id);
+        if !shallow.contains(&id) {
+            queue.extend_from_slice(&commit.parents);
+        }
     }
-    Ok(found)
+    Ok(Range { carry, edges: edges.into_iter().collect() })
 }

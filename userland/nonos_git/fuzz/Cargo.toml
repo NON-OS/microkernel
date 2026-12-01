@@ -72,6 +72,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "delta_encode"
+path = "fuzz_targets/delta_encode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "pack_index"
 path = "fuzz_targets/pack_index.rs"
 test = false

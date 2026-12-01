@@ -18,4 +18,4 @@
 mod entry_header;
 mod pack;
 
-pub use pack::write_pack;
+pub use pack::{write_pack, write_pack_entries, PackEntry};

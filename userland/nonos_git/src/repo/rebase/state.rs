@@ -69,7 +69,8 @@ fn id_file<S: Storage>(storage: &S, path: &str) -> Result<ObjectId, RepoError> {
 
 fn picks(body: &[u8]) -> Result<Vec<ObjectId>, RepoError> {
     let mut out = Vec::new();
-    for line in body.split(|b| *b == b'\n').filter(|l| !l.is_empty()) {
+    // Blank lines and comments are allowed in git's todo and skipped.
+    for line in body.split(|b| *b == b'\n').filter(|l| !l.is_empty() && l[0] != b'#') {
         let rest = line.strip_prefix(b"pick ").ok_or(RepoError::RebaseState)?;
         let hex = rest.get(..40).ok_or(RepoError::RebaseState)?;
         if rest.len() > 40 && rest[40] != b' ' {

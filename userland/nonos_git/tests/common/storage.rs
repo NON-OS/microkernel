@@ -24,17 +24,38 @@ use nonos_git::{Storage, StorageError};
 
 pub struct DirStorage {
     root: PathBuf,
+    /// Every byte handed out by `read` and `read_at`, so a test can measure
+    /// what an operation reads.
+    reads: std::cell::Cell<u64>,
 }
 
 impl DirStorage {
     pub fn new(root: PathBuf) -> DirStorage {
-        DirStorage { root }
+        DirStorage { root, reads: std::cell::Cell::new(0) }
+    }
+
+    /// Bytes read so far.
+    #[allow(dead_code)]
+    pub fn bytes_read(&self) -> u64 {
+        self.reads.get()
     }
 }
 
 impl Storage for DirStorage {
     fn read(&self, path: &str) -> Result<Vec<u8>, StorageError> {
-        fs::read(self.root.join(path)).map_err(map_err)
+        let out = fs::read(self.root.join(path)).map_err(map_err)?;
+        self.reads.set(self.reads.get() + out.len() as u64);
+        Ok(out)
+    }
+
+    fn read_at(&self, path: &str, offset: u64, len: usize) -> Result<Vec<u8>, StorageError> {
+        use std::io::{Read, Seek, SeekFrom};
+        let mut file = fs::File::open(self.root.join(path)).map_err(map_err)?;
+        file.seek(SeekFrom::Start(offset)).map_err(map_err)?;
+        let mut out = Vec::new();
+        file.take(len as u64).read_to_end(&mut out).map_err(map_err)?;
+        self.reads.set(self.reads.get() + out.len() as u64);
+        Ok(out)
     }
 
     fn write(&mut self, path: &str, data: &[u8]) -> Result<(), StorageError> {

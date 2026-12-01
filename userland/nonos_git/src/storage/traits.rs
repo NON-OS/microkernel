@@ -28,6 +28,11 @@ pub trait Storage {
     /// Read a whole file.
     fn read(&self, path: &str) -> Result<Vec<u8>, StorageError>;
 
+    /// Up to `len` bytes of a file from `offset`: fewer only where the file
+    /// ends, none from past its end. A pack is read this way, so one object
+    /// costs the bytes it occupies rather than the whole pack.
+    fn read_at(&self, path: &str, offset: u64, len: usize) -> Result<Vec<u8>, StorageError>;
+
     /// Write a whole file, creating it and any missing parent directories,
     /// replacing any previous contents.
     fn write(&mut self, path: &str, data: &[u8]) -> Result<(), StorageError>;

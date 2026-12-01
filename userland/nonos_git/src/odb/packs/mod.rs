@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Packs in the object store.
 
+mod file;
 mod find;
 mod names;
 mod store;
@@ -22,3 +23,5 @@ mod store;
 pub use find::read_from_packs;
 pub(in crate::odb) use names::pack_names;
 pub use store::store_pack_files;
+
+pub(crate) use file::StoredFile;

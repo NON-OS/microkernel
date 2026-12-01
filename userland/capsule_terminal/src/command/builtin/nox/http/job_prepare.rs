@@ -52,7 +52,7 @@ pub fn prepare(state: &mut State, args: &[&[u8]]) -> Option<HttpJob> {
         line.push(b' ');
         line.extend_from_slice(route.name().as_bytes());
         // A .onion service goes through net.anon even on Direct (mixnet/exchange/open.rs).
-        if route == Route::Direct && !nonos_route_link::is_onion(&url.host) {
+        if route == Route::Direct && !nonos_route_link::is_anyone(&url.host) {
             line.extend_from_slice(DIRECT_SEES);
         }
         state.scrollback.push_line(&line);

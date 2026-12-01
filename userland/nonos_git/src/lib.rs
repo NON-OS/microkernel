@@ -58,8 +58,9 @@ pub use object::{frame, unframe, ObjectKind};
 pub use odb::{contains_object, read_object, write_object, OdbError};
 pub use oid::ObjectId;
 pub use pack::{
-    apply_delta, build_index_rows, index_entries, pack_lookup, read_pack, write_pack,
-    write_pack_index, PackError, PackObject,
+    apply_delta, build_index_rows, encode_delta, index_entries, pack_lookup, pack_lookup_in,
+    read_at as read_pack_at, read_pack, write_pack, write_pack_entries, write_pack_index,
+    PackEntry, PackError, PackObject, Window as PackWindow,
 };
 pub use refs::{
     is_valid_ref_name, read_head, ref_tips, resolve_head, resolve_rev, set_head_branch, update_ref,
@@ -72,11 +73,13 @@ pub use remote::{
 pub use repo::{
     abort_merge, add, check_commits, checkout, clone_into, commit, diff as diff_repo, fast_forward,
     flatten, init, is_ancestor, log, merge, merge_bases, next_shallow, nothing_to_commit,
-    objects_to_send, read_index, read_merge_head, read_rebase_state, read_shallow, rebase,
-    rebase_abort, rebase_continue, rebase_in_progress, rebase_skip, store_pack, write_index,
-    write_tree, CloneRequest, CommitRequest, DiffOf, Forwarded, LogEntry, MergeOutcome,
-    RebaseOutcome, RebaseState, RepoError,
+    objects_to_send, pack_to_send, read_index, read_merge_head, read_rebase_state, read_shallow,
+    rebase, rebase_abort, rebase_continue, rebase_in_progress, rebase_skip, render_status, status,
+    store_pack, write_index, write_tree, CloneRequest, CommitRequest, DiffOf, Forwarded, LogEntry,
+    MergeOutcome, RebaseOutcome, RebaseState, RebaseStatus, RepoError, Status, StatusHead,
+    Tracking,
 };
+pub use repo::{Change as StatusChange, Conflict as StatusConflict};
 pub use sha1::Sha1;
 pub use storage::{Storage, StorageError};
 pub use transport::{Transport, TransportError};
