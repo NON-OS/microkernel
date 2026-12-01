@@ -16,14 +16,15 @@
 
 #[path = "../../../capsule_net_core/src/handles/table.rs"]
 pub mod handles_table;
-mod link;
+pub(crate) mod link;
 mod listen_arm_tests;
 mod listen_gate_tests;
+mod connect_gate_tests;
 mod listen_table_tests;
 mod listeners;
 mod liveness_tests;
 mod orphan_tests;
-mod pair;
+pub(crate) mod pair;
 mod passive_cut_tests;
 #[path = "../../../capsule_net_core/src/server/handlers/tcp/poll_bits.rs"]
 pub mod poll_bits;

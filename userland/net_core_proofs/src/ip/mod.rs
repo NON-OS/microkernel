@@ -28,3 +28,17 @@ pub mod send_body;
 
 #[cfg(test)]
 mod send_body_tests;
+
+#[path = "../../../capsule_net_core/src/server/handlers/ip/last_ident.rs"]
+pub mod last_ident;
+
+#[cfg(test)]
+mod last_ident_tests;
+
+/// The legacy stack's net.ip (capsule_net_ip), which has no proof crate of
+/// its own: who may send and take each protocol.
+#[path = "../../../capsule_net_ip/src/server/carry.rs"]
+pub mod legacy_carry;
+
+#[cfg(test)]
+mod legacy_carry_tests;
