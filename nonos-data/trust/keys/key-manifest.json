@@ -590,18 +590,6 @@
    "sha256": "3f9c9dd5208f990fd53632f551fbdc85b527f036110cf753b4f78e1d840954fc"
   },
   {
-   "key": "publisher snake ed25519",
-   "kind": "ed25519",
-   "public": "nonos-data/trust/keys/snake_publisher_ed25519.pub",
-   "sha256": "f7b3e30fe123b82bb730f18ae5905d6201c45aa908cde7e7050d7567912937c7"
-  },
-  {
-   "key": "publisher snake mldsa65",
-   "kind": "mldsa65",
-   "public": "nonos-data/trust/keys/snake_publisher_mldsa65.pub",
-   "sha256": "97c7ab13e6d4c265f2f2b44423410cc657983487a20e668b104ce41ea85103fd"
-  },
-  {
    "key": "publisher simplex_ui ed25519",
    "kind": "ed25519",
    "public": "nonos-data/trust/keys/simplex_ui_publisher_ed25519.pub",
