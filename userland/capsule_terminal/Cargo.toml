@@ -45,6 +45,7 @@ nonos_hash = { path = "../nonos_hash" }
 nonos_bench_core = { path = "../../nonos-bench" }
 nonos_git = { path = "../nonos_git" }
 nonos_http = { path = "../nonos_http" }
+nonos_gitcred = { path = "../nonos_gitcred" }
 nonos_policy_proto = { path = "../policy_proto" }
 # Whether this boot is live, for which Qwen tier runs by default.
 nonos_policy_client = { path = "../policy_client" }

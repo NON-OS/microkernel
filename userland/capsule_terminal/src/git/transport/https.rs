@@ -21,14 +21,22 @@ use nonos_route_link::Route;
 
 use nonos_http::Url;
 
+use super::with_credential::Credential;
+
 pub struct Https {
     pub(super) remote: Url,
     pub(super) now: u64,
     /// The network every request of this transfer leaves through, read once
     /// so a transfer does not change route halfway.
     pub(super) route: Route,
-    /// Why the last connection was not made, when the route refused it.
+    /// Why the last request failed, in the person's words, when there is
+    /// more to say than its status: the route refused it, or the remote
+    /// wanted a credential.
     pub(super) refused: Option<&'static str>,
+    /// The credential the keyring released for this remote once a request
+    /// was answered 401, sent with every later request of the transfer,
+    /// which never leaves this host. Wiped when dropped.
+    pub(super) credential: Credential,
 }
 
 impl Https {
@@ -36,7 +44,7 @@ impl Https {
     /// that does not know the time passes zero, and every certificate then
     /// reads as expired, which is the safe direction to fail.
     pub fn new(remote: Url, now: u64) -> Https {
-        Https { remote, now, route: Route::chosen(), refused: None }
+        Https { remote, now, route: Route::chosen(), refused: None, credential: Credential::new() }
     }
 
     /// The route the transfer goes over.

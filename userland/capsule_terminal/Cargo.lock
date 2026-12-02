@@ -361,6 +361,10 @@ name = "nonos_git"
 version = "0.2.0"
 
 [[package]]
+name = "nonos_gitcred"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_hash"
 version = "0.1.0"
 
@@ -434,6 +438,7 @@ dependencies = [
  "nonos_base64",
  "nonos_bench_core",
  "nonos_git",
+ "nonos_gitcred",
  "nonos_hash",
  "nonos_http",
  "nonos_inflate",
