@@ -28,9 +28,6 @@ pub use types::{
 
 pub use errors::{ElfError, ElfResult};
 
-pub use loader::{
-    get_elf_loader, init_elf_loader, is_initialized, load_elf_entry_into, ElfLoader,
-    LoadedSegment,
-};
+pub use loader::{get_elf_loader, init_elf_loader, is_initialized, load_elf_entry_into, ElfLoader};
 
 pub use aslr::AslrManager;

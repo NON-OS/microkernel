@@ -27,20 +27,4 @@ impl ProgramHeader {
     pub fn is_executable(&self) -> bool {
         self.p_flags & phdr_flags::PF_X != 0
     }
-    pub fn bss_size(&self) -> u64 {
-        self.p_memsz.saturating_sub(self.p_filesz)
-    }
-
-    pub fn flags_str(&self) -> &'static str {
-        match (self.is_readable(), self.is_writable(), self.is_executable()) {
-            (true, true, true) => "RWX",
-            (true, true, false) => "RW-",
-            (true, false, true) => "R-X",
-            (true, false, false) => "R--",
-            (false, true, true) => "-WX",
-            (false, true, false) => "-W-",
-            (false, false, true) => "--X",
-            (false, false, false) => "---",
-        }
-    }
 }

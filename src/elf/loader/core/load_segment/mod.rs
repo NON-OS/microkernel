@@ -17,7 +17,6 @@
 mod plan;
 mod populate_page;
 mod pte_flags;
-mod result;
 mod run;
 mod source;
 mod validate;

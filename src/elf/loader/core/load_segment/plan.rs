@@ -27,10 +27,8 @@ pub(super) struct SegmentPlan {
     pub file_offset: usize,
     pub file_size: usize,
     pub file_end: usize,
-    pub seg_size: usize,
     pub intra: usize,
     pub pages: usize,
-    pub seg_va: VirtAddr,
     pub aligned_start: u64,
 }
 
@@ -52,14 +50,5 @@ pub(super) fn build(
     if seg_start > USER_VA_MAX || span_end == 0 || span_end > USER_VA_MAX {
         return Err(ElfError::InvalidAddress);
     }
-    Ok(SegmentPlan {
-        file_offset,
-        file_size,
-        file_end,
-        seg_size,
-        intra,
-        pages,
-        seg_va: VirtAddr::new(seg_start),
-        aligned_start,
-    })
+    Ok(SegmentPlan { file_offset, file_size, file_end, intra, pages, aligned_start })
 }

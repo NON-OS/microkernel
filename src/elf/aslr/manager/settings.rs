@@ -37,24 +37,6 @@ impl AslrManager {
             executable_randomization: false,
         }
     }
-    pub fn is_executable_randomization_enabled(&self) -> bool {
-        self.executable_randomization
-    }
-    pub fn is_stack_randomization_enabled(&self) -> bool {
-        self.stack_randomization
-    }
-    pub fn is_heap_randomization_enabled(&self) -> bool {
-        self.heap_randomization
-    }
-    pub fn set_executable_randomization(&mut self, enabled: bool) {
-        self.executable_randomization = enabled;
-    }
-    pub fn set_stack_randomization(&mut self, enabled: bool) {
-        self.stack_randomization = enabled;
-    }
-    pub fn set_heap_randomization(&mut self, enabled: bool) {
-        self.heap_randomization = enabled;
-    }
 }
 
 impl Default for AslrManager {
