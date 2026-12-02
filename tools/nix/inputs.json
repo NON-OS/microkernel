@@ -4838,6 +4838,7 @@
    "userland/market_proto",
    "userland/nonos_ed25519",
    "userland/nonos_git",
+   "userland/nonos_gitcred",
    "userland/nonos_hash",
    "userland/nonos_http",
    "userland/nonos_nox_config",
