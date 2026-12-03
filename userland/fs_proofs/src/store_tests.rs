@@ -245,43 +245,6 @@ fn a_replacing_rename_keeps_directories_and_other_handles() {
     assert_eq!(s.rename_replacing("/missing", "/b"), Err(StoreError::NotFound));
 }
 
-/// POSIX's rename: a file moved onto an existing file takes its place, which is how a program
-/// swaps in a new version it wrote beside the old one.
-#[test]
-fn a_replacing_rename_swaps_a_file_in_place() {
-    let mut s = Store::new();
-    put(&mut s, "/anchor", b"1 old");
-    put(&mut s, "/anchor.tmp", b"2 new");
-    s.rename_replacing("/anchor.tmp", "/anchor").unwrap();
-    assert_eq!(s.stat("/anchor.tmp"), Err(StoreError::NotFound));
-    assert_eq!(get(&mut s, "/anchor"), b"2 new");
-    // Onto a name that is free it is a plain rename, and onto itself nothing.
-    s.rename_replacing("/anchor", "/moved").unwrap();
-    assert_eq!(get(&mut s, "/moved"), b"2 new");
-    s.rename_replacing("/moved", "/moved").unwrap();
-    assert_eq!(get(&mut s, "/moved"), b"2 new");
-}
-
-/// A replacing rename never takes a directory away, on either side, and a handle to another
-/// file is not disturbed by the entry the rename removed.
-#[test]
-fn a_replacing_rename_keeps_directories_and_other_handles() {
-    let mut s = Store::new();
-    s.mkdir("/d", 1).unwrap();
-    put(&mut s, "/d/x", b"1");
-    put(&mut s, "/f", b"f");
-    assert_eq!(s.rename_replacing("/f", "/d"), Err(StoreError::Exists));
-    assert_eq!(s.rename_replacing("/d", "/f"), Err(StoreError::Exists));
-    assert_eq!(get(&mut s, "/d/x"), b"1");
-    put(&mut s, "/a", b"aaa");
-    put(&mut s, "/b", b"bbb");
-    put(&mut s, "/z", b"zzz");
-    let fd = s.open("/z", PID, false, false, false, false, true).unwrap();
-    s.rename_replacing("/a", "/b").unwrap();
-    assert_eq!(s.read(fd, PID, 16).unwrap(), b"zzz", "the handle still names its own file");
-    assert_eq!(s.rename_replacing("/missing", "/b"), Err(StoreError::NotFound));
-}
-
 #[test]
 fn rename_rewrites_a_directory_subtree() {
     let mut s = Store::new();
