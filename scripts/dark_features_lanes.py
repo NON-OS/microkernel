@@ -28,6 +28,9 @@ FEATURE_LINE = re.compile(r'^\s*([A-Za-z0-9_-]+)\s*=\s*\[([^\]]*)\]', re.M | re.
 CFG_SITE = re.compile(r'feature\s*=\s*"([A-Za-z0-9_-]+)"')
 FLAG = re.compile(r'--features[ =]+([^\s\\]+)')
 BUILD_CALL = re.compile(r'\$\(call nonos_kernel_build,[^,]*,([^)]*)\)')
+# A make lane that hands another target its whole kernel feature list, as
+# nonos-mk-arm-proof-timer-fiq does: ARM_KERNEL_FEATURES=a,b nonos-mk-arm.
+MAKE_FEATURES = re.compile(r'\b[A-Z_]*KERNEL_FEATURES=([^\s\\]+)')
 VARIABLE = re.compile(r'\$\([^)]*\)|\$\{\{[^}]*\}\}|\$\{[^}]*\}')
 # A workflow matrix hands cargo its feature string through an expression, so
 # the values live in the list under `features:` rather than on the command
@@ -65,7 +68,8 @@ def lane_features(root):
                       if "-" in item and not item.lstrip().startswith("#")]
             nix = [item for block in NIX_SETS.findall(text) + NIX_KERNEL.findall(text)
                    for item in re.findall(r'"([^"]+)"', block)] + NIX_OPTIONAL.findall(text)
-            for m in FLAG.findall(text) + BUILD_CALL.findall(text) + matrix + nix:
+            for m in (FLAG.findall(text) + BUILD_CALL.findall(text)
+                      + MAKE_FEATURES.findall(text) + matrix + nix):
                 for name in VARIABLE.sub("", m).split(","):
                     if name.strip():
                         names.add(name.strip())
