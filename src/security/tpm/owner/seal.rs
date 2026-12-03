@@ -18,7 +18,8 @@
 //! boot; syscall/microkernel/tpm_owner.rs). In order, each refused with its
 //! own reason before anything changes:
 //!
-//! 3. ownerAuth and lockoutAuth are both clear;
+//! 3. ownerAuth and lockoutAuth are both clear, or only the lockout is,
+//!    after a seal stopped between the two (`finish_lockout`);
 //! 4. the protected floor pair exists and is the loader's, on the TPM's own
 //!    answer (state.rs);
 //! 5. the person agreed;
@@ -83,8 +84,11 @@ pub(in crate::security::tpm) fn seal_with(
     probe: impl Fn(OwnerAuth) -> Result<[u8; 32], KeyError>,
 ) -> Result<(), SealError> {
     let now = state().map_err(SealError::Tpm)?;
-    if now.owner_auth_set || now.lockout_auth_set {
+    if now.lockout_auth_set {
         return Err(SealError::AlreadySealed);
+    }
+    if now.owner_auth_set {
+        return finish_lockout(consent, now.pair_ours, &probe);
     }
     if !now.pair_ours {
         return Err(SealError::PairNotOurs);
@@ -110,6 +114,34 @@ pub(in crate::security::tpm) fn seal_with(
     seal_one(TPM_RH_OWNER).map_err(fail(done))?;
     seal_one(TPM_RH_LOCKOUT).map_err(fail(done | OWNER_SEALED))?;
     Ok(())
+}
+
+/*
+ * A seal that set the owner's authValue and stopped before the lockout's
+ * (the TPM or the RNG failing on the last step) left the lockout on the
+ * empty password: anything that can send TPM commands, another system booted
+ * from a stick among them, could then TPM2_Clear the owner hierarchy and the
+ * floor pair with it. Every later SEAL saw the owner set and stopped at
+ * condition 3, so nothing could finish the step. It is finished here, on the
+ * same conditions as a whole seal, and only where the owner was sealed by
+ * this sequence: a key derived through the owner policy this seal installs
+ * must come out, which an owner someone else set, by password alone, does
+ * not give.
+ */
+fn finish_lockout(
+    consent: bool,
+    pair_ours: bool,
+    probe: &impl Fn(OwnerAuth) -> Result<[u8; 32], KeyError>,
+) -> Result<(), SealError> {
+    if !pair_ours {
+        return Err(SealError::PairNotOurs);
+    }
+    if !consent {
+        return Err(SealError::NoConsent);
+    }
+    let mut by_policy = probe(OwnerAuth::Policy).map_err(|_| SealError::AlreadySealed)?;
+    secure_zero_slice(&mut by_policy);
+    seal_one(TPM_RH_LOCKOUT).map_err(|error| SealError::Failed { done: POLICY_SET | PROBE_AGREED | OWNER_SEALED, error })
 }
 
 /// The hierarchy's authValue set to fresh random bytes nobody keeps.
