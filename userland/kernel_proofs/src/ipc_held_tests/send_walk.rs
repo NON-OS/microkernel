@@ -172,7 +172,9 @@ fn the_kernel_takes_the_gates_in_this_order_by_these_rules() {
     ));
     assert!(inbox.contains("if writes_inbox(gates, held, caller_owns) {"));
     assert!(route_gate.contains("if routes(target, endpoint.caps_required, held) {"));
-    assert_eq!(route.matches("if !route_admits(caller_pid, target, &endpoint) {").count(), 2);
+    // kernel_route_ipc_corr alone: kernel_check_ipc_permission, which had no
+    // caller, was deleted with the other dead functions.
+    assert_eq!(route.matches("if !route_admits(caller_pid, target, &endpoint) {").count(), 1);
 }
 
 fn sources(dir: &Path, out: &mut Vec<PathBuf>) {
