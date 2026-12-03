@@ -14,11 +14,14 @@ OUT="${1:-$ROOT/target/nonos_musl}"
 # DB59 3020 450F; the sha256 is pinned here, and is the same nixpkgs pins.
 VER=1.2.6
 SHA=d585fd3b613c66151fc3249e8ed44f77020cb5e6c1e635a616d3f9f82460512a
+
+mkdir -p "$OUT"
+# Absolute from here on: configure runs inside $SRC, where a relative $OUT
+# (make passes target/nonos_musl) names nothing.
+OUT="$(cd "$OUT" && pwd)"
 TARBALL="${MUSL_TARBALL:-$OUT/musl-$VER.tar.gz}"
 SRC="$OUT/src"
 SYSROOT="$OUT/sysroot"
-
-mkdir -p "$OUT"
 if [ ! -f "$TARBALL" ]; then
 	curl -fsSL -o "$TARBALL.part" "https://musl.libc.org/releases/musl-$VER.tar.gz"
 	mv "$TARBALL.part" "$TARBALL"
