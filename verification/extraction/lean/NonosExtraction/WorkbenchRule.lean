@@ -14,6 +14,248 @@ set_option maxRecDepth 2048
 
 namespace nonos_x_workbench_rule
 
+/-- [nonos_x_workbench_rule::rule::answer::DIGITS]
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 35:0-35:25
+    Visibility: public -/
+@[global_simps, irreducible] def rule.answer.DIGITS : Std.U8 := 6#u8
+
+/-- [nonos_x_workbench_rule::rule::answer::MODULUS]
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 37:0-37:35
+    Visibility: public -/
+@[global_simps, irreducible] def rule.answer.MODULUS : Std.U32 := 1000000#u32
+
+/-- [nonos_x_workbench_rule::rule::answer::KIND_KEY_DOWN]
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 40:0-40:33
+    Visibility: public -/
+@[global_simps, irreducible] def rule.answer.KIND_KEY_DOWN : Std.U16 := 0#u16
+
+/-- [nonos_x_workbench_rule::rule::answer::KIND_KEY_UP]
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 41:0-41:31
+    Visibility: public -/
+@[global_simps, irreducible] def rule.answer.KIND_KEY_UP : Std.U16 := 1#u16
+
+/-- [nonos_x_workbench_rule::rule::answer::FIRST_WAIT_MS]
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 48:0-48:37
+    Visibility: public -/
+@[global_simps, irreducible]
+def rule.answer.FIRST_WAIT_MS : Std.U64 := 1000#u64
+
+/-- [nonos_x_workbench_rule::rule::answer::LONGEST_WAIT_MS]
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 49:0-49:41
+    Visibility: public -/
+@[global_simps, irreducible]
+def rule.answer.LONGEST_WAIT_MS : Std.U64 := 300000#u64
+
+/-- [nonos_x_workbench_rule::rule::answer::Route]
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 56:0-63:1
+    Visibility: public -/
+@[discriminant isize]
+inductive rule.answer.Route where
+| Pass : rule.answer.Route
+| Drop : rule.answer.Route
+| Answer : rule.answer.Route
+
+/-- [nonos_x_workbench_rule::rule::answer::Entry]
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 67:0-70:1
+    Visibility: public -/
+structure rule.answer.Entry where
+  value : Std.U32
+  len : Std.U8
+
+/-- [nonos_x_workbench_rule::rule::answer::Step]
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 76:0-83:1
+    Visibility: public -/
+@[discriminant isize]
+inductive rule.answer.Step where
+| Typing : rule.answer.Entry → rule.answer.Step
+| Submit : rule.answer.Entry → rule.answer.Step
+| Cancel : rule.answer.Step
+
+/-- [nonos_x_workbench_rule::rule::answer::code_of]:
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 88:0-90:1
+    Visibility: public -/
+def rule.answer.code_of (draw : Std.U32) : Result Std.U32 := do
+  draw % rule.answer.MODULUS
+
+/-- [nonos_x_workbench_rule::rule::answer::answer_bit]:
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 94:0-102:1
+    Visibility: public -/
+def rule.answer.answer_bit (code : Std.U32) : Result (Option Std.U32) := do
+  if 48#u32 <= code
+  then
+    if code <= 57#u32
+    then let i ← code - 48#u32
+         ok (some i)
+    else
+      match code with
+      | 8#uscalar => ok (some 10#u32)
+      | 13#uscalar => ok (some 11#u32)
+      | 27#uscalar => ok (some 12#u32)
+      | _ => ok none
+  else
+    match code with
+    | 8#uscalar => ok (some 10#u32)
+    | 13#uscalar => ok (some 11#u32)
+    | 27#uscalar => ok (some 12#u32)
+    | _ => ok none
+
+/-- [nonos_x_workbench_rule::rule::answer::take]:
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 110:0-140:1
+    Visibility: public -/
+def rule.answer.take
+  (kind : Std.U16) (code : Std.U32) (asking : Bool) (held : Std.U16) :
+  Result (Bool × Std.U16)
+  := do
+  if kind = rule.answer.KIND_KEY_DOWN
+  then
+    let o ← rule.answer.answer_bit code
+    match o with
+    | none => ok (asking, held)
+    | some b =>
+      let mark ← 1#u16 <<< b
+      if asking
+      then let i ← lift (held ||| mark)
+           ok (true, i)
+      else let i ← lift (held &&& mark)
+           ok (i != 0#u16, held)
+  else
+    if kind = rule.answer.KIND_KEY_UP
+    then
+      let o ← rule.answer.answer_bit code
+      match o with
+      | none => ok (false, held)
+      | some b =>
+        let mark ← 1#u16 <<< b
+        let i ← lift (held &&& mark)
+        if i != 0#u16
+        then
+          let i1 ← lift (~~~ mark)
+          let i2 ← lift (held &&& i1)
+          ok (true, i2)
+        else ok (false, held)
+    else ok (false, held)
+
+/-- [nonos_x_workbench_rule::rule::answer::edit]:
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 144:0-164:1
+    Visibility: public -/
+def rule.answer.edit
+  (e : rule.answer.Entry) (code : Std.U32) : Result rule.answer.Step := do
+  if 48#u32 <= code
+  then
+    if code <= 57#u32
+    then
+      if e.len < rule.answer.DIGITS
+      then
+        let i ← e.value * 10#u32
+        let i1 ← code - 48#u32
+        let i2 ← i + i1
+        let i3 ← e.len + 1#u8
+        ok (rule.answer.Step.Typing { value := i2, len := i3 })
+      else ok (rule.answer.Step.Typing e)
+    else
+      match code with
+      | 8#uscalar =>
+        if e.len > 0#u8
+        then
+          let i ← e.value / 10#u32
+          let i1 ← e.len - 1#u8
+          ok (rule.answer.Step.Typing { value := i, len := i1 })
+        else ok (rule.answer.Step.Typing e)
+      | 13#uscalar => ok (rule.answer.Step.Submit e)
+      | 27#uscalar => ok rule.answer.Step.Cancel
+      | _ => ok (rule.answer.Step.Typing e)
+  else
+    match code with
+    | 8#uscalar =>
+      if e.len > 0#u8
+      then
+        let i ← e.value / 10#u32
+        let i1 ← e.len - 1#u8
+        ok (rule.answer.Step.Typing { value := i, len := i1 })
+      else ok (rule.answer.Step.Typing e)
+    | 13#uscalar => ok (rule.answer.Step.Submit e)
+    | 27#uscalar => ok rule.answer.Step.Cancel
+    | _ => ok (rule.answer.Step.Typing e)
+
+/-- [nonos_x_workbench_rule::rule::answer::agrees]:
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 170:0-173:1
+    Visibility: public -/
+def rule.answer.agrees
+  (e : rule.answer.Entry) (code : Std.U32) : Result Bool := do
+  let diff ← lift (e.value ^^^ code)
+  if e.len = rule.answer.DIGITS
+  then ok (diff = 0#u32)
+  else ok false
+
+/-- [nonos_x_workbench_rule::rule::answer::wait_ms]:
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 177:0-190:1
+    Visibility: public -/
+def rule.answer.wait_ms (misses : Std.U32) : Result Std.U64 := do
+  if misses = 0#u32
+  then ok 0#u64
+  else
+    if misses > 9#u32
+    then ok rule.answer.LONGEST_WAIT_MS
+    else
+      let i ← misses - 1#u32
+      let w ← rule.answer.FIRST_WAIT_MS <<< i
+      if w > rule.answer.LONGEST_WAIT_MS
+      then ok rule.answer.LONGEST_WAIT_MS
+      else ok w
+
+/-- [nonos_x_workbench_rule::rule::answer::route]:
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 197:0-216:1
+    Visibility: public -/
+def rule.answer.route
+  (trusted : Bool) (kind : Std.U16) (code : Std.U32) (asking : Bool)
+  (held : Std.U16) :
+  Result (rule.answer.Route × Std.U16)
+  := do
+  if kind != rule.answer.KIND_KEY_DOWN
+  then
+    if kind != rule.answer.KIND_KEY_UP
+    then ok (rule.answer.Route.Pass, held)
+    else
+      if trusted
+      then
+        let (took, after) ← rule.answer.take kind code asking held
+        if took
+        then
+          if asking
+          then
+            if kind = rule.answer.KIND_KEY_DOWN
+            then ok (rule.answer.Route.Answer, after)
+            else ok (rule.answer.Route.Drop, after)
+          else ok (rule.answer.Route.Drop, after)
+        else ok (rule.answer.Route.Pass, after)
+      else
+        if asking
+        then ok (rule.answer.Route.Drop, held)
+        else ok (rule.answer.Route.Pass, held)
+  else
+    if trusted
+    then
+      let (took, after) ← rule.answer.take kind code asking held
+      if took
+      then
+        if asking
+        then
+          if kind = rule.answer.KIND_KEY_DOWN
+          then ok (rule.answer.Route.Answer, after)
+          else ok (rule.answer.Route.Drop, after)
+        else ok (rule.answer.Route.Drop, after)
+      else ok (rule.answer.Route.Pass, after)
+    else
+      if asking
+      then ok (rule.answer.Route.Drop, held)
+      else ok (rule.answer.Route.Pass, held)
+
+/-- [nonos_x_workbench_rule::rule::answer::lapsed]:
+    Source: 'src/../../../../../src/security/workbench/rule/answer.rs', lines 219:0-221:1
+    Visibility: public -/
+def rule.answer.lapsed (now : Std.U64) (ends : Std.U64) : Result Bool := do
+  ok (now >= ends)
+
 /-- [nonos_x_workbench_rule::rule::caps::CORE_EXEC]
     Source: 'src/../../../../../src/security/workbench/rule/caps.rs', lines 24:0-24:34
     Visibility: public -/
@@ -859,5 +1101,55 @@ def normal_host
   Result ((Option Std.Usize) × (Array Std.U8 253#usize))
   := do
   rule.host.normal_host raw1 out
+
+/-- [nonos_x_workbench_rule::answer_take]:
+    Source: 'src/lib.rs', lines 111:0-113:1
+    Visibility: public -/
+def answer_take
+  (kind : Std.U16) (code : Std.U32) (asking : Bool) (held : Std.U16) :
+  Result (Bool × Std.U16)
+  := do
+  rule.answer.take kind code asking held
+
+/-- [nonos_x_workbench_rule::answer_edit]:
+    Source: 'src/lib.rs', lines 115:0-117:1
+    Visibility: public -/
+def answer_edit
+  (e : rule.answer.Entry) (code : Std.U32) : Result rule.answer.Step := do
+  rule.answer.edit e code
+
+/-- [nonos_x_workbench_rule::answer_agrees]:
+    Source: 'src/lib.rs', lines 119:0-121:1
+    Visibility: public -/
+def answer_agrees (e : rule.answer.Entry) (code : Std.U32) : Result Bool := do
+  rule.answer.agrees e code
+
+/-- [nonos_x_workbench_rule::answer_wait_ms]:
+    Source: 'src/lib.rs', lines 123:0-125:1
+    Visibility: public -/
+def answer_wait_ms (misses : Std.U32) : Result Std.U64 := do
+  rule.answer.wait_ms misses
+
+/-- [nonos_x_workbench_rule::answer_code_of]:
+    Source: 'src/lib.rs', lines 127:0-129:1
+    Visibility: public -/
+def answer_code_of (draw : Std.U32) : Result Std.U32 := do
+  rule.answer.code_of draw
+
+/-- [nonos_x_workbench_rule::answer_route]:
+    Source: 'src/lib.rs', lines 133:0-135:1
+    Visibility: public -/
+def answer_route
+  (trusted : Bool) (kind : Std.U16) (code : Std.U32) (asking : Bool)
+  (held : Std.U16) :
+  Result (rule.answer.Route × Std.U16)
+  := do
+  rule.answer.route trusted kind code asking held
+
+/-- [nonos_x_workbench_rule::answer_lapsed]:
+    Source: 'src/lib.rs', lines 137:0-139:1
+    Visibility: public -/
+def answer_lapsed (now : Std.U64) (ends : Std.U64) : Result Bool := do
+  rule.answer.lapsed now ends
 
 end nonos_x_workbench_rule

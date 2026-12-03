@@ -20,6 +20,10 @@
  */
 
 #[cfg(test)]
+mod answer_tests;
+#[cfg(test)]
+mod consent_pin_tests;
+#[cfg(test)]
 mod cred_tests;
 #[cfg(test)]
 mod reach_tests;

@@ -4204,7 +4204,14 @@
         "nonos_x_workbench_rule::may_reach",
         "nonos_x_workbench_rule::record_grant_cred",
         "nonos_x_workbench_rule::record_cred_granted",
-        "nonos_x_workbench_rule::normal_host"
+        "nonos_x_workbench_rule::normal_host",
+        "nonos_x_workbench_rule::answer_take",
+        "nonos_x_workbench_rule::answer_edit",
+        "nonos_x_workbench_rule::answer_agrees",
+        "nonos_x_workbench_rule::answer_wait_ms",
+        "nonos_x_workbench_rule::answer_code_of",
+        "nonos_x_workbench_rule::answer_route",
+        "nonos_x_workbench_rule::answer_lapsed"
       ]
     }
   ]

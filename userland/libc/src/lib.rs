@@ -31,6 +31,7 @@ mod proc_spawn;
 pub mod capsule_verify;
 mod consent;
 mod tpm_owner;
+mod workbench_consent;
 mod workbench_of;
 pub mod crypto;
 pub mod data;
@@ -86,6 +87,10 @@ pub use caps::{mk_cap_check, mk_cap_grant, mk_cap_revoke};
 pub use capsule_load::{mk_capsule_load, CapsuleLoadRequest};
 pub use capsule_verify::{mk_capsule_verify, CapsuleVerifyRequest, CapsuleVerifySummary};
 pub use proc_spawn::{mk_proc_spawn, ProcSpawnRequest};
+pub use workbench_consent::{
+    mk_ask_workbench_allow, mk_ask_workbench_create, mk_ask_workbench_cred, mk_ask_workbench_grant,
+    mk_workbench_consent_apply, mk_workbench_consent_withdraw, ConsentAnswer, ConsentTicket,
+};
 pub use tpm_owner::{
     mk_tpm_owner_seal, mk_tpm_owner_state, TPM_FLOOR_PAIR_OURS, TPM_LOCKOUT_AUTH_SET, TPM_OWNER_AUTH_SET,
     TPM_OWNER_CONSENT,

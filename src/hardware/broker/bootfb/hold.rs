@@ -26,7 +26,7 @@ use spin::MutexGuard;
 
 use super::register::is_boot_framebuffer;
 use crate::hardware::broker::claim::Claim;
-use crate::kernel_core::init::framebuffer::{set_held, taken, wait_quiet};
+use crate::kernel_core::init::framebuffer::{leave_no_code, set_held, taken, wait_quiet};
 use crate::sys::serial;
 
 /// A claim made ready in the claims' hold `claims`. The boot framebuffer's
@@ -38,6 +38,7 @@ pub(in crate::hardware::broker) fn admitted(claims: MutexGuard<'static, Vec<Clai
         set_held(true);
         drop(claims);
         wait_quiet();
+        leave_no_code();
         say(true);
     }
 }

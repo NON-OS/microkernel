@@ -25,6 +25,15 @@ exactly whether a port is listed. The forge credential grants are proved the
 same way: a grant lists its host and is taken only while the workbench
 stands, revoke takes every grant, and a host name is accepted only as
 lowercase letters, digits, '-' and '.'.
+
+The answer to a consent code (rule/answer.rs): with nothing asked and nothing
+held the kernel takes no key event, while a code is shown it takes every key
+press, a release never marks a key held, a poster other than a trusted
+keyboard driver never types the answer or moves the held mask and has its key
+events dropped while a code is shown, only a key press while a code is shown
+is an answer, typing never fails and keeps the answer to six digits, an
+answer agrees exactly when it is all six digits of the code, and the wait
+after a miss is bounded.
 -/
 
 import NonosExtraction.WorkbenchRule
@@ -645,6 +654,167 @@ theorem normal_host_spec (raw : Slice Std.U8) (out : Array Std.U8 253#usize) :
        obtain ⟨h1, h2⟩ := hres n e
        exact ⟨h1, by omega, by omega, h2⟩)
 
+/-! ### The answer to a consent code (rule/answer.rs) -/
+
+theorem the_answer_take_wrapper_is_its_function (k : Std.U16) (c : Std.U32) (a : Bool) (h : Std.U16) :
+    answer_take k c a h = rule.answer.take k c a h := rfl
+theorem the_answer_route_wrapper_is_its_function (t : Bool) (k : Std.U16) (c : Std.U32) (a : Bool)
+    (h : Std.U16) : answer_route t k c a h = rule.answer.route t k c a h := rfl
+theorem the_answer_edit_wrapper_is_its_function (e : rule.answer.Entry) (c : Std.U32) :
+    answer_edit e c = rule.answer.edit e c := rfl
+theorem the_answer_agrees_wrapper_is_its_function (e : rule.answer.Entry) (c : Std.U32) :
+    answer_agrees e c = rule.answer.agrees e c := rfl
+theorem the_answer_wait_ms_wrapper_is_its_function (m : Std.U32) :
+    answer_wait_ms m = rule.answer.wait_ms m := rfl
+theorem the_answer_code_of_wrapper_is_its_function (d : Std.U32) :
+    answer_code_of d = rule.answer.code_of d := rfl
+theorem the_answer_lapsed_wrapper_is_its_function (n e : Std.U64) :
+    answer_lapsed n e = rule.answer.lapsed n e := rfl
+
+/-- A well-formed answer: at most six digits, and no larger than they say. -/
+def entryOk (e : rule.answer.Entry) : Prop := e.len.val ≤ 6 ∧ e.value.val < 10 ^ e.len.val
+
+/-- From a well-formed answer, a key press never fails and leaves a
+    well-formed answer; Enter gives the answer as it stands. -/
+theorem edit_spec (e : rule.answer.Entry) (c : Std.U32) (h : entryOk e) :
+    rule.answer.edit e c ⦃ s => match s with
+      | .Typing e' => entryOk e'
+      | .Submit e' => e' = e
+      | .Cancel => True ⦄ := by
+  obtain ⟨hl, hv⟩ := h
+  have hv6 : e.value.val < 1000000 := by
+    have : 10 ^ e.len.val ≤ 10 ^ 6 := Nat.pow_le_pow_right (by norm_num) hl
+    omega
+  unfold rule.answer.edit rule.answer.DIGITS
+  repeat' split
+  all_goals (try step*)
+  all_goals (try simp only [entryOk] at *)
+  all_goals first
+    | exact ⟨hl, hv⟩
+    | (have hc : c.val ≤ 57 := by scalar_tac
+       have hp : 10 ^ (e.len.val + 1) = 10 ^ e.len.val * 10 := pow_succ _ _
+       rw [i3_post, hp]
+       refine ⟨by scalar_tac, ?_⟩
+       rw [i2_post, i_post, i1_post1]
+       omega)
+    | (have hp : 10 ^ e.len.val = 10 ^ (e.len.val - 1) * 10 := by
+         rw [← pow_succ]; congr 1; omega
+       rw [i1_post1]
+       refine ⟨by omega, ?_⟩
+       rw [i_post, Nat.div_lt_iff_lt_mul (by norm_num)]
+       omega)
+
+/-- Every code is six digits or fewer. -/
+theorem code_of_spec (d : Std.U32) : rule.answer.code_of d ⦃ c => c.val < 1000000 ⦄ := by
+  unfold rule.answer.code_of rule.answer.MODULUS
+  step*
+
+/-- An answer agrees exactly when it is all six digits of the code shown. -/
+theorem agrees_iff (e : rule.answer.Entry) (c : Std.U32) :
+    rule.answer.agrees e c = ok (decide (e.len.val = 6 ∧ e.value = c)) := by
+  unfold rule.answer.agrees rule.answer.DIGITS
+  simp only [lift, bind_tc_ok]
+  by_cases hl : e.len = 6#u8
+  · have hv : e.len.val = 6 := by simp [hl]
+    simp [hl]
+  · have hv : e.len.val ≠ 6 := fun h => hl (UScalar.eq_of_val_eq (by simpa using h))
+    simp [hl, hv]
+
+/-- The wait after a miss is never more than five minutes, and there is
+    one exactly when there was a miss. -/
+theorem wait_ms_spec (m : Std.U32) :
+    rule.answer.wait_ms m ⦃ w => w.val ≤ 300000 ∧ (w.val = 0 ↔ m.val = 0) ⦄ := by
+  unfold rule.answer.wait_ms rule.answer.LONGEST_WAIT_MS rule.answer.FIRST_WAIT_MS
+  split
+  · simp_all
+  · split
+    · simp_all
+    · step*
+      have hi : i.val ≤ 8 := by scalar_tac
+      have hp : 2 ^ i.val ≤ 2 ^ 8 := Nat.pow_le_pow_right (by norm_num) hi
+      have hp1 : 1 ≤ 2 ^ i.val := Nat.one_le_two_pow
+      have hw : w.val = 1000 * 2 ^ i.val := by
+        rw [w_post1, Nat.shiftLeft_eq, Nat.mod_eq_of_lt]
+        rw [U64.size_def]
+        simp only [U64.numBits, UScalarTy.numBits]
+        omega
+      refine ⟨by scalar_tac, ?_⟩
+      constructor
+      · intro h0; omega
+      · intro h0; omega
+
+theorem take_ignores_all_but_keys (k : Std.U16) (c : Std.U32) (a : Bool) (h : Std.U16)
+    (hk : k ≠ 0#u16) (hk1 : k ≠ 1#u16) : rule.answer.take k c a h = ok (false, h) := by
+  unfold rule.answer.take rule.answer.KIND_KEY_DOWN rule.answer.KIND_KEY_UP
+  simp [hk, hk1]
+
+private theorem u16_and_le (h m : Std.U16) : (h &&& m).val ≤ h.val := by
+  simp only [UScalar.val_and]; exact Nat.and_le_left
+
+/-- With no code shown and no answer key held, the kernel takes no key
+    event at all: everything goes on to the input router. -/
+theorem take_nothing_when_idle (k : Std.U16) (c : Std.U32) :
+    rule.answer.take k c false 0#u16 ⦃ r => r = (false, 0#u16) ⦄ := by
+  unfold rule.answer.take rule.answer.KIND_KEY_DOWN rule.answer.KIND_KEY_UP
+  unfold rule.answer.answer_bit
+  repeat' split
+  all_goals (try step*)
+  all_goals (try simp_all)
+  all_goals exact UScalar.eq_of_val_eq (by simpa using i_post1)
+
+/-- While a code is shown, every key press is the kernel's. -/
+theorem take_every_press_while_asking (c : Std.U32) (h : Std.U16) :
+    rule.answer.take 0#u16 c true h ⦃ r => r.1 = true ⦄ := by
+  unfold rule.answer.take rule.answer.KIND_KEY_DOWN
+  unfold rule.answer.answer_bit
+  repeat' split
+  all_goals (try step*)
+
+/-- A release never marks a key held: the mask after it is no larger. -/
+theorem take_release_keeps_fewer (c : Std.U32) (a : Bool) (h : Std.U16) :
+    rule.answer.take 1#u16 c a h ⦃ r => r.2.val ≤ h.val ⦄ := by
+  unfold rule.answer.take rule.answer.KIND_KEY_DOWN rule.answer.KIND_KEY_UP
+  unfold rule.answer.answer_bit
+  repeat' split
+  all_goals (try step*)
+  all_goals (try (rw [i2_post1, i1_post]; exact u16_and_le _ _))
+
+/-- `take` never fails. -/
+@[local step]
+private theorem take_total (k : Std.U16) (c : Std.U32) (a : Bool) (h : Std.U16) :
+    rule.answer.take k c a h ⦃ _ => True ⦄ := by
+  unfold rule.answer.take rule.answer.answer_bit
+  repeat' split
+  all_goals (try step*)
+
+/-- An untrusted poster never types the answer and never moves the held
+    mask; while a code is shown its key events are dropped. -/
+theorem route_untrusted (k : Std.U16) (c : Std.U32) (a : Bool) (h : Std.U16) :
+    rule.answer.route false k c a h ⦃ r => r.2 = h ∧ r.1 ≠ .Answer ∧
+      ((k = 0#u16 ∨ k = 1#u16) → a = true → r.1 = .Drop) ⦄ := by
+  unfold rule.answer.route rule.answer.KIND_KEY_DOWN rule.answer.KIND_KEY_UP
+  repeat' split
+  all_goals simp_all
+
+/-- Only a key press can be an answer, and only while a code is shown. -/
+theorem route_answer_only_asked_press (t : Bool) (k : Std.U16) (c : Std.U32) (a : Bool) (h : Std.U16) :
+    rule.answer.route t k c a h ⦃ r => r.1 = .Answer → t = true ∧ a = true ∧ k = 0#u16 ⦄ := by
+  unfold rule.answer.route rule.answer.KIND_KEY_DOWN rule.answer.KIND_KEY_UP
+  repeat' split
+  all_goals (try step*)
+
+/-- Anything that is not a key passes untouched. -/
+theorem route_passes_non_keys (t : Bool) (k : Std.U16) (c : Std.U32) (a : Bool) (h : Std.U16)
+    (h0 : k ≠ 0#u16) (h1 : k ≠ 1#u16) :
+    rule.answer.route t k c a h = ok (.Pass, h) := by
+  unfold rule.answer.route rule.answer.KIND_KEY_DOWN rule.answer.KIND_KEY_UP
+  simp [h0, h1]
+
+/-- Something lapses exactly once its time is reached. -/
+theorem lapsed_iff (n u : Std.U64) : rule.answer.lapsed n u = ok (decide (u.val ≤ n.val)) := by
+  unfold rule.answer.lapsed
+  simp
+
 /-! ### Axiom profile -/
 
 #print axioms spawn_label_is_the_model
@@ -669,5 +839,16 @@ theorem normal_host_spec (raw : Slice Std.U8) (out : Array Std.U8 253#usize) :
 #print axioms grant_cred_lists
 #print axioms revoked_grants_no_cred
 #print axioms normal_host_spec
+#print axioms code_of_spec
+#print axioms agrees_iff
+#print axioms edit_spec
+#print axioms wait_ms_spec
+#print axioms take_nothing_when_idle
+#print axioms take_every_press_while_asking
+#print axioms take_release_keeps_fewer
+#print axioms route_untrusted
+#print axioms route_answer_only_asked_press
+#print axioms route_passes_non_keys
+#print axioms lapsed_iff
 
 end NonosExtraction.WorkbenchRule

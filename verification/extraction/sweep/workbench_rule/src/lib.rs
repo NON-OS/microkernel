@@ -105,3 +105,35 @@ pub fn record_cred_granted(r: &Record, host: &[u8; 32]) -> bool {
 pub fn normal_host(raw: &[u8], out: &mut [u8; rule::host::MAX_HOST]) -> Option<usize> {
     rule::host::normal_host(raw, out)
 }
+
+pub use rule::answer::{Entry, Step};
+
+pub fn answer_take(kind: u16, code: u32, asking: bool, held: u16) -> (bool, u16) {
+    rule::answer::take(kind, code, asking, held)
+}
+
+pub fn answer_edit(e: Entry, code: u32) -> Step {
+    rule::answer::edit(e, code)
+}
+
+pub fn answer_agrees(e: Entry, code: u32) -> bool {
+    rule::answer::agrees(e, code)
+}
+
+pub fn answer_wait_ms(misses: u32) -> u64 {
+    rule::answer::wait_ms(misses)
+}
+
+pub fn answer_code_of(draw: u32) -> u32 {
+    rule::answer::code_of(draw)
+}
+
+pub use rule::answer::Route;
+
+pub fn answer_route(trusted: bool, kind: u16, code: u32, asking: bool, held: u16) -> (Route, u16) {
+    rule::answer::route(trusted, kind, code, asking, held)
+}
+
+pub fn answer_lapsed(now: u64, ends: u64) -> bool {
+    rule::answer::lapsed(now, ends)
+}

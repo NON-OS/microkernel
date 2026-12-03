@@ -54,10 +54,12 @@
 # Each workbench's identity and its forge-credential hosts (grant_cred,
 # cred_granted, normal_host) came with their refinement (1050 to 1053, 479 to
 # 482 substantive).
-FLOOR = 1053
+# The consent strip's answer rules (rule::answer) came with their refinement
+# (1053 to 1060, 482 to 489 substantive).
+FLOOR = 1060
 GAP_CEILING = 0
 # Functions carrying a property beyond "this wrapper is its method". That
 # wrapper theorem is real, and it is what ties a manifest entry to the method a
 # theorem talks about, but on its own it says nothing about behaviour. Counting
 # the two together would be the inflation this file exists to stop.
-SUBSTANTIVE_FLOOR = 482
+SUBSTANTIVE_FLOOR = 489
