@@ -89,6 +89,10 @@ def ofIdx : Nat → Option Cap
   | 41 => some .AcpiOwner
   | 42 => some .PolicyPush
   | 43 => some .PowerControl
+  | 44 => some .ProcessSpawn
+  | 45 => some .Workbench
+  | 46 => some .RawNetInject
+  | 47 => some .RawNetCapture
   | _ => none
 
 theorem ofIdx_idx (c : Cap) : ofIdx (idx c) = some c := by

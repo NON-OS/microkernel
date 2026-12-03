@@ -63,6 +63,10 @@ inductive capabilities.types.defs.Capability where
 | AcpiOwner : capabilities.types.defs.Capability
 | PolicyPush : capabilities.types.defs.Capability
 | PowerControl : capabilities.types.defs.Capability
+| ProcessSpawn : capabilities.types.defs.Capability
+| Workbench : capabilities.types.defs.Capability
+| RawNetInject : capabilities.types.defs.Capability
+| RawNetCapture : capabilities.types.defs.Capability
 
 /-- [nonos_caps::capabilities::types::defs::{nonos_caps::capabilities::types::defs::Capability}::bit]:
     Source: 'src/capabilities/../../../../../src/capabilities/types/table.rs', lines 28:12-32:13 -/
@@ -114,6 +118,10 @@ def capabilities.types.defs.Capability.bit
   | capabilities.types.defs.Capability.AcpiOwner => 1#u64 <<< 41#i32
   | capabilities.types.defs.Capability.PolicyPush => 1#u64 <<< 42#i32
   | capabilities.types.defs.Capability.PowerControl => 1#u64 <<< 43#i32
+  | capabilities.types.defs.Capability.ProcessSpawn => 1#u64 <<< 44#i32
+  | capabilities.types.defs.Capability.Workbench => 1#u64 <<< 45#i32
+  | capabilities.types.defs.Capability.RawNetInject => 1#u64 <<< 46#i32
+  | capabilities.types.defs.Capability.RawNetCapture => 1#u64 <<< 47#i32
 
 /-- [nonos_caps::capabilities::bits::fold_caps]: loop body 0:
     Source: 'src/capabilities/../../../../../src/capabilities/bits.rs', lines 35:4-38:5 -/

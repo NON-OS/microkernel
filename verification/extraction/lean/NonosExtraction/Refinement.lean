@@ -76,6 +76,10 @@ def idx : capabilities.types.defs.Capability → Nat
   | .AcpiOwner => 41
   | .PolicyPush => 42
   | .PowerControl => 43
+  | .ProcessSpawn => 44
+  | .Workbench => 45
+  | .RawNetInject => 46
+  | .RawNetCapture => 47
 
 theorem idx_lt_64 (cap : capabilities.types.defs.Capability) : idx cap < 64 := by
   cases cap <;> decide
