@@ -106,8 +106,8 @@
  {
   "name": "refusal-all-misses-one",
   "file": "src/memory/iommu/no_iommu_refusal.rs",
-  "old": "[Needs::AirGapped, Needs::Hardened, Needs::AgentProof];",
-  "new": "[Needs::AirGapped, Needs::Hardened, Needs::Hardened];",
+  "old": "[Needs::AirGapped, Needs::Hardened, Needs::AgentProof, Needs::Consent];",
+  "new": "[Needs::AirGapped, Needs::Hardened, Needs::AgentProof, Needs::AgentProof];",
   "test": "confine_posture::",
   "crate": "userland/kernel_proofs"
  },
@@ -116,6 +116,46 @@
   "file": "src/sys/boot_log/notice_screen.rs",
   "old": "    fill_rect(fb, 0, band, fb.width, fb.height - band, BLANK);\n",
   "new": "",
+  "test": "confine_posture::",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "posture-without-consent",
+  "file": "src/memory/iommu/no_iommu_rule.rs",
+  "old": "    built && !unit_in_service && !refusing_boot && consent\n",
+  "new": "    built && !unit_in_service && !refusing_boot\n",
+  "test": "confine_posture::",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "unconsented-goes-on",
+  "file": "src/memory/iommu/no_iommu_rule.rs",
+  "old": "    built && !unit_in_service && !refusing_boot && !consent\n",
+  "new": "    false\n",
+  "test": "confine_posture::",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "consent-from-anywhere",
+  "file": "src/memory/iommu/no_iommu.rs",
+  "old": "    let consent = get_handoff().is_some_and(|h| h.has_flag(flags::DMA_CONSENT));\n",
+  "new": "    let consent = true;\n",
+  "test": "confine_posture::",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "consent-unheld",
+  "file": "src/memory/iommu/no_iommu.rs",
+  "old": "stops(false, AGENTPROOF, hardened, air_gapped).or(unconsented)",
+  "new": "stops(false, AGENTPROOF, hardened, air_gapped)",
+  "test": "confine_posture::",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "consent-at-runtime",
+  "file": "nonos-bootloader/src/boot_entry/vars.rs",
+  "old": "    let attributes = VariableAttributes::NON_VOLATILE | VariableAttributes::BOOTSERVICE_ACCESS;\n    rt.set_variable(DMA_CONSENT,",
+  "new": "    let attributes = VariableAttributes::NON_VOLATILE | VariableAttributes::BOOTSERVICE_ACCESS | VariableAttributes::RUNTIME_ACCESS;\n    rt.set_variable(DMA_CONSENT,",
   "test": "confine_posture::",
   "crate": "userland/kernel_proofs"
  }

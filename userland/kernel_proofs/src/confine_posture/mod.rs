@@ -36,6 +36,8 @@ use crate::proofs_2::acs_group::port_only;
 
 mod tests;
 #[cfg(test)]
+mod consent_glue_tests;
+#[cfg(test)]
 mod decide_tests;
 #[cfg(test)]
 mod interrupt_tests;
