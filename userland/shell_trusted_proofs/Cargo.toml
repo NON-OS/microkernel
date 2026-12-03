@@ -14,3 +14,6 @@ edition = "2021"
 path = "src/lib.rs"
 
 [dependencies]
+# The notice levels name the toolkit's tones, which the shell's toasts are
+# drawn in; built for the host without the capsule runtime.
+nonos_toolkit = { path = "../toolkit", default-features = false }
