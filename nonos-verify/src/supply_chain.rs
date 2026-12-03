@@ -51,6 +51,9 @@ pub fn run(root: &str) -> std::io::Result<Status> {
             if i > 0 {
                 args.push("--no-fetch");
             }
+            for (_, id, _) in UNREACHED.iter().filter(|(l, _, _)| *l == lock.as_str()) {
+                args.extend(["--ignore", *id]);
+            }
             let (ok, s) = capture("cargo", &args);
             let file = if lock == "Cargo.lock" {
                 out.join("advisory-report.json")
@@ -148,6 +151,27 @@ pub fn run(root: &str) -> std::io::Result<Status> {
 // and the UEFI loader each have one.
 const FALLBACK_LOCKS: &[&str] = &["Cargo.lock", "nonos-bootloader/Cargo.lock"];
 
+/// Advisories a lock lists for a crate no shipped build compiles, which no
+/// release the lock's owner accepts has fixed: (lock, advisory, why). Each is
+/// passed over for that lock alone, so the same advisory anywhere else still
+/// fails the scan. A row goes when its condition does.
+const UNREACHED: &[(&str, &str, &str)] = &[
+    // grex 1.4.6, its latest release, asks for pyo3 ^0.27; the fix is 0.29.
+    // pyo3 is behind grex's `python` feature, which neither build turns on.
+    ("userland/upstream-src/grex/Cargo.lock", "RUSTSEC-2026-0176", "pyo3: grex's off `python` feature"),
+    ("userland/upstream-src/grex/Cargo.lock", "RUSTSEC-2026-0177", "pyo3: grex's off `python` feature"),
+    // Every tokei release through 15.0.0 asks for git2 ^0.19; the fix is
+    // 0.20.4. git2 is a dev-dependency of tokei's own tests.
+    ("userland/upstream-src/tokei/Cargo.lock", "RUSTSEC-2026-0008", "git2: tokei's test-only dev-dependency"),
+    ("userland/upstream-src/tokei/Cargo.lock", "RUSTSEC-2026-0183", "git2: tokei's test-only dev-dependency"),
+    ("userland/upstream-src/tokei/Cargo.lock", "RUSTSEC-2026-0184", "git2: tokei's test-only dev-dependency"),
+    // The pinned toolchain's library/Cargo.lock, byte for byte (tools/nix/
+    // checks.nix holds it so). rand is a dev-dependency of std's own test
+    // crates (alloctests, coretests), never linked into std; it goes when the
+    // toolchain pin moves.
+    ("tools/nix/rust-src.Cargo.lock", "RUSTSEC-2026-0097", "rand: std's test crates only"),
+];
+
 fn read_lock_list(path: &str) -> std::io::Result<Vec<String>> {
     let text = std::fs::read_to_string(path)?;
     let mut locks: Vec<String> = Vec::new();
@@ -169,5 +193,21 @@ fn st(ok: bool) -> Status {
         Status::Pass
     } else {
         Status::Fail
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::UNREACHED;
+    use std::path::Path;
+
+    #[test]
+    fn every_passed_over_advisory_names_a_lock_in_the_tree_and_a_reason() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        for (lock, id, why) in UNREACHED {
+            assert!(root.join(lock).is_file(), "{lock}: not in the tree");
+            assert!(id.starts_with("RUSTSEC-"), "{lock}: {id} is not an advisory");
+            assert!(!why.trim().is_empty(), "{lock} {id}: no reason given");
+        }
     }
 }
