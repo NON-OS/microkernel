@@ -1,0 +1,52 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A capsule's source, read for the syscalls it makes.
+
+use std::path::Path;
+
+use super::userland;
+
+/// Each `mk_name(` the capsule's source calls, in src/ and every directory
+/// under it, so a module split into its own directory is still read.
+pub(super) fn calls(capsule: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    scan(&userland().join(capsule).join("src"), &mut out);
+    out
+}
+
+fn scan(dir: &Path, out: &mut Vec<String>) {
+    for entry in std::fs::read_dir(dir).expect("src/") {
+        let path = entry.expect("entry").path();
+        if path.is_dir() {
+            scan(&path, out);
+            continue;
+        }
+        let text = std::fs::read_to_string(path).expect("source");
+        for (i, _) in text.match_indices("mk_") {
+            let word: String =
+                text[i..].chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+            let before = text[..i].chars().next_back();
+            let called = text[i + word.len()..].starts_with('(');
+            if called
+                && !before.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_')
+                && !out.contains(&word)
+            {
+                out.push(word);
+            }
+        }
+    }
+}

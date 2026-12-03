@@ -1,0 +1,19 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host proofs for net.raw: its wire, its lab settings, its sockets and
+# their leases, its capture ring and the ARP it speaks on the lab card,
+# each from the capsule's own files, mounted by path.
+[package]
+name = "net_raw_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_raw_packet = { path = "../nonos_raw_packet" }
+nonos_raw_wire = { path = "../nonos_raw_wire" }

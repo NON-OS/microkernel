@@ -177,6 +177,14 @@
       "target": "raw_frame"
     },
     {
+      "crate": "userland/net_raw_proofs",
+      "target": "net_raw_wire"
+    },
+    {
+      "crate": "userland/net_raw_proofs",
+      "target": "net_raw_hear"
+    },
+    {
       "crate": "userland/capsule_browser_html_proofs",
       "target": "html"
     },
