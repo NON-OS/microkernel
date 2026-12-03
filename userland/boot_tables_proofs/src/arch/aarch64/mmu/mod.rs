@@ -1,6 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! `crate::arch::aarch64::mmu` rebuilt from the kernel's files, unmodified;
-//! the TLB flush and the image's linker symbols are host stand-ins.
+//! the TLB flush and the image's linker symbols are host stand-ins. The
+//! per-thread stacks (`thread_stacks`) and the runtime's uncached and
+//! translation paths are not mounted: the boot tables do not reach them.
 
 // A `#[path]` file not named mod.rs lends no directory: children restated.
 pub mod alias;
@@ -37,6 +39,8 @@ mod image_bounds;
 mod image_map;
 #[path = "../../../../../../src/arch/aarch64/mmu/kernel_va.rs"]
 pub mod kernel_va;
+#[path = "../../../../../../src/arch/aarch64/mmu/l1_span.rs"]
+mod l1_span;
 #[path = "../../../../../../src/arch/aarch64/mmu/l2_pool.rs"]
 mod l2_pool;
 #[path = "../../../../../../src/arch/aarch64/mmu/l3_tables.rs"]
@@ -48,8 +52,11 @@ mod map;
 mod one_to_one;
 pub mod probe;
 pub mod probe_high;
+pub mod probe_window;
 #[path = "../../../../../../src/arch/aarch64/mmu/ram_map.rs"]
 mod ram_map;
+#[path = "../../../../../../src/arch/aarch64/mmu/stack_window.rs"]
+mod stack_window;
 #[path = "../../../../../../src/arch/aarch64/mmu/state.rs"]
 mod state;
 #[path = "../../../../../../src/arch/aarch64/mmu/table"]
@@ -71,6 +78,7 @@ mod unmap;
 
 pub use attributes::{MemoryType, PageAttributes};
 pub use kernel_va::image_pa;
+pub use stack_window::{CPU_SLOTS, STACK_SIZE};
 
 mod tlb {
     /// The host has no TLB; the tables are read back directly.

@@ -3,7 +3,8 @@
 //! code and walked back with the kernel's own walker.
 
 pub mod arch;
+pub mod memory;
 pub mod sys;
 
-pub use arch::aarch64::boot::info::{BootInfo, MemoryRegion, MemoryType, Window};
+pub use arch::aarch64::boot::info::{Aic, BootInfo, MemoryRegion, MemoryType, Window};
 pub use arch::aarch64::mmu::{leaves, probe};

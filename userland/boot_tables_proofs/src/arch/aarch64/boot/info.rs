@@ -14,6 +14,14 @@ pub struct Window {
     pub size: u64,
 }
 
+/// An Apple AIC's register block and event window, the parts of the
+/// kernel's `AicInfo` the table builder maps.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Aic {
+    pub core: (u64, u64),
+    pub event: Option<(u64, u64)>,
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct BootInfo {
     pub ram_base: u64,
@@ -23,6 +31,7 @@ pub struct BootInfo {
     pub gic_dist_base: u64,
     pub gic_cpu_base: u64,
     pub gic_redist_base: u64,
+    pub aic: Option<Aic>,
     pub msi: Option<(Window, ())>,
     pub pci_io_cpu_base: u64,
     pub pci_io_size: u64,
