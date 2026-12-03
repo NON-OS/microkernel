@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "nonos_m_fs_procfs_loadavg_math"
+name = "nonos_m_process_scheduler_loadavg_math"
 version = "0.1.0"

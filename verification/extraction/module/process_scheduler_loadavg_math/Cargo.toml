@@ -1,7 +1,7 @@
 # NONOS Operating System
-# Extraction root for src/fs/cryptofs/types.rs.
+# Extraction root for src/process/scheduler/loadavg/math.rs.
 [package]
-name = "nonos_m_fs_cryptofs_types"
+name = "nonos_m_process_scheduler_loadavg_math"
 version = "0.1.0"
 edition = "2021"
 
