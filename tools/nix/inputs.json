@@ -1538,6 +1538,8 @@
   "include": [
    ".cargo",
    "src/arch/aarch64/boot/info/memory.rs",
+   "src/arch/aarch64/boot/stack/state.rs",
+   "src/arch/aarch64/boot/stack/types.rs",
    "src/arch/aarch64/mmu/attributes",
    "src/arch/aarch64/mmu/boot_devices.rs",
    "src/arch/aarch64/mmu/direct_map.rs",
@@ -1545,15 +1547,18 @@
    "src/arch/aarch64/mmu/granule",
    "src/arch/aarch64/mmu/image_map.rs",
    "src/arch/aarch64/mmu/kernel_va.rs",
+   "src/arch/aarch64/mmu/l1_span.rs",
    "src/arch/aarch64/mmu/l2_pool.rs",
    "src/arch/aarch64/mmu/l3_tables.rs",
    "src/arch/aarch64/mmu/map.rs",
    "src/arch/aarch64/mmu/one_to_one.rs",
    "src/arch/aarch64/mmu/ram_map.rs",
+   "src/arch/aarch64/mmu/stack_window.rs",
    "src/arch/aarch64/mmu/state.rs",
    "src/arch/aarch64/mmu/table",
    "src/arch/aarch64/mmu/tables_build.rs",
    "src/arch/aarch64/mmu/unmap.rs",
+   "src/memory/layout/constants/regions.rs",
    "userland/boot_tables_proofs"
   ],
   "md": [],
@@ -10803,9 +10808,13 @@
   "signed": []
  },
  "userland/shell_trusted_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/toolkit/image_tests"
+  ],
   "include": [
    ".cargo",
+   "src/hardware/broker/acpi/dgon_wire.rs",
+   "userland/assets/icons",
    "userland/capsule_desktop_shell/src/power_off_client/frame.rs",
    "userland/capsule_desktop_shell/src/protocol/ops.rs",
    "userland/capsule_desktop_shell/src/render/toasts/claim.rs",
@@ -10828,7 +10837,9 @@
    "userland/compositor/src/display/arrange_wire.rs",
    "userland/compositor/src/display/input_list.rs",
    "userland/compositor/src/protocol/ops.rs",
-   "userland/shell_trusted_proofs"
+   "userland/libc",
+   "userland/shell_trusted_proofs",
+   "userland/toolkit"
   ],
   "md": [],
   "signed": []
