@@ -93,3 +93,5 @@ pub mod usercopy;
 pub mod workbench_rule;
 #[cfg(test)]
 mod dead_parser_tests;
+#[cfg(test)]
+mod iommu_docs_tests;
