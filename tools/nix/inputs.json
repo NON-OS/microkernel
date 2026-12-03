@@ -15,7 +15,11 @@
    "build_baked_trust_rule.rs",
    "build_branch_protection.rs",
    "build_c_target.rs",
+   "build_cross_tools.rs",
    "build_info.rs",
+   "build_lab_nic.rs",
+   "build_lab_nic_rule.rs",
+   "build_lab_setting.rs",
    "build_trust_stage.rs",
    "linker.ld",
    "linker_aarch64.ld",
@@ -37,6 +41,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/lab_probe.manifest.bin",
+   "nonos-data/trust/capsules/lab_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/lab_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/net_raw.manifest.bin",
    "nonos-data/trust/capsules/net_raw.nonos_id_cert.bin",
    "nonos-data/trust/capsules/net_raw.zk_trailer.bin",
@@ -218,7 +225,9 @@
   "signed": []
  },
  "nonos-mk": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_eth_rpc/fuzz"
+  ],
   "include": [
    ".cargo",
    ".keys/marketplace_operator_ed25519.pub",
@@ -897,6 +906,41 @@
   "md": [],
   "signed": []
  },
+ "userland/apple_stage1_proofs": {
+  "exclude": [
+   "nonos-attest-path/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "nonos-apple-stage1/src/adt.rs",
+   "nonos-apple-stage1/src/boot_args.rs",
+   "nonos-apple-stage1/src/carry.rs",
+   "nonos-apple-stage1/src/fbcon.rs",
+   "nonos-apple-stage1/src/fdt_write.rs",
+   "nonos-apple-stage1/src/heap.rs",
+   "nonos-apple-stage1/src/kernel_check.rs",
+   "nonos-apple-stage1/src/kernel_load.rs",
+   "nonos-apple-stage1/src/kernel_tree.rs",
+   "nonos-apple-stage1/src/machine.rs",
+   "nonos-apple-stage1/src/mmu.rs",
+   "nonos-apple-stage1/src/relocate.rs",
+   "nonos-apple-stage1/src/start.rs",
+   "nonos-apple-stage1/src/sys",
+   "nonos-attest-path",
+   "nonos-bootloader/src/arch/aarch64/cpu/image_header.rs",
+   "nonos-bootloader/src/image_format",
+   "nonos-bootloader/src/kernel_verify/signature_message.rs",
+   "nonos-bootloader/src/loader/core/exec/image_rules.rs",
+   "nonos-mldsa65",
+   "src/arch/fdt",
+   "src/memory/iommu/reserved/range.rs",
+   "src/sys/boot_log/font",
+   "third_party/pqclean",
+   "userland/apple_stage1_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/apps_proofs": {
   "exclude": [
    "userland/toolkit/image_tests"
@@ -1155,6 +1199,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/lab_probe.manifest.bin",
+   "nonos-data/trust/capsules/lab_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/lab_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/net_raw.manifest.bin",
    "nonos-data/trust/capsules/net_raw.nonos_id_cert.bin",
    "nonos-data/trust/capsules/net_raw.zk_trailer.bin",
@@ -1538,7 +1585,9 @@
   "signed": []
  },
  "userland/browser_http_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/browser_http_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/browser_http_proofs",
@@ -1812,7 +1861,8 @@
    "src/services/registry/displays.rs",
    "src/services/registry/nics.rs",
    "userland/capsule_attack",
-   "userland/libc"
+   "userland/libc",
+   "userland/nonos_raw_wire"
   ],
   "md": [],
   "signed": []
@@ -1843,6 +1893,7 @@
  },
  "userland/capsule_audio_player": {
   "exclude": [
+   "userland/capsule_audio_player/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -3658,6 +3709,7 @@
  },
  "userland/capsule_installer": {
   "exclude": [
+   "userland/nonos_eth_rpc/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -3866,6 +3918,7 @@
  "userland/capsule_market": {
   "exclude": [
    "userland/market_proto/fuzz",
+   "userland/nonos_eth_rpc/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -4186,7 +4239,9 @@
   "signed": []
  },
  "userland/capsule_nox_settle": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_eth_rpc/fuzz"
+  ],
   "include": [
    ".cargo",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -4283,7 +4338,8 @@
  },
  "userland/capsule_payment": {
   "exclude": [
-   "userland/market_proto/fuzz"
+   "userland/market_proto/fuzz",
+   "userland/nonos_eth_rpc/fuzz"
   ],
   "include": [
    ".cargo",
@@ -4942,6 +4998,7 @@
  },
  "userland/capsule_video_player": {
   "exclude": [
+   "userland/nonos_avi/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -4970,6 +5027,7 @@
  "userland/capsule_wallet_nonos": {
   "exclude": [
    "userland/market_proto/fuzz",
+   "userland/nonos_eth_rpc/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -5729,6 +5787,7 @@
    "userland/capsule_install/src",
    "userland/capsule_installer/src",
    "userland/capsule_keyring/src",
+   "userland/capsule_lab_probe/src",
    "userland/capsule_linux/Capsule.mk",
    "userland/capsule_linux/Cargo.toml",
    "userland/capsule_linux/build",
@@ -6046,6 +6105,9 @@
    "nonos-data/trust/capsules/attack.manifest.bin",
    "nonos-data/trust/capsules/attack.nonos_id_cert.bin",
    "nonos-data/trust/capsules/attack.zk_trailer.bin",
+   "nonos-data/trust/capsules/lab_probe.manifest.bin",
+   "nonos-data/trust/capsules/lab_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/lab_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/net_raw.manifest.bin",
    "nonos-data/trust/capsules/net_raw.nonos_id_cert.bin",
    "nonos-data/trust/capsules/net_raw.zk_trailer.bin",
@@ -6300,7 +6362,11 @@
    "build_baked_trust_rule.rs",
    "build_branch_protection.rs",
    "build_c_target.rs",
+   "build_cross_tools.rs",
    "build_info.rs",
+   "build_lab_nic.rs",
+   "build_lab_nic_rule.rs",
+   "build_lab_setting.rs",
    "build_trust_stage.rs",
    "linker.ld",
    "linker_aarch64.ld",
@@ -6321,6 +6387,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/lab_probe.manifest.bin",
+   "nonos-data/trust/capsules/lab_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/lab_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/net_raw.manifest.bin",
    "nonos-data/trust/capsules/net_raw.nonos_id_cert.bin",
    "nonos-data/trust/capsules/net_raw.zk_trailer.bin",
@@ -7482,6 +7551,7 @@
    "abi/driver_broker_abi.md",
    "abi/syscalls.toml",
    "abi/wire.toml",
+   "build_lab_nic_rule.rs",
    "formal/Formal/Data/CapBits.lean",
    "formal/Formal/Data/Syscalls.lean",
    "linker.ld",
@@ -7632,6 +7702,7 @@
    "userland/capsule_installer/Capsule.mk",
    "userland/capsule_jsonxf/Capsule.mk",
    "userland/capsule_keyring/Capsule.mk",
+   "userland/capsule_lab_probe/Capsule.mk",
    "userland/capsule_libc_test/Capsule.mk",
    "userland/capsule_linux/Capsule.mk",
    "userland/capsule_linux/src/linux/guest/mem_rows.rs",
@@ -7731,6 +7802,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/lab_probe.manifest.bin",
+   "nonos-data/trust/capsules/lab_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/lab_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/net_raw.manifest.bin",
    "nonos-data/trust/capsules/net_raw.nonos_id_cert.bin",
    "nonos-data/trust/capsules/net_raw.zk_trailer.bin",
@@ -8339,6 +8413,24 @@
   "md": [],
   "signed": []
  },
+ "userland/net_raw_proofs": {
+  "exclude": [
+   "userland/net_raw_proofs/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "userland/capsule_lab_probe/src/scan",
+   "userland/capsule_net_raw/src/clients",
+   "userland/capsule_net_raw/src/lab",
+   "userland/capsule_net_raw/src/neigh",
+   "userland/capsule_net_raw/src/ring.rs",
+   "userland/net_raw_proofs",
+   "userland/nonos_raw_packet",
+   "userland/nonos_raw_wire"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/netvsc_proofs": {
   "exclude": [],
   "include": [
@@ -8440,7 +8532,9 @@
   "signed": []
  },
  "userland/nonos_avi": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_avi/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/capsule_video_player/assets",
@@ -8633,7 +8727,9 @@
   "signed": []
  },
  "userland/nonos_eth_rpc": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_eth_rpc/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/nonos_eth_rpc"
@@ -8743,7 +8839,9 @@
   "signed": []
  },
  "userland/nonos_nox_chunks": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_eth_rpc/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/marketplace_abi",
@@ -8776,7 +8874,9 @@
   "signed": []
  },
  "userland/nonos_nox_meter": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_eth_rpc/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/marketplace_abi",
@@ -9107,7 +9207,6 @@
    "userland/capsule_nsh_front/src/accepted.rs",
    "userland/capsule_nsh_front/src/attest.rs",
    "userland/capsule_nsh_front/src/host.rs",
-   "userland/capsule_nsh_front/src/line.rs",
    "userland/capsule_nsh_front/src/marks.rs",
    "userland/capsule_nsh_front/src/net_ask.rs",
    "userland/capsule_nsh_front/src/net_rule.rs",
@@ -9159,6 +9258,7 @@
  },
  "userland/nsh_server_proofs": {
   "exclude": [
+   "userland/nonos_shell_proofs/fuzz",
    "userland/nsh_server_proofs/fuzz"
   ],
   "include": [
@@ -9178,6 +9278,7 @@
    "userland/nonos_hash",
    "userland/nonos_seal",
    "userland/nonos_shell",
+   "userland/nonos_shell_proofs",
    "userland/nsh_attest",
    "userland/nsh_attest_proofs/src/build",
    "userland/nsh_client",
@@ -9722,6 +9823,18 @@
   "md": [],
   "signed": []
  },
+ "userland/raw_packet_proofs": {
+  "exclude": [
+   "userland/raw_packet_proofs/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "userland/nonos_raw_packet",
+   "userland/raw_packet_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/relocate_proofs": {
   "exclude": [],
   "include": [
@@ -9750,6 +9863,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/lab_probe.manifest.bin",
+   "nonos-data/trust/capsules/lab_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/lab_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/net_raw.manifest.bin",
    "nonos-data/trust/capsules/net_raw.nonos_id_cert.bin",
    "nonos-data/trust/capsules/net_raw.zk_trailer.bin",
@@ -9782,6 +9898,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/lab_probe.manifest.bin",
+   "nonos-data/trust/capsules/lab_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/lab_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/net_raw.manifest.bin",
    "nonos-data/trust/capsules/net_raw.nonos_id_cert.bin",
    "nonos-data/trust/capsules/net_raw.zk_trailer.bin",
@@ -9902,6 +10021,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/lab_probe.manifest.bin",
+   "nonos-data/trust/capsules/lab_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/lab_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/net_raw.manifest.bin",
    "nonos-data/trust/capsules/net_raw.nonos_id_cert.bin",
    "nonos-data/trust/capsules/net_raw.zk_trailer.bin",
@@ -10396,7 +10518,9 @@
   "signed": []
  },
  "userland/settle_proto": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_eth_rpc/fuzz"
+  ],
   "include": [
    ".cargo",
    "userland/nonos_eth_rpc",
@@ -10648,6 +10772,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/lab_probe.manifest.bin",
+   "nonos-data/trust/capsules/lab_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/lab_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/net_raw.manifest.bin",
    "nonos-data/trust/capsules/net_raw.nonos_id_cert.bin",
    "nonos-data/trust/capsules/net_raw.zk_trailer.bin",
@@ -10899,6 +11026,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/lab_probe.manifest.bin",
+   "nonos-data/trust/capsules/lab_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/lab_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/net_raw.manifest.bin",
    "nonos-data/trust/capsules/net_raw.nonos_id_cert.bin",
    "nonos-data/trust/capsules/net_raw.zk_trailer.bin",
@@ -11135,6 +11265,9 @@
    "nonos-data/trust/capsules/driver_gpio.manifest.bin",
    "nonos-data/trust/capsules/driver_gpio.nonos_id_cert.bin",
    "nonos-data/trust/capsules/driver_gpio.zk_trailer.bin",
+   "nonos-data/trust/capsules/lab_probe.manifest.bin",
+   "nonos-data/trust/capsules/lab_probe.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/lab_probe.zk_trailer.bin",
    "nonos-data/trust/capsules/net_raw.manifest.bin",
    "nonos-data/trust/capsules/net_raw.nonos_id_cert.bin",
    "nonos-data/trust/capsules/net_raw.zk_trailer.bin",
@@ -11503,6 +11636,9 @@
   "include": [
    ".cargo",
    "src/arch/aarch64/uart/divisor.rs",
+   "src/arch/aarch64/uart/samsung_status.rs",
+   "src/arch/fdt/find/uart/compatible.rs",
+   "src/arch/fdt/find/uart/kind.rs",
    "userland/uart_proofs"
   ],
   "md": [],
@@ -12252,6 +12388,7 @@
  "userland/wallet_proofs": {
   "exclude": [
    "userland/market_proto/fuzz",
+   "userland/nonos_eth_rpc/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -12382,6 +12519,7 @@
    "userland/capsule_wm/src/geometry",
    "userland/capsule_wm/src/protocol",
    "userland/capsule_wm/src/server/focus_notify.rs",
+   "userland/capsule_wm/src/server/handlers/bottom_band.rs",
    "userland/capsule_wm/src/server/handlers/u32_at.rs",
    "userland/capsule_wm/src/server/handlers/window_open/cascade.rs",
    "userland/capsule_wm/src/server/handlers/window_open/constants.rs",
@@ -12390,6 +12528,7 @@
    "userland/capsule_wm/src/server/keys_notify.rs",
    "userland/capsule_wm/src/server/runner/dispatch.rs",
    "userland/capsule_wm/src/server/runner/run.rs",
+   "userland/capsule_wm/src/state/bottom_band.rs",
    "userland/capsule_wm/src/state/restack.rs",
    "userland/capsule_wm/src/tile",
    "userland/capsule_wm/src/window/full_screen.rs",
