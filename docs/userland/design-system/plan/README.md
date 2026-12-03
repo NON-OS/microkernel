@@ -19,7 +19,7 @@ carries out [Migration, round 2](migration-2.md) on the same branch, as phases 9
 
 ## Rules for every step
 
-From `CLAUDE.md`, and from what round 1 learned:
+From the project's working rules, and from what round 1 learned:
 
 - **One task at a time,** with an entry in the handoff log after each.
 - **Code rules:**
@@ -27,9 +27,8 @@ From `CLAUDE.md`, and from what round 1 learned:
   - `mod.rs` holds declarations only.
   - No `//` comments inside function bodies.
   - Remove what the edit orphans; report pre-existing dead code rather than deleting it.
-- **Commits:** `type(scope): imperative summary`, with a body that says why, ending with the
-  session trailer. Push only to `feat/toolkit-design-system`.
-- **Subagents** do not commit, stage, sign, enroll, boot QEMU, or edit `.md`, `.keys` or
+- **Commits:** `type(scope): imperative summary`, with a body that says why. Push only to `feat/toolkit-design-system`.
+- **Helpers** do not commit, stage, sign, enroll, boot QEMU, or edit `.md`, `.keys` or
   `nonos-data`. Every edit they make is audited before it is committed.
 - **Before each commit:**
   - `cargo check --release --target ../x86_64-nonos-user.json -Zbuild-std=core,alloc
