@@ -33,7 +33,7 @@ nonos_nox_meter = { path = "../nonos_nox_meter" }
 # ORDER_OFFER: the answer's seal, the proof of work, the buyer key.
 nonos_nox_chunks = { path = "../nonos_nox_chunks" }
 nonos_equix = { path = "../nonos_equix" }
-x25519-dalek = { version = "=2.0.1", default-features = false, features = ["static_secrets", "zeroize"] }
+x25519-dalek = { version = "=3.0.0", default-features = false, features = ["static_secrets", "zeroize"] }
 nonos_payment_proto = { path = "../payment_proto" }
 nonos_policy_client = { path = "../policy_client" }
 nonos_policy_proto = { path = "../policy_proto" }
