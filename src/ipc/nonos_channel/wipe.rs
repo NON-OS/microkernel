@@ -50,18 +50,24 @@ impl Drop for IpcMessage {
 pub struct Payload(Vec<u8>);
 
 impl Payload {
-    pub fn zeroed(len: usize) -> Self {
-        Self(alloc::vec![0u8; len])
-    }
-
-    /// Like `zeroed`, but `None` rather than aborting when the heap cannot
-    /// hold `len` bytes.
+    /// `len` zeroed bytes, or None when the heap cannot spare them. The
+    /// length is the caller's, so the allocation must be able to fail: an
+    /// infallible one that the heap refuses ends in the OOM path, which
+    /// powers the machine off.
     pub fn try_zeroed(len: usize) -> Option<Self> {
         let mut v = Vec::new();
         v.try_reserve_exact(len).ok()?;
         v.resize(len, 0);
         Some(Self(v))
     }
+}
+
+/// A copy of `data` the heap may refuse, for the same reason.
+pub(super) fn try_copy(data: &[u8]) -> Result<Vec<u8>, &'static str> {
+    let mut v = Vec::new();
+    v.try_reserve_exact(data.len()).map_err(|_| "No memory for the message payload")?;
+    v.extend_from_slice(data);
+    Ok(v)
 }
 
 impl Deref for Payload {

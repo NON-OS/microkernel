@@ -58,7 +58,7 @@ fn a_shortened_message_is_zeroed_to_its_capacity() {
 
 #[test]
 fn a_copied_in_payload_is_freed_zeroed() {
-    let mut data = Payload::zeroed(SECRET.len());
+    let mut data = Payload::try_zeroed(SECRET.len()).expect("a small payload fits");
     data.copy_from_slice(SECRET);
     let msg = IpcMessage::new("proc.9", "endpoint.1", &data).unwrap();
     let (p, q) = (data.as_ptr(), msg.data.as_ptr());

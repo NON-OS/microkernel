@@ -43,7 +43,7 @@ impl IpcMessage {
         Ok(Self {
             from: String::from(from),
             to: String::from(to),
-            data: data.to_vec(),
+            data: super::wipe::try_copy(data)?,
             timestamp_ms: ts,
             correlation: 0,
             checksum64: csum,
@@ -60,7 +60,7 @@ impl IpcMessage {
         Ok(Self {
             from: String::from(from),
             to: String::from(to),
-            data: data.to_vec(),
+            data: super::wipe::try_copy(data)?,
             timestamp_ms: ts,
             correlation: 0,
             checksum64: csum,
