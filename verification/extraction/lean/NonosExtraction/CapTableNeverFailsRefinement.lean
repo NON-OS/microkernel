@@ -412,6 +412,15 @@ theorem syscall_caps_checks_system_CapabilityToken_can_device_secret_never_fails
   all_goals first | (simp [hb]; done) | (step*; done) | (simp [hb]; cases b <;> simp <;> step*)
 
 @[step]
+theorem syscall_caps_checks_system_CapabilityToken_can_network_never_fails (t : Token) (clock : Clock) :
+    syscall.caps.checks.system.CapabilityToken.can_network t ⦃ _ => True ⦄ := by
+  obtain ⟨b, hb⟩ := is_valid_ok t clock
+  unfold syscall.caps.checks.system.CapabilityToken.can_network
+  simp only [grants_spec, bind_tc_ok]
+  repeat' split
+  all_goals first | (simp [hb]; done) | (step*; done) | (simp [hb]; cases b <;> simp <;> step*)
+
+@[step]
 theorem capabilities_token_types_authority_broker_CapabilityToken_can_input_consumer_never_fails (t : Token) (clock : Clock) :
     capabilities.token.types.authority_broker.CapabilityToken.can_input_consumer t ⦃ _ => True ⦄ := by
   obtain ⟨b, hb⟩ := is_valid_ok t clock
@@ -599,6 +608,7 @@ theorem is_allowed_never_fails (t : Token) (n : Sys) (launcher : Bool) (clock : 
 #print axioms syscall_caps_checks_system_CapabilityToken_can_stream_import_never_fails
 #print axioms syscall_caps_checks_system_CapabilityToken_can_user_files_never_fails
 #print axioms syscall_caps_checks_system_CapabilityToken_can_device_secret_never_fails
+#print axioms syscall_caps_checks_system_CapabilityToken_can_network_never_fails
 #print axioms capabilities_token_types_authority_broker_CapabilityToken_can_input_consumer_never_fails
 #print axioms admin_check_never_fails
 #print axioms crypto_check_never_fails
