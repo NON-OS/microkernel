@@ -1140,10 +1140,12 @@ nonos-mk-check: nonos-mk-check-deps nonos-mk-ensure-signing-key
 # first, and the kernel is built with its nonos-capsule-<slug> feature under
 # the production posture, the verified spawn path. Empty, the default, builds
 # the core kernel, which carries none and whose init reports each capsule it
-# would start as not built in. ARM_KERNEL_FEATURES overrides the whole list.
+# would start as not built in. ARM_KERNEL_EXTRA_FEATURES, comma-separated,
+# is added to the list; ARM_KERNEL_FEATURES overrides the whole of it.
 ARM_CAPSULES ?=
+ARM_KERNEL_EXTRA_FEATURES ?=
 _arm_space := $(subst ,, )
-ARM_KERNEL_FEATURES ?= microkernel-core$(_boot_comma)nonos-arch-preview$(if $(strip $(ARM_CAPSULES)),$(_boot_comma)nonos-production$(subst $(_arm_space),,$(foreach s,$(ARM_CAPSULES),$(_boot_comma)nonos-capsule-$(s))))
+ARM_KERNEL_FEATURES ?= microkernel-core$(_boot_comma)nonos-arch-preview$(if $(strip $(ARM_CAPSULES)),$(_boot_comma)nonos-production$(subst $(_arm_space),,$(foreach s,$(ARM_CAPSULES),$(_boot_comma)nonos-capsule-$(s))))$(if $(strip $(ARM_KERNEL_EXTRA_FEATURES)),$(_boot_comma)$(strip $(ARM_KERNEL_EXTRA_FEATURES)))
 ARM_CAPSULE_ARTIFACTS = $(foreach s,$(ARM_CAPSULES),$($(s)_BIN) $($(s)_CERT) $($(s)_MANIFEST))
 
 .PHONY: nonos-mk-arm-capsules

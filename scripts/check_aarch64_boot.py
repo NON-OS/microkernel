@@ -66,7 +66,9 @@ proof-timer-fiq    built with nonos-proof-timer-fiq, on four CPUs: each moves
 esp-capsules       esp-userspace with init's capsules built in (ARM_CAPSULES):
                    the kernel verifies each one's signature and spawns it, and
                    says so for ramfs, keyring, entropy, crypto and vfs in turn;
-                   none is reported not built in, and no stack runs out
+                   none is reported not built in, and no stack runs out. Built
+                   with capsule-serial-debug, init then runs proof_io, which
+                   must pass the syscall boundary's proof
 apple-aic          the core image with virt's GIC node swapped for an AIC3 node
                    as Apple's M3 and later name theirs, under a SoC name the
                    bindings do not list, and virt's ECAM host left out as an
@@ -132,8 +134,12 @@ USER_NEVER = ["[TRAP]", "KERNEL FATAL TRAP", "[BOOT] refused", "KERNEL PANIC", "
               "bootloader refused", STOP]
 # init's capsules, in the order init starts them (src/userspace/init).
 CAPSULES_SPAWNED = [f"[{name}] capsule spawned" for name in ("RAMFS", "KEYRING", "ENTROPY", "CRYPTO", "VFS")]
-CAPSULE_MARKERS = USER_MARKERS[:-1] + CAPSULES_SPAWNED + [USER_DONE]
-CAPSULE_NEVER = USER_NEVER + ["not built into this kernel", "kernel stack overflow"]
+# proof_io, which init starts last in an image with capsule-serial-debug:
+# a clock read in a loop, then the syscall boundary's refusals
+# (userland/capsule_proof_io).
+SYSCALL_PROOF = "[SYSCALL-PROOF] PASS time-loop invalid-number invalid-pointer invalid-size retired-enosys"
+CAPSULE_MARKERS = USER_MARKERS[:-1] + CAPSULES_SPAWNED + [USER_DONE, SYSCALL_PROOF]
+CAPSULE_NEVER = USER_NEVER + ["not built into this kernel", "kernel stack overflow", "[SYSCALL-PROOF] FAIL"]
 # virt's GIC node rewritten as an AIC3 at the same address, with the register
 # windows Linux's apple,aic2 binding gives AIC2 and AIC3: core, then the event
 # register. The SoC name is one the bindings do not list, so only the
@@ -422,7 +428,7 @@ CELLS = {
                           lambda lines: any(OVERFLOW_LINE.match(t) for t in trap_lines(lines))),
     "proof-timer-fiq": (judge_timer_fiq, lambda lines: all(line in lines for line in FIQ_TOOK)),
     "esp-capsules": (judge_capsules,
-                     lambda lines: any(s in "\n".join(lines) for s in (USER_DONE, STOP, "[FATAL]", "[TRAP]"))),
+                     lambda lines: any(s in "\n".join(lines) for s in ("[SYSCALL-PROOF]", STOP, "[FATAL]", "[TRAP]"))),
 }
 # What a cell boots with beyond QEMU_FLAGS.
 CELL_FLAGS = {"trap-stack-overflow": ["-smp", "4"], "proof-timer-fiq": ["-smp", "4"]}
@@ -634,6 +640,8 @@ def self_test():
         ("esp-userspace", USER_MARKERS, True),
         ("esp-capsules", CAPSULE_MARKERS, True),
         ("esp-capsules", USER_MARKERS, False),
+        ("esp-capsules", CAPSULE_MARKERS[:-1], False),
+        ("esp-capsules", CAPSULE_MARKERS[:-1] + ["[SYSCALL-PROOF] FAIL loop"], False),
         ("esp-capsules", USER_MARKERS[:-1] + ["[ERROR] RAMFS: not built into this kernel"] + CAPSULES_SPAWNED[1:]
          + [USER_DONE], False),
         ("esp-capsules", USER_MARKERS[:-1] + [CAPSULES_SPAWNED[1], CAPSULES_SPAWNED[0]] + CAPSULES_SPAWNED[2:]

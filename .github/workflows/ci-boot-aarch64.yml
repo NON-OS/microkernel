@@ -106,10 +106,12 @@ jobs:
           - cell: proof-timer-fiq
             target: nonos-mk-arm-proof-timer-fiq
           # init's capsules in the kernel: each is enrolled on the runner,
-          # and the kernel verifies its signature before it spawns it
+          # and the kernel verifies its signature before it spawns it. With
+          # capsule-serial-debug init also runs proof_io, whose line is the
+          # syscall boundary's proof.
           - cell: esp-capsules
             target: nonos-mk-arm-esp
-            make_args: ARM_CAPSULES="proof-io ramfs keyring entropy crypto vfs"
+            make_args: ARM_CAPSULES="proof-io ramfs keyring entropy crypto vfs" ARM_KERNEL_EXTRA_FEATURES=capsule-serial-debug
             scratch_trust: true
             boot_args: --esp target/esp-aarch64 --firmware "$AAVMF" --vars "$AAVMF_VARS"
     steps:
