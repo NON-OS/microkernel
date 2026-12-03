@@ -92,6 +92,19 @@ NONOS_STORE_DEMO_ENTRIES := \
 		--entry /capsules/egui_proof.manifest.bin=$(egui_proof_MANIFEST) \
 		--entry /capsules/egui_proof.zk_trailer.bin=$(egui_proof_ATTESTATION)
 
+# The development tests' files (tools/nonos_seal/media.py takes this group for
+# a development image alone): the wallet vectors and the attack suite, each as
+# the ELF, certificate, manifest and trailer every capsule group ships.
+NONOS_STORE_DEV_ENTRIES := \
+		--entry /capsules/shield_vectors.elf=$(shield-vectors_BIN) \
+		--entry /capsules/shield_vectors.nonos_id_cert.bin=$(shield-vectors_CERT) \
+		--entry /capsules/shield_vectors.manifest.bin=$(shield-vectors_MANIFEST) \
+		--entry /capsules/shield_vectors.zk_trailer.bin=$(shield-vectors_ATTESTATION) \
+		--entry /capsules/attack.elf=$(attack_BIN) \
+		--entry /capsules/attack.nonos_id_cert.bin=$(attack_CERT) \
+		--entry /capsules/attack.manifest.bin=$(attack_MANIFEST) \
+		--entry /capsules/attack.zk_trailer.bin=$(attack_ATTESTATION)
+
 # CPython's standard library and the files getpath looks for under its /usr
 # prefix (userland/capsule_cpython), from the build beside the interpreter.
 NONOS_STORE_DEMO_ENTRIES += \
