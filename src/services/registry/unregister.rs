@@ -25,11 +25,3 @@ pub fn unregister_endpoints_for_pid(pid: u32) -> usize {
     eps.retain(|e| e.pid != pid);
     before - eps.len()
 }
-
-/// Drop the endpoint registered under `name`, whoever owns it.
-pub fn unregister_endpoint_by_name(name: &str) -> bool {
-    let mut eps = ENDPOINTS.lock();
-    let before = eps.len();
-    eps.retain(|e| e.name != name);
-    before != eps.len()
-}

@@ -31,30 +31,7 @@ pub struct PcieInfo {
     pub link_width_supported: u8,
 }
 
-impl PcieInfo {
-    pub fn link_speed_str(&self) -> &'static str {
-        pcie_link_speed_str(self.link_speed)
-    }
-
-    pub fn bandwidth_gbps(&self) -> f32 {
-        let speed_gbps = match self.link_speed {
-            PCIE_LINK_SPEED_2_5GT => 2.5,
-            PCIE_LINK_SPEED_5GT => 5.0,
-            PCIE_LINK_SPEED_8GT => 8.0,
-            PCIE_LINK_SPEED_16GT => 16.0,
-            PCIE_LINK_SPEED_32GT => 32.0,
-            PCIE_LINK_SPEED_64GT => 64.0,
-            _ => 0.0,
-        };
-
-        let encoding_overhead = match self.link_speed {
-            PCIE_LINK_SPEED_2_5GT | PCIE_LINK_SPEED_5GT => 0.8,
-            _ => 0.9846,
-        };
-
-        speed_gbps * (self.link_width as f32) * encoding_overhead
-    }
-}
+impl PcieInfo {}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PcieDeviceType {

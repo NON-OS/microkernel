@@ -13,26 +13,3 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-
-use super::config::{pci_read16, pci_write16};
-
-pub fn enable_io_space(bus: u8, device: u8, function: u8) {
-    let cmd = pci_read16(bus, device, function, 0x04);
-    pci_write16(bus, device, function, 0x04, cmd | 0x01);
-}
-
-pub fn get_bar_address(bar: u32) -> Option<u64> {
-    if bar == 0 {
-        return None;
-    }
-    if bar & 0x01 != 0 {
-        Some((bar & 0xFFFF_FFFC) as u64)
-    } else {
-        let bar_type = (bar >> 1) & 0x03;
-        match bar_type {
-            0x00 => Some((bar & 0xFFFF_FFF0) as u64),
-            0x02 => Some((bar & 0xFFFF_FFF0) as u64),
-            _ => None,
-        }
-    }
-}

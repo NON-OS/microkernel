@@ -40,18 +40,6 @@ impl Mode {
         }
     }
 
-    pub const fn from_num(num: u8) -> Option<Self> {
-        match num {
-            0 => Some(Self::InterruptOnTerminal),
-            1 => Some(Self::HardwareOneShot),
-            2 => Some(Self::RateGenerator),
-            3 => Some(Self::SquareWave),
-            4 => Some(Self::SoftwareStrobe),
-            5 => Some(Self::HardwareStrobe),
-            _ => None,
-        }
-    }
-
     pub const fn is_periodic(&self) -> bool {
         matches!(self, Self::RateGenerator | Self::SquareWave)
     }

@@ -56,14 +56,4 @@ impl ConfigSpace {
         }
         Ok(())
     }
-
-    pub fn get_power_state(&self) -> Result<u8> {
-        if let Some(pm_cap) = self.find_pm_capability()? {
-            let pmcsr_offset = (pm_cap + 4) as u16;
-            let pmcsr = self.read16(pmcsr_offset)?;
-            Ok((pmcsr & 0x0003) as u8)
-        } else {
-            Ok(0)
-        }
-    }
 }

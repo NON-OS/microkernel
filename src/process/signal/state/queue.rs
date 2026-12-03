@@ -14,21 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::sync::atomic::Ordering;
-
 use super::core::SignalState;
 
-impl SignalState {
-    pub fn queued_count(&self) -> usize {
-        self.queue.len()
-    }
-
-    pub fn queued_count_for(&self, signo: u8) -> usize {
-        self.queue.iter().filter(|q| q.signo == signo).count()
-    }
-
-    pub fn clear_all_pending(&mut self) {
-        self.pending.store(0, Ordering::Release);
-        self.queue.clear();
-    }
-}
+impl SignalState {}

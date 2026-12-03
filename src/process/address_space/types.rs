@@ -156,29 +156,6 @@ impl AddressSpace {
         }
     }
 
-    pub fn add_vma(&mut self, vma: Vma) -> Result<(), &'static str> {
-        for existing in &self.vmas {
-            if existing.overlaps(&vma) {
-                return Err("VMA overlaps with existing mapping");
-            }
-        }
-
-        self.vmas.push(vma);
-        Ok(())
-    }
-
-    pub fn find_vma(&self, addr: VirtAddr) -> Option<&Vma> {
-        self.vmas.iter().find(|vma| vma.contains(addr))
-    }
-
-    pub fn find_vma_mut(&mut self, addr: VirtAddr) -> Option<&mut Vma> {
-        self.vmas.iter_mut().find(|vma| vma.contains(addr))
-    }
-
-    pub fn add_ref(&self) {
-        self.refcount.fetch_add(1, Ordering::SeqCst);
-    }
-
     pub fn release(&self) -> bool {
         self.refcount.fetch_sub(1, Ordering::SeqCst) == 1
     }

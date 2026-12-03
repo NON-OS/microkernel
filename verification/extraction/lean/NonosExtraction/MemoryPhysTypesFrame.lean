@@ -15,13 +15,13 @@ set_option maxRecDepth 2048
 namespace nonos_x_memory_phys_types_frame
 
 /-- [nonos_x_memory_phys_types_frame::memory::phys::types::frame::Frame]
-    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/frame.rs', lines 21:0-21:26
+    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/frame.rs', lines 20:0-20:26
     Visibility: public -/
 @[reducible]
 def memory.phys.types.frame.Frame := Std.U64
 
 /-- [nonos_x_memory_phys_types_frame::memory::phys::types::frame::{nonos_x_memory_phys_types_frame::memory::phys::types::frame::Frame}::new]:
-    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/frame.rs', lines 25:4-27:5
+    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/frame.rs', lines 24:4-26:5
     Visibility: public -/
 def memory.phys.types.frame.Frame.new
   (addr : Std.U64) : Result memory.phys.types.frame.Frame := do
@@ -34,7 +34,7 @@ def frame_new (addr : Std.U64) : Result memory.phys.types.frame.Frame := do
   memory.phys.types.frame.Frame.new addr
 
 /-- [nonos_x_memory_phys_types_frame::memory::phys::types::frame::{nonos_x_memory_phys_types_frame::memory::phys::types::frame::Frame}::addr]:
-    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/frame.rs', lines 30:4-32:5
+    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/frame.rs', lines 29:4-31:5
     Visibility: public -/
 def memory.phys.types.frame.Frame.addr
   (self : memory.phys.types.frame.Frame) : Result Std.U64 := do
@@ -47,7 +47,7 @@ def frame_addr (this : memory.phys.types.frame.Frame) : Result Std.U64 := do
   memory.phys.types.frame.Frame.addr this
 
 /-- [nonos_x_memory_phys_types_frame::memory::phys::types::frame::{nonos_x_memory_phys_types_frame::memory::phys::types::frame::Frame}::number]:
-    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/frame.rs', lines 45:4-51:5
+    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/frame.rs', lines 34:4-40:5
     Visibility: public -/
 def memory.phys.types.frame.Frame.number
   (self : memory.phys.types.frame.Frame) (base : Std.U64) (page_size : Std.U64)
@@ -70,7 +70,7 @@ def frame_number
   memory.phys.types.frame.Frame.number this base page_size
 
 /-- [nonos_x_memory_phys_types_frame::memory::phys::types::frame::{nonos_x_memory_phys_types_frame::memory::phys::types::frame::Frame}::is_null]:
-    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/frame.rs', lines 54:4-56:5
+    Source: 'src/memory/phys/types/../../../../../../../../src/memory/phys/types/frame.rs', lines 43:4-45:5
     Visibility: public -/
 def memory.phys.types.frame.Frame.is_null
   (self : memory.phys.types.frame.Frame) : Result Bool := do

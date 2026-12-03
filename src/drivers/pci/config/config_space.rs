@@ -114,22 +114,6 @@ impl ConfigSpace {
         self.read8(CFG_HEADER_TYPE)
     }
 
-    pub fn cache_line_size(&self) -> Result<u8> {
-        self.read8(CFG_CACHE_LINE_SIZE)
-    }
-
-    pub fn set_cache_line_size(&self, size: u8) -> Result<()> {
-        self.write8(CFG_CACHE_LINE_SIZE, size)
-    }
-
-    pub fn latency_timer(&self) -> Result<u8> {
-        self.read8(CFG_LATENCY_TIMER)
-    }
-
-    pub fn set_latency_timer(&self, timer: u8) -> Result<()> {
-        self.write8(CFG_LATENCY_TIMER, timer)
-    }
-
     pub fn bar(&self, index: u8) -> Result<u32> {
         if index > 5 {
             return Err(PciError::InvalidBarIndex(index));
@@ -152,20 +136,12 @@ impl ConfigSpace {
         self.read16(CFG_SUBSYSTEM_ID)
     }
 
-    pub fn expansion_rom_base(&self) -> Result<u32> {
-        self.read32(CFG_EXPANSION_ROM_BASE)
-    }
-
     pub fn capabilities_pointer(&self) -> Result<u8> {
         self.read8(CFG_CAPABILITIES_PTR)
     }
 
     pub fn interrupt_line(&self) -> Result<u8> {
         self.read8(CFG_INTERRUPT_LINE)
-    }
-
-    pub fn set_interrupt_line(&self, line: u8) -> Result<()> {
-        self.write8(CFG_INTERRUPT_LINE, line)
     }
 
     pub fn interrupt_pin(&self) -> Result<u8> {
@@ -187,31 +163,6 @@ impl ConfigSpace {
         Ok((cmd & CMD_BUS_MASTER) != 0)
     }
 
-    pub fn disable_memory_space(&self) -> Result<()> {
-        let cmd = self.command()?;
-        self.set_command(cmd & !CMD_MEMORY_SPACE)
-    }
-
-    pub fn is_memory_space_enabled(&self) -> Result<bool> {
-        let cmd = self.command()?;
-        Ok((cmd & CMD_MEMORY_SPACE) != 0)
-    }
-
-    pub fn enable_io_space(&self) -> Result<()> {
-        let cmd = self.command()?;
-        self.set_command(cmd | CMD_IO_SPACE)
-    }
-
-    pub fn disable_io_space(&self) -> Result<()> {
-        let cmd = self.command()?;
-        self.set_command(cmd & !CMD_IO_SPACE)
-    }
-
-    pub fn is_io_space_enabled(&self) -> Result<bool> {
-        let cmd = self.command()?;
-        Ok((cmd & CMD_IO_SPACE) != 0)
-    }
-
     pub fn disable_interrupts(&self) -> Result<()> {
         let cmd = self.command()?;
         self.set_command(cmd | CMD_INTERRUPT_DISABLE)
@@ -220,16 +171,5 @@ impl ConfigSpace {
     pub fn enable_interrupts(&self) -> Result<()> {
         let cmd = self.command()?;
         self.set_command(cmd & !CMD_INTERRUPT_DISABLE)
-    }
-
-    pub fn clear_error_bits(&self) -> Result<()> {
-        let status = self.status()?;
-        let error_bits = STS_DETECTED_PARITY_ERROR
-            | STS_SIGNALED_SYSTEM_ERROR
-            | STS_RECEIVED_MASTER_ABORT
-            | STS_RECEIVED_TARGET_ABORT
-            | STS_SIGNALED_TARGET_ABORT
-            | STS_MASTER_DATA_PARITY_ERROR;
-        self.write16(CFG_STATUS, status & error_bits)
     }
 }

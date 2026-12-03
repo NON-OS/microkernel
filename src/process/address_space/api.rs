@@ -14,11 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::memory::addr::PhysAddr;
 use core::sync::atomic::{AtomicU64, Ordering};
 
 use super::pcid::enable_pcid;
-use super::types::{pte_flags, AddressSpace};
+use super::types::AddressSpace;
 
 static CURRENT_ADDRESS_SPACE: AtomicU64 = AtomicU64::new(0);
 
@@ -33,10 +32,6 @@ pub fn switch_address_space(space: &AddressSpace) {
         crate::arch::paging::write_root(new_cr3, (new_cr3 & 0xFFF) as u16);
         CURRENT_ADDRESS_SPACE.store(space.pml4_phys.as_u64(), Ordering::SeqCst);
     }
-}
-
-pub fn current_address_space_phys() -> PhysAddr {
-    PhysAddr::new(crate::arch::paging::read_root() & pte_flags::ADDR_MASK)
 }
 
 pub fn init() -> Result<(), &'static str> {

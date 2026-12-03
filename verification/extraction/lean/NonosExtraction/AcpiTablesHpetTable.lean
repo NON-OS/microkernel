@@ -48,7 +48,7 @@ structure arch.x86_64.acpi.tables.sdt.header.SdtHeader where
   creator_revision : Std.U32
 
 /-- [nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::Hpet]
-    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 22:0-29:1
+    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 21:0-28:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.hpet.table.Hpet where
   header : arch.x86_64.acpi.tables.sdt.header.SdtHeader
@@ -59,7 +59,7 @@ structure arch.x86_64.acpi.tables.hpet.table.Hpet where
   page_protection : Std.U8
 
 /-- [nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::{nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::Hpet}::comparator_count]:
-    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 32:4-34:5
+    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 31:4-33:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.hpet.table.Hpet.comparator_count
   (self : arch.x86_64.acpi.tables.hpet.table.Hpet) : Result Std.U8 := do
@@ -69,7 +69,7 @@ def arch.x86_64.acpi.tables.hpet.table.Hpet.comparator_count
   i2 + 1#u8
 
 /-- [nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::{nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::Hpet}::vendor_id]:
-    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 36:4-38:5
+    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 35:4-37:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.hpet.table.Hpet.vendor_id
   (self : arch.x86_64.acpi.tables.hpet.table.Hpet) : Result Std.U16 := do
@@ -77,14 +77,14 @@ def arch.x86_64.acpi.tables.hpet.table.Hpet.vendor_id
   ok (UScalar.cast .U16 i)
 
 /-- [nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::{nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::Hpet}::hardware_revision]:
-    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 40:4-42:5
+    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 39:4-41:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.hpet.table.Hpet.hardware_revision
   (self : arch.x86_64.acpi.tables.hpet.table.Hpet) : Result Std.U8 := do
   ok (UScalar.cast .U8 self.event_timer_block_id)
 
 /-- [nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::{nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::Hpet}::is_64bit]:
-    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 44:4-46:5
+    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 43:4-45:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.hpet.table.Hpet.is_64bit
   (self : arch.x86_64.acpi.tables.hpet.table.Hpet) : Result Bool := do
@@ -93,7 +93,7 @@ def arch.x86_64.acpi.tables.hpet.table.Hpet.is_64bit
   ok (i1 != 0#u32)
 
 /-- [nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::{nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::Hpet}::supports_legacy_replacement]:
-    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 48:4-50:5
+    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 47:4-49:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.hpet.table.Hpet.supports_legacy_replacement
   (self : arch.x86_64.acpi.tables.hpet.table.Hpet) : Result Bool := do
@@ -102,14 +102,14 @@ def arch.x86_64.acpi.tables.hpet.table.Hpet.supports_legacy_replacement
   ok (i1 != 0#u32)
 
 /-- [nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::{nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::Hpet}::address]:
-    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 52:4-54:5
+    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 51:4-53:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.hpet.table.Hpet.address
   (self : arch.x86_64.acpi.tables.hpet.table.Hpet) : Result Std.U64 := do
   ok self.base_address.address
 
 /-- [nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::{nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::Hpet}::is_valid]:
-    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 56:4-58:5
+    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 55:4-57:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.hpet.table.Hpet.is_valid
   (self : arch.x86_64.acpi.tables.hpet.table.Hpet) : Result Bool := do
@@ -117,7 +117,7 @@ def arch.x86_64.acpi.tables.hpet.table.Hpet.is_valid
     self.base_address
 
 /-- [nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::{nonos_x_acpi_tables_hpet_table::arch::x86_64::acpi::tables::hpet::table::Hpet}::oem_attr]:
-    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 64:4-66:5
+    Source: 'src/arch/x86_64/acpi/tables/hpet/../../../../../../../../../../src/arch/x86_64/acpi/tables/hpet/table.rs', lines 59:4-61:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.hpet.table.Hpet.oem_attr
   (self : arch.x86_64.acpi.tables.hpet.table.Hpet) : Result Std.U8 := do

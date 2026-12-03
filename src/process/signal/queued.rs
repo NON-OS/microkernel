@@ -28,15 +28,7 @@ impl QueuedSignal {
         Self { signo, info, timestamp: crate::time::monotonic_ns() }
     }
 
-    pub fn signal_number(&self) -> u8 {
-        self.signo
-    }
-
     pub fn signal_info(&self) -> &SigInfo {
         &self.info
-    }
-
-    pub fn age_ns(&self) -> u64 {
-        crate::time::monotonic_ns().saturating_sub(self.timestamp)
     }
 }

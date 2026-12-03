@@ -52,7 +52,7 @@ pub(crate) use reserved::{is_reserved_service, is_runtime_registrable};
 pub(crate) use serve_register::register_served;
 pub(crate) use serve_rule::{admit_serve, is_serve_port, serves, ServeRefusal, SERVE_NAME_MAX};
 pub(crate) use system_names::{is_reserved_form, is_system_name};
-pub use unregister::{unregister_endpoint_by_name, unregister_endpoints_for_pid};
+pub use unregister::unregister_endpoints_for_pid;
 
 pub const MAX_SERVICES: usize = 256;
 pub(self) static ENDPOINTS: Mutex<Vec<ServiceEndpoint>> = Mutex::new(Vec::new());

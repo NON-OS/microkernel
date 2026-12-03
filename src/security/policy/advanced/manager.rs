@@ -49,8 +49,4 @@ impl AdvancedSecurityManager {
         }
         Ok(())
     }
-    pub fn report_violation(&self, msg: &str) {
-        self.violations.fetch_add(1, Ordering::Release);
-        crate::log::security_log!("SECURITY VIOLATION: {}", msg);
-    }
 }

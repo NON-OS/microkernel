@@ -240,22 +240,6 @@ impl ProcessControlBlock {
         self.tls_base.store(base, Ordering::Release);
     }
     #[inline]
-    pub fn get_stack_base(&self) -> u64 {
-        self.stack_base.load(Ordering::Acquire)
-    }
-    #[inline]
-    pub fn set_stack_base(&self, base: u64) {
-        self.stack_base.store(base, Ordering::Release);
-    }
-    #[inline]
-    pub fn get_clear_child_tid(&self) -> u64 {
-        self.clear_child_tid.load(Ordering::Acquire)
-    }
-    #[inline]
-    pub fn set_clear_child_tid(&self, tidptr: u64) {
-        self.clear_child_tid.store(tidptr, Ordering::Release);
-    }
-    #[inline]
     pub fn name(&self) -> String {
         self.name.lock().clone()
     }
@@ -270,32 +254,7 @@ impl ProcessControlBlock {
     }
 
     #[inline]
-    pub fn is_thread(&self) -> bool {
-        self.thread_group
-            .as_ref()
-            .map(|tg| tg.thread_count() > 1 || self.pid != tg.tgid)
-            .unwrap_or(false)
-    }
-
-    #[inline]
     pub fn is_group_leader(&self) -> bool {
         self.thread_group.as_ref().map(|tg| tg.is_leader(self.pid)).unwrap_or(true)
-    }
-
-    const FLAG_CONTINUED: u64 = 1 << 63;
-
-    #[inline]
-    pub fn was_continued(&self) -> bool {
-        (self.flags.load(Ordering::Acquire) & Self::FLAG_CONTINUED) != 0
-    }
-
-    #[inline]
-    pub fn set_continued(&self) {
-        self.flags.fetch_or(Self::FLAG_CONTINUED, Ordering::Release);
-    }
-
-    #[inline]
-    pub fn clear_continued(&self) {
-        self.flags.fetch_and(!Self::FLAG_CONTINUED, Ordering::Release);
     }
 }

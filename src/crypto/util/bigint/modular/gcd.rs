@@ -49,12 +49,4 @@ impl BigUint {
             b = b.shr_bits(b.trailing_zeros());
         }
     }
-
-    pub fn lcm(&self, other: &Self) -> Self {
-        if self.is_zero() || other.is_zero() {
-            return Self::zero();
-        }
-        let g = self.gcd(other);
-        (self / &g) * other
-    }
 }

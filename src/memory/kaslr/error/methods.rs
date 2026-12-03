@@ -32,11 +32,4 @@ impl KaslrError {
             Self::KeyDerivationFailed => "Key derivation failed",
         }
     }
-
-    pub fn is_security_critical(&self) -> bool {
-        matches!(
-            self,
-            Self::InsufficientEntropy | Self::IntegrityCheckFailed | Self::SlideNotAligned
-        )
-    }
 }

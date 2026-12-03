@@ -25,24 +25,12 @@ pub use core::*;
 pub use format::*;
 pub use time::*;
 
-pub fn get_unix_time() -> u64 {
-    unix_ms() / 1000
-}
-
 pub fn uptime_seconds() -> u64 {
     crate::sys::timer::uptime::uptime_seconds()
 }
 
 pub fn unix_timestamp() -> u64 {
     crate::sys::timer::uptime::uptime_seconds() + 1704067200
-}
-
-pub fn boot_time_secs() -> u64 {
-    1704067200
-}
-
-pub fn system_time_secs() -> u64 {
-    boot_time_secs() + uptime_seconds()
 }
 
 pub fn uptime_ns() -> u64 {

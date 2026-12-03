@@ -68,6 +68,5 @@ pub use responsive_lock::Responsive;
 pub use serve::{in_serve_units, serve_shootdowns, SERVE_UNIT};
 pub use sole_cpu::sole_cpu_apic_id;
 pub(crate) use state::{cpu_count, cpu_is_offline, cpu_is_online, cpu_is_starting, cpus_online};
-pub use stats::*;
 pub use ticket::{TicketGuard, TicketMutex};
 pub use types::*;

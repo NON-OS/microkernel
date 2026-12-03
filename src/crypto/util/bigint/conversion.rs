@@ -52,36 +52,6 @@ impl BigUint {
         }
     }
 
-    pub fn to_bytes_be_padded(&self, size: usize) -> Option<Vec<u8>> {
-        let bytes = self.to_bytes_be();
-        if bytes.len() > size {
-            return None;
-        }
-
-        let mut result = vec![0u8; size];
-        let start = size - bytes.len();
-        result[start..].copy_from_slice(&bytes);
-        Some(result)
-    }
-
-    pub fn to_bytes_le(&self) -> Vec<u8> {
-        if self.is_zero() {
-            return vec![0];
-        }
-
-        let mut bytes = Vec::with_capacity(self.limbs.len() * 8);
-
-        for &limb in &self.limbs {
-            bytes.extend_from_slice(&limb.to_le_bytes());
-        }
-
-        while bytes.len() > 1 && bytes.last() == Some(&0) {
-            bytes.pop();
-        }
-
-        bytes
-    }
-
     pub fn to_hex(&self) -> String {
         if self.is_zero() {
             return String::from("0");
@@ -116,15 +86,6 @@ impl BigUint {
             Some(0)
         } else {
             None
-        }
-    }
-
-    pub fn to_u128(&self) -> Option<u128> {
-        match self.limbs.len() {
-            0 => Some(0),
-            1 => Some(self.limbs[0] as u128),
-            2 => Some((self.limbs[1] as u128) << 64 | (self.limbs[0] as u128)),
-            _ => None,
         }
     }
 }

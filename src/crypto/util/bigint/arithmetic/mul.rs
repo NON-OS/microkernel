@@ -18,7 +18,6 @@ extern crate alloc;
 
 use super::super::BigUint;
 use alloc::vec;
-use alloc::vec::Vec;
 use core::ops::Mul;
 
 impl Mul<&BigUint> for &BigUint {
@@ -78,30 +77,6 @@ impl Mul<BigUint> for &BigUint {
 }
 
 impl BigUint {
-    pub fn mul_u64(&self, val: u64) -> Self {
-        if val == 0 || self.is_zero() {
-            return Self::zero();
-        }
-        if val == 1 {
-            return self.clone();
-        }
-
-        let mut result = Vec::with_capacity(self.limbs.len() + 1);
-        let mut carry = 0u128;
-
-        for &limb in &self.limbs {
-            let product = (limb as u128) * (val as u128) + carry;
-            result.push(product as u64);
-            carry = product >> 64;
-        }
-
-        if carry != 0 {
-            result.push(carry as u64);
-        }
-
-        BigUint { limbs: result }
-    }
-
     pub fn square(&self) -> Self {
         if self.is_zero() {
             return Self::zero();

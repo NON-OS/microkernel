@@ -62,31 +62,6 @@ impl DeviceClassStats {
         }
     }
 
-    pub fn record_device(&mut self, class: u8) {
-        use super::super::constants::*;
-        match class {
-            CLASS_UNCLASSIFIED => self.unclassified += 1,
-            CLASS_MASS_STORAGE => self.mass_storage += 1,
-            CLASS_NETWORK => self.network += 1,
-            CLASS_DISPLAY => self.display += 1,
-            CLASS_MULTIMEDIA => self.multimedia += 1,
-            CLASS_MEMORY => self.memory += 1,
-            CLASS_BRIDGE => self.bridge += 1,
-            CLASS_SIMPLE_COMM => self.simple_comm += 1,
-            CLASS_BASE_PERIPHERAL => self.base_peripheral += 1,
-            CLASS_INPUT => self.input += 1,
-            CLASS_DOCKING => self.docking += 1,
-            CLASS_PROCESSOR => self.processor += 1,
-            CLASS_SERIAL_BUS => self.serial_bus += 1,
-            CLASS_WIRELESS => self.wireless += 1,
-            CLASS_INTELLIGENT_IO => self.intelligent_io += 1,
-            CLASS_SATELLITE_COMM => self.satellite_comm += 1,
-            CLASS_ENCRYPTION => self.encryption += 1,
-            CLASS_SIGNAL_PROCESSING => self.signal_processing += 1,
-            _ => self.other += 1,
-        }
-    }
-
     pub fn total(&self) -> u64 {
         self.unclassified
             + self.mass_storage

@@ -58,9 +58,6 @@ impl FrameAllocator {
     pub fn is_initialized(&self) -> bool {
         self.initialized
     }
-    pub fn total_frames_remaining(&self) -> usize {
-        self.usable.iter().map(|r| r.frames_remaining()).sum()
-    }
 }
 
 impl Default for FrameAllocator {

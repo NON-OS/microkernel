@@ -53,14 +53,6 @@ impl MmioRegion {
         offset.checked_add(access_size).map(|end| end <= self.size).unwrap_or(false)
     }
 
-    pub fn offset_addr(&self, offset: usize) -> Option<VirtAddr> {
-        if offset < self.size {
-            Some(VirtAddr::new(self.va.as_u64() + offset as u64))
-        } else {
-            None
-        }
-    }
-
     /// Vend a typed accessor for a register at `offset` within this
     /// mapped region. Returns `None` if `offset + size_of::<T>()` would
     /// fall outside the region.

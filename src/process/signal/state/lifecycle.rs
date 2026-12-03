@@ -14,17 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use alloc::collections::VecDeque;
-use core::sync::atomic::{AtomicU64, Ordering};
-
 use super::core::SignalState;
 
-impl SignalState {
-    pub fn clone_for_fork(&self) -> Self {
-        Self {
-            pending: AtomicU64::new(0),
-            blocked: AtomicU64::new(self.blocked.load(Ordering::Relaxed)),
-            queue: VecDeque::new(),
-        }
-    }
-}
+impl SignalState {}

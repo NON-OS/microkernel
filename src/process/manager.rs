@@ -39,10 +39,6 @@ impl ProcessManager {
         self.processes.read().get(&pid).cloned()
     }
 
-    pub fn get_active_process_count(&self) -> usize {
-        self.processes.read().len()
-    }
-
     pub fn upsert(&self, p: Process) {
         self.processes.write().insert(p.pid, p);
     }

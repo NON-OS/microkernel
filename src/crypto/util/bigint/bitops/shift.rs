@@ -18,7 +18,6 @@ extern crate alloc;
 
 use super::super::{BigUint, LIMB_BITS};
 use alloc::vec;
-use alloc::vec::Vec;
 
 impl BigUint {
     pub fn shl_bits(&self, n: usize) -> Self {
@@ -78,44 +77,6 @@ impl BigUint {
                     result[i] |= self.limbs[i + limb_shift + 1] << (LIMB_BITS - bit_shift);
                 }
             }
-        }
-
-        Self::normalize(result)
-    }
-
-    pub fn shl_1(&self) -> Self {
-        if self.is_zero() {
-            return Self::zero();
-        }
-
-        let mut result = Vec::with_capacity(self.limbs.len() + 1);
-        let mut carry = 0u64;
-
-        for &limb in &self.limbs {
-            let new_carry = limb >> 63;
-            result.push((limb << 1) | carry);
-            carry = new_carry;
-        }
-
-        if carry != 0 {
-            result.push(carry);
-        }
-
-        Self { limbs: result }
-    }
-
-    pub fn shr_1(&self) -> Self {
-        if self.is_zero() {
-            return Self::zero();
-        }
-
-        let mut result = vec![0u64; self.limbs.len()];
-        let mut carry = 0u64;
-
-        for i in (0..self.limbs.len()).rev() {
-            let new_carry = (self.limbs[i] & 1) << 63;
-            result[i] = (self.limbs[i] >> 1) | carry;
-            carry = new_carry;
         }
 
         Self::normalize(result)

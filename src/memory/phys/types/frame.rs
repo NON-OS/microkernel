@@ -14,8 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::memory::addr::PhysAddr;
-
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 #[repr(transparent)]
 pub struct Frame(pub u64);
@@ -29,16 +27,6 @@ impl Frame {
     #[inline]
     pub const fn addr(&self) -> u64 {
         self.0
-    }
-
-    #[inline]
-    pub fn as_phys_addr(&self) -> PhysAddr {
-        PhysAddr::new(self.0)
-    }
-
-    #[inline]
-    pub fn from_phys_addr(addr: PhysAddr) -> Self {
-        Self(addr.as_u64())
     }
 
     #[inline]

@@ -70,39 +70,6 @@ impl UefiError {
         }
     }
 
-    pub const fn to_efi_status(&self) -> u64 {
-        match self {
-            UefiError::NotInitialized => status::EFI_NOT_STARTED,
-            UefiError::AlreadyInitialized => status::EFI_ALREADY_STARTED,
-            UefiError::RuntimeServicesNotAvailable => status::EFI_UNSUPPORTED,
-            UefiError::BootServicesExited => status::EFI_UNSUPPORTED,
-            UefiError::VariableNotFound { .. } => status::EFI_NOT_FOUND,
-            UefiError::VariableWriteFailed { status } => *status,
-            UefiError::VariableReadFailed { status } => *status,
-            UefiError::InvalidSignature { .. } => status::EFI_COMPROMISED_DATA,
-            UefiError::CrcMismatch { .. } => status::EFI_CRC_ERROR,
-            UefiError::SecureBootFailed => status::EFI_SECURITY_VIOLATION,
-            UefiError::NotInSetupMode => status::EFI_ACCESS_DENIED,
-            UefiError::InvalidGuid => status::EFI_INVALID_PARAMETER,
-            UefiError::BufferTooSmall { .. } => status::EFI_BUFFER_TOO_SMALL,
-            UefiError::AccessDenied => status::EFI_ACCESS_DENIED,
-            UefiError::WriteProtected => status::EFI_WRITE_PROTECTED,
-            UefiError::SecurityViolation => status::EFI_SECURITY_VIOLATION,
-            UefiError::OutOfResources => status::EFI_OUT_OF_RESOURCES,
-            UefiError::InvalidParameter { .. } => status::EFI_INVALID_PARAMETER,
-            UefiError::SignatureListParseError { .. } => status::EFI_COMPROMISED_DATA,
-            UefiError::HashNotInDatabase => status::EFI_NOT_FOUND,
-            UefiError::HashRevoked => status::EFI_SECURITY_VIOLATION,
-            UefiError::AllocationFailed { .. } => status::EFI_OUT_OF_RESOURCES,
-            UefiError::NullPointer { .. } => status::EFI_INVALID_PARAMETER,
-            UefiError::Timeout { .. } => status::EFI_TIMEOUT,
-            UefiError::UnsupportedRevision { .. } => status::EFI_INCOMPATIBLE_VERSION,
-            UefiError::ProtocolNotFound { .. } => status::EFI_NOT_FOUND,
-            UefiError::VariableNameTooLong { .. } => status::EFI_INVALID_PARAMETER,
-            UefiError::VariableDataTooLarge { .. } => status::EFI_BAD_BUFFER_SIZE,
-        }
-    }
-
     pub const fn is_recoverable(&self) -> bool {
         matches!(
             self,

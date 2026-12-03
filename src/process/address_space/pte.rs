@@ -39,10 +39,6 @@ impl PageTableEntry {
         self.0 & pte_flags::WRITABLE != 0
     }
 
-    pub fn is_user_accessible(&self) -> bool {
-        self.0 & pte_flags::USER_ACCESSIBLE != 0
-    }
-
     pub fn is_huge_page(&self) -> bool {
         self.0 & pte_flags::HUGE_PAGE != 0
     }

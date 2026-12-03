@@ -32,8 +32,4 @@ impl MmuError {
     pub fn is_fatal(&self) -> bool {
         matches!(self, Self::NxNotSupported | Self::FrameAllocationFailed | Self::NoPageTableLoaded)
     }
-
-    pub fn is_security_violation(&self) -> bool {
-        matches!(self, Self::WXViolation)
-    }
 }

@@ -21,17 +21,6 @@ impl BootStage {
         matches!(self, Self::Complete)
     }
 
-    pub const fn is_early(self) -> bool {
-        matches!(self, Self::Entry | Self::SerialInit | Self::VgaInit | Self::CpuDetect)
-    }
-
-    pub const fn has_interrupts(self) -> bool {
-        matches!(
-            self,
-            Self::IdtSetup | Self::MemoryValidation | Self::KernelTransfer | Self::Complete
-        )
-    }
-
     pub fn all() -> impl Iterator<Item = Self> {
         (0..Self::COUNT).map(|i| Self::from_u8(i as u8))
     }

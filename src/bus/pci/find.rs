@@ -59,15 +59,6 @@ pub fn find_devices(class: u8, subclass: u8) -> impl Iterator<Item = PciDevice> 
     })
 }
 
-pub fn get_device(index: usize) -> Option<PciDevice> {
-    let count = DEVICE_COUNT.load(Ordering::Relaxed) as usize;
-    if index < count {
-        Some(unsafe { DEVICES[index] })
-    } else {
-        None
-    }
-}
-
 pub fn device_count() -> usize {
     DEVICE_COUNT.load(Ordering::Relaxed) as usize
 }
@@ -115,17 +106,4 @@ pub fn rescan() {
 
 pub struct PciDriver {
     pub name: alloc::string::String,
-}
-
-pub fn list_drivers() -> alloc::vec::Vec<PciDriver> {
-    extern crate alloc;
-    alloc::vec![PciDriver { name: alloc::string::String::from("pci-generic") }]
-}
-
-pub fn get_driver_devices(_driver: &str) -> alloc::vec::Vec<alloc::string::String> {
-    extern crate alloc;
-    enumerate_devices()
-        .iter()
-        .map(|d| alloc::format!("0000:{:02x}:{:02x}.{}", d.bus, d.device, d.function))
-        .collect()
 }

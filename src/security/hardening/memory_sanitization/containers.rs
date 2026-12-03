@@ -27,10 +27,6 @@ impl<T> SensitiveData<T> {
         Self { data, sanitize_on_drop: true }
     }
 
-    pub fn new_no_sanitize(data: T) -> Self {
-        Self { data, sanitize_on_drop: false }
-    }
-
     pub fn as_ref(&self) -> &T {
         &self.data
     }

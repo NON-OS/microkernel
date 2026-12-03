@@ -15,30 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::cpu::current_cpu;
-use crate::process::scheduler::preemption::{clear_reschedule, need_reschedule};
 use core::sync::atomic::Ordering;
-
-#[inline]
-pub fn preempt_disable() {
-    current_cpu().preempt_disable_count.fetch_add(1, Ordering::Relaxed);
-}
-
-#[inline]
-pub fn preempt_enable() {
-    let count = current_cpu().preempt_disable_count.fetch_sub(1, Ordering::Relaxed);
-    if count == 1 {
-        maybe_reschedule();
-    }
-}
 
 #[inline]
 pub fn preempt_enabled() -> bool {
     current_cpu().preempt_disable_count.load(Ordering::Relaxed) == 0
-}
-
-fn maybe_reschedule() {
-    if need_reschedule() {
-        clear_reschedule();
-        crate::sched::schedule();
-    }
 }

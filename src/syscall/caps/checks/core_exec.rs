@@ -18,27 +18,7 @@ use crate::capabilities::{Capability, CapabilityToken};
 
 impl CapabilityToken {
     #[inline]
-    pub fn can_exit(&self) -> bool {
-        self.grants(Capability::CoreExec) && self.is_valid()
-    }
-    #[inline]
     pub fn can_getpid(&self) -> bool {
-        self.grants(Capability::CoreExec) && self.is_valid()
-    }
-    #[inline]
-    pub fn can_fork(&self) -> bool {
-        self.grants(Capability::CoreExec) && self.is_valid()
-    }
-    #[inline]
-    pub fn can_exec(&self) -> bool {
-        self.grants(Capability::CoreExec) && self.is_valid()
-    }
-    #[inline]
-    pub fn can_wait(&self) -> bool {
-        self.grants(Capability::CoreExec) && self.is_valid()
-    }
-    #[inline]
-    pub fn can_signal(&self) -> bool {
         self.grants(Capability::CoreExec) && self.is_valid()
     }
 }

@@ -20,7 +20,7 @@ use super::account::UserAccount;
 use super::session::UserSession;
 use super::types::{PrivilegeLevel, SessionState, GID_USERS, UID_DEFAULT, UID_ROOT};
 use crate::time::current_ticks;
-use alloc::{collections::BTreeMap, string::String, vec::Vec};
+use alloc::{collections::BTreeMap, string::String};
 use core::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use spin::RwLock;
 
@@ -142,30 +142,6 @@ impl SessionManager {
         self.current_session.store(session_id, Ordering::SeqCst);
     }
 
-    pub fn touch_session(&self, session_id: u64) {
-        if let Some(session) = self.sessions.write().get_mut(&session_id) {
-            session.touch();
-        }
-    }
-
-    pub fn cleanup_expired(&self) {
-        let mut sessions = self.sessions.write();
-        let expired: Vec<u64> =
-            sessions.iter().filter(|(_, s)| s.is_expired()).map(|(&id, _)| id).collect();
-
-        for id in expired {
-            sessions.remove(&id);
-        }
-    }
-
-    pub fn list_sessions(&self) -> Vec<(u64, String, SessionState)> {
-        self.sessions.read().iter().map(|(&id, s)| (id, s.username.clone(), s.state)).collect()
-    }
-
-    pub fn get_env(&self, session_id: u64, key: &str) -> Option<String> {
-        self.sessions.read().get(&session_id)?.env.get(key).cloned()
-    }
-
     pub fn set_env(&self, session_id: u64, key: &str, value: &str) -> Result<(), &'static str> {
         self.sessions.write().get_mut(&session_id).ok_or("Session not found")?.set_env(key, value);
         Ok(())
@@ -179,15 +155,6 @@ impl SessionManager {
         Ok(self.sessions.read().get(&session_id).ok_or("Session not found")?.cwd.clone())
     }
 
-    pub fn check_privilege(&self, session_id: u64, required: PrivilegeLevel) -> bool {
-        if let Some(session) = self.sessions.read().get(&session_id) {
-            if let Some(user) = self.get_user(session.uid) {
-                return user.has_privilege(required) || session.elevated;
-            }
-        }
-        false
-    }
-
     pub fn elevate(&self, session_id: u64, root_password: &str) -> Result<(), &'static str> {
         let root = self.get_user(UID_ROOT).ok_or("Root user not found")?;
         if !root.verify_password(root_password) {
@@ -196,11 +163,6 @@ impl SessionManager {
 
         self.sessions.write().get_mut(&session_id).ok_or("Session not found")?.elevated = true;
 
-        Ok(())
-    }
-
-    pub fn drop_privileges(&self, session_id: u64) -> Result<(), &'static str> {
-        self.sessions.write().get_mut(&session_id).ok_or("Session not found")?.elevated = false;
         Ok(())
     }
 

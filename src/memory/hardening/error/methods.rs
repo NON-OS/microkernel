@@ -34,24 +34,7 @@ impl HardeningError {
         }
     }
 
-    pub const fn is_security_violation(&self) -> bool {
-        matches!(
-            self,
-            Self::WXViolation
-                | Self::GuardPageViolation
-                | Self::StackOverflow
-                | Self::HeapCorruption
-                | Self::DoubleFree
-                | Self::UseAfterFree
-                | Self::CanaryCorrupted
-        )
-    }
-
     pub const fn is_fatal(&self) -> bool {
         matches!(self, Self::StackOverflow | Self::HeapCorruption | Self::CanaryCorrupted)
-    }
-
-    pub const fn is_memory_safety_issue(&self) -> bool {
-        matches!(self, Self::DoubleFree | Self::UseAfterFree | Self::HeapCorruption)
     }
 }

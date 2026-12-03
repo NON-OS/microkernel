@@ -54,56 +54,14 @@ impl PciManager {
         self.devices.iter().find(|d| d.class() == class && d.subclass() == subclass)
     }
 
-    pub fn find_by_class_progif(&self, class: u8, subclass: u8, progif: u8) -> Option<&PciDevice> {
-        self.devices
-            .iter()
-            .find(|d| d.class() == class && d.subclass() == subclass && d.prog_if() == progif)
-    }
-
-    pub fn find_by_vendor_device(&self, vendor: u16, device: u16) -> Option<&PciDevice> {
-        self.devices.iter().find(|d| d.vendor_id() == vendor && d.device_id_value() == device)
-    }
-
     pub fn find_by_address(&self, bus: u8, device: u8, function: u8) -> Option<&PciDevice> {
         self.devices
             .iter()
             .find(|d| d.bus() == bus && d.device() == device && d.function() == function)
     }
 
-    pub fn find_all_by_class(&self, class: u8) -> Vec<&PciDevice> {
-        self.devices.iter().filter(|d| d.class() == class).collect()
-    }
-
-    pub fn find_usb_controllers(&self) -> Vec<&PciDevice> {
-        self.devices.iter().filter(|d| d.is_usb_controller()).collect()
-    }
-
-    pub fn find_nvme_controllers(&self) -> Vec<&PciDevice> {
-        self.devices.iter().filter(|d| d.is_nvme_controller()).collect()
-    }
-
-    pub fn find_ahci_controllers(&self) -> Vec<&PciDevice> {
-        self.devices.iter().filter(|d| d.is_ahci_controller()).collect()
-    }
-
-    pub fn find_network_controllers(&self) -> Vec<&PciDevice> {
-        self.devices.iter().filter(|d| d.is_network_controller()).collect()
-    }
-
-    pub fn find_display_controllers(&self) -> Vec<&PciDevice> {
-        self.devices.iter().filter(|d| d.is_display_controller()).collect()
-    }
-
     pub fn find_bridges(&self) -> Vec<&PciDevice> {
         self.devices.iter().filter(|d| d.is_bridge()).collect()
-    }
-
-    pub fn find_pcie_devices(&self) -> Vec<&PciDevice> {
-        self.devices.iter().filter(|d| d.is_pcie()).collect()
-    }
-
-    pub fn find_msix_capable(&self) -> Vec<&PciDevice> {
-        self.devices.iter().filter(|d| d.supports_msix()).collect()
     }
 
     pub fn get_stats(&self) -> PciStats {

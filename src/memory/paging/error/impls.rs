@@ -47,8 +47,4 @@ impl PagingError {
             Self::NoActivePageTable | Self::FrameAllocationFailed | Self::KernelSpaceViolation
         )
     }
-
-    pub const fn is_security_violation(&self) -> bool {
-        matches!(self, Self::WXViolation | Self::PermissionDenied | Self::KernelSpaceViolation)
-    }
 }

@@ -33,24 +33,4 @@ impl PciDevice {
     pub fn is_bridge(&self) -> bool {
         matches!(self.header_type, HeaderType::PciToPciBridge | HeaderType::CardBusBridge)
     }
-
-    pub fn is_usb_controller(&self) -> bool {
-        self.class_code.is_usb()
-    }
-
-    pub fn is_nvme_controller(&self) -> bool {
-        self.class_code.is_nvme()
-    }
-
-    pub fn is_ahci_controller(&self) -> bool {
-        self.class_code.is_ahci()
-    }
-
-    pub fn is_network_controller(&self) -> bool {
-        self.class_code.is_network()
-    }
-
-    pub fn is_display_controller(&self) -> bool {
-        self.class_code.is_display()
-    }
 }

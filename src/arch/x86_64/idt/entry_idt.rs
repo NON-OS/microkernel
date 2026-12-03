@@ -93,9 +93,6 @@ impl IdtEntry {
     pub fn set_ist(&mut self, ist: u8) {
         self.ist = ist & 0x7;
     }
-    pub fn set_dpl(&mut self, dpl: u8) {
-        self.type_attr = (self.type_attr & !0x60) | ((dpl & 0x3) << 5);
-    }
 }
 
 impl core::fmt::Debug for IdtEntry {

@@ -31,10 +31,6 @@ pub struct SigInfo {
 }
 
 impl SigInfo {
-    pub fn new_fault(signo: u8, code: SigCode, addr: u64) -> Self {
-        Self { signo, code, addr, ..Self::default() }
-    }
-
     pub fn new_child(
         signo: u8,
         child_pid: u32,
@@ -45,20 +41,6 @@ impl SigInfo {
         Self { signo, code, pid: child_pid, uid: child_uid, status, ..Self::default() }
     }
 
-    pub fn new_timer(signo: u8, timer_id: i32, overrun: i32) -> Self {
-        Self {
-            signo,
-            code: SigCode::TIMER,
-            pid: timer_id as u32,
-            status: overrun,
-            ..Self::default()
-        }
-    }
-
-    pub fn new_poll(signo: u8, band: i64, fd: i32) -> Self {
-        Self { signo, code: SigCode::POLL_IN, pid: fd as u32, band, ..Self::default() }
-    }
-
     pub fn with_value(mut self, value: i64) -> Self {
         self.value = value;
         self
@@ -66,9 +48,5 @@ impl SigInfo {
 
     pub fn is_from_user(&self) -> bool {
         matches!(self.code, SigCode::USER | SigCode::QUEUE | SigCode::TKILL)
-    }
-
-    pub fn is_from_kernel(&self) -> bool {
-        self.code == SigCode::KERNEL
     }
 }

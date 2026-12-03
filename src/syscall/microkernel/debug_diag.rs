@@ -13,8 +13,3 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-
-pub fn emit_debug_diag(code: u64) {
-    let mut l = crate::sys::serial::Line::new();
-    l.str(b"[MkDebug-DIAG ").hex(code).str(b"]").end();
-}

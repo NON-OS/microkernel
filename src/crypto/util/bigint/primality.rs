@@ -154,8 +154,4 @@ impl BigUint {
             }
         }
     }
-
-    pub fn is_prime(&self, k: usize) -> bool {
-        self.is_probably_prime(k)
-    }
 }

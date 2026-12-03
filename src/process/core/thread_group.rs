@@ -38,20 +38,6 @@ impl ThreadGroup {
         }
     }
 
-    pub fn new_with_shared_memory(leader_pid: Pid, memory: Arc<Mutex<MemoryState>>) -> Self {
-        Self {
-            tgid: leader_pid,
-            threads: RwLock::new(vec![leader_pid]),
-            shared_memory: Some(memory),
-            active_threads: AtomicU32::new(1),
-        }
-    }
-
-    pub fn add_thread(&self, tid: Pid) {
-        self.threads.write().push(tid);
-        self.active_threads.fetch_add(1, Ordering::AcqRel);
-    }
-
     pub fn remove_thread(&self, tid: Pid) {
         let mut threads = self.threads.write();
         if let Some(pos) = threads.iter().position(|&t| t == tid) {

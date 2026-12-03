@@ -69,14 +69,6 @@ impl Platform {
             _ => 100,
         }
     }
-    pub const fn console_type(&self) -> ConsoleType {
-        match self {
-            Self::QemuTcg | Self::QemuKvm => ConsoleType::Serial,
-            Self::Vmware | Self::VirtualBox => ConsoleType::Vga,
-            Self::HyperV => ConsoleType::EfiConsole,
-            _ => ConsoleType::Serial,
-        }
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

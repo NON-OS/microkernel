@@ -71,16 +71,6 @@ impl QuantumKey {
         self.expires_at
     }
 
-    /// Get usage count
-    pub fn get_usage_count(&self) -> u64 {
-        self.usage_count.load(core::sync::atomic::Ordering::Relaxed)
-    }
-
-    /// Increment usage count
-    pub fn increment_usage(&self) {
-        self.usage_count.fetch_add(1, core::sync::atomic::Ordering::Relaxed);
-    }
-
     /// Check if key is expired
     pub fn is_expired(&self, current_time: u64) -> bool {
         current_time > self.expires_at
@@ -131,29 +121,9 @@ impl Default for QuantumKeyRotationPolicy {
 }
 
 impl QuantumKeyRotationPolicy {
-    /// Get rotation interval in seconds
-    pub fn rotation_interval(&self) -> u64 {
-        self.rotation_interval_secs
-    }
-
     /// Get max usage before rotation
     pub fn max_usage(&self) -> u64 {
         self.max_usage
-    }
-
-    /// Check if expiry enforcement is enabled
-    pub fn enforces_expiry(&self) -> bool {
-        self.enforce_expiry
-    }
-
-    /// Check if key needs rotation based on age
-    pub fn needs_rotation_by_age(&self, created_at: u64, current_time: u64) -> bool {
-        current_time.saturating_sub(created_at) >= self.rotation_interval_secs
-    }
-
-    /// Check if key needs rotation based on usage
-    pub fn needs_rotation_by_usage(&self, usage_count: u64) -> bool {
-        usage_count >= self.max_usage
     }
 }
 

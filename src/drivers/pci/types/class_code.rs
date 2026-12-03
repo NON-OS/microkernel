@@ -40,26 +40,6 @@ impl ClassCode {
     pub fn is_storage(&self) -> bool {
         self.class == CLASS_MASS_STORAGE
     }
-
-    pub fn is_network(&self) -> bool {
-        self.class == CLASS_NETWORK
-    }
-
-    pub fn is_display(&self) -> bool {
-        self.class == CLASS_DISPLAY
-    }
-
-    pub fn is_usb(&self) -> bool {
-        self.class == CLASS_SERIAL_BUS && self.subclass == SUBCLASS_SERIAL_USB
-    }
-
-    pub fn is_nvme(&self) -> bool {
-        self.class == CLASS_MASS_STORAGE && self.subclass == SUBCLASS_STORAGE_NVM
-    }
-
-    pub fn is_ahci(&self) -> bool {
-        self.class == CLASS_MASS_STORAGE && self.subclass == SUBCLASS_STORAGE_SATA
-    }
 }
 
 impl fmt::Display for ClassCode {

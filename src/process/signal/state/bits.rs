@@ -23,23 +23,11 @@ impl SignalState {
         self.pending.load(Ordering::Acquire) & mask_of(signo) != 0
     }
 
-    pub fn is_blocked(&self, signo: u8) -> bool {
-        self.blocked.load(Ordering::Acquire) & mask_of(signo) != 0
-    }
-
     pub fn clear_pending(&self, signo: u8) {
         self.pending.fetch_and(!mask_of(signo), Ordering::AcqRel);
     }
 
     pub fn set_blocked(&self, signo: u8) {
         self.blocked.fetch_or(mask_of(signo), Ordering::AcqRel);
-    }
-
-    pub fn clear_blocked(&self, signo: u8) {
-        self.blocked.fetch_and(!mask_of(signo), Ordering::AcqRel);
-    }
-
-    pub fn get_pending_mask(&self) -> u64 {
-        self.pending.load(Ordering::Acquire)
     }
 }

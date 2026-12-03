@@ -44,16 +44,8 @@ impl BridgeInfo {
         }
     }
 
-    pub fn io_window(&self) -> (u32, u32) {
-        (self.io_base, self.io_limit)
-    }
-
     pub fn memory_window(&self) -> (u32, u32) {
         (self.memory_base, self.memory_limit)
-    }
-
-    pub fn prefetch_window(&self) -> (u64, u64) {
-        (self.prefetch_base, self.prefetch_limit)
     }
 }
 

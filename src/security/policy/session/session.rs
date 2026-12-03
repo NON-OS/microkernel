@@ -82,16 +82,8 @@ impl UserSession {
         now.saturating_sub(self.last_activity) > SESSION_TIMEOUT_TICKS
     }
 
-    pub fn get_env(&self, key: &str) -> Option<&String> {
-        self.env.get(key)
-    }
-
     pub fn set_env(&mut self, key: &str, value: &str) {
         self.env.insert(String::from(key), String::from(value));
-    }
-
-    pub fn unset_env(&mut self, key: &str) {
-        self.env.remove(key);
     }
 
     pub fn chdir(&mut self, path: &str) -> Result<(), &'static str> {

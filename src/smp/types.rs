@@ -208,61 +208,6 @@ impl CpuDescriptor {
         self.cpu_id.store(cpu_id, Ordering::Relaxed);
         self.apic_id.store(apic_id, Ordering::Release);
     }
-
-    /// Get NUMA node
-    pub fn get_numa_node(&self) -> u32 {
-        self.numa_node
-    }
-
-    /// Get stack base address
-    pub fn get_stack_base(&self) -> u64 {
-        self.stack_base.load(Ordering::Acquire)
-    }
-
-    /// Get stack size
-    pub fn get_stack_size(&self) -> usize {
-        self.stack_size.load(Ordering::Acquire)
-    }
-
-    /// Get idle cycles
-    pub fn get_idle_cycles(&self) -> u64 {
-        self.idle_cycles.load(Ordering::Relaxed)
-    }
-
-    /// Get total cycles
-    pub fn get_total_cycles(&self) -> u64 {
-        self.total_cycles.load(Ordering::Relaxed)
-    }
-
-    /// Get current PID
-    pub fn get_current_pid(&self) -> u32 {
-        self.current_pid.load(Ordering::Relaxed)
-    }
-
-    /// Get preempt disable count
-    pub fn get_preempt_disable_count(&self) -> u32 {
-        self.preempt_disable_count.load(Ordering::Relaxed)
-    }
-
-    /// Check if in interrupt
-    pub fn is_in_interrupt(&self) -> bool {
-        self.in_interrupt.load(Ordering::Relaxed)
-    }
-
-    /// Get last error
-    pub fn get_last_error(&self) -> u32 {
-        self.last_error.load(Ordering::Relaxed)
-    }
-
-    /// Calculate CPU utilization
-    pub fn get_utilization(&self) -> f64 {
-        let total = self.total_cycles.load(Ordering::Relaxed);
-        if total == 0 {
-            return 0.0;
-        }
-        let idle = self.idle_cycles.load(Ordering::Relaxed);
-        1.0 - (idle as f64 / total as f64)
-    }
 }
 
 #[derive(Debug)]
@@ -337,10 +282,5 @@ impl SmpStats {
     /// Get BSP APIC ID
     pub fn bsp_apic_id(&self) -> u32 {
         self.bsp_apic_id
-    }
-
-    /// Get per-CPU stats
-    pub fn per_cpu_stats(&self) -> &[CpuStats] {
-        &self.per_cpu
     }
 }

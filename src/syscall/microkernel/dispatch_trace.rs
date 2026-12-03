@@ -13,8 +13,3 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-
-pub fn trace_syscall(tag: u32) {
-    let mut l = crate::sys::serial::Line::new();
-    l.str(b"[SC ").hex(tag as u64).str(b"]").end();
-}
