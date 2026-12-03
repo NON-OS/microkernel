@@ -38,16 +38,13 @@ contract the code owes. Moving an entry to level 2 or 1 is tracked work.
 | `Bitmap` | `src/memory/phys/bitmap` | `userland/mechanism_proofs` (differential tests and Kani over the bit-index arithmetic in `index.rs`) |
 | `Interval`, `Vma` | `src/memory/region` | `userland/mechanism_proofs` (differential tests and Kani over the range algebra in `overlap.rs`) |
 | `Timer` | `src/process/scheduler/smp` | `userland/mechanism_proofs` (differential tests and Kani over the elapsed-tick test in `interval.rs`) |
-| `Quota` | `src/capabilities/resource` | `userland/mechanism_proofs` (differential tests and Kani over the check in `limits.rs`) |
 | `Ring` | `src/kernel_core/surface_registry` | `userland/mechanism_proofs` (differential tests and Kani over the index wrap in `ring_math.rs`) |
 | `Mmio` | `src/drivers/security` | `userland/mechanism_proofs` (differential tests and Kani over the window check in `mmio_range.rs`) |
 | `Refcount` | `src/memory/page_info` | `userland/mechanism_proofs` (differential tests and Kani over the decrement in `refcount.rs`) |
-| `Nonce` | `src/capabilities/resource` | `userland/mechanism_proofs` (differential tests and Kani over the composition in `nonce_compose.rs`) |
-| `Bounds` | `src/elf/reloc` | `userland/mechanism_proofs` (differential tests and Kani over the range test in `range.rs`) |
+| `Bounds` | `src/elf/loader/core/writable.rs` | `userland/mechanism_proofs` (differential tests and Kani over `range` and `covers`, the check `apply_relative_relocations` makes before every write) |
 | `Priority` | `src/process/scheduler` | `userland/mechanism_proofs` (differential tests and Kani over `SchedAttr::effective_priority`) |
 | `Rflags` | `src/arch/x86_64/context/rflags.rs` | `userland/mechanism_proofs` (differential tests and Kani over `sanitize` and `sanitize_user` for every 64-bit input; the Lean side pins the mask constant to the bit positions it stands for) |
 | `SpawnCaps` | `src/security/capsule_manifest/verify/caps_bits.rs` | `userland/mechanism_proofs` (differential tests and Kani over the ceiling, grant and install arithmetic that `check_ceiling` and `check_grant` delegate to) |
-| `Delegation` | `src/capabilities/delegation/lifetime.rs` | `userland/mechanism_proofs` (differential tests and Kani over the expiry meet `create_delegation` delegates to) |
 | `Isolation`, `Paging` | `src/memory/paging` | `userland/kernel_proofs` (page permission W xor X, over all bit patterns) |
 | `Loader` | `src/elf` loader | `userland/kernel_proofs` (segment bounds) |
 | `Syscall` | `src/syscall` numbers | `userland/kernel_proofs` (decode totality and registry agreement) |
@@ -93,6 +90,7 @@ kernel subsystem it abstracts. The mechanical tie to that code is the backlog.
 | `Rng` | entropy under `src/crypto` |
 | `Endpoint`, `Fd`, `Vfs` | IPC endpoints, descriptor tables, and the VFS |
 | `TokenBucket` | rate limiting in the network path |
+| `Quota`, `Nonce` | none: the resource token they were bound to had no caller and was deleted |
 | `Cow` | copy-on-write pages |
 
 `Futex` already has a code-bound proof: the wait-queue discipline in

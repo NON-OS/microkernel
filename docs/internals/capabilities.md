@@ -1,6 +1,6 @@
 # capabilities
 
-`src/capabilities/` defines the kernel's capability universe (44 bits) and the signed-token machinery that carries authority: tokens, delegation chains, multisig tokens, resource/quota tokens, and an audit log of capability use. A capsule holds a capability word; a token proves a right; the syscall boundary resolves one against the other.
+`src/capabilities/` defines the kernel's capability universe (44 bits) and the signed per-process token that carries a capsule's capability word. A capsule holds a capability word; a token proves a right; the syscall boundary resolves one against the other.
 
 The 44 bits are the whole vocabulary of authority in the system. Every right a capsule can hold, and every right a syscall can demand, is one of them.
 
@@ -13,14 +13,10 @@ flowchart TB
     bits --> word["a capsule's capability word (u64)"]
     create["create_token<br/>token/create.rs:25"] --> tok["CapabilityToken (MAC-signed)"]
     tok --> verify["verify_token<br/>token/verify.rs:24"]
-    tok --> chain["CapabilityChain<br/>chain/chain.rs:26"]
-    chain --> vchain["verify_chain<br/>chain/verify_chain.rs:23"]
-    tok --> rsrc["resource token (quota)<br/>resource/create.rs:23"]
-    rsrc --> consume["try_consume<br/>resource/consume.rs:22"]
     verify --> mac["crypto MAC / signing"]
 ```
 
-The 44 bits are declared by one macro, which generates the `Capability` enum. Folding a set of capabilities gives the `u64` word a capsule carries. A `CapabilityToken` is MAC-signed and verified against that signature; tokens chain for delegation, and a resource token additionally carries a quota that `try_consume` charges against. The syscall layer's `Capability::resolve` is the consumer of all of this.
+The 44 bits are declared by one macro, which generates the `Capability` enum. Folding a set of capabilities gives the `u64` word a capsule carries. A `CapabilityToken` is MAC-signed and verified against that signature. There is no delegation, multisig, quota or audit-log mechanism: modules for each existed with no caller and were deleted. The syscall layer's `Capability::resolve` is the consumer of all of this.
 
 ## The subtree
 
@@ -29,12 +25,7 @@ src/capabilities/
   types/           defs.rs (the 37-bit capability_table! macro), table.rs (enum Capability), guard, display
   bits.rs          caps_to_bits / bits_to_caps / has_capability and the word operations
   token/           create, verify, sign, validate, revocation, nonce, signing_key, material
-  chain/           delegation chains: chain, verify_chain, verify_caps
-  delegation/      create_checked / create_unchecked, sign, verify, lifetime
-  multisig/        multi-signature tokens
-  resource/        quota-bearing tokens: create, consume, quota, limits
-  audit/           the capability-use audit log: log, buffer, counters, query
-  roles.rs, serial_debug.rs
+  serial_debug.rs
 ```
 
 ## Key items
@@ -47,10 +38,6 @@ src/capabilities/
 | `has_capability` | `src/capabilities/bits.rs:74` | Test a bit in a capability word. |
 | `create_token` | `src/capabilities/token/create.rs:25` | Mint a `CapabilityToken`. |
 | `verify_token` | `src/capabilities/token/verify.rs:24` | MAC-verify a token. |
-| `struct CapabilityChain` | `src/capabilities/chain/chain.rs:26` | An ordered delegation chain of tokens. |
-| `verify_chain` | `src/capabilities/chain/verify_chain.rs:23` | Validate a whole delegation chain. |
-| `create_resource_token` | `src/capabilities/resource/create.rs:23` | Mint a quota-bearing token. |
-| `try_consume` | `src/capabilities/resource/consume.rs:22` | Charge a quota, or fail. |
 
 ## Wiring
 

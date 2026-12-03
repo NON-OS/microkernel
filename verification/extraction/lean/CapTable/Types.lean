@@ -93,7 +93,7 @@ structure capabilities.token.types.defs.CapabilityToken where
 def capabilities.token.types.query.CapabilityToken.not_expired.closure := Unit
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::closure]
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 39:24-39:43 -/
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 36:24-36:43 -/
 @[reducible]
 def capabilities.token.types.query.CapabilityToken.grants_all.closure :=
   capabilities.token.types.defs.CapabilityToken

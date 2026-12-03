@@ -104,7 +104,7 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:alloc.collections.btree.map.BTreeMapKVGlobal.Insts.CoreDefaultDefault.default` | lean-axiom | Aeneas's opaque model of `BTreeMap::default`, an axiom of the extracted module DriversPciStatsPciStats. |
 | `lean-axiom:alloc.collections.btree.map.BTreeMapKVGlobal.new` | lean-axiom | Aeneas's opaque model of `BTreeMap::new`, an axiom of the extracted modules ArchX8664PciStatsTypes, DriversPciStatsPciStats. |
 | `lean-axiom:alloc.string.String.new` | lean-axiom | Aeneas's opaque model of `String::new`, an axiom of the extracted module ProcfsTypes. |
-| `lean-axiom:alloc.vec.Vec.is_empty` | lean-axiom | Aeneas's opaque model of `Vec::is_empty`, an axiom of the extracted modules CapabilitiesChainChain, ElfLoaderImageDynamic, X8664UefiSignatureTypes and 1 more. |
+| `lean-axiom:alloc.vec.Vec.is_empty` | lean-axiom | Aeneas's opaque model of `Vec::is_empty`, an axiom of the extracted modules ElfLoaderImageDynamic, X8664UefiSignatureTypes, X8664UefiVariableVariable. |
 | `lean-axiom:core.core_arch.x86.cpuid.__cpuid` | lean-axiom | Aeneas's opaque model of `__cpuid`, an axiom of the extracted module SpectreMitigationsCpuid. |
 | `lean-axiom:core.core_arch.x86.cpuid.__cpuid_count` | lean-axiom | Aeneas's opaque model of `__cpuid_count`, an axiom of the extracted module SpectreMitigationsCpuid. |
 | `lean-axiom:core.mem.size_of` | lean-axiom | Aeneas's opaque model of `size_of`, an axiom of the extracted modules AcpiTablesMadtHeader, Elf, ElfLoaderImageDynamic and 2 more. |

@@ -12,11 +12,7 @@
         "nonos_caps::capabilities::bits::add_capability",
         "nonos_caps::capabilities::bits::remove_capability",
         "nonos_caps::capabilities::bits::fold_caps",
-        "nonos_caps::capabilities::bits::select_caps",
-        "nonos_caps::capabilities::delegation::lifetime::delegation_expiry",
-        "nonos_caps::capabilities::resource::limits::has_at_least",
-        "nonos_caps::capabilities::resource::nonce_compose::compose",
-        "nonos_caps::capabilities::chain::constants::max_chain_depth"
+        "nonos_caps::capabilities::bits::select_caps"
       ]
     },
     {
@@ -1033,16 +1029,6 @@
       ]
     },
     {
-      "name": "chain_error",
-      "crate": "nonos_x_chain_error",
-      "dir": "verification/extraction/sweep/chain_error",
-      "lean": "ChainError",
-      "generated": "ChainError.lean",
-      "starts": [
-        "nonos_x_chain_error::chainerror_is_recoverable"
-      ]
-    },
-    {
       "name": "vga_colors",
       "crate": "nonos_x_vga_colors",
       "dir": "verification/extraction/sweep/vga_colors",
@@ -1421,17 +1407,6 @@
       ]
     },
     {
-      "name": "multisig_constants",
-      "crate": "nonos_x_multisig_constants",
-      "dir": "verification/extraction/sweep/multisig_constants",
-      "lean": "MultisigConstants",
-      "generated": "MultisigConstants.lean",
-      "starts": [
-        "nonos_x_multisig_constants::max_signers",
-        "nonos_x_multisig_constants::max_threshold"
-      ]
-    },
-    {
       "name": "main_mode",
       "crate": "nonos_x_main_mode",
       "dir": "verification/extraction/sweep/main_mode",
@@ -1684,46 +1659,6 @@
       ]
     },
     {
-      "name": "resource_nonce_compose",
-      "crate": "nonos_x_resource_nonce_compose",
-      "dir": "verification/extraction/sweep/resource_nonce_compose",
-      "lean": "ResourceNonceCompose",
-      "generated": "ResourceNonceCompose.lean",
-      "starts": [
-        "nonos_x_resource_nonce_compose::compose"
-      ]
-    },
-    {
-      "name": "resource_limits",
-      "crate": "nonos_x_resource_limits",
-      "dir": "verification/extraction/sweep/resource_limits",
-      "lean": "ResourceLimits",
-      "generated": "ResourceLimits.lean",
-      "starts": [
-        "nonos_x_resource_limits::has_at_least"
-      ]
-    },
-    {
-      "name": "chain_constants",
-      "crate": "nonos_x_chain_constants",
-      "dir": "verification/extraction/sweep/chain_constants",
-      "lean": "ChainConstants",
-      "generated": "ChainConstants.lean",
-      "starts": [
-        "nonos_x_chain_constants::max_chain_depth"
-      ]
-    },
-    {
-      "name": "audit_constants",
-      "crate": "nonos_x_audit_constants",
-      "dir": "verification/extraction/sweep/audit_constants",
-      "lean": "AuditConstants",
-      "generated": "AuditConstants.lean",
-      "starts": [
-        "nonos_x_audit_constants::capacity"
-      ]
-    },
-    {
       "name": "diag_cpl",
       "crate": "nonos_x_diag_cpl",
       "dir": "verification/extraction/sweep/diag_cpl",
@@ -1968,19 +1903,6 @@
         "nonos_x_syscall_microkernel_pio_unsupported::sys_pio_read",
         "nonos_x_syscall_microkernel_pio_unsupported::sys_pio_write",
         "nonos_x_syscall_microkernel_pio_unsupported::sys_pio_release"
-      ]
-    },
-    {
-      "name": "capabilities_chain_chain",
-      "crate": "nonos_x_capabilities_chain_chain",
-      "dir": "verification/extraction/tree/capabilities_chain_chain",
-      "lean": "CapabilitiesChainChain",
-      "generated": "CapabilitiesChainChain.lean",
-      "starts": [
-        "nonos_x_capabilities_chain_chain::capabilitychain_empty",
-        "nonos_x_capabilities_chain_chain::capabilitychain_len",
-        "nonos_x_capabilities_chain_chain::capabilitychain_is_empty",
-        "nonos_x_capabilities_chain_chain::capabilitychain_max_depth"
       ]
     },
     {

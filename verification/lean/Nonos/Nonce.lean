@@ -12,11 +12,9 @@ The theorems below show each issue advances the counter, an issued nonce is
 strictly below the next one, and two successive issues are distinct, so a
 nonce is never reused, the freshness the attestation and replay defenses need.
 
-The kernel's resource tokens build a nonce with the composition in
-`src/capabilities/resource/nonce_compose.rs`, which `next_nonce` delegates to.
-The `mechanism_proofs` crate includes that file and proves with Kani that the
-monotonic counter is recoverable from the low 32 bits, so distinct counters
-never collide, the no-reuse property proven of the code the token runs.
+No kernel code is bound to this model. It was bound to the resource token's
+nonce composition in `src/capabilities/resource/nonce_compose.rs`, which had no
+caller and was deleted as unreachable.
 -/
 
 namespace Nonos.Nonce
