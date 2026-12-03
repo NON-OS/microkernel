@@ -131,6 +131,12 @@ impl Line {
     pub fn end_fatal(&self) {
         super::core::write_fatal_line(&self.buf[..self.len]);
     }
+
+    /// Emit the line if the lock is free on the first try, else drop it; for
+    /// a path that may not wait at all. See `core::try_write_line`.
+    pub fn end_try(&self) {
+        super::core::try_write_line(&self.buf[..self.len]);
+    }
 }
 
 impl core::fmt::Write for Line {

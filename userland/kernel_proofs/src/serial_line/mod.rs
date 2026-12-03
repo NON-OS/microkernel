@@ -38,10 +38,15 @@ mod print {
 }
 
 /// The fatal writer's port side, which line.rs's end_fatal hands to; its
-/// rule is fatal.rs's, proved in fatal_tests.rs.
+/// rule is fatal.rs's, proved in fatal_tests.rs. The one-try writer that
+/// end_try hands to takes the lock here every time.
 #[cfg(test)]
 mod core {
     pub fn write_fatal_line(s: &[u8]) {
+        super::print::line(s);
+    }
+
+    pub fn try_write_line(s: &[u8]) {
         super::print::line(s);
     }
 }

@@ -76,6 +76,22 @@ pub(super) fn write_byte_unkept(ch: u8) {
     crate::arch::console::write_byte(ch);
 }
 
+/*
+A line from a path that may not wait on the lock at all, an NMI landing on
+the CPU that holds it: one try, and the line is dropped if the lock is held.
+Interrupts are masked for the write, as `with_serial_lock` does, so a
+same-core ISR cannot find the lock held and spin on it.
+*/
+pub fn try_write_line(bytes: &[u8]) {
+    crate::arch::run_without_interrupts(|| {
+        let Some(_guard) = SERIAL_LOCK.try_lock() else {
+            return;
+        };
+        let parts = [super::column::opening(), bytes, b"\r\n"];
+        parts.iter().flat_map(|p| p.iter()).for_each(|&ch| write_byte(ch));
+    });
+}
+
 pub fn is_available() -> bool {
     crate::arch::console::is_available()
 }

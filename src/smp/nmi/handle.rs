@@ -27,8 +27,8 @@ use crate::smp::types::CpuState;
 ///
 /// A kick that coalesced with another NMI, or whose flag an earlier NMI on the
 /// same cpu already consumed, reaches the hardware checks as an unknown NMI.
-/// That costs a warning line, never a missed round: the round is served here
-/// either way, through its own pending flag.
+/// That costs a count and at most one serial line, never a missed round: the
+/// round is served here either way, through its own pending flag.
 pub fn on_nmi() -> bool {
     if HALT_ALL.load(Ordering::Acquire) {
         halt_here();

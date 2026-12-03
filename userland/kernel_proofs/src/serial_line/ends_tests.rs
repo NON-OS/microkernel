@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The endings no other proof reaches: lower-case hex, text whose own
-//! newline ends the line (`format_args!` text), and the fatal writer's
-//! path. Each finds its own line among every write the port took.
+//! newline ends the line (`format_args!` text), the fatal writer's path and
+//! the NMI's one-try path. Each finds its own line among every write the
+//! port took.
 
 use super::line::Line;
 use super::print::WRITES;
@@ -46,4 +47,10 @@ fn text_ending_in_its_own_newline_is_one_line() {
 fn a_fatal_line_goes_whole_through_the_fatal_writer() {
     Line::new().str(b"[FATAL-END] cpl=").dec(0).end_fatal();
     assert_eq!(written("[FATAL-END]"), ["[FATAL-END] cpl=0"]);
+}
+
+#[test]
+fn a_tried_line_goes_whole_through_the_one_try_writer() {
+    Line::new().str(b"[TRY-END] rip=").hex_lower(0x1000).end_try();
+    assert_eq!(written("[TRY-END]"), ["[TRY-END] rip=0x0000000000001000"]);
 }
