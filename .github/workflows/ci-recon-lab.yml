@@ -1,0 +1,99 @@
+name: ci-recon-lab
+# The recon probe's lab run, booted: the recon-lab profile (tools/nix/config.nix)
+# runs userland/capsule_recon_probe once at boot against an HTTP server on the
+# QEMU host, 10.0.2.2:18082, with the scope, signature and test trust root a
+# development vfs seeds from userland/capsule_vfs/testassets/recon-lab. The run
+# passes when init reports the probe spawned and the probe's JSON line shows the
+# server answered 200, so the scope check, the signature, the audit log and the
+# socket path all held. Nightly and by hand, not a merge gate: it is the one lane
+# that builds nonos-recon-probe-lab (scripts/check_dark_features.py).
+on:
+  schedule:
+    - cron: "40 5 * * *"
+  workflow_dispatch:
+    inputs:
+      force_tcg:
+        description: "boot under TCG even if the runner offers KVM"
+        required: false
+        default: "false"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  recon-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/nix-setup
+        with:
+          cache: ${{ vars.NONOS_CACHIX }}
+      - name: Hardware virtualisation for the runner user
+        env:
+          FORCE_TCG: ${{ github.event.inputs.force_tcg }}
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          if [ "${FORCE_TCG:-false}" = "true" ]; then
+            sudo rm -f /dev/kvm
+            echo "::warning::force_tcg requested; /dev/kvm removed for this job"
+          fi
+          if test -w /dev/kvm; then
+            echo "BOOT_TIMEOUT=300" >> "$GITHUB_ENV"
+          else
+            echo "::warning::this runner offers no KVM; booting under TCG instead"
+            echo "BOOT_TIMEOUT=900" >> "$GITHUB_ENV"
+          fi
+      - name: Scratch keys, for this runner only
+        run: |
+          set -euo pipefail
+          bash nonos-ci/setup-signing-key.sh
+          NONOS_HOST_TOOLS="$(nix build .#host-tools --no-link --print-out-paths)" NONOS_SCRATCH_KEYS_ONLY=1 \
+            NONOS_SCRATCH_OPERATOR=0 nix develop --command bash nonos-ci/scratch-trust-bootstrap.sh
+      - name: Seal the recon-lab profile
+        run: nix run .#seal -- --profile recon-lab
+      # QEMU's user network takes the guest's 10.0.2.2 to the host's loopback,
+      # so the lab server listens there and nowhere else.
+      - name: The lab server
+        run: |
+          set -euo pipefail
+          mkdir -p target/recon-lab/www
+          printf '<!doctype html><title>nonos recon lab</title><p>lab\n' > target/recon-lab/www/index.html
+          python3 -m http.server 18082 --bind 127.0.0.1 --directory target/recon-lab/www \
+            > target/recon-lab/server.log 2>&1 &
+          for _ in $(seq 1 20); do
+            curl -fsS http://127.0.0.1:18082/ >/dev/null && exit 0
+            sleep 0.5
+          done
+          echo "::error::the lab server did not come up"; exit 1
+      - name: Boot it
+        run: |
+          nix run .#qemu -- --profile recon-lab --tpm --headless --net nat --timeout "$BOOT_TIMEOUT" \
+            --serial target/qemu/serial-recon-lab.log \
+            --expect 'Handoff OK' --expect '\[RECON-PROBE\] lab run spawned' \
+            --expect '"stato":200'
+      - name: Upload the serial log and the server's log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recon-lab
+          path: |
+            target/qemu/serial-recon-lab.log
+            target/recon-lab/server.log
+          retention-days: 14
+          if-no-files-found: error

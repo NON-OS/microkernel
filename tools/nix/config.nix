@@ -176,6 +176,16 @@ let
       loader = "dev-qemu";
       drop = [ ];
     };
+    recon-lab = {
+      about = "the dev image that runs the recon probe once at boot against a lab server on the QEMU host, with the lab scope a development vfs seeds";
+      for = "ci-recon-lab: the probe's whole path in a booted image, scope, signature, audit and one HTTP request to 10.0.2.2:18082";
+      privacy = "none promised, as dev; the lab trust root is a test key, the scope names the QEMU host alone, and the probe's result goes to the serial line";
+      # No first-boot setup, as selftest: init runs the probe once vfs and
+      # the network are up, with no one at the desktop.
+      kernel = [ "microkernel-desktop-gui" "nonos-dev-attest" "nonos-recon-probe-lab" ];
+      loader = "dev-qemu";
+      drop = [ ];
+    };
     core = {
       about = "the microkernel and its base capsules, no desktop";
       for = "kernel work and the smallest image that boots";
