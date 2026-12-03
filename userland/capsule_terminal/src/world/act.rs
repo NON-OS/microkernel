@@ -22,7 +22,6 @@
 //! Esc with nothing open skips the first-start walkthrough.
 
 use nonos_app_skeleton::{KEY_ESC, KEY_UP};
-use nonos_scene::Spot;
 
 use super::guide::Step;
 use super::World;
