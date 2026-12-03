@@ -33,4 +33,15 @@ pub(crate) const TOOLS: &[(&[u8], &[u8], &[u8])] = &[
         b"dotenv-linter [path...]",
         b"mistakes in .env files: duplicate, unordered or malformed keys",
     ),
+    (
+        b"libc-test",
+        b"libc-test [resume]",
+        b"the C library's conformance suite, one line per test; resume goes on after the last",
+    ),
+    (b"cpython", b"cpython [script.py] [args...]", b"CPython 3.14 on the NONOS C library"),
+    (
+        b"recon-probe",
+        b"recon-probe --scope FILE [--esegui] [--conferma] [--json] TARGET...",
+        b"probe HTTP targets a signed scope allows; a dry run unless --esegui",
+    ),
 ];
