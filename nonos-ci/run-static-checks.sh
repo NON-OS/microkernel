@@ -2361,9 +2361,24 @@ elif ! cat "${boot_build}" "${boot_trust}" ${boot_parts} | grep -q 'NONOS_KERNEL
 else
     note ok "bootloader fails closed on its signing key and the enrolled kernel root"
 fi
-# The loader's build scripts write only under OUT_DIR, so no build puts a key
-# in nonos-bootloader/keys/ or .keys/; --selftest shows each mutant fails it.
-for boot_script in "${boot_build}" "${boot_trust}" ${boot_parts}; do
+# The Apple stage admits a kernel on the same anchors, made by the same
+# file, and always as a production loader would: no development mode, so a
+# missing or zero root stops its build too.
+stage_build='nonos-apple-stage1/build.rs'
+if [ ! -f "${stage_build}" ]; then
+    fail_with "missing ${stage_build}"
+elif ! grep -qF 'include!("../nonos-bootloader/build_trust.rs");' "${stage_build}"; then
+    fail_with "${stage_build} does not make its anchors with the loader's build_trust.rs"
+elif ! tr -d ' \n' < "${stage_build}" | grep -qF 'fnproduction_mode()->bool{true}' ||
+     ! tr -d ' \n' < "${stage_build}" | grep -qF 'fndev_mode()->bool{false}'; then
+    fail_with "${stage_build} must build as a production loader, with no development mode"
+else
+    note ok "the Apple stage makes its anchors as a production loader does"
+fi
+# The loader's build scripts, and the stage's, write only under OUT_DIR, so no
+# build puts a key in nonos-bootloader/keys/ or .keys/; --selftest shows each
+# mutant fails it.
+for boot_script in "${boot_build}" "${boot_trust}" ${boot_parts} "${stage_build}"; do
     if python3 -I nonos-ci/check-build-writes.py --selftest "${boot_script}" >/dev/null; then
         note ok "bootloader ${boot_script##*/} writes nothing outside OUT_DIR, so never a key in the tree"
     else
@@ -2371,7 +2386,7 @@ for boot_script in "${boot_build}" "${boot_trust}" ${boot_parts}; do
         fail_with "bootloader ${boot_script##*/} writes outside OUT_DIR"
     fi
 done
-unset boot_build boot_trust boot_parts boot_script
+unset boot_build boot_trust boot_parts stage_build boot_script
 # "[INIT] Capsules spawned" is printed only when no capsule failed to spawn;
 # every boot check fails the "capsule spawn incomplete" line in its place, and
 # --selftest shows each check, with that clause taken out, passing it.
