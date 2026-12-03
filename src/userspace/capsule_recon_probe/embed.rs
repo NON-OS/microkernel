@@ -42,15 +42,3 @@ const _: () = assert!(
         && !RECON_PROBE_ATTESTATION_BYTES.is_empty(),
     "capsule_recon_probe built in with an empty image"
 );
-
-#[cfg(not(feature = "nonos-capsule-recon-probe"))]
-pub(crate) const RECON_PROBE_ELF: &[u8] = &[];
-
-#[cfg(not(feature = "nonos-capsule-recon-probe"))]
-pub(crate) const RECON_PROBE_NONOS_ID_CERT_BYTES: &[u8] = &[];
-
-#[cfg(not(feature = "nonos-capsule-recon-probe"))]
-pub(crate) const RECON_PROBE_MANIFEST_BYTES: &[u8] = &[];
-
-#[cfg(not(feature = "nonos-capsule-recon-probe"))]
-pub(crate) const RECON_PROBE_ATTESTATION_BYTES: &[u8] = &[];
