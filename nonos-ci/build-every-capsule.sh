@@ -52,8 +52,13 @@ while read -r _ dir bin; do
     elf="${dir}/target/${target}/release/${bin}"
     if grep -qxF "${dir}" <<< "${excused}"; then
         [ "${recheck}" -eq 1 ] || { echo "excused: ${dir} (${target})"; continue; }
+        # Stale only when it builds an ELF for this machine: the Go capsules
+        # build, but as amd64 binaries, which is not a port.
         if make --no-print-directory NONOS_USER_TARGET="${target}" "${elf}" \
-            < /dev/null > /dev/null 2>&1; then stale+=("${dir}"); fi
+            < /dev/null > /dev/null 2>&1 \
+            && python3 nonos-ci/elf-machine.py "${machine}" "${elf}" > /dev/null; then
+            stale+=("${dir}")
+        fi
     elif [ "${recheck}" -eq 1 ]; then
         continue
     elif ! make --no-print-directory NONOS_USER_TARGET="${target}" "${elf}" < /dev/null; then
