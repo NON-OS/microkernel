@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_mmio_forbidden
 
 /-- [nonos_x_mmio_forbidden::forbidden::is_ram]:
-    Source: 'src/../../../../../src/hardware/broker/mmio/forbidden.rs', lines 36:0-38:1 -/
+    Source: 'src/../../../../../src/hardware/broker/mmio/forbidden.rs', lines 48:0-50:1 -/
 def forbidden.is_ram (memory_type : Std.U32) : Result Bool := do
   let b ←
     match memory_type with
