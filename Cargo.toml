@@ -83,6 +83,8 @@ nonos-syscall-token-mac-every-call = []
 # enables them; a kernel built with one stops at that exception by design.
 nonos-trap-proof-sp0 = []
 nonos-trap-proof-kernel-abort = []
+nonos-trap-proof-stack-overflow = []
+nonos-trap-proof-thread-stack = []
 
 # x86_64 SMP boot proofs. No profile enables them. `nonos-shootdown-trace`
 # prints one line per TLB shootdown round (targets, starting targets,

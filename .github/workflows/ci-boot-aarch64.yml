@@ -15,6 +15,23 @@ name: ci-boot-aarch64
 #   trap-kernel-abort  a kernel read of an unmapped address, taken with the MMU
 #                      on, prints the trap contract's report with a same-EL data
 #                      abort, a level 0 translation fault and the address read
+#   high-ram           the core image entered at EL2 at 0x1_0008_0000 with RAM
+#                      only from 4 GiB, as m1n1 loads it on Apple silicon; it
+#                      still moves to TTBR1 with its sections as declared
+#   esp                edk2 boots the ESP nonos-mk-arm-esp lays out; the kernel
+#                      takes the NONOS loader's handoff with its signature
+#                      verified and reaches the core markers, nothing fatal
+#   esp-userspace      the same ESP built with a scratch device policy key: the
+#                      kernel admits the loader by its trailer and boot-root
+#                      record, enters userspace and spawns init's capsules
+#   trap-stack-overflow  on four CPUs, CPU 1 and then the boot CPU recurse until
+#                      their stacks run out; each is stopped at the guard below
+#                      its stack in the stack window with a stack overflow
+#                      report, and CPU 1's overflow leaves the boot CPU's stack,
+#                      the one below it, intact
+#   trap-thread-stack  two thread stacks from the stack window: the first is
+#                      written, freed and no longer translates, and the second
+#                      runs out into the guard below it with an overflow report
 #
 # The runner is x86_64, so QEMU emulates the CPU (TCG). A core boot reaches
 # [INIT] Starting in seconds, so the deadline only bounds a hung boot.
@@ -51,6 +68,26 @@ jobs:
             target: nonos-mk-arm-trap-sp0
           - cell: trap-kernel-abort
             target: nonos-mk-arm-trap-kernel-abort
+          # the core image where Apple silicon puts it: RAM only from 4 GiB,
+          # the kernel above it, entered at EL2 as m1n1 enters it
+          - cell: high-ram
+            target: nonos-mk-arm
+          # the whole chain: edk2, the NONOS loader, the enrolled and signed
+          # kernel; AAVMF and AAVMF_VARS come from the flake's shell
+          - cell: esp
+            target: nonos-mk-arm-esp
+            boot_args: --esp target/esp-aarch64 --firmware "$AAVMF" --vars "$AAVMF_VARS"
+          # the same chain with a scratch device policy key, so the ESP also
+          # carries the loader's trailer and a record the kernel trusts, and
+          # the boot goes on into userspace
+          - cell: esp-userspace
+            target: nonos-mk-arm-esp
+            scratch_trust: true
+            boot_args: --esp target/esp-aarch64 --firmware "$AAVMF" --vars "$AAVMF_VARS"
+          - cell: trap-stack-overflow
+            target: nonos-mk-arm-trap-stack-overflow
+          - cell: trap-thread-stack
+            target: nonos-mk-arm-trap-thread-stack
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
         with:
@@ -65,6 +102,15 @@ jobs:
         # The fork dev seed signs the manifest; this lane proves the boot path,
         # not the trust chain, and the image never leaves the runner.
         run: bash nonos-ci/setup-signing-key.sh
+      # As the x86_64 smoke lane does: keys for this runner only, the device
+      # policy key among them, whose public half the kernel is built with and
+      # whose private half signs the aarch64 loader's boot-root record.
+      - name: Scratch keys, for this runner only
+        if: matrix.scratch_trust
+        run: |
+          set -euo pipefail
+          NONOS_HOST_TOOLS="$(nix build .#host-tools --no-link --print-out-paths)" NONOS_SCRATCH_KEYS_ONLY=1 \
+            NONOS_SCRATCH_OPERATOR=0 bash nonos-ci/scratch-trust-bootstrap.sh
       - name: Build the ${{ matrix.cell }} image
         run: make ${{ matrix.target }} SIGNING_KEY=.keys/signing_key_v1.bin
       - name: Check the image is a loadable AArch64 kernel
@@ -76,7 +122,7 @@ jobs:
           set -euo pipefail
           mkdir -p "${{ runner.temp }}/boot-aarch64"
           python3 scripts/check_aarch64_boot.py --cell ${{ matrix.cell }} \
-            --elf target/aarch64-nonos/release/nonos-kernel \
+            --elf target/aarch64-nonos/release/nonos-kernel ${{ matrix.boot_args }} \
             --log "${{ runner.temp }}/boot-aarch64/${{ matrix.cell }}.log" --deadline 300
       - name: Upload the serial log
         if: always()
