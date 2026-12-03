@@ -29,7 +29,7 @@ const HOLD: &str = "hardware/broker/bootfb/hold.rs";
 fn the_stop_counts_every_takeover_and_latches_gone_for_good() {
     let stopped = "{ HELD.load(SeqCst) || TAKERS.load(SeqCst) > 0 || GONE.load(SeqCst) }";
     assert_eq!(body(HELD, "stopped"), stopped);
-    let stop = "{ TAKERS.fetch_add(1, SeqCst); super::drawing::wait_quiet(); }";
+    let stop = "{ TAKERS.fetch_add(1, SeqCst); super::drawing::wait_quiet(); leave_no_code(); }";
     assert_eq!(body(HELD, "stop_drawing"), stop);
     assert_eq!(body(HELD, "end_takeover"), "{ TAKERS.fetch_sub(1, SeqCst); }");
     assert_eq!(body(HELD, "set_gone"), "{ GONE.store(true, SeqCst); }");

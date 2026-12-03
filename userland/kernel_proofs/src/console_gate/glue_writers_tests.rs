@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The console's other writers, found by walking src/. Only the gate's own
-//! module, the stop and panic screens, the blit's errno and two readers of
+//! module (held.rs hands it to the consent strip's blank), the stop and
+//! panic screens, the blit's errno and two readers of
 //! the geometry name the framebuffer's state; only the five gated draws and
 //! the boot log's pixel helper write through its address, and that helper
 //! is reached from the gated boot log and from the screens.
@@ -29,6 +30,7 @@ fn only_these_name_the_framebuffers_state_and_two_read_only_its_geometry() {
     let readers = [
         "hardware/broker/bootfb/info.rs",
         "kernel_core/init/framebuffer/drawing.rs",
+        "kernel_core/init/framebuffer/held.rs",
         "kernel_core/init/framebuffer/mod.rs",
         "kernel_core/init/framebuffer/state.rs",
         "sys/boot_log/screen.rs",
@@ -36,7 +38,7 @@ fn only_these_name_the_framebuffers_state_and_two_read_only_its_geometry() {
         "syscall/dispatch/router/graphics_present/blit.rs",
     ];
     assert_eq!(naming("framebuffer_state"), readers);
-    for rel in [readers[0], readers[5]] {
+    for rel in [readers[0], readers[6]] {
         let text = code(rel);
         assert!(!text.contains("base_va") && !text.contains("write_volatile"), "{rel} draws");
     }

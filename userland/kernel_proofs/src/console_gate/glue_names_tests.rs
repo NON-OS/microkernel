@@ -22,12 +22,13 @@ use super::text::code;
 use super::text_items::flat;
 use super::text_uses::{every_file, renames};
 
-const STEPS: [&str; 11] = [
+const STEPS: [&str; 12] = [
     "stopped",
     "drawable",
     "Drawing",
     "wait_quiet",
     "stop_drawing",
+    "leave_no_code",
     "set_gone",
     "end_takeover",
     "set_held",
@@ -39,7 +40,7 @@ const STEPS: [&str; 11] = [
 #[test]
 fn the_gate_is_handed_out_under_its_own_names() {
     let m = flat(&code("kernel_core/init/framebuffer/mod.rs"));
-    let held = "useheld::{end_takeover,set_gone,set_held,stop_drawing,surrendered,taken};";
+    let held = "useheld::{end_takeover,leave_no_code,set_gone,set_held,stop_drawing,surrendered,taken,};";
     for line in ["usedrawing::{drawable,wait_quiet};", held] {
         assert_eq!(m.matches(&format!("pub(crate){line}")).count(), 1, "{line}");
     }

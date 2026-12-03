@@ -16,7 +16,8 @@
 
 //! held.rs read: the takeover's steps and the hold's store are the model's,
 //! all SeqCst, and `stopped()` loads its flags in the order of the model's
-//! KERNEL gate, so the defect the model finds is the kernel's.
+//! KERNEL gate, so the defect the model finds is the kernel's. A takeover
+//! blanks a consent code only after its wait, when no draw is under way.
 
 use super::gate::{Flag, Gate};
 use super::glue_gate_tests::seqcst_only;
@@ -26,8 +27,10 @@ const HELD: &str = "kernel_core/init/framebuffer/held.rs";
 
 #[test]
 fn a_takeover_counts_itself_then_waits_latches_gone_and_ends() {
-    let stop = "TAKERS.fetch_add(1,SeqCst);super::drawing::wait_quiet();";
+    let stop = "TAKERS.fetch_add(1,SeqCst);super::drawing::wait_quiet();leave_no_code();";
     assert_eq!(flat_body(HELD, "fn stop_drawing()"), stop);
+    let blank = "ifletSome(fb)=super::state::framebuffer_state(){crate::security::workbench::ask::screen_taken(fb);}";
+    assert_eq!(flat_body(HELD, "fn leave_no_code()"), blank);
     assert_eq!(flat_body(HELD, "fn set_gone()"), "GONE.store(true,SeqCst);");
     assert_eq!(flat_body(HELD, "fn end_takeover()"), "TAKERS.fetch_sub(1,SeqCst);");
     assert_eq!(flat_body(HELD, "fn set_held(held: bool)"), "HELD.store(held,SeqCst);");
