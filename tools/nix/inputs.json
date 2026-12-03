@@ -7851,6 +7851,38 @@
   "md": [],
   "signed": []
  },
+ "userland/launch_proto": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/launch_proto"
+  ],
+  "md": [],
+  "signed": []
+ },
+ "userland/linux_net_grant": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "src/hardware/broker/acpi/dgon_wire.rs",
+   "userland/capsule_linux/policies.txt",
+   "userland/capsule_linux/src/linux/boxed/dests.rs",
+   "userland/capsule_linux/src/linux/install/chat_pick.rs",
+   "userland/capsule_net_anon/src/protocol/ops.rs",
+   "userland/capsule_net_anon/src/server/grant.rs",
+   "userland/capsule_net_anon/src/server/grant_line.rs",
+   "userland/capsule_net_anon/src/server/runner.rs",
+   "userland/capsule_socks5/src/server/feed.rs",
+   "userland/capsule_socks5/src/server/grant.rs",
+   "userland/capsule_socks5/src/server/grant_line.rs",
+   "userland/capsule_socks5/src/server/run.rs",
+   "userland/libc",
+   "userland/linux_net_grant",
+   "userland/nonos_linux_policy"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/loader_arm_proofs": {
   "exclude": [],
   "include": [
@@ -8925,6 +8957,15 @@
   "include": [
    ".cargo",
    "userland/nonos_recon"
+  ],
+  "md": [],
+  "signed": []
+ },
+ "userland/nonos_scene": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/nonos_scene"
   ],
   "md": [],
   "signed": []
