@@ -22,8 +22,8 @@ path = "src/lib.rs"
 [dependencies]
 # The crypto pool's own RSA scheme code (capsule_crypto rsa_scheme.rs), so the
 # directory's anchor and quorum checks verify real signatures on the host.
-rsa = { version = "0.9", default-features = false, features = ["sha2"] }
-sha1 = { version = "0.10", default-features = false, features = ["oid"] }
+rsa = { version = "0.10", default-features = false, features = ["encoding", "pkcs1v15"] }
+sha1 = { version = "0.11", default-features = false, features = ["oid"] }
 sha2 = { version = "0.10", default-features = false, features = ["force-soft", "oid"] }
 nonos_aes = { path = "../nonos_aes" }
 nonos_ed25519 = { path = "../nonos_ed25519" }

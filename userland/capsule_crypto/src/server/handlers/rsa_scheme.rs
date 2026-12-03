@@ -18,9 +18,9 @@
 
 use rsa::pkcs8::DecodePublicKey;
 use rsa::pss::Pss;
-use rsa::{Pkcs1v15Sign, RsaPublicKey};
+use rsa::sha2::{Sha256, Sha384, Sha512};
+use rsa::{Pkcs1v15Sign, PublicKey};
 use sha1::Sha1;
-use sha2::{Sha256, Sha384, Sha512};
 
 /*
  * hashid 3 is a twenty byte SHA-1 digest. A directory authority certificate is
@@ -55,15 +55,15 @@ pub fn verify(scheme: u8, hashid: u8, spki: &[u8], sig: &[u8], digest: &[u8]) ->
     if digest.len() != digest_len(scheme, hashid)? {
         return None;
     }
-    let key = RsaPublicKey::from_public_key_der(spki).ok()?;
+    let key = PublicKey::from_public_key_der(spki).ok()?;
     Some(match (scheme, hashid) {
         (0, 0) => key.verify(Pkcs1v15Sign::new::<Sha256>(), digest, sig).is_ok(),
         (0, 1) => key.verify(Pkcs1v15Sign::new::<Sha384>(), digest, sig).is_ok(),
         (0, 2) => key.verify(Pkcs1v15Sign::new::<Sha512>(), digest, sig).is_ok(),
         (0, 3) => key.verify(Pkcs1v15Sign::new::<Sha1>(), digest, sig).is_ok(),
-        (1, 0) => key.verify(Pss::new::<Sha256>(), digest, sig).is_ok(),
-        (1, 1) => key.verify(Pss::new::<Sha384>(), digest, sig).is_ok(),
-        (1, 2) => key.verify(Pss::new::<Sha512>(), digest, sig).is_ok(),
+        (1, 0) => key.verify(Pss::<Sha256>::new(), digest, sig).is_ok(),
+        (1, 1) => key.verify(Pss::<Sha384>::new(), digest, sig).is_ok(),
+        (1, 2) => key.verify(Pss::<Sha512>::new(), digest, sig).is_ok(),
         (2, _) => key.verify(Pkcs1v15Sign::new_unprefixed(), digest, sig).is_ok(),
         _ => return None,
     })

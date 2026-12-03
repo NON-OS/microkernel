@@ -21,9 +21,9 @@ path = "src/lib.rs"
 
 [dependencies]
 # The same crates, at the same versions, that capsule_crypto pins.
-rsa = { version = "0.9", default-features = false, features = ["sha2"] }
+rsa = { version = "0.10", default-features = false, features = ["encoding", "pkcs1v15"] }
 sha2 = { version = "0.10", default-features = false, features = ["force-soft", "oid"] }
-sha1 = { version = "0.10", default-features = false, features = ["oid"] }
+sha1 = { version = "0.11", default-features = false, features = ["oid"] }
 base64ct = { version = "1", features = ["alloc"] }
 # The handlers' crates, as capsule_crypto takes them.
 digest = { version = "0.10", default-features = false }
