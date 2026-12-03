@@ -44,6 +44,10 @@ src/hardware/broker/irq/bind/remap_vendor.rs 1
 src/hardware/broker/mmio/forbidden_iommu.rs 1
     GAP: DMAR/IVRS unit bases. Elsewhere: SMMU window not forbidden
 
+src/hardware/broker/mmio/forbidden_platform.rs 1
+    IOAPIC, HPET and ECAM windows from the x86 ACPI parser. Elsewhere: nothing: the module is
+    x86-gated
+
 src/interrupts/handlers/exceptions/alignment.rs 1
     #AC fatal notice. Elsewhere: aarch64/riscv64 traps in arch
 

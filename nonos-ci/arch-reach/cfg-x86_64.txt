@@ -15,8 +15,9 @@ src/bus/pci/mod.rs 2
     GAP: PCIe AER error report at boot. Elsewhere: no AER report; reads use x86 MCFG, could use
     generic ECAM
 
-src/crypto/hardware_accel.rs 1
-    AES-NI/SHA-NI CPUID detection. Elsewhere: nothing: flags stay false; nothing reads them yet
+src/crypto/hardware_accel.rs 3
+    AES-NI/SHA-NI CPUID detection and the two flags it sets. Elsewhere: nothing: no flags, no
+    detection; nothing reads them yet
 
 src/crypto/pqc/ml_dsa_65/verify_stack.rs 2
     GAP: ML-DSA verify on 256K static stack (rsp swap). Elsewhere: verify runs on caller's kernel
@@ -90,9 +91,14 @@ src/hardware/broker/mmio/forbidden_iommu.rs 2
     GAP: VT-d/AMD-Vi register windows forbidden. Elsewhere: pushes nothing; SMMU window not
     forbidden (none found)
 
-src/hardware/broker/mmio/mod.rs 1
-    boot RAM ranges handed to the x86 ACPI parser that checks IOMMU unit bases. Elsewhere: nothing:
-    its one caller is under src/arch/x86_64
+src/hardware/broker/mmio/forbidden_ranges.rs 1
+    GAP: the platform's own register windows (APIC, IOAPIC, HPET, ECAM) forbidden. Elsewhere:
+    the device tree names them, not addresses a BAR can claim; nothing pushed
+
+src/hardware/broker/mmio/mod.rs 3
+    boot RAM ranges handed to the x86 ACPI parser that checks IOMMU unit bases, and the two
+    modules that read the platform's windows from the APIC MSR and ACPI. Elsewhere: nothing:
+    its one caller is under src/arch/x86_64; no MSR or ACPI windows to read
 
 src/hardware/broker/mod.rs 3
     GAP: port-I/O broker. Elsewhere: PIO via pio_absent.rs (ACPI, ACPI GPIO/I2C: acpi_only!)
@@ -191,7 +197,7 @@ src/nonos_main.rs 8
 src/process/address_space/types.rs 2
     CR3 read for kernel root. Elsewhere: fallback uses arch::paging::read_root()
 
-src/process/context/mod.rs 4
+src/process/context/mod.rs 2
     GAP: x86 saved Context + install. Elsewhere: riscv64 has no Context type; aarch64 has own
 
 src/process/core/entered.rs 1
@@ -203,9 +209,6 @@ src/process/mod.rs 2
 
 src/process/scheduler/preemption/syscall_rsp.rs 4
     save user RSP from GS at switch. Elsewhere: no-op; user SP kept in arch trap frame
-
-src/process/signal/mod.rs 2
-    GAP: signal frame build + delivery. Elsewhere: no user signal handlers; default actions only
 
 src/process/userspace/mod.rs 5
     iretq/sysret entry, FS/GS base. Elsewhere: aarch64/riscv64 user entry in arch context
@@ -253,7 +256,7 @@ src/sys/clock/page/place.rs 2
     GAP: clock page user-counter flag when CR4.TSD lets CPL 3 read the TSC. Elsewhere: flag
     stays 0; libc reads the clock by syscall
 
-src/sys/mod.rs 8
+src/sys/mod.rs 6
     APIC, GDT, IDT setup. Elsewhere: aarch64/riscv64 equivalents in arch
 
 src/sys/serial/core.rs 1
