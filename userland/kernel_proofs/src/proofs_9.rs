@@ -23,6 +23,9 @@ mod argv_before_run_tests;
 #[path = "dev_root_code_tests.rs"]
 #[cfg(test)]
 mod dev_root_code_tests;
+/// How large each artifact of a capsule load or spawn may be (NKA-2026-051).
+#[path = "artifact_bounds/mod.rs"]
+pub mod artifact_bounds;
 /// Which process owns which address space, read without the paging lock.
 #[path = "asid_directory/mod.rs"]
 pub mod asid_directory;
