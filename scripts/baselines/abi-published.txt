@@ -151,12 +151,15 @@ syscalls.numbers MDUS 1398096973
 syscalls.numbers MDVS 1398162509
 syscalls.numbers MDVW 1465271373
 syscalls.numbers MENR 1380861261
+syscalls.numbers MERR 1381123405
 syscalls.numbers MEXT 1415071053
+syscalls.numbers MFAF 1178682957
 syscalls.numbers MFCX 1480803917
 syscalls.numbers MFEX 1480934989
 syscalls.numbers MFFK 1262896717
 syscalls.numbers MFIN 1313424973
 syscalls.numbers MFRP 1347569229
+syscalls.numbers MFRT 1414678093
 syscalls.numbers MFSG 1196639821
 syscalls.numbers MFSP 1347634765
 syscalls.numbers MFST 1414743629
@@ -188,6 +191,7 @@ syscalls.numbers MIRY 1498564941
 syscalls.numbers MISD 1146308941
 syscalls.numbers MISP 1347635533
 syscalls.numbers MISR 1381189965
+syscalls.numbers MJOB 1112492621
 syscalls.numbers MKAR 1380010829
 syscalls.numbers MKEP 1346718541
 syscalls.numbers MKIL 1279871821
@@ -231,6 +235,7 @@ syscalls.numbers MRIO 1330205261
 syscalls.numbers MRPC 1129337421
 syscalls.numbers MRSL 1280528973
 syscalls.numbers MSAT 1413567309
+syscalls.numbers MSEW 1464161101
 syscalls.numbers MSFR 1380340557
 syscalls.numbers MSFW 1464226637
 syscalls.numbers MSLD 1145852749
@@ -240,6 +245,7 @@ syscalls.numbers MSMB 1112363853
 syscalls.numbers MSNT 1414419277
 syscalls.numbers MSOW 1464816461
 syscalls.numbers MSPI 1230000973
+syscalls.numbers MSPN 1313887053
 syscalls.numbers MSPR 1380995917
 syscalls.numbers MSRD 1146245965
 syscalls.numbers MSRG 1196577613
@@ -255,6 +261,7 @@ syscalls.numbers MTAD 1145132109
 syscalls.numbers MTBL 1279415373
 syscalls.numbers MTGR 1380406349
 syscalls.numbers MTMS 1397576781
+syscalls.numbers MTOW 1464816717
 syscalls.numbers MTRN 1314018381
 syscalls.numbers MTRT 1414681677
 syscalls.numbers MTSP 1347638349
@@ -267,4 +274,6 @@ syscalls.numbers MUOR 1380930893
 syscalls.numbers MUOS 1397708109
 syscalls.numbers MUPF 1179669837
 syscalls.numbers MWAT 1413568333
+syscalls.numbers MWBC 1128421197
+syscalls.numbers MWBO 1329747789
 syscalls.numbers MYLD 1145854285
