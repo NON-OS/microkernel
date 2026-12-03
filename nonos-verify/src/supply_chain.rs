@@ -158,13 +158,33 @@ const FALLBACK_LOCKS: &[&str] = &["Cargo.lock", "nonos-bootloader/Cargo.lock"];
 const UNREACHED: &[(&str, &str, &str)] = &[
     // grex 1.4.6, its latest release, asks for pyo3 ^0.27; the fix is 0.29.
     // pyo3 is behind grex's `python` feature, which neither build turns on.
-    ("userland/upstream-src/grex/Cargo.lock", "RUSTSEC-2026-0176", "pyo3: grex's off `python` feature"),
-    ("userland/upstream-src/grex/Cargo.lock", "RUSTSEC-2026-0177", "pyo3: grex's off `python` feature"),
+    (
+        "userland/upstream-src/grex/Cargo.lock",
+        "RUSTSEC-2026-0176",
+        "pyo3: grex's off `python` feature",
+    ),
+    (
+        "userland/upstream-src/grex/Cargo.lock",
+        "RUSTSEC-2026-0177",
+        "pyo3: grex's off `python` feature",
+    ),
     // Every tokei release through 15.0.0 asks for git2 ^0.19; the fix is
     // 0.20.4. git2 is a dev-dependency of tokei's own tests.
-    ("userland/upstream-src/tokei/Cargo.lock", "RUSTSEC-2026-0008", "git2: tokei's test-only dev-dependency"),
-    ("userland/upstream-src/tokei/Cargo.lock", "RUSTSEC-2026-0183", "git2: tokei's test-only dev-dependency"),
-    ("userland/upstream-src/tokei/Cargo.lock", "RUSTSEC-2026-0184", "git2: tokei's test-only dev-dependency"),
+    (
+        "userland/upstream-src/tokei/Cargo.lock",
+        "RUSTSEC-2026-0008",
+        "git2: tokei's test-only dev-dependency",
+    ),
+    (
+        "userland/upstream-src/tokei/Cargo.lock",
+        "RUSTSEC-2026-0183",
+        "git2: tokei's test-only dev-dependency",
+    ),
+    (
+        "userland/upstream-src/tokei/Cargo.lock",
+        "RUSTSEC-2026-0184",
+        "git2: tokei's test-only dev-dependency",
+    ),
     // The pinned toolchain's library/Cargo.lock, byte for byte (tools/nix/
     // checks.nix holds it so). rand is a dev-dependency of std's own test
     // crates (alloctests, coretests), never linked into std; it goes when the
