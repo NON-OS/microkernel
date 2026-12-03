@@ -77,6 +77,10 @@ apple-aic          the core image with virt's GIC node swapped for an AIC3 node
                    moves to TTBR1 with them mapped, reads the AIC's capability
                    registers and refuses what it reads there, virt's GIC
                    distributor, as no AIC's counts, with no trap on the way
+uboot-userspace    the esp-userspace ESP booted by U-Boot's UEFI rather than
+                   edk2's, which is what runs after m1n1 on Apple silicon: U-Boot
+                   says it started before anything else, and the boot then makes
+                   every claim esp-userspace makes
 
 QEMU boots the arm64 Image made from the ELF (arm64_image.py), as real
 loaders do, with its device tree in x0. The kernel is a static PIE that
@@ -162,6 +166,11 @@ AIC_MARKERS = ["[NONOS] dtb at", AIC_LINE, "[MMU] the kernel runs from TTBR1", A
 # refusal still fails the cell, having no AIC_PROBED in it.
 AIC_NEVER = [n for n in NEVER if n != "[BOOT] refused"] + [
     "[NONOS] Core ready", "names no GIC", "does not drive yet", "[AIC] AIC3 up"]
+# U-Boot's banner, which it prints before it looks for anything to boot. edk2
+# never prints it, so a boot that has it was U-Boot's. The ESP and the claims
+# are esp-userspace's, as is what ends the run.
+UBOOT = "U-Boot 20"
+UBOOT_MARKERS = [UBOOT] + USER_MARKERS
 # Apple's RAM starts above 4 GiB and m1n1 loads the kernel there. virt's RAM
 # starts at 1 GiB, so the high-ram cell boots with 8 GiB, a device tree that
 # declares only the part from 4 GiB, and a stub at the reset vector that does
@@ -276,6 +285,14 @@ def judge_capsules(lines, elf):
 
 def judge_aic(lines, elf):
     return judge_core(lines, elf, AIC_MARKERS, AIC_NEVER)
+
+
+def judge_uboot(lines, elf):
+    """U-Boot's banner as a line of its own, then esp-userspace's claims."""
+    failed = judge_core(lines, elf, UBOOT_MARKERS, USER_NEVER)
+    if not any(line.startswith(UBOOT) for line in lines):
+        failed.append(f"no line starts with U-Boot's banner, {UBOOT!r}")
+    return failed
 
 
 def judge_sp0(lines, elf):
@@ -429,6 +446,8 @@ CELLS = {
     "proof-timer-fiq": (judge_timer_fiq, lambda lines: all(line in lines for line in FIQ_TOOK)),
     "esp-capsules": (judge_capsules,
                      lambda lines: any(s in "\n".join(lines) for s in ("[SYSCALL-PROOF]", STOP, "[FATAL]", "[TRAP]"))),
+    "uboot-userspace": (judge_uboot,
+                        lambda lines: any(s in "\n".join(lines) for s in (USER_DONE, STOP, "[FATAL]", "[TRAP]"))),
 }
 # What a cell boots with beyond QEMU_FLAGS.
 CELL_FLAGS = {"trap-stack-overflow": ["-smp", "4"], "proof-timer-fiq": ["-smp", "4"]}
@@ -523,6 +542,16 @@ def esp_args(esp, firmware, varstore):
                     "-drive", f"if=pflash,format=raw,readonly=on,file={firmware}",
                     "-drive", f"if=pflash,format=raw,file={vars_copy}",
                     "-drive", f"format=raw,file=fat:rw:{esp}"]
+
+
+def uboot_args(esp, uboot):
+    """U-Boot's qemu_arm64 build as the firmware, finding the ESP on a
+    virtio disk as its distro boot does, with no variable store: U-Boot keeps
+    none on virt. The machine is the one esp_args boots."""
+    flags = [f if f != "512" else "1024" for f in QEMU_FLAGS]
+    return flags + ["-smp", "4", "-bios", str(uboot),
+                    "-drive", f"if=none,id=esp,format=raw,file=fat:rw:{esp}",
+                    "-device", "virtio-blk-pci,drive=esp"]
 
 
 def boot(qemu, args, cell, deadline, log_path):
@@ -637,6 +666,16 @@ def self_test():
         ("apple-aic", good_core, False),
         ("apple-aic", AIC_MARKERS[:2] + ["[BOOT] refused: device tree: "
                                          "a cell count or interrupt specifier is unreadable"], False),
+        ("uboot-userspace", UBOOT_MARKERS, True),
+        ("uboot-userspace", ["U-Boot 2026.07 (Jan 01 1980 - 00:00:00 +0000)"] + USER_MARKERS, True),
+        ("uboot-userspace", USER_MARKERS, False),
+        ("uboot-userspace", USER_MARKERS[:1] + [UBOOT] + USER_MARKERS[1:], False),
+        ("uboot-userspace", ["[BOOT] " + UBOOT] + USER_MARKERS, False),
+        ("uboot-userspace", UBOOT_MARKERS[:-1], False),
+        ("uboot-userspace", UBOOT_MARKERS[:5] + ["[BOOT-ATTEST] bootloader refused, code 203", STOP], False),
+        ("uboot-userspace", UBOOT_MARKERS[:-1] + ["[TRAP] KERNEL FATAL TRAP: Page Fault esr=0x000000009600004F "
+                                                  "elr=0xFFFF8000758198E4 sp=0xFFFFFF00000171A0 origin=EL1",
+                                                  USER_DONE], False),
         ("esp-userspace", USER_MARKERS, True),
         ("esp-capsules", CAPSULE_MARKERS, True),
         ("esp-capsules", USER_MARKERS, False),
@@ -732,6 +771,7 @@ def main():
     ap.add_argument("--esp", type=Path, help="for the esp cell: the ESP directory edk2 boots")
     ap.add_argument("--firmware", help="for the esp cell: edk2's aarch64 code (AAVMF)")
     ap.add_argument("--vars", help="for the esp cell: edk2's aarch64 variable store (AAVMF_VARS)")
+    ap.add_argument("--uboot", type=Path, help="for the uboot cell: U-Boot's qemu_arm64 u-boot.bin")
     ap.add_argument("--replay", type=Path, help="judge this saved log instead of booting")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
@@ -748,6 +788,10 @@ def main():
             if not (a.esp and a.firmware and a.vars):
                 ap.error("the esp cells need --esp, --firmware and --vars")
             args = esp_args(a.esp, a.firmware, a.vars)
+        elif a.cell == "uboot-userspace":
+            if not (a.esp and a.uboot):
+                ap.error("the uboot cell needs --esp and --uboot")
+            args = uboot_args(a.esp, a.uboot)
         elif a.cell == "high-ram":
             args = high_args(a.qemu, elf)
         elif a.cell == "apple-aic":

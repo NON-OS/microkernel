@@ -43,6 +43,9 @@ name: ci-boot-aarch64
 #   esp-capsules       esp-userspace with init's capsules built for aarch64,
 #                      signed, enrolled and carried by the kernel, which
 #                      verifies and spawns each of them
+#   uboot-userspace    the esp-userspace ESP booted by U-Boot's UEFI, which is
+#                      what m1n1 hands over to on Apple silicon, instead of
+#                      edk2: the same admission, userspace and capsules
 #
 # The runner is x86_64, so QEMU emulates the CPU (TCG). A core boot reaches
 # [INIT] Starting in seconds, so the deadline only bounds a hung boot.
@@ -105,6 +108,13 @@ jobs:
             target: nonos-mk-arm-trap-thread-stack
           - cell: proof-timer-fiq
             target: nonos-mk-arm-proof-timer-fiq
+          # the same ESP and claims with U-Boot as the firmware, as after
+          # m1n1 on Apple silicon; the flake builds U-Boot (uboot-qemu-arm64)
+          - cell: uboot-userspace
+            target: nonos-mk-arm-esp
+            scratch_trust: true
+            uboot: true
+            boot_args: --esp target/esp-aarch64 --uboot "$UBOOT_QEMU_ARM64"
           # init's capsules in the kernel: each is enrolled on the runner,
           # and the kernel verifies its signature before it spawns it. With
           # capsule-serial-debug init also runs proof_io, whose line is the
@@ -137,6 +147,13 @@ jobs:
           set -euo pipefail
           NONOS_HOST_TOOLS="$(nix build .#host-tools --no-link --print-out-paths)" NONOS_SCRATCH_KEYS_ONLY=1 \
             NONOS_SCRATCH_OPERATOR=0 bash nonos-ci/scratch-trust-bootstrap.sh
+      # Only the cell that boots it builds U-Boot, so no other cell, and no
+      # `nix develop`, waits on it.
+      - name: U-Boot for QEMU virt
+        if: matrix.uboot
+        run: |
+          set -euo pipefail
+          echo "UBOOT_QEMU_ARM64=$(nix build .#uboot-qemu-arm64 --no-link --print-out-paths)/u-boot.bin" >> "$GITHUB_ENV"
       - name: Build the ${{ matrix.cell }} image
         run: make ${{ matrix.target }} SIGNING_KEY=.keys/signing_key_v1.bin ${{ matrix.make_args }}
       - name: Check the image is a loadable AArch64 kernel
