@@ -18,13 +18,11 @@
 //! on: spawn_proof (processes, files and sockets through std), go_proof
 //! (the Go port) and go_tests (the Go standard library's tests).
 
-use crate::sys::boot_log;
-
 #[cfg(feature = "nonos-capsule-spawn-proof")]
 pub(super) fn run_spawn_proof() {
     match crate::userspace::capsule_spawn_proof::spawn_spawn_proof_capsule() {
-        Ok(()) => boot_log::ok("SPAWN-PROOF", "capsule spawned"),
-        Err(_) => boot_log::error("SPAWN-PROOF capsule spawn failed"),
+        Ok(()) => crate::sys::boot_log::ok("SPAWN-PROOF", "capsule spawned"),
+        Err(_) => crate::sys::boot_log::error("SPAWN-PROOF capsule spawn failed"),
     }
 }
 
@@ -34,8 +32,8 @@ pub(super) fn run_spawn_proof() {}
 #[cfg(feature = "nonos-capsule-go-proof")]
 pub(super) fn run_go_proof() {
     match crate::userspace::capsule_go_proof::spawn_go_proof_capsule() {
-        Ok(()) => boot_log::ok("GO-PROOF", "capsule spawned"),
-        Err(_) => boot_log::error("GO-PROOF capsule spawn failed"),
+        Ok(()) => crate::sys::boot_log::ok("GO-PROOF", "capsule spawned"),
+        Err(_) => crate::sys::boot_log::error("GO-PROOF capsule spawn failed"),
     }
 }
 
@@ -45,8 +43,8 @@ pub(super) fn run_go_proof() {}
 #[cfg(feature = "nonos-capsule-go-tests")]
 pub(super) fn run_go_tests() {
     match crate::userspace::capsule_go_tests::spawn_go_tests_capsule() {
-        Ok(()) => boot_log::ok("GO-TESTS", "capsule spawned"),
-        Err(_) => boot_log::error("GO-TESTS capsule spawn failed"),
+        Ok(()) => crate::sys::boot_log::ok("GO-TESTS", "capsule spawned"),
+        Err(_) => crate::sys::boot_log::error("GO-TESTS capsule spawn failed"),
     }
 }
 
