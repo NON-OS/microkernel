@@ -16,7 +16,8 @@
 
 //! When find runs, read as text. The broker is seeded in one fixed
 //! order: the PCI table first, the devices the firmware's description names
-//! (C's, on aarch64), its port windows and the legacy records next, then the
+//! (C's, on aarch64), its port windows and the legacy records (the i8042,
+//! x86_64 alone) next, then the
 //! framebuffer's registration, which finds who covers it; so every record
 //! and its BARs exist when find reads the table. The
 //! firmware's I2C and GPIO controllers, the SCI, the NUMA facts and the
@@ -33,6 +34,7 @@ const ORDER: &str = concat!(
     "crate::bus::pci::report_aer(&devices);",
     "crate::arch::iommu::acs::close_switches(&devices);",
     "}",
+    "#[cfg(target_arch=\"x86_64\")]",
     "let_=crate::hardware::broker::register_legacy_platform_devices();",
     "crate::hardware::broker::register_boot_framebuffer();",
     "#[cfg(target_arch=\"x86_64\")]{",
