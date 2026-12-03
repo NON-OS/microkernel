@@ -156,3 +156,29 @@ jobs:
           path: ${{ runner.temp }}/boot-aarch64/${{ matrix.cell }}.log
           retention-days: 14
           if-no-files-found: error
+
+  # The NONOS first stage for Apple silicon, booted under QEMU as iBoot would
+  # boot it: an Apple device tree and boot arguments in RAM, the raw stage at
+  # 16 KiB-aligned addresses, entered at EL2 0x800 in. It must read the
+  # tree, try each other core, write the kernel's tree as it was given and
+  # stop for want of a kernel; loaded off a 16 KiB boundary it must not run.
+  # Then, carrying a test kernel enrolled, signed and attested with keys made
+  # for this run alone, it must admit it, and refuse each mutant of it at its
+  # own stop. The check builds the stage against those keys; a release build
+  # needs an aarch64 kernel's enrolled root, which this job has not.
+  apple-stage1:
+    name: apple-stage1
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: nix develop --command bash --noprofile --norc -eo pipefail {0}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nix-setup
+        with:
+          cache: ${{ vars.NONOS_CACHIX }}
+      - name: Boot it as iBoot would, with and without a kernel
+        run: make nonos-mk-apple-stage1-check
