@@ -205,6 +205,12 @@ src/memory/paging/manager/api/span_protect_in_asid.rs 2
 src/memory/paging/manager/api/with_page_in_asid.rs 2
     IDT without_interrupts helper. Elsewhere: fallback uses arch::run_without_interrupts
 
+src/memory/paging/manager/shootdown/mod.rs 1
+    unclaimed NMI counts line for the timeout dump. Elsewhere: nothing: no NMI handler counts any
+
+src/memory/paging/manager/shootdown/report.rs 1
+    timeout dump prints the unclaimed NMI counts. Elsewhere: nothing: no NMI handler counts any
+
 src/memory/unified/init/clear_low_half.rs 2
     GAP: drop low identity map. Elsewhere: low identity map kept; kernel still runs from it
 

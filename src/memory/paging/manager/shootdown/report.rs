@@ -29,6 +29,10 @@ pub(super) fn report_stuck() {
     head.str(b" va=").hex(REQ_VA.load(Ordering::Acquire));
     head.str(b" pages=").dec(REQ_PAGES.load(Ordering::Acquire) as u64);
     head.end();
+    // The NMIs the handler could not claim are counted only where that
+    // handler exists; aarch64 and riscv64 have no such path to count them.
+    #[cfg(target_arch = "x86_64")]
+    super::report_nmi::line();
     for cpu in 0..crate::smp::MAX_CPUS {
         // A cpu still starting is a target of every kernel round (`select`),
         // and the one most likely to owe the ack, so it is listed too.

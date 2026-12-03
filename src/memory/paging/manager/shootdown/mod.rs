@@ -43,6 +43,8 @@ mod nudge;
 mod proof;
 mod report;
 mod report_cpu;
+#[cfg(target_arch = "x86_64")]
+mod report_nmi;
 mod request;
 mod round;
 mod select;
