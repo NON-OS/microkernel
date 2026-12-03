@@ -25,11 +25,26 @@
 # and it went with them (979 to 978). The PAC key and capability page crates
 # (nonos_x_pac_key, nonos_x_cap_pages) were retired with their one extracted
 # function each, packey_new and best_leaf_level, when the code they mirrored was
-# removed from the kernel (1176 to 1174).
-FLOOR = 1174
+# removed from the kernel (1176 to 1174). Deleting the code nothing called
+# retired the bindings that mirrored it, 140 functions, 70 of them
+# substantive: the capability token kinds (chain_error, multisig_constants,
+# resource_nonce_compose, resource_limits, chain_constants, audit_constants,
+# capabilities_chain_chain; 15 and 7), the semaphore (semaphore_pure,
+# sys_sync_semaphore_release; 6 and 3), the VGA colours and the IPC bus
+# statistics (vga_colors, nonos_channel_stats; 4 and 3), the fd layer, pipes
+# and fs context (pipe_buffer, utils_types, procfs_types, context_types,
+# cache_types, pipe_types, process_fd_types, procfs_pid_inode, fs_vfs_types; 35
+# and 29), the region, DMA, boot-memory and secure-memory layers (fifteen
+# crates from types_region_type to memory_secure_memory_error_predicates; 53
+# and 20), and the second PCI, serial and VGA stacks with the driver
+# validators (vga_constants, pci_types_msix, security_mmio_range,
+# drivers_security_lba, drivers_security_pci, arch_x86_64_pci_stats_types,
+# arch_x86_64_serial_types, arch_x86_64_serial_writer, x86_64_vga_ops_lock; 27
+# and 8). 1174 to 1034 proven, 533 to 463 substantive.
+FLOOR = 1034
 GAP_CEILING = 0
 # Functions carrying a property beyond "this wrapper is its method". That
 # wrapper theorem is real, and it is what ties a manifest entry to the method a
 # theorem talks about, but on its own it says nothing about behaviour. Counting
 # the two together would be the inflation this file exists to stop.
-SUBSTANTIVE_FLOOR = 533
+SUBSTANTIVE_FLOOR = 463
