@@ -1210,8 +1210,6 @@
       "generated": "Align.lean",
       "llbc": "align",
       "starts": [
-        "nonos_align::boot_align_up",
-        "nonos_align::boot_align_down",
         "nonos_align::buddy_align_up",
         "nonos_align::layout_align_up",
         "nonos_align::layout_align_down",

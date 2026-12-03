@@ -34,10 +34,13 @@
 # elf_symbol_resolver_resolved and registry_version crates. The elf crate now
 # extracts the loader's live relocation bound, covers, in their place, one
 # function proven (1174 - 21 + 1 = 1154; substantive 533 - 7 + 1 = 527).
-FLOOR = 1154
+# boot_memory was deleted when asid_store took over its handoff-time writes,
+# and the align crate's boot_align_up and boot_align_down went with its
+# helpers (1154 to 1152; substantive 527 to 525).
+FLOOR = 1152
 GAP_CEILING = 0
 # Functions carrying a property beyond "this wrapper is its method". That
 # wrapper theorem is real, and it is what ties a manifest entry to the method a
 # theorem talks about, but on its own it says nothing about behaviour. Counting
 # the two together would be the inflation this file exists to stop.
-SUBSTANTIVE_FLOOR = 527
+SUBSTANTIVE_FLOOR = 525
