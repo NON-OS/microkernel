@@ -30,8 +30,10 @@ mod crypto;
 mod debug;
 pub mod disk;
 mod store;
+mod thread;
 
 pub use clock::mk_uptime_ms;
 pub use crypto::{crypto_decrypt, crypto_encrypt, crypto_random};
 pub use debug::mk_debug;
 pub use store::{mk_store_read, mk_store_write};
+pub use thread::mk_syscall_raw;
