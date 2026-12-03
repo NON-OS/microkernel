@@ -18,9 +18,9 @@
 //! conversions from octets that never branch on the value.
 
 use crate::constants::{fe_const, CURVE_B, LEN, PRIME, TWO_256_MOD_P};
-use p256::elliptic_curve::bigint::Encoding;
 use p256::elliptic_curve::subtle::{Choice, ConditionallySelectable};
-use p256::{FieldBytes, FieldElement, U256};
+use crate::FieldElement;
+use p256::{FieldBytes, U256};
 
 /// The curve's b, and a = -3.
 pub fn curve_b() -> FieldElement {
@@ -48,8 +48,9 @@ pub fn fe_from_bytes_ct(b: &[u8; LEN]) -> (FieldElement, Choice) {
 /// 2p, so one conditional subtraction reduces it.
 pub fn fe_reduce32(b: &[u8; LEN]) -> FieldElement {
     let (direct, below) = fe_from_bytes_ct(b);
-    let minus_p = U256::from_be_slice(b).wrapping_sub(&U256::from_be_slice(&PRIME));
-    let (reduced, _) = fe_from_bytes_ct(&minus_p.to_be_bytes());
+    let minus_p: [u8; LEN] =
+        U256::from_be_slice(b).wrapping_sub(&U256::from_be_slice(&PRIME)).to_be_bytes().into();
+    let (reduced, _) = fe_from_bytes_ct(&minus_p);
     FieldElement::conditional_select(&reduced, &direct, below)
 }
 

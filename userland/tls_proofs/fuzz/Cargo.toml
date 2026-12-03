@@ -33,8 +33,8 @@ libfuzzer-sys = "0.4"
 tls_proofs = { path = ".." }
 # The in-process backend's crates, as nonos_tls takes them under
 # `inproc-crypto`; tls_inproc_verify includes its source by path.
-p256 = { version = "0.13", default-features = false, features = ["arithmetic", "ecdsa"] }
-p384 = { version = "0.13", default-features = false, features = ["ecdsa"] }
+p256 = { version = "0.14", default-features = false, features = ["arithmetic", "ecdsa"] }
+p384 = { version = "0.14", default-features = false, features = ["ecdsa"] }
 rsa = { version = "0.10", default-features = false, features = ["encoding", "pkcs1v15"] }
 sha1 = { version = "0.11", default-features = false, features = ["oid"] }
 sha2 = { version = "0.10", default-features = false, features = ["force-soft", "oid"] }

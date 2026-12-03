@@ -23,7 +23,7 @@ extern crate alloc;
 use alloc::vec::Vec;
 
 use nonos_libc::crypto_random;
-use p256::elliptic_curve::sec1::ToEncodedPoint;
+use p256::elliptic_curve::sec1::ToSec1Point;
 use p256::{FieldBytes, PublicKey, SecretKey};
 
 use super::constants::SUITE_CHACHA20;
@@ -62,7 +62,7 @@ impl Share {
                 return Err(Tls12Error::Crypto);
             }
             if let Ok(secret) = SecretKey::from_bytes(&FieldBytes::from(scalar)) {
-                let point = secret.public_key().to_encoded_point(false);
+                let point = secret.public_key().to_sec1_point(false);
                 let mut public = [0u8; 65];
                 public.copy_from_slice(point.as_bytes());
                 return Ok(Self { scalar, public });

@@ -37,9 +37,9 @@ chacha20poly1305 = { version = "0.10", default-features = false }
 # ECDHE over secp256r1, for servers that refuse X25519 (Tor-lineage relays).
 # The private scalar lives in the caller like the X25519 key, so the
 # agreement runs next to it, as the key schedule does.
-p256 = { version = "0.13", default-features = false, features = ["arithmetic", "ecdh"] }
+p256 = { version = "0.14", default-features = false, features = ["arithmetic", "ecdh"] }
 # Only with `inproc-crypto`; versions and features as capsule_crypto's.
 rsa = { version = "0.10", default-features = false, features = ["encoding", "pkcs1v15"], optional = true }
 sha1 = { version = "0.11", default-features = false, features = ["oid"], optional = true }
-p384 = { version = "0.13", default-features = false, features = ["ecdsa"], optional = true }
+p384 = { version = "0.14", default-features = false, features = ["ecdsa"], optional = true }
 x25519-dalek = { version = "=3.0.0", default-features = false, features = ["static_secrets", "zeroize"], optional = true }

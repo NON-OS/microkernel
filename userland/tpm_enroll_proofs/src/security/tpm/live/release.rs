@@ -60,7 +60,7 @@ pub fn release(kernel: &[u8; 32], root: &[u8; 32]) -> Release {
 pub fn approve(seed: u8, r: &Release) -> Approval {
     let key = SigningKey::from_bytes(&[seed; 32].into()).expect("key");
     let sig: Signature = key.sign_prehash(&r.a_hash).expect("signed");
-    let point = key.verifying_key().to_encoded_point(false);
+    let point = key.verifying_key().to_sec1_point(false);
     let part = |b: &[u8]| -> [u8; 32] { b.try_into().expect("32 bytes") };
     Approval {
         key_x: part(point.x().expect("x")),

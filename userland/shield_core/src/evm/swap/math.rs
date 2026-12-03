@@ -2,7 +2,7 @@
 //! reaches 250 bits and is carried in crypto-bigint's U256. Only the final
 //! division rounds, down, as the pair does, and every function refuses instead of wrapping.
 
-use k256::elliptic_curve::bigint::{CheckedMul, NonZero, U256};
+use k256::elliptic_curve::bigint::{NonZero, U256};
 
 fn wide(v: u128) -> U256 {
     U256::from_u128(v)

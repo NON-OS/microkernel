@@ -19,7 +19,7 @@
 use crate::constants::LEN;
 use p256::elliptic_curve::ops::Reduce;
 use p256::elliptic_curve::{Field, PrimeField};
-use p256::{FieldBytes, Scalar, U256};
+use p256::{FieldBytes, Scalar};
 
 /// A scalar from 32 bytes, if it is below the order.
 pub fn scalar_from_bytes(b: &[u8; LEN]) -> Option<Scalar> {
@@ -28,7 +28,7 @@ pub fn scalar_from_bytes(b: &[u8; LEN]) -> Option<Scalar> {
 
 /// A 32-byte value reduced modulo the order.
 pub fn scalar_reduce(b: &[u8; LEN]) -> Scalar {
-    <Scalar as Reduce<U256>>::reduce_bytes(&FieldBytes::from(*b))
+    <Scalar as Reduce<FieldBytes>>::reduce(&FieldBytes::from(*b))
 }
 
 /// A scalar's 32-byte big-endian encoding.

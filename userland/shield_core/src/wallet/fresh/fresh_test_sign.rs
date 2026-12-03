@@ -54,7 +54,7 @@ pub(super) fn recovered(raw: &[u8], tx: &Eip1559) -> [u8; 20] {
     let sig = Signature::from_scalars(word(&it[10]), word(&it[11])).unwrap();
     let v = RecoveryId::from_byte(it[9].first().copied().unwrap_or(0)).unwrap();
     let key = VerifyingKey::recover_from_prehash(&tx.digest(), &sig, v).unwrap();
-    let point = key.to_encoded_point(false);
+    let point = key.to_sec1_point(false);
     Keccak256::digest(&point.as_bytes()[1..])[12..].try_into().unwrap()
 }
 

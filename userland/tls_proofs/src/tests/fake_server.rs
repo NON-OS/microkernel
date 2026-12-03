@@ -194,7 +194,7 @@ fn answer(client_record: &[u8], after_ee: &[u8], after_cert: &[u8]) -> (Vec<u8>,
     let keys = crate::schedule::handshake_keys(&shared, &transcript.digest(), SUITE).expect("keys");
 
     let signer = SigningKey::from_bytes(&[0x17u8; 32].into()).expect("scalar");
-    let point = signer.verifying_key().to_encoded_point(false);
+    let point = signer.verifying_key().to_sec1_point(false);
     let cert = certificate(point.as_bytes());
     let mut list = Vec::new();
     list.extend_from_slice(&u24(cert.len()));

@@ -76,7 +76,7 @@ fn x25519_refuses_every_point_that_forces_a_zero_secret_and_leaves_out_alone() {
 #[test]
 fn p256_takes_a_good_signature_and_refuses_every_change_to_it() {
     let key = ::p256::ecdsa::SigningKey::from_bytes(&[7u8; 32].into()).unwrap();
-    let pk: [u8; 65] = key.verifying_key().to_encoded_point(false).as_bytes().try_into().unwrap();
+    let pk: [u8; 65] = key.verifying_key().to_sec1_point(false).as_bytes().try_into().unwrap();
     let digest = [0x11u8; 32];
     let sig: ::p256::ecdsa::Signature = key.sign_prehash(&digest).unwrap();
     let sig: [u8; 64] = sig.to_bytes().into();
@@ -91,7 +91,7 @@ fn p256_takes_a_good_signature_and_refuses_every_change_to_it() {
     assert!(!p256(&pk, &sig, &other), "another digest accepted");
     let stranger = ::p256::ecdsa::SigningKey::from_bytes(&[8u8; 32].into()).unwrap();
     let theirs: [u8; 65] =
-        stranger.verifying_key().to_encoded_point(false).as_bytes().try_into().unwrap();
+        stranger.verifying_key().to_sec1_point(false).as_bytes().try_into().unwrap();
     assert!(!p256(&theirs, &sig, &digest), "another key accepted");
     // A point off the curve, a wrong tag, r = 0 and s = 0.
     let mut off = pk;
@@ -112,7 +112,7 @@ fn p256_takes_a_good_signature_and_refuses_every_change_to_it() {
 fn p384_takes_a_good_signature_and_refuses_every_change_to_it() {
     use ::p384::ecdsa::signature::hazmat::PrehashSigner as _;
     let key = ::p384::ecdsa::SigningKey::from_bytes(&[7u8; 48].into()).unwrap();
-    let pk: [u8; 97] = key.verifying_key().to_encoded_point(false).as_bytes().try_into().unwrap();
+    let pk: [u8; 97] = key.verifying_key().to_sec1_point(false).as_bytes().try_into().unwrap();
     let digest = [0x22u8; 48];
     let sig: ::p384::ecdsa::Signature = key.sign_prehash(&digest).unwrap();
     let sig: [u8; 96] = sig.to_bytes().as_slice().try_into().unwrap();

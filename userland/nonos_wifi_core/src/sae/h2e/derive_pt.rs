@@ -59,6 +59,7 @@ pub fn pwe_from_pt(pt: &ProjectivePoint, a: &[u8; 6], b: &[u8; 6]) -> Option<Pro
     if v >= r_minus_1 {
         v = v.wrapping_sub(&r_minus_1);
     }
-    let s = scalar_from_bytes(&v.wrapping_add(&U256::ONE).to_be_bytes())?;
+    let v: [u8; 32] = v.wrapping_add(&U256::ONE).to_be_bytes().into();
+    let s = scalar_from_bytes(&v)?;
     Some(*pt * s)
 }

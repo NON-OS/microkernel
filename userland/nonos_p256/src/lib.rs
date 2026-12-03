@@ -24,14 +24,15 @@
 //! rather than reduced), and ECDH with a secret that is overwritten when
 //! dropped.
 //!
-//! The arithmetic is RustCrypto's p256 (primeorder 0.13). Its scalar
-//! multiplication is constant time in the scalar: a fixed 4-bit window run
-//! over all 64 windows, a 16-entry table of multiples read in full at every
-//! window with a masked select so the memory touched never depends on the
-//! scalar's bits, and the complete addition and doubling formulas of
-//! Renes, Costello and Batina (2015), which have no special case for the
-//! identity or for equal inputs and so nothing to branch on. Field
-//! inversion and square roots are fixed exponentiations.
+//! The arithmetic is RustCrypto's p256 (primeorder 0.14). Its scalar
+//! multiplication is constant time in the scalar: signed radix-16 digits in
+//! [-8, 8] over all 65 digit positions, an 8-entry table of multiples read
+//! in full at every digit with a masked select and a masked negation so the
+//! memory touched never depends on the scalar's bits, and the complete
+//! addition and doubling formulas of Renes, Costello and Batina (2015),
+//! which have no special case for the identity or for equal inputs and so
+//! nothing to branch on. Field inversion is crypto-bigint's constant-time
+//! safegcd; square roots are a fixed exponentiation.
 
 #![no_std]
 
@@ -48,6 +49,11 @@ pub use p256::elliptic_curve::bigint::Encoding;
 pub use p256::elliptic_curve::group::Group;
 pub use p256::elliptic_curve::subtle::{Choice, ConditionallySelectable, ConstantTimeEq};
 pub use p256::elliptic_curve::{Field, PrimeField};
-pub use p256::{AffinePoint, FieldElement, ProjectivePoint, Scalar, U256};
+pub use p256::{AffinePoint, ProjectivePoint, Scalar, U256};
+
+/// GF(p) elements. p256 0.14 names the type only through the curve's field
+/// arithmetic, so it is spelled out here once for every caller.
+pub type FieldElement =
+    <p256::NistP256 as p256::elliptic_curve::hazmat::FieldArithmetic>::FieldElement;
 pub use point::*;
 pub use scalar::*;

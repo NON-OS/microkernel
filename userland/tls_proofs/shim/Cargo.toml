@@ -28,8 +28,8 @@ chacha20poly1305 = { version = "0.10", default-features = false, features = ["al
 aes-gcm = { version = "0.10", default-features = false, features = ["alloc", "aes"] }
 ed25519-dalek = { version = "3", default-features = false, features = ["alloc", "zeroize"] }
 x25519-dalek = { version = "3", default-features = false, features = ["static_secrets", "zeroize"] }
-p256 = { version = "0.13", default-features = false, features = ["ecdsa"] }
-p384 = { version = "0.13", default-features = false, features = ["ecdsa"] }
+p256 = { version = "0.14", default-features = false, features = ["ecdsa"] }
+p384 = { version = "0.14", default-features = false, features = ["ecdsa"] }
 rsa = { version = "0.10", default-features = false, features = ["encoding", "pkcs1v15"] }
 rand_chacha = { version = "0.3", default-features = false }
 rand_core = { version = "0.6", default-features = false }

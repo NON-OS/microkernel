@@ -6,9 +6,10 @@
 # nonos_wifi_core and LE Secure Connections in nonos_bt_smp both use it, so
 # neither carries its own curve code. The arithmetic is RustCrypto's p256,
 # the crate, version and features the TLS client and capsule_crypto already
-# build for the capsule target; `expose-field` gives SAE the field
-# arithmetic its hash-to-element and hunting-and-pecking need. no_std; the
-# host proofs are in nonos_p256_proofs.
+# build for the capsule target. p256 0.14 reaches the field arithmetic SAE's
+# hash-to-element and hunting-and-pecking need through the curve's
+# FieldArithmetic, with no feature of its own. no_std; the host proofs are
+# in nonos_p256_proofs.
 [package]
 name = "nonos_p256"
 version = "0.1.0"
@@ -20,7 +21,7 @@ license = "AGPL-3.0"
 path = "src/lib.rs"
 
 [dependencies]
-p256 = { version = "0.13", default-features = false, features = ["arithmetic", "expose-field"] }
+p256 = { version = "0.14", default-features = false, features = ["arithmetic"] }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

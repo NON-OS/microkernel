@@ -23,16 +23,16 @@ nonos_route_link = { package = "tls_proofs_route_shim", path = "route_shim" }
 sha2 = { version = "0.10", default-features = false, features = ["force-soft"] }
 hmac = { version = "0.12", default-features = false }
 chacha20poly1305 = { version = "0.10", default-features = false }
-p256 = { version = "0.13", default-features = false, features = ["arithmetic", "ecdh"] }
+p256 = { version = "0.14", default-features = false, features = ["arithmetic", "ecdh"] }
 # Only with `inproc-crypto`, as nonos_tls takes them.
 rsa = { version = "0.10", default-features = false, features = ["encoding", "pkcs1v15"], optional = true }
 sha1 = { version = "0.11", default-features = false, features = ["oid"], optional = true }
-p384 = { version = "0.13", default-features = false, features = ["ecdsa"], optional = true }
+p384 = { version = "0.14", default-features = false, features = ["ecdsa"], optional = true }
 x25519-dalek = { version = "=3.0.0", default-features = false, features = ["static_secrets", "zeroize"], optional = true }
 
 # The played TLS server in tests/fake_server.rs signs its CertificateVerify.
 [dev-dependencies]
-p256 = { version = "0.13", default-features = false, features = ["arithmetic", "ecdsa"] }
+p256 = { version = "0.14", default-features = false, features = ["arithmetic", "ecdsa"] }
 
 # Runs that leave the host, on demand only, never part of the proof run.
 [features]

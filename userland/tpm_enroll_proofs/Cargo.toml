@@ -23,4 +23,4 @@ spin = "0.9"
 # The kernel's SHA-256 is replaced by this one, and the AK's signature is
 # checked with p256, independently of the TPM that made it.
 sha2 = "0.10"
-p256 = { version = "0.13", default-features = false, features = ["ecdsa"] }
+p256 = { version = "0.14", default-features = false, features = ["ecdsa"] }

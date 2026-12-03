@@ -74,7 +74,7 @@ pub fn policy(seed: u8, pcr4s: &[[u8; 32]]) -> Policy {
             file.extend_from_slice(&sig.s().to_bytes());
         }
     }
-    let point = key.verifying_key().to_encoded_point(false);
+    let point = key.verifying_key().to_sec1_point(false);
     let part = |b: &[u8]| -> [u8; 32] { b.try_into().expect("32 bytes") };
     Policy {
         key_x: part(point.x().expect("x")),

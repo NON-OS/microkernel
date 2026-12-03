@@ -28,20 +28,23 @@ carries curve code of its own. `no_std`.
 
 ## The arithmetic
 
-The arithmetic is RustCrypto's `p256` 0.13 on `primeorder` 0.13, the crate,
+The arithmetic is RustCrypto's `p256` 0.14 on `primeorder` 0.14, the crate,
 version and features the TLS client and `capsule_crypto` already build for
 the capsule target. Scalar multiplication is constant time in the scalar
 (`primeorder`'s `ProjectivePoint::mul`):
-- a fixed 4-bit window over all 64 windows of the scalar, four doublings
-  and one addition each, leading zero windows included;
-- a table of the 16 multiples 0P to 15P, read in full at every window. Each
+- signed radix-16 digits in [-8, 8] over all 65 digit positions of the
+  scalar, four doublings and one addition each, leading zero digits
+  included;
+- a table of the 8 multiples 1P to 8P, read in full at every digit. Each
   entry is folded in with `conditional_assign` under a mask computed from
-  the window, so the memory touched never depends on the scalar;
+  the digit's magnitude and the result negated under a mask from its sign,
+  so the memory touched never depends on the scalar;
 - the complete addition and doubling formulas of Renes, Costello and Batina
   (2015), which have no case for the identity or for equal inputs, so there
   is nothing to branch on.
 
-Field inversion and square roots are fixed exponentiations.
+Field inversion is crypto-bigint's constant-time safegcd; square roots are a
+fixed exponentiation.
 
 ## Tests
 

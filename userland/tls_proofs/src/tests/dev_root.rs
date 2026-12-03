@@ -70,6 +70,6 @@ fn the_proxy_key_is_the_leaf_key() {
     /* PKCS#8 for P-256 as generate.py writes it: the scalar's OCTET STRING at 34. */
     assert_eq!(LEAF_KEY[34..36], [0x04, 0x20]);
     let key = SigningKey::from_slice(&LEAF_KEY[36..68]).expect("a P-256 scalar");
-    let point = key.verifying_key().to_encoded_point(false);
+    let point = key.verifying_key().to_sec1_point(false);
     assert!(cert_spki(LEAF).expect("spki").ends_with(point.as_bytes()));
 }

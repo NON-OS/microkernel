@@ -16,7 +16,8 @@
 
 //! The curve's numbers, big-endian as FIPS 186-4, D.1.2.3 prints them.
 
-use p256::{FieldBytes, FieldElement};
+use crate::FieldElement;
+use p256::FieldBytes;
 
 /// The length of a field element, a scalar, and each point coordinate.
 pub const LEN: usize = 32;

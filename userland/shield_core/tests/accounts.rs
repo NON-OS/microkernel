@@ -17,7 +17,7 @@ fn address_of(key: &str) -> String {
     let bytes: Vec<u8> =
         (2..66).step_by(2).map(|i| u8::from_str_radix(&key[i..i + 2], 16).expect("hex")).collect();
     let secret = k256::ecdsa::SigningKey::from_slice(&bytes).expect("a key on the curve");
-    let point = secret.verifying_key().to_encoded_point(false);
+    let point = secret.verifying_key().to_sec1_point(false);
     let digest = Keccak256::digest(&point.as_bytes()[1..]);
     nox_shield_core::evm::checksummed(&digest[12..].try_into().expect("20 bytes"))
 }

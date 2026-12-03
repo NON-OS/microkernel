@@ -45,13 +45,13 @@ impl EvmAccount {
 
     /// The signing key, for the transaction builder in this module only.
     pub(crate) fn signing_key(&self) -> Option<SigningKey> {
-        SigningKey::from_bytes(self.key.as_ref().into()).ok()
+        SigningKey::from_bytes(<&k256::FieldBytes>::from(&*self.key)).ok()
     }
 }
 
 fn uncompressed(secret: &[u8; 32]) -> Option<[u8; 65]> {
     let key = SigningKey::from_bytes(secret.into()).ok()?;
-    let point = key.verifying_key().to_encoded_point(false);
+    let point = key.verifying_key().to_sec1_point(false);
     <[u8; 65]>::try_from(point.as_bytes()).ok()
 }
 

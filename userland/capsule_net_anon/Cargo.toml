@@ -36,7 +36,7 @@ nonos_ed25519 = { path = "../nonos_ed25519" }
 nonos_equix = { path = "../nonos_equix" }
 # ECDHE over P-256 for the TLS 1.2 link (src/link/tls12), the one curve
 # old relays answer; the same crate and version nonos_tls already links.
-p256 = { version = "0.13", default-features = false, features = ["arithmetic", "ecdh"] }
+p256 = { version = "0.14", default-features = false, features = ["arithmetic", "ecdh"] }
 nonos_route_proof = { path = "../route_proof" }
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }
 

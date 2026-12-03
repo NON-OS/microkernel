@@ -66,7 +66,7 @@ fn p256(mut data: &[u8]) {
         let _ = crypto_inproc::p256(&pk, &sig, &digest);
     }
     let Ok(key) = p256::ecdsa::SigningKey::from_bytes(&scalar.into()) else { return };
-    let pk: [u8; 65] = key.verifying_key().to_encoded_point(false).as_bytes().try_into().unwrap();
+    let pk: [u8; 65] = key.verifying_key().to_sec1_point(false).as_bytes().try_into().unwrap();
     let sig: p256::ecdsa::Signature = key.sign_prehash(&digest).unwrap();
     let sig: [u8; 64] = sig.to_bytes().into();
     assert!(crypto_inproc::p256(&pk, &sig, &digest), "a good signature refused");
@@ -90,7 +90,7 @@ fn p384(mut data: &[u8]) {
         let _ = crypto_inproc::p384(&pk, &sig, &digest);
     }
     let Ok(key) = p384::ecdsa::SigningKey::from_bytes(&scalar.into()) else { return };
-    let pk: [u8; 97] = key.verifying_key().to_encoded_point(false).as_bytes().try_into().unwrap();
+    let pk: [u8; 97] = key.verifying_key().to_sec1_point(false).as_bytes().try_into().unwrap();
     let sig: p384::ecdsa::Signature = key.sign_prehash(&digest).unwrap();
     let sig: [u8; 96] = sig.to_bytes().as_slice().try_into().unwrap();
     assert!(crypto_inproc::p384(&pk, &sig, &digest), "a good signature refused");

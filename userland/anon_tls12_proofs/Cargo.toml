@@ -20,4 +20,4 @@ path = "src/lib.rs"
 nonos_libc = { package = "anon_tls12_proofs_shim", path = "shim" }
 nonos_tls = { package = "anon_tls12_proofs_tls", path = "tls_shim" }
 nonos_ed25519 = { path = "../nonos_ed25519" }
-p256 = { version = "0.13", default-features = false, features = ["arithmetic", "ecdh"] }
+p256 = { version = "0.14", default-features = false, features = ["arithmetic", "ecdh"] }

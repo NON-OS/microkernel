@@ -16,7 +16,7 @@
 
 //! The secp256r1 ECDHE share, for servers that take P-256 and not X25519.
 
-use p256::elliptic_curve::sec1::ToEncodedPoint;
+use p256::elliptic_curve::sec1::ToSec1Point;
 use p256::{FieldBytes, PublicKey, SecretKey};
 
 /*
@@ -33,7 +33,7 @@ pub fn generate(scalar: &mut [u8; 32]) -> Option<[u8; 65]> {
         let secret = SecretKey::from_bytes(&bytes);
         super::traffic_keys::wipe(&mut bytes);
         if let Ok(secret) = secret {
-            let point = secret.public_key().to_encoded_point(false);
+            let point = secret.public_key().to_sec1_point(false);
             let mut public = [0u8; 65];
             public.copy_from_slice(point.as_bytes());
             return Some(public);

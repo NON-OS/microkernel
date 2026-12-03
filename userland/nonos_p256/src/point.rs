@@ -21,15 +21,15 @@
 
 use crate::constants::LEN;
 use p256::elliptic_curve::group::Group;
-use p256::elliptic_curve::sec1::{FromEncodedPoint, ToEncodedPoint};
-use p256::{AffinePoint, EncodedPoint, FieldBytes, ProjectivePoint};
+use p256::elliptic_curve::sec1::{FromSec1Point, ToSec1Point};
+use p256::{AffinePoint, FieldBytes, ProjectivePoint, Sec1Point};
 
 /// The point (x, y), if both coordinates are below p and it lies on the
 /// curve. The identity has no affine coordinates, so it is never returned.
 pub fn point_from_xy(x: &[u8; LEN], y: &[u8; LEN]) -> Option<ProjectivePoint> {
     let ep =
-        EncodedPoint::from_affine_coordinates(&FieldBytes::from(*x), &FieldBytes::from(*y), false);
-    let a: Option<AffinePoint> = Option::from(AffinePoint::from_encoded_point(&ep));
+        Sec1Point::from_affine_coordinates(&FieldBytes::from(*x), &FieldBytes::from(*y), false);
+    let a: Option<AffinePoint> = Option::from(AffinePoint::from_sec1_point(&ep));
     a.map(ProjectivePoint::from).filter(|p| !bool::from(p.is_identity()))
 }
 
@@ -38,7 +38,7 @@ pub fn point_xy(p: &ProjectivePoint) -> Option<[u8; 2 * LEN]> {
     if bool::from(p.is_identity()) {
         return None;
     }
-    let ep = p.to_affine().to_encoded_point(false);
+    let ep = p.to_affine().to_sec1_point(false);
     let (x, y) = (ep.x()?, ep.y()?);
     let mut out = [0u8; 2 * LEN];
     out[..LEN].copy_from_slice(x);
