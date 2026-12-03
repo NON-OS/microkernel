@@ -59,8 +59,9 @@ let
   # so adding a program or a pin, or editing one program, rebuilds only that
   # program.
   # A crates.io program (tools/linux-userland/lib/crate.sh): its crate, and
-  # every dependency vendored from the lock it was published with, which
-  # tools/nix/locks keeps (tools/nix/vendor.nix).
+  # every dependency vendored from its lock in tools/nix/locks, the one it
+  # was published with unless an advisory fix moved a dependency
+  # (tools/nix/vendor.nix).
   crate = name: pin: lock: {
     pins = [ pin ];
     files = [ "tools/linux-userland/lib/crate.sh" "tools/nix/locks/${baseNameOf lock}" ];

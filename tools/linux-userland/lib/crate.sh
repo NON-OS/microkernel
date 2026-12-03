@@ -1,9 +1,10 @@
 # Rust programs published on crates.io, built from the .crate file at the
 # checksum the crates.io index publishes for that version, against the
-# Cargo.lock the crate was published with. A copy of that lock is kept in
-# tools/nix/locks, from which the flake vendors every dependency by its own
-# checksum (tools/nix/vendor.nix), and the build stops if the two differ.
-# Outside the flake cargo fetches the same locked crates.
+# Cargo.lock kept in tools/nix/locks. That lock starts as the one the crate
+# was published with and moves only where a dependency needs an advisory
+# fix; it replaces the crate's own before the build, so the flake, which
+# vendors every dependency from it by its own checksum
+# (tools/nix/vendor.nix), and cargo outside the flake build the same crates.
 #
 # crate_build PIN DIR BIN [CARGO ARGS...]: unpack the crate pinned as PIN,
 # which unpacks to DIR, and build its BIN for x86_64-unknown-linux-musl,
@@ -13,10 +14,7 @@ crate_build() {
 	shift 3
 	tar -xzf "$(fetch "$pin")" -C "$work"
 	c="$work/$dir"
-	if ! cmp -s "$c/Cargo.lock" "$root/tools/nix/locks/$dir.Cargo.lock"; then
-		echo "nonos-linux-userland-build: $dir's Cargo.lock is not tools/nix/locks/$dir.Cargo.lock" >&3
-		exit 1
-	fi
+	cp "$root/tools/nix/locks/$dir.Cargo.lock" "$c/Cargo.lock"
 	# A crate with C inside (ripgrep's jemalloc on 64-bit musl) compiles it
 	# with the pinned zig, through cargo's per-target CC and AR. The cc crate
 	# names the target in Rust's spelling, which zig does not take; the

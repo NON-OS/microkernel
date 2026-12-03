@@ -440,15 +440,29 @@ UPSTREAM_CARGO_ENV := CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
 # PAL + nonos-rt start object. This is the reproducible source of the
 # ripgrep ELF the kernel mirror and the VFS bootstrap store embed; it
 # replaces a hand-built prebuilt that had no rule (so `cargo clean` bricked
-# the tree). cargo install pulls the pinned version from crates.io and runs
-# its own upstream main; no source is patched.
+# the tree). The pinned crate is fetched from crates.io and checked against
+# the sha256 tools/nix/capsules.nix pins, and its lock is replaced by
+# tools/nix/locks/ripgrep-$(UPSTREAM_RIPGREP_VERSION).Cargo.lock (the
+# published lock with advisory fixes), as the flake builds it; the program
+# runs its own upstream main and no source is patched.
 UPSTREAM_RIPGREP_VERSION := 14.1.1
+UPSTREAM_RIPGREP_SHA256  := f77b8032dc584527975f34aa5a897d0ef5a785573fda778771a614ff9da501d9
+UPSTREAM_RIPGREP_LOCK    := tools/nix/locks/ripgrep-$(UPSTREAM_RIPGREP_VERSION).Cargo.lock
+UPSTREAM_RIPGREP_SRC     := $(TARGET_DIR)/upstream-ripgrep/src
 UPSTREAM_RIPGREP_BIN     := $(TARGET_DIR)/upstream-ripgrep/rg
-$(UPSTREAM_RIPGREP_BIN): $(NONOS_RT_OBJ) $(NONOS_STD_PAL_STAMP) \
+$(UPSTREAM_RIPGREP_BIN): $(NONOS_RT_OBJ) $(NONOS_STD_PAL_STAMP) $(UPSTREAM_RIPGREP_LOCK) \
 		userland/$(NONOS_USER_TARGET).json | $(TARGET_DIR)/.nonos-toolchain.stamp
 	@echo "Building upstream ripgrep $(UPSTREAM_RIPGREP_VERSION) for NONOS (unmodified crates.io source)..."
-	@RUSTUP_TOOLCHAIN=$(TOOLCHAIN) $(UPSTREAM_CARGO_ENV) RUSTFLAGS="-Zlocation-detail=none -Clink-arg=$(abspath $(NONOS_RT_OBJ))" \
-		$(CARGO) install ripgrep --version $(UPSTREAM_RIPGREP_VERSION) \
+	@rm -rf $(UPSTREAM_RIPGREP_SRC) && mkdir -p $(UPSTREAM_RIPGREP_SRC)
+	@curl -fsSL --retry 3 --connect-timeout 30 --max-time 600 \
+		-o $(UPSTREAM_RIPGREP_SRC).crate \
+		https://static.crates.io/crates/ripgrep/ripgrep-$(UPSTREAM_RIPGREP_VERSION).crate
+	@echo "$(UPSTREAM_RIPGREP_SHA256)  $(UPSTREAM_RIPGREP_SRC).crate" | $(SHA256) -c --quiet
+	@tar -xzf $(UPSTREAM_RIPGREP_SRC).crate -C $(UPSTREAM_RIPGREP_SRC) --strip-components=1
+	@cp $(UPSTREAM_RIPGREP_LOCK) $(UPSTREAM_RIPGREP_SRC)/Cargo.lock
+	@cd $(UPSTREAM_RIPGREP_SRC) && RUSTUP_TOOLCHAIN=$(TOOLCHAIN) $(UPSTREAM_CARGO_ENV) \
+		RUSTFLAGS="-Zlocation-detail=none -Clink-arg=$(abspath $(NONOS_RT_OBJ))" \
+		$(CARGO) install --path . \
 		--target $(abspath userland/$(NONOS_USER_TARGET).json) \
 		-Zbuild-std=std,panic_abort -Zbuild-std-features=compiler-builtins-mem \
 		--root $(abspath $(TARGET_DIR)/upstream-ripgrep) --locked --no-track --force --bin rg

@@ -176,8 +176,9 @@ let
     };
 
   # The crates.io tools, unmodified, built through the std platform layer from
-  # the source vendored under userland/upstream-src (ripgrep from its crate
-  # and the lock it was published with). The make rules install these with
+  # the source vendored under userland/upstream-src (ripgrep from its crate,
+  # with its lock replaced by tools/nix/locks/ripgrep-14.1.1.Cargo.lock, the
+  # published one with advisory fixes). The make rules install these with
   # `cargo install`; --locked here holds every dependency to the lock.
   toolFeatures = {
     grex = "--no-default-features --features cli";
@@ -246,7 +247,7 @@ let
         ${lib.optionalString (tool == "rg") ''
           mkdir -p ${dir}
           tar xzf ${ripgrepCrate} -C ${dir} --strip-components=1
-          cmp ${dir}/Cargo.lock ${lock}
+          cp ${lock} ${dir}/Cargo.lock
         ''}
         export RUSTFLAGS='-Zlocation-detail=none -Clink-arg=${rt}/nonos_rt.o${lib.optionalString rdrand " --cfg getrandom_backend=\"rdrand\""}'
         # One codegen unit, as make builds them (mk/20-build.mk): fat LTO over

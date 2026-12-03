@@ -6,13 +6,14 @@ tree.
 
 ## Build
 
-`mk/20-build.mk` builds it with `cargo install ripgrep --version 14.1.1 --locked` for the
+`mk/20-build.mk` fetches the crate from crates.io, checks its sha256, replaces its `Cargo.lock`
+with `tools/nix/locks/ripgrep-14.1.1.Cargo.lock` (the published lock with dependencies moved
+past their advisories) and builds it with `cargo install --path . --locked` for the
 `x86_64-nonos-user` target, with `-Zbuild-std=std,panic_abort` and the nonos-rt start object
 linked in, so the program's own `main` runs on the NONOS std layer. The result is
 `target/upstream-ripgrep/rg` (`make nonos-mk-upstream-ripgrep`), which `CAPSULE_PREBUILT_BIN`
-hands to `nonos-mk/capsule.mk`. `nix build` fetches the same crate by its sha256, checks that its
-`Cargo.lock` equals `tools/nix/locks/ripgrep-14.1.1.Cargo.lock`, and builds with `--frozen`
-(`tools/nix/capsules.nix`).
+hands to `nonos-mk/capsule.mk`. `nix build` fetches the same crate by the same sha256, puts the
+same lock in place, and builds with `--frozen` (`tools/nix/capsules.nix`).
 
 ## Capabilities and endpoints
 
