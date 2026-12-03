@@ -235,8 +235,6 @@ import Nonos
 -- Concurrency, reclamation and rate-limiting mechanisms. One flagship theorem
 -- from each is profiled so its axiom closure is recorded and the sorryAx gate
 -- covers it.
-#print axioms Nonos.Semaphore.acquire_valid
-#print axioms Nonos.Semaphore.acquire_release_roundtrip
 #print axioms Nonos.Mutex.owner_unique
 #print axioms Nonos.Ticket.serving_unique
 #print axioms Nonos.Ticket.take_monotone
@@ -254,7 +252,6 @@ import Nonos
 
 -- Locking and address-space mechanisms, each backed by a real kernel primitive.
 #print axioms Nonos.Spinlock.try_fails_when_held
-#print axioms Nonos.Rwlock.writer_excludes_readers
 #print axioms Nonos.Futex.fifo_first_out
 #print axioms Nonos.Futex.waiter_enqueued
 #print axioms Nonos.Vma.disjoint_no_shared_addr

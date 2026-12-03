@@ -79,10 +79,6 @@ impl RateLimiter {
         Ok(())
     }
 
-    pub fn try_acquire(&self, op_type: DriverOpType) -> bool {
-        self.check_rate(op_type).is_ok()
-    }
-
     pub fn reset(&self) {
         self.current_count.store(0, Ordering::Release);
         self.last_reset_ms.store(self.get_current_time_ms(), Ordering::Release);

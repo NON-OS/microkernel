@@ -14,35 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Kani harnesses: the semaphore and seqlock properties hold for every input,
-//! not just the sampled ones.
+//! Kani harnesses: the seqlock properties hold for every input, not just the
+//! sampled ones.
 
-use crate::semaphore::pure as sem;
 use crate::seqlock::pure as sq;
-
-// A release never carries the count past the cap and never loses a permit, for
-// every count within the invariant and every cap.
-#[kani::proof]
-fn release_is_bounded_by_cap() {
-    let count: usize = kani::any();
-    let cap: usize = kani::any();
-    kani::assume(count <= cap);
-    let next = sem::release_count(count, cap);
-    assert!(next <= cap);
-    assert!(next >= count);
-}
-
-// An acquire from a non-empty semaphore lowers the count by exactly one and
-// never underflows.
-#[kani::proof]
-fn acquire_never_underflows() {
-    let count: usize = kani::any();
-    kani::assume(count > 0);
-    assert!(sem::can_acquire(count));
-    let after = sem::acquire_count(count);
-    assert!(after < count);
-    assert_eq!(after + 1, count);
-}
 
 // An accepted read was stable on entry and did not change: no torn read is
 // ever accepted, for every pair of sequence samples.

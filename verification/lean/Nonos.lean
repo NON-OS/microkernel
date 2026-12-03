@@ -104,11 +104,9 @@ import Nonos.ReplyCorrelation
 import Nonos.Rflags
 import Nonos.Ring
 import Nonos.Rng
-import Nonos.Rwlock
 import Nonos.Scheduler
 import Nonos.Secure
 import Nonos.SeedCustody
-import Nonos.Semaphore
 import Nonos.Seqlock
 import Nonos.ServiceRegisterAuth
 import Nonos.ServiceRegistry

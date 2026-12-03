@@ -32,7 +32,6 @@ contract the code owes. Moving an entry to level 2 or 1 is tracked work.
 
 | Module | Kernel code | Proof crate |
 | --- | --- | --- |
-| `Semaphore` | `src/sys/sync/semaphore` | `userland/sync_proofs` (differential tests and Kani over the permit arithmetic in `pure.rs`) |
 | `Seqlock` | `src/sys/sync/seqlock` | `userland/sync_proofs` (differential tests and Kani over the sequence discipline in `pure.rs`) |
 | `Buddy` | `src/memory/buddy_alloc` | `userland/mechanism_proofs` (differential tests and Kani over the order and buddy-address arithmetic in `constants/helpers.rs`) |
 | `Bitmap` | `src/memory/phys/bitmap` | `userland/mechanism_proofs` (differential tests and Kani over the bit-index arithmetic in `index.rs`) |
@@ -76,7 +75,6 @@ kernel subsystem it abstracts. The mechanical tie to that code is the backlog.
 | `ReplyAuthorization` | `src/syscall/microkernel/ipc/pending_reply` (the table operations as written, with the key each caller passes) |
 | `UserWalk` | `src/usercopy/walk` (the model mirrors `walk` branch for branch and `access.rs` on top of it; the descriptor predicates it names are already code-bound through `verification/extraction`) |
 | `Mutex` | `src/sys/sync/irq_mutex` |
-| `Rwlock` | `src/sys/sync/irq_rwlock` |
 | `Spinlock` | `spin::Mutex` wrappers in `src/sys/sync` |
 | `PageTable` | `src/memory` address space and paging |
 | `MemGrant`, `Heap`, `Zeroize` | `src/memory` grants and allocation |

@@ -22,8 +22,6 @@ pub mod bringup;
 pub mod clock;
 pub mod diag;
 #[cfg(target_arch = "x86_64")]
-pub mod gdt;
-#[cfg(target_arch = "x86_64")]
 pub mod idt;
 pub mod io;
 #[cfg(feature = "nonos-bench-micro")]
@@ -34,8 +32,6 @@ pub mod sync;
 pub mod timer;
 
 pub use clock::{format_time, format_time_full, get_time, init as clock_init, unix_ms, Time};
-#[cfg(target_arch = "x86_64")]
-pub use gdt::{enable_iopl, setup as gdt_setup};
 #[cfg(target_arch = "x86_64")]
 pub use idt::setup as idt_setup;
 pub use io::{inb, inl, inw, io_wait, outb, outl, outw};

@@ -14,42 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Differential proofs: the real semaphore and seqlock arithmetic, included via
-//! `#[path]`, run against the executable spec over sampled inputs. Any drift
-//! from the properties the Lean models state breaks the build.
+//! Differential proofs: the real seqlock arithmetic, included via `#[path]`,
+//! run against the executable spec over sampled inputs. Any drift from the
+//! properties the Lean model states breaks the build.
 
-use crate::semaphore::pure as sem;
 use crate::seqlock::pure as sq;
 use crate::spec;
-
-// Semaphore: verification/lean Nonos/Semaphore.lean.
-
-#[test]
-fn release_agrees_with_spec_and_never_exceeds_cap() {
-    for cap in 0..300usize {
-        for count in 0..=cap {
-            let next = sem::release_count(count, cap);
-            assert_eq!(next, spec::sem_release(count, cap));
-            assert!(next <= cap, "release must not exceed the cap");
-            assert!(next >= count, "release must not lose a permit");
-        }
-    }
-}
-
-#[test]
-fn acquire_lowers_the_count_by_one() {
-    for count in 1..200_000usize {
-        assert!(sem::can_acquire(count));
-        assert_eq!(sem::acquire_count(count), spec::sem_acquire(count));
-        assert_eq!(sem::acquire_count(count) + 1, count);
-    }
-}
-
-#[test]
-fn an_empty_semaphore_cannot_be_acquired() {
-    assert!(!sem::can_acquire(0));
-    assert_eq!(sem::can_acquire(0), spec::sem_can_acquire(0));
-}
 
 // Seqlock: verification/lean Nonos/Seqlock.lean.
 

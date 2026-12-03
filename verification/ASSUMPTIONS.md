@@ -147,7 +147,7 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:core.sync.atomic.AtomicU8Align1U8.load` | lean-axiom | Aeneas's opaque model of `AtomicU8::load`, an axiom of the extracted module ObservabilityPolicy. |
 | `lean-axiom:core.sync.atomic.AtomicU8Align1U8.new` | lean-axiom | Aeneas's opaque model of `AtomicU8::new`, an axiom of the extracted module ObservabilityPolicy. |
 | `lean-axiom:core.sync.atomic.AtomicU8Align1U8.store` | lean-axiom | Aeneas's opaque model of `AtomicU8::store`, an axiom of the extracted module ObservabilityPolicy. |
-| `lean-axiom:core.sync.atomic.AtomicUsizeAlign8Usize.compare_exchange_weak` | lean-axiom | Aeneas's opaque model of `AtomicUsize::compare_exchange_weak`, an axiom of the extracted modules NonosInboxStats, SysSyncSemaphoreRelease. |
+| `lean-axiom:core.sync.atomic.AtomicUsizeAlign8Usize.compare_exchange_weak` | lean-axiom | Aeneas's opaque model of `AtomicUsize::compare_exchange_weak`, an axiom of the extracted module NonosInboxStats. |
 | `lean-axiom:core.sync.atomic.AtomicUsizeAlign8Usize.fetch_add` | lean-axiom | Aeneas's opaque model of `AtomicUsize::fetch_add`, an axiom of the extracted modules MemoryBuddyAllocStatsRecord, MemoryDmaStatsRecord, MemoryMmioStatsRecord and 2 more. |
 | `lean-axiom:core.sync.atomic.AtomicUsizeAlign8Usize.fetch_sub` | lean-axiom | Aeneas's opaque model of `AtomicUsize::fetch_sub`, an axiom of the extracted modules MemoryDmaStatsRecord, MemoryMmioStatsRecord, MemoryRegionStatsRecord. |
 | `lean-axiom:core.sync.atomic.AtomicUsizeAlign8Usize.load` | lean-axiom | Aeneas's opaque model of `AtomicUsize::load`, an axiom of the extracted modules ArchX8664SerialWriter, MemoryBuddyAllocStatsQuery, MemoryDmaStatsQuery and 6 more. |

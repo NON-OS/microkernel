@@ -846,18 +846,6 @@
       ]
     },
     {
-      "name": "semaphore_pure",
-      "crate": "nonos_x_semaphore_pure",
-      "dir": "verification/extraction/sweep/semaphore_pure",
-      "lean": "SemaphorePure",
-      "generated": "SemaphorePure.lean",
-      "starts": [
-        "nonos_x_semaphore_pure::can_acquire",
-        "nonos_x_semaphore_pure::acquire_count",
-        "nonos_x_semaphore_pure::release_count"
-      ]
-    },
-    {
       "name": "civil_days",
       "crate": "nonos_x_civil_days",
       "dir": "verification/extraction/sweep/civil_days",
@@ -3425,18 +3413,6 @@
       "starts": [
         "nonos_x_boot_handoff_types_framebuffer::framebufferinfo_is_valid",
         "nonos_x_boot_handoff_types_framebuffer::framebufferinfo_bytes_per_pixel"
-      ]
-    },
-    {
-      "name": "sys_sync_semaphore_release",
-      "crate": "nonos_x_sys_sync_semaphore_release",
-      "dir": "verification/extraction/tree/sys_sync_semaphore_release",
-      "lean": "SysSyncSemaphoreRelease",
-      "generated": "SysSyncSemaphoreRelease.lean",
-      "starts": [
-        "nonos_x_sys_sync_semaphore_release::semaphore_release",
-        "nonos_x_sys_sync_semaphore_release::semaphore_available",
-        "nonos_x_sys_sync_semaphore_release::semaphore_capacity"
       ]
     },
     {

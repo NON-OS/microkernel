@@ -14,13 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host-runnable proofs for the kernel synchronisation primitives. The real
-//! permit arithmetic of the counting semaphore and the sequence discipline of
-//! the seqlock are pulled in via `#[path]` and run directly, so the properties
-//! the Lean `Nonos.Semaphore` and `Nonos.Seqlock` models state are proven
+//! Host-runnable proofs for the kernel synchronisation primitives. The
+//! sequence discipline of the seqlock is pulled in via `#[path]` and run
+//! directly, so the properties the Lean `Nonos.Seqlock` model states are proven
 //! about the code the kernel actually executes.
 
-pub mod semaphore;
 pub mod seqlock;
 pub mod spec;
 
