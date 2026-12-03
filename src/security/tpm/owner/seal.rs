@@ -84,17 +84,10 @@ pub(in crate::security::tpm) fn seal_with(
     probe: impl Fn(OwnerAuth) -> Result<[u8; 32], KeyError>,
 ) -> Result<(), SealError> {
     let now = state().map_err(SealError::Tpm)?;
-    if now.lockout_auth_set {
-        return Err(SealError::AlreadySealed);
-    }
-    if now.owner_auth_set {
-        return finish_lockout(consent, now.pair_ours, &probe);
-    }
-    if !now.pair_ours {
-        return Err(SealError::PairNotOurs);
-    }
-    if !consent {
-        return Err(SealError::NoConsent);
+    match plan(now.owner_auth_set, now.lockout_auth_set, now.pair_ours, consent) {
+        Plan::Refuse(e) => return Err(e),
+        Plan::FinishLockout => return finish_lockout(&probe),
+        Plan::Full => {}
     }
     if !implements(TPM_CC_SET_PRIMARY_POLICY).map_err(SealError::Tpm)? {
         return Err(SealError::Unsupported);
@@ -127,21 +120,54 @@ pub(in crate::security::tpm) fn seal_with(
  * this sequence: a key derived through the owner policy this seal installs
  * must come out, which an owner someone else set, by password alone, does
  * not give.
+ *
+ * Residual, stated: the probe proves the owner's primary policy is this
+ * sequence's, not who set the owner's password. owner_policy() is public
+ * (PolicyCommandCode(CreatePrimary)), so whoever set ownerAuth could have
+ * installed the same policy and passes. The finish then seals only that
+ * TPM's lockout, with bytes nobody keeps, on the person's consent: it takes
+ * authority away from everyone and gives none to anyone.
+ *
+ * LOCKOUT_SEALED, which TCB's static gate lists as declared and not
+ * enforced, is a bit of the state word SEAL reports, not a check.
  */
-fn finish_lockout(
-    consent: bool,
-    pair_ours: bool,
-    probe: &impl Fn(OwnerAuth) -> Result<[u8; 32], KeyError>,
-) -> Result<(), SealError> {
-    if !pair_ours {
-        return Err(SealError::PairNotOurs);
-    }
-    if !consent {
-        return Err(SealError::NoConsent);
-    }
+fn finish_lockout(probe: &impl Fn(OwnerAuth) -> Result<[u8; 32], KeyError>) -> Result<(), SealError> {
     let mut by_policy = probe(OwnerAuth::Policy).map_err(|_| SealError::AlreadySealed)?;
     secure_zero_slice(&mut by_policy);
     seal_one(TPM_RH_LOCKOUT).map_err(|error| SealError::Failed { done: POLICY_SET | PROBE_AGREED | OWNER_SEALED, error })
+}
+
+/// What SEAL does from the TPM's state and the person's answer, decided
+/// before any command is sent.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Plan {
+    /// Nothing is sent.
+    Refuse(SealError),
+    /// Policy, probe, owner, lockout: a whole seal.
+    Full,
+    /// The probe through the owner policy, then the lockout alone.
+    FinishLockout,
+}
+
+/// Pure, so it is proved apart from the TPM: a set lockout refuses before
+/// anything else (condition 3); the pair and consent gate both seals; and an
+/// owner already set is never sealed again, since only `Full` changes the
+/// owner's authValue and `Full` needs it clear.
+pub const fn plan(owner_set: bool, lockout_set: bool, pair_ours: bool, consent: bool) -> Plan {
+    if lockout_set {
+        return Plan::Refuse(SealError::AlreadySealed);
+    }
+    if !pair_ours {
+        return Plan::Refuse(SealError::PairNotOurs);
+    }
+    if !consent {
+        return Plan::Refuse(SealError::NoConsent);
+    }
+    if owner_set {
+        Plan::FinishLockout
+    } else {
+        Plan::Full
+    }
 }
 
 /// The hierarchy's authValue set to fresh random bytes nobody keeps.

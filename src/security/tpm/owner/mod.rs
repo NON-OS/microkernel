@@ -30,5 +30,5 @@ mod state;
 mod supported;
 
 pub(in crate::security::tpm) use permanent::owner_auth_set;
-pub use seal::{seal, SealError, LOCKOUT_SEALED, OWNER_SEALED, POLICY_SET, PROBE_AGREED, SEALED};
+pub use seal::{plan, seal, Plan, SealError, LOCKOUT_SEALED, OWNER_SEALED, POLICY_SET, PROBE_AGREED, SEALED};
 pub use state::{state, OwnerState};
