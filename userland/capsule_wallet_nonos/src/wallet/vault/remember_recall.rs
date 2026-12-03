@@ -51,7 +51,15 @@ pub fn recall(port: u32, owner_pid: u32) -> Recall {
     };
     let now = mk_time_millis().max(0) as u64;
     match open_vault(port, owner_pid, now, now.saturating_add(LIFETIME_MS), &blob) {
-        Ok(id) => Recall::Wallet(id),
+        Ok((id, resealed)) => {
+            // Sealed again under the keyring's own root (ledger H-21): the
+            // old blob, which any capsule holding Crypto could open, is
+            // written over. A failed write leaves it for the next boot.
+            if let Some(new) = resealed {
+                let _ = super::super::save::save_blob(&new);
+            }
+            Recall::Wallet(id)
+        }
         /* The keyring did not answer: nothing was opened or refused, so the
          * restore asks again rather than call the vault sealed. */
         Err(-11) => Recall::NotYet,

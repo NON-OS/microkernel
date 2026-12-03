@@ -12,4 +12,12 @@ pub trait HardwareGuard: Send + Sync {
 
     /// Unwrap a blob produced by `wrap` on this device.
     fn unwrap_key(&self, blob: Vec<u8>) -> Result<Vec<u8>, CustodyError>;
+
+    /// Unwrap, and when the blob was wrapped under a key this platform no
+    /// longer wraps with, the key wrapped again under the current one, for
+    /// the vault to store in place of the old wrapping. A keystore that has
+    /// only ever had one key (the phones) never has a new wrapping.
+    fn unwrap_rewrap(&self, blob: Vec<u8>) -> Result<(Vec<u8>, Option<Vec<u8>>), CustodyError> {
+        self.unwrap_key(blob).map(|key| (key, None))
+    }
 }

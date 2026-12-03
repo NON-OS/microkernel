@@ -44,6 +44,8 @@ pub use pcrs::BOUND_PCRS;
 #[cfg(test)]
 mod bound_label_tests;
 #[cfg(test)]
+mod vault_root_tests;
+#[cfg(test)]
 mod command_tests;
 #[cfg(test)]
 mod live_tests;

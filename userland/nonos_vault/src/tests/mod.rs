@@ -23,6 +23,7 @@
 
 mod fixtures;
 mod keys;
+mod legacy;
 mod records;
 mod refusals;
 

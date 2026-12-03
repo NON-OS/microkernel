@@ -12,6 +12,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_hash"
+version = "0.1.0"
+
+[[package]]
+name = "nonos_hd"
+version = "0.3.0"
+dependencies = [
+ "nonos_hash",
+]
+
+[[package]]
+name = "nonos_seal"
+version = "0.3.0"
+
+[[package]]
+name = "nonos_vault"
+version = "0.1.0"
+dependencies = [
+ "nonos_hd",
+ "nonos_seal",
+]
+
+[[package]]
 name = "scopeguard"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -30,5 +53,6 @@ dependencies = [
 name = "tpm_key_proofs"
 version = "0.1.0"
 dependencies = [
+ "nonos_vault",
  "spin",
 ]

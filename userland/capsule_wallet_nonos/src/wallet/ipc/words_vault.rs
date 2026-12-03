@@ -39,7 +39,9 @@ pub fn seal_words(port: u32, owner_pid: u32, wallet_id: u32) -> Result<[u8; WORD
     Ok(out)
 }
 
-/* Open sealed words beside the account `wallet_id` restored first. */
+/* Open sealed words beside the account `wallet_id` restored first. Words
+ * sealed under the legacy root (ledger H-21) come back sealed again, for the
+ * caller to store in place of the old blob. */
 pub fn open_words(
     port: u32,
     owner_pid: u32,
@@ -47,12 +49,21 @@ pub fn open_words(
     now: u64,
     expires_at: u64,
     blob: &[u8; WORDS_BLOB_LEN],
-) -> Result<(), i32> {
+) -> Result<Option<[u8; WORDS_BLOB_LEN]>, i32> {
     let mut payload = alloc::vec::Vec::with_capacity(24 + WORDS_BLOB_LEN);
     payload.extend_from_slice(&owner_pid.to_le_bytes());
     payload.extend_from_slice(&wallet_id.to_le_bytes());
     payload.extend_from_slice(&now.to_le_bytes());
     payload.extend_from_slice(&expires_at.to_le_bytes());
     payload.extend_from_slice(blob);
-    keyring_call(port, OP_SHIELD_OPEN, &payload, 0).map(|_| ())
+    let rx = keyring_call(port, OP_SHIELD_OPEN, &payload, WORDS_BLOB_LEN)?;
+    match rx.len().checked_sub(HDR_LEN) {
+        Some(0) => Ok(None),
+        Some(WORDS_BLOB_LEN) => {
+            let mut out = [0u8; WORDS_BLOB_LEN];
+            out.copy_from_slice(&rx[HDR_LEN..]);
+            Ok(Some(out))
+        }
+        _ => Err(-11),
+    }
 }

@@ -19,3 +19,5 @@ path = "src/lib.rs"
 
 [dependencies]
 spin = "0.9"
+# The vault's root labels, held to the kernel's binding rule (vault_root_tests.rs).
+nonos_vault = { path = "../nonos_vault" }
