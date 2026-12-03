@@ -29,3 +29,13 @@ nonos-mk-qwenkeys-check:
 	@$(CXX) -std=c++17 -Wall -Wextra $(LINUX_GUESTS_DIR)/cpp/qwenkeys_check.cpp $(QWENWL_SRC) \
 		-o $(TARGET_DIR)/qwenkeys-check
 	@$(TARGET_DIR)/qwenkeys-check
+
+# qwenchat's conversation scrolls with Up, Down, Page Up/Down, Home, End and
+# the wheel, which arrives as wl_pointer's axis_value120 and axis
+# (cpp/qwenscroll_check.cpp).
+.PHONY: nonos-mk-qwenscroll-check
+nonos-mk-qwenscroll-check:
+	@$(CXX) -std=c++17 -Wall -Wextra $(LINUX_GUESTS_DIR)/cpp/qwenscroll_check.cpp $(QWENWL_SRC) \
+		$(addprefix $(LINUX_GUESTS_DIR)/cpp/,qwenui_draw.cpp qwenui_text.cpp qwenui_show.cpp qwenui_scroll.cpp) \
+		-o $(TARGET_DIR)/qwenscroll-check
+	@$(TARGET_DIR)/qwenscroll-check
