@@ -150,6 +150,14 @@ impl Report {
             std::fs::write(dir.join(format!("{}-gap.json", self.module)), gj)?;
         }
         std::fs::write(dir.join(format!("{}-summary.md", self.module)), md)?;
+        // The job log is all a reader sees without the uploaded reports, and
+        // a bare exit 1 there names nothing: say which checks failed.
+        for c in self.checks.iter().filter(|c| c.status == Status::Fail) {
+            eprintln!("nonos-verify: {}: {} failed: {}", self.module, c.name, c.detail);
+        }
+        if status == Status::Fail {
+            eprintln!("nonos-verify: {}: logs under {}", self.module, dir.display());
+        }
         Ok(status)
     }
 }
