@@ -51,10 +51,12 @@ def abiSyscalls : List (Nat × String × String) := [
   (1347245389, "MUMP", "MkMunmap"),
   (1145848653, "MCLD", "MkCapsuleLoad"),
   (1180058445, "MCVF", "MkCapsuleVerify"),
+  (1313887053, "MSPN", "MkProcSpawn"),
   (1415071053, "MEXT", "MkExit"),
   (1279348813, "MPAL", "MkPidAlive"),
   (1413568333, "MWAT", "MkWait"),
   (1279871821, "MKIL", "MkKill"),
+  (1112492621, "MJOB", "MkJob"),
   (1146111821, "MGPD", "MkGetPid"),
   (1380010829, "MKAR", "MkArgs"),
   (1347638349, "MTSP", "MkThreadSpawn"),
@@ -180,6 +182,9 @@ def abiSyscalls : List (Nat × String × String) := [
   (1330791501, "MDRO", "MkDevRootLocal"),
   (1195592781, "MLCG", "MkLocalConsent"),
   (1380142157, "MLCR", "MkLocalRestore"),
+  (1464816717, "MTOW", "MkTpmOwner"),
+  (1329747789, "MWBO", "MkWorkbenchOf"),
+  (1128421197, "MWBC", "MkWorkbenchConsent"),
   (1280328013, "MAPL", "MkAppLaunch"),
   (1397309773, "MAIS", "MkAppInstallStatus"),
   (1314210125, "MAUN", "MkAppUninstall"),
@@ -253,10 +258,12 @@ def capTable : List (Nat × Req) := [
   (1347245389, (.and (.has 4) .valid)), -- MkMunmap (mk_proc)
   (1145848653, (.and .valid (.and (.and (.has 0) (.has 3)) (.has 4)))), -- MkCapsuleLoad (mk_proc)
   (1180058445, (.and .valid (.and (.and (.has 0) (.has 3)) (.has 4)))), -- MkCapsuleVerify (mk_proc)
+  (1313887053, (.and .valid (.and (.and (.and (.has 0) (.has 3)) (.has 4)) (.has 44)))), -- MkProcSpawn (mk_proc)
   (1415071053, .valid), -- MkExit (mk)
   (1279348813, .valid), -- MkPidAlive (mk)
   (1413568333, (.and (.has 3) .valid)), -- MkWait (mk_ipc)
   (1279871821, (.and (.has 3) .valid)), -- MkKill (mk_ipc)
+  (1112492621, (.and (.has 3) .valid)), -- MkJob (mk_ipc)
   (1146111821, .valid), -- MkGetPid (mk_ipc)
   (1380010829, (.and (.has 0) .valid)), -- MkArgs (mk_ipc)
   (1347638349, (.and (.has 3) .valid)), -- MkThreadSpawn (mk_ipc)
@@ -382,6 +389,9 @@ def capTable : List (Nat × Req) := [
   (1330791501, (.has 27)), -- MkDevRootLocal (mk_proc)
   (1195592781, (.has 27)), -- MkLocalConsent (mk_proc)
   (1380142157, (.has 27)), -- MkLocalRestore (mk_proc)
+  (1464816717, .valid), -- MkTpmOwner (mk_proc)
+  (1329747789, .valid), -- MkWorkbenchOf (mk_proc)
+  (1128421197, .valid), -- MkWorkbenchConsent (mk_proc)
   (1280328013, (.or (.and (.has 30) .valid) (.and .valid .launcher))), -- MkAppLaunch (mk_trust)
   (1397309773, (.and (.or (.has 30) (.has 33)) .valid)), -- MkAppInstallStatus (mk_trust)
   (1314210125, (.and (.has 30) .valid)), -- MkAppUninstall (mk_trust)
@@ -452,10 +462,12 @@ def sysMkMmap : Nat := 1346456909 -- MMAP
 def sysMkMunmap : Nat := 1347245389 -- MUMP
 def sysMkCapsuleLoad : Nat := 1145848653 -- MCLD
 def sysMkCapsuleVerify : Nat := 1180058445 -- MCVF
+def sysMkProcSpawn : Nat := 1313887053 -- MSPN
 def sysMkExit : Nat := 1415071053 -- MEXT
 def sysMkPidAlive : Nat := 1279348813 -- MPAL
 def sysMkWait : Nat := 1413568333 -- MWAT
 def sysMkKill : Nat := 1279871821 -- MKIL
+def sysMkJob : Nat := 1112492621 -- MJOB
 def sysMkGetPid : Nat := 1146111821 -- MGPD
 def sysMkArgs : Nat := 1380010829 -- MKAR
 def sysMkThreadSpawn : Nat := 1347638349 -- MTSP
@@ -581,6 +593,9 @@ def sysMkAppInstall : Nat := 1313423693 -- MAIN
 def sysMkDevRootLocal : Nat := 1330791501 -- MDRO
 def sysMkLocalConsent : Nat := 1195592781 -- MLCG
 def sysMkLocalRestore : Nat := 1380142157 -- MLCR
+def sysMkTpmOwner : Nat := 1464816717 -- MTOW
+def sysMkWorkbenchOf : Nat := 1329747789 -- MWBO
+def sysMkWorkbenchConsent : Nat := 1128421197 -- MWBC
 def sysMkAppLaunch : Nat := 1280328013 -- MAPL
 def sysMkAppInstallStatus : Nat := 1397309773 -- MAIS
 def sysMkAppUninstall : Nat := 1314210125 -- MAUN
@@ -618,8 +633,8 @@ def sysMkAcpiMeasured : Nat := 1414349133 -- MAMT
 def sysMkAcpiLoaded : Nat := 1145848141 -- MALD
 def sysMkAcpiThermalLimit : Nat := 1280590157 -- MATL
 
-/-- Syscalls in the ABI: 196; claimed by the table: 196. -/
-def abiCount : Nat := 196
-def claimedCount : Nat := 196
+/-- Syscalls in the ABI: 201; claimed by the table: 201. -/
+def abiCount : Nat := 201
+def claimedCount : Nat := 201
 
 end Formal.Data
