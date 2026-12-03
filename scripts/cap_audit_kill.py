@@ -48,14 +48,18 @@ NEVER_KILLED = {"MDBG"}
 PERSONALITY = {"linux"}
 
 # call site (path up to the line) -> (capsules the reading covers, or "*"; why)
+# capsules that take only runner::follow_theme from app_skeleton (follow_theme_only)
+THEME_ONLY = {"input-probe": "userland/capsule_input_probe", "login": "userland/capsule_login"}
 HEADLESS = {"desktop-shell", "installer", "market", "net-core", "nsh-attest", "policy", "wallpaper_catalog"}
 REVIEWED = {
     "userland/toolkit/src/component_dispatch/render/attached_surface.rs": (
         "*", "attaches only after MkCapCheck says GraphicsSurfaceMap is held "
              "(holds_surface_map); in apps the toolkit's server code is linked, not run"),
     "userland/app_skeleton/src/runner/": (
-        HEADLESS, "these capsules use app_skeleton's vfs client and log_line only; "
-                  "none runs the window runner"),
+        HEADLESS | set(THEME_ONLY),
+        "these capsules use app_skeleton's vfs client and log_line only, or (the "
+        "lock screen and the input probe) runner::follow_theme alone, which reads "
+        "the uptime clock and asks the policy service; none runs the window runner"),
     "userland/app_skeleton/src/setup/": (
         HEADLESS, "these capsules use app_skeleton's vfs client and log_line only; "
                   "none opens a window"),
@@ -104,7 +108,24 @@ def spawn_after_cap_check(root):
     return bool(calls) and spawn < gate and all(gate < c for c in calls)
 
 
+SKELETON_PATH = re.compile(r"\bnonos_app_skeleton\b(::[\w:]+)?")
+
+
+def follow_theme_only(root):
+    """Whether the THEME_ONLY capsules name nothing of app_skeleton but
+    runner::follow_theme (a comment aside): any other path, a glob or an alias
+    could reach the window runner."""
+    for crate in THEME_ONLY.values():
+        for f in sorted((root / crate / "src").rglob("*.rs")):
+            code = "\n".join(line.split("//", 1)[0] for line in f.read_text().splitlines())
+            for m in SKELETON_PATH.finditer(code):
+                if m.group(1) != "::runner::follow_theme":
+                    return False
+    return True
+
+
 GUARDS = {
+    "userland/app_skeleton/src/runner/": follow_theme_only,
     "userland/app_skeleton/src/swap/": swap_only_from_setup,
     STD_PROCESS: spawn_after_cap_check,
 }
@@ -169,6 +190,14 @@ def self_test():
             raise SystemExit("cap-audit-kill self-test: a Swap outside setup/ did not bring the finding back")
         if findings([dict(report[0], capsule="calculator")], held(root) | set(REVIEWED)) == {}:
             raise SystemExit("cap-audit-kill self-test: a reading covered a capsule it does not name")
+        probe = root / THEME_ONLY["login"] / "src/paint.rs"
+        probe.parent.mkdir(parents=True)
+        probe.write_text("use nonos_app_skeleton::runner::follow_theme; // not runner::run\n")
+        if not follow_theme_only(root):
+            raise SystemExit("cap-audit-kill self-test: follow_theme alone was refused")
+        probe.write_text("use nonos_app_skeleton::runner::{follow_theme, run};\n")
+        if follow_theme_only(root):
+            raise SystemExit("cap-audit-kill self-test: a second runner path was let through")
     print("cap-audit-kill self-test: ok")
 
 
