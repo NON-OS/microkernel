@@ -122,6 +122,10 @@ impl Line {
 }
 
 impl Line {
+    /// To the console only, never into the tail MkLogTail reads (tail.rs).
+    pub fn end_unkept(&self) {
+        super::print::line_unkept(&self.buf[..self.len]);
+    }
     /// Emit the line from a path that will never return, without waiting on a
     /// lock that may never be released. See `core::write_fatal_line`.
     pub fn end_fatal(&self) {

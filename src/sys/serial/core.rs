@@ -63,6 +63,15 @@ on machines without serial hardware.
 */
 pub fn write_byte(ch: u8) {
     super::tail::keep(ch);
+    write_byte_unkept(ch);
+}
+
+/*
+The same byte to the console alone, not into the tail MkLogTail hands back
+(tail.rs): for a secret meant for the person at the machine and no capsule,
+such as a developer root's confirmation code (print::line_unkept).
+*/
+pub(super) fn write_byte_unkept(ch: u8) {
     super::column::note(ch);
     crate::arch::console::write_byte(ch);
 }

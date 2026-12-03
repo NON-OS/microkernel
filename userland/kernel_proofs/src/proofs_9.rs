@@ -20,6 +20,9 @@
 #[path = "argv_before_run_tests.rs"]
 #[cfg(test)]
 mod argv_before_run_tests;
+#[path = "dev_root_code_tests.rs"]
+#[cfg(test)]
+mod dev_root_code_tests;
 /// Which process owns which address space, read without the paging lock.
 #[path = "asid_directory/mod.rs"]
 pub mod asid_directory;

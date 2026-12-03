@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::core::{with_serial_lock, write_byte};
+use super::core::{with_serial_lock, write_byte, write_byte_unkept};
 
 fn emit(s: &[u8]) {
     for &ch in s {
@@ -38,6 +38,17 @@ pub fn line(s: &[u8]) {
         emit(super::column::opening());
         emit(s);
         emit(b"\r\n");
+    });
+}
+
+/// A whole line for the console and nothing else: never kept in the tail
+/// that MkLogTail reads back to capsules (tail.rs). For a secret meant for
+/// the person at the machine.
+pub fn line_unkept(s: &[u8]) {
+    with_serial_lock(|| {
+        for &ch in super::column::opening().iter().chain(s).chain(b"\r\n") {
+            write_byte_unkept(ch);
+        }
     });
 }
 

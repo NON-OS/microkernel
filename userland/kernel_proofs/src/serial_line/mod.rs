@@ -28,6 +28,13 @@ mod print {
     pub fn line(s: &[u8]) {
         WRITES.lock().unwrap().push(s.to_vec());
     }
+
+    /// Every write that went to the console alone, past the tail.
+    pub static UNKEPT: Mutex<Vec<Vec<u8>>> = Mutex::new(Vec::new());
+
+    pub fn line_unkept(s: &[u8]) {
+        UNKEPT.lock().unwrap().push(s.to_vec());
+    }
 }
 
 /// The fatal writer's port side, which line.rs's end_fatal hands to; its
@@ -57,6 +64,8 @@ mod column_tests;
 mod ends_tests;
 #[cfg(test)]
 mod fatal_tests;
+#[cfg(test)]
+mod unkept_tests;
 #[cfg(test)]
 mod fault_order_tests;
 #[cfg(test)]
