@@ -30,7 +30,7 @@ pub use crate::process::scheduler::task;
 pub mod scheduler;
 
 pub use crate::process::context::Context;
-pub use api::{current_cpu_id, current_scheduler, schedule, yield_cpu};
+pub use api::{current_cpu_id, current_scheduler, yield_cpu};
 pub use cpu_stats::CpuStats;
 pub use deadline::{
     bandwidth_utilization, get_stats as get_deadline_stats, has_runnable as has_deadline_tasks,

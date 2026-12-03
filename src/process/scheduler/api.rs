@@ -24,10 +24,6 @@ pub fn yield_cpu() {
     super::preemption::yield_now();
 }
 
-#[inline]
-pub fn schedule() {
-    super::core::run();
-}
 
 pub fn current_cpu_id() -> u32 {
     // Callers index per-CPU tables with this: the dense index where the arch
