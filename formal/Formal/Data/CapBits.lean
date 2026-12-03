@@ -58,7 +58,11 @@ def capabilityBits : List (String × Nat) := [
   ("UserFiles", 40),
   ("AcpiOwner", 41),
   ("PolicyPush", 42),
-  ("PowerControl", 43)
+  ("PowerControl", 43),
+  ("ProcessSpawn", 44),
+  ("Workbench", 45),
+  ("RawNetInject", 46),
+  ("RawNetCapture", 47)
 ]
 
 /-- `Capability::CoreExec`. -/
@@ -149,8 +153,16 @@ def capAcpiOwner : Nat := 41
 def capPolicyPush : Nat := 42
 /-- `Capability::PowerControl`. -/
 def capPowerControl : Nat := 43
+/-- `Capability::ProcessSpawn`. -/
+def capProcessSpawn : Nat := 44
+/-- `Capability::Workbench`. -/
+def capWorkbench : Nat := 45
+/-- `Capability::RawNetInject`. -/
+def capRawNetInject : Nat := 46
+/-- `Capability::RawNetCapture`. -/
+def capRawNetCapture : Nat := 47
 
 /-- The number of capabilities the kernel defines. -/
-def capabilityCount : Nat := 44
+def capabilityCount : Nat := 48
 
 end Formal.Data

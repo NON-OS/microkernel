@@ -21,6 +21,7 @@ let
   rustMusl = rust.override { targets = [ "x86_64-unknown-linux-musl" ]; };
   zig = pkgs.zig_0_16;
   cmake = pkgs.cmake;
+  pythonUnicode = pkgs.python313;
   # The Go the Linux userland's Go programs (gojq) are built with.
   go = pkgs.go_1_26;
   # The C compiler for every C file built into a NONOS binary (the kernel's
@@ -70,6 +71,7 @@ let
     '';
   });
 in
+assert lib.assertMsg (lib.versions.majorMinor pythonUnicode.version == "3.13") "the Unicode-width Python is ${pythonUnicode.version}, the pin is 3.13";
 assert lib.assertMsg (zig.version == "0.16.0") "zig is ${zig.version}, the pin is 0.16.0";
 assert lib.assertMsg (cmake.version == "4.4.3") "cmake is ${cmake.version}, the pin is 4.4.3";
 assert lib.assertMsg (go.version == "1.26.8") "go is ${go.version}, the pin is 1.26.8";
@@ -81,4 +83,9 @@ assert lib.assertMsg (lib.versions.major llvm.clang-unwrapped.version == "21") "
   # (tools/nonos-seal, tools/nonos-policy-approve, tools/nonos-key-ceremony):
   # what the shell, the apps and the checks run Python scripts with.
   pythonTools = pkgs.python312.withPackages (p: [ p.cryptography ]);
+  # The interpreter whose Unicode database the shell's character widths are
+  # written from (tools/nonos-unicode-width/gen.py): Python 3.13 carries
+  # Unicode 15.1. A move to another minor version changes the database, so
+  # it is a change to the table, made on purpose, not by a nixpkgs bump.
+  inherit pythonUnicode;
 }

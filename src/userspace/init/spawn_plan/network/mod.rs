@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod spawn;
+mod spawn_anon;
 mod spawn_core;
 #[cfg(not(feature = "nonos-capsule-net-core"))]
 mod spawn_dhcp;
@@ -25,14 +26,14 @@ mod spawn_ip;
 #[cfg(not(feature = "nonos-capsule-net-core"))]
 mod spawn_l2;
 mod spawn_legacy_stack;
+mod spawn_nsh;
 #[cfg(not(feature = "nonos-capsule-net-core"))]
 mod spawn_ntp;
-mod spawn_anon;
-mod spawn_nsh;
 mod spawn_nym;
 mod spawn_prove_fetch;
-mod spawn_socks5;
+mod spawn_raw;
 mod spawn_sockets;
+mod spawn_socks5;
 #[cfg(not(feature = "nonos-capsule-net-core"))]
 mod spawn_tcp;
 #[cfg(not(feature = "nonos-capsule-net-core"))]

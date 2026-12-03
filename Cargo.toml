@@ -83,6 +83,11 @@ nonos-syscall-token-mac-every-call = []
 # enables them; a kernel built with one stops at that exception by design.
 nonos-trap-proof-sp0 = []
 nonos-trap-proof-kernel-abort = []
+nonos-trap-proof-stack-overflow = []
+nonos-trap-proof-thread-stack = []
+# aarch64 boot lane only: the tick moved to Group 0, so a GICv3 delivers it
+# as an FIQ, and each CPU reports the ticks it took that way.
+nonos-proof-timer-fiq = []
 
 # x86_64 SMP boot proofs. No profile enables them. `nonos-shootdown-trace`
 # prints one line per TLB shootdown round (targets, starting targets,
@@ -283,6 +288,13 @@ nonos-capsule-net-udp           = []
 nonos-capsule-net-dhcp          = []
 nonos-capsule-net-tcp           = []
 nonos-capsule-net-dns           = []
+# net.raw, a lab build's raw sockets on the lab card. It pulls in
+# nonos-lab-raw-net, which no release can carry (src/profile_guards.rs), so
+# neither can it.
+nonos-capsule-net-raw           = ["nonos-lab-raw-net"]
+# lab.probe, a lab build's check of net.raw: it scans the lab's host through
+# it at boot and says what it found on the serial line.
+nonos-capsule-lab-probe         = ["nonos-capsule-net-raw"]
 nonos-capsule-net-ntp           = []
 nonos-capsule-net-core          = []
 nonos-capsule-net-sockets       = []
@@ -356,6 +368,12 @@ nonos-dev-attest = ["nonos-boot-measure/dev-attest"]
 # nonos-dev-attest without it does not compile (src/lib.rs), so the pairing
 # cannot happen by mistake.
 nonos-dev-twin = []
+# Lets a capsule keep RawNetInject and RawNetCapture, which every other build
+# withholds at spawn (src/kernel_core/process_spawn/capsule_spawn/runner/
+# lab_net.rs): hand-built packets on the wire and every frame the card hears,
+# a scanner's and a sniffer's reach. Never in a release: src/profile_guards.rs
+# refuses it beside nonos-release or nonos-production.
+nonos-lab-raw-net = []
 # the project's development opt-in to unconfined DMA: a device no
 # IOMMU domain confines may still be claimed and handed its physical address.
 # Never in a release: lib.rs refuses it beside nonos-production or
@@ -400,7 +418,7 @@ nonos-log-tail = []
 nonos-agentproof = []
 # Every image the seal may seal for release: tools/nix/config.nix turns it on
 # for each profile whose loader is not the development one. A kernel built
-# with it refuses to compile nonos-dev-attest (src/lib.rs).
+# with it refuses to compile nonos-dev-attest (src/profile_guards.rs).
 nonos-release = []
 # The server profile's marker: the nsh/1 host (nsh.front on TCP 2222, Direct
 # route only, and nsh.attest). The only way a release kernel carries the nsh

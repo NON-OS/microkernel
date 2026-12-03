@@ -16,6 +16,8 @@
 
 //! The forms a scope row takes (scope.rs), and how one meets a device.
 
+use super::seen::Seen;
+
 /// DeviceRecord bus kinds (device/bus.rs).
 pub(crate) const PCI: u8 = 1;
 pub(crate) const ACPI: u8 = 2;
@@ -39,17 +41,6 @@ pub(crate) enum Match {
     /// A device-tree record (BUS_KIND_FDT) of this register interface, its
     /// `device` field (described/interface.rs).
     Fdt(u16),
-}
-
-/// The fields of a DeviceRecord a row reads.
-pub(crate) struct Seen {
-    pub bus: u8,
-    pub vendor: u16,
-    pub device: u16,
-    pub class: u32,
-    pub pci_class: u8,
-    pub pci_sub: u8,
-    pub progif: u8,
 }
 
 pub(super) fn matches(m: &Match, d: &Seen) -> bool {

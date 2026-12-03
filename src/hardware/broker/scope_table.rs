@@ -13,6 +13,8 @@ use super::rows::{
 };
 use super::rule::Match::{self, Acpi, Class, Ids, Virt};
 
+pub(super) use super::pins::PINS;
+
 pub(super) const SCOPE: &[(&str, &[Match])] = &[
     ("driver.e1000_0", &[Ids(INTEL, E1000)]),
     ("driver.e1000e_0", &[Ids(INTEL, E1000E)]),
@@ -22,6 +24,8 @@ pub(super) const SCOPE: &[(&str, &[Match])] = &[
     ("driver.rtl8169_0", &[Ids(REALTEK, RTL8169)]),
     ("driver.rtl8139_0", &[Ids(REALTEK, &[0x8139, 0x8139])]),
     ("driver.virtio_net0", &[Ids(VIRTIO, &[0x1000, 0x1000, 0x1041, 0x1041])]),
+    #[cfg(feature = "nonos-lab-raw-net")]
+    ("driver.virtio_net1", &[Ids(VIRTIO, &[0x1000, 0x1000, 0x1041, 0x1041])]),
     ("driver.iwlwifi0", &[Ids(INTEL, IWLWIFI)]),
     ("driver.rtl8821ce0", &[Ids(REALTEK, &[0xB821, 0xB821, 0xC821, 0xC821])]),
     ("driver.rtl8822ce0", &[Ids(REALTEK, &[0xC822, 0xC822, 0xC82F, 0xC82F])]),

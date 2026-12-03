@@ -41,7 +41,7 @@ class Cli(unittest.TestCase):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
         self.dir = d.name
-        self.logs = [self.path(f"{n}.log", t) for n, t in zip(("attest", "capsule", "linux"), passing())]
+        self.logs = [self.path(f"{n}.log", t) for n, t in zip(("attest", "capsule", "linux", "lab"), passing())]
 
     def path(self, name, body=None):
         p = os.path.join(self.dir, name)
@@ -66,7 +66,7 @@ class Cli(unittest.TestCase):
         self.assertEqual(run(*self.args([self.logs[1]]), "--boot", "capsule")[0], 0)
         self.assertEqual(run(*self.args([self.logs[1]]))[0], 1, "the other boots' attacks never ran")
 
-    def test_the_mutants_hold_over_one_joined_log_and_over_three(self):
+    def test_the_mutants_hold_over_one_joined_log_and_over_four(self):
         joined = self.path("joined.log", "".join(passing()))
         self.assertEqual(run(*self.args([joined]), "--mutants")[0], 0)
         self.assertEqual(run(*self.args(), "--mutants")[0], 0)

@@ -37,6 +37,7 @@ mod gate;
 mod line;
 mod medium;
 mod network;
+mod raw_net;
 mod reply_caller;
 mod reply_escape;
 mod reply_seen;
@@ -56,6 +57,7 @@ pub unsafe extern "C" fn _start() -> ! {
     // [CAP-DENY] line for this pid and no other's.
     line::marker(b"[ATTACK-START] capsule pid ", u64::from(nonos_libc::mk_getpid()), b"\n");
     network::cap_escape();
+    raw_net::raw_escape();
     attempts::inbox_escape();
     reply_escape::reply_escape();
     reply_twice::reply_twice();

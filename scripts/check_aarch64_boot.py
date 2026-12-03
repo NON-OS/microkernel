@@ -57,6 +57,30 @@ trap-thread-stack  built with nonos-trap-proof-thread-stack: once the frame
                    recurses on the second. Exactly one [TRAP] line, a kernel
                    stack overflow on that second stack with its fault address
                    and SP in the unmapped half below it
+proof-timer-fiq    built with nonos-proof-timer-fiq, on four CPUs: each moves
+                   the timer's PPI to Group 0, which a GICv3 signals as an FIQ,
+                   and says so; CPUs 1 to 3, idle once up, each take a hundred
+                   ticks through the FIQ vectors. The boot CPU stops at the
+                   check of the loader, masked, as in the core cell, whose
+                   markers it must reach, with no trap or panic on the way
+esp-capsules       esp-userspace with init's capsules built in (ARM_CAPSULES):
+                   the kernel verifies each one's signature and spawns it, and
+                   says so for ramfs, keyring, entropy, crypto and vfs in turn;
+                   none is reported not built in, and no stack runs out. Built
+                   with capsule-serial-debug, init then runs proof_io, which
+                   must pass the syscall boundary's proof
+apple-aic          the core image with virt's GIC node swapped for an AIC3 node
+                   as Apple's M3 and later name theirs, under a SoC name the
+                   bindings do not list, and virt's ECAM host left out as an
+                   Apple tree has none: the kernel finds the AIC by its
+                   fallback name and says which revision and windows it found,
+                   moves to TTBR1 with them mapped, reads the AIC's capability
+                   registers and refuses what it reads there, virt's GIC
+                   distributor, as no AIC's counts, with no trap on the way
+uboot-userspace    the esp-userspace ESP booted by U-Boot's UEFI rather than
+                   edk2's, which is what runs after m1n1 on Apple silicon: U-Boot
+                   says it started before anything else, and the boot then makes
+                   every claim esp-userspace makes
 
 QEMU boots the arm64 Image made from the ELF (arm64_image.py), as real
 loaders do, with its device tree in x0. The kernel is a static PIE that
@@ -84,6 +108,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from arm64_image import image, text_offset  # noqa: E402
 from check_kernel_elf import Elf, PF_X, PT_LOAD  # noqa: E402
+import fdt_tree  # noqa: E402
 
 QEMU_FLAGS = ["-M", "virt,gic-version=3", "-cpu", "max", "-m", "512", "-nographic",
               "-serial", "mon:stdio", "-device", "virtio-rng-pci"]
@@ -111,6 +136,41 @@ USER_MARKERS = [HANDOFF, "[KSEC] 4/4 sections mapped as declared", "[NONOS] Core
                 "[UKERNEL] Entering userspace", "[INIT] Starting", USER_DONE]
 USER_NEVER = ["[TRAP]", "KERNEL FATAL TRAP", "[BOOT] refused", "KERNEL PANIC", "[FATAL]",
               "bootloader refused", STOP]
+# init's capsules, in the order init starts them (src/userspace/init).
+CAPSULES_SPAWNED = [f"[{name}] capsule spawned" for name in ("RAMFS", "KEYRING", "ENTROPY", "CRYPTO", "VFS")]
+# proof_io, which init starts last in an image with capsule-serial-debug:
+# a clock read in a loop, then the syscall boundary's refusals
+# (userland/capsule_proof_io).
+SYSCALL_PROOF = "[SYSCALL-PROOF] PASS time-loop invalid-number invalid-pointer invalid-size retired-enosys"
+CAPSULE_MARKERS = USER_MARKERS[:-1] + CAPSULES_SPAWNED + [USER_DONE, SYSCALL_PROOF]
+CAPSULE_NEVER = USER_NEVER + ["not built into this kernel", "kernel stack overflow", "[SYSCALL-PROOF] FAIL"]
+# virt's GIC node rewritten as an AIC3 at the same address, with the register
+# windows Linux's apple,aic2 binding gives AIC2 and AIC3: core, then the event
+# register. The SoC name is one the bindings do not list, so only the
+# fallback can match. The node keeps the GIC's phandle, so every
+# interrupt-parent in the tree now names it.
+AIC_BASE = 0x800_0000
+AIC_CORE_SIZE = 0xC000
+AIC_EVENT = AIC_BASE + AIC_CORE_SIZE
+AIC_COMPATIBLE = ("apple,t8142-aic3", "apple,t8122-aic3")
+AIC_LINE = (f"[DT] Apple AIC3 core=0x{AIC_BASE:016X}+0x{AIC_CORE_SIZE:016X} "
+            f"event=0x{AIC_EVENT:016X}+0x{4:016X} interrupt-cells=3")
+# The kernel takes the AIC, maps its windows and reads its capability
+# registers. What it reads there is virt's GIC distributor, whose INFO3 slot
+# (GICD_TYPER2) is zero, so it must refuse the counts, never bring an AIC up
+# on them, and never fault on the way.
+AIC_PROBED = ("[BOOT] refused: interrupt controller: "
+              "the Apple AIC reports interrupt counts this kernel does not accept")
+AIC_MARKERS = ["[NONOS] dtb at", AIC_LINE, "[MMU] the kernel runs from TTBR1", AIC_PROBED]
+# The refusal is the claim here, so it leaves NEVER's refusal out; any other
+# refusal still fails the cell, having no AIC_PROBED in it.
+AIC_NEVER = [n for n in NEVER if n != "[BOOT] refused"] + [
+    "[NONOS] Core ready", "names no GIC", "does not drive yet", "[AIC] AIC3 up"]
+# U-Boot's banner, which it prints before it looks for anything to boot. edk2
+# never prints it, so a boot that has it was U-Boot's. The ESP and the claims
+# are esp-userspace's, as is what ends the run.
+UBOOT = "U-Boot 20"
+UBOOT_MARKERS = [UBOOT] + USER_MARKERS
 # Apple's RAM starts above 4 GiB and m1n1 loads the kernel there. virt's RAM
 # starts at 1 GiB, so the high-ram cell boots with 8 GiB, a device tree that
 # declares only the part from 4 GiB, and a stub at the reset vector that does
@@ -127,6 +187,25 @@ HIGH_NEVER = NEVER + ["high alias incomplete", "W^X not held"]
 VIRT_MEM_REG = bytes.fromhex("00000000400000000000000200000000")
 HIGH_MEM_REG = bytes.fromhex("00000001000000000000000140000000")
 
+# Apple's M3 and later start RAM at 1 TiB (an M5's device tree gives
+# dram-base 0x100_0000_0000), past the 512 GiB one level 0 entry spans.
+# virt's RAM starts at 1 GiB, so the tera-ram cell gives QEMU enough to reach
+# past 1 TiB, backed by a sparse file so none of it is allocated until
+# touched, and declares only TERA_RAM_SIZE of it from TERA_RAM_BASE. The
+# Image and the tree go inside that, entered at EL2 by the high-ram stub.
+TERA_QEMU_GIB = 1040
+TERA_RAM_BASE = 0x100_0000_0000
+TERA_RAM_SIZE = 8 << 30
+TERA_KERNEL = TERA_RAM_BASE + 0x8_0000
+TERA_DTB = TERA_RAM_BASE + 0x800_0000
+TERA_DTB_LINE = f"[NONOS] dtb at 0x{TERA_DTB:016X}"
+TERA_MARKERS = [TERA_DTB_LINE, "[MMU] the kernel runs from TTBR1"] + CORE_MARKERS
+TERA_NEVER = HIGH_NEVER + ["out of level 2 tables", "not identity mapped"]
+# virt's memory node for TERA_QEMU_GIB from 1 GiB, <0 0x40000000 0x104 0>,
+# and TERA_RAM_SIZE from 1 TiB, <0x100 0 2 0>, rewritten in place.
+TERA_VIRT_MEM_REG = bytes.fromhex("0000000040000000" "0000010400000000")
+TERA_MEM_REG = bytes.fromhex("0000010000000000" "0000000200000000")
+
 # edk2 switches the console mode with CSI sequences that land mid-line.
 CSI = re.compile(r"\x1b\[[0-9;?=]*[A-Za-z]")
 
@@ -139,6 +218,9 @@ SPSR_M_EL1T = 0b0100
 
 ABORT_LINE = re.compile(rf"^\[TRAP\] KERNEL FATAL TRAP: Page Fault esr={HEX} elr={HEX} sp={HEX} origin=EL1$")
 ABORT_DETAIL = "[TRAP] far=0x0000400000000000 read not-present EL1"
+# The virt timer's EL1 physical PPI (src/arch/aarch64/timer/preemption).
+FIQ_MOVED = [f"[FIQ-PROOF] cpu={cpu} tick intid=30 in Group 0" for cpu in range(4)]
+FIQ_TOOK = [f"[FIQ-PROOF] cpu={cpu} took 100 ticks as FIQ" for cpu in (1, 2, 3)]
 EC_DATA_ABORT_SAME = 0x25
 DFSC_TRANSLATION_L0 = 0x04
 WNR = 1 << 6
@@ -216,6 +298,26 @@ def judge_userspace(lines, elf):
     return judge_core(lines, elf, USER_MARKERS, USER_NEVER)
 
 
+def judge_capsules(lines, elf):
+    return judge_core(lines, elf, CAPSULE_MARKERS, CAPSULE_NEVER)
+
+
+def judge_tera(lines, elf):
+    return judge_core(lines, elf, TERA_MARKERS, TERA_NEVER)
+
+
+def judge_aic(lines, elf):
+    return judge_core(lines, elf, AIC_MARKERS, AIC_NEVER)
+
+
+def judge_uboot(lines, elf):
+    """U-Boot's banner as a line of its own, then esp-userspace's claims."""
+    failed = judge_core(lines, elf, UBOOT_MARKERS, USER_NEVER)
+    if not any(line.startswith(UBOOT) for line in lines):
+        failed.append(f"no line starts with U-Boot's banner, {UBOOT!r}")
+    return failed
+
+
 def judge_sp0(lines, elf):
     failed = []
     traps = trap_lines(lines)
@@ -236,6 +338,13 @@ def judge_sp0(lines, elf):
     elif elf is not None and elf.read(image_address(lines, elr), 4) != BRK_5350:
         failed.append(f"the instruction at elr {elr:#x} is not `brk #0x5350`")
     return failed + ran_on(lines)
+
+
+def judge_timer_fiq(lines, elf):
+    failed = [f"never printed: {line}" for line in FIQ_MOVED + FIQ_TOOK if line not in lines]
+    failed += [f"forbidden line: {line}" for line in lines
+               if "left in Group 1" in line or "FIQ EL" in line]
+    return failed + judge_core(lines, elf)
 
 
 def judge_abort(lines, elf):
@@ -348,6 +457,8 @@ CELLS = {
     "trap-sp0": (judge_sp0, lambda lines: any(SP0_LINE.match(t) for t in trap_lines(lines))),
     "trap-kernel-abort": (judge_abort, lambda lines: ABORT_DETAIL in lines),
     "high-ram": (judge_high, lambda lines: STOP in "\n".join(lines)),
+    "tera-ram": (judge_tera, lambda lines: STOP in "\n".join(lines)),
+    "apple-aic": (judge_aic, lambda lines: any(s in "\n".join(lines) for s in ("[BOOT] refused", STOP))),
     # edk2 restarts the loader after a fatal refusal, so that ends the run too.
     "esp": (judge_esp, lambda lines: any(s in "\n".join(lines) for s in (STOP, "[FATAL]"))),
     "esp-userspace": (judge_userspace,
@@ -356,9 +467,14 @@ CELLS = {
                             lambda lines: sum(bool(OVERFLOW_LINE.match(t)) for t in trap_lines(lines)) >= 2),
     "trap-thread-stack": (judge_thread_stack,
                           lambda lines: any(OVERFLOW_LINE.match(t) for t in trap_lines(lines))),
+    "proof-timer-fiq": (judge_timer_fiq, lambda lines: all(line in lines for line in FIQ_TOOK)),
+    "esp-capsules": (judge_capsules,
+                     lambda lines: any(s in "\n".join(lines) for s in ("[SYSCALL-PROOF]", STOP, "[FATAL]", "[TRAP]"))),
+    "uboot-userspace": (judge_uboot,
+                        lambda lines: any(s in "\n".join(lines) for s in (USER_DONE, STOP, "[FATAL]", "[TRAP]"))),
 }
 # What a cell boots with beyond QEMU_FLAGS.
-CELL_FLAGS = {"trap-stack-overflow": ["-smp", "4"]}
+CELL_FLAGS = {"trap-stack-overflow": ["-smp", "4"], "proof-timer-fiq": ["-smp", "4"]}
 
 
 def kernel_args(elf, cell):
@@ -409,6 +525,62 @@ def high_args(qemu, elf):
             "-device", f"loader,file={tmp / 'kernel.img'},addr={HIGH_KERNEL:#x},force-raw=on"]
 
 
+def tera_args(qemu, elf):
+    """The Image at TERA_KERNEL with a tree that has RAM only from 1 TiB."""
+    img = image(elf)
+    tmp = Path(tempfile.mkdtemp())
+    machine = "virt,gic-version=3,virtualization=on,highmem=on"
+    size = f"{TERA_QEMU_GIB}G"
+    backing = tmp / "ram.img"
+    with open(backing, "wb") as f:
+        f.truncate(TERA_QEMU_GIB << 30)
+    ram = ["-m", size, "-object", f"memory-backend-file,id=ram,size={size},mem-path={backing},share=on",
+           "-machine", "memory-backend=ram"]
+    stock = tmp / "virt.dtb"
+    subprocess.run([qemu, "-M", f"{machine},dumpdtb={stock}", "-cpu", "max", "-smp", "4", *ram,
+                    "-nographic", "-device", "virtio-rng-pci"], check=True, capture_output=True)
+    tree = stock.read_bytes()
+    if tree.count(TERA_VIRT_MEM_REG) != 1:
+        raise ValueError("virt's tree does not have exactly one memory reg of the expected shape")
+    (tmp / "tera.dtb").write_bytes(tree.replace(TERA_VIRT_MEM_REG, TERA_MEM_REG))
+    (tmp / "kernel.img").write_bytes(img)
+    (tmp / "stub.bin").write_bytes(m1n1_stub(TERA_DTB, TERA_KERNEL))
+    return ["-M", machine, "-cpu", "max", "-smp", "4", *ram, "-nographic",
+            "-serial", "mon:stdio", "-device", "virtio-rng-pci", "-bios", str(tmp / "stub.bin"),
+            "-device", f"loader,file={tmp / 'tera.dtb'},addr={TERA_DTB:#x},force-raw=on",
+            "-device", f"loader,file={tmp / 'kernel.img'},addr={TERA_KERNEL:#x},force-raw=on"]
+
+
+def aic_args(qemu, elf):
+    """The core image with virt's own tree, its GIC node made an AIC3."""
+    tmp = Path(tempfile.mkdtemp())
+    stock = tmp / "virt.dtb"
+    subprocess.run([qemu, "-M", f"{QEMU_FLAGS[1]},dumpdtb={stock}", *QEMU_FLAGS[2:]],
+                   check=True, capture_output=True)
+    root, rsv = fdt_tree.parse(stock.read_bytes())
+    gics = [n for n in root.walk() if "arm,gic-v3" in fdt_tree.compatible(n)]
+    if len(gics) != 1 or gics[0].get("phandle") is None:
+        raise ValueError("virt's tree does not have exactly one GICv3 node with a phandle")
+    gic = gics[0]
+    gic.name = f"interrupt-controller@{AIC_BASE:x}"
+    gic.props = [("phandle", gic.get("phandle")),
+                 ("compatible", fdt_tree.strings(*AIC_COMPATIBLE)),
+                 ("#interrupt-cells", fdt_tree.cells(3)),
+                 ("interrupt-controller", b""),
+                 ("reg", fdt_tree.cells(0, AIC_BASE, 0, AIC_CORE_SIZE, 0, AIC_EVENT, 0, 4)),
+                 ("reg-names", fdt_tree.strings("core", "event"))]
+    gic.children = []
+    # virt's generic ECAM host routes its INTx to the GIC this replaced. An
+    # Apple machine's PCIe is apple,pcie, a host the kernel does not parse,
+    # so its tree has no such routes for the kernel to refuse.
+    pcie = [n for n in root.children if "pci-host-ecam-generic" in fdt_tree.compatible(n)]
+    if len(pcie) != 1:
+        raise ValueError("virt's tree does not have exactly one generic ECAM host at its root")
+    root.children.remove(pcie[0])
+    (tmp / "aic.dtb").write_bytes(fdt_tree.build(root, rsv))
+    return kernel_args(elf) + ["-dtb", str(tmp / "aic.dtb")]
+
+
 def esp_args(esp, firmware, varstore):
     """edk2 booting the ESP, with acpi=off so it publishes the device tree the
     loader needs. The variable store is a copy, never the firmware's file."""
@@ -420,6 +592,16 @@ def esp_args(esp, firmware, varstore):
                     "-drive", f"if=pflash,format=raw,readonly=on,file={firmware}",
                     "-drive", f"if=pflash,format=raw,file={vars_copy}",
                     "-drive", f"format=raw,file=fat:rw:{esp}"]
+
+
+def uboot_args(esp, uboot):
+    """U-Boot's qemu_arm64 build as the firmware, finding the ESP on a
+    virtio disk as its distro boot does, with no variable store: U-Boot keeps
+    none on virt. The machine is the one esp_args boots."""
+    flags = [f if f != "512" else "1024" for f in QEMU_FLAGS]
+    return flags + ["-smp", "4", "-bios", str(uboot),
+                    "-drive", f"if=none,id=esp,format=raw,file=fat:rw:{esp}",
+                    "-device", "virtio-blk-pci,drive=esp"]
 
 
 def boot(qemu, args, cell, deadline, log_path):
@@ -488,7 +670,7 @@ def self_test():
         ("core", good_core, True),
         ("core", good_core[:3], False),
         ("core", [good_core[1], good_core[0]] + good_core[2:], False),
-        ("core", good_core + ["[BOOT] refused: gic: x, mpidr=0x0000000000000000"], False),
+        ("core", good_core + ["[BOOT] refused: interrupt controller: x, mpidr=0x0000000000000000"], False),
         ("core", good_core + ["!!! KERNEL PANIC !!!"], False),
         ("core", good_core + ["[UKERNEL] Entering userspace"], False),
         ("core", good_core[:2] + ["[UKERNEL] Entering userspace", "[INIT] Starting"], False),
@@ -509,12 +691,59 @@ def self_test():
         ("trap-kernel-abort", [ABORT_DETAIL, good_abort[0]], False),
         ("trap-kernel-abort", good_abort + ["[TRAP-PROOF] read of an unmapped address returned 0x0"], False),
         ("high-ram", HIGH_MARKERS, True),
+        ("tera-ram", TERA_MARKERS, True),
+        ("tera-ram", HIGH_MARKERS, False),
+        ("tera-ram", TERA_MARKERS[:1] + ["[MMU] high alias incomplete: the kernel stays one to one"]
+         + TERA_MARKERS[1:], False),
+        ("tera-ram", TERA_MARKERS[:1] + ["[MMU] out of level 2 tables: RAM past here is not identity mapped"]
+         + TERA_MARKERS[1:], False),
+        ("tera-ram", [m.replace("4/4", "3/4") for m in TERA_MARKERS], False),
         ("high-ram", good_core, False),
         ("high-ram", HIGH_MARKERS[1:], False),
         ("high-ram", HIGH_MARKERS + ["[MMU] high alias incomplete: the kernel stays one to one"], False),
         ("high-ram", [m.replace("4/4", "3/4") for m in HIGH_MARKERS], False),
         ("esp", [HANDOFF] + good_core, True),
+        ("apple-aic", AIC_MARKERS, True),
+        ("apple-aic", ["[NONOS] dtb at 0x0000000048000000",
+                       "[BOOT] refused: device tree: the device tree names no GIC or AIC this kernel drives"], False),
+        # Recognised and refused at the tree, as before the AIC had a driver.
+        ("apple-aic", AIC_MARKERS[:2] + ["[BOOT] refused: device tree: the device tree names an Apple AIC, "
+                                         "which this kernel does not drive yet"], False),
+        ("apple-aic", AIC_MARKERS[:3], False),
+        ("apple-aic", AIC_MARKERS[:2] + AIC_MARKERS[3:], False),
+        ("apple-aic", AIC_MARKERS[:3] + ["[TRAP] KERNEL FATAL TRAP: Data Abort esr=0x0000000096000010 "
+                                         "elr=0xFFFF800040123456 sp=0xFFFFFF0000017000 origin=EL1"], False),
+        ("apple-aic", AIC_MARKERS[:3] + ["[AIC] AIC3 up: 288 interrupts on 1 die(s), every one masked",
+                                         "[BOOT] refused: interrupt controller: x"], False),
+        ("apple-aic", AIC_MARKERS[:3] + ["[BOOT] refused: interrupt controller: "
+                                         "the Apple AIC's registers run past its core window"], False),
+        ("apple-aic", [AIC_MARKERS[0], AIC_LINE.replace("AIC3", "AIC2")] + AIC_MARKERS[2:], False),
+        ("apple-aic", [AIC_MARKERS[0], AIC_LINE.replace("interrupt-cells=3", "interrupt-cells=4")]
+         + AIC_MARKERS[2:], False),
+        ("apple-aic", good_core, False),
+        ("apple-aic", AIC_MARKERS[:2] + ["[BOOT] refused: device tree: "
+                                         "a cell count or interrupt specifier is unreadable"], False),
+        ("uboot-userspace", UBOOT_MARKERS, True),
+        ("uboot-userspace", ["U-Boot 2026.07 (Jan 01 1980 - 00:00:00 +0000)"] + USER_MARKERS, True),
+        ("uboot-userspace", USER_MARKERS, False),
+        ("uboot-userspace", USER_MARKERS[:1] + [UBOOT] + USER_MARKERS[1:], False),
+        ("uboot-userspace", ["[BOOT] " + UBOOT] + USER_MARKERS, False),
+        ("uboot-userspace", UBOOT_MARKERS[:-1], False),
+        ("uboot-userspace", UBOOT_MARKERS[:5] + ["[BOOT-ATTEST] bootloader refused, code 203", STOP], False),
+        ("uboot-userspace", UBOOT_MARKERS[:-1] + ["[TRAP] KERNEL FATAL TRAP: Page Fault esr=0x000000009600004F "
+                                                  "elr=0xFFFF8000758198E4 sp=0xFFFFFF00000171A0 origin=EL1",
+                                                  USER_DONE], False),
         ("esp-userspace", USER_MARKERS, True),
+        ("esp-capsules", CAPSULE_MARKERS, True),
+        ("esp-capsules", USER_MARKERS, False),
+        ("esp-capsules", CAPSULE_MARKERS[:-1], False),
+        ("esp-capsules", CAPSULE_MARKERS[:-1] + ["[SYSCALL-PROOF] FAIL loop"], False),
+        ("esp-capsules", USER_MARKERS[:-1] + ["[ERROR] RAMFS: not built into this kernel"] + CAPSULES_SPAWNED[1:]
+         + [USER_DONE], False),
+        ("esp-capsules", USER_MARKERS[:-1] + [CAPSULES_SPAWNED[1], CAPSULES_SPAWNED[0]] + CAPSULES_SPAWNED[2:]
+         + [USER_DONE], False),
+        ("esp-capsules", USER_MARKERS[:-1] + ["[TRAP] kernel stack overflow cpu=0 stack=0xFFFFFE8000010000.."
+                                              "0xFFFFFE8000018000 esr=0x0000000096000047"], False),
         ("esp-userspace", [HANDOFF] + good_core, False),
         ("esp-userspace", USER_MARKERS[:4] + ["[BOOT-ATTEST] bootloader refused, code 203", STOP], False),
         ("esp-userspace", USER_MARKERS[:-1], False),
@@ -560,6 +789,14 @@ def self_test():
                                                                                "sp=0xFFFFFE8000017C10")], False),
         ("trap-stack-overflow", good_overflow + ["[NONOS] Core ready"], False),
         ("trap-stack-overflow", good_overflow + ["qemu-system-aarch64: terminating on signal 15"], True),
+        ("proof-timer-fiq", FIQ_MOVED + good_core + FIQ_TOOK, True),
+        ("proof-timer-fiq", FIQ_MOVED + good_core, False),
+        ("proof-timer-fiq", FIQ_MOVED[:3] + [FIQ_MOVED[3].replace("in Group 0", "left in Group 1")]
+         + good_core + FIQ_TOOK, False),
+        ("proof-timer-fiq", FIQ_MOVED + good_core + FIQ_TOOK[:2], False),
+        ("proof-timer-fiq", FIQ_MOVED + good_core[:2] + ["[TRAP] FIQ EL1 elr=0x0000000040100000"] + FIQ_TOOK,
+         False),
+        ("proof-timer-fiq", FIQ_MOVED + FIQ_TOOK, False),
     ]
     wrong = [(cell, i) for i, (cell, log, ok) in enumerate(cases)
              if (not CELLS[cell][0](log, None)) != ok]
@@ -591,6 +828,7 @@ def main():
     ap.add_argument("--esp", type=Path, help="for the esp cell: the ESP directory edk2 boots")
     ap.add_argument("--firmware", help="for the esp cell: edk2's aarch64 code (AAVMF)")
     ap.add_argument("--vars", help="for the esp cell: edk2's aarch64 variable store (AAVMF_VARS)")
+    ap.add_argument("--uboot", type=Path, help="for the uboot cell: U-Boot's qemu_arm64 u-boot.bin")
     ap.add_argument("--replay", type=Path, help="judge this saved log instead of booting")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
@@ -603,12 +841,20 @@ def main():
         lines = a.replay.read_text(errors="replace").splitlines()
         note = f"replayed {a.replay}"
     else:
-        if a.cell in ("esp", "esp-userspace"):
+        if a.cell in ("esp", "esp-userspace", "esp-capsules"):
             if not (a.esp and a.firmware and a.vars):
                 ap.error("the esp cells need --esp, --firmware and --vars")
             args = esp_args(a.esp, a.firmware, a.vars)
+        elif a.cell == "tera-ram":
+            args = tera_args(a.qemu, elf)
+        elif a.cell == "uboot-userspace":
+            if not (a.esp and a.uboot):
+                ap.error("the uboot cell needs --esp and --uboot")
+            args = uboot_args(a.esp, a.uboot)
         elif a.cell == "high-ram":
             args = high_args(a.qemu, elf)
+        elif a.cell == "apple-aic":
+            args = aic_args(a.qemu, elf)
         else:
             args = kernel_args(elf, a.cell)
         log = a.log or Path(tempfile.mkdtemp()) / f"{a.cell}.log"

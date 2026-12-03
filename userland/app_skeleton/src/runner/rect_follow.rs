@@ -26,7 +26,7 @@ use crate::discover::Peers;
 use crate::log_line::{say, Line};
 
 use super::boot::BootedApp;
-use super::chrome::{dock_for, menubar_for};
+use super::chrome::work_area;
 use super::rect_ask::Move;
 use super::reopen::reopen;
 use super::request_id::next;
@@ -40,8 +40,8 @@ pub(super) fn follow_rect<A: App>(booted: &mut BootedApp<A>, peers: &Peers, requ
     let now = (b.x, b.y, b.width, b.height);
     let mv = booted.asks.rect.step(want, now, || {
         let di = compositor::display_info(peers.compositor, next(request_id)).ok()?;
-        let (bar, dock) = (menubar_for(di.width, di.height), dock_for(di.width, di.height));
-        Some((0, bar, di.width, di.height.saturating_sub(bar + dock)))
+        let band = wm::bottom_band(peers.wm, next(request_id)).unwrap_or(0);
+        Some(work_area(di.width, di.height, band))
     });
     let (x, y, width, height) = match mv {
         Move::Stay => return,

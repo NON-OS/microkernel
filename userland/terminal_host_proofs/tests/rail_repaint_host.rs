@@ -109,7 +109,7 @@ fn the_row_is_the_damage_only_when_nothing_else_is_owed() {
     let before = ON_TICK.find("let before = self.frame_key();");
     assert!(before.is_some() && before < row_only, "the frame's key read before the tick");
     assert!(ON_TICK.contains("self.whole_owed |= (sampled || other) && !row;"));
-    let event = include_str!("../../capsule_terminal/src/term/terminal/app_impl.rs");
+    let event = include_str!("../../capsule_terminal/src/term/terminal/front.rs");
     assert!(event.contains("self.uptime_only = false;"), "a key or click takes the row's place");
     assert!(
         event.contains("self.whole_owed |= outcome == EventOutcome::Repaint && !self.line_only;")

@@ -14,18 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Who has the camera or the microphone on, by pid: one turning
-//! off leaves it lit while another captures; the upkeep drops the dead.
+//! Who has the camera, the microphone or raw network access on, by pid: one
+//! turning off leaves it lit while another captures; the upkeep drops the dead.
 
 pub const KIND_CAMERA: u32 = 1;
 pub const KIND_MICROPHONE: u32 = 2;
+/// net.raw, a lab build's, while a raw socket is open on the lab card.
+pub const KIND_RAW_NET: u32 = 3;
+/// Every kind shown.
+const KINDS: [u32; 3] = [KIND_CAMERA, KIND_MICROPHONE, KIND_RAW_NET];
 /// Capturers of one kind at once; one more is refused, never dropped.
 pub const MAX_HOLDERS: usize = 8;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Indicators {
-    pub camera: [u32; MAX_HOLDERS],
-    pub microphone: [u32; MAX_HOLDERS],
+    /// Holders by kind, `KIND_CAMERA` first; 0 is a free slot.
+    held: [[u32; MAX_HOLDERS]; KINDS.len()],
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,11 +40,8 @@ pub enum Refused {
 
 impl Indicators {
     fn holders(&mut self, kind: u32) -> Result<&mut [u32; MAX_HOLDERS], Refused> {
-        match kind {
-            KIND_CAMERA => Ok(&mut self.camera),
-            KIND_MICROPHONE => Ok(&mut self.microphone),
-            _ => Err(Refused::Kind),
-        }
+        let at = KINDS.iter().position(|k| *k == kind).ok_or(Refused::Kind)?;
+        Ok(&mut self.held[at])
     }
 
     /// `pid` turns `kind` on or off; whether what is shown changed.
@@ -57,19 +58,18 @@ impl Indicators {
     }
 
     pub fn shown(&self, kind: u32) -> bool {
-        let h = if kind == KIND_CAMERA { self.camera } else { self.microphone };
-        matches!(kind, KIND_CAMERA | KIND_MICROPHONE) && h.iter().any(|&p| p != 0)
+        let mut copy = *self;
+        copy.holders(kind).is_ok_and(|h| h.iter().any(|&p| p != 0))
     }
 
     /// Drop holders that no longer live; whether what is shown changed.
     pub fn reap(&mut self, alive: impl Fn(u32) -> bool) -> bool {
         let before = *self;
-        for p in self.camera.iter_mut().chain(self.microphone.iter_mut()) {
-            if *p != 0 && !alive(*p) {
-                *p = 0;
+        for kind in KINDS {
+            if let Ok(h) = self.holders(kind) {
+                h.iter_mut().filter(|p| **p != 0 && !alive(**p)).for_each(|p| *p = 0);
             }
         }
-        before.shown(KIND_CAMERA) != self.shown(KIND_CAMERA)
-            || before.shown(KIND_MICROPHONE) != self.shown(KIND_MICROPHONE)
+        KINDS.iter().any(|k| before.shown(*k) != self.shown(*k))
     }
 }

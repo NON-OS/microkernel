@@ -14,35 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
-//! Where the terminal opens and where its prompt sits: centred on the
-//! 1920x1080 screen with room for a real session, whole on the small modes,
-//! and the prompt under the last line of output rather than at the foot.
+//! Where the terminal opens and where its prompt sits: whole on the small
+//! modes (centred on 1920x1080 in terminal_placed.rs), and the prompt under
+//! the last line of output rather than at the foot.
 
 use demo_screen_proofs::layout::{follow, Layout, Rect};
 use demo_screen_proofs::term::Terminal;
-use nonos_app_skeleton::runner::chrome::{dock_for, menubar_for};
 use nonos_app_skeleton::runner::fit_rule::fit_manifest;
 use nonos_app_skeleton::App;
 
-#[test]
-fn it_opens_centred_and_roomy_on_a_1080p_screen() {
-    let (w, h) = (1920, 1080);
-    let at = fit_manifest(Terminal::new().manifest(), w, h);
-    let box_ = (at.initial_x, at.initial_y, at.width, at.height);
-    let right = w - (at.initial_x + at.width);
-    let top = at.initial_y - menubar_for(w, h);
-    let bottom = h - dock_for(w, h) - (at.initial_y + at.height);
-    assert!(at.initial_x.abs_diff(right) <= 2, "{box_:?}: not centred across");
-    assert!(top.abs_diff(bottom) <= 2, "{box_:?}: not centred between bar and dock");
-    assert!(at.width * 100 >= w * 60, "{}: under 60% of the width", at.width);
-    assert!(at.height >= 720, "{}: too short for 30 rows", at.height);
-}
+use super::frame::foot_band;
 
 #[test]
 fn it_is_centred_where_the_fit_rule_has_to_shrink_it() {
     for (w, h) in [(1024, 768), (1280, 720)] {
-        let at = fit_manifest(Terminal::new().manifest(), w, h);
+        let at = fit_manifest(Terminal::new().manifest(), w, h, foot_band());
         let right = w - (at.initial_x + at.width);
         assert!(at.initial_x.abs_diff(right) <= 2, "{w}x{h} at {}", at.initial_x);
     }
@@ -50,7 +36,12 @@ fn it_is_centred_where_the_fit_rule_has_to_shrink_it() {
 
 fn laid(body_h: u32) -> Layout {
     let r = |y, h| Rect { x: 0, y, w: 800, h };
-    Layout { left_rail: r(40, 0), body: r(40, body_h), input: r(40 + body_h, 20), footer: r(700, 20) }
+    Layout {
+        left_rail: r(40, 0),
+        body: r(40, body_h),
+        input: r(40 + body_h, 20),
+        footer: r(700, 20),
+    }
 }
 
 #[test]

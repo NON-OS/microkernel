@@ -131,7 +131,16 @@ in
   // lib.mapAttrs' (n: v: lib.nameValuePair "capsule-${n}" v) capsules.bySlug
   // lib.mapAttrs' (n: v: lib.nameValuePair "linux-${n}" v) userland.programs
   // lib.mapAttrs' (n: v: lib.nameValuePair "upstream-${n}" v) capsules.upstream
-  // lib.mapAttrs' (n: v: lib.nameValuePair "host-${n}" v) image.hostTools;
+  // lib.mapAttrs' (n: v: lib.nameValuePair "host-${n}" v) image.hostTools
+  # U-Boot for QEMU virt, the UEFI that m1n1 hands over to on Apple silicon,
+  # which the aarch64 boot lane's uboot-userspace cell boots the ESP with.
+  # It is aarch64 code on every host, so off aarch64 it is cross compiled.
+  # Linux hosts only: the lane runs on Linux, and nothing on macOS boots it.
+  // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+    uboot-qemu-arm64 =
+      if pkgs.stdenv.hostPlatform.isAarch64 then pkgs.ubootQemuAarch64
+      else pkgs.pkgsCross.aarch64-multiplatform.ubootQemuAarch64;
+  };
 
   inherit checks apps;
   devShells.default = shell;

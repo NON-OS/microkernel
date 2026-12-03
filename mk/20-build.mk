@@ -767,6 +767,8 @@ include userland/capsule_net_udp/Capsule.mk
 include userland/capsule_net_dhcp/Capsule.mk
 include userland/capsule_net_tcp/Capsule.mk
 include userland/capsule_net_dns/Capsule.mk
+include userland/capsule_lab_probe/Capsule.mk
+include userland/capsule_net_raw/Capsule.mk
 include userland/capsule_net_ntp/Capsule.mk
 include userland/capsule_net_sockets/Capsule.mk
 include userland/capsule_net_nym/Capsule.mk
@@ -1133,14 +1135,33 @@ nonos-mk-check: nonos-mk-check-deps nonos-mk-ensure-signing-key
 # Each aarch64 recipe names the aarch64 user target. This makefile exports
 # x86_64-nonos-user for the whole userland pipeline, and build.rs refuses to
 # embed capsules built for another architecture than the kernel's.
-.PHONY: nonos-mk-arm nonos-mk-arm-image nonos-mk-arm-run-image nonos-mk-arm-trap-sp0 nonos-mk-arm-trap-kernel-abort nonos-mk-arm-trap-stack-overflow nonos-mk-arm-trap-thread-stack nonos-mk-arm-bench nonos-mk-bench-micro nonos-mk-arm-run nonos-mk-arm-gui nonos-mk-arm-gui-capsules nonos-mk-arm-gui-run
+.PHONY: nonos-mk-arm nonos-mk-arm-image nonos-mk-arm-run-image nonos-mk-arm-trap-sp0 nonos-mk-arm-trap-kernel-abort nonos-mk-arm-trap-stack-overflow nonos-mk-arm-trap-thread-stack nonos-mk-arm-proof-timer-fiq nonos-mk-arm-bench nonos-mk-bench-micro nonos-mk-arm-run nonos-mk-arm-gui nonos-mk-arm-gui-capsules nonos-mk-arm-gui-run
+#
+# ARM_CAPSULES names capsules, by slug, for the kernel to carry. Each is built
+# for aarch64-nonos-user, signed and enrolled under the capsule policy root
+# first, and the kernel is built with its nonos-capsule-<slug> feature under
+# the production posture, the verified spawn path. Empty, the default, builds
+# the core kernel, which carries none and whose init reports each capsule it
+# would start as not built in. ARM_KERNEL_EXTRA_FEATURES, comma-separated,
+# is added to the list; ARM_KERNEL_FEATURES overrides the whole of it.
+ARM_CAPSULES ?=
+ARM_KERNEL_EXTRA_FEATURES ?=
+_arm_space := $(subst ,, )
+ARM_KERNEL_FEATURES ?= microkernel-core$(_boot_comma)nonos-arch-preview$(if $(strip $(ARM_CAPSULES)),$(_boot_comma)nonos-production$(subst $(_arm_space),,$(foreach s,$(ARM_CAPSULES),$(_boot_comma)nonos-capsule-$(s))))$(if $(strip $(ARM_KERNEL_EXTRA_FEATURES)),$(_boot_comma)$(strip $(ARM_KERNEL_EXTRA_FEATURES)))
+ARM_CAPSULE_ARTIFACTS = $(foreach s,$(ARM_CAPSULES),$($(s)_BIN) $($(s)_CERT) $($(s)_MANIFEST))
+
+.PHONY: nonos-mk-arm-capsules
+nonos-mk-arm-capsules: $(ARM_CAPSULE_ARTIFACTS) $(ZK_POLICY_ROOT)
+
 nonos-mk-arm: | $(SIGNING_KEY)
-	@echo "Building kernel (aarch64, microkernel-core + nonos-arch-preview)..."
+	@$(if $(strip $(ARM_CAPSULES)),$(MAKE) --no-print-directory NONOS_USER_TARGET=aarch64-nonos-user \
+		NONOS_ENROLLED_CAPSULES="$(ARM_CAPSULES)" nonos-mk-arm-capsules,true)
+	@echo "Building kernel (aarch64, $(ARM_KERNEL_FEATURES))..."
 	@NONOS_USER_TARGET=aarch64-nonos-user \
 		NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
 		$(CARGO) build $(ARM_KERNEL_BUILD_FLAGS) \
-		--no-default-features --features microkernel-core$(_boot_comma)nonos-arch-preview
+		--no-default-features --features $(ARM_KERNEL_FEATURES)
 
 # The same kernel as an arm64 Image, for loaders that hand over a device tree.
 # QEMU's -kernel passes one in x0 for an Image and none for an ELF, and the
@@ -1191,6 +1212,13 @@ nonos-mk-arm-trap-thread-stack: | $(SIGNING_KEY)
 		$(CARGO) build $(ARM_KERNEL_BUILD_FLAGS) \
 		--no-default-features \
 		--features microkernel-core$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-trap-proof-thread-stack
+
+# The FIQ proof is the core kernel with nonos-proof-timer-fiq added, so
+# nonos-mk-arm builds it, given that list and no capsules.
+nonos-mk-arm-proof-timer-fiq:
+	@$(MAKE) --no-print-directory ARM_CAPSULES= \
+		ARM_KERNEL_FEATURES=microkernel-core$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-proof-timer-fiq \
+		nonos-mk-arm
 
 # Boot the aarch64 kernel under QEMU. Every flag here is load bearing.
 #
@@ -1688,7 +1716,7 @@ nonos-mk-usb-img: nonos-mk-esp
 	@sgdisk -Z $(USB_IMG) >/dev/null 2>&1 || true
 	@sgdisk -o -n 1:$$(($(USB_ESP_MIB) * 2048)):0 -t 1:EF00 -c 1:NONOS-ESP $(USB_IMG) >/dev/null
 	@mformat -i $(USB_IMG)@@$(USB_ESP_MIB)M -F ::
-	@mcopy -i $(USB_IMG)@@$(USB_ESP_MIB)M -s $(ESP_DIR)/EFI ::/EFI
+	@$(NONOS_PYTHON) tools/nonos-fat-fill --image $(USB_IMG)@@$(USB_ESP_MIB)M --to ::/EFI $(ESP_DIR)/EFI
 	@mcopy -i $(USB_IMG)@@$(USB_ESP_MIB)M $(ESP_DIR)/startup.nsh ::/
 	@$(NONOS_PYTHON) tools/nonos-store-pack --image $(USB_IMG) --lba 256 $(NONOS_STORE_ENTRIES)
 	@echo "USB image ready at $(USB_IMG)"

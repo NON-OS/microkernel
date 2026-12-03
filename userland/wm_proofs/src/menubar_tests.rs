@@ -36,12 +36,14 @@ fn a_portrait_canvas_goes_by_its_short_side() {
     assert_eq!(menubar_for(1080, 1920), 58);
 }
 
-/* The dock's band, the shell's px(64) dock and px(16) gap, at each scale. */
+/* A band the shell sets, scaled as the bar is: the dock's 80 (its px(64) dock
+ * and px(16) gap) at each scale, and nothing for no band. */
 #[test]
-fn the_dock_band_is_the_one_the_shell_draws() {
-    use super::constants::dock_for;
-    assert_eq!(dock_for(1280, 800), 80);
-    assert_eq!(dock_for(1920, 1080), 100);
-    assert_eq!(dock_for(2560, 1440), 120);
-    assert_eq!(dock_for(3840, 2160), 160);
+fn a_band_scales_as_the_shell_draws_it() {
+    use super::constants::band_for;
+    assert_eq!(band_for(80, 1280, 800), 80);
+    assert_eq!(band_for(80, 1920, 1080), 100);
+    assert_eq!(band_for(80, 2560, 1440), 120);
+    assert_eq!(band_for(80, 3840, 2160), 160);
+    assert_eq!(band_for(0, 1920, 1080), 0);
 }

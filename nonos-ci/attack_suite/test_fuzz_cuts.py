@@ -45,15 +45,15 @@ class Cuts(unittest.TestCase):
 
     def test_cutting_a_line_mid_way_never_crashes(self):
         rng = random.Random(3)
-        attest, capsule, linux = passing()
+        attest, capsule, linux, lab = passing()
         trap_end = capsule.index("[TRAP WALK]")
         for _ in range(ROUNDS):
             cut = rng.randrange(len(capsule))
             # Cut at or before the end of its trap, the boot shows no kernel
             # going on after the fault, so it never passes.
             if cut <= trap_end:
-                self.assertTrue(judge([attest, capsule[:cut], linux]).bad, cut)
-            judge([attest, capsule[cut:], linux])
+                self.assertTrue(judge([attest, capsule[:cut], linux, lab]).bad, cut)
+            judge([attest, capsule[cut:], linux, lab])
 
 
 if __name__ == "__main__":

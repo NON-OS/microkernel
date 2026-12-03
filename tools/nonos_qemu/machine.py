@@ -156,18 +156,44 @@ def netdev(forwards, isolated=False):
     return "user,id=net0" + restrict + "".join(f",hostfwd=tcp:127.0.0.1:{h}-:{g}" for h, g in forwards)
 
 
-def devices(net, tpm_sock, qmp, swaps=None, forwards=(), size=(1920, 1080)):
+# A lab image's second card (profile lab): a virtio-net at 00:10.0, the
+# location the image is built to pin (nonos.toml [lab] nic), on a user network
+# of its own whose host, 10.9.0.2, answers for this machine's loopback
+# listeners. QEMU gives a device with no addr the lowest free slot as it reads
+# it, so the lab card sits well past the slots the machine's other devices
+# take, and the uplink is pinned beside it: at 00:0f.0, found before the lab
+# card, or with `first` at 00:11.0, found after it. The bus is walked by slot,
+# so the two orders are the two a driver that took cards by order could get
+# wrong.
+LAB_SLOT = 0x10
+LAB_NET = "user,id=lab0,net=10.9.0.0/24,host=10.9.0.2,dhcpstart=10.9.0.15"
+
+
+def lab_card(first):
+    """The lab card's device and network, and the uplink's slot."""
+    card = ["-device", f"virtio-net-pci,netdev=lab0,addr={LAB_SLOT:#x}", "-netdev", LAB_NET]
+    return card, LAB_SLOT + (1 if first else -1)
+
+
+def devices(net, tpm_sock, qmp, swaps=None, forwards=(), size=(1920, 1080), lab=None):
     """`swaps`, a lane's (lanes.py), puts a model in place of the virtio GPU,
-    the virtio NIC or tpm-crb. `forwards` are (host, guest) TCP ports."""
+    the virtio NIC or tpm-crb. `forwards` are (host, guest) TCP ports. `lab`,
+    "after" or "first", adds a lab image's second card (lab_card)."""
     swap = swaps or {}
     gpu = swap.get("gpu", f"virtio-vga,vectors=0,edid=on,xres={size[0]},yres={size[1]}")
     args = ["-device", gpu, "-device", "qemu-xhci,id=xhci", "-device", "virtio-rng-pci"]
+    card, uplink_slot = lab_card(lab == "first") if lab else ([], None)
+    if lab == "first":
+        args += card
     if net in ("nat", "isolated"):
-        args += ["-device", f"{swap.get('nic', 'virtio-net-pci')},netdev=net0",
+        at = f",addr={uplink_slot:#x}" if uplink_slot else ""
+        args += ["-device", f"{swap.get('nic', 'virtio-net-pci')},netdev=net0{at}",
                  "-netdev", netdev(forwards, isolated=net == "isolated")]
     else:
         # No NIC at all: without this, q35 adds its default e1000e.
         args += ["-nic", "none"]
+    if lab == "after":
+        args += card
     if tpm_sock:
         args += ["-chardev", f"socket,id=chrtpm,path={tpm_sock}", "-tpmdev", "emulator,id=tpm0,chardev=chrtpm",
                  "-device", f"{swap.get('tpm', 'tpm-crb')},tpmdev=tpm0"]

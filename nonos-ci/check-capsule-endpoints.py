@@ -34,10 +34,12 @@ for mk in sorted(ROOT.glob("userland/*/Capsule.mk")):
     for role, port, name in tokens:
         claim("port", int(port), owner)
         claim("name", name, owner)
-    # The capsule's own pair is its first service token and first reply token.
-    service = next((t for t in tokens if t[0] == "service"), None)
-    reply = next((t for t in tokens if t[0] == "reply"), None)
-    if service and reply:
+    # The capsule's own pair is its first service token and first reply token;
+    # each instance pair after them is a service token and the reply that
+    # follows it. A spawn file that registers any of them must agree with it.
+    services = [t for t in tokens if t[0] == "service"]
+    replies = [t for t in tokens if t[0] == "reply"]
+    for service, reply in zip(services, replies):
         declared[service[2]] = (owner, int(service[1]), int(reply[1]), reply[2])
 
 for rs in sorted(ROOT.glob("src/**/*.rs")):

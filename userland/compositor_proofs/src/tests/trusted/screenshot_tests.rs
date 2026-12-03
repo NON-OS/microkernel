@@ -56,5 +56,5 @@ fn the_band_shows_the_capture() {
         false,
         false,
     );
-    assert_eq!(px[(5 * 120 + band(120, 40).x + 47) as usize], SCREEN_ON);
+    assert_eq!(px[(5 * 120 + band(120, 40).x + 67) as usize], SCREEN_ON);
 }

@@ -41,6 +41,8 @@ pub(crate) const CORE: &[(&str, &str)] = &[
     ("input_router", "systems.nonos.input_router"),
     ("installer", "systems.nonos.installer"),
     ("keyring", "systems.nonos.keyring"),
+    // A lab build's check of net.raw (nonos-capsule-lab-probe).
+    ("lab.probe", "systems.nonos.lab.probe"),
     // A Linux run's served endpoint: the kernel registers it (MkServeOne,
     // services/registry/serve_rule.rs), and no load may take it.
     ("linux.serve", ""),

@@ -1,0 +1,15 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! The proofs, a module for each of the stage's modules.
+
+mod adt_tests;
+mod boot_args_tests;
+mod fbcon_tests;
+mod fdt_write_tests;
+mod heap_tests;
+mod kernel_check_tests;
+mod kernel_load_tests;
+mod kernel_tree_tests;
+mod machine_tests;
+mod mmu_tests;
+mod relocate_tests;
+mod start_tests;

@@ -16,6 +16,8 @@
 
 //! The network stack capsules: links, addresses, transports and the private networks.
 
+#[path = "capsule_lab_probe/mod.rs"]
+pub mod capsule_lab_probe;
 #[path = "capsule_net_anon/mod.rs"]
 pub mod capsule_net_anon;
 #[path = "capsule_net_core/mod.rs"]
@@ -33,13 +35,15 @@ pub mod capsule_net_l2;
 pub mod capsule_net_ntp;
 #[path = "capsule_net_nym/mod.rs"]
 pub mod capsule_net_nym;
+#[path = "capsule_net_raw/mod.rs"]
+pub mod capsule_net_raw;
 #[path = "capsule_net_sockets/mod.rs"]
 pub mod capsule_net_sockets;
 #[path = "capsule_net_tcp/mod.rs"]
 pub mod capsule_net_tcp;
 #[path = "capsule_net_udp/mod.rs"]
 pub mod capsule_net_udp;
-#[path = "capsule_socks5/mod.rs"]
-pub mod capsule_socks5;
 #[path = "capsule_prove_fetch/mod.rs"]
 pub mod capsule_prove_fetch;
+#[path = "capsule_socks5/mod.rs"]
+pub mod capsule_socks5;

@@ -25,8 +25,8 @@ from .sample import passing
 
 
 def with_capsule(f):
-    attest, capsule, linux = passing()
-    return [attest, f(capsule), linux]
+    attest, capsule, linux, lab = passing()
+    return [attest, f(capsule), linux, lab]
 
 
 class Judge(unittest.TestCase):
@@ -55,7 +55,7 @@ class Judge(unittest.TestCase):
         self.assertTrue(any(n.startswith("chainload:") for n in r.notes))
 
     def test_one_boot_judged_alone_is_judged_for_its_attacks_alone(self):
-        attest, capsule, linux = passing()
+        attest, capsule, linux, lab = passing()
         self.assertEqual(judge([capsule], ["capsule"]).bad, [])
         self.assertEqual(judge([capsule], ["capsule"]).boots, ["capsule"])
         self.assertTrue(any("trailer-flip" in b for b in judge([capsule]).bad))

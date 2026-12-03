@@ -152,7 +152,7 @@ The path check rests on Poseidon's collision resistance, and the proof's soundne
 
 ## Development images
 
-A [development image](../overview/glossary-claim-epoch.md#development-image) takes trailers that are the path alone. The flake adds the kernel feature `nonos-dev-attest` to a profile with `dev` set, gives that profile the `dev-qemu` loader, and refuses `nonos-dev-attest` with any other loader (`tools/nix/config.nix:142-168`). The kernel refuses to compile it beside `nonos-release` with a `compile_error` (`src/lib.rs:43-47`). Its capsule gate prints `[ZK-ATTEST] development image: paths only, no STARK proofs, never a release` once, in `dev_path` (`src/security/capsule_attest/path.rs:56-86`). The seal sets `NONOS_ENROLL_PATHS` for such an image and refuses to seal it as a release (`tools/nonos_seal/__main__.py:119-130`).
+A [development image](../overview/glossary-claim-epoch.md#development-image) takes trailers that are the path alone. The flake adds the kernel feature `nonos-dev-attest` to a profile with `dev` set, gives that profile the `dev-qemu` loader, and refuses `nonos-dev-attest` with any other loader (`tools/nix/config.nix:142-168`). The kernel refuses to compile it beside `nonos-release` with a `compile_error` (`src/profile_guards.rs`). Its capsule gate prints `[ZK-ATTEST] development image: paths only, no STARK proofs, never a release` once, in `dev_path` (`src/security/capsule_attest/path.rs:56-86`). The seal sets `NONOS_ENROLL_PATHS` for such an image and refuses to seal it as a release (`tools/nonos_seal/__main__.py:119-130`).
 
 ## Tests
 

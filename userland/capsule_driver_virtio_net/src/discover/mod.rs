@@ -21,5 +21,5 @@ mod first_register_bar;
 mod found;
 mod is_match;
 
-pub use find_virtio_net::find_virtio_net;
+pub use find_virtio_net::{find_virtio_net, nth_virtio_net};
 pub use found::Found;

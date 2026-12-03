@@ -27,6 +27,7 @@ POSITIONAL = {
 ABOUT = Path("userland/capsule_about/src/about/data/caps.rs")
 ABOUT_ENTRY = re.compile(r'bit:\s*(\w+),\s*name:\s*b"(\w+)"')
 ARRAY_ENTRY = re.compile(r'^\s*b"(\w+)",\s*$', re.M)
+ARRAY_LEN = re.compile(r"\[&\[u8\];\s*(\d+)\]\s*=")
 SHIFT_CONST = re.compile(r"pub const (\w+): u64 = 1 << (\d+);")
 
 
@@ -36,10 +37,20 @@ def by_position(kernel):
 
 
 def check_positional(root, label, path, expected):
-    names = ARRAY_ENTRY.findall((root / path).read_text())
+    text = (root / path).read_text()
+    names = ARRAY_ENTRY.findall(text)
     bad = []
     if len(names) != len(expected):
         bad.append(f"{label}: {len(names)} entries, kernel defines {len(expected)}")
+    # The array's declared length is a separate number from its entries, and
+    # rustc only compares the two when the capsule is built, which the static
+    # checks do not do.
+    declared = ARRAY_LEN.findall(text)
+    if len(declared) != 1:
+        bad.append(f"{label}: expected one [&[u8]; N] table, found {len(declared)}")
+    elif int(declared[0]) != len(expected):
+        bad.append(f"{label}: declared length {declared[0]}, "
+                   f"kernel defines {len(expected)}")
     for i, name in enumerate(names):
         want = expected.get(i)
         if name != want:

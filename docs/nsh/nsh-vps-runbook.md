@@ -263,6 +263,13 @@ document beside it. Check them offline with `nsh-verify-record`
 - **The session, in memory (done).** `nsh_server_proofs` `session_shell`:
   the real client logs in to the real server, and lines run through the
   shared shell exactly as nsh.front wires it.
+- **The line editor over the session, in memory and over TCP (done).**
+  `nsh_server_proofs` `session_term`: the real client's raw keys reach the
+  shell behind a terminal as nsh.front wires it, are echoed and drawn back
+  sealed, and each command is recorded once, whole. Host side, `nshd` with
+  `NSHD_SHELL=nonos` served that shell to `nsh-fixture-client --tty` over
+  real TCP through the full attested handshake, recorded with asciinema; the
+  record `NSHD_RECORDS` kept held exactly the commands run.
 - **Step 1, up to the seal (done).** `nonos-dev-image --nsh` made the copy
   and its throwaway keys, wrote both features into the copy's `nonos.toml`,
   and baked the devkit identity into the copy's nsh.front. The seal then

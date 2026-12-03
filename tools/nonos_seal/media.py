@@ -47,6 +47,7 @@ GPT_TAIL = 2048
 # Every timestamp that reaches an image is pinned, so the media's own bytes
 # carry no clock.
 IMAGE_DATE, IMAGE_TOUCH, FAT_SERIAL = "2026010100000000", "202601010000.00", "4e4f4e4f"
+IMAGE_EPOCH = "1767225600"  # IMAGE_DATE as seconds since 1970, UTC
 
 
 # The firmware package's place on the medium, where the loader reads it
@@ -128,7 +129,7 @@ def usb(step, out, esp_root, entries):
     step.run("sgdisk", "-o", "-n", f"1:{ESP_MB * 2048}:0", "-t", "1:EF00", "-c", "1:NONOS-ESP", img)
     part = f"{img}@@{ESP_MB}M"
     step.run("mformat", "-i", part, "-N", FAT_SERIAL, "-F", "::")
-    step.run("mcopy", "-i", part, "-s", "-m", os.path.join(esp_root, "EFI"), "::/EFI")
+    step.run("python3", "tools/nonos-fat-fill", "--image", part, "--to", "::/EFI", os.path.join(esp_root, "EFI"))
     step.run("mcopy", "-i", part, "-m", os.path.join(esp_root, "startup.nsh"), "::/")
     step.run("python3", "tools/nonos-store-pack", "--image", img, "--lba", STORE_LBA, *entries)
     stick_tier(step, img)
@@ -161,10 +162,15 @@ def iso(step, out, esp_root):
         f.truncate(((size >> 20) + 16) << 20)
     step.run("find", work, "-exec", "touch", "-t", IMAGE_TOUCH, "{}", "+")
     step.run("mformat", "-i", boot, "-N", FAT_SERIAL, "-F", "::")
-    step.run("mcopy", "-i", boot, "-s", "-m", os.path.join(work, "EFI"), "::/EFI")
-    step.run("touch", "-t", IMAGE_TOUCH, boot)
+    step.run("python3", "tools/nonos-fat-fill", "--image", boot, "--to", "::/EFI", os.path.join(work, "EFI"))
+    # Only the El Torito image goes on the ISO: the loader reads the kernel
+    # from the FAT volume it booted from, so a loose EFI/ beside it is unread.
+    shutil.rmtree(os.path.join(work, "EFI"))
+    step.run("touch", "-t", IMAGE_TOUCH, boot, work)
     target = os.path.join(out, "nonos.iso")
+    # xorriso dates what it synthesizes (the boot catalog) from the clock
+    # unless SOURCE_DATE_EPOCH is set; a seal run outside the flake had none.
     step.run("xorriso", "-as", "mkisofs", "-R", "-J", "-V", "NONOS", "-e", "efiboot.img", "-no-emul-boot",
-             f"--modification-date={IMAGE_DATE}", "-o", target, work)
+             f"--modification-date={IMAGE_DATE}", "-o", target, work, env={"SOURCE_DATE_EPOCH": IMAGE_EPOCH})
     shutil.rmtree(work)
     return target

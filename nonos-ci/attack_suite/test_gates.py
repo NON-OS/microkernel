@@ -79,8 +79,8 @@ class Gates(unittest.TestCase):
                "[ATTACK] cap-escape refused: a socket through net.sockets without Network, MkIpcSend EPERM (1)\n"
                "[KLOG ERR] [CAP-KILL] pid=57 capsule=test.attack syscall=MkMmioMap(0x504d4d4d) "
                "allowlist=manifest:0x119\n")
-        attest, _, linux = passing()
-        bad = judge([attest, log, linux]).bad
+        attest, _, linux, lab = passing()
+        bad = judge([attest, log, linux, lab]).bad
         self.assertIn("matrix row cap-escape: Mmio: no refusal matching 'without Mmio, MkMmioMap (?:EPERM|killed)'",
                       bad)
         self.assertIn("fault-containment: never attempted", bad)

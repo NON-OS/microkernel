@@ -35,12 +35,10 @@ pub(crate) fn menubar_for(width: u32, height: u32) -> u32 {
     (MENUBAR_H * scale_rule::quarters_for(width, height) + 2) / 4
 }
 
-/// The dock's band at scale 1: the shell's 64 pixel dock and the 16 under it.
-pub(super) const DOCK_BAND: u32 = 80;
-
-/// The dock's band as the shell draws it. The dock is painted under every
-/// window, so a new window is placed clear of it where it fits; one placed
-/// over it hid the apps on it, the installer among them.
-pub(crate) fn dock_for(width: u32, height: u32) -> u32 {
-    (DOCK_BAND * scale_rule::quarters_for(width, height) + 2) / 4
+/// A band at the foot of the screen, `logical` at scale 1, as the shell draws
+/// it on a display of `width` by `height`: scaled and rounded as the bar is.
+/// The shell sets the band only while it draws a dock there (OP_BOTTOM_BAND_SET,
+/// state/bottom_band.rs); with none set it is nil.
+pub(crate) fn band_for(logical: u32, width: u32, height: u32) -> u32 {
+    (logical * scale_rule::quarters_for(width, height) + 2) / 4
 }

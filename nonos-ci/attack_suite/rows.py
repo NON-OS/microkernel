@@ -55,6 +55,14 @@ ROWS = (
     ("reply: one answer per request", "reply-twice",
      (r"a second MkIpcReplyTo to one request ENOENT", r"MkIpcReplyTo to a request still in the inbox ENOENT",
       r"MkIpcReplyTo to a call that gave up ETIMEDOUT")),
+    # Raw sockets are a lab build's alone (nonos-lab-raw-net): any other image
+    # has no net.raw to ask, and in a lab image net.raw itself refuses every
+    # OPEN whose bits the caller lacks, each bit asked apart.
+    ("raw sockets: none outside a lab build", "raw-absent",
+     (r"net\.raw by name in an image built without the lab feature, MkServiceLookup ENOENT",)),
+    ("raw sockets: the bits, at net.raw", "raw-escape",
+     (r"OPEN to inject without RawNetInject EPERM", r"OPEN to capture without RawNetCapture EPERM",
+      r"OPEN to inject and capture without either EPERM")),
     ("foreign-memory: kernel via Debug", "foreign-memory", (r"a kernel address to MkDebug EFAULT",)),
     ("foreign-memory: other aspace via Debug", "foreign-memory",
      (r"another address space's address to MkDebug EFAULT",)),

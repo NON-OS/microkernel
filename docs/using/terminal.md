@@ -1,6 +1,6 @@
 # Terminal
 
-How to use the NONOS shell: tabs, line editing, pipes and redirects, background jobs, every built-in command, git over HTTPS, and what `Ctrl+C` does.
+How to use the NONOS shell: the street it opens on, tabs, line editing, pipes and redirects, background jobs, every built-in command, git over HTTPS, and what `Ctrl+C` does.
 
 ## What it is
 
@@ -20,6 +20,44 @@ flowchart LR
 - An installed tool is a separate signed program, started as `tool.<name>`: `grex`, `dotenv-linter`, `pastel`, `jsonxf`, `tokei`, `huniq`, `csview`, and `linux`. [Command-line tools](command-line-tools.md) covers the first seven, and [Linux programs](linux-programs.md) the last.
 - A store tool is one of `sd`, `tokio-smoke` and `std_proof`, loaded from the package store when the store holds it.
 - Everything else is a built-in command, listed below.
+
+## The street
+
+The Terminal first opens on a street, not a prompt: a neon city at dusk in pixel art, drawn from the machine's own counters, along which a runner goes to the places the machine is used from. The shell is one of those places, the console at the west end. The first time, a walkthrough of three steps shows the way to the signboard and the console; `Esc` skips it, and `F1` shows the keys at any time. After that the Terminal opens on the side it was left on: closed from the shell, it opens at the prompt, and `` Ctrl+` `` steps out to the street.
+
+| Key | On the street |
+|---|---|
+| `←` `→` or `A` `D` | run along the street; any two walking keys at once go diagonally |
+| `E`, or `↑` / `W` at a place | use the place the runner stands at |
+| a click on the street | run there; a click on a place runs to it and uses it, and any walking key takes the runner back |
+| `` Ctrl+` `` | step into the shell, or back out to the street, from anywhere |
+| `F1` | the card of keys |
+| `Esc` | close what is open, or skip the walkthrough |
+
+The switch at the left of the title bar, `WORLD` and `CONSOLE`, does what `` Ctrl+` `` does and always says which is in front.
+
+Six places can be used, each opening a real part of the system. An `[E]` with a word over a place says the runner is in reach and what it is for.
+
+| Place | `[E]` | What it opens |
+|---|---|---|
+| The console | `SHELL` | the shell, in the tab in front; `` Ctrl+` `` comes back out |
+| The tall neon sign | `MACHINE` | the machine in numbers: uptime, memory in use, what the file store's files hold, capsules, CPU and load, context switches, IPC, network traffic, whether the Nym mixnet and Tor are up, and the busiest capsules |
+| The hotel door | `APPS` | the desktop's apps, open or not; `Enter` opens one |
+| The almanac on the banner's box | `COMMANDS` | every command, by chapter (`←` `→`), with what it takes and does; `Enter` types the one picked at the prompt and steps into the shell |
+| The market stall | `MARKET` | the market's signed catalogue; picking a package takes `market install <id>` or `market info <id>` to the prompt |
+| The jobs board | `JOBS` | every tab's jobs, as `jobs` lists them, each with its tab when there is more than one; `Enter` on a running one brings its tab in front and steps into the shell with `fg <id>` at the prompt |
+
+Everything that lights or moves on the street has a cause in the machine, read from the kernel four times a second:
+
+- Lit windows in the towers: the rate of context switches, on a log scale.
+- Sparks that arc between lit windows, and the console's monitor changing face: surges of IPC messages.
+- The street lights: network traffic, one lamp each way, held ten seconds after the last of it.
+- Steam from the console's vent, and the speed of the signboard's lights: how busy the processors are.
+- The hotel's sign: the apps open on the machine.
+- The jobs board's lights and the words across its screen: the jobs running in any of the console's tabs, each command in turn.
+- The beacon on the console's antenna: green while the Nym mixnet holds a gateway, amber and blinking while it has none, red while its client is not running.
+
+A machine at its usual pace gives a still street, but for the runner's breath.
 
 ## The prompt
 
@@ -245,6 +283,11 @@ The source behind the facts above, at the commit in the footer.
   - History keeps only `qwen` and the tier: `recorded` in `userland/capsule_terminal/src/command/builtin/qwen/ask.rs:41`.
   - The eight installed tools: `TOOLS` in `userland/capsule_terminal/src/command/builtin/tool.rs:25-34`.
   - The three store tools: `STORE_TOOLS` in `userland/capsule_terminal/src/jobs/classify.rs:173`.
+- The street
+  - The places, the street's words and what drives each light: `userland/nonos_scene/README.md`; the words over each place: `what` in `userland/nonos_scene/src/spot.rs:53-62`.
+  - The keys: `World::key` in `userland/capsule_terminal/src/world/keys.rs` and `World::act` in `userland/capsule_terminal/src/world/act.rs`; the walkthrough's words in `userland/capsule_terminal/src/world/guide_text.rs`.
+  - The signboard's lines: `userland/capsule_terminal/src/world/panel/text.rs`, the networks and the store in `panel/nets.rs` and `panel/nets_ask.rs`.
+  - The antenna's beacon: `userland/nonos_scene/src/beacon.rs`, asked of net.nym in `userland/capsule_terminal/src/world/work/net.rs`.
 - The prompt
   - The branch and the job count, and which fit: `branch`, `heads` and `fit` in `userland/capsule_terminal/src/term/prompt_bits.rs`; read after each line by `probe` in `userland/capsule_terminal/src/term/git_probe.rs`.
 - Tabs and windows

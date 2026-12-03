@@ -42,7 +42,8 @@ fn a_service_with_no_row_claims_nothing() {
                     class: 0,
                     pci_class: 2,
                     pci_sub: 0,
-                    progif: 0
+                    progif: 0,
+                    at: None
                 }
             ),
             "{s:?}"
@@ -57,7 +58,8 @@ fn a_service_with_no_row_claims_nothing() {
                     class: 0x0060,
                     pci_class: 0,
                     pci_sub: 0,
-                    progif: 0
+                    progif: 0,
+                    at: None
                 }
             ),
             "{s:?}"

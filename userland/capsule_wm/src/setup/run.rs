@@ -57,5 +57,7 @@ fn run_once() -> Result<Context, &'static str> {
             w.read(nonos_libc::mk_uptime_ms());
             w
         },
+        // Nil until the shell sets one: no dock, no band.
+        bottom_band: crate::state::BottomBand::new(),
     })
 }

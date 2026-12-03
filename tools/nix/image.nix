@@ -131,6 +131,9 @@ let
         # between a macOS and a Linux host. Unwrapped first, as for the loader.
         export PATH=${llvm.clang-unwrapped}/bin:$PATH
         export SOURCE_DATE_EPOCH=${epoch} NONOS_USER_TARGET=x86_64-nonos-user
+        ${lib.optionalString (cfg.lab.nic != "") ''
+          export NONOS_LAB_NIC_BDF=${lib.escapeShellArg cfg.lab.nic} NONOS_LAB_ADDR=${lib.escapeShellArg cfg.lab.addr} NONOS_LAB_NETS=${lib.escapeShellArg cfg.lab.nets}
+        ''}
         export LLVM_AR=${llvm.llvm}/bin/llvm-ar LLVM_RANLIB=${llvm.llvm}/bin/llvm-ranlib
         cargo build --frozen --release --target x86_64-nonos.json \
           -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem \

@@ -15,9 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The proofs, one module per stage of the host side.
-
-#[path = "../../../capsule_nsh_front/src/limits.rs"]
-mod front_limits;
 mod admit;
 mod admit_answer;
 mod admit_begin;
@@ -25,18 +22,20 @@ mod admit_frames;
 mod cli;
 mod cli_close;
 mod cli_explain;
-mod cli_step5;
 mod cli_files;
 mod cli_releases;
+mod cli_step5;
 mod devkit;
-mod devkit_live;
 mod devkit_cli;
 mod devkit_host;
+mod devkit_live;
 mod escalate;
 mod escalate_ends;
 mod escalate_host;
 mod escalate_one;
 mod escalate_refused;
+#[path = "../../../capsule_nsh_front/src/limits.rs"]
+mod front_limits;
 mod good;
 mod good_run;
 mod hello;
@@ -74,6 +73,7 @@ mod session_longest;
 mod session_record;
 mod session_roles;
 mod session_shell;
+mod session_term;
 mod store;
 mod store_session;
 mod turned_away;

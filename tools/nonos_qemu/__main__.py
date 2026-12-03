@@ -80,6 +80,12 @@ def args():
     ap.add_argument("--net", choices=["nat", "isolated", "off"], default="nat",
                     help="nat reaches the internet through the host; isolated has the same card and "
                          "DHCP but reaches nothing past the host; off has no card")
+    lab = ap.add_mutually_exclusive_group()
+    lab.add_argument("--lab", action="store_const", const="after", dest="lab",
+                     help="a lab image's second card, at 00:10.0 on a network of its own (profile lab); "
+                          "the uplink at 00:0f.0, found first")
+    lab.add_argument("--lab-first", action="store_const", const="first", dest="lab",
+                     help="as --lab, with the lab card found first and the uplink at 00:11.0")
     ap.add_argument("--forward", action="append", default=[], metavar="HOST:GUEST",
                     help="forward a TCP port on the host's loopback to the guest (nsh: 2222:2222)")
     ap.add_argument("--capture", metavar="PCAP",
@@ -202,7 +208,7 @@ def main():
            "-k", a.keymap,
            *machine.firmware(os.environ["OVMF"], vars_copy),
            *machine.disks(boot, target if (a.install_target or a.installed) else None, a.installed, a.usb),
-           *machine.devices(a.net, sock, os.path.join(TARGET, "qmp.sock"), lane.swaps, forwards, screen(a)), *capture, *lane.args,
+           *machine.devices(a.net, sock, os.path.join(TARGET, "qmp.sock"), lane.swaps, forwards, screen(a), a.lab), *capture, *lane.args,
            *(machine.usb_stick(stick) if a.usb else []),
            *machine.serial(a.serial, to_file), *vnc_secret, *machine.display(a.headless, a.shown, a.vnc),
            "-no-reboot", *extra.words()]

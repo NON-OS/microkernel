@@ -7,6 +7,26 @@
       "seed": true
     },
     {
+      "crate": "userland/nonos_shell_proofs",
+      "target": "edit_decode"
+    },
+    {
+      "crate": "userland/nonos_shell_proofs",
+      "target": "edit_keys"
+    },
+    {
+      "crate": "userland/nonos_shell_proofs",
+      "target": "edit_paste"
+    },
+    {
+      "crate": "userland/nonos_shell_proofs",
+      "target": "edit_line"
+    },
+    {
+      "crate": "userland/nonos_shell_proofs",
+      "target": "term_keys"
+    },
+    {
       "crate": "nonos-attest-path",
       "target": "v3_path"
     },
@@ -145,8 +165,32 @@
       "target": "net_tcp_passive"
     },
     {
+      "crate": "userland/raw_packet_proofs",
+      "target": "raw_ipv4_vs_smoltcp"
+    },
+    {
+      "crate": "userland/raw_packet_proofs",
+      "target": "raw_admit"
+    },
+    {
+      "crate": "userland/raw_packet_proofs",
+      "target": "raw_frame"
+    },
+    {
+      "crate": "userland/net_raw_proofs",
+      "target": "net_raw_wire"
+    },
+    {
+      "crate": "userland/net_raw_proofs",
+      "target": "net_raw_hear"
+    },
+    {
       "crate": "userland/capsule_browser_html_proofs",
       "target": "html"
+    },
+    {
+      "crate": "userland/browser_http_proofs",
+      "target": "http_response"
     },
     {
       "crate": "userland/nonos_bt_wire_proofs",
@@ -205,6 +249,26 @@
     {
       "crate": "userland/capsule_wayland_proofs",
       "target": "wayland_session"
+    },
+    {
+      "crate": "userland/nonos_avi",
+      "target": "avi_parse"
+    },
+    {
+      "crate": "userland/capsule_audio_player",
+      "target": "minimp3_frames"
+    },
+    {
+      "crate": "userland/capsule_audio_player",
+      "target": "wav_reader"
+    },
+    {
+      "crate": "userland/nonos_qjs",
+      "target": "js_eval"
+    },
+    {
+      "crate": "userland/nonos_eth_rpc",
+      "target": "rpc_reply"
     }
   ],
   "not_in_ci": [

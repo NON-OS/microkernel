@@ -28,7 +28,11 @@ nonos-mk-iso: nonos-mk-esp
 	@cp -r $(ESP_DIR)/EFI $(TARGET_DIR)/isoroot/
 	@find $(TARGET_DIR)/isoroot -exec touch -t $(NONOS_IMAGE_TOUCH) {} +
 	@mformat -i $(TARGET_DIR)/efiboot.img -N $(NONOS_IMAGE_FAT_SERIAL) -F ::
-	@mcopy -i $(TARGET_DIR)/efiboot.img -s $(TARGET_DIR)/isoroot/EFI ::/EFI
+	@$(NONOS_PYTHON) tools/nonos-fat-fill --image $(TARGET_DIR)/efiboot.img --to ::/EFI $(TARGET_DIR)/isoroot/EFI
+	@# Only the El Torito image goes on the ISO. Firmware boots the FAT volume
+	@# inside it and the loader reads the kernel from that volume, so the loose
+	@# EFI/ tree beside it doubled the ISO (314 to 165 MB on 0.9.3.5) for nothing.
+	@rm -rf $(TARGET_DIR)/isoroot/EFI
 	@cp $(TARGET_DIR)/efiboot.img $(TARGET_DIR)/isoroot/
 	@find $(TARGET_DIR)/isoroot -exec touch -t $(NONOS_IMAGE_TOUCH) {} +
 	@xorriso -as mkisofs -R -J -V NONOS \

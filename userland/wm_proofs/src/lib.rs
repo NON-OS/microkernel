@@ -52,5 +52,12 @@ pub mod server;
 #[path = "../../capsule_wm/src/state/restack.rs"]
 pub mod restack;
 
+// The band at the foot of the screen the shell keeps for its dock, if any.
+#[path = "../../capsule_wm/src/state/bottom_band.rs"]
+pub mod bottom_band;
+
+#[cfg(test)]
+mod bottom_band_tests;
+
 #[cfg(test)]
 mod tests;

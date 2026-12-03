@@ -42,6 +42,10 @@ mod holder_space;
 // IRQ broker is cross-arch: x86 uses IO-APIC + MSI-X; aarch64 uses GICv3 SPIs; riscv64 uses
 // PLIC external sources. Backend selection happens inside `irq::mod.rs` via `target_arch` cfg.
 pub mod irq;
+/// The lab card's PCI location, fixed when a lab kernel is built
+/// (build_lab_nic.rs): driver.virtio_net1's alone, never the uplink driver's.
+#[cfg(feature = "nonos-lab-raw-net")]
+pub(crate) mod lab_nic;
 mod legacy;
 pub mod mmio;
 pub mod pci;

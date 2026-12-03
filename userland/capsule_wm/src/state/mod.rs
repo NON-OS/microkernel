@@ -14,11 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+pub mod bottom_band;
 pub mod context;
 pub mod display_watch;
 pub mod restack;
 pub mod subscriptions;
 
+pub use bottom_band::BottomBand;
 pub use context::Context;
 pub use restack::Restack;
 pub use subscriptions::SubscriptionList;

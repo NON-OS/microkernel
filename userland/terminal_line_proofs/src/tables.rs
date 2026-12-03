@@ -20,6 +20,7 @@ mod shell_route;
 const WORD_PARTS: &[&str] = &["complete_words.rs", "complete_words_more.rs"];
 const COMMANDS_LINE: &str = "const COMMANDS: &[&[&[u8]]] = &[SHELL, FILES, SYSTEM, TEXT, LATE];";
 
+mod complete_tests;
 mod completion_tests;
 mod help_pages_tests;
 mod parts_tests;

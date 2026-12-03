@@ -259,7 +259,7 @@ the operating system runs in ring 3, drivers included.
 
 *Figure 5. IPC between capsules: the gates on a send. Sources: [`docs/kernel/ipc.md`](docs/kernel/ipc.md).*
 
-A capability is one of 44 bits, defined once in [abi/caps.toml](abi/caps.toml). A capsule's
+A capability is one of 48 bits, defined once in [abi/caps.toml](abi/caps.toml). A capsule's
 word is fixed when it is enrolled, the kernel installs it from the verified manifest at spawn,
 and every syscall is checked against it. A capsule that was never enrolled for the network
 holds no socket and cannot send to the network services' inboxes by pid. Driver capsules reach

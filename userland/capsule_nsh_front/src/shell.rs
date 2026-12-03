@@ -14,59 +14,61 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The shell behind the sealed session: the shared NONOS shell
-//! (`nonos_shell::session`), the same command language the terminal reads,
-//! with its builtins, pipe filters and control flow, run as the admitted
-//! login, which `whoami` prints. Each admitted line is recorded with
-//! `command` before its output, as nsh/1 requires; the record goes to the
-//! client at the session's end, and nsh.front keeps no copy, since it holds
-//! no filesystem capability. An escalation is refused, since no second
-//! session launcher exists in the guest yet.
+//! The shell behind the sealed session: the shared NONOS shell behind a
+//! terminal (`nonos_shell::term`), the same line editor and command language
+//! the terminal runs, as the admitted login, which `whoami` prints. The
+//! client's terminal is in raw mode, so every key arrives here; the editor
+//! echoes and draws them, and `WINDOW` frames size it. Each command is
+//! recorded with `command` before its output, as nsh/1 requires; the record
+//! goes to the client at the session's end, and nsh.front keeps no copy,
+//! since it holds no filesystem capability. An escalation is refused, since
+//! no second session launcher exists in the guest yet.
 
-use crate::line::{Line, Lines};
 use crate::session::Host;
 use crate::shell_host::FrontHost;
 use crate::{clock, refused_said, rng};
+use alloc::vec::Vec;
 use nonos_libc::mk_debug;
-use nonos_shell::out::Crlf;
-use nonos_shell::session::{Flow, Session, Who};
+use nonos_shell::session::Who;
+use nonos_shell::term::{Step, TermShell};
 use nsh_server::Event as S;
+use nsh_wire::Signal;
 
 const BANNER: &[u8] = b"nsh: NONOS attested shell (development); help lists the commands\r\n";
-const TOO_LONG: &[u8] = b"nsh: line too long, dropped\r\n";
 
-/// Line-buffers terminal input and runs whole lines in one shell session.
+/// One shell for one session, fed the session's terminal events.
 pub struct Shell {
-    lines: Lines,
-    session: Session,
+    term: TermShell,
 }
 
 impl Shell {
     pub fn new() -> Self {
-        Shell { lines: Lines::default(), session: Session::default() }
+        Shell { term: TermShell::new() }
     }
 
     /// Act on one server event.
     pub fn act(&mut self, s: &mut Host, e: &S) {
         let now = clock::now();
-        let mut rand = rng::fill;
+        let mut steps = Vec::new();
         match e {
             S::Admit(a) => {
-                self.session.who = Some(Who {
+                let _ = s.begin(a.caps, now, &mut rng::fill);
+                let who = Who {
                     user: a.user.clone(),
                     role: a.role.clone(),
                     subject: a.subject,
                     caps: a.caps.names(),
-                });
-                let _ = s.begin(a.caps, now, &mut rand);
-                let _ = s.output(BANNER, now, &mut rand);
+                };
+                self.term.admit(who, BANNER, now, &mut steps);
             }
-            S::Input(bytes) => self.feed(s, bytes),
+            S::Input(bytes) => self.term.input(bytes, now, &mut FrontHost, &mut steps),
+            S::Window { cols, rows } => self.term.window(*cols, *rows, &mut steps),
+            S::Signal(Signal::Interrupt) => self.term.interrupt(now, &mut FrontHost, &mut steps),
+            S::Signal(Signal::End) | S::Stop(_) => {
+                let _ = s.exit(0, now, &mut rng::fill);
+            }
             S::Escalate { .. } => {
-                let _ = s.escalation_failed(now, &mut rand);
-            }
-            S::Stop(_) => {
-                let _ = s.exit(0, now, &mut rand);
+                let _ = s.escalation_failed(now, &mut rng::fill);
             }
             S::Refused(why) => {
                 let text = refused_said::line(why);
@@ -74,34 +76,26 @@ impl Shell {
             }
             _ => {}
         }
+        send(s, steps);
     }
 
-    fn feed(&mut self, s: &mut Host, bytes: &[u8]) {
-        for line in self.lines.feed(bytes) {
-            match line {
-                Line::Command(cmd) => self.run(s, &cmd),
-                Line::TooLong => {
-                    let _ = s.output(TOO_LONG, clock::now(), &mut rng::fill);
-                }
-            }
-        }
-    }
-
-    fn run(&mut self, s: &mut Host, raw: &[u8]) {
-        let mut rand = rng::fill;
-        let _ = s.command(raw, clock::now(), &mut rand);
-        let mut out = Crlf::default();
-        let flow = self.session.run_line(trim_cr(raw), &mut out, &mut FrontHost);
-        if !out.0.is_empty() {
-            let _ = s.output(&out.0, clock::now(), &mut rand);
-        }
-        if let Flow::Exit(code) = flow {
-            let _ = s.exit(code, clock::now(), &mut rand);
-        }
+    /// Let time pass: a lone Escape key, and the terminal's answer to the
+    /// encoding probe when it never comes.
+    pub fn tick(&mut self, s: &mut Host) {
+        let mut steps = Vec::new();
+        self.term.tick(clock::now(), &mut FrontHost, &mut steps);
+        send(s, steps);
     }
 }
 
-/// A line typed at a terminal may end in a carriage return.
-fn trim_cr(b: &[u8]) -> &[u8] {
-    b.strip_suffix(b"\r").unwrap_or(b)
+/// Hand the shell's steps to the server in order.
+fn send(s: &mut Host, steps: Vec<Step>) {
+    let mut rand = rng::fill;
+    for step in steps {
+        let _ = match step {
+            Step::Command(line) => s.command(&line, clock::now(), &mut rand),
+            Step::Output(bytes) => s.output(&bytes, clock::now(), &mut rand),
+            Step::Exit(code) => s.exit(code, clock::now(), &mut rand),
+        };
+    }
 }

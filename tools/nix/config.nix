@@ -166,6 +166,16 @@ let
       loader = "dev-qemu";
       drop = [ ];
     };
+    lab = {
+      about = "the dev image with net.raw and the lab card it sends and captures on: raw sockets on a separate lab segment";
+      for = "reproducing scans and protocol faults against hosts on a lab network, never the person's own";
+      privacy = "none promised, as dev; a program holding RawNetInject sends hand-built packets on the lab card and one holding RawNetCapture reads every frame that card hears, with the band's raw network mark lit while it does; the person's own card stays the stack's alone and net.raw cannot reach it";
+      # The attack suite's capsule too: holding neither raw bit, it asks
+      # net.raw for raw sockets and must be refused (attack suite, lab boot).
+      kernel = [ "microkernel-desktop-gui" "nonos-dev-attest" "nonos-capsule-net-raw" "nonos-capsule-lab-probe" "nonos-capsule-attack" ];
+      loader = "dev-qemu";
+      drop = [ ];
+    };
     core = {
       about = "the microkernel and its base capsules, no desktop";
       for = "kernel work and the smallest image that boots";
@@ -187,6 +197,9 @@ let
     install = true;
     rollback_index = 1;
     features = [ ];
+    # A lab build's lab (profile lab): the lab card's PCI location, its own
+    # address and the networks net.raw may send to. Empty in any other build.
+    lab = { nic = ""; addr = ""; nets = ""; };
     # The NONOS package mirror the in-tree tools install from; empty, none.
     linux_packages = ""; linux_sources = ""; # and where source recipes' content is
     # The Debian archive Debian-family listings install from; empty, none.
@@ -266,6 +279,12 @@ let
     assert lib.assertMsg (!(lib.any (f: builtins.elem f enabled) [ "nonos-capsule-nsh-attest" "nonos-capsule-nsh-front" ])
       || builtins.elem "nonos-server" enabled || loader == "dev-qemu")
       "nonos.toml: the nsh capsules ship in profile server (nonos-server), or in a development image (dev = true)";
+    # Raw network access, and the lab it runs on, belong to a development
+    # image alone; a lab kernel needs its lab named, and no other names one.
+    assert lib.assertMsg (!(builtins.elem "nonos-lab-raw-net" enabled) || loader == "dev-qemu")
+      "nonos.toml: nonos-lab-raw-net gives a capsule raw network access and is for development images only (profile lab)";
+    assert lib.assertMsg (builtins.elem "nonos-lab-raw-net" enabled == (c.lab.nic != "" && c.lab.addr != "" && c.lab.nets != ""))
+      "nonos.toml: a lab build names [lab] nic, addr and nets; no other build names them";
     c // {
       inherit features enabled loader;
       # What the profile takes out, closed over Cargo.toml: none of it may be

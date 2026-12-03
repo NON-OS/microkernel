@@ -14,6 +14,8 @@ CAPSULE_FEATURE          := nonos-capsule-driver-virtio-net
 CAPSULE_NAMESPACE        := systems.nonos.driver.virtio_net0
 CAPSULE_SERVICE_ENDPOINT := service:4204:driver.virtio_net0
 CAPSULE_REPLY_ENDPOINT   := reply:4205:endpoint.4294967305
+# A lab build's second instance, the lab card's driver (src/hardware/virtio_net_capsule/lab.rs).
+CAPSULE_INSTANCE_ENDPOINTS := service:4262:driver.virtio_net1 reply:4263:endpoint.driver.virtio_net1.reply
 # IPC|Memory|Driver|DeviceEnum|Mmio|Dma|Pio = 0x1B8018
 # No Crypto: the station address is drawn per boot with CryptoRandom, which
 # every capsule may call, rather than read off the device, as e1000 does,

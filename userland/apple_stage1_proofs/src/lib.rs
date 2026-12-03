@@ -1,0 +1,62 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! Host proofs for nonos-apple-stage1's pure modules. The kernel's own
+//! device tree parser is mounted beside them, so what the stage writes is
+//! read back by the code that will read it on the machine.
+
+#[path = "../../../nonos-apple-stage1/src/adt.rs"]
+pub mod adt;
+#[path = "../../../nonos-apple-stage1/src/boot_args.rs"]
+pub mod boot_args;
+#[path = "../../../nonos-apple-stage1/src/carry.rs"]
+pub mod carry;
+#[path = "../../../nonos-apple-stage1/src/fbcon.rs"]
+pub mod fbcon;
+#[path = "../../../nonos-apple-stage1/src/fdt_write.rs"]
+pub mod fdt_write;
+#[path = "../../../nonos-apple-stage1/src/heap.rs"]
+pub mod heap;
+#[path = "../../../nonos-apple-stage1/src/kernel_check.rs"]
+pub mod kernel_check;
+#[path = "../../../nonos-apple-stage1/src/kernel_load.rs"]
+pub mod kernel_load;
+#[path = "../../../nonos-apple-stage1/src/kernel_tree.rs"]
+pub mod kernel_tree;
+#[path = "../../../nonos-apple-stage1/src/machine.rs"]
+pub mod machine;
+#[path = "../../../nonos-apple-stage1/src/mmu.rs"]
+pub mod mmu;
+#[path = "../../../nonos-apple-stage1/src/relocate.rs"]
+pub mod relocate;
+#[path = "../../../nonos-apple-stage1/src/start.rs"]
+pub mod start;
+// The kernel's boot log font, at the path the stage gives it (src/sys.rs).
+pub mod sys;
+
+// The loader's image format and signed message, as the stage mounts them.
+#[path = "../../../nonos-bootloader/src/image_format/mod.rs"]
+pub mod image_format;
+#[path = "../../../nonos-bootloader/src/arch/aarch64/cpu/image_header.rs"]
+pub mod image_header;
+#[path = "../../../nonos-bootloader/src/loader/core/exec/image_rules.rs"]
+pub mod image_rules;
+#[path = "../../../nonos-bootloader/src/kernel_verify/signature_message.rs"]
+pub mod signature_message;
+
+#[path = "../../../src/memory/iommu/reserved/range.rs"]
+pub mod reserved_range;
+
+// The kernel's parser, at the path the kernel gives it: its visibility
+// names `crate::arch::fdt` (src/arch.rs).
+pub mod arch;
+pub mod memory {
+    pub mod iommu {
+        pub mod reserved {
+            pub use crate::reserved_range::ReservedRange;
+        }
+    }
+}
+
+#[cfg(test)]
+mod fixture;
+#[cfg(test)]
+mod tests;

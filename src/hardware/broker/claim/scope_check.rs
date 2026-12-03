@@ -46,5 +46,7 @@ fn seen(r: &DeviceRecord) -> Seen {
         pci_class: r.pci_class,
         pci_sub: r.pci_subclass,
         progif: r.pci_progif,
+        at: crate::hardware::broker::pci_index::lookup(r.device_id)
+            .map(|h| (h.address.segment, h.address.bus, h.address.device, h.address.function)),
     }
 }

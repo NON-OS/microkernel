@@ -23,6 +23,8 @@ pub mod dma_flags;
 
 #[path = "proofs_1.rs"]
 pub mod proofs_1;
+#[path = "proofs_10.rs"]
+pub mod proofs_10;
 #[path = "proofs_2.rs"]
 pub mod proofs_2;
 #[path = "proofs_3.rs"]

@@ -19,15 +19,13 @@ use nonos_libc::mk_device_release;
 use super::driver::Driver;
 use super::stage::stage;
 use super::{claim, legacy, modern};
-use crate::discover::{find_virtio_net, Found};
+use crate::discover::{nth_virtio_net, Found};
 use crate::transport;
 
 /// One bring-up attempt. A failed one holds nothing afterwards.
 pub fn run() -> Result<Driver, &'static str> {
     stage("[net-setup] find");
-    let dev = find_virtio_net().ok_or("no virtio-net device")?;
-    stage("[net-setup] claim");
-    let claim_epoch = claim::claim(dev.device_id)?;
+    let (dev, claim_epoch) = first_granted()?;
     let attempt = claimed(dev, claim_epoch);
     if attempt.is_err() {
         /*
@@ -47,4 +45,20 @@ fn claimed(dev: Found, claim_epoch: u64) -> Result<Driver, &'static str> {
         Some(caps) => modern::run(dev, claim_epoch, &caps),
         None => legacy::run(dev, claim_epoch),
     }
+}
+
+/// The first virtio-net function, in the broker's order, whose claim the
+/// kernel grants this driver: its scope row admits only its own card, so a
+/// refusal means the card is another driver's, and the next one is tried.
+fn first_granted() -> Result<(Found, u64), &'static str> {
+    stage("[net-setup] claim");
+    let mut refused = "no virtio-net device";
+    for index in 0.. {
+        let Some(dev) = nth_virtio_net(index) else { return Err(refused) };
+        match claim::claim(dev.device_id) {
+            Ok(epoch) => return Ok((dev, epoch)),
+            Err(why) => refused = why,
+        }
+    }
+    Err(refused)
 }

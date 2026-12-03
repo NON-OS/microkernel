@@ -1,0 +1,45 @@
+#
+# Fuzz targets for mio's NONOS readiness wire, mounted by mio_ready_proofs.
+# Run one with: cargo +nightly-2026-01-16 fuzz run <target>
+#
+# Fuzz targets for nonos_raw_packet, mounted by raw_packet_proofs.
+# Run one with: cargo +nightly-2026-01-16 fuzz run <target>
+
+[package]
+name = "raw_packet_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+nonos_raw_packet = { path = "../../nonos_raw_packet" }
+smoltcp = { version = "0.11", default-features = false, features = [
+  "std", "medium-ethernet", "proto-ipv4", "socket-raw",
+] }
+
+[[bin]]
+name = "raw_ipv4_vs_smoltcp"
+path = "fuzz_targets/raw_ipv4_vs_smoltcp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "raw_admit"
+path = "fuzz_targets/raw_admit.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "raw_frame"
+path = "fuzz_targets/raw_frame.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

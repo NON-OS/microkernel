@@ -26,9 +26,8 @@ use demo_screen_proofs::render::layout::{dock_area_rect, Rect};
 use demo_screen_proofs::render::toasts::place::toast_rect;
 use demo_screen_proofs::render::{desktop_icons, desktop_menu, menubar_menu};
 use demo_screen_proofs::server::dock_clock;
-use demo_screen_proofs::state::{
-    mark_taskbar_launch, track_window_closed, track_window_opened, Context, NotifyLevel,
-};
+use demo_screen_proofs::state::taskbar::mark_taskbar_launch;
+use demo_screen_proofs::state::{track_window_closed, track_window_opened, Context, NotifyLevel};
 use demo_screen_proofs::vfs_client::Entry;
 
 const SIZES: [(u32, u32); 2] = [(1280, 800), (1920, 1080)];

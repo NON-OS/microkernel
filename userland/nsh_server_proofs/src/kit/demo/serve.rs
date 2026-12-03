@@ -21,7 +21,8 @@
 //! session's record and checkpoints are kept there as they grow; a store
 //! that fails ends the connection, so no command runs unrecorded.
 
-use super::shell::{act, Host};
+use super::served::{kept, Served};
+use super::shell::Host;
 use super::{urandom, Clock};
 use crate::kit::host::{config, Kernel, Keys};
 use crate::kit::roles::Table;
@@ -34,8 +35,9 @@ use std::time::{Duration, Instant};
 /// A checkpoint after this many entries when records are kept.
 pub const CKPT_EVERY: u32 = 16;
 
-/// Serve one connection to completion; returns every event the server raised.
-pub fn serve_conn(mut sock: TcpStream, store: Option<&Store>) -> Vec<S> {
+/// Serve one connection to completion, with the NONOS shell when `nonos`
+/// and `/bin/sh` otherwise; returns every event the server raised.
+pub fn serve_conn(mut sock: TcpStream, store: Option<&Store>, nonos: bool) -> Vec<S> {
     sock.set_read_timeout(Some(Duration::from_millis(20))).ok();
     let clock = Clock::start();
     let cfg = match store {
@@ -46,7 +48,7 @@ pub fn serve_conn(mut sock: TcpStream, store: Option<&Store>) -> Vec<S> {
     let mut s: Host =
         Server::new(cfg, Kernel::honest(), Keys::default(), Table::shipped(), clock.now())
             .expect("config");
-    let (mut events, mut line, mut buf) = (Vec::new(), Vec::new(), vec![0u8; 65_536]);
+    let (mut events, mut served, mut buf) = (Vec::new(), Served::new(nonos), vec![0u8; 65_536]);
     let deadline = Instant::now() + Duration::from_secs(3600);
     while !s.is_over() && Instant::now() < deadline {
         match sock.read(&mut buf) {
@@ -56,16 +58,14 @@ pub fn serve_conn(mut sock: TcpStream, store: Option<&Store>) -> Vec<S> {
             Err(_) => break,
         }
         s.tick(clock.now(), &mut urandom);
+        served.tick(&mut s, &clock);
         let mut todo = s.events();
         while !todo.is_empty() {
             for e in todo {
-                if let Some(k) = keeper.as_mut() {
-                    if let Err(err) = k.keep(&e) {
-                        eprintln!("nshd: the record could not be kept: {err}");
-                        return events;
-                    }
+                if !kept(&mut keeper, &e) {
+                    return events;
                 }
-                act(&mut s, &e, &mut line, &clock);
+                served.act(&mut s, &e, &clock);
                 events.push(e);
             }
             todo = s.events();

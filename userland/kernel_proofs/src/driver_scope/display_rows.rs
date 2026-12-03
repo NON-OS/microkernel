@@ -22,7 +22,7 @@ use super::scope::{admits, Seen};
 
 fn pci(vendor: u16, device: u16, class: (u8, u8, u8)) -> Seen {
     let (pci_class, pci_sub, progif) = class;
-    Seen { bus: 1, vendor, device, class: 0, pci_class, pci_sub, progif }
+    Seen { bus: 1, vendor, device, class: 0, pci_class, pci_sub, progif, at: None }
 }
 
 const VGA: (u8, u8, u8) = (0x03, 0x00, 0x00);

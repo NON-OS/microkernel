@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::protocol::{
-    Request, E_BAD_OP, E_INVAL, OP_HEALTHCHECK, OP_LIFECYCLE_SUBSCRIBE, OP_POPUP_OPEN,
-    OP_QUERY_FOCUS, OP_QUERY_TOPMOST, OP_ROUTE_FOCUS, OP_WINDOW_CLOSE, OP_WINDOW_FOCUS,
-    OP_WINDOW_MAXIMIZE, OP_WINDOW_MINIMIZE, OP_WINDOW_MOVE, OP_WINDOW_OPEN, OP_WINDOW_PLACE,
-    OP_WINDOW_RAISE, OP_WINDOW_RESIZE, OP_WINDOW_RESTORE,
+    Request, E_BAD_OP, E_INVAL, OP_BOTTOM_BAND, OP_BOTTOM_BAND_SET, OP_HEALTHCHECK,
+    OP_LIFECYCLE_SUBSCRIBE, OP_POPUP_OPEN, OP_QUERY_FOCUS, OP_QUERY_TOPMOST, OP_ROUTE_FOCUS,
+    OP_WINDOW_CLOSE, OP_WINDOW_FOCUS, OP_WINDOW_MAXIMIZE, OP_WINDOW_MINIMIZE, OP_WINDOW_MOVE,
+    OP_WINDOW_OPEN, OP_WINDOW_PLACE, OP_WINDOW_RAISE, OP_WINDOW_RESIZE, OP_WINDOW_RESTORE,
 };
 use crate::server::{handlers, respond};
 use crate::state::Context;
@@ -48,6 +48,10 @@ pub(super) fn dispatch(
             handlers::query_focus::handle(ctx, sender_pid, &req, tx)
         }
         OP_ROUTE_FOCUS => handlers::route_focus::handle(ctx, sender_pid, &req, body, tx),
+        OP_BOTTOM_BAND_SET => handlers::bottom_band::set(ctx, sender_pid, &req, body, tx),
+        OP_BOTTOM_BAND if body.is_empty() => {
+            handlers::bottom_band::query(ctx, sender_pid, &req, tx)
+        }
         OP_LIFECYCLE_SUBSCRIBE if body.is_empty() => {
             handlers::lifecycle_subscribe::handle(ctx, sender_pid, &req, tx)
         }

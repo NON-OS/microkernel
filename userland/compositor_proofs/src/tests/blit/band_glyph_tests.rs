@@ -17,24 +17,27 @@
 //! rest of the band the bar's colour over any window.
 
 use crate::damage::Rect;
-use crate::frame_pacer::band_glyphs::{set, Glyph, CAMERA, LOCK, MICROPHONE, SCREEN, SIDE};
+use crate::frame_pacer::band_glyphs::{
+    set, Glyph, CAMERA, LOCK, MICROPHONE, RAW_NET, SCREEN, SIDE,
+};
 use crate::frame_pacer::indicator_band::*;
-use crate::state::indicator::{Indicators, KIND_CAMERA, KIND_MICROPHONE};
+use crate::state::indicator::{Indicators, KIND_CAMERA, KIND_MICROPHONE, KIND_RAW_NET};
 use crate::sw_blitter::Surface;
 
-const W: u32 = 200;
-const H: u32 = 30;
-const WINDOW: u32 = 0xFF12_3456;
+pub(super) const W: u32 = 200;
+pub(super) const H: u32 = 30;
+pub(super) const WINDOW: u32 = 0xFF12_3456;
 
-fn drawn(on: [bool; 4]) -> Vec<u32> {
+pub(super) fn drawn(on: [bool; 5]) -> Vec<u32> {
     let mut px = vec![WINDOW; (W * H) as usize];
     let mut ind = Indicators::default();
     ind.apply(KIND_CAMERA, on[0], 40).unwrap();
     ind.apply(KIND_MICROPHONE, on[1], 41).unwrap();
+    ind.apply(KIND_RAW_NET, on[2], 42).unwrap();
     let byte_len = px.len() as u64 * 4;
     let s =
         Surface { base_va: px.as_mut_ptr() as u64, stride: W * 4, width: W, height: H, byte_len };
-    draw(s, Rect { x: 0, y: 0, width: W, height: H }, &ind, on[2], on[3], false);
+    draw(s, Rect { x: 0, y: 0, width: W, height: H }, &ind, on[3], on[4], false);
     px
 }
 
@@ -48,24 +51,18 @@ fn shows(px: &[u32], g: &Glyph, slot: u32, colour: u32) {
 
 #[test]
 fn every_mark_on_and_off() {
-    let marks =
-        [(CAMERA, CAMERA_ON), (MICROPHONE, MICROPHONE_ON), (SCREEN, SCREEN_ON), (LOCK, TRUSTED_ON)];
-    for lit in 0..=4 {
+    let marks = [
+        (CAMERA, CAMERA_ON),
+        (MICROPHONE, MICROPHONE_ON),
+        (RAW_NET, RAW_NET_ON),
+        (SCREEN, SCREEN_ON),
+        (LOCK, TRUSTED_ON),
+    ];
+    for lit in 0..=5 {
         let px = drawn(core::array::from_fn(|i| i == lit));
         for (slot, (g, on)) in marks.iter().enumerate() {
             shows(&px, g, slot as u32, if slot == lit { *on } else { MARK_OFF });
         }
     }
     assert_eq!((BAND_ARGB, MARK_OFF), (0xFF04_080C, 0xFF4C_5D68));
-}
-
-#[test]
-fn no_window_shows_in_the_band() {
-    let b = band(W, H);
-    for on in [[false; 4], [true; 4]] {
-        let px = drawn(on);
-        let mut inside = (0..b.height).flat_map(|y| (b.x..W).map(move |x| (y * W + x) as usize));
-        assert!(inside.all(|i| px[i] != WINDOW));
-        assert_eq!(px[(b.height * W + b.x) as usize], WINDOW, "the window below the band");
-    }
 }

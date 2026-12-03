@@ -186,3 +186,134 @@ class Drag(unittest.TestCase):
         step.run(q, "press:right", Path("."), "s")
         step.run(q, "release:right", Path("."), "s")
         self.assertEqual([e["data"]["button"] for e in q.events], ["right", "right"])
+
+
+class Keys:
+    """QEMU's send-key as it answers: a qcode it knows is pressed, one it
+    does not is refused with its error."""
+
+    KNOWN = {"ctrl", "grave_accent", "e", "ret"}
+
+    def __init__(self):
+        self.pressed = []
+
+    def key(self, *names, hold_ms=80):
+        bad = [n for n in names if n not in self.KNOWN]
+        if bad:
+            return {"error": {"class": "GenericError", "desc": f"Invalid parameter '{bad[0]}'"}}
+        self.pressed.append(names)
+        return {"return": {}}
+
+
+class KeyStep(unittest.TestCase):
+    def run_step(self, s):
+        with tempfile.TemporaryDirectory() as d:
+            q = Keys()
+            with contextlib.redirect_stdout(io.StringIO()) as log:
+                ok = step.run(q, s, Path(d), str(Path(d) / "serial.log"))
+            return ok, q.pressed, log.getvalue()
+
+    def test_a_key_qemu_knows_is_pressed(self):
+        ok, pressed, _ = self.run_step("key:ctrl+grave_accent")
+        self.assertTrue(ok)
+        self.assertEqual(pressed, [("ctrl", "grave_accent")])
+
+    def test_a_key_qemu_refuses_fails_the_step_and_says_so(self):
+        ok, pressed, log = self.run_step("key:ctrl+grave")
+        self.assertFalse(ok, "a run must not go on as if the key were pressed")
+        self.assertEqual(pressed, [])
+        self.assertIn("QEMU refused it", log)
+
+    def test_a_held_key_qemu_refuses_fails_too(self):
+        ok, _, _ = self.run_step("hold:grave:300")
+        self.assertFalse(ok)
+
+
+class Walker:
+    """Takes key pulses; the `arrive`th one reaches the place, which then
+    says so on the serial log, as the world does."""
+
+    def __init__(self, serial, arrive):
+        self.serial, self.arrive, self.pulses = serial, arrive, []
+
+    def key(self, *keys, hold_ms=0):
+        self.pulses.append((keys, hold_ms))
+        if len(self.pulses) == self.arrive:
+            with self.serial.open("a") as f:
+                f.write("[WORLD] near Some(Stall)\n")
+
+
+class Seek(unittest.TestCase):
+    def test_it_walks_until_the_place_is_reached_and_no_further(self):
+        with tempfile.TemporaryDirectory() as d:
+            serial = Path(d) / "serial.log"
+            serial.write_text("[WORLD] near Some(Stall)\n")
+            q = Walker(serial, arrive=3)
+            with contextlib.redirect_stdout(io.StringIO()):
+                ok = step.run(q, "seek:d+s:[WORLD] near Some(Stall):10", Path(d), str(serial))
+            self.assertTrue(ok, "the line said after the step began counts")
+            self.assertEqual(len(q.pulses), 3, "no pulse after the place is reached")
+            self.assertEqual(q.pulses[0], (("d", "s"), 200))
+            self.assertEqual(q.pulses[1], (("s", "d"), 200), "the order turns each pulse")
+
+    def test_a_place_never_reached_fails_the_step(self):
+        with tempfile.TemporaryDirectory() as d:
+            serial = Path(d) / "serial.log"
+            serial.write_text("")
+            q = Walker(serial, arrive=0)
+            with contextlib.redirect_stdout(io.StringIO()), \
+                    unittest.mock.patch.object(step, "dump"):
+                self.assertFalse(step.run(q, "seek:a:[WORLD] near Some(Door):1", Path(d), str(serial)))
+
+    def test_keys_by_commas_are_taken_in_turn(self):
+        with tempfile.TemporaryDirectory() as d:
+            serial = Path(d) / "serial.log"
+            serial.write_text("")
+            q = Walker(serial, arrive=4)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertTrue(step.run(q, "seek:d,s:[WORLD] near Some(Stall):10", Path(d), str(serial)))
+            self.assertEqual([k for k, _ in q.pulses], [("d",), ("s",), ("d",), ("s",)])
+
+
+class Street:
+    """A figure on the street: each pulse runs it as the world would and
+    logs where it is; within reach of x 470 it is at the almanac. The
+    city's west end, x 14, stops it."""
+
+    def __init__(self, serial, at):
+        self.serial, self.at, self.pulses = serial, at, []
+
+    def key(self, *keys, hold_ms=0):
+        from nonos_drive.steer import KEYS, SPEED
+        self.pulses.append(keys[0])
+        x = max(14.0, self.at + KEYS[keys[0]][0] * SPEED * hold_ms / 1000)
+        self.at = x
+        near = "Some(Book)" if abs(x - 470.0) < 22.0 else "None"
+        with self.serial.open("a") as f:
+            f.write(f"[WORLD] near {near} at x {x:.1f}, z 0.0\n")
+
+
+class Goto(unittest.TestCase):
+    def run_from(self, x):
+        with tempfile.TemporaryDirectory() as d:
+            serial = Path(d) / "serial.log"
+            serial.write_text(f"[WORLD] keys held 0000 at x {x:.1f}, z 0.0\n")
+            q = Street(serial, x)
+            with contextlib.redirect_stdout(io.StringIO()):
+                ok = step.run(q, "goto:470,0:[WORLD] near Some(Book):30", Path(d), str(serial))
+            return ok, q.pulses
+
+    def test_it_runs_east_to_a_place_from_where_the_figure_is(self):
+        ok, pulses = self.run_from(112.0)
+        self.assertTrue(ok)
+        self.assertEqual(set(pulses), {"d"}, "east is the right key")
+
+    def test_it_runs_west_to_a_place_past_it(self):
+        ok, pulses = self.run_from(700.0)
+        self.assertTrue(ok)
+        self.assertEqual(set(pulses), {"a"}, "west is the left key")
+
+    def test_the_way_left_picks_the_key(self):
+        from nonos_drive.steer import ranked
+        self.assertEqual(ranked(10.0, 0.0)[0], "d")
+        self.assertEqual(ranked(-10.0, 0.0)[0], "a")

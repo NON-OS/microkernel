@@ -22,10 +22,23 @@ use super::super::nics::{Link, NICS};
 /// come from nics.rs, so a card the stack binds is never left unheld.
 pub(super) fn card_callers(endpoint: &str) -> Option<&'static [&'static str]> {
     let (_, link) = NICS.iter().find(|(card, _)| *card == endpoint)?;
-    Some(match link {
+    Some(callers(*link))
+}
+
+/*
+ * The decision alone, over the link and nothing of the kernel's, so it is
+ * proved as it is (kernel_proofs' Kani harnesses, and verification's Lean
+ * over the same file): net.raw reaches a card exactly when it is the lab
+ * card, and net.core and net.l2 never reach the lab card.
+ */
+
+/// Who may reach a card that carries frames over `link`.
+pub(crate) fn callers(link: Link) -> &'static [&'static str] {
+    match link {
         Link::Wired => WIRED_STACK,
         Link::Wifi => WIFI_STACK,
-    })
+        Link::Lab => LAB_CARD,
+    }
 }
 
 /// net.core carries the frames and asks each card for its link; net.l2 finds
@@ -37,3 +50,7 @@ const WIRED_STACK: &[&str] = &["net.core", "net.l2"];
 /// binds only a wired card.
 const WIFI_STACK: &[&str] =
     &["net.core", "app.settings", "app.settings.1", "app.settings.2", "app.setup_wizard"];
+/// The lab card answers net.raw alone: it sends what its clients built and
+/// captures what the card hears. No stack and no panel reaches it, and
+/// net.raw is on no other card's list, so it never reaches the person's own.
+const LAB_CARD: &[&str] = &["net.raw"];

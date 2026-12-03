@@ -33,7 +33,18 @@ Each step is one of:
                         drive's log shows it
     shot:NAME           screenshot to DIR/NAME.png
     key:A+B             press keys together, QEMU qcode names (ret, tab, esc,
-                        ctrl, alt, shift, f1, a ...)
+                        ctrl, alt, shift, f1, a, grave_accent for ` ...);
+                        a name QEMU refuses fails the run
+    hold:A+B:MS         press keys together and hold them MS milliseconds:
+                        one key-down, then one key-up, as a held key is
+    seek:A+B:TEXT:SECS  hold keys in short pulses until TEXT shows on the
+                        serial log once more than before, or SECS pass: a
+                        walk to a place, however fast the machine draws;
+                        A,B takes the keys in turn, a pulse each
+    goto:X,Z:TEXT:SECS  run the Terminal's figure toward x X on its street
+                        (Z is 0: the street has no depth), steering by the
+                        position its log gives, until the last place it
+                        came near is TEXT and stays so
     type:TEXT           type text
     move:DX,DY          move the mouse by DX, DY
     abs:X,Y[,W,H]       move the pointer to pixel X,Y of a W x H screen

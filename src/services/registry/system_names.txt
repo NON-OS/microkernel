@@ -124,6 +124,7 @@ driver.virtio_blk0
 driver.virtio_gpu0
 driver.virtio_input0
 driver.virtio_net0
+driver.virtio_net1
 driver.virtio_rng
 driver.virtio_scsi0
 driver.vmbus0
@@ -274,6 +275,7 @@ endpoint.attest.reply
 endpoint.clipboard.reply
 endpoint.compositor.reply
 endpoint.desktop_shell.reply
+endpoint.driver.virtio_net1.reply
 endpoint.go_proof.1.reply
 endpoint.go_proof.reply
 endpoint.go_tests.1.reply
@@ -282,6 +284,7 @@ endpoint.go_tests.3.reply
 endpoint.go_tests.reply
 endpoint.image_codec.reply
 endpoint.input_router.reply
+endpoint.lab.probe.reply
 endpoint.login.reply
 endpoint.net.anon.reply
 endpoint.net.core.reply
@@ -291,6 +294,7 @@ endpoint.net.ip.reply
 endpoint.net.l2.reply
 endpoint.net.ntp.client.reply
 endpoint.net.nym.reply
+endpoint.net.raw.reply
 endpoint.net.sockets.reply
 endpoint.net.socks5.reply
 endpoint.net.tcp.reply
@@ -341,6 +345,7 @@ image_codec
 input_router
 installer
 keyring
+lab.probe
 login
 market.index
 net.anon
@@ -351,6 +356,7 @@ net.ip
 net.l2
 net.ntp.client
 net.nym
+net.raw
 net.sockets
 net.socks5
 net.tcp

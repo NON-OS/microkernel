@@ -22,8 +22,12 @@ check (`nonos-ci/check-pqclean-pin.sh`) covers it unchanged.
 - **Every call into the C takes a turn.** Threads queue rather than run the
   C side by side. A randomness source must not call back into this crate,
   and must not panic: a panic cannot cross the C, and ends the program.
-- **The capsule build.** For a NONOS capsule target, the C is built
-  freestanding for the bare architecture, as `nonos_qjs` does.
+- **The capsule and bare builds.** For a NONOS capsule target, and for
+  Rust's own bare targets (`aarch64-unknown-none`, its `-softfloat` twin,
+  `x86_64-unknown-none`, `riscv64gc-unknown-none-elf`), the C is built
+  freestanding for the bare architecture, as `nonos_qjs` does. On a bare
+  target it follows the Rust: aligned accesses only on aarch64, and no FP
+  or SIMD register where the Rust target uses none.
 - **Secret handling.** The `SecretKey` a caller holds is wiped when dropped,
   and a failed signature is wiped before the error is returned. The C's own
   stack and the copies a move leaves behind are not wiped. A caller that

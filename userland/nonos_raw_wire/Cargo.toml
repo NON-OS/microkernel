@@ -1,0 +1,13 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# net.raw's request and reply wire, shared by net.raw and its clients.
+[package]
+name = "nonos_raw_wire"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[lib]
+path = "src/lib.rs"

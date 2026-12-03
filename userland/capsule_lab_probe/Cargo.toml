@@ -1,0 +1,29 @@
+[package]
+name = "nonos_capsule_lab_probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+authors = ["eK@nonos.systems"]
+description = "NONOS lab.probe: a lab build's check of net.raw"
+
+[[bin]]
+name = "lab_probe"
+path = "src/main.rs"
+
+[dependencies]
+nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
+nonos_raw_packet = { path = "../nonos_raw_packet" }
+nonos_raw_wire = { path = "../nonos_raw_wire" }
+
+[profile.release]
+panic = "abort"
+opt-level = 2
+lto = false
+debug = false
+strip = true
+
+[profile.dev]
+panic = "abort"
+opt-level = 0
+debug = true

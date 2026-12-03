@@ -24,6 +24,7 @@ from steps import until
 from .caption import say
 from .dump import dump
 from .plug import unplug
+from .steer import goto
 
 
 def rel(q, dx, dy):
@@ -71,6 +72,52 @@ def after(serial, text, secs):
     return False
 
 
+def seek(q, serial, groups, text, secs):
+    """Hold each of `groups` in turn in short pulses until TEXT shows once
+    more than when the step began and is still the last of its kind, or
+    `secs` pass: a walk to a place that does not depend on how fast the
+    machine draws its frames. Single keys taken in turn (d,s) walk between
+    their diagonals evenly; a chord does not quite, as its keys are pressed
+    and let go at different times."""
+    seen, end, n = count(serial, text), time.time() + secs, 0
+    while time.time() < end:
+        # QEMU presses a chord's keys in order and lets them go in reverse,
+        # so the first key is held alone at both ends of a pulse and a
+        # diagonal walk drifts its way. Every other pulse is pressed in the
+        # other order, so the drift of one undoes the other's.
+        keys = groups[n % len(groups)]
+        q.key(*(keys if (n // len(groups)) % 2 == 0 else keys[::-1]), hold_ms=200)
+        n += 1
+        time.sleep(0.25)
+        # A let-go that reaches the machine late walks on past the place, so
+        # it counts only once the figure is still there after the pulses.
+        now = count(serial, text)
+        if now > seen and stays(serial, text):
+            return True
+        seen = now
+    return False
+
+
+def stays(serial, text):
+    """The last line of TEXT's kind, after a moment, is still TEXT: a place
+    reached is the last one the figure came near."""
+    time.sleep(1.5)
+    kind = " ".join(text.split()[:2])
+    with open(serial, errors="replace") as f:
+        last = [l for l in f.read().splitlines() if l.startswith(kind)]
+    return bool(last) and text in last[-1]
+
+
+def sent(reply, keys):
+    """Whether QEMU took a key step's keys. A name QEMU does not know (its
+    qcode for ` is grave_accent, not grave) is refused, and a run that went
+    on would act as if the keys were pressed when nothing was."""
+    if isinstance(reply, dict) and "error" in reply:
+        print(f"  key {keys!r}: QEMU refused it: {reply['error'].get('desc', reply['error'])}", flush=True)
+        return False
+    return True
+
+
 def subtitle(text, film):
     """A `say:` step: the drive's log names it; a drive filmed (`film`, a
     record.Film) draws it from the next frame on and notes when, in the
@@ -110,8 +157,29 @@ def run(q, s, out, serial, film=None):
         q.shot(str(out / f"{arg}.png"))
         print(f"  shot {arg}.png", flush=True)
     elif kind == "key":
-        q.key(*arg.split("+"))
+        if not sent(q.key(*arg.split("+")), arg):
+            return False
         time.sleep(0.3)
+    elif kind == "hold":
+        keys, _, ms = arg.rpartition(":")
+        if not sent(q.key(*keys.split("+"), hold_ms=int(ms)), keys):
+            return False
+        time.sleep(int(ms) / 1000 + 0.3)
+    elif kind == "seek":
+        keys, text, secs = arg.split(":", 2)
+        ok = seek(q, serial, [k.split("+") for k in keys.split(",")], text, float(secs))
+        print(f"  seek {text!r}: {'reached' if ok else 'NOT REACHED'}", flush=True)
+        if not ok:
+            dump(q, out)
+        return ok
+    elif kind == "goto":
+        point, text, secs = arg.split(":", 2)
+        x, z = (float(v) for v in point.split(","))
+        ok = goto(q, serial, (x, z), text, float(secs))
+        print(f"  goto {text!r}: {'reached' if ok else 'NOT REACHED'}", flush=True)
+        if not ok:
+            dump(q, out)
+        return ok
     elif kind == "type":
         q.type_text(arg)
     elif kind == "move":

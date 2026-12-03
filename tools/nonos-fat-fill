@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# nonos-fat-fill: copy a directory tree into a FAT volume in sorted order.
+# `mcopy -s` walks the host's directory order, which follows the filesystem
+# (an ext4 hash seed, tmpfs creation order, APFS name order), so the same files
+# gave a different image hash on another machine, and different 8.3 short
+# names. Here every directory is made and every file copied in byte order of
+# its name, and new directories take a pinned date (mtools reads
+# SOURCE_DATE_EPOCH), so identical inputs give an identical volume anywhere.
+import argparse, os, subprocess, sys
+
+# 2026-01-01 00:00 UTC, the date every image file is touched to.
+EPOCH = 1767225600
+ENV = dict(os.environ)
+
+
+def run(*cmd):
+    if subprocess.run(cmd, env=ENV).returncode != 0:
+        sys.exit(f"nonos-fat-fill: {' '.join(cmd)} failed")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="copy a tree into a FAT volume in sorted order")
+    ap.add_argument("--image", required=True, help="the volume, as mtools names it (img or img@@offset)")
+    ap.add_argument("--to", default="::", help="where in the volume, e.g. ::/EFI")
+    ap.add_argument("--epoch", type=int, default=EPOCH, help="the date new directories carry")
+    ap.add_argument("src", help="the directory whose contents are copied")
+    a = ap.parse_args()
+    ENV["SOURCE_DATE_EPOCH"] = str(a.epoch)
+    if not os.path.isdir(a.src):
+        sys.exit(f"nonos-fat-fill: {a.src} is not a directory")
+    dest = a.to.rstrip("/")
+    if dest != "::":
+        run("mmd", "-D", "s", "-i", a.image, dest)
+    for d, dirs, files in os.walk(a.src):
+        dirs.sort()
+        rel = os.path.relpath(d, a.src)
+        here = dest if rel == "." else f"{dest}/{rel}"
+        for name in sorted(dirs):
+            run("mmd", "-i", a.image, f"{here}/{name}")
+        for name in sorted(files):
+            run("mcopy", "-i", a.image, "-m", "-D", "o", os.path.join(d, name), f"{here}/{name}")
+
+
+if __name__ == "__main__":
+    main()

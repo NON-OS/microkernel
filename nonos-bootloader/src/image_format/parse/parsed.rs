@@ -111,5 +111,5 @@ pub fn has_production_footer(data: &[u8]) -> bool {
         return false;
     }
     let footer_start = data.len() - FOOTER_SIZE;
-    &data[footer_start..footer_start + 8] == &FOOTER_MAGIC
+    data[footer_start..footer_start + 8] == FOOTER_MAGIC
 }

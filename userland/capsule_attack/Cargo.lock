@@ -24,8 +24,13 @@ dependencies = [
 name = "nonos_attack"
 version = "0.1.0"
 dependencies = [
+ "nonos_raw_wire",
  "nonos_userland_libc",
 ]
+
+[[package]]
+name = "nonos_raw_wire"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_userland_libc"

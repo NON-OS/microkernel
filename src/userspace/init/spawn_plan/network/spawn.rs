@@ -32,4 +32,6 @@ pub(in crate::userspace::init::spawn_plan) fn spawn() {
     super::spawn_nsh::spawn_nsh_front();
     // After the routes it carries proofs over.
     super::spawn_prove_fetch::spawn_prove_fetch();
+    super::spawn_raw::spawn_raw();
+    super::spawn_raw::spawn_probe();
 }

@@ -129,35 +129,38 @@ Implemented in: `userland/nsh_roles/src/revoke/`, `userland/nsh_roles/src/check/
 
 ## Capabilities
 
-There are 41 kernel capabilities. Each name stands for the bit at its
+There are 48 kernel capabilities. Each name stands for the bit at its
 index:
 
 | Bit | Name | Bit | Name | Bit | Name |
 |---|---|---|---|---|---|
-| 0 | `CoreExec` | 14 | `GraphicsPresent` | 28 | `Keyring` |
-| 1 | `IO` | 15 | `DeviceEnum` | 29 | `Entropy` |
-| 2 | `Network` | 16 | `Driver` | 30 | `AppInstall` |
-| 3 | `IPC` | 17 | `Mmio` | 31 | `AttestRead` |
-| 4 | `Memory` | 18 | `Irq` | 32 | `ForeignExec` |
-| 5 | `Crypto` | 19 | `Dma` | 33 | `LocalSign` |
-| 6 | `FileSystem` | 20 | `Pio` | 34 | `StreamImport` |
-| 7 | `Hardware` | 21 | `InputSource` | 35 | `DeviceSecret` |
-| 8 | `Debug` | 22 | `TimeSet` | 36 | `InputConsumer` |
-| 9 | `Admin` | 23 | `SpawnBroker` | 37 | `CameraCapture` |
-| 10 | `RegisterService` | 24 | `SpawnWindow` | 38 | `MicrophoneCapture` |
-| 11 | `GraphicsDisplayQuery` | 25 | `ProcessControl` | 39 | `ScreenCapture` |
-| 12 | `GraphicsSurfaceCreate` | 26 | `StoreWrite` | 40 | `UserFiles` |
-| 13 | `GraphicsSurfaceMap` | 27 | `EnrolDevRoot` | | |
+| 0 | `CoreExec` | 16 | `Driver` | 32 | `ForeignExec` |
+| 1 | `IO` | 17 | `Mmio` | 33 | `LocalSign` |
+| 2 | `Network` | 18 | `Irq` | 34 | `StreamImport` |
+| 3 | `IPC` | 19 | `Dma` | 35 | `DeviceSecret` |
+| 4 | `Memory` | 20 | `Pio` | 36 | `InputConsumer` |
+| 5 | `Crypto` | 21 | `InputSource` | 37 | `CameraCapture` |
+| 6 | `FileSystem` | 22 | `TimeSet` | 38 | `MicrophoneCapture` |
+| 7 | `Hardware` | 23 | `SpawnBroker` | 39 | `ScreenCapture` |
+| 8 | `Debug` | 24 | `SpawnWindow` | 40 | `UserFiles` |
+| 9 | `Admin` | 25 | `ProcessControl` | 41 | `AcpiOwner` |
+| 10 | `RegisterService` | 26 | `StoreWrite` | 42 | `PolicyPush` |
+| 11 | `GraphicsDisplayQuery` | 27 | `EnrolDevRoot` | 43 | `PowerControl` |
+| 12 | `GraphicsSurfaceCreate` | 28 | `Keyring` | 44 | `ProcessSpawn` |
+| 13 | `GraphicsSurfaceMap` | 29 | `Entropy` | 45 | `Workbench` |
+| 14 | `GraphicsPresent` | 30 | `AppInstall` | 46 | `RawNetInject` |
+| 15 | `DeviceEnum` | 31 | `AttestRead` | 47 | `RawNetCapture` |
 
 A name not on this list is unknown.
 
 ### Forbidden capabilities
 
-No role ceiling and no escalation ceiling may name any of these fourteen:
+No role ceiling and no escalation ceiling may name any of these seventeen:
 
 `AcpiOwner`, `Admin`, `CameraCapture`, `Debug`, `DeviceSecret`,
 `EnrolDevRoot`, `Keyring`, `LocalSign`, `MicrophoneCapture`, `PolicyPush`,
-`PowerControl`, `ScreenCapture`, `SpawnWindow`, `UserFiles`.
+`PowerControl`, `RawNetCapture`, `RawNetInject`, `ScreenCapture`,
+`SpawnWindow`, `UserFiles`, `Workbench`.
 
 `SpawnWindow` makes a process a launcher, which the kernel lets load
 capsules beyond its own capabilities; a session holding it could pass its
@@ -167,8 +170,10 @@ three slices.
 A login must never be able to mint authority, reach the machine's own
 secrets, see or hear what is in front of the machine (its camera,
 microphone or screen), or reach the person's files on the volume past the
-broker. A table whose ceiling names one is refused. With ten forbidden, a
-ceiling names at most 31 capabilities.
+broker, or put hand-built packets on the wire and read other hosts'
+frames (`RawNetInject`, `RawNetCapture`, which only a lab build's net.raw
+holds). A table whose ceiling names one is refused. With seventeen of the 48
+forbidden, a ceiling names at most 31 capabilities.
 
 Implemented in: `userland/nsh_roles/src/caps.rs`, `userland/nsh_roles/src/cap_set.rs`.
 

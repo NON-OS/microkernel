@@ -60,6 +60,8 @@ nsh_client = { path = "../nsh_client", features = ["cli", "nonos"] }
 nsh_crypto = { path = "../nsh_crypto" }
 nsh_roles = { path = "../nsh_roles" }
 nonos_shell = { path = "../nonos_shell" }
+# The terminal model the shell's proofs draw on (session_term).
+nonos_shell_proofs = { path = "../nonos_shell_proofs" }
 nsh_record_store = { path = "../nsh_record_store" }
 nsh_server = { path = "../nsh_server" }
 nsh_wire = { path = "../nsh_wire" }

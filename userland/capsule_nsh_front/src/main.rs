@@ -31,7 +31,6 @@ mod attest;
 mod clock;
 mod host;
 mod limits;
-mod line;
 mod marks;
 mod net_ask;
 mod net_rule;
