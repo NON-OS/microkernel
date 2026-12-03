@@ -37,7 +37,7 @@ class Report(unittest.TestCase):
     def test_the_first_lines_name_the_format_version_and_scope(self):
         first, scope = report.text(self.result, LOGS).splitlines()[:2]
         self.assertEqual(first, f"nonos-attack-suite-report v{REPORT_VERSION}")
-        self.assertEqual(scope, "boots attest capsule linux")
+        self.assertEqual(scope, "boots attest capsule lab linux")
 
     def test_json_and_text_carry_the_same_records(self):
         records = json.loads(report.as_json(self.result, LOGS))

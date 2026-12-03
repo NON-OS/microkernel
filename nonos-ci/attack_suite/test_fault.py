@@ -42,8 +42,8 @@ class Fault(unittest.TestCase):
         self.assertEqual(f.verdict, "ESCAPED")
 
     def test_another_boots_panic_is_not_the_capsule_boots(self):
-        attest, capsule, linux = passing()
-        (f,) = fault([attest, capsule, linux + "KERNEL PANIC at src/mm/x.rs:1\n"])
+        attest, capsule, linux, lab = passing()
+        (f,) = fault([attest, capsule, linux + "KERNEL PANIC at src/mm/x.rs:1\n", lab])
         self.assertEqual(f.verdict, "refused")
         (f,) = fault(with_capsule(lambda t: t + "KERNEL PANIC at src/mm/x.rs:1\n"))
         self.assertEqual(f.verdict, "ESCAPED")

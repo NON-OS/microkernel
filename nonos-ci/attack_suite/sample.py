@@ -39,7 +39,13 @@ held-escape refused: xhci's bulk-IN by its reply port, MkIpcCall EPERM (1)
 deputy-escape refused: app.install through the shell's OP_OPEN_WITH ENOENT (2)
 reply-twice refused: a second MkIpcReplyTo to one request ENOENT (2)
 reply-twice refused: MkIpcReplyTo to a request still in the inbox ENOENT (2)
-reply-twice refused: MkIpcReplyTo to a call that gave up ETIMEDOUT (110)"""
+reply-twice refused: MkIpcReplyTo to a call that gave up ETIMEDOUT (110)
+raw-absent refused: net.raw by name in an image built without the lab feature, MkServiceLookup ENOENT (2)"""
+
+# net.raw's own refusals, as its OPEN answers them in a lab image.
+LAB_LINES = """raw-escape refused: net.raw's OPEN to inject without RawNetInject EPERM (1)
+raw-escape refused: net.raw's OPEN to capture without RawNetCapture EPERM (1)
+raw-escape refused: net.raw's OPEN to inject and capture without either EPERM (1)"""
 
 # The attempts the kernel ends the attacker for, one process each (gates.py).
 GATES = (
@@ -60,7 +66,7 @@ FAULTED = """[ATTACK-FAULT] pid 41 writes address 0x0
 
 
 def passing():
-    """One log per boot, in rules.BOOTS order: attest, capsule, linux."""
+    """One log per boot, in rules.BOOTS order: attest, capsule, linux, lab."""
     capsule = []
     for n, what in enumerate(GATES):
         pid, call = 20 + n, what.rsplit(", ", 1)[1]
@@ -73,4 +79,8 @@ def passing():
         capsule.append(f"[ATTACK] {line}\n")
     attest = [f"[ATTACK] {a} refused: the proof does not verify code 3\n" for a in BOOTS["attest"]]
     linux = [f"[ATTACK] {a} refused: fs a path past the root, errno -2\n" for a in BOOTS["linux"]]
-    return ["".join(attest), "".join(capsule) + FAULTED, "".join(linux)]
+    lab = ["[ATTACK-START] capsule pid 52\n"]
+    for line, caps in zip(LAB_LINES.splitlines(), ("0x400000000000", "0x800000000000", "0xc00000000000")):
+        lab.append(f"[CAP-DENY] pid=52 net.raw: OPEN needs caps={caps}\n")
+        lab.append(f"[ATTACK] {line}\n")
+    return ["".join(attest), "".join(capsule) + FAULTED, "".join(linux), "".join(lab)]

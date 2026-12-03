@@ -23,11 +23,14 @@ REPORT_VERSION = 1
 
 # Every attack a run must show refused, by the boot that prints it (attest_refusal,
 # capsule_attack, linux_guests). A run judged for some boots is judged for theirs.
+# The lab boot is the lab profile, where net.raw exists: its attack capsule
+# asks net.raw for raw sockets, where the selftest boot's finds no net.raw.
 BOOTS = {
     "attest": ("trailer-flip", "trailer-extra-cap", "trailer-kernel-kind", "trailer-stale-epoch"),
     "capsule": ("cap-escape", "foreign-memory", "service-squat", "held-escape", "deputy-escape",
-                "reply-twice", "fault-containment"),
+                "reply-twice", "fault-containment", "raw-absent"),
     "linux": ("linux-fs-escape", "linux-foreign-memory", "linux-raw-syscall"),
+    "lab": ("raw-escape",),
 }
 ATTACKS = tuple(a for attacks in BOOTS.values() for a in attacks)
 
