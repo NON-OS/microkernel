@@ -45,6 +45,9 @@ CAPABILITIES = [
     (1 << 35, "DeviceSecret"), (1 << 36, "InputConsumer"), (1 << 37, "CameraCapture"),
     (1 << 38, "MicrophoneCapture"), (1 << 39, "ScreenCapture"), (1 << 40, "UserFiles"),
     (1 << 41, "AcpiOwner"), (1 << 42, "PolicyPush"), (1 << 43, "PowerControl"),
+    (1 << 44, "ProcessSpawn"),
+    (1 << 45, "Workbench"),
+    (1 << 46, "RawNetInject"), (1 << 47, "RawNetCapture"),
 ]
 
 # Authority that lets its holder act on something it does not own: put pixels
@@ -56,6 +59,9 @@ SCARCE = {
     "SpawnBroker", "SpawnWindow", "ProcessControl", "Pio", "ForeignExec",
     "LocalSign", "StreamImport", "DeviceSecret", "InputConsumer", "CameraCapture",
     "MicrophoneCapture", "ScreenCapture", "UserFiles", "AcpiOwner", "PolicyPush", "PowerControl",
+    "ProcessSpawn",
+    "Workbench",
+    "RawNetInject", "RawNetCapture",
 }
 
 BOLD = "\033[1m"

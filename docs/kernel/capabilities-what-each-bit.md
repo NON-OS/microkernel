@@ -15,7 +15,7 @@ holds `Admin`.
 
 | Bit | Kernel name | What it admits |
 |---:|---|---|
-| 0 | `CoreExec` | `MkArgs`; with `IPC` and `Memory`, `MkCapsuleLoad` and `MkCapsuleVerify`. |
+| 0 | `CoreExec` | `MkArgs`; with `IPC` and `Memory`, `MkCapsuleVerify`, and `MkCapsuleLoad` for a caller that also holds `SpawnBroker` or `ProcessSpawn`. |
 | 1 | `IO` | Nothing. The kernel list marks it as enforcing nothing. |
 | 2 | `Network` | Reaching the network services. Removed on offline boots. A holder is refused `MkAttestDoc`. |
 | 3 | `IPC` | The eight IPC calls, `MkThreadSpawn`, `MkWait`, `MkKill`, `MkProcOutput`, `MkProcInput`, `MkStdinRead`, `MkStdoutWrite`, `MkPrivateWrite`, `MkToolRun`, `MkTtySet`. |
@@ -38,7 +38,7 @@ holds `Admin`.
 | 20 | `Pio` | `MkPioGrant`, `MkPioRead`, `MkPioWrite`, `MkPioRelease`. |
 | 21 | `InputSource` | `MkInputEventPost`. |
 | 22 | `TimeSet` | `MkTimeAdjust`. `Admin` does not stand in for it. |
-| 23 | `SpawnBroker` | Naming another live pid as the parent of a capsule load. |
+| 23 | `SpawnBroker` | `MkCapsuleLoad`, and naming another live pid as the parent of the load. |
 | 24 | `SpawnWindow` | `MkSpawnInstance`; launching a capsule for the user beyond the launcher's own capabilities (`MkCapsuleLoad`, `MkToolRun`). `Admin` does not stand in. |
 | 25 | `ProcessControl` | `MkKill` on a process the caller does not parent, and every field of other processes in `MkProcStat`. |
 | 26 | `StoreWrite` | `MkStoreWrite`, `MkStoreRead`; with `FileSystem`, the data import calls. |
@@ -59,3 +59,7 @@ holds `Admin`.
 | 41 | `AcpiOwner` | `MkAcpiTable`, `MkAcpiRegion`, `MkAcpiPort`, `MkAcpiPci`, `MkAcpiPower`, `MkAcpiEvent`, `MkAcpiSleep`, `MkSmbiosTable`, `MkAcpiCpu`, `MkAcpiHolds`, `MkPciProbeFunction`, `MkPciDepart`, `MkAcpiFunctionOf`, `MkAcpiHwError`, `MkAcpiPlatformDevice`, `MkAcpiUsbPorts`, `MkAcpiExternalPort`, `MkAcpiReserved`, `MkAcpiProximity`, `MkAcpiOscGrant`, `MkAcpiLpit`, `MkAcpiFirstPass`, `MkAcpiSlot`, `MkAcpiLoaded`, `MkAcpiThermalLimit`; the dispatch also asks that the caller own the `acpi` service. capsule_acpi alone holds it. `Admin` does not imply it. |
 | 42 | `PolicyPush` | `AdminPolicyPush`; capsule_policy alone holds it. `Admin` does not imply it. |
 | 43 | `PowerControl` | `AdminReboot`, `AdminShutdown`; capsule_power and capsule_acpi hold it. `Admin` does not imply it. |
+| 44 | `ProcessSpawn` | With `CoreExec`, `IPC` and `Memory`, `MkProcSpawn`: a signed program as the caller's own child, inside the caller's set. Also `MkCapsuleLoad` with the caller as the parent, the alternative to `SpawnBroker` the handler accepts. No capsule holds it. Never ambient. `Admin` does not imply it. |
+| 45 | `Workbench` | Reserved for the developer workbench's personality: sealing and admitting what a workbench built, for that workbench alone. No capsule holds it yet and no syscall is gated on it yet. Never ambient. |
+| 46 | `RawNetInject` | Nothing in the kernel: net.raw asks for it before it puts a hand-built IP packet on the lab card. Only a lab build lets a spawn keep it. Never ambient; no nsh role may hold it. `Admin` does not imply it. |
+| 47 | `RawNetCapture` | Nothing in the kernel: net.raw asks for it before it hands back the frames the lab card hears, other hosts' among them. Only a lab build lets a spawn keep it. Never ambient; no nsh role may hold it. `Admin` does not imply it. |
