@@ -132,9 +132,6 @@ src/kernel_core/init/platform/hardware_broker.rs 2
 src/lib.rs 1
     build guard: non-x86 needs preview feature. Elsewhere: compile_error unless nonos-arch-preview
 
-src/log/types/severity.rs 2
-    VGA colour per severity. Elsewhere: nothing: method absent, callers also x86-gated
-
 src/memory/addr/mod.rs 1
     conversions to x86_64-crate address types. Elsewhere: nothing: not needed off x86
 

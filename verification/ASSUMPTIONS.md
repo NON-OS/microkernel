@@ -100,9 +100,9 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:core.result.Result.unwrap_or` | lean-axiom | Aeneas's opaque model of `Result::unwrap_or`, an axiom of the extracted module SysTimerTscConvert. |
 | `lean-axiom:U64.Insts.CoreConvertTryFromU128TryFromIntError.try_from` | lean-axiom | Aeneas's opaque model of `u64::try_from(u128)`, an axiom of the extracted module SysTimerTscConvert. |
 | `lean-axiom:Usize.Insts.CoreConvertTryFromU64TryFromIntError.try_from` | lean-axiom | Aeneas's opaque model of `usize::try_from(u64)`, an axiom of the extracted modules Elf, ElfStackLayoutLayoutInfo. |
-| `lean-axiom:alloc.collections.btree.map.BTreeMap` | lean-axiom | Aeneas's opaque model of the `BTreeMap` type, an axiom of the extracted modules ArchX8664PciStatsTypes, DriversPciStatsPciStats. |
+| `lean-axiom:alloc.collections.btree.map.BTreeMap` | lean-axiom | Aeneas's opaque model of the `BTreeMap` type, an axiom of the extracted module DriversPciStatsPciStats. |
 | `lean-axiom:alloc.collections.btree.map.BTreeMapKVGlobal.Insts.CoreDefaultDefault.default` | lean-axiom | Aeneas's opaque model of `BTreeMap::default`, an axiom of the extracted module DriversPciStatsPciStats. |
-| `lean-axiom:alloc.collections.btree.map.BTreeMapKVGlobal.new` | lean-axiom | Aeneas's opaque model of `BTreeMap::new`, an axiom of the extracted modules ArchX8664PciStatsTypes, DriversPciStatsPciStats. |
+| `lean-axiom:alloc.collections.btree.map.BTreeMapKVGlobal.new` | lean-axiom | Aeneas's opaque model of `BTreeMap::new`, an axiom of the extracted module DriversPciStatsPciStats. |
 | `lean-axiom:alloc.vec.Vec.is_empty` | lean-axiom | Aeneas's opaque model of `Vec::is_empty`, an axiom of the extracted modules ElfLoaderImageDynamic, X8664UefiSignatureTypes, X8664UefiVariableVariable. |
 | `lean-axiom:core.core_arch.x86.cpuid.__cpuid` | lean-axiom | Aeneas's opaque model of `__cpuid`, an axiom of the extracted module SpectreMitigationsCpuid. |
 | `lean-axiom:core.core_arch.x86.cpuid.__cpuid_count` | lean-axiom | Aeneas's opaque model of `__cpuid_count`, an axiom of the extracted module SpectreMitigationsCpuid. |
@@ -120,16 +120,14 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any` | lean-axiom | Aeneas's opaque model of `Iterator::any` over a slice iterator, an axiom of the extracted module AcpiOwnerGate. |
 | `lean-axiom:core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.collect` | lean-axiom | Aeneas's opaque model of `Range::collect`, an axiom of the extracted module SchedulerTaskTypesAffinity. |
 | `lean-axiom:core.option.Option.map` | lean-axiom | Aeneas's opaque model of `Option::map`, an axiom of the extracted module AcpiTablesSlitNeighbors. |
-| `lean-axiom:core.result.Result.is_err` | lean-axiom | Aeneas's opaque model of `Result::is_err`, an axiom of the extracted module X8664VgaOpsLock. |
 | `lean-axiom:core.result.Result.map_err` | lean-axiom | Aeneas's opaque model of `Result::map_err`, an axiom of the extracted module Elf. |
 | `lean-axiom:core.slice.Slice.first` | lean-axiom | Aeneas's opaque model of `<[T]>::first`, an axiom of the extracted module X8664UefiSignatureTypes. |
 | `lean-axiom:core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all` | lean-axiom | Aeneas's template stub in CapTable/FunsExternal_Template.lean, which is never compiled; the compiled module defines it by `Iterator::all`'s documented behaviour in CapTable/FunsExternal.lean. |
 | `lean-axiom:core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any` | lean-axiom | Aeneas's opaque model of `Iterator::any` over a slice iterator, an axiom of the extracted module AcpiOwnerGate. |
-| `lean-axiom:core.sync.atomic.Atomic` | lean-axiom | Aeneas's opaque model of the generic `Atomic` type, an axiom of the extracted modules ArchX8664SerialWriter, CpuMsrStats and 33 more. |
-| `lean-axiom:core.sync.atomic.AtomicBoolAlign1U8.compare_exchange_weak` | lean-axiom | Aeneas's opaque model of `AtomicBool::compare_exchange_weak`, an axiom of the extracted module X8664VgaOpsLock. |
-| `lean-axiom:core.sync.atomic.AtomicBoolAlign1U8.load` | lean-axiom | Aeneas's opaque model of `AtomicBool::load`, an axiom of the extracted modules InterruptApicIdleTimerHaltSafe, ObservabilityPolicy, X8664VgaOpsLock. |
-| `lean-axiom:core.sync.atomic.AtomicBoolAlign1U8.new` | lean-axiom | Aeneas's opaque model of `AtomicBool::new`, an axiom of the extracted modules InterruptApicIdleTimerHaltSafe, ObservabilityPolicy, X8664VgaOpsLock. |
-| `lean-axiom:core.sync.atomic.AtomicBoolAlign1U8.store` | lean-axiom | Aeneas's opaque model of `AtomicBool::store`, an axiom of the extracted modules ObservabilityPolicy, X8664VgaOpsLock. |
+| `lean-axiom:core.sync.atomic.Atomic` | lean-axiom | Aeneas's opaque model of the generic `Atomic` type, an axiom of the extracted modules CpuMsrStats and 33 more. |
+| `lean-axiom:core.sync.atomic.AtomicBoolAlign1U8.load` | lean-axiom | Aeneas's opaque model of `AtomicBool::load`, an axiom of the extracted modules InterruptApicIdleTimerHaltSafe, ObservabilityPolicy. |
+| `lean-axiom:core.sync.atomic.AtomicBoolAlign1U8.new` | lean-axiom | Aeneas's opaque model of `AtomicBool::new`, an axiom of the extracted modules InterruptApicIdleTimerHaltSafe, ObservabilityPolicy. |
+| `lean-axiom:core.sync.atomic.AtomicBoolAlign1U8.store` | lean-axiom | Aeneas's opaque model of `AtomicBool::store`, an axiom of the extracted module ObservabilityPolicy. |
 | `lean-axiom:core.sync.atomic.AtomicU16Align2U16.load` | lean-axiom | Aeneas's opaque model of `AtomicU16::load`, an axiom of the extracted modules Riscv64CpuCapsQuery, Riscv64CpuExtensionsQuery. |
 | `lean-axiom:core.sync.atomic.AtomicU16Align2U16.new` | lean-axiom | Aeneas's opaque model of `AtomicU16::new`, an axiom of the extracted modules Riscv64CpuCapsQuery, Riscv64CpuExtensionsQuery. |
 | `lean-axiom:core.sync.atomic.AtomicU32Align4U32.fetch_add` | lean-axiom | Aeneas's opaque model of `AtomicU32::fetch_add`, an axiom of the extracted module ServicesLifecycleStateRespawn. |
@@ -149,13 +147,13 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:core.sync.atomic.AtomicUsizeAlign8Usize.compare_exchange_weak` | lean-axiom | Aeneas's opaque model of `AtomicUsize::compare_exchange_weak`, an axiom of the extracted module NonosInboxStats. |
 | `lean-axiom:core.sync.atomic.AtomicUsizeAlign8Usize.fetch_add` | lean-axiom | Aeneas's opaque model of `AtomicUsize::fetch_add`, an axiom of the extracted modules MemoryBuddyAllocStatsRecord, MemoryMmioStatsRecord and 2 more. |
 | `lean-axiom:core.sync.atomic.AtomicUsizeAlign8Usize.fetch_sub` | lean-axiom | Aeneas's opaque model of `AtomicUsize::fetch_sub`, an axiom of the extracted module MemoryMmioStatsRecord. |
-| `lean-axiom:core.sync.atomic.AtomicUsizeAlign8Usize.load` | lean-axiom | Aeneas's opaque model of `AtomicUsize::load`, an axiom of the extracted modules ArchX8664SerialWriter, MemoryBuddyAllocStatsQuery and 6 more. |
-| `lean-axiom:core.sync.atomic.AtomicUsizeAlign8Usize.new` | lean-axiom | Aeneas's opaque model of `AtomicUsize::new`, an axiom of the extracted modules ArchX8664SerialWriter, NonosInboxStats. |
+| `lean-axiom:core.sync.atomic.AtomicUsizeAlign8Usize.load` | lean-axiom | Aeneas's opaque model of `AtomicUsize::load`, an axiom of the extracted modules MemoryBuddyAllocStatsQuery and 6 more. |
+| `lean-axiom:core.sync.atomic.AtomicUsizeAlign8Usize.new` | lean-axiom | Aeneas's opaque model of `AtomicUsize::new`, an axiom of the extracted module NonosInboxStats. |
 | `lean-axiom:core.sync.atomic.compiler_fence` | lean-axiom | Aeneas's opaque model of `compiler_fence`, an axiom of the extracted modules ConstantTimeAes, Ct, EdField. |
-| `lean-axiom:core.sync.atomic.private.Align1` | lean-axiom | Aeneas's opaque model of the 1-byte alignment marker under the atomic types, an axiom of the extracted modules InterruptApicIdleTimerHaltSafe, ObservabilityPolicy, X8664VgaOpsLock. |
+| `lean-axiom:core.sync.atomic.private.Align1` | lean-axiom | Aeneas's opaque model of the 1-byte alignment marker under the atomic types, an axiom of the extracted modules InterruptApicIdleTimerHaltSafe, ObservabilityPolicy. |
 | `lean-axiom:core.sync.atomic.private.Align2` | lean-axiom | Aeneas's opaque model of the 2-byte alignment marker under the atomic types, an axiom of the extracted modules Riscv64CpuCapsQuery, Riscv64CpuExtensionsQuery. |
 | `lean-axiom:core.sync.atomic.private.Align4` | lean-axiom | Aeneas's opaque model of the 4-byte alignment marker under the atomic types, an axiom of the extracted modules MulticoreState, ServicesLifecycleStateRespawn. |
-| `lean-axiom:core.sync.atomic.private.Align8` | lean-axiom | Aeneas's opaque model of the 8-byte alignment marker under the atomic types, an axiom of the extracted modules ArchX8664SerialWriter, CpuMsrStats and 27 more. |
+| `lean-axiom:core.sync.atomic.private.Align8` | lean-axiom | Aeneas's opaque model of the 8-byte alignment marker under the atomic types, an axiom of the extracted modules CpuMsrStats and 27 more. |
 | `lean-axiom:memory.addr.phys.PhysAddr.Insts.CoreCmpPartialOrdPhysAddr.ge` | lean-axiom | Aeneas's opaque model of the derived `PartialOrd::ge` of the kernel's own `PhysAddr`, an axiom of the extracted module MemoryFrameAllocTypesRange. |
 | `lean-axiom:syscall.abi.index.COUNT` | lean-axiom | Aeneas's template stub in Allowlist/FunsExternal_Template.lean, which is never compiled; the compiled module declares the registry's slot count as a Lean `opaque` constant, no axiom, in Allowlist/FunsExternal.lean. |
 | `lean-axiom:syscall.abi.index.slot_of` | lean-axiom | Aeneas's template stub in Allowlist/FunsExternal_Template.lean, which is never compiled; the compiled module declares the registry lookup as a Lean `opaque` constant, no axiom, in Allowlist/FunsExternal.lean. |

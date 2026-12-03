@@ -107,9 +107,6 @@ src/kernel_core/init/entry/init_vm_and_protection.rs 1
 src/kernel_core/init/framebuffer/init.rs 1
     GAP: PAT program for WC. Elsewhere: uncached framebuffer (no WC)
 
-src/log/types/severity.rs 1
-    VGA colour type. Elsewhere: nothing: method absent
-
 src/memory/encryption/detect.rs 2
     CPUID for SME/TME detect. Elsewhere: nothing: no counterpart
 

@@ -126,7 +126,7 @@ Sizes are Rust files and lines under each module's directory, on the current tre
 | boot | `src/boot/` | 68 | 3,368 | Takes the loader's handoff and brings the core systems up | [boot.md](boot.md) |
 | entry | `src/entry/` | 4 | 178 | The out-of-memory and early-panic handlers the crate installs | [boot.md](boot.md#entry) |
 | kernel_core | `src/kernel_core/` | 201 | 10,421 | Init order, process spawn, the microkernel main loop | [kernel-core.md](kernel-core.md) |
-| process | `src/process/` | 314 | 19,199 | Processes, the scheduler, exit and teardown, foreign frames | [process.md](process.md) |
+| process | `src/process/` | 319 | 19,800 | Processes, the scheduler, exit and teardown, foreign frames | [process.md](process.md) |
 | sched | `src/sched/` | 2 | 93 | The thin scheduler facade over `process::scheduler` | [process.md](process.md#sched) |
 | smp | `src/smp/` | 65 | 4,176 | Starting and parking the other CPUs | [process.md](process.md#smp) |
 | interrupts | `src/interrupts/` | 112 | 5,298 | The interrupt and exception handlers above the arch vectors | [interrupts.md](interrupts.md) |
@@ -135,10 +135,10 @@ Sizes are Rust files and lines under each module's directory, on the current tre
 | ipc | `src/ipc/` | 20 | 1,487 | The kernel inboxes capsules send messages through | [ipc.md](ipc.md) |
 | usercopy | `src/usercopy/` | 19 | 896 | The checked copy across the user/kernel boundary | [syscall.md](syscall.md#usercopy) |
 | memory | `src/memory/` | 506 | 23,044 | Frames, paging, address spaces, the heap | [memory.md](memory.md) |
-| arch | `src/arch/` | 1,584 | 78,384 | Everything specific to a CPU: x86_64 is the release target | [arch.md](arch.md) |
+| arch | `src/arch/` | 2,159 | 109,282 | Everything specific to a CPU: x86_64 is the release target | [arch.md](arch.md) |
 | hardware | `src/hardware/` | 466 | 21,323 | The broker through which driver capsules claim devices | [hardware.md](hardware.md) |
 | bus | `src/bus/` | 19 | 1,153 | The bus abstraction the broker enumerates over | [hardware.md](hardware.md#bus) |
-| drivers | `src/drivers/` | 118 | 8,858 | The few drivers the kernel keeps for its own boot | [hardware.md](hardware.md#drivers) |
+| drivers | `src/drivers/` | 110 | 7,185 | The few drivers the kernel keeps for its own boot | [hardware.md](hardware.md#drivers) |
 | security | `src/security/` | 419 | 23,536 | Capsule manifests, the TPM, attestation posture | [security.md](security.md) |
 | crypto | `src/crypto/` | 318 | 23,569 | The signature, hash and STARK primitives | [crypto.md](crypto.md) |
 | fs | `src/fs/` | 178 | 9,007 | The encrypted data volume | [fs.md](fs.md) |

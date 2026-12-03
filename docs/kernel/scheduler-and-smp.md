@@ -122,7 +122,6 @@ To stop the machine for a panic, `send_panic_ipi` sends every other CPU an NMI, 
 
 ## Limits
 
-- The kernel has a table of Linux-style scheduling attributes, `SCHED_REGISTRY`, but nothing in the kernel calls its setters, and selection reads only the process's band (`src/process/scheduler/policy.rs:25`).
 - There is no CPU affinity for processes. Any CPU may run any ready process that no other CPU holds.
 - There is no aging. A busy process gives way at each switch, since the pick skips it, but a band that keeps more processes ready than there are CPUs starves the bands below it.
 - The tick preempts only user code. A process looping inside the kernel without yielding keeps its CPU.

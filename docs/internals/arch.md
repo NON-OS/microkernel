@@ -40,10 +40,9 @@ src/arch/x86_64/
   paging/         CR3 read/write, boot identity map, tagged-TLB/PCID invalidation
   iommu/          DMA remapping: backend/ (VT-d vs AMD-Vi), unit/, mapping/, remap/, tables/
   acpi/           firmware tables: parser/ (madt, dmar), tables/ (madt, fadt, hpet), aml/, devices/
-  pci/            config space, bus scan, BAR/MSI-X, the DMA engine
   cpu/            CPUID, features, MSRs, topology, frequency, cache, TSC, xstate
-  boot/ + nonos_boot.rs   the boot stage machine; multiboot/ and uefi/ entry environments
-  pat/, smm/, asm/, serial/, vga/, console/, time/, watchdog/, port/
+  boot/           the boot stage machine; multiboot/ and uefi/ entry environments
+  pat/, smm/, asm/, console.rs, time/, watchdog/, port/
 ```
 
 Note there is no x86_64 `smp/` directory: AP startup lives in `interrupt/apic/ipi_ap.rs` + `init_ap.rs` and `syscall/manager/init.rs::init_ap`, driven from the top-level [smp](process.md#smp) module.
@@ -55,7 +54,6 @@ Note there is no x86_64 `smp/` directory: AP startup lives in `interrupt/apic/ip
 | `syscall_handler` | `src/arch/x86_64/syscall/manager/entry.rs:24` | The `#[no_mangle]` syscall C entry; redirects unknown numbers to `process::foreign`. |
 | `init` / `init_ap` (syscall MSRs) | `src/arch/x86_64/syscall/manager/init.rs:31` / `:44` | Program LSTAR/STAR/SFMASK and enable `EFER.SCE`, on the BSP and APs. |
 | `IA32_LSTAR` et al. | `src/arch/x86_64/syscall/msr.rs:19` | The syscall MSR constants; `read_msr`/`write_msr` at `:37`/`:53`. |
-| `init` / `init_with_acpi` | `src/arch/x86_64/api.rs:19` / `:31` | Top-level arch init. |
 | `init` (GDT) | `src/arch/x86_64/gdt/ops_init.rs:23` | Load the GDT and TSS. |
 | `init` / `load_idt` | `src/arch/x86_64/idt/ops/init.rs:30` / `:51` | Build the IDT and issue `lidt`. |
 | `init_apic` | `src/arch/x86_64/interrupt/apic/init.rs:64` | Bring up the local APIC. |
@@ -72,8 +70,8 @@ Note there is no x86_64 `smp/` directory: AP startup lives in `interrupt/apic/ip
 - **memory/paging:** the IOMMU backend uses `crate::memory::iommu::IommuVendor` (`iommu/backend/select.rs:23`); `paging/` operates CR3 and is driven by [memory](memory.md); `arch::active_page_table_root` and `arch::remap_pci_windows` bridge the two.
 - **syscall:** `syscall_handler` calls `crate::syscall`, and redirects unknown numbers to `crate::process::foreign::redirect`: arch is the trampoline into the generic [syscall](syscall.md) and [process](process.md) layers.
 - **interrupts:** `interrupt/apic` and `idt` are consumed through the neutral `interrupt_controller` surface by [interrupts](interrupts.md) and the scheduler's IPI path.
-- **hardware/iommu:** `pci/` and `acpi/` feed the `iommu/` backend; ACPI MADT feeds the APIC/IOAPIC and the [smp](process.md#smp) topology.
-- **boot:** `nonos_boot` (re-exported as `arch::boot`), `multiboot/` and `uefi/` are the entry environments that call `api::init`.
+- **hardware/iommu:** `src/drivers/pci` and `acpi/` feed the `iommu/` backend; ACPI MADT feeds the APIC/IOAPIC and the [smp](process.md#smp) topology.
+- **boot:** `boot/` is the stage machine, and `multiboot/` and `uefi/` are the entry environments it reads.
 
 ## See also
 

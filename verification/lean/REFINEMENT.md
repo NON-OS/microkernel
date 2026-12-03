@@ -37,10 +37,8 @@ contract the code owes. Moving an entry to level 2 or 1 is tracked work.
 | `Bitmap` | `src/memory/phys/bitmap` | `userland/mechanism_proofs` (differential tests and Kani over the bit-index arithmetic in `index.rs`) |
 | `Timer` | `src/process/scheduler/smp` | `userland/mechanism_proofs` (differential tests and Kani over the elapsed-tick test in `interval.rs`) |
 | `Ring` | `src/kernel_core/surface_registry` | `userland/mechanism_proofs` (differential tests and Kani over the index wrap in `ring_math.rs`) |
-| `Mmio` | `src/drivers/security` | `userland/mechanism_proofs` (differential tests and Kani over the window check in `mmio_range.rs`) |
 | `Refcount` | `src/memory/page_info` | `userland/mechanism_proofs` (differential tests and Kani over the decrement in `refcount.rs`) |
 | `Bounds` | `src/elf/loader/core/writable.rs` | `userland/mechanism_proofs` (differential tests and Kani over `range` and `covers`, the check `apply_relative_relocations` makes before every write) |
-| `Priority` | `src/process/scheduler` | `userland/mechanism_proofs` (differential tests and Kani over `SchedAttr::effective_priority`) |
 | `Rflags` | `src/arch/x86_64/context/rflags.rs` | `userland/mechanism_proofs` (differential tests and Kani over `sanitize` and `sanitize_user` for every 64-bit input; the Lean side pins the mask constant to the bit positions it stands for) |
 | `SpawnCaps` | `src/security/capsule_manifest/verify/caps_bits.rs` | `userland/mechanism_proofs` (differential tests and Kani over the ceiling, grant and install arithmetic that `check_ceiling` and `check_grant` delegate to) |
 | `Isolation`, `Paging` | `src/memory/paging` | `userland/kernel_proofs` (page permission W xor X, over all bit patterns) |
@@ -88,6 +86,8 @@ kernel subsystem it abstracts. The mechanical tie to that code is the backlog.
 | `Endpoint`, `Fd`, `Vfs` | IPC endpoints, descriptor tables, and the VFS |
 | `TokenBucket` | rate limiting in the network path |
 | `Quota`, `Nonce` | none: the resource token they were bound to had no caller and was deleted |
+| `Mmio` | the broker's window check in `src/hardware/broker/mmio/window.rs`. It was bound to `validate_mmio_region` in `src/drivers/security`, which nothing called and which was deleted |
+| `Priority` | run-queue selection in `src/process/scheduler/selection`. It was bound to `SchedAttr::effective_priority` in a policy registry nothing consulted, which was deleted |
 | `Interval`, `Vma` | `Vma::overlaps` and `Vma::contains` in `src/process/address_space/types.rs`. They were bound to `src/memory/region/overlap.rs`, which no live code called and which was deleted; `types.rs` pulls in paging and the frame allocator, so the range test has to move to a file of its own before it can be `#[path]`-included |
 | `Cow` | copy-on-write pages |
 

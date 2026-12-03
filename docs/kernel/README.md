@@ -71,12 +71,12 @@ Read them in order for the whole story, from the bootloader's jump to a fatal st
 
 | Folder | Files | Lines | What it holds |
 |---|---:|---:|---|
-| `src/arch` | 1567 | 77576 | Architecture code: x86_64, the aarch64 preview and a riscv64 backend that boots under QEMU as far as its unported VM layer. Syscall entry, ACPI, VT-d and AMD-Vi units, interrupt controllers, paging. |
+| `src/arch` | 2159 | 109282 | Architecture code: x86_64, the aarch64 preview and a riscv64 backend that boots under QEMU as far as its unported VM layer. Syscall entry, ACPI, VT-d and AMD-Vi units, interrupt controllers, paging. |
 | `src/boot` | 68 | 3368 | The handoff from the bootloader, early init order, boot stop and panic screens. |
 | `src/bus` | 19 | 1153 | The first PCI scan, BAR assignment for unassigned endpoints, AER reports. |
 | `src/capabilities` | 26 | 1296 | The capability list, the bit helpers and the capability token. |
 | `src/crypto` | 318 | 23569 | Hashes, ciphers, signatures, post-quantum code and the random source. |
-| `src/drivers` | 118 | 8833 | The full PCI scan and config access, VMD, driver safety helpers, the virtio-rng probe. |
+| `src/drivers` | 110 | 7185 | The full PCI scan and config access, VMD, the virtio-rng probe. |
 | `src/elf` | 82 | 2809 | ELF parsing and loading, relative relocations, ASLR. |
 | `src/entry` | 4 | 178 | The out of memory handler, the VGA fallback and the security status line. |
 | `src/fs` | 178 | 9007 | The encrypted data volume, and the spawn entries of the vfs and ramfs capsules. |
@@ -87,7 +87,7 @@ Read them in order for the whole story, from the bootloader's jump to a fatal st
 | `src/log` | 19 | 985 | The kernel log and its backends. |
 | `src/memory` | 506 | 23044 | Physical and virtual memory, paging, the heap, [IOMMU domains](../overview/glossary-hardware-broker.md#iommu-domain), the boot nonce, the KASLR slide code that nothing calls, memory encryption. |
 | `src/nonos_time` | 7 | 420 | Not compiled. |
-| `src/process` | 314 | 19199 | The process table, address spaces, the scheduler, exit, signals, Linux guests. |
+| `src/process` | 319 | 19800 | The process table, address spaces, the scheduler, exit, signals, Linux guests. |
 | `src/sched` | 2 | 93 | A re-export layer over `src/process/scheduler`. |
 | `src/security` | 419 | 23531 | Capsule attestation, manifest checks, the trust anchor, the boot session, the TPM transport. |
 | `src/services` | 28 | 1438 | The service endpoint registry, [peer lists](../overview/glossary-peer-list.md#peer-list) and capsule liveness. |

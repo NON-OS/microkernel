@@ -13,11 +13,11 @@ The theorems below show a driver with no grant can touch no register, a
 permitted access lies inside a granted window, and an access outside every
 window is denied, so a driver never pokes a device it was not handed.
 
-The kernel admits a window through `validate_mmio_region`, whose validity
-arithmetic lives in `src/drivers/security/mmio_range.rs`. The `mechanism_proofs`
-crate includes that file and proves with Kani that an admitted window is
-non-empty and does not wrap the address space, so the well-formedness this model
-assumes of a window is proven of the code that admits it.
+No kernel code is bound to this model yet. It was bound to
+`validate_mmio_region` in `src/drivers/security`, which nothing called and which
+was deleted. The windows a driver capsule is actually granted are checked by the
+hardware broker in `src/hardware/broker/mmio/window.rs`; binding that is listed
+in REFINEMENT.md.
 -/
 
 namespace Nonos.Mmio

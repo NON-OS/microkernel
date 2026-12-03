@@ -96,14 +96,14 @@ cannot say that a given part sets a given bit.
 
 None of these is used by a theorem beyond the generated forwarding theorems,
 which hold by `rfl` whatever the opaque function computes.
-- **`core.option.Option.map`**, 1 use, **`core.result.Result.is_err`**, 1 use,
-  and **`core.slice.Slice.first`**, 2 uses. Library combinators Aeneas has no
+- **`core.option.Option.map`**, 1 use, and **`core.slice.Slice.first`**, 2
+  uses. Library combinators Aeneas has no
   model for in these crates.
 - **`core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.collect`**, 1
   use. Collecting a range into a container.
-- **`alloc.vec.Vec.is_empty`**, 5 uses.
-- **`alloc.collections.btree.map.BTreeMap`**, 4 uses, with
-  **`alloc.collections.btree.map.BTreeMapKVGlobal.new`**, 2 uses, and
+- **`alloc.vec.Vec.is_empty`**, 3 uses.
+- **`alloc.collections.btree.map.BTreeMap`**, 3 uses, with
+  **`alloc.collections.btree.map.BTreeMapKVGlobal.new`**, 1 use, and
   **`alloc.collections.btree.map.BTreeMapKVGlobal.Insts.CoreDefaultDefault.default`**,
   1 use. The map type and its constructors, opaque for the same reason as
   `String::new`: the allocator is not in the extracted set.

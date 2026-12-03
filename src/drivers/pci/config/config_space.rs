@@ -110,10 +110,6 @@ impl ConfigSpace {
         self.read8(CFG_PROG_IF)
     }
 
-    pub fn revision_id(&self) -> Result<u8> {
-        self.read8(CFG_REVISION_ID)
-    }
-
     pub fn header_type(&self) -> Result<u8> {
         self.read8(CFG_HEADER_TYPE)
     }

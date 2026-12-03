@@ -60,7 +60,6 @@ src/process/
 | `sleep_until` | `src/process/scheduler/dispatch/sleep.rs:19` | Sleep a pid until a wake time. |
 | `tick` / `yield_now` | `src/process/scheduler/preemption/mod.rs:33` / `:35` | The preemption tick and voluntary yield. |
 | `struct RunQueue` | `src/process/scheduler/runqueue/types.rs:20` | The run queue itself. |
-| `set_policy` / `set_affinity` | `src/process/scheduler/policy.rs:47` / `:122` | Back `sched_setscheduler` and affinity. |
 
 ## sched
 

@@ -260,21 +260,6 @@
       ]
     },
     {
-      "name": "vga_constants",
-      "crate": "nonos_x_vga_constants",
-      "dir": "verification/extraction/sweep/vga_constants",
-      "lean": "VgaConstants",
-      "generated": "VgaConstants.lean",
-      "starts": [
-        "nonos_x_vga_constants::colorcode_foreground",
-        "nonos_x_vga_constants::colorcode_background",
-        "nonos_x_vga_constants::colorcode_is_blinking",
-        "nonos_x_vga_constants::colorcode_value",
-        "nonos_x_vga_constants::screenchar_as_u16",
-        "nonos_x_vga_constants::colorcode_new"
-      ]
-    },
-    {
       "name": "idt_entry_frame",
       "crate": "nonos_x_idt_entry_frame",
       "dir": "verification/extraction/sweep/idt_entry_frame",
@@ -924,16 +909,6 @@
       ]
     },
     {
-      "name": "pci_types_msix",
-      "crate": "nonos_x_pci_types_msix",
-      "dir": "verification/extraction/sweep/pci_types_msix",
-      "lean": "PciTypesMsix",
-      "generated": "PciTypesMsix.lean",
-      "starts": [
-        "nonos_x_pci_types_msix::msixtableentry_new"
-      ]
-    },
-    {
       "name": "cap_agaw",
       "crate": "nonos_x_cap_agaw",
       "dir": "verification/extraction/sweep/cap_agaw",
@@ -1420,16 +1395,6 @@
       "generated": "ApplyRange.lean",
       "starts": [
         "nonos_x_apply_range::in_range"
-      ]
-    },
-    {
-      "name": "security_mmio_range",
-      "crate": "nonos_x_security_mmio_range",
-      "dir": "verification/extraction/sweep/security_mmio_range",
-      "lean": "SecurityMmioRange",
-      "generated": "SecurityMmioRange.lean",
-      "starts": [
-        "nonos_x_security_mmio_range::range_ok"
       ]
     },
     {
@@ -2325,28 +2290,6 @@
       ]
     },
     {
-      "name": "drivers_security_lba",
-      "crate": "nonos_x_drivers_security_lba",
-      "dir": "verification/extraction/tree/drivers_security_lba",
-      "lean": "DriversSecurityLba",
-      "generated": "DriversSecurityLba.lean",
-      "starts": [
-        "nonos_x_drivers_security_lba::is_lba_in_partition"
-      ]
-    },
-    {
-      "name": "drivers_security_pci",
-      "crate": "nonos_x_drivers_security_pci",
-      "dir": "verification/extraction/tree/drivers_security_pci",
-      "lean": "DriversSecurityPci",
-      "generated": "DriversSecurityPci.lean",
-      "starts": [
-        "nonos_x_drivers_security_pci::is_config_write_allowed",
-        "nonos_x_drivers_security_pci::is_sensitive_config_read",
-        "nonos_x_drivers_security_pci::build_config_address"
-      ]
-    },
-    {
       "name": "asymmetric_ed25519_point_scalarmult",
       "crate": "nonos_x_asymmetric_ed25519_point_scalarmult",
       "dir": "verification/extraction/tree/asymmetric_ed25519_point_scalarmult",
@@ -2763,46 +2706,6 @@
       ]
     },
     {
-      "name": "arch_x86_64_pci_stats_types",
-      "crate": "nonos_x_arch_x86_64_pci_stats_types",
-      "dir": "verification/extraction/tree/arch_x86_64_pci_stats_types",
-      "lean": "ArchX8664PciStatsTypes",
-      "generated": "ArchX8664PciStatsTypes.lean",
-      "starts": [
-        "nonos_x_arch_x86_64_pci_stats_types::pcistats_new"
-      ]
-    },
-    {
-      "name": "arch_x86_64_serial_types",
-      "crate": "nonos_x_arch_x86_64_serial_types",
-      "dir": "verification/extraction/tree/arch_x86_64_serial_types",
-      "lean": "ArchX8664SerialTypes",
-      "generated": "ArchX8664SerialTypes.lean",
-      "starts": [
-        "nonos_x_arch_x86_64_serial_types::baudrate_divisor",
-        "nonos_x_arch_x86_64_serial_types::baudrate_from_divisor",
-        "nonos_x_arch_x86_64_serial_types::baudrate_as_u32",
-        "nonos_x_arch_x86_64_serial_types::databits_as_u8",
-        "nonos_x_arch_x86_64_serial_types::databits_bits",
-        "nonos_x_arch_x86_64_serial_types::parity_as_u8",
-        "nonos_x_arch_x86_64_serial_types::stopbits_as_u8",
-        "nonos_x_arch_x86_64_serial_types::serialconfig_with_fifo",
-        "nonos_x_arch_x86_64_serial_types::serialconfig_with_interrupts"
-      ]
-    },
-    {
-      "name": "arch_x86_64_serial_writer",
-      "crate": "nonos_x_arch_x86_64_serial_writer",
-      "dir": "verification/extraction/tree/arch_x86_64_serial_writer",
-      "lean": "ArchX8664SerialWriter",
-      "generated": "ArchX8664SerialWriter.lean",
-      "starts": [
-        "nonos_x_arch_x86_64_serial_writer::serialwriter_new",
-        "nonos_x_arch_x86_64_serial_writer::serialwriter_for_port",
-        "nonos_x_arch_x86_64_serial_writer::serialwriter_port_index"
-      ]
-    },
-    {
       "name": "x86_64_time_pit_channel",
       "crate": "nonos_x_x86_64_time_pit_channel",
       "dir": "verification/extraction/tree/x86_64_time_pit_channel",
@@ -2938,17 +2841,6 @@
         "nonos_x_x86_64_uefi_variable_variable::uefivariable_is_non_volatile",
         "nonos_x_x86_64_uefi_variable_variable::uefivariable_is_runtime_accessible",
         "nonos_x_x86_64_uefi_variable_variable::uefivariable_as_bool"
-      ]
-    },
-    {
-      "name": "x86_64_vga_ops_lock",
-      "crate": "nonos_x_x86_64_vga_ops_lock",
-      "dir": "verification/extraction/tree/x86_64_vga_ops_lock",
-      "lean": "X8664VgaOpsLock",
-      "generated": "X8664VgaOpsLock.lean",
-      "starts": [
-        "nonos_x_x86_64_vga_ops_lock::acquire_lock",
-        "nonos_x_x86_64_vga_ops_lock::release_lock"
       ]
     },
     {

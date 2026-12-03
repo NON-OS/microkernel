@@ -15,21 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // Microkernel hardware bring-up surface. The boot path needs PCI
-// enumeration (from `init_core_systems`) and the security helpers used by
-// the trusted memory/IPC paths. The kernel drives no RNG device.
+// enumeration (from `init_core_systems`). The kernel drives no RNG device.
 //
 // `device_info` enumerates devices through the legacy `critical`
 // taxonomy and only ships diagnostics for the gated audio/gpu/xhci/ahci
 // stack; no microkernel caller reads it.
 pub mod pci;
-pub mod security;
 
 pub use pci::{get_pci_manager, init_pci, PciBar, PciCapability, PciDevice, PciManager, PciStats};
-pub use security::{
-    is_config_write_allowed, safe_mmio_read32, safe_mmio_write32, validate_dma_buffer,
-    validate_lba_range, validate_mmio_region, validate_pci_access, validate_prp_list, DriverError,
-    DriverOpType, RateLimiter,
-};
 
 // Legacy diagnostics. `critical` and `stats` enumerate the
 // audio/gpu/xhci/ahci device set; they cannot exist without the
