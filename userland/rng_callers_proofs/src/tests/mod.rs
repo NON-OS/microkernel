@@ -19,15 +19,10 @@
 
 mod aslr;
 mod core_api;
-mod cryptofs;
-mod cryptofs_files;
-mod cryptofs_rotate;
 mod kat;
 mod keys;
 mod keys_rotate;
 mod quantum;
-mod ramfs;
-mod ramfs_files;
 mod sanitize;
 mod seal;
 mod session_account;

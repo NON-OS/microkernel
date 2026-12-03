@@ -15,9 +15,6 @@ src/bus/pci/mod.rs 2
     GAP: PCIe AER error report at boot. Elsewhere: no AER report; reads use x86 MCFG, could use
     generic ECAM
 
-src/context/current.rs 2
-    CPU index read from GS per-CPU block. Elsewhere: fallback uses arch::cpu::dense_cpu_index()
-
 src/crypto/hardware_accel.rs 1
     AES-NI/SHA-NI CPUID detection. Elsewhere: nothing: flags stay false; nothing reads them yet
 
@@ -54,9 +51,6 @@ src/elf/types/constants/machine.rs 1
 
 src/entry/fallback.rs 1
     VGA text "no framebuffer" message. Elsewhere: nothing: just halts (no text-mode screen)
-
-src/fs/procfs/cpuinfo/mod.rs 3
-    GAP: /proc/cpuinfo from CPUID. Elsewhere: riscv64 gets empty string; aarch64 has own branch
 
 src/hardware/broker/api.rs 3
     GAP: ACPI GPIO/I2C register, port-I/O grants. Elsewhere: no GPIO broker; I2C via fdt_i2c, PIO

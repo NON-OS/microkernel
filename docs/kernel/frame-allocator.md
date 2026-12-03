@@ -60,7 +60,7 @@ Kernel code outside the memory subsystem goes through `frame_alloc`. Its `alloc`
 Three pieces exist in the tree and are not used to boot in this release:
 
 - `boot_memory` describes itself as an early boot-time allocator, but nothing outside the module calls its `init` (`src/memory/boot_memory/manager/api.rs:27`).
-- `page_info` keeps per-page records with reference counts, but nothing calls `add_page` (`src/memory/page_info/manager/api.rs:30`). Only its `PageFlags` type is used elsewhere (`src/fs/mapping.rs:17`).
+- `page_info` keeps per-page records with reference counts, but nothing calls `add_page` (`src/memory/page_info/manager/api.rs:30`). Its `PageFlags` type was used only by the in-kernel filesystem's page mapping, which is deleted, so nothing outside the module uses it now.
 - `init_all_memory_subsystems` would start every memory module from a fixed 1 MiB to 1 GiB span, but the boot path does not call it (`src/memory/unified/system.rs:24-35`).
 
 ## Limits

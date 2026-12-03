@@ -1,7 +1,7 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 #
-# Extraction root mirroring src/fs/procfs/loadavg_math.rs. The kernel source is included with
+# Extraction root mirroring src/process/scheduler/loadavg/math.rs. The kernel source is included with
 # #[path], never copied, so Charon reads the MIR rustc compiles.
 [package]
 name = "nonos_x_procfs_loadavg_math"

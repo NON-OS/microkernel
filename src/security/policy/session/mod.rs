@@ -24,8 +24,8 @@ pub mod types;
 
 pub use account::UserAccount;
 pub use api::{
-    chdir, current_cwd, current_uid, current_username, environ, get_stats, getenv, init,
-    session_manager, setenv, SessionStats,
+    chdir, current_cwd, current_uid, current_username, get_stats, getenv, init, session_manager,
+    setenv, SessionStats,
 };
 pub use manager::SessionManager;
 pub use session::UserSession;

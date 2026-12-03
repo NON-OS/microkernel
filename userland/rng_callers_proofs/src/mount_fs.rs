@@ -14,15 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// The kernel's src/fs, included into the crate root: the sealed sector,
-// ramfs, cryptofs whole, and the data volume's keying. The RAM disk and
+// The kernel's src/fs, included into the crate root: the sealed sector and
+// the data volume's keying. The RAM disk and
 // the block filesystem stand in. The volume's proofs sit inside its module,
 // where its `pub(super)` calls are in reach.
 #[allow(clippy::all)]
 #[path = "../../../src/fs"]
 pub mod fs {
     pub use crate::stand_in::blockfs;
-    pub mod cryptofs;
 
     pub mod cryptoblock {
         mod constants;
@@ -39,20 +38,6 @@ pub mod fs {
         pub use open::{open, open_into};
         pub use seal::seal;
         pub use window::{set_window, window_sectors};
-    }
-
-    pub mod ramfs {
-        pub mod error;
-        pub mod types;
-        pub mod filesystem {
-            pub mod core;
-            pub mod crypto;
-            pub mod key;
-            pub mod ops;
-            pub mod ops_write;
-            pub mod path;
-            pub use self::core::NonosFilesystem;
-        }
     }
 
     #[path = "../../userland/rng_callers_proofs/src/mount_volume.rs"]

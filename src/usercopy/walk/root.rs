@@ -20,15 +20,13 @@
 //! populated. There is no inline asm at this layer.
 
 use crate::arch::active_page_table_root;
-use crate::context::{get_current_context, ExecutionContext};
 use crate::memory::paging::constants::PTE_ADDR_MASK;
 use crate::usercopy::error::UsercopyError;
 
+/// The walk runs on the table the CPU is using: a user copy is made from the
+/// process whose address space is active.
 pub(super) fn page_table_root() -> Result<u64, UsercopyError> {
-    match get_current_context() {
-        ExecutionContext::Process(ctx) => Ok(ctx.page_table_root),
-        ExecutionContext::Kernel(_) | ExecutionContext::None => Ok(active_cr3_root()),
-    }
+    Ok(active_cr3_root())
 }
 
 fn active_cr3_root() -> u64 {

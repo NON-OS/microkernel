@@ -84,7 +84,6 @@ pub mod arch;
 pub mod boot;
 pub mod bus;
 pub mod capabilities;
-pub mod context;
 pub mod crypto;
 pub mod drivers;
 pub mod elf;
@@ -106,5 +105,3 @@ pub mod syscall;
 pub mod time;
 pub mod usercopy;
 pub mod userspace;
-
-pub use fs as filesystem;

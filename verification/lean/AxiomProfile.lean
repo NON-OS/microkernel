@@ -320,12 +320,6 @@ import Nonos
 #print axioms Nonos.SyscallRoute.route_earlier_shadows
 #print axioms Nonos.SyscallRoute.route_append_stable
 
--- File-descriptor allocation: a returned descriptor is the lowest free one at
--- or above the floor, and the allocator declines only when the window is full.
-#print axioms Nonos.FdAlloc.alloc_free
-#print axioms Nonos.FdAlloc.alloc_lowest
-#print axioms Nonos.FdAlloc.alloc_none_full
-
 -- Multisig k-of-n: an accepted config is a well-formed threshold, a valid add
 -- keeps signers distinct and authorized, and a met threshold is backed by them.
 #print axioms Nonos.MultiSig.valid_config

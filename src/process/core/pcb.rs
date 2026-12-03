@@ -264,11 +264,6 @@ impl ProcessControlBlock {
     pub fn get_name(&self) -> String {
         self.name.lock().clone()
     }
-    pub fn set_name(&self, new_name: &str) {
-        let mut name = self.name.lock();
-        name.clear();
-        name.push_str(if new_name.len() > 256 { &new_name[..256] } else { new_name });
-    }
     #[inline]
     pub fn terminate(&self, code: i32) {
         self.exit_code.store(code, Ordering::Relaxed);

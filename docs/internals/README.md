@@ -126,14 +126,13 @@ Sizes are Rust files and lines under each module's directory, on the current tre
 | boot | `src/boot/` | 61 | 3,235 | Takes the loader's handoff and brings the core systems up | [boot.md](boot.md) |
 | entry | `src/entry/` | 4 | 178 | The out-of-memory and early-panic handlers the crate installs | [boot.md](boot.md#entry) |
 | kernel_core | `src/kernel_core/` | 124 | 5,866 | Init order, process spawn, the microkernel main loop | [kernel-core.md](kernel-core.md) |
-| process | `src/process/` | 261 | 16,613 | Processes, the scheduler, exit and teardown, foreign frames | [process.md](process.md) |
+| process | `src/process/` | 314 | 19,199 | Processes, the scheduler, exit and teardown, foreign frames | [process.md](process.md) |
 | sched | `src/sched/` | 2 | 93 | The thin scheduler facade over `process::scheduler` | [process.md](process.md#sched) |
 | smp | `src/smp/` | 65 | 4,176 | Starting and parking the other CPUs | [process.md](process.md#smp) |
-| context | `src/context/` | 5 | 304 | Saved register state and the context switch | [process.md](process.md#context) |
 | interrupts | `src/interrupts/` | 112 | 5,298 | The interrupt and exception handlers above the arch vectors | [interrupts.md](interrupts.md) |
 | syscall | `src/syscall/` | 284 | 14,427 | The syscall boundary: numbers, dispatch, per-call contracts | [syscall.md](syscall.md) |
 | capabilities | `src/capabilities/` | 72 | 3,754 | The capability bits and the word a capsule carries | [capabilities.md](capabilities.md) |
-| ipc | `src/ipc/` | 26 | 2,132 | The kernel inboxes capsules send messages through | [ipc.md](ipc.md) |
+| ipc | `src/ipc/` | 20 | 1,487 | The kernel inboxes capsules send messages through | [ipc.md](ipc.md) |
 | usercopy | `src/usercopy/` | 19 | 896 | The checked copy across the user/kernel boundary | [syscall.md](syscall.md#usercopy) |
 | memory | `src/memory/` | 628 | 28,417 | Frames, paging, address spaces, the heap, DMA | [memory.md](memory.md) |
 | arch | `src/arch/` | 1,584 | 78,384 | Everything specific to a CPU: x86_64 is the release target | [arch.md](arch.md) |
@@ -142,7 +141,7 @@ Sizes are Rust files and lines under each module's directory, on the current tre
 | drivers | `src/drivers/` | 118 | 8,858 | The few drivers the kernel keeps for its own boot | [hardware.md](hardware.md#drivers) |
 | security | `src/security/` | 419 | 23,536 | Capsule manifests, the TPM, attestation posture | [security.md](security.md) |
 | crypto | `src/crypto/` | 318 | 23,569 | The signature, hash and STARK primitives | [crypto.md](crypto.md) |
-| fs | `src/fs/` | 309 | 20,237 | The encrypted data volume | [fs.md](fs.md) |
+| fs | `src/fs/` | 178 | 9,007 | The encrypted data volume | [fs.md](fs.md) |
 | elf | `src/elf/` | 289 | 11,424 | The ELF loader that lays a capsule out in memory | [elf.md](elf.md) |
 | services | `src/services/` | 28 | 1,438 | The service registry and restart policy | [services.md](services.md) |
 | userspace | `src/userspace/` | 364 | 16,457 | Init: the order capsules start in and the supervisor | [userspace.md](userspace.md) |

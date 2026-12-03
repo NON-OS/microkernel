@@ -18,7 +18,7 @@ extern crate alloc;
 
 use super::manager::SessionManager;
 use super::types::UID_ANONYMOUS;
-use alloc::{string::String, vec::Vec};
+use alloc::string::String;
 
 static SESSION_MANAGER: SessionManager = SessionManager::new();
 
@@ -58,10 +58,6 @@ pub fn setenv(key: &str, value: &str) {
 pub fn chdir(path: &str) -> Result<(), &'static str> {
     let session = SESSION_MANAGER.current().ok_or("No active session")?;
     SESSION_MANAGER.chdir(session.id, path)
-}
-
-pub fn environ() -> Vec<(String, String)> {
-    SESSION_MANAGER.current().map(|s| s.env.into_iter().collect()).unwrap_or_default()
 }
 
 #[derive(Debug, Clone)]

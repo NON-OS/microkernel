@@ -1,6 +1,6 @@
 # ipc
 
-`src/ipc/` is the kernel's message passing: byte-budgeted per-name inbox queues, MAC-authenticated messages, the router helpers the IPC syscalls call, and FIFO pipes for fd tables. Capsules never share memory to talk; they send messages that wait in kernel inboxes, under a fixed byte budget that bounds how much memory all the waiting messages can hold.
+`src/ipc/` is the kernel's message passing: byte-budgeted per-name inbox queues, MAC-authenticated messages, and the router helpers the IPC syscalls call. Capsules never share memory to talk; they send messages that wait in kernel inboxes, under a fixed byte budget that bounds how much memory all the waiting messages can hold.
 
 The budget is the load-bearing invariant: all inboxes together hold at most 96 MiB and never more than half the kernel heap, a thread group at most 8 MiB across the inboxes its own threads own, one inbox at most 16 MiB, and one sender, a whole thread group, at most half of any one inbox's bytes and half of its messages.
 
@@ -33,7 +33,6 @@ src/ipc/
     take.rs, waiter.rs, drop_pid.rs, stats.rs
   nonos_channel/     MAC-authenticated messages
     message.rs (IpcMessage), hash.rs
-  pipe/              FIFO pipes for fd tables
 ```
 
 ## Key items
@@ -51,7 +50,6 @@ src/ipc/
 | `struct IpcMessage` | `src/ipc/nonos_channel/message.rs:25` | The wire envelope (`validate_integrity` at `:71`). |
 | `kernel_check_ipc_permission` | `src/ipc/kernel_ipc.rs:45` | Peer-list permission check before a send. |
 | `kernel_route_ipc` | `src/ipc/kernel_ipc.rs:53` | Route a message to an inbox. |
-| `create_pipe` | `src/ipc/pipe/api.rs:21` | Create a `(read_fd, write_fd)` FIFO pipe. |
 
 ## Wiring
 

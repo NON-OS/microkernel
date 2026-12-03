@@ -51,7 +51,6 @@ import Nonos.Endpoint
 import Nonos.Epoch
 import Nonos.Fairness
 import Nonos.Fd
-import Nonos.FdAlloc
 import Nonos.ForeignBoundary
 import Nonos.FpuState
 import Nonos.FrameNoAlias

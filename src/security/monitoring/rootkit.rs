@@ -24,7 +24,6 @@ use spin::Mutex;
 pub struct RootkitScanResult {
     pub timestamp: u64,
     pub suspicious_modules: Vec<String>,
-    pub suspicious_files: Vec<String>,
     pub suspicious_syscalls: Vec<u32>,
     pub kernel_modifications: Vec<String>,
     pub alerts: Vec<String>,
@@ -53,7 +52,6 @@ pub fn init() -> Result<(), &'static str> {
 
 pub fn scan_system() -> RootkitScanResult {
     let suspicious_modules = scan_loaded_modules();
-    let suspicious_files = scan_filesystem();
     let suspicious_syscalls: Vec<u32> = Vec::new();
     let kernel_modifications = scan_kernel_integrity();
 
@@ -61,9 +59,6 @@ pub fn scan_system() -> RootkitScanResult {
 
     if !suspicious_modules.is_empty() {
         alerts.push(format!("Suspicious modules: {:?}", suspicious_modules));
-    }
-    if !suspicious_files.is_empty() {
-        alerts.push(format!("Suspicious files: {:?}", suspicious_files));
     }
     if !kernel_modifications.is_empty() {
         alerts.push(format!("Kernel memory modified: {:?}", kernel_modifications));
@@ -74,7 +69,6 @@ pub fn scan_system() -> RootkitScanResult {
     let result = RootkitScanResult {
         timestamp: crate::time::timestamp_millis(),
         suspicious_modules,
-        suspicious_files,
         suspicious_syscalls,
         kernel_modifications,
         alerts,
@@ -103,12 +97,6 @@ fn scan_loaded_modules() -> Vec<String> {
         }
     }
     out
-}
-
-// No in-kernel filesystem exists to scan: files live behind capsule_vfs,
-// a userland service, not the kernel. This check is not built.
-fn scan_filesystem() -> Vec<String> {
-    Vec::new()
 }
 
 fn scan_kernel_integrity() -> Vec<String> {

@@ -38,13 +38,6 @@ pub fn list_all_pids() -> Vec<u32> {
     get_process_table().get_all_processes().iter().map(|p| p.pid).collect()
 }
 
-pub fn last_pid() -> u32 {
-    current_pid().unwrap_or(1)
-}
-pub fn current_tid() -> u32 {
-    current_pid().unwrap_or(1)
-}
-
 pub fn get_process(pid: u32) -> Option<Arc<ProcessControlBlock>> {
     get_process_table().find_by_pid(pid)
 }
@@ -89,19 +82,6 @@ pub fn resume_process(pid: u32) -> Result<(), i32> {
 
 pub fn current_uid() -> u32 {
     get_process(current_pid().unwrap_or(1)).map(|p| p.creds.lock().uid).unwrap_or(0)
-}
-
-pub fn set_cwd(pid: u32, path: &str) -> Result<(), i32> {
-    let proc = get_process(pid).ok_or(-3)?;
-    let mut cwd = proc.cwd.lock();
-    cwd.clear();
-    cwd.push_str(path);
-    Ok(())
-}
-
-pub fn set_comm(pid: u32, name: &str) -> Result<(), i32> {
-    get_process(pid).ok_or(-3)?.set_name(name);
-    Ok(())
 }
 
 pub fn get_uid(pid: u32) -> Option<u32> {

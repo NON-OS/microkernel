@@ -18,9 +18,6 @@ use super::state::ProgramHeader;
 use crate::elf::types::phdr_flags;
 
 impl ProgramHeader {
-    pub fn is_readable(&self) -> bool {
-        self.p_flags & phdr_flags::PF_R != 0
-    }
     pub fn is_writable(&self) -> bool {
         self.p_flags & phdr_flags::PF_W != 0
     }
