@@ -11,7 +11,7 @@
       "publisher_name": "Linux",
       "publisher_pubkey": "bbeaa6c15c496575134e0c72d8d75d7d6128c9fdf3723761f44026a0adf522f2",
       "publisher_eth_address": "0000000000000000000000000000000000000000",
-      "description": "Telegram's desktop client, in its own window. It reaches Telegram's servers over Anyone, never direct, so they never learn your address. They still see your account's phone number, your contacts, who you talk to and when, and your messages: the desktop app has no secret chats, so nothing it sends is end-to-end encrypted. It runs in its own box, with its own home and no other files.",
+      "description": "Telegram's desktop client, in its own window. It reaches Telegram's servers over Tor, never direct, so they never learn your address. They still see your account's phone number, your contacts, who you talk to and when, and your messages: the desktop app has no secret chats, so nothing it sends is end-to-end encrypted. It runs in its own box, with its own home and no other files.",
       "logo_hash": "",
       "price": {
         "kind": "free",

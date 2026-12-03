@@ -11,7 +11,7 @@
       "publisher_name": "Linux",
       "publisher_pubkey": "bbeaa6c15c496575134e0c72d8d75d7d6128c9fdf3723761f44026a0adf522f2",
       "publisher_eth_address": "0000000000000000000000000000000000000000",
-      "description": "DarkFi's peer-to-peer IRC, in the Terminal: the darkirc daemon, built here from DarkFi v0.5.0 without its tor and i2p transports, with the small IRC client sic beside it in the same box. The first run asks for a nick, and you are joined to DarkFi's channels as the history syncs from peers. Peers are reached over Anyone, never direct, so a peer never learns your address. Peers still see the channels you join and when you talk; encrypted channels hide what is said only from those without the channel key. darkirc listens only on its own box's loopback, for sic.",
+      "description": "DarkFi's peer-to-peer IRC, in the Terminal: the darkirc daemon, built here from DarkFi v0.5.0 without its tor and i2p transports, with the small IRC client sic beside it in the same box. The first run asks for a nick, and you are joined to DarkFi's channels as the history syncs from peers. Peers are reached over Tor, never direct, so a peer never learns your address. Peers still see the channels you join and when you talk; encrypted channels hide what is said only from those without the channel key. darkirc listens only on its own box's loopback, for sic.",
       "logo_hash": "",
       "price": {
         "kind": "free",

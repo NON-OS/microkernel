@@ -11,7 +11,7 @@
       "publisher_name": "Linux",
       "publisher_pubkey": "bbeaa6c15c496575134e0c72d8d75d7d6128c9fdf3723761f44026a0adf522f2",
       "publisher_eth_address": "0000000000000000000000000000000000000000",
-      "description": "SimpleX Chat v7.0.3 in a terminal: SimpleX's own release binary, not built here, pinned by sha256 and BLAKE3 and checked against SimpleX's signed checksums. It runs in the Debian family's tree with pinned Debian libraries. It reaches SMP servers over Anyone or Nym, never direct, and keeps its database, your profile, contacts and messages, in its own home. That home lasts until the machine powers off: a live session, gone then, until kept homes come.",
+      "description": "SimpleX Chat v7.0.3 in a terminal: SimpleX's own release binary, not built here, pinned by sha256 and BLAKE3 and checked against SimpleX's signed checksums. It runs in the Debian family's tree with pinned Debian libraries. It reaches SMP servers over Tor or Nym, never direct, and keeps its database, your profile, contacts and messages, in its own home. That home lasts until the machine powers off: a live session, gone then, until kept homes come.",
       "logo_hash": "",
       "price": {
         "kind": "free",

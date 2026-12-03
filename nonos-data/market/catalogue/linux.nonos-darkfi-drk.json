@@ -11,7 +11,7 @@
       "publisher_name": "Linux",
       "publisher_pubkey": "bbeaa6c15c496575134e0c72d8d75d7d6128c9fdf3723761f44026a0adf522f2",
       "publisher_eth_address": "0000000000000000000000000000000000000000",
-      "description": "DarkFi's command-line wallet, built here from DarkFi v0.5.0 without its tor and i2p transports, as a prompt in the Terminal: each line runs drk, as wallet --balance or transfer. The first run asks for the wallet's passphrase and makes its first key. Its keys stay in its own home. It asks a darkfid node you name with :node, run elsewhere and reached over Anyone, never direct: the node never learns your address, but it sees which coins your wallet asks about.",
+      "description": "DarkFi's command-line wallet, built here from DarkFi v0.5.0 without its tor and i2p transports, as a prompt in the Terminal: each line runs drk, as wallet --balance or transfer. The first run asks for the wallet's passphrase and makes its first key. Its keys stay in its own home. It asks a darkfid node you name with :node, run elsewhere and reached over Tor, never direct: the node never learns your address, but it sees which coins your wallet asks about.",
       "logo_hash": "",
       "price": {
         "kind": "free",

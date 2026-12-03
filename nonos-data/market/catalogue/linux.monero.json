@@ -11,7 +11,7 @@
       "publisher_name": "Linux",
       "publisher_pubkey": "bbeaa6c15c496575134e0c72d8d75d7d6128c9fdf3723761f44026a0adf522f2",
       "publisher_eth_address": "0000000000000000000000000000000000000000",
-      "description": "Monero's command-line wallet. It starts with a public remote node, xmr-node.cakewallet.com:18081, as an untrusted node, so it offers no mining, and logs to its home; name another with --daemon-address. It reaches the node over Nym or Anyone, never direct, so the node never learns your address; it still sees which outputs your wallet asks about. Its box allows any node: a market release cannot carry a list of destinations yet. The daemon and tools in its package have no box of their own and are refused.",
+      "description": "Monero's command-line wallet. It starts with a public remote node, xmr-node.cakewallet.com:18081, as an untrusted node, so it offers no mining, and logs to its home; name another with --daemon-address. It reaches the node over Nym or Tor, never direct, so the node never learns your address; it still sees which outputs your wallet asks about. Its box allows any node: a market release cannot carry a list of destinations yet. The daemon and tools in its package have no box of their own and are refused.",
       "logo_hash": "",
       "price": {
         "kind": "free",
