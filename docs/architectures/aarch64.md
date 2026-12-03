@@ -43,7 +43,7 @@ Not tested in this release.
 ## What CI checks
 
 - `ci-build-aarch64.yml` builds through `nonos-mk-arm` and checks the result is a loadable AArch64 kernel: a static executable whose entry is `_start`, the entry in an executable `PT_LOAD`, no segment both writable and executable, and the manifest and signature sections present (`.github/workflows/ci-build-aarch64.yml:3-12`).
-- `ci-boot-aarch64.yml` boots eight cells under QEMU `virt` with a GICv3 and `-cpu max`, emulated on an x86_64 runner, and holds each serial log to `scripts/check_aarch64_boot.py`: `trap-sp0`, `trap-kernel-abort`, `high-ram`, `esp`, `esp-userspace`, `trap-stack-overflow`, `trap-thread-stack` and `proof-timer-fiq` (the `matrix` in `.github/workflows/ci-boot-aarch64.yml`). The checker also has a `core` cell, which the lane's matrix does not run; it runs by hand as below.
+- `ci-boot-aarch64.yml` boots nine cells under QEMU `virt` with a GICv3 and `-cpu max`, emulated on an x86_64 runner, and holds each serial log to `scripts/check_aarch64_boot.py`: `trap-sp0`, `trap-kernel-abort`, `high-ram`, `esp`, `esp-userspace`, `trap-stack-overflow`, `trap-thread-stack`, `proof-timer-fiq` and `esp-capsules` (the `matrix` in `.github/workflows/ci-boot-aarch64.yml`). The checker also has a `core` cell, which the lane's matrix does not run; it runs by hand as below.
 - The `core` image, booted with `-kernel`, must print the `CORE_MARKERS` in order, `[KSEC] 4/4 sections mapped as declared`, `[NONOS] Core ready` and the two lines of the stop described under [Where a boot stops today](#where-a-boot-stops-today), and none of the `NEVER` lines (`scripts/check_aarch64_boot.py:87-91`). `NEVER` includes `[UKERNEL] Entering userspace` and `[INIT] Starting`: a boot without a loader that started userspace would have skipped the check of the bootloader.
 - The `trap-sp0` and `trap-kernel-abort` images are built with the `nonos-trap-proof-sp0` and `nonos-trap-proof-kernel-abort` features, each of which compiles one deliberate exception into the boot path, `sp_el0_vector` or `kernel_data_abort`; no profile enables either (`src/arch/aarch64/boot/trap_proof.rs:17-59`). Each must print the `[TRAP]` line the architecture defines for it, such as `SP0_ESR` 0xF2005350 for the breakpoint that `BRK_5350` encodes (`scripts/check_aarch64_boot.py:127-131`).
 - The `high-ram` cell boots the core image the way m1n1 boots it on Apple silicon, whose RAM starts above 4 GiB: QEMU's own device tree with its memory rewritten to start at 4 GiB, the Image at `HIGH_KERNEL` (0x1_0008_0000), and a stub at the reset vector that enters it at EL2 with the MMU off and the tree in `x0` (`m1n1_stub`). The kernel must still run from TTBR1 and print `[KSEC] 4/4 sections mapped as declared` (`HIGH_MARKERS`, `HIGH_NEVER`).
@@ -52,6 +52,7 @@ Not tested in this release.
 - The `trap-stack-overflow` image is built with `nonos-trap-proof-stack-overflow` and booted on four CPUs. CPU 1 recurses until its stack runs out, then the boot CPU, whose stack is the one below CPU 1's, says it came through and does the same (`overflow_this_stack`, `overflow_after_cpu1`, `src/arch/aarch64/boot/trap_proof.rs:75-118`). The log must hold exactly two stack overflow reports, CPU 1's then CPU 0's, each on that CPU's own slot of the stack window with its fault address and SP in the unmapped half below the stack (`judge_overflow`, `scripts/check_aarch64_boot.py:250-286`).
 - The `trap-thread-stack` image is built with `nonos-trap-proof-thread-stack`. Once the frame allocator is up, the boot CPU takes two thread stacks from the stack window, writes the first, frees it and checks with `AT S1E1R` that neither of its ends still translates, then recurses on the second (`thread_stack_overflow`, `src/arch/aarch64/boot/trap_proof.rs`). The log must show both stacks in thread slots, the first freed and gone, and one stack overflow report on the second (`judge_thread_stack`).
 - The `proof-timer-fiq` image is built with `nonos-proof-timer-fiq` and booted on four CPUs. Each CPU moves the timer's PPI to Group 0 (`move_to_group0_here`, `src/arch/aarch64/gic/enable.rs`), which a GICv3 with one security state signals to EL1 as an FIQ, and the FIQ vectors serve it like an IRQ (`src/arch/aarch64/exceptions/handlers/fiq.rs`). CPUs 1 to 3, idle once up, must each report a hundred ticks taken that way, and the boot must reach the core markers (`judge_timer_fiq`).
+- The `esp-capsules` cell builds that ESP with `ARM_CAPSULES` naming init's capsules, so each is built for `aarch64-nonos-user`, signed and enrolled on the runner and carried by the kernel. The kernel must verify and spawn ramfs, keyring, entropy, crypto and vfs in turn and say so for each, report none as not built in, and run no stack out (`CAPSULE_MARKERS`, `CAPSULE_NEVER`).
 
 The checker tests itself without QEMU:
 
@@ -59,7 +60,7 @@ The checker tests itself without QEMU:
 python3 scripts/check_aarch64_boot.py --self-test
 ```
 
-On this tree it answers that 56 bad logs were rejected and 12 good ones accepted. The `core` cell runs by hand with `--cell core --elf target/aarch64-nonos/release/nonos-kernel`.
+On this tree it answers that 60 bad logs were rejected and 13 good ones accepted. The `core` cell runs by hand with `--cell core --elf target/aarch64-nonos/release/nonos-kernel`.
 
 ## Boot path
 
@@ -159,7 +160,7 @@ That boot had no boot-root record, which only a policy key signs, so it stops at
 [INIT] Capsules spawned
 ```
 
-The core profile starts no capsules, so each of init's says it is not built into this kernel.
+The core profile starts no capsules, so each of init's says it is not built into this kernel. `ARM_CAPSULES` names capsules for the kernel to carry: `nonos-mk-arm` builds, signs and enrolls each for `aarch64-nonos-user` first, then builds the kernel with their `nonos-capsule-<slug>` features under `nonos-production` (`mk/20-build.mk`).
 
 Three targets build and boot this chain:
 

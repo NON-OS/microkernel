@@ -63,6 +63,10 @@ proof-timer-fiq    built with nonos-proof-timer-fiq, on four CPUs: each moves
                    ticks through the FIQ vectors. The boot CPU stops at the
                    check of the loader, masked, as in the core cell, whose
                    markers it must reach, with no trap or panic on the way
+esp-capsules       esp-userspace with init's capsules built in (ARM_CAPSULES):
+                   the kernel verifies each one's signature and spawns it, and
+                   says so for ramfs, keyring, entropy, crypto and vfs in turn;
+                   none is reported not built in, and no stack runs out
 
 QEMU boots the arm64 Image made from the ELF (arm64_image.py), as real
 loaders do, with its device tree in x0. The kernel is a static PIE that
@@ -117,6 +121,10 @@ USER_MARKERS = [HANDOFF, "[KSEC] 4/4 sections mapped as declared", "[NONOS] Core
                 "[UKERNEL] Entering userspace", "[INIT] Starting", USER_DONE]
 USER_NEVER = ["[TRAP]", "KERNEL FATAL TRAP", "[BOOT] refused", "KERNEL PANIC", "[FATAL]",
               "bootloader refused", STOP]
+# init's capsules, in the order init starts them (src/userspace/init).
+CAPSULES_SPAWNED = [f"[{name}] capsule spawned" for name in ("RAMFS", "KEYRING", "ENTROPY", "CRYPTO", "VFS")]
+CAPSULE_MARKERS = USER_MARKERS[:-1] + CAPSULES_SPAWNED + [USER_DONE]
+CAPSULE_NEVER = USER_NEVER + ["not built into this kernel", "kernel stack overflow"]
 # Apple's RAM starts above 4 GiB and m1n1 loads the kernel there. virt's RAM
 # starts at 1 GiB, so the high-ram cell boots with 8 GiB, a device tree that
 # declares only the part from 4 GiB, and a stub at the reset vector that does
@@ -223,6 +231,10 @@ def judge_esp(lines, elf):
 
 def judge_userspace(lines, elf):
     return judge_core(lines, elf, USER_MARKERS, USER_NEVER)
+
+
+def judge_capsules(lines, elf):
+    return judge_core(lines, elf, CAPSULE_MARKERS, CAPSULE_NEVER)
 
 
 def judge_sp0(lines, elf):
@@ -373,6 +385,8 @@ CELLS = {
     "trap-thread-stack": (judge_thread_stack,
                           lambda lines: any(OVERFLOW_LINE.match(t) for t in trap_lines(lines))),
     "proof-timer-fiq": (judge_timer_fiq, lambda lines: all(line in lines for line in FIQ_TOOK)),
+    "esp-capsules": (judge_capsules,
+                     lambda lines: any(s in "\n".join(lines) for s in (USER_DONE, STOP, "[FATAL]", "[TRAP]"))),
 }
 # What a cell boots with beyond QEMU_FLAGS.
 CELL_FLAGS = {"trap-stack-overflow": ["-smp", "4"], "proof-timer-fiq": ["-smp", "4"]}
@@ -532,6 +546,14 @@ def self_test():
         ("high-ram", [m.replace("4/4", "3/4") for m in HIGH_MARKERS], False),
         ("esp", [HANDOFF] + good_core, True),
         ("esp-userspace", USER_MARKERS, True),
+        ("esp-capsules", CAPSULE_MARKERS, True),
+        ("esp-capsules", USER_MARKERS, False),
+        ("esp-capsules", USER_MARKERS[:-1] + ["[ERROR] RAMFS: not built into this kernel"] + CAPSULES_SPAWNED[1:]
+         + [USER_DONE], False),
+        ("esp-capsules", USER_MARKERS[:-1] + [CAPSULES_SPAWNED[1], CAPSULES_SPAWNED[0]] + CAPSULES_SPAWNED[2:]
+         + [USER_DONE], False),
+        ("esp-capsules", USER_MARKERS[:-1] + ["[TRAP] kernel stack overflow cpu=0 stack=0xFFFFFE8000010000.."
+                                              "0xFFFFFE8000018000 esr=0x0000000096000047"], False),
         ("esp-userspace", [HANDOFF] + good_core, False),
         ("esp-userspace", USER_MARKERS[:4] + ["[BOOT-ATTEST] bootloader refused, code 203", STOP], False),
         ("esp-userspace", USER_MARKERS[:-1], False),
@@ -628,7 +650,7 @@ def main():
         lines = a.replay.read_text(errors="replace").splitlines()
         note = f"replayed {a.replay}"
     else:
-        if a.cell in ("esp", "esp-userspace"):
+        if a.cell in ("esp", "esp-userspace", "esp-capsules"):
             if not (a.esp and a.firmware and a.vars):
                 ap.error("the esp cells need --esp, --firmware and --vars")
             args = esp_args(a.esp, a.firmware, a.vars)

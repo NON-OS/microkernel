@@ -1134,13 +1134,30 @@ nonos-mk-check: nonos-mk-check-deps nonos-mk-ensure-signing-key
 # x86_64-nonos-user for the whole userland pipeline, and build.rs refuses to
 # embed capsules built for another architecture than the kernel's.
 .PHONY: nonos-mk-arm nonos-mk-arm-image nonos-mk-arm-run-image nonos-mk-arm-trap-sp0 nonos-mk-arm-trap-kernel-abort nonos-mk-arm-trap-stack-overflow nonos-mk-arm-trap-thread-stack nonos-mk-arm-proof-timer-fiq nonos-mk-arm-bench nonos-mk-bench-micro nonos-mk-arm-run nonos-mk-arm-gui nonos-mk-arm-gui-capsules nonos-mk-arm-gui-run
+#
+# ARM_CAPSULES names capsules, by slug, for the kernel to carry. Each is built
+# for aarch64-nonos-user, signed and enrolled under the capsule policy root
+# first, and the kernel is built with its nonos-capsule-<slug> feature under
+# the production posture, the verified spawn path. Empty, the default, builds
+# the core kernel, which carries none and whose init reports each capsule it
+# would start as not built in. ARM_KERNEL_FEATURES overrides the whole list.
+ARM_CAPSULES ?=
+_arm_space := $(subst ,, )
+ARM_KERNEL_FEATURES ?= microkernel-core$(_boot_comma)nonos-arch-preview$(if $(strip $(ARM_CAPSULES)),$(_boot_comma)nonos-production$(subst $(_arm_space),,$(foreach s,$(ARM_CAPSULES),$(_boot_comma)nonos-capsule-$(s))))
+ARM_CAPSULE_ARTIFACTS = $(foreach s,$(ARM_CAPSULES),$($(s)_BIN) $($(s)_CERT) $($(s)_MANIFEST))
+
+.PHONY: nonos-mk-arm-capsules
+nonos-mk-arm-capsules: $(ARM_CAPSULE_ARTIFACTS) $(ZK_POLICY_ROOT)
+
 nonos-mk-arm: | $(SIGNING_KEY)
-	@echo "Building kernel (aarch64, microkernel-core + nonos-arch-preview)..."
+	@$(if $(strip $(ARM_CAPSULES)),$(MAKE) --no-print-directory NONOS_USER_TARGET=aarch64-nonos-user \
+		NONOS_ENROLLED_CAPSULES="$(ARM_CAPSULES)" nonos-mk-arm-capsules,true)
+	@echo "Building kernel (aarch64, $(ARM_KERNEL_FEATURES))..."
 	@NONOS_USER_TARGET=aarch64-nonos-user \
 		NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
 		$(CARGO) build $(ARM_KERNEL_BUILD_FLAGS) \
-		--no-default-features --features microkernel-core$(_boot_comma)nonos-arch-preview
+		--no-default-features --features $(ARM_KERNEL_FEATURES)
 
 # The same kernel as an arm64 Image, for loaders that hand over a device tree.
 # QEMU's -kernel passes one in x0 for an Image and none for an ELF, and the

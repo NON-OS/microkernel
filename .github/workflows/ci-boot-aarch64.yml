@@ -36,6 +36,9 @@ name: ci-boot-aarch64
 #                      as an FIQ; the three that idle each take a hundred ticks
 #                      through the FIQ vectors and the boot reaches the core
 #                      markers
+#   esp-capsules       esp-userspace with init's capsules built for aarch64,
+#                      signed, enrolled and carried by the kernel, which
+#                      verifies and spawns each of them
 #
 # The runner is x86_64, so QEMU emulates the CPU (TCG). A core boot reaches
 # [INIT] Starting in seconds, so the deadline only bounds a hung boot.
@@ -94,6 +97,13 @@ jobs:
             target: nonos-mk-arm-trap-thread-stack
           - cell: proof-timer-fiq
             target: nonos-mk-arm-proof-timer-fiq
+          # init's capsules in the kernel: each is enrolled on the runner,
+          # and the kernel verifies its signature before it spawns it
+          - cell: esp-capsules
+            target: nonos-mk-arm-esp
+            make_args: ARM_CAPSULES="proof-io ramfs keyring entropy crypto vfs"
+            scratch_trust: true
+            boot_args: --esp target/esp-aarch64 --firmware "$AAVMF" --vars "$AAVMF_VARS"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
         with:
@@ -118,7 +128,7 @@ jobs:
           NONOS_HOST_TOOLS="$(nix build .#host-tools --no-link --print-out-paths)" NONOS_SCRATCH_KEYS_ONLY=1 \
             NONOS_SCRATCH_OPERATOR=0 bash nonos-ci/scratch-trust-bootstrap.sh
       - name: Build the ${{ matrix.cell }} image
-        run: make ${{ matrix.target }} SIGNING_KEY=.keys/signing_key_v1.bin
+        run: make ${{ matrix.target }} SIGNING_KEY=.keys/signing_key_v1.bin ${{ matrix.make_args }}
       - name: Check the image is a loadable AArch64 kernel
         run: python3 scripts/check_kernel_elf.py --arch aarch64 --elf target/aarch64-nonos/release/nonos-kernel
       # The log goes under runner.temp, which starts empty in every job: a log
