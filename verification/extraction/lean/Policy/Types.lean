@@ -21,7 +21,7 @@ structure memory.paging.types.permissions.flags.PagePermissions where
   bits : Std.U32
 
 /-- [nonos_policy::usercopy::error::UsercopyError]
-    Source: 'src/usercopy/../../../../../src/usercopy/error.rs', lines 20:0-34:1
+    Source: 'src/usercopy/../../../../../src/usercopy/error.rs', lines 20:0-35:1
     Visibility: public -/
 @[discriminant isize]
 inductive usercopy.error.UsercopyError where
@@ -33,6 +33,7 @@ inductive usercopy.error.UsercopyError where
 | PageNotUser : usercopy.error.UsercopyError
 | PageNotWritable : usercopy.error.UsercopyError
 | PageTableCorrupt : usercopy.error.UsercopyError
+| NotMemory : usercopy.error.UsercopyError
 | PageFault : usercopy.error.UsercopyError
 | NoProcessContext : usercopy.error.UsercopyError
 | SizeTooLarge : usercopy.error.UsercopyError
