@@ -15,7 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Dropping endpoints: every one a process owns, when it ends
-//! (process/exit/finalize.rs), or one by name.
+//! (process/exit/finalize.rs). There is no drop by name alone: a name is
+//! the capsule's, and a relaunch registers it again, so a drop that does
+//! not check the owner takes the new process's endpoint (the reply name is
+//! released only while its pid owns it, reply_owner.rs).
 
 use super::ENDPOINTS;
 
