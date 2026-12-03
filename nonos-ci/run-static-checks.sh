@@ -5542,6 +5542,16 @@ unset private_out
 # set (capsules-dev): the lines that choose it are pinned, and a release seal
 # handed it refuses by what was built, not by the flag. The self-tests first,
 # so a check that stopped seeing a mutant cannot pass quietly.
+# A fault ends its whole process without hanging a CPU or tearing a thread
+# down twice (src/process/exit/fault_group.rs).
+if faultgroup_out="$(python3 -I scripts/check_fault_group.py --self-test 2>&1 \
+    && python3 -I scripts/check_fault_group.py 2>&1)"; then
+    note ok "a fault's group teardown waits responsively and claims each thread once (check_fault_group)"
+else
+    tail -n 8 <<< "${faultgroup_out}" >&2
+    fail_with "check_fault_group: the fault path can hang a CPU or tear a thread down twice"
+fi
+
 if devset_out="$(python3 scripts/check_dev_capsule_set.py --self-test 2>&1 \
     && python3 scripts/check_dev_capsule_set.py 2>&1 \
     && python3 scripts/check_seal_dev_refusal.py 2>&1)"; then
