@@ -22,5 +22,6 @@ check-dark-features:
 	$(DARK_CHECK) --features nonos-panic-proof
 	$(DARK_CHECK) --features nonos-fault-proof
 	$(DARK_CHECK) --features pqc-unvetted
+	NONOS_LAB_NIC_BDF=00:04.0 NONOS_LAB_ADDR=10.9.0.2 NONOS_LAB_NETS=10.9.0.0/24 $(DARK_CHECK) --features nonos-lab-raw-net
 
 endif

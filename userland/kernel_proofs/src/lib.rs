@@ -22,18 +22,12 @@ extern crate alloc;
 pub mod arch;
 #[cfg(test)]
 mod audit_percpu;
-#[cfg(test)]
-mod clock_page_map;
-#[cfg(test)]
-mod syscall_frame_tests;
-#[cfg(test)]
-mod tpm_window_tests;
-#[cfg(test)]
-mod live_boot_tests;
-#[cfg(test)]
-mod caps_lock_order_tests;
 pub mod bus;
 pub mod capabilities;
+#[cfg(test)]
+mod caps_lock_order_tests;
+#[cfg(test)]
+mod clock_page_map;
 #[cfg(any(test, feature = "fuzz"))]
 pub mod crypto;
 pub mod device_windows;
@@ -49,14 +43,21 @@ pub mod fs;
 pub mod hardware;
 #[cfg(test)]
 pub mod idt_vectors;
+#[cfg(test)]
+mod live_boot_tests;
 // Capsule against capsule over the surface rules: a standing regression.
 #[cfg(test)]
-mod isolation;
-#[cfg(test)]
 pub mod iommu_command;
+#[cfg(test)]
+mod isolation;
 #[cfg(kani)]
 mod kani_proofs;
+/// A lab build's card: who reaches it, which function its driver claims.
+#[cfg(any(test, kani))]
+pub mod lab_cards;
 pub mod memory;
+/// What MkMmap's flags argument may carry.
+pub mod mmap_flags;
 pub mod pci_quirk_bits;
 #[cfg(test)]
 pub mod process;
@@ -68,20 +69,20 @@ pub mod security;
 #[path = "../../../src/services/registry/policy.rs"]
 pub mod service_policy;
 pub mod services;
-/// How far one program may go starting others.
-pub mod spawn_bounds;
-/// What MkMmap's flags argument may carry.
-pub mod mmap_flags;
-/// The file service's rename rule.
-pub mod vfs_rename;
-/// Where a spawned child's stdout goes.
-pub mod stdio_route;
 /// What init reads setup to have asked for.
 pub mod setup_outcome;
+/// How far one program may go starting others.
+pub mod spawn_bounds;
+/// Where a spawned child's stdout goes.
+pub mod stdio_route;
 pub mod store_copy_span;
 pub mod store_errno;
+/// The file service's rename rule.
+pub mod vfs_rename;
 #[cfg(test)]
 pub use proofs::*;
+#[cfg(test)]
+mod dead_parser_tests;
 mod mmap_masked;
 #[cfg(test)]
 mod registry_support;
@@ -90,5 +91,3 @@ pub mod sys;
 pub mod syscall;
 pub mod time;
 pub mod usercopy;
-#[cfg(test)]
-mod dead_parser_tests;

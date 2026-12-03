@@ -25,11 +25,15 @@ mod capability;
 pub mod client;
 mod embed;
 mod error;
+#[cfg(feature = "nonos-lab-raw-net")]
+mod lab;
 mod protocol;
 mod spawn;
 mod state;
 
 pub use client::{healthcheck, link_status, mac_address, rx_packet, tx_packet, RxPacket};
 pub use error::DriverNetError;
+#[cfg(feature = "nonos-lab-raw-net")]
+pub use lab::{lab_state, spawn_driver_virtio_net_lab_capsule};
 pub use spawn::{spawn_driver_virtio_net_capsule, SpawnError};
 pub use state::shared_state;

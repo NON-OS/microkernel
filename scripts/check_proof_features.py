@@ -32,7 +32,9 @@ not a development or shared image that carries one in, so:
      nonos.toml, tools/nix, mk, nonos-ci and .github are searched whole.
      The one exception is mk/55-dark-features.mk, the compile-only lane
      `make check-dark-features`, and only while it stays compile-only: one
-     target, every recipe line `$(DARK_CHECK) --features ...`, DARK_CHECK a
+     target, every recipe line `$(DARK_CHECK) --features ...` (a lab line may
+     first set NONOS_LAB_NIC_BDF, NONOS_LAB_ADDR and NONOS_LAB_NETS, to address
+     strings and nothing else), DARK_CHECK a
      debug `cargo check` with NONOS_SIGNING_KEY removed from the environment,
      and nothing in the file that runs nix or QEMU, builds, signs or packs.
 
@@ -91,7 +93,12 @@ LANE_FRAME = (
     "check-dark-features:",
     "endif",
 )
-DARK_RECIPE = re.compile(r"^\t\$\(DARK_CHECK\) --features [A-Za-z0-9_,-]+$")
+# A lab kernel will not compile without the lab card's location and
+# addresses (build_lab_nic.rs), so its line may set those three and nothing
+# else, each to a location, an address or a list of networks.
+DARK_RECIPE = re.compile(
+    r"^\t(?:NONOS_LAB_(?:NIC_BDF|ADDR|NETS)=[0-9A-Fa-f:./,]+ )*"
+    r"\$\(DARK_CHECK\) --features [A-Za-z0-9_,-]+$")
 DARK_FORBIDDEN = re.compile(r"--release|\bnix\b|qemu|nonos_kernel_build|\bbuild\b|sign|esp|image|run")
 
 
@@ -159,6 +166,11 @@ def self_test():
         (check_tree([(DARK_LANE, LANE + "\tnix develop --command make nonos-mk-esp\n")]), False),
         (check_tree([(DARK_LANE, LANE + "boot:\n\t$(DARK_CHECK) --features nonos-smp-park-proof\n")]), False),
         (check_tree([("mk/56-other.mk", LANE)]), False),
+        (check_tree([(DARK_LANE, LANE + "\tNONOS_LAB_NIC_BDF=00:05.0 NONOS_LAB_ADDR=10.9.0.15 "
+                      "NONOS_LAB_NETS=10.9.0.0/24 $(DARK_CHECK) --features nonos-lab-raw-net\n")]), True),
+        (check_tree([(DARK_LANE, LANE + "\tNONOS_SIGNING_" + "KEY=k $(DARK_CHECK) --features nonos-lab-raw-net\n")]), False),
+        (check_tree([(DARK_LANE, LANE + "\tNONOS_LAB_ADDR=$(shell id) $(DARK_CHECK) --features nonos-lab-raw-net\n")]), False),
+        (check_tree([(DARK_LANE, LANE + "\tNONOS_LAB_NETS=x;make $(DARK_CHECK) --features nonos-lab-raw-net\n")]), False),
     ]
     wrong = [i for i, (failed, ok) in enumerate(cases) if (not failed) != ok]
     if wrong:

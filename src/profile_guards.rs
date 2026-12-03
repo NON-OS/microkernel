@@ -1,0 +1,48 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Compile-time refusals for the lab and development profiles. lib.rs
+//! declares this module in every build, so each refusal holds in all of them.
+
+// Raw network access lets a capsule scan the network it sits on and read
+// other hosts' frames (src/kernel_core/process_spawn/capsule_spawn/runner/
+// lab_net.rs). A lab image may grant it; a release never. Every desktop
+// kernel carries nonos-production as its spawn posture, so a lab image is a
+// development twin of one (nonos-dev-attest), as the nsh guard in lib.rs
+// allows its tests; a production kernel that is not one, and any release
+// kernel, refuses it. A development twin is never a distributed
+// image: nonos-dev-attest gives its kernel a trailer with the Merkle path and
+// no STARK proof, which only the dev-qemu loader takes. A standard or
+// production loader cannot be built with dev-attest (nonos-bootloader/src/
+// lib.rs), and without it refuses a path-only trailer before the kernel runs
+// (image_format/validate/image.rs, kernel_verify/trailer.rs).
+#[cfg(all(
+    feature = "nonos-lab-raw-net",
+    any(
+        feature = "nonos-release",
+        all(feature = "nonos-production", not(feature = "nonos-dev-attest"))
+    )
+))]
+compile_error!(
+    "nonos-lab-raw-net lets a capsule put hand-built packets on the wire and \
+     read every frame the card hears; it is for lab images and never part of a release."
+);
+
+#[cfg(all(feature = "nonos-release", feature = "nonos-dev-attest"))]
+compile_error!(
+    "nonos-dev-attest admits capsules on their path alone, without the STARK \
+     proof; it is for development images and never part of a production build."
+);

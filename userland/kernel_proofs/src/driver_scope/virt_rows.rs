@@ -21,7 +21,7 @@
 use super::scope::{admits, Seen};
 
 fn seen(bus: u8, vendor: u16, device: u16, class: u32) -> Seen {
-    Seen { bus, vendor, device, class, pci_class: 0, pci_sub: 0, progif: 0 }
+    Seen { bus, vendor, device, class, pci_class: 0, pci_sub: 0, progif: 0, at: None }
 }
 
 #[test]

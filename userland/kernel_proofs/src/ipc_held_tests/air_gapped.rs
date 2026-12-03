@@ -7,12 +7,28 @@
 use super::nics::NICS;
 
 fn read(rel: &str) -> String {
-    std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(rel)).expect("readable")
+    std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(rel))
+        .expect("readable")
 }
 
-/// The feature of the catalogue entry whose handle is `name`.
+/// The feature of the catalogue entry whose handle is `name`, or which
+/// declares `name` as one of its instances' services (a lab build's second
+/// virtio-net driver is the same capsule as the first).
 fn feature_of(catalogue: &str, name: &str) -> Option<String> {
-    let entry = catalogue.split("\n {").find(|e| e.contains(&format!("\"handle\": \"{name}\"")))?;
+    let instance = |e: &str| {
+        e.split("\"instance_endpoints\": \"").nth(1).and_then(|r| r.split('"').next()).is_some_and(
+            |list| {
+                list.split(' ').any(|ep| {
+                    ep.strip_prefix("service:")
+                        .and_then(|s| s.split_once(':'))
+                        .is_some_and(|(_, n)| n == name)
+                })
+            },
+        )
+    };
+    let entry = catalogue
+        .split("\n {")
+        .find(|e| e.contains(&format!("\"handle\": \"{name}\"")) || instance(e))?;
     let rest = entry.split("\"feature\": \"").nth(1)?;
     Some(rest.split('"').next()?.to_string())
 }

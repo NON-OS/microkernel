@@ -23,7 +23,7 @@ use super::scope::{admits, Seen};
 
 pub(super) fn pci(vendor: u16, device: u16, class: (u8, u8, u8)) -> Seen {
     let (pci_class, pci_sub, progif) = class;
-    Seen { bus: 1, vendor, device, class: 0, pci_class, pci_sub, progif }
+    Seen { bus: 1, vendor, device, class: 0, pci_class, pci_sub, progif, at: None }
 }
 
 fn fdt(device: u16, class: (u8, u8, u8)) -> Seen {

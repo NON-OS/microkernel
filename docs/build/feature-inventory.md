@@ -120,7 +120,7 @@ The unsealed list, as `scripts/baselines/unsealed.txt` holds it. The flake's `st
 
 | feature | why it is off | evidence |
 |---|---|---|
-| `nonos-dev-attest` | admits capsules on their Merkle path with no STARK proof | `compile_error!` beside `nonos-release`, `src/lib.rs`; `resolve` asserts it needs loader `dev-qemu` |
+| `nonos-dev-attest` | admits capsules on their Merkle path with no STARK proof | `compile_error!` beside `nonos-release`, `src/profile_guards.rs`; `resolve` asserts it needs loader `dev-qemu` |
 | `nonos-dev-unconfined-dma`, `nonos-dev-unremapped-interrupts` | DMA with no IOMMU domain, or interrupts with no remapping | each refuses `nonos-production` and `nonos-release` (`src/memory/iommu/dev_unconfined.rs`, `dev_unremapped.rs`) |
 | `nonos-attest-refusal-smoketest` | embeds four deliberately broken capsules | `compile_error!` beside `nonos-production`, `src/lib.rs` |
 | `nonos-panic-proof` | panics init once the spawn plan has run, to show the panic path's halt, wipe and power-off booted | `compile_error!` beside `nonos-production` or `nonos-release`, `src/userspace/init/injected.rs`; named in no profile, and `scripts/check_proof_features.py` holds it to the compile-only `make check-dark-features` |

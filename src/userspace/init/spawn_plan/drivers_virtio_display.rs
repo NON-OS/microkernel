@@ -14,11 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod net;
+
 pub(super) fn spawn() {
     spawn_gpu();
     spawn_bga();
     super::drivers_native_display::spawn();
-    spawn_net();
+    net::spawn_net();
 }
 
 /// The Bochs adapter, only where the inventory saw one: it is a display
@@ -48,20 +50,3 @@ fn spawn_gpu() {
 }
 #[cfg(not(feature = "nonos-capsule-driver-virtio-gpu"))]
 fn spawn_gpu() {}
-
-#[cfg(feature = "nonos-capsule-driver-virtio-net")]
-fn spawn_net() {
-    use crate::hardware::inventory::HardwareFamily;
-    use crate::hardware::virtio_net_capsule as c;
-    if !super::device_present::present("DRIVER-VIRTIO-NET", HardwareFamily::NetworkVirtio) {
-        return;
-    }
-    super::boot::capsule(
-        "DRIVER-VIRTIO-NET",
-        "driver_virtio_net",
-        c::spawn_driver_virtio_net_capsule,
-        c::shared_state,
-    );
-}
-#[cfg(not(feature = "nonos-capsule-driver-virtio-net"))]
-fn spawn_net() {}

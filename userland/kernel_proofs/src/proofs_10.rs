@@ -1,0 +1,28 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Host proofs, group 10: test modules mounted by path from proofs.rs,
+//! each at its own file.
+
+/// Raw network access withheld at spawn outside a lab build.
+#[path = "lab_net/mod.rs"]
+pub mod lab_net;
+/// The syscall entry's saved frame, read from the assembly.
+#[path = "syscall_frame_tests.rs"]
+mod syscall_frame_tests;
+/// The TPM's MMIO window, kept from every driver.
+#[path = "tpm_window_tests.rs"]
+mod tpm_window_tests;

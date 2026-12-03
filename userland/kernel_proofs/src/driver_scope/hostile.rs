@@ -20,11 +20,11 @@ use super::scope::{admits, Seen};
 
 fn pci(vendor: u16, device: u16, class: (u8, u8, u8)) -> Seen {
     let (pci_class, pci_sub, progif) = class;
-    Seen { bus: 1, vendor, device, class: 0, pci_class, pci_sub, progif }
+    Seen { bus: 1, vendor, device, class: 0, pci_class, pci_sub, progif, at: None }
 }
 
 fn acpi(class: u32, vendor: u16, device: u16) -> Seen {
-    Seen { bus: 2, vendor, device, class, pci_class: 0, pci_sub: 0, progif: 0 }
+    Seen { bus: 2, vendor, device, class, pci_class: 0, pci_sub: 0, progif: 0, at: None }
 }
 
 const NIC: (u8, u8, u8) = (0x02, 0x00, 0x00);

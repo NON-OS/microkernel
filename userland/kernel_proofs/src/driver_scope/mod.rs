@@ -25,6 +25,7 @@ mod display_rows;
 mod edges;
 mod host_rows;
 mod hostile;
+mod lab_pins;
 #[cfg(test)]
 mod nic_rows;
 mod ranges;

@@ -124,6 +124,7 @@ driver.virtio_blk0
 driver.virtio_gpu0
 driver.virtio_input0
 driver.virtio_net0
+driver.virtio_net1
 driver.virtio_rng
 driver.virtio_scsi0
 driver.vmbus0
@@ -274,6 +275,7 @@ endpoint.attest.reply
 endpoint.clipboard.reply
 endpoint.compositor.reply
 endpoint.desktop_shell.reply
+endpoint.driver.virtio_net1.reply
 endpoint.go_proof.1.reply
 endpoint.go_proof.reply
 endpoint.go_tests.1.reply

@@ -35,21 +35,31 @@ mod ids;
 mod ids_nic;
 #[path = "scope_lpss.rs"]
 mod lpss;
+#[path = "scope_pin.rs"]
+mod pin;
+#[path = "scope_lab_pins.rs"]
+mod pins;
 #[path = "scope_rows.rs"]
 mod rows;
 #[path = "scope_match.rs"]
 mod rule;
+#[path = "scope_seen.rs"]
+mod seen;
 #[path = "scope_table.rs"]
 mod table;
 
-pub(crate) use rule::{Match, Seen};
+pub(crate) use pin::pinned;
+pub(crate) use rule::Match;
+pub(crate) use seen::Seen;
 
 /// The row for `service`, or None: then it claims nothing.
 pub(crate) fn row(service: &str) -> Option<&'static [Match]> {
     table::SCOPE.iter().find(|(name, _)| *name == service).map(|(_, row)| *row)
 }
 
-/// Whether `service`'s row admits the device `d`.
+/// Whether `service`'s row admits the device `d`, at its location when the
+/// row is pinned to one.
 pub(crate) fn admits(service: &str, d: &Seen) -> bool {
     row(service).is_some_and(|row| row.iter().any(|m| rule::matches(m, d)))
+        && pinned(table::PINS, service, d.at)
 }

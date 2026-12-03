@@ -41,11 +41,7 @@ compile_error!(
      test profile and never part of a production build."
 );
 
-#[cfg(all(feature = "nonos-release", feature = "nonos-dev-attest"))]
-compile_error!(
-    "nonos-dev-attest admits capsules on their path alone, without the STARK \
-     proof; it is for development images and never part of a production build."
-);
+mod profile_guards;
 
 // The nsh/1 host ships in the server profile alone: a release or production
 // kernel carries the nsh capsules only with nonos-server, which turns on both,

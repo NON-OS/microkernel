@@ -22,13 +22,28 @@ use super::first_register_bar::first_register_bar;
 use super::found::Found;
 use super::is_match::is_match;
 
+/// The first virtio-net function the broker lists, for whether there is one.
 pub fn find_virtio_net() -> Option<Found> {
+    nth_virtio_net(0)
+}
+
+/*
+ * A lab build runs this driver twice: the uplink's and the lab card's, each
+ * scoped by the kernel to its own function (the lab card at the location the
+ * kernel was built with, the uplink anywhere else). Neither knows which is
+ * which, and neither has to: each tries the functions in the broker's order
+ * and keeps the first one its claim is granted for (setup/sequence.rs).
+ */
+
+/// The `index`th usable virtio-net function in the broker's list.
+pub fn nth_virtio_net(index: usize) -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
     let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
     if n <= 0 {
         return None;
     }
     let count = core::cmp::min(n as usize, MAX_DEVICES);
+    let mut seen = 0usize;
     for r in &buf[..count] {
         /*
          * Match on identity and a usable register BAR only. Legacy INTx
@@ -40,15 +55,18 @@ pub fn find_virtio_net() -> Option<Found> {
         if !is_match(r) {
             continue;
         }
-        if let Some((idx, kind, size)) = first_register_bar(r) {
-            return Some(Found {
-                device_id: r.device_id,
-                register_bar: idx,
-                register_kind: kind,
-                register_size: size,
-                bars: bars(r),
-            });
+        let Some((idx, kind, size)) = first_register_bar(r) else { continue };
+        if seen < index {
+            seen += 1;
+            continue;
         }
+        return Some(Found {
+            device_id: r.device_id,
+            register_bar: idx,
+            register_kind: kind,
+            register_size: size,
+            bars: bars(r),
+        });
     }
     None
 }

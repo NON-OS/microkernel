@@ -23,12 +23,12 @@ mod argv_before_run_tests;
 /// Which process owns which address space, read without the paging lock.
 #[path = "asid_directory/mod.rs"]
 pub mod asid_directory;
-/// MkForeignWait returns once a message comes to its caller's own inbox.
-#[path = "foreign_wake/mod.rs"]
-pub mod foreign_wake;
 /// A Linux guest's lazily granted spans (process/foreign/lazy).
 #[path = "foreign_lazy/mod.rs"]
 pub mod foreign_lazy;
+/// MkForeignWait returns once a message comes to its caller's own inbox.
+#[path = "foreign_wake/mod.rs"]
+pub mod foreign_wake;
 /// Small blocks kept by size in front of the kernel heap's hole lists.
 #[path = "heap_bins/mod.rs"]
 pub mod heap_bins;
@@ -38,9 +38,6 @@ pub mod image_digest;
 /// A Linux app's kept home and installs, read only by ForeignExec.
 #[path = "kept_name/mod.rs"]
 pub mod kept_name;
-/// The person's files' objects, reached by number only, and no MkData name.
-#[path = "user_obj/mod.rs"]
-pub mod user_obj;
 /// The kernel's console lines kept for `log`, never on a hardened image.
 #[path = "log_tail/mod.rs"]
 pub mod log_tail;
@@ -59,6 +56,9 @@ pub mod served_run;
 /// The paging manager's lock, handed over in the order it was asked for.
 #[path = "ticket_lock/mod.rs"]
 pub mod ticket_lock;
+/// The person's files' objects, reached by number only, and no MkData name.
+#[path = "user_obj/mod.rs"]
+pub mod user_obj;
 
 /// The nsh/1 host's gate: the server profile alone, and the split.
 #[path = "nsh_gate/mod.rs"]

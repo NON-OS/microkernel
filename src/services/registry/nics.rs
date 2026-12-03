@@ -33,6 +33,10 @@
 pub(crate) enum Link {
     Wired,
     Wifi,
+    /// A lab build's second card, at the location it was built with: net.raw
+    /// sends and captures on it, and the stack never binds it. net.core and
+    /// net.l2 pick their cards by Wired and Wifi, so this one is never theirs.
+    Lab,
 }
 
 /// Every card, wired and Wi-Fi each in the order net.l2 and net.core try
@@ -62,4 +66,7 @@ pub(crate) const NICS: &[(&str, Link)] = &[
     ("driver.rtl8822ce0", Link::Wifi),
     ("driver.mt7921e0", Link::Wifi),
     ("driver.rtl8852be0", Link::Wifi),
+    // Spawned only by a lab build (nonos-lab-raw-net); in any other this
+    // names no running driver.
+    ("driver.virtio_net1", Link::Lab),
 ];

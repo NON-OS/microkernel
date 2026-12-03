@@ -49,6 +49,9 @@ def row_ranges(root, service):
     """The (lo, hi) ranges of every Ids entry in `service`'s row, or None."""
     files = ["scope_table.rs", "scope_rows.rs", "scope_hosts.rs", "scope_ids.rs", "scope_ids_nic.rs", "scope_lpss.rs"]
     text = "\n".join((root / BROKER / f).read_text() for f in files)
+    # The pin table names services with a location, not a row of ids; left
+    # in, its tuple would be taken for the service's row.
+    text = re.sub(r"\bconst PINS\b[^;]*;", "", text)
     m = re.search(r'\("' + re.escape(service) + r'",\s*([^\n]*)\),', text)
     if not m:
         return None
