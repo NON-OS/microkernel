@@ -18,7 +18,8 @@ import json, os, shutil, sys
 bins = sys.argv[1]
 for e in json.load(open("tools/nix/capsules.json")):
     dest = e.get("prebuilt") or ""
-    if not dest.startswith("target/upstream-"):
+    # Development-only capsules (go-proof, go-tests) are not in a release set.
+    if not dest.startswith("target/upstream-") or e.get("dev_only"):
         continue
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     shutil.copyfile(os.path.join(bins, e["slug"], e["bin"]), dest)
