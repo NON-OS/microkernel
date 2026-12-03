@@ -57,6 +57,12 @@ trap-thread-stack  built with nonos-trap-proof-thread-stack: once the frame
                    recurses on the second. Exactly one [TRAP] line, a kernel
                    stack overflow on that second stack with its fault address
                    and SP in the unmapped half below it
+proof-timer-fiq    built with nonos-proof-timer-fiq, on four CPUs: each moves
+                   the timer's PPI to Group 0, which a GICv3 signals as an FIQ,
+                   and says so; CPUs 1 to 3, idle once up, each take a hundred
+                   ticks through the FIQ vectors. The boot CPU stops at the
+                   check of the loader, masked, as in the core cell, whose
+                   markers it must reach, with no trap or panic on the way
 
 QEMU boots the arm64 Image made from the ELF (arm64_image.py), as real
 loaders do, with its device tree in x0. The kernel is a static PIE that
@@ -139,6 +145,9 @@ SPSR_M_EL1T = 0b0100
 
 ABORT_LINE = re.compile(rf"^\[TRAP\] KERNEL FATAL TRAP: Page Fault esr={HEX} elr={HEX} sp={HEX} origin=EL1$")
 ABORT_DETAIL = "[TRAP] far=0x0000400000000000 read not-present EL1"
+# The virt timer's EL1 physical PPI (src/arch/aarch64/timer/preemption).
+FIQ_MOVED = [f"[FIQ-PROOF] cpu={cpu} tick intid=30 in Group 0" for cpu in range(4)]
+FIQ_TOOK = [f"[FIQ-PROOF] cpu={cpu} took 100 ticks as FIQ" for cpu in (1, 2, 3)]
 EC_DATA_ABORT_SAME = 0x25
 DFSC_TRANSLATION_L0 = 0x04
 WNR = 1 << 6
@@ -236,6 +245,13 @@ def judge_sp0(lines, elf):
     elif elf is not None and elf.read(image_address(lines, elr), 4) != BRK_5350:
         failed.append(f"the instruction at elr {elr:#x} is not `brk #0x5350`")
     return failed + ran_on(lines)
+
+
+def judge_timer_fiq(lines, elf):
+    failed = [f"never printed: {line}" for line in FIQ_MOVED + FIQ_TOOK if line not in lines]
+    failed += [f"forbidden line: {line}" for line in lines
+               if "left in Group 1" in line or "FIQ EL" in line]
+    return failed + judge_core(lines, elf)
 
 
 def judge_abort(lines, elf):
@@ -356,9 +372,10 @@ CELLS = {
                             lambda lines: sum(bool(OVERFLOW_LINE.match(t)) for t in trap_lines(lines)) >= 2),
     "trap-thread-stack": (judge_thread_stack,
                           lambda lines: any(OVERFLOW_LINE.match(t) for t in trap_lines(lines))),
+    "proof-timer-fiq": (judge_timer_fiq, lambda lines: all(line in lines for line in FIQ_TOOK)),
 }
 # What a cell boots with beyond QEMU_FLAGS.
-CELL_FLAGS = {"trap-stack-overflow": ["-smp", "4"]}
+CELL_FLAGS = {"trap-stack-overflow": ["-smp", "4"], "proof-timer-fiq": ["-smp", "4"]}
 
 
 def kernel_args(elf, cell):
@@ -560,6 +577,14 @@ def self_test():
                                                                                "sp=0xFFFFFE8000017C10")], False),
         ("trap-stack-overflow", good_overflow + ["[NONOS] Core ready"], False),
         ("trap-stack-overflow", good_overflow + ["qemu-system-aarch64: terminating on signal 15"], True),
+        ("proof-timer-fiq", FIQ_MOVED + good_core + FIQ_TOOK, True),
+        ("proof-timer-fiq", FIQ_MOVED + good_core, False),
+        ("proof-timer-fiq", FIQ_MOVED[:3] + [FIQ_MOVED[3].replace("in Group 0", "left in Group 1")]
+         + good_core + FIQ_TOOK, False),
+        ("proof-timer-fiq", FIQ_MOVED + good_core + FIQ_TOOK[:2], False),
+        ("proof-timer-fiq", FIQ_MOVED + good_core[:2] + ["[TRAP] FIQ EL1 elr=0x0000000040100000"] + FIQ_TOOK,
+         False),
+        ("proof-timer-fiq", FIQ_MOVED + FIQ_TOOK, False),
     ]
     wrong = [(cell, i) for i, (cell, log, ok) in enumerate(cases)
              if (not CELLS[cell][0](log, None)) != ok]

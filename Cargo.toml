@@ -85,6 +85,9 @@ nonos-trap-proof-sp0 = []
 nonos-trap-proof-kernel-abort = []
 nonos-trap-proof-stack-overflow = []
 nonos-trap-proof-thread-stack = []
+# aarch64 boot lane only: the tick moved to Group 0, so a GICv3 delivers it
+# as an FIQ, and each CPU reports the ticks it took that way.
+nonos-proof-timer-fiq = []
 
 # x86_64 SMP boot proofs. No profile enables them. `nonos-shootdown-trace`
 # prints one line per TLB shootdown round (targets, starting targets,

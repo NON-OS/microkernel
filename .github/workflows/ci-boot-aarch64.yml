@@ -32,6 +32,10 @@ name: ci-boot-aarch64
 #   trap-thread-stack  two thread stacks from the stack window: the first is
 #                      written, freed and no longer translates, and the second
 #                      runs out into the guard below it with an overflow report
+#   proof-timer-fiq    the tick moved to GICv3 Group 0 on four CPUs, so it comes
+#                      as an FIQ; the three that idle each take a hundred ticks
+#                      through the FIQ vectors and the boot reaches the core
+#                      markers
 #
 # The runner is x86_64, so QEMU emulates the CPU (TCG). A core boot reaches
 # [INIT] Starting in seconds, so the deadline only bounds a hung boot.
@@ -88,6 +92,8 @@ jobs:
             target: nonos-mk-arm-trap-stack-overflow
           - cell: trap-thread-stack
             target: nonos-mk-arm-trap-thread-stack
+          - cell: proof-timer-fiq
+            target: nonos-mk-arm-proof-timer-fiq
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
         with:
