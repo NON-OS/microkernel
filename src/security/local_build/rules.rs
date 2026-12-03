@@ -31,7 +31,7 @@ mod admit;
 #[path = "rules_path.rs"]
 mod path;
 
-pub use admit::{local_admit, may_read_root, may_set_root, op_allowed, Refusal};
+pub use admit::{local_admit, may_read_root, Refusal};
 pub use path::{inside_root, narrow_root, normalize};
 
 /// Capability bits, as abi/caps.toml numbers them.

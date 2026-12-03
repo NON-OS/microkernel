@@ -51,22 +51,10 @@ pub fn local_admit(local_build: bool, requested: u64, caller_caps: u64) -> Resul
     Ok(requested)
 }
 
-/// Whether a request may run: an op that walks the whole store (a search,
-/// usage, the journal) is refused to a caller held to a root.
-pub fn op_allowed(rooted: bool, whole_store: bool) -> bool {
-    !(rooted && whole_store)
-}
-
 /// Whether `caller` may read the file root of `target`, each given as its
 /// thread group: the process itself, or the file service, which is the one
 /// that enforces it (`file_service` is the group that holds its endpoint).
 /// Nobody else learns where another process is held.
 pub fn may_read_root(caller: u32, target: u32, file_service: Option<u32>) -> bool {
     caller != 0 && (caller == target || file_service == Some(caller))
-}
-
-/// Whether `caller` may set the file root of `target`, whose parent is
-/// `parent_of_target`: the target itself or its parent, and never pid 0.
-pub fn may_set_root(caller: u32, target: u32, parent_of_target: Option<u32>) -> bool {
-    caller != 0 && (caller == target || parent_of_target == Some(caller))
 }

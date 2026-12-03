@@ -14,28 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What a rooted caller may not do, and who may read or set a root
-//! (rules_admit.rs).
+//! Who may read a process's file root (rules_admit.rs).
 
-use super::rules::{may_read_root, may_set_root, op_allowed};
-
-#[test]
-fn a_rooted_caller_may_not_walk_the_whole_store() {
-    assert!(op_allowed(false, true));
-    assert!(op_allowed(false, false));
-    assert!(op_allowed(true, false));
-    assert!(!op_allowed(true, true));
-}
-
-#[test]
-fn only_the_process_or_its_parent_sets_its_root() {
-    assert!(may_set_root(7, 7, Some(3)));
-    assert!(may_set_root(3, 7, Some(3)));
-    assert!(!may_set_root(4, 7, Some(3)));
-    assert!(!may_set_root(4, 7, None));
-    assert!(!may_set_root(0, 0, Some(0)));
-    assert!(!may_set_root(0, 7, Some(0)));
-}
+use super::rules::may_read_root;
 
 #[test]
 fn a_root_is_read_by_the_process_itself_or_the_file_service_alone() {
