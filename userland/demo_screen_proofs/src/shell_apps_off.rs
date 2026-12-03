@@ -35,4 +35,4 @@ pub use dim::dim;
 pub use expect::{expect, say_default};
 pub use failed::toast_failed;
 pub use mask::is_off;
-pub use open::{open, request};
+pub use open::{open, open_said, request};

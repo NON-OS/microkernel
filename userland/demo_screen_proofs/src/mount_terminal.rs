@@ -37,3 +37,5 @@ mod palette;
 mod rail;
 #[path = "../../capsule_terminal/src/term/mod.rs"]
 pub mod term;
+#[path = "../../capsule_terminal/src/world/mod.rs"]
+mod world;

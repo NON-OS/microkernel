@@ -145,16 +145,19 @@ dependencies = [
  "nonos_base64",
  "nonos_bench_core",
  "nonos_git",
+ "nonos_gitcred",
  "nonos_hash",
  "nonos_http",
  "nonos_hwreport",
  "nonos_inflate",
+ "nonos_launch_proto",
  "nonos_lock",
  "nonos_market_proto",
  "nonos_nox_config",
  "nonos_policy_proto",
  "nonos_route_link",
  "nonos_route_proof",
+ "nonos_scene",
  "nonos_shell",
  "nonos_socket",
  "nonos_tls",
@@ -329,6 +332,10 @@ name = "nonos_git"
 version = "0.2.0"
 
 [[package]]
+name = "nonos_gitcred"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_hash"
 version = "0.1.0"
 
@@ -343,6 +350,10 @@ version = "0.1.0"
 [[package]]
 name = "nonos_inflate"
 version = "0.3.0"
+
+[[package]]
+name = "nonos_launch_proto"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_lock"
@@ -380,6 +391,10 @@ dependencies = [
 
 [[package]]
 name = "nonos_route_proof"
+version = "0.1.0"
+
+[[package]]
+name = "nonos_scene"
 version = "0.1.0"
 
 [[package]]
