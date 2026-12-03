@@ -30,11 +30,20 @@ const fn tag4(b: &[u8; 4]) -> u64 {
 #[inline]
 unsafe fn sys6(n: u64, a: u64, b: u64, c: u64, d: u64, e: u64, f: u64) -> i64 {
     let ret: i64;
-    // SAFETY: the NONOS syscall ABI; the caller passes valid buffers.
+    // SAFETY: the NONOS syscall ABI on each architecture: x86_64 syscall (rax,
+    // rdi..r9, burning rcx and r11), aarch64 svc #0 (x8, x0..x5), riscv64
+    // ecall (a7, a0..a5); the caller passes valid buffers.
     unsafe {
+        #[cfg(target_arch = "x86_64")]
         core::arch::asm!("syscall", inlateout("rax") n as i64 => ret, in("rdi") a, in("rsi") b,
             in("rdx") c, in("r10") d, in("r8") e, in("r9") f,
             lateout("rcx") _, lateout("r11") _, options(nostack));
+        #[cfg(target_arch = "aarch64")]
+        core::arch::asm!("svc #0", inlateout("x0") a => ret, in("x1") b, in("x2") c,
+            in("x3") d, in("x4") e, in("x5") f, in("x8") n, options(nostack));
+        #[cfg(target_arch = "riscv64")]
+        core::arch::asm!("ecall", inlateout("a0") a => ret, in("a1") b, in("a2") c,
+            in("a3") d, in("a4") e, in("a5") f, in("a7") n, options(nostack));
     }
     ret
 }
