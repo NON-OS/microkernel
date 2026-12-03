@@ -19,9 +19,12 @@
 //! index that decodes re-encodes the same and never names a generation past
 //! its counter; and a table driven by decoded requests keeps its invariants
 //! (no release without the person's grant, never more than SLOTS entries).
+//! The same bytes as a RELEASE reply: one that is taken builds a header with
+//! no CR or LF but its own ending, and placing it never panics.
 
 #![no_main]
 use libfuzzer_sys::fuzz_target;
+use nonos_gitcred::client::{authorized, basic, released};
 use nonos_gitcred::index::Index;
 use nonos_gitcred::wire::{self, Frame};
 use nonos_gitcred::{plain, Asker, Entry, Table, SLOTS};
@@ -33,6 +36,15 @@ fuzz_target!(|data: &[u8]| {
     if let Some(i) = Index::decode(data) {
         assert_eq!(i.encode(), data);
         assert!(i.slots.iter().all(|&g| g < i.next));
+    }
+    if let Some(seq) = data.get(..4).map(|b| u32::from_le_bytes(b.try_into().unwrap())) {
+        if let Ok(r) = released(data, seq) {
+            let header = basic(&r);
+            let line = header.bytes();
+            assert!(line.ends_with(b"\r\n"));
+            assert!(!line[..line.len() - 2].iter().any(|&b| b == b'\r' || b == b'\n'));
+            let _ = authorized(data, &header);
+        }
     }
     // The same bytes as each op's body, past a pid.
     let _ = wire::parse_index(Frame(data));
