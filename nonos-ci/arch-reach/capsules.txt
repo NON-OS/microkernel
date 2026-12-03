@@ -6,6 +6,20 @@
 # each row to a capsule that exists and a target the tree has. Every NONOS
 # capsule without a row here must build, and be an ELF for that machine.
 
+userland/capsule_cpython aarch64-nonos-user,riscv64-nonos-user
+    CPython is linked against the NONOS C library, musl with its system-call layer replaced
+    (userland/nonos_musl), whose overlay carries arch/x86_64 alone and whose build passes an
+    x86_64 target. A port is that layer's syscall_arch.h for each architecture.
+userland/capsule_go_proof aarch64-nonos-user,riscv64-nonos-user
+    The NONOS Go port (userland/nonos_go) patches the runtime for GOOS=nonos on GOARCH=amd64
+    only; its toolchain builds no other architecture. A port is the runtime's per-architecture
+    entry, signal and system-call files for arm64 and riscv64.
+userland/capsule_go_tests aarch64-nonos-user,riscv64-nonos-user
+    Built by the same amd64-only Go port as go-proof (userland/nonos_go), so it waits on the same
+    runtime port.
+userland/capsule_libc_test aarch64-nonos-user,riscv64-nonos-user
+    The C library's test suite, built against the NONOS musl (userland/nonos_musl), whose
+    system-call overlay is x86_64 only, as for CPython.
 userland/capsule_nonos_install aarch64-nonos-user,riscv64-nonos-user
     The installer is written wholly in x86_64 assembly (src/arch/x86_64/asm), system calls and
     all. A port is a rewrite: in Rust over libc, or in each architecture's assembly.
