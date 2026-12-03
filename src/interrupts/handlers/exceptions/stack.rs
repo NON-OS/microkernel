@@ -49,7 +49,7 @@ fn analyze_stack_fault(ctx: &ExceptionContext, error_code: u64) {
 
 fn terminate_user_process(_ctx: &ExceptionContext) -> ! {
     crate::log::logger::log_error!("Terminating user process: stack overflow");
-    crate::process::exit::exit_and_yield(-11, true)
+    crate::process::exit::end_group_on_exception(crate::process::signal::SIGSEGV, -11)
 }
 
 fn kernel_panic(_ctx: &ExceptionContext) {

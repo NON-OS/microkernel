@@ -75,5 +75,5 @@ fn log_instruction_bytes(ctx: &ExceptionContext) {
 
 fn terminate_user_process(_ctx: &ExceptionContext) -> ! {
     crate::log::logger::log_error!("Terminating user process: invalid instruction");
-    crate::process::exit::exit_and_yield(-4, true)
+    crate::process::exit::end_group_on_exception(crate::process::signal::SIGILL, -4)
 }

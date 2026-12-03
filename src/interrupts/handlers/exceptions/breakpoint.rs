@@ -44,7 +44,7 @@ fn handle_user_breakpoint(ctx: &ExceptionContext) -> ! {
         "User process hit breakpoint at {} without debugger attached",
         redact_address(ctx.instruction_pointer)
     );
-    crate::process::exit::exit_and_yield(SIGTRAP, true)
+    crate::process::exit::end_group_on_exception(crate::process::signal::SIGTRAP, SIGTRAP)
 }
 
 fn handle_kernel_breakpoint(ctx: &ExceptionContext) {

@@ -37,7 +37,7 @@ pub fn handle(frame: InterruptStackFrame) {
 
 fn terminate_user_process(_ctx: &ExceptionContext) -> ! {
     crate::log::logger::log_error!("Terminating user process due to divide error");
-    crate::process::exit::exit_and_yield(-8, true)
+    crate::process::exit::end_group_on_exception(crate::process::signal::SIGFPE, -8)
 }
 
 fn kernel_panic(_ctx: &ExceptionContext) {

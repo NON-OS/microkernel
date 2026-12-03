@@ -21,6 +21,8 @@ lines that keep it from hanging a CPU or tearing a thread down twice.
   - Teardown gives up a dead thread's claims, and runs once per process.
   - exit_and_yield waits, answering shootdowns, for a teardown another CPU
     holds.
+  - Every x86 exception handler ends a user thread through
+    end_group_on_exception, never exit_and_yield itself.
   - The threads ended are chosen by fault_select::ends, the function the
     Lean model (Formal/Cap/FaultGroup.lean) is proved against, in a file
     that imports nothing so the extraction reads it alone.
@@ -67,9 +69,20 @@ ABSENT = {"src/process/exit/fault_group.rs": ["ENDING.lock()"],
           # The proof's extraction reads fault_select.rs alone.
           "src/process/exit/fault_select.rs": ["use ", "crate::"]}
 
+# Every x86 exception handler ends a user thread through the group end: one
+# that called exit_and_yield itself would end only the faulting thread.
+HANDLERS = "src/interrupts/handlers/exceptions"
 
-def check(read):
+
+def handler_files(root):
+    return sorted(str(p.relative_to(root)) for p in (root / HANDLERS).rglob("*.rs"))
+
+
+def check(read, handlers=()):
     bad = []
+    for path in handlers:
+        if "exit_and_yield(" in read(path):
+            bad.append(f"{path}: ends a user thread with exit_and_yield, not end_group_on_exception")
     for path, pins in PINS.items():
         text = read(path)
         for pin in pins:
@@ -84,20 +97,24 @@ def check(read):
 
 
 def self_test(root):
-    files = {p: (root / p).read_text() for p in set(PINS) | set(ABSENT)}
-    assert not check(files.__getitem__), "the tree itself fails"
+    hs = handler_files(root)
+    files = {p: (root / p).read_text() for p in set(PINS) | set(ABSENT) | set(hs)}
+    assert not check(files.__getitem__, hs), "the tree itself fails"
     mutants = []
     for path, pins in PINS.items():
         for pin in pins:
             mutants.append((path, pin, None))
     mutants.append(("src/process/exit/fault_group.rs", "crate::smp::serve_shootdowns();\n        core::hint", "core::hint"))
     mutants.append(("src/process/exit/fault_group.rs", "crate::smp::lock_responsive(&ENDING)", "ENDING.lock()"))
+    pf = HANDLERS + "/page_fault.rs"
+    mutants.append((pf, "crate::process::exit::end_group_on_exception(crate::process::signal::SIGSEGV, -11)",
+                    "crate::process::exit::exit_and_yield(-11, true)"))
     mutants.append(("src/process/exit/fault_select.rs", "pub fn ends(", "use crate::process::core::Pid;\npub fn ends("))
     for path, old, new in mutants:
         m = dict(files)
         assert old in m[path], (path, old)
         m[path] = m[path].replace(old, "") if new is None else m[path].replace(old, new, 1)
-        if not check(m.__getitem__):
+        if not check(m.__getitem__, hs):
             sys.exit(f"check_fault_group: self-test: a mutant of {path} passed: {old.strip().splitlines()[0]!r}")
     print(f"check_fault_group: self-test: {len(mutants)} mutants, each refused")
 
@@ -110,10 +127,11 @@ def main():
     if a.self_test:
         self_test(a.root)
         return 0
-    bad = check(lambda p: (a.root / p).read_text())
+    hs = handler_files(a.root)
+    bad = check(lambda p: (a.root / p).read_text(), hs)
     for line in bad:
         print(f"check_fault_group: {line}")
-    print(f"check_fault_group: {sum(map(len, PINS.values()))} pins, {len(bad)} broken")
+    print(f"check_fault_group: {sum(map(len, PINS.values()))} pins and {len(hs)} exception handlers, {len(bad)} broken")
     return 1 if bad else 0
 
 

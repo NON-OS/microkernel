@@ -136,5 +136,5 @@ fn log_instruction_context(ctx: &ExceptionContext) {
 // capsule's timer tick.
 fn terminate_user_process() -> ! {
     crate::log::logger::log_error!("Terminating user process: general protection fault");
-    crate::process::exit::exit_and_yield(0x8000_0000u32 as i32, true)
+    crate::process::exit::end_group_on_exception(crate::process::signal::SIGSEGV, 0x8000_0000u32 as i32)
 }

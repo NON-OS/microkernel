@@ -37,7 +37,7 @@ pub fn handle(frame: InterruptStackFrame) {
 
 fn terminate_user_process(_ctx: &ExceptionContext) -> ! {
     crate::log::logger::log_error!("User process exceeded array bounds");
-    crate::process::exit::exit_and_yield(-11, true)
+    crate::process::exit::end_group_on_exception(crate::process::signal::SIGSEGV, -11)
 }
 
 fn kernel_bounds_error(_ctx: &ExceptionContext) -> ! {

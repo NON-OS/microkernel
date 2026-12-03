@@ -77,7 +77,7 @@ fn log_segment_error(error: &SegmentErrorCode) {
 
 fn terminate_user_process(_ctx: &ExceptionContext) -> ! {
     crate::log::logger::log_error!("Terminating user process: segment not present");
-    crate::process::exit::exit_and_yield(-12, true)
+    crate::process::exit::end_group_on_exception(crate::process::signal::SIGSEGV, -12)
 }
 
 fn kernel_panic(_ctx: &ExceptionContext) {

@@ -18,7 +18,7 @@ use crate::interrupts::handlers::exceptions::context::ExceptionContext;
 
 pub(crate) fn finish_debug_exception(ctx: &ExceptionContext) -> ! {
     if ctx.is_user_mode() {
-        crate::process::exit::exit_and_yield(5, true)
+        crate::process::exit::end_group_on_exception(crate::process::signal::SIGTRAP, 5)
     }
     crate::boot::panic::fatal();
 }
