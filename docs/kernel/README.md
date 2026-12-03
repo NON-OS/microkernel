@@ -72,18 +72,18 @@ Read them in order for the whole story, from the bootloader's jump to a fatal st
 | Folder | Files | Lines | What it holds |
 |---|---:|---:|---|
 | `src/arch` | 1567 | 77576 | Architecture code: x86_64, the aarch64 preview and a riscv64 backend that boots under QEMU as far as its unported VM layer. Syscall entry, ACPI, VT-d and AMD-Vi units, interrupt controllers, paging. |
-| `src/boot` | 61 | 3235 | The handoff from the bootloader, early init order, boot stop and panic screens. |
+| `src/boot` | 68 | 3368 | The handoff from the bootloader, early init order, boot stop and panic screens. |
 | `src/bus` | 19 | 1153 | The first PCI scan, BAR assignment for unassigned endpoints, AER reports. |
-| `src/capabilities` | 72 | 3754 | The capability list, the bit helpers and the capability token. |
+| `src/capabilities` | 26 | 1296 | The capability list, the bit helpers and the capability token. |
 | `src/crypto` | 318 | 23569 | Hashes, ciphers, signatures, post-quantum code and the random source. |
 | `src/drivers` | 118 | 8833 | The full PCI scan and config access, VMD, driver safety helpers, the virtio-rng probe. |
-| `src/elf` | 289 | 11424 | ELF parsing and loading, relocation, ASLR. |
+| `src/elf` | 82 | 2809 | ELF parsing and loading, relative relocations, ASLR. |
 | `src/entry` | 4 | 178 | The out of memory handler, the VGA fallback and the security status line. |
 | `src/fs` | 178 | 9007 | The encrypted data volume, and the spawn entries of the vfs and ramfs capsules. |
 | `src/hardware` | 464 | 21127 | The hardware broker, and the kernel side of each driver capsule. |
 | `src/interrupts` | 112 | 5325 | The IDT, APIC and PIC handling, interrupt service routines, the timer interrupt. |
 | `src/ipc` | 20 | 1487 | Inboxes, the message envelope and the router. |
-| `src/kernel_core` | 125 | 5972 | The boot sequence, capsule spawn and the graphics surface registry. |
+| `src/kernel_core` | 201 | 10421 | The boot sequence, capsule spawn and the graphics surface registry. |
 | `src/log` | 19 | 985 | The kernel log and its backends. |
 | `src/memory` | 642 | 29095 | Physical and virtual memory, paging, the heap, DMA allocators, [IOMMU domains](../overview/glossary-hardware-broker.md#iommu-domain), the boot nonce, the KASLR slide code that nothing calls, memory encryption. |
 | `src/nonos_time` | 7 | 420 | Not compiled. |
@@ -92,7 +92,7 @@ Read them in order for the whole story, from the bootloader's jump to a fatal st
 | `src/security` | 419 | 23531 | Capsule attestation, manifest checks, the trust anchor, the boot session, the TPM transport. |
 | `src/services` | 28 | 1438 | The service endpoint registry, [peer lists](../overview/glossary-peer-list.md#peer-list) and capsule liveness. |
 | `src/smp` | 65 | 4176 | Starting the other CPUs, IPIs and per CPU data. |
-| `src/sys` | 156 | 6843 | The serial console, GDT and IDT setup, APIC helpers, clock, diagnostics, boot benchmarks. |
+| `src/sys` | 155 | 6984 | The serial console, IDT setup, APIC helpers, clock, diagnostics, boot benchmarks. |
 | `src/syscall` | 286 | 14644 | The syscall ABI registry, the capability contract, the dispatch and the handlers. |
 | `src/time` | 4 | 197 | Elapsed time since boot from the CPU counter. |
 | `src/usercopy` | 19 | 896 | Checked copies between user and kernel memory. |

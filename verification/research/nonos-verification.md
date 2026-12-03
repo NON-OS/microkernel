@@ -430,16 +430,15 @@ thread holds the lock at any time; a ticket lock additionally serves waiters in
 arrival order, so acquisition is fair and starvation-free. The lock and unlock
 operations are inverses on the held state.
 
-**Theorem 10j (Reader-writer and sequence locks; `Rwlock`, `Seqlock`).** The
-reader-writer lock admits any number of readers or a single writer but never
-both, and the sequence lock's even-odd counter discipline lets a reader detect
-any writer that overlapped its critical section, so a torn read is always caught
-and retried rather than returned.
+**Theorem 10j (Sequence lock; `Seqlock`).** The sequence lock's even-odd
+counter discipline lets a reader detect any writer that overlapped its critical
+section, so a torn read is always caught and retried rather than returned. The
+kernel's `SeqLock` follows it, and so does the clock page, written by `publish`
+and read by the C library.
 
-**Theorem 10k (Counting semaphore and futex; `Semaphore`, `Futex`).** The
-semaphore count never goes negative and equals the initial permits plus signals
-minus successful waits; the futex wait queue releases waiters in first-in
-first-out order and a wake never loses a waiter that was enqueued before it.
+**Theorem 10k (Futex; `Futex`).** The futex wait queue releases waiters in
+first-in first-out order and a wake never loses a waiter that was enqueued
+before it.
 
 **Theorem 10l (Barriers; `Barrier`).** A barrier releases no participant until
 all have arrived, and once released it resets cleanly for the next round, so no
@@ -914,9 +913,9 @@ The priority scheduler, the rate limiters, the process-identifier
 allocator, the descriptor table, spawn admission, teardown, epoch reclamation,
 and signal delivery.
 
-**Synchronization (8).** `Spinlock`, `Mutex`, `Ticket`, `Rwlock`, `Seqlock`,
-`Semaphore`, `Futex`, `Barrier`. Mutual exclusion, fair ticketing, reader-writer
-and sequence locks, counting semaphores, the futex queue, and barriers.
+**Synchronization (6).** `Spinlock`, `Mutex`, `Ticket`, `Seqlock`, `Futex`,
+`Barrier`. Mutual exclusion, fair ticketing, the sequence lock, the futex queue,
+and barriers.
 
 **Interprocess communication and dispatch (7).** `Ipc`, `Endpoint`, `Ring`,
 `Dispatch`, `Syscall`, `SyscallRoute`, `ServiceRegistry`. Message and endpoint

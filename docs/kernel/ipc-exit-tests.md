@@ -10,7 +10,6 @@ At teardown `release_pending_replies_for_pid` drops every pending call the proce
 
 ## Code that is present but not used
 
-- `src/ipc/nonos_channel` also holds `bus.rs`, `channel.rs` and `stats.rs`, but its module file declares only `error`, `hash`, `limits` and `message`, so the channel bus is not compiled (`src/ipc/nonos_channel/mod.rs`, its `mod` lines).
 - `kernel_route_ipc` and `kernel_check_ipc_permission` have no caller at this commit; the send path calls `kernel_route_ipc_corr` (`src/ipc/kernel_ipc.rs`, `fn kernel_route_ipc_corr`).
 
 ## Tests and proofs
