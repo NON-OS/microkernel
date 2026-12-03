@@ -24,6 +24,11 @@ use std::cell::RefCell;
 #[path = "desk_parts.rs"]
 mod parts;
 pub use parts::{layer_content_parts, present_layer_parts};
+#[path = "desk_clip.rs"]
+mod clip;
+pub use clip::{
+    clipboard_clear, clipboard_clear_if, clipboard_copy, clipboard_generation, clipboard_paste, set_from_elsewhere,
+};
 
 pub const COMPOSITOR: u32 = 10;
 pub const WM: u32 = 11;
@@ -82,6 +87,10 @@ pub struct Desk {
     pub height: u32,
     pub clipboard_on: bool,
     pub clipboard: Vec<u8>,
+    /// How many times the clipboard changed, and whether this process made
+    /// its entry, as the clipboard service answers OP_GENERATION.
+    pub clipboard_generation: u64,
+    pub clipboard_mine: bool,
     pub calls: Vec<Call>,
     /// The keyed layers the compositor holds, bottom first.
     pub layers: Vec<KeyedLayer>,
@@ -125,6 +134,8 @@ impl Default for Desk {
             height: 800,
             clipboard_on: false,
             clipboard: Vec::new(),
+            clipboard_generation: 0,
+            clipboard_mine: false,
             calls: Vec::new(),
             layers: Vec::new(),
             windows: Vec::new(),
@@ -532,24 +543,6 @@ pub fn window_raise(_port: u32, _r: u32, window_id: u32) -> Result<(), &'static 
 
 pub fn subscribe(_port: u32, _request_id: u32, kind_mask: u32) -> Result<(), &'static str> {
     call(Call::Subscribe(kind_mask))
-}
-
-pub fn clipboard_copy(text: &[u8]) -> Result<(), &'static str> {
-    with(|d| d.clipboard = text.to_vec());
-    Ok(())
-}
-
-pub fn clipboard_paste(out: &mut [u8]) -> Result<usize, &'static str> {
-    with(|d| {
-        let n = d.clipboard.len().min(out.len());
-        out[..n].copy_from_slice(&d.clipboard[..n]);
-        Ok(n)
-    })
-}
-
-pub fn clipboard_clear() -> Result<(), &'static str> {
-    with(|d| d.clipboard.clear());
-    Ok(())
 }
 
 /// OP_PRESENT_LAYER as the compositor keeps it (state/present_rule.rs

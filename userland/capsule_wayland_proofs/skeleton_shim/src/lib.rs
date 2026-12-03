@@ -135,7 +135,7 @@ pub mod clients {
         };
     }
     pub mod clipboard {
-        pub use crate::desk::{clipboard_clear, clipboard_copy, clipboard_paste};
+        pub use crate::desk::{clipboard_clear, clipboard_clear_if, clipboard_copy, clipboard_generation, clipboard_paste};
     }
     pub mod input_router {
         pub use crate::desk::subscribe;

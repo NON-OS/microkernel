@@ -119,7 +119,7 @@ fn act(line: &str, clients: &mut [Client]) {
         },
         Some("clip-set") => {
             let text = line[8..].trim_start().as_bytes().to_vec();
-            nonos_app_skeleton::desk::with(|d| d.clipboard = text);
+            nonos_app_skeleton::desk::set_from_elsewhere(text);
         }
         Some("clip") => nonos_app_skeleton::desk::with(|d| {
             eprintln!("[host] clipboard: {:?}", String::from_utf8_lossy(&d.clipboard));
