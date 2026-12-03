@@ -70,7 +70,7 @@ def core.option.Option.Insts.CoreFmtDebug {T : Type} (fmtDebugInst :
 }
 
 /-- [nonos_m_drivers_pci_types_device::drivers::pci::constants::helpers::class_name]:
-    Source: 'src/drivers/pci/../../../../../../../src/drivers/pci/constants/helpers.rs', lines 27:0-52:1
+    Source: 'src/drivers/pci/../../../../../../../src/drivers/pci/constants/helpers.rs', lines 26:0-51:1
     Visibility: public -/
 def drivers.pci.constants.helpers.class_name
   (class1 : Std.U8) : Result Str := do
@@ -374,7 +374,7 @@ def drivers.pci.types.class_code.ClassCode.name
   sorry
 
 /-- [nonos_m_drivers_pci_types_device::drivers::pci::types::class_code::{impl core::fmt::Display for nonos_m_drivers_pci_types_device::drivers::pci::types::class_code::ClassCode}::fmt]:
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/class_code.rs', lines 66:4-68:5
+    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/class_code.rs', lines 46:4-48:5
     Visibility: public -/
 def drivers.pci.types.class_code.ClassCode.Insts.CoreFmtDisplay.fmt
   (self : drivers.pci.types.class_code.ClassCode) (f : core.fmt.Formatter) :
@@ -396,7 +396,7 @@ def drivers.pci.types.class_code.ClassCode.Insts.CoreFmtDisplay.fmt
   core.fmt.Formatter.write_fmt f a3
 
 /-- Trait implementation: [nonos_m_drivers_pci_types_device::drivers::pci::types::class_code::{impl core::fmt::Display for nonos_m_drivers_pci_types_device::drivers::pci::types::class_code::ClassCode}]
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/class_code.rs', lines 65:0-69:1 -/
+    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/class_code.rs', lines 45:0-49:1 -/
 @[reducible]
 def drivers.pci.types.class_code.ClassCode.Insts.CoreFmtDisplay :
   core.fmt.Display drivers.pci.types.class_code.ClassCode := {
@@ -624,7 +624,7 @@ def drivers.pci.types.power.PowerManagementInfo.Insts.CoreFmtDebug :
 }
 
 /-- [nonos_m_drivers_pci_types_device::drivers::pci::types::pcie::{impl core::fmt::Debug for nonos_m_drivers_pci_types_device::drivers::pci::types::pcie::PcieDeviceType}::fmt]:
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/pcie.rs', lines 59:22-59:27
+    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/pcie.rs', lines 36:22-36:27
     Visibility: public -/
 def drivers.pci.types.pcie.PcieDeviceType.Insts.CoreFmtDebug.fmt
   (self : drivers.pci.types.pcie.PcieDeviceType) (f : core.fmt.Formatter) :
@@ -654,7 +654,7 @@ def drivers.pci.types.pcie.PcieDeviceType.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter.debug_tuple_field1_finish f (toStr "Unknown") __self_01
 
 /-- Trait implementation: [nonos_m_drivers_pci_types_device::drivers::pci::types::pcie::{impl core::fmt::Debug for nonos_m_drivers_pci_types_device::drivers::pci::types::pcie::PcieDeviceType}]
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/pcie.rs', lines 59:22-59:27 -/
+    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/pcie.rs', lines 36:22-36:27 -/
 @[reducible]
 def drivers.pci.types.pcie.PcieDeviceType.Insts.CoreFmtDebug : core.fmt.Debug
   drivers.pci.types.pcie.PcieDeviceType := {

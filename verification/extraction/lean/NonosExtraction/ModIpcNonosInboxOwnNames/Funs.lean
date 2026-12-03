@@ -67,4 +67,18 @@ def ipc.nonos_inbox.own_names.stdout (pid : Std.U32) : Result String := do
   let s ← alloc.fmt.format a1
   core.hint.must_use s
 
+/-- [nonos_m_ipc_nonos_inbox_own_names::ipc::nonos_inbox::own_names::stderr]:
+    Source: 'src/ipc/nonos_inbox/../../../../../../../src/ipc/nonos_inbox/own_names.rs', lines 46:0-48:1
+    Visibility: public -/
+def ipc.nonos_inbox.own_names.stderr (pid : Std.U32) : Result String := do
+  let a ← core.fmt.rt.Argument.new_display U32.Insts.CoreFmtDisplay pid
+  let a1 ←
+    core.fmt.Arguments.new
+      (Array.make 10#usize [
+        7#u8, 115#u8, 116#u8, 100#u8, 101#u8, 114#u8, 114#u8, 46#u8, 192#u8,
+        0#u8
+        ]) (Array.make 1#usize [ a ])
+  let s ← alloc.fmt.format a1
+  core.hint.must_use s
+
 end nonos_m_ipc_nonos_inbox_own_names

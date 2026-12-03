@@ -32,7 +32,7 @@ def elf.types.constants.phdr_flags.PF_X : Result Std.U32 := 1#u32 <<< 0#i32
 def elf.types.constants.phdr_flags.PF_W : Result Std.U32 := 1#u32 <<< 1#i32
 
 /-- [nonos_m_elf_loader_core_load_segment_validate::elf::types::program::permissions::{nonos_m_elf_loader_core_load_segment_validate::elf::types::program::state::ProgramHeader}::is_writable]:
-    Source: 'src/elf/../../../../../../src/elf/types/program/permissions.rs', lines 24:4-26:5
+    Source: 'src/elf/../../../../../../src/elf/types/program/permissions.rs', lines 21:4-23:5
     Visibility: public -/
 def elf.types.program.permissions.ProgramHeader.is_writable
   (self : elf.types.program.state.ProgramHeader) : Result Bool := do
@@ -41,7 +41,7 @@ def elf.types.program.permissions.ProgramHeader.is_writable
   ok (i1 != 0#u32)
 
 /-- [nonos_m_elf_loader_core_load_segment_validate::elf::types::program::permissions::{nonos_m_elf_loader_core_load_segment_validate::elf::types::program::state::ProgramHeader}::is_executable]:
-    Source: 'src/elf/../../../../../../src/elf/types/program/permissions.rs', lines 27:4-29:5
+    Source: 'src/elf/../../../../../../src/elf/types/program/permissions.rs', lines 24:4-26:5
     Visibility: public -/
 def elf.types.program.permissions.ProgramHeader.is_executable
   (self : elf.types.program.state.ProgramHeader) : Result Bool := do

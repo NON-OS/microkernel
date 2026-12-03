@@ -14,17 +14,13 @@ set_option maxRecDepth 2048
 
 namespace nonos_m_hardware_broker_mmio_forbidden
 
-/-- [nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::touches::closure]
-    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 30:40-30:85 -/
-def hardware.broker.mmio.forbidden.touches.closure := Std.U64 × Std.U64
-
 /-- [nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::page_span::closure#1]
-    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 42:71-42:89 -/
+    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 54:71-54:89 -/
 @[reducible]
 def hardware.broker.mmio.forbidden.page_span.closure_1 := Std.U64
 
 /-- [nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::page_span::closure]
-    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 42:37-42:65 -/
+    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 54:37-54:65 -/
 @[reducible]
 def hardware.broker.mmio.forbidden.page_span.closure := Std.U64
 

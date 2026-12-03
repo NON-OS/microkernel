@@ -383,86 +383,8 @@ def smp.types.CpuDescriptor.set_identity
   core.sync.atomic.AtomicU32Align4U32.store self.apic_id apic_id
     core.sync.atomic.Ordering.Release
 
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::get_numa_node]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 213:4-215:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.get_numa_node
-  (self : smp.types.CpuDescriptor) : Result Std.U32 := do
-  ok self.numa_node
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::get_stack_base]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 218:4-220:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.get_stack_base
-  (self : smp.types.CpuDescriptor) : Result Std.U64 := do
-  core.sync.atomic.AtomicU64Align8U64.load self.stack_base
-    core.sync.atomic.Ordering.Acquire
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::get_stack_size]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 223:4-225:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.get_stack_size
-  (self : smp.types.CpuDescriptor) : Result Std.Usize := do
-  core.sync.atomic.AtomicUsizeAlign8Usize.load self.stack_size
-    core.sync.atomic.Ordering.Acquire
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::get_idle_cycles]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 228:4-230:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.get_idle_cycles
-  (self : smp.types.CpuDescriptor) : Result Std.U64 := do
-  core.sync.atomic.AtomicU64Align8U64.load self.idle_cycles
-    core.sync.atomic.Ordering.Relaxed
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::get_total_cycles]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 233:4-235:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.get_total_cycles
-  (self : smp.types.CpuDescriptor) : Result Std.U64 := do
-  core.sync.atomic.AtomicU64Align8U64.load self.total_cycles
-    core.sync.atomic.Ordering.Relaxed
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::get_current_pid]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 238:4-240:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.get_current_pid
-  (self : smp.types.CpuDescriptor) : Result Std.U32 := do
-  core.sync.atomic.AtomicU32Align4U32.load self.current_pid
-    core.sync.atomic.Ordering.Relaxed
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::get_preempt_disable_count]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 243:4-245:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.get_preempt_disable_count
-  (self : smp.types.CpuDescriptor) : Result Std.U32 := do
-  core.sync.atomic.AtomicU32Align4U32.load self.preempt_disable_count
-    core.sync.atomic.Ordering.Relaxed
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::is_in_interrupt]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 248:4-250:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.is_in_interrupt
-  (self : smp.types.CpuDescriptor) : Result Bool := do
-  core.sync.atomic.AtomicBoolAlign1U8.load self.in_interrupt
-    core.sync.atomic.Ordering.Relaxed
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::get_last_error]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 253:4-255:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.get_last_error
-  (self : smp.types.CpuDescriptor) : Result Std.U32 := do
-  core.sync.atomic.AtomicU32Align4U32.load self.last_error
-    core.sync.atomic.Ordering.Relaxed
-
-/-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuDescriptor}::get_utilization]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 258:4-265:5
-    Visibility: public -/
-def smp.types.CpuDescriptor.get_utilization
-  (self : smp.types.CpuDescriptor) : Result F64 := do
-  sorry
-
 /-- [nonos_m_smp_types::smp::types::{impl core::fmt::Debug for nonos_m_smp_types::smp::types::CpuStats}::fmt]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 276:9-276:14
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 221:9-221:14
     Visibility: public -/
 def smp.types.CpuStats.Insts.CoreFmtDebug.fmt
   (self : smp.types.CpuStats) (f : core.fmt.Formatter) :
@@ -486,7 +408,7 @@ def smp.types.CpuStats.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_struct_fields_finish f (toStr "CpuStats") s values
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::fmt::Debug for nonos_m_smp_types::smp::types::CpuStats}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 276:9-276:14 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 221:9-221:14 -/
 @[reducible]
 def smp.types.CpuStats.Insts.CoreFmtDebug : core.fmt.Debug smp.types.CpuStats
   := {
@@ -494,7 +416,7 @@ def smp.types.CpuStats.Insts.CoreFmtDebug : core.fmt.Debug smp.types.CpuStats
 }
 
 /-- [nonos_m_smp_types::smp::types::{impl core::fmt::Debug for nonos_m_smp_types::smp::types::SmpStats}::fmt]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 268:9-268:14
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 213:9-213:14
     Visibility: public -/
 def smp.types.SmpStats.Insts.CoreFmtDebug.fmt
   (self : smp.types.SmpStats) (f : core.fmt.Formatter) :
@@ -511,7 +433,7 @@ def smp.types.SmpStats.Insts.CoreFmtDebug.fmt
     (toStr "per_cpu") dyn3
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::fmt::Debug for nonos_m_smp_types::smp::types::SmpStats}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 268:9-268:14 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 213:9-213:14 -/
 @[reducible]
 def smp.types.SmpStats.Insts.CoreFmtDebug : core.fmt.Debug smp.types.SmpStats
   := {
@@ -519,70 +441,70 @@ def smp.types.SmpStats.Insts.CoreFmtDebug : core.fmt.Debug smp.types.SmpStats
 }
 
 /-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuStats}::cpu_id]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 288:4-290:5
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 233:4-235:5
     Visibility: public -/
 def smp.types.CpuStats.impl.cpu_id
   (self : smp.types.CpuStats) : Result Std.U32 := do
   ok self.cpu_id
 
 /-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuStats}::apic_id]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 293:4-295:5
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 238:4-240:5
     Visibility: public -/
 def smp.types.CpuStats.impl.apic_id
   (self : smp.types.CpuStats) : Result Std.U32 := do
   ok self.apic_id
 
 /-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuStats}::state]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 298:4-300:5
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 243:4-245:5
     Visibility: public -/
 def smp.types.CpuStats.impl.state
   (self : smp.types.CpuStats) : Result smp.types.CpuState := do
   ok self.state
 
 /-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuStats}::idle_cycles]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 303:4-305:5
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 248:4-250:5
     Visibility: public -/
 def smp.types.CpuStats.impl.idle_cycles
   (self : smp.types.CpuStats) : Result Std.U64 := do
   ok self.idle_cycles
 
 /-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuStats}::total_cycles]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 308:4-310:5
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 253:4-255:5
     Visibility: public -/
 def smp.types.CpuStats.impl.total_cycles
   (self : smp.types.CpuStats) : Result Std.U64 := do
   ok self.total_cycles
 
 /-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuStats}::current_pid]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 313:4-315:5
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 258:4-260:5
     Visibility: public -/
 def smp.types.CpuStats.impl.current_pid
   (self : smp.types.CpuStats) : Result Std.U32 := do
   ok self.current_pid
 
 /-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::CpuStats}::utilization]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 318:4-323:5
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 263:4-268:5
     Visibility: public -/
 def smp.types.CpuStats.utilization
   (self : smp.types.CpuStats) : Result F64 := do
   sorry
 
 /-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::SmpStats}::cpu_count]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 328:4-330:5
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 273:4-275:5
     Visibility: public -/
 def smp.types.SmpStats.impl.cpu_count
   (self : smp.types.SmpStats) : Result Std.Usize := do
   ok self.cpu_count
 
 /-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::SmpStats}::cpus_online]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 333:4-335:5
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 278:4-280:5
     Visibility: public -/
 def smp.types.SmpStats.impl.cpus_online
   (self : smp.types.SmpStats) : Result Std.Usize := do
   ok self.cpus_online
 
 /-- [nonos_m_smp_types::smp::types::{nonos_m_smp_types::smp::types::SmpStats}::bsp_apic_id]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 338:4-340:5
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 283:4-285:5
     Visibility: public -/
 def smp.types.SmpStats.impl.bsp_apic_id
   (self : smp.types.SmpStats) : Result Std.U32 := do

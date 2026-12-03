@@ -16,7 +16,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_syscall_dispatch_router_microkernel_ops_ops1
 
 /-- [nonos_m_syscall_dispatch_router_microkernel_ops_ops1::syscall::dispatch::router::microkernel_ops::ops1::matches]:
-    Source: 'src/syscall/dispatch/router/microkernel_ops/../../../../../../../../../src/syscall/dispatch/router/microkernel_ops/ops1.rs', lines 22:0-69:1 -/
+    Source: 'src/syscall/dispatch/router/microkernel_ops/../../../../../../../../../src/syscall/dispatch/router/microkernel_ops/ops1.rs', lines 22:0-71:1 -/
 def syscall.dispatch.router.microkernel_ops.ops1.matches
   (nr : syscall.numbers.defs.SyscallNumber) : Result Bool := do
   match nr with
@@ -52,6 +52,7 @@ def syscall.dispatch.router.microkernel_ops.ops1.matches
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok true
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok true
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok true
+  | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok true
   | syscall.numbers.defs.SyscallNumber.MkExit => ok true
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok true
   | syscall.numbers.defs.SyscallNumber.MkWait => ok true
@@ -72,9 +73,11 @@ def syscall.dispatch.router.microkernel_ops.ops1.matches
   | syscall.numbers.defs.SyscallNumber.MkBatteryStatus => ok true
   | syscall.numbers.defs.SyscallNumber.MkProcStat => ok true
   | syscall.numbers.defs.SyscallNumber.MkProcOutput => ok true
+  | syscall.numbers.defs.SyscallNumber.MkProcError => ok true
   | syscall.numbers.defs.SyscallNumber.MkProcInput => ok true
   | syscall.numbers.defs.SyscallNumber.MkStdinRead => ok true
   | syscall.numbers.defs.SyscallNumber.MkStdoutWrite => ok false
+  | syscall.numbers.defs.SyscallNumber.MkStderrWrite => ok false
   | syscall.numbers.defs.SyscallNumber.MkPrivateWrite => ok false
   | syscall.numbers.defs.SyscallNumber.MkStoreWrite => ok false
   | syscall.numbers.defs.SyscallNumber.MkStoreRead => ok false
@@ -170,6 +173,7 @@ def syscall.dispatch.router.microkernel_ops.ops1.matches
   | syscall.numbers.defs.SyscallNumber.MkPeerUnmap => ok false
   | syscall.numbers.defs.SyscallNumber.MkForeignExec => ok false
   | syscall.numbers.defs.SyscallNumber.MkLinuxRunNet => ok false
+  | syscall.numbers.defs.SyscallNumber.MkFamilyFact => ok false
   | syscall.numbers.defs.SyscallNumber.MkServeOne => ok false
   | syscall.numbers.defs.SyscallNumber.MkSealRead => ok false
   | syscall.numbers.defs.SyscallNumber.MkSealNote => ok false

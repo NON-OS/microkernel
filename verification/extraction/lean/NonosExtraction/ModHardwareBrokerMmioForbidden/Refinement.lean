@@ -24,7 +24,7 @@ theorem hardware_broker_mmio_forbidden_page_span_closure_1_Insts_CoreOpsFunction
   | no_sorry (unfold hardware.broker.mmio.forbidden.page_span.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64PairU64U64.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.mmio.forbidden.page_span.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64PairU64U64.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.broker.mmio.forbidden.page_span.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64PairU64U64.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.mmio.forbidden.page_span.closure.Insts.CoreOpsFunctionFnOnceTupleU64OptionU64.call_once, hardware.broker.mmio.forbidden.touches.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut, hardware.broker.mmio.forbidden.touches.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.mmio.forbidden.page_span.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64PairU64U64.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.mmio.forbidden.page_span.closure.Insts.CoreOpsFunctionFnOnceTupleU64OptionU64.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `call_once` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -40,7 +40,7 @@ theorem hardware_broker_mmio_forbidden_page_span_closure_Insts_CoreOpsFunctionFn
   | no_sorry (unfold hardware.broker.mmio.forbidden.page_span.closure.Insts.CoreOpsFunctionFnOnceTupleU64OptionU64.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.mmio.forbidden.page_span.closure.Insts.CoreOpsFunctionFnOnceTupleU64OptionU64.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.broker.mmio.forbidden.page_span.closure.Insts.CoreOpsFunctionFnOnceTupleU64OptionU64.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.mmio.forbidden.page_span.closure.Insts.CoreOpsFunctionFnOnceTupleU64OptionU64.call_once, hardware.broker.mmio.forbidden.touches.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut, hardware.broker.mmio.forbidden.touches.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.mmio.forbidden.page_span.closure.Insts.CoreOpsFunctionFnOnceTupleU64OptionU64.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.mmio.forbidden.page_span.closure.Insts.CoreOpsFunctionFnOnceTupleU64OptionU64.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `page_span` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -56,7 +56,7 @@ theorem hardware_broker_mmio_forbidden_page_span_never_fails (start : Std.U64) (
   | no_sorry (unfold hardware.broker.mmio.forbidden.page_span; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.mmio.forbidden.page_span; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.broker.mmio.forbidden.page_span; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.mmio.forbidden.page_span.closure.Insts.CoreOpsFunctionFnOnceTupleU64OptionU64.call_once, hardware.broker.mmio.forbidden.touches.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut, hardware.broker.mmio.forbidden.touches.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.mmio.forbidden.page_span; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.mmio.forbidden.page_span.closure.Insts.CoreOpsFunctionFnOnceTupleU64OptionU64.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModHardwareBrokerMmioForbiddenRefinement.hardware_broker_mmio_forbidden_page_span_closure_1_Insts_CoreOpsFunctionFnOnceTupleU64PairU64U64_call_once_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerMmioForbiddenRefinement.hardware_broker_mmio_forbidden_page_span_closure_Insts_CoreOpsFunctionFnOnceTupleU64OptionU64_call_once_never_fails

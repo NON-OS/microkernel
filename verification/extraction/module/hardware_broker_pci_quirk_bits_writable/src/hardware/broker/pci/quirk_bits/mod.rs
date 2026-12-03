@@ -10,5 +10,6 @@ pub mod writable;
 pub mod xhci_route;
 
 pub(crate) use ident::{Ident, Route};
+pub(crate) use writable::permits;
 pub(crate) use writable::{only, writable};
 pub(crate) use xhci_route::blocks;

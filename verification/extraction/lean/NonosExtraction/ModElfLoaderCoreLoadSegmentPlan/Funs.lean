@@ -32,7 +32,7 @@ def elf.types.constants.phdr_flags.PF_X : Result Std.U32 := 1#u32 <<< 0#i32
 def elf.types.constants.phdr_flags.PF_W : Result Std.U32 := 1#u32 <<< 1#i32
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::types::program::permissions::{nonos_m_elf_loader_core_load_segment_plan::elf::types::program::state::ProgramHeader}::is_writable]:
-    Source: 'src/elf/../../../../../../src/elf/types/program/permissions.rs', lines 24:4-26:5
+    Source: 'src/elf/../../../../../../src/elf/types/program/permissions.rs', lines 21:4-23:5
     Visibility: public -/
 def elf.types.program.permissions.ProgramHeader.is_writable
   (self : elf.types.program.state.ProgramHeader) : Result Bool := do
@@ -41,7 +41,7 @@ def elf.types.program.permissions.ProgramHeader.is_writable
   ok (i1 != 0#u32)
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::types::program::permissions::{nonos_m_elf_loader_core_load_segment_plan::elf::types::program::state::ProgramHeader}::is_executable]:
-    Source: 'src/elf/../../../../../../src/elf/types/program/permissions.rs', lines 27:4-29:5
+    Source: 'src/elf/../../../../../../src/elf/types/program/permissions.rs', lines 24:4-26:5
     Visibility: public -/
 def elf.types.program.permissions.ProgramHeader.is_executable
   (self : elf.types.program.state.ProgramHeader) : Result Bool := do
@@ -66,13 +66,6 @@ def elf.loader.core.load_segment.plan.USER_VA_MAX : Std.U64 :=
 def memory.addr.virt.VirtAddr.as_u64
   (self : memory.addr.virt.VirtAddr) : Result Std.U64 := do
   ok self
-
-/-- [nonos_m_elf_loader_core_load_segment_plan::memory::addr::virt::{nonos_m_elf_loader_core_load_segment_plan::memory::addr::virt::VirtAddr}::new]:
-    Source: 'src/memory/addr/../../../../../../../src/memory/addr/virt.rs', lines 22:4-24:5
-    Visibility: public -/
-def memory.addr.virt.VirtAddr.new
-  (addr : Std.U64) : Result memory.addr.virt.VirtAddr := do
-  ok addr
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::{impl core::ops::function::FnOnce<(core::num::error::TryFromIntError,), nonos_m_elf_loader_core_load_segment_plan::elf::errors::types::state::ElfError> for nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::closure#3}::call_once]:
     Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 41:64-41:92 -/
@@ -880,7 +873,7 @@ def elf.loader.core.load_segment.validate.input_fields
               (core.convert.FromSame elf.errors.types.state.ElfError) residual
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::plan::build]:
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/plan.rs', lines 37:0-65:1 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/plan.rs', lines 35:0-54:1 -/
 def elf.loader.core.load_segment.plan.build
   (elf_data : Slice Std.U8) (header : elf.types.program.state.ProgramHeader)
   (base_addr : memory.addr.virt.VirtAddr) :
@@ -964,16 +957,13 @@ def elf.loader.core.load_segment.plan.build
                         ok (core.result.Result.Err
                           elf.errors.types.state.ElfError.InvalidAddress)
                       else
-                        let va ← memory.addr.virt.VirtAddr.new val5
                         ok (core.result.Result.Ok
                           {
                             file_offset,
                             file_size,
                             file_end,
-                            seg_size,
                             intra,
                             pages,
-                            seg_va := va,
                             aligned_start := val6
                           })
                 | core.ops.control_flow.ControlFlow.Break residual =>

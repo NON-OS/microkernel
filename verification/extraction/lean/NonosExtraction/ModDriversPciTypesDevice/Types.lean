@@ -95,7 +95,7 @@ structure drivers.pci.types.power.PowerManagementInfo where
   pme_status : Bool
 
 /-- [nonos_m_drivers_pci_types_device::drivers::pci::types::pcie::PcieDeviceType]
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/pcie.rs', lines 60:0-71:1
+    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/pcie.rs', lines 37:0-48:1
     Visibility: public -/
 @[discriminant isize]
 inductive drivers.pci.types.pcie.PcieDeviceType where

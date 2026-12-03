@@ -58,22 +58,6 @@ theorem memory_addr_virt_VirtAddr_as_u64_never_fails (self : memory.addr.virt.Vi
   | no_sorry (unfold memory.addr.virt.VirtAddr.as_u64; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
   | no_sorry (unfold memory.addr.virt.VirtAddr.as_u64; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
-/-- `new` never fails. Tagged so that the functions calling it can
-    step over the call. -/
-@[step]
-theorem memory_addr_virt_VirtAddr_new_never_fails (addr : Std.U64) :
-    memory.addr.virt.VirtAddr.new addr ⦃ _ => True ⦄ := by
-  first
-  | no_sorry (unfold memory.addr.virt.VirtAddr.new; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (simp [memory.addr.virt.VirtAddr.new, lift])
-  | no_sorry (unfold memory.addr.virt.VirtAddr.new; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (unfold memory.addr.virt.VirtAddr.new; simp_all)
-  | no_sorry (unfold memory.addr.virt.VirtAddr.new; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
-  | no_sorry (unfold memory.addr.virt.VirtAddr.new; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
-      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
-  | no_sorry (unfold memory.addr.virt.VirtAddr.new; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold memory.addr.virt.VirtAddr.new; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [elf.loader.core.load_segment.validate.input_fields.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
-
 /-- `call_once` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -141,7 +125,6 @@ theorem elf_loader_core_load_segment_validate_input_fields_closure_Insts_CoreOps
 #print axioms NonosExtraction.ModElfLoaderCoreLoadSegmentPlanRefinement.elf_types_program_permissions_ProgramHeader_is_writable_never_fails
 #print axioms NonosExtraction.ModElfLoaderCoreLoadSegmentPlanRefinement.elf_types_program_permissions_ProgramHeader_is_executable_never_fails
 #print axioms NonosExtraction.ModElfLoaderCoreLoadSegmentPlanRefinement.memory_addr_virt_VirtAddr_as_u64_never_fails
-#print axioms NonosExtraction.ModElfLoaderCoreLoadSegmentPlanRefinement.memory_addr_virt_VirtAddr_new_never_fails
 #print axioms NonosExtraction.ModElfLoaderCoreLoadSegmentPlanRefinement.elf_loader_core_load_segment_validate_input_fields_closure_3_Insts_CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError_call_once_never_fails
 #print axioms NonosExtraction.ModElfLoaderCoreLoadSegmentPlanRefinement.elf_loader_core_load_segment_validate_input_fields_closure_2_Insts_CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError_call_once_never_fails
 #print axioms NonosExtraction.ModElfLoaderCoreLoadSegmentPlanRefinement.elf_loader_core_load_segment_validate_input_fields_closure_1_Insts_CoreOpsFunctionFnOnceTupleTryFromIntErrorElfError_call_once_never_fails

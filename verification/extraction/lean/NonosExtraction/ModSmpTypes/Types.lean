@@ -86,7 +86,7 @@ inductive smp.types.Stage where
 | SchedulerIdle : smp.types.Stage
 
 /-- [nonos_m_smp_types::smp::types::CpuStats]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 277:0-284:1
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 222:0-229:1
     Visibility: public -/
 structure smp.types.CpuStats where
   cpu_id : Std.U32
@@ -97,7 +97,7 @@ structure smp.types.CpuStats where
   current_pid : Std.U32
 
 /-- [nonos_m_smp_types::smp::types::SmpStats]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 269:0-274:1
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 214:0-219:1
     Visibility: public -/
 structure smp.types.SmpStats where
   cpu_count : Std.Usize

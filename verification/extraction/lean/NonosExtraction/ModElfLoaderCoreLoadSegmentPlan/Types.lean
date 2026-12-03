@@ -73,23 +73,21 @@ structure elf.types.program.state.ProgramHeader where
   p_memsz : Std.U64
   p_align : Std.U64
 
+/-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::plan::SegmentPlan]
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/plan.rs', lines 26:0-33:1 -/
+structure elf.loader.core.load_segment.plan.SegmentPlan where
+  file_offset : Std.Usize
+  file_size : Std.Usize
+  file_end : Std.Usize
+  intra : Std.Usize
+  pages : Std.Usize
+  aligned_start : Std.U64
+
 /-- [nonos_m_elf_loader_core_load_segment_plan::memory::addr::virt::VirtAddr]
     Source: 'src/memory/addr/../../../../../../../src/memory/addr/virt.rs', lines 19:0-19:25
     Visibility: public -/
 @[reducible]
 def memory.addr.virt.VirtAddr := Std.U64
-
-/-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::plan::SegmentPlan]
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/plan.rs', lines 26:0-35:1 -/
-structure elf.loader.core.load_segment.plan.SegmentPlan where
-  file_offset : Std.Usize
-  file_size : Std.Usize
-  file_end : Std.Usize
-  seg_size : Std.Usize
-  intra : Std.Usize
-  pages : Std.Usize
-  seg_va : memory.addr.virt.VirtAddr
-  aligned_start : Std.U64
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::closure#3]
     Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 41:64-41:92 -/

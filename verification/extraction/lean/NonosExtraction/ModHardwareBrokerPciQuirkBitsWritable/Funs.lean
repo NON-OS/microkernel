@@ -520,4 +520,135 @@ def hardware.broker.pci.quirk_bits.writable.only
   let i2 ← lift (i &&& i1)
   ok (i2 = 0#u16)
 
+/-- [nonos_m_hardware_broker_pci_quirk_bits_writable::hardware::broker::pci::quirk_bits::writable::clear_only]:
+    Source: 'src/hardware/broker/pci/quirk_bits/../../../../../../../../../src/hardware/broker/pci/quirk_bits/writable.rs', lines 83:0-93:1 -/
+def hardware.broker.pci.quirk_bits.writable.clear_only
+  (id : hardware.broker.pci.quirk_bits.ident.Ident) (offset : Std.U32) :
+  Result Std.U16
+  := do
+  let (i, audio) ←
+    if id.«class» = 4#u8
+    then
+      match id.subclass with
+      | 1#uscalar => ok (1#u8, true)
+      | 3#uscalar => ok (3#u8, true)
+      | _ => ok (id.subclass, false)
+    else ok (id.subclass, false)
+  let uhci ←
+    if id.«class» = 12#u8
+    then if i = 3#u8
+         then ok (id.prog_if = 0#u8)
+         else ok false
+    else ok false
+  let ehci ←
+    if id.«class» = 12#u8
+    then if i = 3#u8
+         then ok (id.prog_if = 32#u8)
+         else ok false
+    else ok false
+  match id.vendor with
+  | 32902#uscalar =>
+    match offset with
+    | 120#uscalar =>
+      if audio
+      then ok 2048#u16
+      else
+        if ehci
+        then
+          let o ←
+            hardware.broker.pci.quirk_bits.writable.ehci_legsup id.before
+              120#u32
+          let b ←
+            core.option.Option.Insts.CoreCmpPartialEqOption.eq
+              core.cmp.PartialEqU16 o (some 57407#u16)
+          if b
+          then ok 57407#u16
+          else ok 0#u16
+        else ok 0#u16
+    | _ =>
+      match offset with
+      | 192#uscalar =>
+        if uhci
+        then ok 255#u16
+        else
+          if ehci
+          then
+            let o ←
+              hardware.broker.pci.quirk_bits.writable.ehci_legsup id.before
+                192#u32
+            let b ←
+              core.option.Option.Insts.CoreCmpPartialEqOption.eq
+                core.cmp.PartialEqU16 o (some 57407#u16)
+            if b
+            then ok 57407#u16
+            else ok 0#u16
+          else ok 0#u16
+      | _ =>
+        if ehci
+        then
+          let o ←
+            hardware.broker.pci.quirk_bits.writable.ehci_legsup id.before
+              offset
+          let b ←
+            core.option.Option.Insts.CoreCmpPartialEqOption.eq
+              core.cmp.PartialEqU16 o (some 57407#u16)
+          if b
+          then ok 57407#u16
+          else ok 0#u16
+        else ok 0#u16
+  | _ =>
+    match offset with
+    | 192#uscalar =>
+      if uhci
+      then ok 255#u16
+      else
+        if ehci
+        then
+          let o ←
+            hardware.broker.pci.quirk_bits.writable.ehci_legsup id.before
+              192#u32
+          let b ←
+            core.option.Option.Insts.CoreCmpPartialEqOption.eq
+              core.cmp.PartialEqU16 o (some 57407#u16)
+          if b
+          then ok 57407#u16
+          else ok 0#u16
+        else ok 0#u16
+    | _ =>
+      if ehci
+      then
+        let o ←
+          hardware.broker.pci.quirk_bits.writable.ehci_legsup id.before offset
+        let b ←
+          core.option.Option.Insts.CoreCmpPartialEqOption.eq
+            core.cmp.PartialEqU16 o (some 57407#u16)
+        if b
+        then ok 57407#u16
+        else ok 0#u16
+      else ok 0#u16
+
+/-- [nonos_m_hardware_broker_pci_quirk_bits_writable::hardware::broker::pci::quirk_bits::writable::permits]:
+    Source: 'src/hardware/broker/pci/quirk_bits/../../../../../../../../../src/hardware/broker/pci/quirk_bits/writable.rs', lines 97:0-100:1 -/
+def hardware.broker.pci.quirk_bits.writable.permits
+  (id : hardware.broker.pci.quirk_bits.ident.Ident) (offset : Std.U32)
+  (new : Std.U16) (current : Std.U16) :
+  Result (Option Bool)
+  := do
+  let o ← hardware.broker.pci.quirk_bits.writable.writable id offset
+  let cf ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let b ← hardware.broker.pci.quirk_bits.writable.only val new current
+    if b
+    then
+      let i ← lift (~~~ current)
+      let i1 ← lift (new &&& i)
+      let i2 ← hardware.broker.pci.quirk_bits.writable.clear_only id offset
+      let i3 ← lift (i1 &&& i2)
+      ok (some (i3 = 0#u16))
+    else ok (some false)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
+      Bool residual
+
 end nonos_m_hardware_broker_pci_quirk_bits_writable

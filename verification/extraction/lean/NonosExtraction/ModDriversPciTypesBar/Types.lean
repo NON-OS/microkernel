@@ -44,15 +44,4 @@ inductive drivers.pci.types.bar.PciBar where
 | Io : Std.U16 → Std.U32 → drivers.pci.types.bar.PciBar
 | NotPresent : drivers.pci.types.bar.PciBar
 
-/-- [nonos_m_drivers_pci_types_bar::memory::addr::virt::VirtAddr]
-    Source: 'src/memory/addr/../../../../../../../src/memory/addr/virt.rs', lines 19:0-19:25
-    Visibility: public -/
-@[reducible]
-def memory.addr.virt.VirtAddr := Std.U64
-
-/-- [nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::{nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::PciBar}::mmio_virt::closure]
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/bar.rs', lines 95:17-95:89 -/
-@[reducible]
-def drivers.pci.types.bar.PciBar.mmio_virt.closure := Unit
-
 end nonos_m_drivers_pci_types_bar

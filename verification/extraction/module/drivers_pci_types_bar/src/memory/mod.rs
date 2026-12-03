@@ -2,4 +2,4 @@
 
 pub mod addr;
 
-pub use addr::{PhysAddr, VirtAddr};
+pub use addr::{PhysAddr};

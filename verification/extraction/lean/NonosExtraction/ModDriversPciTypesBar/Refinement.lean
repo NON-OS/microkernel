@@ -24,7 +24,6 @@ theorem drivers_pci_types_bar_PciBar_Insts_CoreCloneClone_clone_never_fails (sel
   | no_sorry (unfold drivers.pci.types.bar.PciBar.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold drivers.pci.types.bar.PciBar.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -40,7 +39,6 @@ theorem memory_addr_phys_PhysAddr_Insts_CoreCmpPartialEqPhysAddr_eq_never_fails 
   | no_sorry (unfold memory.addr.phys.PhysAddr.Insts.CoreCmpPartialEqPhysAddr.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold memory.addr.phys.PhysAddr.Insts.CoreCmpPartialEqPhysAddr.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold memory.addr.phys.PhysAddr.Insts.CoreCmpPartialEqPhysAddr.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -56,7 +54,6 @@ theorem drivers_pci_types_bar_PciBar_Insts_CoreCmpEq_assert_fields_are_eq_never_
   | no_sorry (unfold drivers.pci.types.bar.PciBar.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold drivers.pci.types.bar.PciBar.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `address` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -72,7 +69,6 @@ theorem drivers_pci_types_bar_PciBar_address_never_fails (self : drivers.pci.typ
   | no_sorry (unfold drivers.pci.types.bar.PciBar.address; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold drivers.pci.types.bar.PciBar.address; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.address; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `port` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -88,7 +84,6 @@ theorem drivers_pci_types_bar_PciBar_port_never_fails (self : drivers.pci.types.
   | no_sorry (unfold drivers.pci.types.bar.PciBar.port; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold drivers.pci.types.bar.PciBar.port; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.port; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `size` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -104,7 +99,6 @@ theorem drivers_pci_types_bar_PciBar_size_never_fails (self : drivers.pci.types.
   | no_sorry (unfold drivers.pci.types.bar.PciBar.size; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold drivers.pci.types.bar.PciBar.size; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.size; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `is_memory` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -120,7 +114,6 @@ theorem drivers_pci_types_bar_PciBar_is_memory_never_fails (self : drivers.pci.t
   | no_sorry (unfold drivers.pci.types.bar.PciBar.is_memory; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold drivers.pci.types.bar.PciBar.is_memory; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.is_memory; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `is_io` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -136,7 +129,6 @@ theorem drivers_pci_types_bar_PciBar_is_io_never_fails (self : drivers.pci.types
   | no_sorry (unfold drivers.pci.types.bar.PciBar.is_io; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold drivers.pci.types.bar.PciBar.is_io; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.is_io; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `is_64bit` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -152,7 +144,6 @@ theorem drivers_pci_types_bar_PciBar_is_64bit_never_fails (self : drivers.pci.ty
   | no_sorry (unfold drivers.pci.types.bar.PciBar.is_64bit; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold drivers.pci.types.bar.PciBar.is_64bit; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.is_64bit; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `is_prefetchable` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -168,55 +159,6 @@ theorem drivers_pci_types_bar_PciBar_is_prefetchable_never_fails (self : drivers
   | no_sorry (unfold drivers.pci.types.bar.PciBar.is_prefetchable; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold drivers.pci.types.bar.PciBar.is_prefetchable; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.is_prefetchable; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
-
-/-- `mmio_region` never fails. Tagged so that the functions calling it can
-    step over the call. -/
-@[step]
-theorem drivers_pci_types_bar_PciBar_mmio_region_never_fails (self : drivers.pci.types.bar.PciBar) :
-    drivers.pci.types.bar.PciBar.mmio_region self ⦃ _ => True ⦄ := by
-  first
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.mmio_region; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (simp [drivers.pci.types.bar.PciBar.mmio_region, lift])
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.mmio_region; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.mmio_region; simp_all)
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.mmio_region; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.mmio_region; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
-      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.mmio_region; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.mmio_region; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
-
-/-- `new` never fails. Tagged so that the functions calling it can
-    step over the call. -/
-@[step]
-theorem memory_addr_virt_VirtAddr_new_never_fails (addr : Std.U64) :
-    memory.addr.virt.VirtAddr.new addr ⦃ _ => True ⦄ := by
-  first
-  | no_sorry (unfold memory.addr.virt.VirtAddr.new; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (simp [memory.addr.virt.VirtAddr.new, lift])
-  | no_sorry (unfold memory.addr.virt.VirtAddr.new; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (unfold memory.addr.virt.VirtAddr.new; simp_all)
-  | no_sorry (unfold memory.addr.virt.VirtAddr.new; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
-  | no_sorry (unfold memory.addr.virt.VirtAddr.new; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
-      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
-  | no_sorry (unfold memory.addr.virt.VirtAddr.new; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold memory.addr.virt.VirtAddr.new; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
-
-/-- `as_u64` never fails. Tagged so that the functions calling it can
-    step over the call. -/
-@[step]
-theorem memory_addr_phys_PhysAddr_as_u64_never_fails (self : memory.addr.phys.PhysAddr) :
-    memory.addr.phys.PhysAddr.as_u64 self ⦃ _ => True ⦄ := by
-  first
-  | no_sorry (unfold memory.addr.phys.PhysAddr.as_u64; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (simp [memory.addr.phys.PhysAddr.as_u64, lift])
-  | no_sorry (unfold memory.addr.phys.PhysAddr.as_u64; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (unfold memory.addr.phys.PhysAddr.as_u64; simp_all)
-  | no_sorry (unfold memory.addr.phys.PhysAddr.as_u64; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
-  | no_sorry (unfold memory.addr.phys.PhysAddr.as_u64; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
-      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
-  | no_sorry (unfold memory.addr.phys.PhysAddr.as_u64; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold memory.addr.phys.PhysAddr.as_u64; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `default` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -232,7 +174,6 @@ theorem drivers_pci_types_bar_PciBar_Insts_CoreDefaultDefault_default_never_fail
   | no_sorry (unfold drivers.pci.types.bar.PciBar.Insts.CoreDefaultDefault.default; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold drivers.pci.types.bar.PciBar.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold drivers.pci.types.bar.PciBar.Insts.CoreDefaultDefault.default; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModDriversPciTypesBarRefinement.drivers_pci_types_bar_PciBar_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModDriversPciTypesBarRefinement.memory_addr_phys_PhysAddr_Insts_CoreCmpPartialEqPhysAddr_eq_never_fails
@@ -244,8 +185,5 @@ theorem drivers_pci_types_bar_PciBar_Insts_CoreDefaultDefault_default_never_fail
 #print axioms NonosExtraction.ModDriversPciTypesBarRefinement.drivers_pci_types_bar_PciBar_is_io_never_fails
 #print axioms NonosExtraction.ModDriversPciTypesBarRefinement.drivers_pci_types_bar_PciBar_is_64bit_never_fails
 #print axioms NonosExtraction.ModDriversPciTypesBarRefinement.drivers_pci_types_bar_PciBar_is_prefetchable_never_fails
-#print axioms NonosExtraction.ModDriversPciTypesBarRefinement.drivers_pci_types_bar_PciBar_mmio_region_never_fails
-#print axioms NonosExtraction.ModDriversPciTypesBarRefinement.memory_addr_virt_VirtAddr_new_never_fails
-#print axioms NonosExtraction.ModDriversPciTypesBarRefinement.memory_addr_phys_PhysAddr_as_u64_never_fails
 #print axioms NonosExtraction.ModDriversPciTypesBarRefinement.drivers_pci_types_bar_PciBar_Insts_CoreDefaultDefault_default_never_fails
 end NonosExtraction.ModDriversPciTypesBarRefinement

@@ -2,7 +2,6 @@
 -- [nonos_m_drivers_pci_types_bar]: function definitions
 import Aeneas
 import NonosExtraction.ModDriversPciTypesBar.Types
-import NonosExtraction.ModDriversPciTypesBar.FunsExternal
 open Aeneas Aeneas.Std Result ControlFlow Error
 set_option linter.dupNamespace false
 set_option linter.hashCommand false
@@ -13,9 +12,6 @@ set_option maxHeartbeats 1000000
 
 /- You can set the `maxRecDepth` value with the `-max-recdepth` CLI option -/
 set_option maxRecDepth 2048
-
-/- You can remove the following line by using the CLI option `-all-computable`: -/
-noncomputable section
 
 namespace nonos_m_drivers_pci_types_bar
 
@@ -350,85 +346,15 @@ def drivers.pci.types.bar.PciBar.is_present
     | drivers.pci.types.bar.PciBar.NotPresent => ok true
   ok (¬ b)
 
-/-- [nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::{nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::PciBar}::mmio_region]:
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/bar.rs', lines 84:4-91:5
-    Visibility: public -/
-def drivers.pci.types.bar.PciBar.mmio_region
-  (self : drivers.pci.types.bar.PciBar) :
-  Result (Option (memory.addr.phys.PhysAddr × Std.Usize))
-  := do
-  match self with
-  | drivers.pci.types.bar.PciBar.Memory32 address size _ =>
-    let i ← lift (UScalar.cast .Usize size)
-    ok (some (address, i))
-  | drivers.pci.types.bar.PciBar.Memory64 address size _ =>
-    let i ← lift (UScalar.cast .Usize size)
-    ok (some (address, i))
-  | drivers.pci.types.bar.PciBar.Memory address size _ _ =>
-    ok (some (address, size))
-  | drivers.pci.types.bar.PciBar.Io _ _ => ok none
-  | drivers.pci.types.bar.PciBar.NotPresent => ok none
-
-/-- [nonos_m_drivers_pci_types_bar::memory::addr::virt::{nonos_m_drivers_pci_types_bar::memory::addr::virt::VirtAddr}::new]:
-    Source: 'src/memory/addr/../../../../../../../src/memory/addr/virt.rs', lines 22:4-24:5
-    Visibility: public -/
-def memory.addr.virt.VirtAddr.new
-  (addr : Std.U64) : Result memory.addr.virt.VirtAddr := do
-  ok addr
-
-/-- [nonos_m_drivers_pci_types_bar::memory::addr::phys::{nonos_m_drivers_pci_types_bar::memory::addr::phys::PhysAddr}::as_u64]:
-    Source: 'src/memory/addr/../../../../../../../src/memory/addr/phys.rs', lines 30:4-32:5
-    Visibility: public -/
-def memory.addr.phys.PhysAddr.as_u64
-  (self : memory.addr.phys.PhysAddr) : Result Std.U64 := do
-  ok self
-
-/-- [nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::{nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::PciBar}::mmio_virt::{impl core::ops::function::FnOnce<((nonos_m_drivers_pci_types_bar::memory::addr::phys::PhysAddr, usize),), (nonos_m_drivers_pci_types_bar::memory::addr::virt::VirtAddr, usize)> for nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::{nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::PciBar}::mmio_virt::closure}::call_once]:
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/bar.rs', lines 95:17-95:89 -/
-def
-  drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize.call_once
-  (c : drivers.pci.types.bar.PciBar.mmio_virt.closure)
-  (tupled_args : (memory.addr.phys.PhysAddr × Std.Usize)) :
-  Result (memory.addr.virt.VirtAddr × Std.Usize)
-  := do
-  let (phys, size) := tupled_args
-  let i ← memory.addr.phys.PhysAddr.as_u64 phys
-  let va ← memory.addr.virt.VirtAddr.new i
-  ok (va, size)
-
-/-- Trait implementation: [nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::{nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::PciBar}::mmio_virt::{impl core::ops::function::FnOnce<((nonos_m_drivers_pci_types_bar::memory::addr::phys::PhysAddr, usize),), (nonos_m_drivers_pci_types_bar::memory::addr::virt::VirtAddr, usize)> for nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::{nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::PciBar}::mmio_virt::closure}]
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/bar.rs', lines 95:17-95:89 -/
-@[reducible]
-def
-  drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize
-  : core.ops.function.FnOnce drivers.pci.types.bar.PciBar.mmio_virt.closure
-  (memory.addr.phys.PhysAddr × Std.Usize) (memory.addr.virt.VirtAddr ×
-  Std.Usize) := {
-  call_once :=
-    drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize.call_once
-}
-
-/-- [nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::{nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::PciBar}::mmio_virt]:
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/bar.rs', lines 93:4-96:5
-    Visibility: public -/
-def drivers.pci.types.bar.PciBar.mmio_virt
-  (self : drivers.pci.types.bar.PciBar) :
-  Result (Option (memory.addr.virt.VirtAddr × Std.Usize))
-  := do
-  let o ← drivers.pci.types.bar.PciBar.mmio_region self
-  core.option.Option.map
-    drivers.pci.types.bar.PciBar.mmio_virt.closure.Insts.CoreOpsFunctionFnOnceTuplePairPhysAddrUsizePairVirtAddrUsize
-    o ()
-
 /-- [nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::{impl core::default::Default for nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::PciBar}::default]:
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/bar.rs', lines 100:4-102:5
+    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/bar.rs', lines 86:4-88:5
     Visibility: public -/
 def drivers.pci.types.bar.PciBar.Insts.CoreDefaultDefault.default
   : Result drivers.pci.types.bar.PciBar := do
   ok drivers.pci.types.bar.PciBar.NotPresent
 
 /-- Trait implementation: [nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::{impl core::default::Default for nonos_m_drivers_pci_types_bar::drivers::pci::types::bar::PciBar}]
-    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/bar.rs', lines 99:0-103:1 -/
+    Source: 'src/drivers/pci/types/../../../../../../../../src/drivers/pci/types/bar.rs', lines 85:0-89:1 -/
 @[reducible]
 def drivers.pci.types.bar.PciBar.Insts.CoreDefaultDefault :
   core.default.Default drivers.pci.types.bar.PciBar := {

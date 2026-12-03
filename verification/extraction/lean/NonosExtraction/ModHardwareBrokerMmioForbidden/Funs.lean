@@ -19,77 +19,59 @@ noncomputable section
 
 namespace nonos_m_hardware_broker_mmio_forbidden
 
-/-- [nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::touches::{impl core::ops::function::FnMut<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::touches::closure<'_0, '_1>}::call_mut]:
-    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 30:40-30:85 -/
-def
-  hardware.broker.mmio.forbidden.touches.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut
-  (c : hardware.broker.mmio.forbidden.touches.closure)
-  (tupled_args : (Std.U64 × Std.U64)) :
-  Result (Bool × hardware.broker.mmio.forbidden.touches.closure)
+/-- [nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::touches]: loop body 0:
+    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 35:4-43:1 -/
+@[rust_loop_body]
+def hardware.broker.mmio.forbidden.touches_loop.body
+  (start : Std.U64) (end1 : Std.U64) (forbidden : Slice (Std.U64 × Std.U64))
+  (i : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
   := do
-  let (i, i1) := c
-  let (lo, hi) := tupled_args
-  if lo < hi
-  then if i < hi
-       then ok (lo < i1, c)
-       else ok (false, c)
-  else ok (false, c)
+  let i1 := Slice.len forbidden
+  if i < i1
+  then
+    let p ← Slice.index_usize forbidden i
+    let (lo, _) := p
+    let (_, hi) := p
+    if lo < hi
+    then
+      if start < hi
+      then
+        if lo < end1
+        then ok (done true)
+        else let i2 ← i + 1#usize
+             ok (cont i2)
+      else let i2 ← i + 1#usize
+           ok (cont i2)
+    else let i2 ← i + 1#usize
+         ok (cont i2)
+  else ok (done false)
 
-/-- [nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::touches::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::touches::closure<'_0, '_1>}::call_once]:
-    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 30:40-30:85 -/
-def
-  hardware.broker.mmio.forbidden.touches.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once
-  (c : hardware.broker.mmio.forbidden.touches.closure)
-  (p : (Std.U64 × Std.U64)) :
+/-- [nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::touches]: loop 0:
+    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 35:4-43:1 -/
+@[rust_loop]
+def hardware.broker.mmio.forbidden.touches_loop
+  (start : Std.U64) (end1 : Std.U64) (forbidden : Slice (Std.U64 × Std.U64))
+  (i : Std.Usize) :
   Result Bool
   := do
-  let (b, _) ←
-    hardware.broker.mmio.forbidden.touches.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut
-      c p
-  ok b
-
-/-- Trait implementation: [nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::touches::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::touches::closure<'_0, '_1>}]
-    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 30:40-30:85 -/
-@[reducible]
-def
-  hardware.broker.mmio.forbidden.touches.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool
-  : core.ops.function.FnOnce hardware.broker.mmio.forbidden.touches.closure
-  (Std.U64 × Std.U64) Bool := {
-  call_once :=
-    hardware.broker.mmio.forbidden.touches.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once
-}
-
-/-- Trait implementation: [nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::touches::{impl core::ops::function::FnMut<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::touches::closure<'_0, '_1>}]
-    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 30:40-30:85 -/
-@[reducible]
-def
-  hardware.broker.mmio.forbidden.touches.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool
-  : core.ops.function.FnMut hardware.broker.mmio.forbidden.touches.closure
-  (Std.U64 × Std.U64) Bool := {
-  FnOnceInst :=
-    hardware.broker.mmio.forbidden.touches.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool
-  call_mut :=
-    hardware.broker.mmio.forbidden.touches.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut
-}
+  loop
+    (fun i1 => hardware.broker.mmio.forbidden.touches_loop.body start end1
+      forbidden i1)
+    i
 
 /-- [nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::touches]:
-    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 29:0-31:1 -/
+    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 30:0-43:1 -/
 def hardware.broker.mmio.forbidden.touches
   (start : Std.U64) (end1 : Std.U64) (forbidden : Slice (Std.U64 × Std.U64)) :
   Result Bool
   := do
-  if start < end1
-  then
-    let i ← core.slice.Slice.iter forbidden
-    let (b, _) ←
-      core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any
-        hardware.broker.mmio.forbidden.touches.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool
-        i (start, end1)
-    ok b
-  else ok false
+  if start >= end1
+  then ok false
+  else hardware.broker.mmio.forbidden.touches_loop start end1 forbidden 0#usize
 
 /-- [nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::is_ram]:
-    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 36:0-38:1 -/
+    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 48:0-50:1 -/
 def hardware.broker.mmio.forbidden.is_ram
   (memory_type : Std.U32) : Result Bool := do
   let b ←
@@ -101,7 +83,7 @@ def hardware.broker.mmio.forbidden.is_ram
   ok (¬ b)
 
 /-- [nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::page_span::{impl core::ops::function::FnOnce<(u64,), (u64, u64)> for nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::page_span::closure#1<'_0>}::call_once]:
-    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 42:71-42:89 -/
+    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 54:71-54:89 -/
 def
   hardware.broker.mmio.forbidden.page_span.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64PairU64U64.call_once
   (c : hardware.broker.mmio.forbidden.page_span.closure_1)
@@ -111,7 +93,7 @@ def
   ok (c, tupled_args)
 
 /-- Trait implementation: [nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::page_span::{impl core::ops::function::FnOnce<(u64,), (u64, u64)> for nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::page_span::closure#1<'_0>}]
-    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 42:71-42:89 -/
+    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 54:71-54:89 -/
 @[reducible]
 def
   hardware.broker.mmio.forbidden.page_span.closure_1.Insts.CoreOpsFunctionFnOnceTupleU64PairU64U64
@@ -122,7 +104,7 @@ def
 }
 
 /-- [nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::page_span::{impl core::ops::function::FnOnce<(u64,), core::option::Option<u64>> for nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::page_span::closure<'_0>}::call_once]:
-    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 42:37-42:65 -/
+    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 54:37-54:65 -/
 def
   hardware.broker.mmio.forbidden.page_span.closure.Insts.CoreOpsFunctionFnOnceTupleU64OptionU64.call_once
   (c : hardware.broker.mmio.forbidden.page_span.closure)
@@ -132,7 +114,7 @@ def
   ok (U64.checked_add c tupled_args)
 
 /-- Trait implementation: [nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::page_span::{impl core::ops::function::FnOnce<(u64,), core::option::Option<u64>> for nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::page_span::closure<'_0>}]
-    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 42:37-42:65 -/
+    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 54:37-54:65 -/
 @[reducible]
 def
   hardware.broker.mmio.forbidden.page_span.closure.Insts.CoreOpsFunctionFnOnceTupleU64OptionU64
@@ -143,7 +125,7 @@ def
 }
 
 /-- [nonos_m_hardware_broker_mmio_forbidden::hardware::broker::mmio::forbidden::page_span]:
-    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 41:0-43:1 -/
+    Source: 'src/hardware/broker/mmio/../../../../../../../../src/hardware/broker/mmio/forbidden.rs', lines 53:0-55:1 -/
 def hardware.broker.mmio.forbidden.page_span
   (start : Std.U64) (pages : Std.U64) :
   Result (Option (Std.U64 × Std.U64))

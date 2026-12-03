@@ -60,8 +60,7 @@ def security.tpm.crb.regs.TPM_CRB_CTRL_CMD_LADDR : Std.U32 := 28#u32
 def security.tpm.crb.regs.TPM_CRB_CTRL_CMD_SIZE : Std.U32 := 24#u32
 
 /-- [nonos_m_security_tpm_crb_reach_rule::security::tpm::crb::reach_rule::pages]:
-    Source: 'src/security/tpm/crb/../../../../../../../../src/security/tpm/crb/reach_rule.rs', lines 75:0-78:1
-    Visibility: public -/
+    Source: 'src/security/tpm/crb/../../../../../../../../src/security/tpm/crb/reach_rule.rs', lines 75:0-78:1 -/
 def security.tpm.crb.reach_rule.pages
   (at1 : Std.U64) (len : Std.U64) : Result (Option (Std.U64 × Std.U64)) := do
   let o ← lift (U64.checked_add at1 len)
@@ -91,8 +90,7 @@ def security.tpm.crb.reach_rule.pages
 def security.tpm.crb.regs.MAX_PLAUSIBLE_BUFFER : Std.U32 := 65536#u32
 
 /-- [nonos_m_security_tpm_crb_reach_rule::security::tpm::crb::reach_rule::buffer]:
-    Source: 'src/security/tpm/crb/../../../../../../../../src/security/tpm/crb/reach_rule.rs', lines 65:0-72:1
-    Visibility: public -/
+    Source: 'src/security/tpm/crb/../../../../../../../../src/security/tpm/crb/reach_rule.rs', lines 65:0-72:1 -/
 def security.tpm.crb.reach_rule.buffer
   (size : Option Std.U32) (low : Option Std.U32) (high : Option Std.U32) :
   Result (Option (Std.U64 × Std.U64))
@@ -132,8 +130,7 @@ def security.tpm.crb.reach_rule.buffer
       (Std.U64 × Std.U64) residual
 
 /-- [nonos_m_security_tpm_crb_reach_rule::security::tpm::crb::reach_rule::reach]:
-    Source: 'src/security/tpm/crb/../../../../../../../../src/security/tpm/crb/reach_rule.rs', lines 46:0-60:1
-    Visibility: public -/
+    Source: 'src/security/tpm/crb/../../../../../../../../src/security/tpm/crb/reach_rule.rs', lines 46:0-60:1 -/
 def security.tpm.crb.reach_rule.reach
   {T0 : Type} (coreopsfunctionFnT0TupleU32OptionU32Inst : core.ops.function.Fn
   T0 Std.U32 (Option Std.U32)) (control : Std.U64) (reg : T0) :
