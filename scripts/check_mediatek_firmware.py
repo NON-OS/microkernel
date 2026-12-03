@@ -48,6 +48,9 @@ from mediatek_firmware import (BT_FILES_RS, BT_PINS_RS, ESP_DIR, KINDS_RS, LICEN
 
 NIX_JSON = "tools/nix/firmware.json"
 SEAL_MEDIA = "tools/nonos_seal/media.py"
+# What media.py imports from its package, directly or through capsules.py, so
+# the self-test's copy of the tree can load it.
+SEAL_MEDIA_IMPORTS = tuple(f"tools/nonos_seal/{m}.py" for m in ("capsules", "keys", "run"))
 SEAL_MAIN = "tools/nonos_seal/__main__.py"
 PLACEHOLDERS = "nonos-bootloader/firmware/mediatek/"
 SCOPE = ("src/", "userland/", "nonos-bootloader/", "kernel_proofs/")
@@ -174,7 +177,7 @@ def self_test() -> int:
         t, blobs = Path(d), Path(b)
         for rel in ("userland/capsule_driver_mt7921/src/fw/pins.rs", PACKAGE_RS, LOADER_RS,
                     KINDS_RS, NIX_JSON, SEAL_MEDIA, SEAL_MAIN, "scripts/mediatek_firmware.py",
-                    BT_PINS_RS, BT_FILES_RS):
+                    BT_PINS_RS, BT_FILES_RS, *SEAL_MEDIA_IMPORTS):
             (t / rel).parent.mkdir(parents=True, exist_ok=True)
             (t / rel).write_text((root / rel).read_text())
         if agreement(t) or no_blobs(t):
