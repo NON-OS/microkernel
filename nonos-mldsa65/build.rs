@@ -16,12 +16,16 @@
 
 // Compile the pinned ML-DSA-65 C, and the SHAKE it needs, for whatever the
 // crate is built for. A capsule triple is a JSON target clang does not
-// know, so for it the C is built freestanding for the bare architecture,
-// as nonos_qjs does. The allocator, exit and randomness calls the C makes
-// are renamed and answered by this crate's Rust side.
+// know, and a bare one (`*-unknown-none*`) has no C library, so for either
+// the C is built freestanding for the bare architecture, as nonos_qjs does.
+// The allocator, exit and randomness calls the C makes are renamed and
+// answered by this crate's Rust side.
 
 use std::env;
 use std::path::PathBuf;
+
+#[path = "build_freestanding.rs"]
+mod freestanding;
 
 fn main() {
     let root =
@@ -51,21 +55,12 @@ fn main() {
     }
     b.warnings(false);
     let target = env::var("TARGET").unwrap_or_default();
-    if target.contains("nonos") {
-        let arch = env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default();
-        b.compiler("clang").no_default_flags(true);
-        b.flag(format!("--target={arch}-unknown-none"));
-        b.flag("-ffreestanding").flag("-fno-builtin").flag("-fno-stack-protector");
-        b.flag("-fPIC").flag("-O2").flag("-fwrapv");
-        if arch == "x86_64" {
-            b.flag("-mno-red-zone");
-        }
-        // The riscv64 capsule target is hard-float (+f,+d, lp64d). clang's bare
-        // triple defaults to soft-float, and lld refuses to link the two ABIs.
-        if arch == "riscv64" {
-            b.flag("-march=rv64imafdc");
-            b.flag("-mabi=lp64d");
-        }
+    // Rust's own bare triples; a capsule's JSON target also says os "none",
+    // and keeps its flags as they are.
+    let bare =
+        !target.contains("nonos") && env::var("CARGO_CFG_TARGET_OS").is_ok_and(|os| os == "none");
+    if target.contains("nonos") || bare {
+        freestanding::flags(&mut b, bare);
         b.include(PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()).join("include"));
     }
     b.compile("nonos_mldsa65");
