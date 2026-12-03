@@ -19,6 +19,10 @@ pub mod fence;
 mod forbidden;
 mod forbidden_image;
 mod forbidden_iommu;
+#[cfg(target_arch = "x86_64")]
+mod forbidden_platform;
+#[cfg(target_arch = "x86_64")]
+mod forbidden_platform_rule;
 mod forbidden_tpm;
 mod forbidden_ranges;
 mod map;

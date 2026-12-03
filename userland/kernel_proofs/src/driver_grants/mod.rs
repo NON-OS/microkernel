@@ -21,12 +21,17 @@ mod irq_bound;
 #[path = "../../../../src/hardware/broker/mmio/forbidden.rs"]
 mod mmio_forbidden;
 #[cfg(test)]
+#[path = "../../../../src/hardware/broker/mmio/forbidden_platform_rule.rs"]
+mod mmio_forbidden_platform;
+#[cfg(test)]
 #[path = "../../../../src/hardware/broker/pio/window.rs"]
 mod pio_window;
 #[cfg(test)]
 mod rows_k6;
 #[cfg(test)]
 mod rows_k6_mmio;
+#[cfg(test)]
+mod rows_k6_platform;
 #[cfg(test)]
 mod rows_k8;
 pub mod table;
