@@ -56,10 +56,14 @@
 # 482 substantive).
 # The consent strip's answer rules (rule::answer) came with their refinement
 # (1053 to 1060, 482 to 489 substantive).
-FLOOR = 1060
+# Step 3 of the signal-delivery migration deleted the signal sets, their error
+# type and the classification helpers, and retired the four crates that
+# mirrored them (signal, signal_error, process_signal_set_bits,
+# process_signal_set_groups): 1060 to 1039 proven, 489 to 479 substantive.
+FLOOR = 1039
 GAP_CEILING = 0
 # Functions carrying a property beyond "this wrapper is its method". That
 # wrapper theorem is real, and it is what ties a manifest entry to the method a
 # theorem talks about, but on its own it says nothing about behaviour. Counting
 # the two together would be the inflation this file exists to stop.
-SUBSTANTIVE_FLOOR = 489
+SUBSTANTIVE_FLOOR = 479

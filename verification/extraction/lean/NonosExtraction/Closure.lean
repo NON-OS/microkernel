@@ -15,8 +15,9 @@ something about them, and for a while it was quietly a larger set: six functions
 were extracted and carried no theorem at all. A manifest that counts those
 alongside the rest is inflating its own number.
 
-This file exists so the two sets agree. Five of the six are closed here. The
-sixth, `program_header_bounds`, is closed in `ElfBoundsRefinement`, because its
+This file exists so the two sets agree. Four of the six are closed here; a fifth,
+`generates_core_dump`, was too, until signal-delivery step 3 deleted it from the
+kernel and its theorems with it. The sixth, `program_header_bounds`, is closed in `ElfBoundsRefinement`, because its
 theorems carry four opaque standard-library calls this file's profile does not.
 
 `ct_lt_u32` is the one that matters. It is the function whose defect started the
@@ -50,7 +51,6 @@ own three, which is the claim the release identity makes.
 import NonosExtraction.Caps
 import NonosExtraction.Ct
 import NonosExtraction.Iommu
-import NonosExtraction.Signal
 
 open Aeneas Aeneas.Std Result
 
@@ -141,32 +141,6 @@ theorem the_outer_sagaw_bits_are_not_read :
     preferred 0x100#u64 = ok none ∧ preferred 0x1000#u64 = ok none := by
   refine ⟨by compute, by compute⟩
 
-/-! ### Which signals dump core -/
-
-open nonos_signal.process.signal.helpers renaming generates_core_dump → dumpsCore
-
-/-- Every signal gets an answer. -/
-theorem the_dump_classifier_is_total (s : Std.U8) : ∃ b, dumpsCore s = ok b := by
-  unfold dumpsCore
-  split <;> exact ⟨_, rfl⟩
-
-/-- The ten that dump. -/
-theorem the_ten_that_dump :
-    dumpsCore 3#u8 = ok true ∧ dumpsCore 4#u8 = ok true ∧
-    dumpsCore 5#u8 = ok true ∧ dumpsCore 6#u8 = ok true ∧
-    dumpsCore 7#u8 = ok true ∧ dumpsCore 8#u8 = ok true ∧
-    dumpsCore 11#u8 = ok true ∧ dumpsCore 24#u8 = ok true ∧
-    dumpsCore 25#u8 = ok true ∧ dumpsCore 31#u8 = ok true := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
-
-/-- And the ordinary ones that must not, because a core dump writes a process's
-    memory to disk and these are the signals a program receives in normal use. -/
-theorem the_ordinary_signals_do_not_dump :
-    dumpsCore 1#u8 = ok false ∧ dumpsCore 2#u8 = ok false ∧
-    dumpsCore 9#u8 = ok false ∧ dumpsCore 13#u8 = ok false ∧
-    dumpsCore 15#u8 = ok false ∧ dumpsCore 17#u8 = ok false := by
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
-
 /-! ### The sixth
 
     `program_header_bounds` is proven in `ElfBoundsRefinement`, against the model
@@ -188,8 +162,5 @@ theorem the_ordinary_signals_do_not_dump :
 #print axioms NonosExtraction.Closure.four_is_preferred_over_five
 #print axioms NonosExtraction.Closure.an_empty_sagaw_chooses_nothing
 #print axioms NonosExtraction.Closure.the_outer_sagaw_bits_are_not_read
-#print axioms NonosExtraction.Closure.the_dump_classifier_is_total
-#print axioms NonosExtraction.Closure.the_ten_that_dump
-#print axioms NonosExtraction.Closure.the_ordinary_signals_do_not_dump
 
 end NonosExtraction.Closure

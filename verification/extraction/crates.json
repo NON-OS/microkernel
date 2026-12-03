@@ -58,24 +58,6 @@
       ]
     },
     {
-      "name": "signal",
-      "crate": "nonos_signal",
-      "dir": "verification/extraction/signal",
-      "lean": "Signal",
-      "generated": "Signal.lean",
-      "starts": [
-        "nonos_signal::process::signal::helpers::is_valid_signal",
-        "nonos_signal::process::signal::helpers::is_rt_signal",
-        "nonos_signal::process::signal::helpers::can_be_caught",
-        "nonos_signal::process::signal::helpers::can_be_ignored",
-        "nonos_signal::process::signal::helpers::can_be_blocked",
-        "nonos_signal::process::signal::helpers::is_synchronous",
-        "nonos_signal::process::signal::helpers::is_stop_signal",
-        "nonos_signal::process::signal::helpers::is_fatal_by_default",
-        "nonos_signal::process::signal::helpers::generates_core_dump"
-      ]
-    },
-    {
       "name": "ct",
       "crate": "nonos_ct",
       "dir": "verification/extraction/ct",
@@ -1358,16 +1340,6 @@
       ]
     },
     {
-      "name": "signal_error",
-      "crate": "nonos_x_signal_error",
-      "dir": "verification/extraction/sweep/signal_error",
-      "lean": "SignalError",
-      "generated": "SignalError.lean",
-      "starts": [
-        "nonos_x_signal_error::signalerror_as_errno"
-      ]
-    },
-    {
       "name": "types_pte",
       "crate": "nonos_x_types_pte",
       "dir": "verification/extraction/sweep/types_pte",
@@ -1872,35 +1844,6 @@
       "generated": "SchedulerTaskTypesAffinity.lean",
       "starts": [
         "nonos_x_scheduler_task_types_affinity::cpuaffinity_any"
-      ]
-    },
-    {
-      "name": "process_signal_set_bits",
-      "crate": "nonos_x_process_signal_set_bits",
-      "dir": "verification/extraction/tree/process_signal_set_bits",
-      "lean": "ProcessSignalSetBits",
-      "generated": "ProcessSignalSetBits.lean",
-      "starts": [
-        "nonos_x_process_signal_set_bits::signalset_empty",
-        "nonos_x_process_signal_set_bits::signalset_full",
-        "nonos_x_process_signal_set_bits::signalset_contains",
-        "nonos_x_process_signal_set_bits::signalset_is_empty",
-        "nonos_x_process_signal_set_bits::signalset_as_bits",
-        "nonos_x_process_signal_set_bits::signalset_from_bits",
-        "nonos_x_process_signal_set_bits::signalset_complement",
-        "nonos_x_process_signal_set_bits::signalset_count"
-      ]
-    },
-    {
-      "name": "process_signal_set_groups",
-      "crate": "nonos_x_process_signal_set_groups",
-      "dir": "verification/extraction/tree/process_signal_set_groups",
-      "lean": "ProcessSignalSetGroups",
-      "generated": "ProcessSignalSetGroups.lean",
-      "starts": [
-        "nonos_x_process_signal_set_groups::signalset_standard_signals",
-        "nonos_x_process_signal_set_groups::signalset_realtime_signals",
-        "nonos_x_process_signal_set_groups::signalset_uncatchable"
       ]
     },
     {

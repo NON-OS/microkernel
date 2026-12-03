@@ -108,7 +108,6 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:core.core_arch.x86.cpuid.__cpuid` | lean-axiom | Aeneas's opaque model of `__cpuid`, an axiom of the extracted module SpectreMitigationsCpuid. |
 | `lean-axiom:core.core_arch.x86.cpuid.__cpuid_count` | lean-axiom | Aeneas's opaque model of `__cpuid_count`, an axiom of the extracted module SpectreMitigationsCpuid. |
 | `lean-axiom:core.mem.size_of` | lean-axiom | Aeneas's opaque model of `size_of`, an axiom of the extracted modules AcpiTablesMadtHeader, Elf, ElfLoaderImageDynamic and 2 more. |
-| `lean-axiom:core.num.U64.count_ones` | lean-axiom | Aeneas's opaque model of `u64::count_ones`, an axiom of the extracted module ProcessSignalSetBits. |
 | `lean-axiom:core.num.U64.wrapping_neg` | lean-axiom | Aeneas's opaque model of `u64::wrapping_neg`, an axiom of the extracted module Ct. |
 | `lean-axiom:core.num.U8.wrapping_neg` | lean-axiom | Aeneas's opaque model of `u8::wrapping_neg`, an axiom of the extracted module Ct. |
 | `lean-axiom:core.num.Usize.div_ceil` | lean-axiom | Aeneas's opaque model of `usize::div_ceil`, an axiom of the extracted module MemoryPagingConstantsAlignFuncs. |

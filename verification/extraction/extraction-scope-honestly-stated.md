@@ -21,7 +21,6 @@ hardware access.
 | `policy/` | the user-copy range policy `check_range` with the exact error variant on every rejecting path, and the page-permission encoding `to_pte_flags` and `is_wx_violation` | `PolicyRefinement` |
 | `irq/` | the MSI-X bind validator | `IrqRefinement` |
 | `vectors/` | the interrupt vector classification and the two conversions between a line and a vector | `VectorsRefinement` |
-| `signal/` | the signal delivery policy, nine predicates | `SignalRefinement` |
 | `ct/` | both constant-time comparison implementations, the selectors, the lookups and the arithmetic helpers | `CtRefinement`, `CtPrimitivesRefinement` |
 | `iommu/` | the second-level page-table and context-table encodings, the indexing, and the address width the AGAW chooses | `IommuRefinement` |
 | `paging/` | both page-descriptor backends, x86_64 and aarch64, read and write | `PagingRefinement` |

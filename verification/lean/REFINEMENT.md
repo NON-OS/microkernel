@@ -80,7 +80,7 @@ kernel subsystem it abstracts. The mechanical tie to that code is the backlog.
 | `CapTable`, `Dispatch` | capability tables and the syscall dispatch under `src/syscall` |
 | `Scheduler` | `src/process/scheduler` (the claim transition in `selection/select.rs` is modelled, not code-bound: `ProcessState` lives in `process/core/types.rs`, which pulls in `VirtAddr`, `Context` and `Vec`, so it cannot be `#[path]`-included without duplicating the state type) |
 | `Epoch` | RCU-style reclamation across the kernel |
-| `Signal` | signal delivery |
+| `Signal` | none: the kernel delivers no signals since signal-delivery steps 1 to 3 deleted it; `src/process/signal` holds only the numbers exit codes use |
 | `Reaper` | the process table |
 | `Rng` | entropy under `src/crypto` |
 | `Endpoint` | IPC endpoints |

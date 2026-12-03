@@ -22,7 +22,6 @@ use super::types::{
 use crate::arch::context::{SavedUser, UserEntry};
 use crate::capabilities::CapabilityToken;
 use crate::process::mmap_va::MmapVa;
-use crate::process::signal::SignalState;
 use alloc::{string::String, sync::Arc, vec::Vec};
 use core::sync::atomic::{AtomicI32, AtomicU32, AtomicU64, Ordering};
 use spin::{Mutex, RwLock};
@@ -132,7 +131,6 @@ pub struct ProcessControlBlock {
     pub stack_base: AtomicU64,
     pub clone_flags: AtomicU64,
     pub start_time_ms: AtomicU64,
-    pub signals: Mutex<SignalState>,
     pub time_info: Mutex<ProcessTimeInfo>,
     pub memory_info: Mutex<ProcessMemoryInfo>,
     pub creds: Mutex<ProcessCredentials>,
