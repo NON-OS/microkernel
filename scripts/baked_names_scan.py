@@ -38,7 +38,27 @@ def spawn_names(root: Path) -> set:
         names |= {next(g for g in m.groups() if g) for m in re.finditer(LITERAL, text)}
         if tools:
             names |= set(re.findall(r'b?"(tool\.[a-z0-9._-]+)"', text))
-    return names | served_names(root)
+    names |= served_names(root)
+    return names | store_children(root, names)
+
+
+def store_children(root: Path, baked: set) -> set:
+    """The capsules a baked capsule starts from the store by path
+    (std::process on /capsules/<name>.elf), as spawn_proof starts std_tests:
+    the parent is the spawn site, and the child's name is held for it."""
+    services = {}
+    for mk in (root / "userland").glob("*/Capsule.mk"):
+        svc = re.search(r"CAPSULE_SERVICE_ENDPOINT\s*:=\s*service:\d+:(\S+)", mk.read_text())
+        if svc:
+            services[mk.parent] = svc.group(1)
+    known = set(services.values())
+    out = set()
+    for d, name in services.items():
+        if name not in baked or not (d / "src").is_dir():
+            continue
+        for p in (d / "src").rglob("*.rs"):
+            out |= set(re.findall(r'"/capsules/([a-z0-9_]+)\.elf"', p.read_text(errors="ignore"))) & known
+    return out
 
 
 def served_names(root: Path) -> set:
