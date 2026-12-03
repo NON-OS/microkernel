@@ -28,3 +28,5 @@ pub use crate::syscall::microkernel::{errnos, job_decide};
 mod harness;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod order_tests;
