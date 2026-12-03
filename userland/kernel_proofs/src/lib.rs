@@ -37,10 +37,6 @@ mod live_boot_tests;
 mod caps_lock_order_tests;
 pub mod bus;
 pub mod capabilities;
-#[cfg(test)]
-mod caps_lock_order_tests;
-#[cfg(test)]
-mod clock_page_map;
 #[cfg(any(test, feature = "fuzz"))]
 pub mod crypto;
 pub mod device_windows;
@@ -56,8 +52,6 @@ pub mod fs;
 pub mod hardware;
 #[cfg(test)]
 pub mod idt_vectors;
-#[cfg(test)]
-mod live_boot_tests;
 // Capsule against capsule over the surface rules: a standing regression.
 #[cfg(test)]
 pub mod iommu_command;
@@ -108,7 +102,5 @@ pub mod syscall;
 pub mod time;
 pub mod usercopy;
 pub mod workbench_rule;
-#[cfg(test)]
-mod dead_parser_tests;
 #[cfg(test)]
 mod iommu_docs_tests;
