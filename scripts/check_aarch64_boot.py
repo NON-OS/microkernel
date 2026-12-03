@@ -187,6 +187,25 @@ HIGH_NEVER = NEVER + ["high alias incomplete", "W^X not held"]
 VIRT_MEM_REG = bytes.fromhex("00000000400000000000000200000000")
 HIGH_MEM_REG = bytes.fromhex("00000001000000000000000140000000")
 
+# Apple's M3 and later start RAM at 1 TiB (an M5's device tree gives
+# dram-base 0x100_0000_0000), past the 512 GiB one level 0 entry spans.
+# virt's RAM starts at 1 GiB, so the tera-ram cell gives QEMU enough to reach
+# past 1 TiB, backed by a sparse file so none of it is allocated until
+# touched, and declares only TERA_RAM_SIZE of it from TERA_RAM_BASE. The
+# Image and the tree go inside that, entered at EL2 by the high-ram stub.
+TERA_QEMU_GIB = 1040
+TERA_RAM_BASE = 0x100_0000_0000
+TERA_RAM_SIZE = 8 << 30
+TERA_KERNEL = TERA_RAM_BASE + 0x8_0000
+TERA_DTB = TERA_RAM_BASE + 0x800_0000
+TERA_DTB_LINE = f"[NONOS] dtb at 0x{TERA_DTB:016X}"
+TERA_MARKERS = [TERA_DTB_LINE, "[MMU] the kernel runs from TTBR1"] + CORE_MARKERS
+TERA_NEVER = HIGH_NEVER + ["out of level 2 tables", "not identity mapped"]
+# virt's memory node for TERA_QEMU_GIB from 1 GiB, <0 0x40000000 0x104 0>,
+# and TERA_RAM_SIZE from 1 TiB, <0x100 0 2 0>, rewritten in place.
+TERA_VIRT_MEM_REG = bytes.fromhex("0000000040000000" "0000010400000000")
+TERA_MEM_REG = bytes.fromhex("0000010000000000" "0000000200000000")
+
 # edk2 switches the console mode with CSI sequences that land mid-line.
 CSI = re.compile(r"\x1b\[[0-9;?=]*[A-Za-z]")
 
@@ -281,6 +300,10 @@ def judge_userspace(lines, elf):
 
 def judge_capsules(lines, elf):
     return judge_core(lines, elf, CAPSULE_MARKERS, CAPSULE_NEVER)
+
+
+def judge_tera(lines, elf):
+    return judge_core(lines, elf, TERA_MARKERS, TERA_NEVER)
 
 
 def judge_aic(lines, elf):
@@ -434,6 +457,7 @@ CELLS = {
     "trap-sp0": (judge_sp0, lambda lines: any(SP0_LINE.match(t) for t in trap_lines(lines))),
     "trap-kernel-abort": (judge_abort, lambda lines: ABORT_DETAIL in lines),
     "high-ram": (judge_high, lambda lines: STOP in "\n".join(lines)),
+    "tera-ram": (judge_tera, lambda lines: STOP in "\n".join(lines)),
     "apple-aic": (judge_aic, lambda lines: any(s in "\n".join(lines) for s in ("[BOOT] refused", STOP))),
     # edk2 restarts the loader after a fatal refusal, so that ends the run too.
     "esp": (judge_esp, lambda lines: any(s in "\n".join(lines) for s in (STOP, "[FATAL]"))),
@@ -499,6 +523,32 @@ def high_args(qemu, elf):
             "-serial", "mon:stdio", "-device", "virtio-rng-pci", "-bios", str(tmp / "stub.bin"),
             "-device", f"loader,file={tmp / 'high.dtb'},addr={HIGH_DTB:#x},force-raw=on",
             "-device", f"loader,file={tmp / 'kernel.img'},addr={HIGH_KERNEL:#x},force-raw=on"]
+
+
+def tera_args(qemu, elf):
+    """The Image at TERA_KERNEL with a tree that has RAM only from 1 TiB."""
+    img = image(elf)
+    tmp = Path(tempfile.mkdtemp())
+    machine = "virt,gic-version=3,virtualization=on,highmem=on"
+    size = f"{TERA_QEMU_GIB}G"
+    backing = tmp / "ram.img"
+    with open(backing, "wb") as f:
+        f.truncate(TERA_QEMU_GIB << 30)
+    ram = ["-m", size, "-object", f"memory-backend-file,id=ram,size={size},mem-path={backing},share=on",
+           "-machine", "memory-backend=ram"]
+    stock = tmp / "virt.dtb"
+    subprocess.run([qemu, "-M", f"{machine},dumpdtb={stock}", "-cpu", "max", "-smp", "4", *ram,
+                    "-nographic", "-device", "virtio-rng-pci"], check=True, capture_output=True)
+    tree = stock.read_bytes()
+    if tree.count(TERA_VIRT_MEM_REG) != 1:
+        raise ValueError("virt's tree does not have exactly one memory reg of the expected shape")
+    (tmp / "tera.dtb").write_bytes(tree.replace(TERA_VIRT_MEM_REG, TERA_MEM_REG))
+    (tmp / "kernel.img").write_bytes(img)
+    (tmp / "stub.bin").write_bytes(m1n1_stub(TERA_DTB, TERA_KERNEL))
+    return ["-M", machine, "-cpu", "max", "-smp", "4", *ram, "-nographic",
+            "-serial", "mon:stdio", "-device", "virtio-rng-pci", "-bios", str(tmp / "stub.bin"),
+            "-device", f"loader,file={tmp / 'tera.dtb'},addr={TERA_DTB:#x},force-raw=on",
+            "-device", f"loader,file={tmp / 'kernel.img'},addr={TERA_KERNEL:#x},force-raw=on"]
 
 
 def aic_args(qemu, elf):
@@ -641,6 +691,13 @@ def self_test():
         ("trap-kernel-abort", [ABORT_DETAIL, good_abort[0]], False),
         ("trap-kernel-abort", good_abort + ["[TRAP-PROOF] read of an unmapped address returned 0x0"], False),
         ("high-ram", HIGH_MARKERS, True),
+        ("tera-ram", TERA_MARKERS, True),
+        ("tera-ram", HIGH_MARKERS, False),
+        ("tera-ram", TERA_MARKERS[:1] + ["[MMU] high alias incomplete: the kernel stays one to one"]
+         + TERA_MARKERS[1:], False),
+        ("tera-ram", TERA_MARKERS[:1] + ["[MMU] out of level 2 tables: RAM past here is not identity mapped"]
+         + TERA_MARKERS[1:], False),
+        ("tera-ram", [m.replace("4/4", "3/4") for m in TERA_MARKERS], False),
         ("high-ram", good_core, False),
         ("high-ram", HIGH_MARKERS[1:], False),
         ("high-ram", HIGH_MARKERS + ["[MMU] high alias incomplete: the kernel stays one to one"], False),
@@ -788,6 +845,8 @@ def main():
             if not (a.esp and a.firmware and a.vars):
                 ap.error("the esp cells need --esp, --firmware and --vars")
             args = esp_args(a.esp, a.firmware, a.vars)
+        elif a.cell == "tera-ram":
+            args = tera_args(a.qemu, elf)
         elif a.cell == "uboot-userspace":
             if not (a.esp and a.uboot):
                 ap.error("the uboot cell needs --esp and --uboot")
