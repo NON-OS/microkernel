@@ -59,6 +59,10 @@ REVIEWED = {
     "userland/app_skeleton/src/setup/": (
         HEADLESS, "these capsules use app_skeleton's vfs client and log_line only; "
                   "none opens a window"),
+    "toolchain/nonos-std/sys/process/nonos.rs": (
+        "*", "std::process's backend, linked into every std capsule; it asks MkCapCheck "
+             "for ProcessSpawn and returns PermissionDenied before MkProcSpawn when the "
+             "capsule lacks it, so a capsule without the bit never makes the call"),
     "userland/app_skeleton/src/swap/": (
         HEADLESS, "the swapchain's surface and fence calls are Swap's, and only "
                   "app_skeleton's setup/ builds or holds a Swap; these capsules open "
@@ -84,7 +88,26 @@ def swap_only_from_setup(root):
     return True
 
 
-GUARDS = {"userland/app_skeleton/src/swap/": swap_only_from_setup}
+STD_PROCESS = "toolchain/nonos-std/sys/process/nonos.rs"
+
+
+def spawn_after_cap_check(root):
+    """Whether the std process backend makes MkProcSpawn only inside `spawn`,
+    after `holds_spawn()` has refused a caller without ProcessSpawn."""
+    path = root / STD_PROCESS
+    if not path.is_file():
+        return False
+    code = path.read_text()
+    calls = [m.start() for m in re.finditer(r"trap\(N_MK_PROC_SPAWN", code)]
+    gate = code.find("if !holds_spawn() {")
+    spawn = code.find("pub fn spawn(")
+    return bool(calls) and spawn < gate and all(gate < c for c in calls)
+
+
+GUARDS = {
+    "userland/app_skeleton/src/swap/": swap_only_from_setup,
+    STD_PROCESS: spawn_after_cap_check,
+}
 
 
 def held(root):
