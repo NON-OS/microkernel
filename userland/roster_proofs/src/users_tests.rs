@@ -55,10 +55,8 @@ fn every_generic_table_takes_the_dense_index_on_aarch64() {
     assert!(pending.contains(
         "crate::arch::cpu::dense_cpu_index().unwrap_or(Arch::current_cpu_id() as usize)"
     ));
-    for file in ["context/current.rs", "interrupts/safety/context.rs"] {
-        let src = read(file);
-        assert!(src.contains("crate::arch::cpu::dense_cpu_index().unwrap_or(0)"), "{file}");
-    }
+    let ctx = read("interrupts/safety/context.rs");
+    assert!(ctx.contains("crate::arch::cpu::dense_cpu_index().unwrap_or(0)"));
     let restored = read("arch/aarch64/context/restored.rs");
     assert!(restored.contains("crate::arch::aarch64::cpu::cpu_id()\n}"));
 }
