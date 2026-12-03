@@ -13,6 +13,14 @@ These are such values that never become a connection, each with what it is.
 | `12.8.4.0` | Terminal | The bit shifts that print an IPv6 group as four hex digits |
 | `www.ibm.com` | Browser | A document type name the page parser matches for quirks mode |
 | `www.w3.org` | Browser | The SVG namespace written into a serialised tag |
+| `10.0.0.1` | Recon probe | A unit test's address outside the scope, which the scope check refuses |
+| `127.0.0.9` | Recon probe | A unit test's loopback address outside the scope |
+| `10.9.9.9` | Recon probe | A unit test's redirect target, parsed from a canned reply and never fetched |
+| `127.000.0.1` | Recon probe | A malformed target a unit test expects refused |
+| `[::1]:80` | Recon probe | An IPv6 target a unit test expects refused |
+| `evil` | Recon probe | The host in a malformed target a unit test expects refused |
+| `asp.net` | Recon probe | Part of the cookie name `asp.net_sessionid`, which names the server's framework in a report |
+| `example.test` | JavaScript engine fuzzing | The page address a fuzz target hands the engine; not built into NONOS |
 | `mforujillfk4w5h2zqgxdzendn3qb2zes4r2h57ownojshhmtcdzgdyd.onion` | Shield | The host build's pool landers; not compiled into NONOS |
 | `lfpw5uoslfiqmwsc7o2d2qts3grmfnixrhae3hkgkv6x4dlxpvafp4yd.onion` | Shield | The same |
 | `7ywwruseitmycfjwh2upbecetm6edej7pkxpp4xtzmtioes4ubs63kad.onion` | Shield | The same |
