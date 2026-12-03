@@ -60,6 +60,8 @@ const INSTALLED: &str =
     include_str!("../../../capsule_desktop_shell/src/server/handlers/launch_by_name/installed.rs");
 const CONSENT: &str = include_str!("../../../capsule_desktop_shell/src/server/handlers/consent.rs");
 const KEYS: &str = include_str!("../../../capsule_desktop_shell/src/server/handlers/dialog_key.rs");
+const CLICKS: &str =
+    include_str!("../../../capsule_desktop_shell/src/server/handlers/prompt_click.rs");
 
 #[test]
 fn a_second_request_never_replaces_the_prompt_and_every_answer_is_guarded() {
@@ -67,10 +69,12 @@ fn a_second_request_never_replaces_the_prompt_and_every_answer_is_guarded() {
     let take = INSTALLED.find("ctx.pending.pending_consent = Some(name);").unwrap();
     assert!(refuse < take, "a prompt up is refused before the name is written");
     assert!(INSTALLED.contains("ctx.pending.consent_raised = Some(nonos_libc::mk_uptime_ms());"));
-    assert!(
-        CONSENT.contains("counts(ctx.pending.consent_raised, mk_uptime_ms(), Via::Click, approve)")
-    );
+    assert!(CONSENT.contains(
+        "counts(ctx.pending.consent_raised, mk_uptime_ms(), Via::Click, choice == Choice::Act)"
+    ));
     assert!(CONSENT.contains("Via::Key, choice == Choice::Act)"));
-    assert!(KEYS.contains("Dialog::Consent => super::consent::key(ctx, choice),"));
+    // Both ways in reach the prompt through those two guarded answers.
+    assert!(KEYS.contains("Prompt::Consent => super::consent::key(ctx, choice),"));
+    assert!(CLICKS.contains("super::consent::click(ctx, choice);"));
     assert!(CONSENT.contains("ctx.pending.consent_raised = None;"), "answered, the mark goes");
 }
