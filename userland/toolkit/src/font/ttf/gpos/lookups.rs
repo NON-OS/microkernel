@@ -16,7 +16,20 @@
 
 use alloc::vec::Vec;
 
-use super::read::{table, u16_at, u32_at};
+use super::lookup_reads::{kern_lookup_indices, pair_subtables};
+use super::read::{table, u16_at};
+
+/* The most kerning a face may ask for. A font's GPOS can name 65,535
+ * lookups from each of 65,535 'kern' features, and give each lookup 65,535
+ * subtables, so a face of a few hundred kilobytes could ask for billions of
+ * lookups at every glyph pair: a page's web font would hold the browser,
+ * which measures text on its only thread. The fonts in the tree use at most
+ * 3 lookups and 7 subtables; kerning past these bounds is dropped, never
+ * the face. */
+pub(super) const MAX_LOOKUPS: usize = 32;
+const MAX_SUBTABLES: usize = 64;
+/// Lookup indices read from 'kern' features, repeats included.
+pub(super) const MAX_INDICES_READ: usize = 4096;
 
 /// The pair-adjustment subtables of a face's GPOS 'kern' feature, grouped
 /// by lookup in lookup order, as absolute offsets into the font data. A
@@ -26,40 +39,17 @@ pub(super) fn kern_lookups(d: &[u8]) -> Vec<Vec<usize>> {
     let Some(gpos) = table(d, b"GPOS") else { return Vec::new() };
     let mut picked: Vec<u16> = kern_lookup_indices(d, gpos).unwrap_or_default();
     picked.sort_unstable();
-    picked.dedup();
     let Some(list) = u16_at(d, gpos + 8).map(|o| gpos + o as usize) else { return Vec::new() };
-    picked.iter().filter_map(|&i| pair_subtables(d, list, i)).filter(|s| !s.is_empty()).collect()
-}
-
-/* Lookup indices of every 'kern' feature in the FeatureList. */
-fn kern_lookup_indices(d: &[u8], gpos: usize) -> Option<Vec<u16>> {
-    let features = gpos + u16_at(d, gpos + 6)? as usize;
+    let mut left = MAX_SUBTABLES;
     let mut out = Vec::new();
-    for f in 0..u16_at(d, features)? as usize {
-        let rec = features + 2 + 6 * f;
-        if d.get(rec..rec + 4) != Some(&b"kern"[..]) {
-            continue;
+    for &i in &picked {
+        if left == 0 {
+            break;
         }
-        let table = features + u16_at(d, rec + 4)? as usize;
-        for k in 0..u16_at(d, table + 2)? as usize {
-            out.push(u16_at(d, table + 4 + 2 * k)?);
+        if let Some(subs) = pair_subtables(d, list, i, left).filter(|s| !s.is_empty()) {
+            left -= subs.len();
+            out.push(subs);
         }
     }
-    Some(out)
-}
-
-/* The pair subtables of lookup `index` in the LookupList at `list`. */
-fn pair_subtables(d: &[u8], list: usize, index: u16) -> Option<Vec<usize>> {
-    let lookup = list + u16_at(d, list + 2 + 2 * index as usize)? as usize;
-    let kind = u16_at(d, lookup)?;
-    let mut out = Vec::new();
-    for s in 0..u16_at(d, lookup + 4)? as usize {
-        let sub = lookup + u16_at(d, lookup + 6 + 2 * s)? as usize;
-        match kind {
-            2 => out.push(sub),
-            9 if u16_at(d, sub + 2)? == 2 => out.push(sub + u32_at(d, sub + 4)? as usize),
-            _ => {}
-        }
-    }
-    Some(out)
+    out
 }

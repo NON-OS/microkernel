@@ -19,6 +19,7 @@
 
 mod coverage;
 pub(super) mod kern;
+mod lookup_reads;
 mod lookups;
 mod pair;
 mod read;
