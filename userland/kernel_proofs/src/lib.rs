@@ -29,6 +29,8 @@ mod syscall_frame_tests;
 #[cfg(test)]
 mod tpm_window_tests;
 #[cfg(test)]
+mod tpm_seal_finish_pin;
+#[cfg(test)]
 mod live_boot_tests;
 #[cfg(test)]
 mod caps_lock_order_tests;
