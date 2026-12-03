@@ -113,7 +113,7 @@ opens and carries it.
   in 100.64.0.0/10 (`net/dns/`); a connect to that address goes as the name, unresolved, and the
   exit resolves it. A literal address goes as its dotted quad. Nothing on this machine looks a
   name up, and nothing is ever sent in the clear.
-- Tor: a net.anon stream, opened through its handle front (`net/routed/anyone.rs`); once
+- Tor: a net.anon stream, opened through its handle front (`net/routed/tor.rs`); once
   open the socket holds it as its own net.anon stream (`net/anon_*.rs`).
 - Nym: one of net.socks5's named streams, opened as an install's own stream is on Route::Nym,
   by `nonos_route_link`'s opening (`RouteOpening::begin_on`: a reset, the SOCKS5 greeting, a

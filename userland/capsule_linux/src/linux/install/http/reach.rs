@@ -25,9 +25,9 @@ use super::tor::down;
 /// Whether an install from `at` can start now: in a development build
 /// (`dev-mirror`) a mirror on the local network at once; any other once
 /// Tor, which installs download over, is up, waited for up to three
-/// minutes (`anyone::down`). When it does not come up, that is said before anything is fetched, as
-/// NoNetwork: an outage, which a retry once it runs gets past, not a mirror
-/// that refused.
+/// minutes (`tor::down`). When it does not come up, that is said before
+/// anything is fetched, as NoNetwork: an outage, which a retry once it runs
+/// gets past, not a mirror that refused.
 pub fn reachable(at: &str) -> Result<(), Why> {
     match offline(local(at), down) {
         None => Ok(()),
