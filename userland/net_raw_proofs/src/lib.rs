@@ -22,6 +22,8 @@ pub mod clients;
 pub mod lab;
 #[path = "../../capsule_net_raw/src/neigh/mod.rs"]
 pub mod neigh;
+#[path = "../../capsule_lab_probe/src/scan/mod.rs"]
+pub mod probe;
 pub use nonos_raw_wire as protocol;
 #[path = "../../capsule_net_raw/src/ring.rs"]
 pub mod ring;

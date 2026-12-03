@@ -21,6 +21,7 @@ mod clients;
 mod frames;
 mod lab;
 mod neigh;
+mod probe_tests;
 mod protocol;
 mod reply;
 mod ring;

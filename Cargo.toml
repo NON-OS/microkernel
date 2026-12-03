@@ -288,6 +288,13 @@ nonos-capsule-net-udp           = []
 nonos-capsule-net-dhcp          = []
 nonos-capsule-net-tcp           = []
 nonos-capsule-net-dns           = []
+# net.raw, a lab build's raw sockets on the lab card. It pulls in
+# nonos-lab-raw-net, which no release can carry (src/profile_guards.rs), so
+# neither can it.
+nonos-capsule-net-raw           = ["nonos-lab-raw-net"]
+# lab.probe, a lab build's check of net.raw: it scans the lab's host through
+# it at boot and says what it found on the serial line.
+nonos-capsule-lab-probe         = ["nonos-capsule-net-raw"]
 nonos-capsule-net-ntp           = []
 nonos-capsule-net-core          = []
 nonos-capsule-net-sockets       = []

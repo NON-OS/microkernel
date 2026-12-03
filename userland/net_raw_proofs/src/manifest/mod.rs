@@ -46,7 +46,7 @@ const GATES: &[(&str, u64)] = &[
 ];
 
 /// The raw capsules, by directory under userland/.
-const CAPSULES: &[&str] = &["capsule_net_raw"];
+const CAPSULES: &[&str] = &["capsule_net_raw", "capsule_lab_probe"];
 
 fn userland() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("userland/")
