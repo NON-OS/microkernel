@@ -22,5 +22,10 @@ nonos_toolkit = { path = "../toolkit", default-features = false }
 # The roles cache's lock, for the theme source mounted by path.
 spin = "0.9"
 
+# The toolkit measures text with the TrueType fonts at every point the
+# widget proofs sweep; build the dependencies optimised.
+[profile.dev.package."*"]
+opt-level = 3
+
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
