@@ -29,9 +29,10 @@ const FLAG: &str = "location-detail=none";
 const BUILDS: &[(&str, &str, usize)] = &[
     // The kernel, both architectures, make and nix (no RUSTFLAGS there).
     (".cargo/config.toml", "\"-Z\", \"location-detail=none\"", 2),
-    // The UEFI loader: its config, the make rule, the nix derivation.
+    // The UEFI loader: its config, the make rules (x86_64 and aarch64), the
+    // nix derivation.
     ("nonos-bootloader/.cargo/config.toml", "\"-Z\", \"location-detail=none\"", 1),
-    ("mk/20-build.mk", "-C panic=abort -C target-feature=+crt-static", 1),
+    ("mk/20-build.mk", "-C panic=abort -C target-feature=+crt-static", 2),
     ("tools/nix/image.nix", "-C panic=abort -C target-feature=+crt-static", 1),
     // Capsules and the upstream tools the image embeds.
     ("nonos-mk/capsule.mk", "_RUSTFLAGS        :=", 1),
