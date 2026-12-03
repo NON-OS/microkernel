@@ -21,6 +21,20 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkPioWrite (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkPioWrite l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPioWrite)) := by
+  have e : Formal.lookupReq (tag .MkPioWrite) = some ((.has 20) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkPioRelease (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkPioRelease l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPioRelease)) := by
+  have e : Formal.lookupReq (tag .MkPioRelease) = some ((.has 20) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkHvBackdoor (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkHvBackdoor l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkHvBackdoor)) := by
@@ -74,20 +88,6 @@ theorem row_MkSurfaceRegister (t : Token) (h : t.expires_at_ms = none) (l : Bool
     syscall.contract.is_allowed t .MkSurfaceRegister l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceRegister)) := by
   have e : Formal.lookupReq (tag .MkSurfaceRegister) = some ((.and (.has 12) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkSurfaceShare (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkSurfaceShare l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceShare)) := by
-  have e : Formal.lookupReq (tag .MkSurfaceShare) = some ((.and (.has 12) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkSurfaceAttach (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkSurfaceAttach l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceAttach)) := by
-  have e : Formal.lookupReq (tag .MkSurfaceAttach) = some ((.and (.has 13) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

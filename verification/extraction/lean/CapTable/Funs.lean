@@ -222,7 +222,7 @@ def capabilities.token.types.query.CapabilityToken.not_expired
     self.expires_at_ms true ()
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::has_any_permission]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 35:4-37:5
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 32:4-34:5
     Visibility: public -/
 def capabilities.token.types.query.CapabilityToken.has_any_permission
   (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do
@@ -230,7 +230,7 @@ def capabilities.token.types.query.CapabilityToken.has_any_permission
   ok (¬ b)
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::{impl core::ops::function::FnMut<(&'_ nonos_x_cap_table::capabilities::types::defs::Capability,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::closure<'_0>}::call_mut]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 39:24-39:43 -/
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 36:24-36:43 -/
 def
   capabilities.token.types.query.CapabilityToken.grants_all.closure.Insts.CoreOpsFunctionFnMutTupleSharedCapabilityBool.call_mut
   (c : capabilities.token.types.query.CapabilityToken.grants_all.closure)
@@ -242,7 +242,7 @@ def
   ok (b, c)
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::{impl core::ops::function::FnOnce<(&'_ nonos_x_cap_table::capabilities::types::defs::Capability,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::closure<'_0>}::call_once]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 39:24-39:43 -/
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 36:24-36:43 -/
 def
   capabilities.token.types.query.CapabilityToken.grants_all.closure.Insts.CoreOpsFunctionFnOnceTupleSharedCapabilityBool.call_once
   (c : capabilities.token.types.query.CapabilityToken.grants_all.closure)
@@ -255,7 +255,7 @@ def
   ok b
 
 /-- Trait implementation: [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::{impl core::ops::function::FnOnce<(&'_ nonos_x_cap_table::capabilities::types::defs::Capability,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::closure<'_0>}]
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 39:24-39:43 -/
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 36:24-36:43 -/
 @[reducible]
 def
   capabilities.token.types.query.CapabilityToken.grants_all.closure.Insts.CoreOpsFunctionFnOnceTupleSharedCapabilityBool
@@ -267,7 +267,7 @@ def
 }
 
 /-- Trait implementation: [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::{impl core::ops::function::FnMut<(&'_ nonos_x_cap_table::capabilities::types::defs::Capability,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::closure<'_0>}]
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 39:24-39:43 -/
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 36:24-36:43 -/
 @[reducible]
 def
   capabilities.token.types.query.CapabilityToken.grants_all.closure.Insts.CoreOpsFunctionFnMutTupleSharedCapabilityBool
@@ -281,7 +281,7 @@ def
 }
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 38:4-40:5
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 35:4-37:5
     Visibility: public -/
 def capabilities.token.types.query.CapabilityToken.grants_all
   (self : capabilities.token.types.defs.CapabilityToken)
@@ -296,7 +296,7 @@ def capabilities.token.types.query.CapabilityToken.grants_all
   ok b
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::is_valid]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 45:4-47:5
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 42:4-44:5
     Visibility: public -/
 def capabilities.token.types.query.CapabilityToken.is_valid
   (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do
@@ -355,6 +355,10 @@ def capabilities.types.defs.Capability.bit
   | capabilities.types.defs.Capability.AcpiOwner => 1#u64 <<< 41#i32
   | capabilities.types.defs.Capability.PolicyPush => 1#u64 <<< 42#i32
   | capabilities.types.defs.Capability.PowerControl => 1#u64 <<< 43#i32
+  | capabilities.types.defs.Capability.ProcessSpawn => 1#u64 <<< 44#i32
+  | capabilities.types.defs.Capability.Workbench => 1#u64 <<< 45#i32
+  | capabilities.types.defs.Capability.RawNetInject => 1#u64 <<< 46#i32
+  | capabilities.types.defs.Capability.RawNetCapture => 1#u64 <<< 47#i32
 
 /-- [nonos_x_cap_table::syscall::caps::checks::core_exec::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_getpid]:
     Source: 'src/../../../../../src/syscall/caps/checks/core_exec.rs', lines 25:4-27:5
@@ -733,10 +737,12 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
+  | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkKill => ok none
+  | syscall.numbers.defs.SyscallNumber.MkJob => ok none
   | syscall.numbers.defs.SyscallNumber.MkGetPid => ok none
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
@@ -862,6 +868,9 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalConsent => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalRestore => ok none
+  | syscall.numbers.defs.SyscallNumber.MkTpmOwner => ok none
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchOf => ok none
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchConsent => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppLaunch => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppInstallStatus => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppUninstall => ok none
@@ -960,10 +969,12 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
+  | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkKill => ok none
+  | syscall.numbers.defs.SyscallNumber.MkJob => ok none
   | syscall.numbers.defs.SyscallNumber.MkGetPid => ok none
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
@@ -1089,6 +1100,9 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalConsent => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalRestore => ok none
+  | syscall.numbers.defs.SyscallNumber.MkTpmOwner => ok none
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchOf => ok none
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchConsent => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppLaunch => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppInstallStatus => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppUninstall => ok none
@@ -1172,10 +1186,12 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
     | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
     | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
+    | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
     | syscall.numbers.defs.SyscallNumber.MkExit => ok none
     | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
     | syscall.numbers.defs.SyscallNumber.MkWait => ok none
     | syscall.numbers.defs.SyscallNumber.MkKill => ok none
+    | syscall.numbers.defs.SyscallNumber.MkJob => ok none
     | syscall.numbers.defs.SyscallNumber.MkGetPid => ok none
     | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
     | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
@@ -1301,6 +1317,9 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
     | syscall.numbers.defs.SyscallNumber.MkLocalConsent => ok none
     | syscall.numbers.defs.SyscallNumber.MkLocalRestore => ok none
+    | syscall.numbers.defs.SyscallNumber.MkTpmOwner => ok none
+    | syscall.numbers.defs.SyscallNumber.MkWorkbenchOf => ok none
+    | syscall.numbers.defs.SyscallNumber.MkWorkbenchConsent => ok none
     | syscall.numbers.defs.SyscallNumber.MkAppLaunch => ok none
     | syscall.numbers.defs.SyscallNumber.MkAppInstallStatus => ok none
     | syscall.numbers.defs.SyscallNumber.MkAppUninstall => ok none
@@ -1378,6 +1397,7 @@ def syscall.contract.cap_table.mk.check
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
+  | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit =>
     let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some b)
@@ -1386,6 +1406,7 @@ def syscall.contract.cap_table.mk.check
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkKill => ok none
+  | syscall.numbers.defs.SyscallNumber.MkJob => ok none
   | syscall.numbers.defs.SyscallNumber.MkGetPid => ok none
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
@@ -1556,6 +1577,9 @@ def syscall.contract.cap_table.mk.check
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalConsent => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalRestore => ok none
+  | syscall.numbers.defs.SyscallNumber.MkTpmOwner => ok none
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchOf => ok none
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchConsent => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppLaunch => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppInstallStatus => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppUninstall => ok none
@@ -1634,10 +1658,12 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
+  | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkKill => ok none
+  | syscall.numbers.defs.SyscallNumber.MkJob => ok none
   | syscall.numbers.defs.SyscallNumber.MkGetPid => ok none
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
@@ -1933,6 +1959,9 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalConsent => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalRestore => ok none
+  | syscall.numbers.defs.SyscallNumber.MkTpmOwner => ok none
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchOf => ok none
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchConsent => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppLaunch => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppInstallStatus => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppUninstall => ok none
@@ -1971,7 +2000,7 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkAcpiThermalLimit => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_ipc::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_ipc.rs', lines 22:0-66:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_ipc.rs', lines 22:0-71:1 -/
 def syscall.contract.cap_table.mk_ipc.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -2031,12 +2060,16 @@ def syscall.contract.cap_table.mk_ipc.check
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
+  | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait =>
     let b ← syscall.caps.checks.ipc.CapabilityToken.can_ipc caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkKill =>
+    let b ← syscall.caps.checks.ipc.CapabilityToken.can_ipc caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkJob =>
     let b ← syscall.caps.checks.ipc.CapabilityToken.can_ipc caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkGetPid =>
@@ -2182,6 +2215,9 @@ def syscall.contract.cap_table.mk_ipc.check
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalConsent => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalRestore => ok none
+  | syscall.numbers.defs.SyscallNumber.MkTpmOwner => ok none
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchOf => ok none
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchConsent => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppLaunch => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppInstallStatus => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppUninstall => ok none
@@ -2258,10 +2294,12 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
+  | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkKill => ok none
+  | syscall.numbers.defs.SyscallNumber.MkJob => ok none
   | syscall.numbers.defs.SyscallNumber.MkGetPid => ok none
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
@@ -2405,6 +2443,9 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalConsent => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalRestore => ok none
+  | syscall.numbers.defs.SyscallNumber.MkTpmOwner => ok none
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchOf => ok none
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchConsent => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppLaunch => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppInstallStatus => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppUninstall => ok none
@@ -2517,7 +2558,7 @@ def syscall.contract.cap_table.mk_platform.check
     ok (some b)
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_proc::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_proc.rs', lines 22:0-56:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_proc.rs', lines 22:0-73:1 -/
 def syscall.contract.cap_table.mk_proc.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -2589,10 +2630,27 @@ def syscall.contract.cap_table.mk_proc.check
         capabilities.token.types.query.CapabilityToken.grants_all caps s
       ok (some b1)
     else ok (some false)
+  | syscall.numbers.defs.SyscallNumber.MkProcSpawn =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    if b
+    then
+      let s ←
+        lift (Array.to_slice
+          (Array.make 4#usize [
+            capabilities.types.defs.Capability.CoreExec,
+            capabilities.types.defs.Capability.IPC,
+            capabilities.types.defs.Capability.Memory,
+            capabilities.types.defs.Capability.ProcessSpawn
+            ]))
+      let b1 ←
+        capabilities.token.types.query.CapabilityToken.grants_all caps s
+      ok (some b1)
+    else ok (some false)
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkKill => ok none
+  | syscall.numbers.defs.SyscallNumber.MkJob => ok none
   | syscall.numbers.defs.SyscallNumber.MkGetPid => ok none
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
@@ -2750,6 +2808,15 @@ def syscall.contract.cap_table.mk_proc.check
       capabilities.token.types.authority_admin.CapabilityToken.can_enrol_dev_root
         caps
     ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkTpmOwner =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchOf =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchConsent =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkAppLaunch => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppInstallStatus => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppUninstall => ok none
@@ -2826,10 +2893,12 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
+  | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkKill => ok none
+  | syscall.numbers.defs.SyscallNumber.MkJob => ok none
   | syscall.numbers.defs.SyscallNumber.MkGetPid => ok none
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
@@ -2996,6 +3065,9 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalConsent => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalRestore => ok none
+  | syscall.numbers.defs.SyscallNumber.MkTpmOwner => ok none
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchOf => ok none
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchConsent => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppLaunch => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppInstallStatus => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppUninstall => ok none
@@ -3074,10 +3146,12 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkMunmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
+  | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
   | syscall.numbers.defs.SyscallNumber.MkKill => ok none
+  | syscall.numbers.defs.SyscallNumber.MkJob => ok none
   | syscall.numbers.defs.SyscallNumber.MkGetPid => ok none
   | syscall.numbers.defs.SyscallNumber.MkArgs => ok none
   | syscall.numbers.defs.SyscallNumber.MkThreadSpawn => ok none
@@ -3226,6 +3300,9 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkDevRootLocal => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalConsent => ok none
   | syscall.numbers.defs.SyscallNumber.MkLocalRestore => ok none
+  | syscall.numbers.defs.SyscallNumber.MkTpmOwner => ok none
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchOf => ok none
+  | syscall.numbers.defs.SyscallNumber.MkWorkbenchConsent => ok none
   | syscall.numbers.defs.SyscallNumber.MkAppLaunch =>
     let b ← syscall.caps.checks.system.CapabilityToken.can_app_install caps
     if b
