@@ -102,8 +102,8 @@ pub fn fresh() -> MutexGuard<'static, ()> {
     let _ = nonos_libc::take_replies();
     // The legacy net.ip carries TCP and UDP only for their services' pids
     // (server/carry.rs); the proofs poll as APP, standing for both.
-    nonos_libc::set_service(b"net.tcp", APP);
-    nonos_libc::set_service(b"net.udp", APP);
+    nonos_libc::set_service(b"net.tcp", 0, APP);
+    nonos_libc::set_service(b"net.udp", 0, APP);
     *IFACE.ipv4.lock() = LOCAL;
     *IFACE.mac.lock() = OUR_MAC;
     IFACE.l2_service_port.store(L2_PORT, Ordering::Release);
