@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The run path asks the tool bound before each spawn it can make: the Linux
-//! personality's three names, and every embedded tool. Only init's self-test
+//! personality's names, the model fetcher, and every embedded tool. Only init's self-test
 //! runs a tool as the kernel, outside any caller's bound.
 
 #[test]
@@ -28,9 +28,11 @@ fn the_run_path_checks_before_every_spawn() {
     assert!(linux < at("super::linux_terminal::run(argv)"));
     assert!(linux < at("run_qwen_for_caller(argv)"));
     assert!(at("ifname==LINUX_TOOL||name==QWEN_TOOL{") < linux);
-    let tool = at("lettool=embedded(name)?;super::bound::check(tool.manifest,tool.caps,name)?;spawn(&tool,argv)");
+    let tool = at("lettool=embedded(name)?;super::bound::check(tool.manifest,tool.caps,name)?;letpid=spawn(&tool,argv)?;");
     assert!(tool < at("pubfnrun_embedded_for_kernel("), "run_named checks before its spawn");
     assert!(!code.contains("LINUX_NET_TOOL") && !code.contains("run_net("), "no network role");
+    let fetch = at("super::bound::check(super::model_fetch::MANIFEST,super::model_fetch::CAPS,name)?;");
+    assert!(fetch < at("super::model_fetch::run_for_caller(argv)"));
     assert_eq!(code.matches("bound::check(").count(), 3);
 }
 
