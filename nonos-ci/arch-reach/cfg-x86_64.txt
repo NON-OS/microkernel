@@ -19,9 +19,13 @@ src/crypto/hardware_accel.rs 3
     AES-NI/SHA-NI CPUID detection and the two flags it sets. Elsewhere: nothing: no flags, no
     detection; nothing reads them yet
 
-src/crypto/pqc/ml_dsa_65/verify_stack.rs 2
-    GAP: ML-DSA verify on 256K static stack (rsp swap). Elsewhere: verify runs on caller's kernel
-    stack; needs a stack-switch shim
+src/crypto/pqc/ml_dsa_65/verify_stack/dedicated.rs 1
+    x86_64's switch onto the 256K verify stack. Elsewhere: aarch64 has its own switch
+    (verify_stack/aarch64.rs); others verify on the caller's stack
+
+src/crypto/pqc/ml_dsa_65/verify_stack/mod.rs 4
+    which architectures get the dedicated verify stack, and x86_64's switch module.
+    Elsewhere: aarch64 has its own; riscv64 and std builds verify on the caller's stack
 
 src/crypto/random_api/platform.rs 2
     8254 PIT counter low bits. Elsewhere: fallback uses low 16 bits of arch::read_time_counter()
@@ -131,9 +135,18 @@ src/kernel_core/init/framebuffer/init.rs 2
 src/kernel_core/init/mod.rs 1
     memory init from UEFI handoff. Elsewhere: nothing: aarch64/riscv64 init memory in arch boot
 
-src/kernel_core/init/platform/hardware_broker.rs 2
-    GAP: AER report, ACPI I2C/GPIO/SCI/NUMA. Elsewhere: no AER, GPIO, SCI or NUMA refresh; DT
+src/kernel_core/init/platform/hardware_broker.rs 3
+    GAP: AER report, legacy platform devices, ACPI I2C/GPIO/SCI/NUMA. Elsewhere: no AER,
+    GPIO, SCI or NUMA refresh; DT
     devices walked by arch
+
+src/kernel_core/process_spawn/kernel_stack.rs 7
+    a kernel stack from the buddy allocator above a guard page. Elsewhere: aarch64 takes a
+    slot of its stack window (arch::aarch64::mmu::alloc_thread_stack)
+
+src/kernel_core/process_spawn/pending_stack_free.rs 4
+    a dead process's kernel stack given back to the buddy allocator. Elsewhere: aarch64
+    frees its stack window slot (arch::aarch64::mmu::free_thread_stack)
 
 src/lib.rs 1
     build guard: non-x86 needs preview feature. Elsewhere: compile_error unless nonos-arch-preview
@@ -160,6 +173,10 @@ src/memory/iommu/backend.rs 5
 src/memory/iommu/mod.rs 2
     block_faulted/note_fault re-exports. Elsewhere: nothing: absent; callers also x86-gated
 
+src/memory/layout/constants/regions.rs 1
+    the 256 GiB direct map. Elsewhere: aarch64's runs to 64 TiB, as Apple's RAM starts at
+    1 TiB
+
 src/memory/mmio/manager/core/map_page.rs 1
     GAP: PAT WC for MMIO. Elsewhere: write-combine falls back to uncached
 
@@ -185,6 +202,9 @@ src/memory/paging/manager/api/span_in_asid.rs 2
 src/memory/paging/manager/api/span_protect_in_asid.rs 2
     IDT without_interrupts helper. Elsewhere: fallback uses arch::run_without_interrupts
 
+src/memory/paging/manager/api/with_page_in_asid.rs 2
+    IDT without_interrupts helper. Elsewhere: fallback uses arch::run_without_interrupts
+
 src/memory/unified/init/clear_low_half.rs 2
     GAP: drop low identity map. Elsewhere: low identity map kept; kernel still runs from it
 
@@ -203,6 +223,10 @@ src/process/context/mod.rs 2
 src/process/core/entered.rs 1
     an entry that loaded nothing marks its process ready again; x86_64's entry parks or retries
     instead. Elsewhere: this is the path they take
+
+src/process/core/table/mod.rs 1
+    create_process_with_parent, whose one caller outside the table is the foreign
+    personality, x86_64 only. Elsewhere: nothing: no foreign personality
 
 src/process/mod.rs 2
     GAP: foreign (guest) hosting. Elsewhere: no guest hosting; foreign_absent.rs answers ENOSYS

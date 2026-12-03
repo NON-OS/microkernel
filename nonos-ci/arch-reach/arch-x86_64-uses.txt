@@ -129,6 +129,9 @@ src/memory/paging/manager/api/span_in_asid.rs 1
 src/memory/paging/manager/api/span_protect_in_asid.rs 1
     IDT without_interrupts. Elsewhere: arch::run_without_interrupts
 
+src/memory/paging/manager/api/with_page_in_asid.rs 1
+    IDT without_interrupts. Elsewhere: arch::run_without_interrupts
+
 src/memory/unified/init/clear_low_half.rs 1
     GAP: x86 paging clear_low_half. Elsewhere: low map kept
 
