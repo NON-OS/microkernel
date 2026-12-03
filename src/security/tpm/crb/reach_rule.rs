@@ -43,7 +43,7 @@ const CONTROL_SPAN: u64 = 0x30;
 /// the buffers `reg` reads out of it. A buffer whose size or address the
 /// driver would not believe (buffer.rs) is left out: the driver never uses
 /// it either.
-pub fn reach(control: u64, reg: impl Fn(u32) -> Option<u32>) -> Vec<(u64, u64)> {
+pub(crate) fn reach(control: u64, reg: impl Fn(u32) -> Option<u32>) -> Vec<(u64, u64)> {
     let mut out = Vec::with_capacity(3);
     if let Some(span) = pages(control, CONTROL_SPAN) {
         out.push(span);
@@ -62,7 +62,7 @@ pub fn reach(control: u64, reg: impl Fn(u32) -> Option<u32>) -> Vec<(u64, u64)> 
 /// The pages of one buffer the part publishes: its size and the two halves
 /// of its address as read. None when a register was not read, or the driver
 /// would not believe the buffer (buffer.rs), or its span wraps.
-pub fn buffer(size: Option<u32>, low: Option<u32>, high: Option<u32>) -> Option<(u64, u64)> {
+pub(crate) fn buffer(size: Option<u32>, low: Option<u32>, high: Option<u32>) -> Option<(u64, u64)> {
     let (size, low, high) = (size?, low?, high?);
     let at = (u64::from(high) << 32) | u64::from(low);
     if size == 0 || size > MAX_PLAUSIBLE_BUFFER || at == 0 {
@@ -72,7 +72,7 @@ pub fn buffer(size: Option<u32>, low: Option<u32>, high: Option<u32>) -> Option<
 }
 
 /// The whole pages under `[at, at + len)`, or none when it wraps.
-pub fn pages(at: u64, len: u64) -> Option<(u64, u64)> {
+pub(crate) fn pages(at: u64, len: u64) -> Option<(u64, u64)> {
     let end = at.checked_add(len)?.checked_add(PAGE - 1)? & !(PAGE - 1);
     Some((at & !(PAGE - 1), end))
 }
