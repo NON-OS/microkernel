@@ -93,3 +93,15 @@ pub fn may_reach(
 ) -> bool {
     rule::send::may_reach(from, to, from_record, to_record, ports)
 }
+
+pub fn record_grant_cred(r: Record, host: [u8; 32]) -> Result<Record, Refusal> {
+    rule::record::grant_cred(r, host)
+}
+
+pub fn record_cred_granted(r: &Record, host: &[u8; 32]) -> bool {
+    rule::record::cred_granted(r, host)
+}
+
+pub fn normal_host(raw: &[u8], out: &mut [u8; rule::host::MAX_HOST]) -> Option<usize> {
+    rule::host::normal_host(raw, out)
+}

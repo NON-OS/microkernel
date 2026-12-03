@@ -4201,7 +4201,10 @@
         "nonos_x_workbench_rule::record_resume",
         "nonos_x_workbench_rule::spawn_word",
         "nonos_x_workbench_rule::record_admits_members",
-        "nonos_x_workbench_rule::may_reach"
+        "nonos_x_workbench_rule::may_reach",
+        "nonos_x_workbench_rule::record_grant_cred",
+        "nonos_x_workbench_rule::record_cred_granted",
+        "nonos_x_workbench_rule::normal_host"
       ]
     }
   ]

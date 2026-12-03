@@ -21,7 +21,10 @@ The record a workbench is kept under (rule/record.rs) is proved here directly,
 against the properties the registry relies on: a grant stays within what may
 be granted, revoke ends the workbench for good and empties its allowlist, pause
 and resume keep everything the person granted, and the allowlist search answers
-exactly whether a port is listed.
+exactly whether a port is listed. The forge credential grants are proved the
+same way: a grant lists its host and is taken only while the workbench
+stands, revoke takes every grant, and a host name is accepted only as
+lowercase letters, digits, '-' and '.'.
 -/
 
 import NonosExtraction.WorkbenchRule
@@ -433,6 +436,209 @@ theorem may_reach_spec (f t : Option Std.U64) (fr tr : Option rule.record.Record
     rcases fr with _ | rf <;>
     simp only [bind_tc_ok, rule.send.may_send] <;> step* <;> simp_all
 
+/-! ### Credential grants and host names -/
+
+private theorem allM_eq_u8 (l1 l2 : List Std.U8) (h : l1.length = l2.length) :
+    List.allM (fun (xy : Std.U8 × Std.U8) => ok (decide (xy.1.val = xy.2.val))) (List.zip l1 l2)
+      = ok (decide (l1 = l2)) := by
+  induction l1 generalizing l2 with
+  | nil => cases l2 <;> simp_all [List.allM] <;> rfl
+  | cons x xs ih =>
+    cases l2 with
+    | nil => simp at h
+    | cons y ys =>
+      simp only [List.length_cons, Nat.add_right_cancel_iff] at h
+      by_cases hxy : x = y
+      · subst hxy
+        simp [List.allM, ih ys h]
+      · have hv : x.val ≠ y.val := fun e => hxy (UScalar.eq_of_val_eq e)
+        simp [List.allM, hv, hxy]
+        rfl
+
+/-- Comparing two 32-byte hashes is plain equality. -/
+theorem hash_eq (a b : Array Std.U8 32#usize) :
+    core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8 a b = ok (decide (a.val = b.val)) := by
+  unfold core.array.equality.PartialEqArray.eq
+  have hl : a.length = b.length := by simp
+  rw [if_pos hl]
+  simp only [core.cmp.PartialEqU8, liftFun2, core.cmp.impls.PartialEqU8.ne, bind_tc_ok]
+  have := allM_eq_u8 a.val b.val (by simpa using hl)
+  simpa using this
+
+@[local step]
+private theorem hash_eq_step (a b : Array Std.U8 32#usize) :
+    core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8 a b ⦃ r =>
+      r = decide (a.val = b.val) ⦄ := by
+  rw [hash_eq]; simp
+
+/-- The hosts the record grants a credential for, from the `from_`-th on. -/
+def credListed (r : rule.record.Record) (h : Array Std.U8 32#usize) (from_ : Nat) : Prop :=
+  ∃ j, from_ ≤ j ∧ j < r.cred_count.val ∧ j < 8 ∧ r.creds.val[j]? = some h
+
+theorem cred_granted_loop_spec (r : rule.record.Record) (h : Array Std.U8 32#usize)
+    (i : Std.Usize) :
+    rule.record.cred_granted_loop r h i ⦃ b => b = true ↔ credListed r h i.val ⦄ := by
+  unfold rule.record.cred_granted_loop
+  apply loop.spec_decr_nat
+    (measure := fun (k : Std.Usize) => 8 - k.val)
+    (inv := fun (k : Std.Usize) => i.val ≤ k.val ∧
+      ∀ j, i.val ≤ j → j < k.val → r.creds.val[j]? ≠ some h)
+  · intro k ⟨hik, hnone⟩
+    unfold rule.record.cred_granted_loop.body
+    simp only [rule.record.MAX_CREDS]
+    split
+    · split
+      · have hl : r.creds.val.length = 8 := by simp
+        step*
+        · have hb : b = true := by assumption
+          have heq : a = h := Subtype.ext (by simpa [b_post] using hb)
+          simp only [credListed, true_iff]
+          refine ⟨k.val, hik, by scalar_tac, by scalar_tac, ?_⟩
+          rw [List.getElem?_eq_getElem (by scalar_tac), ← a_post, heq]
+        · have hb : ¬ b = true := by assumption
+          refine ⟨by scalar_tac, fun j h1 h2 => ?_, by scalar_tac⟩
+          by_cases hj : j = k.val
+          · subst hj
+            rw [List.getElem?_eq_getElem (by scalar_tac), ← a_post]
+            intro e
+            apply hb
+            rw [b_post, Option.some.inj e]
+            simp
+          · exact hnone j h1 (by scalar_tac)
+      · simp only [WP.spec_ok, Bool.false_eq_true, false_iff, credListed, not_exists, not_and]
+        intro j h1 h2 h3 h4
+        exact hnone j h1 (by scalar_tac) h4
+    · simp only [WP.spec_ok, Bool.false_eq_true, false_iff, credListed, not_exists, not_and]
+      intro j h1 h2 h3 h4
+      exact hnone j h1 (by scalar_tac) h4
+  · exact ⟨le_refl _, fun j h1 h2 => absurd h2 (by omega)⟩
+
+@[local step]
+private theorem cred_granted_step (r : rule.record.Record) (h : Array Std.U8 32#usize) :
+    rule.record.cred_granted r h ⦃ b => b = true ↔ credListed r h 0 ⦄ := by
+  unfold rule.record.cred_granted
+  exact cred_granted_loop_spec r h 0#usize
+
+/-- The members hold a credential grant for a host exactly when its hash is
+    among the record's listed grants. -/
+theorem cred_granted_iff (r : rule.record.Record) (h : Array Std.U8 32#usize) :
+    record_cred_granted r h ⦃ b => b = true ↔ credListed r h 0 ⦄ :=
+  cred_granted_step r h
+
+private theorem grant_cred_spec (r : rule.record.Record) (h : Array Std.U8 32#usize) :
+    rule.record.grant_cred r h ⦃ res => ∀ r', res = .Ok r' →
+      r.revoked = false ∧ credListed r' h 0 ⦄ := by
+  unfold rule.record.grant_cred
+  simp only [rule.record.MAX_CREDS]
+  split
+  · simp
+  · rename_i hrv
+    have hrv' : r.revoked = false := by simpa using hrv
+    step*
+    all_goals intro r' e
+    all_goals simp at e
+    all_goals try subst e
+    all_goals refine ⟨hrv', ?_⟩
+    all_goals first
+      | assumption
+      | exact ⟨r.cred_count.val, Nat.zero_le _, by scalar_tac, by scalar_tac,
+          by
+            have hl : (↑r.creds : List (Array Std.U8 32#usize)).length = 8 := by simp
+            simp only [a_post, Array.set_val_eq]
+            rw [List.getElem?_set_self (by scalar_tac)]⟩
+
+/-- A credential grant is taken only while the workbench stands, and once
+    taken the host is listed. -/
+theorem grant_cred_lists (r r' : rule.record.Record) (h : Array Std.U8 32#usize)
+    (hg : record_grant_cred r h = ok (.Ok r')) :
+    r.revoked = false ∧ credListed r' h 0 := by
+  obtain ⟨res, hres, hp⟩ := WP.spec_imp_exists (grant_cred_spec r h)
+  have : record_grant_cred r h = rule.record.grant_cred r h := rfl
+  rw [this, hres] at hg
+  simp only [ok.injEq] at hg
+  exact hp r' hg
+
+/-- A revoked workbench holds no credential grant, so the keyring releases
+    nothing sealed to its identity. -/
+theorem revoked_grants_no_cred (r : rule.record.Record) (h : Array Std.U8 32#usize) :
+    ∃ r', record_revoke r = ok r' ∧ record_cred_granted r' h ⦃ b => b = false ⦄ := by
+  refine ⟨_, rfl, ?_⟩
+  apply WP.spec_mono (cred_granted_iff _ h)
+  intro b hb
+  cases b
+  · rfl
+  · obtain ⟨j, -, hj, -⟩ := hb.mp rfl
+    simp at hj
+
+/-- A byte a normalised host may hold: a lowercase letter, a digit, `-`
+    or `.`. -/
+def hostByte (c : Std.U8) : Prop :=
+  (97 ≤ c.val ∧ c.val ≤ 122) ∨ (48 ≤ c.val ∧ c.val ≤ 57) ∨ c.val = 45 ∨ c.val = 46
+
+@[local step]
+theorem host_byte_spec (b : Std.U8) :
+    rule.host.host_byte b ⦃ o => ∀ c, o = some c → hostByte c ⦄ := by
+  unfold rule.host.host_byte
+  repeat' split
+  all_goals first
+    | (step*; intro c e; simp at e; subst e; unfold hostByte; scalar_tac)
+    | (intro c e; simp at e; subst e; unfold hostByte; first | scalar_tac | simp_all | omega)
+    | (intro c e; simp at e)
+    | skip
+
+/-- Every byte the normalisation writes is one a host may hold, and it
+    accepts a name only at its full length: no separator, port or path can
+    reach a grant through it. -/
+theorem normal_host_loop_spec (raw : Slice Std.U8) (out : Array Std.U8 253#usize) (i : Std.Usize)
+    (hraw : raw.length ≤ 253) (hi : i.val ≤ raw.length)
+    (hinv : ∀ j < i.val, ∃ c, out.val[j]? = some c ∧ hostByte c) :
+    rule.host.normal_host_loop raw out i ⦃ res => ∀ n, res.1 = some n →
+      n.val = raw.length ∧ ∀ j < n.val, ∃ c, res.2.val[j]? = some c ∧ hostByte c ⦄ := by
+  unfold rule.host.normal_host_loop
+  apply loop.spec_decr_nat
+    (measure := fun (st : (Array Std.U8 253#usize) × Std.Usize) => raw.length - st.2.val)
+    (inv := fun (st : (Array Std.U8 253#usize) × Std.Usize) =>
+      st.2.val ≤ raw.length ∧ ∀ j < st.2.val, ∃ c, st.1.val[j]? = some c ∧ hostByte c)
+  · intro ⟨arr, k⟩ ⟨hk, hall⟩
+    simp only at hk hall
+    have hl : arr.val.length = 253 := by simp
+    unfold rule.host.normal_host_loop.body
+    step*
+    all_goals first
+      | scalar_tac
+      | (intro n e
+         simp only [Option.some.injEq] at e
+         subst e
+         have hkl : k.val = raw.length := by simp at *; scalar_tac
+         exact ⟨by simp, fun j hj => hall j (by simp at *; scalar_tac)⟩)
+      | (refine ⟨by scalar_tac, fun j hj => ?_, by scalar_tac⟩
+         rw [a_post, Array.set_val_eq]
+         by_cases hjk : j = k.val
+         · subst hjk
+           rw [List.getElem?_set_self (by scalar_tac)]
+           exact ⟨lower, rfl, o_post lower (by assumption)⟩
+         · rw [List.getElem?_set_ne (fun e => hjk e.symm)]
+           exact hall j (by scalar_tac))
+  · exact ⟨hi, hinv⟩
+
+/-- A host is accepted only at its full length, from 1 to 253 bytes, and
+    every byte it is written as is a lowercase letter, a digit, `-` or `.`:
+    the same spelling the grant was made under, and nothing else. -/
+theorem normal_host_spec (raw : Slice Std.U8) (out : Array Std.U8 253#usize) :
+    normal_host raw out ⦃ res => ∀ n, res.1 = some n →
+      n.val = raw.length ∧ 1 ≤ n.val ∧ n.val ≤ 253 ∧
+      ∀ j < n.val, ∃ c, res.2.val[j]? = some c ∧ hostByte c ⦄ := by
+  unfold normal_host rule.host.normal_host
+  step*
+  all_goals first
+    | (intro n e; simp at e; done)
+    | (have hle : raw.length ≤ 253 := by simp [rule.host.MAX_HOST] at *; scalar_tac
+       have hne : raw.length ≠ 0 := by intro h0; simp_all
+       apply WP.spec_mono (normal_host_loop_spec raw out 0#usize hle (by simp) (by simp))
+       intro res hres n e
+       obtain ⟨h1, h2⟩ := hres n e
+       exact ⟨h1, by omega, by omega, h2⟩)
+
 /-! ### Axiom profile -/
 
 #print axioms spawn_label_is_the_model
@@ -453,5 +659,9 @@ theorem may_reach_spec (f t : Option Std.U64) (fr tr : Option rule.record.Record
 #print axioms spawn_word_is_the_model
 #print axioms admits_members_iff
 #print axioms may_reach_spec
+#print axioms cred_granted_iff
+#print axioms grant_cred_lists
+#print axioms revoked_grants_no_cred
+#print axioms normal_host_spec
 
 end NonosExtraction.WorkbenchRule

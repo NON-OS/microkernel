@@ -102,6 +102,142 @@ def rule.caps.spawn_word
     let i ← rule.caps.WB_CEILING
     rule.caps.member_caps word i grants
 
+/-- [nonos_x_workbench_rule::rule::host::MAX_HOST]
+    Source: 'src/../../../../../src/security/workbench/rule/host.rs', lines 25:0-25:32
+    Visibility: public -/
+@[global_simps, irreducible] def rule.host.MAX_HOST : Std.Usize := 253#usize
+
+/-- [nonos_x_workbench_rule::rule::host::host_byte]:
+    Source: 'src/../../../../../src/security/workbench/rule/host.rs', lines 49:0-55:1
+    Visibility: public -/
+def rule.host.host_byte (b : Std.U8) : Result (Option Std.U8) := do
+  if 65#u8 <= b
+  then
+    if b <= 90#u8
+    then let i ← b + 32#u8
+         ok (some i)
+    else
+      if 97#u8 <= b
+      then
+        if b <= 122#u8
+        then ok (some b)
+        else
+          if 48#u8 <= b
+          then
+            if b <= 57#u8
+            then ok (some b)
+            else
+              match b with
+              | 45#uscalar => ok (some 45#u8)
+              | 46#uscalar => ok (some 46#u8)
+              | _ => ok none
+          else
+            match b with
+            | 45#uscalar => ok (some 45#u8)
+            | 46#uscalar => ok (some 46#u8)
+            | _ => ok none
+      else
+        if 48#u8 <= b
+        then
+          if b <= 57#u8
+          then ok (some b)
+          else
+            match b with
+            | 45#uscalar => ok (some 45#u8)
+            | 46#uscalar => ok (some 46#u8)
+            | _ => ok none
+        else
+          match b with
+          | 45#uscalar => ok (some 45#u8)
+          | 46#uscalar => ok (some 46#u8)
+          | _ => ok none
+  else
+    if 97#u8 <= b
+    then
+      if b <= 122#u8
+      then ok (some b)
+      else
+        if 48#u8 <= b
+        then
+          if b <= 57#u8
+          then ok (some b)
+          else
+            match b with
+            | 45#uscalar => ok (some 45#u8)
+            | 46#uscalar => ok (some 46#u8)
+            | _ => ok none
+        else
+          match b with
+          | 45#uscalar => ok (some 45#u8)
+          | 46#uscalar => ok (some 46#u8)
+          | _ => ok none
+    else
+      if 48#u8 <= b
+      then
+        if b <= 57#u8
+        then ok (some b)
+        else
+          match b with
+          | 45#uscalar => ok (some 45#u8)
+          | 46#uscalar => ok (some 46#u8)
+          | _ => ok none
+      else
+        match b with
+        | 45#uscalar => ok (some 45#u8)
+        | 46#uscalar => ok (some 46#u8)
+        | _ => ok none
+
+/-- [nonos_x_workbench_rule::rule::host::normal_host]: loop body 0:
+    Source: 'src/../../../../../src/security/workbench/rule/host.rs', lines 36:4-44:1
+    Visibility: public -/
+@[rust_loop_body]
+def rule.host.normal_host_loop.body
+  (raw1 : Slice Std.U8) (out : Array Std.U8 253#usize) (i : Std.Usize) :
+  Result (ControlFlow ((Array Std.U8 253#usize) × Std.Usize) ((Option
+    Std.Usize) × (Array Std.U8 253#usize)))
+  := do
+  let i1 := Slice.len raw1
+  if i < i1
+  then
+    let i2 ← Slice.index_usize raw1 i
+    let o ← rule.host.host_byte i2
+    match o with
+    | none => ok (done (none, out))
+    | some lower =>
+      let a ← Array.update out i lower
+      let i3 ← i + 1#usize
+      ok (cont (a, i3))
+  else let i2 := Slice.len raw1
+       ok (done (some i2, out))
+
+/-- [nonos_x_workbench_rule::rule::host::normal_host]: loop 0:
+    Source: 'src/../../../../../src/security/workbench/rule/host.rs', lines 36:4-44:1
+    Visibility: public -/
+@[rust_loop]
+def rule.host.normal_host_loop
+  (raw1 : Slice Std.U8) (out : Array Std.U8 253#usize) (i : Std.Usize) :
+  Result ((Option Std.Usize) × (Array Std.U8 253#usize))
+  := do
+  loop
+    (fun (out1, i1) => rule.host.normal_host_loop.body raw1 out1 i1)
+    (out, i)
+
+/-- [nonos_x_workbench_rule::rule::host::normal_host]:
+    Source: 'src/../../../../../src/security/workbench/rule/host.rs', lines 31:0-44:1
+    Visibility: public -/
+def rule.host.normal_host
+  (raw1 : Slice Std.U8) (out : Array Std.U8 253#usize) :
+  Result ((Option Std.Usize) × (Array Std.U8 253#usize))
+  := do
+  let b ← core.slice.Slice.is_empty raw1
+  if b
+  then ok (none, out)
+  else
+    let i := Slice.len raw1
+    if i > rule.host.MAX_HOST
+    then ok (none, out)
+    else rule.host.normal_host_loop raw1 out 0#usize
+
 /-- [nonos_x_workbench_rule::rule::label::SpawnLabel]
     Source: 'src/../../../../../src/security/workbench/rule/label.rs', lines 29:0-36:1
     Visibility: public -/
@@ -150,8 +286,13 @@ def rule.mark.needs_mark (owner : Option Std.U64) : Result Bool := do
 @[global_simps, irreducible]
 def rule.record.MAX_ALLOWED : Std.Usize := 16#usize
 
+/-- [nonos_x_workbench_rule::rule::record::MAX_CREDS]
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 27:0-27:31
+    Visibility: public -/
+@[global_simps, irreducible] def rule.record.MAX_CREDS : Std.Usize := 8#usize
+
 /-- [nonos_x_workbench_rule::rule::record::Record]
-    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 27:0-42:1
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 30:0-54:1
     Visibility: public -/
 structure rule.record.Record where
   revoked : Bool
@@ -161,9 +302,12 @@ structure rule.record.Record where
   grants : Std.U64
   allow : Array Std.U32 16#usize
   allowed : Std.Usize
+  identity : Array Std.U8 16#usize
+  creds : Array (Array Std.U8 32#usize) 8#usize
+  cred_count : Std.Usize
 
 /-- [nonos_x_workbench_rule::rule::record::Refusal]
-    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 59:0-68:1
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 78:0-87:1
     Visibility: public -/
 @[discriminant isize]
 inductive rule.record.Refusal where
@@ -173,7 +317,7 @@ inductive rule.record.Refusal where
 | NoPort : rule.record.Refusal
 
 /-- [nonos_x_workbench_rule::rule::record::grant]:
-    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 72:0-80:1
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 91:0-99:1
     Visibility: public -/
 def rule.record.grant
   (r : rule.record.Record) (grants : Std.U64) (grantable : Std.U64) :
@@ -189,7 +333,7 @@ def rule.record.grant
     else ok (core.result.Result.Ok { r with grants })
 
 /-- [nonos_x_workbench_rule::rule::record::allows]: loop body 0:
-    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 109:4-116:1
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 128:4-135:1
     Visibility: public -/
 @[rust_loop_body]
 def rule.record.allows_loop.body
@@ -209,7 +353,7 @@ def rule.record.allows_loop.body
   else ok (done false)
 
 /-- [nonos_x_workbench_rule::rule::record::allows]: loop 0:
-    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 109:4-116:1
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 128:4-135:1
     Visibility: public -/
 @[rust_loop]
 def rule.record.allows_loop
@@ -219,7 +363,7 @@ def rule.record.allows_loop
     i
 
 /-- [nonos_x_workbench_rule::rule::record::allows]:
-    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 104:0-116:1
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 123:0-135:1
     Visibility: public -/
 def rule.record.allows
   (r : rule.record.Record) (port : Std.U32) : Result Bool := do
@@ -228,7 +372,7 @@ def rule.record.allows
   else rule.record.allows_loop r port 0#usize
 
 /-- [nonos_x_workbench_rule::rule::record::allow]:
-    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 84:0-101:1
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 103:0-120:1
     Visibility: public -/
 def rule.record.allow
   (r : rule.record.Record) (port : Std.U32) :
@@ -252,34 +396,103 @@ def rule.record.allow
           ok (core.result.Result.Ok { r with allow := a, allowed := i })
 
 /-- [nonos_x_workbench_rule::rule::record::revoke]:
-    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 121:0-131:1
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 141:0-154:1
     Visibility: public -/
 def rule.record.revoke
   (r : rule.record.Record) : Result rule.record.Record := do
   let i ← lift (core.num.U64.saturating_add r.generation 1#u64)
   let i1 ← lift (core.num.U64.saturating_add r.epoch 1#u64)
   let a := Array.repeat 16#usize 0#u32
+  let a1 := Array.repeat 32#usize 0#u8
+  let a2 := Array.repeat 8#usize a1
   ok
     {
-      revoked := true,
-      paused := true,
-      generation := i,
-      epoch := i1,
-      grants := 0#u64,
-      allow := a,
-      allowed := 0#usize
+      r
+        with
+        revoked := true,
+        paused := true,
+        generation := i,
+        epoch := i1,
+        grants := 0#u64,
+        allow := a,
+        allowed := 0#usize,
+        creds := a2,
+        cred_count := 0#usize
     }
 
 /-- [nonos_x_workbench_rule::rule::record::pause]:
-    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 135:0-137:1
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 158:0-160:1
     Visibility: public -/
 def rule.record.pause
   (r : rule.record.Record) : Result rule.record.Record := do
   let i ← lift (core.num.U64.saturating_add r.generation 1#u64)
   ok { r with paused := true, generation := i }
 
+/-- [nonos_x_workbench_rule::rule::record::cred_granted]: loop body 0:
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 184:4-191:1
+    Visibility: public -/
+@[rust_loop_body]
+def rule.record.cred_granted_loop.body
+  (r : rule.record.Record) (host : Array Std.U8 32#usize) (i : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  if i < r.cred_count
+  then
+    if i < rule.record.MAX_CREDS
+    then
+      let a ← Array.index_usize r.creds i
+      let b ←
+        core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8 a host
+      if b
+      then ok (done true)
+      else let i1 ← i + 1#usize
+           ok (cont i1)
+    else ok (done false)
+  else ok (done false)
+
+/-- [nonos_x_workbench_rule::rule::record::cred_granted]: loop 0:
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 184:4-191:1
+    Visibility: public -/
+@[rust_loop]
+def rule.record.cred_granted_loop
+  (r : rule.record.Record) (host : Array Std.U8 32#usize) (i : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun i1 => rule.record.cred_granted_loop.body r host i1)
+    i
+
+/-- [nonos_x_workbench_rule::rule::record::cred_granted]:
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 182:0-191:1
+    Visibility: public -/
+@[reducible]
+def rule.record.cred_granted
+  (r : rule.record.Record) (host : Array Std.U8 32#usize) : Result Bool := do
+  rule.record.cred_granted_loop r host 0#usize
+
+/-- [nonos_x_workbench_rule::rule::record::grant_cred]:
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 164:0-178:1
+    Visibility: public -/
+def rule.record.grant_cred
+  (r : rule.record.Record) (host : Array Std.U8 32#usize) :
+  Result (core.result.Result rule.record.Record rule.record.Refusal)
+  := do
+  if r.revoked
+  then ok (core.result.Result.Err rule.record.Refusal.Revoked)
+  else
+    let b ← rule.record.cred_granted r host
+    if b
+    then ok (core.result.Result.Ok r)
+    else
+      if r.cred_count >= rule.record.MAX_CREDS
+      then ok (core.result.Result.Err rule.record.Refusal.Full)
+      else
+        let a ← Array.update r.creds r.cred_count host
+        let i ← r.cred_count + 1#usize
+        ok (core.result.Result.Ok { r with creds := a, cred_count := i })
+
 /-- [nonos_x_workbench_rule::rule::record::admits_members]:
-    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 142:0-144:1
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 196:0-198:1
     Visibility: public -/
 def rule.record.admits_members (r : rule.record.Record) : Result Bool := do
   if r.revoked
@@ -287,7 +500,7 @@ def rule.record.admits_members (r : rule.record.Record) : Result Bool := do
   else ok (¬ r.paused)
 
 /-- [nonos_x_workbench_rule::rule::record::resume]:
-    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 147:0-152:1
+    Source: 'src/../../../../../src/security/workbench/rule/record.rs', lines 201:0-206:1
     Visibility: public -/
 def rule.record.resume
   (r : rule.record.Record) :
@@ -578,5 +791,30 @@ def may_reach
   Result Bool
   := do
   rule.send.may_reach from1 to1 from_record to_record ports
+
+/-- [nonos_x_workbench_rule::record_grant_cred]:
+    Source: 'src/lib.rs', lines 97:0-99:1
+    Visibility: public -/
+def record_grant_cred
+  (r : rule.record.Record) (host : Array Std.U8 32#usize) :
+  Result (core.result.Result rule.record.Record rule.record.Refusal)
+  := do
+  rule.record.grant_cred r host
+
+/-- [nonos_x_workbench_rule::record_cred_granted]:
+    Source: 'src/lib.rs', lines 101:0-103:1
+    Visibility: public -/
+def record_cred_granted
+  (r : rule.record.Record) (host : Array Std.U8 32#usize) : Result Bool := do
+  rule.record.cred_granted r host
+
+/-- [nonos_x_workbench_rule::normal_host]:
+    Source: 'src/lib.rs', lines 105:0-107:1
+    Visibility: public -/
+def normal_host
+  (raw1 : Slice Std.U8) (out : Array Std.U8 253#usize) :
+  Result ((Option Std.Usize) × (Array Std.U8 253#usize))
+  := do
+  rule.host.normal_host raw1 out
 
 end nonos_x_workbench_rule

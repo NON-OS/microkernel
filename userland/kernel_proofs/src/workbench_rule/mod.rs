@@ -20,6 +20,8 @@
  */
 
 #[cfg(test)]
+mod cred_tests;
+#[cfg(test)]
 mod reach_tests;
 #[cfg(test)]
 mod record_tests;
