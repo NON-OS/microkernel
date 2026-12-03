@@ -3139,12 +3139,14 @@ fi
 unset phase11_readiness_doc
 
 # Asm-isolation. Every .S file must live under an arch tree; no
-# inline assembly source files allowed in random kernel modules.
+# inline assembly source files allowed in random kernel modules. Vendored
+# crates (userland/upstream-src, ring's assembly among them) are upstream's.
 asm_outside_arch="$(find . -name '*.S' \
     -not -path '*/target/*' \
     -not -path '*/arch/*/asm/*' \
     -not -path '*/smp/trampoline/asm/*' \
     -not -path '*/third_party/*' \
+    -not -path './userland/upstream-src/*' \
     2>/dev/null || true)"
 if [ -n "${asm_outside_arch}" ]; then
     fail_with ".S files found outside src/arch/<arch>/asm/ trees"
