@@ -42,7 +42,7 @@ def log.backend.ram_buffer.RamBufferBackend.new
   ok { buf := a, head := 0#usize }
 
 /-- [nonos_m_log_backend_ram_buffer::log::types::severity::{impl core::clone::Clone for nonos_m_log_backend_ram_buffer::log::types::severity::Severity}::clone]:
-    Source: 'src/log/types/../../../../../../../src/log/types/severity.rs', lines 20:16-20:21
+    Source: 'src/log/types/../../../../../../../src/log/types/severity.rs', lines 17:16-17:21
     Visibility: public -/
 def log.types.severity.Severity.Insts.CoreCloneClone.clone
   (self : log.types.severity.Severity) :

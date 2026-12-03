@@ -126,6 +126,12 @@ def capabilities.types.defs.Capability.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter.write_str f (toStr "PowerControl")
   | capabilities.types.defs.Capability.ProcessSpawn =>
     core.fmt.Formatter.write_str f (toStr "ProcessSpawn")
+  | capabilities.types.defs.Capability.Workbench =>
+    core.fmt.Formatter.write_str f (toStr "Workbench")
+  | capabilities.types.defs.Capability.RawNetInject =>
+    core.fmt.Formatter.write_str f (toStr "RawNetInject")
+  | capabilities.types.defs.Capability.RawNetCapture =>
+    core.fmt.Formatter.write_str f (toStr "RawNetCapture")
 
 /-- Trait implementation: [nonos_m_capabilities_token_types_defs::capabilities::types::defs::{impl core::fmt::Debug for nonos_m_capabilities_token_types_defs::capabilities::types::defs::Capability}]
     Source: 'src/capabilities/types/../../../../../../../src/capabilities/types/table.rs', lines 21:17-21:22 -/

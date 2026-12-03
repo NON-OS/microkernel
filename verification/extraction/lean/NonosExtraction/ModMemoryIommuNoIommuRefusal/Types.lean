@@ -15,11 +15,12 @@ set_option maxRecDepth 2048
 namespace nonos_m_memory_iommu_no_iommu_refusal
 
 /-- [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::Needs]
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 31:0-35:1 -/
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 33:0-40:1 -/
 @[discriminant isize]
 inductive memory.iommu.no_iommu_refusal.Needs where
 | AirGapped : memory.iommu.no_iommu_refusal.Needs
 | Hardened : memory.iommu.no_iommu_refusal.Needs
 | AgentProof : memory.iommu.no_iommu_refusal.Needs
+| Consent : memory.iommu.no_iommu_refusal.Needs
 
 end nonos_m_memory_iommu_no_iommu_refusal

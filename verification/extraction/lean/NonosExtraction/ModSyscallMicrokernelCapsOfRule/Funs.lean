@@ -70,6 +70,9 @@ def capabilities.types.defs.Capability.bit
   | capabilities.types.defs.Capability.PolicyPush => 1#u64 <<< 42#i32
   | capabilities.types.defs.Capability.PowerControl => 1#u64 <<< 43#i32
   | capabilities.types.defs.Capability.ProcessSpawn => 1#u64 <<< 44#i32
+  | capabilities.types.defs.Capability.Workbench => 1#u64 <<< 45#i32
+  | capabilities.types.defs.Capability.RawNetInject => 1#u64 <<< 46#i32
+  | capabilities.types.defs.Capability.RawNetCapture => 1#u64 <<< 47#i32
 
 /-- [nonos_m_syscall_microkernel_caps_of_rule::syscall::microkernel::caps_of::rule::EPERM]
     Source: 'src/syscall/microkernel/caps_of/../../../../../../../../src/syscall/microkernel/caps_of/rule.rs', lines 25:0-25:33 -/

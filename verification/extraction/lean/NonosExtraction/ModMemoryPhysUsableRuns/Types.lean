@@ -15,14 +15,18 @@ set_option maxRecDepth 2048
 namespace nonos_m_memory_phys_usable_runs
 
 /-- [nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs]
-    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 25:0-29:1 -/
+    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 27:0-31:1 -/
 structure memory.phys.usable_runs.Runs where
   runs : Array (Std.U64 × Std.U64) 128#usize
   len : Std.Usize
   full : Bool
 
 /-- [nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::touches::closure]
-    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 57:54-57:84 -/
+    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 59:54-59:84 -/
 def memory.phys.usable_runs.Runs.touches.closure := Std.U64 × Std.U64
+
+/-- [nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::covers::closure]
+    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 72:54-72:86 -/
+def memory.phys.usable_runs.Runs.covers.closure := Std.U64 × Std.U64
 
 end nonos_m_memory_phys_usable_runs

@@ -64,6 +64,9 @@ inductive capabilities.types.defs.Capability where
 | PolicyPush : capabilities.types.defs.Capability
 | PowerControl : capabilities.types.defs.Capability
 | ProcessSpawn : capabilities.types.defs.Capability
+| Workbench : capabilities.types.defs.Capability
+| RawNetInject : capabilities.types.defs.Capability
+| RawNetCapture : capabilities.types.defs.Capability
 
 /-- [nonos_m_capabilities_token_types_defs::capabilities::token::types::defs::CapabilityToken]
     Source: 'src/capabilities/token/types/../../../../../../../../src/capabilities/token/types/defs.rs', lines 23:0-39:1

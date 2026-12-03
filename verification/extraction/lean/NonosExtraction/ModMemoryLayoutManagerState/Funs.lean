@@ -33,27 +33,27 @@ def memory.layout.constants.mmio.MMIO_BASE : Std.U64 :=
 def memory.layout.constants.mmio.MMIO_SIZE : Std.U64 := 536870912#u64
 
 /-- [nonos_m_memory_layout_manager_state::memory::layout::constants::regions::KHEAP_BASE]
-    Source: 'src/memory/layout/../../../../../../../src/memory/layout/constants/regions.rs', lines 38:0-38:50
+    Source: 'src/memory/layout/../../../../../../../src/memory/layout/constants/regions.rs', lines 45:0-45:50
     Visibility: public -/
 @[global_simps, irreducible]
 def memory.layout.constants.regions.KHEAP_BASE : Std.U64 :=
   18446742974197923840#u64
 
 /-- [nonos_m_memory_layout_manager_state::memory::layout::constants::regions::KHEAP_SIZE]
-    Source: 'src/memory/layout/../../../../../../../src/memory/layout/constants/regions.rs', lines 39:0-39:50
+    Source: 'src/memory/layout/../../../../../../../src/memory/layout/constants/regions.rs', lines 46:0-46:50
     Visibility: public -/
 @[global_simps, irreducible]
 def memory.layout.constants.regions.KHEAP_SIZE : Std.U64 := 268435456#u64
 
 /-- [nonos_m_memory_layout_manager_state::memory::layout::constants::regions::KVM_BASE]
-    Source: 'src/memory/layout/../../../../../../../src/memory/layout/constants/regions.rs', lines 40:0-40:48
+    Source: 'src/memory/layout/../../../../../../../src/memory/layout/constants/regions.rs', lines 47:0-47:48
     Visibility: public -/
 @[global_simps, irreducible]
 def memory.layout.constants.regions.KVM_BASE : Std.U64 :=
   18446743042917400576#u64
 
 /-- [nonos_m_memory_layout_manager_state::memory::layout::constants::regions::KVM_SIZE]
-    Source: 'src/memory/layout/../../../../../../../src/memory/layout/constants/regions.rs', lines 41:0-41:48
+    Source: 'src/memory/layout/../../../../../../../src/memory/layout/constants/regions.rs', lines 48:0-48:48
     Visibility: public -/
 @[global_simps, irreducible]
 def memory.layout.constants.regions.KVM_SIZE : Std.U64 := 536870912#u64

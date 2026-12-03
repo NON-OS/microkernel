@@ -35,8 +35,15 @@ def memory.iommu.no_iommu_refusal.AGENTPROOF : Str :=
   toStr
     "AgentProof needs an IOMMU to confine device DMA; this machine has none"
 
+/-- [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::CONSENT]
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 28:0-29:81 -/
+@[global_simps, irreducible]
+def memory.iommu.no_iommu_refusal.CONSENT : Str :=
+  toStr
+    "no IOMMU is confining device DMA, so devices would reach all memory; turn on VT-d or AMD-Vi in the firmware, or allow Device memory in the boot menu"
+
 /-- [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::{impl core::clone::Clone for nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::Needs}::clone]:
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 30:9-30:14
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 32:9-32:14
     Visibility: public -/
 def memory.iommu.no_iommu_refusal.Needs.Insts.CoreCloneClone.clone
   (self : memory.iommu.no_iommu_refusal.Needs) :
@@ -45,7 +52,7 @@ def memory.iommu.no_iommu_refusal.Needs.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::{impl core::clone::Clone for nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::Needs}]
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 30:9-30:14 -/
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 32:9-32:14 -/
 @[reducible]
 def memory.iommu.no_iommu_refusal.Needs.Insts.CoreCloneClone : core.clone.Clone
   memory.iommu.no_iommu_refusal.Needs := {
@@ -53,7 +60,7 @@ def memory.iommu.no_iommu_refusal.Needs.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::{impl core::marker::Copy for nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::Needs}]
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 30:16-30:20 -/
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 32:16-32:20 -/
 @[reducible]
 def memory.iommu.no_iommu_refusal.Needs.Insts.CoreMarkerCopy : core.marker.Copy
   memory.iommu.no_iommu_refusal.Needs := {
@@ -61,14 +68,14 @@ def memory.iommu.no_iommu_refusal.Needs.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::{impl core::marker::StructuralPartialEq for nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::Needs}]
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 30:22-30:31 -/
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 32:22-32:31 -/
 @[reducible]
 def memory.iommu.no_iommu_refusal.Needs.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq memory.iommu.no_iommu_refusal.Needs := {
 }
 
 /-- [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::{impl core::cmp::PartialEq<nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::Needs> for nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::Needs}::eq]:
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 30:22-30:31
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 32:22-32:31
     Visibility: public -/
 def memory.iommu.no_iommu_refusal.Needs.Insts.CoreCmpPartialEqNeeds.eq
   (self : memory.iommu.no_iommu_refusal.Needs)
@@ -80,7 +87,7 @@ def memory.iommu.no_iommu_refusal.Needs.Insts.CoreCmpPartialEqNeeds.eq
   ok (self1 = other1)
 
 /-- Trait implementation: [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::{impl core::cmp::PartialEq<nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::Needs> for nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::Needs}]
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 30:22-30:31 -/
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 32:22-32:31 -/
 @[reducible]
 def memory.iommu.no_iommu_refusal.Needs.Insts.CoreCmpPartialEqNeeds :
   core.cmp.PartialEq memory.iommu.no_iommu_refusal.Needs
@@ -89,14 +96,14 @@ def memory.iommu.no_iommu_refusal.Needs.Insts.CoreCmpPartialEqNeeds :
 }
 
 /-- [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::{impl core::cmp::Eq for nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::Needs}::assert_fields_are_eq]:
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 30:33-30:35
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 32:33-32:35
     Visibility: public -/
 def memory.iommu.no_iommu_refusal.Needs.Insts.CoreCmpEq.assert_fields_are_eq
   (self : memory.iommu.no_iommu_refusal.Needs) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::{impl core::cmp::Eq for nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::Needs}]
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 30:33-30:35 -/
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 32:33-32:35 -/
 @[reducible]
 def memory.iommu.no_iommu_refusal.Needs.Insts.CoreCmpEq : core.cmp.Eq
   memory.iommu.no_iommu_refusal.Needs := {
@@ -107,7 +114,7 @@ def memory.iommu.no_iommu_refusal.Needs.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::{impl core::fmt::Debug for nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::Needs}::fmt]:
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 30:37-30:42
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 32:37-32:42
     Visibility: public -/
 def memory.iommu.no_iommu_refusal.Needs.Insts.CoreFmtDebug.fmt
   (self : memory.iommu.no_iommu_refusal.Needs) (f : core.fmt.Formatter) :
@@ -120,9 +127,11 @@ def memory.iommu.no_iommu_refusal.Needs.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter.write_str f (toStr "Hardened")
   | memory.iommu.no_iommu_refusal.Needs.AgentProof =>
     core.fmt.Formatter.write_str f (toStr "AgentProof")
+  | memory.iommu.no_iommu_refusal.Needs.Consent =>
+    core.fmt.Formatter.write_str f (toStr "Consent")
 
 /-- Trait implementation: [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::{impl core::fmt::Debug for nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::Needs}]
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 30:37-30:42 -/
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 32:37-32:42 -/
 @[reducible]
 def memory.iommu.no_iommu_refusal.Needs.Insts.CoreFmtDebug : core.fmt.Debug
   memory.iommu.no_iommu_refusal.Needs := {
@@ -130,18 +139,19 @@ def memory.iommu.no_iommu_refusal.Needs.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::ALL]
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 38:0-38:90 -/
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 43:0-44:75 -/
 @[global_simps, irreducible]
 def memory.iommu.no_iommu_refusal.ALL
-  : Array memory.iommu.no_iommu_refusal.Needs 3#usize :=
-  Array.make 3#usize [
+  : Array memory.iommu.no_iommu_refusal.Needs 4#usize :=
+  Array.make 4#usize [
     memory.iommu.no_iommu_refusal.Needs.AirGapped,
     memory.iommu.no_iommu_refusal.Needs.Hardened,
-    memory.iommu.no_iommu_refusal.Needs.AgentProof
+    memory.iommu.no_iommu_refusal.Needs.AgentProof,
+    memory.iommu.no_iommu_refusal.Needs.Consent
     ]
 
 /-- [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::{nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::Needs}::line]:
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 42:4-48:5 -/
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 48:4-55:5 -/
 def memory.iommu.no_iommu_refusal.Needs.line
   (self : memory.iommu.no_iommu_refusal.Needs) : Result Str := do
   match self with
@@ -151,9 +161,11 @@ def memory.iommu.no_iommu_refusal.Needs.line
     ok memory.iommu.no_iommu_refusal.HARDENED
   | memory.iommu.no_iommu_refusal.Needs.AgentProof =>
     ok memory.iommu.no_iommu_refusal.AGENTPROOF
+  | memory.iommu.no_iommu_refusal.Needs.Consent =>
+    ok memory.iommu.no_iommu_refusal.CONSENT
 
 /-- [nonos_m_memory_iommu_no_iommu_refusal::memory::iommu::no_iommu_refusal::stops]:
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 53:0-70:1 -/
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/no_iommu_refusal.rs', lines 60:0-77:1 -/
 def memory.iommu.no_iommu_refusal.stops
   (unit_in_service : Bool) (agentproof_build : Bool) (hardened : Bool)
   (air_gapped : Bool) :

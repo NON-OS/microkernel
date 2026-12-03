@@ -25,7 +25,7 @@ inductive memory.iommu.vendor.IommuVendor where
 | ArmSmmuV3 : memory.iommu.vendor.IommuVendor
 
 /-- [nonos_m_memory_iommu_capabilities::memory::iommu::capabilities::IommuCapabilities]
-    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/capabilities.rs', lines 30:0-48:1
+    Source: 'src/memory/iommu/../../../../../../../src/memory/iommu/capabilities.rs', lines 33:0-51:1
     Visibility: public -/
 structure memory.iommu.capabilities.IommuCapabilities where
   vendor : memory.iommu.vendor.IommuVendor

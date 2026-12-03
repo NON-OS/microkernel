@@ -14,14 +14,14 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 
 /-- [blake3::Hash]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/blake3-1.8.8/src/lib.rs', lines 242:0-242:15
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/blake3-1.8.9/src/lib.rs', lines 242:0-242:15
     Name pattern: [blake3::Hash]
     Visibility: public -/
 @[rust_type "blake3::Hash"]
 axiom blake3.Hash : Type
 
 /-- [blake3::Hasher]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/blake3-1.8.8/src/lib.rs', lines 1113:0-1113:17
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/blake3-1.8.9/src/lib.rs', lines 1113:0-1113:17
     Name pattern: [blake3::Hasher]
     Visibility: public -/
 @[rust_type "blake3::Hasher"]

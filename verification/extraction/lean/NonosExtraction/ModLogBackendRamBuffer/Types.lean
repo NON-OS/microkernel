@@ -16,7 +16,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_log_backend_ram_buffer
 
 /-- [nonos_m_log_backend_ram_buffer::log::types::severity::Severity]
-    Source: 'src/log/types/../../../../../../../src/log/types/severity.rs', lines 21:0-27:1
+    Source: 'src/log/types/../../../../../../../src/log/types/severity.rs', lines 18:0-24:1
     Visibility: public -/
 @[discriminant isize]
 inductive log.types.severity.Severity where

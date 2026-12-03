@@ -20,19 +20,19 @@ noncomputable section
 namespace nonos_m_memory_phys_usable_runs
 
 /-- [nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::ROOM]
-    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 22:0-22:35 -/
+    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 24:0-24:35 -/
 @[global_simps, irreducible]
 def memory.phys.usable_runs.ROOM : Std.Usize := 128#usize
 
 /-- [nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::EMPTY]
-    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 32:4-32:86 -/
+    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 34:4-34:86 -/
 @[global_simps, irreducible]
 def memory.phys.usable_runs.Runs.EMPTY : memory.phys.usable_runs.Runs :=
   let a := Array.repeat 128#usize (0#u64, 0#u64)
   { runs := a, len := 0#usize, full := false }
 
 /-- [nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::add]:
-    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 36:4-53:5 -/
+    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 38:4-55:5 -/
 def memory.phys.usable_runs.Runs.add
   (self : memory.phys.usable_runs.Runs) (start : Std.U64) (end1 : Std.U64) :
   Result memory.phys.usable_runs.Runs
@@ -90,7 +90,7 @@ def memory.phys.usable_runs.Runs.add
           ok { self with runs := a1, len := i2 }
 
 /-- [nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::touches::{impl core::ops::function::FnMut<(&'_ (u64, u64),), bool> for nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::touches::closure<'_0, '_1>}::call_mut]:
-    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 57:54-57:84 -/
+    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 59:54-59:84 -/
 def
   memory.phys.usable_runs.Runs.touches.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut
   (c : memory.phys.usable_runs.Runs.touches.closure)
@@ -104,7 +104,7 @@ def
   else ok (false, c)
 
 /-- [nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::touches::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::touches::closure<'_0, '_1>}::call_once]:
-    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 57:54-57:84 -/
+    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 59:54-59:84 -/
 def
   memory.phys.usable_runs.Runs.touches.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once
   (c : memory.phys.usable_runs.Runs.touches.closure) (p : (Std.U64 × Std.U64))
@@ -117,7 +117,7 @@ def
   ok b
 
 /-- Trait implementation: [nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::touches::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::touches::closure<'_0, '_1>}]
-    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 57:54-57:84 -/
+    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 59:54-59:84 -/
 @[reducible]
 def
   memory.phys.usable_runs.Runs.touches.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool
@@ -128,7 +128,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::touches::{impl core::ops::function::FnMut<(&'_ (u64, u64),), bool> for nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::touches::closure<'_0, '_1>}]
-    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 57:54-57:84 -/
+    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 59:54-59:84 -/
 @[reducible]
 def
   memory.phys.usable_runs.Runs.touches.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool
@@ -141,7 +141,7 @@ def
 }
 
 /-- [nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::touches]:
-    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 56:4-58:5 -/
+    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 58:4-60:5 -/
 def memory.phys.usable_runs.Runs.touches
   (self : memory.phys.usable_runs.Runs) (start : Std.U64) (end1 : Std.U64) :
   Result Bool
@@ -159,5 +159,79 @@ def memory.phys.usable_runs.Runs.touches
         memory.phys.usable_runs.Runs.touches.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool
         i (end1, start)
     ok b
+
+/-- [nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::covers::{impl core::ops::function::FnMut<(&'_ (u64, u64),), bool> for nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::covers::closure<'_0, '_1>}::call_mut]:
+    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 72:54-72:86 -/
+def
+  memory.phys.usable_runs.Runs.covers.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut
+  (c : memory.phys.usable_runs.Runs.covers.closure)
+  (tupled_args : (Std.U64 × Std.U64)) :
+  Result (Bool × memory.phys.usable_runs.Runs.covers.closure)
+  := do
+  let (i, i1) := c
+  let (s, e) := tupled_args
+  if s <= i
+  then ok (i1 <= e, c)
+  else ok (false, c)
+
+/-- [nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::covers::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::covers::closure<'_0, '_1>}::call_once]:
+    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 72:54-72:86 -/
+def
+  memory.phys.usable_runs.Runs.covers.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once
+  (c : memory.phys.usable_runs.Runs.covers.closure) (p : (Std.U64 × Std.U64))
+  :
+  Result Bool
+  := do
+  let (b, _) ←
+    memory.phys.usable_runs.Runs.covers.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut
+      c p
+  ok b
+
+/-- Trait implementation: [nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::covers::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::covers::closure<'_0, '_1>}]
+    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 72:54-72:86 -/
+@[reducible]
+def
+  memory.phys.usable_runs.Runs.covers.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool
+  : core.ops.function.FnOnce memory.phys.usable_runs.Runs.covers.closure
+  (Std.U64 × Std.U64) Bool := {
+  call_once :=
+    memory.phys.usable_runs.Runs.covers.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once
+}
+
+/-- Trait implementation: [nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::covers::{impl core::ops::function::FnMut<(&'_ (u64, u64),), bool> for nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::covers::closure<'_0, '_1>}]
+    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 72:54-72:86 -/
+@[reducible]
+def
+  memory.phys.usable_runs.Runs.covers.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool
+  : core.ops.function.FnMut memory.phys.usable_runs.Runs.covers.closure
+  (Std.U64 × Std.U64) Bool := {
+  FnOnceInst :=
+    memory.phys.usable_runs.Runs.covers.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool
+  call_mut :=
+    memory.phys.usable_runs.Runs.covers.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut
+}
+
+/-- [nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::{nonos_m_memory_phys_usable_runs::memory::phys::usable_runs::Runs}::covers]:
+    Source: 'src/memory/phys/../../../../../../../src/memory/phys/usable_runs.rs', lines 68:4-73:5 -/
+def memory.phys.usable_runs.Runs.covers
+  (self : memory.phys.usable_runs.Runs) (start : Std.U64) (end1 : Std.U64) :
+  Result Bool
+  := do
+  if end1 <= start
+  then ok false
+  else
+    if self.full
+    then ok true
+    else
+      let s ←
+        core.array.Array.index (core.ops.index.IndexSlice
+          (core.slice.index.SliceIndexRangeToUsizeSlice (Std.U64 × Std.U64)))
+          self.runs { «end» := self.len }
+      let i ← core.slice.Slice.iter s
+      let (b, _) ←
+        core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any
+          memory.phys.usable_runs.Runs.covers.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool
+          i (start, end1)
+      ok b
 
 end nonos_m_memory_phys_usable_runs

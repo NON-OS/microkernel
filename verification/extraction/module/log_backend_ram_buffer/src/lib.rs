@@ -7,6 +7,4 @@
 
 extern crate alloc;
 
-pub mod arch;
-
 pub mod log;

@@ -19,28 +19,28 @@ set_option maxRecDepth 2048
 open nonos_m_hardware_broker_acpi_table_measure
 
 /-- [blake3::{blake3::Hash}::as_bytes]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/blake3-1.8.8/src/lib.rs', lines 249:4-249:50
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/blake3-1.8.9/src/lib.rs', lines 249:4-249:50
     Name pattern: [blake3::{blake3::Hash}::as_bytes]
     Visibility: public -/
 @[rust_fun "blake3::{blake3::Hash}::as_bytes"]
 axiom blake3.Hash.as_bytes : blake3.Hash → Result (Array Std.U8 32#usize)
 
 /-- [blake3::hash]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/blake3-1.8.8/src/lib.rs', lines 967:0-967:33
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/blake3-1.8.9/src/lib.rs', lines 967:0-967:33
     Name pattern: [blake3::hash]
     Visibility: public -/
 @[rust_fun "blake3::hash"]
 axiom blake3.hash : Slice Std.U8 → Result blake3.Hash
 
 /-- [blake3::{blake3::Hasher}::new]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/blake3-1.8.8/src/lib.rs', lines 1136:4-1136:24
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/blake3-1.8.9/src/lib.rs', lines 1136:4-1136:24
     Name pattern: [blake3::{blake3::Hasher}::new]
     Visibility: public -/
 @[rust_fun "blake3::{blake3::Hasher}::new"]
 axiom blake3.Hasher.new : Result blake3.Hasher
 
 /-- [blake3::{blake3::Hasher}::update]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/blake3-1.8.8/src/lib.rs', lines 1251:4-1251:55
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/blake3-1.8.9/src/lib.rs', lines 1251:4-1251:55
     Name pattern: [blake3::{blake3::Hasher}::update]
     Visibility: public -/
 @[rust_fun "blake3::{blake3::Hasher}::update"]
@@ -50,7 +50,7 @@ axiom blake3.Hasher.update
     → blake3.Hasher))
 
 /-- [blake3::{blake3::Hasher}::finalize]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/blake3-1.8.8/src/lib.rs', lines 1445:4-1445:34
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/blake3-1.8.9/src/lib.rs', lines 1445:4-1445:34
     Name pattern: [blake3::{blake3::Hasher}::finalize]
     Visibility: public -/
 @[rust_fun "blake3::{blake3::Hasher}::finalize"]
