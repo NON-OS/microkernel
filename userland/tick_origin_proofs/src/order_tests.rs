@@ -31,10 +31,10 @@ fn aarch64_takes_it_from_the_vector_before_the_tick() {
     order(
         &irq,
         &[
-            "fn handle(frame: &ExceptionFrame, tag: &[u8], from_user: bool) {",
-            "if is_preemption_tick(acked.intid) {",
+            "fn serve(taken: Taken, frame: &ExceptionFrame, tag: &[u8], from_user: bool) {",
+            "if is_preemption_tick(taken.line) {",
             "crate::process::accounting::set_tick_origin(from_user);",
-            "let handled = dispatch_irq(acked.intid);",
+            "let handled = lines::serve(taken.line);",
         ],
     );
     let handler = code("arch/aarch64/timer/preemption/handler.rs");
