@@ -1211,14 +1211,12 @@ nonos-mk-arm-trap-thread-stack: | $(SIGNING_KEY)
 		--no-default-features \
 		--features microkernel-core$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-trap-proof-thread-stack
 
-nonos-mk-arm-proof-timer-fiq: | $(SIGNING_KEY)
-	@echo "Building kernel (aarch64, microkernel-core + nonos-proof-timer-fiq)..."
-	@NONOS_USER_TARGET=aarch64-nonos-user \
-		NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
-		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
-		$(CARGO) build $(ARM_KERNEL_BUILD_FLAGS) \
-		--no-default-features \
-		--features microkernel-core$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-proof-timer-fiq
+# The FIQ proof is the core kernel with nonos-proof-timer-fiq added, so
+# nonos-mk-arm builds it, given that list and no capsules.
+nonos-mk-arm-proof-timer-fiq:
+	@$(MAKE) --no-print-directory ARM_CAPSULES= \
+		ARM_KERNEL_FEATURES=microkernel-core$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-proof-timer-fiq \
+		nonos-mk-arm
 
 # Boot the aarch64 kernel under QEMU. Every flag here is load bearing.
 #
