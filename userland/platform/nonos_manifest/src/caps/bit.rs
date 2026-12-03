@@ -65,6 +65,10 @@ pub fn cap_bit(name: &str) -> Option<u64> {
         "AcpiOwner" => 2199023255552,
         "PolicyPush" => 4398046511104,
         "PowerControl" => 8796093022208,
+        "ProcessSpawn" => 17592186044416,
+        "Workbench" => 35184372088832,
+        "RawNetInject" => 70368744177664,
+        "RawNetCapture" => 140737488355328,
         _ => return None,
     };
     Some(bit)

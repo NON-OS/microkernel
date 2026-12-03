@@ -83,3 +83,11 @@ pub const CAP_ACPI_OWNER: u64 = 2199023255552;
 pub const CAP_POLICY_PUSH: u64 = 4398046511104;
 /// Power the machine off or reset it. Held by capsule_power and capsule_acpi.
 pub const CAP_POWER_CONTROL: u64 = 8796093022208;
+/// Start a signed program from the store as the caller's child, inside the caller's caps.
+pub const CAP_PROCESS_SPAWN: u64 = 17592186044416;
+/// Seal and admit what a developer workbench built. Held by the workbench personality alone.
+pub const CAP_WORKBENCH: u64 = 35184372088832;
+/// Put a hand-built IP packet on the lab card. Held by net.raw, in a lab build alone.
+pub const CAP_RAW_NET_INJECT: u64 = 70368744177664;
+/// Read every frame the lab card hears. Held by net.raw, in a lab build alone.
+pub const CAP_RAW_NET_CAPTURE: u64 = 140737488355328;
