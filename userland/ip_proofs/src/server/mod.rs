@@ -19,6 +19,8 @@
 
 #[path = "../../../capsule_net_ip/src/server/authz.rs"]
 pub mod authz;
+#[path = "../../../capsule_net_ip/src/server/carry.rs"]
+pub mod carry;
 #[path = "../../../capsule_net_ip/src/server/handlers/mod.rs"]
 pub mod handlers;
 #[path = "../../../capsule_net_ip/src/server/parse_req.rs"]
