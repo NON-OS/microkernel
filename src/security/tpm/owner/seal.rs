@@ -36,6 +36,7 @@
 use super::hierarchy::{
     build_change_auth, build_set_primary_policy, send, TPM_CC_SET_PRIMARY_POLICY, TPM_RH_LOCKOUT, TPM_RH_OWNER,
 };
+pub use super::seal_plan::{plan, Plan, PlanRefusal};
 use super::state::state;
 use super::supported::implements;
 use crate::crypto::rng::fill_random_bytes_secure;
@@ -85,7 +86,7 @@ pub(in crate::security::tpm) fn seal_with(
 ) -> Result<(), SealError> {
     let now = state().map_err(SealError::Tpm)?;
     match plan(now.owner_auth_set, now.lockout_auth_set, now.pair_ours, consent) {
-        Plan::Refuse(e) => return Err(e),
+        Plan::Refuse(r) => return Err(refusal(r)),
         Plan::FinishLockout => return finish_lockout(&probe),
         Plan::Full => {}
     }
@@ -137,36 +138,12 @@ fn finish_lockout(probe: &impl Fn(OwnerAuth) -> Result<[u8; 32], KeyError>) -> R
     seal_one(TPM_RH_LOCKOUT).map_err(|error| SealError::Failed { done: POLICY_SET | PROBE_AGREED | OWNER_SEALED, error })
 }
 
-/// What SEAL does from the TPM's state and the person's answer, decided
-/// before any command is sent.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Plan {
-    /// Nothing is sent.
-    Refuse(SealError),
-    /// Policy, probe, owner, lockout: a whole seal.
-    Full,
-    /// The probe through the owner policy, then the lockout alone.
-    FinishLockout,
-}
-
-/// Pure, so it is proved apart from the TPM: a set lockout refuses before
-/// anything else (condition 3); the pair and consent gate both seals; and an
-/// owner already set is never sealed again, since only `Full` changes the
-/// owner's authValue and `Full` needs it clear.
-pub const fn plan(owner_set: bool, lockout_set: bool, pair_ours: bool, consent: bool) -> Plan {
-    if lockout_set {
-        return Plan::Refuse(SealError::AlreadySealed);
-    }
-    if !pair_ours {
-        return Plan::Refuse(SealError::PairNotOurs);
-    }
-    if !consent {
-        return Plan::Refuse(SealError::NoConsent);
-    }
-    if owner_set {
-        Plan::FinishLockout
-    } else {
-        Plan::Full
+/// The error a refused plan answers with.
+fn refusal(r: PlanRefusal) -> SealError {
+    match r {
+        PlanRefusal::AlreadySealed => SealError::AlreadySealed,
+        PlanRefusal::PairNotOurs => SealError::PairNotOurs,
+        PlanRefusal::NoConsent => SealError::NoConsent,
     }
 }
 
