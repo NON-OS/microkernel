@@ -21,3 +21,7 @@ path = "src/lib.rs"
 spin = "0.9"
 # The vault's root labels, held to the kernel's binding rule (vault_root_tests.rs).
 nonos_vault = { path = "../nonos_vault" }
+
+[dev-dependencies]
+# Recomputes the held namespaces from the keyring's and shield's manifests.
+blake3 = { version = "1", default-features = false, features = ["pure"] }
