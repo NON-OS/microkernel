@@ -20,7 +20,7 @@
 //! named, and the Tor exit resolves the name, so an install names nothing
 //! in the clear. On a cold boot Tor takes minutes to build its first
 //! circuit, so an install waits for it, up to three minutes, saying how far
-//! it has got (anyone.rs, the fetcher's own rule). A network that does
+//! it has got (tor.rs, the fetcher's own rule). A network that does
 //! not come up, or a stream it cannot open, is a refusal with its reason; no
 //! failure is answered by trying another way; a GET goes out again only on a
 //! fresh stream of the same route (keep.rs). The reading is route_read.rs.

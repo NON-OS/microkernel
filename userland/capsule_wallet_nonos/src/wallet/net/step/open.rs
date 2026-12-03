@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A connection to the RPC host opened a step at a time, through route link
-//! and only over Nym or Anyone (`private_route`): each step asks the proxy
+//! and only over Nym or Tor (`private_route`): each step asks the proxy
 //! once, for a slice. The wallet never opens a socket of its own.
 
 use nonos_route_link::{RouteOpening, Slice};

@@ -15,7 +15,7 @@ called, so a choice changed in Settings holds from the next connection.
 `pick(default, nym_port, anon_port)` (`src/pick.rs`) turns that into a `Route`:
 
 - `Direct` only when the default is Direct.
-- `Anon(port)` when the default is Anyone and `net.anon` runs.
+- `Anon(port)` when the default is Tor (`TOR`, stored as 1) and `net.anon` runs.
 - `Nym(port)` when the default is Nym, unknown or unreadable and `net.socks5`
   runs.
 - `Down(reason)` when the chosen network is not running, or the default is
@@ -23,7 +23,7 @@ called, so a choice changed in Settings holds from the next connection.
 
 Nothing falls back to another network, and never to Direct, which names this
 machine to the far end. `Route::name`, `label`, `patience_ms` (60 s for Nym,
-30 s for Anyone, nothing extra for Direct) and `is_anonymous` describe a route
+30 s for Tor, nothing extra for Direct) and `is_anonymous` describe a route
 to the person and to readers.
 
 `direct_refusal()` answers for a contact that cannot cross an anonymity network
@@ -67,11 +67,12 @@ on the mixnet), `capsule_net_ntp` and the SDK's `nonos_std` networking.
 
 - It does not enforce the choice below its callers. A capsule holding Network
   can still open a direct socket on `net.sockets`.
-- No datagrams and no listeners over Nym or Anyone.
+- No datagrams and no listeners over Nym or Tor.
 - The browser keeps its own reader's choice and its own non-blocking proxy
-  conversations, and takes from this crate `for_host` (an `.anyone` address
-  goes through `net.anon` or is refused with `ANYONE_NEEDED`), the short-name
-  test and `Proxy`'s words for a refused `.anyone` CONNECT.
+  conversations, and takes from this crate `for_host` (a `.onion` address
+  goes through `net.anon` whatever the default, or is refused with
+  `ONION_NEEDED`), `is_onion`, and `Proxy`'s words for a refused `.onion`
+  CONNECT (`Proxy::OnionService`).
 
 ## Capabilities
 

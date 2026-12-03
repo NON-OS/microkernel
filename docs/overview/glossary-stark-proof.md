@@ -38,6 +38,21 @@ check and an animation tick, and is no longer started at boot. Explained in
 [Design system](../userland/design-system/README.md). Code:
 `userland/toolkit/src/lib.rs`.
 
+## Tor network
+
+The Tor onion network, route value `TOR` (stored as 1) and labelled `Tor`,
+reached through `net.anon`, whose circuits always have three relays. It trusts
+Tor's nine directory authorities and reaches onion services at `.onion`
+addresses. Qwen model downloads and Linux package installs take it whatever the
+default network is, with two exceptions: `qwen get --direct`, or `d` in the
+Marketplace, sends one model download directly, and a package mirror at a
+private address is dialled directly. Explained in [Privacy
+networks](../using/privacy-network.md). Code:
+`userland/nonos_route_link/src/chosen.rs`,
+`userland/capsule_net_anon/src/protocol/limits.rs`,
+`userland/capsule_net_anon/src/directory/authority/list.rs`,
+`userland/capsule_model_fetch/src/get/offer.rs`.
+
 ## TPM
 
 The TPM 2.0 chip. NONOS keeps its rollback floor there, derives machine keys and

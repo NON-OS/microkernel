@@ -103,7 +103,7 @@ let
     standard = {
       about = "the full system for real hardware: every driver, the desktop, first-boot setup, the installer and the nsh/1 host";
       for = "a person's own machine, every day";
-      privacy = "amnesic until the person chooses to install; only a program granted the network capability can open a socket, and the Nym mixnet client is there for those that use it; no capsule can write to the serial console (a development image can); the kernel keeps its own console lines in memory for the Terminal's log; nsh.front listens on TCP 2222 only while the route is Direct, never through Nym or Anyone, and serves no one on a machine with no TPM or no enrolment";
+      privacy = "amnesic until the person chooses to install; only a program granted the network capability can open a socket, and the Nym mixnet client is there for those that use it; no capsule can write to the serial console (a development image can); the kernel keeps its own console lines in memory for the Terminal's log; nsh.front listens on TCP 2222 only while the route is Direct, never through Nym or Tor, and serves no one on a machine with no TPM or no enrolment";
       kernel = [ "microkernel-full-gui" "nonos-server" "nonos-unconfined-storage-only" ];
       loader = "standard";
       drop = debugFeatures ++ sharedGroupFeatures;
@@ -111,7 +111,7 @@ let
     server = {
       about = "the standard system with the nsh/1 host: nsh.front serves attested logins on TCP 2222 over the Direct route, and nsh.attest holds the host keys the machine makes at its first boot, sealed to its TPM";
       for = "a machine with a TPM that its operator logs in to over nsh";
-      privacy = "standard, and nsh.front listens on TCP 2222 while the route is Direct, never through Nym or Anyone; it admits only the users the machine's own role table grants, once the client has checked the machine's attestation; with no TPM it serves no one";
+      privacy = "standard, and nsh.front listens on TCP 2222 while the route is Direct, never through Nym or Tor; it admits only the users the machine's own role table grants, once the client has checked the machine's attestation; with no TPM it serves no one";
       kernel = [ "microkernel-full-gui" "nonos-server" "nonos-unconfined-storage-only" ];
       loader = "standard";
       drop = debugFeatures ++ sharedGroupFeatures;
@@ -204,7 +204,9 @@ let
     linux_packages = ""; linux_sources = ""; # and where source recipes' content is
     # The Debian archive Debian-family listings install from; empty, none.
     linux_debian = "";
-    store = { linux = true; media = true; };
+    # go_tests = "K/N": batch K of N of the Go standard library's tests, for
+    # the go_tests capsule; development images only (tools/nonos_seal/go_tests.py).
+    store = { linux = true; media = true; cpython_tests = false; go_tests = ""; };
   };
 
   resolve =
@@ -269,6 +271,16 @@ let
     # test, never in an image any other loader boots.
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-attack" enabled) || loader == "dev-qemu")
       "nonos.toml: nonos-capsule-attack is the attack suite, for development images only (profile selftest)";
+    # The Go port's proof and the Go standard library's test runner run
+    # development programs with Network, FileSystem and ProcessSpawn: never
+    # in an image any other loader boots. The runner's children open real
+    # listeners and write real files, so it stays out of the attack suite's
+    # image too, where a test could perturb the boot the suite judges.
+    assert lib.assertMsg (!(lib.any (f: builtins.elem f enabled) [ "nonos-capsule-go-proof" "nonos-capsule-go-tests" ])
+      || loader == "dev-qemu")
+      "nonos.toml: nonos-capsule-go-proof and nonos-capsule-go-tests are for development images only (dev = true)";
+    assert lib.assertMsg (!(builtins.elem "nonos-capsule-go-tests" enabled && builtins.elem "nonos-capsule-attack" enabled))
+      "nonos.toml: nonos-capsule-go-tests stays out of the attack suite's image (profile selftest)";
     # The meter's sealed manifest is stale and no release profile names it:
     # until the project does, only the development loader carries it.
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-payment" enabled) || loader == "dev-qemu")

@@ -40,6 +40,10 @@
       "target": "tls_record"
     },
     {
+      "crate": "userland/tls_proofs",
+      "target": "tls_inproc_verify"
+    },
+    {
       "crate": "userland/kernel_proofs",
       "target": "elf_header"
     },
@@ -185,6 +189,10 @@
       "target": "net_raw_hear"
     },
     {
+      "crate": "userland/mio_ready_proofs",
+      "target": "mio_ready_parse"
+    },
+    {
       "crate": "userland/capsule_browser_html_proofs",
       "target": "html"
     },
@@ -319,10 +327,6 @@
     {
       "crate": "userland/anon_onion_proofs",
       "target": "anon_descriptor"
-    },
-    {
-      "crate": "userland/anon_onion_proofs",
-      "target": "anon_names"
     },
     {
       "crate": "userland/anon_onion_proofs",

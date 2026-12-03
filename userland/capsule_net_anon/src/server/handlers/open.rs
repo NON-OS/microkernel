@@ -29,7 +29,8 @@ pub fn open(state: &mut Manager, sender: u32, body: &[u8], now: u64, tx: &mut [u
         return (E_BAD_LEN, 0);
     }
     let port = u16::from_le_bytes([body[0], body[1]]);
-    opened(state, sender, Isolation::of_pid(sender), port, &body[2..], now, tx)
+    let iso = Isolation::of_pid(super::super::caller_group::group(sender));
+    opened(state, sender, iso, port, &body[2..], now, tx)
 }
 
 /// Request body: port as two bytes, the tag's length as one, the tag, then
@@ -51,6 +52,6 @@ pub fn open_tagged(
     if host.is_empty() {
         return (E_BAD_LEN, 0);
     }
-    let iso = crate::server::isolation_tag::key(sender, tag);
+    let iso = crate::server::isolation_tag::key(super::super::caller_group::group(sender), tag);
     opened(state, sender, iso, u16::from_le_bytes([port[0], port[1]]), host, now, tx)
 }

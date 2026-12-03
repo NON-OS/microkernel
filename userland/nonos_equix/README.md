@@ -1,8 +1,8 @@
 # nonos_equix
 
 `nonos_equix` is HashX and Equi-X, the client puzzle an onion service can ask
-for before it answers an introduction (Tor proposal 327, carried unchanged by
-the Anyone fork in `src/ext/equix`). `no_std`, `alloc`, no dependencies.
+for before it answers an introduction (Tor proposal 327, in Tor's
+`src/ext/equix`). `no_std`, `alloc`, no dependencies.
 
 It is a port of the reference C, interpreter only. The reference can compile
 each HashX program to x86 or arm64 machine code; net.anon never maps memory
@@ -30,9 +30,9 @@ function, and a service cannot tell which one a client used.
 
 ## What holds it
 
-`userland/equix_proofs` checks it against the fork's own C build
-(`vectors/equix_gen.c` writes `vectors/equix.expect` from
-`src/ext/equix`). The checks are:
+`userland/equix_proofs` checks it against the C build of Tor's own
+`src/ext/equix` (`vectors/equix_gen.c` writes `vectors/equix.expect` from it;
+tor-0.4.9.17 and the Anyone fork it was first built from give the same file). The checks are:
 
 - HashX outputs for four seeds and five inputs each, including the upstream
   suite's published values.

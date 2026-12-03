@@ -49,6 +49,7 @@ mod inflate_room_tests;
 mod install_net;
 mod install_tests;
 mod isolation_key_tests;
+mod isolation_room_tests;
 mod isolation_tests;
 mod log_tests;
 mod onion_isolation_tests;

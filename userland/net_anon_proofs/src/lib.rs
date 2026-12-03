@@ -41,6 +41,10 @@ pub mod no_path_rule;
 // when it goes.
 #[path = "../../capsule_net_anon/src/manager/warm_rule.rs"]
 pub mod warm_rule;
+
+// Whether a DATA cell is within the delivery windows (manager/inbound/data.rs).
+#[path = "../../capsule_net_anon/src/manager/window_rule.rs"]
+pub mod window_rule;
 /* The order an install's several streams take circuits in. */
 #[path = "../../capsule_net_anon/src/manager/spread_rule.rs"]
 pub mod spread_rule;
@@ -69,6 +73,8 @@ mod refusal_tests;
 mod spread_tests;
 #[cfg(test)]
 mod warm_tests;
+#[cfg(test)]
+mod window_tests;
 #[cfg(test)]
 mod wire_auth_tests;
 #[cfg(test)]

@@ -14,47 +14,47 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// UDP datagram I/O: recv/recv_from and send/send_to over the socket handle,
-// plus connect (set the default peer). send_to points the socket at the
-// destination with OP_CONNECT first. peek and peek_from are unsupported (the
-// net stack has no peek yet); the source address is not reported, so recv_from
-// returns the unspecified address.
+// UDP datagram I/O: send/send_to over the socket handle, plus connect (set
+// the default peer). The reads, and the peeks it cannot do, are in recv.rs.
 
 use super::UdpSocket;
 use crate::io;
 use crate::net::{SocketAddr, ToSocketAddrs};
 use crate::sys::net::connection::nonos::transport::{
-    OP_CONNECT, endpoint, err, recv_numbered, send_timed, sk, unspecified, v4_parts,
+    OP_CONNECT, endpoint, err, send_timed, sk, v4_parts,
 };
-use crate::sys::unsupported;
 
 impl UdpSocket {
-    pub fn recv_from(&self, buf: &mut [u8]) -> io::Result<(usize, SocketAddr)> {
-        let n = self.recv(buf)?;
-        Ok((n, unspecified()))
-    }
-    pub fn peek_from(&self, _: &mut [u8]) -> io::Result<(usize, SocketAddr)> {
-        unsupported()
-    }
+    // The service sends only where the socket is connected, so it is pointed
+    // at `addr` for this datagram and back at its peer after, under the
+    // peer's lock: the peer stays, and no send on another thread goes between.
     pub fn send_to(&self, buf: &[u8], addr: &SocketAddr) -> io::Result<usize> {
         let handle = self.socket.handle()?;
         let (ip, port) = v4_parts(addr)?;
+        let peer = self.peer.lock().unwrap_or_else(|e| e.into_inner());
         sk(OP_CONNECT, &endpoint(handle, ip, port), 0)?;
-        self.lapse(send_timed(handle, buf, self.write_wait()))
+        let sent = self.lapse(send_timed(handle, buf, self.write_wait()));
+        if let Some(back) = *peer {
+            let (ip, port) = v4_parts(&back)?;
+            sk(OP_CONNECT, &endpoint(handle, ip, port), 0)?;
+        }
+        sent
     }
-    pub fn recv(&self, buf: &mut [u8]) -> io::Result<usize> {
-        let handle = self.socket.handle()?;
-        self.lapse(recv_numbered(handle, buf, self.read_wait(), false))
-    }
-    pub fn peek(&self, _: &mut [u8]) -> io::Result<usize> {
-        unsupported()
-    }
+    // Only to the connected peer: unconnected, the service would send to
+    // wherever a last send_to pointed the socket.
     pub fn send(&self, buf: &[u8]) -> io::Result<usize> {
         let handle = self.socket.handle()?;
+        let peer = self.peer.lock().unwrap_or_else(|e| e.into_inner());
+        if peer.is_none() {
+            return Err(io::const_error!(io::ErrorKind::NotConnected, "send on a UDP socket with no peer"));
+        }
         self.lapse(send_timed(handle, buf, self.write_wait()))
     }
     pub fn connect<A: ToSocketAddrs>(&self, addr: A) -> io::Result<()> {
         let handle = self.socket.handle()?;
+        // Held across the service's connect, so a send_to on another thread
+        // cannot point the socket back at the old peer in between.
+        let mut peer = self.peer.lock().unwrap_or_else(|e| e.into_inner());
         let mut last = err("no address");
         for a in addr.to_socket_addrs()? {
             let (ip, port) = match v4_parts(&a) {
@@ -66,7 +66,7 @@ impl UdpSocket {
             };
             match sk(OP_CONNECT, &endpoint(handle, ip, port), 0) {
                 Ok(_) => {
-                    *self.peer.lock().unwrap_or_else(|e| e.into_inner()) = Some(a);
+                    *peer = Some(a);
                     return Ok(());
                 }
                 Err(e) => last = e,

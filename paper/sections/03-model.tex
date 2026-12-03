@@ -13,7 +13,7 @@ The threat model lists what it protects and what guards each asset.\src{docs/ove
 \begin{itemize}
 \item A capsule, an app or a Linux program that tries to reach past its capability word or its box.
 \item A device that attempts DMA outside its capsule's grants, where a remapping unit in service covers it.
-\item An observer on the network path, for connections made under Nym or Anyone.
+\item An observer on the network path, for connections made under Nym or Tor.
 \item Someone who reads the disk of a machine that is off.
 \item A capsule or kernel changed after it was signed and enrolled; a loader changed after enrolment that still hands the kernel the TPM event log; an older signed kernel put back on a machine whose TPM holds the rollback floor.
 \end{itemize}

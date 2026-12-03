@@ -38,6 +38,7 @@ pub mod data;
 pub mod debug;
 pub mod device_secret;
 pub mod enroll;
+pub mod family_fact;
 pub mod foreign;
 pub mod foreign_fork;
 pub mod foreign_frame;
@@ -83,7 +84,7 @@ pub use battery::{mk_battery_state, mk_battery_status};
 pub use boot_census::mk_boot_census;
 pub use bringup::{bring_up, recv_ready, say_absent, start_driver, EXIT_ABSENT, EXIT_GAVE_UP};
 pub use broker::*;
-pub use caps::{mk_cap_check, mk_cap_grant, mk_cap_revoke};
+pub use caps::{mk_cap_check, mk_cap_grant, mk_cap_revoke, mk_file_root};
 pub use capsule_load::{mk_capsule_load, CapsuleLoadRequest};
 pub use capsule_verify::{mk_capsule_verify, CapsuleVerifyRequest, CapsuleVerifySummary};
 pub use proc_spawn::{mk_proc_spawn, ProcSpawnRequest};
@@ -113,10 +114,13 @@ pub use data::{
 pub use debug::mk_debug;
 pub use foreign::{
     mk_foreign_exec, mk_foreign_reply, mk_foreign_resume, mk_foreign_spawn, mk_foreign_start,
-    mk_foreign_thread, mk_foreign_wait, mk_linux_run_net,
+    mk_foreign_thread, mk_foreign_wait,
+};
+pub use family_fact::{
+    mk_family_argv, mk_family_generation, mk_family_holds, FAMILY_KIND_LOCAL, FAMILY_KIND_PUBLISHER,
 };
 pub use foreign_fork::{mk_foreign_fork, mk_foreign_fork_at};
-pub use foreign_frame::{ForeignFrame, FOREIGN_NR_DIED, FOREIGN_NR_INTERRUPTED, LINUX_ASK_NET};
+pub use foreign_frame::{ForeignFrame, FOREIGN_NR_DIED, FOREIGN_NR_INTERRUPTED};
 pub use foreign_signal::{
     mk_foreign_context, mk_foreign_interrupt, mk_foreign_signal, ForeignRegs, SIGNAL_DELIVER,
     SIGNAL_RETURN,

@@ -17,8 +17,9 @@
 //! The most a claimant's inboxes hold before it reads them, read from the
 //! kernel: a capsule owns `proc.<pid>` at the default capacity and
 //! `stdin.<pid>` at its own from its first moment, each registration pinned
-//! whole (whole), and the default the constant itself. Its `stdout.<pid>`
-//! is not counted: only the claimant itself writes it, so no delivery there
+//! whole (whole), and the default the constant itself. Its `stdout.<pid>`,
+//! and the `stderr.<pid>` a child whose stderr is piped apart also owns, are
+//! not counted: only the claimant itself writes them, so no delivery there
 //! ends its sleep early.
 
 use super::code::flat;
@@ -29,12 +30,16 @@ const OWN: &str = include_str!(
     "../../../../../src/kernel_core/process_spawn/capsule_spawn/runner/install/own_inboxes.rs"
 );
 
-const OWNS: [&str; 7] = [
-    "pub(super) fn register(pid: u32) -> Result<(), SpawnError> {",
+const OWNS: [&str; 11] = [
+    "pub(super) fn register(pid: u32, stdio: Routes) -> Result<(), SpawnError> {",
     "nonos_inbox::register_inbox(&own_names::requests(pid), pid)",
     ".map_err(|_| SpawnError::ProcessCreation)?;",
     "nonos_inbox::register_inbox(&own_names::stdout(pid), pid)",
     ".map_err(|_| SpawnError::ProcessCreation)?;",
+    "if stdio.stderr == ErrRoute::Pipe {",
+    "nonos_inbox::register_inbox(&own_names::stderr(pid), pid)",
+    ".map_err(|_| SpawnError::ProcessCreation)?;",
+    "}",
     "nonos_inbox::register_inbox_with_capacity(&own_names::stdin(pid), pid, STDIN_CAPACITY)",
     ".map_err(|_| SpawnError::ProcessCreation) }",
 ];

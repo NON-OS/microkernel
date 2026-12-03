@@ -18,13 +18,13 @@
 
 use super::{said, Reason};
 
-/// Through Nym, or Anyone, every try in a row found no exit that answered:
+/// Through Nym, or Tor, every try in a row found no exit that answered:
 /// another try may find one, and a direct download is the other choice.
 pub const WHY_NYM_NO_EXIT: u8 = 31;
-pub const WHY_ANYONE_NO_EXIT: u8 = 32;
-/// The Anyone network, which downloads installs, did not come up in the
+pub const WHY_TOR_NO_EXIT: u8 = 32;
+/// Tor, which downloads installs, did not come up in the
 /// three minutes a download waits for it.
-pub const WHY_ANYONE_NOT_UP: u8 = 33;
+pub const WHY_TOR_NOT_UP: u8 = 33;
 /// Not an `install::Why`: the exit of an installer that stopped partway,
 /// as a panic ends a capsule (out of memory, or a fault), with no word of
 /// its own. Without this it read as a reason the system does not name.
@@ -37,13 +37,13 @@ pub(super) fn exits_reason(code: u8) -> Option<Reason> {
              this machine's address)",
             true,
         ),
-        WHY_ANYONE_NO_EXIT => said(
-            "No Anyone circuit reached the mirror; try again, or press d to download direct \
+        WHY_TOR_NO_EXIT => said(
+            "No Tor circuit reached the mirror; try again, or press d to download direct \
              (the mirror sees this machine's address)",
             true,
         ),
-        WHY_ANYONE_NOT_UP => said(
-            "Anyone did not build a circuit within 3 minutes; retry, or press d to download \
+        WHY_TOR_NOT_UP => said(
+            "Tor did not build a circuit within 3 minutes; retry, or press d to download \
              direct (the mirror sees this machine's address)",
             true,
         ),

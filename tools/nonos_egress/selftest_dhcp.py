@@ -30,7 +30,7 @@ def dhcp_rules():
     renew = dhcp([(53, b"\x03"), (61, b"\x01" + GUEST)], dst=(10, 0, 2, 2))
     assert run(CLEAN + [renew])["status"] == "pass", "a renewal to the server the OFFER named"
     caught("dhcp-dst", [dhcp([(53, b"\x03")], dst=(10, 0, 2, 9))], "a renewal to a server never named")
-    unnamed = [reply((49, 13, 145, 234), 9230, b"")]
+    unnamed = [reply((131, 188, 40, 189), 80, b"")]
     caught("dhcp-dst", [renew], "a server the egress alone names", ingress=unnamed)
     caught("dhcp-dst", [renew, offer()], "an OFFER in the egress names no server", ingress=unnamed)
     nak = unnamed + [offer(server=(10, 0, 2, 2), kind=b"\x06")]

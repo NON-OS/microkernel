@@ -22,7 +22,7 @@ them is [`shield_wire`](../shield_wire).
   | Bit | Capability | Why |
   |---|---|---|
   | 0x01 | CoreExec | run at all, threads, `MkExit` |
-  | 0x04 | Network | every read and send, through `net.socks5` (Nym) or `net.anon` (Anyone) |
+  | 0x04 | Network | every read and send, through `net.socks5` (Nym) or `net.anon` (Tor) |
   | 0x08 | IPC | the wallet window's calls, and the two network services |
   | 0x10 | Memory | the prover's heap, about a gigabyte while it proves |
   | 0x20 | Crypto | `CryptoRandom` for blindings and proof entropy, `MachineKey` for the store's file key |
@@ -76,9 +76,10 @@ answered `STATUS_BUSY` with the running job's name (`src/jobs.rs`).
 ## Network
 
 Every byte goes over the anonymity network the machine has chosen, Nym or
-Anyone, through `nonos_route_link` with TLS 1.3 from `nonos_tls`. Direct is
-refused, never fallen back to. Landers are reached as their Anyone onion
-services (`<56 letters>.anyone`, `shield_core/src/net/pools.rs`); when none
+Tor, through `nonos_route_link` with TLS 1.3 from `nonos_tls`. Direct is
+refused, never fallen back to. Landers are reached as their five Tor onion
+services (`<56 letters>.onion`, `shield_core/src/net/pools.rs`), the same list
+the phones use, through `net.anon` whatever the default network; when none
 lands a spend, the window offers Settle it myself, with the sentence on what
 that links, after a refusal or 30 minutes.
 

@@ -14,17 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+
 use crate::protocol::{Request, HDR_LEN, STATUS_LEN};
 use crate::server::respond;
 use crate::state::Clipboard;
 
-/// The clipboard's generation now, and whether `sender_pid`'s own copy or
-/// clear is the one that set it: 8 bytes generation (little-endian), then
-/// one byte, 1 if `sender_pid` made it, 0 otherwise.
-pub fn run(clipboard: &Clipboard, req: &Request, sender_pid: u32, out: &mut [u8]) -> usize {
-    let (generation, mine) = clipboard.generation_for(sender_pid);
-    let base = HDR_LEN + STATUS_LEN;
-    out[base..base + 8].copy_from_slice(&generation.to_le_bytes());
-    out[base + 8] = u8::from(mine);
-    respond::with_payload(out, req, 0, 9)
+/// The generation, then 1 when `group` made the current entry, else 0.
+pub fn run(clipboard: &Clipboard, req: &Request, group: u32, out: &mut [u8]) -> usize {
+    let at = HDR_LEN + STATUS_LEN;
+    out[at..at + 8].copy_from_slice(&clipboard.generation().to_le_bytes());
+    let mine = u32::from(clipboard.copied_by(group));
+    out[at + 8..at + 12].copy_from_slice(&mine.to_le_bytes());
+    respond::with_payload(out, req, 0, 12)
 }

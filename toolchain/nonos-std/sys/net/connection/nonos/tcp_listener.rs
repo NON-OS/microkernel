@@ -28,7 +28,7 @@ use crate::sys::FromInner;
 use crate::sys::net::connection::nonos::socket::Socket;
 use crate::sys::net::connection::nonos::tcp_stream::TcpStream;
 use crate::sys::net::connection::nonos::transport::{
-    BODY, OP_ACCEPT, OP_BIND, OP_LISTEN, TTL, close, endpoint, err, no, open_socket, read_u32, sk,
+    BODY, OP_ACCEPT, OP_LISTEN, TTL, bind_port, close, err, no, open_socket, read_u32, sk,
     sk_status, status_error, unspecified, v4_parts,
 };
 use core::sync::atomic::AtomicBool;
@@ -56,15 +56,14 @@ impl TcpListener {
     fn bind_addr(addr: &SocketAddr) -> io::Result<TcpListener> {
         let (ip, port) = v4_parts(addr)?;
         let handle = open_socket(1)?;
-        if let Err(e) = sk(OP_BIND, &endpoint(handle, ip, port), 0) {
-            close(handle);
-            return Err(e);
-        }
+        // Port 0 is a free port of the dynamic range (transport/ephemeral.rs).
+        let mut local = *addr;
+        local.set_port(bind_port(handle, ip, port).inspect_err(|_| close(handle))?);
         if let Err(e) = sk(OP_LISTEN, &handle.to_le_bytes(), 0) {
             close(handle);
             return Err(e);
         }
-        Ok(TcpListener { socket: Socket::register(handle)?, local: *addr, nonblocking: AtomicBool::new(false) })
+        Ok(TcpListener { socket: Socket::register(handle)?, local, nonblocking: AtomicBool::new(false) })
     }
 
     pub(crate) fn socket(&self) -> &Socket {

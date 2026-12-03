@@ -67,7 +67,7 @@ The volume slider and mute are the system's master volume (`src/audio_client/mas
 every two seconds so a key press shows on the slider.
 
 Downloads (`src/fetch/`, `src/app/fetched.rs`): an https link to an MP3 joins the Downloads page,
-which runs one at a time on a worker thread over the route the person chose (Anyone by default),
+which runs one at a time on a worker thread over the route the person chose (the Nym mixnet by default),
 through TLS with the chain checked. A row shows how far it has got, its speed and the time left;
 it can be cancelled, and one cancelled or stopped by the network resumes from the bytes that came
 (`/tmp/music-<pid>-<id>.part`, a Range request). Redirects are followed, a dropped connection is

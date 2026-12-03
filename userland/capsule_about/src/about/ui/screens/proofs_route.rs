@@ -20,7 +20,7 @@
 //! same rule while only the chosen one decides the headline.
 
 use nonos_app_skeleton::PaintBuffer;
-use nonos_route_proof::{route_verdict, Latest, Network, ROUTE_ANYONE, ROUTE_NYM};
+use nonos_route_proof::{route_verdict, Latest, Network, ROUTE_NYM, ROUTE_TOR};
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::text;
 
@@ -57,14 +57,14 @@ pub fn paint(fb: &mut PaintBuffer, y: i32, w: u32, s: &Snapshot) {
         set_to(s.chosen),
         words::route_evidence(s.route),
     );
-    let (nym, anyone) = match s.board {
+    let (nym, tor) = match s.board {
         Some((n, a)) => (n, a),
         None => (None, None),
     };
     let first = top + rh as i32;
     transport(fb, first, inner, Network::Nym, nym, s.board.is_some());
     let second = first + (rh * PER_TRANSPORT) as i32;
-    transport(fb, second, inner, Network::Anyone, anyone, s.board.is_some());
+    transport(fb, second, inner, Network::Tor, tor, s.board.is_some());
 }
 
 fn transport(fb: &mut PaintBuffer, y: i32, w: u32, n: Network, latest: Latest, board: bool) {
@@ -72,7 +72,7 @@ fn transport(fb: &mut PaintBuffer, y: i32, w: u32, n: Network, latest: Latest, b
     let muted = roles().muted;
     let as_chosen = match n {
         Network::Nym => ROUTE_NYM,
-        Network::Anyone => ROUTE_ANYONE,
+        Network::Tor => ROUTE_TOR,
     };
     let v = route_verdict(Some(as_chosen), latest);
     let mut claim = [0u8; 64];
@@ -105,7 +105,7 @@ fn transport(fb: &mut PaintBuffer, y: i32, w: u32, n: Network, latest: Latest, b
     let n2 = match n {
         Network::Nym if r.cover_traffic => join3(&mut line2, hops, b", ", b"cover traffic on"),
         Network::Nym => join3(&mut line2, hops, b", ", b"cover traffic off"),
-        Network::Anyone => join3(&mut line2, hops, b"", b""),
+        Network::Tor => join3(&mut line2, hops, b"", b""),
     };
     text::left(fb, x, first + rh as i32, mono::valid(&line2[..n2]), muted, m.body_px);
 }

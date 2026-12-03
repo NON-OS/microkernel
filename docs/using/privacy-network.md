@@ -1,4 +1,4 @@
-# Privacy networks: Nym, Anyone and Direct
+# Privacy networks: Nym, Tor and Direct
 
 Choose which network NONOS's own connections leave through, and know what each choice hides and what it does not.
 
@@ -7,17 +7,17 @@ Choose which network NONOS's own connections leave through, and know what each c
 | Choice | How a connection leaves | Who sees this machine's address | Cost |
 |---|---|---|---|
 | `Nym mixnet` (the default) | `net.socks5`, then `net.nym`: packets mixed and delayed through a gateway and three mix layers to an exit | The Nym entry gateway, and your local network, which sees that you use Nym | Slow: every packet is delayed on purpose. |
-| `Anyone network` | `net.anon`: an onion circuit through three relays, guard, middle and exit | The guard relay, and your local network, which sees that you use Anyone | Much faster than the mixnet. |
+| `Tor` | `net.anon`: an onion circuit through three Tor relays, guard, middle and exit | The guard relay, and your local network, which sees that you use Tor | Much faster than the mixnet. |
 | `Direct` | `net.sockets` straight to the host | Every site, every mirror and your local network | Fastest, and nothing hides you. |
 
 The labels are the ones Settings shows. The Nym mixnet is the default: setup's `Network route` step lists `Nym mixnet (default)` first, and a value the [policy store](../overview/glossary-peer-list.md#policy-store) does not hold, does not know or cannot answer is read as Nym, never as Direct.
 
-Setup's own words for each choice: the mixnet "Hides who you talk to, even from someone watching the whole internet"; Anyone means "Sites never see this machine's address" and "Someone watching both ends at once could match the traffic"; Direct means "Every site, the model mirror and your own network see this machine's address".
+Setup's own words for each choice: the mixnet "Hides who you talk to, even from someone watching the whole internet"; Tor means "Sites never see this machine's address" and "Someone watching both ends at once could match the traffic"; Direct means "Every site, the model mirror and your own network see this machine's address".
 
 ## Switch networks
 
 1. Open Settings and pick `Network`.
-2. Change the `Default network` row to `Nym mixnet`, `Anyone network` or `Direct`.
+2. Change the `Default network` row to `Nym mixnet`, `Tor` or `Direct`.
 
 The choice holds from the next connection: every program that asks `nonos_route_link` reads it again for each connection it opens. The browser reads it once, when it opens. After that its own network panel decides, from its next request until it closes, so a browser already open keeps its network when you change this row.
 
@@ -46,37 +46,38 @@ flowchart LR
     core --> nic["network card driver"]
 ```
 
-Every program that opens its own connections asks one library, `nonos_route_link`, which network to use. It sends a Nym stream to `net.socks5`, the SOCKS5 front of the mixnet, which resolves only `net.nym` and never a direct socket. It sends an Anyone stream to `net.anon`, and a Direct one to `net.sockets`. All three reach the wire through `net.core` and the network card driver; see [Wi-Fi and networking](wifi-and-networking.md).
+Every program that opens its own connections asks one library, `nonos_route_link`, which network to use. It sends a Nym stream to `net.socks5`, the SOCKS5 front of the mixnet, which resolves only `net.nym` and never a direct socket. It sends a Tor stream to `net.anon`, and a Direct one to `net.sockets`. All three reach the wire through `net.core` and the network card driver; see [Wi-Fi and networking](wifi-and-networking.md).
 
 ## Which programs follow the choice
 
 | Program | What it does |
 |---|---|
-| Browser | Starts on the default when it opens; its own network panel changes that for its later requests. An `.anyone` address always goes through Anyone. See [The Browser](browser.md#which-network-a-page-leaves-through). |
+| Browser | Starts on the default when it opens; its own network panel changes that for its later requests. A `.onion` address always goes through Tor. See [The Browser](browser.md#which-network-a-page-leaves-through). |
 | Terminal `curl`, `git clone`, `git push` | Follow the default. |
-| Terminal `ping`, `nslookup`, `pull`, `push` | Run only when Direct is the default. Otherwise they print why and send nothing. |
-| Wallet | Never Direct. Under a Direct default it uses Nym, or Anyone when Nym is not running. |
-| Wallet's NOX Shield | Only Nym or Anyone, as the default names them. Under a Direct default it does not connect. |
-| Qwen model downloads | Over Anyone, whatever the default. You can choose Direct for one download. |
-| Linux package installs | Over Anyone, whatever the default, except a mirror on a private address, which is dialled directly. |
+| Terminal `ping`, `nslookup`, `push` | Run only when Direct is the default. Otherwise they print why and send nothing. |
+| Terminal `pull` | Direct when that is the default; over Tor otherwise, as model downloads go. With Tor not running it prints why and sends nothing. |
+| Wallet | Never Direct. Under a Direct default it uses Nym, or Tor when Nym is not running. |
+| Wallet's NOX Shield | Only Nym or Tor, as the default names them. Under a Direct default it does not connect. |
+| Qwen model downloads | Over Tor, whatever the default. You can choose Direct for one download. |
+| Linux package installs | Over Tor, whatever the default, except a mirror on a private address, which is dialled directly. |
 | Linux programs run with `linux` | No connection off the machine. |
 
 In more detail:
 
 - Under Nym, `ping example.com` prints `ping: the chosen network is the Nym mixnet, which is anonymous; ICMP cannot cross it and would leave directly, so nothing was sent`.
-- The wallet turns a Direct default into Nym, or Anyone. The RPC node then sees which address is asked about, never which machine asks. See [Wallet](wallet.md).
+- The wallet turns a Direct default into Nym, or Tor. The RPC node then sees which address is asked about, never which machine asks. See [Wallet](wallet.md).
 - The shield's streams take the default as it is and refuse Direct.
-- Installs go over Anyone. The reason the code gives is that Nym exits rotate and end a long stream part way. A download waits up to three minutes for Anyone to build its first circuit. `qwen get --direct` in the Terminal, or `d` in the Marketplace, downloads one Qwen tier directly instead, and the mirror then sees this machine's address. See [Local AI](local-ai.md).
+- Installs go over Tor. The reason the code gives is that Nym exits rotate and end a long stream part way. A download waits up to three minutes for Tor to build its first circuit. `qwen get --direct` in the Terminal, or `d` in the Marketplace, downloads one Qwen tier directly instead, and the mirror then sees this machine's address. See [Local AI](local-ai.md).
 - A Linux package mirror named by an address in 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 or 169.254.0.0/16 is on your own network and is dialled directly. The shipped catalogue lists no Linux packages, so this applies only to a build that names such a mirror.
-- The Settings note under `Default network` says it is what "Qwen downloads take", and a comment in the source says installs cross the mixnet. Both are older than the rules above: downloads go over Anyone.
+- The Settings note under `Default network` says it is what "Qwen downloads take", and a comment in the source says installs cross the mixnet. Both are older than the rules above: downloads go over Tor.
 - A Linux program started from the Terminal runs in a role the kernel spawns without the Network [capability](../overview/glossary-boot-root-record.md#capability). It can still use loopback and Unix sockets inside its own family. See [Linux programs](linux-programs.md).
 
 ## How names are looked up
 
 - Direct: names are looked up in the clear by `net.dns`, which on the desktop is `net.core`, at the DNS servers the DHCP lease named. There is no other resolver, and no DNS over TLS or HTTPS.
 - Nym: the host name travels unresolved inside the SOCKS5 CONNECT; the exit resolves it.
-- Anyone: the host name travels inside the stream's BEGIN cell to the exit, which resolves it. `net.anon` does no lookup of its own.
-- `.anyone` addresses never leave the Anyone network. A short `.anyone` name is looked up in a list the Anyone DNS services sign, which is weaker than the full 56-letter address, since the list decides where the name points.
+- Tor: the host name travels inside the stream's BEGIN cell to the exit, which resolves it. `net.anon` does no lookup of its own.
+- `.onion` addresses never leave the Tor network: the address is the service's key, and no lookup is made for it.
 - The Nym client's first contact, the directory at `validator.nymtech.net`, is reached at an address pinned in the image and never looked up.
 - A capsule built on Rust `std` looks names up through `net.dns` and opens plain sockets whatever the default, so none of the above holds for it. No program in the image opens its connections through `std`; see [Rust std for capsules](../userland/libc.md#rust-std-for-capsules).
 
@@ -90,10 +91,10 @@ Nym mixnet:
 - Cover traffic is sent only when a program asks for it, through a socket option on a `net.sockets` mixnet socket. The client sends none on its own timer, and `net.socks5`, which carries the browser's and `nonos_route_link`'s Nym streams, never asks. So cover traffic does not hide the volume and timing of your traffic.
 - The exit learns the host name you connect to. It sees the content too unless the program uses TLS.
 
-Anyone network:
+Tor:
 
 - Circuits always have three hops.
-- The directory comes from seven authorities over plain HTTP on port 9230; a consensus needs a majority of their signatures, four of seven. Your local network and the authorities see that this machine uses Anyone.
+- The directory comes from Tor's nine directory authorities, fetched over plain HTTP from each one's DirPort; a consensus needs more than half of their signatures, five of nine, as Tor's own client requires. Your local network and the authorities see that this machine uses Tor. Tor's own client bootstraps from fallback relays over their ORPort before it asks an authority; `net.anon` does not do that yet.
 - One guard is kept until it fails three times. `net.anon` holds no FileSystem capability and writes nothing, so no guard survives a reboot.
 - Someone who watches both this machine and the destination at once can match the traffic by timing.
 - The exit learns the host name, and the content unless the program uses TLS.
@@ -101,9 +102,9 @@ Anyone network:
 Direct:
 
 - Protects nothing beyond what each program's own TLS protects. Names are looked up in the clear.
-- `net.nym` and `net.anon` still run. Both start on every boot that runs the network, whatever the choice, and reach for a gateway or fetch a directory and build a circuit while idle. Your local network sees that this machine runs Nym and Anyone under every choice.
+- `net.nym` and `net.anon` still run. Both start on every boot that runs the network, whatever the choice, and reach for a gateway or fetch a directory and build a circuit while idle. Your local network sees that this machine runs Nym and Tor under every choice.
 
-Reads wait longer on purpose through the two anonymity networks: a reader waits 60 seconds for the next bytes through Nym and 30 seconds through Anyone.
+Reads wait longer on purpose through the two anonymity networks: a reader waits 60 seconds for the next bytes through Nym and 30 seconds through Tor.
 
 ## What the kernel does not do
 
@@ -111,7 +112,7 @@ The kernel does not enforce the choice. It requires the Network capability to re
 
 ## What is tested
 
-The host tests of this path pass on this commit: `route_link_proofs` (73 tests), `capsule_socks5_proofs` (136), `nym_topology_proofs` (25), `nym_reply_proofs` (64), `anon_ntor_proofs` (248), `anon_onion_proofs` (84), `anon_link_proofs` (14) and `net_anon_proofs` (2). A booted image carrying traffic through a live Nym gateway or a live Anyone circuit is not tested in this release.
+The host tests of this path pass on this commit: `route_link_proofs` (73 tests), `capsule_socks5_proofs` (136), `nym_topology_proofs` (25), `nym_reply_proofs` (64), `anon_ntor_proofs` (248), `anon_onion_proofs` (68), `anon_link_proofs` (14) and `net_anon_proofs` (2). A booted image carrying traffic through a live Nym gateway or a live Tor circuit is not tested in this release.
 
 ## Where this comes from
 
@@ -125,13 +126,13 @@ The host tests of this path pass on this commit: `route_link_proofs` (73 tests),
   - `net.socks5` resolves only `net.nym`: `run` in `userland/capsule_socks5/src/setup.rs:27-38`.
 - Which programs follow the choice
   - The direct-only commands: `direct_refused` in `userland/nonos_route_link/src/direct_only.rs:33-41`; the wallet: `for_wallet` and `private_only` in `userland/nonos_route_link/src/pick.rs:93-100`.
-  - The shield: `anonymous_route` in `userland/shield_core/src/net/tor/stream.rs`; installs over Anyone: `for_installs` and `install_route` in `userland/nonos_route_link/src/pick.rs:58-63`.
+  - The shield: `anonymous_route` in `userland/shield_core/src/net/tor/stream.rs`; installs over Tor: `for_installs` and `install_route` in `userland/nonos_route_link/src/pick.rs:58-63`.
   - Mirrors on a private address: `is_local` in `userland/capsule_linux/src/linux/net/route.rs`; the older comment on installs: `userland/policy_proto/src/route.rs`.
 - How names are looked up
-  - The `.anyone` addresses: `for_host` in `userland/nonos_route_link/src/pick.rs:117-123`; the pinned directory address: `API_HOST` and `API_ADDRESSES` in `userland/capsule_net_nym/src/directory_sync/live.rs:24-30`.
+  - The `.onion` addresses: `is_onion` and `for_host` in `userland/nonos_route_link/src/pick.rs:71-109`; the pinned directory address: `API_HOST` and `API_ADDRESSES` in `userland/capsule_net_nym/src/directory_sync/live.rs:24-30`.
 - What each network protects, and what it does not
-  - Three hops: `HOPS` in `userland/capsule_net_anon/src/protocol/limits.rs:61`; four of seven signatures: `REQUIRED_SIGNATURES` in `userland/capsule_net_anon/src/directory/authority/types.rs:29`; one guard: `GUARD_ATTEMPTS` in `userland/capsule_net_anon/src/manager/guard.rs:27`.
-  - Nym and Anyone run under every choice: `spawn` in `src/userspace/init/spawn_plan/network/spawn.rs`, `idle` in `userland/capsule_net_anon/src/server/idle.rs`; the longer read waits: `patience_ms` in `userland/nonos_route_link/src/describe.rs:54-60`.
+  - Three hops: `HOPS` in `userland/capsule_net_anon/src/protocol/limits.rs:61`; the nine authorities: `AUTHORITIES` in `userland/capsule_net_anon/src/directory/authority/list.rs`; five of nine signatures: `REQUIRED_SIGNATURES` in `userland/capsule_net_anon/src/directory/authority/types.rs`; one guard: `GUARD_ATTEMPTS` in `userland/capsule_net_anon/src/manager/guard.rs:27`.
+  - Nym and Tor run under every choice: `spawn` in `src/userspace/init/spawn_plan/network/spawn.rs`, `idle` in `userland/capsule_net_anon/src/server/idle.rs`; the longer read waits: `patience_ms` in `userland/nonos_route_link/src/describe.rs:54-60`.
 - What the kernel does not do
   - The Network capability for the network services: `NETWORK_SERVICES` in `src/services/registry/policy.rs:26-38`.
 

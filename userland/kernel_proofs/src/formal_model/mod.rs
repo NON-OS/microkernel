@@ -52,4 +52,5 @@ mod allowlist_tests;
 mod capability_tests;
 mod gate_tests;
 mod isolation_tests;
+mod local_reach_tests;
 mod wx_tests;

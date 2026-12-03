@@ -61,7 +61,7 @@ Part of [NONOS documentation](README.md).
 - [TLS and certificate trust](security/tls-and-certificates.md): the TLS 1.3
   client the capsules share, the chain check, where the roots come from and
   which clock the dates are read against.
-- [How the Nym and Anyone transports are
+- [How the Nym and Tor transports are
   built](security/anonymity-transports.md): what `net.nym` and `net.anon`
   implement of each protocol, how each checks its directory, and what they lack.
 - [Checking the security claims yourself](security/checking-the-claims.md): the

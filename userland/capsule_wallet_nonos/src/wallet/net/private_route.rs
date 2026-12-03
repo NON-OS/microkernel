@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The one rule every connection the wallet opens is held to: Nym or Anyone,
+//! The one rule every connection the wallet opens is held to: Nym or Tor,
 //! never Direct. `WalletRoute` has no Direct to hold (`from_link` turns one
 //! into no route); this is the last gate before a stream opens, so a route
 //! that is down opens nothing.
@@ -24,7 +24,7 @@ use super::wallet_route::WalletRoute;
 /// What the wallet says while neither private network is running. The tick
 /// asks again on its own schedule; nothing ever falls back to Direct.
 pub const WAITING: &str =
-    "Waiting for Nym or Anyone: the wallet reaches the chain over nothing else.";
+    "Waiting for Nym or Tor: the wallet reaches the chain over nothing else.";
 
 /// None when `route` may carry the wallet's traffic; else why nothing opens.
 pub fn refused(route: WalletRoute) -> Option<&'static str> {

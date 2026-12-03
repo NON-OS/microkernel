@@ -25,10 +25,11 @@ pub struct Clipboard {
     pub(super) max_total_bytes: usize,
     pub(super) last_activity_ms: u64,
     pub(super) idle_timeout_ms: u64,
-    /// Bumped by every copy and clear, so a reader can tell its own write
-    /// from one that raced it in.
+    /// Bumped by every copy and clear; tells a caller the clipboard changed
+    /// without telling it what to.
     pub(super) generation: u64,
-    pub(super) last_writer_pid: Option<u32>,
+    /// The process whose copy is the latest; None once cleared.
+    pub(super) copier: Option<u32>,
 }
 
 impl Clipboard {
@@ -46,7 +47,7 @@ impl Clipboard {
             last_activity_ms: now_ms,
             idle_timeout_ms,
             generation: 0,
-            last_writer_pid: None,
+            copier: None,
         }
     }
 }

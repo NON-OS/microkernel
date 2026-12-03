@@ -22,9 +22,11 @@
 mod addr;
 mod consts;
 mod duration;
+mod ephemeral;
 mod err;
 mod ipc;
 mod socket;
+mod status;
 mod syscall;
 
 pub(crate) use addr::{endpoint, unspecified, v4_parts};
@@ -33,6 +35,7 @@ pub(crate) use consts::{
     OP_POLL, OP_RECV, OP_SEND,
 };
 pub(crate) use duration::{dur_to_ms, ms_to_dur};
+pub(crate) use ephemeral::bind_port;
 pub(crate) use err::{err, no, read_u32, TTL};
 pub(crate) use ipc::{ipc, sk, sk_answer, sk_status, sk_timed, status_error};
-pub(crate) use socket::{close, open_socket, recv_numbered, send_timed};
+pub(crate) use socket::{RECV_MAX, close, open_socket, recv_numbered, send_timed};

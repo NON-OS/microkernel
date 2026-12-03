@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkBatteryStatus (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkBatteryStatus l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkBatteryStatus)) := by
+  have e : Formal.lookupReq (tag .MkBatteryStatus) = some (.valid : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkProcStat (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkProcStat l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkProcStat)) := by
@@ -32,6 +39,13 @@ theorem row_MkProcOutput (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkProcOutput l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkProcOutput)) := by
   have e : Formal.lookupReq (tag .MkProcOutput) = some ((.and (.has 3) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkProcError (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkProcError l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkProcError)) := by
+  have e : Formal.lookupReq (tag .MkProcError) = some ((.and (.has 3) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 
@@ -56,6 +70,13 @@ theorem row_MkStdoutWrite (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 
+theorem row_MkStderrWrite (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkStderrWrite l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkStderrWrite)) := by
+  have e : Formal.lookupReq (tag .MkStderrWrite) = some ((.and (.has 3) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkPrivateWrite (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkPrivateWrite l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkPrivateWrite)) := by
@@ -67,27 +88,6 @@ theorem row_MkStoreWrite (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkStoreWrite l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkStoreWrite)) := by
   have e : Formal.lookupReq (tag .MkStoreWrite) = some ((.and (.has 26) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkStoreRead (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkStoreRead l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkStoreRead)) := by
-  have e : Formal.lookupReq (tag .MkStoreRead) = some ((.and (.has 26) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkKeeping (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkKeeping l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkKeeping)) := by
-  have e : Formal.lookupReq (tag .MkKeeping) = some (.valid : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkDataImport (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkDataImport l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDataImport)) := by
-  have e : Formal.lookupReq (tag .MkDataImport) = some ((.and (.and (.has 26) .valid) (.and (.has 6) .valid)) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

@@ -107,7 +107,7 @@ never asks a server.
   one forged packet cannot cancel the exchange.
 - a transmit time before 1970 is refused instead of wrapping the clock; the
   kernel then refuses a time outside 2025-01-01 to 2100-01-01.
-- under Nym or Anyone the exchange never runs and the RTC time is kept.
+- under Nym or Tor the exchange never runs and the RTC time is kept.
 
 ## Current implemented surface
 
@@ -180,7 +180,7 @@ with `direct_refused`, for every default. the `nonos-ntp-smoketest` feature adds
 - no round-trip delay compensation, slewing, leap second handling, NTS or
   authenticated NTP, IPv6 or server mode.
 - no fallback server and no backoff beyond the fixed interval.
-- no time over an anonymity network: under Nym or Anyone it keeps the RTC time.
+- no time over an anonymity network: under Nym or Tor it keeps the RTC time.
 
 ## Verification
 

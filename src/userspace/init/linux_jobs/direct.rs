@@ -17,7 +17,7 @@
 //! A Qwen tier's install asked to download its model over a direct
 //! connection. The store asks it with the release word `@direct`, which no
 //! market release is called, only after the person chose it for that tier:
-//! a download over the Nym mixnet or the Anyone network of gigabytes can
+//! a download over the Nym mixnet or Tor of gigabytes can
 //! take hours, and direct is faster but names this machine to the mirror.
 //! It never changes which network anything else leaves by. Asking for an
 //! install takes AppInstall, so the choice is as trusted as the install.

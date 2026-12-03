@@ -56,12 +56,12 @@ The panels, in sidebar order:
 
 | Row | What it changes or shows |
 |---|---|
-| `Default network` | The route the [Browser](browser.md) starts on, and the one Music downloads and the Terminal's `curl` and `git` take: `Nym mixnet`, `Anyone network` or `Direct`. A route never falls back to another. |
+| `Default network` | The route the [Browser](browser.md) starts on, and the one Music downloads and the Terminal's `curl` and `git` take: `Nym mixnet`, `Tor` or `Direct`. A route never falls back to another. |
 | `Connection`, `IP address`, `Gateway`, `DNS` | What the DHCP client holds, read live. |
 | `Network address` | Where the wired card's address came from, as its driver says. On Hyper-V: `Private, new each boot`, or `Assigned by Hyper-V` with the line under it: Hyper-V drops a chosen address unless MAC spoofing is on for this VM's adapter. Empty for a card that always uses the address it drew for the boot. |
 | `Wireless adapter` | The name of the first wireless controller on the PCI bus, or `None detected`. It names the adapter only; it does not say NONOS drives it. |
 
-The note under `Default network` says Qwen downloads take it. They do not in this release: model downloads take the Anyone network whatever this row says, unless you ask for one download to go direct, and the wallet turns a `Direct` choice into Nym or Anyone. See [Privacy networks](privacy-network.md) for what each route hides and costs.
+The note under `Default network` says Qwen downloads take it. They do not in this release: model downloads take Tor whatever this row says, unless you ask for one download to go direct, and the wallet turns a `Direct` choice into Nym or Tor. See [Privacy networks](privacy-network.md) for what each route hides and costs.
 
 ### Wi-Fi
 
@@ -173,7 +173,7 @@ The source behind the facts above, at the commit in the footer.
 - Network
   - The three route names: `ROUTE_LABELS` in `userland/policy_proto/src/route.rs:35`.
   - The adapter is named, never driven: `PCI_CLASS_NETWORK` in `userland/capsule_settings/src/wifi/interface.rs:17-27`.
-  - Downloads take Anyone and the wallet never goes direct: `for_installs` and `for_wallet` in `userland/nonos_route_link/src/chosen.rs:45-53`.
+  - Downloads take Tor and the wallet never goes direct: `for_installs` and `for_wallet` in `userland/nonos_route_link/src/chosen.rs:45-53`.
 - Wi-Fi
   - Saved only when data is kept: `put` in `userland/nonos_wifi_client/src/saved/write.rs:17-22`.
   - Open networks refused: `OpenNetwork` in `userland/nonos_wifi_core/src/mlme/beacon.rs:50-51`.

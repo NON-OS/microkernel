@@ -5,11 +5,11 @@ Part of [FAQ](faq.md).
 ## The network NONOS uses
 
 The browser, the Terminal and the wallet connect through the [Nym
-mixnet](glossary-linux-personality.md#nym-mixnet) by default. The [Anyone
-network](glossary-amnesic-boot.md#anyone-network) and Direct are the other two choices, asked
+mixnet](glossary-linux-personality.md#nym-mixnet) by default.
+[Tor](glossary-stark-proof.md#tor-network) and Direct are the other two choices, asked
 in first-boot setup and changed in Settings. If the chosen network is not
 running, connections fail: nothing falls back to Direct. Downloads for an
-install, a Qwen model or a Linux package, go over the Anyone network whatever
+install, a Qwen model or a Linux package, go over Tor whatever
 the choice; a model goes direct only when you ask for that one download, with
 `qwen get --direct` or `d` on its Marketplace card. The wallet never uses Direct
 for its chain reads, and no image in this release asks a time server. See

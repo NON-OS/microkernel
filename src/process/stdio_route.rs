@@ -35,8 +35,17 @@
 //!   route in turn: the inherited stream.
 //! - `Null` (3): nowhere; the write succeeds.
 //!
-//! Bits 2-3 are kept for stderr's route. Bits 4-5 say where its stdin comes
-//! from:
+//! Bits 2-3 say where its stderr goes:
+//! - `Stdout` (0, the default): wherever its stdout goes, by its stdout
+//!   route: one stream, as stderr was before it had a route of its own, and
+//!   what a program that writes stderr with MkStdoutWrite gets anyway.
+//! - `Pipe` (1): its own `stderr.<pid>` inbox, which its parent reads with
+//!   MkProcError; full, as stdout's Pipe: wait, or a broken pipe.
+//! - `Parent` (2): wherever its parent's stderr goes, by the parent's
+//!   stderr route in turn.
+//! - `Null` (3): nowhere.
+//!
+//! Bits 4-5 say where its stdin comes from:
 //! - `Own` (0, the default): its own `stdin.<pid>` inbox, which its parent
 //!   feeds with MkProcInput and closes with an empty one.
 //! - `Parent` (1): what its parent reads, by the parent's own stdin route:
@@ -54,6 +63,9 @@ pub enum Route {
 
 /// The spawn request's bits that carry stdout's route.
 pub const ROUTE_BITS: u32 = 0x3;
+/// The spawn request's bits that carry stderr's route.
+pub const STDERR_SHIFT: u32 = 2;
+pub const STDERR_BITS: u32 = 0x3 << STDERR_SHIFT;
 /// The spawn request's bits that carry stdin's route.
 pub const STDIN_SHIFT: u32 = 4;
 pub const STDIN_BITS: u32 = 0x3 << STDIN_SHIFT;
@@ -61,6 +73,15 @@ pub const STDIN_BITS: u32 = 0x3 << STDIN_SHIFT;
 /// Links a write may follow up through parents before it is refused.
 /// Spawn depth is bounded well below this (child_bounds.rs).
 pub const MAX_HOPS: usize = 32;
+
+/// Where one process's stderr goes.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ErrRoute {
+    Stdout,
+    Pipe,
+    Parent,
+    Null,
+}
 
 /// Where one process's stdin comes from.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -70,22 +91,24 @@ pub enum StdinRoute {
 }
 
 /// A process's routes, as the spawn request gives them and its PCB keeps
-/// them in one byte: stdout in bits 0-1, stdin in bits 4-5.
+/// them in one byte: stdout in bits 0-1, stderr in bits 2-3, stdin in
+/// bits 4-5.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Routes {
     pub stdout: Route,
+    pub stderr: ErrRoute,
     pub stdin: StdinRoute,
 }
 
 impl Routes {
     /// What every start but MkProcSpawn's gets, and a request of zero.
-    pub const DEFAULT: Routes = Routes { stdout: Route::Own, stdin: StdinRoute::Own };
+    pub const DEFAULT: Routes = Routes { stdout: Route::Own, stderr: ErrRoute::Stdout, stdin: StdinRoute::Own };
 
     /// The routes in a spawn request's reserved word. None when a bit
-    /// outside the two fields is set, or stdin's field holds a value not
+    /// outside the three fields is set, or stdin's field holds a value not
     /// yet given a meaning: those are kept for later, so they must be zero.
     pub fn from_request(reserved: u32) -> Option<Routes> {
-        if reserved & !(ROUTE_BITS | STDIN_BITS) != 0 {
+        if reserved & !(ROUTE_BITS | STDERR_BITS | STDIN_BITS) != 0 {
             return None;
         }
         let stdin = match (reserved & STDIN_BITS) >> STDIN_SHIFT {
@@ -93,13 +116,13 @@ impl Routes {
             1 => StdinRoute::Parent,
             _ => return None,
         };
-        Some(Routes { stdout: Route::from_bits(reserved as u8), stdin })
+        Some(Routes { stdout: Route::from_bits(reserved as u8), stderr: ErrRoute::from_bits(reserved as u8), stdin })
     }
 
     /// The routes as stored, from their byte.
     pub fn from_bits(bits: u8) -> Routes {
         let stdin = if (bits as u32 & STDIN_BITS) >> STDIN_SHIFT == 1 { StdinRoute::Parent } else { StdinRoute::Own };
-        Routes { stdout: Route::from_bits(bits), stdin }
+        Routes { stdout: Route::from_bits(bits), stderr: ErrRoute::from_bits(bits), stdin }
     }
 
     pub fn bits(self) -> u8 {
@@ -107,7 +130,30 @@ impl Routes {
             StdinRoute::Own => 0,
             StdinRoute::Parent => 1u8 << STDIN_SHIFT,
         };
-        self.stdout.bits() | stdin
+        self.stdout.bits() | self.stderr.bits() | stdin
+    }
+}
+
+impl ErrRoute {
+    /// The route as stored, from its two bits of the routes byte.
+    pub fn from_bits(bits: u8) -> ErrRoute {
+        match (bits as u32 & STDERR_BITS) >> STDERR_SHIFT {
+            0 => ErrRoute::Stdout,
+            1 => ErrRoute::Pipe,
+            2 => ErrRoute::Parent,
+            _ => ErrRoute::Null,
+        }
+    }
+
+    /// Its two bits, in place in the routes byte.
+    pub fn bits(self) -> u8 {
+        let v = match self {
+            ErrRoute::Stdout => 0u8,
+            ErrRoute::Pipe => 1,
+            ErrRoute::Parent => 2,
+            ErrRoute::Null => 3,
+        };
+        v << STDERR_SHIFT
     }
 }
 
@@ -148,6 +194,43 @@ pub fn step(route: Route) -> Step {
         Route::Own | Route::Pipe => Step::Inbox(route),
         Route::Parent => Step::ToParent,
         Route::Null => Step::Discard,
+    }
+}
+
+/// What a stderr write does at one process on its way.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ErrStep {
+    /// On along this process's stdout route, from this process.
+    AsStdout,
+    /// Into this process's own `stderr.<pid>` inbox, as a pipe.
+    Inbox,
+    /// On to this process's parent's stderr.
+    ToParent,
+    /// Nowhere, and it succeeds.
+    Discard,
+}
+
+pub fn err_step(route: ErrRoute) -> ErrStep {
+    match route {
+        ErrRoute::Stdout => ErrStep::AsStdout,
+        ErrRoute::Pipe => ErrStep::Inbox,
+        ErrRoute::Parent => ErrStep::ToParent,
+        ErrRoute::Null => ErrStep::Discard,
+    }
+}
+
+/// Why a drain of a child's output was refused.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct NotTheParent;
+
+/// Whether the process `caller` may drain the output of a process whose
+/// parent is `parent` (MkProcOutput, MkProcError): only that parent, and
+/// never pid 0, which is no process. `parent` is None for a pid with no
+/// living or retained record, and nobody may read that.
+pub fn may_drain(caller: u32, parent: Option<u32>) -> Result<(), NotTheParent> {
+    match parent {
+        Some(p) if caller != 0 && p == caller => Ok(()),
+        _ => Err(NotTheParent),
     }
 }
 

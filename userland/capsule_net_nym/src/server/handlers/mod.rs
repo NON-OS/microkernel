@@ -17,6 +17,7 @@
 mod close;
 mod control;
 mod cover;
+mod deliver;
 mod dispatch;
 mod find_exit;
 mod gateway;
@@ -31,6 +32,7 @@ mod recv_control;
 mod recv_drain;
 mod replay_gate;
 mod route_reply;
+mod said;
 mod send;
 mod send_ready;
 mod send_reply;

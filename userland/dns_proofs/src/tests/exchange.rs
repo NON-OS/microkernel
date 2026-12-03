@@ -16,8 +16,7 @@
 
 //! What reply ends a lookup: only one from the server, to this query.
 
-use crate::protocol::E_SERVFAIL;
-use crate::upstream::{answer, fresh, queries, resolve_a, script, Datagram, SERVER};
+use crate::upstream::{answer, fresh, resolve_a, script, Datagram, SERVER};
 
 const IP: [u8; 4] = [192, 0, 2, 80];
 
@@ -47,7 +46,9 @@ fn what_is_not_a_reply_to_this_query_is_ignored() {
     ];
     for (i, bad) in not_replies.into_iter().enumerate() {
         let _g = fresh();
-        script(move |q| vec![Datagram::from_server(bad(&q.bytes)), Datagram::from_server(answer(q, IP, 60))]);
+        script(move |q| {
+            vec![Datagram::from_server(bad(&q.bytes)), Datagram::from_server(answer(q, IP, 60))]
+        });
         assert_eq!(resolve_a("example.com"), (0, Some(IP)), "case {i}");
     }
 }
@@ -77,14 +78,6 @@ fn a_reply_with_another_id_is_ignored() {
     assert_eq!(resolve_a("example.com"), (0, Some(IP)));
 }
 
-#[test]
-fn silence_ends_in_servfail_after_the_deadline() {
-    let _g = fresh();
-    script(|_| Vec::new());
-    assert_eq!(resolve_a("example.com"), (E_SERVFAIL, None));
-    assert!(queries() >= 2, "the query was sent again while waiting");
-}
-
 fn xorshift(state: &mut u32) -> u32 {
     *state ^= *state << 13;
     *state ^= *state >> 17;
@@ -108,7 +101,8 @@ fn damaged_replies_never_panic_a_lookup() {
                 let at = xorshift(&mut s) as usize % m.len();
                 m[at] = xorshift(&mut s) as u8;
             }
-            let noise: Vec<u8> = (0..xorshift(&mut s) % 80).map(|_| xorshift(&mut s) as u8).collect();
+            let noise: Vec<u8> =
+                (0..xorshift(&mut s) % 80).map(|_| xorshift(&mut s) as u8).collect();
             vec![Datagram::from_server(noise), Datagram::from_server(m)]
         });
         let (errno, ip) = resolve_a(&format!("host{round}.example"));

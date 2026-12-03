@@ -34,7 +34,7 @@ fn the_mark_is_a_private_method_after_no_authentication() {
 
 #[test]
 fn an_install_greets_with_the_mark_and_connects_as_any_stream() {
-    let opened = Tunnel::open_as(FakeProxy::anon(2), Proxy::Anyone, "example.com", 443, true);
+    let opened = Tunnel::open_as(FakeProxy::anon(2), Proxy::Tor, "example.com", 443, true);
     let Ok(t) = opened else { panic!("did not open") };
     let n = t.carrier.numbered();
     assert_eq!(n[0], (1, INSTALL_GREETING.to_vec()));
@@ -44,7 +44,7 @@ fn an_install_greets_with_the_mark_and_connects_as_any_stream() {
 
 #[test]
 fn any_other_stream_greets_without_it() {
-    let Ok(t) = Tunnel::open(FakeProxy::anon(2), Proxy::Anyone, "example.com", 443) else {
+    let Ok(t) = Tunnel::open(FakeProxy::anon(2), Proxy::Tor, "example.com", 443) else {
         panic!("did not open")
     };
     assert_eq!(t.carrier.numbered()[0], (1, GREETING.to_vec()));

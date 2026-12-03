@@ -33,7 +33,7 @@ use nonos_policy_proto::route;
 pub fn direct_refused(default: Option<u8>) -> Option<&'static str> {
     match default {
         Some(route::DIRECT) => None,
-        Some(route::ANYONE) => Some(ANYONE),
+        Some(route::TOR) => Some(TOR),
         Some(route::NYM) => Some(NYM),
         Some(_) => Some(UNKNOWN),
         None => Some(UNREAD),
@@ -41,7 +41,7 @@ pub fn direct_refused(default: Option<u8>) -> Option<&'static str> {
 }
 
 const NYM: &str = "the chosen network is the Nym mixnet, which is anonymous";
-const ANYONE: &str = "the chosen network is the Anyone onion network, which is anonymous";
+const TOR: &str = "the chosen network is Tor, which is anonymous";
 const UNKNOWN: &str =
     "the chosen network is unknown here, so it is taken as the Nym mixnet, which is anonymous";
 const UNREAD: &str =

@@ -17,7 +17,7 @@
 
 //! HashX and Equi-X, the proof of work an onion service can ask a client for
 //! before it answers an introduction (Tor proposal 327, carried unchanged by
-//! the Anyone fork in `src/ext/equix`).
+//! Tor in `src/ext/equix`).
 //!
 //! A port of the reference C, interpreter only. The capsule never maps
 //! memory executable, so the reference's x86 and arm64 compilers have no

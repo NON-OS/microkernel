@@ -10,9 +10,21 @@ description = "Proof capsule: std::process on NONOS through MkProcSpawn"
 name = "spawn_proof"
 path = "src/main.rs"
 
+[features]
+# The TLS check and the throwaway root it trusts (tools/std-tls). No build
+# turns it on: the root is not in the tree, and tools/std-tls/generate.py
+# writes it to src/tls_root.der on the machine that runs the check.
+std-tls-chain = ["dep:rustls", "dep:ring", "dep:getrandom"]
+
 [dependencies]
 # NONOS's socket2, for its datagram check.
 socket2 = { path = "../vendor/socket2-shim" }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"], optional = true }
+# ring draws its randomness through getrandom 0.2 (its SystemRandom on a
+# target_os = "none" target needs this feature to); getrandom's NONOS arm
+# asks the kernel's CRND, below.
+ring = { version = "0.17", features = ["less-safe-getrandom-custom-or-rdrand"], optional = true }
+getrandom = { version = "0.2", optional = true }
 
 [profile.release]
 panic = "abort"
@@ -21,3 +33,10 @@ lto = true
 codegen-units = 1
 debug = false
 strip = true
+
+# ring with a NONOS arm: its assembly for x86_64-nonos-user, an ELF System V
+# target its build would otherwise leave without it (userland/upstream-src).
+[patch.crates-io]
+ring = { path = "../upstream-src/ring-0.17.14" }
+# getrandom with its NONOS arm, the kernel's CRND.
+getrandom = { path = "../upstream-src/getrandom-0.2.17" }

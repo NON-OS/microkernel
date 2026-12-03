@@ -497,6 +497,37 @@ $(UPSTREAM_TOKIO_SMOKE_BIN): $(NONOS_RT_OBJ) $(NONOS_STD_PAL_STAMP) \
 .PHONY: nonos-mk-upstream-tokio-smoke
 nonos-mk-upstream-tokio-smoke: $(UPSTREAM_TOKIO_SMOKE_BIN)
 
+# The Go toolchain with the NONOS port (GOOS=nonos, GOARCH=amd64): the
+# go1.27.4 release source with userland/nonos_go/patches applied, built by
+# the Go on PATH or GOROOT_BOOTSTRAP. Programs for NONOS build with
+# GOOS=nonos GOARCH=amd64 $(GO_NONOS) build.
+GO_NONOS_DIR := $(TARGET_DIR)/nonos_go
+GO_NONOS     := $(GO_NONOS_DIR)/go/bin/go
+$(GO_NONOS): userland/nonos_go/build.sh $(wildcard userland/nonos_go/patches/*.patch)
+	@echo "Building Go 1.27.4 with the NONOS port..."
+	@bash userland/nonos_go/build.sh $(abspath $(GO_NONOS_DIR))
+
+.PHONY: nonos-mk-go
+nonos-mk-go: $(GO_NONOS)
+
+# The Go standard library's test runner (userland/capsule_go_tests), built
+# by the port's toolchain from its source in the tree.
+GO_TESTS_BIN := $(TARGET_DIR)/upstream-go-tests/bin/go_tests
+$(GO_TESTS_BIN): $(GO_NONOS) $(wildcard userland/capsule_go_tests/src/*.go) userland/capsule_go_tests/src/go.mod
+	@echo "Building the Go test runner capsule for NONOS..."
+	@mkdir -p $(dir $@)
+	@cd userland/capsule_go_tests/src && GOOS=nonos GOARCH=amd64 CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS= \
+		GOCACHE=$(abspath $(GO_NONOS_DIR))/cache $(abspath $(GO_NONOS)) build -trimpath -buildvcs=false -o $(abspath $@) .
+
+# The Go port's bring-up proof (userland/capsule_go_proof), built by that
+# toolchain from its source in the tree.
+GO_PROOF_BIN := $(TARGET_DIR)/upstream-go-proof/bin/go_proof
+$(GO_PROOF_BIN): $(GO_NONOS) $(wildcard userland/capsule_go_proof/src/*.go) userland/capsule_go_proof/src/go.mod
+	@echo "Building the Go proof capsule for NONOS..."
+	@mkdir -p $(dir $@)
+	@cd userland/capsule_go_proof/src && GOOS=nonos GOARCH=amd64 CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS= \
+		GOCACHE=$(abspath $(GO_NONOS_DIR))/cache $(abspath $(GO_NONOS)) build -trimpath -buildvcs=false -o $(abspath $@) .
+
 # Installed crates.io command-line tools, cross-compiled unmodified for
 # x86_64-nonos from the byte-identical source vendored under upstream-src (cargo
 # only honors [patch] for path builds, so shimmed crates must build with --path).
@@ -629,6 +660,8 @@ include userland/capsule_proof_io/Capsule.mk
 include userland/capsule_spawn_proof/Capsule.mk
 include userland/capsule_std_proof/Capsule.mk
 include userland/capsule_std_tests/Capsule.mk
+include userland/capsule_go_proof/Capsule.mk
+include userland/capsule_go_tests/Capsule.mk
 include userland/capsule_ripgrep/Capsule.mk
 include userland/capsule_recon_probe/Capsule.mk
 include userland/capsule_sd/Capsule.mk

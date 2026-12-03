@@ -33,8 +33,8 @@ pub mod offer;
 pub mod eta;
 #[path = "../../capsule_model_fetch/src/get/retry.rs"]
 pub mod retry;
-#[path = "../../capsule_model_fetch/src/get/anyone_wait.rs"]
-pub mod anyone_wait;
+#[path = "../../capsule_model_fetch/src/get/tor_wait.rs"]
+pub mod tor_wait;
 #[path = "../../capsule_model_fetch/src/status_wire.rs"]
 pub mod status_wire;
 #[path = "../../capsule_model_fetch/src/status_write.rs"]
@@ -76,4 +76,4 @@ mod path_tests;
 #[cfg(test)]
 mod retry_tests;
 #[cfg(test)]
-mod anyone_tests;
+mod tor_tests;

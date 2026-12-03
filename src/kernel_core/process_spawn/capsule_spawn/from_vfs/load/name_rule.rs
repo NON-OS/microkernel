@@ -16,7 +16,8 @@
 
 //! Which names a capsule loaded at run time may declare, pure.
 //! A reply inbox `endpoint.<x>.reply` stands for `<x>`. The kernel's own
-//! inboxes and `proc.` are nobody's to load. A name the image reserves, or
+//! inboxes, `proc.` and `local.` (a local build's label) are nobody's to
+//! load. A name the image reserves, or
 //! one under it, is its spawn site's namespace's alone, and a family
 //! member's is `systems.nonos.<member>`'s. A publisher's capsule declares
 //! only names under its own namespace. kernel_proofs::name_rule.
@@ -36,7 +37,7 @@ fn stem(name: &str, reply: bool) -> Result<&str, NameRefusal> {
         }
     };
     let kernel_inbox = stem.is_empty() || stem.bytes().all(|b| b.is_ascii_digit());
-    if kernel_inbox {
+    if kernel_inbox || under(stem, "local") {
         Err(NameRefusal::Reserved)
     } else {
         Ok(stem)

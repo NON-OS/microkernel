@@ -55,6 +55,9 @@ REVIEWED = {
     "userland/toolkit/src/component_dispatch/render/attached_surface.rs": (
         "*", "attaches only after MkCapCheck says GraphicsSurfaceMap is held "
              "(holds_surface_map); in apps the toolkit's server code is linked, not run"),
+    "toolchain/nonos-std/sys/pal/nonos/local_spawn.rs": (
+        "*", "std's Command calls MkLocalSign only after MkCapCheck says LocalSign "
+             "is held (local_spawn::holds), for a program with no certificate"),
     "userland/app_skeleton/src/runner/": (
         HEADLESS | set(THEME_ONLY),
         "these capsules use app_skeleton's vfs client and log_line only, or (the "

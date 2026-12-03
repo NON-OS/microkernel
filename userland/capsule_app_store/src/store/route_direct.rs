@@ -22,17 +22,17 @@ use crate::path::offers_direct;
 use super::ROUTE_REASONS;
 
 /// Whether `d` asks for a direct download for this tier: before Install,
-/// when there is an offer to make; or after an install over Anyone
+/// when there is an offer to make; or after an install over Tor
 /// stopped because the network or its exits did not answer (`why`,
 /// the reason it stopped with), whatever its size.
 pub fn direct_offered(route: Route, left: u64, uninstalled: bool, why: Option<u8>) -> bool {
-    /* Installs go over Anyone; still starting counts as Anyone. */
+    /* Installs go over Tor; still starting counts as Tor. */
     let anonymous = !matches!(route, Route::Direct);
     let stuck = why.is_some_and(|w| ROUTE_REASONS.contains(&w));
     (uninstalled && offers_direct(installs(route), left)) || (anonymous && stuck)
 }
 
-/// The route an install's download takes: Anyone, also while it is still
+/// The route an install's download takes: Tor, also while it is still
 /// starting (`Route::for_installs` is no route until net.anon registers).
 pub fn installs(route: Route) -> Route {
     match route {

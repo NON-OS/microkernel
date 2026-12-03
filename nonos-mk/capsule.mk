@@ -82,8 +82,14 @@ _NONOS_CAPSULE_SERIAL        := $(or $(CAPSULE_ID_CERT_SERIAL),1)
 # comma variable so the default reaches `-Zbuild-std=` as one
 # scalar.
 _NONOS_CAPSULE_COMMA         := ,
+# What a capsule that unwinds (panic_unwind in its build-std) adds to rustc.
+NONOS_UNWIND_RUSTFLAGS       := -Cpanic=unwind -Clink-arg=--eh-frame-hdr
 _NONOS_CAPSULE_BUILD_STD     := $(or $(CAPSULE_BUILD_STD),core$(_NONOS_CAPSULE_COMMA)alloc)
-_NONOS_CAPSULE_BUILD_STD_FEAT := $(or $(CAPSULE_BUILD_STD_FEATURES),compiler-builtins-mem)
+_NONOS_CAPSULE_BUILD_STD_FEAT := $(or $(CAPSULE_BUILD_STD_FEATURES),compiler-builtins-mem)$(if $(findstring panic_unwind,$(_NONOS_CAPSULE_BUILD_STD)),$(_NONOS_CAPSULE_COMMA)panic-unwind,)
+# A feature list replaces the sysroot's defaults, panic-unwind among them, so
+# a capsule that unwinds names it again: without it std is built with no
+# unwinder hookup (sys/pal/nonos/unwind.rs) and every panic aborts with
+# "failed to initiate panic, error 5" (_URC_END_OF_STACK).
 _NONOS_CAPSULE_KEY_PUB_PREFIX := $(or $(CAPSULE_KEY_PUB_PREFIX),$(NONOS_BAKED_TRUST_DIR)/keys/$(CAPSULE_BIN_NAME)_publisher)
 _NONOS_CAPSULE_KEY_SEED_PREFIX := $(or $(CAPSULE_KEY_SEED_PREFIX),.keys/$(CAPSULE_BIN_NAME)_publisher)
 _NONOS_CAPSULE_METADATA      := $(or $(CAPSULE_METADATA),NØNOS $(CAPSULE_HANDLE) publisher v1)
@@ -130,7 +136,12 @@ $(CAPSULE_SLUG)_BUILD_STD_FEAT   := $(_NONOS_CAPSULE_BUILD_STD_FEAT)
 $(CAPSULE_SLUG)_NEEDS_RT         := $(findstring std,$(_NONOS_CAPSULE_BUILD_STD))
 # Every capsule ships, so none carries a source path in its panic locations
 # (the kernel takes the same flag from .cargo/config.toml).
-$(CAPSULE_SLUG)_RUSTFLAGS        := -Zlocation-detail=none$(if $(findstring std,$(_NONOS_CAPSULE_BUILD_STD)), -Clink-arg=$(NONOS_RT_OBJ),)
+$(CAPSULE_SLUG)_RUSTFLAGS        := -Zlocation-detail=none$(if $(findstring std,$(_NONOS_CAPSULE_BUILD_STD)), -Clink-arg=$(NONOS_RT_OBJ),)$(if $(findstring panic_unwind,$(_NONOS_CAPSULE_BUILD_STD)), $(NONOS_UNWIND_RUSTFLAGS),)
+# A capsule whose build-std names panic_unwind unwinds: compiled so, and linked
+# with the .eh_frame_hdr table the std PAL hands the unwinder at start
+# (toolchain/nonos-std/sys/pal/nonos/unwind.rs). Its libtest harness, if it is
+# one, catches panics in process instead of re-running itself per test.
+$(CAPSULE_SLUG)_UNWINDS          := $(findstring panic_unwind,$(_NONOS_CAPSULE_BUILD_STD))
 $(CAPSULE_SLUG)_METADATA         := $(_NONOS_CAPSULE_METADATA)
 $(CAPSULE_SLUG)_FEATURE          := $(_NONOS_CAPSULE_FEATURE)
 $(CAPSULE_SLUG)_CARGO_FEATURES   := $(_NONOS_CAPSULE_CARGO_FEATURES)
@@ -220,7 +231,7 @@ $$($(1)_BIN): $$(USERLAND_LIBC) $$($(1)_CAPSULE_MK) \
 		$$(if $$($(1)_CARGO_FEATURES),--features $$($(1)_CARGO_FEATURES),) \
 		-Zbuild-std=$$($(1)_BUILD_STD) \
 		$$(if $$($(1)_BUILD_STD_FEAT),-Zbuild-std-features=$$($(1)_BUILD_STD_FEAT),) \
-		$$(if $$($(1)_TEST_HARNESS),-- --test -Zpanic-abort-tests,)
+		$$(if $$($(1)_TEST_HARNESS),-- --test $$(if $$($(1)_UNWINDS),,-Zpanic-abort-tests),)
 	@touch $$@
 endif
 

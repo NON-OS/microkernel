@@ -17,7 +17,7 @@
 //! Who may speak the link protocol to a Wi-Fi driver. The link carries raw
 //! Ethernet frames onto the air, below the stack and the route the person
 //! chose, so a driver serves it only to the process that owns net.core:
-//! anyone else could send frames around Nym and Anyone. The settings panel
+//! anyone else could send frames around Nym and Tor. The settings panel
 //! and the setup wizard reach the driver too (the kernel's held table), but
 //! for the Wi-Fi control family alone: scan, join, status. The driver finds
 //! net.core's owner in the registry and checks the sender of each request,

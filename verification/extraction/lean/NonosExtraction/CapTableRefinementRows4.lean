@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkThreadSpawn (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkThreadSpawn l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkThreadSpawn)) := by
+  have e : Formal.lookupReq (tag .MkThreadSpawn) = some ((.and (.has 3) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkSetTls (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkSetTls l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSetTls)) := by
@@ -81,13 +88,6 @@ theorem row_MkTimeAdjust (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkTimeAdjust l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkTimeAdjust)) := by
   have e : Formal.lookupReq (tag .MkTimeAdjust) = some ((.has 22) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkBatteryStatus (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkBatteryStatus l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkBatteryStatus)) := by
-  have e : Formal.lookupReq (tag .MkBatteryStatus) = some (.valid : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

@@ -28,7 +28,7 @@ Host-tested on 2026-10-24: the closure has every production capsule below and le
 `microkernel-full-gui` (`Cargo.toml`) is the desktop and every real program and driver:
 
 - the desktop: the compositor, window manager, shell, login, settings, the apps, the terminal, the Linux personality, the browser, the wallet and the market;
-- the network stack and both anonymity networks: `net.core`, `net.sockets`, Nym (`net.nym`, `net.socks5`) and Anyone (`net.anon`);
+- the network stack and both anonymity networks: `net.core`, `net.sockets`, Nym (`net.nym`, `net.socks5`) and Tor (`net.anon`);
 - the NOX settle and proof fetch services: `nonos-capsule-nox-settle`, `nonos-capsule-prove-fetch`;
 - first-boot setup and the installer;
 - every production hardware driver:

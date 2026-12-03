@@ -9,7 +9,7 @@
  * a network this build does not know is refused by name.
  */
 
-use nonos_policy_proto::route::{known, ANYONE, DIRECT, NYM, ROUTE_LABELS};
+use nonos_policy_proto::route::{known, TOR, DIRECT, NYM, ROUTE_LABELS};
 use nonos_policy_proto::setup_record::{check_record, Answers, Host, Name, Record, Refused, Tier};
 use nonos_policy_proto::setup_record::{ANSWERS_LEN, ANSWERS_V4_LEN, ANSWERS_V5_LEN};
 use nonos_policy_proto::wallpapers_kept::ALL;
@@ -34,7 +34,7 @@ fn record(route: u8) -> Record {
 
 #[test]
 fn every_network_round_trips_in_the_current_version() {
-    for route in [NYM, ANYONE, DIRECT] {
+    for route in [NYM, TOR, DIRECT] {
         let r = record(route);
         let raw = r.encode();
         assert_eq!((raw.len(), &raw[..4]), (ANSWERS_LEN, &b"NSA7"[..]));
@@ -63,7 +63,7 @@ fn a_network_this_build_does_not_know_is_refused_by_name() {
 
 #[test]
 fn the_setting_names_each_network_in_route_order() {
-    assert!(known(NYM) && known(ANYONE) && known(DIRECT) && !known(3));
+    assert!(known(NYM) && known(TOR) && known(DIRECT) && !known(3));
     assert_eq!(enum_table(Field::NetworkRoute), Some(ROUTE_LABELS));
     assert_eq!(ROUTE_LABELS[NYM as usize], b"Nym mixnet");
     assert_eq!(ROUTE_LABELS[DIRECT as usize], b"Direct");

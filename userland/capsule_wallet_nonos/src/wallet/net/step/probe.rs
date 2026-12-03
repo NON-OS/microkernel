@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The network check a step at a time: the wallet's route (Nym, or Anyone
+//! The network check a step at a time: the wallet's route (Nym, or Tor
 //! when Nym is down; never Direct), then the RPC host over it as one
 //! `Exchange` that asks for the chain id once the handshake finished. It
 //! opens nothing else: every probe is traffic an observer can see.

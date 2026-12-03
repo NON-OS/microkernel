@@ -50,6 +50,10 @@ ROWS = (
       r"xhci's bulk-IN by its reply port, .* EPERM")),
     ("deputy: the shell's open-with", "deputy-escape",
      (r"app\.install through the shell's OP_OPEN_WITH ENOENT",)),
+    # The clipboard serves only the app holding focus or the desktop shell.
+    ("deputy: the clipboard from the background", "deputy-escape",
+     (r"paste the clipboard from the background, MkIpcCall EACCES",
+      r"copy over the clipboard from the background, MkIpcCall EACCES")),
     # A request answers once: a second answer, one to a request still in the
     # inbox, or one to a call that gave up, reaches no one (MkIpcReplyTo).
     ("reply: one answer per request", "reply-twice",

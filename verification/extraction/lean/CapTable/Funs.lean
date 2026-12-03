@@ -222,7 +222,7 @@ def capabilities.token.types.query.CapabilityToken.not_expired
     self.expires_at_ms true ()
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::has_any_permission]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 32:4-34:5
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 29:4-31:5
     Visibility: public -/
 def capabilities.token.types.query.CapabilityToken.has_any_permission
   (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do
@@ -230,7 +230,7 @@ def capabilities.token.types.query.CapabilityToken.has_any_permission
   ok (¬ b)
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::{impl core::ops::function::FnMut<(&'_ nonos_x_cap_table::capabilities::types::defs::Capability,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::closure<'_0>}::call_mut]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 36:24-36:43 -/
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 33:24-33:43 -/
 def
   capabilities.token.types.query.CapabilityToken.grants_all.closure.Insts.CoreOpsFunctionFnMutTupleSharedCapabilityBool.call_mut
   (c : capabilities.token.types.query.CapabilityToken.grants_all.closure)
@@ -242,7 +242,7 @@ def
   ok (b, c)
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::{impl core::ops::function::FnOnce<(&'_ nonos_x_cap_table::capabilities::types::defs::Capability,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::closure<'_0>}::call_once]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 36:24-36:43 -/
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 33:24-33:43 -/
 def
   capabilities.token.types.query.CapabilityToken.grants_all.closure.Insts.CoreOpsFunctionFnOnceTupleSharedCapabilityBool.call_once
   (c : capabilities.token.types.query.CapabilityToken.grants_all.closure)
@@ -255,7 +255,7 @@ def
   ok b
 
 /-- Trait implementation: [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::{impl core::ops::function::FnOnce<(&'_ nonos_x_cap_table::capabilities::types::defs::Capability,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::closure<'_0>}]
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 36:24-36:43 -/
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 33:24-33:43 -/
 @[reducible]
 def
   capabilities.token.types.query.CapabilityToken.grants_all.closure.Insts.CoreOpsFunctionFnOnceTupleSharedCapabilityBool
@@ -267,7 +267,7 @@ def
 }
 
 /-- Trait implementation: [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::{impl core::ops::function::FnMut<(&'_ nonos_x_cap_table::capabilities::types::defs::Capability,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::closure<'_0>}]
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 36:24-36:43 -/
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 33:24-33:43 -/
 @[reducible]
 def
   capabilities.token.types.query.CapabilityToken.grants_all.closure.Insts.CoreOpsFunctionFnMutTupleSharedCapabilityBool
@@ -281,7 +281,7 @@ def
 }
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 35:4-37:5
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 32:4-34:5
     Visibility: public -/
 def capabilities.token.types.query.CapabilityToken.grants_all
   (self : capabilities.token.types.defs.CapabilityToken)
@@ -296,7 +296,7 @@ def capabilities.token.types.query.CapabilityToken.grants_all
   ok b
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::is_valid]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 42:4-44:5
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 36:4-38:5
     Visibility: public -/
 def capabilities.token.types.query.CapabilityToken.is_valid
   (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do
@@ -361,7 +361,7 @@ def capabilities.types.defs.Capability.bit
   | capabilities.types.defs.Capability.RawNetCapture => 1#u64 <<< 47#i32
 
 /-- [nonos_x_cap_table::syscall::caps::checks::core_exec::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_getpid]:
-    Source: 'src/../../../../../src/syscall/caps/checks/core_exec.rs', lines 25:4-27:5
+    Source: 'src/../../../../../src/syscall/caps/checks/core_exec.rs', lines 21:4-23:5
     Visibility: public -/
 def syscall.caps.checks.core_exec.CapabilityToken.can_getpid
   (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do
@@ -644,8 +644,20 @@ def syscall.caps.checks.system.CapabilityToken.can_store_write
   then capabilities.token.types.query.CapabilityToken.is_valid self
   else ok false
 
+/-- [nonos_x_cap_table::syscall::caps::checks::system::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_network]:
+    Source: 'src/../../../../../src/syscall/caps/checks/system.rs', lines 76:4-78:5
+    Visibility: public -/
+def syscall.caps.checks.system.CapabilityToken.can_network
+  (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do
+  let b ←
+    capabilities.token.types.query.CapabilityToken.grants self
+      capabilities.types.defs.Capability.Network
+  if b
+  then capabilities.token.types.query.CapabilityToken.is_valid self
+  else ok false
+
 /-- [nonos_x_cap_table::syscall::caps::checks::system::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_foreign_exec]:
-    Source: 'src/../../../../../src/syscall/caps/checks/system.rs', lines 75:4-77:5
+    Source: 'src/../../../../../src/syscall/caps/checks/system.rs', lines 80:4-82:5
     Visibility: public -/
 def syscall.caps.checks.system.CapabilityToken.can_foreign_exec
   (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do
@@ -657,7 +669,7 @@ def syscall.caps.checks.system.CapabilityToken.can_foreign_exec
   else ok false
 
 /-- [nonos_x_cap_table::syscall::caps::checks::system::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_stream_import]:
-    Source: 'src/../../../../../src/syscall/caps/checks/system.rs', lines 80:4-82:5
+    Source: 'src/../../../../../src/syscall/caps/checks/system.rs', lines 85:4-87:5
     Visibility: public -/
 def syscall.caps.checks.system.CapabilityToken.can_stream_import
   (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do
@@ -669,7 +681,7 @@ def syscall.caps.checks.system.CapabilityToken.can_stream_import
   else ok false
 
 /-- [nonos_x_cap_table::syscall::caps::checks::system::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_user_files]:
-    Source: 'src/../../../../../src/syscall/caps/checks/system.rs', lines 86:4-88:5
+    Source: 'src/../../../../../src/syscall/caps/checks/system.rs', lines 91:4-93:5
     Visibility: public -/
 def syscall.caps.checks.system.CapabilityToken.can_user_files
   (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do
@@ -681,7 +693,7 @@ def syscall.caps.checks.system.CapabilityToken.can_user_files
   else ok false
 
 /-- [nonos_x_cap_table::syscall::caps::checks::system::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_device_secret]:
-    Source: 'src/../../../../../src/syscall/caps/checks/system.rs', lines 91:4-93:5
+    Source: 'src/../../../../../src/syscall/caps/checks/system.rs', lines 96:4-98:5
     Visibility: public -/
 def syscall.caps.checks.system.CapabilityToken.can_device_secret
   (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do
@@ -738,6 +750,7 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
+  | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
@@ -758,9 +771,11 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkBatteryStatus => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcOutput => ok none
+  | syscall.numbers.defs.SyscallNumber.MkProcError => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcInput => ok none
   | syscall.numbers.defs.SyscallNumber.MkStdinRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkStdoutWrite => ok none
+  | syscall.numbers.defs.SyscallNumber.MkStderrWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkPrivateWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkStoreWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkStoreRead => ok none
@@ -856,6 +871,7 @@ def syscall.contract.cap_table.admin.check
   | syscall.numbers.defs.SyscallNumber.MkPeerUnmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignExec => ok none
   | syscall.numbers.defs.SyscallNumber.MkLinuxRunNet => ok none
+  | syscall.numbers.defs.SyscallNumber.MkFamilyFact => ok none
   | syscall.numbers.defs.SyscallNumber.MkServeOne => ok none
   | syscall.numbers.defs.SyscallNumber.MkSealRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkSealNote => ok none
@@ -970,6 +986,7 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
+  | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
@@ -990,9 +1007,11 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkBatteryStatus => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcOutput => ok none
+  | syscall.numbers.defs.SyscallNumber.MkProcError => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcInput => ok none
   | syscall.numbers.defs.SyscallNumber.MkStdinRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkStdoutWrite => ok none
+  | syscall.numbers.defs.SyscallNumber.MkStderrWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkPrivateWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkStoreWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkStoreRead => ok none
@@ -1088,6 +1107,7 @@ def syscall.contract.cap_table.crypto.check
   | syscall.numbers.defs.SyscallNumber.MkPeerUnmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignExec => ok none
   | syscall.numbers.defs.SyscallNumber.MkLinuxRunNet => ok none
+  | syscall.numbers.defs.SyscallNumber.MkFamilyFact => ok none
   | syscall.numbers.defs.SyscallNumber.MkServeOne => ok none
   | syscall.numbers.defs.SyscallNumber.MkSealRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkSealNote => ok none
@@ -1187,6 +1207,7 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
     | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
     | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
+    | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
     | syscall.numbers.defs.SyscallNumber.MkExit => ok none
     | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
     | syscall.numbers.defs.SyscallNumber.MkWait => ok none
@@ -1207,9 +1228,11 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkBatteryStatus => ok none
     | syscall.numbers.defs.SyscallNumber.MkProcStat => ok none
     | syscall.numbers.defs.SyscallNumber.MkProcOutput => ok none
+    | syscall.numbers.defs.SyscallNumber.MkProcError => ok none
     | syscall.numbers.defs.SyscallNumber.MkProcInput => ok none
     | syscall.numbers.defs.SyscallNumber.MkStdinRead => ok none
     | syscall.numbers.defs.SyscallNumber.MkStdoutWrite => ok none
+    | syscall.numbers.defs.SyscallNumber.MkStderrWrite => ok none
     | syscall.numbers.defs.SyscallNumber.MkPrivateWrite => ok none
     | syscall.numbers.defs.SyscallNumber.MkStoreWrite => ok none
     | syscall.numbers.defs.SyscallNumber.MkStoreRead => ok none
@@ -1305,6 +1328,7 @@ def syscall.contract.cap_table.graphics.check
     | syscall.numbers.defs.SyscallNumber.MkPeerUnmap => ok none
     | syscall.numbers.defs.SyscallNumber.MkForeignExec => ok none
     | syscall.numbers.defs.SyscallNumber.MkLinuxRunNet => ok none
+    | syscall.numbers.defs.SyscallNumber.MkFamilyFact => ok none
     | syscall.numbers.defs.SyscallNumber.MkServeOne => ok none
     | syscall.numbers.defs.SyscallNumber.MkSealRead => ok none
     | syscall.numbers.defs.SyscallNumber.MkSealNote => ok none
@@ -1398,6 +1422,7 @@ def syscall.contract.cap_table.mk.check
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
+  | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit =>
     let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some b)
@@ -1440,9 +1465,11 @@ def syscall.contract.cap_table.mk.check
     let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkProcOutput => ok none
+  | syscall.numbers.defs.SyscallNumber.MkProcError => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcInput => ok none
   | syscall.numbers.defs.SyscallNumber.MkStdinRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkStdoutWrite => ok none
+  | syscall.numbers.defs.SyscallNumber.MkStderrWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkPrivateWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkStoreWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkStoreRead => ok none
@@ -1565,6 +1592,7 @@ def syscall.contract.cap_table.mk.check
   | syscall.numbers.defs.SyscallNumber.MkPeerUnmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignExec => ok none
   | syscall.numbers.defs.SyscallNumber.MkLinuxRunNet => ok none
+  | syscall.numbers.defs.SyscallNumber.MkFamilyFact => ok none
   | syscall.numbers.defs.SyscallNumber.MkServeOne => ok none
   | syscall.numbers.defs.SyscallNumber.MkSealRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkSealNote => ok none
@@ -1620,7 +1648,7 @@ def syscall.contract.cap_table.mk.check
   | syscall.numbers.defs.SyscallNumber.MkAcpiThermalLimit => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_device::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_device.rs', lines 22:0-93:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_device.rs', lines 22:0-97:1 -/
 def syscall.contract.cap_table.mk_device.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -1659,6 +1687,7 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
+  | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
@@ -1679,9 +1708,13 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkBatteryStatus => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcOutput => ok none
+  | syscall.numbers.defs.SyscallNumber.MkProcError => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcInput => ok none
   | syscall.numbers.defs.SyscallNumber.MkStdinRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkStdoutWrite =>
+    let b ← syscall.caps.checks.ipc.CapabilityToken.can_ipc caps
+    ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkStderrWrite =>
     let b ← syscall.caps.checks.ipc.CapabilityToken.can_ipc caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkPrivateWrite =>
@@ -1943,8 +1976,9 @@ def syscall.contract.cap_table.mk_device.check
     let b ← syscall.caps.checks.system.CapabilityToken.can_foreign_exec caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkLinuxRunNet =>
-    let b ← syscall.caps.checks.system.CapabilityToken.can_foreign_exec caps
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
     ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkFamilyFact => ok none
   | syscall.numbers.defs.SyscallNumber.MkServeOne =>
     let b ← syscall.caps.checks.system.CapabilityToken.can_foreign_exec caps
     ok (some b)
@@ -2000,7 +2034,7 @@ def syscall.contract.cap_table.mk_device.check
   | syscall.numbers.defs.SyscallNumber.MkAcpiThermalLimit => ok none
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_ipc::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_ipc.rs', lines 22:0-71:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_ipc.rs', lines 22:0-78:1 -/
 def syscall.contract.cap_table.mk_ipc.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -2061,6 +2095,7 @@ def syscall.contract.cap_table.mk_ipc.check
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
+  | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait =>
@@ -2097,6 +2132,9 @@ def syscall.contract.cap_table.mk_ipc.check
   | syscall.numbers.defs.SyscallNumber.MkProcOutput =>
     let b ← syscall.caps.checks.ipc.CapabilityToken.can_ipc caps
     ok (some b)
+  | syscall.numbers.defs.SyscallNumber.MkProcError =>
+    let b ← syscall.caps.checks.ipc.CapabilityToken.can_ipc caps
+    ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkProcInput =>
     let b ← syscall.caps.checks.ipc.CapabilityToken.can_ipc caps
     ok (some b)
@@ -2104,6 +2142,7 @@ def syscall.contract.cap_table.mk_ipc.check
     let b ← syscall.caps.checks.ipc.CapabilityToken.can_ipc caps
     ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkStdoutWrite => ok none
+  | syscall.numbers.defs.SyscallNumber.MkStderrWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkPrivateWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkStoreWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkStoreRead => ok none
@@ -2203,6 +2242,9 @@ def syscall.contract.cap_table.mk_ipc.check
   | syscall.numbers.defs.SyscallNumber.MkPeerUnmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignExec => ok none
   | syscall.numbers.defs.SyscallNumber.MkLinuxRunNet => ok none
+  | syscall.numbers.defs.SyscallNumber.MkFamilyFact =>
+    let b ← syscall.caps.checks.system.CapabilityToken.can_network caps
+    ok (some b)
   | syscall.numbers.defs.SyscallNumber.MkServeOne => ok none
   | syscall.numbers.defs.SyscallNumber.MkSealRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkSealNote => ok none
@@ -2295,6 +2337,7 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
+  | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
@@ -2315,9 +2358,11 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkBatteryStatus => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcOutput => ok none
+  | syscall.numbers.defs.SyscallNumber.MkProcError => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcInput => ok none
   | syscall.numbers.defs.SyscallNumber.MkStdinRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkStdoutWrite => ok none
+  | syscall.numbers.defs.SyscallNumber.MkStderrWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkPrivateWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkStoreWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkStoreRead => ok none
@@ -2431,6 +2476,7 @@ def syscall.contract.cap_table.mk_platform.check
   | syscall.numbers.defs.SyscallNumber.MkPeerUnmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignExec => ok none
   | syscall.numbers.defs.SyscallNumber.MkLinuxRunNet => ok none
+  | syscall.numbers.defs.SyscallNumber.MkFamilyFact => ok none
   | syscall.numbers.defs.SyscallNumber.MkServeOne => ok none
   | syscall.numbers.defs.SyscallNumber.MkSealRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkSealNote => ok none
@@ -2558,7 +2604,7 @@ def syscall.contract.cap_table.mk_platform.check
     ok (some b)
 
 /-- [nonos_x_cap_table::syscall::contract::cap_table::mk_proc::check]:
-    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_proc.rs', lines 22:0-73:1 -/
+    Source: 'src/../../../../../src/syscall/contract/cap_table/mk_proc.rs', lines 22:0-75:1 -/
 def syscall.contract.cap_table.mk_proc.check
   (caps : capabilities.token.types.defs.CapabilityToken)
   (number : syscall.numbers.defs.SyscallNumber) :
@@ -2646,6 +2692,15 @@ def syscall.contract.cap_table.mk_proc.check
         capabilities.token.types.query.CapabilityToken.grants_all caps s
       ok (some b1)
     else ok (some false)
+  | syscall.numbers.defs.SyscallNumber.MkFileRoot =>
+    let b ← capabilities.token.types.query.CapabilityToken.is_valid caps
+    if b
+    then
+      let b1 ←
+        capabilities.token.types.query.CapabilityToken.grants caps
+          capabilities.types.defs.Capability.IPC
+      ok (some b1)
+    else ok (some false)
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
@@ -2670,9 +2725,11 @@ def syscall.contract.cap_table.mk_proc.check
   | syscall.numbers.defs.SyscallNumber.MkBatteryStatus => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcOutput => ok none
+  | syscall.numbers.defs.SyscallNumber.MkProcError => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcInput => ok none
   | syscall.numbers.defs.SyscallNumber.MkStdinRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkStdoutWrite => ok none
+  | syscall.numbers.defs.SyscallNumber.MkStderrWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkPrivateWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkStoreWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkStoreRead => ok none
@@ -2784,6 +2841,7 @@ def syscall.contract.cap_table.mk_proc.check
   | syscall.numbers.defs.SyscallNumber.MkPeerUnmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignExec => ok none
   | syscall.numbers.defs.SyscallNumber.MkLinuxRunNet => ok none
+  | syscall.numbers.defs.SyscallNumber.MkFamilyFact => ok none
   | syscall.numbers.defs.SyscallNumber.MkServeOne => ok none
   | syscall.numbers.defs.SyscallNumber.MkSealRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkSealNote => ok none
@@ -2894,6 +2952,7 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
+  | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
@@ -2914,9 +2973,11 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkBatteryStatus => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcOutput => ok none
+  | syscall.numbers.defs.SyscallNumber.MkProcError => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcInput => ok none
   | syscall.numbers.defs.SyscallNumber.MkStdinRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkStdoutWrite => ok none
+  | syscall.numbers.defs.SyscallNumber.MkStderrWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkPrivateWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkStoreWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkStoreRead => ok none
@@ -3053,6 +3114,7 @@ def syscall.contract.cap_table.mk_surface.check
   | syscall.numbers.defs.SyscallNumber.MkPeerUnmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignExec => ok none
   | syscall.numbers.defs.SyscallNumber.MkLinuxRunNet => ok none
+  | syscall.numbers.defs.SyscallNumber.MkFamilyFact => ok none
   | syscall.numbers.defs.SyscallNumber.MkServeOne => ok none
   | syscall.numbers.defs.SyscallNumber.MkSealRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkSealNote => ok none
@@ -3147,6 +3209,7 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkCapsuleLoad => ok none
   | syscall.numbers.defs.SyscallNumber.MkCapsuleVerify => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcSpawn => ok none
+  | syscall.numbers.defs.SyscallNumber.MkFileRoot => ok none
   | syscall.numbers.defs.SyscallNumber.MkExit => ok none
   | syscall.numbers.defs.SyscallNumber.MkPidAlive => ok none
   | syscall.numbers.defs.SyscallNumber.MkWait => ok none
@@ -3167,9 +3230,11 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkBatteryStatus => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcStat => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcOutput => ok none
+  | syscall.numbers.defs.SyscallNumber.MkProcError => ok none
   | syscall.numbers.defs.SyscallNumber.MkProcInput => ok none
   | syscall.numbers.defs.SyscallNumber.MkStdinRead => ok none
   | syscall.numbers.defs.SyscallNumber.MkStdoutWrite => ok none
+  | syscall.numbers.defs.SyscallNumber.MkStderrWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkPrivateWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkStoreWrite => ok none
   | syscall.numbers.defs.SyscallNumber.MkStoreRead => ok none
@@ -3265,6 +3330,7 @@ def syscall.contract.cap_table.mk_trust.check
   | syscall.numbers.defs.SyscallNumber.MkPeerUnmap => ok none
   | syscall.numbers.defs.SyscallNumber.MkForeignExec => ok none
   | syscall.numbers.defs.SyscallNumber.MkLinuxRunNet => ok none
+  | syscall.numbers.defs.SyscallNumber.MkFamilyFact => ok none
   | syscall.numbers.defs.SyscallNumber.MkServeOne => ok none
   | syscall.numbers.defs.SyscallNumber.MkSealRead =>
     let launcher1 ←

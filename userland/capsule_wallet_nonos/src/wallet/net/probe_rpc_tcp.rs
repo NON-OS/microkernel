@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/// Whether the RPC host was reached. Through Nym or Anyone the exit
+/// Whether the RPC host was reached. Through Nym or Tor the exit
 /// resolves the name and connects, so one flag says it.
 #[derive(Clone, Copy)]
 pub struct TcpProbe {

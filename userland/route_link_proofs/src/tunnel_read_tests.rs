@@ -54,7 +54,7 @@ fn read_all<C: Carrier>(t: &mut Tunnel<C>) -> Vec<u8> {
 
 #[test]
 fn a_reply_after_many_polls_is_read_whole_and_in_order() {
-    for (fake, proxy) in [(FakeProxy::nym(), Proxy::Nym), (FakeProxy::anon(3), Proxy::Anyone)] {
+    for (fake, proxy) in [(FakeProxy::nym(), Proxy::Nym), (FakeProxy::anon(3), Proxy::Tor)] {
         let Ok(mut t) = Tunnel::open(far_end(fake), proxy, "example.com", 443) else {
             panic!("did not open")
         };
@@ -124,7 +124,7 @@ fn a_lost_answer_is_asked_for_again_and_nothing_is_lost_or_doubled() {
 fn a_lost_answer_to_a_write_does_not_send_the_bytes_twice() {
     let mut fake = far_end(FakeProxy::anon(2));
     fake.lose_next_write = true;
-    let Ok(mut t) = Tunnel::open(fake, Proxy::Anyone, "example.com", 443) else {
+    let Ok(mut t) = Tunnel::open(fake, Proxy::Tor, "example.com", 443) else {
         panic!("did not open")
     };
     assert_eq!(t.write_all(REQUEST), Ok(()));

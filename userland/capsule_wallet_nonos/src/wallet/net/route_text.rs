@@ -31,7 +31,7 @@ pub fn route_part(route: Option<WalletRoute>) -> Option<&'static str> {
 pub fn route_value(route: Option<WalletRoute>) -> &'static str {
     match route {
         Some(WalletRoute::Nym(_)) => "public RPC via Nym",
-        Some(WalletRoute::Anon(_)) => "public RPC via Anyone",
+        Some(WalletRoute::Anon(_)) => "public RPC via Tor",
         Some(WalletRoute::Down(_)) => "no route",
         None => "public RPC",
     }

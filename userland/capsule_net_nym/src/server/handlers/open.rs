@@ -23,6 +23,11 @@ use crate::server::respond::respond;
 use crate::state::{TableError, TABLE};
 
 pub fn handle(pid: u32, req: &Request, tx: &mut [u8]) {
+    // Links kept failing before they carried anything back: nothing is
+    // dialled until the cooldown ends, so a session would only wait on one.
+    if crate::server::unavailable() {
+        return respond(pid, OP_OPEN_SESSION, E_NO_GATEWAY, req.request_id, 0, tx);
+    }
     let mut key: Key = [0; 32];
     if fill_random(&mut key).is_err() {
         return respond(pid, OP_OPEN_SESSION, E_CRYPTO, req.request_id, 0, tx);

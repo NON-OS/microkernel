@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The wallet's network: Nym or Anyone through route link, never Direct.
- * A Direct default reaches the chain over Nym, or Anyone when Nym is down;
+ * The wallet's network: Nym or Tor through route link, never Direct.
+ * A Direct default reaches the chain over Nym, or Tor when Nym is down;
  * with both down nothing opens and the wallet says why.
  */
 
@@ -31,9 +31,9 @@ fn for_wallet(nym: u32, anon: u32) -> WalletRoute {
 }
 
 #[test]
-fn a_chosen_direct_route_reaches_the_chain_over_nym_or_anyone() {
+fn a_chosen_direct_route_reaches_the_chain_over_nym_or_tor() {
     assert_eq!(for_wallet(7, 9), WalletRoute::Nym(7));
-    assert_eq!(for_wallet(0, 9), WalletRoute::Anon(9), "Anyone when Nym is down");
+    assert_eq!(for_wallet(0, 9), WalletRoute::Anon(9), "Tor when Nym is down");
     assert_eq!(refused(for_wallet(7, 9)), None);
     assert_eq!(refused(for_wallet(0, 9)), None);
 }
@@ -42,7 +42,7 @@ fn a_chosen_direct_route_reaches_the_chain_over_nym_or_anyone() {
 fn with_both_down_nothing_opens_and_the_wait_is_named() {
     assert!(matches!(for_wallet(0, 0), WalletRoute::Down(_)));
     assert_eq!(refused(for_wallet(0, 0)), Some(WAITING));
-    assert!(WAITING.contains("Nym or Anyone"));
+    assert!(WAITING.contains("Nym or Tor"));
     /* Even a Direct handed in by mistake is no route, and opens nothing. */
     assert_eq!(refused(WalletRoute::from_link(Route::Direct)), Some(WAITING));
 }

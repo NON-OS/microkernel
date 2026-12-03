@@ -60,6 +60,7 @@ pub(super) fn connect(
     let window = raw.is_raw().then(term::size).flatten();
     let start = session::Start {
         window,
+        size: raw.is_raw().then_some(term::size as super::start::SizeOf),
         escalate,
         handshake: Duration::from_secs(a.handshake),
         close_wait: Duration::from_secs(a.close_wait),

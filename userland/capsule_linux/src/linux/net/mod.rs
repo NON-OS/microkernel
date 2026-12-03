@@ -37,6 +37,7 @@ mod dgram_addr;
 pub mod dns;
 mod fd;
 mod flags;
+pub mod grant;
 mod guest_route;
 mod iov;
 mod listen;
@@ -73,7 +74,7 @@ mod try_call;
 mod xfer;
 
 /* The route every capsule holding Network leaves by, and its bounds (routed/). */
-use nonos_route_link::{pick, Proxy, Route, ANYONE_DOWN, NOT_YET_GAP_MS, OPEN_MS};
+use nonos_route_link::{pick, Proxy, Route, NOT_YET_GAP_MS, OPEN_MS, TOR_DOWN};
 
 pub use api::*;
 pub use offline::{any_inet, refuse_socket};

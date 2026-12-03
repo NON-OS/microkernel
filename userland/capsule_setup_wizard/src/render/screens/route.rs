@@ -2,7 +2,7 @@
 //! browser starts on it and Qwen downloads take it. Each row says plainly
 //! what it hides and what it costs; the mixnet is first and the default.
 
-use nonos_policy_proto::route::{ANYONE, DIRECT, NYM};
+use nonos_policy_proto::route::{TOR, DIRECT, NYM};
 
 use crate::render::theme::FG;
 use crate::render::{self, widgets::lines, widgets::rows};
@@ -37,7 +37,7 @@ const AFTER: &[&[u8]] = &[
 /// The route the row stands for, as nonos_policy_proto::route has it.
 pub fn route(sel: u8) -> u8 {
     match sel {
-        1 => ANYONE,
+        1 => TOR,
         2 => DIRECT,
         _ => NYM,
     }

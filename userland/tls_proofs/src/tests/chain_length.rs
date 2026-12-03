@@ -51,7 +51,10 @@ fn a_chain_of_ten_is_still_walked() {
         Ok(false),
         "the leaf did not sign itself"
     );
+    #[cfg(not(feature = "inproc-crypto"))]
     assert!(pool_calls() >= 1, "a chain inside the bound reaches the signature check");
+    #[cfg(feature = "inproc-crypto")]
+    assert_eq!(pool_calls(), 0, "the signature check ran in the caller");
 }
 
 /*

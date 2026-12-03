@@ -22,18 +22,18 @@ pub mod caps_envelope;
 pub mod context;
 pub mod core;
 pub mod exit;
-pub mod job;
 #[cfg(target_arch = "x86_64")]
 pub mod foreign;
 #[cfg(not(target_arch = "x86_64"))]
 #[path = "foreign_absent.rs"]
 pub mod foreign;
+pub mod job;
 pub mod manager;
 pub mod mmap_va;
-pub mod stdio_route;
 pub mod operations_exec;
 pub mod scheduler;
 pub mod signal;
+pub mod stdio_route;
 pub mod types;
 pub mod userspace;
 
@@ -43,10 +43,11 @@ pub use core as nonos_core;
 pub use core::argv_bound::ARGV_BYTES_MAX;
 pub use core::set_argv;
 pub use core::{
-    allocate_tid, clear_fpu_state, clear_interrupt_context, create_process, current_pid,
-    current_process, current_process_id, get_process_stats, get_process_table, has_saved_fpu_state,
-    init_fpu, init_process_management, is_process_active, is_process_active_by_id,
-    restore_fpu_state, save_fpu_state, save_interrupt_context, set_stdio_routes, stdin_route,
+    allocate_tid, clear_fpu_state, clear_interrupt_context, create_process, current_is_local_build,
+    current_pid, current_process, current_process_id, file_root, get_process_stats,
+    get_process_table, has_saved_fpu_state, init_fpu, init_process_management, is_local_build,
+    is_process_active, is_process_active_by_id, mark_local_build, restore_fpu_state,
+    save_fpu_state, save_interrupt_context, set_stdio_routes, stderr_route, stdin_route,
     stdout_route, Pid, Priority, ProcessControlBlock, ProcessCredentials, ProcessManagementStats,
     ProcessMemoryInfo, ProcessState, ProcessTable, ProcessTimeInfo, ThreadGroup, CURRENT_PID,
     INTERRUPT_SAVED_CONTEXTS, INTERRUPT_SAVED_FPU_STATES, PROCESS_TABLE,

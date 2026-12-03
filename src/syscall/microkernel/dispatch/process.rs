@@ -37,11 +37,11 @@ use crate::syscall::microkernel::capsule_verify::sys_capsule_verify;
 use crate::syscall::microkernel::enrol_dev_root::{sys_dev_root_confirm, sys_dev_root_request};
 use crate::syscall::microkernel::enrol_local_root::sys_dev_root_local;
 use crate::syscall::microkernel::errnos::ERRNO_INVAL;
+use crate::syscall::microkernel::family_fact::sys_family_fact;
 use crate::syscall::microkernel::futex::{sys_futex_wait, sys_futex_wake};
 use crate::syscall::microkernel::install_source::sys_install_source;
 use crate::syscall::microkernel::job::sys_job;
 use crate::syscall::microkernel::kill::sys_kill;
-use crate::syscall::microkernel::linux_run_net::sys_linux_run_net;
 use crate::syscall::microkernel::local_consent::{sys_local_consent, sys_local_restore};
 use crate::syscall::microkernel::tpm_owner::sys_tpm_owner;
 use crate::syscall::microkernel::workbench_consent::sys_workbench_consent;
@@ -51,15 +51,16 @@ use crate::syscall::microkernel::log_tail::sys_log_tail;
 use crate::syscall::microkernel::memory::{sys_mmap, sys_munmap};
 use crate::syscall::microkernel::narrow::u32_arg;
 use crate::syscall::microkernel::numbers::*;
-use crate::syscall::microkernel::proc_output::sys_proc_output;
+use crate::syscall::microkernel::proc_output::{sys_proc_error, sys_proc_output};
 use crate::syscall::microkernel::proc_stdin::{sys_proc_input, sys_stdin_read};
 use crate::syscall::microkernel::process::{
-    sys_args, sys_exit, sys_getpid, sys_pid_alive, sys_set_tls, sys_thread_spawn, sys_yield,
+    sys_args, sys_exit, sys_file_root, sys_getpid, sys_pid_alive, sys_set_tls, sys_thread_spawn,
+    sys_yield,
 };
 use crate::syscall::microkernel::procstat::sys_proc_stat;
 use crate::syscall::microkernel::prove_job::sys_prove_job;
 use crate::syscall::microkernel::spawn_instance::sys_spawn_instance;
-use crate::syscall::microkernel::stdout_write::sys_stdout_write;
+use crate::syscall::microkernel::stdout_write::{sys_stderr_write, sys_stdout_write};
 use crate::syscall::microkernel::time::{
     sys_clock_page, sys_time_adjust, sys_time_millis, sys_time_monotonic, sys_time_rtc,
 };
@@ -77,6 +78,7 @@ pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
         SYS_CAPSULE_LOAD => sys_capsule_load(a.a0),
         SYS_CAPSULE_VERIFY => sys_capsule_verify(a.a0, a.a1),
         SYS_PROC_SPAWN => sys_proc_spawn(a.a0),
+        SYS_FILE_ROOT => sys_file_root(a.a0, a.a1, a.a2),
         SYS_EXIT => sys_exit(a.a0 as i32),
         SYS_PID_ALIVE => u32_arg(a.a0).map_or(ERRNO_INVAL, sys_pid_alive),
         SYS_WAIT => sys_wait(a.a0, a.a1),
@@ -97,9 +99,11 @@ pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
         SYS_BATTERY_STATUS => sys_battery_status(a.a0),
         SYS_PROC_STAT => sys_proc_stat(a.a0, a.a1),
         SYS_PROC_OUTPUT => sys_proc_output(a.a0, a.a1, a.a2 as usize),
+        SYS_PROC_ERROR => sys_proc_error(a.a0, a.a1, a.a2 as usize),
         SYS_PROC_INPUT => sys_proc_input(a.a0, a.a1, a.a2 as usize),
         SYS_STDIN_READ => sys_stdin_read(a.a0, a.a1 as usize),
         SYS_STDOUT_WRITE => sys_stdout_write(a.a0, a.a1),
+        SYS_STDERR_WRITE => sys_stderr_write(a.a0, a.a1),
         SYS_STORE_WRITE => sys_store_write(a.a0, a.a1, a.a2),
         SYS_STORE_READ => sys_store_read(a.a0, a.a1, a.a2),
         SYS_ATTEST_STATUS => sys_attest_status(a.a0),
@@ -127,7 +131,7 @@ pub(super) fn handle(nr: u64, a: Args) -> Option<i64> {
         SYS_FOREIGN_FORK => sys_foreign_fork(a.a0, a.a1),
         SYS_PEER_UNMAP => sys_peer_unmap(a.a0, a.a1, a.a2),
         SYS_FOREIGN_EXEC => sys_foreign_exec(a.a0, a.a1, a.a2),
-        SYS_LINUX_RUN_NET => sys_linux_run_net(a.a0),
+        SYS_FAMILY_FACT => sys_family_fact(a.a0, a.a1, a.a2, a.a3),
         SYS_SEAL_READ => sys_seal_read(a.a0, a.a1, a.a2, a.a3),
         SYS_SEAL_PEEK => sys_seal_peek(a.a0, a.a1, a.a2),
         SYS_SEAL_DROP => sys_seal_drop(a.a0, a.a1),

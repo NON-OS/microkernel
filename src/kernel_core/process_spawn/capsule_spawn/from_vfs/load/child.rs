@@ -73,7 +73,7 @@ pub(crate) fn spawn_child(
 
 /// The argument vector exactly as sent: NUL separates, and an empty argument
 /// stays one, so `prog -c ""` reaches the child as three arguments.
-fn exact_argv(args: &[u8]) -> alloc::vec::Vec<alloc::string::String> {
+pub(super) fn exact_argv(args: &[u8]) -> alloc::vec::Vec<alloc::string::String> {
     args.split(|&b| b == 0)
         .map(|s| alloc::string::String::from_utf8_lossy(s).into_owned())
         .collect()

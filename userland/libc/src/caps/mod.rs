@@ -24,9 +24,11 @@
 //! capability by being refused, which is the wrong time to find out.
 
 mod check;
+mod file_root;
 mod grant;
 mod revoke;
 
 pub use check::mk_cap_check;
+pub use file_root::mk_file_root;
 pub use grant::mk_cap_grant;
 pub use revoke::mk_cap_revoke;

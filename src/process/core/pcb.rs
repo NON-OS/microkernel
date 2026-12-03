@@ -116,6 +116,22 @@ pub struct ProcessControlBlock {
     /// process first runs. 0, its own inboxes, for every other start and for
     /// a thread, whose reads and writes go by its process's routes.
     pub stdio_route: core::sync::atomic::AtomicU8,
+    /*
+     * A program this machine built, started on its LocalSign tag rather than
+     * a vendor certificate (security::local_build::rules). Set once, at
+     * admission, before the process's first instruction, and never cleared:
+     * it holds the process to the local-build peer list, the file service
+     * alone (services::registry::peers). A thread copies it from its process
+     * before it is published.
+     */
+    pub local_build: core::sync::atomic::AtomicBool,
+    /*
+     * The one directory tree the file service lets this process reach, or
+     * None for the store as a whole. Set with `local_build`, at admission,
+     * only ever narrower than the parent's (rules::narrow_root), and copied
+     * to each thread. The file service asks it per request.
+     */
+    pub file_root: Mutex<Option<String>>,
     pub exit_code: AtomicI32,
     pub zk_proofs_generated: AtomicU64,
     pub zk_proving_time_ms: AtomicU64,

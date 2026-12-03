@@ -34,6 +34,9 @@ cp "$HERE/sys/pal/nonos/futex.rs"        "$SYS/pal/nonos/futex.rs"
 cp "$HERE/sys/pal/nonos/trap.rs"         "$SYS/pal/nonos/trap.rs"
 cp "$HERE/sys/pal/nonos/thread_regs.rs"  "$SYS/pal/nonos/thread_regs.rs"
 cp "$HERE/sys/pal/nonos/cwd.rs"          "$SYS/pal/nonos/cwd.rs"
+cp "$HERE/sys/pal/nonos/fatal_line.rs"   "$SYS/pal/nonos/fatal_line.rs"
+cp "$HERE/sys/pal/nonos/local_spawn.rs"  "$SYS/pal/nonos/local_spawn.rs"
+cp "$HERE/sys/pal/nonos/unwind.rs"       "$SYS/pal/nonos/unwind.rs"
 cp "$HERE/sys/process/nonos.rs"          "$SYS/process/nonos.rs"
 rm -rf "$SYS/net/connection/nonos" "$SYS/net/connection/nonos.rs"
 cp -R "$HERE/sys/net/connection/nonos"   "$SYS/net/connection/nonos"
@@ -292,6 +295,37 @@ sub_once(f"{stddir}/src/os/fd/mod.rs",
     '#[stable(feature = "os_fd", since = "1.66.0")]\npub use raw::*;',
     '#[stable(feature = "os_fd", since = "1.66.0")]\npub use raw::*;\n' + NONOS_FD_SEAM,
     'nonos_socket_handle')
+
+# Unwinding, as Xous has it: the pure-Rust `unwinding` crate (already in
+# library/Cargo.lock for Xous, so vendored for build-std) with a custom
+# eh_frame finder the PAL registers at start (sys/pal/nonos/unwind.rs).
+# cfg_select takes the first arm that matches, and unwind's "no unwinder"
+# arm names target_os = "none", which this target is; so nonos leaves that
+# arm and joins Xous's. A capsule built with panic=abort never links any of
+# it.
+libdir = stddir.rsplit("/", 1)[0]
+sub_once(f"{libdir}/unwind/src/lib.rs",
+    '        target_os = "l4re",\n        target_os = "none",\n',
+    '        target_os = "l4re",\n        all(target_os = "none", not(target_vendor = "nonos")),\n',
+    'all(target_os = "none", not(target_vendor = "nonos"))')
+sub_once(f"{libdir}/unwind/src/lib.rs",
+    '    target_os = "xous" => {\n        mod unwinding;',
+    '    any(target_os = "xous", target_vendor = "nonos") => {\n        mod unwinding;',
+    'any(target_os = "xous", target_vendor = "nonos") => {')
+sub_once(f"{libdir}/unwind/Cargo.toml",
+    "[target.'cfg(target_os = \"xous\")'.dependencies]\nunwinding",
+    "[target.'cfg(any(target_os = \"xous\", target_vendor = \"nonos\"))'.dependencies]\nunwinding",
+    'target_vendor = \"nonos\"))\'.dependencies]\nunwinding')
+# panic_unwind's runtime and std's personality routine: the Itanium (gcc)
+# ones, as every unwinding Unix and Xous use.
+sub_once(f"{libdir}/panic_unwind/src/lib.rs",
+    '        target_os = "xous",\n        target_os = "solid_asp3",\n',
+    '        target_os = "xous",\n        target_vendor = "nonos",\n        target_os = "solid_asp3",\n',
+    'target_os = "xous",\n        target_vendor = "nonos",')
+sub_once(f"{sysdir}/personality/mod.rs",
+    '        target_os = "xous",\n        target_os = "solid_asp3",\n',
+    '        target_os = "xous",\n        target_vendor = "nonos",\n        target_os = "solid_asp3",\n',
+    'target_os = "xous",\n        target_vendor = "nonos",')
 PY
 
 echo "NONOS std PAL applied to $STD"

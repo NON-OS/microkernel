@@ -29,6 +29,9 @@ pub fn x25519_shared(req: Request<'_>) -> Vec<u8> {
     private.copy_from_slice(&req.payload[..X25519_KEY_BYTES]);
     public.copy_from_slice(&req.payload[X25519_KEY_BYTES..]);
     let secret = StaticSecret::from(private);
+    // StaticSecret wipes its own copy on drop; this one is the caller's. A
+    // copy passed by value through `from`'s frame is out of safe reach.
+    wipe(&mut private);
     let peer = PublicKey::from(public);
     let shared = secret.diffie_hellman(&peer);
     // A low-order peer point drives the shared secret to all-zero, which RFC
@@ -36,10 +39,7 @@ pub fn x25519_shared(req: Request<'_>) -> Vec<u8> {
     // exchange agreed on. Refuse it rather than feed a predictable secret into
     // a key schedule.
     if !shared.was_contributory() {
-        wipe(&mut private);
         return encode_response(OP_X25519_SHARED, req.flags, req.request_id, EINVAL, &[]);
     }
-    let resp = encode_response(OP_X25519_SHARED, req.flags, req.request_id, 0, shared.as_bytes());
-    wipe(&mut private);
-    resp
+    encode_response(OP_X25519_SHARED, req.flags, req.request_id, 0, shared.as_bytes())
 }

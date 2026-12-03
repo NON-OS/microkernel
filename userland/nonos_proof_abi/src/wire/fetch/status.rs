@@ -20,7 +20,7 @@
 pub const NO_RELAY: i32 = -1201;
 /// Not held yet: the download has started; ask STATUS.
 pub const PENDING: i32 = -1202;
-/// Route::chosen() is Direct or Down: fetch goes by Nym or Anyone or not at all.
+/// Route::chosen() is Direct or Down: fetch goes by Nym or Tor or not at all.
 pub const ROUTE: i32 = -1203;
 /// The relay's bytes are not a container under this listing and anchor.
 pub const ANCHOR: i32 = -1204;

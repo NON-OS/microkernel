@@ -28,6 +28,8 @@ pub(super) mod guard;
 mod owned;
 mod paths;
 mod reach;
+mod root_ask;
+mod rooted;
 mod rule;
 mod scope;
 
@@ -47,6 +49,7 @@ pub const CAP_FOREIGN_EXEC: u64 = 1 << 32;
 pub fn refusal(req: &Request<'_>, sender_pid: u32) -> Option<Vec<u8>> {
     if rule::allows(sender_pid, |pid| mk_cap_check(pid, CAP_FILE_SYSTEM))
         && reaches(req, sender_pid)
+        && root_ask::held(req, sender_pid)
     {
         return None;
     }

@@ -2,8 +2,8 @@
 # Copyright (C) 2026 NONOS Contributors
 #
 # Host proofs for the HashX and Equi-X port. The expected values are not
-# produced by this code: they come from the fork's own src/ext/equix, built
-# from vectors/equix_gen.c, from the upstream HashX test suite, and from
+# produced by this code: they come from Tor's own src/ext/equix
+# (tor-0.4.9.17), built from vectors/equix_gen.c, from the upstream HashX test suite, and from
 # RFC 7693 for BLAKE2b.
 [package]
 name = "equix_proofs"

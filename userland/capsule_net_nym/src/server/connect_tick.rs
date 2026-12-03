@@ -16,19 +16,12 @@
 
 use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
+use super::link_state;
 use crate::gateway_client;
 use crate::setup;
 
 static CONNECTED: AtomicBool = AtomicBool::new(false);
 static NEXT: AtomicUsize = AtomicUsize::new(0);
-/// Idle ticks left to sit out before the next attempt.
-static SKIP: AtomicUsize = AtomicUsize::new(0);
-/// How many ticks the next failure will wait, doubling each time.
-static BACKOFF: AtomicUsize = AtomicUsize::new(1);
-
-/// Ceiling on the wait. Retrying at tick rate forever leans on gateways other
-/// people pay for; giving up strands the machine after one bad minute.
-const MAX_BACKOFF: usize = 64;
 
 /// Whether a gateway is bound.
 pub fn connected() -> bool {
@@ -37,17 +30,20 @@ pub fn connected() -> bool {
 
 /// Report that the bound gateway stopped accepting bytes.
 ///
-/// The next idle moment dials again. Backoff is reset because this is a
-/// connection that worked and then went away, not a candidate that has been
-/// refusing us.
+/// A link that had proven itself is dialled again at once. One that never
+/// did (a gateway that registers us and then refuses what we seal under the
+/// key it derived) counts as a failure, and enough of them in a row make the
+/// mixnet unavailable for a cooldown (link_health).
 pub fn gateway_lost() {
-    CONNECTED.store(false, Ordering::Relaxed);
+    let was_bound = CONNECTED.swap(false, Ordering::Relaxed);
     // The key belonged to the link that went away; the next one registers anew.
     crate::state::clear_gateway_shared_key();
     // What was queued for it was sealed for that link; its clients are told.
     super::outbound::lost();
-    SKIP.store(0, Ordering::Relaxed);
-    BACKOFF.store(1, Ordering::Relaxed);
+    // Several callers can notice one loss; it is counted once.
+    if was_bound {
+        link_state::lost();
+    }
 }
 
 /// Try one bootstrap candidate while nothing is asking to be served.
@@ -55,20 +51,14 @@ pub fn gateway_lost() {
 /// One per idle tick, not the whole list at boot: each stage waits a real
 /// round trip, and everything downstream waits on this capsule.
 pub fn connect_tick() {
-    if CONNECTED.load(Ordering::Relaxed) {
-        return;
-    }
-    let skip = SKIP.load(Ordering::Relaxed);
-    if skip > 0 {
-        SKIP.store(skip - 1, Ordering::Relaxed);
+    if CONNECTED.load(Ordering::Relaxed) || !link_state::may_dial() {
         return;
     }
     let index = NEXT.fetch_add(1, Ordering::Relaxed);
     if gateway_client::connect_candidate(setup::tcp_port(), index) {
+        link_state::linked();
         CONNECTED.store(true, Ordering::Relaxed);
         return;
     }
-    let wait = BACKOFF.load(Ordering::Relaxed);
-    SKIP.store(wait, Ordering::Relaxed);
-    BACKOFF.store((wait * 2).min(MAX_BACKOFF), Ordering::Relaxed);
+    link_state::refused();
 }

@@ -58,7 +58,8 @@ pub fn retained_parent(pid: Pid) -> Option<Pid> {
     RETAINED.lock().get(&pid).copied()
 }
 
-/// Drop a dead capsule's retained stdout inbox once its parent has drained it.
+/// Drop a dead capsule's retained output inboxes once its parent has drained
+/// them (proc_output.rs).
 pub fn release(pid: Pid) {
     let retained = RETAINED.lock().remove(&pid).is_some();
     if retained {

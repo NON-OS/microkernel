@@ -5,6 +5,9 @@
 // readiness path, and async read/write end to end. The connect retries because
 // the network stack and DHCP take a few seconds to come up after boot.
 
+mod bench;
+mod bench_run;
+
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::time::{sleep, Duration};
@@ -40,11 +43,8 @@ async fn once(host: &str, report: bool) -> bool {
     let mut buf = [0u8; 256];
     match stream.read(&mut buf).await {
         Ok(n) => {
-            let line = core::str::from_utf8(&buf[..n])
-                .unwrap_or("<binary>")
-                .lines()
-                .next()
-                .unwrap_or("");
+            let line =
+                core::str::from_utf8(&buf[..n]).unwrap_or("<binary>").lines().next().unwrap_or("");
             println!("[TOKIO-SMOKE] read {} bytes, first line: {}", n, line);
             true
         }
@@ -59,10 +59,7 @@ fn main() {
     let host = target();
     println!("[TOKIO-SMOKE] start {}", host);
 
-    let rt = match tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-    {
+    let rt = match tokio::runtime::Builder::new_current_thread().enable_all().build() {
         Ok(rt) => rt,
         Err(_) => {
             println!("[TOKIO-SMOKE] runtime build failed");
@@ -83,4 +80,5 @@ fn main() {
         }
         println!("[TOKIO-SMOKE] gave up (no net)");
     });
+    rt.block_on(bench::all());
 }

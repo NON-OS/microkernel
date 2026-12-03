@@ -101,6 +101,9 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
     # The development tests' files go only where their capsules were enrolled.
     if capsules.DEVELOPMENT:
         wanted.append("dev")
+    # CPython's test suite is asked for, never assumed (a zip the desktop never uses).
+    if store.get("cpython_tests", False):
+        wanted.append("cpython_tests")
     if "nonos-capsule-wallpaper-catalog" in enabled:
         wanted.append("wallpapers")
     for group in wanted:

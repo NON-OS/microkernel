@@ -88,8 +88,8 @@ A Linux package's proof is made on this machine after its bytes check out. Such 
 ## What needs a network
 
 - Browsing the catalogue does not. It is on the machine.
-- Installing a Qwen tier does, unless it is `qwen3-0.6b` on a release stick that carries it. The download goes over the Anyone network, through its client `net.anon`, whatever the default network is, and waits up to three minutes for Anyone to build its first circuit. The card says the path before you install.
-- Installing a Linux package does too, also over Anyone, and the exit resolves the mirror's name. A mirror named by a private address on your own network is dialled directly.
+- Installing a Qwen tier does, unless it is `qwen3-0.6b` on a release stick that carries it. The download goes over Tor, through its client `net.anon`, whatever the default network is, and waits up to three minutes for Tor to build its first circuit. The card says the path before you install.
+- Installing a Linux package does too, also over Tor, and the exit resolves the mirror's name. A mirror named by a private address on your own network is dialled directly.
 - `d` downloads a tier directly instead, for that install only. The card offers it when a download through an anonymity network would be large, and after one stopped because the network or its exits did not answer. A direct download is faster, and the mirror sees this machine's address.
 
 See [Privacy networks](privacy-network.md).
@@ -113,7 +113,7 @@ The window and `market info` give the reason in words, and offer Retry only when
 | `The model did not finish downloading; retry to go on from there` | Yes |
 | `This machine has too little memory to run it; choose a smaller tier` | No |
 | `This boot runs no network (Air-Gapped, Safe Mode or Recovery), and a model is downloaded or taken off the data volume only on a boot that does` | No |
-| `Anyone did not build a circuit within 3 minutes; retry, or press d to download direct (the mirror sees this machine's address)` | Yes |
+| `Tor did not build a circuit within 3 minutes; retry, or press d to download direct (the mirror sees this machine's address)` | Yes |
 | `This system has no mirror for it` | No |
 | `This system holds no key to check it with` | No |
 
@@ -125,7 +125,7 @@ A NONOS program from outside the catalogue comes as one signed file whose name e
 
 ### Put the file in /pkgs
 
-The Launchpad offers each `.nonos` file in the folder `/pkgs` as a tile, named after the file without `.nonos`. The desktop looks in `/pkgs` again each time the file store changes. A fresh boot has no `/pkgs`, and Files cannot read a USB stick, so make the folder in the Terminal and fetch the file into it. `pull` fetches a file over plain HTTP, and runs only when Direct is the default network ([The network a command uses](terminal.md#the-network-a-command-uses)). A file already in the file store can be copied there with `cp`.
+The Launchpad offers each `.nonos` file in the folder `/pkgs` as a tile, named after the file without `.nonos`. The desktop looks in `/pkgs` again each time the file store changes. A fresh boot has no `/pkgs`, and Files cannot read a USB stick, so make the folder in the Terminal and fetch the file into it. `pull` fetches a file over plain HTTP, directly when Direct is the default network and over Tor otherwise ([The network a command uses](terminal.md#the-network-a-command-uses)). A file already in the file store can be copied there with `cp`.
 
 ```sh
 mkdir /pkgs
@@ -229,7 +229,7 @@ The code behind each section, at the commit in the footer.
   - A Linux package and what it depends on: `fetch` in `userland/capsule_linux/src/linux/install/fetch.rs`.
   - The two `Installed software` answers: `MODES` in `userland/capsule_setup_wizard/src/render/screens/local_software.rs:24`.
 - What needs a network
-  - Linux packages over Anyone: `for_installs` in `userland/capsule_linux/src/linux/install/http_route.rs:112`.
+  - Linux packages over Tor: `for_installs` in `userland/capsule_linux/src/linux/install/http_route.rs:112`.
 - Where installs are kept
   - The held-in-memory line: `installed_line` in `userland/market_proto/src/reason.rs:106-113`.
 - When an install stops

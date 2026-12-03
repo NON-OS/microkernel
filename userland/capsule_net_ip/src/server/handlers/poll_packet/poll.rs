@@ -16,7 +16,8 @@
 
 use core::sync::atomic::Ordering;
 
-use crate::protocol::{E_NO_CONFIG, E_RX_EMPTY, OP_POLL_PACKET};
+use crate::protocol::{E_NO_CONFIG, E_PERM, E_RX_EMPTY, OP_POLL_PACKET};
+use crate::server::authz::carries;
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;
 use crate::state::IFACE;
@@ -30,6 +31,11 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         Ok(v) => v,
         Err(errno) => return status(sender_pid, req, errno, tx),
     };
+    // Before anything is taken off the queue: a refused poll leaves every
+    // packet for the service it belongs to.
+    if !carries(sender_pid, wanted) {
+        return status(sender_pid, req, E_PERM, tx);
+    }
     if let Some(p) = select::queued(wanted) {
         return deliver::send(sender_pid, req, p, tx);
     }

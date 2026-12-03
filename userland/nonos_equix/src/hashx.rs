@@ -18,7 +18,7 @@
 //! HashX: a seed picks a random program, and the hash of a 64-bit input is
 //! that program run over registers SipHash fills from the input.
 //!
-//! This is the variant Tor and the Anyone fork build: counter input, not
+//! This is the variant Tor builds: counter input, not
 //! block input, and an output of eight bytes.
 
 use crate::blake2b::Blake2b;

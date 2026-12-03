@@ -28,7 +28,7 @@ It installs into the Debian family's tree, with its nine pinned libraries (below
 
 **Its network.** It starts with `--socks-proxy=127.0.0.1:9050 --host-mode=public`, the listing's options, so it reaches its relays as the SimpleX window does. An option you give of the same name replaces the listed one. See [How it reaches SimpleX servers](#how-it-reaches-simplex-servers).
 
-**On a development boot.** The content is served by the host relay, `tools/nonos-mirror-relay --content <dir>`, where `<dir>` holds `de9dbf3a….tar`, the content tar `tools/nonos-source-asset … --package-out <dir>` writes ([the development mirror](../build/dev-mirror.md)). **On a release image.** The 0.9.3 release lists it from the NØNOS package mirror, `http://mirror.nonos.software/linux/<blake3>.tar`, plain HTTP fetched over Anyone. The listing's signature pins the content's BLAKE3, so the transport adds no trust. *host-tested* (the mirror serves the pinned bytes)
+**On a development boot.** The content is served by the host relay, `tools/nonos-mirror-relay --content <dir>`, where `<dir>` holds `de9dbf3a….tar`, the content tar `tools/nonos-source-asset … --package-out <dir>` writes ([the development mirror](../build/dev-mirror.md)). **On a release image.** The 0.9.3 release lists it from the NØNOS package mirror, `http://mirror.nonos.software/linux/<blake3>.tar`, plain HTTP fetched over the Anyone network that release joined, and over Tor in images built since. The listing's signature pins the content's BLAKE3, so the transport adds no trust. *host-tested* (the mirror serves the pinned bytes)
 
 ## What you install
 
@@ -71,12 +71,12 @@ The app should show which one you have, live or kept, before you create a profil
 
 Messages travel through SMP relays. The core never connects to one directly.
 
-- **Anyone only.** NET_ANON is the only network the box has. Its streams leave over Anyone, or over Nym when that is the network chosen, never directly, and a failure on one never falls back to another. A name it looks up travels to the exit, and only the exit resolves it ([Privacy apps](privacy-apps.md#what-every-networked-app-here-shares)). *design*
+- **Tor or Nym only.** NET_ANON is the only network the box has. Its streams leave over Tor, or over Nym when that is the network chosen, never directly, and a failure on one never falls back to another. A name it looks up travels to the exit, and only the exit resolves it ([Privacy apps](privacy-apps.md#what-every-networked-app-here-shares)). *design*
 - **SimpleX's own protections still apply.** Private message routing (`--smp-proxy`) means your relay does not learn whose relay you send to. Each queue is end-to-end encrypted.
 
-**Through the SOCKS endpoint.** The SimpleX window's first command to the core is `/network socks=on host-mode=public timeout=15`. The core then reaches each relay through the SOCKS endpoint every NET_ANON box has at `127.0.0.1:9050`, which carries the stream over Anyone by name.
+**Through the SOCKS endpoint.** The SimpleX window's first command to the core is `/network socks=on host-mode=public timeout=15`. The core then reaches each relay through the SOCKS endpoint every NET_ANON box has at `127.0.0.1:9050`, which carries the stream over Tor by name.
 
-- **Public names, not `.onion`.** `socks=on` alone makes the core pick each preset relay's `.onion` host. Those are Tor onion services, and no Anyone exit can reach one, so `host-mode=public` keeps the relay's public name.
+- **Public names, not `.onion`.** `socks=on` alone makes the core pick each preset relay's `.onion` host. Those are Tor onion services, which no exit reaches and which the Nym mixnet cannot reach at all, so `host-mode=public` keeps the relay's public name, which either network reaches.
 - **Port 443 for preset relays.** simplex-chat v7.0.3 dials a relay under `simplex.im` or `simplexonflux.com` that names no port on 443 (`smp-web-port-servers=preset`, its default). Every exit drawn for the web takes 443, so messaging through preset relays does not need an exit that lets 5223 out. A relay named with its own port, or one outside those domains, is still dialled on that port, 5223 for most.
 - **A port no exit takes fails at once.** If no exit in the consensus lets a relay's port out, the connect is refused at once with network unreachable, and the window shows the core's error. It does not wait 45 s.
 - **Credentials.** The core sends a SOCKS username and password (RFC 1929) to ask for a separate circuit per profile and per connection. The endpoint takes them and lets them go: they choose no circuit and are not kept or logged. net.anon still spreads streams over its circuits.

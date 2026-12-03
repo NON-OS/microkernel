@@ -50,3 +50,6 @@ pub const E_NO_EXIT: u16 = 26;
 /// Not worth asking again at once, unlike E_NO_DIRECTORY: the caller should
 /// say Tor is unavailable and why, and never carry on by another route.
 pub const E_UNAVAILABLE: u16 = 27;
+/// A caller without Network whose guest family holds no grant here, or a
+/// grant asked for and refused (server/grant.rs). Not worth asking again.
+pub const E_NOT_GRANTED: u16 = 28;

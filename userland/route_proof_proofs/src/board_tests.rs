@@ -17,7 +17,7 @@
 use crate::authorize::CAP_NETWORK;
 use crate::board::{read_answer, Board, PostError, ANSWER_LEN, SLOT_LEN};
 use crate::report::{encode, Network, Stage};
-use crate::report_tests::{ready_anyone, ready_nym};
+use crate::report_tests::{ready_tor, ready_nym};
 
 #[test]
 fn an_empty_board_answers_two_empty_slots() {
@@ -30,19 +30,19 @@ fn an_empty_board_answers_two_empty_slots() {
 #[test]
 fn a_transports_post_is_kept_and_aged_on_the_boards_clock() {
     let mut b = Board::new();
-    assert_eq!(b.post(b"net.anon", CAP_NETWORK, &encode(&ready_anyone()), 1_000), Ok(Network::Anyone));
+    assert_eq!(b.post(b"net.anon", CAP_NETWORK, &encode(&ready_tor()), 1_000), Ok(Network::Tor));
     assert_eq!(b.post(b"net.nym", CAP_NETWORK, &encode(&ready_nym()), 4_000), Ok(Network::Nym));
-    let (nym, anyone) = read_answer(&b.answer(10_000)).unwrap();
+    let (nym, tor) = read_answer(&b.answer(10_000)).unwrap();
     assert_eq!(nym, Some((ready_nym(), 6_000)));
-    assert_eq!(anyone, Some((ready_anyone(), 9_000)));
+    assert_eq!(tor, Some((ready_tor(), 9_000)));
 }
 
 #[test]
 fn a_post_from_anyone_else_changes_nothing() {
     let mut b = Board::new();
-    b.post(b"net.anon", CAP_NETWORK, &encode(&ready_anyone()), 1_000).unwrap();
+    b.post(b"net.anon", CAP_NETWORK, &encode(&ready_tor()), 1_000).unwrap();
     let before = b.answer(2_000);
-    let mut forged = ready_anyone();
+    let mut forged = ready_tor();
     forged.stage = Stage::Failed;
     for (name, caps) in [
         (&b"app.browser"[..], u64::MAX),
@@ -72,9 +72,9 @@ fn a_malformed_post_changes_nothing() {
 #[test]
 fn a_cleared_slot_reads_empty_and_a_clock_step_back_reads_age_zero() {
     let mut b = Board::new();
-    b.post(b"net.anon", CAP_NETWORK, &encode(&ready_anyone()), 9_000).unwrap();
-    assert_eq!(b.latest(Network::Anyone, 1_000), Some((ready_anyone(), 0)));
-    b.clear(Network::Anyone);
+    b.post(b"net.anon", CAP_NETWORK, &encode(&ready_tor()), 9_000).unwrap();
+    assert_eq!(b.latest(Network::Tor, 1_000), Some((ready_tor(), 0)));
+    b.clear(Network::Tor);
     assert_eq!(read_answer(&b.answer(10_000)), Some((None, None)));
 }
 
@@ -92,7 +92,7 @@ fn a_reader_refuses_answers_that_are_not_exactly_one() {
     let mut x = a;
     x[SLOT_LEN + 3] = 1;
     assert!(read_answer(&x).is_none());
-    // The Nym report placed in the Anyone slot.
+    // The Nym report placed in the Tor slot.
     let mut x = [0u8; ANSWER_LEN];
     x[SLOT_LEN..].copy_from_slice(&a[..SLOT_LEN]);
     assert!(read_answer(&x).is_none());

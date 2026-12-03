@@ -27,8 +27,10 @@ pub mod respond;
 // What a connect answered after its turn leaves on the caller's socket.
 #[path = "../../capsule_net_sockets/src/server/handlers/connect/install_transport.rs"]
 pub mod install_transport;
-#[path = "../../capsule_net_sockets/src/server/handlers/connect/pending/verdict.rs"]
-pub mod verdict;
+// The connects in flight: what one look decides, how each is answered,
+// and a close's answer to one still waiting.
+#[path = "pending/mod.rs"]
+pub mod pending;
 // The mixnet frame and the remainders a short read leaves.
 #[path = "server_handlers.rs"]
 pub mod handlers;

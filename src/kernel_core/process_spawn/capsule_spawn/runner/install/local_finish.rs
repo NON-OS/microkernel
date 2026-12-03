@@ -1,0 +1,53 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The steps of a local build's install that can fail, then the ones that
+//! cannot, all before its pid is queued (local.rs).
+
+use super::super::super::spec::SpawnError;
+use super::local::LocalParams;
+use crate::kernel_core::process_spawn::{
+    allocate_kernel_stack, allocate_user_stack, setup_initial_user_context,
+};
+
+pub(super) fn finish(params: &LocalParams<'_>, pid: u32) -> Result<(), SpawnError> {
+    super::own_inboxes::register(pid, params.stdio)?;
+    let tag = b"[LOCAL-BUILD] elf error:";
+    let entry = super::load_elf_into_pid::load_elf_into_pid(params.elf, pid, tag)?;
+    // The grant is the bound: nothing may be granted to it later, and a call
+    // outside what it holds ends it, as a signed capsule's does.
+    super::install_caps::install_caps(pid, params.caps, params.caps)?;
+    let _kernel_stack = allocate_kernel_stack(pid).map_err(|_| SpawnError::AddressSpace)?;
+    let user_rsp = allocate_user_stack(pid).map_err(|_| SpawnError::AddressSpace)?;
+    if let Some(asid) = crate::memory::paging::manager::lookup_asid_for_process(pid) {
+        let _ = crate::sys::clock::page::map_into(asid);
+    }
+    setup_initial_user_context(pid, entry, user_rsp).map_err(|_| SpawnError::AddressSpace)?;
+    /*
+     * Nothing below can fail. Attested under this machine's local-build
+     * root's slot, never the vendor's, so no receipt says the project signed
+     * it; no namespace is recorded, so it derives no bound machine key. Then
+     * the mark and the root, then its arguments and routes, all before the
+     * pid is queued.
+     */
+    let (measurement, caps, authority) = (params.measurement, params.caps, params.authority);
+    crate::security::attest_registry::record_attested(pid, measurement, caps, authority);
+    crate::process::mark_local_build(pid, params.root.clone());
+    let _ = crate::process::set_argv(pid, params.argv.clone());
+    crate::process::set_stdio_routes(pid, params.stdio);
+    crate::sched::add_to_run_queue(pid);
+    Ok(())
+}

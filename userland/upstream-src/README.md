@@ -29,6 +29,17 @@ backend for getrandom. grex and tokei are built with `--features cli`, the rest 
 
 `atty-0.2.14`, `errno-0.3.14`, `getrandom-0.2.17`, `home-0.5.12` and `os_str_bytes-6.6.1` are
 crates.io releases with a NONOS arm added, the copies the patch blocks above point at.
+`ring-0.17.14` is the crates.io release with one NONOS arm in its `build.rs`: x86_64-nonos-user
+says `target_os = "none"`, so ring would build without its assembly while its C still calls
+it; the arm gives it the Linux ELF assembly, which is the same System V ABI. Its doc example's
+key pair (`src/rsa/signature_rsa_example_*_key.der`) and its whole `tests/` directory, which holds
+its integration tests and the test private keys they read (`*.p8`, `*_private_key*`), are left
+out: nothing that builds the library reads them, and the tree tracks no key material but the
+throwaway test keys `scripts/release_audit/key_material_checks.sh` allows by name. Its
+`[[test]]` entries in `Cargo.toml` name files that are not here; cargo needs them only to build
+those tests.
+`getrandom-0.2.17`'s NONOS arm fills a buffer from the kernel's CRND 4096 bytes at a time and
+fails, rather than returning, when CRND answers short.
 `ctrlc-3.5.2`, `dirs-6.0.0`, `fd-lock-4.0.4` and `is-terminal-0.4.17` carry a NONOS arm as well;
 no patch block in this directory names them at this commit.
 

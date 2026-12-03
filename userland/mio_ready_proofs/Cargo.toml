@@ -1,0 +1,16 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host proofs for the readiness wire of mio's NONOS selector
+# (userland/vendor/mio/src/sys/nonos/ready.rs), included by #[path] and read
+# against net.sockets' own doorbell encoder, mounted from its source: every
+# doorbell the service can write is read back exactly, and nothing else is
+# read as one.
+[package]
+name = "mio_ready_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"

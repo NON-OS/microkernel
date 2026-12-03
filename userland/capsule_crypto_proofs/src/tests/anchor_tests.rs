@@ -24,7 +24,7 @@ use sha1::{Digest, Sha1};
 
 use crate::cert::{parse, CERT};
 
-const V3IDENT: &str = "88f29cb5fe86a688e31990a3b20bd562d0c089e1";
+const V3IDENT: &str = "ed03bb616eb2f60bec80151114bb25cef515b226";
 
 fn hex(bytes: &[u8]) -> String {
     let mut out = String::new();

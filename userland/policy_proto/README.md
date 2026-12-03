@@ -28,7 +28,7 @@ the terminal, `nonos_route_link` and others name fields with it.
 and shown.
 
 `Field::NetworkRoute` (`0x0124`) is the network the system's own traffic
-leaves through by default (`src/route.rs`): `NYM` 0, `ANYONE` 1, `DIRECT` 2.
+leaves through by default (`src/route.rs`): `NYM` 0, `TOR` 1, `DIRECT` 2.
 `known` says whether a value is one this build knows; `nonos_route_link`
 reads an unknown value as the mixnet. `Field::Persistent` and `Field::WifiRadio` are the
 two `net.core` reads before it joins a saved Wi-Fi network.

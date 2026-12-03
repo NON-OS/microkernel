@@ -26,7 +26,7 @@ use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup, mk_time_millis};
 use nonos_settle_proto::{reply_body, request, ReplyError, Settled, EAGAIN, EINVAL, EIO};
 use nonos_settle_proto::{HDR_LEN, OP_SETTLE, SERVICE, SETTLED_MAX, STATUS_LEN};
 
-/// A round reads the chain and broadcasts over Nym or Anyone.
+/// A round reads the chain and broadcasts over Nym or Tor.
 const TIMEOUT_MS: u64 = 300_000;
 
 /// The settle() a round broadcast on `chain_id`, and what it carries.

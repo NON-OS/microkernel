@@ -26,8 +26,10 @@ CAPSULE_REQUIRED_CAPS      := 0x59
 # Debug (0x100) for the serial lines, ProcessSpawn (1 << 44) for the parent,
 # Network (0x4) for the socket checks, and Crypto (0x20), which the boot spawn
 # never grants: the parent asks it for a child to show a request past its own
-# caps is refused.
-CAPSULE_OPTIONAL_CAPS      := 0x100000000124
+# caps is refused. EnrolDevRoot (1 << 27) and LocalSign (1 << 33): the parent
+# gives this boot's consent to run what the machine built, then starts a copy
+# of itself with no certificate, as cargo starts a build script. Dev only.
+CAPSULE_OPTIONAL_CAPS      := 0x100208000124
 CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_spawn_proof
 # A development test: only a development seal enrolls it, and its files reach
 # only a development image's store (NONOS_STORE_DEV_ENTRIES).

@@ -40,8 +40,17 @@ pub(crate) fn hmac_sha256(key: &[u8], msg: &[u8]) -> [u8; 32] {
     let mut outer = Sha256::new();
     outer.update(opad);
     outer.update(inner_digest);
-    let digest = outer.finalize();
+    let mut digest = outer.finalize();
     let mut out = [0u8; 32];
     out.copy_from_slice(&digest);
+    // The key block and pads are the key; the inner digest keys the outer.
+    // The SHA-256 states themselves are dropped unwiped: sha2 0.10 offers no
+    // zeroize, so they hold one compression's worth of keyed state.
+    let mut inner_digest = inner_digest;
+    for buf in
+        [&mut block[..], &mut ipad[..], &mut opad[..], &mut inner_digest[..], &mut digest[..]]
+    {
+        crate::server::wipe::wipe(buf);
+    }
     out
 }

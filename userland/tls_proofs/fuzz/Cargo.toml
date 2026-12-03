@@ -16,7 +16,8 @@
 #
 # Fuzz targets for the TLS stack's parsers of server bytes: the DER walker,
 # the certificate field readers, the chain check, record framing and the
-# server hello. Run one with: cargo +nightly-2026-01-16 fuzz run <target>
+# server hello, and the in-process signature and agreement backend. Run one
+# with: cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
 name = "tls_proofs-fuzz"
@@ -30,6 +31,14 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 tls_proofs = { path = ".." }
+# The in-process backend's crates, as nonos_tls takes them under
+# `inproc-crypto`; tls_inproc_verify includes its source by path.
+p256 = { version = "0.13", default-features = false, features = ["arithmetic", "ecdsa"] }
+p384 = { version = "0.13", default-features = false, features = ["ecdsa"] }
+rsa = { version = "0.9", default-features = false, features = ["sha2"] }
+sha1 = { version = "0.10", default-features = false, features = ["oid"] }
+sha2 = { version = "0.10", default-features = false, features = ["force-soft", "oid"] }
+x25519-dalek = { version = "=2.0.1", default-features = false, features = ["static_secrets", "zeroize"] }
 
 [[bin]]
 name = "tls_cert"
@@ -41,6 +50,13 @@ bench = false
 [[bin]]
 name = "tls_record"
 path = "fuzz_targets/tls_record.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "tls_inproc_verify"
+path = "fuzz_targets/tls_inproc_verify.rs"
 test = false
 doc = false
 bench = false

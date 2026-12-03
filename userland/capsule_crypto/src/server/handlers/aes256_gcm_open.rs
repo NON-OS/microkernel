@@ -29,22 +29,18 @@ pub fn aes256_gcm_open(req: Request<'_>) -> Vec<u8> {
             return encode_response(OP_AES256_GCM_OPEN, req.flags, req.request_id, EINVAL, &[]);
         }
         Err(FrameError::OversizePayload) => {
-            return encode_response(
-                OP_AES256_GCM_OPEN,
-                req.flags,
-                req.request_id,
-                EMSGSIZE,
-                &[],
-            );
+            return encode_response(OP_AES256_GCM_OPEN, req.flags, req.request_id, EMSGSIZE, &[]);
         }
     };
     let key = Key::<Aes256Gcm>::from_slice(frame.key);
     let nonce = Nonce::<aes_gcm::aes::cipher::consts::U12>::from_slice(frame.nonce);
     let cipher = Aes256Gcm::new(key);
     match cipher.decrypt(nonce, Payload { msg: frame.ciphertext, aad: frame.aad }) {
-        Ok(pt) => encode_response(OP_AES256_GCM_OPEN, req.flags, req.request_id, 0, &pt),
-        Err(_) => {
-            encode_response(OP_AES256_GCM_OPEN, req.flags, req.request_id, EBADMSG, &[])
+        Ok(mut pt) => {
+            let resp = encode_response(OP_AES256_GCM_OPEN, req.flags, req.request_id, 0, &pt);
+            crate::server::wipe::wipe(&mut pt);
+            resp
         }
+        Err(_) => encode_response(OP_AES256_GCM_OPEN, req.flags, req.request_id, EBADMSG, &[]),
     }
 }

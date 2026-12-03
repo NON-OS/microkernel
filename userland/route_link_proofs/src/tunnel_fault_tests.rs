@@ -60,9 +60,9 @@ fn a_lost_conversation_is_said_to_be_lost() {
     assert_eq!(garbled_by((1, vec![2])), (Err(Proxy::Nym.lost()), 0));
     let mut fake = FakeProxy::nym();
     fake.raw.push_back((1, vec![2]));
-    let mut t = opened(fake, Proxy::Anyone);
+    let mut t = opened(fake, Proxy::Tor);
     let mut buf = [0u8; 8];
-    assert_eq!(t.read(&mut buf), Err(Proxy::Anyone.lost()));
+    assert_eq!(t.read(&mut buf), Err(Proxy::Tor.lost()));
     assert!(t.ended(), "nothing more is asked of a stream the proxy lost");
 }
 
@@ -105,7 +105,7 @@ fn a_short_answer_is_just_fewer_bytes() {
 fn a_far_end_that_sends_without_being_read_is_cut_off() {
     let mut fake = FakeProxy::nym();
     fake.flood = 32 * 1024;
-    let mut t = opened(fake, Proxy::Anyone);
+    let mut t = opened(fake, Proxy::Tor);
     let big = vec![1u8; 128 * 16 * 1024];
     assert_eq!(t.write_all(&big), Err(OVERRUN));
     assert!(t.pending.len() <= PENDING_MAX);

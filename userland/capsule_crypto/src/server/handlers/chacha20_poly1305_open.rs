@@ -20,7 +20,9 @@ use chacha20poly1305::aead::{Aead, KeyInit, Payload};
 use chacha20poly1305::{ChaCha20Poly1305, Key, Nonce};
 
 use super::aead_frame::{parse_open, FrameError};
-use crate::protocol::{encode_response, Request, EBADMSG, EINVAL, EMSGSIZE, OP_CHACHA20_POLY1305_OPEN};
+use crate::protocol::{
+    encode_response, Request, EBADMSG, EINVAL, EMSGSIZE, OP_CHACHA20_POLY1305_OPEN,
+};
 
 pub fn chacha20_poly1305_open(req: Request<'_>) -> Vec<u8> {
     let frame = match parse_open(req.payload) {
@@ -48,13 +50,14 @@ pub fn chacha20_poly1305_open(req: Request<'_>) -> Vec<u8> {
     let nonce = Nonce::from_slice(frame.nonce);
     let cipher = ChaCha20Poly1305::new(key);
     match cipher.decrypt(nonce, Payload { msg: frame.ciphertext, aad: frame.aad }) {
-        Ok(pt) => encode_response(OP_CHACHA20_POLY1305_OPEN, req.flags, req.request_id, 0, &pt),
-        Err(_) => encode_response(
-            OP_CHACHA20_POLY1305_OPEN,
-            req.flags,
-            req.request_id,
-            EBADMSG,
-            &[],
-        ),
+        Ok(mut pt) => {
+            let resp =
+                encode_response(OP_CHACHA20_POLY1305_OPEN, req.flags, req.request_id, 0, &pt);
+            crate::server::wipe::wipe(&mut pt);
+            resp
+        }
+        Err(_) => {
+            encode_response(OP_CHACHA20_POLY1305_OPEN, req.flags, req.request_id, EBADMSG, &[])
+        }
     }
 }

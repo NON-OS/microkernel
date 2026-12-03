@@ -54,10 +54,10 @@ and what 0.9.2 does flow by flow is in
   `src/wallet/screen/shield`. On mainnet the screens say the pool is not
   deployed there and offer Sepolia.
 - **Network route.** Every request opens a `Link` on
-  `nonos_route_link::Route::for_wallet`, over Nym (`net.socks5`) or Anyone
+  `nonos_route_link::Route::for_wallet`, over Nym (`net.socks5`) or Tor
   (`net.anon`) with the host name unresolved, never Direct: a Direct choice
-  goes over Nym, else Anyone. When neither is up the wallet says it is waiting
-  for Nym or Anyone, and opens no socket of its own. The TLS 1.3 client pins the Google Trust
+  goes over Nym, else Tor. When neither is up the wallet says it is waiting
+  for Nym or Tor, and opens no socket of its own. The TLS 1.3 client pins the Google Trust
   Services R4 root and matches the host through `nonos_tls::cert_names_host`.
 
 ## Pool seam
@@ -73,7 +73,7 @@ The wallet writes the sealed vault, the sealed recovery words, which accounts
 are in use, and whether the wallet came from a key, all under `/data/wallet.*`.
 Shielded notes are the shield service's; the account view and the shield
 history live in capsule memory. Under Direct the RPC provider sees
-the machine's address and the accounts queried; under Nym or Anyone it sees
+the machine's address and the accounts queried; under Nym or Tor it sees
 the accounts.
 
 Secrets in memory are wiped through zeroize: a key or words typed, a key

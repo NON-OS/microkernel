@@ -21,7 +21,7 @@
 use super::TcpStream;
 use crate::io::{self, BorrowedCursor, IoSlice, IoSliceMut};
 use crate::sys::net::connection::nonos::transport::{
-    BODY, E_RX_EMPTY, MAX_PAYLOAD, OP_RECV, OP_SEND, err, sk_answer, sk_timed,
+    BODY, E_RX_EMPTY, MAX_PAYLOAD, OP_RECV, OP_SEND, sk_answer, sk_timed, status_error,
 };
 use crate::time::Instant;
 use crate::sys::unsupported;
@@ -63,7 +63,7 @@ impl TcpStream {
                     return Ok(n);
                 }
                 Ok((E_RX_EMPTY, _)) => {}
-                Ok(_) => return Err(err("net op rejected")),
+                Ok((status, _)) => return Err(status_error(OP_RECV, status)),
                 // The answer may have been lost on its way: the next call
                 // keeps this number, so net.sockets sends the same bytes.
                 Err(e) if e.kind() == io::ErrorKind::TimedOut => {}

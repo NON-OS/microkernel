@@ -39,6 +39,7 @@ pub mod probe_show;
 mod releases;
 mod report;
 mod report_record;
+mod resize;
 mod session;
 mod session_keys;
 mod start;

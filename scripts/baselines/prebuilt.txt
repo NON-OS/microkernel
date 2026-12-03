@@ -16,6 +16,7 @@ upstream nonos-bootloader/firmware/*
 upstream userland/capsule_driver_bt_usb/firmware/*
 upstream userland/capsule_linux/keys/alpine/*
 upstream nonos-data/cacert.pem
+upstream userland/upstream-src/ring-0.17.14/*
 fixture */tests/*
 fixture */vectors/*
 fixture userland/tls_proofs/src/*

@@ -106,6 +106,9 @@ let
 
   compiled =
     e:
+    let
+      unwinds = lib.hasInfix "panic_unwind" e.build_std;
+    in
     build {
       name = "nonos-capsule-${e.slug}${e.suffix or ""}";
       src = source e.dir;
@@ -153,7 +156,11 @@ let
         # on any host. Inert for capsules that do not pull curve25519.
         # -Zlocation-detail=none keeps source paths out of panic locations
         #, as the make build does (nonos-mk/capsule.mk).
-        export RUSTFLAGS='--cfg curve25519_dalek_backend="serial" -Zlocation-detail=none${lib.optionalString e.needs_rt " -Clink-arg=${rt}/nonos_rt.o"}'
+        # A capsule whose build-std names panic_unwind unwinds: compiled so,
+        # and linked with the .eh_frame_hdr table the std PAL hands the
+        # unwinder (toolchain/nonos-std/sys/pal/nonos/unwind.rs), as
+        # nonos-mk/capsule.mk does.
+        export RUSTFLAGS='--cfg curve25519_dalek_backend="serial" -Zlocation-detail=none${lib.optionalString e.needs_rt " -Clink-arg=${rt}/nonos_rt.o"}${lib.optionalString unwinds " -Cpanic=unwind -Clink-arg=--eh-frame-hdr"}'
         # A libtest harness capsule (CAPSULE_TEST_HARNESS) compiles its binary
         # with rustc --test, as nonos-mk/capsule.mk does; the field is absent
         # from every other row, so their entries are unchanged.
@@ -162,7 +169,7 @@ let
           ${lib.optionalString (e.cargo_features != "") "--features ${e.cargo_features}"} \
           -Zbuild-std=${e.build_std} \
           ${lib.optionalString (e.build_std_features != "") "-Zbuild-std-features=${e.build_std_features}"} \
-          ${lib.optionalString (e.test_harness or false) "-- --test -Zpanic-abort-tests"}
+          ${lib.optionalString (e.test_harness or false) "-- --test${lib.optionalString (!unwinds) " -Zpanic-abort-tests"}"}
         mkdir -p $out
         cp target/${e.target}/release/${e.bin} $out/${e.bin}
       '';
@@ -182,6 +189,49 @@ let
     name = "ripgrep-14.1.1.crate";
     url = "https://static.crates.io/crates/ripgrep/ripgrep-14.1.1.crate";
     sha256 = "f77b8032dc584527975f34aa5a897d0ef5a785573fda778771a614ff9da501d9";
+  };
+
+  # The Go toolchain with the NONOS port (userland/nonos_go): the go1.27.4
+  # release source, its sha256 as go.dev/dl publishes it, with the port's
+  # patches, bootstrapped by nixpkgs' Go 1.26. It builds programs for
+  # GOOS=nonos GOARCH=amd64 as static PIE capsules.
+  goSrcTarball = pkgs.fetchurl {
+    url = "https://go.dev/dl/go1.27.4.src.tar.gz";
+    sha256 = "73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099";
+  };
+  goNonos = pkgs.stdenvNoCC.mkDerivation {
+    name = "nonos-go-1.27.4";
+    src = src.paths [ "userland/nonos_go" ];
+    nativeBuildInputs = [ pkgs.go_1_26 pkgs.gnupatch pkgs.gawk ];
+    dontConfigure = true;
+    buildPhase = ''
+      export HOME=$TMPDIR
+      GOROOT_BOOTSTRAP=${pkgs.go_1_26}/share/go GO_SRC_TARBALL=${goSrcTarball} \
+        bash userland/nonos_go/build.sh $TMPDIR/nonos_go
+    '';
+    installPhase = ''
+      cp -r $TMPDIR/nonos_go/go $out
+    '';
+    dontFixup = true;
+  };
+
+  # The Go standard library's test binaries for NONOS, with each package's
+  # directory zipped beside its binary and an index of both
+  # (userland/nonos_go/gotests.py); a development image carries a batch of
+  # them for the go_tests capsule to run.
+  goStdTests = pkgs.stdenvNoCC.mkDerivation {
+    name = "nonos-go-std-tests";
+    src = src.paths [ "userland/nonos_go/gotests.py" ];
+    nativeBuildInputs = [ pins.python ];
+    dontConfigure = true;
+    buildPhase = ''
+      export HOME=$TMPDIR GOCACHE=$TMPDIR/cache
+      python3 -I userland/nonos_go/gotests.py build ${goNonos}/bin/go $TMPDIR/std-tests
+    '';
+    installPhase = ''
+      cp -r $TMPDIR/std-tests $out
+    '';
+    dontFixup = true;
   };
 
   upstreamTool =
@@ -264,6 +314,9 @@ let
       cp $TMPDIR/py/lib/python314.zip $out/lib/python314.zip
       cp $TMPDIR/py/lib/python3.14/os.py $TMPDIR/py/lib/python3.14/build-details.json $out/lib/python3.14/
       cp $TMPDIR/py/lib/python3.14/lib-dynload/README $out/lib/python3.14/lib-dynload/README
+      # The test suite and its runner, for nonos.toml's [store] cpython_tests.
+      cp $TMPDIR/py/lib/python314-tests.zip $TMPDIR/py/lib/nonos_regrtest.py \
+        $TMPDIR/py/lib/nonos-regrtest.pth $out/lib/
     '';
   }
   // cpythonTarball "CPYTHON_TARBALL" "https://www.python.org/ftp/python/3.14.10/Python-3.14.10.tar.xz" "de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032"
@@ -281,6 +334,36 @@ let
     ripgrep = upstreamTool { tool = "rg"; dir = "userland/upstream-src/ripgrep-14.1.1"; lock = ./locks/ripgrep-14.1.1.Cargo.lock; };
     sd = upstreamTool { tool = "sd"; dir = "userland/upstream-src/sd-1.0.0"; lock = src.root + "/userland/upstream-src/sd-1.0.0/Cargo.lock"; };
     tokio-smoke = upstreamTool { tool = "tokio-smoke"; dir = "userland/upstream-src/tokio-smoke"; lock = src.root + "/userland/upstream-src/tokio-smoke/Cargo.lock"; };
+    # The Go standard library's test runner, a development capsule.
+    go-tests = pkgs.stdenvNoCC.mkDerivation {
+      name = "nonos-upstream-go-tests";
+      src = src.paths [ "userland/capsule_go_tests/src" ];
+      dontConfigure = true;
+      buildPhase = ''
+        export HOME=$TMPDIR GOCACHE=$TMPDIR/cache GOOS=nonos GOARCH=amd64 CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=
+        cd userland/capsule_go_tests/src
+        ${goNonos}/bin/go build -trimpath -buildvcs=false -o $TMPDIR/go_tests .
+      '';
+      installPhase = ''
+        install -D -m 0755 $TMPDIR/go_tests $out/bin/go_tests
+      '';
+      dontFixup = true;
+    };
+    # The Go port's bring-up proof, a development capsule, built by goNonos.
+    go-proof = pkgs.stdenvNoCC.mkDerivation {
+      name = "nonos-upstream-go-proof";
+      src = src.paths [ "userland/capsule_go_proof/src" ];
+      dontConfigure = true;
+      buildPhase = ''
+        export HOME=$TMPDIR GOCACHE=$TMPDIR/cache GOOS=nonos GOARCH=amd64 CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=
+        cd userland/capsule_go_proof/src
+        ${goNonos}/bin/go build -trimpath -buildvcs=false -o $TMPDIR/go_proof .
+      '';
+      installPhase = ''
+        install -D -m 0755 $TMPDIR/go_proof $out/bin/go_proof
+      '';
+      dontFixup = true;
+    };
   } // lib.genAttrs rdrandTools (t: upstreamTool {
     tool = t;
     dir = "userland/upstream-src/${t}";
@@ -330,6 +413,6 @@ let
   withDev = builtins.filter (e: devFeatures ? ${e.slug}) catalogue;
 in
 {
-  inherit catalogue rustStd mkRustStd rt upstream bySlug;
+  inherit catalogue rustStd mkRustStd rt upstream bySlug goNonos goStdTests;
   bySlugDev = bySlug // lib.listToAttrs (map (e: lib.nameValuePair e.slug (compiled (devOf e))) withDev);
 }

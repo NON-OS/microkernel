@@ -18,7 +18,11 @@
 
 use super::held::endpoint_admits;
 use super::lookup_service;
-use super::peers::may_reach;
+use super::send_rule::reaches;
+
+#[path = "peers_local.rs"]
+mod peers_local;
+pub(crate) use peers_local::caller_peers;
 
 /*
  * A thread is its process: it runs in the same address space with the same
@@ -52,6 +56,9 @@ pub(crate) fn caller_owns(name: &str) -> bool {
 /// with no name is held to nothing it could be named in, but an endpoint
 /// held to its services, or to a capsule at run time, is held whoever asks.
 pub fn caller_may_reach(target: &str) -> bool {
+    if peers_local::held_from(target) {
+        return false;
+    }
     let ep = lookup_service(target);
     if let (Some(from), Some(ep)) = (caller_group(), ep.as_ref()) {
         if !crate::security::workbench::gate::may_reach(from, ep.pid, &[ep.port]) {
@@ -59,11 +66,13 @@ pub fn caller_may_reach(target: &str) -> bool {
         }
     }
     let held_to = ep.and_then(|ep| ep.held_to);
+    if reaches(target, held_to.as_deref(), caller_name().as_deref(), caller_owns) {
+        return true;
+    }
     if !endpoint_admits(target, held_to.as_deref(), caller_owns) {
         let pid = crate::process::current_pid().unwrap_or(0);
         let to = held_to.as_deref().unwrap_or("the services that drive it");
         crate::log::warn!("[IPC-DENY] pid={} ipc to {}: held to {}", pid, target, to);
-        return false;
     }
-    caller_name().is_none_or(|name| may_reach(&name, target))
+    false
 }

@@ -16,14 +16,24 @@
 
 //! A control frame from the gateway, which arrives in the clear.
 
-use super::control::note_control;
+use super::control::{note_control, Said};
 use crate::gateway_client;
 use crate::trace;
 
 /// Handle one clear-text frame.
 pub(super) fn control(tcp_port: u32, stream: u32, frame: &[u8]) {
-    if !note_control(frame) {
-        return;
+    match note_control(frame) {
+        Said::OutOfAllowance => {}
+        // The gateway could not take what we sent; enough of that and the
+        // link goes (link_health.rs).
+        Said::Refused => {
+            if crate::server::refused_send() {
+                trace::say(b"gateway keeps refusing what we send, dropping the link");
+                crate::server::gateway_lost();
+            }
+            return;
+        }
+        Said::Other => return,
     }
     /*
      * Allowance is granted per session and spent per packet, so running out is

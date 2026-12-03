@@ -14,10 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `MkStdoutWrite` handler. Program stdout: the bytes go where the
-//! process's stdout route says (process::stdio_route), into its own
-//! `stdout.<pid>` inbox for its launcher or parent to drain, its parent's
-//! stdout, or nowhere. A capsule holding `Capability::Debug`, in a build
+//! `MkStdoutWrite` and `MkStderrWrite` handlers. Program stdout: the bytes
+//! go where the process's stdout route says (process::stdio_route), into its
+//! own `stdout.<pid>` inbox for its launcher or parent to drain, its parent's
+//! stdout, or nowhere. Program stderr goes by its stderr route: on along its
+//! stdout route (the default, one stream), into its own `stderr.<pid>` inbox
+//! for its parent, its parent's stderr, or nowhere. A capsule holding `Capability::Debug`, in a build
 //! with capsule serial output, also has what reaches its own inbox written
 //! to the boot serial.
 //!
@@ -33,11 +35,26 @@
 //! trust log, so it is never rewritten.
 
 use super::errnos::{ERRNO_AGAIN, ERRNO_FAULT, ERRNO_INVAL, ERRNO_PIPE};
-use crate::process::stdio_route::{step, when_full, Full, Route, Step, MAX_HOPS};
+use crate::process::stdio_route::{err_step, step, when_full, ErrStep, Full, Route, Step, MAX_HOPS};
 
 const MAX_LEN: usize = 256;
 
 pub fn sys_stdout_write(user_ptr: u64, len: u64) -> i64 {
+    with_user_bytes(user_ptr, len, |bytes| match crate::process::current_process_id() {
+        Some(pid) => deliver(pid, bytes),
+        None => bytes.len() as i64,
+    })
+}
+
+pub fn sys_stderr_write(user_ptr: u64, len: u64) -> i64 {
+    with_user_bytes(user_ptr, len, |bytes| match crate::process::current_process_id() {
+        Some(pid) => deliver_err(pid, bytes),
+        None => bytes.len() as i64,
+    })
+}
+
+/// The caller's bytes, checked and copied in, handed to `then`.
+fn with_user_bytes(user_ptr: u64, len: u64, then: impl FnOnce(&[u8]) -> i64) -> i64 {
     if user_ptr == 0 || len == 0 {
         return ERRNO_INVAL;
     }
@@ -53,7 +70,7 @@ pub fn sys_stdout_write(user_ptr: u64, len: u64) -> i64 {
     if crate::usercopy::copy_from_user(user_ptr, &mut buf[..len]).is_err() {
         return ERRNO_FAULT;
     }
-    deliver(&buf[..len])
+    then(&buf[..len])
 }
 
 /*
@@ -62,15 +79,14 @@ pub fn sys_stdout_write(user_ptr: u64, len: u64) -> i64 {
  * stream needs has gone. MAX_HOPS sits above the deepest spawn tree, so it
  * ends a chain only if the parent links somehow loop.
  */
-fn deliver(bytes: &[u8]) -> i64 {
+fn deliver(mut pid: u32, bytes: &[u8]) -> i64 {
     let done = bytes.len() as i64;
-    let Some(mut pid) = crate::process::current_process_id() else {
-        return done;
-    };
     for _ in 0..MAX_HOPS {
         match step(crate::process::stdout_route(pid)) {
             Step::Discard => return done,
-            Step::Inbox(route) => return into_inbox(pid, route, bytes),
+            Step::Inbox(route) => {
+                return into_inbox(pid, route, &crate::ipc::nonos_inbox::own_names::stdout(pid), bytes)
+            }
             Step::ToParent => match crate::process::get_parent_pid(pid).filter(|&p| alive(p)) {
                 Some(parent) => pid = parent,
                 None => return ERRNO_PIPE,
@@ -81,15 +97,38 @@ fn deliver(bytes: &[u8]) -> i64 {
 }
 
 /*
- * Into `pid`'s own `stdout.<pid>` inbox. The enqueue decides, so a write
+ * A stderr write climbs by stderr routes until one hands it to that
+ * process's stdout route, which goes on as a stdout write from there, or it
+ * reaches a stderr pipe or a discard. The hops on both legs together stay
+ * within MAX_HOPS twice over, each leg bounded on its own.
+ */
+fn deliver_err(mut pid: u32, bytes: &[u8]) -> i64 {
+    let done = bytes.len() as i64;
+    for _ in 0..MAX_HOPS {
+        match err_step(crate::process::stderr_route(pid)) {
+            ErrStep::AsStdout => return deliver(pid, bytes),
+            ErrStep::Discard => return done,
+            ErrStep::Inbox => {
+                return into_inbox(pid, Route::Pipe, &crate::ipc::nonos_inbox::own_names::stderr(pid), bytes)
+            }
+            ErrStep::ToParent => match crate::process::get_parent_pid(pid).filter(|&p| alive(p)) {
+                Some(parent) => pid = parent,
+                None => return ERRNO_PIPE,
+            },
+        }
+    }
+    ERRNO_PIPE
+}
+
+/*
+ * Into `pid`'s own inbox `name`, its `stdout.<pid>` or `stderr.<pid>`. The enqueue decides, so a write
  * racing another thread for the last slot is told to wait, not dropped. What
  * reaches serial is what the inbox took, or dropped by its route, so a write
  * told to wait is not doubled on serial when it comes again.
  */
-fn into_inbox(pid: u32, route: Route, bytes: &[u8]) -> i64 {
+fn into_inbox(pid: u32, route: Route, name: &str, bytes: &[u8]) -> i64 {
     use crate::ipc::nonos_inbox::StrictEnqueueError;
     let done = bytes.len() as i64;
-    let name = crate::ipc::nonos_inbox::own_names::stdout(pid);
     let full = || match when_full(route, crate::process::get_parent_pid(pid).is_some_and(alive)) {
         Full::Wait => ERRNO_AGAIN,
         Full::Broken => ERRNO_PIPE,
@@ -97,15 +136,15 @@ fn into_inbox(pid: u32, route: Route, bytes: &[u8]) -> i64 {
     };
     // Nothing drains most capsules: their full inbox is skipped without
     // building a message, as before.
-    if crate::ipc::nonos_inbox::is_full(&name) {
+    if crate::ipc::nonos_inbox::is_full(name) {
         let rc = full();
         if rc == done {
             to_serial(pid, bytes);
         }
         return rc;
     }
-    let rc = match crate::ipc::nonos_channel::IpcMessage::new(&name, &name, bytes) {
-        Ok(msg) => match crate::ipc::nonos_inbox::try_enqueue_strict(&name, msg) {
+    let rc = match crate::ipc::nonos_channel::IpcMessage::new(name, name, bytes) {
+        Ok(msg) => match crate::ipc::nonos_inbox::try_enqueue_strict(name, msg) {
             Err(StrictEnqueueError::QueueFull(_)) => full(),
             // Taken, or no inbox to take it (a capsule started without one).
             _ => done,
@@ -119,7 +158,7 @@ fn into_inbox(pid: u32, route: Route, bytes: &[u8]) -> i64 {
 }
 
 /// As MkDebug: on serial only in a build with capsule serial output, and for
-/// a process holding Debug whose stdout this is.
+/// a process holding Debug whose stdout or stderr inbox this is.
 fn to_serial(pid: u32, bytes: &[u8]) {
     // The same test MkDebug makes, of that process's own token, validity
     // included, not the writer's: an inherited stream is its parent's.

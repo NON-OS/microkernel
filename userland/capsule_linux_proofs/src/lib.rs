@@ -102,6 +102,7 @@ pub mod reshape;
 pub mod scene_pixels;
 pub mod scene_pixels_map;
 pub mod wayland_clip;
+pub use wayland_clip as clip;
 pub mod wayland_dnd;
 pub mod wayland_popup;
 pub mod wayland_sub;

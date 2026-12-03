@@ -35,6 +35,8 @@ mod mounts_codecs;
 mod progress_lines;
 #[path = "nox_pull_host/redirects.rs"]
 mod redirects;
+#[path = "nox_pull_host/routes.rs"]
+mod routes;
 #[path = "nox_pull_host/scanning.rs"]
 mod scanning;
 #[path = "nox_pull_host/support.rs"]
@@ -42,5 +44,5 @@ mod support;
 #[path = "nox_pull_host/targets.rs"]
 mod targets;
 
-use mounts::{args, framing, http, progress, recurse, redirect, scan, target, term, verify};
+use mounts::{args, framing, http, progress, recurse, redirect, route, scan, target, term, verify};
 use mounts_codecs::{base64, inflate};

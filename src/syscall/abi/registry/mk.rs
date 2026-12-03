@@ -52,6 +52,7 @@ pub(super) const ENTRIES: &[AbiEntry] = &[
     e(b"MBAT", SyscallNumber::MkBatteryStatus, "MkBatteryStatus"),
     e(b"MPST", SyscallNumber::MkProcStat, "MkProcStat"),
     e(b"MOUT", SyscallNumber::MkProcOutput, "MkProcOutput"),
+    e(b"MERR", SyscallNumber::MkProcError, "MkProcError"),
     e(b"MPIN", SyscallNumber::MkProcInput, "MkProcInput"),
     e(b"MSRD", SyscallNumber::MkStdinRead, "MkStdinRead"),
     e(b"MAST", SyscallNumber::MkAttestStatus, "MkAttestStatus"),

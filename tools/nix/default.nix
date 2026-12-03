@@ -127,6 +127,8 @@ in
     toolchain = pins.rust;
     rust-nonos-std = capsules.rustStd;
     nonos-rt = capsules.rt;
+    go-nonos = capsules.goNonos;
+    go-std-tests = capsules.goStdTests;
   }
   // lib.mapAttrs' (n: v: lib.nameValuePair "capsule-${n}" v) capsules.bySlug
   // lib.mapAttrs' (n: v: lib.nameValuePair "linux-${n}" v) userland.programs

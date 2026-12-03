@@ -18,7 +18,7 @@
 //!
 //! `Route::chosen` reads the system's default network and which anonymity
 //! networks run, and `pick` turns that into a route: the Nym mixnet, the
-//! Anyone onion network, a direct connection only when that is the default,
+//! Tor network, a direct connection only when that is the default,
 //! or no route at all with the reason. `RouteStream` carries bytes over it,
 //! and `direct_refusal` says whether a contact that cannot cross an
 //! anonymity network (a time server, ICMP, a lookup in the clear) may be
@@ -68,8 +68,8 @@ pub use frame::CARRY_MAX;
 pub use frame_on::STREAMS_PER_CALLER;
 pub use install::{install_stream, INSTALL_STREAMS};
 pub use pick::{
-    for_host, install_route, is_anyone, is_short_anyone, pick, private_only, Route, ANYONE_DOWN,
-    ANYONE_INSTALLS_DOWN, ANYONE_NEEDED, NYM_DOWN, PRIVATE_DOWN, SHORT_NOTICE, UNREAD,
+    for_host, install_route, is_onion, pick, private_only, Route, TOR_DOWN,
+    TOR_INSTALLS_DOWN, NYM_DOWN, ONION_NEEDED, PRIVATE_DOWN, UNREAD,
 };
 pub use refusal::Proxy;
 pub use slice::Slice;

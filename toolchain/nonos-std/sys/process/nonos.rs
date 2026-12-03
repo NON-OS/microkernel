@@ -30,13 +30,17 @@
 // PermissionDenied, and never makes the call: the kernel ends a capsule that
 // calls outside its manifest.
 //
-// stdout and stderr are one stream on NONOS (MkStdoutWrite), so a piped
-// stdout carries both and a piped stderr reads as empty. stdin is a queue the
-// parent feeds with MkProcInput; dropping the pipe closes it, and a child
-// whose stdin is not piped sees end of input at once. A child's output that
-// is not piped is copied to this process's stdout (inherit) or dropped (null)
-// while waiting. A file or another child's pipe as a stream needs a relay
-// this layer does not have, and is refused rather than dropped.
+// The kernel routes each of a child's streams from its first instruction
+// (MkProcSpawn's reserved word): its stdout and its stderr each into a pipe
+// this process reads (MkProcOutput, MkProcError), on to this process's own
+// stdout or stderr, or nowhere; its stdin from a pipe this process feeds with
+// MkProcInput, or from this process's own stdin. Dropping the stdin pipe
+// closes it. Reading a child's stdout and stderr together, as output() does,
+// takes from whichever has bytes, so a child blocked on a full stderr pipe
+// is never left waiting behind a stdout read. A file or another child's pipe
+// as a stream needs a relay this layer does not have, and is refused rather
+// than dropped, as is a stream sent to the other of this process's streams
+// than the kernel can route it to.
 
 use super::env::{CommandEnv, CommandEnvs};
 pub use crate::ffi::OsString as EnvKey;
@@ -46,6 +50,7 @@ use crate::num::NonZero;
 use crate::path::{Path, PathBuf};
 use crate::process::StdioPipes;
 use crate::sys::fs::File;
+use crate::sys::pal::local_spawn;
 use crate::{fmt, mem};
 
 const fn tag4(b: &[u8; 4]) -> i64 {
@@ -54,6 +59,7 @@ const fn tag4(b: &[u8; 4]) -> i64 {
 
 const N_MK_PROC_SPAWN: i64 = tag4(b"MSPN");
 const N_MK_PROC_OUTPUT: i64 = tag4(b"MOUT");
+const N_MK_PROC_ERROR: i64 = tag4(b"MERR");
 const N_MK_PROC_INPUT: i64 = tag4(b"MPIN");
 const N_MK_WAIT: i64 = tag4(b"MWAT");
 const N_MK_KILL: i64 = tag4(b"MKIL");
@@ -75,6 +81,10 @@ const SIGKILL: u64 = 9;
 const ROUTE_PIPE: u32 = 1;
 const ROUTE_PARENT: u32 = 2;
 const ROUTE_NULL: u32 = 3;
+// The child's stderr route, in the same word's bits 2-3: the same values
+// but for 0, which sends stderr on along the child's own stdout route.
+const STDERR_SHIFT: u32 = 2;
+const STDERR_AS_STDOUT: u32 = 0;
 // The child's stdin route, in the same word's bits 4-5: this process's own
 // stdin, inherited.
 const STDIN_PARENT: u32 = 1 << 4;
@@ -233,6 +243,21 @@ impl Command {
         crate::sys::pal::cwd::absolute(&p)
     }
 
+    // A local build's file root, sent in place of a manifest: NONOS_FILE_ROOT
+    // as the child will see it, or else its working directory. The kernel
+    // holds it inside this process's own root, and refuses one outside.
+    fn file_root(&self) -> Vec<u8> {
+        let named = self.env.capture().remove(OsStr::new(local_spawn::FILE_ROOT_VAR));
+        let dir = match named {
+            Some(v) => crate::sys::pal::cwd::absolute(Path::new(&v)),
+            None => match &self.cwd {
+                Some(dir) => crate::sys::pal::cwd::absolute(Path::new(dir)),
+                None => crate::sys::pal::cwd::get(),
+            },
+        };
+        dir.into_os_string().into_encoded_bytes()
+    }
+
     fn start_blob(&self) -> io::Result<Vec<u8>> {
         let cwd = match &self.cwd {
             Some(dir) => crate::sys::pal::cwd::absolute(Path::new(dir)),
@@ -310,19 +335,64 @@ impl Command {
             p.push(ext);
             crate::fs::read(&p)
         };
-        let elf = read(".elf")?;
-        let cert = read(".nonos_id_cert.bin")?;
-        let manifest = read(".manifest.bin")?;
-        let trailer = read(".zk_trailer.bin")?;
         let args = self.start_blob()?;
-        // Where the child's stdout goes, which the kernel applies from its
-        // first instruction: a pipe this side reads, with the child waiting
-        // when it is full; this process's own stdout, inherited; or nowhere.
-        let route = match stdout {
+        // A signed program carries its certificate, manifest and trailer
+        // beside it. One with no certificate is a program this machine built
+        // (cargo's build scripts and tests): with LocalSign it is vouched for
+        // here and started in the local form, held to a file root; without,
+        // it is not this process's to start.
+        let (elf, cert, manifest, trailer, requested) = match read(".nonos_id_cert.bin") {
+            Ok(cert) => {
+                (read(".elf")?, cert, read(".manifest.bin")?, read(".zk_trailer.bin")?, 0)
+            }
+            Err(e)
+                if e.kind() == io::ErrorKind::NotFound
+                    && local_spawn::holds(local_spawn::LOCAL_SIGN) =>
+            {
+                let elf = match read(".elf") {
+                    Ok(elf) => elf,
+                    Err(e) if e.kind() == io::ErrorKind::NotFound => crate::fs::read(&base)?,
+                    Err(e) => return Err(e),
+                };
+                let caps = local_spawn::caps();
+                let refused = |rc| errno(rc, "MkLocalSign refused the program");
+                let trailer = local_spawn::tag(&elf, caps).map_err(refused)?;
+                (elf, Vec::new(), self.file_root(), trailer, caps)
+            }
+            Err(e) => return Err(e),
+        };
+        // Where the child's stdout and stderr go, which the kernel applies
+        // from its first instruction: a pipe this side reads, with the child
+        // waiting when it is full; this process's own stream of that name,
+        // inherited; or nowhere. The kernel hands a child's stream on only to
+        // the parent's stream of the same name, so stdout sent to this
+        // process's stderr has no route; stderr sent to this process's stdout
+        // has one only while the child's stdout goes there too, by following
+        // it.
+        let out = match stdout {
             Stdio::MakePipe => ROUTE_PIPE,
             Stdio::Null => ROUTE_NULL,
+            Stdio::ParentStderr => {
+                return Err(io::const_error!(
+                    io::ErrorKind::Unsupported,
+                    "a child's stdout into this process's stderr needs a relay NONOS does not have"
+                ));
+            }
             _ => ROUTE_PARENT,
-        } | match stdin {
+        };
+        let err = match stderr {
+            Stdio::MakePipe => ROUTE_PIPE,
+            Stdio::Null => ROUTE_NULL,
+            Stdio::ParentStdout if out == ROUTE_PARENT => STDERR_AS_STDOUT,
+            Stdio::ParentStdout => {
+                return Err(io::const_error!(
+                    io::ErrorKind::Unsupported,
+                    "a child's stderr into this process's stdout, apart from its stdout, needs a relay NONOS does not have"
+                ));
+            }
+            _ => ROUTE_PARENT,
+        };
+        let route = out | (err << STDERR_SHIFT) | match stdin {
             // The child reads what this process reads, as a Unix child shares
             // its parent's stdin. It used to be given an empty, closed one.
             Stdio::Inherit => STDIN_PARENT,
@@ -334,7 +404,7 @@ impl Command {
             cert_ptr: cert.as_ptr() as u64,
             manifest_ptr: manifest.as_ptr() as u64,
             trailer_ptr: trailer.as_ptr() as u64,
-            requested_caps: 0,
+            requested_caps: requested,
             args_ptr: args.as_ptr() as u64,
             elf_len: elf.len() as u32,
             cert_len: cert.len() as u32,
@@ -360,7 +430,7 @@ impl Command {
             pipes.stdout = Some(ChildPipe::output(pid));
         }
         if matches!(stderr, Stdio::MakePipe) {
-            pipes.stderr = Some(ChildPipe::empty());
+            pipes.stderr = Some(ChildPipe::error(pid));
         }
         Ok((Process { pid, status: None }, pipes))
     }
@@ -370,11 +440,19 @@ pub fn output(cmd: &mut Command) -> io::Result<(ExitStatus, Vec<u8>, Vec<u8>)> {
     let (mut process, mut pipes) = cmd.spawn(Stdio::MakePipe, false)?;
     drop(pipes.stdin.take());
     let mut stdout = Vec::new();
-    if let Some(mut out) = pipes.stdout.take() {
-        out.read_to_end(&mut stdout)?;
+    let mut stderr = Vec::new();
+    match (pipes.stdout.take(), pipes.stderr.take()) {
+        (Some(out), Some(err)) => read_output(out, &mut stdout, err, &mut stderr)?,
+        (Some(mut out), None) => {
+            out.read_to_end(&mut stdout)?;
+        }
+        (None, Some(mut err)) => {
+            err.read_to_end(&mut stderr)?;
+        }
+        (None, None) => {}
     }
     let status = process.wait()?;
-    Ok((status, stdout, Vec::new()))
+    Ok((status, stdout, stderr))
 }
 
 impl From<ChildPipe> for Stdio {
@@ -558,8 +636,20 @@ pub struct ChildPipe {
 
 enum PipeKind {
     Input { pid: u32 },
-    Output { pid: u32, buf: Vec<u8>, at: usize, done: bool },
+    /// A child's stdout (MkProcOutput) or stderr (MkProcError): `call` reads
+    /// one queued message into `buf`.
+    Output { pid: u32, call: i64, buf: Vec<u8>, at: usize, done: bool },
     Empty,
+}
+
+/// What one look at an output pipe found.
+enum Fill {
+    /// Bytes are buffered to be read.
+    Ready,
+    /// The stream has ended: the child is gone and nothing is left.
+    Done,
+    /// Nothing yet, and the child still runs.
+    Pending,
 }
 
 impl ChildPipe {
@@ -568,59 +658,89 @@ impl ChildPipe {
     }
 
     fn output(pid: u32) -> ChildPipe {
-        ChildPipe { kind: PipeKind::Output { pid, buf: Vec::new(), at: 0, done: false } }
+        ChildPipe { kind: PipeKind::Output { pid, call: N_MK_PROC_OUTPUT, buf: Vec::new(), at: 0, done: false } }
     }
 
-    fn empty() -> ChildPipe {
-        ChildPipe { kind: PipeKind::Empty }
+    fn error(pid: u32) -> ChildPipe {
+        ChildPipe { kind: PipeKind::Output { pid, call: N_MK_PROC_ERROR, buf: Vec::new(), at: 0, done: false } }
+    }
+
+    /// One look, without waiting: bytes buffered, the end of the stream, or
+    /// nothing yet. Only an output pipe is ever asked.
+    fn fill(&mut self) -> Fill {
+        let PipeKind::Output { pid, call, buf, at, done } = &mut self.kind else {
+            return Fill::Done;
+        };
+        if *at < buf.len() {
+            return Fill::Ready;
+        }
+        if *done {
+            return Fill::Done;
+        }
+        buf.resize(OUT_CHUNK, 0);
+        let n = trap(*call, *pid as u64, buf.as_mut_ptr() as u64, buf.len() as u64);
+        *at = 0;
+        if n > 0 {
+            buf.truncate(n as usize);
+            return Fill::Ready;
+        }
+        buf.clear();
+        if n < 0 {
+            *done = true;
+            return Fill::Done;
+        }
+        // Nothing queued: the stream ends once the child is gone and a last
+        // read after that finds nothing left.
+        if alive(*pid) {
+            return Fill::Pending;
+        }
+        buf.resize(OUT_CHUNK, 0);
+        let n = trap(*call, *pid as u64, buf.as_mut_ptr() as u64, buf.len() as u64);
+        if n > 0 {
+            buf.truncate(n as usize);
+            return Fill::Ready;
+        }
+        buf.clear();
+        *done = true;
+        Fill::Done
+    }
+
+    /// Take what `fill` buffered, as much as `out` holds.
+    fn take(&mut self, out: &mut [u8]) -> usize {
+        let PipeKind::Output { buf, at, .. } = &mut self.kind else {
+            return 0;
+        };
+        let n = out.len().min(buf.len() - *at);
+        out[..n].copy_from_slice(&buf[*at..*at + n]);
+        *at += n;
+        n
+    }
+
+    /// Everything `fill` buffered, onto the end of `out`.
+    fn take_all(&mut self, out: &mut Vec<u8>) {
+        if let PipeKind::Output { buf, at, .. } = &mut self.kind {
+            out.extend_from_slice(&buf[*at..]);
+            *at = buf.len();
+        }
     }
 
     pub fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
         if out.is_empty() {
             return Ok(0);
         }
-        let PipeKind::Output { pid, buf, at, done } = &mut self.kind else {
-            return match self.kind {
-                PipeKind::Empty => Ok(0),
-                _ => Err(io::const_error!(io::ErrorKind::Unsupported, "a child's stdin is write only")),
-            };
-        };
+        match self.kind {
+            PipeKind::Output { .. } => {}
+            PipeKind::Empty => return Ok(0),
+            PipeKind::Input { .. } => {
+                return Err(io::const_error!(io::ErrorKind::Unsupported, "a child's stdin is write only"));
+            }
+        }
         loop {
-            if *at < buf.len() {
-                let n = out.len().min(buf.len() - *at);
-                out[..n].copy_from_slice(&buf[*at..*at + n]);
-                *at += n;
-                return Ok(n);
+            match self.fill() {
+                Fill::Ready => return Ok(self.take(out)),
+                Fill::Done => return Ok(0),
+                Fill::Pending => pause(),
             }
-            if *done {
-                return Ok(0);
-            }
-            buf.resize(OUT_CHUNK, 0);
-            let n = trap(N_MK_PROC_OUTPUT, *pid as u64, buf.as_mut_ptr() as u64, buf.len() as u64);
-            if n > 0 {
-                buf.truncate(n as usize);
-                *at = 0;
-                continue;
-            }
-            buf.clear();
-            *at = 0;
-            if n < 0 {
-                *done = true;
-                return Ok(0);
-            }
-            // Nothing queued: the stream ends once the child is gone and a
-            // last read after that finds nothing left.
-            if !alive(*pid) {
-                let mut last = [0u8; OUT_CHUNK];
-                let n = trap(N_MK_PROC_OUTPUT, *pid as u64, last.as_mut_ptr() as u64, last.len() as u64);
-                if n > 0 {
-                    buf.extend_from_slice(&last[..n as usize]);
-                    continue;
-                }
-                *done = true;
-                return Ok(0);
-            }
-            pause();
         }
     }
 
@@ -696,14 +816,35 @@ impl Drop for ChildPipe {
     }
 }
 
+/// Both of a child's output pipes to their ends, taking from whichever has
+/// bytes. Reading one to its end first would leave the child blocked on the
+/// other once that filled, and the read waiting on a child that never ends.
 pub fn read_output(
     mut out: ChildPipe,
     stdout: &mut Vec<u8>,
     mut err: ChildPipe,
     stderr: &mut Vec<u8>,
 ) -> io::Result<()> {
-    out.read_to_end(stdout)?;
-    err.read_to_end(stderr)?;
+    let (mut out_done, mut err_done) = (false, false);
+    while !(out_done && err_done) {
+        let mut moved = false;
+        for (pipe, into, done) in [(&mut out, &mut *stdout, &mut out_done), (&mut err, &mut *stderr, &mut err_done)] {
+            if *done {
+                continue;
+            }
+            match pipe.fill() {
+                Fill::Ready => {
+                    pipe.take_all(into);
+                    moved = true;
+                }
+                Fill::Done => *done = true,
+                Fill::Pending => {}
+            }
+        }
+        if !moved && !(out_done && err_done) {
+            pause();
+        }
+    }
     Ok(())
 }
 

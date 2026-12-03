@@ -104,7 +104,7 @@ fn a_stream_opens_in_slices_as_the_blocking_open_does() {
 #[test]
 fn net_anon_is_polled_in_slices_until_its_exit_connects() {
     let (carrier, shared) = timed(FakeProxy::anon(6));
-    let Ok(mut o) = Opening::begin(carrier, Proxy::Anyone, "example.com", 443, SLICE) else {
+    let Ok(mut o) = Opening::begin(carrier, Proxy::Tor, "example.com", 443, SLICE) else {
         panic!("did not begin")
     };
     assert_eq!(run(&mut o, &shared, 100).0, Slice::Done);
@@ -141,10 +141,10 @@ fn a_full_proxy_and_a_refused_connect_end_the_open() {
     let mut refused = FakeProxy::nym();
     refused.rep = 4;
     let (carrier, shared) = timed(refused);
-    let Ok(mut o) = Opening::begin(carrier, Proxy::Anyone, "example.com", 443, SLICE) else {
+    let Ok(mut o) = Opening::begin(carrier, Proxy::Tor, "example.com", 443, SLICE) else {
         panic!("did not begin")
     };
-    assert_eq!(run(&mut o, &shared, 100).0, Slice::Failed(Proxy::Anyone.refused(4)));
+    assert_eq!(run(&mut o, &shared, 100).0, Slice::Failed(Proxy::Tor.refused(4)));
 }
 
 #[test]

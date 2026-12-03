@@ -65,7 +65,7 @@ fn network(c: &Compiled) -> String {
         true => format!("It has no network. {refused}"),
         false => format!(
             "It may open TCP connections to the destinations listed, and to no other, each over \
-             the anonymity network the system uses (the Nym mixnet, or Anyone when chosen), never \
+             the anonymity network the system uses (the Nym mixnet, or Tor when chosen), never \
              directly. A name is answered inside NONOS, never looked up outside. It sends no \
              UDP. {refused}"
         ),

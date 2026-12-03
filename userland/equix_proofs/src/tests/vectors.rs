@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-//! equix.expect, read into typed records. The file is the fork's own output;
+//! equix.expect, read into typed records. The file is Tor's own output;
 //! see vectors/equix_gen.c for how it was made.
 
 use crate::hex::hex;

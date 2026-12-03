@@ -61,9 +61,14 @@ fn the_gateway_chain_is_refused_for_one_agreement_and_two_signatures() {
     let refused = state.answer(b"nonos.software", NOW, b"GET / HTTP/1.1\r\n\r\n").err();
     assert_eq!(refused, Some(Refusal::Unverified));
     let c = nonos_libc::counts();
-    assert_eq!(c.kernel_round_trips, 1, "the X25519 agreement, nothing else");
     let ipc = c.rsa + c.p256 + c.p384 + c.sha384 + c.other_ipc;
-    assert!(ipc <= 2, "two chain links at most, got {ipc}");
+    #[cfg(not(feature = "inproc-crypto"))]
+    {
+        assert_eq!(c.kernel_round_trips, 1, "the X25519 agreement, nothing else");
+        assert!(ipc <= 2, "two chain links at most, got {ipc}");
+    }
+    #[cfg(feature = "inproc-crypto")]
+    assert_eq!((c.kernel_round_trips, c.x25519, ipc), (0, 0, 0), "nothing reached the pool");
 }
 
 #[test]

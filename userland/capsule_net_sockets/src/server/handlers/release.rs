@@ -30,6 +30,8 @@ pub fn release(sock: &Socket) -> Result<(), u16> {
     // Nothing more is told of it; the transport's close below ends
     // net.core's watch on it.
     crate::watch::unwatch(sock, false);
+    // A connect still waiting on it is answered now, not at its deadline.
+    super::connect::cancel_pending(key);
     if sock.kind == Kind::Stream
         && sock.transport_handle != 0
         && tcp::close(state::tcp(), sock.transport_handle).is_err()

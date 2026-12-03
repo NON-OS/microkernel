@@ -28,11 +28,9 @@ app.install
 app.linux
 app.linux.install
 app.linux.run
-app.linux.run.net
 app.linux.term
 app.linux.term.1
 app.linux.term.2
-app.linux.term.net
 app.nonos_install
 app.nonos_wallet
 app.nonos_wallet.1
@@ -239,11 +237,9 @@ endpoint.app.input_proof.reply
 endpoint.app.install.reply
 endpoint.app.linux.install.reply
 endpoint.app.linux.reply
-endpoint.app.linux.run.net.reply
 endpoint.app.linux.run.reply
 endpoint.app.linux.term.1.reply
 endpoint.app.linux.term.2.reply
-endpoint.app.linux.term.net.reply
 endpoint.app.linux.term.reply
 endpoint.app.nonos_install.reply
 endpoint.app.nonos_wallet.1.reply
@@ -309,6 +305,7 @@ endpoint.proof_io.reply
 endpoint.shield_vectors.reply
 endpoint.smp_stress.reply
 endpoint.spawn_proof.1.reply
+endpoint.spawn_proof.2.reply
 endpoint.spawn_proof.reply
 endpoint.std_proof.reply
 endpoint.std_tests.1.reply
@@ -376,6 +373,7 @@ shield_vectors
 smp_stress
 spawn_proof
 spawn_proof.1
+spawn_proof.2
 std_proof
 std_tests
 std_tests.1

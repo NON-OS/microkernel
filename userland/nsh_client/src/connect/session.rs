@@ -23,8 +23,8 @@
 
 use super::explain::Ended;
 use super::report::Report;
-use super::session_keys::keys_in;
 pub use super::start::Start;
+use super::{resize::Resize, session_keys::keys_in};
 use crate::{Client, Event, NonosAttester, UserKey};
 use alloc::vec::Vec;
 use std::io::{ErrorKind, Read, Write};
@@ -47,7 +47,7 @@ pub fn run(
     // Until the login, the host has `start.handshake` to answer; after it,
     // a session may stay quiet as long as the person at it likes.
     let (deadline, mut admitted) = (Instant::now().checked_add(start.handshake), false);
-    let mut closed_by: Option<Instant> = None;
+    let (mut closed_by, mut resize) = (None, Resize::new(start));
     while !c.is_over() {
         sock.write_all(&c.take_output()).map_err(|_| Ended::gone(admitted))?;
         match sock.read(&mut buf) {
@@ -73,7 +73,7 @@ pub fn run(
             r.event(c, &e);
         }
         if typing {
-            typing = keys_in(c, keys)?;
+            typing = resize.poll(c).and_then(|()| keys_in(c, keys))?;
             if !typing {
                 closed_by = Instant::now().checked_add(start.close_wait);
             }

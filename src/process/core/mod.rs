@@ -22,6 +22,7 @@ pub mod guard_fault;
 pub mod inbox_name;
 pub mod init;
 pub(crate) mod installing;
+mod local_build;
 pub mod pcb;
 mod pcb_memory_share;
 mod pcb_ops;
@@ -35,6 +36,7 @@ pub mod types;
 
 pub use api::*;
 pub use argv::set_argv;
+pub use local_build::{current_is_local_build, file_root, is_local_build, mark_local_build};
 pub use pcb::ProcessControlBlock;
 pub use suspend::*;
 pub use table::*;

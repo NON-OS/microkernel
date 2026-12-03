@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One upload or download, carried to its end: on the route the person
-//! chose, which must be Nym or Anyone, to the pinned relay, over TLS with
+//! chose, which must be Nym or Tor, to the pinned relay, over TLS with
 //! the chain checked, within the budgets in desk/relay.rs. Frames that come
 //! in meanwhile are answered from the desk between reads and writes.
 
@@ -26,7 +26,7 @@ use nonos_proof_abi::wire::fetch::{Stage, NO_RELAY, RELAY, ROUTE};
 use nonos_route_link::{Route, RouteStream};
 
 use crate::desk::{get_request, put_request, Desk};
-use crate::desk::{OP_MS, READ_ANYONE_MS, READ_NYM_MS, RELAY as PINNED, ROTATIONS};
+use crate::desk::{OP_MS, READ_TOR_MS, READ_NYM_MS, RELAY as PINNED, ROTATIONS};
 use crate::io::RouteIo;
 
 pub fn run(desk: &mut Desk, buf: &mut [u8]) {
@@ -47,7 +47,7 @@ fn carry(
     let route = Route::chosen();
     let read_ms = match route {
         Route::Nym(_) => READ_NYM_MS,
-        Route::Anon(_) => READ_ANYONE_MS,
+        Route::Anon(_) => READ_TOR_MS,
         Route::Direct | Route::Down(_) => return Err(ROUTE),
     };
     let until = mk_uptime_ms().saturating_add(OP_MS);

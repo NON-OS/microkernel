@@ -87,6 +87,8 @@ pub(super) fn build_pcb(
         revocation_epoch: AtomicU64::new(0),
         mmap_va: mmap_va.unwrap_or_else(|| Arc::new(spin::Mutex::new(crate::process::mmap_va::MmapVa::new()))),
         stdio_route: core::sync::atomic::AtomicU8::new(0),
+        local_build: core::sync::atomic::AtomicBool::new(false),
+        file_root: spin::Mutex::new(None),
         exit_code: AtomicI32::new(0),
         zk_proofs_generated: AtomicU64::new(0),
         zk_proving_time_ms: AtomicU64::new(0),

@@ -21,7 +21,7 @@ use nonos_route_link::Route;
 use super::wallet_route::WalletRoute;
 
 impl WalletRoute {
-    /// Route link's `for_wallet` (Nym, else Anyone, else no route), held in
+    /// Route link's `for_wallet` (Nym, else Tor, else no route), held in
     /// the wallet's own type, which has no Direct.
     pub fn for_wallet() -> WalletRoute {
         WalletRoute::from_link(Route::for_wallet())

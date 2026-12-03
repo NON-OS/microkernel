@@ -33,7 +33,4 @@ impl Clipboard {
         }
         false
     }
-    pub fn set_idle_timeout_ms(&mut self, value: u64) {
-        self.idle_timeout_ms = value;
-    }
 }

@@ -49,6 +49,18 @@ def attr():
     return "capsules-dev" if DEVELOPMENT else "capsules"
 
 
+# Further programs a development capsule's identity signs (go_tests.py):
+# each a Variant, signed under that capsule's certificate with its endpoints
+# and capabilities, and enrolled with the set. Only a development seal adds
+# any, and only for a dev_only capsule.
+VARIANTS = []
+
+
+class Variant:
+    def __init__(self, slug, elf, manifest, trailer):
+        self.slug, self.elf, self.manifest, self.trailer = slug, elf, manifest, trailer
+
+
 def catalogue():
     with open("tools/nix/capsules.json") as f:
         return [e for e in json.load(f) if DEVELOPMENT or not e["dev_only"]]
@@ -106,8 +118,26 @@ def sign(step, tools, capsules_out, e):
 
 
 def specs(capsules_out):
-    """Each capsule as the enroll tool names it: CAPS:elf:trailer."""
-    return [f"{e['required_caps']}:{elf(capsules_out, e)}:{e['trailer']}" for e in catalogue()]
+    """Each capsule as the enroll tool names it: CAPS:elf:trailer, and then
+    each variant."""
+    entries = catalogue()
+    by_slug = {e["slug"]: e for e in entries}
+    return ([f"{e['required_caps']}:{elf(capsules_out, e)}:{e['trailer']}" for e in entries] +
+            [f"{by_slug[v.slug]['required_caps']}:{v.elf}:{v.trailer}" for v in VARIANTS])
+
+
+def sign_variant(step, tools, e, v):
+    """A variant's manifest: the capsule's, for the variant's ELF."""
+    if not DEVELOPMENT or not e["dev_only"]:
+        sys.exit(f"  {v.elf}: only a development seal signs variants, and only of a dev_only capsule")
+    endpoints = [e["service_endpoint"], e["reply_endpoint"]] + e["instance_endpoints"].split()
+    step.run(tools.sign, "sign-manifest", "--cert", e["cert"], "--namespace", e["namespace"],
+             "--version", e["version"], "--target", e["target"], "--elf", v.elf,
+             "--required-caps", e["required_caps"], "--optional-caps", e["optional_caps"],
+             *[a for ep in endpoints for a in ("--endpoint", ep)],
+             "--pub-seed", f"ed25519={e['seed_ed25519']}", "--pub-seed", f"mldsa65={e['seed_mldsa65']}",
+             "--out", v.manifest)
+    step.run(tools.sign, "verify-manifest", "--manifest", v.manifest, "--cert", e["cert"], "--policy", POLICY)
 
 
 def enrolled(step, tools, specs):
@@ -133,6 +163,13 @@ def seal(step, tools, capsules_out, release, kept=False):
     for e in entries:
         say(f"  signing {e['handle']}")
         sign(step, tools, capsules_out, e)
+    by_slug = {e["slug"]: e for e in entries}
+    if VARIANTS:
+        say(f"  signing {len(VARIANTS)} programs under development capsules' identities")
+    for v in VARIANTS:
+        if v.slug not in by_slug:
+            sys.exit(f"  {v.elf}: no capsule {v.slug} in this set to sign it under")
+        sign_variant(step, tools, by_slug[v.slug], v)
     named = specs(capsules_out)
     if kept or enrolled(step, tools, named):
         say(f"  kept the enrollment of {len(entries)} capsules: every trailer passes the spawn gate's check "

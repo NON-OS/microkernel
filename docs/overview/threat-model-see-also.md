@@ -8,7 +8,7 @@ Part of [Threat model](threat-model.md).
 - [Capsule isolation](../security/capsule-isolation.md)
 - [Device secrets and keys](../security/device-secrets-and-keys.md)
 - [Privacy network](../using/privacy-network.md)
-- [How the Nym and Anyone transports are
+- [How the Nym and Tor transports are
   built](../security/anonymity-transports.md)
 - [Design principles](design-principles.md)
 - [Reporting a vulnerability](../security/reporting-a-vulnerability.md)

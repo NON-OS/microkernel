@@ -24,11 +24,15 @@
 //! `MkProcInput`, drains its output with `MkProcOutput` and collects its
 //! status with `MkWait`, all of which already answer only the parent.
 
+mod errno;
+mod local;
 mod request;
 
 use super::capsule_load::{read_blob, Artifact};
-use super::errnos::{ERRNO_ACCES, ERRNO_AGAIN, ERRNO_BUSY, ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM, ERRNO_SRCH};
-use crate::kernel_core::process_spawn::capsule_spawn::{spawn_child, CapsuleArtifacts, LoadError, SpawnError};
+use super::errnos::{ERRNO_FAULT, ERRNO_INVAL};
+use crate::kernel_core::process_spawn::capsule_spawn::{spawn_child, CapsuleArtifacts};
+use errno::errno;
+use local::local;
 use request::ProcSpawnRequest;
 
 pub fn sys_proc_spawn(req_ptr: u64) -> i64 {
@@ -51,6 +55,9 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
         return Err(ERRNO_INVAL);
     };
     let args = read_blob(Artifact::Args, req.args_ptr, req.args_len)?;
+    if req.cert_len == 0 {
+        return local(&req, &args, stdio);
+    }
     let artifacts = CapsuleArtifacts {
         elf: read_blob(Artifact::Elf, req.elf_ptr, req.elf_len)?,
         cert: read_blob(Artifact::Cert, req.cert_ptr, req.cert_len)?,
@@ -59,16 +66,4 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
     };
     let pid = spawn_child(artifacts, req.requested_caps, &args, stdio).map_err(errno)?;
     Ok(pid as i64)
-}
-
-fn errno(e: LoadError) -> i64 {
-    match e {
-        LoadError::Manifest | LoadError::EmptyImage => ERRNO_INVAL,
-        LoadError::ReservedName | LoadError::BeyondParent => ERRNO_PERM,
-        LoadError::Busy => ERRNO_BUSY,
-        LoadError::Limit => ERRNO_AGAIN,
-        // Killed while it was being installed: no such process is left.
-        LoadError::Spawn(SpawnError::Killed) => ERRNO_SRCH,
-        LoadError::TrustAnchor | LoadError::Spawn(_) => ERRNO_ACCES,
-    }
 }

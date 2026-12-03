@@ -136,7 +136,7 @@ fn empty(fb: &mut PaintBuffer, icons: &Icons, r: Rect) {
     let lines = [
         "1.  Copy the link to an MP3 file.",
         "2.  Press / or click Search, then Ctrl+V and Enter.",
-        "3.  It downloads over Anyone or Nym into /home/nonos/music and plays.",
+        "3.  It downloads over Tor or Nym into /home/nonos/music and plays.",
         "Files you copy into /home/nonos/music appear in the Library too.",
     ];
     for l in lines {

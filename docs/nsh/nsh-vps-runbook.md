@@ -102,7 +102,7 @@ nix run .#qemu -- --image target/dev/tree/target/release/qemu-dev/nonos.img \
   `QEMU_NET_MODE=hostfwd`: it binds every interface and already takes host
   port 2222 for the guest's port 22.
 - Set the guest's network to Direct. net.sockets opens a listener only on
-  the Direct route; under Nym or Anyone nsh.front never listens.
+  the Direct route; under Nym or Tor nsh.front never listens.
 - Watch the serial log for nsh.attest and then nsh.front coming up in the
   network spawn plan.
 

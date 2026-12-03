@@ -16,7 +16,7 @@
 
 /*
  * A TCP stream carried by net.socks5 to an exit on the Nym mixnet, or by
- * net.anon to an exit on the Anyone network. The host name goes to the exit
+ * net.anon to an exit on Tor. The host name goes to the exit
  * unresolved, so this machine never looks it up and never reaches it.
  *
  * Both proxies key a conversation on the caller's pid, so a capsule holds

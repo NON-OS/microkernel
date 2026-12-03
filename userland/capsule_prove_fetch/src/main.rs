@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! nonos.prove.fetch: carries kind-1 proof containers to and from
-//! the proof relay for app.store and market.index, over Nym or Anyone and
+//! the proof relay for app.store and market.index, over Nym or Tor and
 //! never directly. It never holds DeviceSecret and never sees a witness.
 
 #![no_std]

@@ -47,7 +47,7 @@ pub(crate) fn send_timed(handle: u32, buf: &[u8], timeout_ms: u64) -> io::Result
 
 
 // The most one read is handed (capsule_net_sockets recv_cap.rs RECV_MAX).
-const RECV_MAX: usize = 32 * 1024;
+pub(crate) const RECV_MAX: usize = 32 * 1024;
 
 static NEXT_READ: AtomicU32 = AtomicU32::new(1);
 

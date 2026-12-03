@@ -16,8 +16,9 @@
 
 use crate::egress::{send as egress_send, EgressError};
 use crate::protocol::{
-    E_BAD_LEN, E_L2_FAULT, E_NO_CONFIG, E_NO_NEIGHBOUR, E_NO_ROUTE, E_OK, OP_SEND_PACKET,
+    E_BAD_LEN, E_L2_FAULT, E_NO_CONFIG, E_NO_NEIGHBOUR, E_NO_ROUTE, E_OK, E_PERM, OP_SEND_PACKET,
 };
+use crate::server::authz::carries;
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;
 
@@ -30,6 +31,10 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let mut dst = [0u8; 4];
     dst.copy_from_slice(&body[0..4]);
     let protocol = body[4];
+    if !carries(sender_pid, Some(protocol)) {
+        let _ = respond(sender_pid, OP_SEND_PACKET, E_PERM, req.request_id, 0, tx);
+        return;
+    }
     let payload = &body[5..];
     let errno = match egress_send(dst, protocol, payload) {
         Ok(()) => E_OK,

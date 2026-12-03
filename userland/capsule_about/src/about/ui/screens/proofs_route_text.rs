@@ -20,7 +20,7 @@
 pub(super) fn set_to(chosen: Option<u8>) -> &'static [u8] {
     match chosen {
         Some(nonos_route_proof::ROUTE_NYM) => b"this system's traffic is set to the Nym mixnet",
-        Some(nonos_route_proof::ROUTE_ANYONE) => b"this system's traffic is set to Tor",
+        Some(nonos_route_proof::ROUTE_TOR) => b"this system's traffic is set to Tor",
         Some(nonos_route_proof::ROUTE_DIRECT) => b"this system's traffic is set to go direct",
         _ => b"the route this system is set to could not be read",
     }

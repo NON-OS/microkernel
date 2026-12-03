@@ -8,7 +8,7 @@ Part of [Threat model](threat-model.md).
   word.
 - A device that tries DMA outside its capsule's grants, where a VT-d unit in
   service covers it.
-- An observer on the network path, for connections made under Nym or Anyone.
+- An observer on the network path, for connections made under Nym or Tor.
 - Someone who reads the disk of a machine that is off.
 - A capsule changed after it was signed and enrolled.
 - A kernel changed after it was signed and enrolled, a loader changed after it
@@ -45,7 +45,7 @@ Part of [Threat model](threat-model.md).
   machine's address to the far end. A Linux package from a mirror on the local
   network is fetched directly too (`offline` in
   `userland/capsule_linux/src/linux/install/route_read.rs:84-94`).
-- Seeing that NONOS runs Nym and Anyone. Both anonymity transports start on
+- Seeing that NONOS runs Nym and Tor. Both anonymity transports start on
   every boot that starts the network stack, whatever the choice (`spawn_nym` and
   `spawn_anon` in `src/userspace/init/spawn_plan/network/spawn.rs:17-29`).
   net.nym reaches for a gateway from its serve loop while idle (`_start` in

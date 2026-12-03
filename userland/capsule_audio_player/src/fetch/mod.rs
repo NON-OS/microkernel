@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! An MP3 downloaded from an address the person types into Search, over the
-//! network the system routes everything through (Anyone unless they chose
+//! network the system routes everything through (Tor unless they chose
 //! otherwise), and played.
 //!
 //! The download runs on one worker thread from its first call to its last

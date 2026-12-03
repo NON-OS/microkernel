@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::errnos::{ERRNO_FAULT, ERRNO_INVAL};
+use super::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
 use crate::usercopy::{read_user_bytes, validate_user_read};
 
 const MAX_NAME: usize = 48;
@@ -36,6 +36,10 @@ const MAX_ARGV: usize = 4096;
 /// the tier word against the same allowlist and queues that tier in its own
 /// desktop window, returning 0 (init starts it, so there is no pid yet).
 pub fn sys_tool_run(name_ptr: u64, name_len: u64, argv_ptr: u64, argv_len: u64) -> i64 {
+    // A local build starts nothing: no ProcessSpawn, and no tool either.
+    if crate::process::current_is_local_build() {
+        return ERRNO_PERM;
+    }
     let nlen = name_len as usize;
     if nlen == 0 || nlen > MAX_NAME || validate_user_read(name_ptr, nlen).is_err() {
         return ERRNO_INVAL;

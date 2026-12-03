@@ -20,5 +20,3 @@ pub const MAX_TOTAL_BYTES: usize = 256 * 1024;
 pub const MAX_ENTRY_BYTES: usize = 64 * 1024;
 pub const IPC_PAYLOAD_MAX: usize = MAX_ENTRY_BYTES + 32;
 pub const DEFAULT_IDLE_TIMEOUT_MS: u64 = 600_000;
-pub const MIN_IDLE_TIMEOUT_MS: u64 = 5_000;
-pub const MAX_IDLE_TIMEOUT_MS: u64 = 24 * 60 * 60 * 1000;

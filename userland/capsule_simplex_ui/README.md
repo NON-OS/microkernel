@@ -38,7 +38,7 @@ its own box with its own database (simplex.core).
   recorded session. Its first command is `/network socks=on
   host-mode=public timeout=15`: the core reaches its relays through the
   SOCKS endpoint at 127.0.0.1:9050 by their public names, a preset relay
-  on port 443, never a Tor `.onion` host no Anyone exit can reach.
+  on port 443, never a Tor `.onion` host, which the Nym mixnet cannot reach.
 - `src/ui/`: the window. Chat list on the left (name, last message, time,
   unread count), the chat on the right (bubbles, ours on the right, time and
   delivery status), the compose line at the bottom. Colours from the live

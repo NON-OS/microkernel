@@ -19,13 +19,19 @@
 //! channel between them, then the refusals the kernel owes it. Each check is
 //! one PASS or FAIL line on the serial console.
 
+mod apart;
 mod child;
 mod flood;
 mod job_stop;
-mod stdin_relay;
+mod local_build;
 mod overflow;
 mod parent;
 mod raw;
+mod small_read;
+mod split;
+mod stderr_ends;
+mod stdin_relay;
+mod tls;
 
 fn main() {
     let mode = std::env::args().nth(1);
@@ -41,8 +47,17 @@ fn main() {
     if mode.as_deref() == Some("count") {
         std::process::exit(job_stop::count());
     }
+    if mode.as_deref() == Some("local") {
+        std::process::exit(local_build::child());
+    }
     if mode.as_deref() == Some("flood") {
         std::process::exit(flood::run());
+    }
+    if mode.as_deref() == Some("split") {
+        std::process::exit(split::run());
+    }
+    if mode.as_deref() == Some("split-panic") {
+        std::process::exit(split::panic());
     }
     if mode.as_deref() == Some("overflow") {
         std::process::exit(overflow::run());

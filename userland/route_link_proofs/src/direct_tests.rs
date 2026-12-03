@@ -18,7 +18,7 @@
 //! boot, the Terminal's ping and its lookups in the clear. Each is made only
 //! when Direct is the default, which is exactly when `pick` goes direct.
 
-use nonos_policy_proto::route::{ANYONE, DIRECT, NYM};
+use nonos_policy_proto::route::{TOR, DIRECT, NYM};
 
 use crate::direct_only::direct_refused;
 use crate::pick::{pick, Route};
@@ -42,8 +42,8 @@ fn time_sync_is_skipped_unless_direct_and_says_why() {
     assert_eq!(direct_refused(Some(DIRECT)), None);
     let nym = direct_refused(Some(NYM)).unwrap_or_default();
     assert!(nym.contains("Nym mixnet") && nym.contains("anonymous"), "{nym}");
-    let anyone = direct_refused(Some(ANYONE)).unwrap_or_default();
-    assert!(anyone.contains("Anyone") && anyone.contains("anonymous"), "{anyone}");
+    let tor = direct_refused(Some(TOR)).unwrap_or_default();
+    assert!(tor.contains("Tor") && tor.contains("anonymous"), "{tor}");
     /* Run before the store is up: unreadable is the default, the mixnet. */
     let unread = direct_refused(None).unwrap_or_default();
     assert!(unread.contains("could not be read") && unread.contains("Nym mixnet"), "{unread}");

@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host proofs for the crypto pool's RSA scheme selection.
+//! Host proofs for the crypto pool: its RSA scheme selection, and the
+//! handlers that hold keys and plaintext.
 //!
 //! The scheme module below is the file the capsule compiles, not a copy. The
 //! vector is a directory authority certificate the network really served, and
@@ -26,8 +27,15 @@ extern crate alloc;
 pub mod rsa_scheme;
 
 mod cert;
+// The pool's protocol and secret-holding handlers, from the capsule's files,
+// for the handler proofs (tests/handlers.rs).
+#[path = "../../capsule_crypto/src/protocol/mod.rs"]
+pub mod protocol;
+pub mod server;
 mod spki;
 
+#[cfg(test)]
+mod handler_tests;
 #[cfg(test)]
 mod tests;
 

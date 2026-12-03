@@ -20,6 +20,9 @@ use crate::syscall::abi::tag4;
 
 /// Program stdout: the caller's own `proc.<pid>` inbox, never serial; needs only IPC.
 pub const SYS_STDOUT_WRITE: u64 = tag4(b"MSOW");
+/// Program stderr: by the process's stderr route, which by default is its
+/// stdout's; needs only IPC.
+pub const SYS_STDERR_WRITE: u64 = tag4(b"MSEW");
 /// Output only the caller's launcher reads: never serial, whatever the caps.
 pub const SYS_PRIVATE_WRITE: u64 = tag4(b"MPVW");
 /// The package store's sectors, written and read on the disk the block layer chose.

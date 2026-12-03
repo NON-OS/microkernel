@@ -44,10 +44,10 @@ There is no login and no password. The `login` service starts with nothing on sc
    - A wired card is used as soon as a cable is plugged in, without asking. On QEMU, virtio-net, e1000, e1000e, igb, RTL8139, PCnet, vmxnet3 and Tulip each got an address that way (`docs/release-evidence/0.9.3/drivers/`). The RTL8169 driver's fix for [the receive fault](../drivers/ethernet/README.md#the-receive-fault) is proven on the host only, since QEMU has no model of that chip.
 
    On Safe Mode and Air-Gapped boots the step says `This boot runs no network: the boot menu chose it.` See [Wi-Fi and networking](../using/wifi-and-networking.md).
-6. Network route. Which network the browser and the Terminal use. The screen describes Qwen downloads under each choice, but they do not follow it: downloads for an install, a Qwen model or a Linux package go over the [Anyone network](../overview/glossary-amnesic-boot.md#anyone-network) whatever this step says, unless you ask for one download to go direct.
+6. Network route. Which network the browser and the Terminal use. The screen describes Qwen downloads under each choice, but they do not follow it: downloads for an install, a Qwen model or a Linux package go over [Tor](../overview/glossary-stark-proof.md#tor-network) whatever this step says, unless you ask for one download to go direct.
    - `Nym mixnet (default)`: hides who you talk to, even from someone watching the whole internet. Pages and downloads are slow.
-   - `Anyone network`: onion routing through three relays, much faster than the mixnet. Someone watching both ends at once could match the traffic.
-   - `Direct`: no anonymity network. Every site and your own network see this machine's address. The wallet still reads the chain over [Nym](../overview/glossary-linux-personality.md#nym-mixnet) or Anyone.
+   - `Tor`: onion routing through three relays, much faster than the mixnet. Someone watching both ends at once could match the traffic.
+   - `Direct`: no anonymity network. Every site and your own network see this machine's address. The wallet still reads the chain over [Nym](../overview/glossary-linux-personality.md#nym-mixnet) or Tor.
 
    A route that fails never falls back to another, and Settings changes the choice later. See [Privacy networks](../using/privacy-network.md).
 7. Privacy. Three statements, with no switch:
@@ -115,7 +115,7 @@ Amnesic starts the desktop. Install holds the answers in memory for the installe
   - The network list, every 2 seconds, strongest first: `POLL_MS` and `refresh`, `userland/capsule_setup_wizard/src/network/poll.rs:13-55`.
   - Open networks refused: `OpenNetwork`, `userland/nonos_wifi_core/src/mlme/beacon.rs:50-51`.
   - The remembered network stays behind: `gather`, `userland/nonos_disk/src/carry/gather.rs:35-90`.
-  - Downloads over Anyone: `for_installs`, `userland/nonos_route_link/src/chosen.rs:50-52`.
+  - Downloads over Tor: `for_installs`, `userland/nonos_route_link/src/chosen.rs:50-52`.
   - The privacy statements: `FACTS`, `userland/capsule_setup_wizard/src/render/screens/privacy.rs:10-18`.
   - Random MAC addresses: `draw`, `userland/capsule_driver_e1000/src/init/station_address.rs:24-26`; `program`, `userland/capsule_driver_rtl8169/src/init/mac.rs:27-29`; `draw`, `userland/capsule_driver_rtl8821ce/src/station.rs:24-26`; for the drivers the screen does not name, `apply`, `userland/nonos_mac/src/local.rs:53`.
   - The Qwen step's starting row: `default_row`, `userland/capsule_setup_wizard/src/qwen/default.rs:78-86`, and `STICK_TIER`, `userland/capsule_model_fetch/src/need.rs:96`.

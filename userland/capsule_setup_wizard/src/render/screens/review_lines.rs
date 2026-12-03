@@ -43,7 +43,7 @@ pub fn net_line(ctx: &Context) -> &'static [u8] {
 
 pub fn route_line(ctx: &Context) -> &'static [u8] {
     match crate::render::screens::route::route(ctx.route_sel) {
-        nonos_policy_proto::route::ANYONE => {
+        nonos_policy_proto::route::TOR => {
             b"Network: Tor for the browser and downloads."
         }
         nonos_policy_proto::route::DIRECT => {

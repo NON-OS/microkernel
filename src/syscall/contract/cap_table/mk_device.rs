@@ -44,6 +44,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
 
         SyscallNumber::MkDebug => caps.can_debug(),
         SyscallNumber::MkStdoutWrite | SyscallNumber::MkPrivateWrite => caps.can_ipc(),
+        SyscallNumber::MkStderrWrite => caps.can_ipc(),
         SyscallNumber::MkStoreWrite | SyscallNumber::MkStoreRead => caps.can_store_write(),
         SyscallNumber::MkDataImport
         | SyscallNumber::MkDataPassphrase
@@ -85,8 +86,11 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         SyscallNumber::MkPeerPin | SyscallNumber::MkPeerUnpin => {
             caps.can_foreign_exec() && caps.can_surface_create()
         }
-        /* Their handlers admit only the Linux run role: its own pid; a SERVES pair. */
-        SyscallNumber::MkLinuxRunNet | SyscallNumber::MkServeOne => caps.can_foreign_exec(),
+        /* Its handler admits only the Linux run role's SERVES pair. */
+        SyscallNumber::MkServeOne => caps.can_foreign_exec(),
+        // Retired (microkernel/retired.rs): EINVAL to every caller, so no
+        // gate answers first.
+        SyscallNumber::MkLinuxRunNet => caps.is_valid(),
 
         _ => return None,
     })

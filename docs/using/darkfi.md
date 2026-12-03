@@ -20,7 +20,7 @@ Opening it runs `nonos-drk` (tools/nix/sources/drk-prompt.c):
 1. **A passphrase.** The first run asks for the wallet's passphrase, twice, 8 characters or more. It writes drk's own config at the commit into the home, `/root/.config/darkfi/drk_config.toml` (mode 0600), with that passphrase in place of drk's default `changeme`, which drk refuses. drk's `fun`, a sound for each payment, is off, as a box has no audio.
 2. **The wallet.** It makes the wallet (`wallet --initialize`), its first key (`wallet --keygen`), and makes that the default address.
 3. **The prompt.** `drk testnet>` runs drk once per line: `wallet --address`, `wallet --balance`, `scan`, `transfer …`. One `|` joins two commands, as in `transfer 1 DRK <address> | broadcast`.
-4. **The node.** `:node tcp://host:port` (or `tcp+tls://`) names the darkfid it asks, a node you run elsewhere, reached over Anyone. It never learns your address, but it sees which coins your wallet asks about. Until one is set, a command that needs a node says the connection was refused.
+4. **The node.** `:node tcp://host:port` (or `tcp+tls://`) names the darkfid it asks, a node you run elsewhere, reached over Tor. It never learns your address, but it sees which coins your wallet asks about. Until one is set, a command that needs a node says the connection was refused.
 
 | Type | To |
 |---|---|
@@ -65,17 +65,17 @@ Opening it runs `nonos-darkirc` (tools/nix/sources/darkirc-launch.c):
 
 *host-tested*: the launcher, darkirc and sic run together in a chroot, sic gets the welcome and the channels' topics, a line sent to `#dev` comes back, darkirc stops with sic, and the home is 1.2 MB. *design*: on a device.
 
-**How it reaches its peers.** The config its content carries is DarkFi's own at the commit. It allows one transport, `tcp+tls`, and names two seeds, `lilith0.dark.fi:25551` and `lilith1.dark.fi:25551`. darkirc dials them as plain connects, which the box carries over Anyone by name. The peers a seed then gives it are dialled the same way, on the ports they advertise; darkirc's own default is 26661. So DarkIRC joins its peers only through an Anyone exit whose policy lets 25551 out, and then the peers' ports.
+**How it reaches its peers.** The config its content carries is DarkFi's own at the commit. It allows one transport, `tcp+tls`, and names two seeds, `lilith0.dark.fi:25551` and `lilith1.dark.fi:25551`. darkirc dials them as plain connects, which the box carries over Tor by name. The peers a seed then gives it are dialled the same way, on the ports they advertise; darkirc's own default is 26661. So DarkIRC joins its peers only through a Tor exit whose policy lets 25551 out, and then the peers' ports.
 
-- When no exit in the consensus lets the port out, the connect now fails at once with ENETUNREACH, and the Terminal says `[LINUX] net: Anyone could not open a stream: no exit in the consensus lets this port out`. It no longer waits 45 s. darkirc tries its other seed, sic still starts, and the channels stay empty.
-- The same config names two other seeds, on port 25552, as Tor onion services (`tor://...onion`). They are left out. This build has no tor transport, and an Anyone exit cannot reach a Tor `.onion` host in any case: they are not Anyone services.
-- darkirc v0.5.0 has a `socks5` transport that could dial an Anyone service through the box's SOCKS endpoint at 127.0.0.1:9050. It is built only with i2p, which this build leaves out, and DarkFi runs no seed as an Anyone (`.anyone`) service.
+- When no exit in the consensus lets the port out, the connect now fails at once with ENETUNREACH, and the Terminal says `[LINUX] net: Tor could not open a stream: no exit in the consensus lets this port out`. It no longer waits 45 s. darkirc tries its other seed, sic still starts, and the channels stay empty.
+- The same config names two other seeds, on port 25552, as Tor onion services (`tor://...onion`). They are left out: darkirc dials a `tor://` seed only through its own tor transport, which this build does not have.
+- darkirc v0.5.0 has a `socks5` transport that could dial through the box's SOCKS endpoint at 127.0.0.1:9050. It is built only with i2p, which this build leaves out.
 
-What remains outside NØNOS: an Anyone exit that accepts 25551 and 26661, or a DarkFi seed on a port exits carry, such as 443, or one published as an Anyone service. *design*: neither is in place, and no device has been seen to join DarkIRC's peers.
+What remains outside NØNOS: a Tor exit that accepts 25551 and 26661, or a DarkFi seed on a port exits carry, such as 443. *design*: neither is in place, and no device has been seen to join DarkIRC's peers.
 
 ## Install them
 
-They come from the NØNOS package mirror. On the 0.9.3 release image that is `http://mirror.nonos.software/linux/<blake3>.tar`, fetched over Anyone. On a development boot it is `tools/nonos-mirror-relay --content <dir>` ([the development mirror](../build/dev-mirror.md)). Plain HTTP is enough: each listing's signature pins the content's BLAKE3, which the device checks before unpacking ([the catalogue](../userland/marketplace-catalogue.md#apps-built-from-source)). From the Terminal:
+They come from the NØNOS package mirror. On the 0.9.3 release image that is `http://mirror.nonos.software/linux/<blake3>.tar`, fetched over the Anyone network that release joined; images built since fetch it over Tor. On a development boot it is `tools/nonos-mirror-relay --content <dir>` ([the development mirror](../build/dev-mirror.md)). Plain HTTP is enough: each listing's signature pins the content's BLAKE3, which the device checks before unpacking ([the catalogue](../userland/marketplace-catalogue.md#apps-built-from-source)). From the Terminal:
 
 ```
 market install linux.nonos-darkfi-app
@@ -98,7 +98,7 @@ or choose them in the Marketplace's Linux tab. *host-tested* (the listing and th
 
 ## How it reaches the network
 
-The chat app and DarkIRC dial DarkFi's seeds, `tcp+tls://lilith0.dark.fi:25551` and `lilith1`, then the peers they name. Every peer is dialled over Anyone, or Nym when that is the chosen network, never direct, and a failure never falls back to the clear net. A seed's name is resolved at the exit, never in the clear. *design*
+The chat app and DarkIRC dial DarkFi's seeds, `tcp+tls://lilith0.dark.fi:25551` and `lilith1`, then the peers they name. Every peer is dialled over Tor, or Nym when that is the chosen network, never direct, and a failure never falls back to the clear net. A seed's name is resolved at the exit, never in the clear. *design*
 
 The wallet dials only the node you name, and the local dev chain dials nothing. Port 25551 is not in every exit's policy. net.anon draws a circuit to an exit that takes the stream's port, and sends a refused open once more to another exit. The tor and i2p transports are built out. *host-tested* (net.anon's exit-port proofs)
 

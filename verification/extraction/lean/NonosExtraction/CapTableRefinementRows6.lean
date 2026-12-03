@@ -21,6 +21,27 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkStoreRead (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkStoreRead l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkStoreRead)) := by
+  have e : Formal.lookupReq (tag .MkStoreRead) = some ((.and (.has 26) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkKeeping (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkKeeping l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkKeeping)) := by
+  have e : Formal.lookupReq (tag .MkKeeping) = some (.valid : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkDataImport (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkDataImport l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDataImport)) := by
+  have e : Formal.lookupReq (tag .MkDataImport) = some ((.and (.and (.has 26) .valid) (.and (.has 6) .valid)) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkDataStat (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkDataStat l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDataStat)) := by
@@ -67,27 +88,6 @@ theorem row_MkDataRemove (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkDataRemove l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDataRemove)) := by
   have e : Formal.lookupReq (tag .MkDataRemove) = some ((.and (.has 34) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkUserObjPut (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkUserObjPut l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkUserObjPut)) := by
-  have e : Formal.lookupReq (tag .MkUserObjPut) = some ((.and (.has 40) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkUserObjRead (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkUserObjRead l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkUserObjRead)) := by
-  have e : Formal.lookupReq (tag .MkUserObjRead) = some ((.and (.has 40) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkUserObjSize (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkUserObjSize l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkUserObjSize)) := by
-  have e : Formal.lookupReq (tag .MkUserObjSize) = some ((.and (.has 40) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

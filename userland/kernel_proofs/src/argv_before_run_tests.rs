@@ -17,8 +17,9 @@
 //! A process's arguments are set inside its spawn, before it is queued to
 //! run, never after the spawn returns: set after, they raced its first
 //! instruction, and on KVM an install read none and ran in a program's heap.
-//! So `set_argv` is called by the spawn's admit step and the terminal run's
-//! admission alone, and the admit step comes before the run queue.
+//! So `set_argv` is called by the spawn's admit step, a local build's install
+//! and the terminal run's admission alone, and each comes before the run
+//! queue (a local build's: process::local_build::spawn_tests).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -56,7 +57,8 @@ fn only_the_spawn_sets_a_process_arguments() {
         .collect();
     callers.sort();
     let admit = "kernel_core/process_spawn/capsule_spawn/runner/install/admit.rs";
-    assert_eq!(callers, [admit, "userspace/capsule_linux/terminal/admit.rs"]);
+    let local = "kernel_core/process_spawn/capsule_spawn/runner/install/local_finish.rs";
+    assert_eq!(callers, [admit, local, "userspace/capsule_linux/terminal/admit.rs"]);
 }
 
 #[test]

@@ -29,7 +29,7 @@ use std::path::Path;
 use crate::install::apps::{all as apps, wanted, Wanted};
 use crate::install::family::{split, Family};
 use crate::install::fetch_exit::{
-    of_errno, ANYONE_NO_EXIT, ANYONE_UNREACHABLE, BUSY, DONE, LOCKED, MIRROR_UNREACHABLE, MISMATCH,
+    of_errno, TOR_NO_EXIT, TOR_UNREACHABLE, BUSY, DONE, LOCKED, MIRROR_UNREACHABLE, MISMATCH,
     NO_CATALOGUE, NO_MEMORY, NO_NETWORK, NO_ROOM, NO_VOLUME, NYM_NO_EXIT, NYM_UNREACHABLE, REFUSED,
     UNKEPT, USAGE, VOLUME_FAILED,
 };
@@ -67,10 +67,10 @@ const MODEL_WHYS: [Why; 18] = [
     Why::MODEL_UNKEPT,
     Why::MODEL_TOO_LARGE,
     Why::NYM_UNREACHABLE,
-    Why::ANYONE_UNREACHABLE,
+    Why::TOR_UNREACHABLE,
     Why::MIRROR_UNREACHABLE,
     Why::NYM_NO_EXIT,
-    Why::ANYONE_NO_EXIT,
+    Why::TOR_NO_EXIT,
 ];
 
 /* The tail and program of each listing in the market's guest list. */

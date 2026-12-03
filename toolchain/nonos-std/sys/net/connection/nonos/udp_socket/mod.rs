@@ -16,12 +16,13 @@
 
 // A UDP socket over net.sockets. Holds its handle through a `Socket`
 // descriptor (so close is RAII in the fd table) and the bound local address.
-// The operations are split by concern into the sibling bind, io and options
-// modules.
+// The operations are split by concern into the sibling bind, io, recv and
+// options modules.
 
 mod bind;
 mod io;
 mod options;
+mod recv;
 
 use super::socket::Socket;
 use super::transport::unspecified;

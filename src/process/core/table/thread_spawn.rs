@@ -83,6 +83,7 @@ pub fn spawn_thread_parked(parent_pid: Pid, entry: u64, stack: u64) -> Result<Pi
         let _creator = parent.state.lock();
         pcb.stopped.store(parent.is_stopped(), Ordering::Release);
     }
+    super::super::local_build::inherit(&pcb, &parent);
     crate::process::caps::rebind_address_space(&pcb).ok_or("boot session nonce missing")?;
     let thread = alloc::sync::Arc::clone(&pcb);
     PROCESS_TABLE.add(pcb);

@@ -21,6 +21,34 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkAcpiExternalPort (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkAcpiExternalPort l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiExternalPort)) := by
+  have e : Formal.lookupReq (tag .MkAcpiExternalPort) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkAcpiReserved (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkAcpiReserved l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiReserved)) := by
+  have e : Formal.lookupReq (tag .MkAcpiReserved) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkAcpiProximity (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkAcpiProximity l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiProximity)) := by
+  have e : Formal.lookupReq (tag .MkAcpiProximity) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkNumaNodeOf (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkNumaNodeOf l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkNumaNodeOf)) := by
+  have e : Formal.lookupReq (tag .MkNumaNodeOf) = some ((.has 15) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkNumaDistance (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkNumaDistance l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkNumaDistance)) := by
@@ -60,34 +88,6 @@ theorem row_MkBootLogo (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkBootLogo l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkBootLogo)) := by
   have e : Formal.lookupReq (tag .MkBootLogo) = some (.valid : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkAcpiFirstPass (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkAcpiFirstPass l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiFirstPass)) := by
-  have e : Formal.lookupReq (tag .MkAcpiFirstPass) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkAcpiSlot (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkAcpiSlot l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiSlot)) := by
-  have e : Formal.lookupReq (tag .MkAcpiSlot) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkAcpiMeasured (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkAcpiMeasured l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiMeasured)) := by
-  have e : Formal.lookupReq (tag .MkAcpiMeasured) = some ((.and (.has 31) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkAcpiLoaded (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkAcpiLoaded l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAcpiLoaded)) := by
-  have e : Formal.lookupReq (tag .MkAcpiLoaded) = some ((.and (.has 41) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

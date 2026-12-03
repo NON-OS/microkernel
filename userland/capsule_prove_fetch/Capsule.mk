@@ -1,6 +1,6 @@
 # prove-fetch capsule. nonos.prove.fetch: carries kind-1 proof
 # containers between app.store or market.index and the proof relay, over Nym
-# or Anyone and never directly. It uploads only bytes that are a container,
+# or Tor and never directly. It uploads only bytes that are a container,
 # under the anchor it recomputes, and keeps a download only when it hashes
 # to the anchor asked for, so it is never a general egress.
 #

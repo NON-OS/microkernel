@@ -18,6 +18,8 @@ mod admit;
 mod install;
 mod install_caps;
 mod load_elf_into_pid;
+pub(crate) mod local;
+mod local_finish;
 mod own_inboxes;
 mod params;
 mod priority;

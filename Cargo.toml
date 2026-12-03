@@ -127,6 +127,8 @@ sched = []
 # arms the kernel-side spawner; every name below maps 1:1 to a capsule directory under `userland/`.
 nonos-capsule-proof-io          = []
 nonos-capsule-std-proof         = []
+nonos-capsule-go-proof          = []
+nonos-capsule-go-tests          = []
 # nonos.shield: the NOX Shield wallet service the wallet window calls.
 nonos-capsule-shield            = []
 # Test 5, the pinned wallet vectors proved on the machine: development images

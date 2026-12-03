@@ -16,7 +16,7 @@
 
 //! How long a read waits for the far end's first bytes, by the network it
 //! crosses, for a route and for a stream's proxy alike: one number per
-//! network. A Nym or Anyone answer crosses several relays each way, the
+//! network. A Nym or Tor answer crosses several relays each way, the
 //! mixnet delaying every packet on purpose, so it can be many seconds out.
 
 use crate::pick::Route;
@@ -24,15 +24,15 @@ use crate::refusal::Proxy;
 
 /// Through the Nym mixnet.
 pub const NYM_PATIENCE_MS: u64 = 60_000;
-/// Through the Anyone onion network, to a host or an onion service.
-pub const ANYONE_PATIENCE_MS: u64 = 30_000;
+/// Through Tor, to a host or an onion service.
+pub const TOR_PATIENCE_MS: u64 = 30_000;
 
 impl Proxy {
     /// The patience of a stream through this proxy.
     pub fn patience_ms(self) -> u64 {
         match self {
             Proxy::Nym => NYM_PATIENCE_MS,
-            Proxy::Anyone | Proxy::AnyoneService | Proxy::AnyoneName => ANYONE_PATIENCE_MS,
+            Proxy::Tor | Proxy::OnionService => TOR_PATIENCE_MS,
         }
     }
 }
@@ -43,7 +43,7 @@ impl Route {
     pub fn patience_ms(self) -> u64 {
         match self {
             Route::Nym(_) => NYM_PATIENCE_MS,
-            Route::Anon(_) => ANYONE_PATIENCE_MS,
+            Route::Anon(_) => TOR_PATIENCE_MS,
             Route::Direct | Route::Down(_) => 0,
         }
     }

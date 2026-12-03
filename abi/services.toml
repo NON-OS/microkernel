@@ -1,0 +1,289 @@
+# The wire protocols of the userland services that language runtimes talk to
+# directly: the file store (vfs_pool), the socket layer (net.sockets) and the
+# resolver (net.dns). The C library, the Rust std platform layer and the Go
+# syscall package each speak these, so this file is the one place their op
+# numbers, frame layouts and error codes are fixed. A runtime that disagrees
+# with it is wrong; a service change lands here in the same commit.
+#
+# Read from the servers at 01f98632b5:
+#   userland/capsule_vfs/src/protocol/, src/server/handlers/
+#   userland/capsule_net_sockets/src/protocol/, src/server/, src/watch/
+#   userland/capsule_net_dns/src/protocol/, src/server/
+#   userland/capsule_net_core/src/protocol/dns.rs, src/server/handlers/dns/
+#
+# Every integer on the wire is little-endian. A service is found by name with
+# MSVL (MkServiceLookup), which yields its port, and called with MICL
+# (MkIpcCall: port, tx, tx_len, rx, rx_len, timeout_ms), which returns the
+# length of the reply or a negative errno from abi/syscalls.toml.
+
+version = 1
+
+# ---------------------------------------------------------------- vfs_pool
+
+[vfs]
+service = "vfs_pool"
+magic = 0x4E4F_5646            # "FVON" on the wire
+version = 1
+
+# Request: magic u32 | version u16 | op u16 | flags u16 | 0 u16
+#          | request_id u32 | payload_len u32 | payload
+# Reply:   the same 20-byte header, then status i32 (0, or a negative errno
+#          below), then the body. payload_len counts the status word.
+[vfs.frame]
+header_len = 20
+status_offset = 20
+body_offset = 24
+max_payload = 65536
+max_path = 255                 # a path is u8 length + bytes, absolute only
+max_data = 65536               # most a single READ returns or WRITE carries
+
+[vfs.ops]
+OPEN = 1           # pid u32, path, flags u32            -> handle u32
+CLOSE = 2          # pid u32, handle u32                 -> (none)
+READ = 3           # pid u32, handle u32, want u32       -> bytes (empty = end of file)
+WRITE = 4          # pid u32, handle u32, bytes          -> written u32
+STAT = 5           # pid u32, path                       -> size u64, flags u32 (bit0 dir,
+                   #                                        bit1 writable), mtime_ms u64
+LIST = 6           # pid u32, path                       -> repeated (len u8, name; a trailing '/' marks a directory)
+                   # The names are whole stored paths, not entries: every path
+                   # that begins with the prefix, at every depth, the directory
+                   # itself and siblings that only share the prefix included.
+                   # A runtime keeps those under "<dir>/" ("/" for the root),
+                   # cuts each to its first component, and takes each once; it
+                   # is a directory if marked or if anything is beneath it.
+                   # Names over 255 bytes, whatever passes MAX_LIST_BYTES
+                   # (65536), and paths the caller may not see (another
+                   # process's private scratch, a guarded tree) are left out
+                   # with no error, so a large directory reads short: there is
+                   # no continuation.
+HEALTHCHECK = 7
+MKDIR = 8          # pid u32, path
+UNLINK = 9         # pid u32, path
+RENAME = 10        # pid u32, old path, new path
+RMDIR = 11         # pid u32, path
+COPY = 12
+TRUNCATE = 13      # pid u32, path, size u64
+USAGE = 14
+CHMOD = 15
+SEEK = 16          # pid u32, handle u32, whence u8, offset i64 -> position u64
+DIRSTAT = 22
+GENERATION = 26
+# 17..21, 23..25 are store and journal operations no runtime issues.
+
+[vfs.open_flags]
+CREATE = 0x1
+TRUNC = 0x2
+APPEND = 0x4
+EXCL = 0x8
+# EXCL with CREATE creates the file and refuses with EEXIST if the name is
+# taken, inside the store in the one request, so two programs creating the
+# same name never both succeed: O_CREAT|O_EXCL, lock files and mkstemp-style
+# names are one OPEN. EXCL without CREATE is EINVAL.
+
+[vfs.seek]
+SET = 0
+CUR = 1
+END = 2
+
+# The status word is already a negative errno in the abi/syscalls.toml space.
+[vfs.status]
+ENOENT = -2
+EIO = -5
+EBADF = -9
+EACCES = -13
+EBUSY = -16
+EEXIST = -17
+ENODEV = -19
+ENOTDIR = -20
+EISDIR = -21
+EINVAL = -22
+ENOSPC = -28
+ENOTEMPTY = -39
+EMSGSIZE = -90
+EUCLEAN = -117     # the store found itself inconsistent; a runtime reports EIO
+
+# ------------------------------------------------------------- net.sockets
+
+[sockets]
+service = "net.sockets"
+magic = 0x4E53_4B54
+version = 1
+
+# Request: magic u32 | version u16 | op u16 | 0 u32 | request_id u32
+#          | payload_len u32 | payload
+# Reply:   magic u32 | version u16 | op u16 | status u16 | 0 u16
+#          | request_id u32 | payload_len u32 | payload
+# Unlike vfs_pool the status is a u16 code from [sockets.status], at offset 8.
+[sockets.frame]
+header_len = 20
+status_offset = 8
+body_offset = 20
+max_send = 1536    # what one SEND is sized for; a runtime splits larger writes
+max_recv = 32768   # the server clamps a RECV's asked size to this
+
+# An endpoint is handle u32, ipv4 [u8; 4], port u16 (10 bytes). The socket
+# layer is IPv4 only: family 4 is the only family SOCKET accepts.
+[sockets.ops]
+HEALTHCHECK = 1
+SOCKET = 2         # family u16 (= 4), kind u16             -> handle u32
+BIND = 3           # endpoint (the address is ignored). Port 0 is BAD_ADDR for a
+                   # stream; a datagram socket given 0 takes a free port from
+                   # 49152..65535, which the reply does not name.
+LISTEN = 4         # handle u32
+ACCEPT = 5         # handle u32                             -> handle u32
+CONNECT = 6        # endpoint; the reply waits for the TCP handshake (8 s at most)
+SEND = 7           # handle u32, bytes
+RECV = 8           # handle u32 [, seq u32 [, want u32]]   -> bytes
+                   # A reader that numbers its reads sends seq; a call that
+                   # failed before its answer arrived is sent again with the
+                   # same seq, and the service hands back what it had already
+                   # taken off the connection for it. Without want the
+                   # service sends at most 1536 bytes. A datagram's bytes
+                   # start with its sender: ipv4 [u8; 4], port u16.
+CLOSE = 9          # handle u32
+GETSOCKOPT = 10    # handle u32 -> kind u32, flags u32 (bit0 bound, bit1 listening,
+                   #               bit2 has peer, bit3 has transport), transport u32, 0 u32
+SETSOCKOPT = 11    # handle u32, level u16, opt u16 (only mixnet cover traffic exists)
+CONNECT_HOST = 12  # handle u32, port u16, len u16, name (1..=253 bytes),
+                   # resolved inside the socket layer
+POLL = 13          # handle u32 -> bits u8 (bit0 readable, bit1 writable, bit2
+                   # finished: the peer will send nothing more and nothing is
+                   # left to read). A stream asks net.tcp's op 10, which
+                   # net.core serves (the standard image, net-core feature) and
+                   # the legacy split stack (capsule_net_tcp) does not: there
+                   # POLL fails with NO_TRANSPORT for every stream, and a
+                   # runtime must not read that failure as a dead connection.
+                   # A datagram socket answers by its bound port.
+CONNECT_NB = 14    # endpoint; returns once the connection attempt is started,
+                   # and POLL's writable bit says it is established
+WATCH = 15         # handle u32, interest u8 (1 readable, 2 writable), 0 [u8; 3],
+                   # token u64, waiter u32 (20 bytes)        -> level u8
+UNWATCH = 16       # handle u32
+ARM = 17           # seq u64 (0 for none)                   -> a doorbell
+                   # Readiness pushed instead of polled. WATCH names a thread
+                   # of the caller's own process to ring with the token when
+                   # the socket's readiness rises, and answers the level now;
+                   # level and doorbell bits are 1 readable, 2 writable, 4 hung
+                   # up, 8 failed. A doorbell is a message to that thread:
+                   # magic u32 "NRDY" | version u16 (1) | port u32 | seq u64
+                   # | count u16 | more u8 | 0 u8 | count x (token u64, bits u32).
+                   # ARM, sent by the waiter thread itself, acknowledges the
+                   # doorbell named by seq and answers, in the same layout under
+                   # seq 0, everything that thread has yet to be told. A
+                   # mixnet socket cannot be watched (BAD_KIND).
+
+[sockets.kind]
+STREAM = 1
+DATAGRAM = 2
+MIXNET = 3
+
+# The errno a runtime reports for each code. NO_TRANSPORT is the server's
+# catch-all for a failure below it, so its errno depends on the op.
+[sockets.status]
+OK = { code = 0 }
+BAD_MAGIC = { code = 1, errno = "EPROTO" }
+BAD_VERSION = { code = 2, errno = "EPROTO" }
+BAD_OP = { code = 3, errno = "EPROTO" }
+BAD_LEN = { code = 4, errno = "EINVAL" }
+NO_HANDLE = { code = 5, errno = "EBADF" }
+NO_TRANSPORT = { code = 6, errno = { CONNECT = "ENOTCONN", CONNECT_NB = "ENOTCONN", BIND = "EADDRINUSE", LISTEN = "EADDRINUSE", ACCEPT = "ECONNABORTED", SEND = "EPIPE", RECV = "ECONNRESET", POLL = "ENOTCONN", other = "EIO" } }
+TABLE_FULL = { code = 7, errno = "ENFILE" }
+BAD_FAMILY = { code = 8, errno = "EAFNOSUPPORT" }
+BAD_KIND = { code = 9, errno = "EPROTONOSUPPORT" }
+NOT_BOUND = { code = 10, errno = "EINVAL" }
+NOT_CONNECTED = { code = 12, errno = "ENOTCONN" }
+ALREADY_BOUND = { code = 13, errno = "EINVAL" }
+BAD_ADDR = { code = 14, errno = "EADDRNOTAVAIL" }
+NAME_REFUSED = { code = 15, errno = "EACCES" }
+NO_DNS = { code = 16, errno = "EHOSTUNREACH" }   # no DNS server reachable (a connect by name)
+BAD_WAITER = { code = 17, errno = "EINVAL" }     # WATCH named a thread outside the caller's process
+RX_EMPTY = { code = 18, errno = "EAGAIN" }       # a stream RECV with nothing queued yet
+# 11 is unassigned. An unknown code is EPROTO, never retried.
+#
+# NO_TRANSPORT on CONNECT is ENOTCONN, not ECONNREFUSED: the connect path
+# (capsule_net_sockets connect/pending/settle.rs) reports a refusal, a reset,
+# a lost link and the 8 s handshake deadline all as 6, so it cannot claim
+# refusal.
+#
+# A stream RECV tells its three cases apart: RX_EMPTY is nothing queued on a
+# connection still open (a blocking read waits and asks again, a non-blocking
+# one is EAGAIN); OK with no bytes is the end of the stream, the peer's FIN
+# with everything before it read (net.tcp's STATE is CloseWait, Closing,
+# TimeWait or LastAck, on either stack); NO_TRANSPORT is net.tcp refusing the
+# read, a connection that is gone. A connection net.core has reset and still
+# holds reads as RX_EMPTY (its STATE is closed, not one of the four), while
+# POLL sets bit2 for it, so a reader that polls sees it end as an end of file,
+# not ECONNRESET, until net.core tells the two apart.
+#
+# A datagram RECV and an ACCEPT still answer NO_TRANSPORT when nothing has
+# arrived yet (the transport's empty queue is folded into it); neither means
+# the socket is gone. An ACCEPT answers TABLE_FULL when a connection waits
+# but net.sockets holds every handle it may (the connection stays queued),
+# and NOT_BOUND once the listener itself is gone (the route left Direct, or
+# net.tcp stopped answering): the socket no longer listens and may listen
+# again.
+
+# ----------------------------------------------------------------- net.dns
+
+[dns]
+service = "net.dns"
+magic = 0x4E44_4E53
+version = 1
+
+# Two services register as net.dns, with codes that differ: net.core in the
+# standard image ([dns.core_status]) and capsule_net_dns on the legacy split
+# stack ([dns.status]). A runtime cannot tell which one answers, and reads a
+# code by the union below: the codes they share mean the same, and 10 is
+# EAI_FAIL in both.
+
+# The same 20-byte frame as net.sockets, status u16 at offset 8.
+[dns.frame]
+header_len = 20
+status_offset = 8
+body_offset = 20
+max_name = 255
+
+[dns.ops]
+HEALTHCHECK = 1
+RESOLVE_A = 2      # name bytes (1..=255, UTF-8) -> ipv4 [u8; 4]
+RESOLVE_AAAA = 3   # name bytes                  -> ipv6 [u8; 16]; legacy only
+FLUSH_CACHE = 4    # legacy only
+SET_UPSTREAM = 5   # privileged, legacy only; not for runtimes
+# net.core serves HEALTHCHECK and RESOLVE_A and answers every other op
+# BAD_OP: an AAAA lookup answered BAD_OP is no record of that type, not a
+# failure of the name.
+
+# capsule_net_dns: getaddrinfo results, and Go's DNSError classes, for each
+# code.
+[dns.status]
+OK = { code = 0 }
+BAD_MAGIC = { code = 1, eai = "EAI_FAIL" }
+BAD_VERSION = { code = 2, eai = "EAI_FAIL" }
+BAD_OP = { code = 3, eai = "EAI_FAIL" }
+BAD_LEN = { code = 4, eai = "EAI_FAIL" }
+TIMEOUT = { code = 6, eai = "EAI_AGAIN" }
+NXDOMAIN = { code = 7, eai = "EAI_NONAME" }
+SERVFAIL = { code = 8, eai = "EAI_AGAIN" }
+NAME_INVALID = { code = 9, eai = "EAI_NONAME" }
+PERM = { code = 10, eai = "EAI_FAIL" }
+# 5 is unassigned. An unknown code is EAI_FAIL. A lookup or call failure
+# (net.dns not registered, or MICL failing) is EAI_AGAIN.
+#
+# The RESOLVE handlers answer with the exchange's own status: NXDOMAIN,
+# TIMEOUT or SERVFAIL. A reply that carries no address of the asked type is
+# NXDOMAIN, as an empty answer section is.
+
+# net.core (src/protocol/dns.rs). smoltcp's resolver does not say why a
+# server answered without an address, so a name that does not exist is
+# SERVFAIL 10 here, never NXDOMAIN.
+[dns.core_status]
+OK = { code = 0 }
+BAD_MAGIC = { code = 1, eai = "EAI_FAIL" }
+BAD_VERSION = { code = 2, eai = "EAI_FAIL" }
+BAD_OP = { code = 3, eai = "EAI_FAIL" }          # RESOLVE_AAAA: no record of that type
+BAD_LEN = { code = 4, eai = "EAI_FAIL" }
+TIMEOUT = { code = 6, eai = "EAI_AGAIN" }        # no DNS server answered in time
+NAME_INVALID = { code = 9, eai = "EAI_NONAME" }
+SERVFAIL = { code = 10, eai = "EAI_FAIL" }       # no server gave an address, or the lookup was not held
+NO_LEASE = { code = 11, eai = "EAI_AGAIN" }      # no network address, so no server to ask yet
+NOT_DIRECT = { code = 12, eai = "EAI_FAIL" }     # the chosen route is not Direct: no lookup in the clear

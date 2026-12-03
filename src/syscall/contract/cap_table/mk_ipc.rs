@@ -34,6 +34,7 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
          */
         SyscallNumber::MkSetTls => caps.is_valid(),
         SyscallNumber::MkProcOutput => caps.can_ipc(),
+        SyscallNumber::MkProcError => caps.can_ipc(),
         SyscallNumber::MkProcInput => caps.can_ipc(),
         SyscallNumber::MkStdinRead => caps.can_ipc(),
         SyscallNumber::MkWait => caps.can_ipc(),
@@ -65,6 +66,12 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
          */
         SyscallNumber::MkCapGrant => caps.can_admin(),
         SyscallNumber::MkCapRevoke => caps.is_valid(),
+        /*
+         * A guest family's facts, for the anonymity fronts deciding its
+         * network grant: Network here, and the handler admits only the
+         * processes registered as those fronts (family_fact/front.rs).
+         */
+        SyscallNumber::MkFamilyFact => caps.can_network(),
 
         _ => return None,
     })

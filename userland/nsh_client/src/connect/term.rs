@@ -18,7 +18,7 @@
 //! raw mode for the session, so every key reaches the remote shell, and
 //! puts it back as it was when the session ends, however it ends. Ctrl-]
 //! is kept back: it closes the session. The window size goes to the host
-//! at login.
+//! at login, and again whenever it changes.
 
 use std::io::IsTerminal;
 use std::process::{Command, Stdio};

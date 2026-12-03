@@ -43,7 +43,7 @@ pub(super) fn finalize_teardown(pid: Pid) {
          * Output is kept for the parent to drain; requests and input have
          * no reader left.
          */
-        let _ = crate::ipc::nonos_inbox::unregister_all_but_stdout(pid);
+        let _ = crate::ipc::nonos_inbox::unregister_all_but_output(pid);
     }
 
     crate::syscall::microkernel::tty_table::forget(pid);

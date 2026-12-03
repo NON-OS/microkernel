@@ -14,13 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use alloc::vec::Vec;
 use nonos_libc::mk_uptime_ms;
 use spin::Mutex;
 
 use crate::reply::{open_reply, reply_message, Collected, Reassembly, Reply};
 use crate::sphinx::constants::ACK_PLAINTEXT_SIZE;
-use crate::state::{RX_DEPTH, TABLE};
+use crate::state::TABLE;
 use crate::surb::keys_held;
 use crate::trace;
 
@@ -46,7 +45,12 @@ pub fn route_reply(tcp_port: u32, payload: &[u8]) {
     // the far end sends back unprompted.
     if payload.len() == ACK_PLAINTEXT_SIZE {
         if crate::server::acknowledge(payload) {
-            trace::say_num(b"fragment acknowledged, still waiting on", crate::server::waiting() as u64);
+            // Sealed under our ack key and carried back: the link works.
+            crate::server::link_proven();
+            trace::say_num(
+                b"fragment acknowledged, still waiting on",
+                crate::server::waiting() as u64,
+            );
         } else {
             trace::say(b"fragment acknowledged again, or not one of ours");
         }
@@ -58,6 +62,8 @@ pub fn route_reply(tcp_port: u32, payload: &[u8]) {
         trace::say_num(b"push dropped: no reply block key matched, keys held", keys_held() as u64);
         return;
     };
+    // Opened under a key we handed out, so the link carries what we seal.
+    crate::server::link_proven();
     // It came back on one of our blocks, so the far end holds one fewer.
     TABLE.lock().with_sphinx_session(|session| session.surbs.spent());
     let mut pending = PENDING.lock();
@@ -89,7 +95,7 @@ pub fn route_reply(tcp_port: u32, payload: &[u8]) {
     match reply_message(&message) {
         Some(Reply::Data(body)) => {
             trace::say_num(b"reply delivered bytes", body.len() as u64);
-            deliver(body);
+            super::deliver::deliver(body);
             super::top_up::send_ahead(tcp_port);
         }
         // The far end has spent down to the reserve it keeps and will say
@@ -101,30 +107,6 @@ pub fn route_reply(tcp_port: u32, payload: &[u8]) {
         }
         None => {
             trace::say_num(b"push dropped: not a reply message, bytes", message.len() as u64);
-        }
-    }
-}
-
-/// Hand a reply to the session waiting on one.
-///
-/// A reply names no session: it came back on a block we handed out, and the
-/// session that handed it out is the one holding a destination.
-fn deliver(body: &[u8]) {
-    let mut owned = Vec::with_capacity(body.len());
-    owned.extend_from_slice(body);
-    let backlog = TABLE.lock().with_sphinx_session(|session| {
-        session.push(owned);
-        session.backlog()
-    });
-    // Half full means the reader has stopped collecting, and past full the
-    // oldest message goes: worth a line before that happens, not after.
-    if let Some((messages, bytes)) = backlog {
-        if messages > RX_DEPTH / 2 {
-            trace::say_two(
-                b"reader falling behind: messages, bytes",
-                messages as u64,
-                bytes as u64,
-            );
         }
     }
 }

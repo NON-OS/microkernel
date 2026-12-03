@@ -23,6 +23,8 @@ pub mod baked_apps;
 pub mod baked_names;
 #[cfg(test)]
 mod family_tests;
+#[cfg(test)]
+mod local_tests;
 #[path = "../../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/name_rule.rs"]
 pub mod rule;
 #[cfg(test)]

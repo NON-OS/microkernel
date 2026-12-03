@@ -24,9 +24,9 @@ use sha1::{Digest, Sha1};
 use super::find::find;
 use super::pem::pem;
 
-/// A certificate served by the Anyone authority at 49.13.145.234:9230 on
-/// 2026-09-18, byte for byte as it arrived.
-pub const CERT: &[u8] = include_bytes!("../../vectors/anyone-authority-cert.txt");
+/// gabelmoo's own certificate, as the Tor directory authority served it at
+/// 131.188.40.189:80/tor/keys/authority on 2026-11-27, byte for byte.
+pub const CERT: &[u8] = include_bytes!("../../vectors/tor-authority-cert.txt");
 
 /// The three pieces a signature check needs from a certificate.
 pub struct Certificate {
@@ -41,7 +41,7 @@ pub struct Certificate {
 /*
  * The signed span runs from "dir-key-certificate-version" up to and including
  * the first newline after "\ndir-key-certification". Read from
- * router_get_hash_impl in the fork's authcert_parse.c, which passes '\n' as the
+ * router_get_hash_impl in Tor's authcert_parse.c, which passes '\n' as the
  * terminator where the consensus boundary passes a space. Using the consensus
  * rule here yields a digest that never matches.
  */

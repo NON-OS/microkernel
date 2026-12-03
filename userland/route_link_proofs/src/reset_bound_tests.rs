@@ -40,7 +40,7 @@ fn an_open_the_kernel_never_has_room_for_is_silent_within_its_bound() {
     let spent = fake.0.borrow().now - start;
     assert!(spent <= OPEN_MS + 100, "the blocking open kept its bound: {spent}");
 
-    let Ok(mut o) = Opening::begin(Crowded(fake.clone(), crowd), Proxy::Anyone, "h", 1, 50) else {
+    let Ok(mut o) = Opening::begin(Crowded(fake.clone(), crowd), Proxy::Tor, "h", 1, 50) else {
         panic!("did not begin")
     };
     let start = fake.0.borrow().now;
@@ -49,7 +49,7 @@ fn an_open_the_kernel_never_has_room_for_is_silent_within_its_bound() {
         end = o.step(50);
         fake.0.borrow_mut().pause(40);
     }
-    assert_eq!(end, Slice::Failed(Proxy::Anyone.silent()));
+    assert_eq!(end, Slice::Failed(Proxy::Tor.silent()));
     let spent = fake.0.borrow().now - start;
     assert!(spent <= OPEN_MS + 300, "the sliced open kept its bound: {spent}");
     assert_eq!(fake.0.borrow().calls, 0, "nothing reached the proxy");

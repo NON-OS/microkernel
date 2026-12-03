@@ -85,6 +85,8 @@ SpawnWindow and every capability of the tool started; `log`, `capsules` and
 `receipt` need AttestRead, which the AttestRead versus Network split keeps
 from nsh.front. An escalation is refused, as no second-session launcher
 exists in the guest yet.
+The client sends the terminal's size at login and again whenever it changes
+(`nsh_client/src/connect/resize.rs`), each as a `WINDOW` frame.
 
 ## Ports
 
@@ -143,7 +145,7 @@ on `0.0.0.0:2222` through net.sockets' Direct route.
   both postures, and
   checks that it is this refusal that stops the build, not some other error.
 - **The Direct route.** net.sockets opens a listener only when the chosen
-  network is Direct, as it allows a name lookup. Under Nym or Anyone,
+  network is Direct, as it allows a name lookup. Under Nym or Tor,
   OP_LISTEN is refused with no transport and nsh.front keeps reopening
   without ever listening. A dev image that serves nsh must be set to Direct.
 - **No host-side record.** nsh.front holds no filesystem capability and keeps

@@ -52,6 +52,7 @@ def abiSyscalls : List (Nat × String × String) := [
   (1145848653, "MCLD", "MkCapsuleLoad"),
   (1180058445, "MCVF", "MkCapsuleVerify"),
   (1313887053, "MSPN", "MkProcSpawn"),
+  (1414678093, "MFRT", "MkFileRoot"),
   (1415071053, "MEXT", "MkExit"),
   (1279348813, "MPAL", "MkPidAlive"),
   (1413568333, "MWAT", "MkWait"),
@@ -72,9 +73,11 @@ def abiSyscalls : List (Nat × String × String) := [
   (1413562957, "MBAT", "MkBatteryStatus"),
   (1414746189, "MPST", "MkProcStat"),
   (1414877005, "MOUT", "MkProcOutput"),
+  (1381123405, "MERR", "MkProcError"),
   (1313427533, "MPIN", "MkProcInput"),
   (1146245965, "MSRD", "MkStdinRead"),
   (1464816461, "MSOW", "MkStdoutWrite"),
+  (1464161101, "MSEW", "MkStderrWrite"),
   (1465274445, "MPVW", "MkPrivateWrite"),
   (1381454669, "MSWR", "MkStoreWrite"),
   (1381126989, "MSRR", "MkStoreRead"),
@@ -170,6 +173,7 @@ def abiSyscalls : List (Nat × String × String) := [
   (1314213965, "MPUN", "MkPeerUnmap"),
   (1480934989, "MFEX", "MkForeignExec"),
   (1314016333, "MLRN", "MkLinuxRunNet"),
+  (1178682957, "MFAF", "MkFamilyFact"),
   (1448235853, "MSRV", "MkServeOne"),
   (1380733773, "MSLR", "MkSealRead"),
   (1414419277, "MSNT", "MkSealNote"),
@@ -259,6 +263,7 @@ def capTable : List (Nat × Req) := [
   (1145848653, (.and .valid (.and (.and (.has 0) (.has 3)) (.has 4)))), -- MkCapsuleLoad (mk_proc)
   (1180058445, (.and .valid (.and (.and (.has 0) (.has 3)) (.has 4)))), -- MkCapsuleVerify (mk_proc)
   (1313887053, (.and .valid (.and (.and (.and (.has 0) (.has 3)) (.has 4)) (.has 44)))), -- MkProcSpawn (mk_proc)
+  (1414678093, (.and .valid (.has 3))), -- MkFileRoot (mk_proc)
   (1415071053, .valid), -- MkExit (mk)
   (1279348813, .valid), -- MkPidAlive (mk)
   (1413568333, (.and (.has 3) .valid)), -- MkWait (mk_ipc)
@@ -279,9 +284,11 @@ def capTable : List (Nat × Req) := [
   (1413562957, .valid), -- MkBatteryStatus (mk)
   (1414746189, .valid), -- MkProcStat (mk)
   (1414877005, (.and (.has 3) .valid)), -- MkProcOutput (mk_ipc)
+  (1381123405, (.and (.has 3) .valid)), -- MkProcError (mk_ipc)
   (1313427533, (.and (.has 3) .valid)), -- MkProcInput (mk_ipc)
   (1146245965, (.and (.has 3) .valid)), -- MkStdinRead (mk_ipc)
   (1464816461, (.and (.has 3) .valid)), -- MkStdoutWrite (mk_device)
+  (1464161101, (.and (.has 3) .valid)), -- MkStderrWrite (mk_device)
   (1465274445, (.and (.has 3) .valid)), -- MkPrivateWrite (mk_device)
   (1381454669, (.and (.has 26) .valid)), -- MkStoreWrite (mk_device)
   (1381126989, (.and (.has 26) .valid)), -- MkStoreRead (mk_device)
@@ -376,7 +383,8 @@ def capTable : List (Nat × Req) := [
   (1262896717, (.and (.has 32) .valid)), -- MkForeignFork (mk_device)
   (1314213965, (.and (.has 32) .valid)), -- MkPeerUnmap (mk_device)
   (1480934989, (.and (.has 32) .valid)), -- MkForeignExec (mk_device)
-  (1314016333, (.and (.has 32) .valid)), -- MkLinuxRunNet (mk_device)
+  (1314016333, .valid), -- MkLinuxRunNet (mk_device)
+  (1178682957, (.and (.has 2) .valid)), -- MkFamilyFact (mk_ipc)
   (1448235853, (.and (.has 32) .valid)), -- MkServeOne (mk_device)
   (1380733773, (.and (.has 35) .valid)), -- MkSealRead (mk_trust)
   (1414419277, (.and (.has 32) .valid)), -- MkSealNote (mk_trust)
@@ -463,6 +471,7 @@ def sysMkMunmap : Nat := 1347245389 -- MUMP
 def sysMkCapsuleLoad : Nat := 1145848653 -- MCLD
 def sysMkCapsuleVerify : Nat := 1180058445 -- MCVF
 def sysMkProcSpawn : Nat := 1313887053 -- MSPN
+def sysMkFileRoot : Nat := 1414678093 -- MFRT
 def sysMkExit : Nat := 1415071053 -- MEXT
 def sysMkPidAlive : Nat := 1279348813 -- MPAL
 def sysMkWait : Nat := 1413568333 -- MWAT
@@ -483,9 +492,11 @@ def sysMkTimeAdjust : Nat := 1145132109 -- MTAD
 def sysMkBatteryStatus : Nat := 1413562957 -- MBAT
 def sysMkProcStat : Nat := 1414746189 -- MPST
 def sysMkProcOutput : Nat := 1414877005 -- MOUT
+def sysMkProcError : Nat := 1381123405 -- MERR
 def sysMkProcInput : Nat := 1313427533 -- MPIN
 def sysMkStdinRead : Nat := 1146245965 -- MSRD
 def sysMkStdoutWrite : Nat := 1464816461 -- MSOW
+def sysMkStderrWrite : Nat := 1464161101 -- MSEW
 def sysMkPrivateWrite : Nat := 1465274445 -- MPVW
 def sysMkStoreWrite : Nat := 1381454669 -- MSWR
 def sysMkStoreRead : Nat := 1381126989 -- MSRR
@@ -581,6 +592,7 @@ def sysMkForeignFork : Nat := 1262896717 -- MFFK
 def sysMkPeerUnmap : Nat := 1314213965 -- MPUN
 def sysMkForeignExec : Nat := 1480934989 -- MFEX
 def sysMkLinuxRunNet : Nat := 1314016333 -- MLRN
+def sysMkFamilyFact : Nat := 1178682957 -- MFAF
 def sysMkServeOne : Nat := 1448235853 -- MSRV
 def sysMkSealRead : Nat := 1380733773 -- MSLR
 def sysMkSealNote : Nat := 1414419277 -- MSNT
@@ -633,8 +645,8 @@ def sysMkAcpiMeasured : Nat := 1414349133 -- MAMT
 def sysMkAcpiLoaded : Nat := 1145848141 -- MALD
 def sysMkAcpiThermalLimit : Nat := 1280590157 -- MATL
 
-/-- Syscalls in the ABI: 201; claimed by the table: 201. -/
-def abiCount : Nat := 201
-def claimedCount : Nat := 201
+/-- Syscalls in the ABI: 205; claimed by the table: 205. -/
+def abiCount : Nat := 205
+def claimedCount : Nat := 205
 
 end Formal.Data

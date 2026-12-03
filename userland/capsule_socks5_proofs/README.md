@@ -43,7 +43,7 @@ package name is `socks5_proofs` (`Cargo.toml`); it depends on `spin` and `nonos_
   that cannot be placed dropped rather than read as messages.
 - `terminal_tests.rs`: the terminal's frames are read as numbered stream bytes, a lost answer is
   given again without the bytes being carried twice, and the terminal leaves only by the chosen
-  network: Direct only when chosen, Anyone through net.anon, and an unreadable policy store as
+  network: Direct only when chosen, Tor through net.anon, and an unreadable policy store as
   the mixnet, never direct (`an_unreadable_store_is_the_mixnet_and_never_direct`).
 - `gather_tests.rs`: a 100 KB flight reordered by the mixnet comes back whole in a handful of
   polls (`a_hundred_kilobyte_flight_comes_back_whole_in_a_handful_of_polls`), an answer waits

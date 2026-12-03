@@ -116,8 +116,8 @@ or graphics bit is asked for: the capsule never touches a device, a file or a su
  eight guards this boot gave up on are remembered, and a redraw avoids each of them and its
  /16. It is not kept across reboots.
 - Streams of different apps never share a circuit (`src/circuit/isolation.rs`). Each stream
- carries an isolation key: the caller's pid, which the kernel gives with the request and the
- caller cannot choose, and an optional tag the caller adds to divide its own streams (over
+ carries an isolation key: the caller's process (the thread group of the pid the kernel gives
+ with the request, which the caller cannot choose), and an optional tag the caller adds to divide its own streams (over
  SOCKS, the RFC 1929 username and password; over IPC, `OP_OPEN_STREAM_TAGGED`). A circuit
  takes the key of the first stream sent down it and keeps it until it is torn down; a stream
  of another key waits for a circuit of its own, and a kept rendezvous circuit to an onion

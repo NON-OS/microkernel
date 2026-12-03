@@ -53,7 +53,7 @@ fn dropping_a_stream_resets_it_at_the_proxy() {
 
 #[test]
 fn net_anon_answers_the_connect_once_its_exit_connects() {
-    let Ok(t) = Tunnel::open(FakeProxy::anon(6), Proxy::Anyone, "example.com", 443) else {
+    let Ok(t) = Tunnel::open(FakeProxy::anon(6), Proxy::Tor, "example.com", 443) else {
         panic!("did not open")
     };
     let n = t.carrier.numbered();
@@ -80,25 +80,25 @@ fn a_refused_connect_names_the_network_and_its_cause_and_is_reset() {
         (
             2,
             "the Nym exit's rules refuse that destination",
-            "the Anyone exit's policy refuses that destination",
+            "the Tor exit's policy refuses that destination",
         ),
         (
             4,
             "the Nym mixnet has no exit for that destination",
-            "the Anyone exit could not resolve the host",
+            "the Tor exit could not resolve the host",
         ),
         (
             5,
             "the Nym gateway refused the request",
-            "the host refused the connection from the Anyone exit",
+            "the host refused the connection from the Tor exit",
         ),
     ];
-    for (rep, nym, anyone) in cases {
+    for (rep, nym, tor) in cases {
         let fake = Shared::new(FakeProxy { rep, ..FakeProxy::nym() });
         assert_eq!(Tunnel::open(fake.clone(), Proxy::Nym, "h.example", 443).err(), Some(nym));
         assert_eq!(fake.0.borrow().resets, 2, "reset on open and on the way out");
         let fake = FakeProxy { rep, ..FakeProxy::anon(2) };
-        assert_eq!(Tunnel::open(fake, Proxy::Anyone, "h.example", 443).err(), Some(anyone));
+        assert_eq!(Tunnel::open(fake, Proxy::Tor, "h.example", 443).err(), Some(tor));
     }
 }
 
@@ -126,7 +126,7 @@ fn a_network_not_connected_yet_is_asked_again_from_a_reset_then_refused_in_time(
 fn a_dead_proxy_is_silent_within_a_bound() {
     let fake = Shared::new(FakeProxy { dead: true, ..FakeProxy::nym() });
     let start = fake.0.borrow().now;
-    let why = Tunnel::open(fake.clone(), Proxy::Anyone, "h.example", 443).err();
+    let why = Tunnel::open(fake.clone(), Proxy::Tor, "h.example", 443).err();
     assert_eq!(why, Some("net.anon stopped answering"));
     /* The reset going in, three tries at the greeting, the reset going out. */
     let spent = fake.0.borrow().now - start;
@@ -140,4 +140,22 @@ fn a_host_socks_cannot_carry_sends_nothing() {
     let why = Tunnel::open(fake.clone(), Proxy::Nym, &"a".repeat(256), 443).err();
     assert_eq!(why, Some(BAD_HOST));
     assert_eq!(fake.0.borrow().calls, 0);
+}
+
+/*
+ * net.anon's 0x0A, Tor unavailable (capsule_net_anon server/socks/rep.rs):
+ * refused at the first answer, never asked again within OPEN_MS as "not
+ * yet" is, for Tor and for an onion service alike.
+ */
+#[test]
+fn tor_unavailable_is_refused_at_once_and_not_asked_again() {
+    for proxy in [Proxy::Tor, Proxy::OnionService] {
+        let fake = Shared::new(FakeProxy { rep: 0x0A, ..FakeProxy::anon(2) });
+        let start = fake.0.borrow().now;
+        let why = Tunnel::open(fake.clone(), proxy, "h.example", 443).err();
+        assert_eq!(why, Some("Tor is unavailable"));
+        let f = fake.0.borrow();
+        assert!(f.resets <= 2, "one try, reset on the way out: {}", f.resets);
+        assert!(f.now - start < OPEN_MS / 4, "no wait for a network that will not come");
+    }
 }

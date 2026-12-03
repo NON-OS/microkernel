@@ -28,7 +28,7 @@ pub const WHY_BOOT_OFFLINE: u8 = 27;
 /// download that started and stopped (`WHY_MODEL_FETCH`). One code for
 /// each network, so the sentence names it.
 pub const WHY_NYM_UNREACHABLE: u8 = 28;
-pub const WHY_ANYONE_UNREACHABLE: u8 = 29;
+pub const WHY_TOR_UNREACHABLE: u8 = 29;
 pub const WHY_MIRROR_UNREACHABLE: u8 = 30;
 
 pub(super) fn network_reason(code: u8) -> Option<Reason> {
@@ -46,8 +46,8 @@ pub(super) fn network_reason(code: u8) -> Option<Reason> {
              model mirror. Check the network, or choose another in Settings",
             true,
         ),
-        WHY_ANYONE_UNREACHABLE => said(
-            "Anyone is not reachable from this machine: no connection through it reached the \
+        WHY_TOR_UNREACHABLE => said(
+            "Tor is not reachable from this machine: no connection through it reached the \
              model mirror. Check the network, or choose another in Settings",
             true,
         ),

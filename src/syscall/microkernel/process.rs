@@ -19,10 +19,12 @@ use crate::process::current_pid;
 
 mod alive;
 mod args;
+mod file_root;
 mod thread;
 
 pub use alive::sys_pid_alive;
 pub use args::sys_args;
+pub use file_root::sys_file_root;
 pub use thread::{sys_set_tls, sys_thread_spawn};
 
 pub fn sys_exit(code: i32) -> i64 {

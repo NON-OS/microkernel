@@ -38,7 +38,7 @@ A word about what we do not say. It is tempting to write that the kernel checks 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.84\textwidth]{figures/diagram-the-box.pdf}
-\caption{What a program in a box reaches, drawn for Telegram Desktop, whose listing grants \code{WAYLAND}, \code{FILES\_HOME} and \code{NET\_ANON}. Solid arrows are granted, dashed ones are refused, with the answer shown. The band's phrase, "the kernel checks the box on every call", is the project's; the text above and Figure~\ref{fig:box} say how the checking is divided between the kernel and the personality. \code{NET\_ANON} reaches the network the person chose, over Nym or Anyone, never Direct. Sources: \code{docs/using/linux-box.md}, \code{docs/using/marketplace.md}.}
+\caption{What a program in a box reaches, drawn for Telegram Desktop, whose listing grants \code{WAYLAND}, \code{FILES\_HOME} and \code{NET\_ANON}. Solid arrows are granted, dashed ones are refused, with the answer shown. The band's phrase, "the kernel checks the box on every call", is the project's; the text above and Figure~\ref{fig:box} say how the checking is divided between the kernel and the personality. \code{NET\_ANON} reaches the network the person chose, over Nym or Tor, never Direct. Sources: \code{docs/using/linux-box.md}, \code{docs/using/marketplace.md}.}
 \label{fig:thebox}
 \end{figure}
 
@@ -58,7 +58,7 @@ The ten mask bits are the whole vocabulary. Table~\ref{tab:bits} gives them with
 \begin{description}[leftmargin=0pt,style=unboxed,font=\normalfont\code,itemsep=0.3em]
 \item[WAYLAND] A window of its own on the desktop, and the input routed to it. Without it, a program that opens the display socket gets \code{EACCES} and the personality logs \code{refused the display: its policy does not grant WAYLAND}.\src{userland/capsule_linux/src/linux/unix/sock.rs:35-37}
 \item[FILES\_HOME] Its own home folder. A guest's \code{/} is a tree in the file store, not the person's file system; \code{/home} and \code{/root} are private to the run and kept in memory; without the word they are the shared tree's, read and never written.\note{\path{userland/capsule_linux/src/linux/file/private/rule.rs:16-40}; \path{docs/userland/linux-personality.md}, section "The filesystem a guest sees".}
-\item[NET\_ANON] Outbound streams, through the library that applies the person's chosen route, over Nym or Anyone and never Direct, even when Direct is the default network.\srcs{userland/nonos_linux_policy/src/mask.rs:22-26}{userland/capsule_linux/src/linux/net/guest_route.rs:59-75}
+\item[NET\_ANON] Outbound streams, through the library that applies the person's chosen route, over Nym or Tor and never Direct, even when Direct is the default network.\srcs{userland/nonos_linux_policy/src/mask.rs:22-26}{userland/capsule_linux/src/linux/net/guest_route.rs:59-75}
 \item[EXEC] Starting other programs. Each program started is held to no more than the program that started it, so a chain of \code{execve} cannot widen the box.\src{userland/nonos_linux_policy/src/mask.rs:63-70}
 \item[TTY, NET\_LISTEN\_LO, JIT] The terminal; listening on loopback inside the program's own family; making code as it runs.
 \end{description}

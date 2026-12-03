@@ -2,7 +2,7 @@
 
 `capsule_prove_fetch` is `nonos.prove.fetch`. It carries kind-1
 proof containers between `app.store` or `market.index` and the proof relay,
-over Nym or Anyone and never directly. It never holds `DeviceSecret` and
+over Nym or Tor and never directly. It never holds `DeviceSecret` and
 never sees a witness: what it moves is a finished container, checked by its
 anchor on the way out and on the way back. It is `no_std`.
 
@@ -15,7 +15,7 @@ anchor on the way out and on the way back. It is `no_std`.
                     nonos.prove.fetch ── the desk (src/desk/, pure)
                              │
               nonos_route_link: the route the person chose
-                    (Nym or Anyone; Direct is refused)
+                    (Nym or Tor; Direct is refused)
                              │ TLS, the chain checked (nonos_tls)
                              v
                  the pinned relay: PUT or GET /v1/proof/<anchor hex>
@@ -43,7 +43,7 @@ anchor on the way out and on the way back. It is `no_std`.
   `src/desk/relay.rs`), so every op answers `NO_RELAY` and nothing leaves
   the machine.
 - **Budgets.** A stream opens within 45 s; a read waits 60 s on Nym and
-  30 s on Anyone; one op takes at most 180 s over at most 6 connections
+  30 s on Tor; one op takes at most 180 s over at most 6 connections
   (`src/desk/relay.rs`). Frames that come in meanwhile are answered between
   reads and writes, so STATUS is answered while a transfer runs
   (`src/io.rs`, `src/carry.rs`).

@@ -21,6 +21,26 @@ pub struct Entry {
     pub data: Vec<u8>,
 }
 
+/*
+ * Whatever was copied may be a password or a wallet's words: an entry's
+ * bytes are wiped when it goes, evicted, replaced, cleared or expired, not
+ * left in freed heap.
+ */
+impl Drop for Entry {
+    fn drop(&mut self) {
+        wipe(&mut self.data);
+    }
+}
+
+/// Zero `bytes` with writes the compiler may not drop.
+pub fn wipe(bytes: &mut [u8]) {
+    for b in bytes.iter_mut() {
+        // SAFETY: `b` is a valid, aligned, exclusive reference.
+        unsafe { core::ptr::write_volatile(b, 0) };
+    }
+    core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+}
+
 impl Entry {
     pub fn len(&self) -> usize {
         self.data.len()

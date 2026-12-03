@@ -4,7 +4,7 @@
 # The network a capsule's own connections leave through, and a byte stream
 # over it. The network is the system's default, which setup asks for and
 # Settings changes, read from the policy store: the Nym mixnet when the store
-# holds nothing this build knows or cannot be asked, the Anyone onion network,
+# holds nothing this build knows or cannot be asked, Tor,
 # or a direct connection only when the default says so. A default whose
 # network is not running is no route, and nothing ever falls back to a direct
 # connection, which would name this machine to whoever answers.
@@ -21,7 +21,7 @@ edition = "2021"
 publish = false
 license = "AGPL-3.0"
 authors = ["eK@nonos.systems"]
-description = "NONOS chosen network route: the pick, the policy read, and a stream over Nym, Anyone or Direct"
+description = "NONOS chosen network route: the pick, the policy read, and a stream over Nym, Tor or Direct"
 
 [lib]
 path = "src/lib.rs"

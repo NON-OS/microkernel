@@ -25,8 +25,12 @@ pub mod chain_anchor;
 pub mod chain_walk;
 #[path = "../../nonos_tls/src/crypto_port.rs"]
 pub mod crypto_port;
+#[cfg(not(feature = "inproc-crypto"))]
 #[path = "../../nonos_tls/src/crypto_status.rs"]
 pub mod crypto_status;
+#[cfg(feature = "inproc-crypto")]
+#[path = "../../nonos_tls/src/crypto_inproc.rs"]
+pub mod crypto_inproc;
 #[path = "../../nonos_tls/src/verify_link/mod.rs"]
 pub mod verify_link;
 #[path = "../../nonos_tls/src/verify_p256.rs"]

@@ -44,4 +44,4 @@ pub use frame::{
 };
 pub use board::{read_answer, Board, Latest, PostError, ANSWER_LEN};
 pub use report::{decode, encode, Network, RouteReport, Stage, REPORT_LEN, REPORT_VERSION};
-pub use verdict::{route_verdict, RouteVerdict, Stale, ROUTE_ANYONE, ROUTE_DIRECT, ROUTE_NYM};
+pub use verdict::{route_verdict, RouteVerdict, Stale, ROUTE_TOR, ROUTE_DIRECT, ROUTE_NYM};

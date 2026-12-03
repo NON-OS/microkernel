@@ -1,19 +1,19 @@
 # The development mirror
 
 A development image can install the catalogue's Linux apps from a mirror on
-the machine that boots it, where the [Anyone network](../overview/glossary-amnesic-boot.md#anyone-network) cannot be reached. No release image can.
+the machine that boots it, where [Tor](../overview/glossary-stark-proof.md#tor-network) cannot be reached. No release image can.
 
 ## Release builds never dial a mirror directly
 
 Every download a release image makes goes through `nonos_route_link`, over
-the network the person chose; installs go over Anyone. The one other way out
+the network the person chose; installs go over Tor. The one other way out
 capsule_linux has, a mirror on the local network dialled directly by
 address, compiles only with its `dev-mirror` cargo feature:
 
 - the direct dial itself (`net/raw.rs`, `net/raw_io.rs`, `install/http/direct.rs`)
   and the test of a private address (`net/route.rs`, `is_local`);
 - the branch of a GET that takes it (`install/http/get.rs`) and the skipped
-  wait for Anyone (`install/http/reach.rs`).
+  wait for Tor (`install/http/reach.rs`).
 
 A build stops when a setting would name a mirror it should not
 (`userland/capsule_linux/build/mirror_fence.rs`, `refused`):

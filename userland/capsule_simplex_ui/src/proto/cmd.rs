@@ -29,8 +29,8 @@ pub const PAGE: u32 = 50;
 
 /*
  * The core reaches its relays through the SOCKS endpoint every guest has at
- * 127.0.0.1:9050, which carries a stream over the Anyone network by name.
- * socks=on alone would choose a relay's Tor .onion host, which no Anyone
+ * 127.0.0.1:9050, which carries a stream over Tor by name.
+ * socks=on alone would choose a relay's Tor .onion host, which no Tor
  * exit can reach; host-mode=public keeps the public name, and a preset
  * relay named without a port is then dialled on 443, which every exit drawn
  * for the web takes, not on 5223. timeout=15 is the TCP timeout the core

@@ -16,7 +16,7 @@
 
 /*
  * When a failed or dropped download is tried again, and when it is given
- * up and as what: through Nym or Anyone, six tries in a row at most and
+ * up and as what: through Nym or Tor, six tries in a row at most and
  * three minutes at most, waits from 5 s to 30 s, any byte starting the
  * count again; directly, three rounds over the mirrors. Given up: no
  * session and nothing opened is unreachable; any other anonymity failure

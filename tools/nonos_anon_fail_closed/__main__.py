@@ -23,7 +23,7 @@ import argparse
 import os
 import sys
 
-from . import rules
+from . import nym_rules, rules
 from .rust import cut
 
 SKIP_DIRS = {"target", "vendor", ".git", "tests"}
@@ -46,6 +46,7 @@ def check(path, text, used=None):
     found = []
     found += rules.unavailable_stays_unavailable(code)
     found += rules.tor_arm_stays_tor(code, path, used)
+    found += nym_rules.nym_failure_stays_closed(code)
     if path.startswith(rules.ROUTED):
         found += rules.phase_set_in_one_place(code, path)
     found += rules.direct_asked_in_one_place(cut(text, keep_strings=True), path)

@@ -14,6 +14,10 @@ pub unsafe fn init(_argc: isize, _argv: *const *const u8, _sigpipe: u8) {
     // The start header sets the environment and working directory a parent
     // or a launcher passed, before main reads either.
     crate::sys::args::init_start();
+    // Before anything can panic in main: a panic unwinds only once the
+    // unwinder knows where this program's frame tables are.
+    #[cfg(all(feature = "panic-unwind", not(test)))]
+    super::unwind::init();
 }
 
 // SAFETY: must be called only once during runtime cleanup.

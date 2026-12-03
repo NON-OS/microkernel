@@ -1,0 +1,45 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+# The Go standard library's test runner: a native Go program (GOOS=nonos)
+# built by the port's toolchain from src/, spawned at boot in a development
+# image. It runs each test binary the image's store carries for it
+# (/capsules/go_tests/<name>.elf), each signed under this capsule's identity
+# by the seal (tools/nonos_seal/go_tests.py), as its own child.
+CAPSULE_DEV_ONLY           := 1
+CAPSULE_SLUG               := go-tests
+CAPSULE_HANDLE             := go_tests
+CAPSULE_DOMAIN             := systems.nonos
+CAPSULE_DIR                := userland/capsule_go_tests
+CAPSULE_BIN_NAME           := go_tests
+CAPSULE_FEATURE            := nonos-capsule-go-tests
+CAPSULE_NAMESPACE          := systems.nonos.go_tests
+CAPSULE_SERVICE_ENDPOINT   := service:4544:go_tests
+CAPSULE_REPLY_ENDPOINT     := reply:4545:endpoint.go_tests.reply
+# A test binary runs in an instance pair of its own; a test that starts its
+# own binary again (os/exec's tests do) takes another.
+CAPSULE_INSTANCE_ENDPOINTS := service:4546:go_tests.1 reply:4547:endpoint.go_tests.1.reply \
+                              service:4548:go_tests.2 reply:4549:endpoint.go_tests.2.reply \
+                              service:4550:go_tests.3 reply:4551:endpoint.go_tests.3.reply
+# CoreExec | Network | IPC | Memory | FileSystem, and ProcessSpawn (1 << 44)
+# for the test binaries. All required: a child is started with its
+# manifest's required set, and every test binary's manifest asks for these.
+CAPSULE_REQUIRED_CAPS      := 0x10000000005D
+CAPSULE_OPTIONAL_CAPS      := 0x100
+CAPSULE_PREBUILT_BIN       := target/upstream-go-tests/bin/go_tests
+CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_go_tests
+
+include nonos-mk/capsule.mk

@@ -23,7 +23,7 @@ harness = []
 nonos_toolkit = { path = "../toolkit", default-features = false }
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 nonos_inflate = { path = "../inflate" }
-# The route link's own rule for short .anyone names, through short_name.
+# The route link's own rule for a .onion host, through the browser's way.
 nonos_route_link = { path = "../nonos_route_link" }
 nonos_brotli = { path = "../nonos_brotli" }
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }
