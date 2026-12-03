@@ -628,18 +628,6 @@
       ]
     },
     {
-      "name": "types_region_type",
-      "crate": "nonos_x_types_region_type",
-      "dir": "verification/extraction/sweep/types_region_type",
-      "lean": "TypesRegionType",
-      "generated": "TypesRegionType.lean",
-      "starts": [
-        "nonos_x_types_region_type::regiontype_is_allocatable",
-        "nonos_x_types_region_type::regiontype_is_kernel",
-        "nonos_x_types_region_type::regiontype_is_reserved"
-      ]
-    },
-    {
       "name": "types_permissions",
       "crate": "nonos_x_types_permissions",
       "dir": "verification/extraction/sweep/types_permissions",
@@ -810,30 +798,6 @@
       ]
     },
     {
-      "name": "region_overlap",
-      "crate": "nonos_x_region_overlap",
-      "dir": "verification/extraction/sweep/region_overlap",
-      "lean": "RegionOverlap",
-      "generated": "RegionOverlap.lean",
-      "starts": [
-        "nonos_x_region_overlap::overlaps",
-        "nonos_x_region_overlap::contains",
-        "nonos_x_region_overlap::contains_range"
-      ]
-    },
-    {
-      "name": "constants_helpers",
-      "crate": "nonos_x_constants_helpers",
-      "dir": "verification/extraction/sweep/constants_helpers",
-      "lean": "ConstantsHelpers",
-      "generated": "ConstantsHelpers.lean",
-      "starts": [
-        "nonos_x_constants_helpers::align_up",
-        "nonos_x_constants_helpers::align_down",
-        "nonos_x_constants_helpers::align_size"
-      ]
-    },
-    {
       "name": "error_fault_info",
       "crate": "nonos_x_error_fault_info",
       "dir": "verification/extraction/sweep/error_fault_info",
@@ -866,29 +830,6 @@
       "starts": [
         "nonos_x_iommu_protection::iommuprotection_readable",
         "nonos_x_iommu_protection::iommuprotection_writable"
-      ]
-    },
-    {
-      "name": "types_direction",
-      "crate": "nonos_x_types_direction",
-      "dir": "verification/extraction/sweep/types_direction",
-      "lean": "TypesDirection",
-      "generated": "TypesDirection.lean",
-      "starts": [
-        "nonos_x_types_direction::dmadirection_writes_to_device",
-        "nonos_x_types_direction::dmadirection_reads_from_device"
-      ]
-    },
-    {
-      "name": "coherency_mode",
-      "crate": "nonos_x_coherency_mode",
-      "dir": "verification/extraction/sweep/coherency_mode",
-      "lean": "CoherencyMode",
-      "generated": "CoherencyMode.lean",
-      "starts": [
-        "nonos_x_coherency_mode::coherency_from_bool",
-        "nonos_x_coherency_mode::coherency_is_coherent",
-        "nonos_x_coherency_mode::coherency_requires_cache_maintenance"
       ]
     },
     {
@@ -1095,8 +1036,6 @@
       "generated": "Align.lean",
       "llbc": "align",
       "starts": [
-        "nonos_align::boot_align_up",
-        "nonos_align::boot_align_down",
         "nonos_align::buddy_align_up",
         "nonos_align::layout_align_up",
         "nonos_align::layout_align_down",
@@ -1228,16 +1167,6 @@
       "starts": [
         "nonos_x_types_stats_snapshot::mmiostatssnapshot_new",
         "nonos_x_types_stats_snapshot::mmiostatssnapshot_total_operations"
-      ]
-    },
-    {
-      "name": "types_region_stats",
-      "crate": "nonos_x_types_region_stats",
-      "dir": "verification/extraction/sweep/types_region_stats",
-      "lean": "TypesRegionStats",
-      "generated": "TypesRegionStats.lean",
-      "starts": [
-        "nonos_x_types_region_stats::regionstats_free_memory"
       ]
     },
     {
@@ -1484,16 +1413,6 @@
       ]
     },
     {
-      "name": "types_snapshot",
-      "crate": "nonos_x_types_snapshot",
-      "dir": "verification/extraction/sweep/types_snapshot",
-      "lean": "TypesSnapshot",
-      "generated": "TypesSnapshot.lean",
-      "starts": [
-        "nonos_x_types_snapshot::dmastatssnapshot_new"
-      ]
-    },
-    {
       "name": "apply_range",
       "crate": "nonos_x_apply_range",
       "dir": "verification/extraction/sweep/apply_range",
@@ -1671,17 +1590,6 @@
       "generated": "DistributorDevice.lean",
       "starts": [
         "nonos_x_distributor_device::gicdistributor_new"
-      ]
-    },
-    {
-      "name": "region_types_stats",
-      "crate": "nonos_x_region_types_stats",
-      "dir": "verification/extraction/sweep/region_types_stats",
-      "lean": "RegionTypesStats",
-      "generated": "RegionTypesStats.lean",
-      "starts": [
-        "nonos_x_region_types_stats::regionstats_new",
-        "nonos_x_region_types_stats::regionstats_total_memory"
       ]
     },
     {
@@ -2031,30 +1939,6 @@
       ]
     },
     {
-      "name": "memory_boot_memory_types_handoff",
-      "crate": "nonos_x_memory_boot_memory_types_handoff",
-      "dir": "verification/extraction/tree/memory_boot_memory_types_handoff",
-      "lean": "MemoryBootMemoryTypesHandoff",
-      "generated": "MemoryBootMemoryTypesHandoff.lean",
-      "starts": [
-        "nonos_x_memory_boot_memory_types_handoff::boothandoff_has_capsule"
-      ]
-    },
-    {
-      "name": "memory_boot_memory_types_memory_region",
-      "crate": "nonos_x_memory_boot_memory_types_memory_region",
-      "dir": "verification/extraction/tree/memory_boot_memory_types_memory_region",
-      "lean": "MemoryBootMemoryTypesMemoryRegion",
-      "generated": "MemoryBootMemoryTypesMemoryRegion.lean",
-      "starts": [
-        "nonos_x_memory_boot_memory_types_memory_region::memoryregion_size",
-        "nonos_x_memory_boot_memory_types_memory_region::memoryregion_page_count",
-        "nonos_x_memory_boot_memory_types_memory_region::memoryregion_is_available",
-        "nonos_x_memory_boot_memory_types_memory_region::memoryregion_is_empty",
-        "nonos_x_memory_boot_memory_types_memory_region::memoryregion_has_flag"
-      ]
-    },
-    {
       "name": "memory_buddy_alloc_constants_helpers",
       "crate": "nonos_x_memory_buddy_alloc_constants_helpers",
       "dir": "verification/extraction/tree/memory_buddy_alloc_constants_helpers",
@@ -2088,32 +1972,6 @@
       "starts": [
         "nonos_x_memory_buddy_alloc_stats_record::allocationstatistics_record_allocation",
         "nonos_x_memory_buddy_alloc_stats_record::allocationstatistics_record_deallocation"
-      ]
-    },
-    {
-      "name": "memory_dma_stats_query",
-      "crate": "nonos_x_memory_dma_stats_query",
-      "dir": "verification/extraction/tree/memory_dma_stats_query",
-      "lean": "MemoryDmaStatsQuery",
-      "generated": "MemoryDmaStatsQuery.lean",
-      "starts": [
-        "nonos_x_memory_dma_stats_query::dmastats_total_memory",
-        "nonos_x_memory_dma_stats_query::dmastats_coherent_count",
-        "nonos_x_memory_dma_stats_query::dmastats_streaming_count"
-      ]
-    },
-    {
-      "name": "memory_dma_stats_record",
-      "crate": "nonos_x_memory_dma_stats_record",
-      "dir": "verification/extraction/tree/memory_dma_stats_record",
-      "lean": "MemoryDmaStatsRecord",
-      "generated": "MemoryDmaStatsRecord.lean",
-      "starts": [
-        "nonos_x_memory_dma_stats_record::dmastats_record_coherent_alloc",
-        "nonos_x_memory_dma_stats_record::dmastats_record_coherent_free",
-        "nonos_x_memory_dma_stats_record::dmastats_record_streaming_map",
-        "nonos_x_memory_dma_stats_record::dmastats_record_streaming_unmap",
-        "nonos_x_memory_dma_stats_record::dmastats_record_bounce_usage"
       ]
     },
     {
@@ -2324,52 +2182,6 @@
         "nonos_x_memory_phys_types_frame::frame_addr",
         "nonos_x_memory_phys_types_frame::frame_number",
         "nonos_x_memory_phys_types_frame::frame_is_null"
-      ]
-    },
-    {
-      "name": "memory_region_stats_query",
-      "crate": "nonos_x_memory_region_stats_query",
-      "dir": "verification/extraction/tree/memory_region_stats_query",
-      "lean": "MemoryRegionStatsQuery",
-      "generated": "MemoryRegionStatsQuery.lean",
-      "starts": [
-        "nonos_x_memory_region_stats_query::regionstatistics_total_regions",
-        "nonos_x_memory_region_stats_query::regionstatistics_allocated_bytes",
-        "nonos_x_memory_region_stats_query::regionstatistics_free_bytes",
-        "nonos_x_memory_region_stats_query::regionstatistics_allocation_count",
-        "nonos_x_memory_region_stats_query::regionstatistics_deallocation_count",
-        "nonos_x_memory_region_stats_query::regionstatistics_merge_count",
-        "nonos_x_memory_region_stats_query::regionstatistics_split_count",
-        "nonos_x_memory_region_stats_query::regionstatistics_fragmentation_count"
-      ]
-    },
-    {
-      "name": "memory_region_stats_record",
-      "crate": "nonos_x_memory_region_stats_record",
-      "dir": "verification/extraction/tree/memory_region_stats_record",
-      "lean": "MemoryRegionStatsRecord",
-      "generated": "MemoryRegionStatsRecord.lean",
-      "starts": [
-        "nonos_x_memory_region_stats_record::regionstatistics_record_allocation",
-        "nonos_x_memory_region_stats_record::regionstatistics_record_deallocation",
-        "nonos_x_memory_region_stats_record::regionstatistics_record_merge",
-        "nonos_x_memory_region_stats_record::regionstatistics_record_split",
-        "nonos_x_memory_region_stats_record::regionstatistics_add_region",
-        "nonos_x_memory_region_stats_record::regionstatistics_remove_region",
-        "nonos_x_memory_region_stats_record::regionstatistics_record_fragmentation",
-        "nonos_x_memory_region_stats_record::regionstatistics_reduce_fragmentation"
-      ]
-    },
-    {
-      "name": "memory_secure_memory_error_predicates",
-      "crate": "nonos_x_memory_secure_memory_error_predicates",
-      "dir": "verification/extraction/tree/memory_secure_memory_error_predicates",
-      "lean": "MemorySecureMemoryErrorPredicates",
-      "generated": "MemorySecureMemoryErrorPredicates.lean",
-      "starts": [
-        "nonos_x_memory_secure_memory_error_predicates::securememoryerror_is_security_critical",
-        "nonos_x_memory_secure_memory_error_predicates::securememoryerror_is_internal_error",
-        "nonos_x_memory_secure_memory_error_predicates::securememoryerror_is_retriable"
       ]
     },
     {

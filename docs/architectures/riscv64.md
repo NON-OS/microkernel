@@ -42,7 +42,6 @@ The serial log after OpenSBI's banner, at `-m 512`:
 The shared code riscv64 needed has a riscv64 branch:
 - the scheduler's saved kernel `Context`, which holds s0 to s11, ra and sp (`src/arch/riscv64/context/kernel.rs`);
 - MMIO ordering as RISC-V FENCEs over device input and output and memory reads and writes (`src/arch/riscv64/mmio_order/`, selected in `src/arch/common/mmio_order.rs`);
-- the DMA sync windows, a full FENCE, because the base ISA has no cache maintenance. A non-snooping part would need Zicbom, which is not in the tree (`src/arch/riscv64/dma_sync.rs`, selected in `src/arch/common/dma_sync.rs`).
 
 ## What exists
 

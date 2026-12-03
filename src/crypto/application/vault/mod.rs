@@ -26,8 +26,7 @@
 //
 // A few internals here shouldn't survive the migration. A vault has no
 // business owning its own RNG (`random::generate_random_bytes` duplicates
-// `crate::crypto::util::rng`) or its own secure-memory allocator
-// (`crate::memory::secure_memory` is the real one). Zeroization should
+// `crate::crypto::util::rng`) or its own secure-memory allocator. Zeroization should
 // route through canonical primitives. The `MemoryType` and key-type names
 // here also clash with definitions elsewhere and need to collapse.
 //

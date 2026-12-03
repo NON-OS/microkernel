@@ -6,22 +6,11 @@
 //! theorems rather than noticed by a reader. The constants each file imports are
 //! supplied locally, because only the alignment arithmetic is under test.
 
-#[path = "../../../../src/memory/boot_memory/manager/helpers.rs"]
-pub mod boot_memory;
-
 #[path = "../../../../src/memory/buddy_alloc/allocator/utils.rs"]
 pub mod buddy_alloc;
 
 pub mod layout_outer;
 pub mod phys_outer;
-
-pub fn boot_align_up(value: u64, align: u64) -> u64 {
-    boot_memory::align_up(value, align)
-}
-
-pub fn boot_align_down(value: u64, align: u64) -> u64 {
-    boot_memory::align_down(value, align)
-}
 
 pub fn buddy_align_up(value: usize, align: usize) -> usize {
     buddy_alloc::align_up(value, align)

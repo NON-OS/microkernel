@@ -1429,9 +1429,8 @@ nonos-arch-iommu     = []   # src/arch/x86_64/iommu/*
 # flag only decides whether the code compiles; this one decides whether the
 # hardware is put in charge. Part of `microkernel-core`: a build that omits it
 # says so on the console at boot, and IommuDomain refuses to allocate, map or
-# attach while no unit translates. MkDmaMap and the direct memory::dma
-# allocators do not ask: they hand out host-physical device addresses with or
-# without a translation.
+# attach while no unit translates. MkDmaMap does not ask: it hands out
+# host-physical device addresses with or without a translation.
 nonos-iommu-enforce  = ["nonos-arch-iommu"]
 
 # Interrupt remapping on every VT-d unit (VT-d chapter 5) with CFI clear, so

@@ -85,7 +85,7 @@ Read them in order for the whole story, from the bootloader's jump to a fatal st
 | `src/ipc` | 20 | 1487 | Inboxes, the message envelope and the router. |
 | `src/kernel_core` | 201 | 10421 | The boot sequence, capsule spawn and the graphics surface registry. |
 | `src/log` | 19 | 985 | The kernel log and its backends. |
-| `src/memory` | 642 | 29095 | Physical and virtual memory, paging, the heap, DMA allocators, [IOMMU domains](../overview/glossary-hardware-broker.md#iommu-domain), the boot nonce, the KASLR slide code that nothing calls, memory encryption. |
+| `src/memory` | 506 | 23044 | Physical and virtual memory, paging, the heap, [IOMMU domains](../overview/glossary-hardware-broker.md#iommu-domain), the boot nonce, the KASLR slide code that nothing calls, memory encryption. |
 | `src/nonos_time` | 7 | 420 | Not compiled. |
 | `src/process` | 314 | 19199 | The process table, address spaces, the scheduler, exit, signals, Linux guests. |
 | `src/sched` | 2 | 93 | A re-export layer over `src/process/scheduler`. |

@@ -134,7 +134,7 @@ Sizes are Rust files and lines under each module's directory, on the current tre
 | capabilities | `src/capabilities/` | 26 | 1,296 | The capability bits and the word a capsule carries | [capabilities.md](capabilities.md) |
 | ipc | `src/ipc/` | 20 | 1,487 | The kernel inboxes capsules send messages through | [ipc.md](ipc.md) |
 | usercopy | `src/usercopy/` | 19 | 896 | The checked copy across the user/kernel boundary | [syscall.md](syscall.md#usercopy) |
-| memory | `src/memory/` | 628 | 28,417 | Frames, paging, address spaces, the heap, DMA | [memory.md](memory.md) |
+| memory | `src/memory/` | 506 | 23,044 | Frames, paging, address spaces, the heap | [memory.md](memory.md) |
 | arch | `src/arch/` | 1,584 | 78,384 | Everything specific to a CPU: x86_64 is the release target | [arch.md](arch.md) |
 | hardware | `src/hardware/` | 466 | 21,323 | The broker through which driver capsules claim devices | [hardware.md](hardware.md) |
 | bus | `src/bus/` | 19 | 1,153 | The bus abstraction the broker enumerates over | [hardware.md](hardware.md#bus) |
