@@ -165,6 +165,18 @@
       "target": "net_tcp_passive"
     },
     {
+      "crate": "userland/raw_packet_proofs",
+      "target": "raw_ipv4_vs_smoltcp"
+    },
+    {
+      "crate": "userland/raw_packet_proofs",
+      "target": "raw_admit"
+    },
+    {
+      "crate": "userland/raw_packet_proofs",
+      "target": "raw_frame"
+    },
+    {
       "crate": "userland/capsule_browser_html_proofs",
       "target": "html"
     },

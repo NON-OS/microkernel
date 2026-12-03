@@ -1,0 +1,22 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host proofs for nonos_raw_packet, the packets net.raw admits and the
+# frames it reads: each reader against packets built here and against
+# smoltcp's own readers, which net.core runs, and the admission rule
+# against every way a packet can fail it.
+[package]
+name = "raw_packet_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_raw_packet = { path = "../nonos_raw_packet" }
+smoltcp = { version = "0.11", default-features = false, features = [
+  "std", "medium-ethernet", "proto-ipv4", "socket-raw",
+] }
