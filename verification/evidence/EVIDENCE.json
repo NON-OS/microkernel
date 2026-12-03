@@ -19,16 +19,16 @@
   },
   "proof_systems": {
     "kani": {
-      "harnesses": 108
+      "harnesses": 114
     },
     "lean_extraction": {
       "bv_decide_calls": 23,
       "bv_decide_theorems": 11,
       "counts": {
-        "extracted": 1152,
-        "proven": 1152,
-        "substantive": 525,
-        "trivial": 627,
+        "extracted": 1019,
+        "proven": 1019,
+        "substantive": 473,
+        "trivial": 546,
         "unproven": 0
       },
       "description": "Functions lowered from real Rust MIR by Charon and translated to Lean by Aeneas. Counted three ways, because they are not equally proven: substantive carries a property about behaviour, trivial carries only the theorem that its generated wrapper is the method it forwards to, and unproven carries nothing.",
@@ -43,10 +43,6 @@
         "nonos_caps::capabilities::bits::has_capability",
         "nonos_caps::capabilities::bits::remove_capability",
         "nonos_caps::capabilities::bits::select_caps",
-        "nonos_caps::capabilities::chain::constants::max_chain_depth",
-        "nonos_caps::capabilities::delegation::lifetime::delegation_expiry",
-        "nonos_caps::capabilities::resource::limits::has_at_least",
-        "nonos_caps::capabilities::resource::nonce_compose::compose",
         "nonos_ct::crypto::util::constant_time::compare::ct_eq_32",
         "nonos_ct::crypto::util::constant_time::compare::ct_eq_64",
         "nonos_ct::crypto::util::constant_time::compare::ct_gt_u64",
@@ -134,15 +130,6 @@
         "nonos_rv_flags::pteflags_user",
         "nonos_rv_flags::pteflags_valid",
         "nonos_rv_flags::pteflags_writable",
-        "nonos_signal::process::signal::helpers::can_be_blocked",
-        "nonos_signal::process::signal::helpers::can_be_caught",
-        "nonos_signal::process::signal::helpers::can_be_ignored",
-        "nonos_signal::process::signal::helpers::generates_core_dump",
-        "nonos_signal::process::signal::helpers::is_fatal_by_default",
-        "nonos_signal::process::signal::helpers::is_rt_signal",
-        "nonos_signal::process::signal::helpers::is_stop_signal",
-        "nonos_signal::process::signal::helpers::is_synchronous",
-        "nonos_signal::process::signal::helpers::is_valid_signal",
         "nonos_uefi_attrs::variableattributes_bits",
         "nonos_uefi_attrs::variableattributes_contains",
         "nonos_uefi_attrs::variableattributes_empty",
@@ -310,19 +297,6 @@
         "nonos_x_arch_x86_64_multiboot_modules_types::moduleinfo_size",
         "nonos_x_arch_x86_64_multiboot_structures_header::multiboot2header_new",
         "nonos_x_arch_x86_64_multiboot_structures_header::multiboot2header_verify_checksum",
-        "nonos_x_arch_x86_64_pci_stats_types::pcistats_new",
-        "nonos_x_arch_x86_64_serial_types::baudrate_as_u32",
-        "nonos_x_arch_x86_64_serial_types::baudrate_divisor",
-        "nonos_x_arch_x86_64_serial_types::baudrate_from_divisor",
-        "nonos_x_arch_x86_64_serial_types::databits_as_u8",
-        "nonos_x_arch_x86_64_serial_types::databits_bits",
-        "nonos_x_arch_x86_64_serial_types::parity_as_u8",
-        "nonos_x_arch_x86_64_serial_types::serialconfig_with_fifo",
-        "nonos_x_arch_x86_64_serial_types::serialconfig_with_interrupts",
-        "nonos_x_arch_x86_64_serial_types::stopbits_as_u8",
-        "nonos_x_arch_x86_64_serial_writer::serialwriter_for_port",
-        "nonos_x_arch_x86_64_serial_writer::serialwriter_new",
-        "nonos_x_arch_x86_64_serial_writer::serialwriter_port_index",
         "nonos_x_assign_boot_command::boot_command",
         "nonos_x_assign_command_rule::after_assign",
         "nonos_x_assign_command_rule::while_sizing",
@@ -330,7 +304,6 @@
         "nonos_x_asymmetric_ed25519_point_types::gep3_identity",
         "nonos_x_attributes_kind::memorytype_attr_index",
         "nonos_x_attributes_kind::memorytype_mair_attr",
-        "nonos_x_audit_constants::capacity",
         "nonos_x_backend_serial_budget::budget_new",
         "nonos_x_bind_msi_layout::disable",
         "nonos_x_bind_msi_layout::enable_one",
@@ -356,8 +329,6 @@
         "nonos_x_bti_pad::is_bti_landing_pad",
         "nonos_x_buddy_types_stats::allocstats_free_memory",
         "nonos_x_buddy_types_stats::allocstats_new",
-        "nonos_x_cache_types::cachestatistics_new",
-        "nonos_x_cache_types::cachestatistics_reset",
         "nonos_x_calibration_math::pm_timer_delta",
         "nonos_x_calibration_math::reference_timeout_ticks",
         "nonos_x_call_silence::silence_new",
@@ -379,10 +350,6 @@
         "nonos_x_cap_limits::max_address_width",
         "nonos_x_cap_table::capabilities::capability_bit",
         "nonos_x_cap_table::syscall::contract::is_allowed",
-        "nonos_x_capabilities_chain_chain::capabilitychain_empty",
-        "nonos_x_capabilities_chain_chain::capabilitychain_is_empty",
-        "nonos_x_capabilities_chain_chain::capabilitychain_len",
-        "nonos_x_capabilities_chain_chain::capabilitychain_max_depth",
         "nonos_x_capabilities_token_types_construct::capabilitytoken_empty",
         "nonos_x_capabilities_token_types_construct::capabilitytoken_system",
         "nonos_x_capability_grant_rule::may_grant",
@@ -390,8 +357,6 @@
         "nonos_x_capability_grant_rule::revoke_decision",
         "nonos_x_capability_grant_rule::within_envelope",
         "nonos_x_census_buf::linebuf_new",
-        "nonos_x_chain_constants::max_chain_depth",
-        "nonos_x_chain_error::chainerror_is_recoverable",
         "nonos_x_civil_days::days_in_month",
         "nonos_x_civil_days::days_in_year",
         "nonos_x_civil_days::is_leap_year",
@@ -401,9 +366,6 @@
         "nonos_x_client_lba_map::addressable",
         "nonos_x_client_lba_map::lbas_per_request",
         "nonos_x_client_lba_map::max_transfer_bytes",
-        "nonos_x_coherency_mode::coherency_from_bool",
-        "nonos_x_coherency_mode::coherency_is_coherent",
-        "nonos_x_coherency_mode::coherency_requires_cache_maintenance",
         "nonos_x_common_low32_sizing::low32_fit",
         "nonos_x_common_low32_sizing::low32_target_pages",
         "nonos_x_confine_acs_rule::enabling",
@@ -420,16 +382,9 @@
         "nonos_x_constant_time_select::ct_select_u8",
         "nonos_x_constant_time_select::ct_select_usize",
         "nonos_x_constants_address_packing::pci_config_address",
-        "nonos_x_constants_helpers::align_down",
-        "nonos_x_constants_helpers::align_size",
-        "nonos_x_constants_helpers::align_up",
         "nonos_x_context_cpu_context::cpucontext_new",
         "nonos_x_context_rflags::sanitize",
         "nonos_x_context_rflags::sanitize_user",
-        "nonos_x_context_types::executioncontext_is_kernel",
-        "nonos_x_context_types::executioncontext_is_process",
-        "nonos_x_context_types::processcontext_has_capability",
-        "nonos_x_context_types::processcontext_new",
         "nonos_x_contract_args::syscallargs_arg",
         "nonos_x_core_scale::ticks_to_ms",
         "nonos_x_cpu_cache_assoc::decode_l2_assoc",
@@ -502,10 +457,6 @@
         "nonos_x_drivers_pci_types_msi::msimessage_for_local_apic",
         "nonos_x_drivers_pci_types_msi::msimessage_new",
         "nonos_x_drivers_pci_types_msi::msixinfo_vector_count",
-        "nonos_x_drivers_security_lba::is_lba_in_partition",
-        "nonos_x_drivers_security_pci::build_config_address",
-        "nonos_x_drivers_security_pci::is_config_write_allowed",
-        "nonos_x_drivers_security_pci::is_sensitive_config_read",
         "nonos_x_encode_attrs::attrs",
         "nonos_x_encode_attrs::cbaser",
         "nonos_x_encode_attrs::coherent",
@@ -546,12 +497,6 @@
         "nonos_x_foreign_room::has_room",
         "nonos_x_framebuffer_hidpi::scale_for",
         "nonos_x_fs_blockfs_header_lba::header_lba",
-        "nonos_x_fs_vfs_types::openflags_bits",
-        "nonos_x_fs_vfs_types::openflags_contains",
-        "nonos_x_fs_vfs_types::openflags_empty",
-        "nonos_x_fs_vfs_types::openflags_from_bits",
-        "nonos_x_fs_vfs_types::openflags_is_readable",
-        "nonos_x_fs_vfs_types::openflags_is_writable",
         "nonos_x_gic_state::dist_base",
         "nonos_x_gic_state::redist_base",
         "nonos_x_gic_state::set_bases",
@@ -625,12 +570,6 @@
         "nonos_x_manager_sizing::second_region_size",
         "nonos_x_manager_sizing::user_page_refused",
         "nonos_x_mapping_flush_rule::invalidates",
-        "nonos_x_memory_boot_memory_types_handoff::boothandoff_has_capsule",
-        "nonos_x_memory_boot_memory_types_memory_region::memoryregion_has_flag",
-        "nonos_x_memory_boot_memory_types_memory_region::memoryregion_is_available",
-        "nonos_x_memory_boot_memory_types_memory_region::memoryregion_is_empty",
-        "nonos_x_memory_boot_memory_types_memory_region::memoryregion_page_count",
-        "nonos_x_memory_boot_memory_types_memory_region::memoryregion_size",
         "nonos_x_memory_buddy_alloc_constants_helpers::buddy_address",
         "nonos_x_memory_buddy_alloc_constants_helpers::order_to_size",
         "nonos_x_memory_buddy_alloc_constants_helpers::size_to_order",
@@ -641,14 +580,6 @@
         "nonos_x_memory_buddy_alloc_stats_record::allocationstatistics_record_allocation",
         "nonos_x_memory_buddy_alloc_stats_record::allocationstatistics_record_deallocation",
         "nonos_x_memory_consts::is_user_space",
-        "nonos_x_memory_dma_stats_query::dmastats_coherent_count",
-        "nonos_x_memory_dma_stats_query::dmastats_streaming_count",
-        "nonos_x_memory_dma_stats_query::dmastats_total_memory",
-        "nonos_x_memory_dma_stats_record::dmastats_record_bounce_usage",
-        "nonos_x_memory_dma_stats_record::dmastats_record_coherent_alloc",
-        "nonos_x_memory_dma_stats_record::dmastats_record_coherent_free",
-        "nonos_x_memory_dma_stats_record::dmastats_record_streaming_map",
-        "nonos_x_memory_dma_stats_record::dmastats_record_streaming_unmap",
         "nonos_x_memory_encryption_types::encryptedregion_new",
         "nonos_x_memory_frame_alloc_types_range::framerange_frames_remaining",
         "nonos_x_memory_frame_alloc_types_range::framerange_is_exhausted",
@@ -735,22 +666,6 @@
         "nonos_x_memory_phys_types_frame::frame_is_null",
         "nonos_x_memory_phys_types_frame::frame_new",
         "nonos_x_memory_phys_types_frame::frame_number",
-        "nonos_x_memory_region_stats_query::regionstatistics_allocated_bytes",
-        "nonos_x_memory_region_stats_query::regionstatistics_allocation_count",
-        "nonos_x_memory_region_stats_query::regionstatistics_deallocation_count",
-        "nonos_x_memory_region_stats_query::regionstatistics_fragmentation_count",
-        "nonos_x_memory_region_stats_query::regionstatistics_free_bytes",
-        "nonos_x_memory_region_stats_query::regionstatistics_merge_count",
-        "nonos_x_memory_region_stats_query::regionstatistics_split_count",
-        "nonos_x_memory_region_stats_query::regionstatistics_total_regions",
-        "nonos_x_memory_region_stats_record::regionstatistics_add_region",
-        "nonos_x_memory_region_stats_record::regionstatistics_record_allocation",
-        "nonos_x_memory_region_stats_record::regionstatistics_record_deallocation",
-        "nonos_x_memory_region_stats_record::regionstatistics_record_fragmentation",
-        "nonos_x_memory_region_stats_record::regionstatistics_record_merge",
-        "nonos_x_memory_region_stats_record::regionstatistics_record_split",
-        "nonos_x_memory_region_stats_record::regionstatistics_reduce_fragmentation",
-        "nonos_x_memory_region_stats_record::regionstatistics_remove_region",
         "nonos_x_memory_sanitization_types::sanitizationlevel_from_u64",
         "nonos_x_memory_sanitization_types::sanitizationstats_avg_bytes_per_call",
         "nonos_x_memory_sanitization_types::sanitizationstats_get_bytes_sanitized",
@@ -760,9 +675,6 @@
         "nonos_x_memory_sanitization_types::stackcanaryconfig_get_frequency",
         "nonos_x_memory_sanitization_types::stackcanaryconfig_is_enabled",
         "nonos_x_memory_sanitization_types::stackcanaryconfig_verify",
-        "nonos_x_memory_secure_memory_error_predicates::securememoryerror_is_internal_error",
-        "nonos_x_memory_secure_memory_error_predicates::securememoryerror_is_retriable",
-        "nonos_x_memory_secure_memory_error_predicates::securememoryerror_is_security_critical",
         "nonos_x_memory_stats::add_used",
         "nonos_x_memory_stats::free_mb",
         "nonos_x_memory_stats::init",
@@ -796,9 +708,6 @@
         "nonos_x_multiboot_platform_types::platform_timer_frequency",
         "nonos_x_multiboot_stats::multibootstats_new",
         "nonos_x_multiboot_stats::multibootstats_reset",
-        "nonos_x_multisig_constants::max_signers",
-        "nonos_x_multisig_constants::max_threshold",
-        "nonos_x_nonos_channel_stats::busstats_new",
         "nonos_x_nonos_inbox_stats::inboxstats_new",
         "nonos_x_nonos_inbox_stats::inboxstats_record_dequeue",
         "nonos_x_nonos_inbox_stats::inboxstats_record_dropped",
@@ -851,61 +760,23 @@
         "nonos_x_pci_types::pcidevice_is_display",
         "nonos_x_pci_types::pcidevice_is_network",
         "nonos_x_pci_types::pcidevice_is_storage",
-        "nonos_x_pci_types_msix::msixtableentry_new",
         "nonos_x_peer_lock_stripe::stripe_of",
         "nonos_x_pending_reply_share::admits",
         "nonos_x_pin_register_race::ranges_meet",
         "nonos_x_pio_fixed_line::owns_line",
         "nonos_x_pio_types::piowidth_bytes",
-        "nonos_x_pipe_buffer::pipebuffer_add_reader",
-        "nonos_x_pipe_buffer::pipebuffer_add_writer",
-        "nonos_x_pipe_buffer::pipebuffer_available_write",
-        "nonos_x_pipe_buffer::pipebuffer_has_readers",
-        "nonos_x_pipe_buffer::pipebuffer_has_writers",
-        "nonos_x_pipe_buffer::pipebuffer_is_empty",
-        "nonos_x_pipe_buffer::pipebuffer_len",
-        "nonos_x_pipe_buffer::pipebuffer_new",
-        "nonos_x_pipe_buffer::pipebuffer_remove_reader",
-        "nonos_x_pipe_buffer::pipebuffer_remove_writer",
-        "nonos_x_pipe_types::pipe_is_broken",
-        "nonos_x_pipe_types::pipe_new",
-        "nonos_x_pipe_types::pipe_pipe_id",
-        "nonos_x_pipe_types::pipe_space_available",
         "nonos_x_pool_sizing::low32_floor",
         "nonos_x_pool_sizing::pressure_quarter",
         "nonos_x_port_stats_snapshot::portstatssnapshot_total_bytes",
         "nonos_x_port_stats_snapshot::portstatssnapshot_total_ops",
-        "nonos_x_process_fd_types::fdentry_is_cloexec",
-        "nonos_x_process_fd_types::fdentry_with_pipe",
         "nonos_x_process_mmap_va::mmapva_new",
-        "nonos_x_process_signal_set_bits::signalset_as_bits",
-        "nonos_x_process_signal_set_bits::signalset_complement",
-        "nonos_x_process_signal_set_bits::signalset_contains",
-        "nonos_x_process_signal_set_bits::signalset_count",
-        "nonos_x_process_signal_set_bits::signalset_empty",
-        "nonos_x_process_signal_set_bits::signalset_from_bits",
-        "nonos_x_process_signal_set_bits::signalset_full",
-        "nonos_x_process_signal_set_bits::signalset_is_empty",
-        "nonos_x_process_signal_set_groups::signalset_realtime_signals",
-        "nonos_x_process_signal_set_groups::signalset_standard_signals",
-        "nonos_x_process_signal_set_groups::signalset_uncatchable",
         "nonos_x_procfs_loadavg_math::fold",
         "nonos_x_procfs_loadavg_math::weight",
-        "nonos_x_procfs_pid_inode::pid_dir_inode",
-        "nonos_x_procfs_types::procinode_for_pid",
-        "nonos_x_procfs_types::procinode_root",
         "nonos_x_prove_job_rate::rate_new",
         "nonos_x_random_api_entropy_check::required_entropy_bytes",
         "nonos_x_redistributor_device::gicredistributor_new",
-        "nonos_x_region_overlap::contains",
-        "nonos_x_region_overlap::contains_range",
-        "nonos_x_region_overlap::overlaps",
-        "nonos_x_region_types_stats::regionstats_new",
-        "nonos_x_region_types_stats::regionstats_total_memory",
         "nonos_x_registers_plic::plic_base",
         "nonos_x_registers_plic::plic_new",
-        "nonos_x_resource_limits::has_at_least",
-        "nonos_x_resource_nonce_compose::compose",
         "nonos_x_riscv64_boot_hart_id_store::store",
         "nonos_x_riscv64_context_types::saveduser_zeroed",
         "nonos_x_riscv64_context_types::userentry_zeroed",
@@ -945,10 +816,6 @@
         "nonos_x_security_boot_secure_boot_types::trustedkey_is_production",
         "nonos_x_security_capsule_attest_proved::proved_is_vendor",
         "nonos_x_security_capsule_manifest_schema_endpoint::endpointkind_as_u8",
-        "nonos_x_security_mmio_range::range_ok",
-        "nonos_x_semaphore_pure::acquire_count",
-        "nonos_x_semaphore_pure::can_acquire",
-        "nonos_x_semaphore_pure::release_count",
         "nonos_x_seqlock_pure::bump",
         "nonos_x_seqlock_pure::is_stable",
         "nonos_x_seqlock_pure::read_valid",
@@ -964,7 +831,6 @@
         "nonos_x_services_lifecycle_state_respawn::capsulestate_should_respawn",
         "nonos_x_share_rule::shares_may_attach",
         "nonos_x_share_rule::shares_new",
-        "nonos_x_signal_error::signalerror_as_errno",
         "nonos_x_smm_stats::smmstats_new",
         "nonos_x_smm_stats::smmstats_reset",
         "nonos_x_smp_boot_budget::budget_ticks",
@@ -987,9 +853,6 @@
         "nonos_x_store_copy_span::held",
         "nonos_x_surface_registry_ring_math::is_full",
         "nonos_x_surface_registry_ring_math::wrap",
-        "nonos_x_sys_sync_semaphore_release::semaphore_available",
-        "nonos_x_sys_sync_semaphore_release::semaphore_capacity",
-        "nonos_x_sys_sync_semaphore_release::semaphore_release",
         "nonos_x_sys_timer_tsc_convert::ms_to_ticks",
         "nonos_x_sys_timer_tsc_convert::ticks_to_ms",
         "nonos_x_sys_timer_tsc_convert::ticks_to_ns",
@@ -1060,8 +923,6 @@
         "nonos_x_types_bridge::bridgeinfo_new",
         "nonos_x_types_device_id::deviceid_matches",
         "nonos_x_types_device_id::deviceid_new",
-        "nonos_x_types_direction::dmadirection_reads_from_device",
-        "nonos_x_types_direction::dmadirection_writes_to_device",
         "nonos_x_types_firmware::firmwareentry_empty",
         "nonos_x_types_firmware::firmwarehandoff_new",
         "nonos_x_types_ids::domainid_as_u16",
@@ -1090,11 +951,6 @@
         "nonos_x_types_rate::periodicrate_frequency_hz",
         "nonos_x_types_rate::periodicrate_period_us",
         "nonos_x_types_rate::periodicrate_value",
-        "nonos_x_types_region_stats::regionstats_free_memory",
-        "nonos_x_types_region_type::regiontype_is_allocatable",
-        "nonos_x_types_region_type::regiontype_is_kernel",
-        "nonos_x_types_region_type::regiontype_is_reserved",
-        "nonos_x_types_snapshot::dmastatssnapshot_new",
         "nonos_x_types_stack::stackregion_new",
         "nonos_x_types_stack::stackregion_per_cpu",
         "nonos_x_types_stack::stackregion_stack_top",
@@ -1112,10 +968,6 @@
         "nonos_x_uefi_secure_boot_status::securebootstatus_can_modify_keys",
         "nonos_x_uefi_secure_boot_status::securebootstatus_is_fully_configured",
         "nonos_x_usercopy_walk_leaf::userleaf_bytes_remaining_in_page",
-        "nonos_x_utils_types::scanconfig_admits_hidden",
-        "nonos_x_utils_types::scanconfig_hidden_only",
-        "nonos_x_utils_types::scanconfig_new",
-        "nonos_x_utils_types::scanconfig_with_max_depth",
         "nonos_x_validation_simd_level::simdlevel_register_width",
         "nonos_x_variable_firmware::firmwareinfo_uefi_major_version",
         "nonos_x_variable_firmware::firmwareinfo_uefi_minor_version",
@@ -1123,15 +975,6 @@
         "nonos_x_verify_caps_bits::grant_within_manifest",
         "nonos_x_verify_caps_bits::install_caps",
         "nonos_x_verify_caps_bits::within_ceiling",
-        "nonos_x_vga_colors::bg_color",
-        "nonos_x_vga_colors::fg_color",
-        "nonos_x_vga_colors::make_attr",
-        "nonos_x_vga_constants::colorcode_background",
-        "nonos_x_vga_constants::colorcode_foreground",
-        "nonos_x_vga_constants::colorcode_is_blinking",
-        "nonos_x_vga_constants::colorcode_new",
-        "nonos_x_vga_constants::colorcode_value",
-        "nonos_x_vga_constants::screenchar_as_u16",
         "nonos_x_walker_align::align4",
         "nonos_x_wipe_bits_rule::devctl2_after",
         "nonos_x_wipe_bits_rule::devctl_after",
@@ -1139,6 +982,32 @@
         "nonos_x_wipe_bits_rule::pmcsr_to",
         "nonos_x_wire_slow_rule::lost_said",
         "nonos_x_wire_slow_rule::said",
+        "nonos_x_workbench_rule::answer_agrees",
+        "nonos_x_workbench_rule::answer_code_of",
+        "nonos_x_workbench_rule::answer_edit",
+        "nonos_x_workbench_rule::answer_lapsed",
+        "nonos_x_workbench_rule::answer_route",
+        "nonos_x_workbench_rule::answer_take",
+        "nonos_x_workbench_rule::answer_wait_ms",
+        "nonos_x_workbench_rule::deliverable",
+        "nonos_x_workbench_rule::may_reach",
+        "nonos_x_workbench_rule::may_send",
+        "nonos_x_workbench_rule::member_caps",
+        "nonos_x_workbench_rule::needs_mark",
+        "nonos_x_workbench_rule::normal_host",
+        "nonos_x_workbench_rule::record_admits_members",
+        "nonos_x_workbench_rule::record_allow",
+        "nonos_x_workbench_rule::record_allows",
+        "nonos_x_workbench_rule::record_cred_granted",
+        "nonos_x_workbench_rule::record_grant",
+        "nonos_x_workbench_rule::record_grant_cred",
+        "nonos_x_workbench_rule::record_pause",
+        "nonos_x_workbench_rule::record_resume",
+        "nonos_x_workbench_rule::record_revoke",
+        "nonos_x_workbench_rule::role_word",
+        "nonos_x_workbench_rule::spawn_label",
+        "nonos_x_workbench_rule::spawn_word",
+        "nonos_x_workbench_rule::trailer_kind",
         "nonos_x_x86_64_acpi_data_acpi_data_new::acpidata_new",
         "nonos_x_x86_64_acpi_tables_mcfg_types::mcfg_entries_offset",
         "nonos_x_x86_64_acpi_tables_mcfg_types::mcfg_entry_count",
@@ -1180,8 +1049,6 @@
         "nonos_x_x86_64_uefi_variable_variable::uefivariable_is_empty",
         "nonos_x_x86_64_uefi_variable_variable::uefivariable_is_non_volatile",
         "nonos_x_x86_64_uefi_variable_variable::uefivariable_is_runtime_accessible",
-        "nonos_x_x86_64_vga_ops_lock::acquire_lock",
-        "nonos_x_x86_64_vga_ops_lock::release_lock",
         "nonos_x_zerostate_keep_rule::after",
         "nonos_x_zerostate_volume_rule::drop_at_arm",
         "nonos_x_zerostate_volume_rule::may_write"
@@ -1225,7 +1092,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesHpetTable.lean",
-          "sha256": "1319bd006bcd5888d24fddf6ae9ac24b7380d65d77f6308e08b514a7933bd109"
+          "sha256": "ee2bdba5f88bd8ec4f388af86d758c2cf5a46ad9a9e399339397381db39478a1"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesMadtHeader.lean",
@@ -1261,7 +1128,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesSlitNeighbors.lean",
-          "sha256": "e45c29d2a6c7b92a1d5c2b12384b869b15fbf94b2e6eb7fe1c51e4fa42538735"
+          "sha256": "da9a6836f7282817c5bd5ef78960b0ea98c7c8f9262d675fa6f17c35d568e79d"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcsRule.lean",
@@ -1356,18 +1223,6 @@
           "sha256": "e2d9f99b36fb97009bd2f0fd9eab470f953f3fe402c106e4e51b6e1f893c1363"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/ArchX8664PciStatsTypes.lean",
-          "sha256": "bd24dc9a157d711b667309a4fa9054bd30d19543dcb5149ca2c2d6b4e42a09d6"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ArchX8664SerialTypes.lean",
-          "sha256": "fc88cef56f6c3e5f4ff94aee59f8c9b00b5d2699c5c4bcb6773c851e4b610f1f"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ArchX8664SerialWriter.lean",
-          "sha256": "4a3a5e08d18bdc0d5a7d5813989d1550b67a0b0b74279840fc5813e692129b0b"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/AssignBootCommand.lean",
           "sha256": "1eeaaa295f430ef20b09edeb9c5c8558026db98661c942a4c00c3de482a9930a"
         },
@@ -1386,10 +1241,6 @@
         {
           "path": "verification/extraction/lean/NonosExtraction/AttributesKind.lean",
           "sha256": "c2abd515b2d7a5be186b9d44777162cdcdf4cf0d00ae1a2b7c82069592bd7e2a"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/AuditConstants.lean",
-          "sha256": "4b5503b616754cd11ef7f9cb67d3eab90d9a45e27c1fba21b721c1b3867ecf8c"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/BackendSerialBudget.lean",
@@ -1448,10 +1299,6 @@
           "sha256": "a40f6266ff05f6ee725d64b876a61725b31843a7467072de37b11f837d7ce79d"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/CacheTypes.lean",
-          "sha256": "828a4e23ee127d77a750a7bc937619aa89d55397d4e7bf123280ef574a2af172"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/CalibrationMath.lean",
           "sha256": "280fe7519fc712d3dc39f1fa6e633d16b5a0690a660128309d84a58f44f18308"
         },
@@ -1488,10 +1335,6 @@
           "sha256": "6ffc704778c713009fcbf6113e9c4c8d2e7174922a7769a1dffe70de220942bd"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/CapabilitiesChainChain.lean",
-          "sha256": "145405dd517eafb3da45d660af0a629d5946dab2db4d423b9e480234e862c238"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/CapabilitiesTokenTypesConstruct.lean",
           "sha256": "2938d3eb3b2faf511bd357083a4e819e185577a843c59566d9924a6c343744b4"
         },
@@ -1501,19 +1344,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/Caps.lean",
-          "sha256": "d8ff46dcb75f683a036175b987c406a9de7080a53bdac5aaf33ae57faa447d32"
+          "sha256": "3126b1f3d47a29b5f563dc2352f9bf4ab703b4aa9ffd48a232f03dd73828aff6"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/CensusBuf.lean",
           "sha256": "94d4079ce47fb52abc528d686963e2de9ec1771c4047a0a5d78532d5806fca1a"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ChainConstants.lean",
-          "sha256": "2665a70275ae1725f7abc289fe895867f9ef30de47196a2d663a90762ed869ed"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ChainError.lean",
-          "sha256": "899720591be819652c4028be25ded96994c171507bc292ff6cc271b593503aa8"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/CivilDays.lean",
@@ -1530,10 +1365,6 @@
         {
           "path": "verification/extraction/lean/NonosExtraction/ClientLbaMap.lean",
           "sha256": "266d9d1bdd8d2e8a43165eb03f8f3bae389d233d552e93c22e57b9b208e740cd"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/CoherencyMode.lean",
-          "sha256": "16de7ebf5a071b5e116e005d26d1c49c710ff5e6cab467de76d9a54f650d5c73"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/CommonLow32Sizing.lean",
@@ -1572,20 +1403,12 @@
           "sha256": "dd509f54fa2d55c61dcc6c7bc4bb81799ed627abd67ffca4d42fb9acfd080fa6"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/ConstantsHelpers.lean",
-          "sha256": "63a1c890393a43ecf0a3ad3a0bd7e7fe4930617011269b0d340a88265223ead6"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/ContextCpuContext.lean",
           "sha256": "4e069475addb8abed041f2d890c34164de9420fd6039d6e5a3a882fe2cd80e53"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ContextRflags.lean",
           "sha256": "854154ff6a6e2161515413ef7106d0c0e6b07ceabb6ffacb9feaf0c5cbf06084"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ContextTypes.lean",
-          "sha256": "4474056343f1dcba4f2cecbc763108959af53055d7e7b8c7388405c328fbb3a1"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ContractArgs.lean",
@@ -1677,7 +1500,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/DriversPciStatsDeviceClass.lean",
-          "sha256": "e19cd0c0992e8b70d52bf2c1a7ffdb5c228d8e1377043589a702a1e0604e5f30"
+          "sha256": "eca48996b736d5ecd50448ed5dbebad725acfa4592a75938cfc70bb48971260c"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/DriversPciStatsGetters.lean",
@@ -1706,14 +1529,6 @@
         {
           "path": "verification/extraction/lean/NonosExtraction/DriversPciTypesMsi.lean",
           "sha256": "9175fcbedee2602a6984c735dffeda842627d1e27aac3031b8117250203952c8"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/DriversSecurityLba.lean",
-          "sha256": "fbe4e1716802166e8a9c86fccc41a49ea30fee425a3e598c1f49e007ff145f74"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/DriversSecurityPci.lean",
-          "sha256": "f568ba4a283698cc58d9e2f31828e5de0272f233fb36f19160cad299f7ecf0d2"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/EdField.lean",
@@ -1798,10 +1613,6 @@
         {
           "path": "verification/extraction/lean/NonosExtraction/FsBlockfsHeaderLba.lean",
           "sha256": "fb12d852f1422bd545df30ae9ea997c308fe6e0d472f8408e7803f17ce52507e"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/FsVfsTypes.lean",
-          "sha256": "5cba8e6687ee737ef55a61209b12d7d7e22e57bd428977a0ceb7be75d9d27c5a"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/GicState.lean",
@@ -1964,14 +1775,6 @@
           "sha256": "6b9e55f2dbb7d0060916f86907914ab29ca5b2fe2d7d979ccd91d9b03f9de8f9"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/MemoryBootMemoryTypesHandoff.lean",
-          "sha256": "6b3910d6d60f12ea34bfe21d0bc28cdb30b33200d1290bd562cbe8b9bd66ab92"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/MemoryBootMemoryTypesMemoryRegion.lean",
-          "sha256": "3e19cd138c3a207795bcb2ec783ae8efdaf8aceb40f9b033c6aea1ebd47e5f4f"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/MemoryBuddyAllocConstantsHelpers.lean",
           "sha256": "375fba166eb1bf0be2f3a22317cfb86972eb62e22592a3e0f89a54f13a65e567"
         },
@@ -1986,14 +1789,6 @@
         {
           "path": "verification/extraction/lean/NonosExtraction/MemoryConsts.lean",
           "sha256": "d866f7c8d368dcc510a7cf0b6c10aba2b0ab2bc9cbb0fc433360a973158d656d"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/MemoryDmaStatsQuery.lean",
-          "sha256": "b7135da378e509c70d732d98f03a6d5396bfb3eba78068f918db0f4cafedec5a"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/MemoryDmaStatsRecord.lean",
-          "sha256": "8a747bf2e2530a98a68ba11820b12010f6f84f29de92c7a88b47bb7f48f1b670"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/MemoryEncryptionTypes.lean",
@@ -2081,23 +1876,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/MemoryPhysTypesFrame.lean",
-          "sha256": "0c7b428c79bcc7fa0b8eb8b74facc1d1eb9eb538d0c93e899b5a036b2822a0bc"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/MemoryRegionStatsQuery.lean",
-          "sha256": "df7e671df28d979652df3edf6c2d5cf92ad10139ac46a97485118f716ef7ecc4"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/MemoryRegionStatsRecord.lean",
-          "sha256": "c545f50968f44c5df3bf5759f9e711ffd1a083ce26b12163f2b43da64a65fa3b"
+          "sha256": "6f2acfd75da727109884840e314e48c79f83c07a545cb98fee5d0e7b9036b3b5"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/MemorySanitizationTypes.lean",
           "sha256": "0392e20a3056e729dbc3e29e8b580d3d6cb1657c85edabffdfcd93e354bb5692"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/MemorySecureMemoryErrorPredicates.lean",
-          "sha256": "749e73312483f8add7977fc8b8ce34e73d8f788a86a400314a97cf521621faca"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/MemoryStats.lean",
@@ -7136,14 +6919,6 @@
           "sha256": "7b5bb16780bf5aaa4946e66cb8439f96201f012c0a8ff49aa59fb4c5acd9c09f"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/MultisigConstants.lean",
-          "sha256": "9a08965b1c3a4fbe5f269a61d9065f0281e7e670c7f127f214cecb9ef7bf450d"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/NonosChannelStats.lean",
-          "sha256": "8214db3ba2e1c2ddf84c5fc702b482f5ca3a0fae6bf1f6907ddd0f35294451f1"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/NonosInboxStats.lean",
           "sha256": "49f1ca0637c525ceba94a59eedd1dcd7a47adf02c2dbc1de7460884f0bbeabaf"
         },
@@ -7204,10 +6979,6 @@
           "sha256": "3affd3a81d3c2ca280510b4ed5552eb94dbec91dcc5f519fdb9775d3a83cad5d"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/PciTypesMsix.lean",
-          "sha256": "0b9c728fce8f3aeae4b45de0a852d4fe024e624ae1912befded501524de79e3e"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/PeerLockStripe.lean",
           "sha256": "7f8b76fbd6b6b0d37c6e2737c1e19049a27bc50a1c0b0fee2d4ce3af6d515f5c"
         },
@@ -7228,14 +6999,6 @@
           "sha256": "915e7cf70fc5954b36f1f42e675c249ca3f426dcbfe8c3399827104c75e749c6"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/PipeBuffer.lean",
-          "sha256": "78aab06c62c9307a99d1ee22bcca398aa56b243bdb3c0d820fd8baffaa18a72b"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/PipeTypes.lean",
-          "sha256": "4185562c070290024a69886ecc5729722442642a46109a24f61e5c6bf39df674"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/PoolSizing.lean",
           "sha256": "f634b53f33a7407766ec789684bd471a6c1554cdd67d8772b0a8f9892ef18dda"
         },
@@ -7244,32 +7007,12 @@
           "sha256": "0e25c2d2140672606ada02104bed8aa7297a5bad5f3b46d52827c01923653751"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/ProcessFdTypes.lean",
-          "sha256": "18619216542697ddaf332cd2636076cb8133596b19a9da9b431cb93fa55d3162"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/ProcessMmapVa.lean",
           "sha256": "77af7e86fe7291f9435ba5c50473e35c8a2566e5a04a09150ee370e4bdc0a421"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/ProcessSignalSetBits.lean",
-          "sha256": "4f16277758b3f9af462d7980cd43ac0b2963ad1278adcf1d90a77c650b08f139"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ProcessSignalSetGroups.lean",
-          "sha256": "11494ebf22027d81548698e85134d1e1806f51501c7ce6dc800254aa343e13b5"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/ProcfsLoadavgMath.lean",
           "sha256": "f94a076b7fef15b74db596665cd520c3d867ebab19d6f0f939b8e288986d7b70"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ProcfsPidInode.lean",
-          "sha256": "b872c0503448db4f3e44748d25714235f6b7f89d623580ba3c539a22d8f0370d"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ProcfsTypes.lean",
-          "sha256": "9ab2cd40cdad73e06828037d6b3d9ca97077522bd4fb96bae6164fab53ad1670"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ProveJobRate.lean",
@@ -7284,24 +7027,8 @@
           "sha256": "49cc049ef060c3635f7648670b489d4c827cfcbc627b84dabf78eebb8c109752"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/RegionOverlap.lean",
-          "sha256": "aa76f80d1ebd105f227222b5b47532cbb984a93a9a005a708cd671a945dd196d"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/RegionTypesStats.lean",
-          "sha256": "09b968dfca797194a24b909ba2544b8f8eb509a651a7240515f71a0adbfb009b"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/RegistersPlic.lean",
           "sha256": "59f146b25c54af7b8125bbe16559718219eb37e6d097528ff6e93def6aa7101b"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ResourceLimits.lean",
-          "sha256": "07894ceb9cbf282999f1fa925dcb71330f916063dee3e23a9a8605e6bef4745a"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ResourceNonceCompose.lean",
-          "sha256": "bb13ef6e3ec53ffb754d40d130a419fe462d6f82934e65bb17e972a96570b4a3"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/Riscv64BootHartIdStore.lean",
@@ -7364,14 +7091,6 @@
           "sha256": "9edf2acc1e91228cebd26de47cd20788bc9a64ab6e8e5a3f194d1ab412b7b1ae"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/SecurityMmioRange.lean",
-          "sha256": "c3c91279e2dbc669d16eff6ff43e3a0cf57265a117aa7c3d0fa568a33b5c7ec7"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/SemaphorePure.lean",
-          "sha256": "c44e38d1c77974d9062ad6e4cc489ab69ccde380469af95e299d6587d1a38195"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/SeqlockPure.lean",
           "sha256": "4bdf3bba2fa91e1c066c7e54f5d2ad476fe971b3e955f8ac1891e37843038cf3"
         },
@@ -7386,14 +7105,6 @@
         {
           "path": "verification/extraction/lean/NonosExtraction/ShareRule.lean",
           "sha256": "af9426432f0a482633a97afbc1082f374e0248ead5e9ef4e628d9b9e973d24c7"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/Signal.lean",
-          "sha256": "b40253ddc5addde3a2d67389dd9ec00910623bf27c09ec0f4eda996995b34847"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/SignalError.lean",
-          "sha256": "067f6f035a58065423831b9faef3ad85de73f309e515cdd3e6672cd00f447643"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/SmmStats.lean",
@@ -7430,10 +7141,6 @@
         {
           "path": "verification/extraction/lean/NonosExtraction/SurfaceRegistryRingMath.lean",
           "sha256": "66026c0c0da151d38bc0cfc7d6f763b9352db324b52ab9ca9d4b1691235e112b"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/SysSyncSemaphoreRelease.lean",
-          "sha256": "4644a325f8cd366aa1d0461541e67fcbc12d9e7c24268b4176f78f2bde725fbb"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/SysTimerTscConvert.lean",
@@ -7516,10 +7223,6 @@
           "sha256": "b61ff862ea9cbd1b89ece587271f6778dddc4e43fa307f0731d4df14ba09e111"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/TypesDirection.lean",
-          "sha256": "199fbc13de9fd3608ca117c5af366ab4792f10eb19cfec6f99974872d2d5898c"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/TypesFirmware.lean",
           "sha256": "b8fbbf26d047349807ed03d5a2653b5c0cf322b8b9782a7e52f873118f713306"
         },
@@ -7552,24 +7255,8 @@
           "sha256": "390aee4637d68399fba5bbb74f5d89e288791c592078887daeca81358058925b"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/TypesRegionStats.lean",
-          "sha256": "4150d0aede8eb82ca3b4963b89fbc9cf46671d468592fe430dc6045c58e07d0e"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/TypesRegionType.lean",
-          "sha256": "607f6e25a8f4e16881ce7509b7abb43b37f5aa929f823a298945ffe7b05ecb6a"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/TypesSnapshot.lean",
-          "sha256": "5d96c19c61244034d287e58c13dbc831d7d969a6e7602a1ff1ad66708315569f"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/TypesStack.lean",
           "sha256": "569c8313d8dd35689edd45d4e421dd65b28db04022d25c7db147e5149a73851d"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/TypesStats.lean",
-          "sha256": "e747e507a82b51a22690114a4af9e03ee5992310e25e4baf8bc5898abc57e0c3"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/TypesStatsSnapshot.lean",
@@ -7585,7 +7272,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/UefiCrc.lean",
-          "sha256": "aea2a3da6eacbf9f64ee3c5d252786ccaaecd00bb1bccad0c8cd0dd49e9d5309"
+          "sha256": "4220d9ce3fe88837e328b0ef3fa5c62987d05be46426e83f6f1c758dd307258d"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/UefiSecureBootStatus.lean",
@@ -7594,10 +7281,6 @@
         {
           "path": "verification/extraction/lean/NonosExtraction/UsercopyWalkLeaf.lean",
           "sha256": "4d2809781ae4ecbe5fc69ed8992e6c281ca7f73de63c1f85245031c8b8746de3"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/UtilsTypes.lean",
-          "sha256": "5e1dc7a46a080d7949e29b3164f40e389ac4afb4e6fb57c9b79e90bc909f7ca9"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ValidationSimdLevel.lean",
@@ -7616,14 +7299,6 @@
           "sha256": "1d89d124de908e4701e5a4aaea17cd72eb1e9f43cbc479861754431a2fe7c2e0"
         },
         {
-          "path": "verification/extraction/lean/NonosExtraction/VgaColors.lean",
-          "sha256": "64ee712b4328f6f3366634e6827056373e6158a5e8792808edb81e6002fa76c5"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/VgaConstants.lean",
-          "sha256": "cc45dffa5fea2c817b952096b041f8980cd126755998232e7f9d9e9f7b2a85b2"
-        },
-        {
           "path": "verification/extraction/lean/NonosExtraction/WalkerAlign.lean",
           "sha256": "47e6aedd00394b1526f532fffac58d66bf5751d3aee6b5ff3014bf5384e4e577"
         },
@@ -7634,6 +7309,10 @@
         {
           "path": "verification/extraction/lean/NonosExtraction/WireSlowRule.lean",
           "sha256": "51d3beb3c01c8ace3a52943778545ea9f2570cbafb124ebf0e67407913dd12a1"
+        },
+        {
+          "path": "verification/extraction/lean/NonosExtraction/WorkbenchRule.lean",
+          "sha256": "7aa47852dce932d0522ea35ec08a63af96a719c18c6fe141c657af08c9df547d"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/X8664AcpiDataAcpiDataNew.lean",
@@ -7673,7 +7352,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/X8664TimePitMode.lean",
-          "sha256": "813004c7a0ac2ca7482b32f7efe4ce9535692bb968bb3546e70eb3a7288950e2"
+          "sha256": "193b289bc59f75206d6a2e98b104ce929627223eaca32c5375716ae03faffc62"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/X8664TimeRtcUnix.lean",
@@ -7694,10 +7373,6 @@
         {
           "path": "verification/extraction/lean/NonosExtraction/X8664UefiVariableVariable.lean",
           "sha256": "b2d009771c287f911039b271e8dc2431eb7f9b1cf372c89a8f0226a52e852b9b"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/X8664VgaOpsLock.lean",
-          "sha256": "dedd9c99710344961ad328c09cbad22c8ff9c9b14ac7172a9389204d96ef6a33"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ZerostateKeepRule.lean",
@@ -7722,15 +7397,15 @@
       ]
     },
     "lean_specification": {
-      "axiom_profiled_theorems": 657,
+      "axiom_profiled_theorems": 648,
       "mathlib": false,
-      "modules": 201,
+      "modules": 197,
       "sorry_count": 0,
-      "theorems": 1610,
+      "theorems": 1584,
       "toolchain": "leanprover/lean4:v4.15.0"
     },
     "runnable": {
-      "proof_crates": 235
+      "proof_crates": 239
     },
     "verus": {
       "source_files": 6
