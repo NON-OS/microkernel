@@ -15,18 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * MkJob's decision, run as the kernel runs it: the file is included by path,
- * with the errno constants it reads beside it. The tests walk the refusal
- * table in docs/kernel/job-control-stop.md row by row and at its edges; the
- * Kani harnesses prove it never fails and that no pid outside the caller's
- * own children is told apart from another.
+ * MkJob's decision, run as the kernel runs it: job_decide.rs is included by
+ * path in crate::syscall::microkernel, beside the errno constants it reads.
+ * The tests walk the refusal table in docs/kernel/job-control-stop.md row by
+ * row and at its edges; the Kani harnesses prove it never fails and that no
+ * pid outside the caller's own children is told apart from another.
  */
 
-#[path = "../../../../src/syscall/microkernel/errnos.rs"]
-#[allow(dead_code)]
-pub mod errnos;
-#[path = "../../../../src/syscall/microkernel/job_decide.rs"]
-pub mod job_decide;
+pub use crate::syscall::microkernel::{errnos, job_decide};
 
 #[cfg(kani)]
 mod harness;
