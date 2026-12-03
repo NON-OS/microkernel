@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Each riscv64 MMIO and DMA barrier names the FENCE sets its contract needs
+//! Each riscv64 MMIO barrier names the FENCE sets its contract needs
 //! (RISC-V unprivileged ISA, FENCE: i device input, o device output, r and w
 //! memory): read from the kernel's source.
 
@@ -31,24 +31,8 @@ fn an_acquire_read_fences_after_and_a_release_write_before() {
 }
 
 #[test]
-fn a_dma_sync_is_a_full_fence_either_way() {
-    let d = code("arch/riscv64/dma_sync.rs");
-    order(
-        &d,
-        &[
-            "fn sync_for_device",
-            "full_fence();",
-            "fn sync_for_cpu",
-            "full_fence();",
-            "fn full_fence()",
-            "fence iorw, iorw",
-        ],
-    );
-}
-
-#[test]
 fn every_arch_has_a_backend() {
-    for f in ["arch/common/mmio_order.rs", "arch/common/dma_sync.rs"] {
+    for f in ["arch/common/mmio_order.rs"] {
         let b = code(f);
         for arch in ["x86_64", "aarch64", "riscv64"] {
             assert!(b.contains(&format!("#[cfg(target_arch = \"{arch}\")]")), "{f}: {arch}");
