@@ -11,6 +11,7 @@ have no detector. This file is one list by design, so it is longer than the
 | `stated:cpu-isa` | stated | The CPU implements x86-64 paging, rings, SYSCALL/SYSRET, SWAPGS and the TSS as documented. |
 | `stated:firmware` | stated | UEFI firmware is honest until ExitBootServices, and the Secure Boot keys are the project's. |
 | `stated:dma-no-iommu` | stated | With no IOMMU, every DMA-capable device and its driver capsule can reach all of physical memory. |
+| `stated:dma-consent` | stated | The no-IOMMU posture is taken only with the person's consent, and the kernel takes that from DMA_CONSENT (bit 17) in the handoff alone (formal/Formal/Cap/DmaConsent.lean). That the bit is honest rests on the loader, which sets it only from the boot menu's NonosDmaConsent variable, and on the firmware keeping that variable boot-service only. A running system can still create the variable when it is absent, so the loader must refuse a copy whose attributes are not exactly NON_VOLATILE | BOOTSERVICE_ACCESS; it does not check them yet (`dma_consent`, nonos-bootloader/src/boot_entry/vars.rs). The loader and kernel must ship in the same seal. Emulation builds (standard-qemu, dev-qemu) set it themselves. |
 | `stated:physical` | stated | No attacker with bus, JTAG or cold-boot access to the machine. |
 | `stated:hash-collision` | stated | BLAKE3, SHA-2, SHA-3 and the width-8 Poseidon are collision resistant. |
 | `stated:fri-soundness` | stated | The FRI proximity bound the STARK soundness figures use holds at these parameters. |
