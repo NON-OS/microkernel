@@ -30,7 +30,9 @@ import gate
 
 BASELINE = Path("scripts/baselines/allows.txt")
 ROOTS = ["src", "userland"]
-SKIP = ("userland/vendor/", "userland/upstream-src/", "/target/")
+# capsule_std_tests/src is library/std/tests from upstream Rust, merged into one
+# program and kept as upstream wrote it.
+SKIP = ("userland/vendor/", "userland/upstream-src/", "userland/capsule_std_tests/src/", "/target/")
 MARK = re.compile(r"#!?\[\s*allow\s*\(")
 
 
