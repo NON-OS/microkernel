@@ -21,15 +21,7 @@ use super::{tag4, MLSG};
 use crate::raw::{self, call1, call4};
 
 fn call6(nr: u64, a: [u64; 5]) -> i64 {
-    let ret: i64;
-    // SAFETY: the NONOS syscall ABI: number in rax, arguments in rdi, rsi,
-    // rdx, r10 and r8; the instruction clobbers rcx and r11.
-    unsafe {
-        core::arch::asm!("syscall", inlateout("rax") nr as i64 => ret, in("rdi") a[0], in("rsi") a[1],
-            in("rdx") a[2], in("r10") a[3], in("r8") a[4], lateout("rcx") _, lateout("r11") _,
-            options(nostack));
-    }
-    ret
+    raw::trap(nr, [a[0], a[1], a[2], a[3], a[4], 0])
 }
 
 /// This machine's tag over `elf` holding `caps`, or MkLocalSign's errno.

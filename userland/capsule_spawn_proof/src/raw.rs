@@ -37,25 +37,36 @@ pub const MWAT: u64 = tag4(b"MWAT");
 pub const PROCESS_SPAWN: u64 = 1 << 44;
 pub const ETIMEDOUT: i64 = -110;
 
-pub fn call1(nr: u64, a0: u64) -> i64 {
+/// One kernel call with up to six arguments; the unused ones go as zero.
+pub fn trap(nr: u64, a: [u64; 6]) -> i64 {
     let ret: i64;
-    // SAFETY: the NONOS syscall ABI: number in rax, arguments from rdi, result
-    // in rax; the instruction clobbers rcx and r11.
+    // SAFETY: the NONOS syscall ABI on each architecture, as the std layer's
+    // pal trap uses it: x86_64 syscall (number in rax, arguments in rdi, rsi,
+    // rdx, r10, r8 and r9; the instruction clobbers rcx and r11), aarch64
+    // svc #0 (x8, x0..x5) and riscv64 ecall (a7, a0..a5). The result comes
+    // back in rax, x0 or a0. Callers pass valid pointer and length pairs for
+    // whatever a tag reads or writes; nothing is borrowed past the call.
     unsafe {
-        core::arch::asm!("syscall", inlateout("rax") nr as i64 => ret, in("rdi") a0,
+        #[cfg(target_arch = "x86_64")]
+        core::arch::asm!("syscall", inlateout("rax") nr as i64 => ret, in("rdi") a[0],
+            in("rsi") a[1], in("rdx") a[2], in("r10") a[3], in("r8") a[4], in("r9") a[5],
             lateout("rcx") _, lateout("r11") _, options(nostack));
+        #[cfg(target_arch = "aarch64")]
+        core::arch::asm!("svc #0", inlateout("x0") a[0] => ret, in("x1") a[1], in("x2") a[2],
+            in("x3") a[3], in("x4") a[4], in("x5") a[5], in("x8") nr, options(nostack));
+        #[cfg(target_arch = "riscv64")]
+        core::arch::asm!("ecall", inlateout("a0") a[0] => ret, in("a1") a[1], in("a2") a[2],
+            in("a3") a[3], in("a4") a[4], in("a5") a[5], in("a7") nr, options(nostack));
     }
     ret
 }
 
+pub fn call1(nr: u64, a0: u64) -> i64 {
+    trap(nr, [a0, 0, 0, 0, 0, 0])
+}
+
 pub fn call4(nr: u64, a0: u64, a1: u64, a2: u64, a3: u64) -> i64 {
-    let ret: i64;
-    // SAFETY: as call1, with the next three arguments in rsi, rdx and r10.
-    unsafe {
-        core::arch::asm!("syscall", inlateout("rax") nr as i64 => ret, in("rdi") a0, in("rsi") a1,
-            in("rdx") a2, in("r10") a3, lateout("rcx") _, lateout("r11") _, options(nostack));
-    }
-    ret
+    trap(nr, [a0, a1, a2, a3, 0, 0])
 }
 
 #[repr(C)]
