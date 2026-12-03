@@ -22,7 +22,8 @@ lines that keep it from hanging a CPU or tearing a thread down twice.
   - exit_and_yield waits, answering shootdowns, for a teardown another CPU
     holds.
   - The threads ended are chosen by fault_select::ends, the function the
-    Lean model (Formal/Cap/FaultGroup.lean) is proved against.
+    Lean model (Formal/Cap/FaultGroup.lean) is proved against, in a file
+    that imports nothing so the extraction reads it alone.
 
   check_fault_group.py [--root DIR] [--self-test]
 """
@@ -62,7 +63,9 @@ PINS = {
 }
 
 # A plain lock on ENDING would spin deaf to shootdowns.
-ABSENT = {"src/process/exit/fault_group.rs": ["ENDING.lock()"]}
+ABSENT = {"src/process/exit/fault_group.rs": ["ENDING.lock()"],
+          # The proof's extraction reads fault_select.rs alone.
+          "src/process/exit/fault_select.rs": ["use ", "crate::"]}
 
 
 def check(read):
@@ -89,6 +92,7 @@ def self_test(root):
             mutants.append((path, pin, None))
     mutants.append(("src/process/exit/fault_group.rs", "crate::smp::serve_shootdowns();\n        core::hint", "core::hint"))
     mutants.append(("src/process/exit/fault_group.rs", "crate::smp::lock_responsive(&ENDING)", "ENDING.lock()"))
+    mutants.append(("src/process/exit/fault_select.rs", "pub fn ends(", "use crate::process::core::Pid;\npub fn ends("))
     for path, old, new in mutants:
         m = dict(files)
         assert old in m[path], (path, old)
