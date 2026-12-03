@@ -1,8 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-// The kernel's alignment helpers, included from the tree so the ordering
-// property is proven about the code that computes real addresses. Each module
-// defines its own align_up and align_down; they are mirrored together because
-// the interesting statements are about the differences between them.
+// The kernel's alignment helper, included from the tree so the ordering
+// property is proven about the code that computes real addresses. boot_memory
+// had its own align_up and align_down, mirrored here beside this one; they went
+// with boot_memory when asid_store took over its handoff-time writes.
 
 #[path = "../../../../../src/memory/buddy_alloc/allocator/utils.rs"]
 mod buddy_utils;

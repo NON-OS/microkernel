@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/drivers/pci/vmd/membar.rs.
+[package]
+name = "nonos_m_drivers_pci_vmd_membar"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/crypto/util/argon2/wipe.rs.
+[package]
+name = "nonos_m_crypto_util_argon2_wipe"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

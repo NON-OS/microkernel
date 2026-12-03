@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/process/context/full/restore/is_canonical.rs.
+[package]
+name = "nonos_m_process_context_full_restore_is_canonical"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

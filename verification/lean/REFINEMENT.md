@@ -38,7 +38,7 @@ contract the code owes. Moving an entry to level 2 or 1 is tracked work.
 | `Timer` | `src/process/scheduler/smp` | `userland/mechanism_proofs` (differential tests and Kani over the elapsed-tick test in `interval.rs`) |
 | `Ring` | `src/kernel_core/surface_registry` | `userland/mechanism_proofs` (differential tests and Kani over the index wrap in `ring_math.rs`) |
 | `Refcount` | `src/memory/page_info` | `userland/mechanism_proofs` (differential tests and Kani over the decrement in `refcount.rs`) |
-| `Bounds` | `src/elf/loader/core/writable.rs` | `userland/mechanism_proofs` (differential tests and Kani over `range` and `covers`, the check `apply_relative_relocations` makes before every write) |
+| `Bounds` | `src/elf/loader/core/writable.rs` (`covers`) | `userland/mechanism_proofs` (differential tests and Kani over `covers`, the check `apply_relative_relocations` makes before every write) |
 | `Rflags` | `src/arch/x86_64/context/rflags.rs` | `userland/mechanism_proofs` (differential tests and Kani over `sanitize` and `sanitize_user` for every 64-bit input; the Lean side pins the mask constant to the bit positions it stands for) |
 | `SpawnCaps` | `src/security/capsule_manifest/verify/caps_bits.rs` | `userland/mechanism_proofs` (differential tests and Kani over the ceiling, grant and install arithmetic that `check_ceiling` and `check_grant` delegate to) |
 | `Isolation`, `Paging` | `src/memory/paging` | `userland/kernel_proofs` (page permission W xor X, over all bit patterns) |

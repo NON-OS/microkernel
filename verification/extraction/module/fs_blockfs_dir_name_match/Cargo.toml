@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/fs/blockfs/dir_name_match.rs.
+[package]
+name = "nonos_m_fs_blockfs_dir_name_match"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

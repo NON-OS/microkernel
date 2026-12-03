@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/hardware/broker/irq/errors.rs.
+[package]
+name = "nonos_m_hardware_broker_irq_errors"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

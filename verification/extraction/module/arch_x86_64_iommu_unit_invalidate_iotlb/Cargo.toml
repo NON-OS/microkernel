@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/arch/x86_64/iommu/unit/invalidate/iotlb.rs.
+[package]
+name = "nonos_m_arch_x86_64_iommu_unit_invalidate_iotlb"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/kernel_core/init/framebuffer/hex.rs.
+[package]
+name = "nonos_m_kernel_core_init_framebuffer_hex"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

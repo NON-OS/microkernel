@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/process/core/inbox_name.rs.
+[package]
+name = "nonos_m_process_core_inbox_name"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

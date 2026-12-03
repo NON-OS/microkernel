@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/syscall/microkernel/install_source_in_use.rs.
+[package]
+name = "nonos_m_syscall_microkernel_install_source_in_use"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

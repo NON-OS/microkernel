@@ -60,10 +60,22 @@
 # type and the classification helpers, and retired the four crates that
 # mirrored them (signal, signal_error, process_signal_set_bits,
 # process_signal_set_groups): 1060 to 1039 proven, 489 to 479 substantive.
-FLOOR = 1039
+# Beside those, deleting the ELF loader's dead trees (dynlink, embedded,
+# reloc, stack, symbol and eleven more, with the loader's own unused load,
+# dynamic and section paths) retired the bindings of 21 functions with them:
+# in_range and is_supported from the elf crate, and the whole apply_range,
+# core_section, elf_dynlink_info_state, elf_loader_image_dynamic,
+# elf_stack_layout_layout_info, elf_symbol_resolver_resolved and
+# registry_version crates. The elf crate now extracts the loader's live
+# relocation bound, covers, in their place, one function proven.
+# boot_memory was deleted when asid_store took over its handoff-time writes,
+# and the align crate's boot_align_up and boot_align_down went with its
+# helpers. With the modules regenerated for kernel-full's source, measured on
+# the tree that holds both: 1039 to 1019 proven, 479 to 473 substantive.
+FLOOR = 1019
 GAP_CEILING = 0
 # Functions carrying a property beyond "this wrapper is its method". That
 # wrapper theorem is real, and it is what ties a manifest entry to the method a
 # theorem talks about, but on its own it says nothing about behaviour. Counting
 # the two together would be the inflation this file exists to stop.
-SUBSTANTIVE_FLOOR = 479
+SUBSTANTIVE_FLOOR = 473

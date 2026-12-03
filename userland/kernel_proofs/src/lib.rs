@@ -30,6 +30,7 @@ mod syscall_frame_tests;
 mod tpm_window_tests;
 #[cfg(test)]
 mod tpm_seal_finish_pin;
+mod wx_install_pins;
 #[cfg(test)]
 mod live_boot_tests;
 #[cfg(test)]

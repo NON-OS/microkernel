@@ -11,22 +11,23 @@ Three implementations of align_up, and they do not agree.
 
 `align_up` and `align_down` are defined independently in `memory/buddy_alloc`,
 `memory/layout` and `memory/phys`, and `PhysAddr` and `VirtAddr` carry a fourth
-and fifth in `memory/addr`. Five copies of one operation in one subsystem. A
-sixth, in `memory/boot_memory`, was deleted with that module, which nothing
-called. They agree on the ordinary case, which is a power of two
+and fifth in `memory/addr`. `memory/boot_memory` had another pair until it was
+deleted with the rest of boot_memory, when asid_store took over its
+handoff-time writes. They agree on the ordinary case, which is a power of two
 alignment well away from the top of the address space, and that is the only case
 anybody tests.
 
 They disagree in three places, and each disagreement is a different answer to the
 same question rather than a different shade of the same one.
 
-An alignment of zero. Three of them return the value unchanged, silently declining
-to align. `PhysAddr::align_up` halts, which `NonosExtraction.AddrPhys` records.
+An alignment of zero. Three of them return the value unchanged, silently
+declining to align. `PhysAddr::align_up` halts, which `NonosExtraction.AddrPhys`
+records.
 
 An alignment that is not a power of two. `memory/phys` divides, so it aligns
-correctly to any modulus. The other three test `a & (a - 1)` and return the value
-unchanged, declining. So `align_up(10, 3)` is 12 in one module and 10 in another,
-and both are the answer this kernel gives.
+correctly to any modulus. `memory/layout` and `memory/buddy_alloc` test
+`a & (a - 1)` and return the value unchanged, declining. So `align_up(10, 3)` is
+12 in one module and 10 in another, and both are the answer this kernel gives.
 
 Overflow at the top of the address space. `memory/layout` and `memory/phys` add
 unchecked and halt, because this kernel builds with overflow checks and panic set
@@ -34,8 +35,11 @@ to abort. `memory/buddy_alloc` returns the value unchanged.
 
 That last part is a fix rather than a description. `buddy_alloc` used to return
 an address strictly below the value it was asked to round up, through a
-`checked_add` whose `None` arm was written `usize::MAX & !(align - 1)`, which is
-the direction that turns a bounds check into a pass.
+`checked_add` whose `None` arm was written `usize::MAX & !(align - 1)`, and
+`boot_memory` did the same through `saturating_add` while it existed. It is the
+direction that turns a bounds check into a pass. `buddy_alloc` works at `usize`,
+whose width Aeneas leaves open, so its top-of-space witness is held on the host
+instead (`userland/kernel_proofs`, `align_tests.rs`).
 
 A caller cannot tell which of these it is calling from the name, and the modules
 are close enough together that moving a helper between them changes behaviour
@@ -70,8 +74,8 @@ theorem the_down_variants_agree_too :
 /-! ### An alignment that is not a power of two -/
 
 /-- `memory/phys` divides, so it rounds ten up to a multiple of three correctly.
-    `memory/layout` tests `a & (a - 1)` and hands the value back untouched. Both
-    answers ship. -/
+    `memory/layout` tests `a & (a - 1)` and hands the value back untouched.
+    Both answers ship. -/
 theorem a_non_power_of_two_gets_two_different_answers :
     phys_align_up 10#u64 3#u64 = ok 12#u64 ∧
     layout_align_up 10#u64 3#u64 = ok 10#u64 := by
@@ -85,11 +89,13 @@ theorem declining_is_indistinguishable_from_succeeding :
     layout_align_up 10#u64 1#u64 = ok 10#u64 := by
   refine ⟨rfl, rfl⟩
 
-/-! ### The top of the address space -/
+/-! ### The top of the address space
 
-/-- `memory/layout` and `memory/phys` halt at the top of the address space, which
-    is a controlled abort under this build profile rather than a wrong answer: no
-    address below the input comes back. -/
+    This is the one worth acting on. -/
+
+/-- The two u64 implementations halt at the top of the address space, which is
+    a controlled abort under this build profile rather than a wrong answer: an
+    address below the input is the answer neither gives. -/
 theorem the_unchecked_pair_still_halts :
     layout_align_up 0xFFFFFFFFFFFFFFFF#u64 4096#u64 = fail Error.integerOverflow ∧
     phys_align_up 0xFFFFFFFFFFFFFFFF#u64 4096#u64 = fail Error.integerOverflow := by
@@ -105,12 +111,13 @@ theorem buddy_declines_a_zero_alignment :
 
 /-! ### Alignment of zero -/
 
-/-- Two of the u64 implementations decline rather than halt, which is the opposite of what
+/-- All three decline rather than halt, which is the opposite of what
     `PhysAddr::align_up` does with the same argument. -/
 theorem zero_alignment_is_declined_here_and_halts_there :
     layout_align_up 4096#u64 0#u64 = ok 4096#u64 ∧
-    phys_align_up 4096#u64 0#u64 = ok 4096#u64 := by
-  refine ⟨rfl, rfl⟩
+    phys_align_up 4096#u64 0#u64 = ok 4096#u64 ∧
+    buddy_align_up 4096#usize 0#usize = ok 4096#usize := by
+  refine ⟨rfl, rfl, rfl⟩
 
 /-! ### Axiom profile -/
 

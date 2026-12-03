@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/fs/blockfs/tree_shape.rs.
+[package]
+name = "nonos_m_fs_blockfs_tree_shape"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

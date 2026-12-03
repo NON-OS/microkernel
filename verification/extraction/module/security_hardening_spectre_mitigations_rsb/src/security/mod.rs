@@ -1,0 +1,5 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+
+pub mod hardening;
+
+pub use hardening::{ibpb, rsb_clear, rsb_fill};

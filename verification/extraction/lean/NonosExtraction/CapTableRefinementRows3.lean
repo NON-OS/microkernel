@@ -28,6 +28,13 @@ theorem row_MkCapsuleVerify (t : Token) (h : t.expires_at_ms = none) (l : Bool) 
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 
+theorem row_MkProcSpawn (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkProcSpawn l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkProcSpawn)) := by
+  have e : Formal.lookupReq (tag .MkProcSpawn) = some ((.and .valid (.and (.and (.and (.has 0) (.has 3)) (.has 4)) (.has 44))) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkExit (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkExit l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkExit)) := by
@@ -56,6 +63,13 @@ theorem row_MkKill (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 
+theorem row_MkJob (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkJob l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkJob)) := by
+  have e : Formal.lookupReq (tag .MkJob) = some ((.and (.has 3) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkGetPid (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkGetPid l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkGetPid)) := by
@@ -74,20 +88,6 @@ theorem row_MkThreadSpawn (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkThreadSpawn l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkThreadSpawn)) := by
   have e : Formal.lookupReq (tag .MkThreadSpawn) = some ((.and (.has 3) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkSetTls (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkSetTls l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSetTls)) := by
-  have e : Formal.lookupReq (tag .MkSetTls) = some (.valid : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkYield (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkYield l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkYield)) := by
-  have e : Formal.lookupReq (tag .MkYield) = some (.valid : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/hardware/broker/acpi/first_pass_rule.rs.
+[package]
+name = "nonos_m_hardware_broker_acpi_first_pass_rule"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

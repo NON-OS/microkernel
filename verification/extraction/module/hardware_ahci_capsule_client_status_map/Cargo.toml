@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/hardware/ahci_capsule/client/status_map.rs.
+[package]
+name = "nonos_m_hardware_ahci_capsule_client_status_map"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

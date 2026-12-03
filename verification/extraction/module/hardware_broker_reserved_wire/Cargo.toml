@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/hardware/broker/reserved/wire.rs.
+[package]
+name = "nonos_m_hardware_broker_reserved_wire"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

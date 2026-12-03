@@ -39,6 +39,7 @@ import NonosExtraction.CapTableRefinementRows16
 import NonosExtraction.CapTableRefinementRows17
 import NonosExtraction.CapTableRefinementRows18
 import NonosExtraction.CapTableRefinementRows19
+import NonosExtraction.CapTableRefinementRows20
 open Aeneas Aeneas.Std Result
 
 namespace NonosExtraction.CapTable
@@ -80,10 +81,12 @@ theorem is_allowed_is_the_model (t : Token) (h : t.expires_at_ms = none) (n : Sy
   | .MkMunmap => row_MkMunmap t h l
   | .MkCapsuleLoad => row_MkCapsuleLoad t h l
   | .MkCapsuleVerify => row_MkCapsuleVerify t h l
+  | .MkProcSpawn => row_MkProcSpawn t h l
   | .MkExit => row_MkExit t h l
   | .MkPidAlive => row_MkPidAlive t h l
   | .MkWait => row_MkWait t h l
   | .MkKill => row_MkKill t h l
+  | .MkJob => row_MkJob t h l
   | .MkGetPid => row_MkGetPid t h l
   | .MkArgs => row_MkArgs t h l
   | .MkThreadSpawn => row_MkThreadSpawn t h l
@@ -209,6 +212,9 @@ theorem is_allowed_is_the_model (t : Token) (h : t.expires_at_ms = none) (n : Sy
   | .MkDevRootLocal => row_MkDevRootLocal t h l
   | .MkLocalConsent => row_MkLocalConsent t h l
   | .MkLocalRestore => row_MkLocalRestore t h l
+  | .MkTpmOwner => row_MkTpmOwner t h l
+  | .MkWorkbenchOf => row_MkWorkbenchOf t h l
+  | .MkWorkbenchConsent => row_MkWorkbenchConsent t h l
   | .MkAppLaunch => row_MkAppLaunch t h l
   | .MkAppInstallStatus => row_MkAppInstallStatus t h l
   | .MkAppUninstall => row_MkAppUninstall t h l

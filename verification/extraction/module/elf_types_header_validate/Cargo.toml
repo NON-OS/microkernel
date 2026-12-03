@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/elf/types/header/validate.rs.
+[package]
+name = "nonos_m_elf_types_header_validate"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

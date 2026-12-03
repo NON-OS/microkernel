@@ -1,52 +1,58 @@
 # elf
 
-`src/elf/` is the kernel's ELF loader. It has one entry point, `load_elf_entry_into`, called from the capsule-spawn path: it parses and validates the header, maps every `PT_LOAD` segment into the target address space, applies the image's relative relocations, write-protects the `PT_GNU_RELRO` span and returns the entry point. It loads static, position-independent capsule images and nothing else: there is no dynamic linker, no symbol resolution, no TLS setup and no interpreter. It imports no crypto and no security code; [security](security.md) wraps it from outside (it measures and attests the same ELF bytes, and the manifest check gates whether a load happens at all).
+`src/elf/` is the kernel's ELF loader: it parses and validates an ELF image, maps its PT_LOAD segments into a target address space, applies its RELATIVE relocations and seals its RELRO pages, and returns the entry point. It does no trust checking. [security](security.md) wraps it from outside: it measures and attests the same ELF bytes, and the manifest check decides whether a load happens at all.
+
+The loader's job ends where execution begins. It returns an entry point in a target address space, and the spawn path takes it from there; it keeps nothing of the image afterwards.
 
 ## From bytes to an entry point
 
 ```mermaid
 flowchart TB
-    spawn["kernel_core capsule spawn<br/>load_elf_into_pid.rs"] --> entry["load_elf_entry_into(elf, asid)<br/>loader/global.rs:43"]
-    entry --> hdr["parse_elf_header + validate_elf<br/>program_header_bounds"]
-    hdr --> ep0["entry_point: the entry lies in an executable PT_LOAD<br/>core/entry.rs:31"]
-    ep0 --> map["map_image: refuse shared pages, load_segment for each PT_LOAD<br/>core/map_image.rs, core/load_segment/run.rs:26"]
+    spawn["capsule spawn<br/>install/load_elf_into_pid.rs"] --> load["load_elf_entry_into(elf, asid)<br/>loader/global.rs:43"]
+    load --> hdr["parse_elf_header, validate_elf,<br/>program_header_bounds"]
+    hdr --> entry["entry_point: e_entry inside an executable PT_LOAD<br/>core/entry.rs:31"]
+    entry --> map["map_image: PT_LOADs on pages of their own<br/>core/map_image.rs:39"]
     map --> reloc["apply_relative_relocations<br/>core/relocate.rs:49"]
+    reloc --> store["store_word_in_asid, one page at a time<br/>memory/asid_store/word.rs:25"]
     reloc --> relro["enforce_relro<br/>core/relro.rs:42"]
-    relro --> ep["entry point"]
-    security["security: blake3 measure + manifest/attest"] -.gates.-> entry
+    security["security: blake3 measure + manifest/attest"] -.gates.-> load
 ```
 
-Each relative relocation writes eight bytes at `base + r_offset`, and only after `covers` (`core/writable.rs:42`) has checked that the write lies wholly inside one writable `PT_LOAD` segment. Other relocation kinds are skipped. `userland/mechanism_proofs` mounts `writable.rs` and checks `covers` with Kani harnesses and differential tests.
+The entry point is checked before anything is mapped. Relocation runs while the RELRO pages are still writable, and RELRO is enforced after it.
 
 ## The subtree
 
 ```
 src/elf/
-  loader/        global.rs (the one entry point and the loader lock)
-    core/        loader/ (load_entry_into, base address, state), parse_header/,
-                 entry.rs, map_image.rs, load_segment/, relocate.rs,
-                 writable.rs, writable_ranges.rs, relro.rs
-  types/         header, program, section, symbol, dynamic, reloc, constants
-  errors/        ElfError
-  aslr/          the load-base randomiser
+  loader/   global.rs (the load entry point), core/ (the passes over one image),
+            image/segment.rs (LoadedSegment)
+  types/    header, program, section, symbol, dynamic, reloc, constants
+  errors/   ElfError
+  aslr/     the PIE base, drawn from the CPU's random source or the kernel RNG
 ```
 
 ## Key items
 
 | Item | Where | What it does |
 |---|---|---|
-| `load_elf_entry_into` | `src/elf/loader/global.rs:43` | Load an image into a target address space and return its entry point. |
+| `load_elf_entry_into` | `src/elf/loader/global.rs:43` | Load an executable into a target address space and return its entry point. |
 | `init_elf_loader` / `get_elf_loader` | `src/elf/loader/global.rs:31` / `:39` | Initialize and fetch the global loader. |
-| `struct ElfLoader` | `src/elf/loader/core/loader/state.rs:21` | The loader state: its ASLR manager. |
-| `apply_relative_relocations` | `src/elf/loader/core/relocate.rs:49` | Apply `R_*_RELATIVE` entries, each gated by `covers`. |
-| `covers` | `src/elf/loader/core/writable.rs:42` | Whether a write lies wholly inside one writable segment. |
+| `struct ElfLoader` | `src/elf/loader/core/loader/state.rs:21` | The loader's state: its ASLR source. |
+| `program_header_bounds` | `src/elf/loader/core/parse_header/bounds.rs:18` | The program-header table lies inside the image (proven, `Nonos.ElfPhdr`). |
+| `entry_point` | `src/elf/loader/core/entry.rs:31` | `e_entry` lies inside an executable PT_LOAD; the base is added checked. |
+| `map_image` | `src/elf/loader/core/map_image.rs:39` | Refuses PT_LOADs that share a page, then maps each one. |
+| `apply_relative_relocations` | `src/elf/loader/core/relocate.rs:49` | RELATIVE only: each place eight aligned bytes inside a writable segment. |
+| `covers` | `src/elf/loader/core/writable.rs:42` | Whether a write lies wholly inside one writable segment (proven, `Nonos.Bounds`). |
+| `enforce_relro` | `src/elf/loader/core/relro.rs:42` | Drops write on the RELRO pages, each inside one writable PT_LOAD. |
+| `store_word_in_asid` | `src/memory/asid_store/word.rs:25` | Writes a relocated word into an address space that is not running. |
 
 ## Wiring
 
-- **Calls into [memory](memory.md):** mapping program segments into an address space is the loader's main outbound dependency.
-- **Self-contained otherwise:** no `crate::crypto` or `crate::security` imports (grep-clean): a pure parser/loader.
+- **Calls into [memory](memory.md):** mapping segments and storing relocated words into the target address space, through the paging manager and `memory::asid_store`.
+- **Calls into crypto for ASLR only:** `aslr/manager/entropy.rs:26` falls back to the kernel RNG when the CPU has no random source. Nothing else in `src/elf` imports crypto or security code.
 - **Called by:** [kernel_core](kernel-core.md): `init/entry/init_runtime.rs` and the capsule-spawn path (`capsule_spawn/runner/install/load_elf_into_pid.rs`).
 - **Wrapped by [security](security.md):** `capsule_attest::measure` BLAKE3-hashes the same ELF bytes, and the manifest/attest verification decides whether the loader runs at all.
+- **Tested on the host by** `userland/elf_loader_proofs` (relocation, entry, RELRO, segment mapping and the store over a model of consecutive frames) and `userland/mechanism_proofs` (Kani over `covers` and the store's page split).
 
 ## See also
 

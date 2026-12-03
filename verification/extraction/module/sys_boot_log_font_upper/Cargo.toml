@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/sys/boot_log/font/upper.rs.
+[package]
+name = "nonos_m_sys_boot_log_font_upper"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

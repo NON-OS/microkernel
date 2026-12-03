@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/boot/handoff/types/map_window.rs.
+[package]
+name = "nonos_m_boot_handoff_types_map_window"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

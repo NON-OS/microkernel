@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/memory/iommu/no_iommu_refusal.rs.
+[package]
+name = "nonos_m_memory_iommu_no_iommu_refusal"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

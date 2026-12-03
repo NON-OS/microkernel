@@ -204,6 +204,8 @@ jobs:
           # One refinement row per syscall, written from the extracted enum
           # and the model's table; a new syscall fails here until its row is.
           python3 tools/extraction/cap_table_rows.py --check
+          # Kernel files extracted whole (modules.json): rebuild each and fail on drift.
+          python3 tools/extraction/module_crate.py --check
       - name: Verify the refinement theorems
         run: |
           set -euo pipefail

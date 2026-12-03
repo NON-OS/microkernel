@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/userspace/init/prove_job/ask.rs.
+[package]
+name = "nonos_m_userspace_init_prove_job_ask"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

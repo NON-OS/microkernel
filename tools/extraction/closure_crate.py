@@ -42,6 +42,9 @@ SUPPORTED = {
     'bitflags': 'bitflags = { version = "2.4", default-features = false }',
     'sha3': 'sha3 = { version = "0.10", default-features = false }',
     'sha2': 'sha2 = { version = "0.10", default-features = false, features = ["force-soft"] }',
+    'x86_64': 'x86_64 = { version = "0.14", default-features = false, features = ["instructions"] }',
+    'blake3': 'blake3 = { version = "1.5", default-features = false, features = ["pure"] }',
+    'lazy_static': 'lazy_static = { version = "1.4", default-features = false, features = ["spin_no_std"] }',
 }
 DEPS = set()
 REF = re.compile(r'\b(crate|super(?:::super)*)((?:::[A-Za-z_]\w*)+)')
@@ -219,7 +222,8 @@ def closure(target, max_files):
         if len(seen) > max_files:
             return None, 'closure over %d files' % max_files
         text, rs = refs(f)
-        ext = set(EXTERNAL.findall(text))
+        # `mod ring;` then `use ring::...` names a local module, not the crate
+        ext = set(EXTERNAL.findall(text)) - set(re.findall(r'\bmod\s+(\w+)\s*;', text))
         DEPS.update(ext & set(SUPPORTED))
         if (ext - set(SUPPORTED)) or len(seen) > max_files:
             if os.environ.get('CLOSURE_TRACE'):

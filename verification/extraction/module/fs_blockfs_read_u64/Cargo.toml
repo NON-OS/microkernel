@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/fs/blockfs/read_u64.rs.
+[package]
+name = "nonos_m_fs_blockfs_read_u64"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

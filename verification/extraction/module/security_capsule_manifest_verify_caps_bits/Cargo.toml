@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/security/capsule_manifest/verify/caps_bits.rs.
+[package]
+name = "nonos_m_security_capsule_manifest_verify_caps_bits"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

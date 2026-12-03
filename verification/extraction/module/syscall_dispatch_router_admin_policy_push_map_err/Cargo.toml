@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/syscall/dispatch/router/admin/policy_push/map_err.rs.
+[package]
+name = "nonos_m_syscall_dispatch_router_admin_policy_push_map_err"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

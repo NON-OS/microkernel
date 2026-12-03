@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/userspace/capsule_linux/run_argv.rs.
+[package]
+name = "nonos_m_userspace_capsule_linux_run_argv"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

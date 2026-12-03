@@ -21,6 +21,20 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkSetTls (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkSetTls l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSetTls)) := by
+  have e : Formal.lookupReq (tag .MkSetTls) = some (.valid : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
+theorem row_MkYield (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkYield l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkYield)) := by
+  have e : Formal.lookupReq (tag .MkYield) = some (.valid : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkFutexWait (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkFutexWait l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkFutexWait)) := by
@@ -74,20 +88,6 @@ theorem row_MkBatteryStatus (t : Token) (h : t.expires_at_ms = none) (l : Bool) 
     syscall.contract.is_allowed t .MkBatteryStatus l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkBatteryStatus)) := by
   have e : Formal.lookupReq (tag .MkBatteryStatus) = some (.valid : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkProcStat (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkProcStat l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkProcStat)) := by
-  have e : Formal.lookupReq (tag .MkProcStat) = some (.valid : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkProcOutput (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkProcOutput l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkProcOutput)) := by
-  have e : Formal.lookupReq (tag .MkProcOutput) = some ((.and (.has 3) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

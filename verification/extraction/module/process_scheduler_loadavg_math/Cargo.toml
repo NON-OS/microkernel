@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/process/scheduler/loadavg/math.rs.
+[package]
+name = "nonos_m_process_scheduler_loadavg_math"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

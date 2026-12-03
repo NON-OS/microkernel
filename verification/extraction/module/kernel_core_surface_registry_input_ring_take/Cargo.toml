@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/kernel_core/surface_registry/input_ring/take.rs.
+[package]
+name = "nonos_m_kernel_core_surface_registry_input_ring_take"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

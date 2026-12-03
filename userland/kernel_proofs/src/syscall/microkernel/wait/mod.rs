@@ -22,3 +22,9 @@ mod rule;
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(any(test, kani))]
+mod wake_protocol;
+
+#[cfg(test)]
+mod wake_protocol_tests;

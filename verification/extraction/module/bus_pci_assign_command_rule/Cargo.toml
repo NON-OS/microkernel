@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/bus/pci/assign/command_rule.rs.
+[package]
+name = "nonos_m_bus_pci_assign_command_rule"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

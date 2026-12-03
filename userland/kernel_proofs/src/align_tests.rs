@@ -16,10 +16,14 @@
 
 //! The one thing align_up promises: its result is never below its input.
 //!
-//! buddy_alloc used to break it at the top of the address space: it caught the
+//! Two implementations used to break it at the top of the address space, by
+//! different routes. boot_memory reached saturating_add, which pinned the sum at
+//! the maximum and let the mask clear the low bits. buddy_alloc caught the
 //! overflow with checked_add and then returned `MAX & !(align - 1)` in the arm
-//! that handled it, an address strictly below the value it was asked to round
-//! up, which is the direction that turns a bounds check into a pass.
+//! that handled it. Both returned an address strictly below the value they were
+//! asked to round up, which is the direction that turns a bounds check into a
+//! pass. boot_memory has since been deleted with its helpers, so only
+//! buddy_alloc's is held here.
 //!
 //! These run against the kernel source through `#[path]`, so they fail if it
 //! regresses.
@@ -53,6 +57,7 @@ fn biased(state: &mut u64) -> u64 {
     }
 }
 
+
 #[test]
 fn buddy_align_up_is_never_below_its_input() {
     let mut s = 0x2545_f491_4f6c_dd1du64;
@@ -64,11 +69,21 @@ fn buddy_align_up_is_never_below_its_input() {
     }
 }
 
+
 /// The exact witness that used to fail, kept so the regression has a name.
 /// Before the fix this returned 0xFFFF_FFFF_FFFF_F000.
 #[test]
 fn the_top_of_the_address_space_does_not_wrap_downward() {
     assert_eq!(buddy_align_up(usize::MAX, 4096), usize::MAX);
+}
+
+/// One page below the top still has room to round up, so the boundary is where
+/// it should be and not one page early.
+#[test]
+fn one_page_below_the_top_still_rounds_up() {
+    let value = usize::MAX - 4095;
+    assert_eq!(buddy_align_up(value, 4096), value);
+    assert_eq!(buddy_align_up(usize::MAX - 4096, 4096), usize::MAX - 4095);
 }
 
 /// The ordinary case is unchanged by the fix.

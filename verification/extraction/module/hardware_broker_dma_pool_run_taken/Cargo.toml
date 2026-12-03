@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/hardware/broker/dma/pool/run_taken.rs.
+[package]
+name = "nonos_m_hardware_broker_dma_pool_run_taken"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

@@ -90,7 +90,10 @@ cannot say that a given part sets a given bit.
 - **`core.ops.range.RangeInclusive.contains`**, 1 use. Membership in an
   inclusive range.
 - **`core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any`**,
-  1 use. `Iterator::any` over a slice.
+  2 uses. `Iterator::any` over a slice, in AcpiOwnerGate and in the loader's
+  `covers`. `ElfRefinement.a_wrapping_write_is_refused` reaches it by
+  unfolding `covers` and holds whatever it computes: a write whose end wraps
+  returns before the call.
 - **`TupleWVUT.Insts.CoreCmpPartialEqTupleWVUT.eq`**, 1 use. Equality of a
   four-element tuple, derived by the library.
 

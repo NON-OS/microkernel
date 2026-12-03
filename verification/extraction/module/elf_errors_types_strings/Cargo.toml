@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/elf/errors/types/strings.rs.
+[package]
+name = "nonos_m_elf_errors_types_strings"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

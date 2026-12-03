@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/log/backend/ram_buffer.rs.
+[package]
+name = "nonos_m_log_backend_ram_buffer"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+heapless = { version = "0.8", default-features = false }

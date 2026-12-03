@@ -54,9 +54,26 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/lean-evidence"
-          lake env lean AxiomProfile.lean | tee "$GITHUB_WORKSPACE/lean-evidence/axioms.txt"
-          if grep -q sorryAx "$GITHUB_WORKSPACE/lean-evidence/axioms.txt"; then
-            echo "::error::a flagship theorem depends on sorryAx"
+          lake env lean AxiomProfile.lean 2>&1 | tee "$GITHUB_WORKSPACE/lean-evidence/axioms.txt"
+          # Every profiled theorem's bracketed axiom list, parsed whole, may
+          # name only propext, Classical.choice and Quot.sound (NKA-2026-014).
+          if ! python3 check_axiom_profile.py AxiomProfile.lean < "$GITHUB_WORKSPACE/lean-evidence/axioms.txt"; then
+            echo "::error::the axiom profile names an axiom outside the standard three, or a theorem lacks a record"
+            exit 1
+          fi
+          python3 -m unittest test_check_axiom_profile
+          # Every theorem in the built environment, not only the profiled ones.
+          declared=$(grep -rhE '^theorem ' Nonos --include='*.lean' | wc -l | tr -d ' ')
+          lake env lean AxiomCensus.lean 2>&1 | tee "$GITHUB_WORKSPACE/lean-evidence/census.txt"
+          if ! python3 check_axiom_profile.py --census "$declared" < "$GITHUB_WORKSPACE/lean-evidence/census.txt"; then
+            echo "::error::a theorem in the corpus depends on an axiom outside the standard three"
+            exit 1
+          fi
+          # An axiom declared or a sorry written anywhere in the corpus fails,
+          # whether or not the profile names the theorem that uses it.
+          if grep -rEn '\bsorry\b|^[[:space:]]*((private|protected|noncomputable|unsafe|partial)[[:space:]]+)*axiom[[:space:]]' \
+              Nonos.lean Nonos --include='*.lean' | grep -v 'no sorry anywhere'; then
+            echo "::error::escape hatch in the corpus"
             exit 1
           fi
           grep -rn '^theorem ' Nonos/ > "$GITHUB_WORKSPACE/lean-evidence/theorems.txt"

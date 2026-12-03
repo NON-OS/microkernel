@@ -67,6 +67,10 @@ open nonos_x_cap_table
 @[simp] theorem idx_AcpiOwner : idx .AcpiOwner = 41 := rfl
 @[simp] theorem idx_PolicyPush : idx .PolicyPush = 42 := rfl
 @[simp] theorem idx_PowerControl : idx .PowerControl = 43 := rfl
+@[simp] theorem idx_ProcessSpawn : idx .ProcessSpawn = 44 := rfl
+@[simp] theorem idx_Workbench : idx .Workbench = 45 := rfl
+@[simp] theorem idx_RawNetInject : idx .RawNetInject = 46 := rfl
+@[simp] theorem idx_RawNetCapture : idx .RawNetCapture = 47 := rfl
 
 /-- One row: the extracted table against the model's entry, for a token
     whose validity is `is_valid_spec`. The row hands it the entry, checked

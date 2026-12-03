@@ -19,3 +19,16 @@ import Formal.Proofs.Table
 import Formal.Proofs.Handlers
 import Formal.Proofs.Lifecycle
 import Formal.Proofs.Revoke
+import Formal.Cap.Headline
+import Formal.Cap.Ipc
+import Formal.Cap.Mem
+import Formal.Cap.Job
+import Formal.Cap.FaultGroup
+import Formal.Workbench
+import Formal.Cap.SendToPid
+import Formal.Cap.InboxShare
+import Formal.Cap.InboxTotal
+import Formal.Cap.DemandGroup
+import Formal.RawNet
+import Formal.Cap.DmaConsent
+import Formal.Cap.FileRoot

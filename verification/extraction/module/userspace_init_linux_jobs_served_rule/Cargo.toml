@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/userspace/init/linux_jobs/served_rule.rs.
+[package]
+name = "nonos_m_userspace_init_linux_jobs_served_rule"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
