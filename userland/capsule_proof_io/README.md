@@ -45,6 +45,12 @@ syscalls from CPL 3 (`src/main.rs`), and exits. In order:
    `-EINVAL` (`-22`).
 5. Four retired tags (`CryptoSign`, `DebugLog`, `AdminModLoad`, the old
    `GraphicsSurfaceCreate`) each return `-ENOSYS`.
+6. `MkJob` (`mk_job`), which the capsule, having no children, must never be
+   allowed to use:
+   - a pid wider than 32 bits, and ops 0 and 3, return `-EINVAL` (`-22`);
+   - stop and continue on pid 1, a stop on its own pid, and a stop on a pid
+     nothing holds, all return `-EPERM` (`-1`), the one answer for every pid
+     that is not the caller's child (docs/kernel/job-control-stop.md).
 
 It then writes `[SYSCALL-PROOF] PASS ...` with `MkDebug` and exits 0.
 
@@ -70,7 +76,7 @@ leaves no open endpoint.
 ## Failure model
 
 At the first failing check it writes `[SYSCALL-PROOF] FAIL <step>` with `MkDebug`
-and exits with the step number (1 to 5). Because Debug is optional, on a kernel
+and exits with the step number (1 to 6). Because Debug is optional, on a kernel
 without it `MkDebug` is refused before it reads its arguments: step 3 then gets
 `-EPERM`, not `-EFAULT`, the run ends at exit 3, and that step's FAIL line is
 refused too.
