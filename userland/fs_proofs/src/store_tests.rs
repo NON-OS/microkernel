@@ -23,14 +23,14 @@ const PID: u32 = 1;
 
 // Create or overwrite a file with `data` through the real open/write/close path.
 fn put(store: &mut Store, path: &str, data: &[u8]) {
-    let fd = store.open(path, PID, true, true, false, true).expect("open create");
+    let fd = store.open(path, PID, true, false, true, false, true).expect("open create");
     store.write(fd, PID, data).expect("write");
     store.close(fd, PID).expect("close");
 }
 
 // Read a file's whole content back.
 fn get(store: &mut Store, path: &str) -> Vec<u8> {
-    let fd = store.open(path, PID, false, false, false, true).expect("open read");
+    let fd = store.open(path, PID, false, false, false, false, true).expect("open read");
     let data = store.read(fd, PID, 1 << 20).expect("read");
     store.close(fd, PID).expect("close");
     data
@@ -75,10 +75,10 @@ fn chmod_readonly_blocks_writes_and_truncate() {
     put(&mut s, "/f", b"hello");
     s.chmod("/f", 0o444).unwrap();
     // A handle on a read-only file carries no write permission.
-    let fd = s.open("/f", PID, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
     assert_eq!(s.write(fd, PID, b"x"), Err(StoreError::AccessDenied));
     // Opening with O_TRUNC on a read-only file is refused before clearing it.
-    assert_eq!(s.open("/f", PID, false, true, false, true), Err(StoreError::AccessDenied));
+    assert_eq!(s.open("/f", PID, false, false, true, false, true), Err(StoreError::AccessDenied));
     // The content is untouched.
     assert_eq!(get(&mut s, "/f"), b"hello");
 }
@@ -141,7 +141,7 @@ fn unlink_reindexes_open_handles_to_the_right_file() {
     put(&mut s, "/z", b"zzz");
     // Hold a handle on /z, then delete an earlier file; the handle must still
     // read /z, proving the fd file-index shift is correct.
-    let fd = s.open("/z", PID, false, false, false, true).unwrap();
+    let fd = s.open("/z", PID, false, false, false, false, true).unwrap();
     s.unlink("/a").unwrap();
     assert_eq!(s.read(fd, PID, 1 << 20).unwrap(), b"zzz");
 }
@@ -174,7 +174,7 @@ fn sequential_writes_advance_position() {
     // The mechanism chunked client writes rely on: successive writes to one
     // handle append across the file rather than overwriting.
     let mut s = Store::new();
-    let fd = s.open("/big", PID, true, true, false, true).unwrap();
+    let fd = s.open("/big", PID, true, false, true, false, true).unwrap();
     s.write(fd, PID, &[b'x'; 100]).unwrap();
     s.write(fd, PID, &[b'y'; 50]).unwrap();
     s.close(fd, PID).unwrap();
@@ -239,7 +239,7 @@ fn a_replacing_rename_keeps_directories_and_other_handles() {
     put(&mut s, "/a", b"aaa");
     put(&mut s, "/b", b"bbb");
     put(&mut s, "/z", b"zzz");
-    let fd = s.open("/z", PID, false, false, false, true).unwrap();
+    let fd = s.open("/z", PID, false, false, false, false, true).unwrap();
     s.rename_replacing("/a", "/b").unwrap();
     assert_eq!(s.read(fd, PID, 16).unwrap(), b"zzz", "the handle still names its own file");
     assert_eq!(s.rename_replacing("/missing", "/b"), Err(StoreError::NotFound));
@@ -276,7 +276,7 @@ fn a_replacing_rename_keeps_directories_and_other_handles() {
     put(&mut s, "/a", b"aaa");
     put(&mut s, "/b", b"bbb");
     put(&mut s, "/z", b"zzz");
-    let fd = s.open("/z", PID, false, false, false, true).unwrap();
+    let fd = s.open("/z", PID, false, false, false, false, true).unwrap();
     s.rename_replacing("/a", "/b").unwrap();
     assert_eq!(s.read(fd, PID, 16).unwrap(), b"zzz", "the handle still names its own file");
     assert_eq!(s.rename_replacing("/missing", "/b"), Err(StoreError::NotFound));
@@ -301,10 +301,10 @@ fn chmod_can_re_enable_writes() {
     let mut s = Store::new();
     put(&mut s, "/f", b"a");
     s.chmod("/f", 0o444).unwrap();
-    let fd = s.open("/f", PID, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
     assert_eq!(s.write(fd, PID, b"x"), Err(StoreError::AccessDenied));
     s.chmod("/f", 0o644).unwrap();
-    let fd2 = s.open("/f", PID, false, false, false, true).unwrap();
+    let fd2 = s.open("/f", PID, false, false, false, false, true).unwrap();
     assert_eq!(s.write(fd2, PID, b"bb"), Ok(2));
 }
 
@@ -312,7 +312,7 @@ fn chmod_can_re_enable_writes() {
 fn append_mode_writes_at_end() {
     let mut s = Store::new();
     put(&mut s, "/f", b"abc");
-    let fd = s.open("/f", PID, false, false, true, true).unwrap();
+    let fd = s.open("/f", PID, false, false, false, true, true).unwrap();
     s.write(fd, PID, b"def").unwrap();
     s.close(fd, PID).unwrap();
     assert_eq!(get(&mut s, "/f"), b"abcdef");
@@ -324,11 +324,11 @@ fn append_mode_writes_at_end() {
 fn an_append_handle_reads_from_the_top_and_writes_at_the_end() {
     let mut s = Store::new();
     put(&mut s, "/log", b"one\n");
-    let fd = s.open("/log", PID, false, false, true, true).unwrap();
+    let fd = s.open("/log", PID, false, false, false, true, true).unwrap();
     assert_eq!(s.read(fd, PID, 64).unwrap(), b"one\n");
     s.write(fd, PID, b"two\n").unwrap();
     s.close(fd, PID).unwrap();
-    let fd = s.open("/log", PID, false, false, true, true).unwrap();
+    let fd = s.open("/log", PID, false, false, false, true, true).unwrap();
     assert_eq!(s.read(fd, PID, 64).unwrap(), b"one\ntwo\n", "the second run sees the first's line");
     s.close(fd, PID).unwrap();
 }
@@ -337,7 +337,7 @@ fn an_append_handle_reads_from_the_top_and_writes_at_the_end() {
 fn read_respects_max_bytes() {
     let mut s = Store::new();
     put(&mut s, "/f", b"0123456789");
-    let fd = s.open("/f", PID, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
     assert_eq!(s.read(fd, PID, 4).unwrap(), b"0123");
 }
 
@@ -346,7 +346,7 @@ fn seek_set_moves_the_read_cursor() {
     use crate::vfs_store::SeekWhence;
     let mut s = Store::new();
     put(&mut s, "/f", b"0123456789");
-    let fd = s.open("/f", PID, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
     assert_eq!(s.seek(fd, PID, SeekWhence::Set, 4), Ok(4));
     assert_eq!(s.read(fd, PID, 16).unwrap(), b"456789");
 }
@@ -359,7 +359,7 @@ fn a_read_past_the_end_returns_nothing_and_keeps_the_position() {
     use crate::vfs_store::SeekWhence;
     let mut s = Store::new();
     put(&mut s, "/f", b"01234567");
-    let fd = s.open("/f", PID, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
     assert_eq!(s.seek(fd, PID, SeekWhence::Set, 100), Ok(100));
     assert_eq!(s.read(fd, PID, 16).unwrap(), b"");
     assert_eq!(s.seek(fd, PID, SeekWhence::Cur, 0), Ok(100));
@@ -372,7 +372,7 @@ fn seek_cur_and_end_resolve_against_position_and_length() {
     use crate::vfs_store::SeekWhence;
     let mut s = Store::new();
     put(&mut s, "/f", b"0123456789");
-    let fd = s.open("/f", PID, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
     s.read(fd, PID, 3).unwrap();
     assert_eq!(s.seek(fd, PID, SeekWhence::Cur, 2), Ok(5));
     assert_eq!(s.seek(fd, PID, SeekWhence::End, -1), Ok(9));
@@ -385,7 +385,7 @@ fn seek_before_start_is_invalid() {
     use crate::vfs_store::SeekWhence;
     let mut s = Store::new();
     put(&mut s, "/f", b"abc");
-    let fd = s.open("/f", PID, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
     assert_eq!(s.seek(fd, PID, SeekWhence::Set, -1), Err(StoreError::Inval));
     assert_eq!(s.seek(fd, PID, SeekWhence::End, -4), Err(StoreError::Inval));
 }
@@ -395,7 +395,7 @@ fn seek_past_eof_then_write_zero_fills_the_gap() {
     use crate::vfs_store::SeekWhence;
     let mut s = Store::new();
     put(&mut s, "/f", b"ab");
-    let fd = s.open("/f", PID, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
     assert_eq!(s.seek(fd, PID, SeekWhence::Set, 4), Ok(4));
     s.write(fd, PID, b"z").unwrap();
     s.close(fd, PID).unwrap();
@@ -407,7 +407,7 @@ fn seek_on_a_foreign_fd_is_rejected() {
     use crate::vfs_store::SeekWhence;
     let mut s = Store::new();
     put(&mut s, "/f", b"abc");
-    let fd = s.open("/f", PID, false, false, false, true).unwrap();
+    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
     assert_eq!(s.seek(fd, 99, SeekWhence::Set, 0), Err(StoreError::BadFd));
 }
 
@@ -441,11 +441,11 @@ fn a_full_handle_table_creates_nothing() {
     let mut held = Vec::new();
     for owner in [10, 11] {
         for _ in 0..crate::vfs_store::PER_OWNER_FDS {
-            held.push((s.open("/f", owner, false, false, false, false).unwrap(), owner));
+            held.push((s.open("/f", owner, false, false, false, false, false).unwrap(), owner));
         }
     }
     assert_eq!(s.open_new("/new", PID, false, true), Err(StoreError::Full));
-    assert_eq!(s.open("/new2", PID, true, false, false, true), Err(StoreError::Full));
+    assert_eq!(s.open("/new2", PID, true, false, false, false, true), Err(StoreError::Full));
     assert_eq!(s.stat("/new").err(), Some(StoreError::NotFound));
     assert_eq!(s.stat("/new2").err(), Some(StoreError::NotFound));
     let (fd, owner) = held.pop().unwrap();
