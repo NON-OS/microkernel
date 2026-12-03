@@ -16,6 +16,12 @@ license = "AGPL-3.0-or-later"
 [lib]
 path = "src/lib.rs"
 
+
+# The toolkit measures text with the TrueType fonts at every scale the
+# proofs sweep; build the dependencies optimised.
+[profile.dev.package."*"]
+opt-level = 3
+
 [features]
 # What the capsule keeps for these proofs alone: the route tables' name
 # lists and the last box report's policy (capsule_terminal Cargo.toml).

@@ -18,3 +18,8 @@ path = "src/lib.rs"
 nonos_toolkit = { path = "../toolkit", default-features = false }
 # The editor's window size and the chrome's text measure.
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
+
+# The toolkit measures text with the TrueType fonts at every scale the
+# proofs sweep; build the dependencies optimised.
+[profile.dev.package."*"]
+opt-level = 3

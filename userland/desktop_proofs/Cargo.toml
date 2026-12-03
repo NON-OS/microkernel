@@ -27,6 +27,12 @@ nonos_launch_proto = { path = "../launch_proto" }
 # The shell's dock and Launchpad (capsule_desktop_shell's `desktop-dock`). Off,
 # as the shell ships, the tests pin the layout with no dock; the lane with it
 # on runs the dock's own tests (feature-lanes below).
+
+# The toolkit measures text with the TrueType fonts at every scale the
+# proofs sweep; build the dependencies optimised.
+[profile.dev.package."*"]
+opt-level = 3
+
 [features]
 desktop-dock = []
 
