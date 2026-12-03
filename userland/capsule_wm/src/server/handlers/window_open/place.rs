@@ -33,7 +33,9 @@ use crate::geometry::{clamp_to_display, Rect};
 use crate::state::Context;
 use crate::window::{Kind, Visibility};
 
+use super::super::shell_pid::shell_pid;
 use super::cascade::cascade;
+use super::constants::band_for;
 
 pub(super) fn place(ctx: &Context, kind: Kind, requested: Rect) -> Rect {
     let requested = clamp_to_display(requested, ctx.display_width, ctx.display_height);
@@ -45,5 +47,7 @@ pub(super) fn place(ctx: &Context, kind: Kind, requested: Rect) -> Rect {
         .windows()
         .filter(|w| w.kind == Kind::Normal && w.visibility == Visibility::Visible)
         .count() as u32;
-    cascade(ctx.display_width, ctx.display_height, open, requested)
+    let (w, h) = (ctx.display_width, ctx.display_height);
+    let band = band_for(ctx.bottom_band.logical_for(shell_pid()), w, h);
+    cascade(w, h, band, open, requested)
 }

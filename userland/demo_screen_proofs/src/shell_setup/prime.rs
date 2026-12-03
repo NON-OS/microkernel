@@ -19,6 +19,10 @@
 
 #[path = "../../../capsule_desktop_shell/src/setup/prime/bands.rs"]
 pub(crate) mod bands;
+#[cfg(feature = "desktop-dock")]
+#[path = "../../../capsule_desktop_shell/src/setup/prime/keep_band.rs"]
+mod keep_band;
+#[cfg(feature = "desktop-dock")]
 #[path = "../../../capsule_desktop_shell/src/setup/prime/open_chrome_windows.rs"]
 mod open_chrome_windows;
 #[path = "../../../capsule_desktop_shell/src/setup/prime/overlay.rs"]

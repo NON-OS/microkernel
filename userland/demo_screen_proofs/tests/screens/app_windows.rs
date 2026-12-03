@@ -47,7 +47,7 @@ fixed! {
 fn a_fixed_layout_app_gets_its_whole_layout_on_every_mode() {
     for &(app, manifest, w, h) in FIXED {
         for (dw, dh) in [(1920, 1080), (2560, 1440), (1280, 800), (1024, 768)] {
-            let at = fit_manifest(manifest(), dw, dh);
+            let at = fit_manifest(manifest(), dw, dh, super::frame::foot_band());
             let c = content_rect_at(at.width, at.height, false, quarters_for(dw, dh));
             assert!(c.w >= w && c.h >= h, "{app} on {dw}x{dh}: {}x{} for {w}x{h}", c.w, c.h);
         }

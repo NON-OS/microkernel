@@ -34,3 +34,5 @@ pub const QUERY_TOPMOST_REQ_LEN: usize = 8;
 pub const QUERY_TOPMOST_RESP_LEN: usize = 32;
 pub const ROUTE_FOCUS_REQ_LEN: usize = 8;
 pub const QUERY_FOCUS_RESP_LEN: usize = 8;
+/// The band at scale 1, set or answered.
+pub const BOTTOM_BAND_LEN: usize = 4;

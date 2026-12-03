@@ -18,12 +18,12 @@
 //! screen and between the menubar and the dock, each section painted, and
 //! the Display tile's mode inside its ring, never across it.
 
-use nonos_app_skeleton::runner::chrome::{dock_for, menubar_for, quarters_for};
+use nonos_app_skeleton::runner::chrome::{menubar_for, quarters_for};
 use nonos_app_skeleton::{App, InputEvent, InputKind, KEY_TAB};
 use nonos_libc::show;
 use nonos_toolkit::decorations::content_rect_at;
 
-use super::frame::shoot;
+use super::frame::{foot_top, shoot};
 use super::modes::{tag, DRIVERS, MODES};
 use super::png::save;
 use super::ring::whole_per_mille;
@@ -56,7 +56,7 @@ fn about_opens_whole_on_every_demo_mode_and_paints_every_section() {
                 let at = shot.at;
                 assert!(at.initial_x + at.width <= w, "{w}x{h}: off the right");
                 assert!(at.initial_y >= menubar_for(w, h), "{w}x{h}: under the menubar");
-                assert!(at.initial_y + at.height <= h - dock_for(w, h), "{w}x{h}: under the dock");
+                assert!(at.initial_y + at.height <= foot_top(w, h), "{w}x{h}: under the dock");
                 save(&format!("about-{}-{w}x{h}-{name}", tag(driver)), &shot.pixels, at.width);
                 if name == "overview" {
                     let top = content_rect_at(at.width, at.height, false, quarters_for(w, h)).y;

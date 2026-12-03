@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::display_watch::DisplayWatch;
+use super::BottomBand;
 use super::{Restack, SubscriptionList};
 use crate::focus::owed_keys::OwedKeys;
 use crate::focus::FocusModel;
@@ -37,6 +38,9 @@ pub struct Context {
     pub owed_keys: OwedKeys,
     /// When the display size was last read (display_watch.rs).
     pub display: DisplayWatch,
+    /// The band at the foot of the screen the shell keeps for its dock, if any
+    /// (bottom_band.rs).
+    pub bottom_band: BottomBand,
 }
 
 impl Context {

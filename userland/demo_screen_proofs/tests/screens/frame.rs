@@ -30,7 +30,7 @@ pub struct Shot {
 
 /// Open `app` on a `w` x `h` display and paint one frame of it.
 pub fn shoot<A: App>(app: &mut A, w: u32, h: u32) -> Shot {
-    let at = fit_manifest(app.manifest(), w, h);
+    let at = fit_manifest(app.manifest(), w, h, foot_band());
     let q = quarters_for(w, h);
     let mut pixels = vec![0u32; (at.width * at.height) as usize];
     let mut fb = PaintBuffer {
@@ -52,4 +52,22 @@ pub fn shoot<A: App>(app: &mut A, w: u32, h: u32) -> Shot {
         assert!(inside || now == was, "{}: painted outside its content at {x},{y}", w * 10_000 + h);
     }
     Shot { at, pixels }
+}
+
+/// The band the window manager keeps at the foot for the shell's dock, at
+/// scale 1, as the shell tells it (setup/prime/open_chrome_windows.rs): the
+/// dock's, or none with no dock.
+#[cfg(feature = "desktop-dock")]
+pub fn foot_band() -> u32 {
+    demo_screen_proofs::render::layout::FOOT_BAND_LOGICAL
+}
+
+#[cfg(not(feature = "desktop-dock"))]
+pub fn foot_band() -> u32 {
+    0
+}
+
+/// The top of the band at the foot of a `w` by `h` display.
+pub fn foot_top(w: u32, h: u32) -> u32 {
+    h - nonos_app_skeleton::runner::chrome::band_for(foot_band(), w, h)
 }

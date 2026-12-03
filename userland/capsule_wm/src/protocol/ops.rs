@@ -34,3 +34,9 @@ pub const OP_WINDOW_PLACE: u16 = 0x000F;
 /// A popup over one of the caller's windows, placed against it
 /// (window/popup.rs).
 pub const OP_POPUP_OPEN: u16 = 0x0010;
+/// From the desktop shell only: the band at the foot of the screen that new
+/// windows keep clear of, at scale 1 (u32); 0 clears it (state/bottom_band.rs).
+pub const OP_BOTTOM_BAND_SET: u16 = 0x0011;
+/// The band at the foot of the screen at scale 1 (u32), 0 when none is kept,
+/// for an app sizing its first window to the work area.
+pub const OP_BOTTOM_BAND: u16 = 0x0012;

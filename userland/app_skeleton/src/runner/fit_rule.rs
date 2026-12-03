@@ -14,26 +14,28 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The window a manifest opens at on a `width` x `height` canvas, alone, so
-//! a host proof sizes a window exactly as the runner does (fit_display.rs
-//! asks the compositor for the canvas, then this).
+//! The window a manifest opens at on a `width` x `height` canvas with a band
+//! of `band` logical pixels kept at its foot (the dock's, 0 with no dock),
+//! alone, so a host proof sizes a window exactly as the runner does
+//! (fit_display.rs asks the compositor for the canvas and the window manager
+//! for the band, then this).
 
 use nonos_toolkit::decorations::chrome_growth_at;
 
 use crate::app::{AppManifest, WindowKind};
 
-use super::chrome::{dock_for, menubar_for, quarters_for};
+use super::chrome::{band_for, menubar_for, quarters_for};
 
 // Largest a window opens relative to the display, as a percent. Below 100 so
 // windows cascade with reachable titlebars instead of covering the screen.
 const WINDOW_FRACTION: u32 = 88;
 
-pub fn fit_manifest(mut manifest: AppManifest, width: u32, height: u32) -> AppManifest {
+pub fn fit_manifest(mut manifest: AppManifest, width: u32, height: u32, band: u32) -> AppManifest {
     if manifest.kind != WindowKind::Normal || width == 0 || height == 0 {
         return manifest;
     }
     let bar = menubar_for(width, height);
-    let dock = dock_for(width, height);
+    let dock = band_for(band, width, height);
     // The frame is drawn at the display's scale, so it takes more of the
     // window than it did at one to one. Grow the window by that much, so the
     // content area the app laid itself out for stays the size it asked for.

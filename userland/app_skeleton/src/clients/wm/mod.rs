@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod bottom_band;
 mod close;
 mod focus;
 mod maximize;
@@ -25,6 +26,7 @@ mod popup;
 mod raise;
 mod resize;
 
+pub use bottom_band::bottom_band;
 pub use close::window_close;
 pub use focus::window_focus;
 pub use maximize::window_maximize;

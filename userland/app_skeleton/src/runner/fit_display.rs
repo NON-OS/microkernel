@@ -28,7 +28,7 @@
 use nonos_toolkit::design::scale::scale;
 
 use crate::app::{AppManifest, WindowKind};
-use crate::clients::compositor;
+use crate::clients::{compositor, wm};
 use crate::discover::Peers;
 
 use super::fit_rule::fit_manifest;
@@ -52,5 +52,8 @@ pub(super) fn fit_to_display(
     let s = scale();
     manifest.width = s.px(manifest.width);
     manifest.height = s.px(manifest.height);
-    fit_manifest(manifest, di.width, di.height)
+    // The band the window manager keeps for the dock; none when it answers
+    // nothing, as with no dock, so the window takes the whole height.
+    let band = wm::bottom_band(peers.wm, next(request_id)).unwrap_or(0);
+    fit_manifest(manifest, di.width, di.height, band)
 }

@@ -53,23 +53,12 @@ pub fn menubar_for(width: u32, height: u32) -> u32 {
     (MENUBAR_H * scale_rule::quarters_for(width, height) + 2) / 4
 }
 
-/// The band the dock takes at the foot of the screen at scale 1: the shell's
-/// dock, 64, and the gap under it, 16 (render/layout.rs).
-pub const DOCK_BAND: u32 = 80;
-
-/// The dock's band as the shell draws it on this display.
-static DOCK: AtomicU32 = AtomicU32::new(DOCK_BAND);
-
-/// The band at the foot of the screen a new window stays out of. The dock is
-/// drawn under every window, so a window opened over it covered the dock and
-/// the apps on it, the installer among them, until it was moved.
-pub fn dock_band() -> u32 {
-    DOCK.load(Ordering::Relaxed)
-}
-
-/// The dock's band for a display of `width` by `height`.
-pub fn dock_for(width: u32, height: u32) -> u32 {
-    (DOCK_BAND * scale_rule::quarters_for(width, height) + 2) / 4
+/// A band at the foot of the screen, `logical` at scale 1, as the shell draws
+/// it on a display of `width` by `height`. The band is the one the window
+/// manager keeps for the shell's dock (wm::bottom_band): 0 with no dock, so a
+/// window then sizes and places against the whole height below the bar.
+pub fn band_for(logical: u32, width: u32, height: u32) -> u32 {
+    (logical * scale_rule::quarters_for(width, height) + 2) / 4
 }
 
 /// The display's scale in quarters, the shell's own (4 is one to one).
@@ -90,7 +79,6 @@ pub fn quarters_for(width: u32, height: u32) -> u32 {
 /// Note the display, once its size is known.
 pub fn learn_display(width: u32, height: u32) {
     BAR.store(menubar_for(width, height), Ordering::Relaxed);
-    DOCK.store(dock_for(width, height), Ordering::Relaxed);
     QUARTERS.store(quarters_for(width, height), Ordering::Relaxed);
     nonos_toolkit::design::scale::set_scale(widget_quarters(width, height));
 }
@@ -104,15 +92,17 @@ pub fn widget_quarters(width: u32, height: u32) -> u32 {
 }
 
 /// The work area on a `width` by `height` display: between the menubar and
-/// the dock's band. New windows are sized to fit in it and the window
-/// manager cascades them inside it, so a window opens clear of the dock.
+/// the band of `band` logical pixels kept at the foot (the dock's, or 0 with
+/// no dock). New windows are sized to fit in it and the window manager
+/// cascades them inside it, so a window opens clear of the dock when there is
+/// one and uses the whole height when there is not.
 ///
 /// It was also the rect a maximised window took, which left the dock's band
 /// and the dock showing under a window meant to fill the screen.
-pub fn work_area(width: u32, height: u32) -> (u32, u32, u32, u32) {
+pub fn work_area(width: u32, height: u32, band: u32) -> (u32, u32, u32, u32) {
     let bar = menubar_for(width, height);
-    let dock = dock_for(width, height);
-    let h = height.saturating_sub(bar + dock).max(1);
+    let foot = band_for(band, width, height);
+    let h = height.saturating_sub(bar + foot).max(1);
     (0, bar, width, h)
 }
 

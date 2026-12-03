@@ -69,9 +69,15 @@ tools_2048 = { package = "tools-2048", path = "../upstream-src/tools-2048" }
 nonos-autorun-selftest = []
 # The shell's frame timing log; never on here.
 shell-frametime = []
+# The shell's dock and Launchpad (capsule_desktop_shell's `desktop-dock`): off
+# as the shell ships, on in its own lane (feature-lanes below).
+desktop-dock = []
 # The terminal's headless agent build (capsule_terminal Cargo.toml); never on
 # here, declared so its cfg is a known one.
 agentproof-headless = []
 # What only terminal_line_proofs reads (capsule_terminal Cargo.toml); never
 # on here.
 line-proofs = []
+
+[package.metadata.nonos]
+feature-lanes = ["desktop-dock"]

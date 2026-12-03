@@ -49,6 +49,8 @@ Service endpoint: `service:4330:wm`. Reply endpoint: `reply:4331:endpoint.wm.rep
 | `OP_ROUTE_FOCUS`       | 0x0C | `owner_pid u32, window_id u32`; the input router only |
 | `OP_QUERY_FOCUS`       | 0x0D | empty; replies with the focused owner and window   |
 | `OP_WINDOW_MAXIMIZE`   | 0x0E | `window_id u32, flags u32, x u32, y u32, w u32, h u32` |
+| `OP_BOTTOM_BAND_SET`  | 0x11 | `logical u32`; the desktop shell only (by the pid the kernel stamps), else `E_PERM`: the band at the foot of the screen, at scale 1, that new windows keep clear of; 0 clears it, past 240 is `E_INVAL` |
+| `OP_BOTTOM_BAND`      | 0x12 | empty; replies with the band at scale 1 (`u32`), 0 when none is kept or the shell that set it is gone |
 
 Every window op acts on the sender's own windows. A frame whose header
 `parse` refuses is still answered, with `E_BAD_MAGIC`, `E_BAD_VERSION` or
@@ -123,3 +125,16 @@ declare the module yet, so it changes no image; `wm_proofs` holds it.
   - a window sent to another workspace keeps floating if it floated.
 
 Proofs: `tile_*_tests.rs` in `wm_proofs`; mutants 26 of 26 caught.
+
+## The band at the foot of the screen
+
+New windows open in the work area, from the foot of the menu bar down to a
+band at the foot of the screen that the desktop shell keeps for its dock
+(`state/bottom_band.rs`). The shell sets the band (`OP_BOTTOM_BAND_SET`) only
+when it is built with its dock (`desktop-dock`); with none set the band is nil
+and the work area runs to the bottom edge. The band is held with the pid that
+set it, so a shell that ended leaves none behind. The cascade
+(`server/handlers/window_open/cascade.rs`) scales it as it scales the bar, and
+apps ask for it (`OP_BOTTOM_BAND`) to size their first window to the same work
+area (app_skeleton `runner/fit_display.rs`).
+

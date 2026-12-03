@@ -18,11 +18,11 @@
 //! between the menubar and the dock, painted as it first opens and after
 //! `help`, the longest thing the shell prints on its own.
 
-use nonos_app_skeleton::runner::chrome::{dock_for, menubar_for};
+use nonos_app_skeleton::runner::chrome::menubar_for;
 use nonos_app_skeleton::{App, InputEvent, InputKind, KEY_ENTER};
 use nonos_libc::show;
 
-use super::frame::shoot;
+use super::frame::{foot_top, shoot};
 use super::modes::{tag, DRIVERS, MODES};
 use super::png::save;
 use demo_screen_proofs::term::Terminal;
@@ -37,7 +37,7 @@ fn the_terminal_opens_whole_on_every_demo_mode() {
             let at = shot.at;
             assert!(at.initial_x + at.width <= w, "{w}x{h}: off the right");
             assert!(at.initial_y >= menubar_for(w, h), "{w}x{h}: under the menubar");
-            assert!(at.initial_y + at.height <= h - dock_for(w, h), "{w}x{h}: under the dock");
+            assert!(at.initial_y + at.height <= foot_top(w, h), "{w}x{h}: under the dock");
             save(&format!("terminal-{}-{w}x{h}-open", tag(driver)), &shot.pixels, at.width);
             run(&mut term, b"help");
             let shot = shoot(&mut term, w, h);
