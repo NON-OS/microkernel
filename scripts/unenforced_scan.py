@@ -51,7 +51,8 @@ def unread_policy(root):
                 defs.append((m.group(1), f"{rel}:{n}"))
             if m or IMPORT.match(line) or COMMENT.match(line) or DEFINITION.match(line):
                 # A definition names itself; its initialiser may still read others.
-                seen.update(WORD.findall(line.split("=", 1)[1]) if m and "=" in line else [])
+                seen.update(re.findall(r"\b[A-Za-z_][A-Za-z0-9_]*\b", line.split("=", 1)[1])
+                            if m and "=" in line else [])
                 continue
             seen.update(re.findall(r"\b[A-Z][A-Z0-9_]*\b", line))
     return [f"{site} {name}" for name, site in defs if name not in seen]

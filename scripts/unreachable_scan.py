@@ -50,7 +50,9 @@ DEFINITION = re.compile(
     r"^\s*pub(?:\(crate\))?\s+(?:const\s+|async\s+|unsafe\s+|extern\s+\"C\"\s+)*fn\s+([a-z_][A-Za-z0-9_]*)"
 )
 IMPORT = re.compile(r"^\s*(pub\s+)?use\s")
-COMMENT = re.compile(r"^\s*(//|/\*|\*)")
+# A block comment's inner line starts with a bare `*`; a dereference such
+# as `*namespace == X` does not, and is code.
+COMMENT = re.compile(r"^\s*(//|/\*|\*(?:\s|/|$))")
 WORD = re.compile(r"\b([a-z_][A-Za-z0-9_]*)\b")
 RENAME = re.compile(r"\b([a-z_][A-Za-z0-9_]*)\s+as\s+([a-z_][A-Za-z0-9_]*)\b")
 # Reached from assembly or from the linker, never by name from Rust.
