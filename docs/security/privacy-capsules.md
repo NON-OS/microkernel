@@ -34,6 +34,7 @@ the capsules whose `Capsule.mk` asks for it. The boot menu's `Air-Gapped`,
 | `capsule_nox_settle` | The settlement worker, in no desktop build | no |
 | `capsule_prove_fetch` | Fetches for the app store and market index, in no desktop build | no |
 | `capsule_spawn_proof` | The std::process test: a UDP socket's timeouts, and TCP streams from a peer QEMU's host runs at `10.0.2.2`, which it skips when no peer answers. Only a development seal enrolls it | no |
+| `capsule_go_tests` | Runs the Go standard library's tests, its net packages' among them. Only a development seal enrolls it | no |
 | `capsule_tokio_smoke` | A runtime test for one test build | no |
 
 The kernel's own copy of each grant is in `src/userspace/<capsule>/spawn.rs`,
