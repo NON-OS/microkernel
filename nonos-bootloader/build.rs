@@ -80,9 +80,9 @@ fn stage_device_policy_key() {
     let out_dir = env::var("OUT_DIR").expect("OUT_DIR not set");
     println!("cargo:rerun-if-env-changed=NONOS_DEVICE_POLICY_PUBKEY");
     let named = env::var_os("NONOS_DEVICE_POLICY_PUBKEY").map(PathBuf::from);
-    let src = named.clone().unwrap_or_else(|| {
-        PathBuf::from("../nonos-data/trust/policy/device_policy_p256.pub")
-    });
+    let src = named
+        .clone()
+        .unwrap_or_else(|| PathBuf::from("../nonos-data/trust/policy/device_policy_p256.pub"));
     println!("cargo:rerun-if-changed={}", src.display());
     let dst = Path::new(&out_dir).join("device_policy_p256.pub");
     let bytes = match fs::read(&src) {
