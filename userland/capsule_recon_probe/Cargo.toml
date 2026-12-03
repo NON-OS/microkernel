@@ -6,6 +6,9 @@ publish = false
 license = "MIT"
 description = "Scope-checked HTTP probe for loopback labs, built as a native NONOS capsule on the std platform layer"
 
+[package.metadata.nonos]
+test-lane = true
+
 [[bin]]
 name = "recon_probe"
 path = "src/main.rs"

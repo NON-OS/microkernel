@@ -13,6 +13,7 @@
  "userland/capsule_net_core/tests/ipc_framing": "",
  "userland/capsule_net_sockets/tests/connect_pending": "",
  "userland/capsule_net_sockets/tests/mixnet_framing": "",
+ "userland/capsule_recon_probe": "",
  "userland/capsule_shield": "",
  "userland/capsule_text_editor/layout_tests": "",
  "userland/demo_screen_proofs+desktop-dock": "--features desktop-dock",
