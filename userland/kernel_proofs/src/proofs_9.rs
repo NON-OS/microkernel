@@ -26,6 +26,9 @@ mod dev_root_code_tests;
 /// How large each artifact of a capsule load or spawn may be (NKA-2026-051).
 #[path = "artifact_bounds/mod.rs"]
 pub mod artifact_bounds;
+/// The demand-fault budget, one per thread group (NKA-2026-052).
+#[path = "demand_book/mod.rs"]
+pub mod demand_book;
 /// Which process owns which address space, read without the paging lock.
 #[path = "asid_directory/mod.rs"]
 pub mod asid_directory;
