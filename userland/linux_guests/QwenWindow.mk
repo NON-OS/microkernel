@@ -17,7 +17,7 @@ nonos-mk-qwenresize-check:
 .PHONY: nonos-mk-qwenshow-check
 nonos-mk-qwenshow-check:
 	@$(CXX) -std=c++17 -Wall -Wextra $(LINUX_GUESTS_DIR)/cpp/qwenshow_check.cpp $(QWENWL_SRC) \
-		$(addprefix $(LINUX_GUESTS_DIR)/cpp/,qwenui_draw.cpp qwenui_text.cpp qwenui_show.cpp) \
+		$(addprefix $(LINUX_GUESTS_DIR)/cpp/,qwenui_draw.cpp qwenui_text.cpp qwenui_show.cpp qwenui_scroll.cpp) \
 		-o $(TARGET_DIR)/qwenshow-check
 	@$(TARGET_DIR)/qwenshow-check
 

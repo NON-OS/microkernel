@@ -1,6 +1,7 @@
 /* qwenui: what qwenchat's window shows, drawn into its buffer. */
 #pragma once
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "qwenwl.h"
@@ -16,6 +17,7 @@ struct View {
     std::string input;
     std::string status; /* right of the header: loading, thinking, speed */
     bool thinks = false; /* the model can think aloud: /think and /nothink */
+    size_t back = 0;     /* lines scrolled up from the newest; 0 follows the conversation */
     /* What the last ui_show presented (qwenui_show.cpp): the counts and the
      * header's words, never a copy of what was said or typed, which
      * ui_wipe must be able to wipe. */
@@ -24,10 +26,19 @@ struct View {
         size_t said_n = 0, said_bytes = 0;
         std::string title, status;
         bool thinks = false;
+        size_t back = 0;
     } drawn;
 };
 
 void ui_draw(Wl &w, const View &v);
+/* The conversation as drawn lines, each with its colour, oldest first. */
+std::vector<std::pair<std::string, uint32_t>> ui_lines(const Wl &w, const View &v);
+/* How many lines the conversation area holds; 0 for a window too small. */
+size_t ui_fit(const Wl &w);
+/* The first line shown: `back` lines up from the newest, held in range. */
+size_t ui_from(size_t lines, size_t fit, size_t back);
+/* Up, Down, Page Up/Down, Home and End move `back`; false for any other key. */
+bool ui_scroll_key(const Wl &w, View &v, Key k);
 /*
  * Drawn, then presented as little as covers what changed since the last
  * ui_show: ui_show the input box alone when only the line being typed can

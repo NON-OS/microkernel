@@ -14,21 +14,21 @@ static size_t said_bytes(const View &v) {
 }
 
 /*
- * The conversation, title and hints as the last ui_show presented them,
- * with no other present since. What was said only grows or is wiped, so
- * its count and its length tell any change.
+ * The conversation, how far it is scrolled, title and hints as the last
+ * ui_show presented them, with no other present since. What was said only
+ * grows or is wiped, so its count and its length tell any change.
  */
 static bool body_same(const Wl &w, const View &v) {
     const View::Drawn &d = v.drawn;
     return d.at == w.presents && d.said_n == v.said.size() && d.said_bytes == said_bytes(v) &&
-           d.title == v.title && d.thinks == v.thinks;
+           d.title == v.title && d.thinks == v.thinks && d.back == v.back;
 }
 
 static void keep(const Wl &w, View &v) {
     View::Drawn &d = v.drawn;
     d.at = w.presents;
     d.said_n = v.said.size(), d.said_bytes = said_bytes(v);
-    d.title = v.title, d.status = v.status, d.thinks = v.thinks;
+    d.title = v.title, d.status = v.status, d.thinks = v.thinks, d.back = v.back;
 }
 
 void ui_show(Wl &w, View &v) {

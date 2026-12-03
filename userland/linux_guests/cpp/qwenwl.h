@@ -46,10 +46,15 @@ struct Req {
     Req &str(const std::string &s);
 };
 
-/* A key the user typed: the character, or 0x0D Enter, 0x08 Backspace, 0x1B Escape. */
+/* A key the user typed: the character, or 0x0D Enter, 0x08 Backspace, 0x1B Escape,
+ * or one of the keys that move through the conversation below. */
 struct Key {
     uint32_t code;
 };
+/* Up, Down, Home, End, Page Up and Page Down as NONOS key codes, which no
+ * character takes; hand-synced with userland/app_skeleton/src/input/keys.rs. */
+static const uint32_t KEY_UP = 0x1201, KEY_DOWN = 0x1202, KEY_HOME = 0x1205, KEY_END = 0x1206;
+static const uint32_t KEY_PAGE_UP = 0x1207, KEY_PAGE_DOWN = 0x1208;
 
 bool wl_send(Wl &w, Req &r);
 bool wl_send_fd(Wl &w, Req &r, int fd);

@@ -2,7 +2,8 @@
  * qwenwl: a Linux key code as the character qwenchat takes. The display
  * server sends evdev codes and xkb modifiers, as Wayland does, with the US
  * keymap (userland/linux_userland/keymap-us.xkb); this is that layout's
- * printable keys, and Enter, Backspace and Escape as qwenchat's controls.
+ * printable keys, Enter, Backspace and Escape as qwenchat's controls, and
+ * the keys that scroll the conversation as their NONOS codes.
  */
 #include "qwenwl_keys.h"
 
@@ -19,6 +20,12 @@ uint32_t wl_char(uint32_t code, uint32_t depressed, uint32_t locked) {
     case 14: return 0x08;         /* Backspace */
     case 28: case 96: return 0x0D; /* Enter, keypad Enter */
     case 57: return ' ';
+    case 102: return KEY_HOME;
+    case 103: return KEY_UP;
+    case 104: return KEY_PAGE_UP;
+    case 107: return KEY_END;
+    case 108: return KEY_DOWN;
+    case 109: return KEY_PAGE_DOWN;
     }
     if (depressed & (CTRL | ALT)) return 0;
     if (code < 2 || code > 53) return 0;

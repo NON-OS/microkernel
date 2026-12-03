@@ -17,6 +17,7 @@ static bool answer(const ChatArgs &a, Chat &c, Wl &w, View &v) {
     std::string said = v.input + "\n";
     v.said.push_back({true, v.input}), v.said.push_back({false, ""});
     v.input.clear();
+    v.back = 0;
     Busy &b = *(Busy *)c.stop_to;
     b.doing = "answering", b.since = b.shown = busy_now();
     v.status = "answering, Esc stops";
@@ -52,8 +53,10 @@ static bool thinking_word(Chat &c, View &v) {
     return true;
 }
 
-/* Esc clears the line, and on an empty line closes the window. */
+/* Esc clears the line, and on an empty line closes the window. The scroll
+ * keys move through the conversation and leave the line alone. */
 bool window_key(const ChatArgs &a, Chat &c, Wl &w, View &v, Key k) {
+    if (ui_scroll_key(w, v, k)) return !((Busy *)c.stop_to)->quit;
     if (k.code == 0x0D && closing(v.input)) return false;
     if (k.code == 0x1B && v.input.empty()) return false;
     if (k.code == 0x0D && thinking_word(c, v)) return true;

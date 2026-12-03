@@ -2,8 +2,9 @@
  * qwenwl: the keyboard's events, and the repeat of a held key. The server
  * tells each press and release once, as Wayland does, with repeat_info's
  * rate and delay; a client repeats a held key itself. qwenchat repeats the
- * keys that edit its line, a character and Backspace, never Enter or
- * Escape, which act once.
+ * keys that edit its line, a character and Backspace, and those that
+ * scroll a step, Up, Down, Page Up and Page Down; never Enter, Escape,
+ * Home or End, which act once.
  */
 #include "qwenwl_keys.h"
 
@@ -15,7 +16,10 @@ long long wl_now_ms() {
     return (long long)t.tv_sec * 1000 + t.tv_nsec / 1000000;
 }
 
-static bool repeats(uint32_t ch) { return ch == 0x08 || (ch >= 0x20 && ch < 0x7F); }
+static bool repeats(uint32_t ch) {
+    return ch == 0x08 || (ch >= 0x20 && ch < 0x7F) || ch == KEY_UP || ch == KEY_DOWN || ch == KEY_PAGE_UP ||
+           ch == KEY_PAGE_DOWN;
+}
 
 /* wl_keyboard.key: serial, time, key, state. */
 void wl_key(Wl &w, const std::vector<uint8_t> &body, std::vector<Key> &keys, long long now) {
