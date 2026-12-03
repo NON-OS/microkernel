@@ -14,7 +14,7 @@ edition = "2021"
 publish = false
 license = "AGPL-3.0"
 authors = ["eK@nonos.systems"]
-description = "NONOS proof relay carrier: kind-1 containers over Nym or Anyone"
+description = "NONOS proof relay carrier: kind-1 containers over Nym or Tor"
 
 [[bin]]
 name = "prove-fetch"

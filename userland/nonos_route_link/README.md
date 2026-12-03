@@ -15,7 +15,7 @@ called, so a choice changed in Settings holds from the next connection.
 `pick(default, nym_port, anon_port)` (`src/pick.rs`) turns that into a `Route`:
 
 - `Direct` only when the default is Direct.
-- `Anon(port)` when the default is Tor (`ANYONE`, stored as 1) and `net.anon` runs.
+- `Anon(port)` when the default is Tor (`TOR`, stored as 1) and `net.anon` runs.
 - `Nym(port)` when the default is Nym, unknown or unreadable and `net.socks5`
   runs.
 - `Down(reason)` when the chosen network is not running, or the default is

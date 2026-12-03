@@ -40,7 +40,7 @@ check and an animation tick, and is no longer started at boot. Explained in
 
 ## Tor network
 
-The Tor onion network, route value `ANYONE` (stored as 1) and labelled `Tor`,
+The Tor onion network, route value `TOR` (stored as 1) and labelled `Tor`,
 reached through `net.anon`, whose circuits always have three relays. It trusts
 Tor's nine directory authorities and reaches onion services at `.onion`
 addresses. Qwen model downloads and Linux package installs take it whatever the
