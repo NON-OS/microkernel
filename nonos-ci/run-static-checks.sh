@@ -456,11 +456,14 @@ fi
 
 # Bootstrap-only auto-register lives only in the spawn pipeline. A
 # normal IPC path that calls it would resurrect the phantom-queue
-# class of bugs.
-bootstrap_callers="$( { grep -rn 'register_or_get_bootstrap_inbox' src --include='*.rs' || true; } | { grep -v '^src/ipc/nonos_inbox/' || true; } | { grep -v '^src/kernel_core/process_spawn/capsule_spawn/' || true; } )"
-if [ -n "${bootstrap_callers}" ]; then
+# class of bugs. The reply name's claim makes the call under the lock
+# its release shares (services/registry/reply_name.rs), so the claim
+# is held to the spawn pipeline in its place.
+bootstrap_callers="$( { grep -rn 'register_or_get_bootstrap_inbox' src --include='*.rs' || true; } | { grep -v '^src/ipc/nonos_inbox/' || true; } | { grep -v '^src/kernel_core/process_spawn/capsule_spawn/' || true; } | { grep -v '^src/services/registry/reply_name.rs:' || true; } )"
+claim_callers="$( { grep -rn 'claim_reply_name' src --include='*.rs' || true; } | { grep -v '^src/services/registry.rs:' || true; } | { grep -v '^src/kernel_core/process_spawn/capsule_spawn/' || true; } )"
+if [ -n "${bootstrap_callers}${claim_callers}" ]; then
     fail_with "register_or_get_bootstrap_inbox called outside capsule_spawn"
-    printf '%s\n' "${bootstrap_callers}" >&2
+    printf '%s\n' "${bootstrap_callers}" "${claim_callers}" >&2
 else
     note ok "register_or_get_bootstrap_inbox confined to spawn pipeline"
 fi
