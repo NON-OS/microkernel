@@ -67,6 +67,12 @@ esp-capsules       esp-userspace with init's capsules built in (ARM_CAPSULES):
                    the kernel verifies each one's signature and spawns it, and
                    says so for ramfs, keyring, entropy, crypto and vfs in turn;
                    none is reported not built in, and no stack runs out
+apple-aic          the core image with virt's GIC node swapped for an AIC3 node
+                   as Apple's M3 and later name theirs, under a SoC name the
+                   bindings do not list: the kernel finds it by its fallback
+                   name, says which revision and windows it found, and refuses
+                   the boot because nothing drives an AIC yet, rather than
+                   saying the tree has no interrupt controller
 
 QEMU boots the arm64 Image made from the ELF (arm64_image.py), as real
 loaders do, with its device tree in x0. The kernel is a static PIE that
@@ -94,6 +100,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from arm64_image import image, text_offset  # noqa: E402
 from check_kernel_elf import Elf, PF_X, PT_LOAD  # noqa: E402
+import fdt_tree  # noqa: E402
 
 QEMU_FLAGS = ["-M", "virt,gic-version=3", "-cpu", "max", "-m", "512", "-nographic",
               "-serial", "mon:stdio", "-device", "virtio-rng-pci"]
@@ -125,6 +132,22 @@ USER_NEVER = ["[TRAP]", "KERNEL FATAL TRAP", "[BOOT] refused", "KERNEL PANIC", "
 CAPSULES_SPAWNED = [f"[{name}] capsule spawned" for name in ("RAMFS", "KEYRING", "ENTROPY", "CRYPTO", "VFS")]
 CAPSULE_MARKERS = USER_MARKERS[:-1] + CAPSULES_SPAWNED + [USER_DONE]
 CAPSULE_NEVER = USER_NEVER + ["not built into this kernel", "kernel stack overflow"]
+# virt's GIC node rewritten as an AIC3 at the same address, with the register
+# windows Linux's apple,aic2 binding gives AIC2 and AIC3: core, then the event
+# register. The SoC name is one the bindings do not list, so only the
+# fallback can match. The node keeps the GIC's phandle, so every
+# interrupt-parent in the tree now names it.
+AIC_BASE = 0x800_0000
+AIC_CORE_SIZE = 0xC000
+AIC_EVENT = AIC_BASE + AIC_CORE_SIZE
+AIC_COMPATIBLE = ("apple,t8142-aic3", "apple,t8122-aic3")
+AIC_LINE = (f"[DT] Apple AIC3 core=0x{AIC_BASE:016X}+0x{AIC_CORE_SIZE:016X} "
+            f"event=0x{AIC_EVENT:016X}+0x{4:016X} interrupt-cells=3")
+AIC_REFUSED = "[BOOT] refused: device tree: the device tree names an Apple AIC, which this kernel does not drive yet"
+AIC_MARKERS = ["[NONOS] dtb at", AIC_LINE, AIC_REFUSED]
+# The refusal is the claim here, so it leaves NEVER's refusal out; any other
+# refusal still fails the cell, having no AIC_REFUSED in it.
+AIC_NEVER = [n for n in NEVER if n != "[BOOT] refused"] + ["[NONOS] Core ready", "names no GIC this kernel drives"]
 # Apple's RAM starts above 4 GiB and m1n1 loads the kernel there. virt's RAM
 # starts at 1 GiB, so the high-ram cell boots with 8 GiB, a device tree that
 # declares only the part from 4 GiB, and a stub at the reset vector that does
@@ -235,6 +258,10 @@ def judge_userspace(lines, elf):
 
 def judge_capsules(lines, elf):
     return judge_core(lines, elf, CAPSULE_MARKERS, CAPSULE_NEVER)
+
+
+def judge_aic(lines, elf):
+    return judge_core(lines, elf, AIC_MARKERS, AIC_NEVER)
 
 
 def judge_sp0(lines, elf):
@@ -376,6 +403,7 @@ CELLS = {
     "trap-sp0": (judge_sp0, lambda lines: any(SP0_LINE.match(t) for t in trap_lines(lines))),
     "trap-kernel-abort": (judge_abort, lambda lines: ABORT_DETAIL in lines),
     "high-ram": (judge_high, lambda lines: STOP in "\n".join(lines)),
+    "apple-aic": (judge_aic, lambda lines: any(s in "\n".join(lines) for s in ("[BOOT] refused", STOP))),
     # edk2 restarts the loader after a fatal refusal, so that ends the run too.
     "esp": (judge_esp, lambda lines: any(s in "\n".join(lines) for s in (STOP, "[FATAL]"))),
     "esp-userspace": (judge_userspace,
@@ -438,6 +466,29 @@ def high_args(qemu, elf):
             "-serial", "mon:stdio", "-device", "virtio-rng-pci", "-bios", str(tmp / "stub.bin"),
             "-device", f"loader,file={tmp / 'high.dtb'},addr={HIGH_DTB:#x},force-raw=on",
             "-device", f"loader,file={tmp / 'kernel.img'},addr={HIGH_KERNEL:#x},force-raw=on"]
+
+
+def aic_args(qemu, elf):
+    """The core image with virt's own tree, its GIC node made an AIC3."""
+    tmp = Path(tempfile.mkdtemp())
+    stock = tmp / "virt.dtb"
+    subprocess.run([qemu, "-M", f"{QEMU_FLAGS[1]},dumpdtb={stock}", *QEMU_FLAGS[2:]],
+                   check=True, capture_output=True)
+    root, rsv = fdt_tree.parse(stock.read_bytes())
+    gics = [n for n in root.walk() if "arm,gic-v3" in fdt_tree.compatible(n)]
+    if len(gics) != 1 or gics[0].get("phandle") is None:
+        raise ValueError("virt's tree does not have exactly one GICv3 node with a phandle")
+    gic = gics[0]
+    gic.name = f"interrupt-controller@{AIC_BASE:x}"
+    gic.props = [("phandle", gic.get("phandle")),
+                 ("compatible", fdt_tree.strings(*AIC_COMPATIBLE)),
+                 ("#interrupt-cells", fdt_tree.cells(3)),
+                 ("interrupt-controller", b""),
+                 ("reg", fdt_tree.cells(0, AIC_BASE, 0, AIC_CORE_SIZE, 0, AIC_EVENT, 0, 4)),
+                 ("reg-names", fdt_tree.strings("core", "event"))]
+    gic.children = []
+    (tmp / "aic.dtb").write_bytes(fdt_tree.build(root, rsv))
+    return kernel_args(elf) + ["-dtb", str(tmp / "aic.dtb")]
 
 
 def esp_args(esp, firmware, varstore):
@@ -545,6 +596,16 @@ def self_test():
         ("high-ram", HIGH_MARKERS + ["[MMU] high alias incomplete: the kernel stays one to one"], False),
         ("high-ram", [m.replace("4/4", "3/4") for m in HIGH_MARKERS], False),
         ("esp", [HANDOFF] + good_core, True),
+        ("apple-aic", AIC_MARKERS, True),
+        ("apple-aic", ["[NONOS] dtb at 0x0000000048000000",
+                       "[BOOT] refused: device tree: the device tree names no GIC this kernel drives"], False),
+        ("apple-aic", AIC_MARKERS[:2], False),
+        ("apple-aic", [AIC_MARKERS[0], AIC_MARKERS[2]], False),
+        ("apple-aic", [AIC_MARKERS[0], AIC_LINE.replace("AIC3", "AIC2"), AIC_REFUSED], False),
+        ("apple-aic", [AIC_MARKERS[0], AIC_LINE.replace("interrupt-cells=3", "interrupt-cells=4"), AIC_REFUSED],
+         False),
+        ("apple-aic", good_core, False),
+        ("apple-aic", [AIC_MARKERS[0], AIC_LINE, "[BOOT] refused: device tree: blob larger than 2 MiB"], False),
         ("esp-userspace", USER_MARKERS, True),
         ("esp-capsules", CAPSULE_MARKERS, True),
         ("esp-capsules", USER_MARKERS, False),
@@ -656,6 +717,8 @@ def main():
             args = esp_args(a.esp, a.firmware, a.vars)
         elif a.cell == "high-ram":
             args = high_args(a.qemu, elf)
+        elif a.cell == "apple-aic":
+            args = aic_args(a.qemu, elf)
         else:
             args = kernel_args(elf, a.cell)
         log = a.log or Path(tempfile.mkdtemp()) / f"{a.cell}.log"

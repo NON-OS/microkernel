@@ -18,6 +18,9 @@ name: ci-boot-aarch64
 #   high-ram           the core image entered at EL2 at 0x1_0008_0000 with RAM
 #                      only from 4 GiB, as m1n1 loads it on Apple silicon; it
 #                      still moves to TTBR1 with its sections as declared
+#   apple-aic          the core image with virt's GIC node made an Apple AIC3:
+#                      the kernel names the AIC it found and refuses the boot,
+#                      since nothing drives an AIC yet
 #   esp                edk2 boots the ESP nonos-mk-arm-esp lays out; the kernel
 #                      takes the NONOS loader's handoff with its signature
 #                      verified and reaches the core markers, nothing fatal
@@ -78,6 +81,10 @@ jobs:
           # the core image where Apple silicon puts it: RAM only from 4 GiB,
           # the kernel above it, entered at EL2 as m1n1 enters it
           - cell: high-ram
+            target: nonos-mk-arm
+          # an Apple AIC3 where virt's GIC was: found by its generic name,
+          # described, and refused as not driven yet
+          - cell: apple-aic
             target: nonos-mk-arm
           # the whole chain: edk2, the NONOS loader, the enrolled and signed
           # kernel; AAVMF and AAVMF_VARS come from the flake's shell
