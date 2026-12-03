@@ -46,9 +46,14 @@ fn no_vfs_source_names_the_policy_service() {
     let mut all = Vec::new();
     sources(&Path::new(VFS).join("src"), &mut all);
     assert!(all.len() > 20, "vfs sources not found");
+    // An owner table may name policy as the caller a tree belongs to
+    // (store/owned.rs): that is vfs answering policy, never asking it.
+    let owner = |line: &str| line.contains("Owner { name: b\"policy\"");
     for (path, text) in all {
-        for word in ["nonos_policy_client", "POLICY_SERVICE", "b\"policy\""] {
-            assert!(!text.contains(word), "{path} names {word}");
+        for line in text.lines().filter(|l| !owner(l)) {
+            for word in ["nonos_policy_client", "POLICY_SERVICE", "b\"policy\""] {
+                assert!(!line.contains(word), "{path} names {word}");
+            }
         }
     }
 }
