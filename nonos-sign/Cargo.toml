@@ -46,7 +46,7 @@ path = "tests/release.rs"
 uninlined_format_args = "allow"
 
 [dependencies]
-ed25519-dalek = { version = "2.1", features = ["zeroize"] }
+ed25519-dalek = { version = "3.0.0", features = ["zeroize"] }
 rand = "0.8"
 hex = "0.4"
 blake3 = "1"

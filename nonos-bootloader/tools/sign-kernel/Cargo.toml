@@ -15,7 +15,7 @@ name = "sign-kernel"
 path = "src/main.rs"
 
 [dependencies]
-ed25519-dalek = { version = "2", features = ["rand_core"] }
+ed25519-dalek = { version = "3.0.0", features = ["rand_core"] }
 blake3 = "1"
 rand = "0.8"
 clap = { version = "4", features = ["derive", "env"] }

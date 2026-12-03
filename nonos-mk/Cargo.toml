@@ -11,7 +11,7 @@ name = "marketplace-index"
 path = "src/main.rs"
 
 [dependencies]
-ed25519-dalek = { version = "2.1", features = ["zeroize"] }
+ed25519-dalek = { version = "3.0.0", features = ["zeroize"] }
 rand = "0.8"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -22,7 +22,7 @@ nonos_nox_config = { path = "../userland/nonos_nox_config" }
 # escrow-serve (B5b, the plan step 1): the offer, its seal and the puzzle.
 nonos_nox_chunks = { path = "../userland/nonos_nox_chunks" }
 nonos_equix = { path = "../userland/nonos_equix" }
-x25519-dalek = { version = "=2.0.1", default-features = false, features = ["static_secrets"] }
+x25519-dalek = { version = "=3.0.0", default-features = false, features = ["static_secrets"] }
 sha3 = { version = "=0.10.9", default-features = false }
 
 [dev-dependencies]

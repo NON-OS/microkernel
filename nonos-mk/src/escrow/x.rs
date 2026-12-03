@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! X25519 for the agent, from x25519-dalek as shield_core pins it.
+//! X25519 for the agent, from x25519-dalek 3 over the patched curve25519-dalek.
 
 use nonos_nox_chunks::X25519;
 use x25519_dalek::{PublicKey, StaticSecret};
