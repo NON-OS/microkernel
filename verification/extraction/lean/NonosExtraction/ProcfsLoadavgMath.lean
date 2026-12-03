@@ -15,24 +15,24 @@ set_option maxRecDepth 2048
 namespace nonos_x_procfs_loadavg_math
 
 /-- [nonos_x_procfs_loadavg_math::loadavg_math::SCALE_BITS]
-    Source: 'src/../../../../../src/fs/procfs/loadavg_math.rs', lines 27:0-27:38 -/
+    Source: 'src/../../../../../src/process/scheduler/loadavg/math.rs', lines 27:0-27:38 -/
 @[global_simps, irreducible] def loadavg_math.SCALE_BITS : Std.U32 := 11#u32
 
 /-- [nonos_x_procfs_loadavg_math::loadavg_math::ONE]
-    Source: 'src/../../../../../src/fs/procfs/loadavg_math.rs', lines 28:0-28:44 -/
+    Source: 'src/../../../../../src/process/scheduler/loadavg/math.rs', lines 28:0-28:44 -/
 @[global_simps, irreducible]
 def loadavg_math.ONE : Result Std.U64 := 1#u64 <<< loadavg_math.SCALE_BITS
 
 /-- [nonos_x_procfs_loadavg_math::loadavg_math::SAMPLE_S]
-    Source: 'src/../../../../../src/fs/procfs/loadavg_math.rs', lines 30:0-30:35 -/
+    Source: 'src/../../../../../src/process/scheduler/loadavg/math.rs', lines 30:0-30:35 -/
 @[global_simps, irreducible] def loadavg_math.SAMPLE_S : Std.U64 := 5#u64
 
 /-- [nonos_x_procfs_loadavg_math::loadavg_math::weight::BITS]
-    Source: 'src/../../../../../src/fs/procfs/loadavg_math.rs', lines 37:4-37:25 -/
+    Source: 'src/../../../../../src/process/scheduler/loadavg/math.rs', lines 37:4-37:25 -/
 @[global_simps, irreducible] def loadavg_math.weight.BITS : Std.U32 := 40#u32
 
 /-- [nonos_x_procfs_loadavg_math::loadavg_math::weight]: loop body 0:
-    Source: 'src/../../../../../src/fs/procfs/loadavg_math.rs', lines 41:4-45:5 -/
+    Source: 'src/../../../../../src/process/scheduler/loadavg/math.rs', lines 41:4-45:5 -/
 @[rust_loop_body]
 def loadavg_math.weight_loop.body
   (window_s : Std.U64) (term : Std.I128) (sum : Std.I128) (k : Std.I128) :
@@ -52,7 +52,7 @@ def loadavg_math.weight_loop.body
   else ok (done sum)
 
 /-- [nonos_x_procfs_loadavg_math::loadavg_math::weight]: loop 0:
-    Source: 'src/../../../../../src/fs/procfs/loadavg_math.rs', lines 41:4-45:5 -/
+    Source: 'src/../../../../../src/process/scheduler/loadavg/math.rs', lines 41:4-45:5 -/
 @[rust_loop]
 def loadavg_math.weight_loop
   (window_s : Std.U64) (term : Std.I128) (sum : Std.I128) (k : Std.I128) :
@@ -64,7 +64,7 @@ def loadavg_math.weight_loop
     (term, sum, k)
 
 /-- [nonos_x_procfs_loadavg_math::loadavg_math::weight]:
-    Source: 'src/../../../../../src/fs/procfs/loadavg_math.rs', lines 36:0-48:1 -/
+    Source: 'src/../../../../../src/process/scheduler/loadavg/math.rs', lines 36:0-48:1 -/
 def loadavg_math.weight (window_s : Std.U64) : Result Std.U64 := do
   let term ← 1#i128 <<< loadavg_math.weight.BITS
   let sum ← loadavg_math.weight_loop window_s term term 1#i128
@@ -76,7 +76,7 @@ def loadavg_math.weight (window_s : Std.U64) : Result Std.U64 := do
   ok (IScalar.hcast .U64 i3)
 
 /-- [nonos_x_procfs_loadavg_math::loadavg_math::fold]:
-    Source: 'src/../../../../../src/fs/procfs/loadavg_math.rs', lines 57:0-64:1 -/
+    Source: 'src/../../../../../src/process/scheduler/loadavg/math.rs', lines 57:0-64:1 -/
 def loadavg_math.fold
   (avg : Std.U64) (w : Std.U64) (now : Std.U64) : Result Std.U64 := do
   let i ← avg * w
