@@ -83,7 +83,8 @@ kernel subsystem it abstracts. The mechanical tie to that code is the backlog.
 | `Signal` | signal delivery |
 | `Reaper` | the process table |
 | `Rng` | entropy under `src/crypto` |
-| `Endpoint`, `Fd`, `Vfs` | IPC endpoints, descriptor tables, and the VFS |
+| `Endpoint` | IPC endpoints |
+| `Fd`, `Vfs` | none: the kernel's descriptor tables and VFS they modelled were deleted from `src/fs`, which now holds only the storage capsules' kernel side |
 | `TokenBucket` | rate limiting in the network path |
 | `Quota`, `Nonce` | none: the resource token they were bound to had no caller and was deleted |
 | `Mmio` | the broker's window check in `src/hardware/broker/mmio/window.rs`. It was bound to `validate_mmio_region` in `src/drivers/security`, which nothing called and which was deleted |
