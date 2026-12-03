@@ -58,6 +58,9 @@ mod isolation;
 pub mod iommu_command;
 #[cfg(kani)]
 mod kani_proofs;
+// MkJob's decision, as the kernel makes it (docs/kernel/job-control-stop.md).
+#[cfg(any(test, kani))]
+mod job_control;
 pub mod memory;
 pub mod pci_quirk_bits;
 #[cfg(test)]
