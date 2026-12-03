@@ -28,6 +28,8 @@ const LAUNCH: &str =
     include_str!("../../capsule_desktop_shell/src/server/handlers/launch_by_name/launch.rs");
 const TARGETS: &str =
     include_str!("../../capsule_desktop_shell/src/server/handlers/launch_by_name/targets.rs");
+const INSTALLED: &str =
+    include_str!("../../capsule_desktop_shell/src/server/handlers/launch_by_name/installed.rs");
 
 #[test]
 fn only_a_terminal_with_a_window_here_is_answered() {
@@ -55,7 +57,7 @@ fn a_launch_takes_the_shells_own_paths_and_its_consent() {
     assert!(TARGETS.contains("crate::apps_off::open_said(ctx, app.service)"));
     assert!(TARGETS.contains("(LaunchOutcome::Failed, Some(line)) => (Status::Refused, line),"));
     // An installed app is never opened by name alone: its consent is asked.
-    let installed = TARGETS.split("fn installed(").nth(1).expect("installed");
+    let installed = INSTALLED.split("fn installed(").nth(1).expect("installed");
     assert!(installed.contains("ctx.pending.pending_consent = Some(name);"));
     assert!(installed.contains("(Status::AwaitingConsent, words)"));
     assert!(!installed.contains("installed_launch"), "no launch without the consent");
