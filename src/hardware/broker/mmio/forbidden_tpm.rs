@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The TPM's register window, for forbidden_ranges.rs. The kernel alone
+//! The TPM's register window, and a CRB part's control area and buffers
+//! wherever the firmware put them, for forbidden_ranges.rs. The kernel alone
 //! sends the TPM commands (security::tpm): a capsule with those pages could
 //! send its own, past every authorisation the kernel keeps, and race the
 //! kernel's own commands through the same locality (NKA-2026-006).
@@ -27,4 +28,5 @@ pub(super) fn push(out: &mut Vec<(u64, u64)>) {
     if let Some((base, len)) = crate::arch::tpm_window() {
         out.push((base, base.saturating_add(len)));
     }
+    out.extend_from_slice(crate::security::tpm::crb::reach());
 }

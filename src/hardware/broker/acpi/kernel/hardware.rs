@@ -64,6 +64,11 @@ pub(in super::super) fn protected(base: u64, end: u64) -> Option<Hardware> {
     if crate::arch::tpm_window().is_some_and(|(at, len)| hit(at, len)) {
         return Some(Hardware::Tpm);
     }
+    // A CRB part's control area and buffers outside the window (AMD's
+    // firmware TPM): reserved memory, which the rule would otherwise grant.
+    if crate::security::tpm::crb::reach().iter().any(|&(at, stop)| at < end && base < stop) {
+        return Some(Hardware::Tpm);
+    }
     let msix = crate::hardware::broker::mmio::msix_exclusion::protected_regions();
     msix.iter().any(|&(lo, hi)| lo < end && base < hi).then_some(Hardware::Msix)
 }
