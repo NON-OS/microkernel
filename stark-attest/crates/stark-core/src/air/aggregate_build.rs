@@ -18,7 +18,7 @@
 //! the one policy root, prove the whole batch at once, and pack the table and
 //! proof in the layout the kernel parses.
 
-use super::aggregate::{digest_to_bytes, table_context, Entry, AGGREGATE_MAGIC};
+use super::aggregate::{digest_to_bytes, table_context, Entry, AGGREGATE_MAGIC, MAX_DEPTH};
 use super::attest_build::MeasuredSet;
 use super::multi_membership::{MultiMembership, Opening};
 use super::poseidon::Poseidon;
@@ -62,7 +62,9 @@ pub fn build_aggregate(
             directions: (0..depth).map(|k| (i >> k) & 1 == 1).collect(),
         });
     }
-    if depth == 0 || depth > u8::MAX as usize {
+    // parse_header refuses deeper trees, so building one would only make a
+    // blob no verifier accepts.
+    if depth == 0 || depth > MAX_DEPTH {
         return None;
     }
 
