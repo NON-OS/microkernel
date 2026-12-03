@@ -33,10 +33,10 @@ open Formal
 abbrev WbId := Nat
 abbrev Pid := Nat
 
-/-- `Capability::Workbench`, bit 45. Not yet in `Data.CapBits`, which is
-    generated from the kernel table; the generator picks it up with the kernel
-    change. -/
-def capWorkbench : Nat := 45
+/-- `Capability::Workbench`: the kernel's own bit, read from `Data.CapBits`,
+    which `gen_tables.py` writes from the kernel's capability table. No number
+    is written here, so a renumbering there is a renumbering here. -/
+def capWorkbench : Nat := Data.capWorkbench
 
 /-- `1 << i`. -/
 def bit (i : Nat) : Caps := 1 <<< i
