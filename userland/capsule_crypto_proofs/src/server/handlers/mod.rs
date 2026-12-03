@@ -16,7 +16,6 @@
 
 //! The pool's handlers that hold secrets, compiled from the capsule's files.
 
-#[allow(unused_imports)]
 #[path = "../../../../capsule_crypto/src/server/handlers/aead_frame/mod.rs"]
 pub mod aead_frame;
 #[path = "../../../../capsule_crypto/src/server/handlers/aes256_gcm_open.rs"]

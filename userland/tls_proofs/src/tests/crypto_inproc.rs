@@ -146,10 +146,8 @@ fn rsa_refuses_what_the_pool_frame_could_not_carry_and_keys_that_do_not_parse() 
 }
 
 // capsule_crypto's protocol constants, from its own source.
-#[allow(dead_code)]
 #[path = "../../../capsule_crypto/src/protocol/primitives.rs"]
 mod pool_primitives;
-#[allow(dead_code)]
 #[path = "../../../capsule_crypto/src/protocol/types.rs"]
 mod pool_types;
 

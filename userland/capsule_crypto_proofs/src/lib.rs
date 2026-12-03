@@ -29,10 +29,8 @@ pub mod rsa_scheme;
 mod cert;
 // The pool's protocol and secret-holding handlers, from the capsule's files,
 // for the handler proofs (tests/handlers.rs).
-#[allow(dead_code)]
 #[path = "../../capsule_crypto/src/protocol/mod.rs"]
 pub mod protocol;
-#[allow(dead_code)]
 pub mod server;
 mod spki;
 
