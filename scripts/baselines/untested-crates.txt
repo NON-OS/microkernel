@@ -48,6 +48,7 @@ userland/upstream-src/huniq c upstream third-party suite, not the NONOS patches;
 userland/upstream-src/is-terminal-0.4.17 c upstream third-party suite, not the NONOS patches; the host run lacked the crate rustix
 userland/upstream-src/jsonxf c upstream third-party suite, not the NONOS patches; the host run lacked the crate unicode-width
 userland/upstream-src/pastel c upstream third-party suite, not the NONOS patches; the host run lacked the crate nom
+userland/upstream-src/ring-0.17.14 c upstream third-party suite, not the NONOS patch; its tests/ directory, with the key files and vectors the suite reads, is left out of the tree
 userland/upstream-src/sd-1.0.0 c upstream third-party suite, not the NONOS patches; the host run lacked the crate clap
 userland/upstream-src/tokei c upstream third-party suite, not the NONOS patches; the host run lacked the crate arbitrary
 userland/upstream-src/tools-2048 a upstream third-party suite, not the NONOS patches; passes on the host (5 passed, 3s)
