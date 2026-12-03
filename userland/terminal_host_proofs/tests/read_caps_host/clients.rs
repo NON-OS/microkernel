@@ -21,7 +21,8 @@ pub mod vfs {
     // chunked loop promises: the same path check, an error when the open
     // fails (here, no file), and a file longer than max_bytes handed back
     // cut to max_bytes, Ok, since the real loop stops there. write_file,
-    // mkdir, stat_full and list_paths answer from the same store.
+    // mkdir, stat_full, list_paths, unlink, chmod and VfsStream answer from
+    // the same store.
     use std::cell::RefCell;
     use std::collections::BTreeMap;
 
@@ -59,6 +60,35 @@ pub mod vfs {
 
     pub fn list_paths(_owner: u32, _prefix: &[u8]) -> Result<Vec<String>, &'static str> {
         Ok(Vec::new())
+    }
+
+    pub fn unlink(_owner: u32, path: &[u8]) -> Result<(), &'static str> {
+        FILES.with(|f| f.borrow_mut().remove(path)).map(|_| ()).ok_or("vfs unlink failed")
+    }
+
+    pub fn rmdir(_owner: u32, _path: &[u8], _recursive: bool) -> Result<(), &'static str> {
+        Ok(())
+    }
+
+    pub fn chmod(_owner: u32, path: &[u8], _mode: u16) -> Result<(), &'static str> {
+        stat_full(_owner, path).map(|_| ())
+    }
+
+    /// An open file read by window, as the real stream reads it in chunks.
+    pub struct VfsStream {
+        data: Vec<u8>,
+    }
+
+    impl VfsStream {
+        pub fn open(_owner: u32, path: &[u8]) -> Result<VfsStream, &'static str> {
+            FILES.with(|f| f.borrow().get(path).cloned()).map(|data| VfsStream { data }).ok_or("vfs open failed")
+        }
+
+        pub fn read_window(&mut self, offset: u64, len: u32) -> Result<Vec<u8>, &'static str> {
+            let at = usize::try_from(offset).map_err(|_| "vfs offset")?.min(self.data.len());
+            let end = at.saturating_add(len as usize).min(self.data.len());
+            Ok(self.data[at..end].to_vec())
+        }
     }
 
     /// Puts `data` at `path`, as a file already on the volume.
