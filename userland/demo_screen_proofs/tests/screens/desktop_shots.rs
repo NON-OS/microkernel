@@ -33,17 +33,11 @@ fn check_and_save(name: &str, w: u32, h: u32, shot: &Shot, d: &desk::Desk, wall:
     let drawn =
         |y0: u32, y1: u32| (y0 * w..y1 * w).filter(|&i| d.chrome[i as usize] >> 24 != 0).count();
     assert!(drawn(0, 20) > (w as usize) * 10, "{name}: no menubar");
-    #[cfg(feature = "desktop-dock")]
-    assert!(drawn(h - 60, h) > 1000, "{name}: no dock");
-    #[cfg(not(feature = "desktop-dock"))]
-    assert_eq!(drawn(h - 60, h), 0, "{name}: nothing at the foot with no dock");
+    let foot = drawn(h - 60, h);
+    assert!(if cfg!(feature = "desktop-dock") { foot > 1000 } else { foot == 0 }, "{name}: foot");
     for y in r.y..(r.y + r.height).min(h) {
         for x in r.x..(r.x + r.width).min(w) {
-            assert_eq!(
-                d.chrome[(y * w + x) as usize] >> 24,
-                0,
-                "{name}: chrome over the window at {x},{y}"
-            );
+            assert_eq!(d.chrome[(y * w + x) as usize] >> 24, 0, "{name}: chrome on window {x},{y}");
         }
     }
     save(name, &px, w);

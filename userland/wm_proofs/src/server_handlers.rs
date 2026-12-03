@@ -44,5 +44,9 @@ mod cascade;
 mod cascade_tests;
 
 #[cfg(test)]
+#[path = "cascade_band_tests.rs"]
+mod cascade_band_tests;
+
+#[cfg(test)]
 #[path = "menubar_tests.rs"]
 mod menubar_tests;

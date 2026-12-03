@@ -14,43 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where the terminal opens and where its prompt sits: centred on the
-//! 1920x1080 screen with room for a real session, whole on the small modes,
-//! and the prompt under the last line of output rather than at the foot.
+//! Where the terminal opens and where its prompt sits: whole on the small
+//! modes (centred on 1920x1080 in terminal_placed.rs), and the prompt under
+//! the last line of output rather than at the foot.
 
 use demo_screen_proofs::layout::{follow, Layout, Rect};
 use demo_screen_proofs::term::Terminal;
-use nonos_app_skeleton::runner::chrome::menubar_for;
 use nonos_app_skeleton::runner::fit_rule::fit_manifest;
 use nonos_app_skeleton::App;
 
-use super::frame::{foot_band, foot_top};
-
-/// Where the window manager opens the Terminal first on the 1920x1080 screen
-/// (its cascade centres a first window in the work area, whatever origin the
-/// manifest asked for): centred across, and between the bar and the band at
-/// the foot (the dock's, or the bottom edge with no dock).
-#[test]
-fn it_opens_centred_and_roomy_on_a_1080p_screen() {
-    let (w, h) = (1920, 1080);
-    let at = fit_manifest(Terminal::new().manifest(), w, h, foot_band());
-    let asked = crate::geometry::Rect {
-        x: at.initial_x,
-        y: at.initial_y,
-        width: at.width,
-        height: at.height,
-    };
-    let band = crate::constants::band_for(foot_band(), w, h);
-    let r = crate::cascade::cascade(w, h, band, 0, asked);
-    let box_ = (r.x, r.y, r.width, r.height);
-    let right = w - (r.x + r.width);
-    let top = r.y - menubar_for(w, h);
-    let bottom = foot_top(w, h) - (r.y + r.height);
-    assert!(r.x.abs_diff(right) <= 2, "{box_:?}: not centred across");
-    assert!(top.abs_diff(bottom) <= 2, "{box_:?}: not centred between bar and dock");
-    assert!(r.width * 100 >= w * 60, "{}: under 60% of the width", r.width);
-    assert!(r.height >= 720, "{}: too short for 30 rows", r.height);
-}
+use super::frame::foot_band;
 
 #[test]
 fn it_is_centred_where_the_fit_rule_has_to_shrink_it() {
