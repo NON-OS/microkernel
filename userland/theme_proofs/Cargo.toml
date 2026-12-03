@@ -23,7 +23,11 @@ nonos_toolkit = { path = "../toolkit", default-features = false }
 spin = "0.9"
 
 # The toolkit measures text with the TrueType fonts at every point the
-# widget proofs sweep; build the dependencies optimised.
+# widget proofs sweep, and the proofs compare whole frames pixel by pixel;
+# build both optimised. Debug assertions and overflow checks stay on.
+[profile.dev]
+opt-level = 3
+
 [profile.dev.package."*"]
 opt-level = 3
 
