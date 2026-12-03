@@ -2,9 +2,10 @@ name: ci-supply-chain
 
 # Reusable supply-chain proof. The flake's bill of materials (nix build
 # .#sbom) lists every input the build reads by version and hash and is kept
-# with the reports; `nonos-verify supply-chain` then runs cargo-audit and
-# cargo-deny, captures the duplicate dependency surface and the cargo SBOM,
-# with the tools pinned by the flake.
+# with the reports; `nonos-verify supply-chain` then runs cargo-audit over
+# every lock that bill reads (nix build .#lock-files) and cargo-deny,
+# captures the duplicate dependency surface and the cargo SBOM, with the
+# tools pinned by the flake.
 
 on:
   workflow_call:
@@ -42,7 +43,16 @@ jobs:
           jq -e '.bomFormat == "CycloneDX" and (.components | length) > 0' ci-reports/supply-chain/nonos.cdx.json
           jq -r '"\(.components | length) components, \([.components[] | select(.hashes)] | length) of them by hash"' \
             ci-reports/supply-chain/nonos.cdx.json >> "$GITHUB_STEP_SUMMARY"
+      # The advisory scan reads every lock the SBOM lists, not only the
+      # root's: the loader, each capsule and the host tools have their own.
+      - name: The lock files
+        run: |
+          set -euo pipefail
+          cp "$(nix build .#lock-files --no-link --print-out-paths)" ci-reports/supply-chain/lock-files.txt
+          echo "$(wc -l < ci-reports/supply-chain/lock-files.txt) lock files scanned" >> "$GITHUB_STEP_SUMMARY"
       - name: nonos-verify supply-chain
+        env:
+          NONOS_LOCK_FILES: ci-reports/supply-chain/lock-files.txt
         run: nix develop --command cargo run --release --manifest-path nonos-verify/Cargo.toml -- supply-chain
       - name: Upload supply-chain artifacts
         if: always()

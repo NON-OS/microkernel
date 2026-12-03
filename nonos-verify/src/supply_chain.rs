@@ -11,11 +11,58 @@ pub fn run(root: &str) -> std::io::Result<Status> {
     let out = Path::new(root).join("supply-chain");
     std::fs::create_dir_all(&out)?;
 
-    // advisories
+    // advisories, over every lock a shipped or sealed artifact is built from:
+    // the kernel's, the loader's, each capsule's, the Linux userland tools'
+    // and the host tools that sign, enroll and pack. The list is the one the
+    // bill of materials reads (`nix build .#lock-files`, tools/nix/default.nix
+    // lockFiles), passed in NONOS_LOCK_FILES. Unsound and yanked crates fail
+    // the scan as they fail cargo-deny under deny.toml.
     if have("cargo-audit") {
-        let (ok, s) = capture("cargo", &["audit", "--json"]);
-        std::fs::write(out.join("advisory-report.json"), &s)?;
-        rpt.check("cargo-audit", st(ok), "cargo audit");
+        let locks = match std::env::var("NONOS_LOCK_FILES") {
+            Ok(list) if !list.trim().is_empty() => read_lock_list(&list)?,
+            _ => {
+                rpt.gap(
+                    "advisory scan scope",
+                    "NONOS_LOCK_FILES unset: only the kernel and loader locks were scanned; \
+                     pass the list `nix build .#lock-files` writes",
+                );
+                FALLBACK_LOCKS.iter().map(|s| s.to_string()).collect()
+            }
+        };
+        let dir = out.join("advisories");
+        std::fs::create_dir_all(&dir)?;
+        for (i, lock) in locks.iter().enumerate() {
+            let name = format!("cargo-audit:{lock}");
+            if !Path::new(lock).is_file() {
+                rpt.check(&name, Status::Fail, "listed lock file is not in the tree");
+                continue;
+            }
+            // The first scan fetches the advisory database; the rest read it.
+            let mut args = vec![
+                "audit",
+                "--json",
+                "--deny",
+                "unsound",
+                "--deny",
+                "yanked",
+                "-f",
+                lock.as_str(),
+            ];
+            if i > 0 {
+                args.push("--no-fetch");
+            }
+            let (ok, s) = capture("cargo", &args);
+            let file = if lock == "Cargo.lock" {
+                out.join("advisory-report.json")
+            } else {
+                dir.join(format!(
+                    "{}.json",
+                    lock.trim_end_matches("/Cargo.lock").replace('/', "__")
+                ))
+            };
+            std::fs::write(&file, &s)?;
+            rpt.check(&name, st(ok), "cargo audit --deny unsound --deny yanked");
+        }
     } else {
         rpt.check("cargo-audit", Status::Gap, "cargo-audit not installed");
         rpt.gap("advisory scan", "nonos-setup must install cargo-audit (tools: audit)");
@@ -95,6 +142,26 @@ pub fn run(root: &str) -> std::io::Result<Status> {
     );
 
     rpt.finish(root)
+}
+
+// The boot chain's own locks, scanned even when no list is given: the kernel
+// and the UEFI loader each have one.
+const FALLBACK_LOCKS: &[&str] = &["Cargo.lock", "nonos-bootloader/Cargo.lock"];
+
+fn read_lock_list(path: &str) -> std::io::Result<Vec<String>> {
+    let text = std::fs::read_to_string(path)?;
+    let mut locks: Vec<String> = Vec::new();
+    for line in text.lines().map(str::trim).filter(|l| !l.is_empty()) {
+        if !locks.iter().any(|l| l == line) {
+            locks.push(line.to_string());
+        }
+    }
+    for must in FALLBACK_LOCKS {
+        if !locks.iter().any(|l| l == must) {
+            locks.insert(0, must.to_string());
+        }
+    }
+    Ok(locks)
 }
 
 fn st(ok: bool) -> Status {

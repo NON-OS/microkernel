@@ -39,6 +39,12 @@ let
     ++ map (t: k + "/userland/upstream-src/${t}/Cargo.lock") [ "sd-1.0.0" "tokio-smoke" "grex" "dotenv-linter" "pastel" "jsonxf" "tokei" "huniq" "csview" ]
     ++ map (d: k + "/${d}/Cargo.lock") [ "toolchain/nonos-rt" "nonos-sign" "nonos-stark-enroll" "nonos-bootloader/tools/embed-trailer" "nonos-bootloader/tools/sign-kernel" "nonos-mk" "tools/nonos-pack" "nonos-verify" "nonos-proof-verify" "nonos-proof-verify/wasm" ];
 
+  # The same locks, one repository-relative path a line: the advisory scan
+  # (nonos-verify supply-chain) reads every one of them, so what the bill of
+  # materials lists and what the scan checks cannot drift apart.
+  lockFileList = pkgs.writeText "nonos-lock-files.txt"
+    (lib.concatMapStrings (f: lib.removePrefix (toString src.root + "/") (toString f) + "\n") lockFiles);
+
   sbom = import ./sbom.nix { inherit pkgs lib pins userland lockFiles self; };
   artifacts = import ./artifacts.nix { inherit pkgs lib pins capsules userland image sbom; };
 
@@ -116,6 +122,7 @@ in
     profiles = pkgs.writeText "nonos-profiles.txt" config.describe;
     host-tools = hostTools;
     inherit sbom;
+    lock-files = lockFileList;
 
     toolchain = pins.rust;
     rust-nonos-std = capsules.rustStd;
