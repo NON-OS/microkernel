@@ -10,6 +10,13 @@ double busy_now() {
     return duration<double>(steady_clock::now().time_since_epoch()).count();
 }
 
+/* Whether any of the keys moved the view. */
+static bool scrolled(Busy &b, const std::vector<Key> &keys) {
+    bool moved = false;
+    for (Key k : keys) moved = ui_scroll_key(*b.w, *b.v, k) || moved;
+    return moved;
+}
+
 bool busy_stop(void *to) {
     Busy &b = *(Busy *)to;
     std::vector<Key> keys;
@@ -17,7 +24,9 @@ bool busy_stop(void *to) {
     ui_redraw_resized(*b.w, *b.v);
     for (Key k : keys)
         if (k.code == 0x1B) return true;
-    /* Other keys wait for the answer: typing ahead is not kept. */
+    /* The scroll keys move the view; other keys wait for the answer:
+     * typing ahead is not kept. */
+    if (scrolled(b, keys)) ui_show(*b.w, *b.v);
     const double t = busy_now();
     if (t - b.shown < 1.0) return false;
     b.shown = t;
