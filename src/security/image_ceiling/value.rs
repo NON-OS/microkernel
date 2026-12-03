@@ -16,8 +16,9 @@
 
 use crate::capabilities::Capability;
 
-// Staged by build.rs: the image's ceiling file when it ships one, otherwise
-// the unset default that reads back as unrestricted.
+// Staged by build.rs: the image's ceiling file when it ships one, otherwise,
+// in a development build only, the unset default that reads back as
+// unrestricted.
 const BAKED: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/image_capability_ceiling.bin"));
 
 /// Const because `ceiling` sits on the token mint path.
@@ -34,26 +35,52 @@ const fn unrestricted() -> u64 {
 
 const UNRESTRICTED: u64 = unrestricted();
 
-/// The most authority any capsule in this image may hold.
-pub const fn ceiling() -> u64 {
+/// Whether the staged ceiling is one a production or release kernel may run
+/// under: eight bytes and not zero. build.rs refuses such a build first
+/// (build_ceiling_rule.rs); this holds the kernel to the bytes it actually
+/// embeds, whatever staged them.
+const fn baked_is_set() -> bool {
     if BAKED.len() != 8 {
+        return false;
+    }
+    let mut i = 0;
+    while i < 8 {
+        if BAKED[i] != 0 {
+            return true;
+        }
+        i += 1;
+    }
+    false
+}
+
+#[cfg(any(feature = "nonos-production", feature = "nonos-release"))]
+const _: () = assert!(
+    baked_is_set(),
+    "a production or release kernel has no unrestricted image ceiling: stage an 8-byte, non-zero ceiling"
+);
+
+/// The most authority any capsule in this image may hold.
+///
+/// An unset ceiling, a file that is not eight bytes or is zero, reads as
+/// unrestricted only in a development build; a production or release build
+/// does not compile with one (`baked_is_set`).
+pub const fn ceiling() -> u64 {
+    if !baked_is_set() {
         return UNRESTRICTED;
     }
     let declared = u64::from_le_bytes([
         BAKED[0], BAKED[1], BAKED[2], BAKED[3], BAKED[4], BAKED[5], BAKED[6], BAKED[7],
     ]);
-    if declared == 0 {
-        return UNRESTRICTED;
-    }
     declared & UNRESTRICTED
 }
 
 /*
  * A release image is built from a trust set that carries its ceiling (the
- * nix build writes one per profile, tools/nix/image.nix). A ceiling file that
- * is missing, short or zero reads back above as unrestricted, so for a
- * release a staging mistake would widen every capsule's limit without a word
- * (NKA-2026-023). Such a release does not compile.
+ * nix build writes one per profile, tools/nix/image.nix), and is held one
+ * step further than the assertion above: a ceiling that names every
+ * capability bounds nothing, so a staging mistake that wrote one would widen
+ * every capsule's limit without a word (NKA-2026-023). Such a release does
+ * not compile.
  */
 #[cfg(feature = "nonos-release")]
 const _: () = assert!(
