@@ -38,11 +38,7 @@ fn validate_kernel_payload(parsed: &ParsedImage<'_>) -> Result<(), ImageValidati
         return Err(ImageValidationError::KernelTooSmall);
     }
 
-    if parsed.kernel_bytes.len() < 4 {
-        return Err(ImageValidationError::KernelNotElf);
-    }
-
-    if &parsed.kernel_bytes[0..4] != &ELF_MAGIC {
+    if !parsed.kernel_bytes.starts_with(&ELF_MAGIC) {
         return Err(ImageValidationError::KernelNotElf);
     }
 
@@ -57,7 +53,8 @@ fn validate_proof_if_present(parsed: &ParsedImage<'_>) -> Result<(), ImageValida
          */
         let v4 = proof_bytes.starts_with(&nonos_attest_path::MAGIC_V4);
         // A development kernel's trailer is the path alone (dev-attest only).
-        let path_only = cfg!(feature = "dev-attest") && proof_bytes.starts_with(&nonos_attest_path::MAGIC);
+        let path_only =
+            cfg!(feature = "dev-attest") && proof_bytes.starts_with(&nonos_attest_path::MAGIC);
         if !v4 && !path_only {
             return Err(ImageValidationError::ProofMagicInvalid);
         }
