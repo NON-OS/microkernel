@@ -10,9 +10,9 @@ fn switched_only_from_el0_after_the_interrupt_is_done() {
     order(
         &irq,
         &[
-            "let handled = dispatch_irq(acked.intid);",
-            "complete_interrupt();",
-            "leave_service(outer);",
+            "let handled = lines::serve(taken.line);",
+            "entry::complete();",
+            "entry::leave(outer);",
             "crate::process::exit::reclaim_at_tick(from_user);",
             "if from_user {",
             "super::el0_return::at_el0_return();",
