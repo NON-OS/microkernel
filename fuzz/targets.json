@@ -225,6 +225,18 @@
     {
       "crate": "userland/capsule_wayland_proofs",
       "target": "wayland_session"
+    },
+    {
+      "crate": "userland/nonos_avi",
+      "target": "avi_parse"
+    },
+    {
+      "crate": "userland/capsule_audio_player",
+      "target": "minimp3_frames"
+    },
+    {
+      "crate": "userland/nonos_qjs",
+      "target": "js_eval"
     }
   ],
   "not_in_ci": [

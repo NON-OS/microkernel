@@ -1,0 +1,46 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+#
+# Fuzz target for the MP3 decoder the audio player links (third_party/
+# minimp3, C), whose input is any file a person plays or a download hands
+# it. The C is built for the host with AddressSanitizer and libFuzzer's
+# coverage, so an out-of-bounds read or write in it stops the run. Run with:
+# cargo +nightly-2026-01-16 fuzz run minimp3_frames
+
+[package]
+name = "capsule_audio_player-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+build = "build.rs"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+
+[build-dependencies]
+cc = "1"
+
+[[bin]]
+name = "minimp3_frames"
+path = "fuzz_targets/minimp3_frames.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
