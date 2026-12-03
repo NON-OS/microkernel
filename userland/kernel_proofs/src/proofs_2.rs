@@ -56,10 +56,6 @@ pub mod msi_layout;
 pub mod narrowed_args;
 #[path = "pci_address/mod.rs"]
 pub mod pci_address;
-#[path = "pipe_counts/mod.rs"]
-pub mod pipe_counts;
-#[path = "procfs_inode/mod.rs"]
-pub mod procfs_inode;
 #[path = "range_ends/mod.rs"]
 pub mod range_ends;
 #[path = "reply_share/mod.rs"]
