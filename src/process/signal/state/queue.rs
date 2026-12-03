@@ -17,31 +17,8 @@
 use core::sync::atomic::Ordering;
 
 use super::core::SignalState;
-use crate::process::signal::error::SignalError;
-use crate::process::signal::queued::QueuedSignal;
-use crate::process::signal::siginfo::SigInfo;
-
-const MAX_QUEUED_SIGNALS: usize = 1024;
 
 impl SignalState {
-    pub fn queue_signal(&mut self, signo: u8, info: SigInfo) -> Result<(), SignalError> {
-        if self.queue.len() >= MAX_QUEUED_SIGNALS {
-            return Err(SignalError::QueueFull);
-        }
-        self.queue.push_back(QueuedSignal::new(signo, info));
-        self.set_pending(signo);
-        Ok(())
-    }
-
-    pub fn dequeue_signal(&mut self, signo: u8) -> Option<SigInfo> {
-        let pos = self.queue.iter().position(|q| q.signo == signo)?;
-        let queued = self.queue.remove(pos)?;
-        if !self.queue.iter().any(|q| q.signo == signo) {
-            self.clear_pending(signo);
-        }
-        Some(queued.info)
-    }
-
     pub fn queued_count(&self) -> usize {
         self.queue.len()
     }

@@ -27,10 +27,6 @@ impl SignalState {
         self.blocked.load(Ordering::Acquire) & mask_of(signo) != 0
     }
 
-    pub fn set_pending(&self, signo: u8) {
-        self.pending.fetch_or(mask_of(signo), Ordering::AcqRel);
-    }
-
     pub fn clear_pending(&self, signo: u8) {
         self.pending.fetch_and(!mask_of(signo), Ordering::AcqRel);
     }

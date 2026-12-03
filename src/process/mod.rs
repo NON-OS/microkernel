@@ -16,7 +16,6 @@
 
 pub mod accounting;
 pub mod address_space;
-pub mod alarm;
 pub mod api;
 pub mod caps;
 pub mod caps_envelope;

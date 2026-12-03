@@ -15,11 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub mod constants;
-// Acting on a pending signal on the way back from a system call. The kernel
-// takes only the default action: it never builds a handler frame on a user
-// stack, since nothing installs a handler.
-#[cfg(target_arch = "x86_64")]
-pub mod delivery;
 pub mod error;
 pub mod helpers;
 pub mod name;
@@ -37,10 +32,7 @@ pub use helpers::{
 };
 pub use name::{signal_from_name, signal_name};
 pub use queued::QueuedSignal;
-pub use send::{
-    clear_pending_signal, get_pending_signal, has_pending_signals, send_signal, send_signal_info,
-    send_signal_to_group,
-};
+pub use send::{clear_pending_signal, get_pending_signal, has_pending_signals};
 pub use set::{SignalSet, SignalSetIter};
 pub use siginfo::{KernelSigInfo, SigCode, SigInfo};
 pub use state::SignalState;

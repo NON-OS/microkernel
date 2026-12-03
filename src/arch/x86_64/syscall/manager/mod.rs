@@ -17,6 +17,5 @@
 pub mod entry;
 mod init;
 mod program;
-pub mod signal_return;
 
 pub use init::{init, init_ap};

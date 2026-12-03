@@ -31,10 +31,6 @@ pub struct SigInfo {
 }
 
 impl SigInfo {
-    pub fn new_user(signo: u8, sender_pid: u32, sender_uid: u32) -> Self {
-        Self { signo, code: SigCode::USER, pid: sender_pid, uid: sender_uid, ..Self::default() }
-    }
-
     pub fn new_fault(signo: u8, code: SigCode, addr: u64) -> Self {
         Self { signo, code, addr, ..Self::default() }
     }

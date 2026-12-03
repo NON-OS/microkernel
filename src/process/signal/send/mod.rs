@@ -14,12 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub mod group;
-pub mod info;
 pub mod pending;
-pub mod signal;
 
-pub use group::send_signal_to_group;
-pub use info::send_signal_info;
 pub use pending::{clear_pending_signal, get_pending_signal, has_pending_signals};
-pub use signal::send_signal;

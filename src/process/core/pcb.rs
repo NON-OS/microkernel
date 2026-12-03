@@ -128,7 +128,6 @@ pub struct ProcessControlBlock {
     pub cwd: Mutex<String>,
     pub clear_child_tid: AtomicU64,
     pub set_child_tid: AtomicU64,
-    pub alarm_time_ms: AtomicU64,
     pub tls_base: AtomicU64,
     pub stack_base: AtomicU64,
     pub clone_flags: AtomicU64,
