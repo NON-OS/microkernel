@@ -25,6 +25,9 @@ munlock | as mlock | its own state
 mlock2 | as mlock | its own state
 mlockall | success for any flags Linux takes | a constant
 munlockall | 0 | a constant
+get_mempolicy | the default policy, node 0, or a mask of node 0 alone | a constant: one node, the one getcpu names
+set_mempolicy | 0 | a constant; on one node every policy places a page the same way
+mbind | as set_mempolicy | a constant
 rt_sigaction | the previous handler it set | its own state
 rt_sigprocmask | the mask it set | its own state
 rt_sigreturn | nothing; the thread resumes from its own saved frame, or ends on SIGSEGV | its own state
