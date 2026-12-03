@@ -41,10 +41,13 @@ compile_error!(
      read every frame the card hears; it is for lab images and never part of a release."
 );
 
+// nonos-production is not enough to tell: every desktop profile carries it,
+// and a development twin is that profile's kernel with nonos-dev-attest
+// added. nonos-release marks the images the seal may seal for release.
 #[cfg(all(feature = "nonos-release", feature = "nonos-dev-attest"))]
 compile_error!(
     "nonos-dev-attest admits capsules on their path alone, without the STARK \
-     proof; it is for development images and never part of a production build."
+     proof; it is for development images and never part of a release build."
 );
 
 // A production kernel with nonos-dev-attest admits capsules on their path

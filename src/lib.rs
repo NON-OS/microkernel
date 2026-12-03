@@ -45,12 +45,16 @@ mod profile_guards;
 
 // The nsh/1 host ships in the server profile alone: a release or production
 // kernel carries the nsh capsules only with nonos-server, which turns on both,
-// and a development twin (nonos-dev-attest) may carry them for its tests.
+// and a development twin (nonos-dev-twin with nonos-dev-attest) may carry them
+// for its tests.
 // Every desktop profile refuses them at compile time.
 #[cfg(all(
     any(
         feature = "nonos-release",
-        all(feature = "nonos-production", not(feature = "nonos-dev-attest"))
+        all(
+            feature = "nonos-production",
+            not(all(feature = "nonos-dev-twin", feature = "nonos-dev-attest"))
+        )
     ),
     not(feature = "nonos-server"),
     any(feature = "nonos-capsule-nsh-front", feature = "nonos-capsule-nsh-attest")
@@ -80,7 +84,6 @@ pub mod arch;
 pub mod boot;
 pub mod bus;
 pub mod capabilities;
-pub mod context;
 pub mod crypto;
 pub mod drivers;
 pub mod elf;
@@ -102,5 +105,3 @@ pub mod syscall;
 pub mod time;
 pub mod usercopy;
 pub mod userspace;
-
-pub use fs as filesystem;
