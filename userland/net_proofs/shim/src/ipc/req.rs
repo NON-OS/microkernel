@@ -68,6 +68,33 @@ pub fn mk_ipc_reply_to(request: u64, buf: *const u8, len: usize) -> i64 {
     len as i64
 }
 
-pub fn mk_service_lookup(_name: *const u8, _len: usize, _port: *mut u32, _pid: *mut u32) -> i64 {
-    ENOENT
+static SERVICES: Mutex<Vec<(Vec<u8>, u32)>> = Mutex::new(Vec::new());
+
+/// Bind `name` to `pid` in the registry `mk_service_lookup` reads, or with
+/// pid 0 unbind it. Nothing is bound until a proof asks.
+pub fn set_service(name: &[u8], pid: u32) {
+    let mut s = SERVICES.lock().unwrap_or_else(|e| e.into_inner());
+    s.retain(|(n, _)| n != name);
+    if pid != 0 {
+        s.push((name.to_vec(), pid));
+    }
+}
+
+/// The pid bound to the name, port 0; ENOENT for a name nothing bound.
+pub fn mk_service_lookup(name: *const u8, len: usize, port: *mut u32, pid: *mut u32) -> i64 {
+    let name = input(name, len);
+    let found = SERVICES.lock().unwrap_or_else(|e| e.into_inner()).iter().find(|(n, _)| n == name).map(|e| e.1);
+    let Some(p) = found else {
+        return ENOENT;
+    };
+    // SAFETY: each pointer is null or the caller's own u32.
+    unsafe {
+        if !port.is_null() {
+            *port = 0;
+        }
+        if !pid.is_null() {
+            *pid = p;
+        }
+    }
+    0
 }
