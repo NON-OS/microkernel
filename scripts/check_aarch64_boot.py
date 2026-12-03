@@ -578,7 +578,7 @@ def aic_args(qemu, elf):
         raise ValueError("virt's tree does not have exactly one generic ECAM host at its root")
     root.children.remove(pcie[0])
     (tmp / "aic.dtb").write_bytes(fdt_tree.build(root, rsv))
-    return kernel_args(elf) + ["-dtb", str(tmp / "aic.dtb")]
+    return kernel_args(elf, "apple-aic") + ["-dtb", str(tmp / "aic.dtb")]
 
 
 def esp_args(esp, firmware, varstore):
