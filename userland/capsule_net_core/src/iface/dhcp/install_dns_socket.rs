@@ -25,7 +25,7 @@ pub fn install_dns_socket(
     if dns_ip == [0, 0, 0, 0] {
         return None;
     }
-    let server = IpAddress::Ipv4(Ipv4Address(dns_ip));
+    let server = IpAddress::Ipv4(Ipv4Address::from(dns_ip));
     let socket = dns::Socket::new(&[server], alloc::vec![]);
     Some(sockets.add(socket))
 }

@@ -39,10 +39,10 @@ pub fn handle_configured(
     for old in dns_slot.iter_mut().filter_map(Option::take) {
         sockets.remove(old);
     }
-    let ip = cfg.address.address().0;
+    let ip = cfg.address.address().octets();
     let prefix = cfg.address.prefix_len();
     let gw = match cfg.router {
-        Some(r) => r.0,
+        Some(r) => r.octets(),
         None => [0u8; 4],
     };
     let dns = cfg.dns[0];

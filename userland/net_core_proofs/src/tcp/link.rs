@@ -64,8 +64,8 @@ impl Device for Link {
 pub struct Rx(Vec<u8>);
 
 impl RxToken for Rx {
-    fn consume<R, F: FnOnce(&mut [u8]) -> R>(mut self, f: F) -> R {
-        f(&mut self.0)
+    fn consume<R, F: FnOnce(&[u8]) -> R>(self, f: F) -> R {
+        f(&self.0)
     }
 }
 

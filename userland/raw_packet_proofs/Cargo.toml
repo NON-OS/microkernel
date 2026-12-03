@@ -17,6 +17,6 @@ path = "src/lib.rs"
 
 [dependencies]
 nonos_raw_packet = { path = "../nonos_raw_packet" }
-smoltcp = { version = "0.11", default-features = false, features = [
+smoltcp = { version = "0.13", default-features = false, features = [
   "std", "medium-ethernet", "proto-ipv4", "socket-raw",
 ] }

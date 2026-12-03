@@ -38,10 +38,10 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         return;
     }
     let local_port = u16::from_le_bytes([body[0], body[1]]);
-    let dst_ip = Ipv4Address([body[2], body[3], body[4], body[5]]);
+    let dst_ip = Ipv4Address::from([body[2], body[3], body[4], body[5]]);
     let dst_port = u16::from_le_bytes([body[6], body[7]]);
     let payload = &body[8..];
-    if dst_ip.0 == [0, 0, 0, 0] || dst_port == 0 || local_port == 0 {
+    if dst_ip.octets() == [0, 0, 0, 0] || dst_port == 0 || local_port == 0 {
         let _ = reply(sender_pid, MAGIC_NUDP, OP_SEND, E_BAD_ADDR, req.request_id, &[], tx);
         return;
     }

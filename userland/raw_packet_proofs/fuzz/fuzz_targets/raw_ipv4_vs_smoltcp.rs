@@ -34,8 +34,8 @@ fuzz_target!(|data: &[u8]| {
     assert!(s.verify_checksum());
     assert_eq!(s.header_len() as usize, h.header_len);
     assert_eq!(s.total_len() as usize, h.total_len);
-    assert_eq!(s.src_addr().0, h.src);
-    assert_eq!(s.dst_addr().0, h.dst);
+    assert_eq!(s.src_addr().octets(), h.src);
+    assert_eq!(s.dst_addr().octets(), h.dst);
     assert_eq!(u8::from(s.next_header()), h.proto);
     let body = h.payload(data);
     match h.proto {

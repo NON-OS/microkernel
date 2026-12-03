@@ -35,7 +35,7 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         Ok(send) => send,
         Err(code) => return fail(sender_pid, req, code, tx),
     };
-    let (dst, ident, payload) = (Ipv4Address(send.dst), send.ident, send.message);
+    let (dst, ident, payload) = (Ipv4Address::from(send.dst), send.ident, send.message);
 
     if !super::route_gate::clear_send_allowed(route()) {
         return fail(sender_pid, req, E_NOT_DIRECT, tx);

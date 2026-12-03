@@ -45,7 +45,7 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         match sock.recv() {
             Ok((payload, IpAddress::Ipv4(src))) => {
                 let n = payload.len().min(MAX_PAYLOAD);
-                out[0..4].copy_from_slice(src.as_bytes());
+                out[0..4].copy_from_slice(&src.octets());
                 out[8] = PROTO_ICMP;
                 out[9..9 + n].copy_from_slice(&payload[..n]);
                 9 + n

@@ -27,8 +27,8 @@ pub(super) struct Rx;
 pub(super) struct Tx<'a>(&'a mut Wire);
 
 impl RxToken for Rx {
-    fn consume<R, F: FnOnce(&mut [u8]) -> R>(self, f: F) -> R {
-        f(&mut [])
+    fn consume<R, F: FnOnce(&[u8]) -> R>(self, f: F) -> R {
+        f(&[])
     }
 }
 

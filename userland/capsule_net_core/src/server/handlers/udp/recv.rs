@@ -47,7 +47,7 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         let sock = sockets.get_mut::<udp::Socket>(sock_handle);
         sock.recv().ok().map(|(payload, meta)| {
             let IpAddress::Ipv4(v4) = meta.endpoint.addr;
-            let src_ip = v4.0;
+            let src_ip = v4.octets();
             let src_port = meta.endpoint.port;
             let len = payload.len().min(DATAGRAM_MAX);
             let mut out = alloc::vec![0u8; 6 + len];

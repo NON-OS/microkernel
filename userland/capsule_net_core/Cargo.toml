@@ -22,7 +22,7 @@ nonos_policy_client = { path = "../policy_client" }
 nonos_policy_proto = { path = "../policy_proto" }
 nonos_wifi_client = { path = "../nonos_wifi_client" }
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }
-smoltcp = { version = "0.11", default-features = false, features = [
+smoltcp = { version = "0.13", default-features = false, features = [
   "alloc", "medium-ethernet", "proto-ipv4", "proto-dhcpv4", "proto-dns",
   "socket-tcp", "socket-udp", "socket-dhcpv4", "socket-dns", "socket-icmp",
 ] }

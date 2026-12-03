@@ -61,7 +61,7 @@ pub(super) fn cancel(l: &mut Lookup) {
 
 pub(super) fn first_v4(addrs: &[IpAddress]) -> Option<[u8; 4]> {
     addrs.iter().find_map(|a| match a {
-        IpAddress::Ipv4(v4) if v4.0 != [0, 0, 0, 0] => Some(v4.0),
+        IpAddress::Ipv4(v4) if v4.octets() != [0, 0, 0, 0] => Some(v4.octets()),
         _ => None,
     })
 }
