@@ -28,7 +28,7 @@ reported. The runner keeps its place in the store, so a boot lane resumes it rou
 - `0x100` Debug, optional: lets the result lines reach the serial console, where a boot lane
   reads them. Nothing fails without it.
 
-Endpoints: service `service:4992:tool.libc-test`, reply `reply:4993:endpoint.tool.libc-test.reply`.
+Endpoints: service `service:5214:tool.libc-test`, reply `reply:5215:endpoint.tool.libc-test.reply`.
 
 ## Interface
 

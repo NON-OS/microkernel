@@ -93,9 +93,9 @@ pub(super) fn embedded_tools() -> Vec<ToolCapsule> {
         ),
         tool_capsule!(
             "tool.libc-test",
-            4992,
+            5214,
             "endpoint.tool.libc-test.reply",
-            4993,
+            5215,
             "../../../target/upstream-libc-test/bin/libc-test",
             "libc-test",
             0x15D

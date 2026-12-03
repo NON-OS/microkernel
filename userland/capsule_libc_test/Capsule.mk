@@ -16,8 +16,8 @@ CAPSULE_DIR                := userland/capsule_libc_test
 CAPSULE_BIN_NAME           := libc-test
 CAPSULE_DOMAIN             := systems.nonos
 CAPSULE_NAMESPACE          := systems.nonos.tool.libc-test
-CAPSULE_SERVICE_ENDPOINT   := service:4992:tool.libc-test
-CAPSULE_REPLY_ENDPOINT     := reply:4993:endpoint.tool.libc-test.reply
+CAPSULE_SERVICE_ENDPOINT   := service:5214:tool.libc-test
+CAPSULE_REPLY_ENDPOINT     := reply:5215:endpoint.tool.libc-test.reply
 # CoreExec | Network | IPC | Memory | FileSystem: the sandbox set, with
 # Network for the socket tests.
 CAPSULE_REQUIRED_CAPS      := 0x5D
