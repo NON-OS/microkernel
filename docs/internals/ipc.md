@@ -1,6 +1,6 @@
 # ipc
 
-`src/ipc/` is the kernel's message passing: byte-budgeted per-name inbox queues, a MAC-authenticated channel bus, the router helpers the IPC syscalls call, and FIFO pipes for fd tables. Capsules never share memory to talk; they send messages that wait in kernel inboxes, under a fixed byte budget that bounds how much memory all the waiting messages can hold.
+`src/ipc/` is the kernel's message passing: byte-budgeted per-name inbox queues, MAC-authenticated messages, the router helpers the IPC syscalls call, and FIFO pipes for fd tables. Capsules never share memory to talk; they send messages that wait in kernel inboxes, under a fixed byte budget that bounds how much memory all the waiting messages can hold.
 
 The budget is the load-bearing invariant: all inboxes together hold at most 96 MiB and never more than half the kernel heap, a thread group at most 8 MiB across the inboxes its own threads own, one inbox at most 16 MiB, and one sender, a whole thread group, at most half of any one inbox's bytes and half of its messages.
 
@@ -16,10 +16,10 @@ flowchart TB
     budget -->|ok| inbox[("named inbox")]
     recv["syscall ipc recv"] --> deq["try_dequeue_existing<br/>nonos_inbox/registry.rs:178"]
     inbox --> deq
-    channel["IpcBus / IpcChannel"] -.MAC.- hash["channel MAC (crypto)"]
+    channel["IpcMessage"] -.MAC.- hash["channel MAC (crypto)"]
 ```
 
-A send resolves a permission (the caller must be on the target's peer list), then enqueues into the named inbox, where the byte budget decides whether the message is admitted or rejected. A receive dequeues from the inbox. The channel bus is the authenticated variant, where each message carries a MAC.
+A send resolves a permission (the caller must be on the target's peer list), then enqueues into the named inbox, where the byte budget decides whether the message is admitted or rejected. A receive dequeues from the inbox. An `IpcMessage` carries a MAC computed with the per-boot IPC secret.
 
 ## The subtree
 
@@ -31,8 +31,8 @@ src/ipc/
     budget.rs        TOTAL_BYTES_MAX / INBOX_BYTES_MAX / SHARE_BYTES_MAX / OWN_BYTES_MAX and admission
     registry.rs      register_inbox, try_enqueue_strict, try_dequeue_existing
     take.rs, waiter.rs, drop_pid.rs, stats.rs
-  nonos_channel/     the MAC-authenticated channel bus
-    bus.rs, channel.rs, message.rs (IpcMessage), hash.rs
+  nonos_channel/     MAC-authenticated messages
+    message.rs (IpcMessage), hash.rs
   pipe/              FIFO pipes for fd tables
 ```
 
@@ -49,7 +49,6 @@ src/ipc/
 | `try_dequeue_existing` | `src/ipc/nonos_inbox/registry.rs:178` | Pop one message from an inbox. |
 | `register_inbox` | `src/ipc/nonos_inbox/registry.rs:86` | Create a named inbox for an owner pid. |
 | `struct IpcMessage` | `src/ipc/nonos_channel/message.rs:25` | The wire envelope (`validate_integrity` at `:71`). |
-| `struct IpcBus` | `src/ipc/nonos_channel/bus.rs:32` | The channel bus (`open_channel` at `:51`). |
 | `kernel_check_ipc_permission` | `src/ipc/kernel_ipc.rs:45` | Peer-list permission check before a send. |
 | `kernel_route_ipc` | `src/ipc/kernel_ipc.rs:53` | Route a message to an inbox. |
 | `create_pipe` | `src/ipc/pipe/api.rs:21` | Create a `(read_fd, write_fd)` FIFO pipe. |

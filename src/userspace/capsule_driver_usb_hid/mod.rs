@@ -14,15 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub mod client;
 mod embed;
 mod error;
-mod protocol;
 mod spawn;
 mod state;
 
 pub use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
-pub use client::{get_state, healthcheck, UsbHidState};
 pub use error::UsbHidError;
 pub use spawn::spawn_driver_usb_hid_capsule;
 pub use state::shared_state;

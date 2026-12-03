@@ -1017,18 +1017,6 @@
       ]
     },
     {
-      "name": "vga_colors",
-      "crate": "nonos_x_vga_colors",
-      "dir": "verification/extraction/sweep/vga_colors",
-      "lean": "VgaColors",
-      "generated": "VgaColors.lean",
-      "starts": [
-        "nonos_x_vga_colors::make_attr",
-        "nonos_x_vga_colors::fg_color",
-        "nonos_x_vga_colors::bg_color"
-      ]
-    },
-    {
       "name": "variable_firmware",
       "crate": "nonos_x_variable_firmware",
       "dir": "verification/extraction/sweep/variable_firmware",
@@ -4232,16 +4220,6 @@
         "nonos_x_client_lba_map::addressable",
         "nonos_x_client_lba_map::max_transfer_bytes",
         "nonos_x_client_lba_map::lbas_per_request"
-      ]
-    },
-    {
-      "name": "nonos_channel_stats",
-      "crate": "nonos_x_nonos_channel_stats",
-      "dir": "verification/extraction/sweep/nonos_channel_stats",
-      "lean": "NonosChannelStats",
-      "generated": "NonosChannelStats.lean",
-      "starts": [
-        "nonos_x_nonos_channel_stats::busstats_new"
       ]
     },
     {

@@ -1,6 +1,6 @@
 # kernel_core
 
-`src/kernel_core/` is the microkernel's core: it owns the ordered bring-up that runs after the handoff is accepted, the transition into userspace, the spawn path that turns a verified capsule image into a process, the kernel/user boundary, and the shared-surface registry through which the framebuffer and input are handed to capsules. It is where "the kernel starts running the system" lives.
+`src/kernel_core/` is the microkernel's core: it owns the ordered bring-up that runs after the handoff is accepted, the transition into userspace, the spawn path that turns a verified capsule image into a process, and the shared-surface registry through which the framebuffer and input are handed to capsules. It is where "the kernel starts running the system" lives.
 
 Two functions are the spine. `microkernel_init` runs the staged init pipeline once; `microkernel_main` never returns: it creates the init process and enters userspace. Both are called from `kernel_entry` in `src/nonos_main.rs` after [boot](boot.md) produces the `KernelHandoff`.
 
@@ -30,10 +30,7 @@ flowchart TB
 
 ```
 src/kernel_core/
-  mod.rs               re-exports microkernel_init/main, the boundary, spawn, the service registry
-  boundary.rs          KernelComponent and is_kernel_component: what is in-kernel vs a capsule
-  service.rs           ServiceDescriptor / SERVICE_REGISTRY: the kernel-side service record
-  spawn.rs             spawn_init / spawn_service: the entry points init uses
+  mod.rs               re-exports microkernel_init/main
   init/                the boot sequence
     entry/             microkernel_init, microkernel_main, the staged init_* steps, refusals
     framebuffer/       the console framebuffer: init, hidpi, report, state
@@ -53,12 +50,6 @@ src/kernel_core/
 | `microkernel_init` | `src/kernel_core/init/entry/microkernel_init.rs:33` | Runs the ordered post-handoff bring-up once. |
 | `microkernel_main` | `src/kernel_core/init/entry/microkernel_main.rs:22` | Creates the init process and enters userspace; never returns. |
 | `init_platform_baseline` | `src/kernel_core/init/platform/baseline.rs:35` | Brings up the platform baseline (broker, signing key, boot nonce). |
-| `enum KernelComponent` | `src/kernel_core/boundary.rs:19` | The set of things that run in the kernel. |
-| `is_kernel_component` | `src/kernel_core/boundary.rs:70` | Answers whether a name is in-kernel or a capsule. |
-| `struct ServiceDescriptor` | `src/kernel_core/service.rs:36` | The kernel-side record of a service. |
-| `SERVICE_REGISTRY` | `src/kernel_core/service.rs:58` | The static table of those records. |
-| `spawn_init` | `src/kernel_core/spawn.rs:20` | Spawns the init process. |
-| `spawn_service` | `src/kernel_core/spawn.rs:24` | Spawns one service by id. |
 | `spawn_verified` | `src/kernel_core/process_spawn/capsule_spawn/` (`mod.rs`) | Spawns a capsule only after its manifest verifies. |
 | `dump_surface_accounting` | `src/kernel_core/surface_registry/dump.rs` | Dumps the shared-surface accounting; also used by the OOM handler. |
 
