@@ -16,7 +16,6 @@
 
 use super::super::types::{Pid, ProcessState};
 use super::types::ProcessTable;
-use core::sync::atomic::Ordering;
 
 impl ProcessTable {
     pub fn terminate_process(&self, pid: Pid) -> Result<(), &'static str> {
@@ -45,20 +44,5 @@ impl ProcessTable {
          */
         crate::security::attest_registry::forget_attested(pid);
         Ok(())
-    }
-
-    pub fn set_process_group(&self, pid: Pid, pgid: Pid) -> Result<(), &'static str> {
-        self.find_by_pid(pid)
-            .map(|pcb| pcb.pgid.store(pgid, Ordering::Release))
-            .ok_or("Process not found")
-    }
-
-    pub fn set_session_leader(&self, pid: Pid) -> Result<(), &'static str> {
-        self.find_by_pid(pid)
-            .map(|pcb| {
-                pcb.sid.store(pid, Ordering::Release);
-                pcb.pgid.store(pid, Ordering::Release);
-            })
-            .ok_or("Process not found")
     }
 }

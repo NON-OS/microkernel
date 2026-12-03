@@ -46,6 +46,14 @@ pub const LEGACY_ROOT_LABEL: &[u8] = b"nonos.vault.root.v1";
 /// takes a new version rather than an edit.
 pub const ROOT_LABEL: &[u8] = b"\x01nonos.vault.root.v2";
 
+const _: () = assert!(ROOT_LABEL[0] == 1 && ROOT_LABEL.len() <= 64 - 32, "a bound label within the kernel's limit");
+
+/// HKDF's extract salt. It was ROOT_LABEL's bytes before the root became
+/// bound, and stays those bytes: a record's key is HKDF(salt, root, record),
+/// so a record sealed before can still be opened with the legacy root, and
+/// only the root, never the derivation, tells the two apart.
+pub(crate) const SALT: &[u8] = b"nonos.vault.root.v1";
+
 /// HKDF's info prefix, so a vault subkey can never collide with a key derived
 /// for some other purpose from the same root.
 pub(crate) const INFO_PREFIX: &[u8] = b"nonos.vault.record.v1:";

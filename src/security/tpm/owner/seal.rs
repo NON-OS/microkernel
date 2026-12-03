@@ -18,7 +18,8 @@
 //! boot; syscall/microkernel/tpm_owner.rs). In order, each refused with its
 //! own reason before anything changes:
 //!
-//! 3. ownerAuth and lockoutAuth are both clear;
+//! 3. ownerAuth and lockoutAuth are both clear, or only the lockout is,
+//!    after a seal stopped between the two (`finish_lockout`);
 //! 4. the protected floor pair exists and is the loader's, on the TPM's own
 //!    answer (state.rs);
 //! 5. the person agreed;
@@ -35,6 +36,7 @@
 use super::hierarchy::{
     build_change_auth, build_set_primary_policy, send, TPM_CC_SET_PRIMARY_POLICY, TPM_RH_LOCKOUT, TPM_RH_OWNER,
 };
+pub use super::seal_plan::{plan, Plan, PlanRefusal};
 use super::state::state;
 use super::supported::implements;
 use crate::crypto::rng::fill_random_bytes_secure;
@@ -83,14 +85,10 @@ pub(in crate::security::tpm) fn seal_with(
     probe: impl Fn(OwnerAuth) -> Result<[u8; 32], KeyError>,
 ) -> Result<(), SealError> {
     let now = state().map_err(SealError::Tpm)?;
-    if now.owner_auth_set || now.lockout_auth_set {
-        return Err(SealError::AlreadySealed);
-    }
-    if !now.pair_ours {
-        return Err(SealError::PairNotOurs);
-    }
-    if !consent {
-        return Err(SealError::NoConsent);
+    match plan(now.owner_auth_set, now.lockout_auth_set, now.pair_ours, consent) {
+        Plan::Refuse(r) => return Err(refusal(r)),
+        Plan::FinishLockout => return finish_lockout(&probe),
+        Plan::Full => {}
     }
     if !implements(TPM_CC_SET_PRIMARY_POLICY).map_err(SealError::Tpm)? {
         return Err(SealError::Unsupported);
@@ -110,6 +108,43 @@ pub(in crate::security::tpm) fn seal_with(
     seal_one(TPM_RH_OWNER).map_err(fail(done))?;
     seal_one(TPM_RH_LOCKOUT).map_err(fail(done | OWNER_SEALED))?;
     Ok(())
+}
+
+/*
+ * A seal that set the owner's authValue and stopped before the lockout's
+ * (the TPM or the RNG failing on the last step) left the lockout on the
+ * empty password: anything that can send TPM commands, another system booted
+ * from a stick among them, could then TPM2_Clear the owner hierarchy and the
+ * floor pair with it. Every later SEAL saw the owner set and stopped at
+ * condition 3, so nothing could finish the step. It is finished here, on the
+ * same conditions as a whole seal, and only where the owner was sealed by
+ * this sequence: a key derived through the owner policy this seal installs
+ * must come out, which an owner someone else set, by password alone, does
+ * not give.
+ *
+ * Residual, stated: the probe proves the owner's primary policy is this
+ * sequence's, not who set the owner's password. owner_policy() is public
+ * (PolicyCommandCode(CreatePrimary)), so whoever set ownerAuth could have
+ * installed the same policy and passes. The finish then seals only that
+ * TPM's lockout, with bytes nobody keeps, on the person's consent: it takes
+ * authority away from everyone and gives none to anyone.
+ *
+ * LOCKOUT_SEALED, which TCB's static gate lists as declared and not
+ * enforced, is a bit of the state word SEAL reports, not a check.
+ */
+fn finish_lockout(probe: &impl Fn(OwnerAuth) -> Result<[u8; 32], KeyError>) -> Result<(), SealError> {
+    let mut by_policy = probe(OwnerAuth::Policy).map_err(|_| SealError::AlreadySealed)?;
+    secure_zero_slice(&mut by_policy);
+    seal_one(TPM_RH_LOCKOUT).map_err(|error| SealError::Failed { done: POLICY_SET | PROBE_AGREED | OWNER_SEALED, error })
+}
+
+/// The error a refused plan answers with.
+fn refusal(r: PlanRefusal) -> SealError {
+    match r {
+        PlanRefusal::AlreadySealed => SealError::AlreadySealed,
+        PlanRefusal::PairNotOurs => SealError::PairNotOurs,
+        PlanRefusal::NoConsent => SealError::NoConsent,
+    }
 }
 
 /// The hierarchy's authValue set to fresh random bytes nobody keeps.

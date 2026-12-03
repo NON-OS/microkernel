@@ -40,20 +40,4 @@ impl ProofSystem {
         proof_id
     }
 
-    pub(super) fn verify_proof(&self, proof_id: u64) -> Result<bool, &'static str> {
-        let proofs = self.proofs.read();
-        match proofs.get(&proof_id) {
-            Some(proof) => {
-                let mut verify_data = Vec::new();
-                verify_data.extend_from_slice(&proof.start_addr.to_le_bytes());
-                verify_data.extend_from_slice(&proof.size.to_le_bytes());
-                verify_data.extend_from_slice(&(proof.tag as u32).to_le_bytes());
-                verify_data.extend_from_slice(&proof.timestamp.to_le_bytes());
-                verify_data.extend_from_slice(&proof.nonce.to_le_bytes());
-                let computed_hash = blake3_hash(&verify_data);
-                Ok(computed_hash == proof.hash)
-            }
-            None => Err("Proof not found"),
-        }
-    }
 }

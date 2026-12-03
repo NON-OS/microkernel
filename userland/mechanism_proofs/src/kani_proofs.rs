@@ -89,6 +89,20 @@ fn a_covered_write_is_confined() {
     }
 }
 
+// With several writable segments, a covered write sits wholly inside one of
+// them: `covers` never accepts a write that straddles two adjacent segments.
+#[kani::proof]
+fn a_covered_write_is_inside_one_segment() {
+    let (s0, l0, s1, l1): (u64, u64, u64, u64) = (kani::any(), kani::any(), kani::any(), kani::any());
+    let off: u64 = kani::any();
+    let len: u64 = kani::any();
+    let (Some(r0), Some(r1)) = (range(s0, l0), range(s1, l1)) else { return };
+    if covers(&[r0, r1], off, len) {
+        let end = off.checked_add(len).unwrap();
+        assert!((off >= s0 && end <= s0 + l0) || (off >= s1 && end <= s1 + l1));
+    }
+}
+
 // Every piece the store splits a span into stays inside its page, and an
 // aligned eight-byte word is one piece: the relocation store writes one frame.
 #[kani::proof]

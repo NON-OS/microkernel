@@ -23,7 +23,7 @@ On x86_64 the entry stub's own header gives the convention: `rax` holds the
 number and `r10` the fourth argument, because the CPU overwrites `rcx`
 (`src/arch/x86_64/asm/syscall.S:1-4`). The `syscall` instruction clobbers `rcx`
 and `r11`, and the stub restores the caller's `rdi`, `rsi` and `rdx` before it
-returns (`src/arch/x86_64/asm/syscall.S:115-123`). `setup_fmask` masks IF, TF,
+returns (`src/arch/x86_64/asm/syscall.S:109-116`). `setup_fmask` masks IF, TF,
 DF and AC on entry (`src/arch/x86_64/syscall/msr.rs:108-111`). `syscall_handler`
 sends a number it does not know to `redirect`, which hands the call of a
 [foreign process](../overview/glossary-dma-pool.md#foreign-process) to its supervisor,

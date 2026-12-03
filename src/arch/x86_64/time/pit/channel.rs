@@ -48,13 +48,4 @@ impl Channel {
             Self::Channel2 => command::READBACK_CH2,
         }
     }
-
-    pub const fn from_num(num: u8) -> Option<Self> {
-        match num {
-            0 => Some(Self::Channel0),
-            1 => Some(Self::Channel1),
-            2 => Some(Self::Channel2),
-            _ => None,
-        }
-    }
 }

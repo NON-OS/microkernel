@@ -80,20 +80,6 @@ impl PciBar {
     pub fn is_present(&self) -> bool {
         !matches!(self, PciBar::NotPresent)
     }
-
-    pub fn mmio_region(&self) -> Option<(PhysAddr, usize)> {
-        match self {
-            PciBar::Memory32 { address, size, .. } => Some((*address, *size as usize)),
-            PciBar::Memory64 { address, size, .. } => Some((*address, *size as usize)),
-            PciBar::Memory { address, size, .. } => Some((*address, *size)),
-            _ => None,
-        }
-    }
-
-    pub fn mmio_virt(&self) -> Option<(crate::memory::addr::VirtAddr, usize)> {
-        self.mmio_region()
-            .map(|(phys, size)| (crate::memory::addr::VirtAddr::new(phys.as_u64()), size))
-    }
 }
 
 impl Default for PciBar {

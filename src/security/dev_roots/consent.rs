@@ -29,6 +29,12 @@ const CHALLENGE_MODULUS: u32 = 1_000_000;
 /// the number needed to complete it, so the confirmation can only come from
 /// somebody looking at the machine.
 ///
+/// The console is not all the serial path writes to: the standard and
+/// desktop images keep every console byte in a tail that MkLogTail hands to
+/// any AttestRead holder (sys/serial/tail.rs). So the code's line goes out
+/// by `end_unkept`, which reaches the console and skips the tail; the lines
+/// around it carry nothing secret and are kept as any other.
+///
 /// Weaker designs put the decision in a window drawn by userspace. That only
 /// moves the trust into whichever process draws the window, and a compromised
 /// shell then approves silently on the user's behalf.
@@ -44,7 +50,7 @@ pub(super) fn arm_challenge(root: [u8; 32]) -> Option<u32> {
     crate::sys::serial::println(b"  Software built on this machine wants permission to run here.");
     crate::sys::serial::println(b"  Anything proved under this root will be allowed to start.");
     let mut l = crate::sys::serial::Line::new();
-    l.str(b"  Confirmation code: ").dec(challenge as u64).end();
+    l.str(b"  Confirmation code: ").dec(challenge as u64).end_unkept();
     crate::sys::serial::println(b"  Type this code to approve. Ignore it if you did not ask.");
     crate::sys::serial::println(b"");
     Some(challenge)

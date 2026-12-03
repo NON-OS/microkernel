@@ -88,7 +88,7 @@ fn terminate_user_process(ctx: &PageFaultContext) -> ! {
         "Segmentation fault: user process accessed invalid address {}",
         redact_address(ctx.accessed_address)
     );
-    crate::process::exit::exit_and_yield(-11, true)
+    crate::process::exit::end_group_on_exception(crate::process::signal::SIGSEGV, -11)
 }
 
 fn kernel_panic(ctx: &PageFaultContext) {

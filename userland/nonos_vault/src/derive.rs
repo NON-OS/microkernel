@@ -17,7 +17,7 @@
 //! HKDF-SHA256, the two steps.
 
 use crate::hmac::hmac_sha256;
-use crate::subkey::{KeyError, INFO_PREFIX, MAX_RECORD, ROOT_LABEL};
+use crate::subkey::{KeyError, INFO_PREFIX, MAX_RECORD, SALT};
 use crate::wipe::wipe;
 
 pub fn subkey(root: &[u8; 32], record: &[u8]) -> Result<[u8; 32], KeyError> {
@@ -26,11 +26,11 @@ pub fn subkey(root: &[u8; 32], record: &[u8]) -> Result<[u8; 32], KeyError> {
     }
 
     /*
-     * Extract. The salt is the label rather than zeros: two roots derived
-     * under different labels then cannot expand to the same subkey even if a
-     * future caller reuses a record name.
+     * Extract. The salt is a fixed vault string rather than zeros, so a
+     * vault subkey cannot meet a key derived from the same root for another
+     * purpose (subkey.rs SALT says why it never changes).
      */
-    let prk = hmac_sha256(ROOT_LABEL, root).ok_or(KeyError::BadRecord)?;
+    let prk = hmac_sha256(SALT, root).ok_or(KeyError::BadRecord)?;
 
     /*
      * Expand, one round. The info is the prefix, the record name, then the

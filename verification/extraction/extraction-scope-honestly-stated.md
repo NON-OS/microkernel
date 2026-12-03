@@ -17,11 +17,10 @@ hardware access.
 
 | crate | what it carries | proven in |
 | --- | --- | --- |
-| `caps/` | capability bit operations and `Capability::bit`, the resolver `select_caps`, the folder `fold_caps`, the delegation expiry meet, the quota comparison, the resource nonce composition, the chain depth bound | `Refinement`, `CapsComplete`, `CapsFoldRefinement`, `CapsCoreRefinement` |
+| `caps/` | capability bit operations and `Capability::bit`, the resolver `select_caps`, the folder `fold_caps` | `Refinement`, `CapsComplete`, `CapsFoldRefinement` |
 | `policy/` | the user-copy range policy `check_range` with the exact error variant on every rejecting path, and the page-permission encoding `to_pte_flags` and `is_wx_violation` | `PolicyRefinement` |
 | `irq/` | the MSI-X bind validator | `IrqRefinement` |
 | `vectors/` | the interrupt vector classification and the two conversions between a line and a vector | `VectorsRefinement` |
-| `signal/` | the signal delivery policy, nine predicates | `SignalRefinement` |
 | `ct/` | both constant-time comparison implementations, the selectors, the lookups and the arithmetic helpers | `CtRefinement`, `CtPrimitivesRefinement` |
 | `iommu/` | the second-level page-table and context-table encodings, the indexing, and the address width the AGAW chooses | `IommuRefinement` |
 | `paging/` | both page-descriptor backends, x86_64 and aarch64, read and write | `PagingRefinement` |

@@ -60,10 +60,6 @@ impl ParsedMultibootInfo {
         self.memory_map.iter().filter(|e| !e.is_available()).map(|e| e.length).sum()
     }
 
-    pub fn largest_available_region(&self) -> Option<&MemoryMapEntry> {
-        self.memory_map.iter().filter(|e| e.is_available()).max_by_key(|e| e.length)
-    }
-
     pub fn has_acpi(&self) -> bool {
         self.acpi_rsdp.is_some()
     }

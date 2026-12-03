@@ -41,7 +41,7 @@ fn handle_user_alignment(_ctx: &ExceptionContext) -> ! {
         "User process alignment check at {}",
         redact_address(_ctx.instruction_pointer)
     );
-    crate::process::exit::exit_and_yield(-7, true)
+    crate::process::exit::end_group_on_exception(crate::process::signal::SIGBUS, -7)
 }
 
 fn handle_kernel_alignment(_ctx: &ExceptionContext) -> ! {

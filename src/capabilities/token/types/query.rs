@@ -26,17 +26,11 @@ impl CapabilityToken {
     pub fn not_expired(&self) -> bool {
         self.expires_at_ms.map_or(true, |exp| crate::time::timestamp_millis() < exp)
     }
-    pub fn permission_count(&self) -> usize {
-        self.permissions.len()
-    }
     pub fn has_any_permission(&self) -> bool {
         !self.permissions.is_empty()
     }
     pub fn grants_all(&self, caps: &[Capability]) -> bool {
         caps.iter().all(|c| self.grants(*c))
-    }
-    pub fn grants_any(&self, caps: &[Capability]) -> bool {
-        caps.iter().any(|c| self.grants(*c))
     }
     #[inline]
     pub fn is_valid(&self) -> bool {

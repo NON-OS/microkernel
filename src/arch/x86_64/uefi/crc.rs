@@ -64,10 +64,6 @@ pub fn compute_table_crc(data: &[u8], crc_offset: usize) -> u32 {
     compute_with_zero_field(data, crc_offset, 4)
 }
 
-pub fn verify_table(data: &[u8], crc_offset: usize, expected_crc: u32) -> bool {
-    compute_table_crc(data, crc_offset) == expected_crc
-}
-
 pub struct Crc32 {
     state: u32,
 }

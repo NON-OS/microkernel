@@ -23,7 +23,8 @@
 //! - Intel HD Audio (class 04, subclass 03, or 01 for a DSP-mode part):
 //!   TCSEL at 0x44 bits 0-2, the traffic class the controller's requests
 //!   carry; CGCTL at 0x48 bit 6 (MISCBDCGE), a clock gate held off around
-//!   the controller reset on the newer PCHs; DEVC at 0x78 bit 11, no-snoop.
+//!   the controller reset on the newer PCHs; DEVC at 0x78 bit 11, no-snoop,
+//!   which may be cleared and never set (`clear_only`).
 //! - AMD/ATI HD Audio: the snoop control bits at 0x42 bits 0-2.
 //! - A network controller (class 02): PCI Express Device Control 2's
 //!   completion timeout value (bits 0-3) and disable (bit 4), at the PCIe
@@ -31,13 +32,15 @@
 //! - The Intel SMBus host (class 0C, subclass 05): HOSTC at 0x40, host
 //!   enable (bit 0) and I2C mode (bit 2).
 //! - A UHCI controller (class 0C, subclass 03, interface 00), any vendor:
-//!   LEGSUP at 0xC0, its firmware trap and SMI enables (7:0), their status
+//!   LEGSUP at 0xC0, its firmware trap and SMI enables (7:0, cleared only),
+//!   their status
 //!   (11:8, 15, each cleared by a one) and PIRQD routing (13), so a polled
 //!   driver turns firmware's legacy keyboard emulation off. Bits 12 and 14
 //!   stay as read (Intel PIIX4 and ICH datasheets, as recalled, unverified).
 //! - An EHCI controller (class 0C, subclass 03, interface 20), any vendor:
 //!   in its USB legacy support capability, wherever its id byte (01h) is,
-//!   the OS-owned semaphore set, and the SMI enables and their status, so
+//!   the OS-owned semaphore set, and the SMI enables (cleared only) and
+//!   their status, so
 //!   the driver takes the controller from firmware (EHCI 1.0 section 5.1,
 //!   as recalled, unverified). Never inside a capability on the standard
 //!   list: the Power Management capability shares the id 01h (listed.rs).
@@ -61,5 +64,8 @@ mod xhci_route;
 
 pub(crate) use ident::{Ident, Route};
 pub(crate) use legsup::legsup_before;
+pub(crate) use writable::permits;
+// The pieces `permits` is made of, for the host proofs that hold each rule.
+#[cfg(test)]
 pub(crate) use writable::{only, writable};
 pub(crate) use xhci_route::blocks;

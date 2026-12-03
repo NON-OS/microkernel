@@ -21,12 +21,6 @@ pub struct SignaturePolicy<'a> {
     pub required: &'a [AlgId],
 }
 
-impl<'a> SignaturePolicy<'a> {
-    pub fn requires(&self, alg: AlgId) -> bool {
-        self.required.iter().any(|&a| a == alg)
-    }
-}
-
 // nonos-production policy: hybrid Ed25519 + ML-DSA-65, both required.
 pub const NONOS_PRODUCTION_POLICY: SignaturePolicy<'static> =
     SignaturePolicy { required: &[AlgId::Ed25519, AlgId::MlDsa65] };

@@ -82,25 +82,4 @@ impl UserAccount {
         self.password_hash = derive_password_hash(new_password.as_bytes(), &self.password_salt);
         Ok(())
     }
-
-    pub fn has_privilege(&self, required: PrivilegeLevel) -> bool {
-        match self.privilege {
-            PrivilegeLevel::Root => true,
-            PrivilegeLevel::Admin => required != PrivilegeLevel::Root,
-            PrivilegeLevel::User => {
-                matches!(
-                    required,
-                    PrivilegeLevel::User | PrivilegeLevel::Guest | PrivilegeLevel::Anonymous
-                )
-            }
-            PrivilegeLevel::Guest => {
-                matches!(required, PrivilegeLevel::Guest | PrivilegeLevel::Anonymous)
-            }
-            PrivilegeLevel::Anonymous => required == PrivilegeLevel::Anonymous,
-        }
-    }
-
-    pub fn in_group(&self, gid: u32) -> bool {
-        self.gid == gid || self.groups.contains(&gid)
-    }
 }

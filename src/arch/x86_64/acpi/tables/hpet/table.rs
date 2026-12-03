@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::protection::PageProtection;
 use crate::arch::x86_64::acpi::tables::sdt::{GenericAddress, SdtHeader};
 
 #[repr(C, packed)]
@@ -55,10 +54,6 @@ impl Hpet {
 
     pub fn is_valid(&self) -> bool {
         self.base_address.is_valid()
-    }
-
-    pub fn page_protection_attr(&self) -> PageProtection {
-        PageProtection::from_u8(self.page_protection & 0x0F)
     }
 
     pub fn oem_attr(&self) -> u8 {

@@ -38,14 +38,4 @@ impl PhysAllocError {
     pub fn is_fatal(&self) -> bool {
         matches!(self, Self::OutOfMemory | Self::NotInitialized)
     }
-
-    pub fn indicates_corruption(&self) -> bool {
-        matches!(
-            self,
-            Self::DoubleFree
-                | Self::FrameNotAllocated
-                | Self::AddressBelowRange
-                | Self::AddressAboveRange
-        )
-    }
 }

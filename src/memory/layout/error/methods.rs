@@ -33,15 +33,4 @@ impl LayoutError {
             Self::InvalidRegionBounds => "Invalid region boundaries",
         }
     }
-
-    pub fn is_config_error(&self) -> bool {
-        matches!(
-            self,
-            Self::SlideNotAligned
-                | Self::KernelBaseTooLow
-                | Self::PercpuStrideMisaligned
-                | Self::InvalidAlignment
-                | Self::InvalidRegionBounds
-        )
-    }
 }

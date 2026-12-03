@@ -54,6 +54,6 @@ fn a_draw_counts_itself_before_it_reads_the_stop_again() {
 #[test]
 fn bootfbs_hold_is_set_under_the_lock_and_the_draws_waited_out_after() {
     let want = "{ if is_boot_framebuffer(id) { set_held(true); drop(claims); wait_quiet(); \
-        say(true); } }";
+        leave_no_code(); say(true); } }";
     assert_eq!(body(HOLD, "admitted"), want);
 }

@@ -30,26 +30,7 @@ pub struct UefiStats {
     pub runtime_services_available: bool,
 }
 
-impl UefiStats {
-    pub fn cache_hit_rate(&self) -> f64 {
-        let total = self.cache_hits + self.cache_misses;
-        if total == 0 {
-            0.0
-        } else {
-            (self.cache_hits as f64 / total as f64) * 100.0
-        }
-    }
-
-    pub fn error_rate(&self) -> f64 {
-        let total_ops = self.variable_reads + self.variable_writes;
-        let total_errors = self.variable_read_errors + self.variable_write_errors;
-        if total_ops == 0 {
-            0.0
-        } else {
-            (total_errors as f64 / total_ops as f64) * 100.0
-        }
-    }
-}
+impl UefiStats {}
 
 impl Default for UefiStats {
     fn default() -> Self {

@@ -69,20 +69,6 @@ impl BigUint {
         Self::normalize(limbs)
     }
 
-    pub fn from_bytes_le(bytes: &[u8]) -> Self {
-        if bytes.is_empty() || bytes.iter().all(|&b| b == 0) {
-            return Self::zero();
-        }
-        let num_limbs = (bytes.len() + 7) / 8;
-        let mut limbs = vec![0u64; num_limbs];
-        for (i, &byte) in bytes.iter().enumerate() {
-            let limb_idx = i / 8;
-            let byte_idx = i % 8;
-            limbs[limb_idx] |= (byte as u64) << (byte_idx * 8);
-        }
-        Self::normalize(limbs)
-    }
-
     pub(crate) fn normalize(mut limbs: Vec<u64>) -> Self {
         while limbs.len() > 1 && limbs.last() == Some(&0) {
             limbs.pop();

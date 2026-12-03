@@ -17,7 +17,10 @@
 use core::sync::atomic::{AtomicBool, Ordering};
 
 static HARDWARE_ACCEL_ENABLED: AtomicBool = AtomicBool::new(true);
+// Only x86_64 detects these; nothing reads them back yet.
+#[cfg(target_arch = "x86_64")]
 static AES_NI_AVAILABLE: AtomicBool = AtomicBool::new(false);
+#[cfg(target_arch = "x86_64")]
 static SHA_NI_AVAILABLE: AtomicBool = AtomicBool::new(false);
 
 pub fn init() {
@@ -31,16 +34,4 @@ pub fn init() {
 
 pub fn is_enabled() -> bool {
     HARDWARE_ACCEL_ENABLED.load(Ordering::SeqCst)
-}
-pub fn aes_ni_available() -> bool {
-    AES_NI_AVAILABLE.load(Ordering::SeqCst)
-}
-pub fn sha_ni_available() -> bool {
-    SHA_NI_AVAILABLE.load(Ordering::SeqCst)
-}
-pub fn use_aes_ni() -> bool {
-    is_enabled() && aes_ni_available()
-}
-pub fn use_sha_ni() -> bool {
-    is_enabled() && sha_ni_available()
 }

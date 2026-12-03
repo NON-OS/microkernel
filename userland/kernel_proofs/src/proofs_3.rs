@@ -45,8 +45,6 @@ mod refinement_tests;
 mod registry_fold_tests;
 #[path = "registry_set_tests.rs"]
 mod registry_set_tests;
-#[path = "scan_hidden/mod.rs"]
-pub mod scan_hidden;
 #[path = "service_policy_tests.rs"]
 mod service_policy_tests;
 #[path = "supervisor_tests.rs"]
@@ -64,8 +62,6 @@ pub mod uefi_revision;
 #[path = "usb_msc_report_tests.rs"]
 mod usb_msc_report_tests;
 /// The in-kernel virtio-rng's gate: never available while it cannot deliver.
-#[path = "vga_attr/mod.rs"]
-pub mod vga_attr;
 /// Which virtio devices may be confined.
 #[path = "virtio_confine/mod.rs"]
 pub mod virtio_confine;

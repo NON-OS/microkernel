@@ -35,21 +35,6 @@ impl BootStats {
             0
         }
     }
-    pub fn stage_duration(&self, stage: BootStage) -> u64 {
-        let idx = stage.as_u8() as usize;
-        if idx == 0 || idx >= BootStage::COUNT {
-            return 0;
-        }
-        let (current, prev) = (self.stage_tsc[idx], self.stage_tsc[idx - 1]);
-        if current > prev {
-            current - prev
-        } else {
-            0
-        }
-    }
-    pub fn current_stage(&self) -> BootStage {
-        BootStage::from_u8(self.stage)
-    }
     pub fn is_complete(&self) -> bool {
         self.complete
     }

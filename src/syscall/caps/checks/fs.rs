@@ -29,24 +29,4 @@ impl CapabilityToken {
     pub fn can_open_files(&self) -> bool {
         self.grants(Capability::FileSystem) && self.is_valid()
     }
-    #[inline]
-    pub fn can_close_files(&self) -> bool {
-        self.grants(Capability::FileSystem) && self.is_valid()
-    }
-    #[inline]
-    pub fn can_stat(&self) -> bool {
-        self.grants(Capability::FileSystem) && self.is_valid()
-    }
-    #[inline]
-    pub fn can_seek(&self) -> bool {
-        self.grants(Capability::FileSystem) && self.is_valid()
-    }
-    #[inline]
-    pub fn can_modify_dirs(&self) -> bool {
-        self.grants(Capability::FileSystem) && self.is_valid()
-    }
-    #[inline]
-    pub fn can_unlink(&self) -> bool {
-        self.grants(Capability::FileSystem) && self.is_valid()
-    }
 }

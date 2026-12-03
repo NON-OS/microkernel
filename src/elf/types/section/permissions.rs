@@ -15,19 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::state::SectionHeader;
-use crate::elf::types::{shdr_flags, shdr_type};
+use crate::elf::types::shdr_flags;
 
 impl SectionHeader {
-    pub fn is_alloc(&self) -> bool {
-        self.sh_flags & shdr_flags::SHF_ALLOC != 0
-    }
     pub fn is_writable(&self) -> bool {
         self.sh_flags & shdr_flags::SHF_WRITE != 0
     }
     pub fn is_executable(&self) -> bool {
         self.sh_flags & shdr_flags::SHF_EXECINSTR != 0
-    }
-    pub fn is_bss(&self) -> bool {
-        self.sh_type == shdr_type::SHT_NOBITS
     }
 }

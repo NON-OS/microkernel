@@ -23,7 +23,7 @@ pub(crate) fn handle_missing_fpu(ctx: &ExceptionContext) -> ! {
     }
     crate::log::logger::log_error!("No FPU available");
     if ctx.is_user_mode() {
-        crate::process::exit::exit_and_yield(-4, true)
+        crate::process::exit::end_group_on_exception(crate::process::signal::SIGILL, -4)
     }
     crate::boot::panic::fatal();
 }

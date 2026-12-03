@@ -30,7 +30,7 @@ pub use kat::*;
 pub use metadata::*;
 pub use selftest::run_selftest;
 
-use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use core::sync::atomic::{AtomicBool, AtomicU32};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CertificationStatus {
@@ -79,20 +79,3 @@ impl CryptoState {
 }
 
 pub static CRYPTO_STATE: CryptoState = CryptoState::new();
-
-pub fn get_certification_status() -> CertificationStatus {
-    if !CRYPTO_STATE.overall_checks_run.load(Ordering::SeqCst) {
-        return CertificationStatus::NotVerified;
-    }
-
-    let failed = CRYPTO_STATE.checks_failed.load(Ordering::SeqCst);
-    let passed = CRYPTO_STATE.checks_passed.load(Ordering::SeqCst);
-
-    if failed > 0 && passed > 0 {
-        CertificationStatus::Degraded
-    } else if failed > 0 {
-        CertificationStatus::Failed
-    } else {
-        CertificationStatus::Certified
-    }
-}

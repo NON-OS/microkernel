@@ -14,33 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Signal numbers, for exit codes only. A process the kernel ends, by a
+//! fault, by MkKill or for an undeclared system call, exits with 128 plus
+//! the number its cause maps to (arch/trap/contract/signal.rs for faults).
+//! The kernel delivers no signals: no handler, no pending set, no queue.
+//! Programs that want POSIX signals get them from their own libc, as the
+//! Linux personality gives them to its guests.
+
 pub mod constants;
-// Acting on a pending signal on the way back from a system call. The kernel
-// takes only the default action: it never builds a handler frame on a user
-// stack, since nothing installs a handler.
-#[cfg(target_arch = "x86_64")]
-pub mod delivery;
-pub mod error;
-pub mod helpers;
-pub mod name;
-pub mod queued;
-pub mod send;
-pub mod set;
-pub mod siginfo;
-pub mod state;
 
 pub use constants::*;
-pub use error::SignalError;
-pub use helpers::{
-    can_be_blocked, can_be_caught, can_be_ignored, generates_core_dump, is_fatal_by_default,
-    is_rt_signal, is_stop_signal, is_synchronous, is_valid_signal,
-};
-pub use name::{signal_from_name, signal_name};
-pub use queued::QueuedSignal;
-pub use send::{
-    clear_pending_signal, get_pending_signal, has_pending_signals, send_signal, send_signal_info,
-    send_signal_to_group,
-};
-pub use set::{SignalSet, SignalSetIter};
-pub use siginfo::{KernelSigInfo, SigCode, SigInfo};
-pub use state::SignalState;

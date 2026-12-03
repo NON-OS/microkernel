@@ -15,7 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod default_impl;
-mod names;
 mod permissions;
 mod state;
 

@@ -52,6 +52,8 @@ pub(crate) mod live;
 #[cfg(test)]
 mod nonce_refusal_tests;
 #[cfg(test)]
+mod seal_plan_tests;
+#[cfg(test)]
 mod parse_cover_tests;
 #[cfg(test)]
 mod parse_hash_tests;

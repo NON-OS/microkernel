@@ -37,7 +37,7 @@ pub fn handle(frame: InterruptStackFrame) {
 
 fn signal_user_process(_ctx: &ExceptionContext) -> ! {
     crate::log::logger::log_warning!("User process caused overflow exception");
-    crate::process::exit::exit_and_yield(-8, true)
+    crate::process::exit::end_group_on_exception(crate::process::signal::SIGFPE, -8)
 }
 
 fn kernel_overflow(_ctx: &ExceptionContext) -> ! {

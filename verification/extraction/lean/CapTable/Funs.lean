@@ -222,7 +222,7 @@ def capabilities.token.types.query.CapabilityToken.not_expired
     self.expires_at_ms true ()
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::has_any_permission]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 35:4-37:5
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 32:4-34:5
     Visibility: public -/
 def capabilities.token.types.query.CapabilityToken.has_any_permission
   (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do
@@ -230,7 +230,7 @@ def capabilities.token.types.query.CapabilityToken.has_any_permission
   ok (¬ b)
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::{impl core::ops::function::FnMut<(&'_ nonos_x_cap_table::capabilities::types::defs::Capability,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::closure<'_0>}::call_mut]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 39:24-39:43 -/
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 36:24-36:43 -/
 def
   capabilities.token.types.query.CapabilityToken.grants_all.closure.Insts.CoreOpsFunctionFnMutTupleSharedCapabilityBool.call_mut
   (c : capabilities.token.types.query.CapabilityToken.grants_all.closure)
@@ -242,7 +242,7 @@ def
   ok (b, c)
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::{impl core::ops::function::FnOnce<(&'_ nonos_x_cap_table::capabilities::types::defs::Capability,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::closure<'_0>}::call_once]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 39:24-39:43 -/
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 36:24-36:43 -/
 def
   capabilities.token.types.query.CapabilityToken.grants_all.closure.Insts.CoreOpsFunctionFnOnceTupleSharedCapabilityBool.call_once
   (c : capabilities.token.types.query.CapabilityToken.grants_all.closure)
@@ -255,7 +255,7 @@ def
   ok b
 
 /-- Trait implementation: [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::{impl core::ops::function::FnOnce<(&'_ nonos_x_cap_table::capabilities::types::defs::Capability,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::closure<'_0>}]
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 39:24-39:43 -/
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 36:24-36:43 -/
 @[reducible]
 def
   capabilities.token.types.query.CapabilityToken.grants_all.closure.Insts.CoreOpsFunctionFnOnceTupleSharedCapabilityBool
@@ -267,7 +267,7 @@ def
 }
 
 /-- Trait implementation: [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::{impl core::ops::function::FnMut<(&'_ nonos_x_cap_table::capabilities::types::defs::Capability,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all::closure<'_0>}]
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 39:24-39:43 -/
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 36:24-36:43 -/
 @[reducible]
 def
   capabilities.token.types.query.CapabilityToken.grants_all.closure.Insts.CoreOpsFunctionFnMutTupleSharedCapabilityBool
@@ -281,7 +281,7 @@ def
 }
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants_all]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 38:4-40:5
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 35:4-37:5
     Visibility: public -/
 def capabilities.token.types.query.CapabilityToken.grants_all
   (self : capabilities.token.types.defs.CapabilityToken)
@@ -296,7 +296,7 @@ def capabilities.token.types.query.CapabilityToken.grants_all
   ok b
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::is_valid]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 45:4-47:5
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 42:4-44:5
     Visibility: public -/
 def capabilities.token.types.query.CapabilityToken.is_valid
   (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do

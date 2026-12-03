@@ -40,7 +40,6 @@ import Nonos.CryptoKeccakPad
 import Nonos.CryptoLowS
 import Nonos.CryptoRfc6979
 import Nonos.CryptoSecretValid
-import Nonos.Delegation
 import Nonos.DemandPaging
 import Nonos.Dhcp
 import Nonos.Dispatch
@@ -52,7 +51,6 @@ import Nonos.Endpoint
 import Nonos.Epoch
 import Nonos.Fairness
 import Nonos.Fd
-import Nonos.FdAlloc
 import Nonos.ForeignBoundary
 import Nonos.FpuState
 import Nonos.FrameNoAlias
@@ -105,11 +103,9 @@ import Nonos.ReplyCorrelation
 import Nonos.Rflags
 import Nonos.Ring
 import Nonos.Rng
-import Nonos.Rwlock
 import Nonos.Scheduler
 import Nonos.Secure
 import Nonos.SeedCustody
-import Nonos.Semaphore
 import Nonos.Seqlock
 import Nonos.ServiceRegisterAuth
 import Nonos.ServiceRegistry

@@ -25,9 +25,4 @@ impl PagingManager {
         let page_addr = page_align_down(virtual_addr.as_u64());
         self.mappings.get(&page_addr)
     }
-
-    pub fn get_mapping_info_mut(&mut self, virtual_addr: VirtAddr) -> Option<&mut PageMapping> {
-        let page_addr = page_align_down(virtual_addr.as_u64());
-        self.mappings.get_mut(&page_addr)
-    }
 }

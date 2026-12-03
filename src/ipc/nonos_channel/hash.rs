@@ -17,7 +17,6 @@
 use spin::Once;
 
 const DS_IPC_SECRET: &str = "NONOS:IPC:SECRET:v1";
-const DS_CHANNEL_KEY: &str = "NONOS:IPC:CHANNEL:v1";
 const DS_MSG_MAC: &str = "NONOS:IPC:MAC:v1";
 
 static IPC_SECRET: Once<[u8; 32]> = Once::new();
@@ -36,27 +35,6 @@ pub fn init_ipc_secret() -> Result<(), &'static str> {
 #[inline]
 fn get_ipc_secret() -> Result<&'static [u8; 32], &'static str> {
     IPC_SECRET.get().ok_or("IPC MAC key is not initialized")
-}
-
-#[inline]
-pub fn compute_channel_key(from: &str, to: &str) -> Result<u64, &'static str> {
-    let secret = get_ipc_secret()?;
-    let h = blake3::Hasher::new_derive_key(DS_CHANNEL_KEY)
-        .update(secret)
-        .update(from.as_bytes())
-        .update(&[0x00])
-        .update(to.as_bytes())
-        .finalize();
-    Ok(u64::from_le_bytes([
-        h.as_bytes()[0],
-        h.as_bytes()[1],
-        h.as_bytes()[2],
-        h.as_bytes()[3],
-        h.as_bytes()[4],
-        h.as_bytes()[5],
-        h.as_bytes()[6],
-        h.as_bytes()[7],
-    ]))
 }
 
 #[inline]

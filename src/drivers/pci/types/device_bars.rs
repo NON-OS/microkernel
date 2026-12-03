@@ -14,24 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::bar::PciBar;
 use super::capability::PciCapability;
 use super::device::PciDevice;
-use crate::memory::addr::PhysAddr;
 
 impl PciDevice {
-    pub fn get_bar(&self, index: usize) -> Option<&PciBar> {
-        self.bars.get(index).filter(|b| b.is_present())
-    }
-
-    pub fn get_memory_bar(&self, index: usize) -> Option<PhysAddr> {
-        self.bars.get(index).and_then(|b| b.address())
-    }
-
-    pub fn get_io_bar(&self, index: usize) -> Option<u16> {
-        self.bars.get(index).and_then(|b| b.port())
-    }
-
     pub fn find_capability(&self, id: u8) -> Option<&PciCapability> {
         self.capabilities.iter().find(|c| c.id == id)
     }

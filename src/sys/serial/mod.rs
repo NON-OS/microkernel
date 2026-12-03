@@ -26,4 +26,4 @@ mod who;
 
 pub use core::init;
 pub use line::Line;
-pub use print::{line, passthrough, print, println};
+pub use print::{line, line_unkept, passthrough, print, println};

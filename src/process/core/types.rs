@@ -15,7 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::memory::addr::VirtAddr;
-use crate::sched::Context;
 use alloc::vec::Vec;
 use core::sync::atomic::AtomicU64;
 
@@ -55,17 +54,6 @@ pub struct MemoryState {
     pub code_end: VirtAddr,
     pub vmas: Vec<Vma>,
     pub resident_pages: AtomicU64,
-}
-
-/// A suspended thread: the kernel execution point it stopped at, plus when and
-/// what it was doing. The registers live in `Context` rather than being copied
-/// out field by field, so there is one definition of a saved thread per arch and
-/// this struct does not have to know which arch it is on.
-#[derive(Debug, Clone)]
-pub struct SuspendedContext {
-    pub context: Context,
-    pub suspended_at: u64,
-    pub previous_state: ProcessState,
 }
 
 #[derive(Debug, Clone, Copy, Default)]

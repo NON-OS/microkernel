@@ -41,7 +41,6 @@ pub(super) fn build_pcb(
 ) -> Result<Arc<ProcessControlBlock>, &'static str> {
     let Standing { caps, workbench } = standing;
     use super::super::types::{ProcessCredentials, ProcessMemoryInfo, ProcessTimeInfo};
-    use crate::process::signal::SignalState;
     use core::sync::atomic::{AtomicI32, AtomicU32 as AU32};
     let token = crate::process::caps::new_token(pid, caps).ok_or("boot session nonce missing")?;
     /*
@@ -99,12 +98,10 @@ pub(super) fn build_pcb(
         cwd: spin::Mutex::new(String::from("/")),
         clear_child_tid: AtomicU64::new(0),
         set_child_tid: AtomicU64::new(0),
-        alarm_time_ms: AtomicU64::new(0),
         tls_base: AtomicU64::new(0),
         stack_base: AtomicU64::new(0),
         clone_flags: AtomicU64::new(0),
         start_time_ms: AtomicU64::new(crate::time::timestamp_millis()),
-        signals: spin::Mutex::new(SignalState::default()),
         time_info: spin::Mutex::new(ProcessTimeInfo::default()),
         memory_info: spin::Mutex::new(ProcessMemoryInfo::default()),
         creds: spin::Mutex::new(ProcessCredentials::default()),

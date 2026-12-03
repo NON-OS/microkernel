@@ -55,7 +55,15 @@ pub fn recall_words(port: u32, owner_pid: u32, wallet_id: u32) -> Words {
     };
     let now = mk_time_millis().max(0) as u64;
     match open_words(port, owner_pid, wallet_id, now, now.saturating_add(LIFETIME_MS), &blob) {
-        Ok(()) => Words::Opened,
+        Ok(resealed) => {
+            // Sealed again under the keyring's own root (ledger H-21): the
+            // old blob is written over; a failed write leaves it for the
+            // next boot.
+            if let Some(new) = resealed {
+                let _ = save_file(WORDS_PATH, &new);
+            }
+            Words::Opened
+        }
         Err(_) => Words::Unread,
     }
 }

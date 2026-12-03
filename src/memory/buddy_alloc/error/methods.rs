@@ -39,8 +39,4 @@ impl BuddyAllocError {
     pub fn is_fatal(&self) -> bool {
         matches!(self, Self::OutOfVirtualMemory | Self::FrameAllocationFailed)
     }
-
-    pub fn indicates_corruption(&self) -> bool {
-        matches!(self, Self::InvalidAddress | Self::DoubleFree | Self::BlockOutOfRange)
-    }
 }

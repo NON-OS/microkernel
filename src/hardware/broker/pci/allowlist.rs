@@ -30,7 +30,7 @@ use crate::drivers::pci::types::MsixInfo;
 
 use super::change::{merge, split};
 use super::command::validate_command;
-use super::quirk_bits::{only, writable, Ident};
+use super::quirk_bits::{permits, Ident};
 use super::types::{PciWriteError, PciWriteRequest, WriteAction};
 
 const MSIX_CONTROL_WRITABLE: u16 = MSIX_CTRL_ENABLE | MSIX_CTRL_FUNCTION_MASK;
@@ -54,11 +54,10 @@ pub fn validate(
         return validate_msix_control(value, current_register, m.offset as u16 + 2);
     }
     /* The vendor bits of `quirk_bits`, and nothing beside them. */
-    if let Some(mask) = writable(ident, register as u32) {
-        if !only(mask, value, current_register) {
-            return Err(PciWriteError::BitsNotAllowed);
-        }
-        return Ok(WriteAction::Bits { offset: register, value });
+    match permits(ident, register as u32, value, current_register) {
+        Some(true) => return Ok(WriteAction::Bits { offset: register, value }),
+        Some(false) => return Err(PciWriteError::BitsNotAllowed),
+        None => {}
     }
     Err(PciWriteError::OffsetNotAllowed)
 }

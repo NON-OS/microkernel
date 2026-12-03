@@ -381,6 +381,13 @@ nonos-dma-unconfined-posture = []
 # group_share.rs). It rides microkernel-desktop-gui, as the posture above
 # does, so the hardened and airgapped profiles drop it and refuse.
 nonos-shared-group-posture = []
+# Narrows the no-IOMMU posture above to one mass-storage controller a boot
+# (src/hardware/broker/confine/unconfined_rule.rs): the disk the machine boots
+# and installs from may go unconfined, no other bus master may. The standard
+# and server profiles build it (tools/nix/config.nix); the hardened and
+# airgapped profiles drop the posture itself, and the qemu and development
+# images, whose host sees everything anyway, keep the posture whole.
+nonos-unconfined-storage-only = []
 # The kernel keeps the last of its own console lines in memory
 # (src/sys/serial/tail.rs) for the Terminal's `log`, on a laptop with no
 # serial port: the lines a serial cable would show, which name no app and
@@ -1440,9 +1447,8 @@ nonos-arch-iommu     = []   # src/arch/x86_64/iommu/*
 # flag only decides whether the code compiles; this one decides whether the
 # hardware is put in charge. Part of `microkernel-core`: a build that omits it
 # says so on the console at boot, and IommuDomain refuses to allocate, map or
-# attach while no unit translates. MkDmaMap and the direct memory::dma
-# allocators do not ask: they hand out host-physical device addresses with or
-# without a translation.
+# attach while no unit translates. MkDmaMap does not ask: it hands out
+# host-physical device addresses with or without a translation.
 nonos-iommu-enforce  = ["nonos-arch-iommu"]
 
 # Interrupt remapping on every VT-d unit (VT-d chapter 5) with CFI clear, so

@@ -30,9 +30,20 @@ pub(super) fn table_in_directmap(phys: u64) -> Result<u64, UsercopyError> {
     Ok(DIRECTMAP_BASE + phys)
 }
 
-/// A leaf frame, whose size the walk has already decided.
+/// A leaf frame, whose size the walk has already decided, if it is memory.
+///
+/// The kernel copies through the directmap, with the directmap's caching.
+/// A user page can map a device window (an MMIO grant) or firmware memory
+/// (an ACPI SystemMemory grant over NVS), and a driver could pass such a
+/// page as a syscall buffer: the copy would then read or write device
+/// registers, or firmware's own memory, through a cached alias the device
+/// grant never allowed. Only a leaf wholly inside the boot map's RAM is
+/// copied through; any other is refused as a bad address.
 pub(super) fn leaf_in_directmap(leaf: UserLeaf) -> Result<UserLeaf, UsercopyError> {
     fits(leaf.phys_base, leaf.size)?;
+    if !crate::memory::phys::covers_ram(leaf.phys_base, leaf.phys_base + leaf.size) {
+        return Err(UsercopyError::NotMemory);
+    }
     Ok(leaf)
 }
 

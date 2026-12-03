@@ -20,16 +20,16 @@
 use alloc::vec::Vec;
 
 /// At most this many spans an address space; past it a span is backed at once.
-pub const MOST: usize = 8192;
+pub(super) const MOST: usize = 8192;
 
 #[derive(Default, Debug, Clone, PartialEq, Eq)]
-pub struct Spans {
+pub(super) struct Spans {
     v: Vec<(u64, u64, u64)>,
 }
 
 impl Spans {
     /// `[at, end)` with `prot`, over whatever was there; false when full.
-    pub fn add(&mut self, at: u64, end: u64, prot: u64) -> bool {
+    pub(super) fn add(&mut self, at: u64, end: u64, prot: u64) -> bool {
         self.cut(at, end, None);
         if at >= end || self.v.len() >= MOST {
             return false;
@@ -47,7 +47,7 @@ impl Spans {
     }
 
     /// `[at, end)` dropped, or given `prot` where a span covers it.
-    pub fn cut(&mut self, at: u64, end: u64, prot: Option<u64>) {
+    pub(super) fn cut(&mut self, at: u64, end: u64, prot: Option<u64>) {
         if !self.v.iter().any(|&(s, e, _)| s < end && e > at) {
             return;
         }
@@ -65,7 +65,7 @@ impl Spans {
     }
 
     /// The protection of the span covering `va`.
-    pub fn covers(&self, va: u64) -> Option<u64> {
+    pub(super) fn covers(&self, va: u64) -> Option<u64> {
         let i = self.v.partition_point(|s| s.1 <= va);
         self.v.get(i).filter(|s| s.0 <= va).map(|s| s.2)
     }

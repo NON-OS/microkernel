@@ -15,14 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::elf::errors::ElfError;
-use crate::elf::loader::image::LoadedSegment;
 use crate::elf::types::ProgramHeader;
 use crate::memory::addr::VirtAddr;
 
 use super::plan;
 use super::populate_page::populate_page;
 use super::pte_flags::pte_perms_from_phdr;
-use super::result;
 use super::source;
 
 pub(in crate::elf::loader::core) fn load_segment(
@@ -30,7 +28,7 @@ pub(in crate::elf::loader::core) fn load_segment(
     header: &ProgramHeader,
     base_addr: VirtAddr,
     target_asid: u32,
-) -> Result<LoadedSegment, ElfError> {
+) -> Result<(), ElfError> {
     // A segment the capsule could both write and run would let it run what
     // it writes, past the attestation of the bytes it was loaded from. lld
     // never emits one for a capsule; an image that carries one is refused
@@ -52,5 +50,5 @@ pub(in crate::elf::loader::core) fn load_segment(
         let copy = source::page(file_bytes, &plan, page_index)?;
         populate_page(target_asid, copy.page_va, perms, copy.dst_off, copy.src)?;
     }
-    Ok(result::loaded_segment(&plan, header))
+    Ok(())
 }

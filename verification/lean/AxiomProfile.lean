@@ -119,9 +119,6 @@ import Nonos
 #print axioms Nonos.SpawnCaps.installed_within_ceiling
 #print axioms Nonos.SpawnCaps.installed_within_manifest
 #print axioms Nonos.SpawnCaps.authority_only_narrows
-#print axioms Nonos.Delegation.never_outlives_parent
-#print axioms Nonos.Delegation.never_outlasts_request
-#print axioms Nonos.Delegation.live_child_implies_live_parent
 #print axioms Nonos.Stark.AssociationSet.an_excluded_deposit_cannot_pass
 #print axioms Nonos.Stark.AssociationSet.the_registry_only_grows
 #print axioms Nonos.Stark.Attest.a_proof_for_one_capsule_is_rejected_for_another
@@ -238,8 +235,6 @@ import Nonos
 -- Concurrency, reclamation and rate-limiting mechanisms. One flagship theorem
 -- from each is profiled so its axiom closure is recorded and the sorryAx gate
 -- covers it.
-#print axioms Nonos.Semaphore.acquire_valid
-#print axioms Nonos.Semaphore.acquire_release_roundtrip
 #print axioms Nonos.Mutex.owner_unique
 #print axioms Nonos.Ticket.serving_unique
 #print axioms Nonos.Ticket.take_monotone
@@ -257,7 +252,6 @@ import Nonos
 
 -- Locking and address-space mechanisms, each backed by a real kernel primitive.
 #print axioms Nonos.Spinlock.try_fails_when_held
-#print axioms Nonos.Rwlock.writer_excludes_readers
 #print axioms Nonos.Futex.fifo_first_out
 #print axioms Nonos.Futex.waiter_enqueued
 #print axioms Nonos.Vma.disjoint_no_shared_addr
@@ -325,12 +319,6 @@ import Nonos
 #print axioms Nonos.SyscallRoute.route_unclaimed_is_enosys
 #print axioms Nonos.SyscallRoute.route_earlier_shadows
 #print axioms Nonos.SyscallRoute.route_append_stable
-
--- File-descriptor allocation: a returned descriptor is the lowest free one at
--- or above the floor, and the allocator declines only when the window is full.
-#print axioms Nonos.FdAlloc.alloc_free
-#print axioms Nonos.FdAlloc.alloc_lowest
-#print axioms Nonos.FdAlloc.alloc_none_full
 
 -- Multisig k-of-n: an accepted config is a well-formed threshold, a valid add
 -- keeps signers distinct and authorized, and a met threshold is backed by them.

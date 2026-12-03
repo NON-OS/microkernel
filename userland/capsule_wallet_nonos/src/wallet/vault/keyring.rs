@@ -40,20 +40,33 @@ pub fn seal_vault(port: u32, owner_pid: u32, wallet_id: u32) -> Result<[u8; BLOB
 }
 
 /// Hand a blob back and get a wallet id. The keyring verifies it under the
-/// machine key before a byte of it becomes a key.
+/// machine key before a byte of it becomes a key. A blob sealed under the
+/// legacy root (ledger H-21) comes back sealed again after the id, and the
+/// caller stores it in place of the old one.
 pub fn open_vault(
     port: u32,
     owner_pid: u32,
     now: u64,
     expires_at: u64,
     blob: &[u8],
-) -> Result<u32, i32> {
+) -> Result<(u32, Option<[u8; BLOB_LEN]>), i32> {
     let mut payload = Vec::with_capacity(20 + blob.len());
     payload.extend_from_slice(&owner_pid.to_le_bytes());
     payload.extend_from_slice(&now.to_le_bytes());
     payload.extend_from_slice(&expires_at.to_le_bytes());
     payload.extend_from_slice(blob);
-    let rx = keyring_call(port, OP_VAULT_OPEN, &payload, 4)?;
-    let body = rx.get(HDR_LEN..HDR_LEN + 4).ok_or(-11)?;
-    Ok(u32::from_le_bytes([body[0], body[1], body[2], body[3]]))
+    let rx = keyring_call(port, OP_VAULT_OPEN, &payload, 4 + BLOB_LEN)?;
+    let body = rx.get(HDR_LEN..).ok_or(-11)?;
+    let id = body.get(..4).ok_or(-11)?;
+    let id = u32::from_le_bytes([id[0], id[1], id[2], id[3]]);
+    let resealed = match body.len() {
+        4 => None,
+        n if n == 4 + BLOB_LEN => {
+            let mut out = [0u8; BLOB_LEN];
+            out.copy_from_slice(&body[4..]);
+            Some(out)
+        }
+        _ => return Err(-11),
+    };
+    Ok((id, resealed))
 }

@@ -2,7 +2,7 @@
 //! seal. The file key and the plaintext are wiped on every path, and a wrong key length is refused.
 
 use super::{Vault, NONCE};
-use crate::custody::format::{decode, Kind};
+use crate::custody::format::{decode, encode, Kind};
 use crate::custody::guard::HardwareGuard;
 use crate::custody::imported::seed_of_key;
 use crate::custody::secret::Seed;
@@ -44,7 +44,7 @@ impl Vault {
         let blob = self.read_blob()?;
         let (kind, wrapped, sealed) = decode(&blob)?;
         let mut key = [0u8; 32];
-        let mut unwrapped = guard.unwrap_key(wrapped)?;
+        let (mut unwrapped, rewrapped) = guard.unwrap_rewrap(wrapped)?;
         let wrong_length = unwrapped.len() != key.len();
         if !wrong_length {
             key.copy_from_slice(&unwrapped);
@@ -58,6 +58,15 @@ impl Vault {
         key.zeroize();
         if opened != Ok(plain.len()) {
             return Err(CustodyError::SealAuth);
+        }
+        // The file key wrapped again under the platform's current key: the
+        // vault keeps the seal as it was and replaces only the wrapping, once
+        // the seal has opened under the key it gave. A failed write leaves
+        // the old wrapping, still openable, for the next load.
+        if let Some(rewrapped) = rewrapped {
+            if let Ok(new) = encode(kind, &rewrapped, &sealed) {
+                let _ = self.write_blob(&new);
+            }
         }
         Ok((kind, plain))
     }

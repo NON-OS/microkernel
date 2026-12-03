@@ -14,7 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Proofs of nonos_gitcred's rules (rules_tests.rs).
+//! Proofs of nonos_gitcred's rules (rules_tests.rs) and of the terminal's
+//! side of RELEASE (client_tests.rs).
 
+#[cfg(test)]
+mod client_tests;
 #[cfg(test)]
 mod rules_tests;

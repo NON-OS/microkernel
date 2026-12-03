@@ -29,7 +29,6 @@ mod types;
 pub use aer::report_aer;
 pub use assign::{assign_unassigned, set_windows};
 pub use config::*;
-pub use enable::*;
 pub use find::*;
 pub use init::*;
 pub use listed::listed_through;

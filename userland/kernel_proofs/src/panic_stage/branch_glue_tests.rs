@@ -53,8 +53,12 @@ fn a_user_fault_ends_its_process_before_any_fatal_exit() {
             if ["double_fault.rs", "machine_check.rs", "tss.rs"].contains(&name.as_str()) {
                 continue;
             }
-            let user =
-                text.find("exit_and_yield(").unwrap_or_else(|| panic!("{name}: no user branch"));
+            // The user branch ends the whole process (end_group_on_exception,
+            // which ends a lone thread with exit_and_yield) or the thread.
+            let user = text
+                .find("end_group_on_exception(")
+                .or_else(|| text.find("exit_and_yield("))
+                .unwrap_or_else(|| panic!("{name}: no user branch"));
             seen += 1;
             // The fatal exit follows the user exit, or is in the kernel-only block.
             assert!(user < fatal || kernel_only(&text, fatal), "{name}");

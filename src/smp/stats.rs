@@ -15,31 +15,3 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 extern crate alloc;
-
-use super::state::{cpu_count, cpus_online, BSP_APIC_ID, CPU_DESCRIPTORS};
-use super::types::{CpuStats, SmpStats};
-use alloc::vec::Vec;
-use core::sync::atomic::Ordering;
-
-pub fn get_smp_stats() -> SmpStats {
-    let mut per_cpu = Vec::new();
-
-    for i in 0..cpu_count() {
-        let cpu = &CPU_DESCRIPTORS[i];
-        per_cpu.push(CpuStats {
-            cpu_id: cpu.get_cpu_id(),
-            apic_id: cpu.get_apic_id(),
-            state: cpu.state(),
-            idle_cycles: cpu.idle_cycles.load(Ordering::Relaxed),
-            total_cycles: cpu.total_cycles.load(Ordering::Relaxed),
-            current_pid: cpu.current_pid.load(Ordering::Relaxed),
-        });
-    }
-
-    SmpStats {
-        cpu_count: cpu_count(),
-        cpus_online: cpus_online(),
-        bsp_apic_id: BSP_APIC_ID.load(Ordering::Relaxed),
-        per_cpu,
-    }
-}

@@ -20,19 +20,29 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-// The image capability ceiling is baked into the kernel, but most images do not
-// set one: the default is unrestricted and lives nowhere on disk. include_bytes!
-// cannot express an optional file, so the source path is staged through OUT_DIR.
-// A ceiling file present under the trust policy is copied verbatim; when it is
-// absent the eight zero bytes written here decode, per image_ceiling::ceiling,
-// to the unrestricted default.
+#[path = "build_ceiling_rule.rs"]
+mod rule;
+
+// The image capability ceiling is baked into the kernel, but a development
+// image need not set one: there the default is unrestricted and lives nowhere
+// on disk. include_bytes! cannot express an optional file, so the source path
+// is staged through OUT_DIR. A ceiling file present under the trust policy is
+// copied verbatim. When it is absent, a development build writes eight zero
+// bytes, which image_ceiling::ceiling decodes as unrestricted; a production or
+// release build stops instead, as it does for a short or zero file
+// (build_ceiling_rule.rs).
 pub(crate) fn stage_image_capability_ceiling(trust: &Path) {
     let out_dir = env::var("OUT_DIR").unwrap();
     let src = trust.join("policy/image_capability_ceiling.bin");
     println!("cargo:rerun-if-changed={}", src.display());
+    let strict = env::var_os("CARGO_FEATURE_NONOS_PRODUCTION").is_some()
+        || env::var_os("CARGO_FEATURE_NONOS_RELEASE").is_some();
+    let found = fs::read(&src).ok();
+    if let Some(why) = rule::ceiling_refusal(strict, found.as_deref()) {
+        panic!("{why}");
+    }
     let dst = PathBuf::from(&out_dir).join("image_capability_ceiling.bin");
-    let bytes = fs::read(&src).unwrap_or_else(|_| vec![0u8; 8]);
-    fs::write(&dst, bytes).expect("stage image capability ceiling");
+    fs::write(&dst, found.unwrap_or_else(|| vec![0u8; 8])).expect("stage image capability ceiling");
 }
 
 // The release's P-256 policy key, the one that approves which kernels may use

@@ -17,7 +17,9 @@
 #![no_std]
 #![no_main]
 
-use nonos_libc::{mk_debug, mk_exit, mk_syscall_raw, mk_time_millis};
+use nonos_libc::{
+    mk_debug, mk_exit, mk_getpid, mk_job, mk_syscall_raw, mk_time_millis, JOB_CONTINUE, JOB_STOP,
+};
 
 const BAD_TAG: i64 = 0x2144_4142;
 const MDBG_TAG: i64 = 0x4742_444d;
@@ -25,13 +27,39 @@ const MDBG_TAG: i64 = 0x4742_444d;
 // GraphicsSurfaceCreate. They were removed from the ABI and must now
 // resolve as unknown tags and return -ENOSYS like any other dead number.
 const RETIRED: [i64; 4] = [0x4E47_5343, 0x474F_4C44, 0x444F_4D41, 0x5243_5347];
-const PASS: &[u8] =
-    b"[SYSCALL-PROOF] PASS time-loop invalid-number invalid-pointer invalid-size retired-enosys\n";
+const PASS: &[u8] = b"[SYSCALL-PROOF] PASS time-loop invalid-number invalid-pointer invalid-size retired-enosys job-refused\n";
 const FAIL_LOOP: &[u8] = b"[SYSCALL-PROOF] FAIL loop\n";
 const FAIL_NUMBER: &[u8] = b"[SYSCALL-PROOF] FAIL invalid-number\n";
 const FAIL_POINTER: &[u8] = b"[SYSCALL-PROOF] FAIL invalid-pointer\n";
 const FAIL_SIZE: &[u8] = b"[SYSCALL-PROOF] FAIL invalid-size\n";
 const FAIL_RETIRED: &[u8] = b"[SYSCALL-PROOF] FAIL retired-enosys\n";
+const FAIL_JOB: &[u8] = b"[SYSCALL-PROOF] FAIL job-refused\n";
+const EPERM: i64 = -1;
+const EINVAL: i64 = -22;
+
+/*
+ * MkJob from CPL 3, every case one this capsule must be refused: it has no
+ * children. The argument checks come before any lookup (a pid wider than 32
+ * bits, an op other than 1 or 2), and then every pid that is not the
+ * caller's child gets the same EPERM: init, itself, and a pid nothing holds.
+ */
+fn job_refused() -> bool {
+    let me = mk_getpid();
+    if me == 0 {
+        return false;
+    }
+    let unused = u32::MAX as u64 - 1;
+    let cases: [(u64, u64, i64); 7] = [
+        (1 << 32, JOB_STOP, EINVAL),
+        (1, 0, EINVAL),
+        (1, 3, EINVAL),
+        (1, JOB_STOP, EPERM),
+        (1, JOB_CONTINUE, EPERM),
+        (me as u64, JOB_STOP, EPERM),
+        (unused, JOB_STOP, EPERM),
+    ];
+    cases.iter().all(|&(pid, op, want)| mk_job(pid, op) == want)
+}
 
 /// # Safety
 /// The kernel enters here once, on the capsule's own fresh stack.
@@ -62,6 +90,10 @@ pub unsafe extern "C" fn _start() -> ! {
             mk_exit(5);
         }
         i += 1;
+    }
+    if !job_refused() {
+        let _ = mk_debug(FAIL_JOB.as_ptr(), FAIL_JOB.len());
+        mk_exit(6);
     }
     let _ = mk_debug(PASS.as_ptr(), PASS.len());
     mk_exit(0)

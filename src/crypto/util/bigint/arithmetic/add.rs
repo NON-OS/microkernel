@@ -66,26 +66,4 @@ impl Add<BigUint> for &BigUint {
     }
 }
 
-impl BigUint {
-    pub fn add_u64(&self, val: u64) -> Self {
-        if val == 0 {
-            return self.clone();
-        }
-
-        let mut result = self.limbs.clone();
-        let mut carry = val as u128;
-        let mut i = 0;
-
-        while carry != 0 {
-            if i >= result.len() {
-                result.push(0);
-            }
-            let sum = (result[i] as u128) + carry;
-            result[i] = sum as u64;
-            carry = sum >> 64;
-            i += 1;
-        }
-
-        BigUint { limbs: result }
-    }
-}
+impl BigUint {}

@@ -19,6 +19,7 @@
 //! unsealed, and after SEAL the kernel's keys unchanged while undefine,
 //! the lockout clear and a password CreatePrimary fail.
 
+use super::dir::Dir;
 use super::floor_release::here;
 use super::release::{approve, release};
 use super::swtpm::Swtpm;
@@ -27,7 +28,7 @@ use crate::loader_floor::floor_seq::{floor_with, raise_with};
 use crate::security::tpm::device_secret::approved_key;
 use crate::security::tpm::machine_key::create::build_create;
 use crate::security::tpm::machine_key::derive::derive;
-use crate::security::tpm::machine_key::primary::OwnerAuth;
+use crate::security::tpm::machine_key::primary::{owner_policy, OwnerAuth};
 use crate::security::tpm::owner::seal::seal_with;
 use crate::security::tpm::owner::{seal, state, SealError, POLICY_SET};
 use crate::security::tpm::transact;
@@ -159,4 +160,41 @@ fn after_seal_the_keys_are_the_same_and_the_pair_holds() {
     assert_eq!(floor_with(submit, &here(&t)), Some(1), "the floor holds");
     assert!(raise_with(submit, &here(&t), 2), "and the release policy still raises it");
     assert_eq!(seal(true), Err(SealError::AlreadySealed), "one-shot");
+}
+
+/// The state a seal leaves when it stops after the owner's authValue and
+/// before the lockout's: the owner policy set and the owner sealed, the
+/// lockout still on the empty password.
+fn stopped_before_lockout(t: &Swtpm) {
+    let dir = Dir::new();
+    std::fs::write(dir.file("owner.policy"), owner_policy()).expect("write policy");
+    tool(Some(t), "tpm2_setprimarypolicy", &["-C", "o", "-L", &dir.file("owner.policy"), "-g", "sha256"]);
+    tool(Some(t), "tpm2_changeauth", &["-c", "o", &format!("hex:{}", hex(&[5u8; 32]))]);
+    let s = state().expect("state");
+    assert_eq!((s.owner_auth_set, s.lockout_auth_set), (true, false), "the stopped seal's state");
+}
+
+#[test]
+fn a_seal_stopped_before_the_lockout_is_finished_by_the_next() {
+    let Some(t) = installed("a_seal_stopped_before_the_lockout_is_finished_by_the_next") else {
+        return;
+    };
+    stopped_before_lockout(&t);
+    assert_eq!(seal(false), Err(SealError::NoConsent), "consent still required");
+    assert!(!state().expect("state").lockout_auth_set);
+    assert_eq!(seal(true), Ok(()));
+    let s = state().expect("state");
+    assert_eq!((s.owner_auth_set, s.lockout_auth_set, s.pair_ours), (true, true, true));
+    assert_eq!(rc(&clear_by_lockout()), 0x98E, "the lockout is sealed");
+    assert_eq!(seal(true), Err(SealError::AlreadySealed), "and nothing is left to finish");
+}
+
+#[test]
+fn an_owner_someone_else_set_is_not_finished() {
+    let Some(t) = installed("an_owner_someone_else_set_is_not_finished") else {
+        return;
+    };
+    tool(Some(&t), "tpm2_changeauth", &["-c", "o", &format!("hex:{}", hex(&[6u8; 32]))]);
+    assert_eq!(seal(true), Err(SealError::AlreadySealed), "a password owner with no policy of ours");
+    assert!(!state().expect("state").lockout_auth_set, "its lockout left as it was");
 }

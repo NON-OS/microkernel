@@ -18,7 +18,7 @@ holds `Admin`.
 | 0 | `CoreExec` | `MkArgs`; with `IPC` and `Memory`, `MkCapsuleLoad` and `MkCapsuleVerify`. |
 | 1 | `IO` | Nothing. The kernel list marks it as enforcing nothing. |
 | 2 | `Network` | Reaching the network services. Removed on offline boots. A holder is refused `MkAttestDoc`. |
-| 3 | `IPC` | The eight IPC calls, `MkThreadSpawn`, `MkWait`, `MkKill`, `MkProcOutput`, `MkProcInput`, `MkStdinRead`, `MkStdoutWrite`, `MkPrivateWrite`, `MkToolRun`, `MkTtySet`. |
+| 3 | `IPC` | The eight IPC calls, `MkThreadSpawn`, `MkWait`, `MkKill`, `MkJob`, `MkProcOutput`, `MkProcInput`, `MkStdinRead`, `MkStdoutWrite`, `MkPrivateWrite`, `MkToolRun`, `MkTtySet`. |
 | 4 | `Memory` | `MkMmap`, `MkMunmap`. |
 | 5 | `Crypto` | The 12 crypto calls, `CRND` to `CMKY`. |
 | 6 | `FileSystem` | `MkDataStat`, `MkDataRead`; with `StoreWrite`, `MkDataImport`, `MkDataPassphrase` and `MkDataHandover`. |

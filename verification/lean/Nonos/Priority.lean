@@ -12,11 +12,11 @@ show preemption is a strict order, irreflexive, transitive, asymmetric, and
 total up to equal priority, and that a maximal-priority task is preempted by no
 one, so the highest-priority runnable task always runs.
 
-The kernel assigns each task a numeric order with
-`SchedAttr::effective_priority` in `src/process/scheduler/policy_types.rs`. The
-`mechanism_proofs` crate calls that method directly and proves with Kani that
-deadline tops the order and idle bottoms it, so the strict stratification this
-model relies on is proven of the code the scheduler runs.
+No kernel code is bound to this model yet. It was bound to
+`SchedAttr::effective_priority` in `src/process/scheduler/policy_types.rs`, a
+policy registry nothing in the kernel consulted, which was deleted. The order the
+scheduler actually runs is chosen in `src/process/scheduler/selection`; binding
+it is listed in REFINEMENT.md.
 -/
 
 namespace Nonos.Priority

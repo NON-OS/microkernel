@@ -25,11 +25,6 @@ impl IpcMessage {
     }
 
     #[inline]
-    pub fn payload_size(&self) -> usize {
-        self.data.len()
-    }
-
-    #[inline]
     pub fn is_empty(&self) -> bool {
         self.data.is_empty()
     }

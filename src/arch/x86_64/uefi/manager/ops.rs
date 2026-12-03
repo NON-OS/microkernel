@@ -16,7 +16,6 @@
 
 extern crate alloc;
 
-use alloc::string::String;
 use core::ptr;
 
 use super::core::UefiManager;
@@ -78,10 +77,6 @@ impl UefiManager {
 
     pub fn invalidate_cache(&self) {
         self.variables_cache.write().clear();
-    }
-
-    pub fn invalidate_cache_entry(&self, name: &str, guid: &Guid) {
-        self.variables_cache.write().remove(&(String::from(name), *guid));
     }
 
     pub fn get_stats(&self) -> UefiStats {

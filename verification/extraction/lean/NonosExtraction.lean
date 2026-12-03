@@ -20,7 +20,6 @@ import NonosExtraction.Align
 import NonosExtraction.AlignRefinement
 import NonosExtraction.Caps
 import NonosExtraction.CapsComplete
-import NonosExtraction.CapsCoreRefinement
 import NonosExtraction.Closure
 import NonosExtraction.Ct
 import NonosExtraction.CtPrimitivesRefinement
@@ -40,8 +39,6 @@ import NonosExtraction.Refinement
 import NonosExtraction.RvFlags
 import NonosExtraction.RvFlagsRefinement
 import NonosExtraction.Shapes
-import NonosExtraction.Signal
-import NonosExtraction.SignalRefinement
 import NonosExtraction.Uefi
 import NonosExtraction.UefiRefinement
 import NonosExtraction.Vectors

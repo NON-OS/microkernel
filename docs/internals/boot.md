@@ -29,8 +29,7 @@ The loader passes a `BootHandoffV1` by pointer. `init_handoff` stores it after `
 
 ```
 src/boot/
-  mod.rs              module root; serial_print! / serial_println! macros
-  init.rs             init_early, VGA output bring-up
+  mod.rs              module root
   stop.rs             fatal boot stop
   entry_marker.rs     paint a boot breadcrumb to the framebuffer
   firmware.rs         firmware blob lookup
@@ -42,7 +41,6 @@ src/boot/
     core_init/        init_core_systems: ACPI tables, CPU tables, syscall MSRs
     init_memory_encryption.rs
   panic/              #[panic_handler], halt, IRQ control
-  vga/                the VGA text surface: output, splash, panic screen, colors
 ```
 
 ## Key items

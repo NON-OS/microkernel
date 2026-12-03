@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The shared group's wiring, read where it lives: the claim asks before it
-//! refuses, an alias is never shared, and only a standard image carries it.
+//! refuses, an alias is never shared, and no image a real-hardware loader
+//! boots carries it.
 
 const SHARE: &str = include_str!("../../../../src/hardware/broker/confine/group_share.rs");
 const JOIN: &str = include_str!("../../../../src/hardware/broker/confine/join_group.rs");
@@ -39,15 +40,27 @@ fn the_claim_asks_before_it_refuses_and_an_alias_is_never_shared() {
 }
 
 #[test]
-fn a_standard_image_carries_the_posture_and_a_hardened_or_airgapped_one_drops_it() {
+fn no_release_profile_carries_the_shared_group_posture() {
     let gui = &CARGO[CARGO.find("\nmicrokernel-desktop-gui = [").expect("the set")..];
     assert!(gui[..gui.find(']').expect("its end")].contains("\"nonos-shared-group-posture\""));
-    let posture =
-        "postureFeatures = [ \"nonos-dma-unconfined-posture\" \"nonos-shared-group-posture\" ];";
-    assert!(PROFILES.contains(posture));
-    for dropped in ["hardened", "airgapped"] {
-        let at = PROFILES.find(&format!("    {dropped} = {{")).expect("the profile");
+    assert!(PROFILES.contains("sharedGroupFeatures = [ \"nonos-shared-group-posture\" ];"));
+    assert!(PROFILES.contains(
+        "postureFeatures = [ \"nonos-dma-unconfined-posture\" ] ++ sharedGroupFeatures;"
+    ));
+    let body = |name: &str| {
+        let at = PROFILES.find(&format!("    {name} = {{")).expect("the profile");
         let p = &PROFILES[at..];
-        assert!(p[..p.find("\n    };").unwrap()].contains("++ postureFeatures"), "{dropped}");
+        &p[..p.find("\n    };").unwrap()]
+    };
+    for dropped in ["hardened", "airgapped"] {
+        assert!(body(dropped).contains("++ postureFeatures"), "{dropped}");
     }
+    for narrowed in ["standard", "server"] {
+        assert!(body(narrowed).contains("++ sharedGroupFeatures"), "{narrowed}");
+    }
+    let guard = PROFILES
+        .find("cannot carry ${toString sharedGroupFeatures}")
+        .expect("the resolver refuses it on a release loader");
+    let check = &PROFILES[PROFILES[..guard].rfind("assert").expect("its assert")..guard];
+    assert!(check.contains("level loader < level \"standard\""), "{check}");
 }

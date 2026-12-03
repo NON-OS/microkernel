@@ -42,7 +42,6 @@ pub(super) fn advance() {
 /// The work that runs every so many ticks of the machine's clock.
 pub(super) fn paced_work() {
     if state::get_ticks() % 10 == 0 {
-        crate::process::alarm::tick();
         crate::arch::acpi_power_button_tick(state::get_ticks());
     }
 

@@ -16,7 +16,6 @@
 
 use super::acpi_data_struct::AcpiData;
 use super::interrupt::InterruptOverride;
-use super::ioapic::IoApicInfo;
 
 impl AcpiData {
     pub fn processor_count(&self) -> usize {
@@ -29,10 +28,6 @@ impl AcpiData {
 
     pub fn bsp_apic_id(&self) -> Option<u32> {
         self.processors.first().map(|p| p.apic_id)
-    }
-
-    pub fn find_ioapic_for_gsi(&self, gsi: u32) -> Option<&IoApicInfo> {
-        super::ioapic::owner_of_gsi(&self.ioapics, gsi)
     }
 
     pub fn find_override(&self, irq: u8) -> Option<&InterruptOverride> {

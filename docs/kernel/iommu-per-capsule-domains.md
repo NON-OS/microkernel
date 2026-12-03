@@ -66,11 +66,21 @@ AMD-Vi backend, since `microkernel-core` carries `nonos-iommu-amdvi`
 
 With no unit in service at all, a boot takes the no-IOMMU posture when its image
 carries `nonos-dma-unconfined-posture`, which the standard, qemu and dev
-profiles do, and the boot is not Hardened or Air-Gapped. Claims then go ahead
-unconfined, and the boot prints `[IOMMU] posture=dma-unconfined` with the
-reason, `a claimed device may reach all of memory` (`decide` in
+profiles do, the boot is not Hardened or Air-Gapped, and the person has allowed
+it. The consent is the boot menu's Device memory entry: Enter switches it, the
+loader keeps it in the `NonosDmaConsent` firmware variable, non-volatile and
+readable and writable only while boot services run, and hands it over as the
+`DMA_CONSENT` handoff flag (`nonos-bootloader/src/boot_entry/vars.rs`,
+`src/boot/handoff/types/constants.rs`). Nothing a running system does can set
+it. A loader built for emulation (`standard-qemu`, `dev-qemu`) gives it
+itself and says so on the splash. Claims then go ahead unconfined, and the
+boot prints `[IOMMU] posture=dma-unconfined` with the reason and `consent=1`,
+`a claimed device may reach all of memory` (`decide` in
 `src/memory/iommu/no_iommu.rs`; the rule in `src/memory/iommu/no_iommu_rule.rs`).
-A Hardened or Air-Gapped boot prints `[IOMMU] posture=refused` and stops. A
+Without the consent, the same boot prints `[IOMMU] posture=refused consent=0`
+and stops before any driver starts, saying to turn on VT-d or AMD-Vi in the
+firmware or to allow Device memory in the boot menu (NKA-2026-030). A Hardened
+or Air-Gapped boot prints `[IOMMU] posture=refused` and stops. A
 boot under QEMU with no IOMMU shows the posture line and `device DMA not
 confined by hardware` on the splash
 (`docs/release-evidence/0.9.3/gpu-469dddb58-no-iommu/`).

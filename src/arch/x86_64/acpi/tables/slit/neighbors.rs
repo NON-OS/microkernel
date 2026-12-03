@@ -18,46 +18,6 @@ use super::numa::NumaDistances;
 use super::table::Slit;
 
 impl NumaDistances {
-    pub fn nearest_neighbor(&self, node: usize) -> Option<usize> {
-        if node >= self.node_count {
-            return None;
-        }
-        let mut nearest = None;
-        let mut min_distance = Slit::UNREACHABLE;
-        for i in 0..self.node_count {
-            if i == node {
-                continue;
-            }
-            if let Some(d) = self.distance(i, node) {
-                if d < min_distance && d != Slit::UNREACHABLE {
-                    min_distance = d;
-                    nearest = Some(i);
-                }
-            }
-        }
-        nearest
-    }
-
-    pub fn farthest_neighbor(&self, node: usize) -> Option<usize> {
-        if node >= self.node_count {
-            return None;
-        }
-        let mut farthest = None;
-        let mut max_distance = 0u8;
-        for i in 0..self.node_count {
-            if i == node {
-                continue;
-            }
-            if let Some(d) = self.distance(i, node) {
-                if d > max_distance && d != Slit::UNREACHABLE {
-                    max_distance = d;
-                    farthest = Some(i);
-                }
-            }
-        }
-        farthest
-    }
-
     pub fn is_reachable(&self, from: usize, to: usize) -> bool {
         self.distance(from, to).map(|d| d != Slit::UNREACHABLE).unwrap_or(false)
     }

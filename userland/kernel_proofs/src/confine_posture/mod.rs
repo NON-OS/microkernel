@@ -25,6 +25,8 @@ pub mod posture;
 pub mod decide;
 #[path = "../../../../src/hardware/broker/confine/open.rs"]
 pub mod open;
+#[path = "../../../../src/hardware/broker/confine/unconfined_rule.rs"]
+pub mod unconfined_rule;
 #[path = "../../../../src/memory/iommu/no_iommu_rule.rs"]
 pub mod no_iommu_rule;
 #[path = "../../../../src/memory/iommu/no_iommu_refusal.rs"]
@@ -33,6 +35,8 @@ pub mod no_iommu_refusal;
 use crate::proofs_2::acs_group::port_only;
 
 mod tests;
+#[cfg(test)]
+mod consent_glue_tests;
 #[cfg(test)]
 mod decide_tests;
 #[cfg(test)]
@@ -51,3 +55,5 @@ mod no_iommu_grant_tests;
 mod refusal_glue_tests;
 #[cfg(test)]
 mod refusal_tests;
+#[cfg(test)]
+mod storage_only_tests;

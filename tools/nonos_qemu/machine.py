@@ -32,8 +32,10 @@ def accel():
     if platform.system() == "Darwin" and platform.machine() == "x86_64":
         return ["-accel", "hvf", "-cpu", "host,+rdrand,+rdseed"]
     # Emulated: one host thread per guest CPU, and a translation cache large
-    # enough that a model's inner loops stay translated.
-    return ["-accel", "tcg,thread=multi,tb-size=1024", "-cpu", "max"]
+    # enough that a model's inner loops stay translated. AVX2 is left out:
+    # the emulator reads every lane of a masked load (vpmaskmovd), so a lane
+    # a real CPU skips can fault, and Qt's image code relies on the skip.
+    return ["-accel", "tcg,thread=multi,tb-size=1024", "-cpu", "max,-avx2"]
 
 
 def cpus(asked):
@@ -144,10 +146,14 @@ def forward(spec):
     return (host, guest) if 0 < host < 65536 and 0 < guest < 65536 else None
 
 
-def netdev(forwards):
+def netdev(forwards, isolated=False):
     """The user-mode network, with each forward bound to the host's loopback
-    only, so a guest's listener is never reachable from another machine."""
-    return "user,id=net0" + "".join(f",hostfwd=tcp:127.0.0.1:{h}-:{g}" for h, g in forwards)
+    only, so a guest's listener is never reachable from another machine.
+    `isolated` keeps the guest inside it: QEMU still answers DHCP and the
+    forwards still reach the guest, but nothing the guest sends leaves the
+    host, so a boot cannot depend on what the internet answers."""
+    restrict = ",restrict=on" if isolated else ""
+    return "user,id=net0" + restrict + "".join(f",hostfwd=tcp:127.0.0.1:{h}-:{g}" for h, g in forwards)
 
 
 def devices(net, tpm_sock, qmp, swaps=None, forwards=(), size=(1920, 1080)):
@@ -156,8 +162,9 @@ def devices(net, tpm_sock, qmp, swaps=None, forwards=(), size=(1920, 1080)):
     swap = swaps or {}
     gpu = swap.get("gpu", f"virtio-vga,vectors=0,edid=on,xres={size[0]},yres={size[1]}")
     args = ["-device", gpu, "-device", "qemu-xhci,id=xhci", "-device", "virtio-rng-pci"]
-    if net == "nat":
-        args += ["-device", f"{swap.get('nic', 'virtio-net-pci')},netdev=net0", "-netdev", netdev(forwards)]
+    if net in ("nat", "isolated"):
+        args += ["-device", f"{swap.get('nic', 'virtio-net-pci')},netdev=net0",
+                 "-netdev", netdev(forwards, isolated=net == "isolated")]
     else:
         # No NIC at all: without this, q35 adds its default e1000e.
         args += ["-nic", "none"]

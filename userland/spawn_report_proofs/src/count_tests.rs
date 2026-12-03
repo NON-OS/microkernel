@@ -41,7 +41,8 @@ fn the_marker_is_printed_only_when_no_capsule_failed() {
     note(SpawnError::AttestationRejected);
     assert_eq!(failed(), 3);
     // So do the failures after verification: loading, the address space,
-    // the endpoint, the inbox, the ceiling.
+    // the endpoint, the inbox, the ceiling, a kill while installing (the
+    // capsule never ran), and a stopped workbench.
     for e in [
         SpawnError::ElfLoad,
         SpawnError::ProcessCreation,
@@ -49,15 +50,17 @@ fn the_marker_is_printed_only_when_no_capsule_failed() {
         SpawnError::EndpointCollision,
         SpawnError::InboxName,
         SpawnError::ImageCeiling,
+        SpawnError::Killed,
+        SpawnError::WorkbenchStopped,
     ] {
         note(e);
     }
-    assert_eq!(failed(), 9);
+    assert_eq!(failed(), 11);
 
     report();
     assert_eq!(stages::take(), closed(), "a failed boot closes both stages too");
     let out = take();
     assert!(!out.contains(MARKER), "a failed spawn never prints the marker: {out}");
-    assert!(out.contains("[INIT] capsule spawn incomplete: 9 failed\n"), "{out}");
+    assert!(out.contains("[INIT] capsule spawn incomplete: 11 failed\n"), "{out}");
     assert!(out.contains("[ERROR] capsule spawn incomplete"), "{out}");
 }

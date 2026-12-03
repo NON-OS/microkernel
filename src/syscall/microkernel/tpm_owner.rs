@@ -28,7 +28,10 @@
 //! 1. the caller is system tier and is one of the kernel's own disk
 //!    installers, by pid and by measurement (EACCES);
 //! 2. this is a live boot (EPERM);
-//! 3. neither authorisation is set (EALREADY; nothing is sent);
+//! 3. neither authorisation is set (EALREADY; nothing is sent). An owner
+//!    sealed by an earlier SEAL that stopped before the lockout is the one
+//!    exception: the lockout alone is sealed then, once a key derived
+//!    through the owner policy shows the owner is this sequence's;
 //! 4. the pair exists and is the loader's (ENOENT);
 //! 5. `consent` is [`CONSENT`], passed only after the person said yes to the
 //!    installer's question (EINVAL);

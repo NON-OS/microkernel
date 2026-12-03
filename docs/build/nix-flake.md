@@ -40,6 +40,7 @@ On x86_64-linux this lists 175 packages:
 | `upstream-<tool>` | the 10 crates.io tools packaged as capsules (`upstream`, `tools/nix/default.nix:100`) |
 | `host-tools` and `host-<tool>` | the 7 host programs the [seal](../overview/glossary-rollback-index.md#seal) and the checks run, such as `capsule-sign` and `nonos-stark-enroll` (`hostTools`, `tools/nix/default.nix:91`) |
 | `sbom` | the CycloneDX bill of materials (`sbom`, `tools/nix/default.nix:92`) |
+| `lock-files` | every lock the bill of materials reads, one repository-relative path a line; `nonos-verify supply-chain` runs the advisory scan over each (`lockFileList`, `tools/nix/default.nix:45`) |
 | `profiles` | the text `make profiles` prints (`profiles`, `tools/nix/default.nix:90`) |
 | `toolchain`, `rust-nonos-std`, `nonos-rt` | the pinned Rust, the standard library with the NONOS layer, and the startup object of `std` capsules (`toolchain`, `tools/nix/default.nix:94-96`) |
 | `verifier-wasm` | the STARK verifier from the `starks` input, built for the web (`verifier`, `tools/nix/default.nix:71-86`) |

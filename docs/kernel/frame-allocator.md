@@ -51,16 +51,14 @@ Kernel code outside the memory subsystem goes through `frame_alloc`. Its `alloc`
 
 `VmapAllocator` is a buddy allocator over the 256 MiB vmap window, with block orders from `MIN_ORDER`, 12, to `MAX_ORDER`, 20, that is 4 KiB to 1 MiB (`src/memory/buddy_alloc/allocator/core.rs:22-60`, `src/memory/buddy_alloc/constants/orders.rs:17-19`). A request larger than 1 MiB fails with `AllocationTooLarge` (`src/memory/buddy_alloc/allocator/alloc.rs:33-37`).
 
-`allocate_pages` takes a range from it, backs each page with a frame from `frame_alloc`, maps it and zeroes it (`src/memory/buddy_alloc/allocator/api/alloc.rs:25-41`). `release` gives pages back in a fixed order: unmap up to 32 pages under one [TLB shootdown](../overview/glossary-stark-proof.md#tlb-shootdown), free the frames, then free the range (`src/memory/buddy_alloc/allocator/api/release.rs:43-66`). Freeing a frame while another CPU might still translate to it would let that CPU reach memory that now belongs to someone else.
+`allocate_guarded` takes a range from it with an unmapped guard page below, backs each page with a frame from `frame_alloc` and maps it (`src/memory/buddy_alloc/allocator/api/guarded.rs`). `release` gives pages back in a fixed order: unmap up to 32 pages under one [TLB shootdown](../overview/glossary-stark-proof.md#tlb-shootdown), free the frames, then free the range (`src/memory/buddy_alloc/allocator/api/release.rs:43-66`). Freeing a frame while another CPU might still translate to it would let that CPU reach memory that now belongs to someone else.
 
-`page_allocator` is started by `init_unified_vm` once paging is up (`src/memory/unified/init/run.rs:79-84`). Its main user is `allocate_kernel_stack`, which gives every process a kernel-only stack of `KERNEL_STACK_SIZE`, 32 KiB (`src/kernel_core/process_spawn/kernel_stack.rs:39-56`, `src/process/userspace/constants.rs:31`).
+Its main user is `allocate_kernel_stack`, which gives every process a kernel-only stack of `KERNEL_STACK_SIZE`, 32 KiB, from `allocate_guarded`, and refuses the stack if the guard page below it turns out to be mapped (`src/kernel_core/process_spawn/kernel_stack.rs`, `src/process/userspace/constants.rs:31`).
 
 ## Modules that are present but not on the boot path
 
-Three pieces exist in the tree and are not used to boot in this release:
+One piece exists in the tree and is not used to boot in this release:
 
-- `boot_memory` describes itself as an early boot-time allocator, but nothing outside the module calls its `init` (`src/memory/boot_memory/manager/api.rs:27`).
-- `page_info` keeps per-page records with reference counts, but nothing calls `add_page` (`src/memory/page_info/manager/api.rs:30`). Only its `PageFlags` type is used elsewhere (`src/fs/mapping.rs:17`).
 - `init_all_memory_subsystems` would start every memory module from a fixed 1 MiB to 1 GiB span, but the boot path does not call it (`src/memory/unified/system.rs:24-35`).
 
 ## Limits

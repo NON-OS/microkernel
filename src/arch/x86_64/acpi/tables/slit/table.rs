@@ -28,15 +28,6 @@ impl Slit {
     pub const LOCAL_DISTANCE: u8 = 10;
     pub const UNREACHABLE: u8 = 255;
 
-    pub fn matrix_offset(&self) -> usize {
-        mem::size_of::<Self>()
-    }
-
-    pub fn matrix_size(&self) -> usize {
-        let count = self.locality_count as usize;
-        count * count
-    }
-
     pub fn distance(&self, from: usize, to: usize) -> Option<u8> {
         let count = self.locality_count as usize;
         if from >= count || to >= count {
@@ -56,18 +47,6 @@ impl Slit {
         for i in 0..count {
             if self.distance(i, i) != Some(Self::LOCAL_DISTANCE) {
                 return false;
-            }
-        }
-        true
-    }
-
-    pub fn is_symmetric(&self) -> bool {
-        let count = self.locality_count as usize;
-        for i in 0..count {
-            for j in (i + 1)..count {
-                if self.distance(i, j) != self.distance(j, i) {
-                    return false;
-                }
             }
         }
         true

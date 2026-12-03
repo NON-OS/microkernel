@@ -26,10 +26,6 @@ pub struct TscFeatures {
 }
 
 impl TscFeatures {
-    pub const fn is_reliable(&self) -> bool {
-        self.tsc_available && self.invariant_tsc
-    }
-
     pub const fn is_available(&self) -> bool {
         self.tsc_available
     }
@@ -56,17 +52,6 @@ impl CalibrationSource {
             Self::Pit => "PIT",
             Self::KnownFrequency => "Known Frequency",
             Self::CrossCalibration => "Cross-Calibration",
-        }
-    }
-
-    pub const fn accuracy_rating(&self) -> u8 {
-        match self {
-            Self::None => 0,
-            Self::Pit => 2,
-            Self::Hpet => 3,
-            Self::KnownFrequency => 4,
-            Self::CrossCalibration => 3,
-            Self::Cpuid => 5,
         }
     }
 }

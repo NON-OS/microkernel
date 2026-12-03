@@ -57,6 +57,7 @@ pub(crate) const N_MK_TTY_SET: i64 = tag4(b"MTTY");
 pub(crate) const N_MK_TTY_QUERY: i64 = tag4(b"MTTQ");
 pub(crate) const N_MK_WAIT: i64 = tag4(b"MWAT");
 pub(crate) const N_MK_KILL: i64 = tag4(b"MKIL");
+pub(crate) const N_MK_JOB: i64 = tag4(b"MJOB");
 pub(crate) const N_MK_PROC_INPUT: i64 = tag4(b"MPIN");
 pub(crate) const N_MK_STDIN_READ: i64 = tag4(b"MSRD");
 pub(crate) const N_MK_THREAD_SPAWN: i64 = tag4(b"MTSP");

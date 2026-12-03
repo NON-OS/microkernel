@@ -14,16 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The frame the syscall-return signal hook reads is the frame the entry
-//! saved (NKA-2026-031). The hook once read rbx and r12-r15 from live
-//! registers three Rust frames deep, where they held kernel values; it now
-//! reads every user register from `SyscallSavedFrame`. These tests hold that
-//! struct's field order to the entry's push order in syscall.S, and its
-//! length to SYSCALL_FRAME_WORDS, so the two cannot drift apart.
+//! The syscall entry's saved frame, and the exit path that restores it.
+//! The entry saves every user register it can clobber; the exit puts each
+//! one back from that frame, in reverse, with nothing called in between,
+//! so a system call returns with exactly the registers the program had
+//! but rax, rcx and r11, which the ABI gives it (signal-delivery step 2).
 
 const ENTRY: &str = include_str!("../../../src/arch/x86_64/asm/syscall.S");
 const FRAME_INC: &str = include_str!("../../../src/arch/x86_64/asm/syscall_frame.inc");
-const HOOK: &str = include_str!("../../../src/arch/x86_64/syscall/manager/signal_return.rs");
 
 /// The words syscall_entry_asm saves, lowest address first: its SAVE and
 /// SAVE_PAD lines in reverse.
@@ -44,29 +42,36 @@ fn saved_words() -> Vec<String> {
     words
 }
 
-/// The u64 words of `SyscallSavedFrame`, in field order, an array field
-/// counted as that many words of its name.
-fn struct_words() -> Vec<String> {
-    let body = &HOOK[HOOK.find("pub struct SyscallSavedFrame {").expect("struct")..];
-    let body = &body[..body.find('}').expect("struct end")];
+/// What the exit path does after syscall_handler returns, up to the
+/// RFLAGS fix-up: each `pop` names its register, each `add rsp, 8` drops a
+/// pad, and anything else is kept as written.
+fn restored_words() -> Vec<String> {
+    let exit = &ENTRY[ENTRY.find("call    syscall_handler").expect("the call")..];
     let mut words = Vec::new();
-    for line in body.lines().skip(1).map(str::trim).filter(|l| l.starts_with("pub ")) {
-        let (name, ty) = line.trim_start_matches("pub ").trim_end_matches(',').split_once(':').unwrap();
-        let ty = ty.trim();
-        let count = match ty.strip_prefix("[u64; ").and_then(|t| t.strip_suffix(']')) {
-            Some(n) => n.trim().parse().unwrap(),
-            None => {
-                assert_eq!(ty, "u64", "field {name}");
-                1
-            }
-        };
-        words.extend(std::iter::repeat_n(name.trim().to_string(), count));
+    let mut in_comment = false;
+    for line in exit.lines().skip(1).map(str::trim) {
+        if in_comment || line.starts_with("/*") {
+            in_comment = !line.ends_with("*/");
+            continue;
+        }
+        if line.is_empty() {
+            continue;
+        }
+        if line == "push    rax" {
+            break;
+        }
+        words.push(match line.split_whitespace().collect::<Vec<_>>().as_slice() {
+            ["pop", reg] => reg.to_string(),
+            ["add", "rsp,", "8"] => "pad".to_string(),
+            ["add", "rsp,", "0x20"] => "args+rax".to_string(),
+            _ => line.to_string(),
+        });
     }
     words
 }
 
 #[test]
-fn the_hook_frame_is_the_saved_frame_word_for_word() {
+fn the_saved_frame_is_syscall_frame_words_long() {
     let saved = saved_words();
     let words: usize = FRAME_INC
         .lines()
@@ -76,14 +81,17 @@ fn the_hook_frame_is_the_saved_frame_word_for_word() {
         .parse()
         .unwrap();
     assert_eq!(saved.len(), words, "{saved:?}");
-    assert_eq!(struct_words(), saved);
 }
 
 #[test]
-fn the_hook_reads_no_register_live_but_the_user_stack_pointer() {
-    let code = &HOOK[HOOK.find("fn capture_user_context").expect("capture")..];
-    for reg in ["rbx", "r12", "r13", "r14", "r15"] {
-        assert!(!code.contains(&format!("\"mov {{0}}, {reg}\"")), "{reg} read live");
-        assert!(code.contains(&format!("{reg}: frame.{reg}")), "{reg} not from the frame");
-    }
+fn the_return_path_restores_exactly_what_the_entry_saved() {
+    // The entry saved, lowest address first, rax then r8 and on. The return
+    // value stays in rax, so its slot is dropped with the arguments; every
+    // other word comes back in the order it was pushed, reversed, and
+    // nothing is called in between (NKA-2026-031: the signal hook that ran
+    // here once read the callee-saved five live).
+    let mut expected = vec!["args+rax".to_string()];
+    expected.extend(saved_words().into_iter().skip(1));
+    assert_eq!(restored_words(), expected);
+    assert!(!ENTRY.contains("syscall_return_signal_hook"));
 }

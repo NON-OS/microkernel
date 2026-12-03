@@ -50,7 +50,7 @@ fn the_boot_menu_choice_is_named_before_the_build() {
 
 #[test]
 fn every_promise_is_numbered_once_to_be_held() {
-    for n in [Needs::AirGapped, Needs::Hardened, Needs::AgentProof] {
+    for n in [Needs::AirGapped, Needs::Hardened, Needs::AgentProof, Needs::Consent] {
         assert_eq!(ALL.iter().filter(|&&a| a == n).count(), 1, "{n:?}");
     }
 }
@@ -61,4 +61,8 @@ fn each_line_says_who_needs_what_and_why() {
     assert_eq!(Needs::AirGapped.line(), format!("air-gapped{tail}"));
     assert_eq!(Needs::Hardened.line(), format!("hardened{tail}"));
     assert_eq!(Needs::AgentProof.line(), format!("AgentProof{tail}"));
+    let consent = Needs::Consent.line();
+    for says in ["devices would reach all memory", "VT-d or AMD-Vi", "Device memory in the boot menu"] {
+        assert!(consent.contains(says), "{says}");
+    }
 }

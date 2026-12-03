@@ -91,46 +91,6 @@ pub use safety::{
     InterruptGuard,
 };
 
-pub fn get_interrupt_stats() -> InterruptStatsExt {
-    let s = get_stats();
-    let total = s.timer_ticks
-        + s.keyboard_presses
-        + s.mouse_events
-        + s.syscalls
-        + s.page_faults
-        + s.exceptions;
-    InterruptStatsExt {
-        total,
-        per_irq: alloc::vec![
-            s.timer_ticks,
-            s.keyboard_presses,
-            s.mouse_events,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0
-        ],
-    }
-}
-
-/// Counts only, read off the tick counter, which every architecture keeps the
-/// same way. Nothing here touches a controller, so there is nothing to gate.
-pub fn get_softirq_stats() -> SoftirqStats {
-    SoftirqStats {
-        total: timer::tick_count(),
-        per_type: alloc::vec![timer::tick_count(), 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    }
-}
-
 #[derive(Default, Clone)]
 pub struct InterruptStatsExt {
     pub total: u64,

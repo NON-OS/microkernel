@@ -17,14 +17,14 @@
 //! The file key sealed under the machine root, and opened again. The root,
 //! the key and a failed opening are zeroed on every path.
 
-use nonos_vault::{open, seal, OVERHEAD};
+use nonos_vault::{open, seal, LEGACY_ROOT_LABEL, OVERHEAD};
 use nox_shield_core::custody::HardwareGuard;
 use nox_shield_core::error::CustodyError;
 use zeroize::Zeroize;
 
 use super::MachineGuard;
 
-/// The record the file key is sealed under; no other capsule names it.
+/// The record the file key is sealed under, under this capsule's own root.
 const RECORD: &[u8] = b"shield.store.file-key";
 
 impl HardwareGuard for MachineGuard {
@@ -55,19 +55,43 @@ impl HardwareGuard for MachineGuard {
     }
 
     fn unwrap_key(&self, blob: Vec<u8>) -> Result<Vec<u8>, CustodyError> {
-        let mut root = self.root()?;
-        let mut out = vec![0u8; blob.len()];
-        let opened = open(&root, RECORD, &blob, &mut out);
-        root.zeroize();
-        match opened {
-            Ok(n) => {
-                out.truncate(n);
-                Ok(out)
-            }
-            Err(_) => {
-                out.zeroize();
-                Err(CustodyError::Guard)
-            }
+        self.unwrap_rewrap(blob).map(|(key, _)| key)
+    }
+
+    /// Under this capsule's bound root first. A store kept on the data volume
+    /// before the root was bound was wrapped under the legacy root, which any
+    /// capsule holding Crypto derives (ledger H-21): opened under it, the key
+    /// is wrapped again under the bound root and the vault stores the new
+    /// wrapping in place of the old.
+    fn unwrap_rewrap(&self, blob: Vec<u8>) -> Result<(Vec<u8>, Option<Vec<u8>>), CustodyError> {
+        let root = self.root()?;
+        if let Some(key) = open_under(root, &blob) {
+            return Ok((key, None));
+        }
+        if self.live {
+            return Err(CustodyError::Guard);
+        }
+        let legacy = nonos_libc::machine_key(LEGACY_ROOT_LABEL).map_err(|_| CustodyError::Guard)?;
+        let key = open_under(legacy, &blob).ok_or(CustodyError::Guard)?;
+        let rewrapped = self.wrap(key.clone()).ok();
+        Ok((key, rewrapped))
+    }
+}
+
+/// `blob` opened under `root`; the root, and the buffer on a failed opening,
+/// are zeroed.
+fn open_under(mut root: [u8; 32], blob: &[u8]) -> Option<Vec<u8>> {
+    let mut out = vec![0u8; blob.len()];
+    let opened = open(&root, RECORD, blob, &mut out);
+    root.zeroize();
+    match opened {
+        Ok(n) => {
+            out.truncate(n);
+            Some(out)
+        }
+        Err(_) => {
+            out.zeroize();
+            None
         }
     }
 }

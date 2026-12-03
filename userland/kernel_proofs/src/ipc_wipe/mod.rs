@@ -25,6 +25,8 @@ pub mod message;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod fallible_tests;
+#[cfg(test)]
 mod watch;
 #[path = "../../../../src/ipc/nonos_channel/wipe.rs"]
 pub mod wipe;

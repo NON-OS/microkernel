@@ -67,7 +67,7 @@ def drivers.pci.stats.device_class.DeviceClassStats.new
     }
 
 /-- [nonos_x_drivers_pci_stats_device_class::drivers::pci::stats::device_class::{nonos_x_drivers_pci_stats_device_class::drivers::pci::stats::device_class::DeviceClassStats}::total]:
-    Source: 'src/drivers/pci/stats/../../../../../../../../src/drivers/pci/stats/device_class.rs', lines 90:4-110:5
+    Source: 'src/drivers/pci/stats/../../../../../../../../src/drivers/pci/stats/device_class.rs', lines 65:4-85:5
     Visibility: public -/
 def drivers.pci.stats.device_class.DeviceClassStats.total
   (self : drivers.pci.stats.device_class.DeviceClassStats) :

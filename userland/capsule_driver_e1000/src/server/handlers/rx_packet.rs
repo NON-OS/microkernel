@@ -30,7 +30,11 @@ pub fn handle(sender: u32, driver: &mut Driver, req: &Request, tx: &mut [u8]) {
             return;
         }
     };
-    if len == 0 {
+    // A frame the reply buffer cannot hold whole is refused as an empty one
+    // is: `reply` hands the kernel the buffer and a length, and that length
+    // must never reach past the buffer, whatever the part wrote.
+    let room = tx.len().saturating_sub(RESP_HDR_LEN + STATUS_LEN + RX_PAYLOAD_PREFIX_LEN);
+    if len == 0 || len as usize > room {
         // SAFETY: `driver.regs` carries the broker MmioMap base for BAR0 and
         // RDT is a 32-bit aligned offset in it; `idx` came from consume, so it
         // is below RX_DESC_COUNT.

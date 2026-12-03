@@ -8,3 +8,10 @@ mod rule;
 
 #[cfg(test)]
 mod refusal_tests;
+
+#[cfg(test)]
+#[path = "../../../build_ceiling_rule.rs"]
+mod ceiling;
+
+#[cfg(test)]
+mod ceiling_tests;

@@ -14,38 +14,6 @@ set_option maxRecDepth 2048
 
 namespace nonos_align
 
-/-- [nonos_align::boot_memory::align_up]:
-    Source: 'src/../../../../src/memory/boot_memory/manager/helpers.rs', lines 18:0-35:1 -/
-def boot_memory.align_up
-  (value : Std.U64) (align : Std.U64) : Result Std.U64 := do
-  if align = 0#u64
-  then ok value
-  else
-    let i ← align - 1#u64
-    let i1 ← lift (align &&& i)
-    if i1 != 0#u64
-    then ok value
-    else
-      let o ← lift (U64.checked_add value i)
-      match o with
-      | none => ok value
-      | some sum => let i2 ← lift (~~~ i)
-                    ok (sum &&& i2)
-
-/-- [nonos_align::boot_memory::align_down]:
-    Source: 'src/../../../../src/memory/boot_memory/manager/helpers.rs', lines 38:0-43:1 -/
-def boot_memory.align_down
-  (value : Std.U64) (align : Std.U64) : Result Std.U64 := do
-  if align = 0#u64
-  then ok value
-  else
-    let i ← align - 1#u64
-    let i1 ← lift (align &&& i)
-    if i1 != 0#u64
-    then ok value
-    else let i2 ← lift (~~~ i)
-         ok (value &&& i2)
-
 /-- [nonos_align::buddy_alloc::align_up]:
     Source: 'src/../../../../src/memory/buddy_alloc/allocator/utils.rs', lines 15:0-30:1
     Visibility: public -/
@@ -98,33 +66,21 @@ def layout_outer.manager.align.align_up
       let i4 ← lift (~~~ i)
       ok (i3 &&& i4)
 
-/-- [nonos_align::boot_align_up]:
-    Source: 'src/lib.rs', lines 18:0-20:1
-    Visibility: public -/
-def boot_align_up (value : Std.U64) (align : Std.U64) : Result Std.U64 := do
-  boot_memory.align_up value align
-
-/-- [nonos_align::boot_align_down]:
-    Source: 'src/lib.rs', lines 22:0-24:1
-    Visibility: public -/
-def boot_align_down (value : Std.U64) (align : Std.U64) : Result Std.U64 := do
-  boot_memory.align_down value align
-
 /-- [nonos_align::buddy_align_up]:
-    Source: 'src/lib.rs', lines 26:0-28:1
+    Source: 'src/lib.rs', lines 15:0-17:1
     Visibility: public -/
 def buddy_align_up
   (value : Std.Usize) (align : Std.Usize) : Result Std.Usize := do
   buddy_alloc.align_up value align
 
 /-- [nonos_align::layout_align_up]:
-    Source: 'src/lib.rs', lines 30:0-32:1
+    Source: 'src/lib.rs', lines 19:0-21:1
     Visibility: public -/
 def layout_align_up (x : Std.U64) (a : Std.U64) : Result Std.U64 := do
   layout_outer.manager.align.align_up x a
 
 /-- [nonos_align::layout_align_down]:
-    Source: 'src/lib.rs', lines 34:0-36:1
+    Source: 'src/lib.rs', lines 23:0-25:1
     Visibility: public -/
 def layout_align_down (x : Std.U64) (a : Std.U64) : Result Std.U64 := do
   layout_outer.manager.align.align_down x a
@@ -145,7 +101,7 @@ def phys_outer.helpers.align_up
          i1 * align
 
 /-- [nonos_align::phys_align_up]:
-    Source: 'src/lib.rs', lines 38:0-40:1
+    Source: 'src/lib.rs', lines 27:0-29:1
     Visibility: public -/
 def phys_align_up (value : Std.U64) (align : Std.U64) : Result Std.U64 := do
   phys_outer.helpers.align_up value align
@@ -161,7 +117,7 @@ def phys_outer.helpers.align_down
        i * align
 
 /-- [nonos_align::phys_align_down]:
-    Source: 'src/lib.rs', lines 42:0-44:1
+    Source: 'src/lib.rs', lines 31:0-33:1
     Visibility: public -/
 def phys_align_down (value : Std.U64) (align : Std.U64) : Result Std.U64 := do
   phys_outer.helpers.align_down value align

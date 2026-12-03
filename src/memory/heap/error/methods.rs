@@ -35,25 +35,4 @@ impl HeapError {
             Self::IntegrityCheckFailed => "Heap integrity check failed",
         }
     }
-
-    pub fn is_security_critical(&self) -> bool {
-        matches!(
-            self,
-            Self::DoubleFree
-                | Self::HeapCorruption
-                | Self::BufferOverflow
-                | Self::InvalidPointer
-                | Self::PointerOutOfRange
-        )
-    }
-
-    pub fn indicates_corruption(&self) -> bool {
-        matches!(
-            self,
-            Self::HeapCorruption
-                | Self::BufferOverflow
-                | Self::SizeMismatch
-                | Self::IntegrityCheckFailed
-        )
-    }
 }

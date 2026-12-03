@@ -41,8 +41,11 @@
 //!
 //! It does not stop rollback. Someone holding the disk can put back an older
 //! blob, and the seal proves the machine rather than the version. Fixing that
-//! needs a TPM NV counter per record. The only NV counter in use is the boot
-//! floor at 0x01000020, which the bootloader advances and the kernel reads.
+//! needs a TPM NV counter. The only NV counter in use is the boot floor, the
+//! protected pair at 0x01000022 and 0x01000023 that the bootloader raises
+//! under the release's policy and the kernel reads
+//! (docs/security/rollback-floor-authorisation.md); the old pair at
+//! 0x01000020 is read only to carry its floor across.
 //!
 //! It is not a place to keep something ephemeral. A capsule whose whole point
 //! is to be unlinkable between boots, like the mixnet client's identity,

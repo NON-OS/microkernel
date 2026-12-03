@@ -66,7 +66,7 @@ fn a_caller_the_vendor_did_not_prove_gets_eperm() {
 #[test]
 fn unbound_labels_are_unchanged_byte_for_byte() {
     let labels: [&[u8]; 5] =
-        [b"nonos.vault.root.v1", b"wifi/saved-networks", b"x", &[2, 1, 1], &[0xff; LABEL_MAX]];
+        [b"nonos.wallet.v1", b"audio/eq-presets", b"x", &[2, 1, 1], &[0xff; LABEL_MAX]];
     for l in labels {
         assert_eq!(bound_label(l, None).unwrap(), l);
         assert_eq!(bound_label(l, Some(&METER)).unwrap(), l);

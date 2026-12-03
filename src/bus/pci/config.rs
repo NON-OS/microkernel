@@ -38,13 +38,6 @@ pub fn pci_write32(bus: u8, device: u8, function: u8, offset: u8, value: u32) {
     crate::drivers::pci::write32_unchecked(bus, device, function, offset, value);
 }
 
-pub fn pci_write16(bus: u8, device: u8, function: u8, offset: u8, value: u16) {
-    let old = pci_read32(bus, device, function, offset & 0xFC);
-    let shift = (offset & 2) * 8;
-    let new_value = (old & !(0xFFFFu32 << shift)) | ((value as u32) << shift);
-    pci_write32(bus, device, function, offset & 0xFC, new_value);
-}
-
 pub fn pci_write8(bus: u8, device: u8, function: u8, offset: u8, value: u8) {
     let old = pci_read32(bus, device, function, offset & 0xFC);
     let shift = (offset & 3) * 8;

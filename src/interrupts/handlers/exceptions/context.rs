@@ -79,24 +79,8 @@ impl PageFaultErrorCode {
         (self.bits & 0x04) != 0
     }
 
-    pub const fn is_reserved_write(&self) -> bool {
-        (self.bits & 0x08) != 0
-    }
-
     pub const fn is_instruction_fetch(&self) -> bool {
         (self.bits & 0x10) != 0
-    }
-
-    pub const fn is_protection_key(&self) -> bool {
-        (self.bits & 0x20) != 0
-    }
-
-    pub const fn is_shadow_stack(&self) -> bool {
-        (self.bits & 0x40) != 0
-    }
-
-    pub const fn is_sgx(&self) -> bool {
-        (self.bits & 0x8000) != 0
     }
 }
 

@@ -15,12 +15,6 @@ use super::core::MMU;
 use crate::memory::addr::VirtAddr;
 
 impl MMU {
-    /// Drop every non-global TLB entry, by reloading the page-table root on
-    /// x86_64 and by the broadcast invalidate on aarch64.
-    pub fn invalidate_tlb_all(&self) {
-        crate::arch::paging::invalidate_all();
-    }
-
     /// Drop the entry covering one page.
     pub fn invalidate_tlb_page(&self, virt_addr: VirtAddr) {
         crate::arch::paging::invalidate_page(virt_addr.as_u64());

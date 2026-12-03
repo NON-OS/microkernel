@@ -95,16 +95,9 @@ syscall_entry_asm:
     push    rax
     push    r11
     call    syscall_handler
+    /* Drops the pad, both arguments and the saved rax: the return value
+       stays in rax, and nothing runs between here and the restore. */
     add     rsp, 0x20
-
-    /* The return value in the saved rax's slot: the whole saved frame,
-       SyscallSavedFrame in signal_return.rs, at rsp. */
-    push    rax
-    mov     rdi, rsp
-    sub     rsp, 8
-    call    syscall_return_signal_hook
-    add     rsp, 8
-    pop     rax
 
     pop     r8
     pop     r9

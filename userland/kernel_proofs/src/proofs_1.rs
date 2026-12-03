@@ -58,8 +58,6 @@ mod driver_scope;
 pub mod efi_time;
 #[path = "emmc_hosts/mod.rs"]
 pub mod emmc_hosts;
-#[path = "fd_fork/mod.rs"]
-pub mod fd_fork;
 #[path = "firmware_arith/mod.rs"]
 pub mod firmware_arith;
 /// When firmware's DMA protection may be let go.

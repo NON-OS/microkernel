@@ -47,3 +47,18 @@ pub mod setup;
 
 #[cfg(test)]
 mod tests;
+
+/// OP_RX_PACKET refuses a frame the reply buffer cannot hold before it
+/// builds a reply, so no reply names bytes past the buffer (ledger H-12;
+/// the behaviour is tested against e1000's handler in e1000_proofs).
+#[cfg(test)]
+#[test]
+fn rx_packet_refuses_a_frame_the_reply_buffer_cannot_hold() {
+    let src = include_str!("../../capsule_driver_igc/src/server/handlers/rx_packet.rs");
+    let room = src
+        .find("let room = tx.len().saturating_sub(RESP_HDR_LEN + STATUS_LEN + RX_PAYLOAD_PREFIX_LEN);")
+        .expect("the room left for a frame");
+    let refuse = src.find("if len == 0 || len as usize > room {").expect("the refusal");
+    let copy = src.find("copy_nonoverlapping").expect("the copy");
+    assert!(room < refuse && refuse < copy, "asked and refused before anything is copied");
+}

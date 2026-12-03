@@ -25,11 +25,45 @@
 # and it went with them (979 to 978). The PAC key and capability page crates
 # (nonos_x_pac_key, nonos_x_cap_pages) were retired with their one extracted
 # function each, packey_new and best_leaf_level, when the code they mirrored was
-# removed from the kernel (1176 to 1174).
-FLOOR = 1174
+# removed from the kernel (1176 to 1174). Deleting the code nothing called
+# retired the bindings that mirrored it, 140 functions, 70 of them
+# substantive: the capability token kinds (chain_error, multisig_constants,
+# resource_nonce_compose, resource_limits, chain_constants, audit_constants,
+# capabilities_chain_chain; 15 and 7), the semaphore (semaphore_pure,
+# sys_sync_semaphore_release; 6 and 3), the VGA colours and the IPC bus
+# statistics (vga_colors, nonos_channel_stats; 4 and 3), the fd layer, pipes
+# and fs context (pipe_buffer, utils_types, procfs_types, context_types,
+# cache_types, pipe_types, process_fd_types, procfs_pid_inode, fs_vfs_types; 35
+# and 29), the region, DMA, boot-memory and secure-memory layers (fifteen
+# crates from types_region_type to memory_secure_memory_error_predicates; 53
+# and 20), and the second PCI, serial and VGA stacks with the driver
+# validators (vga_constants, pci_types_msix, security_mmio_range,
+# drivers_security_lba, drivers_security_pci, arch_x86_64_pci_stats_types,
+# arch_x86_64_serial_types, arch_x86_64_serial_writer, x86_64_vga_ops_lock; 27
+# and 8). 1174 to 1034 proven, 533 to 463 substantive.
+# The developer workbench's decisions (nonos_x_workbench_rule) came in with a
+# refinement against formal/'s model for each of their seven functions (1034 to
+# 1041, 463 to 470 substantive).
+# The workbench record's six transitions (record_* in nonos_x_workbench_rule)
+# came with their refinement (1041 to 1047, 470 to 476 substantive).
+# The install word and the member admission check (spawn_word,
+# record_admits_members) came with the member ceiling, refined to the model's
+# spawnWord (1047 to 1049, 476 to 478 substantive).
+# The send gate's reach decision and its allowlist search (may_reach) came with
+# their refinement (1049 to 1050, 478 to 479 substantive).
+# Each workbench's identity and its forge-credential hosts (grant_cred,
+# cred_granted, normal_host) came with their refinement (1050 to 1053, 479 to
+# 482 substantive).
+# The consent strip's answer rules (rule::answer) came with their refinement
+# (1053 to 1060, 482 to 489 substantive).
+# Step 3 of the signal-delivery migration deleted the signal sets, their error
+# type and the classification helpers, and retired the four crates that
+# mirrored them (signal, signal_error, process_signal_set_bits,
+# process_signal_set_groups): 1060 to 1039 proven, 489 to 479 substantive.
+FLOOR = 1039
 GAP_CEILING = 0
 # Functions carrying a property beyond "this wrapper is its method". That
 # wrapper theorem is real, and it is what ties a manifest entry to the method a
 # theorem talks about, but on its own it says nothing about behaviour. Counting
 # the two together would be the inflation this file exists to stop.
-SUBSTANTIVE_FLOOR = 533
+SUBSTANTIVE_FLOOR = 479

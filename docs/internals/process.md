@@ -1,6 +1,6 @@
-# process, sched, smp and context
+# process, sched and smp
 
-`src/process/` owns process lifecycle and all per-process state: the process control block and table, address spaces, file-descriptor tables, signals, the foreign (Linux) guests, exit and teardown: and, as a submodule, the canonical scheduler. `src/sched/`, `src/smp/` and `src/context/` sit beside it: `sched` is a thin forwarding shim onto the real scheduler, `smp` starts and coordinates the other CPUs, and `context` tracks what the current CPU is running.
+`src/process/` owns process lifecycle and all per-process state: the process control block and table, address spaces, signals, the foreign (Linux) guests, exit and teardown: and, as a submodule, the canonical scheduler. `src/sched/` and `src/smp/` sit beside it: `sched` is a thin forwarding shim onto the real scheduler, and `smp` starts and coordinates the other CPUs.
 
 ## How a process runs, preempts and exits
 
@@ -32,7 +32,7 @@ src/process/
   scheduler/       THE canonical scheduler (see below)
   signal/          signal frames and queues
   userspace/       the user-mode transition and its asm
-  accounting/, fd_table.rs, manager.rs, alarm.rs, caps.rs
+  accounting/, manager.rs, alarm.rs, caps.rs
 ```
 
 | Item | Where | What it does |
@@ -40,6 +40,7 @@ src/process/
 | `struct ProcessControlBlock` | `src/process/core/pcb.rs:31` | The PCB: one process's whole state. |
 | `create_process` | `src/process/core/table/create.rs:27` | Allocate a new process in the table. |
 | `context_switch` | `src/process/core/api.rs:54` | Switch the CPU to a given pid. |
+| `update_load_averages` / `load_averages_fixed` | `src/process/scheduler/loadavg/mod.rs` | Fold the runnable count into the 1, 5 and 15 minute load averages on the timer tick; read them for `MkProcStat`. |
 | `teardown` | `src/process/exit/teardown.rs:21` | Tear a process down; releases its hardware claims at `:48-51`. |
 | `exit_and_yield` | `src/process/exit/exit_and_yield.rs:26` | Exit the current process and reschedule; never returns. |
 | `exec_process` | `src/process/userspace/transitions.rs:28` | Enter user mode for a process image. |
@@ -59,7 +60,6 @@ src/process/
 | `sleep_until` | `src/process/scheduler/dispatch/sleep.rs:19` | Sleep a pid until a wake time. |
 | `tick` / `yield_now` | `src/process/scheduler/preemption/mod.rs:33` / `:35` | The preemption tick and voluntary yield. |
 | `struct RunQueue` | `src/process/scheduler/runqueue/types.rs:20` | The run queue itself. |
-| `set_policy` / `set_affinity` | `src/process/scheduler/policy.rs:47` / `:122` | Back `sched_setscheduler` and affinity. |
 
 ## sched
 
@@ -80,20 +80,9 @@ src/process/
 
 `init_bsp` is called from the core-services init stage and `start_aps` from `start_secondary.rs`. `smp` injects its IPI vectors **into** [interrupts](interrupts.md) (`src/interrupts/idt/table.rs:44`), and `src/smp/preempt.rs:42` calls back into the scheduler.
 
-## context
-
-`src/context/` is a small current-execution-context tracker: whether the CPU is in the kernel or running a specific process (its pid, capability word and page table), and the capability checks that reads. It is distinct from `src/process/context/`, which holds the saved register state.
-
-| Item | Where | What it does |
-|---|---|---|
-| `enum ExecutionContext` | `src/context/types.rs:58` | Kernel vs a specific process. |
-| `get_current_context` | `src/context/current.rs:78` | Read the current execution context. |
-| `set_process_context` | `src/context/current.rs:106` | Set pid + capabilities + page table on a switch. |
-| `require_capability` | `src/context/capability.rs:38` | Require a capability or return a `ContextError`. |
-
 ## Wiring
 
-- **process** is reached from [kernel_core](kernel-core.md) spawn, from [interrupts](interrupts.md) exception handlers (which call `exit_and_yield` to kill a faulting process), and from the [syscall](syscall.md) layer; it calls out to the [hardware](hardware.md) broker (claim release), [context](#context) and the paging layer in [memory](memory.md).
+- **process** is reached from [kernel_core](kernel-core.md) spawn, from [interrupts](interrupts.md) exception handlers (which call `exit_and_yield` to kill a faulting process), and from the [syscall](syscall.md) layer; it calls out to the [hardware](hardware.md) broker (claim release) and the paging layer in [memory](memory.md).
 - **scheduler** is reached almost entirely through the `sched` shim; the timer path in [interrupts](interrupts.md) is its main driver.
 - **smp** is called from [kernel_core](kernel-core.md) init, installs gates into [interrupts](interrupts.md), and calls the scheduler to preempt.
 

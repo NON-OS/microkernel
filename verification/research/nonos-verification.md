@@ -185,7 +185,7 @@ mechanism by which the system decides what any code may do.
 
 The system is RAM-resident and keeps no mutable state on disk; a power cycle
 leaves nothing behind, the ZeroState model the name refers to. This makes the
-zeroization guarantee (Theorem 10t) load-bearing rather than hygienic: since
+zeroization guarantee (Theorem 10s) load-bearing rather than hygienic: since
 memory is the only medium that carries state across a capsule's life, scrubbing
 freed memory is what prevents one tenant's data from reaching another.
 
@@ -361,18 +361,12 @@ nothing or writes wholly inside a segment.
 
 ## Resource allocation and dispatch
 
-**Theorem 10a (Descriptor allocation; `FdAlloc.alloc_free`, `alloc_lowest`,
-`alloc_none_full`).** The file-descriptor allocator returns the least free
-descriptor at or above the floor: an allocated descriptor lies in the window and
-was free, every descriptor from the floor up to it was in use, and the allocator
-declines exactly when the whole window is occupied.
-
-**Theorem 10b (Process identifiers; `PidAlloc.chosen_pid_ne_zero`,
+**Theorem 10a (Process identifiers; `PidAlloc.chosen_pid_ne_zero`,
 `chosen_pid_inactive`).** The identifier the selector returns is never the
 reserved value zero and is not already live, and the counter stored back never
 wraps to zero, so two processes never share an identifier.
 
-**Theorem 10c (Syscall dispatch; `SyscallRoute.route_unclaimed_is_enosys`,
+**Theorem 10b (Syscall dispatch; `SyscallRoute.route_unclaimed_is_enosys`,
 `route_earlier_shadows`, `route_append_stable`).** Every system call has exactly
 one owner, decided by the fixed order of the handler groups: an unclaimed number
 is refused with the error sentinel, the first group to claim a number decides the
@@ -381,14 +375,14 @@ already owns.
 
 ## The multisignature and the Wi-Fi trusted path
 
-**Theorem 10d (Threshold authority; `MultiSig.valid_config`,
+**Theorem 10c (Threshold authority; `MultiSig.valid_config`,
 `threshold_backed_by_distinct_authorized`).** A multisignature configuration is
 accepted only as a well-formed $k$-of-$n$ with $1 \le k \le n$ within the signer
 cap, a signature is recorded only from an authorized signer who has not already
 signed, and a met threshold is therefore backed by at least $k$ distinct
 authorized signatures, never by duplicates or outsiders.
 
-**Theorem 10e (WPA2 handshake and replay; `Wpa2Handshake.install_requires_valid_msg3`,
+**Theorem 10d (WPA2 handshake and replay; `Wpa2Handshake.install_requires_valid_msg3`,
 `CcmpReplay.no_redelivery`).** The Wi-Fi supplicant installs keys only on a
 message 3 whose integrity code verifies under the derived key and whose nonce
 repeats the bound authenticator nonce, and a received packet number is delivered
@@ -401,25 +395,25 @@ The allocator and page-table invariants underwrite every other guarantee, since
 a proof about a mapping is only meaningful if the mapping is what the proof
 assumes.
 
-**Theorem 10f (Physical frame allocation; `Buddy`, `Bitmap`).** The buddy
+**Theorem 10e (Physical frame allocation; `Buddy`, `Bitmap`).** The buddy
 allocator returns an aligned block of the requested order that lies inside the
 managed region, and the frame bitmap's index arithmetic is a bijection between a
 frame number and its bit position, so a frame is neither double-allocated nor
 lost. Freeing a block restores exactly the bits its allocation cleared.
 
-**Theorem 10g (Reference counting and copy-on-write; `Refcount`, `Cow`).** A
+**Theorem 10f (Reference counting and copy-on-write; `Refcount`, `Cow`).** A
 shared page is copied before the first write and never before, and a page whose
 reference count reaches zero is reclaimed exactly once; the count is a faithful
 tally of the live references, so no page is freed while a mapping still names it
 and none leaks after the last is dropped.
 
-**Theorem 10h (Address-space structure; `Vma`, `PageTable`, `Tlb`).** The
+**Theorem 10g (Address-space structure; `Vma`, `PageTable`, `Tlb`).** The
 virtual-memory-area list holds pairwise-disjoint ranges, so no two regions of an
 address space overlap; a page-table walk and its inverse agree; and a
 translation-lookaside-buffer entry is invalidated whenever the mapping it caches
 is changed, so a stale translation is never observed.
 
-**Theorem 10i (Memory grants; `MemGrant`, `Interval`).** A grant of a memory
+**Theorem 10h (Memory grants; `MemGrant`, `Interval`).** A grant of a memory
 region confers access to exactly that interval and no superset, and the
 interval algebra the broker uses to decide containment and overlap is sound:
 containment is transitive and overlap is symmetric and decidable, so a grant
@@ -431,48 +425,47 @@ Every lock in the kernel carries a proof that it provides the exclusion its
 callers assume, which is the property that makes the concurrent reasoning above
 valid.
 
-**Theorem 10j (Mutual exclusion; `Spinlock`, `Mutex`, `Ticket`).** At most one
+**Theorem 10i (Mutual exclusion; `Spinlock`, `Mutex`, `Ticket`).** At most one
 thread holds the lock at any time; a ticket lock additionally serves waiters in
 arrival order, so acquisition is fair and starvation-free. The lock and unlock
 operations are inverses on the held state.
 
-**Theorem 10k (Reader-writer and sequence locks; `Rwlock`, `Seqlock`).** The
-reader-writer lock admits any number of readers or a single writer but never
-both, and the sequence lock's even-odd counter discipline lets a reader detect
-any writer that overlapped its critical section, so a torn read is always caught
-and retried rather than returned.
+**Theorem 10j (Sequence lock; `Seqlock`).** The sequence lock's even-odd
+counter discipline lets a reader detect any writer that overlapped its critical
+section, so a torn read is always caught and retried rather than returned. The
+kernel's `SeqLock` follows it, and so does the clock page, written by `publish`
+and read by the C library.
 
-**Theorem 10l (Counting semaphore and futex; `Semaphore`, `Futex`).** The
-semaphore count never goes negative and equals the initial permits plus signals
-minus successful waits; the futex wait queue releases waiters in first-in
-first-out order and a wake never loses a waiter that was enqueued before it.
+**Theorem 10k (Futex; `Futex`).** The futex wait queue releases waiters in
+first-in first-out order and a wake never loses a waiter that was enqueued
+before it.
 
-**Theorem 10m (Barriers; `Barrier`).** A barrier releases no participant until
+**Theorem 10l (Barriers; `Barrier`).** A barrier releases no participant until
 all have arrived, and once released it resets cleanly for the next round, so no
 thread races ahead of a phase boundary.
 
 ## Concurrent reclamation and lifecycle
 
-**Theorem 10n (Epoch reclamation; `Epoch`).** Under the epoch scheme a fresh
+**Theorem 10m (Epoch reclamation; `Epoch`).** Under the epoch scheme a fresh
 reader always enters the current epoch and never the previous one, so the count
 of readers in the old epoch only ever falls; reclamation of that epoch is safe
 once the count reaches zero, and a grace period, being a sequence of exits from a
 count that never grows, always terminates.
 
-**Theorem 10o (Process teardown; `Reaper`, `Spawn`).** A reaped process releases
+**Theorem 10n (Process teardown; `Reaper`, `Spawn`).** A reaped process releases
 every resource it held exactly once, and the spawn admission accumulates only
 capabilities the policy authorizes, so a process begins with no authority it was
 not granted and ends holding none.
 
 ## Interprocess communication and scheduling
 
-**Theorem 10p (Message and endpoint invariants; `Ipc`, `Endpoint`, `Ring`).** A
+**Theorem 10o (Message and endpoint invariants; `Ipc`, `Endpoint`, `Ring`).** A
 message accepted for delivery has a length within the endpoint's bound, the ring
 buffer that carries it never reports full while it can still admit an entry and
 never overwrites an unconsumed one, and an endpoint delivers a message only to a
 holder of the matching receive authority.
 
-**Theorem 10q (Fair scheduling and rate limiting; `Scheduler`, `Priority`,
+**Theorem 10p (Fair scheduling and rate limiting; `Scheduler`, `Priority`,
 `Quota`, `TokenBucket`).** The scheduler's priority walk selects a runnable
 thread of the highest ready class and never starves a lower class indefinitely
 under the aging discipline; a quota is a monotone ceiling that admits a request
@@ -482,13 +475,13 @@ burst.
 
 ## Cryptographic structure and key lifecycle
 
-**Theorem 10r (Nonce and randomness discipline; `Nonce`, `Rng`, `Crypto`).** A
+**Theorem 10q (Nonce and randomness discipline; `Nonce`, `Rng`, `Crypto`).** A
 composed nonce is injective in its counter within a timestamp, so two draws in
 the same interval never collide and the counter is recoverable; the
 random-number interface never returns from an uninitialized pool; and the
 crypto-facing length and domain invariants the higher layers rely on hold.
 
-**Theorem 10s (Signing-key lifecycle; `SigningKey`, `KeyLifecycle`).** A signing
+**Theorem 10r (Signing-key lifecycle; `SigningKey`, `KeyLifecycle`).** A signing
 key is honored only within its validity window and only if it has not been
 revoked and its rollback index has not regressed; a key past its window, revoked,
 or presenting a stale index is refused, and the per-boot session key and nonce
@@ -496,7 +489,7 @@ scope every mint to the boot that issued it.
 
 ## Zeroization and residue
 
-**Theorem 10t (No cross-lifetime residue; `Zeroization`, `Zeroize`).** Freed
+**Theorem 10s (No cross-lifetime residue; `Zeroization`, `Zeroize`).** Freed
 memory is scrubbed before it can be reallocated, so no byte of a previous
 tenant's data survives into a later allocation; the scrub covers the whole region
 and leaves no tail, which is the property the RAM-resident, leave-nothing-behind
@@ -504,20 +497,20 @@ model depends on.
 
 ## Filesystem, paths, and parsers
 
-**Theorem 10u (Path safety and store operations; `Vfs`, `Path`, `BlockIO`).**
+**Theorem 10t (Path safety and store operations; `Vfs`, `Path`, `BlockIO`).**
 Path canonicalization resolves to a location inside the permitted subtree and the
 read-only `/capsules` guard resists slash-smuggling and traversal, so no crafted
 path escapes its jail; the block-store operations preserve the on-disk invariant
 that an accepted request stays within the device, round-tripping through the
 store without corruption.
 
-**Theorem 10v (Network parser totality; `NetParse`, `UsbHid`).** The network and
+**Theorem 10u (Network parser totality; `NetParse`, `UsbHid`).** The network and
 human-interface parsers are total over hostile input: they terminate without
 panic and never read past the frame they were given, on every input, so a
 malformed packet or descriptor is rejected rather than able to derail the
 handler.
 
-**Theorem 10w (IOMMU mapping discipline; `Iommu`).** An IOMMU mapping, where the
+**Theorem 10v (IOMMU mapping discipline; `Iommu`).** An IOMMU mapping, where the
 backend is engaged, grants a device access to exactly the pages the broker
 authorized and no others, so a device cannot address memory outside a window it
 was explicitly given; where the backend is not engaged the guarantee reduces to
@@ -914,15 +907,15 @@ frame bitmap, copy-on-write and reference counting, the page-table and TLB
 discipline, the address-space region algebra, the memory-mapped-IO and IOMMU
 mapping rules, buffer-bounds safety, demand paging, and RELRO load protection.
 
-**Process, scheduling, and lifecycle (11).** `Scheduler`, `Priority`, `Quota`,
-`TokenBucket`, `PidAlloc`, `FdAlloc`, `Fd`, `Spawn`, `Reaper`, `Epoch`, `Signal`.
-The priority scheduler, the rate limiters, the process- and descriptor-identifier
-allocators, the descriptor table, spawn admission, teardown, epoch reclamation,
+**Process, scheduling, and lifecycle (10).** `Scheduler`, `Priority`, `Quota`,
+`TokenBucket`, `PidAlloc`, `Fd`, `Spawn`, `Reaper`, `Epoch`, `Signal`.
+The priority scheduler, the rate limiters, the process-identifier
+allocator, the descriptor table, spawn admission, teardown, epoch reclamation,
 and signal delivery.
 
-**Synchronization (8).** `Spinlock`, `Mutex`, `Ticket`, `Rwlock`, `Seqlock`,
-`Semaphore`, `Futex`, `Barrier`. Mutual exclusion, fair ticketing, reader-writer
-and sequence locks, counting semaphores, the futex queue, and barriers.
+**Synchronization (6).** `Spinlock`, `Mutex`, `Ticket`, `Seqlock`, `Futex`,
+`Barrier`. Mutual exclusion, fair ticketing, the sequence lock, the futex queue,
+and barriers.
 
 **Interprocess communication and dispatch (7).** `Ipc`, `Endpoint`, `Ring`,
 `Dispatch`, `Syscall`, `SyscallRoute`, `ServiceRegistry`. Message and endpoint

@@ -85,9 +85,6 @@ impl PageMapping {
     pub const fn is_user(&self) -> bool {
         self.process_id.is_some()
     }
-    pub const fn is_huge(&self) -> bool {
-        matches!(self.size, PageSize::Size2MiB | PageSize::Size1GiB)
-    }
     pub const fn is_shared(&self) -> bool {
         self.reference_count > 1 || self.permissions.contains(PagePermissions::SHARED)
     }

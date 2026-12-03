@@ -39,11 +39,6 @@ pub struct NonosIdCertificate {
 }
 
 impl NonosIdCertificate {
-    pub fn metadata_str(&self) -> &str {
-        let n = self.metadata_len as usize;
-        core::str::from_utf8(&self.metadata[..n]).unwrap_or("")
-    }
-
     pub fn namespace_matches(&self, namespace: &str) -> bool {
         self.namespace_globs.iter().any(|g| glob_match(g.as_str(), namespace))
     }

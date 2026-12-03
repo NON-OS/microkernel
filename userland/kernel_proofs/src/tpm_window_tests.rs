@@ -46,3 +46,16 @@ fn the_mmio_grant_path_forbids_the_tpm_window() {
     assert!(FORBIDDEN_TPM.contains("crate::arch::tpm_window()"));
     assert!(FORBIDDEN_TPM.contains("out.push((base, base.saturating_add(len)));"));
 }
+
+/// A CRB part's control area and buffers outside the window (AMD's firmware
+/// TPM, in reserved memory) are in both lists too, asked of the one function
+/// that finds them (src/security/tpm/crb/reach.rs).
+#[test]
+fn both_lists_keep_a_crb_parts_memory_outside_the_window() {
+    let body = &PROTECTED[PROTECTED.find("fn protected(").expect("protected")..];
+    let reach = body.find("crate::security::tpm::crb::reach()").expect("the CRB part's memory is asked for");
+    assert!(body[reach..].contains("return Some(Hardware::Tpm);"), "and refused as the TPM");
+    let msix = body.find("protected_regions()").expect("the last check");
+    assert!(reach < msix, "before the function's last check");
+    assert!(FORBIDDEN_TPM.contains("out.extend_from_slice(crate::security::tpm::crb::reach());"));
+}

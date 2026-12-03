@@ -29,6 +29,8 @@ mod syscall_frame_tests;
 #[cfg(test)]
 mod tpm_window_tests;
 #[cfg(test)]
+mod tpm_seal_finish_pin;
+#[cfg(test)]
 mod live_boot_tests;
 #[cfg(test)]
 mod caps_lock_order_tests;
@@ -56,6 +58,9 @@ mod isolation;
 pub mod iommu_command;
 #[cfg(kani)]
 mod kani_proofs;
+// MkJob's decision, as the kernel makes it (docs/kernel/job-control-stop.md).
+#[cfg(any(test, kani))]
+mod job_control;
 pub mod memory;
 pub mod pci_quirk_bits;
 #[cfg(test)]
@@ -90,5 +95,8 @@ pub mod sys;
 pub mod syscall;
 pub mod time;
 pub mod usercopy;
+pub mod workbench_rule;
 #[cfg(test)]
 mod dead_parser_tests;
+#[cfg(test)]
+mod iommu_docs_tests;

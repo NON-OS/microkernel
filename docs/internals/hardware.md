@@ -16,13 +16,11 @@ These three modules are the kernel's device layer, and the division between them
 
 ## drivers
 
-`src/drivers/mod.rs` declares only `pci` and `security`, and re-exports `init_pci` (`src/drivers/mod.rs:24-32`). These are the **only** driver modules in the kernel: PCI enumeration, which the microkernel boot path needs, and the validators. The kernel drives no RNG device; its entropy is the CPU's and the entropy capsule's. Every other driver is a userland capsule under `src/hardware/*_capsule/`. The `security` submodule is driver-facing validators (DMA/MMIO/LBA/PCI bounds and rate limiting) used across the trusted paths.
+`src/drivers/mod.rs` declares only `pci`, and re-exports `init_pci`. It is the **only** driver module in the kernel: PCI enumeration, which the microkernel boot path needs. The kernel drives no RNG device; its entropy is the CPU's and the entropy capsule's. Every other driver is a userland capsule under `src/hardware/*_capsule/`. The bounds a driver capsule is held to are the broker's grants (`src/hardware/broker/`).
 
 | Item | Where | What it does |
 |---|---|---|
 | `init_pci` | `src/drivers/pci/manager/global.rs:30` | Initialize the kernel PCI manager. |
-| `validate_dma_buffer` | `src/drivers/security/dma.rs` (via `mod.rs:28-32`) | Bounds-check a DMA buffer. |
-| `struct RateLimiter` | `src/drivers/security/rate_limiter.rs:58` | Per-driver operation rate limiting. |
 
 ## Parts
 

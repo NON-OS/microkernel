@@ -57,45 +57,6 @@ impl BigUint {
         Self::normalize(result)
     }
 
-    pub fn ct_swap(condition: u64, a: &mut Self, b: &mut Self) {
-        let mask = 0u64.wrapping_sub(condition);
-        let max_len = core::cmp::max(a.limbs.len(), b.limbs.len());
-
-        while a.limbs.len() < max_len {
-            a.limbs.push(0);
-        }
-        while b.limbs.len() < max_len {
-            b.limbs.push(0);
-        }
-
-        for i in 0..max_len {
-            let diff = (a.limbs[i] ^ b.limbs[i]) & mask;
-            a.limbs[i] ^= diff;
-            b.limbs[i] ^= diff;
-        }
-
-        *a = Self::normalize(core::mem::take(&mut a.limbs));
-        *b = Self::normalize(core::mem::take(&mut b.limbs));
-    }
-
-    pub fn set_bit(&mut self, i: usize, value: bool) {
-        let limb_idx = i / LIMB_BITS;
-        let bit_idx = i % LIMB_BITS;
-
-        while limb_idx >= self.limbs.len() {
-            self.limbs.push(0);
-        }
-
-        if value {
-            self.limbs[limb_idx] |= 1u64 << bit_idx;
-        } else {
-            self.limbs[limb_idx] &= !(1u64 << bit_idx);
-            while self.limbs.len() > 1 && self.limbs.last() == Some(&0) {
-                self.limbs.pop();
-            }
-        }
-    }
-
     pub fn trailing_zeros(&self) -> usize {
         if self.is_zero() {
             return 0;

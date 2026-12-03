@@ -33,11 +33,11 @@ fn the_hold_is_set_and_cleared_only_for_the_boot_framebuffer() {
     let head = [
         "externcratealloc;usealloc::vec::Vec;usespin::MutexGuard;",
         "usesuper::register::is_boot_framebuffer;usecrate::hardware::broker::claim::Claim;",
-        "usecrate::kernel_core::init::framebuffer::{set_held,taken,wait_quiet};",
+        "usecrate::kernel_core::init::framebuffer::{leave_no_code,set_held,taken,wait_quiet};",
         "usecrate::sys::serial;",
         "pub(incrate::hardware::broker)fnadmitted(claims:MutexGuard<'static,Vec<Claim>>,",
         "id:u64){ifis_boot_framebuffer(id){set_held(true);drop(claims);wait_quiet();",
-        "say(true);}}pub(incrate::hardware::broker)fnreleased(device_id:u64)->bool{",
+        "leave_no_code();say(true);}}pub(incrate::hardware::broker)fnreleased(device_id:u64)->bool{",
         "letfb=is_boot_framebuffer(device_id);iffb{set_held(false);}fb}",
         "pub(incrate::hardware::broker)fnsay(held:bool){letline:&[u8]=ifheld{b\"",
     ]

@@ -24,6 +24,5 @@ mod manager;
 pub use canary::*;
 pub use cfi::*;
 pub use config::*;
-pub use flags::*;
 pub use global::*;
 pub use manager::*;

@@ -31,8 +31,7 @@ import sys
 from pathlib import Path
 
 # The paths that may copy a process's bytes to serial, each behind the gate.
-COPIES: tuple = ("src/syscall/microkernel/debug.rs", "src/syscall/microkernel/stdout_write.rs",
-                 "src/fs/fd/syscalls/stdio.rs")
+COPIES: tuple = ("src/syscall/microkernel/debug.rs", "src/syscall/microkernel/stdout_write.rs")
 # Raw byte writers that are not a process's bytes, and why.
 BYTES: dict = {"src/arch/x86_64/diag/fatal_notice.rs": "the kernel's own fatal notice",
                "src/boot/panic/end.rs": "the kernel's own panic line"}

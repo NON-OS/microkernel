@@ -20,7 +20,6 @@
 // duplicate and would also force address-space allocation before
 // the paging manager is wired up.
 
-use super::pcb::ProcessControlBlock;
 use super::table::{CURRENT_PID, PROCESS_TABLE};
 use core::sync::atomic::Ordering;
 
@@ -31,10 +30,6 @@ pub(crate) fn init_system_processes() {
     // installs init.
     debug_assert_eq!(CURRENT_PID.load(Ordering::Acquire), 0);
     let _ = PROCESS_TABLE.get_all_processes();
-}
-
-pub fn get_init_process() -> Option<alloc::sync::Arc<ProcessControlBlock>> {
-    PROCESS_TABLE.find_by_pid(1)
 }
 
 pub fn reparent_orphans(dead_pid: u32) {

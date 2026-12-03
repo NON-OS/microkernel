@@ -41,7 +41,11 @@ this directory with its git object id, this file left out, hashed with
 and compares; `nonos-ci/run-static-checks.sh` runs it, and CI runs that
 through the `static-tree` flake check (`tools/nix/checks.nix`). It hashes
 `HEAD`, so it checks committed state, which is what CI builds. Any committed change
-to a file under this directory changes the hash and fails the check. It pins
+to a file under this directory changes the hash and fails the check. The
+`static-tree` check commits a throwaway copy whose `.gitattributes` has its
+`[attr]` line commented out (git 2.55 refuses that macro below the top
+level), so the script lists `.gitattributes` with the hash of its text with
+that one edit undone; any other change to it still moves the hash. It pins
 the bytes vendored here, and says nothing of upstream by itself; the upstream
 commit above is what ties them to PQClean.
 
@@ -55,8 +59,8 @@ To intentionally update the snapshot:
 
 1. Replace the tree contents.
 2. Run `git add third_party/pqclean`.
-3. Commit, then read the new hash the way the check computes it:
-   `git ls-tree -r HEAD third_party/pqclean | grep -v PROVENANCE.md | git hash-object --stdin`.
+3. Commit, then run `nonos-ci/check-pqclean-pin.sh`; on drift it prints
+   the hash it computed for the committed files.
 4. Update `PQCLEAN_TREE_SHA` above and in `nonos-ci/check-pqclean-pin.sh`.
 5. Re-run the host-signer test suite (`cd nonos-sign && cargo test
    --release --test artifacts`) and confirm the manifest verifier still

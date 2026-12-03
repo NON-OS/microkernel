@@ -27,6 +27,9 @@ fi
 
 if [ -f "$RT/Cargo.toml" ]; then
     echo "[nonos-pack] building startup object (nonos-rt _start)"
+    # rustc writes --emit obj= into an existing directory only, and a fresh
+    # clone has no target/ yet.
+    mkdir -p "$(dirname "$RTOBJ")"
     cargo rustc --manifest-path "$RT/Cargo.toml" --release --target "$TGT" \
         -Zbuild-std=core -- --emit "obj=$RTOBJ" >/dev/null
 elif [ ! -f "$RTOBJ" ]; then

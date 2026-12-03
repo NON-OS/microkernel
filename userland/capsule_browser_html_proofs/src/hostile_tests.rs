@@ -51,3 +51,24 @@ fn misnested_formatting_floods_stay_bounded() {
     assert!(depth(&d) <= MAX_DEPTH + 1);
     assert!(took < 2_000, "formatting flood took {took} ms");
 }
+
+/// Table, tbody, tr and td fill the stack to the cap; the span closes the
+/// cell to make room. `</tbody>` must not then drain the root, nor the `<a>`s
+/// underflow the adoption agency.
+#[test]
+fn a_cell_at_the_depth_cap_keeps_the_root_open() {
+    let html = "<div>".repeat(250) + "<table><td><span></tbody><a>x<div><a>end";
+    let d = doc(&html);
+    check(&d);
+    assert!(depth(&d) <= MAX_DEPTH + 1, "depth {}", depth(&d));
+    let roots: Vec<&str> = d.nodes[0].children.iter().map(|&c| d.nodes[c].tag.as_str()).collect();
+    assert_eq!(roots, ["html"], "the document root has other children");
+    let body = all(&d, "body");
+    assert_eq!(body.len(), 1);
+    let end = d.nodes.iter().position(|n| n.text == "end").expect("text after the cell");
+    let mut at = end;
+    while at != 0 && at != body[0] {
+        at = d.nodes[at].parent;
+    }
+    assert_eq!(at, body[0], "text after the cell left the body");
+}

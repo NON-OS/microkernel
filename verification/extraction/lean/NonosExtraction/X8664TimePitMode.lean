@@ -76,7 +76,7 @@ def arch.x86_64.time.pit.mode.Mode.bits
     ok arch.x86_64.time.pit.command.MODE_5
 
 /-- [nonos_x_x86_64_time_pit_mode::arch::x86_64::time::pit::mode::{nonos_x_x86_64_time_pit_mode::arch::x86_64::time::pit::mode::Mode}::is_periodic]:
-    Source: 'src/arch/x86_64/time/pit/../../../../../../../../../src/arch/x86_64/time/pit/mode.rs', lines 55:4-57:5
+    Source: 'src/arch/x86_64/time/pit/../../../../../../../../../src/arch/x86_64/time/pit/mode.rs', lines 43:4-45:5
     Visibility: public -/
 def arch.x86_64.time.pit.mode.Mode.is_periodic
   (self : arch.x86_64.time.pit.mode.Mode) : Result Bool := do
@@ -89,7 +89,7 @@ def arch.x86_64.time.pit.mode.Mode.is_periodic
   | arch.x86_64.time.pit.mode.Mode.HardwareStrobe => ok false
 
 /-- [nonos_x_x86_64_time_pit_mode::arch::x86_64::time::pit::mode::{nonos_x_x86_64_time_pit_mode::arch::x86_64::time::pit::mode::Mode}::is_oneshot]:
-    Source: 'src/arch/x86_64/time/pit/../../../../../../../../../src/arch/x86_64/time/pit/mode.rs', lines 59:4-67:5
+    Source: 'src/arch/x86_64/time/pit/../../../../../../../../../src/arch/x86_64/time/pit/mode.rs', lines 47:4-55:5
     Visibility: public -/
 def arch.x86_64.time.pit.mode.Mode.is_oneshot
   (self : arch.x86_64.time.pit.mode.Mode) : Result Bool := do

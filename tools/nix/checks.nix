@@ -58,9 +58,10 @@ let
     # git, a hard error from git 2.55 on. The vendored pqclean tree ships such
     # a macro (third_party/pqclean/.gitattributes), so neutralize any [attr]
     # line in a third_party/ .gitattributes in this throwaway working copy,
-    # or the git add below fails. The committed files and the pqclean
-    # tree-hash pin (read from HEAD) are untouched, and third_party is already
-    # out of scope for our whitespace gates.
+    # or the git add below fails. The committed files are untouched; the
+    # pqclean pin check reads this copy's HEAD and undoes the same edit before
+    # it hashes .gitattributes (nonos-ci/check-pqclean-pin.sh). third_party is
+    # already out of scope for our whitespace gates.
     find third_party -name .gitattributes -type f \
       -exec sed -i 's/^\[attr\]/# [attr]/' {} + 2>/dev/null || true
     git init -q . && git add -A && git -c user.name=nix -c user.email=nix@localhost commit -q -m tree

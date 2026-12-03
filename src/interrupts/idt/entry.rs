@@ -53,21 +53,6 @@ impl EntryOptions {
             ist_index: None,
         }
     }
-
-    pub const fn with_privilege_level(mut self, level: PrivilegeLevel) -> Self {
-        self.privilege_level = level;
-        self
-    }
-
-    pub const fn with_ist_index(mut self, index: u8) -> Self {
-        self.ist_index = Some(index);
-        self
-    }
-
-    pub const fn user_callable(mut self) -> Self {
-        self.privilege_level = PrivilegeLevel::Ring3;
-        self
-    }
 }
 
 impl Default for EntryOptions {

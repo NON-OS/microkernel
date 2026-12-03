@@ -17,35 +17,16 @@
 pub mod entry_marker;
 pub mod firmware;
 pub mod handoff;
-mod init;
 
 #[cfg(target_arch = "x86_64")]
 pub mod main;
 
 pub(crate) mod panic;
 mod stop;
-pub mod vga;
 
 pub use handoff::{get_handoff, is_initialized, total_memory};
 pub use handoff::{BootHandoffV1, HandoffError, HANDOFF_MAGIC, HANDOFF_VERSION};
-pub use init::{
-    init_early, init_panic_handler, init_vga_output, serial_print_wrapper as _serial_print,
-};
 pub use panic::{
     disable_interrupts, enable_interrupts, halt, halt_loop, interrupts_enabled, without_interrupts,
 };
 pub use stop::stop;
-pub use vga::{clear_screen, show_boot_splash, write_string};
-
-#[macro_export]
-macro_rules! serial_print {
-    ($($arg:tt)*) => {
-        $crate::boot::_serial_print(format_args!($($arg)*))
-    };
-}
-
-#[macro_export]
-macro_rules! serial_println {
-    () => { $crate::serial_print!("\n") };
-    ($($arg:tt)*) => { $crate::serial_print!("{}\n", format_args!($($arg)*)) };
-}

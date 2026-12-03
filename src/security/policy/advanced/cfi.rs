@@ -30,9 +30,6 @@ impl CFI {
     pub fn new() -> Self {
         Self { enabled: AtomicBool::new(false), targets: RwLock::new(BTreeMap::new()) }
     }
-    pub fn add_target(&self, addr: u64, sig: u32) {
-        self.targets.write().insert(addr, sig);
-    }
     pub fn validate(&self, addr: u64) -> bool {
         if !self.enabled.load(Ordering::Relaxed) {
             return true;

@@ -17,25 +17,5 @@
 extern crate alloc;
 
 use super::numa::NumaDistances;
-use super::table::Slit;
-use alloc::vec::Vec;
 
-impl NumaDistances {
-    pub fn nodes_within_distance(&self, node: usize, max_dist: u8) -> Vec<usize> {
-        let mut result = Vec::new();
-        if node >= self.node_count {
-            return result;
-        }
-        for i in 0..self.node_count {
-            if i == node {
-                continue;
-            }
-            if let Some(d) = self.distance(i, node) {
-                if d <= max_dist && d != Slit::UNREACHABLE {
-                    result.push(i);
-                }
-            }
-        }
-        result
-    }
-}
+impl NumaDistances {}

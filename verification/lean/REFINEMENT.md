@@ -32,22 +32,15 @@ contract the code owes. Moving an entry to level 2 or 1 is tracked work.
 
 | Module | Kernel code | Proof crate |
 | --- | --- | --- |
-| `Semaphore` | `src/sys/sync/semaphore` | `userland/sync_proofs` (differential tests and Kani over the permit arithmetic in `pure.rs`) |
 | `Seqlock` | `src/sys/sync/seqlock` | `userland/sync_proofs` (differential tests and Kani over the sequence discipline in `pure.rs`) |
 | `Buddy` | `src/memory/buddy_alloc` | `userland/mechanism_proofs` (differential tests and Kani over the order and buddy-address arithmetic in `constants/helpers.rs`) |
 | `Bitmap` | `src/memory/phys/bitmap` | `userland/mechanism_proofs` (differential tests and Kani over the bit-index arithmetic in `index.rs`) |
-| `Interval`, `Vma` | `src/memory/region` | `userland/mechanism_proofs` (differential tests and Kani over the range algebra in `overlap.rs`) |
 | `Timer` | `src/process/scheduler/smp` | `userland/mechanism_proofs` (differential tests and Kani over the elapsed-tick test in `interval.rs`) |
-| `Quota` | `src/capabilities/resource` | `userland/mechanism_proofs` (differential tests and Kani over the check in `limits.rs`) |
 | `Ring` | `src/kernel_core/surface_registry` | `userland/mechanism_proofs` (differential tests and Kani over the index wrap in `ring_math.rs`) |
-| `Mmio` | `src/drivers/security` | `userland/mechanism_proofs` (differential tests and Kani over the window check in `mmio_range.rs`) |
 | `Refcount` | `src/memory/page_info` | `userland/mechanism_proofs` (differential tests and Kani over the decrement in `refcount.rs`) |
-| `Nonce` | `src/capabilities/resource` | `userland/mechanism_proofs` (differential tests and Kani over the composition in `nonce_compose.rs`) |
-| `Bounds` | `src/elf/reloc` | `userland/mechanism_proofs` (differential tests and Kani over the range test in `range.rs`) |
-| `Priority` | `src/process/scheduler` | `userland/mechanism_proofs` (differential tests and Kani over `SchedAttr::effective_priority`) |
+| `Bounds` | `src/elf/loader/core/writable.rs` | `userland/mechanism_proofs` (differential tests and Kani over `range` and `covers`, the check `apply_relative_relocations` makes before every write) |
 | `Rflags` | `src/arch/x86_64/context/rflags.rs` | `userland/mechanism_proofs` (differential tests and Kani over `sanitize` and `sanitize_user` for every 64-bit input; the Lean side pins the mask constant to the bit positions it stands for) |
 | `SpawnCaps` | `src/security/capsule_manifest/verify/caps_bits.rs` | `userland/mechanism_proofs` (differential tests and Kani over the ceiling, grant and install arithmetic that `check_ceiling` and `check_grant` delegate to) |
-| `Delegation` | `src/capabilities/delegation/lifetime.rs` | `userland/mechanism_proofs` (differential tests and Kani over the expiry meet `create_delegation` delegates to) |
 | `Isolation`, `Paging` | `src/memory/paging` | `userland/kernel_proofs` (page permission W xor X, over all bit patterns) |
 | `Loader` | `src/elf` loader | `userland/kernel_proofs` (segment bounds) |
 | `Syscall` | `src/syscall` numbers | `userland/kernel_proofs` (decode totality and registry agreement) |
@@ -79,7 +72,6 @@ kernel subsystem it abstracts. The mechanical tie to that code is the backlog.
 | `ReplyAuthorization` | `src/syscall/microkernel/ipc/pending_reply` (the table operations as written, with the key each caller passes) |
 | `UserWalk` | `src/usercopy/walk` (the model mirrors `walk` branch for branch and `access.rs` on top of it; the descriptor predicates it names are already code-bound through `verification/extraction`) |
 | `Mutex` | `src/sys/sync/irq_mutex` |
-| `Rwlock` | `src/sys/sync/irq_rwlock` |
 | `Spinlock` | `spin::Mutex` wrappers in `src/sys/sync` |
 | `PageTable` | `src/memory` address space and paging |
 | `MemGrant`, `Heap`, `Zeroize` | `src/memory` grants and allocation |
@@ -88,11 +80,16 @@ kernel subsystem it abstracts. The mechanical tie to that code is the backlog.
 | `CapTable`, `Dispatch` | capability tables and the syscall dispatch under `src/syscall` |
 | `Scheduler` | `src/process/scheduler` (the claim transition in `selection/select.rs` is modelled, not code-bound: `ProcessState` lives in `process/core/types.rs`, which pulls in `VirtAddr`, `Context` and `Vec`, so it cannot be `#[path]`-included without duplicating the state type) |
 | `Epoch` | RCU-style reclamation across the kernel |
-| `Signal` | signal delivery |
+| `Signal` | none: the kernel delivers no signals since signal-delivery steps 1 to 3 deleted it; `src/process/signal` holds only the numbers exit codes use |
 | `Reaper` | the process table |
 | `Rng` | entropy under `src/crypto` |
-| `Endpoint`, `Fd`, `Vfs` | IPC endpoints, descriptor tables, and the VFS |
+| `Endpoint` | IPC endpoints |
+| `Fd`, `Vfs` | none: the kernel's descriptor tables and VFS they modelled were deleted from `src/fs`, which now holds only the storage capsules' kernel side |
 | `TokenBucket` | rate limiting in the network path |
+| `Quota`, `Nonce` | none: the resource token they were bound to had no caller and was deleted |
+| `Mmio` | the broker's window check in `src/hardware/broker/mmio/window.rs`. It was bound to `validate_mmio_region` in `src/drivers/security`, which nothing called and which was deleted |
+| `Priority` | run-queue selection in `src/process/scheduler/selection`. It was bound to `SchedAttr::effective_priority` in a policy registry nothing consulted, which was deleted |
+| `Interval`, `Vma` | `Vma::overlaps` and `Vma::contains` in `src/process/address_space/types.rs`. They were bound to `src/memory/region/overlap.rs`, which no live code called and which was deleted; `types.rs` pulls in paging and the frame allocator, so the range test has to move to a file of its own before it can be `#[path]`-included |
 | `Cow` | copy-on-write pages |
 
 `Futex` already has a code-bound proof: the wait-queue discipline in

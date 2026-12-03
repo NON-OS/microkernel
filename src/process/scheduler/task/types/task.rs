@@ -120,9 +120,6 @@ impl Task {
     pub fn is_deadline(&self) -> bool {
         self.policy == SchedPolicy::Deadline && self.deadline_params.is_some()
     }
-    pub fn get_abs_deadline(&self) -> u64 {
-        self.deadline_params.as_ref().map(|d| d.abs_deadline).unwrap_or(u64::MAX)
-    }
     pub fn is_throttled(&self) -> bool {
         self.deadline_params
             .as_ref()

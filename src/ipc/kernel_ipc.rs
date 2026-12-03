@@ -24,14 +24,6 @@ pub const ESRCH: i32 = -3;
 pub const ENOMEM: i32 = -12;
 pub const EAGAIN: i32 = -11;
 
-pub fn kernel_check_ipc_permission(caller_pid: u32, target: &str) -> Result<(), i32> {
-    let endpoint = lookup_service(target).ok_or(ENOENT)?;
-    if !caps::has(caller_pid, endpoint.caps_required) {
-        return Err(EACCES);
-    }
-    Ok(())
-}
-
 pub fn kernel_route_ipc(caller_pid: u32, target: &str, data: &[u8]) -> Result<(), i32> {
     kernel_route_ipc_corr(caller_pid, target, data, 0)
 }

@@ -1,6 +1,6 @@
 # memory
 
-`src/memory/` is the kernel's memory authority: physical frame allocation, virtual-memory paging and page tables, per-process address spaces, the global kernel heap, DMA memory, the IOMMU domain types, and the memory-hardening layers (KASLR, encryption, secure regions, access proofs). Most of the kernel reaches it through one facade, `crate::memory::unified`, rather than the allocators underneath.
+`src/memory/` is the kernel's memory authority: physical frame allocation, virtual-memory paging and page tables, per-process address spaces, the global kernel heap, the IOMMU domain types, and the memory-hardening layers (KASLR, encryption, access proofs). The kernel allocates no DMA buffers itself: device memory is granted to driver capsules through the broker and `MkDmaMap`. Most of the kernel reaches it through one facade, `crate::memory::unified`, rather than the allocators underneath.
 
 At 628 files it is the second-largest module, because each allocator, each paging operation and each protection is its own small, separately testable file. The map below groups them by job.
 
@@ -14,31 +14,29 @@ flowchart TB
     unified --> phys["frame allocation<br/>phys / frame_alloc / buddy_alloc"]
     paging --> phys
     heap --> phys
-    unified --> dma["dma<br/>coherent + streaming buffers"]
-    dma --> iommu["iommu<br/>IommuDomain, DeviceAddress"]
+    unified --> iommu["iommu<br/>IommuDomain, DeviceAddress"]
     paging --> arch["arch::paging<br/>CR3, TLB invalidation (x86_64)"]
     subgraph sec["hardening"]
         kaslr["kaslr"]
         enc["encryption (SME/SEV/TME)"]
-        secmem["secure_memory"]
         proof["access proof"]
     end
     unified --> sec
 ```
 
-Read it top-down: callers use the unified facade; it maps through the paging layer, which draws frames from the physical allocators and programs the real page tables through `arch::paging`. The heap is a global allocator backed by the same frame layer. DMA sits beside paging and produces addresses in an `IommuDomain`. The hardening layers wrap all of it.
+Read it top-down: callers use the unified facade; it maps through the paging layer, which draws frames from the physical allocators and programs the real page tables through `arch::paging`. The heap is a global allocator backed by the same frame layer. `IommuDomain` sits beside paging and holds the device-side translations. The hardening layers wrap all of it.
 
 ## The subtree
 
 ```
 src/memory/
   mod.rs, api.rs, stats.rs       the re-export hub and process-memory helpers
-  unified/                       THE public facade: mapping, translate, system, secure, tlb
+  unified/                       THE public facade: mapping, translate, system, tlb
   addr/                          PhysAddr, VirtAddr and the x86_64 address math
   phys/                          physical frame allocator (bitmap, zones, contiguous)
   frame_alloc/                   the global frame manager over phys
   buddy_alloc/                   the buddy allocator
-  page_allocator/, page_info/, region/, boot_memory/
+  page_info/, asid_store/        per-frame reference counts; stores into another address space
   paging/                        page tables + address spaces
     manager/api/mapping/         one file per map/unmap operation (user, kernel, huge, mmio, dma)
     manager/address_space/       create / switch / cleanup an address space
@@ -46,10 +44,9 @@ src/memory/
   mmu/                           (x86_64) the MMU driver behind paging
   layout/, kaslr/                VM layout constants and KASLR
   heap/                          the global kernel heap (SecureHeapAllocator)
-  dma/                           coherent + streaming DMA buffers, pools, constraints
   iommu/                         IommuDomain, DeviceAddress, DomainId, the VT-d-facing types
   mmio/                          MMIO mapping and ordering backends
-  secure_memory/, hardening/, encryption/, proof/, safety/
+  hardening/, encryption/, proof/, safety/
 ```
 
 ## Key items
@@ -68,7 +65,6 @@ src/memory/
 | `create_address_space` | `src/memory/paging/manager/address_space/create.rs:39` | Create a per-process address space. |
 | `switch_address_space` | `src/memory/paging/manager/address_space/switch.rs:21` | Switch the active address space. |
 | `struct IommuDomain` | `src/memory/iommu/domain.rs:27` | A device DMA domain (`allocate` at `:33`, `map` at `:57`). |
-| `alloc_coherent` | `src/memory/dma/allocator/api.rs:35` | Allocate a coherent DMA buffer under constraints. |
 | `struct PhysAddr` / `struct VirtAddr` | `src/memory/addr/phys.rs:19` / `virt.rs:19` | The two address newtypes. |
 
 ## Wiring

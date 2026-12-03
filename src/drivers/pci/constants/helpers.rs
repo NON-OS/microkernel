@@ -16,7 +16,6 @@
 
 use super::capabilities::*;
 use super::classes::*;
-use super::pcie::*;
 use super::registers::CFG_BAR0;
 
 #[inline]
@@ -74,18 +73,6 @@ pub fn capability_name(id: u8) -> &'static str {
         CAP_ID_AF => "Advanced Features",
         CAP_ID_EA => "Enhanced Allocation",
         CAP_ID_FPB => "Flattening Portal Bridge",
-        _ => "Unknown",
-    }
-}
-
-pub fn pcie_link_speed_str(speed: u8) -> &'static str {
-    match speed {
-        PCIE_LINK_SPEED_2_5GT => "2.5 GT/s (Gen1)",
-        PCIE_LINK_SPEED_5GT => "5 GT/s (Gen2)",
-        PCIE_LINK_SPEED_8GT => "8 GT/s (Gen3)",
-        PCIE_LINK_SPEED_16GT => "16 GT/s (Gen4)",
-        PCIE_LINK_SPEED_32GT => "32 GT/s (Gen5)",
-        PCIE_LINK_SPEED_64GT => "64 GT/s (Gen6)",
         _ => "Unknown",
     }
 }

@@ -456,11 +456,14 @@ fi
 
 # Bootstrap-only auto-register lives only in the spawn pipeline. A
 # normal IPC path that calls it would resurrect the phantom-queue
-# class of bugs.
-bootstrap_callers="$( { grep -rn 'register_or_get_bootstrap_inbox' src --include='*.rs' || true; } | { grep -v '^src/ipc/nonos_inbox/' || true; } | { grep -v '^src/kernel_core/process_spawn/capsule_spawn/' || true; } )"
-if [ -n "${bootstrap_callers}" ]; then
+# class of bugs. The reply name's claim makes the call under the lock
+# its release shares (services/registry/reply_name.rs), so the claim
+# is held to the spawn pipeline in its place.
+bootstrap_callers="$( { grep -rn 'register_or_get_bootstrap_inbox' src --include='*.rs' || true; } | { grep -v '^src/ipc/nonos_inbox/' || true; } | { grep -v '^src/kernel_core/process_spawn/capsule_spawn/' || true; } | { grep -v '^src/services/registry/reply_name.rs:' || true; } )"
+claim_callers="$( { grep -rn 'claim_reply_name' src --include='*.rs' || true; } | { grep -v '^src/services/registry.rs:' || true; } | { grep -v '^src/kernel_core/process_spawn/capsule_spawn/' || true; } )"
+if [ -n "${bootstrap_callers}${claim_callers}" ]; then
     fail_with "register_or_get_bootstrap_inbox called outside capsule_spawn"
-    printf '%s\n' "${bootstrap_callers}" >&2
+    printf '%s\n' "${bootstrap_callers}" "${claim_callers}" >&2
 else
     note ok "register_or_get_bootstrap_inbox confined to spawn pipeline"
 fi
@@ -5539,6 +5542,16 @@ unset private_out
 # set (capsules-dev): the lines that choose it are pinned, and a release seal
 # handed it refuses by what was built, not by the flag. The self-tests first,
 # so a check that stopped seeing a mutant cannot pass quietly.
+# A fault ends its whole process without hanging a CPU or tearing a thread
+# down twice (src/process/exit/fault_group.rs).
+if faultgroup_out="$(python3 -I scripts/check_fault_group.py --self-test 2>&1 \
+    && python3 -I scripts/check_fault_group.py 2>&1)"; then
+    note ok "a fault's group teardown waits responsively and claims each thread once (check_fault_group)"
+else
+    tail -n 8 <<< "${faultgroup_out}" >&2
+    fail_with "check_fault_group: the fault path can hang a CPU or tear a thread down twice"
+fi
+
 if devset_out="$(python3 scripts/check_dev_capsule_set.py --self-test 2>&1 \
     && python3 scripts/check_dev_capsule_set.py 2>&1 \
     && python3 scripts/check_seal_dev_refusal.py 2>&1)"; then

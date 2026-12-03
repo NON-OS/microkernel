@@ -31,34 +31,6 @@ pub struct PowerManagementInfo {
 }
 
 impl PowerManagementInfo {
-    pub fn supports_d1(&self) -> bool {
-        self.d1_support
-    }
-
-    pub fn supports_d2(&self) -> bool {
-        self.d2_support
-    }
-
-    pub fn supports_pme_from_d0(&self) -> bool {
-        (self.pme_support & (1 << 0)) != 0
-    }
-
-    pub fn supports_pme_from_d1(&self) -> bool {
-        (self.pme_support & (1 << 1)) != 0
-    }
-
-    pub fn supports_pme_from_d2(&self) -> bool {
-        (self.pme_support & (1 << 2)) != 0
-    }
-
-    pub fn supports_pme_from_d3_hot(&self) -> bool {
-        (self.pme_support & (1 << 3)) != 0
-    }
-
-    pub fn supports_pme_from_d3_cold(&self) -> bool {
-        (self.pme_support & (1 << 4)) != 0
-    }
-
     pub fn state_name(&self) -> &'static str {
         match self.current_state {
             0 => "D0",

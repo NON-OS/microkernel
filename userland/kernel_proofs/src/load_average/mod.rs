@@ -21,7 +21,7 @@
  * machine's average falls to nothing it would print.
  */
 
-#[path = "../../../../src/fs/procfs/loadavg_math.rs"]
+#[path = "../../../../src/process/scheduler/loadavg/math.rs"]
 mod loadavg_math;
 mod periodic_tests;
 mod tests;

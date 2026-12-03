@@ -20,28 +20,6 @@
 //! included via `#[path]`, against these over the input space, so any drift
 //! between the implementation and the specification breaks the build.
 
-// Counting semaphore: verification/lean Nonos/Semaphore.lean `release`,
-// `acquire`, `canAcquire`. Restated independently of the implementation.
-
-/// A permit is available when the count is not empty.
-pub fn sem_can_acquire(count: usize) -> bool {
-    count != 0
-}
-
-/// Taking a permit lowers the count by one.
-pub fn sem_acquire(count: usize) -> usize {
-    count - 1
-}
-
-/// Returning a permit increments the count unless it is already at the cap.
-pub fn sem_release(count: usize, cap: usize) -> usize {
-    if count < cap {
-        count + 1
-    } else {
-        cap
-    }
-}
-
 // Seqlock: verification/lean Nonos/Seqlock.lean `stable`, `readAccepts`.
 // Parity written as the low bit rather than a modulo, so the restatement is
 // independent of the implementation's `% 2`.

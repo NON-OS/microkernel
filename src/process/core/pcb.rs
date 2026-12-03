@@ -22,7 +22,6 @@ use super::types::{
 use crate::arch::context::{SavedUser, UserEntry};
 use crate::capabilities::CapabilityToken;
 use crate::process::mmap_va::MmapVa;
-use crate::process::signal::SignalState;
 use alloc::{string::String, sync::Arc, vec::Vec};
 use core::sync::atomic::{AtomicI32, AtomicU32, AtomicU64, Ordering};
 use spin::{Mutex, RwLock};
@@ -128,12 +127,10 @@ pub struct ProcessControlBlock {
     pub cwd: Mutex<String>,
     pub clear_child_tid: AtomicU64,
     pub set_child_tid: AtomicU64,
-    pub alarm_time_ms: AtomicU64,
     pub tls_base: AtomicU64,
     pub stack_base: AtomicU64,
     pub clone_flags: AtomicU64,
     pub start_time_ms: AtomicU64,
-    pub signals: Mutex<SignalState>,
     pub time_info: Mutex<ProcessTimeInfo>,
     pub memory_info: Mutex<ProcessMemoryInfo>,
     pub creds: Mutex<ProcessCredentials>,
@@ -241,33 +238,12 @@ impl ProcessControlBlock {
         self.tls_base.store(base, Ordering::Release);
     }
     #[inline]
-    pub fn get_stack_base(&self) -> u64 {
-        self.stack_base.load(Ordering::Acquire)
-    }
-    #[inline]
-    pub fn set_stack_base(&self, base: u64) {
-        self.stack_base.store(base, Ordering::Release);
-    }
-    #[inline]
-    pub fn get_clear_child_tid(&self) -> u64 {
-        self.clear_child_tid.load(Ordering::Acquire)
-    }
-    #[inline]
-    pub fn set_clear_child_tid(&self, tidptr: u64) {
-        self.clear_child_tid.store(tidptr, Ordering::Release);
-    }
-    #[inline]
     pub fn name(&self) -> String {
         self.name.lock().clone()
     }
     #[inline]
     pub fn get_name(&self) -> String {
         self.name.lock().clone()
-    }
-    pub fn set_name(&self, new_name: &str) {
-        let mut name = self.name.lock();
-        name.clear();
-        name.push_str(if new_name.len() > 256 { &new_name[..256] } else { new_name });
     }
     #[inline]
     pub fn terminate(&self, code: i32) {
@@ -276,32 +252,7 @@ impl ProcessControlBlock {
     }
 
     #[inline]
-    pub fn is_thread(&self) -> bool {
-        self.thread_group
-            .as_ref()
-            .map(|tg| tg.thread_count() > 1 || self.pid != tg.tgid)
-            .unwrap_or(false)
-    }
-
-    #[inline]
     pub fn is_group_leader(&self) -> bool {
         self.thread_group.as_ref().map(|tg| tg.is_leader(self.pid)).unwrap_or(true)
-    }
-
-    const FLAG_CONTINUED: u64 = 1 << 63;
-
-    #[inline]
-    pub fn was_continued(&self) -> bool {
-        (self.flags.load(Ordering::Acquire) & Self::FLAG_CONTINUED) != 0
-    }
-
-    #[inline]
-    pub fn set_continued(&self) {
-        self.flags.fetch_or(Self::FLAG_CONTINUED, Ordering::Release);
-    }
-
-    #[inline]
-    pub fn clear_continued(&self) {
-        self.flags.fetch_and(!Self::FLAG_CONTINUED, Ordering::Release);
     }
 }

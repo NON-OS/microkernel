@@ -51,7 +51,7 @@ fn gone_is_latched_only_once_every_refusal_is_past() {
 
 #[test]
 fn the_hold_is_set_in_the_lock_and_waited_out_after_it() {
-    let set = "ifis_boot_framebuffer(id){set_held(true);drop(claims);wait_quiet();say(true);}";
+    let set = "ifis_boot_framebuffer(id){set_held(true);drop(claims);wait_quiet();leave_no_code();say(true);}";
     assert_eq!(flat_body(HOLD, "fn admitted("), set);
     assert!(flat_body(HOLD, "fn released(").contains("iffb{set_held(false);}"));
 }

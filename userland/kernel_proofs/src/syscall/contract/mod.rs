@@ -26,6 +26,12 @@ pub mod allowlist;
 #[cfg(test)]
 mod allowlist_tests;
 
+// What a developer workbench member may call.
+#[path = "../../../../../src/syscall/contract/member.rs"]
+pub mod member;
+#[cfg(test)]
+mod member_tests;
+
 // The resolver the syscall gate runs, and its argument type.
 #[cfg(test)]
 #[path = "../../../../../src/syscall/contract/args.rs"]

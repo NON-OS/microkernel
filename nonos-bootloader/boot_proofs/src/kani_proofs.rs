@@ -14,8 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Kani harnesses: the rollback counter's read and the image footer, for every
-//! input of the checked size, not just the sampled ones in the runnable tests.
+//! Kani harnesses: the rollback counter's read, whether a command without
+//! output succeeded, and the image footer, for every input of the checked
+//! size, not just the sampled ones in the runnable tests. Each harness asserts
+//! the outcome, not only that the call returns (NKA-2026-055).
 
 use crate::image_format::parse::parse_image_footer;
 use crate::security::tpm_nv::floor_cmd::{floor_read, succeeded, FloorRead};
@@ -31,8 +33,50 @@ fn floor_read_is_total_and_a_value_only_on_success() {
         assert!(resp[6..10] == [0, 0, 0, 0]);
         assert!(resp[10..16] == [0, 0, 0, 10, 0, 8]);
         assert!(v.to_be_bytes() == resp[16..24]);
+        // A value is read only from an answer that also counts as a success.
+        assert!(succeeded(&resp, n));
     }
-    let _ = succeeded(&resp, n);
+}
+
+// An increment, or any command without output, succeeded exactly when the
+// claimed length lies inside the buffer, covers the 10-byte response header
+// (tag, size, response code), and the response code is TPM_RC_SUCCESS. No
+// other byte, the header's own size field included, decides it.
+#[kani::proof]
+fn succeeded_is_exactly_a_whole_header_with_response_code_zero() {
+    let resp: [u8; 16] = kani::any();
+    let n: usize = kani::any();
+    let ok = succeeded(&resp, n);
+    let rc = u32::from_be_bytes([resp[6], resp[7], resp[8], resp[9]]);
+
+    // A non-zero response code is never a success, whatever the length.
+    if rc != 0 {
+        assert!(!ok);
+    }
+    // A length past the buffer or short of the header is never a success.
+    if n > resp.len() || n < 10 {
+        assert!(!ok);
+    }
+    // And those are the only ways to fail: the mapping is exact.
+    assert!(ok == (rc == 0 && n >= 10 && n <= resp.len()));
+    // NV_UNINITIALIZED in particular is not a success.
+    if floor_read(&resp, n) == FloorRead::Uninitialized {
+        assert!(!ok);
+    }
+}
+
+// A well-formed answer: TPM_ST_NO_SESSIONS or TPM_ST_SESSIONS, a size field
+// equal to the length received, and TPM_RC_SUCCESS, counts as a success.
+#[kani::proof]
+fn a_well_formed_success_counts() {
+    let mut resp: [u8; 16] = kani::any();
+    let n: usize = kani::any();
+    kani::assume(n >= 10 && n <= resp.len());
+    let tag: u16 = if kani::any() { 0x8001 } else { 0x8002 };
+    resp[0..2].copy_from_slice(&tag.to_be_bytes());
+    resp[2..6].copy_from_slice(&(n as u32).to_be_bytes());
+    resp[6..10].copy_from_slice(&[0, 0, 0, 0]);
+    assert!(succeeded(&resp, n));
 }
 
 // Uninitialized is that one response code and nothing else.

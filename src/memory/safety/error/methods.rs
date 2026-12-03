@@ -31,20 +31,6 @@ impl MemoryError {
         }
     }
 
-    pub const fn is_security_violation(&self) -> bool {
-        matches!(
-            self,
-            Self::ReadViolation
-                | Self::WriteViolation
-                | Self::ExecuteViolation
-                | Self::CorruptionDetected
-        )
-    }
-
-    pub const fn is_potential_attack(&self) -> bool {
-        matches!(self, Self::NullPointer | Self::AddressOverflow | Self::CorruptionDetected)
-    }
-
     pub const fn is_recoverable(&self) -> bool {
         matches!(self, Self::NotInitialized | Self::BadAlignment)
     }

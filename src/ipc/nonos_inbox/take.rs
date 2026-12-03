@@ -30,12 +30,16 @@ use crate::ipc::nonos_channel::IpcMessage;
 pub fn take_front(module: &str, max: usize) -> Option<Vec<u8>> {
     let reg = REGISTRY.write();
     let inbox = reg.map.get(module)?;
-    let mut msg = inbox.dequeue()?;
+    let mut msg = next_current(inbox)?;
     if msg.data.len() <= max {
         return Some(core::mem::take(&mut msg.data));
     }
     let head = msg.data[..max].to_vec();
-    let rest = IpcMessage::with_timestamp(&msg.from, &msg.to, &msg.data[max..], msg.timestamp_ms);
+    let rest = IpcMessage::with_timestamp(&msg.from, &msg.to, &msg.data[max..], msg.timestamp_ms)
+        .map(|mut r| {
+            r.stamp = msg.stamp;
+            r
+        });
     crate::crypto::secure_zero(&mut msg.data);
     let mut queued = Vec::new();
     while let Some(m) = inbox.dequeue() {
@@ -57,4 +61,19 @@ pub fn take_front(module: &str, max: usize) -> Option<Vec<u8>> {
         }
     }
     Some(head)
+}
+
+/*
+ * The next message still under its sender's current workbench generation.
+ * One queued by a member before its workbench was revoked or paused is
+ * wiped and passed over, so the receiver never sees it.
+ */
+pub(super) fn next_current(inbox: &super::inbox::Inbox) -> Option<IpcMessage> {
+    loop {
+        let mut msg = inbox.dequeue()?;
+        if crate::security::workbench::gate::current(msg.stamp) {
+            return Some(msg);
+        }
+        crate::crypto::secure_zero(&mut msg.data);
+    }
 }

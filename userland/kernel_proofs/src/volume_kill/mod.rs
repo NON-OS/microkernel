@@ -36,7 +36,6 @@ mod glue_open_tests;
 #[cfg(test)]
 mod glue_order_tests;
 #[cfg(test)]
-mod glue_vfs_tests;
 #[cfg(test)]
 mod glue_volume_tests;
 #[cfg(test)]

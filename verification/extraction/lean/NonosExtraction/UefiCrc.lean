@@ -15,25 +15,25 @@ set_option maxRecDepth 2048
 namespace nonos_x_uefi_crc
 
 /-- [nonos_x_uefi_crc::crc::Crc32]
-    Source: 'src/../../../../../src/arch/x86_64/uefi/crc.rs', lines 71:0-73:1
+    Source: 'src/../../../../../src/arch/x86_64/uefi/crc.rs', lines 67:0-69:1
     Visibility: public -/
 structure crc.Crc32 where
   state : Std.U32
 
 /-- [nonos_x_uefi_crc::crc::{nonos_x_uefi_crc::crc::Crc32}::new]:
-    Source: 'src/../../../../../src/arch/x86_64/uefi/crc.rs', lines 77:4-79:5
+    Source: 'src/../../../../../src/arch/x86_64/uefi/crc.rs', lines 73:4-75:5
     Visibility: public -/
 def crc.Crc32.new : Result crc.Crc32 := do
   ok { state := 4294967295#u32 }
 
 /-- [nonos_x_uefi_crc::crc::{nonos_x_uefi_crc::crc::Crc32}::finalize]:
-    Source: 'src/../../../../../src/arch/x86_64/uefi/crc.rs', lines 96:4-98:5
+    Source: 'src/../../../../../src/arch/x86_64/uefi/crc.rs', lines 92:4-94:5
     Visibility: public -/
 def crc.Crc32.finalize (self : crc.Crc32) : Result Std.U32 := do
   ok (~~~ self.state)
 
 /-- [nonos_x_uefi_crc::crc::{nonos_x_uefi_crc::crc::Crc32}::current]:
-    Source: 'src/../../../../../src/arch/x86_64/uefi/crc.rs', lines 106:4-108:5
+    Source: 'src/../../../../../src/arch/x86_64/uefi/crc.rs', lines 102:4-104:5
     Visibility: public -/
 def crc.Crc32.current (self : crc.Crc32) : Result Std.U32 := do
   ok (~~~ self.state)

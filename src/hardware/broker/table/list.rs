@@ -63,6 +63,11 @@ pub(in crate::hardware::broker) fn flags_of(device_id: u64) -> Option<u32> {
     TABLE.read().iter().find(|r| r.device_id == device_id).map(|r| r.flags)
 }
 
+/// The device's PCI base class; None for a device the table does not hold.
+pub(in crate::hardware::broker) fn class_of(device_id: u64) -> Option<u8> {
+    TABLE.read().iter().find(|r| r.device_id == device_id).map(|r| r.pci_class)
+}
+
 /// Whether the device's DMA snoops the CPU's caches; false for a device the
 /// table does not hold, which is then treated as the safer case.
 pub(in crate::hardware::broker) fn dma_coherent(device_id: u64) -> bool {

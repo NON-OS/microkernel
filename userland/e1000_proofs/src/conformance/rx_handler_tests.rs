@@ -91,3 +91,26 @@ fn the_tail_of_a_split_frame_is_not_a_frame() {
     assert_eq!(got[3].1[RESP_HDR_LEN + STATUS_LEN + 4..], [0x42; 64][..]);
     assert_eq!(bar.wrote32(REG_RDT), 3, "every slot handed back");
 }
+
+/// A reply buffer with no room for the frame the part wrote: the frame is
+/// refused with E_IO and its slot handed back, and no reply ever names more
+/// bytes than the buffer holds.
+#[test]
+fn a_frame_the_reply_buffer_cannot_hold_is_refused_not_overrun() {
+    use crate::protocol::{Request, RX_PAYLOAD_PREFIX_LEN};
+    let bar = window();
+    let mut mem = Memory::new();
+    let mut d = mem.driver(&bar);
+    mem.rx_buf[..1514].fill(0x5A);
+    mem.rx[0] = written(DONE, 0, 1514);
+    let room = RESP_HDR_LEN + STATUS_LEN + RX_PAYLOAD_PREFIX_LEN + 100;
+    let mut tx = vec![0u8; room];
+    let req = Request { op: OP_RX_PACKET, flags: 0, request_id: 9, payload_len: 0 };
+    let _ = nonos_libc::replies();
+    crate::server::handlers::rx_packet::handle(7, &mut d, &req, &mut tx);
+    let sent = nonos_libc::replies();
+    let (_, reply) = sent.last().expect("a reply");
+    assert!(reply.len() <= room, "a reply of {} bytes from a {room}-byte buffer", reply.len());
+    assert_eq!(status(reply), E_IO);
+    assert_eq!(bar.wrote32(REG_RDT), 0, "the slot handed back");
+}

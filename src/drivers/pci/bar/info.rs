@@ -14,21 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::super::error::BarType;
 use super::super::types::PciBar;
 use super::decode::decode_all_bars;
 use super::validation::{validate_io_port, validate_mmio_address};
-
-pub fn bar_type(bar: &PciBar) -> BarType {
-    match bar {
-        PciBar::Memory32 { .. } => BarType::Memory32,
-        PciBar::Memory64 { .. } => BarType::Memory64,
-        PciBar::Memory { is_64bit: true, .. } => BarType::Memory64,
-        PciBar::Memory { is_64bit: false, .. } => BarType::Memory32,
-        PciBar::Io { .. } => BarType::Io,
-        PciBar::NotPresent => BarType::NotPresent,
-    }
-}
 
 pub struct BarInfo {
     pub bar: PciBar,

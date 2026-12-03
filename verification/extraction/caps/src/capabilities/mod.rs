@@ -10,6 +10,3 @@ pub mod types;
 #[path = "../../../../../src/capabilities/bits.rs"]
 pub mod bits;
 
-pub mod chain;
-pub mod delegation;
-pub mod resource;

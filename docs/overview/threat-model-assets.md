@@ -38,11 +38,16 @@ in `userland/capsule_driver_nvme/src/server/medium.rs:25-30`). It cannot have
 the keyring open the wallet's sealed record unless the service registry names it
 as the wallet (`allowed` in
 `userland/capsule_keyring/src/server/vault_gate/mod.rs:23-30`). A capsule that
-holds both Crypto and FileSystem needs no keyring: it can ask the kernel for the
-vault root under the published label, as the keyring does with `machine_key` and
-`ROOT_LABEL` (`userland/capsule_keyring/src/vault/root.rs:29`), and read the
-sealed blob under `/data`. The Linux personality, Settings and the Terminal are
-among the capsules that hold both. A flood of messages from one sender fills at
+holds Crypto and FileSystem can read the sealed blob under `/data`, but cannot
+open it: the vault root is the machine key under a label the kernel binds to the
+sealing capsule's namespace (`ROOT_LABEL`, `userland/nonos_vault/src/subkey.rs`;
+`userland/capsule_keyring/src/vault/root.rs`), which no other capsule can name.
+Until this was fixed the label was unbound and any such capsule could open the
+wallet's records (ledger H-21); a blob sealed then is sealed again and written
+over on its first opening after the update. The kernel derives the old root
+only for the keyring and the shield, which carry such records across
+(`src/security/tpm/machine_key/bound_label.rs`), so a copy kept elsewhere opens
+for no other capsule. A flood of messages from one sender fills at
 most half of any one [inbox](glossary-hardware-broker.md#inbox) (`SHARE_BYTES_MAX` in
 `src/ipc/nonos_inbox/budget.rs:17-43`). The `DeviceSecret` bit, which receives
 the TPM-derived device secret, is held by one capsule, `app.prove`

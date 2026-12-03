@@ -15,7 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod access;
-mod alarm_scan;
 mod ambient;
 mod build_pcb;
 mod claim;

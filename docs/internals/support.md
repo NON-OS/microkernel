@@ -1,6 +1,6 @@
 # sys, time and log
 
-Three support modules the rest of the kernel leans on. `src/sys/` is the platform-near glue (GDT/IDT/APIC setup, port I/O, the timer, serial, the RTC wall clock, the boot-log framebuffer, benchmarking and diagnostics. `src/time/` is the architecture-neutral monotonic clock. `src/log/` is the logging subsystem) severity-tagged entries to pluggable backends, and the `log_*` macros everything uses.
+Three support modules the rest of the kernel leans on. `src/sys/` is the platform-near glue (IDT/APIC setup, port I/O, the timer, serial, the RTC wall clock, the boot-log framebuffer, benchmarking and diagnostics. `src/time/` is the architecture-neutral monotonic clock. `src/log/` is the logging subsystem) severity-tagged entries to pluggable backends, and the `log_*` macros everything uses.
 
 Two clocks, deliberately split: `sys/clock` reads the RTC for wall-clock date and time; `time` converts the CPU cycle counter into monotonic elapsed nanoseconds. Date comes from `sys`; "how long since boot" comes from `time`.
 
@@ -9,7 +9,7 @@ flowchart TB
     arch["arch: cycle counter + registers"]
     arch --> sysclock["sys/clock (RTC)<br/>wall date: get_time, unix_timestamp"]
     arch --> time["time<br/>monotonic: now_ns, timestamp_millis"]
-    syshw["sys: gdt / idt / apic / io / timer / serial / boot_log"] --> arch
+    syshw["sys: idt / apic / io / timer / serial / boot_log"] --> arch
     time --> callers["scheduler, services restart timing"]
     sysclock --> log
     time --> log["log: log_* macros -> RAM ring + VGA"]
@@ -39,7 +39,7 @@ src/sys/
 | `io_wait` | `src/sys/io/ops.rs:76` | The port-I/O settle wait (with `inb`/`outb`). |
 | `trace` / `trace_str` | `src/sys/serial/mod.rs:37` / `:42` | The serial debug sink. |
 | `struct Site` / `refused` | `src/sys/diag/mod.rs:35` / `:54` | Structured refusal diagnostics. |
-| `gdt_setup` / `idt_setup` | `src/sys/mod.rs:37` / `:39` | The descriptor-table setup re-exports. |
+| `idt_setup` | `src/sys/mod.rs:36` | The IDT setup re-export. |
 | timer re-exports | `src/sys/mod.rs:56-62` | `delay_ms`, `register_callback`, `uptime_ms`, `Stopwatch`, `rdtsc`. |
 
 ## time
@@ -86,7 +86,7 @@ src/log/
 
 ## Wiring
 
-- **sys** is called broadly: [userspace](userspace.md) init uses `sys::boot_log`; the [log](#log) VGA backend and the clock feed from here; the timer, APIC, IDT and GDT are consumed by [interrupts](interrupts.md), [smp](process.md#smp) and the boot path. It depends downward on [arch](arch.md) for register reads.
+- **sys** is called broadly: [userspace](userspace.md) init uses `sys::boot_log`; the [log](#log) VGA backend and the clock feed from here; the timer, APIC and IDT are consumed by [interrupts](interrupts.md), [smp](process.md#smp) and the boot path. It depends downward on [arch](arch.md) for register reads.
 - **time** reads the counter through [arch](arch.md) and is consumed at ~67 call sites: the scheduler, log timestamps, and the services restart timing. It is the companion to `sys/clock`.
 - **log** backends depend on [sys](#sys) (the VGA framebuffer and serial) and on [time](#time)/`sys::clock` for timestamps; the `log_*` macros are used pervasively across every other module.
 

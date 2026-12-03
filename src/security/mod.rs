@@ -118,10 +118,10 @@ pub use policy::session;
 
 pub use policy::advanced::*;
 pub use policy::session::{
-    chdir, current_cwd, current_uid, current_username, environ, get_stats as session_get_stats,
-    getenv, init as session_init, session_manager, setenv, PrivilegeLevel, SessionManager,
-    SessionState, SessionStats, UserAccount, UserSession, GID_ROOT, GID_USERS, GID_WHEEL,
-    UID_ANONYMOUS, UID_DEFAULT, UID_ROOT,
+    chdir, current_cwd, current_uid, current_username, get_stats as session_get_stats, getenv,
+    init as session_init, session_manager, setenv, PrivilegeLevel, SessionManager, SessionState,
+    SessionStats, UserAccount, UserSession, GID_ROOT, GID_USERS, GID_WHEEL, UID_ANONYMOUS,
+    UID_DEFAULT, UID_ROOT,
 };
 
 pub use quantum::pqc;

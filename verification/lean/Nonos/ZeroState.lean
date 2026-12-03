@@ -74,10 +74,9 @@ inductive Reaches : Phase → Phase → Prop where
 
 /-- A place a running kernel keeps material worth reading out of DRAM.
 
-    Ordering matters and the wipe respects it: the key vault and the
-    filesystem caches are walked while the heap is still readable because they
-    live in it, and the heap erase runs last because it takes the allocator's
-    own free list with it. -/
+    Ordering matters and the wipe respects it: the key vault is walked while
+    the heap is still readable because it lives there, and the heap erase runs
+    last because it takes the allocator's own free list with it. -/
 inductive Region where
   /-- User pages of every process, translated in the owning address space. -/
   | processMemory
@@ -86,8 +85,6 @@ inductive Region where
   /-- Per-process kernel stacks, which come from the page allocator and so are
       reached by neither the heap erase nor the process wipe. -/
   | kernelStacks
-  /-- The VFS and cryptofs caches. -/
-  | fsCaches
   /-- The key vault. -/
   | keyVault
   deriving DecidableEq, Repr
@@ -96,11 +93,11 @@ inductive Region where
     mechanism below breaks `wipe_covers_every_region`, which is the point of
     listing them rather than asserting the wipe is complete. -/
 def liveRegions : List Region :=
-  [.processMemory, .kernelHeap, .kernelStacks, .fsCaches, .keyVault]
+  [.processMemory, .kernelHeap, .kernelStacks, .keyVault]
 
 /-- What `zerostate_shutdown_wipe` clears, one entry per call it makes:
     `sanitize_process_memory` for every process, `wipe_kernel_stacks`,
-    `fs::clear_caches`, `vault::zeroize_all_keys`, and `dod_5220_erase` over
+    `vault::zeroize_all_keys`, and `dod_5220_erase` over
     the allocator's extent. A region this answers `false` for is one the
     shutdown path does not reach; it then survives in `residue` instead of
     being quietly assumed gone. -/
@@ -108,7 +105,6 @@ def wipeCovers : Region → Bool
   | .processMemory => true
   | .kernelHeap => true
   | .kernelStacks => true
-  | .fsCaches => true
   | .keyVault => true
 
 /-- What still holds material in each phase: before the wipe everything, after
