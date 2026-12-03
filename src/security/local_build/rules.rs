@@ -50,3 +50,10 @@ pub const PROCESS_SPAWN: u64 = 1 << 44;
 /// graphics, admin or capture bit: a build script fetches nothing, starts
 /// nothing and mints nothing.
 pub const LOCAL_CEILING: u64 = CORE_EXEC | IPC | MEMORY | FILE_SYSTEM;
+
+// The ceiling holds files and none of the scarce bits; a change that widens
+// it fails the build here, not in a review.
+const _: () = assert!(
+    LOCAL_CEILING & FILE_SYSTEM != 0
+        && LOCAL_CEILING & (NETWORK | DEBUG | LOCAL_SIGN | PROCESS_SPAWN) == 0
+);
