@@ -21,6 +21,7 @@ mod band_glyph_tests;
 mod band_last_tests;
 mod band_rig;
 mod band_tests;
+mod band_window_tests;
 mod batch_rig;
 mod batch_tests;
 mod blitter_canvas;

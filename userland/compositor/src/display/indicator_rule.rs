@@ -20,19 +20,23 @@
 //! and no capsule may hold one until the project decides who may capture, so until
 //! then the indicator never lights and no capture can be announced.
 
-use crate::state::indicator::{KIND_CAMERA, KIND_MICROPHONE};
+use crate::state::indicator::{KIND_CAMERA, KIND_MICROPHONE, KIND_RAW_NET};
 
 /// The kernel's CameraCapture bit (libc
 /// CAP_CAMERA_CAPTURE).
 pub const CAMERA_CAPTURE: Option<u64> = Some(1 << 37);
 /// The kernel's MicrophoneCapture bit (libc CAP_MICROPHONE_CAPTURE).
 pub const MICROPHONE_CAPTURE: Option<u64> = Some(1 << 38);
+/// The kernel's RawNetInject and RawNetCapture bits (libc CAP_RAW_NET_INJECT,
+/// CAP_RAW_NET_CAPTURE), both: net.raw holds them, and only in a lab build.
+pub const RAW_NET: Option<u64> = Some(1 << 46 | 1 << 47);
 
 /// The capability mask `kind` needs, None when it has none yet.
 pub fn needs(kind: u32) -> Option<u64> {
     match kind {
         KIND_CAMERA => CAMERA_CAPTURE,
         KIND_MICROPHONE => MICROPHONE_CAPTURE,
+        KIND_RAW_NET => RAW_NET,
         _ => None,
     }
 }

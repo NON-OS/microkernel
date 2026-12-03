@@ -20,7 +20,7 @@
 //! holder of that kind's capture bit may change it.
 
 use crate::display::indicator_rule::{may_indicate, needs};
-use crate::state::indicator::{Indicators, Refused, KIND_CAMERA, KIND_MICROPHONE};
+use crate::state::indicator::{Indicators, Refused, KIND_CAMERA, KIND_MICROPHONE, KIND_RAW_NET};
 
 #[test]
 fn the_light_stays_on_while_any_capturer_holds_it() {
@@ -49,8 +49,8 @@ fn a_ninth_capturer_is_refused_and_a_dead_one_dropped() {
 #[test]
 fn only_a_holder_of_that_kinds_capture_bit_may_change_it() {
     assert_eq!(
-        (needs(KIND_CAMERA), needs(KIND_MICROPHONE), needs(3)),
-        (Some(1 << 37), Some(1 << 38), None)
+        (needs(KIND_CAMERA), needs(KIND_MICROPHONE), needs(KIND_RAW_NET), needs(4)),
+        (Some(1 << 37), Some(1 << 38), Some(1 << 46 | 1 << 47), None)
     );
     let holds = |want: u64| move |pid: u32, mask: u64| pid == 40 && mask == want;
     assert!(may_indicate(40, KIND_CAMERA, holds(1 << 37)));
@@ -59,6 +59,10 @@ fn only_a_holder_of_that_kinds_capture_bit_may_change_it() {
         "camera's bit is not the microphone's"
     );
     assert!(!may_indicate(41, KIND_CAMERA, holds(1 << 37)), "another process, on or off");
-    assert!(!may_indicate(40, 3, |_, _| true), "an unknown kind");
+    assert!(!may_indicate(40, 4, |_, _| true), "an unknown kind");
+    // Raw network access takes both raw bits: one alone, or the camera's, is not enough.
+    assert!(may_indicate(40, KIND_RAW_NET, holds(1 << 46 | 1 << 47)));
+    assert!(!may_indicate(40, KIND_RAW_NET, holds(1 << 46)));
+    assert!(!may_indicate(40, KIND_RAW_NET, holds(1 << 37)));
     assert!(!may_indicate(0, KIND_CAMERA, |_, _| true));
 }

@@ -19,29 +19,26 @@
 //! every frame that touches it, so no surface can cover it, move it or draw
 //! a lookalike in it. It is the menu bar's colour, so it sits inside the
 //! bar. Its marks are glyphs (band_glyph_art.rs): a green camera, an amber
-//! microphone, a blue screen for a screenshot just taken, and a white lock
+//! microphone, red arrows while a lab build's net.raw has a raw socket open,
+//! a blue screen for a screenshot just taken, and a white lock
 //! while the trusted band is held (a prompt or lock with it is the
 //! system's; one without it, drawn by a window to look the same, is not).
 //! Off, each is dim, so the band is always there to look at. Under them the
 //! bottom two rows are red while device DMA is not confined by hardware.
 
 use crate::state::damage::Rect;
-use crate::state::indicator::{Indicators, KIND_CAMERA, KIND_MICROPHONE};
+use crate::state::indicator::{Indicators, KIND_CAMERA, KIND_MICROPHONE, KIND_RAW_NET};
 use crate::sw_blitter::{fill_rect, Surface};
 
-use super::band_glyphs::{draw_glyph, CAMERA, LOCK, MICROPHONE, SCREEN};
+use super::band_glyphs::{draw_glyph, CAMERA, LOCK, MICROPHONE, RAW_NET, SCREEN};
 use super::band_meet::meet;
 
-pub const BAND_W: u32 = 84;
+pub const BAND_W: u32 = 104;
 pub const BAND_H: u32 = 16;
 pub const BAND_ARGB: u32 = 0xFF04_080C; // BAR, made opaque
-/// The shell's palette tokens (capsule_desktop_shell render/palette.rs), so
-/// the band and the bar it sits in are one colour set.
-pub const CAMERA_ON: u32 = 0xFF35_D6A0; // POSITIVE
-pub const MICROPHONE_ON: u32 = 0xFFE8_B75C; // WARN
-pub const MARK_OFF: u32 = 0xFF4C_5D68; // TEXT_MUTED
-pub const SCREEN_ON: u32 = 0xFF22_C3F0; // ACCENT
-pub const TRUSTED_ON: u32 = 0xFFE6_F1F6; // TEXT
+pub use super::band_glyphs::{
+    CAMERA_ON, MARK_OFF, MICROPHONE_ON, RAW_NET_ON, SCREEN_ON, TRUSTED_ON,
+};
 pub const DMA_UNCONFINED: u32 = 0xFFE4_574F; // NEGATIVE
 const UNDERLINE: u32 = 2;
 
@@ -66,6 +63,7 @@ pub fn draw(dst: Surface, clip: Rect, ind: &Indicators, captured: bool, trusted:
     let marks = [
         (&CAMERA, color(KIND_CAMERA, CAMERA_ON)),
         (&MICROPHONE, color(KIND_MICROPHONE, MICROPHONE_ON)),
+        (&RAW_NET, color(KIND_RAW_NET, RAW_NET_ON)),
         (&SCREEN, if captured { SCREEN_ON } else { MARK_OFF }),
         (&LOCK, if trusted { TRUSTED_ON } else { MARK_OFF }),
     ];

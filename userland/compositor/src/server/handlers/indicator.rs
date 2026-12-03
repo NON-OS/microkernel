@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! NCMP 0x000A INDICATOR: a capturing driver says its camera
-//! or microphone is on or off. Body: kind u32 (1 camera, 2 microphone), on
+//! or microphone is on or off, or net.raw its raw network access. Body: kind
+//! u32 (1 camera, 2 microphone, 3 raw network), on
 //! u32 (1 on, 0 off). Taken only from a process holding that kind's capture
 //! bit (E_PERM otherwise). The band is drawn and presented before the
 //! answer, so a driver that waits for 0 cannot start capturing unseen; a
@@ -27,7 +28,7 @@ use nonos_libc::mk_cap_check;
 use crate::display::indicator_rule::may_indicate;
 use crate::protocol::{Request, E_BUSY, E_INVAL, E_IO, E_PERM};
 use crate::server::respond;
-use crate::state::indicator::{Refused, KIND_CAMERA};
+use crate::state::indicator::{Refused, KIND_CAMERA, KIND_MICROPHONE};
 use crate::state::Context;
 
 pub fn handle(
@@ -53,7 +54,11 @@ pub fn handle(
             E_IO
         }
         Ok(true) => {
-            let what = if kind == KIND_CAMERA { "camera" } else { "microphone" };
+            let what = match kind {
+                KIND_CAMERA => "camera",
+                KIND_MICROPHONE => "microphone",
+                _ => "raw network",
+            };
             let state = if on { "on" } else { "off" };
             crate::say::say(&alloc::format!("[PRIVACY] {} indicator {}", what, state));
             0
