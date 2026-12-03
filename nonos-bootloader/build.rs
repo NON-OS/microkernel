@@ -5,6 +5,8 @@ use std::path::{Path, PathBuf};
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=build_trust.rs");
+    println!("cargo:rerun-if-changed=build_trust");
     println!("cargo:rerun-if-changed=src/");
     println!("cargo:rerun-if-changed=Cargo.toml");
     println!("cargo:rerun-if-env-changed=NONOS_SIGNING_KEY");
@@ -25,6 +27,11 @@ fn main() {
     configure_security();
     embed_build_info();
 }
+
+// The trust anchors the loader is built with: its signing keys and the
+// kernel's attestation root. In their own file, so that every loader of the
+// NONOS kernel is built against the same ones by the same code.
+include!("build_trust.rs");
 
 // Reproducible build timestamp. SOURCE_DATE_EPOCH is the de-facto
 // standard env var for reproducible builds; the Makefile pins it
@@ -65,199 +72,6 @@ fn build_mode_name() -> &'static str {
     }
 }
 
-fn generate_keys() {
-    let out_dir = env::var("OUT_DIR").expect("OUT_DIR not set");
-    let dest_path = Path::new(&out_dir).join("keys_generated.rs");
-
-    let public_key = resolve_public_key();
-    let mldsa65_key = resolve_mldsa65_public_key();
-    let key_id = compute_key_id(&public_key);
-
-    let fingerprint = format!(
-        "{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}",
-        key_id[0], key_id[1], key_id[2], key_id[3], key_id[4], key_id[5], key_id[6], key_id[7]
-    );
-
-    let build_timestamp = build_timestamp_secs();
-
-    let mut file = fs::File::create(&dest_path).expect("Cannot create keys_generated.rs");
-
-    writeln!(file, "pub const NONOS_PUBLIC_KEY: [u8; 32] = [").unwrap();
-    write!(file, "    ").unwrap();
-    for (i, byte) in public_key.iter().enumerate() {
-        write!(file, "0x{:02x}", byte).unwrap();
-        if i < 31 {
-            write!(file, ", ").unwrap();
-        }
-        if (i + 1) % 8 == 0 && i < 31 {
-            writeln!(file).unwrap();
-            write!(file, "    ").unwrap();
-        }
-    }
-    writeln!(file, "\n];").unwrap();
-
-    writeln!(file, "#[allow(dead_code)]").unwrap();
-    writeln!(file, "pub const NONOS_MLDSA65_PUBLIC_KEY: [u8; 1952] = [").unwrap();
-    write!(file, "    ").unwrap();
-    for (i, byte) in mldsa65_key.iter().enumerate() {
-        write!(file, "0x{:02x}", byte).unwrap();
-        if i < 1951 {
-            write!(file, ", ").unwrap();
-        }
-        if (i + 1) % 8 == 0 && i < 1951 {
-            writeln!(file).unwrap();
-            write!(file, "    ").unwrap();
-        }
-    }
-    writeln!(file, "\n];").unwrap();
-
-    writeln!(file, "pub const NONOS_KEY_ID: [u8; 32] = [").unwrap();
-    write!(file, "    ").unwrap();
-    for (i, byte) in key_id.iter().enumerate() {
-        write!(file, "0x{:02x}", byte).unwrap();
-        if i < 31 {
-            write!(file, ", ").unwrap();
-        }
-        if (i + 1) % 8 == 0 && i < 31 {
-            writeln!(file).unwrap();
-            write!(file, "    ").unwrap();
-        }
-    }
-    writeln!(file, "\n];").unwrap();
-
-    writeln!(file, "pub const KEY_FINGERPRINT: &str = \"{}\";", fingerprint).unwrap();
-    writeln!(file, "pub const BUILD_TIMESTAMP: u64 = {};", build_timestamp).unwrap();
-    writeln!(file, "pub const KEY_VERSION: u32 = 1;").unwrap();
-
-    println!("cargo:rustc-env=NONOS_KEY_FINGERPRINT={}", fingerprint);
-    eprintln!("NONOS key fingerprint: {}", fingerprint);
-}
-
-fn resolve_public_key() -> [u8; 32] {
-    if let Ok(path) = env::var("NONOS_TRUST_ANCHOR_PUBKEY") {
-        if !path.trim().is_empty() {
-            println!("cargo:rerun-if-changed={}", path);
-            let data = fs::read(&path).unwrap_or_else(|e| {
-                panic!("FATAL: cannot read trust anchor public key at {}: {}", path, e)
-            });
-            if data.len() != 32 {
-                panic!("trust anchor public key must be 32 bytes, got {}", data.len());
-            }
-            return data[..32].try_into().expect("pubkey length");
-        }
-    }
-    let signing_key_path = resolve_signing_key_path();
-    println!("cargo:rerun-if-changed={}", signing_key_path);
-    let key_data = fs::read(&signing_key_path).unwrap_or_else(|e| {
-        panic!("FATAL: Cannot read signing key at {}: {}", signing_key_path, e)
-    });
-    if key_data.len() < 32 {
-        panic!("Signing key must be at least 32 bytes, got {}", key_data.len());
-    }
-    let seed: [u8; 32] = key_data[..32].try_into().expect("seed length");
-    derive_ed25519_public_key(&seed)
-}
-
-fn resolve_mldsa65_public_key() -> [u8; 1952] {
-    let path = match env::var("NONOS_MLDSA65_PUBKEY") {
-        Ok(path) if !path.trim().is_empty() => path,
-        _ if production_mode() => panic!("production bootloader requires NONOS_MLDSA65_PUBKEY"),
-        _ => String::from(".keys/kernel_mldsa65.pub"),
-    };
-    println!("cargo:rerun-if-changed={}", path);
-    let data = fs::read(&path)
-        .unwrap_or_else(|e| panic!("cannot read ML-DSA-65 public key at {}: {}", path, e));
-    parse_mldsa65_public_key(&data)
-}
-
-fn parse_mldsa65_public_key(data: &[u8]) -> [u8; 1952] {
-    if data.len() != 1963 || &data[..8] != b"NONOSPK1" {
-        panic!("ML-DSA-65 public key file has invalid envelope");
-    }
-    if data[8] != 0x03 {
-        panic!("ML-DSA-65 public key file has wrong algorithm");
-    }
-    let len = u16::from_be_bytes([data[9], data[10]]) as usize;
-    if len != 1952 {
-        panic!("ML-DSA-65 public key length must be 1952 bytes");
-    }
-    data[11..1963].try_into().expect("mldsa65 pubkey length")
-}
-
-fn resolve_signing_key_path() -> String {
-    match env::var("NONOS_SIGNING_KEY") {
-        Ok(path) if !path.trim().is_empty() => {
-            if production_mode() && !Path::new(&path).exists() {
-                panic!("production bootloader requires NONOS_SIGNING_KEY to point at an existing release key");
-            }
-            path
-        }
-        _ if production_mode() => {
-            panic!("production bootloader requires NONOS_SIGNING_KEY and must not generate a signing key");
-        }
-        _ => resolve_development_signing_key(),
-    }
-}
-
-// A development build may use the seed left at keys/signing_key_v1.bin, but
-// the build never writes one: a key in the source tree is one commit away
-// from being published. Without a seed it stops and says what to set.
-fn resolve_development_signing_key() -> String {
-    let default = "keys/signing_key_v1.bin";
-    if Path::new(default).exists() {
-        return String::from(default);
-    }
-    panic!(
-        "no kernel signing key: set NONOS_SIGNING_KEY to a 32-byte Ed25519 seed, or \
-         NONOS_TRUST_ANCHOR_PUBKEY to its 32-byte public key, with NONOS_MLDSA65_PUBKEY and \
-         NONOS_KERNEL_ATTEST_ROOT as well. The build writes no key into the source tree; make \
-         a throwaway seed outside it, as `head -c 32 /dev/urandom > /tmp/nonos-dev.seed`, or \
-         build through make, which passes its own."
-    );
-}
-
-fn derive_ed25519_public_key(seed: &[u8; 32]) -> [u8; 32] {
-    compute_ed25519_pubkey(seed)
-}
-
-// The enrolled kernel measurement root the pre-jump self-attestation checks
-// against. Every build but a dev one must say what it trusts, so a missing or
-// zero root is a hard build error rather than a silent zero. A dev build may
-// leave it unset: its gate then admits no kernel, and dev mode boots the kernel
-// on signature trust with a warning, as it always has.
-fn generate_kernel_attest_root() {
-    let out_dir = env::var("OUT_DIR").expect("OUT_DIR not set");
-    let dest = Path::new(&out_dir).join("kernel_attest_root.rs");
-    let gate_on = !dev_mode();
-    let root: [u8; 32] = match env::var("NONOS_KERNEL_ATTEST_ROOT") {
-        Ok(path) if !path.trim().is_empty() => {
-            println!("cargo:rerun-if-changed={path}");
-            let bytes = fs::read(&path).unwrap_or_else(|e| {
-                panic!("cannot read NONOS_KERNEL_ATTEST_ROOT at {path}: {e}")
-            });
-            if bytes.len() != 32 {
-                panic!("NONOS_KERNEL_ATTEST_ROOT must be 32 bytes, got {}", bytes.len());
-            }
-            if gate_on && bytes == [0u8; 32] {
-                panic!("NONOS_KERNEL_ATTEST_ROOT is all zeroes; enroll the kernel first");
-            }
-            bytes.try_into().expect("32-byte root")
-        }
-        _ if gate_on => panic!(
-            "NONOS_KERNEL_ATTEST_ROOT is not set; enroll the kernel and point it at the 32-byte root"
-        ),
-        _ => [0u8; 32],
-    };
-    let fp = blake3::hash(&root);
-    let fp_hex = fp.as_bytes().iter().take(8).map(|b| format!("{:02x}", b)).collect::<String>();
-    if gate_on {
-        eprintln!("NONOS kernel attest root fingerprint: {fp_hex}");
-    }
-    let body = root.iter().map(u8::to_string).collect::<Vec<_>>().join(", ");
-    fs::write(&dest, format!("pub static KERNEL_ATTEST_ROOT: [u8; 32] = [{body}];\n"))
-        .expect("write kernel_attest_root.rs");
-}
-
 // The release's P-256 policy key, 64 bytes (x || y), staged into this crate's
 // own OUT_DIR for policy_key.rs's include_bytes!. Mirrors the kernel crate's
 // build_trust_stage::stage_device_policy_key (repo-root build.rs) exactly,
@@ -278,18 +92,6 @@ fn stage_device_policy_key() {
         Err(_) => vec![0u8; 64],
     };
     fs::write(&dst, bytes).expect("stage device policy key");
-}
-
-fn compute_ed25519_pubkey(scalar: &[u8; 32]) -> [u8; 32] {
-    use ed25519_dalek::SigningKey;
-    let signing_key = SigningKey::from_bytes(scalar);
-    signing_key.verifying_key().to_bytes()
-}
-
-fn compute_key_id(public_key: &[u8; 32]) -> [u8; 32] {
-    let mut hasher = blake3::Hasher::new_derive_key("NONOS:KEYID:ED25519:v1");
-    hasher.update(public_key);
-    *hasher.finalize().as_bytes()
 }
 
 fn configure_uefi() {

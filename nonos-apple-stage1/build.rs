@@ -32,6 +32,7 @@ use std::path::Path;
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=../nonos-bootloader/build_trust.rs");
+    println!("cargo:rerun-if-changed=../nonos-bootloader/build_trust");
     for var in [
         "NONOS_SIGNING_KEY",
         "NONOS_TRUST_ANCHOR_PUBKEY",

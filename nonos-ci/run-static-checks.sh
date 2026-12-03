@@ -2340,28 +2340,38 @@ else
 fi
 
 boot_build='nonos-bootloader/build.rs'
-if [ ! -f "${boot_build}" ]; then
-    fail_with "missing ${boot_build}"
-elif ! grep -q 'production bootloader requires NONOS_SIGNING_KEY' "${boot_build}"; then
+# The trust anchors' generation lives in build_trust.rs and the parts under
+# build_trust/ it includes, which build.rs includes and nonos-apple-stage1's
+# build script includes too: the checks below read all of them, and hold
+# build.rs to including it, so the file checked is the one built.
+boot_trust='nonos-bootloader/build_trust.rs'
+boot_parts=$(ls nonos-bootloader/build_trust/*.rs 2>/dev/null)
+if [ ! -f "${boot_build}" ] || [ ! -f "${boot_trust}" ]; then
+    fail_with "missing ${boot_build} or ${boot_trust}"
+elif ! grep -qF 'include!("build_trust.rs");' "${boot_build}"; then
+    fail_with "bootloader build.rs does not include build_trust.rs"
+elif ! cat "${boot_build}" "${boot_trust}" ${boot_parts} | grep -q 'production bootloader requires NONOS_SIGNING_KEY'; then
     fail_with "bootloader production build must require NONOS_SIGNING_KEY"
-elif ! grep -q 'NONOS_KERNEL_ATTEST_ROOT is not set; enroll the kernel' "${boot_build}"; then
+elif ! cat "${boot_build}" "${boot_trust}" ${boot_parts} | grep -q 'NONOS_KERNEL_ATTEST_ROOT is not set; enroll the kernel'; then
     fail_with "bootloader build must require the enrolled kernel attestation root"
-elif ! grep -q 'NONOS_KERNEL_ATTEST_ROOT must be 32 bytes' "${boot_build}"; then
+elif ! cat "${boot_build}" "${boot_trust}" ${boot_parts} | grep -q 'NONOS_KERNEL_ATTEST_ROOT must be 32 bytes'; then
     fail_with "bootloader build must reject a malformed kernel attestation root"
-elif ! grep -q 'NONOS_KERNEL_ATTEST_ROOT is all zeroes' "${boot_build}"; then
+elif ! cat "${boot_build}" "${boot_trust}" ${boot_parts} | grep -q 'NONOS_KERNEL_ATTEST_ROOT is all zeroes'; then
     fail_with "bootloader build must reject an all-zero kernel attestation root"
 else
     note ok "bootloader fails closed on its signing key and the enrolled kernel root"
 fi
-# The loader's build script writes only under OUT_DIR, so no build puts a key
+# The loader's build scripts write only under OUT_DIR, so no build puts a key
 # in nonos-bootloader/keys/ or .keys/; --selftest shows each mutant fails it.
-if python3 -I nonos-ci/check-build-writes.py --selftest "${boot_build}" >/dev/null; then
-    note ok "bootloader build.rs writes nothing outside OUT_DIR, so never a key in the tree"
-else
-    python3 -I nonos-ci/check-build-writes.py --selftest "${boot_build}" >&2 || true
-    fail_with "bootloader build.rs writes outside OUT_DIR"
-fi
-unset boot_build
+for boot_script in "${boot_build}" "${boot_trust}" ${boot_parts}; do
+    if python3 -I nonos-ci/check-build-writes.py --selftest "${boot_script}" >/dev/null; then
+        note ok "bootloader ${boot_script##*/} writes nothing outside OUT_DIR, so never a key in the tree"
+    else
+        python3 -I nonos-ci/check-build-writes.py --selftest "${boot_script}" >&2 || true
+        fail_with "bootloader ${boot_script##*/} writes outside OUT_DIR"
+    fi
+done
+unset boot_build boot_trust boot_parts boot_script
 # "[INIT] Capsules spawned" is printed only when no capsule failed to spawn;
 # every boot check fails the "capsule spawn incomplete" line in its place, and
 # --selftest shows each check, with that clause taken out, passing it.
