@@ -22,7 +22,9 @@ specification (`scripted_tpm.rs`). The tests establish:
 - Without a readable counter Hardened and Air-Gapped refuse; every other
   profile boots and says so (`floor_rule`).
 
-Kani harnesses hold the read's mapping total for every answer and length. The
+Kani harnesses hold the read's mapping total for every answer and length, and
+hold a command without output a success exactly when the length covers the
+header and the response code is zero (NKA-2026-055). The
 same files run against swtpm in `userland/tpm_enroll_proofs`.
 
 ## Image footer parser
