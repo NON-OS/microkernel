@@ -39,3 +39,6 @@ mod rail;
 pub mod term;
 #[path = "../../capsule_terminal/src/world/mod.rs"]
 mod world;
+
+/// Where the tab strip starts: after the WORLD/CONSOLE switch.
+pub use paint::tab_bar::mode_switch::switch_w as terminal_switch_w;

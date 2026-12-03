@@ -53,7 +53,7 @@ pub use attest::{
 };
 pub use calls::{
     mk_cap_check, mk_getpid, mk_ipc_call_timeout, mk_keeping, mk_service_lookup, mk_time_millis,
-    mk_uptime_ms,
+    mk_uptime_ms, pass_ms,
     nonos_display_dimensions,
 };
 pub use handoff::{Handoff, Look};

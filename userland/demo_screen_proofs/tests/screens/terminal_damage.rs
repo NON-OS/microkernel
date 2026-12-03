@@ -43,6 +43,7 @@ fn the_row_alone_draws_what_the_whole_frame_draws() {
     let (mut a, mut b) = (Terminal::new(), Terminal::new());
     let (mut pa, mut pb) = (vec![0u32; (W * H) as usize], vec![0u32; (W * H) as usize]);
     for t in [&mut a, &mut b] {
+        crate::console::step_in(t);
         typed(t, b"help\r");
         (0..4).for_each(|_| _ = t.on_tick());
     }

@@ -23,9 +23,20 @@ pub fn mk_getpid() -> u32 {
     OWN_PID
 }
 
-/// Two hours, fourteen minutes and nine seconds into the boot.
+std::thread_local! {
+    static PASSED_MS: core::cell::Cell<i64> = const { core::cell::Cell::new(0) };
+}
+
+/// Two hours, fourteen minutes and nine seconds into the boot, and whatever a
+/// proof let pass since on its own thread.
 pub fn mk_uptime_ms() -> i64 {
-    8_049_000
+    8_049_000 + PASSED_MS.with(|p| p.get())
+}
+
+/// Let `ms` pass on this thread's clock, for a proof that waits out a motion
+/// (the terminal's door into the console). A still never calls it.
+pub fn pass_ms(ms: i64) {
+    PASSED_MS.with(|p| p.set(p.get() + ms));
 }
 
 /// 24 October 2026, 10:00 UTC.

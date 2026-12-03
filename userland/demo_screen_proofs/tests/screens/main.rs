@@ -29,6 +29,7 @@ mod cascade;
 #[cfg(feature = "desktop-dock")]
 mod chrome_part;
 mod compose;
+mod console;
 #[path = "../../../capsule_wm/src/server/handlers/window_open/constants.rs"]
 mod constants;
 mod desktop_shots;
