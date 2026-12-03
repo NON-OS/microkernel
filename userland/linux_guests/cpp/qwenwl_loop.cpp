@@ -8,10 +8,12 @@
 
 /*
  * xdg_wm_base.ping, xdg_toplevel.configure, xdg_surface.configure,
- * xdg_toplevel.close, and the keyboard's leave, key, modifiers and
- * repeat_info (qwenwl_keys.cpp). A configure's size (F11 or the window made full
- * screen, and back) is taken before its ack, so the next present is the
- * frame drawn at that size; 0 by 0 is the size the window opened at.
+ * xdg_toplevel.close, the keyboard's leave, key, modifiers and repeat_info
+ * (qwenwl_keys.cpp), and the pointer's leave, vertical wheel and frame
+ * (qwenwl_wheel.cpp); its other events fall through. A configure's size
+ * (F11 or the window made full screen, and back) is taken before its ack,
+ * so the next present is the frame drawn at that size; 0 by 0 is the size
+ * the window opened at.
  */
 bool wl_poll(Wl &w, std::vector<Key> &keys) {
     uint32_t object;
@@ -39,6 +41,12 @@ bool wl_poll(Wl &w, std::vector<Key> &keys) {
             wl_mods(w, body);
         } else if (object == KBD && op == 5) {
             wl_repeat_info(w, body);
+        } else if (object == PTR && op == 4) {
+            wl_axis(w, body, keys);
+        } else if (object == PTR && op == 9) {
+            wl_axis_value120(w, body, keys);
+        } else if (object == PTR && (op == 1 || op == 5)) {
+            wl_wheel_end(w, op == 1);
         }
     }
     wl_repeat(w, keys, wl_now_ms());

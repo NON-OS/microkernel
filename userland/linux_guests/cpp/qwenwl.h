@@ -1,8 +1,9 @@
 /*
  * qwenwl: the few Wayland requests qwenchat's window needs, spoken on the
  * wire with no library: a toplevel, one shared-memory buffer it paints
- * into, and the keyboard. The personality's display server answers them;
- * it copies the buffer on every commit, so one buffer is enough.
+ * into, the keyboard, and the pointer for its wheel. The personality's
+ * display server answers them; it copies the buffer on every commit, so
+ * one buffer is enough.
  */
 #pragma once
 #include <cstdint>
@@ -35,6 +36,10 @@ struct Wl {
     uint32_t depressed = 0, locked = 0, held = 0;
     long long next_ms = 0;
     int rate = 0, delay_ms = 0;
+    /* The wheel (qwenwl_wheel.cpp): 120ths of a notch not yet a whole one,
+     * and whether this frame's axis_value120 already told the vertical step. */
+    int wheel120 = 0;
+    bool wheel_told = false;
 };
 
 /* One request under construction: object, opcode, then arguments. */
@@ -47,9 +52,11 @@ struct Req {
 };
 
 /* A key the user typed: the character, or 0x0D Enter, 0x08 Backspace, 0x1B Escape,
- * or one of the keys that move through the conversation below. */
+ * or one of the keys that move through the conversation below. A turn of
+ * the wheel is a Key of code 0, which no key takes, and its notches. */
 struct Key {
     uint32_t code;
+    int32_t wheel = 0; /* notches, Wayland's sign: positive toward the newest */
 };
 /* Up, Down, Home, End, Page Up and Page Down as NONOS key codes, which no
  * character takes; hand-synced with userland/app_skeleton/src/input/keys.rs. */

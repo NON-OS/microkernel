@@ -4,7 +4,7 @@
 # The window takes the size the display server configures, full screen and
 # back (cpp/qwenresize_check.cpp).
 QWENWL_SRC := $(addprefix $(LINUX_GUESTS_DIR)/cpp/,qwenwl_loop.cpp qwenwl_keys.cpp qwenwl_keymap.cpp \
-	qwenwl_open.cpp qwenwl_resize.cpp qwenwl_wire.cpp qwenwl_event.cpp)
+	qwenwl_wheel.cpp qwenwl_open.cpp qwenwl_resize.cpp qwenwl_wire.cpp qwenwl_event.cpp)
 .PHONY: nonos-mk-qwenresize-check
 nonos-mk-qwenresize-check:
 	@$(CXX) -std=c++17 -Wall -Wextra $(LINUX_GUESTS_DIR)/cpp/qwenresize_check.cpp $(QWENWL_SRC) \
