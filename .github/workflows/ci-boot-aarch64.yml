@@ -19,8 +19,9 @@ name: ci-boot-aarch64
 #                      only from 4 GiB, as m1n1 loads it on Apple silicon; it
 #                      still moves to TTBR1 with its sections as declared
 #   apple-aic          the core image with virt's GIC node made an Apple AIC3:
-#                      the kernel names the AIC it found and refuses the boot,
-#                      since nothing drives an AIC yet
+#                      the kernel names it, maps it, reads its capability
+#                      registers and refuses virt's GIC distributor found
+#                      there as no AIC, with no trap on the way
 #   esp                edk2 boots the ESP nonos-mk-arm-esp lays out; the kernel
 #                      takes the NONOS loader's handoff with its signature
 #                      verified and reaches the core markers, nothing fatal
@@ -83,7 +84,7 @@ jobs:
           - cell: high-ram
             target: nonos-mk-arm
           # an Apple AIC3 where virt's GIC was: found by its generic name,
-          # described, and refused as not driven yet
+          # described, mapped and probed, and refused for what it reports
           - cell: apple-aic
             target: nonos-mk-arm
           # the whole chain: edk2, the NONOS loader, the enrolled and signed

@@ -69,10 +69,12 @@ esp-capsules       esp-userspace with init's capsules built in (ARM_CAPSULES):
                    none is reported not built in, and no stack runs out
 apple-aic          the core image with virt's GIC node swapped for an AIC3 node
                    as Apple's M3 and later name theirs, under a SoC name the
-                   bindings do not list: the kernel finds it by its fallback
-                   name, says which revision and windows it found, and refuses
-                   the boot because nothing drives an AIC yet, rather than
-                   saying the tree has no interrupt controller
+                   bindings do not list, and virt's ECAM host left out as an
+                   Apple tree has none: the kernel finds the AIC by its
+                   fallback name and says which revision and windows it found,
+                   moves to TTBR1 with them mapped, reads the AIC's capability
+                   registers and refuses what it reads there, virt's GIC
+                   distributor, as no AIC's counts, with no trap on the way
 
 QEMU boots the arm64 Image made from the ELF (arm64_image.py), as real
 loaders do, with its device tree in x0. The kernel is a static PIE that
@@ -143,11 +145,17 @@ AIC_EVENT = AIC_BASE + AIC_CORE_SIZE
 AIC_COMPATIBLE = ("apple,t8142-aic3", "apple,t8122-aic3")
 AIC_LINE = (f"[DT] Apple AIC3 core=0x{AIC_BASE:016X}+0x{AIC_CORE_SIZE:016X} "
             f"event=0x{AIC_EVENT:016X}+0x{4:016X} interrupt-cells=3")
-AIC_REFUSED = "[BOOT] refused: device tree: the device tree names an Apple AIC, which this kernel does not drive yet"
-AIC_MARKERS = ["[NONOS] dtb at", AIC_LINE, AIC_REFUSED]
+# The kernel takes the AIC, maps its windows and reads its capability
+# registers. What it reads there is virt's GIC distributor, whose INFO3 slot
+# (GICD_TYPER2) is zero, so it must refuse the counts, never bring an AIC up
+# on them, and never fault on the way.
+AIC_PROBED = ("[BOOT] refused: interrupt controller: "
+              "the Apple AIC reports interrupt counts this kernel does not accept")
+AIC_MARKERS = ["[NONOS] dtb at", AIC_LINE, "[MMU] the kernel runs from TTBR1", AIC_PROBED]
 # The refusal is the claim here, so it leaves NEVER's refusal out; any other
-# refusal still fails the cell, having no AIC_REFUSED in it.
-AIC_NEVER = [n for n in NEVER if n != "[BOOT] refused"] + ["[NONOS] Core ready", "names no GIC this kernel drives"]
+# refusal still fails the cell, having no AIC_PROBED in it.
+AIC_NEVER = [n for n in NEVER if n != "[BOOT] refused"] + [
+    "[NONOS] Core ready", "names no GIC", "does not drive yet", "[AIC] AIC3 up"]
 # Apple's RAM starts above 4 GiB and m1n1 loads the kernel there. virt's RAM
 # starts at 1 GiB, so the high-ram cell boots with 8 GiB, a device tree that
 # declares only the part from 4 GiB, and a stub at the reset vector that does
@@ -487,6 +495,13 @@ def aic_args(qemu, elf):
                  ("reg", fdt_tree.cells(0, AIC_BASE, 0, AIC_CORE_SIZE, 0, AIC_EVENT, 0, 4)),
                  ("reg-names", fdt_tree.strings("core", "event"))]
     gic.children = []
+    # virt's generic ECAM host routes its INTx to the GIC this replaced. An
+    # Apple machine's PCIe is apple,pcie, a host the kernel does not parse,
+    # so its tree has no such routes for the kernel to refuse.
+    pcie = [n for n in root.children if "pci-host-ecam-generic" in fdt_tree.compatible(n)]
+    if len(pcie) != 1:
+        raise ValueError("virt's tree does not have exactly one generic ECAM host at its root")
+    root.children.remove(pcie[0])
     (tmp / "aic.dtb").write_bytes(fdt_tree.build(root, rsv))
     return kernel_args(elf) + ["-dtb", str(tmp / "aic.dtb")]
 
@@ -570,7 +585,7 @@ def self_test():
         ("core", good_core, True),
         ("core", good_core[:3], False),
         ("core", [good_core[1], good_core[0]] + good_core[2:], False),
-        ("core", good_core + ["[BOOT] refused: gic: x, mpidr=0x0000000000000000"], False),
+        ("core", good_core + ["[BOOT] refused: interrupt controller: x, mpidr=0x0000000000000000"], False),
         ("core", good_core + ["!!! KERNEL PANIC !!!"], False),
         ("core", good_core + ["[UKERNEL] Entering userspace"], False),
         ("core", good_core[:2] + ["[UKERNEL] Entering userspace", "[INIT] Starting"], False),
@@ -598,14 +613,24 @@ def self_test():
         ("esp", [HANDOFF] + good_core, True),
         ("apple-aic", AIC_MARKERS, True),
         ("apple-aic", ["[NONOS] dtb at 0x0000000048000000",
-                       "[BOOT] refused: device tree: the device tree names no GIC this kernel drives"], False),
-        ("apple-aic", AIC_MARKERS[:2], False),
-        ("apple-aic", [AIC_MARKERS[0], AIC_MARKERS[2]], False),
-        ("apple-aic", [AIC_MARKERS[0], AIC_LINE.replace("AIC3", "AIC2"), AIC_REFUSED], False),
-        ("apple-aic", [AIC_MARKERS[0], AIC_LINE.replace("interrupt-cells=3", "interrupt-cells=4"), AIC_REFUSED],
-         False),
+                       "[BOOT] refused: device tree: the device tree names no GIC or AIC this kernel drives"], False),
+        # Recognised and refused at the tree, as before the AIC had a driver.
+        ("apple-aic", AIC_MARKERS[:2] + ["[BOOT] refused: device tree: the device tree names an Apple AIC, "
+                                         "which this kernel does not drive yet"], False),
+        ("apple-aic", AIC_MARKERS[:3], False),
+        ("apple-aic", AIC_MARKERS[:2] + AIC_MARKERS[3:], False),
+        ("apple-aic", AIC_MARKERS[:3] + ["[TRAP] KERNEL FATAL TRAP: Data Abort esr=0x0000000096000010 "
+                                         "elr=0xFFFF800040123456 sp=0xFFFFFF0000017000 origin=EL1"], False),
+        ("apple-aic", AIC_MARKERS[:3] + ["[AIC] AIC3 up: 288 interrupts on 1 die(s), every one masked",
+                                         "[BOOT] refused: interrupt controller: x"], False),
+        ("apple-aic", AIC_MARKERS[:3] + ["[BOOT] refused: interrupt controller: "
+                                         "the Apple AIC's registers run past its core window"], False),
+        ("apple-aic", [AIC_MARKERS[0], AIC_LINE.replace("AIC3", "AIC2")] + AIC_MARKERS[2:], False),
+        ("apple-aic", [AIC_MARKERS[0], AIC_LINE.replace("interrupt-cells=3", "interrupt-cells=4")]
+         + AIC_MARKERS[2:], False),
         ("apple-aic", good_core, False),
-        ("apple-aic", [AIC_MARKERS[0], AIC_LINE, "[BOOT] refused: device tree: blob larger than 2 MiB"], False),
+        ("apple-aic", AIC_MARKERS[:2] + ["[BOOT] refused: device tree: "
+                                         "a cell count or interrupt specifier is unreadable"], False),
         ("esp-userspace", USER_MARKERS, True),
         ("esp-capsules", CAPSULE_MARKERS, True),
         ("esp-capsules", USER_MARKERS, False),
