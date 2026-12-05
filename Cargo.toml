@@ -1560,7 +1560,7 @@ ed25519-dalek = { version = "3.0.0", default-features = false, features = ["allo
 sha2          = { version = "0.10", default-features = false }
 
 [dev-dependencies]
-hex-literal = "0.4"
+hex-literal = "1.1"
 hex         = "0.4"
 
 [lints.rust]
