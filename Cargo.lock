@@ -3,6 +3,14 @@
 version = 4
 
 [[package]]
+name = "air8"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#5e3e3bfd8d419d3ca332f41bac91df59661ff8b7"
+dependencies = [
+ "stark8",
+]
+
+[[package]]
 name = "arrayvec"
 version = "0.7.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -402,7 +410,7 @@ dependencies = [
 [[package]]
 name = "nonos-stark"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/STARKs.git?branch=main#a41bb8bb0dacfea614acc6fb500d0b96abd78d2b"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#5e3e3bfd8d419d3ca332f41bac91df59661ff8b7"
 dependencies = [
  "blake3",
 ]
@@ -444,9 +452,11 @@ dependencies = [
 [[package]]
 name = "nox_verify"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/STARKs.git?branch=main#a41bb8bb0dacfea614acc6fb500d0b96abd78d2b"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#5e3e3bfd8d419d3ca332f41bac91df59661ff8b7"
 dependencies = [
+ "air8",
  "nonos-stark",
+ "stark8",
 ]
 
 [[package]]
@@ -674,6 +684,11 @@ name = "stable_deref_trait"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
+
+[[package]]
+name = "stark8"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#5e3e3bfd8d419d3ca332f41bac91df59661ff8b7"
 
 [[package]]
 name = "subtle"
