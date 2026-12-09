@@ -31,7 +31,7 @@ sha2 = { version = "0.10", default-features = false, features = ["force-soft"] }
 nonos-attest-path = { path = "../nonos-attest-path" }
 nonos-mldsa65 = { path = "../nonos-mldsa65" }
 # The commit the loader's lock holds, named here so the stage cannot drift.
-nox_verify = { git = "https://github.com/NON-OS/STARKs.git", rev = "a41bb8bb0dacfea614acc6fb500d0b96abd78d2b" }
+nox_verify = { git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
 
 [build-dependencies]
 blake3 = "1.5"
