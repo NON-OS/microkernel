@@ -31,6 +31,9 @@ pub fn run(mut ctx: Context) -> ! {
     // What the keyring holds, the blob kept on disk, and a lock the router
     // still holds from before this shell started.
     crate::server::lock::start(&mut ctx);
+    // The sealed list of release roots, handed to the keyring as early as
+    // the store has it: the keyring waits a bounded time for it.
+    crate::server::roots::tick(&mut ctx, mk_uptime_ms());
     crate::bench::mark(b"serving");
     let mut rx = vec![0u8; HDR_LEN + IPC_PAYLOAD_MAX];
     let mut tx = vec![0u8; HDR_LEN + IPC_PAYLOAD_MAX];

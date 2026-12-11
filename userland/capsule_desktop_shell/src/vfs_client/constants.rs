@@ -23,6 +23,7 @@ pub const HDR_LEN: usize = 20;
 
 pub const OP_OPEN: u16 = 1;
 pub const OP_CLOSE: u16 = 2;
+pub const OP_STAT: u16 = 5;
 pub const OP_LIST: u16 = 6;
 pub const OP_MKDIR: u16 = 8;
 pub const OP_UNLINK: u16 = 9;

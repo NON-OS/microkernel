@@ -95,6 +95,41 @@ keyring that restarted. A boot with a passphrase set starts locked, so the
 passphrase is the login; a shell that restarts while the router holds the
 lock covers the screen again at once.
 
+## Kept release roots
+
+The kernel seals the list of release roots the person enrolled; the shell
+keeps the sealed bytes at `/nonos/lock/release-roots.sealed`, beside the
+lock record, in the tree of the store only the shell reaches. It holds no
+key and reads none of the bytes; the only length it knows is the bound of
+the wire (`nonos_lock::roots_wire::ROOTS_MAX`).
+
+At start (`server/roots/hand.rs`) the shell hands the keyring the file as
+read, or no file (`OP_ROOTS_LOAD`), once a boot. A file is taken as soon as
+vfs has the early records in. "No file" is believed only once the whole
+store settled, and only from a store that loaded whole or a machine where
+no disk service answered (`state/roots/found.rs`). An empty file, one past
+the bound, one that does not read whole, or a store that did not load whole
+is held back: the keyring then gives up and enrolment of release apps stays
+shut for that boot, and the shell writes nothing.
+
+After the hand-over (`server/roots/keep.rs`) the shell asks the keyring
+for a sealed list newer than the one it wrote (`OP_ROOTS_STATE`). Before
+its first write the shell checks that the store has loaded a disk whole and
+still shows exactly what was handed over (`state/roots/seen.rs`): a disk
+that binds after a hand-over of no file can hold a list nobody handed
+over, and that list is never written over. A newer list is then written
+whole under the one name and persisted (`state/roots/keep.rs`). A sealed
+list has one length, so the store replaces the record in one sector write
+and a crash leaves the old list or the new one. A write or persist that
+fails leaves the record on the disk as it was, is said once in the debug
+record and in a toast, and is tried again each round. A boot that keeps
+nothing writes nothing and says so.
+
+A round runs every two seconds on the thread that serves the frame loop.
+What a round asks on its own waits 300 ms at most, and a service that
+gives no answer is asked less often, up to every eight seconds
+(`state/roots/pace.rs`).
+
 ## Trust prompt
 
 `OP_ASK_TRUST_KEY` raises the prompt "Trust this developer key?" in the

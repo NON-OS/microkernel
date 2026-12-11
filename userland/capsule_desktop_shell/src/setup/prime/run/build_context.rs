@@ -66,6 +66,7 @@ pub fn build_context(
         switch: crate::state::ctx::switch::SwitchOrder::default(),
         pointer_shape: Default::default(),
         lock: Default::default(),
+        roots: Default::default(),
         palette: crate::render::palette::current(),
     }
 }
