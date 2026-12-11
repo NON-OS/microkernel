@@ -113,7 +113,10 @@ nullifier has no path check, so a holder can name their own unspent note as
 a dummy and spend its nullifier at value 0. A leaf can also be inserted at a
 position its key already spent a nullifier for. Either way only the
 the value of holder is lost. Deriving the nullifier of a dummy under a separate
-domain tag would close the first. The frontier (item 4) is not yet proved.
+domain tag would close the first. The frontier (item 4) is proved in `ShieldTree.lean` over any hash:
+`close_root`, after fewer than 2^L inserts `close` returns the root of the
+full depth-L tree over the inserted leaves padded with the zero leaf, and
+`close_full`, at capacity the last insert leaves that root at level L.
 
 Lean does not prove that the AIR implements the relation. That is held by
 differential vectors between the Rust relation, the AIR and a Python model.

@@ -269,3 +269,7 @@ import Formal
 #print axioms Formal.Nox.Bond.claim_ok
 #print axioms Formal.Nox.Bond.slash_ok
 #print axioms Formal.Nox.Bond.forfeit_ok
+#print axioms Formal.Nox.ShieldTree.ins_good
+#print axioms Formal.Nox.ShieldTree.cl_root
+#print axioms Formal.Nox.ShieldTree.close_root
+#print axioms Formal.Nox.ShieldTree.close_full
