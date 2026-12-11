@@ -43,6 +43,15 @@ pub(crate) fn resize(path: &[u8], len: u64, kept: bool) -> u64 {
     }
 }
 
+/// readahead on `fd`: answered by kind (ahead.rs), and nothing fetched.
+pub fn readahead(guest: &Guest, fd: u64) -> u64 {
+    let kind = guest.fds.get(fd as usize).filter(|f| f.is_open()).map(|f| f.kind);
+    match super::ahead::readahead_answer(kind, errno::EBADF, errno::EINVAL) {
+        Ok(()) => errno::ok(0),
+        Err(e) => errno::fail(e),
+    }
+}
+
 /* POSIX_FADV_NORMAL to POSIX_FADV_NOREUSE are accepted, and change nothing. */
 pub fn fadvise64(guest: &Guest, fd: u64, advice: u64) -> u64 {
     match guest.fds.get(fd as usize).filter(|f| f.is_open()).map(|f| f.kind) {

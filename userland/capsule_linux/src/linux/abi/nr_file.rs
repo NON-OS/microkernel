@@ -42,6 +42,7 @@ pub const REMOVEXATTR: u64 = 197;
 pub const LREMOVEXATTR: u64 = 198;
 pub const FREMOVEXATTR: u64 = 199;
 pub const FADVISE64: u64 = 221;
+pub const READAHEAD: u64 = 187;
 pub const FALLOCATE: u64 = 285;
 pub const PREADV: u64 = 295;
 pub const PWRITEV: u64 = 296;
