@@ -19,7 +19,7 @@
 //! read on every OS; the AMX tiles of Intel are the only once Linux of each process
 //! grants them (arch_prctl). The host asks its OS and declares what it got.
 
-use core::sync::atomic::{AtomicU32, Ordering};
+use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use tide_abi::CpuClass;
 
 static DECLARED: AtomicU32 = AtomicU32::new(0);
@@ -37,4 +37,18 @@ pub fn declare(class: CpuClass) {
 
 pub fn declared(class: CpuClass) -> bool {
     DECLARED.load(Ordering::Relaxed) & bit(class) != 0
+}
+
+static NARROW: AtomicBool = AtomicBool::new(false);
+
+/// Declares that this CPU runs a 512-bit instruction as two 256-bit halves
+/// (AMD Zen 4 among them), so the VNNI kernels may form their sums 256
+/// bits at a time. The bits are the same either way; only the speed is not.
+pub fn prefer_narrow(on: bool) {
+    NARROW.store(on, Ordering::Relaxed);
+}
+
+#[cfg(target_arch = "x86_64")]
+pub(crate) fn narrow() -> bool {
+    NARROW.load(Ordering::Relaxed)
 }

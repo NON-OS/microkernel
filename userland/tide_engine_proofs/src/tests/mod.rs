@@ -90,5 +90,6 @@ mod tide;
 mod tiers;
 mod tiers_refused;
 mod tiles;
+mod tiles_narrow;
 mod wave_slots;
 mod yarn;

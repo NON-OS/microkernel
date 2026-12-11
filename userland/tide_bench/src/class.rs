@@ -38,6 +38,8 @@ pub fn class_named(name: &str) -> Option<CpuClass> {
 fn declare() {
     #[cfg(target_arch = "x86_64")]
     grant_amx();
+    #[cfg(target_arch = "x86_64")]
+    kernels::prefer_narrow(narrow_wanted());
     #[cfg(target_arch = "aarch64")]
     if std::arch::is_aarch64_feature_detected!("dotprod") {
         kernels::declare(CpuClass::ArmDot);
@@ -79,6 +81,13 @@ fn grant_amx() {
             kernels::declare(CpuClass::X86Amx);
         }
     });
+}
+
+/// TIDE_NARROW=1 runs the VNNI Q4_K products on 256-bit registers in
+/// place of 512-bit ones; both give the same bits. Off unless asked.
+#[cfg(target_arch = "x86_64")]
+fn narrow_wanted() -> bool {
+    std::env::var("TIDE_NARROW").as_deref() == Ok("1")
 }
 
 /// Declares SME when the hwcaps of Linux (AT_HWCAP2, read from the process

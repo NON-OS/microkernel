@@ -26,6 +26,7 @@ use super::batch::ActRow;
 use super::tiles::TILE_ROWS as T;
 use super::x86_amx_kfold::{fold_block, Facts};
 use super::x86_amx_rows::{store, Acc};
+use super::x86_vnni_k4_narrow::sums_narrow;
 use super::x86_vnni_k4_sums::sums;
 use crate::quant::q4_k;
 use alloc::vec;
@@ -53,10 +54,11 @@ pub(super) fn q4_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], o
         for b in 0..blocks {
             let rows = &facts[T * b..T * (b + 1)];
             let p = |g: usize| &packed[T * ((2 * k + g) * len + 256 * b)..];
-            if groups.len() == 2 {
-                sums::<2>(&q, len, rows, b, [p(0), p(1)], &mut c);
-            } else {
-                sums::<1>(&q, len, rows, b, [p(0)], &mut c);
+            match (groups.len(), super::declared::narrow()) {
+                (2, false) => sums::<2>(&q, len, rows, b, [p(0), p(1)], &mut c),
+                (_, false) => sums::<1>(&q, len, rows, b, [p(0)], &mut c),
+                (2, true) => sums_narrow::<2>(&q, len, rows, b, [p(0), p(1)], &mut c),
+                (_, true) => sums_narrow::<1>(&q, len, rows, b, [p(0)], &mut c),
             }
             for (j, group) in groups.iter().enumerate() {
                 let quads = super::tiles_sums::quads(packed, acts.len(), len, 2 * k + j, b);

@@ -62,6 +62,7 @@ arch_mods!("x86_64";
     x86_vnni,
     x86_vnni_k,
     x86_vnni_k4,
+    x86_vnni_k4_narrow,
     x86_vnni_k4_sums,
     x86_vnni_q6,
     x86_vnni_q6_sums,
@@ -93,7 +94,7 @@ pub use batch::{ActRow, BatchKind};
 /// whose arithmetic is the one that wrote it.
 pub const KERNEL_SET: u32 = 2;
 pub use class::{available, best, kernels};
-pub use declared::declare;
+pub use declared::{declare, prefer_narrow};
 pub use scalar::SCALAR;
 pub use set::Kernels;
 pub use tiles::{pack, row_values, tile_from, TILE_ROWS};
