@@ -28,7 +28,7 @@ use crate::security::observability::redact::redact_address;
 /// # Safety
 /// Page fault handler. Sets interrupt context for safe nesting detection.
 pub fn handle(frame: InterruptStackFrame, error_code: u64) {
-    let _ctx = set_interrupt_context();
+    let guard = set_interrupt_context();
 
     let Some(accessed_address) = super::fault_address::unfilled(error_code) else { return };
     crate::arch::x86_64::diag::dump_trap(b"PF", &frame, Some(error_code), Some(accessed_address));
@@ -49,6 +49,9 @@ pub fn handle(frame: InterruptStackFrame, error_code: u64) {
     }
 
     if exception.is_user_mode() {
+        // terminate_user_process does not return, so the guard would never
+        // drop and the interrupt depth of this CPU would only grow (NKA-2026-152).
+        drop(guard);
         terminate_user_process(&ctx);
     } else {
         kernel_panic(&ctx);

@@ -103,3 +103,7 @@ pub mod reply_owner;
 /// A Command write leaves the latched error bits of Status as they are (NKA-2026-040).
 #[path = "pci_half_write/mod.rs"]
 pub mod pci_half_write;
+
+/// Interrupt-context guards drop before a kill or a task switch (NKA-2026-152).
+#[path = "irq_depth_glue/mod.rs"]
+pub mod irq_depth_glue;

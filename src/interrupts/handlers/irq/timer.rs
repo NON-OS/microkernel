@@ -23,9 +23,12 @@ use crate::interrupts::timer;
 const TIMER_IRQ_LINE: u8 = 0;
 
 pub fn handle() {
-    let _ctx = set_interrupt_context();
-
-    stats::increment_timer();
+    // The guard ends before on_timer_interrupt, which can switch away; held
+    // across the switch it dropped on another CPU or never (NKA-2026-152).
+    {
+        let _ctx = set_interrupt_context();
+        stats::increment_timer();
+    }
     timer::on_timer_interrupt();
     send_eoi();
 }

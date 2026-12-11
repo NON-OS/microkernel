@@ -79,15 +79,21 @@ pub(crate) extern "C" fn timer_trap_handler(ctx: *mut UserContext, fx: *mut u8) 
         }
     }
 
-    let _ctx_guard = set_interrupt_context();
-    stats::increment_timer();
-    // EOI before the tick work: on_timer_interrupt can preempt-switch away
-    // inside this interrupt, and a deferred EOI leaves the timer vector
-    // in-service at the LAPIC: no further ticks, sleep wakeups, or
-    // preemption until the preempted context happens to resume. Sending it
-    // here is safe: IF stays clear until the iretq, so the handler cannot
-    // re-enter; a next tick pends and fires after the return.
-    send_eoi();
+    // The interrupt-context guard ends before the tick work: on_timer_interrupt
+    // can switch away, and a guard held across the switch dropped on whatever
+    // CPU the task resumed on, or never, so the per-CPU depth drifted
+    // (NKA-2026-152).
+    {
+        let _ctx_guard = set_interrupt_context();
+        stats::increment_timer();
+        // EOI before the tick work: on_timer_interrupt can preempt-switch away
+        // inside this interrupt, and a deferred EOI leaves the timer vector
+        // in-service at the LAPIC: no further ticks, sleep wakeups, or
+        // preemption until the preempted context happens to resume. Sending it
+        // here is safe: IF stays clear until the iretq, so the handler cannot
+        // re-enter; a next tick pends and fires after the return.
+        send_eoi();
+    }
     crate::process::accounting::set_tick_origin(from_user);
     timer::on_timer_interrupt();
     /*
@@ -103,7 +109,6 @@ pub(crate) extern "C" fn timer_trap_handler(ctx: *mut UserContext, fx: *mut u8) 
     }
     crate::process::exit::reclaim_at_tick(from_user);
     if from_user {
-        drop(_ctx_guard);
         super::guest_stop::on_user_tick(ctx, fx);
     }
 }
