@@ -28,17 +28,23 @@ fn phdr(p: Ph) -> ProgramHeader {
 }
 
 #[test]
-fn the_mapper_orphans_a_frame_when_two_segments_share_a_page() {
+fn a_second_segment_over_a_mapped_page_is_refused_and_orphans_nothing() {
     // What load_entry_into did before map_image: each PT_LOAD mapped in
-    // turn. The last page of the text and the first page of the data are one page.
+    // turn, the last page of the text and the first page one page of the data. The
+    // mapper replaced the leaf of the text page and its frame was reachable from
+    // nothing; a fresh install now refuses the page (NKA-2026-042), and the
+    // frame taken for it goes back.
     phys::boot(8);
     let bytes = program(0, &[], &[]);
     let text = phdr(load(0x10_0000, 0x1800, PF_R | PF_X));
     let data = phdr(load(0x10_1800, 0x800, PF_R | PF_W));
     load_segment(&bytes, &text, VirtAddr::new(BASE), ASID).unwrap();
-    load_segment(&bytes, &data, VirtAddr::new(BASE), ASID).unwrap();
-    assert_eq!(phys::in_use(), 3);
-    assert_eq!(phys::orphans(), 1, "the text page's frame is reachable from nothing");
+    assert_eq!(
+        load_segment(&bytes, &data, VirtAddr::new(BASE), ASID),
+        Err(ElfError::MemoryAllocationFailed)
+    );
+    assert_eq!(phys::in_use(), 2);
+    assert_eq!(phys::orphans(), 0, "every frame taken is mapped or given back");
 }
 
 #[test]

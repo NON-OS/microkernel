@@ -27,12 +27,17 @@ use crate::memory::paging::constants::*;
 use crate::memory::paging::error::{PagingError, PagingResult};
 
 impl PagingManager {
+    /// Write `asid` leaf for `va`. A `fresh` leaf is refused, AlreadyMapped
+    /// and with nothing written, where one is present: a page backed for a
+    /// new image or stack over a page already mapped replaced its leaf and
+    /// left its frame held by nothing (NKA-2026-042).
     pub(in crate::memory::paging::manager) fn install_mapping_in_asid(
         &self,
         asid: u32,
         va: VirtAddr,
         pa: PhysAddr,
         flags: u64,
+        fresh: bool,
     ) -> PagingResult<PendingFlush> {
         let address_space =
             self.address_spaces.get(&asid).ok_or(PagingError::AddressSpaceNotFound)?;
@@ -59,6 +64,9 @@ impl PagingManager {
             }
             let l1 = &mut *table_at(PhysAddr::new(pte_address(l2[l2_idx])));
             let old = l1[l1_idx];
+            if fresh && pte_is_present(old) {
+                return Err(PagingError::AlreadyMapped);
+            }
             l1[l1_idx] = descriptor::leaf(pa.as_u64(), flags);
             pte_is_present(old)
         };

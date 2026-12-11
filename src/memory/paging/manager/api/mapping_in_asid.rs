@@ -47,6 +47,27 @@ pub fn map_page_in_asid(
     Ok(())
 }
 
+/// Map a fresh page into `asid` where nothing is mapped: AlreadyMapped, and
+/// nothing written, where a leaf is present (NKA-2026-042).
+pub fn map_page_fresh_in_asid(
+    asid: u32,
+    virtual_addr: VirtAddr,
+    physical_addr: PhysAddr,
+    permissions: PagePermissions,
+) -> PagingResult<()> {
+    let flush = without_interrupts(|| {
+        lock_responsive(&PAGING_MANAGER).map_page_fresh_in_asid(
+            asid,
+            virtual_addr,
+            physical_addr,
+            permissions,
+            &PAGING_STATS,
+        )
+    })?;
+    flush.commit();
+    Ok(())
+}
+
 pub fn unmap_page_in_asid(
     asid: u32,
     virtual_addr: VirtAddr,

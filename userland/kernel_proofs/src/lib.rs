@@ -31,6 +31,8 @@ mod crypto_reply_tests;
 #[cfg(test)]
 mod entry_state_tests;
 #[cfg(test)]
+mod fresh_leaf_tests;
+#[cfg(test)]
 mod group_end_tests;
 #[cfg(test)]
 mod mapping_records_tests;

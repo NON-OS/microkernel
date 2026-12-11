@@ -18,7 +18,7 @@ use crate::elf::errors::ElfError;
 use crate::memory::addr::VirtAddr;
 use crate::memory::asid_store::fill_frame;
 use crate::memory::frame_alloc;
-use crate::memory::paging::manager::map_page_in_asid;
+use crate::memory::paging::manager::map_page_fresh_in_asid;
 use crate::memory::paging::types::PagePermissions;
 
 const PAGE: usize = 4096;
@@ -40,7 +40,7 @@ pub(super) fn populate_page(
     let len = src.len().min(PAGE - dst_off);
     let frame = frame_alloc::allocate_frame().ok_or(ElfError::MemoryAllocationFailed)?;
     if fill_frame(frame, dst_off, &src[..len]).is_err()
-        || map_page_in_asid(target_asid, page_va, frame, perms).is_err()
+        || map_page_fresh_in_asid(target_asid, page_va, frame, perms).is_err()
     {
         frame_alloc::deallocate_frame(frame).map_err(|_| ElfError::MemoryAllocationFailed)?;
         return Err(ElfError::MemoryAllocationFailed);

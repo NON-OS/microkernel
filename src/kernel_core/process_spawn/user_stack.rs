@@ -30,7 +30,7 @@
 
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::frame_alloc;
-use crate::memory::paging::manager::{lookup_asid_for_process, map_page_in_asid};
+use crate::memory::paging::manager::{lookup_asid_for_process, map_page_fresh_in_asid};
 use crate::memory::paging::types::PagePermissions;
 use crate::process::core::Pid;
 use crate::process::userspace::constants::{USER_STACK_BASE, USER_STACK_SIZE};
@@ -75,7 +75,7 @@ pub(crate) fn allocate_user_stack(pid: Pid) -> Result<u64, UserStackError> {
                 return Err(UserStackError::FrameExhausted);
             }
         };
-        if map_page_in_asid(asid, va, frame, perms).is_err() {
+        if map_page_fresh_in_asid(asid, va, frame, perms).is_err() {
             let _ = frame_alloc::deallocate_frame(frame);
             rollback(asid, perms, &allocated);
             return Err(UserStackError::MapFailed);

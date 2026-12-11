@@ -32,6 +32,33 @@ impl PagingManager {
         size: PageSize,
         stats: &PagingStatistics,
     ) -> PagingResult<PendingFlush> {
+        self.map_leaf_in_asid(asid, virtual_addr, physical_addr, permissions, size, stats, false)
+    }
+
+    /// As `map_page_in_asid`, refused AlreadyMapped where a leaf is present.
+    pub(in crate::memory::paging::manager) fn map_page_fresh_in_asid(
+        &mut self,
+        asid: u32,
+        virtual_addr: VirtAddr,
+        physical_addr: PhysAddr,
+        permissions: PagePermissions,
+        stats: &PagingStatistics,
+    ) -> PagingResult<PendingFlush> {
+        let size = PageSize::Size4KiB;
+        self.map_leaf_in_asid(asid, virtual_addr, physical_addr, permissions, size, stats, true)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn map_leaf_in_asid(
+        &mut self,
+        asid: u32,
+        virtual_addr: VirtAddr,
+        physical_addr: PhysAddr,
+        permissions: PagePermissions,
+        size: PageSize,
+        stats: &PagingStatistics,
+        fresh: bool,
+    ) -> PagingResult<PendingFlush> {
         if !self.initialized {
             return Err(PagingError::NotInitialized);
         }
@@ -39,7 +66,8 @@ impl PagingManager {
             return Err(PagingError::WXViolation);
         }
         let pte_flags = permissions.to_pte_flags();
-        let flush = self.install_mapping_in_asid(asid, virtual_addr, physical_addr, pte_flags)?;
+        let flush =
+            self.install_mapping_in_asid(asid, virtual_addr, physical_addr, pte_flags, fresh)?;
         stats.record_mapping(permissions, size);
         Ok(flush)
     }

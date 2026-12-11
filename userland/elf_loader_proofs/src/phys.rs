@@ -124,6 +124,20 @@ pub fn map_page_in_asid(
     Ok(())
 }
 
+/// `map_page_in_asid` where nothing is mapped: refused, nothing written,
+/// where a leaf is, as the fresh install of the kernel refuses it.
+pub fn map_page_fresh_in_asid(
+    asid: u32,
+    va: VirtAddr,
+    pa: PhysAddr,
+    perms: PagePermissions,
+) -> Result<(), ()> {
+    if page_in_asid(asid, va).is_some() {
+        return Err(());
+    }
+    map_page_in_asid(asid, va, pa, perms)
+}
+
 /// The next free frame, as the next-fit allocator hands one out.
 pub fn allocate_frame() -> Option<PhysAddr> {
     let index = with(|m| {

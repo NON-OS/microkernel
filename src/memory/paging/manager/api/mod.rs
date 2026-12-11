@@ -50,7 +50,9 @@ pub use mapping::{
     map_user_dma_coherent, map_user_mmio, map_user_page, repoint_user_mmio, unmap_image_page,
     unmap_page, unmap_range, unmap_user_dma, unmap_user_mmio,
 };
-pub use mapping_in_asid::{map_page_in_asid, translate_in_asid, unmap_page_in_asid};
+pub use mapping_in_asid::{
+    map_page_fresh_in_asid, map_page_in_asid, translate_in_asid, unmap_page_in_asid,
+};
 pub use page_in_asid::page_in_asid;
 pub use protection::{
     protect_pages, protect_pages_range, update_page_flags, update_page_protection,
