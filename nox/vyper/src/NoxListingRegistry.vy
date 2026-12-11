@@ -16,8 +16,9 @@
         publishing it again or withdraws it. A withdrawal is final. The
         contract cannot check the publisher Ed25519 or ML-DSA-65
         signature: readers check the release document against its hash
-        offline and accept a row only when its bond is the bond the
-        publisher-signed commerce block names. No NOX moves. No owner,
+        offline and accept a row only when its machine is the machine of
+        the work listing that the publisher-signed commerce block names
+        (NoxWorkSettlement.listingOf). No NOX moves. No owner,
         admin, pause, setter or upgrade path: the bond is fixed at
         deployment.
 """

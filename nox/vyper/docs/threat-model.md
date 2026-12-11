@@ -133,20 +133,24 @@ compiled ABI.
   the operator of the machine can publish a row naming any publisher key, so the
   first publish of a `(listingId, releaseId)` pair can be taken by a
   machine that is not that of the publisher, which then blocks the publisher
-  from that pair. Readers accept a row only when its `bondId` is the bond
-  the publisher-signed commerce block names and its `releaseHash` matches
-  a document that publisher signed.
+  from that pair. Readers accept a row only when its `releaseHash` matches
+  a document that publisher signed and its `bondId` is the machine that
+  `NoxWorkSettlement.listingOf` records for the work listing the
+  publisher-signed commerce block names (a Work mode sale names its work
+  listing id, which commits to that machine). A commerce block in another
+  settle mode names no machine, so for such an entry a row published first
+  by another machine cannot be told apart and blocks the publisher from
+  that pair.
 - The registry takes `bondId` to be a `NoxMachineBond` machine id. On the
   work market the wallet sends the machine typed on its publish screen,
   once `machineOf` shows it active and operated by the sending account
-  (`capsule_wallet_nonos/src/wallet/intent/machine.rs`). The `bond_id` of
-  the commerce block is still derived as
-  `keccak256(abi.encode(BOND_TAG, payee, publisherKey))`
-  (`marketplace_abi/src/ids/derive.rs`), the bond id of the Listing market, so
-  a row the wallet publishes names a machine the commerce block does not;
-  a reader that holds rows to the bond of the commerce block drops it. A call
-  that sends the derived bond id is refused (`"not operator"`) unless that
-  word happens to be a machine id whose operator sends it.
+  (`capsule_wallet_nonos/src/wallet/intent/machine.rs`). The wallet does
+  not check that machine against the work listing of the commerce block;
+  a row naming another machine is published and readers drop it under the
+  rule above. A call that sends the `BOND_TAG` bond id of the Listing
+  market (`marketplace_abi/src/ids/derive.rs`) is refused (`"not
+  operator"`) unless that word happens to be a machine id whose operator
+  sends it.
 - A machine that is not active (exiting, exited or slashed, or whose
   release no longer counts) can neither update nor withdraw its rows; they
   stay published. Readers drop rows of an inactive bond themselves, with
