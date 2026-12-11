@@ -1128,7 +1128,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcpiTablesSlitNeighbors.lean",
-          "sha256": "da9a6836f7282817c5bd5ef78960b0ea98c7c8f9262d675fa6f17c35d568e79d"
+          "sha256": "9ee1c62fac032e87a1049ae6e29765c9a8c699b4d79b07f0aad496e07e7b8f25"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/AcsRule.lean",
@@ -1344,7 +1344,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/Caps.lean",
-          "sha256": "3126b1f3d47a29b5f563dc2352f9bf4ab703b4aa9ffd48a232f03dd73828aff6"
+          "sha256": "984263a1a9f5d8291cb4a62e99716e62c446f92d9fffd1654e9ba98e0c7ae20f"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/CensusBuf.lean",
@@ -1876,7 +1876,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/MemoryPhysTypesFrame.lean",
-          "sha256": "6f2acfd75da727109884840e314e48c79f83c07a545cb98fee5d0e7b9036b3b5"
+          "sha256": "878e956495d2ff2d6a8c3c617c5d1cad13c5a4b67fc07c96bac623a954137390"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/MemorySanitizationTypes.lean",
@@ -1900,7 +1900,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/MmioForbidden.lean",
-          "sha256": "71be5c9e406cab79e136f00017cd0f2ff407da1d6974cf2267040112e08379c1"
+          "sha256": "67126431b9e20b4aaa80460842cb9e9ef4f07d42fee27d6340e2793c541d9c9c"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/MmuMode.lean",
@@ -3248,11 +3248,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModBootPanicStage/Funs.lean",
-          "sha256": "1738da09218c5efc0a0dd69974faacde7151867780f5aa9331a1269a694c85ff"
+          "sha256": "b2705905f05a5d5280e4c9633588239c277e2480edcd1bb346bfae044210ba34"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModBootPanicStage/Types.lean",
-          "sha256": "d9ec51ac62138eef8b9dfc538590aa8d252458f152c0db40940912312d65575e"
+          "sha256": "0032e5eb52686093b4ade1022d50ae10f633b477786bf61517c3139eba6fdf35"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModBusPciAssignCommandRule/Funs.lean",
@@ -3301,22 +3301,6 @@
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCapabilitiesTokenTypesDefs/Types.lean",
           "sha256": "ba34723c75da5e03dff23cdf68077b927145b779c2415069546105672d117f33"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ModContextCurrent/Funs.lean",
-          "sha256": "5cf4bed38f2dba82cc2602f1e4bb4b00e1cdf6b376a94625df57c443acb1e017"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ModContextCurrent/FunsExternal.lean",
-          "sha256": "fc308d71cc04857926a860e889440e39ae278ea4ebf3907d3ccee440a182c424"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ModContextCurrent/Types.lean",
-          "sha256": "0a1da8703073f3806f0b21b0b41907c35f21c100d93e1efd04da3cf76d6faad3"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ModContextCurrent/TypesExternal.lean",
-          "sha256": "28b5f4a24eb196a7741a2ce64f37bb1c7f798b5618d2c57c6f36871b94c2e792"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModCryptoAsymmetricAlgIdLengths/Funs.lean",
@@ -3732,19 +3716,15 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModDriversPciTypesBar/Funs.lean",
-          "sha256": "bd4c72b38f69fdc7cb96fa88750a5420cb52006ebe55cfe5d05311998f1cbe06"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ModDriversPciTypesBar/FunsExternal.lean",
-          "sha256": "ae6121e1da3d0753fd6489d328c84c72545f31f03d1063fa3e1b3e8f17a2ee33"
+          "sha256": "ffdf04873ed8b43a0a5f6980bbe223a9b92392d2aa482e54c5112c272bae9d15"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModDriversPciTypesBar/Types.lean",
-          "sha256": "3f58be549f39da1ae2ffc7f95a870ccd128458c4d338b1ea3e14c89578606e67"
+          "sha256": "72f5c3bc9a6afabf4238a080a3531473e550979dd68b3a43c7553e02ed0ca348"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModDriversPciTypesDevice/Funs.lean",
-          "sha256": "20dbb3352ec93874d9d36c1b7010c62b888a22a7d29822ddfe5b953ef6753f4f"
+          "sha256": "538497d189a624ea27605440516a4486559b99fbb1d16a3ce934c6a78257f6db"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModDriversPciTypesDevice/FunsExternal.lean",
@@ -3752,15 +3732,15 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModDriversPciTypesDevice/Types.lean",
-          "sha256": "e346d0b8db0c791015a163ed4e44cb74f832756e99998d602c18c41a3355d8da"
+          "sha256": "b603b35143672426a200606fad7c2d21f4c7cd0f1f7b3974ef486719692e793d"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModDriversPciTypesDeviceKind/Funs.lean",
-          "sha256": "a820680cad664b91c111c577b891bd883136136b741eeda9e04981de8b2a514c"
+          "sha256": "89f9006ca3832e5d1b2615393381aabf3d82884ca856a0f199663978615f007a"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModDriversPciTypesDeviceKind/Types.lean",
-          "sha256": "31b3f8a2c339171ee2795e844849b3bfa07487a2a49369644a411f3ecc26281e"
+          "sha256": "26ea76c56a436244e429c066a461423fe22bcfddc196205f158197a2f6d90f25"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModDriversPciTypesDeviceQuery/Funs.lean",
@@ -3768,7 +3748,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModDriversPciTypesDeviceQuery/Types.lean",
-          "sha256": "e946eccd6ea7dced855430ea8f157e8f79fb6c1c927e2dbefb98e35505c416cf"
+          "sha256": "749340324f90cc67fd7320af3357b633d86fe19e4d3102e0648272b1adabe35a"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModDriversPciTypesHeader/Funs.lean",
@@ -3856,7 +3836,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModElfLoaderCoreLoadSegmentPlan/Funs.lean",
-          "sha256": "0815e015ce64584c4d7237a15ea4ceabdd415c2a8c2b853d80e7827b6f790fa9"
+          "sha256": "f9480a3b2cfb09cc68f5834235ce72dc44fe6f453d7dd3c99febfb30a3e24648"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModElfLoaderCoreLoadSegmentPlan/FunsExternal.lean",
@@ -3864,11 +3844,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModElfLoaderCoreLoadSegmentPlan/Types.lean",
-          "sha256": "addc2a4ba8813bcb64794fcc790e11556320f1300b1110095b83bd1c5164c00a"
+          "sha256": "2709a56d775db5d232ef665f9e4ffd4f798811f0a425532ef92d8cb61a92b356"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModElfLoaderCoreLoadSegmentValidate/Funs.lean",
-          "sha256": "f637e2ddfde710189a53f4500d4fb138939d6668760c90ad3810e5fc357ca76a"
+          "sha256": "50436ae8374272db1588d609d8ce8c0c8410bdbed14b22d49daf8ab8e31de191"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModElfLoaderCoreLoadSegmentValidate/FunsExternal.lean",
@@ -4444,11 +4424,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerAcpiRuleBridge/Funs.lean",
-          "sha256": "d36ba15dacdae19eee00bcf588c60db279a9b4da28268269e59bfb24aad87221"
+          "sha256": "9636dd8bc195fcd3b4d326374f1c91fd3a8848baf04bf3efc95aaffabd5f6efa"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerAcpiRuleBridge/Types.lean",
-          "sha256": "e8f878540965a70e16ee9629f68cbb2bfd3c03299c66251cbc9987f44e1c3524"
+          "sha256": "a904fd1cc88d3d5cfae1f667981858b785d082f5f860c2c6c332ad32ac26c796"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerAcpiRuleFacts/Funs.lean",
@@ -4800,7 +4780,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerConfineVirtioRule/Funs.lean",
-          "sha256": "388ac6c4dc18fe15abe4bda88caea2e6f9e53bd9c05fd4895a634125ec3d60f1"
+          "sha256": "ee9811bf5899d15f35ea87c93cbfc125d57a26ff4e6fbbb54883d929f1b87467"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerConfineVirtioRule/FunsExternal.lean",
@@ -4808,7 +4788,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerConfineVirtioRule/Types.lean",
-          "sha256": "8470d8b72253e86946d22720dc3dc834dffff54b121d5e82b5576b2651a876da"
+          "sha256": "317a4dd614189a52db7a96e45123f439503c0bb75951339a06c812ea2eb98f2b"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerDescribedWindow/Funs.lean",
@@ -5028,23 +5008,23 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerMmioForbidden/Funs.lean",
-          "sha256": "3617958bad35e98dd912b28b8209968c6fd634f3c8af6836ee9baa3d1c69d6f7"
+          "sha256": "daecc597959fafcb1a64f42d0abcab53c391f2ec172d1eb8808918b833846cad"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerMmioForbidden/FunsExternal.lean",
-          "sha256": "6b3ef9ab45bf8ebac772d1d54172985d891ee3ccf3f17eea53127e59899ece0c"
+          "sha256": "3084b7976c9e7ef2acb6a7a6852b96c52ec678ba060934f2f7b4454985005e8f"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerMmioForbidden/Types.lean",
-          "sha256": "770601fe08855683adcc835e0e9260eecb3b4bf0253f8adc96479f3d0e59cec8"
+          "sha256": "a08a6281611aaac71d7f0c72338d07055c9acc0fee19a3bc248a649f4f9a7e70"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerPciAllowlist/Funs.lean",
-          "sha256": "76d82d663f0b58abba360eb11d2435fa16d3697ff3f05ffab9428f21bfc0a0da"
+          "sha256": "345f379befc58c2c0403bde0d4f5b14febbf3ebbaee1aed36d99c2dbb491a015"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerPciAllowlist/FunsExternal.lean",
-          "sha256": "42ddf6bbbeed28aa6c51225bcf5f964f8a6402ab3f9f65ca1b18aa0c0be37c7a"
+          "sha256": "4d9d2b2b7b383f997d912eafc36ebd2a3ed0922d2bb88dd54e8842a3252256c2"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerPciAllowlist/Types.lean",
@@ -5080,11 +5060,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerPciQuirkBitsWritable/Funs.lean",
-          "sha256": "3ac8230d416e5f2e2ae2dbd281171ba0455308f4f9b117484cda3679ed865af2"
+          "sha256": "f05e96ae40d8ab338dcdee3f67f7693823cdeb2a531ed3b8ac39bc39855c4dd3"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerPciQuirkBitsWritable/FunsExternal.lean",
-          "sha256": "6d9b0dea739f07f967a38f7e079bcb24314b76043b588c12036855fc3c74642d"
+          "sha256": "6ece27ce75c6611048c6cd24123a647a7df2031905061bfbcae3b5d5ec16e96d"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModHardwareBrokerPciQuirkBitsWritable/Types.lean",
@@ -5260,7 +5240,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModIpcNonosInboxOwnNames/Funs.lean",
-          "sha256": "7bd48c9d948478d828c7173751d82dda6d4283698cb118430aafb2979dfcbc44"
+          "sha256": "cd50b11bd21cc55b734631d084379fb4273db3fbcc2c89c1cfd4ad27f9d0e9e5"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModIpcNonosInboxOwnNames/FunsExternal.lean",
@@ -5412,11 +5392,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModKernelCoreSurfaceRegistryPinUnmapRule/Funs.lean",
-          "sha256": "41778777a6257999fdb7b579fe44bf324ef3e6f5b0c4c97055b59060ff101be5"
+          "sha256": "8aa3777df081e46ace4b00e696de7cbfd240710ae5a37cb20c32166232c1c455"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModKernelCoreSurfaceRegistryPinUnmapRule/Types.lean",
-          "sha256": "a783ca607c6afa46f2a5a1a8c1d346a807962276e113afa80147204a792b4f9f"
+          "sha256": "ff668817ae02b233bf1cc926050ad18303a8c67dfa2d2c01748c05f352e95794"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModKernelCoreSurfaceRegistryPinViewRule/Funs.lean",
@@ -6136,7 +6116,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSecurityTpmCrbReachRule/Funs.lean",
-          "sha256": "254367e07b41293f8f80ab1c3c99587ce7d5ded72f523dd0a72096127690accf"
+          "sha256": "58f9187357c2b951ea7cbebcb2768b87de5b9f8758022261d1b60b32c912aef1"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSecurityTpmCrbReachRule/FunsExternal.lean",
@@ -6392,7 +6372,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSmpTicket/Funs.lean",
-          "sha256": "85d4533cb56cd9ec078710a8c53b10f00299eb64cda8c0597c6ba1f9ccc93c27"
+          "sha256": "f730979d5eafd56a43254f68a9d81068deeeaaec29f2c986d2f1597909f1327c"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSmpTicket/FunsExternal.lean",
@@ -6408,7 +6388,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSmpTicketGuard/Funs.lean",
-          "sha256": "98891d35b4760a81bdb47838e79ec0cb9e8f6a644f7c207a367d54c13e959646"
+          "sha256": "fd9eddc63857f87a870a9c72e2c818f0d0aa9f5b0ac28741ecfaef2151db23fd"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSmpTicketGuard/FunsExternal.lean",
@@ -6436,15 +6416,15 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSmpTypes/Funs.lean",
-          "sha256": "708710769069253a577941d86949f24cf21282ccf7a9c01be9b82cf2fc9cf8b5"
+          "sha256": "005b4ad64f3dbdd6d155f0f150118951c756bc1939aff68a546330a309e61b75"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSmpTypes/FunsExternal.lean",
-          "sha256": "10c25637340cc57e8731cd70c008ea48a4eeddda7837e6573e8647c490cde265"
+          "sha256": "2ca2b823ad35a220730c496a5b3baf6347a673a7f561cd6d0957c997fe05d0c5"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSmpTypes/Types.lean",
-          "sha256": "90870890573a7a3c88202ab4bf95bf280bc61e3afe45353b02ac5d478a2125a1"
+          "sha256": "f591be2d8eac7803a4c7152aeb7d5a30b437035d37239ca18343d30695790baa"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSmpTypes/TypesExternal.lean",
@@ -6596,11 +6576,11 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps1/Funs.lean",
-          "sha256": "854dcc93bdab4c4e9353f8c8344a9a605b66d62ef5e524b54918beddf0fc8be9"
+          "sha256": "dd9ccb8c666a55e8affd97280fd93e68040299bbf6ccf4da768632a58f724bd8"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterMicrokernelOpsOps1/Types.lean",
-          "sha256": "0d6989ae150b010270fa509fe02d4ced2aeb33b23392ff6b734684ed9d5d2114"
+          "sha256": "3ec182a1b557ba12a6ee48b09e9cb523932f38061bf6e5e1a1b35fa51497f13a"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallDispatchRouterSurfaceHandlersCap/Funs.lean",
@@ -6785,30 +6765,6 @@
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSyscallTypesResult/Types.lean",
           "sha256": "f88be9423994eea5f66330adc4528f7aa46467d992bbdc60d666725d0eb612c8"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ModUserspaceCapsuleLinuxRunArgv/Funs.lean",
-          "sha256": "48e91bd8533e9ab03c780f7da73f16959681c560074ae66831d30911db9c7db5"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ModUserspaceCapsuleLinuxRunArgv/FunsExternal.lean",
-          "sha256": "14c9184a4358328f6a6193876788f996b951b4612754215a96b8a215469bff2a"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ModUserspaceCapsuleLinuxRunArgv/Types.lean",
-          "sha256": "67fd3b1ee40ffca9db3b5240dde48d9c7ca2c708e0cf7e204eb1d3e16acf9935"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ModUserspaceCapsuleLinuxTermTicketRule/Funs.lean",
-          "sha256": "7ee7ce66ffb66639b9fa2f07bf41f3328066ec50ffb51088862ffed8534b1055"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ModUserspaceCapsuleLinuxTermTicketRule/FunsExternal.lean",
-          "sha256": "ac0a42ce885ef5efd8e806972e1328a16e6a92d8264f053615ce2a7e7561a772"
-        },
-        {
-          "path": "verification/extraction/lean/NonosExtraction/ModUserspaceCapsuleLinuxTermTicketRule/Types.lean",
-          "sha256": "bfa3389626e510073df2645ab0812aa3e6afb24ec230ccd8c47890d870cec1b7"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModUserspaceCapsuleLinuxTerminalTier/Funs.lean",
@@ -7008,7 +6964,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ProcessMmapVa.lean",
-          "sha256": "77af7e86fe7291f9435ba5c50473e35c8a2566e5a04a09150ee370e4bdc0a421"
+          "sha256": "1240238a818a1b7b5b87e1d765b4abd7d9db524afe139d1c2fa31c66ba4c6814"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ProcfsLoadavgMath.lean",
@@ -7392,7 +7348,7 @@
         },
         {
           "path": "verification/extraction/lean/Policy/Types.lean",
-          "sha256": "d6cc172c4b84236bf414de2073a36f24c32fd635a98003e74adc2808d6f08a0f"
+          "sha256": "faa36f8c5b73c5553fa90ae4c9c52d6ef779b493b02f494acc78a3f9d3db3739"
         }
       ]
     },
