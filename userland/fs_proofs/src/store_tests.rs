@@ -331,6 +331,21 @@ fn a_read_past_the_end_returns_nothing_and_keeps_the_position() {
 }
 
 #[test]
+fn a_read_after_the_file_shrank_under_the_handle_returns_nothing() {
+    // The other way a position passes the end: a truncate by path while a
+    // handle is open past the new length. The read once sliced from the old
+    // position and aborted vfs (NKA-2026-130).
+    let mut s = Store::new();
+    put(&mut s, "/f", b"0123456789");
+    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
+    assert_eq!(s.read(fd, PID, 8).unwrap(), b"01234567");
+    s.truncate("/f", 2).unwrap();
+    assert_eq!(s.read(fd, PID, 16).unwrap(), b"");
+    s.truncate("/f", 0).unwrap();
+    assert_eq!(s.read(fd, PID, 1).unwrap(), b"");
+}
+
+#[test]
 fn seek_cur_and_end_resolve_against_position_and_length() {
     use crate::vfs_store::SeekWhence;
     let mut s = Store::new();

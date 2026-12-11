@@ -190,6 +190,8 @@ mod sidecar_tests;
 #[cfg(test)]
 mod store_owner_tests;
 #[cfg(test)]
+mod store_read_bounds_tests;
+#[cfg(test)]
 mod store_tests;
 #[cfg(test)]
 mod stream_hash;
