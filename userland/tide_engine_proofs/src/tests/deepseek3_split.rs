@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The tiny DeepSeek-V3 with its latent expansion split into `attn_k_b`
 //! and `attn_v_b`, as newer conversions write it: it reads back split,
-//! gives the logits of the whole expansion within f32 rounding, and its
-//! batch equals its steps and a streamed wave gives the resident bits.
+//! gives the logits of the whole expansion within f32 rounding, gives the
+//! same bits on four threads as on one, and its batch equals its steps and
+//! a streamed wave gives the resident bits.
 
 use super::deepseek3::{agree, open, open_file};
 use super::forward::Open;
@@ -25,12 +26,33 @@ use tide_engine::forward::{forward, logits, Ctx, Row};
 use tide_engine::kernels::SCALAR;
 use tide_engine::kv::KvCache;
 use tide_engine::model::{Attn, Expand, Resident};
-use tide_engine::pool::Serial;
+use tide_engine::pool::{Pool, Serial};
+
+/// Four scoped threads, each taking every fourth chunk.
+struct Four;
+
+impl Pool for Four {
+    fn chunks(&self, data: &mut [f32], chunk_len: usize, f: &(dyn Fn(usize, &mut [f32]) + Sync)) {
+        let mut lanes: [Vec<(usize, &mut [f32])>; 4] = Default::default();
+        for (i, c) in data.chunks_mut(chunk_len).enumerate() {
+            lanes[i % 4].push((i, c));
+        }
+        std::thread::scope(|s| {
+            for lane in lanes {
+                s.spawn(move || lane.into_iter().for_each(|(i, c)| f(i, c)));
+            }
+        });
+    }
+}
 
 /// The logits of the last of `tokens`, run as one batch.
 fn last_logits(m: &Open, tokens: &[u32]) -> Vec<f32> {
+    on(&Serial, m, tokens)
+}
+
+fn on(pool: &dyn Pool, m: &Open, tokens: &[u32]) -> Vec<f32> {
     let store = Resident { file: &m.file };
-    let cx = Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
+    let cx = Ctx { pool, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
     let rows: Vec<Row> = (0..tokens.len()).map(|pos| Row { slot: 0, pos }).collect();
     let h = forward(cx, &rows, tokens, &mut [KvCache::f16(&m.cfg)]);
     logits(cx, &h[(tokens.len() - 1) * m.cfg.n_embd..])
@@ -58,4 +80,12 @@ fn split_matches_whole() {
 #[test]
 fn batch_steps_and_tide_agree() {
     agree(&open_file(split(11)));
+}
+
+#[test]
+fn four_threads_give_the_serial_bits() {
+    let m = open_file(split(11));
+    let tokens: Vec<u32> = (0..12u32).map(|i| (i * 3 + 2) % 64).collect();
+    let bits = |x: Vec<f32>| x.iter().map(|v| v.to_bits()).collect::<Vec<u32>>();
+    assert_eq!(bits(on(&Four, &m, &tokens)), bits(on(&Serial, &m, &tokens)));
 }
