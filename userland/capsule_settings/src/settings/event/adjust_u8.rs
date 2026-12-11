@@ -16,6 +16,8 @@
 
 use nonos_policy_proto::{max_of, wallpapers_kept, Field};
 
+use nonos_app_skeleton::log_line::{say, Line};
+
 use crate::settings::ipc::op_get::op_get;
 use crate::settings::ipc::op_set_u8;
 use crate::settings::state::route_offer::route_max;
@@ -39,7 +41,11 @@ pub(super) fn adjust_u8(state: &mut State, field: Field, delta: i32) {
             _ => wallpapers_kept::ALL,
         };
         let at = current.clamp(0, 255) as u8;
-        if delta > 0 { wallpapers_kept::next(kept, at) } else { wallpapers_kept::prev(kept, at) }
+        if delta > 0 {
+            wallpapers_kept::next(kept, at)
+        } else {
+            wallpapers_kept::prev(kept, at)
+        }
     } else {
         clamp_u8((current + delta).max(0), max) as u8
     };
@@ -47,6 +53,11 @@ pub(super) fn adjust_u8(state: &mut State, field: Field, delta: i32) {
         Ok(()) => {
             store_value(state, field, FieldValue::U8(next));
             state.status.set(StatusKind::Ok, b"updated");
+            // The serial line a gate reads back to know the size it set took.
+            if field == Field::FontSize {
+                let line = Line::new(b"SETTINGS").text(b"text size step ").num(i64::from(next));
+                let _ = say(&line.text(b" of ").num(max as i64));
+            }
         }
         Err(e) => report(state, e),
     }
