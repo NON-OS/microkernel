@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A proxy that was restarted under a page, left its port, or answered with
-//! bytes that are not an answer is named for what it did. Each of these
-//! used to read as a closed stream, and a closed stream as the exit hanging
-//! up; a page with no length was even taken as whole at such a close.
+//! bytes that are not an answer is named for what it did, never read as a
+//! closed stream and so never as the exit hanging up; a page with no length
+//! is never taken as whole at such a close.
 
 use super::fetch_fixtures::{step, url_of};
 use super::fetch_wire::FakeWire;
@@ -119,5 +119,5 @@ fn a_close_the_proxy_caused_is_not_the_exit_s() {
 fn a_proxy_that_went_away_or_restarted_is_asked_again_from_the_start() {
     assert!(retryable_error(PROXY_GONE) && retryable_error(PROXY_LOST));
     assert!(!retryable_error(PROXY_GARBLED), "the same proxy would answer the same");
-    assert!(!retry_nav(PROXY_LOST, true, true), "a POST that may have been acted on is not sent twice");
+    assert!(!retry_nav(PROXY_LOST, true, true), "a POST maybe acted on is not sent twice");
 }

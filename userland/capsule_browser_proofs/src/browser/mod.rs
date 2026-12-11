@@ -1,8 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The module tree of the engine, compiled from the source of the capsule. These
-//! used to be hand-written mirrors listing every file, which drifted: the dom
-//! mirror had been missing `measure` and `serialize` for a while. Pointing at
-//! the real mod.rs keeps one list of what the engine is made of.
+//! The module tree of the engine, compiled from the source of the capsule:
+//! each mount points at the real mod.rs, so the proofs hold the one list of
+//! what the engine is made of, never a copy of it that drifts.
 
 #[path = "../../../capsule_browser/src/browser/css/mod.rs"]
 pub mod css;
@@ -22,12 +21,12 @@ pub mod omnibox;
 pub mod reader;
 #[path = "../../../capsule_browser/src/browser/shell/mod.rs"]
 pub mod shell;
+#[path = "../../../capsule_browser/src/browser/paint/tokens/mod.rs"]
+pub mod tokens;
 #[path = "../../../capsule_browser/src/browser/ui/mod.rs"]
 pub mod ui;
 #[path = "../../../capsule_browser/src/browser/url/mod.rs"]
 pub mod url;
-#[path = "../../../capsule_browser/src/browser/paint/tokens/mod.rs"]
-pub mod tokens;
 /* The toolbar controls and its route badge, drawn from shared widgets
  * with no window state, so the proofs press what they paint. */
 #[path = "../../../capsule_browser/src/browser/paint/toolbar"]
