@@ -62,6 +62,12 @@ pub fn stage(tag: &str, msg: &str) {
 /// machine with no serial in reach, a Mac, shows why it stopped. Drawn only,
 /// the serial already has it (serial/print.rs, serial/core.rs).
 pub fn fatal_line(bytes: &[u8]) {
+    // Before translation the boot log is never on screen, and drawing takes
+    // an atomic an Apple core refuses on Device memory (boot_cell.rs).
+    #[cfg(target_arch = "aarch64")]
+    if !crate::arch::aarch64::boot_cell::translated() {
+        return;
+    }
     if !super::on_screen() {
         return;
     }
