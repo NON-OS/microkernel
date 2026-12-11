@@ -48,6 +48,7 @@ INSTALL = Path("src/kernel_core/process_spawn/capsule_spawn/runner/install/insta
 GRANT_RULE = Path("src/security/capsule_manifest/verify/caps_bits.rs")
 SANDBOX = Path("src/userspace/tool_capsules/spec.rs")
 TOOL_REGISTRY = Path("src/userspace/tool_capsules/registry.rs")
+DEV_TOOLS = Path("src/userspace/tool_capsules/dev_tools.rs")
 
 HARD, CONDITIONAL, SOFT, DIAGNOSTIC = "hard", "conditional", "soft", "diagnostic"
 
@@ -292,8 +293,9 @@ def tool_sandbox(root, bit_of):
 
 def sandboxed_tools(root):
     """The binary names of the tools of the registry spawned with SANDBOX_CAPS:
-    every tool_capsule! entry that names no capability set of its own."""
-    text = (root / TOOL_REGISTRY).read_text()
+    every tool_capsule! entry that names no capability set of its own, in the
+    registry and in the development tools it adds."""
+    text = (root / TOOL_REGISTRY).read_text() + (root / DEV_TOOLS).read_text()
     out = set()
     for m in re.finditer(r"\btool_capsule!\(", text):
         depth, i = 1, m.end()

@@ -144,6 +144,7 @@ fn first_party_tools() -> Vec<ToolCapsule> {
      * one tool that holds Network, which it needs for its sockets; the scope
      * file, its signature and the audit log bound what it does with it.
      */
+    super::dev_tools::push(&mut tools);
     #[cfg(feature = "nonos-capsule-recon-probe")]
     {
         use crate::userspace::capsule_recon_probe as probe;

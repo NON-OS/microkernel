@@ -20,7 +20,7 @@
 //! so a refusal here rests on what the signature will cover.
 
 use super::super::error::LoadError;
-use super::baked_apps::APPS;
+use super::baked_apps::{APPS, DEV_APPS};
 use super::baked_names::{CORE, FAMILIES};
 use super::name_rule::admit_loaded;
 use crate::kernel_core::process_spawn::capsule_spawn::runner::{classify_tier, Tier};
@@ -28,7 +28,7 @@ use crate::kernel_core::process_spawn::capsule_spawn::runner::{classify_tier, Ti
 /// Refused when either endpoint names what this capsule may not hold.
 pub(super) fn check(service: &str, reply: &str, namespace: &str) -> Result<(), LoadError> {
     let publisher = matches!(classify_tier(namespace), Tier::Publisher);
-    let baked: [&[(&str, &str)]; 2] = [CORE, APPS];
+    let baked: [&[(&str, &str)]; 3] = [CORE, APPS, DEV_APPS];
     for (name, is_reply) in [(service, false), (reply, true)] {
         admit_loaded(name, is_reply, namespace, publisher, &baked, FAMILIES)
             .map_err(|_| LoadError::ReservedName)?;

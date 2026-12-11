@@ -315,6 +315,9 @@ let
     assert lib.assertMsg (!(lib.any (f: builtins.elem f enabled) [ "nonos-capsule-go-proof" "nonos-capsule-go-tests" ])
       || loader == "dev-qemu")
       "nonos.toml: nonos-capsule-go-proof and nonos-capsule-go-tests are for development images only (dev = true)";
+    # wasm is a development tool until the release signer seals it.
+    assert lib.assertMsg (!(builtins.elem "nonos-capsule-wasm" enabled) || loader == "dev-qemu")
+      "nonos.toml: nonos-capsule-wasm is for development images only (dev = true)";
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-go-tests" enabled && builtins.elem "nonos-capsule-attack" enabled))
       "nonos.toml: nonos-capsule-go-tests stays out of the attack suite's image (profile selftest)";
     # The sealed manifest of the meter is stale and no release profile names it:

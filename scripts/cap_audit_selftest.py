@@ -277,11 +277,13 @@ def check_sandbox(tmp):
             '    "../a",\n    "a"\n),\n'
             '// a comment, with (parens)\n'
             'tool_capsule!("tool.b", 3, "r", 4, concat!("x", env!("Y"), "/b"), "b", CLI_CAPS),\n'),
+        "src/userspace/tool_capsules/dev_tools.rs": (
+            'tools.push(tool_capsule!("tool.c", 5, "r", 6, "../c", "c"));\n'),
     })
     bits = {"CoreExec": 1, "IPC": 8, "Memory": 16, "FileSystem": 0x40}
     mask, _ = kern.tool_sandbox(tmp, bits)
     assert mask == 0x59, hex(mask)
-    assert kern.sandboxed_tools(tmp) == {"a"}, kern.sandboxed_tools(tmp)
+    assert kern.sandboxed_tools(tmp) == {"a", "c"}, kern.sandboxed_tools(tmp)
 
     def report(name, lacks=(), unheld=()):
         return {"capsule": name, "bits": [], "missing": [],

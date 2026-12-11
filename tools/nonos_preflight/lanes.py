@@ -26,6 +26,7 @@ LANES = (
     ("attest", "tools/nonos-selftest --only attest", None, ("nonos-attest-refusal-smoketest",), (),
      ("proof-io",), ()),
     ("go-tests", "userland/nonos_go/test-std.sh", "dev", ("nonos-capsule-go-tests",), (), ("go-tests",), ()),
+    ("wasm", "nonos-dev-image --with-feature nonos-capsule-wasm", "dev", ("nonos-capsule-wasm",), (), ("wasm",), ()),
 )
 
 

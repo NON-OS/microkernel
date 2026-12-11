@@ -34,6 +34,7 @@ import re
 import sys
 
 REGISTRY = "src/userspace/tool_capsules/registry.rs"
+DEV_TOOLS = "src/userspace/tool_capsules/dev_tools.rs"
 TEMPLATE = "nonos-mk/capsule.mk"
 BUILD = "mk/20-build.mk"
 EMBEDDED = re.compile(r'"\.\./\.\./\.\./target/upstream-([\w-]+)/bin/([\w-]+)"')
@@ -104,12 +105,13 @@ def self_test():
 def main():
     if "--self-test" in sys.argv:
         return self_test()
-    bad = problems(open(REGISTRY).read(), capsules(), open(TEMPLATE).read(), open(BUILD).read())
+    registry = open(REGISTRY).read() + open(DEV_TOOLS).read()
+    bad = problems(registry, capsules(), open(TEMPLATE).read(), open(BUILD).read())
     for b in bad:
         print(f"prebuilt-embeds: {b}", file=sys.stderr)
     if bad:
         sys.exit(1)
-    n = len(EMBEDDED.findall(open(REGISTRY).read()))
+    n = len(EMBEDDED.findall(registry))
     print(f"prebuilt-embeds: the {n} embedded tools are copied from the flake's set before the kernel builds")
 
 

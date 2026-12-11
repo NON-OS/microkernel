@@ -8,10 +8,14 @@
 //! trust anchor before it runs. Tools run on demand through `run_named`, not at
 //! boot: a command-line tool has nothing to do until it is invoked.
 
-#[cfg(feature = "nonos-tool-capsules")]
+#[cfg(any(
+    feature = "nonos-tool-capsules",
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm")
+))]
 #[macro_use]
 mod embed_macro;
 mod bound;
+mod dev_tools;
 mod linux_terminal;
 mod model_fetch;
 mod registry;

@@ -130,6 +130,9 @@ nonos-capsule-std-proof         = []
 nonos-capsule-spawn-proof       = []
 nonos-capsule-go-proof          = []
 nonos-capsule-go-tests          = []
+# wasm, the WebAssembly runtime (userland/capsule_wasm), as a tool: a development
+# image alone, with nonos-dev-attest, until the release signer seals it.
+nonos-capsule-wasm              = []
 # nonos.shield: the NOX Shield wallet service the wallet window calls.
 nonos-capsule-shield            = []
 # Test 5, the pinned wallet vectors proved on the machine: development images

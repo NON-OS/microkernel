@@ -8,7 +8,10 @@
 
 extern crate alloc;
 
-#[cfg(feature = "nonos-tool-capsules")]
+#[cfg(any(
+    feature = "nonos-tool-capsules",
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm")
+))]
 use crate::capabilities::Capability;
 use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified, SpawnError};
 use crate::security::nonos_id_cert::IdCertVerifyError;
@@ -38,7 +41,10 @@ pub(super) struct ToolCapsule {
 /// std::fs, which the std platform layer sends to vfs, and vfs serves only a
 /// holder of it. Every generated manifest names the same set, required and
 /// as its ceiling (tools/nonos-app), or the spawn gate refuses the grant.
-#[cfg(feature = "nonos-tool-capsules")]
+#[cfg(any(
+    feature = "nonos-tool-capsules",
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm")
+))]
 pub(super) const SANDBOX_CAPS: u64 = Capability::CoreExec.bit()
     | Capability::IPC.bit()
     | Capability::Memory.bit()

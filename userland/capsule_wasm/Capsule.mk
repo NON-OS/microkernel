@@ -29,11 +29,18 @@ CAPSULE_CAPS_CEILING       := 0x159
 # stops its build, so this capsule is never built for one target as another.
 WASM_ARCH                  := $(firstword $(subst -, ,$(or $(NONOS_USER_TARGET),x86_64-nonos-user)))
 WASM_SUFFIX                := $(if $(filter x86_64,$(WASM_ARCH)),,-$(WASM_ARCH))
-WASM_OUT                   := target/nonos_wasm$(WASM_SUFFIX)
+WASM_OUT                   := target/upstream-wasm$(WASM_SUFFIX)
 WASM_MUSL                  := target/nonos_musl$(WASM_SUFFIX)
 CAPSULE_PREBUILT_BIN       := $(WASM_OUT)/bin/wasm
 CAPSULE_METADATA           := wasm, wasm3 with WASI preview 1 on the NONOS C library
+# A development tool until the release signer seals it: a development image
+# with nonos-capsule-wasm embeds it (src/userspace/tool_capsules/registry.rs).
+CAPSULE_FEATURE            := nonos-capsule-wasm
+CAPSULE_DEV_ONLY           := 1
 
+# What the NONOS C library sends to (files, names, sockets for WASI sock_*),
+# as CPython on the same library.
+CAPSULE_IPC_PEERS          := net.dns net.sockets vfs_pool
 include nonos-mk/capsule.mk
 
 # The C library comes from its one rule in mk/24-nonos-musl.mk.
