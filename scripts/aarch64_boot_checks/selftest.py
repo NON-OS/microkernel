@@ -44,11 +44,13 @@ def self_test():
     flags_in = [QEMU_FLAGS, QEMU_FLAGS, ["-M", "virt,gic-version=3,acpi=off"] + QEMU_FLAGS[2:]]
     wrong += [("gic", i) for i, ((v, want), given) in enumerate(zip(gics, flags_in))
               if with_gic(given, v) != want]
-    for cell in ("proof-sme", "proof-sme-nofa64"):
+    for cell in ("proof-timer-fiq", "proof-sme", "proof-sme-nofa64"):
         flags = direct_flags(cell)
         if ("virt,gic-version=3,iommu=smmuv3" not in flags
                 or "virtio-rng-pci,disable-legacy=on,iommu_platform=on" not in flags):
             wrong.append((cell, "DMA transport"))
+    if direct_flags("proof-timer-fiq")[-2:] != ["-smp", "4"]:
+        wrong.append(("proof-timer-fiq", "CPU count"))
     if direct_flags("core") != QEMU_FLAGS:
         wrong.append(("core", "DMA transport"))
     if wrong:
