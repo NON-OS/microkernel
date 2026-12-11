@@ -20,6 +20,7 @@ mod apfs;
 mod boot_object;
 #[cfg(feature = "dev-trust")]
 mod dev_trust;
+mod files;
 mod flow;
 mod flow_stage;
 mod guard;
@@ -32,6 +33,8 @@ mod verify;
 
 #[cfg(not(test))]
 use mac::{Mac, System};
+#[cfg(not(test))]
+use std::path::Path;
 
 #[cfg(not(test))]
 const USAGE: &str = "usage: nonos-install-mac prepare [--go-on-without-backup]
@@ -107,14 +110,13 @@ fn main() {
         .or_else(|| std::env::var("HOME").ok())
         .unwrap_or_else(|| "/tmp".into());
     let logs = format!("{home}/Library/Logs");
-    let _ = std::fs::create_dir_all(&logs);
     let path = format!("{logs}/nonos-install-mac.log");
     let state = format!("{home}/Library/Application Support/NONOS");
-    let _ = std::fs::create_dir_all(&state);
     let record_at = format!("{state}/install-record.txt");
-    let log = std::fs::OpenOptions::new().create(true).append(true).open(&path);
-    let Ok(log) = log else {
-        eprintln!("cannot open the log {path}");
+    // Run as root under sudo, into the Library of the user: no link is followed.
+    let dirs = files::make_dir(Path::new(&logs)) && files::make_dir(Path::new(&state));
+    let Some(log) = files::append(Path::new(&path)).filter(|_| dirs) else {
+        eprintln!("cannot open the log {path} or the record's folder, or a link is on the way");
         std::process::exit(2);
     };
     let mut mac = System { log };

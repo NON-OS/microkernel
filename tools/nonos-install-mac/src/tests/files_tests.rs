@@ -1,0 +1,48 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! The installer files never follow a link: a link as the file, or
+//! anywhere above it, is refused for writing, reading and the log; a write
+//! replaces the file whole through a new one renamed over it.
+
+use crate::files::{append, has_link, make_dir, read, write};
+use std::os::unix::fs::{symlink, PermissionsExt};
+use std::path::PathBuf;
+
+fn scratch(tag: &str) -> PathBuf {
+    let d = std::env::temp_dir().join(format!("nonos-files-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    // the temporary directory of macOS is under /var, itself a link to /private.
+    std::fs::canonicalize(&d).unwrap()
+}
+
+#[test]
+fn a_plain_path_is_written_whole_and_read_back() {
+    let d = scratch("plain");
+    let f = d.join("record.txt");
+    assert!(write(&f, b"one", false) && write(&f, b"two", true));
+    assert_eq!(read(&f).unwrap(), b"two");
+    assert_eq!(std::fs::metadata(&f).unwrap().permissions().mode() & 0o777, 0o755);
+    let left: Vec<_> = std::fs::read_dir(&d).unwrap().map(|e| e.unwrap().file_name()).collect();
+    assert_eq!(left.len(), 1, "no new file left beside it: {left:?}");
+    std::fs::remove_dir_all(&d).unwrap();
+}
+
+#[test]
+fn a_link_as_the_file_or_above_it_is_never_followed() {
+    let d = scratch("links");
+    let elsewhere = d.join("elsewhere");
+    std::fs::create_dir_all(&elsewhere).unwrap();
+    std::fs::write(elsewhere.join("victim"), b"keep").unwrap();
+    symlink(elsewhere.join("victim"), d.join("record.txt")).unwrap();
+    assert!(!write(&d.join("record.txt"), b"evil", false));
+    assert!(read(&d.join("record.txt")).is_none());
+    assert!(append(&d.join("record.txt")).is_none());
+    symlink(&elsewhere, d.join("Logs")).unwrap();
+    assert!(has_link(&d.join("Logs/new.log")));
+    assert!(!write(&d.join("Logs/new.log"), b"evil", false));
+    assert!(append(&d.join("Logs/new.log")).is_none());
+    assert!(!make_dir(&d.join("Logs/sub")));
+    assert_eq!(std::fs::read(elsewhere.join("victim")).unwrap(), b"keep");
+    assert!(!elsewhere.join("new.log").exists());
+    std::fs::remove_dir_all(&d).unwrap();
+}

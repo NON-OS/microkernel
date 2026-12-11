@@ -68,22 +68,13 @@ impl Mac for System {
     }
 
     fn write(&mut self, path: &str, bytes: &[u8], exec: bool) -> bool {
-        use std::os::unix::fs::PermissionsExt;
-        let ok = std::fs::write(path, bytes).is_ok()
-            && std::fs::set_permissions(
-                path,
-                std::fs::Permissions::from_mode(if exec { 0o755 } else { 0o644 }),
-            )
-            .is_ok();
-        self.log(&format!(
-            "write {path} ({} bytes): {}",
-            bytes.len(),
-            if ok { "ok" } else { "failed" }
-        ));
+        let ok = crate::files::write(std::path::Path::new(path), bytes, exec);
+        let said = if ok { "ok" } else { "failed (a link on the path, or the write)" };
+        self.log(&format!("write {path} ({} bytes): {said}", bytes.len()));
         ok
     }
 
     fn read(&mut self, path: &str) -> Option<Vec<u8>> {
-        std::fs::read(path).ok()
+        crate::files::read(std::path::Path::new(path))
     }
 }
