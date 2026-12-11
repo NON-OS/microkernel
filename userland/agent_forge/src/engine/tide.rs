@@ -106,7 +106,8 @@ impl Engine for Tide {
         loop {
             core.step(&mut run, None, 1)
                 .map_err(|e| EngineError::Failed(format!("tide: {e:?}")))?;
-            let (tokens, _, state, _) = core.poll(session, ask.max_tokens as usize).map_err(failed)?;
+            let (tokens, _, state, _) =
+                core.poll(session, ask.max_tokens as usize).map_err(failed)?;
             out.extend(tokens);
             if state != EndState::Running {
                 break;
