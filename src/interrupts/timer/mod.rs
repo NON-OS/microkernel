@@ -25,4 +25,4 @@ pub mod tick;
 
 pub use hooks::{clear_tick_hook, init, set_tick_hook, TickHook};
 pub use state::{get_ticks as tick_count, reset_ticks, TICK_COUNT};
-pub use tick::{on_timer_fire, on_timer_interrupt, on_wake_interrupt, tick};
+pub use tick::{on_timer_fire, on_timer_interrupt, on_wake_interrupt, tick, wake_due};

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The preemption tick: rearms the timer for the next 10 ms period and runs
-//! the tick of the scheduler.
+//! The preemption tick: rearms the timer for the next 10 ms period, runs the
+//! tick of the scheduler and wakes the sleepers whose deadline has passed.
 
 use crate::arch::aarch64::timer::set_timer;
 use crate::process::scheduler::preemption::tick;
@@ -25,4 +25,8 @@ pub(super) const TICK_PERIOD_NS: u64 = 10_000_000;
 pub(super) fn timer_tick(_intid: u32) {
     set_timer(TICK_PERIOD_NS);
     tick();
+    // The periodic tick is also when a timed sleep ends (arch::wake_timer):
+    // a sleeper past its deadline wakes here, and one that outranks what
+    // runs switches in at the return to EL0 (exceptions::handlers::el0_return).
+    crate::interrupts::timer::wake_due();
 }

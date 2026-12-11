@@ -92,10 +92,18 @@ pub fn on_timer_fire() {
 /// A timer firing between ticks, for the deadline of a sleeper: the sweep that
 /// wakes it, and nothing a tick counts (time slice, clock, load average).
 pub fn on_wake_interrupt() {
+    wake_due();
+    switch_if_due();
+}
+
+/// The sleepers past their deadline woken, the deferred wakes taken, and a
+/// reschedule asked for when one woken outranks what runs here. A periodic
+/// timer (aarch64, riscv64) runs it at every tick, since there each tick is
+/// also when a timed sleep ends (arch::wake_timer).
+pub fn wake_due() {
     crate::sched::scheduler::process::check_sleeping_processes();
     crate::process::scheduler::dispatch::try_wake::drain_deferred();
     // A sleeper it woke that outranks what runs here switches in now, as
     // at a tick, rather than at the next tick up to 10 ms on.
     crate::sched::scheduler::preemption::wake_check();
-    switch_if_due();
 }
