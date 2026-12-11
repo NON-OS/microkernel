@@ -29,6 +29,7 @@ use super::prism::{block, Block, Face};
 use super::render::plot;
 use super::roof::{gear, roof};
 use super::style::STYLES;
+use super::tower_kept::{keeps, Kept};
 use alloc::collections::BTreeSet;
 use nonos_city::City;
 
@@ -91,8 +92,9 @@ pub fn tower(g: &mut Gbuf, view: &View, s: &Spec, (cu, cv): (i64, i64), now: u64
     }
 }
 
-/// Every building on the chunks the view can see, drawn where it stands.
-pub fn towers(g: &mut Gbuf, view: &View, city: &City, chunks: &Chunks, now: u64) {
+/// Every building on the chunks the view can see, drawn where it stands:
+/// a finished one laid from its kept sprite (tower_kept.rs).
+pub fn towers(g: &mut Gbuf, view: &View, city: &City, chunks: &Chunks, kept: &mut Kept, now: u64) {
     let (w, h) = (g.w as i64, g.h as i64);
     let tall = (MOST * FLOOR + 40) >> view.out;
     let near: BTreeSet<Key> = view.tiles(w, h, MOST * FLOOR).map(|(x, y)| key(x, y)).collect();
@@ -105,7 +107,12 @@ pub fn towers(g: &mut Gbuf, view: &View, city: &City, chunks: &Chunks, now: u64)
         let s = spec(city, id, now, STYLES.len());
         let first =
             chunks.buildings.get(&key_of(city, id)).and_then(|ids| ids.first()) == Some(&id);
-        tower(g, view, &if first { landmark(s) } else { s }, (u, v), now);
+        let s = if first { landmark(s) } else { s };
+        if keeps(&s) {
+            kept.lay(g, view, &s, (u, v), now);
+        } else {
+            tower(g, view, &s, (u, v), now);
+        }
     }
 }
 

@@ -65,6 +65,8 @@ pub mod shape;
 pub mod sign;
 pub mod style;
 pub mod tower;
+pub mod tower_kept;
+pub mod tower_sprite;
 pub mod wet;
 
 pub use render::Neon;

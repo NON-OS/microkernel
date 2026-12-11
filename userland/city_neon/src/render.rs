@@ -45,6 +45,8 @@ pub struct Neon {
     /// for the ASCII look to set over the type (marks.rs).
     pub names: Vec<super::marks::Mark>,
     pub agents: Vec<super::marks::Agent>,
+    /// The finished towers, kept drawn (tower_kept.rs).
+    pub kept: super::tower_kept::Kept,
 }
 
 /// Where building `id` stands: its plot middle, in units.
@@ -64,6 +66,7 @@ impl Neon {
             lit: super::cache::Lit::default(),
             names: Vec::new(),
             agents: Vec::new(),
+            kept: super::tower_kept::Kept::default(),
         }
     }
 
@@ -97,7 +100,8 @@ impl Neon {
                 tile(&mut self.g, &view, t);
             }
         }
-        super::tower::towers(&mut self.g, &view, city, &self.chunks, now);
+        super::tower::towers(&mut self.g, &view, city, &self.chunks, &mut self.kept, now);
+        self.kept.sweep();
         furniture(&mut self.g, &view, &tiles, city.power.load_permille, now);
         super::hall::draw(&mut self.g, &view, city, now);
         super::harbour::draw(&mut self.g, &view, &city.ships, now);
