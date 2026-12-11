@@ -19,13 +19,13 @@
 //! need CoreExec, which a class driver above xHCI has no other use for;
 //! MkServiceLookup needs only IPC.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 /// 0 when the name is not registered: no sender is 0, so nothing is then
 /// taken for the message of the capsule.
 pub fn own_pid(service: &str) -> u32 {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(service.as_ptr(), service.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(service.as_ref(), Some(&mut port), Some(&mut pid));
     if rc == 0 {
         pid
     } else {

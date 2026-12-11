@@ -61,6 +61,6 @@ pub enum Taken {
 /// fallback.
 pub fn draw() -> Option<Station> {
     let mut bytes = [0u8; MAC_LEN];
-    let rc = nonos_libc::crypto_random(bytes.as_mut_ptr(), MAC_LEN);
+    let rc = nonos_libc::random_fill(&mut bytes[..MAC_LEN]);
     (rc >= 0 && rc as usize == MAC_LEN).then(|| Station::from_random(bytes))
 }
