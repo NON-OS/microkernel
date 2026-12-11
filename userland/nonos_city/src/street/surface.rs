@@ -54,6 +54,8 @@ pub struct Facade {
     pub face: u32,
     /// Lit windows per 256, or None while untested.
     pub share: Option<u32>,
+    /// Whether someone works here now, which lights the ground floor.
+    pub lobby: bool,
 }
 
 impl Surface for Facade {
@@ -69,6 +71,9 @@ impl Surface for Facade {
             };
         }
         let cell = scramble(self.id, (u / BAY) as u32 * 4 + self.face, (v / FLOOR) as u32);
+        if self.lobby && v < FLOOR {
+            return self.lit;
+        }
         match self.share {
             Some(s) if cell % 256 < s => self.lit,
             // Dark glass holds a little of the sky, brighter toward the top

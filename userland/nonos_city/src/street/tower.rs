@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The buildings of the street: every file a tower in tiers, as on the map
 //! (podium, set-back shaft, crown), its walls in its district material
-//! with windows lit by the tests of its task, risen as far as the clock says.
+//! with windows lit by its task tests and its ground floor lit while an
+//! agent works there, risen as far as the clock says.
 
 use super::camera::Camera;
 use super::draw::{obox, OBox};
@@ -47,6 +48,7 @@ pub fn draw(t: &mut Target, cam: &Camera, city: &City, id: usize, now: u64, ligh
     let share = task.map(|t| (t.passed * 256).checked_div(t.passed + t.failed).unwrap_or(0));
     let lit = crate::render::frame::mix(LIT[id % LIT.len()], 0xFF00_0000, 256 - light.min(256));
     let roof = Flat(by_night(face(m.roof, ROOF)));
+    let busy = city.agents.iter().any(|a| a.building == Some(id) && !a.halted);
     let mut below = 0;
     for (k, (fl, share_of)) in tiers(n).into_iter().enumerate().filter(|(_, t)| t.0 > 0) {
         let h = (fl * FLOOR).min(risen - below * FLOOR);
@@ -62,6 +64,7 @@ pub fn draw(t: &mut Target, cam: &Camera, city: &City, id: usize, now: u64, ligh
             id: id as u32 * 3 + k as u32,
             face: f as u32,
             share,
+            lobby: busy && k == 0,
         });
         let faces: [&dyn Surface; 4] = [&walls[0], &walls[1], &walls[2], &walls[3]];
         obox(t, cam, &OBox { base, hx, hz: hx, h, yaw: 0 }, faces, &roof);
