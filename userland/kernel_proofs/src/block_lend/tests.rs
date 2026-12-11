@@ -53,3 +53,17 @@ fn the_drive_writes_a_lent_frame_and_never_reads_it() {
 fn the_ceiling_is_the_block_class_s_four_mebibytes() {
     assert_eq!(LEND_PAGES_MAX * 4096, 4 << 20);
 }
+
+#[test]
+fn a_map_the_unit_refused_is_its_own_refusal() {
+    let every = [
+        LendRefusal::NoDevice,
+        LendRefusal::Unconfined,
+        LendRefusal::NotAttached,
+        LendRefusal::Size,
+        LendRefusal::Failed,
+    ];
+    for (i, a) in every.iter().enumerate() {
+        assert!(every[i + 1..].iter().all(|b| a != b), "{a:?} named twice");
+    }
+}

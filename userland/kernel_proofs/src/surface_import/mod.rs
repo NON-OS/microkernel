@@ -22,6 +22,8 @@
 
 #[path = "../../../../src/memory/phys/quarantine_rule.rs"]
 pub mod quarantine_rule;
+#[path = "../../../../src/hardware/broker/dma/import/lend_rule.rs"]
+pub mod lend_rule;
 #[path = "../../../../src/hardware/broker/dma/import/rule.rs"]
 pub mod rule;
 #[path = "../../../../src/hardware/broker/dma/import/runs.rs"]
@@ -29,6 +31,10 @@ pub mod runs;
 #[path = "../../../../src/hardware/broker/dma/import/table_rule.rs"]
 pub mod table_rule;
 
+#[cfg(test)]
+mod drain_tests;
+#[cfg(test)]
+mod fixture;
 #[cfg(test)]
 mod lend_tests;
 #[cfg(test)]

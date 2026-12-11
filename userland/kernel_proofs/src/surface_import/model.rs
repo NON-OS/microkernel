@@ -22,6 +22,7 @@ extern crate alloc;
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
 
+use super::lend_rule;
 use super::rule::{DEVICE_READS, DEVICE_WRITES};
 use super::runs::{Space, Step, PAGE};
 
@@ -37,6 +38,9 @@ pub struct Domain {
     /// The unit does not confirm unmaps.
     pub stuck: bool,
     pub maps: usize,
+    /// The domain holds a block lend, which the device writes, rather than
+    /// a scanout import, which it reads.
+    pub lend: bool,
 }
 
 impl Domain {
@@ -44,6 +48,17 @@ impl Domain {
     /// stale IOTLB entry still give it.
     pub fn reaches(&self, iova: u64) -> bool {
         self.pages.contains_key(&iova) || self.cached.contains(&iova)
+    }
+
+    /// Whether the unit lets the device write the page at `iova`: only one
+    /// the domain maps, and only with the write right.
+    pub fn device_write(&self, iova: u64) -> bool {
+        self.pages.get(&(iova & !(PAGE - 1))).is_some_and(|&(_, _, w)| w)
+    }
+
+    /// Whether the unit lets the device read the page at `iova`.
+    pub fn device_read(&self, iova: u64) -> bool {
+        self.pages.get(&(iova & !(PAGE - 1))).is_some_and(|&(_, r, _)| r)
     }
 }
 
@@ -59,7 +74,12 @@ impl Space for Domain {
             for p in 0..len / PAGE {
                 let at = iova + p * PAGE;
                 assert!(!self.pages.contains_key(&at), "IOVA {at:#x} mapped twice");
-                self.pages.insert(at, (phys + p * PAGE, DEVICE_READS, DEVICE_WRITES));
+                let (r, w) = if self.lend {
+                    (lend_rule::DEVICE_READS, lend_rule::DEVICE_WRITES)
+                } else {
+                    (DEVICE_READS, DEVICE_WRITES)
+                };
+                self.pages.insert(at, (phys + p * PAGE, r, w));
                 self.cached.push(at);
             }
         }

@@ -22,6 +22,8 @@ extern crate alloc;
 use alloc::vec;
 use alloc::vec::Vec;
 
+use super::model::Domain;
+use super::runs::{map_runs, runs, Mapped, Space, PAGE};
 use super::table_rule::{for_attach, for_device, for_pid, held_by, take_where, Import};
 
 const READER: u32 = 30;
@@ -84,4 +86,45 @@ fn the_reader_exiting_takes_out_every_lend_of_its_frames() {
 fn a_lend_in_flight_takes_no_scanout_slot() {
     let list = vec![lend(1, 0x21), record(2, DRIVER, DRIVER, DRIVE, 0x24, false)];
     assert_eq!(held_by(&list, DRIVER), 1);
+}
+
+#[test]
+fn the_drive_writes_only_inside_its_lend_and_reads_nothing_of_it() {
+    let mut d = Domain { lend: true, ..Domain::default() };
+    let surface = [0x9_0000, 0x9_1000, 0x9_2000, 0x9_3000];
+    let iova = 0x40_0000;
+    assert_eq!(map_runs(&mut d, iova, &runs(surface.into_iter())), Mapped::All);
+    for p in 0..surface.len() as u64 {
+        for at in [0, 8, PAGE - 8] {
+            assert!(d.device_write(iova + p * PAGE + at), "page {p} + {at} not writable");
+            assert!(!d.device_read(iova + p * PAGE + at), "page {p} readable through a lend");
+        }
+    }
+    for outside in [iova - 8, iova - PAGE, iova + 4 * PAGE, iova + 4 * PAGE + 8, 0, u64::MAX & !7] {
+        assert!(!d.device_write(outside), "a write at {outside:#x} outside the lend got through");
+    }
+    assert!(d.unmap(iova, 4 * PAGE), "the lend given back");
+    assert!((0..4).all(|p| !d.device_write(iova + p * PAGE) && !d.reaches(iova + p * PAGE)));
+    assert_eq!(d.invalidations, 1, "given back with the IOTLB invalidated");
+}
+
+#[test]
+fn a_refused_lend_names_why() {
+    use super::lend_rule::{admit, admit_surface, LendRefusal};
+    let all =
+        [admit(false, true), admit(true, false), admit_surface(false, 1), admit_surface(true, 0)];
+    assert_eq!(
+        all,
+        [
+            Err(LendRefusal::NoDevice),
+            Err(LendRefusal::Unconfined),
+            Err(LendRefusal::NotAttached),
+            Err(LendRefusal::Size),
+        ]
+    );
+    assert_ne!(
+        LendRefusal::Failed,
+        LendRefusal::NoDevice,
+        "a map the unit refused is its own answer"
+    );
 }

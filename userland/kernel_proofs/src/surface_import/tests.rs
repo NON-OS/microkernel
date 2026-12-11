@@ -16,43 +16,16 @@
 
 extern crate alloc;
 
-use alloc::vec;
 use alloc::vec::Vec;
 
+use super::fixture::{frames, IOVA};
 use super::model::Domain;
 use super::quarantine_rule::{add, meets};
 use super::rule::{admit, admit_surface, Facts, ImportError, DEVICE_WRITES, MAX_IMPORTS};
-use super::runs::{map_runs, runs, Mapped, Space, Step, PAGE};
-use super::table_rule::{
-    for_attach, for_device, for_pid, held_by, take_one, take_where, Import, UnimportError,
-};
-
-const IOVA: u64 = 0x10_0000;
+use super::runs::{map_runs, runs, Mapped, Step, PAGE};
 
 fn ok_claim(iommu: bool) -> Facts {
     Facts { claim: Some((true, true)), iommu }
-}
-
-/// The frames of a surface, scattered as user pages are: two runs and a lone page.
-fn frames() -> Vec<u64> {
-    vec![0x8_0000, 0x8_1000, 0x8_2000, 0x20_0000, 0x20_1000, 0x5_0000]
-}
-
-fn import(id: u64, pid: u32, device_id: u64, handle: u64) -> Import {
-    let r = runs(frames().into_iter());
-    let length = frames().len() as u64 * PAGE;
-    Import {
-        id,
-        pid,
-        lender: pid,
-        device_writes: false,
-        device_id,
-        epoch: 1,
-        handle,
-        iova: IOVA + id * 0x10_0000,
-        length,
-        runs: r,
-    }
 }
 
 #[test]
@@ -140,52 +113,4 @@ fn a_stranded_surface_is_quarantined_whole() {
     assert!(!meets(&held, 0x8_3000, PAGE));
     add(&mut held, 0x9_0000, 0);
     assert_eq!(held.len(), r.len(), "an empty run adds nothing");
-}
-
-#[test]
-fn unimport_unmaps_and_invalidates_before_the_record_is_gone() {
-    let mut d = Domain::default();
-    let mut list = vec![import(1, 7, 40, 0x11)];
-    assert_eq!(map_runs(&mut d, list[0].iova, &list[0].runs), Mapped::All);
-    assert_eq!(take_one(&mut list, 8, 1), Err(UnimportError::NotHolder));
-    assert_eq!(take_one(&mut list, 7, 9), Err(UnimportError::Unknown));
-    let gone = take_one(&mut list, 7, 1).expect("the holder's own import");
-    assert!(d.unmap(gone.iova, gone.length));
-    assert!(list.is_empty());
-    for i in 0..frames().len() as u64 {
-        assert!(!d.reaches(gone.iova + i * PAGE), "IOTLB still holds page {i}");
-    }
-    assert_eq!(d.invalidations, 1);
-}
-
-#[test]
-fn exit_device_release_and_attach_release_each_drain_their_own() {
-    let mut list = vec![
-        import(1, 7, 40, 0x11),
-        import(2, 7, 40, 0x12),
-        import(3, 7, 41, 0x11),
-        import(4, 9, 40, 0x11),
-    ];
-    assert_eq!(held_by(&list, 7), 3);
-    let attach = take_where(&mut list, |i| for_attach(i, 7, 0x12));
-    assert_eq!(attach.iter().map(|i| i.id).collect::<Vec<_>>(), [2]);
-    let device = take_where(&mut list, |i| for_device(i, 7, 41));
-    assert_eq!(device.iter().map(|i| i.id).collect::<Vec<_>>(), [3]);
-    let exit = take_where(&mut list, |i| for_pid(i, 7));
-    assert_eq!(exit.iter().map(|i| i.id).collect::<Vec<_>>(), [1]);
-    assert_eq!(list.iter().map(|i| i.id).collect::<Vec<_>>(), [4], "another holder's stays");
-}
-
-#[test]
-fn an_exit_leaves_nothing_in_the_domain() {
-    let mut d = Domain::default();
-    let mut list = vec![import(1, 7, 40, 0x11), import(2, 7, 40, 0x12)];
-    for i in &list {
-        assert_eq!(map_runs(&mut d, i.iova, &i.runs), Mapped::All);
-    }
-    for i in take_where(&mut list, |i| for_pid(i, 7)) {
-        assert!(d.unmap(i.iova, i.length));
-    }
-    assert!(d.pages.is_empty() && d.cached.is_empty());
-    assert_eq!(d.invalidations, 2);
 }
