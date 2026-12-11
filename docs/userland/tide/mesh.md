@@ -101,9 +101,37 @@ the tokens and the receipt are the ones the session makes when it stays. A
 frame changed or lost on the way, or one that crossed a router, moves
 nothing.
 
+## A model split between the pair
+
+A pair can run a model neither machine holds whole. The first machine
+embeds the tokens and runs layers `0..at`; the hidden states cross the
+pair; the second runs the rest and the logits. `Split`
+(`userland/tide_engine/src/engine/split.rs`) is a runner of the engine
+that does a pass this way, over `forward_span`
+(`userland/tide_engine/src/forward/wave.rs`). A layer reads and writes its
+own rows of the caches and nothing of another layer, so the spans of a
+pass, run in order, are the pass.
+
+The states cross as the four bytes of each value, in sealed frames
+(`userland/tide_mesh/src/states.rs`), so the second machine goes on from
+the very bits the first one made.
+`userland/tide_engine_proofs/src/tests/mesh_split.rs` puts the split after
+every layer of the test model in turn, with the states crossing a pair:
+the tokens and the receipt of two requests are those of the model run in
+one place. A link that fails ends the pass with an error.
+
+Where to split is chosen from what each machine measured of itself: the
+time one layer takes it, and how many layers it has room for
+(`userland/tide_mesh/src/split.rs`). Of the splits both have room for, the
+one with the shortest pass is taken, so the faster machine takes as many
+layers as it holds; a model the two cannot hold between them has no split
+(`userland/tide_mesh/src/tests/splits.rs`).
+
 ## What is not here yet
 
 - A transport: no capsule sends these messages over a NIC yet, and nothing
   has run on two booted machines.
 - The console side: showing the code and reading it typed.
-- A model split by layers across the pair (row MS-2).
+- For a split model: the measuring of a machine by itself, a cache kept
+  on each machine for its own layers (the proof runs both spans over one
+  cache), and a run on two machines.

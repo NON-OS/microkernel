@@ -22,7 +22,8 @@
 //! only the two ends of that exchange hold, so a machine in the middle
 //! proves nothing to either side. What comes out is a [`Pair`]: a name, a
 //! sealed frame each way, and a door that admits the other machine alone.
-//! [`carry`] and [`Gather`] move the image of a thought over the pair.
+//! [`carry`] and [`Gather`] move the image of a thought over the pair, and
+//! [`split`] and [`send_states`] run one model across the two.
 //!
 //! Every packet passes the local link rule before a byte of it is read
 //! ([`Door`]): a link-local address, and the hop limit it was sent with.
@@ -42,6 +43,8 @@ mod keys;
 mod link;
 mod pair;
 mod shows;
+mod split;
+mod states;
 mod types;
 mod waits;
 mod wire;
@@ -52,6 +55,8 @@ pub use error::MeshError;
 pub use link::{Addr, Door, Seen, HOPS};
 pub use pair::{Pair, Step};
 pub use shows::{Shows, ShowsFresh};
+pub use split::{split, Machine};
+pub use states::{gather_states, send_states, states, STATES, STATES_END};
 pub use types::{Types, TypesFresh};
 
 #[cfg(test)]

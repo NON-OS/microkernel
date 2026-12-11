@@ -65,3 +65,19 @@ pub fn forward_between(
     }
     h
 }
+
+/// The layers `span` of a pass over the hidden states `h`: the part of a
+/// pass one machine runs when a model is split between two. A layer reads
+/// and writes its own rows of the caches and nothing of another layer, so
+/// the spans of a pass, run in order on any machines, are the pass.
+pub fn forward_span(
+    cx: Ctx,
+    rows: &[Row],
+    h: &mut [f32],
+    kvs: &mut [KvCache],
+    span: core::ops::Range<usize>,
+) {
+    for layer in span {
+        apply_layer(cx, layer, rows, h, kvs);
+    }
+}

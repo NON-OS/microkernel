@@ -38,26 +38,45 @@ pub const MOST: usize = 64 * 1024 * 1024;
 
 /// The frames that carry `image` to the peer, in the order to send them.
 pub fn carry(pair: &mut Pair, image: &[u8]) -> Result<Vec<Vec<u8>>, MeshError> {
-    if image.len() > MOST {
+    parts(pair, (PART, LAST), image)
+}
+
+/// `bytes` cut into sealed frames of the kind `part`, the last one `last`.
+pub(crate) fn parts(
+    pair: &mut Pair,
+    (part, last): (u8, u8),
+    bytes: &[u8],
+) -> Result<Vec<Vec<u8>>, MeshError> {
+    if bytes.len() > MOST {
         return Err(MeshError::Damaged);
     }
-    let mut parts: Vec<&[u8]> = image.chunks(CHUNK).collect();
-    let last = parts.pop().unwrap_or(&[]);
-    let mut frames = Vec::with_capacity(parts.len() + 1);
-    for part in parts {
-        frames.push(pair.seal(PART, part)?);
+    let mut cut: Vec<&[u8]> = bytes.chunks(CHUNK).collect();
+    let end = cut.pop().unwrap_or(&[]);
+    let mut frames = Vec::with_capacity(cut.len() + 1);
+    for chunk in cut {
+        frames.push(pair.seal(part, chunk)?);
     }
-    frames.push(pair.seal(LAST, last)?);
+    frames.push(pair.seal(last, end)?);
     Ok(frames)
 }
 
-/// The parts of an image as they arrive.
-#[derive(Default)]
+/// The parts of an image, or of what else is carried so, as they arrive.
 pub struct Gather {
+    kinds: (u8, u8),
     got: Vec<u8>,
 }
 
+impl Default for Gather {
+    fn default() -> Gather {
+        Gather::of((PART, LAST))
+    }
+}
+
 impl Gather {
+    pub(crate) fn of(kinds: (u8, u8)) -> Gather {
+        Gather { kinds, got: Vec::new() }
+    }
+
     /// Takes the next frame; the whole image, once its last part is in.
     pub fn take(
         &mut self,
@@ -66,11 +85,12 @@ impl Gather {
         frame: &[u8],
     ) -> Result<Option<Vec<u8>>, MeshError> {
         let (kind, body) = pair.open(seen, frame)?;
-        if !matches!(kind, PART | LAST) || self.got.len() + body.len() > MOST {
+        let ours = kind == self.kinds.0 || kind == self.kinds.1;
+        if !ours || self.got.len() + body.len() > MOST {
             self.got = Vec::new();
             return Err(MeshError::Damaged);
         }
         self.got.extend_from_slice(&body);
-        Ok((kind == LAST).then(|| core::mem::take(&mut self.got)))
+        Ok((kind == self.kinds.1).then(|| core::mem::take(&mut self.got)))
     }
 }

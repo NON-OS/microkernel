@@ -35,14 +35,14 @@ use tide_mesh::{Types, TypesFresh};
 
 const LINK: [u8; 16] = [0xfe, 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
-fn seen(last: u8) -> Seen {
+pub(super) fn seen(last: u8) -> Seen {
     let mut from = LINK;
     from[15] = last;
     Seen { from: Addr::V6(from), hops: HOPS }
 }
 
 /// Two machines paired by the code the first shows.
-fn paired() -> (Pair, Pair) {
+pub(super) fn paired() -> (Pair, Pair) {
     let fresh = ShowsFresh { kem: [11; 32], code: [12; 32], nonces: [13; 32] };
     let (mut a, hello) = Shows::new(fresh).unwrap();
     let code = Code::typed(&a.code().shown()).unwrap();
