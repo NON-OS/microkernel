@@ -24,12 +24,15 @@ impl Store {
     /// name is replaced in the same request, so no other client sees it
     /// missing in between. A directory takes its entries with it.
     pub fn rename(&mut self, old: &str, new: &str) -> StoreResult<()> {
-        let is = |at: Option<usize>| at.map(|i| if self.files[i].is_dir { Is::Dir } else { Is::File });
+        let is =
+            |at: Option<usize>| at.map(|i| if self.files[i].is_dir { Is::Dir } else { Is::File });
         let new_at = self.find(new);
         let new_has_entries = new_at.is_some() && self.has_entries(new);
         match decide(old, new, is(self.find(old)), is(new_at), new_has_entries) {
             Ok(Rename::Nothing) => Ok(()),
             Ok(Rename::Move) => {
+                // Into a directory that is there, as create and mkdir go.
+                self.parent_ready(new)?;
                 self.move_names(old, new);
                 Ok(())
             }
