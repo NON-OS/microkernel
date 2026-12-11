@@ -23,17 +23,15 @@
 mod field;
 mod generate;
 mod point;
+mod public;
 mod scalar;
 mod signature;
 
+pub use public::pubkey_from_secret;
 pub use signature::{sign, verify, KeyPair, Signature};
 
-/// The point decoder, for the host proofs of its canonical rule.
+/// The field and point codecs, for the host proofs of their rules.
 #[cfg(test)]
 pub(crate) use field::{fe_frombytes, fe_tobytes};
 #[cfg(test)]
 pub(crate) use point::ge_unpack;
-
-pub fn pubkey_from_secret(secret: &[u8; 32]) -> [u8; 32] {
-    KeyPair::from_seed(*secret).public
-}
