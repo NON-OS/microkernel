@@ -32,3 +32,5 @@ mod copy_rule;
 mod tests;
 #[cfg(test)]
 mod copy_tests;
+#[cfg(test)]
+mod slot_tests;
