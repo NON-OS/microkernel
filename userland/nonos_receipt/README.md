@@ -20,6 +20,13 @@ proofs panel and the city seals all read and write receipts through it.
   L(i-1) | head | body). `head()` is L6, the challenge link 7 attestation
   document is made with; `id()` is L7, the receipt id.
 
+- `Bundle`: a receipt followed by attachments (§5), each `kind | reserved |
+  len` and its bytes, in any order: the ELF, the trailer, the source, test
+  files, inference records, the NEVL events and the Lean proof sources. A
+  once-only kind given twice, an unknown kind, files out of path byte order
+  and a test path given twice are refused. Attachments are not chained: a
+  the chain of the bundle is that of its receipt.
+
 Two values read whatever they are, because the checker (`nonos-verify`)
 names them rather than the codec: link 4 `sorry_count` and link 5
 admission kind byte.
@@ -41,5 +48,6 @@ cargo test
 - `tests/chain.rs`: the chain is §3 formula, and a byte changed in link i
   leaves L0 to L(i-1) as they were and changes L(i) to L7, for every body
   byte of every link.
+- `tests/bundle.rs`: a bundle read back whole, and each refusal of §5.
 - `tests/spec.rs`: the code against receipt_chain.toml, so that changing
   either alone fails.

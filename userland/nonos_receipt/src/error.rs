@@ -24,6 +24,8 @@ pub enum Place {
     Header,
     Link(Link),
     Attachment(u16),
+    /// Between attachments, before a head says which one it is.
+    Attachments,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

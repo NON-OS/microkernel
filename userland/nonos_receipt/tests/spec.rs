@@ -130,3 +130,18 @@ fn each_body_is_its_fields_in_the_tables_order_and_sizes() {
     );
     assert_eq!(EVENT_BODY_LEN, 65);
 }
+
+#[test]
+fn each_attachment_kind_has_the_tables_number_and_once_rule() {
+    let t = table();
+    for k in KINDS {
+        let v = get(&t, "attachments", k.name());
+        assert_eq!(inline(&v, "kind"), Some(k.number().to_string()), "{k:?}");
+        assert_eq!(inline(&v, "once"), Some(k.once().to_string()), "{k:?}");
+    }
+    let listed = t.keys().filter(|(s, _)| s == "attachments").count();
+    assert_eq!(listed, KINDS.len(), "the table has an attachment kind the code lacks");
+    for (field, at) in [("kind", "0"), ("reserved", "2"), ("len", "4")] {
+        assert_eq!(inline(&get(&t, "attachment_head", field), "offset"), Some(at.into()));
+    }
+}

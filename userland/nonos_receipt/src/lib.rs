@@ -24,6 +24,7 @@
 extern crate alloc;
 
 mod body;
+mod bundle;
 mod chain;
 mod consts;
 mod error;
@@ -36,6 +37,7 @@ mod write;
 
 pub use body::EVENT_BODY_LEN;
 pub use body::{Admission, Build, Commit, Outcome, Proofs, Quote, Results, Source, Tests};
+pub use bundle::{attachment_head, split_attachments, Attachments, Bundle, File, Kind, Raw, KINDS};
 pub use chain::{genesis, step, Chain};
 pub use consts::*;
 pub use error::{Error, Place};

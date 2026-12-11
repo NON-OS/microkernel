@@ -93,6 +93,11 @@ impl<'a> Reader<'a> {
         String::from_utf8(raw).map_err(|_| Error::Utf8 { at: self.place, field })
     }
 
+    /// Whether every byte is read.
+    pub fn done(&self) -> bool {
+        self.at == self.bytes.len()
+    }
+
     /// The bytes not yet read.
     pub fn rest(&mut self) -> &'a [u8] {
         let rest = self.bytes.get(self.at..).unwrap_or(&[]);
