@@ -227,3 +227,33 @@ layers of 8 KV heads of 128: 256 KiB a position at f16, 104 KiB at the
 prefix: 2.0 agents per GiB at f16, 4.9 at the 4-bit width, the prefix
 counted once however many share it. Hibernation (gate M8) moves idle
 agents' caches to the drive, so only the agents riding a wave count.
+
+## Gate M11: deterministic receipts
+
+The tokens of a deterministic session depend only on the model, its input,
+its seed and its sampling settings: every kernel class forms the same
+bits (gate M2), the result of a row does not depend on its neighbours in a wave
+or on the thread count, and the draw of the sampler depends only on the seed
+and the position. The receipt names the CPU class it ran on and holds
+nothing else that varies between machines.
+
+Qwen3-0.6B Q8_0 (digest 9465e63a...), 4 sessions with seeds 1 to 4, 24
+tokens each sampled at temperature 0.7, top-k 40, top-p 0.9 (`tide-det`);
+"receipts" is SHA-256 over the four receipt digests, "outputs" over the
+four output digests:
+
+| Run | Receipts | Outputs |
+|---|---|---|
+| x86-64, AVX2, process 1 | 2c18889a0c5333d0 | dcea91cd748018a2 |
+| x86-64, AVX2, process 2 | 2c18889a0c5333d0 | dcea91cd748018a2 |
+| x86-64, AVX2, streamed through the tide | 2c18889a0c5333d0 | dcea91cd748018a2 |
+| x86-64, AVX-512 VNNI, resident and streamed | e9817ea18a456eeb | dcea91cd748018a2 |
+| x86-64, AVX-512BW | ea11ff8372bcaa13 | dcea91cd748018a2 |
+| x86-64, scalar | 7b23be9cc0d098ef | dcea91cd748018a2 |
+| aarch64 (QEMU user mode), scalar | 7b23be9cc0d098ef | dcea91cd748018a2 |
+
+Two processes of one class give identical receipts, resident or
+streamed. Every class gives the same tokens, its receipts differing only
+in the class they name; and the scalar class gives the same receipts on
+aarch64 as on x86-64. What remains for a hardware run: two physical
+machines of one class, which the design and these runs predict agree.

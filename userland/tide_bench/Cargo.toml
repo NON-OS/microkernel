@@ -46,10 +46,15 @@ name = "tide-kv"
 path = "src/bin/tide_kv.rs"
 
 [[bin]]
+name = "tide-det"
+path = "src/bin/tide_det.rs"
+
+[[bin]]
 name = "tide-kernels"
 path = "src/bin/tide_kernels.rs"
 
 [dependencies]
+nonos_hash = { path = "../nonos_hash" }
 tide_abi = { path = "../tide_abi" }
 tide_engine = { path = "../tide_engine" }
 # Workers that live as long as the pool: a wave calls the pool hundreds of
