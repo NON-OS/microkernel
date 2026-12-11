@@ -8,8 +8,9 @@ Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
 The shielded pool, nox/vyper/src/NoxShieldPool.vy and its shield_*.vy
-modules, as a state machine over notes. `exec` is one record of `settle` or
-of the ERC-4337 path `execute` (`Path`), `Op.claim` is `claim`,
+modules, as a state machine over notes. `exec` is one record of
+`shield_direct.vy` (`settle`, the primary path, or `settle_batch`) or of the
+ERC-4337 path `execute` (`Path`), `Op.claim` is `claim`,
 `Op.prefund` is validation `draw`, `Op.refund` the reserve `seed` and
 EntryPoint refunds. Amounts are in the unit of the pool (10^9 base units), as
 the records carry them; the contract multiplies by the unit on both sides.
@@ -109,7 +110,8 @@ structure St where
   credits : List (Addr × Asset × Nat)
 
 /-- The two ways a record reaches the pool (nox/vyper/src/NoxShieldPool.vy):
-    `settle`, sent by any account, which takes deposits and sends the fee
+    `shield_direct.vy` `settle` or `settle_batch`, sent by any account,
+    which takes deposits and sends the fee
     and the tip to the payee; and the ERC-4337 path (`shield_account.vy`,
     `validateUserOp` then `execute`), which takes no deposit, adds the fee
     to the gas reserve and pays the tip to the payee or credits it. -/
