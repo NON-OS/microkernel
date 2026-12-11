@@ -26,6 +26,7 @@ pub mod parts;
 #[cfg(test)]
 mod parts_tests;
 pub mod prompts;
+pub mod records;
 mod rss;
 mod streamed;
 mod threads;

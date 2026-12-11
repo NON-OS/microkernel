@@ -20,9 +20,10 @@
 //! "streamed", riding the tide. Prints each receipt digest and one digest
 //! over them all, which two runs share exactly when every receipt agrees,
 //! and one over the outputs alone, which runs on other classes share too.
+//! With RECORDS, a directory, the inference record of each request is written
+//! there as record-N.bin, for tide-replay to check.
 
 use nonos_hash::Sha256;
-use std::io::Read;
 use std::path::Path;
 use tide_abi::{KvBits, Mode, Priority, Receipt};
 use tide_bench::{class_named, prompts, Loaded, Streamed as Open, Threads};
@@ -37,23 +38,12 @@ fn fail(why: String) -> ! {
     std::process::exit(1)
 }
 
-fn file_sha256(path: &Path) -> [u8; 32] {
-    let mut f =
-        std::fs::File::open(path).unwrap_or_else(|e| fail(format!("{}: {e}", path.display())));
-    let (mut h, mut buf) = (Sha256::new(), vec![0u8; 1 << 22]);
-    loop {
-        match f.read(&mut buf).unwrap_or_else(|e| fail(e.to_string())) {
-            0 => return h.finalize(),
-            n => h.update(&buf[..n]),
-        }
-    }
-}
-
 fn hex(d: &[u8]) -> String {
     d.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-fn run(e: &mut Engine, runner: &mut dyn Runner, n: usize, want: u32) -> Vec<Receipt> {
+/// Each request receipt, and its inference record as the bytes of a file.
+fn run(e: &mut Engine, runner: &mut dyn Runner, n: usize, want: u32) -> Vec<(Receipt, Vec<u8>)> {
     let (_, tokens, last) = prompts::prefill(n);
     let mut start = 0;
     let mut asked = Vec::new();
@@ -79,13 +69,20 @@ fn run(e: &mut Engine, runner: &mut dyn Runner, n: usize, want: u32) -> Vec<Rece
         start = end + 1;
     }
     while e.step(runner, None, n).unwrap_or_else(|e| fail(format!("{e:?}"))) > 0 {}
-    asked.iter().map(|r| e.receipt(*r).unwrap_or_else(|e| fail(format!("receipt {e}")))).collect()
+    let record = |r: u64| {
+        let (head, context, output) = e.record(r).unwrap_or_else(|e| fail(format!("record {e}")));
+        (
+            head.receipt,
+            tide_bench::records::encode(&head, &context, &output).unwrap_or_else(|e| fail(e)),
+        )
+    };
+    asked.iter().map(|r| record(*r)).collect()
 }
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 4 {
-        eprintln!("usage: tide-det MODEL SESSIONS TOKENS [CLASS [streamed]]");
+        eprintln!("usage: tide-det MODEL SESSIONS TOKENS [CLASS [streamed|resident [RECORDS]]]");
         std::process::exit(2);
     }
     let path = Path::new(&args[1]);
@@ -97,7 +94,7 @@ fn main() {
             .and_then(tide_bench::table)
             .unwrap_or_else(|| fail(format!("{c}: no such class here"))),
     };
-    let sha = file_sha256(path);
+    let sha = tide_bench::records::file_sha256(path).unwrap_or_else(|e| fail(e));
     let pool = Threads::new(4).unwrap_or_else(|e| fail(e));
     let digests = if args.get(5).map(String::as_str) == Some("streamed") {
         let (cfg, refs, plan, mut io) = Open::open(path).unwrap_or_else(|e| fail(e));
@@ -132,7 +129,14 @@ fn main() {
     };
     println!("model {} class {:?}", hex(&sha[..8]), k.class);
     let (mut all, mut outputs) = (Sha256::new(), Sha256::new());
-    for (i, r) in digests.iter().enumerate() {
+    if let Some(dir) = args.get(6) {
+        for (i, (_, bytes)) in digests.iter().enumerate() {
+            let path = Path::new(dir).join(format!("record-{i}.bin"));
+            std::fs::write(&path, bytes)
+                .unwrap_or_else(|e| fail(format!("{}: {e}", path.display())));
+        }
+    }
+    for (i, (r, _)) in digests.iter().enumerate() {
         println!("receipt {i}: {} output {}", hex(&r.digest()), hex(&r.output_sha256[..8]));
         all.update(&r.digest());
         outputs.update(&r.output_sha256);

@@ -69,6 +69,10 @@ name = "tide-kernels"
 path = "src/bin/tide_kernels.rs"
 
 [[bin]]
+name = "tide-replay"
+path = "src/bin/tide_replay.rs"
+
+[[bin]]
 name = "tide-tok"
 path = "src/bin/tide_tok.rs"
 
