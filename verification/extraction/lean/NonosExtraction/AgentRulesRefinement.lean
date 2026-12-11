@@ -21,6 +21,10 @@ coder makes and before every merge.
 - A task moves only as section 4 of task_graph.md lists
   (`may_move_is_the_listed_moves`); a final state never moves, a task merges
   only from review and builds only when ready.
+- An attempt is a repeat exactly when a failed attempt made the same change
+  from the same base (`repeats_spec`); the loop guard ends a task at its
+  second (`loop_ended_iff`); a rewind puts back exactly the base of the attempt,
+  for a cause shown (`rewind_allowed_puts_back_the_base`).
 
 What these do not say: that the forge passes the right lists. It builds
 `sealed` from the seal lines of the graph and `before`/`now` from the box test
@@ -295,6 +299,109 @@ theorem building_only_from_ready (s : state.State) (h : may_move s .Building = o
     s = .Ready := by
   cases s <;> simp_all [may_move, state.State.may_move]
 
+/-! ### The loop guard and the rewind -/
+
+theorem same_loop_spec (a b : Array Std.U8 32#usize) (i : Std.Usize) (hi : i.val ≤ 32)
+    (hpre : ∀ j, j < i.val → a.val[j]? = b.val[j]?) :
+    rules.same_loop a b i ⦃ r => r = true ↔ a = b ⦄ := by
+  unfold rules.same_loop
+  apply loop.spec_decr_nat
+    (measure := fun (k : Std.Usize) => 33 - k.val)
+    (inv := fun (k : Std.Usize) => k.val ≤ 32 ∧ ∀ j, j < k.val → a.val[j]? = b.val[j]?)
+  · intro k ⟨hk, hagree⟩
+    unfold rules.same_loop.body
+    step*
+    · refine ⟨by scalar_tac, fun j hj => ?_, by scalar_tac⟩
+      by_cases hjk : j = k.val
+      · subst hjk
+        rw [List.getElem?_eq_getElem (by scalar_tac), List.getElem?_eq_getElem (by scalar_tac)]
+        simp_all
+        exact UScalar.eq_of_val_eq ‹_›
+      · exact hagree j (by scalar_tac)
+    · simp only [true_iff]
+      apply Subtype.ext
+      apply List.ext_getElem?
+      intro j
+      by_cases hj : j < 32
+      · exact hagree j (by scalar_tac)
+      · have ha : a.val.length = 32 := by simp
+        have hb : b.val.length = 32 := by simp
+        rw [List.getElem?_eq_none (by omega), List.getElem?_eq_none (by omega)]
+  · exact ⟨hi, hpre⟩
+
+/-- Two hashes are the same exactly when they are equal. -/
+theorem same_spec (a b : Array Std.U8 32#usize) :
+    rules.same a b ⦃ r => r = true ↔ a = b ⦄ :=
+  same_loop_spec a b 0#usize (by simp) (fun j hj => absurd hj (by simp))
+
+@[local step]
+private theorem same_step (a b : Array Std.U8 32#usize) :
+    rules.same a b ⦃ r => r = true ↔ a = b ⦄ :=
+  same_spec a b
+
+/-- Some failed attempt, from the `from_`-th on, made `diff` from `base`. -/
+def failedWith (bases diffs : Slice (Array Std.U8 32#usize)) (base diff : Array Std.U8 32#usize)
+    (from_ : Nat) : Prop :=
+  ∃ k, from_ ≤ k ∧ bases.val[k]? = some base ∧ diffs.val[k]? = some diff
+
+theorem repeats_loop_spec (bases diffs : Slice (Array Std.U8 32#usize))
+    (base diff : Array Std.U8 32#usize) (i : Std.Usize) :
+    rules.repeats_loop bases diffs base diff i ⦃ r =>
+      r = true ↔ failedWith bases diffs base diff i.val ⦄ := by
+  unfold rules.repeats_loop
+  apply loop.spec_decr_nat
+    (measure := fun (k : Std.Usize) => bases.length + 1 - k.val)
+    (inv := fun (k : Std.Usize) => i.val ≤ k.val ∧
+      ∀ j, i.val ≤ j → j < k.val → ¬ (bases.val[j]? = some base ∧ diffs.val[j]? = some diff))
+  · intro k ⟨hik, hnone⟩
+    unfold rules.repeats_loop.body
+    step*
+    · simp only [true_iff, failedWith]
+      refine ⟨k.val, hik, ?_, ?_⟩
+      · rw [List.getElem?_eq_getElem (by scalar_tac)]; simp_all
+      · rw [List.getElem?_eq_getElem (by scalar_tac)]; simp_all
+    all_goals first
+      | (refine ⟨by scalar_tac, fun j h1 h2 => ?_, by scalar_tac⟩
+         by_cases hj : j = k.val
+         · subst hj
+           rw [List.getElem?_eq_getElem (by scalar_tac), List.getElem?_eq_getElem (by scalar_tac)]
+           simp_all
+         · exact hnone j h1 (by scalar_tac))
+      | (simp only [Bool.false_eq_true, false_iff, failedWith, not_exists, not_and]
+         intro j h1 hb hd
+         have hj : j < k.val := by
+           obtain ⟨hlt, -⟩ := List.getElem?_eq_some_iff.mp hb
+           obtain ⟨hlt2, -⟩ := List.getElem?_eq_some_iff.mp hd
+           scalar_tac
+         exact hnone j h1 hj ⟨hb, hd⟩)
+  · exact ⟨le_refl _, fun j h1 h2 => absurd h2 (by omega)⟩
+
+/-- An attempt is a repeat exactly when some failed attempt made the same
+    change from the same base. -/
+theorem repeats_spec (bases diffs : Slice (Array Std.U8 32#usize))
+    (base diff : Array Std.U8 32#usize) :
+    repeats bases diffs base diff ⦃ r => r = true ↔ failedWith bases diffs base diff 0 ⦄ :=
+  repeats_loop_spec bases diffs base diff 0#usize
+
+/-- The loop guard ends a task exactly at its second repeat. -/
+theorem loop_ended_iff (r : Std.U8) : loop_ended r = ok (decide (2 ≤ r.val)) := by
+  simp only [loop_ended, rules.loop_ended, rules.LOOP_LIMIT]
+  rfl
+
+/-- A rewind the rule allows names a cause the run shows and puts back
+    exactly the base of the attempt. -/
+theorem rewind_allowed_puts_back_the_base (base tree : Array Std.U8 32#usize) (c : Bool)
+    (h : rewind_allowed base tree c = ok true) : c = true ∧ tree = base := by
+  simp only [rewind_allowed, rules.rewind_allowed] at h
+  by_cases hc : c = true
+  · subst hc
+    have hs := same_spec base tree
+    simp only [ite_true] at h
+    rw [h] at hs
+    simp only [WP.spec_ok, true_iff] at hs
+    exact ⟨rfl, hs.symm⟩
+  · simp [hc] at h
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.AgentRules.write_allowed_never_touches_a_sealed_path
@@ -305,5 +412,8 @@ theorem building_only_from_ready (s : state.State) (h : may_move s .Building = o
 #print axioms NonosExtraction.AgentRules.a_final_state_never_moves
 #print axioms NonosExtraction.AgentRules.merged_only_from_reviewing
 #print axioms NonosExtraction.AgentRules.building_only_from_ready
+#print axioms NonosExtraction.AgentRules.repeats_spec
+#print axioms NonosExtraction.AgentRules.loop_ended_iff
+#print axioms NonosExtraction.AgentRules.rewind_allowed_puts_back_the_base
 
 end NonosExtraction.AgentRules

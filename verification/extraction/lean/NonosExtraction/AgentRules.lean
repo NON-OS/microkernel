@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_agent_rules
 
 /-- [nonos_x_agent_rules::rules::under]: loop body 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 36:4-43:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 39:4-46:1
     Visibility: public -/
 @[rust_loop_body]
 def rules.under_loop.body
@@ -42,7 +42,7 @@ def rules.under_loop.body
       ok (done (i5 = 47#u8))
 
 /-- [nonos_x_agent_rules::rules::under]: loop 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 36:4-43:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 39:4-46:1
     Visibility: public -/
 @[rust_loop]
 def rules.under_loop
@@ -54,7 +54,7 @@ def rules.under_loop
     i
 
 /-- [nonos_x_agent_rules::rules::under]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 31:0-43:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 34:0-46:1
     Visibility: public -/
 def rules.under
   (path : Slice Std.U8) (folder : Slice Std.U8) : Result Bool := do
@@ -65,7 +65,7 @@ def rules.under
   else rules.under_loop path folder 0#usize
 
 /-- [nonos_x_agent_rules::rules::under_any]: loop body 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 48:4-55:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 51:4-58:1
     Visibility: public -/
 @[rust_loop_body]
 def rules.under_any_loop.body
@@ -86,7 +86,7 @@ def rules.under_any_loop.body
   else ok (done false)
 
 /-- [nonos_x_agent_rules::rules::under_any]: loop 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 48:4-55:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 51:4-58:1
     Visibility: public -/
 @[rust_loop]
 def rules.under_any_loop
@@ -99,7 +99,7 @@ def rules.under_any_loop
     i
 
 /-- [nonos_x_agent_rules::rules::under_any]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 46:0-55:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 49:0-58:1
     Visibility: public -/
 @[reducible]
 def rules.under_any
@@ -109,7 +109,7 @@ def rules.under_any
   rules.under_any_loop path sealed 0#usize
 
 /-- [nonos_x_agent_rules::rules::write_allowed]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 59:0-61:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 62:0-64:1
     Visibility: public -/
 def rules.write_allowed
   (box_allows : Bool) (path : Slice Std.U8)
@@ -122,7 +122,7 @@ def rules.write_allowed
   else ok false
 
 /-- [nonos_x_agent_rules::rules::bound_green]: loop body 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 72:4-79:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 75:4-82:1
     Visibility: public -/
 @[rust_loop_body]
 def rules.bound_green_loop.body
@@ -155,7 +155,7 @@ def rules.bound_green_loop.body
   else ok (done true)
 
 /-- [nonos_x_agent_rules::rules::bound_green]: loop 0:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 72:4-79:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 75:4-82:1
     Visibility: public -/
 @[rust_loop]
 def rules.bound_green_loop
@@ -168,7 +168,7 @@ def rules.bound_green_loop
     s
 
 /-- [nonos_x_agent_rules::rules::bound_green]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 67:0-79:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 70:0-82:1
     Visibility: public -/
 def rules.bound_green
   (proves : Slice Bool) (before : Slice Bool) (now : Slice Bool) :
@@ -186,7 +186,7 @@ def rules.bound_green
     else rules.bound_green_loop proves before now 0#usize
 
 /-- [nonos_x_agent_rules::rules::may_merge]:
-    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 82:0-84:1
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 85:0-87:1
     Visibility: public -/
 def rules.may_merge
   (proves : Slice Bool) (before : Slice Bool) (now : Slice Bool)
@@ -195,6 +195,124 @@ def rules.may_merge
   := do
   if approved
   then rules.bound_green proves before now
+  else ok false
+
+/-- [nonos_x_agent_rules::rules::LOOP_LIMIT]
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 90:0-90:29
+    Visibility: public -/
+@[global_simps, irreducible] def rules.LOOP_LIMIT : Std.U8 := 2#u8
+
+/-- [nonos_x_agent_rules::rules::same]: loop body 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 95:4-102:1
+    Visibility: public -/
+@[rust_loop_body]
+def rules.same_loop.body
+  (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) (i : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  if i < 32#usize
+  then
+    let i1 ← Array.index_usize a i
+    let i2 ← Array.index_usize b i
+    if i1 != i2
+    then ok (done false)
+    else let i3 ← i + 1#usize
+         ok (cont i3)
+  else ok (done true)
+
+/-- [nonos_x_agent_rules::rules::same]: loop 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 95:4-102:1
+    Visibility: public -/
+@[rust_loop]
+def rules.same_loop
+  (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) (i : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun i1 => rules.same_loop.body a b i1)
+    i
+
+/-- [nonos_x_agent_rules::rules::same]:
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 93:0-102:1
+    Visibility: public -/
+@[reducible]
+def rules.same
+  (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) : Result Bool := do
+  rules.same_loop a b 0#usize
+
+/-- [nonos_x_agent_rules::rules::repeats]: loop body 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 109:4-116:1
+    Visibility: public -/
+@[rust_loop_body]
+def rules.repeats_loop.body
+  (bases : Slice (Array Std.U8 32#usize))
+  (diffs : Slice (Array Std.U8 32#usize)) (base : Array Std.U8 32#usize)
+  (diff : Array Std.U8 32#usize) (k : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  let i := Slice.len bases
+  if k < i
+  then
+    let i1 := Slice.len diffs
+    if k < i1
+    then
+      let a ← Slice.index_usize bases k
+      let b ← rules.same a base
+      if b
+      then
+        let a1 ← Slice.index_usize diffs k
+        let b1 ← rules.same a1 diff
+        if b1
+        then ok (done true)
+        else let k1 ← k + 1#usize
+             ok (cont k1)
+      else let k1 ← k + 1#usize
+           ok (cont k1)
+    else ok (done false)
+  else ok (done false)
+
+/-- [nonos_x_agent_rules::rules::repeats]: loop 0:
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 109:4-116:1
+    Visibility: public -/
+@[rust_loop]
+def rules.repeats_loop
+  (bases : Slice (Array Std.U8 32#usize))
+  (diffs : Slice (Array Std.U8 32#usize)) (base : Array Std.U8 32#usize)
+  (diff : Array Std.U8 32#usize) (k : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun k1 => rules.repeats_loop.body bases diffs base diff k1)
+    k
+
+/-- [nonos_x_agent_rules::rules::repeats]:
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 107:0-116:1
+    Visibility: public -/
+@[reducible]
+def rules.repeats
+  (bases : Slice (Array Std.U8 32#usize))
+  (diffs : Slice (Array Std.U8 32#usize)) (base : Array Std.U8 32#usize)
+  (diff : Array Std.U8 32#usize) :
+  Result Bool
+  := do
+  rules.repeats_loop bases diffs base diff 0#usize
+
+/-- [nonos_x_agent_rules::rules::loop_ended]:
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 119:0-121:1
+    Visibility: public -/
+def rules.loop_ended (repeats1 : Std.U8) : Result Bool := do
+  ok (repeats1 >= rules.LOOP_LIMIT)
+
+/-- [nonos_x_agent_rules::rules::rewind_allowed]:
+    Source: 'src/../../../../../userland/agent_graph/src/rules.rs', lines 125:0-127:1
+    Visibility: public -/
+def rules.rewind_allowed
+  (base : Array Std.U8 32#usize) (tree : Array Std.U8 32#usize)
+  (cause_shown : Bool) :
+  Result Bool
+  := do
+  if cause_shown
+  then rules.same base tree
   else ok false
 
 /-- [nonos_x_agent_rules::state::State]
@@ -358,5 +476,39 @@ def may_move (from1 : state.State) (to1 : state.State) : Result Bool := do
     Visibility: public -/
 def is_final (s : state.State) : Result Bool := do
   state.State.is_final s
+
+/-- [nonos_x_agent_rules::same]:
+    Source: 'src/lib.rs', lines 44:0-46:1
+    Visibility: public -/
+def same
+  (a : Array Std.U8 32#usize) (b : Array Std.U8 32#usize) : Result Bool := do
+  rules.same a b
+
+/-- [nonos_x_agent_rules::repeats]:
+    Source: 'src/lib.rs', lines 48:0-50:1
+    Visibility: public -/
+def repeats
+  (bases : Slice (Array Std.U8 32#usize))
+  (diffs : Slice (Array Std.U8 32#usize)) (base : Array Std.U8 32#usize)
+  (diff : Array Std.U8 32#usize) :
+  Result Bool
+  := do
+  rules.repeats bases diffs base diff
+
+/-- [nonos_x_agent_rules::loop_ended]:
+    Source: 'src/lib.rs', lines 52:0-54:1
+    Visibility: public -/
+def loop_ended (repeats1 : Std.U8) : Result Bool := do
+  rules.loop_ended repeats1
+
+/-- [nonos_x_agent_rules::rewind_allowed]:
+    Source: 'src/lib.rs', lines 56:0-58:1
+    Visibility: public -/
+def rewind_allowed
+  (base : Array Std.U8 32#usize) (tree : Array Std.U8 32#usize)
+  (cause_shown : Bool) :
+  Result Bool
+  := do
+  rules.rewind_allowed base tree cause_shown
 
 end nonos_x_agent_rules

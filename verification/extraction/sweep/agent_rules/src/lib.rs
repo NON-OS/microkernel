@@ -40,3 +40,19 @@ pub fn may_move(from: state::State, to: state::State) -> bool {
 pub fn is_final(s: state::State) -> bool {
     s.is_final()
 }
+
+pub fn same(a: &[u8; 32], b: &[u8; 32]) -> bool {
+    rules::same(a, b)
+}
+
+pub fn repeats(bases: &[[u8; 32]], diffs: &[[u8; 32]], base: &[u8; 32], diff: &[u8; 32]) -> bool {
+    rules::repeats(bases, diffs, base, diff)
+}
+
+pub fn loop_ended(repeats: u8) -> bool {
+    rules::loop_ended(repeats)
+}
+
+pub fn rewind_allowed(base: &[u8; 32], tree: &[u8; 32], cause_shown: bool) -> bool {
+    rules::rewind_allowed(base, tree, cause_shown)
+}
