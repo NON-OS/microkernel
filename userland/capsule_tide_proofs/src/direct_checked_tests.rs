@@ -28,7 +28,7 @@ use std::rc::Rc;
 /// The bytes of the disk, shared with the test so they can change after open.
 type Bytes = Rc<RefCell<Vec<u8>>>;
 
-struct Disk {
+pub(crate) struct Disk {
     file: Bytes,
     buf: Vec<u8>,
     refuse: Option<i64>,
@@ -52,18 +52,18 @@ impl Source for Disk {
     }
 }
 
-fn model(len: usize) -> Vec<u8> {
+pub(crate) fn model(len: usize) -> Vec<u8> {
     (0..len).map(|i| (i.wrapping_mul(2654435761) >> 7) as u8).collect()
 }
 
-fn disk(file: &[u8], refuse: Option<i64>) -> (Disk, Bytes) {
+pub(crate) fn disk(file: &[u8], refuse: Option<i64>) -> (Disk, Bytes) {
     let bytes: Bytes = Rc::new(RefCell::new(file.to_vec()));
     (Disk { file: bytes.clone(), buf: Vec::new(), refuse }, bytes)
 }
 
 fn open(file: &[u8]) -> (Result<Checked<Disk>, Fail>, Bytes) {
     let (d, bytes) = disk(file, None);
-    (Checked::open(d, &[(file.len() as u64, sha256(file))]), bytes)
+    (Checked::open(d, &[(file.len() as u64, sha256(file))], &mut |_, _| {}), bytes)
 }
 
 #[test]
@@ -86,7 +86,10 @@ fn a_file_reads_back_byte_for_byte_at_any_offset() {
 fn a_file_that_is_not_its_catalogue_s_is_refused_at_open() {
     let file = model(BLOCK as usize + 5);
     let (d, _) = disk(&file, None);
-    assert!(matches!(Checked::open(d, &[(file.len() as u64, [0u8; 32])]), Err(Fail::Changed)));
+    assert!(matches!(
+        Checked::open(d, &[(file.len() as u64, [0u8; 32])], &mut |_, _| {}),
+        Err(Fail::Changed)
+    ));
 }
 
 #[test]
@@ -110,7 +113,7 @@ fn a_refused_fill_is_the_kernel_s_errno() {
     let file = model(BLOCK as usize);
     let (d, _) = disk(&file, Some(-19));
     assert!(matches!(
-        Checked::open(d, &[(file.len() as u64, sha256(&file))]),
+        Checked::open(d, &[(file.len() as u64, sha256(&file))], &mut |_, _| {}),
         Err(Fail::Refused(-19))
     ));
 }

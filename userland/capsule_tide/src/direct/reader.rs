@@ -24,9 +24,10 @@ use nonos_libc::mk_data_import_read;
 pub type Direct = Checked<Surface>;
 
 /// The reader for a model files as (bytes, sha256): the read surface,
-/// each file read whole through it once and checked.
-pub fn open(files: &[(u64, [u8; 32])]) -> Result<Direct, Fail> {
-    Checked::open(Surface::new().map_err(Fail::Refused)?, files)
+/// each file read whole through it once and checked, `tick` as
+/// `Checked::open` calls it.
+pub fn open(files: &[(u64, [u8; 32])], tick: &mut dyn FnMut(u64, u64)) -> Result<Direct, Fail> {
+    Checked::open(Surface::new().map_err(Fail::Refused)?, files, tick)
 }
 
 impl Source for Surface {

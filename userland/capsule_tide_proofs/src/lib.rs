@@ -40,11 +40,14 @@ mod keep;
 mod shares;
 #[path = "../../capsule_tide/src/sizing.rs"]
 mod sizing;
+#[path = "../../capsule_tide/src/direct/source.rs"]
+mod source;
 #[path = "../../capsule_tide/src/text.rs"]
 mod text;
 
 mod crew_tests;
 mod direct_checked_tests;
+mod direct_checked_tick_tests;
 mod direct_tests;
 mod drive_refused_tests;
 mod drive_tests;

@@ -5606,6 +5606,7 @@
    "userland/capsule_tide/Capsule.mk",
    "userland/capsule_tide/src/direct/blocks.rs",
    "userland/capsule_tide/src/direct/checked.rs",
+   "userland/capsule_tide/src/direct/source.rs",
    "userland/capsule_tide/src/drive/model.rs",
    "userland/capsule_tide/src/drive/said.rs",
    "userland/capsule_tide/src/fitted/rule.rs",

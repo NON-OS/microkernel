@@ -65,6 +65,7 @@ mod hwcap_words;
 mod hwcaps;
 mod memory;
 mod night;
+mod on_disk;
 mod reading;
 mod server;
 #[cfg(feature = "gate")]
@@ -88,7 +89,7 @@ pub unsafe extern "C" fn _start() -> ! {
     // The classes the start header shows of the kernel, before any table is read.
     hwcaps::declare();
     match memory::init() {
-        Some(sized) => server::run(sized),
+        Some(sized) => server::run(on_disk::settle(sized)),
         None => mk_exit(1),
     }
 }

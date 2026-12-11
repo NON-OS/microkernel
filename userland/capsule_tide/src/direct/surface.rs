@@ -21,7 +21,8 @@
 use super::blocks::SURFACE;
 use alloc::alloc::{alloc_zeroed, Layout};
 use nonos_libc::{
-    mk_getpid, slice::surface::surface_register, mk_surface_share, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
+    mk_getpid, mk_surface_share, slice::surface::surface_register, SurfaceDescriptor,
+    SURFACE_FORMAT_ARGB8888,
 };
 
 const PAGE: usize = 4096;

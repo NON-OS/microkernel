@@ -25,29 +25,11 @@ use super::blocks::{block_span, blocks, cover, run_span, BLOCK};
 use alloc::vec::Vec;
 use nonos_hash::Sha256;
 
-/// Why a direct read did not give the bytes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Fail {
-    /// The kernel refused the read: its errno. The copying path still reads.
-    Refused(i64),
-    /// A block is not the one verified at open, or a whole file was not its
-    //those of / catalogue.
-    Changed,
-}
+pub use super::source::{Fail, Source};
 
 struct File {
     bytes: u64,
     digests: Vec<[u8; 32]>,
-}
-
-/// Where the blocks come from: the read surface the drive writes, or on
-/// the host a file in memory.
-pub trait Source {
-    /// `len` bytes of the `bytes`-long file from `at` into the buffer; the
-    /// errno of a refusal.
-    fn fill(&mut self, bytes: u64, at: u64, len: u64) -> Result<(), i64>;
-    /// The first `n` bytes of the buffer as the last fill left them.
-    fn view(&mut self, n: usize) -> &[u8];
 }
 
 pub struct Checked<S> {
@@ -57,17 +39,29 @@ pub struct Checked<S> {
 
 impl<S: Source> Checked<S> {
     /// Every file of a model read whole from `source` and checked against
-    /// its pinned SHA-256, each as (bytes, sha256), its block digests kept.
-    pub fn open(source: S, files: &[(u64, [u8; 32])]) -> Result<Checked<S>, Fail> {
+    /// its pinned SHA-256, each as (bytes, sha256), its block digests kept;
+    /// `tick(done, total)` after each run read, in bytes over every file.
+    pub fn open(
+        source: S,
+        files: &[(u64, [u8; 32])],
+        tick: &mut dyn FnMut(u64, u64),
+    ) -> Result<Checked<S>, Fail> {
         let mut d = Checked { source, files: Vec::new() };
+        let (total, mut done) = (files.iter().map(|f| f.0).sum(), 0);
         for &(bytes, sha256) in files {
-            let file = d.verify(bytes, &sha256)?;
+            let file = d.verify(bytes, &sha256, &mut |n| tick(done + n, total))?;
+            done += bytes;
             d.files.push(file);
         }
         Ok(d)
     }
 
-    fn verify(&mut self, bytes: u64, sha256: &[u8; 32]) -> Result<File, Fail> {
+    fn verify(
+        &mut self,
+        bytes: u64,
+        sha256: &[u8; 32],
+        tick: &mut dyn FnMut(u64),
+    ) -> Result<File, Fail> {
         let (mut whole, mut digests) = (Sha256::new(), Vec::new());
         let mut first = 0;
         while first < blocks(bytes) {
@@ -82,6 +76,7 @@ impl<S: Source> Checked<S> {
                 digests.push(*blake3::hash(&run[from..from + b_len as usize]).as_bytes());
             }
             first += count;
+            tick(at + len);
         }
         if &whole.finalize() != sha256 {
             return Err(Fail::Changed);
