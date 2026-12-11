@@ -42,6 +42,8 @@ pub(super) fn rows(
         BatchKind::Q6K => unsafe {
             super::x86_vnni_q6::q6_k(w, row_bytes, acts, packed, Out::Rows(out))
         },
+        // The AVX2 tile pass: VNNI has no byte product for signed weights.
+        BatchKind::Q8_0 => super::x86_avx2_tile::rows(kind, w, row_bytes, acts, packed, out),
         _ => {
             let rows = w.chunks_exact(row_bytes).zip(out.chunks_exact_mut(acts.len().max(1)));
             for (row, o) in rows {

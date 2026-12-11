@@ -63,9 +63,9 @@ Billions of byte products a second, and the share of the limit of the class:
 
 | Class | Limit | Q8_0 | Q4_K | Q6_K |
 |---|---|---|---|---|
-| avx2 | 188.6 (64 a cycle) | 16.3 (9%) | 76.5 (41%) | 70.8 (38%) |
-| avx512 | 367.7 (128 a cycle) | 16.6 (5%) | 104.6 (28%) | 94.4 (26%) |
-| vnni | 368.8 (128 a cycle) | 17.1 (5%) | 155.3 (42%) | 114.9 (31%) |
+| avx2 | 188.6 (64 a cycle) | 37.8 (20%) | 76.5 (41%) | 70.8 (38%) |
+| avx512 | 367.7 (128 a cycle) | 38.3 (10%) | 104.6 (28%) | 94.4 (26%) |
+| vnni | 368.8 (128 a cycle) | 38.3 (10%) | 155.3 (42%) | 114.9 (31%) |
 | amx | 2242.0 (1024 a cycle at the clock of the unit) | 83.8 (4%) | 185.4 (8%) | 201.6 (9%) |
 
 Decode, GB/s of weights read, and the share of 49.6 GB/s:
@@ -79,16 +79,18 @@ Decode, GB/s of weights read, and the share of 49.6 GB/s:
 
 The three largest gaps, and what closes each:
 
-- The tile kernels of AMX reach 8% to 9% of the unit. Each 16 x 16 product
-  loads its two tiles, multiplies once and stores its sums for vector code
-  to scale by the sub-block scale, so the unit waits on loads and stores
-  between multiplies. Keeping several products in flight across the four
-  sum tiles before any store, and loading the activation tile once for
-  every weight tile that meets it, closes most of it.
-- Q8_0 has no tile pass on avx2, avx512 and vnni: against 128 activations
-  it runs the batched row kernel, each row against 32 activations at a
-  time, 5% to 9% of the multiplier. A Q8_0 tile pass as Q4_K (eight or sixteen rows a
-  register, the packed batch broadcast four bytes at a time) closes it.
+- The AMX tile kernels reach 8% to 9% of the unit. Each block of 256
+  values folds in f32 with its own activation scale, in block order, so
+  its integer sums leave the tiles every block, and the vector fold takes
+  about as long as the sixteen tdpbssd of the block. Sum tiles kept across
+  blocks would change the bits; two sets of sum tiles, so one block
+  multiplies while the one before folds, measured 10% slower. A cheaper
+  fold closes it.
+- Q8_0 tiles reach 10% to 20%: the weights are signed, so each step
+  takes the signs onto the activation (vpsignb) before vpmaddubsw and
+  widens every step to i32, three instructions for what vpdpbusd does in
+  one. A vnni pass on weights offset by 128, with 128 times the
+  activation sums taken back, closes most of it.
 - The avx512 tile passes reach 26% to 28% of the multiplier, against 42%
   for vnni: vpmaddubsw and vpmaddwd take two multiplies for each byte
   product vpdpbusd makes in one, and Q6_K repacks its sixteen rows a
