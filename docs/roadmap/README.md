@@ -41,9 +41,16 @@ moves between machines, confines and signs.
 | [apple.md](apple.md) | native boot on the MacBook Air M5 |
 | [mesh.md](mesh.md) | the machines of the person pooled |
 | [hardware.md](hardware.md) | the test machines |
+| [decentralisation.md](decentralisation.md) | everything working with no server |
+| [updates.md](updates.md) | install, two-slot updates, rollback, migration, recovery |
+| [accessibility.md](accessibility.md) | localisation and accessibility |
+| [bot.md](bot.md) | the bot: pull requests on the user repositories |
+| [supply-chain.md](supply-chain.md) | pinned dependencies, reproducible builds, SBOM, licences |
+| [release-process.md](release-process.md) | building, signing and shipping a release; vulnerabilities |
 
 The release rows and their status are in
-[`docs/release/0.9.4-gates.md`](../release/0.9.4-gates.md).
+[`docs/release/0.9.4-gates.md`](../release/0.9.4-gates.md), and by part in
+[`docs/release/0.9.4/`](../release/0.9.4/README.md).
 
 ## The bar for 0.9.4
 

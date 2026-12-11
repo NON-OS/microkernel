@@ -1,0 +1,41 @@
+# 0.9.4 rows: security, supply chain, release
+
+Roadmap: [supply-chain.md](../../roadmap/supply-chain.md),
+[release-process.md](../../roadmap/release-process.md); findings in
+[audit-response.md](../../security/audit-response.md) and
+[holes.md](../../security/holes.md).
+
+## Security
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| SEC-1 | a threat model for each part: kernel, boot chain, the thought, Memory, the Mesh, the bot, the Agora, the M5 | release | open |
+| SEC-2 | every trust-path change reviewed within hours, the review recorded with the commit | release | built |
+| SEC-3 | fuzzing continuous on every parser and device boundary; the target list checked against the parsers in the tree | release | open |
+| SEC-4 | fuzz crashes triaged within a day; each fixed or a row in holes.md | release | open |
+| SEC-5 | the attack suite: every row proven on a booted image (S2) | release | failing |
+| SEC-6 | holes.md at zero open HIGH | release | open |
+
+## Supply chain
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| SC-1 | every dependency pinned and vendored; the build runs offline | release | open |
+| SC-2 | cargo-audit and cargo-deny clean | release | open |
+| SC-3 | an SBOM per release image | release | open |
+| SC-4 | the release image rebuilt by a second machine to the same digest (O-I3) | release | open |
+| SC-5 | no binary without a recorded source and hash | release | open |
+| SC-6 | third-party licences listed; AGPL obligations met in the image and the source release | release | open |
+
+## Incidents and release
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| REL-1 | a private way to report a vulnerability, documented and tested | release | open |
+| REL-2 | a fix shipped as a signed update; an advisory in the documented format | release | open |
+| REL-3 | version numbers and a plain-English changelog | release | open |
+| REL-4 | this release table attached to the release | release | open |
+| REL-5 | signed images and checksums, signed by the release signer | release | open |
+| REL-6 | the recorded run of the release image | release | open |
+| REL-7 | 24 hours under load with no crash (existing SOAK) | release | open |
+| REL-8 | the full gate (`tools/kvm-host/gate.sh`) passed at the release commit | release | open |

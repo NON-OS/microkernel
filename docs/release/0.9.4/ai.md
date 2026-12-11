@@ -1,0 +1,90 @@
+# 0.9.4 rows: the AI computer
+
+Roadmap: [tide.md](../../roadmap/tide.md),
+[thought.md](../../roadmap/thought.md), [agents.md](../../roadmap/agents.md),
+[memory.md](../../roadmap/memory.md), [mesh.md](../../roadmap/mesh.md).
+
+## The engine
+
+CPU only, against llama.cpp (and MLX on the M5) on the same machine, same
+model file and quantisation. Last host measurement, Qwen3-30B-A3B in 15 GB,
+4 threads, streamed: decode 4.89-4.93 against 6.29 tokens per second.
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| B-1 | decode tokens per second at or above llama.cpp on every machine class (existing T23) | engine | failing |
+| B-2 | prefill tokens per second at or above llama.cpp on every class | engine | failing |
+| B-3 | time to first token at or below llama.cpp | engine | open |
+| B-4 | joules per token at or below llama.cpp (R5) | engine | open |
+| B-5 | every kernel at 80% of the measured limit: AVX2, AVX-512, VNNI, AMX (existing T16) | engine | open |
+| B-6 | the same on NEON, SVE2 and SME2 | engine | open |
+| B-7 | weights streamed from NVMe at 90% of the drive rated read | engine | open |
+| B-8 | layer n+1 read while layer n computes; experts read only when routed and predicted ahead | engine | built |
+| B-9 | speculative waves; self-drafting (1.93x on a small model) on every class | engine | open |
+| B-10 | the nightly drafter, trained on verified work, signed as a model object (T11) | engine | open |
+| B-11 | copy drafts from the project (T20) | engine | open |
+| B-12 | exact memoisation with sameness receipts (T22) | engine | open |
+| B-13 | deterministic mode: identical tokens on two machines of a class | engine | open |
+| B-14 | the Hardware Oracle within 10% of exhaustive search (T15) | engine | open |
+
+## The records
+
+Each published beside llama.cpp on the same machine, with a recorded run and
+a receipt re-checkable byte for byte (R7). Rows R1-R10 are in
+[tide.md](../../roadmap/tide.md); renting a machine for one is approved
+before it runs.
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| B-R4 | R4: 70B for 32 agents on 16 GB (10 tokens per second aggregate), 8 agents on 8 GB | engine | built (run in progress) |
+| B-R2 | R2: DeepSeek 671B on 16 GB, 2 tokens per second | engine | open |
+| B-R1 | R1: a 1T mixture-of-experts model on 16 GB, 1 token per second | engine | open |
+| B-R3 | R3: 405B dense serving 64 agents | engine | open |
+| B-R8 | R8: a 30B MoE on 8 GB faster than llama.cpp with 32 GB | engine | open |
+
+## The thought
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| TH-1 | fork under 50 µs with zero copied bytes | kernel | open |
+| TH-2 | 1,000 agents sharing one project prefix | kernel | open |
+| TH-3 | sleep and wake across a reboot with the same next token | kernel | open |
+| TH-4 | a thought moved between two machines mid-task | engine | open |
+| TH-5 | every refusal recorded with its reason | kernel | open |
+| TH-6 | Lean proof of fork isolation over the code that runs | kernel | open |
+
+## Agents
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| C-1 | the planner writes spec and tests; the user approves once; the tests are sealed (C4) | engine | built |
+| C-2 | one box per agent with its worktree alone (C5) | engine | built |
+| C-3 | diffs, review and merge only on green | engine | built |
+| C-4 | recovery from the flight recorder (C6, I5) | engine | open |
+| C-5 | C1 recorded on a booted image | engine | open |
+| C-6 | the 50-prompt benchmark on each class, published (C2) | engine | open |
+| C-7 | five times the finished tasks per hour of the best agent stacks (C3, CMP-AGT) | engine | open |
+| C-8 | persistent agents across reboots | engine | open |
+| C-9 | the autonomy rate rises week over week (I4) | engine | open |
+| C-10 | the morning report: every claim with a receipt (I6) | engine | open |
+
+## Memory
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| M-1 | everything the user does remembered, encrypted per record | engine | open |
+| M-2 | recall filtered by the kernel grants before ranking | kernel | open |
+| M-3 | the filter proved in Lean over the code that runs | kernel | open |
+| M-4 | forgetting erases the key of the record; the record no longer decrypts | engine | open |
+| M-5 | amnesic mode: nothing persists after a session | engine | open |
+| M-6 | an injected instruction in recalled text cannot widen a grant: attack suite row | kernel | open |
+
+## The Mesh
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| MS-1 | two machines paired by a console code, local link only | engine | open |
+| MS-2 | a model split by layers by measured speed across the pair | engine | open |
+| MS-3 | a thought moved mid-task to the other machine | engine | open |
+| MS-4 | backups to each other, restored | platform | open |
+| MS-5 | a capture shows no Mesh traffic leaving the local link | release | open |

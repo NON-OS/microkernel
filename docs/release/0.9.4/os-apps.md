@@ -1,0 +1,103 @@
+# 0.9.4 rows: applications, runtimes, installation
+
+Roadmap: [os.md](../../roadmap/os.md), [city.md](../../roadmap/city.md),
+[runtimes.md](../../roadmap/runtimes.md),
+[updates.md](../../roadmap/updates.md),
+[accessibility.md](../../roadmap/accessibility.md).
+
+## Desktop applications
+
+Each measured against what macOS, Windows and GNOME ship, on the same
+machine, from booted screenshots.
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| O-A1 | the City, window manager and compositor at 60 frames per second at 1080p and 4K (existing D2, U6) | desktop | open |
+| O-A2 | input to photon under 16 ms, measured with a camera | desktop | open |
+| O-A3 | terminal: vttest passes; Unicode, emoji, true colour, ligatures | platform | open |
+| O-A4 | terminal: 10,000 lines per second scroll; latency against the fastest terminals (existing CMP-TRM) | platform | open |
+| O-A5 | browser: the top 100 sites usable, recorded | desktop | open |
+| O-A6 | browser: WPT subsets and test262 pass counts, published | desktop | open |
+| O-A7 | browser: page load and memory against Firefox and Chromium (existing CMP-BRW) | desktop | open |
+| O-A8 | browser: every fetch over Tor or Nym; no fingerprintable field beyond the set of the Tor Browser; script sandboxed; parsers fuzzed | desktop | open |
+| O-A9 | files: copy, move, search, previews, external drives | desktop | open |
+| O-A10 | settings: every setting the system has, searchable | desktop | open |
+| O-A11 | login and lock | desktop | open |
+| O-A12 | setup wizard: first boot to a working desktop in every step | desktop | open |
+| O-A13 | editor with language servers for Rust, C, Python, Go and JavaScript | platform | open |
+| O-A14 | wallet: receive, send, history on a mainnet fork | desktop | open |
+| O-A15 | chat over SimpleX | desktop | open |
+| O-A16 | media: images, audio and video play; formats listed | desktop | open |
+| O-A17 | calculator, clock and document viewers | desktop | open |
+| O-A18 | process manager: the City and the process list of the kernel agree every frame (existing I1) | desktop | open |
+| O-A19 | proof panel: each running program proof and receipt | desktop | open |
+| O-A20 | the Agora window: search, reviews, receipts, the six install gates in words | desktop | open |
+
+## Linux applications
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| O-L1 | the 200 most installed packages run their own test suites, pass counts against Linux (existing O-LNX) | platform | open |
+| O-L2 | graphical Wayland applications in a City window | platform | open |
+| O-L3 | aarch64 Linux binaries on the M5 | platform | open |
+| O-L4 | every escape attempt from the Linux box refused and shown in the attack suite | platform | open |
+
+## Runtimes and compilers
+
+Each with its upstream test suite on a booted NØNOS and the pass count
+against Linux on the same machine.
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| O-R1 | Rust: the std test suite (A1: 498 of 504 booted; 511 of 512 on Linux) | platform | built |
+| O-R2 | C: the NØNOS libc against libc-test | platform | open |
+| O-R3 | C++: libc++ test suite | platform | open |
+| O-R4 | Go: go test std | platform | open |
+| O-R5 | Python: the full regrtest; pip installs offline from the package drive | platform | open |
+| O-R6 | JavaScript: test262 standalone; the Node core subset | platform | open |
+| O-R7 | WASM: the spec tests | platform | open |
+| O-R8 | Zig, Java and Ruby: each its upstream suite, added on demand | platform | open |
+| O-R9 | rustc and cargo build ripgrep on NØNOS (A2.2) | platform | open |
+| O-R10 | clang and lld build sqlite, and sqlite passes its own tests | platform | open |
+| O-R11 | go build builds a real program | platform | open |
+| O-R12 | NØNOS builds its own userland tools on NØNOS | platform | open |
+| O-R13 | every Linux call the stock toolchains make is served (A2.0) | platform | open |
+| O-R14 | every runtime above on aarch64 (A3) | platform | open |
+| O-R15 | `nonos dev`: new, grant, build, sign, prove, run, install, publish, end to end on a booted image | platform | open |
+| O-R16 | an SDK and documentation an outside developer follows to publish an application, tested by one | platform | open |
+
+## Installer, updates, recovery
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| O-I1 | install beside Windows and instead of Windows, encrypted, under 10 minutes | platform | open |
+| O-I2 | install beside macOS on the M5 (see M5 rows) | apple | open |
+| O-I3 | a reproducible build: a second machine rebuilds the release image to the same digest | release | open |
+| O-I4 | self-update fetched over Tor or Nym from any mirror or peer, verified by signature, installed to the spare slot (existing O-UPD) | platform | open |
+| O-I5 | automatic rollback after a failed boot | platform | open |
+| O-I6 | delta updates, verified as the full image digest | platform | open |
+| O-I7 | the rollback floor refuses an older signed image | platform | open |
+| O-I8 | data migration between versions, user data intact | platform | open |
+| O-I9 | uninstall leaves the other system booting and its data intact | platform | open |
+| O-I10 | recovery mode from the boot menu | platform | open |
+| O-I11 | restore from backup to a new machine | platform | open |
+
+## Localisation and accessibility
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| O-T1 | a translation workflow; English, then Spanish, French, German, Portuguese, Chinese, Japanese, Arabic, Russian, Hindi | desktop | open |
+| O-T2 | right-to-left layouts correct in every window | desktop | open |
+| O-T3 | every keyboard layout; input methods for Chinese, Japanese and Korean | desktop | open |
+| O-T4 | keyboard-only use of every screen (existing U5) | desktop | open |
+| O-T5 | a screen reader reads every screen | desktop | open |
+| O-T6 | contrast at least 4.5:1 everywhere, checked from screenshots | desktop | open |
+| O-T7 | text scaling to 200% with no clipped text | desktop | open |
+| O-T8 | reduced motion honoured by the City and every animation | desktop | open |
+
+## Power
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| O-P1 | battery life idle, browsing and inference against the stock system on the same laptop | platform | open |
+| O-P2 | the Hardware Oracle re-plans on battery and heat (T15) | engine | open |

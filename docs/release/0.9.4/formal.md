@@ -1,0 +1,31 @@
+# 0.9.4 rows: formal verification
+
+Every boundary rule proved in Lean 4 over the code that runs, and deeper than
+seL4 where seL4 has no proof. "Deeper than seL4" is stated per property,
+with the theorem beside it. Roadmap: [formal.md](../../roadmap/formal.md),
+[proofs.md](../../roadmap/proofs.md); counts in `formal/SCOREBOARD.md`.
+
+| Row | Gate | Area | Status |
+|---|---|---|---|
+| F-1 | proof holes at 0 (57 today) | kernel | open |
+| F-2 | 0 sorry, 0 admit, no axiom beyond Lean three in a claimed theorem (S4) | kernel | open |
+| F-3 | the extraction refuses a module with a hole | kernel | open |
+| F-4 | the scoreboard in every report: holes, functions tied to the model, functions refined | kernel | built |
+| F-5 | M1: the full abstract specification | kernel | open |
+| F-6 | M2: the whole capability core refined to the specification, Revoke and IPC included | kernel | open |
+| F-7 | M3: integrity and confinement over the refined core | kernel | open |
+| F-8 | M4: multicore | kernel | open |
+| F-9 | M5: the boot chain and admission | kernel | open |
+| F-10 | M6: DMA through the IOMMU and user memory | kernel | open |
+| F-11 | M7: Ed25519 and ML-DSA-65 verification | kernel | open |
+| F-12 | M8: the compiler assumption stated per theorem | kernel | open |
+| F-13 | M9: timing | kernel | open |
+| F-14 | the fork isolation of the thought (TH-6) | kernel | open |
+| F-15 | Memory recall filter (M-3) | kernel | open |
+| F-16 | the agent box rules | kernel | open |
+| F-17 | the receipt chain | kernel | open |
+| F-18 | Mesh pairing | kernel | open |
+| F-19 | the rights of the bot (BOT20) | kernel | open |
+| F-20 | the NOX contracts' specification: the fee split, no privileged function, conservation of balances | desktop | open |
+| F-21 | the scoreboard beside the proved properties of seL4, per property (existing CMP-FRM) | kernel | open |
+| F-22 | every core change lands with its extraction regenerated and the Lean build green | kernel | open |
