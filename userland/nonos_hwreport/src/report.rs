@@ -96,6 +96,11 @@ impl<'a> Report<'a> {
         true
     }
 
+    /// The BLAKE3 digest of the booted image, as the kernel measured it.
+    pub fn image(&mut self, digest: &[u8; 32]) {
+        self.put(|s| crate::image::line(digest, s));
+    }
+
     /// A boot log line, scrubbed; a dropped one is reported as `log -`.
     pub fn log(&mut self, text: &[u8]) {
         self.put(|s| {

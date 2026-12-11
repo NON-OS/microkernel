@@ -39,7 +39,8 @@ and capabilities (AttestRead and DeviceEnum), and its entry in
 `tools/nix/capsules.json` has its own publisher key pair, and its signed
 certificate, manifest and trailer are baked into the kernel from
 `nonos-data/trust/capsules/`. Making the key of the hwreport and signing those three
-files is key work, done by the release signer and by no build step. Until then, the capsule builds and is tested, but no
+files is key work, done by the key holder with `tools/nonos_keys` and by
+no build step. Until then, the capsule builds and is tested, but no
 image carries it.
 
 ## Settled by the plan and the ABI
@@ -96,7 +97,18 @@ image carries it.
   not the attack suite.
 - **Memory bandwidth.** It is measured in the memory of the capsule:
   `mem-read` and `mem-copy` over a buffer larger than the last-level cache,
-  with the run count in the line.
+  with the run count in the line. The figure is written rounded to two
+  significant digits, a half rounded up (`bench::round`), and the parser
+  refuses any other: an exact figure could tell one machine from another
+  of the same model.
+- **No date of a day.** The firmware line has its BIOS date cut to the
+  year (`pure/smbios.rs` `year_only`) before the scrub sees it, so the
+  report keeps the firmware generation and loses the day.
+- **The image line.** The format has `image <64 hex>`, the BLAKE3 digest
+  of the booted image as the kernel measures it, at most once in a
+  report. That value is the same on every machine booting that image, so
+  it names a release and identifies no machine. The capsule writes no
+  such line yet: see open item 5.
 - **Tide wave.** hwreport does not run the inference engine, so no
   `tide-wave` line is written. The kind stays in the fixed set for when it
   does. Its
@@ -158,3 +170,13 @@ image carries it.
    Terminal tool, so it has no manifest and no declared capabilities yet;
    it needs IPC to reach the carrier and AttestRead to quote and ask. The
    relay destination is the maintainers'.
+5. **The digest of the booted image.** The kernel hashes its own file with
+   BLAKE3 (`src/security/boot/slots/read.rs` `kernel_slot`), but hands it
+   out only in `MkBootSlots`, which needs DeviceSecret from a capsule the
+   vendor root proved (`src/syscall/microkernel/device_proof/gate.rs`), so
+   that only nonos.prove reads it. The attestation document carries PCR 9,
+   the admitted kernel as the TPM extended it, not the BLAKE3 digest, and
+   MkProcStat has no such field. No call gives hwreport the digest without
+   new kernel work, so the capsule writes no `image` line. A call that
+   answers the kernel digest alone, without the slots and their paths,
+   to any caller, is the decision this needs.

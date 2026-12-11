@@ -68,6 +68,10 @@ fn body(line: &[u8], n: usize, s: &mut Summary) -> Result<bool, Fault> {
         s.tpm += 1;
         return Ok(s.tpm == 1 && crate::tpm::ok(w));
     }
+    if let Some(w) = line.strip_prefix(b"image ") {
+        s.image += 1;
+        return Ok(s.image == 1 && crate::image::ok(w));
+    }
     if let Some(w) = line.strip_prefix(b"driver ") {
         s.driver += 1;
         return Ok(crate::driver::ok(w));
