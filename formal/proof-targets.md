@@ -146,8 +146,13 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   (`join` and `leave`), and spawn and the last exit (`open` and `close`).
 - `join` refines `Step.threadJoin` when the thread is `Fresh` and the
   process `Acts`; the kernel does not check freshness itself, so `hfresh`
-  takes it as given, and that the thread id allocator gives it is an
-  open target.
+  takes it as given. `choose_pid_spec` (`PidChooseRefinement.lean`, over
+  the extraction of `src/process/core/table/pid_alloc.rs`) proves that the
+  allocator returns only a nonzero id for which its predicate answered
+  false. `allocate_tid` passes `pid_taken`, which is true when `held::holds`
+  finds a live table at the id (src/capabilities/held.rs). Open: the link
+  from that read of `Held` to `maskOf t = none` of `absI`, and the space
+  half of `Fresh`.
 - `leave` of a thread that is not the last refines `Step.threadLeave`;
   of the last, `threadLeave` then `exit` (two steps). The kernel sets the
   the space of the leaver to `NO_TABLE` where `threadLeavePost` sets it to the thread

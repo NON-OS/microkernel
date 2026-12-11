@@ -5,7 +5,7 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 | | |
 |---|---|
 | Crates | 475, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 107 |
+| With a refinement theorem | 108 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -99,6 +99,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `memory_phys_usable_runs` | `src/memory/phys/usable_runs.rs` | `NonosExtraction.ModMemoryPhysUsableRuns` | `UsableRunsRefinement` |
 | `memory_phys_usable_span` | `src/memory/phys/usable_span.rs` | `NonosExtraction.ModMemoryPhysUsableSpan` | `UsableWholeFramesRefinement` |
 | `process_caps_rule` | `src/process/caps/rule.rs` | `NonosExtraction.ModProcessCapsRule` | `CapsFateRefinement`, `CapsRuleRefinement`, `CapsSettleRefinement` |
+| `process_core_table_pid_alloc` | `src/process/core/table/pid_alloc.rs` | `NonosExtraction.ModProcessCoreTablePidAlloc` | `PidChooseRefinement` |
 | `process_exit_fault_select` | `src/process/exit/fault_select.rs` | `NonosExtraction.ModProcessExitFaultSelect` | `FaultSelectRefinement` |
 | `process_foreign_peer_prot` | `src/process/foreign/peer_prot.rs` | `NonosExtraction.ModProcessForeignPeerProt` | `PeerProtRefinement` |
 | `security_capsule_measure_kind` | `src/security/capsule_measure/kind.rs` | `NonosExtraction.ModSecurityCapsuleMeasureKind` | `LocalBuildRefinement` |
