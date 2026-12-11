@@ -2,12 +2,10 @@
  * Descriptors, paths, files, directories and the console, over vfs_pool
  * (abi/services.toml [vfs]) and the stdin/stdout calls (MSRD, MSOW).
  *
- * What the store does not model is refused with a fixed errno, never
- * pretended: links (EPERM), file modes and owners (EPERM for chown;
- * chmod is accepted only as a no-op request for the modes the store always
- * gives), timestamps set by the caller (ENOSYS). Advisory locks are the
- * process (locks.c). O_EXCL is checked with a STAT before the create, which is
- * not atomic against another process creating the same name in between.
+ * Operations outside the store model are refused: links and owner
+ * changes, and modes that cannot be represented. Advisory locks belong
+ * to the process (locks.c). O_EXCL checks STAT before creation; another
+ * process may create the same name between the two calls.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -405,7 +403,12 @@ static size_t put_path(unsigned char *b, const char *path)
 	return 1 + l;
 }
 
-struct vstat { uint64_t size; uint32_t flags; uint64_t mtime_ms, atime_ms, ino; };
+struct vstat {
+	uint64_t size;
+	uint32_t flags, mode;
+	uint64_t mtime_ms, atime_ms, ino;
+	int has_mode;
+};
 /* The flag bits of STAT (capsule_vfs server/handlers/stat.rs). */
 #define VFS_DIR 1
 #define VFS_WRITABLE 2
@@ -432,12 +435,14 @@ static long implicit_dir(const char *path, struct vstat *st)
 	st->size = 0;
 	st->flags = 1;
 	st->mtime_ms = st->atime_ms = st->ino = 0;
+	st->mode = 0755;
+	st->has_mode = 0;
 	return 0;
 }
 
 static long vfs_stat(const char *path, struct vstat *st)
 {
-	unsigned char body[1 + NONOS_PATH_MAX], out[44];
+	unsigned char body[1 + NONOS_PATH_MAX], out[48];
 	size_t bl = put_path(body, path);
 	long n = vfs_call(current_pid(), OP_STAT, body, bl, out, sizeof out);
 	if (n == -ENOENT) return implicit_dir(path, st);
@@ -451,6 +456,12 @@ static long vfs_stat(const char *path, struct vstat *st)
 	if (n >= 20) memcpy(&st->mtime_ms, out + 12, 8);
 	if (n >= 28) memcpy(&st->atime_ms, out + 20, 8); else st->atime_ms = st->mtime_ms;
 	if (n >= 44) memcpy(&st->ino, out + 36, 8);
+	st->mode = st->flags & VFS_WRITABLE ? 0644 : 0444;
+	st->has_mode = n >= 48;
+	if (st->has_mode) {
+		memcpy(&st->mode, out + 44, 4);
+		st->mode &= st->flags & VFS_WRITABLE ? 0777 : 0555;
+	}
 	return 0;
 }
 
@@ -549,11 +560,9 @@ static long fill_kstat(struct kstat *k, const char *path, const struct vstat *v,
 	k->st_dev = 1;
 	k->st_ino = v->ino ? v->ino : path_ino(path);
 	k->st_nlink = isdir ? 2 : 1;
-	/* The store keeps a mode per file and enforces its owner-write bit
-	 * at open, but STAT reports only that bit (FLAG_WRITABLE): a file
-	 * reads as 0644 or, not writable, 0444. */
-	k->st_mode = isdir ? (S_IFDIR | 0755)
-	                   : (S_IFREG | (v->flags & VFS_WRITABLE ? 0644 : 0444));
+	/* Execute bits describe the file. They confer no native execution
+	 * authority, and writable paths still require the store write flag. */
+	k->st_mode = isdir ? (S_IFDIR | 0755) : (S_IFREG | v->mode);
 	k->st_uid = NONOS_UID;
 	k->st_gid = NONOS_GID;
 	k->st_size = isdir ? 0 : v->size;
@@ -643,9 +652,10 @@ static long device_read(struct nonos_ofd *o, void *buf, size_t len)
 	}
 }
 
-static long stat_path(const char *path, struct kstat *k)
+static long stat_path_mode(const char *path, struct kstat *k, int *has_mode)
 {
 	struct vstat v;
+	if (has_mode) *has_mode = 0;
 	unsigned dev = device_at(path);
 	if (dev) {
 		fill_device_kstat(k, dev);
@@ -657,7 +667,13 @@ static long stat_path(const char *path, struct kstat *k)
 	}
 	long rc = vfs_stat(path, &v);
 	if (rc) return rc == -ENOENT ? missing(path) : rc;
-	return fill_kstat(k, path, &v, v.flags & 1);
+	if (has_mode) *has_mode = v.has_mode;
+	return fill_kstat(k, path, &v, v.flags & VFS_DIR);
+}
+
+static long stat_path(const char *path, struct kstat *k)
+{
+	return stat_path_mode(path, k, 0);
 }
 
 static long stat_fd(struct nonos_ofd *o, struct kstat *k)
@@ -2127,10 +2143,10 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 	case SYS_chmod:
 #endif
 	case SYS_fchmod: case SYS_fchmodat:
-		/* The modes the store can keep and STAT can give back: a file
-		 * 0644 or 0444 (its owner-write bit, CHMOD), a directory 0755.
-		 * Asking for one of those is honoured; any other cannot be,
-		 * and is refused rather than read back different. */
+		/* Keep owner-write plus executable metadata for regular files.
+		 * Directories retain 0755. Reject modes that imply changed read
+		 * or group-write access, and execute bits on older stores that
+		 * cannot return them. */
 		{
 			mode_t m = (n == SYS_fchmodat ? c : b) & 07777;
 			struct kstat k;
@@ -2145,9 +2161,12 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 				const char *p = n == SYS_fchmodat ? (const char *)b : (const char *)a;
 				if ((rc = __nonos_resolve(dfd, p, path))) return rc;
 			}
-			if ((rc = stat_path(path, &k))) return rc;
+			int has_mode;
+			if ((rc = stat_path_mode(path, &k, &has_mode))) return rc;
 			if (m == (k.st_mode & 07777)) return 0;
-			if (S_ISDIR(k.st_mode) || (m != 0644 && m != 0444)) return -EPERM;
+			mode_t access = m & ~0111;
+			if (!S_ISREG(k.st_mode) || (access != 0644 && access != 0444) ||
+			    (!has_mode && (m & 0111))) return -EPERM;
 			unsigned char body[1 + NONOS_PATH_MAX + 2];
 			size_t bl = put_path(body, path);
 			uint16_t mode16 = m;

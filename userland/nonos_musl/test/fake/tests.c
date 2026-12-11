@@ -1824,7 +1824,7 @@ static int chmod_write_bit(void)
 	CHECK(fs(SYS_faccessat, AT_FDCWD, (long)"/m/f", W_OK, 0) == -EACCES, "access(W_OK) on a read-only file");
 	CHECK(fs(SYS_openat, AT_FDCWD, (long)"/m/f", O_WRONLY, 0) == -EACCES, "a read-only file opened for writing");
 	CHECK(fs(SYS_faccessat, AT_FDCWD, (long)"/m/f", R_OK, 0) == 0, "access(R_OK) on a read-only file");
-	CHECK(fs(SYS_fchmodat, AT_FDCWD, (long)"/m/f", 0755, 0) == -EPERM, "chmod 0755 was not refused");
+	CHECK(fs(SYS_fchmodat, AT_FDCWD, (long)"/m/f", 0777, 0) == -EPERM, "group-write chmod was not refused");
 	CHECK(fs(SYS_fchmodat, AT_FDCWD, (long)"/m/f", 0644, 0) == 0, "chmod 0644 failed");
 	CHECK(fs(SYS_newfstatat, AT_FDCWD, (long)"/m/f", (long)&st, 0) == 0 && (st.st_mode & 0777) == 0644,
 	      "a writable file stats as %o", st.st_mode & 0777);
@@ -1833,6 +1833,35 @@ static int chmod_write_bit(void)
 	CHECK(fs(SYS_fchmod, fd, 0444, 0, 0) == 0, "fchmod 0444 failed");
 	CHECK(fs(SYS_fstat, fd, (long)&st, 0, 0) == 0 && (st.st_mode & 0777) == 0444, "fstat after fchmod: %o",
 	      st.st_mode & 0777);
+	return 0;
+}
+
+/* Executable metadata survives STAT without granting native execution. */
+static int chmod_exec_metadata(void)
+{
+	struct stat st;
+	fake_dir("/m");
+	long fd = put_file("/m/f", "x");
+	CHECK(fd >= 0, "create");
+	unsigned char reply[48] = { [8] = 2, [44] = 0xa4, [45] = 1 }; /* mode 0644 */
+	fake_lie((struct fake_lie){ .op = 5, .set_body = 1, .body = reply, .body_len = 44 });
+	CHECK(fs(SYS_fchmod, fd, 0755, 0, 0) == -EPERM, "old STAT silently accepted execute bits");
+	fake_lie((struct fake_lie){ .op = 5, .set_body = 1, .body = reply, .body_len = sizeof reply });
+	CHECK(fs(SYS_fchmod, fd, 0755, 0, 0) == 0, "chmod 0755 failed");
+	CHECK(fs(SYS_fstat, fd, (long)&st, 0, 0) == 0 && (st.st_mode & 0777) == 0755,
+	      "executable metadata missing from fstat");
+	CHECK(fs(SYS_fchmodat, AT_FDCWD, (long)"/m/f", 0555, 0) == 0, "chmod 0555 failed");
+	CHECK(fs(SYS_newfstatat, AT_FDCWD, (long)"/m/f", (long)&st, 0) == 0 &&
+	      (st.st_mode & 0777) == 0555, "executable metadata missing from stat");
+	CHECK(fs(SYS_openat, AT_FDCWD, (long)"/m/f", O_WRONLY, 0) == -EACCES,
+	      "execute bits made a read-only file writable");
+	CHECK(fs(SYS_faccessat, AT_FDCWD, (long)"/m/f", X_OK, 0) == -EACCES,
+	      "execute metadata authorised execution");
+	CHECK(fs(SYS_fchmod, fd, 04755, 0, 0) == -EPERM, "set-ID mode accepted");
+	CHECK(fs(SYS_fchmod, fd, 0700, 0, 0) == -EPERM, "unrepresented read permissions accepted");
+	CHECK(fs(SYS_fchmodat, AT_FDCWD, (long)"/m", 0700, 0) == -EPERM,
+	      "unrepresented directory mode accepted");
+	fs(SYS_close, fd, 0, 0, 0);
 	return 0;
 }
 
@@ -2129,6 +2158,7 @@ static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "timer_fd", timer_fd },
 	{ "path_race", path_race },
 	{ "chmod_write_bit", chmod_write_bit },
+	{ "chmod_exec_metadata", chmod_exec_metadata },
 	{ "lock_record", lock_record },
 	{ "lock_wait", lock_wait },
 	{ "lock_flock", lock_flock },
