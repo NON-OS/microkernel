@@ -15,14 +15,14 @@ set_option maxRecDepth 2048
 namespace nonos_m_syscall_microkernel_memory_va_map_loop
 
 /-- Trait declaration: [nonos_m_syscall_microkernel_memory_va_map_loop::syscall::microkernel::memory::va::map_loop::MapOps]
-    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 34:0-46:1 -/
+    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 34:0-48:1 -/
 structure syscall.microkernel.memory.va.map_loop.MapOps (Self : Type)
   (Self_Frame : Type) where
   coremarkerCopyInst : core.marker.Copy Self_Frame
   serve_shootdowns : Self → Result Self
   window : Self → Result Self
   allocate : Self → Result ((Option Self_Frame) × Self)
-  zero : Self → Self_Frame → Result Self
+  zero : Self → Self_Frame → Result (Bool × Self)
   map : Self → Std.Usize → Self_Frame → Result (Bool × Self)
   free : Self → Self_Frame → Result Self
   rollback : Self → Std.Usize → Result Self

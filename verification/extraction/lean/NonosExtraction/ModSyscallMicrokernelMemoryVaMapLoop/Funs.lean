@@ -21,7 +21,7 @@ namespace nonos_m_syscall_microkernel_memory_va_map_loop
 def syscall.microkernel.memory.va.map_loop.WINDOW_PAGES : Std.Usize := 16#usize
 
 /-- [nonos_m_syscall_microkernel_memory_va_map_loop::syscall::microkernel::memory::va::map_loop::map_loop]: loop body 0:
-    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 50:4-67:1 -/
+    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 52:4-72:1 -/
 @[rust_loop_body]
 def syscall.microkernel.memory.va.map_loop.map_loop_loop.body
   {O : Type} {Clause0_Frame : Type} (MapOpsInst :
@@ -50,17 +50,21 @@ def syscall.microkernel.memory.va.map_loop.map_loop_loop.body
     | none => let ops4 ← MapOpsInst.rollback ops3 i
               ok (done (false, ops4))
     | some frame =>
-      let ops4 ← MapOpsInst.zero ops3 frame
-      let (b, ops5) ← MapOpsInst.map ops4 i frame
+      let (b, ops4) ← MapOpsInst.zero ops3 frame
       if b
-      then ok (cont (iter2, ops5))
-      else
-        let ops6 ← MapOpsInst.free ops5 frame
-        let ops7 ← MapOpsInst.rollback ops6 i
-        ok (done (false, ops7))
+      then
+        let (b1, ops5) ← MapOpsInst.map ops4 i frame
+        if b1
+        then ok (cont (iter2, ops5))
+        else
+          let ops6 ← MapOpsInst.free ops5 frame
+          let ops7 ← MapOpsInst.rollback ops6 i
+          ok (done (false, ops7))
+      else let ops5 ← MapOpsInst.rollback ops4 i
+           ok (done (false, ops5))
 
 /-- [nonos_m_syscall_microkernel_memory_va_map_loop::syscall::microkernel::memory::va::map_loop::map_loop]: loop 0:
-    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 50:4-67:1 -/
+    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 52:4-72:1 -/
 @[rust_loop]
 def syscall.microkernel.memory.va.map_loop.map_loop_loop
   {O : Type} {Clause0_Frame : Type} (MapOpsInst :
@@ -75,7 +79,7 @@ def syscall.microkernel.memory.va.map_loop.map_loop_loop
     (iter, ops)
 
 /-- [nonos_m_syscall_microkernel_memory_va_map_loop::syscall::microkernel::memory::va::map_loop::map_loop]:
-    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 49:0-67:1 -/
+    Source: 'src/syscall/microkernel/memory/va/../../../../../../../../../src/syscall/microkernel/memory/va/map_loop.rs', lines 51:0-72:1 -/
 @[reducible]
 def syscall.microkernel.memory.va.map_loop.map_loop
   {O : Type} {Clause0_Frame : Type} (MapOpsInst :
