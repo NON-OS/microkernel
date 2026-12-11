@@ -55,6 +55,9 @@ impl Transport {
 
     pub fn open(&mut self, dec: Box<dyn Decoder>) -> Result<(), &'static str> {
         let info = dec.info();
+        if !crate::resample::rate_played(info.rate) {
+            return Err("a sample rate this player does not play");
+        }
         self.release();
         self.client.open(STREAM_FORMAT)?;
         self.stream = true;

@@ -22,6 +22,17 @@ use alloc::vec::Vec;
 use interp::advance;
 
 pub const OUT_RATE: u32 = 48_000;
+/// The source rates played, telephone to studio. Below the floor one input
+/// frame resampled to thousands: at a rate of 1 a 512-frame block gave 24
+/// million frames and the heap ran out (NKA-2026-095). From the floor up, a
+/// block of n frames gives at most n * OUT_RATE / MIN_SRC_RATE + 1.
+pub const MIN_SRC_RATE: u32 = 8_000;
+pub const MAX_SRC_RATE: u32 = 384_000;
+
+/// Whether a source at `rate` is played.
+pub fn rate_played(rate: u32) -> bool {
+    (MIN_SRC_RATE..=MAX_SRC_RATE).contains(&rate)
+}
 
 pub struct Resampler {
     src_rate: u32,

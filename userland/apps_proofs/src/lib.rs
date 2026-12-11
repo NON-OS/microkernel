@@ -396,6 +396,8 @@ mod audio_load_tests;
 #[cfg(test)]
 mod audio_open_tests;
 #[cfg(test)]
+mod audio_rate_tests;
+#[cfg(test)]
 mod audio_tests;
 #[cfg(test)]
 mod calc_controls_tests;
