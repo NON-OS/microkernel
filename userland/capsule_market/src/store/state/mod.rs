@@ -21,9 +21,11 @@ mod install;
 mod last_serial;
 mod local;
 mod publisher_signature_verified;
+mod restore;
 mod store_type;
 mod trust;
 
 pub use accepted::Accepted;
 pub use local::NotKept;
+pub use restore::NotRestored;
 pub use store_type::Store;

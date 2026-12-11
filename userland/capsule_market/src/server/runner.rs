@@ -29,7 +29,7 @@ use crate::server::handlers;
 use crate::store::Store;
 use crate::verify::Verifier;
 
-pub fn run<V: Verifier>(store: &mut Store, verifier: &V) -> ! {
+pub fn run<V: Verifier>(store: &mut Store, verifier: &V, mut restored: bool) -> ! {
     let mut rx = vec![0u8; RX_BUF_LEN];
     let mut tx = vec![0u8; TX_BUF_LEN];
     let mut bonds = Bonds::default();
@@ -57,6 +57,7 @@ pub fn run<V: Verifier>(store: &mut Store, verifier: &V) -> ! {
             reply_status(&mut tx, &req, E_MSGSIZE);
             continue;
         };
+        restored = restored || crate::local_keep::restore(store, verifier);
         match req.op {
             OP_HEALTHCHECK => handlers::health::handle(&req, &mut tx),
             OP_LOAD_INDEX => handlers::load_index::handle(store, verifier, body, &req, &mut tx),

@@ -66,6 +66,6 @@ fn take<V: Verifier>(store: &mut Store, verifier: &V, blob: &[u8], which: &[u8])
     say(&[b"[MARKET] the ", which, b" catalogue was refused: ", why, b"\n"].concat());
 }
 
-fn say(line: &[u8]) {
-    let _ = debug_line_if_held(&line);
+pub(crate) fn say(line: &[u8]) {
+    let _ = debug_line_if_held(line);
 }

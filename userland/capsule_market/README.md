@@ -7,8 +7,8 @@
 against the committed operator key, and answers what is listed and whether a
 release passes the install gates. it does not fetch, download or install
 anything itself; the verdict it returns is advisory to the store and the
-Linux installer. the handbook page is
-[docs/handbook/apps/market-and-store.md](../../docs/handbook/apps/market-and-store.md).
+Linux installer. the page is
+[docs/using/marketplace.md](../../docs/using/marketplace.md).
 
 ```text
 built-in baseline (target/market/index.bin), then /nonos/marketplace/index.bin
@@ -98,9 +98,19 @@ and the capsule cannot widen it.
 
 ## Privacy and persistence
 
-the accepted index lives only in capsule memory. nothing is written back to
-disk, and the capsule keeps no per-caller state. the committed operator public
-key is public by design.
+the operator catalogue lives only in capsule memory, and the capsule keeps no
+per-caller state. the committed operator public key is public by design.
+
+what the person publishes and trusts on this machine is kept across a restart
+(`src/local_keep/`): each local index kept is written as published to
+`/nonos/marketplace/local/<listing id>.bin`, and the trusted keys to
+`trusted.keys` beside it (`NMKTRST1`, then up to sixteen 32-byte keys), each
+written afresh and persisted through vfs, which keeps nothing on a boot that
+keeps no state. once vfs has read its store, the market reads the keys, then
+at most sixteen listing files, each verified again as a new publish is and
+named by the id it lists, then applies the trust. a file refused is said on
+the log and skipped. only an id of `community.` and a-z, 0-9 or `-` is
+written; any other is kept for that boot only.
 
 ## Runtime lifecycle
 
@@ -179,7 +189,8 @@ capability for them.
 
 one `Store` in the capsule heap: the current accepted `MarketplaceIndex`, the
 per-release publisher-verified flags, and `last_serial`. it is replaced whole
-when a newer catalogue is accepted and is never persisted. no file handles, no
+when a newer catalogue is accepted and is never persisted; the local indexes
+and trusted keys beside it are (see privacy and persistence). no file handles, no
 sessions, no shared memory.
 
 ## Operating rules

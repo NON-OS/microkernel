@@ -16,8 +16,12 @@
 
 //! A listing published on this machine (OP_PUBLISH_LOCAL): read by the
 //! market ingest (ingest.rs), kept by its store (keep.rs), and vouched for
-//! once the person trusts its key (trust.rs).
+//! once the person trusts its key (trust.rs); kept on disk across a restart
+//! (disk_names.rs, disk_keys.rs, disk_restore.rs).
 
+mod disk_keys;
+mod disk_names;
+mod disk_restore;
 mod ingest;
 mod keep;
 mod proof;

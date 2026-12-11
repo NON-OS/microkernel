@@ -34,6 +34,7 @@ mod chain_hosts;
 mod clock;
 mod ingest;
 mod install_ready;
+mod local_keep;
 mod logos;
 mod protocol;
 mod server;
@@ -68,6 +69,8 @@ pub unsafe extern "C" fn _start() -> ! {
     // Before the first query arrives, so a client never sees an empty
     // catalogue on a machine that has one.
     boot_index::load(&mut store, &verifier);
+    // What earlier boots kept, now if vfs has read its store, else later.
+    let restored = local_keep::restore(&mut store, &verifier);
 
-    server::run(&mut store, &verifier);
+    server::run(&mut store, &verifier, restored);
 }
