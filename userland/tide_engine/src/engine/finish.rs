@@ -16,6 +16,7 @@
 //! Running a wave: the riders chosen, the draft proposing first, the
 //! model runner over their rows, and their logits handed to `sampled`.
 
+use super::copy::COPY_MAX;
 use super::events::WaveDone;
 use super::runner::Runner;
 use super::Engine;
@@ -55,11 +56,11 @@ impl Engine {
         budget: usize,
     ) -> Result<usize, IoError> {
         let fitted = self.fit(chosen, budget);
-        let whole: Vec<usize> = fitted.iter().filter(|f| f.2).map(|f| f.0).collect();
+        let proposals = self.proposal_limits(&fitted, budget, draft.is_some());
         if let Some(d) = draft {
-            self.propose(d, &whole)?;
+            self.propose(d, &proposals)?;
         }
-        self.propose_copies(&whole);
+        self.propose_copies(&proposals);
         let plan = self.plan_rows(&fitted);
         if plan.rows.is_empty() {
             return Ok(0);
@@ -71,5 +72,30 @@ impl Engine {
         let (sessions, rows, tokens) = (n(plan.riders.len()), n(plan.rows.len()), n(made));
         self.last_wave = Some(WaveDone { wave: self.waves, sessions, rows, tokens });
         Ok(made)
+    }
+
+    /// Give whole riders a share of the rows left after their uncached tokens.
+    /// Both draft sources use the same allowance because copies are a fallback.
+    fn proposal_limits(
+        &mut self,
+        fitted: &[(usize, usize, bool)],
+        budget: usize,
+        has_runner: bool,
+    ) -> Vec<(usize, usize)> {
+        let has_model = has_runner && self.draft.is_some();
+        let mut spare = fitted.iter().fold(budget, |left, &(_, rows, _)| left.saturating_sub(rows));
+        fitted
+            .iter()
+            .filter(|&&(_, _, whole)| whole)
+            .map(|&(i, _, _)| {
+                let s = &mut self.sessions[i];
+                let model = if has_model { s.spec.draft_k as usize } else { 0 };
+                let copy = if s.sources.is_empty() { 0 } else { COPY_MAX };
+                let limit = spare.min(model.max(copy));
+                spare -= limit;
+                s.draft.proposed.truncate(limit);
+                (i, limit)
+            })
+            .collect()
     }
 }

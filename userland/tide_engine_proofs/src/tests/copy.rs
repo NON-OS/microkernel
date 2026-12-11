@@ -19,7 +19,7 @@
 //! sources, greedy or sampled; a source that holds the answer saves waves;
 //! the refusals are those of the ABI.
 
-use super::engine::{ask, drain, spec, ID};
+use super::engine::{ask, spec, ID};
 use super::forward::open;
 use tide_abi::{errno, SOURCE_TOKENS_MAX};
 use tide_engine::engine::{Engine, Resident, Submission};
@@ -36,16 +36,25 @@ fn greedy(input: &[u32], n: u32) -> Submission<'_> {
 
 /// (tokens, waves, drafted tokens kept) of one request on a fresh engine,
 /// so no answer is remembered from another run.
-fn run(source: &[&[u32]], s: Submission) -> (Vec<u32>, u64, u64) {
+fn run(source: &[&[u32]], s: Submission, cap: usize) -> (Vec<u32>, u64, u64) {
     let m = open("qwen3");
     let store = Whole { file: &m.file };
     let cx = Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
     let mut r = Resident::new(cx);
     let mut e = Engine::new(m.cfg, ID);
+    e.set_rows_per_wave(cap);
     let id = e.open_session(spec(7)).unwrap();
     source.iter().for_each(|span| e.put_source(id, span).unwrap());
     let req = e.submit(id, s).unwrap();
-    drain(&mut e, &mut r, &[req]);
+    for _ in 0..100 {
+        if e.receipt(req).is_ok() {
+            break;
+        }
+        e.step(&mut r, None, 1).unwrap();
+        let wave = e.take_wave().unwrap();
+        assert!(wave.rows as usize <= cap, "{} rows in a {cap}-row wave", wave.rows);
+    }
+    assert!(e.receipt(req).is_ok(), "request finished");
     let st = e.status(0);
     (e.poll(id, 1000).unwrap().0, st.waves, st.drafted_accepted)
 }
@@ -54,17 +63,20 @@ fn run(source: &[&[u32]], s: Submission) -> (Vec<u32>, u64, u64) {
 fn copies_save_waves_and_change_no_token() {
     for sampled in [false, true] {
         let asked = || if sampled { ask(&PROMPT, 40) } else { greedy(&PROMPT, 40) };
-        let (alone, waves, kept) = run(&[], asked());
+        let (alone, waves, kept) = run(&[], asked(), usize::MAX);
         assert_eq!((alone.len(), kept), (40, 0));
         // The granted file holds the answer after the prompt: one wave
         // makes the first token, then most of the rest are copied.
         let file: Vec<u32> = [&[8, 8][..], &PROMPT, &alone, &[1, 2]].concat();
-        let (copied, fewer, kept) = run(&[&[60, 61, 62], &file], asked());
+        let (copied, fewer, kept) = run(&[&[60, 61, 62], &file], asked(), usize::MAX);
         assert_eq!(copied, alone, "the same tokens");
+        for cap in [1, 4, 10] {
+            assert_eq!(run(&[&file], asked(), cap).0, alone);
+        }
         assert!(kept >= 30 && fewer <= waves / 4, "kept {kept}, {fewer} waves of {waves}");
         // A file that is not the answer changes nothing either.
         let other: Vec<u32> = (0..300).map(|i| (i * 7 + 3) % 64).collect();
-        assert_eq!(run(&[&other], asked()).0, alone);
+        assert_eq!(run(&[&other], asked(), usize::MAX).0, alone);
     }
 }
 

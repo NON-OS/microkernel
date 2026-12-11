@@ -93,17 +93,17 @@ impl Engine {
     }
 
     /// Proposals copied from their sources for the sessions in `chosen`
-    /// whose draft model proposed nothing, up to the room of each one.
-    pub(super) fn propose_copies(&mut self, chosen: &[usize]) {
+    /// whose draft model proposed nothing, within each row allowance.
+    pub(super) fn propose_copies(&mut self, chosen: &[(usize, usize)]) {
         let n_ctx = self.cfg.n_ctx;
-        for &i in chosen {
+        for &(i, cap) in chosen {
             let s = &mut self.sessions[i];
-            if s.sources.is_empty() || !s.draft.proposed.is_empty() {
+            if cap == 0 || s.sources.is_empty() || !s.draft.proposed.is_empty() {
                 continue;
             }
             let Some(r) = s.request.as_ref().filter(|r| r.running()) else { continue };
             let wanted = (r.max_new as usize).saturating_sub(r.produced.len() + 1);
-            let room = COPY_MAX.min(wanted).min(n_ctx.saturating_sub(s.context.len() + 1));
+            let room = cap.min(COPY_MAX).min(wanted).min(n_ctx.saturating_sub(s.context.len() + 1));
             s.draft.proposed = s.sources.follow(&s.context, room);
         }
     }
