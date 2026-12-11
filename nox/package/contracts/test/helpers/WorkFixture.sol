@@ -113,6 +113,11 @@ abstract contract WorkFixture is BondFixture, AppealWait {
     function decide(bytes32 juryId, uint256[5] memory votes) internal {
         vm.roll(block.number + 6);
         jury.draw(juryId);
+        voteOn(juryId, votes);
+    }
+
+    /// @dev decide() for a panel already drawn.
+    function voteOn(bytes32 juryId, uint256[5] memory votes) internal {
         INoxJury.Panel memory p = jury.panelOf(juryId);
         for (uint256 i; i < 5; ++i) {
             if (votes[i] == type(uint256).max) continue;

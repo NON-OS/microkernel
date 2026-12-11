@@ -27,16 +27,22 @@ contract ProofHandler is AppealWait {
         return bountyIds.length;
     }
 
-    function post(uint96 reward) external {
+    /// @dev A sealed-tests bounty is never sealed here, so its verdicts
+    /// take the poster's-default path.
+    function post(uint96 reward, bool sealedTests) external {
         uint64 t = uint64(block.timestamp);
+        uint256 r = bound(reward, 1, 1e24);
+        bytes32 h = keccak256("statement");
         vm.prank(poster);
-        try proofs.post(
-            keccak256("statement"), bound(reward, 1, 1e24), t + 1 days, t + 2 days
-        ) returns (
-            bytes32 id
-        ) {
-            bountyIds.push(id);
-        } catch {}
+        if (sealedTests) {
+            try proofs.postSealed(h, r, t + 1 days, t + 2 days) returns (bytes32 id) {
+                bountyIds.push(id);
+            } catch {}
+        } else {
+            try proofs.post(h, r, t + 1 days, t + 2 days) returns (bytes32 id) {
+                bountyIds.push(id);
+            } catch {}
+        }
     }
 
     function commit(uint256 which, uint256 who) external {
