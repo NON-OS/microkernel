@@ -113,26 +113,39 @@ theorem reset_ok2 (ipc : Ipc) (p : Std.U32) (r : Ipc) (hp : p.val < ipc.th.val.l
   simp [alloc.vec.Vec.set, c]
 
 set_option maxHeartbeats 2000000 in
-/-- **What a leave of a non-last member does**: `Held` unchanged, or the
-    abstract state moved to `threadLeavePost`. -/
-theorem leave_post (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
+/-- **What a leave does**, whether or not it closes: `Held` unchanged and no
+    close, or `abandon` and `reset` of the thread give a state `hm` whose
+    abstraction is `threadLeavePost`, and the leave either ends at `hm` or,
+    for the last member, closes the table of the group from `hm`. -/
+theorem leave_any (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
     (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32) (S : IpcShape h.ipc)
     (ht : tid.val < h.ipc.th.val.length)
     (hn : h.tables.length ≤ capabilities.core.ipc.types.NO_TABLE.val)
     (hpast : ∀ q, h.ipc.th.length ≤ q → base.ipc.th q = .running ∧ base.ipc.replyTo q = none)
     (hpair : ReplyPair (absI kd base h.tables h.ipc h.clock) tid.val)
-    (hstep : capabilities.core.member.leave h group key tid = ok (false, h')) :
-    h' = h ∨ absI kd (leaveBase base tid.val) h'.tables h'.ipc h'.clock =
-      Formal.Cap.threadLeavePost (absI kd base h.tables h.ipc h.clock) tid.val := by
+    (b : Bool) (hstep : capabilities.core.member.leave h group key tid = ok (b, h')) :
+    (b = false ∧ h' = h) ∨ ∃ v2 h1 w i2,
+      capabilities.core.outcome.abandon (memHeld h (h.members.set (UScalar.cast .Usize group) v2)) tid =
+        ok h1 ∧
+      capabilities.core.ipc.types.Ipc.reset h1.ipc tid = ok i2 ∧
+      h1.tables = h.tables ∧ h1.clock = h.clock ∧
+      absI kd (leaveBase base tid.val) h.tables
+        { i2 with space := i2.space.set (UScalar.cast .Usize tid) capabilities.core.ipc.types.NO_TABLE }
+        h.clock = Formal.Cap.threadLeavePost (absI kd base h.tables h.ipc h.clock) tid.val ∧
+      ((b = false ∧ h' = lvHeld h1 w i2
+          (i2.space.set (UScalar.cast .Usize tid) capabilities.core.ipc.types.NO_TABLE)) ∨
+        (b = true ∧ capabilities.core.life.close (lvHeld h1 w i2
+          (i2.space.set (UScalar.cast .Usize tid) capabilities.core.ipc.types.NO_TABLE)) group key =
+            ok h')) := by
   unfold capabilities.core.member.leave at hstep
-  obtain ⟨b, eo, hstep⟩ := bind_ok_inv hstep
-  cases b
-  · simp at hstep; exact Or.inl hstep.symm
+  obtain ⟨b0, eo, hstep⟩ := bind_ok_inv hstep
+  cases b0
+  · injection hstep with hstep; injection hstep with hb hh; exact Or.inl ⟨hb.symm, hh.symm⟩
   simp only [if_true, lift, bind_tc_ok] at hstep
   obtain ⟨v, e1, hstep⟩ := bind_ok_inv hstep
   obtain ⟨b1, e2, hstep⟩ := bind_ok_inv hstep
   cases b1
-  · simp at hstep; exact Or.inl hstep.symm
+  · injection hstep with hstep; injection hstep with hb hh; exact Or.inl ⟨hb.symm, hh.symm⟩
   simp only [if_true, lift, bind_tc_ok, alloc.vec.Vec.index_mut_slice_index] at hstep
   have hm : (UScalar.cast .Usize group).val < h.members.val.length := by
     simp only [alloc.vec.Vec.index_slice_index] at e1
@@ -156,7 +169,7 @@ theorem leave_post (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
         let h2 ← capabilities.core.life.close (lvHeld h1 w i2 (p.2 capabilities.core.ipc.types.NO_TABLE)) group key
         ok (true, h2)
       else ok (false, lvHeld h1 w i2 (p.2 capabilities.core.ipc.types.NO_TABLE))) :
-      Result (Bool × Held)) = ok (false, h') := hstep
+      Result (Bool × Held)) = ok (b, h') := hstep
   obtain ⟨v2, _, hstep⟩ := bind_ok_inv hstep
   obtain ⟨h1, ea, hstep⟩ := bind_ok_inv hstep
   obtain ⟨w, _, hstep⟩ := bind_ok_inv hstep
@@ -164,17 +177,19 @@ theorem leave_post (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
   obtain ⟨⟨x5, f5⟩, es, hstep⟩ := bind_ok_inv hstep
   obtain ⟨v4, _, hstep⟩ := bind_ok_inv hstep
   obtain ⟨b2, _, hstep⟩ := bind_ok_inv hstep
-  have hh' : h' = lvHeld h1 w i2 (f5 capabilities.core.ipc.types.NO_TABLE) := by
+  have hcase : (b = false ∧ h' = lvHeld h1 w i2 (f5 capabilities.core.ipc.types.NO_TABLE)) ∨
+      (b = true ∧ capabilities.core.life.close (lvHeld h1 w i2 (f5 capabilities.core.ipc.types.NO_TABLE))
+        group key = ok h') := by
     split at hstep
-    · obtain ⟨_, _, hstep⟩ := bind_ok_inv hstep; cases hstep
-    · injection hstep with hstep; injection hstep with _ hstep; exact hstep.symm
+    · obtain ⟨h2, ec, hstep⟩ := bind_ok_inv hstep
+      injection hstep with hstep; injection hstep with hb hh; subst hb hh; exact Or.inr ⟨rfl, ec⟩
+    · injection hstep with hstep; injection hstep with hb hh; exact Or.inl ⟨hb.symm, hh.symm⟩
   clear hstep
-  subst hh'
   obtain ⟨a1, a2, a3, a4, a5, a6, a7, -⟩ := abandon_ok (memHeld h (h.members.set (UScalar.cast .Usize group) v2)) h1 tid S ht ea
   simp only [memHeld] at a1 a2 a3 a4 a5 a6 a7
   have hth1 : tid.val < h1.ipc.th.val.length := by rw [a7]; simp [relTh]; split <;> simp [ht]
   obtain ⟨r1, r2, r3, r4, -, -⟩ := reset_ok2 h1.ipc tid i2 hth1 er
-  rw [(imu_ok_inv es).2]
+  rw [(imu_ok_inv es).2] at hcase
   right
   have e : absI kd (leaveBase base tid.val) h.tables
       { i2 with space := i2.space.set (UScalar.cast .Usize tid) capabilities.core.ipc.types.NO_TABLE } h.clock =
@@ -297,7 +312,25 @@ theorem leave_post (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
         dsimp only
         unfold spaceAbs; rw [if_pos ⟨hn, rfl⟩]
       · rw [if_neg hq, List.getElem?_set_ne (Ne.symm hq)]
-  simp only [lvHeld]; rw [a1, a2]; exact e
+  exact ⟨v2, h1, w, i2, ea, er, a1, a2, e, hcase⟩
+
+set_option maxHeartbeats 2000000 in
+/-- **What a leave of a non-last member does**: `Held` unchanged, or the
+    abstract state moved to `threadLeavePost`. -/
+theorem leave_post (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
+    (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32) (S : IpcShape h.ipc)
+    (ht : tid.val < h.ipc.th.val.length)
+    (hn : h.tables.length ≤ capabilities.core.ipc.types.NO_TABLE.val)
+    (hpast : ∀ q, h.ipc.th.length ≤ q → base.ipc.th q = .running ∧ base.ipc.replyTo q = none)
+    (hpair : ReplyPair (absI kd base h.tables h.ipc h.clock) tid.val)
+    (hstep : capabilities.core.member.leave h group key tid = ok (false, h')) :
+    h' = h ∨ absI kd (leaveBase base tid.val) h'.tables h'.ipc h'.clock =
+      Formal.Cap.threadLeavePost (absI kd base h.tables h.ipc h.clock) tid.val := by
+  rcases leave_any kd base h h' group key tid S ht hn hpast hpair false hstep with
+    ⟨-, e⟩ | ⟨v2, h1, w, i2, -, -, a1, a2, e, ⟨-, hh⟩ | ⟨hb, -⟩⟩
+  · exact Or.inl e
+  · right; subst hh; simp only [lvHeld]; rw [a1, a2]; exact e
+  · cases hb
 
 /-- **A member thread leaving refines `Step.threadLeave`**: a leave of a
     member that is neither the last nor the leader. -/
