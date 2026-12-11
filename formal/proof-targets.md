@@ -228,7 +228,7 @@ waking the waiters the spec Deletes wake (`cancel_gone_abs`).
 
 ## Spec (formal/Formal/Cap)
 
-The specification targets, F1 to F5, are on [their own page](proof-targets-spec.md).
+The specification targets, F1 to F6, are on [their own page](proof-targets-spec.md).
 
 ## Kernel contracts without a model
 

@@ -33,13 +33,21 @@ the inputs it runs; it is a test, not a proof.
 | `Formal/Cap/Ipc.lean` | 6 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/Job.lean` | 7 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/Label.lean` | 4 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Formal/Cap/LocalRespect.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/Mem.lean` | 5 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Formal/Cap/ObjBy.lean` | 2 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Formal/Cap/OutRun.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Formal/Cap/ProcBy.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/Quota.lean` | 2 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/RelocPlace.lean` | 5 | model | `src/elf/loader/core/relocate.rs`, `src/memory/asid_store/pieces.rs` | the code computes what the model does; assumed, not checked |
+| `Formal/Cap/RestBy.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/RevokeBroken.lean` | 2 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/RevokeLeaf.lean` | 3 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/Sched.lean` | 4 | model | `src/process/scheduler` | the code computes what the model does; assumed, not checked |
 | `Formal/Cap/SendToPid.lean` | 5 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Formal/Cap/SepStep.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Formal/Cap/TableBy.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Formal/Cap/ThreadBy.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Crypto/Ed25519Verify.lean` | 5 | model | `scalar/ops.rs`, `src/crypto/asymmetric/ed25519/signature.rs` | the code computes what the model does; assumed, not checked |
 | `Formal/Crypto/Ed25519Verify/Scalar.lean` | 1 | model | `scalar/constants.rs`, `src/crypto/asymmetric/ed25519/scalar/ops.rs` | the code computes what the model does; assumed, not checked |
 | `Formal/Crypto/MlDsaHint.lean` | 3 | model | `src/crypto/pqc/ml_dsa_65`, `third_party/pqclean/crypto_sign/ml-dsa-65/clean/packing.c` | the code computes what the model does; checked by the differential (a test) (`scripts/mldsa_diff.sh`) |
