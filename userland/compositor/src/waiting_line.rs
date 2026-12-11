@@ -19,15 +19,15 @@
 use alloc::format;
 use alloc::string::String;
 
-use nonos_libc::nonos_display_refusal;
+use nonos_libc::slice::display::display_refusal;
 
 use crate::refusal_note::{reason, LOG_AFTER_MS};
 
 /// `gop_why` is the reason of run_gop, said when the kernel has a framebuffer
 /// and so no refusal to name; `later` is the line after the bound.
 pub fn waiting_line(gop_why: &str, later: bool) -> String {
-    let mut word = 0u32;
-    let why = if nonos_display_refusal(0, &mut word as *mut u32) < 0 {
+    let (rc, word) = display_refusal(0);
+    let why = if rc < 0 {
         match word & 0xFF {
             2 => format!("no framebuffer: {} ({} bits a pixel)", reason(word), (word >> 8) & 0xFF),
             _ => format!("no framebuffer: {}", reason(word)),

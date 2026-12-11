@@ -18,7 +18,8 @@
 //! an anonymous mapping of its own, registered as a surface and attached
 //! back so the present path of the kernel resolves it.
 
-use nonos_libc::{slice::service::mmap_fresh, slice::into::surface_attach_into, slice::surface::surface_register, nonos_display_dimensions};
+use nonos_libc::{slice::service::mmap_fresh, slice::into::surface_attach_into, slice::surface::surface_register};
+use nonos_libc::slice::display::display_size;
 use nonos_libc::{SurfaceDescriptor, SURFACE_FORMAT_ARGB8888};
 
 use crate::state::Primary;
@@ -27,13 +28,10 @@ const PROT_READ_WRITE: i32 = 0x3;
 const MAP_PRIVATE_ANON: i32 = 0x22;
 
 pub fn display_dimensions() -> Result<(u32, u32), &'static str> {
-    let mut width: u32 = 0;
-    let mut height: u32 = 0;
-    let rc = nonos_display_dimensions(0, &mut width as *mut u32, &mut height as *mut u32);
-    if rc < 0 || width == 0 || height == 0 {
-        return Err("gop: no display dimensions");
-    }
-    Ok((width, height))
+    display_size(0)
+        .ok()
+        .filter(|&(w, h)| w != 0 && h != 0)
+        .ok_or("gop: no display dimensions")
 }
 
 // Its own anonymous mapping, not the heap: mmap gives a page-aligned VMA at

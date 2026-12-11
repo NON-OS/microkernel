@@ -14,19 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::nonos_display_physical_mm;
+use nonos_libc::slice::display::display_physical_mm;
 
 use crate::state::Context;
 
 /// The physical size of the panel shown on: CAPS' on the wire (the driver
 /// read its monitor EDID), the kernel on GOP (the boot panel EDID).
 pub fn panel_mm(ctx: &Context) -> Option<(u32, u32)> {
-    let mut mm: u32 = 0;
-    if let Some(link) = ctx.wire {
-        mm = link.physical_mm;
-    } else if !ctx.gop_mode || nonos_display_physical_mm(0, &mut mm as *mut u32) < 0 {
-        return None;
-    }
+    let mm = match ctx.wire {
+        Some(link) => link.physical_mm,
+        None if ctx.gop_mode => display_physical_mm(0).ok()?,
+        None => return None,
+    };
     let (w, h) = (mm & 0xFFFF, mm >> 16);
     (w != 0 && h != 0).then_some((w, h))
 }
