@@ -5262,7 +5262,7 @@ else
 fi
 
 # The boot-root record both ways: a build takes the release record only for
-# its own root, and a test image (NONOS_TEST_IMAGE=1) signs a scratch one.
+# its own root, and a selftest test image signs a scratch one.
 if brt_out="$(python3 nonos-ci/boot_root_test_image_check.py 2>&1)"; then
     note ok "the release boot-root record refuses another root, and a test image signs scratch (boot_root_test_image_check)"
 else
