@@ -1,6 +1,6 @@
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, mk_yield};
+use nonos_libc::{ipc_recv_from, mk_yield};
 
 use crate::protocol::{
     parse, E_BAD_OP, E_INVAL, HDR_LEN, IPC_PAYLOAD_MAX, OP_END_SESSION, OP_GET_STATE,
@@ -41,7 +41,7 @@ fn drain(ctx: &mut Context, rx: &mut [u8], tx: &mut [u8]) -> bool {
         let mut sender_pid = 0u32;
         let timeout = if blocking { RECV_BLOCK } else { RECV_NOWAIT };
         let n =
-            mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), timeout, &mut sender_pid);
+            ipc_recv_from(SERVICE_INBOX, &mut rx[..], timeout, &mut sender_pid, None);
         if n <= 0 || sender_pid == 0 {
             return served;
         }
