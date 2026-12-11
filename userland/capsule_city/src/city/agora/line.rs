@@ -23,7 +23,8 @@ use alloc::vec::Vec;
 
 use city_agora::nym_says::{says, E_OK, E_RX_EMPTY};
 use city_agora::nymwire::{
-    reply, request, OP_ADDRESS, OP_OPEN_SESSION, OP_RECV_BATCH, OP_SEND, OP_SET_DESTINATION,
+    reply, request, OP_ADDRESS, OP_LISTEN_INBOX, OP_OPEN_SESSION, OP_RECV_BATCH, OP_SEND,
+    OP_SET_DESTINATION,
 };
 use city_agora::Address;
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
@@ -38,7 +39,8 @@ pub struct Line {
 }
 
 impl Line {
-    /// Finds net.nym and opens a session.
+    /// Finds net.nym, opens a session, and has it take the mail sealed to
+    /// the address of this client, which reaches no other session.
     pub fn open() -> Result<Line, &'static str> {
         let (mut port, mut pid) = (0u32, 0u32);
         let name = b"net.nym";
@@ -49,6 +51,8 @@ impl Line {
         let body = line.call(OP_OPEN_SESSION, &[])?;
         let id = body.get(..4).ok_or("net.nym answered short")?;
         line.session = u32::from_le_bytes([id[0], id[1], id[2], id[3]]);
+        let body = line.with_session(&[]);
+        line.call(OP_LISTEN_INBOX, &body)?;
         Ok(line)
     }
 

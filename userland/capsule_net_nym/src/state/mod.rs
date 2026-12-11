@@ -26,6 +26,7 @@ mod directory_gateway;
 mod encryption;
 mod gateway;
 mod identity;
+mod inbox;
 mod key_slot;
 mod replay;
 mod rx_queue;
@@ -50,6 +51,7 @@ pub use directory_gateway::{directory_exit_count, directory_gateway, directory_g
 pub use encryption::client_encryption;
 pub use gateway::{Gateway, Transport};
 pub use identity::{client_identity, set_client_identity};
+pub use inbox::{release as release_inbox, INBOX};
 pub use replay::ReplayWindow;
 pub use rx_queue::RX_DEPTH;
 pub use session::Session;

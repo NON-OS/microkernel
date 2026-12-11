@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `Table::held_by` counts the sessions of an owner; `close_ended` zeroizes and removes the
+//! `Table::held_by` counts the sessions of an owner; `close_ended` retires and removes the
 //! sessions of every owner that has ended.
 
 /*
@@ -42,7 +42,7 @@ impl Table {
             if alive(session.owner) {
                 return true;
             }
-            session.zeroize();
+            super::retire::retire(session);
             false
         });
         before.saturating_sub(self.sessions.len())

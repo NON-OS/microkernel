@@ -33,7 +33,7 @@ pub mod limits;
 #[path = "../../capsule_net_nym/src/protocol/ops.rs"]
 mod ops;
 
-pub use errno::{E_BAD_LEN, E_BAD_MAGIC, E_BAD_VERSION};
+pub use errno::{E_BAD_LEN, E_BAD_MAGIC, E_BAD_VERSION, E_BUSY, E_NO_SESSION, E_OK, E_PERM};
 pub use header::MAGIC;
 pub use limits::{IPC_PAYLOAD_MAX, WIRE_PACKET_MAX};
-pub use ops::OP_RECV_BATCH;
+pub use ops::{OP_LISTEN_INBOX, OP_RECV_BATCH, OP_SET_DESTINATION};

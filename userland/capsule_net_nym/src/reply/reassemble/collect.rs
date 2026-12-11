@@ -30,17 +30,22 @@ impl Reassembly {
     /// position in its own header rather than by when it turned up. A repeat
     /// is dropped rather than counted twice, which would otherwise let a
     /// replayed fragment complete a message that is still missing a piece.
-    pub fn collect(&mut self, fragment: &[u8], now_ms: i64) -> Collected {
+    ///
+    /// `owner` is the serial of the session the fragment is for: the one
+    /// whose reply block key opened it. Sets are named by owner and set id
+    /// together, so a fragment never joins a set of another owner.
+    pub fn collect(&mut self, owner: u64, fragment: &[u8], now_ms: i64) -> Collected {
         let Some((header, payload)) = parse(fragment) else {
             return Collected::Refused;
         };
         self.sweep(now_ms);
-        if self.recently_done(header.set_id) {
+        let set = (owner, header.set_id);
+        if self.recently_done(set) {
             return Collected::Duplicate;
         }
         let at = header.current as usize - 1;
 
-        match self.pending.iter().position(|a| a.holds(header.set_id)) {
+        match self.pending.iter().position(|a| a.holds(owner, header.set_id)) {
             // One set has one size. A fragment naming a different one for a
             // set already under way is not part of it.
             Some(i) if self.pending[i].total != header.total => return Collected::Refused,
@@ -56,19 +61,19 @@ impl Reassembly {
                     return Collected::Refused;
                 }
                 self.make_room(None, projected);
-                self.pending.push(Assembly::new(header.set_id, header.total, now_ms));
+                self.pending.push(Assembly::new(owner, header.set_id, header.total, now_ms));
             }
         }
 
         // The pool is bounded by what it holds, checked as each piece lands:
         // the size of a set is only known for certain once all of it is in.
         if self.bytes.saturating_add(payload.len()) > PENDING_BYTES_MAX {
-            self.make_room(Some(header.set_id), payload.len());
+            self.make_room(Some(set), payload.len());
         }
         if self.bytes.saturating_add(payload.len()) > PENDING_BYTES_MAX {
             return Collected::Refused;
         }
-        let Some(idx) = self.pending.iter().position(|a| a.holds(header.set_id)) else {
+        let Some(idx) = self.pending.iter().position(|a| a.holds(owner, header.set_id)) else {
             return Collected::Refused;
         };
         let assembly = &mut self.pending[idx];
@@ -92,7 +97,7 @@ impl Reassembly {
         }
         let done = self.pending.remove(idx);
         self.bytes = self.bytes.saturating_sub(done.bytes);
-        self.remember_done(done.set_id);
+        self.remember_done(set);
         let mut out = Vec::with_capacity(done.bytes);
         for piece in done.pieces.iter() {
             match piece {

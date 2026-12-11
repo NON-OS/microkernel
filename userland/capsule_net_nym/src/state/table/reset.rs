@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `Table::reset_sessions`: zeroize every session and empty the table.
+//! `Table::reset_sessions`: retire every session and empty the table.
 
 use super::types::Table;
 
 impl Table {
     pub fn reset_sessions(&mut self) {
         for session in self.sessions.iter_mut() {
-            session.zeroize();
+            super::retire::retire(session);
         }
         self.sessions.clear();
     }

@@ -67,7 +67,8 @@ pub enum Collected {
 pub struct Reassembly {
     pub(super) pending: Vec<Assembly>,
     pub(super) bytes: usize,
-    pub(super) done: [i32; RECENT_DONE],
+    /// Owner and set id of each set recently completed.
+    pub(super) done: [(u64, i32); RECENT_DONE],
     pub(super) done_len: usize,
     pub(super) done_next: usize,
 }
@@ -80,7 +81,13 @@ impl Default for Reassembly {
 
 impl Reassembly {
     pub const fn new() -> Self {
-        Self { pending: Vec::new(), bytes: 0, done: [0; RECENT_DONE], done_len: 0, done_next: 0 }
+        Self {
+            pending: Vec::new(),
+            bytes: 0,
+            done: [(0, 0); RECENT_DONE],
+            done_len: 0,
+            done_next: 0,
+        }
     }
 
     /// Part-built messages held now.

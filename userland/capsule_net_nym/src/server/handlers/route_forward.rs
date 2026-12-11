@@ -16,24 +16,20 @@
 //! A message another client sealed to the address of this client: opened with
 //! the encryption key of the address, its acknowledgement sent on so the sender
 //! stops sending it again, its fragments rebuilt, and its data handed to
-//! the session holding a destination, as a reply is.
+//! the one session listening for such mail (`OP_LISTEN_INBOX`). It came on
+//! no reply block, so it names no session; with no listener it is dropped.
 
 use alloc::vec;
 
 use nonos_libc::mk_uptime_ms;
-use spin::Mutex;
 
 use crate::message::data_of;
 use crate::mixnet::frame_mix_packet;
 use crate::payload::{open_payload, Unopened};
-use crate::reply::{Collected, Reassembly};
+use crate::reply::{Collected, FORWARDED};
 use crate::server::{enqueue, Done, Frame};
-use crate::state::client_encryption;
+use crate::state::{client_encryption, INBOX};
 use crate::trace;
-
-/// Messages being rebuilt from their fragments, apart from replies: their
-/// set ids are the senders', not this client.
-static PENDING: Mutex<Reassembly> = Mutex::new(Reassembly::new());
 
 /// The padded first-hop address an acknowledgement starts with.
 const ACK_ADDRESS: usize = crate::ack::PADDED_ADDRESS_BYTES;
@@ -57,8 +53,13 @@ pub fn route_forward(payload: &[u8]) -> bool {
         }
         Err(Unopened::Short | Unopened::Agreement) => return false,
     };
-    let mut pending = PENDING.lock();
-    let message = match pending.collect(&opened.fragment, mk_uptime_ms()) {
+    // Sealed to this client, but nobody listens: dropped, unanswered.
+    let Some(owner) = INBOX.lock().holder() else {
+        trace::say(b"push dropped: mail for this address, and no session listens");
+        return true;
+    };
+    let mut pending = FORWARDED.lock();
+    let message = match pending.collect(owner, &opened.fragment, mk_uptime_ms()) {
         Collected::Complete(message) => message,
         Collected::Held | Collected::Duplicate => {
             drop(pending);
@@ -73,7 +74,7 @@ pub fn route_forward(payload: &[u8]) -> bool {
     match data_of(&message) {
         Some(data) => {
             trace::say_num(b"message for this address, bytes", data.len() as u64);
-            super::deliver::deliver(data);
+            super::deliver::deliver(owner, data);
         }
         None => {
             trace::say_num(b"message for this address carried no data, bytes", message.len() as u64)

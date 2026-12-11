@@ -39,12 +39,12 @@ pub fn build(now_ms: u64) -> RouteReport {
         TopologyStatus::Ready => NymDirectory::Ready,
     };
     let valid_for_ms = topology::meta().map_or(0, |m| m.not_after_ms.saturating_sub(now_ms));
-    let mut table = TABLE.lock();
+    let table = TABLE.lock();
     let gateway_authenticated = super::super::connect_tick::connected()
         && table
             .gateway()
             .is_some_and(|g| g.identity != [0u8; 32] && crate::state::gateway_key_held());
-    let surbs = table.with_sphinx_session(|s| s.surbs.held()).unwrap_or(0);
+    let surbs = table.surbs_held();
     drop(table);
     let next_cover = crate::server::next_tick_ms();
     nym_report(&NymFacts {

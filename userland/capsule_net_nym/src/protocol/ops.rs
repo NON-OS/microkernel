@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! net.nym IPC op numbers, 1 (`OP_HEALTHCHECK`) to 22 (`OP_ADDRESS`).
+//! net.nym IPC op numbers, 1 (`OP_HEALTHCHECK`) to 23 (`OP_LISTEN_INBOX`).
 
 pub const OP_HEALTHCHECK: u16 = 1;
 pub const OP_SET_GATEWAY: u16 = 2;
@@ -58,6 +58,12 @@ pub const OP_SET_COVER: u16 = 21;
 
 /// The address of this client for a session: its identity, the key messages
 /// to it are sealed to, and its gateway, 96 bytes. Messages other clients
-/// seal to that address are delivered, as replies are, to the session
-/// holding a destination. Body: the session id.
+/// seal to that address are delivered to the session listening for them
+/// (`OP_LISTEN_INBOX`). Body: the session id.
 pub const OP_ADDRESS: u16 = 22;
+
+/// Take the mail other clients seal to the address of this client: it came
+/// back on no reply block, so it names no session, and it goes to the one
+/// session that asked with this. A second session asking is answered
+/// `E_BUSY`; the holder closing frees it. Body: the session id.
+pub const OP_LISTEN_INBOX: u16 = 23;

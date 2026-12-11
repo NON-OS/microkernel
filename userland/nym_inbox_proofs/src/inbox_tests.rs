@@ -57,7 +57,7 @@ fn a_payload_sealed_to_another_key_does_not_reassemble() {
     let opened = open_payload(&sealed, &SECRET).unwrap();
     assert_ne!(opened.fragment, packets.fragments[0]);
     let mut pending = Reassembly::new();
-    assert!(!matches!(pending.collect(&opened.fragment, 0), Collected::Complete(_)));
+    assert!(!matches!(pending.collect(1, &opened.fragment, 0), Collected::Complete(_)));
     let short = open_payload(&sealed[..ACK_OVERHEAD + 32], &SECRET).err();
     assert_eq!(short, Some(Unopened::Short), "nothing past the key");
 }
@@ -77,7 +77,7 @@ fn a_message_in_packets_opened_in_any_order_gives_its_data() {
     for i in order {
         let sealed = build_payload(&ack(), &our_public(), &packets.fragments[i]).ok().unwrap();
         let opened = open_payload(&sealed, &SECRET).unwrap();
-        if let Collected::Complete(message) = pending.collect(&opened.fragment, 0) {
+        if let Collected::Complete(message) = pending.collect(1, &opened.fragment, 0) {
             got = Some(message);
         }
     }

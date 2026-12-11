@@ -26,6 +26,11 @@ use super::super::rx_queue::RxQueue;
 pub struct Session {
     pub owner: u32,
     pub id: u32,
+    /// Drawn from a counter that never repeats in the life of net.nym. What
+    /// is held for a session (reply block keys, part-built replies, the
+    /// inbox) is held by this, never by the pid or the id, so a later session,
+    /// or a later process on a reused pid, inherits none of it.
+    pub serial: u64,
     pub gateway: Gateway,
     pub key: Key,
     /// Zero until set. Without one there is nowhere to route, so the session

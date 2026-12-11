@@ -38,9 +38,10 @@ use super::send_ready::ready;
 /// It names how many it wants. It is sent at least enough to leave it room
 /// past its reserve and at most what one of its own requests may ask for;
 /// forty, the old ceiling, was less than half of what a 100 KB answer
-/// needs, so a large answer stalled at every reserve.
-pub fn answer_request(tcp_port: u32, recipient: &[u8; RECIPIENT_BYTES], amount: u32) {
-    let built = TABLE.lock().with_sphinx_session(|session| {
+/// needs, so a large answer stalled at every reserve. The request came back
+/// on a block of the session with serial `owner`, which sends the top up.
+pub fn answer_request(tcp_port: u32, owner: u64, recipient: &[u8; RECIPIENT_BYTES], amount: u32) {
+    let built = TABLE.lock().with_serial(owner, |session| {
         let count = session.surbs.asked(amount);
         let out = build(session, recipient, count)?;
         session.surbs.sent(count);
@@ -53,16 +54,13 @@ pub fn answer_request(tcp_port: u32, recipient: &[u8; RECIPIENT_BYTES], amount: 
 ///
 /// Consulted as each answer arrives. Asking costs the far end a whole round
 /// trip in which it sends nothing, every time it reaches its reserve; blocks
-/// sent while it is still answering arrive before it gets there.
-pub fn send_ahead(tcp_port: u32) {
+/// sent while it is still answering arrive before it gets there. The answer
+/// came to the session with serial `owner`, so the blocks are built for it.
+pub fn send_ahead(tcp_port: u32, owner: u64) {
     let now = mk_uptime_ms();
-    let built = TABLE.lock().with_sphinx_session(|session| {
+    let built = TABLE.lock().with_serial(owner, |session| {
         let count = session.surbs.top_up_due(now)?;
-        let mut recipient = [0u8; RECIPIENT_BYTES];
-        recipient[..32].copy_from_slice(&session.dest);
-        recipient[32..64].copy_from_slice(&session.dest_encryption);
-        recipient[64..].copy_from_slice(&session.dest_gateway);
-        let out = build(session, &recipient, count)?;
+        let out = build(session, &session.recipient(), count)?;
         session.surbs.topped_up(count, now);
         Some((out, session.surbs.held()))
     });
@@ -80,15 +78,14 @@ fn build(
     recipient: &[u8; RECIPIENT_BYTES],
     count: u32,
 ) -> Option<(Gateway, [u8; RECIPIENT_BYTES], usize, Vec<Encoded>)> {
-    let mut identity = [0u8; 32];
-    let mut encryption = [0u8; 32];
-    let mut gateway = [0u8; 32];
+    let (mut identity, mut encryption, mut gateway) = ([0u8; 32], [0u8; 32], [0u8; 32]);
     identity.copy_from_slice(&recipient[..32]);
     encryption.copy_from_slice(&recipient[32..64]);
     gateway.copy_from_slice(&recipient[64..96]);
 
     let prepared = ready(session, 0).ok()?;
-    let surbs = build_supply(&session.gateway.identity, &prepared.identity, count as usize)?;
+    let (via, count) = (&session.gateway.identity, count as usize);
+    let surbs = build_supply(via, &prepared.identity, count, session.serial)?;
     let addressed = Addressed {
         destination: &identity,
         destination_encryption: &encryption,

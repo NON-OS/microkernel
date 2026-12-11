@@ -17,9 +17,9 @@
 //! `dispatch`: route each IPC op to its handler; an unknown op returns false.
 
 use super::{
-    address, close, cover, gateway, get_exit, health, open, recv, recv_batch, send, send_reply,
-    set_authority, set_cover, set_credential, set_destination, set_identity, set_timing,
-    set_topology, surb, sync_directory, timing_status, topology_status,
+    address, close, cover, gateway, get_exit, health, listen_inbox, open, recv, recv_batch, send,
+    send_reply, set_authority, set_cover, set_credential, set_destination, set_identity,
+    set_timing, set_topology, surb, sync_directory, timing_status, topology_status,
 };
 use crate::protocol::*;
 use crate::server::parse_req::Request;
@@ -42,6 +42,7 @@ pub fn dispatch(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) -> bool {
         OP_SET_DESTINATION => set_destination::handle(pid, req, body, tx),
         OP_GET_EXIT => get_exit::handle(pid, req, body, tx),
         OP_ADDRESS => address::handle(pid, req, body, tx),
+        OP_LISTEN_INBOX => listen_inbox::handle(pid, req, body, tx),
         OP_SET_IDENTITY => set_identity::handle(pid, req, body, tx),
         OP_SET_TIMING => set_timing::handle(pid, req, body, tx),
         OP_SET_AUTHORITY => set_authority::handle(pid, req, body, tx),

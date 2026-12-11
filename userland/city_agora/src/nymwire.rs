@@ -27,6 +27,8 @@ pub const OP_SEND: u16 = 4;
 pub const OP_SET_DESTINATION: u16 = 17;
 pub const OP_RECV_BATCH: u16 = 20;
 pub const OP_ADDRESS: u16 = 22;
+/// Take the mail other clients seal to the address of this client.
+pub const OP_LISTEN_INBOX: u16 = 23;
 /// A batch record continues a message, or the message goes on in the next.
 pub const FLAG_CONT: u8 = 1;
 pub const FLAG_MORE: u8 = 2;

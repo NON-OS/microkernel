@@ -26,5 +26,5 @@ mod supply;
 mod types;
 
 pub use budget::Budget;
-pub use keys::{held as keys_held, take as take_key};
+pub use keys::{forget as forget_keys, held as keys_held, take as take_key};
 pub use supply::build_supply;

@@ -89,17 +89,28 @@ configure topology, timing, credentials and the trust anchor.
 | `OP_SYNC_DIRECTORY` | 14 | admin |
 | `OP_TOPOLOGY_STATUS` | 15 | any |
 | `OP_TIMING_STATUS` | 16 | any |
-| `OP_SET_DESTINATION` | 17 | session owner; one destination binding at a time |
+| `OP_SET_DESTINATION` | 17 | session owner; any number of sessions at once |
 | `OP_SET_IDENTITY` | 18 | admin |
 | `OP_GET_EXIT` | 19 | any |
 | `OP_RECV_BATCH` | 20 | session owner |
 | `OP_SET_COVER` | 21 | admin |
 | `OP_ADDRESS` | 22 | session owner |
+| `OP_LISTEN_INBOX` | 23 | session owner; one session at a time, `E_BUSY` for a second |
 
 "Admin" means the sender pid must equal the pid registered as `net.admin`
 (`src/server/authz.rs`). No capsule registers that name today, so every admin op answers
 `E_PERM` (deny by default). Sessions are kept per owner pid in the session table
 (`src/state/table/`).
+
+Each session also gets a serial when it opens, from a counter that never repeats in the
+life of `net.nym` (`src/state/table/serial.rs`). A reply carries no session id: it comes
+back on a reply block, and the key of each block is kept with the serial of the session it
+was built for (`src/surb/store.rs`). The reply is rebuilt in sets named by that serial and
+handed to that session alone, which also counts the block as spent and sends any top up.
+A session that closes, or is reaped with its ended client, takes its keys and its
+part-built sets with it (`src/state/table/retire.rs`); a reply on one of its blocks then
+opens under nothing and is dropped without an answer. A later session, even of a process
+on the same pid, inherits none of it.
 
 ## Authority
 
@@ -216,9 +227,12 @@ buffer and dropped without a reply (`src/main.rs`).
   - its acknowledgement is sent on to its first hop, so the sender stops
     resending it;
   - its fragments are rebuilt apart from replies;
-  the data of - a repliable message (`src/message/read.rs`) is delivered, as a
-    reply is, to the session holding a destination
-    (`src/server/handlers/route_forward.rs`).
+  - the data of a repliable message (`src/message/read.rs`) is delivered to the
+    one session that took the inbox with `OP_LISTEN_INBOX`
+    (`src/server/handlers/route_forward.rs`); with no such session it is
+    dropped. Whether a process may take the inbox is decided in one place,
+    `inbox_allowed` (`src/server/handlers/listen_inbox.rs`), which lets every
+    caller through until a grant signed by the kernel is checked there.
 
   `userland/nym_inbox_proofs` proves that the opening inverts the sealing,
   that a payload sealed to another key never reassembles, and that a
@@ -328,6 +342,6 @@ credit, no autonomous cover traffic schedule, and no `net.admin` principal (admi
 
 ## Further reading
 
-- [The Nym mixnet capsule](../../docs/handbook/network/nym.md), the handbook page.
-- [The SOCKS5 bridge and network routes](../../docs/handbook/network/socks5-and-routes.md),
+- [The Nym mixnet capsule](../../docs/security/anonymity-transports-nym.md), the handbook page.
+- [The SOCKS5 bridge and network routes](../../docs/using/privacy-network.md),
  how callers reach this capsule and how the chosen network is read.

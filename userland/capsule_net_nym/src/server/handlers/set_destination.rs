@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `OP_SET_DESTINATION`: bind a session to the identity of an exit, encryption key and
-//! gateway (100-byte body); a second session holding a destination gets `E_BUSY`.
+//! gateway (100-byte body). Any number of sessions hold destinations at once.
 
-use crate::protocol::{E_BAD_LEN, E_BUSY, E_NO_SESSION, E_OK, OP_SET_DESTINATION};
+use crate::protocol::{E_BAD_LEN, E_NO_SESSION, E_OK, OP_SET_DESTINATION};
 use crate::server::handlers::io::u32_at;
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;
@@ -31,6 +31,10 @@ use crate::state::TABLE;
 /// is where the packet is addressed; the encryption key is what the message
 /// inside it is sealed to. The identifier a destination also carries is sent
 /// as zeros, which is what a reference client puts there.
+///
+/// A reply carries no session id, yet it needs no rule about who else holds a
+/// destination: the reply block it came back on was built for one session,
+/// and its key was kept with the serial of that session (`surb/keys.rs`).
 pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let id = match u32_at(body, 0) {
         Ok(id) => id,
@@ -39,15 +43,8 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     if body.len() != 4 + 32 + 32 + 32 {
         return respond(pid, OP_SET_DESTINATION, E_BAD_LEN, req.request_id, 0, tx);
     }
-    let mut table = TABLE.lock();
-    // A pushed mixnet message carries no session id, so delivery is decided by
-    // which session holds a destination. Two would make that ambiguous, so the
-    // second is refused rather than mis-delivered later.
-    if table.sphinx_session_count() > 0 && !table.session_has_dest(pid, id) {
-        drop(table);
-        return respond(pid, OP_SET_DESTINATION, E_BUSY, req.request_id, 0, tx);
-    }
-    let errno = table
+    let errno = TABLE
+        .lock()
         .with_mut(pid, id, |s| {
             s.dest.copy_from_slice(&body[4..36]);
             s.dest_encryption.copy_from_slice(&body[36..68]);
@@ -56,6 +53,5 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
             E_OK
         })
         .unwrap_or(E_NO_SESSION);
-    drop(table);
     respond(pid, OP_SET_DESTINATION, errno, req.request_id, 0, tx);
 }

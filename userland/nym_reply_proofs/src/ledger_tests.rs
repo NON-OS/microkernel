@@ -32,7 +32,7 @@ fn id(set: u32, at: u8) -> [u8; 5] {
 
 fn take(ledger: &mut Ledger, now: i64, to: Option<&[u8; LEDGER_RECIPIENT]>) -> Vec<Resend> {
     let mut out = Vec::new();
-    ledger.due(now, to, &mut out);
+    ledger.due(now, to.map(core::slice::from_ref).unwrap_or(&[]), to, &mut out);
     out
 }
 
@@ -86,7 +86,7 @@ fn a_fragment_out_of_tries_is_given_up_not_resent() {
     let mut ledger = Ledger::new();
     ledger.sent(id(2, 1), EXIT_A, vec![0; 8], 0, 1_000, MAX_SENDS);
     let mut out = Vec::new();
-    let swept = ledger.due(1_000, Some(&EXIT_A), &mut out);
+    let swept = ledger.due(1_000, &[EXIT_A], Some(&EXIT_A), &mut out);
     assert!(out.is_empty());
     assert_eq!(swept.given_up, 1);
     assert!(ledger.is_empty());
@@ -100,11 +100,11 @@ fn fragments_for_an_exit_no_longer_in_use_are_dropped_at_once() {
     let mut out = Vec::new();
     // Long before either is due: a rotation must not leave the old exit
     // fragments to be resent to the new one.
-    let swept = ledger.due(1, Some(&EXIT_B), &mut out);
+    let swept = ledger.due(1, &[EXIT_B], Some(&EXIT_B), &mut out);
     assert!(out.is_empty());
     assert_eq!(swept.stale, 1);
     assert_eq!(ledger.len(), 1);
-    let swept = ledger.due(1, None, &mut out);
+    let swept = ledger.due(1, &[], None, &mut out);
     assert_eq!(swept.stale, 1, "no session left: nothing held is for anyone");
     assert!(ledger.is_empty());
 }
