@@ -18,11 +18,14 @@ interface IReward {
 }
 
 /// @notice halmos checks of the compiled slash-share accounting
-/// (bond_reward.vy through its harness) for every bond up to 2^96 wei:
-/// formal/Formal/Nox/Reward.lean's Covered after a distribution and after a
-/// harvest, and every token accounted for. A harvest that took more than was
-/// reserved would revert on the subtraction, so a check that reaches its
-/// asserts has also shown no harvest overdraws.
+/// (bond_reward.vy through its harness) for every bond up to 2^64 wei, about
+/// 18.4 NOX: a bound for the solver, not a property of the contract. Larger
+/// amounts rest on formal/Formal/Nox/Reward.lean, proved over unbounded
+/// naturals, and on the fuzzed runs of tests/test_bond_reward.py and
+/// tests/test_bond_invariant.py. Checked: Covered after a distribution and
+/// after harvests, and every token accounted for. A harvest that took more
+/// than was reserved would revert on the subtraction, so a check that
+/// reaches its asserts has also shown no harvest overdraws.
 contract BondRewardSymbolic {
     address internal constant A = address(0xa1);
     address internal constant B = address(0xb2);
@@ -50,7 +53,7 @@ contract BondRewardSymbolic {
 
     /// Reward.distribute: a slash spread over two bonds leaves both
     /// pending harvests within what was reserved.
-    function check_a_slash_is_covered(uint96 a, uint96 b, uint96 c) public {
+    function check_a_slash_is_covered(uint64 a, uint64 b, uint64 c) public {
         require(a > 0 && b > 0 && c > 0);
         r.join(A, a);
         r.join(B, b);
@@ -62,7 +65,7 @@ contract BondRewardSymbolic {
 
     /// Reward.harvest: harvests between two slashes are paid from what was
     /// reserved, and what stays reserved still covers what is pending.
-    function check_harvests_between_slashes(uint96 a, uint96 b, uint96 c, uint96 d) public {
+    function check_harvests_between_slashes(uint64 a, uint64 b, uint64 c, uint64 d) public {
         require(a > 0 && b > 0 && c > 0 && d > 0);
         r.join(A, a);
         r.join(B, b);
