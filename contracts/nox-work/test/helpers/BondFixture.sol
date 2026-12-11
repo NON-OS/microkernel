@@ -7,6 +7,7 @@ import {NoxMachineBond} from "../../src/NoxMachineBond.sol";
 import {INoxMachineBondTypes} from "../../src/interfaces/INoxMachineBondTypes.sol";
 import {Ids} from "../../src/lib/Ids.sol";
 import {Statements} from "../../src/lib/Statements.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {MockNox} from "./MockNox.sol";
 import {QuoteBuilder} from "./QuoteBuilder.sol";
 import {StatementSigner} from "./StatementSigner.sol";
@@ -26,7 +27,7 @@ abstract contract BondFixture is Test, StatementSigner {
     uint256 internal constant MIN_BOND = 1_000 ether;
     bytes32 internal constant DIGEST = keccak256("pcr digest of release 0.9.3");
 
-    MockNox internal nox;
+    IERC20 internal nox;
     NoxMachineBond internal bond;
     address internal timelock = makeAddr("timelock");
     address internal guardian = makeAddr("guardian");
@@ -37,13 +38,26 @@ abstract contract BondFixture is Test, StatementSigner {
     uint256 internal rigs;
 
     function setUp() public virtual {
-        vm.roll(1_000);
-        vm.warp(1_800_000_000);
-        nox = new MockNox();
+        clock();
+        nox = token();
         deploy();
         bytes32 selectHash = sha256(QuoteBuilder.selection());
         vm.prank(timelock);
         release = bond.publishRelease(selectHash, DIGEST, keccak256("manifest"));
+    }
+
+    function clock() internal virtual {
+        vm.roll(1_000);
+        vm.warp(1_800_000_000);
+    }
+
+    /// @dev The token every flow moves: a mock here, the real NOX on a fork.
+    function token() internal virtual returns (IERC20) {
+        return new MockNox();
+    }
+
+    function mint(address to, uint256 amount) internal virtual {
+        MockNox(address(nox)).mint(to, amount);
     }
 
     /// @dev The bond alone, with stand-in addresses as its settlement and
@@ -101,7 +115,7 @@ abstract contract BondFixture is Test, StatementSigner {
     function register(Rig memory g, uint256 amount) internal {
         enrol(g);
         (bytes memory q, bytes32 r, bytes32 s) = quoteFor(g, DIGEST);
-        nox.mint(g.owner, amount);
+        mint(g.owner, amount);
         vm.startPrank(g.owner);
         nox.approve(address(bond), amount);
         bond.register(registration(g), q, r, s, new bytes32[](0), amount);

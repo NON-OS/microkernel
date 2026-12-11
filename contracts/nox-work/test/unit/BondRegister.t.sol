@@ -21,7 +21,7 @@ contract BondRegisterTest is BondFixture {
 
     function _attempt(Rig memory g, bytes memory q, bytes32 r, bytes32 s, bytes4 err) private {
         INoxMachineBondTypes.Registration memory reg = registration(g);
-        nox.mint(g.owner, MIN_BOND);
+        mint(g.owner, MIN_BOND);
         vm.startPrank(g.owner);
         nox.approve(address(bond), MIN_BOND);
         vm.expectPartialRevert(err);

@@ -38,7 +38,7 @@ abstract contract WorkFixture is BondFixture {
     }
 
     function funded(address who, uint256 amount) internal returns (address) {
-        nox.mint(who, amount);
+        mint(who, amount);
         vm.prank(who);
         nox.approve(address(work), type(uint256).max);
         return who;

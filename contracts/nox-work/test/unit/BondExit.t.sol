@@ -74,7 +74,7 @@ contract BondExitTest is BondFixture {
 
     function test_topUpGrowsTheDrawWeight() public {
         Rig memory g = registered(MIN_BOND);
-        nox.mint(address(this), 500 ether);
+        mint(address(this), 500 ether);
         nox.approve(address(bond), 500 ether);
         bond.topUpBond(g.machineId, 500 ether);
         assertEq(bond.drawWeight(), MIN_BOND + 500 ether);

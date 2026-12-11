@@ -4,7 +4,7 @@
 pragma solidity 0.8.31;
 import {NoxWorkSettlement} from "../../src/NoxWorkSettlement.sol";
 import {Vouchers} from "../../src/lib/Vouchers.sol";
-import {MockNox} from "../helpers/MockNox.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {HandlerBase} from "./HandlerBase.sol";
 
 /// @notice Drives the settlement with bounded random calls from a few
@@ -13,7 +13,7 @@ import {HandlerBase} from "./HandlerBase.sol";
 contract WorkHandler is HandlerBase {
     constructor(
         NoxWorkSettlement work_,
-        MockNox nox_,
+        IERC20 nox_,
         bytes32[] memory paid_,
         bytes32[] memory escrowed_
     ) HandlerBase(work_, nox_, paid_, escrowed_) {}

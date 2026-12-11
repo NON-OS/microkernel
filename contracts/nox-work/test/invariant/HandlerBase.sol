@@ -5,6 +5,7 @@ pragma solidity 0.8.31;
 import {Test} from "forge-std/Test.sol";
 import {NoxWorkSettlement} from "../../src/NoxWorkSettlement.sol";
 import {Ids} from "../../src/lib/Ids.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {MockNox} from "../helpers/MockNox.sol";
 import {StatementSigner} from "../helpers/StatementSigner.sol";
 
@@ -12,7 +13,7 @@ import {StatementSigner} from "../helpers/StatementSigner.sol";
 /// orders or channels: bounties that lapse, withdrawals and time.
 abstract contract HandlerBase is Test, StatementSigner {
     NoxWorkSettlement internal work;
-    MockNox internal nox;
+    IERC20 internal nox;
     bytes32[] internal paid;
     bytes32[] internal escrowed;
     address[] public actors;
@@ -24,7 +25,7 @@ abstract contract HandlerBase is Test, StatementSigner {
 
     constructor(
         NoxWorkSettlement work_,
-        MockNox nox_,
+        IERC20 nox_,
         bytes32[] memory paid_,
         bytes32[] memory escrowed_
     ) {
@@ -36,7 +37,7 @@ abstract contract HandlerBase is Test, StatementSigner {
             (address a, uint256 k) = makeAddrAndKey(string.concat("actor", vm.toString(i)));
             actors.push(a);
             keys.push(k);
-            nox.mint(a, 1e30);
+            MockNox(address(nox)).mint(a, 1e30);
             vm.prank(a);
             nox.approve(address(work), type(uint256).max);
         }
