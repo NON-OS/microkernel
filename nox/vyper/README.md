@@ -187,6 +187,12 @@ runs. For every input:
 | `check_cap_monotone` | passed, 19 paths | `capAt_mono` |
 | `check_cap_doubles` | passed, 16 paths | `capAt_eq` |
 | `check_no_caller_changes_parameters` | passed, 27 paths: every state-changing function and an unknown selector, from any caller with any arguments | `caller_irrelevant` |
+| `check_slash_two_accounted` | passed, 15 paths: two stakers, one slashed; every token a bond, credit, reserve or carry | `Reward.lean` |
+| `check_slash_three_accounted` | passed, 20 paths: the same with three stakers | `Reward.lean` |
+| `check_harvest_two_covered` | passed, 25 paths: after the survivor harvests, what it is still owed is within the reserve | `Covered` |
+| `check_harvest_two_accounted` | passed, 27 paths | `Reward.lean` |
+| `check_slash_two_covered` | timed out at 1,800 s (16 paths), unproven. The claim, pending within the reserve after a slash, is carried by `Reward.lean` (`Covered`, over unbounded naturals) and the fuzzed runs of `test_bond_reward.py` and `test_bond_invariant.py` | `Covered` |
+| `check_slash_three_covered` | no answer after 40 minutes, stopped, unproven; carried as above. An earlier unsplit form, `check_a_slash_is_covered`, timed out at 3,000 s (37 paths) | `Covered` |
 
 Three must-fail checks run during development (the cap is always its
 start; the fee is never 12345; the work part uses fee / 4) each returned a
