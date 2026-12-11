@@ -45,3 +45,16 @@ fn a_footer_the_loader_would_not_read_is_refused() {
     assert!(matches!(signed(&img[..f], &anchors(&k)), Err(Refused::Image(_))), "no footer");
     assert!(matches!(signed(&[], &anchors(&k)), Err(Refused::Image(_))));
 }
+
+#[test]
+fn the_stage_requires_proof_for_a_native_kernel_path() {
+    let k = keys(8);
+    let mut path = [0; nonos_attest_path::LEN_V5];
+    path[..8].copy_from_slice(&nonos_attest_path::MAGIC_V5);
+    path[8] = nonos_attest_path::DEPTH_V5 as u8;
+    let (img, _) = image(&k, &kernel(), Some(&path), ROLLBACK);
+    assert_eq!(
+        signed(&img, &anchors(&k)).unwrap_err(),
+        Refused::Image(ImageValidationError::ProofRequired)
+    );
+}

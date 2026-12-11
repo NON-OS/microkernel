@@ -26,24 +26,38 @@ pub(super) fn verify_kernel_self_attestation(
         return;
     };
     result.proof_present = true;
+    result.native_path = trailer.starts_with(&nonos_attest_path::MAGIC_V5);
     result.proof_len = super::self_attest::proof_len(trailer);
     #[cfg(feature = "dev-attest")]
     if trailer.starts_with(&nonos_attest_path::MAGIC) {
-        result.path_attested = super::self_attest::verify_kernel_path_only(parsed.kernel_bytes, trailer);
+        result.path_attested =
+            super::self_attest::verify_kernel_path_only(parsed.kernel_bytes, trailer);
         if result.path_attested {
-            log_info("kernel_verify", "development kernel: path verified, no STARK proof, never a release");
+            log_info(
+                "kernel_verify",
+                "development kernel: path verified, no STARK proof, never a release",
+            );
         } else {
             log_error("kernel_verify", "kernel self-attestation path FAILED");
         }
         return;
     }
-    if !trailer.starts_with(&nonos_attest_path::MAGIC_V4) {
-        log_error("kernel_verify", "proof footer is not a v4 self-attestation trailer");
+    if result.native_path && !cfg!(feature = "dev-attest") {
+        log_error("kernel_verify", "native kernel membership requires a release proof");
+        return;
+    }
+    if !result.native_path && !trailer.starts_with(&nonos_attest_path::MAGIC_V4) {
+        log_error("kernel_verify", "kernel membership trailer format is not recognized");
         return;
     }
     if super::self_attest::verify_kernel_self_attestation(parsed.kernel_bytes, trailer) {
         result.path_attested = true;
-        log_info("kernel_verify", "kernel self-attestation path and STARK verified");
+        let verdict = if result.native_path {
+            "development kernel: native path verified"
+        } else {
+            "kernel self-attestation path and STARK verified"
+        };
+        log_info("kernel_verify", verdict);
     } else {
         result.path_attested = false;
         log_error("kernel_verify", "kernel self-attestation FAILED");

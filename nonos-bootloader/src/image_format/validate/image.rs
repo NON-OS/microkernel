@@ -51,11 +51,14 @@ fn validate_proof_if_present(parsed: &ParsedImage<'_>) -> Result<(), ImageValida
          * A shape check only; kernel_verify checks the trailer itself. The
          * magic comes from the path crate, never a copy of it.
          */
-        let v4 = proof_bytes.starts_with(&nonos_attest_path::MAGIC_V4);
-        // The trailer of a development kernel is the path alone (dev-attest only).
+        let stark = proof_bytes.starts_with(&nonos_attest_path::MAGIC_V4);
+        let native = proof_bytes.starts_with(&nonos_attest_path::MAGIC_V5);
+        if native && !cfg!(feature = "dev-attest") {
+            return Err(ImageValidationError::ProofRequired);
+        }
         let path_only =
             cfg!(feature = "dev-attest") && proof_bytes.starts_with(&nonos_attest_path::MAGIC);
-        if !v4 && !path_only {
+        if !stark && !native && !path_only {
             return Err(ImageValidationError::ProofMagicInvalid);
         }
     }

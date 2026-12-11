@@ -21,16 +21,21 @@ use super::state::State;
 use crate::display::text::Text;
 use crate::kernel_verify::CryptoVerifyResult;
 
-/// The v4 trailer: its path and its STARK pass or fail together. The root is
-/// the one the path folded to, which `attest_policy` gives only once it has.
+/// Report the checked enrolment format and the result of its checks.
 pub fn trailer(c: &CryptoVerifyResult) -> Row {
     let t = Text::new();
     let (state, detail) = if !c.proof_present {
-        (State::Absent, t.push(b"no v4 trailer in a valid footer"))
+        (State::Absent, t.push(b"no membership trailer in a valid footer"))
     } else if c.path_attested {
         let root = c.attest_policy().kernel_root;
-        let t = t.push(b"STARK + path, proof ").size(c.proof_len);
+        let t = if c.native_path {
+            t.push(b"development native path")
+        } else {
+            t.push(b"STARK + path, proof ").size(c.proof_len)
+        };
         (State::Verified, t.push(b", root ").hex(&root[..4]))
+    } else if c.native_path {
+        (State::Failed, t.push(b"native membership did not verify"))
     } else if c.proof_len == 0 {
         (State::Failed, t.push(b"not a v4 kernel trailer"))
     } else {

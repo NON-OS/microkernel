@@ -24,5 +24,5 @@ pub mod slot;
 mod verdict;
 
 pub use error::BootError;
-pub use membership::{membership, BOOT_EPOCH, DEPTH};
+pub use membership::{kernel_membership, membership, BOOT_EPOCH, DEPTH};
 pub use verdict::{measured, self_reported, Admitted};

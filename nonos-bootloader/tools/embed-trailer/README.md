@@ -9,15 +9,15 @@ kernel image. It runs after `sign-kernel` and before the image goes on the ESP.
 
 - reads the signed image and its 64-byte `NONOSIMG` footer, and requires the
   signature bundle to start right after the kernel;
-- reads the trailer `nonos-stark-enroll kernel` wrote for this kernel, and
-  refuses any file that does not start with the v4 magic `NATTV4`
-  (`nonos_attest_path::MAGIC_V4`);
+- requires a well-formed v4 kernel trailer by default. A development build can
+  pass `--path-only` to carry an enrolled `NZKPATH2` path or a legacy path;
 - writes a new image: the kernel, the signature bundle, the trailer, then a new
   footer with `FLAG_HAS_ZK_PROOF` set and the proof offset and size filled in.
   The rollback index and signature algorithm are copied from the signed image.
 
-The trailer is carried byte for byte. The tool does not check it against the
-kernel; the bootloader does, path and STARK both, before it jumps.
+The tool carries the trailer byte for byte. The release bootloader checks both
+the path and the STARK against the measured kernel before it jumps. A
+development bootloader checks the path under its enrolled root.
 
 The make rule builds `kernel_attested.bin` from `kernel_signed.bin`; the seal
 (`nix run .#seal`) runs the same step on the kernel the flake built.
@@ -41,6 +41,6 @@ it as `attest-poc`.
 
 ## Related
 
-- [The host of the bootloader tools](../../../docs/handbook/bootloader.md)
-- [The STARK layer](../../../docs/handbook/trust/stark.md)
-- [Signing](../../../docs/handbook/trust/signing.md)
+- [The host of the bootloader tools](../../../docs/security/boot-chain-and-signatures.md)
+- [The STARK layer](../../../docs/security/stark-attestation.md)
+- [Signing](../../../docs/userland/signing-and-publisher-keys.md)

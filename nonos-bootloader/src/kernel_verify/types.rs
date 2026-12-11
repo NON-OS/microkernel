@@ -25,6 +25,7 @@ pub struct CryptoVerifyResult {
     pub signature_present: bool,
     pub path_attested: bool,
     pub proof_present: bool,
+    pub(crate) native_path: bool,
     pub proof_len: usize,
 }
 
@@ -38,6 +39,7 @@ impl Default for CryptoVerifyResult {
             signature_present: false,
             path_attested: false,
             proof_present: false,
+            native_path: false,
             proof_len: 0,
         }
     }

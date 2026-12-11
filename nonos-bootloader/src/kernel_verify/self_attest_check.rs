@@ -14,26 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_attest_path::{boot_context, parse_v4, root_words, verify, Kind};
-use nonos_boot_measure::gate::slot::verify_slot;
-use nox_verify::attest::{words, KIND_KERNEL};
-use nox_verify::statements::ATTEST;
+use nonos_boot_measure::gate::kernel_membership;
 
-pub(crate) const DEPTH: usize = 8;
-pub(crate) const BOOT_EPOCH: u64 = 1;
+pub(crate) use nonos_boot_measure::gate::{BOOT_EPOCH, DEPTH};
 
 #[must_use = "the boot chain must halt if the kernel does not self-attest"]
 pub fn attests_under(root: &[u8; 32], kernel_bytes: &[u8], trailer: &[u8]) -> bool {
-    if *root == [0u8; 32] {
-        return false;
-    }
-    let Some(v) = parse_v4(trailer, Kind::Kernel, ATTEST.max_proof_bytes) else {
-        return false;
-    };
-    let ctx = boot_context(blake3::hash(kernel_bytes).as_bytes(), BOOT_EPOCH);
-    if !verify(root, DEPTH, Kind::Kernel, &ctx, v.path) {
-        return false;
-    }
-    let publics = root_words(root).and_then(|r| words(r, &ctx, KIND_KERNEL));
-    publics.is_some_and(|w| verify_slot(v.proof, &w).is_ok())
+    kernel_membership(root, blake3::hash(kernel_bytes).as_bytes(), trailer).is_ok()
 }

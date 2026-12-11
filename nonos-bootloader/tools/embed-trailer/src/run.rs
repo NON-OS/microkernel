@@ -30,9 +30,19 @@ pub fn run_attestation(args: &Args) -> Result<()> {
     let kernel_hash = compute_kernel_hash(&kernel.kernel_bytes);
     let trailer = fs::read(&args.proof_file)
         .with_context(|| format!("Failed to read proof file: {}", args.proof_file.display()))?;
+    if trailer.starts_with(&nonos_attest_path::MAGIC_V5) && !args.path_only {
+        bail!("native kernel membership requires a release proof");
+    }
+    let native = args.path_only && nonos_attest_path::slot_of(&trailer).is_some();
+    let stark = nonos_attest_path::parse_v4(
+        &trailer,
+        nonos_attest_path::Kind::Kernel,
+        nonos_attest_path::MAX_PROOF_V4,
+    )
+    .is_some();
     let path_only = args.path_only && trailer.starts_with(&nonos_attest_path::MAGIC);
-    if !path_only && !trailer.starts_with(&nonos_attest_path::MAGIC_V4) {
-        bail!("{} is not a v4 self-attestation trailer", args.proof_file.display());
+    if !native && !stark && !path_only {
+        bail!("{} has an invalid kernel membership trailer", args.proof_file.display());
     }
     if args.verbose {
         println!("Signed kernel: {} bytes", kernel.raw_bytes.len());
