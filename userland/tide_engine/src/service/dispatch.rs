@@ -65,6 +65,7 @@ impl Service {
             }
             Op::Receipt => self.receipt(r, out),
             Op::Status => self.status(host, r, out),
+            Op::Record => self.record(r, out),
         };
         match answer {
             Ok(n) => Ok(n),

@@ -35,6 +35,7 @@ mod prefix;
 mod quant_k;
 mod quant_q5;
 mod quant_q8;
+mod records;
 mod rope;
 mod sampler;
 mod service;

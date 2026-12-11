@@ -23,6 +23,7 @@ mod finish;
 mod hibernate;
 mod prefix;
 mod receipts;
+mod record;
 mod request;
 mod runner;
 mod session;
@@ -34,6 +35,7 @@ mod wave_plan;
 
 pub use hibernate::Vault;
 pub use prefix::Prefix;
+pub use record::{replay, ReplayError};
 pub use request::Request;
 pub use runner::{Resident, Runner, Streamed};
 pub use session::{Draft, Session, SessionSpec};

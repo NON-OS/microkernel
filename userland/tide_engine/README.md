@@ -298,6 +298,17 @@ in the class they name; and the scalar class gives the same receipts on
 aarch64 as on x86-64. What remains for a hardware run: two physical
 machines of one class, which the design and these runs predict agree.
 
+A receipt is checked by re-execution through its inference record (the
+engine ABI `record`: the receipt with its context and output), which the
+receipt chain attaches as evidence of AI work. `tide-det ... avx2 resident
+DIR` wrote the four requests' records above; `tide-replay`, a separate
+process, re-ran all four on the scalar class and one through the tide, each
+to the same 24 tokens; a record with one output token changed failed its
+stream check, and a record given the file of another model was refused for
+naming another model. The proofs re-run records of the second request of a session, sampled, at the f16 and 4-bit widths, show a changed output fails at
+the token it changed, refuse a fast-mode record, and read a record through
+the bytes of the service.
+
 ## Gate M8: agents as processes
 
 A session that is not riding the waves can sleep: its cache is written to

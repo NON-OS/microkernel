@@ -82,6 +82,14 @@ impl Service {
         reply(out, Op::Receipt, &receipt, &[])
     }
 
+    pub(super) fn record(&mut self, r: &mut Reader, out: &mut [u8]) -> Result<usize, i32> {
+        let h: Handle = only(r)?;
+        done(r)?;
+        let (model, local) = ((h.id >> LOCAL_BITS) as u32, h.id & ((1 << LOCAL_BITS) - 1));
+        let (head, context, output) = self.model(model)?.engine.record(local)?;
+        reply(out, Op::Record, &head, &[&context, &output])
+    }
+
     pub(super) fn status(
         &mut self,
         host: &mut dyn Host,
