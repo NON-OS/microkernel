@@ -100,18 +100,42 @@ fn step(w: &mut World, r: &mut Rng) {
     m.words[0] = r.next(1000) as u64;
     let h = &mut w.h;
     match r.next(18) {
-        0 => drop(make(h, p, k, [KIND_ENDPOINT, KIND_NOTIFICATION][r.next(2)], slot)),
-        1 | 2 => drop(send(h, p, k, t, [1, slot][r.next(2)], m, r.next(2) == 0, [0, slot][r.next(2)])),
-        3 | 4 => drop(receive(h, p, k, t, [1, slot][r.next(2)], [0, 1 + r.next(SLOTS - 1) as u32][r.next(2)])),
-        5 => drop(reply(h, p, k, m)),
-        6 | 7 => drop(poll(h, p, k, t)),
-        8 => drop(give_up(h, p, k, t)),
-        9 => drop(signal(h, p, k, 2, 1 << r.next(64))),
-        10 => drop(wait(h, p, k, t, 2, true)),
-        11 => drop(run(h, p, k, Call::Copy { src: slot, dst: 1 + r.next(SLOTS - 1) as u32, rights: r.next(8) as u16 })),
-        12 => drop(run(h, p, k, Call::Delete { slot })),
-        13 => drop(run(h, p, k, Call::Revoke { slot })),
-        14 => drop(run(h, p, k, Call::Move { src: slot, dst: 1 + r.next(SLOTS - 1) as u32 })),
+        0 => {
+            let _ = make(h, p, k, [KIND_ENDPOINT, KIND_NOTIFICATION][r.next(2)], slot);
+        }
+        1 | 2 => {
+            let _ = send(h, p, k, t, [1, slot][r.next(2)], m, r.next(2) == 0, [0, slot][r.next(2)]);
+        }
+        3 | 4 => {
+            let _ = receive(h, p, k, t, [1, slot][r.next(2)], [0, 1 + r.next(SLOTS - 1) as u32][r.next(2)]);
+        }
+        5 => {
+            let _ = reply(h, p, k, m);
+        }
+        6 | 7 => {
+            let _ = poll(h, p, k, t);
+        }
+        8 => {
+            let _ = give_up(h, p, k, t);
+        }
+        9 => {
+            let _ = signal(h, p, k, 2, 1 << r.next(64));
+        }
+        10 => {
+            let _ = wait(h, p, k, t, 2, true);
+        }
+        11 => {
+            let _ = run(h, p, k, Call::Copy { src: slot, dst: 1 + r.next(SLOTS - 1) as u32, rights: r.next(8) as u16 });
+        }
+        12 => {
+            let _ = run(h, p, k, Call::Delete { slot });
+        }
+        13 => {
+            let _ = run(h, p, k, Call::Revoke { slot });
+        }
+        14 => {
+            let _ = run(h, p, k, Call::Move { src: slot, dst: 1 + r.next(SLOTS - 1) as u32 });
+        }
         15 | 16 => revoke_under_a_waiter(w),
         _ => {
             if leave(h, p, k, t) || !h.owned(p, k) {
@@ -135,7 +159,7 @@ fn revoke_under_a_waiter(w: &mut World) {
     }
     if let Some(q) = target {
         let k = key(w, q.pid);
-        drop(run(&mut w.h, q.pid, k, Call::Revoke { slot: q.handle }));
+        let _ = run(&mut w.h, q.pid, k, Call::Revoke { slot: q.handle });
     }
 }
 
