@@ -69,8 +69,38 @@ pin.
 does not verify. 117.7 kB proofs; 206.5 s at one thread and 61.5 s at
 four, 1.3 GB peak. The wallet does not use this prover.
 
+## The wallet transfer in a browser
+
+Headless Chrome 158 on the same host, from the root of the pin, each
+proof equal byte for byte to `spec/t1/proof.bin`:
+
+| Module | Threads | Median | p90 | Command |
+|---|---:|---:|---:|---|
+| one thread | 1 | 5.770 s | 7.417 s | `node nox_prove_wasm/js/bench.mjs <wasm> 10` |
+| shared memory | 1 | 5.193 s | 5.568 s | `node nox_prove_wasm/js/bench-threads.mjs <wasm> 5 1 2 4` |
+| shared memory | 2 | 3.063 s | 3.709 s | the same |
+| shared memory | 4 | 2.041 s | 2.407 s | the same |
+
+The one-thread module is `cargo build --profile wallet -p nox_prove_wasm
+--target wasm32-unknown-unknown`; the shared memory module is
+`bash nox_prove_wasm/js/build-threads.sh`. `node nox_prove_wasm/js/check.mjs
+<wasm>` proves both pinned statements in wasm and finds each equal to its
+pinned proof. A page with cross-origin isolation proves in about 2 s on
+four cores; a page without it takes the one-thread module, above 5 s.
+
+## The pool transaction
+
+NON-OS/shielded-pool `146af89`, from `contracts/test`, with
+`python3 anvil_gas.py --anvil <anvil>`: the state titanoboa built for each
+call set on a fresh anvil chain (Osaka), the same calldata sent as a
+transaction, and the two figures equal.
+
+| Transaction | Gas |
+|---|---:|
+| private transfer, first writes | 2,405,753 |
+| private transfer, steady state | 2,363,653 |
+| withdrawal through handleOps | 2,637,901 |
+
 ## Not measured here
 
-The whole transfer and withdrawal through the pool, and a proof inside
-a browser or on a phone, are not in this table: they wait for a
-command that lives in a repository and a named device.
+A proof on a phone waits for a named device.
