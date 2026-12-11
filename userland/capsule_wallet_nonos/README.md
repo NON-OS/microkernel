@@ -6,9 +6,9 @@ privately through the NOX Shield on Sepolia. It never holds the private key. The
 `capsule_keyring`, which generates it from a BIP39 phrase, derives
 `m/44'/60'/0'/0/0`, signs on request and seals it to the TPM of the machine; the
 wallet asks for each of those over IPC and keeps only the sealed blob. The
-handbook page is [docs/handbook/apps/wallet.md](../../docs/handbook/apps/wallet.md),
+page is [docs/using/wallet.md](../../docs/using/wallet.md),
 and what 0.9.2 does flow by flow is in
-[wallet-0.9.2-notes.md](../../docs/handbook/apps/wallet-0.9.2-notes.md).
+[wallet-0.9.2-notes.md](../../docs/using/wallet.md).
 
 ## Microkernel contract
 
@@ -39,6 +39,14 @@ and what 0.9.2 does flow by flow is in
   RPC host, the NOX and USDC contracts, staking (mainnet) and the shield pool
   (Sepolia). A switch drops every reading and review from the other network,
   closes the shield store, and is held while a broadcast or shield job runs.
+- **Local dev chain.** A development or lab image (the `dev-chain` feature,
+  through `CAPSULE_DEV_CARGO_FEATURES`) adds a third network, chain 31337, the
+  devnet of `nox/vyper/tools/devnet.py`. It holds one RPC name, which route
+  link dials directly at the address the boot lane (`--dev-chain` of
+  `nix run .#qemu`) forwards to the host node; screens name the network and
+  never that address or port. A release has no such network
+  (`userland/wallet_proofs/src/dev_chain_tests.rs`,
+  `scripts/check_devnet_feature.py`, `nox/vyper/docs/operations.md`).
 - **Reads.** One JSON-RPC batch per refresh (`src/wallet/net/read_snapshot.rs`)
   over one TLS 1.3 connection, stepped a slice per tick (`src/wallet/net/step`).
   A direct socket sends at the payload of most one call frame per send

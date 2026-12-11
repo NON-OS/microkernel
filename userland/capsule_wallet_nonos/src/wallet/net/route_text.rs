@@ -33,6 +33,9 @@ pub fn route_value(route: Option<WalletRoute>) -> &'static str {
         Some(WalletRoute::Nym(_)) => "public RPC via Nym",
         Some(WalletRoute::Anon(_)) => "public RPC via Tor",
         Some(WalletRoute::Down(_)) => "no route",
+        /* The network by name, never where the boot lane sends it. */
+        #[cfg(feature = "dev-chain")]
+        Some(WalletRoute::Local) => "Local dev chain, directly",
         None => "public RPC",
     }
 }

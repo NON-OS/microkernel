@@ -38,6 +38,13 @@ mod wallet_route_now;
  * `super::Route`, the way wallet_proofs compiles them. */
 use nonos_route_link::Route;
 
+/* The RPC name of Local dev chain (P5), named once here so the network table
+ * reaches it the way wallet_proofs compiles it. */
+#[cfg(feature = "dev-chain")]
+pub mod devnet {
+    pub use nonos_route_link::DEVNET_RPC_HOST;
+}
+
 pub use route_text::{route_part, route_value};
 pub use status::NetStatus;
 pub use wallet_route::WalletRoute;

@@ -30,6 +30,9 @@ pub const WAITING: &str =
 pub fn refused(route: WalletRoute) -> Option<&'static str> {
     match route {
         WalletRoute::Nym(_) | WalletRoute::Anon(_) => None,
+        /* Local dev chain: its one name, refused on any other (step/open.rs). */
+        #[cfg(feature = "dev-chain")]
+        WalletRoute::Local => None,
         WalletRoute::Down(_) => Some(WAITING),
     }
 }

@@ -58,7 +58,10 @@ pub fn done(state: &State, fb: &mut PaintBuffer) {
             hash.push_str(&format!("{b:02x}"));
         }
         y += value_block(fb, c.x, y, c.w, &hash) + GAP;
-        y += fact(fb, c.x, y, c.w, "look it up at", chain::current().explorer);
+        /* Local dev chain has no explorer to name. */
+        if !chain::current().explorer.is_empty() {
+            y += fact(fb, c.x, y, c.w, "look it up at", chain::current().explorer);
+        }
     }
     hits::reach(y, state.scroll, l.content_bottom);
     end(fb, &spec, &mut l);

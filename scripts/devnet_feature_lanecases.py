@@ -19,7 +19,7 @@ import json
 import devnet_feature_lanes as lanes
 import devnet_feature_scan as scan
 
-CAPS = {"userland/capsule_nox_settle"}
+CAPS = {"userland/capsule_nox_settle", "userland/capsule_wallet_nonos"}
 
 
 def lane(key, args="--features devnet"):
@@ -38,6 +38,9 @@ def lane_cases():
         (lane("userland/route_link_proofs+direct-route", "--features direct-route"), True),
         (lane("userland/route_link_proofs+direct-route", "--features devnet"), False),
         (lane("userland/capsule_nox_settle+direct-route", "--features direct-route"), False),
+        (lane("userland/wallet_proofs+dev-chain", "--features dev-chain"), True),
+        (lane("userland/capsule_wallet_nonos+dev-chain", "--features dev-chain"), False),
+        (lane("userland/wallet_proofs", "--features dev-chain"), False),
         (lanes.lanes(lanes.LANES, "{", CAPS), False),
         (scan.anywhere("tools/nix/capsules.nix", 'cargoFeatures = "--features devnet";'), False),
     ]

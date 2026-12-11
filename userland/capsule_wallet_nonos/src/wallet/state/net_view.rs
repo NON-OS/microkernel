@@ -34,8 +34,9 @@ pub struct Network {
     /// The refresh under way, stepped a slice per tick so the window never
     /// waits on the network. None between refreshes.
     pub job: Option<Job>,
-    /// The last whole read of mainnet (0) and Sepolia (1), for the screens.
-    pub last_read: [Option<LastRead>; 2],
+    /// The last whole read of each network, in `chain::NETWORKS` order, for
+    /// the screens.
+    pub last_read: [Option<LastRead>; crate::wallet::chain::COUNT],
 }
 
 impl Network {
@@ -46,7 +47,7 @@ impl Network {
             rail_count: 0,
             probe_step: 0,
             job: None,
-            last_read: [None, None],
+            last_read: [None; crate::wallet::chain::COUNT],
         }
     }
 }

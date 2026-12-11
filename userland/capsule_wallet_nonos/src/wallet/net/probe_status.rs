@@ -25,11 +25,7 @@ pub fn probe_status(
 ) -> &'static [u8] {
     if tls.chain_id {
         /* The chain id the node gave is that of the picked network. */
-        if crate::wallet::chain::is_sepolia() {
-            b"connected to Sepolia"
-        } else {
-            b"connected to Ethereum mainnet"
-        }
+        crate::wallet::chain::current().connected.as_bytes()
     } else if tls.client_finished {
         b"rpc client finish"
     } else if tls.finished {

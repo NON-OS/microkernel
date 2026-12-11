@@ -44,10 +44,12 @@ pub(in crate::wallet::event) fn finish(state: &mut State, finished: Finished) ->
                     if let Some(block) = snap.head {
                         let route = state.net.link.route.map_or("", |r| r.label());
                         let at_ms = nonos_libc::mk_uptime_ms();
+                        /* As the screens may say it: Local dev chain by name. */
+                        let host = crate::wallet::chain::host_shown(host);
                         let read =
                             crate::wallet::net::last_read::LastRead { block, host, route, at_ms };
-                        let slot = &mut state.net.last_read
-                            [usize::from(crate::wallet::chain::is_sepolia())];
+                        let slot =
+                            &mut state.net.last_read[usize::from(crate::wallet::chain::picked())];
                         newer = slot.is_none_or(|r| r.block != block || r.host != host);
                         *slot = Some(read);
                     }
