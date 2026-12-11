@@ -24,7 +24,7 @@ theorem hardware_broker_dma_import_table_rule_Import_Insts_CoreCmpEq_assert_fiel
   | no_sorry (unfold hardware.broker.dma.import.table_rule.Import.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.dma.import.table_rule.Import.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.Import.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.Import.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `clone` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -40,7 +40,7 @@ theorem hardware_broker_dma_import_table_rule_UnimportError_Insts_CoreCloneClone
   | no_sorry (unfold hardware.broker.dma.import.table_rule.UnimportError.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.dma.import.table_rule.UnimportError.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.UnimportError.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.UnimportError.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -56,7 +56,7 @@ theorem hardware_broker_dma_import_table_rule_UnimportError_Insts_CoreCmpPartial
   | no_sorry (unfold hardware.broker.dma.import.table_rule.UnimportError.Insts.CoreCmpPartialEqUnimportError.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.dma.import.table_rule.UnimportError.Insts.CoreCmpPartialEqUnimportError.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.UnimportError.Insts.CoreCmpPartialEqUnimportError.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.UnimportError.Insts.CoreCmpPartialEqUnimportError.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -72,39 +72,55 @@ theorem hardware_broker_dma_import_table_rule_UnimportError_Insts_CoreCmpEq_asse
   | no_sorry (unfold hardware.broker.dma.import.table_rule.UnimportError.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.dma.import.table_rule.UnimportError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.UnimportError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.UnimportError.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
-/-- `call_mut` never fails. Tagged so that the functions calling it can
+/-- `for_attach` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
-theorem hardware_broker_dma_import_table_rule_held_by_closure_Insts_CoreOpsFunctionFnMutTupleSharedSharedImportBool_call_mut_never_fails (c : hardware.broker.dma.import.table_rule.held_by.closure) (tupled_args : hardware.broker.dma.import.table_rule.Import) :
-    hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut c tupled_args ⦃ _ => True ⦄ := by
+theorem hardware_broker_dma_import_table_rule_for_attach_never_fails (i : hardware.broker.dma.import.table_rule.Import) (pid : Std.U32) (handle : Std.U64) :
+    hardware.broker.dma.import.table_rule.for_attach i pid handle ⦃ _ => True ⦄ := by
   first
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (simp [hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut, lift])
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut; simp_all)
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_attach; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.dma.import.table_rule.for_attach, lift])
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_attach; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_attach; simp_all)
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_attach; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_attach; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_attach; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_attach; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
-/-- `call_once` never fails. Tagged so that the functions calling it can
+/-- `for_device` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
-theorem hardware_broker_dma_import_table_rule_held_by_closure_Insts_CoreOpsFunctionFnOnceTupleSharedSharedImportBool_call_once_never_fails (c : hardware.broker.dma.import.table_rule.held_by.closure) (i : hardware.broker.dma.import.table_rule.Import) :
-    hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once c i ⦃ _ => True ⦄ := by
+theorem hardware_broker_dma_import_table_rule_for_device_never_fails (i : hardware.broker.dma.import.table_rule.Import) (pid : Std.U32) (device_id : Std.U64) :
+    hardware.broker.dma.import.table_rule.for_device i pid device_id ⦃ _ => True ⦄ := by
   first
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (simp [hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once, lift])
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once; simp_all)
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_device; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.dma.import.table_rule.for_device, lift])
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_device; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_device; simp_all)
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_device; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_device; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_device; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_device; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `for_pid` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_dma_import_table_rule_for_pid_never_fails (i : hardware.broker.dma.import.table_rule.Import) (pid : Std.U32) :
+    hardware.broker.dma.import.table_rule.for_pid i pid ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_pid; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.dma.import.table_rule.for_pid, lift])
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_pid; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_pid; simp_all)
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_pid; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_pid; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_pid; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.for_pid; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `call_mut` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -120,7 +136,7 @@ theorem hardware_broker_dma_import_table_rule_take_one_closure_Insts_CoreOpsFunc
   | no_sorry (unfold hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `call_once` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -136,14 +152,32 @@ theorem hardware_broker_dma_import_table_rule_take_one_closure_Insts_CoreOpsFunc
   | no_sorry (unfold hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+
+/-- `drain_gives_run_back` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem hardware_broker_dma_import_table_rule_drain_gives_run_back_never_fails (i : hardware.broker.dma.import.table_rule.Import) :
+    hardware.broker.dma.import.table_rule.drain_gives_run_back i ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.drain_gives_run_back; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [hardware.broker.dma.import.table_rule.drain_gives_run_back, lift])
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.drain_gives_run_back; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.drain_gives_run_back; simp_all)
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.drain_gives_run_back; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.drain_gives_run_back; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.drain_gives_run_back; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold hardware.broker.dma.import.table_rule.drain_gives_run_back; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut, hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModHardwareBrokerDmaImportTableRuleRefinement.hardware_broker_dma_import_table_rule_Import_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerDmaImportTableRuleRefinement.hardware_broker_dma_import_table_rule_UnimportError_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerDmaImportTableRuleRefinement.hardware_broker_dma_import_table_rule_UnimportError_Insts_CoreCmpPartialEqUnimportError_eq_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerDmaImportTableRuleRefinement.hardware_broker_dma_import_table_rule_UnimportError_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
-#print axioms NonosExtraction.ModHardwareBrokerDmaImportTableRuleRefinement.hardware_broker_dma_import_table_rule_held_by_closure_Insts_CoreOpsFunctionFnMutTupleSharedSharedImportBool_call_mut_never_fails
-#print axioms NonosExtraction.ModHardwareBrokerDmaImportTableRuleRefinement.hardware_broker_dma_import_table_rule_held_by_closure_Insts_CoreOpsFunctionFnOnceTupleSharedSharedImportBool_call_once_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerDmaImportTableRuleRefinement.hardware_broker_dma_import_table_rule_for_attach_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerDmaImportTableRuleRefinement.hardware_broker_dma_import_table_rule_for_device_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerDmaImportTableRuleRefinement.hardware_broker_dma_import_table_rule_for_pid_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerDmaImportTableRuleRefinement.hardware_broker_dma_import_table_rule_take_one_closure_Insts_CoreOpsFunctionFnMutTupleSharedImportBool_call_mut_never_fails
 #print axioms NonosExtraction.ModHardwareBrokerDmaImportTableRuleRefinement.hardware_broker_dma_import_table_rule_take_one_closure_Insts_CoreOpsFunctionFnOnceTupleSharedImportBool_call_once_never_fails
+#print axioms NonosExtraction.ModHardwareBrokerDmaImportTableRuleRefinement.hardware_broker_dma_import_table_rule_drain_gives_run_back_never_fails
 end NonosExtraction.ModHardwareBrokerDmaImportTableRuleRefinement
