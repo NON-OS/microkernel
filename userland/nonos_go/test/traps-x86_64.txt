@@ -1,0 +1,7 @@
+runtime.exitThread.abi0
+runtime.nonosExitSelf.abi0
+runtime.nonosSyscall6.abi0
+runtime.nonosThreadSpawn.abi0
+runtime.nonosThreadStart.abi0
+runtime.settls.abi0
+syscall.rawSyscall6.abi0

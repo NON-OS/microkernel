@@ -33,7 +33,7 @@ In `patches/`, applied in order to the source of the release tarball:
 ## Build
 
 ```
-userland/nonos_go/build.sh [out-dir]       # default target/nonos_go
+userland/nonos_go/build.sh [out-dir [arch...]]   # default target/nonos_go, x86_64 and aarch64
 ```
 
 It needs a Go of 1.24.6 or later on the build machine (`GOROOT_BOOTSTRAP`,
@@ -41,7 +41,30 @@ or `go` on the PATH), fetches `go1.27.4.src.tar.gz` from go.dev and checks
 its sha256 (or takes `GO_SRC_TARBALL`), applies the patches to a fresh tree,
 runs `make.bash`, and then builds every standard library package with code
 for both `nonos/amd64` and `nonos/arm64`; a package that does not compile
-fails the build.
+fails the build. One toolchain serves both machines, so there is one
+out-dir; `arch` (`x86_64`, `aarch64`) narrows the standard library build
+and the check below to one of them.
+
+## Native, checked
+
+The port carries its own system-call layer: assembly entries of the
+runtime and of `syscall` hold every trap, seven on amd64
+(`test/traps-x86_64.txt`) and six on arm64 (`test/traps-aarch64.txt`, which
+has no `settls`), and no other Go code traps. For each machine `build.sh`
+builds `test/native` and holds it to `tools/nonos-native-check program
+--traps` with the list of that machine: a static PIE for the machine, no
+loader, only `R_X86_64_RELATIVE` or `R_AARCH64_RELATIVE` relocations, and
+every trap (`SYSCALL`, `SYSENTER` or `INT` on amd64, `SVC` on arm64, read
+with `llvm-objdump`) in one of those entries. The entries are held by
+name: every Go program links each of them from the runtime, so a program
+cannot bring a function of its own under one of the names.
+`userland/capsule_go_proof/build.sh` holds the proof program to the same
+check before it writes it, for the make build and the Nix build alike.
+`test/run.sh [out [arch]]` checks the same for `test/native` and for the
+proof program, that every entry the list names is in the program, and that
+`test/trap`, which traps in assembly of its own, is refused. Nothing is
+run, so it is the same check for both machines; the build machine runs no
+arm64 program.
 
 ## Test
 

@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
-# Build the Go toolchain with the NONOS port (GOOS=nonos, GOARCH=amd64):
+# Build the Go toolchain with the NONOS port (GOOS=nonos, GOARCH=amd64 and arm64):
 # the go1.27.4 release source with the patches in patches/ applied, built
 # by an existing Go toolchain on the build machine. The result is an
 # ordinary Go installation for the build machine that also targets NONOS:
 #
 #   GOOS=nonos GOARCH=amd64 $OUT/go/bin/go build -o prog .
 #
-# gives a static PIE that runs as a NONOS capsule.
+# gives a static PIE that runs as a NONOS capsule; GOARCH=arm64 gives the
+# aarch64 one. One toolchain serves both machines, so there is one out-dir.
 #
-#   userland/nonos_go/build.sh [out-dir]     (default target/nonos_go)
+#   userland/nonos_go/build.sh [out-dir [arch...]]   (default target/nonos_go)
 #
+# arch names the machines to build the standard library and the native check
+# for: x86_64, aarch64, or both, which is the default.
 # GOROOT_BOOTSTRAP names the build machine Go, go1.24.6 or later; without
 # it the go on PATH is used. GO_SRC_TARBALL names the go1.27.4 source
 # tarball instead of fetching it (the Nix build gives both).
@@ -19,6 +22,11 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 OUT="${1:-$ROOT/target/nonos_go}"
+ARCHES=("${@:2}")
+[ ${#ARCHES[@]} -gt 0 ] || ARCHES=(x86_64 aarch64)
+for a in "${ARCHES[@]}"; do
+	case "$a" in x86_64|aarch64) ;; *) echo "build.sh: no port for $a (x86_64, aarch64)" >&2; exit 2 ;; esac
+done
 
 # go1.27.4, the sha256 of the source tarball as go.dev/dl publishes it.
 GO=go1.27.4
@@ -72,10 +80,17 @@ mv "$OUT/go.part" "$OUT/go"
 	# The NONOS standard library must compile for each architecture before
 	# the toolchain counts as built: every package with code outside its
 	# tests.
-	for arch in amd64 arm64; do
+	for a in "${ARCHES[@]}"; do
+		arch=amd64; [ "$a" = x86_64 ] || arch=arm64
 		pkgs="$(GOOS=nonos GOARCH=$arch ../bin/go list -e -f '{{if .GoFiles}}{{.ImportPath}}{{end}}' std)"
 		# shellcheck disable=SC2086
 		GOOS=nonos GOARCH=$arch step "$OUT/log/std-$arch.log" ../bin/go build $pkgs
+		# Native or not built: test/native for this machine is a static PIE
+		# with only relative relocations whose every trap (syscall, or svc
+		# on aarch64, read with llvm-objdump) is in an entry of the port.
+		mkdir -p "$OUT/native"
+		(cd "$HERE/test/native" && GOOS=nonos GOARCH=$arch "$OUT/go/bin/go" build -o "$OUT/native/go_native-$a" .)
+		bash "$ROOT/tools/nonos-native-check" program "$a" "$OUT/native/go_native-$a" --traps "$HERE/test/traps-$a.txt"
 	done
 )
 echo "build.sh: $("$OUT/go/bin/go" version) in $OUT/go"

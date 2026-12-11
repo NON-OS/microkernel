@@ -302,8 +302,8 @@ let
   };
   goNonos = pkgs.stdenvNoCC.mkDerivation {
     name = "nonos-go-1.27.4";
-    src = src.paths [ "userland/nonos_go" ];
-    nativeBuildInputs = [ pkgs.go_1_26 pkgs.gnupatch pkgs.gawk ];
+    src = src.paths [ "userland/nonos_go" "tools/nonos-native-check" "tools/nonos_native_check" ];
+    nativeBuildInputs = [ pkgs.go_1_26 pkgs.gnupatch pkgs.gawk pins.llvm.llvm ];
     dontConfigure = true;
     buildPhase = ''
       export HOME=$TMPDIR
@@ -642,12 +642,12 @@ let
     # The Go port bring-up proof, a development capsule, built by goNonos.
     go-proof = pkgs.stdenvNoCC.mkDerivation {
       name = "nonos-upstream-go-proof";
-      src = src.paths [ "userland/capsule_go_proof/src" ];
+      src = src.paths [ "userland/capsule_go_proof/src" "userland/capsule_go_proof/build.sh" "userland/nonos_go/test" "tools/nonos-native-check" "tools/nonos_native_check" ];
+      nativeBuildInputs = [ pkgs.gawk pins.llvm.llvm ];
       dontConfigure = true;
       buildPhase = ''
-        export HOME=$TMPDIR GOCACHE=$TMPDIR/cache GOOS=nonos GOARCH=amd64 CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=
-        cd userland/capsule_go_proof/src
-        ${goNonos}/bin/go build -trimpath -buildvcs=false -o $TMPDIR/go_proof .
+        export HOME=$TMPDIR GOCACHE=$TMPDIR/cache
+        bash userland/capsule_go_proof/build.sh ${goNonos}/bin/go $TMPDIR/go_proof x86_64
       '';
       installPhase = ''
         install -D -m 0755 $TMPDIR/go_proof $out/bin/go_proof
