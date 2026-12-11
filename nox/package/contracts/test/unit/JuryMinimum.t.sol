@@ -82,9 +82,7 @@ contract JuryMinimumTest is WorkFixture {
 
     function test_theWeightIsCappedAtSixMinimumBonds() public {
         bytes32 id = city[1].machineId;
-        mint(address(this), 10 * MIN_BOND);
-        nox.approve(address(bond), 10 * MIN_BOND);
-        bond.topUpBond(id, 10 * MIN_BOND);
+        topUp(city[1], 10 * MIN_BOND);
         vm.warp(vm.getBlockTimestamp() + bond.WARMUP());
         bond.warm(id);
         assertEq(bond.drawn(id), 6 * MIN_BOND);

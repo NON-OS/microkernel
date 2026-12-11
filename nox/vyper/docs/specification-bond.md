@@ -37,7 +37,7 @@ release and fewer than 180 days have passed since deployment.
 |---|---|---|
 | `register(r, posture, quote, sigR, sigS, amount) -> bytes32` | the operator in `r` | Requires nonzero operator and owner, the caller to be that operator, an unregistered machine, `amount >= minBond`, room under the cap, a solvent bond, a release that counts, and a quote that answers `sha256(abi_encode(keccak256("NONOS.nox.quote.v1"), chain id, bond, machine id, operator, refBlock, blockhash(refBlock)))` with `refBlock` one of the last 256 blocks. Assigns the next draw slot and pulls `amount`. |
 | `reattest(machineId, image, anchorId, refBlock, posture, quote, sigR, sigS)` | operator | Records a new attestation on a fresh quote and makes its release current. |
-| `topUpBond(machineId, amount)` | anyone | Adds to the bond of an active machine after harvesting its share; requires room under the cap and a solvent bond. |
+| `topUpBond(machineId, amount)` | owner or operator | Adds to the bond of an active machine after harvesting its share; requires room under the cap and a solvent bond. Bond whose warmup has passed is warmed first; the warmup of bond still warming restarts with the new bond. |
 | `warm(machineId)` | anyone | Moves warming bond into the draw 7 days after it was added. |
 | `requestExit(machineId)` | owner | Harvests, takes the bond out of the draw and the reward base, starts the 21-day exit. |
 | `withdrawBond(machineId)` | owner | After the exit time, with nothing locked and nothing owed to a jury seat, closes the machine and credits its bond. |

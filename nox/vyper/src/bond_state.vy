@@ -261,8 +261,11 @@ def _rebase(mid: bytes32):
 @internal
 def _weigh_in(mid: bytes32, amount: uint256):
     """New bond joins the slash-share base at once and the draw only after
-    WARMUP, so a bond added just before a draw buys no seat."""
+    WARMUP, so a bond added just before a draw buys no seat. Bond whose
+    warmup has passed is warmed first: new bond never delays it."""
     bond_reward.totalActiveBond += amount
+    if block.timestamp >= convert(self.warmAt[mid], uint256):
+        self.warming[mid] = 0
     self.warming[mid] += amount
     self.warmAt[mid] = convert(block.timestamp, uint64) + WARMUP
 

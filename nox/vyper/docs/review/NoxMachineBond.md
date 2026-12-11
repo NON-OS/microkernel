@@ -30,7 +30,7 @@ against the reads a draw makes in the same epoch.
 |---|---|---|
 | `register(r, posture, quote, ...)` | the operator named in `r` | a machine quoted and bonded, with no list; owner and operator from `r` |
 | `reattest(...)` | the operator | a new attestation and release |
-| `topUpBond`, `warm` | anyone, owner | more bond; warming bond joins the draw after 7 days |
+| `topUpBond`, `warm` | owner or operator, anyone | more bond; warming bond joins the draw after 7 days |
 | `requestExit`, `withdrawBond` | the owner | out of the draw from the next epoch; bond to credit after 21 days with nothing locked or owed |
 | `claimRewards`, `withdrawCredit` | the owner, a credit holder | reward share to credit; credit sent |
 | `proveEquivocation`, `proveContradiction` | anyone | the whole bond slashed: half to the prover, half to the active bond |
@@ -174,6 +174,28 @@ time the weight of a machine fell to zero, so one machine that lost and
 retook its weight counted as many machines gone. `_sync` now records a
 machine once an epoch (`downAt`). See [NoxJury.md](NoxJury.md), J9, for
 the effect, the bound that remains and the tests.
+
+### B12 (Medium, fixed) A stranger could keep a new machine out of the draw
+
+Found by the independent review of the TPM challenge. `topUpBond` took
+NOX from anyone for any active machine, and a top up restarts the warmup
+of all the bond of the machine still warming. A stranger who added one
+wei to each new machine every six days kept every one of them without
+draw weight: at the start no jury formed, so no challenge and no audit
+was taken; later a party that held the draw kept every entrant off it.
+The cost was one wei and gas a machine a week.
+
+`topUpBond` is now sent by the owner or the operator of the machine only
+(`"not owner"`), and bond whose warmup has passed is warmed by the top up
+before the new bond starts its own (`bond_state._weigh_in`), so new bond
+never delays bond that is due. An owner who tops up before the warmup
+ends still restarts it for its own machine. The Solidity reference holds
+both rules. Tests: `test_a_stranger_cannot_top_up_and_the_machines_warm`,
+`test_the_owner_and_the_operator_top_up`,
+`test_a_top_up_before_the_warmup_ends_restarts_it_for_its_owner`,
+`test_a_top_up_after_the_warmup_warms_the_old_bond_and_waits_on_its_own`
+(`tests/test_bond_topup_warmup.py`), and
+`test_onlyTheOwnerOrTheOperatorTopsUp` (`BondExit.t.sol`).
 
 ## Open
 

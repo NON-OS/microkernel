@@ -155,6 +155,15 @@ abstract contract BondFixture is Test, StatementSigner {
         vm.stopPrank();
     }
 
+    /// @dev The owner of a machine adds bond: only it or the operator may.
+    function topUp(Rig memory g, uint256 amount) internal {
+        mint(g.owner, amount);
+        vm.startPrank(g.owner);
+        nox.approve(address(bond), amount);
+        bond.topUpBond(g.machineId, amount);
+        vm.stopPrank();
+    }
+
     function registered(uint256 amount) internal returns (Rig memory g) {
         g = newRig();
         register(g, amount);

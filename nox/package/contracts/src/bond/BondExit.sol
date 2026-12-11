@@ -10,6 +10,7 @@ import {NoxFlow} from "../lib/NoxFlow.sol";
 abstract contract BondExit is BondState {
     function topUpBond(bytes32 machineId, uint256 amount) external nonReentrant whenNotPaused {
         Machine storage m = _machine(machineId);
+        if (msg.sender != m.owner && msg.sender != m.operator) revert NotOwner();
         if (m.status != Status.Active) revert NotActive(machineId);
         _withinCap(amount);
         _touch(machineId);
