@@ -26,6 +26,7 @@ mod disks;
 mod files;
 mod flow;
 mod flow_partition;
+mod flow_unpartition;
 mod flow_stage;
 mod guard;
 mod mac;

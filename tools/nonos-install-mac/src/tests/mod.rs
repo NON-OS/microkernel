@@ -9,4 +9,5 @@ mod partition_tests;
 mod recovery_tests;
 mod root_tests;
 mod uninstall_tests;
+mod unpartition_tests;
 mod verify_tests;

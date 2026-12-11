@@ -7,20 +7,19 @@
 //! is the one place it can read. Refused without a Time Machine backup made
 //! today or yesterday, or if macOS would keep under 60 GB free; macOS
 //! group is read before and after each step and must not change; each
-//! partition is recorded by its GPT UUID as soon as it exists.
-//! `remove_partitions` undoes it for uninstall: the recorded partitions
-//! only, each checked by type, then the container grown back.
+//! partition is recorded by its GPT UUID as soon as it exists, and the
+//! the size of store before any of it. flow_unpartition.rs undoes it.
 
 // Without the partition feature the half of only uninstall is reached.
 #![cfg_attr(not(feature = "partition"), allow(dead_code))]
 
-use crate::disks::{partitions, plan, whole, Partition, BOOT_SIZE, BOOT_TYPE, DATA_TYPE};
+use crate::disks::{partitions, plan, Partition, BOOT_SIZE, BOOT_TYPE, DATA_TYPE};
 use crate::flow::{default_view, list, plist, running, Stop};
 use crate::guard::{Refusal, MIN_FREE};
 use crate::mac::Mac;
 use crate::record::{parse, render, Record};
 
-fn disks<M: Mac>(mac: &mut M) -> Result<Vec<Partition>, Stop> {
+pub fn disks<M: Mac>(mac: &mut M) -> Result<Vec<Partition>, Stop> {
     let raw = plist(mac, &["list", "-plist"], "diskutil list")?;
     partitions(&raw).map_err(|e| Stop::Unreadable(e.0))
 }
@@ -113,6 +112,12 @@ pub fn partition<M: Mac>(
     let new_size = plan(&store, c.free, data, MIN_FREE)
         .ok_or(Stop::Refused(Refusal::TooLittleFree { free: c.free }))?;
     let view = default_view(mac, &cs)?;
+    // The size to come back to, on record before anything changes.
+    let next = Record { store_size: Some(store.size), ..record.clone() };
+    if !mac.write(record_at, render(&next).as_bytes(), false) {
+        return Err(Stop::Command("writing the install record"));
+    }
+    record = next;
     mac.log(&format!(
         "shrinking {} ({}) from {} to {new_size} bytes",
         store.device, sys.container, store.size
@@ -174,31 +179,4 @@ fn areas<M: Mac>(
         save(mac, record_at, record, next, &undo)?;
     }
     Ok(boot)
-}
-
-/// Remove the recorded partitions, each only if it is still of NONOS
-/// type and on the disk of the store, then grow the container of the store back.
-pub fn remove_partitions<M: Mac>(mac: &mut M, record: &mut Record) -> Result<(), Stop> {
-    let Some(store_uuid) = record.store.clone() else { return Ok(()) };
-    let parts = disks(mac)?;
-    let store = parts
-        .iter()
-        .find(|p| p.uuid.eq_ignore_ascii_case(&store_uuid))
-        .ok_or(Stop::Refused(Refusal::NotThere))?;
-    for (uuid, kind) in [(record.data.clone(), DATA_TYPE), (record.boot.clone(), BOOT_TYPE)] {
-        let Some(uuid) = uuid else { continue };
-        let Some(p) = parts.iter().find(|p| p.uuid.eq_ignore_ascii_case(&uuid)) else { continue };
-        if !p.content.eq_ignore_ascii_case(kind) || whole(&p.device) != whole(&store.device) {
-            return Err(Stop::Refused(Refusal::NotOurs(p.device.clone())));
-        }
-        if !mac.run("diskutil", &["eraseVolume", "free", "free", &p.device]).ok {
-            return Err(Stop::Command("diskutil eraseVolume free"));
-        }
-    }
-    if !mac.run("diskutil", &["apfs", "resizeContainer", &store.device, "0"]).ok {
-        mac.log(&format!("the NONOS partitions are gone; grow macOS back with `diskutil apfs resizeContainer {} 0`", store.device));
-        return Err(Stop::Command("diskutil apfs resizeContainer"));
-    }
-    (record.store, record.boot, record.data) = (None, None, None);
-    Ok(())
 }

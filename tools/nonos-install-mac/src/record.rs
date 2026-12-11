@@ -3,7 +3,7 @@
 //! exactly that and never selects by name: the APFS volume `prepare` added,
 //! and the install of the volume group macOS onto it created, recorded by
 //! `stage`. Kept in the Library of the invoking user (and beside boot.bin on the
-//! NONOS data volume), one `key UUID` line each.
+//! NONOS data volume), one `key UUID` line each, and `store-size` in bytes.
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Record {
@@ -16,6 +16,9 @@ pub struct Record {
     pub store: Option<String>,
     pub boot: Option<String>,
     pub data: Option<String>,
+    /// The size of the store in bytes before `partition` shrank it, recorded
+    /// before the shrink, so uninstall can tell whether macOS got it back.
+    pub store_size: Option<u64>,
 }
 
 /// An APFS UUID as diskutil prints it: 8-4-4-4-12 hex digits.
@@ -30,6 +33,14 @@ pub fn parse(text: &[u8]) -> Option<Record> {
     let mut r = Record::default();
     for line in std::str::from_utf8(text).ok()?.lines().filter(|l| !l.is_empty()) {
         let (key, uuid) = line.split_once(' ')?;
+        if key == "store-size" {
+            let digits = !uuid.is_empty() && uuid.bytes().all(|b| b.is_ascii_digit());
+            let size = uuid.parse::<u64>().ok().filter(|_| digits)?;
+            if r.store_size.replace(size).is_some() {
+                return None;
+            }
+            continue;
+        }
         if !is_uuid(uuid) {
             return None;
         }
@@ -61,6 +72,9 @@ pub fn render(r: &Record) -> String {
         if let Some(uuid) = v {
             out.push_str(&format!("{key} {uuid}\n"));
         }
+    }
+    if let Some(size) = r.store_size {
+        out.push_str(&format!("store-size {size}\n"));
     }
     out
 }

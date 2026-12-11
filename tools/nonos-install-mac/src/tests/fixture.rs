@@ -181,8 +181,10 @@ pub struct Recorded {
     /// addVolume also renames the data volume of macOS: a Mac that changed
     /// the group of macOS under the installer.
     pub tamper: bool,
-    /// Every write fails, as on a full or read-only disk.
+    /// Every write fails, as on a full or read-only disk; or every write
+    /// once this many have been made.
     pub fail_writes: bool,
+    pub writes_ok: Option<usize>,
     /// addVolume exits non-zero: having made the volume (Some(true)) or
     /// not (Some(false)).
     pub add_fails: Option<bool>,
@@ -198,6 +200,10 @@ pub struct Recorded {
     pub resize_fails: bool,
     /// addPartition fails, adding nothing.
     pub part_fails: bool,
+    /// After the next erase, another program adds a partition after this.
+    pub foreign_on_erase: Option<String>,
+    /// Growing the store back stops short by this many bytes.
+    pub grow_short: u64,
     /// The size of the store before any resize, for growing it back.
     full: u64,
     pub logged: Vec<String>,
@@ -215,6 +221,7 @@ impl Recorded {
             files: Default::default(),
             tamper: false,
             fail_writes: false,
+            writes_ok: None,
             add_fails: None,
             unlock_swaps: false,
             root: None,
@@ -222,6 +229,8 @@ impl Recorded {
             store: None,
             resize_fails: false,
             part_fails: false,
+            foreign_on_erase: None,
+            grow_short: 0,
             full: 0,
             logged: Vec::new(),
         }
@@ -269,7 +278,7 @@ impl Recorded {
         if self.resize_fails || size > full {
             return None;
         }
-        store.size = if size == 0 { full } else { size };
+        store.size = if size == 0 { full - self.grow_short } else { size };
         Some(Vec::new())
     }
 
@@ -287,7 +296,32 @@ impl Recorded {
             uuid: format!("00000000-0000-4000-9000-{n:012}"),
         };
         self.parts.insert(at + 1, part);
+        self.renumber(&disk);
         Some(Vec::new())
+    }
+
+    /// As diskutil does on adding or erasing a partition: the disk slices
+    /// numbered again in on-disk order, which `parts` holds.
+    pub fn renumber(&mut self, disk: &str) {
+        let mut n = 0;
+        for p in self.parts.iter_mut().filter(|p| whole(&p.device) == disk) {
+            n += 1;
+            p.device = format!("{disk}s{n}");
+        }
+    }
+
+    /// The partition of Another program put directly after `after`.
+    pub fn foreign_after(&mut self, after: &str) {
+        let at = self.parts.iter().position(|p| p.device == after).unwrap();
+        let disk = whole(after).to_owned();
+        let p = Partition {
+            device: format!("{disk}s0"),
+            size: 1 << 30,
+            content: "Apple_APFS".into(),
+            uuid: "F0F0F0F0-0000-4000-8000-000000000001".into(),
+        };
+        self.parts.insert(at + 1, p);
+        self.renumber(&disk);
     }
 }
 
@@ -322,7 +356,12 @@ impl Mac for Recorded {
             ("diskutil", ["eraseVolume", "free", "free", dev]) => {
                 let n = self.parts.len();
                 self.parts.retain(|p| p.device != *dev);
-                (self.parts.len() < n).then(Vec::new)
+                let gone = self.parts.len() < n;
+                self.renumber(whole(dev));
+                if let Some(after) = self.foreign_on_erase.take().filter(|_| gone) {
+                    self.foreign_after(&after);
+                }
+                gone.then(Vec::new)
             }
             ("diskutil", ["apfs", "listVolumeGroups", "-plist"]) => Some(volume_groups(&self.vols)),
             ("diskutil", ["apfs", "addVolume", "disk3", "APFS", "NONOS"])
@@ -377,7 +416,7 @@ impl Mac for Recorded {
     }
 
     fn write(&mut self, path: &str, bytes: &[u8], exec: bool) -> bool {
-        if self.fail_writes {
+        if self.fail_writes || self.writes_ok.is_some_and(|n| self.written.len() >= n) {
             return false;
         }
         self.written.push((path.to_owned(), bytes.to_vec(), exec));

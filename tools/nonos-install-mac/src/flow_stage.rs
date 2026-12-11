@@ -133,7 +133,7 @@ pub fn uninstall<M: Mac>(mac: &mut M, record_at: &str) -> Result<(), Stop> {
             return Err(Stop::Command("writing the install record"));
         }
     }
-    crate::flow_partition::remove_partitions(mac, &mut record)?;
+    crate::flow_unpartition::remove_partitions(mac, &mut record)?;
     list(mac, "after")?;
     if !mac.write(record_at, render(&record).as_bytes(), false) {
         return Err(Stop::Command("clearing the install record"));
