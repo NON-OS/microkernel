@@ -18,7 +18,7 @@ use super::flags::PagePermissions;
 use crate::memory::paging::constants::*;
 
 impl PagePermissions {
-    pub const fn to_pte_flags(&self) -> u64 {
+    pub const fn to_pte_flags(self) -> u64 {
         let mut flags = PTE_PRESENT;
         if self.contains(Self::WRITE) {
             flags |= PTE_WRITABLE;

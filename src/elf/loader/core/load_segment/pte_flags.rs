@@ -20,10 +20,10 @@ use crate::memory::paging::types::PagePermissions;
 pub(super) fn pte_perms_from_phdr(ph: &ProgramHeader) -> PagePermissions {
     let mut perms = PagePermissions::READ | PagePermissions::USER;
     if ph.is_writable() {
-        perms = perms | PagePermissions::WRITE;
+        perms |= PagePermissions::WRITE;
     }
     if ph.is_executable() {
-        perms = perms | PagePermissions::EXECUTE;
+        perms |= PagePermissions::EXECUTE;
     }
     perms
 }
