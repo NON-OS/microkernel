@@ -53,6 +53,11 @@ pub fn read_at(sector: u64, bytes: usize, iova: u64) -> Result<(), DriverNvmeErr
     Ok(())
 }
 
+/// The logical block of the namespace in bytes: a lent read covers whole ones.
+pub fn lba_bytes() -> Result<u32, DriverNvmeError> {
+    Ok(layout()?.lba_size)
+}
+
 fn one(lba: u64, lbas: u64, iova: u64) -> Result<(), DriverNvmeError> {
     let count = u32::try_from(lbas).map_err(|_| DriverNvmeError::OversizedRequest)?;
     let mut body: Vec<u8> = Vec::with_capacity(20);

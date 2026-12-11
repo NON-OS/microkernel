@@ -31,12 +31,12 @@ mod protocol;
 mod spawn;
 mod state;
 
+pub(crate) use client::leave_leg;
 pub use client::{
     capacity, controller_info, flush, healthcheck, identify_controller, identify_namespace,
-    lba_size_addressable, read_at, read_blocks, smart_health, write_blocks, NvmeControllerIdentity,
-    NvmeControllerInfo, NvmeNamespaceIdentity, NvmeSmartHealth,
+    lba_bytes, lba_size_addressable, read_at, read_blocks, smart_health, write_blocks,
+    NvmeControllerIdentity, NvmeControllerInfo, NvmeNamespaceIdentity, NvmeSmartHealth,
 };
-pub(crate) use client::leave_leg;
 pub use error::DriverNvmeError;
 pub use spawn::{spawn_driver_nvme_capsule, SpawnError};
 pub use state::shared_state;

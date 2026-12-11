@@ -97,3 +97,15 @@ pub fn plan(extent: Extent, ask: Ask, ceiling: u64) -> Result<Read, Refusal> {
     lba.checked_add(sectors).ok_or(Refusal::Overflow)?;
     Ok(Read { lba, sectors, pages })
 }
+
+/// Whether `sectors` 512-byte sectors from `lba` are whole logical blocks
+/// of a drive whose block is `block` bytes. A drive lent to reads whole
+/// blocks only: a run that starts or ends inside one is refused before
+/// anything is lent, and the caller reads the copying way.
+pub fn whole_blocks(lba: u64, sectors: u64, block: u64) -> bool {
+    if block < SECTOR || !block.is_power_of_two() || lba.checked_add(sectors).is_none() {
+        return false;
+    }
+    let per = block / SECTOR;
+    lba.is_multiple_of(per) && sectors.is_multiple_of(per)
+}

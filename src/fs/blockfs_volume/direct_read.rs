@@ -30,7 +30,9 @@
 use super::direct_pick::one_of_length;
 use super::error::VolumeError;
 use super::plan_read::read_plan;
-use crate::hardware::block_device::import_read_rule::{plan, Ask, Extent, Refusal, PAGE, SECTOR};
+use crate::hardware::block_device::import_read_rule::{
+    plan, whole_blocks, Ask, Extent, Refusal, PAGE, SECTOR,
+};
 use crate::hardware::block_device::{lent_reader, BlockDeviceError};
 use crate::hardware::broker::dma::import::{
     after_read, give_back, hold_back, lend_surface, AfterRead, LendRefusal, LEND_PAGES_MAX,
@@ -40,7 +42,8 @@ use crate::hardware::broker::dma::import::{
 pub(crate) enum DirectError {
     /// The plan has no file of that length, or more than one.
     NoImport,
-    /// The driver of the disk reads only into its own buffers: none is lent.
+    /// The driver of the disk reads only into its own buffers, or the read
+    /// starts or ends inside one of the logical blocks of the drive: none is lent.
     NoLend,
     Volume(VolumeError),
     Device(BlockDeviceError),
@@ -70,6 +73,12 @@ pub(crate) fn direct_read(
     let span =
         usize::try_from(r.sectors * SECTOR).map_err(|_| DirectError::Bounds(Refusal::Overflow))?;
     let pages = usize::try_from(r.pages).map_err(|_| DirectError::Bounds(Refusal::Overflow))?;
+    // A drive of larger blocks reads only whole ones to a lent IOVA: a head
+    // or a tail inside a block is that of the copying path, and nothing is lent.
+    let block = (lent_read.block)().map_err(DirectError::Device)?;
+    if !whole_blocks(r.lba, r.sectors, u64::from(block)) {
+        return Err(DirectError::NoLend);
+    }
     let lent = lend_surface(lender, handle, driver, pages).map_err(DirectError::Lend)?;
     let done = (lent_read.read)(r.lba, span, lent.iova).map_err(DirectError::Device);
     // A read the driver did not answer may still land: its run is held.

@@ -43,5 +43,6 @@ pub(in super::super) static NVME: Disk = Disk {
             s.is_alive().then(|| s.pid())
         },
         read: |sector, bytes, iova| c::read_at(sector, bytes, iova).map_err(map_nvme_error),
+        block: || c::lba_bytes().map_err(map_nvme_error),
     }),
 };

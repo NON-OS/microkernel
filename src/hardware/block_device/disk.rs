@@ -55,4 +55,6 @@ pub struct LentRead {
     pub driver: fn() -> Option<u32>,
     /// `bytes` from 512-byte sector `sector` to `iova`.
     pub read: fn(u64, usize, u64) -> Result<(), BlockDeviceError>,
+    /// The logical block of the drive in bytes: a lent read covers whole ones.
+    pub block: fn() -> Result<u32, BlockDeviceError>,
 }

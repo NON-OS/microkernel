@@ -43,7 +43,7 @@ pub use healthcheck::healthcheck;
 pub use identify_controller::{identify_controller, NvmeControllerIdentity};
 pub use identify_namespace::{identify_namespace, NvmeNamespaceIdentity};
 pub(crate) use leave::leave_leg;
-pub use read_at::read_at;
+pub use read_at::{lba_bytes, read_at};
 pub use read_blocks::read_blocks;
 pub use smart_health::{smart_health, NvmeSmartHealth};
 pub use write_blocks::write_blocks;

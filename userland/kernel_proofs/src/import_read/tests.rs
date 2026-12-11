@@ -103,3 +103,26 @@ fn nothing_wraps() {
     let a = Ask { offset: 0, len: 2048, buf: u64::MAX - PAGE + 1, buf_len: 8192 };
     assert!(plan(Extent { lba: 0, bytes: 4096 }, a, 1).is_ok());
 }
+
+#[test]
+fn a_lent_read_covers_whole_logical_blocks_or_is_not_lent() {
+    use super::rule::whole_blocks;
+    // A drive of 512-byte blocks reads any run of sectors.
+    for (lba, sectors) in [(0, 1), (1, 1), (3, 7), (7, 9)] {
+        assert!(whole_blocks(lba, sectors, 512), "{lba} {sectors}");
+    }
+    // One of 4 KiB blocks reads a run only from the edge of a block, of whole
+    // blocks: a head or a tail inside one is that of the copying path.
+    for lba in 0..24 {
+        for sectors in 1..24 {
+            let whole = lba % 8 == 0 && sectors % 8 == 0;
+            assert_eq!(whole_blocks(lba, sectors, 4096), whole, "{lba} {sectors}");
+        }
+    }
+    // A block size the drive cannot have is never lent to.
+    for block in [0, 256, 511, 513, 1000, 4097] {
+        assert!(!whole_blocks(0, 8, block), "{block}");
+    }
+    // A run that would wrap is not whole.
+    assert!(!whole_blocks(u64::MAX - 7, 16, 4096));
+}
