@@ -49,6 +49,40 @@ pub(super) fn line(base: u64, at: (u64, u32), row: u32, (from, to): (u32, u32), 
     }
 }
 
+/// Full at `row`: move the rows under the loader lines (`span`: top and
+/// height) up by whole cells, about half of them, clear what that frees at
+/// the foot, and return the row to draw next. Rows go through `ram_span`, so
+/// this works with the MMU off or on, and each is cleaned for the display.
+pub(super) fn scroll(base: u64, stride: u64, width: u32, span: (u32, u32), row: u32) -> u32 {
+    let (top, height) = span;
+    if row <= top {
+        return top;
+    }
+    let by = ((height - top) / 2 / CELL_H * CELL_H).max(CELL_H).min(row - top);
+    let len = u64::from(width) * 4;
+    for y in top..height {
+        let (to, from) = (base + u64::from(y) * stride, base + u64::from(y + by) * stride);
+        let Some(dst) = crate::arch::aarch64::mmu::pointer::ram_span(to, len) else {
+            return top;
+        };
+        let src =
+            (y + by < height).then(|| crate::arch::aarch64::mmu::pointer::ram_span(from, len));
+        for x in 0..width as usize {
+            // SAFETY: `ram_span` reached both rows, `len` bytes each, of the
+            // framebuffer the loader handed over; each u32 is one pixel.
+            unsafe {
+                let v = match src {
+                    Some(Some(p)) => core::ptr::read_volatile(p.cast::<u32>().add(x)),
+                    _ => 0,
+                };
+                core::ptr::write_volatile(dst.cast::<u32>().add(x), v);
+            }
+        }
+        clean(dst as u64, len);
+    }
+    row - by
+}
+
 fn clean(at: u64, len: u64) {
     let mut line = at & !63;
     while line < at + len {

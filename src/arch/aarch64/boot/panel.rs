@@ -18,12 +18,12 @@
 //! boot log takes the screen: a MacBook has no UART in reach, so a refusal
 //! or a fatal trap before then is drawn here, under the loader lines
 //! (`cursor_y`). Pixels go through `ram_span`, MMU off or on, each row
-//! cleaned to the point of coherency for the display; full, it starts again
-//! under the loader lines.
+//! cleaned to the point of coherency for the display; full, its older half
+//! moves up and the loader lines stay.
 
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 
-use super::panel_draw::{line, translated};
+use super::panel_draw::{line, scroll, translated};
 use crate::boot::handoff::{pixel_format, FramebufferInfo};
 use crate::sys::boot_log::get_char_bitmap;
 
@@ -108,7 +108,7 @@ pub(crate) fn write_byte(ch: u8) {
                 (row, col) = (row + CELL_H, 0);
             }
             if row + CELL_H > height {
-                row = TOP.load(Ordering::Relaxed);
+                row = scroll(base, at.0, width, (TOP.load(Ordering::Relaxed), height), row);
             }
             if col == 0 {
                 line(base, at, row, (0, width), &[0; 16]);
