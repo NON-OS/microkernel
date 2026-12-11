@@ -156,7 +156,7 @@ def crypto.util.constant_time.lookup.ct_eq_u8
   ok (1#u8 ^^^ i2)
 
 /-- [nonos_ct::crypto::util::constant_time::lookup::ct_lookup_u8]: loop body 0:
-    Source: 'src/crypto/util/constant_time/../../../../../../../src/crypto/util/constant_time/lookup.rs', lines 36:4-40:5
+    Source: 'src/crypto/util/constant_time/../../../../../../../src/crypto/util/constant_time/lookup.rs', lines 29:4-33:5
     Visibility: public -/
 @[rust_loop_body]
 def crypto.util.constant_time.lookup.ct_lookup_u8_loop.body
@@ -183,7 +183,7 @@ def crypto.util.constant_time.lookup.ct_lookup_u8_loop.body
     ok (cont (iter1, result1))
 
 /-- [nonos_ct::crypto::util::constant_time::lookup::ct_lookup_u8]: loop 0:
-    Source: 'src/crypto/util/constant_time/../../../../../../../src/crypto/util/constant_time/lookup.rs', lines 36:4-40:5
+    Source: 'src/crypto/util/constant_time/../../../../../../../src/crypto/util/constant_time/lookup.rs', lines 29:4-33:5
     Visibility: public -/
 @[rust_loop]
 def crypto.util.constant_time.lookup.ct_lookup_u8_loop
@@ -198,7 +198,7 @@ def crypto.util.constant_time.lookup.ct_lookup_u8_loop
     (iter, result)
 
 /-- [nonos_ct::crypto::util::constant_time::lookup::ct_lookup_u8]:
-    Source: 'src/crypto/util/constant_time/../../../../../../../src/crypto/util/constant_time/lookup.rs', lines 34:0-43:1
+    Source: 'src/crypto/util/constant_time/../../../../../../../src/crypto/util/constant_time/lookup.rs', lines 27:0-36:1
     Visibility: public -/
 def crypto.util.constant_time.lookup.ct_lookup_u8
   (table : Array Std.U8 256#usize) (index : Std.U8) : Result Std.U8 := do
@@ -211,7 +211,7 @@ def crypto.util.constant_time.lookup.ct_lookup_u8
   ok result
 
 /-- [nonos_ct::crypto::util::constant_time::lookup::ct_lookup_u8_16]: loop body 0:
-    Source: 'src/crypto/util/constant_time/../../../../../../../src/crypto/util/constant_time/lookup.rs', lines 48:4-52:5
+    Source: 'src/crypto/util/constant_time/../../../../../../../src/crypto/util/constant_time/lookup.rs', lines 41:4-45:5
     Visibility: public -/
 @[rust_loop_body]
 def crypto.util.constant_time.lookup.ct_lookup_u8_16_loop.body
@@ -238,7 +238,7 @@ def crypto.util.constant_time.lookup.ct_lookup_u8_16_loop.body
     ok (cont (iter1, result1))
 
 /-- [nonos_ct::crypto::util::constant_time::lookup::ct_lookup_u8_16]: loop 0:
-    Source: 'src/crypto/util/constant_time/../../../../../../../src/crypto/util/constant_time/lookup.rs', lines 48:4-52:5
+    Source: 'src/crypto/util/constant_time/../../../../../../../src/crypto/util/constant_time/lookup.rs', lines 41:4-45:5
     Visibility: public -/
 @[rust_loop]
 def crypto.util.constant_time.lookup.ct_lookup_u8_16_loop
@@ -253,7 +253,7 @@ def crypto.util.constant_time.lookup.ct_lookup_u8_16_loop
     (iter, result)
 
 /-- [nonos_ct::crypto::util::constant_time::lookup::ct_lookup_u8_16]:
-    Source: 'src/crypto/util/constant_time/../../../../../../../src/crypto/util/constant_time/lookup.rs', lines 46:0-55:1
+    Source: 'src/crypto/util/constant_time/../../../../../../../src/crypto/util/constant_time/lookup.rs', lines 39:0-48:1
     Visibility: public -/
 def crypto.util.constant_time.lookup.ct_lookup_u8_16
   (table : Array Std.U8 16#usize) (index : Std.U8) : Result Std.U8 := do
@@ -504,7 +504,7 @@ def crypto.util.constant_time.select.ct_select_u64_bit
   ok (i ||| i2)
 
 /-- [nonos_ct::security::crypto::constant_time::core::ct_select_u32]:
-    Source: 'src/security/crypto/constant_time/../../../../../../../src/security/crypto/constant_time/core.rs', lines 75:0-78:1
+    Source: 'src/security/crypto/constant_time/../../../../../../../src/security/crypto/constant_time/core.rs', lines 24:0-27:1
     Visibility: public -/
 def security.crypto.constant_time.core.ct_select_u32
   (condition : Std.U32) (a : Std.U32) (b : Std.U32) : Result Std.U32 := do
@@ -545,7 +545,7 @@ def security.crypto.constant_time.ops.ct_gt_u32
   security.crypto.constant_time.ops.ct_lt_u32 b a
 
 /-- [nonos_ct::security::crypto::constant_time::ops::ct_min_u32]:
-    Source: 'src/security/crypto/constant_time/../../../../../../../src/security/crypto/constant_time/ops.rs', lines 67:0-69:1
+    Source: 'src/security/crypto/constant_time/../../../../../../../src/security/crypto/constant_time/ops.rs', lines 47:0-49:1
     Visibility: public -/
 def security.crypto.constant_time.ops.ct_min_u32
   (a : Std.U32) (b : Std.U32) : Result Std.U32 := do
@@ -553,7 +553,7 @@ def security.crypto.constant_time.ops.ct_min_u32
   security.crypto.constant_time.core.ct_select_u32 i a b
 
 /-- [nonos_ct::security::crypto::constant_time::ops::ct_max_u32]:
-    Source: 'src/security/crypto/constant_time/../../../../../../../src/security/crypto/constant_time/ops.rs', lines 72:0-74:1
+    Source: 'src/security/crypto/constant_time/../../../../../../../src/security/crypto/constant_time/ops.rs', lines 52:0-54:1
     Visibility: public -/
 def security.crypto.constant_time.ops.ct_max_u32
   (a : Std.U32) (b : Std.U32) : Result Std.U32 := do
