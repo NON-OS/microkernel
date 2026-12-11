@@ -319,14 +319,8 @@ src/security/policy/session/manager.rs:115 logout
 src/security/policy/session/manager.rs:141 set_current
 src/security/policy/session/manager.rs:154 getcwd
 src/security/policy/session/manager.rs:158 elevate
-src/security/quantum/pqc/engine.rs:100 check_rng_health
-src/security/quantum/pqc/engine.rs:112 set_trust_score
-src/security/quantum/pqc/engine.rs:117 verify_trust
-src/security/quantum/pqc/engine.rs:121 recent_audit
-src/security/quantum/pqc/engine.rs:46 generate_pq_key
-src/security/quantum/pqc/engine.rs:56 rotate_pq_key
-src/security/quantum/pqc/engine.rs:83 encapsulate
-src/security/quantum/pqc/engine.rs:91 decapsulate
+src/security/quantum/pqc/engine.rs:62 encapsulate
+src/security/quantum/pqc/engine.rs:70 decapsulate
 src/services/caps/check.rs:25 check_service_cap
 src/services/caps/check.rs:40 verify_caller_cap
 src/smp/ipi/operations/call.rs:57 call_on_all

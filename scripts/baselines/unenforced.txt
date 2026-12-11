@@ -51,8 +51,6 @@ src/security/policy/advanced/flags.rs:27 enforce_nx_stack
 src/security/policy/capability/types.rs:112 can_delegate
 src/security/policy/session/manager.rs:211 check_privilege
 src/security/policy/session/types.rs:29 MAX_SESSIONS
-src/security/quantum/pqc/engine.rs:100 check_rng_health
-src/security/quantum/pqc/engine.rs:117 verify_trust
 src/security/quantum/pqc/types.rs:145 enforces_expiry
 src/services/caps/check.rs:25 check_service_cap
 src/services/caps/check.rs:40 verify_caller_cap

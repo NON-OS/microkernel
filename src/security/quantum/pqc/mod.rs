@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Post-quantum key handling: the engine, key vault, PQ operations, RNG,
-//! threat detection, trust scores, audit log and shared types.
+//! threat detection, audit log and shared types.
 
 pub mod audit;
 pub mod engine;
@@ -24,7 +24,6 @@ pub mod rng;
 pub mod threat;
 pub mod types;
 pub mod vault;
-pub mod zerotrust;
 
 pub use audit::QuantumAuditLog;
 pub use engine::QuantumSecurityEngine;
@@ -35,4 +34,3 @@ pub use types::{
     QuantumSecurityStats, ThreatDetectionEngine,
 };
 pub use vault::QuantumKeyVault;
-pub use zerotrust::QuantumZeroTrust;
