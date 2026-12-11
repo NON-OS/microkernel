@@ -1775,7 +1775,7 @@ nonos-mk-esp: \
 .PHONY: nonos-mk-boot-root-record
 nonos-mk-boot-root-record:
 	@mkdir -p $(TARGET_DIR)
-	@if [ -f "$(BOOT_ROOT_APPROVAL)" ]; then \
+	@set -e; if [ -f "$(BOOT_ROOT_APPROVAL)" ]; then \
 		[ "$$(od -An -v -tx1 -N32 "$(BOOT_ROOT_APPROVAL)")" = \
 		  "$$(od -An -v -tx1 -N32 "$(BOOTLOADER_ATTEST_ROOT_BIN)")" ] || { \
 			echo "$(BOOT_ROOT_APPROVAL) names another bootloader root; a maintainer signs one for this build"; \
@@ -1786,7 +1786,7 @@ nonos-mk-boot-root-record:
 		$(NONOS_PYTHON) tools/nonos-policy-approve boot-root --root "$(BOOTLOADER_ATTEST_ROOT_BIN)" \
 			--epoch $(NONOS_ROLLBACK_INDEX) --key "$(DEVICE_POLICY_KEY)" \
 			--out $(TARGET_DIR)/boot_root.approval >/dev/null; \
-		echo "boot-root record: SCRATCH, signed by $(DEVICE_POLICY_KEY), epoch $(NONOS_ROLLBACK_INDEX)"; \
+		echo "boot-root record: development record signed at epoch $(NONOS_ROLLBACK_INDEX)"; \
 	else \
 		echo "no boot-root record: commit the signed $(BOOT_ROOT_APPROVAL), or make a scratch"; \
 		echo "policy key at $(DEVICE_POLICY_KEY) (nonos-ci/scratch-trust-bootstrap.sh)"; \
