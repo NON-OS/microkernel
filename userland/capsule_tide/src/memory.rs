@@ -21,11 +21,12 @@
 //! tide, which needs only a layer or two of the model at a time.
 
 use crate::sizing::{heap_bytes, model_bytes};
-use crate::stats::note;
-use alloc::format;
+use crate::stats::{note, say};
 use core::mem::size_of;
 use nonos_libc::procstat::PROC_STAT_VERSION;
-use nonos_libc::{heap_init, heap_init_sized, mk_proc_stat, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{
+    heap_init, heap_init_sized, mk_proc_stat, HeapError, ProcStatEntry, ProcStatHeader,
+};
 use tide_engine::tiers::{self, Class};
 
 /// The kernel process-stat header: memory and processors.
@@ -57,18 +58,34 @@ pub fn init() -> Option<Sized> {
         crate::stats::note(b"[TIDE] memory: the kernel gave no free size; the heap starts small\n");
         0
     });
-    let chosen = tiers::choose((free >> 20) as u64);
+    // No line here may allocate: the heap does not exist until it is made.
+    let free_mib = (free >> 20) as u64;
+    let chosen = tiers::choose(free_mib);
     match chosen.and_then(|c| Ok((c, heap_bytes(c)?, model_bytes(c)?))) {
         Ok((class, heap, models)) => match usize::try_from(heap).map(heap_init_sized) {
             Ok(Ok(())) => {
-                note(format!("[TIDE] tier {}: heap {} MiB\n", class.name, heap >> 20).as_bytes());
+                say(format_args!(
+                    "[TIDE] tier {}: heap {} MiB of {free_mib} MiB free\n",
+                    class.name,
+                    heap >> 20
+                ));
                 return Some(Sized { budget: models as usize, class: Some(class) });
             }
-            _ => note(
-                format!("[TIDE] tier {}: no heap of {} MiB\n", class.name, heap >> 20).as_bytes(),
-            ),
+            Ok(Err(e)) => say(format_args!(
+                "[TIDE] tier {}: no heap of {} MiB of {free_mib} MiB free ({})\n",
+                class.name,
+                heap >> 20,
+                refused(e)
+            )),
+            Err(_) => say(format_args!(
+                "[TIDE] tier {}: a heap of {} MiB is past the address space\n",
+                class.name,
+                heap >> 20
+            )),
         },
-        Err(why) => note(format!("[TIDE] tier: none ({why:?}); no set is served\n").as_bytes()),
+        Err(why) => say(format_args!(
+            "[TIDE] tier: none of {free_mib} MiB free ({why:?}); no set is served\n"
+        )),
     }
     for size in crate::text::heap_sizes(free) {
         if heap_init_sized(size).is_ok() {
@@ -80,4 +97,13 @@ pub fn init() -> Option<Sized> {
         note(b"[TIDE] memory: no sized heap; every model rides the tide\n");
     }
     fallback.map(|()| Sized { budget: 0, class: None })
+}
+
+/// Why the heap was not made, in words.
+fn refused(e: HeapError) -> &'static str {
+    match e {
+        HeapError::AlreadyInitialized => "a heap was made already",
+        HeapError::MmapFailed => "the kernel mapped no such region",
+        HeapError::NotInitialized | HeapError::NotContiguous => "the region was not one run",
+    }
 }

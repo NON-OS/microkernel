@@ -32,6 +32,27 @@ pub fn note(line: &[u8]) {
     let _ = mk_debug(line.as_ptr(), line.len());
 }
 
+/// A line built in a fixed buffer, with no allocation, for before the heap
+/// exists; what does not fit the buffer is cut.
+pub fn say(args: core::fmt::Arguments) {
+    struct Line {
+        bytes: [u8; 192],
+        len: usize,
+    }
+    impl core::fmt::Write for Line {
+        fn write_str(&mut self, s: &str) -> core::fmt::Result {
+            let take = s.len().min(self.bytes.len() - self.len);
+            self.bytes[self.len..self.len + take].copy_from_slice(&s.as_bytes()[..take]);
+            self.len += take;
+            Ok(())
+        }
+    }
+    let mut l = Line { bytes: [0; 192], len: 0 };
+    // Line never fails a write; a line cut short is still said.
+    let _ = core::fmt::write(&mut l, args);
+    note(&l.bytes[..l.len]);
+}
+
 /// A wave the drive failed, on the kernel log: the sessions it carried
 /// stay where they were and the next wave tries again.
 pub fn fault(e: tide_engine::tide::IoError) {
