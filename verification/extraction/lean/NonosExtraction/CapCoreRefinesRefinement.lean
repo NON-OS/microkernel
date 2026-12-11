@@ -179,6 +179,130 @@ theorem delete_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std
     obtain ⟨rfl, rfl, rfl⟩ := hstep
     exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
 
+/-- The class masks admit every capability: the one check `Lands` makes that
+    the capability core does not. Until the core checks a destination class
+    mask itself, the refinement of the calls that fill a slot assumes it. -/
+def MasksAdmit (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind) : Prop :=
+  ∀ p (k : Cap), Formal.has (M p) (P.classOf k.object.val (kd k.kind)) = true
+
+/-- **Move refines `Formal.Cap.Step.move`**, on a platform with 4096 slots per
+    table whose class masks admit every capability. When `step` answers `Ok`
+    to `Move`, the specification `cap_move` takes the abstract state before
+    to the abstract state after; on an error, nothing changed. -/
+theorem move_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind)
+    (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c hs hd : Std.U32)
+    (r : core.result.Result Unit capabilities.core.types.CapError) (t' : Tables) (clock' : Std.U64)
+    (hslots : P.slots = 4096) (hadmit : MasksAdmit P M kd)
+    (hrun : base.ipc.th c.val = .running)
+    (hstep : capabilities.core.step.step t clock c (.Move hs hd) = ok (r, t', clock')) :
+    (r = .Ok () → Formal.Cap.Step P (abs M kd base t clock) (abs M kd base t' clock')) ∧
+    (r ≠ .Ok () → t' = t ∧ clock' = clock) := by
+  unfold capabilities.core.step.step at hstep
+  rw [live_spec] at hstep
+  simp only [bind_tc_ok] at hstep
+  by_cases hc : liveAt t c.val = some true
+  · simp only [hc, decide_true, if_true] at hstep
+    unfold capabilities.core.relink.move_cap at hstep
+    rw [handle_ok_spec, handle_ok_spec] at hstep
+    simp only [bind_tc_ok] at hstep
+    by_cases hh : (0 < hs.val ∧ hs.val < 4096) ∧ (0 < hd.val ∧ hd.val < 4096) ∧ hs ≠ hd
+    · obtain ⟨hhs, hhd, hne⟩ := hh
+      have hvs : Valid t { pid := c, handle := hs } := ⟨hc, hhs.1, hhs.2⟩
+      have hvd : Valid t { pid := c, handle := hd } := ⟨hc, hhd.1, hhd.2⟩
+      simp only [hhs, hhd, hne, decide_true, if_true, if_false, get_spec, if_pos hvs, if_pos hvd,
+        bind_tc_ok, and_self] at hstep
+      split at hstep
+      · simp at hstep
+        obtain ⟨rfl, rfl, rfl⟩ := hstep
+        exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
+      · rename_i k hk
+        by_cases hocc : (cell t c.val hd.val).isSome
+        · simp only [core.option.Option.is_some, hocc, if_true] at hstep
+          simp at hstep
+          obtain ⟨rfl, rfl, rfl⟩ := hstep
+          exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
+        · have hd0 : cell t c.val hd.val = none := by simpa using hocc
+          simp only [core.option.Option.is_some, hd0, Option.isSome_none] at hstep
+          simp only [lift, bind_tc_ok] at hstep
+          cases ho : U64.checked_add clock 1#u64 with
+          | none =>
+            simp [ho] at hstep
+            obtain ⟨rfl, rfl, rfl⟩ := hstep
+            exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
+          | some n =>
+            obtain ⟨t1, e1, l1, live1, cell1⟩ :=
+              reparent_cells t { pid := c, handle := hs } (some { pid := c, handle := hd })
+            obtain ⟨t2, e2, l2, live2, cell2⟩ := put_cells t1 { pid := c, handle := hs } none
+            obtain ⟨t3, e3, l3, live3, cell3⟩ := put_cells t2 { pid := c, handle := hd } (cell t c.val hs.val)
+            rw [hk] at cell3
+            simp only [ho, e1, e2, e3, core.option.Option.is_none, bind_tc_ok] at hstep
+            unfold capabilities.core.relink.tick at hstep
+            simp only [lift, bind_tc_ok, ho] at hstep
+            simp at hstep
+            obtain ⟨rfl, rfl, rfl⟩ := hstep
+            have hv1 : Valid t1 { pid := c, handle := hs } := ⟨by rw [live1]; exact hc, hhs.1, hhs.2⟩
+            have hv2 : Valid t2 { pid := c, handle := hd } :=
+              ⟨by rw [live2, live1]; exact hc, hhd.1, hhd.2⟩
+            have hne' : hs.val ≠ hd.val := fun e => hne (UScalar.eq_of_val_eq e)
+            have hlook : (abs M kd base t clock).lookup ⟨c.val, hs.val⟩ = some (absCap kd k) := by
+              rw [abs_lookup]; simp [hc, hk]
+            have hlands : Formal.Cap.Lands P (abs M kd base t clock) ⟨c.val, hd.val⟩
+                (P.classOf (absCap kd k).obj (absCap kd k).kind) := by
+              refine ⟨M c.val, ?_, hhd.1, by rw [hslots]; exact hhd.2, ?_, hadmit c.val k⟩
+              · simp [Formal.Cap.St.maskOf, abs, hc]
+              · rw [abs_lookup]; simp [hc, hd0]
+            have hpost : abs M kd base t3 n =
+                Formal.Cap.movePost (abs M kd base t clock) ⟨c.val, hs.val⟩ ⟨c.val, hd.val⟩ (absCap kd k) := by
+              unfold Formal.Cap.movePost Formal.Cap.St.tick Formal.Cap.St.put Formal.Cap.St.mapCaps abs
+              simp only [checked_add_some ho]
+              congr 1
+              funext q
+              rw [live3, live2, live1]
+              by_cases hq : liveAt t q = some true
+              · simp only [hq, if_true, Option.map]
+                congr 1; congr 1; funext i
+                rw [cell3, cell2, cell1]
+                by_cases hqd : q = c.val ∧ i = hd.val
+                · simp [hv2, hqd]
+                · by_cases hqs : q = c.val ∧ i = hs.val
+                  · simp [hv1, hv2, hqs, hne', Ne.symm hne']
+                  · simp only [hv1, hv2, true_and, hqd, hqs, if_false]
+                    cases cell t q i <;> (simp [absCap_rp, absSlot]; try rfl)
+              · simp [hq]
+            refine ⟨fun _ => hpost ▸ Formal.Cap.Step.move _ c.val hs.val _ hd.val hlook hlands hrun,
+              fun e => absurd rfl e⟩
+    · have hfail : ¬ ((0 < hs.val ∧ hs.val < 4096) ∧ (0 < hd.val ∧ hd.val < 4096)) ∨ hs = hd := by
+        by_cases e : hs = hd
+        · exact Or.inr e
+        · exact Or.inl (fun h => hh ⟨h.1, h.2, e⟩)
+      rcases hfail with hf | e
+      · by_cases h1 : 0 < hs.val ∧ hs.val < 4096
+        · have h2 : ¬ (0 < hd.val ∧ hd.val < 4096) := fun h2 => hf ⟨h1, h2⟩
+          simp only [h1, h2, decide_true, decide_false, if_true] at hstep
+          simp at hstep
+          obtain ⟨rfl, rfl, rfl⟩ := hstep
+          exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
+        · simp only [h1, decide_false] at hstep
+          simp at hstep
+          obtain ⟨rfl, rfl, rfl⟩ := hstep
+          exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
+      · subst e
+        by_cases h1 : 0 < hs.val ∧ hs.val < 4096
+        · simp only [h1, decide_true, if_true] at hstep
+          simp at hstep
+          obtain ⟨rfl, rfl, rfl⟩ := hstep
+          exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
+        · simp only [h1, decide_false] at hstep
+          simp at hstep
+          obtain ⟨rfl, rfl, rfl⟩ := hstep
+          exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
+  · simp only [hc, decide_false] at hstep
+    simp at hstep
+    obtain ⟨rfl, rfl, rfl⟩ := hstep
+    exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
+
+#print axioms delete_refines
+#print axioms move_refines
+
 end NonosExtraction.CapCoreRefines
 
-#print axioms NonosExtraction.CapCoreRefines.delete_refines
