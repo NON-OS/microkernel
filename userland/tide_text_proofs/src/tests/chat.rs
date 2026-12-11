@@ -48,6 +48,18 @@ fn renders() {
         r(Template::DeepSeek3),
         format!("Be brief.\n\n<\u{FF5C}User\u{FF5C}> Hi \n<\u{FF5C}Assistant\u{FF5C}>Hello.{end}<\u{FF5C}Assistant\u{FF5C}>")
     );
+    assert_eq!(
+        r(Template::KimiK2),
+        "<|im_system|>system<|im_middle|>Be brief.<|im_end|>\
+         <|im_user|>user<|im_middle|> Hi \n<|im_end|>\
+         <|im_assistant|>assistant<|im_middle|>Hello.<|im_end|>\
+         <|im_assistant|>assistant<|im_middle|>"
+    );
+    let other = [Message { role: "tool", text: "42" }, Message { role: "critic", text: "no" }];
+    assert_eq!(
+        Template::KimiK2.render(&other, false),
+        "<|im_system|>tool<|im_middle|>42<|im_end|>no<|im_end|>"
+    );
     assert!(!Template::ChatMl.render(&TALK[..2], false).ends_with("assistant\n"));
 }
 
@@ -61,5 +73,7 @@ fn detects() {
     assert_eq!(Template::detect(v2), Ok(Template::DeepSeek2));
     let r1 = "{{'<\u{FF5C}User\u{FF5C}>'}}{{'<\u{FF5C}Assistant\u{FF5C}>'}}<\u{FF5C}end\u{2581}of\u{2581}sentence\u{FF5C}>";
     assert_eq!(Template::detect(r1), Ok(Template::DeepSeek3));
+    let kimi = "{%- if role == 'assistant' -%}<|im_assistant|>assistant<|im_middle|>{%- endif -%}";
+    assert_eq!(Template::detect(kimi), Ok(Template::KimiK2));
     assert_eq!(Template::detect("{{ messages }}"), Err(TextError::Unknown));
 }

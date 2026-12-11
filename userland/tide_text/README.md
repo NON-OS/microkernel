@@ -27,7 +27,7 @@ template the GGUF file of a model carries, `no_std` with `alloc`.
   A vocabulary may lack tokens for the bytes UTF-8 never holds.
   `unicode.py` writes the tables; `unicode.py --check` fails when they are
   stale.
-- `Template::detect` tells ChatML, Llama 3, DeepSeek-V2 and DeepSeek-V3/R1
+- `Template::detect` tells ChatML, Llama 3, DeepSeek-V2, DeepSeek-V3/R1 and Kimi K2
   from the Jinja template of a file by the markers of llama.cpp, and `render` writes a
   conversation as llama.cpp built-in templates do.
 
