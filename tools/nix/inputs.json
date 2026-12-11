@@ -348,12 +348,20 @@
   ],
   "include": [
    ".cargo",
+   "abi/receipt_chain.toml",
    "nonos-data/trust/capsules",
    "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
+   "nonos-mldsa65",
    "nonos-sign",
    "nonos-verify",
    "src/crypto/asymmetric/alg_id/lengths.rs",
    "src/crypto/asymmetric/alg_id/types.rs",
+   "src/crypto/asymmetric/p256/constants.rs",
+   "src/crypto/asymmetric/p256/field",
+   "src/crypto/asymmetric/p256/point",
+   "src/crypto/asymmetric/p256/scalar",
+   "src/security/attest_doc/binding.rs",
+   "src/security/attest_registry/format.rs",
    "src/security/capsule_manifest/cursor.rs",
    "src/security/capsule_manifest/decode",
    "src/security/capsule_manifest/error.rs",
@@ -363,7 +371,16 @@
    "src/security/nonos_id_cert/error.rs",
    "src/security/nonos_id_cert/schema",
    "third_party/pqclean",
-   "userland/admission_proofs"
+   "userland/admission_proofs",
+   "userland/nonos_ed25519",
+   "userland/nonos_hash",
+   "userland/nonos_receipt",
+   "userland/nonos_receipt_check",
+   "userland/nonos_seal",
+   "userland/nsh_attest",
+   "userland/nsh_attest_proofs/src/build",
+   "userland/nsh_crypto",
+   "userland/nsh_wire"
   ],
   "md": [],
   "signed": []
@@ -9140,6 +9157,42 @@
    "userland/nonos_qr",
    "userland/wallet_proofs/fixtures/nox1-phone.txt",
    "userland/wallet_proofs/fixtures/nox1-pinned.txt"
+  ],
+  "md": [],
+  "signed": []
+ },
+ "userland/nonos_receipt": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "abi/receipt_chain.toml",
+   "userland/nonos_receipt"
+  ],
+  "md": [],
+  "signed": []
+ },
+ "userland/nonos_receipt_check": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "abi/receipt_chain.toml",
+   "nonos-mldsa65",
+   "src/crypto/asymmetric/p256/constants.rs",
+   "src/crypto/asymmetric/p256/field",
+   "src/crypto/asymmetric/p256/point",
+   "src/crypto/asymmetric/p256/scalar",
+   "src/security/attest_doc/binding.rs",
+   "src/security/attest_registry/format.rs",
+   "third_party/pqclean",
+   "userland/nonos_ed25519",
+   "userland/nonos_hash",
+   "userland/nonos_receipt",
+   "userland/nonos_receipt_check",
+   "userland/nonos_seal",
+   "userland/nsh_attest",
+   "userland/nsh_attest_proofs/src/build",
+   "userland/nsh_crypto",
+   "userland/nsh_wire"
   ],
   "md": [],
   "signed": []

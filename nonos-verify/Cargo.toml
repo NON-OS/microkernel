@@ -15,6 +15,12 @@ nonos-sign = { path = "../nonos-sign" }
 blake3 = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# `nonos-verify <receipt>`: the receipt chain (abi/receipt_chain.md) and
+# its offline checker, the same no_std code NONOS runs.
+nonos_receipt = { path = "../userland/nonos_receipt" }
+nonos_receipt_check = { path = "../userland/nonos_receipt_check" }
 
 [dev-dependencies]
+# The receipt tests build a certificate digest independently of the checker.
+sha2 = "0.10"
 proptest = "1"

@@ -14,6 +14,7 @@ mod evidence;
 mod hygiene;
 #[cfg(test)]
 mod location_detail;
+mod receipt;
 mod release;
 mod report;
 mod reproducible;
@@ -42,7 +43,8 @@ fn main() {
         "attest" => attest::run(&root),
         "" | "-h" | "--help" | "help" => {
             eprintln!("nonos-verify: NONOS verification engine\n");
-            eprintln!("usage: nonos-verify <subcommand>\n");
+            eprintln!("usage: nonos-verify <subcommand>");
+            eprintln!("       nonos-verify <receipt or proof bundle>\n");
             eprintln!("  build          compile profile, section sizes, binary symbol scan");
             eprintln!("  evidence       benchmark/evidence tooling and production bootloader gate");
             eprintln!("  hygiene        deny production panic paths, stubs, and temporary markers");
@@ -57,6 +59,14 @@ fn main() {
             eprintln!("  attest         fuse all module reports into one signed attestation");
             std::process::exit(if cmd.is_empty() { 2 } else { 0 });
         }
+        path if std::path::Path::new(path).is_file() => match receipt::run(path) {
+            Ok(true) => std::process::exit(0),
+            Ok(false) => std::process::exit(1),
+            Err(e) => {
+                eprintln!("nonos-verify: {path}: {e}");
+                std::process::exit(3);
+            }
+        },
         other => {
             eprintln!("nonos-verify: unknown subcommand '{other}' (try --help)");
             std::process::exit(2);
