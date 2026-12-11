@@ -1,0 +1,89 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Mon, 7 Dec 2026 12:57:54 +0000
+Subject: [PATCH] runtime: a heap dump on nonos is bounded and reports a failed
+ map
+
+The memory that gathers a heap dump on nonos is bounded to 16 GiB. When a
+dump needs more, or the memory cannot be mapped, the runtime now prints
+one line on standard error naming the size it needed, writes nothing and
+goes on, instead of a silent empty file. The program never ends for it.
+
+With the nonos files built for linux and the bound set to 1 KiB, a
+program that calls WriteHeapDump prints "runtime: WriteHeapDump: no
+memory for a dump of 4093 bytes or more; nothing written", finds its file
+empty and exits 0; with the bound as committed, runtime/debug passes its
+heap dump tests through the in-memory path.
+---
+ src/runtime/heapdump_nonos.go | 29 +++++++++++++++++++++--------
+ 1 file changed, 21 insertions(+), 8 deletions(-)
+
+diff --git a/src/runtime/heapdump_nonos.go b/src/runtime/heapdump_nonos.go
+index a9a9a2d3..3ece6be8 100644
+--- a/src/runtime/heapdump_nonos.go
++++ b/src/runtime/heapdump_nonos.go
+@@ -14,12 +14,16 @@ import "unsafe"
+ var dumpMem struct {
+ 	p      unsafe.Pointer
+ 	n, cap uintptr
+-	failed bool // the memory to hold the dump could not be mapped
++	failed uintptr // the size the dump needed when its memory could not be had
+ }
+ 
++// dumpMax bounds the memory one dump may take: a dump larger than it is
++// refused, as is one whose memory cannot be mapped.
++const dumpMax = 1 << 34
++
+ // dumpWrite appends a piece of the heap dump to dumpMem.
+ func dumpWrite(_ uintptr, p unsafe.Pointer, n int32) {
+-	if n <= 0 || dumpMem.failed {
++	if n <= 0 || dumpMem.failed != 0 {
+ 		return
+ 	}
+ 	need := dumpMem.n + uintptr(n)
+@@ -28,9 +32,12 @@ func dumpWrite(_ uintptr, p unsafe.Pointer, n int32) {
+ 		for c < need {
+ 			c *= 2
+ 		}
+-		q := sysAlloc(c, &memstats.other_sys, "heap dump")
++		var q unsafe.Pointer
++		if c <= dumpMax {
++			q = sysAlloc(c, &memstats.other_sys, "heap dump")
++		}
+ 		if q == nil {
+-			dumpMem.failed = true
++			dumpMem.failed = need
+ 			return
+ 		}
+ 		if dumpMem.p != nil {
+@@ -44,14 +51,20 @@ func dumpWrite(_ uintptr, p unsafe.Pointer, n int32) {
+ }
+ 
+ // runtime_debug_heapDump answers the heap dump, in memory outside the Go
+-// heap that stays until runtime_debug_freeHeapDump, or nil when that memory
+-// could not be mapped. runtime/debug calls one at a time.
++// heap that stays until runtime_debug_freeHeapDump. When that memory could
++// not be had (past dumpMax, or not mapped) it reports so on standard error
++// and answers nil: the dump is not written and the program goes on.
++// runtime/debug calls one at a time.
+ //
+ //go:linkname runtime_debug_heapDump runtime/debug.heapDump
+ func runtime_debug_heapDump() []byte {
+ 	writeHeapDump(0)
+-	if dumpMem.failed || dumpMem.p == nil {
++	if need := dumpMem.failed; need != 0 {
+ 		runtime_debug_freeHeapDump()
++		print("runtime: WriteHeapDump: no memory for a dump of ", need, " bytes or more; nothing written\n")
++		return nil
++	}
++	if dumpMem.p == nil {
+ 		return nil
+ 	}
+ 	return unsafe.Slice((*byte)(dumpMem.p), dumpMem.n)
+@@ -62,5 +75,5 @@ func runtime_debug_freeHeapDump() {
+ 	if dumpMem.p != nil {
+ 		sysFree(dumpMem.p, dumpMem.cap, &memstats.other_sys)
+ 	}
+-	dumpMem.p, dumpMem.n, dumpMem.cap, dumpMem.failed = nil, 0, 0, false
++	dumpMem.p, dumpMem.n, dumpMem.cap, dumpMem.failed = nil, 0, 0, 0
+ }
