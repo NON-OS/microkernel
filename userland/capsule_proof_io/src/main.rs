@@ -18,7 +18,7 @@
 #![no_main]
 
 use nonos_libc::{
-    slice::bytes::debug_line, mk_exit, mk_getpid, mk_job, mk_syscall_raw, mk_time_millis, JOB_CONTINUE, JOB_STOP,
+    slice::bytes::debug_line, mk_exit, mk_getpid, mk_job, syscall_raw, mk_time_millis, JOB_CONTINUE, JOB_STOP,
 };
 
 const BAD_TAG: i64 = 0x2144_4142;
@@ -71,21 +71,29 @@ pub unsafe extern "C" fn _start() -> ! {
             mk_exit(1);
         }
     }
-    if mk_syscall_raw(BAD_TAG, [0; 6]) != -38 {
+    // SAFETY: BAD_TAG reads every argument as a number (ids, flags, ports, firmware addresses),
+    // none as an address in this process.
+    if unsafe { syscall_raw(BAD_TAG, [0; 6]) } != -38 {
         let _ = debug_line(&FAIL_NUMBER);
         mk_exit(2);
     }
-    if mk_syscall_raw(MDBG_TAG, [1, 8, 0, 0, 0, 0]) != -14 {
+    // SAFETY: address 1 is never mapped in this process, so the read of the kernel is refused (EFAULT)
+    // before any byte is read.
+    if unsafe { syscall_raw(MDBG_TAG, [1, 8, 0, 0, 0, 0]) } != -14 {
         let _ = debug_line(&FAIL_POINTER);
         mk_exit(3);
     }
-    if mk_syscall_raw(MDBG_TAG, [PASS.as_ptr() as u64, 257, 0, 0, 0, 0]) != -22 {
+    // SAFETY: MkDebug only reads, and refuses a line over 256 bytes before it does (EINVAL);
+    // nothing is written.
+    if unsafe { syscall_raw(MDBG_TAG, [PASS.as_ptr() as u64, 257, 0, 0, 0, 0]) } != -22 {
         let _ = debug_line(&FAIL_SIZE);
         mk_exit(4);
     }
     let mut i = 0;
     while i < RETIRED.len() {
-        if mk_syscall_raw(RETIRED[i], [0; 6]) != -38 {
+        // SAFETY: RETIRED[i] reads every argument as a number (ids, flags, ports, firmware
+        // addresses), none as an address in this process.
+        if unsafe { syscall_raw(RETIRED[i], [0; 6]) } != -38 {
             let _ = debug_line(&FAIL_RETIRED);
             mk_exit(5);
         }
