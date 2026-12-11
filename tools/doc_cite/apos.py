@@ -10,6 +10,10 @@ person.
   attributive owner  the heap of the kernel -> the kernel heap, for an owner on
                      the list below: a system part named as a kind
   proper the chip table of name Linux -> the Linux chip table
+  one-word noun      the registers of the caller. -> the registers of the
+                     caller., when the noun is one word and a stop
+                     (punctuation, a preposition, a conjunction or a
+                     verb such as is) follows
 
 Usage: apos.py BASE [PAGE...]
 """
@@ -43,10 +47,22 @@ def added(base, page):
     return out
 
 
+STOP = r"(?=[\s]*(?:[.,;:()]|$|\s(?:is|are|was|has|have|and|or|but|from|to|in|on|of|with|at|by|for|as|which|that|when|where|so|if|than|then|into|through|under|over|before|after|until|while|never|only|alone)\b))"
+OF = re.compile(rf"\b(the|a|an|each|every|this|that|no|one|any|The|A|An|Each|Every|This|That|No|One|Any)\s+([A-Za-z][\w-]*|`[^`]+`)[\x27’]s\s+(own\s+)?([a-z][\w-]*|`[^`]+`){STOP}")
+
+
+def of_form(m):
+    det, owner, own, noun = m.group(1), m.group(2), m.group(3), m.group(4)
+    lead = "The" if det[0].isupper() else "the"
+    low = det.lower()
+    return f"{lead} {noun} of {low} {owner}" + (" itself" if own and low == "the" else "")
+
+
 def fix_line(l):
     for a, b in CONTRACT.items():
         l = re.sub(rf"(?<![\w`]){re.escape(a)}", b, l)
     l = OWNER.sub(lambda m: m.group(1) + m.group(2) + m.group(3), l)
+    l = OF.sub(of_form, l)
 
     def name(m):
         pre = l[: m.start()].rstrip()
