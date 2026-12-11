@@ -33,7 +33,9 @@ fn ground(t: &mut Target, cam: &Camera, a: (i64, i64), b: (i64, i64), y: i64, c:
     quad(t, cam, k, [(0, 0); 4], &Flat(c));
 }
 
-pub fn block(t: &mut Target, cam: &Camera, b: u32) {
+/// Block `b` ground: its pavement, its plots, raised, as a plaza, water
+/// or, past the last district, an empty lot, and its lamp posts.
+pub fn block(t: &mut Target, cam: &Camera, b: u32, built: bool) {
     let (bx, by) = block_origin(b);
     let (x0, z0) = (bx as i64 * TILE, by as i64 * TILE);
     let side = BLOCK as i64 * TILE;
@@ -41,7 +43,8 @@ pub fn block(t: &mut Target, cam: &Camera, b: u32) {
     let (c, edge) = match b {
         HARBOUR_BLOCK => (WATER, -30),
         HALL_BLOCK | AGORA_BLOCK => (PLAZA, 24),
-        _ => (GROUND, 24),
+        _ if built => (GROUND, 24),
+        _ => (GROUND_ALT, 12),
     };
     if b != HARBOUR_BLOCK {
         super::paving::paving(t, cam, (x0, z0), plots, side - plots);

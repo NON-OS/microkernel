@@ -35,6 +35,9 @@ use alloc::vec::Vec;
 
 /// How far the street view draws, in world units.
 pub const REACH: i64 = 30 * TILE;
+/// Blocks past the last district drawn as lit streets and empty lots, so
+/// the city does not end at a void: two more rings of the spiral.
+pub const FRINGE: u32 = 56;
 /// Whether something within `r` of `p` on the ground can be in sight:
 /// within reach, and inside the camera sideways field of view, which
 /// height does not change.
@@ -72,14 +75,14 @@ pub fn render_street(
     for (_, id) in towers {
         tower::draw(&mut t, &cam, city, id, now, 256);
     }
-    let near: Vec<u32> = (0..blocks(city))
+    let near: Vec<u32> = (0..blocks(city) + FRINGE)
         .filter(|&b| {
             let (bx, by) = block_origin(b);
             seen(&cam, v3((bx as i64 + 4) * TILE, 0, (by as i64 + 4) * TILE), 6 * TILE)
         })
         .collect();
     for &b in &near {
-        ground::block(&mut t, &cam, b);
+        ground::block(&mut t, &cam, b, b < blocks(city));
     }
     let all = people::everyone(city, owner, &cam, now, |at| seen(&cam, at, 300));
     people::draw(&mut t, &cam, &all, now);
