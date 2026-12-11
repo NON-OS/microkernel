@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 const REQ_MAGIC: u32 = 0x4E49_5253;
 const REQ_VERSION: u16 = 1;
@@ -36,7 +36,7 @@ fn request(port: u32, op: u16, rid: u32, body: &[u8]) -> Result<(), i32> {
     tx[REQ_HDR_LEN..REQ_HDR_LEN + body.len()].copy_from_slice(body);
     let mut rx = [0u8; REQ_HDR_LEN + 4];
     let len = REQ_HDR_LEN + body.len();
-    let rc = mk_ipc_call(port as u64, tx.as_ptr(), len, rx.as_mut_ptr(), rx.len());
+    let rc = ipc_call(port as u64, &tx[..len], &mut rx[..], 0);
     if rc < (REQ_HDR_LEN + 4) as i64 {
         return Err(-11);
     }

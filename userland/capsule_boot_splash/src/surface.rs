@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_libc::{
-    mk_mmap, slice::service::service_lookup_into, mk_surface_register, mk_surface_share, SurfaceDescriptor,
+    mk_mmap, slice::service::service_lookup_into, slice::surface::surface_register, mk_surface_share, SurfaceDescriptor,
     SURFACE_FORMAT_ARGB8888,
 };
 
@@ -42,7 +42,7 @@ pub(crate) fn setup(w: u32, h: u32, stride: u32) -> Option<(u64, u64)> {
         owner_pid: 0,
         writable: 0,
     };
-    let sid = mk_surface_register(&desc);
+    let sid = surface_register(&desc);
     if sid < 0 {
         return None;
     }

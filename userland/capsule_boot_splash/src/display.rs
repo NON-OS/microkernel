@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use crate::proto::{header, HDR_LEN};
 
@@ -30,7 +30,7 @@ fn read_u32(rx: &[u8], off: usize) -> Result<u32, i32> {
 pub(crate) fn query(port: u32, rid: u32) -> Result<(u32, u32, u32), i32> {
     let tx = header(OP_DISPLAY_INFO, rid, 0);
     let mut rx = vec![0u8; RESP_LEN];
-    let rc = mk_ipc_call(port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len());
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], 0);
     if rc < RESP_LEN as i64 {
         return Err(-11);
     }
