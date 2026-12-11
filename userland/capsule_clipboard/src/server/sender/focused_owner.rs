@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 const WM_MAGIC: u32 = 0x4E57_4D50;
 const WM_VERSION: u16 = 1;
@@ -37,7 +37,7 @@ pub fn focused_owner() -> Option<u32> {
     tx[4..6].copy_from_slice(&WM_VERSION.to_le_bytes());
     tx[6..8].copy_from_slice(&OP_QUERY_FOCUS.to_le_bytes());
     let mut rx = [0u8; HDR_LEN + 4 + 8];
-    let rc = mk_ipc_call_timeout(u64::from(port), tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len(), TIMEOUT_MS);
+    let rc = ipc_call(u64::from(port), &tx, &mut rx[..], TIMEOUT_MS);
     if rc < rx.len() as i64 || rx[0..4] != WM_MAGIC.to_le_bytes() || rx[HDR_LEN..HDR_LEN + 4] != [0; 4] {
         return None;
     }
