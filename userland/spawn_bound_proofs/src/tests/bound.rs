@@ -17,10 +17,13 @@
 //! The load bound, case by case: a child within its parent is started; one
 //! bit beyond it is refused, with one serial line; a launcher may start
 //! beyond itself; the parent is the attributed one when the installer names
-//! it; and an unknown parent or caller is refused.
+//! it; and an unknown parent or caller is refused. A child MkProcSpawn
+//! starts is held to its parent with the exemption of no launcher.
 
 use crate::capabilities::Capability as C;
-use crate::kernel_core::process_spawn::capsule_spawn::from_vfs::load::bound::{installed, missing};
+use crate::kernel_core::process_spawn::capsule_spawn::from_vfs::load::bound::{
+    installed, missing, strict_missing,
+};
 use crate::security::capsule_manifest::CapsuleManifest;
 
 const APP: u64 = 0x1 | 0x8 | 0x10; // CoreExec | IPC | Memory
@@ -64,4 +67,17 @@ fn installed_is_required_and_the_granted_optional() {
     assert_eq!(installed(&m, 0), APP);
     assert_eq!(installed(&m, NET), APP | NET);
     assert_eq!(installed(&m, u64::MAX), APP | NET | C::Crypto.bit());
+}
+
+#[test]
+fn a_spawned_child_stays_within_its_parent_even_when_the_parent_is_a_launcher() {
+    let launcher = APP | C::SpawnWindow.bit();
+    assert_eq!(strict_missing(APP, launcher), 0);
+    assert_eq!(missing(APP | NET, launcher), 0, "a load lets a launcher through");
+    assert_eq!(strict_missing(APP | NET, launcher), NET, "a spawn does not");
+    // For a parent that is no launcher the two bounds are the same.
+    for bit in 0..64 {
+        let extra = 1u64 << bit;
+        assert_eq!(strict_missing(APP | extra, APP), missing(APP | extra, APP), "bit {bit}");
+    }
 }
