@@ -16,30 +16,30 @@
 
 //! OPENED: chain_hash(chain_id, txHash) -> the ChannelOpened event that
 //! transaction emitted from the config Settlement. EAGAIN while it is not
-//! mined (or its receipt is not this transaction's); ENOENT if it reverted or
-//! emitted none.
+//! mined (or its receipt is not that of this transaction); ENOENT if it
+//! reverted or emitted none. A second host must prove the same event, or the
+//! answer is EIO.
 
 use alloc::vec::Vec;
 
-use nonos_eth_rpc::{parse_receipt_for, parse_receipt_logs, request_receipt};
+use nonos_eth_rpc::request_receipt;
 use nonos_nox_config::Contract;
-use nonos_settle_proto::{parse_chain_hash, Opened, EAGAIN, EINVAL, ENOENT, EPROTO};
+use nonos_settle_proto::{confirmed, parse_chain_hash, receipt_logs, Opened, EINVAL, ENOENT};
 
 use crate::settle::Settle;
 
 pub fn opened(s: &mut Settle, body: &[u8]) -> Result<Vec<u8>, i32> {
     let ch = parse_chain_hash(body).ok_or(EINVAL)?;
     let settlement = s.live.usable(&mut s.rpc, ch.chain_id, Contract::Settlement)?;
-    let resp = s.rpc.call(ch.chain_id, &request_receipt(&ch.id, 1))?;
-    match parse_receipt_for(&resp, &ch.id) {
-        None => return Err(EAGAIN),
-        Some(false) => return Err(ENOENT),
-        Some(true) => {}
-    }
-    let logs = parse_receipt_logs(&resp).ok_or(EPROTO)?;
-    logs.iter()
-        .filter(|l| l.address == settlement)
-        .find_map(|l| Opened::from_log(&l.topics, &l.data))
-        .map(|o| o.encode().to_vec())
-        .ok_or(ENOENT)
+    let ask = request_receipt(&ch.id, 1);
+    let proof = |resp: &[u8]| {
+        receipt_logs(resp, &ch.id)?
+            .iter()
+            .filter(|l| l.address == settlement)
+            .find_map(|l| Opened::from_log(&l.topics, &l.data))
+            .ok_or(ENOENT)
+    };
+    let first = s.rpc.call(ch.chain_id, &ask).and_then(|r| proof(&r));
+    let open = confirmed(first, || s.rpc.call_second(ch.chain_id, &ask).and_then(|r| proof(&r)))?;
+    Ok(open.encode().to_vec())
 }
