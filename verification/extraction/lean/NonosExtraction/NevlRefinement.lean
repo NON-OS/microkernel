@@ -113,6 +113,79 @@ theorem a_log_not_starting_nevl_is_bad_magic (input : Slice Std.U8) (h : 32 ≤ 
   have e3 : b3 = 76#u8 := by scalar_tac
   simp [e0, e1, e2, e3]
 
+/-! ### A log of another version, or another header length, is refused -/
+
+set_option maxRecDepth 100000 in
+/-- A log that starts with `NEVL`, is long enough for its header, and whose
+    version field (bytes 4 and 5, little-endian) is not 1 is refused as
+    `BadVersion`, whatever its other bytes. -/
+theorem a_log_of_another_version_is_bad_version (b4 b5 : Std.U8) (rest : List Std.U8)
+    (hl : (78#u8 :: 69#u8 :: 86#u8 :: 76#u8 :: b4 :: b5 :: rest).length ≤ Usize.max)
+    (hr : 26 ≤ rest.length)
+    (hv : core.num.U16.from_le_bytes ⟨[b4, b5], rfl⟩ ≠ 1#u16) :
+    header_decode ⟨78#u8 :: 69#u8 :: 86#u8 :: 76#u8 :: b4 :: b5 :: rest, hl⟩ =
+      ok (core.result.Result.Err error.LogError.BadVersion) := by
+  let head : Slice Std.U8 := ⟨(78#u8 :: 69#u8 :: 86#u8 :: 76#u8 :: b4 :: b5 :: rest).slice 0 (32#usize : Std.Usize).val, by have := hl; simp at this ⊢; omega⟩
+  have hhead : head.val = 78#u8 :: 69#u8 :: 86#u8 :: 76#u8 :: b4 :: b5 :: rest.take 26 := by
+    simp [head, List.slice]
+  obtain ⟨e, a, he, ha, harr⟩ := array_enough 4#usize { bytes := head, «at» := 0#usize }
+    (by simp [Slice.length, hhead])
+  obtain ⟨e2, a2, he2, ha2, harr2⟩ := array_enough 2#usize { bytes := head, «at» := e }
+    (by simp [Slice.length, hhead] at he ⊢; omega)
+  have hav : a.val = [78#u8, 69#u8, 86#u8, 76#u8] := by
+    rw [ha]; simp at he ⊢; rw [he, hhead]; simp
+  have ha2v : a2 = ⟨[b4, b5], rfl⟩ := by
+    apply Subtype.ext; rw [ha2]; simp at he he2 ⊢; rw [he2, he, hhead]; simp [List.slice]
+  have h32 : ((32#usize : Std.Usize).val) ≤ Slice.length (⟨(78#u8 :: 69#u8 :: 86#u8 :: 76#u8 :: b4 :: b5 :: rest), hl⟩ : Slice Std.U8) := by
+    simp [Slice.length]; omega
+  unfold header_decode header.LogHeader.decode
+  simp only [core.slice.Slice.get, core.slice.index.SliceIndexRangeToUsizeSlice.get, header.HEADER_LEN,
+    bytes.Cursor.new]
+  simp only [h32, if_true, bind_tc_ok]
+  rw [harr]
+  simp [core.result.Result.Insts.CoreOpsTry.branch, core.array.equality.PartialEqArray.ne,
+    core.array.equality.PartialEqArray.eq, header.MAGIC, Array.make, hav, bytes.Cursor.u16, harr2,
+    ha2v, lift, header.VERSION]
+  intro hx; exfalso; exact hv (by scalar_tac)
+
+set_option maxRecDepth 100000 in
+/-- A log of this version whose header-length field (bytes 6 and 7,
+    little-endian) is not 32 is refused as `BadHeaderLen`, whatever its other
+    bytes. -/
+theorem a_log_whose_header_is_not_32_bytes_is_bad_header_len (b4 b5 b6 b7 : Std.U8) (rest : List Std.U8)
+    (hl : (78#u8 :: 69#u8 :: 86#u8 :: 76#u8 :: b4 :: b5 :: b6 :: b7 :: rest).length ≤ Usize.max)
+    (hr : 24 ≤ rest.length)
+    (hv : core.num.U16.from_le_bytes ⟨[b4, b5], rfl⟩ = 1#u16)
+    (hn : (core.num.U16.from_le_bytes ⟨[b6, b7], rfl⟩).val ≠ 32) :
+    header_decode ⟨78#u8 :: 69#u8 :: 86#u8 :: 76#u8 :: b4 :: b5 :: b6 :: b7 :: rest, hl⟩ =
+      ok (core.result.Result.Err error.LogError.BadHeaderLen) := by
+  let head : Slice Std.U8 := ⟨(78#u8 :: 69#u8 :: 86#u8 :: 76#u8 :: b4 :: b5 :: b6 :: b7 :: rest).slice 0 (32#usize : Std.Usize).val, by have := hl; simp at this ⊢; omega⟩
+  have hhead : head.val = 78#u8 :: 69#u8 :: 86#u8 :: 76#u8 :: b4 :: b5 :: b6 :: b7 :: rest.take 24 := by
+    simp [head, List.slice]
+  obtain ⟨e, a, he, ha, harr⟩ := array_enough 4#usize { bytes := head, «at» := 0#usize }
+    (by simp [Slice.length, hhead])
+  obtain ⟨e2, a2, he2, ha2, harr2⟩ := array_enough 2#usize { bytes := head, «at» := e }
+    (by simp [Slice.length, hhead] at he ⊢; omega)
+  have hav : a.val = [78#u8, 69#u8, 86#u8, 76#u8] := by
+    rw [ha]; simp at he ⊢; rw [he, hhead]; simp
+  have ha2v : a2 = ⟨[b4, b5], rfl⟩ := by
+    apply Subtype.ext; rw [ha2]; simp at he he2 ⊢; rw [he2, he, hhead]; simp [List.slice]
+  obtain ⟨e3, a3, he3, ha3, harr3⟩ := array_enough 2#usize { bytes := head, «at» := e2 }
+    (by simp [Slice.length, hhead] at he he2 ⊢; omega)
+  have ha3v : a3 = ⟨[b6, b7], rfl⟩ := by
+    apply Subtype.ext; rw [ha3]; simp at he he2 he3 ⊢; rw [he3, he2, he, hhead]; simp [List.slice]
+  have h32 : ((32#usize : Std.Usize).val) ≤ Slice.length (⟨(78#u8 :: 69#u8 :: 86#u8 :: 76#u8 :: b4 :: b5 :: b6 :: b7 :: rest), hl⟩ : Slice Std.U8) := by
+    simp [Slice.length]; omega
+  unfold header_decode header.LogHeader.decode
+  simp only [core.slice.Slice.get, core.slice.index.SliceIndexRangeToUsizeSlice.get, header.HEADER_LEN,
+    bytes.Cursor.new]
+  simp only [h32, if_true, bind_tc_ok]
+  rw [harr]
+  simp [core.result.Result.Insts.CoreOpsTry.branch, core.array.equality.PartialEqArray.ne,
+    core.array.equality.PartialEqArray.eq, header.MAGIC, Array.make, hav, bytes.Cursor.u16, harr2,
+    ha2v, lift, header.VERSION, hv, harr3, ha3v]
+  intro hx; exact absurd hx hn
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.Nevl.the_header_decode_wrapper_is_its_method
@@ -120,5 +193,7 @@ theorem a_log_not_starting_nevl_is_bad_magic (input : Slice Std.U8) (h : 32 ≤ 
 #print axioms NonosExtraction.Nevl.take_enough
 #print axioms NonosExtraction.Nevl.array_enough
 #print axioms NonosExtraction.Nevl.a_log_not_starting_nevl_is_bad_magic
+#print axioms NonosExtraction.Nevl.a_log_of_another_version_is_bad_version
+#print axioms NonosExtraction.Nevl.a_log_whose_header_is_not_32_bytes_is_bad_header_len
 
 end NonosExtraction.Nevl
