@@ -102,6 +102,19 @@ BOOTLOADER_ATTEST_ROOT_BIN ?= $(NONOS_TRUST_DIR)/policy/bootloader_attest_root.b
 # the record a maintainer signs for its bootloader root; a test image, with no such
 # record, gets one signed by the scratch policy key, at the rollback index.
 BOOT_ROOT_APPROVAL ?= $(NONOS_TRUST_DIR)/policy/boot_root.approval
+# A test image: the selftest make lanes (attest, linux) build in the
+# throwaway copy with its scratch keys, so their bootloader root is never the
+# release root the committed record names, and the record rule stopped them
+# ("names another bootloader root"). NONOS_TEST_IMAGE=1 points the record at
+# a path no tree carries, so the rule signs a scratch record with
+# DEVICE_POLICY_KEY. The committed record is left as it is, and a build
+# without the switch still refuses a record for another root.
+# nonos-ci/boot_root_test_image_check.py holds both directions, and that only
+# the selftest lanes set it.
+NONOS_TEST_IMAGE ?= 0
+ifeq ($(NONOS_TEST_IMAGE),1)
+BOOT_ROOT_APPROVAL := $(TARGET_DIR)/test-image/no-release-boot-root.approval
+endif
 DEVICE_POLICY_KEY  ?= .keys/device_policy_p256.pem
 BOOTLOADER_ATTEST_TRAILER  ?= $(TARGET_DIR)/bootloader-attest/bootloader.zk_trailer.bin
 _boot_comma := ,

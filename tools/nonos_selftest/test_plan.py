@@ -53,6 +53,11 @@ class Plan(unittest.TestCase):
         self.assertEqual(a.cmd[0], "make")
         self.assertIn("NONOS_CAPSULE_BINS:=$(shell nix build .#capsules-dev --no-link --print-out-paths)", a.cmd)
 
+    def test_every_make_lane_builds_a_test_image(self):
+        for b in boots.plan(None, self.root, "o"):
+            if b.cmd[0] == "make":
+                self.assertIn("NONOS_TEST_IMAGE=1", b.cmd, b.name)
+
     def test_a_boot_that_would_use_the_checkouts_keys_is_refused(self):
         (a,) = boots.plan(["attest"], self.root, "o")
         here = a._replace(cwd=self.root)

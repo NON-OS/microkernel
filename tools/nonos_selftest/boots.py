@@ -142,12 +142,17 @@ def capsule(root, out, iommu):
 # gcc and a libc-test checkout the machine may not have, and never booted.
 CAPSULE_SET = "NONOS_CAPSULE_BINS:=$(shell nix build .#capsules-dev --no-link --print-out-paths)"
 
+# A make lane builds a test image in the copy, whose loader root is the
+# scratch one: the boot-root record is then signed by the copy scratch
+# policy key, never taken from the committed release record (mk/00-config.mk).
+TEST_IMAGE = "NONOS_TEST_IMAGE=1"
+
 
 def attest(root, out):
     """The spawn gate against tampered trailers, make lane in the copy; it
     stops its QEMU at 240 s."""
     log = os.path.join(out, "attest.log")
-    cmd = ["make", "--no-print-directory", "nonos-mk-attest-refusal-run", f"ATTEST_REFUSAL_LOG={log}", CAPSULE_SET]
+    cmd = ["make", "--no-print-directory", "nonos-mk-attest-refusal-run", f"ATTEST_REFUSAL_LOG={log}", CAPSULE_SET, TEST_IMAGE]
     return Boot("attest", cmd, log, [], 0, *in_copy(root))
 
 
@@ -155,7 +160,7 @@ def linux(root, out):
     """/bin/suite under the Linux personality, make lane in the copy."""
     log = os.path.join(out, "linux.log")
     cmd = ["make", "--no-print-directory", "nonos-mk-run-serial-log", "NONOS_DEV=1",
-           "NONOS_LINUX_GUESTS=1", "LINUX_GUEST_SET=suite", f"QEMU_SERIAL_LOG={log}"]
+           "NONOS_LINUX_GUESTS=1", "LINUX_GUEST_SET=suite", f"QEMU_SERIAL_LOG={log}", TEST_IMAGE]
     until = [rf"\[ATTACK\] {a} " for a in ("linux-fs-escape", "linux-foreign-memory", "linux-raw-syscall")]
     return Boot("linux", cmd, log, until, 10, *in_copy(root))
 

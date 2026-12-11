@@ -5239,6 +5239,15 @@ else
     fail_with "one make of libc-test and CPython builds the C library ${musl_runs} times, not once"
 fi
 
+# The boot-root record both ways: a build takes the release record only for
+# its own root, and a test image (NONOS_TEST_IMAGE=1) signs a scratch one.
+if brt_out="$(python3 nonos-ci/boot_root_test_image_check.py 2>&1)"; then
+    note ok "the release boot-root record refuses another root, and a test image signs scratch (boot_root_test_image_check)"
+else
+    printf '%s\n' "${brt_out}" >&2
+    fail_with "the boot-root record took the wrong path for a release build or a test image"
+fi
+
 # The attest lane extra-cap fixture is one capsule-sign accepts, so the
 # kernel is the one that refuses its extra cap.
 if arf_out="$(python3 nonos-ci/attest_refusal_fixture_check.py 2>&1)"; then
