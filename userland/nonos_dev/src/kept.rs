@@ -20,8 +20,7 @@
 //! out/ stays as it was, and says why. A terminal without LocalSign (a
 //! those of release image) is refused its tags and keeps nothing.
 
-use alloc::string::String;
-use alloc::vec::Vec;
+use alloc::{string::String, vec::Vec};
 
 /// The answer of the kernel to a tag asked for without LocalSign (EPERM).
 pub const NO_LOCAL_SIGN: i64 = -1;

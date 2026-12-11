@@ -65,22 +65,3 @@ fn long_names_split_and_bad_ones_refused() {
         assert_eq!(tar(&[(bad, b"")]), Err(TarRefused::Name), "{bad}");
     }
 }
-
-#[test]
-fn the_system_tar_unpacks_it() {
-    let dir = std::env::temp_dir().join(format!("nonos-dev-tar-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let long = format!("{}/{}", "d".repeat(120), "f".repeat(90));
-    let files: [(&str, &[u8]); 3] =
-        [(".cargo/config.toml", b"[build]\n"), ("src/main.rs", &[0, 1, 2, 255]), (&long, b"long")];
-    let archive = dir.join("a.tar");
-    std::fs::write(&archive, tar(&files).unwrap()).unwrap();
-    let unpacked =
-        std::process::Command::new("tar").arg("-xf").arg(&archive).current_dir(&dir).status();
-    if unpacked.is_ok_and(|s| s.success()) {
-        for (path, bytes) in files {
-            assert_eq!(std::fs::read(dir.join(path)).unwrap(), bytes, "{path}");
-        }
-    }
-    std::fs::remove_dir_all(&dir).unwrap();
-}

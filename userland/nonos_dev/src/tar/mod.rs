@@ -16,11 +16,13 @@
 //! The app sources as a POSIX ustar stream, the input `nonos dev build`
 //! gives its run: regular files only, each named by its path in the app
 //! folder, mode 0644, owned by no one and dated 0, so the same sources make
-//! the same bytes; then the two zero blocks that end an archive. A name is
-//! split between ustar prefix and name fields when it is long; one that
-//! fits neither, or is absolute or climbs with `..`, is refused.
+//! the same bytes; then the two zero blocks that end an archive. A name too
+//! long, absolute, or climbing with `..` is refused (fields.rs).
+
+mod fields;
 
 use alloc::vec::Vec;
+use fields::{octal, split};
 
 const BLOCK: usize = 512;
 const NAME: usize = 100;
@@ -70,29 +72,4 @@ fn header(path: &str, size: u64) -> Result<[u8; BLOCK], TarRefused> {
     octal(&mut h[148..155], sum);
     h[155] = b' ';
     Ok(h)
-}
-
-/// `value` in octal, zero-padded to fill `field` but its last byte, a NUL.
-fn octal(field: &mut [u8], mut value: u64) {
-    let digits = field.len() - 1;
-    for i in (0..digits).rev() {
-        field[i] = b'0' + (value & 7) as u8;
-        value >>= 3;
-    }
-    field[digits] = 0;
-}
-
-/// The path as ustar (prefix, name), or refused.
-fn split(path: &str) -> Result<(&str, &str), TarRefused> {
-    let bad = |part: &str| part.is_empty() || part == "." || part == "..";
-    if path.starts_with('/') || path.split('/').any(bad) {
-        return Err(TarRefused::Name);
-    }
-    if path.len() <= NAME {
-        return Ok(("", path));
-    }
-    path.match_indices('/')
-        .map(|(i, _)| (&path[..i], &path[i + 1..]))
-        .find(|(prefix, name)| prefix.len() <= PREFIX && name.len() <= NAME)
-        .ok_or(TarRefused::Name)
 }

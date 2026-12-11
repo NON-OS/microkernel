@@ -19,14 +19,11 @@
 //! those of nonos_dev::judge: a failed run, no program, or a tag refused (a release
 //! terminal holds no LocalSign) keeps nothing, out/ left as it was.
 
-use alloc::boxed::Box;
-use alloc::string::String;
-use alloc::vec::Vec;
+use alloc::{boxed::Box, string::String, vec::Vec};
 
-use nonos_app_skeleton::clients::vfs;
 use nonos_dev::{judge, layout};
-use nonos_libc::{mk_local_sign, mk_local_sign_len};
 
+use super::out::tag;
 use crate::command::output::Output;
 use crate::jobs::After;
 
@@ -56,15 +53,8 @@ impl After for Built {
             (layout::ceiling_tag(name), ceiling.as_slice()),
             (alloc::format!("{}/{name}.recipe", layout::OUT), hex.as_bytes()),
         ];
-        let out_dir = [&self.dir[..], b"/", layout::OUT.as_bytes()].concat();
-        if vfs::stat(owner, &out_dir).is_err() && vfs::mkdir(owner, &out_dir).is_err() {
-            return fail(out, alloc::format!("{name}/{} cannot be made", layout::OUT));
-        }
-        for (rel, bytes) in files {
-            let at = [&self.dir[..], b"/", rel.as_bytes()].concat();
-            if let Err(why) = vfs::write_file(owner, &at, bytes) {
-                return fail(out, alloc::format!("{name}/{rel}: {why}"));
-            }
+        if let Err(why) = super::out::write(owner, &self.dir, name, &files) {
+            return fail(out, why);
         }
         let line = alloc::format!(
             "nonos dev build: {name}/{}, {} bytes, tagged on this machine for what it needs and may ask for",
@@ -74,21 +64,6 @@ impl After for Built {
         out.writeln(line.as_bytes());
         true
     }
-}
-
-/// The tag of this machine over `elf` holding `caps`, or the errno refusing it.
-fn tag(elf: &[u8], caps: u64) -> Result<Vec<u8>, i64> {
-    let len = mk_local_sign_len(elf, caps);
-    if len < 0 {
-        return Err(len);
-    }
-    let mut buf = alloc::vec![0u8; len as usize];
-    let wrote = mk_local_sign(elf, caps, &mut buf);
-    if wrote < 0 {
-        return Err(wrote);
-    }
-    buf.truncate(wrote as usize);
-    Ok(buf)
 }
 
 fn fail(out: &mut Output<'_>, why: String) -> bool {

@@ -27,7 +27,9 @@ mod built;
 mod confirm;
 mod grant;
 mod new;
+mod out;
 mod run;
+mod sources;
 mod start;
 mod templates;
 

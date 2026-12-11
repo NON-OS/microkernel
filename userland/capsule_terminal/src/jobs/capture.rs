@@ -24,8 +24,9 @@
 use alloc::boxed::Box;
 use alloc::vec::Vec;
 
-use crate::command::output::Output;
-
+#[path = "capture_after.rs"]
+mod capture_after;
+pub use capture_after::After;
 #[path = "capture_end.rs"]
 mod capture_end;
 #[path = "capture_take.rs"]
@@ -48,28 +49,13 @@ pub struct Capture {
     after: Option<Box<dyn After>>,
 }
 
-/// What a command does with all a program wrote, once it has ended.
-pub trait After {
-    /// `held` is everything the program wrote, `status` how it ended; false
-    /// when what was asked was not done.
-    fn done(self: Box<Self>, owner: u32, held: Vec<u8>, status: i32, out: &mut Output<'_>) -> bool;
-}
-
 impl Capture {
     pub fn to_file(owner: u32, path: Vec<u8>, append: bool) -> Self {
         Self { owner, path, append, held: Vec::new(), over: 0, split: false, after: None }
     }
 
     pub fn discard() -> Self {
-        Self {
-            owner: 0,
-            path: Vec::new(),
-            append: false,
-            held: Vec::new(),
-            over: 0,
-            split: false,
-            after: None,
-        }
+        Self::to_file(0, Vec::new(), false)
     }
 
     /// The output held whole for `after`, which takes it when the program ends.
