@@ -66,5 +66,10 @@ pub use host_region::Region;
 pub use layout::{
     BRK_BASE, EXEC_BASE, INTERP_BASE, MMAP_BASE, MMAP_LIMIT, STACK_SIZE, STACK_TOP, USER_MAX,
 };
-pub use mem::{at_offset, maps_full, page_down, page_len, page_up, span_within, MAX_MAPS, MAX_SPAN, PAGE};
+pub use mem::{
+    at_offset, maps_full, page_down, page_len, page_up, span_within, MAX_MAPS, MAX_SPAN, PAGE,
+};
 pub use watch::{EPOLLET, EPOLLONESHOT};
+
+#[cfg(test)]
+mod links_follow_tests;

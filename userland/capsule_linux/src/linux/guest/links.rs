@@ -34,6 +34,9 @@ use crate::linux::file::visible;
 
 /// Linux gives up at forty; a table this small never legitimately nears it.
 const MAX_HOPS: usize = 16;
+/// The PATH_MAX of Linux. A path past it is left as it stands, unresolved, so no
+/// hop works on more than this: each hop probes every prefix of the path.
+const PATH_MAX: usize = 4096;
 
 /// Shared by every process in the family through one `Rc`, so a link one of
 /// them makes is there for the others, as on Linux.
@@ -46,6 +49,9 @@ impl Links {
     /// calls that act on a name rather than what it names.
     pub fn follow(&self, mut path: Vec<u8>, last: bool) -> Vec<u8> {
         for _ in 0..MAX_HOPS {
+            if path.len() > PATH_MAX {
+                return path;
+            }
             let Some((end, target)) = self.first_in(&path, last) else {
                 return path;
             };
