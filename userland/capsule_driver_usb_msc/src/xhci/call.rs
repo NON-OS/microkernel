@@ -18,7 +18,7 @@
 
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::reply::reply;
 use super::window::left_ms;
@@ -56,7 +56,7 @@ pub fn call(port: u32, op: u16, body: &[u8], resp: &mut [u8]) -> Result<usize, i
     req[16..20].copy_from_slice(&(body.len() as u32).to_le_bytes());
     req[HDR_LEN..total].copy_from_slice(body);
     let n =
-        mk_ipc_call_timeout(port as u64, req.as_ptr(), total, resp.as_mut_ptr(), resp.len(), wait);
+        ipc_call(port as u64, &req[..total], &mut resp[..], wait);
     if n == E_TIMEDOUT as i64 {
         return Err(E_TIMEDOUT);
     }
