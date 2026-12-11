@@ -79,6 +79,7 @@ pub mod hardware;
 pub mod idt_vectors;
 // Capsule against capsule over the surface rules: a standing regression.
 #[cfg(test)]
+pub mod import_read;
 pub mod iommu_command;
 #[cfg(test)]
 mod isolation;
