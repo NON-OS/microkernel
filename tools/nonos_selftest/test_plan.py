@@ -48,6 +48,11 @@ class Plan(unittest.TestCase):
                 self.assertEqual(b.env["NONOS_SIGNING_KEY"], os.path.join(self.tree, ".keys/signing_key_v1.bin"))
         self.assertIsNone(guard.refusal(boots.plan(None, self.root, "o"), self.root, built=True))
 
+    def test_the_attest_lane_takes_the_flakes_capsule_set(self):
+        (a,) = boots.plan(["attest"], self.root, "o")
+        self.assertEqual(a.cmd[0], "make")
+        self.assertIn("NONOS_CAPSULE_BINS:=$(shell nix build .#capsules-dev --no-link --print-out-paths)", a.cmd)
+
     def test_a_boot_that_would_use_the_checkouts_keys_is_refused(self):
         (a,) = boots.plan(["attest"], self.root, "o")
         here = a._replace(cwd=self.root)

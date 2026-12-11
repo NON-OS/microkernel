@@ -134,11 +134,20 @@ def capsule(root, out, iommu):
     return Boot("capsule", cmd, log, [r"\[ATTACK-FAULT\]"], 30, root, {}, capsule_cannot_finish(Stalled()))
 
 
+# The development capsule set of the flake, the binaries the copy enrolled and the
+# capsule boot runs. Given to make with :=, so make asks the flake once, when
+# it starts, and every capsule takes its binary from the set
+# (nonos-mk/capsule.mk, NONOS_CAPSULE_BINS) instead of a build of its own:
+# the attest lane built libc-test and CPython from source, with the shell
+# gcc and a libc-test checkout the machine may not have, and never booted.
+CAPSULE_SET = "NONOS_CAPSULE_BINS:=$(shell nix build .#capsules-dev --no-link --print-out-paths)"
+
+
 def attest(root, out):
     """The spawn gate against tampered trailers, make lane in the copy; it
     stops its QEMU at 240 s."""
     log = os.path.join(out, "attest.log")
-    cmd = ["make", "--no-print-directory", "nonos-mk-attest-refusal-run", f"ATTEST_REFUSAL_LOG={log}"]
+    cmd = ["make", "--no-print-directory", "nonos-mk-attest-refusal-run", f"ATTEST_REFUSAL_LOG={log}", CAPSULE_SET]
     return Boot("attest", cmd, log, [], 0, *in_copy(root))
 
 
