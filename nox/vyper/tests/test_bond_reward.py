@@ -10,16 +10,16 @@ on the same kind of run shows the shortfall this rounding removes."""
 
 import boa
 from hypothesis import settings, strategies as st
-from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
+from hypothesis.stateful import invariant, rule
 
-from conftest import load, runs
+from conftest import Fresh, load, runs
 
 WHO = [boa.env.generate_address(f"m{i}") for i in range(5)]
 PROVER = boa.env.generate_address("prover")
 ACC = 10**18
 
 
-class Accounting(RuleBasedStateMachine):
+class Accounting(Fresh):
     def __init__(self):
         super().__init__()
         self.token = load("token.vy", 0)

@@ -16,10 +16,10 @@ count (review J2)."""
 
 import boa
 from hypothesis import settings, strategies as st
-from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
+from hypothesis.stateful import invariant, rule
 
-from bond_kit import ANCHOR, MIN_BOND, Kit, drawn
-from conftest import load, runs
+from bond_kit import ANCHOR, Kit, MIN_BOND, drawn, drawn_raw
+from conftest import Fresh, load, runs
 
 N = 5
 EPOCH_BLOCKS = 7200
@@ -28,7 +28,7 @@ GENESIS_PERIOD = 180 * 86400
 PROVER = boa.env.generate_address("prover")
 
 
-class Bond(RuleBasedStateMachine):
+class Bond(Fresh):
     def __init__(self):
         super().__init__()
         self.k = Kit(load("token.vy", 0), N, genesis=True)
@@ -148,7 +148,7 @@ class Bond(RuleBasedStateMachine):
         want = [weight(b, m, mid) if self.counts(i) else 0
                 for i, (m, mid) in enumerate(zip(ms, self.mids))]
         assert [drawn(b, mid) for mid in self.mids] == want
-        raw = [b.eval(f"bond_state.drawn[0x{bytes(mid).hex()}]") & 1 for mid in self.mids]
+        raw = [drawn_raw(b, mid) & 1 for mid in self.mids]
         gen = [int(w != 0 and i % 2 == 0) for i, w in enumerate(want)]
         assert raw == gen, "the genesis bit is set exactly on weighted genesis slots"
         patch = boa.env.evm.patch

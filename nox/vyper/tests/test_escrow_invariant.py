@@ -22,10 +22,10 @@ import boa
 import pytest
 from eth_utils import keccak
 from hypothesis import event, settings, strategies as st
-from hypothesis.stateful import RuleBasedStateMachine, invariant, precondition, rule
+from hypothesis.stateful import invariant, precondition, rule
 
 import escrow_kit as ek
-from conftest import EPOCH, load, runs
+from conftest import EPOCH, Fresh, load, runs
 
 # boa casts each deposit clone to the source of the forwarder and warns that the
 # the 45 bytes of the clone are not the code of the forwarder, which they are not meant to be.
@@ -35,7 +35,7 @@ OPEN = (1, 2, 3)
 SALT = b"\x05" * 32
 
 
-class Escrow(RuleBasedStateMachine):
+class Escrow(Fresh):
     def __init__(self):
         super().__init__()
         self.token = load("token.vy", 0)

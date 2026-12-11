@@ -26,16 +26,16 @@ NOX_DEEP raises the number of sequences (conftest.runs)."""
 import boa
 from eth_utils import keccak
 from hypothesis import event, settings, strategies as st
-from hypothesis.stateful import RuleBasedStateMachine, invariant, precondition, rule
+from hypothesis.stateful import invariant, precondition, rule
 
 import bounty_kit as bk
-from conftest import load, runs
+from conftest import Fresh, load, runs
 
 DAY = bk.DAY
 JURORS = [keccak(b"inv-juror%d" % i) for i in range(5)]
 
 
-class Bounty(RuleBasedStateMachine):
+class Bounty(Fresh):
     def __init__(self):
         super().__init__()
         self.token = load("token.vy", 0)

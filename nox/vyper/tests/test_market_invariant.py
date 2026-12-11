@@ -12,10 +12,10 @@ NOX_DEEP raises the number of sequences (conftest.runs)."""
 
 import boa
 from hypothesis import settings, strategies as st
-from hypothesis.stateful import RuleBasedStateMachine, invariant, precondition, rule
+from hypothesis.stateful import invariant, precondition, rule
 
 from bond_kit import MIN_BOND
-from conftest import runs
+from conftest import Fresh, runs
 from test_gas_table import bounty_and_jury
 from test_nox_access import ESCROWED, PAID, listed, pay, world
 from test_nox_deploy import JN, N, op
@@ -26,7 +26,7 @@ DAY = 86400
 PRICE = 7 * 10**18 + 3
 
 
-class Market(RuleBasedStateMachine):
+class Market(Fresh):
     def __init__(self):
         super().__init__()
         self.k, self.mids = world()

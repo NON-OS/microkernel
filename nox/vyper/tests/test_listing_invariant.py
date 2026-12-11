@@ -22,9 +22,9 @@ import os
 import boa
 from eth_utils import keccak
 from hypothesis import event, settings, strategies as st
-from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
+from hypothesis.stateful import invariant, rule
 
-from conftest import SRC, load, runs
+from conftest import Fresh, SRC, load, runs
 from test_listing_registry import listing_id, raw_logs, read_published, release_id
 
 KEYS = [b"\x01" * 32, b"\x02" * 32]
@@ -38,7 +38,7 @@ FAULTS = st.sampled_from(["none"] * 6 + ["zero hash", "empty uri", "stranger", "
                                         "unknown"])
 
 
-class Registry(RuleBasedStateMachine):
+class Registry(Fresh):
     def __init__(self):
         super().__init__()
         self.bond = load("bond.vy", boa.env.generate_address("inv-settlement"), 10**17)

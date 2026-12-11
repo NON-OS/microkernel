@@ -7,6 +7,7 @@ src/ on the search path, a test token and the ledger harness."""
 import os
 
 import boa
+from hypothesis.stateful import RuleBasedStateMachine
 import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -61,3 +62,27 @@ def fund(token, ledger, who, amount):
     token.mint(who, amount)
     with boa.env.prank(who):
         token.approve(ledger.address, amount)
+
+class Fresh(RuleBasedStateMachine):
+    """A stateful suite whose every run starts and ends in a titanoboa anchor:
+    what a run deploys and writes is dropped when it ends, so a deep run
+    (NOX_DEEP) holds one run of state at a time instead of all of them."""
+
+    # What titanoboa keeps beside the chain state: the contracts and code it
+    # has seen and its hash and storage traces. A run restores them too.
+    KEPT = ("_contracts", "_code_registry", "sha3_trace", "sstore_trace")
+
+    def __init__(self):
+        env = boa.env
+        self._kept = {n: dict(getattr(env, n)) for n in self.KEPT
+                      if isinstance(getattr(env, n, None), dict)}
+        self._fresh = env.anchor()
+        self._fresh.__enter__()
+        super().__init__()
+
+    def teardown(self):
+        self._fresh.__exit__(None, None, None)
+        for name, before in self._kept.items():
+            now = getattr(boa.env, name)
+            now.clear()
+            now.update(before)
