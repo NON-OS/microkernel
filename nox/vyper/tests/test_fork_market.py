@@ -108,8 +108,11 @@ def machines(n):
     return k
 
 
-@pytest.mark.parametrize("final", [False, True])
-def test_a_listing_is_bought_and_paid_on_a_mainnet_fork(final):
+def deployed(final):
+    """The plan deployed on the fork, with or without the final token
+    required, and the first machine of the kit registered and warmed: the
+    token, its supply, a buyer holding 1000 $NOX, the kit, the addresses of
+    the plan by contract, and the machine id."""
     boa.fork(RPC, block_identifier=BLOCK, allow_dirty=True)
     p256.install()
     nox = boa.loads_abi(json.dumps(ERC20), name="NOX").at(NOX)
@@ -153,7 +156,12 @@ def test_a_listing_is_bought_and_paid_on_a_mainnet_fork(final):
     boa.env.time_travel(seconds=7 * 86400)
     k.b.warm(mid)
     assert k.b.isActive(mid)
+    return nox, supply, buyer, k, at, mid
 
+
+@pytest.mark.parametrize("final", [False, True])
+def test_a_listing_is_bought_and_paid_on_a_mainnet_fork(final):
+    nox, supply, buyer, k, at, mid = deployed(final)
     seller, price = boa.env.generate_address("seller"), 7 * 10**18 + 3
     lid = listed(k, 0, PAID, price, seller)
     before = nox.balanceOf(k.s.address)
