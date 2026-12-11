@@ -237,3 +237,7 @@ import Formal
 #print axioms Formal.Nox.Token.transfer_keeps_sum
 #print axioms Formal.Nox.Token.reachable_backed
 #print axioms Formal.Nox.Token.claimed_once
+#print axioms Formal.Stark.Transcript.chain_collision
+#print axioms Formal.Stark.Transcript.context_bound
+#print axioms Formal.Stark.Transcript.context_bound_cf
+#print axioms Formal.Stark.Transcript.fri_root_bound
