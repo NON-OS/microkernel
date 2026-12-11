@@ -13,8 +13,12 @@ mod ext;
 mod felt;
 mod ops;
 mod tower;
+mod fp4;
+#[cfg(test)]
+mod fp4_tests;
 
 pub use element::{Fp, P};
 pub use ext::Fp2;
+pub use fp4::Fp4;
 pub use felt::Felt;
 pub use tower::Ext2;
