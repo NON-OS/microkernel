@@ -1196,6 +1196,8 @@
    "src/arch/aarch64/apple/aic.rs",
    "src/arch/aarch64/apple/aic_layout.rs",
    "src/arch/aarch64/apple/asc_mailbox.rs",
+   "src/arch/aarch64/apple/coproc_memory.rs",
+   "src/arch/aarch64/apple/coproc_memory_types.rs",
    "src/arch/aarch64/apple/fiq_sources.rs",
    "src/arch/aarch64/apple/rtkit.rs",
    "src/arch/aarch64/apple/rtkit_boot.rs",

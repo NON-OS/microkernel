@@ -6,6 +6,10 @@ pub mod aic;
 pub mod aic_layout;
 #[path = "../../../../src/arch/aarch64/apple/asc_mailbox.rs"]
 pub mod asc_mailbox;
+#[path = "../../../../src/arch/aarch64/apple/coproc_memory.rs"]
+pub mod coproc_memory;
+#[path = "../../../../src/arch/aarch64/apple/coproc_memory_types.rs"]
+pub mod coproc_memory_types;
 #[path = "../../../../src/arch/aarch64/apple/fiq_sources.rs"]
 pub mod fiq_sources;
 #[path = "../../../../src/arch/aarch64/apple/rtkit.rs"]

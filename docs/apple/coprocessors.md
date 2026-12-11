@@ -18,6 +18,8 @@ application processor through an ASC mailbox. The code is in
 | `rtkit_endpoints.rs` | The set of endpoints a coprocessor announces | no |
 | `rtkit_boot.rs`, `rtkit_out.rs` | The boot handshake as a state machine | no |
 | `rtkit_session.rs`, `rtkit_session_system.rs`, `rtkit_session_types.rs` | One coprocessor from wake on: the handshake over the mailbox and the endpoints of RTKit served | no |
+| `coproc_memory.rs`, `coproc_memory_types.rs` | The memory RTKit asks for, placed and taken back | no |
+| `coproc_memory_kernel.rs` | That memory in an IOMMU domain, from the frame allocator | yes |
 
 Every file but `asc_window.rs` only computes, and is tested and fuzzed
 on the host.
@@ -132,7 +134,23 @@ posts what is held, then reads one message and answers it:
   driver, and before the handshake finishes it stops the session.
 
 Messages the FIFO has no room for are held, up to 16, and posted in order.
-A session that fails stops and posts nothing more.
+A session that fails stops and posts nothing more. An endpoint buffer
+bit is taken with a checked shift, and the endpoints of only RTKit (below
+0x20) reach the buffer service.
+
+## A coprocessor memory
+
+`CoprocMemory` (`coproc_memory.rs`) is the `Buffers` a session is given.
+The address of the coprocessor is not trusted: one it asks for is used only if
+it is 16 KiB aligned, its whole run lies in the window of the coprocessor and
+clear of every run already given. Otherwise the run goes at the lowest
+free address of the window, never at 0, which RTKit reads as "the
+application processor chooses". Sizes round up to 16 KiB, the page of the DART.
+Memory comes zeroed from the frame allocator (`coproc_memory_kernel.rs`)
+and is mapped in the IOMMU domain the stream of the coprocessor is attached to.
+At stop every run is unmapped, then scrubbed and freed. A run whose unmap
+fails is kept, and so is one whose map failed partway: its address is
+never given again and its memory is freed only once an unmap succeeds.
 
 ## What is shown, and what is not
 
@@ -142,12 +160,14 @@ A session that fails stops and posts nothing more.
 | The order of the handshake, endpoints started only from the map, running only after both power states read ON | `rtkit_boot_tests.rs`; fuzz target `rtkit_boot` |
 | Nothing is written while FULL, nothing read while EMPTY, the second word written last | `asc_mailbox_tests.rs`; fuzz target `asc_mailbox` |
 | A session boots in order, gives each buffer once, echoes, acknowledges a syslog entry late, holds and posts in order, and posts nothing once stopped | `rtkit_session_tests.rs`; fuzz target `rtkit_session` |
+| The runs of a coprocessor are aligned, inside its window, clear of each other and never at 0; an asked address is used only when it can be; memory goes back only after its unmap, once; a stranded run is kept | `coproc_memory_tests.rs`; fuzz target `coproc_memory` |
 
 Fuzz runs at the commits that added each target, on the build host, with
 `cargo fuzz run <target> -- -max_total_time=60` in
 `userland/apple_proofs/fuzz`: `rtkit_message` 11.3 million inputs,
-`rtkit_boot` 5.8 million, `asc_mailbox` 22.1 million and `rtkit_session`
-10 million, none failing.
+`rtkit_boot` 5.8 million, `asc_mailbox` 22.1 million, `rtkit_session`
+10 million and `coproc_memory` 0.76 million, none failing. The last found
+a stranded run whose address could be given again; it is now kept.
 
 Not yet shown: a coprocessor started on the M5. The tests drive models
 built from the source of Linux, not the hardware. No driver maps a mailbox yet:
