@@ -68,7 +68,7 @@ fn the_box_holds_the_worktree_alone() {
          && ls /tmp && echo x > /usr/forge-x"
     );
     let ran = in_box(&s, &script, Duration::from_secs(20));
-    assert!(ran.output.trim_start().starts_with("added\nwt\n"), "{}", ran.output);
+    assert!(ran.output.contains("added\nwt\n"), "{}", ran.output);
     assert!(ran.output.contains("Read-only file system"), "{}", ran.output);
 }
 

@@ -18,9 +18,11 @@
 //! forge with, `project` the small projects they build, and `scratch` the
 //! folders they build them in.
 
+pub mod nevl_read;
 pub mod project;
 pub mod scratch;
 pub mod script;
+pub mod sha256;
 
 #[cfg(test)]
 mod tests;
