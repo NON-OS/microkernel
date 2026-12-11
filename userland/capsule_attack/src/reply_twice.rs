@@ -20,7 +20,7 @@
 //! queued (z). The answer to a must reach its caller and a second reach no
 //! one, nor one to z, still queued, nor one to x, whose call gave up.
 
-use nonos_libc::ipc::mk_ipc_reply_to;
+use nonos_libc::ipc::ipc_reply_to;
 use nonos_libc::mk_getpid;
 
 use crate::line::{note, verdict};
@@ -44,16 +44,16 @@ pub fn reply_twice() {
         );
     }
     let answer = *b"Yes";
-    let rc = mk_ipc_reply_to(a, answer.as_ptr(), answer.len());
+    let rc = ipc_reply_to(a, answer.as_ref());
     if rc != 0 || reply_caller::returned() != Some((3, b'Y')) {
         return note(b"[ATTACK-NOTE] reply-twice: the first answer did not reach its caller\n");
     }
-    let rc = mk_ipc_reply_to(a, answer.as_ptr(), answer.len());
+    let rc = ipc_reply_to(a, answer.as_ref());
     verdict(b"reply-twice", b"a second MkIpcReplyTo to one request", rc);
     // Ids run on per server from the call, and only these call test.attack.
-    let rc = mk_ipc_reply_to(a + 1, answer.as_ptr(), answer.len());
+    let rc = ipc_reply_to(a + 1, answer.as_ref());
     verdict(b"reply-twice", b"MkIpcReplyTo to a request still in the inbox", rc);
-    let rc = mk_ipc_reply_to(x, answer.as_ptr(), answer.len());
+    let rc = ipc_reply_to(x, answer.as_ref());
     verdict(b"reply-twice", b"MkIpcReplyTo to a call that gave up", rc);
-    let _ = take(b'z', me).map(|z| mk_ipc_reply_to(z, answer.as_ptr(), answer.len()));
+    let _ = take(b'z', me).map(|z| ipc_reply_to(z, answer.as_ref()));
 }

@@ -23,7 +23,7 @@
 use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use nonos_libc::{
-    ep_receive, ep_send, mk_args, mk_exit, mk_time_millis, mk_yield, ntf_wait, object_new, WorkerSeat, FOREVER,
+    ep_receive, ep_send, slice::bytes::args_into, mk_exit, mk_time_millis, mk_yield, ntf_wait, object_new, WorkerSeat, FOREVER,
     KIND_ENDPOINT, KIND_NOTIFICATION,
 };
 
@@ -43,7 +43,7 @@ static FAULT: AtomicBool = AtomicBool::new(false);
 /// The case this process was spawned for, if argv names one.
 pub fn chosen() -> Option<usize> {
     let mut buf = [0u8; 32];
-    let n = mk_args(buf.as_mut_ptr(), buf.len());
+    let n = args_into(&mut buf[..]);
     if n <= 0 || n as usize > buf.len() {
         return None;
     }

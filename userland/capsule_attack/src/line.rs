@@ -17,7 +17,7 @@
 //! The one line each attempt prints, built without an allocator: the attack
 //! name, then what refused it and the errno, or what got through.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::errno::name as errno;
 
@@ -52,7 +52,7 @@ impl Line {
 
     fn print(&mut self) {
         self.push(b"\n");
-        let _ = mk_debug(self.buf.as_ptr(), self.len);
+        let _ = debug_line(&self.buf[..self.len]);
     }
 }
 
@@ -79,7 +79,7 @@ pub fn gate(pid: u64, name: &[u8], what: &[u8]) {
 }
 
 pub fn note(text: &[u8]) {
-    let _ = mk_debug(text.as_ptr(), text.len());
+    let _ = debug_line(text.as_ref());
 }
 
 /// A refusal whose evidence is a count the attacker read, not an errno.
@@ -100,7 +100,7 @@ pub fn escaped_counted(name: &[u8], what: &[u8], count: u64, unit: &[u8]) {
 pub fn marker(head: &[u8], value: u64, tail: &[u8]) {
     let mut l = Line { buf: [0; MAX], len: 0 };
     l.push(head).number(value).push(tail);
-    let _ = mk_debug(l.buf.as_ptr(), l.len);
+    let _ = debug_line(&l.buf[..l.len]);
 }
 
 /// What got through to a service that answers in its own status word: the

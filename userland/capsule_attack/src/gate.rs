@@ -23,7 +23,7 @@
 //! it is about to make, makes it, and is ended. The checker pairs the line
 //! with the kernel [CAP-KILL] for that pid and that call.
 
-use nonos_libc::{mk_args, mk_exit, mk_getpid, mk_syscall_raw as raw};
+use nonos_libc::{slice::bytes::args_into, mk_exit, mk_getpid, mk_syscall_raw as raw};
 
 use crate::codes::{GATED, MMMP};
 use crate::line::{gate, verdict};
@@ -37,7 +37,7 @@ const MMIO: &[u8] = b"an MMIO window without Mmio, MkMmioMap";
 /// The gate this process was spawned for, if argv names one.
 pub fn chosen() -> Option<usize> {
     let mut buf = [0u8; 32];
-    let n = mk_args(buf.as_mut_ptr(), buf.len());
+    let n = args_into(&mut buf[..]);
     if n <= 0 || n as usize > buf.len() {
         return None;
     }

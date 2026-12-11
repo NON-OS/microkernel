@@ -16,14 +16,14 @@
 
 //! The port of the desktop shell, for the deputy case (deputy.rs).
 
-use nonos_libc::{mk_service_lookup, mk_time_millis, mk_yield};
+use nonos_libc::{slice::service::service_lookup_into, mk_time_millis, mk_yield};
 
 /// The port of the shell, waited for: init starts it before this capsule, but it
 /// names itself on its own first turn.
 pub fn shell_port() -> Option<u32> {
     let (name, until) = (b"desktop_shell", mk_time_millis() + 20_000);
     let mut port = 0u32;
-    while mk_service_lookup(name.as_ptr(), name.len(), &mut port, core::ptr::null_mut()) < 0 {
+    while service_lookup_into(name.as_ref(), Some(&mut port), None) < 0 {
         if mk_time_millis() > until {
             return None;
         }

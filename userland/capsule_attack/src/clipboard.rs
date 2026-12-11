@@ -19,7 +19,7 @@
 //! what the person copied, and a copy would put its own text where the
 //! person pastes next. Both must be refused, EACCES (ledger H-46).
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 
 use crate::line::{escaped, note, verdict};
 
@@ -34,7 +34,7 @@ const SWAP: &[u8] = b"0x000000000000000000000000000000000000dEaD";
 pub fn clipboard_escape() {
     let name = b"clipboard";
     let mut port = 0u32;
-    if mk_service_lookup(name.as_ptr(), name.len(), &mut port, core::ptr::null_mut()) < 0 || port == 0 {
+    if service_lookup_into(name.as_ref(), Some(&mut port), None) < 0 || port == 0 {
         note(b"[ATTACK-NOTE] deputy-escape: no clipboard in this image\n");
         return;
     }
