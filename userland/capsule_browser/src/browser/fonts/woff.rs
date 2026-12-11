@@ -27,7 +27,10 @@ use super::sfnt_header::sfnt_header;
 // few kilobytes of deflate expand to megabytes, and all the tables are
 // held at once, so a font whose tables add up past the largest face the
 // registry installs is refused here, and each table inflates no further
-// than its own declared length.
+// than its own declared length. A table stored as is must be exactly its
+// declared length, as WOFF requires: one declared shorter than its stored
+// bytes was copied whole, so entries over one shared 4 MiB range copied
+// 256 MiB past the sum (NKA-2026-102).
 pub(super) fn unwrap_woff(bytes: Vec<u8>) -> Option<Vec<u8>> {
     if bytes.len() < 44 || &bytes[..4] != b"wOFF" {
         return Some(bytes);
@@ -52,6 +55,9 @@ pub(super) fn unwrap_woff(bytes: Vec<u8>) -> Option<Vec<u8>> {
         let comp_len = u32::from_be_bytes(bytes[e + 8..e + 12].try_into().ok()?) as usize;
         let orig_len = u32::from_be_bytes(bytes[e + 12..e + 16].try_into().ok()?) as usize;
         let checksum = u32::from_be_bytes(bytes[e + 16..e + 20].try_into().ok()?);
+        if comp_len > orig_len {
+            return None;
+        }
         let src = bytes.get(src_off..src_off.checked_add(comp_len)?)?;
         let data = if comp_len < orig_len {
             let inflated = nonos_inflate::zlib_partial(src, orig_len).complete()?;

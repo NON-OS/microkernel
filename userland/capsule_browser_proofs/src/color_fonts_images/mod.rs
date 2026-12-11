@@ -39,3 +39,4 @@ mod svg_ref_tests;
 mod woff2_bad_tests;
 mod weight_tests;
 mod woff2_tests;
+mod woff_overlap_tests;
