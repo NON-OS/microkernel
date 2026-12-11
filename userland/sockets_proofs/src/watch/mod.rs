@@ -36,3 +36,5 @@ pub mod table;
 pub mod waiter_gone;
 
 pub mod census;
+
+pub use serve::tell;

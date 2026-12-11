@@ -34,12 +34,13 @@ use super::doorbell_read::{decode_header, entry};
 use super::fan::{token_of, Fan, Sent};
 use super::table::Refused;
 use crate::clients::watch as core;
-use crate::protocol::{
-    E_BAD_KIND, E_BAD_LEN, E_BAD_WAITER, E_NOT_BOUND, E_NOT_CONNECTED, E_NO_HANDLE, E_NO_TRANSPORT,
-    E_TABLE_FULL,
-};
-use crate::sockets::{Kind, Socket, SocketKey, SOCKETS, TABLE_CAP};
+use crate::protocol::{E_BAD_LEN, E_BAD_WAITER, E_NO_HANDLE, E_TABLE_FULL};
+use crate::sockets::{Socket, SocketKey, SOCKETS, TABLE_CAP};
 use crate::state;
+
+#[path = "serve_below.rs"]
+mod below;
+use below::{below, unwatch_below};
 
 /// The port of this service (Capsule.mk), which its doorbells name.
 const PORT: u32 = 4460;
@@ -91,39 +92,6 @@ pub fn watch(sender: u32, body: &[u8]) -> Result<u8, u16> {
             Refused::Full => E_TABLE_FULL,
         }
     })
-}
-
-fn below(sock: &Socket, interest: u8) -> Result<u8, u16> {
-    let token = token_of(sock.key);
-    match sock.kind {
-        // The level of a tunnel is this service (tunnel/pump.rs tells its rises).
-        Kind::Stream if sock.tunnel => Ok(sock.tunnel_level & interest),
-        Kind::Stream if sock.transport_handle != 0 => {
-            core::watch_tcp(state::tcp(), sock.transport_handle, interest, token)
-                .map_err(|_| E_NO_TRANSPORT)
-        }
-        Kind::Datagram => match sock.local {
-            Some(l) => {
-                core::watch_udp(state::udp(), l.port, interest, token).map_err(|_| E_NO_TRANSPORT)
-            }
-            None => Err(E_NOT_BOUND),
-        },
-        Kind::Mixnet => Err(E_BAD_KIND),
-        _ => Err(E_NOT_CONNECTED),
-    }
-}
-
-fn unwatch_below(sock: &Socket) {
-    let _ = match sock.kind {
-        Kind::Stream if sock.transport_handle != 0 => {
-            core::unwatch_tcp(state::tcp(), sock.transport_handle)
-        }
-        Kind::Datagram => match sock.local {
-            Some(l) => core::unwatch_udp(state::udp(), l.port),
-            None => Ok(()),
-        },
-        _ => Ok(()),
-    };
 }
 
 /// UNWATCH from `sender`, or (`below` false) a socket closing, whose
@@ -205,12 +173,10 @@ fn arm_core(mut seq: u64, due: &mut Vec<u32>) {
 
 fn ring(due: &[u32]) {
     let mut buf = vec![0u8; HEADER + TABLE_CAP * ENTRY];
-    FAN.lock().ring(due, PORT, &mut buf, |tid, msg| {
-        match ipc_send_to_pid(tid, msg.as_ref()) {
-            n if n >= 0 => Sent::Delivered,
-            ERRNO_NOENT | ERRNO_PERM => Sent::Gone,
-            _ => Sent::Busy,
-        }
+    FAN.lock().ring(due, PORT, &mut buf, |tid, msg| match ipc_send_to_pid(tid, msg.as_ref()) {
+        n if n >= 0 => Sent::Delivered,
+        ERRNO_NOENT | ERRNO_PERM => Sent::Gone,
+        _ => Sent::Busy,
     });
 }
 

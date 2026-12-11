@@ -46,7 +46,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         return;
     };
     match connect_way(pid, sock.kind == Kind::Mixnet, sock.kind == Kind::Stream, Some(ip)) {
-        Way::Direct => {}
+        Way::Direct | Way::Loopback => {}
         Way::Tunnel => {
             return tunnel_connect(
                 pid,

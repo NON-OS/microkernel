@@ -65,6 +65,12 @@ fn send_socket(sock: Socket, payload: &[u8]) -> u16 {
                 .map_or(E_NO_TRANSPORT, |errno| errno)
         }
         Kind::Datagram => match (sock.local, sock.remote) {
+            // To this machine: queued here, never a frame (loopback/). A
+            // datagram no socket takes is dropped, as UDP drops it.
+            (Some(l), Some(r)) if crate::loopback::is_loopback(r.ip) => {
+                crate::loopback::dgram::deliver(l.port, r.port, payload);
+                E_OK
+            }
             (Some(l), Some(r)) => udp::send(state::udp(), l.port, r.ip, r.port, payload)
                 .map(|_| E_OK)
                 .map_or(E_NO_TRANSPORT, |errno| errno),

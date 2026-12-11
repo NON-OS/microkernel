@@ -62,7 +62,7 @@ fn connect_host(pid: u32, op: u16, req: &Request, body: &[u8], tx: &mut [u8]) {
             return tunnel_connect(pid, op, req, key, Target { host, ip, port }, blocking, tx);
         }
         Way::Refused(errno) => return status_host::status(pid, op, req, errno, tx),
-        Way::Direct => {}
+        Way::Direct | Way::Loopback => {}
     }
     let resolve = |name: &[u8]| dns::resolve_a(state::dns(), name);
     match host_target(kind == Kind::Mixnet, host, || direct_chosen(pid), resolve) {

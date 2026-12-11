@@ -44,6 +44,7 @@ pub fn release(sock: &Socket) -> Result<(), u16> {
         return Err(E_NO_TRANSPORT);
     }
     if sock.kind == Kind::Datagram {
+        crate::loopback::dgram::forget(key);
         if let Some(local) = sock.local {
             if udp::unbind(state::udp(), local.port).is_err() {
                 return Err(E_NO_TRANSPORT);

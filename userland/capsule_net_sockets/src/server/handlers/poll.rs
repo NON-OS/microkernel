@@ -72,8 +72,15 @@ fn poll_socket(sock: Socket) -> Result<u8, u16> {
         }
         // A datagram socket is ready by its bound port, as RECV reads it;
         // unbound, it has nothing to wait on, as RECV says the same.
+        // A loopback datagram held here is readable too.
         Kind::Datagram => match sock.local {
-            Some(local) => udp::poll(state::udp(), local.port).map_err(|_| E_NO_TRANSPORT),
+            Some(local) => {
+                let held = u8::from(crate::loopback::dgram::waiting(sock.key));
+                udp::poll(state::udp(), local.port).map(|b| b | held).or_else(|_| match held {
+                    0 => Err(E_NO_TRANSPORT),
+                    _ => Ok(0x03),
+                })
+            }
             None => Err(E_NOT_CONNECTED),
         },
         _ => Err(E_NOT_CONNECTED),

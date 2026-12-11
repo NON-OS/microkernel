@@ -39,6 +39,10 @@ pub struct Socket {
     pub tunnel_level: u8,
     pub bound: bool,
     pub listening: bool,
+    /// Carried by this service to a socket on this machine (loopback/): a
+    /// stream of a loopback pair, or a listener only loopback reaches. Its
+    /// readiness is kept in tunnel_level, as a tunnel is.
+    pub looped: bool,
 }
 
 pub struct Table {

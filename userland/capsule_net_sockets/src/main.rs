@@ -20,6 +20,7 @@
 extern crate alloc;
 
 mod clients;
+mod loopback;
 mod protocol;
 mod server;
 mod sockets;
@@ -27,7 +28,7 @@ mod state;
 mod tunnel;
 mod watch;
 
-use nonos_libc::{heap_init, mk_exit, ipc_recv};
+use nonos_libc::{heap_init, ipc_recv, mk_exit};
 
 const OWN_INBOX: u64 = 0;
 const RETRY_BACKOFF_MS: u64 = 250;

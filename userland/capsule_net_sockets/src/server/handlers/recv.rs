@@ -89,6 +89,9 @@ pub(super) fn recv_socket(sock: Socket, out: &mut [u8]) -> Result<usize, u16> {
         }
         Kind::Datagram => {
             let Some(local) = sock.local else { return Err(E_NOT_CONNECTED) };
+            if let Some(n) = crate::loopback::dgram::take(sock.key, out) {
+                return Ok(n);
+            }
             udp::recv(state::udp(), local.port, out).map_err(|_| E_NO_TRANSPORT)
         }
         Kind::Mixnet if sock.transport_handle != 0 => recv_mixnet(sock, out),

@@ -50,6 +50,7 @@ impl Socket {
             tunnel_level: 0,
             bound: false,
             listening: false,
+            looped: false,
         }
     }
 }

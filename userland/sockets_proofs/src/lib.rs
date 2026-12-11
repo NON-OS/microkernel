@@ -40,6 +40,8 @@ pub mod watch;
 // The calls into net.core, as the capsule makes them, and the ports they
 // go to.
 pub mod clients;
+#[path = "../../capsule_net_sockets/src/loopback/mod.rs"]
+pub mod loopback;
 #[path = "../../capsule_net_sockets/src/state.rs"]
 pub mod state;
 #[path = "../../capsule_net_sockets/src/tunnel/rules.rs"]
@@ -57,6 +59,8 @@ mod envelope_tests;
 mod fresh_table;
 #[cfg(test)]
 mod held_reply_tests;
+#[cfg(test)]
+mod loopback_dgram_tests;
 #[cfg(test)]
 mod passive_tests;
 #[cfg(test)]
