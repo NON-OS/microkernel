@@ -238,6 +238,13 @@ side (`beside = { label }`), lined up by the offset between the two grabs,
 the browser pane labelled `verifier, any browser`. The companion grab is
 held to the same clock rule as the guest. It needs zbar-tools and a
 Chromium on the build host.
+
+`strip:` reads the code on the kernel consent strip (publish, grant,
+enrol) from a screendump and types it with Enter; it needs no companion.
+The digits are matched exactly against the kernel font parsed from
+`src/sys/boot_log/font/num.rs`, the scale from the glyph height, the
+count from `DIGITS`; anything else fails the run. The code is never
+printed: the log says only `strip: typed the code (N digits)`.
 `media storyboard` gives each a shot list with lengths.
 
 ## Open items

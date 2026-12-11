@@ -21,6 +21,8 @@ Steps a scene may take for it:
     flip:PATH:OFFSET flip the lowest bit of the byte at OFFSET in PATH (a
                      file under the take folder, such as a proof the
                      verifier reads), so a check that passed now fails
+    strip:           read the code on the kernel consent strip and type it
+                     with Enter (strip.py); needs no companion display
 
 An address from a QR code must be http or https and is checked by
 leaks.scan like every other text before it is opened."""
@@ -32,7 +34,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import leaks, presets
+from . import leaks, presets, strip
 
 BROWSERS = ("chromium", "chromium-browser", "google-chrome")
 
@@ -131,9 +133,11 @@ class Companion:
 
 
 def step(s, comp, q, out):
-    """Take a companion step (qr:, browse:, flip:); None when `s` is not one,
-    else whether it happened."""
+    """Take a companion step (qr:, browse:, flip:, strip:); None when `s` is
+    not one, else whether it happened."""
     kind, _, arg = s.partition(":")
+    if kind == "strip":
+        return strip.take(q)
     if kind not in ("qr", "browse", "flip"):
         return None
     if comp is None:
