@@ -2,8 +2,8 @@
 
 `app_store` is the marketplace window, titled "NØNOS Marketplace". It shows the catalogue the
 market capsule serves on `market.index`, filtered into NONOS, Linux and Community tabs, and for the
-selected listing shows its publisher, release, and each of the six install gates with its own
-verdict. It is for a desktop user browsing what can be installed. It holds no install or payment
+selected listing shows its publisher, release, and each install gate as a sentence, passing or
+failing. It is for a desktop user browsing what can be installed. It holds no install or payment
 logic of its own: it displays the answers of the market and asks the kernel to queue an install.
 
 ## Role
@@ -11,8 +11,8 @@ logic of its own: it displays the answers of the market and asks the kernel to q
 A `no_std` application on `nonos_app_skeleton` (`src/main.rs` calls `nonos_app_skeleton::run`
 with `store::Store::new`). The kernel embeds it under `nonos-capsule-app-store` through the mirror
 at `src/userspace/capsule_app_store/`. That feature is in `microkernel-desktop-base`, so the
-standard desktop images carry the window and the offline desktop does not. The page is
-[docs/using/marketplace.md](../../docs/using/marketplace.md).
+standard desktop images carry the window and the offline desktop does not. The handbook page is
+[docs/handbook/apps/market-and-store.md](../../docs/handbook/apps/market-and-store.md).
 
 ## Capabilities
 
@@ -39,7 +39,7 @@ timeout, `src/store/market/wire.rs`) it uses:
 | 2 | `src/store/market/list.rs` | list every listing: id, measurement, name, ready flag |
 | 3 | `src/store/market/detail.rs` | publisher and description |
 | 4 | `src/store/market/release.rs` | default release version and operator note |
-| 5 | `src/store/market/ready.rs` | verdict plus six gate bits |
+| 5 | `src/store/market/ready.rs` | verdict, eleven gate bits and the bond code |
 
 No market call is made on a key or a click, nor before the first frame: the catalogue is asked
 on the first tick, and `src/store/fill.rs` asks ops 3 to 5 one listing a tick, the selected one

@@ -21,6 +21,7 @@ mod funded_answer;
 mod funded_budget;
 mod funded_pay;
 mod funded_seq;
+mod gate_words;
 mod held_fixture;
 mod meter_fixture;
 mod meter_state;

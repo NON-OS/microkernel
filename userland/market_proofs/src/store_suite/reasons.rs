@@ -21,7 +21,7 @@
 
 use nonos_market_proto::{BondCode, Readiness};
 
-use crate::store::reasons::{mark, reason, BOND_UNREAD, CHECKING};
+use crate::store::reasons::{reason, BOND_UNREAD, CHECKING};
 use crate::store::verdict::BOND_GATE;
 
 fn failing(gates: &[usize]) -> Readiness {
@@ -53,11 +53,6 @@ fn the_bond_is_checking_while_asked_and_unread_after() {
     assert_eq!(reason(&failing(&[BOND_GATE]), true), Some(CHECKING));
     assert_eq!(reason(&failing(&[BOND_GATE]), false), Some(BOND_UNREAD));
     assert_eq!(BOND_UNREAD, b"Seller's bond could not be read");
-    let u = BondCode::Unread;
-    assert_eq!(
-        (mark(BOND_GATE, false, u), mark(3, false, u), mark(3, true, u)),
-        (&b"not checked"[..], &b"fail"[..], &b"pass"[..])
-    );
 }
 
 #[test]
@@ -66,7 +61,6 @@ fn a_bond_read_and_failed_says_why_and_is_never_unread() {
     r.bond = BondCode::BelowMinimum;
     let said = Some(&b"Seller's bond is below the market's minimum"[..]);
     assert_eq!((reason(&r, true), reason(&r, false)), (said, said), "no checking");
-    assert_eq!(mark(BOND_GATE, false, r.bond), b"fail");
     for b in 3..9 {
         r.bond = nonos_market_proto::BondCode::from_byte(b).unwrap();
         assert!(reason(&r, false).is_some_and(|s| s != BOND_UNREAD && s != CHECKING));

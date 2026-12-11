@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The marketplace window's pure parts, mounted where the capsule keeps
+//! The pure parts of the marketplace window, mounted where the capsule keeps
 //! them: the search, a listing and what is known of it, the order the
 //! market is asked in, and install progress.
 
@@ -33,7 +33,7 @@ pub mod source;
 #[path = "../../../capsule_app_store/src/store/price.rs"]
 pub mod price;
 
-/* The payee a paid listing pays, as the wallet's consent will name it. */
+/* The payee a paid listing pays, as the consent of the wallet will name it. */
 #[path = "../../../capsule_app_store/src/store/payee.rs"]
 pub mod payee;
 
@@ -42,6 +42,9 @@ pub mod verdict;
 
 #[path = "../../../capsule_app_store/src/store/reasons.rs"]
 pub mod reasons;
+/* Each install gate in words, as its row in the detail pane says it. */
+#[path = "../../../capsule_app_store/src/store/gate_words.rs"]
+pub mod gate_words;
 
 /* What the store says after asking, and which listings the wallet buys. */
 #[path = "../../../capsule_app_store/src/store/asked.rs"]
@@ -75,6 +78,6 @@ pub mod refused;
 pub mod failure;
 
 /* Where the pointer is and what a click there acts on, over a stand-in for
- * the window's state. */
+ * the state of the window. */
 pub mod state;
 pub mod ui;
