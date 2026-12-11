@@ -21,12 +21,18 @@
 
 use alloc::vec::Vec;
 
+use nonos_eth_rpc::request_eth_call;
 use nonos_eth_rpc::{hex_bytes, object_for_id, request_code, request_storage, string_field};
-use nonos_nox_config::{pin_matches, pinned_at};
+use nonos_nox_config::{nox_version_matches, pin_matches, pinned_at};
+use nonos_settle_proto::{view, view_calldata};
 
 /// The batch ids of the implementation slot and the code.
 pub const ID_SLOT: u64 = 8;
 pub const ID_CODE: u64 = 9;
+/// Batch id for the version returned by the NOX token proxy.
+pub const ID_VERSION: u64 = 10;
+/// View table entry for the final token version.
+const NOX_VERSION: u16 = 5;
 
 /// Said when the answers are not the pinned code.
 pub const UNRECOGNISED: &str = "Token contract not recognised, nothing sent.";
@@ -43,6 +49,12 @@ pub fn gate_reads(chain_id: u64, to: &[u8; 20]) -> Vec<Vec<u8>> {
         out.push(request_storage(&pin.address, &slot, ID_SLOT));
     }
     out.push(request_code(&pin.code_at(), ID_CODE));
+    if pin.slot().is_some() {
+        let Some(data) = view(NOX_VERSION).and_then(|v| view_calldata(v, &[])) else {
+            return Vec::new();
+        };
+        out.push(request_eth_call(&pin.address, &data, ID_VERSION));
+    }
     out
 }
 
@@ -64,8 +76,8 @@ pub fn gate_passes(
     }
     let slot = match pin.slot() {
         Some(_) => match answer(resp, ID_SLOT) {
-            Some(s) => Some(s),
-            None => return false,
+            Some(s) if answer(resp, ID_VERSION).is_some_and(|v| nox_version_matches(&v)) => Some(s),
+            _ => return false,
         },
         None => None,
     };

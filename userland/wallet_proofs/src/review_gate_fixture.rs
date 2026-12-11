@@ -16,7 +16,7 @@
 
 //! The batch answers and the review path the review gate tests drive.
 
-use crate::mounts_market::review_gate::{gated, ID_CODE, ID_SLOT};
+use crate::mounts_market::review_gate::{gated, ID_CODE, ID_SLOT, ID_VERSION};
 use nonos_nox_config::*;
 use sha3::{Digest, Keccak256};
 
@@ -59,7 +59,22 @@ pub fn kec(c: &[u8]) -> [u8; 32] {
 }
 
 pub fn batch(slot: Option<&[u8]>, code: Option<&[u8]>) -> Vec<u8> {
+    let mut version = [0; 96];
+    version[31] = 32;
+    version[63] = NOX_FINAL_VERSION.len() as u8;
+    version[64..64 + NOX_FINAL_VERSION.len()].copy_from_slice(NOX_FINAL_VERSION.as_bytes());
+    batch_with_version(slot, code, Some(&version))
+}
+
+pub fn batch_with_version(
+    slot: Option<&[u8]>,
+    code: Option<&[u8]>,
+    version: Option<&[u8]>,
+) -> Vec<u8> {
     let mut parts = vec![r#"{"jsonrpc":"2.0","id":3,"result":"0x5"}"#.to_string()];
+    if let Some(v) = version {
+        parts.push(format!(r#"{{"jsonrpc":"2.0","id":{ID_VERSION},"result":"{}"}}"#, hex(v)));
+    }
     if let Some(s) = slot {
         parts.push(format!(r#"{{"jsonrpc":"2.0","id":{ID_SLOT},"result":"{}"}}"#, hex(s)));
     }
