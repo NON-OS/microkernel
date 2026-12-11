@@ -72,3 +72,12 @@ pub fn linux_flags(flags: u64) -> Option<i64> {
         _ => None,
     }
 }
+
+/// open and the flags of the openat as Linux takes them: build_open_how (an int,
+/// VALID_OPEN_FLAGS kept, an O_PATH open cut to O_PATH_FLAGS), then
+/// build_open_flags refusals, all before the name is read.
+pub fn linux_open(flags: u64) -> Result<u64, i64> {
+    let flags = flags as u32 as u64 & VALID;
+    let flags = if flags & O_PATH != 0 { flags & PATH_FLAGS } else { flags };
+    linux_flags(flags & !0o2000000).map_or(Ok(flags), Err)
+}

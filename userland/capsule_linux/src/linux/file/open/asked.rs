@@ -21,12 +21,18 @@ use alloc::vec::Vec;
 use crate::linux::guest::Guest;
 
 use super::super::{at, path};
+use super::build_flags::{open_how_flags, refused};
 
 /*
  * The name `path_ptr` points at, made absolute against `dirfd`, and the
- * flags to open it with; or the errno the call fails with.
+ * flags to open it with; or the errno the call fails with. The flags are
+ * taken first, as the do_sys_open of Linux takes them before it reads the name.
  */
 pub fn asked(guest: &Guest, dirfd: u64, path_ptr: u64, flags: u64) -> Result<(Vec<u8>, u64), i64> {
+    let flags = open_how_flags(flags);
+    if let Some(e) = refused(flags) {
+        return Err(e);
+    }
     let name = path::name_of(guest, path_ptr)?;
     let named = at::named_at(guest, dirfd, &name)?;
     Ok((named, flags))

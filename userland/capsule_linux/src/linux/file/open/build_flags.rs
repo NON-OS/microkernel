@@ -16,7 +16,9 @@
 
 /*
  * The open flags as Linux fs/open.c takes them before any name is read:
- * the refusals build_open_flags makes of every open, openat2 included.
+ * build_open_how, which open, openat and creat pass their flags through,
+ * and the refusals build_open_flags makes of every open, openat2
+ * included.
  * Pure and with the numbers of Linux (x86_64 fcntl.h), so the host
  * proofs mount it as it ships.
  */
@@ -29,10 +31,25 @@ const O_CLOEXEC: u64 = 0o2000000;
 const O_PATH: u64 = 0o10000000;
 /* __O_TMPFILE: O_TMPFILE is this bit and O_DIRECTORY together. */
 const TMPFILE: u64 = 0o20000000;
+/* VALID_OPEN_FLAGS. */
+const VALID: u64 = 0o37777703;
 /* O_PATH_FLAGS: all an O_PATH open may carry. */
 const PATH_FLAGS: u64 = O_DIRECTORY | O_NOFOLLOW | O_PATH | O_CLOEXEC;
 
 const EINVAL: i64 = 22;
+
+/*
+ * open and the flags of the openat as build_open_how makes them: an int, any bit
+ * Linux does not know dropped, and an O_PATH open cut to O_PATH_FLAGS, so
+ * O_PATH beats everything else and refuses nothing.
+ */
+pub fn open_how_flags(flags: u64) -> u64 {
+    let flags = flags & VALID;
+    if flags & O_PATH != 0 {
+        return flags & PATH_FLAGS;
+    }
+    flags
+}
 
 /*
  * build_open_flags EINVALs: O_CREAT beside O_DIRECTORY, which once made

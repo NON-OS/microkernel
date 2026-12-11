@@ -17,18 +17,18 @@
 //! the checks of openat2 as they ship (file/calls/openat2), on a struct
 //! open_how, a link table, a working directory, a directory descriptor and
 //! a name, all from the input. struct open_how is answered exactly as
-//! Linux answers it (how_linux.rs); any later refusal is one the walk
-//! documents. A
-//! name allowed under RESOLVE_BENEATH resolves inside the directory and
-//! never steps out of it once in; under RESOLVE_IN_ROOT it ends inside the
-//! root; NO_SYMLINKS allows no link, NO_XDEV no other mount.
+//! Linux answers it (how_linux.rs), and the flags of openat as Linux takes them;
+//! any later refusal is one the walk documents. A name allowed under
+//! RESOLVE_BENEATH resolves inside the directory and never steps out of it
+//! once in; under RESOLVE_IN_ROOT it ends inside the root; NO_SYMLINKS
+//! allows no link, NO_XDEV no other mount.
 
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
 use nonos_capsule_linux_proofs::linux::file::calls::{how_linux::*, openat2::check};
 use nonos_capsule_linux_proofs::linux::file::walk::{follow, walk, walk_under, Step};
-use nonos_capsule_linux_proofs::linux::file::{at::named_at, mounts};
+use nonos_capsule_linux_proofs::linux::file::{at::named_at, mounts, open::asked};
 use nonos_capsule_linux_proofs::linux::guest::{Fd, Guest, Kind};
 
 const BASE: u64 = 0x10000;
@@ -77,13 +77,15 @@ fuzz_target!(|data: &[u8]| {
     guest.cwd = follow(&guest, absolute(parts.next().unwrap_or(b"/")), true);
     let dir = follow(&guest, absolute(parts.next().unwrap_or(b"/")), true);
     guest.fds = (0..3).map(|_| Fd::new(Kind::Free, Vec::new())).collect();
-    guest.fds.push(Fd::new(Kind::Dir, dir));
-    guest.fds.push(Fd::new(Kind::File, b"/f".to_vec()));
+    guest.fds.extend([Fd::new(Kind::Dir, dir), Fd::new(Kind::File, b"/f".to_vec())]);
     let name = parts.next().unwrap_or(b"").to_vec();
     let at = (name.len() + 1).min(0x800);
     guest.mem[0x1800..0x1800 + at - 1].copy_from_slice(&name[..at - 1]);
     let dirfd = [(-100i64) as u64, 3, 4, 9][usize::from(sel & 3)];
     let ptr = if sel & 4 != 0 { 0 } else { NAME_AT };
+    let open = asked(&guest, dirfd, ptr, flags).map(|a| a.1);
+    let linux = |f| open.is_err() || open == Ok(f);
+    assert!(linux_open(flags).map_or_else(|e| open == Err(e), linux), "openat's flags");
     let got = check(&guest, dirfd, ptr, BASE, size);
     let raw = guest.read(BASE, (size as usize).clamp(24, 4096)).unwrap();
     if let Some(e) = linux_how(size, &raw, flags, mode, rules) {
