@@ -58,8 +58,42 @@ TREE = ROOT / "target/dev/tree"
 KEEP_OUT = (".keys/", "nonos-bootloader/keys/", "target/", "result")
 
 
+# What one rustc of a capsule build holds at its peak, and the share of the
+# machine's memory the build may take: a clean build of every capsule ran
+# derivations side by side on every core and passed 8 GiB on a 4-core,
+# 8 GiB machine.
+RUSTC_GIB = 1.5
+BUILD_SHARE = 0.75
+
+
+def build_limits(cpus, mem_gib):
+    """(max-jobs, cores) for nix on `cpus` CPUs and `mem_gib` of memory: as
+    many derivations at once as memory holds at one rustc per core, each
+    given the cores that leaves."""
+    room = max(1, int(mem_gib * BUILD_SHARE / RUSTC_GIB))
+    jobs = max(1, min(cpus, room) // 2)
+    cores = max(1, min(cpus // jobs, room // jobs))
+    return jobs, cores
+
+
+def nix_config():
+    """NIX_CONFIG with this machine's limits after whatever it already holds;
+    NONOS_BUILD_JOBS and NONOS_BUILD_CORES override them."""
+    try:
+        with open("/proc/meminfo") as f:
+            kb = int(next(l for l in f if l.startswith("MemTotal:")).split()[1])
+        jobs, cores = build_limits(os.cpu_count() or 1, kb / (1 << 20))
+    except (OSError, StopIteration, ValueError):
+        jobs, cores = 1, os.cpu_count() or 1
+    jobs = os.environ.get("NONOS_BUILD_JOBS", jobs)
+    cores = os.environ.get("NONOS_BUILD_CORES", cores)
+    have = os.environ.get("NIX_CONFIG", "")
+    return (have + "\n" if have else "") + f"max-jobs = {jobs}\ncores = {cores}"
+
+
 def sh(*cmd, cwd=TREE, env=None, capture=False):
-    r = subprocess.run(cmd, cwd=cwd, env=dict(os.environ, **(env or {})), text=True,
+    base = dict(os.environ, NIX_CONFIG=nix_config()) if cmd and cmd[0] == "nix" else dict(os.environ)
+    r = subprocess.run(cmd, cwd=cwd, env=dict(base, **(env or {})), text=True,
                        capture_output=capture)
     if r.returncode != 0:
         sys.exit(f"nonos-dev-image: {' '.join(cmd[:3])} failed" + (f":\n{r.stderr}" if capture else ""))
