@@ -20,7 +20,7 @@ impl<'a> Parser<'a> {
             self.at += 1;
         }
     }
-    fn eat(&mut self, c: u8) -> Result<(), String> {
+    pub(super) fn eat(&mut self, c: u8) -> Result<(), String> {
         self.space();
         if self.b.get(self.at) != Some(&c) {
             return Err(format!("wanted '{}' at byte {}", c as char, self.at));
@@ -51,34 +51,5 @@ impl<'a> Parser<'a> {
             self.at += 1;
         }
         Json::Num(String::from_utf8_lossy(&self.b[start..self.at]).into_owned())
-    }
-    fn list(&mut self) -> Result<Json, String> {
-        self.eat(b'[')?;
-        let mut out = Vec::new();
-        while !self.next_is(b']') {
-            out.push(self.value()?);
-            if !self.next_is(b']') {
-                self.eat(b',')?;
-            }
-        }
-        self.eat(b']').map(|_| Json::Arr(out))
-    }
-    fn object(&mut self) -> Result<Json, String> {
-        self.eat(b'{')?;
-        let mut out = Vec::new();
-        while !self.next_is(b'}') {
-            self.space();
-            let key = self.string()?;
-            self.eat(b':')?;
-            out.push((key, self.value()?));
-            if !self.next_is(b'}') {
-                self.eat(b',')?;
-            }
-        }
-        self.eat(b'}').map(|_| Json::Obj(out))
-    }
-    fn next_is(&mut self, c: u8) -> bool {
-        self.space();
-        self.b.get(self.at) == Some(&c)
     }
 }

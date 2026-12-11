@@ -5,11 +5,13 @@
 //! One invoke, as runInvoke: the blacklist first, then the call, judged and
 //! logged.
 
-use super::{glob, skipped, Stats, SKIPPED};
+use super::blacklist::{glob, SKIPPED};
+use super::{skipped, Stats};
 use crate::json::Json;
 use crate::repl::Repl;
+use crate::text::log_line;
 use crate::value::{escape_field, format_value};
-use crate::verdict::{judge, log_line, Want};
+use crate::verdict::{judge, Want};
 
 pub struct Call<'a> {
     pub source: &'a str,

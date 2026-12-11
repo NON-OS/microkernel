@@ -55,6 +55,7 @@ pub fn parse(text: &str) -> Result<Json, String> {
     }
 }
 
+mod compound;
 mod parse;
 mod string;
 

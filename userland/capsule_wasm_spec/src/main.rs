@@ -18,6 +18,7 @@ mod bundle;
 mod json;
 mod repl;
 mod suite;
+mod text;
 mod value;
 mod verdict;
 

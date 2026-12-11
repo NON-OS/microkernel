@@ -24,7 +24,7 @@ pub fn escape_field(s: &str) -> String {
     s.bytes().map(|b| format!("\\x{b:02x}")).collect()
 }
 
-fn as_float(raw: &str, ty: &str) -> Option<f64> {
+pub(super) fn as_float(raw: &str, ty: &str) -> Option<f64> {
     let bits: u64 = raw.parse().ok()?;
     match ty {
         "f32" => Some(f32::from_bits(u32::try_from(bits).ok()?) as f64),
@@ -67,34 +67,5 @@ fn python_exp(x: f64, places: usize) -> String {
     format!("{mantissa}e{sign}{:02}", e.unsigned_abs())
 }
 
-/// normalizeResults: each value as text, a NaN of either kind as "nan:any".
-pub fn normalize(values: &[Typed]) -> Vec<Typed> {
-    values
-        .iter()
-        .map(|(ty, raw)| {
-            let float = ty == "f32" || ty == "f64";
-            let nan = raw == "nan:canonical"
-                || raw == "nan:arithmetic"
-                || as_float(raw, ty).is_some_and(f64::is_nan);
-            let text = if float && nan { "nan:any".into() } else { format_value(raw, ty) };
-            (ty.clone(), text)
-        })
-        .collect()
-}
-
-/// combineResults: "value:type, value:type".
-pub fn combine(values: &[Typed]) -> String {
-    values.iter().map(|(ty, v)| format!("{v}:{ty}")).collect::<Vec<_>>().join(", ")
-}
-
-/// parseResults over wasm3 "Result: 1:i32, 2:i64": None where the driver
-/// itself would stop on the text (a value with no type, or not a number).
-pub fn parse_results(s: &str) -> Option<Vec<Typed>> {
-    s.split(", ")
-        .map(|v| {
-            let mut parts = v.split(':');
-            let n: i128 = parts.next()?.trim().parse().ok()?;
-            Some((parts.next()?.to_string(), n.to_string()))
-        })
-        .collect()
-}
+mod list;
+pub use list::{combine, normalize, parse_results};
