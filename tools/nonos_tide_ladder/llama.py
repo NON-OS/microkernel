@@ -26,7 +26,7 @@ import time
 
 from . import energy
 from .cap import capped, scope_works
-from .table import MEMORY, ROOT
+from .table import ROOT, memory
 
 # Where nonos-qemu keeps the pinned members' files (tools/nonos_qemu/disk.py).
 PINNED = os.path.join(ROOT, "target", "models", "files")
@@ -68,7 +68,7 @@ def run(cls, pinned, set_files, models_dir, bench, threads, reps, out, scope=Non
         if role == "draft":
             continue
         plain = command(bench, model_path(tier, pinned, set_files, models_dir), threads, reps)
-        argv, preexec, cap = capped(plain, MEMORY[name], scope)
+        argv, preexec, cap = capped(plain, memory(name), scope)
         print(f"nonos_tide_ladder: llama.cpp {name} {tier} ({cap}): {' '.join(argv)}", flush=True)
         pkgs = energy.packages()
         t0, e0 = time.monotonic(), energy.read(pkgs)

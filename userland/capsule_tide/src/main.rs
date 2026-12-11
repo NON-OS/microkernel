@@ -41,6 +41,8 @@ mod gate_fit;
 #[cfg(feature = "gate")]
 mod gate_memo;
 #[cfg(feature = "gate")]
+mod gate_r4;
+#[cfg(feature = "gate")]
 mod gate_replay;
 #[cfg(feature = "gate")]
 mod gate_run;

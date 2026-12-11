@@ -17,7 +17,8 @@
 //! feature only. At start the capsule drives its own service through the
 //! the bytes of engine ABI, as a client would. First the machine class
 //! (`gate_class`): its set opened as the class keeps it, and its agents.
-//! Then the headline: the smallest of the gate Qwen3 models that is
+//! Then R4 (`gate_r4`), where the disk carries the 70B planner. Then the
+//! headline: the smallest of the gate Qwen3 models that is
 //! larger than the memory of this machine and that the disk carries. Then the
 //! stock mix: coder-0.5b, the Q4_K_M of Qwen whose tensors are mostly Q5_0
 //! and Q8_0, if the disk carries it. On each it runs the sessions and
@@ -47,6 +48,7 @@ pub fn run(host: &mut TideHost, s: &mut Service) {
         Some(class) => crate::gate_class::run(host, s, class, mem),
         None => note(b"[TIDE-GATE] class: none on this machine\n"),
     }
+    crate::gate_r4::run(host, s);
     gate(host, s, "larger than memory", mem, |host, s| open_larger(host, s, mem));
     for tier in STOCK {
         gate(host, s, tier, mem, |host, s| open_tier(host, s, tier));

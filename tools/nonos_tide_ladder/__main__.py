@@ -21,7 +21,7 @@ import sys
 from nonos_qwen_tier.pins import pins
 
 from .plan import argv, missing
-from . import energy, fit
+from . import energy, fit, r4
 from .against import against_llama
 from .copies import copy_table
 from .draft import draft_table
@@ -63,16 +63,19 @@ def main():
                     help="with --llama-bench, compare against the serial logs already in --out")
     ap.add_argument("--fit", help="B7: a tide-fitted-<digest> file; boots 32g-fit (fit.md), "
                     "and only it unless --class names classes too")
+    ap.add_argument("--r4", action="store_true", help="R4: boots 16g-r4, the 70B for 32 agents at "
+                    "16 GB (r4.md), and only it unless --class names classes too")
     a = ap.parse_args()
     if a.no_boot and not a.llama_bench:
         ap.error("--no-boot needs --llama-bench")
     a.image, a.models, a.out = (os.path.abspath(p) for p in (a.image, a.models, a.out))
-    every = [] if a.fit and not a.only else classes()
+    every = [] if (a.fit or a.r4) and not a.only else classes()
     ladder = [c for c in every if not a.only or c[0] in a.only]
     if a.only and len(ladder) != len(set(a.only)):
         sys.exit(f"nonos_tide_ladder: classes are {' '.join(c[0] for c in classes())}")
     pinned, set_files = set(pins()), files()
-    needed = (p for c in ladder for p in missing(c[3], pinned, set_files, a.models))
+    booted = ladder + ([r4.BOOTED] if a.r4 else [])
+    needed = (p for c in booted for p in missing(c[3], pinned, set_files, a.models))
     lacking = list(dict.fromkeys(needed))
     if lacking:
         sys.exit("nonos_tide_ladder: missing or of the wrong length:\n  " + "\n  ".join(lacking))
@@ -82,6 +85,12 @@ def main():
         a.llama_batched = os.path.abspath(a.llama_batched)
     if a.no_boot:
         return against_llama(a, ladder, pinned, set_files)
+    if a.r4:
+        print(r4.run(a, pinned, set_files, boot), end="", flush=True)
+        if a.llama_bench:
+            against_llama(a, [r4.CLASS], pinned, set_files)
+        if not a.only:
+            return None
     if a.fit:
         print(fit.run(a, pinned, set_files, boot), end="")
         if not a.only:

@@ -24,6 +24,13 @@ MODELS = os.path.join(ROOT, "userland", "tide_engine", "MODELS.md")
 
 # The memory each class is booted with: what a machine of the class has.
 MEMORY = {"4g": "4096M", "8g": "8192M", "16g": "16384M", "32g": "32768M", "64g": "65536M"}
+# Boots that are not classes of the ABI: R4 (`r4`).
+BOOTS = {"16g-r4": "16384M"}
+
+
+def memory(name):
+    """The memory a class or a named boot runs at."""
+    return MEMORY.get(name) or BOOTS[name]
 
 
 def sections(text):

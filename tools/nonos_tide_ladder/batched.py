@@ -26,7 +26,7 @@ import subprocess
 from .cap import capped, scope_works
 from .llama import model_path
 from .summary import rows
-from .table import MEMORY
+from .table import memory
 
 # The sessions of the gate (capsule_tide gate_run.rs): prompts of up to 8
 # tokens, 8 tokens generated each.
@@ -65,7 +65,7 @@ def run(cls, pinned, set_files, models_dir, exe, threads, out, serial, scope=Non
             continue
         agents = sessions.get(tier) or 1
         plain = command(exe, model_path(tier, pinned, set_files, models_dir), threads, agents)
-        argv, preexec, cap = capped(plain, MEMORY[name], scope)
+        argv, preexec, cap = capped(plain, memory(name), scope)
         print(f"nonos_tide_ladder: llama.cpp batched {name} {tier} ({cap}): {' '.join(argv)}",
               flush=True)
         p = subprocess.run(argv, capture_output=True, text=True, preexec_fn=preexec)
