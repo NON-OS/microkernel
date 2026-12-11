@@ -64,7 +64,5 @@ pub fn gather_secret(secret: &mut [u8; 32]) -> bool {
 }
 
 fn wipe(buf: &mut [u8]) {
-    for b in buf.iter_mut() {
-        unsafe { core::ptr::write_volatile(b, 0) };
-    }
+    crate::wipe::wipe(&mut buf[..]);
 }

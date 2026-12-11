@@ -41,8 +41,6 @@ pub fn wallet_export(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Ve
         Err(_) => return encode_response(req.seq, EINVAL, &[]),
     };
     let response = encode_response(req.seq, 0, &secret);
-    for b in secret.iter_mut() {
-        unsafe { core::ptr::write_volatile(b, 0) };
-    }
+    crate::wipe::wipe(&mut secret[..]);
     response
 }

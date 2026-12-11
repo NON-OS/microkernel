@@ -15,8 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub fn zeroize32(buf: &mut [u8; 32]) {
-    for b in buf.iter_mut() {
-        unsafe { core::ptr::write_volatile(b, 0) };
-    }
+    crate::wipe::wipe(&mut buf[..]);
     core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
 }

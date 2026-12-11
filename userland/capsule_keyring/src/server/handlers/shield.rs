@@ -29,9 +29,7 @@ use crate::vault::{open_seed, seal_seed, Sealed, VaultError, SEED_BLOB_LEN};
 const PACKED: usize = 1 + 2 * SHIELD_MAX_WORDS;
 
 fn wipe(b: &mut [u8]) {
-    for x in b.iter_mut() {
-        unsafe { core::ptr::write_volatile(x, 0) };
-    }
+    crate::wipe::wipe(&mut b[..]);
 }
 
 fn pack(words: &Words) -> [u8; PACKED] {
@@ -151,15 +149,11 @@ pub fn shield_open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<
     };
     wipe(&mut packed);
     if !theirs {
-        for w in indices.iter_mut() {
-            unsafe { core::ptr::write_volatile(w, 0) };
-        }
+        crate::wipe::wipe(&mut indices[..]);
         return encode_response(req.seq, EINVAL, &[]);
     }
     let kept = store.put_shield_words(wallet, &indices[..count], pid, now, expires);
-    for w in indices.iter_mut() {
-        unsafe { core::ptr::write_volatile(w, 0) };
-    }
+    crate::wipe::wipe(&mut indices[..]);
     match kept {
         Ok(_) => match resealed {
             Some(blob) => encode_response(req.seq, 0, &blob),

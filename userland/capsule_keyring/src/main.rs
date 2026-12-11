@@ -27,6 +27,7 @@ mod protocol;
 mod server;
 mod store;
 mod vault;
+mod wipe;
 
 use nonos_libc::{heap_init, heap_init_sized, mk_exit};
 

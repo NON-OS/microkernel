@@ -37,9 +37,7 @@ pub fn wallet_address(store: &mut Store, req: Request<'_>, sender_pid: u32) -> V
     };
     let mut pubkey = [0u8; 65];
     let rc = crate::server::secp::pubkey(&secret, &mut pubkey);
-    for b in secret.iter_mut() {
-        unsafe { core::ptr::write_volatile(b, 0) };
-    }
+    crate::wipe::wipe(&mut secret[..]);
     if rc != 65 {
         return encode_response(req.seq, EINVAL, &[]);
     }

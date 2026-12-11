@@ -17,10 +17,6 @@
 use core::sync::atomic::{compiler_fence, Ordering};
 
 pub(super) fn secure_wipe(buf: &mut [u8]) {
-    for byte in buf.iter_mut() {
-        unsafe {
-            core::ptr::write_volatile(byte, 0);
-        }
-    }
+    crate::wipe::wipe(&mut buf[..]);
     compiler_fence(Ordering::SeqCst);
 }

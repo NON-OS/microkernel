@@ -21,13 +21,33 @@
 // of last resort for key material. Never a fallback to a clock or counter: a
 // draw either yields real hardware entropy or reports failure.
 
+/// Whether the CPU has RDRAND: leaf 1, ECX bit 30. Executing it where it is
+/// absent raises #UD, so every draw asks first.
+#[cfg(target_arch = "x86_64")]
+fn has_rdrand() -> bool {
+    core::arch::x86_64::__cpuid(1).ecx & (1 << 30) != 0
+}
+
+/// Whether the CPU has RDSEED: leaf 7 subleaf 0, EBX bit 18, asked only
+/// when leaf 7 exists. Hypervisors often mask it where RDRAND stays.
+#[cfg(target_arch = "x86_64")]
+fn has_rdseed() -> bool {
+    core::arch::x86_64::__cpuid(0).eax >= 7
+        && core::arch::x86_64::__cpuid_count(7, 0).ebx & (1 << 18) != 0
+}
+
 #[cfg(target_arch = "x86_64")]
 fn rdrand64() -> Option<u64> {
+    if !has_rdrand() {
+        return None;
+    }
     // The Intel guidance is to retry a bounded number of times; ten is the
     // documented ceiling before treating the DRBG as unavailable.
     for _ in 0..10 {
         let val: u64;
         let ok: u8;
+        // SAFETY: RDRAND is present (has_rdrand) and unprivileged; it writes
+        // the two output registers and CF, which setc reads, and no memory.
         unsafe {
             core::arch::asm!(
                 "rdrand {v}",
@@ -46,9 +66,14 @@ fn rdrand64() -> Option<u64> {
 
 #[cfg(target_arch = "x86_64")]
 fn rdseed64() -> Option<u64> {
+    if !has_rdseed() {
+        return None;
+    }
     for _ in 0..10 {
         let val: u64;
         let ok: u8;
+        // SAFETY: RDSEED is present (has_rdseed) and unprivileged; it writes
+        // the two output registers and CF, which setc reads, and no memory.
         unsafe {
             core::arch::asm!(
                 "rdseed {v}",

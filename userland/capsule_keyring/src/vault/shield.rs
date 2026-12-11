@@ -53,9 +53,7 @@ pub fn open_seed(bytes: &[u8]) -> Result<([u8; SEED_LEN], Sealed), VaultError> {
     match open_either(RECORD, bytes, &mut seed) {
         Ok((SEED_LEN, sealed)) => Ok((seed, sealed)),
         Ok(_) => {
-            for b in seed.iter_mut() {
-                unsafe { core::ptr::write_volatile(b, 0) };
-            }
+            crate::wipe::wipe(&mut seed[..]);
             Err(VaultError::from(nonos_vault::VaultError::BadLength))
         }
         Err(e) => Err(e),

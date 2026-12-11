@@ -36,9 +36,7 @@ pub struct Words {
 
 impl Drop for Words {
     fn drop(&mut self) {
-        for w in self.indices.iter_mut() {
-            unsafe { core::ptr::write_volatile(w, 0) };
-        }
+        crate::wipe::wipe(&mut self.indices[..]);
     }
 }
 

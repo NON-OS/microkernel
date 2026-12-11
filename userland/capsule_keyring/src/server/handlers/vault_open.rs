@@ -64,9 +64,7 @@ pub fn vault_open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u
         (true, Sealed::Legacy) => seal_secret(&secret).ok(),
         _ => None,
     };
-    for b in secret.iter_mut() {
-        unsafe { core::ptr::write_volatile(b, 0) };
-    }
+    crate::wipe::wipe(&mut secret[..]);
     match result {
         Ok(id) => {
             let mut body = Vec::with_capacity(4 + BLOB_LEN);

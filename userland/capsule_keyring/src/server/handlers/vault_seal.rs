@@ -48,9 +48,7 @@ pub fn vault_seal(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u
         Err(_) => return encode_response(req.seq, EINVAL, &[]),
     };
     let sealed = seal_secret(&secret);
-    for b in secret.iter_mut() {
-        unsafe { core::ptr::write_volatile(b, 0) };
-    }
+    crate::wipe::wipe(&mut secret[..]);
     match sealed {
         Ok(blob) => encode_response(req.seq, 0, &blob),
         /*

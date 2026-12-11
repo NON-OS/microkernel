@@ -51,15 +51,11 @@ pub fn wallet_generate(store: &mut Store, req: Request<'_>, sender_pid: u32) -> 
         }
     }
     if !ok {
-        for b in secret.iter_mut() {
-            unsafe { core::ptr::write_volatile(b, 0) };
-        }
+        crate::wipe::wipe(&mut secret[..]);
         return encode_response(req.seq, EINVAL, &[]);
     }
     let result = store.store(KeyType::Secp256k1Eth, &secret, caller_pid, now, expires_at);
-    for b in secret.iter_mut() {
-        unsafe { core::ptr::write_volatile(b, 0) };
-    }
+    crate::wipe::wipe(&mut secret[..]);
     match result {
         Ok(id) => encode_response(req.seq, 0, &id.to_le_bytes()),
         Err(StoreError::Full) => encode_response(req.seq, ENOSPC, &[]),

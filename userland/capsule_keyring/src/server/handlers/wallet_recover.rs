@@ -93,9 +93,5 @@ pub fn wallet_recover(store: &mut Store, req: Request<'_>, sender_pid: u32) -> V
 }
 
 fn wipe_words(words: &mut [u16; MAX_WORDS]) {
-    for w in words.iter_mut() {
-        // SAFETY: volatile write so the mnemonic wipe is not elided.
-        unsafe { core::ptr::write_volatile(w, 0) };
-    }
-    core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+    crate::wipe::wipe(&mut words[..]);
 }
