@@ -11,14 +11,27 @@ come from a Vyper prototype described in "How the figures were measured".
 The final proof layer is not built yet, so its size and execution gas come
 from a model, and every table marks them as such.
 
+**No relayer, ever.** The pool never needs a third party. A user can always
+submit their own transfer as a batch of one, at about 1.5M gas with the
+the model of final layer (section a). Self-submission reveals the paying address
+and everything public about it (E-11, section b, path 3). Aggregators and
+bundlers are optional and open to anyone, with no registration. They hold no
+keys and cannot censor a user who submits alone. They cannot change, redirect
+or take anything the proof binds: every byte of a transfer and the payee of
+its tips. A transfer that goes through an aggregator or a bundler reveals no
+address of those of the user. What remains is network timing, hidden by Tor or Nym,
+and the public fields every transfer carries.
+
 ## The requirements
 
 1. No trusted setup of any kind: no per-circuit ceremony, no universal SRS,
    not the Ethereum KZG ceremony. Every proof is hash-based and transparent.
 2. No relayer, lander, sequencer or other operator is needed for any
    transfer, and none can be required later.
-3. Under 600,000 gas per private transfer on Ethereum, intrinsic and calldata
-   gas included, with the EIP-7623 calldata floor applied.
+3. A target of under 600,000 gas per private transfer on Ethereum, intrinsic
+   and calldata gas included, with the EIP-7623 calldata floor applied.
+   Section a says exactly where it holds: per transfer, in batches of 3 to 6
+   or more, with the modelled figures of the final layer.
 4. No owner, pause, upgrade or setter; every parameter fixed at deployment,
    under the same rules as the NOX contracts in `nox/vyper`. Contracts in
    Vyper only.
@@ -119,10 +132,11 @@ Transfers that stay inside the pool cost slightly less: at rate 2^-16,
 1,564,160 at N = 1, 251,740 per transfer at N = 8 and 129,687 at N = 32.
 At N ≤ 6 the calldata floor sets the price. Without a proof, the work of the pool is 98,586 gas per transfer at N = 32.
 
-The 600,000 target is met per transfer when a batch holds at least 3 to 6
-transfers, depending on the rate of the final layer. A user alone pays 1.5M to
-3.2M. The measured figures of the final layer replace the model in this table
-when NON-OS/STARKs ships the layer.
+Per transfer, the cost falls under 600,000 only in batches of at least 3 to
+6 transfers, depending on the rate of the final layer. Even that holds only with
+the final layer modelled proof size and verifier execution, which are
+±30%. A user alone pays 1.5M to 3.2M. The final layer measured figures
+replace the model in this table when NON-OS/STARKs ships the layer.
 
 ### What was ruled out
 
@@ -168,12 +182,17 @@ No function unlocks the stake.
    (EIP-1153), so a second operation in the same bundle spending the same
    note fails validation;
 6. verifies the proof against `D`, with the gas words bound in `gasbind`;
-7. pays the EntryPoint what it is missing, from the gas reserve.
+7. pays the EntryPoint what it is missing, from the gas reserve, and
+   lowers the reserve by that amount.
 
-Execution marks the nullifiers spent, inserts the outputs, records the root,
-logs the records and makes the payouts. A payout gets bounded gas; one that
-fails is credited to the recipient, so no recipient can make execution
-revert.
+Validation writes no persistent storage other than the reserve. It does not
+mark nullifiers, insert outputs or move shielded value; its claims live in
+transient storage and end with the transaction. Execution marks the
+nullifiers spent, inserts the outputs, records the root, logs the records,
+moves the fees of the batch from shielded value into the reserve, and makes the
+payouts. A payout gets bounded gas (2,300 for ETH, a fixed limit for the
+token); one that fails is credited to the recipient, so no recipient can make
+execution revert.
 
 **Why the gas words are in the proof.** Nothing signs a UserOperation; the
 proof is its only authorisation. A bundler could otherwise lower
@@ -183,8 +202,22 @@ refuses an operation whose gas word changed after proving.
 **The gas reserve.** Prefunds are paid from a reserve tracked apart from
 shielded value. The deployer seeds it, each executed batch adds its fees, and
 EntryPoint refunds return to it. If an execution ever reverted despite rule
-3, the reserve would lose the gas of that operation, and shielded holders would
-lose nothing. The reserve has no owner and no withdrawal path.
+3, the reserve would pay the gas of that operation. Shielded value, nullifiers and
+the tree would stay as they were, and the user could spend the notes again.
+The reserve has no owner and no withdrawal path.
+
+The prototype tests this through the real EntryPoint, in three cases:
+
+- **Normal operation.** The nullifiers are spent, and the fee moves from
+  shielded value to the reserve.
+- **Forced revert.** A pool built with a call-gas floor too low to cover
+  execution runs out of gas inside `execute`. Neither nullifier is spent, the
+  tree count is unchanged, and shielded ETH (balance less reserve) is
+  unchanged. The reserve alone paid, 3,160,001 gwei.
+- **Refused payout.** A payout to a contract that refuses ETH is credited, and
+  the batch executes.
+
+The test lands with the pool as `nox/vyper/tests/test_shield_reserve.py`.
 
 **The limit this path has today.** ERC-7562 caps a UserOperation validation
 at 500,000 gas (`MAX_VERIFICATION_GAS`). Validation includes the proof check.
@@ -282,7 +315,10 @@ encoding.
 conservation in the field is conservation in the integers. Amounts are
 counted in a unit fixed per pool at deployment: 10^9 base units for ETH and
 NOX. A note then holds up to about 4.6 * 10^9 tokens, at a precision of one
-gwei of ETH. Deposits and withdrawals are exact multiples of the unit. NOX
+gwei of ETH. Deposits and withdrawals are exact multiples of the unit. A
+deposit that is not a multiple is refused, not rounded. The wallet offers
+only multiples and shows the remainder staying public before the user signs
+(The rule of NOX, `nox/vyper/docs/specification.md`). NOX
 the supply of v2 is fixed at deployment, and its constructor refuses a supply of
 `2^61 * 10^9` base units or more (`MAX_SUPPLY` in `nox/vyper/src/NoxToken.vy`).
 So the whole supply is below 2^61 units, and one note can hold all of it.
@@ -398,7 +434,7 @@ The harness lands with the pool as `nox/vyper/tests/test_shield_gas.py`.
 
 | Id | Risk | Bound or mitigation |
 |---|---|---|
-| R-1 | A lone transfer costs 1.5M to 3.2M gas | aggregation; the cost falls under 600,000 from N = 3 to 6 |
+| R-1 | A lone transfer costs 1.5M to 3.2M gas | aggregation: under 600,000 per transfer from N = 3 to 6, with the model of the final layer at ±30% |
 | R-2 | No public bundler carries the pool until the verifier fits the 500,000 validation cap | the verifier budget handed to NON-OS/STARKs; paths 2 and 3 meanwhile |
 | R-3 | Aggregators are optional, so a quiet pool has none | the user proves N = 1 alone; the cost is R-1 |
 | R-4 | Proposals to raise the calldata floor further would raise every figure here | proof size is the lever; tracked with the final layer |
