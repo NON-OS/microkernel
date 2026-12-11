@@ -20,7 +20,7 @@ nobody can change.
 | Role | Holder | Powers |
 |---|---|---|
 | Timelock | An OpenZeppelin TimelockController. Proposer and executor are the project 3/5 Safe `0x3a52…7Ccc`; minimum delay 7 days | fee within the cap, jury fee, minimum bond, caps, release publish and revoke, enrolment roots, unpause |
-| Guardian | A Safe separate from the proposer of the timelock, or the same Safe as a separate address (an owner decision) | pause inflows, revoke a release |
+| Guardian | A Safe separate from the proposer of the timelock, or the same Safe as a separate address, as the deployer configures it | pause inflows, revoke a release |
 
 **Neither role can:**
 - move, credit or debit any balance;
@@ -37,11 +37,12 @@ Launch is staged. Each stage raises the caps by a timelock proposal that
 cites the evidence for the stage:
 
 1. **Fork rehearsal.** The full end-to-end suite passes on a mainnet fork
-   with the real NOX bytecode, and the owner reviews the transcript.
+   with the real NOX bytecode, and the project the signers of Safe review the
+   transcript.
 2. **Audits.** Two independent audits of the AUDIT-SCOPE, with findings
-   fixed or accepted in writing. Owner action.
+   fixed or accepted in writing by the project the signers of Safe.
 3. **Bug bounty.** The bounty is live before any cap is raised above the
-   initial cap. Owner action.
+   initial cap; the project the signers of Safe fund it.
 4. **Fee exemption.** The token Safe makes all five contracts fee exempt, and
    anyone can verify it on chain.
 5. **Initial caps.** The bond cap and the settlement cap are each set to a
