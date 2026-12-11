@@ -51,11 +51,8 @@ impl Dialog<'_> {
     /// while it fits, then the note, and the body keeps the lines that fit
     /// after them, at most `body_lines`, the last cut with `…`.
     pub(super) fn parts(&self, at: Rect) -> Parts {
-        let (w, h) = self.size();
-        let area = centre(at, w, h);
-        let drop = Self::drop().min(area.h);
-        let panel = Rect { h: area.h - drop, ..area };
-        let shadow = Rect { y: area.y.saturating_add(drop), ..panel };
+        let (area, panel) = self.frame(at);
+        let shadow = Rect { y: area.y.saturating_add(Self::drop().min(area.h)), ..panel };
         let radius = scale().px(CARD_RADIUS).min(panel.w / 2).min(panel.h / 2);
         let (room, buttons) = self.row(inset(panel, Self::pad()));
         let (th, lh, sm) = (Self::title_h(), Self::lh(), Self::sm());
@@ -72,5 +69,19 @@ impl Dialog<'_> {
         let note = note.then_some(Rect { y: below, h: lh, ..room });
         let step = lh + scale().px(LINE_GAP);
         Parts { area, panel, shadow, radius, title, text, lines, step, note, buttons }
+    }
+
+    /// The area, the size of the dialog centred in `at`, and the panel in it
+    /// short of the drop of its shadow.
+    pub(super) fn frame(&self, at: Rect) -> (Rect, Rect) {
+        let (w, h) = self.size();
+        let area = centre(at, w, h);
+        (area, Rect { h: area.h - Self::drop().min(area.h), ..area })
+    }
+
+    /// The rect of each button, as `parts` places it, without wrapping the
+    /// body into the lines it draws: `hit` runs on every pointer move.
+    pub(super) fn buttons_in(&self, at: Rect) -> Vec<Rect> {
+        self.row(inset(self.frame(at).1, Self::pad())).1
     }
 }
