@@ -39,7 +39,10 @@ ROOTS = ["src", "userland"]
 # capsule_std_tests/src is library/std/tests from upstream Rust, merged into one
 # program and kept as upstream wrote it.
 SKIP = ("userland/vendor/", "userland/upstream-src/", "userland/capsule_std_tests/src/", "/target/")
-MARK = re.compile(r"#!?\[\s*allow\s*\(")
+# One pattern for the tree and for a commit: POSIX ERE for git grep, and the
+# same with \s for Python, so the two scans cannot disagree on a site.
+PATTERN = r"#!?\[[[:space:]]*allow[[:space:]]*\("
+MARK = re.compile(PATTERN.replace("[[:space:]]", r"\s"))
 
 
 def sites(root):
@@ -57,8 +60,7 @@ def sites(root):
 
 def sites_at(root, rev):
     """The sites in commit `rev`, as `sites` finds them in the tree."""
-    pattern = r"#!?\[[[:space:]]*allow[[:space:]]*\("
-    cmd = ["git", "grep", "-nE", pattern, rev, "--", *ROOTS]
+    cmd = ["git", "grep", "-nE", PATTERN, rev, "--", *ROOTS]
     r = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
     if r.returncode not in (0, 1):
         raise SystemExit(f"allows: git grep at {rev}: {r.stderr.strip()}")
@@ -109,7 +111,14 @@ def self_test():
         if since != ["src/decoy.rs:1"]:
             print(f"allows: self-test failed, --since knew {since}")
             return 1
-    print("allows: self-test passed, the decoy was reported and --since knew it")
+        # A clean tree: the commit scan and the tree scan find the same sites.
+        (root / "src/spaced.rs").write_text("#![ allow (unused)]\n// #[allow(dead_code)]\n")
+        subprocess.run([*git, "add", "-A"], check=True)
+        subprocess.run([*git, "commit", "-q", "-m", "more"], check=True)
+        if sorted(sites_at(root, "HEAD")) != sorted(sites(root)):
+            print(f"allows: self-test failed, HEAD {sites_at(root, 'HEAD')} != tree {sites(root)}")
+            return 1
+    print("allows: self-test passed: the decoy reported, --since knew it, both scans agree")
     return 0
 
 
