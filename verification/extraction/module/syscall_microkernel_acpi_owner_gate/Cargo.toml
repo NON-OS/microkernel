@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/syscall/microkernel/acpi/owner_gate.rs.
+[package]
+name = "nonos_m_syscall_microkernel_acpi_owner_gate"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
