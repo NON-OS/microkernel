@@ -154,6 +154,12 @@ that comparison, then funds through `fundFrom` the devnet order of
 `userland/nonos_nox_meter/tests/fixtures/escrow_order_devnet.txt` at the
 deposit address the OS derived for it.
 
+`tools/devnet_flows.py` runs every flow of the set on the same kind of
+node, with a swtpm as the TPM of one machine, and checks the books after
+each flow (`devnet-flows.md`). It writes no fixture and leaves
+`devnet.rs` alone; the node it ran on is not the devnet of the OS builds
+afterwards, so start a fresh one for `tools/devnet.py`.
+
 ## Local dev chain in a development image
 
 A development or lab image reads the devnet: its wallet lists it as Local
@@ -201,8 +207,9 @@ with the result recorded in `release-check.md`.
 ## Continuous integration
 
 `.github/workflows/nox-vyper.yml` installs the compiler from
-`compiler.lock`, builds the Solidity reference for the differential
-tests (`forge build --no-lint`), checks the bytecode of the symbolic
+`compiler.lock`, installs swtpm and the tpm2-tools for
+`tests/test_devnet_tpm.py`, builds the Solidity reference for the
+differential tests (`forge build --no-lint`), checks the bytecode of the symbolic
 suite (`tools/gen_bytecode.py --check`) and the OS forwarder initcode
 hashes (`tools/escrow_pins.py --check`), runs
 `tools/run_halmos.sh`, both checkers and `tools/run_tests.sh` with

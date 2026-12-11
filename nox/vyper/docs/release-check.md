@@ -10,6 +10,8 @@ each has run, with the result recorded in the table at the end.
 | `tests/test_fork_market.py` | `NOX_FORK_RPC`, and `NOX_FORK_BLOCK` set to a block from 26,574,147 on that the endpoint serves | `NOX_FORK_RPC=<url> NOX_FORK_BLOCK=<block> python3 -m pytest -v tests/test_fork_market.py tests/test_final_pin.py tests/test_deploy_plan.py` |
 | `tests/test_final_pin.py` | `NOX_FORK_RPC` | the same command |
 | `tests/test_fork_burn.py`, `tests/test_fork_wallet_publish.py` | `NOX_FORK_RPC` | `NOX_FORK_RPC=<url> python3 -m pytest -v tests/test_fork_burn.py tests/test_fork_wallet_publish.py` |
+| `tests/test_devnet_tpm.py` | `swtpm`, `swtpm_setup`, `swtpm_localca` and the tpm2-tools on `PATH` | `python3 -m pytest -v tests/test_devnet_tpm.py` |
+| `tests/test_devnet_flows.py` | `NOX_FORK_RPC`, `anvil` and the same TPM tools | `NOX_FORK_RPC=<url> python3 -m pytest -v tests/test_devnet_flows.py` |
 
 On osaka, which has P256VERIFY (EIP-7951), the anvil suite checks that a
 signed quote passes and each altered quote is refused. On prague, which
@@ -36,6 +38,10 @@ endpoint answers every later read itself:
 `anvil --port 8646 --fork-url <url> --fork-block-number 26578595`, then
 `NOX_FORK_RPC=http://127.0.0.1:8646`.
 
+The devnet flows test starts an anvil devnet of its own on a free local
+port (chain 31337, osaka, the fork block above), runs the ten flows of
+`devnet-flows.md` on it with a swtpm as the TPM, and stops it.
+
 ## Record
 
 | Date | Commit | Suite | Node | Result |
@@ -48,3 +54,4 @@ endpoint answers every later read itself:
 | 2026-12-11 | the commit adding this row | `test_anvil_quote.py` | anvil 1.8.6, `--hardfork prague` | `1 passed` (the quote refused) |
 | 2026-12-11 | the commit adding this row | `test_fork_market.py`, `test_final_pin.py`, `test_deploy_plan.py` | anvil 1.8.6 as a local fork of mainnet at block 26,578,595 | `20 passed` (both market runs, the five pin tests, the thirteen plan tests) |
 | 2026-12-11 | the commit adding this row | `test_fork_burn.py`, `test_fork_wallet_publish.py` | the same local fork | `2 passed` |
+| 2026-12-11 | the commit adding this row | `test_devnet_tpm.py`, `test_devnet_flows.py` | swtpm 0.7.3, tpm2-tools 5.6; anvil 1.8.6 devnet on the same local fork | `8 passed` (the seven juror check tests, the ten flows) |
