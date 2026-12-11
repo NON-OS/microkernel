@@ -31,7 +31,8 @@ SRC = VYPER / "src"
 PROTO = VYPER.parents[1] / "userland" / "settle_proto" / "src"
 SLOTS = {"B": "NoxMachineBond", "S": "NoxWorkSettlement", "J": "NoxJury",
          "Q": "NoxProofBounty", "G": "NoxReleaseRegistry", "E": "NoxChunkEscrow",
-         "R": "NoxListingRegistry", "P": "NoxProofAnchor"}
+         "R": "NoxListingRegistry", "P": "NoxProofAnchor",
+         "C": "NoxTpmChallenge"}
 LISTING_BOND_KINDS = {2, 3, 4, 5}
 LISTING_BOND_VIEWS = {30, 32, 33}
 DISPATCHED = {"seal(bytes32,bytes32,bytes[5])":

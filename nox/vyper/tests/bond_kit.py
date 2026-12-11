@@ -97,6 +97,13 @@ def set_history():
 ZERO_ADDRESS = "0x" + "00" * 20
 
 
+def challenge(chain_id, bond, mid, operator, ref, ref_hash):
+    """The extraData the bond expects in a quote (bond_admit.vy _challenge)."""
+    return hashlib.sha256(encode(
+        ["bytes32", "uint256", "address", "bytes32", "address", "uint64", "bytes32"],
+        [TAG["quote"], chain_id, bond, mid, operator, ref, ref_hash])).digest()
+
+
 class Kit:
     def __init__(self, token, n=6, genesis=False, tpm_challenge=None):
         p256.install()
@@ -136,11 +143,9 @@ class Kit:
         return release_id(self.image_of(digest), rset)
 
     def signed_quote(self, i, operator, ref, posture=POSTURE, digest=DIGEST):
-        challenge = hashlib.sha256(encode(
-            ["bytes32", "uint256", "address", "bytes32", "address", "uint64", "bytes32"],
-            [TAG["quote"], boa.env.evm.patch.chain_id, self.b.address, self.mid(i), operator, ref,
-             blockhash(ref)])).digest()
-        q = quote(bound(challenge, posture), digest=digest)
+        nonce = challenge(boa.env.evm.patch.chain_id, self.b.address, self.mid(i), operator, ref,
+                          blockhash(ref))
+        q = quote(bound(nonce, posture), digest=digest)
         r, s = p256.sign(self.keys[i][0], hashlib.sha256(q).digest())
         return q, r, s
 

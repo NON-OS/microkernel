@@ -59,6 +59,7 @@ fn a_devnet_build_knows_it_and_the_work_contracts_there() {
         (Contract::Escrow, "8a791620dd6260079bf849dc5567adc3f2fdc318", 26_578_605),
         (Contract::ListingRegistry, "610178da211fef7d417bc0e6fed39f05609ad788", 26_578_606),
         (Contract::ProofAnchor, "b7f8bc63bbcad18155201308c8f3540b07f84f5e", 26_578_607),
+        (Contract::TpmChallenge, "a51c1fc2f0d1a1b8494ed1fe312d7c3a78ed91c0", 26_578_608),
     ];
     for (c, a, block) in set {
         assert_eq!(at(c), hex(a), "{c:?}");

@@ -44,6 +44,7 @@ SERVED = {
     "ProofBounty": "NoxProofBounty",
     "ListingRegistry": "NoxListingRegistry",
     "ProofAnchor": "NoxProofAnchor",
+    "TpmChallenge": "NoxTpmChallenge",
 }
 # Slots a contract here would serve whose OS entries follow another contract.
 EXEMPT = {

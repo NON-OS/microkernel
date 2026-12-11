@@ -42,12 +42,25 @@ fn the_work_calls_belong_to_their_kinds() {
     let vote = [&0x8748cb63u32.to_be_bytes()[..], &[0; 128]].concat();
     assert_eq!(kind_of(29, &vote).map(|k| k.contract), Some(nonos_nox_config::Contract::Jury));
     assert_eq!(kind_of(30, &vote), None, "a vote is no registry call");
-    assert_eq!(kind_of(32, &vote), None, "no kind 32");
+    assert_eq!(kind_of(32, &vote), None, "a vote is no TPM challenge call");
+    assert_eq!(kind_of(33, &vote), None, "no kind 33");
+    let challenge = [&0xcffd46dcu32.to_be_bytes()[..], &[0; 32]].concat();
+    assert_eq!(
+        kind_of(32, &challenge).map(|k| k.contract),
+        Some(nonos_nox_config::Contract::TpmChallenge)
+    );
+    assert_eq!(kind_of(29, &challenge), None, "a challenge is no jury call");
     let seal = [&0x58df6d38u32.to_be_bytes()[..], &[0; 32 * 12]].concat();
-    assert_eq!(kind_of(31, &seal).map(|k| k.contract), Some(nonos_nox_config::Contract::ProofBounty));
+    assert_eq!(
+        kind_of(31, &seal).map(|k| k.contract),
+        Some(nonos_nox_config::Contract::ProofBounty)
+    );
     assert_eq!(kind_of(30, &seal), None, "a seal is no registry call");
     let attest = [&0x83c30871u32.to_be_bytes()[..], &[0; 96]].concat();
-    assert_eq!(kind_of(30, &attest).map(|k| k.contract), Some(nonos_nox_config::Contract::ReleaseRegistry));
+    assert_eq!(
+        kind_of(30, &attest).map(|k| k.contract),
+        Some(nonos_nox_config::Contract::ReleaseRegistry)
+    );
     let appeal = [&0xece1de44u32.to_be_bytes()[..], &[0; 32]].concat();
     assert_eq!(kind_of(29, &appeal).map(|k| k.id), Some(29), "an appeal is a jury call");
     assert_eq!(kind_of(28, &appeal), None, "an appeal is no bond call");

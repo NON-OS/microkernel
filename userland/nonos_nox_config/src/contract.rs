@@ -18,7 +18,9 @@
 //! rest are the new marketplace set of the project, the Shield pool a
 //! meter is funded from, that pool AmountPolicy (v1.4.17), and the work
 //! contracts' jury, which holds appeal deposits (abi/NOX_WORK_V1.md), and its
-//! two clients, the release registry and the proof bounty (abi/NOX_WORK_V1_2.md).
+//! two clients, the release registry and the proof bounty (abi/NOX_WORK_V1_2.md),
+//! and the TPM challenge, which opens juries on machines of the bond
+//! (nox/vyper/docs/specification-tpm-challenge.md).
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Contract {
@@ -33,10 +35,11 @@ pub enum Contract {
     Jury,
     ReleaseRegistry,
     ProofBounty,
+    TpmChallenge,
 }
 
 /// Every contract, in the order settle checks them at start.
-pub const CONTRACTS: [Contract; 11] = [
+pub const CONTRACTS: [Contract; 12] = [
     Contract::NoxToken,
     Contract::Settlement,
     Contract::Escrow,
@@ -48,4 +51,5 @@ pub const CONTRACTS: [Contract; 11] = [
     Contract::Jury,
     Contract::ReleaseRegistry,
     Contract::ProofBounty,
+    Contract::TpmChallenge,
 ];

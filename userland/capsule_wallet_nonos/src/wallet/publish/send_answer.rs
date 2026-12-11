@@ -31,7 +31,8 @@ use super::estimate_refusal::quote_refusal;
 use super::send_drive::EVERY_MS;
 use super::sending::Asked;
 use super::views::Views;
-use crate::wallet::intent::{after_gas, after_quote, landed, may_land, IntentStep};
+use crate::wallet::intent::IntentStep;
+use crate::wallet::intent::{after_gas, after_quote, landed, may_land, registers_under};
 use crate::wallet::settle::broadcast::sent;
 use crate::wallet::state::State;
 
@@ -62,6 +63,10 @@ pub fn answered(state: &mut State, a: Asked, r: Result<Vec<u8>, i32>, now_ms: u6
         (Asked::Broadcast, IntentStep::Broadcasting) => super::send_retry::sent(s, sent(r), now_ms),
         (Asked::Landed, step) if may_land(&state.broadcast.sent, &step) => match words(r) {
             Some(w) if landed(&s.call, &w) => IntentStep::Landed,
+            Some(w) => {
+                s.machine = registers_under(&s.call, &w).or(s.machine);
+                step
+            }
             _ => step,
         },
         (_, step) => step,

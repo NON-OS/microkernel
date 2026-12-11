@@ -31,7 +31,7 @@ use nonos_settle_proto::{Gas, Intent, Read};
 use super::kec::Kec;
 use super::send_drive::EVERY_MS;
 use super::sending::Asked;
-use crate::wallet::intent::{dropped, landed_read, may_land, IntentStep};
+use crate::wallet::intent::{dropped, landed_read, machine_read, may_land, IntentStep};
 use crate::wallet::settle::broadcast::body;
 use crate::wallet::state::State;
 
@@ -61,7 +61,10 @@ pub fn ask(state: &mut State, now_ms: u64) -> Option<(Asked, Vec<u8>)> {
         IntentStep::Sent(_) if due && may_land(&state.broadcast.sent, &s.step) => {
             s.next_ms = now_ms + EVERY_MS;
             let at = |c| address(chain_id, c).ok();
-            let (view, args) = landed_read(&Kec, &s.call, &from, &at)?;
+            let (view, args) = match s.machine {
+                Some(id) => machine_read(&id),
+                None => landed_read(&Kec, &s.call, &from, &at)?,
+            };
             let r = Read { chain_id, view, args };
             Some((Asked::Landed, r.encode()?))
         }

@@ -30,7 +30,9 @@
 //! registry anchors, attestations, challenges and credit; 31 the proof
 //! bounty posts, claims, seals and credit (abi/NOX_WORK_V1_2.md). Kinds 2
 //! to 5 are the bond of the Listing market, which shares the Bond slot with
-//! NoxMachineBond and has no source in nox/vyper/src.
+//! NoxMachineBond and has no source in nox/vyper/src. Kind 32 is the TPM
+//! challenge: a paid challenge of a machine, the daily audit and credit
+//! (nox/vyper/docs/specification-tpm-challenge.md).
 
 use nonos_nox_config::Contract;
 
@@ -50,14 +52,14 @@ pub(crate) const fn k(id: u8, contract: Contract, calls: &'static [(&'static str
     Kind { id, contract, calls }
 }
 
-/// Every kind, 1 to 31: the one-line kinds here, and 25 to 31, the work
+/// Every kind, 1 to 32: the one-line kinds here, and 25 to 32, the work
 /// contract calls, in kinds_work.rs.
-pub const KINDS: [Kind; 31] = join(&FIRST, &WORK);
+pub const KINDS: [Kind; 32] = join(&FIRST, &WORK);
 
-const fn join(a: &[Kind; 24], b: &[Kind; 7]) -> [Kind; 31] {
-    let mut out = [a[0]; 31];
+const fn join(a: &[Kind; 24], b: &[Kind; 8]) -> [Kind; 32] {
+    let mut out = [a[0]; 32];
     let mut i = 0;
-    while i < 31 {
+    while i < 32 {
         out[i] = if i < 24 { a[i] } else { b[i - 24] };
         i += 1;
     }

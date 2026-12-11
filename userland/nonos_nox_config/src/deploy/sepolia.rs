@@ -39,4 +39,5 @@ pub const SEPOLIA: Deployment = Deployment {
     jury: None,
     release_registry: None,
     proof_bounty: None,
+    tpm_challenge: None,
 };

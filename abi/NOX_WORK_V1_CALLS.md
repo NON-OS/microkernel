@@ -41,6 +41,7 @@ owner.
 
 Views: `machineOf(bytes32) -> Machine` 0x41819157, `isActive(bytes32)`
 0x5c36901c (active, and its latest attested release still counts),
+`machineIdOf(bytes32 ekHash)` 0x895fdc90 (the id that key registers under now),
 `freeBond(bytes32)`, `ownerOf(bytes32)`, `operatorOf(bytes32)`,
 `attestedRelease(bytes32,uint32)`, `anchorOf(bytes32,uint32)`,
 `warming(bytes32)`, `warmAt(bytes32)`, `pendingRewards(bytes32)`,
@@ -220,6 +221,7 @@ Claim state: 0 unclaimed, 1 open, 2 challenged, 3 refuted, 4 upheld.
 ## NoxTpmChallenge
 
     challenge(bytes32 machineId) -> bytes32 juryId                 0xcffd46dc
+    audit() -> bytes32 juryId                                      0x1ddc0ef0
     onVerdict(bytes32 juryId, uint256 outcome, bool failed,
               address[] winners)                    [jury]          0x9d96e0df
     withdrawCredit(address to)                                      0x6c8cc9d9

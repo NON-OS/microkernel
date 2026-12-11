@@ -39,8 +39,8 @@ receipt settlement.
   the forked mainnet NOX and the Vyper set, sent by the first local account
   from nonce 0 as `nox/vyper/tools/deploy_plan.py` plans it: NoxMachineBond
   in the PublisherBond slot, NoxWorkSettlement, NoxJury, NoxReleaseRegistry,
-  NoxProofBounty, NoxChunkEscrow in the Escrow slot, NoxListingRegistry and
-  NoxProofAnchor, each with the block it was created in. ShieldPool and
+  NoxProofBounty, NoxChunkEscrow in the Escrow slot, NoxListingRegistry,
+  NoxProofAnchor and NoxTpmChallenge, each with the block it was created in. ShieldPool and
   AmountPolicy stay empty: the plan deploys no shielded pool, and no Vyper
   contract is an amount policy. `tests/devnet.rs` holds each address.
 - `forwarder_initcode_hash(chain_id)`: the `FORWARDER_INITCODE_HASH()` of
