@@ -1,0 +1,25 @@
+#!@BASH@
+# Compile and link a Zig program for NONOS: nonos-zig FILE.zig -o OUT
+# [zig build-obj flags]. The program is built as an object for the musl ABI
+# against the NONOS C library and the patched Zig library, checked to make
+# no system call of its own, and linked by nonos-cc into a static
+# position-independent executable whose only relocations are relative ones.
+set -euo pipefail
+usage() { echo "usage: nonos-zig FILE.zig -o OUT [zig build-obj flags]" >&2; exit 2; }
+[ $# -ge 3 ] && [ "$2" = -o ] || usage
+src="$1" out="$3"
+shift 3
+obj="$out.o"
+export ZIG_GLOBAL_CACHE_DIR="@CACHE@" ZIG_LOCAL_CACHE_DIR="@CACHE@"
+# Stack probes and the integer and float helpers come from Zig's own
+# compiler-rt, built into the object (-fcompiler-rt).
+"@ZIG@" build-obj --zig-lib-dir "@LIB@" -target x86_64-linux-musl -lc --libc "@LIBC@" \
+	-fPIE -fcompiler-rt -O "${NONOS_ZIG_OPT:-ReleaseSafe}" "$@" "$src" -femit-bin="$obj"
+# A trap in the object is a call the NONOS C library would never see: the
+# patched library makes none, so one here is refused, not linked.
+traps="$("${OBJDUMP:-objdump}" -d "$obj" | awk '/>:$/ {f = $2} /\tsyscall/ {print f}' | sort -u)"
+if [ -n "$traps" ]; then
+	echo "nonos-zig: $obj traps into the kernel itself in:" $traps >&2
+	exit 1
+fi
+exec "@CC@" "$obj" -o "$out"

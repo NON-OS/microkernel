@@ -209,7 +209,7 @@ let
     buildStd = true;
     extra = [ pins.llvm.clang-unwrapped pins.llvm.llvm ];
     script = ''
-      printf 'NONOS-CI-FORK-DEV-SEED-32-BYTE!!' > $TMPDIR/build-placeholder.seed
+      head -c 32 /dev/zero > $TMPDIR/build-placeholder.seed
       export NONOS_SIGNING_KEY=$TMPDIR/build-placeholder.seed
       cargo check --frozen --target x86_64-nonos.json -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem \
         --no-default-features --features microkernel-core,${set}
@@ -242,7 +242,7 @@ let
       buildStd = true;
       extra = [ pins.llvm.clang-unwrapped pins.llvm.llvm ];
       script = ''
-        printf 'NONOS-CI-FORK-DEV-SEED-32-BYTE!!' > $TMPDIR/build-placeholder.seed
+        head -c 32 /dev/zero > $TMPDIR/build-placeholder.seed
         export NONOS_SIGNING_KEY=$TMPDIR/build-placeholder.seed
         while IFS= read -r f; do
           [ -e "$f" ] || { mkdir -p "$(dirname "$f")"; printf '\0' > "$f"; }
@@ -308,6 +308,7 @@ let
       "-m unittest discover -s tools/acpi_corpus -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_qwen_tier -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_rust_musl -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_zig -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_rust_sysroot -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_libc_compare -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_build_budget -t tools -p 'test_*.py'"
