@@ -20,6 +20,10 @@ from eth_hash.auto import keccak
 from eth_utils import to_checksum_address
 
 ANVIL = os.environ.get("NOX_ANVIL") or shutil.which("anvil")
+# A node already running on this machine to use in place of a spawned one,
+# such as the devnet node once tools/devnet.py has filled it: only a node at
+# http://127.0.0.1:PORT, the one place tools/devnet.py sends to.
+NODE = os.environ.get("NOX_SHIELD_NODE", "")
 # the published development key of anvil (its default mnemonic), never funded anywhere real.
 DEV_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
 
@@ -78,3 +82,10 @@ def spawn():
         except OSError:
             time.sleep(0.1)
     return proc, Node(f"http://127.0.0.1:{port}", DEV_KEY)
+
+
+def attach(url):
+    """The client for a running local node, refused for any other URL."""
+    if not url.startswith("http://127.0.0.1:"):
+        raise SystemExit(f"NOX_SHIELD_NODE={url}: only a local node at http://127.0.0.1:PORT")
+    return Node(url, DEV_KEY)

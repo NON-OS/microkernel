@@ -123,9 +123,9 @@ re-records the userland fixtures read on it. From the repository root,
 on a fresh anvil fork of mainnet:
 
 ```sh
-anvil --port 8761 --chain-id 31337 --hardfork osaka \
+anvil --port 8545 --chain-id 31337 --hardfork osaka \
     --fork-url https://mainnet.gateway.tenderly.co --fork-block-number 26578595
-python3 -I nox/vyper/tools/devnet.py http://127.0.0.1:8761
+python3 -I nox/vyper/tools/devnet.py http://127.0.0.1:8545
 ```
 
 The tool refuses a node with another chain id or fork block, or one that
@@ -154,6 +154,44 @@ instead and exits 1 on any difference. `tests/test_escrow_pins.py` runs
 that comparison, then funds through `fundFrom` the devnet order of
 `userland/nonos_nox_meter/tests/fixtures/escrow_order_devnet.txt` at the
 deposit address the OS derived for it.
+
+## Local dev chain in a development image
+
+A development or lab image reads the devnet: its wallet lists it as Local
+dev chain (chain 31337), and its nox_settle reads and broadcasts there.
+Only the development capsule set builds them so
+(`CAPSULE_DEV_CARGO_FEATURES`: `dev-chain` for the wallet, `devnet` for
+nox_settle). A release image has neither:
+`scripts/check_devnet_feature.py` fails a release feature set that names
+either, and `tools/nix/release_names.nix` fails a release capsule that
+holds the network name, the RPC name or the address. From the repository
+root:
+
+1. Start anvil on the host as `tools/devnet.py` requires (above), on port
+   8545, the port the boot lane reaches unless told otherwise.
+2. Run `python3 -I nox/vyper/tools/devnet.py http://127.0.0.1:8545`.
+3. Optionally, deploy the shielded pool test kit on the same node, from
+   `nox/vyper`:
+   `NOX_SHIELD_NODE=http://127.0.0.1:8545 python3 -m pytest -q tests/test_shield_fork.py`.
+   The kit takes only a node at 127.0.0.1, as `tools/devnet.py` does. The
+   wallet keeps its shield on Sepolia: the devnet deployment names no
+   shield pool, so Local dev chain has none.
+4. Seal a development image (`nix run .#seal -- --profile dev`) and boot
+   it with the lane flag: `nix run .#qemu -- --profile dev --dev-chain`,
+   or `--dev-chain PORT` for a node on another port.
+5. In the wallet, Settings lists Local dev chain beside Ethereum mainnet
+   and Sepolia; picking it reads the devnet.
+
+The lane: the image dials `rpc.devnet.nonos.test` at 10.0.2.100, port
+443, on the QEMU user network (`userland/nonos_route_link/src/devnet.rs`).
+`--dev-chain` forwards that one address and port to
+`tools/nonos_qemu/dev_chain.py`, one run per connection, which answers TLS
+1.3 under the throwaway devnet chain (`tools/devnet/tls`) and carries the
+plain stream to 127.0.0.1:PORT. Without the flag nothing answers there.
+The wallet reaches the node on the path it takes for every network
+(`nonos_eth_rpc` requests over `nonos_tls`), with a direct connection for
+this one name in place of Nym or Tor. No screen shows the address or the
+port: the network list, the status line and Settings say Local dev chain.
 
 ## Release check
 

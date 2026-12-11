@@ -7,9 +7,13 @@
 Every transaction goes to one local anvil node at 127.0.0.1, started fresh
 as a fork of Ethereum mainnet at block 26,578,595, run as chain 31337:
 
-  anvil --port 8761 --chain-id 31337 --hardfork osaka \\
+  anvil --port 8545 --chain-id 31337 --hardfork osaka \\
       --fork-url https://mainnet.gateway.tenderly.co --fork-block-number 26578595
-  python3 -I nox/vyper/tools/devnet.py http://127.0.0.1:8761 [--out DIR]
+  python3 -I nox/vyper/tools/devnet.py http://127.0.0.1:8545 [--out DIR]
+
+Port 8545 is the one a development image booted with nonos-qemu --dev-chain
+reaches, where its wallet lists the node as Local dev chain
+(nox/vyper/docs/operations.md); any other port works with --dev-chain PORT.
 
 The fork carries mainnet $NOX at 0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA,
 running its final implementation; osaka has P256VERIFY (EIP-7951), which the
