@@ -31,14 +31,7 @@ pub fn crypto_status(op: u16, body: &[u8]) -> Checked {
     tx[16..20].copy_from_slice(&(body.len() as u32).to_le_bytes());
     tx[20..len].copy_from_slice(body);
     let wait = super::crypto_port::CRYPTO_WAIT_MS;
-    let rc = nonos_libc::mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        len,
-        rx.as_mut_ptr(),
-        rx.len(),
-        wait,
-    );
+    let rc = nonos_libc::ipc_call(port as u64, &tx[..len], &mut rx[..], wait);
     if rc == ETIMEDOUT {
         return Err(PoolSilent);
     }

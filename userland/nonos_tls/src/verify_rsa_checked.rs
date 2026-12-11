@@ -76,14 +76,7 @@ fn via_pool(scheme: u8, hashid: u8, spki: &[u8], sig: &[u8], digest: &[u8]) -> C
     tx[16..20].copy_from_slice(&(body.len() as u32).to_le_bytes());
     tx[20..].copy_from_slice(&body);
     let wait = super::crypto_port::CRYPTO_WAIT_MS;
-    let rc = nonos_libc::mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        wait,
-    );
+    let rc = nonos_libc::ipc_call(port as u64, &tx, &mut rx[..], wait);
     if rc == ETIMEDOUT {
         return Err(PoolSilent);
     }
