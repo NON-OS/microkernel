@@ -64,6 +64,11 @@ pub fn run() -> ! {
             continue;
         }
         super::serve_one::serve_one(sender, &mut rx[..n as usize], &mut tx);
+        // A client polling before the first directory fetch kept the loop
+        // busy, and the fetch and the dial waited for an idle turn that never
+        // came: every client was refused. They get a turn here too, at most
+        // once a second (busy_ticks.rs, NKA-2026-071).
+        super::busy_ticks::busy_ticks();
         // A reader polling for a slow reply keeps this loop from ever going
         // idle, and the ping above only ran when it did: the link went
         // unpinged for exactly as long as someone was waiting on it. The

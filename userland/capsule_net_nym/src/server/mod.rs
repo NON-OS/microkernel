@@ -15,6 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod authz;
+pub mod busy_gap;
+mod busy_ticks;
 mod connect_tick;
 mod directory_clock;
 mod directory_outcome;
