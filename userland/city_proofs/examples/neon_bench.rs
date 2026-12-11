@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The cost of the neon city: the 16-agent fixture, and the same with 48 more
 //! agents sent to its files by edit records (a load fixture), each drawn
-//! for FRAMES frames of 60 Hz as the City draws its neon look, through
-//! every pass (buffers, lamps, wet streets, bloom, light, focus) and the
-//! present onto a 1920x1080 and a 3840x2160 screen. Prints the mean, the
+//! for FRAMES frames of 60 Hz as the City draws its ASCII and its neon look,
+//! through every pass (buffers, lamps, wet streets, bloom, light, focus) and
+//! the present onto a 1920x1080 and a 3840x2160 screen. Prints the mean, the
 //! 99th percentile and the frames per second the mean allows. Run with
 //! --release.
 
@@ -52,27 +52,37 @@ fn crowded(mut city: City) -> City {
 }
 
 /// The neon look as the City draws it (capsule_city city/looks.rs): a
-/// picture of the screen over `k`, at most 540 rows, at zoom 2 round the
-/// the first block of city, then presented `k` times over onto the screen.
-fn run(city: &City, (sw, sh): (usize, usize)) {
+/// picture of the screen over `k`, at most 540 rows, round the city
+/// first block, at the first distance of the neon look (`out` 1) or one step
+/// nearer set in type (the ASCII look), then presented `k` times over onto
+/// the screen. The first FRAMES frames warm the kept towers; the next
+/// FRAMES are measured.
+fn run(city: &City, (sw, sh): (usize, usize), ascii: bool) {
     let k = sh.div_ceil(540).max(2);
     let (w, h) = (sw / k, sh / k);
     let mut n = Neon::new();
     let mut screen = vec![0u32; sw * sh];
     let off = ((sw - w * k) / 2, (sh - h * k) / 2);
     let mut times = Vec::with_capacity(FRAMES);
-    for i in 0..FRAMES {
+    for i in 0..2 * FRAMES {
         let now = city.t_ms + 60_000 + i as u64 * 16;
         let begun = Instant::now();
-        n.render(city, now, (TILE * 4, TILE * 4), 2, w, h);
-        n.present(&mut screen, sw, (sw, sh), off, k);
-        times.push(begun.elapsed().as_micros() as u64);
+        n.render(city, now, (TILE * 4, TILE * 4), if ascii { 0 } else { 1 }, w, h);
+        if ascii {
+            n.present_ascii(&mut screen, sw, (sw, sh), off, k);
+        } else {
+            n.present(&mut screen, sw, (sw, sh), off, k);
+        }
+        if i >= FRAMES {
+            times.push(begun.elapsed().as_micros() as u64);
+        }
     }
     times.sort_unstable();
     let mean = times.iter().sum::<u64>() / FRAMES as u64;
     let p99 = times[FRAMES * 99 / 100];
     println!(
-        "neon screen {sw}x{sh}, picture {w}x{h} at {k}x, {} agents: mean {:.2} ms, p99 {:.2} ms, {:.0} fps at the mean",
+        "{} screen {sw}x{sh}, picture {w}x{h} at {k}x, {} agents: mean {:.2} ms, p99 {:.2} ms, {:.0} fps at the mean",
+        if ascii { "ascii" } else { "neon" },
         city.agents.len(),
         mean as f64 / 1000.0,
         p99 as f64 / 1000.0,
@@ -84,7 +94,9 @@ fn main() {
     let city = replay(TERMINAL16).expect("the recorded log reads");
     let many = crowded(city.clone());
     for screen in [(1920, 1080), (3840, 2160)] {
-        run(&city, screen);
-        run(&many, screen);
+        for ascii in [true, false] {
+            run(&city, screen, ascii);
+            run(&many, screen, ascii);
+        }
     }
 }
