@@ -24,7 +24,7 @@ use crate::settings::state::{cached_value, FieldValue, State};
 
 use super::control_geom::{right_edge, slider_x, switch_rect};
 use super::control_str::{paint_bool_text, paint_choice, paint_number, paint_plain, paint_string};
-use super::control_value::{kept_text, percent};
+use super::control_value::{percent, u64_text};
 use super::hover_look::pointed;
 use super::metrics::metrics;
 use super::target::Target;
@@ -74,7 +74,7 @@ pub fn paint(
         }
         KIND_I8 => paint_number(fb, value, right, screen_y, row_h),
         KIND_STR => paint_string(fb, state, field, &value, right, screen_y, row_h),
-        KIND_U64 => paint_plain(fb, &kept_text(value), right, screen_y, row_h),
+        KIND_U64 => paint_plain(fb, &u64_text(field, value), right, screen_y, row_h),
         _ => {}
     }
 }

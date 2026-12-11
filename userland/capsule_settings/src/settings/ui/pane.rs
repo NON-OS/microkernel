@@ -60,6 +60,15 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, scroll: u32, view_w: u32, view
             }
             return;
         }
+        if let Item::AppRoute(i) = item {
+            let index = field_index;
+            field_index += 1;
+            if !offscreen {
+                super::app_route_row::paint(fb, state, i, scroll, at, index);
+                row::hairline(fb, scroll, card_x, card_w, y, h);
+            }
+            return;
+        }
         if offscreen {
             return;
         }

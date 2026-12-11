@@ -38,6 +38,7 @@ pub fn list_of(state: &State, r: &Row) -> Option<List> {
         Row::Networks => Some((network_rows(state), Item::Network, row)),
         Row::Saved => Some((saved_rows(state), Item::Saved, row)),
         Row::Wallpapers => Some((WALLPAPER_LABELS.len(), |i| Item::Wallpaper(i as u8), row)),
+        Row::AppRoutes => Some((nonos_policy_proto::apps::OPTIONAL.len(), |i| Item::AppRoute(i as u8), row)),
         Row::BtDevices => Some((bt_rows(state), Item::BtDevice, row)),
         Row::Station => Some(station_list(state)),
         Row::Sent => Some((sent_rows(state), Item::Sent, metrics().row_note_h)),

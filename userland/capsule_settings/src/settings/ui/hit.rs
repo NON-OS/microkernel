@@ -55,7 +55,7 @@ pub fn at(state: &State, x: i32, y: i32, scroll: u32, view_w: u32) -> Hit {
                 }
                 index += 1;
             }
-            Item::Wallpaper(_) => {
+            Item::Wallpaper(_) | Item::AppRoute(_) => {
                 if inside {
                     hit = Hit::Field { index, control: in_control(x, card_x, card_w) };
                 }

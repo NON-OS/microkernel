@@ -26,6 +26,7 @@ use super::adjust_u8::adjust_u8;
 
 pub fn adjust(state: &mut State, delta: i32) {
     match current_slot(state) {
+        Some(Slot::AppRoute(i)) => return super::app_route::cycle(state, i, delta),
         Some(Slot::Access(k)) if k.on_screens() => return screens::page::adjust(state, k, delta),
         Some(Slot::Access(knob)) => {
             return crate::settings::access::page::adjust(state, knob, delta)

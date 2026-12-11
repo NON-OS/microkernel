@@ -74,6 +74,7 @@ pub enum Row {
     BtDevices,
     Station, // Where the wired address came from, when its driver says.
     Sent,    // Every destination this machine has sent to since boot.
+    AppRoutes, // The network of each optional app, a row each.
     Action(&'static str, Action),
 }
 

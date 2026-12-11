@@ -30,6 +30,7 @@ pub enum Item {
     Network(usize),
     Saved(usize),
     Wallpaper(u8),
+    AppRoute(u8),
     BtDevice(usize),
     Station,
     Sent(usize),

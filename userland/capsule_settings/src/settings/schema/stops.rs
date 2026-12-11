@@ -41,6 +41,7 @@ pub fn stops(r: &Row) -> usize {
     match r {
         Row::Field(_) | Row::Access(_) | Row::Action(..) => 1,
         Row::Wallpapers => WALLPAPER_LABELS.len(),
+        Row::AppRoutes => nonos_policy_proto::apps::OPTIONAL.len(),
         _ => 0,
     }
 }

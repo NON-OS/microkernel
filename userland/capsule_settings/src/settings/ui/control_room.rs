@@ -29,7 +29,7 @@ use super::bytes::as_str;
 use super::control::NUMBER_GAP;
 use super::control_field::string_shown;
 use super::control_str::{bool_text, CHOICE_END};
-use super::control_value::{choice_text, kept_text, number_text};
+use super::control_value::{choice_text, number_text};
 use super::metrics::metrics;
 
 /// The width, from the right edge of the row, that `field` control covers.
@@ -49,7 +49,7 @@ pub fn room(state: &State, field: Field) -> u32 {
         KIND_U8 => m.slider_w + s.px(NUMBER_GAP) + number(value),
         KIND_I8 => number(value),
         KIND_STR => or_dash(string_shown(state, field, &value).map(as_str)),
-        KIND_U64 => w(&kept_text(value)),
+        KIND_U64 => w(&super::control_value::u64_text(field, value)),
         _ => 0,
     }
 }

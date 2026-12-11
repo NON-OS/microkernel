@@ -26,6 +26,12 @@ pub const NETWORK: &[Block] = &[
         rows: &[Row::Field(Field::NetworkRoute), Row::Live("Nym cover", Live::NymCover)],
     },
     Block {
+        title: "Each app's network",
+        note: Some("An app on Nym or Tor leaves through it whatever the default. Enter on the first row puts every app back on the default."),
+        pill: Pill::None,
+        rows: &[Row::Field(Field::AppRoutes), Row::AppRoutes],
+    },
+    Block {
         title: "Network status",
         note: Some("Where this device stands with the DHCP client."),
         pill: Pill::Net,

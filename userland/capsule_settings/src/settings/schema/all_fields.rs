@@ -40,6 +40,7 @@ pub const ALL_FIELDS: &[Field] = &[
     Field::Volume,               // shell tones
     Field::AlertSounds,          // shell tones
     Field::KernelPreempt,        // scheduler tick
+    Field::AppRoutes,            // the network of each app over the default
     Field::NetworkRoute,         // browser start and qwen downloads
     Field::AutoLockTimeout,      // input router idle count, the shell locks
     Field::LockOnLid,            // shell lid key

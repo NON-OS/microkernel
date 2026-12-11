@@ -31,6 +31,7 @@ use super::keep_wallpaper;
 pub fn toggle_or_inc(state: &mut State) {
     match current_slot(state) {
         Some(Slot::Wallpaper(i)) => return keep_wallpaper::toggle(state, i),
+        Some(Slot::AppRoute(i)) => return super::app_route::cycle(state, i, 1),
         Some(Slot::Access(k)) if k.on_screens() => return screens::page::cycle(state, k),
         Some(Slot::Access(knob)) => return crate::settings::access::page::cycle(state, knob),
         Some(Slot::Action(a)) => return crate::settings::actions::run(state, a),
@@ -42,6 +43,9 @@ pub fn toggle_or_inc(state: &mut State) {
     };
     if field == Field::WallpapersKept {
         return keep_wallpaper::keep_all_or_one(state);
+    }
+    if field == Field::AppRoutes {
+        return super::app_route::all_default(state);
     }
     // Status fields report what the system did; asserting one from a settings
     // row would state something untrue about the machine.

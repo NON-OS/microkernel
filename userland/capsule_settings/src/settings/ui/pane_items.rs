@@ -38,6 +38,6 @@ pub fn paint(fb: &mut PaintBuffer, state: &State, item: Item, scroll: u32, at: R
         Item::Network(_) | Item::Saved(_) | Item::BtDevice(_) | Item::Station | Item::Sent(_) => {
             list_rows::paint(fb, state, item, scroll, at)
         }
-        Item::Row(..) | Item::Wallpaper(_) => {}
+        Item::Row(..) | Item::Wallpaper(_) | Item::AppRoute(_) => {}
     }
 }

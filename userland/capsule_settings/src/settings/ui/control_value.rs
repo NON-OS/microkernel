@@ -62,6 +62,15 @@ pub fn string_text<'a>(state: &'a State, value: &'a FieldValue, editing: bool) -
     }
 }
 
+/// What the row of a u64 field says: the apps on their own network, or the
+/// wallpapers kept; "--" before the read.
+pub fn u64_text(field: Field, value: FieldValue) -> alloc::string::String {
+    match (field, value) {
+        (Field::AppRoutes, FieldValue::U64(r)) => super::app_route_row::summary(r),
+        _ => kept_text(value),
+    }
+}
+
 /// What the wallpapers kept row says: "3 of 4", or "--" before the read.
 pub fn kept_text(value: FieldValue) -> alloc::string::String {
     match value {

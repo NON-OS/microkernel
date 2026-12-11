@@ -49,7 +49,7 @@ fn cursor_rect(state: &State) -> Option<(u32, u32)> {
     walk(state, |y, h, item| {
         let stop = match item {
             Item::Row(bi, ri) => blocks[bi].rows[ri].is_stop(),
-            Item::Wallpaper(_) => true,
+            Item::Wallpaper(_) | Item::AppRoute(_) => true,
             _ => false,
         };
         if !stop {

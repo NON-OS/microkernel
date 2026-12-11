@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub mod adjust;
+pub mod app_route;
 pub mod adjust_i8;
 mod adjust_tier;
 pub mod adjust_u8;
