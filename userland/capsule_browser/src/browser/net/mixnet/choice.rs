@@ -64,9 +64,14 @@ pub fn chosen() -> Network {
     }
 }
 
+/// Take `n` for the next request. A build without Direct (a release:
+/// nonos_route_choice direct-route is off) has no direct network to
+/// offer, so Direct asked of it is the default, the Nym mixnet: every fetch
+/// leaves over Tor or Nym (O-A8).
 pub fn choose(n: Network) {
     let v = match n {
-        Network::Direct => 0,
+        Network::Direct if cfg!(feature = "direct-route") => 0,
+        Network::Direct => 1,
         Network::Nym => 1,
         Network::Tor => 2,
     };

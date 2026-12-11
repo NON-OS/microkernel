@@ -13,6 +13,9 @@ edition = "2021"
 path = "src/lib.rs"
 
 [features]
+# The files mounted here as a development build compiles them, with
+# Direct (nonos_route_choice direct-route); without it, as a release does.
+direct-route = []
 # The engine gates its direct-cascade entry behind `harness`; this crate is
 # that harness, so `compute` is reachable here and `compute_cached` stays the
 # capsule path.
@@ -38,3 +41,7 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
 # The keyboard layout tables the drivers resolve through, so the address bar
 # text input is checked against the exact characters a keyboard delivers.
 nonos_keymap = { path = "../nonos_keymap" }
+
+# The proofs again with direct-route on, as a development build.
+[package.metadata.nonos]
+feature-lanes = ["direct-route"]

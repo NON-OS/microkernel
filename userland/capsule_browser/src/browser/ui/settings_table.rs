@@ -27,11 +27,17 @@ pub enum Row {
 
 const APPEARANCE: &[Row] =
     &[Row::Options("Theme", &[C::Appearance(2), C::Appearance(0), C::Appearance(1)])];
+/// Direct, and the manual proxy that rides on it, only in a build that
+/// carries Direct (settings::NETWORKS).
+#[cfg(feature = "direct-route")]
 const NETWORK: &[Row] = &[
     Row::Options("Route", &[C::Network(0), C::Network(1), C::Network(2)]),
     Row::Text("Now", Line::Route),
     Row::Field("SOCKS5 proxy", Field::Proxy, &[C::ProxySet, C::ProxyOff], Line::ProxyHint),
 ];
+#[cfg(not(feature = "direct-route"))]
+const NETWORK: &[Row] =
+    &[Row::Options("Route", &[C::Network(0), C::Network(1)]), Row::Text("Now", Line::Route)];
 const SEARCH: &[Row] = &[
     Row::Options("Engine", &[C::Search(0), C::Search(1)]),
     Row::Field("Template", Field::Search, &[C::SearchUse], Line::SearchHint),

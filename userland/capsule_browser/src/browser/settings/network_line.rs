@@ -20,8 +20,12 @@ use alloc::string::String;
 use crate::browser::net::mixnet::{self, Network};
 use crate::browser::state::State;
 
-/// The networks the Route row offers of the settings page, left to right.
-pub const NETWORKS: [Network; 3] = [Network::Nym, Network::Tor, Network::Direct];
+/// The networks the Route row offers of the settings page, left to right: Direct,
+/// and a manual proxy with it, only in a build that carries Direct.
+#[cfg(feature = "direct-route")]
+pub const NETWORKS: &[Network] = &[Network::Nym, Network::Tor, Network::Direct];
+#[cfg(not(feature = "direct-route"))]
+pub const NETWORKS: &[Network] = &[Network::Nym, Network::Tor];
 
 /// What the settings page says the next request leaves through. A manual
 /// proxy only carries traffic on the direct network, so it is named there
