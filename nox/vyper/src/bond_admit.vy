@@ -10,8 +10,7 @@
         recent block, this chain, this bond, the machine and its operator,
         folded with the capsule registry root and the DMA posture as a NØNOS
         kernel folds them, while running a release the registry reports
-        reproduced. The bond
-        must reach the minimum and stay under the cap.
+        reproduced. The bond must reach the minimum and stay under the cap.
 """
 
 uses: (bond_state, nox_flow)
@@ -23,6 +22,7 @@ ENROL_TAG: constant(bytes32) = keccak256("NONOS.nox.enrol.v1")
 QUOTE_TAG: constant(bytes32) = keccak256("NONOS.nox.quote.v1")
 MAX_PROOF: constant(uint256) = 32
 
+# Emitted with every attestation, recording the posture its quote bound.
 event PostureAttested:
     machineId: indexed(bytes32)
     attestation: uint32
@@ -42,6 +42,7 @@ struct Registration:
     anchorId: bytes32
     refBlock: uint64
 
+# Emitted when a machine registers and posts its first bond.
 event Registered:
     machineId: indexed(bytes32)
     operator: indexed(address)
@@ -49,6 +50,7 @@ event Registered:
     release: bytes32
     bond: uint256
 
+# Emitted when an active machine records a new attestation.
 event Reattested:
     machineId: indexed(bytes32)
     attestation: uint32
@@ -109,6 +111,25 @@ def _posture(mid: bytes32, n: uint32, p: bond_state.Posture):
 @nonreentrant
 def register(r: Registration, posture: bond_state.Posture, quote: Bytes[256], sigR: bytes32, sigS: bytes32,
              enrolProof: DynArray[bytes32, MAX_PROOF], amount: uint256) -> bytes32:
+    """
+    @notice Registers a machine on a checked TPM quote, gives it the next
+            draw slot, and pulls `amount` of NOX from the caller as its bond.
+            The bond weighs in the draw only after WARMUP.
+    @param r The endorsement key hash, attestation key, operator, owner,
+             measured image, registry anchor and reference block.
+    @param posture The DMA posture and release set the quote binds.
+    @param quote The TPMS_ATTEST quote.
+    @param sigR The r of the P-256 signature of the attestation key over the quote.
+    @param sigS The s of that signature.
+    @param enrolProof The Merkle proof of the enrolment of the attestation key.
+    @param amount The bond pulled from the caller.
+    @return The machine id, derived from the endorsement key hash.
+    @dev Reverts if the operator or owner is zero, if the machine is already
+         registered, if the attestation key is not enrolled, if `amount` is
+         below the minimum bond or over the cap, if the contract is
+         insolvent, if the release does not count, if the reference block is
+         not one of the last 256, or if NoxQuoteCheck refuses the quote.
+    """
     assert r.operator != empty(address) and r.owner != empty(address), "zero address"
     mid: bytes32 = keccak256(abi_encode(MACHINE_TAG, r.ekHash))
     assert bond_state.machines[mid].status == bond_state.UNREGISTERED, "already registered"
@@ -138,6 +159,23 @@ def register(r: Registration, posture: bond_state.Posture, quote: Bytes[256], si
 @external
 def reattest(machineId: bytes32, image: bytes32, anchorId: bytes32, refBlock: uint64,
              posture: bond_state.Posture, quote: Bytes[256], sigR: bytes32, sigS: bytes32):
+    """
+    @notice Records a new attestation for an active machine on a fresh TPM
+            quote and makes its release the current one of the machine.
+    @param machineId The machine attesting.
+    @param image The measured image id the quote proves.
+    @param anchorId The registry anchor the release is reproduced under, or
+                    zero for a genesis release.
+    @param refBlock The recent block the challenge of the quote is bound to.
+    @param posture The DMA posture and release set the quote binds.
+    @param quote The TPMS_ATTEST quote.
+    @param sigR The r of the P-256 signature of the attestation key over the quote.
+    @param sigS The s of that signature.
+    @dev Reverts if the machine is unknown, if the caller is not its
+         operator, if it is not active, if the release does not count, if the
+         reference block is not one of the last 256, or if NoxQuoteCheck
+         refuses the quote.
+    """
     m: bond_state.Machine = bond_state._machine(machineId)
     assert msg.sender == m.operator, "not operator"
     assert m.status == bond_state.ACTIVE, "not active"

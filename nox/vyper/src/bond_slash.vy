@@ -39,12 +39,15 @@ struct Statement:
     release: bytes32
     attestation: uint32
 
+# Emitted when a machine loses its whole bond. Reason 1 is equivocation, 2
+# contradiction, 3 a slash by the settlement or a client.
 event Slashed:
     machineId: indexed(bytes32)
     reason: uint8
     prover: indexed(address)
     amount: uint256
 
+# Emitted when the jury takes part of the free bond of a losing machine.
 event Forfeited:
     machineId: indexed(bytes32)
     amount: uint256
@@ -118,12 +121,32 @@ def _take(mid: bytes32, want: uint256) -> uint256:
 @external
 @view
 def verifyStatement(s: Statement, sig: Bytes[96]) -> bool:
+    """
+    @notice Reports whether the operator of the machine signed a statement under
+            the EIP-712 domain of this contract. A high s, a v other than 27 or
+            28, or a signature not 65 bytes long is refused.
+    @param s The statement.
+    @param sig The 65-byte signature r, s, v.
+    @return True if the signature recovers to the operator of the machine.
+    """
     return self._signed(s, sig)
 
 
 @external
 @nonreentrant
 def proveEquivocation(a: Statement, sigA: Bytes[96], b: Statement, sigB: Bytes[96]):
+    """
+    @notice Slashes a machine whose operator signed two statements with the
+            same machine, kind, subject and seq but different bodies. Half
+            the bond is credited to the caller.
+    @param a The first statement.
+    @param sigA The signature over `a`.
+    @param b The second statement.
+    @param sigB The signature over `b`.
+    @dev Reverts if either signature is invalid, if the statements do not
+         conflict, if the machine is unknown, or if it is neither active nor
+         exiting.
+    """
     assert self._signed(a, sigA) and self._signed(b, sigB), "bad signature"
     assert (a.machineId == b.machineId and a.kind == b.kind and a.subject == b.subject
             and a.seq == b.seq and a.body != b.body), "not lying"
@@ -133,8 +156,17 @@ def proveEquivocation(a: Statement, sigA: Bytes[96], b: Statement, sigB: Bytes[9
 @external
 @nonreentrant
 def proveContradiction(s: Statement, sig: Bytes[96]):
-    """A statement naming an attestation the machine never made, or a
-    release other than the one that attestation recorded."""
+    """
+    @notice Slashes a machine whose operator signed a statement naming an
+            attestation the machine never made, or a release other than the
+            one that attestation recorded. Half the bond is credited to the
+            caller.
+    @param s The statement.
+    @param sig The signature over `s`.
+    @dev Reverts if the signature is invalid, if the statement matches the
+         machine attestation record, if the machine is unknown, or if it
+         is neither active nor exiting.
+    """
     assert self._signed(s, sig), "bad signature"
     m: bond_state.Machine = bond_state._machine(s.machineId)
     made: bool = s.attestation < m.attestations
@@ -145,6 +177,17 @@ def proveContradiction(s: Statement, sig: Bytes[96]):
 @external
 @nonreentrant
 def slashFor(machineId: bytes32, prover: address) -> uint256:
+    """
+    @notice Slashes the whole bond of a machine on a verdict the caller received,
+            crediting half to `prover` and spreading the rest over the other
+            active bonds, or crediting it to the treasury when there are none.
+    @param machineId The machine slashed.
+    @param prover The account credited with half the bond.
+    @return The bond slashed.
+    @dev Reverts if the caller is not the settlement or a client, if the
+         machine is unknown or neither active nor exiting, or if `prover` is
+         the zero address.
+    """
     assert bond_state._slasher(msg.sender), "not slasher"
     return self._slash(machineId, 3, prover)
 
@@ -152,8 +195,18 @@ def slashFor(machineId: bytes32, prover: address) -> uint256:
 @external
 @nonreentrant
 def forfeit(losers: DynArray[bytes32, 5], each: uint256, winners: DynArray[address, 5]) -> uint256:
-    """Only the jury: up to `each` from the free bond of every loser, an equal
-    share of the total to every winner, the remainder over every active bond."""
+    """
+    @notice Takes up to `each` from the free bond of every loser, credits an equal
+            share of the total to every winner, and spreads the remainder
+            over the active bonds, or credits it to the treasury if none. A
+            loser that is slashed, closed or fully
+            locked gives nothing.
+    @param losers The machines that lost.
+    @param each The most taken from each loser.
+    @param winners The accounts sharing the amount taken.
+    @return The total taken.
+    @dev Reverts if the caller is not the jury.
+    """
     assert bond_state._is_jury(msg.sender), "not locker"
     taken: uint256 = 0
     for m: bytes32 in losers:

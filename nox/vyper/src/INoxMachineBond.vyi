@@ -30,51 +30,117 @@ struct Machine:
 @view
 @external
 def settlement() -> address:
+    """
+    @notice Returns the settlement fixed at deployment.
+    @return The settlement address.
+    """
     ...
 
 @view
 @external
 def jury() -> address:
+    """
+    @notice Returns the jury fixed at deployment.
+    @return The jury address.
+    """
     ...
 
 @view
 @external
 def seatLock() -> uint256:
+    """
+    @notice Returns the amount clients lock per seat or claim.
+    @return One tenth of the minimum bond, rounded down.
+    """
     ...
 
 @view
 @external
 def isActive(machineId: bytes32) -> bool:
+    """
+    @notice Reports whether a machine is active and its latest attested
+            release still counts.
+    @param machineId The machine to check.
+    @return True if the machine may be locked and drawn.
+    """
     ...
 
 @view
 @external
 def machineOf(machineId: bytes32) -> Machine:
+    """
+    @notice Returns a machine's stored record, empty for an unknown machine.
+    @param machineId The machine to read.
+    @return The machine's record.
+    """
     ...
 
 @view
 @external
 def operatorOf(machineId: bytes32) -> address:
+    """
+    @notice Returns the operator that signs a machine's statements.
+    @param machineId The machine to read.
+    @return The operator, or the zero address for an unknown machine.
+    """
     ...
 
 @view
 @external
 def verifyStatement(s: Statement, sig: Bytes[96]) -> bool:
+    """
+    @notice Reports whether the machine's operator signed a statement under
+            the bond's EIP-712 domain.
+    @param s The statement.
+    @param sig The 65-byte signature r, s, v.
+    @return True if the signature recovers to the machine's operator.
+    """
     ...
 
 @external
 def lock(machineId: bytes32, amount: uint256):
+    """
+    @notice Locks `amount` more of an active machine's bond for a client.
+    @param machineId The machine whose bond is locked.
+    @param amount The amount added to the machine's locked bond.
+    @dev Reverts if the caller is not the settlement, the jury or a client,
+         if the machine is not active or its latest attested release no
+         longer counts, or if the locked total would exceed the bond.
+    """
     ...
 
 @external
 def unlock(machineId: bytes32, amount: uint256):
+    """
+    @notice Releases `amount` of a machine's locked bond. Unlocking a
+            slashed machine does nothing.
+    @param machineId The machine whose bond is unlocked.
+    @param amount The amount taken off the machine's locked bond.
+    @dev Reverts if the caller is not the settlement, the jury or a client,
+         if the machine is unknown, or if `amount` exceeds its locked bond.
+    """
     ...
 
 @view
 @external
 def ownerOf(machineId: bytes32) -> address:
+    """
+    @notice Returns the owner of a machine's bond.
+    @param machineId The machine to read.
+    @return The owner, or the zero address for an unknown machine.
+    """
     ...
 
 @external
 def slashFor(machineId: bytes32, prover: address) -> uint256:
+    """
+    @notice Slashes a machine's whole bond on a verdict the caller received,
+            crediting half to `prover`.
+    @param machineId The machine slashed.
+    @param prover The account credited with half the bond.
+    @return The bond slashed.
+    @dev Reverts if the caller is not the settlement or a client, if the
+         machine is unknown or neither active nor exiting, or if `prover` is
+         the zero address.
+    """
     ...

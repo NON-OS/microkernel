@@ -70,6 +70,7 @@ struct Machine:
     locked: uint256
     rewardDebt: uint256
 
+# Emitted when a machine bond or locked amount changes after registration.
 event BondChanged:
     machineId: indexed(bytes32)
     bond: uint256

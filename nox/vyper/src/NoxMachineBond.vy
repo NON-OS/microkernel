@@ -8,13 +8,11 @@
 @notice A machine registers once with a TPM quote checked on chain while
         running a release the registry reports reproduced, and locks NOX
         behind everything it signs. Provable lying takes the whole bond, half
-        to the prover and half to every other active bond, and a lost jury
-        takes it through the clients of the jury. Exit takes 21 days. There is no
-        owner, no pause, no release admin and no parameter setter: every
-        value is fixed at deployment, and the cap grows by time alone. Pull
-        payouts only. The slash share is kept with the rounding
-        formal/Formal/Nox/Reward.lean proves never owes more than it set
-        aside.
+        to the prover and half to every other active bond; a lost jury takes
+        it through the clients of the jury. Exit takes 21 days. No owner, pause,
+        admin or setter: every value is fixed at deployment and the cap grows
+        by time alone. Payouts are pulled. Slash shares use the rounding
+        formal/Formal/Nox/Reward.lean proves never owes more than set aside.
 """
 
 from ethereum.ercs import IERC20
@@ -94,6 +92,14 @@ def _eligible(mid: bytes32) -> bool:
 @external
 @nonreentrant
 def lock(machineId: bytes32, amount: uint256):
+    """
+    @notice Locks `amount` more of the bond of an active machine for a client.
+    @param machineId The machine whose bond is locked.
+    @param amount The amount added to the locked bond of the machine.
+    @dev Reverts if the caller is not the settlement, the jury or a client,
+         if the machine is not active or its latest attested release no
+         longer counts, or if the locked total would exceed the bond.
+    """
     assert bond_state._locker(msg.sender), "not locker"
     assert self._eligible(machineId), "not active"
     bond: uint256 = bond_state.machines[machineId].bond
@@ -106,8 +112,14 @@ def lock(machineId: bytes32, amount: uint256):
 @external
 @nonreentrant
 def unlock(machineId: bytes32, amount: uint256):
-    """A slash already voided every lock, so unlocking after one does
-    nothing rather than fail."""
+    """
+    @notice Releases `amount` of the locked bond of a machine. A slash already
+            voided every lock, so unlocking a slashed machine does nothing.
+    @param machineId The machine whose bond is unlocked.
+    @param amount The amount taken off the locked bond of the machine.
+    @dev Reverts if the caller is not the settlement, the jury or a client,
+         if the machine is unknown, or if `amount` exceeds its locked bond.
+    """
     assert bond_state._locker(msg.sender), "not locker"
     status: uint8 = bond_state.machines[machineId].status
     assert status != bond_state.UNREGISTERED, "unknown machine"
@@ -122,66 +134,122 @@ def unlock(machineId: bytes32, amount: uint256):
 @external
 @view
 def solvent() -> bool:
-    """The token balance of the bond covers bonds, credits, reserved and carried."""
+    """
+    @notice Reports whether the NOX balance of the contract covers everything it
+            owes: bonds, credits, reserved and carried slash shares.
+    @return True if the balance covers what is owed.
+    """
     return bond_state._solvent(nox_flow.nox.address)
 
 
 @external
 @view
 def machineOf(machineId: bytes32) -> bond_state.Machine:
+    """
+    @notice Returns the stored record of a machine, empty for an unknown machine.
+    @param machineId The machine to read.
+    @return the record of the machine.
+    """
     return bond_state.machines[machineId]
 
 
 @external
 @view
 def isActive(machineId: bytes32) -> bool:
+    """
+    @notice Reports whether a machine is active and its latest attested
+            release still counts.
+    @param machineId The machine to check.
+    @return True if the machine may be locked and drawn.
+    """
     return self._eligible(machineId)
 
 
 @external
 @view
 def isClient(who: address) -> bool:
+    """
+    @notice Reports whether an address is the registry or one of the other
+            clients fixed at deployment.
+    @param who The address to check.
+    @return True if `who` is a nonzero client.
+    """
     return who != empty(address) and who in bond_state.clients
 
 
 @external
 @view
 def freeBond(machineId: bytes32) -> uint256:
+    """
+    @notice Returns the part of a machine bond that is not locked.
+    @param machineId The machine to read.
+    @return The bond less the locked amount.
+    """
     return bond_state.machines[machineId].bond - bond_state.machines[machineId].locked
 
 
 @external
 @view
 def ownerOf(machineId: bytes32) -> address:
+    """
+    @notice Returns the owner of the bond of a machine.
+    @param machineId The machine to read.
+    @return The owner, or the zero address for an unknown machine.
+    """
     return bond_state.machines[machineId].owner
 
 
 @external
 @view
 def operatorOf(machineId: bytes32) -> address:
+    """
+    @notice Returns the operator that signs the statements of a machine.
+    @param machineId The machine to read.
+    @return The operator, or the zero address for an unknown machine.
+    """
     return bond_state.machines[machineId].operator
 
 
 @external
 @view
 def seatLock() -> uint256:
+    """
+    @notice Returns the amount clients lock per seat or claim.
+    @return One tenth of the minimum bond, rounded down.
+    """
     return bond_state.minBond // 10
 
 
 @external
 @view
 def drawWeight() -> uint256:
+    """
+    @notice Returns the total warmed bond in the jury draw.
+    @return The sum of the draw weight of every machine.
+    """
     return bond_draw.drawTotal
 
 
 @external
 @view
 def sample(target: uint256) -> bytes32:
+    """
+    @notice Returns the machine the cumulative weight range of whose slot in the
+            jury draw holds `target`.
+    @param target A weight below drawWeight().
+    @return The machine id at the selected slot.
+    @dev Reverts if `target` is not below drawWeight().
+    """
     return bond_state.machineAtSlot[convert(bond_draw._find(target), uint32)]
 
 
 @external
 @view
 def pendingRewards(machineId: bytes32) -> uint256:
+    """
+    @notice Returns the slash share a machine would harvest now.
+    @param machineId The machine to read.
+    @return The pending share, zero unless the machine is active.
+    """
     m: bond_state.Machine = bond_state.machines[machineId]
     return bond_reward._pending(m.bond, m.rewardDebt, m.status == bond_state.ACTIVE)

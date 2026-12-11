@@ -17,15 +17,18 @@ import bond_reward
 import bond_draw
 import nox_flow
 
+# Emitted when an owner starts the exit of a machine.
 event ExitRequested:
     machineId: indexed(bytes32)
     exitAt: uint64
 
+# Emitted when the bond of an exited machine is credited to its owner.
 event BondWithdrawn:
     machineId: indexed(bytes32)
     owner: indexed(address)
     amount: uint256
 
+# Emitted when the credit of an account is paid out in NOX.
 event CreditWithdrawn:
     account: indexed(address)
     to: indexed(address)
@@ -35,6 +38,15 @@ event CreditWithdrawn:
 @external
 @nonreentrant
 def topUpBond(machineId: bytes32, amount: uint256):
+    """
+    @notice Adds `amount` of NOX, pulled from the caller, to an active
+            the bond of the machine after harvesting its pending share to the owner.
+            The added bond weighs in the draw only after WARMUP.
+    @param machineId The machine whose bond grows.
+    @param amount The amount pulled from the caller.
+    @dev Reverts if the machine is unknown or not active, if the total
+         bonded would exceed the cap, or if the contract is insolvent.
+    """
     m: bond_state.Machine = bond_state._machine(machineId)
     assert m.status == bond_state.ACTIVE, "not active"
     bond_state._within_cap(amount)
@@ -50,6 +62,13 @@ def topUpBond(machineId: bytes32, amount: uint256):
 
 @external
 def warm(machineId: bytes32):
+    """
+    @notice Moves the warming bond of a machine into the jury draw once WARMUP has
+            passed. Anyone may call it.
+    @param machineId The machine whose bond is warmed.
+    @dev Reverts if the machine is unknown or not active, if nothing is
+         warming, or if the warmup has not passed.
+    """
     m: bond_state.Machine = bond_state._machine(machineId)
     assert m.status == bond_state.ACTIVE, "not active"
     w: uint256 = bond_state.warming[machineId]
@@ -61,6 +80,14 @@ def warm(machineId: bytes32):
 
 @external
 def requestExit(machineId: bytes32):
+    """
+    @notice Starts the exit of a machine: harvests its pending share, takes its
+            bond out of the draw and the slash-share base, and sets the time
+            EXIT_DELAY from now after which the bond can be withdrawn.
+    @param machineId The machine exiting.
+    @dev Reverts if the machine is unknown, if the caller is not its owner,
+         or if it is not active.
+    """
     m: bond_state.Machine = bond_state._machine(machineId)
     assert msg.sender == m.owner, "not owner"
     assert m.status == bond_state.ACTIVE, "not active"
@@ -75,6 +102,14 @@ def requestExit(machineId: bytes32):
 
 @external
 def withdrawBond(machineId: bytes32):
+    """
+    @notice Closes an exited machine for good and credits its whole bond to
+            the owner, to be pulled with withdrawCredit.
+    @param machineId The machine closed.
+    @dev Reverts if the machine is unknown, if the caller is not its owner,
+         if it is not exiting, if its exit time has not come, or if any of
+         its bond is still locked.
+    """
     m: bond_state.Machine = bond_state._machine(machineId)
     assert msg.sender == m.owner, "not owner"
     assert m.status == bond_state.EXITING, "not exiting"
@@ -89,6 +124,12 @@ def withdrawBond(machineId: bytes32):
 
 @external
 def claimRewards(machineId: bytes32):
+    """
+    @notice Moves the pending slash share of a machine to the credit of its owner.
+            Anyone may call it.
+    @param machineId The machine harvested.
+    @dev Reverts if the machine is unknown.
+    """
     m: bond_state.Machine = bond_state._machine(machineId)
     bond_state._harvest(machineId)
     bond_state._rebase(machineId)
@@ -97,6 +138,11 @@ def claimRewards(machineId: bytes32):
 @external
 @nonreentrant
 def withdrawCredit(to: address):
+    """
+    @notice Sends all of the credit of the caller to `to` in NOX.
+    @param to The recipient.
+    @dev Reverts if `to` is the zero address or the caller has no credit.
+    """
     assert to != empty(address), "zero address"
     amount: uint256 = bond_reward._take_credit(msg.sender)
     assert amount != 0, "nothing to withdraw"
