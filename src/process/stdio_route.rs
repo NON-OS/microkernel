@@ -50,6 +50,7 @@
 //!   feeds with MkProcInput and closes with an empty one.
 //! - `Parent` (1): what its parent reads, by the stdin route of the parent:
 //!   the inherited stream, shared as a Unix child shares those of its parent.
+//!
 //! Values 2 and 3 are kept, and refused.
 
 /// Where the stdout of one process goes.
