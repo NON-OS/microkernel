@@ -39,6 +39,40 @@ shared definition. Axioms: propext, Classical.choice, Quot.sound.
 Classical.choice, Quot.sound. That `add` keeps the length within 128 is still
 to be proved of `add`.
 
+### E4. Revoke refines the specification
+
+- Module: a new `NonosExtraction/CapCoreRevokeRefinement.lean` over
+  `ModCapabilitiesCoreStep`, beside `CapCoreRefinesRefinement.lean`, whose
+  `abs` it uses.
+- Caller: `sys_cap_revoke`, through `capabilities::core::step`. Copy, Mint,
+  Move and Delete are proved against `Formal.Cap.Step`; Revoke is the one operation of the capability core that is not.
+- The proof goes in four steps, each a theorem of its own:
+  1. `is_desc_spec`: `is_desc(t, fuel, x, a)` answers whether `x` reaches
+     `a` within `fuel` parent links through what `get` reads.
+  2. The first loop hangs every slot that reaches `a` directly off `a` and
+     changes nothing else. Its `is_desc` runs on tables it has already
+     changed; hanging a descendant off `a` changes the answer of no slot and only
+     shortens chains, so the answers are those of the tables it began with.
+  3. The second loop empties exactly the slots whose parent is `a`.
+  4. `revoke_refines`, below. Under `Inv`, every chain is shorter than the
+     clock (`link` makes each parent older, `born` puts every stamp below
+     the clock), so fuel equal to the clock finds every descendant: the `isDesc_complete` of the spec.
+- The IPC half of Revoke, waking a thread blocked through a slot it
+  cleared, is kernel state outside the tables of the core. `hipc` takes it as
+  given here; the refinement of IPC transfer owns it.
+
+```lean
+theorem revoke_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
+    (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c hd : Std.U32)
+    (r : core.result.Result Unit capabilities.core.types.CapError) (t' : Tables) (clock' : Std.U64)
+    (hrun : base.ipc.th c.val = .running)
+    (hinv : Formal.Cap.Inv P (abs kd base t clock))
+    (hipc : Formal.Cap.cancelGone (abs kd base t' clock') base.ipc = base.ipc)
+    (hstep : capabilities.core.step.step t clock c (.Revoke hd) = ok (r, t', clock')) :
+    (r = .Ok () → Formal.Cap.Step P (abs kd base t clock) (abs kd base t' clock')) ∧
+    (r ≠ .Ok () → t' = t ∧ clock' = clock)
+```
+
 ## Spec (formal/Formal/Cap)
 
 ### F1. A received badge was minted by a holder of the unbadged capability: proved
