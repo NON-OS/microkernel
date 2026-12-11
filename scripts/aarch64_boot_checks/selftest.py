@@ -20,7 +20,7 @@ from pathlib import Path
 
 from .cells import CELLS
 from .core import RUNS_HIGH, image_address
-from .qemu_args import QEMU_FLAGS, direct_flags, esp_args, with_gic
+from .qemu_args import QEMU_FLAGS, direct_flags, esp_args, uboot_args, with_gic
 from .test_early_boot import early_boot_cases
 from .test_firmware import firmware_cases
 from .test_processor import processor_cases
@@ -59,7 +59,7 @@ def self_test():
             wrong.append(("core", gic))
     if direct_flags("trap-sp0") != QEMU_FLAGS:
         wrong.append(("trap-sp0", "DMA transport"))
-    wrong += [("esp", "DMA transport")] if not esp_confined() else []
+    wrong += [("esp and uboot", "DMA transport")] if not esp_confined() else []
     if wrong:
         print(f"aarch64-boot: self-test failed on cases {wrong}")
         return 1
@@ -69,12 +69,18 @@ def self_test():
 
 
 def esp_confined():
-    """Whether the edk2 cells boot behind an SMMUv3 with every virtio device
-    on it: a kernel that refuses DMA it cannot confine stops otherwise."""
+    """Whether the edk2 and U-Boot cells boot behind an SMMUv3 with every
+    virtio device on it: a kernel that refuses DMA it cannot confine stops
+    otherwise."""
     with tempfile.TemporaryDirectory() as d:
         store = Path(d) / "vars.fd"
         store.write_bytes(b"")
-        flags = esp_args(d, "edk2.fd", store)
+        machines = [esp_args(d, "edk2.fd", store), uboot_args(d, "u-boot.bin")]
+    return all(confined(flags) for flags in machines)
+
+
+def confined(flags):
     devices = [flags[i + 1] for i, f in enumerate(flags[:-1]) if f == "-device"]
-    return ("virt,gic-version=3,acpi=off,iommu=smmuv3" in flags and "none" in flags
-            and devices and all("iommu_platform=on" in d for d in devices if d.startswith("virtio")))
+    virtio = [d for d in devices if d.startswith("virtio")]
+    return ("virt,gic-version=3,acpi=off,iommu=smmuv3" in flags and len(virtio) == 2
+            and all("iommu_platform=on" in d for d in virtio))
