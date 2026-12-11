@@ -26,11 +26,10 @@ use crate::design::scale::scale;
 use crate::design::size::{CARD_RADIUS, LINE_GAP};
 use crate::widgets::rect::{centre, inset};
 
-/// The placed parts of a dialog, in drawing pixels. `area` holds the panel
-/// and the shadow under it; `text` holds the `lines`, one every `step` rows
-/// from its top. A part with no room is `None`, or no line or button.
+/// The placed parts of a dialog, in drawing pixels: the panel and the
+/// shadow under it; `text` holds the `lines`, one every `step` rows from its
+/// top. A part with no room is `None`, or no line or button.
 pub(super) struct Parts {
-    pub(super) area: Rect,
     pub(super) panel: Rect,
     pub(super) shadow: Rect,
     pub(super) radius: u32,
@@ -68,7 +67,7 @@ impl Dialog<'_> {
         let below = room.y.saturating_add(th + block + sm);
         let note = note.then_some(Rect { y: below, h: lh, ..room });
         let step = lh + scale().px(LINE_GAP);
-        Parts { area, panel, shadow, radius, title, text, lines, step, note, buttons }
+        Parts { panel, shadow, radius, title, text, lines, step, note, buttons }
     }
 
     /// The area, the size of the dialog centred in `at`, and the panel in it
