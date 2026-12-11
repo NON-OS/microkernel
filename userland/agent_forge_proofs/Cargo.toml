@@ -22,3 +22,7 @@ path = "src/lib.rs"
 agent_forge = { path = "../agent_forge" }
 agent_graph = { path = "../agent_graph" }
 nonos_allowance = { path = "../nonos_allowance" }
+agent_tokens = { path = "../agent_tokens" }
+# The engine, for the tiny model the proofs of the engine build (mounted from
+# tide_engine_proofs by #[path]), given a vocabulary to drive the Tide backend.
+tide_engine = { path = "../tide_engine" }

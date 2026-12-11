@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Proofs for agent_forge. `script` is the engine the proofs drive the
-//! forge with, `project` the small projects they build, and `scratch` the
+//! forge with, `tiny_vocab` a tiny model Tide runs, `project` the small projects they build, and `scratch` the
 //! folders they build them in.
 
 pub mod nevl_read;
@@ -23,6 +23,17 @@ pub mod project;
 pub mod scratch;
 pub mod script;
 pub mod sha256;
+pub mod tiny_vocab;
+
+// The engine proofs' tiny model and what it is built with.
+#[path = "../../tide_engine_proofs/src/build.rs"]
+mod build;
+#[path = "../../tide_engine_proofs/src/quants.rs"]
+mod quants;
+#[path = "../../tide_engine_proofs/src/rng.rs"]
+mod rng;
+#[path = "../../tide_engine_proofs/src/tiny.rs"]
+mod tiny;
 
 #[cfg(test)]
 mod tests;

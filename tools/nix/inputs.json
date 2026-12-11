@@ -611,13 +611,21 @@
    "userland/agent_forge",
    "userland/agent_forge_proofs",
    "userland/agent_graph",
+   "userland/agent_tokens",
    "userland/agentproof_policy",
    "userland/capsule_linux/policies.txt",
    "userland/capsule_linux/src/linux/boxed",
    "userland/capsule_linux/src/linux/install/chat_pick.rs",
    "userland/nonos_allowance",
    "userland/nonos_hash",
-   "userland/nonos_linux_policy"
+   "userland/nonos_linux_policy",
+   "userland/tide_abi",
+   "userland/tide_bench",
+   "userland/tide_engine",
+   "userland/tide_engine_proofs/src/build.rs",
+   "userland/tide_engine_proofs/src/quants.rs",
+   "userland/tide_engine_proofs/src/rng.rs",
+   "userland/tide_engine_proofs/src/tiny.rs"
   ],
   "md": [],
   "signed": []
