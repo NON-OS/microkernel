@@ -143,6 +143,19 @@ pub(super) fn check(
     }
 }
 
+/// Whether a bus message the core may post (`check`) would still reach a
+/// channel a driver holds: UNLOAD and INITIATE_CONTACT unload or reset the
+/// whole bus, so they wait until no channel is bound, and RELID_RELEASED
+/// names a relid that must not be bound. Once bound a channel is its
+/// driver and the core cannot reach it (channels.rs) (NKA-2026-082).
+pub(super) fn reaches_bound(payload: &[u8], any_bound: bool, bound: impl Fn(u32) -> bool) -> bool {
+    match u32_at(payload, 0) {
+        Some(UNLOAD | INITIATE_CONTACT) => any_bound,
+        Some(RELID_RELEASED) => u32_at(payload, 8).is_none_or(bound),
+        _ => false,
+    }
+}
+
 /// Whether the driver of a channel, holding `record`, may post `payload` as
 /// `ty`: one of the messages of its own channel. `held` says whether a page at a
 /// guest address is held on its record.

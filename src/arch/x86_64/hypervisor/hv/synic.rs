@@ -40,7 +40,7 @@ use super::regs::{
     MSR_SCONTROL, MSR_SIEFP, MSR_SIMP, MSR_SINT0, MSR_VP_INDEX, SINT_VMBUS, VECTOR_HV_SYNIC,
 };
 use super::ring::Ring;
-use super::vmbus_out::{check, check_channel, Refusal, MESSAGE_TYPE_CHANNEL};
+use super::vmbus_out::{check, check_channel, reaches_bound, Refusal, MESSAGE_TYPE_CHANNEL};
 use crate::arch::x86_64::cpu::{cpuid, rdmsr, wrmsr};
 
 /// The event flags one SINT has: 2048 bits.
@@ -219,8 +219,14 @@ pub fn post_core(
     held: impl Fn(u64) -> bool,
 ) -> Result<(), PostError> {
     check(connection, ty, payload, held).map_err(PostError::Refused)?;
+    // One lock across the answer of the table, the post and what the post
+    // changes, so no channel is bound between them.
+    let mut channels = CHANNELS.lock();
+    if reaches_bound(payload, channels.any_bound(), |relid| channels.bound(relid)) {
+        return Err(PostError::Refused(Refusal::Kind));
+    }
     sent(post(connection, ty, payload))?;
-    CHANNELS.lock().take_core_message(connection, payload);
+    channels.take_core_message(connection, payload);
     Ok(())
 }
 

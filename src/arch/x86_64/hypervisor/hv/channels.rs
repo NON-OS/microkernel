@@ -299,8 +299,13 @@ impl Channels {
         self.gpadls.iter().flatten().any(|g| g.relid == relid)
     }
 
-    fn bound(&self, relid: u32) -> bool {
+    pub(super) fn bound(&self, relid: u32) -> bool {
         self.get(relid).is_some_and(|c| c.record.is_some())
+    }
+
+    /// Whether any channel is bound to a driver (NKA-2026-082).
+    pub(super) fn any_bound(&self) -> bool {
+        self.channels.iter().flatten().any(|c| c.record.is_some())
     }
 
     fn untie(&mut self, id: u32) -> Retire {
