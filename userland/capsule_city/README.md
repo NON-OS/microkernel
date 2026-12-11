@@ -129,9 +129,9 @@ the renderer the window draws through.
 
 ## Not enrolled yet
 
-`Capsule.mk` declares the capsule, but it is not yet included by
-`mk/20-build.mk` or packed into the store by `mk/40-run.mk`. Enrolling a
-capsule takes four things:
+`mk/20-build.mk` includes `Capsule.mk`, which marks the City a development
+capsule, but `mk/40-run.mk` packs no store entry for it and no release takes
+it. Enrolling a capsule takes four things:
 - a publisher key pair, with the seed in `.keys/` and the public half in
   `nonos-data/trust/keys/`;
 - its signed certificate and manifest;
@@ -139,5 +139,32 @@ capsule takes four things:
 - the receipts.
 
 Those are the owner to make. With them in place, the include line and
-the store entries like game_2048 are all that remain. The QEMU frame
-rate is measured once the image carries the capsule.
+the store entries like game_2048 are all that remain. Until then the
+City runs on a development image, signed with the scratch keys of that image:
+`tools/nonos-dev-image --profile city` builds it with `city-frametime` on.
+
+## Frame rate on a booted image
+
+With `city-frametime`, the City opens the 16-agent recorded log
+(`city_proofs/vectors/terminal16.nevl`) held at its last record. Every 60
+paints it writes `[CITY-FT]` to the serial line: the paints so far, the
+milliseconds they took and paints per second, from the uptime clock. This
+is the time the City spends painting a frame, not the rate the compositor
+shows frames at.
+
+| | |
+|---|---|
+| Commit | - |
+| Image | `tools/nonos-dev-image --profile city` (city-dev) |
+| Boot | `nix run .#qemu -- --image target/dev/tree/target/release/city-dev/nonos.img --fresh --headless --smp 1 --net isolated --serial <log>` |
+| Machine | QEMU 11.1.1, TCG (no KVM), one vCPU (`-cpu max,-avx2`), 8 GB, on 4 cores of an Intel Xeon at 2.30 GHz |
+| Opened | from the console of the Terminal, by typing `city` |
+| Window | 1918 x 976 |
+| Result | 1500 paints in 63,206 ms: 23.7 paints per second; each window of 60 read 23 or 24 |
+
+The City as it was timed, from the screen of QEMU on that boot:
+[docs/booted_city_1920x1080.png](docs/booted_city_1920x1080.png).
+
+This is a QEMU figure under software emulation, not a hardware one. On that
+boot the City also showed "Saving the log failed: access denied", so it
+could not keep its own log there; the replay it was timing does not use it.
