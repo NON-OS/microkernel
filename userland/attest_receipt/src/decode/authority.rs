@@ -16,27 +16,27 @@
 
 //! Who signed the capsule.
 //!
-//! The kernel's own `Authority` cannot be included here: it sits inside the
-//! dev-root module and pulls in that module's storage. Only the byte encoding
+//! The kernel `Authority` cannot be included here: it sits inside the
+//! dev-root module and pulls in the storage of that module. Only the byte encoding
 //! is restated, and `authority_tests` pins it.
 
 /// Developer slots in the kernel this reader was built against.
-const MAX_DEV_ROOTS: u8 = 4;
-/// The kernel's byte for a publisher-signed, unproved capsule.
+const MAX_DEV_ROOTS: u8 = 16;
+/// The byte of the kernel for a publisher-signed, unproved capsule.
 const PUBLISHER: u8 = 255;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Authority {
     /// The root compiled into the kernel image.
     Vendor,
-    /// A key the machine's owner enrolled, by slot.
+    /// A key the owner of the machine enrolled, by slot.
     Developer(u8),
-    /// A third-party publisher's signature, with no proof behind it.
+    /// The signature of a third-party publisher, with no proof behind it.
     Publisher,
 }
 
 impl Authority {
-    /// Inverts the kernel's `Vendor => 0, Publisher => 255, Developer(s) => 1 + s`.
+    /// Inverts the kernel `Vendor => 0, Publisher => 255, Developer(s) => 1 + s`.
     pub fn from_byte(b: u8) -> Self {
         match b {
             0 => Self::Vendor,
@@ -50,7 +50,7 @@ impl Authority {
             Self::Vendor => "vendor".to_string(),
             Self::Publisher => "publisher signature, no proof".to_string(),
             /*
-             * A slot past this reader's table still gets reported. The byte
+             * A slot past the table of this reader still gets reported. The byte
              * folded into a signed root, so it is authentic, and it means the
              * machine runs a kernel with more slots than this build knows.
              */

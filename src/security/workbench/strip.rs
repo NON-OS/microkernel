@@ -17,15 +17,19 @@
 //! The consent strip: a band across the bottom of the screen that only the
 //! kernel draws, holding the change asked for, the code and what has been
 //! typed. It is drawn only on a framebuffer the kernel writes last, the
-//! console's (`framebuffer::drawable`), where the compositor's frames reach
-//! the screen through the kernel's present and never cover these rows while
+//! console (`framebuffer::drawable`), where the frames of the compositor reach
+//! the screen through the kernel present and never cover these rows while
 //! a code is shown (graphics_present/blit.rs). Nothing here allocates, and
-//! every pixel goes through the console's bounds-checked writes.
+//! every pixel goes through the console bounds-checked writes.
 
 use crate::kernel_core::init::framebuffer::KernelFramebuffer;
 use crate::sys::boot_log::{draw_text, fill_rect, scale};
 
 use super::rule::answer::{Entry, DIGITS};
+
+#[path = "strip_line.rs"]
+mod line;
+pub(super) use line::{Line, LINE_MAX};
 
 const BACK: u32 = 0x0010_1830;
 const EDGE: u32 = 0x00F0_C040;
@@ -40,58 +44,6 @@ const BAND_ROWS: u32 = 76;
 /// The first row of the band on `fb`.
 pub(super) fn top(fb: &KernelFramebuffer) -> u32 {
     fb.height.saturating_sub(BAND_ROWS * scale(fb))
-}
-
-/// One line of text, built without allocating.
-pub(super) struct Line {
-    bytes: [u8; 128],
-    len: usize,
-}
-
-impl Line {
-    pub(super) const fn new() -> Self {
-        Self { bytes: [0; 128], len: 0 }
-    }
-
-    pub(super) fn text(&mut self, s: &[u8]) -> &mut Self {
-        for &b in s {
-            if self.len == self.bytes.len() {
-                break;
-            }
-            self.bytes[self.len] = b;
-            self.len += 1;
-        }
-        self
-    }
-
-    pub(super) fn dec(&mut self, mut v: u64) -> &mut Self {
-        let mut d = [0u8; 20];
-        let mut k = d.len();
-        loop {
-            k -= 1;
-            d[k] = b'0' + (v % 10) as u8;
-            v /= 10;
-            if v == 0 {
-                break;
-            }
-        }
-        self.text(&d[k..])
-    }
-
-    pub(super) fn hex(&mut self, v: u64) -> &mut Self {
-        let mut d = [0u8; 18];
-        d[0] = b'0';
-        d[1] = b'x';
-        for i in 0..16 {
-            let nib = ((v >> (60 - 4 * i)) & 0xF) as u8;
-            d[2 + i] = if nib < 10 { b'0' + nib } else { b'a' + nib - 10 };
-        }
-        self.text(&d)
-    }
-
-    fn as_bytes(&self) -> &[u8] {
-        &self.bytes[..self.len]
-    }
 }
 
 /// The code as six digits, leading zeros kept.

@@ -34,6 +34,7 @@ mod published;
 mod verify;
 
 pub use error::AttestError;
+pub(crate) use policy_root::root as vendor_root;
 pub use proved::Proved;
 pub(crate) use published::published;
 pub use verify::{verify_capsule_attestation, verify_capsule_digest};

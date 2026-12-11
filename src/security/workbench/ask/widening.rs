@@ -16,6 +16,7 @@
 
 //! What an ask names, and why an ask or its answer is refused.
 
+use crate::security::dev_roots::ReleaseError;
 use crate::security::workbench::registry::RegistryError;
 
 /// A widening, as the asker named it and the person will see it.
@@ -41,6 +42,14 @@ pub enum Widening {
         digest: [u8; 32],
         nonce: [u8; 16],
     },
+    /// A release root from another machine, admitting one app at slot 0
+    /// with `caps`, the caps its trailer folds to there; its app name is
+    /// held beside the ask, as for a publish.
+    Enrol {
+        release: u64,
+        root: [u8; 32],
+        caps: u64,
+    },
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -65,4 +74,6 @@ pub enum AskError {
     Declined,
     /// Approved, but the registry refused it when applied.
     Failed(RegistryError),
+    /// Approved, but the root table refused it when applied.
+    Enrol(ReleaseError),
 }

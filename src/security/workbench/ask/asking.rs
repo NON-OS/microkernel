@@ -69,7 +69,13 @@ pub fn ask(asker: u32, what: Widening, host: &[u8]) -> Result<u64, AskError> {
     let Some(fb) = framebuffer::drawable() else {
         return Err(AskError::NoTrustedDisplay);
     };
-    strip::draw(&fb, &describe(&p), p.code, p.entry);
+    // A line the screen cannot show whole is not shown cut: the person
+    // would approve words they never read.
+    let line = describe(&p);
+    if !line.fits(&fb) {
+        return Err(AskError::NoTrustedDisplay);
+    }
+    strip::draw(&fb, &line, p.code, p.entry);
     drop(fb);
     asks.next_ticket = ticket + 1;
     asks.keyboards = boards;

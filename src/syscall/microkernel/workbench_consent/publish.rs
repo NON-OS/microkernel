@@ -26,7 +26,7 @@ pub const RELEASE_LEN: usize = 56;
 /// The binding at APPLY_PUBLISH: digest, nonce.
 pub const BINDING_LEN: usize = 48;
 
-fn read<const N: usize>(ptr: u64) -> Result<[u8; N], i64> {
+pub(super) fn read<const N: usize>(ptr: u64) -> Result<[u8; N], i64> {
     let mut out = [0u8; N];
     if ptr == 0
         || crate::usercopy::validate_user_read(ptr, N).is_err()
@@ -44,25 +44,32 @@ fn split(raw: &[u8]) -> ([u8; 32], [u8; 16]) {
     (digest, nonce)
 }
 
-/// ASK_PUBLISH: the release at `rec`, for the app named at `name`.
-pub(super) fn ask_publish(asker: u32, rec: u64, name: u64, name_len: u64) -> i64 {
+/// The app named at `name`, held to what the strip shows verbatim
+/// (ask::app_named), into `app`; its length.
+pub(super) fn app_from(name: u64, name_len: u64, app: &mut [u8; MAX_APP]) -> Result<usize, i64> {
     if name == 0 || name_len == 0 || name_len > MAX_APP as u64 {
-        return ERRNO_INVAL;
+        return Err(ERRNO_INVAL);
     }
-    let raw = match read::<RELEASE_LEN>(rec) {
-        Ok(r) => r,
-        Err(e) => return e,
-    };
     let mut typed = [0u8; MAX_APP];
     let len = name_len as usize;
     if crate::usercopy::validate_user_read(name, len).is_err()
         || crate::usercopy::copy_from_user(name, &mut typed[..len]).is_err()
     {
-        return ERRNO_FAULT;
+        return Err(ERRNO_FAULT);
     }
+    app_named(&typed[..len], app).ok_or(ERRNO_INVAL)
+}
+
+/// ASK_PUBLISH: the release at `rec`, for the app named at `name`.
+pub(super) fn ask_publish(asker: u32, rec: u64, name: u64, name_len: u64) -> i64 {
     let mut app = [0u8; MAX_APP];
-    let Some(n) = app_named(&typed[..len], &mut app) else {
-        return ERRNO_INVAL;
+    let n = match app_from(name, name_len, &mut app) {
+        Ok(n) => n,
+        Err(e) => return e,
+    };
+    let raw = match read::<RELEASE_LEN>(rec) {
+        Ok(r) => r,
+        Err(e) => return e,
     };
     let (digest, nonce) = split(&raw);
     let mut word = [0u8; 8];

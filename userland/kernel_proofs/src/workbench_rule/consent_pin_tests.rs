@@ -34,7 +34,7 @@ fn only_an_approved_ask_is_made_into_a_consent() {
     let a = code(ASK);
     assert_eq!(a.matches("Consent::typed_back()").count(), 1);
     let at = a.find("Consent::typed_back()").unwrap();
-    let apply = a.find("\nfn collect(").unwrap();
+    let apply = a.find("\npub(super) fn collect(").unwrap();
     let next = a[apply + 1..].find("\npub fn ").map(|n| apply + 1 + n).unwrap();
     assert!(apply < at && at < next, "typed_back is called outside collect");
     let body = &a[apply..at];
@@ -87,7 +87,8 @@ fn the_code_goes_to_the_strip_and_nowhere_else() {
     let h = code(HANDLER);
     assert!(!h.contains(".code"), "the handler reads the code");
     // The code is drawn by the strip alone, from the pending ask.
-    assert!(a.contains("strip::draw(&fb, &describe(&p), p.code, p.entry)"));
+    assert!(a.contains("let line = describe(&p);"));
+    assert!(a.contains("strip::draw(&fb, &line, p.code, p.entry)"));
 }
 
 #[test]

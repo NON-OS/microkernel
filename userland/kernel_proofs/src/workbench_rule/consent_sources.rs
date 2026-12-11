@@ -23,6 +23,7 @@ pub(super) const ASK: &str = concat!(
     include_str!("../../../../src/security/workbench/ask/apply.rs"),
     include_str!("../../../../src/security/workbench/ask/asking.rs"),
     include_str!("../../../../src/security/workbench/ask/describe.rs"),
+    include_str!("../../../../src/security/workbench/ask/enrol.rs"),
     include_str!("../../../../src/security/workbench/ask/keys.rs"),
     include_str!("../../../../src/security/workbench/ask/lifecycle.rs"),
     include_str!("../../../../src/security/workbench/ask/mod.rs"),
@@ -35,11 +36,13 @@ pub(super) const ASK: &str = concat!(
 );
 /// Every file of the MkWorkbenchConsent handler, read as one text.
 pub(super) const HANDLER: &str = concat!(
+    include_str!("../../../../src/syscall/microkernel/workbench_consent/enrol.rs"),
     include_str!("../../../../src/syscall/microkernel/workbench_consent/errno.rs"),
     include_str!("../../../../src/syscall/microkernel/workbench_consent/host.rs"),
     include_str!("../../../../src/syscall/microkernel/workbench_consent/mod.rs"),
     include_str!("../../../../src/syscall/microkernel/workbench_consent/ops.rs"),
     include_str!("../../../../src/syscall/microkernel/workbench_consent/publish.rs"),
+    include_str!("../../../../src/syscall/microkernel/workbench_consent/roots.rs"),
 );
 pub(super) const POST: &str =
     include_str!("../../../../src/kernel_core/surface_registry/input_ring/post.rs");

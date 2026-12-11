@@ -16,6 +16,7 @@
 
 //! An ask collected by its asker: applied once approved, or taken back.
 
+use super::enrol::enrolled;
 use super::lifecycle::{expire, void_as};
 use super::publish::binds;
 use super::record::record;
@@ -26,9 +27,10 @@ use crate::security::workbench::registry;
 
 /// Apply the approved ask `ticket` of `asker`: the id made for a `Create`,
 /// 0 for the rest. Anything but an approval leaves the ask as it is, or
-/// gone if it is over. A publish ask is collected by `apply_publish` alone.
+/// gone if it is over. A publish ask is collected by `apply_publish` alone,
+/// an enrol ask by `apply_enrol` (enrol.rs).
 pub fn apply(asker: u32, ticket: u64) -> Result<u64, AskError> {
-    collect(asker, ticket, &|w| !matches!(w, Widening::Publish { .. }))
+    collect(asker, ticket, &|w| !matches!(w, Widening::Publish { .. } | Widening::Enrol { .. }))
 }
 
 /// Collect the publish ask `ticket` of `asker`, with the digest and nonce
@@ -48,7 +50,11 @@ pub fn apply_publish(
 
 /// The one way an answer is collected; `fits` says whether the ask is the
 /// kind, and for a publish the exact release, this caller may collect.
-fn collect(asker: u32, ticket: u64, fits: &dyn Fn(Widening) -> bool) -> Result<u64, AskError> {
+pub(super) fn collect(
+    asker: u32,
+    ticket: u64,
+    fits: &dyn Fn(Widening) -> bool,
+) -> Result<u64, AskError> {
     let mut asks = crate::smp::lock_responsive(&ASKS);
     expire(&mut asks);
     let Some(p) = asks.pending.as_ref() else {
@@ -68,9 +74,11 @@ fn collect(asker: u32, ticket: u64, fits: &dyn Fn(Widening) -> bool) -> Result<u
             asks.pending = None;
             return Err(AskError::Declined);
         }
+        // An enrol ask is recorded once, with what the table did with it.
+        Verdict::Approved { .. } if matches!(p.what, Widening::Enrol { .. }) => {}
         Verdict::Approved { .. } => record(p, "approved"),
     }
-    let (what, generation) = (p.what, p.generation);
+    let (what, generation, app, app_len) = (p.what, p.generation, p.host, p.host_len);
     asks.pending = None;
     asks.misses = 0;
     asks.not_before_ms = 0;
@@ -89,6 +97,10 @@ fn collect(asker: u32, ticket: u64, fits: &dyn Fn(Widening) -> bool) -> Result<u
         }
         // Consumed by this answer: nothing stands for the rest of the boot.
         Widening::Publish { .. } => Ok(0),
+        Widening::Enrol { release, root, caps } => {
+            let pin = (release, root, caps);
+            return enrolled(&app[..app_len], pin, approved, asker);
+        }
     };
     done.map_err(AskError::Failed)
 }

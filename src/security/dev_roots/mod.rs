@@ -28,8 +28,10 @@
 //! is carried through to attestation, so a remote party is never told that
 //! something built on this laptop was signed by the project.
 //!
-//! Enrolment does not survive a reboot. On a system that keeps nothing, a
-//! signing authority is not an exception.
+//! A root enrolled at the console does not survive a reboot. On a system
+//! that keeps nothing, a signing authority is not an exception. The local
+//! root and the release roots a person enrolled on the consent strip are
+//! kept only as their sealed record, which the kernel alone can check.
 
 mod authority;
 mod consent;
@@ -39,12 +41,21 @@ mod local;
 mod misses;
 mod pending;
 mod pending_rule;
+mod release;
+mod release_record;
+pub mod release_rule;
 mod resolve;
+mod sealed;
+pub mod sealed_rule;
 mod table;
 
 pub use authority::Authority;
 pub use enrol::{confirm_dev_root, request_dev_root, request_local_build_root};
 pub use error::EnrolError;
 pub use local::{grant_local_root, restore_local_root, revoke_local_root};
+pub use release::{check_release, enrol_release, fold, remove_release, ReleaseError};
+pub use release_record::{record as record_release, root_prefix};
+pub use release_rule::{Pin, Refusal as ReleaseRefusal};
 pub use resolve::{authority_for, enrolled_roots};
+pub use sealed::{restore_list, sealed_list, SEALED_LEN};
 pub use table::MAX_DEV_ROOTS;

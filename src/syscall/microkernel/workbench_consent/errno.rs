@@ -45,5 +45,6 @@ pub(super) fn errno(e: AskError) -> i64 {
         AskError::Failed(RegistryError::NoEntropy) => ERRNO_IO,
         AskError::Failed(RegistryError::Stale) => ERRNO_STALE,
         AskError::Failed(RegistryError::Refused(_)) => ERRNO_INVAL,
+        AskError::Enrol(e) => super::roots::release_errno(e),
     }
 }

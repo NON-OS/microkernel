@@ -18,6 +18,8 @@
 //! is asked.
 
 use super::widening::Widening;
+use crate::security::dev_roots::check_release;
+use crate::security::dev_roots::release_rule::APP_SLOT;
 use crate::security::workbench::registry;
 use crate::security::workbench::rule::caps::GRANTABLE;
 use crate::security::workbench::rule::record::{self, Record};
@@ -38,5 +40,9 @@ pub(super) fn would_take(what: Widening) -> Option<u64> {
         Widening::Cred { id, host } => standing(id, &|r| record::grant_cred(r, host).is_ok()),
         // The registry holds nothing for a release: the answer is the grant.
         Widening::Publish { .. } => Some(0),
+        // The root table, held to the same check the syscall made.
+        Widening::Enrol { root, caps, .. } => {
+            check_release(Some(APP_SLOT), caps, &root).ok().map(|_| 0)
+        }
     }
 }

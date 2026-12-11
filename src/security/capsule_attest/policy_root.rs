@@ -27,14 +27,14 @@
 static ROOT: [u8; 32] = *crate::baked_trust!("policy/zk_capsule_policy_root.bin");
 
 #[cfg(not(feature = "nonos-capsule-blobs"))]
-pub(super) fn root() -> Option<[u8; 32]> {
+pub(crate) fn root() -> Option<[u8; 32]> {
     Some(*core::hint::black_box(&ROOT))
 }
 
 /* Linked, the root changes with every seal and is read from its piece; one
  * of any length but 32 bytes is no root, and every capsule is refused. */
 #[cfg(feature = "nonos-capsule-blobs")]
-pub(super) fn root() -> Option<[u8; 32]> {
+pub(crate) fn root() -> Option<[u8; 32]> {
     let root: &[u8] = crate::capsule_link!("policy", "zk_capsule_policy_root");
     root.try_into().ok()
 }

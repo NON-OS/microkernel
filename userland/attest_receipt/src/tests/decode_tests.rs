@@ -69,3 +69,10 @@ fn a_slot_past_this_readers_table_is_still_reported() {
     assert!(Authority::from_byte(255).describe().contains("no proof"));
     assert_eq!(Authority::from_byte(2).describe(), "developer key 1");
 }
+
+#[test]
+fn every_slot_of_the_sixteen_the_kernel_holds_is_in_the_table() {
+    // The kernel encodes slot s as 1 + s and holds sixteen (dev_roots).
+    assert_eq!(Authority::from_byte(16).describe(), "developer key 15");
+    assert!(Authority::from_byte(17).describe().contains("beyond this"));
+}
