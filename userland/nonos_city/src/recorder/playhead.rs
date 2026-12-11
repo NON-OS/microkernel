@@ -14,8 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The playhead of the time slider: live at the end of the log, held at a moment, or
-//! playing a stretch back at a speed until it catches up with the present.
-//! Moments are log milliseconds; `now` is the clock the live log keeps.
+//! playing a stretch back at a speed until it reaches the end. Moments are
+//! log milliseconds. `clock` is what drives playback; `end` is the last
+//! moment there is, the present for a live log and the last record for a
+//! recording; `first` is the start of the tape.
 
 /// The speeds a replay plays at.
 pub const SPEEDS: [u64; 4] = [1, 4, 16, 64];
@@ -27,54 +29,60 @@ pub enum Playhead {
     Playing { from: u64, since: u64, speed: usize },
 }
 
+/// Where the tape is, for the playhead: the clock and the bounds of the tape.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Bounds {
+    pub clock: u64,
+    pub first: u64,
+    pub end: u64,
+}
+
 impl Playhead {
-    /// The moment shown at clock `now`, never past it or before `first`.
-    pub fn moment(&self, now: u64, first: u64) -> u64 {
+    /// The moment shown, never past the end or before the start.
+    pub fn moment(&self, b: Bounds) -> u64 {
         let at = match *self {
-            Playhead::Live => now,
+            Playhead::Live => b.end,
             Playhead::Held { at } => at,
             Playhead::Playing { from, since, speed } => {
-                from + now.saturating_sub(since) * SPEEDS[speed]
+                from + b.clock.saturating_sub(since) * SPEEDS[speed]
             }
         };
-        at.clamp(first.min(now), now)
+        at.clamp(b.first.min(b.end), b.end)
     }
 
-    /// Settles a replay that has reached the present back to live.
-    pub fn settle(&mut self, now: u64) {
-        if let Playhead::Playing { from, since, speed } = *self {
-            if from + now.saturating_sub(since) * SPEEDS[speed] >= now {
-                *self = Playhead::Live;
-            }
+    /// A replay that has reached the end is live again.
+    pub fn settle(&mut self, b: Bounds) {
+        if matches!(self, Playhead::Playing { .. }) && self.moment(b) >= b.end {
+            *self = Playhead::Live;
         }
     }
 
-    /// Moves the playhead by `by` ms and holds it there; past the present
+    /// Moves the playhead by `by` ms and holds it there; at or past the end
     /// is live again.
-    pub fn seek(&mut self, by: i64, now: u64, first: u64) {
-        let at = self.moment(now, first) as i64 + by;
-        *self = if at >= now as i64 {
+    pub fn seek(&mut self, by: i64, b: Bounds) {
+        let at = self.moment(b) as i64 + by;
+        *self = if at >= b.end as i64 {
             Playhead::Live
         } else {
-            Playhead::Held { at: (at.max(first as i64)) as u64 }
+            Playhead::Held { at: at.max(b.first as i64) as u64 }
         };
     }
 
-    /// Plays from where it stands, or holds where it plays. Live has
+    /// Plays from where it is held, or holds where it plays. Live has
     /// nothing ahead to play, so it holds.
-    pub fn play_pause(&mut self, now: u64, first: u64) {
-        let at = self.moment(now, first);
+    pub fn play_pause(&mut self, b: Bounds) {
+        let at = self.moment(b);
         *self = match *self {
-            Playhead::Held { .. } => Playhead::Playing { from: at, since: now, speed: 0 },
+            Playhead::Held { .. } => Playhead::Playing { from: at, since: b.clock, speed: 0 },
             Playhead::Live | Playhead::Playing { .. } => Playhead::Held { at },
         };
     }
 
     /// The next speed up (`up`) or down, keeping the moment.
-    pub fn speed(&mut self, up: bool, now: u64, first: u64) {
+    pub fn speed(&mut self, up: bool, b: Bounds) {
         if let Playhead::Playing { speed, .. } = *self {
             let next = if up { (speed + 1).min(SPEEDS.len() - 1) } else { speed.saturating_sub(1) };
-            *self = Playhead::Playing { from: self.moment(now, first), since: now, speed: next };
+            *self = Playhead::Playing { from: self.moment(b), since: b.clock, speed: next };
         }
     }
 }

@@ -65,6 +65,11 @@ impl Tape {
         (self.first_ms.unwrap_or(self.head.city.t_ms), self.head.city.t_ms)
     }
 
+    /// The records the city held before this log first: a fork parent.
+    pub fn base_records(&self) -> u64 {
+        self.keys[0].city.records
+    }
+
     /// The keyframes kept now.
     pub fn keyframes(&self) -> usize {
         self.keys.len()

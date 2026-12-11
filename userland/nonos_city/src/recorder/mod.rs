@@ -23,6 +23,6 @@ mod scrub;
 mod tape;
 
 pub use fork::{fork, fork_tape};
-pub use playhead::{Playhead, SPEEDS};
+pub use playhead::{Bounds, Playhead, SPEEDS};
 pub use scrub::Scrub;
 pub use tape::{Tape, FIRST_EVERY, MAX_KEYS};
