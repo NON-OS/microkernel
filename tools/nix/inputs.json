@@ -5610,6 +5610,18 @@
   "md": [],
   "signed": []
  },
+ "userland/city_agora": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "abi/event_log.toml",
+   "userland/city_agora",
+   "userland/nonos_eventlog",
+   "userland/nonos_hash"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/city_feed": {
   "exclude": [],
   "include": [

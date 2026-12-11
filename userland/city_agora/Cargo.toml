@@ -1,0 +1,23 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# The Agora: how one city meets another over Nym, with no accounts and no
+# servers. A peer is the hash of its Nym address. Cities greet, visit each
+# other sealed log read-only, and send messages, in frames that fit one
+# mixnet payload. no_std with alloc.
+[package]
+name = "city_agora"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_eventlog = { path = "../nonos_eventlog" }
+nonos_hash = { path = "../nonos_hash" }
+
+[package.metadata.nonos]
+test-lane = true
