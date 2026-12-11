@@ -1190,7 +1190,12 @@
    "src/arch/aarch64/apple/rtkit_endpoints.rs",
    "src/arch/aarch64/apple/rtkit_out.rs",
    "src/arch/aarch64/apple/rtkit_system.rs",
-   "src/arch/aarch64/iommu/dart",
+   "src/arch/aarch64/iommu/dart/geometry.rs",
+   "src/arch/aarch64/iommu/dart/pte.rs",
+   "src/arch/aarch64/iommu/dart/regs.rs",
+   "src/arch/aarch64/iommu/dart/table.rs",
+   "src/arch/aarch64/iommu/dart/unit.rs",
+   "src/arch/aarch64/iommu/dart/unit_types.rs",
    "userland/apple_proofs"
   ],
   "md": [],
