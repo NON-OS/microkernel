@@ -16,7 +16,10 @@
 
 //! /proc files that are made from the view alone, as they ship
 //! (made/proc): what each path names, the maps of a process, its descriptors
-//! and their fdinfo, the mount table files, and /proc/sys.
+//! and their fdinfo, the mount table files, /proc/sys, and a process
+//! stat, statm, status, cmdline, environ and limits, over the host doubles
+//! for what those read behind a syscall (cpu, the peer read, the nice and
+//! limit tables).
 
 #[path = "../../../../../capsule_linux/src/linux/file/made/proc/fds/mod.rs"]
 pub mod fds;
@@ -26,5 +29,9 @@ pub mod maps;
 pub mod mounts;
 #[path = "../../../../../capsule_linux/src/linux/file/made/proc/names/mod.rs"]
 pub mod names;
+#[path = "../../../../../capsule_linux/src/linux/file/made/proc/pid_files/mod.rs"]
+pub mod pid_files;
+#[path = "../../../../../capsule_linux/src/linux/file/made/proc/pid_status/mod.rs"]
+pub mod pid_status;
 #[path = "../../../../../capsule_linux/src/linux/file/made/proc/sysctl.rs"]
 pub mod sysctl;

@@ -50,6 +50,9 @@ nonos_pixel_rows = { path = "../nonos_pixel_rows" }
 nonos_serve_wire = { path = "../nonos_serve_wire" }
 # The pack format the pages of a packed file are read from (file/store/pages.rs).
 nonos_linux_pack = { path = "../nonos_linux_pack" }
+# The kernel calls the mounted files make (/proc reads of a guest
+# memory, a futex wake reply), over state the tests and targets set.
+nonos_libc = { package = "capsule_linux_proofs_libc_shim", path = "libc_shim" }
 
 [dev-dependencies]
 # The verifier the crypto service runs, standing in for the IPC call.

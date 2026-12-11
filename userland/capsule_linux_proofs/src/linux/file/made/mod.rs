@@ -29,5 +29,9 @@ pub mod exe;
 pub mod proc;
 /* A family from arbitrary bytes, and the line rules of /proc, for the proofs. */
 pub mod proc_check;
+/* The shape Linux gives a process stat, status, limits and the rest. */
+pub mod proc_files_check;
+/* A family in any state a guest can bring it to, the doubles set to match. */
+pub mod proc_state;
 pub mod synth;
 pub mod view;

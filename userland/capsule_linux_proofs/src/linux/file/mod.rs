@@ -47,8 +47,11 @@ pub mod link;
 /* /proc as it is made from the view of the family (file/made). */
 pub mod made;
 /* What /proc reads from behind a syscall: use of the machine, offsets. */
+#[path = "host_cpu.rs"]
+pub mod cpu;
 mod host_held;
-pub use host_held::{cpu, desc};
+pub use host_held::desc;
+pub use made::view::Proc;
 pub mod lock;
 #[path = "../../../../capsule_linux/src/linux/file/memfd_seal_rules.rs"]
 pub mod memfd_seal_rules;

@@ -63,6 +63,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "capsule_linux_proofs_libc_shim"
+version = "0.1.0"
+
+[[package]]
 name = "cc"
 version = "1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -206,6 +210,7 @@ name = "nonos_capsule_linux_proofs"
 version = "0.1.0"
 dependencies = [
  "blake3",
+ "capsule_linux_proofs_libc_shim",
  "linux_net_grant",
  "nonos_hash",
  "nonos_inflate",

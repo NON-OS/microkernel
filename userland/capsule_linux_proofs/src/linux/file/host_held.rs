@@ -14,22 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host doubles for the two things /proc reads that the capsule keeps
-//! behind syscalls: a process measured use of the machine
-//! (system/cpu/usage.rs, read from the kernel) and an open file
-//! description shared offset (held/desc, a table the serve loop keeps).
-
-/// system/cpu/usage.rs `Usage`, its fields alone.
-pub mod cpu {
-    #[derive(Clone, Copy, Default)]
-    pub struct Usage {
-        pub user: u64,
-        pub system: u64,
-        pub faults: u64,
-        pub switches: u64,
-        pub resident_kb: u64,
-    }
-}
+//! Host double for the shared offset of an open file description, which /proc
+//! reads and the capsule keeps behind its serve loop (held/desc). A
+//! process measured use of the machine is that of host_cpu.rs.
 
 /// held/desc with no description shared: the offset of every descriptor is its
 /// own, which is what held/desc/offset.rs answers for one it holds none of.

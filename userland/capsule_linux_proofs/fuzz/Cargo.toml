@@ -114,4 +114,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "proc_files"
+path = "fuzz_targets/proc_files.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

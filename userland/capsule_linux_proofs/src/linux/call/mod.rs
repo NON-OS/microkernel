@@ -31,6 +31,9 @@ pub mod futex_requeue;
 pub mod futex_time;
 mod host_clock;
 pub use host_clock::{now_ms, set_now};
+/* The nice values and resource limits /proc/<pid>/stat and limits read. */
+mod host_proc_held;
+pub use host_proc_held::{limit_for, nice_of, set_limits, set_nice};
 #[path = "../../../../capsule_linux/src/linux/call/ioctl_req/mod.rs"]
 pub mod ioctl_req;
 #[path = "../../../../capsule_linux/src/linux/call/iovec.rs"]
