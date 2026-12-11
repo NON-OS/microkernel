@@ -17,14 +17,6 @@ use super::{ffi, guard, keygen, verify};
 use crate::algs::traits::{KeyPair, Signer, Verifier};
 use crate::error::SignError;
 pub struct MlDsa65;
-impl MlDsa65 {
-    /// The deterministic signature of FIPS 204: no randomness is drawn, so
-    /// the same key and message give the same bytes. The zero mode it uses
-    /// is on only inside the lock, and never while a key is made.
-    pub fn sign_reproducible(seed: &[u8], msg: &[u8]) -> Result<Vec<u8>, SignError> {
-        sign_with(true, seed, msg)
-    }
-}
 impl Signer for MlDsa65 {
     fn keygen_from_seed(seed: &[u8]) -> Result<KeyPair, SignError> {
         keygen::from_seed(seed)
@@ -34,8 +26,15 @@ impl Signer for MlDsa65 {
         keygen::random()
     }
 
+    /// The deterministic signature of FIPS 204 (rnd = 0^32), the one mode
+    /// every ML-DSA-65 signature here takes, release and manifest alike: the
+    /// same key and message give the same bytes, so a seal is a function of
+    /// its inputs and keys. Signing is done on a build host, not an exposed
+    /// device, so the guard of the hedged mode against fault and side-channel
+    /// attacks on the signer buys less here than reproducibility does
+    /// (docs/security/signing-determinism.md). No randomness is drawn.
     fn sign(seed: &[u8], msg: &[u8]) -> Result<Vec<u8>, SignError> {
-        sign_with(false, seed, msg)
+        sign_with(seed, msg)
     }
 }
 impl Verifier for MlDsa65 {
@@ -44,7 +43,7 @@ impl Verifier for MlDsa65 {
     }
 }
 
-fn sign_with(reproducible: bool, seed: &[u8], msg: &[u8]) -> Result<Vec<u8>, SignError> {
+fn sign_with(seed: &[u8], msg: &[u8]) -> Result<Vec<u8>, SignError> {
     if seed.len() != ffi::SECRET_KEY_BYTES {
         return Err(SignError::InvalidSeedLength {
             alg: "mldsa65",
@@ -54,7 +53,7 @@ fn sign_with(reproducible: bool, seed: &[u8], msg: &[u8]) -> Result<Vec<u8>, Sig
     }
     let mut sig = vec![0u8; ffi::SIGNATURE_BYTES];
     let mut siglen: usize = 0;
-    let rc = guard::signature(reproducible, &mut sig, &mut siglen, msg, seed)?;
+    let rc = guard::signature(&mut sig, &mut siglen, msg, seed)?;
     if rc != 0 {
         return Err(SignError::PqcleanFailed("mldsa65 sign"));
     }

@@ -162,6 +162,7 @@ The messages of the loader come from `handle_no_signature` and its neighbours (`
 
 ## See also
 
+- [Deterministic ML-DSA-65 signing](signing-determinism.md)
 - [Rollback protection](rollback-protection.md)
 - [STARK attestation](stark-attestation.md)
 - [Measured boot and the TPM](measured-boot-and-tpm.md)

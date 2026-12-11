@@ -108,8 +108,10 @@ rather than from signing, and are gone:
 - the copy was committed at the time of the clock, and the kernel names that
   commit; it is now dated at `tools/nix/source-date-epoch`.
 
-What still differs by design is the randomness of the seal: hedged ML-DSA-65
-signatures on capsule manifests and the fresh draws of the enrollment.
+What still differs by design is the enrollment: its draws are per machine,
+and it is the one part of a sealed image that is not reproducible. Every
+ML-DSA-65 signature, release and manifest alike, takes FIPS 204
+deterministic mode ([Deterministic ML-DSA-65 signing](../security/signing-determinism.md)).
 `tools/nonos-image-twice` builds the development image of a profile twice and,
 when the two differ, names each region that does (the GPT, a partition by
 name, or the space outside them); `--compare A B` does the same for two

@@ -14,13 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A failed draw from the system is refused, never turned into a key or a
-//! signature; the all-zero mode of a reproducible signature never reaches a
-//! key pair, even with both running at once.
+//! A failed draw from the system is refused, never turned into a key; a
+//! signature draws nothing, so the same key and message sign to the same
+//! bytes by either path (the trait and the manifest tools' dispatch), which
+//! verify; and the zero mode signing uses never reaches a key pair, even
+//! with both running at once.
 
 use super::test_hooks::Forced;
 use super::{ffi, guard::PQ, MlDsa65};
-use crate::algs::traits::Signer;
+use crate::algs::traits::{Signer, Verifier};
+use crate::algs::AlgId;
+use crate::sign::{sign_with, verify_with};
 
 /// The key pair the zero mode would make, for comparison.
 fn zero_key() -> Vec<u8> {
@@ -38,15 +42,27 @@ fn zero_key() -> Vec<u8> {
 }
 
 #[test]
-fn a_failed_draw_refuses_the_key_and_the_signature_but_not_the_reproducible_one() {
+fn a_failed_draw_refuses_the_key_and_never_reaches_a_signature() {
     let key = MlDsa65::keygen_random().unwrap();
     let forced = Forced::on();
-    let rep = MlDsa65::sign_reproducible(&key.seed, b"m");
     let (kp, sig) = (MlDsa65::keygen_random(), MlDsa65::sign(&key.seed, b"m"));
     drop(forced);
-    assert!(kp.is_err() && sig.is_err(), "nothing is made from a failed draw");
-    assert!(rep.is_ok(), "the deterministic signature draws nothing");
+    assert!(kp.is_err(), "no key is made from a failed draw");
+    assert!(sig.is_ok(), "a signature draws nothing");
     assert!(MlDsa65::keygen_random().is_ok(), "a later draw that works is used");
+}
+
+#[test]
+fn a_manifest_signs_to_the_same_bytes_twice_by_either_path_and_verifies() {
+    let key = MlDsa65::keygen_random().unwrap();
+    let manifest = b"nonos manifest: a capsule's body as the seal signs it";
+    let first = MlDsa65::sign(&key.seed, manifest).unwrap();
+    assert_eq!(MlDsa65::sign(&key.seed, manifest).unwrap(), first);
+    assert_eq!(sign_with(AlgId::MlDsa65, &key.seed, manifest).unwrap(), first, "one function");
+    assert!(<MlDsa65 as Verifier>::verify(&key.pubkey, manifest, &first).unwrap());
+    assert!(verify_with(AlgId::MlDsa65, &key.pubkey, manifest, &first).unwrap());
+    assert!(!<MlDsa65 as Verifier>::verify(&key.pubkey, b"another body", &first).unwrap());
+    assert_ne!(MlDsa65::sign(&key.seed, b"another body").unwrap(), first);
 }
 
 #[test]
@@ -54,7 +70,7 @@ fn the_zero_mode_never_reaches_a_key_pair() {
     let zero = zero_key();
     let key = MlDsa65::keygen_random().unwrap();
     let signer = std::thread::spawn(move || {
-        (0..200).for_each(|_| assert!(MlDsa65::sign_reproducible(&key.seed, b"m").is_ok()))
+        (0..200).for_each(|_| assert!(MlDsa65::sign(&key.seed, b"m").is_ok()))
     });
     let made: Vec<_> = (0..40).map(|_| MlDsa65::keygen_random().unwrap().pubkey).collect();
     signer.join().unwrap();

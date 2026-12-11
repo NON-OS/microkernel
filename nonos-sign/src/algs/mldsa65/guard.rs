@@ -58,8 +58,8 @@ pub(super) fn keypair(pk: &mut [u8], sk: &mut [u8]) -> Result<i32, SignError> {
     })
 }
 
+/// A signature, always in the zero mode: deterministic, drawing nothing.
 pub(super) fn signature(
-    reproducible: bool,
     sig: &mut [u8],
     siglen: &mut usize,
     msg: &[u8],
@@ -68,7 +68,7 @@ pub(super) fn signature(
     // SAFETY: the C writes at most SIGNATURE_BYTES to `sig`, which callers
     // allocate at that length, sets `siglen`, and reads `n` bytes of `msg`
     // and SECRET_KEY_BYTES of `sk`, whose length callers check first.
-    guarded(reproducible, || unsafe {
+    guarded(true, || unsafe {
         let (m, n) = (msg.as_ptr(), msg.len());
         ffi::PQCLEAN_MLDSA65_CLEAN_crypto_sign_signature(
             sig.as_mut_ptr(),
