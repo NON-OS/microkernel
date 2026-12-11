@@ -49,7 +49,10 @@ on the final tree, and stopped when any task ended exhausted or blocked.
   wall time and spend each end a task when spent.
 - **The loop guard** (`agent_graph` `rules/guard.rs`): an attempt whose
   diff hash equals an earlier failed attempt from the same base tree is
-  a repeat; a second repeat ends the task exhausted.
+  a repeat, and so is a second attempt in a row that changes nothing
+  (`forge/guard.rs`; `stuck_tests.rs`); a second repeat ends the task
+  exhausted. After a repeat the coder is asked warmer, and on the 16 GB
+  class the 14B coder is asked.
 - **The box** (`jail/`): new user, mount, network and pid namespaces, a
   root of the system program folders read-only, and the worktree at
   `/tmp/wt` read-only but for the folders of the task. A refused write is a
@@ -71,7 +74,10 @@ A red attempt is rewound and the next one is told why (`forge/again.rs`,
   language, asked in the box (`check/syntax.rs`: `sh -n`, the Python
   `ast.parse`, `node --check`), since a script no shell can read fails
   every test with the same buried error;
-- the report of the failed tests;
+- the report of the failed tests, without the times its runner printed
+  (`check/quiet.rs`; `timeless_tests.rs`): a time differs from one run to
+  the next, and told to a model it makes a run asked again ask another
+  question;
 - that the error is one it was already told of, when it is;
 - a Python attribute that hides a method of its class (`forge/shadow.rs`);
 - each form of bash in a shell script, with its line and the POSIX form
@@ -85,13 +91,16 @@ A red attempt is rewound and the next one is told why (`forge/again.rs`,
 An attempt that changes nothing (no file, or an edit that applies to
 nothing) is told so, and what the attempt before it was told is passed on
 beneath, once (`forge/guard.rs`, `standing`; `standing_tests.rs`): the
-failure it was to fix is still the one to fix.
+failure it was to fix is still the one to fix. A second such attempt in
+a row is told to write the files of the failure whole.
 
 An attempt that fails more tests than an earlier attempt of its task did
 is put aside: the next attempt is told of the earlier one, the nearest so
 far, under a line that says so (`forge/nearest.rs`; `nearest_tests.rs`).
 The count is the lines of the report that open with `FAIL` or `not ok`;
-a report that names no test changes nothing. The nearest is kept in
+a report that names no test changes nothing, and so does a report of a
+file that does not parse: no test ran that code, so it is told of its own
+error and never becomes the nearest. The nearest is kept in
 `told/<task>.near` in the folder of the run, so a resumed run goes on
 from the same one.
 
@@ -117,6 +126,14 @@ file the coder was shown, else the latest. It is the same bytes as if the
 model had sent the file whole, and held to the same folders. An edit that
 applies to no attempt is no edit, and the coder is told so
 (`edit_last_tests.rs`).
+
+A hunk applies where its search lines occur once as whole lines. A model
+often drops the indent of the lines it searches for, or adds to it:
+where they occur nowhere as they are, but once as a block moved left or
+right, the hunk applies there and its replace lines are moved by the
+same amount (`agents/shift.rs`; `patch_shift_tests.rs`). Pasted as it
+came, the first replace line keeps the indent of the line it replaced
+and the rest keep none, and a Python file stops parsing.
 
 After an attempt that came close, the edit is what is asked for. Close
 is a report that names at least three checks passed and one or two
