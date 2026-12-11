@@ -35,7 +35,7 @@ pub(super) fn scan_until_nul(
         let src = (DIRECTMAP_BASE + leaf.phys_base + leaf.offset) as *const u8;
         for i in 0..take {
             /*
-             * SAFETY: ek@nonos.systems - `leaf` came from
+             * SAFETY: `leaf` came from
              * `translate_read`, so the read targets directmap memory
              * covered by the page tables of the caller. Volatile, so the
              * compiler does not collapse the scan.

@@ -59,7 +59,7 @@ pub(super) fn block(entry: u64, va: u64, mask: u64, size: u64) -> Result<UserLea
 fn read_pte(table_virt: u64, index: u64) -> u64 {
     let ptr = (table_virt + index * 8) as *const u64;
     /*
-     * SAFETY: ek@nonos.systems - `table_virt` bounds a whole table
+     * SAFETY: `table_virt` bounds a whole table
      * page in the directmap and `index` is masked to 0..=511.
      */
     unsafe { core::ptr::read_volatile(ptr) }
