@@ -123,7 +123,10 @@ def capsule_cannot_finish(stalled, screen=None):
 def in_copy(root):
     """A make lane place and its signing key: those of the copy, never ours."""
     tree = os.path.join(root, TREE)
-    return tree, {"NONOS_SIGNING_KEY": os.path.join(tree, ".keys/signing_key_v1.bin")}
+    # The STARK enrollment is proved once per input set into the checkout
+    # cache (tools/zk_root_cache), so a rerun or another lane only verifies.
+    return tree, {"NONOS_SIGNING_KEY": os.path.join(tree, ".keys/signing_key_v1.bin"),
+                  "NONOS_ZK_CACHE": os.path.join(root, "target/zk-cache")}
 
 
 def capsule(root, out, iommu):
@@ -161,7 +164,7 @@ def attest(root, out):
     image, with the STARK enrollment the variants of the probe are cut from, is
     built first under the build bound; the probe powers its QEMU off once
     its lines are written, and ATTEST_REFUSAL_BOUND (1800 s) only ends a boot
-    that hangs. Gate 015 spent the old fixed 240 s before the probe of the init."""
+    that hangs. A fixed 240 s once ended a boot before init reached the probe."""
     log = os.path.join(out, "attest.log")
     lane = [CAPSULE_SET, TEST_IMAGE]
     cmd = ["make", "--no-print-directory", "nonos-mk-attest-refusal-run", f"ATTEST_REFUSAL_LOG={log}", *lane]

@@ -66,8 +66,8 @@ nonos-mk-attest-refusal-test: $(proof-io_ARTIFACTS) nonos-mk-attest-refusal-vari
 # Boot the probe kernel headless, then read the log: one admission and four
 # refusals, each from the gate itself, or the run fails. The probe powers the
 # machine off once its lines are written, so the run takes as long as the
-# boot; the bound only ends a boot that hangs. 240 s once ended a boot under
-# a loaded runner before init reached the probe.
+# boot; the bound only ends a boot that hangs. 240 s once ended a boot on a
+# busy host before init reached the probe.
 ATTEST_REFUSAL_BOUND ?= 1800
 # The probe image alone: the kernel, the enrollment its variants are cut
 # from and the ESP. The selftest builds it under its build bound before the
