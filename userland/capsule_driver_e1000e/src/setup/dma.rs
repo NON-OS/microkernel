@@ -19,7 +19,7 @@
 //! back through `rollback`, whose release frees the earlier grants, so the
 //! broker never holds a partial setup.
 
-use nonos_libc::{mk_dma_map, DmaMapOut, MmioMapOut};
+use nonos_libc::{slice::into::dma_map_into, DmaMapOut, MmioMapOut};
 
 use crate::constants::queue::{
     RX_BUFFER_POOL_BYTES, RX_RING_BYTES, TX_BUFFER_POOL_BYTES, TX_RING_BYTES,
@@ -37,7 +37,7 @@ fn page_round(n: u64) -> u64 {
 
 fn alloc(device_id: u64, claim_epoch: u64, bytes: u64) -> Option<DmaMapOut> {
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-    let r = mk_dma_map(device_id, claim_epoch, page_round(bytes), 0, &mut out);
+    let r = dma_map_into(device_id, claim_epoch, page_round(bytes), 0, &mut out);
     if r < 0 {
         None
     } else {

@@ -43,7 +43,7 @@ impl Line {
     pub fn send(&mut self) {
         let n = self.len.min(LINE_MAX - 1);
         self.buf[n] = b'\n';
-        let _ = nonos_libc::mk_debug(self.buf.as_ptr(), n + 1);
+        let _ = nonos_libc::slice::bytes::debug_line(&self.buf[..n + 1]);
     }
 
     pub(super) fn byte(&mut self, b: u8) {
