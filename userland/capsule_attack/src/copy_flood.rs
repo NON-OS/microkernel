@@ -22,7 +22,7 @@
 
 use core::sync::atomic::{AtomicBool, AtomicI64, AtomicUsize, Ordering};
 
-use nonos_libc::{mk_capsule_verify, mk_mmap, mk_yield, CapsuleVerifyRequest, CapsuleVerifySummary, WorkerSeat};
+use nonos_libc::{mk_capsule_verify, slice::service::mmap_fresh, mk_yield, CapsuleVerifyRequest, CapsuleVerifySummary, WorkerSeat};
 
 use crate::line::{counted, escaped_counted, note};
 
@@ -63,7 +63,7 @@ fn call(i: usize) {
 
 pub fn copy_flood() {
     // Read and write, private and anonymous: the zeroes every call copies.
-    let base = mk_mmap(core::ptr::null_mut(), BUFFER, 0x3, 0x22, -1, 0) as i64;
+    let base = mmap_fresh(BUFFER, (0x3) as u32).unwrap_or_else(|e| e as *mut u8) as i64;
     if base <= 0 {
         note(b"[ATTACK-NOTE] copy-flood: no buffer to copy from, nothing was tried\n");
         return;
