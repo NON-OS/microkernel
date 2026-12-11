@@ -21,6 +21,7 @@ mod gate_build;
 mod gate_record_tests;
 mod gate_tests;
 mod log_build;
+mod native_membership_tests;
 mod pe_build;
 mod pe_hostile_tests;
 mod pe_tests;

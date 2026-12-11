@@ -24,6 +24,7 @@ pub enum ImageValidationError {
     SignatureSizeMismatch,
     SignatureAllZeros,
     ProofMagicInvalid,
+    ProofRequired,
     HashAlgorithmMismatch,
     SignatureAlgorithmMismatch,
 }
@@ -43,6 +44,7 @@ impl ImageValidationError {
             Self::SignatureSizeMismatch => "signature size mismatch",
             Self::SignatureAllZeros => "signature is all zeros",
             Self::ProofMagicInvalid => "ZK proof magic invalid",
+            Self::ProofRequired => "native kernel membership requires a release proof",
             Self::HashAlgorithmMismatch => "hash algorithm mismatch",
             Self::SignatureAlgorithmMismatch => "signature algorithm mismatch",
         }

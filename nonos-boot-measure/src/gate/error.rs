@@ -26,12 +26,14 @@ pub enum BootError {
     PcrMismatch,
     /// The log names no application in PCR 4.
     NoApplication,
-    /// The trailer is not a v4 bootloader trailer.
+    /// The trailer does not use a recognized boot membership format.
     Trailer,
     /// The path of the measurement does not fold to the signed root.
     Path,
     /// The signed root is not four canonical words.
     Root,
+    /// A native boot path carries no proof and requires development mode.
+    ProofRequired,
     Log(LogError),
     Record(RecordError),
     Image(PeError),
@@ -47,6 +49,7 @@ impl BootError {
             BootError::Trailer => 3,
             BootError::Path => 4,
             BootError::Root => 5,
+            BootError::ProofRequired => 6,
             BootError::Log(e) => 100 + e.code(),
             BootError::Record(e) => 200 + e.code(),
             BootError::Image(e) => 300 + e.code(),
