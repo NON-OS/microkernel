@@ -17,8 +17,7 @@
 
 Exit 0 pass, 1 fail, 2 a capture or the allow-list unreadable, 3 empty (the
 guest sent nothing), 4 incomplete (no DHCP, or no pinned peer reached).
---expect-silence takes an empty capture as the claim, for an image with no
-network. --self-test runs the judge on captures built here."""
+--expect-silence requires a capture with zero outbound frames. --self-test runs the judge on captures built here."""
 
 import argparse
 import json
@@ -40,7 +39,7 @@ def args(argv):
     ap.add_argument("--ingress", help="filter-dump queue=tx: what the network sent the guest, for relays")
     ap.add_argument("--allowlist", default=str(DEFAULT_ALLOW), help="the committed allow-list")
     ap.add_argument("--nic-mac", default=mac_text(QEMU_NIC_MAC), help="the NIC's assigned address")
-    ap.add_argument("--expect-silence", action="store_true", help="an empty capture is the claim")
+    ap.add_argument("--expect-silence", action="store_true", help="require zero outbound frames")
     ap.add_argument("--json", help="write the report here as well")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--check-allowlist", action="store_true",
@@ -94,6 +93,9 @@ def main(argv=None):
     except (OSError, Unreadable, BadAllowList, ValueError) as e:
         print(f"[egress] cannot judge: {e}", file=sys.stderr)
         return 2
+    if a.expect_silence and r["frames"]:
+        r["status"] = "fail"
+        r["failures"].append({"kind": "silence", "what": f"expected zero frames, saw {r['frames']}"})
     show(r)
     if a.json:
         Path(a.json).write_text(json.dumps(r, indent=1) + "\n")

@@ -15,17 +15,21 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Damaged captures, minimums, and the entry of the self-test."""
 
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 import random
 import struct
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from .allow import BadAllowList, load, parse
 from .judge import judge
 from .pcap import Unreadable
 from .scrape import scrape
 from .selftest import ALLOW, CLEAN, INGRESS, clean, run
-from .selftest_frames import GUEST, dhcp, pcap, tcp
+from .selftest_frames import GUEST, NIC, arp, dhcp, pcap, tcp
 from .selftest_dhcp import dhcp_rules
 from .selftest_rules import evasions, identity, rules
 
@@ -87,6 +91,20 @@ def allowlist():
         raise AssertionError(f"{bad} was taken as an allow-list")
 
 
+def silence():
+    from .__main__ import main
+
+    with TemporaryDirectory() as work, patch("nonos_egress.__main__.load", return_value=ALLOW):
+        egress, ingress, report = (Path(work) / name for name in ("out.pcap", "in.pcap", "report.json"))
+        ingress.write_bytes(pcap(INGRESS))
+        argv = [str(egress), "--ingress", str(ingress), "--json", str(report), "--expect-silence"]
+        for traffic in ([], [arp(NIC)], CLEAN):
+            egress.write_bytes(pcap(traffic))
+            with redirect_stdout(StringIO()):
+                assert main(argv) == bool(traffic), "silence accepts exactly zero frames"
+            assert json.loads(report.read_text())["status"] == ("fail" if traffic else "empty")
+
+
 def self_test():
     clean()
     rules()
@@ -95,6 +113,7 @@ def self_test():
     dhcp_rules()
     damage()
     minimums()
+    silence()
     allowlist()
     print("nonos-pcap-egress: self-test passed")
     return 0
