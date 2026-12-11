@@ -24,7 +24,7 @@ pub fn group_of(pid: u32) -> Option<u32> {
     if pid == 0 {
         return None;
     }
-    let g = nonos_libc::mk_syscall_raw(THREAD_GROUP, [u64::from(pid), 0, 0, 0, 0, 0]);
+    let g = nonos_libc::mk_thread_group(pid);
     match u32::try_from(g) {
         Ok(g) if g != 0 => Some(g),
         _ => None,
