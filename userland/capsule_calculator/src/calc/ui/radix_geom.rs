@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::bits_geom;
-use super::metrics::{metrics, px};
+use super::metrics::{fit, metrics, px};
 
 const ROW_H: i32 = 24;
 const PAD: i32 = 8;
@@ -32,8 +32,13 @@ pub fn keypad_gap() -> i32 {
     px(KEYPAD_GAP)
 }
 
+/// A radix row: one mono line, grown with the chosen text size.
+fn row_h() -> i32 {
+    fit(ROW_H, metrics().px_mono, 6)
+}
+
 fn panel_h() -> i32 {
-    px(ROW_H) * 4 + pad() * 2
+    row_h() * 4 + pad() * 2
 }
 
 pub fn top() -> i32 {
@@ -55,5 +60,5 @@ pub fn size(win_w: i32) -> (i32, i32) {
 }
 
 pub fn row_y(i: usize) -> i32 {
-    top() + pad() + (i as i32) * px(ROW_H)
+    top() + pad() + (i as i32) * row_h()
 }

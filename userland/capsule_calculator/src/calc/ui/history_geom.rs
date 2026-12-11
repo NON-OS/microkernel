@@ -16,7 +16,7 @@
 
 use nonos_toolkit::widgets::Rect;
 
-use super::metrics::{metrics, px};
+use super::metrics::{fit, metrics, px};
 use super::rect::rect;
 use crate::calc::history::CAP;
 
@@ -39,8 +39,13 @@ pub fn pane(win_w: i32, win_h: i32) -> Rect {
     rect(m.rail_w + m.pane_pad, y, win_w - m.rail_w - m.pane_pad * 2, win_h - y - m.pane_pad)
 }
 
+/// A history row: one body line, grown with the chosen text size.
+fn row_h() -> i32 {
+    fit(ROW_H, metrics().px_body, 8)
+}
+
 pub fn row(win_w: i32, i: usize) -> Rect {
-    let (m, pad, row_h) = (metrics(), pad(), px(ROW_H));
+    let (m, pad, row_h) = (metrics(), pad(), row_h());
     rect(
         m.rail_w + m.pane_pad + pad,
         top() + pad + i as i32 * (row_h + px(ROW_GAP)),
@@ -50,7 +55,7 @@ pub fn row(win_w: i32, i: usize) -> Rect {
 }
 
 pub fn capacity(win_h: i32) -> usize {
-    let (row_h, gap) = (px(ROW_H), px(ROW_GAP));
+    let (row_h, gap) = (row_h(), px(ROW_GAP));
     let avail = win_h - metrics().pane_pad - top() - pad() * 2;
     if avail < row_h {
         return 0;

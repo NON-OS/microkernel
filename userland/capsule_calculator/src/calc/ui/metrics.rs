@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::font::ttf::band;
 
 const RAIL_W: i32 = 212;
 const RAIL_PAD_X: i32 = 12;
@@ -38,6 +39,12 @@ const PX_MONO: f32 = 17.0;
 /// `logical` pixels at the display scale in force, in drawing pixels.
 pub fn px(logical: i32) -> i32 {
     scale().px(logical.max(0) as u32) as i32
+}
+
+/// A band `base` logical pixels tall holding one line of `size` text, or the
+/// line and `air` logical pixels when the chosen text size draws it taller.
+pub fn fit(base: i32, size: f32, air: i32) -> i32 {
+    band(px(base) as u32, size, 1, px(air) as u32) as i32
 }
 
 /// Every shared layout size at the display scale in force, in drawing pixels.
@@ -73,7 +80,7 @@ pub fn metrics() -> Metrics {
         brand_top: px(BRAND_TOP),
         brand_h: px(BRAND_H),
         nav_top: px(NAV_TOP),
-        nav_h: px(NAV_H),
+        nav_h: fit(NAV_H, s.font(PX_BODY), 8),
         nav_gap: px(NAV_GAP),
         pane_pad,
         readout_h: px(READOUT_H),

@@ -16,7 +16,7 @@
 
 use nonos_toolkit::widgets::Rect;
 
-use super::metrics::{metrics, px};
+use super::metrics::{fit, metrics, px};
 use super::rect::rect;
 use crate::calc::prog::BITS;
 
@@ -33,7 +33,7 @@ pub fn bit_h() -> i32 {
 
 /// The height of the bit number under a key, in drawing pixels.
 pub fn label_h() -> i32 {
-    px(LABEL_H)
+    fit(LABEL_H, metrics().px_body, 6)
 }
 
 fn row_stride() -> i32 {

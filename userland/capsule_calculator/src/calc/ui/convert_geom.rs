@@ -16,7 +16,7 @@
 
 use nonos_toolkit::widgets::Rect;
 
-use super::metrics::{metrics, px};
+use super::metrics::{fit, metrics, px};
 use super::rect::rect;
 use crate::calc::convert::CATEGORIES;
 
@@ -34,7 +34,16 @@ pub const CHIPS: usize = CATEGORIES.len();
 
 /// The height of the heading of a unit column, in drawing pixels.
 pub fn head_h() -> i32 {
-    px(HEAD_H)
+    fit(HEAD_H, metrics().px_body, 6)
+}
+
+/// A unit row and the height of a category chip: one body line each.
+fn row_h() -> i32 {
+    fit(ROW_H, metrics().px_body, 8)
+}
+
+fn chip_h() -> i32 {
+    fit(CHIP_H, metrics().px_body, 8)
 }
 
 pub fn pane(win_w: i32) -> (i32, i32) {
@@ -50,11 +59,11 @@ pub fn chip_top() -> i32 {
 pub fn chip(win_w: i32, i: usize) -> Rect {
     let (x, pw) = pane(win_w);
     let cw = (pw - px(GAP) * (CHIPS as i32 - 1)) / CHIPS as i32;
-    rect(x + i as i32 * (cw + px(GAP)), chip_top(), cw, px(CHIP_H))
+    rect(x + i as i32 * (cw + px(GAP)), chip_top(), cw, chip_h())
 }
 
 pub fn col_top() -> i32 {
-    chip_top() + px(CHIP_H) + px(CHIPS_TO_COLS)
+    chip_top() + chip_h() + px(CHIPS_TO_COLS)
 }
 
 pub fn col_w(win_w: i32) -> i32 {
@@ -64,7 +73,7 @@ pub fn col_w(win_w: i32) -> i32 {
 
 pub fn row(win_w: i32, from: bool, i: usize) -> Rect {
     let (x, _) = pane(win_w);
-    let (w, row_h) = (col_w(win_w), px(ROW_H));
+    let (w, row_h) = (col_w(win_w), row_h());
     let x = if from { x } else { x + w + px(SWAP_W) + px(GAP) * 2 };
     let y = col_top() + head_h() + i as i32 * (row_h + px(ROW_GAP));
     rect(x, y, w, row_h)
@@ -72,7 +81,7 @@ pub fn row(win_w: i32, from: bool, i: usize) -> Rect {
 
 pub fn swap(win_w: i32) -> Rect {
     let (x, _) = pane(win_w);
-    let y = col_top() + head_h() + (px(ROW_H) + px(ROW_GAP)) * 2;
+    let y = col_top() + head_h() + (row_h() + px(ROW_GAP)) * 2;
     rect(x + col_w(win_w) + px(GAP), y, px(SWAP_W), px(SWAP_H))
 }
 
