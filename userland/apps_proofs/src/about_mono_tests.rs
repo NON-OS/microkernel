@@ -21,10 +21,8 @@
 use nonos_toolkit::paint::measure_ttf_mono;
 use nonos_toolkit::widgets::text::{mono_width, truncate_by, truncate_mono};
 
+use crate::about::data::third_party;
 use crate::about::ui::metrics::metrics;
-
-#[path = "../../capsule_about/src/about/data/third_party.rs"]
-mod third_party;
 
 const SAMPLES: [&[u8]; 8] = [
     b"0xffff_ffff_8000_0000",

@@ -20,7 +20,7 @@
 //! reader needs in order to go and check for themselves.
 
 /// Claim, then where it is settled instead.
-pub(super) const ITEMS: [(&[u8], &[u8]); 3] = [
+pub(crate) const ITEMS: [(&[u8], &[u8]); 3] = [
     (
         b"every running capsule was signature-checked",
         b"settled by the kernel at spawn, which admits no unverified image. Re-checking it needs the trust store on disk, and this window holds no FileSystem capability, which is why it cannot.",

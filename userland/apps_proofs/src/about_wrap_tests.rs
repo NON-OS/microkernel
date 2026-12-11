@@ -22,11 +22,9 @@
 use nonos_toolkit::widgets::text::{width, wrap_hard};
 
 use crate::about::ui::metrics::metrics;
+use crate::about::ui::screens::verify_items;
 use crate::about_data::trust::STATUS;
 use crate::about_old_wrap::{old_lines, valid};
-
-#[path = "../../capsule_about/src/about/ui/screens/verify_items.rs"]
-mod verify_items;
 
 const AGREE_FROM: u32 = 11;
 

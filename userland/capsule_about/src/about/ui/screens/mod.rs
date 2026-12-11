@@ -53,7 +53,8 @@ mod verify_doc_cover;
 mod verify_doc_rows;
 mod verify_evidence;
 mod verify_glyph;
-mod verify_items;
+/// The claims the Verify screen cannot settle, read by the wrap proofs.
+pub(crate) mod verify_items;
 mod verify_live;
 mod verify_loader;
 mod verify_mark;

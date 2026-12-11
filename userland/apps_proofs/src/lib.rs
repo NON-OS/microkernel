@@ -632,21 +632,8 @@ mod audio_time_tests;
 
 /// About: the Overview badge read from how the kernel admitted the window,
 /// the capability count from the word the kernel holds for it, and the
-/// The present path of Display screen. Mounted as About `data` so the files'
-/// `super::` paths resolve.
-#[path = "."]
-pub mod about_data {
-    #[path = "../../capsule_about/src/about/data/admission.rs"]
-    pub mod admission;
-    #[path = "../../capsule_about/src/about/data/caps.rs"]
-    pub mod caps;
-    #[path = "../../capsule_about/src/about/data/own_caps.rs"]
-    pub mod own_caps;
-    #[path = "../../capsule_about/src/about/data/present.rs"]
-    pub mod present;
-    #[path = "../../capsule_about/src/about/data/trust.rs"]
-    pub mod trust;
-}
+/// The present path of Display screen, from About `data` as mounted below.
+pub use about::data as about_data;
 
 #[cfg(test)]
 mod about_tests;
