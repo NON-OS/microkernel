@@ -81,3 +81,15 @@ layout), and the reviewer rejected the correct change on them. The share is meas
 attempts and is not a stable rate.
 
 Neither stopped the rate of the run is that of the benchmark: the rate is the one a run to the end publishes.
+
+bench8 runs to the end on the build it was started with (a later change from project 15). Three
+changes to the loop came from reading its tier 4 runs and are not in that build; a rerun of
+tier 4 on a build with them measures them, and is published beside bench8, not mixed into it:
+
+- a retry is told the worktree is back where the failed attempt started, and
+  asked for every file the task needs. 3 of the first 64 retries of bench8 sent only the file they
+  changed and lost the rest of the package (31-calc, 32-dijkstra, 33-txnstore).
+- a retry whose errors are all ones it was already shown is told the last change
+  did not reach their cause. 17 of 36 consecutive pairs of red reports named the same errors.
+- the only task of a plan is told it is the whole project. 35 of 36 plans were one
+  task, named after a part ("the lexer module", "the compiler module").
