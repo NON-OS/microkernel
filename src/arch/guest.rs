@@ -17,11 +17,18 @@
 //! The register file of a hosted guest (process::foreign) as this
 //! architecture keeps it: what a trapped syscall leaves on the kernel stack,
 //! the words a supervisor reads and writes for a parked guest, the frame a
-//! timer tick saves when it stops a guest, and where the guest resumes. Only x86_64 hosts guests; elsewhere process::foreign is
-//! foreign_absent.rs and nothing reaches this module.
+//! timer tick saves when it stops a guest, and where the guest resumes. x86_64 and aarch64 each give one; process::foreign runs
+//! on x86_64, and on aarch64 it is still foreign_absent.rs, so nothing
+//! there reaches this module yet.
 
 #[cfg(target_arch = "x86_64")]
 pub use super::x86_64::guest::{
-    capture, fresh, from_words, resume, resume_pc, sane, set_pc, set_return, set_sp,
-    tick_to_user, tick_to_words, to_words, EntryFrame, FRAME_WORDS, TICK_WORDS, WORDS,
+    capture, fresh, from_words, resume, resume_pc, sane, set_pc, set_return, set_sp, tick_to_user,
+    tick_to_words, to_words, EntryFrame, FRAME_WORDS, TICK_WORDS, WORDS,
+};
+
+#[cfg(target_arch = "aarch64")]
+pub use super::aarch64::guest::{
+    capture, fresh, from_words, resume, resume_pc, sane, set_pc, set_return, set_sp, to_words,
+    EntryFrame, WORDS,
 };

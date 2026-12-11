@@ -20,6 +20,7 @@
 extern crate alloc;
 
 pub mod arch;
+pub mod arm_guest_regs;
 #[cfg(test)]
 mod audit_percpu;
 #[cfg(test)]

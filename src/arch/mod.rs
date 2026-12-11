@@ -33,7 +33,7 @@ mod early_screen;
 pub mod fdt;
 mod firmware_entropy;
 pub mod firmware_table;
-#[cfg(target_arch = "x86_64")]
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 pub mod guest;
 pub mod halt;
 mod hv;
