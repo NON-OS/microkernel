@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_security_local_build_rules_admit
 
 /-- [nonos_m_security_local_build_rules_admit::security::local_build::rules_admit::Refusal]
-    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 49:0-58:1
+    Source: 'src/security/local_build/../../../../../../../src/security/local_build/rules_admit.rs', lines 50:0-59:1
     Visibility: public -/
 @[discriminant isize]
 inductive security.local_build.rules_admit.Refusal where
