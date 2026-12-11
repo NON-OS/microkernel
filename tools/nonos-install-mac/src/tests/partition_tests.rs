@@ -32,9 +32,15 @@ fn a_backup_counts_from_today_or_yesterday_only() {
     assert!(fresh_backup("/Volumes/TM/2026-12-04-120000\n", NOW));
     assert!(!fresh_backup("/Volumes/TM/2026-12-03-235959", NOW));
     assert!(!fresh_backup("/Volumes/TM/2026-12-06-000000", NOW), "a date to come");
-    for bad in
-        ["", "/Volumes/TM/latest", "/x/2026-13-01-000000", "/x/2026-12-05-0900", "/x/2026-12-05"]
-    {
+    for bad in [
+        "",
+        "/Volumes/TM/latest",
+        "/x/2026-13-01-000000",
+        "/x/2026-12-05-0900",
+        "/x/2026-12-05",
+        "/x/2026-12-05-abcdef",
+        "/x/2026-12-05-09000 ",
+    ] {
         assert!(!fresh_backup(bad, NOW), "{bad}");
     }
 }
@@ -173,10 +179,7 @@ fn a_resize_diskutil_refuses_adds_nothing_and_records_the_store_and_size() {
     let mut mac = Recorded::m5();
     mac.resize_fails = true;
     let before = mac.parts.clone();
-    assert_eq!(
-        partition(&mut mac, REC, NOW),
-        Err(Stop::Command("diskutil apfs resizeContainer"))
-    );
+    assert_eq!(partition(&mut mac, REC, NOW), Err(Stop::Command("diskutil apfs resizeContainer")));
     assert_eq!(mac.parts, before);
     assert!(!mac.ran.iter().any(|c| c.contains("addPartition")));
     let r = parse(&mac.files[REC]).unwrap();
@@ -208,7 +211,11 @@ fn a_stop_after_the_shrink_says_how_to_restore_macos() {
 #[test]
 fn an_unrecorded_step_names_exactly_what_to_undo() {
     let steps = |mac: &Recorded| -> Vec<String> {
-        mac.logged.iter().filter_map(|l| l.strip_prefix("  sudo diskutil ")).map(str::to_owned).collect()
+        mac.logged
+            .iter()
+            .filter_map(|l| l.strip_prefix("  sudo diskutil "))
+            .map(str::to_owned)
+            .collect()
     };
     let unrecorded = Err(Stop::Command("writing the install record"));
     // The store is on record, in both copies, the boot area added but not.

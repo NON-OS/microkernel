@@ -103,7 +103,8 @@ pub fn fresh_backup(path: &str, local_now: u64) -> bool {
     let p: Vec<&str> = stamp.split('-').collect();
     let num = |i: usize| p.get(i).and_then(|s| s.parse::<i64>().ok());
     let (Some(y), Some(m), Some(d)) = (num(0), num(1), num(2)) else { return false };
-    if p.len() != 4 || p[3].len() != 6 || !(1..=12).contains(&m) || !(1..=31).contains(&d) {
+    let hms = p.get(3).is_some_and(|t| t.len() == 6 && t.bytes().all(|b| b.is_ascii_digit()));
+    if p.len() != 4 || !hms || !(1..=12).contains(&m) || !(1..=31).contains(&d) {
         return false;
     }
     let day = days_from_civil(y, m, d);
