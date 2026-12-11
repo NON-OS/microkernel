@@ -34,6 +34,8 @@ mainnet = "${NOX_FORK_RPC}"
 line_length = 100
 
 # Every deadline here is days long (exit, windows, epochs), so the few
-# seconds a proposer can move the timestamp change no outcome.
+# seconds a proposer can move the timestamp change no outcome. Juror and
+# claim bit masks are written 1 << i, which incorrect-shift reports as a
+# swapped shift.
 [lint]
-exclude_lints = ["block-timestamp"]
+exclude_lints = ["block-timestamp", "incorrect-shift"]
