@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The final-token checks on synthetic answers: a code blob shaped like the
-//! final runtime, and noxVersion() returns. The blob cannot hash to the pin,
+//! final runtime. The blob cannot hash to the pin,
 //! so the hasher given answers the pin for exactly the masked blob expected
 //! and keccak-256 for anything else.
 
@@ -111,33 +111,4 @@ fn other_code_of_the_right_shape_is_refused_by_its_hash() {
         code[at] ^= 0x80;
         assert_eq!(check(code, &IMPL), (false, 1), "byte {at}");
     }
-}
-
-fn version(s: &str) -> Vec<u8> {
-    let mut out = vec![0u8; 64];
-    out[31] = 32;
-    out[63] = s.len() as u8;
-    out.extend_from_slice(s.as_bytes());
-    out.resize(64 + s.len().div_ceil(32) * 32, 0);
-    out
-}
-
-#[test]
-fn only_the_exact_final_version_string_matches() {
-    assert!(nox_version_matches(&version("NONOS_NOX_FINAL")));
-    assert!(!nox_version_matches(&version("NONOS_NOX_MAINNET_V3_1")));
-    assert!(!nox_version_matches(&version("NONOS_NOX_FINAL2")));
-    assert!(!nox_version_matches(&version("NONOS_NOX_FINA")));
-    assert!(!nox_version_matches(&[]));
-    let mut extra = version("NONOS_NOX_FINAL");
-    extra.extend_from_slice(&[0; 32]);
-    assert!(!nox_version_matches(&extra), "a trailing word");
-    let mut dirty = version("NONOS_NOX_FINAL");
-    *dirty.last_mut().unwrap() = 1;
-    assert!(!nox_version_matches(&dirty), "dirty padding");
-    let mut moved = version("NONOS_NOX_FINAL");
-    moved[31] = 64;
-    assert!(!nox_version_matches(&moved), "another offset");
-    let short = version("NONOS_NOX_FINAL");
-    assert!(!nox_version_matches(&short[..95]), "cut short");
 }

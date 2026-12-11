@@ -13,8 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The bond byte of a Work sale from the work cache: unread until the listing,
-//! the meter answer and the order are all read; then the verdict.
+//! A Work sale bond byte: unread until listing, meter and order are read.
 
 use alloc::vec::Vec;
 
