@@ -19,7 +19,8 @@
 //! the model in memory or, with "streamed", riding the tide, and prints
 //! them with the time each phase took. After "streamed", "held=<MiB>" holds
 //! whole units in memory and "cache=<MiB>" keeps routed experts across
-//! waves, each within that many MiB; what was kept and read is printed.
+//! waves, each within that many MiB, and "predict" reads the next layer
+//! predicted experts ahead; what was kept and read is printed.
 
 use std::path::Path;
 use std::time::Instant;
@@ -63,7 +64,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 4 {
         eprintln!(
-            "usage: tide-run MODEL TOKENS N [THREADS [CLASS [streamed [held=MiB] [cache=MiB]]]]"
+            "usage: tide-run MODEL TOKENS N [THREADS [CLASS [streamed [held=MiB] [cache=MiB] [predict]]]]"
         );
         std::process::exit(2);
     }

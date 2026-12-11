@@ -48,6 +48,7 @@ mod models;
 mod moe;
 mod owned;
 mod prefix;
+mod predicted;
 mod prune;
 mod quant_golden;
 mod quant_k;

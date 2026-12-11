@@ -28,6 +28,8 @@ use alloc::vec::Vec;
 /// A wave rows, their hidden states and their caches.
 pub(super) type Rows<'r> = (&'r [Row], &'r mut [f32], &'r mut [KvCache]);
 
+/// `ahead`: the next layer and its held bytes, when it is a held mixture
+/// of experts' layer, whose experts are then predicted and read ahead.
 pub(super) fn moe_layer(
     t: &Tide,
     io: &mut dyn Prefetch,
@@ -35,8 +37,12 @@ pub(super) fn moe_layer(
     l: usize,
     (rows, h, kvs): Rows,
     next: Option<&Unit>,
+    ahead: Option<(usize, &Spans)>,
 ) -> Result<(), IoError> {
     let (c, cx) = (t.cfg, t.cx(core));
+    if let Some(r) = t.hooks.recent {
+        r.borrow_mut().arrive(io)?;
+    }
     attention_block(cx, l, rows, h, kvs);
     let xf = ffn_input(cx, l, h);
     let routes = route(cx, l, &xf);
@@ -50,7 +56,9 @@ pub(super) fn moe_layer(
         .filter(|e| !kept.is_some_and(|k| k.has(l, *e)))
         .filter(|e| !recent.is_some_and(|r| r.borrow_mut().ask(l, *e)))
         .collect();
-    let of = |e: usize| c.experts.iter().flat_map(move |m| m.of(ffn, e, c.n_embd)).flatten();
+    let of_in =
+        |ffn, e: usize| c.experts.iter().flat_map(move |m| m.of(ffn, e, c.n_embd)).flatten();
+    let of = |e: usize| of_in(ffn, e);
     // Kept across waves, each expert is read in spans of its own, so it is
     // kept whole; otherwise the spans of every expert are read merged.
     let groups: Vec<Vec<(u64, u64)>> = match recent {
@@ -58,6 +66,20 @@ pub(super) fn moe_layer(
         None => alloc::vec![ranges(&needed.iter().flat_map(|&e| of(e)).collect::<Vec<_>>())],
     };
     groups.iter().for_each(|g| start(io, g));
+    if let (Some(r), Some((l2, held))) = (recent.filter(|r| r.borrow().predict), ahead) {
+        // The router of the next layer on the hidden state of this layer, after
+        // attention: its experts read behind this layer.
+        let cx2 = t.cx(held);
+        let picks = route(cx2, l2, &ffn_input(cx2, l2, h)).needed();
+        let mut r = r.borrow_mut();
+        for e in picks.into_iter().filter(|e| !kept.is_some_and(|k| k.has(l2, *e))) {
+            if !r.holds(l2, e) {
+                let g = ranges(&of_in(&t.refs.layers[l2].ffn, e).collect::<Vec<_>>());
+                start(io, &g);
+                r.expect(l2, e, g.len());
+            }
+        }
+    }
     next.into_iter().for_each(|n| start(io, &n.ranges));
     let experts = take(io, groups.iter().map(Vec::len).sum())?;
     let mut out = {

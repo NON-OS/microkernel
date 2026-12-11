@@ -33,6 +33,8 @@ mod plan;
 mod prefetch;
 mod reads;
 mod recent;
+mod recent_ahead;
+mod recent_keep;
 mod wave;
 
 pub use ahead::{ahead, Ahead};

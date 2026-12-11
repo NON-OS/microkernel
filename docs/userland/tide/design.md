@@ -49,6 +49,14 @@ sequenceDiagram
   unit keeps attention, norms, routers, shared experts and the output
   matrix while only routed experts stream. `tide-run ... streamed
   held=<MiB> cache=<MiB>` sets both budgets.
+
+  A `Recent` made `predicting` reads experts ahead. When the next layer
+  is a held mixture-of-experts layer, the current layer runs that layer
+  router on its own post-attention hidden state, and starts reads for the
+  predicted experts behind its own. The next layer takes them first and
+  keeps them. Prediction is off unless asked for (`predict` on
+  `tide-run`): with one read in flight at a time, wrong guesses cost more
+  than the overlap saves.
 - **`Held`** and **`Riding`** are the owning forms the capsule uses, on
   the same forward pass.
 

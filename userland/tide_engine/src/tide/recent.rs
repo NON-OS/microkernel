@@ -16,51 +16,66 @@
 //! Routed experts kept across waves within a byte budget: an expert a wave
 //! read is kept whole, and a later wave whose rows choose it again reads it
 //! from memory. When the budget is full the expert used least recently goes,
-//! its buffers back to the reader. A kept buffer is cut down to its data
-//! and counted by its allocation. Hits and misses are counted, so a run
-//! says how often the cache saved a read.
+//! its buffers back to the reader (recent_keep.rs). An expert may also be
+//! read ahead on a prediction (recent_ahead.rs). Hits and misses are
+//! counted, so a run says how often the cache saved a read.
 
 use super::SpanBuf;
 use crate::model::TensorRef;
 use alloc::vec::Vec;
 
-struct Kept {
+pub(super) struct Kept {
     /// (layer, expert).
-    at: (usize, usize),
+    pub(super) at: (usize, usize),
     /// The clock when it was last asked for.
-    used: u64,
-    bufs: Vec<SpanBuf>,
+    pub(super) used: u64,
+    pub(super) bufs: Vec<SpanBuf>,
+    /// Read ahead on a prediction and not yet asked for.
+    pub(super) ahead: bool,
 }
 
 pub struct Recent {
-    budget: u64,
-    held: u64,
-    clock: u64,
-    kept: Vec<Kept>,
+    pub(super) budget: u64,
+    pub(super) held: u64,
+    pub(super) clock: u64,
+    pub(super) kept: Vec<Kept>,
+    /// Experts read ahead and not yet taken: each (layer, expert) and its
+    /// spans, in the order their reads were started.
+    pub(super) pending: Vec<((usize, usize), usize)>,
     /// Experts asked for that were held.
     pub hits: u64,
     /// Experts asked for that had to be read.
     pub misses: u64,
-}
-
-/// The bytes the buffers hold: their whole allocations.
-fn size(bufs: &[SpanBuf]) -> u64 {
-    bufs.iter().map(|b| b.bytes.capacity() as u64).sum()
-}
-
-/// The buffer of a reader cut down to its data: a pooled buffer keeps the
-/// allocation of the largest span it ever held, which a kept expert must
-/// not.
-fn trimmed(mut b: SpanBuf) -> SpanBuf {
-    b.bytes.truncate(b.start + b.len);
-    b.bytes.shrink_to_fit();
-    b
+    /// Experts read ahead on a prediction.
+    pub predicted: u64,
+    /// Experts read ahead that a wave then asked for.
+    pub predicted_used: u64,
+    /// Whether a layer reads the next its predicted experts ahead.
+    pub(super) predict: bool,
 }
 
 impl Recent {
     /// A cache that holds at most `budget` bytes of experts.
     pub fn new(budget: u64) -> Recent {
-        Recent { budget, held: 0, clock: 0, kept: Vec::new(), hits: 0, misses: 0 }
+        Recent {
+            budget,
+            held: 0,
+            clock: 0,
+            kept: Vec::new(),
+            pending: Vec::new(),
+            hits: 0,
+            misses: 0,
+            predicted: 0,
+            predicted_used: 0,
+            predict: false,
+        }
+    }
+
+    /// The cache, with each layer whose next one is held reading that
+    /// layer predicted experts ahead (recent_ahead.rs).
+    pub fn predicting(mut self) -> Recent {
+        self.predict = true;
+        self
     }
 
     /// Whether `layer` `expert` is held: a hit stamps it as just used.
@@ -70,6 +85,7 @@ impl Recent {
             Some(k) => {
                 k.used = self.clock;
                 self.hits += 1;
+                self.predicted_used += u64::from(core::mem::take(&mut k.ahead));
                 true
             }
             None => {
@@ -79,28 +95,9 @@ impl Recent {
         }
     }
 
-    /// Keeps `layer` `expert`, read into `bufs`, making room by dropping
-    /// the least recently used. Returns the buffers no longer held: those
-    /// dropped, or `bufs` itself when it alone is over the budget or the
-    /// expert is held already.
-    pub fn keep(&mut self, layer: usize, expert: usize, bufs: Vec<SpanBuf>) -> Vec<SpanBuf> {
-        let bufs: Vec<SpanBuf> = bufs.into_iter().map(trimmed).collect();
-        let need = size(&bufs);
-        if need > self.budget || self.kept.iter().any(|k| k.at == (layer, expert)) {
-            return bufs;
-        }
-        let mut out = Vec::new();
-        while self.held + need > self.budget {
-            let Some(oldest) = (0..self.kept.len()).min_by_key(|&i| self.kept[i].used) else {
-                break;
-            };
-            let gone = self.kept.swap_remove(oldest);
-            self.held -= size(&gone.bufs);
-            out.extend(gone.bufs);
-        }
-        self.held += need;
-        self.kept.push(Kept { at: (layer, expert), used: self.clock, bufs });
-        out
+    /// Whether `layer` `expert` is held, counting nothing.
+    pub fn holds(&self, layer: usize, expert: usize) -> bool {
+        self.kept.iter().any(|k| k.at == (layer, expert))
     }
 
     /// The bytes held now.

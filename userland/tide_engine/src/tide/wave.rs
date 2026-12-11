@@ -55,7 +55,13 @@ pub fn wave(
     for (i, unit) in units.iter().enumerate() {
         // The next unit to read: none when it is held.
         let next: Option<&Unit> = units.get(i + 1).filter(|_| held(i + 1).is_none());
-        let moe = matches!(unit.kind, UnitKind::Layer(l) if matches!(t.refs.layers[l].ffn, Ffn::Moe { .. }));
+        let is_moe = |l: usize| matches!(t.refs.layers[l].ffn, Ffn::Moe { .. });
+        let moe = matches!(unit.kind, UnitKind::Layer(l) if is_moe(l));
+        // A held mixture of experts' layer next: its experts are read ahead.
+        let ahead = match units.get(i + 1).map(|u| &u.kind) {
+            Some(UnitKind::Layer(l2)) if is_moe(*l2) => held(i + 1).map(|s| (*l2, s)),
+            _ => None,
+        };
         if !moe {
             next.into_iter().for_each(|n| start(io, &n.ranges));
         }
@@ -66,7 +72,9 @@ pub fn wave(
         };
         let cx = t.cx(core);
         match unit.kind {
-            UnitKind::Layer(l) if moe => moe_layer(t, io, core, l, (rows, &mut h, kvs), next)?,
+            UnitKind::Layer(l) if moe => {
+                moe_layer(t, io, core, l, (rows, &mut h, kvs), next, ahead)?
+            }
             UnitKind::Layer(l) => apply_layer(cx, l, rows, &mut h, kvs),
             UnitKind::Head { first, rows: n } => {
                 head(cx, &t.plan.out_norm, &h, logits_for, first, n, &mut logits)

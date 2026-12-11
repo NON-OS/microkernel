@@ -71,7 +71,8 @@ impl Streamed {
 }
 
 /// What a streamed run keeps in memory: whole units held (`held=<MiB>`)
-/// and routed experts kept across waves (`cache=<MiB>`).
+/// and routed experts kept across waves (`cache=<MiB>`), predicted and
+/// read ahead with `predict`.
 pub struct Keeping {
     pub held: Option<Held>,
     pub recent: Option<RefCell<Recent>>,
@@ -91,7 +92,12 @@ impl Keeping {
             Some(b) => Some(Held::load(plan, io, b).map_err(|e| format!("held: {e:?}"))?),
             None => None,
         };
-        Ok(Keeping { held, recent: mib(words, "cache")?.map(|b| RefCell::new(Recent::new(b))) })
+        let predict = words.iter().any(|w| w == "predict");
+        let recent = mib(words, "cache")?.map(|b| match predict {
+            true => Recent::new(b).predicting(),
+            false => Recent::new(b),
+        });
+        Ok(Keeping { held, recent: recent.map(RefCell::new) })
     }
 
     pub fn hooks(&self) -> Hooks<'_> {
@@ -105,10 +111,12 @@ impl Keeping {
         if let Some(r) = &self.recent {
             let r = r.borrow();
             out += &format!(
-                "; experts kept {} MiB: {} hits, {} misses",
+                "; experts kept {} MiB: {} hits, {} misses; {} predicted, {} used",
                 r.held() >> 20,
                 r.hits,
-                r.misses
+                r.misses,
+                r.predicted,
+                r.predicted_used
             );
         }
         out
