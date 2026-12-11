@@ -32,6 +32,9 @@ pub struct Transfer {
     pub status: i32,
     pub total: u32,
     pub bytes: Vec<u8>,
+    /// A hardware receipt (RECEIPT), not a container: carried only once the
+    /// person approved its digest, kept by digest, never served to a GET.
+    pub receipt: bool,
 }
 
 #[derive(Default)]

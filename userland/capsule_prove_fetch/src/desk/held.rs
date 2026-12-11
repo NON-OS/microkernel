@@ -28,7 +28,10 @@ use super::transfer::{Desk, Transfer};
 impl Desk {
     fn this(&mut self, listing_id: &[u8; 32], anchor: &[u8; 32]) -> Option<&mut Transfer> {
         let t = self.t.as_mut()?;
-        (t.stage != Stage::Receiving && t.anchor == *anchor && t.listing_id == *listing_id)
+        (!t.receipt
+            && t.stage != Stage::Receiving
+            && t.anchor == *anchor
+            && t.listing_id == *listing_id)
             .then_some(t)
     }
 
@@ -54,7 +57,9 @@ impl Desk {
         }
         let (stage, status, total, bytes) = (Stage::Downloading, 0, 0, Vec::new());
         let (listing_id, anchor) = (*listing_id, *anchor);
-        self.t = Some(Transfer { owner: 0, listing_id, anchor, stage, status, total, bytes });
+        let receipt = false;
+        self.t =
+            Some(Transfer { owner: 0, listing_id, anchor, stage, status, total, bytes, receipt });
         Err(PENDING)
     }
 

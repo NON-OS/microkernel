@@ -90,6 +90,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aedcfb3409746eddb02b9e19ebda1c3394f759a152e48ee875a0844d1b955484"
 
 [[package]]
+name = "hwreport_seal"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+]
+
+[[package]]
 name = "isolation_stark"
 version = "0.1.0"
 dependencies = [
@@ -153,6 +160,7 @@ name = "proof_abi_proofs"
 version = "0.1.0"
 dependencies = [
  "blake3",
+ "hwreport_seal",
  "isolation_stark",
  "nonos-attest-path",
  "nonos-device-attest",

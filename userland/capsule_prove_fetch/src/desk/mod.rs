@@ -21,6 +21,7 @@ mod head;
 mod held;
 mod http;
 mod put;
+mod receipt;
 mod relay;
 mod reply;
 mod transfer;
@@ -28,8 +29,8 @@ mod verdict;
 
 pub use answer::{answer, Caller};
 pub use head::Refused;
-pub use http::{get_request, put_request};
-pub use relay::{OP_MS, READ_TOR_MS, READ_NYM_MS, RELAY, ROTATIONS};
+pub use http::{get_request, path, put_request, receipt_path};
+pub use relay::{OP_MS, READ_NYM_MS, READ_TOR_MS, RELAY, ROTATIONS};
 pub use reply::{Read, Reply};
 pub use transfer::Desk;
 pub use verdict::verdict;

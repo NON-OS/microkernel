@@ -17,6 +17,7 @@ path = "src/lib.rs"
 
 [dependencies]
 nonos_proof_abi = { path = "../nonos_proof_abi" }
+hwreport_seal = { path = "../hwreport_seal" }
 isolation_stark = { path = "../isolation_stark", features = ["parallel"] }
 # With its default features, so the one real proof runs on every core.
 nonos-device-attest = { path = "../../nonos-device-attest" }

@@ -15,12 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One request against the desk. PUT answers app.store only; GET and STATUS
-//! app.store and market.index. Anyone else is EPERM, before its
-//! body is read.
+//! app.store and market.index; RECEIPT anyone, since only the person yes
+//! on the console lets it leave (carry.rs), and STATUS its own sender too.
+//! Anyone else is EPERM, before its body is read.
 
 use alloc::vec::Vec;
 
-use nonos_proof_abi::wire::fetch::{anchor_of_body, get_of, Put, GET, PUT, STATUS};
+use nonos_proof_abi::wire::fetch::{anchor_of_body, get_of, Chunk, Put, GET, PUT, RECEIPT, STATUS};
 use nonos_proof_abi::wire::Header;
 
 use super::errno::{EINVAL, ENOENT, EPERM};
@@ -38,9 +39,12 @@ pub struct Caller {
 
 pub fn answer(desk: &mut Desk, c: Caller, h: &Header, body: &[u8]) -> (i32, Vec<u8>) {
     let none = |s: i32| (s, Vec::new());
+    let sender = desk.t.as_ref().is_some_and(|t| t.receipt && c.pid != 0 && t.owner == c.pid);
     let allowed = match h.op {
         PUT => c.store,
-        GET | STATUS => c.store || c.index,
+        GET => c.store || c.index,
+        STATUS => c.store || c.index || sender,
+        RECEIPT => c.pid != 0,
         _ => return none(EINVAL),
     };
     if !allowed {
@@ -49,6 +53,11 @@ pub fn answer(desk: &mut Desk, c: Caller, h: &Header, body: &[u8]) -> (i32, Vec<
     match h.op {
         PUT => match Put::decode(body).map(|p| desk.put(c.pid, &p)) {
             Some(Ok(a)) => (0, a.map_or(Vec::new(), |a| a.to_vec())),
+            Some(Err(s)) => none(s),
+            None => none(EINVAL),
+        },
+        RECEIPT => match Chunk::decode(body).map(|r| desk.receipt(c.pid, &r)) {
+            Some(Ok(d)) => (0, d.map_or(Vec::new(), |d| d.to_vec())),
             Some(Err(s)) => none(s),
             None => none(EINVAL),
         },

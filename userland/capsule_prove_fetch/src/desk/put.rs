@@ -44,6 +44,7 @@ impl Desk {
                 status: 0,
                 total: p.total,
                 bytes: Vec::with_capacity(p.total as usize),
+                receipt: false,
             });
         }
         let Some(t) = self.t.as_mut().filter(|t| t.stage == Stage::Receiving) else {

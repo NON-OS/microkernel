@@ -17,29 +17,33 @@
 //! One upload or download, carried to its end: on the route the person
 //! chose, which must be Nym or Tor, to the pinned relay, over TLS with
 //! the chain checked, within the budgets in desk/relay.rs. Frames that come
-//! in meanwhile are answered from the desk between reads and writes.
+//! in meanwhile are answered from the desk between reads and writes. A
+//! hardware receipt goes only once the kernel hands over the person
+//! approval for its digest (MkSendConsentTake), taken after the relay and
+//! the route are known good, so a refusal there spends no approval.
 
 use alloc::vec::Vec;
 
-use nonos_libc::mk_uptime_ms;
-use nonos_proof_abi::wire::fetch::{Stage, NO_RELAY, RELAY, ROUTE};
+use nonos_libc::{mk_send_consent_take, mk_uptime_ms};
+use nonos_proof_abi::wire::fetch::{Stage, NOT_APPROVED, NO_RELAY, RELAY, ROUTE};
 use nonos_route_link::{Route, RouteStream};
 
-use crate::desk::{get_request, put_request, Desk};
-use crate::desk::{OP_MS, READ_TOR_MS, READ_NYM_MS, RELAY as PINNED, ROTATIONS};
+use crate::desk::{get_request, path, put_request, receipt_path, Desk};
+use crate::desk::{OP_MS, READ_NYM_MS, READ_TOR_MS, RELAY as PINNED, ROTATIONS};
 use crate::io::RouteIo;
 
 pub fn run(desk: &mut Desk, buf: &mut [u8]) {
     let Some(t) = desk.t.as_ref() else { return };
-    let (anchor, up) = (t.anchor, t.stage == Stage::Uploading);
+    let (anchor, up, receipt) = (t.anchor, t.stage == Stage::Uploading, t.receipt);
     let body = if up { Some(t.bytes.clone()) } else { None };
     let mut between = || crate::serve::drain(desk, buf);
-    let got = carry(&anchor, body.as_deref(), &mut between);
+    let got = carry(&anchor, receipt, body.as_deref(), &mut between);
     desk.finish(got);
 }
 
 fn carry(
     anchor: &[u8; 32],
+    receipt: bool,
     body: Option<&[u8]>,
     between: &mut dyn FnMut(),
 ) -> Result<Vec<u8>, i32> {
@@ -50,9 +54,13 @@ fn carry(
         Route::Anon(_) => READ_TOR_MS,
         Route::Direct | Route::Down(_) => return Err(ROUTE),
     };
+    if receipt && mk_send_consent_take(anchor) != 0 {
+        return Err(NOT_APPROVED);
+    }
     let until = mk_uptime_ms().saturating_add(OP_MS);
     let req = match body {
-        Some(b) => put_request(host, anchor, b),
+        Some(b) if receipt => put_request(host, &receipt_path(anchor), b),
+        Some(b) => put_request(host, &path(anchor), b),
         None => get_request(host, anchor),
     };
     for _ in 0..ROTATIONS {

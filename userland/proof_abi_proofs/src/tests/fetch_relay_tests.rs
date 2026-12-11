@@ -17,7 +17,8 @@
 //! What fetch says to the relay and how it reads the answer: a path under
 //! the hex of the anchor, a head and a body of exactly its length, nothing more.
 
-use crate::fetch_desk::{get_request, put_request, verdict, Read, Refused, Reply};
+use crate::fetch_desk::{get_request, path, put_request, receipt_path, verdict};
+use crate::fetch_desk::{Read, Refused, Reply};
 
 #[test]
 fn requests_name_the_anchor_and_carry_the_container() {
@@ -30,9 +31,12 @@ fn requests_name_the_anchor_and_carry_the_container() {
             "ab".repeat(32)
         )
     );
-    let put = put_request("r", &a, b"NPRF..");
+    let put = put_request("r", &path(&a), b"NPRF..");
     assert!(put.starts_with(format!("PUT /v1/proof/{} HTTP/1.1\r\n", "ab".repeat(32)).as_bytes()));
     assert!(put.ends_with(b"Content-Length: 6\r\nConnection: close\r\n\r\nNPRF.."));
+    let sent = put_request("r", &receipt_path(&a), b"NONOS-HWRECEIPT");
+    assert!(sent.starts_with(format!("PUT /v1/receipt/{} HTTP/1.1\r\n", "ab".repeat(32)).as_bytes()));
+    assert!(sent.ends_with(b"Content-Length: 15\r\nConnection: close\r\n\r\nNONOS-HWRECEIPT"));
 }
 
 #[test]

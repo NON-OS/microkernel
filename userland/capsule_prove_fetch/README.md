@@ -36,6 +36,17 @@ anchor on the way out and on the way back. It is `no_std`.
   whose anchor, under the listing asked for, is the anchor asked for; else
   it is `ANCHOR` and nothing of it is kept (`src/desk/finish.rs`). A held
   container is answered from memory, 64 KiB at a time (`src/desk/held.rs`).
+- **Hardware receipts.** RECEIPT (op 4) takes a sealed hardware receipt
+  (`hwreport_seal`) in ordered chunks, from any caller with a pid, since
+  the gate is the person, not the caller. The last chunk is kept only when
+  the bytes are a sealed receipt, else `NOT_RECEIPT`; it is named by its
+  send digest, which STATUS takes from its sender or the readers, and it
+  is never served to a GET (`src/desk/receipt.rs`). Before uploading it,
+  and only once the relay and the route are known good, fetch asks the
+  kernel for the person approval of that digest (`MkSendConsentTake`,
+  which needs Network); without it the transfer fails `NOT_APPROVED` and
+  nothing is sent. The bytes go to `PUT /v1/receipt/<digest hex>` and are
+  let go once carried (`src/carry.rs`, `src/desk/finish.rs`).
 - **The relay.** A content-addressed store keyed by anchor and trusted for
   nothing (`src/desk/http.rs`). Its answer is one `Content-Length`, at most
   1 MiB; chunked, unsized or longer is refused (`src/desk/reply.rs`,
@@ -53,7 +64,7 @@ anchor on the way out and on the way back. It is `no_std`.
 The endpoint is `service:5202:nonos.prove.fetch`. Requests arrive with
 `MkIpcRecvFrom`, which names the sending pid, and each is answered with
 `MkIpcReply`. The frame is `nonos_proof_abi::wire::fetch` (`FETCH_MAGIC`):
-PUT chunks, GET by anchor and STATUS, each answered with the transfer
+PUT chunks, GET by anchor, STATUS and RECEIPT chunks, each answered with the transfer
 stage or a negative errno (`src/desk/errno.rs`).
 
 ## Capabilities

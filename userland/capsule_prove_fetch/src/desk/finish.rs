@@ -16,7 +16,8 @@
 
 //! The end of an upload or download. A download is kept only when its bytes
 //! are a container whose anchor, under the listing asked for, is the anchor
-//! asked for; else it is ANCHOR, and nothing of it is kept.
+//! asked for; else it is ANCHOR, and nothing of it is kept. A receipt
+//! bytes are let go either way: it is sent, not held.
 
 use alloc::vec::Vec;
 
@@ -40,6 +41,9 @@ impl Desk {
                     t.bytes = b;
                 }
                 (t.stage, t.status, t.total) = (Stage::Held, 0, t.bytes.len() as u32);
+                if t.receipt {
+                    t.bytes = Vec::new();
+                }
             }
             Ok(_) => (t.stage, t.status, t.bytes) = (Stage::Failed, ANCHOR, Vec::new()),
             Err(s) => (t.stage, t.status, t.bytes) = (Stage::Failed, s, Vec::new()),

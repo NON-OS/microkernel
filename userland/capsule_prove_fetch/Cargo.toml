@@ -4,7 +4,9 @@
 # the proof relay over Nym or Tor, never directly. It uploads only bytes
 # that are a container, under the anchor it recomputes, and keeps a download
 # only when it hashes to the anchor asked for: the relay is trusted for
-# nothing, and fetch is never a general egress. Its pure half (src/desk)
+# nothing, and fetch is never a general egress. It also carries a sealed
+# hardware receipt, and only once the person approved its digest on the
+# console (MkSendConsentTake). Its pure half (src/desk)
 # runs on the host in userland/prove_fetch_proofs as it ships.
 
 [package]
@@ -25,6 +27,8 @@ nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_cap = { package = "nonos-cap", path = "../nonos_cap" }
 # The wire, the container and its anchor. STARKs at the commit of the lock.
 nonos_proof_abi = { path = "../nonos_proof_abi" }
+# The frame of a hardware receipt and send digest (RECEIPT).
+hwreport_seal = { path = "../hwreport_seal" }
 # The network the person chose, and TLS with the chain checked.
 nonos_route_link = { path = "../nonos_route_link" }
 nonos_tls = { path = "../nonos_tls" }

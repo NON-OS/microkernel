@@ -2,7 +2,8 @@
 # containers between app.store or market.index and the proof relay, over Nym
 # or Tor and never directly. It uploads only bytes that are a container,
 # under the anchor it recomputes, and keeps a download only when it hashes
-# to the anchor asked for, so it is never a general egress.
+# to the anchor asked for, so it is never a general egress. A sealed
+# hardware receipt goes too, only once the person approved its digest.
 #
 #   0x01   CoreExec   run at all
 #   0x04   Network    the route to the relay
