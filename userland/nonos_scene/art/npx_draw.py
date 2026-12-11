@@ -99,6 +99,22 @@ def encode(pic, frames=1, dark=None, first=()):
     return bytes(out)
 
 
+def encode_plain(values, w, h):
+    """An .npx with no palette whose indices are numbers, not colours (the
+    towers' window map)."""
+    if max(values) > 255:
+        raise ValueError("a value past 255, more than an .npx holds")
+    out = bytearray(b"NPX1") + struct.pack("<HHBB", w, h, 1, 0) + b"\x00"
+    k = 0
+    while k < len(values):
+        run = 1
+        while k + run < len(values) and run < 255 and values[k + run] == values[k]:
+            run += 1
+        out += bytes((run, values[k]))
+        k += run
+    return bytes(out)
+
+
 def write(path, pic, frames=1, dark=None, first=()):
     with open(path, "wb") as f:
         f.write(encode(pic, frames, dark, first))

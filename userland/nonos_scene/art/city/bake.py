@@ -17,7 +17,8 @@
 
 """Bake the pack art of the city (src/, Warped City by Luis Zuno, public domain)
 into the palette-indexed, run-length images nonos_scene reads
-(baked/*.npx). The sky, the catwalk and the struts are drawn by draw_sky.py.
+(baked/*.npx). The sky, the catwalk and the struts are drawn by
+draw_sky.py, the towers and their window map by draw_towers.py.
 
 Run from this directory with Pillow installed; commit baked/ with src/.
 
@@ -28,7 +29,6 @@ the unlit twin of colour, for the towers' windows), then (run, index) byte
 pairs covering the image row by row.
 """
 
-import json
 import os
 import struct
 import sys
@@ -37,10 +37,6 @@ from PIL import Image
 
 SRC = "src"
 OUT = "baked"
-# The towers' window glass: the greens of lit panes and of blinds.
-GLASS = {(65, 128, 99), (209, 247, 186), (110, 196, 108), (70, 172, 120),
-         (165, 236, 150), (37, 237, 207), (25, 78, 67)}
-GROUPS = 6
 
 
 def load(name):
@@ -108,68 +104,6 @@ def breathe(img, waist):
     out.paste((0, 0, 0, 0), (0, 0, img.width, waist))
     out.alpha_composite(top, (0, 1))
     return out
-
-
-def unlit(c):
-    """The colour of a pane with its light off: a deep teal at its brightness.
-    Anything that is not glass stays as it is."""
-    if c not in GLASS:
-        return c
-    l = (c[0] * 0.2 + c[1] * 0.7 + c[2] * 0.1) / 255
-    return (int(8 + 20 * l), int(22 + 40 * l), int(28 + 40 * l))
-
-
-def towers():
-    m = json.load(open(os.path.join(SRC, "towers-map.json")))
-    ts = load("towers-tiles.png")
-    cols = ts.width // 16
-    img = Image.new("RGBA", (m["width"] * 16, m["height"] * 16), (0, 0, 0, 0))
-    lay = [l for l in m["layers"] if l["name"] == "Main Layer"][0]
-    for i, g in enumerate(lay["data"]):
-        g &= 0x1FFFFFFF
-        if g:
-            g -= 1
-            tile = ts.crop(((g % cols) * 16, (g // cols) * 16, (g % cols) * 16 + 16, (g // cols) * 16 + 16))
-            img.alpha_composite(tile, ((i % m["width"]) * 16, (i // m["width"]) * 16))
-    img = img.crop((0, img.height - 200, 1040, img.height))
-    return img
-
-
-def rooms(img):
-    """Each window, a connected patch of glass (panes and slats joined),
-    numbered from 1 left to right; window n is in group (n - 1) % GROUPS,
-    so the windows of each group are spread across the city."""
-    w, h = img.size
-    px = img.load()
-    glass = [[px[x, y][3] > 128 and px[x, y][:3] in GLASS for x in range(w)] for y in range(h)]
-    label = [[0] * w for _ in range(h)]
-    found = []
-    for y in range(h):
-        for x in range(w):
-            if glass[y][x] and not label[y][x]:
-                stack, pts = [(x, y)], []
-                label[y][x] = -1
-                while stack:
-                    cx, cy = stack.pop()
-                    pts.append((cx, cy))
-                    for dy in (-2, -1, 0, 1, 2):
-                        for dx in (-2, -1, 0, 1, 2):
-                            nx, ny = cx + dx, cy + dy
-                            if 0 <= nx < w and 0 <= ny < h and glass[ny][nx] and not label[ny][nx]:
-                                label[ny][nx] = -1
-                                stack.append((nx, ny))
-                found.append(pts)
-    found.sort(key=lambda pts: (min(p[0] for p in pts) // 48, min(p[1] for p in pts)))
-    out = [0] * (w * h)
-    for n, pts in enumerate(found):
-        for (x, y) in pts:
-            out[y * w + x] = n + 1
-    return out, len(found)
-
-
-NAVY = [(14, 10, 14), (28, 30, 44), (46, 52, 72), (70, 80, 108)]
-CYAN = [(110, 240, 240), (40, 140, 150)]
-SCARF = [(186, 48, 52), (112, 28, 34), (232, 104, 92)]
 
 
 def shinobi(img, step, running):
@@ -259,10 +193,6 @@ def shinobi(img, step, running):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    t = towers()
-    write("towers", t, dark=unlit)
-    grid, n = rooms(t)
-    write("towers-rooms", None, plain=(grid, t.size))
     for name in ("control-box-1", "control-box-2", "control-box-3", "hotel-sign", "antenna"):
         write(name, load(name + ".png"))
     write("monitor", strip([load(f"monitor-face-{i}.png") for i in range(1, 5)]), frames=4)
@@ -279,7 +209,6 @@ def main():
     write("vendor", strip([keeper, breathe(keeper, 30)]), frames=2)
     write("hero-idle", strip([shinobi(load(f"Idle{i}.png"), i, False) for i in range(1, 5)]), frames=4)
     write("hero-run", strip([shinobi(load(f"Run{i}.png"), i, True) for i in range(1, 9)]), frames=8)
-    print(f"baked: {n} windows in {GROUPS} groups")
 
 
 if __name__ == "__main__":
