@@ -4,17 +4,20 @@
 pragma solidity 0.8.31;
 import {INoxMachineBondTypes} from "../../src/interfaces/INoxMachineBondTypes.sol";
 import {WorkFixture} from "../helpers/WorkFixture.sol";
+import {DisputeHandler} from "./DisputeHandler.sol";
 import {WorkHandler} from "./WorkHandler.sol";
 
 /// @notice INVARIANTS.md I1, I2, I3, I8, I11 and I13 under random sequences of
-/// purchases, escrow, channels, bounties, withdrawals and time.
+/// purchases, escrow, contested escrow judged and appealed at random,
+/// channels, bounties, withdrawals and time.
 contract WorkInvariants is WorkFixture {
     WorkHandler internal handler;
+    DisputeHandler internal disputes;
     uint256 internal supply;
 
     function setUp() public override {
         super.setUp();
-        grow(3);
+        grow(9);
         bytes32[] memory paid = new bytes32[](2);
         bytes32[] memory escrowed = new bytes32[](2);
         paid[0] = listed(city[0], listing(1, 1, 7 ether, makeAddr("creator a"), bytes32(0)));
@@ -23,6 +26,8 @@ contract WorkInvariants is WorkFixture {
         escrowed[1] = listed(city[0], listing(2, 3, 1 ether, makeAddr("creator a"), bytes32(0)));
         handler = new WorkHandler(work, nox, paid, escrowed);
         targetContract(address(handler));
+        disputes = new DisputeHandler(work, jury, bond, escrowed);
+        targetContract(address(disputes));
         supply = nox.totalSupply();
     }
 
