@@ -16,10 +16,12 @@
 """tools/nonos-proving-bench: the proofs NONOS makes, timed on this machine.
 
     tools/nonos-proving-bench [--starks DIR] [--only transfer|device|capsules]
-                              [--threads 1,4] [--slots 170]
+                              [--threads 1,4] [--simd best,neon,scalar]
+                              [--reps 5] [--slots 170]
 
 transfer  stark8 proving one T1 transfer, in a STARKs checkout (--starks),
-          at each thread count; each line is t1_row output (prove_s, bytes).
+          at each thread count and SIMD level (NONOS_PROVER_SIMD; best is
+          the fastest the processor has), the median of --reps runs.
 device    one anonymous device proof and its check (nonos-device-attest).
 capsules  N capsule slots cold, as a comparison; 170 is the x86_64 set.
 
@@ -39,6 +41,8 @@ def main():
     ap.add_argument("--starks", type=Path, help="a NON-OS/STARKs checkout, for transfer")
     ap.add_argument("--only", choices=["transfer", "device", "capsules"])
     ap.add_argument("--threads", default="1,4", help="thread counts, comma-separated")
+    ap.add_argument("--simd", default="best", help="transfer SIMD levels: best, neon, scalar")
+    ap.add_argument("--reps", type=int, default=1, help="transfer runs per level, interleaved")
     ap.add_argument("--slots", type=int, default=170, help="capsule slots for capsules")
     a = ap.parse_args()
     threads = [int(t) for t in a.threads.split(",") if t]
@@ -51,7 +55,8 @@ def main():
     ok = True
     for m in modes:
         if m == "transfer":
-            ok &= transfer.run(a.starks.resolve(), threads)
+            levels = [lv for lv in a.simd.split(",") if lv]
+            ok &= transfer.run(a.starks.resolve(), threads, levels, max(a.reps, 1))
         elif m == "device":
             ok &= device.run(threads)
         else:

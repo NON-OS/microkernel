@@ -17,22 +17,38 @@
 STARKs repository measures (t1lab, t1_row), at each thread count."""
 
 import os
+import statistics
 import subprocess
 from pathlib import Path
 
 SHAPE = ["6", "27", "20", "20", "20", "6", "k25", "compact", "transfer"]
 
 
-def run(starks: Path, threads):
-    """Build t1_row in a STARKs checkout, then one line per thread count."""
+def run(starks: Path, threads, levels=("best",), reps=1):
+    """Build t1_row in a STARKs checkout, then one line per thread count and
+    SIMD level: the median, least and greatest prove_s over `reps` runs, the
+    levels interleaved so a drift in the machine falls on each alike. A level
+    is NONOS_PROVER_SIMD (neon, scalar), best leaving it unset."""
     subprocess.run(["cargo", "build", "--release", "--quiet", "-p", "t1lab", "--bin", "t1_row"],
                    cwd=starks, check=True)
     tool = starks / "target" / "release" / "t1_row"
     ok = True
     for t in threads:
-        env = dict(os.environ, NONOS_PROVER_THREADS=str(t))
-        r = subprocess.run([str(tool), *SHAPE], cwd=starks, env=env, capture_output=True, text=True)
-        last = (r.stdout.strip().splitlines() or ["no output"])[-1]
-        print(f"transfer, {t} threads: {last}")
-        ok = ok and r.returncode == 0 and "prove_s=" in last
+        times = {lv: [] for lv in levels}
+        for _ in range(reps):
+            for lv in levels:
+                env = dict(os.environ, NONOS_PROVER_THREADS=str(t))
+                env.pop("NONOS_PROVER_SIMD", None)
+                if lv != "best":
+                    env["NONOS_PROVER_SIMD"] = lv
+                r = subprocess.run([str(tool), *SHAPE], cwd=starks, env=env,
+                                   capture_output=True, text=True)
+                kv = dict(x.split("=", 1) for x in r.stdout.split() if "=" in x)
+                ok = ok and r.returncode == 0 and "prove_s" in kv
+                if "prove_s" in kv:
+                    times[lv].append(float(kv["prove_s"]))
+        for lv, v in times.items():
+            v = sorted(v) or [float("nan")]
+            print(f"transfer, {t} threads, simd {lv}: median {statistics.median(v):.2f} s, "
+                  f"min {v[0]:.2f}, max {v[-1]:.2f}, {len(v)} runs")
     return ok
