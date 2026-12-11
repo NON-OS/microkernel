@@ -23,7 +23,7 @@
 use alloc::vec::Vec;
 
 use nonos_eth_rpc::{parse_logs, request_logs};
-use nonos_settle_proto::{delivered as from_log, log_pages, DELIVERED_TOPIC, EPROTO, MAX_KEYS};
+use nonos_settle_proto::{delivered as from_log, keep, log_pages, DELIVERED_TOPIC, EPROTO};
 
 use crate::net::Rpc;
 
@@ -45,9 +45,7 @@ pub(super) fn scan(
             .filter(|l| l.address == *escrow)
             .filter_map(|l| from_log(&l.topics, &l.data))
         {
-            if out.len() <= MAX_KEYS || (pair.0 == *ask && !out.iter().any(|p| p.0 == *ask)) {
-                out.push(pair);
-            }
+            keep(&mut out, pair, ask);
         }
     }
     Ok(out)

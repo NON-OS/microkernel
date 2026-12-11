@@ -32,6 +32,7 @@ mod callers;
 mod chain;
 mod channel_state;
 mod delivered_log;
+mod escrow_held;
 mod estimate;
 mod fetch;
 mod frame;
@@ -63,7 +64,8 @@ mod view;
 mod views;
 
 pub use callers::*;
-pub use delivered_log::{delivered, DeliveredKeys, DELIVERED, DELIVERED_TOPIC, MAX_KEYS};
+pub use delivered_log::{delivered, keep, DeliveredKeys, DELIVERED, DELIVERED_TOPIC, MAX_KEYS};
+pub use escrow_held::{escrow_page, HeldEscrow, ESCROW_IDLE_MS, SEALED_MIN};
 pub use estimate::{intent_estimate, is_credit_withdrawal};
 pub use fetch::*;
 pub use frame::{reply, reply_body, request, status_reply, ReplyError};
