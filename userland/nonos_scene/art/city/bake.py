@@ -18,7 +18,8 @@
 """Bake the pack art of the city (src/, Warped City by Luis Zuno, public domain)
 into the palette-indexed, run-length images nonos_scene reads
 (baked/*.npx). The sky, the catwalk and the struts are drawn by
-draw_sky.py, the towers and their window map by draw_towers.py.
+draw_sky.py, the towers and their window map by draw_towers.py, the props
+by draw_props.py and draw_signs.py.
 
 Run from this directory with Pillow installed; commit baked/ with src/.
 
@@ -193,15 +194,6 @@ def shinobi(img, step, running):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name in ("control-box-1", "control-box-2", "control-box-3", "hotel-sign", "antenna"):
-        write(name, load(name + ".png"))
-    write("monitor", strip([load(f"monitor-face-{i}.png") for i in range(1, 5)]), frames=4)
-    write("neon", strip([load(f"banner-big-{i}.png") for i in range(1, 5)]), frames=4)
-    write("scroll", strip([load(f"banner-scroll-{i}.png") for i in range(1, 5)]), frames=4)
-    write("lamp", strip([load(f"lights{i}.png") for i in range(1, 5)]), frames=4)
-    write("market", strip([load(f"banner-sushi-{i}.png") for i in range(1, 4)]), frames=3)
-    write("board", strip([load(f"board-{i}.png") for i in range(1, 5)]), frames=4)
-    write("busy", strip([load(f"busy-{i}.png") for i in range(1, 5)]), frames=4)
     # The keeper is the android at rest: the pack other two idle frames
     # draw and aim its rifle, which a shopkeeper has no business doing, so
     # its idle is the first frame and that frame breathing out.
