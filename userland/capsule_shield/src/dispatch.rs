@@ -32,6 +32,9 @@ pub(crate) fn dispatch(op: u16, body: &str) -> (i32, String) {
         OP_OPEN_KEY => job("open", opening(f, ops::open_key)),
         OP_LOCK => now(ops::lock()),
         OP_POOL_ADDRESS => now(opening(f, ops::pool_address)()),
+        OP_POOL_OPEN => now(opening(f, ops::pool_open)()),
+        OP_POOL_STATE => now(ops::pool_state()),
+        OP_POOL_SYNC => job("pool sync", ops::pool_sync),
         OP_RESULT => answer(STATUS_OK, &jobs::result()),
         OP_CANCEL => now(ops::cancel()),
         OP_FRESH_ADDRESS if fields.first() == Some(&FRESH_ONCE) => {

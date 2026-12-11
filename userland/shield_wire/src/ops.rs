@@ -68,6 +68,23 @@ pub const OP_RESULT: u16 = 15;
 /// stays. Answered at once, whatever the store is doing.
 pub const OP_LOCK: u16 = 16;
 /// The address of the shielded pool account at tree depth 26 the recovery
-/// words open: account 0, as `address` (nonos1 text) and `fingerprint`.
+/// words open: account 0, as `address` (nox1 text) and `fingerprint`.
 /// Fields: the words, space separated. Answered at once; nothing stored.
 pub const OP_POOL_ADDRESS: u16 = 19;
+/// Open the account of the recovery words on one deployment of the pool at
+/// tree depth 26. Fields: the chain id, the 0x address of the pool, the
+/// block it was deployed in, then the words, space separated. Answered at
+/// once with `address` and `fingerprint`; the keys stay until LOCK, and
+/// nothing is stored.
+pub const OP_POOL_OPEN: u16 = 20;
+/// Read the logs of that pool to the head of the chain and find the notes
+/// of the account. A job; its RESULT holds `head`, `events` and the values
+/// of POOL_STATE.
+pub const OP_POOL_SYNC: u16 = 21;
+/// What the open account of the depth 26 pool holds, as of the last sync:
+/// `open` (0 or 1), then `chain`, `pool`, `address`, `read_to` (the next
+/// block a sync reads, absent before the first), `transfers` and `waiting`
+/// (the records settled and the payments not yet in the tree, of anyone),
+/// and one `held` value an asset, `0x asset|spendable|pending|notes`, in
+/// units of the pool, ETH first. Answered at once.
+pub const OP_POOL_STATE: u16 = 22;

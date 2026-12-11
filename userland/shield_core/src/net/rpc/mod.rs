@@ -18,7 +18,8 @@ mod request;
 mod response;
 
 pub use fetch::{
-    call_over_tor, calls_at_over_tor, calls_over_tor, head_over_tor, page_over_tor, pages_over_tor,
+    ask_over_tor, call_over_tor, calls_at_over_tor, calls_over_tor, head_over_tor, page_over_tor,
+    pages_over_tor,
 };
 pub(crate) use http::{exchange, post};
 pub use request::{block_number, eth_call, eth_call_batch, eth_call_batch_at, get_logs};
