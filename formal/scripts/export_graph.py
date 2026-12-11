@@ -158,10 +158,6 @@ def status(row, tree_axioms):
     return 'proved'
 
 
-class Clash(Exception):
-    """Two imported modules declare one name: they cannot share an environment."""
-
-
 def run_lean(cwd, run, prefixes, imports, env):
     with tempfile.TemporaryDirectory() as tmp:
         lean_file = Path(tmp) / 'Export.lean'
@@ -173,22 +169,82 @@ def run_lean(cwd, run, prefixes, imports, env):
         r = subprocess.run(run + [str(lean_file)], cwd=cwd, env=e, capture_output=True, text=True)
         print(f'export_graph: {len(imports)} modules, exit {r.returncode}', file=sys.stderr)
         if r.returncode != 0 or not out.exists():
-            if 'environment already contains' in r.stdout + r.stderr and len(imports) > 1:
-                raise Clash()
             sys.exit(f'export_graph: Lean failed in {cwd}:\n{r.stdout}{r.stderr}')
         return json.loads(out.read_text())
 
 
+READER = r"""
+import Lean
+open Lean in
+#eval show IO Unit from do
+  let mods := (← IO.FS.readFile ((← IO.getEnv "EXPORT_MODULES").getD "")).splitOn "\n"
+    |>.filter (· ≠ "")
+  let mut out : Array Json := #[]
+  for m in mods do
+    let (md, _) ← readModuleData (← findOLean m.toName)
+    out := out.push (Json.mkObj [("module", toJson m),
+      ("imports", toJson (md.imports.map (·.module.toString))),
+      ("names", toJson (md.constNames.map (·.toString)))])
+  IO.FS.writeFile ((← IO.getEnv "EXPORT_OUT").getD "") (Json.compress (Json.arr out))
+"""
+
+
+def plan(cwd, run, imports, env):
+    """Batches of modules that share an environment. Separately extracted
+    crates can declare the same name, and two such modules cannot be imported
+    together. The declared names and imports of every module are read from
+    its .olean, without building an environment, and the modules are packed
+    first fit into batches whose import closures declare no name twice."""
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "mods.txt").write_text("\n".join(imports))
+        (Path(tmp) / "Read.lean").write_text(READER)
+        e = dict(os.environ, **(env or {}))
+        e["EXPORT_MODULES"] = str(Path(tmp) / "mods.txt")
+        e["EXPORT_OUT"] = str(Path(tmp) / "mods.json")
+        r = subprocess.run(run + [str(Path(tmp) / "Read.lean")], cwd=cwd, env=e,
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.exit(f"export_graph: reading modules failed:\n{r.stdout}{r.stderr}")
+        info = {m["module"]: m for m in json.loads((Path(tmp) / "mods.json").read_text())}
+    closure = {}
+
+    def clo(m):
+        if m not in closure:
+            closure[m] = {m}
+            for i in info[m]["imports"]:
+                if i in info:
+                    closure[m] |= clo(i)
+        return closure[m]
+    owners = {}
+    for m, r in info.items():
+        for n in r["names"]:
+            owners.setdefault(n, set()).add(m)
+    rivals = {}
+    for ms in owners.values():
+        if len(ms) > 1:
+            for m in ms:
+                rivals.setdefault(m, set()).update(ms - {m})
+    batches = []
+    for m in imports:
+        c = clo(m)
+        ban = set().union(*(rivals.get(x, set()) for x in c))
+        for b in batches:
+            if not (c & b["ban"]) and not (ban & b["clo"]):
+                b["mods"].append(m)
+                b["clo"] |= c
+                b["ban"] |= ban
+                break
+        else:
+            batches.append({"mods": [m], "clo": set(c), "ban": ban})
+    return [b["mods"] for b in batches]
+
+
 def run_batched(cwd, run, prefixes, imports, env):
-    """Every module once. Modules of separately extracted crates can declare
-    the same name and cannot be imported together; a batch that clashes is
-    split in two, so each part is imported where it can be."""
-    try:
-        return run_lean(cwd, run, prefixes, imports, env)
-    except Clash:
-        half = len(imports) // 2
-        return run_batched(cwd, run, prefixes, imports[:half], env) + \
-            run_batched(cwd, run, prefixes, imports[half:], env)
+    """Every module once, in batches that share an environment."""
+    rows = []
+    for mods in plan(cwd, run, imports, env):
+        rows += run_lean(cwd, run, prefixes, mods, env)
+    return rows
 
 
 def export(cwd, run, prefixes, imports, src, env=None):
