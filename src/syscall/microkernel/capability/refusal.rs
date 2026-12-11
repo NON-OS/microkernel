@@ -62,6 +62,7 @@ pub(super) fn make(e: MakeError) -> i64 {
         MakeError::Cap(e) => cap(e),
         MakeError::NotMade => ERRNO_INVAL,
         MakeError::Full => ERRNO_NOSPC,
+        MakeError::Quota => ERRNO_AGAIN,
     }
 }
 

@@ -29,6 +29,7 @@ pub mod mask;
 pub mod member;
 pub mod notice;
 pub mod objects;
+pub mod quota;
 mod outcome;
 pub mod rendezvous;
 mod relink;

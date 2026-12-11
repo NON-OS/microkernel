@@ -24,6 +24,7 @@
 use alloc::vec::Vec;
 
 use super::ipc::{ix, Ipc, Notes, Queue, OBJ_INDEX_BITS};
+use super::quota::Quota;
 use super::types::Table;
 
 /// Objects in use at once: 65,536.
@@ -91,7 +92,7 @@ impl Objects {
 /// (`waiting`, by index), clearing its queue and notification word: a
 /// waiter left listed on a freed index would be woken by the next object
 /// to take it. Returns how many were freed; one pass over every slot.
-pub fn sweep(objs: &mut Objects, tables: &[Table], ipc: &mut Ipc, notes: &mut Notes, waiting: &[Vec<u32>]) -> usize {
+pub fn sweep(objs: &mut Objects, tables: &[Table], ipc: &mut Ipc, notes: &mut Notes, waiting: &[Vec<u32>], quota: &mut Quota) -> usize {
     let mut named = alloc::vec![false; objs.used.len()];
     for t in tables {
         for k in t.slots.iter().flatten() {
@@ -106,6 +107,7 @@ pub fn sweep(objs: &mut Objects, tables: &[Table], ipc: &mut Ipc, notes: &mut No
             || waiting.get(i).is_some_and(|w| !w.is_empty());
         if objs.used[i] && !n && !waited {
             objs.release(i);
+            quota.release(i);
             if let Some(q) = ipc.queues.get_mut(i) {
                 *q = Queue { head: None, tail: None };
             }

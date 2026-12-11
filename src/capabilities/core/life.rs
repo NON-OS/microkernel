@@ -41,6 +41,8 @@ pub struct Held {
     pub members: Vec<Vec<Pid>>,
     /// The endpoints and notifications made so far (core::make).
     pub objects: Objects,
+    /// How many live objects each process made (core::quota).
+    pub quota: super::quota::Quota,
     /// The threads inside an endpoint call or waiting on a notification.
     pub waits: Waits,
     pub ipc: Ipc,
@@ -54,7 +56,7 @@ impl Held {
     /// starts at 1.
     pub fn new(endpoints: usize, notifications: usize) -> Held {
         let preset = if endpoints > notifications { endpoints } else { notifications };
-        Held { tables: Vec::new(), owners: Vec::new(), members: Vec::new(), objects: Objects::new(preset), waits: Waits::new(), ipc: Ipc::new(0, endpoints), notes: Notes::new(notifications), clock: 1 }
+        Held { tables: Vec::new(), owners: Vec::new(), members: Vec::new(), objects: Objects::new(preset), quota: super::quota::Quota::new(), waits: Waits::new(), ipc: Ipc::new(0, endpoints), notes: Notes::new(notifications), clock: 1 }
     }
 
     /// Whether `pid` table is open and was opened by the process `key`.

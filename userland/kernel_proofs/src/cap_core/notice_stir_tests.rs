@@ -83,10 +83,10 @@ fn a_sweep_frees_no_index_a_thread_is_listed_on() {
     let i = ix(h.tables[P as usize].slots[1].unwrap().object);
     assert_eq!(wait(&mut h, P, K, T1, 1, true), Ok(0));
     h.tables[P as usize].slots[1] = None;
-    let freed = sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note);
+    let freed = sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note, &mut h.quota);
     assert!(h.objects.in_use(i), "listed on, kept ({freed} freed)");
     released(&mut h);
-    sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note);
+    sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note, &mut h.quota);
     assert!(!h.objects.in_use(i), "unlisted, freed");
 }
 

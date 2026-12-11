@@ -21,6 +21,7 @@ use super::create::{create, lands};
 use super::ipc::{ix, Queue, RIGHT_GRANT, RIGHT_RECV, RIGHT_SEND, RIGHT_SIGNAL, RIGHT_WAIT};
 use super::life::Held;
 use super::objects::sweep;
+use super::quota::DEFAULT_LIMIT;
 use super::types::{CapError, Handle, Pid, KIND_ENDPOINT, KIND_NOTIFICATION};
 
 /// The capability class endpoints and notifications are made under: IPC
@@ -36,6 +37,8 @@ pub enum MakeError {
     NotMade,
     /// Every object index names a live object.
     Full,
+    /// The process has made as many live objects as it may (core::quota).
+    Quota,
 }
 
 /// Make an object of `kind` for the process `key` at `pid`, its root
@@ -54,14 +57,23 @@ pub fn make(h: &mut Held, pid: Pid, key: usize, kind: u8, dst: Handle) -> Result
     if h.clock == u64::MAX {
         return Err(MakeError::Cap(CapError::ClockExhausted));
     }
+    // Over its limit, what no capability names any more is freed first: a
+    // process restarted at the same pid is not held to its old objects.
+    if !h.quota.room(pid, DEFAULT_LIMIT) {
+        sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note, &mut h.quota);
+        if !h.quota.room(pid, DEFAULT_LIMIT) {
+            return Err(MakeError::Quota);
+        }
+    }
     let id = match h.objects.take(kind) {
         Some(id) => id,
         None => {
-            sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note);
+            sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note, &mut h.quota);
             h.objects.take(kind).ok_or(MakeError::Full)?
         }
     };
     let i = ix(id);
+    h.quota.charge(pid, i);
     if h.ipc.queues.len() <= i {
         h.ipc.queues.resize(i + 1, Queue { head: None, tail: None });
     }
@@ -72,6 +84,7 @@ pub fn make(h: &mut Held, pid: Pid, key: usize, kind: u8, dst: Handle) -> Result
         Ok(()) => Ok(id),
         Err(e) => {
             h.objects.give_back(id);
+            h.quota.release(i);
             Err(MakeError::Cap(e))
         }
     }

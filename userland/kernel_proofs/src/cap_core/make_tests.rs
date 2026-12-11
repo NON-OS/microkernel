@@ -85,7 +85,7 @@ fn an_index_used_again_names_a_new_object() {
     let mut h = held(IPC_MASK);
     let first = make(&mut h, A, KEY, KIND_ENDPOINT, 1).unwrap();
     h.tables[A as usize].slots[1] = None;
-    assert_eq!(sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note), 1);
+    assert_eq!(sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note, &mut h.quota), 1);
     let second = make(&mut h, A, KEY, KIND_NOTIFICATION, 1).unwrap();
     assert_eq!(ix(second), ix(first));
     assert_ne!(second, first, "a fresh id");
@@ -99,7 +99,7 @@ fn a_sweep_keeps_every_named_or_waited_object() {
     assert_eq!(send(&h.tables, &mut h.ipc, &mut h.clock, A, 2, Msg::EMPTY, false), Ok(Sent::Blocked));
     h.tables[A as usize].slots[2] = None;
     h.notes.word[ix(named)] = 5;
-    assert_eq!(sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note), 0);
+    assert_eq!(sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note, &mut h.quota), 0);
     assert!(h.objects.in_use(ix(named)) && h.objects.in_use(ix(waited)));
     assert_eq!(h.notes.word[ix(named)], 5);
 }
