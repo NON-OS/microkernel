@@ -63,7 +63,3 @@ pub extern "x86-interrupt" fn isr_alignment_check(frame: InterruptStackFrame, _e
 pub extern "x86-interrupt" fn isr_simd_fp(frame: InterruptStackFrame) {
     handlers::simd_floating_point(frame);
 }
-
-pub extern "x86-interrupt" fn irq_timer(_frame: InterruptStackFrame) {
-    handlers::timer();
-}

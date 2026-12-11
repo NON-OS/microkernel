@@ -24,4 +24,4 @@ pub use exceptions::{
     virtualization, x87_floating_point, ExceptionContext, PageFaultContext, PageFaultErrorCode,
 };
 
-pub use irq::{keyboard, mouse, syscall, timer};
+pub use irq::{keyboard, mouse, syscall};

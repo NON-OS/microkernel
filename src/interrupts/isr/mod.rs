@@ -26,7 +26,7 @@ pub use trampolines::{
     ts_trampoline, ud_trampoline, ve_trampoline, xf_trampoline,
 };
 pub use wrappers::{
-    irq_timer, isr_alignment_check, isr_bound_range, isr_breakpoint, isr_debug, isr_divide_error,
+    isr_alignment_check, isr_bound_range, isr_breakpoint, isr_debug, isr_divide_error,
     isr_invalid_opcode, isr_nmi, isr_overflow, isr_page_fault, isr_simd_fp,
 };
 pub use wrappers_fatal::{isr_double_fault, isr_machine_check};

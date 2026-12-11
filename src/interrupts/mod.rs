@@ -47,7 +47,7 @@ pub use handlers::{
     alignment_check, bound_range_exceeded, breakpoint, debug, device_not_available, divide_error,
     double_fault, general_protection_fault, invalid_opcode, invalid_tss, keyboard, machine_check,
     mouse, nmi, overflow, page_fault, segment_not_present, simd_floating_point,
-    stack_segment_fault, syscall, timer as timer_handler, virtualization, x87_floating_point,
+    stack_segment_fault, syscall, virtualization, x87_floating_point,
     ExceptionContext, PageFaultContext, PageFaultErrorCode,
 };
 
@@ -62,7 +62,7 @@ pub use idt::{
 
 #[cfg(target_arch = "x86_64")]
 pub use isr::{
-    irq_timer, isr_alignment_check, isr_bound_range, isr_breakpoint, isr_debug, isr_divide_error,
+    isr_alignment_check, isr_bound_range, isr_breakpoint, isr_debug, isr_divide_error,
     isr_double_fault, isr_invalid_opcode, isr_machine_check, isr_nmi, isr_overflow, isr_page_fault,
     isr_simd_fp,
 };

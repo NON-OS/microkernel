@@ -17,9 +17,7 @@
 mod keyboard;
 mod mouse;
 mod syscall;
-mod timer;
 
 pub use keyboard::handle as keyboard;
 pub use mouse::handle as mouse;
 pub use syscall::handle as syscall;
-pub use timer::handle as timer;

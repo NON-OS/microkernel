@@ -17,7 +17,9 @@
 const PAGE_FAULT: &str =
     include_str!("../../../../src/interrupts/handlers/exceptions/page_fault.rs");
 const TRAMPOLINE: &str = include_str!("../../../../src/interrupts/isr/timer_trampoline/handler.rs");
-const IRQ_TIMER: &str = include_str!("../../../../src/interrupts/handlers/irq/timer.rs");
+const IDT_IRQS: &str = include_str!("../../../../src/interrupts/idt/table_irqs.rs");
+const APIC_TICK: &str =
+    include_str!("../../../../src/arch/x86_64/interrupt/apic/preemption/tick_handler.rs");
 
 fn at(src: &str, needle: &str) -> usize {
     src.find(needle).unwrap_or(usize::MAX)
@@ -33,10 +35,9 @@ fn the_page_fault_guard_drops_before_the_user_kill() {
 }
 
 /// The guard lives in a block that closes before `tick_call`, the tick
-/// work that can switch away: on_timer_fire from the trampoline (the one
-/// entry for a timer interrupt, which re-arms the one-shot
-/// timer, then runs the tick or the sleepers' sweep, either of which can
-/// switch), on_timer_interrupt from the IRQ 0 handler.
+/// work that can switch away: on_timer_fire, the one entry for a timer
+/// interrupt, which re-arms the one-shot timer, then runs
+/// the tick or the sleepers' sweep, either of which can switch.
 fn scoped_before_the_tick(src: &str, tick_call: &str) {
     let take = at(src, "set_interrupt_context();");
     let tick = at(src, tick_call);
@@ -51,5 +52,35 @@ fn scoped_before_the_tick(src: &str, tick_call: &str) {
 #[test]
 fn the_timer_guards_end_before_the_tick_can_switch() {
     scoped_before_the_tick(TRAMPOLINE, "timer::on_timer_fire();");
-    scoped_before_the_tick(IRQ_TIMER, "timer::on_timer_interrupt();");
+}
+
+/// Every way a timer interrupt enters ends in on_timer_fire, which re-arms
+/// the one-shot timer before the tick. The timer vector of the IDT is the
+/// trampoline, the handler of the APIC dispatcher calls on_timer_fire, and no
+/// code outside tick.rs reaches on_timer_interrupt by itself: an entry that
+/// did would run a tick and never arm the next one, and the CPU timer
+/// would stop.
+#[test]
+fn every_timer_entry_re_arms_through_on_timer_fire() {
+    assert!(IDT_IRQS.contains(
+        "idt[vectors::VECTOR_TIMER as usize]\n            .set_handler_addr(addr(isr::timer_trampoline as *const ()));"
+    ));
+    assert!(APIC_TICK.contains("crate::interrupts::timer::on_timer_fire();"));
+    let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src");
+    let mut stack = vec![src.clone()];
+    let mut callers = Vec::new();
+    while let Some(dir) = stack.pop() {
+        for entry in std::fs::read_dir(&dir).expect("the kernel's src/") {
+            let path = entry.expect("a directory entry").path();
+            if path.is_dir() {
+                stack.push(path);
+            } else if path.extension().is_some_and(|e| e == "rs")
+                && !path.ends_with("interrupts/timer/tick.rs")
+                && std::fs::read_to_string(&path).unwrap_or_default().contains("on_timer_interrupt()")
+            {
+                callers.push(path.strip_prefix(&src).unwrap_or(&path).display().to_string());
+            }
+        }
+    }
+    assert!(callers.is_empty(), "a timer entry that does not re-arm: {callers:?}");
 }
