@@ -46,7 +46,7 @@ The Terminal asks the kernel to start `capsule_linux` in the terminal role. Befo
 
 A program whose box grants `WAYLAND` opens its own window on the NØNOS desktop. The personality carries a Wayland bridge: the program speaks the Wayland protocol to it, and the bridge hands the drawing to the compositor and the window manager, so the window has a title bar, moves, resizes and closes like any other. The box decides what else the program reaches. KeePassXC, for example, has a window and a home folder and no network.
 
-Seven programs in the catalogue are listed with a window: swayimg, Telegram Desktop, KeePassXC, foot, mpv, zathura and the chat app of DarkFi. For Telegram the evidence shows its welcome screen and no more. [What is new in 0.9.3](../release/0.9.3-what-is-new.md) lists the boots that show each one.
+Seven programs in the catalogue are listed with a window: swayimg, Telegram Desktop, KeePassXC, foot, mpv, zathura and the DarkFi chat app. For Telegram the evidence shows its welcome screen and no more. [What is new in 0.9.3](../release/0.9.3-what-is-new.md) lists the boots that show each one.
 
 ## What is installed
 
@@ -82,7 +82,7 @@ linux sh -c 'ls /usr/bin'
 
 Not tested in this release.
 
-John the Ripper incremental-mode charset files are not shipped, so `john --incremental` has nothing to run with; word list and single modes have their files.
+The incremental-mode charset files of John the Ripper are not shipped, so `john --incremental` has nothing to run with; word list and single modes have their files.
 
 ## Files: what a program sees, and how to share them
 
@@ -123,7 +123,7 @@ Once a program has opened a Qwen model, its family gets no internet socket in an
 
 ## When `linux` does not start
 
-- The app list of Setup has a `Linux and Qwen` switch. When it is off, the kernel refuses `tool.linux`, `tool.qwen` and `tool.model-fetch` with EACCES, and the Terminal prints `linux: the kernel refused to start it`. Safe Mode turns every optional app off for the boot, and Recovery keeps only Files and the text editor beside the Terminal and Settings.
+- The app list of setup has a `Linux and Qwen` switch. When it is off, the kernel refuses `tool.linux`, `tool.qwen` and `tool.model-fetch` with EACCES, and the Terminal prints `linux: the kernel refused to start it`. Safe Mode turns every optional app off for the boot, and Recovery keeps only Files and the text editor beside the Terminal and Settings.
 - `linux: not installed in this build` means the image has no Linux personality.
 
 ## Hardware report

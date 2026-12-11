@@ -49,7 +49,7 @@ The panels, in sidebar order:
 | `Hostname` | The name of the computer, shown in the Terminal. Never sent on a network. |
 | `Qwen model` | The model tier `qwen` runs when no tier is named. `Left` and `Right` choose. See [Local model](local-ai.md). |
 | `Timezone (hours from UTC)` | The offset the menu bar clock uses. |
-| `24-hour clock` | the format of the menu bar clock. |
+| `24-hour clock` | The format of the menu bar clock. |
 | `Notifications` | Notices from apps. Warnings and errors always show. |
 
 ### Network
@@ -79,7 +79,7 @@ WPA2-Personal and WPA3-Personal (SAE) networks can be joined. Open networks cann
 
 | Row | What it shows |
 |---|---|
-| `Controller` | Whether the Bluetooth driver found a Bluetooth controller, the laptop built-in one (on its internal USB) or a USB adapter, and started it: `Controller ready`, or `No Bluetooth controller found`. |
+| `Controller` | Whether the Bluetooth driver found a Bluetooth controller, the built-in one of the laptop (on its internal USB) or a USB adapter, and started it: `Controller ready`, or `No Bluetooth controller found`. |
 | `Status` | The link: `Off: not looking for devices`, `Looking for devices`, `Connecting`, `Securing the link`, or which device is connected. |
 | `Scanning` | Whether the driver is looking for keyboards and mice. |
 | `Pairing` | Whether a new device may pair now, and for how many seconds more. Otherwise only paired devices connect. |
@@ -114,7 +114,7 @@ A wallpaper picked in 0.9.2 or earlier was kept by its place in the old list of 
 
 | Row | What it shows |
 |---|---|
-| `Keep data across reboots` | Whether this machine keeps data. Read only: the Mode step of the setup turns it on with `Install to this computer`, a disk NONOS was installed to has it on at every boot, and without it nothing is written to disk. |
+| `Keep data across reboots` | Whether this machine keeps data. Read only: the Mode step of setup turns it on with `Install to this computer`, a disk NONOS was installed to has it on at every boot, and without it nothing is written to disk. |
 
 The note under the row says `Files and installed apps are kept between boots`. Only part of that holds. A Qwen model installed from the store is kept, but a Linux package is held in memory until restart, and files you make in Files or Editor are not kept. What is kept when the field is on, and what is not even then, is on [Files](files.md#what-is-kept-after-power-off).
 
@@ -154,7 +154,7 @@ The panel shows no "signed" badge: Settings cannot check the image signature its
 The policy store keeps its values in memory.
 
 - On an amnesic boot, the default, every change is gone at power off.
-- On a machine where `Keep data across reboots` is on, the policy store writes the values it keeps to `/nonos/settings/values` about a second after your last change, and puts them back at the next boot after the answers of the setup. Until they are back, a program asking for one of them gets no answer yet, rather than the default.
+- On a machine where `Keep data across reboots` is on, the policy store writes the values it keeps to `/nonos/settings/values` about a second after your last change, and puts them back at the next boot after the answers of setup. Until they are back, a program asking for one of them gets no answer yet, rather than the default.
 
 ## Where this comes from
 

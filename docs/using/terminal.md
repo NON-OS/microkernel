@@ -43,7 +43,7 @@ Six places can be used, each opening a real part of the system. An `[E]` with a 
 | The console | `SHELL` | the shell, in the tab in front; `` Ctrl+` `` comes back out |
 | The tall neon sign | `MACHINE` | the machine in numbers: uptime, memory in use, what the file store files hold, capsules, CPU and load, context switches, IPC, network traffic, whether the Nym mixnet and Tor are up, and the busiest capsules |
 | The hotel door | `APPS` | the desktop apps, open or not; `Enter` opens one |
-| The almanac on the banner box | `COMMANDS` | every command, by chapter (`←` `→`), with what it takes and does; `Enter` types the one picked at the prompt and steps into the shell |
+| The almanac on the box of the banner | `COMMANDS` | every command, by chapter (`←` `→`), with what it takes and does; `Enter` types the one picked at the prompt and steps into the shell |
 | The market stall | `MARKET` | the signed catalogue of the market; picking a package takes `market install <id>` or `market info <id>` to the prompt |
 | The jobs board | `JOBS` | the jobs of the jobs of every tab, as `jobs` lists them, each with its tab when there is more than one; `Enter` on a running one brings its tab in front and steps into the shell with `fg <id>` at the prompt |
 

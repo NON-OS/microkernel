@@ -6,7 +6,7 @@ Where your files live on NONOS, how to work with them in Files, and exactly what
 
 - Every file you see lives in the [file store](../overview/glossary-dma-pool.md#file-store), `vfs_pool`, which holds it in memory. At power off it is gone, unless it was written to the disk.
 - NONOS forgets by default. The first mode setup offers is `Amnesic (default)`: RAM only, nothing written to any disk. This is an [amnesic boot](../overview/glossary-amnesic-boot.md#amnesic-boot).
-- Even on a system installed to a disk, Files and Editor do not write your files to the disk in this release. The Terminal `keep` command is the one way to keep a file you made. See [What is kept after power off](#what-is-kept-after-power-off).
+- Even on a system installed to a disk, Files and Editor do not write your files to the disk in this release. The Terminal command `keep` is the one way to keep a file you made. See [What is kept after power off](#what-is-kept-after-power-off).
 
 ## What Files shows
 
@@ -89,7 +89,7 @@ flowchart LR
     models["Qwen models"] --> volume["data volume"]
 ```
 
-The file store is memory. A file reaches the disk only when the program that created it asks the store to keep it, and the store agrees only when the policy store `Keep data across reboots` field is on. That field is on when the Mode step of the setup chose `Install to this computer`, and on every boot of a disk NONOS was installed to, since the installer carries setup answers there. Settings shows it without letting you change it.
+The file store is memory. A file reaches the disk only when the program that created it asks the store to keep it, and the store agrees only when the `Keep data across reboots` field of the policy store is on. That field is on when the Mode step of setup chose `Install to this computer`, and on every boot of a disk NONOS was installed to, since the installer carries the answers of setup there. Settings shows it without letting you change it.
 
 On an amnesic boot, the default, nothing is kept:
 
@@ -99,7 +99,7 @@ On an amnesic boot, the default, nothing is kept:
 
 On a machine where `Keep data across reboots` is on, as on a NONOS installed to a disk, these are kept:
 
-- The answers of Setup: your name, keyboard layout, time zone, wallpaper, the wallpapers kept, Qwen model, the apps turned off, the computer name and the network route.
+- The answers of setup: your name, keyboard layout, time zone, wallpaper, the wallpapers kept, Qwen model, the apps turned off, the name of the computer and the network route.
 - Every value you change in [Settings](settings.md) that the policy store keeps.
 - Saved Wi-Fi networks, sealed with the TPM machine key.
 - The theme of the Terminal, font size and side rail, and Files' tags, favourites and view settings.

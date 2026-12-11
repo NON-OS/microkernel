@@ -42,7 +42,7 @@ audit v2
 - `; debug withheld (holds InputSource)` after the capabilities: the kernel
   spawn gate withheld the `Debug` its manifest offered, because it holds
   `InputSource`, `Keyring`, `DeviceSecret` or `InputConsumer` and this is not
-  the dev image. The missing bit is the gate, not a change to the signed
+  the dev image. The missing bit belongs to the gate, not a change to the signed
   manifest. The process table says so (`MkProcStat` `flags`, bit 0), and
   `receipt` prints the same note.
 
@@ -112,7 +112,7 @@ A change to any of these is v3.
 ## How this is checked
 
 `exposure_proofs` runs the shipping sources on the host: every verdict against
-the capability bits of the kernel, the join over seeded and hostile tables
+the capability bits of the kernel itself, the join over seeded and hostile tables
 (registries of any length, names of any bytes), the v2 heading and refusals, and
 the About and attest holder checks ([What a running machine shows about
 itself](../security/checking-the-claims-what-a-running.md)).

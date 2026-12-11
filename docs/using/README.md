@@ -34,7 +34,7 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 | [Privacy apps](privacy-apps.md) | install the privacy apps from the App Store, and learn what each protects and what it does not |
 | [Monero wallet](monero.md) | make or restore a Monero wallet, choose its node, and keep its seed |
 | [SimpleX Chat](simplex.md) | message with no user identifiers: a profile, a contact, where messages are kept, over Tor (first draft) |
-| [DarkFi](darkfi.md) | install DarkFi software-rendered chat app, DarkIRC, its wallet and a local dev chain, and how they reach their peers over Tor |
+| [DarkFi](darkfi.md) | install the software-rendered chat app of DarkFi, DarkIRC, its wallet and a local dev chain, and how they reach their peers over Tor |
 | [Marketplace](marketplace.md) | install Qwen tiers and Linux packages, or a signed `.nonos` package file |
 | [Wallet](wallet.md) | hold keys and make payments |
 

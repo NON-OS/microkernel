@@ -61,7 +61,7 @@ Save writes the text alone. Headings are text, a leading `#`, so they are saved.
 
 `Ctrl+E` exports. Type a path that ends in `.md`, `.docx` or `.pdf`. Any other ending is refused with `export needs .md, .docx or .pdf`. Export writes out the formatting that Save leaves behind, and Markdown as far as Markdown can say it. A finished export says `exported`. Export does not ask before it replaces a file that is already at that path.
 
-Save does not reach the disk. Editor writes into the file store, which holds every file in memory, and it never asks the store to keep one. The Terminal `keep` cannot keep a file Editor created either, because only the process that created a file may keep it. A file you save in Editor is gone at power off, even on a NONOS installed to a disk. [Files](files.md) says what is kept, and how.
+Save does not reach the disk. Editor writes into the file store, which holds every file in memory, and it never asks the store to keep one. The Terminal command `keep` cannot keep a file Editor created either, because only the process that created a file may keep it. A file you save in Editor is gone at power off, even on a NONOS installed to a disk. [Files](files.md) says what is kept, and how.
 
 ### Closing and deleting
 

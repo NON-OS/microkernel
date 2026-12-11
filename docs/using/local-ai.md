@@ -118,7 +118,7 @@ What a download needs:
 - A network. Downloads go over Tor whatever the default network is, and wait up to three minutes for Tor to build its first circuit. `qwen get --direct` takes one download directly instead, faster, and the mirror then sees this machine address. See [Privacy networks](privacy-network.md).
 - A boot that runs a network. Air-Gapped, Safe Mode and Recovery boots run none.
 
-The files come from the NONOS model repository when the build named one, else from the Hugging Face repository of each file: those of the Qwen team, or ggml-org for Qwen3.5 and Qwen3.6.
+The files come from the NONOS model repository when the build named one, else from the Hugging Face repository of each file: that of the Qwen team, or that of ggml-org for Qwen3.5 and Qwen3.6.
 
 `market uninstall linux.qwen-TIER` takes the model of a tier off the machine again.
 
@@ -133,7 +133,7 @@ A model is kept on the data volume. The kernel seals every sector of it with Cha
 
 ## What reads a model file
 
-`qwenchat` reads a model with the GGUF loader of llama.cpp, inside the Linux personality. Only a file whose SHA-256 is the pin reaches it. The strict GGUF header reader in the source tree is used by no capsule in this release.
+`qwenchat` reads a model with the GGUF loader of llama.cpp itself, inside the Linux personality. Only a file whose SHA-256 is the pin reaches it. The strict GGUF header reader in the source tree is used by no capsule in this release.
 
 ## When it does not start
 

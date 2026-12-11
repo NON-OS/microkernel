@@ -50,7 +50,7 @@ The first step of setup is `Keyboard layout`.
 
 The layout takes effect the moment you leave that step, not at the end of setup. The name and the Wi-Fi passphrase you type later in setup are typed in the layout you chose.
 
-On an amnesic boot, setup asks again at every boot. On a system installed to a disk, the choice is kept with the other answers of the setup.
+On an amnesic boot, setup asks again at every boot. On a system installed to a disk, the choice is kept with the other answers of setup.
 
 ## Switching while you type
 

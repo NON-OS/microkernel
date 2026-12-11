@@ -1,6 +1,6 @@
 # Monero wallet
 
-How to use the Monero command-line wallet from the App Store: make or restore a wallet, choose the node it talks to, what that node and the network can learn, how to keep the seed, and what is kept between runs. The listing is `linux.monero`, the program `/usr/bin/monero-wallet-cli` from Alpine `monero 0.18.3.3-r1`, and its box is TTY FILES_HOME NET_ANON ([Privacy apps](privacy-apps.md#monero-wallet-monero-wallet-cli)).
+How to use the Monero command-line wallet from the App Store: make or restore a wallet, choose the node it talks to, what that node and the network can learn, how to keep the seed, and what is kept between runs. The listing is `linux.monero`, the program `/usr/bin/monero-wallet-cli` from the Alpine package `monero 0.18.3.3-r1`, and its box is TTY FILES_HOME NET_ANON ([Privacy apps](privacy-apps.md#monero-wallet-monero-wallet-cli)).
 
 Each claim is marked as [Privacy apps](privacy-apps.md) marks them: *booted*, *host-tested* or *design*. Nothing on this page has been seen on a boot yet.
 

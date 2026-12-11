@@ -6,9 +6,9 @@ Each claim is marked with how far it has been checked:
 
 - **booted**: seen on a NONOS boot, with the log kept;
 - **host-tested**: checked by a test or a tool run on a build machine, not on a boot;
-- **design**: what the code and the source of the app say should happen, not yet seen either way.
+- **design**: what the code and the source of the app itself say should happen, not yet seen either way.
 
-Profanity install, download and a run in its box are booted (docs/market/evidence/catalogue/profanity-mirror); its connection is not. The boot plan for each app is in `docs/market/catalogue-boot-plan.md`.
+The install and download of Profanity and a run in its box are booted (docs/market/evidence/catalogue/profanity-mirror); its connection is not. The boot plan for each app is in `docs/market/catalogue-boot-plan.md`.
 
 ## What every networked app here shares
 
@@ -19,9 +19,9 @@ Profanity install, download and a run in its box are booted (docs/market/evidenc
 - **What you see when a connection cannot open.** The app Terminal window shows one line naming the network and why, never the host or port, for example `[LINUX] net: Nym could not open a stream: the Nym mixnet is not connected yet`. The app then reports its own error, usually "network unreachable". The line goes only to that window, never to a log or the serial console. *design*
 - **A SOCKS proxy for apps that want one.** An app with NET_ANON also finds a SOCKS proxy at 127.0.0.1:9050, the Tor usual address (SOCKS5 without a password, SOCKS4 and SOCKS4a; connections only, no IPv6). It is the same path as a plain connection: the same box rules, the network you chose, the name passed on unresolved. An app set to use the Tor proxy works as it is, and one that recognises a Tor proxy treats the route as one (`userland/capsule_linux/src/linux/net/routed/endpoint.rs`). *host-tested* (the SOCKS parser and replies)
 - **Any destination, not a list.** These releases carry a zero `net_dests` hash, so the box allows any destination, but only over Nym or Tor. A market release cannot yet carry a destination list; until it can, a list would only refuse every connection. *host-tested* (the policy bytes)
-- **What the exit sees.** The exit relay or mixnet exit sees the server name and port, and, unless the protocol encrypts of the app, what is sent. Every app below uses TLS to its server.
+- **What the exit sees.** The exit relay or mixnet exit sees the name and port of the server, and, unless the protocol of the app itself encrypts, what is sent. Every app below uses TLS to its server.
 - **One program per box.** A release box names one program. Any other program in the same package is refused at its installed path ([The marketplace catalogue](../userland/marketplace-catalogue.md)). *host-tested*
-- **Home is the app, and it lasts until power off.** FILES_HOME gives the app its own home (`/root` and `/home/<app>`) and nothing of the other files of the person. It is kept in memory from one run to the next until the machine powers off, and erased when the app is uninstalled. *booted* (docs/market/evidence/catalogue/integ-boot-2026-10-26: age decrypted in one run what it encrypted in another, git committed in a repository an earlier run made). No other Linux program sees it: a busybox run listed an empty `/root` beside the home of the age. *booted* (same) Other NONOS components that hold file-system access are not yet kept off it at the file service; that fix is planned. *design* A home kept across a reboot is not in yet. *design*
+- **Home belongs to the app alone, and it lasts until power off.** FILES_HOME gives the app its own home (`/root` and `/home/<app>`) and nothing of the other files of the person. It is kept in memory from one run to the next until the machine powers off, and erased when the app is uninstalled. *booted* (docs/market/evidence/catalogue/integ-boot-2026-10-26: age decrypted in one run what it encrypted in another, git committed in a repository an earlier run made). No other Linux program sees it: a busybox run listed an empty `/root` beside the home of age. *booted* (same) Other NONOS components that hold file-system access are not yet kept off it at the file service; that fix is planned. *design* A home kept across a reboot is not in yet. *design*
 
 ## Profanity: XMPP chat with OMEMO
 
@@ -29,16 +29,16 @@ Listing `linux.profanity`, package `profanity 0.14.0-r1`, licence GPL-3.0-or-lat
 
 ### What it protects
 
-- **Your address from your server and your contacts.** The XMPP server, and every server it federates with, see the address of the exit, those of never this machine. *design*
-- **Message content, with OMEMO on.** With OMEMO (XEP-0384) on, messages are end-to-end encrypted to the devices of your contact, and the servers carry ciphertext. *design* (the feature of Profanity; not yet seen on a boot)
+- **Your address from your server and your contacts.** The XMPP server, and every server it federates with, see the address of the exit, never that of this machine. *design*
+- **Message content, with OMEMO on.** With OMEMO (XEP-0384) on, messages are end-to-end encrypted to the devices of your contact, and the servers carry ciphertext. *design* (a feature of Profanity itself; not yet seen on a boot)
 - **The connection to your server.** It is TLS, checked against the CA bundle Alpine ships (`ca-certificates`, a dependency). *design*
 
 ### What it does not protect
 
 - **Who you talk to, and when.** Your server knows your account, your contact list, your presence, and the time and size of every message. Federated servers see the same for the contacts they host. OMEMO hides none of this.
 - **OMEMO is not on for a new conversation.** The default OMEMO policy of Profanity is `automatic`: it encrypts a chat only once OMEMO has been started in it. Type `/omemo policy always` once to make it the default, or `/omemo start` in each chat. Its trust mode is `manual`: a device of a contact is used only after you have checked its fingerprint (`/omemo fingerprint`) and run `/omemo trust`. *design* (`preferences.c` in the Profanity 0.14.0 source)
-- **Nothing it keeps lasts past power off, today.** Its account settings, its OMEMO identity keys and its history stay in its home from one run to the next, but are gone when the machine powers off. Each boot is a new OMEMO device that your contacts must trust again. *design* (the home itself is booted; Profanity use of it is not)
-- **Your history on this machine.** By default Profanity keeps every message in its database and chat logs in its home while it runs, including OMEMO messages after decryption. `/privacy logging off` stops that, at the help names of the cost Profanity: later OMEMO messages fetched from the archive of the server may not decrypt. *design*
+- **Nothing it keeps lasts past power off, today.** Its account settings, its OMEMO identity keys and its history stay in its home from one run to the next, but are gone when the machine powers off. Each boot is a new OMEMO device that your contacts must trust again. *design* (the home itself is booted; the use of it by Profanity is not)
+- **Your history on this machine.** By default Profanity keeps every message in its database and chat logs in its home while it runs, including OMEMO messages after decryption. `/privacy logging off` stops that, at the cost the Profanity help names: later OMEMO messages fetched from the archive of the server may not decrypt. *design*
 - **What it says about itself.** By default it tells anyone who asks its name and version, and the operating system it runs on (XEP-0092). It also sends typing notifications, read receipts and message carbons. `/privacy os off`, `/states off` and `/receipts send off` turn those off. *design*
 - **Server discovery.** Profanity looks up the server SRV record, which goes unanswered here (see above). It then connects to the domain itself on port 5222. If your provider hosts XMPP on another host or port, give it with `/account set <account> server <host>` and `/account set <account> port <port>`. *design*
 - **Other features.** OTR and PGP work as Profanity documents them. Anything that runs another program is refused, because the box has no EXEC: opening a link or an image in an external viewer, and a `vcard.photo.cmd` or `eval_password` command. Write your password at the prompt instead. *design*
