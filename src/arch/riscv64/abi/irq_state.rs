@@ -19,6 +19,7 @@ use core::arch::asm;
 #[inline(always)]
 pub(super) fn enabled() -> bool {
     let sstatus: usize;
+    // SAFETY: a CSRR of sstatus, readable in S-mode; the read changes no state.
     unsafe {
         asm!("csrr {}, sstatus", out(reg) sstatus, options(nostack));
     }

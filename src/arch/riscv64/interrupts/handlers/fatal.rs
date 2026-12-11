@@ -17,6 +17,8 @@
 use crate::arch::riscv64::cpu;
 
 pub(super) fn fatal() -> ! {
+    // SAFETY: clearing sstatus.SIE only stops this hart taking interrupts;
+    // it then halts for good, so nothing depends on them.
     unsafe {
         core::arch::asm!("csrci sstatus, 2", options(nostack));
     }

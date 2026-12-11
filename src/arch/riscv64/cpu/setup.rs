@@ -25,10 +25,13 @@ pub fn init_cpu() {
 
 fn configure_sstatus() {
     let mut sstatus: usize;
+    // SAFETY: a CSRR of sstatus, readable in S-mode; the read changes no state.
     unsafe {
         asm!("csrr {}, sstatus", out(reg) sstatus, options(nostack));
     }
     sstatus |= SSTATUS_SUM | SSTATUS_MXR;
+    // SAFETY: an S-mode write of sstatus that only adds SUM and MXR, letting
+    // S-mode loads reach user and execute-only pages; no mapping changes.
     unsafe {
         asm!("csrw sstatus, {}", in(reg) sstatus, options(nostack));
     }
@@ -36,6 +39,8 @@ fn configure_sstatus() {
 
 fn configure_sie() {
     let sie: usize = SIE_SSIE | SIE_STIE | SIE_SEIE;
+    // SAFETY: SIE only picks which interrupt sources may reach this hart;
+    // they are still masked by sstatus.SIE until interrupts are enabled.
     unsafe {
         asm!("csrw sie, {}", in(reg) sie, options(nostack));
     }

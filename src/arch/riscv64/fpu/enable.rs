@@ -32,10 +32,14 @@ pub fn mark_dirty() {
 
 fn set_fs(fs_bits: usize) {
     let mut sstatus: usize;
+    // SAFETY: a CSRR of sstatus, readable in S-mode; the read changes no state.
     unsafe {
         asm!("csrr {}, sstatus", out(reg) sstatus, options(nomem, nostack));
     }
     sstatus = (sstatus & !SSTATUS_FS_MASK) | fs_bits;
+    // SAFETY: an S-mode write of sstatus that changes only FS, the
+    // floating-point state field: whether FP instructions trap and whether
+    // the state counts as dirty. No mapping or interrupt state changes.
     unsafe {
         asm!("csrw sstatus, {}", in(reg) sstatus, options(nomem, nostack));
     }

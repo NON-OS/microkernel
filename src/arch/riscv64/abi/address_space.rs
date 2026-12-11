@@ -27,5 +27,6 @@ pub(super) unsafe fn switch(root: PhysAddr) {
     let Some(satp) = make_satp(KERNEL_MMU_MODE, 0, ppn) else {
         return;
     };
-    write_satp(satp);
+    // SAFETY: the contract of the switch (the ArchOps root contract), passed on.
+    unsafe { write_satp(satp) };
 }

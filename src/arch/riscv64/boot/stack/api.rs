@@ -23,12 +23,6 @@ pub enum StackError {
 
 pub type StackResult<T> = Result<T, StackError>;
 
-pub fn setup_stack(hart_id: usize) -> StackResult<()> {
-    let stack_top = state::kernel_top(hart_id).ok_or(StackError::InvalidHart)?;
-    register::switch_to(stack_top);
-    Ok(())
-}
-
 pub fn get_kernel_stack(hart_id: usize) -> Option<u64> {
     state::kernel_top(hart_id)
 }

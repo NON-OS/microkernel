@@ -25,6 +25,8 @@ pub fn cpu_id() -> usize {
 
 pub fn hart_id() -> usize {
     let id: usize;
+    // SAFETY: copies TP, which the boot path set to this hart id and the
+    // kernel never repurposes, into a register; nothing is written.
     unsafe {
         asm!("mv {}, tp", out(reg) id, options(nomem, nostack, preserves_flags));
     }

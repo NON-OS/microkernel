@@ -24,7 +24,10 @@ pub struct PageTableAllocator {
 }
 
 impl PageTableAllocator {
-    pub fn new(start: u64, size: usize) -> Self {
+    /// # Safety
+    /// `[start, start + size)` is page-aligned memory this allocator owns,
+    /// mapped writable at that address, for as long as it hands out tables.
+    pub unsafe fn new(start: u64, size: usize) -> Self {
         let tables = size / core::mem::size_of::<PageTable>();
         Self {
             next_table: start as *mut PageTable,
@@ -38,6 +41,9 @@ impl PageTableAllocator {
         }
         let table = self.next_table;
         self.next_table = self.next_table.wrapping_add(1);
+        // SAFETY: `table` is below `end`, so inside the range `new` caller
+        // gave this allocator, and is handed out once; zeroing it is the
+        // only access before it is returned.
         unsafe {
             core::ptr::write_bytes(table, 0, 1);
         }

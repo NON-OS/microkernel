@@ -17,18 +17,22 @@
 use core::arch::asm;
 
 pub fn flush_tlb_all() {
+    // SAFETY: SFENCE.VMA only drops cached translations, so the next access
+    // walks the tables again; it writes no memory.
     unsafe {
         asm!("sfence.vma", options(nostack));
     }
 }
 
 pub fn flush_tlb_page(addr: usize) {
+    // SAFETY: as flush_tlb_all, for the page at `addr`; any value is legal.
     unsafe {
         asm!("sfence.vma {}, zero", in(reg) addr, options(nostack));
     }
 }
 
 pub fn flush_tlb_asid(asid: usize) {
+    // SAFETY: as flush_tlb_all, for one address space; any value is legal.
     unsafe {
         asm!("sfence.vma zero, {}", in(reg) asid, options(nostack));
     }

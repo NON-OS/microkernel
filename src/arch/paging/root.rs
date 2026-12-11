@@ -85,7 +85,8 @@ pub unsafe fn write_root(root_pa: u64, asid: u16) {
         use crate::arch::riscv64::mmu::{make_satp, write_satp, KERNEL_MMU_MODE};
         let _ = asid;
         if let Some(satp) = make_satp(KERNEL_MMU_MODE, 0, (root_pa >> 12) as usize) {
-            write_satp(satp);
+            // SAFETY: the contract of write_root, passed on.
+            unsafe { write_satp(satp) };
         }
     }
     #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64", target_arch = "riscv64")))]

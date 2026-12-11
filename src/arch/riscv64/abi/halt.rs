@@ -18,6 +18,8 @@ use core::arch::asm;
 
 #[inline(always)]
 pub(super) fn halt() -> ! {
+    // SAFETY: clearing sstatus.SIE only stops this hart taking interrupts;
+    // it then halts for good, so nothing depends on them.
     unsafe {
         asm!("csrci sstatus, 2", options(nostack));
     }

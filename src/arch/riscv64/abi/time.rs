@@ -19,6 +19,7 @@ use core::arch::asm;
 #[inline(always)]
 pub(super) fn counter() -> u64 {
     let t: u64;
+    // SAFETY: a CSRR of time, readable in S-mode; the read changes no state.
     unsafe {
         asm!("csrr {}, time", out(reg) t, options(nomem, nostack));
     }

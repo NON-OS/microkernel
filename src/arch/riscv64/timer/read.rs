@@ -18,6 +18,7 @@ use core::arch::asm;
 
 pub fn read_time() -> u64 {
     let time: u64;
+    // SAFETY: a CSRR of time, readable in S-mode; the read changes no state.
     unsafe {
         asm!("csrr {}, time", out(reg) time, options(nostack));
     }

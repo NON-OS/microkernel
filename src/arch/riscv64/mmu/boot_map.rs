@@ -23,6 +23,9 @@ use super::sv48::{Sv48, MEGA_PAGE_SIZE};
 use super::{tlb, PageAttributes};
 
 pub fn init_mmu(boot_info: &BootInfo) {
+    // SAFETY: the boot hart, once, before any other hart runs: it builds the
+    // kernel tables from the boot info and loads their root, which maps the
+    // running kernel (setup_kernel_page_tables) and is never freed.
     unsafe {
         setup_kernel_page_tables(boot_info);
         /* KERNEL_MMU_MODE is checked at compile time to have an encoding. */

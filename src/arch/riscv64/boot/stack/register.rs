@@ -16,14 +16,9 @@
 
 use core::arch::asm;
 
-pub(super) fn switch_to(stack_top: u64) {
-    unsafe {
-        asm!("mv sp, {0}", in(reg) stack_top, options(nostack));
-    }
-}
-
 pub(super) fn current_stack_pointer() -> u64 {
     let sp: u64;
+    // SAFETY: copies SP into a register; nothing is written or moved.
     unsafe {
         asm!("mv {}, sp", out(reg) sp, options(nostack));
     }

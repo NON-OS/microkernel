@@ -19,12 +19,17 @@ use core::arch::asm;
 use super::csr::SSTATUS_SIE;
 
 pub fn enable_interrupts() {
+    // SAFETY: setting sstatus.SIE lets this hart take interrupts, whose trap
+    // vector is installed before anything calls this; no `nomem`, so memory
+    // accesses stay on their side of the change.
     unsafe {
         asm!("csrs sstatus, {}", in(reg) SSTATUS_SIE, options(nostack));
     }
 }
 
 pub fn disable_interrupts() {
+    // SAFETY: clearing sstatus.SIE only stops this hart taking interrupts;
+    // no `nomem`, so memory accesses stay on their side of the change.
     unsafe {
         asm!("csrc sstatus, {}", in(reg) SSTATUS_SIE, options(nostack));
     }
@@ -32,6 +37,7 @@ pub fn disable_interrupts() {
 
 pub fn interrupts_enabled() -> bool {
     let sstatus: usize;
+    // SAFETY: a CSRR of sstatus, readable in S-mode; the read changes no state.
     unsafe {
         asm!("csrr {}, sstatus", out(reg) sstatus, options(nostack));
     }

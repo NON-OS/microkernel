@@ -20,13 +20,20 @@ use super::mode::MmuMode;
 
 pub fn read_satp() -> usize {
     let satp: usize;
+    // SAFETY: a CSRR of satp, readable in S-mode; the read changes no state.
     unsafe {
         asm!("csrr {}, satp", out(reg) satp, options(nostack));
     }
     satp
 }
 
-pub fn write_satp(satp: usize) {
+/// # Safety
+/// `satp` names a live root table that maps the running kernel and outlives
+/// its use on this hart, in a mode the hart supports.
+pub unsafe fn write_satp(satp: usize) {
+    // SAFETY: the root contract is that of this fn; the SFENCE.VMA after the write
+    // drops every translation cached for the old root. No `nomem`: memory
+    // accesses must not move across the switch.
     unsafe {
         asm!("csrw satp, {}", "sfence.vma", in(reg) satp, options(nostack));
     }

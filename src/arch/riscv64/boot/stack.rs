@@ -20,7 +20,7 @@ mod state;
 mod types;
 
 pub use api::{
-    current_stack_pointer, get_irq_stack, get_kernel_stack, setup_stack, stack_remaining,
+    current_stack_pointer, get_irq_stack, get_kernel_stack, stack_remaining,
     StackError, StackResult,
 };
 pub use types::{IrqStack, KernelStack, IRQ_STACK_SIZE, KERNEL_STACK_SIZE};

@@ -18,7 +18,10 @@ use super::super::attributes::PteFlags;
 use super::super::sv39::Sv39;
 use super::page_table::PageTable;
 
-pub fn walk_page_tables(root: &PageTable, va: usize) -> Option<(u64, usize)> {
+/// # Safety
+/// Every table reachable from `root` lies at its physical address in the
+/// current address space (identity mapped) for the duration of the walk.
+pub unsafe fn walk_page_tables(root: &PageTable, va: usize) -> Option<(u64, usize)> {
     let mut table = root;
     for level in (0..3).rev() {
         let index = Sv39::vpn(va, level);
@@ -29,6 +32,8 @@ pub fn walk_page_tables(root: &PageTable, va: usize) -> Option<(u64, usize)> {
         if entry & (PteFlags::R | PteFlags::W | PteFlags::X) != 0 {
             return Some((Sv39::pte_ppn(entry), level));
         }
+        // SAFETY: a valid non-leaf entry names the next table, mapped at its
+        // physical address per the contract of this fn.
         table = unsafe { &*((Sv39::pte_ppn(entry) << 12) as *const PageTable) };
     }
     None
