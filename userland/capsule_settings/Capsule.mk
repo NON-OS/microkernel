@@ -20,7 +20,7 @@ CAPSULE_REQUIRED_CAPS    := 0x987d
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_settings
 
-CAPSULE_IPC_PEERS        := app.* audio.server clipboard compositor desktop_shell driver.bt_usb0 driver.iwlwifi0 driver.mt7921e0 driver.netvsc0 driver.rtl8821ce0 driver.rtl8822ce0 driver.rtl8852be0 input_router net.dhcp.client net.dns net.nym net.sockets policy power tool.tokei vfs_pool wm
+CAPSULE_IPC_PEERS        := app.* audio.server clipboard compositor desktop_shell driver.bt_usb0 driver.iwlwifi0 driver.mt7921e0 driver.netvsc0 driver.rtl8821ce0 driver.rtl8822ce0 driver.rtl8852be0 input_router net.dhcp.client net.dns net.ip net.nym net.sockets policy power tool.tokei vfs_pool wm
 # Direct, the route that leaves in the clear: the development set alone.
 CAPSULE_DEV_CARGO_FEATURES := direct-route
 
