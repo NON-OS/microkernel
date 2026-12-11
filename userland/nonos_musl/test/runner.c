@@ -44,11 +44,10 @@
 
 extern const struct { const char *name; int (*fn)(int, char **); int flags; } t_table[];
 /* The flags of a test (build-libc-test.sh): it starts threads; it fills memory,
- * descriptors or address space and keeps them (common/memfill.c, vmfill.c,
- * fdfill.c), so the batch ends after it and the next starts in a fresh
- * process. Without that every later test ran short of memory. */
+ * descriptors or address space and keeps them, or is a known failure (KNOWN,
+ * with why), so its batch ends after it and the next is a fresh process. */
 enum { T_THREADS = 1, T_FILLS = 2 };
-extern const char *t_skips[][2];
+extern const char *t_skips[][2], *t_known[][2];
 extern volatile int t_status;
 
 #include "runner_stubs.h"
@@ -254,6 +253,7 @@ int main(int argc, char **argv)
 	for (int r = 0; r < RLIM_NLIMITS; r++) getrlimit(r, &saved[r]);
 	for (int i = 0; t_skips[i][0]; i++, skip++)
 		if (first) printf("SKIP %s: %s\n", t_skips[i][0], t_skips[i][1]);
+	for (int i = 0; first && t_known[i][0]; i++) printf("KNOWN %s: %s\n", t_known[i][0], t_known[i][1]);
 	long batch = now();
 	for (int i = from; i < n; i++) {
 		if (i > from && now() - batch > BATCH_SECONDS) {
@@ -278,7 +278,7 @@ int main(int argc, char **argv)
 		else { counts[C_FAIL]++; printf("FAIL %s (status %d)\n", t_table[i].name, r ? r : t_status); }
 		if ((t_table[i].flags & T_FILLS) && i + 1 < n) {
 			mark(i + 1, 'n');
-			printf("BATCH stops after %d %s, which keeps what it filled: run libc-test resume\n", i, t_table[i].name);
+			printf("BATCH stops after %d %s: run libc-test resume\n", i, t_table[i].name);
 			fflush(stdout);
 			return 0;
 		}

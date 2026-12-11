@@ -23,6 +23,7 @@ static int fills(int c, char **v) { (void)c; (void)v; return malloc(64) == 0; }
 const struct { const char *name; int (*fn)(int, char **); int flags; } t_table[] = {
 	{ "first", ok, 0 }, { "filler", fills, 2 }, { "last", ok, 0 }, { 0, 0, 0 } };
 const char *t_skips[][2] = { { 0, 0 } };
+const char *t_known[][2] = { { "filler", "a reason" }, { 0, 0 } };
 volatile int t_status;
 C
 
@@ -36,7 +37,7 @@ check() { # RUNNER.C LABEL
 	rm -f "$dir/at" "$dir/done"
 	"$dir/runner" resume > "$dir/out1.log" 2>&1 || return 1
 	"$dir/runner" resume > "$dir/out2.log" 2>&1 || return 1
-	grep -q '^BATCH stops after 1 filler' "$dir/out1.log" &&
+	grep -q '^BATCH stops after 1 filler' "$dir/out1.log" && grep -q '^KNOWN filler: a reason' "$dir/out1.log" &&
 		! grep -q '^RUN 2 last' "$dir/out1.log" &&
 		[ "$(grep -c '^RUN' "$dir/out2.log")" = 1 ] && grep -q '^RUN 2 last' "$dir/out2.log" &&
 		grep -q '^SUMMARY total 3 pass 3 fail 0 crash 0 timeout 0' "$dir/out2.log"

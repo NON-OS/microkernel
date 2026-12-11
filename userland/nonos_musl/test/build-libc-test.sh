@@ -28,6 +28,15 @@ regression/tls_get_new-dtv      no dynamic loader: NONOS programs are static
 functional/tls_align            links a shared object (tls_align_dso): NONOS programs are static
 SKIPS
 
+# Tests that run and are known to fail on NONOS, each with why. They run, as
+# the rest do, and the run lists them as KNOWN with the reason; each ends its
+# batch, as a test that fills memory does, so one that ends the process takes
+# the time of no other test with it.
+cat > "$OUT/known.txt" <<'KNOWN'
+functional/sem_open             no inter-process shared memory; the test dereferences SEM_FAILED
+regression/sem_close-unmap      no inter-process shared memory; the test dereferences SEM_FAILED
+KNOWN
+
 CFLAGS=(-O1 -g0 -std=c99 -D_XOPEN_SOURCE=700 -D_GNU_SOURCE -I"$LT/src/common" -w -fno-builtin)
 for c in print rand mtest path utf8 memfill vmfill fdfill setrlim; do
 	"$CC" "${CFLAGS[@]}" -Dsetrlimit=t_setrlimit -c "$LT/src/common/$c.c" -o "$OBJ/common_$c.o"
@@ -60,10 +69,12 @@ for dir in functional regression math; do
 		rm -f "$o.tmp" "$o.ren" "$o.err"
 		# Its flags (runner.c): 1, it starts threads, and the runner gives it a
 		# thread of its own, which it can end if it hangs; 2, it fills memory,
-		# address space or descriptors and keeps them, and its batch ends
-		# after it, so the next test starts in a fresh process.
+		# address space or descriptors and keeps them, or is a known failure,
+		# and its batch ends after it, so the next test starts in a fresh
+		# process.
 		flags=0; grep -q "pthread_create" "$src" && flags=1
 		grep -qE "t_(mem|vm|fd)fill" "$src" && flags=$((flags | 2))
+		grep -q "^$name " "$OUT/known.txt" && flags=$((flags | 2))
 		echo "$name $id $flags" >> "$list"
 	done
 done
@@ -76,6 +87,9 @@ done
 	echo '	{ 0, 0, 0 } };'
 	echo 'const char *t_skips[][2] = {'
 	while read -r name why; do echo "	{ \"$name\", \"$why\" },"; done < "$OUT/skips.txt"
+	echo '	{ 0, 0 } };'
+	echo 'const char *t_known[][2] = {'
+	while read -r name why; do echo "	{ \"$name\", \"$why\" },"; done < "$OUT/known.txt"
 	echo '	{ 0, 0 } };'
 } > "$OBJ/table.c"
 "$CC" "${CFLAGS[@]}" -c "$OBJ/table.c" -o "$OBJ/table.o"

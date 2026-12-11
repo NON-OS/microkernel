@@ -77,6 +77,7 @@ cat "$OBJ"/*.line 2>/dev/null | sort > "$OUT/built.txt" || : > "$OUT/built.txt"
 	done < "$OUT/skips.txt"
 	while read -r name _; do echo "	{ \"$name\", \"does not build\" },"; done < "$OUT/build-failures.txt"
 	echo '	{ 0, 0 } };'
+	echo 'const char *t_known[][2] = { { 0, 0 } };'
 } > "$OBJ/table.c"
 RUNNER_DEFS=(-DAT_FILE='"/tmp/libcxx-test.at"' -DDONE_FILE='"/tmp/libcxx-test.done"')
 $CC -O1 -w -c "$OBJ/table.c" -o "$OBJ/table.o"
