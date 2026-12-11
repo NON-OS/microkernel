@@ -25,9 +25,12 @@ python3 tools/doc_cite/doc_cite.py --selftest
 
 ## In check-docs
 
-`nonos-ci/check-docs.sh` runs `--changed` with its base: a citation on a
-line the unit adds must hold, and a line cite added without a name fails.
-A citation on a line the unit leaves alone prints as a note.
+`nonos-ci/check-docs.sh` runs `--changed` with its base: a citation the
+unit writes must hold, and a new line cite without a name fails. A
+citation whose text a changed page already held at the base, on any of
+those pages, is old: when it does not hold it prints as a note, so a unit
+that rewrites or moves a line is not failed for a citation it did not
+write.
 
 ## Repair
 
@@ -37,6 +40,10 @@ the name: the first identifier the sentence puts in backticks that those
 lines held, else the name the first cited line defined. The file is
 followed through renames, the name is found again, the nearest definition
 first, and the citation becomes a symbol link with the same visible
-`path:line` text. A citation whose file is gone with no rename, or whose
+`path:line` text. When the file is gone, the name is looked for as a
+definition in the same crate, preferring the directory the old file
+became. When the lines no longer hold any name the sentence gives, a name
+of five or more characters the sentence gives that the file, or one file
+of the crate, defines is taken instead. A citation whose file is gone with no rename, or whose
 name is not found or found at two equally near lines, is printed as left
 for a person.

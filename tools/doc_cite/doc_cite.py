@@ -5,10 +5,10 @@
 """Check that each code citation under docs/ still points at its code.
 
   doc_cite.py [PAGE...]          check these pages (default: every page)
-  doc_cite.py --changed BASE     check the lines a unit adds to pages under
-                                 docs/ since BASE: each citation holds, and
-                                 a line cite carries a symbol; a citation on
-                                 a line the unit leaves is a note
+  doc_cite.py --changed BASE     check the citations a unit writes in pages
+                                 under docs/ since BASE: each holds, and a
+                                 line cite carries a symbol; a citation the
+                                 page already held at BASE is a note
   doc_cite.py --report           counts per directory, never fails
   doc_cite.py --fix [PAGE...]    repair from history what can be repaired
   doc_cite.py --selftest
@@ -50,6 +50,18 @@ def added_lines(base, page):
     return out
 
 
+_was = {}
+
+
+def was(base, pages):
+    """The text the changed pages held at BASE, together, so a citation a
+    unit only moves from one page to another counts as old."""
+    if base not in _was:
+        texts = [subprocess.run(["git", "show", f"{base}:{p}"], cwd=ROOT, capture_output=True, text=True).stdout for p in pages]
+        _was[base] = "\n".join(texts)
+    return _was[base]
+
+
 def check(pages, base=None):
     tops = top_dirs(ROOT)
     bad = 0
@@ -57,13 +69,18 @@ def check(pages, base=None):
         if not os.path.exists(os.path.join(ROOT, page)):
             continue
         new = added_lines(base, page) if base else None
+        before = was(base, pages) if base else ""
         for c in page_cites(ROOT, page, read(page), tops):
+            if new is not None and c.line in new and c.raw in before:
+                new_line = False
+            else:
+                new_line = new is not None and c.line in new
             why = problem(ROOT, c)
-            if why is None and c.form == "line" and new is not None and c.line in new:
+            if why is None and c.form == "line" and new_line:
                 why = 'a new line cite needs a symbol: [`path:n`](path#Ln "name")'
             if not why:
                 continue
-            if new is not None and c.line not in new:
+            if new is not None and not new_line:
                 print(f"{c.where()}: note: {c.raw}: {why}")
                 continue
             print(f"{c.where()}: {c.raw}: {why}")
