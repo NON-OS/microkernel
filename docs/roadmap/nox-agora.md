@@ -37,12 +37,35 @@ how a machine puts money behind what it signs so a stranger can rely on it.
    bounties and sit on juries.
 2. Settlement (`NoxWorkSettlement`). One escrow for every paid exchange:
    purchases, packs, pay-per-use and bounties. Payouts are pulled. The fee
-   is capped at 10% and changed only through a timelock: 70% to bonded
-   machines for verified work, 20% to creators by verified install, 10% to
-   the treasury.
+   is 10% of each payment, fixed in the code: 50% to bonded machines for
+   verified work, 20% to creators by verified install, 30% to the team
+   address, which only receives.
 3. Juries. Five bonded machines, drawn at random weighted by bond, re-run
    the hidden tests or a receipt locally. The majority decides, and the
    loser of a dispute pays.
+
+## No one manages the contracts
+
+Once deployed, the contracts have no owner, no timelock, no guardian, no
+pause and no proxy. Nothing in them can be changed by anyone, the team
+included:
+
+- The fee, its split, the jury fee, the minimum bond and the team
+  address are constants set at deployment. The cap on funds held grows on
+  a schedule written into the code, by time alone.
+- A release is accepted for bonding when independent bonded machines
+  reproduce its build through `NoxReleaseRegistry` and no challenge
+  stands, not when someone publishes it. A release is withdrawn by a
+  permissionless challenge that proves it wrong.
+- The TPM manufacturers' roots accepted for enrolment are fixed at
+  deployment.
+- A new version is a new deployment that people choose to move to; the
+  old one keeps working and keeps every balance.
+
+What this costs: a fault found after deployment cannot be paused or
+patched. Hence the order of E9 to E12: formal invariants, symbolic and
+fuzz runs, the audit and a public bug bounty on the fork, before any
+deployment.
 
 ## On the desktop
 
@@ -64,3 +87,6 @@ machines re-running, and other machines on a map reached over Nym.
 | E7 | installs weighted by bond or real use; a device farm earns nothing it did not stake |
 | E8 | every listing carries a receipt that `nonos-verify` accepts offline |
 | E9 | specification, invariants, threat model, economics and audit scope written; invariant fuzzing and symbolic checks; legal review by the owner |
+| E10 | no owner, timelock, guardian, pause or proxy in any contract: a check fails the build on any privileged function, and the symbolic suite proves no caller changes a parameter |
+| E11 | the fee split proved: every fee is exactly 50% work, 20% creators, 30% team, to the wei, under fuzz and symbolic runs |
+| E12 | releases accepted only by reproduced builds and withdrawn only by a proven challenge, end to end on the fork |
