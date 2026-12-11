@@ -29,9 +29,9 @@ batch and any thread count; these tests are where that promise is held.
 
 ```sh
 cd userland/tide_engine_proofs && cargo test --release
-# aarch64 classes, under qemu:
+# aarch64 classes, SME included, under QEMU 9.2 or later:
 CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
-CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -cpu max -L /usr/aarch64-linux-gnu" \
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -cpu max,sme=on,sme-default-vector-length=64 -L /usr/aarch64-linux-gnu" \
   cargo test --release --target aarch64-unknown-linux-gnu
 ```
 

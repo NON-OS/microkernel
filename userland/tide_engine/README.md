@@ -156,9 +156,11 @@ assembly block between SMSTART and SMSTOP that writes its sums to memory;
 the fold is the shared one, so the bits of SME prints dot. A streaming vector
 shorter than 64 bytes leaves the class off. The host declares SME from
 The hwcaps of Linux (HWCAP2_SME and SME_I8I32). The SME runs need QEMU 9.2
-or later (`-cpu max`, streaming vectors of 64 and 32 bytes), where the
-proofs pass, the tile proof running SME at 64 and leaving it off at 32:
-QEMU 8.2.2, those of Ubuntu, writes the 4-way the sums of outer product to the wrong
+or later with `-cpu max,sme=on,sme-default-vector-length=64`, since a
+shorter default streaming vector leaves the class off. Under QEMU 11.1.2
+user mode at `6d890d8c46` the proofs pass 157 of 157 with SME on, every
+SME product matching the bits of the scalar class, and the tile proof leaves
+SME off at a 32-byte vector. QEMU 8.2.2, those of Ubuntu, writes the 4-way the sums of outer product to the wrong
 tile elements, which a probe against the reference shows. Dot is the
 preferred Arm class (`kernels::best`); SME speed and its `tile_from`
 thresholds are a real core to give, and this page gives neither.

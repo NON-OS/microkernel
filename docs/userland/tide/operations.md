@@ -18,8 +18,9 @@ host threads, and the capsule with its own crew.
 
 `tide_engine_proofs` runs on any host and covers every kernel class the
 CPU has. On an aarch64 build it runs under QEMU user mode; SME needs
-QEMU 9.2 (`-cpu max`), since 8.2.2 writes the 4-way outer product sums
-to the wrong tile elements.
+QEMU 9.2 or later with `-cpu max,sme=on,sme-default-vector-length=64`,
+since 8.2.2 writes the 4-way the sums of outer product to the wrong tile
+elements. Under QEMU 11.1.2 the proofs pass 157 of 157 with SME on.
 
 ```mermaid
 flowchart LR
