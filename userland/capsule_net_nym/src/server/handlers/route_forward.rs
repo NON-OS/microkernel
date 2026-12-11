@@ -1,0 +1,81 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! A message another client sealed to the address of this client: opened with
+//! the encryption key of the address, its acknowledgement sent on so the sender
+//! stops sending it again, its fragments rebuilt, and its data handed to
+//! the session holding a destination, as a reply is.
+
+use alloc::vec;
+
+use nonos_libc::mk_uptime_ms;
+use spin::Mutex;
+
+use crate::message::data_of;
+use crate::mixnet::frame_mix_packet;
+use crate::payload::open_payload;
+use crate::reply::{Collected, Reassembly};
+use crate::server::{enqueue, Done, Frame};
+use crate::state::client_encryption;
+use crate::trace;
+
+/// Messages being rebuilt from their fragments, apart from replies: their
+/// set ids are the senders', not ours.
+static PENDING: Mutex<Reassembly> = Mutex::new(Reassembly::new());
+
+/// The padded first-hop address an acknowledgement starts with.
+const ACK_ADDRESS: usize = crate::ack::PADDED_ADDRESS_BYTES;
+
+/// Takes `payload` if it was sealed to this client; false when it was not.
+pub fn route_forward(payload: &[u8]) -> bool {
+    let Some(key) = client_encryption() else { return false };
+    let Some(opened) = open_payload(payload, &key.secret) else { return false };
+    let mut pending = PENDING.lock();
+    let message = match pending.collect(&opened.fragment, mk_uptime_ms()) {
+        Collected::Complete(message) => message,
+        Collected::Held | Collected::Duplicate => {
+            drop(pending);
+            send_ack(&opened.ack);
+            return true;
+        }
+        // Not a fragment once opened: sealed to someone else, or to no one.
+        Collected::Refused => return false,
+    };
+    drop(pending);
+    send_ack(&opened.ack);
+    match data_of(&message) {
+        Some(data) => {
+            trace::say_num(b"message for this address, bytes", data.len() as u64);
+            super::deliver::deliver(data);
+        }
+        None => {
+            trace::say_num(b"message for this address carried no data, bytes", message.len() as u64)
+        }
+    }
+    true
+}
+
+/// Sends the acknowledgement on to its first hop, as the sender asked.
+fn send_ack(ack: &[u8]) {
+    if ack.len() <= ACK_ADDRESS {
+        return;
+    }
+    let mut first_hop = [0u8; 32];
+    first_hop[..ACK_ADDRESS].copy_from_slice(&ack[..ACK_ADDRESS]);
+    let frame = frame_mix_packet(&first_hop, &ack[ACK_ADDRESS..]);
+    if enqueue(None, vec![Frame::Sphinx(frame)], Done::Nothing) != crate::protocol::E_OK {
+        trace::say(b"acknowledgement dropped: the send queue is full");
+    }
+}

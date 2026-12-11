@@ -28,4 +28,5 @@ mod route_to;
 pub mod seal;
 
 pub use encode_message::{encode_built, encode_fragment, encode_message, Addressed, Encoded};
+pub use mix_packet::frame_mix_packet;
 pub use route_home::route_home;

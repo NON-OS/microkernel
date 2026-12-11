@@ -53,3 +53,9 @@ pub const OP_RECV_BATCH: u16 = 20;
 /// them (0 the low rate, 1 Nym), an empty body asks. The answer is the
 /// byte now in force. Held to the same administrator as OP_SET_TIMING.
 pub const OP_SET_COVER: u16 = 21;
+
+/// The address of this client for a session: its identity, the key messages
+/// to it are sealed to, and its gateway, 96 bytes. Messages other clients
+/// seal to that address are delivered, as replies are, to the session
+/// holding a destination. Body: the session id.
+pub const OP_ADDRESS: u16 = 22;

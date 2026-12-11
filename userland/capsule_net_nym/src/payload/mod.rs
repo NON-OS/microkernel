@@ -17,6 +17,8 @@
 //! What a single packet carries, in the order a recipient reads it.
 
 mod build;
+mod open;
 mod shared;
 
 pub use build::build_payload;
+pub use open::open_payload;

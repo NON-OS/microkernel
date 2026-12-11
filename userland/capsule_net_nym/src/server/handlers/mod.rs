@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod address;
 mod close;
 mod control;
 mod cover;
@@ -31,6 +32,7 @@ mod recv_batch;
 mod recv_control;
 mod recv_drain;
 mod replay_gate;
+mod route_forward;
 mod route_reply;
 mod said;
 mod send;

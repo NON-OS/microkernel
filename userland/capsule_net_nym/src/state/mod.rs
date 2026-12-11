@@ -21,6 +21,7 @@ mod bootstrap_mix;
 mod credential;
 mod directory;
 mod directory_gateway;
+mod encryption;
 mod gateway;
 mod identity;
 mod key_slot;
@@ -44,6 +45,7 @@ pub use credential::{
 };
 pub use directory::{get as directory_source, install as install_directory_source};
 pub use directory_gateway::{directory_exit_count, directory_gateway, directory_gateway_count};
+pub use encryption::client_encryption;
 pub use gateway::{Gateway, Transport};
 pub use identity::{client_identity, set_client_identity};
 pub use replay::ReplayWindow;

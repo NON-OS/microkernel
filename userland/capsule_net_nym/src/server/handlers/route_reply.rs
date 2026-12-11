@@ -57,9 +57,14 @@ pub fn route_reply(tcp_port: u32, payload: &[u8]) {
         return;
     }
     let Some(fragment) = open_reply(payload) else {
-        // Either it was not sealed to one of our blocks, or it is shorter
-        // than the parts a reply is read in. Both mean it was not for us.
-        trace::say_num(b"push dropped: no reply block key matched, keys held", keys_held() as u64);
+        // Not sealed to one of our blocks: a message another client sealed
+        // to the address of this client, or nothing for us at all.
+        if !super::route_forward::route_forward(payload) {
+            trace::say_num(
+                b"push dropped: no reply block key matched, keys held",
+                keys_held() as u64,
+            );
+        }
         return;
     };
     // Opened under a key we handed out, so the link carries what we seal.
