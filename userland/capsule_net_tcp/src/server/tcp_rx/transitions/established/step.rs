@@ -17,7 +17,7 @@
 use crate::server::tcp_rx::action::RxAction;
 use crate::server::tcp_rx::transitions::established::{ack_range, handle_ack, handle_dup_ack, handle_fin, handle_payload, reply_ack};
 use crate::state::Entry;
-use crate::tcp::{seq, TcpHeader, FLAG_ACK};
+use crate::tcp::{seq, TcpHeader, FLAG_ACK, FLAG_FIN};
 
 pub fn step(e: &mut Entry, hdr: &TcpHeader, payload: &[u8]) -> RxAction {
     if !seq::acceptable(hdr.seq, payload.len() as u32, e.tcb.recv.nxt, e.tcb.recv.wnd) {
@@ -40,5 +40,11 @@ pub fn step(e: &mut Entry, hdr: &TcpHeader, payload: &[u8]) -> RxAction {
     }
     handle_payload::handle_payload(e, hdr, payload);
     handle_fin::handle_fin(e, hdr);
+    // A segment that carries no data and no FIN is not acknowledged (RFC
+    // 9293 3.10.7.4): answering an ACK with an ACK only echoes it back.
+    if payload.is_empty() && !hdr.has_flag(FLAG_FIN) {
+        e.tcb.recv.wnd = e.rwnd();
+        return RxAction::None;
+    }
     reply_ack::reply_ack(e)
 }
