@@ -13,11 +13,18 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-
-//! The verdict of a reviewer: the first APPROVE or REJECT it says. An answer that
-//! says neither is a rejection: nothing merges without an approval.
+//! The verdict of a reviewer: its last `VERDICT:` line, or, when it wrote none,
+//! the first APPROVE or REJECT it says. An answer that says neither is a
+//! rejection: nothing merges without an approval.
 
 pub fn approves(answer: &str) -> bool {
+    let stated = answer.lines().rev().find_map(|l| {
+        let l = l.trim().trim_matches(['*', '`']).to_ascii_uppercase();
+        l.strip_prefix("VERDICT:").map(|v| v.trim().to_string())
+    });
+    if let Some(v) = stated {
+        return v.starts_with("APPROVE");
+    }
     let upper = answer.to_ascii_uppercase();
     match (upper.find("APPROVE"), upper.find("REJECT")) {
         (Some(a), Some(r)) => a < r,

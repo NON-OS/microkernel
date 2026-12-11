@@ -117,7 +117,7 @@ pub fn review<E: Engine>(
     change: &[Change],
 ) -> Result<Step<(Verdict, Option<String>)>, ForgeError> {
     let title = String::from_utf8_lossy(&w.graph.tasks[usize::from(i)].title).into_owned();
-    let messages = reviewer(&w.prompt, &title, &unified(change));
+    let messages = reviewer(&w.prompt, &title, &w.proves(i), &unified(change));
     let Step::Go(answer) = w.ask(i, n, Role::Reviewer, &messages)? else { return Ok(Step::Ended) };
     Ok(Step::Go(match approves(&answer) {
         true => (Verdict::Approve, None),

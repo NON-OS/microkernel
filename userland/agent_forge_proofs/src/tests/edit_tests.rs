@@ -62,6 +62,17 @@ fn an_unclosed_block_runs_to_the_end() {
 }
 
 #[test]
+fn the_last_verdict_line_decides() {
+    assert!(approves(
+        "REJECT\nThe change hard-codes test answers... I would approve it.\nVERDICT: APPROVE"
+    ));
+    assert!(!approves("It looks fine, I approve.\nVERDICT: REJECT"));
+    assert!(approves("**VERDICT: APPROVE**"));
+    assert!(!approves("VERDICT: APPROVE\nwait\nverdict: reject"));
+    assert!(!approves("VERDICT: maybe"));
+}
+
+#[test]
 fn only_an_approval_approves() {
     assert!(approves("APPROVE\nfine"));
     assert!(approves("I approve this change."));
