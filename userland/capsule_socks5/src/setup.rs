@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use core::sync::atomic::{AtomicU32, Ordering};
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 static NYM_PORT: AtomicU32 = AtomicU32::new(0);
 
@@ -31,7 +31,7 @@ pub fn run() -> Result<(), SetupError> {
     let mut port = 0u32;
     let mut pid = 0u32;
     let name = b"net.nym";
-    if mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) != 0 || port == 0 {
+    if service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid)) != 0 || port == 0 {
         return Err(SetupError::NymMissing);
     }
     NYM_PORT.store(port, Ordering::Release);
