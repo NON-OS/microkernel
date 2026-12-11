@@ -1,8 +1,7 @@
 # 0.9.4 rows: formal verification
 
-Every boundary rule proved in Lean 4 over the code that runs, and deeper than
-seL4 where seL4 has no proof. "Deeper than seL4" is stated per property,
-with the theorem beside it. Roadmap: [formal.md](../../roadmap/formal.md),
+Every boundary rule proved in Lean 4 over the code that runs, stated per
+property, with the theorem beside it. Roadmap: [formal.md](../../roadmap/formal.md),
 [proofs.md](../../roadmap/proofs.md); counts in `formal/SCOREBOARD.md`.
 
 | Row | Gate | Area | Status |
@@ -27,5 +26,5 @@ with the theorem beside it. Roadmap: [formal.md](../../roadmap/formal.md),
 | F-18 | Mesh pairing; no code on main: no pairing, key exchange or local-link rule to model (docs/roadmap/mesh.md is design) | kernel | open |
 | F-19 | the bot rights (BOT20); no code on main: no bot client, token scope check or default-branch refusal to model | kernel | open |
 | F-20 | the NOX contracts' specification: the fee split, no privileged function, conservation of balances | desktop | open |
-| F-21 | the scoreboard beside the proved properties of seL4, per property (existing CMP-FRM) | kernel | open |
+| F-21 | the proved properties and what each rests on, per property (CMP-FRM): [formal-properties.md](formal-properties.md) gives functional correctness, integrity and confidentiality with the theorems, premises and limits of each, and each assumption under the proofs with the row that answers it | kernel | partial |
 | F-22 | every core change lands with its extraction regenerated and the Lean build green. Held by the prepush step `extracted modules current` (nonos-ci/prepush.sh, `tools/extraction/check_changed.py`), which regenerates every module of modules.json and every crate of crates.json a change reaches by #[path] and fails on drift, and by CI (`.github/workflows/verify.yml`), which runs `regen.py`, `module_crate.py --check`, `lake build` of verification/extraction/lean and `stated_axioms.py` on every push. At 0a3f36ec0: `regen.py`, 340 crates, 1,038 entry points, 0 failures; `module_crate.py --check`, 476 modules, 0 drifted; `lake build`, 5,580 jobs, no error | kernel | built |
