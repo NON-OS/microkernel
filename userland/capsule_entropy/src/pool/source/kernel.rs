@@ -25,5 +25,5 @@
 /// check, and backs this call with what the board has (RNDR, the virtio
 /// entropy device), so the source decision belongs there.
 pub(in crate::pool) unsafe fn fill(out: &mut [u8]) -> bool {
-    nonos_libc::crypto_random(out.as_mut_ptr(), out.len()) == out.len() as i64
+    nonos_libc::random_fill(&mut out[..]) == out.len() as i64
 }
