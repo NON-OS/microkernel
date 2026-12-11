@@ -88,6 +88,8 @@ pub fn pieces(arch: &'static str, seed: u64) -> (Vec<(&'static str, Meta)>, Vec<
         meta.push((p("expert_count"), Meta::U32(EXPERTS as u32)));
         meta.push((p("expert_used_count"), Meta::U32(EXPERTS_USED)));
         meta.push((p("expert_feed_forward_length"), Meta::U32(EXPERT_FF as u32)));
+        // The default for Qwen3-MoE, written as its converter writes it.
+        meta.push((p("expert_weights_norm"), Meta::Bool(true)));
     }
     (meta, ts)
 }
