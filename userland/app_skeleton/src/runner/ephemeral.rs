@@ -21,7 +21,7 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_args;
+use nonos_libc::{mk_args, slice::bytes::args_into};
 
 // Must match `INSTANCE_ARG` on the kernel side (capsule_spawn::instance).
 const INSTANCE_ARG: &[u8] = b"--nonos-window-instance";
@@ -33,7 +33,7 @@ pub(super) fn is_window_instance() -> bool {
         return false;
     }
     let mut buf = vec![0u8; needed as usize];
-    let n = mk_args(buf.as_mut_ptr(), buf.len());
+    let n = args_into(&mut buf[..]);
     if n <= 0 {
         return false;
     }

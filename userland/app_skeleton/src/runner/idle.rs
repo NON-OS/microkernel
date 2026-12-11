@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_display_vsync_wait, mk_ipc_recv_from};
+use nonos_libc::{mk_display_vsync_wait, ipc_recv_from};
 
 use crate::discover::lookup_service;
 
@@ -29,7 +29,7 @@ const RECV_BLOCK: u64 = 0;
 pub(super) fn wait(rx: &mut [u8]) {
     loop {
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), RECV_BLOCK, &mut sender);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], RECV_BLOCK, &mut sender, None);
         if n as usize == CONTROL_LEN {
             let frame = &rx[..CONTROL_LEN];
             let magic = u32::from_le_bytes([frame[0], frame[1], frame[2], frame[3]]);

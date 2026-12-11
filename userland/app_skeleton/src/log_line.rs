@@ -28,7 +28,7 @@
 //! those whose manifest asks); for any other the kernel refuses the line and
 //! `say` reports that it was not written.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 /// Longest line, newline included; MkDebug takes at most 256 bytes.
 pub const LINE_MAX: usize = 200;
@@ -103,5 +103,5 @@ impl Line {
 /// caller holds no Debug), the one case it is not there for `log` to find.
 pub fn say(line: &Line) -> bool {
     let bytes = line.bytes();
-    mk_debug(bytes.as_ptr(), bytes.len()) >= 0
+    debug_line(&bytes) >= 0
 }

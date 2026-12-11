@@ -20,7 +20,7 @@
 //! that ends the wait stays in the receive buffer and is held for the next
 //! drain, so nothing is lost or reordered.
 
-use nonos_libc::{mk_display_vsync_wait, mk_ipc_recv_from, mk_yield};
+use nonos_libc::{mk_display_vsync_wait, ipc_recv_from, mk_yield};
 
 use super::held::Held;
 
@@ -60,7 +60,7 @@ pub(super) fn block(rx: &mut [u8], ms: i64, holding: bool) -> Option<Held> {
         return None;
     }
     let mut sender = 0u32;
-    let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), ms as u64, &mut sender);
+    let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], ms as u64, &mut sender, None);
     if n > 0 {
         return Some(Held { len: n as usize, sender });
     }
