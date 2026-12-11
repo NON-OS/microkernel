@@ -35,6 +35,7 @@ pub enum LauncherIcon {
     Install,
     Qwen,
     Simplex,
+    City,
 }
 
 pub struct LauncherApp {

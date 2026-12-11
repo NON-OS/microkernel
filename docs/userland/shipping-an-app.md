@@ -119,7 +119,7 @@ A plain `make` on a tree where a capsule the profile ships has no certificate, m
 
 ## 6. The Launchpad row
 
-The dock and the Launchpad list `LAUNCHER_APPS`, a fixed array of 16 rows (`userland/capsule_desktop_shell/src/state/apps.rs:47`, `LAUNCHER_APPS`). A row is an icon, a label, the service name and whether the app has a dock tile (`userland/capsule_desktop_shell/src/state/apps.rs:37-45`, `LauncherApp`). To add one:
+The dock and the Launchpad list `LAUNCHER_APPS`, a fixed array of 17 rows (`userland/capsule_desktop_shell/src/state/apps/table.rs`, `LAUNCHER_APPS`). A row is an icon, a label, the service name and whether the app has a dock tile (`userland/capsule_desktop_shell/src/state/apps/kinds.rs`, `LauncherApp`). To add one:
 
 - Grow the array length by one and add the row with your service name, `app.hello` for hello.
 - Choose a `LauncherIcon`. A new one needs a variant and an arm in `icon_bytes` that maps it to a toolkit `IconId` (`userland/capsule_desktop_shell/src/render/icons.rs:30-49`, `icon_bytes`); a new glyph also needs an `IconId` (`userland/toolkit/src/icons/id.rs:18`, `IconId`) and its mask, in the same place in the toolkit `MASKS` table (`userland/toolkit/src/icons/table.rs:17-20`, `MASKS`).

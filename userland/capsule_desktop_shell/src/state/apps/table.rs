@@ -20,7 +20,7 @@
 use super::kinds::{LauncherApp, LauncherIcon};
 use super::make::{opened_with, tile};
 
-pub const LAUNCHER_APPS: [LauncherApp; 16] = [
+pub const LAUNCHER_APPS: [LauncherApp; 17] = [
     tile(LauncherIcon::Terminal, b"Terminal", b"app.terminal"),
     tile(LauncherIcon::FileManager, b"Files", b"app.file_manager"),
     tile(LauncherIcon::TextEditor, b"Editor", b"app.text_editor"),
@@ -38,6 +38,8 @@ pub const LAUNCHER_APPS: [LauncherApp; 16] = [
     tile(LauncherIcon::VideoPlayer, b"Video", b"app.video_player"),
     tile(LauncherIcon::Simplex, b"SimpleX", b"app.simplex"),
     tile(LauncherIcon::Install, b"Install", b"app.install"),
+    /* The agents' work drawn as a city, replayable from its log. */
+    tile(LauncherIcon::City, b"City", b"app.city"),
     /* Opened with a picture (a desktop icon, Files, Open With); no tile. */
     opened_with(LauncherIcon::ImageViewer, b"Image Viewer", b"app.image_viewer"),
 ];
