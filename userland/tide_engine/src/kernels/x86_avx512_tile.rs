@@ -22,7 +22,8 @@ use super::batch::{ActRow, BatchKind};
 use super::by_act::ByAct;
 use super::tiles::TILE_ROWS as T;
 use super::x86_avx2_out::Out;
-use super::x86_avx512_tile_sums::{mins, sixteen, sums4};
+use super::x86_avx512_tile_pack::sixteen;
+use super::x86_avx512_tile_sums::{mins, sums4};
 use alloc::vec::Vec;
 use core::arch::x86_64::*;
 
@@ -78,8 +79,11 @@ fn q4_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], mut out: Out
     let fours = batch.div_ceil(4) * 4;
     // Every sixteen rows' blocks first, so each packed group then meets all
     // of them while it is in L2.
-    let all: Vec<Vec<_>> =
-        (0..w.len() / row_bytes).step_by(T).map(|f| sixteen(w, row_bytes, f)).collect();
+    // A plain loop: a closure would not inherit the target features.
+    let mut all = Vec::new();
+    for f in (0..w.len() / row_bytes).step_by(T) {
+        all.push(sixteen(w, row_bytes, f));
+    }
     for g0 in (0..fours).step_by(T) {
         for (e, blocks) in all.iter().enumerate() {
             let quads = (fours - g0).min(T) / 4;

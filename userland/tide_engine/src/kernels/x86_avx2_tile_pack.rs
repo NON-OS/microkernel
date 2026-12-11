@@ -20,8 +20,10 @@
 //! sub-block scales and each pair of sub-blocks' minimums as i16, row r
 //! in lanes 2r and 2r + 1, and the rows' two multipliers.
 
+use super::x86_attend_sum::transpose;
 use crate::quant::q4_k;
 use alloc::vec::Vec;
+use core::arch::x86_64::*;
 
 /// Rows a register holds, one per 32-bit lane.
 pub(super) const ROWS: usize = 8;
@@ -37,9 +39,14 @@ pub(super) struct Block {
 }
 
 /// Rows `first..first + 8` of `w` (rows `row_bytes` apart), block by block.
+/// A sub-block steps are its rows' 32-byte runs, nibbles masked out,
+/// turned by an 8 x 8 transpose of 32-bit words: the lane r of step t is row
+/// the word of the r t. The shuffles move bits and nothing else.
+#[target_feature(enable = "avx2")]
 pub(super) fn eight(w: &[u8], row_bytes: usize, first: usize) -> Vec<Block> {
     let blocks = row_bytes / q4_k::BLOCK;
     let mut out = Vec::with_capacity(blocks);
+    let low = _mm256_set1_epi8(0x0f);
     for b in 0..blocks {
         let mut blk = Block {
             steps: [[0; 32]; 64],
@@ -48,25 +55,40 @@ pub(super) fn eight(w: &[u8], row_bytes: usize, first: usize) -> Vec<Block> {
             dw: [0.0; ROWS],
             mw: [0.0; ROWS],
         };
+        let src = |r: usize| &w[(first + r) * row_bytes + q4_k::BLOCK * b..][..q4_k::BLOCK];
         for r in 0..ROWS {
-            let src = &w[(first + r) * row_bytes + q4_k::BLOCK * b..][..q4_k::BLOCK];
-            let (sc, mn) = q4_k::scales_mins(&src[4..16]);
-            (blk.dw[r], blk.mw[r]) = q4_k::multipliers(src);
-            // Sub-block s is run s / 2 low nibbles (s even) or high ones.
-            for s in 0..8 {
-                let run = &src[16 + 32 * (s / 2)..][..32];
-                let shift = 4 * (s % 2);
-                for t in 0..8 {
-                    for v in 0..4 {
-                        blk.steps[8 * s + t][4 * r + v] = (run[4 * t + v] >> shift) & 0x0f;
-                    }
-                }
-                blk.scales[s][2 * r] = sc[s] as i16;
-                blk.scales[s][2 * r + 1] = sc[s] as i16;
+            let (sc, mn) = q4_k::scales_mins(&src(r)[4..16]);
+            (blk.dw[r], blk.mw[r]) = q4_k::multipliers(src(r));
+            for (scales, v) in blk.scales.iter_mut().zip(sc) {
+                scales[2 * r] = v as i16;
+                scales[2 * r + 1] = v as i16;
             }
             for k in 0..4 {
                 blk.mins[k][2 * r] = mn[2 * k] as i16;
                 blk.mins[k][2 * r + 1] = mn[2 * k + 1] as i16;
+            }
+        }
+        // Sub-block s is run s / 2 low nibbles (s even) or high ones.
+        for c in 0..4 {
+            let mut runs = [_mm256_setzero_si256(); ROWS];
+            for (r, run) in runs.iter_mut().enumerate() {
+                *run = super::x86::load256(&src(r)[16 + 32 * c..]);
+            }
+            for half in 0..2 {
+                let mut v = [_mm256_setzero_ps(); ROWS];
+                for (x, run) in v.iter_mut().zip(runs) {
+                    let n = if half == 0 { run } else { _mm256_srli_epi16::<4>(run) };
+                    *x = _mm256_castsi256_ps(_mm256_and_si256(n, low));
+                }
+                for (t, step) in transpose(v).iter().enumerate() {
+                    // SAFETY: a step is 32 writable bytes; no alignment rule.
+                    unsafe {
+                        _mm256_storeu_ps(
+                            blk.steps[8 * (2 * c + half) + t].as_mut_ptr().cast(),
+                            *step,
+                        )
+                    };
+                }
             }
         }
         out.push(blk);

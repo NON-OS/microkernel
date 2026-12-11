@@ -77,8 +77,11 @@ pub(super) fn q4_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], m
     // Every eight rows' blocks first, so each packed group then meets all
     // of them while it is in L2, rather than every eight rows streaming
     // the whole batch.
-    let all: Vec<_> =
-        (0..w.len() / row_bytes).step_by(ROWS).map(|f| eight(w, row_bytes, f)).collect();
+    // A plain loop: a closure would not inherit the target features.
+    let mut all = Vec::new();
+    for f in (0..w.len() / row_bytes).step_by(ROWS) {
+        all.push(eight(w, row_bytes, f));
+    }
     for g0 in (0..fours).step_by(T) {
         for (e, blocks) in all.iter().enumerate() {
             let first = ROWS * e;

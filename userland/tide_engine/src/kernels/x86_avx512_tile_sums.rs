@@ -19,58 +19,8 @@
 
 use super::batch::ActRow;
 use super::tiles::TILE_ROWS as T;
-use crate::quant::q4_k;
-use alloc::vec::Vec;
+use super::x86_avx512_tile_pack::Wide;
 use core::arch::x86_64::*;
-
-/// One block of sixteen rows: steps, scales, minimums and multipliers,
-/// row r in lane r (and lanes 2r, 2r + 1 of the i16 runs).
-pub(super) struct Wide {
-    pub(super) steps: [[u8; 64]; 64],
-    pub(super) scales: [[i16; 32]; 8],
-    pub(super) mins: [[i16; 32]; 4],
-    pub(super) dw: [f32; 16],
-    pub(super) mw: [f32; 16],
-}
-
-/// Rows `first..first + 16` of `w` (rows `row_bytes` apart), block by
-/// block, laid out as `x86_avx2_tile_pack::eight` lays out eight.
-pub(super) fn sixteen(w: &[u8], row_bytes: usize, first: usize) -> Vec<Wide> {
-    let blocks = row_bytes / q4_k::BLOCK;
-    let mut out = Vec::with_capacity(blocks);
-    for b in 0..blocks {
-        let mut blk = Wide {
-            steps: [[0; 64]; 64],
-            scales: [[0; 32]; 8],
-            mins: [[0; 32]; 4],
-            dw: [0.0; 16],
-            mw: [0.0; 16],
-        };
-        for r in 0..16 {
-            let src = &w[(first + r) * row_bytes + q4_k::BLOCK * b..][..q4_k::BLOCK];
-            let (sc, mn) = q4_k::scales_mins(&src[4..16]);
-            (blk.dw[r], blk.mw[r]) = q4_k::multipliers(src);
-            // Sub-block s is run s / 2 low nibbles (s even) or high ones.
-            for s in 0..8 {
-                let run = &src[16 + 32 * (s / 2)..][..32];
-                let shift = 4 * (s % 2);
-                for t in 0..8 {
-                    for v in 0..4 {
-                        blk.steps[8 * s + t][4 * r + v] = (run[4 * t + v] >> shift) & 0x0f;
-                    }
-                }
-                blk.scales[s][2 * r] = sc[s] as i16;
-                blk.scales[s][2 * r + 1] = sc[s] as i16;
-            }
-            for k in 0..4 {
-                blk.mins[k][2 * r] = mn[2 * k] as i16;
-                blk.mins[k][2 * r + 1] = mn[2 * k + 1] as i16;
-            }
-        }
-        out.push(blk);
-    }
-    out
-}
 
 /// Four activations' (`j..j + 4`, one group) scaled sums against block
 /// `b` of sixteen rows; row r in lane r.
