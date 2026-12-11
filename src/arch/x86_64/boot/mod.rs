@@ -20,13 +20,11 @@
 
 mod api;
 mod api_boot;
-mod api_cpu;
 mod constants_cr;
 mod constants_msr;
 mod constants_segments;
 mod constants_stack;
 mod constants_xcr;
-mod error_classify;
 mod error_convert;
 mod error_types;
 mod stage_convert;
@@ -49,14 +47,11 @@ pub mod state;
 pub mod types;
 pub mod validation;
 
-pub use api::{
-    boot_error, boot_stage, boot_tsc, cpu_family, cpu_features, cpu_model, cpu_stepping,
-    exception_count, increment_exception_count, is_boot_complete, kernel_stack, simd_support,
-};
+pub use api::{boot_tsc, increment_exception_count, kernel_stack};
 pub use constants::{KERNEL_CS, KERNEL_DS, TSS_SEL, USER_CS, USER_DS};
 pub use error::BootError;
 pub use stage::BootStage;
-pub use state::{get_stats, is_complete};
+pub use state::get_stats;
 pub use state_globals::{
     BOOT_COMPLETE, BOOT_ERROR, BOOT_STAGE, BOOT_TSC, EXCEPTION_COUNT, STAGE_TSC,
 };

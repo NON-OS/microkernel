@@ -14,10 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Stage and error state: `set_stage` records the stage and its TSC stamp,
-//! `get_stage`, `set_error`, `get_error` and `get_stage_tsc` read them back.
+//! Stage state: `set_stage` records the boot stage and its TSC stamp.
 
-use super::error::BootError;
 use super::stage::BootStage;
 use super::state_globals::*;
 use core::sync::atomic::Ordering;
@@ -28,30 +26,5 @@ pub fn set_stage(stage: BootStage, tsc: u64) {
     let idx = stage.as_u8() as usize;
     if idx < STAGE_TSC.len() {
         STAGE_TSC[idx].store(tsc, Ordering::Relaxed);
-    }
-}
-
-#[inline]
-pub fn get_stage() -> BootStage {
-    BootStage::from_u8(BOOT_STAGE.load(Ordering::Acquire))
-}
-
-#[inline]
-pub fn set_error(error: BootError) {
-    BOOT_ERROR.store(error as u8, Ordering::SeqCst);
-}
-
-#[inline]
-pub fn get_error() -> BootError {
-    BootError::from_u8(BOOT_ERROR.load(Ordering::Acquire))
-}
-
-#[inline]
-pub fn get_stage_tsc(stage: BootStage) -> u64 {
-    let idx = stage.as_u8() as usize;
-    if idx < STAGE_TSC.len() {
-        STAGE_TSC[idx].load(Ordering::Relaxed)
-    } else {
-        0
     }
 }

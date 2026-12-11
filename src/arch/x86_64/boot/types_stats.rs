@@ -41,9 +41,6 @@ impl BootStats {
     pub fn is_complete(&self) -> bool {
         self.complete
     }
-    pub fn has_error(&self) -> bool {
-        self.error != 0
-    }
 }
 
 impl core::fmt::Debug for BootStats {

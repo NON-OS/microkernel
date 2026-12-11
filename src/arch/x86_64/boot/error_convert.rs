@@ -14,8 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `BootError` conversions: `as_str` gives each failure a readable message
-//! and `from_u8` decodes the stored error byte back into a variant.
+//! `BootError::as_str` gives each boot failure a readable message.
 
 use super::error_types::BootError;
 
@@ -55,44 +54,6 @@ impl BootError {
             Self::TimerInitFailed => "timer initialization failed",
             Self::AcpiInitFailed => "ACPI initialization failed",
             Self::Unknown => "unknown boot error",
-        }
-    }
-
-    pub const fn from_u8(value: u8) -> Self {
-        match value {
-            0 => Self::None,
-            1 => Self::SerialInitFailed,
-            2 => Self::VgaInitFailed,
-            3 => Self::CpuInitFailed,
-            4 => Self::NoCpuid,
-            5 => Self::NoLongMode,
-            6 => Self::NoSse,
-            7 => Self::NoSse2,
-            8 => Self::NoFxsr,
-            9 => Self::NoApic,
-            10 => Self::NoMsr,
-            11 => Self::NoPae,
-            12 => Self::GdtInitFailed,
-            13 => Self::GdtLoadFailed,
-            14 => Self::TssLoadFailed,
-            15 => Self::IdtInitFailed,
-            16 => Self::IdtLoadFailed,
-            17 => Self::SseEnableFailed,
-            18 => Self::InvalidPageTable,
-            19 => Self::PagingNotEnabled,
-            20 => Self::PaeNotEnabled,
-            21 => Self::LongModeNotActive,
-            22 => Self::NoHigherHalf,
-            23 => Self::MemoryValidationFailed,
-            24 => Self::StackSetupFailed,
-            25 => Self::Timeout,
-            26 => Self::NoSmap,
-            27 => Self::NoSmep,
-            28 => Self::NoNx,
-            29 => Self::ApicInitFailed,
-            30 => Self::TimerInitFailed,
-            31 => Self::AcpiInitFailed,
-            _ => Self::Unknown,
         }
     }
 }

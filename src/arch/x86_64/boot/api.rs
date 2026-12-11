@@ -14,11 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The boot query API surface: re-exports boot stage, error, TSC, exception
-//! count, SIMD support and kernel stack getters, and CPU identity getters.
+//! The boot query API surface: re-exports the boot TSC, exception counter
+//! and kernel stack accessors.
 
-pub use super::api_boot::{
-    boot_error, boot_stage, boot_tsc, exception_count, increment_exception_count, is_boot_complete,
-    kernel_stack, simd_support,
-};
-pub use super::api_cpu::{cpu_family, cpu_features, cpu_model, cpu_stepping};
+pub use super::api_boot::{boot_tsc, increment_exception_count, kernel_stack};
