@@ -46,7 +46,7 @@ pub(super) fn sum8(s: [__m256i; 8]) -> __m256i {
 pub(super) fn q4_k_isums(w: &[u8], a: &[i8], bsums: &[i16]) -> (i32, i32) {
     let (sc, mn) = q4_k::scales_mins(&w[4..16]);
     // The eight scales as i16 in both 128-bit halves: one vpshufb spreads
-    // the scale of group s to every lane, in place of a broadcast from a scalar.
+    // the scale of group s to every lane (`x86::shuffle` keeps it one).
     let eight = _mm_cvtepu8_epi16(_mm_cvtsi64_si128(i64::from_le_bytes(sc)));
     let scales = _mm256_broadcastsi128_si256(eight);
     let mask = _mm256_set1_epi8(0x0f);
@@ -59,7 +59,8 @@ pub(super) fn q4_k_isums(w: &[u8], a: &[i8], bsums: &[i16]) -> (i32, i32) {
             [_mm256_and_si256(bytes, mask), _mm256_and_si256(_mm256_srli_epi16::<4>(bytes), mask)];
         for (h, q) in halves.into_iter().enumerate() {
             let s = (2 * c + h) as i16;
-            let spread = _mm256_shuffle_epi8(scales, _mm256_set1_epi16((2 * s + 1) << 8 | 2 * s));
+            let ctl = _mm256_set1_epi16(((2 * s + 1) << 8) | (2 * s));
+            let spread = super::x86::shuffle::shuffle_bytes(scales, ctl);
             let pairs = _mm256_maddubs_epi16(q, load256_i8(&a[32 * s as usize..]));
             acc[h] = _mm256_add_epi32(acc[h], _mm256_madd_epi16(pairs, spread));
         }

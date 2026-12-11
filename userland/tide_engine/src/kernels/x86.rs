@@ -15,6 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Loads and reductions the x86 classes share.
 
+pub(super) mod shuffle;
+
 use core::arch::x86_64::*;
 
 /// 32 bytes from the front of `b` into a 256-bit register.
