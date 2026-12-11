@@ -14,54 +14,52 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Whether the package of a release was rebuilt elsewhere to its exact
-//! bytes: `reproduced(anchor, package hash)` on NoxReleaseRegistry for each
-//! proof anchor word of the signed release, read through settle and kept
-//! here. Any word true is enough; a word that is no anchor of the registry
-//! reads false. Pure.
+//! bytes, or withdrawn by a jury: for each proof anchor word of the signed
+//! release, `reproduced(anchor, package hash)` and the claim of that pair
+//! (`claimOf`) on NoxReleaseRegistry, read through settle and kept here
+//! (rebuilt_read.rs). A refuted claim withdraws the release whatever else
+//! is read; otherwise any word reproduced is enough. A word that is no
+//! anchor of the registry reads not reproduced and no claim. Pure.
 
 use nonos_market_proto::Rebuilt;
 use nonos_marketplace_abi::CapsuleRelease;
 
 use super::cache::{Read, WorkCache};
 
-/// Readings kept, the oldest leaving first.
+/// Readings kept, the oldest leaving first: two for each anchor word.
 pub const REBUILT_MAX: usize = 64;
 /// A reading this old is read again when next asked for: a jury can still
 /// refute a digest that was reproduced.
 pub const REBUILT_REFRESH_AFTER: u64 = 1_800;
 
+/// One reading: `reproduced` of the pair, or, with `claim`, its claim.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct RebuiltKey {
     pub chain: u64,
     pub anchor: [u8; 32],
     pub digest: [u8; 32],
+    pub claim: bool,
 }
 
+/// `yes` is reproduced, or for a claim, refuted by a jury.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct RebuiltRow {
     pub key: RebuiltKey,
-    pub reproduced: bool,
+    pub yes: bool,
     pub read_at: u64,
 }
 
 impl WorkCache {
-    /// What the registry says of the package of `release` on `chain`: its
-    /// proof anchor words, its package hash. No chain is no anchor to read.
-    pub fn rebuilt_release(
-        &mut self,
-        release: &CapsuleRelease,
-        chain: Option<u64>,
-        now: u64,
-    ) -> Rebuilt {
+    /// What the registry says of the package of `release`: its proof
+    /// anchor words, its package hash, on `chain` or else the chain the
+    /// listing is sold on. No chain is no anchor to read.
+    pub fn rebuilt_release(&mut self, release: &CapsuleRelease, chain: u64, now: u64) -> Rebuilt {
         let anchors = release.ext.as_ref().map_or(&[][..], |e| e.proof_anchors.as_slice());
-        match chain {
-            Some(chain) => self.rebuilt(chain, anchors, release.package_hash, now),
-            None => Rebuilt::NoAnchor,
-        }
+        self.rebuilt(chain, anchors, release.package_hash, now)
     }
 
-    /// What the registry says of `digest` under the anchors, queuing a read
-    /// of each that is missing or due, as many as the queue holds.
+    /// What the registry says of `digest` under the anchors, queuing each
+    /// reading that is missing or due, as many as the queue holds.
     pub fn rebuilt(
         &mut self,
         chain: u64,
@@ -69,44 +67,39 @@ impl WorkCache {
         digest: [u8; 32],
         now: u64,
     ) -> Rebuilt {
-        let words = anchors.iter().filter(|a| **a != [0; 32]);
         if chain == 0 || digest == [0; 32] || anchors.iter().all(|a| *a == [0; 32]) {
             return Rebuilt::NoAnchor;
         }
-        let (mut reproduced, mut unread) = (false, false);
-        for &anchor in words {
-            let key = RebuiltKey { chain, anchor, digest };
-            let row = self.rebuilt.iter().find(|r| r.key == key).copied();
-            if row.is_none_or(|r| now.saturating_sub(r.read_at) >= REBUILT_REFRESH_AFTER) {
-                self.want(Read::Rebuilt(key));
-            }
-            match row {
-                Some(r) => reproduced |= r.reproduced,
-                None => unread = true,
+        let (mut reproduced, mut refuted, mut unread) = (false, false, false);
+        for &anchor in anchors.iter().filter(|a| **a != [0; 32]) {
+            for claim in [false, true] {
+                let key = RebuiltKey { chain, anchor, digest, claim };
+                let row = self.rebuilt.iter().find(|r| r.key == key).copied();
+                if row.is_none_or(|r| now.saturating_sub(r.read_at) >= REBUILT_REFRESH_AFTER) {
+                    self.want(Read::Rebuilt(key));
+                }
+                match (row, claim) {
+                    (Some(r), false) => reproduced |= r.yes,
+                    (Some(r), true) => refuted |= r.yes,
+                    (None, _) => unread = true,
+                }
             }
         }
-        match (reproduced, unread) {
-            (true, _) => Rebuilt::Reproduced,
-            (false, true) => Rebuilt::Unread,
-            (false, false) => Rebuilt::NotReproduced,
+        match (refuted, reproduced, unread) {
+            (true, _, _) => Rebuilt::Withdrawn,
+            (false, true, _) => Rebuilt::Reproduced,
+            (false, false, true) => Rebuilt::Unread,
+            (false, false, false) => Rebuilt::NotReproduced,
         }
     }
 
-    /// Keep one answer: a single ABI bool word, anything else dropped.
-    pub(super) fn put_rebuilt(&mut self, key: RebuiltKey, words: &[[u8; 32]], now: u64) {
-        let [word] = words else { return };
-        let (high, last) = word.split_at(31);
-        let reproduced = match (high.iter().all(|b| *b == 0), last) {
-            (true, [0]) => false,
-            (true, [1]) => true,
-            _ => return,
-        };
+    pub(super) fn keep_rebuilt(&mut self, key: RebuiltKey, yes: bool, now: u64) {
         self.rebuilt.retain(|r| r.key != key);
         if self.rebuilt.len() >= REBUILT_MAX {
             if let Some((i, _)) = self.rebuilt.iter().enumerate().min_by_key(|(_, r)| r.read_at) {
                 self.rebuilt.remove(i);
             }
         }
-        self.rebuilt.push(RebuiltRow { key, reproduced, read_at: now });
+        self.rebuilt.push(RebuiltRow { key, yes, read_at: now });
     }
 }

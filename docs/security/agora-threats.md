@@ -32,6 +32,7 @@ Out of scope here: the kernel and the capability check (see
 | A local index claiming the operator vouched for it | Refused, `E_INVAL` | same | same |
 | A local index signed by another key | Refused, `E_KEYREJECTED` | same | same |
 | A release shown as rebuilt elsewhere when it was not | Only `reproduced(anchor, package hash)` of the registry, read through settle, says so; a word that is no anchor reads false, and a refuted digest is read again within 30 minutes | `userland/capsule_market/src/work/rebuilt.rs` | `userland/market_proofs/src/work/tests/rebuilt.rs` |
+| A release a jury found does not rebuild is still installed | Its refuted claim withdraws it: `INSTALL_READY`, which the kernel asks before every install, answers not ready once the market has read the claim | `userland/capsule_market/src/install_ready/withdrawn.rs`, `userland/capsule_market/src/work/rebuilt_read.rs` | `userland/market_proofs/src/work/tests/rebuilt_claim.rs`, `userland/market_proofs/src/work/tests/rebuilt_release.rs` |
 | A purchase sent to a chain other than the one the listing is sold on | The store names the chain of the listing, and the wallet refuses another | `userland/capsule_app_store/src/store/purchase_names.rs`, `userland/capsule_wallet_nonos/src/wallet/state/network.rs` | `userland/market_proofs/src/store_suite/purchase_chain.rs`, `userland/wallet_proofs/src/order_tests/network.rs` |
 
 ## Trusting a developer key
@@ -88,5 +89,8 @@ release, signed by the review key of the machine that wrote it.
   they are not checked on this machine; the E-7a proof closes this too.
 - A City passes on only reviews written on its own machine, so a review
   reaches the peers of its writer and no further.
+- A takedown waits on the chain: until the market has read the claim of
+  a release, its install is not held back, and a refutation is seen within
+  30 minutes of the last reading.
 - A review over 916 bytes is not carried. The Marketplace writes at most
   280 characters.

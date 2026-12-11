@@ -21,7 +21,7 @@ use nonos_market_proto::Rebuilt;
 
 use crate::store::fill_order::{recheck, RECHECKS, RECHECK_MS};
 use crate::store::listing::Listing;
-use crate::store::rebuilt::{said, NOT_REPRODUCED, REPRODUCED, UNREAD};
+use crate::store::rebuilt::{said, NOT_REPRODUCED, REPRODUCED, UNREAD, WITHDRAWN};
 
 #[test]
 fn the_card_says_only_what_the_registry_said() {
@@ -30,6 +30,8 @@ fn the_card_says_only_what_the_registry_said() {
     assert_eq!(said(Some(Rebuilt::Reproduced)), Some((REPRODUCED, true)));
     assert_eq!(said(Some(Rebuilt::NotReproduced)), Some((NOT_REPRODUCED, false)));
     assert_eq!(said(Some(Rebuilt::Unread)), Some((UNREAD, false)));
+    assert_eq!(said(Some(Rebuilt::Withdrawn)), Some((WITHDRAWN, false)));
+    assert!(WITHDRAWN.contains("jury") && WITHDRAWN.contains("not installed"));
     assert!(!UNREAD.contains("bytes") && REPRODUCED.contains("these exact bytes"));
 }
 
@@ -43,7 +45,8 @@ fn an_unread_rebuild_is_asked_again_at_most_rechecks_times() {
     }
     recheck(&mut l.known, 0);
     assert_eq!(l.known.recheck_at, None, "past the cap");
-    for read in [Rebuilt::Reproduced, Rebuilt::NotReproduced, Rebuilt::NoAnchor] {
+    for read in [Rebuilt::Reproduced, Rebuilt::NotReproduced, Rebuilt::NoAnchor, Rebuilt::Withdrawn]
+    {
         l.known.rechecks = 0;
         l.known.rebuilt = Some(read);
         recheck(&mut l.known, 0);

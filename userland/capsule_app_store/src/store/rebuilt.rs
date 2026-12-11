@@ -24,6 +24,8 @@ pub const REPRODUCED: &str =
 pub const NOT_REPRODUCED: &str =
     "Not rebuilt elsewhere: no bonded machine has proven these bytes rebuild from their source.";
 pub const UNREAD: &str = "Rebuilt elsewhere: the release registry has not been read yet.";
+pub const WITHDRAWN: &str =
+    "Withdrawn: a jury found these bytes do not rebuild from their source. It is not installed.";
 
 /// The sentence, and whether it is good news. None when nothing is said.
 pub fn said(rebuilt: Option<Rebuilt>) -> Option<(&'static str, bool)> {
@@ -32,5 +34,6 @@ pub fn said(rebuilt: Option<Rebuilt>) -> Option<(&'static str, bool)> {
         Rebuilt::Unread => Some((UNREAD, false)),
         Rebuilt::Reproduced => Some((REPRODUCED, true)),
         Rebuilt::NotReproduced => Some((NOT_REPRODUCED, false)),
+        Rebuilt::Withdrawn => Some((WITHDRAWN, false)),
     }
 }

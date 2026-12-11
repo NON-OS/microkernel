@@ -35,9 +35,10 @@ nonos_terminal_start = { path = "../nonos_terminal_start" }
 # capsule runtime.
 nonos_toolkit = { path = "../toolkit", default-features = false }
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
+# The claim id of the release registry reads (capsule_market work/rebuilt_read.rs).
+sha3 = { version = "=0.10.9", default-features = false }
 
-# Host hashes and a real secp256k1 for the schema 3 proofs: the abi takes
-# its hashes and signer recovery injected, and these are the injections.
+# A real secp256k1 for the schema 3 proofs, which take signer recovery
+# injected, with the host hashes of sha3 and blake3 above.
 [dev-dependencies]
 nonos_secp256k1 = { path = "../nonos_secp256k1" }
-sha3 = { version = "=0.10.9", default-features = false }

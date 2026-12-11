@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The chain of the work cache reads, one at a time: READ 80 (listingOf) for a
-//! listing, READ 82 (orderOf) for an order, READ 90 (reproduced) for an
-//! anchor and a package, as ASYNC steps through settle,
+//! listing, READ 82 (orderOf) for an order, READ 90 and 91 for a release
+//! (rebuilt_read.rs), as ASYNC steps through settle,
 //! sharing the one read of the bond cache in flight. Pure.
 
 use alloc::vec::Vec;
@@ -27,7 +27,6 @@ use crate::bonds::{Ask, STEP_MS};
 
 pub const VIEW_LISTING: u16 = 80;
 pub const VIEW_ORDER: u16 = 82;
-pub const VIEW_REBUILT: u16 = 90;
 
 /// Keep `row` in place of those of its key, the oldest reading leaving when full.
 fn put<T: Copy>(rows: &mut Vec<(WorkKey, T)>, key: WorkKey, row: T, read_at: impl Fn(&T) -> u64) {
@@ -51,7 +50,10 @@ impl WorkCache {
         let (chain, view, args) = match read {
             Read::Listing((chain, id)) => (chain, VIEW_LISTING, Vec::from([id])),
             Read::Order((chain, id)) => (chain, VIEW_ORDER, Vec::from([id])),
-            Read::Rebuilt(k) => (k.chain, VIEW_REBUILT, Vec::from([k.anchor, k.digest])),
+            Read::Rebuilt(k) => {
+                let (view, args) = k.ask();
+                (k.chain, view, args)
+            }
         };
         Some(Ask { chain, view, args })
     }
