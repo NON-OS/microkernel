@@ -29,6 +29,8 @@ mod syscall_frame_tests;
 #[cfg(test)]
 mod crypto_reply_tests;
 #[cfg(test)]
+mod group_end_tests;
+#[cfg(test)]
 mod mapping_records_tests;
 #[cfg(test)]
 mod switch_refs_tests;
