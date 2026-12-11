@@ -84,5 +84,41 @@ class Holes(unittest.TestCase):
         self.assertEqual(holes.holed_defs(GAVE_UP), ["crypto.core.api.memory.secure_zero"])
 
 
+class Ratchet(unittest.TestCase):
+    """tools/ratchets/proof_holes.py over a corpus written here."""
+
+    def setUp(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ratchets"))
+        import proof_holes
+        self.r = proof_holes
+        self.root = tempfile.mkdtemp()
+        self.mod = os.path.join(self.root, str(proof_holes.CORPUS), "ModX")
+        os.makedirs(self.mod)
+        self.write(GAVE_UP)
+        self.list = os.path.join(self.root, str(proof_holes.LIST))
+        with open(self.list, "w") as f:
+            f.write("# head\nModX/Funs crypto.core.api.memory.secure_zero\n")
+
+    def write(self, text):
+        with open(os.path.join(self.mod, "Funs.lean"), "w") as f:
+            f.write(text)
+
+    def test_the_listed_holes_pass(self):
+        self.assertEqual(self.r.main(["--root", self.root]), 0)
+
+    def test_a_new_hole_fails(self):
+        self.write(GAVE_UP + "def other := sorry\n")
+        self.assertEqual(self.r.main(["--root", self.root]), 1)
+        self.assertEqual(self.r.main(["--root", self.root, "--shrink"]), 1)
+
+    def test_a_fixed_hole_must_leave_the_list(self):
+        self.write("def crypto.core.api.memory.secure_zero := 0\n")
+        self.assertEqual(self.r.main(["--root", self.root]), 1)
+        self.assertEqual(self.r.main(["--root", self.root, "--shrink"]), 0)
+        with open(self.list) as f:
+            self.assertEqual(f.read(), "# head\n")
+        self.assertEqual(self.r.main(["--root", self.root]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

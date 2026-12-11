@@ -331,6 +331,7 @@ let
       "tools/nonos-linux-coverage --baseline scripts/baselines/linux-syscalls.txt"
       "tools/nonos-wayland-coverage --baseline scripts/baselines/wayland-globals.txt"
       "tools/ratchets/disclosure.py" "tools/nonos-mutant --check"
+      "tools/ratchets/proof_holes.py"
       "tools/nonos-ui-measure --self-test" "tools/nonos-unit-check --self-test"
       "scripts/check_syscall_reach.py --baseline scripts/baselines/syscall-unreachable-count.txt"
       "nonos-ci/check-ui-copy.py --self-test" "nonos-ci/check-ui-copy.py"

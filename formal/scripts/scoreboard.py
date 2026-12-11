@@ -45,6 +45,9 @@ import subprocess
 import sys
 from collections import Counter, defaultdict
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "extraction"))
+import holes  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 KERNEL_CRATE = "nonos_kernel"
 STATUS_FILE = os.path.join(ROOT, "formal", "scoreboard-status.json")
@@ -218,6 +221,7 @@ def kernel_sources(deps_file):
 
 LEAN_ROOT = os.path.join(ROOT, "verification", "extraction", "lean")
 DEFINED_IN = defaultdict(set)   # Lean definition name -> the modules that define it
+GAVE_UP = set()                 # (kernel file, fn) Aeneas named but wrote a hole for
 
 
 def lean_module(path):
@@ -265,12 +269,8 @@ def extracted_functions():
             continue
         for m in pat.finditer(text):
             name, src, lean = m.groups()
-            # Aeneas writes `sorry` for a body it could not translate: the
-            # function is named in the output but its code is not there.
             nxt = re.search(r"\n(?:/--|@\[|(?:noncomputable |partial |private )*def\b|end\b)", text[m.end():])
             body = text[m.end():m.end() + nxt.start()] if nxt else text[m.end():]
-            if re.search(r":=\s*(?:do\s*)?sorry\s*$", body):
-                continue
             if "library/" in src or src.startswith("/rustc"):
                 continue  # the core of Rust and alloc, modelled by Aeneas, not kernel code
             norm = os.path.normpath(src)
@@ -281,6 +281,12 @@ def extracted_functions():
             if rel == "src/lib.rs" and "../" not in src:
                 continue  # the forwarding wrapper of the crate
             fn = re.split(r"::|\.", name)[-1]
+            # Aeneas writes `sorry` for a body, or part of one, it could not
+            # translate: the function is named in the output but its code is
+            # not all there, so it is a hole, never an extracted function.
+            if holes.holes(body):
+                GAVE_UP.add((rel, fn))
+                continue
             found[(rel, fn)].append(lean)
             DEFINED_IN[lean].add(lean_module(path))
     return found
@@ -480,6 +486,9 @@ def main():
         dwarf_own = len(keys)
 
     extracted = extracted_functions()
+    # A function translated whole in one crate and holed in another is
+    # extracted; only one with no whole translation anywhere is a hole.
+    gave_up = [{"file": f, "fn": n} for f, n in sorted(GAVE_UP) if (f, n) not in extracted]
     wrappers = wrapper_names()
     lean_names = {k: set(v) | set().union(*[wrappers.get(n, set()) for n in v])
                   for k, v in extracted.items()}
@@ -576,6 +585,7 @@ def main():
                       "with_code_in_image": sum(1 for e in ext_live if (e["file"], e["fn"]) in own),
                       "not_compiled": ext_dead},
         "proved_not_in_image": proved_absent,
+        "not_extracted_holes": gave_up,
         "spec_refined": 0,
         "unsafe_and_asm": {"by_kind": dict(site_kinds), "by_status": dict(site_status),
                            "assembly_files": asm_files, "sites": sites},
@@ -673,6 +683,20 @@ def main():
             L.append(f"| `{f}` | {n} |")
         if len(dead_files) > 25:
             L.append(f"| … {len(dead_files) - 25} more files (see scoreboard.json) | |")
+    L.append("")
+    L.append("## Not extracted: bodies Aeneas could not translate")
+    L.append("")
+    L.append(f"- Functions Aeneas named but wrote, in whole or in part, as `sorry`: "
+             f"**{len(gave_up)}**. Each is counted as a hole, in no tier above, and no "
+             f"theorem over it closes (the axiom profile rejects `sorryAx`). The list may "
+             f"only shrink: `verification/extraction/proof-holes.txt`, held by "
+             f"`tools/ratchets/proof_holes.py`.")
+    if gave_up:
+        L.append("")
+        L.append("| File | Not extracted: Aeneas gave up on |")
+        L.append("|---|---|")
+        for g in gave_up:
+            L.append(f"| `{g['file']}` | `{g['fn']}` |")
     L.append("")
     L.append("## unsafe and assembly")
     L.append("")

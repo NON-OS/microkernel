@@ -76,6 +76,9 @@ jobs:
             echo "::error::escape hatch in the corpus"
             exit 1
           fi
+          # The extraction corpus holds Aeneas untranslated bodies as
+          # `sorry`; they are listed, and the list may only shrink.
+          python3 "$GITHUB_WORKSPACE/tools/ratchets/proof_holes.py" --root "$GITHUB_WORKSPACE"
           grep -rn '^theorem ' Nonos/ > "$GITHUB_WORKSPACE/lean-evidence/theorems.txt"
           {
             echo "commit: $GITHUB_SHA"

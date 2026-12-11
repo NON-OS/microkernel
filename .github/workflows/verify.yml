@@ -231,6 +231,9 @@ jobs:
           python3 tools/extraction/cap_table_rows.py --check
           # Kernel files extracted whole (modules.json): rebuild each and fail on drift.
           python3 tools/extraction/module_crate.py --check
+          # A `sorry` Aeneas wrote for a body it could not translate: the
+          # listed ones may only go away, and a new one fails.
+          python3 tools/ratchets/proof_holes.py
       - name: Verify the refinement theorems
         run: |
           set -euo pipefail
