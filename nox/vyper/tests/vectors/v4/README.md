@@ -23,3 +23,10 @@ v4. `tests/test_v4_trees.py` checks, through the shared-path walk, that every
 opened value of each proof lies under its committed root at these positions.
 At any other position some value does not. The transcript unit is to draw
 them itself and be tested against this file.
+
+`transcript.json` holds, for each proof, the tag and the 32-byte state after
+the verifier of every transcript event v4 makes, up to the last position drawn:
+103 absorbs, grinds and draws, plus the two labels (tag `00`). They were
+logged with the `kat` feature of `nonos-stark` at that commit, in the same
+copy. `tests/v4_transcript.py` reproduces every state, and from them the
+positions in `positions.json`.
