@@ -84,4 +84,4 @@ constructor beside `Recorded::m5()`.
 | `/private/var/db/nonos-install` made on the machine | Not yet shown; the log of the A1 run shows it |
 | The startup picker and `iSCPreboot` after `uninstall` | Not yet shown |
 | `diskutil list` giving the partitions of a disk in on-disk order | Not yet shown on the M5; `flow_unpartition.rs` depends on it |
-| `bputil -d` exact fields on the M5 | Not yet recorded; `recovery.sh` matches `: Paired` and `one true recoveryOS` |
+| `bputil -d` exact fields on the M5 | Recorded from macOS ([../macos-intact.md](../macos-intact.md)); from recoveryOS, at the A1 run. `recovery.sh` matches `: Paired` and `one true recoveryOS`, as the installer of Asahi does |
