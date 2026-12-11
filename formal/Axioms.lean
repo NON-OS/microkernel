@@ -82,6 +82,8 @@ import Formal
 #print axioms Formal.Cap.desc_obj
 #print axioms Formal.Cap.slot_integrity
 #print axioms Formal.Cap.slot_integrity_policy
+#print axioms Formal.Cap.obj_integrity
+#print axioms Formal.Cap.maps_integrity
 #print axioms Formal.Cap.Job.qinv_reachable
 #print axioms Formal.Cap.Job.base_reachable
 #print axioms Formal.Cap.Job.never_starts_stopped
