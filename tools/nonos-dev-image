@@ -505,6 +505,9 @@ def main():
     ap.add_argument("--offline", action="store_true",
                     help="no package mirror and no source recipes (DarkFi, SimpleX): for a machine "
                          "that cannot reach either; the Marketplace lists no Linux tool")
+    ap.add_argument("--rust-drive", action="store_true",
+                    help="pack this toolchain's Rust sysroot as a packages drive, signed with the copy's "
+                         "throwaway anchor, for /pkg (target/dev/pkg-rust.img)")
     ap.add_argument("--tide", action="store_true",
                     help="engine.tide, the Tide engine capsule, in the kernel: a development capsule "
                          "until its release artifacts are signed")
@@ -554,6 +557,15 @@ def main():
     sh("nix", "run", ".#seal", "--", "--profile", attr,
        env={"SIGNING_KEY": str(TREE / ".keys/signing_key_v1.bin")})
     img = TREE / "target/release" / attr / "nonos.img"
+    if a.rust_drive:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import nonos_dev_drive
+        sysroot = sh("rustc", "--print", "sysroot", capture=True)
+        for cmd in nonos_dev_drive.commands(TREE, sysroot, "rust " + Path(sysroot).name):
+            sh(*cmd)
+        drive = (TREE / nonos_dev_drive.IMAGE).relative_to(ROOT)
+        print(f"\nnonos-dev-image: {drive}, the Rust toolchain for /pkg")
+        print(f"  boot with it: nix run .#qemu -- --image {img.relative_to(ROOT)} --package-drive {drive}")
     print(f"\nnonos-dev-image: {img.relative_to(ROOT)}")
     print("  boot it: make dev-boot" + ("" if a.profile == "qemu" else f" PROFILE={a.profile}"))
     if not a.offline:
