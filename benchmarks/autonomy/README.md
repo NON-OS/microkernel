@@ -82,7 +82,7 @@ attempts and is not a stable rate.
 
 Neither stopped the rate of the run is that of the benchmark: the rate is the one a run to the end publishes.
 
-bench8 runs to the end on the build it was started with (a later change from project 15). Four
+bench8 runs to the end on the build it was started with (a later change from project 15). Six
 changes to the loop came from reading its tier 4 runs and are not in that build; a rerun of
 tier 4 on a build with them measures them, and is published beside bench8, not mixed into it:
 
@@ -96,3 +96,8 @@ tier 4 on a build with them measures them, and is published beside bench8, not m
 - a plan whose tasks all prove the same sealed tests goes
   back to the planner: 36-ledger was split into three tasks that each had to turn the whole
   project green alone.
+- after a red attempt, a Python class whose attribute hides a method of the same
+  name is named to the coder (12-bank-account, 34-iniconf: `self.sections = []` beside
+  `def sections`).
+- a red attempt is told which of its files were outside its folders and refused
+  (39-cronmatch, 40-eventlog lost `__init__.py` and `store.py` on every attempt, unsaid).
