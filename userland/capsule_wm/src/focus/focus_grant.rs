@@ -30,7 +30,7 @@ pub enum Target {
     /// later process given the same pid does not match.
     Running { group: u32, started_ms: u64 },
     /// An instance not started yet: the name of the app, which the kernel gives the
-    /// instance (or the name and a number, "app.terminal.2"), and which must
+    /// instance (or the name and a number, `app.terminal.2`), and which must
     /// start after the grant.
     Starting { name: [u8; NAME_MAX], len: u8 },
 }

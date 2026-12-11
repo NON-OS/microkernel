@@ -20,6 +20,7 @@
 //! dispatches to the architecture that owns the instruction sequence, so the
 //! manager above stays free of `asm!` and of the register names of any one CPU.
 
+mod boot_identity;
 pub mod descriptor;
 mod enable_tagged;
 mod kernel_address;
@@ -31,6 +32,7 @@ mod user_root;
 mod walk_root;
 mod write_protect;
 
+pub use boot_identity::boot_identity_live;
 pub use enable_tagged::enable_tagged_invalidation;
 pub use kernel_address::kernel_io;
 pub use root::{read_root, write_root};

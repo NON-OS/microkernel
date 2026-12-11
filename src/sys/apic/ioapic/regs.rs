@@ -28,7 +28,7 @@ pub(super) static LATE_ACCESSES: AtomicU64 = AtomicU64::new(0);
 
 /// The chip select and window registers, while they are mapped.
 fn window() -> Option<(*mut u32, *mut u32)> {
-    if !crate::arch::x86_64::paging::boot_identity_live() {
+    if !crate::arch::paging::boot_identity_live() {
         if LATE_ACCESSES.fetch_add(1, Ordering::Relaxed) == 0 {
             crate::sys::serial::println(b"[APIC] I/O APIC access after the identity map went");
         }
