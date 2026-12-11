@@ -20,8 +20,8 @@ enum nonos_kind {
 	K_FILE,          /* a vfs_pool handle */
 	K_DIR,           /* a directory, listed with OP_LIST */
 	K_SOCKET,        /* a net.sockets handle */
-	K_PIPE_R,        /* a pipe's read end (pipe.c) */
-	K_PIPE_W,        /* a pipe's write end */
+	K_PIPE_R,        /* the read end of a pipe (pipe.c) */
+	K_PIPE_W,        /* a pipe write end */
 	K_NULL,          /* a memory device (/dev/null, /dev/zero ...), its 1:minor in handle */
 	K_UNIX,          /* a Unix-domain socket in this process (unix.c) */
 	K_TIMER,         /* a timerfd, counted in this process (timer.c) */
@@ -34,12 +34,12 @@ struct nonos_ofd {
 	int kind;
 	int flags;               /* O_ACCMODE | O_APPEND | O_NONBLOCK */
 	uint32_t handle;
-	/* K_FILE: held across every op that uses or moves the store's offset, so
-	 * pread/pwrite's seek, transfer and seek back is one step to other
+	/* K_FILE: held across every op that uses or moves the offset of the store, so
+	 * pread/pwrite seek, transfer and seek back is one step to other
 	 * threads. vfs_pool has no positioned READ/WRITE to make it unneeded.
-	 * Lock order: while it is held only this description's vfs_pool calls
+	 * Lock order: while it is held the vfs_pool of only this description calls
 	 * run, and the only locks taken under it are leaves held for a moment
-	 * (malloc's, and limits_lock for RLIMIT_FSIZE); no other descriptor's
+	 those of * (malloc, and limits_lock for RLIMIT_FSIZE); no other descriptor
 	 * pos_lock, table_lock or cwd_lock is taken. fd_close and ofd_release
 	 * never take it (release
 	 * runs once the last reference is gone, so no op can hold it then). */
@@ -82,9 +82,9 @@ struct nonos_ofd {
 	struct nonos_ofd *next_file;
 	int unlinked;
 	/* K_PIPE_R, K_PIPE_W: the pipe both ends share. K_UNIX: the pipe it
-	 * reads (pipe) and the one it writes (tx), the peer's the other way. */
+	 * reads (pipe) and the one it writes (tx), the the other way of the peer. */
 	struct nonos_pipe *pipe, *tx;
-	/* K_TIMER, under timer.c's lock: its clock, whether it is armed, when it
+	/* K_TIMER, under the lock of timer.c: its clock, whether it is armed, when it
 	 * is next due and its interval in nanoseconds of that clock, and the
 	 * expirations not read yet. */
 	int t_clock, t_armed;
@@ -92,9 +92,9 @@ struct nonos_ofd {
 	uint64_t t_ticks;
 };
 
-/* The description's flags are read on every transfer and changed by fcntl
+/* The flags of the description are read on every transfer and changed by fcntl
  * and FIONBIO from any thread: read them with an acquire load and change
- * them in one compare-and-swap, so no update loses another's bit. */
+ * them in one compare-and-swap, so no update loses the bit of another. */
 static inline int ofd_flags(const struct nonos_ofd *o)
 {
 	return __atomic_load_n(&o->flags, __ATOMIC_ACQUIRE);
@@ -108,7 +108,7 @@ static inline void ofd_flags_set(struct nonos_ofd *o, int clear, int set)
 		;
 }
 
-/* Whether o is /dev/null itself, Linux's 1:3 (fd.c's devices). */
+/* Whether o is /dev/null itself, Linux 1:3 (fd.c devices). */
 #define NONOS_DEV_NULL_MINOR 3
 static inline int __nonos_is_dev_null(const struct nonos_ofd *o)
 {
@@ -143,9 +143,9 @@ void __nonos_pipe_to_child(struct nonos_pipe *p, uint32_t pid);
 void __nonos_pipe_from_child(struct nonos_pipe *p, uint32_t pid);
 int __nonos_pipe_remote(struct nonos_pipe *p);
 
-/* A condition wait inside the library's own calls (a pipe, poll, a lock,
+/* A condition wait inside the calls of the library (a pipe, poll, a lock,
  * a timer): never a cancellation point of its own, so a cancelled thread
- * is never ended holding the library's locks. The call it is in is the
+ * is never ended holding the locks of the library. The call it is in is the
  * cancellation point, at its entry, as musl makes it. until 0 waits without
  * a time limit. */
 #include <pthread.h>
@@ -161,6 +161,12 @@ static inline int __nonos_cond_wait(pthread_cond_t *c, pthread_mutex_t *m, const
 
 /* poll.c: something a poll may be waiting on changed in this process. */
 void __nonos_ready_changed(void);
+
+/* fd.c and statx.c: stat of a path or, with AT_EMPTY_PATH, a descriptor. */
+struct kstat;
+struct statx;
+long __nonos_fstatat(int dirfd, const char *path, struct kstat *k, int flags);
+long __nonos_statx(int dirfd, const char *path, int flags, unsigned mask, struct statx *out);
 
 long __nonos_file_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);
 long __nonos_sock_syscall(long n, long a, long b, long c, long d, long e, long f, int *handled);

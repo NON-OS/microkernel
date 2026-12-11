@@ -1979,7 +1979,7 @@ static long do_getcwd(char *buf, size_t size)
 	return l + 1;
 }
 
-static long do_fstatat(int dirfd, const char *upath, struct kstat *k, int flags)
+hidden long __nonos_fstatat(int dirfd, const char *upath, struct kstat *k, int flags)
 {
 	char path[NONOS_PATH_MAX + 1];
 	long rc;
@@ -2006,7 +2006,7 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 	char path[NONOS_PATH_MAX + 1];
 	struct nonos_ofd *o;
 	long rc;
-	(void)e; (void)f;
+	(void)f;
 	*handled = 1;
 	switch (n) {
 	case SYS_read:    return do_rw(a, (void *)b, c, 0);
@@ -2060,7 +2060,11 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 		return stat_path(path, (struct kstat *)b);
 #endif
 	case SYS_newfstatat:
-		return do_fstatat(a, (const char *)b, (struct kstat *)c, d);
+		return __nonos_fstatat(a, (const char *)b, (struct kstat *)c, d);
+#ifdef SYS_statx
+	case SYS_statx:
+		return __nonos_statx(a, (const char *)b, c, d, (struct statx *)e);
+#endif
 	case SYS_getdents64:
 		return do_getdents(a, (char *)b, c);
 #ifdef SYS_mkdir

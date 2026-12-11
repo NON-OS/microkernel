@@ -8,7 +8,8 @@ Nothing here runs under the Linux personality.
 ## How it is put together
 
 - `build.sh [out-dir [arch]]` unpacks the pinned musl release (sha256
-  checked), removes the files in `remove.list`, copies `overlay/` over the
+  checked; `fetch.sh` asks the musl release host, then the Alpine distfiles,
+  and refuses any other bytes), removes the files in `remove.list`, copies `overlay/` over the
   tree, applies `strptime.patch`, and builds `libc.a`, the crt objects and
   the headers into a sysroot,
   plus `nonos-cc`, which compiles and links a static PIE whose only
@@ -18,6 +19,10 @@ the code of - musl asks for Linux-numbered system calls through
   `__nonos_syscall` (`src/nonos/sys.c`), which answers each from NONOS calls
   and services, or refuses it with a fixed errno. The numbers are an
   internal seam only; no program sees them.
+- statx (`src/nonos/statx.c`) answers from the same lookup as fstatat.
+  Its mask names type, mode, links, owner, inode, size and blocks, and the
+  access and modification times of a regular file only: the store keeps no
+  change or birth time, so neither is in the mask.
 - The assembly that made raw Linux system calls is replaced, for each
   architecture: thread creation over MkThreadSpawn, thread exit doing what
   CLONE_CHILD_CLEARTID does, the thread pointer over MkSetTls (the FS base on
@@ -237,11 +242,14 @@ the LIST of - vfs_pool carries at most 64 KiB and leaves out what does not fit,
 
 ## Tests
 
-`test/fake/run.sh` builds fd.c, sock.c, pipe.c, unix.c, poll.c and crt1.c on the host under
+`test/fake/run.sh` builds fd.c, statx.c, sock.c, pipe.c, unix.c, poll.c and crt1.c on the host under
 AddressSanitizer and UndefinedBehaviorSanitizer against fake vfs_pool and
 net.sockets services that can be made to lie, runs every test, and then
 takes each fix back out (`test/fake/reverts.py`) to show its test fails
 without it.
+
+`test/check-fetch.sh` holds `fetch.sh` to its order and its refusal
+against hosts made as file: URLs, with no network.
 
 `test/build-libc-test.sh` links libc-test into one program, the
 `libc-test` tool capsule (`userland/capsule_libc_test`); `test/libc-test.steps`

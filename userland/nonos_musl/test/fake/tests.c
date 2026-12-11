@@ -2095,6 +2095,7 @@ static int connect_loopback_nb(void)
 }
 
 int statfs_store(void), statfs_lies(void), utime_times(void), loop_rx_empty(void), loop_refused(void);
+int statx_file(void), statx_dir_dev(void), statx_refusals(void);
 int sig_pending(void), sig_handler_mask(void), sig_alt_stack(void), sig_defaults(void);
 
 static const struct { const char *name; int (*fn)(void); } tests[] = {
@@ -2168,6 +2169,7 @@ static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "connect_loopback_nb", connect_loopback_nb },
 	{ "statfs_store", statfs_store }, { "statfs_lies", statfs_lies },
 	{ "utime_times", utime_times }, { "loop_rx_empty", loop_rx_empty }, { "loop_refused", loop_refused },
+	{ "statx_file", statx_file }, { "statx_dir_dev", statx_dir_dev }, { "statx_refusals", statx_refusals },
 	{ "sig_pending", sig_pending },
 	{ "sig_handler_mask", sig_handler_mask },
 	{ "sig_alt_stack", sig_alt_stack },
