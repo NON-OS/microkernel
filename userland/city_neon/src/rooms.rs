@@ -35,6 +35,20 @@ pub const WORKED: u32 = LAMP;
 /// of 256: each building is one of these.
 const OCCUPANCY: [u32; 4] = [20, 60, 110, 170];
 
+/// The share of `s` floors lit from recent work, of 256: all the rooms
+/// read of its warmth.
+pub fn share(s: &Spec) -> u32 {
+    s.state.warm * OCCUPANCY[(s.seed % 4) as usize] / 256
+}
+
+/// The floors of `s` its warmth lights, by count: a floor is lit from work
+/// when the draw of its storey falls under the share, so the count names the
+/// set, and the rooms read the warmth through nothing else.
+pub fn warm_floors(s: &Spec) -> u32 {
+    let share = share(s);
+    (0..s.floors.max(0) as u32).filter(|&f| scramble(s.seed, 99, f) % 256 < share).count() as u32
+}
+
 /// A lit window light and how strongly it burns, of 256, or None when
 /// it is dark. `row` is the pixel row within the pane.
 pub fn room(s: &Spec, floor: i64, col: i64, row: i64) -> Option<(u32, u32)> {
@@ -53,8 +67,10 @@ pub fn room(s: &Spec, floor: i64, col: i64, row: i64) -> Option<(u32, u32)> {
         let accent = if s.style.is_multiple_of(2) { CYAN } else { AMBER };
         return (!cell.is_multiple_of(4)).then_some((accent, 240));
     }
-    let share = s.state.warm * OCCUPANCY[(s.seed % 4) as usize] / 256;
-    let flicker = cell.is_multiple_of(19) && (s.state.tick + cell).is_multiple_of(7);
+    let share = share(s);
+    // By residues, so the sum cannot overflow and the flicker follows the
+    // tick modulo 7 alone (tower_kept.rs keeps a tower seven).
+    let flicker = cell.is_multiple_of(19) && (s.state.tick % 7 + cell % 7).is_multiple_of(7);
     if storey % 256 >= share || cell.is_multiple_of(5) || flicker {
         return None;
     }
