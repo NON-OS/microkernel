@@ -1202,6 +1202,7 @@
    "src/arch/aarch64/iommu/dart/table.rs",
    "src/arch/aarch64/iommu/dart/table_types.rs",
    "src/arch/aarch64/iommu/dart/unit.rs",
+   "src/arch/aarch64/iommu/dart/unit_fault.rs",
    "src/arch/aarch64/iommu/dart/unit_types.rs",
    "userland/apple_proofs"
   ],
