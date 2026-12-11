@@ -28,7 +28,6 @@ use crate::wallet::chain;
 use crate::wallet::intent::{start as first_step, IntentStep, Publisher, PublisherSend};
 use crate::wallet::state::State;
 
-pub const NOT_HERE: &str = "that contract is not on this network yet";
 const NOTHING: &str = "there is nothing to send for this";
 const ANSWERING: &str = "settle is still answering the last request; try again in a moment";
 
@@ -43,7 +42,7 @@ fn sending(
     if let IntentStep::Failed(why) = step {
         return Err(why);
     }
-    let send = PublisherSend::new(&call, chain_id, state.acct.address).ok_or(NOT_HERE)?;
+    let send = PublisherSend::new(&call, chain_id, state.acct.address)?;
     Ok(Sending::new(call, send, step, queue))
 }
 

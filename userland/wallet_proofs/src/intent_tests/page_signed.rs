@@ -39,8 +39,24 @@ fn what_is_signed_is_what_was_read() {
             (4, 60_000, 2_000_000_000, 100_000_000)
         );
         assert_eq!(page(p.kind(), &s.data), page(p.kind(), &send.calldata));
-        assert_eq!(PublisherSend::new(&p, SEPOLIA, [9; 20]), None, "not on Sepolia yet");
+        assert_eq!(
+            PublisherSend::new(&p, SEPOLIA, [9; 20]),
+            Err("that contract is not on this network yet")
+        );
     }
     assert_eq!((gwei(2_000_000_000), gwei(100_000_000)), ("2 gwei".into(), "0.1 gwei".into()));
     assert_eq!((gwei(1), gwei(0)), ("0.000000001 gwei".into(), "0 gwei".into()));
+}
+
+#[test]
+#[cfg(feature = "dev-chain")]
+fn only_the_registration_operator_can_start_the_publisher_send() {
+    let calls = every();
+    let register = calls.iter().find(|call| call.kind() == 27).unwrap();
+    let operator = super::kinds::work_registration().operator;
+    assert!(PublisherSend::new(register, nonos_nox_config::DEVNET, operator).is_ok());
+    assert_eq!(
+        PublisherSend::new(register, nonos_nox_config::DEVNET, [9; 20]),
+        Err("Only the operator of this machine can register it.")
+    );
 }

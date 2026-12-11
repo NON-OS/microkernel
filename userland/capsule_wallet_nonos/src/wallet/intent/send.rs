@@ -37,12 +37,20 @@ pub struct PublisherSend {
     pub calldata: Vec<u8>,
 }
 
+const NOT_HERE: &str = "that contract is not on this network yet";
+
 impl PublisherSend {
-    /// None while the contract called, or one it names, is not on
-    /// `chain_id`.
-    pub fn new(p: &Publisher, chain_id: u64, from: [u8; 20]) -> Option<Self> {
-        to(p, chain_id)?;
-        Some(Self { kind: p.kind(), chain_id, from, calldata: calldata(p, chain_id)? })
+    /// Build the call for this network and sender. Refuse an unavailable
+    /// contract, invalid calldata or registration by another account.
+    pub fn new(p: &Publisher, chain_id: u64, from: [u8; 20]) -> Result<Self, &'static str> {
+        to(p, chain_id).ok_or(NOT_HERE)?;
+        if let Publisher::Register { registration, .. } = p {
+            if registration.operator != from {
+                return Err("Only the operator of this machine can register it.");
+            }
+        }
+        let calldata = calldata(p, chain_id).ok_or(NOT_HERE)?;
+        Ok(Self { kind: p.kind(), chain_id, from, calldata })
     }
 }
 
