@@ -1,0 +1,20 @@
+# NØNOS userland: allowance_proofs
+#
+# Host proofs for agent allowances as the keyring keeps them, on the real
+# nonos_allowance source and the caller list of the keyring: an agent asked
+# to pay past its limit, or anyone its owner did not name, is refused and
+# the refusal kept; only a NOX transfer is ever a payment; the wire frames
+# read back as written.
+
+[package]
+name = "allowance_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_allowance = { path = "../nonos_allowance" }

@@ -615,6 +615,7 @@
    "userland/capsule_linux/policies.txt",
    "userland/capsule_linux/src/linux/boxed",
    "userland/capsule_linux/src/linux/install/chat_pick.rs",
+   "userland/nonos_allowance",
    "userland/nonos_linux_policy"
   ],
   "md": [],
@@ -698,6 +699,17 @@
    "userland/libc/src/bringup/policy.rs",
    "userland/libc/src/broker/dma_order.rs",
    "userland/libc/src/broker/mmio_access.rs"
+  ],
+  "md": [],
+  "signed": []
+ },
+ "userland/allowance_proofs": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/allowance_proofs",
+   "userland/capsule_keyring/src/protocol/allowance_callers.rs",
+   "userland/nonos_allowance"
   ],
   "md": [],
   "signed": []
@@ -3853,6 +3865,7 @@
    "src/hardware/broker/acpi/dgon_wire.rs",
    "userland/capsule_keyring",
    "userland/libc",
+   "userland/nonos_allowance",
    "userland/nonos_gitcred",
    "userland/nonos_hash",
    "userland/nonos_hd",
