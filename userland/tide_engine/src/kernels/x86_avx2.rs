@@ -31,6 +31,7 @@ fn q8_0_simd(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
     let blocks = d.len().min(row.len() / 34).min(qs.len() / 32);
     let mut acc = 0f32;
     for g in 0..blocks / 8 {
+        super::x86::ahead(&row[272 * g..272 * (g + 1)]);
         let mut halves = [0u16; 8];
         let sums: [__m256i; 8] = core::array::from_fn(|j| {
             let b = 8 * g + j;

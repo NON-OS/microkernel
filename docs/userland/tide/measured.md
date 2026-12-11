@@ -72,10 +72,10 @@ Decode, GB/s of weights read, and the share of 49.6 GB/s:
 
 | Class | Q8_0 | Q4_K | Q6_K |
 |---|---|---|---|
-| avx2 | 24.8 (50%) | 28.7 (58%) | 31.9 (64%) |
-| avx512 | 24.2 (49%) | 36.9 (74%) | 39.4 (79%) |
-| vnni | 23.4 (47%) | 36.0 (73%) | 39.6 (80%) |
-| amx | 21.3 (43%) | 36.1 (73%) | 38.9 (78%) |
+| avx2 | 40.7 (82%) | 28.7 (58%) | 31.9 (64%) |
+| avx512 | 43.3 (87%) | 36.9 (74%) | 39.4 (79%) |
+| vnni | 42.0 (85%) | 36.0 (73%) | 39.6 (80%) |
+| amx | 45.7 (92%) | 36.1 (73%) | 38.9 (78%) |
 
 The three largest gaps, and what closes each:
 
@@ -89,9 +89,11 @@ The three largest gaps, and what closes each:
   it runs the batched row kernel, each row against 32 activations at a
   time, 5% to 9% of the multiplier. A Q8_0 tile pass as Q4_K (eight or sixteen rows a
   register, the packed batch broadcast four bytes at a time) closes it.
-- Q8_0 decode reads at 43% to 50% of memory on every class. Its blocks
-  are 34 bytes, a scale and 32 values, so the kernel converts a scale and
-  reduces a sum every 32 products. Summing several blocks in f32 lanes
-  before one reduction a row, and converting eight scales at once,
-  closes it.
+- avx512 runs Q6_K through the avx2 tile pass, eight rows to a ymm
+  register: 20% of the multiplier, against 28% for its Q4_K, which has a
+  sixteen-row zmm pass. A sixteen-row zmm pass for Q6_K, laid out as the
+  Q4_K one, closes it.
+
+The Q8_0 decode row kernels prefetch each group of eight blocks twelve
+groups ahead, as the K-quant ones do; without it they read at 43% to 50%.
 
