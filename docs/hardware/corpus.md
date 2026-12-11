@@ -48,6 +48,16 @@ needs an answer from the machine meets the same refusal the capsule gives a
 region it holds no grant for. A table taken here can still meet different
 answers on its machine.
 
+The default budgets (`ExecLimits::DEFAULT`) are the ones every DSDT loads
+under. A first run of the replay stopped 319 of 661 DSDTs with
+`aml-budget`. The cause was the replay host, not the budget. Its Global Lock
+answered every take with the new word, which by the `Host` contract means the
+take was lost, so each `Lock` field waited out the time budget. With the word
+kept as a compare-and-swap, all 661 load at the same limits.
+`tests/lock_word.rs` shows both figures on the ASRock H170 Pro4S DSDT in the
+committed subset: `aml-budget` under the old answer, loaded under the kept
+word.
+
 Then every prefix of every fixed table goes to its decoder as a slice of
 exactly that many bytes, while the length field of the header still claims the
 whole table. A decoder that trusted the field over the slice would read past
