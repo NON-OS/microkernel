@@ -66,6 +66,10 @@ pub fn matmul(cx: Ctx, t: &TensorRef, xs: &[f32]) -> Vec<f32> {
                 let r = task * ROWS_PER_TASK + i;
                 let row = &w[r * row_bytes..(r + 1) * row_bytes];
                 match &quantized {
+                    // One activation, a decoding step: the row of the class
+                    // kernel, which is faster than a batch of one and gives
+                    // the same bits.
+                    Some(_) if batch == 1 => o[0] = acts[0].dot(k, row),
                     Some((kind, rows)) => {
                         k.batch(*kind, row, &rows[first..last], &mut o[first..last])
                     }
