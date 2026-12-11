@@ -25,6 +25,7 @@ mod feed_refusal_tests;
 mod feed_table;
 mod feed_tests;
 mod file_writes_tests;
+mod hall_tests;
 mod heat_tests;
 mod judge_tests;
 mod links_tests;

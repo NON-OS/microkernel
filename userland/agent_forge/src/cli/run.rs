@@ -28,7 +28,7 @@ use super::machine::{keyring, machine};
 use super::pins::{lock, pins};
 use super::project::{read_project, seal_root_of};
 use crate::engine::{Engines, Llama, ModelFile, Tide};
-use crate::forge::{resume_project, run_project, Config, Order, Outcome};
+use crate::forge::{resume_project, run_project, run_shown, shown, Config, Order, Outcome};
 
 /// The roles' models when no flag names them: DeepSeek plans and reviews,
 /// Qwen codes and tests.
@@ -94,7 +94,8 @@ pub fn config(a: &Args) -> Result<Config, String> {
 }
 
 /// The run, once `--approve` names the seal root of the tests of the project: the
-/// the one approval of owner, after reading them. With `--resume on`, a run left
+/// the one approval of owner, after reading them. A project the town hall laid
+/// out is built by the plan the hall showed. With `--resume on`, a run left
 /// in `dir` by an interrupted forge is taken up from its log.
 pub fn run(a: &Args, project: &Path, dir: &Path) -> Result<Outcome, String> {
     let (prompt, seals) = read_project(project)?;
@@ -116,9 +117,10 @@ pub fn run(a: &Args, project: &Path, dir: &Path) -> Result<Outcome, String> {
     let keyring = &mut keyring(a)?;
     let resume = a.get("resume") == Some("on") && dir.join("log.ntge").exists();
     lock(dir, &pins(a, &cfg.models)?, resume)?;
-    match resume {
-        true => resume_project(&mut engine, keyring, &cfg, dir, &order),
-        false => run_project(&mut engine, keyring, &cfg, dir, &order),
+    match (resume, shown(project)) {
+        (true, _) => resume_project(&mut engine, keyring, &cfg, dir, &order),
+        (false, true) => run_shown(&mut engine, keyring, &cfg, (project, dir), &order),
+        (false, false) => run_project(&mut engine, keyring, &cfg, dir, &order),
     }
     .map_err(|e| e.to_string())
 }

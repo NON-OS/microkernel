@@ -47,5 +47,5 @@ pub use pins::{check_pins, ids, keep_pins, lock, pins};
 pub use project::{read_project, seal_root_of};
 pub use replay::replay;
 pub use run::{config, engine, run};
-pub use spec::spec;
+pub use spec::{hall, spec};
 pub use testers::testers;

@@ -73,7 +73,7 @@ pub fn resume_project<E: Engine>(
 
 /// What `plan.txt` kept of the planning: its tokens, and whether the planner
 /// made the graph or the forge fell back on one task.
-fn plan_of(dir: &Path) -> Result<(u64, bool), ForgeError> {
+pub(super) fn plan_of(dir: &Path) -> Result<(u64, bool), ForgeError> {
     let bad = |why: &str| ForgeError::Resume(format!("plan.txt {why}"));
     let text = fs::read_to_string(dir.join("plan.txt")).map_err(|e| bad(&e.to_string()))?;
     let value = |k: &str| text.lines().find_map(|l| l.strip_prefix(k)).map(str::trim);

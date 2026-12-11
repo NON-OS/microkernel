@@ -24,6 +24,7 @@
 //! apply <project> <run> --repo <repo>`: the changes of a shipped run, written back.
 //! `forge check <project> <scratch>`: its sealed tests, run on its starting code.
 //! `forge spec <prompt> <project>`: the spec and sealed tests, written from a prompt.
+//! `forge hall <goal> <project>`: the spec, sealed tests and plan, for one approval.
 //! `forge pack <out> --adapter <gguf> ...`: a LoRA adapter as a skill pack.
 //! `forge verify <run>`: a shipped run and its receipt, checked from its files.
 //! `forge testers <runs>`: how often testers' tests fail on sealed-green code.
@@ -32,7 +33,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use agent_forge::cli::{
-    apply, bench, bench_check, check, config, examples, pack, read_project, replay, run,
+    apply, bench, bench_check, check, config, examples, hall, pack, read_project, replay, run,
     seal_root_of, spec, testers, Args,
 };
 use agent_forge::forge::audit;
@@ -65,6 +66,7 @@ fn main() -> ExitCode {
         ["testers", runs] => testers(Path::new(runs)).map(|s| print!("{s}")),
         ["verify", dir] => audit(Path::new(dir)).map(|s| print!("{s}")),
         ["pack", out] => pack(&args, Path::new(out)).map(|s| print!("{s}")),
+        ["hall", goal, project] => hall(&args, Path::new(goal), Path::new(project)).map(|s| print!("{s}")),
         ["spec", prompt, project] => spec(&args, Path::new(prompt), Path::new(project)).map(|s| print!("{s}")),
         ["replay", dir] => {
             replay(Path::new(dir), args.get("events") == Some("on")).map(|s| print!("{s}"))

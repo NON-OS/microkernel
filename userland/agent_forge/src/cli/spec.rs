@@ -21,11 +21,22 @@ use std::fs;
 use std::path::Path;
 
 use super::args::Args;
+use super::pins::{keep_pins, pins};
 use super::run::{config, engine};
-use crate::forge::write_spec;
+use crate::forge::{hall as town_hall, write_spec, HALL};
 
 pub fn spec(a: &Args, prompt_file: &Path, project: &Path) -> Result<String, String> {
     let prompt =
         fs::read_to_string(prompt_file).map_err(|e| format!("{}: {e}", prompt_file.display()))?;
     write_spec(&mut engine(a)?, &config(a)?, &prompt, project)
+}
+
+/// `forge hall <goal> <project>`: the spec, the sealed tests and the plan,
+/// written from the goal of the owner, with the models that wrote them pinned.
+pub fn hall(a: &Args, goal_file: &Path, project: &Path) -> Result<String, String> {
+    let goal =
+        fs::read_to_string(goal_file).map_err(|e| format!("{}: {e}", goal_file.display()))?;
+    let cfg = config(a)?;
+    keep_pins(&project.join(HALL), &pins(a, &cfg.models)?)?;
+    town_hall(&mut engine(a)?, &cfg, &goal, project)
 }

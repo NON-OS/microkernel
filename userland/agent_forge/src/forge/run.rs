@@ -72,8 +72,20 @@ pub fn run_project<E: Engine>(
     order: &Order,
 ) -> Result<Outcome, ForgeError> {
     fs::create_dir_all(dir)?;
-    let Plan { graph, text, tokens, planned } =
-        plan(engine, dir, cfg, order.project, order.prompt, order.seals, order.base)?;
+    let made = plan(engine, dir, cfg, order.project, order.prompt, order.seals, order.base)?;
+    go(engine, keyring, cfg, dir, order, made)
+}
+
+/// The run of `made`, once the owner approved the tests it proves.
+pub(super) fn go<E: Engine>(
+    engine: &mut E,
+    keyring: &mut dyn Keyring,
+    cfg: &Config,
+    dir: &Path,
+    order: &Order,
+    made: Plan,
+) -> Result<Outcome, ForgeError> {
+    let Plan { graph, text, tokens, planned } = made;
     fs::write(dir.join("graph.txt"), &text)?;
     fs::write(dir.join("plan.txt"), format!("planned {planned}\ntokens {tokens}\n"))?;
     let mut rec = Recorder::create(&graph, dir, order.project)?;
