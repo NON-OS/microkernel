@@ -25,10 +25,12 @@
 //! ```
 //!
 //! A hunk applies only where its search lines occur exactly once in the
-//! file as the hunks before it left it, so an edit never lands where the
+//! file as the hunks before it left it, as whole lines (`shift`), so an edit never lands where the
 //! model did not mean; one that does not is no edit, and the file stays as
 //! it was. Writing a changed function this way costs its lines, not the
 //! those of file.
+
+use super::shift::place;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Patch {
@@ -84,17 +86,17 @@ fn hunks(body: &[&str]) -> Vec<(String, String)> {
 }
 
 /// The file `old` with `hunks` applied in order, or the index of the first
-/// hunk whose search lines do not occur exactly once (or are empty).
+/// hunk whose search lines do not name one place (`shift`) or are empty.
 pub fn patched(old: &str, hunks: &[(String, String)]) -> Result<String, usize> {
     let mut text = old.to_string();
     if !text.is_empty() && !text.ends_with('\n') {
         text.push('\n');
     }
     for (k, (search, replace)) in hunks.iter().enumerate() {
-        if search.is_empty() || text.matches(search.as_str()).count() != 1 {
+        let Some((at, new)) = place(&text, search, replace).filter(|_| !search.is_empty()) else {
             return Err(k);
-        }
-        text = text.replacen(search.as_str(), replace, 1);
+        };
+        text.replace_range(at, &new);
     }
     if !old.ends_with('\n') && text.ends_with('\n') && !old.is_empty() {
         text.pop();

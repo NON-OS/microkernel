@@ -55,6 +55,7 @@ mod overnight_tests;
 mod pack_tests;
 mod package_tests;
 mod patch_run_tests;
+mod patch_shift_tests;
 mod patch_tests;
 mod pins_tests;
 mod plan_tests;
