@@ -22,4 +22,5 @@ CAPSULE_CAPS_CEILING       := 0x59
 CAPSULE_PREBUILT_BIN       := target/upstream-dotenv-linter/bin/dotenv-linter
 CAPSULE_METADATA           := crates.io dotenv-linter publisher
 
+CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
 include nonos-mk/capsule.mk

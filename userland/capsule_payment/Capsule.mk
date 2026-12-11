@@ -29,4 +29,5 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_payment
 # The development capsule set alone knows the local test chain (P5).
 CAPSULE_DEV_CARGO_FEATURES := devnet
 
+CAPSULE_IPC_PEERS        := app.* installer keyring market.index net.dns net.sockets nox_settle policy power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

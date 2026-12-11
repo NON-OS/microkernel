@@ -20,4 +20,5 @@ CAPSULE_REQUIRED_CAPS    := 0x139018
 # kernel mirror folds it in through serial_debug_cap().
 CAPSULE_OPTIONAL_CAPS    := 0x100
 
+CAPSULE_IPC_PEERS        := app.browser app.terminal compositor net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

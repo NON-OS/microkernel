@@ -27,4 +27,5 @@ CAPSULE_REQUIRED_CAPS    := 0x3D
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_prove_fetch
 
+CAPSULE_IPC_PEERS        := app.* crypto_pool market.index net.* policy power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

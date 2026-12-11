@@ -11,4 +11,5 @@ CAPSULE_REPLY_ENDPOINT   := reply:4611:endpoint.toolkit.reply
 CAPSULE_REQUIRED_CAPS    := 0x19
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_toolkit
 
+CAPSULE_IPC_PEERS        := app.browser app.terminal net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

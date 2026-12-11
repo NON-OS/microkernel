@@ -20,4 +20,5 @@ CAPSULE_REQUIRED_CAPS    := 0xF8018
 # command and its status, and why a namespace got no I/O queue.
 CAPSULE_OPTIONAL_CAPS    := 0x100
 
+CAPSULE_IPC_PEERS        := app.browser app.terminal net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

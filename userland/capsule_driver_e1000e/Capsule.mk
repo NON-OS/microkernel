@@ -28,4 +28,5 @@ CAPSULE_REQUIRED_CAPS    := 0xB8018
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/e1000e_capsule
 
+CAPSULE_IPC_PEERS        := app.browser app.terminal net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

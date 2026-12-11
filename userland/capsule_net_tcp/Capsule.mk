@@ -17,4 +17,5 @@ CAPSULE_REQUIRED_CAPS    := 0x0001c
 CAPSULE_CARGO_FEATURES   :=
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_tcp
 
+CAPSULE_IPC_PEERS        := app.browser app.terminal net.* power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

@@ -27,6 +27,7 @@ CAPSULE_CAPS_CEILING       := 0x15D
 CAPSULE_PREBUILT_BIN       := target/upstream-libc-test/bin/libc-test
 CAPSULE_METADATA           := libc-test conformance suite, NONOS C library
 
+CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
 include nonos-mk/capsule.mk
 
 # The make build of the binary the Nix build makes in capsules.nix.

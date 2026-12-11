@@ -19,4 +19,5 @@ CAPSULE_REQUIRED_CAPS    := 0x200018
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/spi_hid_capsule
 
+CAPSULE_IPC_PEERS        := acpi app.browser app.terminal driver.spi0 net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

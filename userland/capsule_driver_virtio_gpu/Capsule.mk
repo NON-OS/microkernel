@@ -29,4 +29,5 @@ CAPSULE_REQUIRED_CAPS    := 0xB9018
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/virtio_gpu_capsule
 
+CAPSULE_IPC_PEERS        := app.browser app.terminal compositor net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

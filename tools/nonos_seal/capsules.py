@@ -112,6 +112,7 @@ def sign(step, tools, capsules_out, e):
              "--version", e["version"], "--target", e["target"], "--elf", elf(capsules_out, e),
              "--required-caps", e["required_caps"], "--optional-caps", e["optional_caps"],
              *[a for ep in endpoints for a in ("--endpoint", ep)],
+             *[a for p in e["ipc_peers"].split() for a in ("--ipc-peer", p)],
              "--pub-seed", f"ed25519={e['seed_ed25519']}", "--pub-seed", f"mldsa65={e['seed_mldsa65']}",
              "--out", e["manifest"])
     step.run(tools.sign, "verify-manifest", "--manifest", e["manifest"], "--cert", e["cert"], "--policy", POLICY)
@@ -135,6 +136,7 @@ def sign_variant(step, tools, e, v):
              "--version", e["version"], "--target", e["target"], "--elf", v.elf,
              "--required-caps", e["required_caps"], "--optional-caps", e["optional_caps"],
              *[a for ep in endpoints for a in ("--endpoint", ep)],
+             *[a for p in e["ipc_peers"].split() for a in ("--ipc-peer", p)],
              "--pub-seed", f"ed25519={e['seed_ed25519']}", "--pub-seed", f"mldsa65={e['seed_mldsa65']}",
              "--out", v.manifest)
     step.run(tools.sign, "verify-manifest", "--manifest", v.manifest, "--cert", e["cert"], "--policy", POLICY)

@@ -44,6 +44,6 @@ pub const MAX_TRUST_ANCHOR_SIGNATURES: usize = 4;
 pub const MAX_NAMESPACE_LEN: usize = 96;
 pub const MAX_TARGET_TRIPLE_LEN: usize = 64;
 pub const MAX_ENDPOINTS: usize = 16;
-pub const MAX_IPC_PEERS: usize = 16;
+pub const MAX_IPC_PEERS: usize = 32;
 pub const MAX_ENDPOINT_NAME_LEN: usize = 48;
 pub const MAX_PUBLISHER_SIGNATURES: usize = 4;

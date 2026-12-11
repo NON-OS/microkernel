@@ -32,4 +32,5 @@ CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_TEST_HARNESS       := 1
 CAPSULE_DEV_ONLY           := 1
 
+CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
 include nonos-mk/capsule.mk

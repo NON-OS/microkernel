@@ -20,4 +20,5 @@ CAPSULE_REQUIRED_CAPS    := 0x987d
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_settings
 
+CAPSULE_IPC_PEERS        := app.* audio.server clipboard compositor desktop_shell driver.* input_router net.* policy power tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk

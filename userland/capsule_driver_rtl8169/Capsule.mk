@@ -23,4 +23,5 @@ CAPSULE_REQUIRED_CAPS    := 0xB8018
 # owner `log rtl8169` would show nothing of where a bring-up stopped.
 CAPSULE_OPTIONAL_CAPS    := 0x100
 
+CAPSULE_IPC_PEERS        := app.browser app.terminal net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

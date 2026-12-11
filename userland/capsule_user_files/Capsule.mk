@@ -13,4 +13,5 @@ CAPSULE_REPLY_ENDPOINT   := reply:4425:endpoint.user_files.reply
 CAPSULE_REQUIRED_CAPS    := 0x10000000018
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_user_files
 
+CAPSULE_IPC_PEERS        := app.browser app.terminal net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

@@ -27,4 +27,5 @@ CAPSULE_REQUIRED_CAPS    := 0xc100187d
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_terminal
 
+CAPSULE_IPC_PEERS        := app.* attest clipboard compositor crypto_pool desktop_shell input_router installer keyring market.index net.* policy power std_proof tool.model-fetch tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk

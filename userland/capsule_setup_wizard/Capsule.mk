@@ -29,4 +29,5 @@ CAPSULE_EXTRA_DEPS       := $(CAPSULE_DIR)/build.rs \
                             $(shell find userland/capsule_install/brand -type f -not -name "*.py" 2>/dev/null | sort) \
                             $(wildcard userland/capsule_linux/src/linux/file/models/pinned*.rs)
 
+CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell driver.* input_router keyring net.dns net.sockets policy power tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk

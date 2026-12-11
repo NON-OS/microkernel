@@ -16,4 +16,5 @@ CAPSULE_REQUIRED_CAPS    := 0x40001C
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_ntp
 
+CAPSULE_IPC_PEERS        := app.* net.* policy power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

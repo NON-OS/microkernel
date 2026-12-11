@@ -22,4 +22,5 @@ CAPSULE_CAPS_CEILING       := 0x59
 CAPSULE_PREBUILT_BIN       := target/upstream-grex/bin/grex
 CAPSULE_METADATA           := crates.io grex publisher
 
+CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
 include nonos-mk/capsule.mk

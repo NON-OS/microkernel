@@ -85,7 +85,7 @@
     },
     "ipc_peers": {
       "type": "array",
-      "maxItems": 16,
+      "maxItems": 32,
       "uniqueItems": true,
       "items": { "type": "string", "minLength": 1, "maxLength": 48 },
       "description": "v4 only, encoded after ipc_endpoints and inside the signed region. The registered service names this capsule may send to over IPC; an empty list reaches no service. Replies to its own inboxes need no entry. Declared in the capsule's Capsule.mk as CAPSULE_IPC_PEERS."

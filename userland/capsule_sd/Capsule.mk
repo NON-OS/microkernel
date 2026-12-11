@@ -31,4 +31,5 @@ CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_sd
 CAPSULE_PREBUILT_BIN       := target/upstream-sd/sd
 CAPSULE_METADATA           := crates.io sd v1.0.0 publisher
 
+CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
 include nonos-mk/capsule.mk

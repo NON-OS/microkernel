@@ -27,4 +27,5 @@ CAPSULE_REQUIRED_CAPS      := 0x59
 CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_std_proof
 
+CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
 include nonos-mk/capsule.mk

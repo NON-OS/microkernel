@@ -126,6 +126,11 @@ $(CAPSULE_SLUG)_REPLY_ENDPOINT   := $(CAPSULE_REPLY_ENDPOINT)
 # separated list of kind:port:name specs, each declared in the signed
 # manifest so a runtime-spawned instance can register its own window.
 $(CAPSULE_SLUG)_INSTANCE_ENDPOINT_FLAGS := $(foreach ep,$(CAPSULE_INSTANCE_ENDPOINTS),--endpoint $(ep))
+# The services the capsule may send to, signed into its manifest; the kernel
+# refuses a send outside them. nonos-ci/ipc_peers.py derives
+# them from the code and holds the code to them.
+$(CAPSULE_SLUG)_IPC_PEERS        := $(CAPSULE_IPC_PEERS)
+$(CAPSULE_SLUG)_IPC_PEER_FLAGS   := $(foreach p,$(CAPSULE_IPC_PEERS),--ipc-peer $(p))
 $(CAPSULE_SLUG)_REQUIRED_CAPS    := $(CAPSULE_REQUIRED_CAPS)
 $(CAPSULE_SLUG)_OPTIONAL_CAPS    := $(_NONOS_CAPSULE_OPTIONAL_CAPS)
 $(CAPSULE_SLUG)_CAPS_CEILING     := $(_NONOS_CAPSULE_CAPS_CEILING)
@@ -324,6 +329,7 @@ $$($(1)_MANIFEST): $$($(1)_BIN) $$($(1)_CERT) $$($(1)_CAPSULE_MK) \
 		--endpoint $$($(1)_SERVICE_ENDPOINT) \
 		--endpoint $$($(1)_REPLY_ENDPOINT) \
 		$$($(1)_INSTANCE_ENDPOINT_FLAGS) \
+		$$($(1)_IPC_PEER_FLAGS) \
 		--pub-seed ed25519=$$($(1)_KEY_ED_SEED) \
 		--pub-seed mldsa65=$$($(1)_KEY_MLDSA_SEED) \
 		--out $$@
@@ -368,6 +374,7 @@ undefine CAPSULE_NAMESPACE
 undefine CAPSULE_SERVICE_ENDPOINT
 undefine CAPSULE_REPLY_ENDPOINT
 undefine CAPSULE_INSTANCE_ENDPOINTS
+undefine CAPSULE_IPC_PEERS
 undefine CAPSULE_REQUIRED_CAPS
 undefine CAPSULE_OPTIONAL_CAPS
 undefine CAPSULE_CAPS_CEILING

@@ -17,4 +17,5 @@ CAPSULE_REQUIRED_CAPS    := 0x200018
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_driver_i2c_hid
 
+CAPSULE_IPC_PEERS        := app.browser app.terminal driver.i2c_pci0 net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

@@ -28,6 +28,7 @@ define nonos_catalogue_entry
 "service_endpoint":$(call nonos_json,$($(1)_SERVICE_ENDPOINT)),\
 "reply_endpoint":$(call nonos_json,$($(1)_REPLY_ENDPOINT)),\
 "instance_endpoints":$(call nonos_json,$(patsubst --endpoint,,$($(1)_INSTANCE_ENDPOINT_FLAGS))),\
+"ipc_peers":$(call nonos_json,$($(1)_IPC_PEERS)),\
 "required_caps":$(call nonos_json,$($(1)_REQUIRED_CAPS)),"optional_caps":$(call nonos_json,$($(1)_OPTIONAL_CAPS)),\
 "caps_ceiling":$(call nonos_json,$($(1)_CAPS_CEILING)),"version":$(call nonos_json,$($(1)_VERSION)),\
 "serial":$(call nonos_json,$($(1)_SERIAL)),"metadata":$(call nonos_json,$($(1)_METADATA)),\

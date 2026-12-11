@@ -43,4 +43,5 @@ CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_recon_probe
 # A development image prints each stage of a run on stderr.
 CAPSULE_DEV_CARGO_FEATURES := traccia
 
+CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
 include nonos-mk/capsule.mk

@@ -17,4 +17,5 @@ CAPSULE_INSTANCE_ENDPOINTS := service:4446:power.off
 CAPSULE_REQUIRED_CAPS    := 0x80000000018
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_power
 
+CAPSULE_IPC_PEERS        := app.* desktop_shell net.dns net.sockets tool.install tool.tokei vfs_pool
 include nonos-mk/capsule.mk

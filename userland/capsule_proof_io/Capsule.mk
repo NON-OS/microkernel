@@ -25,4 +25,5 @@ CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_proof_io
 CAPSULE_BUILD_STD          := core
 CAPSULE_BUILD_STD_FEATURES :=
 
+CAPSULE_IPC_PEERS        := app.browser app.terminal net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

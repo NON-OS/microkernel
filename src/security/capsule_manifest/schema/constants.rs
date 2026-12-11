@@ -28,4 +28,4 @@ pub const MAX_ENDPOINTS: usize = 16;
 pub const MAX_ENDPOINT_NAME_LEN: usize = 48;
 pub const MAX_PUBLISHER_SIGNATURES: usize = 4;
 /// The services one capsule may name as its IPC peers.
-pub const MAX_IPC_PEERS: usize = 16;
+pub const MAX_IPC_PEERS: usize = 32;

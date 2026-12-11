@@ -24,4 +24,5 @@ CAPSULE_REQUIRED_CAPS      := 0x04008059
 # Debug, installed only when the spawn grant names it, which the kernel
 # serial_debug_cap() does on a `capsule-serial-debug` build.
 CAPSULE_OPTIONAL_CAPS      := 0x100
+CAPSULE_IPC_PEERS        := app.* driver.* net.dns net.sockets policy power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

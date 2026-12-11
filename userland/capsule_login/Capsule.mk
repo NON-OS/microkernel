@@ -20,4 +20,5 @@ CAPSULE_REPLY_ENDPOINT   := reply:4417:endpoint.login.reply
 CAPSULE_REQUIRED_CAPS    := 0x10001018
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_login
 
+CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router keyring net.dns net.sockets policy power tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk

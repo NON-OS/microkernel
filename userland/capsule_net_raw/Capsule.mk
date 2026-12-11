@@ -21,4 +21,5 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_raw
 # A lab build is a development one: no release lane signs or enrolls it.
 CAPSULE_DEV_ONLY         := 1
 
+CAPSULE_IPC_PEERS        := app.browser app.terminal compositor driver.virtio_net1 net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

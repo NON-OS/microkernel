@@ -28,4 +28,5 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/tool_capsules/model_fetch
 # The signed catalogue it embeds, written by mk/22-models.mk.
 CAPSULE_EXTRA_DEPS       := $(TARGET_DIR)/models/catalogue.bin
 
+CAPSULE_IPC_PEERS        := app.* crypto_pool net.* policy power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

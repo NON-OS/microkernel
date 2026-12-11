@@ -19,4 +19,5 @@ CAPSULE_REQUIRED_CAPS    := 0x200018
 # nowhere else.
 CAPSULE_OPTIONAL_CAPS    := 0x100
 
+CAPSULE_IPC_PEERS        := app.* net.dns net.sockets policy power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

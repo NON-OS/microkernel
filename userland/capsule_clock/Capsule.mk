@@ -15,4 +15,5 @@ CAPSULE_REQUIRED_CAPS    := 0x401819
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_clock
 
+CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router net.dns net.sockets policy power tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk

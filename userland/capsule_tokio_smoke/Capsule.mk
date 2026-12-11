@@ -30,4 +30,5 @@ CAPSULE_CAPS_CEILING       := 0x11d
 CAPSULE_PREBUILT_BIN       := target/upstream-tokio-smoke/tokio-smoke
 CAPSULE_METADATA           := nonos tokio-smoke v0.0.0 publisher
 
+CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
 include nonos-mk/capsule.mk

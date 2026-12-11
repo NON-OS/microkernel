@@ -26,4 +26,5 @@ CAPSULE_REQUIRED_CAPS    := 0x40001819
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_app_store
 
+CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router market.index net.* payment policy power tool.model-fetch tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk

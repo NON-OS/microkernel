@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""Each capsule IPC peer list, and the check that holds its code to it.
+
+A capsule manifest names the services it may send to (CAPSULE_IPC_PEERS in
+its Capsule.mk, signed as ipc_peers), and the kernel refuses a
+send outside it. The list is derived from the code: every registered service
+name (src/services/registry/system_names.txt) that appears as a string
+literal in the capsule crate or a crate it reaches by path dependency, and
+the platform layer of the names nonos-std uses for a capsule built with std. A
+root with more than WILD_AT names, or any root once a list would pass
+MAX_PEERS, is written as `root.*`, which the kernel matches as the root and
+every name below it.
+
+    python3 nonos-ci/ipc_peers.py --check   every Capsule.mk list covers its code
+    python3 nonos-ci/ipc_peers.py --write   rewrite the lists from the code
+"""
+import json
+import os
+import re
+import sys
+import tomllib
+
+NAMES_FILE = "src/services/registry/system_names.txt"
+CATALOGUE = "tools/nix/capsules.json"
+STD_DIR = "toolchain/nonos-std"
+MAX_PEERS = 32
+WILD_AT = 2
+LITERAL = re.compile(rb'"([a-z][a-z0-9_.-]*)"')
+LINE = re.compile(r"^CAPSULE_IPC_PEERS\s*:=(.*)$", re.M)
+
+
+def names():
+    with open(NAMES_FILE, encoding="utf-8") as f:
+        return {l.strip() for l in f if l.strip()}
+
+
+def literals(root):
+    """Every lowercase string literal in the .rs files under `root`, tests
+    left out."""
+    out = set()
+    for d, _, files in os.walk(root):
+        for f in files:
+            if f.endswith(".rs") and "test" not in f:
+                with open(os.path.join(d, f), "rb") as fh:
+                    out |= {m.decode() for m in LITERAL.findall(fh.read())}
+    return out
+
+
+def path_deps(crate, seen):
+    """`crate` and every crate it reaches by a path dependency."""
+    crate = os.path.normpath(crate)
+    if crate in seen or not os.path.isfile(os.path.join(crate, "Cargo.toml")):
+        return
+    seen.add(crate)
+    with open(os.path.join(crate, "Cargo.toml"), "rb") as f:
+        toml = tomllib.load(f)
+    tables = [toml.get("dependencies", {})]
+    tables += [t.get("dependencies", {}) for t in toml.get("target", {}).values()]
+    for table in tables:
+        for dep in table.values():
+            if isinstance(dep, dict) and "path" in dep:
+                path_deps(os.path.join(crate, dep["path"]), seen)
+
+
+def own(entry):
+    """The names a capsule serves, which it never needs to list."""
+    eps = [entry["service_endpoint"], entry["reply_endpoint"]] + entry["instance_endpoints"].split()
+    return {e.rsplit(":", 1)[-1] for e in eps if e}
+
+
+def named(entry, known, std_names):
+    """The registered names the code uses of a capsule, its own left out."""
+    if entry["target"] != "x86_64-nonos-user":
+        return set()
+    found = set()
+    if not entry["prebuilt"]:
+        crates = set()
+        path_deps(entry["dir"], crates)
+        for c in crates:
+            found |= literals(os.path.join(c, "src")) & known
+    if entry["build_std"] or entry["prebuilt"]:
+        found |= std_names
+    return found - own(entry)
+
+
+def collapse(found):
+    """The list for `found`: names, a root of many as `root.*`."""
+    roots = {}
+    for n in found:
+        roots.setdefault(n.split(".")[0], set()).add(n)
+
+    def build(limit):
+        out = set()
+        for root, members in roots.items():
+            dotted = [m for m in members if "." in m]
+            if len(members) > limit and dotted:
+                out.add(root + ".*")
+                out |= {m for m in members if "." not in m}
+            else:
+                out |= members
+        return sorted(out)
+
+    out = build(WILD_AT)
+    return out if len(out) <= MAX_PEERS else build(1)
+
+
+def covers(entry, name):
+    """The rule of the kernel (security/nonos_id_cert/schema/glob_match.rs)."""
+    if entry.endswith(".*"):
+        prefix = entry[:-2]
+        return name == prefix or name.startswith(prefix + ".")
+    return entry == name
+
+
+def capsule_mk(entry):
+    return os.path.join(entry["dir"], "Capsule.mk")
+
+
+def declared(path):
+    with open(path, encoding="utf-8") as f:
+        m = LINE.search(f.read())
+    return None if m is None else m.group(1).split()
+
+
+def write(path, peers):
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    line = "CAPSULE_IPC_PEERS        := " + " ".join(peers)
+    if LINE.search(text):
+        text = LINE.sub(line.rstrip(), text, count=1)
+    else:
+        text = re.sub(r"^(include nonos-mk/capsule\.mk)$", line.rstrip() + r"\n\1", text,
+                      count=1, flags=re.M)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else "--check"
+    known = names()
+    std_names = literals(STD_DIR) & known
+    with open(CATALOGUE, encoding="utf-8") as f:
+        catalogue = json.load(f)
+    bad = []
+    for entry in catalogue:
+        path = capsule_mk(entry)
+        if not os.path.isfile(path):
+            continue
+        found = named(entry, known, std_names)
+        if mode == "--write":
+            write(path, collapse(found))
+            continue
+        peers = declared(path)
+        if peers is None:
+            bad.append("%s: no CAPSULE_IPC_PEERS" % path)
+            continue
+        if len(peers) > MAX_PEERS:
+            bad.append("%s: %d peers, more than %d" % (path, len(peers), MAX_PEERS))
+        for n in sorted(found):
+            if not any(covers(p, n) for p in peers):
+                bad.append("%s: the code names %s, which CAPSULE_IPC_PEERS does not cover" % (path, n))
+    if bad:
+        print("\n".join(bad), file=sys.stderr)
+        return 1
+    if mode == "--check":
+        print("ok every capsule's IPC peer list covers the services its code names")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

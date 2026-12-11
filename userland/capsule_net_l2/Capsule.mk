@@ -16,4 +16,5 @@ CAPSULE_REPLY_ENDPOINT   := reply:4401:endpoint.net.l2.reply
 CAPSULE_REQUIRED_CAPS    := 0x0001c
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_l2
 
+CAPSULE_IPC_PEERS        := app.browser app.terminal net.* power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

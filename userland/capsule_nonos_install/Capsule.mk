@@ -17,4 +17,5 @@ CAPSULE_REPLY_ENDPOINT   := reply:4957:endpoint.app.nonos_install.reply
 CAPSULE_REQUIRED_CAPS    := 0x00008019
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_nonos_install
 
+CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
 include nonos-mk/capsule.mk

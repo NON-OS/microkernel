@@ -29,4 +29,5 @@ CAPSULE_REQUIRED_CAPS    := 0x0003c
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_anon
 
+CAPSULE_IPC_PEERS        := app.* attest crypto_pool net.* policy power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

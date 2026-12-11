@@ -22,8 +22,8 @@ wire order, as `decode` reads them
 | optional caps | 8 bytes | no bit may also be required |
 | endpoint count | 1 byte | at most 16 |
 | each endpoint | kind byte, 4-byte port, name length byte, name | kind 1 is a service, 2 a reply; name 1 to 48 bytes; no two with the same kind and name |
-| peer count | 1 byte | v4 only; at most 16 |
-| each peer | name length byte, name | v4 only; a service name, 1 to 48 bytes of UTF-8, named once |
+| peer count | 1 byte | v4 only; at most 32 |
+| each peer | name length byte, name | v4 only; a service name, or `root.*` for a root and every name below it, 1 to 48 bytes of UTF-8, named once |
 | signature count | 1 byte | 1 to 4 |
 | each signature | algorithm byte, 16-byte key id, 2-byte length, signature | algorithm 1 is Ed25519 (64 bytes), 3 is ML-DSA-65 (3309 bytes); the length must match the algorithm |
 

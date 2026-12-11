@@ -21,6 +21,7 @@ CAPSULE_CAPS_CEILING       := 0x15D
 CAPSULE_PREBUILT_BIN       := target/upstream-cpython/bin/cpython
 CAPSULE_METADATA           := CPython 3.14, NONOS C library
 
+CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
 include nonos-mk/capsule.mk
 
 # Outside Nix: the C library, then CPython against it. The standard library

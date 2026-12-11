@@ -28,4 +28,5 @@ CAPSULE_KERNEL_MIRROR    := src/security/market_capsule
 # succeeded, and the machine served the previous one.
 CAPSULE_EXTRA_DEPS := $(TARGET_DIR)/market/index.bin
 
+CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router installer net.dns net.sockets nox_settle payment policy power tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk

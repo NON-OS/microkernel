@@ -5202,6 +5202,15 @@ else
     fail_with "third_party/minimp3 differs from the hashes PROVENANCE.md pins"
 fi
 
+# The IPC peer list of every capsule covers the services its code names, so the
+# kernel refusal of a send outside it never meets a send the code makes.
+if peers_out="$(python3 nonos-ci/ipc_peers.py --check 2>&1)"; then
+    note ok "every capsule's IPC peer list covers the services its code names (ipc_peers)"
+else
+    printf '%s\n' "${peers_out}" >&2
+    fail_with "a capsule's code names a service its CAPSULE_IPC_PEERS does not cover"
+fi
+
 # Every crate with a Kani harness runs in verify.yml, or is excluded with the
 # finding that holds it out (NKA-2026-035).
 if kani_out="$(python3 nonos-ci/kani_matrix_check.py 2>&1)"; then

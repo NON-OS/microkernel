@@ -17,4 +17,5 @@ CAPSULE_REPLY_ENDPOINT   := reply:4097:endpoint.4294967297
 CAPSULE_REQUIRED_CAPS    := 0x38
 CAPSULE_KERNEL_MIRROR    := src/fs/ramfs_capsule
 
+CAPSULE_IPC_PEERS        := app.browser app.terminal net.dns net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

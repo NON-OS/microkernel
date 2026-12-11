@@ -13,4 +13,5 @@ CAPSULE_REPLY_ENDPOINT   := reply:4415:endpoint.clipboard.reply
 CAPSULE_REQUIRED_CAPS    := 0x18
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_clipboard
 
+CAPSULE_IPC_PEERS        := app.browser app.terminal desktop_shell net.dns net.sockets power tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk

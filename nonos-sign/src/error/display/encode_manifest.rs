@@ -27,7 +27,7 @@ pub(super) fn try_fmt(e: &SignError, f: &mut fmt::Formatter<'_>) -> Option<fmt::
         ManifestEndpointCount(n) => write!(f, "manifest endpoint count {} > 16", n),
         ManifestEndpointNameLen(n) => write!(f, "manifest endpoint name len {} not in 1..=48", n),
         ManifestDuplicateEndpoint(n) => write!(f, "manifest duplicate endpoint `{}`", n),
-        ManifestPeerCount(n) => write!(f, "manifest ipc peer count {} > 16", n),
+        ManifestPeerCount(n) => write!(f, "manifest ipc peer count {} > 32", n),
         ManifestPeerNameLen(n) => write!(f, "manifest ipc peer name len {} not in 1..=48", n),
         ManifestDuplicatePeer(n) => write!(f, "manifest duplicate ipc peer `{}`", n),
         ManifestPublisherSigCount(n) => {

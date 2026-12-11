@@ -42,4 +42,5 @@ CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_PREBUILT_BIN       := target/upstream-go-tests/bin/go_tests
 CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_go_tests
 
+CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
 include nonos-mk/capsule.mk

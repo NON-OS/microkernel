@@ -8,4 +8,5 @@ CAPSULE_SERVICE_ENDPOINT := service:4916:com.example.gui_demo
 CAPSULE_REPLY_ENDPOINT   := reply:4917:endpoint.com.example.gui_demo.reply
 CAPSULE_REQUIRED_CAPS    := 0x1819
 
+CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router net.dns net.sockets policy power tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk

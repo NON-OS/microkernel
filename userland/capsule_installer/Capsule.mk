@@ -20,4 +20,5 @@ CAPSULE_REPLY_ENDPOINT   := reply:4113:endpoint.4294967322
 CAPSULE_REQUIRED_CAPS    := 0x800059
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_installer
 
+CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router market.index net.dns net.sockets nox_settle payment policy power tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk
