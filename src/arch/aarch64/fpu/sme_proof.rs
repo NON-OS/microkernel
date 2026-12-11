@@ -24,17 +24,16 @@
 use super::sme::{restore, save, Saved};
 use super::sme_layout::{SmeLayout, SVCR_SM, SVCR_ZA};
 use super::sme_open::{close, open, SMCR_LEN_M5};
+use super::sme_slot::AREA;
 use crate::arch::aarch64::cpu::features::{has_feature, CpuFeature};
 use crate::sys::serial::Line;
 
-/// The area at the largest SVL `SMCR_LEN_M5` can grant, 64 bytes, with ZT0.
-const AREA: usize = 32 * 64 + 16 * 8 + 64 * 64 + 64;
 const FPSR: u64 = 0x1f;
 
 #[repr(C, align(16))]
-struct Area([u8; AREA]);
+pub(super) struct Area(pub(super) [u8; AREA]);
 
-static mut AREAS: [Area; 3] = [const { Area([0; AREA]) }; 3];
+pub(super) static mut AREAS: [Area; 3] = [const { Area([0; AREA]) }; 3];
 
 pub fn run() {
     if !has_feature(CpuFeature::Sme) {
@@ -69,9 +68,10 @@ pub fn run() {
         .str(b" restored=")
         .str(ok(back))
         .end();
+    super::sme_switch_proof::run(&layout);
 }
 
-fn ok(b: bool) -> &'static [u8] {
+pub(super) fn ok(b: bool) -> &'static [u8] {
     if b {
         b"yes"
     } else {

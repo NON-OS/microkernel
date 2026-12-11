@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::context::FpSimdContext;
+use super::sme_slot::SmeSlot;
 
 #[repr(C)]
 pub struct FpSimdSlot {
@@ -22,10 +23,17 @@ pub struct FpSimdSlot {
     pub valid: bool,
     pub enabled: bool,
     pub dirty: bool,
+    pub sme: SmeSlot,
 }
 
 impl FpSimdSlot {
     pub const fn zeroed() -> Self {
-        Self { ctx: FpSimdContext::zeroed(), valid: false, enabled: false, dirty: false }
+        Self {
+            ctx: FpSimdContext::zeroed(),
+            valid: false,
+            enabled: false,
+            dirty: false,
+            sme: SmeSlot::zeroed(),
+        }
     }
 }

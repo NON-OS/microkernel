@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::arch::aarch64::exceptions::frame::ExceptionFrame;
-use crate::arch::aarch64::fpu::try_enable_for_current_task;
+use crate::arch::aarch64::fpu::{try_enable_for_current_task, try_sme_for_current_task};
 use crate::arch::trap::contract::deliver;
 use crate::process::signal::SIGILL;
 use crate::sys::serial::Line;
@@ -34,6 +34,11 @@ pub(crate) unsafe extern "C" fn aarch64_exc_sync_current(frame: *mut ExceptionFr
 
 const EC_FP_ACCESS: u8 = 0x07;
 const EC_SVC64: u8 = 0x15;
+const EC_SME: u8 = 0x1D;
+/// ESR.ISS.SMTC for an SME instruction trapped because SME is shut. The
+/// other values (streaming mode or ZA off when needed) are the task
+/// fault and take the SIGILL of the trap contract.
+const SMTC_SHUT: u64 = 0;
 
 /// # Safety
 /// Called only by the EL1 vector stub, with `frame` the frame it just saved
@@ -52,6 +57,9 @@ pub(crate) unsafe extern "C" fn aarch64_exc_sync_lower(frame: *mut ExceptionFram
             return;
         }
         refuse_fp(frame)
+    }
+    if ec == EC_SME && frame.esr & 0x7 == SMTC_SHUT && try_sme_for_current_task() {
+        return;
     }
     deliver(frame)
 }

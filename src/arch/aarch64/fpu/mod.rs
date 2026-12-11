@@ -28,11 +28,15 @@ pub mod sme_layout;
 pub mod sme_open;
 #[cfg(feature = "nonos-proof-sme")]
 pub mod sme_proof;
+mod sme_slot;
+mod sme_switch;
+#[cfg(feature = "nonos-proof-sme")]
+mod sme_switch_proof;
 mod switch;
 
 pub use context::FpSimdContext;
 pub use enable::{disable, enable};
-pub use lazy::try_enable_for_current_task;
+pub use lazy::{try_enable_for_current_task, try_sme_for_current_task};
 pub use pcb_slot::PcbArchFpu;
 pub use restore::restore;
 pub use save::save;

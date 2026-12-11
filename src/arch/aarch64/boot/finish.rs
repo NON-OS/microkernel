@@ -31,7 +31,7 @@ pub(super) fn set_parsed(parsed: bool) {
 }
 
 pub(super) fn finish(info: &BootInfo) -> ! {
-    // Onto the boot CPU guarded stack before anything runs deep. The
+    // Onto the boot CPU's guarded stack before anything runs deep. The
     // BootInfo stays where it is, on the stack being left, which nothing
     // reuses.
     super::stack::boot_cpu_onto_window(info as *const BootInfo as *const (), finish_on_window)
@@ -53,8 +53,6 @@ extern "C" fn finish_on_window(info: *const ()) -> ! {
     super::trap_proof::kernel_data_abort();
     #[cfg(feature = "nonos-trap-proof-stack-overflow")]
     super::trap_proof::overflow_after_cpu1();
-    #[cfg(feature = "nonos-proof-sme")]
-    crate::arch::aarch64::fpu::sme_proof::run();
 
     if PARSED.load(Ordering::Relaxed) {
         serial::println(b"[NONOS] aarch64 boot init done");

@@ -17,10 +17,10 @@
 use super::current::with_slot;
 use super::enable::enable;
 use super::restore::restore;
+use super::sme_switch::first_use;
 
 pub fn try_enable_for_current_task() -> bool {
     with_slot(|slot| {
-
         enable();
 
         // SAFETY: FP and SIMD were enabled just above, so the register loads
@@ -32,4 +32,11 @@ pub fn try_enable_for_current_task() -> bool {
         true
     })
     .unwrap_or(false)
+}
+
+/// The SME instruction of a task trapped with SME shut (EC 0x1D, SMTC 0): open
+/// SME for it. False when there is no task, no SME, or a vector length
+/// other than the kept one; the caller refuses the instruction.
+pub fn try_sme_for_current_task() -> bool {
+    super::sme_switch::OFFERED_TO_TASKS && with_slot(first_use).unwrap_or(false)
 }

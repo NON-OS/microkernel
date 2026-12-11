@@ -82,6 +82,11 @@ pub fn microkernel_init(handoff: &KernelHandoff) {
     #[cfg(feature = "nonos-bench-micro")]
     crate::sys::bench::suite::run_all();
 
+    // After the heap, which the SME area of a task comes from, and before any
+    // other CPU runs, so the boot CPU is the proof alone.
+    #[cfg(all(target_arch = "aarch64", feature = "nonos-proof-sme"))]
+    crate::arch::aarch64::fpu::sme_proof::run();
+
     super::super::start_secondary::start_secondary_cpus();
 
     boot_log::ok("NONOS", "Core ready");
