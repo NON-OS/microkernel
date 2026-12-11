@@ -104,9 +104,7 @@ reference, by `nox/vyper/tools/kinds_parity.py`.
 `spec/GAS.md` is written by `tools/gas_table.py`. Its deployment gas
 and code sizes reproduce with forge 1.7.1 (forge 1.8.6 reports deployment
 gas as 0). Call counts, and some medians and maxima, differ between runs
-because the fuzz seed is not fixed. The page as committed still carries a
-fork median column from a run at commit d5c1da2dc, when a mainnet fork
-suite existed; the next regeneration drops it.
+because the fuzz seed is not fixed.
 
 The Vyper tests need the artifacts in `out/`; build them with
 `forge build --no-lint` before running `nox/vyper/tools/run_tests.sh`.
