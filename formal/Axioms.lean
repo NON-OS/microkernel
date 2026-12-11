@@ -228,3 +228,7 @@ import Formal
 #print axioms Formal.Nox.Reward.leave
 #print axioms Formal.Nox.Reward.ceilDiv_le
 #print axioms Formal.Nox.Reward.ceilDiv_mul_ge
+#print axioms Formal.Nox.Deploy.verifiers_stateless
+#print axioms Formal.Nox.Deploy.gates_name_only_the_set
+#print axioms Formal.Nox.Deploy.every_call_is_admitted
+#print axioms Formal.Nox.Deploy.every_call_starts_in_public
