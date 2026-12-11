@@ -5,7 +5,7 @@ use alloc::vec::Vec;
 use nonos_app_skeleton::discover::lookup_service;
 use nonos_app_skeleton::wire::build_request;
 use nonos_libc::{
-    mk_ipc_call, mk_munmap, mk_surface_attach, mk_surface_release, SurfaceDescriptor,
+    mk_ipc_call, mk_munmap, slice::into::surface_attach_into, mk_surface_release, SurfaceDescriptor,
 };
 
 use super::decode_op::op_for;
@@ -42,7 +42,7 @@ pub fn decode(bytes: &[u8], name: &[u8]) -> Result<Decoded, &'static str> {
     let w = u32::from_le_bytes([rx[32], rx[33], rx[34], rx[35]]);
     let h = u32::from_le_bytes([rx[36], rx[37], rx[38], rx[39]]);
     let mut desc = SurfaceDescriptor::default();
-    let va = mk_surface_attach(handle, &mut desc as *mut _);
+    let va = surface_attach_into(handle, &mut desc);
     if va <= 0 {
         // The codec handed this handle over; it is ours to give back whether
         // or not it could be mapped, or the surface of the decoder stays held.
