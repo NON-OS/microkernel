@@ -61,3 +61,20 @@ fn qwen_digests_match_the_personality() {
     }
     assert_eq!(checked, 12, "every Qwen file is checked against its pin");
 }
+
+#[test]
+fn the_catalogue_is_the_model_set() {
+    use tide_engine::catalogue::{files, MODELS};
+    let rows = rows();
+    assert_eq!(MODELS.len(), rows.len());
+    for (e, (file, bytes, digest)) in MODELS.iter().zip(&rows) {
+        assert_eq!((e.file, e.bytes, e.sha256), (file.as_str(), *bytes, digest.as_str()));
+        assert!(e.digest().is_some(), "{}", e.file);
+    }
+    let coder = MODELS.iter().find(|e| e.file.starts_with("qwen2.5-coder-32b")).unwrap();
+    let parts = files(&coder.digest().unwrap()).unwrap();
+    assert_eq!(parts.len(), 3);
+    assert!(parts.iter().all(|p| p.tier == "coder-32b"));
+    assert!(files(&parts[1].digest().unwrap()).is_none(), "a split model is named by its first part");
+    assert!(files(&[0; 32]).is_none());
+}
