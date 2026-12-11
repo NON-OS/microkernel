@@ -79,6 +79,11 @@ fn a_frame_that_is_not_ncty_v1_is_refused() {
     let mut version = good.clone();
     version[4] = 2;
     assert_eq!(decode(&version), Err(FrameError::BadVersion));
+    for at in [6, 7] {
+        let mut reserved = good.clone();
+        reserved[at] = 1;
+        assert_eq!(decode(&reserved), Err(FrameError::BadVersion));
+    }
     let mut kind = good.clone();
     kind[5] = 77;
     assert_eq!(decode(&kind), Err(FrameError::UnknownKind));

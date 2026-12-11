@@ -2868,6 +2868,7 @@
  },
  "userland/capsule_city": {
   "exclude": [
+   "userland/city_agora/fuzz",
    "userland/market_proto/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -6364,7 +6365,9 @@
   "signed": []
  },
  "userland/city_agora": {
-  "exclude": [],
+  "exclude": [
+   "userland/city_agora/fuzz"
+  ],
   "include": [
    ".cargo",
    "abi/event_log.toml",
