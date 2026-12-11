@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_send;
+use nonos_libc::ipc_send;
 
 use crate::protocol::{
     encode_response_header, write_status, Request, KERNEL_REPLY_ENDPOINT, RESP_HDR_LEN, STATUS_LEN,
@@ -22,7 +22,7 @@ use crate::protocol::{
 
 pub(crate) fn reply_status(tx: &mut [u8], req: &Request, status: i32) {
     if let Some(frame) = framed(tx, req, status) {
-        let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, frame.as_ptr(), frame.len());
+        let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &frame);
     }
 }
 

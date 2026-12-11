@@ -17,7 +17,7 @@
 //! The bond and work caches' ASYNC READs through settle, one in flight
 //! between them; one not sent fails at once.
 
-use nonos_libc::{mk_ipc_send, mk_service_lookup};
+use nonos_libc::{ipc_send, slice::service::service_lookup_into};
 use nonos_settle_proto::{request_async, Read, OP_READ, SERVICE};
 
 use super::cache::BondCache;
@@ -40,7 +40,7 @@ pub struct Bonds {
 
 pub(super) fn settle() -> Option<(u32, u32)> {
     let (mut port, mut pid) = (0, 0);
-    let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
     (rc == 0 && pid != 0).then_some((port, pid))
 }
 
@@ -85,7 +85,7 @@ impl Bonds {
             let body = Read { chain_id: a.chain, view: a.view, args: a.args }.encode();
             let tx = body.and_then(|b| request_async(OP_READ, self.next_req, &b));
             if let (Some((port, pid)), Some(tx)) = (settle(), tx) {
-                if mk_ipc_send(port as u64, tx.as_ptr(), tx.len()) >= 0 {
+                if ipc_send(port as u64, &tx) >= 0 {
                     self.pending = Some((self.next_req, pid));
                     return;
                 }

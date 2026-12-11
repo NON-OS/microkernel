@@ -17,7 +17,7 @@
 //! OP_GET_LOGO: the logo of a listing, served only when its bytes are the ones
 //! the accepted index signs; the store asks once per listing.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 use nonos_market_proto::logo::logo_body;
 
 use crate::logos::{embedded, served, Served};
@@ -43,7 +43,7 @@ pub(crate) fn handle(store: &Store, body: &[u8], req: &Request, tx: &mut [u8]) {
         Served::Refused => {
             let id = listing_id.as_bytes();
             let line = [b"[MARKET] logo refused for ", id, b": not the signed BLAKE3\n"].concat();
-            let _ = mk_debug(line.as_ptr(), line.len());
+            let _ = debug_line(&line);
             return reply_status(tx, req, E_KEYREJECTED);
         }
     };

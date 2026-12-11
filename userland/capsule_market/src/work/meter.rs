@@ -20,7 +20,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup, mk_time_millis};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into, mk_time_millis};
 use nonos_payment_proto::{reply_body, request, OwnedAsk, OwnedReply, ReplyError};
 use nonos_payment_proto::{ENOENT, HDR_LEN, OP_OWNED, OWNED_REPLY_LEN, SERVICE, STATUS_LEN};
 
@@ -32,15 +32,14 @@ const TIMEOUT_MS: u64 = 300;
 /// None when it did not answer.
 fn owned(key: WorkKey) -> Option<Option<OwnedReply>> {
     let (mut port, mut pid) = (0u32, 0u32);
-    if mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid) != 0 || pid == 0 {
+    if service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid)) != 0 || pid == 0 {
         return None;
     }
     // Any id but those of the last call: the reply is believed only for its own.
     let id = u32::try_from(mk_time_millis().rem_euclid(1 << 32)).unwrap_or(1);
     let tx = request(OP_OWNED, id, &OwnedAsk { chain_id: key.0, listing_id: key.1 }.encode())?;
     let mut rx = vec![0u8; HDR_LEN + STATUS_LEN + OWNED_REPLY_LEN];
-    let (out, cap) = (rx.as_mut_ptr(), rx.len());
-    let n = mk_ipc_call_timeout(port as u64, tx.as_ptr(), tx.len(), out, cap, TIMEOUT_MS);
+    let n = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
     let got = rx.get(..usize::try_from(n).ok()?)?;
     match reply_body(got, OP_OWNED, id) {
         Ok(b) => OwnedReply::parse(b).map(Some),
