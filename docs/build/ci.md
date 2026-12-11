@@ -30,7 +30,7 @@ flowchart LR
 | `reproducible` | the three-machine comparison of [reproducible-builds.md](reproducible-builds.md) (`reproducible`, `.github/workflows/ci.yml:55-59`) |
 | `production-build` | the build a release tag runs, against the committed trust set; skipped for Dependabot (`production`, `.github/workflows/ci.yml:64-69`) |
 | `supply-chain` | the bill of materials and the policy checks of [sbom.md](sbom.md) |
-| `trust-chain` | `nonos-verify trust-chain`: every embedded [capsule](../overview/glossary-boot-root-record.md#capsule) certificate and manifest checked against the [trust anchor](../overview/glossary-stark-proof.md#trust-anchor) policy, through `nonos_capsule_sign`, as the kernel checks it at spawn (`nonos_capsule_sign`, `.github/workflows/ci-trust-chain.yml:3-6`) |
+| `trust-chain` | `nonos-verify trust-chain`: the certificate and manifest of every embedded [capsule](../overview/glossary-boot-root-record.md#capsule) checked against the [trust anchor](../overview/glossary-stark-proof.md#trust-anchor) policy, through `nonos_capsule_sign`, as the kernel checks it at spawn (`nonos_capsule_sign`, `.github/workflows/ci-trust-chain.yml:3-6`) |
 | `adversarial` | `nonos-verify adversarial`: a valid signed capsule tampered with in many ways, each of which must be refused (`adversarial`, `.github/workflows/ci-adversarial.yml:3-7`) |
 | `evidence`, `benchmark` | the evidence and benchmark reports |
 
@@ -59,7 +59,7 @@ As written at this commit, the test cannot reach either boot. Its scratch keys i
 ## On a push, a schedule or a tag
 
 GitHub Actions is not enabled on this repository: no workflow here has run,
-on any event, and the runs of only Dependabot appear. Until it is, every
+on any event, and only the runs of Dependabot itself appear. Until it is, every
 scheduled row below is done on a runner by hand. For the nightly proof run
 that is `tools/nonos-proofs-all`, the same steps as `ci-proofs-all.yml`.
 

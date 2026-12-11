@@ -50,7 +50,7 @@ The description of the profile says the `production` loader refuses to start wit
 | `install` | `true` | keeps first-boot setup and the installer; `false` takes both out (`install`, `nonos.toml:22-25`) |
 | `rollback_index` | `1` | the [rollback index](../overview/glossary-rollback-index.md#rollback-index) bound into the signed kernel (`rollback_index`, `nonos.toml:27-29`) |
 | `features` | none | extra kernel features, checked against `Cargo.toml` (`features`, `nonos.toml:31-32`) |
-| `loader` | the profile | a stricter loader policy than the profile (`loader`, `nonos.toml:34-36`) |
+| `loader` | that of the profile | a stricter loader policy than that of the profile itself (`loader`, `nonos.toml:34-36`) |
 | `linux_packages` | empty | the package mirror, as `name:port`, that the in-tree Linux tools the image does not carry install from (`linux_packages`, `nonos.toml:38-44`) |
 | `store.linux`, `store.media` | `true`, `true` | whether the [package store](../overview/glossary-linux-personality.md#package-store) carries the Linux tools and the Qwen runner, and the sample films (`store`, `nonos.toml:46-49`) |
 
