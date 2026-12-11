@@ -16,44 +16,44 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_hypervisor_hv_features
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::LEAF_FEATURES]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 23:0-23:50 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 21:0-21:50 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.hv.features.LEAF_FEATURES : Std.U32 :=
   1073741827#u32
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::ACCESS_SYNIC_REGS]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 25:0-25:38 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 23:0-23:38 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.hv.features.ACCESS_SYNIC_REGS : Result Std.U32 :=
   1#u32 <<< 2#i32
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::ACCESS_HYPERCALL_MSRS]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 26:0-26:42 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 24:0-24:42 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.hv.features.ACCESS_HYPERCALL_MSRS
   : Result Std.U32 :=
   1#u32 <<< 5#i32
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::ACCESS_VP_INDEX]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 27:0-27:36 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 25:0-25:36 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.hv.features.ACCESS_VP_INDEX : Result Std.U32 :=
   1#u32 <<< 6#i32
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::POST_MESSAGES]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 28:0-28:34 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 26:0-26:34 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.hv.features.POST_MESSAGES : Result Std.U32 :=
   1#u32 <<< 4#i32
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::SIGNAL_EVENTS]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 29:0-29:34 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 27:0-27:34 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.hv.features.SIGNAL_EVENTS : Result Std.U32 :=
   1#u32 <<< 5#i32
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::{impl core::clone::Clone for nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::Features}::clone]:
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 31:9-31:14
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 29:9-29:14
     Visibility: public -/
 def arch.x86_64.hypervisor.hv.features.Features.Insts.CoreCloneClone.clone
   (self : arch.x86_64.hypervisor.hv.features.Features) :
@@ -62,7 +62,7 @@ def arch.x86_64.hypervisor.hv.features.Features.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::{impl core::clone::Clone for nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::Features}]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 31:9-31:14 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 29:9-29:14 -/
 @[reducible]
 def arch.x86_64.hypervisor.hv.features.Features.Insts.CoreCloneClone :
   core.clone.Clone arch.x86_64.hypervisor.hv.features.Features := {
@@ -71,7 +71,7 @@ def arch.x86_64.hypervisor.hv.features.Features.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::{impl core::marker::Copy for nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::Features}]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 31:16-31:20 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 29:16-29:20 -/
 @[reducible]
 def arch.x86_64.hypervisor.hv.features.Features.Insts.CoreMarkerCopy :
   core.marker.Copy arch.x86_64.hypervisor.hv.features.Features := {
@@ -79,7 +79,7 @@ def arch.x86_64.hypervisor.hv.features.Features.Insts.CoreMarkerCopy :
 }
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::{impl core::fmt::Debug for nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::Features}::fmt]:
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 31:22-31:27
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 29:22-29:27
     Visibility: public -/
 def arch.x86_64.hypervisor.hv.features.Features.Insts.CoreFmtDebug.fmt
   (self : arch.x86_64.hypervisor.hv.features.Features) (f : core.fmt.Formatter)
@@ -92,7 +92,7 @@ def arch.x86_64.hypervisor.hv.features.Features.Insts.CoreFmtDebug.fmt
     "eax") dyn (toStr "ebx") dyn1
 
 /-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::{impl core::fmt::Debug for nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::Features}]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 31:22-31:27 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 29:22-29:27 -/
 @[reducible]
 def arch.x86_64.hypervisor.hv.features.Features.Insts.CoreFmtDebug :
   core.fmt.Debug arch.x86_64.hypervisor.hv.features.Features := {
@@ -100,7 +100,7 @@ def arch.x86_64.hypervisor.hv.features.Features.Insts.CoreFmtDebug :
 }
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::{impl core::default::Default for nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::Features}::default]:
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 31:29-31:36
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 29:29-29:36
     Visibility: public -/
 def
   arch.x86_64.hypervisor.hv.features.Features.Insts.CoreDefaultDefault.default
@@ -112,7 +112,7 @@ def
     }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::{impl core::default::Default for nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::Features}]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 31:29-31:36 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 29:29-29:36 -/
 @[reducible]
 def arch.x86_64.hypervisor.hv.features.Features.Insts.CoreDefaultDefault :
   core.default.Default arch.x86_64.hypervisor.hv.features.Features := {
@@ -121,7 +121,7 @@ def arch.x86_64.hypervisor.hv.features.Features.Insts.CoreDefaultDefault :
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::{impl core::marker::StructuralPartialEq for nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::Features}]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 31:38-31:47 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 29:38-29:47 -/
 @[reducible]
 def
   arch.x86_64.hypervisor.hv.features.Features.Insts.CoreMarkerStructuralPartialEq
@@ -130,7 +130,7 @@ def
 }
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::{impl core::cmp::PartialEq<nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::Features> for nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::Features}::eq]:
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 31:38-31:47
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 29:38-29:47
     Visibility: public -/
 def
   arch.x86_64.hypervisor.hv.features.Features.Insts.CoreCmpPartialEqFeatures.eq
@@ -143,7 +143,7 @@ def
   else ok false
 
 /-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::{impl core::cmp::PartialEq<nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::Features> for nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::Features}]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 31:38-31:47 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 29:38-29:47 -/
 @[reducible]
 def arch.x86_64.hypervisor.hv.features.Features.Insts.CoreCmpPartialEqFeatures
   : core.cmp.PartialEq arch.x86_64.hypervisor.hv.features.Features
@@ -153,7 +153,7 @@ def arch.x86_64.hypervisor.hv.features.Features.Insts.CoreCmpPartialEqFeatures
 }
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::{impl core::cmp::Eq for nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::Features}::assert_fields_are_eq]:
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 31:49-31:51
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 29:49-29:51
     Visibility: public -/
 def
   arch.x86_64.hypervisor.hv.features.Features.Insts.CoreCmpEq.assert_fields_are_eq
@@ -161,7 +161,7 @@ def
   ok ()
 
 /-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::{impl core::cmp::Eq for nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::Features}]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 31:49-31:51 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 29:49-29:51 -/
 @[reducible]
 def arch.x86_64.hypervisor.hv.features.Features.Insts.CoreCmpEq : core.cmp.Eq
   arch.x86_64.hypervisor.hv.features.Features := {
@@ -172,7 +172,7 @@ def arch.x86_64.hypervisor.hv.features.Features.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::{nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::Features}::synic_usable]:
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 40:4-44:5 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 38:4-42:5 -/
 def arch.x86_64.hypervisor.hv.features.Features.synic_usable
   (self : arch.x86_64.hypervisor.hv.features.Features) : Result Bool := do
   let i ← arch.x86_64.hypervisor.hv.features.ACCESS_SYNIC_REGS

@@ -368,12 +368,12 @@ def arch.x86_64.hypervisor.probe.read
   else arch.x86_64.hypervisor.leaves.Leaves.Insts.CoreDefaultDefault.default
 
 /-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::state::UNPROBED]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 30:0-30:26 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 28:0-28:26 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.state.UNPROBED : Std.U8 := 255#u8
 
 /-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::state::VENDOR]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 32:0-32:50 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 30:0-30:50 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.state.VENDOR
   :
@@ -383,7 +383,7 @@ def arch.x86_64.hypervisor.state.VENDOR
   core.sync.atomic.AtomicU8Align1U8.new arch.x86_64.hypervisor.state.UNPROBED
 
 /-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::state::HYPERV_ABI]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 33:0-33:55 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 31:0-31:55 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.state.HYPERV_ABI
   :
@@ -393,7 +393,7 @@ def arch.x86_64.hypervisor.state.HYPERV_ABI
   core.sync.atomic.AtomicBoolAlign1U8.new false
 
 /-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::state::ensure]:
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 35:0-44:1 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 33:0-42:1 -/
 def arch.x86_64.hypervisor.state.ensure : Result Unit := do
   let a ← arch.x86_64.hypervisor.state.VENDOR
   let i ←
@@ -415,7 +415,7 @@ def arch.x86_64.hypervisor.state.ensure : Result Unit := do
     ok ()
 
 /-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::state::store]:
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 46:0-49:1 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 44:0-47:1 -/
 def arch.x86_64.hypervisor.state.store
   (g : arch.x86_64.hypervisor.guest.Guest) : Result Unit := do
   let a ← arch.x86_64.hypervisor.state.HYPERV_ABI
@@ -428,7 +428,7 @@ def arch.x86_64.hypervisor.state.store
     core.sync.atomic.Ordering.Release
 
 /-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::state::hyperv_abi]:
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 63:0-66:1
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 61:0-64:1
     Visibility: public -/
 def arch.x86_64.hypervisor.state.hyperv_abi : Result Bool := do
   arch.x86_64.hypervisor.state.ensure
@@ -454,7 +454,7 @@ def arch.x86_64.hypervisor.vendor.Hypervisor.from_code
   | _ => ok arch.x86_64.hypervisor.vendor.Hypervisor.Unknown
 
 /-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::state::current]:
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 57:0-60:1
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 55:0-58:1
     Visibility: public -/
 def arch.x86_64.hypervisor.state.current
   : Result arch.x86_64.hypervisor.vendor.Hypervisor := do
@@ -465,7 +465,7 @@ def arch.x86_64.hypervisor.state.current
   arch.x86_64.hypervisor.vendor.Hypervisor.from_code i
 
 /-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::state::guest]:
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 51:0-54:1 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 49:0-52:1 -/
 def arch.x86_64.hypervisor.state.guest
   : Result arch.x86_64.hypervisor.guest.Guest := do
   arch.x86_64.hypervisor.state.ensure

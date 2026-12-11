@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_hypervisor_hv_features
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_features::arch::x86_64::hypervisor::hv::features::Features]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 32:0-35:1 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/features.rs', lines 30:0-33:1 -/
 structure arch.x86_64.hypervisor.hv.features.Features where
   eax : Std.U32
   ebx : Std.U32

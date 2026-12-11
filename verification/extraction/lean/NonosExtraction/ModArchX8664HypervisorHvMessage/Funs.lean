@@ -16,18 +16,18 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_hypervisor_hv_message
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::MESSAGE_BYTES]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 23:0-23:37
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 21:0-21:37
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.hv.message.MESSAGE_BYTES : Std.Usize := 256#usize
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::HEADER_BYTES]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 24:0-24:42 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 22:0-22:42 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.hv.message.HEADER_BYTES : Std.Usize := 16#usize
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::PAYLOAD_MAX]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 25:0-25:60
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 23:0-23:60
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.hv.message.PAYLOAD_MAX : Result Std.Usize :=
@@ -35,12 +35,12 @@ def arch.x86_64.hypervisor.hv.message.PAYLOAD_MAX : Result Std.Usize :=
     arch.x86_64.hypervisor.hv.message.HEADER_BYTES
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::FLAG_PENDING]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 27:0-27:27 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 25:0-25:27 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.hv.message.FLAG_PENDING : Std.U8 := 1#u8
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::{impl core::clone::Clone for nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::Slot}::clone]:
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 29:9-29:14
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 27:9-27:14
     Visibility: public -/
 def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreCloneClone.clone
   (self : arch.x86_64.hypervisor.hv.message.Slot) :
@@ -49,7 +49,7 @@ def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::{impl core::clone::Clone for nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::Slot}]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 29:9-29:14 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 27:9-27:14 -/
 @[reducible]
 def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreCloneClone :
   core.clone.Clone arch.x86_64.hypervisor.hv.message.Slot := {
@@ -57,7 +57,7 @@ def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::{impl core::marker::Copy for nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::Slot}]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 29:16-29:20 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 27:16-27:20 -/
 @[reducible]
 def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreMarkerCopy :
   core.marker.Copy arch.x86_64.hypervisor.hv.message.Slot := {
@@ -65,7 +65,7 @@ def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreMarkerCopy :
 }
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::{impl core::fmt::Debug for nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::Slot}::fmt]:
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 29:22-29:27
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 27:22-27:27
     Visibility: public -/
 def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreFmtDebug.fmt
   (self : arch.x86_64.hypervisor.hv.message.Slot) (f : core.fmt.Formatter) :
@@ -83,7 +83,7 @@ def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreFmtDebug.fmt
       __self_01 (toStr "len") __self_11 (toStr "pending") __self_21
 
 /-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::{impl core::fmt::Debug for nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::Slot}]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 29:22-29:27 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 27:22-27:27 -/
 @[reducible]
 def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreFmtDebug : core.fmt.Debug
   arch.x86_64.hypervisor.hv.message.Slot := {
@@ -91,14 +91,14 @@ def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::{impl core::marker::StructuralPartialEq for nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::Slot}]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 29:29-29:38 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 27:29-27:38 -/
 @[reducible]
 def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreMarkerStructuralPartialEq
   : core.marker.StructuralPartialEq arch.x86_64.hypervisor.hv.message.Slot := {
 }
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::{impl core::cmp::PartialEq<nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::Slot> for nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::Slot}::eq]:
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 29:29-29:38
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 27:29-27:38
     Visibility: public -/
 def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreCmpPartialEqSlot.eq
   (self : arch.x86_64.hypervisor.hv.message.Slot)
@@ -127,7 +127,7 @@ def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreCmpPartialEqSlot.eq
   else ok false
 
 /-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::{impl core::cmp::PartialEq<nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::Slot> for nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::Slot}]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 29:29-29:38 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 27:29-27:38 -/
 @[reducible]
 def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreCmpPartialEqSlot :
   core.cmp.PartialEq arch.x86_64.hypervisor.hv.message.Slot
@@ -136,14 +136,14 @@ def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreCmpPartialEqSlot :
 }
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::{impl core::cmp::Eq for nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::Slot}::assert_fields_are_eq]:
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 29:40-29:42
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 27:40-27:42
     Visibility: public -/
 def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreCmpEq.assert_fields_are_eq
   (self : arch.x86_64.hypervisor.hv.message.Slot) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::{impl core::cmp::Eq for nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::Slot}]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 29:40-29:42 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 27:40-27:42 -/
 @[reducible]
 def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreCmpEq : core.cmp.Eq
   arch.x86_64.hypervisor.hv.message.Slot := {
@@ -154,7 +154,7 @@ def arch.x86_64.hypervisor.hv.message.Slot.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::read]:
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 41:0-48:1 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 39:0-46:1 -/
 def arch.x86_64.hypervisor.hv.message.read
   (slot : Array Std.U8 256#usize) :
   Result arch.x86_64.hypervisor.hv.message.Slot

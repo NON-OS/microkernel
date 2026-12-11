@@ -166,7 +166,7 @@ def arch.x86_64.hypervisor.vendor.Hypervisor.from_code
   | _ => ok arch.x86_64.hypervisor.vendor.Hypervisor.Unknown
 
 /-- [nonos_m_arch_x86_64_hypervisor_backdoor::arch::x86_64::hypervisor::state::HYPERV_ABI]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 33:0-33:55 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 31:0-31:55 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.state.HYPERV_ABI
   :
@@ -176,12 +176,12 @@ def arch.x86_64.hypervisor.state.HYPERV_ABI
   core.sync.atomic.AtomicBoolAlign1U8.new false
 
 /-- [nonos_m_arch_x86_64_hypervisor_backdoor::arch::x86_64::hypervisor::state::UNPROBED]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 30:0-30:26 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 28:0-28:26 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.state.UNPROBED : Std.U8 := 255#u8
 
 /-- [nonos_m_arch_x86_64_hypervisor_backdoor::arch::x86_64::hypervisor::state::VENDOR]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 32:0-32:50 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 30:0-30:50 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.state.VENDOR
   :
@@ -512,7 +512,7 @@ def arch.x86_64.hypervisor.classify.classify
       }
 
 /-- [nonos_m_arch_x86_64_hypervisor_backdoor::arch::x86_64::hypervisor::state::ensure]:
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 35:0-44:1 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 33:0-42:1 -/
 def arch.x86_64.hypervisor.state.ensure : Result Unit := do
   let a ← arch.x86_64.hypervisor.state.VENDOR
   let i ←
@@ -534,7 +534,7 @@ def arch.x86_64.hypervisor.state.ensure : Result Unit := do
     ok ()
 
 /-- [nonos_m_arch_x86_64_hypervisor_backdoor::arch::x86_64::hypervisor::state::current]:
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 57:0-60:1
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/state.rs', lines 55:0-58:1
     Visibility: public -/
 def arch.x86_64.hypervisor.state.current
   : Result arch.x86_64.hypervisor.vendor.Hypervisor := do
@@ -545,12 +545,12 @@ def arch.x86_64.hypervisor.state.current
   arch.x86_64.hypervisor.vendor.Hypervisor.from_code i
 
 /-- [nonos_m_arch_x86_64_hypervisor_backdoor::arch::x86_64::hypervisor::backdoor_rule::ABSPOINTER_DATA_MAX]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/backdoor_rule.rs', lines 42:0-42:46 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/backdoor_rule.rs', lines 40:0-40:46 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.backdoor_rule.ABSPOINTER_DATA_MAX : Std.U32 := 4#u32
 
 /-- [nonos_m_arch_x86_64_hypervisor_backdoor::arch::x86_64::hypervisor::backdoor_rule::call_allowed]:
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/backdoor_rule.rs', lines 53:0-63:1 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/backdoor_rule.rs', lines 51:0-61:1 -/
 def arch.x86_64.hypervisor.backdoor_rule.call_allowed
   (cmd : Std.U32) (arg : Std.U32) : Result Bool := do
   match cmd with
@@ -570,7 +570,7 @@ def arch.x86_64.hypervisor.backdoor_rule.call_allowed
   | _ => ok false
 
 /-- [nonos_m_arch_x86_64_hypervisor_backdoor::arch::x86_64::hypervisor::backdoor_rule::host_answers]:
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/backdoor_rule.rs', lines 49:0-51:1 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/backdoor_rule.rs', lines 47:0-49:1 -/
 def arch.x86_64.hypervisor.backdoor_rule.host_answers
   (h : arch.x86_64.hypervisor.vendor.Hypervisor) : Result Bool := do
   match h with
@@ -587,18 +587,18 @@ def arch.x86_64.hypervisor.backdoor_rule.host_answers
   | arch.x86_64.hypervisor.vendor.Hypervisor.Unknown => ok false
 
 /-- [nonos_m_arch_x86_64_hypervisor_backdoor::arch::x86_64::hypervisor::backdoor_rule::BACKDOOR_PORT]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/backdoor_rule.rs', lines 28:0-28:45 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/backdoor_rule.rs', lines 26:0-26:45 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.backdoor_rule.BACKDOOR_PORT : Std.U16 := 22104#u16
 
 /-- [nonos_m_arch_x86_64_hypervisor_backdoor::arch::x86_64::hypervisor::backdoor_rule::BACKDOOR_MAGIC]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/backdoor_rule.rs', lines 29:0-29:51 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/backdoor_rule.rs', lines 27:0-27:51 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.backdoor_rule.BACKDOOR_MAGIC : Std.U32 :=
   1447909480#u32
 
 /-- [nonos_m_arch_x86_64_hypervisor_backdoor::arch::x86_64::hypervisor::backdoor_rule::answered]:
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/backdoor_rule.rs', lines 67:0-69:1 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/backdoor_rule.rs', lines 65:0-67:1 -/
 def arch.x86_64.hypervisor.backdoor_rule.answered
   (regs : Array Std.U32 4#usize) : Result Bool := do
   let i ← Array.index_usize regs 1#usize
@@ -608,7 +608,7 @@ def arch.x86_64.hypervisor.backdoor_rule.answered
   else ok false
 
 /-- [nonos_m_arch_x86_64_hypervisor_backdoor::arch::x86_64::hypervisor::backdoor_rule::CMD_GETVERSION]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/backdoor_rule.rs', lines 31:0-31:42 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/backdoor_rule.rs', lines 29:0-29:42 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.backdoor_rule.CMD_GETVERSION : Std.U32 := 10#u32
 

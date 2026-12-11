@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_hypervisor_hv_message
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_message::arch::x86_64::hypervisor::hv::message::Slot]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 30:0-39:1 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/message.rs', lines 28:0-37:1 -/
 @[discriminant isize]
 inductive arch.x86_64.hypervisor.hv.message.Slot where
 | Free : arch.x86_64.hypervisor.hv.message.Slot

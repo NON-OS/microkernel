@@ -16,12 +16,12 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_hypervisor_hv_ring
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_ring::arch::x86_64::hypervisor::hv::ring::RING_SLOTS]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/ring.rs', lines 25:0-25:40 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/ring.rs', lines 23:0-23:40 -/
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.hv.ring.RING_SLOTS : Std.Usize := 32#usize
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_ring::arch::x86_64::hypervisor::hv::ring::{nonos_m_arch_x86_64_hypervisor_hv_ring::arch::x86_64::hypervisor::hv::ring::Ring}::new]:
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/ring.rs', lines 34:4-36:5 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/ring.rs', lines 32:4-34:5 -/
 def arch.x86_64.hypervisor.hv.ring.Ring.new
   : Result arch.x86_64.hypervisor.hv.ring.Ring := do
   let a := Array.repeat 256#usize 0#u8
@@ -29,13 +29,13 @@ def arch.x86_64.hypervisor.hv.ring.Ring.new
   ok { slots := a1, head := 0#usize, len := 0#usize }
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_ring::arch::x86_64::hypervisor::hv::ring::{nonos_m_arch_x86_64_hypervisor_hv_ring::arch::x86_64::hypervisor::hv::ring::Ring}::full]:
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/ring.rs', lines 38:4-40:5 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/ring.rs', lines 36:4-38:5 -/
 def arch.x86_64.hypervisor.hv.ring.Ring.full
   (self : arch.x86_64.hypervisor.hv.ring.Ring) : Result Bool := do
   ok (self.len = arch.x86_64.hypervisor.hv.ring.RING_SLOTS)
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_ring::arch::x86_64::hypervisor::hv::ring::{nonos_m_arch_x86_64_hypervisor_hv_ring::arch::x86_64::hypervisor::hv::ring::Ring}::push]:
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/ring.rs', lines 43:4-50:5 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/ring.rs', lines 41:4-48:5 -/
 def arch.x86_64.hypervisor.hv.ring.Ring.push
   (self : arch.x86_64.hypervisor.hv.ring.Ring) (m : Array Std.U8 256#usize) :
   Result (Bool × arch.x86_64.hypervisor.hv.ring.Ring)
@@ -50,7 +50,7 @@ def arch.x86_64.hypervisor.hv.ring.Ring.push
     ok (true, { self with slots := a, len := i2 })
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_ring::arch::x86_64::hypervisor::hv::ring::{nonos_m_arch_x86_64_hypervisor_hv_ring::arch::x86_64::hypervisor::hv::ring::Ring}::pop]:
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/ring.rs', lines 52:4-60:5 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/ring.rs', lines 50:4-58:5 -/
 def arch.x86_64.hypervisor.hv.ring.Ring.pop
   (self : arch.x86_64.hypervisor.hv.ring.Ring) :
   Result ((Option (Array Std.U8 256#usize)) ×
@@ -66,14 +66,14 @@ def arch.x86_64.hypervisor.hv.ring.Ring.pop
     ok (some m, { self with head := i1, len := i2 })
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_ring::arch::x86_64::hypervisor::hv::ring::{impl core::default::Default for nonos_m_arch_x86_64_hypervisor_hv_ring::arch::x86_64::hypervisor::hv::ring::Ring}::default]:
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/ring.rs', lines 64:4-66:5
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/ring.rs', lines 62:4-64:5
     Visibility: public -/
 def arch.x86_64.hypervisor.hv.ring.Ring.Insts.CoreDefaultDefault.default
   : Result arch.x86_64.hypervisor.hv.ring.Ring := do
   arch.x86_64.hypervisor.hv.ring.Ring.new
 
 /-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_hv_ring::arch::x86_64::hypervisor::hv::ring::{impl core::default::Default for nonos_m_arch_x86_64_hypervisor_hv_ring::arch::x86_64::hypervisor::hv::ring::Ring}]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/ring.rs', lines 63:0-67:1 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/ring.rs', lines 61:0-65:1 -/
 @[reducible]
 def arch.x86_64.hypervisor.hv.ring.Ring.Insts.CoreDefaultDefault :
   core.default.Default arch.x86_64.hypervisor.hv.ring.Ring := {

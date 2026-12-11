@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_hypervisor_hv_ring
 
 /-- [nonos_m_arch_x86_64_hypervisor_hv_ring::arch::x86_64::hypervisor::hv::ring::Ring]
-    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/ring.rs', lines 27:0-31:1 -/
+    Source: 'src/arch/x86_64/hypervisor/hv/../../../../../../../../../src/arch/x86_64/hypervisor/hv/ring.rs', lines 25:0-29:1 -/
 structure arch.x86_64.hypervisor.hv.ring.Ring where
   slots : Array (Array Std.U8 256#usize) 32#usize
   head : Std.Usize
