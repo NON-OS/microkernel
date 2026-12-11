@@ -2,7 +2,7 @@
 
 | Machine | What it proves | How it is driven |
 |---|---|---|
-| KVM build host | every RAM class with memory caps (4, 8, 16, 32 GB); every selftest lane; the release gate | remote runners, each with its own checkout and QEMU ports |
+| KVM build host | every RAM class with memory caps (4, 8, 16, 32 GB); every selftest lane; the release gate (`tools/kvm-host/gate.sh`) | remote runners, each with its own checkout and QEMU ports |
 | HP laptop, 8 GB, MX550 | bare-metal x86_64, the 8 GB class, a real laptop NVMe, Wi-Fi and battery | a network KVM (screen and keyboard over the network), a switched power outlet, a runner on a machine beside it |
 | MacBook Air M5, 24 GB | native Apple silicon ([apple.md](apple.md)); MLX and llama.cpp under macOS as the reference | booted by the owner; photographs of the panel |
 | a 16 GB laptop | the 16 GB records (70B for 32 agents) | as the HP |
