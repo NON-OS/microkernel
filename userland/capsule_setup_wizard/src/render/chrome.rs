@@ -74,6 +74,15 @@ pub fn phase_marker(buf: &mut [u32], stride: usize, l: &Layout, step: u8) {
     fb.fill_rect(l.col_x, l.progress_y, progress(step, l.list_w), hair, CYAN);
 }
 
+/// Name the destination when Enter and Escape have only navigation effects.
+pub fn linear_footer(editing: bool) -> &'static [u8] {
+    if editing {
+        b"ENTER OR ESC REVIEW"
+    } else {
+        b"ENTER NEXT  ESC BACK"
+    }
+}
+
 fn centred(fb: &mut PaintBuffer, pw: u32, y: u32, s: &str, c: u32, px: f32) {
     label(fb, pw.saturating_sub(label_w(s, px)) / 2, y, s, c, px);
 }

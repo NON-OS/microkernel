@@ -31,6 +31,7 @@ fn progress_advances_on_each_screen_and_stops_at_the_end() {
 
 #[test]
 fn each_review_digit_round_trips_to_review() {
+    use crate::wizard_render::linear_footer;
     let expected =
         [KEYBOARD, NAME, HOST, TIME_ZONE, NETWORK, APPEARANCE, QWEN, MODE, LOCAL_SOFTWARE];
     let mut nav = Navigation::default();
@@ -41,10 +42,16 @@ fn each_review_digit_round_trips_to_review() {
         assert_eq!(review_target(key), Some(step));
         assert_eq!(nav.apply(REVIEW, review_key(key), false), step);
         assert!(nav.editing());
+        if step == TIME_ZONE {
+            assert_eq!(linear_footer(nav.editing()), b"ENTER OR ESC REVIEW");
+        }
         assert_eq!(nav.apply(step, Outcome::Stay, false), step);
         assert_eq!(nav.apply(step, Outcome::Advance, false), REVIEW);
         assert!(!nav.editing());
     }
+    assert_eq!(linear_footer(nav.editing()), b"ENTER NEXT  ESC BACK");
+    assert_eq!(nav.apply(REVIEW, review_key(u32::from(b'4')), false), TIME_ZONE);
+    assert_eq!(nav.apply(TIME_ZONE, Outcome::Back, false), REVIEW);
     assert_eq!(nav.apply(REVIEW, Outcome::Edit(u32::from(b'0')), false), REVIEW);
     assert_eq!(nav.apply(LOCAL_SOFTWARE, Outcome::Edit(u32::from(b'1')), false), LOCAL_SOFTWARE);
 }

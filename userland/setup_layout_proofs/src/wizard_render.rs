@@ -16,6 +16,7 @@ pub use frame::emblem;
 
 #[path = "../../capsule_setup_wizard/src/render/chrome.rs"]
 mod chrome;
+pub(crate) use chrome::linear_footer;
 
 use crate::server::order::{APPEARANCE, KEYBOARD, MODE, NAME, PHASE_NAMES, PRIVACY, REVIEW};
 use std::fmt::Write as _;
