@@ -127,9 +127,6 @@ two-complement negation.
 - `Ct/FunsExternal.lean`: `core::num::u8::wrapping_neg` and
   `core::num::u64::wrapping_neg`, two-complement negation; the
   constant-time selects take it as the hypothesis `hneg`.
-- `ModCapabilitiesCoreStep/FunsExternal.lean`: `Vec::is_empty`, which
-  decides whether the last member left; the leave refinement takes that
-  case on its own.
 - `DriversPciStatsPciStats/FunsExternal.lean`: `BTreeMap::new` and
   `BTreeMap::default`, the empty map; no theorem reads the contents of the map.
 - `Elf/FunsExternal.lean`: `core::mem::size_of`, the size of a type in bytes;
@@ -140,5 +137,11 @@ two-complement negation.
   `NonosInboxStats/FunsExternal.lean`: `Atomic::compare_exchange_weak`, the
   statistics counters' retry loop; the value of a counter is not a proof
   obligation.
-- `X8664UefiSignatureTypes/FunsExternal.lean`: `Vec::is_empty`, the length
-  is zero, as `CapTable/FunsExternal.lean` defines it.
+
+## Vec operations defined in the shared library
+
+`NonosExtraction/Std/VecOps.lean` defines `Vec::is_empty` (the length is
+zero), `Vec::pop`, `Vec::remove`, `Vec::swap_remove` and `Vec::retain` by
+the behaviour the Rust standard library documents. The shared library
+imports it, and `module_crate.py` and `regen.py` take these definitions in
+place of an axiom per module, so no extracted module declares them.

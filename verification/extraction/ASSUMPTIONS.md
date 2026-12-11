@@ -104,7 +104,9 @@ which hold by `rfl` whatever the opaque function computes.
   model for in these crates.
 - **`core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.collect`**, 1
   use. Collecting a range into a container.
-- **`alloc.vec.Vec.is_empty`**, 3 uses.
+- **`alloc.vec.Vec.is_empty`**, 2 uses, both in the single-file crate
+  X8664UefiVariableVariable; every other module takes the definition in
+  `Std/VecOps.lean`.
 - **`alloc.collections.btree.map.BTreeMap`**, 3 uses, with
   **`alloc.collections.btree.map.BTreeMapKVGlobal.new`**, 1 use, and
   **`alloc.collections.btree.map.BTreeMapKVGlobal.Insts.CoreDefaultDefault.default`**,

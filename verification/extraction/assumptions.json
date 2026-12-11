@@ -5289,12 +5289,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "alloc.vec.Vec.is_empty"
+   "Quot.sound"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -5305,12 +5302,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "alloc.vec.Vec.is_empty"
+   "Quot.sound"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -5321,12 +5315,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "alloc.vec.Vec.is_empty"
+   "Quot.sound"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -5337,12 +5328,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "alloc.vec.Vec.is_empty"
+   "Quot.sound"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -5353,12 +5341,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "alloc.vec.Vec.is_empty"
+   "Quot.sound"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -5369,12 +5354,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "alloc.vec.Vec.is_empty"
+   "Quot.sound"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -37634,12 +37616,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "alloc.vec.Vec.is_empty"
+   "Quot.sound"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -37650,12 +37629,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "alloc.vec.Vec.is_empty"
+   "Quot.sound"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -37666,12 +37642,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "alloc.vec.Vec.is_empty"
+   "Quot.sound"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -37682,12 +37655,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "alloc.vec.Vec.is_empty"
+   "Quot.sound"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -37698,12 +37668,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "alloc.vec.Vec.is_empty"
+   "Quot.sound"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -37714,12 +37681,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "alloc.vec.Vec.is_empty"
+   "Quot.sound"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -37730,12 +37694,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "alloc.vec.Vec.is_empty"
+   "Quot.sound"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -37746,12 +37707,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "alloc.vec.Vec.is_empty"
+   "Quot.sound"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -44112,12 +44070,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "alloc.vec.Vec.is_empty"
+   "Quot.sound"
   ],
-  "externals": [
-   "alloc.vec.Vec.is_empty"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {

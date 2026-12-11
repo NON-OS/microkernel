@@ -159,9 +159,7 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   member list has an idle slot (`spaceIdle_of_member`); `join_member`
   (`SpaceJoinRefinement.lean`) and `leave_member`
   (`SpaceLeaveRefinement.lean`, through `close_member` for the last
-  leave) prove that `member::join` and `member::leave` keep it, the
-  second under the named premise `hempty` on the external
-  `Vec::is_empty`. `open_member` (`SpaceOpenRefinement.lean`, over
+  leave) prove that `member::join` and `member::leave` keep it. `open_member` (`SpaceOpenRefinement.lean`, over
   `life::open`, extracted into the core step module) proves that an open
   keeps it when no other thread is listed in the group of the pid and
   the member and table vectors have one length; run and `set_mask` keep
