@@ -42,7 +42,7 @@ pub fn signal(h: &mut Held, group: Pid, key: usize, n: Handle, bits: u64) -> Res
 /// cleared. With none pending and `list` set, `tid` is listed for the
 /// next signal on it.
 pub fn wait(h: &mut Held, group: Pid, key: usize, tid: Pid, n: Handle, list: bool) -> Result<u64, Refused> {
-    if !h.owned(group, key) {
+    if !h.owned(group, key) || !h.members[group as usize].contains(&tid) {
         return Err(Refused::Ipc(ipc::IpcError::NoCaller));
     }
     let bits = ipc::wait(&h.tables, &h.ipc, &mut h.notes, &mut h.clock, group, n).map_err(Refused::Ipc)?;

@@ -58,8 +58,11 @@ pub enum Polled {
     Cancelled,
 }
 
-fn enter(h: &mut Held, group: Pid, key: usize) -> Result<(), Refused> {
-    if !h.owned(group, key) {
+/// The thread may make an endpoint call: its process holds the table and
+/// it is one of the running pids of the process, and no other thread of the
+/// process is inside one.
+fn enter(h: &mut Held, group: Pid, key: usize, tid: Pid) -> Result<(), Refused> {
+    if !h.owned(group, key) || !h.members[group as usize].contains(&tid) {
         return Err(Refused::Ipc(ipc::IpcError::NoCaller));
     }
     h.waits.reach(group);
@@ -72,7 +75,7 @@ fn enter(h: &mut Held, group: Pid, key: usize) -> Result<(), Refused> {
 /// `send` (`call` false) or `call` of `msg` through `ep` by thread `tid`,
 /// carrying the capability at `cap` unless it is 0.
 pub fn send(h: &mut Held, group: Pid, key: usize, tid: Pid, ep: Handle, msg: Msg, call: bool, cap: Handle) -> Result<Went, Refused> {
-    enter(h, group, key)?;
+    enter(h, group, key, tid)?;
     if cap != 0 {
         carry(h, group, ep, cap)?;
     }
@@ -111,7 +114,7 @@ fn carry(h: &mut Held, group: Pid, ep: Handle, cap: Handle) -> Result<(), Refuse
 /// `receive` through `ep` by thread `tid`; a capability sent with the
 /// message lands in the empty slot `land` (0 takes none).
 pub fn receive(h: &mut Held, group: Pid, key: usize, tid: Pid, ep: Handle, land: Handle) -> Result<Went, Refused> {
-    enter(h, group, key)?;
+    enter(h, group, key, tid)?;
     match ipc::receive(&h.tables, &mut h.ipc, &mut h.clock, group, ep, land).map_err(Refused::Ipc)? {
         Received::Took { from } => {
             let d = h.ipc.inbox[group as usize].take().map(|d| Got { d, landed: 0 });

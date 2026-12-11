@@ -47,3 +47,7 @@ mod notice_tests;
 mod race_tests;
 #[cfg(test)]
 mod transfer_call_tests;
+#[cfg(test)]
+mod invariants;
+#[cfg(test)]
+mod walk_tests;
