@@ -5,7 +5,7 @@ Part of [Manifests and capabilities](manifests-and-capabilities.md).
 ## What the kernel checks
 
 `verify_with_publisher` runs these checks in this order, and the first failure
-refuses the capsule ([`src/security/capsule_manifest/verify/mod.rs:41-67`](../../src/security/capsule_manifest/verify/mod.rs#L41-L67 "verify_with_publisher"),
+refuses the capsule ([`src/security/capsule_manifest/verify/publisher.rs:32-84`](../../src/security/capsule_manifest/verify/publisher.rs#L32-L84 "verify_with_publisher"),
 `verify_with_publisher`):
 
 1. The manifest decodes.

@@ -77,7 +77,7 @@ items).
 ```mermaid
 flowchart TD
   S["spawn_verified<br/>runner/verified.rs"] --> P["preflight run<br/>runner/preflight.rs"]
-  P --> M["verify_with_publisher_measured<br/>capsule_manifest/verify/mod.rs"]
+  P --> M["verify_with_publisher_measured<br/>capsule_manifest/verify/publisher.rs"]
   M --> W["within_ceiling<br/>publisher certificate"]
   P --> IC["image_ceiling gate<br/>image_ceiling/rule.rs"]
   P --> AG["attest_gate<br/>runner/attest_gate.rs"]
@@ -95,7 +95,7 @@ flowchart TD
   ([`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:27`](../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L27 "spawn_verified")).
 - The manifest must carry one signature per algorithm the production policy
   names, Ed25519 and ML-DSA-65
-  ([`src/security/capsule_manifest/verify/mod.rs:69`](../../src/security/capsule_manifest/verify/mod.rs#L69 "verify_with_publisher_measured"), [`src/security/nonos_id_cert/policy.rs:28`](../../src/security/nonos_id_cert/policy.rs#L28 "NONOS_PRODUCTION_POLICY")).
+  ([`src/security/capsule_manifest/verify/publisher.rs:60`](../../src/security/capsule_manifest/verify/publisher.rs#L60 "verify_with_publisher_measured"), [`src/security/nonos_id_cert/policy.rs:28`](../../src/security/nonos_id_cert/policy.rs#L28 "NONOS_PRODUCTION_POLICY")).
 - Required and optional rights must sit under the publisher ceiling, and the
   installed word is `required | (optional & granted)`
   ([`src/security/capsule_manifest/verify/caps_bits.rs:29`](../../src/security/capsule_manifest/verify/caps_bits.rs#L29 "within_ceiling"), [`src/security/capsule_manifest/verify/caps_bits.rs:45`](../../src/security/capsule_manifest/verify/caps_bits.rs#L45 "install_caps")).
