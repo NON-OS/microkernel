@@ -40,6 +40,8 @@ forge run <project> <run> --approve <seal root> --approver <your key> \
 - When every task has merged, the project ships: `package/` holds the tree and a manifest naming the graph, the seal root, the tree and the logs by their hashes. `package/RECEIPT_LINKS.json` holds what the run knows of its receipt chain (`abi/receipt_chain.md`): link 1, the tests you approved; link 2, the tree; and link 6, every sealed test run once more on that tree, with the event log that covers the run.
 - With `--machine <id> --release <imageId> --attestation <n> --chain <id> [--bond <address>]`, the ship is also asserted by your bonded machine: a RECEIPT Statement (`abi/NOX_WORK_V1.md` section 4) whose body is the package hash, signed by the keyring with the operator key of the machine (`--operator <key file>` on the host), in `package/RECEIPT.json`. If the keyring will not sign, the run does not ship.
 
+Naming the reviewer `sealed` (`--reviewer sealed`) makes the sealed tests the only judge: no model reviews, and a change whose sealed tests pass merges. That is how a proof is built, where the check of Lean is the review.
+
 The models file names each model and its engine, one per line: `<name> <gguf>` for the server of llama.cpp, `<name> <gguf> <lora gguf>` with a fine-tuned adapter, `<name> tide <gguf>` for Tide, the NONOS engine. `--tools` binds toolchains such as Rust into every box, read-only.
 
 ## Read what happened

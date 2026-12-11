@@ -28,6 +28,11 @@ use crate::agents::{reviewer, verdict};
 use crate::engine::{Engine, Message};
 use crate::tree::{unified, Change};
 
+/// The reviewer named when the sealed tests are the only judge, as for a
+/// proof, where the check of Lean is the review and the word of no model stands in
+/// for it: a change whose sealed tests pass is approved as it is.
+pub const SEALED_JUDGE: &str = "sealed";
+
 const VERDICT_ONLY: &str =
     "Give your verdict alone now, as one line: VERDICT: APPROVE or VERDICT: REJECT.";
 
@@ -39,6 +44,9 @@ pub fn review<E: Engine>(
     change: &[Change],
     evidence: Option<&str>,
 ) -> Result<Step<(Verdict, Option<String>)>, ForgeError> {
+    if w.cfg.models[Role::Reviewer as usize] == SEALED_JUDGE {
+        return Ok(Step::Go((Verdict::Approve, None)));
+    }
     let title = String::from_utf8_lossy(&w.graph.tasks[usize::from(i)].title).into_owned();
     let mut messages = reviewer(&w.prompt, &title, &w.proves(i), &unified(change), evidence);
     let Step::Go(answer) = w.ask(i, n, Role::Reviewer, &messages)? else { return Ok(Step::Ended) };

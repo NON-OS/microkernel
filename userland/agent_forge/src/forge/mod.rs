@@ -49,5 +49,6 @@ pub use error::ForgeError;
 pub use plan::{folders, plan, single, Plan};
 pub use recorder::Recorder;
 pub use resume::resume_project;
+pub use review::SEALED_JUDGE;
 pub use run::{run_project, Order, Outcome};
 pub use spec::write_spec;

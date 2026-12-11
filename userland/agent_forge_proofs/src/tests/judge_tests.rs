@@ -22,7 +22,7 @@
 
 use agent_graph::event::Event;
 
-use crate::project::{config, log, run, APPROVE, GOOD, PLAN};
+use crate::project::{config, log, run, APPROVE, BAD, GOOD, PLAN};
 use crate::scratch::Scratch;
 use crate::script::Script;
 
@@ -127,4 +127,21 @@ fn how_often_testers_fail_green_code_is_counted_from_the_logs() {
             && report.ends_with("share 100.0%\n"),
         "{report}"
     );
+}
+
+#[test]
+fn with_the_sealed_tests_as_the_only_judge_no_model_reviews() {
+    let mut cfg = config(false);
+    cfg.models[3] = agent_forge::forge::SEALED_JUDGE.into();
+    let mut engine =
+        Script::default().answer("planner", PLAN).answer("coder", BAD).answer("coder", GOOD);
+    let (outcome, s) = run(&mut engine, &cfg);
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    assert!(engine.asked.iter().all(|(m, _)| m != "sealed" && m != "reviewer"));
+    let merged: Vec<u16> = log(s.path())
+        .iter()
+        .filter(|r| matches!(r.event, Event::Merged { .. }))
+        .map(|r| r.attempt)
+        .collect();
+    assert_eq!(merged, [2]);
 }
