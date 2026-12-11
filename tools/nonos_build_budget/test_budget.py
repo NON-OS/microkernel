@@ -56,6 +56,12 @@ class Measure(unittest.TestCase):
         self.assertEqual(r["returncode"], 1)
 
 
+    def test_the_disk_a_command_fills_is_counted(self):
+        with tempfile.TemporaryDirectory() as d:
+            got = measure.run(["sh", "-c", f"head -c 33554432 /dev/zero > {d}/f; sleep 0.5"], disk=[d])
+        self.assertGreaterEqual(got["disk_bytes"], 30 << 20)
+
+
 class Judge(unittest.TestCase):
     def test_within_says_nothing(self):
         self.assertEqual(budget.judge({"clean": rec(50, 2), "incremental": rec(5, 1)}, LIMITS), [])
@@ -65,6 +71,11 @@ class Judge(unittest.TestCase):
         self.assertEqual(len(got), 3, got)
         self.assertIn("150 s, limit 100 s", got[0])
         self.assertIn("ran out of memory", got[2])
+
+    def test_disk_past_its_limit_is_named(self):
+        r = {"clean": {**rec(1, 1), "disk_bytes": 31 * 10**9}}
+        self.assertEqual(budget.judge(r, {"clean": {"seconds": 9, "peak_gib": 8, "disk_gb": 30}}),
+                         ["clean: disk 31.0 GB, limit 30 GB"])
 
     def test_a_phase_not_measured_fails(self):
         self.assertEqual(budget.judge({"clean": rec(1, 1)}, LIMITS), ["incremental: not measured"])
@@ -81,7 +92,7 @@ class Phase(unittest.TestCase):
                 f.write("fn main() {}\n")
             seen = []
 
-            def runner(cmd, cores, mem_cap):
+            def runner(cmd, cores, mem_cap, disk):
                 with open(path) as f:
                     seen.append(f.read())
                 raise RuntimeError("the build broke")

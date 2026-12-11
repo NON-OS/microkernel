@@ -46,7 +46,7 @@ def main(argv=None):
     r = sub.add_parser("run")
     r.add_argument("--out", required=True)
     r.add_argument("--phase", action="append", choices=budget.PHASES)
-    r.add_argument("--cores", type=int, default=4)
+    r.add_argument("--cores", type=int, default=8)
     r.add_argument("--mem-gib", type=float, default=8)
     r.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
     r.add_argument("--budget", default=BUDGET)

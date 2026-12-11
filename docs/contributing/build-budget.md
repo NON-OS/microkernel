@@ -1,9 +1,26 @@
 # The build budget
 
-How long NØNOS takes to build, and how much memory, on a small machine: 4
-CPUs and 8 GiB. The targets are a development image from a clean checkout
-in well under an hour and from a warm cache in minutes, a rebuild after a
-one-file change to one capsule in under 2 minutes, and a peak below 6 GiB.
+How long NØNOS takes to build, and how much memory and disk, on a laptop:
+8 cores, 8 GiB and 30 GB of disk. NØNOS builds on such a machine and needs
+no larger one. The limits (`tools/nonos_build_budget/budget.json`):
+
+| Phase | Wall time | Peak memory | Disk |
+|---|---:|---:|---:|
+| clean, the development image with its proofs | 10 min | 8 GiB | 30 GB |
+| warm | 1 min | 8 GiB | 30 GB |
+| incremental, after a one-file change | 2 min | 8 GiB | 30 GB |
+
+Every `tools/nonos-dev-image` run ends with the same three figures for
+itself, so any build shows where it stands:
+
+```
+[BUDGET] wall=412.3s peak=5.81GiB disk=12.40GB
+```
+
+Peak memory sums every process of the tree of the build and every nix build
+the process of the user, so builds a nix daemon runs count too; disk is how far the
+filesystems holding the checkout and the nix store grew
+(`tools/nonos_build_budget/tree.py`, `line.py`).
 
 ## Measure it
 
@@ -22,10 +39,12 @@ tools/build-budget.py table before.json after.json
 | warm | the same again, every input already in that store |
 | incremental | the same after a one-line change to the source of one capsule, put back afterwards |
 
-Each build runs on 4 CPUs only (`--cores`), and is stopped once its
-processes together hold more than 8 GiB (`--mem-gib`), as the small machine
-would run out. The record keeps the wall time of each phase, the peak memory of
-all its processes together, and how it ended. `check` exits 1 when a phase
+Each build runs on 8 CPUs only (`--cores`), and is stopped once its
+processes together hold more than 8 GiB (`--mem-gib`), as the laptop would
+run out. The record keeps the wall time of each phase, the peak memory of all its
+processes together, its disk growth, and how it ended. CI nightly run
+measures all three phases (`.github/workflows/ci-build-budget.yml`) and
+keeps the record as an artifact. `check` exits 1 when a phase
 passes its limit in `budget.json`, failed, or was not measured.
 
 The store must be a directory no other user can write to, not under

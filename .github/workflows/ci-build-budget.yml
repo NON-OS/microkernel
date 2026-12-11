@@ -1,0 +1,40 @@
+name: ci-build-budget
+
+# The laptop budget (tools/nonos_build_budget/budget.json): the development
+# image built clean into an empty store of its own, again warm, and again
+# after a one-line change, each on 8 CPUs, stopped past 8 GiB, its wall time,
+# peak memory and disk growth kept as a record. The job fails when a phase
+# passes its limit, and the record is kept either way.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  budget:
+    name: build budget
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nix-setup
+      - name: Clean, warm and incremental, measured
+        run: |
+          mkdir -m 700 -p "$HOME/budget-store"
+          tools/build-budget.py run --out budget.json --cores 8 --mem-gib 8 \
+            --set store="$HOME/budget-store" --set checkout="$PWD"
+      - name: The record
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: build-budget
+          path: budget.json

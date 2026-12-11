@@ -27,38 +27,24 @@ import signal
 import subprocess
 import time
 
-
-def session_rss(sid, page=os.sysconf("SC_PAGE_SIZE")):
-    """Bytes resident in every process of session `sid`."""
-    total = 0
-    for pid in os.listdir("/proc"):
-        if not pid.isdigit():
-            continue
-        try:
-            with open(f"/proc/{pid}/stat") as f:
-                fields = f.read().rsplit(")", 1)[1].split()
-            if int(fields[3]) != sid:
-                continue
-            with open(f"/proc/{pid}/statm") as f:
-                total += int(f.read().split()[1]) * page
-        except (OSError, IndexError, ValueError):
-            continue
-    return total
+from . import tree
 
 
-def run(cmd, cwd=None, env=None, cores=None, mem_cap=None, every=0.2, rss=session_rss):
-    """{seconds, peak_bytes, returncode, over_memory, sample_seconds}."""
+def run(cmd, cwd=None, env=None, cores=None, mem_cap=None, every=0.2, rss=tree.tree_rss, disk=()):
+    """{seconds, peak_bytes, disk_bytes, returncode, over_memory, sample_seconds}:
+    disk_bytes is the most the filesystems holding `disk` grew by."""
 
     def start():
         os.setsid()
         if cores:
             os.sched_setaffinity(0, set(range(cores)))
 
-    begun = time.monotonic()
+    begun, base = time.monotonic(), tree.used(disk)
     child = subprocess.Popen(cmd, cwd=cwd, env=env, preexec_fn=start)
-    peak, over = 0, False
+    peak, grew, over = 0, 0, False
     while child.poll() is None:
         peak = max(peak, rss(child.pid))
+        grew = max(grew, tree.used(disk) - base)
         if mem_cap and peak > mem_cap:
             over = True
             os.killpg(child.pid, signal.SIGKILL)
@@ -68,6 +54,7 @@ def run(cmd, cwd=None, env=None, cores=None, mem_cap=None, every=0.2, rss=sessio
     return {
         "seconds": round(time.monotonic() - begun, 1),
         "peak_bytes": peak,
+        "disk_bytes": max(grew, tree.used(disk) - base),
         "returncode": child.returncode,
         "over_memory": over,
         "sample_seconds": every,

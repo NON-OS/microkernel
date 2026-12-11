@@ -46,6 +46,9 @@ jobs:
   proofs-all:
     uses: ./.github/workflows/ci-proofs-all.yml
 
+  build-budget:
+    uses: ./.github/workflows/ci-build-budget.yml
+
   attestation:
     needs: [build, trust-chain, adversarial, supply-chain, evidence, runtime, reproducible]
     if: always()

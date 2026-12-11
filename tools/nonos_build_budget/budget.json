@@ -1,20 +1,62 @@
 {
- "about": "The development image on a small machine (tools/nonos_build_budget). {store} is a nix store of the budget's own, empty for the clean phase and kept for the rest; {checkout} is the checkout built. --offline is nonos-dev-image's own: no Linux package mirror and no source recipes. It does not stop nix substituting toolchains from its binary caches, which an empty store needs; the clean phase measures the build of this tree's own derivations, not of nixpkgs'.",
+ "about": "The development image on a laptop: 8 cores, 8 GiB, 30 GB of disk (tools/nonos_build_budget). {store} is a nix store of the budget's own, empty for the clean phase and kept for the rest; {checkout} is the checkout built. --offline is nonos-dev-image's own: no Linux package mirror and no source recipes. It does not stop nix substituting toolchains from its binary caches, which an empty store needs; the clean phase measures the build of this tree's own derivations, not of nixpkgs'. `disk` names the paths whose filesystems' growth is a phase's disk use: the store and the checkout, where the build's target directories are.",
  "phases": {
   "clean": {
-   "run": ["env", "NIX_CONFIG=store = {store}", "python3", "{checkout}/tools/nonos-dev-image", "--offline"]
+   "run": [
+    "env",
+    "NIX_CONFIG=store = {store}",
+    "python3",
+    "{checkout}/tools/nonos-dev-image",
+    "--offline"
+   ],
+   "disk": [
+    "{store}",
+    "{checkout}"
+   ]
   },
   "warm": {
-   "run": ["env", "NIX_CONFIG=store = {store}", "python3", "{checkout}/tools/nonos-dev-image", "--offline"]
+   "run": [
+    "env",
+    "NIX_CONFIG=store = {store}",
+    "python3",
+    "{checkout}/tools/nonos-dev-image",
+    "--offline"
+   ],
+   "disk": [
+    "{store}",
+    "{checkout}"
+   ]
   },
   "incremental": {
    "touch": "{checkout}/userland/capsule_vfs/src/main.rs",
-   "run": ["env", "NIX_CONFIG=store = {store}", "python3", "{checkout}/tools/nonos-dev-image", "--offline"]
+   "run": [
+    "env",
+    "NIX_CONFIG=store = {store}",
+    "python3",
+    "{checkout}/tools/nonos-dev-image",
+    "--offline"
+   ],
+   "disk": [
+    "{store}",
+    "{checkout}"
+   ]
   }
  },
  "limits": {
-  "clean": {"seconds": 3600, "peak_gib": 6},
-  "warm": {"seconds": 300, "peak_gib": 6},
-  "incremental": {"seconds": 120, "peak_gib": 6}
+  "clean": {
+   "seconds": 600,
+   "peak_gib": 8,
+   "disk_gb": 30
+  },
+  "warm": {
+   "seconds": 60,
+   "peak_gib": 8,
+   "disk_gb": 30
+  },
+  "incremental": {
+   "seconds": 120,
+   "peak_gib": 8,
+   "disk_gb": 30
+  }
  }
 }

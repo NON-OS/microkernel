@@ -53,6 +53,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
 TREE = ROOT / "target/dev/tree"
 # Never copied: what a real checkout keeps beside the source.
 KEEP_OUT = (".keys/", "nonos-bootloader/keys/", "target/", "result")
@@ -261,7 +262,6 @@ def serves_text(text, operator):
     """serves.rs's text with SIMPLEX_CORE the key of the listing LISTINGS
     pairs the window with, under the 32-byte `operator`; None when the text
     has not exactly one of each, or the key is not 32 bytes."""
-    sys.path.insert(0, str(ROOT / "tools"))
     from nonos_linux_pack.policy import listing_id
 
     consts, listings = SERVES_CONST.findall(text), SERVES_LISTING.findall(text)
@@ -408,7 +408,6 @@ def extra_features(names):
 def agentproof_job(job_dir):
     """The copy's Terminal built headless, running the job in `job_dir`
     (tools/agentproof_gauntlet/image.py): a Gauntlet image, never a release."""
-    sys.path.insert(0, str(ROOT / "tools"))
     from agentproof_gauntlet.image import place
     place(TREE, job_dir)
     commit()
@@ -510,7 +509,6 @@ def linux_sources():
         where = tomllib.load(f).get("linux_sources", "")
     if not where:
         return
-    sys.path.insert(0, str(ROOT / "tools"))
     from nonos_linux_sources.ensure import ensure
 
     try:
@@ -597,7 +595,6 @@ def main():
        env={"SIGNING_KEY": str(TREE / ".keys/signing_key_v1.bin")})
     img = TREE / "target/release" / attr / "nonos.img"
     if a.rust_drive:
-        sys.path.insert(0, str(ROOT / "tools"))
         import nonos_dev_drive
         from nonos_rust_musl import pins as rust_pins
         sysroot = str(TREE / nonos_dev_drive.RUST_TREE)
@@ -618,4 +615,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from nonos_build_budget.line import around
+    around(main, paths=(str(ROOT), "/nix/store"))
