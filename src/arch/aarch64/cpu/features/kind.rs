@@ -43,6 +43,8 @@ pub enum CpuFeature {
     Sve,
     Sve2,
     Sme,
+    /// FEAT_SME2: the ZT0 register and the multi-vector instructions.
+    Sme2,
     Bti,
     Mte,
     Rng,

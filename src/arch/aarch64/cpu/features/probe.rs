@@ -49,6 +49,7 @@ pub fn has_feature(feature: CpuFeature) -> bool {
         CpuFeature::Sve => ((aa64pfr0 >> 32) & 0xF) >= 1,
         CpuFeature::Sve2 => (read_aa64zfr0() & 0xF) >= 1,
         CpuFeature::Sme => ((aa64pfr1 >> 24) & 0xF) >= 1,
+        CpuFeature::Sme2 => ((aa64pfr1 >> 24) & 0xF) >= 2,
         CpuFeature::Bti => (aa64pfr1 & 0xF) >= 1,
         CpuFeature::Mte => ((aa64pfr1 >> 8) & 0xF) >= 1,
         CpuFeature::Mte2 => ((aa64pfr1 >> 8) & 0xF) >= 2,

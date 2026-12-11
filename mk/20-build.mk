@@ -1200,7 +1200,7 @@ nonos-mk-check: nonos-mk-check-deps nonos-mk-ensure-signing-key
 # Each aarch64 recipe names the aarch64 user target. This makefile exports
 # x86_64-nonos-user for the whole userland pipeline, and build.rs refuses to
 # embed capsules built for another architecture than those of the kernel.
-.PHONY: nonos-mk-arm nonos-mk-arm-image nonos-mk-arm-run-image nonos-mk-arm-trap-sp0 nonos-mk-arm-trap-kernel-abort nonos-mk-arm-trap-stack-overflow nonos-mk-arm-trap-thread-stack nonos-mk-arm-proof-timer-fiq nonos-mk-arm-bench nonos-mk-bench-micro nonos-mk-arm-run nonos-mk-arm-gui nonos-mk-arm-gui-capsules nonos-mk-arm-gui-run
+.PHONY: nonos-mk-arm nonos-mk-arm-image nonos-mk-arm-run-image nonos-mk-arm-trap-sp0 nonos-mk-arm-trap-kernel-abort nonos-mk-arm-trap-stack-overflow nonos-mk-arm-trap-thread-stack nonos-mk-arm-proof-timer-fiq nonos-mk-arm-proof-sme nonos-mk-arm-bench nonos-mk-bench-micro nonos-mk-arm-run nonos-mk-arm-gui nonos-mk-arm-gui-capsules nonos-mk-arm-gui-run
 #
 # ARM_CAPSULES names capsules, by slug, for the kernel to carry. Each is built
 # for aarch64-nonos-user, signed and enrolled under the capsule policy root
@@ -1283,6 +1283,12 @@ nonos-mk-arm-trap-thread-stack: | $(SIGNING_KEY)
 nonos-mk-arm-proof-timer-fiq:
 	@$(MAKE) --no-print-directory ARM_CAPSULES= \
 		ARM_KERNEL_FEATURES=microkernel-core$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-proof-timer-fiq \
+		nonos-mk-arm
+
+# The SME proof is the core kernel with nonos-proof-sme added, built the same way.
+nonos-mk-arm-proof-sme:
+	@$(MAKE) --no-print-directory ARM_CAPSULES= \
+		ARM_KERNEL_FEATURES=microkernel-core$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-proof-sme \
 		nonos-mk-arm
 
 # Boot the aarch64 kernel under QEMU. Every flag here is load bearing.

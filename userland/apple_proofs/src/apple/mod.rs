@@ -66,3 +66,5 @@ pub mod smc_power_types;
 pub mod smc_types;
 #[path = "../../../../src/arch/aarch64/apple/wdt.rs"]
 pub mod wdt;
+#[path = "../../../../src/arch/aarch64/fpu/sme_layout.rs"]
+pub mod sme_layout;

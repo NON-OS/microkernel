@@ -23,6 +23,11 @@ mod pcb_slot;
 mod restore;
 mod save;
 mod slot;
+pub mod sme;
+pub mod sme_layout;
+pub mod sme_open;
+#[cfg(feature = "nonos-proof-sme")]
+pub mod sme_proof;
 mod switch;
 
 pub use context::FpSimdContext;

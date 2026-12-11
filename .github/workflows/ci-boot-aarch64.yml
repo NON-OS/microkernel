@@ -44,6 +44,9 @@ name: ci-boot-aarch64
 #                      as an FIQ; the three that idle each take a hundred ticks
 #                      through the FIQ vectors and the boot reaches the core
 #                      markers
+#   proof-sme          a pattern moved through SME Z, P, ZA (and ZT0 with
+#                      SME2) by the save and restore paths comes back whole,
+#                      and entering streaming mode afresh zeroes it
 #   esp-capsules       esp-userspace with the capsules of the init built for aarch64,
 #                      signed, enrolled and carried by the kernel, which
 #                      verifies and spawns each of them
@@ -116,6 +119,8 @@ jobs:
             target: nonos-mk-arm-trap-thread-stack
           - cell: proof-timer-fiq
             target: nonos-mk-arm-proof-timer-fiq
+          - cell: proof-sme
+            target: nonos-mk-arm-proof-sme
           # the same ESP and claims with U-Boot as the firmware, as after
           # m1n1 on Apple silicon; the flake builds U-Boot (uboot-qemu-arm64)
           - cell: uboot-userspace

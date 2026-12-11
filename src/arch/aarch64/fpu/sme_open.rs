@@ -1,0 +1,61 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Letting EL1 use SME (CPACR_EL1.SMEN), and asking for the longest
+//! streaming vector up to a bound: `SMCR_LEN_M5` asks for 512 bits, the
+//! those of M5. Until `open` runs, SME instructions trap at EL0 and EL1 alike.
+
+use core::arch::asm;
+
+extern "C" {
+    fn aarch64_sme_svl() -> u64;
+}
+
+const CPACR_SMEN: u64 = 0b11 << 24;
+/// SMCR_EL1.LEN asks for (LEN + 1) * 128 bits; the core grants at most its
+/// own. 3 is 512 bits.
+pub const SMCR_LEN_M5: u64 = 3;
+
+/// Let EL1 use SME, with SMCR_EL1.LEN at `len`; then the granted SVL.
+///
+/// # Safety
+/// The core has SME (ID_AA64PFR1_EL1.SME at least 1) and EL2, if any,
+/// does not trap it.
+pub unsafe fn open(len: u64) -> usize {
+    // SAFETY: EL1 sets its own CPACR_EL1.SMEN; the ISB orders it before the
+    // SMCR_EL1 write and RDSVL, which would trap without it.
+    unsafe {
+        asm!("mrs {t}, cpacr_el1", "orr {t}, {t}, {s}", "msr cpacr_el1, {t}", "isb",
+            t = out(reg) _, s = in(reg) CPACR_SMEN, options(nostack));
+        asm!("msr S3_0_C1_C2_6, {}", "isb", in(reg) len & 0xf, options(nostack));
+        aarch64_sme_svl() as usize
+    }
+}
+
+/// Trap SME again at EL0 and EL1. Until tasks' SME state is switched with
+/// them, SME stays shut outside the code that moves it.
+///
+/// # Safety
+/// SME is open and the SVCR is 0: no streaming mode and ZA off, so no
+/// state is left in registers that would then trap.
+pub unsafe fn close() {
+    // SAFETY: EL1 clears its own CPACR_EL1.SMEN; with the SVCR 0 (this fn
+    // contract) nothing live is cut off, and later SME use traps.
+    unsafe {
+        asm!("mrs {t}, cpacr_el1", "bic {t}, {t}, {s}", "msr cpacr_el1, {t}", "isb",
+            t = out(reg) _, s = in(reg) CPACR_SMEN, options(nostack));
+    }
+}
