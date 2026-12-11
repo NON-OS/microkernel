@@ -28,20 +28,26 @@ use crate::server::respond::respond;
 use crate::sockets::{RemoteAddr4, SocketKey, SOCKETS};
 use crate::tunnel::{self, Owed};
 
-/// Begin `key` tunnel to `host` (a name, or `ip` written out when empty)
-/// on `port`, answering `op` now or once it settles as `blocking` says.
-#[allow(clippy::too_many_arguments)]
+/// Where a tunnel goes: `host` (a name, or `ip` written out when empty) on
+/// `port`.
+pub struct Target<'a> {
+    pub host: &'a [u8],
+    pub ip: [u8; 4],
+    pub port: u16,
+}
+
+/// Begin `key` tunnel to `to`, answering `op` now or once it settles as
+/// `blocking` says.
 pub fn tunnel_connect(
     pid: u32,
     op: u16,
     req: &Request,
     key: SocketKey,
-    host: &[u8],
-    ip: [u8; 4],
-    port: u16,
+    to: Target<'_>,
     blocking: bool,
     tx: &mut [u8],
 ) {
+    let Target { host, ip, port } = to;
     let owed = blocking.then(|| Owed { ipc: current(), op, request_id: req.request_id });
     // The network the grant of the caller names, or the default (app_route).
     let route = Route::for_choice(super::super::app_route::chosen_for(pid));

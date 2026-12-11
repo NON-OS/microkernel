@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The AES instructions of the CPU, when it has them.
 //!
 //! AES-NI runs a round in one instruction, in constant time, with no table
@@ -56,13 +55,11 @@ pub fn force_software(on: bool) {
 
 #[cfg(target_arch = "x86_64")]
 fn detect() -> bool {
-    // CPUID leaf 1, ECX bit 25: AES-NI. CPUID is a safe call in the compiler
-    // the tree is built with and an unsafe function in the one Kani carries,
-    // so it sits in an unsafe block, which the first calls unused
-    // (NKA-2026-151).
-    #[allow(unused_unsafe)]
+    // CPUID leaf 1, ECX bit 25: AES-NI. Safe here, unsafe in Kani compiler
+    // (NKA-2026-151): an unsafe fn pointer takes either, unsafe in both.
+    let cpuid: unsafe fn(u32) -> core::arch::x86_64::CpuidResult = core::arch::x86_64::__cpuid;
     // SAFETY: CPUID is in every x86-64.
-    let leaf = unsafe { core::arch::x86_64::__cpuid(1) };
+    let leaf = unsafe { cpuid(1) };
     leaf.ecx & (1 << 25) != 0
 }
 
@@ -100,7 +97,10 @@ pub(crate) fn encrypt(_round_keys: &[u8], _rounds: usize, _block: &mut [u8; 16])
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "aes,sse2")]
 unsafe fn encrypt_aesni(round_keys: &[u8], rounds: usize, block: &mut [u8; 16]) {
-    use core::arch::x86_64::{__m128i, _mm_aesenc_si128, _mm_aesenclast_si128, _mm_loadu_si128, _mm_storeu_si128, _mm_xor_si128};
+    use core::arch::x86_64::{
+        __m128i, _mm_aesenc_si128, _mm_aesenclast_si128, _mm_loadu_si128, _mm_storeu_si128,
+        _mm_xor_si128,
+    };
     let key = |r: usize| _mm_loadu_si128(round_keys[r * 16..].as_ptr() as *const __m128i);
     let mut state = _mm_xor_si128(_mm_loadu_si128(block.as_ptr() as *const __m128i), key(0));
     for r in 1..rounds {

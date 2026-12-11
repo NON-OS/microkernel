@@ -26,3 +26,17 @@ pub mod producer;
 mod producer_ring;
 mod producer_start;
 mod producer_write;
+
+// This build makes the fixture and the producer public, and a public type
+// with an argument-free `new` has a `Default` that builds the same.
+impl Default for fixture::Fixture {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Default for producer::Producer {
+    fn default() -> Self {
+        Self::new()
+    }
+}

@@ -27,7 +27,7 @@ use super::super::addr_route::Way;
 use super::super::route_chosen::{connect_way, direct_chosen};
 use super::host_target::host_target;
 use super::parse_ipv4::parse_ipv4;
-use super::tunnel_connect::tunnel_connect;
+use super::tunnel_connect::{tunnel_connect, Target};
 use super::{finish_host, parse_host, status_host};
 
 /* Said once per refusal, without the name, which the log does not keep. */
@@ -59,7 +59,7 @@ fn connect_host(pid: u32, op: u16, req: &Request, body: &[u8], tx: &mut [u8]) {
         Way::Tunnel => {
             let ip = parse_ipv4(host).unwrap_or([0; 4]);
             let blocking = op == OP_CONNECT_HOST;
-            return tunnel_connect(pid, op, req, key, host, ip, port, blocking, tx);
+            return tunnel_connect(pid, op, req, key, Target { host, ip, port }, blocking, tx);
         }
         Way::Refused(errno) => return status_host::status(pid, op, req, errno, tx),
         Way::Direct => {}

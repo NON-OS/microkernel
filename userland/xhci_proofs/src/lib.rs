@@ -59,10 +59,7 @@ mod control_short_tests;
 #[cfg(test)]
 mod event_ring;
 /// The controller side of the event ring and the driver it is programmed
-/// into, without the tests, for the fuzz target. Nothing builds a fixture or
-/// a producer by `Default`; the lint only fires because this build makes
-/// them public.
-#[allow(clippy::new_without_default)]
+/// into, without the tests, for the fuzz target.
 #[cfg(all(feature = "fuzzing", not(test)))]
 #[path = "event_ring/harness.rs"]
 pub mod event_ring;

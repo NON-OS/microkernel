@@ -20,7 +20,7 @@ use crate::sockets::{Kind, SocketKey, SOCKETS};
 
 use super::super::addr_route::Way;
 use super::super::route_chosen::connect_way;
-use super::tunnel_connect::tunnel_connect;
+use super::tunnel_connect::{tunnel_connect, Target};
 use super::{parse_body, status, update_datagram, update_mixnet, update_stream};
 use crate::protocol::OP_CONNECT;
 
@@ -38,7 +38,17 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     };
     match connect_way(pid, sock.kind == Kind::Mixnet, sock.kind == Kind::Stream, Some(ip)) {
         Way::Direct => {}
-        Way::Tunnel => return tunnel_connect(pid, OP_CONNECT, req, key, b"", ip, port, true, tx),
+        Way::Tunnel => {
+            return tunnel_connect(
+                pid,
+                OP_CONNECT,
+                req,
+                key,
+                Target { host: b"", ip, port },
+                true,
+                tx,
+            )
+        }
         Way::Refused(e) => return status::status(pid, req, e, tx),
     }
     match sock.kind {
