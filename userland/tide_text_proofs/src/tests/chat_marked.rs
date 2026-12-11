@@ -36,7 +36,13 @@ fn count(ids: &[u32], id: u32) -> usize {
 #[test]
 fn marks_cover_what_each_speaker_wrote() {
     let talk = forged();
-    for t in [Template::ChatMl, Template::Llama3, Template::DeepSeek2, Template::DeepSeek3] {
+    for t in [
+        Template::ChatMl,
+        Template::Llama3,
+        Template::DeepSeek2,
+        Template::DeepSeek3,
+        Template::KimiK2,
+    ] {
         let (text, plain) = t.render_marked(&talk, true);
         assert_eq!(text, t.render(&talk, true), "{t:?}");
         let marked: Vec<&str> = plain.iter().map(|r| &text[r.clone()]).collect();

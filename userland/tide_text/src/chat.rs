@@ -31,6 +31,8 @@ pub enum Template {
     DeepSeek2,
     /// DeepSeek-V3 and R1 `<｜User｜>...<｜Assistant｜>`.
     DeepSeek3,
+    /// Kimi K2: `<|im_user|>user<|im_middle|>...<|im_end|>`.
+    KimiK2,
 }
 
 pub struct Message<'a> {
@@ -41,6 +43,19 @@ pub struct Message<'a> {
 const USER3: &str = "<\u{FF5C}User\u{FF5C}>";
 const ASSISTANT3: &str = "<\u{FF5C}Assistant\u{FF5C}>";
 const END3: &str = "<\u{FF5C}end\u{2581}of\u{2581}sentence\u{FF5C}>";
+const KIMI_ASK: &str = "<|im_assistant|>assistant<|im_middle|>";
+
+/// What opens a Kimi K2 message of `role`; nothing for a role llama.cpp
+/// does not name, though its text and end are written all the same.
+fn kimi_head(role: &str) -> &'static str {
+    match role {
+        "system" => "<|im_system|>system<|im_middle|>",
+        "user" => "<|im_user|>user<|im_middle|>",
+        "assistant" => KIMI_ASK,
+        "tool" => "<|im_system|>tool<|im_middle|>",
+        _ => "",
+    }
+}
 
 impl Template {
     /// The template a file Jinja `tokenizer.chat_template` is, told by
@@ -55,6 +70,8 @@ impl Template {
             Ok(Template::DeepSeek2)
         } else if has(ASSISTANT3) && has(USER3) && has(END3) {
             Ok(Template::DeepSeek3)
+        } else if has(KIMI_ASK) {
+            Ok(Template::KimiK2)
         } else {
             Err(TextError::Unknown)
         }
@@ -84,6 +101,7 @@ impl Template {
                 (Template::DeepSeek2, "assistant") => m.say("Assistant: ", text, END3),
                 (Template::DeepSeek3, "user") => m.say(USER3, text, ""),
                 (Template::DeepSeek3, "assistant") => m.say(ASSISTANT3, text, END3),
+                (Template::KimiK2, r) => m.say(kimi_head(r), text, "<|im_end|>"),
                 _ => {}
             }
         }
@@ -93,6 +111,7 @@ impl Template {
                 Template::Llama3 => "<|start_header_id|>assistant<|end_header_id|>\n\n",
                 Template::DeepSeek2 => "Assistant:",
                 Template::DeepSeek3 => ASSISTANT3,
+                Template::KimiK2 => KIMI_ASK,
             };
         }
         (m.s, m.plain)
