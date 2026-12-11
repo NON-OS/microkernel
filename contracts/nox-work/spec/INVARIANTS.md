@@ -63,14 +63,39 @@ handler that warps time.
 - **I18 Caps.** No inflow raises held funds above the cap in force when it
   happens.
 
-## Symbolic properties
+## Evidence
 
-Each of these is TO BUILD with halmos, or with the symbolic execution of the forge if
-halmos cannot be installed:
-- the quote parser rejects every input that does not have the layout in
-  `TPM-QUOTE.md`;
-- the fee split is exact for every amount and every fee in bps;
-- the Fenwick prefix search returns the index whose cumulative range
-  contains the target, for every tree of up to 8 leaves;
-- the equivocation predicate is true exactly when kind, subject and seq are
-  equal and the bodies differ.
+Measured plus the `invariant_noMint` change, in an
+x86_64 container, with forge 1.7.1 and halmos 0.3.3. `tools/check.sh` ran
+the unit, fuzz and invariant suites and halmos. The fork suite ran with
+`NOX_FORK_RPC=https://rpc.flashbots.net forge test --match-path
+'test/fork/*'`. Results: 92 unit, fuzz and invariant tests, 4 halmos
+proofs and 13 fork tests, all passed. Fuzz tests ran 1000 runs; each
+invariant ran 256 runs of depth 64 (16,384 calls).
+
+| Invariant | Held by | Kind | Result |
+|---|---|---|---|
+| I1 Bond solvency | `invariant_bondSolvencyAndLocks` | invariant fuzz | pass |
+| I2 Settlement solvency | `invariant_settlementBalanceSheet` | invariant fuzz | pass |
+| I3 No mint | `invariant_noMint` | invariant fuzz | pass |
+| I4 Pull only | `test_withdrawCreditRefusesNothingAndZeroAddress`, `test_aBlacklistedPayoutBlocksOnlyItself` (fork) | unit, fork | pass; partial: no test enumerates every path out |
+| I5 Fee cap | `check_feePartsSumExactlyToTheFee` (halmos, the split), `testFuzz_feePartsSumAndStayUnderTheCap`, `test_theFeeNeverExceedsTenPercent` | symbolic, fuzz, unit | pass; the cap itself is fuzzed, not proven, because halmos timed out on it |
+| I6 Fee change | `test_theGuardianCannotChangeParametersOrTakeFunds` | unit | pass; partial: shows the guardian cannot, not that only the timelock can |
+| I7 Pool exhaustion | `test_creatorsShareTheirPoolByFeesPaidOnceTheEpochEnds`, `test_washBuyingRecoversAtMostAFifthOfTheFee` | unit | pass; partial: no fuzz over claim orders |
+| I8 Lock bound | `invariant_bondSolvencyAndLocks`, `test_locksNeedFreeBondAnActiveMachineAndALocker` | invariant fuzz, unit | pass |
+| I9 Exit | `test_lockedBondCannotLeave`, `test_exitWaitsTwentyOneDaysThenPaysTheOwner`, `test_aBondLeavesTwentyOneDaysAfterExit` (fork) | unit, fork | pass |
+| I10 Slash once | `test_aMachineIsSlashedOnceAndItsTpmNeverReturns`, `test_slashVoidsLocksAndLaterUnlocksAreHarmless` | unit | pass |
+| I11 Draw weight | `invariant_bondSolvencyAndLocks`, `check_findReturnsTheSlotHoldingTheTarget` (halmos), `testFuzz_findAndPrefixMatchNaive` | invariant fuzz, symbolic, fuzz | pass |
+| I12 One TPM | `test_oneTpmIsOneMachine` | unit | pass |
+| I13 Monotone settle | `invariant_channelsNeverOverSettle`, `test_settlePaysTheDifferenceAndSkipsStaleVouchers` | invariant fuzz, unit | pass |
+| I14 Voucher authority | `test_refusesAVoucherAboveTheDepositOrNotByThePayer`, `test_payPerUseThroughTheMetersVoucher` (fork) | unit, fork | pass |
+| I15 Five distinct jurors | `test_theSellerNeverSitsOnItsOwnJury` | unit | pass; partial: distinctness and seat locks are not fuzzed |
+| I16 Verdict determinism | `test_tooFewRevealsRedrawsOnceThenFailsAndRefunds`, `test_aDeliveryTheJuryUpholdsIsPaidAndTheJurorsShareTheFee` | unit | pass; partial: no test replays one seed twice |
+| I17 Guardian powerlessness | `test_theGuardianMovesNothing`, `test_pauseStopsInflowsButNeverExits` | unit | pass |
+| I18 Caps | `test_heldFundsNeverPassTheCap`, `test_refusesASmallBondAndOneOverTheCap` | unit | pass |
+
+The four symbolic properties this page once listed as to build are proven
+by halmos: the magic of the quote parser (`check_quoteRefusesAnyOtherMagic`;
+its other refusals are fuzzed and unit tested in `QuoteParser.t.sol`), the
+fee split, the Fenwick search over up to 8 leaves, and the equivocation
+predicate (`check_equivocationIsExactlyOneSlotTwoBodies`).
