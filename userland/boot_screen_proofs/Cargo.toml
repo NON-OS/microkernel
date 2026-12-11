@@ -1,0 +1,40 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+#
+# The loader screens drawn on the host through the loader paint code: the boot
+# menu and the refusal card, at every display mode a machine may latch.
+[package]
+name = "boot_screen_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+# The loader is never built without a policy; the screens draw the Standard
+# build the release images use.
+default = ["standard"]
+standard = []
+hardened = []
+dev-mode = []
+dev-attest = []
+
+[[test]]
+name = "screens"
+path = "tests/screens/main.rs"

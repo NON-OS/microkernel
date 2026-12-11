@@ -48,18 +48,41 @@ pub(super) fn draw_platform(l: &Layout, s: &SecurityContext, boot: BootDevice) {
         ),
         (b"BUILD FLOOR", floor.0, floor.1),
     ];
-    let half = l.col_w / 2;
     let line = metrics(Style::Mono).line + 2 * l.u;
+    let (second, rows) = grid(l.col_w, l.u);
     for (i, (name, value, color)) in facts.iter().enumerate() {
-        let x = l.col_x + (i as u32 % 2) * half;
-        let y = l.platform_y + (i as u32 / 2) * line;
+        let i = i as u32;
+        let (x, row) = match second {
+            Some(x2) => (l.col_x + (i % 2) * x2, i / 2),
+            None => (l.col_x, i),
+        };
+        let y = l.platform_y + row * line;
         label(x, y, name, TEXT_3);
         label(x + label_width(b"SECURE BOOT") + 3 * l.u, y, value, *color);
     }
     /* A stick and the disk installed from it show the same menu; this tells them apart. */
-    let y = l.platform_y + 2 * line;
+    let y = l.platform_y + (rows - 1) * line;
     label(l.col_x, y, b"STARTING FROM", TEXT_3);
     label(l.col_x + label_width(b"STARTING FROM") + 3 * l.u, y, boot.label(), TEXT);
+}
+
+/// Where the second column of facts starts, from the left of the column, and how
+/// many rows the panel takes. The second column starts at the middle, or
+/// later when a first column value is longer; when the two cannot share a
+/// row without touching, every fact takes its own row. The widest value each
+/// fact can show decides, so the panel has one shape on every machine.
+pub(super) fn grid(col_w: u32, u: u32) -> (Option<u32>, u32) {
+    let value_x = label_width(b"SECURE BOOT") + 3 * u;
+    let wide =
+        |values: &[&[u8]]| values.iter().map(|v| value_x + label_width(v)).max().unwrap_or(0);
+    let first = wide(&[b"OFF", b"TPM COUNTER", b"NO COUNTER"]);
+    let second = wide(&[b"MEASURING", b"NOT FOUND", b"HARDENED", b"STANDARD", b"DEVELOPMENT"]);
+    let x2 = (col_w / 2).max(first + 4 * u);
+    if x2 + second <= col_w {
+        (Some(x2), 3)
+    } else {
+        (None, 5)
+    }
 }
 
 const fn on(b: bool) -> u32 {

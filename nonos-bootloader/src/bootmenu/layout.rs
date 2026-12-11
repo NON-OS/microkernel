@@ -17,8 +17,9 @@
 //! The geometry of the menu: the shared scene (the brand frame left, the menu
 //! right, the footer under a full rule), and the menu rows inside it.
 
-use super::about::ABOUT_LINES;
+use super::about::about_height;
 use super::entries::ENTRIES;
+use super::platform::grid;
 use crate::display::ink::{metrics, scene, Scene, Style};
 
 #[derive(Clone, Copy)]
@@ -36,15 +37,23 @@ pub(super) struct Layout {
 }
 
 pub(super) fn layout() -> Layout {
-    let (mono, body, label) = (metrics(Style::Mono), metrics(Style::Body), metrics(Style::Label));
+    let (mono, label) = (metrics(Style::Mono), metrics(Style::Label));
     let u = scene(0).u;
     let row_h = label.line + 4 * u;
     let list_h = row_h * ENTRIES.len() as u32;
-    let about_h = body.line * (ABOUT_LINES + 2) + mono.line + 6 * u;
-    /* The three rows of the platform panel close the column. */
-    let s = scene(mono.line + 4 * u + list_h + 6 * u + about_h + 6 * u + mono.line * 3 + 4 * u);
+    let about_h = about_height(u);
+    /* The rows of the platform panel close the column: three, or five stacked. */
+    let probe = scene(0);
+    let rows = grid(probe.col_w, u).1;
+    let platform_h = (mono.line + 2 * u) * rows;
+    /* The sections stand 6 units apart, closer on a screen too short for
+    that, so the column keeps clear of the top edge. */
+    let column = |gap: u32| mono.line + 4 * u + list_h + gap + about_h + gap + platform_h;
+    let room = probe.footer_y.saturating_sub(8 * u);
+    let gap = [6 * u, 4 * u, 2 * u].into_iter().find(|&g| column(g) <= room).unwrap_or(2 * u);
+    let s = scene(column(gap));
     let list_y = s.col_y + mono.line + 4 * u;
-    let about_y = list_y + list_h + 6 * u;
+    let about_y = list_y + list_h + gap;
     Layout {
         s,
         u,
@@ -54,7 +63,7 @@ pub(super) fn layout() -> Layout {
         list_y,
         row_h,
         about_y,
-        platform_y: about_y + about_h + 6 * u,
+        platform_y: about_y + about_h + gap,
         footer_y: s.footer_y,
     }
 }
