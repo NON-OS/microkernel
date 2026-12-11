@@ -14,15 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// Mirrors src/security/nonos_id_cert/schema/glob_match.rs. Either the
-// glob matches the namespace literally, or the glob ends with `*` and
-// the namespace begins with the prefix before the star.
-pub fn glob_match(glob: &str, namespace: &str) -> bool {
-    if glob == namespace {
-        return true;
+// The rule of the kernel (src/security/nonos_id_cert/schema/glob_match.rs),
+// copied exactly; this crate builds from its own directory and cannot
+// include it. Only a glob ending in `.*` is a wildcard: it matches its
+// prefix and any name below it. Every other glob is a literal name. The
+// tool used to take any trailing `*` as a prefix wildcard and not match
+// the bare prefix, so it signed manifests the kernel refused
+// (NKA-2026-160). userland/kernel_proofs glob_parity compares the two.
+pub fn glob_match(glob: &str, candidate: &str) -> bool {
+    if let Some(prefix) = glob.strip_suffix(".*") {
+        candidate == prefix
+            || (candidate.starts_with(prefix)
+                && candidate.as_bytes().get(prefix.len()) == Some(&b'.'))
+    } else {
+        glob == candidate
     }
-    if let Some(prefix) = glob.strip_suffix('*') {
-        return namespace.starts_with(prefix);
-    }
-    false
 }

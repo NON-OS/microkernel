@@ -115,3 +115,7 @@ pub mod cr4_baseline;
 /// A trust-anchor key with valid_until_ms 0 does not expire (NKA-2026-158).
 #[path = "ta_key_window/mod.rs"]
 pub mod ta_key_window;
+
+/// The namespace of the signing tool glob is the kernel (NKA-2026-160).
+#[path = "glob_parity/mod.rs"]
+pub mod glob_parity;
