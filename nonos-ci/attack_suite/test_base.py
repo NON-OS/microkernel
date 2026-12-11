@@ -35,6 +35,19 @@ class Base(unittest.TestCase):
         self.assertEqual(base_failures("x\n[ERROR] CRYPTO: service endpoint registration failed\ny\n"),
                          ["[ERROR] CRYPTO: service endpoint registration failed"])
 
+    def test_the_capsule_boot_must_start_every_capsule(self):
+        attest, capsule, linux, lab = passing()
+        missing = capsule.replace("[INIT] Capsules spawned\n", "")
+        self.assertIn("no '[INIT] Capsules spawned' line: init did not start every capsule",
+                      " ".join(judge([attest, missing, linux, lab]).bad))
+        failed = missing + "[INIT] capsule spawn incomplete: 1 failed\n"
+        self.assertIn("the base system did not come up: [INIT] capsule spawn incomplete: 1 failed",
+                      judge([attest, failed, linux, lab]).bad)
+
+    def test_a_capability_refusal_is_named_by_its_cause(self):
+        line = "[SPAWN] crypto_pool: its endpoint asks caps 0x28; the capsule holds 0x18, missing 0x20"
+        self.assertEqual(base_failures(line + "\n"), [line])
+
     def test_a_boot_with_every_service_has_none(self):
         self.assertEqual(base_failures("[CRYPTO] BLAKE3: bcf8\n[ERROR] security: Platform Key missing\n"), [])
 

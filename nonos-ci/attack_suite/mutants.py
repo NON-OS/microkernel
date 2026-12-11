@@ -65,6 +65,9 @@ def transforms():
     yield "gate: its line removed", first(GATE.search, lambda l: "")
     yield "fault: the kernel faults after", lambda t: t + "[PANIC PF] fatal kernel fault, no recovery path rip=0x1\n" \
         if FAULT.search(t) else t
+    yield "base: init's spawn summary removed", per_line(lambda l: l.startswith("[INIT] Capsules spawned"), lambda l: "")
+    yield "base: a service's endpoint refused", lambda t: t + "[BENCH] 1022 capsule_endpoint_unheld:crypto_pool\n" \
+        if "[INIT] Capsules spawned" in t else t
 
 
 def mutants(logs):
