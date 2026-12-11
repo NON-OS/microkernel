@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The landmarks' state: the kernel quarter, the plant, the harbour, the
+
 //! The clock decoration is drawn at: smoke, steam, a figure climbing its
 //! scaffold. It is not the records' clock. It moves a fixed step for each
 //! frame painted while motion is on, and stands still while it is off, so

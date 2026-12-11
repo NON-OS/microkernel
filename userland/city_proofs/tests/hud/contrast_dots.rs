@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The landmarks' state: the kernel quarter, the plant, the harbour, the
+
 //! The recording banner holds its dark type over any pixel behind it. The
 //! state dots the display draws on its glass (the links of a receipt, the proof
 //! the rows of the panel) are not text, so they are held to the non-text bar of 3:1

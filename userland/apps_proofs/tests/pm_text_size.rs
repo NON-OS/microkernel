@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The landmarks' state: the kernel quarter, the plant, the harbour, the
+
 //! Processes at every text size up to 200%, on every display scale: each band
 //! holds the text drawn in it, the search field and the chips stay inside
 //! the head, a table row holds the line of a cell, and the last entry of the sidebar is

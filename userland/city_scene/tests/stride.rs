@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The landmarks' state: the kernel quarter, the plant, the harbour, the
+
 //! The running stride of a figure is decoration: drawn at the decorative clock,
 //! never the records'. Where it stands is the records', so while it runs the
 //! records' clock moves it along the street and the decorative clock only

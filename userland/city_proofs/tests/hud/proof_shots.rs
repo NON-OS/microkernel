@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The landmarks' state: the kernel quarter, the plant, the harbour, the
+
 //! The proof panel as a booted City draws it: a row for every program
 //! running, a measured one apart from one the registry did not measure, and
 //! the panel changing when a program ends.

@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The landmarks' state: the kernel quarter, the plant, the harbour, the
+
 //! Decoration on a clock of its own: with the decorative clock held, the
 //! records' clock moving on changes no pixel of a settled city; moving only
 //! the decorative clock moves the decoration; and with motion off the

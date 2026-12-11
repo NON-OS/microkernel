@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The landmarks' state: the kernel quarter, the plant, the harbour, the
+
 //! The proof panel: a row for every program running, with its pid, name,
 //! capabilities and the measurement the attestation registry gave it. A
 //! program the registry did not measure says so rather than showing zeros.
