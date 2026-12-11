@@ -111,6 +111,7 @@ theorem class_mask_fixed {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m 
   | asMap => left; exact hm
   | asUnmap => left; exact hm
   | memSeal => left; exact hm
+  | setPrio => left; exact hm
 
 /-- **A new process mask is bounded by its creator and the ceiling.** -/
 theorem new_mask_bounded {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m' : Caps}
@@ -145,6 +146,7 @@ theorem new_mask_bounded {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m'
   | asMap => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
   | asUnmap => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
   | memSeal => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
+  | setPrio => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
 
 /-! ### Revocation -/
 
@@ -299,6 +301,7 @@ theorem authority_from_authority {P : Plat} {s s' : St} (st : Step P s s')
   | asMap => change s.lookup x = _ at hk'; exact same hk'
   | asUnmap => change s.lookup x = _ at hk'; exact same hk'
   | memSeal => change s.lookup x = _ at hk'; exact same hk'
+  | setPrio => change s.lookup x = _ at hk'; exact same hk'
 
 /-- **A badge appears only by minting.** Every capability after a step, to an
     object that existed before it, has the badge of a capability already held
@@ -390,6 +393,7 @@ theorem badge_origin {P : Plat} {s s' : St} (st : Step P s s')
   | asMap => change s.lookup x = _ at hk'; exact same hk'
   | asUnmap => change s.lookup x = _ at hk'; exact same hk'
   | memSeal => change s.lookup x = _ at hk'; exact same hk'
+  | setPrio => change s.lookup x = _ at hk'; exact same hk'
 
 /-! ### Process names -/
 

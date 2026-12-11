@@ -547,6 +547,7 @@ theorem inv_step {P : Plat} {s s' : St} (I : Inv P s) (st : Step P s s') : Inv P
   | asMap => exact inv_of_same_caps I rfl rfl rfl rfl
   | asUnmap => exact inv_of_same_caps I rfl rfl rfl rfl
   | memSeal => exact inv_of_same_caps I rfl rfl rfl rfl
+  | setPrio => exact inv_of_same_caps I rfl rfl rfl rfl
 
 theorem inv_reachable {P : Plat} {s : St} (h : Reachable P s) : Inv P s := by
   induction h with

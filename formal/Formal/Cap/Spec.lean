@@ -62,7 +62,8 @@ def spawnPost (s : St) (c child : Pid) (mask : Caps) (o : ObjRef) (r : Rights) (
   ({ s with
       procs := setF s.procs child (some { mask := mask, table := fun _ => none })
       created := setF s.created o (some (.process, r))
-      procObj := setF s.procObj o (some child) }.put ⟨c, h⟩
+      procObj := setF s.procObj o (some child)
+      sched := { s.sched with maxLvl := setF s.sched.maxLvl child (s.sched.maxLvl c) } }.put ⟨c, h⟩
       (some (Cap.root o .process r s.clock))).tick
 
 def exitPost (s : St) (p : Pid) : St :=
@@ -72,6 +73,10 @@ def exitPost (s : St) (p : Pid) : St :=
     ipc := { s.ipc with
       th := fun q => if q = p ∨ s.ipc.th q = TState.replyWait p then TState.running else s.ipc.th q
       replyTo := setF s.ipc.replyTo p none } }.tick
+
+/-- `thread_set_priority(t, lvl)`: the level of the thread object becomes `l`. -/
+def setPrioPost (s : St) (t : ObjRef) (l : Nat) : St :=
+  { s with sched := { s.sched with lvl := setF s.sched.lvl t l } }.tick
 
 /-! ### IPC -/
 
@@ -172,6 +177,8 @@ structure RevokePost (s s' : St) (a : Slot) : Prop where
   ipc : s'.ipc = cancelGone s' s.ipc
   /-- Revoke changes no mapping. -/
   mem : s'.mem = s.mem
+  /-- Nor any scheduling level. -/
+  sched : s'.sched = s.sched
 
 /-- A free, valid slot of a live process whose class mask admits the class. -/
 def Lands (P : Plat) (s : St) (dst : Slot) (cls : Nat) : Prop :=
@@ -309,6 +316,14 @@ inductive Step (P : Plat) : St → St → Prop
       s.lookup ⟨c, hm⟩ = some km → km.kind = .memoryObject → has km.rights P.sealRight = true →
       Step P s (sealPost s km.obj)
 
+  /-- `thread_set_priority(t, lvl)`: through a Thread capability with the
+      Priority right, and only up to the maximum of the caller. -/
+  | setPrio (s : St) (c : Pid) (h : Handle) (k : Cap) (l : Nat) :
+      s.ipc.th c = .running →
+      s.lookup ⟨c, h⟩ = some k → k.kind = .thread → has k.rights P.prioRight = true →
+      l ≤ s.sched.maxLvl c →
+      Step P s (setPrioPost s k.obj l)
+
 /-- Boot: init (pid 1) with the ceiling as its mask and an empty table. -/
 def init (P : Plat) : St where
   procs := fun p => if p = 1 then some { mask := P.ceiling, table := fun _ => none } else none
@@ -317,6 +332,7 @@ def init (P : Plat) : St where
   clock := 0
   ipc := Ipc.empty
   mem := Mem.empty
+  sched := { maxLvl := fun p => if p = 1 then P.topLvl else 0, lvl := fun _ => 0 }
 
 inductive Reachable (P : Plat) : St → Prop
   | boot : Reachable P (init P)

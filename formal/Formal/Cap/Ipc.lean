@@ -589,6 +589,7 @@ theorem ipcinv_step {P : Plat} {s s' : St} (I : Inv P s) (J : IpcInv P s) (st : 
   | asMap => exact ipcinv_of_same J rfl rfl rfl
   | asUnmap => exact ipcinv_of_same J rfl rfl rfl
   | memSeal => exact ipcinv_of_same J rfl rfl rfl
+  | setPrio => exact ipcinv_of_same J rfl rfl rfl
 
 theorem ipcinv_reachable {P : Plat} {s : St} (h : Reachable P s) : IpcInv P s := by
   induction h with
@@ -653,7 +654,7 @@ theorem delivery_authorized {P : Plat} {s s' : St} (J : IpcInv P s) (st : Step P
     have : s'.ipc.inbox = s.ipc.inbox := by rw [R.ipc]; rfl
     rw [this] at hnew; exact absurd hnew hold
   | create | copy | mint | transfer | move | delete | spawn | exit | sendBlock | recvBlock
-    | signal | wait | memCreate | asMap | asUnmap | memSeal =>
+    | signal | wait | memCreate | asMap | asUnmap | memSeal | setPrio =>
     change s.ipc.inbox r = _ at hnew; exact absurd hnew hold
 
 /-- **Only a Signal holder sets a notification bit.** -/
@@ -678,7 +679,7 @@ theorem notification_authorized {P : Plat} {s s' : St} (st : Step P s s') {o : O
     have : s'.ipc.notif = s.ipc.notif := by rw [R.ipc]; rfl
     rw [this, hold] at hnew; cases hnew
   | create | copy | mint | transfer | move | delete | spawn | exit | send | sendBlock | recv
-    | recvBlock | reply | memCreate | asMap | asUnmap | memSeal =>
+    | recvBlock | reply | memCreate | asMap | asUnmap | memSeal | setPrio =>
     change has (s.ipc.notif o) i = true at hnew; rw [hold] at hnew; cases hnew
 
 end Formal.Cap

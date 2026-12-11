@@ -69,6 +69,10 @@ import Formal
 #print axioms Formal.Cap.sealed_not_writable
 #print axioms Formal.Cap.sealed_stays
 #print axioms Formal.Cap.map_authorized
+#print axioms Formal.Cap.sched_priority_bound
+#print axioms Formal.Cap.max_inherited
+#print axioms Formal.Cap.level_bounded
+#print axioms Formal.Cap.pick_highest
 #print axioms Formal.Cap.Job.qinv_reachable
 #print axioms Formal.Cap.Job.base_reachable
 #print axioms Formal.Cap.Job.never_starts_stopped

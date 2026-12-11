@@ -89,6 +89,12 @@ structure Plat where
   mapWriteRight : Nat
   sealRight : Nat
   asMapRight : Nat
+  /-- The Thread right `Priority`, as a bit index: `thread_set_priority`
+      through a Thread capability needs it. -/
+  prioRight : Nat
+  /-- The most urgent scheduling level, the maximum of the init. The kernel has five
+      bands (`process/scheduler/selection/band_scan.rs`), so this is 4. -/
+  topLvl : Nat
 
 /-- What the thread of a process is doing, as far as IPC is concerned. A blocked
     thread records the slot whose capability it blocked on, so a revoke that
@@ -154,6 +160,16 @@ def Mem.empty : Mem where
   sealed := fun _ => false
   maps := fun _ _ => none
 
+/-- The scheduler part of the state. The kernel runs five fixed bands with
+    round robin inside a band; a level here is the urgency of a band, `4 - band`
+    in `band_scan.rs` numbering, so a larger level runs first. -/
+structure Sched where
+  /-- The most urgent level a process may give a thread, fixed when it is
+      created (`07-target-object-model.md`, Scheduling). -/
+  maxLvl : Pid → Nat
+  /-- The level of each thread object. -/
+  lvl : ObjRef → Nat
+
 structure St where
   procs : Pid → Option Proc
   /-- Ghost: the kind and the full rights every object was created with. -/
@@ -164,6 +180,7 @@ structure St where
   clock : Nat
   ipc : Ipc
   mem : Mem
+  sched : Sched
 
 /-- Point update of a function. -/
 def setF {α β : Type} [DecidableEq α] (f : α → β) (a : α) (b : β) : α → β :=

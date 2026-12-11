@@ -126,6 +126,7 @@ theorem revokeExec_spec {P : Plat} {s : St} (I : Inv P s) (a : Slot) :
   clock := rfl
   ipc := rfl
   mem := rfl
+  sched := rfl
 
 /-- So the revoke step is never vacuous: from any reachable state, revoking a
     slot the caller holds, while it is running, is a step. -/

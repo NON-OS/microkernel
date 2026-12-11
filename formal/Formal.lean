@@ -22,6 +22,7 @@ import Formal.Proofs.Revoke
 import Formal.Cap.Headline
 import Formal.Cap.Ipc
 import Formal.Cap.Mem
+import Formal.Cap.Sched
 import Formal.Cap.Job
 import Formal.Cap.FaultGroup
 import Formal.Workbench
