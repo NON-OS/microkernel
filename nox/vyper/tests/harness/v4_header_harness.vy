@@ -17,4 +17,6 @@ ATTEST_WORDS: constant(uint256) = 9
 @external
 @pure
 def check_attest(proof: Bytes[131072], words: DynArray[uint256, 64]) -> bytes32:
-    return v4_header._check(proof, ATTEST_PARAMS, words, ATTEST_WORDS)
+    # Only the header leaves calldata; the proof itself is never copied.
+    assert len(proof) >= 40, "length"
+    return v4_header._check(slice(proof, 0, 40), len(proof), ATTEST_PARAMS, words, ATTEST_WORDS)
