@@ -70,8 +70,13 @@ one() {
 	if [ "$module" = "std.compat" ]; then
 		module_flags+=("-fmodule-file=std.compat=$OBJ/std.compat.pcm")
 	fi
+	local fixture=()
+	case "${name#std/input.output/iostream.format/print.fun/}" in
+		print.file|println.file|vprint_nonunicode.file|vprint_unicode.file)
+			fixture=(-iquote "$HERE/print-fixture" "-ffile-prefix-map=$HERE/print-fixture=nonos/test/print-fixture") ;;
+	esac
 	# shellcheck disable=SC2086
-	if ! $CXX -fexperimental-library "$source_path_flag" -std=c++23 -O1 -w -I"$LCX/test/support" -D__assert_fail=t_assert_fail "${module_flags[@]}" $flags \
+	if ! $CXX -fexperimental-library "$source_path_flag" -std=c++23 -O1 -w -I"$LCX/test/support" -D__assert_fail=t_assert_fail "${fixture[@]}" "${module_flags[@]}" $flags \
 		-c "$LCX/test/$name.pass.cpp" -o "$o.tmp" 2> "$o.err"; then
 		echo "$name build-failed" >> "$OUT/build-failures.txt"
 		rm -f "$o.tmp"
