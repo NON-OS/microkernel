@@ -145,12 +145,13 @@ def split_params(inner):
 
 def kinds():
     source = read(PROTO, "kinds.rs")
-    alias = contract_aliases(source)
-    tuples = string_consts(source)
+    work = read(PROTO, "kinds_work.rs")
+    alias = contract_aliases(source + work)
+    tuples = string_consts(read(PROTO, "tuples.rs"))
     short = {"T": tuples["ORDER_TERMS_TUPLE"], "V": tuples["VOUCHER_TUPLE"],
              "L": tuples["LISTING_TUPLE"], "M": tuples["STATEMENT_TUPLE"],
              "G": tuples["REGISTRATION_TUPLE"], "P": tuples["POSTURE_TUPLE"]}
-    table = source[source.index("pub const KINDS"):]
+    table = source[source.index("const FIRST"):] + work[work.index("const WORK"):]
     heads = list(re.finditer(r"\bk\(\s*(\d+),\s*(\w+),", table))
     out = []
     for head, after in zip(heads, heads[1:] + [None]):
@@ -181,7 +182,7 @@ def views():
 
 def events():
     market = os.path.join(PROTO, "market")
-    source = read(market, "topics.rs")
+    source = read(market, "topics_bond.rs") + read(market, "topics.rs")
     sigs = string_consts(source)
     topics = {name: bytes(int(b, 16) for b in re.findall(r"0x([0-9a-fA-F]{2})", body))
               for name, body in re.findall(r"pub const (\w+)_TOPIC: \[u8; 32\] = \[(.*?)\];",

@@ -3,12 +3,13 @@
 # Copyright (C) 2026 NONOS Contributors
 """The kind and view tables of the OS call functions the Vyper set has.
 
-userland/settle_proto/src/kinds.rs lists, for each kind of transaction the
-wallet signs, the contract slot it is sent to and the (signature, selector)
-pairs it may carry; views.rs lists each view the same way. For every slot a
+userland/settle_proto/src/kinds.rs and kinds_work.rs list, for each kind of
+transaction the wallet signs, the contract slot it is sent to and the
+(signature, selector) pairs it may carry; views.rs lists each view the same
+way. For every slot a
 contract in src/ serves, each selector must be a function of that contract
 by `vyper -f method_identifiers`, under exactly the signature the table
-gives once its tuple letters (T, V, L, M, G, P, defined in kinds.rs) are
+gives once its tuple letters (T, V, L, M, G, P, defined in tuples.rs) are
 expanded. The kinds and views of the Listing market bond, which shares the
 bond slot and has no source here, must stay absent from NoxMachineBond. A
 call whose ABI type Vyper cannot declare is served by a twin of the same
@@ -16,7 +17,8 @@ calldata (DISPATCHED); the twin must exist. tests/test_os_abi.py holds the
 same tables to events and argument forms as well.
 
 Usage: kinds_parity.py [KINDS_RS [VIEWS_RS]], each defaulting to
-those of settle_proto. Exit 1 on any mismatch.
+those of settle_proto; kinds_work.rs and tuples.rs are read beside
+KINDS_RS. Exit 1 on any mismatch.
 """
 import json
 import pathlib
@@ -42,13 +44,13 @@ VIEW = re.compile(r'v\((\d+), ([A-Z]), "([^"]+)", 0x([0-9a-f]{8})')
 
 
 def tuples(kinds: str) -> dict:
-    """Each tuple letter and the type it stands for, read from kinds.rs."""
+    """Each tuple letter and the type it stands for, read from tuples.rs."""
     out = {}
     for letter, name in TUPLES.items():
         m = re.search(rf"pub const {name}: &str =\s*((?:\"[^\"]*\"\s*)+);", kinds)
         if not m:
-            raise SystemExit(f"kinds_parity: {name} not found in kinds.rs")
-        out[letter] = "".join(re.findall(r'"([^"]*)"', m.group(1))).replace("\\\n", "")
+            raise SystemExit(f"kinds_parity: {name} not found in tuples.rs")
+        out[letter] = re.sub(r"\\\n\s*", "", "".join(re.findall(r'"([^"]*)"', m.group(1))))
     return out
 
 
@@ -56,12 +58,15 @@ def expand(sig: str, t: dict) -> str:
     return re.sub(r"(?<=[(,])([TVLMGP])(?=[,)\[])", lambda m: t[m.group(1)], sig)
 
 
-def kind_rows(kinds: str) -> list:
-    """Each kind of the KINDS table: its number, slot and the text of its
-    calls, up to the next kind. A signature may hold brackets, so a row is
-    cut at the next k( and never at a bracket."""
-    body = kinds[kinds.index("pub const KINDS"):]
-    body = body[:body.index("\n];")]
+def kind_rows(kinds: str, work: str) -> list:
+    """Each kind of the KINDS table, the FIRST of kinds.rs then the WORK of
+    kinds_work.rs: its number, slot and the text of its calls, up to the
+    next kind. A signature may hold brackets, so a row is cut at the next
+    k( and never at a bracket."""
+    body = ""
+    for text, name in ((kinds, "const FIRST"), (work, "const WORK")):
+        part = text[text.index(name):]
+        body += part[:part.index("\n];")]
     heads = list(HEAD.finditer(body))
     ends = [h.start() for h in heads[1:]] + [len(body)]
     rows = [(h.group(1), h.group(2), body[h.end():e]) for h, e in zip(heads, ends)]
@@ -79,12 +84,14 @@ def methods(contract: str) -> dict:
 
 
 def main() -> int:
-    kinds = (pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else PROTO / "kinds.rs").read_text()
+    kinds_rs = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else PROTO / "kinds.rs"
+    kinds = kinds_rs.read_text()
+    work = (kinds_rs.parent / "kinds_work.rs").read_text()
     views = (pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else PROTO / "views.rs").read_text()
-    t = tuples(kinds)
+    t = tuples((kinds_rs.parent / "tuples.rs").read_text())
     have = {slot: methods(c) for slot, c in SLOTS.items()}
     rows = [(f"kind {k}", int(k), slot, sig, int(sel, 16))
-            for k, slot, calls in kind_rows(kinds) for sig, sel in CALL.findall(calls)
+            for k, slot, calls in kind_rows(kinds, work) for sig, sel in CALL.findall(calls)
             if slot in SLOTS]
     rows += [(f"view {v}", int(v), slot, sig, int(sel, 16))
              for v, slot, sig, sel in VIEW.findall(views) if slot in SLOTS]
