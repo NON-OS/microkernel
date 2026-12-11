@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use core::sync::atomic::{AtomicU32, AtomicU64, Ordering};
-use nonos_libc::ipc::{mk_ipc_recv_req, IpcReqMeta};
+use nonos_libc::ipc::{ipc_recv_req, IpcReqMeta};
 
 use super::cadence::{next_wait, note_idle, note_work};
 
@@ -51,7 +51,7 @@ pub fn attentive() -> bool {
 pub fn receive(rx: &mut [u8], sender_pid: &mut u32) -> i64 {
     let wait = next_wait(&BUSY);
     let mut meta = IpcReqMeta::default();
-    let n = mk_ipc_recv_req(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), wait, &mut meta);
+    let n = ipc_recv_req(SERVICE_INBOX, &mut rx[..], wait, &mut meta);
     *sender_pid = meta.sender;
     REQUEST.store(if n > 0 { meta.request } else { 0 }, Ordering::Relaxed);
     if n > 0 {

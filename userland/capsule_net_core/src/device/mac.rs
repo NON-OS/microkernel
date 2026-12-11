@@ -16,7 +16,7 @@
 
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use crate::device::DEVICE_CALL_MS;
 use crate::protocol::header::{parse_response, write_request};
@@ -37,14 +37,7 @@ pub fn read_mac(port: u32) -> Option<[u8; 6]> {
     let mut req = [0u8; HDR_LEN];
     write_request(&mut req, OP_MAC_ADDRESS, next_rid(), 0)?;
     let mut resp = [0u8; HDR_LEN + 4 + 6];
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        req.as_ptr(),
-        HDR_LEN,
-        resp.as_mut_ptr(),
-        resp.len(),
-        DEVICE_CALL_MS,
-    );
+    let n = ipc_call(port as u64, &req[..HDR_LEN], &mut resp[..], DEVICE_CALL_MS);
     if n < 0 {
         return None;
     }

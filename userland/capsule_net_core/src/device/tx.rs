@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::tx_seq::next_rid;
 use crate::device::DEVICE_CALL_MS;
@@ -34,14 +34,7 @@ pub fn send_frame(port: u32, frame: &[u8]) -> bool {
     }
     req[HDR_LEN..total].copy_from_slice(frame);
     let mut resp = [0u8; HDR_LEN + 4];
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        req.as_ptr(),
-        total,
-        resp.as_mut_ptr(),
-        resp.len(),
-        DEVICE_CALL_MS,
-    );
+    let n = ipc_call(port as u64, &req[..total], &mut resp[..], DEVICE_CALL_MS);
     if n < 0 {
         return false;
     }
