@@ -54,8 +54,33 @@ impl<'f, 'a> Target<'f, 'a> {
     /// Writes `c` at (x, y), nearer at `iz`, seen through the fog there.
     pub fn put(&mut self, x: i32, y: i32, iz: i64, c: u32) {
         self.depth[(y * self.frame.width() + x) as usize] = iz as u32;
-        let clear = ((iz * FOG_FROM) >> 24).min(256) as u32;
-        self.frame.put(x, y, mix(self.haze, c, clear));
+        let seen = self.fogged(c, iz);
+        self.frame.put(x, y, seen);
+    }
+
+    /// `c` seen through the air `iz` away; near enough, the air is clear.
+    pub fn fogged(&self, c: u32, iz: i64) -> u32 {
+        let clear = (iz * FOG_FROM) >> 24;
+        if clear >= 256 {
+            c
+        } else {
+            mix(self.haze, c, clear as u32)
+        }
+    }
+
+    /// Row `y` pixels and depths, `y` within the frame, for drawing a run
+    /// of it at once.
+    pub fn rows(&mut self, y: i32) -> (&mut [u32], &mut [u32]) {
+        let w = self.frame.width() as usize;
+        let at = y as usize * w;
+        (self.frame.row_mut(y), &mut self.depth[at..at + w])
+    }
+
+    /// Paints row `y` with `c` as seen `iz` away, behind everything drawn
+    /// after it.
+    pub fn row(&mut self, y: i32, c: u32, iz: i64) {
+        let seen = self.fogged(c, iz);
+        self.frame.row_mut(y).fill(seen);
     }
 
     /// Adds light at (x, y) if nothing nearer than `iz` stands there: a glow

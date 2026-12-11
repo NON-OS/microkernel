@@ -61,6 +61,12 @@ impl<'a> Frame<'a> {
         inside.then(|| self.px[y as usize * self.stride + x as usize])
     }
 
+    /// Row `y` pixels, `y` within the frame.
+    pub fn row_mut(&mut self, y: i32) -> &mut [u32] {
+        let at = y as usize * self.stride;
+        &mut self.px[at..at + self.w as usize]
+    }
+
     /// Fills the row `y` from `x0` up to, not including, `x1`.
     pub fn hspan(&mut self, y: i32, x0: i32, x1: i32, c: u32) {
         if y < 0 || y >= self.h {

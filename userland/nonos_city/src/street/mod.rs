@@ -31,6 +31,7 @@ pub mod scene;
 pub mod stride;
 pub mod surface;
 pub mod target;
+mod texel;
 mod tower;
 pub mod trig;
 pub mod walk;
