@@ -107,6 +107,8 @@ fn revoke_reaches_every_descendant_in_every_table_and_keeps_its_source() {
     step(&mut t, &mut clock, 0, Call::Copy { src: 2, dst: 3, rights: 0x7 }).unwrap();
     // A grandchild placed in another table, as an IPC transfer would.
     t[1].slots[4] = Some(Cap { parent: Some(SlotRef { pid: 0, handle: 3 }), born: clock, ..at(&t, 0, 3).unwrap() });
+    // Built by hand: the derivation index made again from the parents.
+    super::core_rule::links::rebuild(&mut t);
     clock += 1;
     step(&mut t, &mut clock, 0, Call::Revoke { slot: 1 }).unwrap();
     assert!(at(&t, 0, 1).is_some(), "the revoked slot stays");

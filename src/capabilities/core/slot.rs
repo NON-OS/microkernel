@@ -19,6 +19,7 @@
 //! past the end of the table, or in the table of a dead process holds nothing and
 //! takes no write.
 
+use super::links::{at, link, unlink};
 use super::types::{Cap, Handle, Pid, SlotRef, Table};
 
 /// Whether `h` indexes a usable slot of `pid` table: a live table, not
@@ -45,28 +46,32 @@ pub(super) fn get(tables: &[Table], s: SlotRef) -> Option<Cap> {
     tables[s.pid as usize].slots[s.handle as usize]
 }
 
-/// Write `v` at `s`; a slot that `get` cannot read is left alone.
+/// Write `v` at `s`, keeping the derivation index: the old occupant
+/// leaves the list of its parent and the new one joins its own. A slot cleared
+/// here heads no list: its children were moved first (`reparent`). A slot
+/// that `get` cannot read is left alone.
 pub(super) fn put(tables: &mut [Table], s: SlotRef, v: Option<Cap>) {
-    if handle_ok(tables, s.pid, s.handle) {
-        tables[s.pid as usize].slots[s.handle as usize] = v;
+    if !handle_ok(tables, s.pid, s.handle) {
+        return;
+    }
+    if tables[s.pid as usize].slots[s.handle as usize].is_some() {
+        unlink(tables, s);
+    }
+    tables[s.pid as usize].slots[s.handle as usize] = v;
+    if v.is_some() {
+        link(tables, s);
     }
 }
 
-/// Every capability whose parent is `from` hangs off `to` instead.
+/// Every capability whose parent is `from` hangs off `to` instead: `from`
+/// list is walked, each child re-pointed and put on `to` list. The work is
+/// the number of children.
 pub(super) fn reparent(tables: &mut [Table], from: SlotRef, to: Option<SlotRef>) {
-    let mut p = 0;
-    while p < tables.len() {
-        let mut h = 0;
-        while h < tables[p].slots.len() {
-            let cell = tables[p].slots[h];
-            if let Some(k) = cell {
-                if k.parent == Some(from) {
-                    let moved = Cap { parent: to, ..k };
-                    tables[p].slots[h] = Some(moved);
-                }
-            }
-            h += 1;
+    while let Some(c) = at(tables, from).first {
+        unlink(tables, c);
+        if let Some(k) = tables[c.pid as usize].slots[c.handle as usize].as_mut() {
+            k.parent = to;
         }
-        p += 1;
+        link(tables, c);
     }
 }

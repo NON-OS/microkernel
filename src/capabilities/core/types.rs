@@ -73,17 +73,19 @@ pub struct Table {
     pub live: bool,
     pub mask: u64,
     pub slots: Vec<Option<Cap>>,
+    /// The derivation index, one entry a slot (links.rs).
+    pub links: Vec<super::links::Link>,
 }
 
 impl Table {
     /// The table of a dead process: no slots, no class.
-    pub const EMPTY: Table = Table { live: false, mask: 0, slots: Vec::new() };
+    pub const EMPTY: Table = Table { live: false, mask: 0, slots: Vec::new(), links: Vec::new() };
 
     /// A live table of `capacity` slots, at most `SLOTS`, under class `mask`.
     /// Slot 0 is never used, so `capacity` 1 holds nothing.
     pub fn new(mask: u64, capacity: usize) -> Table {
         let n = if capacity > SLOTS { SLOTS } else { capacity };
-        Table { live: true, mask, slots: vec![None; n] }
+        Table { live: true, mask, slots: vec![None; n], links: vec![super::links::Link::NONE; n] }
     }
 }
 

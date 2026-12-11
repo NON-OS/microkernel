@@ -129,7 +129,7 @@ pub fn close(h: &mut Held, pid: Pid, key: usize) {
              */
             if step(&mut h.tables, &mut h.clock, pid, Call::Delete { slot: slot as u32 }).is_err() {
                 reparent(&mut h.tables, SlotRef { pid, handle: slot as u32 }, k.parent);
-                h.tables[i].slots[slot] = None;
+                super::slot::put(&mut h.tables, SlotRef { pid, handle: slot as u32 }, None);
             }
         }
         slot += 1;

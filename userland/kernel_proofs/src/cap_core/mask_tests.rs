@@ -67,6 +67,8 @@ fn what_another_process_derived_stays_and_hangs_off_no_removed_slot() {
     make(&mut h, A, KEY, KIND_ENDPOINT, 2).unwrap();
     let root = h.tables[A as usize].slots[2].unwrap();
     h.tables[B as usize].slots[1] = Some(super::core_rule::Cap { parent: Some(SlotRef { pid: A, handle: 2 }), born: root.born + 1, ..root });
+    // Built by hand: the derivation index made again from the parents.
+    super::core_rule::links::rebuild(&mut h.tables);
     set_mask(&mut h, A, KEY, OTHER);
     assert_eq!(h.tables[B as usize].slots[1].unwrap().parent, None);
 }

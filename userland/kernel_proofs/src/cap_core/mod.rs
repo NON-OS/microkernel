@@ -54,6 +54,8 @@ mod transfer_call_tests;
 #[cfg(test)]
 mod invariants;
 #[cfg(test)]
+mod index_inv;
+#[cfg(test)]
 mod walk_tests;
 #[cfg(test)]
 mod walk_ops;

@@ -71,6 +71,8 @@ fn revoke_reaches_descendants_in_tables_of_every_size() {
     t[1].slots[4095] = cap(Some(SlotRef { pid: 0, handle: 3 }), 2);
     t[2].slots[1] = cap(Some(SlotRef { pid: 1, handle: 4095 }), 3);
     t[1].slots[7] = cap(None, 4);
+    // Built by hand: the derivation index made again from the parents.
+    super::core_rule::links::rebuild(&mut t);
     assert_eq!(step(&mut t, &mut clock, 0, Call::Revoke { slot: 1 }), Ok(()));
     assert_eq!((t[0].slots[3], t[1].slots[4095], t[2].slots[1]), (None, None, None));
     assert!(t[0].slots[1].is_some(), "the revoked slot stays");

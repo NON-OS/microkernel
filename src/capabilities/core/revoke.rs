@@ -16,40 +16,18 @@
 
 
 //! `Revoke`: every capability derived from a slot, in every table, is
-//! cleared, and the slot itself stays. Clearing a descendant in place would
-//! cut the chain of one below it, so each descendant is first hung directly
-//! off the revoked slot, which shortens chains and changes no answer to
-//! "derived from it?", and then every child of the slot is cleared.
+//! cleared, and the slot itself stays (Formal.Cap RevokePost). The
+//! derived ones are the subtree of the slot in the derivation index (links.rs),
+//! walked in post-order: at a slot with children, go down to its first;
+//! at one without, clear it and go up to its parent. Each turn goes down
+//! or clears one, so the work is the subtree, not every slot of every table.
 
+use super::links::at;
 use super::slot::{get, handle_ok, put};
 use super::types::{CapError, Handle, Pid, SlotRef, Table};
 
-/// Whether the capability at `x` is derived from `a`, following at most
-/// `fuel` parent links. A parent is older than its child, so the clock bounds
-/// every chain.
-fn is_desc(tables: &[Table], fuel: u64, x: SlotRef, a: SlotRef) -> bool {
-    let mut at = x;
-    let mut left = fuel;
-    while left > 0 {
-        let k = match get(tables, at) {
-            Some(k) => k,
-            None => return false,
-        };
-        match k.parent {
-            None => return false,
-            Some(y) => {
-                if y == a {
-                    return true;
-                }
-                at = y;
-            }
-        }
-        left -= 1;
-    }
-    false
-}
-
-/// Revoke everything derived from `slot` in `caller` table.
+/// Revoke everything derived from `slot` in `caller` table. BadHandle,
+/// Empty and ClockExhausted are found before anything is written.
 pub(super) fn revoke(
     tables: &mut [Table],
     clock: &mut u64,
@@ -67,35 +45,42 @@ pub(super) fn revoke(
         Some(n) => n,
         None => return Err(CapError::ClockExhausted),
     };
-    let fuel = *clock;
-    let mut p = 0;
-    while p < tables.len() {
-        let mut h = 1;
-        while h < tables[p].slots.len() {
-            let x = SlotRef { pid: p as Pid, handle: h as Handle };
-            if is_desc(tables, fuel, x, a) {
-                if let Some(mut k) = get(tables, x) {
-                    k.parent = Some(a);
-                    put(tables, x, Some(k));
-                }
-            }
-            h += 1;
-        }
-        p += 1;
+    /*
+     * Each turn goes down one level or clears one slot, and the index is
+     * the parent relation inverse, whose chains the clock bounds, so the
+     * walk ends within twice the slots there are. Running out would mean
+     * the index is not that inverse: no partial revoke is returned.
+     */
+    let mut slots: usize = 0;
+    let mut t = 0;
+    while t < tables.len() {
+        slots = slots.saturating_add(tables[t].slots.len());
+        t += 1;
     }
-    p = 0;
-    while p < tables.len() {
-        let mut h = 1;
-        while h < tables[p].slots.len() {
-            let x = SlotRef { pid: p as Pid, handle: h as Handle };
-            if let Some(k) = get(tables, x) {
-                if k.parent == Some(a) {
-                    put(tables, x, None);
-                }
-            }
-            h += 1;
+    let mut fuel = slots.saturating_mul(2).saturating_add(2);
+    let mut cur = a;
+    loop {
+        if fuel == 0 {
+            unreachable!("the derivation index is not the parent inverse");
         }
-        p += 1;
+        fuel -= 1;
+        let down = at(tables, cur).first;
+        if let Some(child) = down {
+            cur = child;
+            continue;
+        }
+        if cur == a {
+            break;
+        }
+        let up = match get(tables, cur) {
+            Some(k) => k.parent,
+            None => None,
+        };
+        put(tables, cur, None);
+        match up {
+            Some(p) => cur = p,
+            None => unreachable!("a listed child has no parent"),
+        }
     }
     *clock = next;
     Ok(())

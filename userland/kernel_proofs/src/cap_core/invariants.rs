@@ -31,6 +31,7 @@ pub fn broken(h: &Held) -> Vec<String> {
     notes(h, &mut out);
     objects(h, &mut out);
     spaces(h, &mut out);
+    super::index_inv::check(&h.tables, &mut out);
     out
 }
 

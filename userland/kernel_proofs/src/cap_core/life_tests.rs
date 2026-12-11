@@ -40,6 +40,8 @@ fn a_closed_process_leaves_its_derived_capabilities_on_its_parents() {
     step(&mut h.tables, c, 0, Call::Copy { src: 2, dst: 3, rights: RIGHT_SEND }).unwrap();
     open(&mut h, 1, KEY, u64::MAX, 8);
     h.tables[1].slots[4] = Some(Cap { parent: Some(SlotRef { pid: 0, handle: 3 }), ..h.tables[0].slots[3].unwrap() });
+    // Built by hand: the derivation index made again from the parents.
+    super::core_rule::links::rebuild(&mut h.tables);
     close(&mut h, 0, KEY);
     assert!(!h.tables[0].live && h.tables[0].slots.is_empty());
     let kept = h.tables[1].slots[4].expect("another process keeps what it holds");
@@ -93,6 +95,8 @@ fn a_table_closed_with_the_clock_spent_still_relinks_what_it_held() {
     let root = Cap { object: 7, kind: KIND_ENDPOINT, class: 2, rights: 7, badge: 0, parent: None, born: 0 };
     h.tables[1].slots[1] = Some(root);
     h.tables[2].slots[1] = Some(Cap { parent: Some(SlotRef { pid: 1, handle: 1 }), born: 1, ..root });
+    // Built by hand: the derivation index made again from the parents.
+    super::core_rule::links::rebuild(&mut h.tables);
     h.clock = u64::MAX;
     close(&mut h, 1, KEY);
     assert!(!h.tables[1].live);

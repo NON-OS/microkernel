@@ -118,6 +118,8 @@ fn a_revoke_cancels_a_send_blocked_through_a_derived_capability() {
     // The copy reaches C as a transfer would: parent S slot 1.
     let k = h.tables[S as usize].slots[2].take().unwrap();
     h.tables[C as usize].slots[3] = Some(k);
+    // Built by hand: the derivation index made again from the parents.
+    super::core_rule::links::rebuild(&mut h.tables);
     send(&mut h, C, KC, CT, 3, msg(1), false, 0).unwrap();
     assert_eq!(run(&mut h, S, KS, Call::Revoke { slot: 1 }), Ok(()));
     assert_eq!(stirred(&h), vec![CT]);
