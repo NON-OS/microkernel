@@ -29,7 +29,7 @@ pub fn line(kind: u16, source: u16, body: &[u8]) {
 /// A fixed line on the kernel log. A log write that fails has nowhere
 /// else to go, so its result is not looked at.
 pub fn note(line: &[u8]) {
-    let _ = debug_line(&line);
+    let _ = debug_line(line);
 }
 
 /// A line built in a fixed buffer, with no allocation, for before the heap

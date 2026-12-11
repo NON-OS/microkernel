@@ -30,7 +30,6 @@ pub mod tiny_vocab;
 #[path = "../../tide_engine_proofs/src/build.rs"]
 mod build;
 #[path = "../../tide_engine_proofs/src/quants.rs"]
-#[allow(dead_code)]
 mod quants;
 #[path = "../../tide_engine_proofs/src/rng.rs"]
 mod rng;

@@ -16,7 +16,8 @@
 //! A batched kernel gives every activation the bits the single-row kernel
 //! gives it, on every class this CPU runs, for any batch size.
 
-use crate::quants::{k_blocks, q5_0, q8_0};
+use crate::quants::{k_blocks, q8_0};
+use crate::quants_q5::q5_0;
 use crate::rng::Rng;
 use tide_engine::kernels::SCALAR;
 use tide_engine::quant::{Act, GgmlType};

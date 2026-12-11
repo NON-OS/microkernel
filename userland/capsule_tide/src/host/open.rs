@@ -18,7 +18,7 @@
 //! held in memory when they fit what is left of the heap, or streamed.
 
 use super::keep::keep;
-use super::runner::runner;
+use super::runner::{runner, Model};
 use super::Opened;
 use crate::volume::{self, Volume};
 use alloc::vec::Vec;
@@ -100,7 +100,7 @@ pub fn open(
         streamed: false,
         cpu_class: kernels.class,
     };
-    let (runner, held, mib) = runner(&keep, parts, kernels, cfg, refs, req, room, &mut info)?;
+    let (runner, held, mib) = runner(&keep, parts, kernels, Model { cfg, refs }, req, room, &mut info)?;
     // A streamed mixture holding experts in memory serves the fitted model.
     if held > 0 && info.streamed {
         fitted = req.fitted_sha256;

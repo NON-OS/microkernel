@@ -25,8 +25,14 @@ use tide_engine::kernels::Kernels;
 use tide_engine::model::Resident as Whole;
 use tide_engine::tide::{Hooks, Tide};
 
+/// How many agents run and how many tokens each asks.
+#[derive(Clone, Copy)]
+pub struct Agents {
+    pub n: usize,
+    pub want: u32,
+}
+
 /// `n` agents on the model at `path` each asking `want` tokens; their rate.
-#[allow(clippy::too_many_arguments)]
 pub fn agents_rate(
     path: &Path,
     streamed: bool,
@@ -34,8 +40,7 @@ pub fn agents_rate(
     k: &'static Kernels,
     id: ModelId,
     between: Option<&dyn Fn()>,
-    n: usize,
-    want: u32,
+    Agents { n, want }: Agents,
 ) -> Result<f64, String> {
     if !streamed {
         let m = Loaded::open(path)?;

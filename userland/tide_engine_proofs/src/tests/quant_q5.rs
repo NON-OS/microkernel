@@ -17,7 +17,7 @@
 //! 16, and the dot product of a row is its blocks' exact integer sums, one float
 //! term each, added in block order.
 
-use crate::quants::q5_0;
+use crate::quants_q5::q5_0;
 use crate::rng::Rng;
 use tide_engine::kernels::SCALAR;
 use tide_engine::quant::{dequantize_row, f16_to_f32, f32_to_f16, Act, GgmlType};

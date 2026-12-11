@@ -18,7 +18,8 @@
 //! groups, leave them short, and span several; and the packed layout is
 //! the one the tile loads read.
 
-use crate::quants::{k_blocks, q5_0, q8_0};
+use crate::quants::{k_blocks, q8_0};
+use crate::quants_q5::q5_0;
 use crate::rng::Rng;
 use tide_engine::kernels::{pack, ActRow, SCALAR, TILE_ROWS};
 use tide_engine::quant::{Act, GgmlType};

@@ -24,6 +24,7 @@ mod host;
 mod host_state;
 mod memory;
 mod quants;
+mod quants_q5;
 mod rng;
 mod tests;
 mod tiny;

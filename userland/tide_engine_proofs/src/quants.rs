@@ -31,19 +31,6 @@ pub fn q8_0(x: &[f32]) -> Vec<u8> {
 }
 
 /// K-quant blocks of random quants under small, finite multipliers.
-/// Q5_0 blocks of five-bit values `v` (0..32, stored less 16) and scale
-/// `d`, packed as the format lays them out.
-pub fn q5_0(values: &[u8], d: f32) -> Vec<u8> {
-    let mut out = Vec::new();
-    for b in values.chunks(32) {
-        out.extend_from_slice(&f32_to_f16(d).to_le_bytes());
-        let qh = b.iter().enumerate().fold(0u32, |h, (j, v)| h | (((*v as u32) >> 4) << j));
-        out.extend_from_slice(&qh.to_le_bytes());
-        out.extend((0..16).map(|j| (b[j] & 15) | ((b[j + 16] & 15) << 4)));
-    }
-    out
-}
-
 pub fn k_blocks(rng: &mut Rng, n: usize, block: usize, d_at: &[usize]) -> Vec<u8> {
     let mut out = rng.bytes(n / 256 * block);
     for b in out.chunks_exact_mut(block) {

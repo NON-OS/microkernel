@@ -16,7 +16,8 @@
 //! Every class this CPU runs gives the bits of the scalar class, kernel by
 //! kernel, on random rows whose block counts leave every kind of tail.
 
-use crate::quants::{k_blocks, q5_0, q8_0};
+use crate::quants::{k_blocks, q8_0};
+use crate::quants_q5::q5_0;
 use crate::rng::Rng;
 use tide_engine::kernels::{Kernels, SCALAR};
 use tide_engine::quant::{f32_to_f16, Act, GgmlType};

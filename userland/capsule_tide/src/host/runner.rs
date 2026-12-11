@@ -39,16 +39,20 @@ fn asked<'a>(req: &'a OpenModel, cfg: &Config) -> Asked<'a> {
     }
 }
 
+/// A model shape and where its tensors lie, read from its header.
+pub(super) struct Model {
+    pub(super) cfg: Config,
+    pub(super) refs: ModelRefs,
+}
+
 /// The runner of the model, the bytes it holds in memory, and the MiB its
 /// weights take; a streamed model `info` says so. `room` is the bytes
 /// still free for models held in memory.
-#[allow(clippy::too_many_arguments)]
 pub(super) fn runner(
     keep: &Keep,
     mut parts: Parts<Volume>,
     kernels: &'static Kernels,
-    cfg: Config,
-    refs: ModelRefs,
+    Model { cfg, refs }: Model,
     req: &OpenModel,
     room: u64,
     info: &mut ModelInfo,

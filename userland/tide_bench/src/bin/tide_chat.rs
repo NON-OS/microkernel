@@ -27,7 +27,7 @@ use std::path::Path;
 use std::time::Instant;
 use tide_abi::{KvBits, Priority};
 use tide_bench::beside::Stamps;
-use tide_bench::beside_rate::agents_rate;
+use tide_bench::beside_rate::{agents_rate, Agents};
 use tide_bench::{asks, prompts, Loaded, Threads};
 use tide_engine::engine::{Engine, ModelId, Resident};
 use tide_engine::forward::Ctx;
@@ -99,7 +99,7 @@ fn main() {
     let rate = |with_chat: bool| -> f64 {
         let between: Option<&dyn Fn()> = if with_chat { Some(&lane) } else { None };
         let agents_model = Path::new(&args[1]);
-        agents_rate(agents_model, streamed, &pool, k, id, between, n, want)
+        agents_rate(agents_model, streamed, &pool, k, id, between, Agents { n, want })
             .unwrap_or_else(|e| fail(e))
     };
     println!("agents alone: {:.2} tok/s", rate(false));
