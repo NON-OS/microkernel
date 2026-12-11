@@ -14,42 +14,68 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What `nsh` reads before it connects: the fleet's authorities and
-//! withdrawn enrolments, its accepted releases, the user's grant, and any
-//! escalation grants, with the client's clock.
+//! What `nsh` reads before it connects: the authorities, withdrawn
+//! enrolments and accepted releases of the fleet, and where the host
+//! answers, from loose files or one signed client policy; the grant of the
+//! user and any escalation grants; and the clock of the client.
 
-use super::{args, files};
+use super::args::{self, Trust};
+use super::{files, signed};
 use crate::{Config, Policy};
 use alloc::string::String;
 use alloc::vec::Vec;
+use std::net::{SocketAddr, ToSocketAddrs};
 
-pub type Loaded = (Config, Policy, nsh_attest::Policy, Vec<Vec<u8>>);
+pub struct Loaded {
+    pub cfg: Config,
+    pub policy: Policy,
+    pub fleet: nsh_attest::Policy,
+    pub escalate: Vec<Vec<u8>>,
+    /// The addresses to dial, in order.
+    pub addrs: Vec<SocketAddr>,
+}
+
+type Fleet = (Policy, nsh_attest::Policy, Vec<SocketAddr>);
+
+/// The loose files of `Trust::Files`, and the address resolved.
+fn from_files(
+    connect: &str,
+    fleet: &[u8; 16],
+    authorities: &[String],
+    releases: &str,
+    revoked: &[String],
+) -> Result<Fleet, String> {
+    let authorities = authorities.iter().map(|f| files::authority(f)).collect::<Result<_, _>>()?;
+    let revoked = revoked.iter().map(|f| files::revoked(f)).collect::<Result<Vec<_>, _>>()?;
+    let policy = Policy { fleet_id: *fleet, authorities, revoked: revoked.concat() };
+    let keys = |p: &Policy| {
+        p.authorities.iter().map(|k| nsh_attest::Authority::new(k.ed, k.ml.clone())).collect()
+    };
+    let rel = files::releases(releases)?;
+    let fleet = nsh_attest::Policy::new(*fleet, keys(&policy), rel, policy.revoked.clone())
+        .map_err(|e| alloc::format!("{releases}: {e:?}"))?;
+    let addrs = connect.to_socket_addrs().map_err(|e| alloc::format!("{connect}: {e}"))?;
+    Ok((policy, fleet, addrs.collect()))
+}
 
 pub fn load(a: &args::Args) -> Result<Loaded, String> {
-    let authorities =
-        a.authorities.iter().map(|f| files::authority(f)).collect::<Result<_, _>>()?;
-    let revoked = a.revoked.iter().map(|f| files::revoked(f)).collect::<Result<Vec<_>, _>>()?;
-    let policy = Policy { fleet_id: a.fleet, authorities, revoked: revoked.concat() };
-    let releases = files::releases(&a.releases)?;
-    let fleet = nsh_attest::Policy::new(
-        a.fleet,
-        nsh_authorities(&policy),
-        releases,
-        policy.revoked.clone(),
-    )
-    .map_err(|e| alloc::format!("{}: {e:?}", a.releases))?;
+    let (policy, fleet, addrs) = match &a.trust {
+        Trust::Files { connect, fleet, authorities, releases, revoked } => {
+            from_files(connect, fleet, authorities, releases, revoked)?
+        }
+        t @ Trust::Signed { .. } => {
+            let s = signed::signed(t, &a.host)?;
+            (s.policy, s.fleet, s.addrs)
+        }
+    };
     let escalate = a.escalate.iter().map(|f| files::read(f)).collect::<Result<Vec<_>, _>>()?;
     let now_ms =
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|_| "clock")?;
     let cfg = Config {
         host: a.host.as_bytes().to_vec(),
-        now_ms: now_ms.as_millis() as u64,
+        now_ms: u64::try_from(now_ms.as_millis()).map_err(|_| "clock")?,
         policy: policy.clone(),
         grant: files::read(&a.grant)?,
     };
-    Ok((cfg, policy, fleet, escalate))
-}
-
-fn nsh_authorities(p: &Policy) -> Vec<nsh_attest::Authority> {
-    p.authorities.iter().map(|k| nsh_attest::Authority::new(k.ed, k.ml.clone())).collect()
+    Ok(Loaded { cfg, policy, fleet, escalate, addrs })
 }

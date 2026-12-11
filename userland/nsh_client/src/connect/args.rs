@@ -14,22 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `nsh`'s arguments, `--name value` pairs. `--authority`, `--revoked-enrol`
+//! `nsh` arguments, `--name value` pairs. `--authority`, `--revoked-enrol`
 //! and `--escalate` may repeat; every other name is given once.
 
 pub use super::hex::hex;
+pub use super::trust::Trust;
+use super::trust::{trust, FILES, SIGNED};
 use alloc::string::String;
 use alloc::vec::Vec;
 
 pub struct Args {
-    pub connect: String,
+    pub trust: Trust,
     pub host: String,
-    pub fleet: [u8; 16],
-    pub authorities: Vec<String>,
-    pub releases: String,
     pub key: String,
     pub grant: String,
-    pub revoked: Vec<String>,
     pub escalate: Vec<String>,
     pub records: Option<String>,
     /// Seconds the host has to admit the login.
@@ -39,8 +37,9 @@ pub struct Args {
     pub close_wait: u64,
 }
 
-pub const USAGE: &str = "usage: nsh --connect HOST:PORT --host NAME --fleet HEX --authority FILE \
-[--authority FILE ...] --releases FILE --key FILE --grant FILE [--revoked-enrol FILE ...] \
+pub const USAGE: &str = "usage: nsh --host NAME --key FILE --grant FILE \
+(--policy FILE --anchor HEX --state DIR | --connect HOST:PORT --fleet HEX --authority FILE \
+[--authority FILE ...] --releases FILE [--revoked-enrol FILE ...]) \
 [--escalate FILE ...] [--records DIR] [--handshake SECS] [--close-wait SECS]";
 
 /// Seconds a host has to admit the login unless --handshake says otherwise,
@@ -67,29 +66,16 @@ pub fn parse(args: &[String]) -> Option<Args> {
         rest = tail;
     }
     let get = |n: &str| one.iter().find(|(k, _)| *k == n).map(|(_, v)| (*v).clone());
-    let known = [
-        "--connect",
-        "--host",
-        "--fleet",
-        "--releases",
-        "--key",
-        "--grant",
-        "--records",
-        "--handshake",
-        "--close-wait",
-    ];
-    if !rest.is_empty() || authorities.is_empty() || one.iter().any(|(k, _)| !known.contains(k)) {
+    let known = ["--host", "--key", "--grant", "--records", "--handshake", "--close-wait"];
+    let known = |k: &&str| known.contains(k) || FILES.contains(k) || SIGNED.contains(k);
+    if !rest.is_empty() || one.iter().any(|(k, _)| !known(k)) {
         return None;
     }
     Some(Args {
-        connect: get("--connect")?,
+        trust: trust(get, authorities, revoked)?,
         host: get("--host")?.to_ascii_lowercase(),
-        fleet: hex(&get("--fleet")?)?,
-        authorities,
-        releases: get("--releases")?,
         key: get("--key")?,
         grant: get("--grant")?,
-        revoked,
         escalate,
         records: get("--records"),
         handshake: secs(get("--handshake"), HANDSHAKE_SECS)?,

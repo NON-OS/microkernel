@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Hex, as nsh's arguments and files spell fixed-size values.
+//! Hex, as nsh arguments and files spell fixed-size values.
 
 /// `N` bytes as `2N` hex digits.
 pub fn hex<const N: usize>(s: &str) -> Option<[u8; N]> {
@@ -28,4 +28,9 @@ pub fn hex<const N: usize>(s: &str) -> Option<[u8; N]> {
         *o = u8::try_from(digit(pair[0])? * 16 + digit(pair[1])?).ok()?;
     }
     Some(out)
+}
+
+/// `b` as lowercase hex, two digits a byte.
+pub fn hex_of(b: &[u8]) -> alloc::string::String {
+    b.iter().map(|x| alloc::format!("{x:02x}")).collect()
 }
