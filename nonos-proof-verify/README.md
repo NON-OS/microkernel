@@ -19,6 +19,7 @@ target/release/nonos-proof-verify transcript \
 | `capsule --root R --image ELF --caps HEX TRAILER...` | the check of the spawn gate |
 | `kernel --root R --image IMAGE TRAILER...` | the loader check of the kernel |
 | `bootloader --root R --image EFI TRAILER...` | the kernel check of its loader (Authenticode) |
+| `device [--boot-root R] [--kernel-root R] [--nonce HEX] ENTRY...` | an NZKDPRF1 device STARK proof and any supplied roots or context |
 | `transcript FILE [--root R] TRAILER...` | the root rebuilt from its transcript, each trailer in the slot it opens |
 
 Options: `--json` (the v1 report), `--allow-dev` (accept path-only
@@ -27,6 +28,13 @@ development trailers, never as a release), `--help`, `--version`.
 Exit 0 verified, 1 failed, 2 could not check. A run that could not check
 something never exits 0. A root other than the release roots committed in
 `nonos-data/trust/policy` is reported as `development root, not a release`.
+
+Device reports include the boot, kernel and registry roots, depth, scope,
+context and tag. Roots supplied on the command line are 32-byte files.
+The nonce is 64 hex digits and must match the encoded context byte for byte.
+A successful raw check proves admission under the roots in the entry.
+The raw result carries no release verdict because the registry root comes
+from the entry.
 
 The full page, with the codes and the JSON schema, is
 [docs/security/checking-the-claims-attestation-proofs.md](../docs/security/checking-the-claims-attestation-proofs.md).
@@ -49,12 +57,14 @@ node web/smoke.mjs wasm/target/wasm32-unknown-unknown/release/nonos_proof_verify
 
 `web/smoke.mjs` drives the module through the loader of the page. It checks
 every committed capsule trailer, the fixture cases and flipped trailers,
-and compares each report byte for byte with those of the command line.
+and compares each report byte for byte with the command line. Supply a
+capsule-produced entry as the third argument to check successful device
+verification and a context mismatch in both builds.
 
 ## Verification
 
 - Tests: `cargo test --release`, against the committed material and real
   fixture enrollments (`tests/fixture/README.md`).
-- Fuzz: `cd fuzz && cargo +nightly-2026-01-16 fuzz run trailer` (or
-  `transcript`).
+- Run the `device`, `trailer` or `transcript` parser with `cargo fuzz run`
+  from `fuzz/`.
 - The browser build: `cd wasm && cargo test --release`, then `web/smoke.mjs`.

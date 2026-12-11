@@ -1,21 +1,17 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-// Headless check of the page's verifier: the module, driven through the
-// page's own loader, answers every case with the expected exit code, and
-// prints byte for byte what the command line prints for the same arguments
-// and files.
-//
-//   node web/smoke.mjs <nonos_proof_verify_wasm.wasm> [<nonos-proof-verify binary>]
+// Compare the page loader output with the native command.
 
 import { readFileSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { load } from "./npv.mjs";
+import { checkDevice } from "./smoke-device.mjs";
 
-const [wasmPath, cliArg] = process.argv.slice(2);
+const [wasmPath, cliArg, deviceEntry] = process.argv.slice(2);
 const cliPath = cliArg && resolve(cliArg);
 if (!wasmPath) {
-  console.error("usage: node web/smoke.mjs <wasm> [<cli>]");
+  console.error("usage: node web/smoke.mjs <wasm> [<cli> [<device-entry>]]");
   process.exit(2);
 }
 const here = dirname(fileURLToPath(import.meta.url));
@@ -121,5 +117,6 @@ check(usage.code === 2 && usage.stderr.includes("unknown command"), "a usage err
   check(refused === at.length, `${refused} of ${at.length} flipped trailers refused`);
 }
 
+await checkDevice(same, check, deviceEntry, npv, cliPath ? cli : null);
 console.log(failures ? `${failures} FAILED` : "all passed");
 process.exit(failures ? 1 : 0);

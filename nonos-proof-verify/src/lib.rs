@@ -24,6 +24,8 @@
 mod check;
 #[cfg(feature = "release-roots")]
 mod cli;
+#[cfg(feature = "release-roots")]
+mod device;
 mod leaves;
 mod measure;
 mod refused;
@@ -40,6 +42,8 @@ mod transcript;
 pub use check::{check_v4, statement_kind, Proof, Refused, DEPTH};
 #[cfg(feature = "release-roots")]
 pub use cli::{cli, parse as parse_args, Output, HELP};
+#[cfg(feature = "release-roots")]
+pub use device::MAX_ENTRY;
 pub use measure::{authenticode_of, blake3_of, Slot, BOOT_EPOCH, POLICY_EPOCH};
 #[cfg(feature = "release-roots")]
 pub use report::{kind_name, q as json_string, shown, Failure, Outcome, Report, Subject, Verdict};

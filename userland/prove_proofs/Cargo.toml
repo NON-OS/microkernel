@@ -33,6 +33,9 @@ nonos_linux_policy = { path = "../nonos_linux_policy" }
 isolation_stark = { path = "../isolation_stark" }
 nonos-stark = { git = "https://github.com/NON-OS/STARKs.git", branch = "main", features = ["fri8"] }
 
+[dev-dependencies]
+nonos-proof-verify = { path = "../../nonos-proof-verify" }
+
 # The prover and its hashes optimized even in a debug test run, so the one
 # real proof takes minutes rather than hours. The tests themselves stay debug.
 [profile.dev.package."*"]

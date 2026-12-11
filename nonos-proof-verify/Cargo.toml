@@ -41,11 +41,15 @@ required-features = ["release-roots"]
 # a tool compiled from them was rebuilt by every enrolment, re-enrolling the
 # kernel after the loader had baked its root.
 default = ["release-roots"]
-release-roots = []
+release-roots = ["dep:constant_time_eq", "dep:nonos-device-attest", "dep:nonos_proof_abi"]
 
 # The shipping binary and the report: built only with the release roots.
 [[test]]
 name = "cli"
+required-features = ["release-roots"]
+
+[[test]]
+name = "device"
 required-features = ["release-roots"]
 
 [[test]]
@@ -62,6 +66,9 @@ nonos-boot-measure = { path = "../nonos-boot-measure" }
 # The gates' verifier, from the same STARK project the enroll tool pins.
 nox_verify = { git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
 blake3 = "1"
+constant_time_eq = { version = "0.4.2", optional = true }
+nonos-device-attest = { path = "../nonos-device-attest", default-features = false, optional = true }
+nonos_proof_abi = { path = "../userland/nonos_proof_abi", optional = true }
 
 [dev-dependencies]
 serde_json = "1"

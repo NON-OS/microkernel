@@ -44,3 +44,60 @@ export async function load(wasmBytes) {
     },
   };
 }
+
+/* Assign distinct file names and prevent names from reading as options. */
+function namer() {
+  const used = new Set();
+  return (f) => {
+    let base = f.name.replace(/^-+/, "_") || "file";
+    let name = base;
+    for (let i = 2; used.has(name); i++) name = i + "-" + base;
+    used.add(name);
+    return name;
+  };
+}
+
+export async function request($) {
+  const fileOf = (id) => $(id).files[0] || null;
+  const mode = $("mode").value;
+  const files = new Map();
+  const name = namer();
+  const add = async (f) => {
+    const n = name(f);
+    const input = mode === "device" ? f.slice(0, (1 << 20) + 1) : f;
+    files.set(n, new Uint8Array(await input.arrayBuffer()));
+    return n;
+  };
+  const args = [mode];
+  if (mode === "device") {
+    for (const root of ["boot-root", "kernel-root"]) {
+      const file = fileOf(root);
+      if (file) args.push("--" + root, await add(file));
+    }
+    const nonce = $("nonce").value.trim();
+    if (nonce) args.push("--nonce", nonce);
+    const entries = [...$("device-entries").files];
+    if (entries.length) args.push("--");
+    for (const entry of entries) args.push(await add(entry));
+    return { files, args };
+  }
+  if (mode === "transcript") {
+    const t = fileOf("transcript");
+    if (t) args.push(await add(t));
+  }
+  const root = fileOf("root");
+  if (root) args.push("--root", await add(root));
+  if (mode !== "transcript") {
+    const img = fileOf("image");
+    if (img) args.push("--image", await add(img));
+  }
+  if (mode === "capsule") {
+    const caps = $("caps").value.trim();
+    if (caps) args.push("--caps", caps);
+  }
+  if ($("dev").checked) args.push("--allow-dev");
+  const trailers = [...$("trailers").files];
+  if (trailers.length) args.push("--");
+  for (const t of trailers) args.push(await add(t));
+  return { files, args };
+}

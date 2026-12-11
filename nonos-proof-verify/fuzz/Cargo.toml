@@ -31,6 +31,7 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 nonos-proof-verify = { path = ".." }
 nonos-attest-path = { path = "../../nonos-attest-path" }
+nonos_proof_abi = { path = "../../userland/nonos_proof_abi" }
 
 [[bin]]
 name = "trailer"
@@ -42,6 +43,13 @@ bench = false
 [[bin]]
 name = "transcript"
 path = "fuzz_targets/transcript.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "device"
+path = "fuzz_targets/device.rs"
 test = false
 doc = false
 bench = false

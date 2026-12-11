@@ -16,7 +16,7 @@
 
 //! `nonos-proof-verify`: the command line (`cli`) over the file system.
 
-use nonos_proof_verify::{cli, read_file, Verdict};
+use nonos_proof_verify::{cli, read_file, read_file_within, Verdict, MAX_ENTRY};
 
 fn main() {
     // An argument that is not UTF-8 names nothing this tool can check.
@@ -26,7 +26,14 @@ fn main() {
         eprintln!("nonos-proof-verify: an argument is not UTF-8 (try --help)");
         std::process::exit(Verdict::CouldNotCheck.exit_code());
     };
-    let out = cli(&args, &read_file);
+    let read = |path: &str| {
+        if args.first().is_some_and(|verb| verb == "device") {
+            read_file_within(path, MAX_ENTRY as u64)
+        } else {
+            read_file(path)
+        }
+    };
+    let out = cli(&args, &read);
     eprint!("{}", out.stderr);
     print!("{}", out.stdout);
     std::process::exit(out.code);
