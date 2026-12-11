@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{crypto_random, mk_service_lookup};
+use nonos_libc::{random_fill, slice::service::service_lookup_into};
 
 use crate::ip_client::read_ipv4;
 use crate::state::{set_ip_port, set_local_ip, TABLE};
@@ -34,7 +34,7 @@ pub enum SetupError {
 
 fn seed_iss_key() -> Result<(), SetupError> {
     let mut raw = [0u8; 16];
-    if crypto_random(raw.as_mut_ptr(), raw.len()) != raw.len() as i64 {
+    if random_fill(&mut raw[..]) != raw.len() as i64 {
         return Err(SetupError::Entropy);
     }
     let k0 = u64::from_le_bytes([raw[0], raw[1], raw[2], raw[3], raw[4], raw[5], raw[6], raw[7]]);
@@ -48,7 +48,7 @@ pub fn run() -> Result<(), SetupError> {
     seed_iss_key()?;
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(IP_NAME.as_ptr(), IP_NAME.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(IP_NAME.as_ref(), Some(&mut port), Some(&mut pid));
     if rc != 0 || port == 0 {
         return Err(SetupError::Ip);
     }
