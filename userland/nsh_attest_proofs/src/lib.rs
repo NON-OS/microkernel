@@ -29,6 +29,17 @@ pub mod kernel_document;
 /// The hashes of the kernel, at the path its PCR 14 event builder names them.
 #[path = "../../../src/crypto"]
 pub mod crypto {
+    // The wipes in the hash sources store through the kernel
+    // barriers, compiled unchanged.
+    #[path = "util/constant_time/barriers.rs"]
+    mod ct_barriers;
+    #[path = "util/constant_time/copy.rs"]
+    mod ct_copy;
+    use ct_barriers::{compiler_fence, volatile_write};
+    pub(crate) mod constant_time {
+        pub(crate) use super::ct_barriers::volatile_write;
+        pub(crate) use super::ct_copy::volatile_fill;
+    }
     pub mod hash {
         pub type Hash256 = [u8; 32];
         #[path = "unified/sha1_tpm.rs"]
