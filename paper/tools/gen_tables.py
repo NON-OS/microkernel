@@ -64,7 +64,7 @@ what = {
     "TTY": "the Terminal",
     "FILES_HOME": "its own home folder, and no other files",
     "EXEC": "starting other programs, each held to the same box",
-    "NET_ANON": "outbound streams, over Nym or Anyone only",
+    "NET_ANON": "outbound streams, over Nym or Tor only",
     "NET_LISTEN_LO": "listening on the machine's own loopback",
     "JIT": "making code as it runs",
 }
