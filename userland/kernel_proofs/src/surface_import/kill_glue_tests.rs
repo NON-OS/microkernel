@@ -44,11 +44,15 @@ fn a_lend_drained_unanswered_is_parked_and_never_unmapped_there() {
 #[test]
 fn a_park_keeps_the_frames_and_only_a_later_answer_unmaps() {
     let park = body(FENCE, "pub(super) fn park(");
-    let hold = park.find("quarantine::hold(phys, len)").expect("frames kept");
+    let hold = park.find("quarantine::hold_lent(phys, len)").expect("frames held");
     let push = park.find("parked.push(").expect("parked");
     assert!(hold < push && !park.contains("unmap"));
     let answered = body(FENCE, "pub(crate) fn answered(");
     assert!(answered.contains("i.pid == driver && fenced(at, sent_at)"));
+    // O-K11: the hold ends only after the unmap, its invalidation waited on.
+    let unmap = answered.find("confine::unmap(i.pid, i.iova, i.length, true)").expect("unmap");
+    let release = answered.find("release(&i.runs)").expect("the hold released");
+    assert!(unmap < release);
 }
 
 #[test]

@@ -14,10 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Physical runs a device may still reach because an IOMMU unmap of them
-//! failed. The allocator never hands them out again: a free of a frame in
-//! one leaves its bit set. Empty on every machine whose units answer, so
-//! the free path pays one atomic load.
+//! Physical runs a device may still reach. Kept runs, whose IOMMU unmap
+//! failed, never return to the allocator. Lent runs, a block lend parked
+//! until the next answer of its driver, return once that answer fences the read
+//! and the lend is unmapped (`release_lent`). A free of a frame held either
+//! way is swallowed and recorded; the release of a lent run makes the recorded
+//! frees no other hold still meets. Empty on every machine whose units
+//! answer and whose drivers finish their reads, so the free path pays one
+//! atomic load.
 
 extern crate alloc;
 
@@ -27,19 +31,51 @@ use spin::Mutex;
 
 #[path = "quarantine_rule.rs"]
 mod rule;
+#[path = "quarantine_lent.rs"]
+mod lent;
+
+pub(crate) use lent::Swallowed;
 
 static ANY: AtomicBool = AtomicBool::new(false);
-static RUNS: Mutex<Vec<(u64, u64)>> = Mutex::new(Vec::new());
+static HELD: Mutex<lent::Held> =
+    Mutex::new(lent::Held { kept: Vec::new(), lent: Vec::new(), swallowed: Vec::new() });
 
 /// Keep `[start, start + len)` out of the allocator for good. Called outside
 /// the lock of the allocator; the frames of the run may still be allocated to their
-/// owner, whose free of them is then a no-op.
+/// owner, whose free of them is then swallowed.
 pub fn hold(start: u64, len: u64) {
-    rule::add(&mut RUNS.lock(), start, len);
+    rule::add(&mut HELD.lock().kept, start, len);
     ANY.store(true, Ordering::Release);
 }
 
-/// Whether any frame of `[start, start + len)` is held.
-pub fn holds(start: u64, len: u64) -> bool {
-    ANY.load(Ordering::Acquire) && rule::meets(&RUNS.lock(), start, len)
+/// Hold `[start, start + len)` for a parked lend, until `release_lent`.
+pub fn hold_lent(start: u64, len: u64) {
+    if len != 0 {
+        HELD.lock().lent.push((start, len));
+        ANY.store(true, Ordering::Release);
+    }
+}
+
+/// Called by the allocator free, under its lock: true when the free is
+/// swallowed because a device may still reach part of it.
+pub(crate) fn swallow(f: Swallowed) -> bool {
+    ANY.load(Ordering::Acquire) && HELD.lock().swallow(f)
+}
+
+/// The parked lend holding `[start, start + len)` is unmapped: its hold
+/// ends, and every free it swallowed that no other hold meets is made now,
+/// after the lock of the quarantine is let go and outside that of the allocator.
+pub fn release_lent(start: u64, len: u64) {
+    let due = HELD.lock().release(start, len);
+    for f in due {
+        let frame = super::Frame(f.start);
+        let done = match (f.run, f.zero) {
+            (true, _) => super::allocator::phys_free_contiguous(f.start, f.frames as usize),
+            (false, true) => super::allocator::phys_free_zeroed(frame),
+            (false, false) => super::allocator::phys_deallocate_frame(frame),
+        };
+        if done.is_err() {
+            crate::sys::serial::println(b"[DMA] a frame freed under a lend's hold did not go back");
+        }
+    }
 }

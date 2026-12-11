@@ -29,12 +29,12 @@ use super::table_rule::Import;
 static PARKED: Mutex<Vec<(u64, Import)>> = Mutex::new(Vec::new());
 static SEQ: AtomicU64 = AtomicU64::new(0);
 
-/// `i`, taken out before its read was answered: its frames out of the
-/// allocator for good, its map left as it is until the next answer of the driver.
+/// `i`, taken out before its read was answered: its frames held out of the
+/// allocator, its map left as it is until the next answer of the driver.
 pub(super) fn park(i: &Import) {
-    crate::sys::serial::println(b"[DMA] lend parked until its driver answers; frames kept");
+    crate::sys::serial::println(b"[DMA] lend parked until its driver answers; frames held");
     for &(phys, len) in &i.runs {
-        crate::memory::phys::quarantine::hold(phys, len);
+        crate::memory::phys::quarantine::hold_lent(phys, len);
     }
     let mut parked = PARKED.lock();
     let at = SEQ.fetch_add(1, Ordering::AcqRel);
@@ -48,13 +48,16 @@ pub(crate) fn mark() -> u64 {
 }
 
 /// `driver` answered a request sent at `sent_at`: every lend of its parked
-/// before then has had its read served, and leaves the domain.
+/// before then has had its read served, and leaves the domain. Unmapped
+/// with the invalidation waited on, its frames go back (O-K11); a unit that
+/// will not confirm the unmap keeps them for good instead.
 pub(crate) fn answered(driver: u32, sent_at: u64) {
     let out = take(|at, i| i.pid == driver && fenced(at, sent_at));
     for i in &out {
         if !crate::hardware::broker::confine::unmap(i.pid, i.iova, i.length, true) {
             super::drop::quarantine(&i.runs);
         }
+        release(&i.runs);
     }
 }
 
@@ -67,6 +70,18 @@ pub(super) fn drain(driver: u32, device: Option<u64>) {
         if !crate::hardware::broker::confine::unmap_held(i.pid, i.iova, i.length) {
             super::drop::quarantine(&i.runs);
         }
+        // No answer fences the read now: the frames stay out for good.
+        for &(phys, len) in &i.runs {
+            crate::memory::phys::quarantine::hold(phys, len);
+        }
+        release(&i.runs);
+    }
+}
+
+/// The hold of a parked lend ends; a kept hold on the same frames outlasts it.
+fn release(runs: &[(u64, u64)]) {
+    for &(phys, len) in runs {
+        crate::memory::phys::quarantine::release_lent(phys, len);
     }
 }
 

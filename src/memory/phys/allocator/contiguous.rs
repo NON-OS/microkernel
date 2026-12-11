@@ -14,6 +14,7 @@
 use super::super::bitmap;
 use super::super::constants::PAGE_SIZE_U64;
 use super::super::error::{PhysAllocError, PhysAllocResult};
+use super::super::quarantine::Swallowed;
 use super::super::types::{AllocFlags, AllocatorState, Frame};
 use super::zeroing::zero_frame;
 
@@ -91,8 +92,10 @@ pub fn free_contiguous(
     if allocated != Some(true) {
         return Err(PhysAllocError::DoubleFree);
     }
-    // A device may still read part of it: the whole run stays allocated.
-    if super::super::quarantine::holds(phys_addr, (frame_count as u64).saturating_mul(PAGE_SIZE_U64)) {
+    // A device may still read part of it: the whole run stays allocated,
+    // its free recorded for the release of a lend to make.
+    let f = Swallowed { start: phys_addr, frames: frame_count as u64, run: true, zero: false };
+    if super::super::quarantine::swallow(f) {
         return Ok(());
     }
     if !bitmap::clear_bit_range(&mut bits, start_idx, frame_count) {

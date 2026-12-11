@@ -14,6 +14,7 @@
 use super::super::constants::PAGE_SIZE_U64;
 use super::super::error::{PhysAllocError, PhysAllocResult};
 use super::super::types::{AllocFlags, AllocatorState, Frame};
+use super::super::quarantine::Swallowed;
 use super::zeroing::zero_frame;
 
 pub fn allocate_frame(state: &mut AllocatorState, flags: AllocFlags) -> Option<Frame> {
@@ -70,8 +71,10 @@ fn deallocate_checked(state: &mut AllocatorState, frame: Frame, zero: bool) -> P
     if !bits.test(idx) {
         return Err(PhysAllocError::DoubleFree);
     }
-    // A device may still read it: it stays allocated, never handed out again.
-    if super::super::quarantine::holds(frame.addr(), PAGE_SIZE_U64) {
+    // A device may still read it: it stays allocated, its free recorded
+    // for the release of a lend to make (quarantine::release_lent).
+    let f = Swallowed { start: frame.addr(), frames: 1, run: false, zero };
+    if super::super::quarantine::swallow(f) {
         return Ok(());
     }
     if zero {

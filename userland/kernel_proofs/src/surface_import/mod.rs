@@ -22,6 +22,7 @@
 
 #[path = "../../../../src/hardware/broker/dma/import/out_rule.rs"]
 pub mod out_rule;
+pub mod quarantine;
 #[path = "../../../../src/memory/phys/quarantine_rule.rs"]
 pub mod quarantine_rule;
 #[path = "../../../../src/hardware/broker/dma/import/rule.rs"]
@@ -43,6 +44,8 @@ mod kill_model;
 mod kill_tests;
 #[cfg(test)]
 mod lend_tests;
+#[cfg(test)]
+mod quarantine_lent_tests;
 #[cfg(test)]
 mod model;
 #[cfg(test)]

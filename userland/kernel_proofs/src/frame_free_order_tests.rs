@@ -26,7 +26,7 @@ fn the_allocator_checks_then_zeroes_then_frees() {
     let body = &PHYS[PHYS.find("fn deallocate_checked(").expect("the checked free")..];
     let at = |s: &str| body.find(s).unwrap_or(usize::MAX);
     let double = at("return Err(PhysAllocError::DoubleFree);");
-    let quarantine = at("quarantine::holds(frame.addr(), PAGE_SIZE_U64)");
+    let quarantine = at("quarantine::swallow(f)");
     let zero = at("zero_frame(frame);");
     let clear = at("bits.clear(idx);");
     assert!(double < quarantine && quarantine < zero && zero < clear && clear < usize::MAX);
