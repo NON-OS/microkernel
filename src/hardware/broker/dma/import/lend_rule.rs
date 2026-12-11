@@ -50,6 +50,24 @@ pub(crate) enum LendRefusal {
     Short,
     /// The domain had no room or would not map the run.
     Failed,
+    /// The domain of the driver holds HELD_PAGES_MAX pages of runs from reads it
+    /// did not answer: nothing more is lent to it until it restarts.
+    Held,
+}
+
+/// The most pages of IOVA runs the domain of a driver holds from lends whose
+/// reads it did not answer, which come back only when it restarts: four
+/// whole lends.
+pub(crate) const HELD_PAGES_MAX: usize = 4096;
+
+/// Whether a lend of `wanted` pages may be made to a domain that holds
+/// `held` pages already: never past HELD_PAGES_MAX, so a driver that keeps
+/// failing reads runs out of nothing but the direct path.
+pub(crate) fn admit_held(held: usize, wanted: usize) -> Result<(), LendRefusal> {
+    match held.checked_add(wanted) {
+        Some(total) if total <= HELD_PAGES_MAX => Ok(()),
+        _ => Err(LendRefusal::Held),
+    }
 }
 
 /// The device side, asked first: whether the driver holds one drive ready,

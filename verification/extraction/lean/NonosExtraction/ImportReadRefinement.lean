@@ -253,6 +253,29 @@ theorem only_the_read_s_pages_are_lent (held wanted : Std.Usize)
     have heq : held = wanted := by apply UScalar.eq_of_val_eq; omega
     simp [hl, heq]
 
+/-- A lend is made to the domain of a driver only while the runs it holds from
+    unanswered reads, with the pages of this lend, stay within four lends. -/
+theorem admit_held_ok (held wanted : Std.Usize) :
+    lend_rule.admit_held held wanted = ok (.Ok ()) ↔ held.val + wanted.val ≤ 4096 := by
+  have hs := core.num.checked_add_UScalar_bv_spec held wanted
+  have hm : lend_rule.HELD_PAGES_MAX = 4096#usize := by simp [lend_rule.HELD_PAGES_MAX]
+  have hu : 4096 < UScalar.max UScalarTy.Usize := by scalar_tac
+  unfold lend_rule.admit_held
+  simp only [lift, hm, Usize.checked_add, bind_tc_ok]
+  cases h : core.num.checked_add_UScalar held wanted with
+  | none =>
+    simp only [h] at hs
+    simp only [ok.injEq, reduceCtorEq, false_iff, not_le]
+    omega
+  | some z =>
+    simp only [h] at hs
+    obtain ⟨_, hz, _⟩ := hs
+    by_cases hl : z ≤ 4096#usize
+    · have : z.val ≤ 4096 := hl
+      simp [hl]; omega
+    · have : 4096 < z.val := Nat.lt_of_not_le hl
+      simp [hl]; omega
+
 #print axioms NonosExtraction.ImportReadRefinement.div_ceil_val
 #print axioms NonosExtraction.ImportReadRefinement.plan_ok
 #print axioms NonosExtraction.ImportReadRefinement.every_sector_read_lies_in_the_extent
@@ -261,4 +284,5 @@ theorem only_the_read_s_pages_are_lent (held wanted : Std.Usize)
 #print axioms NonosExtraction.ImportReadRefinement.admit_surface_ok
 #print axioms NonosExtraction.ImportReadRefinement.a_read_only_share_lends_nothing
 #print axioms NonosExtraction.ImportReadRefinement.only_the_read_s_pages_are_lent
+#print axioms NonosExtraction.ImportReadRefinement.admit_held_ok
 end NonosExtraction.ImportReadRefinement

@@ -51,7 +51,7 @@ inductive import_read_rule.Refusal where
 | Overflow : import_read_rule.Refusal
 
 /-- [nonos_import_read::lend_rule::LendRefusal]
-    Source: 'src/../../../../src/hardware/broker/dma/import/lend_rule.rs', lines 37:0-53:1 -/
+    Source: 'src/../../../../src/hardware/broker/dma/import/lend_rule.rs', lines 37:0-56:1 -/
 @[discriminant isize]
 inductive lend_rule.LendRefusal where
 | NoDevice : lend_rule.LendRefusal
@@ -61,5 +61,6 @@ inductive lend_rule.LendRefusal where
 | Size : lend_rule.LendRefusal
 | Short : lend_rule.LendRefusal
 | Failed : lend_rule.LendRefusal
+| Held : lend_rule.LendRefusal
 
 end nonos_import_read

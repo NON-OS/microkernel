@@ -50,6 +50,9 @@ fn errno_of(e: DirectError) -> i64 {
         DirectError::Volume(v) => errno(v),
         DirectError::Bounds(_) => ERRNO_INVAL,
         DirectError::Lend(LendRefusal::NoDevice | LendRefusal::Unconfined) => ERRNO_NODEV,
+        // The domain of the driver holds too much from unanswered reads: the
+        // direct path waits on its restart, the copying one does not.
+        DirectError::Lend(LendRefusal::Held) => ERRNO_NODEV,
         DirectError::Lend(LendRefusal::NotAttached | LendRefusal::NotWritable) => ERRNO_PERM,
         DirectError::Lend(LendRefusal::Size | LendRefusal::Short) => ERRNO_INVAL,
         DirectError::Lend(LendRefusal::Failed) => ERRNO_NOMEM,

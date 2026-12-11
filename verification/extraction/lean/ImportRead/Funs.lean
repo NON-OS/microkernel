@@ -177,8 +177,27 @@ def import_read_rule.plan
 @[global_simps, irreducible]
 def lend_rule.LEND_PAGES_MAX : Std.Usize := 1024#usize
 
+/-- [nonos_import_read::lend_rule::HELD_PAGES_MAX]
+    Source: 'src/../../../../src/hardware/broker/dma/import/lend_rule.rs', lines 61:0-61:46 -/
+@[global_simps, irreducible]
+def lend_rule.HELD_PAGES_MAX : Std.Usize := 4096#usize
+
+/-- [nonos_import_read::lend_rule::admit_held]:
+    Source: 'src/../../../../src/hardware/broker/dma/import/lend_rule.rs', lines 66:0-71:1 -/
+def lend_rule.admit_held
+  (held : Std.Usize) (wanted : Std.Usize) :
+  Result (core.result.Result Unit lend_rule.LendRefusal)
+  := do
+  let o ← lift (Usize.checked_add held wanted)
+  match o with
+  | none => ok (core.result.Result.Err lend_rule.LendRefusal.Held)
+  | some total =>
+    if total <= lend_rule.HELD_PAGES_MAX
+    then ok (core.result.Result.Ok ())
+    else ok (core.result.Result.Err lend_rule.LendRefusal.Held)
+
 /-- [nonos_import_read::lend_rule::admit]:
-    Source: 'src/../../../../src/hardware/broker/dma/import/lend_rule.rs', lines 57:0-63:1 -/
+    Source: 'src/../../../../src/hardware/broker/dma/import/lend_rule.rs', lines 75:0-81:1 -/
 def lend_rule.admit
   (held : Bool) (iommu : Bool) :
   Result (core.result.Result Unit lend_rule.LendRefusal)
@@ -191,7 +210,7 @@ def lend_rule.admit
   else ok (core.result.Result.Err lend_rule.LendRefusal.NoDevice)
 
 /-- [nonos_import_read::lend_rule::admit_surface]:
-    Source: 'src/../../../../src/hardware/broker/dma/import/lend_rule.rs', lines 68:0-87:1 -/
+    Source: 'src/../../../../src/hardware/broker/dma/import/lend_rule.rs', lines 86:0-105:1 -/
 def lend_rule.admit_surface
   (attached : Bool) (writable : Bool) (held : Std.Usize) (wanted : Std.Usize) :
   Result (core.result.Result Unit lend_rule.LendRefusal)
@@ -213,7 +232,7 @@ def lend_rule.admit_surface
   else ok (core.result.Result.Err lend_rule.LendRefusal.NotAttached)
 
 /-- [nonos_import_read::lend_rule::lent_pages]:
-    Source: 'src/../../../../src/hardware/broker/dma/import/lend_rule.rs', lines 91:0-93:1 -/
+    Source: 'src/../../../../src/hardware/broker/dma/import/lend_rule.rs', lines 109:0-111:1 -/
 def lend_rule.lent_pages
   (held : Std.Usize) (wanted : Std.Usize) : Result Std.Usize := do
   ok (core.cmp.impls.OrdUsize.min wanted held)

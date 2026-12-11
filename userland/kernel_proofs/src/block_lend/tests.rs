@@ -116,3 +116,19 @@ fn a_read_the_driver_did_not_answer_keeps_its_range_out_of_reuse() {
     assert_eq!(after_read::<()>(&Ok(())), AfterRead::GiveBack);
     assert_eq!(after_read(&Err(())), AfterRead::Hold);
 }
+
+#[test]
+fn a_domain_holding_too_much_is_lent_nothing_more() {
+    // Runs held after unanswered reads come back only when the driver
+    // restarts: past HELD_PAGES_MAX held pages, nothing more is lent to it,
+    // by name, and the reader reads the copying way.
+    use super::rule::{admit_held, HELD_PAGES_MAX};
+    assert_eq!(HELD_PAGES_MAX, 4 * LEND_PAGES_MAX, "four whole lends");
+    for held in [0, 1, HELD_PAGES_MAX - LEND_PAGES_MAX, HELD_PAGES_MAX - 1, HELD_PAGES_MAX] {
+        for wanted in [1, 2, LEND_PAGES_MAX] {
+            let want = if held + wanted > HELD_PAGES_MAX { Err(LendRefusal::Held) } else { Ok(()) };
+            assert_eq!(admit_held(held, wanted), want, "{held} {wanted}");
+        }
+    }
+    assert_eq!(admit_held(usize::MAX, 1), Err(LendRefusal::Held), "no wrap");
+}

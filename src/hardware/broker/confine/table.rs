@@ -45,13 +45,17 @@ pub(super) struct Capsule {
     /// It holds neither Dma nor Mmio (port_only.rs): its devices block no
     /// group but across a shared conventional bus.
     pub port_only: bool,
+    /// Bytes of IOVA held, never given back, from block lends whose reads
+    /// the driver did not answer (unmap.rs `unmap_held`).
+    pub held: u64,
 }
 
 impl Capsule {
     /// Before its first grant: nothing mapped, the whole space ahead of it.
     pub(super) fn new(pid: u32, domain: IommuDomain, port_only: bool) -> Self {
         let (devices, holes, rmrr, reserved) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
-        Self { pid, domain, devices, next_iova: IOVA_BASE, holes, rmrr, reserved, port_only }
+        let held = 0;
+        Self { pid, domain, devices, next_iova: IOVA_BASE, holes, rmrr, reserved, port_only, held }
     }
 
     /// Every IOVA span its RMRR regions and reserved ranges hold, `(start, end)`.

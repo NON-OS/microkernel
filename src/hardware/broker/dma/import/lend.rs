@@ -21,13 +21,14 @@
 //! takes an import out takes a lend out too: the reader letting the surface
 //! go or exiting, the drive released, the driver gone.
 
-use super::lend_rule::{admit, admit_surface, lent_pages, unmade, LendRefusal, Unmade};
+use super::lend_rule::{admit, admit_held, admit_surface, lent_pages, unmade};
+use super::lend_rule::{LendRefusal, Unmade};
 use super::lend_rule::{DEVICE_READS, DEVICE_WRITES};
 use super::records::{allocate_id, RECORDS};
 use super::runs::{runs, PAGE};
 use super::table_rule::{take_one, Import};
 use crate::hardware::broker::claim;
-use crate::hardware::broker::confine::{map_import, unmap_held, NoAddress};
+use crate::hardware::broker::confine::{held_bytes, map_import, unmap_held, NoAddress};
 use crate::kernel_core::surface_registry::pin::import_view::with_attached;
 use crate::kernel_core::surface_registry::share::may_write;
 
@@ -52,6 +53,8 @@ pub(crate) fn lend_surface(
     let held = claim::lookup_held(driver);
     let iommu = crate::memory::iommu::capabilities().enforcing;
     admit(held.is_some(), iommu)?;
+    let runs_held = usize::try_from(held_bytes(driver) / PAGE).unwrap_or(usize::MAX);
+    admit_held(runs_held, pages)?;
     let (device_id, epoch) = held.as_ref().map_or((0, 0), |c| (c.device_id, c.epoch));
     let lent = with_attached(lender, handle, |attached, frames| {
         // Under the gate, as attach_surface asks it: no share is taken back

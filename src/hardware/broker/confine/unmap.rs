@@ -46,5 +46,12 @@ pub(in crate::hardware::broker) fn unmap_held(pid: u32, iova: u64, length: u64) 
     let Some(c) = all.iter_mut().find(|c| c.pid == pid) else {
         return true;
     };
-    c.domain.unmap(iova, length as usize).is_ok()
+    let out = c.domain.unmap(iova, length as usize).is_ok();
+    c.held = c.held.saturating_add(length);
+    out
+}
+
+/// Bytes of IOVA `pid` domain holds from reads its driver did not answer.
+pub(in crate::hardware::broker) fn held_bytes(pid: u32) -> u64 {
+    CAPSULES.lock().iter().find(|c| c.pid == pid).map_or(0, |c| c.held)
 }
