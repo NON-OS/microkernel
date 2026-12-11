@@ -19,7 +19,8 @@ mod own_caps;
 
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_capsule_load, mk_getpid, CapsuleLoadRequest};
+use nonos_libc::mk_getpid;
+use nonos_libc::slice::spawn::capsule_load;
 
 use crate::protocol::{encode_response, Request, EINVAL};
 use artifacts::Artifacts;
@@ -58,10 +59,7 @@ pub fn load_by_name(req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let Some(caps) = own_caps::asked(caps, &artifacts.manifest) else {
         return encode_response(req.seq, EINVAL, &[]);
     };
-    let load = artifacts.request(caps, args, sender_pid);
-    // The blobs in `artifacts` stay owned by this stack frame until the
-    // syscall returns, so the copy of the kernel reads live memory.
-    let rc = mk_capsule_load(&load as *const CapsuleLoadRequest);
+    let rc = capsule_load(&artifacts.signed(), caps, args, sender_pid);
     if rc < 0 {
         return encode_response(req.seq, rc as i32, &[]);
     }

@@ -19,7 +19,7 @@
 use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs::read_file;
-use nonos_libc::CapsuleLoadRequest;
+use nonos_libc::slice::spawn::Signed;
 
 // A capsule ELF can be several MB, so the caller sends only the name and the
 // blobs are read here from the store, one file at a time, never over IPC.
@@ -46,21 +46,9 @@ impl Artifacts {
         Some(Self { elf, cert, manifest, trailer })
     }
 
-    pub(super) fn request(&self, caps: u64, args: &[u8], on_behalf_of: u32) -> CapsuleLoadRequest {
-        CapsuleLoadRequest {
-            elf_ptr: self.elf.as_ptr() as u64,
-            cert_ptr: self.cert.as_ptr() as u64,
-            manifest_ptr: self.manifest.as_ptr() as u64,
-            trailer_ptr: self.trailer.as_ptr() as u64,
-            requested_caps: caps,
-            args_ptr: if args.is_empty() { 0 } else { args.as_ptr() as u64 },
-            elf_len: self.elf.len() as u32,
-            cert_len: self.cert.len() as u32,
-            manifest_len: self.manifest.len() as u32,
-            trailer_len: self.trailer.len() as u32,
-            args_len: args.len() as u32,
-            on_behalf_of,
-        }
+    /// The four files as the slices `capsule_load` reads.
+    pub(super) fn signed(&self) -> Signed<'_> {
+        Signed { elf: &self.elf, cert: &self.cert, manifest: &self.manifest, trailer: &self.trailer }
     }
 }
 
