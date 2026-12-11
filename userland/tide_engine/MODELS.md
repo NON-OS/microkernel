@@ -55,6 +55,20 @@ Q5_0, which every class reads.
 | qwen3-8b | Qwen3-8B-Q4_K_M.gguf | 5027783488 | d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785 | Qwen/Qwen3-8B-GGUF |
 | qwen3-30b-a3b | Qwen3-30B-A3B-Q4_K_M.gguf | 18556685824 | 0d003f6662faee786ed5da3e31b29c978de5ae5d275c8794c606a7f3c01aa8f5 | Qwen/Qwen3-30B-A3B-GGUF |
 
+## Provers
+
+| Tier | File | Bytes | SHA-256 | Source |
+|---|---|---|---|---|
+| prover-7b | DeepSeek-Prover-V2-7B-Q4_K_M.gguf | 4223362304 | 1f6039c37ea4197436b3f4fa707afbb83a285c9173a60583e5df063ba432b2d9 | unsloth/DeepSeek-Prover-V2-7B-GGUF |
+
+DeepSeek-Prover-V2-7B writes Lean 4 proofs. It is the `llama`
+architecture with DeepSeek byte-level tokenizer (`deepseek-llm`), which
+the engine runs: its first 64 greedy tokens on a Lean goal equal
+those of llama.cpp, with and without flash attention. Its fallback is the
+qwen3-8b reviewer above. Like the other DeepSeek files it is a third-party
+conversion of `deepseek-ai` weights, and the personality does not pin it
+yet.
+
 ## Drafts
 
 Always resident, they propose tokens the wave then checks.

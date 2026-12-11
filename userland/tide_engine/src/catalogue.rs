@@ -62,6 +62,7 @@ pub const MODELS: &[Entry] = &[
     Entry { tier: "qwen3-4b", file: "Qwen3-4B-Q4_K_M.gguf", bytes: 2497280256, sha256: "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5" },
     Entry { tier: "qwen3-8b", file: "Qwen3-8B-Q4_K_M.gguf", bytes: 5027783488, sha256: "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785" },
     Entry { tier: "qwen3-30b-a3b", file: "Qwen3-30B-A3B-Q4_K_M.gguf", bytes: 18556685824, sha256: "0d003f6662faee786ed5da3e31b29c978de5ae5d275c8794c606a7f3c01aa8f5" },
+    Entry { tier: "prover-7b", file: "DeepSeek-Prover-V2-7B-Q4_K_M.gguf", bytes: 4223362304, sha256: "1f6039c37ea4197436b3f4fa707afbb83a285c9173a60583e5df063ba432b2d9" },
     Entry { tier: "qwen3-0.6b", file: "Qwen3-0.6B-Q8_0.gguf", bytes: 639446688, sha256: "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031" },
     Entry { tier: "qwen3-1.7b", file: "Qwen3-1.7B-Q8_0.gguf", bytes: 1834426016, sha256: "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a" },
 ];
