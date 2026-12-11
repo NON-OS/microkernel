@@ -59,6 +59,7 @@ wire_enum!(
         ArmNeon = 16,
         ArmDot = 17,
         ArmSme = 18,
+        Wasm128 = 32,
     }
 );
 

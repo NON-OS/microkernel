@@ -46,7 +46,7 @@ pub fn dot8(a: &[f32], b: &[f32]) -> f32 {
     pairwise(acc)
 }
 
-fn widen(h: &[u16], out: &mut [f32]) {
+pub(super) fn widen(h: &[u16], out: &mut [f32]) {
     out.iter_mut().zip(h).for_each(|(o, h)| *o = f16_to_f32(*h));
 }
 

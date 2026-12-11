@@ -47,6 +47,7 @@ fn say_row(line: &mut Vec<u8>, row: &[i32; 16]) {
 fn name(class: CpuClass) -> &'static [u8] {
     match class {
         CpuClass::ArmSme => b"sme",
+        CpuClass::Wasm128 => b"wasm128",
         CpuClass::ArmDot => b"dot",
         CpuClass::ArmNeon => b"neon",
         _ => b"other",

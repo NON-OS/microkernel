@@ -19,6 +19,13 @@
 use super::Kernels;
 use tide_abi::CpuClass;
 
+#[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
+#[path = "wasm128.rs"]
+mod wasm128;
+#[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
+#[path = "wasm128_sums.rs"]
+mod wasm128_sums;
+
 /// Whether this CPU can run `class`.
 pub fn available(class: CpuClass) -> bool {
     match class {
@@ -35,6 +42,8 @@ pub fn available(class: CpuClass) -> bool {
         CpuClass::ArmNeon | CpuClass::ArmDot | CpuClass::ArmSme => {
             super::class_arm::available(class)
         }
+        #[cfg(target_arch = "wasm32")]
+        CpuClass::Wasm128 => cfg!(target_feature = "simd128"),
         _ => false,
     }
 }
@@ -55,6 +64,7 @@ const BUILT: &[CpuClass] = &[
     CpuClass::ArmSme,
     CpuClass::ArmNeon,
     CpuClass::ArmDot,
+    CpuClass::Wasm128,
 ];
 
 /// The kernels of `class`, or None when this CPU or build cannot run it.
@@ -78,6 +88,8 @@ pub fn kernels(class: CpuClass) -> Option<&'static Kernels> {
         CpuClass::ArmDot => Some(&super::arm_dot::DOT),
         #[cfg(target_arch = "aarch64")]
         CpuClass::ArmSme => Some(&super::arm_sme_table::SME),
+        #[cfg(all(target_arch = "wasm32", target_feature = "simd128"))]
+        CpuClass::Wasm128 => Some(&wasm128::WASM128),
         _ => None,
     }
 }
