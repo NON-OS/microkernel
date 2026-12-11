@@ -27,7 +27,7 @@ use nonos_toolkit::decorations::{content_rect, content_rect_at};
 
 macro_rules! fixed {
     ($($m:ident = $path:literal;)*) => {
-        $(#[path = $path] mod $m;)*
+        $(#[path = $path] pub(crate) mod $m;)*
         pub(crate) const FIXED: &[(&str, fn() -> AppManifest, u32, u32)] =
             &[$((stringify!($m), $m::manifest, $m::WIDTH, $m::HEIGHT)),*];
     };

@@ -22,14 +22,30 @@
 
 #[path = "../../../capsule_game_2048/src/game/decimal.rs"]
 mod decimal;
-#[path = "../../../capsule_game_2048/src/game/manifest.rs"]
-mod manifest;
+// The window size the board is laid out at, from the one mount of the
+// the manifest of the game (app_windows.rs).
+use crate::app_windows::game_2048 as manifest;
 mod paint {
     include!("../../../capsule_game_2048/src/game/paint.rs");
 
     pub fn tile(r: &Roles, v: u64) -> (u32, u32) {
         let tile = tile_color(r, v);
         (tile, tile_ink(r, tile))
+    }
+
+    /// The board painted whole at its opening size with `v` in its top left
+    /// cell: the colour drawn just inside the corner of that tile, clear of its
+    /// digits, and the colour the palette gives `v`.
+    pub fn top_left_tile(v: u64) -> (u32, u32) {
+        let (w, h) = (scale().px(LAYOUT_W), scale().px(LAYOUT_H));
+        let mut px = vec![0u32; (w * h) as usize];
+        let mut fb = PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h };
+        let mut board = [[0u64; 4]; 4];
+        board[0][0] = v;
+        let game = Game::<4>::from_existing(&board, 0).expect("a board the game takes");
+        paint(&mut fb, &game, false);
+        let (x, y) = (scale().px(ORIGIN_X) + 1, scale().px(ORIGIN_Y) + 1);
+        (px[(y * w + x) as usize], tile_color(&roles(), v))
     }
 }
 
@@ -70,6 +86,14 @@ fn every_tiles_digits_read_on_it() {
             let got = contrast(ink, tile);
             assert!(got >= 4.5, "{at}, tile {v}: {ink:08X} on {tile:08X} is {got:.2}:1");
         }
+    }
+}
+
+#[test]
+fn a_tile_is_painted_in_the_colour_the_palette_gives_it() {
+    for v in [0].into_iter().chain(VALUES) {
+        let (drawn, palette) = paint::top_left_tile(v);
+        assert_eq!(drawn, palette, "tile {v}: drawn {drawn:08X}, palette {palette:08X}");
     }
 }
 
