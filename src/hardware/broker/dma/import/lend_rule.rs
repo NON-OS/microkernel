@@ -110,3 +110,24 @@ pub(crate) fn after_read<E>(done: &Result<(), E>) -> AfterRead {
         Err(_) => AfterRead::Hold,
     }
 }
+
+/// What the remapping unit left of a lend map it did not make.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Unmade {
+    /// No unit confines the drive: nothing was mapped.
+    Unconfined,
+    /// The unit refused the run and took back what it had mapped.
+    Failed,
+    /// The unit mapped part of the run and would not take it back.
+    Stranded,
+}
+
+/// The refusal a map the unit did not make answers, and whether the
+/// the frames of the surface are quarantined: a stranded run leaves them reachable.
+pub(crate) fn unmade(u: Unmade) -> (LendRefusal, bool) {
+    match u {
+        Unmade::Unconfined => (LendRefusal::Unconfined, false),
+        Unmade::Failed => (LendRefusal::Failed, false),
+        Unmade::Stranded => (LendRefusal::Failed, true),
+    }
+}

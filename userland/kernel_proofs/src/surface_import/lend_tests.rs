@@ -110,7 +110,7 @@ fn the_drive_writes_only_inside_its_lend_and_reads_nothing_of_it() {
 
 #[test]
 fn a_refused_lend_names_why() {
-    use super::lend_rule::{admit, admit_surface, LendRefusal};
+    use crate::block_lend::rule::{admit, admit_surface, LendRefusal};
     let all = [
         admit(false, true),
         admit(true, false),

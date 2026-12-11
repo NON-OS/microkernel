@@ -20,5 +20,10 @@
 #[path = "../../../../src/hardware/broker/dma/import/lend_rule.rs"]
 pub mod rule;
 
+/// the read surface of engine.tide, which one lend carries whole.
+#[cfg(test)]
+#[path = "../../../capsule_tide/src/direct/blocks.rs"]
+mod tide_blocks;
+
 #[cfg(test)]
 mod tests;

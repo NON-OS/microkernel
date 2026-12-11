@@ -15,12 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The refusals of a block lend, in the order the kernel asks them: the drive
 //! side before the surface, every combination of both, and the page ceiling
-//! at its edges.
+//! at its edges, against the read surface engine.tide reads through. That
+//! the drive writes a lent frame and never reads it is held through the
+//! IOMMU model, in surface_import::lend_tests.
 
 use super::rule::{
-    admit, admit_surface, after_read, lent_pages, AfterRead, LendRefusal, DEVICE_READS,
-    DEVICE_WRITES, LEND_PAGES_MAX,
+    admit, admit_surface, after_read, lent_pages, unmade, AfterRead, LendRefusal, Unmade,
+    LEND_PAGES_MAX,
 };
+use super::tide_blocks::SURFACE;
+use crate::import_read::rule::{plan, Ask, Extent, PAGE, SECTOR};
 
 #[test]
 fn nothing_is_lent_to_an_unheld_or_unconfined_drive() {
@@ -79,30 +83,28 @@ fn a_surface_shorter_than_the_read_is_refused_by_name() {
 }
 
 #[test]
-fn the_drive_writes_a_lent_frame_and_never_reads_it() {
-    let access = (DEVICE_READS, DEVICE_WRITES);
-    assert_eq!(access, (false, true));
+fn a_full_read_surface_is_one_lend_at_the_ceiling() {
+    // engine.tide reads through a surface of SURFACE bytes: a read that
+    // fills it plans to exactly the pages of the ceiling and is lent, one sector
+    // more is refused before anything is lent.
+    let surface_pages = (SURFACE / PAGE) as usize;
+    let extent = Extent { lba: 0, bytes: 2 * SURFACE };
+    let ceiling = LEND_PAGES_MAX as u64;
+    let ask = |len| Ask { offset: 0, len, buf: 0, buf_len: ceiling * PAGE };
+    let full = plan(extent, ask(SURFACE), ceiling).unwrap();
+    assert_eq!(full.pages as usize, LEND_PAGES_MAX);
+    assert_eq!(admit_surface(true, true, surface_pages, full.pages as usize), Ok(()));
+    assert!(plan(extent, ask(SURFACE + SECTOR), ceiling).is_err());
 }
 
 #[test]
-fn the_ceiling_is_the_block_class_s_four_mebibytes() {
-    assert_eq!(LEND_PAGES_MAX * 4096, 4 << 20);
-}
-
-#[test]
-fn a_map_the_unit_refused_is_its_own_refusal() {
-    let every = [
-        LendRefusal::NoDevice,
-        LendRefusal::Unconfined,
-        LendRefusal::NotAttached,
-        LendRefusal::NotWritable,
-        LendRefusal::Size,
-        LendRefusal::Short,
-        LendRefusal::Failed,
-    ];
-    for (i, a) in every.iter().enumerate() {
-        assert!(every[i + 1..].iter().all(|b| a != b), "{a:?} named twice");
-    }
+fn a_map_the_unit_did_not_make_is_answered_by_what_it_left() {
+    // Unconfined and a clean failure leave nothing reachable; a run the
+    // unit half mapped and would not take back leaves the frames reachable,
+    // so they are quarantined, and the reader is told only that it failed.
+    assert_eq!(unmade(Unmade::Unconfined), (LendRefusal::Unconfined, false));
+    assert_eq!(unmade(Unmade::Failed), (LendRefusal::Failed, false));
+    assert_eq!(unmade(Unmade::Stranded), (LendRefusal::Failed, true));
 }
 
 #[test]

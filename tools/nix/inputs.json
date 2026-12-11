@@ -8083,6 +8083,7 @@
    "userland/capsule_terminal/Capsule.mk",
    "userland/capsule_text_editor/Capsule.mk",
    "userland/capsule_tide/Capsule.mk",
+   "userland/capsule_tide/src/direct/blocks.rs",
    "userland/capsule_tokei/Capsule.mk",
    "userland/capsule_tokio_smoke/Capsule.mk",
    "userland/capsule_user_files/Capsule.mk",

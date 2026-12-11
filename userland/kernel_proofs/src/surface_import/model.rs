@@ -22,7 +22,7 @@ extern crate alloc;
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
 
-use super::lend_rule;
+use crate::block_lend::rule as lend_rule;
 use super::rule::{DEVICE_READS, DEVICE_WRITES};
 use super::runs::{Space, Step, PAGE};
 

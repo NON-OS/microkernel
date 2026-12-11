@@ -21,9 +21,8 @@
 //! takes an import out takes a lend out too: the reader letting the surface
 //! go or exiting, the drive released, the driver gone.
 
-use super::lend_rule::{
-    admit, admit_surface, lent_pages, LendRefusal, DEVICE_READS, DEVICE_WRITES,
-};
+use super::lend_rule::{admit, admit_surface, lent_pages, unmade, LendRefusal, Unmade};
+use super::lend_rule::{DEVICE_READS, DEVICE_WRITES};
 use super::records::{allocate_id, RECORDS};
 use super::runs::{runs, PAGE};
 use super::table_rule::{take_one, Import};
@@ -63,15 +62,17 @@ pub(crate) fn lend_surface(
         let runs = runs(frames.iter().map(|f| f.as_u64()));
         let length = (frames.len() as u64).saturating_mul(PAGE);
         let access = (DEVICE_READS, DEVICE_WRITES);
-        let iova = match map_import(driver, device_id, &runs, length, access) {
-            Ok(iova) => iova,
-            Err(NoAddress::Unconfined) => return Err(LendRefusal::Unconfined),
-            Err(NoAddress::Failed) => return Err(LendRefusal::Failed),
-            Err(NoAddress::Stranded) => {
+        let iova = map_import(driver, device_id, &runs, length, access).map_err(|e| {
+            let (refusal, reachable) = unmade(match e {
+                NoAddress::Unconfined => Unmade::Unconfined,
+                NoAddress::Failed => Unmade::Failed,
+                NoAddress::Stranded => Unmade::Stranded,
+            });
+            if reachable {
                 super::drop::quarantine(&runs);
-                return Err(LendRefusal::Failed);
             }
-        };
+            refusal
+        })?;
         let id = allocate_id();
         let (pid, device_writes) = (driver, DEVICE_WRITES);
         let record =

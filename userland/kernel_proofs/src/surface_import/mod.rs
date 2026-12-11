@@ -22,8 +22,6 @@
 
 #[path = "../../../../src/memory/phys/quarantine_rule.rs"]
 pub mod quarantine_rule;
-#[path = "../../../../src/hardware/broker/dma/import/lend_rule.rs"]
-pub mod lend_rule;
 #[path = "../../../../src/hardware/broker/dma/import/rule.rs"]
 pub mod rule;
 #[path = "../../../../src/hardware/broker/dma/import/runs.rs"]
