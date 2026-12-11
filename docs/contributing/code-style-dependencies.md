@@ -5,7 +5,7 @@ Part of [Code style](code-style.md).
 ## Dependencies
 
 The supply-chain job runs `cargo deny check` against `deny.toml` through
-`run_logged` (`nonos-verify/src/supply_chain.rs:25-27`). On a machine without
+`run_logged` ([`nonos-verify/src/supply_chain.rs:6-8`](../../nonos-verify/src/supply_chain.rs#L6-L8 "run_logged")). On a machine without
 `cargo-deny` it does not fail: it records the policy check as `Status::Gap`
 (`nonos-verify/src/supply_chain.rs:28-31`). The flake development shell
 carries the tool, and CI runs the job inside that shell. The header of

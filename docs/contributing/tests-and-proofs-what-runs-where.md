@@ -44,7 +44,7 @@ Not tested in this release.
 
 On a macOS host the two [TPM](../overview/glossary-stark-proof.md#tpm) proof
 crates are left out, because the software TPM tools they drive build only for
-Linux (`needsTpm`, `tools/nix/checks.nix:99-102`).
+Linux (`needsTpm`, [`tools/nix/checks.nix:28-31`](../../tools/nix/checks.nix#L28-L31 "needsTpm")).
 
 ## What to run for a change
 

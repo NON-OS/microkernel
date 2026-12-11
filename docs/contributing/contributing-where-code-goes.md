@@ -15,24 +15,24 @@ Part of [Contributing to NONOS](README.md).
 
 The kernel does not host drivers. `src/drivers/` may hold only `pci`, `security`
 and `virtio_rng`, and the static checks fail on anything else
-(`unexpected_drivers`, `nonos-ci/run-static-checks.sh:179-190`). `src/services/`
+(`unexpected_drivers`, [`nonos-ci/run-static-checks.sh:207-218`](../../nonos-ci/run-static-checks.sh#L207-L218 "unexpected_drivers")). `src/services/`
 may hold only `caps`, `lifecycle` and `registry` (`unexpected_services`,
-`nonos-ci/run-static-checks.sh:363-371`). Every other service runs as a
+[`nonos-ci/run-static-checks.sh:392-400`](../../nonos-ci/run-static-checks.sh#L392-L400 "unexpected_services")). Every other service runs as a
 [capsule](../overview/glossary-boot-root-record.md#capsule) in ring 3.
 
 Every `userland/capsule_*` directory needs a non-empty `README.md` that states
 its contract; for one without it, `fail_with` marks the static checks failed
-(`nonos-ci/run-static-checks.sh:352-360`). The `README.md` of a [driver
+([`nonos-ci/run-static-checks.sh:31-39`](../../nonos-ci/run-static-checks.sh#L31-L39 "fail_with")). The `README.md` of a [driver
 capsule](../overview/glossary-dma-pool.md#driver-capsule) must also carry
 sixteen named sections, an ASCII diagram in a `text` block, its
 `CAPSULE_REQUIRED_CAPS` mask and at least one of the broker calls it makes
-(`nonos-ci/run-static-checks.sh:198-244`). All 27 driver capsules meet that rule
+([`nonos-ci/run-static-checks.sh:260-306`](../../nonos-ci/run-static-checks.sh#L260-L306 "CAPSULE_REQUIRED_CAPS")). All 27 driver capsules meet that rule
 at this commit. [Writing a driver](../drivers/writing-a-driver.md) walks through
 one.
 
 Every driver capsule needs a proof crate named after it, apart from the two
 names that `ALIASES` maps to another crate
-(`scripts/check_driver_proofs.py:31-47`). At this commit
+([`scripts/check_driver_proofs.py:33-49`](../../scripts/check_driver_proofs.py#L33-L49 "ALIASES")). At this commit
 `check_driver_proofs.py` reports 27 of 27 drivers with a proof crate.
 
 ## Pages in this section
