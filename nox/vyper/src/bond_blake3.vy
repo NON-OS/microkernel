@@ -145,10 +145,10 @@ def _compress(cv: uint256[8], words: uint256[16], block_len: uint256, flags: uin
         t = v4 ^ v9
         v4 = ((t >> 7) | (t << 25)) & M32
         if r < 6:
-            p: uint256[16] = empty(uint256[16])
-            for i: uint256 in range(16):
-                p[i] = m[PERM[i]]
-            m = p
+            # PERM written out: indexing the constant array cost about 3,500
+            # gas a round.
+            m = [m[2], m[6], m[3], m[10], m[7], m[0], m[4], m[13],
+                 m[1], m[11], m[12], m[5], m[9], m[14], m[15], m[8]]
     return [v0 ^ v8, v1 ^ v9, v2 ^ v10, v3 ^ v11, v4 ^ v12, v5 ^ v13, v6 ^ v14, v7 ^ v15]
 
 
