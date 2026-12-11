@@ -30,3 +30,5 @@ pub mod header_rule;
 mod tests;
 #[cfg(test)]
 mod header_tests;
+#[cfg(test)]
+mod generation_tests;

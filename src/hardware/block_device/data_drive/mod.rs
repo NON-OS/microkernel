@@ -21,6 +21,7 @@
 //! selection passes a data drive over (select.rs), so no store or plan
 //! write can reach one.
 
+pub(crate) mod generation;
 pub(crate) mod header_rule;
 pub(crate) mod rule;
 mod pass;
@@ -100,9 +101,10 @@ fn still_there(role: u8, disk: Backend, header: &[u8; HEADER_BYTES]) -> bool {
     same
 }
 
-fn drop_role(role: u8) {
+pub(super) fn drop_role(role: u8) {
     DRIVES.lock().forget(role);
     HEADERS.lock()[usize::from(role) - 1] = None;
+    generation::bump(role);
     crate::log::warn!("[DRIVE] role {} dropped: its disk failed or changed", role);
 }
 

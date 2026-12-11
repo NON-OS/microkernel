@@ -55,6 +55,7 @@ pub(super) fn pass() {
         match offer {
             Offer::Kept => {
                 HEADERS.lock()[usize::from(role) - 1] = Some(block.clone());
+                super::generation::bump(role);
                 CHECKED_MS[usize::from(role) - 1].store(crate::time::timestamp_millis(), Ordering::Release);
                 crate::log::info!("[DRIVE] role {} on {}: {} sectors, read-only, header verified", role, b.shown(), sectors);
             }
