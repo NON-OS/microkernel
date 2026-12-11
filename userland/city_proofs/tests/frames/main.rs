@@ -32,12 +32,14 @@ mod bloom_row;
 mod blueprint;
 mod bounds;
 mod budget;
+mod counted;
 mod drone_glow;
 mod egress;
 mod grade;
 mod layer_part;
 mod lit_cache;
 mod look_switch;
+mod motion_heap;
 mod neon;
 mod neon_grade;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
