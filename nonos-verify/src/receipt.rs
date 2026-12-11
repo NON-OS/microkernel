@@ -25,10 +25,7 @@ use nonos_receipt::split;
 use nonos_receipt_check::{check, Mode, Note, Report, Status, Why};
 
 fn hex(b: &[u8]) -> String {
-    b.iter().fold(String::new(), |mut s, x| {
-        let _ = write!(s, "{x:02x}");
-        s
-    })
+    b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
 fn why(w: &Why) -> String {
@@ -39,6 +36,7 @@ fn why(w: &Why) -> String {
         Why::OutOfRange(n) => format!("{n} is out of range"),
         Why::NotPassed(i) => format!("sealed test {i} did not pass"),
         Why::Attest(r) => format!("refused by the attestation check: {r:?}"),
+        Why::Unbound => "attached, but no link field binds it".into(),
     }
 }
 
