@@ -1,0 +1,69 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! How a test file is run: by what it is written in. A file the forge has no
+//! runner for fails, so a test nobody can run never counts as passing.
+
+use std::time::Duration;
+
+use super::outcome::Outcome;
+use crate::jail::{run, Boxed};
+
+/// How long one test file may run.
+pub const TEST_TIME: Duration = Duration::from_secs(120);
+
+/// The command that runs the test file at `path` in the box.
+pub fn command(path: &str) -> Option<Vec<String>> {
+    let ext = path.rsplit_once('.').map(|(_, e)| e)?;
+    let argv: &[&str] = match ext {
+        "py" => &["python3", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-x"],
+        "sh" => &["sh"],
+        "js" | "mjs" => &["node", "--test"],
+        _ => return None,
+    };
+    Some(argv.iter().map(|a| a.to_string()).chain([path.to_string()]).collect())
+}
+
+/// Runs each test file, a worktree path or one under /tmp/added.
+pub fn run_tests(b: &Boxed, paths: &[String]) -> Vec<Outcome> {
+    paths
+        .iter()
+        .map(|path| {
+            let Some(argv) = command(path) else {
+                return Outcome {
+                    path: path.clone(),
+                    passed: false,
+                    output: "no runner for this file".into(),
+                };
+            };
+            let argv: Vec<&str> = argv.iter().map(String::as_str).collect();
+            match run(b, &argv, TEST_TIME) {
+                Ok(ran) => {
+                    let mut output = ran.output.clone();
+                    if ran.timed_out {
+                        output.push_str("\n[the test ran out of time]\n");
+                    }
+                    Outcome { path: path.clone(), passed: ran.passed(), output }
+                }
+                Err(e) => Outcome {
+                    path: path.clone(),
+                    passed: false,
+                    output: format!("the box failed: {e}"),
+                },
+            }
+        })
+        .collect()
+}

@@ -1,0 +1,68 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What a run of tests found.
+
+/// The result of one test file.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Outcome {
+    pub path: String,
+    pub passed: bool,
+    pub output: String,
+}
+
+/// The counts a `tested` event carries.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Score {
+    pub sealed_passed: u16,
+    pub sealed_failed: u16,
+    pub added_passed: u16,
+    pub added_failed: u16,
+}
+
+impl Score {
+    pub fn of(sealed: &[Outcome], added: &[Outcome]) -> Score {
+        let count = |o: &[Outcome], p: bool| o.iter().filter(|x| x.passed == p).count() as u16;
+        Score {
+            sealed_passed: count(sealed, true),
+            sealed_failed: count(sealed, false),
+            added_passed: count(added, true),
+            added_failed: count(added, false),
+        }
+    }
+
+    pub fn green(&self) -> bool {
+        self.sealed_failed == 0 && self.added_failed == 0
+    }
+}
+
+/// The failures, as a model reads them: each failing file and the end of
+/// what it printed.
+pub fn failures(outcomes: &[Outcome]) -> String {
+    outcomes
+        .iter()
+        .filter(|o| !o.passed)
+        .map(|o| format!("FAILED {}\n{}\n", o.path, tail(&o.output, 3000)))
+        .collect()
+}
+
+fn tail(s: &str, n: usize) -> &str {
+    let mut at = s.len().saturating_sub(n);
+    while !s.is_char_boundary(at) {
+        at += 1;
+    }
+    &s[at..]
+}

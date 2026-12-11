@@ -1,0 +1,26 @@
+# NØNOS userland: agent_forge
+#
+# The agents that build a project from its sealed tests: a planner that turns
+# a prompt into a task graph, a coder per task in its own box and worktree,
+# testers and reviewers, and the merge that takes only a green, approved
+# change. Every step is an NTGE event, applied to the replay of agent_graph before
+# it is written, so the log it leaves always replays. Models are reached
+# through the engine ABI; on the host that is the server of llama.cpp, local.
+
+[package]
+name = "agent_forge"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "forge"
+path = "src/main.rs"
+
+[dependencies]
+agent_graph = { path = "../agent_graph" }
+serde_json = "1"

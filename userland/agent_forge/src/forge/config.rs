@@ -1,0 +1,51 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What a run is given beyond its prompt and tests.
+
+use agent_graph::{Allowance, Unit};
+
+#[derive(Clone, Debug)]
+pub struct Config {
+    /// The model of each role, in `Role::ALL` order.
+    pub models: [String; 4],
+    /// The limit of each task.
+    pub limit: Allowance,
+    /// Whether testers add tests to each green change.
+    pub testers: bool,
+    /// The most tokens one answer of each role may have, in `Role::ALL` order.
+    pub answer_tokens: [u32; 4],
+    /// How many plans the planner may offer before the run gives up.
+    pub plans: u32,
+    pub seed: u64,
+}
+
+impl Config {
+    pub fn new(models: [String; 4]) -> Config {
+        let mut limit = Allowance::default();
+        limit.set(Unit::Tokens, 120_000);
+        limit.set(Unit::Wall, 1800);
+        limit.set(Unit::Attempts, 4);
+        Config {
+            models,
+            limit,
+            testers: true,
+            answer_tokens: [400, 1500, 800, 160],
+            plans: 3,
+            seed: 1,
+        }
+    }
+}

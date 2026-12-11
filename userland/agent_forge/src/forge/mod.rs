@@ -1,0 +1,40 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A project run: the plan, the attempts of each task, the merges and the ship,
+//! every step recorded as an NTGE event the replay has accepted.
+
+mod apply;
+mod attempt;
+mod compose;
+mod config;
+mod error;
+mod guard;
+mod plan;
+mod recorder;
+mod run;
+mod schedule;
+mod ship;
+mod steps;
+mod talk;
+mod verify;
+
+pub use compose::compose;
+pub use config::Config;
+pub use error::ForgeError;
+pub use plan::{plan, single, Plan};
+pub use recorder::Recorder;
+pub use run::{run_project, Outcome};

@@ -1,0 +1,74 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The llama.cpp server behind the engine: started on the file of a model when
+//! that model is asked for, stopped when another is, and waited on until it
+//! says it is ready.
+
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+use super::abi::EngineError;
+use super::http::request;
+use super::llama::Llama;
+
+/// How long a model may take to load.
+const START: Duration = Duration::from_secs(120);
+
+impl Llama {
+    /// Makes sure the server is up with `model` loaded.
+    pub(super) fn serve(&mut self, model: &str) -> Result<(), EngineError> {
+        if self.running.as_ref().is_some_and(|(m, _)| m == model) {
+            return Ok(());
+        }
+        self.stop();
+        let file = self
+            .models
+            .iter()
+            .find(|m| m.name == model)
+            .ok_or(EngineError::UnknownModel(model.into()))?;
+        let child = Command::new(&self.server)
+            .arg("-m")
+            .arg(&file.path)
+            .args(["--host", "127.0.0.1", "--port", &self.port.to_string()])
+            .args(["-t", &self.threads.to_string(), "-c", &self.context.to_string(), "-np", "1"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|e| {
+                EngineError::Failed(format!("cannot start {}: {e}", self.server.display()))
+            })?;
+        self.running = Some((model.into(), child));
+        let since = Instant::now();
+        while since.elapsed() < START {
+            if let Ok((200, _)) = request(self.port, "GET", "/health", b"", Duration::from_secs(5))
+            {
+                return Ok(());
+            }
+            std::thread::sleep(Duration::from_millis(250));
+        }
+        self.stop();
+        Err(EngineError::Failed(format!("{model} did not load within {}s", START.as_secs())))
+    }
+
+    pub(super) fn stop(&mut self) {
+        if let Some((_, mut child)) = self.running.take() {
+            // The server may already have ended; either way it is reaped.
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+    }
+}

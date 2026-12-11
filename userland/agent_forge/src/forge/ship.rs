@@ -1,0 +1,78 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What a run leaves: a verified example for each merged task, and when
+//! every task merged, the package of the green tree with the hashes that
+//! name what it was built against.
+
+use std::fs;
+
+use agent_graph::encode::graph_hash;
+use agent_graph::event::Event;
+use agent_graph::hash::{digest, file, hex};
+use agent_graph::PROJECT;
+use serde_json::json;
+
+use super::error::ForgeError;
+use super::steps::Work;
+use crate::engine::{Engine, Message};
+
+const PACKAGE_CONTEXT: &[u8] = b"NONOS.forge.package.v1";
+
+fn h(hash: &[u8; 32]) -> String {
+    String::from_utf8_lossy(&hex(hash)).into_owned()
+}
+
+/// Keeps the coder conversation of a merged attempt as a training example
+/// and records its hash.
+pub fn example<E: Engine>(
+    w: &mut Work<E>,
+    i: u16,
+    n: u16,
+    asked: &[Message],
+    answer: &str,
+) -> Result<(), ForgeError> {
+    let mut messages: Vec<_> =
+        asked.iter().map(|m| json!({"role": m.speaker.word(), "content": m.text})).collect();
+    messages.push(json!({"role": "assistant", "content": answer}));
+    let bytes = json!({"messages": messages}).to_string().into_bytes();
+    let hash = file(&bytes);
+    let dir = w.dir.join("examples");
+    fs::create_dir_all(&dir)?;
+    fs::write(dir.join(format!("{}.json", h(&hash))), &bytes)?;
+    w.rec.emit(i, n, Event::Example { hash })
+}
+
+/// Packages the green tree and records the ship.
+pub fn ship<E: Engine>(w: &mut Work<E>) -> Result<[u8; 32], ForgeError> {
+    let p = w.rec.project();
+    let (graph, root, tree) = (graph_hash(w.graph), p.seal_root, w.green.hash());
+    let approver = p.approver.unwrap_or_default();
+    let package = digest(&[PACKAGE_CONTEXT, &graph, &root, &tree, &approver]);
+    let dir = w.dir.join("package");
+    w.green.write(&dir.join("tree"))?;
+    let manifest = json!({
+        "format": "nonos.forge.package.v1",
+        "graph": h(&graph),
+        "seal_root": h(&root),
+        "tree": h(&tree),
+        "approver": h(&approver),
+        "package": h(&package),
+    });
+    fs::write(dir.join("MANIFEST.json"), manifest.to_string())?;
+    w.rec.emit(PROJECT, 0, Event::Shipped { tree, package })?;
+    Ok(package)
+}

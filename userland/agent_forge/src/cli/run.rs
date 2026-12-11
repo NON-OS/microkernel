@@ -1,0 +1,97 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! `forge run <project> <run>`: the engine the flags name, and the run.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use agent_graph::hash::{hex, unhex};
+use agent_graph::Unit;
+
+use super::args::Args;
+use super::project::{read_project, seal_root_of};
+use crate::engine::{Llama, ModelFile};
+use crate::forge::{run_project, Config, Outcome};
+
+/// The roles' models when no flag names them: DeepSeek plans and reviews,
+/// Qwen codes and tests.
+const ROLES: [(&str, &str); 4] = [
+    ("planner", "deepseek-coder-1.3b"),
+    ("coder", "qwen2.5-coder-1.5b"),
+    ("tester", "qwen3-1.7b"),
+    ("reviewer", "deepseek-coder-1.3b"),
+];
+
+/// the server of llama.cpp over the models a `--models` file lists, one
+/// `<name> <gguf file>` per line.
+pub fn engine(a: &Args) -> Result<Llama, String> {
+    let list = fs::read_to_string(a.need("models")?).map_err(|e| e.to_string())?;
+    let models = list
+        .lines()
+        .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
+        .map(|l| match l.split_once(' ') {
+            Some((name, path)) => {
+                Ok(ModelFile { name: name.into(), path: PathBuf::from(path.trim()) })
+            }
+            None => Err(format!("a models line is <name> <file>: {l}")),
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let num = |k: &str, d: u32| {
+        a.get(k).map_or(Ok(d), |v| v.parse().map_err(|_| format!("--{k} is a number")))
+    };
+    Ok(Llama::new(
+        PathBuf::from(a.need("server")?),
+        models,
+        num("port", 8191)? as u16,
+        num("threads", 4)?,
+        num("context", 8192)?,
+    ))
+}
+
+pub fn config(a: &Args) -> Result<Config, String> {
+    let models = ROLES.map(|(role, default)| a.get(role).unwrap_or(default).to_string());
+    let mut cfg = Config::new(models);
+    cfg.testers = a.get("testers") != Some("off");
+    for (flag, unit) in
+        [("attempts", Unit::Attempts), ("tokens", Unit::Tokens), ("wall", Unit::Wall)]
+    {
+        if let Some(v) = a.get(flag) {
+            cfg.limit.set(unit, v.parse().map_err(|_| format!("--{flag} is a number"))?);
+        }
+    }
+    Ok(cfg)
+}
+
+/// The run, once `--approve` names the seal root of the tests of the project: the
+/// the one approval of owner, after reading them.
+pub fn run(a: &Args, project: &Path, dir: &Path) -> Result<Outcome, String> {
+    let (prompt, seals) = read_project(project)?;
+    let root = seal_root_of(&seals);
+    let approved = a.need("approve").map(|h| unhex(h.as_bytes()))?;
+    if approved != Some(root) {
+        return Err(format!(
+            "--approve is not the seal root of these tests, {}",
+            String::from_utf8_lossy(&hex(&root))
+        ));
+    }
+    let approver =
+        unhex(a.need("approver")?.as_bytes()).ok_or("--approver is a 64-digit hex key")?;
+    let name = project.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let cfg = config(a)?;
+    let mut engine = engine(a)?;
+    run_project(&mut engine, &cfg, dir, &name, &prompt, &seals, approver).map_err(|e| e.to_string())
+}

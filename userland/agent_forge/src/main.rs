@@ -1,0 +1,59 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! `forge seal <project>`: the seal root of the tests of a project, for its owner
+//! to approve. `forge run <project> <run> --approve <root> --approver <key>
+//! --models <file> --server <llama-server>`: the agents build it. `forge
+//! replay <run> [--events on]`: the log of the run, checked and folded.
+
+use std::path::Path;
+use std::process::ExitCode;
+
+use agent_forge::cli::{read_project, replay, run, seal_root_of, Args};
+use agent_graph::hash::hex;
+
+fn main() -> ExitCode {
+    let args = match Args::parse(std::env::args().skip(1)) {
+        Ok(a) => a,
+        Err(why) => return fail(&why),
+    };
+    let words: Vec<&str> = args.words.iter().map(String::as_str).collect();
+    let done = match words.as_slice() {
+        ["seal", project] => read_project(Path::new(project)).map(|(_, seals)| {
+            seals.iter().for_each(|(p, _)| println!("sealed  {p}"));
+            println!("root    {}", String::from_utf8_lossy(&hex(&seal_root_of(&seals))));
+        }),
+        ["run", project, dir] => run(&args, Path::new(project), Path::new(dir)).map(|o| {
+            println!("tasks {} merged {} shipped {}", o.tasks, o.merged, o.shipped);
+        }),
+        ["replay", dir] => {
+            replay(Path::new(dir), args.get("events") == Some("on")).map(|s| print!("{s}"))
+        }
+        _ => {
+            Err("usage: forge seal <project> | run <project> <run> ... | replay <run>"
+                .into())
+        }
+    };
+    match done {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(why) => fail(&why),
+    }
+}
+
+fn fail(why: &str) -> ExitCode {
+    eprintln!("forge: {why}");
+    ExitCode::from(1)
+}

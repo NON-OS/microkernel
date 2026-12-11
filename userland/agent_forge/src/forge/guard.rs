@@ -1,0 +1,82 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What ends an attempt before its tests: a change of nothing, or one the
+//! task already failed with from the same base, which the loop guard counts.
+
+use agent_graph::event::{Event, Spent, Why};
+
+use super::error::ForgeError;
+use super::steps::Work;
+use crate::engine::Engine;
+use crate::tree::Change;
+
+/// How an attempt ended.
+pub enum Next {
+    Merged,
+    /// Rewound, with what the next attempt should be told.
+    Retry(String),
+    /// The task has ended `exhausted`.
+    Ended,
+}
+
+/// The diffs of the failed attempts of the task, each with the base it was made on.
+pub type Failed = Vec<([u8; 32], [u8; 32])>;
+
+/// The end of an attempt that changed nothing or repeated a failure, if it is one.
+pub fn guard<E: Engine>(
+    w: &mut Work<E>,
+    (i, n, base): (u16, u16, [u8; 32]),
+    change: &[Change],
+    diff: [u8; 32],
+    refused: &[String],
+    failed: &Failed,
+) -> Result<Option<Next>, ForgeError> {
+    if change.is_empty() {
+        let (why, told) = match refused.is_empty() {
+            true => (Why::Stuck, "You wrote no file. Answer with FILE: blocks.".to_string()),
+            false => (
+                Why::Outside,
+                format!(
+                    "Every file you wrote was outside your folders and was refused: {}.",
+                    refused.join(", ")
+                ),
+            ),
+        };
+        return rewind(w, (i, n, base), why, told).map(Some);
+    }
+    if !failed.contains(&(base, diff)) {
+        return Ok(None);
+    }
+    w.rec.emit(i, n, Event::Repeat { diff })?;
+    if w.rec.project().runs[usize::from(i)].repeats >= 2 {
+        w.rec.emit(i, n, Event::Exhausted { spent: Spent::Loop })?;
+        return Ok(Some(Next::Ended));
+    }
+    let told = "You made the same change as an attempt that failed. Try another way.".to_string();
+    rewind(w, (i, n, base), Why::Stuck, told).map(Some)
+}
+
+/// Puts the task back to its base and says what the next attempt is told.
+pub fn rewind<E: Engine>(
+    w: &mut Work<E>,
+    (i, n, base): (u16, u16, [u8; 32]),
+    why: Why,
+    told: String,
+) -> Result<Next, ForgeError> {
+    w.rec.emit(i, n, Event::Rewound { tree: base, why })?;
+    Ok(Next::Retry(told))
+}

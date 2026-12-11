@@ -1,0 +1,83 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The order tasks run in: the first ready task in task order, one at a
+//! time, each until it merges or ends; a task whose dependency ended is
+//! blocked rather than run.
+
+use agent_graph::event::{Event, Spent};
+use agent_graph::state::State;
+use agent_graph::Unit;
+
+use super::attempt::attempt;
+use super::error::ForgeError;
+use super::guard::{Failed, Next};
+use super::steps::Work;
+use crate::engine::Engine;
+
+pub fn build_all<E: Engine>(w: &mut Work<E>) -> Result<(), ForgeError> {
+    loop {
+        block(w)?;
+        let p = w.rec.project();
+        let ready = |i: &usize| {
+            p.runs[*i].state == State::Pending
+                && w.graph.tasks[*i]
+                    .after
+                    .iter()
+                    .all(|d| p.runs[usize::from(*d)].state == State::Merged)
+        };
+        match (0..w.graph.tasks.len()).find(ready) {
+            Some(i) => task(w, i as u16)?,
+            None => return Ok(()),
+        }
+    }
+}
+
+/// Blocks every pending task one of whose dependencies ended without merging,
+/// until no more can be.
+fn block<E: Engine>(w: &mut Work<E>) -> Result<(), ForgeError> {
+    loop {
+        let p = w.rec.project();
+        let ended =
+            |d: &u16| matches!(p.runs[usize::from(*d)].state, State::Exhausted | State::Blocked);
+        let found = (0..w.graph.tasks.len()).find_map(|i| {
+            let dep = w.graph.tasks[i].after.iter().find(|d| ended(d))?;
+            (p.runs[i].state == State::Pending).then_some((i as u16, *dep))
+        });
+        match found {
+            Some((i, dep)) => w.rec.emit(i, 0, Event::Blocked { dep })?,
+            None => return Ok(()),
+        }
+    }
+}
+
+fn task<E: Engine>(w: &mut Work<E>, i: u16) -> Result<(), ForgeError> {
+    let limit = w.graph.tasks[usize::from(i)].limit.get(Unit::Attempts);
+    let mut told: Option<String> = None;
+    let mut failed: Failed = Vec::new();
+    let mut n: u16 = 1;
+    loop {
+        if u64::from(n) > limit {
+            return w.rec.emit(i, n - 1, Event::Exhausted { spent: Spent::Unit(Unit::Attempts) });
+        }
+        w.rec.emit(i, n - 1, Event::Ready)?;
+        match attempt(w, i, n, told.as_deref(), &mut failed)? {
+            Next::Merged | Next::Ended => return Ok(()),
+            Next::Retry(t) => told = Some(t),
+        }
+        n += 1;
+    }
+}

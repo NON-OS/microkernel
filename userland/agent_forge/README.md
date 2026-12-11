@@ -1,0 +1,34 @@
+# agent_forge
+
+The agents that build a project from its sealed tests, offline, on the task graph of
+`abi/task_graph.md`.
+
+- `forge/`: a run. The tasks of the planner are composed into a graph and read back by
+  `agent_graph`; the owner approval of the seal root starts it; each task gets a worktree
+  from the green tree and a coder; the files of the coder are written only where the task box
+  lets them be, and each refused write is a `refused` event; the sealed tests that bind it
+  and the extra tests of a tester run in the box; a green change goes to a reviewer; an approved
+  one merges. A failure rewinds the task with what failed; a repeated failure is caught by
+  the loop guard; tokens, wall time and attempts end a task. Every event is applied to
+  `agent_graph` replay before it is written (`recorder.rs`), so the log of a run always replays.
+- `jail/`: the box of the host. New user, mount, network and pid namespaces and a root holding
+  the program folders of only the system, read-only, and the worktree at `/tmp/wt`, read-only
+  but for the folders of the task: the same shape as `linux --box allow:/tmp/wt/...` on NØNOS.
+- `engine/`: the engine ABI the roles are asked through, and the server of llama.cpp behind it on
+  the loopback.
+- `agents/`: what each role is told, and how its answer is read.
+- `tree/`, `check/`: worktrees, their hashes and diffs; running test files.
+
+```sh
+cargo build --release --locked
+forge seal <project>                       # the seal root, for the owner to approve
+forge run <project> <run> --approve <root> --approver <key> \
+      --models <name-and-file list> --server <llama-server>
+forge replay <run> [--events on]           # the log, checked and folded
+```
+
+A project is a folder with its prompt in `PROMPT` and its sealed tests in `tests/sealed/`.
+A run leaves `graph.txt`, `log.ntge`, every exchange with a model in `talk/`, each attempt
+worktree in `wt/`, the verified examples in `examples/` and, when it ships, `package/`.
+
+The proofs are in `../agent_forge_proofs`.
