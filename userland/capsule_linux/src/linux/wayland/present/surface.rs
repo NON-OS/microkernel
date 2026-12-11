@@ -16,7 +16,7 @@
 
 //! Registering the NONOS surface the pixels land on.
 
-use nonos_libc::{mk_surface_register, mk_surface_share, SurfaceDescriptor};
+use nonos_libc::{slice::surface::surface_register, mk_surface_share, SurfaceDescriptor};
 
 use super::super::reshape::Shape;
 use super::super::scene_pixels::Pixels;
@@ -48,7 +48,7 @@ pub fn register(
         writable: 0,
     };
     let (compositor, driver) = peers;
-    let sid = mk_surface_register(&desc);
+    let sid = surface_register(&desc);
     let handle = if sid < 0 { sid } else { mk_surface_share(sid as u64, compositor, 0) };
     if handle <= 0 {
         say(alloc::format!("[WAYLAND] surface {width}x{height} refused, rc {handle}\n"));

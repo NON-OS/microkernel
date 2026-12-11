@@ -26,7 +26,7 @@ use alloc::vec::Vec;
 use linux_net_grant::wire::{
     ANON_OP_GRANT_BOX, ANON_OP_GRANT_POLICY, GRANTED, SOCKS_GRANT_BOX, SOCKS_GRANT_POLICY,
 };
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use super::kept::policy;
 
@@ -78,7 +78,7 @@ fn ask(front: Front, port: u32) -> bool {
             let mark = if by_box { SOCKS_GRANT_BOX } else { SOCKS_GRANT_POLICY };
             let tx = [&[mark][..], &body].concat();
             let mut rx = [0u8; 2];
-            let n = mk_ipc_call(port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len());
+            let n = ipc_call(port as u64, &tx, &mut rx[..], 0);
             n == 1 && rx[0] == GRANTED
         }
     }

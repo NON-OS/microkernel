@@ -22,7 +22,7 @@
 
 use alloc::{vec, vec::Vec};
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use super::anon_ops::HDR_LEN;
 use super::anon_wire::{arrived, reply, request};
@@ -36,7 +36,7 @@ pub fn call(port: u32, op: u16, body: &[u8], want: usize) -> Option<(u16, Vec<u8
     }
     let tx = request(op, body);
     let mut rx = vec![0u8; HDR_LEN + want];
-    let n = mk_ipc_call(port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len());
+    let n = ipc_call(port as u64, &tx, &mut rx[..], 0);
     let n = arrived(n, rx.len())?;
     let (status, out) = reply(rx.get(..n)?, op)?;
     Some((status, out.to_vec()))

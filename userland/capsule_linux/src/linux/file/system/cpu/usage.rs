@@ -18,7 +18,7 @@
 
 use alloc::vec;
 use core::mem::size_of;
-use nonos_libc::{mk_proc_stat, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
 /*
  * Sums over the threads asked about. Ticks are the 100 Hz ticks of the kernel,
@@ -39,14 +39,14 @@ const ENTRY: usize = size_of::<ProcStatEntry>();
 
 pub fn usage(pids: &[u32]) -> Usage {
     let mut sum = Usage::default();
-    let count = mk_proc_stat(core::ptr::null_mut(), 0);
+    let count = proc_stat_into(&mut []);
     if count <= 0 || pids.is_empty() {
         return sum;
     }
     /* Room for a few more, in case the machine starts one between the calls. */
     let room = count as usize + 8;
     let mut buf = vec![0u8; HEADER + room * ENTRY];
-    let written = mk_proc_stat(buf.as_mut_ptr(), room as u32);
+    let written = proc_stat_into(&mut buf[..]);
     for i in 0..written.max(0) as usize {
         let at = HEADER + i * ENTRY;
         let Some(raw) = buf.get(at..at + ENTRY) else { break };

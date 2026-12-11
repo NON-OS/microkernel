@@ -25,7 +25,7 @@ use alloc::{vec, vec::Vec};
 
 use nonos_app_skeleton::discover::lookup_service;
 use nonos_app_skeleton::wire::{build_request, HDR_LEN};
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 /// Keep in sync with CAPSULE_SERVICE_ENDPOINT in
 /// userland/capsule_net_sockets/Capsule.mk.
@@ -44,7 +44,7 @@ pub fn call(op: u16, body: &[u8], want: usize) -> Option<(u16, Vec<u8>)> {
     };
     let tx = build_request(MAGIC, op, 1, body);
     let mut rx = vec![0u8; HDR_LEN + want];
-    let n = mk_ipc_call(port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len());
+    let n = ipc_call(port as u64, &tx, &mut rx[..], 0);
     let (status, body) = super::reply::reply_parts(&rx, n, HDR_LEN)?;
     Some((status, body.to_vec()))
 }

@@ -19,13 +19,13 @@
 use core::mem::size_of;
 
 use nonos_libc::procstat::PROC_STAT_VERSION;
-use nonos_libc::{mk_proc_stat, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
 /// The machine line of the process table of the kernel, and one entry after
 /// it, which the kernel writes only with room for one.
 pub(super) fn header() -> Option<ProcStatHeader> {
     let mut buf = [0u8; size_of::<ProcStatHeader>() + size_of::<ProcStatEntry>()];
-    if mk_proc_stat(buf.as_mut_ptr(), 1) < 0 {
+    if proc_stat_into(&mut buf[..]) < 0 {
         return None;
     }
     /*
