@@ -415,10 +415,6 @@ src/memory/unified/system.rs:28 init_all_memory_subsystems
 src/memory/unified/system.rs:41 verify_all_memory_integrity
 src/memory/unified/tlb.rs:25 flush_tlb_range
 src/process/scheduler/deadline/queue_ops.rs:81 task_count
-src/process/userspace/context/segment_base.rs:26 write_fs_base
-src/process/userspace/context/segment_base.rs:31 write_gs_base
-src/process/userspace/context/segment_base.rs:36 write_kernel_gs_base
-src/process/userspace/context/segment_base.rs:41 read_fs_base
 src/security/boot/secure_boot/api.rs:43 get_boot_measurements
 src/security/boot/secure_boot/api.rs:47 generate_attestation_report
 src/security/boot/secure_boot/keys.rs:116 revoke_key

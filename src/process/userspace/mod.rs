@@ -40,10 +40,7 @@ pub use constants::{
     USER_RFLAGS, USER_STACK_BASE, USER_STACK_SIZE,
 };
 #[cfg(target_arch = "x86_64")]
-pub use context::{
-    read_fs_base, switch_context, switch_to_new_thread, write_fs_base, write_gs_base,
-    write_kernel_gs_base,
-};
+pub use context::{switch_context, switch_to_new_thread};
 #[cfg(target_arch = "x86_64")]
 pub use transitions::{
     jump_to_usermode, restore_user_context_iretq, return_to_usermode, sysret_to_usermode,

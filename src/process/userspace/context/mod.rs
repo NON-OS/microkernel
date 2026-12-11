@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! x86_64 user context helpers: FS and GS base access, the new-thread
-//! start, the context switch, and `with_user_access`.
+//! x86_64 user context helpers: the new-thread start, the context switch,
+//! and `with_user_access`.
 
 // CR4 and the AC flag are deliberately absent. SMEP, SMAP and UMIP go on once
 // at boot from `memory::mmu`, which reads back what the part accepted, and the
@@ -23,12 +23,10 @@
 // when it is legitimately open. Bare `stac`/`clac` used to be exported here
 // with no caller, which is an invitation to open that window without the
 // guard that closes it.
-mod segment_base;
 mod start;
 mod switch;
 mod user_access;
 
-pub use segment_base::{read_fs_base, write_fs_base, write_gs_base, write_kernel_gs_base};
 pub use start::switch_to_new_thread;
 pub use switch::switch_context;
 pub use user_access::with_user_access;
