@@ -30,19 +30,7 @@ pub mod pqc {
     }
 }
 
-pub mod constant_time {
-    pub fn compiler_fence() {
-        core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
-    }
-
-    pub fn secure_zero(buf: &mut [u8]) {
-        for b in buf.iter_mut() {
-            // SAFETY: `b` is a valid, aligned, exclusive reference.
-            unsafe { core::ptr::write_volatile(b, 0) };
-        }
-        compiler_fence();
-    }
-}
+pub mod constant_time;
 
 pub mod hash;
 

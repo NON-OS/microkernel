@@ -22,12 +22,8 @@
 
 extern crate alloc;
 
-/* The Argon2 of the kernel names its wipe by this path. */
-mod crypto {
-    pub mod constant_time {
-        pub use crate::wipe::secure_zero;
-    }
-}
+/* The Argon2 of the kernel names its wipes by crate::crypto::constant_time. */
+mod crypto;
 
 #[path = "../../../src/crypto/util/argon2/mod.rs"]
 pub mod argon2;

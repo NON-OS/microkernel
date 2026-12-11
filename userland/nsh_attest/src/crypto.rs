@@ -19,6 +19,7 @@
 //! `constant_time::volatile_write`. The barriers file of the kernel is
 //! compiled unchanged, so a wipe here is the wipe of the kernel.
 
+#[allow(dead_code)]
 #[path = "../../../src/crypto/util/constant_time/barriers.rs"]
 mod barriers;
 
