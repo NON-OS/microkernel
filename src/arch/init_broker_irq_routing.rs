@@ -21,6 +21,9 @@
 /// count is the work done. the lines of aarch64 were routed when the GIC came up;
 /// what is left is the MSI controller, whose tables need memory that did not
 /// exist then. Without one PCI keeps INTx, which is not a failed stage.
+/// riscv64 lines go through the PLIC, which the boot started or stopped
+/// on (`riscv64::boot::init`); each is enabled when its device is claimed,
+/// and there is no MSI controller driver yet, so none is installed here.
 pub(crate) fn init_broker_irq_routing() -> Result<usize, ()> {
     #[cfg(target_arch = "x86_64")]
     {
@@ -39,6 +42,9 @@ pub(crate) fn init_broker_irq_routing() -> Result<usize, ()> {
     #[cfg(target_arch = "aarch64")]
     return Ok(crate::arch::aarch64::gic::msi::bring_up_and_report());
 
-    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+    #[cfg(target_arch = "riscv64")]
+    return if crate::arch::riscv64::plic::plic_present() { Ok(0) } else { Err(()) };
+
+    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64", target_arch = "riscv64")))]
     return Err(());
 }
