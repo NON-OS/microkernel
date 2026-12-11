@@ -19,6 +19,7 @@ use crate::memory::iommu::{DeviceAddress, DomainId, IommuError};
 use super::super::domain::slot;
 use super::super::encode::ste;
 use super::super::state::with;
+use super::super::stream_rule::held_elsewhere;
 
 /// Point the stream of the device at the CD of the domain. A device no stream of
 /// this unit reaches answers `NoIommu`, so the broker leaves it on
@@ -28,6 +29,12 @@ pub fn attach_device(domain: DomainId, device: DeviceAddress) -> Result<(), Iomm
         let sid = smmu.stream(device).ok_or(IommuError::NoIommu)?;
         let at = slot(domain).ok_or(IommuError::InvalidDomain)?;
         let mut d = smmu.domains[at].ok_or(IommuError::InvalidDomain)?;
+        // A stream another domain holds is that domain until it leaves it.
+        let live = smmu.domains.iter().enumerate();
+        let held = live.filter_map(|(i, d)| d.as_ref().map(|d| (i, &d.streams[..d.count])));
+        if held_elsewhere(held, at, sid) {
+            return Err(IommuError::DeviceAttachFailed);
+        }
         if !d.add(sid) {
             return Err(IommuError::DeviceAttachFailed);
         }
@@ -37,12 +44,17 @@ pub fn attach_device(domain: DomainId, device: DeviceAddress) -> Result<(), Iomm
     })
 }
 
-/// Leave the device denied: its STE aborts, never bypasses.
+/// Leave the device denied: its STE aborts, never bypasses. A domain that
+/// does not hold the stream of the device changes nothing: the stream is
+//those of / another domain, or no its (NKA-2026-081).
 pub fn detach_device(domain: DomainId, device: DeviceAddress) -> Result<(), IommuError> {
     with(|smmu| {
         let sid = smmu.stream(device).ok_or(IommuError::NoIommu)?;
         let at = slot(domain).ok_or(IommuError::InvalidDomain)?;
         let mut d = smmu.domains[at].ok_or(IommuError::InvalidDomain)?;
+        if !d.holds(sid) {
+            return Ok(());
+        }
         smmu.strtab.write(sid, ste::abort(), &mut smmu.cmdq, smmu.regs)?;
         d.remove(sid);
         smmu.domains[at] = Some(d);

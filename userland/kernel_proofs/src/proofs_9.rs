@@ -23,6 +23,9 @@ mod argv_before_run_tests;
 #[path = "dev_root_code_tests.rs"]
 #[cfg(test)]
 mod dev_root_code_tests;
+/// One SMMU stream, one domain (NKA-2026-081).
+#[path = "smmu_stream/mod.rs"]
+pub mod smmu_stream;
 /// Enrolment closes after a few wrong codes (NKA-2026-073).
 #[path = "dev_root_misses/mod.rs"]
 pub mod dev_root_misses;

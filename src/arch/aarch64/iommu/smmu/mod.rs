@@ -36,6 +36,7 @@ mod regs;
 mod reset;
 mod state;
 mod ste_write;
+mod stream_rule;
 mod strtab;
 mod strtab_write;
 mod wait;
