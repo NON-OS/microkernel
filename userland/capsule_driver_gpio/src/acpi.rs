@@ -23,7 +23,7 @@
 
 use alloc::vec;
 use alloc::vec::Vec;
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 const ACPI_PORT: u64 = 4530;
 const WAIT_MS: u64 = 2_000;
@@ -32,14 +32,7 @@ const OP_HOLDER: u8 = 21;
 
 pub fn call(req: &[u8]) -> Result<Vec<u8>, i32> {
     let mut resp = vec![0u8; 512];
-    let n = mk_ipc_call_timeout(
-        ACPI_PORT,
-        req.as_ptr(),
-        req.len(),
-        resp.as_mut_ptr(),
-        resp.len(),
-        WAIT_MS,
-    );
+    let n = ipc_call(ACPI_PORT, &req, &mut resp[..], WAIT_MS);
     if n < 4 {
         return Err(if n < 0 { n as i32 } else { -5 });
     }
