@@ -22,6 +22,7 @@ import time
 
 from .lines import readings, result
 from .qmp import Qmp
+from .stages import stopped, trail
 
 QMP = "target/qemu/qmp.sock"
 DESKTOP = "live session: offering the installer"
@@ -43,7 +44,10 @@ class Serial:
             if ready(self.text()):
                 return
             time.sleep(every)
-        raise TimeoutError(f"{what} did not come in {every * tries} s")
+        # A boot that never paints names the stage it stopped at, and why.
+        text = self.text()
+        print("\n".join(trail(text)), flush=True)
+        raise stopped(text, every * tries) from TimeoutError(f"{what} did not come")
 
     def next_reading(self):
         n = len(readings(self.text()))
@@ -105,6 +109,7 @@ class City:
         self.qmp.type("city")
         self.qmp.key("ret", 5)
         serial.wait(lambda t: readings(t), 10, 120, "the City's first [CITY-FT] line")
+        print("\n".join(trail(serial.text())), flush=True)
         return self
 
     def keep(self, out, tag):
