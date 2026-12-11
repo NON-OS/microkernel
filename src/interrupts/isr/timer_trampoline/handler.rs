@@ -15,6 +15,7 @@ use super::send_eoi::send_eoi;
 use crate::interrupts::safety::set_interrupt_context;
 use crate::interrupts::stats;
 use crate::interrupts::timer;
+use super::frame::{from_words, FRAME_WORDS};
 use crate::process::userspace::types::UserContext;
 
 /// Rust C-ABI body of the timer trampoline.
@@ -33,12 +34,11 @@ use crate::process::userspace::types::UserContext;
 /// `take()`s the most recent one.
 #[no_mangle]
 pub(crate) extern "C" fn timer_trap_handler(ctx: *mut UserContext, fx: *mut u8) {
-    // SAFETY: eKisNonos <ekisanon@proton.me>: `ctx` was produced by the trampoline
-    // above and points at 160 bytes of valid stack memory laid out as
-    // the leading fields of `UserContext`. We read those fields here;
-    // `fs_base` and `gs_base` (the trailing 16 bytes of the full
-    // struct) are not read because the trampoline does not write them.
-    let frame = unsafe { &*ctx };
+    // SAFETY: `ctx` is the frame of the trampoline: 20 u64 words, 8-aligned,
+    // on the kernel stack of this thread for the whole call. Only those 160
+    // bytes are read; the trampoline writes nothing past them, so no
+    // reference to a whole UserContext is made over this memory.
+    let frame = from_words(unsafe { ctx.cast::<[u64; FRAME_WORDS]>().read() });
     let from_user = (frame.cs & 3) == 3;
 
     #[cfg(feature = "dbg-ring")]

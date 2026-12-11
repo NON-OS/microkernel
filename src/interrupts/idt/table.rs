@@ -28,7 +28,7 @@ lazy_static! {
 
 fn build_idt() -> InterruptDescriptorTable {
     let mut idt = InterruptDescriptorTable::new();
-    // SAFETY: ek@nonos.systems - each group installs addresses of naked or
+    // SAFETY: each group installs addresses of naked or
     // `x86-interrupt` functions pinned in kernel text, and the IST indices
     // name stacks the per-CPU TSS already carries. Their own docs carry the
     // per-group argument.

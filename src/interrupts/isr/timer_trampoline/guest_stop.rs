@@ -22,7 +22,7 @@ use crate::process::userspace::types::UserContext;
 pub(super) fn on_user_tick(ctx: *mut UserContext, fx: *mut u8) {
     let words = ctx.cast::<crate::arch::guest::TickFrame>();
     /*
-     * SAFETY: eKisNonos <ekisanon@proton.me> - the trampoline 160-byte frame, still on
+     * SAFETY: the trampoline 160-byte frame, still on
      * this thread kernel stack and restored from on the way out; the 20
      * words are exactly that frame, nothing past it.
      */

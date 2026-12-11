@@ -52,6 +52,7 @@
 //! runs on whatever kernel stack was already current, and `swapgs`
 //! is skipped on both entry and exit.
 
+mod frame;
 mod guest_stop;
 mod handler;
 mod send_eoi;
