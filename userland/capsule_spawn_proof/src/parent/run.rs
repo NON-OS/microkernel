@@ -84,7 +84,7 @@ pub fn run() {
     report("stdout and stderr apart", crate::apart::streams_apart());
     report("null stderr, piped stdout", crate::stderr_ends::null_stderr());
     report("a small buffer reads a line in parts", crate::small_read::parts());
-    report("a child's panic on its stderr", crate::stderr_ends::panic_on_stderr());
+    report("the panic of a child on its stderr", crate::stderr_ends::panic_on_stderr());
     report("file permissions, times and locks", file_meta());
     report("rename and modified time", rename_and_mtime());
     report("create_new is exclusive", create_new_exclusive());
