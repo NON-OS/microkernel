@@ -1,0 +1,26 @@
+# capsule_browser_proofs fuzz targets
+
+cargo-fuzz targets for the browser parsers and decoders on input a page or
+a server controls. Each never panics and always ends (a hang is a libFuzzer
+timeout) and holds the properties its file states at the top. They are
+registered in `fuzz/targets.json` under `ci`.
+
+| Target | Input |
+|---|---|
+| `cookie` | Set-Cookie lines read for a page and a secure page, as a server and as those of a script; no cookie can add a request header |
+| `css` | A stylesheet and a style attribute, cascaded over markup from the same input |
+| `html` | The document parser, fragments in several contexts and the text-flow reader; every tree is whole |
+| `http_response` | A server bytes through the response parser, the framing checks and the chunked decoder |
+| `page_image` | An image a page serves through the decode path of the browser: SVG, ICO, JPEG, WebP, PNG, GIF and BMP |
+| `regex` | Any pattern and flags against any text through the RegExp engine; every match lies inside the text |
+| `url` | Any text as an address: refused, or a URL that writes back as itself, and joins that never panic |
+| `webfont` | WOFF2 and WOFF unwrapping, the face parse, and text measured and drawn in an installed face |
+
+Run one locally with a nightly toolchain and cargo-fuzz:
+
+    cd userland/capsule_browser_proofs/fuzz
+    cargo fuzz run url -- -max_total_time=60
+
+A crash leaves its input under `artifacts/<target>/`; the corpus each run
+grows is under `corpus/<target>/`. CI runs each through
+`nonos-ci/fuzz-run.sh`.

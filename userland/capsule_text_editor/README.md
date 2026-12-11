@@ -8,8 +8,8 @@ highlighting, find and replace, go to line, comment toggling, bracket
 auto-closing and undo, and it has a document model with pages, lists and
 tables that exports to Markdown, DOCX or PDF (`src/doc/export/`). Its file
 explorer is built from one `list_paths` call over the whole store. The
-handbook page is
-[System apps and services](../../docs/handbook/apps/system-apps.md).
+page is
+[System apps and services](../../docs/using/apps.md).
 
 ```text
 text editor (App trait)
@@ -66,7 +66,7 @@ text, and restored text takes the formatting of its neighbour.
 
 ## Screens
 
-The Home screen lists every file in the store and the files this session
+The Home screen lists every file in the store and the files the window
 opened. Settings has one section, Editing, whose two switches (invisible
 characters, current line) are read by `src/editor/settings/live.rs`; they last
 as long as the window. Help > Keyboard Shortcuts lists every Ctrl shortcut the
