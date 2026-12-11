@@ -20,6 +20,7 @@
 
 use crate::quant::q4_k;
 use core::arch::x86_64::*;
+use core::mem::MaybeUninit;
 
 /// Row k: k times 0..=15, each at most 105.
 static TIMES: [[u8; 16]; 8] = {
@@ -46,9 +47,10 @@ fn times(k: u8) -> __m256i {
 }
 
 /// Block `blk` 256 values times their sub-blocks' hi scales into `hi`
-/// and times their lo scales into `lo`, in `q4_k::unpack` order.
+/// and times their lo scales into `lo`, in `q4_k::unpack` order: every
+/// one of the 256 bytes of each, so they need not be written before.
 #[target_feature(enable = "avx2")]
-pub(super) fn split_block(blk: &[u8], hi: &mut [i8], lo: &mut [i8]) {
+pub(super) fn split_block(blk: &[u8], hi: &mut [MaybeUninit<i8>], lo: &mut [MaybeUninit<i8>]) {
     let (sc, _) = q4_k::scales_mins(&blk[4..16]);
     let (hi, lo) = (&mut hi[..256], &mut lo[..256]);
     let mask = _mm256_set1_epi8(0x0f);

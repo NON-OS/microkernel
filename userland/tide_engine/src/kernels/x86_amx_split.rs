@@ -22,7 +22,6 @@
 
 use super::x86_amx_tile::Tiles;
 use crate::quant::q4_k;
-use alloc::vec;
 use alloc::vec::Vec;
 use core::arch::asm;
 
@@ -35,13 +34,21 @@ pub(super) type HiLo = [[i32; 256]; 2];
 #[target_feature(enable = "avx2")]
 pub(super) fn split(w: &[u8], row_bytes: usize) -> (Vec<i8>, Vec<i8>) {
     let (blocks, rows) = (row_bytes / q4_k::BLOCK, w.len() / row_bytes);
-    let (mut hi, mut lo) = (vec![0i8; rows * 256 * blocks], vec![0i8; rows * 256 * blocks]);
+    let n = rows * 256 * blocks;
+    let (mut hi, mut lo) = (Vec::with_capacity(n), Vec::with_capacity(n));
+    let (h, l) = (&mut hi.spare_capacity_mut()[..n], &mut lo.spare_capacity_mut()[..n]);
     for m in 0..rows {
         for b in 0..blocks {
             let blk = &w[m * row_bytes + q4_k::BLOCK * b..][..q4_k::BLOCK];
             let at = m * 256 * blocks + 256 * b;
-            super::x86_split_block::split_block(blk, &mut hi[at..], &mut lo[at..]);
+            super::x86_split_block::split_block(blk, &mut h[at..], &mut l[at..]);
         }
+    }
+    // SAFETY: the blocks cover 0..n in runs of 256, and `split_block`
+    // writes every byte of each run in both.
+    unsafe {
+        hi.set_len(n);
+        lo.set_len(n);
     }
     (hi, lo)
 }
