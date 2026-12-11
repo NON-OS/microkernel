@@ -7,7 +7,7 @@ the 17 in the 0.9.3 set plus profanity).
 The rule (maintainers, verbatim): "Real logo where licence allows". A row is
 CLEAR only when the licence of the logo AND the project trademark terms
 explicitly permit showing it in a third-party store listing, including
-the change we make (rasterise and resize). Silence counts as UNCLEAR.
+the change NONOS makes (rasterise and resize). Silence counts as UNCLEAR.
 UNCLEAR and FORBIDDEN rows are the maintainers' to rule on; until then the
 app gets a NONOS-drawn icon. "No logo" rows get a NONOS-drawn icon and
 need no ruling.
@@ -36,7 +36,7 @@ was contacted. Quotes are as the pages gave them on that date.
 | minisign | No logo found (README has two badges only; jedisct1.github.io/minisign has no image) | n/a (ISC) | None found. | NO LOGO (NONOS-drawn) |
 | flac | Yes: xiph.org/flac shows /flac/images/logo130.gif (alt "FLAC Logo"). Older copies are under doc/html/images/ in the FLAC source (gitlab.xiph.org). wiki.xiph.org/Logos lists FLAC logos (503 when checked, so its terms were not read). | No notice on the image. The FLAC README splits the licence: libraries Xiph BSD-like, programs GPL, "documentation is licensed under the GNU Free Documentation License". It does not say whether images under doc/ count as documentation. | No formal policy found. xiph.org/about: "The Xiph Fish Logo and the Vorbis.com many-fish logos are trademarks (™) of Xiph.Org." It does not name the FLAC logo. Informal 2003 list posts (not official) say logo use "currently needs permission". | UNCLEAR; owner 2026-10-25: "Use them anyway" |
 | lame | Probably: the LAME docs and site use images/logo.gif (alt "LAME Official Logo", 358x231, per mirrored doc/html). lame.sourceforge.io returned 403, so this was not confirmed at the source. | Unknown: no notice found. The software is LGPL. | None found. | UNCLEAR; owner 2026-10-25: "Use them anyway" |
-| geth | No Geth logo found. The github.com/ethereum/go-ethereum README has none, and geth.ethereum.org shows "go-ethereum" as plain text. An old gh-pages site had a mascot.png, which is not a current mark. The Ethereum diamond belongs to the Ethereum brand, not Geth. | n/a | ethereum.org/en/terms-of-use: Foundation marks "You must not use such marks without the prior written permission of the Foundation"; site content is CC BY 4.0 "Unless otherwise marked". Not applicable without a Geth logo; we should not stand in the diamond for it. | NO LOGO (NONOS-drawn) |
+| geth | No Geth logo found. The github.com/ethereum/go-ethereum README has none, and geth.ethereum.org shows "go-ethereum" as plain text. An old gh-pages site had a mascot.png, which is not a current mark. The Ethereum diamond belongs to the Ethereum brand, not Geth. | n/a | ethereum.org/en/terms-of-use: Foundation marks "You must not use such marks without the prior written permission of the Foundation"; site content is CC BY 4.0 "Unless otherwise marked". Not applicable without a Geth logo; NONOS does not put the diamond in its place. | NO LOGO (NONOS-drawn) |
 | profanity | Yes, according to the other session: icons/proIcon.png in its 0.14.0 source tree. The master icons/ lists of Today profanity.svg, profanity-msg-bubble.png and profanity-new-message.png (seen 2026-10-25, no notice there). | GPL-3.0-or-later covers the tree (the finding of the other session, not re-checked here). It does not say it covers artwork. | None found (the other session finding). | UNCLEAR; owner 2026-10-25: "Use them anyway" |
 
 Count: CLEAR 1 (git). UNCLEAR 11 (helix, micro, kakoune, vim, bat, nnn,
@@ -111,7 +111,7 @@ not combined with other text or graphic, and are not used to imply your
 project is endorsed by or affiliated with the age project. This permission
 can be revoked or rescinded for any reason and at any time, selectively or
 otherwise. If you require different terms, please email
-age-logo@filippo.io." The rasterise and resize here alters the logo, and a
+age-logo@filippo.io." The rasterise and resize alters the logo, and a
 tinted tile beside the name may count as "combined with other text or
 graphic". Only logo.png at its own pixels, alone, might pass. The
 permission is also revocable.

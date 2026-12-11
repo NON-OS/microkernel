@@ -56,7 +56,7 @@ At this release the corpus has 201 modules and 1604 theorems (`verification/evid
 
 This is the part that ties the Lean to the code that ships. Charon turns the source of the kernel (included by `#[path]`, never copied) into an intermediate form; Aeneas turns that into Lean; hand-written refinement theorems then say what the generated functions do.
 
-Install the toolchain once:
+With Nix, `nix develop .#proofs` is this toolchain already, pinned by hash (`tools/nix/proof-tools.nix`): Charon with its nightly, Aeneas, and `lean`, `lake` and `leanc` picking the release the nearest `lean-toolchain` names, as elan does. Run the commands below in it and skip the install. Without Nix, install the toolchain once:
 
 ```sh
 # Rust nightly with the compiler internals Charon reads
@@ -104,7 +104,7 @@ What each step tells you:
 2. `cap_table_rows.py --check` fails if the generated per-syscall rows of the capability-table refinement no longer match the extracted code, which happens when a syscall or a capability is added without rerunning it.
 3. `lake build` is the proof check. A theorem that does not hold is an error here, and the build stops.
 4. `stated_axioms.py` reads the axiom profile out of the build log and fails if a theorem uses an axiom that `verification/extraction/ASSUMPTIONS.md` does not state, or any `sorryAx`. The Aeneas standard library carries `sorry` in modules these proofs do not import; the check is what confirms none reaches a theorem here.
-5. `proven_functions.py` prints the extracted-function count against a floor that may only rise: at this release 1174 extracted, 1174 carrying a proof, 0 without, 533 with a property beyond "the wrapper is its method".
+5. `proven_functions.py` prints the extracted-function count against a floor that may only rise: at this release 1174 extracted, 1174 named by a theorem, 0 without, 533 named in the statement of a theorem and not only its proof. The count matches names (`tools/ratchets/proven_classify.py`), not what a statement says (NKA-2026-034).
 
 The pins, the scope and what extraction does not cover are in `verification/extraction/README.md`, `extraction-trusted-base-and.md` and `extraction-scope-honestly-stated.md` in that directory.
 
@@ -168,7 +168,7 @@ cd userland/fs_proofs && cargo test --release
 - **`stated_axioms.py` names an axiom.** A proof now relies on something not on the list. Either remove the dependency or state the axiom, with the reason, in `verification/extraction/ASSUMPTIONS.md`.
 - **A floor drops.** `proven_functions.py` only allows the count to fall when code a proof covered was deleted; `tools/ratchets/proven_floors.py` records each such case.
 
-Open an issue at <https://github.com/NON-OS/microkernel/issues> with the command and the last lines of its output if a step here does not reproduce on a clean machine. That is a bug in this page or in the tree, and we want to know.
+Open an issue at <https://github.com/NON-OS/microkernel/issues> with the command and the last lines of its output if a step here does not reproduce on a clean machine. That is a bug in this page or in the tree.
 
 ## See also
 
