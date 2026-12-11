@@ -41,3 +41,19 @@ fn without_drive_models_the_drive_is_not_found_and_nothing_is_read() {
     let pinned = [(1_000u64, [7u8; 32])];
     assert!(ModelDrive::find(Refused, &pinned).is_err());
 }
+
+/// A release seal leaves DriveModels out of the manifest of Tide, so MkDriveRead
+/// there is a kill, not EPERM: the open asks MkCapCheck for the right
+/// (abi/caps.toml DRIVE_MODELS) before any read, and goes to the volume
+/// without it.
+#[test]
+fn the_drive_is_asked_for_only_with_drive_models_held() {
+    let said = include_str!("../../capsule_tide/src/drive/said.rs");
+    let ask =
+        said.find("if !mk_cap_check(mk_getpid(), DRIVE_MODELS) {").expect("the right is asked");
+    let find = said.find("ModelDrive::find(").expect("the drive is found");
+    assert!(ask < find, "asked before the first read");
+    assert!(said.contains("const DRIVE_MODELS: u64 = 0x0002_0000_0000_0000;"));
+    let caps = include_str!("../../../abi/caps.toml");
+    assert!(caps.contains("DRIVE_MODELS            = 0x0002_0000_0000_0000"));
+}
