@@ -83,3 +83,17 @@ fn one_request_waits_answered_once_and_held_against_another() {
     assert_eq!(got.digest, [4; 32]);
     assert!(redeem(333_333).is_none(), "one answer per request");
 }
+
+const SPAWN: &str = include_str!(
+    "../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs"
+);
+
+#[test]
+fn a_grant_is_added_after_the_tag_is_proved_and_held_to_the_ceiling_with_the_rest() {
+    let at = |needle: &str| SPAWN.find(needle).unwrap_or_else(|| panic!("{needle}"));
+    let proof = at("proved(elf, trailer, requested_caps)?");
+    let grants = at("requested_caps | crate::security::dev_grants::granted(&measurement)");
+    let admit = at("rules::local_admit(true, asked, held)");
+    assert!(proof < grants && grants < admit);
+    assert_eq!(SPAWN.matches("local_admit(").count(), 1, "one admission, of the sum");
+}

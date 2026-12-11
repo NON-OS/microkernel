@@ -19,9 +19,10 @@
 //!
 //! In their place the kernel checks the tag of this machine (local_build) over
 //! exactly the image and the caps asked for, under a local-build root the
-//! person enrolled this session (local_proof.rs). The caps are held to
-//! `LOCAL_CEILING` and to the caller (local_build::rules), and the file
-//! root to those of the caller.
+//! person enrolled this session (local_proof.rs). To those caps it adds what
+//! a person granted the image at the console (`nonos dev grant`). The sum is
+//! held to `LOCAL_CEILING` and to the caller (local_build::rules), and
+//! the file root to those of the caller.
 
 use super::super::error::LoadError;
 use super::local_proof::{label, proved, refused};
@@ -46,7 +47,11 @@ pub(crate) fn spawn_local_child(
     }
     let (measurement, authority) = proved(elf, trailer, requested_caps)?;
     let held = crate::process::caps::bits(caller).ok_or(LoadError::BeyondParent)?;
-    let caps = rules::local_admit(true, requested_caps, held).map_err(|r| refused(caller, r))?;
+    // The tag proves what the program requires; what a person granted it at
+    // the console (dev_grants, checked then against the tag of its ceiling) is
+    // added, and the sum is held to the same ceiling and caller as ever.
+    let asked = requested_caps | crate::security::dev_grants::granted(&measurement);
+    let caps = rules::local_admit(true, asked, held).map_err(|r| refused(caller, r))?;
     // The root of the parent bounds those of the child: a parent that has ended has
     // none to give, and is refused rather than read as the whole store.
     let parent_root = crate::process::file_root(parent.pid()).ok_or(LoadError::BeyondParent)?;
