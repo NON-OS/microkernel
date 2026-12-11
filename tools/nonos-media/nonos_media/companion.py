@@ -23,6 +23,8 @@ Steps a scene may take for it:
                      verifier reads), so a check that passed now fails
     strip:           read the code on the kernel consent strip and type it
                      with Enter (strip.py); needs no companion display
+    button:          click the primary button of the prompt on screen
+                     (button.py); needs no companion display
 
 An address from a QR code must be http or https and is checked by
 leaks.scan like every other text before it is opened."""
@@ -34,7 +36,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import leaks, presets, strip
+from . import button, leaks, presets, strip
 
 BROWSERS = ("chromium", "chromium-browser", "google-chrome")
 
@@ -133,11 +135,13 @@ class Companion:
 
 
 def step(s, comp, q, out):
-    """Take a companion step (qr:, browse:, flip:, strip:); None when `s` is
-    not one, else whether it happened."""
+    """Take a companion step (qr:, browse:, flip:, strip:, button:); None
+    when `s` is not one, else whether it happened."""
     kind, _, arg = s.partition(":")
     if kind == "strip":
         return strip.take(q)
+    if kind == "button":
+        return button.take(q, arg)
     if kind not in ("qr", "browse", "flip"):
         return None
     if comp is None:

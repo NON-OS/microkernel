@@ -247,6 +247,18 @@ count from `DIGITS`; anything else fails the run. The code is never
 printed: the log says only `strip: typed the code (N digits)`.
 `media storyboard` gives each a shot list with lengths.
 
+`button:` clicks the primary button of the prompt on screen, for prompts
+approved only with the pointer (the developer key trust prompt, the launch
+consent prompts); it needs no companion, and the machine needs an absolute
+pointer (`nonos-qemu --lane usb-tablet`). The fill is the accent of the
+first theme (Ink, the default), parsed from the toolkit source
+(`button/look.rs`, `schemes/table.rs`, `design/roles_set.rs`); the largest region of exactly
+that colour shaped like a button (straight edges between rounded corners,
+wider than tall, a control height, a label inside) is clicked at its
+centre, scaled to the screendump. No such region, or two of the same size,
+fails the run. The Secondary fill is derived, not written, so only the
+primary button is found.
+
 ## Open items
 
 - The boot ledger: the loader does not draw it yet, and the old boot screen
