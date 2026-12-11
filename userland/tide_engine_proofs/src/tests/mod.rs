@@ -31,6 +31,7 @@ mod kv_formats;
 mod kv_widths;
 mod models;
 mod moe;
+mod owned;
 mod prefix;
 mod quant_k;
 mod quant_q5;

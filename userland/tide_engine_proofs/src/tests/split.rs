@@ -31,7 +31,7 @@ use tide_engine::pool::Serial;
 use tide_engine::tide::{wave, Hooks, Plan, Tide};
 
 /// The tiny model in three parts, the first holding the metadata.
-fn parts(arch: &'static str) -> Vec<Vec<u8>> {
+pub(super) fn parts(arch: &'static str) -> Vec<Vec<u8>> {
     let (mut meta, ts) = pieces(arch, 11);
     let n = ts.len();
     let cuts = [0, n / 3, 2 * n / 3, n];
@@ -53,7 +53,7 @@ fn join(parts: &[Vec<u8>]) -> Result<Gguf, GgufError> {
 }
 
 /// The parts laid where the engine expects them, the gaps zero.
-fn laid(parts: &[Vec<u8>]) -> Vec<u8> {
+pub(super) fn laid(parts: &[Vec<u8>]) -> Vec<u8> {
     let lens: Vec<u64> = parts.iter().map(|p| p.len() as u64).collect();
     let mut out = Vec::new();
     for (p, start) in parts.iter().zip(Gguf::part_starts(&lens)) {

@@ -21,6 +21,7 @@
 mod draft;
 mod finish;
 mod hibernate;
+mod owned;
 mod prefix;
 mod receipts;
 mod record;
@@ -34,6 +35,7 @@ mod submit;
 mod wave_plan;
 
 pub use hibernate::Vault;
+pub use owned::{Held, Riding};
 pub use prefix::Prefix;
 pub use record::{replay, ReplayError};
 pub use request::Request;
