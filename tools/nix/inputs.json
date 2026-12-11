@@ -6120,6 +6120,8 @@
    "src/usercopy/value_rules.rs",
    "userland/capsule_linux/src/linux/boxed/line.rs",
    "userland/city_sense",
+   "userland/nonos_agentfeed",
+   "userland/nonos_city",
    "userland/nonos_eventlog",
    "userland/nonos_hash"
   ],

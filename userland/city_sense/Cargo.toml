@@ -18,5 +18,9 @@ path = "src/lib.rs"
 [dependencies]
 nonos_eventlog = { path = "../nonos_eventlog" }
 
+[dev-dependencies]
+# The fold the City draws from, to check it against the table every look.
+nonos_city = { path = "../nonos_city" }
+
 [package.metadata.nonos]
 test-lane = true
