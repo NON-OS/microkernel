@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The GICv3 CPU interface through the ICC_*_EL1 system registers:
+//! acknowledge and EOI, priority mask, binary point, group enables and SGIs.
+
 mod ack;
 mod binary_point;
 mod constants;
@@ -25,5 +28,5 @@ mod sgi_write;
 pub use ack::{acknowledge_group0, acknowledge_interrupt, drop_priority, end_group0, end_interrupt};
 pub use binary_point::{binary_point, set_binary_point};
 pub use init::{enable_group0, init};
-pub use priority::{highest_pending_priority, running_priority, set_priority_mask};
+pub use priority::{running_priority, set_priority_mask};
 pub use sgi::{send_sgi, send_sgi_all_others};

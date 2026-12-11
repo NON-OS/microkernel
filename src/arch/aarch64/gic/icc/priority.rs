@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ICC_PMR_EL1 and ICC_RPR_EL1: setting the priority mask of this CPU and
+//! reading its running priority.
+
 use core::arch::asm;
 
 pub fn set_priority_mask(priority: u8) {
@@ -31,13 +34,4 @@ pub fn running_priority() -> u8 {
         asm!("mrs {0}, icc_rpr_el1", out(reg) rpr, options(nostack));
     }
     rpr as u8
-}
-
-pub fn highest_pending_priority() -> u8 {
-    let hppir: u64;
-    // SAFETY: an MRS of ICC_HPPIR1_EL1, readable at EL1; the read changes no state.
-    unsafe {
-        asm!("mrs {0}, icc_hppir1_el1", out(reg) hppir, options(nostack));
-    }
-    (hppir >> 24) as u8
 }
