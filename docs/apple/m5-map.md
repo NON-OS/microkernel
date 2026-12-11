@@ -53,18 +53,21 @@ Missing: a run on the machine.
 `dart-mtp@84800000`, `dart-dcp@76340000`, `dart-disp0@76300000`,
 `dart-aop@80FC0000`, `dart-sio@95060000`. Today: the t8110 driver
 geometry, 16 KiB page tables, reset, attach, TLB flush, retire and fault
-read, tested and fuzzed on the host ([dart.md](dart.md)). Missing: the
-driver behind `memory::iommu`, the DART nodes in the kernel tree of the stage,
-and a run on the M5. No DMA device is turned on before it, since DMA goes
+read, tested and fuzzed on the host ([dart.md](dart.md)); the DARTs and
+their mappers read from the ADT into the tree of the kernel, a device
+`iommus` resolved from its `iommu-parent`; the DARTs behind
+`memory::iommu` when no SMMU is in service. Missing: a run on the M5, and
+grants placed on 16 KiB pages by the broker. No DMA device is turned on before it, since DMA goes
 through an IOMMU or not at all.
 
 **A-RTK.** The coprocessors are `iop,ascwrap-v6` nodes: `ans@71600000`,
 `smc@7C600000`, `mtp@84600000`, `dcp@76E00000`, `aop@80600000`,
 `pmp@70E00000`, `sio@95E00000`. Today: the ASC mailbox and RTKit
-messages and boot handshake, tested and fuzzed on the host
-([coprocessors.md](coprocessors.md)). Missing: a coprocessor started on
-the M5, which needs its buffers' DMA through its IOMMU; this is shared by
-every row below that names a coprocessor.
+messages and boot handshake, a session that runs one coprocessor, and the
+memory its RTKit asks for given through its IOMMU, tested and fuzzed on
+the host ([coprocessors.md](coprocessors.md)). Missing: a coprocessor
+started on the M5; this is shared by every row below that names a
+coprocessor.
 
 **A-NVMe.** Nodes: `ans@71600000`, `sart-ans@75C50000`
 (`sart,coastguard`). Today: nothing on Apple; the NVMe driver capsule
