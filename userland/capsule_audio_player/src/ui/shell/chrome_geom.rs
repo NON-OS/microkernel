@@ -18,20 +18,25 @@
 //! their painters and the target table both read.
 
 use super::super::geometry::Rect;
-use super::super::metrics::{metrics, px};
+use super::super::metrics::{line_extra, metrics, px};
 
 const ROW_H: i32 = 42;
 const BRAND_H: i32 = 68;
 const FIELD_H: i32 = 34;
 const CHIP_W: i32 = 112;
 
+/// The height of a nav entry: the usual one, grown by what the text size adds.
+fn row_h() -> i32 {
+    px(ROW_H) + line_extra(metrics().item)
+}
+
 pub fn nav_row(r: Rect, i: usize) -> Rect {
-    let (m, h) = (metrics(), px(ROW_H));
+    let (m, h) = (metrics(), row_h());
     Rect::new(r.x + m.s3, r.y + px(BRAND_H) + i as i32 * (h + m.s1), r.w - m.s3 * 2, h)
 }
 
 pub fn settings_row(r: Rect) -> Rect {
-    let (m, h) = (metrics(), px(ROW_H));
+    let (m, h) = (metrics(), row_h());
     Rect::new(r.x + m.s3, r.bottom() - m.s5 - h, r.w - m.s3 * 2, h)
 }
 

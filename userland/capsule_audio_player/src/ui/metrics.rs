@@ -22,6 +22,10 @@
 
 use nonos_toolkit::design::scale::scale;
 
+#[path = "metrics_text.rs"]
+mod text;
+pub use text::{cap_extra, cap_h, line_extra, line_h};
+
 const LABEL: f32 = 17.0;
 const SECONDARY: f32 = 17.0;
 const DATA: f32 = 18.0;
@@ -108,14 +112,6 @@ pub fn px(logical: i32) -> i32 {
 /// The hairline of the scale, in drawing pixels.
 pub fn hair() -> i32 {
     scale().hair() as i32
-}
-
-pub fn line_h(px: f32) -> i32 {
-    (px * 1.45) as i32
-}
-
-pub fn cap_h(px: f32) -> i32 {
-    (px * 0.72) as i32
 }
 
 pub fn pill(h: i32) -> u32 {

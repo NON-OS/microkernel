@@ -20,7 +20,7 @@
 use nonos_toolkit::widgets::text;
 
 use super::super::geometry::Rect;
-use super::super::metrics::{line_h, metrics, px};
+use super::super::metrics::{line_extra, line_h, metrics, px};
 
 pub const CLEAR: &str = "Clear finished";
 const ROW_H: i32 = 84;
@@ -31,13 +31,20 @@ fn list_top(r: Rect) -> i32 {
     r.y + line_h(m.page) + line_h(m.secondary) + m.s6
 }
 
+/// The card of a download: the usual height, grown by what the text size adds to
+/// its name and its status line.
+fn row_h() -> i32 {
+    let m = metrics();
+    px(ROW_H) + line_extra(m.item) + line_extra(m.secondary)
+}
+
 /// Rows the page has room for.
 pub fn visible(r: Rect) -> usize {
-    ((r.bottom() - list_top(r)).max(0) / (px(ROW_H) + metrics().s3)) as usize
+    ((r.bottom() - list_top(r)).max(0) / (row_h() + metrics().s3)) as usize
 }
 
 pub fn row_rect(r: Rect, slot: usize) -> Rect {
-    let h = px(ROW_H);
+    let h = row_h();
     Rect::new(r.x, list_top(r) + slot as i32 * (h + metrics().s3), r.w, h)
 }
 

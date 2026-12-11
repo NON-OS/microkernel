@@ -20,7 +20,7 @@
 use nonos_toolkit::widgets::Tabs;
 
 use super::super::geometry::Rect;
-use super::super::metrics::{line_h, metrics, px};
+use super::super::metrics::{line_extra, line_h, metrics, px};
 use super::super::target::Target;
 use super::super::view::LIB_TABS;
 
@@ -31,7 +31,8 @@ pub const ROW_H: i32 = 54;
 /// The height of a track row at the display scale, which the painters, the
 /// target table and the scroll all step by.
 pub fn row_h() -> i32 {
-    px(ROW_H)
+    let m = metrics();
+    px(ROW_H) + line_extra(m.item) + line_extra(m.secondary)
 }
 
 pub fn tabs_rect(r: Rect) -> Rect {

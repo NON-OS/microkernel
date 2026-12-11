@@ -18,13 +18,16 @@
 //! hit-test, and which track a click on an "Up next" row means.
 
 use super::super::geometry::Rect;
-use super::super::metrics::{cap_h, metrics, px};
+use super::super::metrics::{cap_extra, cap_h, line_extra, metrics, px};
 
 const QROW_H: i32 = 46;
 
 /// One "Up next" row height at the display scale.
+/// The title sits above the row middle and the artist below it, so the row
+/// grows by twice what the text size adds to the taller half.
 pub fn qrow_h() -> i32 {
-    px(QROW_H)
+    let m = metrics();
+    px(QROW_H) + 2 * cap_extra(m.secondary).max(line_extra(m.label))
 }
 
 pub fn body(r: Rect) -> Rect {
