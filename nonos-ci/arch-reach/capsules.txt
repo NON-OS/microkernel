@@ -24,7 +24,3 @@ userland/capsule_libc_test riscv64-nonos-user
 userland/capsule_nonos_install aarch64-nonos-user,riscv64-nonos-user
     The installer is written wholly in x86_64 assembly (src/arch/x86_64/asm), system calls and
     all. A port is a rewrite: in Rust over libc, or in each architecture's assembly.
-userland/capsule_pastel aarch64-nonos-user,riscv64-nonos-user
-    Its getrandom is built with the rdrand backend (nonos_upstream_tool_rule, mk/20-build.mk),
-    an x86 instruction. The fix is a NONOS getrandom backend over the kernel's random call, the
-    one the std layer uses (sys/random), for every architecture alike.

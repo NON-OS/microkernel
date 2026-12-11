@@ -554,8 +554,10 @@ $(GO_PROOF_BIN): $(GO_NONOS) $(wildcard userland/capsule_go_proof/src/*.go) user
 # only honors [patch] for path builds, so shimmed crates must build with --path).
 # Each tool Capsule.mk consumes target/upstream-<bin>/bin/<bin>; this template
 # is the one rule that builds it, so adding a tool is a name in NONOS_TOOL_BINS
-# plus its `nonos-app add`, not a new recipe. getrandom-backed tools take the
-# RDRAND backend, which nonos x86_64 always has.
+# plus its `nonos-app add`, not a new recipe. On x86_64, getrandom-backed tools
+# take the RDRAND backend, which nonos x86_64 always has; elsewhere getrandom
+# takes its NONOS backend over the random call of the kernel (upstream-src
+# getrandom-0.2.17 and getrandom-0.3.1, src/nonos.rs and backends/nonos.rs).
 NONOS_TOOL_BINS := grex dotenv-linter pastel jsonxf tokei huniq csview
 
 # Default is to strip default features (they pull unix-only or update-check
@@ -570,7 +572,7 @@ $(TARGET_DIR)/upstream-$(1)/bin/$(1): $(NONOS_RT_OBJ) $(NONOS_STD_PAL_STAMP) \
 		userland/$(NONOS_USER_TARGET).json | $(TARGET_DIR)/.nonos-toolchain.stamp
 	@echo "Building upstream $(1) for NONOS (unmodified crates.io source)..."
 	@cd userland/upstream-src/$(1) && RUSTUP_TOOLCHAIN=$(TOOLCHAIN) $(UPSTREAM_CARGO_ENV) \
-		RUSTFLAGS="-Zlocation-detail=none -Clink-arg=$(abspath $(NONOS_RT_OBJ)) --cfg getrandom_backend=\"rdrand\"" \
+		RUSTFLAGS="-Zlocation-detail=none -Clink-arg=$(abspath $(NONOS_RT_OBJ))$(if $(filter x86_64-nonos-user,$(NONOS_USER_TARGET)), --cfg getrandom_backend=\"rdrand\",)" \
 		$(CARGO) install --path . $(or $($(1)_CARGO_FEATURES),$(NONOS_TOOL_FEATURES_DEFAULT)) \
 		--target $(abspath userland/$(NONOS_USER_TARGET).json) \
 		-Zbuild-std=std,panic_abort -Zbuild-std-features=compiler-builtins-mem \
