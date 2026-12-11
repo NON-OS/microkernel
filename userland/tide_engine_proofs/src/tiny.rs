@@ -91,7 +91,8 @@ fn layer(r: &mut Rng, arch: &str, i: usize) -> Vec<Tensor> {
     ts
 }
 
-pub fn model(arch: &'static str, seed: u64) -> Vec<u8> {
+/// A tiny model metadata and tensors, before they are written.
+pub fn pieces(arch: &'static str, seed: u64) -> (Vec<(&'static str, Meta)>, Vec<Tensor>) {
     let mut r = Rng(seed);
     let mut ts = vec![
         t(
@@ -127,5 +128,10 @@ pub fn model(arch: &'static str, seed: u64) -> Vec<u8> {
         meta.push((p("expert_used_count"), Meta::U32(EXPERTS_USED)));
         meta.push((p("expert_feed_forward_length"), Meta::U32(EXPERT_FF as u32)));
     }
+    (meta, ts)
+}
+
+pub fn model(arch: &'static str, seed: u64) -> Vec<u8> {
+    let (meta, ts) = pieces(arch, seed);
     gguf(&meta, &ts)
 }

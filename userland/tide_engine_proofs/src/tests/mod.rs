@@ -38,5 +38,6 @@ mod service;
 mod service_refusals;
 mod service_wire;
 mod speculative;
+mod split;
 mod stats;
 mod tide;
