@@ -17,5 +17,5 @@ CAPSULE_REQUIRED_CAPS    := 0x7818
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_compositor
 
-CAPSULE_IPC_PEERS        := app.browser app.terminal desktop_shell driver.bga0 driver.bootfb0 driver.intel_display0 driver.virtio_gpu0 driver.vmware_svga0 input_router net.dns net.sockets power tool.tokei vfs_pool wm
+CAPSULE_IPC_PEERS        := app.browser app.terminal desktop_shell driver.bga0 driver.bootfb0 driver.hv_synthvid0 driver.intel_display0 driver.virtio_gpu0 driver.vmware_svga0 input_router net.dns net.sockets power tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk

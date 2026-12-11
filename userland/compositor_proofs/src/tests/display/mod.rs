@@ -45,6 +45,7 @@ mod lid_tests;
 mod lookup_log_tests;
 mod notice_tests;
 mod output_rects_tests;
+mod peer_list_tests;
 mod poll_tests;
 mod present_retry_tests;
 mod resize_fit_tests;
