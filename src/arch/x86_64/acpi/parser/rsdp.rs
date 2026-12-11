@@ -40,6 +40,9 @@ pub fn find_rsdp() -> AcpiResult<RsdpExtended> {
     let Some(ebda_ptr) = super::phys::directmap(rsdp::EBDA_PTR_ADDR as u64) else {
         return Err(AcpiError::RsdpNotFound);
     };
+    // SAFETY: 0x40E, the EBDA pointer of the BIOS data area, is low memory the
+    // direct map holds; the u16 there is aligned. The search below reads
+    // only through the direct map, one candidate at a time.
     unsafe {
         let ebda_segment = ptr::read_volatile(ebda_ptr as *const u16);
         if ebda_segment != 0 {
@@ -62,6 +65,10 @@ fn read_rsdp_at(addr: usize) -> Option<RsdpExtended> {
         return None;
     }
     let addr = super::phys::directmap(addr as u64)? as usize;
+    // SAFETY: `addr` is the direct map view of the RSDP hint of the loader; the
+    // the 20 bytes of RSDP, and the extension 36 when the revision says it has
+    // one, lie in the RAM or firmware memory the direct map covers. The
+    // packed structs have alignment 1.
     unsafe {
         let ptr = addr as *const Rsdp;
         let sig = ptr::read_volatile(&(*ptr).signature);
@@ -90,6 +97,9 @@ fn read_rsdp_at(addr: usize) -> Option<RsdpExtended> {
 fn search_rsdp_range(start: usize, length: usize) -> Option<RsdpExtended> {
     for phys in (start..start + length).step_by(rsdp::RSDP_ALIGNMENT) {
         let addr = super::phys::directmap(phys as u64)? as usize;
+        // SAFETY: a 16-byte-aligned candidate in the EBDA or the BIOS ROM
+        // area, low memory the direct map holds; at most 36 bytes are read
+        // from it, all within that area. The packed structs have alignment 1.
         unsafe {
             let ptr = addr as *const Rsdp;
             let sig = ptr::read_volatile(&(*ptr).signature);

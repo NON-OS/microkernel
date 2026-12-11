@@ -41,12 +41,16 @@ impl SdtHeader {
     /// Whether the bytes of the table sum to zero. A length under the header, or
     /// past MAX_TABLE_BYTES, longer than any firmware writes, is refused before
     /// a byte is summed: the sum would read whatever followed.
-    pub fn validate_checksum(&self, table_ptr: *const u8) -> bool {
+    ///
+    /// # Safety
+    /// `table_ptr` is readable for `self.length` bytes: the table this
+    /// header heads, in mapped memory (mapped_table checks the direct map).
+    pub unsafe fn validate_checksum(&self, table_ptr: *const u8) -> bool {
         if table_span(0, self.length, mem::size_of::<Self>(), u64::MAX).is_none() {
             return false;
         }
-        // SAFETY: Caller ensures table_ptr is valid for self.length bytes,
-        // as mapped_table checks against the direct map.
+        // SAFETY: the contract of this fn: `table_ptr` is readable for
+        // `self.length` bytes, a length checked sane above.
         unsafe {
             let bytes = slice::from_raw_parts(table_ptr, self.length as usize);
             bytes.iter().fold(0u8, |acc, &b| acc.wrapping_add(b)) == 0

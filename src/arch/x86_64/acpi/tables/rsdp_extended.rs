@@ -30,11 +30,17 @@ pub struct RsdpExtended {
 }
 
 impl RsdpExtended {
+    /// Whether the extended checksum holds. The structure is a copy read out
+    /// of firmware memory, so only a length equal to its own size can be
+    /// summed here; any other length fails, and the caller falls back to the
+    /// v1 part.
     pub fn validate_extended_checksum(&self) -> bool {
         let len = self.length as usize;
-        if len < mem::size_of::<Self>() {
+        if len != mem::size_of::<Self>() {
             return false;
         }
+        // SAFETY: `len` is exactly the size of Self (checked), a packed struct
+        // of integers, so the slice covers the bytes of this value and no more.
         unsafe {
             let bytes = slice::from_raw_parts(self as *const Self as *const u8, len);
             bytes.iter().fold(0u8, |acc, &b| acc.wrapping_add(b)) == 0

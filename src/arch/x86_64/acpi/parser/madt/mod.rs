@@ -16,9 +16,9 @@
 
 mod entries;
 mod parse;
+mod record;
 pub mod walk;
 mod x2apic;
 
 pub use entries::*;
 pub use parse::parse_madt;
-pub use x2apic::*;

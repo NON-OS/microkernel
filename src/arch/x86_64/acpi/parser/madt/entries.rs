@@ -14,8 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::mem;
-use core::ptr;
+use super::record::record;
 
 use super::super::state::TableRegistry;
 use crate::arch::x86_64::acpi::data::*;
@@ -55,13 +54,10 @@ pub(super) fn record_processor(
     registry.data.processors.push(ProcessorInfo::new(apic_id, uid, is_x2apic, enabled));
 }
 
-pub fn parse_local_apic(registry: &mut TableRegistry, ptr: u64, len: u8, ctx: CpuContext) {
-    if len < mem::size_of::<MadtLocalApic>() as u8 {
+pub(super) fn parse_local_apic(registry: &mut TableRegistry, s: &[u8], ctx: CpuContext) {
+    let Some(entry) = record::<MadtLocalApic>(s) else {
         return;
-    }
-    // SAFETY: the caller bounded `ptr..ptr + len` inside the mapped MADT and
-    // `len` covers the struct.
-    let entry = unsafe { ptr::read_volatile(ptr as *const MadtLocalApic) };
+    };
     record_processor(
         registry,
         ctx,
@@ -72,49 +68,40 @@ pub fn parse_local_apic(registry: &mut TableRegistry, ptr: u64, len: u8, ctx: Cp
     );
 }
 
-pub fn parse_ioapic(registry: &mut TableRegistry, ptr: u64, len: u8) {
-    if len < mem::size_of::<MadtIoApic>() as u8 {
+pub(super) fn parse_ioapic(registry: &mut TableRegistry, s: &[u8]) {
+    let Some(entry) = record::<MadtIoApic>(s) else {
         return;
-    }
-    unsafe {
-        let entry = ptr::read_volatile(ptr as *const MadtIoApic);
-        registry.data.ioapics.push(IoApicInfo {
-            id: entry.ioapic_id,
-            address: entry.address as u64,
-            gsi_base: entry.gsi_base,
-        });
-    }
+    };
+    registry.data.ioapics.push(IoApicInfo {
+        id: entry.ioapic_id,
+        address: entry.address as u64,
+        gsi_base: entry.gsi_base,
+    });
 }
 
-pub fn parse_interrupt_override(registry: &mut TableRegistry, ptr: u64, len: u8) {
-    if len < mem::size_of::<MadtInterruptOverride>() as u8 {
+pub(super) fn parse_interrupt_override(registry: &mut TableRegistry, s: &[u8]) {
+    let Some(entry) = record::<MadtInterruptOverride>(s) else {
         return;
-    }
-    unsafe {
-        let entry = ptr::read_volatile(ptr as *const MadtInterruptOverride);
-        registry.data.overrides.push(InterruptOverride {
-            source_irq: entry.source,
-            gsi: entry.gsi,
-            polarity: entry.polarity(),
-            trigger_mode: entry.trigger_mode(),
-        });
-    }
+    };
+    registry.data.overrides.push(InterruptOverride {
+        source_irq: entry.source,
+        gsi: entry.gsi,
+        polarity: entry.polarity(),
+        trigger_mode: entry.trigger_mode(),
+    });
 }
 
-pub fn parse_local_apic_nmi(registry: &mut TableRegistry, ptr: u64, len: u8) {
-    if len < mem::size_of::<MadtLocalApicNmi>() as u8 {
+pub(super) fn parse_local_apic_nmi(registry: &mut TableRegistry, s: &[u8]) {
+    let Some(entry) = record::<MadtLocalApicNmi>(s) else {
         return;
-    }
-    unsafe {
-        let entry = ptr::read_volatile(ptr as *const MadtLocalApicNmi);
-        registry.data.nmis.push(NmiConfig {
-            processor_uid: if entry.processor_id == 0xFF {
-                u32::MAX
-            } else {
-                entry.processor_id as u32
-            },
-            lint: entry.lint,
-            flags: entry.flags,
-        });
-    }
+    };
+    registry.data.nmis.push(NmiConfig {
+        processor_uid: if entry.processor_id == 0xFF {
+            u32::MAX
+        } else {
+            entry.processor_id as u32
+        },
+        lint: entry.lint,
+        flags: entry.flags,
+    });
 }

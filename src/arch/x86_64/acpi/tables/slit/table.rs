@@ -28,24 +28,40 @@ impl Slit {
     pub const LOCAL_DISTANCE: u8 = 10;
     pub const UNREACHABLE: u8 = 255;
 
-    pub fn distance(&self, from: usize, to: usize) -> Option<u8> {
+    /// The distance from locality `from` to `to`, read from the matrix that
+    /// follows the header; none past the matrix or the length of the table.
+    ///
+    /// # Safety
+    /// `self` is the SLIT in mapped firmware memory, `header.length` bytes
+    /// of it mapped, not a copy.
+    pub unsafe fn distance(&self, from: usize, to: usize) -> Option<u8> {
         let count = self.locality_count as usize;
         if from >= count || to >= count {
             return None;
         }
+        let at = from.checked_mul(count)?.checked_add(to)?;
+        let end = mem::size_of::<Self>().checked_add(at)?;
+        if end >= self.header.length as usize {
+            return None;
+        }
+        // SAFETY: the byte at `end` lies inside the table `header.length`
+        // bytes (checked), mapped behind `self` per the contract of this fn.
         unsafe {
             let matrix = (self as *const Self as *const u8).add(mem::size_of::<Self>());
             Some(*matrix.add(from * count + to))
         }
     }
 
-    pub fn is_valid(&self) -> bool {
+    /// # Safety
+    /// As distance.
+    pub unsafe fn is_valid(&self) -> bool {
         let count = self.locality_count as usize;
         if count == 0 {
             return false;
         }
         for i in 0..count {
-            if self.distance(i, i) != Some(Self::LOCAL_DISTANCE) {
+            // SAFETY: the contract of this fn, passed on.
+            if unsafe { self.distance(i, i) } != Some(Self::LOCAL_DISTANCE) {
                 return false;
             }
         }

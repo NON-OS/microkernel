@@ -130,13 +130,6 @@ bare 1 src/arch/riscv64/sbi/rfence/sfence_vma_asid.rs
 bare 2 src/arch/riscv64/uart/ns16550/device.rs
 bare 1 src/arch/trap/contract/backend_riscv64/halt_forever.rs
 bare 2 src/arch/x86_64/abi.rs
-bare 3 src/arch/x86_64/acpi/parser/madt/entries.rs
-bare 2 src/arch/x86_64/acpi/parser/madt/x2apic.rs
-bare 1 src/arch/x86_64/acpi/parser/root_rsdt.rs
-bare 1 src/arch/x86_64/acpi/parser/root_xsdt.rs
-bare 3 src/arch/x86_64/acpi/parser/rsdp.rs
-bare 1 src/arch/x86_64/acpi/tables/rsdp_extended.rs
-bare 1 src/arch/x86_64/acpi/tables/slit/table.rs
 bare 2 src/arch/x86_64/context/switch/first_entry.rs
 bare 1 src/arch/x86_64/context/switch/kernel_thread.rs
 bare 2 src/arch/x86_64/context/switch/resume.rs

@@ -24,6 +24,16 @@ pub(crate) fn directmap(phys: u64) -> Option<u64> {
     crate::memory::unified::phys_to_virt_checked(PhysAddr::new(phys)).map(|v| v.as_u64())
 }
 
+/// The header of the table at `phys`, when its bytes lie in the direct map;
+/// the length of the table is not checked, only the header.
+pub(crate) fn mapped_header(phys: u64) -> Option<SdtHeader> {
+    let head = size_of::<SdtHeader>();
+    table_span(phys, head as u32, head, DIRECTMAP_SIZE)?;
+    let virt = directmap(phys)?;
+    // SAFETY: the bytes of the header lie inside the direct map, checked above.
+    Some(unsafe { core::ptr::read_unaligned(virt as *const SdtHeader) })
+}
+
 /// The directmapped table at `phys` and its header, when its whole declared
 /// length is mapped and within MAX_TABLE_BYTES (`table_span`, K11).
 pub(crate) fn mapped_table(phys: u64) -> Option<(u64, SdtHeader)> {

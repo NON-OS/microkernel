@@ -42,15 +42,14 @@ pub fn parse_madt(registry: &mut TableRegistry) {
         has_xapic_cpus: table_has_xapic_cpus(table, madt.header.revision),
     };
     for s in structures(table) {
-        let (at, len) = (s.as_ptr() as u64, s.len() as u8);
         match s[0] {
-            0 => parse_local_apic(registry, at, len, ctx),
-            1 => parse_ioapic(registry, at, len),
-            2 => parse_interrupt_override(registry, at, len),
-            4 => parse_local_apic_nmi(registry, at, len),
-            5 => parse_lapic_override(registry, at, len),
-            9 => parse_x2apic(registry, at, len, ctx),
-            10 => parse_x2apic_nmi(registry, at, len),
+            0 => parse_local_apic(registry, s, ctx),
+            1 => parse_ioapic(registry, s),
+            2 => parse_interrupt_override(registry, s),
+            4 => parse_local_apic_nmi(registry, s),
+            5 => parse_lapic_override(registry, s),
+            9 => parse_x2apic(registry, s, ctx),
+            10 => parse_x2apic_nmi(registry, s),
             _ => {}
         }
     }
