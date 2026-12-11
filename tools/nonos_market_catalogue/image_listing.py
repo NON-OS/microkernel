@@ -43,6 +43,10 @@ from .records import entry as record, release
 ROOT = Path(__file__).resolve().parents[2]
 NOTE = "an app image of {} packages, {} bytes, pinned by its chunk list's BLAKE3; licence {}; installs only in this release's box"
 FORMAT = "nonos.app-image-entry.v1"
+# An image whose members carry pieces (nonos_linux_pack image_entry.py): its
+# entry names the image version a device must place pieces to install.
+FORMAT_PIECES = "nonos.app-image-entry.v2"
+NOTE_PIECES = "; its members carry pieces of files larger than one pack (image version {})"
 
 
 def policy(recipe: dict, image: dict, publisher: bytes) -> bytes:
@@ -56,8 +60,10 @@ def policy(recipe: dict, image: dict, publisher: bytes) -> bytes:
 
 def listing(item: dict, image: dict, key: str, when_ms: int) -> dict:
     """The entry for the image, or ValueError naming what does not hold."""
-    if image.get("format") != FORMAT or "box" not in image:
+    if image.get("format") not in (FORMAT, FORMAT_PIECES) or "box" not in image:
         raise ValueError("not an image entry with a box (nonos-linux-pack image --program)")
+    if (image["format"] == FORMAT_PIECES) != (image.get("image_version") == 2):
+        raise ValueError("an image entry names image version 2 exactly when its format is v2")
     if item.get("with"):
         raise ValueError("an image carries its extras already; its recipe may not name any")
     recipe = checked(item, ROOT)
@@ -65,7 +71,8 @@ def listing(item: dict, image: dict, key: str, when_ms: int) -> dict:
         raise ValueError(f"the image's box {image['box']['mask']} is not the recipe's mask {item['mask']!r}")
     rel = release(image["release_id"], image["measurement"], image["measurement"], image["package_url"],
                   ["x86_64-linux"], ["ForeignExec"],
-                  NOTE.format(len(image["packages"]), image["image_size"], item["licence"]),
+                  NOTE.format(len(image["packages"]), image["image_size"], item["licence"])
+                  + (NOTE_PIECES.format(image["image_version"]) if "image_version" in image else ""),
                   "nonos.operator.linux", when_ms)
     rel["ext"] = {"guest_policy": policy(recipe, image, bytes.fromhex(key)).hex()}
     return record(image["listing_id"], image["measurement"], recipe["name"], "Linux", key, recipe["text"], [rel],

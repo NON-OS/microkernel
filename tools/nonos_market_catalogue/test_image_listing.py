@@ -72,3 +72,12 @@ class ImageListing(unittest.TestCase):
         img = image("telegram-desktop")
         recipe = checked(recipe_for("telegram-desktop", RECIPES), ROOT)
         self.assertEqual(policy(recipe, img, bytes.fromhex(KEY)), policy(recipe, img, bytes.fromhex(KEY)))
+
+    def test_an_image_with_pieces_is_listed_saying_its_version_and_only_that_way(self):
+        img = dict(image("libreoffice"), format="nonos.app-image-entry.v2", image_version=2)
+        rel = listing(recipe_for("libreoffice", RECIPES), img, KEY, 1)["releases"][0]
+        self.assertIn("image version 2", json.dumps(rel["validation"]))
+        for bad in [dict(img, image_version=1), {k: v for k, v in img.items() if k != "image_version"},
+                    dict(image("libreoffice"), image_version=2)]:
+            with self.assertRaises(ValueError):
+                listing(recipe_for("libreoffice", RECIPES), bad, KEY, 1)
