@@ -81,7 +81,7 @@ pub(super) unsafe fn build() {
 /// As for `build`, after it; `phys` page aligned, 32 KiB nothing else maps
 /// writable as a stack.
 pub(super) unsafe fn map_cpu_stack(slot: usize, phys: u64) -> bool {
-    if slot >= CPU_SLOTS || phys % PAGE_4K != 0 || !BUILT.load(Ordering::Relaxed) {
+    if slot >= CPU_SLOTS || !phys.is_multiple_of(PAGE_4K) || !BUILT.load(Ordering::Relaxed) {
         return false;
     }
     let attrs = PageAttributes::kernel_data();
