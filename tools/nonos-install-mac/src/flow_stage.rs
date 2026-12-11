@@ -46,6 +46,7 @@ pub fn stage<M: Mac>(
     if ![&system.uuid, &data.uuid].iter().any(|u| u.eq_ignore_ascii_case(&added)) {
         return Err(Stop::Refused(Refusal::NotOurs(data.device.clone())));
     }
+    let (system_uuid, data_uuid) = (system.uuid.clone(), data.uuid.clone());
     let (system, data) = (system.device.clone(), data.device.clone());
     let group = nonos_group(&default, &info_of(mac, &data)?).map_err(Stop::Refused)?;
     if info_of(mac, &system)?.group.as_deref() != Some(group.as_str()) {
@@ -64,7 +65,8 @@ pub fn stage<M: Mac>(
         d = info_of(mac, &data)?;
     }
     let at = d.mount.ok_or(Stop::Command("mounting the NONOS data volume"))?;
-    let t = Target { group: &group, system: &system, data: &data, sha256: &digest, dir: DIR };
+    let t =
+        Target { group: &group, system: &system_uuid, data: &data_uuid, sha256: &digest, dir: DIR };
     let text = script(&t, made_by).ok_or(Stop::Script)?;
     let dir = format!("{at}/{DIR}");
     if !mac.run("mkdir", &["-p", &dir]).ok

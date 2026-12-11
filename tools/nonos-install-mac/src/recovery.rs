@@ -22,7 +22,10 @@
 pub struct Target<'a> {
     /// The volume group UUID of the NONOS install, never the default (guard.rs).
     pub group: &'a str,
-    /// The NONOS system and data volumes' device identifiers.
+    /// The NONOS system and data volumes' APFS volume UUIDs. Device names
+    /// are not stable between macOS and recoveryOS, so the script names the
+    /// volumes by UUID and checks each is in `group`, by name, before it
+    /// unlocks, mounts or registers anything.
     pub system: &'a str,
     pub data: &'a str,
     /// The SHA-256 of the first stage, checked again before kmutil reads it.
@@ -35,6 +38,8 @@ pub struct Target<'a> {
 pub const ENTRY_POINT: u32 = 2048;
 pub const LOWEST_ADDRESS: u32 = 0;
 
+use crate::record::is_uuid;
+
 fn plain(s: &str, extra: &[char]) -> bool {
     !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || extra.contains(&c))
 }
@@ -42,10 +47,10 @@ fn plain(s: &str, extra: &[char]) -> bool {
 /// The script, or None if a field would not be a plain word in it.
 pub fn script(t: &Target, made_by: &str) -> Option<String> {
     let ok = !made_by.contains(|c: char| c.is_control())
-        && plain(t.group, &['-'])
-        && t.group.len() == 36
-        && plain(t.system, &[])
-        && plain(t.data, &[])
+        && is_uuid(t.group)
+        && is_uuid(t.system)
+        && is_uuid(t.data)
+        && !t.system.eq_ignore_ascii_case(t.data)
         && t.sha256.len() == 64
         && plain(t.sha256, &[])
         && plain(t.dir, &['-', '_']);
@@ -60,8 +65,8 @@ pub fn script(t: &Target, made_by: &str) -> Option<String> {
 # Options, Utilities, Terminal. It changes only the NONOS install's policy.
 set -eu
 VGID="{group}"
-SYSTEM_DEV="{system}"
-DATA_DEV="{data}"
+SYSTEM_UUID="{system}"
+DATA_UUID="{data}"
 SHA256="{sha}"
 LOG=/tmp/nonos-recovery.log
 say() {{ echo "nonos: $*"; echo "$(date -u +%FT%TZ) $*" >>"$LOG"; }}
@@ -71,15 +76,25 @@ bputil -d -v "$VGID" >/tmp/nonos-bp.txt
 grep -q ': Paired' /tmp/nonos-bp.txt || {{ say "not NONOS's paired recoveryOS: choose NONOS at startup"; exit 1; }}
 grep -q 'one true recoveryOS' /tmp/nonos-bp.txt || {{ say "not 1TR: hold the power button from off"; exit 1; }}
 
-if diskutil info "$DATA_DEV" | grep -q 'Locked: *Yes'; then
+# Each volume by UUID, held to NONOS's group and its name before anything
+# touches it, and again before kmutil.
+field() {{ diskutil info "$1" | sed -n "s/^ *$2: *//p"; }}
+ours() {{
+    G="$(field "$1" 'APFS Volume Group')"
+    N="$(field "$1" 'Volume Name')"
+    [ "$G" = "$VGID" ] && [ "$N" = "$2" ] || {{ say "volume $1 is not NONOS's $2 (group '$G', name '$N'): stopping"; exit 1; }}
+}}
+ours "$SYSTEM_UUID" "NONOS"
+ours "$DATA_UUID" "NONOS - Data"
+
+if diskutil info "$DATA_UUID" | grep -q '^ *Locked: *Yes'; then
     say "unlocking the NONOS data volume (FileVault): give its password"
-    diskutil apfs unlockVolume "$DATA_DEV"
+    diskutil apfs unlockVolume "$DATA_UUID"
 fi
-diskutil mount "$DATA_DEV" >/dev/null 2>&1 || true
-diskutil mount "$SYSTEM_DEV" >/dev/null 2>&1 || true
-point() {{ diskutil info "$1" | sed -n 's/^ *Mount Point: *//p'; }}
-DATA="$(point "$DATA_DEV")"
-SYSTEM="$(point "$SYSTEM_DEV")"
+diskutil mount "$DATA_UUID" >/dev/null 2>&1 || true
+diskutil mount "$SYSTEM_UUID" >/dev/null 2>&1 || true
+DATA="$(field "$DATA_UUID" 'Mount Point')"
+SYSTEM="$(field "$SYSTEM_UUID" 'Mount Point')"
 [ -n "$DATA" ] && [ -n "$SYSTEM" ] || {{ say "the NONOS volumes did not mount"; exit 1; }}
 OBJECT="$DATA/{dir}/boot.bin"
 GOT="$(shasum -a 256 "$OBJECT" | cut -d' ' -f1)"
@@ -88,7 +103,8 @@ say "boot.bin $SHA256 as verified"
 
 say "lowering NONOS's boot policy: bputil -nc -v $VGID (macOS credentials)"
 bputil -nc -v "$VGID"
-say "registering the first stage: kmutil configure-boot"
+ours "$SYSTEM_UUID" "NONOS"
+say "registering the first stage: kmutil configure-boot -v $SYSTEM"
 kmutil configure-boot -c "$OBJECT" --raw --entry-point {entry} --lowest-virtual-address {low} -v "$SYSTEM"
 cp "$LOG" "$DATA/{dir}/recovery.log" 2>/dev/null || true
 say "done: restart, hold the power button, choose NONOS"
