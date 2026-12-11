@@ -25,6 +25,8 @@ path = "src/main.rs"
 # the same slot both check. Pinned by rev.
 nonos-attest-path = { path = "../nonos-attest-path" }
 nonos-boot-measure = { path = "../nonos-boot-measure" }
+# The brand tokens the screens draw with: palette, grid, motion and the Ø.
+nonos-brand-spec = { path = "../nonos-brand-spec" }
 nox_verify = { git = "https://github.com/NON-OS/STARKs.git", branch = "main" }
 # UEFI stack
 uefi = { version = "0.23", features = ["alloc"] }

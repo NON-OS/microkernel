@@ -5,3 +5,10 @@ version = 4
 [[package]]
 name = "boot_screen_proofs"
 version = "0.1.0"
+dependencies = [
+ "nonos-brand-spec",
+]
+
+[[package]]
+name = "nonos-brand-spec"
+version = "0.1.0"

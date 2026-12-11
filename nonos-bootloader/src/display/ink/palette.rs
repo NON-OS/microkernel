@@ -14,27 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The NØNOS palette for dark grounds, from nonos.software/brand: Ink black,
-//! Paper text at three strengths, thin rules, and NØNOS Cyan as the one light.
-//! Red and amber appear only where a boot is refused or a check is missing.
+//! The NØNOS palette for dark grounds, by the names the loader screens use.
+//! Every value is a token of the brand crate (nonos-brand-spec), the one source
+//! setup, the installer and the desktop draw from too.
 
-pub const GROUND: u32 = 0xFF000000;
-/// The faint lift at the foot of the screen.
-pub const GROUND_FOOT: u32 = 0xFF08090C;
-pub const SURFACE: u32 = 0xFF0A0B0D;
-pub const RAISED: u32 = 0xFF101215;
+pub use nonos_brand_spec::palette::{
+    BAD, BAD_SOFT, CYAN, DEEP_TEAL, GROUND, GROUND_FOOT, HILITE, RAISED, SURFACE, TEXT, TEXT_2,
+    TEXT_3, WARN,
+};
+
 /// Paper at 12%: rules and outlines.
-pub const BORDER: u32 = 0xFF1E1F21;
-pub const HILITE: u32 = 0xFF2A2B2E;
-pub const TEXT: u32 = 0xFFF2F3F7;
-pub const TEXT_2: u32 = 0xFFB3B4B7;
-pub const TEXT_3: u32 = 0xFF838386;
-pub const CYAN: u32 = 0xFF66FFFF;
+pub const BORDER: u32 = nonos_brand_spec::palette::RULE;
 pub const ACCENT: u32 = CYAN;
 /// Cyan at a fifth, for fills under a selection.
-pub const ACCENT_SOFT: u32 = 0xFF0C1E1F;
-pub const DEEP_TEAL: u32 = 0xFF2E5C5C;
+pub const ACCENT_SOFT: u32 = nonos_brand_spec::palette::CYAN_SOFT;
 pub const OK: u32 = CYAN;
-pub const WARN: u32 = 0xFFFFB547;
-pub const BAD: u32 = 0xFFFF5A5F;
-pub const BAD_SOFT: u32 = 0xFF1F0B0C;

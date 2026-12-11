@@ -1,0 +1,24 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# The NØNOS brand as data: palette tokens, spacing grid, type ramp, motion
+# curves and the vector Ø. No dependencies and no floating point, so the
+# UEFI loader, setup, the installer and the desktop share one source.
+
+[package]
+name = "nonos-brand-spec"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[package.metadata.nonos]
+test-lane = true
+
+[lib]
+path = "src/lib.rs"

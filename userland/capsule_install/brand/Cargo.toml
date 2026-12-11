@@ -11,5 +11,7 @@ name = "nonos_brand"
 path = "src/lib.rs"
 
 [dependencies]
+# The tokens every NØNOS screen shares.
+nonos-brand-spec = { path = "../../../nonos-brand-spec" }
 nonos_toolkit = { path = "../../toolkit", default-features = false }
 nonos_app_skeleton = { path = "../../app_skeleton" }

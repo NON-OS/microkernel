@@ -84,6 +84,7 @@
    "nonos-attest-path",
    "nonos-boot-measure",
    "nonos-bootloader",
+   "nonos-brand-spec",
    "nonos-data/trust/policy/device_policy_p256.pub",
    "third_party/pqclean/common",
    "third_party/pqclean/crypto_sign/ml-dsa-65/clean"
@@ -188,6 +189,15 @@
    "third_party/pqclean",
    "tools/nonos-install-mac/src/boot_object.rs",
    "userland/admission_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
+ "nonos-brand-spec": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "nonos-brand-spec"
   ],
   "md": [],
   "signed": []
@@ -1873,6 +1883,7 @@
    "nonos-bootloader/src/menu/types",
    "nonos-bootloader/src/security/enforce/policy/types.rs",
    "nonos-bootloader/src/security/types/context.rs",
+   "nonos-brand-spec",
    "userland/boot_screen_proofs"
   ],
   "md": [],
@@ -4132,6 +4143,7 @@
    "nonos-bootloader/src/loader/file/disk_mirror/plan.rs",
    "nonos-bootloader/src/loader/file/pages.rs",
    "nonos-bootloader/src/loader/file/store_copy.rs",
+   "nonos-brand-spec",
    "nonos-data/wallpapers",
    "src/fs/blockfs/constants.rs",
    "src/fs/blockfs_volume/handover/place.rs",
@@ -5310,6 +5322,7 @@
   "include": [
    ".cargo",
    "VERSION",
+   "nonos-brand-spec",
    "src/crypto/util/argon2",
    "src/crypto/util/constant_time/barriers.rs",
    "src/hardware/broker/acpi/dgon_wire.rs",
@@ -11407,6 +11420,7 @@
   "include": [
    ".cargo",
    "VERSION",
+   "nonos-brand-spec",
    "src/crypto/util/argon2",
    "src/crypto/util/constant_time/barriers.rs",
    "src/hardware/broker/acpi/dgon_wire.rs",

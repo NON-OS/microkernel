@@ -56,6 +56,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos-brand-spec"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_app_skeleton"
 version = "0.3.0"
 dependencies = [
@@ -69,6 +73,7 @@ dependencies = [
 name = "nonos_brand"
 version = "0.9.2"
 dependencies = [
+ "nonos-brand-spec",
  "nonos_app_skeleton",
  "nonos_toolkit",
 ]

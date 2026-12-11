@@ -17,6 +17,8 @@ path = "src/lib.rs"
 
 [dependencies]
 nonos_toolkit = { path = "../toolkit", default-features = false }
+# The tokens the mounted brand palette re-exports.
+nonos-brand-spec = { path = "../../nonos-brand-spec" }
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 nonos_policy_proto = { path = "../policy_proto" }
 # The lock screen step passphrase rules and typed field.

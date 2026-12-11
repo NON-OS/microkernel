@@ -26,6 +26,10 @@ license = "AGPL-3.0-or-later"
 [lib]
 path = "src/lib.rs"
 
+[dependencies]
+# The tokens the loader palette re-exports.
+nonos-brand-spec = { path = "../../nonos-brand-spec" }
+
 [features]
 # The loader is never built without a policy; the screens draw the Standard
 # build the release images use.

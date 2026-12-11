@@ -3,6 +3,7 @@
  "nonos-boot-measure": "",
  "nonos-bootloader/boot_proofs": "",
  "nonos-bootloader/tools/sign-kernel": "",
+ "nonos-brand-spec": "",
  "nonos-harden": "",
  "nonos-mk": "",
  "nonos-proof-verify": "",
