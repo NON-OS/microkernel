@@ -95,7 +95,8 @@ theorem no_quorum_no_verdict (rs : List Nat) (h : rs.length < MAJORITY) : verdic
   unfold verdict; rw [if_neg (by omega)]
 
 /-- The jury fee split among `n` winners: each gets `fee / n` and the
-remainder, under one wei per winner, goes to the team; nothing is lost. -/
+remainder, under one wei per winner, goes to the team (since review T1b,
+the DEAD address in the settlement); nothing is lost. -/
 theorem jury_fee_conserved (fee n : Nat) (hn : 0 < n) :
     n * (fee / n) + (fee - n * (fee / n)) = fee ∧ fee - n * (fee / n) < n := by
   have h1 := Nat.div_add_mod fee n

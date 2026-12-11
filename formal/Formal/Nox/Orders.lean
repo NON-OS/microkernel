@@ -13,7 +13,10 @@ the price and settles it at once to the payout address of the listing; an
 escrowed purchase holds it until the buyer confirms, anyone collects after
 `DELIVERY_WINDOW`, or a contest is decided. A contest, by the buyer inside
 the window, holds the jury fee too. The verdict pays the jurors who voted
-with it (`_pay_jurors`: equal shares, the remainder to the team), then pays
+with it (`_pay_jurors`: equal shares, the remainder to the team; since
+review T1b the code sends that remainder, and a fee with no winner, to the
+unspendable DEAD address instead, so the `team` the model credits there
+stands for an address outside the set that never acts), then pays
 the order if the delivery holds and refunds the buyer if not; a failed jury
 refunds the fee and the price. The slash of the seller is that of the bond contract,
 outside this model, as are the listing open-order count and the work
@@ -78,7 +81,8 @@ def creditAll (f : Addr → Nat) : List Addr → Nat → Addr → Nat
   | w :: ws, v => creditAll (bump f w v) ws v
 
 /-- `_pay_jurors`: the fee leaves what is held, an equal share to each
-    winner, the remainder, or all of it with no winner, to the team. -/
+    winner, the remainder, or all of it with no winner, to the team (since
+    review T1b, the DEAD address in the code: see the header). -/
 def payJury (team : Addr) (fee : Nat) (ws : List Addr) (L : Ledger) : Option Ledger :=
   if fee ≤ L.held then
     let share := if ws.length = 0 then 0 else fee / ws.length

@@ -49,6 +49,21 @@ scoreOpen: HashMap[bytes32, bool]
 MAX_CHALLENGES: constant(uint256) = 2**32
 
 # Emitted when the score of a listing is challenged.
+# Review T1b: what a settlement jury fee has left over is sent here, an
+# address no key controls; the tokens leave the set but the $NOX supply
+# does not drop, unlike the burns of review T1.
+DEAD: constant(address) = 0x000000000000000000000000000000000000dEaD
+# Why: the verdict had no winning juror, or the split left a remainder.
+DEAD_NO_WINNER: constant(uint8) = 1
+DEAD_REMAINDER: constant(uint8) = 2
+
+
+# Emitted when a jury fee, or the remainder of its split, is sent to DEAD.
+event SentToDead:
+    amount: uint256
+    reason: uint8
+
+
 event ScoreChallenged:
     listingId: indexed(bytes32)
     challenger: indexed(address)
@@ -124,19 +139,23 @@ def _open_dispute(kind: uint8, subject: bytes32, m: bytes32, deposit: uint256,
 @internal
 def _pay_jurors(fee: uint256, winners: DynArray[address, 5]):
     # jury_fee_conserved: each winner fee // n and one work unit; the
-    # remainder, or the whole fee with no winner, to the team.
+    # remainder, or the whole fee with no winner, leaves the set for the
+    # unspendable DEAD address (review T1b; the supply is not reduced).
     settle_ledger.held -= fee
     n: uint256 = len(winners)
-    if n == 0:
-        settle_ledger._credit(settle_ledger.team, fee)
-        return
-    share: uint256 = fee // n
-    e: uint256 = settle_ledger._epoch_now()
-    for w: address in winners:
-        settle_ledger._credit(w, share)
-        settle_ledger._weigh(e, settle_ledger.POOL_WORK, w, 1)
-    if fee > share * n:
-        settle_ledger._credit(settle_ledger.team, fee - share * n)
+    rest: uint256 = fee
+    reason: uint8 = DEAD_NO_WINNER
+    if n != 0:
+        share: uint256 = fee // n
+        e: uint256 = settle_ledger._epoch_now()
+        for w: address in winners:
+            settle_ledger._credit(w, share)
+            settle_ledger._weigh(e, settle_ledger.POOL_WORK, w, 1)
+        rest = fee - share * n
+        reason = DEAD_REMAINDER
+    if rest != 0:
+        nox_flow.send(DEAD, rest)
+        log SentToDead(amount=rest, reason=reason)
 
 
 @internal

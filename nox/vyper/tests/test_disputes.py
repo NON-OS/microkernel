@@ -176,6 +176,29 @@ def test_failed_jury_voids_bounty(m):
     assert m.bond.machineOf(m.ops[0].machine)[10] == 0
 
 
+DEAD = "0x000000000000000000000000000000000000dEaD"
+
+
+def test_a_jury_fee_remainder_is_sent_to_dead_not_the_team(m):
+    """Review T1b: three winning jurors split the jury fee; what the split
+    leaves goes to the unspendable DEAD address, with SentToDead, and the
+    team is credited only its share of the sale fee. The supply is not
+    reduced, unlike the burns of review T1."""
+    price = 10**19
+    _, oid = escrow(m, price)
+    assert JURY_FEE % 3 != 0
+    dead, supply = m.token.balanceOf(DEAD), m.token.totalSupply()
+    judge(m, jury_id(m, 2, oid), [1, 1, 1, 0, 0])
+    rest = JURY_FEE - JURY_FEE // 3 * 3
+    assert m.token.balanceOf(DEAD) - dead == rest
+    assert m.token.totalSupply() == supply
+    assert m.s.credit(m.team) == price // 10 * 3 // 10
+    logs = [x for x in m.jury.get_logs(include_child_logs=True)
+            if type(x).__name__ == "SentToDead"]
+    assert [(x.amount, x.reason) for x in logs] == [(rest, 2)]
+    assert m.s.held() == 0
+
+
 def test_verdict_for_unknown_dispute_refused(m):
     with boa.env.prank(m.jury.address), boa.reverts("unknown dispute"):
         m.s.onVerdict(b"\x09" * 32, 1, False, [])
