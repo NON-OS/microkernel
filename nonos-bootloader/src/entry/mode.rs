@@ -1,5 +1,5 @@
-// NØNOS Operating System
-// Copyright (C) 2026 NØNOS Contributors
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
@@ -16,21 +16,26 @@
 
 use super::action::resolve_action;
 use nonos_boot::bootmenu;
-use nonos_boot::hardware::HardwareInfo;
 use nonos_boot::menu::{BootIntent, SecurityMode};
 use nonos_boot::security::SecurityContext;
 use uefi::prelude::*;
 
+/// The mode and intent the checks run under. A quiet boot takes the default
+/// entry at once and leaves the menu for a key (late.rs); every other boot
+/// asks the menu first.
 pub fn select_security_mode(
     st: &mut SystemTable<Boot>,
     dev_override: bool,
     security: &SecurityContext,
-    hw: &HardwareInfo,
 ) -> Result<(SecurityMode, BootIntent), Status> {
     if dev_override {
         let _ = st.stdout().output_string(uefi::cstr16!("[WARN] DEV MODE - SECURITY BYPASSED\r\n"));
         return Ok((SecurityMode::Development, BootIntent::Run));
     }
-    let action = bootmenu::run(st, security, hw);
+    let action = if bootmenu::started_quiet() {
+        bootmenu::default_action()
+    } else {
+        bootmenu::run(st, security)
+    };
     Ok((resolve_action(st, action)?, BootIntent::of(action)))
 }

@@ -54,6 +54,9 @@ mod render;
 #[path = "../../../nonos-bootloader/src/bootmenu/state.rs"]
 mod state;
 
+#[path = "../../../nonos-bootloader/src/bootmenu/start_rule.rs"]
+pub mod start_rule;
+
 use crate::loader::file::BootDevice;
 use crate::security::SecurityContext;
 

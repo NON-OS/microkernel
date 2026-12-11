@@ -26,6 +26,11 @@ pub fn init_boot_screen() {
     if !is_initialized() {
         return;
     }
+    if super::quiet::is_quiet() {
+        let (done, total, failed) = super::steps::tally();
+        super::quiet::draw_quiet(done, total, failed, crate::bootmenu::asked());
+        return;
+    }
     fill_atmosphere();
     let s = splash();
     draw_emblem(&s.s, 1000, CYAN, true);
@@ -35,6 +40,11 @@ pub fn init_boot_screen() {
 
 /// The headline, the step list, and the latest log line.
 pub fn draw_log_card() {
+    if super::quiet::is_quiet() {
+        let (done, total, failed) = super::steps::tally();
+        super::quiet::draw_quiet_bar(done, total, failed);
+        return;
+    }
     super::steps::draw_steps();
     crate::display::log_panel::redraw_all();
 }

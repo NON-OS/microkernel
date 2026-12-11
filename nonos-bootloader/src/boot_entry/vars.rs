@@ -30,7 +30,8 @@ use uefi::{cstr16, guid, CStr16};
 use super::boot_order::{boot_name, boot_number};
 
 /// The NØNOS vendor GUID for variables the loader owns.
-pub const NONOS_VENDOR: VariableVendor = VariableVendor(guid!("ea3b3eff-4fef-4681-b175-ae6369ed35fb"));
+pub const NONOS_VENDOR: VariableVendor =
+    VariableVendor(guid!("ea3b3eff-4fef-4681-b175-ae6369ed35fb"));
 
 /// The record (record.rs): the option number and the path it boots.
 const RECORD: &CStr16 = cstr16!("NonosBootEntry");
@@ -47,7 +48,11 @@ fn global_attributes() -> VariableAttributes {
 }
 
 /// The value of a variable, `None` when it is absent or cannot be read.
-fn read(rt: &RuntimeServices, name: &CStr16, vendor: &VariableVendor) -> Option<Vec<u8>> {
+pub(super) fn read(
+    rt: &RuntimeServices,
+    name: &CStr16,
+    vendor: &VariableVendor,
+) -> Option<Vec<u8>> {
     let size = rt.get_variable_size(name, vendor).ok()?;
     let mut buf = vec![0u8; size];
     let (value, _) = rt.get_variable(name, vendor, &mut buf).ok()?;
@@ -113,5 +118,6 @@ pub fn boot_order(rt: &RuntimeServices) -> Vec<u8> {
 }
 
 pub fn write_boot_order(rt: &RuntimeServices, order: &[u8]) -> bool {
-    rt.set_variable(BOOT_ORDER, &VariableVendor::GLOBAL_VARIABLE, global_attributes(), order).is_ok()
+    rt.set_variable(BOOT_ORDER, &VariableVendor::GLOBAL_VARIABLE, global_attributes(), order)
+        .is_ok()
 }

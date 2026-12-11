@@ -34,14 +34,26 @@ const KERNEL: &[u8] = b"KERNEL PATH";
 const VERIFIED: &[u8] = b"DEV, NO STARK";
 
 pub fn draw_status_line(secure_boot: bool, measured: bool, attested: bool) {
-    if !is_initialized() {
+    if !is_initialized() || super::quiet::is_quiet() {
         return;
     }
     let s = splash();
     let facts: [(&[u8], &[u8], u32); 3] = [
-        (b"SECURE BOOT", if secure_boot { b"ON" } else { b"OFF" }, if secure_boot { CYAN } else { WARN }),
-        (b"TPM 2.0", if measured { b"MEASURING" } else { b"NOT FOUND" }, if measured { CYAN } else { WARN }),
-        (KERNEL, if attested { VERIFIED } else { b"NOT YET CHECKED" }, if attested { CYAN } else { TEXT_3 }),
+        (
+            b"SECURE BOOT",
+            if secure_boot { b"ON" } else { b"OFF" },
+            if secure_boot { CYAN } else { WARN },
+        ),
+        (
+            b"TPM 2.0",
+            if measured { b"MEASURING" } else { b"NOT FOUND" },
+            if measured { CYAN } else { WARN },
+        ),
+        (
+            KERNEL,
+            if attested { VERIFIED } else { b"NOT YET CHECKED" },
+            if attested { CYAN } else { TEXT_3 },
+        ),
     ];
     let line = metrics(Style::Mono).line + 2 * s.u;
     clear_region(s.col_x, s.chips_y, s.col_w, line * 2);

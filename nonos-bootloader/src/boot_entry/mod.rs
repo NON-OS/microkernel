@@ -21,11 +21,13 @@
 
 pub mod boot_order;
 pub mod load_option;
+mod menu_next;
 mod own_path;
 pub mod own_rule;
 mod place;
 pub mod record;
 mod vars;
 
+pub use menu_next::{menu_next, write_menu_next};
 pub use place::place_own_entry;
 pub use vars::{dma_consent, write_dma_consent, EMULATION_CONSENT};

@@ -27,6 +27,20 @@ pub fn show_error_screen(msg: &[u8]) {
     if w == 0 || h == 0 {
         return;
     }
+    ask_menu_next();
     let scene = draw_card(&advice(msg), msg);
     hold(&scene);
+}
+
+/// Ask the next boot to show the menu first, so another entry can be chosen
+/// before the same refusal comes round again.
+fn ask_menu_next() {
+    let ptr = crate::log::get_system_table();
+    if ptr.is_null() {
+        return;
+    }
+    // SAFETY: the logger keeps the firmware system table, non-null (checked
+    // above) and valid until ExitBootServices, which a refusal never reaches.
+    let st = unsafe { &*ptr };
+    let _ = crate::boot_entry::write_menu_next(st.runtime_services(), true);
 }

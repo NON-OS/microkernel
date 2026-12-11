@@ -26,9 +26,9 @@ pub mod text;
 pub mod version;
 
 pub use boot::{
-    animate_hash_reveal, draw_boot_progress, draw_status_line, init_boot_screen,
-    reset_animation, show_error_screen, show_handoff_message, show_proofs, tick_animation,
-    update_stage, BootCryptoState, Proofs, StageStatus,
+    animate_hash_reveal, draw_boot_progress, draw_status_line, init_boot_screen, reset_animation,
+    set_quiet, show_error_screen, show_handoff_message, show_proofs, tick_animation, update_stage,
+    BootCryptoState, Proofs, StageStatus,
 };
 pub use constants::*;
 pub use gop::{init_gop, report_gop_mode};

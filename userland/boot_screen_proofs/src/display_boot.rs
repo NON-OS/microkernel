@@ -19,3 +19,6 @@
 
 #[path = "display_refusal.rs"]
 pub mod refusal;
+
+#[path = "../../../nonos-bootloader/src/display/boot/quiet.rs"]
+pub mod quiet;

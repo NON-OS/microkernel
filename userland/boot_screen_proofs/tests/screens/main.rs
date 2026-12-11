@@ -25,5 +25,6 @@ mod menu;
 mod menu_frame;
 mod modes;
 mod png;
+mod quiet;
 mod refusal;
 mod words;

@@ -23,9 +23,9 @@ security note. Everything else (results, addresses, hashes, stage names) is in
 the step list or on the serial console. */
 fn latest_shown(total: usize) -> Option<usize> {
     let kept = total.min(MAX_LOG_LINES);
-    (0..kept).map(|back| (total - 1 - back) % MAX_LOG_LINES).find(|&i| {
-        get_entry(i).is_some_and(|e| e.len > 0 && shown(e.level))
-    })
+    (0..kept)
+        .map(|back| (total - 1 - back) % MAX_LOG_LINES)
+        .find(|&i| get_entry(i).is_some_and(|e| e.len > 0 && shown(e.level)))
 }
 
 fn shown(level: LogLevel) -> bool {
@@ -33,6 +33,9 @@ fn shown(level: LogLevel) -> bool {
 }
 
 pub fn redraw_all() {
+    if crate::display::boot::is_quiet() {
+        return;
+    }
     let count = get_count();
     if let Some(i) = latest_shown(count) {
         draw_entry_at(0, i);
@@ -40,7 +43,7 @@ pub fn redraw_all() {
 }
 
 pub fn render_after_log(count: usize) {
-    if count == 0 {
+    if count == 0 || crate::display::boot::is_quiet() {
         return;
     }
     let i = (count - 1) % MAX_LOG_LINES;

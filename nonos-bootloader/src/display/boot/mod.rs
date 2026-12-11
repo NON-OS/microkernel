@@ -21,9 +21,11 @@ mod init;
 pub mod layout;
 mod progress;
 mod proofs;
+pub mod quiet;
 mod refusal;
 mod stage;
 mod status_line;
+mod step_words;
 mod steps;
 
 pub use crypto::{animate_hash_reveal, BootCryptoState};
@@ -32,5 +34,6 @@ pub use handoff::show_handoff_message;
 pub use init::{draw_log_card, init_boot_screen, reset_animation, tick_animation};
 pub use progress::draw_boot_progress;
 pub use proofs::{show_proofs, Proofs};
+pub use quiet::{is_quiet, set_quiet};
 pub use stage::{get_boot_progress_percent, update_stage, StageStatus};
 pub use status_line::draw_status_line;

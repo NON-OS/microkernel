@@ -28,6 +28,10 @@ mod platform;
 mod ready;
 mod render;
 mod run;
+mod start_rule;
 mod state;
+mod watch;
 
-pub use run::run;
+pub use run::{default_action, run};
+pub use start_rule::{start_for, Start};
+pub use watch::{asked, plan, started_quiet, watch};

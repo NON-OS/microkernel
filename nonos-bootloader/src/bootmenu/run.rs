@@ -25,7 +25,6 @@ use super::render::render;
 use super::state::{Dirty, Frame};
 use crate::boot_entry::{dma_consent, write_dma_consent};
 use crate::display::gop::is_initialized;
-use crate::hardware::HardwareInfo;
 use crate::menu::MenuAction;
 use crate::{loader::file::boot_device, security::SecurityContext};
 
@@ -33,7 +32,15 @@ const TIMEOUT_S: u32 = 10;
 const TICK_US: usize = 50_000;
 const TICKS_PER_S: u32 = 20;
 
-pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext, _hw: &HardwareInfo) -> MenuAction {
+/// What a boot that shows no menu does: the default entry.
+pub fn default_action() -> MenuAction {
+    match ENTRIES[default_index()].action {
+        Pick::Run(action) => action,
+        Pick::DeviceMemory => MenuAction::Boot(crate::menu::SecurityMode::Standard),
+    }
+}
+
+pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext) -> MenuAction {
     if !is_initialized() {
         return MenuAction::Timeout;
     }

@@ -30,7 +30,7 @@ use crate::png::{decode, encode};
 
 const DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/goldens");
 
-fn check(name: &str, shot: &Shot) {
+pub fn check(name: &str, shot: &Shot) {
     let path = format!("{DIR}/{name}_{}x{}.png", shot.w, shot.h);
     if std::env::var("BOOT_GOLDEN").is_ok_and(|v| v == "update") {
         std::fs::create_dir_all(DIR).expect("the goldens directory");

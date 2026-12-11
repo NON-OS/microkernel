@@ -24,6 +24,7 @@ mod firmware_package;
 mod floor_approval;
 mod init;
 mod install_source;
+mod late;
 mod loader_path;
 mod mode;
 mod pipeline;

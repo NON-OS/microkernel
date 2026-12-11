@@ -30,8 +30,8 @@ pub fn boot_entry(_handle: Handle, mut st: SystemTable<Boot>) -> Status {
     let gop = uefi_result.gop_available;
     let dev_mode = dev_override(&mut st);
     let security = run_security_checks(&mut st, gop);
-    let hw = run_hardware_discovery(&mut st, gop);
-    let (security_mode, intent) = match select_security_mode(&mut st, dev_mode, &security, &hw) {
+    let _hw = run_hardware_discovery(&mut st, gop);
+    let (security_mode, intent) = match select_security_mode(&mut st, dev_mode, &security) {
         Ok(choice) => choice,
         Err(status) => return status,
     };

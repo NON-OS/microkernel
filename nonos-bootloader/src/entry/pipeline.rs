@@ -31,14 +31,24 @@ pub fn run_verified_boot(
     mut st: SystemTable<Boot>,
     gop: bool,
     security: SecurityContext,
-    mode: SecurityMode,
-    intent: BootIntent,
+    mut mode: SecurityMode,
+    mut intent: BootIntent,
 ) -> ! {
-    let kernel_data = run_kernel_load(&mut st, gop);
-    let (crypto_result, _) = run_crypto_verification(&mut st, &kernel_data, gop, mode);
-    let attestation =
+    let mut kernel_data = run_kernel_load(&mut st, gop);
+    let (mut crypto_result, _) = run_crypto_verification(&mut st, &kernel_data, gop, mode);
+    let mut attestation =
         attest_kernel(&mut st, &crypto_result, gop, security.measured_boot_active);
-    let kernel_image = run_elf_parse(&mut st, &kernel_data, &crypto_result, gop);
+    let mut kernel_image = run_elf_parse(&mut st, &kernel_data, &crypto_result, gop);
+    if let Some((chosen, asked)) = super::late::late_choice(&mut st, gop, &security) {
+        if chosen != mode {
+            kernel_data = run_kernel_load(&mut st, gop);
+            crypto_result = run_crypto_verification(&mut st, &kernel_data, gop, chosen).0;
+            attestation =
+                attest_kernel(&mut st, &crypto_result, gop, security.measured_boot_active);
+            kernel_image = run_elf_parse(&mut st, &kernel_data, &crypto_result, gop);
+        }
+        (mode, intent) = (chosen, asked);
+    }
     let accepted = commit_rollback(&mut st, &kernel_data, mode, gop);
     nonos_boot::boot_entry::place_own_entry(&mut st);
     let evidence = boot_evidence(&st);

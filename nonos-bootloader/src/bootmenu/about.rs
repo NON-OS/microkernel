@@ -78,8 +78,8 @@ fn fold(spec: &[u8], w: u32) -> (&[u8], &[u8]) {
     }
     let sep = b" \xB7 ";
     let cuts = (0..spec.len().saturating_sub(sep.len())).filter(|&i| spec[i..].starts_with(sep));
-    cuts.filter(|&i| label_width(&spec[..i]) <= w)
-        .last()
+    cuts.rev()
+        .find(|&i| label_width(&spec[..i]) <= w)
         .map_or((spec, b""), |i| (&spec[..i], &spec[i + sep.len()..]))
 }
 

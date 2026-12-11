@@ -22,6 +22,7 @@ use core::sync::atomic::{AtomicU8, Ordering};
 
 use super::layout::{splash, STEPS};
 use super::stage::StageStatus;
+use super::step_words::{doing, name};
 use crate::display::fx::clear_region;
 use crate::display::gop::{hline, is_initialized};
 use crate::display::ink::palette::{BAD, BORDER, CYAN, TEXT, TEXT_2, TEXT_3};
@@ -36,40 +37,6 @@ const FAILED: u8 = 3;
 /* The state of each stage, by stage number; 0 (init) is not listed. */
 static STATE: [AtomicU8; STEPS as usize + 1] =
     [const { AtomicU8::new(PENDING) }; STEPS as usize + 1];
-
-/// What the row names: the step, as a person reads it.
-fn name(stage: usize) -> &'static [u8] {
-    match stage {
-        1 => b"Firmware and display",
-        2 => b"Platform security",
-        3 => b"Hardware and memory",
-        4 => b"Load the kernel",
-        5 => b"Measure the kernel, BLAKE3",
-        6 => b"Kernel signature, Ed25519 and ML-DSA-65",
-        7 if cfg!(feature = "dev-attest") => b"Kernel Merkle path, development",
-        7 => b"Kernel STARK proof",
-        8 => b"Read the kernel image",
-        9 => b"Hand off to the kernel",
-        _ => b"Start N\xD8NOS",
-    }
-}
-
-/// The headline while a step runs.
-fn doing(stage: usize) -> &'static [u8] {
-    match stage {
-        1 => b"Starting the display",
-        2 => b"Checking platform security",
-        3 => b"Reading the hardware",
-        4 => b"Loading the kernel",
-        5 => b"Measuring the kernel",
-        6 => b"Checking the kernel signature",
-        7 if cfg!(feature = "dev-attest") => b"Checking the kernel path",
-        7 => b"Checking the kernel proof",
-        8 => b"Reading the kernel image",
-        9 => b"Handing off to the kernel",
-        _ => b"Starting N\xD8NOS",
-    }
-}
 
 /// Record the state of a stage and redraw what it changes.
 pub fn set(stage: u8, status: StageStatus) {
@@ -87,6 +54,11 @@ pub fn set(stage: u8, status: StageStatus) {
     if !is_initialized() {
         return;
     }
+    if super::quiet::is_quiet() {
+        let (done, total, failed) = tally();
+        super::quiet::draw_quiet_bar(done, total, failed);
+        return;
+    }
     draw_row(i);
     draw_head();
     if i == STEPS as usize && v == DONE {
@@ -96,6 +68,12 @@ pub fn set(stage: u8, status: StageStatus) {
         clear_region(x, y + h + mono.line * 2, w, mono.line * 2 + s.u);
         draw_captions(&s.s, b"VERIFIED", CYAN, version_label().as_bytes(), TEXT_3);
     }
+}
+
+/// The steps done, of how many, and whether one failed.
+pub fn tally() -> (u32, u32, bool) {
+    let done = (1..=STEPS as usize).filter(|&i| state(i) == DONE).count() as u32;
+    (done, STEPS, (1..=STEPS as usize).any(|i| state(i) == FAILED))
 }
 
 fn state(i: usize) -> u8 {

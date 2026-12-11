@@ -40,7 +40,7 @@ pub fn get_progress() -> (u8, u8) {
 /// The footer, as on the menu: the stage count with a cyan line that grows,
 /// and the release on the right.
 fn render_progress_bar() {
-    if !is_initialized() {
+    if !is_initialized() || super::quiet::is_quiet() {
         return;
     }
     let s = splash();
@@ -54,7 +54,14 @@ fn render_progress_bar() {
     let tw = label(side, y, t.as_bytes(), TEXT_2);
     let span = tw.max(label_width(b"STEP 10 OF 10"));
     round_rect(side, y + mono.line + u, span, 2, 1, BORDER);
-    round_rect(side, y + mono.line + u, (span * cur as u32 / total.max(1) as u32).max(2), 2, 1, CYAN);
+    round_rect(
+        side,
+        y + mono.line + u,
+        (span * cur as u32 / total.max(1) as u32).max(2),
+        2,
+        1,
+        CYAN,
+    );
     let v = version_label();
     label(w.saturating_sub(side + label_width(v.as_bytes())), y, v.as_bytes(), TEXT_3);
 }

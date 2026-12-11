@@ -36,6 +36,7 @@ pub fn run_uefi_init(st: &mut SystemTable<Boot>) -> UefiInitResult {
     let _config = load_bootloader_config(st);
     let _quirks = detect_firmware_quirks(st);
     log_info("firmware", "detected firmware quirks");
+    crate::bootmenu::plan(st);
     if gop_available {
         init_boot_screen();
     }

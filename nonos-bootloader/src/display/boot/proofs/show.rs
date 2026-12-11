@@ -32,15 +32,16 @@ use crate::display::log_panel::log_security;
 /// How long the panel stays up before the boot moves on: 1.5 s.
 const HOLD_US: usize = 1_500_000;
 
-/// Write every line to the boot log, then, with a screen, draw the panel and
-/// hold it briefly. Nothing here waits on input.
+/// Write every line to the boot log, then, with a screen and a boot drawn in
+/// full, draw the panel and hold it briefly. A quiet boot logs the lines and
+/// moves on. Nothing here waits on input.
 pub fn show_proofs(bs: &BootServices, gop: bool, p: &Proofs<'_>) {
     let rows = rows(p);
     log_security(b"PROOFS");
     for row in &rows {
         log_row(row);
     }
-    if !gop || !is_initialized() {
+    if !gop || !is_initialized() || crate::display::boot::quiet::is_quiet() {
         return;
     }
     let f = draw_panel(&rows);
