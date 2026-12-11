@@ -198,6 +198,10 @@
       "seed": true
     },
     {
+      "crate": "userland/cdc_ecm_proofs",
+      "target": "cdc_ecm_rx"
+    },
+    {
       "crate": "userland/mio_ready_proofs",
       "target": "mio_ready_parse"
     },

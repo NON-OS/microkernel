@@ -12,6 +12,11 @@ edition = "2021"
 [lib]
 path = "src/lib.rs"
 
+[features]
+# The scripted device (src/device.rs) made public for the fuzz targets in
+# fuzz/.
+fuzzing = []
+
 [dependencies]
 nonos_usbnet = { package = "usbnet_proofs", path = "../usbnet_proofs" }
 

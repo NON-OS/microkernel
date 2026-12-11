@@ -12,8 +12,10 @@ mod address_tests;
 mod bind_tests;
 #[cfg(test)]
 mod config_fuzz_tests;
-#[cfg(test)]
-mod device;
+/// QEMU usb-net bound by the driver, public to the fuzz targets under
+/// `fuzzing`.
+#[cfg(any(test, feature = "fuzzing"))]
+pub mod device;
 #[cfg(test)]
 mod frame_tests;
 #[cfg(test)]

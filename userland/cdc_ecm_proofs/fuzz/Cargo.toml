@@ -1,0 +1,27 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Fuzz target for the CDC-ECM receive path: bulk IN transfers of any
+# length and outcome, framed by the recv of the driver.
+[package]
+name = "cdc_ecm_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+cdc_ecm_proofs = { path = "..", features = ["fuzzing"] }
+nonos_usbnet = { package = "usbnet_proofs", path = "../../usbnet_proofs" }
+
+[[bin]]
+name = "cdc_ecm_rx"
+path = "fuzz_targets/cdc_ecm_rx.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
