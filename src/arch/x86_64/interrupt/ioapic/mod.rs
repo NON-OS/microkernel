@@ -25,7 +25,6 @@ pub mod init_from_acpi;
 pub mod mmio;
 pub mod ops;
 mod ops_helpers;
-mod ops_msi;
 mod ops_query;
 mod ops_route;
 mod ops_status;
@@ -45,9 +44,8 @@ pub use gsi_owners::{
 pub use init::init;
 pub use init_from_acpi::init_from_acpi;
 pub use ops::{
-    alloc_route, claim_gsi_for_msi, compat_allowed, free_vector, gsi_for_irq, mask, program_route,
-    program_route_external, query, release_gsi_from_msi, restore, retarget, snapshot, status,
-    IoApicStatus,
+    alloc_route, compat_allowed, free_vector, gsi_for_irq, mask, program_route,
+    program_route_external, query, restore, retarget, snapshot, status, IoApicStatus,
 };
 pub use state::{count, is_initialized};
 pub use types::{IsoFlags, MadtIoApic, MadtIso, MadtNmi, Rte};

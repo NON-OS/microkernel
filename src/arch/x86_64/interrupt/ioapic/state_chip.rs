@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! I/O APIC state: `IoApicChip` (GSI base, redirection count, window), the
-//! chip table, init flag and count, the MADT override and NMI cache, and
-//! the `MSI_CLAIMED` bit vector.
+//! chip table, init flag and count, and the MADT override and NMI cache.
 
 use crate::memory::addr::VirtAddr;
 use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -45,8 +44,6 @@ pub(crate) struct IsoCache {
 lazy_static! {
     pub(crate) static ref ISO: Mutex<IsoCache> =
         Mutex::new(IsoCache { iso: smallvec::SmallVec::new(), nmis: smallvec::SmallVec::new() });
-    pub(crate) static ref MSI_CLAIMED: Mutex<bitvec::vec::BitVec> =
-        Mutex::new(bitvec::vec::BitVec::repeat(false, MAX_GSI));
 }
 
 #[inline]

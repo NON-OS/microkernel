@@ -18,10 +18,9 @@
 //! claiming the GSI for a capsule first and releasing it if the write
 //! fails; trigger and polarity come from `line_mode`.
 
-use super::super::error::{IoApicError, IoApicResult};
+use super::super::error::IoApicResult;
 use super::super::gsi_owners;
 use super::super::ops_helpers::iso_flags_for;
-use super::super::ops_msi::is_gsi_claimed;
 use super::super::types::{IsoFlags, Rte};
 use super::line_mode::line_mode;
 use super::program_route::program_route;
@@ -42,9 +41,6 @@ pub fn program_route_external(
     dest_apic_id: u32,
     described: Option<(bool, bool)>,
 ) -> IoApicResult<(Rte, Option<u16>)> {
-    if is_gsi_claimed(gsi) {
-        return Err(IoApicError::GsiClaimedForMsi);
-    }
     gsi_owners::claim_for_capsule(gsi)?;
     let mut rte = Rte::fixed(vector, dest_apic_id);
     let iso = iso_flags_for(gsi)
