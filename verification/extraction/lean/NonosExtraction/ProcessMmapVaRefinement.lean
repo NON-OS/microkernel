@@ -33,7 +33,7 @@ namespace NonosExtraction.ProcessMmapVa
 /-! ### The forwarding functions add nothing -/
 
 theorem the_mmapva_new_wrapper_is_its_method :
-    mmapva_new = mmap_va.MmapVa.new := rfl
+    mmapva_new = mmap_va.types.MmapVa.new := rfl
 
 /-! ### The allocator starts empty, page aligned, and clear of the PIE window
 
@@ -66,9 +66,9 @@ theorem mmapva_new_starts_aligned_above_the_pie_window_and_empty :
       m.bump.val < 0x7000_0000_0000 ∧
       m.free.val = [] ∧ m.allocated.val = [] := by
   intro m h
-  unfold mmapva_new mmap_va.MmapVa.new at h
+  unfold mmapva_new mmap_va.types.MmapVa.new at h
   cases h
-  unfold mmap_va.USER_MMAP_BASE
+  unfold mmap_va.types.USER_MMAP_BASE
   refine ⟨by decide, by decide, by decide, rfl, rfl⟩
 
 /-- Between the highest randomised PIE base `0x403F_F000` and the starting
@@ -78,9 +78,9 @@ theorem mmapva_new_leaves_this_much_room_above_the_highest_pie_base :
     ∀ m, mmapva_new = ok m →
       m.bump.val = ((0x40_0000 + (0x4000_0000 - 1)) / 4096 * 4096) + 0x3FC0_1000 := by
   intro m h
-  unfold mmapva_new mmap_va.MmapVa.new at h
+  unfold mmapva_new mmap_va.types.MmapVa.new at h
   cases h
-  unfold mmap_va.USER_MMAP_BASE
+  unfold mmap_va.types.USER_MMAP_BASE
   decide
 
 /-- The first bump reservation of `n` pages passes `take_from_bump`
@@ -90,9 +90,9 @@ theorem mmapva_new_admits_exactly_this_many_bump_pages :
     ∀ m, mmapva_new = ok m → ∀ n : Nat,
       (m.bump.val + n * 4096 ≤ 0x7000_0000_0000 ↔ n ≤ 0x6_FFF8_0000) := by
   intro m h n
-  unfold mmapva_new mmap_va.MmapVa.new at h
+  unfold mmapva_new mmap_va.types.MmapVa.new at h
   cases h
-  unfold mmap_va.USER_MMAP_BASE
+  unfold mmap_va.types.USER_MMAP_BASE
   simp only [UScalar.val]
   have : (2147483648#u64 : Std.U64).bv.toNat = 0x8000_0000 := by decide
   omega

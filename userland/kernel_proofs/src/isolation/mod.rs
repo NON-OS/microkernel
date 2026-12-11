@@ -20,7 +20,7 @@
 //! code by `#[path]`: the named receivers of the slot (`share/rule.rs`), the
 //! rights with their write bit (`share/rights_rule.rs`, `rights_attach.rs`),
 //! the exiting owner closing list (`pin/closing_rule.rs`), and where the
-//! view lands (`process/mmap_va.rs`), with handles encoded as the kernel encodes
+//! view lands (`process/mmap_va/`), with handles encoded as the kernel encodes
 //! them (`handle.rs`). The slot table and the order of the
 //! checks are restated from `share/attach_surface.rs` and `permit.rs`.
 //!

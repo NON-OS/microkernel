@@ -14,42 +14,42 @@ set_option maxRecDepth 2048
 
 namespace nonos_x_process_mmap_va
 
-/-- [nonos_x_process_mmap_va::mmap_va::USER_MMAP_BASE]
-    Source: 'src/../../../../../src/process/mmap_va.rs', lines 51:0-51:45 -/
+/-- [nonos_x_process_mmap_va::mmap_va::types::USER_MMAP_BASE]
+    Source: 'src/../../../../../src/process/mmap_va/types.rs', lines 29:0-29:56 -/
 @[global_simps, irreducible]
-def mmap_va.USER_MMAP_BASE : Std.U64 := 2147483648#u64
+def mmap_va.types.USER_MMAP_BASE : Std.U64 := 2147483648#u64
 
-/-- [nonos_x_process_mmap_va::mmap_va::Range]
-    Source: 'src/../../../../../src/process/mmap_va.rs', lines 55:0-58:1 -/
-structure mmap_va.Range where
+/-- [nonos_x_process_mmap_va::mmap_va::types::Range]
+    Source: 'src/../../../../../src/process/mmap_va/types.rs', lines 33:0-36:1 -/
+structure mmap_va.types.Range where
   base : Std.U64
   pages : Std.U64
 
-/-- [nonos_x_process_mmap_va::mmap_va::MmapVa]
-    Source: 'src/../../../../../src/process/mmap_va.rs', lines 60:0-66:1
+/-- [nonos_x_process_mmap_va::mmap_va::types::MmapVa]
+    Source: 'src/../../../../../src/process/mmap_va/types.rs', lines 38:0-44:1
     Visibility: public -/
-structure mmap_va.MmapVa where
+structure mmap_va.types.MmapVa where
   bump : Std.U64
-  free : alloc.vec.Vec mmap_va.Range
-  allocated : alloc.vec.Vec mmap_va.Range
+  free : alloc.vec.Vec mmap_va.types.Range
+  allocated : alloc.vec.Vec mmap_va.types.Range
   guarded : alloc.vec.Vec Std.U64
 
-/-- [nonos_x_process_mmap_va::mmap_va::{nonos_x_process_mmap_va::mmap_va::MmapVa}::new]:
-    Source: 'src/../../../../../src/process/mmap_va.rs', lines 69:4-71:5
+/-- [nonos_x_process_mmap_va::mmap_va::types::{nonos_x_process_mmap_va::mmap_va::types::MmapVa}::new]:
+    Source: 'src/../../../../../src/process/mmap_va/types.rs', lines 47:4-49:5
     Visibility: public -/
-def mmap_va.MmapVa.new : Result mmap_va.MmapVa := do
+def mmap_va.types.MmapVa.new : Result mmap_va.types.MmapVa := do
   ok
     {
-      bump := mmap_va.USER_MMAP_BASE,
-      free := (alloc.vec.Vec.new mmap_va.Range),
-      allocated := (alloc.vec.Vec.new mmap_va.Range),
+      bump := mmap_va.types.USER_MMAP_BASE,
+      free := (alloc.vec.Vec.new mmap_va.types.Range),
+      allocated := (alloc.vec.Vec.new mmap_va.types.Range),
       guarded := (alloc.vec.Vec.new Std.U64)
     }
 
 /-- [nonos_x_process_mmap_va::mmapva_new]:
     Source: 'src/lib.rs', lines 10:0-12:1
     Visibility: public -/
-def mmapva_new : Result mmap_va.MmapVa := do
-  mmap_va.MmapVa.new
+def mmapva_new : Result mmap_va.types.MmapVa := do
+  mmap_va.types.MmapVa.new
 
 end nonos_x_process_mmap_va

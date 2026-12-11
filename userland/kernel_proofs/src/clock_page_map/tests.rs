@@ -40,7 +40,7 @@ fn the_entry_is_user_read_only_and_never_executable() {
 
 #[test]
 fn the_address_is_a_user_page_clear_of_mmap_and_stack() {
-    const USER_MMAP_END: u64 = 0x0000_7000_0000_0000; // process/mmap_va.rs
+    const USER_MMAP_END: u64 = 0x0000_7000_0000_0000; // process/mmap_va/types.rs
     const STACK_BOTTOM: u64 = 0x0000_7FFF_FFFF_0000 - 2 * 1024 * 1024 - 4096; // with guard
     assert_eq!(VA % 4096, 0);
     const _: () = assert!(VA >= USER_MMAP_END);
