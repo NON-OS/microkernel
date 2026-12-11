@@ -89,6 +89,8 @@ pub struct Machine {
     pub mtp: Option<Result<crate::adt_mtp::Mtp, crate::adt_mtp::MtpError>>,
     /// The window of the watchdog, which the kernel restarts the machine through.
     pub wdt: Option<(u64, u64)>,
+    /// The ASC window of the SMC, which the kernel wakes the SMC through.
+    pub smc: Option<(u64, u64)>,
 }
 
 /// A CPU node `reg`: core in bits 7:0, cluster in 10:8, die in 14:11.
@@ -161,5 +163,19 @@ pub fn read(adt: &Adt) -> Result<Machine, MachineError> {
     let darts = crate::adt_dart::find(adt);
     let mtp = crate::adt_mtp::find(adt);
     let wdt = crate::kernel_tree_wdt::find(adt);
-    Ok(Machine { chip, dram_base, dram_size, aic, pmgr, uart, cpus, cpu_count, darts, mtp, wdt })
+    let smc = crate::kernel_tree_smc::find(adt);
+    Ok(Machine {
+        chip,
+        dram_base,
+        dram_size,
+        aic,
+        pmgr,
+        uart,
+        cpus,
+        cpu_count,
+        darts,
+        mtp,
+        wdt,
+        smc,
+    })
 }

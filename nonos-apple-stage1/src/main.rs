@@ -47,6 +47,7 @@ mod kernel_load;
 mod kernel_tree;
 mod kernel_tree_dart;
 mod kernel_tree_mtp;
+mod kernel_tree_smc;
 mod kernel_tree_wdt;
 mod machine;
 mod memory;

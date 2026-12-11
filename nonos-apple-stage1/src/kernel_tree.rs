@@ -212,6 +212,9 @@ pub fn write(
     if let Some(wdt) = m.wdt {
         crate::kernel_tree_wdt::write(&mut w, wdt)?;
     }
+    if let Some(smc) = m.smc {
+        crate::kernel_tree_smc::write(&mut w, smc)?;
+    }
     if let Some(Ok(mtp)) = &m.mtp {
         crate::kernel_tree_mtp::write(&mut w, mtp, &m.darts)?;
     }
