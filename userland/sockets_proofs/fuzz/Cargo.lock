@@ -74,6 +74,10 @@ name = "net_proofs_shim"
 version = "0.1.0"
 
 [[package]]
+name = "nonos_policy_proto"
+version = "0.3.0"
+
+[[package]]
 name = "r-efi"
 version = "6.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -90,6 +94,7 @@ name = "sockets_proofs"
 version = "0.1.0"
 dependencies = [
  "net_proofs_shim",
+ "nonos_policy_proto",
  "spin",
 ]
 
