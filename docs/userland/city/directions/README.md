@@ -1,7 +1,6 @@
 # City art directions: host renders
 
 Rendered on the host from the shipped renderer, not a booted capture.
-Booted captures from the KVM host replace these pictures when they exist.
 
 Each picture is the 16-agent recorded run (`userland/city_proofs/vectors/terminal16.nevl`)
 drawn by the renderers the City ships, with no HUD, then graded in one art
