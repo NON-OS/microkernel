@@ -11,6 +11,7 @@ deliver = ["h264:1920x1080", "av1:1920x1080", "h264:1280x720"]
 poster_frame = 240
 
 [masters]
+nox-install = { take = "../takes/nox-install-1080p60", sha256 = "pending" }
 transfer = { take = "../takes/transfer-1080p60", sha256 = "pending" }
 
 [[shot]]
@@ -19,9 +20,27 @@ frames = 180
 fade = 12
 
 [[shot]]
+master = "nox-install"
+in = "@type:market list"
+out = "@type:market list+480"
+fade = 12
+
+[[shot]]
+master = "nox-install"
+in = "@shot:installed-300"
+out = "@shot:installed+60"
+fade = 12
+
+[[shot]]
+master = "nox-install"
+in = "@type:linux"
+out = "@type:linux+600"
+fade = 12
+
+[[shot]]
 master = "transfer"
 in = "@shot:wallet-120"
-out = "@shot:wallet+1200"
+out = "@shot:wallet+600"
 fade = 12
 
 [[shot]]

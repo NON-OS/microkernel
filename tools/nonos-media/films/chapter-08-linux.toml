@@ -11,7 +11,7 @@ deliver = ["h264:1920x1080", "av1:1920x1080", "h264:1280x720"]
 poster_frame = 240
 
 [masters]
-linux = { take = "../takes/linux-1080p60", sha256 = "pending" }
+linux-apps = { take = "../takes/linux-apps-1080p60", sha256 = "pending" }
 python = { take = "../takes/python-1080p60", sha256 = "pending" }
 
 [[shot]]
@@ -20,21 +20,33 @@ frames = 180
 fade = 12
 
 [[shot]]
-master = "linux"
-in = "@type:linux"
-out = "@type:linux+900"
+master = "linux-apps"
+in = "@shot:telegram-300"
+out = "@shot:telegram+60"
+fade = 12
+
+[[shot]]
+master = "linux-apps"
+in = "@shot:keepassxc-240"
+out = "@shot:keepassxc+60"
+fade = 12
+
+[[shot]]
+master = "linux-apps"
+in = "@type:linux --box offline"
+out = "@type:linux --box offline+600"
+fade = 12
+
+[[shot]]
+master = "linux-apps"
+in = "@type:linux --box allow"
+out = "@type:linux --box allow+480"
 fade = 12
 
 [[shot]]
 master = "python"
 in = "@type:linux python3 /usr"
 out = "@type:linux python3 /usr+900"
-fade = 12
-
-[[shot]]
-master = "python"
-in = "@type:linux python3 -m pip"
-out = "@type:linux python3 -m pip+600"
 fade = 12
 
 [[shot]]

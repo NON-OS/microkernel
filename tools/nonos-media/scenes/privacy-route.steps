@@ -1,0 +1,27 @@
+# The mixnet route, shown where it is used: the Terminal nym command
+# (gateway and topology), the Browser on its default route, and the
+# Wallet, which opens no direct connection.
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:4
+type:nym
+key:ret
+wait:8
+shot:nym
+type:browser
+key:ret
+wait:20
+shot:browser
+key:ctrl+alt+t
+wait:4
+type:wallet
+key:ret
+wait:12
+shot:wallet-route

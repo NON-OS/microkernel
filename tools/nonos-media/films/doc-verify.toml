@@ -1,0 +1,40 @@
+# Written by tools/nonos-media/films/make.py; do not edit.
+[film]
+id = "doc-verify"
+title = "NØNOS 0.9.4: Verify a release"
+licence = "CC-BY-4.0"
+raster = "1920x1080"
+fps = 60
+grade = "film"
+style = "plate"
+deliver = ["h264:1920x1080", "av1:1920x1080", "h264:1280x720"]
+poster_frame = 120
+audio = false
+hold = "the loader does not draw the boot ledger yet; the old boot screen is never filmed"
+burn = ["h264:1920x1080"]
+
+[masters]
+verify-release = { take = "../takes/verify-release-1080p60", sha256 = "pending" }
+
+[[shot]]
+card = { kind = "card", label = "How to", headline = "Verify a release" }
+frames = 120
+fade = 10
+
+[[shot]]
+master = "verify-release"
+in = 0
+out = 600
+caption = "media.doc.verify.ledger"
+fade = 10
+
+[[shot]]
+master = "verify-release"
+in = "@type:receipt"
+out = "@type:receipt+600"
+caption = "media.doc.verify.receipt"
+fade = 10
+
+[[shot]]
+card = { kind = "mark", headline = "NØNOS", label = "0.9.4" }
+frames = 120

@@ -1,0 +1,16 @@
+# Amnesic, the boot after: the same image, the home folder listed, the
+# file from the boot before not there.
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:4
+type:linux sh -c 'ls -l /home/nonos; cat /home/nonos/note.txt'
+key:ret
+wait:8
+shot:gone

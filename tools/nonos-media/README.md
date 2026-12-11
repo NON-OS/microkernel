@@ -17,7 +17,8 @@ films/*.toml ───build────▶ edit.mkv (FFV1 + FLAC) ──encode�
 |---|---|
 | `media` | the command line, one stage per subcommand (`media --help`) |
 | `nonos_media/brand.py` | palette, type ramp and motion, parsed from the crate source |
-| `nonos_media/kit.py` | the official mark, the kit SVG rasterised as it is, never redrawn |
+| `nonos_media/kit.py` | the kit marks rasterised as they are, never redrawn: `MARK` the tile, `ICON` the bare zero |
+| `nonos_media/measure.py` | speed timings from a take, and the clock burned in from frame numbers |
 | `nonos_media/title.py`, `plate.py` | title cards and grid plates at any raster, with their entrance; `GRID`, the grid tokens |
 | `nonos_media/capture.py` | a take: Xvfb, QEMU full screen, x11grab at 60 fps, the step marks |
 | `nonos_media/edl.py` | the edit decision list and the one ffmpeg graph that cuts it |
@@ -54,6 +55,11 @@ host pointer. The serial log goes to a file. Each step is logged with the
 frame it began on (`marks.tsv`), so an edit names in and out points by step,
 `@shot:desktop+30`, and a new take of a scene lines up with the last.
 
+`--machine aarch64-serial` films the aarch64 kernel ELF (as `--image`) under
+QEMU with no display device: its real serial console, shown as text in the
+QEMU window and logged to `serial.log`. The Apple chapter shows it, labelled
+as emulation, until an aarch64 display lane exists.
+
 The guest is the city development image booted live: its user is `nonos`,
 its home `/home/nonos`. A scene types nothing that names the host: `media
 capture` stops before boot when a typed line holds a path, an address, a
@@ -67,7 +73,8 @@ takes (the command refuses with less):
 
 ```sh
 image=target/dev/tree/target/release/city-dev/nonos.img
-for scene in boot desktop city tide python docs kernel linux privacy; do
+for scene in boot desktop city tide python docs kernel linux speed proofs terminal \
+             privacy-route privacy-amnesic-1 privacy-amnesic-2 linux-apps python-code; do
   for raster in 1080p60 2160p60; do
     tools/nonos-media/media capture --image "$image" --scene "$scene" \
       --raster "$raster" --out "tools/nonos-media/takes/$scene-$raster"
@@ -77,6 +84,10 @@ tools/nonos-media/media capture --image "$image" --scene nsh --raster 1080p60 \
   --set server=NAME --out tools/nonos-media/takes/nsh-1080p60
 ```
 
+The other scenes need more than the city image booted live: `privacy-airgap`
+and `install-disk` start in the boot menu, `first-run` on an image that runs
+setup, `nox-install` and `transfer` on the local dev chain, `python-pip` and
+`go-build` once their gates pass, and `apple` with `--machine aarch64-serial`.
 `nsh` films a second local QEMU guest named `vault` on a private bridge
 (`--set server=vault`), never a real host. `transfer` films a shielded
 payment on a local anvil chain with the pool deployed by the test kit
@@ -104,7 +115,22 @@ A build checks every master, still and sound against the sha256 in the
 EDL and refuses a stranger. A still is a picture from the tree, a screen
 golden, held for its frames: the boot ledger stands in the hero that way
 until the loader draws it. The mix is normalised to -23 LUFS and -1 dBTP,
-the loudness of the website boot sound. A stat card carries no typed figure: it names a take
+the loudness of the website boot sound. A film with `hold` in `[film]` says
+why it may not be cut yet (a gate still open, a screen the system does not
+draw yet) and every build refuses it.
+
+A speed shot carries a clock: `timer = { label, start, stop }`. It starts on
+a step mark (a key press, or frame 0 for power-on) and stops on a step mark,
+where the screen holds still for 0.5 s (`settle`, ffmpeg freezedetect), or
+on the first frame of what opened (`first-frame`, a scene change; City
+never holds still). The clock is drawn from the master frame number, so a
+wait cut out between two windows makes it jump to the true elapsed time;
+an out point `timer+F` keeps a window open until the clock stops. Each
+timing goes to the manifest with its frames and its rule.
+
+`burn = ["h264:1920x1080"]` in `[film]` makes that web file again in every
+locale in `i18n/`, captions burned in (the doc clips); every film also gets
+a sidecar WebVTT a locale. A stat card carries no typed figure: it names a take
 and a pattern, and the build reads the number from that take serial log,
 with its source line (commit, image, command). There are no speed changes;
 a wait is cut out, never sped up.
@@ -139,9 +165,12 @@ weight, a flat ground. Plates draw the layout grid: the margin frame and
 twelve columns as hairlines, a registration cross at each corner, a
 telemetry row and a readout block in JetBrains Mono, upper case, tracked;
 the headline in Geist Medium, flush left; every value in JetBrains Mono.
-Cyan marks the focus only, a solid block behind the chapter label. The mark
-is the kit file `nonos-bootloader/assets/brand/nonos-mark-cyan.svg`,
-rasterised as it is. Readouts are take data from the manifest. The bars at
+Cyan marks the focus only, a solid block behind the chapter label. The kit
+files are rasterised as they are: the tile
+(`nonos-bootloader/assets/brand/nonos-mark-cyan.svg`) is the brand mark on
+title cards, the end card and the corner bug; the bare zero
+(`nonos-icon-cyan.svg`) is the line-drawing form for diagrams, and a plate
+shows it only with `icon = true`. Readouts are take data from the manifest. The bars at
 the foot are the bits of the image sha256 with the digest under them; they
 are a decal, not a scannable code.
 
@@ -175,23 +204,34 @@ begins, web encodes that repeat and carry only their title and licence,
 the capture encode lossless, the leak patterns, the captions and the sound,
 and every film EDL current and pointing only at steps its scene takes.
 
+## Films
+
+`films/make.py` writes 36 EDLs: the hero (16:9 at 1080 and 4K), its 30 s
+and 15 s cuts in 16:9, 9:16 and 1:1, nine chapters, the speed film, three
+developer films (Python; pip and Go held on gates O-R5 and O-R11), eleven
+documentation clips of 20 to 60 s with captions on every window and no
+music, and the boot clip once and as a loop (held, as below).
+`media storyboard` gives each a shot list with lengths.
+
 ## Open items
 
-- The boot ledger golden from the loader screens: hero shot 2 holds it as
-  a still (`films/make.py`, `LEDGER`); the boot clips wait for the loader
-  to draw it.
+- The boot ledger: the loader does not draw it yet, and the old boot screen
+  is never filmed. Hero shot 2 holds its screen golden as a still
+  (`films/make.py`, `LEDGER`); the boot clips and the install, verify and
+  Air-Gapped doc clips are held until the loader draws it.
 - The website i18n source (`NON-OS/nonos.software`, `i18n/<locale>/media.json`,
   20 locales): captions read the same layout here until the website copy
   is filled.
 - The website boot sound parameters (`sound.json`): `sound.WEB_CHIME` holds
   the proposal until then.
 - The film licence: the EDLs say `CC-BY-4.0` as a placeholder.
-- `nsh`: the `vault` guest and its private bridge as a lane.
-- `transfer`: anvil and the test kit pool reachable from the guest, the
-  Wallet showing it as `local dev chain`, and the keys of a shield payment
-  (`{shield_steps}`).
-- `apple`: an aarch64 image with a display under QEMU; the aarch64 path in
-  the tree boots the kernel alone, on the serial console.
-- `docs`, `audit` and `about` as Terminal commands, and the qwen speed line
-  a stat card reads, are confirmed by the first rehearsal of each scene
-  (`tools/nonos-drive --steps scenes/<scene>.steps`, stills only).
+- Lanes: `vault`, the second guest for `nsh`; the Wallet `Local dev chain`
+  network routed to the host anvil for `transfer` and `nox-install`; the
+  aarch64 display image for the Apple chapter; the data disk for
+  `install-disk`.
+- Scene values: `{shield_steps}`, `{app}` and `{app_command}` (a catalogue
+  listing on the dev chain), `{package}` (a package the drive carries),
+  `{passphrase}`.
+- Every scene is rehearsed once, stills only, before it is filmed
+  (`tools/nonos-drive --steps scenes/<scene>.steps`); the commands `docs`,
+  `receipt`, `audit`, `about`, `nym` and the nano session are confirmed there.

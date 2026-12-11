@@ -11,13 +11,15 @@ locale falls back to `en` and is reported, so a release does not ship half
 translated without knowing.
 
 vtt() writes the sidecar WebVTT; ass() writes the same cues as an ASS file
-for the subtitles filter to burn in, in Geist from the brand, text-token
-white on a ground-black box, centred above the lower fifth."""
+for the subtitles filter to burn in, in the plate style: Geist Medium in
+the text token on a ground box, flush left on the grid margin, above the
+foot of the frame."""
 
 import json
 from pathlib import Path
 
 from .brand import load
+from .plate import GRID
 
 FALLBACK = "en"
 NAMESPACE = "media"
@@ -77,9 +79,11 @@ def ass(cue_list, table, locale, fps, size, missing=None):
     r, g, bl = b.color("text")
     ground = b.color("ground")
     col = lambda rgb, a=0: f"&H{a:02X}{rgb[2]:02X}{rgb[1]:02X}{rgb[0]:02X}"
-    style = (f"Style: Default,{b.text_family},{px},{col((r, g, bl))},{col((r, g, bl))},"
-             f"{col(ground)},{col(ground, 0x60)},0,0,0,0,100,100,0,0,3,{round(px * 0.45)},0,2,"
-             f"{round(w * 0.08)},{round(w * 0.08)},{round(h * 0.2)},1")
+    k = min(w, h) / 1080
+    margin = round(GRID["margin_px"] * 2 * k)
+    style = (f"Style: Default,{b.text_family} Medium,{px},{col((r, g, bl))},{col((r, g, bl))},"
+             f"{col(ground)},{col(ground, 0x38)},0,0,0,0,100,100,0,0,3,{round(px * 0.4)},0,1,"
+             f"{margin},{margin},{round(120 * k)},1")
     out = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {w}", f"PlayResY: {h}",
            "WrapStyle: 0", "ScaledBorderAndShadow: yes", "", "[V4+ Styles]",
            "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "

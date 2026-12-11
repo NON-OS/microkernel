@@ -8,6 +8,7 @@ now; any other is set by its take), the step lines each take shot spans in
 its scene script, the caption shown, and every card drawn as a PNG, with a
 contact sheet of the lot."""
 
+import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -31,6 +32,8 @@ def length(shot):
     a, b = shot["in"], shot["out"]
     if isinstance(a, int) and isinstance(b, int):
         return b - a
+    if str(a).startswith("timer") and str(b).startswith("timer"):
+        return offset(b) - offset(a)
     ma, mb = edl.MARK.match(str(a)), edl.MARK.match(str(b))
     if ma and mb and ma["step"] == mb["step"] and ma["nth"] == mb["nth"]:
         return int(mb["off"] or 0) - int(ma["off"] or 0)
@@ -41,8 +44,15 @@ def estimate(shot, fps):
     """Frames a take-set shot is likely to run: the waits it spans, with
     its in and out offsets."""
     waits = sum(float(x.split(":")[1]) for x in span(shot)[:-1] if x.startswith(("wait:", "pause:")))
-    off = lambda p: 0 if isinstance(p, int) else int(edl.MARK.match(p)["off"] or 0)
-    return round(waits * fps) + off(shot["out"]) - off(shot["in"])
+    return round(waits * fps) + offset(shot["out"]) - offset(shot["in"])
+
+
+def offset(p):
+    """The frame offset a point carries: +F of "@step+F" or "timer+F"."""
+    if isinstance(p, int):
+        return 0
+    m = edl.MARK.match(p) or re.match(r"^timer(?P<off>[+-]\d+)?$", p)
+    return int(m["off"] or 0)
 
 
 def span(shot):
@@ -52,6 +62,16 @@ def span(shot):
     def at(p):
         if isinstance(p, int):
             return 0
+        if str(p).startswith("timer"):
+            # Where the clock stops: its stop step, or for a measured stop
+            # the first shot: after its start, where the scene expects the
+            # screen done.
+            t = shot["timer"]
+            if str(t.get("stop", "settle")).startswith("@"):
+                return at(t["stop"])
+            first = at(t["start"])
+            later = [i for i, x in enumerate(steps) if i > first and x.startswith("shot:")]
+            return later[0] if later else first
         m = edl.MARK.match(p)
         hits = [i for i, s in enumerate(steps) if s.startswith(m["step"])]
         return hits[int(m["nth"] or 1) - 1] if hits else 0

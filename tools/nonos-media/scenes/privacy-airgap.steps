@@ -1,0 +1,29 @@
+# Air-Gapped, chosen in the boot menu (item 4; the menu is one key away
+# on the quiet boot screen, a key three seconds after power-on): no network driver or
+# service starts. Then every route is refused on screen: nym has no client,
+# the Browser is off, and audit lists no capsule that reaches the network.
+wait:3
+key:spc
+wait:3
+shot:menu
+key:4
+wait:2
+key:ret
+until:stepped aside at:1500
+wait:8
+key:esc
+wait:4
+key:ctrl+alt+t
+wait:4
+type:nym
+key:ret
+wait:6
+shot:no-route
+type:browser
+key:ret
+wait:6
+shot:browser-off
+type:audit
+key:ret
+wait:10
+shot:audit-airgap

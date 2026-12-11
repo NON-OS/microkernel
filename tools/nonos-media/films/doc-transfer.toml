@@ -1,0 +1,39 @@
+# Written by tools/nonos-media/films/make.py; do not edit.
+[film]
+id = "doc-transfer"
+title = "NØNOS 0.9.4: Make a private transfer"
+licence = "CC-BY-4.0"
+raster = "1920x1080"
+fps = 60
+grade = "film"
+style = "plate"
+deliver = ["h264:1920x1080", "av1:1920x1080", "h264:1280x720"]
+poster_frame = 120
+audio = false
+burn = ["h264:1920x1080"]
+
+[masters]
+transfer = { take = "../takes/transfer-1080p60", sha256 = "pending" }
+
+[[shot]]
+card = { kind = "card", label = "How to", headline = "Make a private transfer" }
+frames = 120
+fade = 10
+
+[[shot]]
+master = "transfer"
+in = "@shot:wallet-60"
+out = "@shot:wallet+480"
+caption = "media.doc.transfer.wallet"
+fade = 10
+
+[[shot]]
+master = "transfer"
+in = "@shot:proof-480"
+out = "@shot:proof+120"
+caption = "media.doc.transfer.proof"
+fade = 10
+
+[[shot]]
+card = { kind = "mark", headline = "NØNOS", label = "0.9.4" }
+frames = 120

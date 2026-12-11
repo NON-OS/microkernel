@@ -1,0 +1,41 @@
+# Speed, timed from the capture: power-on to the desktop, then each app
+# opened from the Terminal by name. Each key press is a mark the clock
+# starts on (films: timer); the clock stops where the screen settles, or
+# for City on its first frame.
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+wait:4
+key:ctrl+alt+t
+wait:6
+shot:terminal
+type:browser
+key:ret
+wait:20
+shot:browser
+key:ctrl+alt+t
+wait:4
+type:docs
+key:ret
+wait:15
+shot:docs
+key:ctrl+alt+t
+wait:4
+type:city
+key:ret
+until:[CITY-FT]:120
+wait:6
+shot:city
+key:esc
+wait:4
+key:ctrl+alt+t
+wait:4
+type:linux telegram-desktop
+key:ret
+wait:240
+shot:telegram

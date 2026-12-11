@@ -1,0 +1,22 @@
+# The Terminal: tabs, a pipe through a filter, a job, help.
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:4
+type:help
+key:ret
+wait:4
+shot:help
+type:ls /home/nonos | wc
+key:ret
+wait:3
+type:linux sh -c 'ls /usr/bin | head'
+key:ret
+wait:4
+shot:pipes

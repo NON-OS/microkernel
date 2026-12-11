@@ -1,0 +1,39 @@
+# Written by tools/nonos-media/films/make.py; do not edit.
+[film]
+id = "doc-nsh"
+title = "NØNOS 0.9.4: Connect over nsh"
+licence = "CC-BY-4.0"
+raster = "1920x1080"
+fps = 60
+grade = "film"
+style = "plate"
+deliver = ["h264:1920x1080", "av1:1920x1080", "h264:1280x720"]
+poster_frame = 120
+audio = false
+burn = ["h264:1920x1080"]
+
+[masters]
+nsh = { take = "../takes/nsh-1080p60", sha256 = "pending" }
+
+[[shot]]
+card = { kind = "card", label = "How to", headline = "Connect over nsh" }
+frames = 120
+fade = 10
+
+[[shot]]
+master = "nsh"
+in = "@type:nsh"
+out = "@shot:nsh-attest+120"
+caption = "media.doc.nsh.attest"
+fade = 10
+
+[[shot]]
+master = "nsh"
+in = "@type:uname"
+out = "@shot:nsh-shell+120"
+caption = "media.doc.nsh.shell"
+fade = 10
+
+[[shot]]
+card = { kind = "mark", headline = "NØNOS", label = "0.9.4" }
+frames = 120

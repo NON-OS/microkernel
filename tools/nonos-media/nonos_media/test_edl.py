@@ -133,6 +133,13 @@ class EdlTest(unittest.TestCase):
         with self.assertRaises(edl.EdlError):
             edl.build(held, self.dir / "bad-still.mkv")
 
+    def test_a_held_film_is_refused(self):
+        held = self.dir / "held.toml"
+        held.write_text(self.edl.read_text().replace('grade = "film"', 'grade = "film"\nhold = "gate O-R5 open"'),
+                        encoding="utf-8")
+        with self.assertRaisesRegex(edl.EdlError, "O-R5"):
+            edl.build(held, self.dir / "held.mkv")
+
     def test_a_master_not_named_is_refused(self):
         bad = self.dir / "bad.toml"
         bad.write_text(self.edl.read_text().replace('take = "b"', 'take = "a"'), encoding="utf-8")
@@ -142,7 +149,7 @@ class EdlTest(unittest.TestCase):
     def test_a_stat_figure_comes_from_its_take(self):
         take = self.dir / "a"
         (take / "serial.log").write_text("[TIDE] 38.0 tok/s\n[TIDE] 41.2 tok/s\n")
-        (take / "take.json").write_text('{"commit": "de3296520abc", "image_sha256": "9d6e3428ff",'
+        (take / "take.json").write_text('{"commit": "5a7e3c91d0be", "image_sha256": "9d6e3428ff",'
                                         ' "measure_command": "tide-run qwen3-0.6b"}')
         masters = {"a": {"take": "a"}}
         card = {"kind": "stat", "label": "Tide", "measure": {"master": "a", "pattern": r"([0-9.]+) tok/s"}}

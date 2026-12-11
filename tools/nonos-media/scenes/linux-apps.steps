@@ -1,0 +1,33 @@
+# Linux programs in their boxes: Telegram Desktop and KeePassXC, each in
+# its own window, then the box refusing what its listing does not grant:
+# the network from an offline box, a folder outside an allow list.
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:4
+type:linux telegram-desktop
+key:ret
+wait:240
+shot:telegram
+key:ctrl+alt+t
+wait:4
+type:linux keepassxc
+key:ret
+wait:60
+shot:keepassxc
+key:ctrl+alt+t
+wait:4
+type:linux --box offline python3 -c "import urllib.request; urllib.request.urlopen('https://nonos.software')"
+key:ret
+wait:15
+shot:refused-net
+type:linux --box allow:/tmp/out python3 -c "open('/home/nonos/secret.txt').read()"
+key:ret
+wait:10
+shot:refused-file

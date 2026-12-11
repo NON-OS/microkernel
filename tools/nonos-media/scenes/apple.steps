@@ -1,6 +1,7 @@
-# Apple silicon, emulated: the aarch64 image under QEMU, power-on to the
-# desktop, nothing typed. Filmed and labelled as emulation; a capture on
-# the hardware replaces it later.
-until:stepped aside at:3600
-wait:6
-shot:desktop-first
+# Apple silicon, emulated: the aarch64 kernel under QEMU (virt, TCG), its
+# real serial boot shown as text in the QEMU window (--machine
+# aarch64-serial, the kernel ELF as --image). Nothing is typed. When the
+# aarch64 display lane lands, this scene boots the desktop instead; a
+# capture on the hardware replaces both later.
+wait:90
+shot:serial-boot

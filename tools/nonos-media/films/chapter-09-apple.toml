@@ -14,20 +14,20 @@ poster_frame = 240
 apple = { take = "../takes/apple-1080p60", sha256 = "pending" }
 
 [[shot]]
-card = { kind = "card", label = "Chapter 09 / Apple silicon", headline = "The same system on an M-series Mac", line = "Emulated: the aarch64 image under QEMU." }
+card = { kind = "card", label = "Chapter 09 / Apple silicon", headline = "The same system on an M-series Mac", line = "The real serial boot of the aarch64 kernel, emulated under QEMU." }
 frames = 180
 fade = 12
 
 [[shot]]
 master = "apple"
 in = 0
-out = 600
+out = 1200
 fade = 12
 
 [[shot]]
 master = "apple"
-in = "@shot:desktop-first-120"
-out = "@shot:desktop-first+120"
+in = "@shot:serial-boot-600"
+out = "@shot:serial-boot"
 fade = 12
 
 [[shot]]

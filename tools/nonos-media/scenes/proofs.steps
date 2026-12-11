@@ -1,0 +1,20 @@
+# The proofs on screen: the attestation receipt and the exposure map,
+# both read from the kernel (docs/using/audit.md).
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:4
+type:receipt
+key:ret
+wait:10
+shot:receipt
+type:audit
+key:ret
+wait:10
+shot:audit

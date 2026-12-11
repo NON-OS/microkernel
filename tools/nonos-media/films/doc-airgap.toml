@@ -1,0 +1,47 @@
+# Written by tools/nonos-media/films/make.py; do not edit.
+[film]
+id = "doc-airgap"
+title = "NØNOS 0.9.4: Switch to Air-Gapped"
+licence = "CC-BY-4.0"
+raster = "1920x1080"
+fps = 60
+grade = "film"
+style = "plate"
+deliver = ["h264:1920x1080", "av1:1920x1080", "h264:1280x720"]
+poster_frame = 120
+audio = false
+hold = "the loader does not draw the boot ledger yet; the old boot screen is never filmed"
+burn = ["h264:1920x1080"]
+
+[masters]
+privacy-airgap = { take = "../takes/privacy-airgap-1080p60", sha256 = "pending" }
+
+[[shot]]
+card = { kind = "card", label = "How to", headline = "Switch to Air-Gapped" }
+frames = 120
+fade = 10
+
+[[shot]]
+master = "privacy-airgap"
+in = "@shot:menu-60"
+out = "@shot:menu+150"
+caption = "media.doc.airgap.menu"
+fade = 10
+
+[[shot]]
+master = "privacy-airgap"
+in = "@type:nym"
+out = "@shot:no-route+60"
+caption = "media.doc.airgap.nym"
+fade = 10
+
+[[shot]]
+master = "privacy-airgap"
+in = "@type:audit"
+out = "@shot:audit-airgap+120"
+caption = "media.doc.airgap.audit"
+fade = 10
+
+[[shot]]
+card = { kind = "mark", headline = "NØNOS", label = "0.9.4" }
+frames = 120

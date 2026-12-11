@@ -1,0 +1,21 @@
+# Amnesic, first boot: a file written to the home folder, then the
+# machine powered off and its memory wiped (the power key, confirmed).
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:4
+type:linux sh -c 'echo kept-or-not > /home/nonos/note.txt; ls -l /home/nonos'
+key:ret
+wait:8
+shot:written
+key:power
+wait:3
+shot:power-ask
+key:ret
+wait:20

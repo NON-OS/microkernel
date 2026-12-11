@@ -1,0 +1,43 @@
+# Written by tools/nonos-media/films/make.py; do not edit.
+[film]
+id = "dev-python"
+title = "NØNOS 0.9.4: Python"
+licence = "CC-BY-4.0"
+raster = "1920x1080"
+fps = 60
+grade = "film"
+style = "plate"
+deliver = ["h264:1920x1080", "av1:1920x1080"]
+poster_frame = 120
+
+[masters]
+python-code = { take = "../takes/python-code-1080p60", sha256 = "pending" }
+
+[[shot]]
+card = { kind = "card", label = "Python", headline = "Written and run on the machine", line = "CPython 3.12 in the Linux personality." }
+frames = 150
+fade = 12
+
+[[shot]]
+master = "python-code"
+in = "@type:linux nano"
+out = "@shot:code+60"
+fade = 12
+
+[[shot]]
+master = "python-code"
+in = "@type:linux python3 /home"
+out = "@type:linux python3 /home+480"
+fade = 12
+
+[[shot]]
+card = { kind = "mark", headline = "NØNOS", label = "0.9.4" }
+frames = 120
+
+[[audio]]
+file = "../sound/bed.wav"
+sha256 = "pending"
+at = 0
+gain_db = -6
+licence = "CC0-1.0"
+origin = "media sound bed --seconds 90"

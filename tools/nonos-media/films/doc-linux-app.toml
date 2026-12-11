@@ -1,0 +1,46 @@
+# Written by tools/nonos-media/films/make.py; do not edit.
+[film]
+id = "doc-linux-app"
+title = "NØNOS 0.9.4: Run a Linux app"
+licence = "CC-BY-4.0"
+raster = "1920x1080"
+fps = 60
+grade = "film"
+style = "plate"
+deliver = ["h264:1920x1080", "av1:1920x1080", "h264:1280x720"]
+poster_frame = 120
+audio = false
+burn = ["h264:1920x1080"]
+
+[masters]
+linux-apps = { take = "../takes/linux-apps-1080p60", sha256 = "pending" }
+
+[[shot]]
+card = { kind = "card", label = "How to", headline = "Run a Linux app" }
+frames = 120
+fade = 10
+
+[[shot]]
+master = "linux-apps"
+in = "@type:linux telegram-desktop"
+out = "@type:linux telegram-desktop+300"
+caption = "media.doc.linux-app.open"
+fade = 10
+
+[[shot]]
+master = "linux-apps"
+in = "@shot:telegram-180"
+out = "@shot:telegram+60"
+caption = "media.doc.linux-app.window"
+fade = 10
+
+[[shot]]
+master = "linux-apps"
+in = "@type:linux --box offline"
+out = "@shot:refused-net+60"
+caption = "media.doc.linux-app.refused"
+fade = 10
+
+[[shot]]
+card = { kind = "mark", headline = "NØNOS", label = "0.9.4" }
+frames = 120

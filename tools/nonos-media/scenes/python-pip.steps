@@ -1,0 +1,21 @@
+# pip installing a package offline from the package drive, then using it.
+# Held until gate O-R5 passes (pip installs offline from the package
+# drive). {package} is a package the drive carries.
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:4
+type:linux python3 -m pip install --no-index --find-links /pkgs/python {package}
+key:ret
+wait:60
+shot:pip-installed
+type:linux python3 -m pip show {package}
+key:ret
+wait:15
+shot:pip-show

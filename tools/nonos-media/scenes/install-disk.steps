@@ -1,0 +1,25 @@
+# Install to disk: Install NØNOS from the boot menu, setup on its Mode
+# step with Install chosen, the defaults through to Review, then the
+# installer on the whole screen. Needs the data disk lane.
+wait:3
+key:spc
+wait:3
+shot:menu
+key:down
+wait:1
+key:ret
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:20
+shot:setup
+key:ret
+wait:6
+key:ret
+wait:6
+key:ret
+wait:6
+key:ret
+wait:6
+shot:review
+key:ret
+wait:300
+shot:installed

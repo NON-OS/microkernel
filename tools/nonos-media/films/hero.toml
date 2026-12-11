@@ -34,7 +34,7 @@ fade = 12
 
 [[shot]]
 master = "boot"
-in = "@shot:desktop-first-240"
+in = "@shot:desktop-first-300"
 out = "@shot:desktop-first+60"
 fade = 12
 

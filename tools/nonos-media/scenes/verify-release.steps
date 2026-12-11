@@ -1,0 +1,14 @@
+# Verify a release on the machine: the boot ledger of verified stages, then
+# the receipt that names the image measurements the boot checked.
+until:stepped aside at:1500
+wait:6
+key:esc
+wait:4
+key:esc
+wait:4
+key:ctrl+alt+t
+wait:4
+type:receipt
+key:ret
+wait:10
+shot:receipt

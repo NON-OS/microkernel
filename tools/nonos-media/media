@@ -25,6 +25,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+FONTS = HERE.parents[1] / "userland/assets/fonts"
 sys.path.insert(0, str(HERE))
 
 from nonos_media import captions, capture, cards, edl, encode, leaks, manifest, meta, sound, storyboard  # noqa: E402
@@ -61,9 +62,10 @@ def do_capture(a):
         print(f"media: {free} GB free at the take folder; a capture needs {FREE_GB} GB")
         return 2
     command = (f"tools/nonos-media/media capture --image {a.image} --scene {a.scene} --raster {a.raster} "
-               f"--out {a.out}")
+               f"--machine {a.machine} --out {a.out}")
     values = dict(v.split("=", 1) for v in a.set)
-    ok = capture.take(a.image, steps_of(a.scene, values), a.out, a.raster, a.qemu_arg, a.scene, command)
+    ok = capture.take(a.image, steps_of(a.scene, values), a.out, a.raster, a.qemu_arg, a.scene, command,
+                      a.machine)
     print(f"media: capture {'kept' if ok else 'FAILED'}: {(Path(a.out) / 'take.json').read_text()}")
     return 0 if ok else 1
 
@@ -111,6 +113,21 @@ def do_encode(a):
         target = out / f"{f['id']}-{raster}-{codec}.mp4"
         encode.web(a.edit, target, codec, raster, f["title"], f["licence"], f["fps"], f.get("audio", True))
         made.append(target)
+    if f.get("burn") and not a.i18n:
+        print("media: this film burns captions in every locale; pass --i18n")
+        return 2
+    if f.get("burn"):
+        table = captions.strings(a.i18n)
+        cue = captions.cues(e, edl.timeline(edl.resolve(e)))
+        for item in f["burn"]:
+            codec, raster = item.split(":")
+            for loc in table:
+                ass = out / f"{f['id']}.{loc}.ass"
+                ass.write_text(captions.ass(cue, table, loc, f["fps"], edl.size_of(raster)), encoding="utf-8")
+                target = out / f"{f['id']}-{raster}-{codec}-{loc}.mp4"
+                encode.web(a.edit, target, codec, raster, f["title"], f["licence"], f["fps"], f.get("audio", True),
+                           burn=ass, fonts=FONTS)
+                made.append(target)
     poster = out / f"{f['id']}-poster.png"
     encode.poster(a.edit, poster, f.get("poster_frame", 0))
     made.append(poster)
@@ -166,6 +183,8 @@ def main():
     c.add_argument("--out", required=True)
     c.add_argument("--qemu-arg", action="append", default=[])
     c.add_argument("--set", action="append", default=[], metavar="NAME=VALUE")
+    c.add_argument("--machine", default="x86_64", choices=capture.MACHINES,
+                   help="aarch64-serial: the aarch64 kernel ELF as --image, its serial boot filmed")
     c = sub.add_parser("cards")
     c.add_argument("film")
     c.add_argument("--out", required=True)

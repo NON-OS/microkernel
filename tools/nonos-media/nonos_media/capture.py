@@ -125,7 +125,22 @@ def to_master(grab, master):
     return len(b)
 
 
-def take(image, steps, out, raster="1080p60", extra=(), scene="", command=""):
+def aarch64_serial(kernel, serial, qmp):
+    """The aarch64 kernel under QEMU (virt, TCG), its serial console shown
+    in the QEMU window as text and logged to `serial`: the real serial
+    boot, for a machine with no aarch64 display image yet. Emulated, and
+    filmed as such."""
+    return ["qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", "max", "-m", "2048",
+            "-device", "virtio-rng-pci", "-kernel", str(kernel),
+            "-display", "gtk,zoom-to-fit=on,full-screen=on,show-menubar=off",
+            "-chardev", f"vc,id=con,logfile={serial}", "-serial", "chardev:con",
+            "-qmp", f"unix:{qmp},server=on,wait=off"]
+
+
+MACHINES = ("x86_64", "aarch64-serial")
+
+
+def take(image, steps, out, raster="1080p60", extra=(), scene="", command="", machine_kind="x86_64"):
     """Boot `image`, film `steps`, write the master and take.json to `out`.
     True when every step happened and the take kept its clock."""
     from nonos_drive import fill, machine, record
@@ -148,7 +163,13 @@ def take(image, steps, out, raster="1080p60", extra=(), scene="", command=""):
                           stdout=open(out / "ffmpeg.log", "w"), stderr=subprocess.STDOUT)
     started = time.time()
     marks = Marks(out / "marks.tsv", started)
-    qemu = machine.start(ROOT, image, out, serial, qemu_args(size, extra), display)
+    if machine_kind == "aarch64-serial":
+        qmp_path.parent.mkdir(parents=True, exist_ok=True)
+        qemu = subprocess.Popen(aarch64_serial(image, serial, qmp_path), cwd=ROOT,
+                                stdout=open(out / "qemu.log", "w"), stderr=subprocess.STDOUT,
+                                env=record.display_env(display))
+    else:
+        qemu = machine.start(ROOT, image, out, serial, qemu_args(size, extra), display)
     ok = False
     try:
         q = Qmp(str(qmp_path), wait=600)
@@ -177,7 +198,7 @@ def take(image, steps, out, raster="1080p60", extra=(), scene="", command=""):
                                 capture_output=True, text=True).stdout.strip())
     steps_hash = hashlib.sha256("\n".join(steps).encode()).hexdigest()
     info = {"commit": commit, "tree_dirty": dirty, "scene": scene, "steps_sha256": steps_hash,
-            "command": command, "measure_command": command, "raster": raster, "fps": FPS, "steps_done": ok, "clock": why, "frames": frames,
+            "command": command, "measure_command": command, "raster": raster, "machine": machine_kind, "fps": FPS, "steps_done": ok, "clock": why, "frames": frames,
             "image_sha256": sha256(image), "master_sha256": sha256(out / "master.mkv") if frames else None,
             "serial_sha256": sha256(serial)}
     (out / "take.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")

@@ -1,0 +1,39 @@
+# Written by tools/nonos-media/films/make.py; do not edit.
+[film]
+id = "doc-proof"
+title = "NØNOS 0.9.4: Read a proof"
+licence = "CC-BY-4.0"
+raster = "1920x1080"
+fps = 60
+grade = "film"
+style = "plate"
+deliver = ["h264:1920x1080", "av1:1920x1080", "h264:1280x720"]
+poster_frame = 120
+audio = false
+burn = ["h264:1920x1080"]
+
+[masters]
+proofs = { take = "../takes/proofs-1080p60", sha256 = "pending" }
+
+[[shot]]
+card = { kind = "card", label = "How to", headline = "Read a proof" }
+frames = 120
+fade = 10
+
+[[shot]]
+master = "proofs"
+in = "@type:receipt"
+out = "@shot:receipt+180"
+caption = "media.doc.proof.receipt"
+fade = 10
+
+[[shot]]
+master = "proofs"
+in = "@type:audit"
+out = "@shot:audit+180"
+caption = "media.doc.proof.audit"
+fade = 10
+
+[[shot]]
+card = { kind = "mark", headline = "NØNOS", label = "0.9.4" }
+frames = 120

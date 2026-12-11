@@ -1,0 +1,42 @@
+# Python written on the machine: a short program typed into nano in the
+# Linux personality, saved, and run by CPython.
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:4
+type:linux nano /home/nonos/primes.py
+key:ret
+wait:6
+type:def primes(n):
+key:ret
+type:    found = []
+key:ret
+type:    for k in range(2, n):
+key:ret
+type:        if all(k % p for p in found):
+key:ret
+type:            found.append(k)
+key:ret
+type:    return found
+key:ret
+key:ret
+type:print(primes(60))
+key:ret
+wait:2
+shot:code
+key:ctrl+o
+wait:2
+key:ret
+wait:2
+key:ctrl+x
+wait:3
+type:linux python3 /home/nonos/primes.py
+key:ret
+wait:10
+shot:run

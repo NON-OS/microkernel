@@ -11,7 +11,11 @@ deliver = ["h264:1920x1080", "av1:1920x1080", "h264:1280x720"]
 poster_frame = 240
 
 [masters]
-privacy = { take = "../takes/privacy-1080p60", sha256 = "pending" }
+privacy-airgap = { take = "../takes/privacy-airgap-1080p60", sha256 = "pending" }
+privacy-amnesic-1 = { take = "../takes/privacy-amnesic-1-1080p60", sha256 = "pending" }
+privacy-amnesic-2 = { take = "../takes/privacy-amnesic-2-1080p60", sha256 = "pending" }
+privacy-route = { take = "../takes/privacy-route-1080p60", sha256 = "pending" }
+proofs = { take = "../takes/proofs-1080p60", sha256 = "pending" }
 
 [[shot]]
 card = { kind = "card", label = "Chapter 04 / Privacy", headline = "Amnesic by default" }
@@ -19,9 +23,57 @@ frames = 180
 fade = 12
 
 [[shot]]
-master = "privacy"
-in = "@type:settings"
-out = "@type:settings+1200"
+master = "privacy-route"
+in = "@type:nym"
+out = "@type:nym+480"
+fade = 12
+
+[[shot]]
+master = "privacy-route"
+in = "@type:browser"
+out = "@type:browser+600"
+fade = 12
+
+[[shot]]
+master = "privacy-route"
+in = "@type:wallet"
+out = "@type:wallet+480"
+fade = 12
+
+[[shot]]
+master = "privacy-airgap"
+in = "@shot:menu-60"
+out = "@shot:menu+150"
+fade = 12
+
+[[shot]]
+master = "privacy-airgap"
+in = "@type:nym"
+out = "@type:nym+360"
+fade = 12
+
+[[shot]]
+master = "privacy-airgap"
+in = "@type:audit"
+out = "@type:audit+600"
+fade = 12
+
+[[shot]]
+master = "privacy-amnesic-1"
+in = "@type:linux"
+out = "@type:linux+420"
+fade = 12
+
+[[shot]]
+master = "privacy-amnesic-2"
+in = "@type:linux"
+out = "@type:linux+420"
+fade = 12
+
+[[shot]]
+master = "proofs"
+in = "@type:receipt"
+out = "@type:receipt+600"
 fade = 12
 
 [[shot]]

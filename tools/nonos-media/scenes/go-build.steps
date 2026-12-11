@@ -1,0 +1,23 @@
+# Go building and running a program on the machine. Held until gate
+# O-R11 passes (go build builds a real program).
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:4
+type:linux sh -c 'printf "package main\nimport \"fmt\"\nfunc main() { fmt.Println(\"built on NONOS\") }\n" > /home/nonos/hello.go'
+key:ret
+wait:4
+type:linux go build -o /home/nonos/hello /home/nonos/hello.go
+key:ret
+wait:120
+shot:built
+type:linux /home/nonos/hello
+key:ret
+wait:6
+shot:ran

@@ -34,7 +34,7 @@ class FilmsTest(unittest.TestCase):
     def test_every_film_points_at_real_steps(self):
         strings = json.loads((HERE / "i18n/en/media.json").read_text(encoding="utf-8"))
         films = sorted((HERE / "films").glob("*.toml"))
-        self.assertGreaterEqual(len(films), 20)
+        self.assertGreaterEqual(len(films), 36)
         for f in films:
             e = edl.load_edl(f)
             for item in e["film"].get("deliver", []):
@@ -47,8 +47,9 @@ class FilmsTest(unittest.TestCase):
                 scene = s["master"]
                 self.assertIn(scene, e["masters"], f.name)
                 steps = scene_steps(scene)
-                for p in (s["in"], s["out"]):
-                    if isinstance(p, int):
+                points = [s["in"], s["out"]] + [s["timer"][k] for k in ("start", "stop") if "timer" in s]
+                for p in points:
+                    if isinstance(p, int) or str(p).startswith("timer") or p in ("settle", "first-frame"):
                         continue
                     m = edl.MARK.match(p)
                     self.assertTrue(m, (f.name, p))

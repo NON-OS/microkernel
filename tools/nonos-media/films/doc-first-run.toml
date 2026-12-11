@@ -1,0 +1,60 @@
+# Written by tools/nonos-media/films/make.py; do not edit.
+[film]
+id = "doc-first-run"
+title = "NØNOS 0.9.4: First-run setup"
+licence = "CC-BY-4.0"
+raster = "1920x1080"
+fps = 60
+grade = "film"
+style = "plate"
+deliver = ["h264:1920x1080", "av1:1920x1080", "h264:1280x720"]
+poster_frame = 120
+audio = false
+burn = ["h264:1920x1080"]
+
+[masters]
+first-run = { take = "../takes/first-run-1080p60", sha256 = "pending" }
+
+[[shot]]
+card = { kind = "card", label = "How to", headline = "First-run setup" }
+frames = 120
+fade = 10
+
+[[shot]]
+master = "first-run"
+in = "@shot:01-keyboard-60"
+out = "@shot:01-keyboard+180"
+caption = "media.doc.first-run.keyboard"
+fade = 10
+
+[[shot]]
+master = "first-run"
+in = "@shot:04-mode-amnesic-60"
+out = "@shot:04-mode-amnesic+180"
+caption = "media.doc.first-run.mode"
+fade = 10
+
+[[shot]]
+master = "first-run"
+in = "@shot:11-software-60"
+out = "@shot:11-software+180"
+caption = "media.doc.first-run.software"
+fade = 10
+
+[[shot]]
+master = "first-run"
+in = "@shot:13-review-60"
+out = "@shot:13-review+180"
+caption = "media.doc.first-run.review"
+fade = 10
+
+[[shot]]
+master = "first-run"
+in = "@shot:20-desktop-60"
+out = "@shot:20-desktop+180"
+caption = "media.doc.first-run.desktop"
+fade = 10
+
+[[shot]]
+card = { kind = "mark", headline = "NØNOS", label = "0.9.4" }
+frames = 120

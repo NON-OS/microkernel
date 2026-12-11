@@ -33,13 +33,13 @@ DESK = "@shot:desktop"
 LEDGER = None
 # A chapter card line, where the screen needs one.
 LINES = {"shield": "Local dev chain. No public network.", "nox": "Local dev chain. No public network.",
-         "apple": "Emulated: the aarch64 image under QEMU."}
+         "apple": "The real serial boot of the aarch64 kernel, emulated under QEMU."}
 
 # Each shot: (scene, in, out, caption key or "", fade frames into the next).
 HERO = [
     ("card", {"kind": "mark", "headline": "NØNOS", "label": "0.9.4"}, 150, "", 20),
     ("still", LEDGER, 240, "media.hero.boot", 12),
-    ("boot", "@shot:desktop-first-240", "@shot:desktop-first+60", "", 12),
+    ("boot", "@shot:desktop-first-300", "@shot:desktop-first+60", "", 12),
     ("desktop", "@key:ctrl+alt+t-60", "@key:ctrl+alt+t+240", "media.hero.desktop", 0),
     ("card", {"kind": "card", "label": "City / Agora", "headline": "The machine at work"}, 120, "", 12),
     ("city", "@until:[CITY-FT]", "@until:[CITY-FT]+360", "media.hero.city", 8),
@@ -69,20 +69,95 @@ CHAPTERS = {
     "tide": ("03", "Tide", "A model on the metal",
              [("tide", "@type:qwen tiers", "@type:qwen tiers+360"), ("tide", "@type:qwen qwen3", "@type:qwen qwen3+600"),
               ("tide", "@shot:answer-600", "@shot:answer+60")]),
-    "privacy": ("04", "Privacy", "Amnesic by default", [("privacy", "@type:settings", "@type:settings+1200")]),
+    "privacy": ("04", "Privacy", "Amnesic by default",
+                [("privacy-route", "@type:nym", "@type:nym+480"), ("privacy-route", "@type:browser", "@type:browser+600"),
+                 ("privacy-route", "@type:wallet", "@type:wallet+480"), ("privacy-airgap", "@shot:menu-60", "@shot:menu+150"),
+                 ("privacy-airgap", "@type:nym", "@type:nym+360"), ("privacy-airgap", "@type:audit", "@type:audit+600"),
+                 ("privacy-amnesic-1", "@type:linux", "@type:linux+420"),
+                 ("privacy-amnesic-2", "@type:linux", "@type:linux+420"), ("proofs", "@type:receipt", "@type:receipt+600")]),
     "shield": ("05", "Shielded pool", "Private, and proven sound",
                [("transfer", "@shot:wallet-120", "@shot:wallet+480"), ("transfer", "@shot:proof-600", "@shot:proof+180")]),
-    "nox": ("06", "NOX", "Stake, settle, shield", [("transfer", "@shot:wallet-120", "@shot:wallet+1200")]),
+    "nox": ("06", "NOX", "Stake, settle, shield",
+            [("nox-install", "@type:market list", "@type:market list+480"),
+             ("nox-install", "@shot:installed-300", "@shot:installed+60"), ("nox-install", "@type:linux", "@type:linux+600"),
+             ("transfer", "@shot:wallet-120", "@shot:wallet+600")]),
     "nsh": ("07", "nsh and confidential compute", "Check the host, then trust the shell",
             [("nsh", "@type:nsh", "@type:nsh+1500")]),
     "linux": ("08", "Linux personality", "Linux programs, in a box",
-              [("linux", "@type:linux", "@type:linux+900"), ("python", "@type:linux python3 /usr", "@type:linux python3 /usr+900"),
-               ("python", "@type:linux python3 -m pip", "@type:linux python3 -m pip+600")]),
+              [("linux-apps", "@shot:telegram-300", "@shot:telegram+60"),
+               ("linux-apps", "@shot:keepassxc-240", "@shot:keepassxc+60"),
+               ("linux-apps", "@type:linux --box offline", "@type:linux --box offline+600"),
+               ("linux-apps", "@type:linux --box allow", "@type:linux --box allow+480"),
+               ("python", "@type:linux python3 /usr", "@type:linux python3 /usr+900")]),
     "apple": ("09", "Apple silicon", "The same system on an M-series Mac",
-              [("apple", 0, 600), ("apple", "@shot:desktop-first-120", "@shot:desktop-first+120")]),
+              [("apple", 0, 1200), ("apple", "@shot:serial-boot-600", "@shot:serial-boot")]),
 }
 VERTICAL = [1312, 0, 1215, 2160]
 SQUARE = [840, 0, 2160, 2160]
+
+# Speed: each clock starts on a step mark and stops where the screen
+# settles, or for City on its first frame (nonos_media/measure.py). A long
+# wait is cut out between two windows; the clock, counted from the master
+# frame, jumps to the true elapsed time across the cut.
+SETTLE, FIRST = "settle", "first-frame"
+SPEED = [
+    ("speed", "timer-240", "timer+60", {"label": "Power-on to desktop", "start": 0, "stop": "@wait:4#1"}),
+    ("speed", "@key:ctrl+alt+t#1-30", "timer+60", {"label": "Terminal", "start": "@key:ctrl+alt+t#1", "stop": SETTLE}),
+    ("speed", "@key:ret#1-30", "timer+60", {"label": "Browser", "start": "@key:ret#1", "stop": SETTLE}),
+    ("speed", "@key:ret#2-30", "timer+60", {"label": "Docs", "start": "@key:ret#2", "stop": SETTLE}),
+    ("speed", "@key:ret#3-30", "timer+120", {"label": "City, first frame", "start": "@key:ret#3", "stop": FIRST}),
+    ("speed", "@key:ret#4-30", "@key:ret#4+240", {"label": "Telegram, Linux", "start": "@key:ret#4", "stop": SETTLE}),
+    ("speed", "timer-180", "timer+90", {"label": "Telegram, Linux", "start": "@key:ret#4", "stop": SETTLE}),
+]
+# Films beside the chapters: (id, label, headline, line, windows, hold).
+DEV = [
+    ("dev-python", "Python", "Written and run on the machine", "CPython 3.12 in the Linux personality.",
+     [("python-code", "@type:linux nano", "@shot:code+60"), ("python-code", "@type:linux python3 /home", "@type:linux python3 /home+480")],
+     None),
+    ("dev-pip", "Python", "pip, offline, from the package drive", "",
+     [("python-pip", "@type:linux python3 -m pip install", "@type:linux python3 -m pip install+300"),
+      ("python-pip", "@shot:pip-installed-240", "@shot:pip-installed+60"),
+      ("python-pip", "@type:linux python3 -m pip show", "@type:linux python3 -m pip show+480")],
+     "gate O-R5 open: pip installs offline from the package drive"),
+    ("dev-go", "Go", "Built and run on the machine", "",
+     [("go-build", "@type:linux sh", "@type:linux sh+240"), ("go-build", "@type:linux go build", "@type:linux go build+240"),
+      ("go-build", "@shot:built-180", "@shot:built+60"), ("go-build", "@type:linux /home", "@shot:ran+60")],
+     "gate O-R11 open: go build builds a real program"),
+]
+# Documentation clips, one a user task: (task, title, scene, windows with
+# their caption keys, hold). No music; captions on every window.
+LEDGER_HOLD = "the loader does not draw the boot ledger yet; the old boot screen is never filmed"
+DOCS = [
+    ("install", "Install to disk", "install-disk",
+     [("@shot:menu-60", "@shot:menu+120", "menu"), ("@shot:setup-60", "@shot:setup+180", "setup"),
+      ("@shot:review-120", "@shot:review+120", "review"), ("@shot:installed-300", "@shot:installed+60", "done")], LEDGER_HOLD),
+    ("first-run", "First-run setup", "first-run",
+     [("@shot:01-keyboard-60", "@shot:01-keyboard+180", "keyboard"), ("@shot:04-mode-amnesic-60", "@shot:04-mode-amnesic+180", "mode"),
+      ("@shot:11-software-60", "@shot:11-software+180", "software"), ("@shot:13-review-60", "@shot:13-review+180", "review"),
+      ("@shot:20-desktop-60", "@shot:20-desktop+180", "desktop")], None),
+    ("verify", "Verify a release", "verify-release",
+     [(0, 600, "ledger"), ("@type:receipt", "@type:receipt+600", "receipt")], LEDGER_HOLD),
+    ("nsh", "Connect over nsh", "nsh",
+     [("@type:nsh", "@shot:nsh-attest+120", "attest"), ("@type:uname", "@shot:nsh-shell+120", "shell")], None),
+    ("terminal", "Use the Terminal", "terminal",
+     [("@type:help", "@shot:help+300", "help"), ("@type:ls", "@shot:pipes+240", "pipes")], None),
+    ("nox-install", "Install from NOX", "nox-install",
+     [("@type:market list", "@shot:catalogue+120", "list"), ("@type:market install", "@shot:installed+60", "install"),
+      ("@type:linux", "@shot:ran+60", "run")], None),
+    ("python", "Run Python", "python-code",
+     [("@type:linux nano", "@shot:code+60", "write"), ("@type:linux python3 /home", "@shot:run+60", "run")], None),
+    ("linux-app", "Run a Linux app", "linux-apps",
+     [("@type:linux telegram-desktop", "@type:linux telegram-desktop+300", "open"),
+      ("@shot:telegram-180", "@shot:telegram+60", "window"),
+      ("@type:linux --box offline", "@shot:refused-net+60", "refused")], None),
+    ("transfer", "Make a private transfer", "transfer",
+     [("@shot:wallet-60", "@shot:wallet+480", "wallet"), ("@shot:proof-480", "@shot:proof+120", "proof")], None),
+    ("airgap", "Switch to Air-Gapped", "privacy-airgap",
+     [("@shot:menu-60", "@shot:menu+150", "menu"), ("@type:nym", "@shot:no-route+60", "nym"),
+      ("@type:audit", "@shot:audit-airgap+120", "audit")], LEDGER_HOLD),
+    ("proof", "Read a proof", "proofs",
+     [("@type:receipt", "@shot:receipt+180", "receipt"), ("@type:audit", "@shot:audit+180", "audit")], None),
+]
 
 
 def pinned(path):
@@ -124,6 +199,8 @@ def toml(film, ms, shots, audio=None):
             lines += [f"master = {q(s[0])}", f"in = {q(s[1])}", f"out = {q(s[2])}"]
             if len(s) > 5 and s[5]:
                 lines.append(f"crop = {q(s[5])}")
+            if len(s) > 6 and s[6]:
+                lines.append(f"timer = {card_toml(s[6])}")
         if s[3]:
             lines.append(f"caption = {q(s[3])}")
         if s[4]:
@@ -200,6 +277,34 @@ def films(takes):
                                                                           "h264:1280x720"], "poster_frame": 240}
         out[film["id"]] = toml(film, masters({p[0] for p in parts}, "1080p60", takes), shots,
                                [bed])
+    end = ("card", {"kind": "mark", "headline": "NØNOS", "label": "0.9.4"}, 120, "", 0)
+
+    def plain(fid, title, shots, scenes, audio, hold=None, deliver=("h264:1920x1080", "av1:1920x1080"), burn=None):
+        film = {"id": fid, "title": f"{TITLE}: {title}", "licence": LICENCE, "raster": "1920x1080", "fps": 60,
+                "grade": "film", "style": "plate", "deliver": list(deliver), "poster_frame": 120}
+        if not audio:
+            film["audio"] = False
+        if hold:
+            film["hold"] = hold
+        if burn:
+            film["burn"] = burn
+        out[fid] = toml(film, masters(scenes, "1080p60", takes), shots, [bed] if audio else [])
+
+    speed = [("card", {"kind": "card", "label": "Speed", "headline": "Timed from the capture",
+                       "line": "QEMU with KVM; every clock counted in frames at 60 per second."}, 150, "", 12)]
+    speed += [(sc, a, b, "", 8, None, t) for sc, a, b, t in SPEED] + [end]
+    plain("speed", "Speed", speed, {"speed"}, True)
+    for fid, label, head, line, windows, hold in DEV:
+        card = {"kind": "card", "label": label, "headline": head}
+        if line:
+            card["line"] = line
+        shots = [("card", card, 150, "", 12)] + [(sc, a, b, "", 12) for sc, a, b in windows] + [end]
+        plain(fid, label, shots, {w[0] for w in windows}, True, hold)
+    for task, name, scene, windows, hold in DOCS:
+        shots = [("card", {"kind": "card", "label": "How to", "headline": name}, 120, "", 10)]
+        shots += [(scene, a, b, f"media.doc.{task}.{key}", 10) for a, b, key in windows] + [end]
+        plain(f"doc-{task}", name, shots, {scene}, False, hold, ("h264:1920x1080", "av1:1920x1080", "h264:1280x720"),
+              burn=["h264:1920x1080"])
     for loop in (0, 60):
         for raster, size in (("1080p60", "1920x1080"), ("2160p60", "3840x2160")):
             name = f"boot-{'loop' if loop else 'once'}-{size.split('x')[1]}"
@@ -207,6 +312,7 @@ def films(takes):
                     "style": "plate", "audio": False, "deliver": [f"h264:{size}", f"av1:{size}"], "poster_frame": 0}
             if loop:
                 film["loop"] = loop
+            film["hold"] = LEDGER_HOLD
             out[name] = toml(film, masters({"boot"}, raster, takes), [("boot", 0, "@shot:desktop-first+120", "", 0)])
     return out
 

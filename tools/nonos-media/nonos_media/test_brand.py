@@ -47,6 +47,14 @@ class BrandTest(unittest.TestCase):
         colours = {px[:3] for px in big.getdata() if px[3] == 255}
         self.assertIn(brand.load().color("cyan"), colours)
 
+    def test_the_icon_is_the_bare_kit_zero(self):
+        self.assertTrue(kit.ICON.is_file())
+        icon = kit.raster(200, kit.ICON)
+        self.assertEqual(icon.width, 200)
+        # The bare zero is a line drawing: most of its box is clear.
+        clear = sum(1 for px in icon.getdata() if px[3] == 0) / (icon.width * icon.height)
+        self.assertGreater(clear, 0.4)
+
     def test_no_glow_round_the_mark(self):
         img = title.render(title.Card.of({"kind": "mark", "headline": "NØNOS"}), 960, 540).convert("RGB")
         a = np.asarray(img).astype(int)

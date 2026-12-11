@@ -11,6 +11,7 @@ audio = false
 deliver = ["h264:3840x2160", "av1:3840x2160"]
 poster_frame = 0
 loop = 60
+hold = "the loader does not draw the boot ledger yet; the old boot screen is never filmed"
 
 [masters]
 boot = { take = "../takes/boot-2160p60", sha256 = "pending" }

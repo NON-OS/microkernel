@@ -1,0 +1,54 @@
+# Written by tools/nonos-media/films/make.py; do not edit.
+[film]
+id = "doc-install"
+title = "NØNOS 0.9.4: Install to disk"
+licence = "CC-BY-4.0"
+raster = "1920x1080"
+fps = 60
+grade = "film"
+style = "plate"
+deliver = ["h264:1920x1080", "av1:1920x1080", "h264:1280x720"]
+poster_frame = 120
+audio = false
+hold = "the loader does not draw the boot ledger yet; the old boot screen is never filmed"
+burn = ["h264:1920x1080"]
+
+[masters]
+install-disk = { take = "../takes/install-disk-1080p60", sha256 = "pending" }
+
+[[shot]]
+card = { kind = "card", label = "How to", headline = "Install to disk" }
+frames = 120
+fade = 10
+
+[[shot]]
+master = "install-disk"
+in = "@shot:menu-60"
+out = "@shot:menu+120"
+caption = "media.doc.install.menu"
+fade = 10
+
+[[shot]]
+master = "install-disk"
+in = "@shot:setup-60"
+out = "@shot:setup+180"
+caption = "media.doc.install.setup"
+fade = 10
+
+[[shot]]
+master = "install-disk"
+in = "@shot:review-120"
+out = "@shot:review+120"
+caption = "media.doc.install.review"
+fade = 10
+
+[[shot]]
+master = "install-disk"
+in = "@shot:installed-300"
+out = "@shot:installed+60"
+caption = "media.doc.install.done"
+fade = 10
+
+[[shot]]
+card = { kind = "mark", headline = "NØNOS", label = "0.9.4" }
+frames = 120

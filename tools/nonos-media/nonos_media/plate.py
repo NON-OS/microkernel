@@ -24,7 +24,7 @@ import contextlib
 
 from PIL import Image, ImageDraw
 
-from . import title
+from . import kit, title
 from .title import Painter, entrance, step_px
 
 GRID = {
@@ -146,6 +146,10 @@ def render(card, width, height, t_ms=None, leave_at=None, brand=None):
     if card.line:
         p.text((x0, y + 150 * u + 24 * u * r), card.line, step_px(b, "lead", 1), "text-2", "Regular",
                alpha=a, anchor="la")
+    if card.extras.get("icon"):
+        # The bare zero as the line drawing, across the last three columns.
+        a, _ = entrance(t_ms, 1, b.motion, leave_at)
+        p.mark(width - m - 1.5 * col, height * 0.42, 2.2 * col, a, kit.ICON)
     a, _ = entrance(t_ms, 3, b.motion, leave_at)
     rows = card.extras.get("telemetry", [])
     step = 2 * p.px("baseline_px") + lab * u

@@ -2,10 +2,13 @@
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-"""The official mark, from the brand kit file and nowhere else. The SVG is
+"""The official mark, from the brand kit files and nowhere else. An SVG is
 rasterised as it is, by librsvg through ffmpeg, at the width a card asks
-for; its geometry and colour are never redrawn or changed here. MARK names
-the one file every card uses."""
+for; its geometry and colour are never redrawn or changed here.
+
+Two files, by role: MARK, the filled tile, is the brand mark (title cards,
+the end card, the corner bug); ICON, the bare stroked zero, is the line
+drawing form inside plates and diagrams, the stroke the boot ledger fills."""
 
 import functools
 import io
@@ -16,6 +19,7 @@ from PIL import Image
 from .brand import ROOT
 
 MARK = ROOT / "nonos-bootloader/assets/brand/nonos-mark-cyan.svg"
+ICON = ROOT / "nonos-bootloader/assets/brand/nonos-icon-cyan.svg"
 
 
 @functools.lru_cache(maxsize=64)

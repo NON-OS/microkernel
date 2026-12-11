@@ -100,9 +100,10 @@ class Painter:
             d.text(xy, s, font=f, fill=rgba, anchor=anchor)
         self.img = Image.alpha_composite(self.img, layer)
 
-    def mark(self, cx, cy, size, alpha=1.0):
-        """The official mark centred at (cx, cy), `size` pixels wide."""
-        self.img = kit.place(self.img, cx, cy, size, alpha)
+    def mark(self, cx, cy, size, alpha=1.0, path=kit.MARK):
+        """A kit mark centred at (cx, cy), `size` pixels wide: the tile,
+        or with path=kit.ICON the bare zero."""
+        self.img = kit.place(self.img, cx, cy, size, alpha, path)
 
 
 def entrance(t_ms, i, motion, leave_at=None):

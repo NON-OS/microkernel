@@ -5,7 +5,10 @@
 """The edit decision list: one TOML file per film, the whole cut as data.
 
     [film]      id, title, licence, raster "1920x1080", fps 60, grade
-                ("neutral" or "film", lut.py), style ("plate" or "card")
+                ("neutral" or "film", lut.py), style ("plate" or "card"),
+                hold (why the film may not be cut yet; a build refuses it),
+                deliver and burn ("codec:raster" lists: the web files, and
+                those made again in every locale with captions burned in)
     [masters]   name = { take = "DIR", sha256 = "..." }: a capture folder
                 (capture.py) and its master sha256, checked before a build
     [[shot]]    master, in, out: a stretch of a master. A point is a frame
@@ -14,6 +17,11 @@
                 frames. crop = [x, y, w, h] reframes it (a 9:16 cut);
                 fade = frames of cross-fade into the next shot (0 cuts);
                 caption = an i18n key shown over it (captions.py)
+                timer = { label, start, stop }: a speed clock burned in,
+                from the start mark to a stop mark, to "settle" (the
+                screen holds still) or to "first-frame" (what opened is
+                first drawn); measure.py. With a timer, in and out may
+                be "timer+F": F frames from where the clock stops
     [[shot]]    card = { kind, label, headline, ... }, frames: a title
     [[shot]]    still = "PATH", sha256, frames: a picture from the tree
                 (a screen golden) held, PATH from the repository root
@@ -36,9 +44,10 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import cards, clean, lut, meta, presets, sound
+from . import cards, clean, lut, measure, meta, presets, sound
 from .capture import ROOT, read_marks, sha256
 
+FONT_MONO = ROOT / "userland/assets/fonts/JetBrainsMono-Regular.ttf"
 MARK = re.compile(r"^@(?P<step>.+?)(?:#(?P<nth>\d+))?(?P<off>[+-]\d+)?$")
 
 
@@ -54,6 +63,7 @@ class Piece:
     frames: int
     shot: dict = field(default_factory=dict)
     held: int = 0  # card frames drawn; the rest is the last one held
+    timer: tuple = None  # (label, start, stop, text file) of a speed clock
 
 
 def load_edl(path):
@@ -79,6 +89,17 @@ def point(p, marks):
     if len(hits) < nth:
         raise EdlError(f"edl: no step {nth} starting {m['step']!r} in the take")
     return hits[nth - 1] + int(m["off"] or 0)
+
+
+def at_timer(p, timed):
+    """A point "timer+F" or "timer-F": F frames from where the clock of
+    the shot stops, so a shot never ends before its clock does."""
+    if timed is None:
+        raise EdlError(f"edl: {p!r} names a timer the shot does not have")
+    m = re.match(r"^timer([+-]\d+)?$", p)
+    if not m:
+        raise EdlError(f"edl: {p!r} is not a timer point")
+    return timed[1] + int(m.group(1) or 0)
 
 
 def size_of(raster):
@@ -113,9 +134,13 @@ def measured(spec, base, masters):
 
 
 def resolve(edl, base=None, cache=None, check=True):
-    """Each shot as a Piece, masters checked and cards drawn."""
+    """Each shot as a Piece, masters checked and cards drawn. A film with
+    `hold` in [film] says why it may not be cut yet (a gate still open, a
+    screen not yet drawn by the system) and is refused."""
     base = Path(base or edl["_dir"])
     film = edl["film"]
+    if check and film.get("hold"):
+        raise EdlError(f"edl: {film['id']} is held: {film['hold']}")
     size, fps = size_of(film["raster"]), film["fps"]
     takes = {}
     for name, m in edl.get("masters", {}).items():
@@ -139,10 +164,24 @@ def resolve(edl, base=None, cache=None, check=True):
         if s.get("master") not in takes:
             raise EdlError(f"edl: shot {i + 1} names no known master")
         src, marks = takes[s["master"]]
-        a, b = point(s["in"], marks), point(s["out"], marks)
+        timed = None
+        if "timer" in s:
+            t = s["timer"]
+            stop = t.get("stop", "settle")
+            timed = measure.timing(src.parent, point(t["start"], marks),
+                                   stop if stop in measure.RULES else point(stop, marks), fps)
+        a, b = (at_timer(s[k], timed) if str(s[k]).startswith("timer") else point(s[k], marks)
+                for k in ("in", "out"))
         if b <= a:
             raise EdlError(f"edl: shot {i + 1} ends before it starts ({a} to {b})")
-        pieces.append(Piece("take", src, a, b - a, s))
+        piece = Piece("take", src, a, b - a, s)
+        if timed:
+            start, stop = timed
+            text = Path(cache or base / ".cards") / f"timer-{i + 1}-{start}-{stop}.txt"
+            text.parent.mkdir(parents=True, exist_ok=True)
+            text.write_text(measure.stopwatch(t["label"], a, start, stop, fps), encoding="utf-8")
+            piece.timer = (t["label"], start, stop, text)
+        pieces.append(piece)
     return pieces
 
 
@@ -172,6 +211,12 @@ def chain(p, i, size, fps, grade):
     crop = p.shot.get("crop")
     cut = f"crop={crop[2]}:{crop[3]}:{crop[0]}:{crop[1]}," if crop else ""
     look = f",lut3d=file='{grade}'" if grade else ""
+    if p.timer:
+        # The speed clock, bottom left on the grid, in the label face.
+        k = min(w, h) / 1080
+        look += (f",drawtext=fontfile='{FONT_MONO}':textfile='{p.timer[3]}':expansion=normal:"
+                 f"fontsize={round(40 * k)}:fontcolor=white:box=1:boxcolor=black@0.78:"
+                 f"boxborderw={round(16 * k)}:x={round(96 * k)}:y=h-{round(150 * k)}")
     return (f"[{i}:v]trim=start_frame={p.start}:end_frame={p.start + p.frames},setpts=PTS-STARTPTS,"
             f"{cut}{fit}{look},{even}[v{i}]")
 

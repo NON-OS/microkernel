@@ -67,7 +67,7 @@ class CaptionTest(unittest.TestCase):
 
     def test_ass_uses_the_brand_face(self):
         text = captions.ass([(0, 60, "a")], self.table, "en", 60, (1920, 1080))
-        self.assertIn("Style: Default,Geist,", text)
+        self.assertIn("Style: Default,Geist Medium,", text)
         self.assertIn("Dialogue: 0,0:00:00.00,0:00:01.00,Default,,0,0,0,,Booted.", text)
 
 

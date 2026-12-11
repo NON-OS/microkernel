@@ -30,3 +30,18 @@ def tone(path, seconds=3, freq=220):
                     f"sine=f={freq}:d={seconds}:sample_rate=48000", "-ac", "2", "-c:a", "pcm_s24le",
                     *presets.BITEXACT, *presets.STRIP, str(path)], check=True)
     return sha256(path)
+
+
+def settling_take(folder, moving_s=1, still_s=3, size=(640, 360), fps=60):
+    """A take that moves for `moving_s` then holds one picture: an app
+    drawing its window, then done. Its steps: start at 0, end at the end."""
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    w, h = size
+    graph = (f"testsrc2=s={w}x{h}:r={fps}:d={moving_s}[a];color=c=0x0A0B0D:s={w}x{h}:r={fps}:d={still_s}[b];"
+             "[a][b]concat=n=2:v=1:a=0[out]")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-filter_complex", graph, "-map", "[out]", *presets.master(),
+                    *presets.STRIP, str(folder / "master.mkv")], check=True)
+    total = (moving_s + still_s) * fps
+    (folder / "marks.tsv").write_text(f"frame\tstep\n0\tkey:ctrl+alt+t\n{total - 1}\tend\n")
+    return sha256(folder / "master.mkv")

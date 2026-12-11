@@ -1,0 +1,25 @@
+# An app installed from the NOX market catalogue on the local dev chain,
+# then run. The catalogue and licence settle on the dev chain only.
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:4
+type:market list
+key:ret
+wait:10
+shot:catalogue
+type:market install {app}
+key:ret
+until:[LINUX] install:900
+wait:5
+shot:installed
+type:linux {app_command}
+key:ret
+wait:15
+shot:ran

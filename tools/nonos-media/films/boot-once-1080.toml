@@ -10,6 +10,7 @@ style = "plate"
 audio = false
 deliver = ["h264:1920x1080", "av1:1920x1080"]
 poster_frame = 0
+hold = "the loader does not draw the boot ledger yet; the old boot screen is never filmed"
 
 [masters]
 boot = { take = "../takes/boot-1080p60", sha256 = "pending" }
