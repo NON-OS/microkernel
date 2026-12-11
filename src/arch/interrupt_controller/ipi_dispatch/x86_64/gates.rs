@@ -16,42 +16,49 @@
 
 //! The IPI gate functions `install` puts in the IDT. Each clears AC first:
 //! an IPI can land while ring 3 runs with it set, and with AC set SMAP does
-//! not fault.
+//! not fault. Taken from ring 3, each then runs the entry speculation work
+//! before the handler.
 
 use x86_64::structures::idt::InterruptStackFrame;
 
 use super::super::handlers;
 use crate::arch::interrupt::clear_ac;
 
-pub(super) extern "x86-interrupt" fn tlb_shootdown(_frame: InterruptStackFrame) {
+pub(super) extern "x86-interrupt" fn tlb_shootdown(frame: InterruptStackFrame) {
     clear_ac();
+    crate::security::hardening::speculation::gate_entry(frame.code_segment);
     handlers::tlb_shootdown();
 }
 
-pub(super) extern "x86-interrupt" fn reschedule(_frame: InterruptStackFrame) {
+pub(super) extern "x86-interrupt" fn reschedule(frame: InterruptStackFrame) {
     clear_ac();
+    crate::security::hardening::speculation::gate_entry(frame.code_segment);
     handlers::reschedule();
 }
 
-pub(super) extern "x86-interrupt" fn call_function(_frame: InterruptStackFrame) {
+pub(super) extern "x86-interrupt" fn call_function(frame: InterruptStackFrame) {
     clear_ac();
+    crate::security::hardening::speculation::gate_entry(frame.code_segment);
     handlers::call_function();
 }
 
-pub(super) extern "x86-interrupt" fn barrier(_frame: InterruptStackFrame) {
+pub(super) extern "x86-interrupt" fn barrier(frame: InterruptStackFrame) {
     clear_ac();
+    crate::security::hardening::speculation::gate_entry(frame.code_segment);
     handlers::barrier();
 }
 
 // These two never return, but an interrupt gate takes a handler typed as
 // returning unit, so the divergence stays inside the call rather than in the
 // signature.
-pub(super) extern "x86-interrupt" fn panic(_frame: InterruptStackFrame) {
+pub(super) extern "x86-interrupt" fn panic(frame: InterruptStackFrame) {
     clear_ac();
+    crate::security::hardening::speculation::gate_entry(frame.code_segment);
     handlers::panic()
 }
 
-pub(super) extern "x86-interrupt" fn stop(_frame: InterruptStackFrame) {
+pub(super) extern "x86-interrupt" fn stop(frame: InterruptStackFrame) {
     clear_ac();
+    crate::security::hardening::speculation::gate_entry(frame.code_segment);
     handlers::stop()
 }

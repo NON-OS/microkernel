@@ -16,7 +16,8 @@
 
 //! #DF and #MC: installed on their own stacks, and both end the machine
 //! rather than return to it. They still clear AC first, so the report they
-//! print is not made with user memory open.
+//! print is not made with user memory open, and taken from ring 3 they run
+//! the entry speculation work before the report.
 
 use x86_64::structures::idt::InterruptStackFrame;
 
@@ -25,10 +26,12 @@ use crate::interrupts::handlers;
 
 pub extern "x86-interrupt" fn isr_double_fault(frame: InterruptStackFrame, code: u64) -> ! {
     clear_ac();
+    crate::security::hardening::speculation::gate_entry(frame.code_segment);
     handlers::double_fault(frame, code)
 }
 
 pub extern "x86-interrupt" fn isr_machine_check(frame: InterruptStackFrame) -> ! {
     clear_ac();
+    crate::security::hardening::speculation::gate_entry(frame.code_segment);
     handlers::machine_check(frame)
 }

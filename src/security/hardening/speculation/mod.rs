@@ -28,5 +28,7 @@
 mod boundary;
 mod init;
 
+#[cfg(target_arch = "x86_64")]
+pub use boundary::gate_entry;
 pub use boundary::{kernel_entry, kernel_exit};
 pub use init::init;

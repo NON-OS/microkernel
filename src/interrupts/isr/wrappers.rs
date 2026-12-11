@@ -31,8 +31,10 @@ pub extern "x86-interrupt" fn isr_debug(frame: InterruptStackFrame) {
 }
 
 pub extern "x86-interrupt" fn isr_nmi(frame: InterruptStackFrame) {
-    // An NMI can land in ring 3 with AC set; see `entry_flags`.
+    // An NMI can land in ring 3 with AC set; see `entry_flags`. From ring 3
+    // it also takes the entry speculation work.
     crate::arch::interrupt::clear_ac();
+    crate::security::hardening::speculation::gate_entry(frame.code_segment);
     handlers::nmi(frame);
 }
 
