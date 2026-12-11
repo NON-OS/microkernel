@@ -28,6 +28,16 @@ pub fn kernel_entry() {
     super::super::spectre_mitigations::kernel_entry_mitigations();
 }
 
+/// The entry mitigations for a trap or interrupt taken from user code.
+/// Called by every assembly trampoline and the shared interrupt body,
+/// only when the saved CS is ring 3, before the Rust handler runs and
+/// before any indirect branch it takes.
+#[cfg(target_arch = "x86_64")]
+#[no_mangle]
+extern "C" fn nonos_user_entry_spec() {
+    kernel_entry();
+}
+
 /// Returning to user code.
 #[inline]
 pub fn kernel_exit() {

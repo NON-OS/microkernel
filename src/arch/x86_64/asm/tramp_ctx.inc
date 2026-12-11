@@ -49,6 +49,14 @@
     mov     rbx, rsp
     /* The save area is the shim's second argument: it may rewrite it. */
     mov     rsi, rbx
+    test    byte ptr [rbp + 128], 3
+    jz      3f
+    push    rdi
+    push    rsi
+    call    nonos_user_entry_spec
+    pop     rsi
+    pop     rdi
+3:
     call    \shim
     fxrstor [rbx]
     mov     rsp, rbp
