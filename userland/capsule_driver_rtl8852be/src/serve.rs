@@ -12,7 +12,7 @@ use crate::stage::Stage;
 use crate::start::Up;
 use crate::station::CapsuleEnv;
 use crate::status;
-use nonos_libc::{mk_ipc_recv_from, ipc_reply, slice::service::service_lookup_into};
+use nonos_libc::{ipc_recv_from, ipc_reply, slice::service::service_lookup_into};
 use nonos_wifi_core::netif::{is_link, link_admits, refuse_link, wire, MAX_RESPONSE};
 use nonos_wifi_core::softmac::SoftStation;
 
@@ -39,13 +39,7 @@ pub fn run(up: Option<Up>, stage: Stage) -> ! {
     let mut tx = [0u8; MAX_RESPONSE];
     loop {
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(
-            SERVICE_INBOX,
-            rx.as_mut_ptr(),
-            rx.len(),
-            IDLE_TIMEOUT_MS,
-            &mut sender,
-        );
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], IDLE_TIMEOUT_MS, &mut sender, None);
         if n > 0 && sender != 0 {
             let req = &rx[..(n as usize).min(rx.len())];
             let len = if is_link(req) && !link_admits(sender, net_core_pid()) {
