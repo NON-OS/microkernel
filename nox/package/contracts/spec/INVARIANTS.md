@@ -15,9 +15,10 @@ handler that warps time.
   deposits.
 - **I3 No mint.** Neither contract can raise the NOX total supply, and
   neither ever holds more NOX than was transferred in.
-- **I4 Pull only.** NOX leaves a contract only through `withdrawCredit`,
-  `withdrawBond` (by way of credit) or `claimPool`. Each one sends at most
-  the recorded balance of the caller, then zeroes it.
+- **I4 Pull only.** NOX leaves a contract only through `withdrawCredit`
+  (bond, settlement, jury, release registry, proof bounty) or `claimPool`;
+  `withdrawBond` pays by way of credit. Each sends at most the caller
+  recorded balance, then zeroes it.
 
 ## Fees
 
@@ -75,12 +76,14 @@ handler that warps time.
 
 ## Evidence
 
-Measured plus `invariant_noMint` and `JuryFuzz.t.sol`, in an
-x86_64 container, with forge 1.7.1 and halmos 0.3.3. `tools/check.sh` ran
-the unit, fuzz and invariant suites and halmos. The fork suite ran with
+Measured plus the tests and tools this table names
+(the commit that adds them), in an x86_64 container (Intel Xeon @
+2.10GHz), with forge 1.7.1 and halmos 0.3.3. `tools/check.sh` ran the
+static checks (`named_tests.py`, `pull_only.py`), the unit, fuzz and
+invariant suites and halmos. The fork suite ran with
 `NOX_FORK_RPC=https://rpc.flashbots.net forge test --match-path
-'test/fork/*'`. Results: 94 unit, fuzz and invariant tests, 4 halmos
-proofs and 13 fork tests, all passed. Fuzz tests ran 1000 runs; each
+'test/fork/*'`. Results: 171 unit, fuzz and invariant tests, 4 halmos
+proofs and 24 fork tests, all passed. Fuzz tests ran 1000 runs; each
 invariant ran 256 runs of depth 64 (16,384 calls).
 
 | Invariant | Held by | Kind | Result |
@@ -88,10 +91,10 @@ invariant ran 256 runs of depth 64 (16,384 calls).
 | I1 Bond solvency | `invariant_bondSolvencyAndLocks` | invariant fuzz | pass |
 | I2 Settlement solvency | `invariant_settlementBalanceSheet` | invariant fuzz | pass |
 | I3 No mint | `invariant_noMint` | invariant fuzz | pass |
-| I4 Pull only | `test_withdrawCreditRefusesNothingAndZeroAddress`, `test_aBlacklistedPayoutBlocksOnlyItself` (fork) | unit, fork | pass; partial: no test enumerates every path out |
+| I4 Pull only | `tools/pull_only.py` (every NoxFlow.send under src/ is inside `withdrawCredit` or `claimPool`, and no other transfer, approval or value send exists; 6 sends), `test_withdrawCreditRefusesNothingAndZeroAddress`, `test_aBlacklistedPayoutBlocksOnlyItself` (fork), `test_attack_aPayeeReenteringTheSettlementIsPaidOnce` | static, unit, fork | pass |
 | I5 Fee cap | `check_feePartsSumExactlyToTheFee` (halmos, the split), `testFuzz_feePartsSumAndStayUnderTheCap`, `test_theFeeNeverExceedsTenPercent` | symbolic, fuzz, unit | pass; the cap itself is fuzzed, not proven, because halmos timed out on it |
-| I6 Fee change | `test_theGuardianCannotChangeParametersOrTakeFunds` | unit | pass; partial: shows the guardian cannot, not that only the timelock can |
-| I7 Pool exhaustion | `test_creatorsShareTheirPoolByFeesPaidOnceTheEpochEnds`, `test_washBuyingRecoversAtMostAFifthOfTheFee` | unit | pass; partial: no fuzz over claim orders |
+| I6 Fee change | `testFuzz_onlyTheTimelockChangesTheFee` (1000 random callers), `invariant_theFeeNeverMovesWithoutTheTimelock`, `invariant_bondParametersNeverMoveWithoutTheTimelock` (16,384 random calls to every settlement and bond function from any sender but the timelock; every one reverted and none moved a parameter), `test_onlyTheTimelockSetsTheSettlementsFees`, `test_theGuardianCannotChangeParametersOrTakeFunds` | fuzz, invariant fuzz, unit | pass |
+| I7 Pool exhaustion | `testFuzz_aPoolPaysAtMostItsPotInAnyClaimOrder` (1000 runs of four creators' random fees, claimed in a random order: never above the pot, under one wei per holder left, a second claim refused), `test_creatorsShareTheirPoolByFeesPaidOnceTheEpochEnds`, `test_washBuyingRecoversAtMostAFifthOfTheFee` | fuzz, unit | pass |
 | I8 Lock bound | `invariant_bondSolvencyAndLocks`, `test_locksNeedFreeBondAnActiveMachineAndALocker` | invariant fuzz, unit | pass |
 | I9 Exit | `test_lockedBondCannotLeave`, `test_exitWaitsTwentyOneDaysThenPaysTheOwner`, `test_aBondLeavesTwentyOneDaysAfterExit` (fork) | unit, fork | pass |
 | I10 Slash once | `test_aMachineIsSlashedOnceAndItsTpmNeverReturns`, `test_slashVoidsLocksAndLaterUnlocksAreHarmless` | unit | pass |
