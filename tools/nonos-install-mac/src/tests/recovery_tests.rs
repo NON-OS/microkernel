@@ -123,7 +123,7 @@ fn stand_ins(
         std::process::Command::new("chmod").arg("+x").arg(&p).status().unwrap();
     }
     // The script ordinary tools, and nothing else from this host.
-    for tool in ["sed", "grep", "cut", "date", "cp", "cat"] {
+    for tool in ["sed", "grep", "cut", "date", "cp", "cat", "tee"] {
         let found = std::process::Command::new("sh")
             .arg("-c")
             .arg(format!("command -v {tool}"))
@@ -276,6 +276,11 @@ fn a_stop_after_bputil_says_the_policy_is_lowered_and_how_to_finish_or_undo_it()
     assert!(!r.ok && r.log_kept, "{}", r.out);
     assert!(r.out.contains("NONOS's boot policy is lowered"), "{}", r.out);
     assert!(r.out.contains(&format!("bputil -f -v {NONOS_GROUP}")), "{}", r.out);
+    // The policy as it stands, and the exact command that finishes the step.
+    let state = r.out.split("Its policy now:").nth(1).unwrap_or_default();
+    assert!(state.contains("OS environment: one true recoveryOS"), "{}", r.out);
+    assert!(state.contains("/nonos-install/recovery.sh\""), "{}", r.out);
+    assert!(state.contains("to finish, in this recoveryOS: sh \"/"), "{}", r.out);
     let early = run_full(nonos, nonos_data, "early", Show::Unmounted, Digest::Shasum);
     assert!(
         !early.ok && !early.out.contains("lowered"),

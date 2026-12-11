@@ -115,6 +115,12 @@ administrator user name and password; then `kmutil configure-boot` asks
 for a password again. These change only the NONOS installation: macOS keeps
 Full Security. It ends with "done". Photograph the terminal.
 
+If it stops after `bputil` lowered the policy of NONOS, it says so, prints that
+policy as `bputil -d` shows it, and prints the exact command that finishes
+the step, and the one that restores NONOS to Full Security
+(`bputil -f -v <group>`). Either way its log is kept beside `boot.bin` as
+`recovery.log`; photograph the terminal and keep the log.
+
 ## 7. The run
 
 Restart, hold the power button, choose `NONOS`. The A1 photograph and what

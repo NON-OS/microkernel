@@ -77,8 +77,10 @@ DATA=""
 finish() {{
     rc=$?
     if [ "$rc" -ne 0 ] && [ "$LOWERED" = 1 ]; then
-        say "NONOS's boot policy is lowered, but no stage was registered."
-        say "Run this script again to finish, or restore NONOS to Full Security: bputil -f -v $VGID"
+        say "NONOS's boot policy is lowered, but no stage was registered. Its policy now:"
+        bputil -d -v "$VGID" 2>&1 | tee -a "$LOG"
+        say "to finish, in this recoveryOS: sh \"$DATA/{dir}/recovery.sh\""
+        say "or restore NONOS to Full Security: bputil -f -v $VGID"
     fi
     [ -n "$DATA" ] && cp "$LOG" "$DATA/{dir}/recovery.log" 2>/dev/null
     exit "$rc"
