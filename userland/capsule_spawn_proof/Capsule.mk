@@ -32,7 +32,8 @@ CAPSULE_REQUIRED_CAPS      := 0x59
 CAPSULE_OPTIONAL_CAPS      := 0x100208000124
 CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_spawn_proof
 # A development test: only a development seal enrolls it, and its files reach
-# the store of only a development image (NONOS_STORE_DEV_ENTRIES).
+# the store only of a development image whose kernel starts it
+# (NONOS_STORE_SPAWN_PROOF_ENTRIES in mk/41-store-launcher.mk).
 CAPSULE_DEV_ONLY           := 1
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets std_tests tool.install vfs_pool wasm_spec

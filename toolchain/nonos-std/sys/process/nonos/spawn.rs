@@ -27,6 +27,7 @@ use super::command::Command;
 use super::limits::STDERR_SHIFT;
 use super::process::Process;
 use super::program;
+use super::refusal;
 use super::spawn_attach::attach;
 use super::stdio::Stdio;
 
@@ -70,7 +71,7 @@ impl Command {
         };
         let rc = trap(N_MK_PROC_SPAWN, &req as *const SpawnRequest as u64, 0, 0);
         if rc < 0 {
-            return Err(errno(rc, "MkProcSpawn refused the program"));
+            return Err(errno(rc, refusal::reason(rc)));
         }
         let pid = rc as u32;
         attach(pid, routes)

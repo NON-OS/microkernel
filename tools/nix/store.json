@@ -168,6 +168,24 @@
    "file": "target/upstream-wasm/share/wasm-spec/core.bundle"
   }
  ],
+ "spawn_proof": [
+  {
+   "path": "/capsules/spawn_proof.elf",
+   "file": "userland/capsule_spawn_proof/target/x86_64-nonos-user/release/spawn_proof"
+  },
+  {
+   "path": "/capsules/spawn_proof.nonos_id_cert.bin",
+   "file": "nonos-data/trust/capsules/spawn_proof.nonos_id_cert.bin"
+  },
+  {
+   "path": "/capsules/spawn_proof.manifest.bin",
+   "file": "nonos-data/trust/capsules/spawn_proof.manifest.bin"
+  },
+  {
+   "path": "/capsules/spawn_proof.zk_trailer.bin",
+   "file": "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin"
+  }
+ ],
  "wallpapers": [
   {
    "path": "/Wallpapers/collection",

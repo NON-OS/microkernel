@@ -24,7 +24,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from . import checks, lanes, profiles
+from . import checks, lanes, profiles, store_groups
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 # Capsules whose Capsule.mk changed since the last release seal: the exact
@@ -81,7 +81,7 @@ def run(a):
         img = images[label]
         enabled, dev = set(img["enabled"]), not img["release"]
         caps = checks.shipped(catalogue, enabled)
-        out += checks.store(label, checks.store_groups(img, enabled), store_json, size_of)
+        out += checks.store(label, store_groups.packed(img, enabled), store_json, size_of)
         out += checks.sealed(label, caps, dev_rows, dev, manifest, sealed_caps.caps, PENDING)
         out += checks.grants(label, caps, dev_rows, dev)
         out += checks.image_ceiling(label, caps, dev_rows, dev)

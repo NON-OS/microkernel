@@ -23,6 +23,11 @@ import sys
 
 from . import capsules
 
+# spawn_proof (userland/capsule_spawn_proof) waits for its own image and reads
+# each copy of itself it starts from the store, before it starts a suite: its
+# files go in the store wherever the kernel starts it, which is this feature.
+LAUNCHER_FEATURE, LAUNCHER_GROUP = "nonos-capsule-spawn-proof", "spawn_proof"
+
 
 def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
     """Resolve the selected store groups to files used by the image packer.
@@ -55,6 +60,11 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
             sys.exit("  nonos.toml: [store] wasm_spec is for development images only; "
                      "a release seal refuses it")
         wanted.append("wasm_spec")
+    # The files spawn_proof reads of itself, in the image whose kernel starts it.
+    if LAUNCHER_FEATURE in enabled:
+        if not capsules.DEVELOPMENT:
+            sys.exit(f"  {LAUNCHER_FEATURE} is for development images only; a release seal refuses it")
+        wanted.append(LAUNCHER_GROUP)
     if "nonos-capsule-wallpaper-catalog" in enabled:
         wanted.append("wallpapers")
     for group in wanted:

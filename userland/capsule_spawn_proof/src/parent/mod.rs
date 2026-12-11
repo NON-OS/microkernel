@@ -26,6 +26,7 @@ mod rename;
 mod run;
 mod socket2;
 mod stdin;
+mod store;
 mod tcp;
 mod tree;
 

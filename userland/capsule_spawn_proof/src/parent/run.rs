@@ -25,6 +25,7 @@ use super::refusals::*;
 use super::rename::*;
 use super::socket2::*;
 use super::stdin::*;
+use super::store::{enter, wait, Store};
 use super::tcp::*;
 use super::tree::*;
 
@@ -41,29 +42,36 @@ pub(super) fn report(name: &str, r: Result<String, String>) {
 }
 
 /// Init starts this capsule before the file service; a program launched
-/// from the terminal never sees that, so wait for the store to answer.
-pub(super) fn wait_for_store() -> Result<(), String> {
+/// from the terminal never sees that, so wait up to 120 s for the image of
+/// this program to answer (store.rs).
+fn wait_for_store() -> Store {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
-    loop {
-        match std::fs::metadata(format!("{BASE}.elf")) {
-            Ok(_) => return Ok(()),
-            Err(e) if std::time::Instant::now() >= deadline => {
-                return Err(format!("the store never answered: {e}"));
-            }
-            Err(_) => std::thread::sleep(std::time::Duration::from_millis(250)),
-        }
-    }
+    wait(
+        &format!("{BASE}.elf"),
+        |path| std::fs::metadata(path).is_ok(),
+        || std::time::Instant::now() >= deadline,
+        || std::thread::sleep(std::time::Duration::from_millis(250)),
+    )
 }
 
-pub fn run() {
-    if let Err(e) = wait_for_store() {
-        println!("NONOS spawn proof FAIL store: {e}");
-        println!("NONOS SPAWN PROOF DONE");
-        return;
-    }
+/// The suites the store carries, each started only when its image is there.
+fn suites() {
+    std_tests();
+    crate::wasm_spec::run();
+}
+
+/// What the checks and the suites start from.
+fn prepare() {
     // SAFETY: single-threaded here; nothing else reads the environment.
     unsafe { std::env::set_var("INHERITED", "from-parent") };
     let _ = std::fs::create_dir_all("/tmp/spawn_proof");
+}
+
+pub fn run() {
+    enter(wait_for_store(), |line| println!("{line}"), prepare, checks, suites);
+}
+
+fn checks() {
     report("roundtrip", roundtrip());
     report("busy", busy());
     report("inherited stdin", inherited_stdin());
@@ -100,7 +108,4 @@ pub fn run() {
     if let Some(r) = crate::by_name::run() {
         report("connect by name", r);
     }
-    println!("NONOS SPAWN PROOF DONE");
-    std_tests();
-    crate::wasm_spec::run();
 }

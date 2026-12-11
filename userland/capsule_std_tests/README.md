@@ -30,7 +30,13 @@ The capsule is development-only. spawn_proof starts it with
 `--test-threads=1` after its own checks; the summary line of the libtest is the result.
 A development image carries it in its store only when nonos.toml `[store]`
 asks for `std_tests`, and its kernel starts spawn_proof only with
-`nonos-capsule-spawn-proof`. `userland/capsule_std_tests/run.sh` sets both,
+`nonos-capsule-spawn-proof`, which also puts the four files of spawn_proof in
+the store: spawn_proof waits for its own image before it starts anything
+(`userland/capsule_spawn_proof/src/parent/store.rs`). When the suite is not
+started, the `NONOS std tests DONE: not started` line carries the reason std
+gives for the errno of the refused spawn
+(`toolchain/nonos-std/sys/process/nonos/refusal.rs`).
+`userland/capsule_std_tests/run.sh` sets both,
 leaves the Linux tools and the films out to make room, builds the image,
 boots it under QEMU until the suite ends and prints its `test result:` line
 from `target/std-tests/serial.log`.

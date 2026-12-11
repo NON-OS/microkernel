@@ -37,18 +37,6 @@ def shipped(catalogue, enabled):
             if e["feature"] in enabled or (tools and REGISTRY_TOOL.fullmatch(e.get("prebuilt") or ""))]
 
 
-def store_groups(img, enabled):
-    """The store.json groups the seal packs for this image (nonos_seal/media.py)."""
-    store, dev = img.get("store", {}), not img["release"]
-    groups = [g for g in ("demo", "media", "linux") if store.get(g, True)]
-    groups += ["dev"] if dev else []
-    groups += ["cpython_tests"] if store.get("cpython_tests") else []
-    groups += ["std_tests"] if store.get("std_tests") and dev else []
-    groups += ["wasm_spec"] if store.get("wasm_spec") and dev else []
-    groups += ["wallpapers"] if "nonos-capsule-wallpaper-catalog" in enabled else []
-    return groups
-
-
 def streamed(path):
     return any(path.startswith(s) if s.endswith("/") else path == s for s in STREAMED)
 
