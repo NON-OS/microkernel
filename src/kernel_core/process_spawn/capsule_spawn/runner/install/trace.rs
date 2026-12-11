@@ -28,3 +28,30 @@ pub(super) fn collided(name: &str) -> super::super::super::spec::SpawnError {
     crate::sys::bench::mark_named(b"capsule_endpoint_collision", name.as_bytes());
     super::super::super::spec::SpawnError::EndpointCollision
 }
+
+/// `name` endpoint was not registered, said by its cause. A refusal for
+/// capabilities names what the endpoint asks and what the capsule lacks: it
+/// was logged as a collision, and a crypto capsule refused for want of Crypto
+/// read as a name taken twice (NKA-2026-142).
+pub(super) fn refused(
+    name: &str,
+    why: crate::services::registry::RegError,
+    asked: u64,
+    held: u64,
+) -> super::super::super::spec::SpawnError {
+    use crate::services::registry::RegError;
+    match why {
+        RegError::PermissionDenied => {
+            crate::sys::bench::mark_named(b"capsule_endpoint_unheld", name.as_bytes());
+            let mut l = crate::sys::serial::Line::new();
+            l.str(b"[SPAWN] ").str(name.as_bytes()).str(b": its endpoint asks caps 0x").hex(asked);
+            l.str(b"; the capsule holds 0x").hex(held).str(b", missing 0x").hex(asked & !held).end();
+            super::super::super::spec::SpawnError::EndpointCollision
+        }
+        RegError::Full => {
+            crate::sys::bench::mark_named(b"capsule_endpoint_full", name.as_bytes());
+            super::super::super::spec::SpawnError::EndpointCollision
+        }
+        RegError::Exists | RegError::NotFound => collided(name),
+    }
+}

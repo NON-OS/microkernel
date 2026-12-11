@@ -121,8 +121,10 @@ fn finish(params: &InstallParams<'_>, pid: u32) -> Result<(), SpawnError> {
     }
     setup_initial_user_context(pid, entry, user_rsp).map_err(|_| SpawnError::AddressSpace)?;
     let service_caps = required_caps(params.name, Capability::IPC.bit());
-    register_endpoint(params.name, params.service_port, pid, service_caps)
-        .map_err(|_| super::trace::collided(params.name))?;
+    register_endpoint(params.name, params.service_port, pid, service_caps).map_err(|e| {
+        let asked = crate::services::registry::owner_caps(params.name, service_caps);
+        super::trace::refused(params.name, e, asked, caps)
+    })?;
     super::spawn_log::emit(params.name, pid, caps, entry);
     /*
      * Nothing below can fail. The process gets its arguments, and a terminal
