@@ -22,6 +22,8 @@
 use alloc::alloc::{alloc, dealloc, Layout};
 
 const PREFIX: usize = core::mem::size_of::<usize>();
+// Every block is aligned to 8, so its usize prefix is aligned on every target.
+const _: () = assert!(core::mem::align_of::<usize>() <= 8);
 
 /// The layout of a block holding `size` bytes after its prefix, or none
 /// when the total overflows. The align of 8 is what the prefix needs.
@@ -43,7 +45,6 @@ pub(super) extern "C" fn nonos_malloc(size: usize) -> *mut u8 {
     // so the usize prefix store is in bounds and aligned, and the pointer
     // past it stays inside the block.
     unsafe {
-        #[allow(clippy::cast_ptr_alignment)]
         raw.cast::<usize>().write(size);
         raw.add(PREFIX)
     }
@@ -61,7 +62,6 @@ pub(super) unsafe extern "C" fn nonos_free(ptr: *mut u8) {
     // and still holds the size it was asked for.
     let (raw, size) = unsafe {
         let raw = ptr.sub(PREFIX);
-        #[allow(clippy::cast_ptr_alignment)]
         (raw, raw.cast::<usize>().read())
     };
     if let Some(layout) = block(size) {
