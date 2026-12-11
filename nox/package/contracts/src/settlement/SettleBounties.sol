@@ -85,9 +85,11 @@ abstract contract SettleBounties is SettleBountyClose {
         bool failed,
         address[] calldata winners
     ) internal override {
-        Bounty storage b = bounties[d.subjectId];
+        // Read before the delete: `d` points at the record it clears.
+        bytes32 bountyId = d.subjectId;
+        Bounty storage b = bounties[bountyId];
         delete disputes[juryId];
-        if (failed) return _closeBounty(d.subjectId, b, b.poster, BOUNTY_VOID, bytes32(0));
+        if (failed) return _closeBounty(bountyId, b, b.poster, BOUNTY_VOID, bytes32(0));
         _payJurors(b.juryFee, winners);
         b.juryFee = 0;
         for (uint256 i; i < b.claims; ++i) {
@@ -95,11 +97,11 @@ abstract contract SettleBounties is SettleBountyClose {
                 bytes32 winner = b.claimants[i];
                 _releaseClaims(b);
                 b.state = BountyState.Closed;
-                _settle(d.subjectId, b.reward, bond.ownerOf(winner), address(0));
-                emit BountyClosed(d.subjectId, BOUNTY_WON, winner);
+                _settle(bountyId, b.reward, bond.ownerOf(winner), address(0));
+                emit BountyClosed(bountyId, BOUNTY_WON, winner);
                 return;
             }
         }
-        _closeBounty(d.subjectId, b, b.poster, BOUNTY_UNMET, bytes32(0));
+        _closeBounty(bountyId, b, b.poster, BOUNTY_UNMET, bytes32(0));
     }
 }
