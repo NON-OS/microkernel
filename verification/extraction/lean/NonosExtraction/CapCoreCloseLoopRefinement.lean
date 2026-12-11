@@ -165,7 +165,7 @@ theorem close_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) 
         simp [hres, core.result.Result.is_err]
         simp [hres', core.result.Result.is_err]
         step*
-        have hst := v_post6 rfl
+        have hst := (v_post6 rfl).step
         have hl3 : liveB s1 pid = true := by
           have ho := okB_of_cell (t := h2.tables) (x := ⟨pid, UScalar.cast .U32 sl⟩) (by rw [hcell]; simp)
           have ho' : okB s1 pid (UScalar.cast .U32 sl) = true := by rw [v_post5]; exact ho

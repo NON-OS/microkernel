@@ -49,7 +49,7 @@ include G h64 hslots hkd hacts S hL hpast hblk e in
 /-- A successful `life::run` is one specification step. -/
 theorem run_step :
     Formal.Cap.Step P (absI kd base (tabs h) h.ipc h.clock) (absI kd base (tabs h') h'.ipc h'.clock) :=
-  (run_refines P kd base h pid key call _ h' G h64 hslots hkd hacts S hL hpast hblk e).1 rfl
+  ((run_refines P kd base h pid key call _ h' G h64 hslots hkd hacts S hL hpast hblk e).1 rfl).step
 
 include G h64 hslots hkd hacts S hL hpast hblk e in
 /-- **Badges stay traceable through `life::run`.** -/

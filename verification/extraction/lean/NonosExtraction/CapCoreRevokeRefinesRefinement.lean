@@ -133,15 +133,15 @@ theorem revoke_step (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (bas
     (hclk : clock.val < U64.max) (hsz : 2 * total t + 2 ≤ Usize.max)
     (hacts : Formal.Cap.Acts (abs kd base t clock) pid.val) :
     capabilities.core.revoke.revoke t clock pid h ⦃ r =>
-      r.1 = .Ok () ∧ IdxOk r.2.1 ∧ Formal.Cap.Step P (abs kd base t clock)
-        (Formal.Cap.cancelled (abs kd base t clock) (abs kd base r.2.1 r.2.2)) ⦄ := by
+      r.1 = .Ok () ∧ IdxOk r.2.1 ∧ Formal.Cap.StepOf P (abs kd base t clock)
+        (Formal.Cap.cancelled (abs kd base t clock) (abs kd base r.2.1 r.2.2)) pid.val ⦄ := by
   apply WP.spec_mono (revoke_refines kd base t clock pid h O hc hclk hsz)
   rintro r ⟨hok, Or, hpost⟩
   obtain ⟨k, hk⟩ : ∃ k, cell t ⟨pid, h⟩ = some k := Option.ne_none_iff_exists'.mp hc
   have hl : (abs kd base t clock).lookup ⟨pid.val, h.val⟩ = some (absCap kd k) := by
     have := lookup_abs_slot kd base t clock ⟨pid, h⟩
     rw [hk] at this; exact this
-  exact ⟨hok, Or, Formal.Cap.Step.revoke _ _ pid.val h.val _ hl hpost hacts⟩
+  exact ⟨hok, Or, Formal.Cap.StepOf.revoke _ _ pid.val h.val _ hl hpost hacts⟩
 
 #print axioms revoke_refines
 #print axioms revoke_step

@@ -29,6 +29,10 @@ that exception. `StepBy st a` (`formal/Formal/Cap/Actor.lean`) names the
 process a step is taken by, read off each constructor; a class mask change is
 taken by the process whose mask changes. With it, `obj_by` and `maps_by`
 (`ObjBy.lean`) are `obj_integrity` and `maps_integrity` with the actor named.
+`StepOf P s s' a` (`StepOf.lean`) is a step with its actor as one proposition;
+the refinement of the five table calls concludes it, so the extracted
+`life::run` is a step taken by its caller (`run_by`,
+`CapCoreLifeActorRefinement.lean`).
 Open: capability slots with the actor named, and the statement below.
 
 - Module: a new `formal/Formal/Cap/Integrity.lean`.
@@ -168,6 +172,11 @@ may interfere with `D`; `sep_step` (`SepStep.lean`): every step, by a member
 or an outsider, keeps it. `outside_run_kept` (`OutRun.lean`): from a reachable
 state where `D` is separated, any run of steps each taken by a process outside
 `D` keeps everything of `D`. Axioms: propext, Classical.choice, Quot.sound.
+
+Over the code, `run_local_respect` and `run_outside_kept`
+(`CapCoreLifeActorRefinement.lean`) are `local_respect` over a successful
+`life::run`, whose refinement names the caller as the actor (`run_by`); the
+other entries of the core are refined with no actor named.
 
 Open: step consistency (what a member does next depends on the part of `D`
 alone), and with it the theorem that purges outsider steps from a run with

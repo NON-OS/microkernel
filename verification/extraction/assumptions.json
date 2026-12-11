@@ -5526,6 +5526,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.run_by",
+  "file": "NonosExtraction/CapCoreLifeActorRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.run_confined",
   "file": "NonosExtraction/CapCoreLifeIntegrityRefinement.lean",
   "area": "Cap",
@@ -5604,8 +5617,34 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.run_local_respect",
+  "file": "NonosExtraction/CapCoreLifeActorRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.run_obj_integrity",
   "file": "NonosExtraction/CapCoreLifeBadgeRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.run_outside_kept",
+  "file": "NonosExtraction/CapCoreLifeActorRefinement.lean",
   "area": "Cap",
   "tier": "extracted",
   "axioms": [
@@ -5656,8 +5695,34 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.run_table_by",
+  "file": "NonosExtraction/CapCoreLifeActorRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.run_table_locality",
   "file": "NonosExtraction/CapCoreLifeLocalityRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.run_thread_by",
+  "file": "NonosExtraction/CapCoreLifeActorRefinement.lean",
   "area": "Cap",
   "tier": "extracted",
   "axioms": [
