@@ -28,7 +28,7 @@ record says the memory was file-backed, and the boot is slower for it."""
 
 from collections import namedtuple
 
-Runner = namedtuple("Runner", "kvm mem_gb disk_gb emulators firmware swtpm dropped")
+Runner = namedtuple("Runner", "kvm mem_gb disk_gb emulators firmware swtpm dropped images")
 
 RUN = "run"
 NEEDS_KVM = "needs-kvm"
@@ -66,6 +66,8 @@ def decide(row, runner):
         return MISSING_TOOL, f"no qemu-system-{row.arch} on this runner"
     if not runner.firmware.get(row.firmware, False):
         return MISSING_TOOL, f"no {row.firmware} firmware on this runner"
+    if row.image not in runner.images:
+        return MISSING_TOOL, f"no {row.image} image given"
     if row.tpm and not runner.swtpm:
         return MISSING_TOOL, "no swtpm on this runner"
     if backing(row, runner) is None:

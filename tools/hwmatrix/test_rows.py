@@ -27,7 +27,7 @@ from nonos_qemu import lanes
 
 # Which Row fields each axis may change (expect and covers follow the axis).
 AXIS_FIELDS = {"cpu": {"cpu"}, "firmware": {"firmware"}, "memory": {"mem_gb"}, "smp": {"smp"},
-               "device": {"lanes", "tpm", "nvme", "sata"}, "baseline": set()}
+               "device": {"lanes", "tpm", "nvme", "sata", "image"}, "baseline": set()}
 FREE = {"name", "axis", "expect", "covers", "spawn"}
 DEVICES = {"nvme", "ahci", "virtio-blk", "virtio-net", "e1000", "e1000e", "rtl8139", "qemu-xhci",
            "usb-storage", "intel-hda", "tpm-crb", "tpm-tis"}

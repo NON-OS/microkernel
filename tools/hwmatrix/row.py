@@ -22,6 +22,12 @@ from dataclasses import dataclass, field, replace
 ARCHES = ("x86_64", "aarch64", "riscv64")
 FIRMWARE = ("ovmf", "ovmf-secboot-ms", "aavmf", "opensbi")
 AXES = ("baseline", "cpu", "firmware", "device", "memory", "smp", "arch")
+# The kernel features each image adds to the selftest profile, passed to
+# tools/nonos-dev-image --with-feature.
+IMAGE_FEATURES = {
+    "selftest": (),
+    "selftest-nic": ("microkernel-driver-e1000", "microkernel-driver-e1000e", "microkernel-driver-rtl8139"),
+}
 
 
 @dataclass(frozen=True)
@@ -48,6 +54,9 @@ class Row:
     covers: tuple = field(default=())
     # Services the image must spawn for the row to test its device at all.
     spawn: tuple = ()
+    # Which built image the row boots: the selftest image, or its twin with
+    # the wired NIC drivers (IMAGE_FEATURES).
+    image: str = "selftest"
 
     def describe(self):
         """The configuration as the record and the page show it."""
@@ -55,7 +64,7 @@ class Row:
             "arch": self.arch, "machine": self.machine, "cpu": self.cpu or "launcher default",
             "firmware": self.firmware, "mem_gb": self.mem_gb, "smp": self.smp,
             "lanes": list(self.lanes), "tpm": self.tpm, "nvme": self.nvme, "sata": self.sata,
-            "covers": list(self.covers),
+            "covers": list(self.covers), "image": self.image,
         }
 
 

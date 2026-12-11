@@ -48,7 +48,7 @@ def boot(row, ctx, scratch):
     serial = os.path.join(scratch, f"{row.name}.log")
     if os.path.exists(serial):
         os.unlink(serial)
-    argv = launch.argv(row, ctx.image, serial, ctx.timeout, sys.executable)
+    argv = launch.argv(row, ctx.images[row.image], serial, ctx.timeout, sys.executable)
     started = time.monotonic()
     try:
         rc, out = watch.run(argv, ctx.root, launch.environment(row, sata, ram_file=ram), serial,
@@ -62,8 +62,9 @@ def boot(row, ctx, scratch):
 
 def row_record(row, ctx):
     kind, reason = feasible.decide(row, ctx.runner)
+    image = ctx.image_facts.get(row.image, {"name": row.image})
     base = dict(row=row.name, axis=row.axis, config=row.describe(), commit=ctx.commit,
-                image=ctx.image_fact, runner=ctx.host, decision={"kind": kind, "reason": reason},
+                image=image, runner=ctx.host, decision={"kind": kind, "reason": reason},
                 date=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"))
     qemu = {"version": ctx.qemu_version, "accel": "kvm" if ctx.runner.kvm else "tcg",
             "memory": feasible.backing(row, ctx.runner) or "none"}

@@ -43,6 +43,7 @@ def arguments():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("rows", nargs="*")
     ap.add_argument("--image", help="the selftest image (tools/nonos-dev-image --profile selftest)")
+    ap.add_argument("--image-nic", help="the selftest image with the wired NIC drivers (row.IMAGE_FEATURES)")
     ap.add_argument("--out", default=RESULTS)
     ap.add_argument("--scratch", default=os.path.join(ROOT, "target/hwmatrix"))
     ap.add_argument("--timeout", type=int, default=1800, help="seconds for one boot")
@@ -69,7 +70,9 @@ def main():
     if a.list:
         print("\n".join(f"{r.name}\t{r.axis}" for r in rows))
         return 0
-    runner = facts.runner(rows, a.scratch)
+    images = {"selftest": a.image, "selftest-nic": a.image_nic}
+    given = {k: os.path.abspath(v) for k, v in images.items() if v and os.path.isfile(v)}
+    runner = facts.runner(rows, a.scratch, given)
     if a.plan:
         for r in rows:
             kind, reason = feasible.decide(r, runner)
@@ -80,9 +83,9 @@ def main():
     os.makedirs(a.scratch, exist_ok=True)
     # SHA-256, as the build-receipt.json of the seal names the image, so the
     # two can be compared without hashing it again.
-    image_fact = {"path": os.path.relpath(a.image, ROOT), "sha256": sha256_of(a.image)}
-    ctx = SimpleNamespace(root=ROOT, image=os.path.abspath(a.image), timeout=a.timeout, runner=runner,
-                          scratch=a.scratch, commit=facts.commit(ROOT), image_fact=image_fact,
+    image_facts = {k: {"name": k, "path": os.path.relpath(v, ROOT), "sha256": sha256_of(v)} for k, v in given.items()}
+    ctx = SimpleNamespace(root=ROOT, images=given, timeout=a.timeout, runner=runner,
+                          scratch=a.scratch, commit=facts.commit(ROOT), image_facts=image_facts,
                           host=facts.host(runner), qemu_version=facts.qemu_version("qemu-system-x86_64"))
     failed = 0
     for r in rows:

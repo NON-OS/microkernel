@@ -53,12 +53,13 @@ def firmware():
     return {name: all(os.path.isfile(p) for p in launch.firmware_paths(name)) for name in launch.FIRMWARE}
 
 
-def runner(rows, scratch):
+def runner(rows, scratch, images=()):
     emulators = {arch: shutil.which(binary) is not None for arch, binary in EMULATORS.items()}
     have_x86 = emulators["x86_64"]
     cpus = sorted({r.cpu for r in rows if r.cpu and r.arch == "x86_64"})
     dropped = {c: tcg.probe(EMULATORS["x86_64"], c) for c in cpus} if have_x86 else {}
-    return Runner(kvm(), mem_gib(), disk_gib(scratch), emulators, firmware(), shutil.which("swtpm") is not None, dropped)
+    return Runner(kvm(), mem_gib(), disk_gib(scratch), emulators, firmware(), shutil.which("swtpm") is not None, dropped,
+                  frozenset(images))
 
 
 def qemu_version(binary):

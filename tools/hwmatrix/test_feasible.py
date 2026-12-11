@@ -22,7 +22,7 @@ import unittest
 
 from hwmatrix import feasible, tcg
 from hwmatrix.feasible import MISSING_TOOL, NEEDS_KVM, RUN, RUNNER_LIMIT, Runner, decide, needs_kvm
-from hwmatrix.row import ARCHES, vary
+from hwmatrix.row import ARCHES, IMAGE_FEATURES, vary
 from hwmatrix.rows import BASELINE, ROWS
 
 AVX512 = ("pcid", "avx512f", "x2apic")
@@ -34,6 +34,8 @@ def oracle(row, r):
     if not r.emulators[row.arch]:
         return MISSING_TOOL
     if not r.firmware[row.firmware]:
+        return MISSING_TOOL
+    if row.image not in r.images:
         return MISSING_TOOL
     if row.tpm and not r.swtpm:
         return MISSING_TOOL
@@ -49,11 +51,12 @@ class Decide(unittest.TestCase):
         firmware_names = sorted({r.firmware for r in ROWS})
         cpus = sorted({r.cpu for r in ROWS})
         cases = 0
-        for kvm, mem, disk, emu, fw, swtpm, drops in itertools.product(
+        image_sets = (frozenset(), frozenset({"selftest"}), frozenset(IMAGE_FEATURES))
+        for kvm, mem, disk, emu, fw, swtpm, drops, images in itertools.product(
                 (False, True), (1, 2, 15, 64), (0, 16, 26, 100), (False, True), (False, True), (False, True),
-                (PLAIN, AVX512, ())):
+                (PLAIN, AVX512, ()), image_sets):
             runner = Runner(kvm, mem, disk, {a: emu for a in ARCHES}, {f: fw for f in firmware_names},
-                            swtpm, {c: drops for c in cpus})
+                            swtpm, {c: drops for c in cpus}, images)
             for row in ROWS:
                 kind, reason = decide(row, runner)
                 self.assertEqual(kind, oracle(row, runner), (row.name, runner))
@@ -62,14 +65,14 @@ class Decide(unittest.TestCase):
         self.assertGreater(cases, 1000)
 
     def test_kinds_are_closed(self):
-        r = Runner(False, 1, 0, {}, {}, False, {})
+        r = Runner(False, 1, 0, {}, {}, False, {}, frozenset())
         self.assertIn(decide(ROWS[0], r)[0], feasible.KINDS)
 
     def test_backing_every_size_on_every_runner(self):
         rows = {g: vary(BASELINE, f"m{g}", "memory", mem_gb=g) for g in range(1, 70)}
         for mem in range(0, 70):
             for disk in range(0, 70):
-                runner = Runner(False, mem, disk, {}, {}, False, {})
+                runner = Runner(False, mem, disk, {}, {}, False, {}, frozenset())
                 for g, row in rows.items():
                     want = feasible.RAM if g <= mem else feasible.FILE if g <= disk else None
                     self.assertEqual(feasible.backing(row, runner), want, (g, mem, disk))

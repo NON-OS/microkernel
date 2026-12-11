@@ -37,7 +37,7 @@ BASELINE = Row(
 def nic(model):
     return vary(BASELINE, f"x86-dev-{model}", "device", lanes=(f"nic={model}",),
                 expect=(f"[NET-CORE] bind: interface up on driver.{model}_0", LEASE), covers=(model,),
-                spawn=(f"driver.{model}_0",))
+                spawn=(f"driver.{model}_0",), image="selftest-nic")
 
 
 DEVICE_ROWS = [
