@@ -115,6 +115,7 @@ userland/capsule_net_nym/tests/live_gateway/target/
 !stark-attest/**/*.bin
 !nonos-data/**/*.bin
 !nonos-data/cacert.pem
+!userland/nsh_cvm_proofs/vectors/tdx/collateral/tcb-chain.pem
 
 # Evidence is committed whole: its logs and captured files are the proof.
 
