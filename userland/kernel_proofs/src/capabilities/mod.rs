@@ -40,6 +40,12 @@ pub use bits::{bits_to_caps, caps_to_bits};
 #[cfg(any(test, feature = "fuzz"))]
 pub mod token;
 
+// The capability core and its random walk, for the cap_ipc fuzz target
+// (fuzz/fuzz_targets/cap_ipc.rs); the tests reach the same files as cap_core.
+#[cfg(all(feature = "fuzz", not(test)))]
+#[path = "../cap_core/fuzz_walk.rs"]
+pub mod core_walk;
+
 // The single-bit mask a capability occupies. `Capability::bit` is `pub(crate)`
 // in the kernel; expose it here so the bit-distinctness proof exercises it.
 pub fn bit_of(cap: Capability) -> u64 {

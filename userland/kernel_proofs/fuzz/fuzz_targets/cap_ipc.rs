@@ -28,20 +28,9 @@
 
 #![no_main]
 
-extern crate alloc;
-
 use libfuzzer_sys::fuzz_target;
 
-// The re-exports of the core, used by the kernel and not all by this run.
-#[allow(dead_code, unused_imports)]
-#[path = "../../../../src/capabilities/core/mod.rs"]
-mod core_rule;
-#[path = "../../src/cap_core/index_inv.rs"]
-mod index_inv;
-#[path = "../../src/cap_core/invariants.rs"]
-mod invariants;
-#[path = "../../src/cap_core/walk_ops.rs"]
-mod walk_ops;
+use kernel_proofs::capabilities::core_walk::{invariants, walk_ops};
 use walk_ops::{step, world, Pick};
 
 /// Choices from the input, a byte each; the run ends when they do.
