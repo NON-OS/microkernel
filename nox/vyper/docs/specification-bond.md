@@ -22,12 +22,13 @@ to three further clients, the TPM challenge, up to four genesis
 releases, `minBond`, the deployment time, the cap start and ceiling.
 
 A machine id is `keccak256(abi_encode(keccak256("NONOS.nox.machine.v1"),
-ekHash))` while `ekHash` has no not-genuine verdict, and
+ekHash))` until an id of `ekHash` is slashed or closed, and
 `keccak256(abi_encode(keccak256("NONOS.nox.machine.v1"), ekHash, n))`
-after n of them: each `slashFor` from the TPM challenge moves the key to a
-fresh id, so a software key that registered a real TPM key first does not
-shut that TPM out (review B10). `machineIdOf(ekHash)` returns the id now.
-Every other slash leaves the id closed. A release id is `keccak256(abi_encode(keccak256("NONOS.nox.release.v1"),
+after n of them: every slash, whoever proves it, and every
+`withdrawBond` moves the key to a fresh id, so a software key that
+registered a real TPM key first does not shut that TPM out, however it
+leaves (reviews B10, B13). The id left behind stays SLASHED or CLOSED,
+with its history. `machineIdOf(ekHash)` returns the id now. A release id is `keccak256(abi_encode(keccak256("NONOS.nox.release.v1"),
 image id, releaseSet))`, so a capsule set missing, extra or changed is
 another release. A release counts when the registry `reproduced(anchor,
 release)` is true, or, named with a zero anchor, when it is a genesis
@@ -40,7 +41,7 @@ release and fewer than 180 days have passed since deployment.
 | `topUpBond(machineId, amount)` | owner or operator | Adds to the bond of an active machine after harvesting its share; requires room under the cap and a solvent bond. Bond whose warmup has passed is warmed first; the warmup of bond still warming restarts with the new bond. |
 | `warm(machineId)` | anyone | Moves warming bond into the draw 7 days after it was added. |
 | `requestExit(machineId)` | owner | Harvests, takes the bond out of the draw and the reward base, starts the 21-day exit. |
-| `withdrawBond(machineId)` | owner | After the exit time, with nothing locked and nothing owed to a jury seat, closes the machine and credits its bond. |
+| `withdrawBond(machineId)` | owner | After the exit time, with nothing locked, nothing owed to a jury seat and no TPM challenge of the machine open (`"challenged"`), closes the machine, credits its bond and moves its key to a fresh id. |
 | `claimRewards(machineId)` | anyone | Moves the pending slash share to the credit of the owner. |
 | `withdrawCredit(to)` | credit holder | Sends all of the credit of the caller. |
 | `proveEquivocation(a, sigA, b, sigB)` | anyone | Two signed statements with equal machine, kind, subject and seq and different bodies: slashes the machine, half to the caller. |

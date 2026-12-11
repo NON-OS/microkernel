@@ -22,7 +22,7 @@
  * registry releaseOf (40); Anchor anchoredAt (50); a work listing the
  * the listingOf of the settlement (80) by the subject of the Statement; a registration
  * first machineIdOf (87) of the bond for its endorsement key hash, since a
- * not-genuine TPM verdict moves a key to a fresh id (review B10), then
+ * slash or a close moves a key to a fresh id (reviews B10, B13), then
  * machineOf (81) for the id answered (machine_read). landed.rs reads the
  * answers.
  */

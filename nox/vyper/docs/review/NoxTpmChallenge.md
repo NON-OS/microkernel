@@ -99,11 +99,12 @@ takes the slash.
 
 ### T4 (Note) A fake can leave before it is challenged
 
-A challenge locks no bond. A machine that requested exit leaves the draw
-at the next epoch and can withdraw 21 days later; a verdict that lands
-after that finds no bond, and `onVerdict` then logs the verdict without
-a slash. A machine whose exit time passes while its challenge is open
-can withdraw before the verdict. The weight it held while active is not
+A challenge locks no bond, but the bond refuses `withdrawBond` while a
+challenge of the machine is open (NoxMachineBond B13), so a verdict
+always finds the bond of a machine challenged before it withdrew. A
+machine that requested exit leaves the draw at the next epoch and can
+withdraw 21 days later if nobody challenged it by then; its key then
+moves to a fresh id. The weight it held while active is not
 penalized after it leaves, as with attesters in `NoxReleaseRegistry.md`
 R3.
 

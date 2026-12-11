@@ -62,7 +62,7 @@ fn each_kind_reads_its_own_view() {
     assert_eq!(landed_read(&K, &escrow, &FROM, &at).unwrap(), (22, vec![addr(FROM)]));
 }
 
-/// A key once found not genuine registers under a fresh id (review B10):
+/// A key whose id was slashed or closed registers under a fresh id (reviews B10, B13):
 /// the wallet reads the id of the key, then the machine at that id.
 #[test]
 fn a_registration_reads_the_id_of_its_key_then_that_machine() {

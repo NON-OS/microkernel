@@ -289,8 +289,8 @@ def freeBond(machineId: bytes32) -> uint256:
 def machineIdOf(ekHash: bytes32) -> bytes32:
     """
     @notice Returns the id the endorsement key hash `ekHash` registers under
-            now: it changes each time a TPM jury finds a key registered
-            under it not genuine (review B10).
+            now: it changes each time an id of the key is slashed or closed
+            (reviews B10, B13).
     @param ekHash The endorsement key hash.
     @return The machine id.
     """
