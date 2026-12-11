@@ -20,7 +20,7 @@ noncomputable section
 namespace nonos_m_smp_ticket
 
 /-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::new]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 44:4-46:5
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 45:4-47:5
     Visibility: public -/
 def smp.ticket.TicketMutex.new
   {T : Type} (data : T) : Result (smp.ticket.TicketMutex T) := do
@@ -29,7 +29,7 @@ def smp.ticket.TicketMutex.new
   ok { next := a, serving := a, data := uc }
 
 /-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::draw]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 50:4-52:5
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 51:4-53:5
     Visibility: public -/
 def smp.ticket.TicketMutex.draw
   {T : Type} (self : smp.ticket.TicketMutex T) : Result Std.U32 := do
@@ -45,7 +45,7 @@ def smp.ticket_guard.TicketGuard.new
   ok { lock }
 
 /-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::served::{impl core::ops::function::FnOnce<(), nonos_m_smp_ticket::smp::ticket_guard::TicketGuard<'_, T>> for nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::served::closure<'_0, T>}::call_once]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 56:52-56:77 -/
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 57:52-57:77 -/
 def
   smp.ticket.TicketMutex.served.closure.Insts.CoreOpsFunctionFnOnceTupleTicketGuard.call_once
   {T : Type} (c : smp.ticket.TicketMutex.served.closure T) (_ : Unit) :
@@ -54,7 +54,7 @@ def
   sorry
 
 /-- Trait implementation: [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::served::{impl core::ops::function::FnOnce<(), nonos_m_smp_ticket::smp::ticket_guard::TicketGuard<'_, T>> for nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::served::closure<'_0, T>}]
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 56:52-56:77 -/
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 57:52-57:77 -/
 @[reducible]
 def
   smp.ticket.TicketMutex.served.closure.Insts.CoreOpsFunctionFnOnceTupleTicketGuard
@@ -65,7 +65,7 @@ def
 }
 
 /-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::served]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 55:4-57:5
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 56:4-58:5
     Visibility: public -/
 def smp.ticket.TicketMutex.served
   {T : Type} (self : smp.ticket.TicketMutex T) (ticket : Std.U32) :
@@ -79,7 +79,7 @@ def smp.ticket.TicketMutex.served
     T) (i = ticket) self
 
 /-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::try_lock::{impl core::ops::function::FnOnce<(u32,), nonos_m_smp_ticket::smp::ticket_guard::TicketGuard<'_, T>> for nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::try_lock::closure<'_0, T>}::call_once]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 63:23-63:49 -/
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 64:23-64:49 -/
 def
   smp.ticket.TicketMutex.try_lock.closure.Insts.CoreOpsFunctionFnOnceTupleU32TicketGuard.call_once
   {T : Type} (c : smp.ticket.TicketMutex.try_lock.closure T)
@@ -89,7 +89,7 @@ def
   sorry
 
 /-- Trait implementation: [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::try_lock::{impl core::ops::function::FnOnce<(u32,), nonos_m_smp_ticket::smp::ticket_guard::TicketGuard<'_, T>> for nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::try_lock::closure<'_0, T>}]
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 63:23-63:49 -/
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 64:23-64:49 -/
 @[reducible]
 def
   smp.ticket.TicketMutex.try_lock.closure.Insts.CoreOpsFunctionFnOnceTupleU32TicketGuard
@@ -101,7 +101,7 @@ def
 }
 
 /-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::try_lock]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 60:4-64:5
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 61:4-65:5
     Visibility: public -/
 def smp.ticket.TicketMutex.try_lock
   {T : Type} (self : smp.ticket.TicketMutex T) :
@@ -120,7 +120,7 @@ def smp.ticket.TicketMutex.try_lock
     T) o self
 
 /-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::take_over]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 77:4-81:5
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 78:4-82:5
     Visibility: public -/
 def smp.ticket.TicketMutex.take_over
   {T : Type} (self : smp.ticket.TicketMutex T) :
@@ -134,13 +134,13 @@ def smp.ticket.TicketMutex.take_over
   smp.ticket_guard.TicketGuard.new self
 
 /-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::data]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 83:4-85:5 -/
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 84:4-86:5 -/
 def smp.ticket.TicketMutex.impl.data
   {T : Type} (self : smp.ticket.TicketMutex T) : Result (MutRawPtr T) := do
   core.cell.UnsafeCell.get self.data
 
 /-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::serve_next]:
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 88:4-90:5 -/
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 89:4-91:5 -/
 def smp.ticket.TicketMutex.serve_next
   {T : Type} (self : smp.ticket.TicketMutex T) : Result Unit := do
   let _ ←

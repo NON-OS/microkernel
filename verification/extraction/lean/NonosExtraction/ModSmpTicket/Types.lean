@@ -33,13 +33,13 @@ structure smp.ticket_guard.TicketGuard (T : Type) where
   lock : smp.ticket.TicketMutex T
 
 /-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::served::closure]
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 56:52-56:77 -/
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 57:52-57:77 -/
 @[reducible]
 def smp.ticket.TicketMutex.served.closure (T : Type) :=
   smp.ticket.TicketMutex T
 
 /-- [nonos_m_smp_ticket::smp::ticket::{nonos_m_smp_ticket::smp::ticket::TicketMutex<T>}::try_lock::closure]
-    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 63:23-63:49 -/
+    Source: 'src/smp/../../../../../../src/smp/ticket.rs', lines 64:23-64:49 -/
 @[reducible]
 def smp.ticket.TicketMutex.try_lock.closure (T : Type) :=
   smp.ticket.TicketMutex T

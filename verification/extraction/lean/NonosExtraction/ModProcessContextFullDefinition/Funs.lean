@@ -89,4 +89,40 @@ def process.context.full.definition.Context.Insts.CoreFmtDebug : core.fmt.Debug
   fmt := process.context.full.definition.Context.Insts.CoreFmtDebug.fmt
 }
 
+/-- [nonos_m_process_context_full_definition::process::context::full::definition::{impl core::default::Default for nonos_m_process_context_full_definition::process::context::full::definition::Context}::default]:
+    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 18:29-18:36
+    Visibility: public -/
+def process.context.full.definition.Context.Insts.CoreDefaultDefault.default
+  : Result process.context.full.definition.Context := do
+  ok
+    {
+      rax := (core.default.DefaultU64.default),
+      rbx := (core.default.DefaultU64.default),
+      rcx := (core.default.DefaultU64.default),
+      rdx := (core.default.DefaultU64.default),
+      rsi := (core.default.DefaultU64.default),
+      rdi := (core.default.DefaultU64.default),
+      rbp := (core.default.DefaultU64.default),
+      rsp := (core.default.DefaultU64.default),
+      r8 := (core.default.DefaultU64.default),
+      r9 := (core.default.DefaultU64.default),
+      r10 := (core.default.DefaultU64.default),
+      r11 := (core.default.DefaultU64.default),
+      r12 := (core.default.DefaultU64.default),
+      r13 := (core.default.DefaultU64.default),
+      r14 := (core.default.DefaultU64.default),
+      r15 := (core.default.DefaultU64.default),
+      rip := (core.default.DefaultU64.default),
+      rflags := (core.default.DefaultU64.default)
+    }
+
+/-- Trait implementation: [nonos_m_process_context_full_definition::process::context::full::definition::{impl core::default::Default for nonos_m_process_context_full_definition::process::context::full::definition::Context}]
+    Source: 'src/process/context/full/../../../../../../../../src/process/context/full/definition.rs', lines 18:29-18:36 -/
+@[reducible]
+def process.context.full.definition.Context.Insts.CoreDefaultDefault :
+  core.default.Default process.context.full.definition.Context := {
+  default :=
+    process.context.full.definition.Context.Insts.CoreDefaultDefault.default
+}
+
 end nonos_m_process_context_full_definition
