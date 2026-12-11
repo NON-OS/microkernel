@@ -29,7 +29,7 @@ spec.loader.exec_module(sb)
 TIERS = [("spec", "Refined to a whole-kernel abstract specification"),
          ("formal", "Extracted, tied by a theorem to the formal/ model"),
          ("property", "Extracted, with a property theorem"),
-         ("extracted", "Extracted, no property theorem yet"),
+         ("extracted", "Extracted, no property theorem"),
          ("tested", "Not extracted; its file is in a test or Kani crate"),
          ("none", "No evidence")]
 

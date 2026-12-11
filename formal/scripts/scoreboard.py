@@ -653,12 +653,12 @@ def main():
     L.append(f"| Refined to a whole-kernel abstract specification | 0 | 0.0% |")
     for tier, label in [("formal", "Extracted, tied by a theorem to the formal/ model"),
                         ("property", "Extracted, with a property theorem"),
-                        ("extracted", "Extracted, no property theorem yet"),
+                        ("extracted", "Extracted, no property theorem"),
                         ("tested", "Not extracted; its file is in a test or Kani crate"),
                         ("none", "No evidence")]:
         L.append(f"| {label} | {tiers[tier]} | {pct(tiers[tier], own_total)} |")
     L.append("")
-    L.append("A whole-kernel specification does not exist yet. `formal/Formal/Cap` "
+    L.append("There is no whole-kernel specification. `formal/Formal/Cap` "
              "specifies the capability core; a core function whose theorem states it "
              "refines a `Formal.Cap` step is in the second row.")
     L.append("")
@@ -691,7 +691,7 @@ def main():
              f"feature set or architecture compiles instead (`*_absent.rs`, `unsupported.rs`, "
              f"benches), and {unmapped and len(unmapped) or 0} name a module the matcher could "
              f"not place in `src/`. Whether any of them runs in no image at all is decided only "
-             f"by building every target and profile; until then none is counted as running.")
+             f"by building every target and profile, so none is counted as running.")
     if ext_dead:
         dead_files = Counter(str(d["file"]) for d in ext_dead)
         L.append("")
