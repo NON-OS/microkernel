@@ -73,6 +73,7 @@ pip install -r tests/requirements.txt
 python3 -I tools/check_no_privilege.py src/*.vy
 python3 -I tools/check_reentrancy.py src/*.vy
 python3 -I tools/gen_bytecode.py --check
+python3 -I tools/escrow_pins.py --check
 tools/run_halmos.sh
 tools/run_tests.sh pytest.log
 ```

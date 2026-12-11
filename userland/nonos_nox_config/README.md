@@ -43,6 +43,13 @@ receipt settlement.
   NoxProofAnchor, each with the block it was created in. ShieldPool and
   AmountPolicy stay empty: the plan deploys no shielded pool, and no Vyper
   contract is an amount policy. `tests/devnet.rs` holds each address.
+- `forwarder_initcode_hash(chain_id)`: the `FORWARDER_INITCODE_HASH()` of
+  NoxChunkEscrow on a chain, which deposit addresses are CREATE2 of. It is
+  generated into `src/escrow_pins.rs` from the compiled set by
+  `nox/vyper/tools/escrow_pins.py`, never typed in, and `--check` fails on
+  any difference. Only the devnet has one, in a `devnet` build, and
+  `tests/devnet.rs` recomputes it from the deployer and nonce. Every other
+  chain answers None, so ORDER_NEW refuses its escrow orders.
 - Each contract is `Deployed { address, block }`: `block` is where a log read
   starts. Mainnet NOX is the block of V3_1. Sepolia NOX is not
   recorded, so it is 0: unknown, and settle refuses log reads of it.
@@ -88,7 +95,7 @@ they are, and each must match this crate where they overlap:
 
 ## Tests
 
-22 host tests in `tests/`. `sha3` is a dev-dependency only, so every pinned
+31 host tests in `tests/`. `sha3` is a dev-dependency only, so every pinned
 hash is recomputed independently of the constant it checks:
 - typehashes from their type strings;
 - name hashes from their names;

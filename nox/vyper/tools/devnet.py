@@ -221,13 +221,13 @@ def fresh(node):
     node.clock = int(info["currentBlockTimestamp"])
 
 
-def deploy(node):
-    """The twelve contracts, as planned, from the deployer at nonce 0."""
-    node("anvil_setNonce", DEPLOYER, "0x0")
+def config():
+    """The deployment inputs of the devnet set: the deployer at nonce 0 and
+    the configuration deploy_plan.plan() takes. tools/escrow_pins.py deploys
+    from the same inputs."""
     q = quote(b"\x00" * 32, DIGEST)
-    rset = deploy_plan.release_set([c.hex() for c in CAPSULES])
     _, x, y = ak_point()
-    cfg = {
+    return {
         "deployer": DEPLOYER, "nonce": 0, "token": NOX,
         "treasury": DEPLOYER, "team": DEPLOYER,
         "enrol_roots": [keccak(keccak(encode(["bytes32"] * 4, [TAG["enrol"], EK, x, y]))).hex()],
@@ -239,6 +239,14 @@ def deploy(node):
         "registry_jury_fee": 50 * E18, "registry_stake": 100 * E18,
         "bounty_jury_fee": 50 * E18, "escrow_cap_start": 10**25, "escrow_cap_ceiling": 10**27,
     }
+
+
+def deploy(node):
+    """The twelve contracts, as planned, from the deployer at nonce 0."""
+    node("anvil_setNonce", DEPLOYER, "0x0")
+    q = quote(b"\x00" * 32, DIGEST)
+    rset = deploy_plan.release_set([c.hex() for c in CAPSULES])
+    cfg = config()
     boa.fork(node.url, block_identifier="latest", allow_dirty=True, cache_dir=None)
     plan = deploy_plan.plan(cfg)
     blocks = {}

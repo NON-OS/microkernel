@@ -55,6 +55,8 @@ jobs:
           forge build --no-lint
       - name: The symbolic suite's bytecode matches the pinned compiler
         run: python3 -I tools/gen_bytecode.py --check
+      - name: The forwarder initcode hashes the OS pins match the pinned compiler
+        run: python3 -I tools/escrow_pins.py --check
       - name: Halmos checks of the compiled bytecode
         run: |
           set -euo pipefail

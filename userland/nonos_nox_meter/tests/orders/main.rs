@@ -20,6 +20,7 @@
 mod host;
 
 mod deliver_flow;
+mod devnet_order;
 mod fixture;
 mod flow;
 mod kept;

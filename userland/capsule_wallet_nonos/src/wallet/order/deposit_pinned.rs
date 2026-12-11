@@ -28,7 +28,9 @@ pub struct Pinned {
     pub forwarder: [u8; 32],
 }
 
-/// What the config pins on `chain_id`, None until the project deploys.
+/// What the config pins on `chain_id`: None on every chain without both an
+/// escrow and its forwarder initcode hash, which today is every chain but
+/// the devnet of a devnet build.
 pub fn pinned(chain_id: u64) -> Option<Pinned> {
     let escrow = address(chain_id, Contract::Escrow).ok()?;
     Some(Pinned { escrow, forwarder: forwarder_initcode_hash(chain_id)? })

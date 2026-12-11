@@ -85,7 +85,19 @@ the sweep, the pools' claims) is stated in
 addresses (`forwarder_initcode_hash` in `nonos_nox_config/src/escrow.rs`)
 must be the escrow `FORWARDER_INITCODE_HASH()`: Vyper clone initcode
 has a 9-byte loader, where `nonos_nox_chunks::clone_initcode_hash`
-assumes the 10-byte one.
+assumes the 10-byte one. The hash is generated, never typed in:
+`nox/vyper/tools/escrow_pins.py` deploys the set with `deploy_plan` in a
+local EVM from the devnet inputs of `tools/devnet.py`, reads
+`FORWARDER_INITCODE_HASH()` and writes `nonos_nox_config/src/escrow_pins.rs`;
+`--check` fails on any difference, in `nox-vyper.yml` and in
+`tests/test_escrow_pins.py`. Only the devnet (31337, a `devnet` build) has a
+pinned hash. Mainnet and Sepolia have none until the set is deployed there,
+so ORDER_NEW refuses every escrow order on them. The meter derives the
+deposit address itself and keeps an order only when the escrow answers
+the same address to `depositAddress(orderId)`, view 21, so a wrong
+pinned hash refuses the order (`nonos_nox_meter/tests/orders/devnet_order.rs`,
+against a devnet order the escrow funds through `fundFrom` in
+`tests/test_escrow_pins.py`).
 
 ## 7. Release publication and withdrawal
 
