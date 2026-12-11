@@ -23,6 +23,7 @@ mod lang;
 mod patch;
 mod planner;
 mod reviewer;
+mod shift;
 mod spec;
 mod tester;
 mod verdict;
