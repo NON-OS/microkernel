@@ -13,12 +13,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The tensors of a model found by name and checked against its shape.
+//! The tensors of a layer found by name and checked against the shape of the model.
 
 use super::{Arch, Attn, Config, Ffn, LayerRefs, TensorRef};
 use crate::gguf::{Gguf, GgufError};
 use alloc::format;
-use alloc::vec::Vec;
 
 fn attn(t: &dyn Fn(&str) -> Result<TensorRef, GgufError>, c: &Config) -> Result<Attn, GgufError> {
     let (e, q, kv, hd) = (c.n_embd, c.q_dim(), c.kv_dim(), c.head_dim);
@@ -83,7 +82,7 @@ fn ffn(
 }
 
 impl LayerRefs {
-    fn read(
+    pub(super) fn read(
         g: &Gguf,
         c: &Config,
         i: usize,
@@ -98,39 +97,6 @@ impl LayerRefs {
             ffn_norm: t("ffn_norm.weight")?.shaped(e, 1)?,
             rope_freqs,
             ffn: ffn(&t, c, i)?,
-        })
-    }
-}
-
-#[derive(Clone, Debug)]
-pub struct ModelRefs {
-    pub embd: TensorRef,
-    pub out_norm: TensorRef,
-    /// The output projection; the embedding itself when the file ties them.
-    pub output: TensorRef,
-    pub layers: Vec<LayerRefs>,
-}
-
-impl ModelRefs {
-    pub fn read(g: &Gguf, c: &Config) -> Result<ModelRefs, GgufError> {
-        let embd = TensorRef::find(g, b"token_embd.weight")?.shaped(c.n_embd, c.n_vocab)?;
-        let output = match TensorRef::find(g, b"output.weight") {
-            Ok(t) => t.shaped(c.n_embd, c.n_vocab)?,
-            Err(GgufError::Missing) => embd,
-            Err(e) => return Err(e),
-        };
-        let rope_freqs = match TensorRef::find(g, b"rope_freqs.weight") {
-            Ok(t) => Some(t.shaped(c.n_rot / 2, 1)?),
-            Err(GgufError::Missing) => None,
-            Err(e) => return Err(e),
-        };
-        Ok(ModelRefs {
-            embd,
-            out_norm: TensorRef::find(g, b"output_norm.weight")?.shaped(c.n_embd, 1)?,
-            output,
-            layers: (0..c.n_layer)
-                .map(|i| LayerRefs::read(g, c, i, rope_freqs))
-                .collect::<Result<_, _>>()?,
         })
     }
 }
