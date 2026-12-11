@@ -15,11 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The VNNI table sixteen rows against a packed batch: Q4_K by
 //! `x86_vnni_k4`, Q6_K by `x86_vnni_q6`, each folding as the AMX kernels
-//! do, so each output has the bits of every other class; Q8_0 row by row.
+//! do, Q8_0 by `q8`, so each output has the bits of every other class.
 
 use super::batch::{ActRow, BatchKind};
 use super::by_act::ByAct;
 use super::x86_out::Out;
+#[path = "x86_vnni_q8.rs"]
+mod q8;
 
 /// The VNNI table whole tiles of sixteen rows: `Kernels::rows` checked
 /// the lengths. Q4_K and Q6_K take every tile against each pair of
@@ -42,8 +44,8 @@ pub(super) fn rows(
         BatchKind::Q6K => unsafe {
             super::x86_vnni_q6::q6_k(w, row_bytes, acts, packed, Out::Rows(out))
         },
-        // The AVX2 tile pass: VNNI has no byte product for signed weights.
-        BatchKind::Q8_0 => super::x86_avx2_tile::rows(kind, w, row_bytes, acts, packed, out),
+        // SAFETY: as Q4_K: the VNNI table alone reaches this.
+        BatchKind::Q8_0 => unsafe { q8::q8_0(w, row_bytes, acts, packed, Out::Rows(out)) },
         _ => {
             let rows = w.chunks_exact(row_bytes).zip(out.chunks_exact_mut(acts.len().max(1)));
             for (row, o) in rows {

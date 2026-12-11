@@ -65,7 +65,7 @@ Billions of byte products a second, and the share of the limit of the class:
 |---|---|---|---|---|
 | avx2 | 188.6 (64 a cycle) | 37.8 (20%) | 76.5 (41%) | 70.8 (38%) |
 | avx512 | 367.7 (128 a cycle) | 38.3 (10%) | 104.6 (28%) | 94.4 (26%) |
-| vnni | 368.8 (128 a cycle) | 38.3 (10%) | 155.3 (42%) | 114.9 (31%) |
+| vnni | 368.8 (128 a cycle) | 91.0 (25%) | 155.3 (42%) | 114.9 (31%) |
 | amx | 2242.0 (1024 a cycle at the clock of the unit) | 83.8 (4%) | 185.4 (8%) | 201.6 (9%) |
 
 Decode, GB/s of weights read, and the share of 49.6 GB/s:
@@ -86,11 +86,12 @@ The three largest gaps, and what closes each:
   blocks would change the bits; two sets of sum tiles, so one block
   multiplies while the one before folds, measured 10% slower. A cheaper
   fold closes it.
-- Q8_0 tiles reach 10% to 20%: the weights are signed, so each step
-  takes the signs onto the activation (vpsignb) before vpmaddubsw and
-  widens every step to i32, three instructions for what vpdpbusd does in
-  one. A vnni pass on weights offset by 128, with 128 times the
-  activation sums taken back, closes most of it.
+- Q8_0 tiles reach 10% to 20% on avx2 and avx512: the weights are
+  signed, so each step takes the signs onto the activation (vpsignb)
+  before vpmaddubsw and widens every step to i32, three instructions for
+  what vpdpbusd does in one. vnni runs the activations offset by 128
+  through vpdpbusd, 25%; the rest there is the fold, a multiply and an
+  add for each row and activation every 32 values.
 - The avx512 tile passes reach 26% to 28% of the multiplier, against 42%
   for vnni: vpmaddubsw and vpmaddwd take two multiplies for each byte
   product vpdpbusd makes in one, and Q6_K repacks its sixteen rows a
