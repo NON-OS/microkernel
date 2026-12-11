@@ -29,6 +29,7 @@ use super::refresh_input::beat_left;
 use super::repaint::repaint;
 use super::service_frame::service_frame;
 use super::theme_follow;
+use super::tick_grid;
 
 pub(super) fn frame_loop<A: App>(
     booted: &mut BootedApp<A>,
@@ -50,18 +51,16 @@ pub(super) fn frame_loop<A: App>(
         }
         let interval = booted.app.tick_interval_ms().max(0);
         let now = mk_uptime_ms();
-        let since = last_tick.map_or(interval, |t| now.saturating_sub(t));
-        if since < 0 || since >= interval {
-            last_tick = Some(now);
+        if let Some(tick) = tick_grid::due(last_tick, now, interval) {
+            last_tick = Some(tick);
             if booted.app.on_tick() && !booted.minimized {
                 repaint(booted, peers, request_id);
             }
         }
         let now = mk_uptime_ms();
-        let since = last_tick.map_or(0, |t| now.saturating_sub(t).max(0));
         let retrying = !booted.primed || !booted.input_ready;
         let ms = pace::wait_ms(
-            interval.saturating_sub(since),
+            tick_grid::left(last_tick, now, interval),
             beat_left(booted, now),
             retrying,
             booted.app.busy(),
