@@ -11641,6 +11641,19 @@
   "md": [],
   "signed": []
  },
+ "userland/tide_text_proofs": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/nonos_hash",
+   "userland/tide_abi",
+   "userland/tide_engine",
+   "userland/tide_text",
+   "userland/tide_text_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/tls_proofs": {
   "exclude": [
    "userland/tls_proofs/fuzz"
