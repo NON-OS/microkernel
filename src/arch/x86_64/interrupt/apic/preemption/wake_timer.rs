@@ -21,7 +21,7 @@
 
 use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
-use super::wake_plan::{count, next_fire, on_fire, sooner};
+use super::wake_plan::{count, next_fire, on_fire, sooner, NS_PER_MS};
 use crate::smp::MAX_CPUS;
 use crate::sys::apic::{arm_oneshot, setup_oneshot};
 
@@ -74,7 +74,11 @@ pub fn fired() -> Option<bool> {
     let period = PERIOD_NS.load(Ordering::Relaxed);
     let (tick, next_tick) = on_fire(now, NEXT_TICK[c].load(Ordering::Relaxed), period);
     NEXT_TICK[c].store(next_tick, Ordering::Relaxed);
-    let sleeper = crate::sched::scheduler::process::earliest_wake_after(now / 1_000_000);
+    let now_ms = now / NS_PER_MS;
+    let mut sleeper = crate::sched::scheduler::process::next_wake(now_ms);
+    if crate::process::scheduler::dispatch::try_wake::deferred_pending() {
+        sleeper = Some(sleeper.map_or(now_ms + 1, |s| s.min(now_ms + 1)));
+    }
     arm(c, now, next_fire(now, next_tick, sleeper));
     Some(tick)
 }

@@ -42,6 +42,11 @@ pub(super) fn defer(pid: u32) -> bool {
 
 /// Run the wakes interrupts had to leave, from the timer tick of every CPU. A
 /// state still held elsewhere stays for the next tick.
+/// Whether a wake is still put off, for the timer to come back for it.
+pub fn deferred_pending() -> bool {
+    DEFERRED.iter().any(|slot| slot.load(Ordering::Acquire) != 0)
+}
+
 pub fn drain_deferred() {
     for slot in DEFERRED.iter() {
         let pid = slot.swap(0, Ordering::AcqRel);

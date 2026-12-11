@@ -20,5 +20,5 @@ mod deferred;
 mod now;
 mod retry;
 
-pub use deferred::drain_deferred;
+pub use deferred::{deferred_pending, drain_deferred};
 pub use now::try_wake_process;

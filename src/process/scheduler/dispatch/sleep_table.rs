@@ -49,10 +49,11 @@ pub fn get_remaining_sleep(pid: u32) -> Option<u64> {
     }
 }
 
-/// The earliest deadline still ahead of `now_ms`, the next a timer has to
-/// fire for. Deadlines already passed are the sweep this moment, or a
-/// deferred wake at the next tick. Called from the timer interrupt.
-pub fn earliest_wake_after(now_ms: u64) -> Option<u64> {
+/// The next millisecond a timer has to fire for a sleeper: its deadline, or
+/// the millisecond after `now_ms` for one already due, whose wake the sweep
+/// had to put off (a busy state lock). Called from the timer interrupt.
+pub fn next_wake(now_ms: u64) -> Option<u64> {
     let _irq = disable_interrupts_guard();
-    SLEEPING_PROCESSES.read().values().copied().filter(|&wt| wt > now_ms).min()
+    let soonest = now_ms.saturating_add(1);
+    SLEEPING_PROCESSES.read().values().map(|&wt| wt.max(soonest)).min()
 }
