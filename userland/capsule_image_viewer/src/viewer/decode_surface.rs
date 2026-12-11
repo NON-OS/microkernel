@@ -2,7 +2,7 @@ extern crate alloc;
 use alloc::vec;
 use alloc::vec::Vec;
 use nonos_libc::{
-    mk_mmap, mk_munmap, slice::surface::surface_register, mk_surface_share, SurfaceDescriptor,
+    slice::service::mmap_fresh, mk_munmap, slice::surface::surface_register, mk_surface_share, SurfaceDescriptor,
     SURFACE_FORMAT_ARGB8888,
 };
 
@@ -13,7 +13,7 @@ pub(super) fn share_input(
 ) -> Result<(u64, u64, *mut u8, usize), &'static str> {
     let byte_len = bytes.len() as u64;
     let padded = ((bytes.len() + 3) & !3).max(4);
-    let base = mk_mmap(core::ptr::null_mut(), padded, 0x3, 0x22, -1, 0);
+    let base = mmap_fresh(padded, (0x3) as u32).unwrap_or_else(|e| e as *mut u8);
     if (base as isize) <= 0 {
         return Err("input mmap failed");
     }
