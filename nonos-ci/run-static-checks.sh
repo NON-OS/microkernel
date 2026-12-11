@@ -5193,6 +5193,15 @@ else
     fail_with "third_party/pqclean differs from the hash PROVENANCE.md pins"
 fi
 
+# The verification figures of README are the ones EVIDENCE.json derives
+# (NKA-2026-039).
+if fig_out="$(python3 nonos-ci/readme_figures_check.py 2>&1)"; then
+    note ok "README's theorem, Kani and proof-crate figures are EVIDENCE.json's (readme_figures_check)"
+else
+    printf '%s\n' "${fig_out}" >&2
+    fail_with "README's verification figures disagree with EVIDENCE.json"
+fi
+
 # cut-release tags only a commit whose every check finished green, never
 # interpolates an input into a script, and moves an existing tag only when
 # asked (NKA-2026-019).
