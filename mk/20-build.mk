@@ -868,11 +868,15 @@ NONOS_VERIFIED_CAPSULE_MKS = $(foreach slug,$(NONOS_VERIFIED_CAPSULES),$($(slug)
 # depends each trailer on this rule, so building any capsule artifacts
 # triggers the single enrollment. This replaces the curve enrolled-secret
 # pipeline, which was not post-quantum.
-# Which capsules go under the root. Every verified capsule by default, which
-# is what an x86_64 image ships. A target that cannot build the whole set
-# narrows this to what it does ship, since enrolling a capsule means measuring
-# a binary that has to exist for that architecture.
-NONOS_ENROLLED_CAPSULES ?= $(NONOS_VERIFIED_CAPSULES)
+# Which capsules go under the root. Every verified capsule that builds for
+# NONOS_USER_TARGET by default: enrolling a capsule means measuring a binary
+# that has to exist for that architecture, and nonos-ci/arch-reach/capsules.txt
+# names, with the reason, each capsule that does not (on x86_64, none; on
+# aarch64, capsule_nonos_install, written in x86_64 assembly). A lane that
+# ships less narrows this to what it does ship.
+NONOS_ARCH_EXCUSED := $(shell awk -v t="$(NONOS_USER_TARGET)" \
+	'/^[^\#[:space:]]/ && index("," $$2 ",", "," t ",") { print $$1 }' nonos-ci/arch-reach/capsules.txt)
+NONOS_ENROLLED_CAPSULES ?= $(foreach s,$(NONOS_VERIFIED_CAPSULES),$(if $(filter $($(s)_DIR),$(NONOS_ARCH_EXCUSED)),,$(s)))
 
 # A reuse build never re-enrolls: the committed root and trailers are
 # the enrolled truth, and the per-capsule manifest checks already pin
