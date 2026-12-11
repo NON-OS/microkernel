@@ -1,0 +1,19 @@
+# Private transfers: risks
+
+[Private NOX transfers](../private-transfers.md) · every risk that remains,
+numbered, with what bounds it.
+
+| Id | Risk | Bound or mitigation |
+|---|---|---|
+| S-1 | The transfer proof or its verifier is unsound, and a false transfer settles | NON-OS/STARKs' bound of at least 100 provable bits per layer; audits (E-10); the pool cannot detect it |
+| S-2 | The AIR differs from the relation on the [notes](notes.md) page | differential vectors between the Rust relation, the AIR and `tests/shield_record.py` |
+| P-1 | The transfer proof is not zero knowledge, for example without salted Merkle leaves | NON-OS/STARKs' format 8 salts its leaves; until shown, no privacy is claimed |
+| P-2 | A sender account or network address links its transfers ([privacy](privacy.md)) | Tor or Nym; any account may send; a self-sender is told what it reveals |
+| P-3 | Timing and amounts link a deposit to a withdrawal | wallet delays, rounding, split withdrawals |
+| G-1 | The single-transfer total exceeds 600,000 gas | holds only with a proof of about 10 KB and a verifier of about 280,000 ([gas](gas.md)) |
+| G-2 | A fork reprices gas past the payout bounds | the bounds' margin; a refused payout is credited, not lost |
+| L-1 | Racing senders make transfers revert as stale on a busy pool | the stale check runs first and is cheap; the wallet re-proves against the new root |
+| L-2 | A root leaves the window before the proof lands | 8,191 transfers of window, visible before proving; re-prove |
+| D-1 | The deployer passes a `root_0` of a tree already holding notes | check the deployment against the published empty root; a constant once NON-OS/STARKs publishes it |
+| D-2 | A bug cannot be patched | audits; a new pool otherwise ([no admin](admin.md)) |
+| C-1 | The tree fills (2^30 transfers) | a new pool |

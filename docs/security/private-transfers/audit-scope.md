@@ -1,0 +1,41 @@
+# Private transfers: audit scope
+
+[Private NOX transfers](../private-transfers.md) · what an audit of the
+pool covers, what it relies on, and how to run every check.
+
+## In scope
+
+| File | Lines | What it holds |
+|---|---:|---|
+| `nox/vyper/src/NoxShieldPool.vy` | 103 | construction, `settle`, `claim` |
+| `nox/vyper/src/shield_record.vy` | 82 | the record layout and its checks |
+| `nox/vyper/src/shield_statement.vy` | 59 | the 66 public words |
+| `nox/vyper/src/shield_ring.vy` | 50 | the root ring and its window |
+| `nox/vyper/src/shield_spend.vy` | 18 | nullifiers |
+| `nox/vyper/src/shield_payout.vy` | 47 | bounded payouts and credits |
+
+Compiled with Vyper 0.4.3 as pinned in `nox/vyper/compiler.lock`.
+
+## Relied on, audited elsewhere
+
+- The verifier contract and the transfer relation (NON-OS/STARKs): the pool
+  pins the verifier by code hash and passes it the 66 words.
+- `nox/vyper/src/NoxToken.vy`: a plain fixed-supply ERC-20 (E-1 to E-9).
+- The wallet: proving, note encryption and discovery
+  (`userland/shield_core`).
+
+## Tests and tools
+
+Run from `nox/vyper` with the pinned tools (`tests/requirements.txt`):
+
+| Command | Checks |
+|---|---|
+| `pytest tests/test_shield_pool.py` | every path and refusal, the ring window at 8,191 and 8,192, races, credits |
+| `pytest tests/test_shield_record.py` | the record and words against the model, pinned vectors, refusals, the parser fuzzed |
+| `pytest tests/test_shield_conservation.py` | money conserved over random sequences (`SHIELD_EXAMPLES` raises the count) |
+| `pytest tests/test_shield_gas.py -s` | E in total and by part, whole transactions |
+| `NOX_ANVIL=<anvil> pytest tests/test_shield_fork.py -s` | end to end on a local node |
+| `python3 tools/check_no_privilege.py src/*.vy` | no privileged or upgrade path; bounded payouts only |
+| `python3 tools/check_reentrancy.py src/*.vy` | every external call guarded |
+
+The Lean model is `formal/Formal/Nox/Shield*.lean` ([Lean](lean.md)).

@@ -1,0 +1,20 @@
+# Private transfers: threat model
+
+[Private NOX transfers](../private-transfers.md) · each party, what it can
+do, and what stops it.
+
+| Party | Can | Cannot, and why |
+|---|---|---|
+| Anyone with a copy of a proof | send it first | change it: the words bind every field and the payee; a copy settles the same transfer, paying the same payee |
+| A racing sender | land a transfer first, so another made against the same count reverts "stale" | make the loser lose funds: the nullifiers of the loser are not spent, and it re-proves against the new root; the race costs the racer a whole transfer |
+| The holder of a note | spend it once | spend it twice: its nullifier is marked in the same step it is checked; nor spend a real note as a zero-value dummy, since dummy nullifiers use their own tag |
+| A payout recipient that is a contract | refuse the payout | make the transfer revert or spend its gas: the payout forwards 2,300 gas (ETH) or 60,000 (token) and a refusal is credited, claimable later |
+| A token holder | approve and deposit NOX | deposit another token: the asset must be ETH or the NOX fixed at deployment |
+| The submitter of a deposit | deposit its own funds | deposit those of someone else: the counterparty must be the sender, and ETH sent must equal the deposit |
+| A re-entering contract | call back during a payout | re-enter `settle` or `claim`: both hold the reentrancy lock; payouts come after every state change |
+| The deployer | choose the verifier, token and empty root | change anything afterwards: no owner, setter, pause or upgrade. The choices are checkable: the verifier by its code hash against NON-OS/STARKs' build, the empty root against the Poseidon2 reference, the token against the deployment of NOX v2 (see [no admin](admin.md)) |
+| A broken proof system | accept a false statement | nothing the pool can catch; soundness is NON-OS/STARKs' bound, at least 100 provable bits per layer (risk S-1) |
+| A node or RPC | censor, delay, lie about state | settle a false transfer: the pool checks on chain; a lie costs the user a failed proof, not funds |
+
+What the pool trusts: the EVM, keccak256, the verifier code it pins, the
+NOX token plain ERC-20 behaviour, and the soundness of the transfer relation.

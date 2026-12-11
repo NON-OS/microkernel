@@ -1,0 +1,72 @@
+# Private transfers: gas
+
+[Private NOX transfers](../private-transfers.md) · the execution of the pool,
+the whole transaction, and the end to end on a local node. Every figure is
+measured on `NoxShieldPool` and pinned or printed by the test named with it;
+none is modelled except where the cost of the verifier is stated as an input.
+
+## The budget
+
+A transaction pays `max(21000 + 16·nz + 4·z + E_total, 21000 + 40·nz +
+10·z)` gas by EIP-7623, where `nz` and `z` are its nonzero and zero
+calldata bytes. Proof bytes are almost all nonzero. The record is 1,826
+bytes and the proof at most 16,384, so the proof size and the verifier
+execution, which NON-OS/STARKs sets, decide most of the total. The part of the pool is E.
+
+## The execution of the pool E
+
+Steady state (the ring slot already written), a stand-in verifier that
+accepts anything, its own cost subtracted (`tests/test_shield_gas.py`,
+`test_pool_execution_in_total_and_by_part`, which fails above each cap):
+
+| | Gas | Cap in the test |
+|---|---:|---:|
+| E, one transfer | 81,146 | 85,000 |
+| E, a withdrawal whose payout creates an account | 115,576 | 120,000 |
+| nullifier writes (two fresh slots) | 40,140 | 41,000 |
+| public words (66, filled in place) | 13,979 | 15,000 |
+| verifier call | 6,579 | 7,500 |
+| ring write and count | 2,467 | 3,000 |
+| event | 1,789 | 2,000 |
+
+The rest is decoding, checks and memory; the declared 16 KB proof maximum
+costs about 9,000 of it, since Vyper pays memory gas for an argument
+declared size. During the first 8 of the pool,192 transfers each ring slot is
+written for the first time, about 20,000 more.
+
+Two fresh nullifier slots are the floor: each costs about 20,000 to write
+from zero to nonzero. Merging two notes in one transfer needs two inputs, so
+two nullifiers.
+
+## The whole transaction
+
+One transfer, the pool in steady state, a stand-in verifier that burns a
+fixed execution, random proof bytes of the stated size
+(`test_whole_transaction`):
+
+| Proof | Verifier 250,000 | 350,000 | 450,000 |
+|---:|---:|---:|---:|
+| 8 KB | 534,492 | 634,398 | 734,703 |
+| 12 KB | 601,609 | 701,575 | 801,688 |
+| 16 KB | 742,220 | 768,887 | 868,745 |
+
+Under 600,000 needs a proof of about 10 KB or less with a verifier of about
+280,000 or less. The test asserts that 8 KB at 250,000 is under and 16 KB at
+450,000 is over. NON-OS/STARKs' first measured final-layer verifier (format
+8, 13 queries, 4-ary trees) was 1.02M execution with a 56.8 KB proof; its
+targets are set by this table.
+
+## End to end on a local node
+
+`tests/test_shield_fork.py` spawns anvil (Prague) on localhost, deploys NOX
+v2 at its real snapshot supply and the pool, and sends signed transactions
+over JSON-RPC. A fresh pool (every ring slot new), the stand-in verifier, a
+32-byte proof:
+
+| Transaction | Gas |
+|---|---:|
+| deposit ETH | 177,497 |
+| deposit NOX | 195,811 |
+| private transfer | 164,460 |
+| withdraw ETH to an empty address | 197,166 |
+| withdraw NOX to an empty address | 195,205 |
