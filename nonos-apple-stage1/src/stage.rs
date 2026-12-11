@@ -26,6 +26,7 @@
 
 use core::ptr::{addr_of, addr_of_mut, read_volatile, write_volatile};
 
+use crate::admitted::{self, Admitted, NotAdmitted};
 use crate::adt::Adt;
 use crate::boot_args::{self, BootArgs};
 use crate::carry::{self, Carried};
@@ -369,7 +370,7 @@ pub fn run(args_at: u64, base: u64) -> ! {
     #[cfg(feature = "semihosting")]
     // SAFETY: the tree was just written and nothing else touches it.
     crate::semihosting::dump(b"stage1-kernel.dtb\0", unsafe { &(&*addr_of!(FDT)).0[..len] });
-    let entry = admitted.map(|kernel| {
+    let entry = admitted.map(|kernel: Admitted| {
         let avoid = [
             (base, kept_end - base),
             (args_at, boot_args::HEADER_LEN as u64),
@@ -377,9 +378,15 @@ pub fn run(args_at: u64, base: u64) -> ! {
             fb,
             (arena, arena_len),
         ];
-        let entry =
-            load(&mut con, kernel, args.top_of_kernel_data, args.phys_base, ram_end, &avoid);
-        let handoff = hand_over(&mut con, &args, &adt, &m, (base, end), args_at, kernel, entry);
+        let entry = load(
+            &mut con,
+            kernel.kernel(),
+            args.top_of_kernel_data,
+            args.phys_base,
+            ram_end,
+            &avoid,
+        );
+        let handoff = hand_over(&mut con, &args, &adt, &m, (base, end), args_at, &kernel, entry);
         (entry, handoff)
     });
     // Caching off again before anything that runs with the MMU off reads
@@ -409,7 +416,7 @@ fn hand_over(
     m: &Machine,
     stage: (u64, u64),
     args_at: u64,
-    kernel: &[u8],
+    kernel: &Admitted,
     entry: u64,
 ) -> u64 {
     use crate::ram_map::{LOADER_DATA, RESERVED};
@@ -527,7 +534,7 @@ fn load(
 /// self-attestation, and stop at the first refusal. The checks run with
 /// caching on: The lock of ML-DSA is an exclusive load and store, which Device
 /// memory does not promise to keep.
-fn admit<'a>(con: &mut Option<Console>, image: &'a [u8]) -> &'a [u8] {
+fn admit<'a>(con: &mut Option<Console>, image: &'a [u8]) -> Admitted<'a> {
     let trust = Anchors {
         ed25519: &crate::trust::NONOS_PUBLIC_KEY,
         ed25519_id: &crate::trust::NONOS_KEY_ID,
@@ -558,10 +565,14 @@ fn admit<'a>(con: &mut Option<Console>, image: &'a [u8]) -> &'a [u8] {
         c.write(b"...\n");
     }
     show(con);
-    let Some(proof) = signed.proof else { stop(con, Stop::KernelNoProof) };
-    if !crate::self_attest::verify_kernel_self_attestation(signed.kernel, proof) {
-        stop(con, Stop::KernelAttestation);
-    }
+    #[cfg(feature = "semihosting")]
+    let rollback_index = signed.rollback_index;
+    let admitted = match admitted::admit(signed, crate::self_attest::verify_kernel_self_attestation)
+    {
+        Ok(a) => a,
+        Err(NotAdmitted::NoProof) => stop(con, Stop::KernelNoProof),
+        Err(NotAdmitted::Attestation) => stop(con, Stop::KernelAttestation),
+    };
     if let Some(c) = con {
         c.write(b"self-attestation holds; arena peak ");
         c.dec(crate::allocator::peak() as u64 >> 10);
@@ -572,13 +583,13 @@ fn admit<'a>(con: &mut Option<Console>, image: &'a [u8]) -> &'a [u8] {
     #[cfg(feature = "semihosting")]
     crate::semihosting::dump(b"stage1-kernel-check.bin\0", &{
         let mut out = [0u8; 48];
-        out[..32].copy_from_slice(&signed.hash);
-        out[32..36].copy_from_slice(&signed.rollback_index.to_le_bytes());
+        out[..32].copy_from_slice(admitted.hash());
+        out[32..36].copy_from_slice(&rollback_index.to_le_bytes());
         out[36..40].copy_from_slice(&(crate::allocator::peak() as u32).to_le_bytes());
         out[40..44].copy_from_slice(&(stack_used() as u32).to_le_bytes());
         out
     });
-    signed.kernel
+    admitted
 }
 
 /// How deep the stack of the booting core has reached: it starts zeroed with

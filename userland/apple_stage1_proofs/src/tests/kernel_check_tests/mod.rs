@@ -18,5 +18,6 @@ mod shared_images;
 use shared_images::*;
 
 mod admitted;
+mod attested;
 mod carried;
 mod untrusted;

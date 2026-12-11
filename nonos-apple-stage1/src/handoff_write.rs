@@ -11,6 +11,7 @@
 use core::mem::{size_of, MaybeUninit};
 use core::ptr::{addr_of, addr_of_mut};
 
+use crate::admitted::Admitted;
 use crate::boot_args::Video;
 use crate::handoff::{flags, pixel_format, BootHandoffV1, FramebufferInfo, MemoryMapEntry};
 use crate::ram_map::{self, Kept, MAX_RUNS};
@@ -31,8 +32,9 @@ pub enum Refused {
 
 pub struct Facts<'a> {
     pub entry: u64,
-    /// The admitted image, whose signatures and attestation held.
-    pub kernel: &'a [u8],
+    /// The kernel both checks admitted, the only thing that sets
+    /// `kernel_sig_ok`.
+    pub kernel: &'a Admitted<'a>,
     pub seed: Option<&'a [u8]>,
     pub dram: (u64, u64),
     pub free: (u64, u64),
@@ -71,7 +73,7 @@ pub fn write(f: &Facts) -> Result<u64, Refused> {
         h.fb = fb;
         h.flags |= flags::FB_AVAILABLE;
     }
-    h.meas.kernel_blake3 = *blake3::hash(f.kernel).as_bytes();
+    h.meas.kernel_blake3 = *f.kernel.hash();
     h.meas.kernel_sig_ok = 1;
     // SAFETY: only the booting core runs this, once, and nothing else
     // touches either static; an all-zero entry is a valid one (plain

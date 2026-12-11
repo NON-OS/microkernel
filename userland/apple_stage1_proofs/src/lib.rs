@@ -3,6 +3,8 @@
 //! device tree parser is mounted beside them, so what the stage writes is
 //! read back by the code that will read it on the machine.
 
+#[path = "../../../nonos-apple-stage1/src/admitted.rs"]
+pub mod admitted;
 #[path = "../../../nonos-apple-stage1/src/adt.rs"]
 pub mod adt;
 #[path = "../../../nonos-apple-stage1/src/boot_args.rs"]

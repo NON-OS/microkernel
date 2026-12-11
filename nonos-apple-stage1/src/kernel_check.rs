@@ -67,6 +67,8 @@ pub struct Signed<'a> {
     pub proof: Option<&'a [u8]>,
     pub hash: [u8; 32],
     pub rollback_index: u32,
+    /// Private, so only `signed` below makes one.
+    _sealed: (),
 }
 
 /// The id the loader gives an ML-DSA-65 key (crypto/mldsa65/key.rs).
@@ -102,7 +104,13 @@ pub fn signed<'a>(image: &'a [u8], trust: &Anchors) -> Result<Signed<'a>, Refuse
     if !(ed25519 && mldsa65) {
         return Err(Refused::Signature { ed25519, mldsa65 });
     }
-    Ok(Signed { kernel: parsed.kernel_bytes, proof: parsed.proof_bytes, hash, rollback_index })
+    Ok(Signed {
+        kernel: parsed.kernel_bytes,
+        proof: parsed.proof_bytes,
+        hash,
+        rollback_index,
+        _sealed: (),
+    })
 }
 
 fn ed25519(key: &[u8; 32], message: &[u8], sig: &[u8]) -> bool {

@@ -28,6 +28,7 @@
 
 extern crate alloc;
 
+mod admitted;
 mod adt;
 mod allocator;
 mod boot_args;
