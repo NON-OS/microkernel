@@ -60,12 +60,18 @@ pub fn guard<E: Engine>(
         // The attempt before changed nothing too: the same empty change
         // again, a repeat like any other, so the next is asked warmer or of
         // the larger coder, and the loop guard ends a task that keeps on.
-        if before.is_some_and(|b| b.contains(STANDS)) {
+        // Edits that each ask for the lines they search, after a failure,
+        // offer the code that failed again: a repeat as well.
+        let twice = before.is_some_and(|b| b.contains(STANDS));
+        let echoed = before.is_some() && !applied.same.is_empty() && applied.missed.is_empty();
+        if twice || echoed {
             w.rec.emit(i, n, Event::Repeat { diff })?;
             if loop_ended(w.rec.project().runs[usize::from(i)].repeats) {
                 w.rec.emit(i, n, Event::Exhausted { spent: Spent::Loop })?;
                 return Ok(Some(Next::Ended));
             }
+        }
+        if twice {
             told.push_str(AGAIN);
         }
         return rewind(w, (i, n, base), why, told + &standing(before)).map(Some);

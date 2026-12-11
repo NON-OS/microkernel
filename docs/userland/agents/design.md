@@ -49,8 +49,11 @@ on the final tree, and stopped when any task ended exhausted or blocked.
   wall time and spend each end a task when spent.
 - **The loop guard** (`agent_graph` `rules/guard.rs`): an attempt whose
   diff hash equals an earlier failed attempt from the same base tree is
-  a repeat, and so is a second attempt in a row that changes nothing
-  (`forge/guard.rs`; `stuck_tests.rs`); a second repeat ends the task
+  a repeat, and so is a second attempt in a row that changes nothing,
+  and an answer after a failure whose edits each ask for the lines they
+  search, which offers the failed code again
+  (`userland/agent_forge/src/forge/guard.rs`;
+  `userland/agent_forge_proofs/src/tests/stuck_tests.rs`); a second repeat ends the task
   exhausted. After a repeat the coder is asked warmer, and on the 16 GB
   class the 14B coder is asked.
 - **The box** (`jail/`): new user, mount, network and pid namespaces, a
