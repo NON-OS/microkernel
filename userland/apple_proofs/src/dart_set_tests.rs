@@ -131,3 +131,23 @@ fn a_stream_whose_attach_flush_stuck_is_the_domains_and_goes_off_with_it() {
     s.free(d, &mut t).unwrap();
     assert_eq!((a.get(tcr(4)), a.get(ttbr(4))), (0, 0), "off before its tables went");
 }
+
+#[test]
+fn a_reset_that_fails_on_the_first_attach_is_retried_and_its_root_still_freed() {
+    let (a, b, mut t) = (Regs::new(P3, 8), Regs::new(P3, 8), model());
+    let mut s = set(&a, &b);
+    let d = s.allocate().unwrap();
+    a.busy_reads.set(u32::MAX);
+    assert_eq!(s.attach(d, 0x100, 2, &mut t), Err(SetError::Dart(DartError::FlushStuck(0))));
+    assert!(s.space(d).is_some(), "bound, with a root and no DART");
+    assert_eq!(a.get(tcr(2)), 0, "the stream was never turned on");
+    a.busy_reads.set(1);
+    s.attach(d, 0x100, 2, &mut t).unwrap();
+    assert_eq!((resets(&a), a.get(tcr(2))), (2, TCR_TRANSLATE_ENABLE), "the reset ran again");
+    let other = s.allocate().unwrap();
+    b.busy_reads.set(u32::MAX);
+    assert!(s.attach(other, 0x101, 1, &mut t).is_err(), "b's reset fails");
+    let root = s.space(other).unwrap().root;
+    s.free(other, &mut t).unwrap();
+    assert!(t.tables[&root].is_empty(), "the root of a domain whose DART never reset is freed");
+}
