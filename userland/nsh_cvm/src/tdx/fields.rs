@@ -69,9 +69,12 @@ pub fn judge(
         .filter(|i| i.fmspc == pck.fmspc)
         .ok_or(R::TcbInfo)?;
     let seam = (field(body, 64), field(body, 112));
-    let grade = tcb::grade(&info, &pck.tcb, &tee_tcb_svn, &seam);
+    let (grade, advisories) = tcb::grade(&info, &pck.tcb, &tee_tcb_svn, &seam);
     if grade > policy.worst_tcb || grade == TcbGrade::Unaccepted {
         return Err(R::TcbStatus);
+    }
+    if advisories.any_of(policy.refused_advisories) {
+        return Err(R::TcbAdvisory);
     }
     if u64::from_le_bytes(field(body, 120)) & TD_DEBUG != 0 {
         return Err(R::Debug);
@@ -89,5 +92,13 @@ pub fn judge(
         return Err(R::Config);
     }
     let rtmr3 = field(body, 472);
-    Ok(TdxVerdict { version, tee_tcb_svn, fmspc: pck.fmspc, tcb: grade, release, rtmr3 })
+    Ok(TdxVerdict {
+        version,
+        tee_tcb_svn,
+        fmspc: pck.fmspc,
+        tcb: grade,
+        advisories,
+        release,
+        rtmr3,
+    })
 }

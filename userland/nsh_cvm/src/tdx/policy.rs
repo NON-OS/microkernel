@@ -17,6 +17,7 @@
 //! What the client accepts of a TDX guest and what a passed check tells
 //! it.
 
+use super::advisory::Advisories;
 use super::pck::SgxTcb;
 pub use super::refusal::TdxRefusal;
 
@@ -58,6 +59,9 @@ pub struct TdxPolicy<'a> {
     pub min_tcb_evaluation: u32,
     /// The worst grade Intel may give the platform and the TDX module.
     pub worst_tcb: TcbGrade,
+    /// Intel advisory numbers (`INTEL-SA-<number>`) the client refuses a
+    /// platform or TDX module to be open to, whatever its grade.
+    pub refused_advisories: &'a [u32],
 }
 
 /// What Intel TCB Info says of a TCB level, best first. Every status other
@@ -76,6 +80,8 @@ pub struct TdxVerdict {
     pub fmspc: [u8; 6],
     /// The worst of the platform, TDX module and quoting enclave grades.
     pub tcb: TcbGrade,
+    /// The advisories the platform and TDX module levels name.
+    pub advisories: Advisories,
     pub release: usize,
     /// RTMR 3, reported as the running system left it.
     pub rtmr3: [u8; 48],

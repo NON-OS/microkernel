@@ -18,8 +18,10 @@
 //! integers, ISO 8601 UTC times, and the status of a level.
 
 use crate::json::Node;
+use crate::tdx::advisory::number;
 use crate::tdx::policy::TcbGrade;
 use crate::x509::time::seconds;
+use alloc::vec::Vec;
 
 /// `N` bytes from a hex string of exactly `2N` digits, either case.
 pub fn hex<const N: usize>(n: &Node<'_>) -> Option<[u8; N]> {
@@ -63,6 +65,13 @@ pub fn grade(n: &Node<'_>) -> TcbGrade {
         Some(b"OutOfDate") => TcbGrade::OutOfDate,
         _ => TcbGrade::Unaccepted,
     }
+}
+
+/// The advisory numbers in the `advisoryIDs` of a level, none when it has no
+/// such member; None for an id not of the `INTEL-SA-<number>` form.
+pub fn advisories(n: &Node<'_>) -> Option<Vec<u32>> {
+    let Some(ids) = n.get(b"advisoryIDs") else { return Some(Vec::new()) };
+    ids.items()?.iter().map(|i| number(i.str()?)).collect()
 }
 
 /// The 16 `svn` values of a component list.

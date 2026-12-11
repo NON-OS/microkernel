@@ -20,7 +20,7 @@
 //! identities by major version, and the platform TCB levels in the order
 //! Intel lists them, newest first.
 
-use super::field::{grade, hex, hex_bytes, int, svns, time};
+use super::field::{advisories, grade, hex, hex_bytes, int, svns, time};
 use crate::json::Node;
 use crate::tdx::policy::TcbGrade;
 use alloc::vec::Vec;
@@ -31,16 +31,17 @@ pub struct Level {
     pub pce: u16,
     pub tdx: [u8; 16],
     pub grade: TcbGrade,
+    pub advisories: Vec<u32>,
 }
 
 /// One TDX module identity, `TDX_` and its major version, with its levels
-/// as (minimum module ISVSVN, grade).
+/// as (minimum module ISVSVN, grade, advisory numbers).
 pub struct Module {
     pub version: u8,
     pub mrsigner: [u8; 48],
     pub attributes: [u8; 8],
     pub mask: [u8; 8],
-    pub levels: Vec<(u8, TcbGrade)>,
+    pub levels: Vec<(u8, TcbGrade, Vec<u32>)>,
 }
 
 pub struct TcbInfo {
@@ -56,7 +57,7 @@ pub struct TcbInfo {
 fn level(n: &Node<'_>) -> Option<Level> {
     let tcb = n.get(b"tcb")?;
     let (sgx, tdx) = (svns(tcb.get(b"sgxtcbcomponents")?)?, svns(tcb.get(b"tdxtcbcomponents")?)?);
-    Some(Level { sgx, pce: int(tcb, b"pcesvn")?, tdx, grade: grade(n) })
+    Some(Level { sgx, pce: int(tcb, b"pcesvn")?, tdx, grade: grade(n), advisories: advisories(n)? })
 }
 
 fn module(n: &Node<'_>, version: u8) -> Option<Module> {
@@ -64,7 +65,7 @@ fn module(n: &Node<'_>, version: u8) -> Option<Module> {
         Some(l) => l
             .items()?
             .iter()
-            .map(|l| Some((int(l.get(b"tcb")?, b"isvsvn")?, grade(l))))
+            .map(|l| Some((int(l.get(b"tcb")?, b"isvsvn")?, grade(l), advisories(l)?)))
             .collect::<Option<_>>()?,
         None => Vec::new(),
     };

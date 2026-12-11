@@ -17,6 +17,7 @@
 //! Intel TDX: the quote, the quoting enclave that vouched for its key, the
 //! PCK chain to the pinned Intel SGX root, and the TD report.
 
+pub mod advisory;
 pub mod bind;
 mod check;
 pub mod fields;
