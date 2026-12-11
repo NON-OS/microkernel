@@ -6109,6 +6109,7 @@
   "service_endpoint": "service:4620:engine.tide",
   "reply_endpoint": "reply:4621:endpoint.tide.reply",
   "instance_endpoints": "",
+  "ipc_peers": "app.browser app.terminal net.dns net.sockets power tool.tokei vfs_pool",
   "required_caps": "0x404001058",
   "optional_caps": "0x100",
   "caps_ceiling": "0x404001158",
