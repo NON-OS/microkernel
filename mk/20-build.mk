@@ -1106,8 +1106,15 @@ KERNEL_SIGNING_KEY = $(if $(filter /%,$(SIGNING_KEY)),$(SIGNING_KEY),$(shell pwd
 # nonos-mk-esp names it, and warns when it is the bare default (B-02).
 KERNEL_PROFILE_RECORD := $(TARGET_DIR)/kernel.profile
 
+# Under NONOS_CAPSULE_BINS, the binary of each upstream tool copied from the
+# flake set to the path the include_bytes of the kernel reads (capsule.mk). One
+# the set does not carry is skipped: a tool the kernel embeds then fails its
+# include_bytes by name, as before.
+nonos_embed_copy = { [ ! -e $(lastword $(subst =, ,$(1))) ] || install -D -m 0644 $(lastword $(subst =, ,$(1))) $(firstword $(subst =, ,$(1))); } &&
+
 define nonos_kernel_build
 	@echo "Building kernel ($(1))..."
+	@$(foreach e,$(NONOS_PREBUILT_EMBEDS),$(call nonos_embed_copy,$(e))) true
 	@NONOS_SIGNING_KEY=$(KERNEL_SIGNING_KEY) \
 		RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
 		$(CARGO) build $(KERNEL_BUILD_FLAGS) \
