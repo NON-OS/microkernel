@@ -52,10 +52,21 @@ pub fn guard<E: Engine>(
     if change.is_empty() {
         let said = applied.outside() + &applied.told();
         let why = if applied.refused.is_empty() { Why::Stuck } else { Why::Outside };
-        let told = match said.is_empty() {
+        let mut told = match said.is_empty() {
             true => "You wrote no file. Answer with FILE: or EDIT: blocks.".to_string(),
             false => said,
         };
+        // The attempt before changed nothing too: the same empty change
+        // again, a repeat like any other, so the next is asked warmer or of
+        // the larger coder, and the loop guard ends a task that keeps on.
+        if before.is_some_and(|b| b.contains(STANDS)) {
+            w.rec.emit(i, n, Event::Repeat { diff })?;
+            if loop_ended(w.rec.project().runs[usize::from(i)].repeats) {
+                w.rec.emit(i, n, Event::Exhausted { spent: Spent::Loop })?;
+                return Ok(Some(Next::Ended));
+            }
+            told.push_str(AGAIN);
+        }
         return rewind(w, (i, n, base), why, told + &standing(before)).map(Some);
     }
     let (bases, diffs): (Vec<[u8; 32]>, Vec<[u8; 32]>) = failed.iter().copied().unzip();
@@ -87,6 +98,10 @@ pub fn rewind<E: Engine>(
     w.rec.emit(i, n, Event::Rewound { tree: base, why })?;
     Ok(Next::Retry(told))
 }
+
+/// What a second attempt in a row that changed nothing adds.
+const AGAIN: &str = "\nTwice now an answer changed nothing. Write each file the failure \
+                     is in again with FILE:, in full, changed where the failure shows.";
 
 /// The line that opens what an attempt that changed nothing passes on.
 const STANDS: &str = "\n\nWhat the attempt before was told still stands:\n";
