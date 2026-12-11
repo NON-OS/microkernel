@@ -1,7 +1,7 @@
 # Proposal: NØNOS as a tier 3 Rust target
 
 Status: proposal. Nothing here has been sent upstream. Sending it is the
-project decision, and three questions below are the project to answer
+decision of the project, and three questions below are for the project to answer
 first.
 
 ## What is asked
@@ -53,14 +53,14 @@ These areas answer `Unsupported`, and the README names each one:
 ## What changes in the tree
 
 The out-of-tree layer becomes ordinary std code under `library/std/src/sys/`.
-The 32 edits of the script to the files of the std fall into three groups:
+The 32 edits of the script to the files of std itself fall into three groups:
 
 1. **One arm per platform switch.** These are the `cfg_select!` arms in
    `sys/{alloc,args,env,fd,fs,io,net,pal,process,random,stdio,thread,thread_local}`.
    Each names `target_os = "nonos"`, as Hermit and Xous already have theirs.
 2. **Edits that work around `target_os = "none"`.** The local spec keeps
-   `os: "none"` and tells NØNOS apart by vendor. For example, unwind "no
-   unwinder" arm names `target_os = "none"`, so the script carves NØNOS out
+   `os: "none"` and tells NØNOS apart by vendor. For example, the "no
+   unwinder" arm of unwind names `target_os = "none"`, so the script carves NØNOS out
    of it. With `target_os = "nonos"` these edits go away.
 3. **`os::fd`.** The descriptor plumbing, its seam for an fd-based reactor,
    and the Unix path rule that a root alone makes a path absolute.
@@ -71,8 +71,8 @@ goes into the vendored backtrace crate. That crate takes PRs separately,
 which the upstream PR must account for.
 
 The start object is a real dependency. Upstream would carry it as the
-target `crt` objects, or as an entry point in the PAL that the kernel
-calls, as Hermit `runtime_entry` is. Which of the two is a question for the reviewers of the target.
+`crt` objects of the target, or as an entry point in the PAL that the kernel
+calls, as the Hermit `runtime_entry` is. Which of the two is a question for the reviewers of the target.
 
 ## The tier 3 requirements, one by one
 
@@ -81,28 +81,28 @@ calls, as Hermit `runtime_entry` is. Which of the two is a question for the revi
 - **Naming.** `<arch>-unknown-nonos`, with `target_os = "nonos"`. The
   vendor `unknown` follows the existing targets.
 - **No legal or licensing barriers.** The target needs no proprietary
-  component. The PAL would be contributed under std licences, MIT and
+  component. The PAL would be contributed under the licences of std, MIT and
   Apache-2.0, while NØNOS itself is AGPL-3.0. *Open: the copyright holders
   must agree to that relicensing of the PAL files.*
 - **No new burden on other targets.** Every change is a new `cfg` arm, or a
-  narrowing of an arm that named `target_os = "none"`. No other target
-  code path changes.
+  narrowing of an arm that named `target_os = "none"`. No code path of
+  any other target changes.
 - **std, or not.** std is supported as described above. `core` and `alloc`
   build with no change.
 - **Building.** `-Zbuild-std=std,panic_abort` or
   `-Zbuild-std=std,panic_unwind`, plus the start object. No host tools
   beyond `rust-lld`.
 - **Testing.** Tier 3 asks for none. A tier 2 request later would need a CI
-  runner able to boot NØNOS under QEMU and run the tests there of std. The
-  the A1 gate of the release is the suite of std run on a booted image, and its pass
+  runner able to boot NØNOS under QEMU and run the tests of std itself there. The
+  A1 gate of the release is the suite of std run on a booted image, and its pass
   count is the evidence a tier 2 request would cite. *Open: that count has
   not been taken yet.*
 
 ## Before it is sent
 
 1. The three open items above are answered.
-2. Each gap in the `Unsupported` list is closed, or stated in the target
-   platform-support page.
+2. Each gap in the `Unsupported` list is closed, or stated in the
+   platform-support page of the target.
 3. The local specs move to `os: "nonos"` first, so the tree tests what
    upstream would carry, and the group 2 edits are removed.
 4. The pass count of the suite from a booted image goes into the platform page.
