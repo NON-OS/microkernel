@@ -35,8 +35,29 @@ namespace NonosExtraction.SecurityCapsuleAttestProved
 theorem the_proved_is_vendor_wrapper_is_its_method (a : security.capsule_attest.proved.Proved) :
     proved_is_vendor a = security.capsule_attest.proved.Proved.is_vendor a := rfl
 
+/-! ### Only the shipped root is the vendor
+
+Callers that must not accept locally built code ask `is_vendor`. It is true
+exactly when the authority is the root compiled into the image: a developer
+key enrolled on this machine, or a third-party publisher, is never taken for
+it. It never fails. -/
+
+theorem is_vendor_only_for_vendor (p : security.capsule_attest.proved.Proved) :
+    ∃ b, security.capsule_attest.proved.Proved.is_vendor p = ok b ∧
+      (b = true ↔ p.authority = .Vendor) := by
+  obtain ⟨m, a⟩ := p
+  cases a <;> simp [security.capsule_attest.proved.Proved.is_vendor,
+    security.dev_roots.authority.Authority.is_vendor]
+
+theorem authority_is_vendor_only_for_vendor (a : security.dev_roots.authority.Authority) :
+    ∃ b, security.dev_roots.authority.Authority.is_vendor a = ok b ∧
+      (b = true ↔ a = .Vendor) := by
+  cases a <;> simp [security.dev_roots.authority.Authority.is_vendor]
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.SecurityCapsuleAttestProved.the_proved_is_vendor_wrapper_is_its_method
+#print axioms NonosExtraction.SecurityCapsuleAttestProved.is_vendor_only_for_vendor
+#print axioms NonosExtraction.SecurityCapsuleAttestProved.authority_is_vendor_only_for_vendor
 
 end NonosExtraction.SecurityCapsuleAttestProved
