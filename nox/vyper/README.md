@@ -101,3 +101,4 @@ The Lean specification builds from `formal/` with `lake build`, then
 | `docs/release-check.md` | the node-gated suites and their recorded runs |
 | `docs/verification.md` | checkers, tests, fuzzing, halmos checks, Lean theorems |
 | `docs/audit-scope.md` | files, questions, materials and exclusions for an audit |
+| [Internal contract reviews](docs/review/README.md) | findings and review scope by contract |
