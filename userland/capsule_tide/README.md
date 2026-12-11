@@ -17,6 +17,17 @@ for tokens finds the engine moving.
   in memory when it fits what is left of the half of the heap for models, or
   rides the tide from the volume, a unit at a time (`tide::Parts` over
   `MkDataRead`).
+- **Models drive.** Where the machine has a signed models drive
+  (`nonos_pkg_drive`, role 2) holding every part at the SHA-256 and length
+  the catalogue pins, the parts are read from it instead (`drive/`,
+  `MkDriveRead`, 32 KiB a call). The header is the block the kernel
+  verified when it kept the drive. Each 64 KiB chunk is checked against
+  the drive digest tree before a byte is used, and nothing is imported
+  onto the volume. A chunk that fails its digest fails the wave that read
+  it. A refused read (ENODEV, EPERM) is said once, and reading goes on
+  through the volume. The drive needs the DriveModels right, which this
+  the manifest of the capsule does not grant yet; until it does, every open says
+  EPERM once and reads through the volume.
 - **Workers.** A worker thread for every processor beyond the first (the
   kernel process-stat count, at most 15), each on libc guarded worker
   stack, shares the chunks of every matmul with the serving thread (`tide_engine::pool::Crew`,
@@ -39,7 +50,9 @@ for tokens finds the engine moving.
   without it the [TIDE] lines, the stats records among them, do not reach
   the kernel log, and the counters of the engine remain the ABI `status`.
 
-`capsule_tide_proofs` holds the volume names, the stats and workers lines
+`capsule_tide_proofs` holds the reads of the models drive (every part byte for
+byte, a part missing or at another length, a changed chunk, the 32 KiB
+read cap) against signed images in memory, the volume names, the stats and workers lines
 and the heap sizes on a host, and runs the crew on host threads with
 The 64 KiB worker stacks of NONOS: every chunk once over many rounds, a job
 from inside a job in place, and the tile kernels (AMX where the host has

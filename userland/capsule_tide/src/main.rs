@@ -22,6 +22,7 @@
 extern crate alloc;
 
 mod direct;
+mod drive;
 mod fitted;
 #[cfg(feature = "gate")]
 mod gate;

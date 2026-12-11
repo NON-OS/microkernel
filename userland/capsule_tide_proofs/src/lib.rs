@@ -26,6 +26,8 @@ extern crate alloc;
 mod blocks;
 #[path = "../../capsule_tide/src/direct/checked.rs"]
 mod checked;
+#[path = "../../capsule_tide/src/drive/model.rs"]
+mod drive_model;
 #[path = "../../capsule_tide/src/fitted/rule.rs"]
 mod fitted_rule;
 #[path = "../../capsule_tide/src/host/keep.rs"]
@@ -40,6 +42,7 @@ mod text;
 mod crew_tests;
 mod direct_checked_tests;
 mod direct_tests;
+mod drive_tests;
 mod fitted_tests;
 mod offline_tests;
 mod tests;

@@ -42,6 +42,8 @@ nonos_hash = { path = "../nonos_hash" }
 blake3 = { version = "1.8", default-features = false, features = ["pure"] }
 tide_abi = { path = "../tide_abi" }
 tide_engine = { path = "../tide_engine" }
+# The signed models drive (role 2): its header, table and checked chunk reads.
+nonos_pkg_drive = { path = "../nonos_pkg_drive", default-features = false }
 # The gate tokenizes the text it asks models about with their own vocabularies.
 agent_tokens = { path = "../agent_tokens", optional = true }
 

@@ -19,10 +19,13 @@
 //! through the volume.
 
 use crate::direct::{Direct, Fail};
+use crate::drive::{refused, Kernel, ModelDrive};
 use crate::stats::note;
 pub use crate::text::volume_name as name;
+use alloc::boxed::Box;
 use alloc::vec::Vec;
 use nonos_libc::{mk_data_import, mk_data_read};
+use nonos_pkg_drive::Error;
 use tide_engine::tide::{IoError, PartRead};
 
 /// The most one read returns.
@@ -38,6 +41,9 @@ pub struct Volume {
     /// The direct reads, while the kernel grants them; gone after the first
     /// refusal, which is said once.
     pub direct: Option<Direct>,
+    /// The signed models drive, when it holds every part: read first, and
+    /// gone after the first refusal of the kernel, which is said once.
+    pub drive: Option<Box<ModelDrive<Kernel>>>,
 }
 
 /// The file as the signed set pins it: imported from the disk plan on its
@@ -57,6 +63,23 @@ pub fn verified(name: &[u8], sha256: &[u8; 32], bytes: u64) -> Result<u64, i32> 
 
 impl PartRead for Volume {
     fn read(&mut self, part: usize, offset: u64, out: &mut [u8]) -> Result<usize, IoError> {
+        if let Some(d) = self.drive.as_mut() {
+            match d.read(part, offset, out) {
+                Ok(n) => return Ok(n),
+                // A chunk not the one the tree names of the drive: the wave fails.
+                Err(Error::Digest) => return Err(IoError::Device),
+                Err(_) => {
+                    let errno = refused();
+                    note(
+                        alloc::format!(
+                            "[TIDE] models drive reads stopped, errno {errno}: reading through the volume\n"
+                        )
+                        .as_bytes(),
+                    );
+                    self.drive = None;
+                }
+            }
+        }
         if let Some(d) = self.direct.as_mut() {
             match d.read(part, offset, out) {
                 Ok(n) => return Ok(n),

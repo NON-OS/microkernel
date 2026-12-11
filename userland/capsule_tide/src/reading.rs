@@ -40,9 +40,9 @@ fn serve(arg: usize) {
 
 /// The side of the tide over `parts`, its reader started on a seat of its own;
 /// the parts back when no seat is free or the spawn is refused, for the
-/// tide to read in place as before.
-pub fn reading(parts: Parts<Volume>) -> Result<Ahead<Futex>, Parts<Volume>> {
-    let Some(seat) = SEATS.iter().find(|s| !s.busy()) else { return Err(parts) };
+/// tide to read in place as before, boxed as a Volume is large.
+pub fn reading(parts: Parts<Volume>) -> Result<Ahead<Futex>, Box<Parts<Volume>>> {
+    let Some(seat) = SEATS.iter().find(|s| !s.busy()) else { return Err(Box::new(parts)) };
     let (tide, reader) = ahead(parts, Futex);
     let raw = Box::into_raw(Box::new(reader));
     match seat.spawn(serve, raw as usize) {
@@ -52,7 +52,7 @@ pub fn reading(parts: Parts<Volume>) -> Result<Ahead<Futex>, Parts<Volume>> {
             // its only owner again.
             let reader = unsafe { Box::from_raw(raw) };
             drop(tide);
-            Err(reader.into_parts())
+            Err(Box::new(reader.into_parts()))
         }
     }
 }

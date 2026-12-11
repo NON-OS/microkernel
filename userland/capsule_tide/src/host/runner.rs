@@ -77,7 +77,7 @@ pub(super) fn runner(
         // Read ahead on a thread of its own, or in place where none starts.
         let runner: Box<dyn Runner> = match crate::reading::reading(parts) {
             Ok(io) => Box::new(Riding { pool: Hands, kernels, cfg, refs, plan, io, experts }),
-            Err(io) => Box::new(Riding { pool: Hands, kernels, cfg, refs, plan, io, experts }),
+            Err(io) => Box::new(Riding { pool: Hands, kernels, cfg, refs, plan, io: *io, experts }),
         };
         Ok((runner, kept, mib))
     }

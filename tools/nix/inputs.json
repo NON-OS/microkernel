@@ -5486,14 +5486,20 @@
   "signed": []
  },
  "userland/capsule_tide": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_pkg_drive/fuzz"
+  ],
   "include": [
    ".cargo",
+   "nonos-mldsa65",
    "src/hardware/broker/acpi/dgon_wire.rs",
+   "third_party/pqclean",
    "userland/agent_tokens",
    "userland/capsule_tide",
    "userland/libc",
+   "userland/nonos_ed25519",
    "userland/nonos_hash",
+   "userland/nonos_pkg_drive",
    "userland/tide_abi",
    "userland/tide_engine"
   ],
@@ -5501,19 +5507,26 @@
   "signed": []
  },
  "userland/capsule_tide_proofs": {
-  "exclude": [],
+  "exclude": [
+   "userland/nonos_pkg_drive/fuzz"
+  ],
   "include": [
    ".cargo",
+   "nonos-mldsa65",
+   "third_party/pqclean",
    "userland/capsule_tide/Capsule.mk",
    "userland/capsule_tide/src/direct/blocks.rs",
    "userland/capsule_tide/src/direct/checked.rs",
+   "userland/capsule_tide/src/drive/model.rs",
    "userland/capsule_tide/src/fitted/rule.rs",
    "userland/capsule_tide/src/host/keep.rs",
    "userland/capsule_tide/src/shares.rs",
    "userland/capsule_tide/src/sizing.rs",
    "userland/capsule_tide/src/text.rs",
    "userland/capsule_tide_proofs",
+   "userland/nonos_ed25519",
    "userland/nonos_hash",
+   "userland/nonos_pkg_drive",
    "userland/tide_abi",
    "userland/tide_bench",
    "userland/tide_engine",

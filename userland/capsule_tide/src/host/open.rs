@@ -65,11 +65,12 @@ pub fn open(
         .iter()
         .map(|f| f.digest().map(|d| (f.bytes, d)).ok_or(errno::EINVAL))
         .collect::<Result<Vec<(u64, [u8; 32])>, i32>>()?;
-    // Read directly, the files are checked here against their digests and
-    // need no copy on the volume, which on a boot that keeps nothing is in
-    // memory; read through the volume, each is imported first, as before.
-    let direct = crate::direct::open_said(&pinned);
-    let granted = direct.is_some();
+    // Off the signed models drive (each chunk checked against its tree) or
+    // read directly (checked here against the digests), no file is copied
+    // onto the volume; read through the volume, each is imported first.
+    let drive = crate::drive::open_said(&pinned);
+    let direct = if drive.is_none() { crate::direct::open_said(&pinned) } else { None };
+    let granted = drive.is_some() || direct.is_some();
     if !granted {
         for (n, &(bytes, sha256)) in names.iter().zip(&pinned) {
             volume::verified(n, &sha256, bytes)?;
@@ -77,7 +78,7 @@ pub fn open(
     }
     let lens: Vec<u64> = pinned.iter().map(|&(b, _)| b).collect();
     let imported = alloc::vec![!granted; lens.len()];
-    let mut parts = Parts::new(Volume { names, pinned, imported, direct }, &lens);
+    let mut parts = Parts::new(Volume { names, pinned, imported, direct, drive }, &lens);
     let heads =
         (0..lens.len()).map(|k| parts.head(k).map(|g| (g, lens[k]))).collect::<Result<Vec<_>, _>>();
     let g = Gguf::join(heads.map_err(|_| errno::EIO)?).map_err(|_| errno::EIO)?;

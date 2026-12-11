@@ -32,3 +32,6 @@ blake3 = { version = "1.8", default-features = false, features = ["pure"] }
 nonos_hash = { path = "../nonos_hash" }
 tide_bench = { path = "../tide_bench" }
 tide_engine = { path = "../tide_engine" }
+# The signed models drive capsule_tide reads, with its throwaway anchor and
+# in-memory device for packing and reading test images.
+nonos_pkg_drive = { path = "../nonos_pkg_drive", features = ["testing"] }
