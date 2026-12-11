@@ -48,10 +48,10 @@ def header(head, host, argv, when):
             f"Command: `{shlex.join(argv)}`\n\nRun: {when}\n\n")
 
 
-def here(root, argv):
-    """The header for this run on this host."""
+def here(root, argv, prog=("python3", "-m", "tools.nonos_tide_ladder")):
+    """The header for this run on this host, its command `prog` and `argv`."""
     read = lambda p: open(p, errors="replace").read() if os.path.exists(p) else ""
     host = machine(read("/proc/cpuinfo"), read("/proc/meminfo"), platform.release(),
                    os.access("/dev/kvm", os.R_OK | os.W_OK))
     when = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    return header(commit(root), host, ["python3", "-m", "tools.nonos_tide_ladder", *argv], when)
+    return header(commit(root), host, [*prog, *argv], when)

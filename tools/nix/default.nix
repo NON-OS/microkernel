@@ -82,6 +82,9 @@ in
     # builds for an image that is not a release, and refuses for one.
     capsules-dev = pkgs.linkFarm "nonos-capsules-dev" (lib.mapAttrsToList (n: v: { name = n; path = v; }) capsules.bySlugDev);
     linux-userland = userland.all;
+    # The llama.cpp side of R4: a Linux KVM guest running the pinned llama.cpp
+    # (tools/nonos_tide_ladder/guest.py boots it).
+    llama-guest = import ./llama-guest.nix { inherit pkgs lib; inherit (userland) llama; };
     busybox = userland.busybox;
     # The STARK verifier for a web page, nox_verify_wasm from NON-OS/STARKs at
     # the commit flake.lock pins: the gates' own verifier, so the verify page,
