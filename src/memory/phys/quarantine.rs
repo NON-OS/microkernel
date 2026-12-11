@@ -23,9 +23,6 @@
 //! answer and whose drivers finish their reads, so the free path pays one
 //! atomic load.
 
-extern crate alloc;
-
-use alloc::vec::Vec;
 use core::sync::atomic::{AtomicBool, Ordering};
 use spin::Mutex;
 
@@ -37,8 +34,7 @@ mod lent;
 pub(crate) use lent::Swallowed;
 
 static ANY: AtomicBool = AtomicBool::new(false);
-static HELD: Mutex<lent::Held> =
-    Mutex::new(lent::Held { kept: Vec::new(), lent: Vec::new(), swallowed: Vec::new() });
+static HELD: Mutex<lent::Held> = Mutex::new(lent::Held::new());
 
 /// Keep `[start, start + len)` out of the allocator for good. Called outside
 /// the lock of the allocator; the frames of the run may still be allocated to their
@@ -59,7 +55,14 @@ pub fn hold_lent(start: u64, len: u64) {
 /// Called by the allocator free, under its lock: true when the free is
 /// swallowed because a device may still reach part of it.
 pub(crate) fn swallow(f: Swallowed) -> bool {
-    ANY.load(Ordering::Acquire) && HELD.lock().swallow(f)
+    if !ANY.load(Ordering::Acquire) {
+        return false;
+    }
+    let got = HELD.lock().swallow(f);
+    if got == lent::Swallow::Kept {
+        crate::sys::serial::println(b"[DMA] quarantine record full; a freed frame kept for good");
+    }
+    got != lent::Swallow::Free
 }
 
 /// The parked lend holding `[start, start + len)` is unmapped: its hold

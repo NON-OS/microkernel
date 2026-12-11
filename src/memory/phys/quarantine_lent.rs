@@ -38,30 +38,55 @@ pub(crate) struct Swallowed {
     pub zero: bool,
 }
 
+const NONE: Swallowed = Swallowed { start: 0, frames: 0, run: false, zero: false };
+
+/// Frees recorded at most: the record is a fixed array, since it fills
+/// inside the free path of the allocator, where nothing may allocate.
+pub(crate) const RECORD_MAX: usize = 512;
+
+/// What a free of a held frame came to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Swallow {
+    /// Nothing of it is held: the free goes ahead.
+    Free,
+    /// Held, and recorded for a release to make.
+    Recorded,
+    /// Held with the record full: the frames stay out for good.
+    Kept,
+}
+
 /// What the quarantine holds: runs for good, runs lent until fenced (a
 /// run lent twice is held twice), and the frees it swallowed.
-#[derive(Default)]
 pub(crate) struct Held {
     pub kept: Vec<(u64, u64)>,
     pub lent: Vec<(u64, u64)>,
-    pub swallowed: Vec<Swallowed>,
+    pub record: [Swallowed; RECORD_MAX],
+    pub recorded: usize,
 }
 
 pub(crate) const FRAME: u64 = 4096;
 
 impl Held {
+    pub(crate) const fn new() -> Self {
+        Held { kept: Vec::new(), lent: Vec::new(), record: [NONE; RECORD_MAX], recorded: 0 }
+    }
+
     pub(crate) fn meets(&self, start: u64, len: u64) -> bool {
         meets(&self.kept, start, len) || meets(&self.lent, start, len)
     }
 
-    /// The allocator frees `f`: swallowed and recorded if any of it is
-    /// held, true then; the free goes ahead otherwise.
-    pub(crate) fn swallow(&mut self, f: Swallowed) -> bool {
+    /// The allocator frees `f`: swallowed if any of it is held, recorded
+    /// while the record has room.
+    pub(crate) fn swallow(&mut self, f: Swallowed) -> Swallow {
         if !self.meets(f.start, f.frames.saturating_mul(FRAME)) {
-            return false;
+            return Swallow::Free;
         }
-        self.swallowed.push(f);
-        true
+        if self.recorded == RECORD_MAX {
+            return Swallow::Kept;
+        }
+        self.record[self.recorded] = f;
+        self.recorded += 1;
+        Swallow::Recorded
     }
 
     /// The hold of one lend on `[start, start + len)` ends; the frees no hold
@@ -72,12 +97,14 @@ impl Held {
         }
         let mut out = Vec::new();
         let mut k = 0;
-        while k < self.swallowed.len() {
-            let f = self.swallowed[k];
+        while k < self.recorded {
+            let f = self.record[k];
             if self.meets(f.start, f.frames.saturating_mul(FRAME)) {
                 k += 1;
             } else {
-                out.push(self.swallowed.swap_remove(k));
+                out.push(f);
+                self.recorded -= 1;
+                self.record[k] = self.record[self.recorded];
             }
         }
         out

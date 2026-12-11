@@ -24,43 +24,53 @@ extern crate std;
 use std::collections::BTreeMap;
 use std::vec::Vec;
 
-use super::quarantine::lent::{Held, Swallowed, FRAME};
+use super::quarantine::lent::{Held, Swallow, Swallowed, FRAME};
 
-const FRAMES: u64 = 64;
+pub(super) const FRAMES: u64 = 64;
+
+pub(super) fn rec(h: &Held) -> &[Swallowed] {
+    &h.record[..h.recorded]
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum State {
+pub(super) enum State {
     Owned,
     /// The owner freed it and the quarantine swallowed the free.
     Swallowed,
+    /// Swallowed with the record full: out for good.
+    Kept,
     Free,
 }
 
-struct Rig {
-    held: Held,
-    frames: BTreeMap<u64, State>,
-    lends: Vec<(u64, u64)>,
+pub(super) struct Rig {
+    pub held: Held,
+    pub frames: BTreeMap<u64, State>,
+    pub lends: Vec<(u64, u64)>,
 }
 
 impl Rig {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let frames = (0..FRAMES).map(|f| (f * FRAME, State::Owned)).collect();
-        Rig { held: Held::default(), frames, lends: Vec::new() }
+        Rig { held: Held::new(), frames, lends: Vec::new() }
     }
 
-    fn owner_frees(&mut self, start: u64, n: u64, run: bool) {
+    pub(super) fn owner_frees(&mut self, start: u64, n: u64, run: bool) {
         let all_owned = (0..n).all(|k| self.frames[&(start + k * FRAME)] == State::Owned);
         if !all_owned {
             return;
         }
         let f = Swallowed { start, frames: n, run, zero: !run };
-        let to = if self.held.swallow(f) { State::Swallowed } else { State::Free };
+        let to = match self.held.swallow(f) {
+            Swallow::Free => State::Free,
+            Swallow::Recorded => State::Swallowed,
+            Swallow::Kept => State::Kept,
+        };
         for k in 0..n {
             self.frames.insert(start + k * FRAME, to);
         }
     }
 
-    fn release(&mut self, at: usize) {
+    pub(super) fn release(&mut self, at: usize) {
         let (start, len) = self.lends.remove(at);
         for f in self.held.release(start, len) {
             assert!(!self.held.meets(f.start, f.frames * FRAME), "given back while held");
@@ -84,7 +94,7 @@ fn a_frame_freed_under_a_lend_returns_once_its_hold_is_released() {
     assert_eq!(r.frames[&(4 * FRAME)], State::Free, "an unheld free goes ahead");
     r.release(0);
     assert_eq!((r.frames[&0], r.frames[&FRAME]), (State::Free, State::Free));
-    assert!(r.held.swallowed.is_empty());
+    assert!(rec(&r.held).is_empty());
 }
 
 #[test]
@@ -92,7 +102,7 @@ fn a_kept_hold_outlasts_the_lend_and_a_second_lend_outlasts_the_first() {
     let mut r = Rig::new();
     r.held.lent.extend([(0, FRAME), (0, FRAME), (8 * FRAME, FRAME)]);
     r.lends.extend([(0, FRAME), (0, FRAME), (8 * FRAME, FRAME)]);
-    r.held.kept.push((8 * FRAME, FRAME));
+    super::quarantine::rule::add(&mut r.held.kept, 8 * FRAME, FRAME);
     r.owner_frees(0, 1, false);
     r.owner_frees(8 * FRAME, 1, false);
     r.release(0);
@@ -101,42 +111,4 @@ fn a_kept_hold_outlasts_the_lend_and_a_second_lend_outlasts_the_first() {
     assert_eq!(r.frames[&0], State::Free);
     r.release(0);
     assert_eq!(r.frames[&(8 * FRAME)], State::Swallowed, "kept for good");
-}
-
-#[test]
-fn random_parks_frees_and_releases_never_free_a_held_frame() {
-    let mut seed = 0x2545_F491_4F6C_DD1Du64;
-    let mut next = |m: u64| {
-        seed ^= seed << 13;
-        seed ^= seed >> 7;
-        seed ^= seed << 17;
-        seed % m
-    };
-    for _ in 0..300 {
-        let mut r = Rig::new();
-        for _ in 0..200 {
-            let (start, n) = (next(FRAMES - 4) * FRAME, 1 + next(4));
-            match next(10) {
-                0..=2 => {
-                    r.held.lent.push((start, n * FRAME));
-                    r.lends.push((start, n * FRAME));
-                }
-                3 => r.held.kept.push((start, FRAME)),
-                4..=6 => r.owner_frees(start, n, next(2) == 0),
-                _ if !r.lends.is_empty() => r.release(next(r.lends.len() as u64) as usize),
-                _ => {}
-            }
-        }
-        while !r.lends.is_empty() {
-            r.release(0);
-        }
-        // What is still swallowed is held for good, whole runs at a time.
-        assert!(r.held.lent.is_empty());
-        for f in &r.held.swallowed {
-            assert!(r.held.meets(f.start, f.frames * FRAME), "{f:?} swallowed with no hold left");
-        }
-        let recorded: u64 = r.held.swallowed.iter().map(|f| f.frames).sum();
-        let swallowed = r.frames.values().filter(|&&s| s == State::Swallowed).count() as u64;
-        assert_eq!(recorded, swallowed, "every swallowed frame is in one record");
-    }
 }

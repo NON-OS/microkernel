@@ -47,6 +47,10 @@ mod lend_tests;
 #[cfg(test)]
 mod quarantine_lent_tests;
 #[cfg(test)]
+mod quarantine_bound_tests;
+#[cfg(test)]
+mod quarantine_random_tests;
+#[cfg(test)]
 mod model;
 #[cfg(test)]
 mod tests;
