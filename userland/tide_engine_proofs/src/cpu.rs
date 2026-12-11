@@ -61,7 +61,7 @@ fn grant_amx() {
 
 /// Declares SME when the hwcaps of Linux (AT_HWCAP2, read from the process
 /// auxiliary vector) report the unit and its int8 outer products.
-#[cfg(target_arch = "aarch64")]
+#[cfg(all(target_arch = "aarch64", not(target_os = "macos")))]
 fn grant_sme() {
     const AT_HWCAP2: u64 = 26;
     const SME: u64 = 1 << 23;
@@ -75,4 +75,42 @@ fn grant_sme() {
     if caps.is_some_and(|c| c & (SME | SME_I8I32) == SME | SME_I8I32) {
         kernels::declare(CpuClass::ArmSme);
     }
+}
+
+/// Declares SME when macOS reports the unit and its int8 outer products
+/// (the hw.optional.arm sysctls), as on the M4 and M5: macOS has no
+/// auxiliary vector to read.
+#[cfg(all(target_arch = "aarch64", target_os = "macos"))]
+fn grant_sme() {
+    const SME: [&str; 2] = ["hw.optional.arm.FEAT_SME\0", "hw.optional.arm.SME_I8I32\0"];
+    if SME.iter().all(|n| sysctl_one(n)) {
+        kernels::declare(CpuClass::ArmSme);
+    }
+}
+
+/// Whether the integer sysctl `name` (NUL-terminated) reads 1.
+#[cfg(all(target_arch = "aarch64", target_os = "macos"))]
+fn sysctl_one(name: &str) -> bool {
+    extern "C" {
+        fn sysctlbyname(
+            name: *const core::ffi::c_char,
+            old: *mut core::ffi::c_void,
+            old_len: *mut usize,
+            new: *mut core::ffi::c_void,
+            new_len: usize,
+        ) -> i32;
+    }
+    let (mut value, mut len) = (0i32, core::mem::size_of::<i32>());
+    // SAFETY: `name` is NUL-terminated, `value` is `len` writable bytes and
+    // `len` says so; nothing is written to the system (new is null).
+    let r = unsafe {
+        sysctlbyname(
+            name.as_ptr().cast(),
+            (&mut value as *mut i32).cast(),
+            &mut len,
+            core::ptr::null_mut(),
+            0,
+        )
+    };
+    r == 0 && len == core::mem::size_of::<i32>() && value == 1
 }
