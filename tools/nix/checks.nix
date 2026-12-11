@@ -263,8 +263,9 @@ let
   scripts = s: lib.concatMapStrings (c: "python3 ${c}\n") s;
 
   staticChecks = {
-    # verify.yml, hygiene
-    static-hygiene = static "hygiene" (scripts [
+    # verify.yml, hygiene. test_floor_approve makes its P-256 keys with the
+    # openssl CLI, which the shared static inputs do not carry.
+    static-hygiene = static "hygiene" ("export PATH=${lib.getBin pkgs.openssl}/bin:$PATH\n" + scripts [
       "scripts/check_stubs.py --self-test" "scripts/check_stubs.py"
       "scripts/check_allows.py --self-test" "scripts/check_allows.py"
       "scripts/check_unreachable.py --self-test" "scripts/check_unreachable.py"
