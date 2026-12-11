@@ -69,7 +69,7 @@ the final implementation.
 ## OS and Vyper ABI differences
 
 The Vyper set is the source of truth, and the OS tables follow it.
-`nox/vyper/tests/test_os_abi.py`, part of `tools/run_tests.sh`, compiles
+`nox/vyper/tests/test_os_abi.py`, part of [`nox/vyper/tools/run_tests.sh`](../../nox/vyper/tools/run_tests.sh), compiles
 the set with the pinned vyper and fails when an entry of `kinds.rs`,
 `views.rs` or `market/topics.rs` has no function or event of the same
 signature, selector, argument forms and indexed parameters in the contract
@@ -87,7 +87,7 @@ order id indexed, to `NoxChunkEscrow`; `settle_proto/src/registry_log.rs`
 indexed parameters as the reader takes them) to `NoxListingRegistry`; and
 the answers the landed check of the wallet reads
 (`capsule_wallet_nonos/src/wallet/intent/landed.rs`), `releaseOf` four
-words and `anchoredAt` one `uint64`, to the two contracts. The
+words and `anchoredAt` as one `uint64`, to the two contracts. The
 differences that remain:
 
 | OS expects | Vyper set has | Where the OS uses it |

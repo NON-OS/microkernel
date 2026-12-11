@@ -45,8 +45,8 @@ The source behind the answers above, at the commit in the footer.
 - Running Linux programs
   - The Linux tools of the store: `linux` in `tools/nix/store.json:100`.
 - Hardware NONOS runs on
-  - The RTL8821CE id: `PCI_DEVICE_RTL8821CE` in
-    `userland/capsule_driver_rtl8821ce/src/constants/mod.rs:26`.
+  - The RTL8821CE ids: `RTL8821CE_DEVICE_IDS` in
+    [`userland/capsule_driver_rtl8821ce/src/constants/pci.rs:25`](../../userland/capsule_driver_rtl8821ce/src/constants/pci.rs#L25 "RTL8821CE_DEVICE_IDS").
   - The Intel LPSS I2C ids, even ones only: `device_info` in
     [`userland/capsule_driver_i2c_pci/src/constants/device_info.rs:30-39`](../../userland/capsule_driver_i2c_pci/src/constants/device_info.rs#L30-L39 "device_info").
   - The HD Audio classes and the SST exception: `is_candidate` in

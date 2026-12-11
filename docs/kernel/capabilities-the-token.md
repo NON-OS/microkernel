@@ -14,7 +14,7 @@ nonce, revocation epoch and delegation depth
 space id, the boot session nonce and the current revocation epoch of the process, and
 signs it ([`src/process/caps/locked.rs:54-75`](../../src/process/caps/locked.rs#L54-L75 "new_token")). The mint fails closed: `new_token`
 returns `None` until the boot session nonce exists, so no token is bound to a
-zero nonce (`src/process/caps.rs:24-26`).
+zero nonce ([`src/process/caps/locked.rs:45-52`](../../src/process/caps/locked.rs#L45-L52 "binding")).
 
 The token `signature` field is a message authentication code, not a public key
 signature: `mac64` over the 128 byte `token_material`, one keyed BLAKE3 hash of the

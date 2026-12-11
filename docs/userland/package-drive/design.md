@@ -13,7 +13,7 @@ Every number is little-endian. Every region after the header starts on a
   data_off      data: chunk c at data_off + c * 65536, the last one short
 ```
 
-The header (`src/header.rs`):
+The header ([`userland/nonos_pkg_drive/src/header.rs:45-60`](../../../userland/nonos_pkg_drive/src/header.rs#L45-L60 "Header")):
 
 | Bytes | Field |
 |---|---|
@@ -38,7 +38,7 @@ ends. The group count must be the one the size of the data gives.
 
 ## Signatures and the serial
 
-`sig::verify` (`src/sig.rs`) checks both signatures over bytes 0..256 against
+`sig::verify` ([`userland/nonos_pkg_drive/src/sig.rs:34-44`](../../../userland/nonos_pkg_drive/src/sig.rs#L34-L44 "verify")) checks both signatures over bytes 0..256 against
 the keys it is given, the trust anchor that signs capsules, and refuses the
 header as `Signature` if either fails. The signed part holds the role, the
 label, the serial, the domain and every root, so none of them can change
@@ -51,8 +51,8 @@ and writes the image unsigned otherwise.
 ## The digest tree
 
 Each digest is BLAKE3 in derive-key mode with a context of its own
-(`src/digest.rs`), so the digest of a chunk cannot stand for those of a group, the group
-list or those of the table:
+([`userland/nonos_pkg_drive/src/digest.rs:24-27`](../../../userland/nonos_pkg_drive/src/digest.rs#L24-L27 "CHUNK")), so the digest of a chunk cannot stand for that of a group,
+of the group list or of the table:
 
 - the digest of a chunk covers its bytes, the last chunk only as far as the data;
 - the digest of a group covers its chunk digests, in order;
@@ -97,12 +97,12 @@ tail is read as whole sectors.
 ## The entry table
 
 The head is the record count and the offset of the pool, which must be
-`8 + count * 72`. A record (`src/entry.rs`) holds the path and link target as
+`8 + count * 72`. A record ([`userland/nonos_pkg_drive/src/entry.rs:36-49`](../../../userland/nonos_pkg_drive/src/entry.rs#L36-L49 "Entry")) holds the path and link target as
 offsets into the pool, the kind (file, directory, link), a flag for a
 catalogue SHA-256, the mode, a file offset into the data and its size, and
 the SHA-256.
 
-`Table::check` (`src/table_check.rs`) refuses a table that breaks any rule:
+`Table::check` ([`userland/nonos_pkg_drive/src/table_check.rs:26-64`](../../../userland/nonos_pkg_drive/src/table_check.rs#L26-L64 "check")) refuses a table that breaks any rule:
 
 - a path is 1 to 4096 bytes from the root of the drive, with no NUL, and its
   parts are split by single `/` with none empty, `.` or `..`;

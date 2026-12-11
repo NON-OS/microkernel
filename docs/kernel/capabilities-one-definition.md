@@ -33,4 +33,4 @@ Each process control block holds its [capability
 token](../overview/glossary-boot-root-record.md#capability-token) as the source of truth and
 `caps_bits` as a cached copy of the word ([`src/security/capsule_manifest/verify/mod.rs:22-27`](../../src/security/capsule_manifest/verify/mod.rs#L22-L27 "caps_bits")). `has`
 asks whether a pid holds every bit of a mask and answers no for an unknown pid
-(`src/process/caps.rs:82-86`).
+([`src/process/caps/calls.rs:35-37`](../../src/process/caps/calls.rs#L35-L37 "has")).

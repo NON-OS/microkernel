@@ -69,7 +69,7 @@ drivers (`src/arch/x86_64/iommu/amd_vi/init.rs`). `microkernel-core` builds
 one shared device table in which every requester id starts blocked, IV set
 with no table so its interrupts are refused, a device with IVMD ranges keeping
 those, per capsule domains, and a remapping table per device that binds an
-interrupt (`src/arch/x86_64/iommu/amd_vi/intr.rs`). The boot prints
+interrupt ([`src/arch/x86_64/iommu/amd_vi/intr/table.rs:43-59`](../../src/arch/x86_64/iommu/amd_vi/intr/table.rs#L43-L59 "table_of")). The boot prints
 `[AMD-VI] IOMMU translation enabled, units=<n> reserved=<n>`.
 
 ## Trying it in QEMU

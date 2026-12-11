@@ -25,7 +25,8 @@ wiped before the rest of memory is (`quiesce_all_devices` in
 
 The browser, the Terminal and the wallet connect through the [Nym
 mixnet](glossary-linux-personality.md#nym-mixnet) by default, and Direct is used only when the
-person chose it (`pick` in `userland/nonos_route_link/src/pick.rs:125-139`).
+person chose it in a build with the `direct-route` feature (`pick` in
+[`userland/nonos_route_link/src/pick.rs:116-126`](../../userland/nonos_route_link/src/pick.rs#L116-L126 "pick")).
 Downloads for an install go over
 [Tor](glossary-stark-proof.md#tor-network) whatever the default (`install_route` in
 [`userland/nonos_route_link/src/pick.rs:58-72`](../../userland/nonos_route_link/src/pick.rs#L58-L72 "install_route")), except a model the person asks

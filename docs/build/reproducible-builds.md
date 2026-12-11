@@ -6,7 +6,7 @@ Check a NONOS build yourself: what is pinned, where the reproducible boundary ru
 
 The artifacts in `result/` are built to be reproducible: the same commit and the same `nonos.toml` should give the same bytes on any machine. [Enrollment](../overview/glossary-dma-pool.md#enrollment) and signing sit outside that tree, because the [seal](../overview/glossary-rollback-index.md#seal) signs and enrolls with keys the build never sees; with the same keys they are deterministic too, each [STARK proof](../overview/glossary-stark-proof.md#stark-proof) blinding derived under the enroll key (`BOUNDARY`, [`tools/nix/manifest.py:25-29`](../../tools/nix/manifest.py#L25-L29 "BOUNDARY")). The boundary is the tree the flake `artifacts` function writes: the kernel ELF, every [capsule](../overview/glossary-boot-root-record.md#capsule) ELF, the Linux userland, the loader EFI binary and the bill of materials (`artifacts`, [`tools/nix/artifacts.nix:1-15`](../../tools/nix/artifacts.nix#L1-L15 "artifacts")).
 
-The sealed image still traces back to the source. The seal last check rebuilds the kernel and the loader from the tree with `nix build` and stops unless they are the bytes it sealed (`reproduced`, [`tools/nonos_seal/verify.py:70-86`](../../tools/nonos_seal/verify.py#L70-L86 "reproduced")).
+The sealed image still traces back to the source. The last check of the seal rebuilds the kernel and the loader from the tree with `nix build` and stops unless they are the bytes it sealed (`reproduced`, [`tools/nonos_seal/verify.py:70-86`](../../tools/nonos_seal/verify.py#L70-L86 "reproduced")).
 
 ## What is pinned
 
@@ -123,8 +123,11 @@ name, or the space outside them); `--compare A B` does the same for two
 images already built.
 
 Every key the copy signs with must be the same file in both builds. make
-makes `nonos-bootloader/keys/kernel_mldsa65.seed` whenever it is missing
-(`mk/10-qemu.mk:180`), so a clean that removes it, `git clean -x` for one,
+makes the kernel ML-DSA-65 seed, `KERNEL_MLDSA65_KEY`, by default
+`kernel_mldsa65.seed` under `KEYS_DIR`
+([`mk/00-config.mk:86-87`](../../mk/00-config.mk#L86-L87 "KERNEL_MLDSA65_PREFIX")),
+whenever it is missing
+([`mk/10-qemu.mk:180-183`](../../mk/10-qemu.mk#L180-L183 "KERNEL_MLDSA65_KEY")), so a clean that removes it, `git clean -x` for one,
 signs the kernel with a new key, the loader embeds the new public key, and
 the root changes of the loader with it. Keep that seed with `.keys`, or name one
 with `KERNEL_MLDSA65_KEY`. `tools/nonos-image-twice` hashes every file under

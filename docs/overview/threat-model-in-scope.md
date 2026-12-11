@@ -44,7 +44,7 @@ Part of [Threat model](threat-model.md).
   each model download the person takes direct. Each of these shows this
   the address of the machine to the far end. A Linux package from a mirror on the local
   network is fetched directly too (`offline` in
-  `userland/capsule_linux/src/linux/install/route_read.rs:84-94`).
+  [`userland/capsule_linux/src/linux/install/route_read/offline.rs:25-30`](../../userland/capsule_linux/src/linux/install/route_read/offline.rs#L25-L30 "offline")).
 - Seeing that NONOS runs Nym and Tor. Both anonymity transports start on
   every boot that starts the network stack, whatever the choice (`spawn_nym` and
   `spawn_anon` in [`src/userspace/init/spawn_plan/network/spawn.rs:28-40`](../../src/userspace/init/spawn_plan/network/spawn.rs#L28-L40 "spawn_anon")).

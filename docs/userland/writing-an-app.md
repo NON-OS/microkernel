@@ -16,7 +16,7 @@ Write a windowed app [capsule](../overview/glossary-boot-root-record.md#capsule)
 | Feature | `Cargo.toml` | `nonos-capsule-hello`, and the feature set that turns it on | [Shipping an app](shipping-an-app.md) |
 | [Kernel mirror](../overview/glossary-hardware-broker.md#kernel-mirror) | `src/userspace/capsule_hello/` | embeds the capsule and spawns it | [Shipping an app](shipping-an-app.md) |
 | Spawn | `src/userspace/init/spawn_plan/apps.rs` | starts it at boot | [Shipping an app](shipping-an-app.md) |
-| Launcher row | `userland/capsule_desktop_shell/src/state/apps.rs` | its tile on the dock and in the Launchpad | [Shipping an app](shipping-an-app.md) |
+| Launcher row | [`userland/capsule_desktop_shell/src/state/apps/table.rs:23`](../../userland/capsule_desktop_shell/src/state/apps/table.rs#L23 "LAUNCHER_APPS") | its tile on the dock and in the Launchpad | [Shipping an app](shipping-an-app.md) |
 
 hello has every piece but the proof crate and the launcher row. Nothing in userland names its service `app.hello`, so an image that carries hello spawns it at boot, and it then waits for a focus frame that no part of the desktop sends. [Shipping an app](shipping-an-app.md) says which images carry it and adds the row that opens it.
 
