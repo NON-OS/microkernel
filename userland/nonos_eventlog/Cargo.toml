@@ -1,0 +1,22 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# The event log the city, the flight recorder and the jury read: one
+# append-only, hash-chained record of what agents, tests, the kernel, the
+# model engine and the wallet did, and the replay format built on it
+# (abi/event_log.md). no_std with alloc; its one dependency is nonos_hash.
+[package]
+name = "nonos_eventlog"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_hash = { path = "../nonos_hash" }
+
+[package.metadata.nonos]
+test-lane = true

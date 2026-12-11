@@ -1,0 +1,134 @@
+# NEVL, the NONOS event log: the record format the city, the flight
+# recorder and the jury read. abi/event_log.md is the prose; this table is
+# what userland/nonos_eventlog tests hold the code to (tests/spec.rs).
+# Kind numbers are frozen once published; a new kind takes a new number in
+# its source range, and a log-source kind is a new version.
+
+version = 1
+magic = "NEVL"
+endian = "little"
+
+[header]
+size_bytes = 32
+magic      = {offset = 0,  type = "u8[4]"}
+version    = {offset = 4,  type = "u16"}
+header_len = {offset = 6,  type = "u16"}
+log_id     = {offset = 8,  type = "u8[16]"}
+start_ms   = {offset = 24, type = "u64"}
+
+[record_head]
+size_bytes = 24
+seq    = {offset = 0,  type = "u64"}
+t_ms   = {offset = 8,  type = "u64"}
+kind   = {offset = 16, type = "u16"}
+source = {offset = 18, type = "u16"}
+len    = {offset = 20, type = "u32"}
+
+[chain]
+hash = "sha256"
+domain = "NONOS.eventlog.chain.v1"
+seal_every = 256
+
+[limits]
+max_text = 1024
+max_body = 4096
+
+# A body is its fields in order, no padding. text = u16 length + UTF-8.
+# flag = u8 0 or 1. Closed values are u8 and list their meanings.
+
+[sources]
+log = 0
+agent = 1
+test = 2
+kernel = 3
+engine = 4
+build = 5
+wallet = 6
+owner = 7
+peer = 8
+
+[kinds.seal]
+number = 0x0001
+body = "chain u8[32]"
+
+[kinds.fork]
+number = 0x0002
+body = "parent u8[16], parent_seq u64, parent_chain u8[32]"
+
+[kinds.task_open]
+number = 0x0101
+body = "task u32, agent u16, role u8 (0 planner, 1 builder), parent u32, title text"
+
+[kinds.task_close]
+number = 0x0102
+body = "task u32, agent u16, outcome u8 (0 done, 1 failed, 2 abandoned, 3 refused)"
+
+[kinds.edit]
+number = 0x0103
+body = "task u32, agent u16, added u32, removed u32, size u64, path text"
+
+[kinds.test_run]
+number = 0x0201
+body = "task u32, passed u32, failed u32, ignored u32, duration_ms u32, sealed flag, suite text"
+
+# Added under the rules of v1: a new number in the range of the test source, which a
+# reader that does not know it keeps whole and skips.
+[kinds.test_sealed]
+number = 0x0202
+body = "digest u8[32], suite text"
+
+[kinds.refusal]
+number = 0x0301
+body = "pid u32, syscall u64, killed flag, capsule text"
+
+[kinds.capsule_start]
+number = 0x0302
+body = "pid u32, caps u64, measurement u8[32], capsule text"
+
+[kinds.capsule_exit]
+number = 0x0303
+body = "pid u32, code i32"
+
+[kinds.box_run]
+number = 0x0304
+body = "started flag, exit i32, refused u32[9] (write network exec jit display models call barred unserved), policy u8[32], preset text"
+
+[kinds.compute_load]
+number = 0x0305
+body = "busy_permille u16 (0..=1000), processes u32, mem_kb u64"
+
+[kinds.engine_stats]
+number = 0x0401
+body = "load_permille u16 (0..=1000), tokens_per_s_milli u32, ctx_used u32, ctx_max u32, mem_mib u32, model text"
+
+[kinds.build_done]
+number = 0x0501
+body = "task u32, ok flag, duration_ms u32, artifact u8[32], receipt u8[32], target text"
+
+[kinds.receipt]
+number = 0x0502
+body = "id u8[32], elf_digest u8[32], admission u8 (1 vendor, 2 path-only, 3 developer root, 4 local build)"
+
+[kinds.wallet]
+number = 0x0601
+body = "op u8 (0 earned, 1 spent, 2 escrowed, 3 released, 4 slashed), amount u128, counterparty u8[32], receipt u8[32], memo text"
+
+[kinds.permission]
+number = 0x0701
+body = "granted flag, caps u64, subject text"
+
+[kinds.sealed_approval]
+number = 0x0702
+body = "approved flag, digest u8[32], suite text"
+
+[kinds.command]
+number = 0x0703
+body = "op u8 (0 assign, 1 rezone, 2 law, 3 halt), agent u16, task u32, arg text"
+
+[kinds.peer_visit]
+number = 0x0801
+body = "inbound flag, peer u8[32], city u8[16], through_seq u64"
+
+[kinds.message]
+number = 0x0802
+body = "inbound flag, peer u8[32], digest u8[32], text text"
