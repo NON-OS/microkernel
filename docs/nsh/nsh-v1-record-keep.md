@@ -6,7 +6,7 @@ nsh.front keeps. The index is [nsh-v1-record.md](nsh-v1-record.md).
 ## Keeping records on a host
 
 `userland/nsh_record_store` keeps each session record on a host that has a
-filesystem. A `Keeper` follows one connection server events and writes,
+filesystem. A `Keeper` follows the server events of one connection and writes,
 into a directory the host owns (made `0700` if new):
 
 | File | Holds |

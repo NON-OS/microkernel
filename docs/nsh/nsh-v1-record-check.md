@@ -1,13 +1,13 @@
 # nsh/1 checking a record offline
 
-How anyone holding a record, the attestation document and the fleet
-keys checks the record offline. The format is in
+How anyone holding a record, the attestation document and the
+keys of the fleet checks the record offline. The format is in
 [nsh-v1-record-format.md](nsh-v1-record-format.md); the index is [nsh-v1-record.md](nsh-v1-record.md).
 
 ## Checking a record offline
 
-A checker is given the record, the attestation document, the fleet
-client policy (fleet id, enrolment authorities, withdrawn enrolments, and
+A checker is given the record, the attestation document, the
+client policy of the fleet (fleet id, enrolment authorities, withdrawn enrolments, and
 the accepted releases its attestation checker holds), any checkpoints,
 and optionally the session id, `TH(SERVER_HELLO)` and subject the record
 must name.
@@ -23,24 +23,24 @@ must name.
    caller names.
 2. **The document.** SHA-512 of the document given equals `doc_hash`. The
    document passes steps 1 to 6 of [nsh-v1-attest.md](nsh-v1-attest.md).
-   The registry root is bound through the quote, since the quote
-   `extraData` covers it. A record does not carry the registry entries,
-   so step 7 entries, `nsh.front` included, are checked only online.
-3. **The challenge.** The challenge is recomputed from the header
-   `transcript` and `host`, and the document carries it.
-4. **The enrolment.** the certificate of the header passes step 4 of
-   [nsh-v1-attest.md](nsh-v1-attest.md) against the document AK and the
-   header `host`, and is not revoked. Its host name and expiry are
+   The registry root is bound through the quote, since the
+   `extraData` of the quote covers it. A record does not carry the registry entries,
+   so the entries of step 7, that of `nsh.front` included, are checked only online.
+3. **The challenge.** The challenge is recomputed from the
+   `transcript` and `host` of the header, and the document carries it.
+4. **The enrolment.** The certificate of the header passes step 4 of
+   [nsh-v1-attest.md](nsh-v1-attest.md) against the AK of the document and the
+   `host` of the header, and is not revoked. Its host name and expiry are
    checked online only: offline there is no typed host and no clock. PCRs
    0, 1, 2 and 7 in the document equal those of the certificate.
-5. **The chain.** Every checkpoint given parses, names the header
-   `session_id`, and verifies under the `host` of the header. The chain is
+5. **The chain.** Every checkpoint given parses, names the
+   `session_id` of the header, and verifies under the `host` of the header. The chain is
    recomputed over the entries. After each entry a checkpoint names, the
    chain equals the `chain` of the checkpoint. Every checkpoint names an entry
-   the record holds. The chain after the last entry equals the footer
-   `chain`.
-6. **The signature.** Both halves of the footer `sig` verify under the
-   header `host`.
+   the record holds. The chain after the last entry equals the
+   `chain` of the footer.
+6. **The signature.** Both halves of the `sig` of the footer verify under the
+   `host` of the header.
 
 A record with a footer is complete only if all six steps pass.
 

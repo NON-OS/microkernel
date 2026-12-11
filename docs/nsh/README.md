@@ -51,7 +51,7 @@ logs in with a role grant signed by a hybrid key.
 | `userland/nsh_server` | The host state machine: the hellos, `HOST_PROOF` over the kernel document, the login through `nsh_roles`, the session, escalations, and the record it writes, checkpoints and signs. |
 | `src/security/attest_doc` | The kernel `NONOSATT` version 6 encoder and the quote binding. |
 | `src/security/attest_registry` | The capsule registry, its 45-byte entry and its root. |
-| `tools/nsh-enrol` | the enrolment tool of the fleet operator. |
+| `tools/nsh-enrol` | The enrolment tool of the fleet operator. |
 
 Proofs are in `userland/nsh_wire_proofs`, `userland/nsh_crypto_proofs`,
 `userland/nsh_client_proofs`, `userland/nsh_attest_proofs`,

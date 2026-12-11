@@ -42,7 +42,7 @@ Implemented in: `userland/nsh_wire/src/record/header.rs`, `userland/nsh_wire/src
 | Field | Size | Rule |
 |---|---|---|
 | `seq` | `u32` | 0 for the first entry, then counting up by one, without a gap |
-| `at_ms` | `u64` | not before those of the previous entry, nor before `start_ms` |
+| `at_ms` | `u64` | not before that of the previous entry, nor before `start_ms` |
 | `kind` | `u8` | 1 to 9 |
 | `body` | `bytes16(1..4096)` | read exactly, by kind |
 
@@ -63,7 +63,7 @@ Implemented in: `userland/nsh_wire/src/record/header.rs`, `userland/nsh_wire/src
 - A role with `record-commands: digest` keeps `COMMAND_DIGEST` entries in
   place of command text.
 - In `ESC_GRANTED`, `ESC_REFUSED` and `ESC_ENDED`, `grant` is the
-  the hash of escalation grant, `H(grant)`.
+  hash of the escalation grant, `H(grant)`.
 
 - `OUTPUT` covers one run of terminal output: every byte the host sent in
   `OUTPUT` frames since the entry before it. `bytes` counts them and
@@ -78,7 +78,7 @@ Implemented in: `userland/nsh_wire/src/record/header.rs`, `userland/nsh_wire/src
   role whose flags keep digests, and any line over 4096 bytes, is written
   as `COMMAND_DIGEST`, the SHA-256 of the line, instead.
 
-- `ESC_ENDED` `why`: 1, the window of the escalation grant closed; 2, the
+- the `why` of `ESC_ENDED`: 1, the window of the escalation grant closed; 2, the
   session it belonged to ended first; 3, the escalation grant or its base
   grant was revoked. When a session ends with an escalation running, its
   `ESC_ENDED` (why 2) comes before `EXIT`.

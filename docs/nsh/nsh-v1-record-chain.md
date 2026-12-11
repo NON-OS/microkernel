@@ -12,7 +12,7 @@ c(n+1) = SHA-512(c(n) || entry n bytes)
 
 - The header bytes are the whole header, from `magic` to the end of `caps`.
 - The bytes of an entry are the whole entry: `seq`, `at_ms`, `kind`, the
-  body length field and the body.
+  length field of the body and the body.
 - The `chain` of the footer is `c(count)`.
 
 Implemented in: `userland/nsh_client/src/record/walk.rs`, `userland/nsh_wire/src/record/entry.rs`.
@@ -28,7 +28,7 @@ far as the checkpoint.
 | magic | 4 | `NSHC` |
 | version | `u16` | 1 |
 | reserved | 2 | zero |
-| `session_id` | 16 | the record |
+| `session_id` | 16 | that of the record |
 | `seq` | `u32` | the last entry it covers |
 | `chain` | 64 | `c(seq + 1)`: the chain after entry `seq` |
 | `sig` | `HybridSig`, 3373 | |

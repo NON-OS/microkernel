@@ -1,4 +1,4 @@
-# nsh/1 enrolment and the client policy
+# nsh/1 enrolment and the policy of the client
 
 How a host is enrolled, the policy the client holds, and how the client splits
 the checks of [nsh-v1-attest.md](nsh-v1-attest.md) between its parts.
@@ -60,7 +60,7 @@ its checks are in [nsh-v1-client-policy.md](nsh-v1-client-policy.md).
 
 Implemented in: `userland/nsh_attest/src/policy/`, `userland/nsh_client/src/policy.rs`.
 
-## The client split of the steps
+## How the client splits the steps
 
 `nsh_client` takes the attestation check through its `Attester`
 interface. In go the document, the challenge of this handshake, the registry
@@ -79,8 +79,8 @@ the document, or a refusal.
   that order, including the signature of the certificate.
 - The same check serves the offline record checker, with no registry
   entries, no typed host name and no clock.
-- `NonosAttester` (feature `nonos`) is `nsh_attest` as the client
-  attester. It runs steps 1, 2, 3, 5 (release, log, PCR 14), 6 and 7, in
+- `NonosAttester` (feature `nonos`) is `nsh_attest` as the
+  attester of the client. It runs steps 1, 2, 3, 5 (release, log, PCR 14), 6 and 7, in
   that order, against the releases of the fleet. It runs step 7 only when
   registry entries are given. It does not run step 8.
 
@@ -89,7 +89,7 @@ Implemented in: `userland/nsh_client/src/attest.rs`, `userland/nsh_client/src/ho
 ## Enrolment
 
 A machine is enrolled by the fleet operator with `nsh-enrol`, on the
-the machine of the operator.
+machine of the operator itself.
 
 1. **keygen.** A new enrolment authority key: `authority.secret` (mode
    0600) and `authority.public` (1984 bytes, Ed25519 then ML-DSA-65). The

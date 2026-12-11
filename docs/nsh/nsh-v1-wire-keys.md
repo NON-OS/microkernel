@@ -46,11 +46,11 @@ purpose cannot be presented for another.
 | `nsh/1 user-sig\0` | user key | `TH(USER_AUTH without its signatures)` |
 | `nsh/1 record-sig\0` | host keys | `SHA-512(record bytes before the footer signature)` |
 | `nsh/1 record-ckpt\0` | host keys | `SHA-512(checkpoint bytes before its signature)` |
-| `nsh/1 grant\0` | role authority | the grant bytes up to and including `issuer` |
+| `nsh/1 grant\0` | role authority | the bytes of the grant up to and including `issuer` |
 | `nsh/1 approve\0` | approver | `SHA-512("nsh/1 grant\0" || the grant bytes up to and including issuer)` |
 | `nsh/1 enrol\0` | enrolment authority | the bytes of the certificate before its signature |
-| `nsh/1 policy\0` | role authority | the role table bytes before its signature |
-| `nsh/1 revoke\0` | role authority | the revocation list bytes before its signature |
+| `nsh/1 policy\0` | role authority | the bytes of the role table before its signature |
+| `nsh/1 revoke\0` | role authority | the bytes of the revocation list before its signature |
 
 Other fixed strings:
 

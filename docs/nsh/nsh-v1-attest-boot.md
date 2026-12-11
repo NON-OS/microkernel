@@ -6,7 +6,7 @@ Step 5 of the client check of a host ([nsh-v1-attest.md](nsh-v1-attest.md)).
 
 **Release.** PCR 9 names the admitted kernel and so picks the one accepted
 release. A PCR 9 that is all zeros, or matches no release, is `pcr9`. PCR 8
-(the measurement of the loader) must then be that of that release, and not all
+(the measurement of the loader itself) must then be that of the release, and not all
 zeros, else `pcr8`. A release carries the loader Authenticode digest,
 PCR 8, PCR 9 and the `nsh.front` measurement, not a PCR 4 or PCR 14 value.
 It carries no rollback index: the document has none to compare, and the
@@ -14,7 +14,7 @@ loader enforces it against the TPM before PCR 9 can name the kernel.
 
 **Replay.** The event log must parse ([nonosatt-v6.md](nonosatt-v6.md),
 "The event log"), else `log`. PCRs 0, 1, 2, 4, 7 and 14 must each equal the
-the replay of the log, else `replay`. PCRs 8 and 9 are extended by NØNOS code
+replay of the log, else `replay`. PCRs 8 and 9 are extended by NØNOS code
 outside the log and are held to the release instead.
 
 - Every PCR starts at zero. Each extending event, in log order, sets
@@ -31,7 +31,7 @@ outside the log and are held to the release instead.
   `StartupLocality\0`) is honoured once, in PCR 0, before any extend of
   PCR 0, with a 17-byte body naming locality 0, 3 or 4. PCR 0 then starts
   with its last byte set to that locality. Any other placement is refused.
-- Caps are the loader: 1 048 576 bytes of log, 4096 events after the
+- The caps are those of the loader: 1 048 576 bytes of log, 4096 events after the
   header, 65 536 bytes per event body. A log over a cap is refused, never
   cut.
 
@@ -52,7 +52,7 @@ rather than to a release value:
   ran last is not enough: an earlier application could load the loader
   and never start it.
 
-**PCR 14.** PCR 14 holds the events of the kernel, after those of the firmware:
+**PCR 14.** PCR 14 holds the events of the kernel itself, after those of the firmware:
 one per distinct admitted capsule ([nonosatt-v6.md](nonosatt-v6.md), "PCR 14").
 
 - An event in PCR 14, or of type `0x4E4F4E01`, must be both, with a

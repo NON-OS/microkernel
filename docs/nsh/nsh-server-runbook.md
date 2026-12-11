@@ -77,8 +77,8 @@ under QEMU: `--tpm`).
    has chosen to keep.
 2. nsh.attest makes the host keys on the machine: an Ed25519 seed and an
    ML-DSA-65 key pair from the kernel generator. It seals them under the
-   The machine key of TPM, derived under a label bound to nsh.attest
-   namespace (`capsule_nsh_attest/src/keys/label.rs`), so no other capsule
+   machine key of the TPM, derived under a label bound to the
+   namespace of nsh.attest itself (`capsule_nsh_attest/src/keys/label.rs`), so no other capsule
    can derive the key that opens them, and keeps the sealed file at
    `/nonos/nsh/host.keys`. Nothing is ever written in the clear. Until the
    store keeps what is written, the keys are held in memory and kept as
@@ -148,9 +148,10 @@ nsh-enrol sign --body body --expect BODY_SHA256 --key authority.secret --out enr
 an AK the registrar activated against the machine EK
 (`src/security/tpm/enroll`, `activate_credential`); `nsh-enrol` checks the
 quote, the binding to these host keys and the event log, not that the AK is
-the TPM. The nonce is that of the machine: the document is as fresh as the first boot of the machine, and it names exactly the keys in `host.public`.
+one the TPM itself made. The nonce belongs to the machine: the document is as fresh as the
+first boot of the machine, and it names exactly the keys in `host.public`.
 
-## 5. The machine records
+## 5. The records of the machine
 
 nsh.attest reads four files from `/nonos/nsh` for **every** connection and
 hands them to nsh.front, which checks them before it serves:
