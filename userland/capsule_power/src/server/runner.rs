@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, ipc_reply};
+use nonos_libc::{ipc_recv_from, ipc_reply};
 
 use super::handlers::route;
 use crate::off::rule::Caller;
@@ -33,13 +33,7 @@ pub fn run() -> ! {
     let mut state = PowerState::new();
     loop {
         let mut sender_pid = 0u32;
-        let received = mk_ipc_recv_from(
-            SERVICE_PORT,
-            in_buf.as_mut_ptr(),
-            in_buf.len(),
-            RECV_TIMEOUT_MS,
-            &mut sender_pid,
-        );
+        let received = ipc_recv_from(SERVICE_PORT, &mut in_buf[..], RECV_TIMEOUT_MS, &mut sender_pid, None);
         if !nonos_libc::recv_ready(received) || sender_pid == 0 {
             continue;
         }

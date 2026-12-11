@@ -21,7 +21,7 @@
 //! the capsule is not running, the call times out and the kernel
 //! reading stands.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 const ACPI_PORT: u64 = 4530;
 const OP_PREPARE_SLEEP: u8 = 5;
@@ -33,14 +33,7 @@ const EIO: i32 = -5;
 pub fn prepare_soft_off() -> i32 {
     let req = [OP_PREPARE_SLEEP, SOFT_OFF];
     let mut resp = [0u8; 16];
-    let n = mk_ipc_call_timeout(
-        ACPI_PORT,
-        req.as_ptr(),
-        req.len(),
-        resp.as_mut_ptr(),
-        resp.len(),
-        WAIT_MS,
-    );
+    let n = ipc_call(ACPI_PORT, &req, &mut resp[..], WAIT_MS);
     match n {
         n if n < 0 => n as i32,
         n if n < 4 => EIO,
