@@ -17,18 +17,26 @@
 
 use nonos_app_skeleton::PaintBuffer;
 
+use nonos_city::render::material::{LIT, MATERIALS};
+use nonos_city::render::palette::{self, HALL, PLANT_GLOW, SCAFFOLD, SMOKE, SPARK, WATER_GLINT};
+
 use super::style::*;
 
+/// The building swatch: the wall of the first of the materials of the renderer.
+pub const BUILDING: u32 = MATERIALS[0].wall;
+
+/// The swatch of each thing is the colour the renderer draws it in, taken from
+/// the palette of the renderer so the two cannot drift apart.
 pub const LINES: [(u32, &str, &str); 9] = [
-    (0xFFB4_AA98, "Building", "a file; it rises as it is written"),
-    (0xFFD8_A452, "Scaffolding", "an agent at work on it"),
-    (0xFFFF_D68A, "Lit windows", "its task's tests passing"),
-    (0xFF8A_8088, "Cracks, smoke", "its task's tests failing"),
-    (0xFFFF_F2B0, "Spark", "a call the kernel refused"),
-    (0xFFFF_B347, "Power plant", "the model engine's load"),
-    (0xFF5E_E0A0, "Ship", "a finished build, sealed with a receipt"),
-    (0xFFD8_D0C4, "Town hall", "the owner's approvals and treasury"),
-    (0xFF4F_D8E8, "Agora", "other cities met over Nym"),
+    (BUILDING, "Building", "a file; it rises as it is written"),
+    (SCAFFOLD, "Scaffolding", "an agent at work on it"),
+    (LIT[0], "Lit windows", "its task's tests passing"),
+    (SMOKE, "Cracks, smoke", "its task's tests failing"),
+    (SPARK, "Spark", "a call the kernel refused"),
+    (PLANT_GLOW, "Power plant", "the model engine's load"),
+    (palette::SEALED, "Ship", "a finished build, sealed with a receipt"),
+    (HALL, "Town hall", "the owner's approvals and treasury"),
+    (WATER_GLINT, "Agora", "other cities met over Nym"),
 ];
 
 pub fn paint(fb: &mut PaintBuffer) {

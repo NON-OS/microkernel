@@ -22,6 +22,9 @@ use alloc::string::String;
 use nonos_app_skeleton::PaintBuffer;
 use nonos_city::Stats;
 
+use nonos_city::render::palette::AGENTS;
+
+use super::legend::BUILDING;
 use super::style::*;
 
 pub const WIDTH: u32 = 250;
@@ -30,8 +33,8 @@ const ROW: u32 = 20;
 fn rows(s: &Stats) -> [(u32, &'static str, String); 7] {
     let power = if s.engine { "Engine" } else { "Machine" };
     [
-        (0xFFFF_7A9C, "Agents", format!("{} at work of {}", s.working, s.agents)),
-        (0xFFB4_AA98, "Buildings", format!("{} in {} districts", s.buildings, s.districts)),
+        (AGENTS[0], "Agents", format!("{} at work of {}", s.working, s.agents)),
+        (BUILDING, "Buildings", format!("{} in {} districts", s.buildings, s.districts)),
         (ACCENT, "Capsules", format!("{} running", s.capsules)),
         (EMBER, "Refusals", format!("{}", s.refusals)),
         (WARM, power, format!("{}.{}% load", s.load_permille / 10, s.load_permille % 10)),

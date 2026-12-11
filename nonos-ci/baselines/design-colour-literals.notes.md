@@ -16,8 +16,11 @@ upper bound on the colours, not the colours themselves.
 
 A count may only fall. When an app moves a colour onto a design role, lower
 its baseline in the same change. A colour that names a thing drawn in the
-world rather than the interface, such as the City legend swatch of what
-the city draws, stays and is counted.
+world rather than the interface is not a design role. The City legend and
+numbers take such colours from the palette of the renderer
+(`nonos_city::render::palette` and `material`), so a swatch is the colour the
+city is drawn in and cannot drift from it. The count of the City is now 2, and
+neither is a colour: an alpha mask and the magic number of the manifest.
 
-Baselines when the check was added (commit after a later change): setup wizard 5,
+Baselines when the check was added : setup wizard 5,
 desktop shell 27, terminal 88, City 13.
