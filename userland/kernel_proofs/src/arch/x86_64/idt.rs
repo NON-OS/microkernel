@@ -29,8 +29,8 @@ mod tests {
     fn a_gate_holds_the_address_of_the_stub_it_names() {
         let a = IdtEntry::interrupt_gate(stub_a, KERNEL_CS, 0, DPL_KERNEL);
         let b = IdtEntry::trap_gate(stub_b, KERNEL_CS, 0, DPL_USER);
-        assert_eq!(a.handler(), stub_a as usize as u64);
-        assert_eq!(b.handler(), stub_b as usize as u64);
+        assert_eq!(a.handler(), stub_a as *const () as usize as u64);
+        assert_eq!(b.handler(), stub_b as *const () as usize as u64);
         assert_ne!(a.handler(), b.handler());
         assert!(a.is_present() && !a.is_trap() && b.is_trap());
         assert_eq!(b.dpl(), DPL_USER);
