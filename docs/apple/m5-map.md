@@ -87,9 +87,10 @@ framebuffer in its boot arguments. The ADT map gives the panel as
 2560x1664 and the display service of macOS as 2048x1332; which one iBoot
 framebuffer is, the stage `panel` line on the A1 photograph says.
 Today: stage 1 draws its console on it
-(`fbcon.rs`) and hands it to the kernel in the loader handoff at depth 32,
-Reserved in the memory map of the handoff. Missing: a panel left at depth 30,
-10 bits a channel, which the console of the kernel does not draw.
+(`fbcon.rs`) and hands it to the kernel in the loader handoff, Reserved in
+the memory map of the handoff: BGRX at depth 32, XRGB2101010 at depth 30
+(`handoff_fb.rs`), which the kernel console packs and draws
+(`kernel_core/init/framebuffer/packing.rs`). Missing: a run on the M5.
 
 **A-IN.** Nodes: `mtp@84600000`, `dockchannel-mtp@84B00000`
 (`dockchannel,t8002`, six windows of 0x1000, `fifo-size` 0x800),
@@ -125,10 +126,8 @@ mailbox. The SRAM of the SMC is in none of the three windows of the node on the 
 (0x88000, 0x4000, 0x100): a first boot built with `nonos-apple-smc-probe`
 wakes the SMC (`smc_probe.rs`) and prints the address of the shared buffer and
 the RTKit buffers the SMC named, which places it. Missing: that boot
-answer, power off wired to it, the shutdown flag of the PMU, and the keys
-(battery, lid, power button). Missing: power domains, SMC keys
-(battery, thermals, lid, power button) through RTKit, sleep, and the
-watchdog.
+answer, power off wired to it, the shutdown flag of the PMU, the SMC keys
+(battery, thermals, lid, power button), power domains, and sleep.
 
 **A-USB.** Two USB-C ports, `port-usb-c-1` and `port-usb-c-2`
 (`dock,usb-c`), each a chain of the nodes below; port 0 are listed, port
