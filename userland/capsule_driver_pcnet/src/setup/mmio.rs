@@ -18,14 +18,14 @@
 //! smaller than a page from the page that holds it, so the request is the
 //! window itself. Failure releases the claim.
 
-use nonos_libc::{mk_device_release, mk_mmio_map, MmioMapOut};
+use nonos_libc::{mk_device_release, slice::into::mmio_map_into, MmioMapOut};
 
 use crate::constants::pci::{MMIO_BAR, WINDOW_BYTES};
 use crate::discover::Found;
 
 pub fn map(dev: Found, claim_epoch: u64) -> Result<MmioMapOut, &'static str> {
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
-    let r = mk_mmio_map(dev.device_id, claim_epoch, MMIO_BAR, 0, 0, WINDOW_BYTES, &mut out);
+    let r = mmio_map_into(dev.device_id, claim_epoch, MMIO_BAR, 0, 0, WINDOW_BYTES, &mut out);
     if r < 0 || out.length < WINDOW_BYTES {
         let _ = mk_device_release(dev.device_id);
         return Err("mmio map failed");
