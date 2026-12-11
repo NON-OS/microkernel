@@ -16,7 +16,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_crypto_asymmetric_ed25519_scalar_reduce_core
 
 /-- [nonos_m_crypto_asymmetric_ed25519_scalar_reduce_core::crypto::asymmetric::ed25519::field::serialize::load3]:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/serialize.rs', lines 204:0-206:1 -/
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/serialize.rs', lines 84:0-86:1 -/
 def crypto.asymmetric.ed25519.field.serialize.load3
   (s : Slice Std.U8) : Result Std.I64 := do
   let i ← Slice.index_usize s 0#usize
@@ -31,7 +31,7 @@ def crypto.asymmetric.ed25519.field.serialize.load3
   ok (i5 ||| i8)
 
 /-- [nonos_m_crypto_asymmetric_ed25519_scalar_reduce_core::crypto::asymmetric::ed25519::field::serialize::load4]:
-    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/serialize.rs', lines 209:0-211:1 -/
+    Source: 'src/crypto/asymmetric/ed25519/../../../../../../../../src/crypto/asymmetric/ed25519/field/serialize.rs', lines 89:0-91:1 -/
 def crypto.asymmetric.ed25519.field.serialize.load4
   (s : Slice Std.U8) : Result Std.I64 := do
   let i ← Slice.index_usize s 0#usize

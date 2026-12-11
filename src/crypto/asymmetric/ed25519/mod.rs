@@ -30,6 +30,8 @@ pub use signature::{sign, verify, KeyPair, Signature};
 
 /// The point decoder, for the host proofs of its canonical rule.
 #[cfg(test)]
+pub(crate) use field::{fe_frombytes, fe_tobytes};
+#[cfg(test)]
 pub(crate) use point::ge_unpack;
 
 pub fn pubkey_from_secret(secret: &[u8; 32]) -> [u8; 32] {
