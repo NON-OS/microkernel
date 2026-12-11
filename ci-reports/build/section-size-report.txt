@@ -1,5 +1,0 @@
-__TEXT	__DATA	__OBJC	others	dec	hex
-error: /Library/Developer/CommandLineTools/usr/bin/size: file: target/x86_64-nonos/release/nonos-kernel is not an object file
-
----
-failed to spawn readelf: No such file or directory (os error 2)
