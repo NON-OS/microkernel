@@ -64,6 +64,15 @@ class Parse(unittest.TestCase):
         self.assertFalse(got["volume_in_memory"])
         self.assertEqual(list(got["figures"]), ["loopback_tcp_throughput"])
 
+    def test_the_kernels_exit_lines_stand_in_for_the_probes_skip(self):
+        ran = "".join(f"[LAUNCH] app.linux.term pid={9 + i} cert=1 total=2 end=exit status=0 "
+                      f"spawn_ns={i * 10**9} exit_ns={i * 10**9 + (2 + i) * 10**6}\n" for i in range(1, 4))
+        got = parse.parse(BOOT + ran)
+        self.assertNotIn("linux_start_true", got["skipped"])
+        fig = got["figures"]["linux_start_true"]
+        self.assertEqual((fig["value"], fig["n"], fig["p99"], fig["unit"]), (4.0, 3, 5.0, "ms"))
+        self.assertEqual(got["launches"], [("0", 3.0), ("0", 4.0), ("0", 5.0)])
+
     def test_malformed_line_is_no_figure(self):
         got = parse.parse("[RECORD] loopback_tcp_rtt fast us n=3\n[RECORD] done\n")
         self.assertEqual(got["figures"], {})

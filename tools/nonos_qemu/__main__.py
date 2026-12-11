@@ -224,7 +224,7 @@ def main():
            "-k", a.keymap,
            *machine.firmware(os.environ["OVMF"], vars_copy),
            *machine.disks(boot, target if (a.install_target or a.installed) else None, a.installed, a.usb,
-                          lane.swaps.get("data", "virtio-blk-pci"), a.usb_data, a.data_cache),
+                          lane.swaps.get("data", "virtio-blk-pci"), a.usb_data, a.data_cache, lane.swaps.get("target")),
            *machine.devices(a.net, sock, os.path.join(TARGET, "qmp.sock"), lane.swaps, forwards, screen(a), a.lab), *capture, *lane.args,
            *(machine.usb_stick(stick) if a.usb else []),
            *(machine.usb_data_disk() if a.usb_data else []),

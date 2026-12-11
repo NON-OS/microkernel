@@ -17,7 +17,7 @@
 use super::phase::Phase;
 use super::record::{Record, ORDER};
 
-pub(crate) const LINE_MAX: usize = 384;
+pub(crate) const LINE_MAX: usize = 448;
 
 /*
  * The serial line for one launch, built in a buffer so it goes out in a
@@ -28,7 +28,10 @@ pub(crate) const LINE_MAX: usize = 384;
  *   total=12645 end=frame
  *
  * Spans are microseconds from the previous phase reached; `-` is a phase
- * the launch did not reach. `end` says why the line was written.
+ * the launch did not reach. `end` says why the line was written. An exit
+ * before the first frame adds the status (`-`: a kill or a fault) and the
+ * clock at spawn and at exit in ns, which a host times a whole run by:
+ *   ... total=3810 end=exit status=0 spawn_ns=8123456789 exit_ns=8131234567
  */
 pub(crate) struct Text {
     buf: [u8; LINE_MAX],
@@ -105,4 +108,18 @@ pub(crate) fn render(r: &Record, end: &[u8], out: &mut Text) {
     out.dec(r.total_ns() / 1000);
     out.str(b" end=");
     out.str(end);
+}
+
+pub(crate) fn stamps(r: &Record, status: Option<i32>, exit_ns: u64, out: &mut Text) {
+    out.str(b" status=");
+    if status.is_none_or(|s| s < 0) {
+        out.str(b"-");
+    }
+    if let Some(s) = status {
+        out.dec(u64::from(s.unsigned_abs()));
+    }
+    out.str(b" spawn_ns=");
+    out.dec(r.begin_ns());
+    out.str(b" exit_ns=");
+    out.dec(exit_ns);
 }

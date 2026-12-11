@@ -19,10 +19,14 @@ capsule_records prints `[RECORD] <name> <value> <unit> n=<count>`, with
 ` p50=<v> p99=<v> max=<v>` where a figure has a spread,
 `[RECORD] <name> skipped <why>` for a figure not taken, and `[RECORD] done`
 last (userland/capsule_records/src/stats.rs). The serial console carries
-the lines of every capsule, so a line is read from where `[RECORD]` starts on it."""
+the lines of every capsule, so a line is read from where `[RECORD]` starts on it.
+The Linux start comes from the kernel `[LAUNCH]` lines instead (launch.py),
+and stands in place of the probe line that says it skipped it."""
 
 import re
 from statistics import median
+
+from nonos_records import launch
 
 TAG = "[RECORD]"
 DONE = "[RECORD] done"
@@ -68,8 +72,12 @@ def parse(text):
         if m.group(5) is not None:
             fig.update(zip(SPREAD, map(float, m.group(5, 6, 7))))
         figures[name] = fig
+    linux = launch.figure(text)
+    if linux:
+        figures[launch.FIGURE] = linux
+        skipped.pop(launch.FIGURE, None)
     return {"done": done, "lines": lines, "figures": figures, "skipped": skipped,
-            "volume_in_memory": IN_MEMORY in text}
+            "volume_in_memory": IN_MEMORY in text, "launches": launch.ended(text)}
 
 
 def summarize(boots):

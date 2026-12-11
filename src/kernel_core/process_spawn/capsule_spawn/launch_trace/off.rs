@@ -45,4 +45,4 @@ pub(crate) fn on_surface(_pid: u32) {}
 pub(crate) fn on_frame(_pid: u32) {}
 
 #[inline(always)]
-pub(crate) fn on_exit(_pid: u32) {}
+pub(crate) fn on_exit(_pid: u32, _status: Option<i32>) {}

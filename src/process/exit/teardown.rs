@@ -41,7 +41,9 @@ pub fn teardown(pid: Pid, exit_code: i32, by_signal: bool) {
         crate::process::foreign::note_signal_death(pid, exit_code);
     }
 
-    crate::kernel_core::process_spawn::capsule_spawn::launch_trace::on_exit(pid);
+    // A the exit line of the launch gives a status only for the exit of the process.
+    let own = (!by_signal).then_some(exit_code);
+    crate::kernel_core::process_spawn::capsule_spawn::launch_trace::on_exit(pid, own);
 
     // Surfaces are held by the thread group, on its tables.
     super::surfaces::give_up_if_last(pid, &pcb);

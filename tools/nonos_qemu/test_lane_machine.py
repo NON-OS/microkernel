@@ -44,6 +44,13 @@ class LaneMachine(unittest.TestCase):
         self.assertNotIn("virtio-blk-pci,drive=vd0", moved)
         self.assertIn("file=/data.img,if=none,id=vd0,format=raw", moved)
 
+    def test_the_installed_disk_moves_to_virtio_blk_and_stays_nvme_without_the_lane(self):
+        self.assertIn("nvme,serial=NONOS-TARGET,drive=tgt", machine.disks("/s", "/t.img", True))
+        swaps = lanes.plan(["target=virtio-blk"], "/d").swaps
+        moved = machine.disks("/s", "/t.img", True, target_dev=swaps["target"])
+        self.assertEqual(moved, ["-drive", "file=/t.img,if=none,id=tgt,format=raw",
+                                 "-device", "virtio-blk-pci,serial=NONOS-TARGET,drive=tgt"])
+
     def test_the_swaps_and_no_lane_leaves_the_machine_as_it_was(self):
         plain = machine.devices("nat", "/s", None)
         self.assertIn("virtio-net-pci,netdev=net0", plain)

@@ -84,10 +84,10 @@ def firmware(code, vars_copy):
             "-drive", f"if=pflash,format=raw,unit=1,file={vars_copy}"]
 
 
-def disks(boot, target, installed, usb=False, data="virtio-blk-pci", usb_data=False, cache=None):
+def disks(boot, target, installed, usb=False, data="virtio-blk-pci", usb_data=False, cache=None, target_dev=None):
     """What the image boots from: the stick alone, or (a pair) the ESP as a
     FAT drive with the virtio data disk; and the NVMe disk the installer
-    writes to. A boot of the installed system attaches the NVMe disk alone.
+    writes to, on NVMe or a target= lane `target_dev`; alone when installed.
     With `usb` the stick is left to `usb_stick`, plugged into the xHCI
     controller as real hardware sees it. `data` is the device of the data disk:
     virtio-blk, or those of a data= lane. With `usb_data` the data disk gets no
@@ -105,7 +105,7 @@ def disks(boot, target, installed, usb=False, data="virtio-blk-pci", usb_data=Fa
     else:
         args = ["-drive", f"format=raw,file={boot}"]
     if target:
-        args += ["-drive", f"file={target},if=none,id=tgt,format=raw", "-device", "nvme,drive=tgt,serial=NONOS-TARGET"]
+        args += ["-drive", f"file={target},if=none,id=tgt,format=raw", "-device", f"{target_dev or 'nvme,serial=NONOS-TARGET'},drive=tgt"]
     return args
 
 

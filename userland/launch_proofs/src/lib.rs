@@ -29,6 +29,9 @@ mod launch_trace {
 mod trace_tests;
 
 #[cfg(test)]
+mod exit_tests;
+
+#[cfg(test)]
 #[path = "../../../src/security/admission_cache"]
 mod admission_cache {
     pub(crate) mod key;

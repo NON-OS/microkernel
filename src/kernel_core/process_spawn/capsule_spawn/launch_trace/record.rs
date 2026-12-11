@@ -49,13 +49,7 @@ pub(crate) struct Record {
 
 impl Record {
     pub(crate) fn begin(name: &[u8], now_ns: u64) -> Self {
-        let mut r = Self {
-            name: [0; NAME_MAX],
-            name_len: 0,
-            pid: 0,
-            reached: 0,
-            at: [0; PHASES],
-        };
+        let mut r = Self { name: [0; NAME_MAX], name_len: 0, pid: 0, reached: 0, at: [0; PHASES] };
         let n = name.len().min(NAME_MAX);
         r.name[..n].copy_from_slice(&name[..n]);
         r.name_len = n as u8;
@@ -73,6 +67,11 @@ impl Record {
 
     pub(crate) fn name(&self) -> &[u8] {
         &self.name[..self.name_len as usize]
+    }
+
+    /// The clock at the spawn call.
+    pub(crate) fn begin_ns(&self) -> u64 {
+        self.at[0]
     }
 
     pub(crate) fn pid(&self) -> u32 {

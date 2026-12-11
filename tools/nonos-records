@@ -16,13 +16,18 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Boot the records image and take the platform figures (docs/platform/records.md).
 
-    tools/nonos-records [--runs 5] [--image IMG] [--standard IMG] [--out DIR]
-    tools/nonos-records install      what to run today for the install figure
+    tools/nonos-records [--runs 5] [--linux 20] [--installed [--reinstall]]
+                        [--image IMG] [--standard IMG] [--out DIR]
+    tools/nonos-records install      how the install figure is taken
 
 Each run boots IMG fresh under `nix run .#qemu` with the network on and a TCP
-sink on the host's port 5201, reads capsule_records' [RECORD] lines up to
-`[RECORD] done` or --timeout, and stops the machine. DIR/records.json holds
-each figure's median over the runs, every run's lines, both images' sha256,
+sink on the host's port 5201, and reads capsule_records' [RECORD] lines up to
+`[RECORD] done`. With --linux N (20; 0 skips it) it then walks setup to a
+Terminal by keys over QEMU's monitor and types `linux true` N times, timed
+by the kernel's [LAUNCH] exit lines. --installed then makes the installed disk (or keeps
+the one an earlier run made) and boots it alone on virtio-blk --runs times,
+for the storage figures on a disk. DIR/records.json holds each figure's
+median over the runs, every run's lines, the images' and the disk's sha256,
 the commit, the host's CPU and the accelerator. Under TCG it runs and says
 the figures are not records. Exit 1 when a run never printed `done`."""
 
@@ -33,8 +38,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from nonos_records import host, parse  # noqa: E402
-from nonos_records.boot import INSTALL, boot  # noqa: E402
+from nonos_records import boot, drive, host, installed, parse, report  # noqa: E402
 
 # Where `make dev-image PROFILE=<profile>` leaves <profile>-dev/nonos.img.
 DEV = "target/dev/tree/target/release"
@@ -44,52 +48,73 @@ def image_of(path):
     return {"path": str(path), "sha256": host.sha256(path) if Path(path).is_file() else None}
 
 
+def runs(a, args, out, name, act=None):
+    boots = []
+    for run in range(1, a.runs + 1):
+        got = parse.parse(boot.boot(args, out / f"{name}-{run}.serial.log", a.timeout, act=act))
+        boots.append(got)
+        print(f"nonos-records: {name} {run}: {len(got['figures'])} figures, "
+              f"{len(got['skipped'])} skipped, {'done' if got['done'] else 'NO DONE'}", flush=True)
+    return boots
+
+
+def on_disk(a, image, out):
+    """The installed disk's section of records.json; None when the install
+    this run made did not end `done`."""
+    said = installed.made(image, out, a.timeout, a.reinstall)
+    if said is not None and not said["done"]:
+        print(f"nonos-records: the install did not finish: {said['line']}", flush=True)
+        return None
+    # Taken before its boots, which write its volume.
+    disk = {**image_of(installed.DISK), "device": report.DISK, "made_by_this_run": said is not None}
+    return {"disk": disk, "install": said,
+            **report.section(runs(a, boot.INSTALLED, out, "installed"), boot.INSTALLED)}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("what", nargs="?", choices=["install"])
     ap.add_argument("--runs", type=int, default=5)
+    ap.add_argument("--linux", type=int, default=20, metavar="N", help="`linux true` launches per boot, 0 for none")
+    ap.add_argument("--installed", action="store_true", help="also the storage figures on the installed disk")
+    ap.add_argument("--reinstall", action="store_true", help="with --installed, make the disk new")
     ap.add_argument("--image", default=f"{DEV}/records-dev/nonos.img")
     ap.add_argument("--standard", default=f"{DEV}/standard-dev/nonos.img")
     ap.add_argument("--out", default="target/records")
     ap.add_argument("--timeout", type=int, default=1200, help="seconds a boot may take to say done")
     a = ap.parse_args(argv)
     if a.what == "install":
-        print(INSTALL)
+        print(boot.INSTALL)
         return 0
     image = (ROOT / a.image).resolve()
     if not image.is_file():
         sys.exit(f"nonos-records: no records image at {image}: make dev-image PROFILE=records")
     out = ROOT / a.out
     out.mkdir(parents=True, exist_ok=True)
-    accel = host.accel()
-    sink = host.sink()
-    boots = []
+    accel, sink = host.accel(), host.sink()
     try:
-        for run in range(1, a.runs + 1):
-            got = parse.parse(boot(image, out / f"run-{run}.serial.log", a.timeout))
-            boots.append(got)
-            print(f"nonos-records: run {run} ({accel}): {len(got['figures'])} figures, "
-                  f"{len(got['skipped'])} skipped, {'done' if got['done'] else 'NO DONE'}")
+        act = drive.linux_true(a.linux) if a.linux else None
+        live = report.section(runs(a, boot.live(image), out, "run", act), boot.live(image))
+        disk = on_disk(a, image, out) if a.installed else None
     finally:
         sink.close()
-    records, skipped = parse.summarize(boots)
-    report = {
+    result = {
         "commit": host.commit(ROOT), "host_cpu": host.cpu_model(), "accel": accel,
         "note": None if accel == "kvm" else
         "TCG: QEMU emulated the CPU, so these figures are not records",
         "records_image": image_of(image), "standard_image": image_of(ROOT / a.standard),
-        "runs": [{"run": i + 1, "done": b["done"], "volume_in_memory": b["volume_in_memory"],
-                  "lines": b["lines"]} for i, b in enumerate(boots)],
-        "records": records, "skipped": skipped,
-        # A live boot holds the data volume in RAM: storage figures then
-        # measure no disk, and the kernel's own line says so.
-        "data_volume_in_memory": any(b["volume_in_memory"] for b in boots),
+        "linux_true_per_boot": a.linux, **live,
+        "installed": disk if a.installed else None,
     }
-    (out / "records.json").write_text(json.dumps(report, indent=1) + "\n")
-    for name, rec in records.items():
-        print(f"nonos-records: {name} median {rec['value']} {rec['unit']} over {rec['runs']} runs")
+    (out / "records.json").write_text(json.dumps(result, indent=1) + "\n")
+    for where, part in (("live", live), ("installed", disk)):
+        for name, rec in (part or {}).get("records", {}).items():
+            print(f"nonos-records: {where} {name} median {rec['value']} {rec['unit']} over {rec['runs']} runs")
+        if part:
+            print(f"nonos-records: {where} storage figures measured: {part['storage']}")
     print(f"nonos-records: {out / 'records.json'}")
-    return 0 if all(b["done"] for b in boots) else 1
+    ended = live["runs"] + (disk["runs"] if disk else [])
+    return 0 if all(r["done"] for r in ended) and (disk or not a.installed) else 1
 
 
 if __name__ == "__main__":

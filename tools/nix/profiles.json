@@ -1883,6 +1883,7 @@
     "nonos-unconfined-storage-only",
     "nonos-dev-attest",
     "nonos-capsule-records",
+    "nonos-launch-trace",
     "nonos-smp",
     "nonos-capsule-payment",
     "nonos-dev-twin"
@@ -2028,6 +2029,7 @@
     "nonos-unconfined-storage-only",
     "nonos-dev-attest",
     "nonos-capsule-records",
+    "nonos-launch-trace",
     "nonos-smp",
     "nonos-capsule-payment",
     "nonos-dev-twin"

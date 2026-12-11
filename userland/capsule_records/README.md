@@ -22,7 +22,7 @@ the bytes moved. A figure not taken is `[RECORD] <name> skipped <why>`.
 | `storage_seq_write` | a 256 MiB file streamed onto the data volume, 1 MiB per `MkDataFeed`, to its verified end, in MiB/s |
 | `storage_seq_read` | the file read back in order, 4 MiB per `MkDataRead`, in MiB/s |
 | `storage_rand_read_4k` | 2 000 reads of 4 KiB at random whole-block offsets of the file, in µs |
-| `linux_start_true` | always skipped, below |
+| `linux_start_true` | always skipped here; the host tool takes it, below |
 
 Each time is the time-stamp counter read through the clock page
 (`nonos_libc::time::counter_now`), at the rate the page gives
@@ -35,11 +35,11 @@ kernel holds the data volume in RAM and says so on the serial line
 (`[DATA] ... volume is in memory`); `tools/nonos-records` writes
 `data_volume_in_memory` beside the figures then. The file is removed after.
 
-The start of a Linux program is not taken: `MkToolRun` starts `tool.linux` for a
-caller only when the caller holds every right `capsule_linux` would hold
-(ForeignExec, StoreWrite, the graphics rights) or SpawnWindow, the
-launcher right (`src/userspace/tool_capsules/bound.rs`). The probe
-calls need none of them, so it holds none.
+The probe does not take the start of a Linux program: `MkToolRun` starts
+`tool.linux` only for a caller holding every right `capsule_linux` holds or
+SpawnWindow (`src/userspace/tool_capsules/bound.rs`), and the probe holds
+none. `tools/nonos-records --linux` types the Terminal `linux true` and
+times it from the kernel `[LAUNCH]` exit lines (docs/platform/records.md).
 
 ## Authority
 

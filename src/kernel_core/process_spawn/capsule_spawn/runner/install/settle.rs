@@ -64,5 +64,5 @@ fn take_back(pid: u32) {
     let _ = crate::services::registry::unregister_endpoints_for_pid(pid);
     crate::sched::remove_from_run_queue(pid);
     crate::kernel_core::process_spawn::defer_kernel_stack_release(pid);
-    crate::kernel_core::process_spawn::capsule_spawn::launch_trace::on_exit(pid);
+    crate::kernel_core::process_spawn::capsule_spawn::launch_trace::on_exit(pid, None);
 }

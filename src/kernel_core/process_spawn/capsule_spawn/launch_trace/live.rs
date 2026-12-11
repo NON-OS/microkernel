@@ -55,7 +55,10 @@ pub(crate) struct Trace {
 
 impl Trace {
     pub(crate) fn begin(name: &str) -> Self {
-        Self { record: Cell::new(Record::begin(name.as_bytes(), now())), handed_off: Cell::new(false) }
+        Self {
+            record: Cell::new(Record::begin(name.as_bytes(), now())),
+            handed_off: Cell::new(false),
+        }
     }
 
     pub(crate) fn mark(&self, phase: Phase) {
@@ -117,17 +120,13 @@ pub(crate) fn on_frame(pid: u32) {
     mark(pid, Phase::FirstFrame);
 }
 
-pub(crate) fn on_exit(pid: u32) {
+/// `pid` launch out of the table, ended before a frame; exit.rs says it.
+pub(super) fn take(pid: u32) -> Option<Record> {
     if WAITING.load(Ordering::Acquire) == 0 {
-        return;
+        return None;
     }
-    let gone = {
-        let mut table = PENDING.lock();
-        let out = table.take(pid);
-        WAITING.store(table.len(), Ordering::Release);
-        out
-    };
-    if let Some(r) = gone {
-        emit(&r, b"exit");
-    }
+    let mut table = PENDING.lock();
+    let out = table.take(pid);
+    WAITING.store(table.len(), Ordering::Release);
+    out
 }

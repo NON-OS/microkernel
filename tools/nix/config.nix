@@ -202,8 +202,10 @@ let
       privacy = "none promised, as dev; the probe writes one file to the data volume, removes it, and prints its figures on the serial line";
       # The standard kernel as its development twin resolves it (path-only
       # attestation, capsule serial output for the probe lines), and the
-      # probe: nothing else, so no record comes from a tuned build.
-      kernel = [ "microkernel-full-gui" "nonos-server" "nonos-unconfined-storage-only" "nonos-dev-attest" "nonos-capsule-records" ];
+      # probe, and the launch trace, whose exit line times the terminal
+      # `linux true` from spawn to exit: nothing else, so no record comes from
+      # a tuned build.
+      kernel = [ "microkernel-full-gui" "nonos-server" "nonos-unconfined-storage-only" "nonos-dev-attest" "nonos-capsule-records" "nonos-launch-trace" ];
       loader = "dev-qemu";
       drop = sharedGroupFeatures;
     };
