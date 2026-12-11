@@ -42,9 +42,10 @@ the ciphertext and the payee of the fee.
 
 ## Dependencies
 
-- **Zero knowledge of the transfer proof.** NON-OS/STARKs' format 8 must
-  salt its Merkle leaves; without salts a guessable amount could be tested
-  offline against the opened paths of a proof. The privacy of the pool rests on it
-  (risk P-1 in [risks](risks.md)).
+- **Zero knowledge of the transfer proof.** NON-OS/STARKs' format 8 salts
+  every leaf of every Merkle tree (NON-OS/STARKs 2e2563f), so no two proofs
+  share a digest and a guessable amount cannot be tested offline against a
+  the opened paths of the proof. The privacy of the pool rests on it (risk P-1 in
+  [risks](risks.md)).
 - **The wallet randomness.** Every blinding and note secret comes from the
   platform CSPRNG; hiding is as good as that draw.

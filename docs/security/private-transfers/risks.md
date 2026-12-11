@@ -7,10 +7,10 @@ numbered, with what bounds it.
 |---|---|---|
 | S-1 | The transfer proof or its verifier is unsound, and a false transfer settles | NON-OS/STARKs' bound of at least 100 provable bits per layer; audits (E-10); the pool cannot detect it |
 | S-2 | The AIR differs from the relation on the [notes](notes.md) page | differential vectors between the Rust relation, the AIR and `tests/shield_record.py` |
-| P-1 | The transfer proof is not zero knowledge, for example without salted Merkle leaves | NON-OS/STARKs' format 8 salts its leaves; until shown, no privacy is claimed |
+| P-1 | The transfer proof is not zero knowledge | NON-OS/STARKs' format 8 salts every Merkle leaf (2e2563f); its zero-knowledge argument is NON-OS/STARKs' to show |
 | P-2 | A sender account or network address links its transfers ([privacy](privacy.md)) | Tor or Nym; any account may send; a self-sender is told what it reveals |
 | P-3 | Timing and amounts link a deposit to a withdrawal | wallet delays, rounding, split withdrawals |
-| G-1 | The single-transfer total exceeds 600,000 gas | holds only with a proof of about 10 KB and a verifier of about 280,000 ([gas](gas.md)) |
+| G-1 | The single-transfer total exceeds 600,000 gas | holds only with proof and record together under about 14.4 KB and a verifier of about 280,000 ([gas](gas.md)); NON-OS/STARKs measures 52 to 78 KB today and puts the floor at 25 to 30 KB, which the calldata floor alone prices at 1.1 to 1.3M gas |
 | G-2 | A fork reprices gas past the payout bounds | the bounds' margin; a refused payout is credited, not lost |
 | L-1 | Racing senders make transfers revert as stale on a busy pool | the stale check runs first and is cheap; the wallet re-proves against the new root |
 | L-2 | A root leaves the window before the proof lands | 8,191 transfers of window, visible before proving; re-prove |

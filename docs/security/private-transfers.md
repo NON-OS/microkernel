@@ -42,6 +42,8 @@ transfer moves, so a sender cannot change, redirect or take anything.
 - [Gas](private-transfers/gas.md): the execution of the pool by part, the
   whole transaction by proof size and verifier cost, the anvil end to end;
   every figure tied to the test that measures it.
+- [No one needed](private-transfers/independence.md): no role, server,
+  operator or other user is required, each shown by a test.
 - [Privacy](private-transfers/privacy.md): what each way of submitting
   reveals, and what no way reveals.
 - [Threat model](private-transfers/threat-model.md): each party and what it

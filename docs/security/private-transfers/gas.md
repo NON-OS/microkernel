@@ -13,6 +13,14 @@ calldata bytes. Proof bytes are almost all nonzero. The record is 1,826
 bytes and the proof at most 16,384, so the proof size and the verifier
 execution, which NON-OS/STARKs sets, decide most of the total. The part of the pool is E.
 
+The floor term alone puts a bound on size: under 600,000 needs proof and
+record together under about 14.4 KB. NON-OS/STARKs measures its
+single-transfer proof at 52 to 78 KB today and puts its floor, with every
+byte lever, at 25 to 30 KB: 1,118,040 to 1,322,840 gas of calldata floor
+alone with the record, before any execution. The 600,000 target is not
+reachable at those sizes; that is arithmetic, and the choice it leaves is
+the owner (risk G-1 in [risks](risks.md)).
+
 ## The execution of the pool E
 
 Steady state (the ring slot already written), a stand-in verifier that

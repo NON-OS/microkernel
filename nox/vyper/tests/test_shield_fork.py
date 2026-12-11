@@ -138,3 +138,50 @@ def test_lone_transfer_end_to_end(node):
     print("\nlocal anvil, whole transactions (stand-in verifier, 32-byte proof):")
     for k, g in table.items():
         print(f"  {k:36s} {g:>9,}")
+
+
+def test_fresh_sync_from_chain_data_alone(node):
+    """A wallet with nothing but the node rebuilds every record, the ring of
+    roots and the spent set from the pool logs and the transactions'
+    calldata, each record checked against the hash its event carries. The
+    Poseidon2 recomputation of the tree follows NON-OS/STARKs' reference."""
+    me = node.acct.address
+    v = node.deploy(os.path.join(HERE, "harness", "shield_verifier_stub.vy"), [], [])
+    codehash = keccak(bytes.fromhex(node.rpc("eth_getCode", v, "latest")[2:]))
+    nox = node.deploy(os.path.join(K.SRC, "NoxToken.vy"), ["string", "string", "uint8", "uint256", "address"],
+                      ["NOX", "NOX", 18, SUPPLY, me])
+    pool = node.deploy(os.path.join(K.SRC, "NoxShieldPool.vy"), ["address", "bytes32", "address", "bytes32"],
+                       [v, codehash, nox, K.EMPTY_ROOT])
+    pool_b, me_b, roots, sent = bytes.fromhex(pool[2:]), bytes.fromhex(me[2:]), [K.EMPTY_ROOT], []
+    for k in range(6):
+        n = len(roots) - 1
+        kw = {"amount_in": 10**9, "counterparty": me_b} if k == 0 else {}
+        rec = sr.encode({"insert_index": n, "root_index": max(0, n - 2), "new_root": K.word(), "nf0": K.word(),
+                         "nf1": K.word(), "cm0": K.word(), "cm1": K.word(), "cm2": K.word(), "fee": 0, "tip": 0,
+                         "amount_in": 0, "amount_out": 0, "asset": bytes(20), "counterparty": bytes(20),
+                         "notes": os.urandom(sr.NOTES), **kw})
+        words = sr.public_words(rec, node.chain_id, pool_b, me_b, roots[n], roots[max(0, n - 2)])
+        node.tx(pool, "settle(bytes,bytes,address)", ["bytes", "bytes", "address"],
+                [rec, sr.stand_in_proof(words), me], 10**9 * U if k == 0 else 0)
+        roots.append(rec[64:96])
+        sent.append(rec)
+
+    # A fresh wallet: only the node logs and transactions from here on.
+    topic = "0x" + keccak(b"Transfer(uint256,bytes32)").hex()
+    logs = node.rpc("eth_getLogs", {"address": pool, "fromBlock": "0x0", "toBlock": "latest", "topics": [topic]})
+    rebuilt, rebuilt_roots = [], [node.call(pool, "root(uint256)", ["uint256"], [0], ["bytes32"])[0]]
+    for log in logs:
+        tx = node.rpc("eth_getTransactionByHash", log["transactionHash"])
+        record, _, _ = decode(["bytes", "bytes", "address"], bytes.fromhex(tx["input"][10:]))
+        assert int(log["topics"][1], 16) == len(rebuilt), "events arrive in index order"
+        assert keccak(record) == bytes.fromhex(log["data"][2:]), "calldata is the record the pool accepted"
+        rebuilt.append(record)
+        rebuilt_roots.append(record[64:96])
+    assert rebuilt == sent
+    count = node.call(pool, "count()", [], [], ["uint256"])[0]
+    assert count == len(rebuilt)
+    for i in range(count + 1):
+        assert node.call(pool, "root(uint256)", ["uint256"], [i], ["bytes32"])[0] == rebuilt_roots[i]
+    for record in rebuilt:
+        for nf in (record[96:128], record[128:160]):
+            assert node.call(pool, "spent(bytes32)", ["bytes32"], [nf], ["bool"])[0]
