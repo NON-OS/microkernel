@@ -5622,6 +5622,20 @@
   "md": [],
   "signed": []
  },
+ "userland/city_proofs": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "abi/event_log.toml",
+   "userland/city_proofs",
+   "userland/demo_screen_proofs/tests/screens/png.rs",
+   "userland/nonos_city",
+   "userland/nonos_eventlog",
+   "userland/nonos_hash"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/clipboard_proofs": {
   "exclude": [],
   "include": [

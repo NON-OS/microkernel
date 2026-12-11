@@ -1,0 +1,22 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# The city drawn on the host through the shipping code (nonos_city): a log
+# replayed draws the same frame every time and on every architecture,
+# every pixel the city draws past its empty ground comes from a record,
+# and the cost of the renderer at a 16-agent city is measured
+# (examples/bench.rs).
+[package]
+name = "city_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_city = { path = "../nonos_city" }
+nonos_eventlog = { path = "../nonos_eventlog" }
+nonos_hash = { path = "../nonos_hash" }

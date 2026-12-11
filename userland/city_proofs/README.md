@@ -1,0 +1,23 @@
+# city_proofs
+
+The city drawn on the host through the shipping code (`nonos_city`).
+
+- `tests/frames/replay.rs`: exact replay.
+  - A log replayed twice draws the same frame.
+  - Folding in pieces equals folding whole.
+  - A rewind to record n is the city as it stood at n.
+  - The 1280x720 frame of the fixture has one SHA-256, held in the test.
+    Integer-only rendering keeps that hash the same on every architecture.
+- `tests/frames/trace.rs`: every pixel traces to a record.
+  - An empty city is one frame at every moment.
+  - Each kind the city draws changes the frame.
+  - Seals, forks and unknown kinds change nothing.
+- `tests/frames/bounds.rs`: frames down to 1x1 and padded strides draw
+  without touching the padding. A frame that does not fit is refused.
+- `tests/frames/shots.rs`: writes PNGs when `DEMO_SHOTS` names a directory.
+  It uses `demo_screen_proofs`' `png.rs`.
+- `examples/bench.rs`: frame cost at the 16-agent fixture. Run it with
+  `cargo run --release --example bench [WxH]`.
+
+`vectors/terminal16.nevl` is the 16-agent load fixture: real files, dealt
+to builders by `city_feed tree` (see `userland/city_feed`).
