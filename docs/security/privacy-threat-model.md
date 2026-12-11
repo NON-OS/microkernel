@@ -6,7 +6,7 @@ The privacy promise of What NONOS is, against whom, and which test holds each pa
 A claim without a test that runs is marked so, and nothing here says more than
 its test shows.
 
-## Who we defend against
+## Who the system defends against
 
 | Who | What they hold |
 |---|---|
@@ -30,7 +30,7 @@ its test shows.
 | C6. A capsule without Network is refused every network service by the kernel | A5 | the send gate in `src/syscall/microkernel/ipc/send_caps.rs`; a booted refusal test is still to come |
 | C7. The health report states the privacy posture and carries no serial, address or other lasting identifier | A6 | still to come |
 
-## What we do not claim
+## What is not claimed
 
 - A power cut, or holding the power button, skips the RAM wipe. A panic wipes
   the kernel heap but not process memory (`src/security/zerostate/panic_wipe.rs`).

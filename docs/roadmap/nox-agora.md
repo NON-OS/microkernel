@@ -7,7 +7,7 @@ crates (broker, chunks, config, license, meter, receipt, work) and
 
 No contract is deployed and no real funds move during development.
 Everything runs on a local fork of Ethereum mainnet with the real NOX
-bytecode. Mainnet needs two independent audits and the approval of the owner.
+bytecode. Mainnet needs two independent audits and the deployer sign-off.
 
 ## Purpose
 
@@ -86,7 +86,7 @@ machines re-running, and other machines on a map reached over Nym.
 | E6 | a bounty with a hidden test vault: posted, worked by agents, judged by five machines |
 | E7 | installs weighted by bond or real use; a device farm earns nothing it did not stake |
 | E8 | every listing carries a receipt that `nonos-verify` accepts offline |
-| E9 | specification, invariants, threat model, economics and audit scope written; invariant fuzzing and symbolic checks; legal review by the owner |
+| E9 | specification, invariants, threat model, economics and audit scope written; invariant fuzzing and symbolic checks; legal review |
 | E10 | no owner, timelock, guardian, pause or proxy in any contract: a check fails the build on any privileged function, and the symbolic suite proves no caller changes a parameter |
 | E11 | the fee split proved: every fee is exactly 50% work, 20% creators, 30% team, to the wei, under fuzz and symbolic runs |
 | E12 | releases accepted only by reproduced builds and withdrawn only by a proven challenge, end to end on the fork |

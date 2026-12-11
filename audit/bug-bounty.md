@@ -34,7 +34,7 @@ The same components as the audit scope (`security-scope.md`, section 4):
  `src/security/capsule_attest/`, `src/security/kernel_attest.rs`,
  `nonos-bootloader/src/kernel_verify/self_attest.rs` and `nonos-boot-measure/src/gate/`.
 - **Enrollment and signing tools:** `nonos-stark-enroll/`, `nonos-sign/`,
- `tools/nonos-policy-approve`, `tools/nonos-key-ceremony`.
+ `tools/nonos-policy-approve`.
 - **Capsule spawn gate and identity:** `src/security/capsule_attest/`,
  `src/kernel_core/process_spawn/`, `src/security/nonos_id_cert/`,
  `src/security/capsule_manifest/`, `src/security/nonos_trust_anchor/`,
@@ -164,7 +164,7 @@ No reward. Credit at the maintainers' choice: best-practice notes, style, code t
 
 **Proposed rules for the maintainers to confirm:**
 
-- **Currency and payment:** set by ek. If paid in NOX, say so here and link the rewards page.
+- **Currency and payment:** set by the maintainers. If paid in NOX, say so here and link the rewards page.
 - **Duplicates:** the first complete report wins.
 - **Known issues:** a report of an issue already listed in,
 , or `docs/FINDINGS.md` on the day it arrives is a
@@ -179,10 +179,10 @@ No reward. Credit at the maintainers' choice: best-practice notes, style, code t
 
 When you research in good faith under this policy:
 
-- we will not take legal action against you or ask anyone else to, for that research;
-- we treat it as authorised under computer-misuse and anti-circumvention laws, as far as we can
+- the NØNOS project will not take legal action against you or ask anyone else to, for that research;
+- the project treats it as authorised under computer-misuse and anti-circumvention laws, as far as it can
  make that promise;
-- if a third party takes action against you for it, we will say publicly that you acted under
+- if a third party takes action against you for it, the project says publicly that you acted under
  this policy.
 
 Good faith means:
@@ -190,8 +190,8 @@ Good faith means:
 - you test only on machines and images you own or have permission to use, with keys you made;
 - you do not access, change or delete the data of other people;
 - you do not degrade a service anyone else relies on;
-- you stop and tell us as soon as you reach data or keys that are not yours;
-- you give us the time in section 7 before you publish.
+- you stop and tell the project as soon as you reach data or keys that are not yours;
+- you give the project the time in section 7 before you publish.
 
 If you are unsure whether something is allowed, ask first at the address below.
 
@@ -234,7 +234,7 @@ in `SECURITY.md`.
 | Advisory and reward | when the fix is on `main` and, if a release exists, in a release |
 | Public disclosure by the reporter | 90 days from the report, or earlier by agreement |
 
-- If a fix needs longer, we say why and agree a new date with you before the deadline.
+- If a fix needs longer, the project says why and agrees a new date with you before the deadline.
 - If a report is being exploited in the wild, either side may disclose sooner, after telling the
  other.
 

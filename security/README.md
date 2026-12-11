@@ -23,7 +23,7 @@ computer. Both layers commit to a Merkle root and prove membership of a context.
   granted capabilities, and the policy epoch, and verifies membership against the
   policy root before it runs.
 
-The attacker we defend against can rewrite the flashed image at rest, ship a
+The attacker the system defends against can rewrite the flashed image at rest, ship a
 different kernel, steal a genuine trailer, enroll their own kernel under their
 own root, corrupt a trailer in transit, and feed a malformed trailer to the
 parser to try to crash the boot. The gate must refuse all of it, and the parser

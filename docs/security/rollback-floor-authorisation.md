@@ -36,7 +36,7 @@ PCR 4 is the boot manager the firmware ran, which is this loader as the release 
 
 For each write the loader starts a policy session, runs PolicyCommandCode and PolicyPCR, reads the digest with PolicyGetDigest, finds the signature of the release for that digest, loads the release key with LoadExternal, checks the signature with VerifySignature, and runs PolicyAuthorize with the ticket (`authorized` in `nonos-bootloader/src/security/tpm_nv/authorize.rs`). The key handle is flushed on every path, and the session on every failure.
 
-`TPMA_NV_POLICY_DELETE` is refused on an owner index with `TPM_RC_ATTRIBUTES` (`an_owner_counter_cannot_carry_policy_delete`), so deletion is closed by the owner and lockout authorisations instead (below).
+`TPMA_NV_POLICY_DELETE` is refused on an owner index with `TPM_RC_ATTRIBUTES` (`an_owner_counter_cannot_carry_policy_delete`), so deletion is closed by the owner hierarchy and lockout authorisations instead (below).
 
 ## The release steps
 
@@ -82,7 +82,7 @@ The shadow is unauthenticated. It lies outside the sealed key and its associated
 
 ## A deleted base
 
-Before the installer seals the owner, the empty owner password deletes the base of the pair with `TPM2_NV_UndefineSpace`. The loader used to define a missing base again from the counter, so the floor began again at 0. The base is now defined before the counter is first incremented, so a counter that has been written always has its base beside it. A written counter with no base reads as deleted (`base_start` in `nonos-bootloader/src/security/tpm_nv/pair_read.rs`), and the loader refuses to boot a profile that signs its kernel, saying that the rollback record of the TPM was deleted and that a TPM clear in the firmware setup starts it again (`deleted_base` in `nonos-bootloader/src/boot/crypto/rollback/floor.rs`). A profile that does not sign its kernel boots and warns. A clear deletes both indices, the next boot starts the pair as on a new TPM, and the floor shadow holds older kernels out meanwhile. A machine whose base define failed after its counter was written, under a loader before this order, reads the same way and takes the same clear. Tests against swtpm: `userland/tpm_enroll_proofs/src/security/tpm/live/floor_base_deleted_tests.rs`.
+Before the installer seals the owner hierarchy, the empty owner password deletes the base of the pair with `TPM2_NV_UndefineSpace`. The loader used to define a missing base again from the counter, so the floor began again at 0. The base is now defined before the counter is first incremented, so a counter that has been written always has its base beside it. A written counter with no base reads as deleted (`base_start` in `nonos-bootloader/src/security/tpm_nv/pair_read.rs`), and the loader refuses to boot a profile that signs its kernel, saying that the rollback record of the TPM was deleted and that a TPM clear in the firmware setup starts it again (`deleted_base` in `nonos-bootloader/src/boot/crypto/rollback/floor.rs`). A profile that does not sign its kernel boots and warns. A clear deletes both indices, the next boot starts the pair as on a new TPM, and the floor shadow holds older kernels out meanwhile. A machine whose base define failed after its counter was written, under a loader before this order, reads the same way and takes the same clear. Tests against swtpm: `userland/tpm_enroll_proofs/src/security/tpm/live/floor_base_deleted_tests.rs`.
 
 ## Owner and lockout authorisations
 
@@ -111,15 +111,15 @@ A stop returns EIO and writes the steps done to the word of the caller. The kern
 
 The seal waits for that answer because owning the TPM shuts out any other system on the machine until a firmware clear. A person who says no leaves the owner password empty. The pair stays under the release policy, so nobody else raises the floor or rewrites the base, and deleting the base now stops the boot instead of starting the floor again (above).
 
-**What still needs the owner after SEAL.** Each owner-authorised command in the tree:
+**What still needs owner authorisation after SEAL.** Each owner-authorised command in the tree:
 
 | Command | Where | After SEAL |
 |---|---|---|
 | CreatePrimary, derived keys | `machine_key/primary.rs`, `device_secret/authorized.rs` | through the owner policy |
 | LoadExternal under the owner hierarchy | `device_secret/command.rs`, loader `tpm_nv/policy_cmd.rs` | needs no authorisation |
-| NV_DefineSpace of the protected pair | loader `tpm_nv/floor_seq.rs` | only when the pair is absent, which after SEAL takes a firmware clear, and a clear empties the owner again |
+| NV_DefineSpace of the protected pair | loader `tpm_nv/floor_seq.rs` | only when the pair is absent, which after SEAL takes a firmware clear, and a clear empties the owner authorisation again |
 | NV_DefineSpace of the legacy self-test counter | loader `tpm_nv/selftest.rs` | only when the index is absent; it now reads first |
-| NV_Read of an EK certificate by the owner | `enroll/nv_public.rs` | fails; taken only when the index lacks AUTHREAD |
+| NV_Read of an EK certificate under owner authorisation | `enroll/nv_public.rs` | fails; taken only when the index lacks AUTHREAD |
 | NV_Increment, NV_Write, NV_WriteLock of the pair | loader `tpm_nv/pair_cmd.rs` | the policy of the release, unchanged |
 
 **Who can reach the TPM.** NØNOS userland sends the TPM nothing itself: the kernel maps the register window of the TPM and builds every command (`src/security/tpm`), and every authorisation it sends is fixed, an empty password or a policy session with an empty HMAC, never a value a caller supplies. No system call makes the kernel create an object or index under the authValue of a caller. The register window of the TPM is also refused to every capsule: the ACPI region rule counts it among the hardware of the kernel (`Hardware::Tpm`, `src/hardware/broker/acpi/kernel/hardware.rs`), so neither an OperationRegion nor a platform device the ACPI capsule describes can reach it, and the MMIO grant path refuses it whatever device names it (`src/hardware/broker/mmio/forbidden_tpm.rs`). NKA-2026-006 found both paths admitting it.
@@ -152,7 +152,7 @@ Against swtpm, with the code of the loader and the kernel (`userland/tpm_enroll_
   - a TPM whose counters counted still starts the floor at 0 after a clear;
   - an owner counter cannot carry POLICY_DELETE.
 - `floor_authorisation_tests.rs`, step 1:
-  - increments and base writes without the policy are refused, by the authValue of the index and by the owner;
+  - increments and base writes without the policy are refused, by the authValue of the index and by owner authorisation;
   - after the owner and lockout are sealed, undefine and the lockout clear fail.
 - `floor_shadow_tests.rs`, step 2: raise to 5, the kernel records 5, the TPM is cleared, index 4 is refused, index 5 boots, and the floor reads 5 again.
 - `owner_state_tests.rs`: STATE on a new TPM, the owner and lockout bits, and the name check of the kernel against the pair of the loader, which also checks that the definition of the kernel is the loader byte for byte.
