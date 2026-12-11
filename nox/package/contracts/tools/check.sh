@@ -15,7 +15,6 @@ python3 tools/named_tests.py
 python3 tools/pull_only.py
 python3 tools/errors_tested.py
 python3 tools/events_tested.py
-python3 tools/kinds_parity.py
 python3 tools/capture_sim.py --check
 forge test
 if command -v halmos >/dev/null; then

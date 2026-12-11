@@ -64,6 +64,8 @@ jobs:
         run: python3 -I tools/check_no_privilege.py src/*.vy
       - name: Every external that reaches an external call is non-reentrant
         run: python3 -I tools/check_reentrancy.py src/*.vy
+      - name: The OS kind and view tables name functions of the set
+        run: python3 -I tools/kinds_parity.py
       - name: Tests, the reference comparisons required
         env:
           NOX_REQUIRE_REFERENCE: "1"

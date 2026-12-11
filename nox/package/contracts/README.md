@@ -88,7 +88,7 @@ forge test
 `tools/check.sh` runs, in order: the dependency pins, `forge fmt --check`,
 `forge build --deny warnings`, the ABI and layout drift check
 (`tools/export.py --check`), the static checks (`named_tests.py`,
-`pull_only.py`, `errors_tested.py`, `events_tested.py`, `kinds_parity.py`,
+`pull_only.py`, `errors_tested.py`, `events_tested.py`,
 `capture_sim.py --check`), the unit, fuzz and invariant suites, halmos
 when installed, and `fee_cap_proof.py` when the z3 Python module is
 installed.
@@ -97,10 +97,9 @@ With forge 1.8.6, the version `.github/workflows/nox-vyper.yml` installs
 to build this reference, `forge build` stops with "aborting due to 112
 linter warning(s)" unless given `--no-lint` or run with
 `FOUNDRY_LINT_LINT_ON_BUILD=false`; `tools/check.sh` passes neither, and
-halmos, which calls `forge build`, needs the environment variable. `tools/kinds_parity.py` fails while
-`userland/settle_proto/src/kinds.rs` lists, under kind 27, `register` and
-`reattest` signatures that NoxMachineBond does not have
-(`python3 tools/kinds_parity.py`).
+halmos, which calls `forge build`, needs the environment variable.
+The OS kind and view tables are held to the Vyper set, not to this
+reference, by `nox/vyper/tools/kinds_parity.py`.
 
 `spec/GAS.md` is written by `tools/gas_table.py`. Its deployment gas
 and code sizes reproduce with forge 1.7.1 (forge 1.8.6 reports deployment
