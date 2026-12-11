@@ -12,7 +12,7 @@ targets are [formal/proof-targets.md](../../formal/proof-targets.md).
 - Bound to code that runs. The refinement table row of each theorem names the live caller that makes it matter, and a binding into code the compiler can delete fails CI.
 - Every platform fact it rests on is a named hypothesis in the theorem statement, never an axiom.
 
-Sizes are in expert person-years and assume one to three proof engineers who know Lean and Aeneas. The sizes are calibrated against the published figures of seL4, scaled to a 10,000-line core in a memory-safe source language.
+Sizes are in expert person-years and assume one to three proof engineers who know Lean and Aeneas. The sizes are calibrated against the published seL4 figures, scaled to a 10,000-line core in a memory-safe source language.
 
 The program is about 25 to 40 person-years. Calendar time is five to eight years with a team of four or five. The milestones that pass seL4 (M5 to M9) are research, and they could slip.
 
@@ -48,7 +48,7 @@ Theorems:
 - `core_total`: `extracted.step` never returns `fail` or `div`. This rules out panics, overflows and nontermination, because Aeneas makes those explicit.
 - The shell: the lock around `step` is the only writer of `CapState`. This is a Kani/syntactic check plus a linearizability lemma under the single lock.
 
-Size: 3 to 5 person-years. the two refinement layers of seL4 took about 11 person-years for the ownership of C. Rust removes the heap-typing half of that, and Aeneas removes the C semantics.
+Size: 3 to 5 person-years. The two seL4 refinement layers took about 11 person-years for C. Ownership in Rust removes the heap-typing half of that, and Aeneas removes the C semantics.
 
 Honest limit: this proves the core, not the kernel. The kernel around it (APIC, IOMMU drivers, SMP bring-up, ACPI) stays trusted behind named interface hypotheses, as `13-migration-plan.md` already says.
 
@@ -163,7 +163,7 @@ driver_grant_bound : Reachable s → g ∈ grants s →
   liveClaim s g.owner (dev g) (epoch s) ∧ pciId (dev g) ∈ manifest g.owner
 ```
 
-It covers MMIO, PIO, IRQ and DMA grants. PIO grants exclude `0xCF8-0xCFF`. Configuration writes are limited to the claimed function command bits and the listed quirk bits (`command_rule.rs:51-63`).
+It covers MMIO, PIO, IRQ and DMA grants. PIO grants exclude `0xCF8-0xCFF`. Configuration writes are limited to the command bits of the claimed function and the listed quirk bits (`command_rule.rs:51-63`).
 
 **P4, availability (new).**
 
@@ -171,7 +171,7 @@ It covers MMIO, PIO, IRQ and DMA grants. PIO grants exclude `0xCF8-0xCFF`. Confi
 no_unprivileged_oom : a capsule with only CoreExec, IPC and Memory cannot exhaust the kernel heap
 ```
 
-This is suspected false (ledger H-06): `MkCapsuleLoad` holds five 16 MiB copies at once, and the IPC payload allocation cannot fail. The target quota-charged kernel objects make it provable.
+This is suspected false (ledger H-06): `MkCapsuleLoad` holds five 16 MiB copies at once, and the IPC payload allocation cannot fail. The quota-charged kernel objects of the target make it provable.
 
 **Basis.**
 
@@ -200,11 +200,11 @@ Option A: translation validation of rustc/LLVM output for the core object code a
 
 Option B, which is honest and cheap: state the assumption precisely in `ASSUMPTIONS.md` and pin the toolchain hash in the corpus root:
 
-- Aeneas/Charon MIR semantics match those of rustc.
+- The MIR semantics of Aeneas/Charon match those of rustc.
 - rustc and LLVM preserve the MIR semantics for this target and these flags.
 - Inline assembly (entry, context switch, about 600 lines across arches) is correct.
 
-Recommendation: do Option B now and Option A after M2. seL4 binary validation covers ARMv7 only and is not demonstrably maintained.
+Recommendation: do Option B now and Option A after M2. The binary validation of seL4 itself covers ARMv7 only and is not demonstrably maintained.
 
 ### M9. Timing channels and WCET
 

@@ -38,8 +38,8 @@ how a machine puts money behind what it signs so a stranger can rely on it.
 2. Settlement (`NoxWorkSettlement`). One escrow for every paid exchange:
    purchases, packs, pay-per-use and bounties. Payouts are pulled. The fee
    is 10% of each payment, fixed in the code: 50% to bonded machines for
-   verified work, 20% to creators by verified install, 30% to the team
-   address, which only receives.
+   verified work, 20% to creators by verified install, 30% to the
+   address of the team, which only receives.
 3. Juries. Five bonded machines, drawn at random weighted by bond, re-run
    the hidden tests or a receipt locally. The majority decides, and the
    loser of a dispute pays.
@@ -67,8 +67,8 @@ them with no further party.
 
 What a direct submitter reveals on chain: the address that sends the
 transaction and pays for it, the amount, the time and the listing or bounty
-it concerns, and, until the anonymous statement exists, the machine bond
-id. Once it exists, a STARK will hide which bonded machine made a claim; it
+it concerns, and, until the anonymous statement exists, the bond
+id of the machine. Once it exists, a STARK will hide which bonded machine made a claim; it
 will not hide the address that submits it. A user limits that linkage without a
 relayer by funding a fresh address for each use. Funding that address from
 an address already linked to the user links the two again. The contracts
@@ -80,8 +80,8 @@ Once deployed, the contracts have no owner, no timelock, no guardian, no
 pause and no proxy. Nothing in them can be changed by anyone, the team
 included:
 
-- The fee, its split, the jury fee, the minimum bond and the team
-  address are constants set at deployment. The cap on funds held grows on
+- The fee, its split, the jury fee, the minimum bond and the
+  address of the team are constants set at deployment. The cap on funds held grows on
   a schedule written into the code, by time alone.
 - A release is accepted for bonding when independent bonded machines
   reproduce its build through `NoxReleaseRegistry` and no challenge

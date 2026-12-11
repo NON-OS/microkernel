@@ -13,7 +13,7 @@ a booted image on the card itself.
 3. Deterministic GPU inference: fixed kernels, reduction order and wave
    slots, so two cards of one family produce the same tokens and receipt.
 4. The GPU is a capability: per-thought GPU memory is isolated by the IOMMU
-   and the page tables of the card, cleared between owners, and granted like
+   and the page tables of the card itself, cleared between owners, and granted like
    any other capability.
 5. Firmware is measured: every vendor blob is hashed, recorded in PCR 14,
    and never given a network path.
@@ -25,10 +25,10 @@ a booted image on the card itself.
 | G1 | AMD RDNA2 and RDNA3 driver: initialisation, memory, command submission and reset on a booted image on the card |
 | G2 | NVIDIA Ampere and Ada driver (GSP firmware path) on an RTX 3090 or 4090 |
 | G3 | Intel Arc (Xe) driver |
-| G4 | compute kernels per family (matmul, attention, Tide quantisation formats), checked against the CPU results |
+| G4 | compute kernels per family (matmul, attention, the Tide quantisation formats), checked against the CPU results |
 | G5 | Tide on GPU: SSD to RAM to VRAM streaming with peer DMA; a model larger than VRAM runs; tokens per second at 1, 8, 16 and 32 agents published |
 | G6 | deterministic GPU mode: identical tokens and receipt on two cards of one family |
-| G7 | isolation: a thought cannot read another or the VRAM of a previous owner; GPU access only by grant |
+| G7 | isolation: a thought cannot read the VRAM of another or of a previous owner; GPU access only by grant |
 | G8 | firmware measured in PCR 14, with no network path; a refusal names the blob |
 | G9 | a machine with no supported GPU runs every row on the CPU, unchanged |
 

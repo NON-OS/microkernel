@@ -15,7 +15,8 @@ route out. Each application has a choice of Tor or Nym. Onion services
 carry machine-to-machine visits and publishing; Nym carries Agora traffic,
 backups and pushes. Name resolution happens inside the tunnel.
 
-The clients are measured against Arti and C Tor, and against the client of Nym: circuit and route build time, throughput and latency on the same
+The clients are measured against Arti and C Tor, and against the Nym
+client itself: circuit and route build time, throughput and latency on the same
 machine.
 
 ## Release gates

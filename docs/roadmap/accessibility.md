@@ -12,8 +12,8 @@ mouse, with a screen reader, at any text size. Rows O-T1 to O-T8 in
   catalogue file; a missing translation shows English, never a key.
 - Languages in order: English, Spanish, French, German, Portuguese,
   Chinese, Japanese, Arabic, Russian, Hindi.
-- Right-to-left: layout mirrors through the design system direction
-  token; screenshots of every screen in Arabic are reviewed.
+- Right-to-left: layout mirrors through the direction
+  token of the design system; screenshots of every screen in Arabic are reviewed.
 - Input: every keyboard layout the user can name at setup; input methods
   for Chinese, Japanese and Korean with candidate windows.
 - Dates, numbers and currencies formatted per locale by the toolkit.
@@ -24,7 +24,7 @@ mouse, with a screen reader, at any text size. Rows O-T1 to O-T8 in
   visible focus ring; tested by a script that tabs through every screen.
 - Screen reader: every widget exposes its role, name and state to the
   accessibility tree; a screen reader capsule reads it aloud through the
-  the text of the engine to speech.
+  text to speech of the engine.
 - Contrast: at least 4.5:1 for text, checked from booted screenshots by a
   tool that measures each text run against its background.
 - Text scaling to 200% with no clipped or overlapping text.

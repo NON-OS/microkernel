@@ -29,7 +29,7 @@ flowchart LR
 ## Trust
 
 A machine trusts keys, not hosts. The keys it holds are the release
-signer (for images and the package drive) and each publisher (for
+signer key (for images and the package drive) and those of each publisher (for
 listings). No other key holder exists, and no server identity is ever a
 reason to accept bytes. The release signer ceremony and key backup are
 documented in [the Apple release signing page](../apple/release-signing.md)

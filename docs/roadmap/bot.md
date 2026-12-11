@@ -1,7 +1,7 @@
 # The NØNOS bot
 
-An agent loop that works on the repository of NØNOS and on the user
-repositories, up to a green pull request. A person always merges. It is
+An agent loop that works on the repository of NØNOS itself and on the
+repositories of the user, up to a green pull request. A person always merges. It is
 off by default. Rows BOT1 to BOT20 in
 [the release rows](../release/0.9.4/bot.md).
 
@@ -12,7 +12,7 @@ off by default. Rows BOT1 to BOT20 in
 - Tokens are fine-grained, scoped to the named repositories with the least
   permissions a pull request needs, given an expiry, held only in the
   keyring, and revoked in one press from Settings.
-- Commits are made under the pseudonym of the project with GitHub noreply
+- Commits are made under the pseudonym of the project with the GitHub noreply
   address and signed with a per-pseudonym SSH key, so they verify.
 - A scrubber reads every commit, message and pull request text before it
   leaves and refuses any host name, path, user name, time zone or locale.
@@ -43,21 +43,21 @@ flowchart LR
 ## What it never does
 
 - Push to a default branch or merge: refused by the client and by the
-  the scope of token.
+  scope of the token.
 - Touch workflows, secrets or signing files.
 - Run on battery or while the user is active.
 - Hold more than 3 open pull requests in one repository.
 
 A pull request that touches the trust path is labelled for security review.
 
-## In other people repositories
+## In the repositories of other people
 
 It says it is an automated agent, follows the CONTRIBUTING of the repository and
 any policy on AI contributions, and opens nothing where it is not wanted.
 
 ## The bar
 
-On the repository of NØNOS, over 30 days: at least 60% of its pull requests
+On the repository of NØNOS itself, over 30 days: at least 60% of its pull requests
 merged, zero reverts, every review answered within one idle window. Its
 rights are proved in Lean: no route from its box to a default branch, a
 secret or a signing file (F-19).

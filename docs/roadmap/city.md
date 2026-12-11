@@ -3,7 +3,7 @@
 Code: `capsule_desktop_shell`, `compositor`, `capsule_wm`, `toolkit`, the
 event log (`abi/event_log.md`) and the flight recorder.
 
-The City is the NØNOS desktop. It is drawn live from the state of the kernel,
+The City is the NØNOS desktop. It is drawn live from the kernel state,
 and every pixel traces to a real record. Nothing is animated from invented
 data: when nothing happens on the machine, nothing moves.
 
@@ -19,7 +19,7 @@ data: when nothing happens on the machine, nothing moves.
 | the badge of a figure | model, adapters, tokens per second, wave, spend left | `engine_wave` records |
 | wall | a capability ceiling | the kernel capability table |
 | bridge | a grant the person made | capability grant records |
-| spark on a wall | a refusal, with the reason of the kernel | refusal records |
+| spark on a wall | a refusal, with the kernel reason | refusal records |
 | power plant | Tide: waves, load, saturation | `tide_engine` |
 | harbour, ships | finished builds with receipts; unpushed commits | Vault, receipts |
 | storm | a stale backup | Vault |
@@ -30,8 +30,8 @@ data: when nothing happens on the machine, nothing moves.
 | daylight, weather | the real clock, the real load | the kernel |
 
 Every running program is also a building, so the City is the task manager:
-programs are opened, paused and stopped from it, and the kernel process
-list and the City agree on every frame.
+programs are opened, paused and stopped from it, and the process
+list of the kernel and the City agree on every frame.
 
 ## How it is fed and drawn
 
@@ -41,18 +41,18 @@ list and the City agree on every frame.
    deterministic from the project tree, so the same history draws the same
    city on every machine.
 3. The renderer draws isometric tiles and sprites on the CPU into the
-   the buffers of the compositor: SIMD blits, dirty rectangles, atlas caches, frame
-   pacing on the vblank of the display. Text goes through the toolkit at 1080p,
+   buffers of the compositor: SIMD blits, dirty rectangles, atlas caches, frame
+   pacing on the display vblank. Text goes through the toolkit at 1080p,
    4K and the panel of the M5. The target is 60 frames per second with 16 agents
    working, CPU only, with Tide running and the renderer on one core.
-4. The camera moves from world map to city, street, building, one file
-   code, and the live token stream of one agent.
+4. The camera moves from world map to city, street, building, the
+   code of one file, and the live token stream of one agent.
 5. Rewind replays the event log into a fresh model; fork starts a separate
    timeline; replay must match byte for byte.
 
 ## The open world
 
-The City is also a place people go. The city of each machine is a district of
+The City is also a place people go. Each machine city is a district of
 one public world, and the world is entered, not watched.
 
 1. Explore. The camera leaves the isometric map for a street-level view
@@ -64,14 +64,14 @@ one public world, and the world is entered, not watched.
    (plan, code, compile with the native toolchains of
    [runtimes.md](runtimes.md), test), and its building rises while it
    works, floor by floor as files land and lit as tests pass.
-3. Published, the building joins the public map. A published program
-   listing, its receipt and the shape of its building are carried by the mesh
+3. Published, the building joins the public map. The
+   listing of a published program, its receipt and the shape of its building are carried by the mesh
    ([mesh.md](mesh.md)) over Nym, with no server: each machine keeps the
    listings it has fetched, checks every one against its signature and
    receipt, and draws the districts of other machines from them. Visiting
    a district fetches nothing that is not signed by the machine that
    published it.
-4. Paid. Each listing names the bonded machine of the publisher; an install
+4. Paid. Each listing names the publisher bonded machine; an install
    settles through `NoxWorkSettlement`, and the share of the creator is paid per
    verified install ([nox-agora.md](nox-agora.md)).
 

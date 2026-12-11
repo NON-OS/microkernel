@@ -39,12 +39,12 @@ moves between machines, confines and signs.
 | [formal.md](formal.md) | formal verification against seL4 |
 | [privacy.md](privacy.md) | Tor and Nym, privacy measured |
 | [apple.md](apple.md) | native boot on the MacBook Air M5 |
-| [mesh.md](mesh.md) | the machines of the person pooled |
+| [mesh.md](mesh.md) | the machines of a person pooled |
 | [hardware.md](hardware.md) | the test machines |
 | [decentralisation.md](decentralisation.md) | everything working with no server |
 | [updates.md](updates.md) | install, two-slot updates, rollback, migration, recovery |
 | [accessibility.md](accessibility.md) | localisation and accessibility |
-| [bot.md](bot.md) | the bot: pull requests on the user repositories |
+| [bot.md](bot.md) | the bot: pull requests on the repositories of the user |
 | [supply-chain.md](supply-chain.md) | pinned dependencies, reproducible builds, SBOM, licences |
 | [release-process.md](release-process.md) | building, signing and shipping a release; vulnerabilities |
 
@@ -62,12 +62,12 @@ The release rows and their status are in
     token, joules per token, on every machine class;
   - agents against the best agent stacks on the 50-prompt benchmark;
   - the kernel against Linux and seL4: system call and IPC latency, boot
-    time, memory footprint; the formal scoreboard against seL4 proved
-    properties;
+    time, memory footprint; the formal scoreboard against the proved
+    properties of seL4;
   - the browser against Firefox and Chromium, the terminal against the
     fastest terminals, every application against what macOS, Windows and
     GNOME ship;
-  - the Tor and Nym clients against Arti, C Tor and the client of Nym.
+  - the Tor and Nym clients against Arti, C Tor and the Nym client itself.
 - The desktop at 60 frames per second at 1080p and 4K; first boot to a
   working desktop in under two minutes; no crash in a 24-hour soak.
 - Drivers at the device rated speed on real hardware.
@@ -86,5 +86,5 @@ The release rows and their status are in
 ## Evidence
 
 A row passes only on a booted image built from a commit on main, with the
-the sha256 of the image, the command, the machine and the log. Rows that show a
+sha256 of the image, the command, the machine and the log. Rows that show a
 screen carry screenshots at 1080p and 4K, or photographs on the M5.

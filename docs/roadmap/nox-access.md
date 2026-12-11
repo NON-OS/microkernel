@@ -38,12 +38,12 @@ is open (row E-12 in `docs/release/0.9.4/privacy.md`).
 
 - The set holds $NOX (`0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`) and
   deploys no token of its own. Until block 26,574,147 a 3-of-5 Safe held the
-  token transfer fee, blacklist, pause and emergency stop, and could
+  transfer fee of the token, blacklist, pause and emergency stop, and could
   upgrade it (THREAT-MODEL-FUNDS X15). The final upgrade of the token, made at
   that block, removed every one of those powers except lowering the tax and
   ended every upgrade path; `nox/vyper/tools/deploy_plan.py` refuses mainnet
   $NOX unless the code behind its proxy matches that
-  implementation pinned code hash and its upgrade path is closed.
+  pinned code hash of the implementation and its upgrade path is closed.
   An earlier design moved holders to a new token by balance snapshot; it
   was retired so that holders keep one token and claim nothing.
 - The genesis releases named at deployment are trusted for their first 180
