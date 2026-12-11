@@ -21,10 +21,8 @@
 use super::features::CpuFeatures;
 use super::state_globals::CPU_FEATURES;
 
-/// Fill the feature cache from CPUID. Idempotent; `init` fills it again later.
+/// Fill the feature cache from CPUID, once; `init` finds it filled. The
+/// features are those of CPUID, the same whichever call fills the cache.
 pub fn detect_features() {
-    let found = CpuFeatures::detect();
-    // SAFETY: called on the boot CPU before any other CPU
-    // or thread runs, so nothing reads the cache while it is written.
-    unsafe { CPU_FEATURES = found };
+    CPU_FEATURES.call_once(CpuFeatures::detect);
 }

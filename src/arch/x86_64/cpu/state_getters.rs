@@ -17,53 +17,38 @@
 use super::cache::CacheInfo;
 use super::features::{has_feature as check_feature, CpuFeatures};
 use super::identification::CpuId;
-use super::per_cpu::{PerCpuData, MAX_CPUS};
+use super::per_cpu::PerCpuData;
 use super::state_globals::*;
 use super::topology::CpuTopology;
 use super::vendor::CpuVendor;
 
+/// Before `init` has run, each of these is the empty value of the type.
 pub fn vendor() -> CpuVendor {
-    unsafe { CPU_ID.vendor }
+    cpu_id().vendor
 }
 
 pub fn cpu_id() -> CpuId {
-    unsafe { CPU_ID }
+    CPU_ID.get().copied().unwrap_or(CpuId::new())
 }
 
 pub fn features() -> CpuFeatures {
-    unsafe { CPU_FEATURES }
+    CPU_FEATURES.get().copied().unwrap_or(CpuFeatures::new())
 }
 
 pub fn cache_info() -> CacheInfo {
-    unsafe { CACHE_INFO }
+    CACHE_INFO.get().copied().unwrap_or_default()
 }
 
 pub fn topology() -> CpuTopology {
-    unsafe { TOPOLOGY }
+    TOPOLOGY.get().copied().unwrap_or_default()
 }
 
+/// CPU `cpu_id` record, once that CPU has published it.
 pub fn per_cpu_data(cpu_id: u16) -> Option<PerCpuData> {
     if cpu_id == 0 {
-        unsafe {
-            if BSP_DATA.initialized {
-                Some(BSP_DATA)
-            } else {
-                None
-            }
-        }
+        BSP_DATA.get().copied()
     } else {
-        let idx = cpu_id as usize;
-        if idx < MAX_CPUS {
-            unsafe {
-                if AP_DATA[idx].initialized {
-                    Some(AP_DATA[idx])
-                } else {
-                    None
-                }
-            }
-        } else {
-            None
-        }
+        AP_DATA.get(cpu_id as usize)?.get().copied()
     }
 }
 

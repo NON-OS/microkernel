@@ -19,7 +19,7 @@ use super::error::CpuError;
 use super::features::CpuFeatures;
 use super::frequency::{core_frequency, tsc_frequency};
 use super::identification::CpuId;
-use super::per_cpu::MAX_CPUS;
+use super::per_cpu::{PerCpuData, MAX_CPUS};
 use super::state_globals::*;
 use super::topology::CpuTopology;
 use core::sync::atomic::Ordering;
@@ -28,22 +28,20 @@ pub fn init() -> Result<(), CpuError> {
     if INITIALIZED.swap(true, Ordering::SeqCst) {
         return Err(CpuError::AlreadyInitialized);
     }
-    unsafe {
-        CPU_ID = CpuId::detect();
-        CPU_FEATURES = CpuFeatures::detect();
-        CACHE_INFO = CacheInfo::detect();
-        TOPOLOGY = CpuTopology::detect();
-        let tsc_freq = tsc_frequency();
-        let core_freq = core_frequency();
-        BSP_DATA.cpu_id = 0;
-        BSP_DATA.apic_id = CPU_ID.apic_id as u32;
-        BSP_DATA.tsc_frequency = tsc_freq;
-        BSP_DATA.core_frequency = core_freq;
-        BSP_DATA.features = CPU_FEATURES;
-        BSP_DATA.cache = CACHE_INFO;
-        BSP_DATA.initialized = true;
-        CPU_COUNT.store(1, Ordering::Release);
-    }
+    let id = *CPU_ID.call_once(CpuId::detect);
+    let features = *CPU_FEATURES.call_once(CpuFeatures::detect);
+    let cache = *CACHE_INFO.call_once(CacheInfo::detect);
+    TOPOLOGY.call_once(CpuTopology::detect);
+    let mut bsp = PerCpuData::new();
+    bsp.cpu_id = 0;
+    bsp.apic_id = id.apic_id as u32;
+    bsp.tsc_frequency = tsc_frequency();
+    bsp.core_frequency = core_frequency();
+    bsp.features = features;
+    bsp.cache = cache;
+    bsp.initialized = true;
+    BSP_DATA.call_once(|| bsp);
+    CPU_COUNT.store(1, Ordering::Release);
     Ok(())
 }
 
@@ -56,16 +54,16 @@ pub unsafe fn init_ap(cpu_id: u16, apic_id: u32) -> Result<(), CpuError> {
     unsafe {
         super::super::gdt::init_ap(cpu_id as u32).map_err(|_| CpuError::InvalidCpuId)?;
     }
-    let idx = cpu_id as usize;
-    unsafe {
-        AP_DATA[idx].cpu_id = cpu_id;
-        AP_DATA[idx].apic_id = apic_id;
-        AP_DATA[idx].tsc_frequency = tsc_frequency();
-        AP_DATA[idx].core_frequency = core_frequency();
-        AP_DATA[idx].features = CpuFeatures::detect();
-        AP_DATA[idx].cache = CacheInfo::detect();
-        AP_DATA[idx].initialized = true;
-    }
+    let mut data = PerCpuData::new();
+    data.cpu_id = cpu_id;
+    data.apic_id = apic_id;
+    data.tsc_frequency = tsc_frequency();
+    data.core_frequency = core_frequency();
+    data.features = CpuFeatures::detect();
+    data.cache = CacheInfo::detect();
+    data.initialized = true;
+    // Published whole: a reader on another CPU sees all of it or none.
+    AP_DATA[cpu_id as usize].call_once(|| data);
     CPU_COUNT.fetch_add(1, Ordering::Release);
     Ok(())
 }

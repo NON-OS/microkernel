@@ -80,6 +80,10 @@ mod class_mask_follow_tests;
 #[path = "phys_own_frames_tests.rs"]
 mod phys_own_frames_tests;
 
+/// The CPU state is published once, read without unsafe.
+#[path = "cpu_state_once_tests.rs"]
+mod cpu_state_once_tests;
+
 /// A second, read-only disk kept per role, never the NONOS disk.
 #[path = "data_drive/mod.rs"]
 pub mod data_drive;

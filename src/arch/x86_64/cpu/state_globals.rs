@@ -14,44 +14,28 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The CPU identity, features, caches and topology, and each CPU
+//! record, each written once and read after: a spin::Once publishes the value
+//! with release and acquire, so no reader sees one half written and no
+//! `static mut` is read while another CPU writes it.
+
 use super::cache::CacheInfo;
 use super::features::CpuFeatures;
 use super::identification::CpuId;
 use super::per_cpu::{PerCpuData, MAX_CPUS};
 use super::topology::CpuTopology;
 use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use spin::Once;
 
-pub static mut BSP_DATA: PerCpuData = PerCpuData::new();
-pub static mut AP_DATA: [PerCpuData; MAX_CPUS] = {
-    const INIT: PerCpuData = PerCpuData::new();
+pub static BSP_DATA: Once<PerCpuData> = Once::new();
+pub static AP_DATA: [Once<PerCpuData>; MAX_CPUS] = {
+    const INIT: Once<PerCpuData> = Once::new();
     [INIT; MAX_CPUS]
 };
-pub static mut CPU_ID: CpuId = CpuId::new();
-pub static mut CPU_FEATURES: CpuFeatures = CpuFeatures::new();
-pub static mut CACHE_INFO: CacheInfo = CacheInfo {
-    l1d_size: 0,
-    l1d_line_size: 0,
-    l1d_assoc: 0,
-    l1i_size: 0,
-    l1i_line_size: 0,
-    l1i_assoc: 0,
-    l2_size: 0,
-    l2_line_size: 0,
-    l2_assoc: 0,
-    l3_size: 0,
-    l3_line_size: 0,
-    l3_assoc: 0,
-    line_size: 64,
-};
-pub static mut TOPOLOGY: CpuTopology = CpuTopology {
-    packages: 0,
-    cores_per_package: 0,
-    threads_per_core: 0,
-    logical_processors: 0,
-    physical_cores: 0,
-    smt_width: 0,
-    core_width: 0,
-};
+pub static CPU_ID: Once<CpuId> = Once::new();
+pub static CPU_FEATURES: Once<CpuFeatures> = Once::new();
+pub static CACHE_INFO: Once<CacheInfo> = Once::new();
+pub static TOPOLOGY: Once<CpuTopology> = Once::new();
 pub static INITIALIZED: AtomicBool = AtomicBool::new(false);
 pub static CPU_COUNT: AtomicU32 = AtomicU32::new(0);
 
