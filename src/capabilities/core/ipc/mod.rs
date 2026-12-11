@@ -25,12 +25,14 @@
 
 mod cancel;
 mod meet;
+mod notify;
 mod reply;
 mod rule;
 mod transfer;
 mod types;
 
 pub use cancel::cancel_gone;
+pub use notify::{signal, wait, Notes, RIGHT_SIGNAL, RIGHT_WAIT};
 pub use reply::reply;
 pub use transfer::transfer;
 pub use rule::{receive, send};

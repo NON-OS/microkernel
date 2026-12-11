@@ -103,6 +103,7 @@ pub enum IpcError {
     BadHandle,
     Empty,
     NotEndpoint,
+    NotNotification,
     NoRight,
     OwesReply,
     NoCaller,
