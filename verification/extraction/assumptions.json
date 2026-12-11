@@ -35307,6 +35307,58 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.RsdpChecksum.add_bytes_loop_spec",
+  "file": "NonosExtraction/RsdpChecksumRefinement.lean",
+  "area": "Rsdp",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.RsdpChecksum.add_le_loop_spec",
+  "file": "NonosExtraction/RsdpChecksumRefinement.lean",
+  "area": "Rsdp",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.RsdpChecksum.tableBytes_length",
+  "file": "NonosExtraction/RsdpChecksumRefinement.lean",
+  "area": "Rsdp",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.RsdpChecksum.validate_extended_checksum_spec",
+  "file": "NonosExtraction/RsdpChecksumRefinement.lean",
+  "area": "Rsdp",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.RtcBcd.bcd_to_bin_is_tens_nibble_times_ten_plus_units_nibble",
   "file": "NonosExtraction/RtcBcdRefinement.lean",
   "area": "Rtc",

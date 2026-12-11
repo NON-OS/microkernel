@@ -5,7 +5,7 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 | | |
 |---|---|
 | Crates | 475, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 106 |
+| With a refinement theorem | 107 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -24,6 +24,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `arch_x86_64_acpi_hw_power_button_arm` | `src/arch/x86_64/acpi/hw/power_button_arm.rs` | `NonosExtraction.ModArchX8664AcpiHwPowerButtonArm` | `Pm1PortRefinement` |
 | `arch_x86_64_acpi_parser_other_srat_decode` | `src/arch/x86_64/acpi/parser/other/srat_decode.rs` | `NonosExtraction.ModArchX8664AcpiParserOtherSratDecode` | `SratWordsRefinement` |
 | `arch_x86_64_acpi_parser_other_unit_base` | `src/arch/x86_64/acpi/parser/other/unit_base.rs` | `NonosExtraction.ModArchX8664AcpiParserOtherUnitBase` | `UnitBaseCheckRefinement` |
+| `arch_x86_64_acpi_tables_rsdp_extended` | `src/arch/x86_64/acpi/tables/rsdp_extended.rs` | `NonosExtraction.ModArchX8664AcpiTablesRsdpExtended` | `RsdpChecksumLoopsRefinement` |
 | `arch_x86_64_cpu_hybrid` | `src/arch/x86_64/cpu/hybrid.rs` | `NonosExtraction.ModArchX8664CpuHybrid` | `CpuHybridRefinement` |
 | `arch_x86_64_hypervisor_backdoor_rule` | `src/arch/x86_64/hypervisor/backdoor_rule.rs` | `NonosExtraction.ModArchX8664HypervisorBackdoorRule` | `BackdoorCallRefinement` |
 | `arch_x86_64_hypervisor_hv_ring` | `src/arch/x86_64/hypervisor/hv/ring.rs` | `NonosExtraction.ModArchX8664HypervisorHvRing` | `SynicRingRefinement` |
