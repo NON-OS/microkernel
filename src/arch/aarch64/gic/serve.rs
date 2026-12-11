@@ -37,7 +37,9 @@ pub fn acknowledge_interrupt() -> Option<Acked> {
 /// no other FIQ source is known yet, so either gives None.
 pub fn acknowledge_fiq() -> Option<Acked> {
     match version()? {
-        GicVersion::V3 => icc::acknowledge_group0().map(|intid| Acked { intid, raw: intid | RAW_GROUP0 }),
+        GicVersion::V3 => {
+            icc::acknowledge_group0().map(|intid| Acked { intid, raw: intid | RAW_GROUP0 })
+        }
         GicVersion::V2 => None,
     }
 }

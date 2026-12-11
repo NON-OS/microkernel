@@ -41,8 +41,8 @@ mod stack_window;
 mod state;
 pub mod table;
 mod tables_build;
-mod thread_stacks;
 mod text_guard;
+mod thread_stacks;
 mod tlb;
 pub mod tlbi_operand;
 pub(in crate::arch::aarch64) mod trampoline;
@@ -61,9 +61,11 @@ pub(in crate::arch::aarch64) use kernel_va::{devices_high, high_mapped};
 pub use kernel_va::{image_pa, io, runs_high};
 pub use map::map_page;
 pub use secondary::{publish_for_secondaries, published_root};
-pub use thread_stacks::{alloc_thread_stack, free_thread_stack, thread_stacks_in_use, ThreadStackError, THREAD_SLOTS};
 pub use stack_window::{cpu_stack_top, in_window, CPU_SLOTS, STACK_SIZE, STACK_SLOT, STACK_WINDOW};
 pub use table::PageTable;
+pub use thread_stacks::{
+    alloc_thread_stack, free_thread_stack, thread_stacks_in_use, ThreadStackError, THREAD_SLOTS,
+};
 pub use tlb::{flush_tlb_all, flush_tlb_asid, flush_tlb_page};
 pub use translation::virt_to_phys;
 pub use ttbr::{read_ttbr0, read_ttbr1, set_ttbr0, set_ttbr1};

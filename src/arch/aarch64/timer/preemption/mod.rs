@@ -22,7 +22,7 @@ mod handler;
 mod install;
 mod state;
 
-pub use install::{arm_on_secondary, install_on_cpu};
-pub use state::{configure, is_preemption_tick, tick_line};
 #[cfg(feature = "nonos-proof-timer-fiq")]
 pub use fiq_proof::count_fiq_tick;
+pub use install::{arm_on_secondary, install_on_cpu};
+pub use state::{configure, is_preemption_tick, tick_line};

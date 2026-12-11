@@ -25,7 +25,9 @@ mod priority;
 mod sgi;
 mod sgi_write;
 
-pub use ack::{acknowledge_group0, acknowledge_interrupt, drop_priority, end_group0, end_interrupt};
+pub use ack::{
+    acknowledge_group0, acknowledge_interrupt, drop_priority, end_group0, end_interrupt,
+};
 pub use binary_point::{binary_point, set_binary_point};
 pub use init::{enable_group0, init};
 pub use priority::{running_priority, set_priority_mask};

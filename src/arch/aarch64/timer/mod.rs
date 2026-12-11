@@ -37,11 +37,11 @@ pub use generic::{current_count, frequency, nanoseconds_to_ticks, ticks_to_nanos
 pub use init::{init_timer, init_timer_cpu};
 pub use interrupt::handle_timer_interrupt;
 pub use physical::{set_physical_timer, PhysicalTimer};
+#[cfg(feature = "nonos-proof-timer-fiq")]
+pub use preemption::count_fiq_tick;
 pub use preemption::{
     arm_on_secondary, configure as configure_preemption_intid, install_on_cpu, is_preemption_tick,
     tick_line,
 };
-#[cfg(feature = "nonos-proof-timer-fiq")]
-pub use preemption::count_fiq_tick;
 pub use state::describe_tree_frequency;
 pub use virtual_timer::{set_virtual_timer, VirtualTimer};

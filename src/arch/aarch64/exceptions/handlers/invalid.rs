@@ -30,7 +30,10 @@ const KIND_SERROR: u64 = 3;
 /// Called only by the EL1 vector stub, with `frame` the frame it just saved
 /// on the stack of this CPU, live and unaliased until this returns.
 #[no_mangle]
-pub(crate) unsafe extern "C" fn aarch64_exc_invalid_sp0(frame: *mut ExceptionFrame, kind: u64) -> ! {
+pub(crate) unsafe extern "C" fn aarch64_exc_invalid_sp0(
+    frame: *mut ExceptionFrame,
+    kind: u64,
+) -> ! {
     // SAFETY: the frame of the vector stub, live and unaliased (this fn contract).
     let frame = unsafe { &*frame };
     match kind {
@@ -45,7 +48,10 @@ pub(crate) unsafe extern "C" fn aarch64_exc_invalid_sp0(frame: *mut ExceptionFra
 /// Called only by the EL1 vector stub, with `frame` the frame it just saved
 /// on the stack of this CPU, live and unaliased until this returns.
 #[no_mangle]
-pub(crate) unsafe extern "C" fn aarch64_exc_invalid_aarch32(frame: *mut ExceptionFrame, kind: u64) -> ! {
+pub(crate) unsafe extern "C" fn aarch64_exc_invalid_aarch32(
+    frame: *mut ExceptionFrame,
+    kind: u64,
+) -> ! {
     // SAFETY: the frame of the vector stub, live and unaliased (this fn contract).
     let frame = unsafe { &*frame };
     match kind {

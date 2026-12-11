@@ -29,7 +29,11 @@ const MSI_SETSPI_NS: u64 = 0x040;
 /// Take the frame at `base`, raising `count` SPIs from `first`, or, with
 /// `count` zero, the ones its `MSI_TYPER` reports. Returns the physical
 /// address of the doorbell a device writes an INTID to.
-pub(in crate::arch::aarch64::gic) fn bring_up(base: u64, first: u32, count: u32) -> Result<u64, &'static str> {
+pub(in crate::arch::aarch64::gic) fn bring_up(
+    base: u64,
+    first: u32,
+    count: u32,
+) -> Result<u64, &'static str> {
     let (first, count) = if count != 0 {
         (first, count)
     } else {

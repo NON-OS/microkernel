@@ -20,7 +20,5 @@
 pub(super) mod access;
 pub(super) mod fences;
 
-pub(crate) use access::{
-    read_acquire, read_relaxed, write_relaxed, write_release,
-};
+pub(crate) use access::{read_acquire, read_relaxed, write_relaxed, write_release};
 pub(crate) use fences::{fence_full, fence_reads, fence_writes};

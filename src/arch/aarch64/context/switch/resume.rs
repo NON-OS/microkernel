@@ -28,7 +28,10 @@ use crate::process::scheduler::preemption::{set_time_slice, DEFAULT_TIME_SLICE};
 
 use super::address_space::swap_address_space;
 
-pub(super) fn try_resume(pcb: Arc<ProcessControlBlock>, pid: u32) -> Option<Arc<ProcessControlBlock>> {
+pub(super) fn try_resume(
+    pcb: Arc<ProcessControlBlock>,
+    pid: u32,
+) -> Option<Arc<ProcessControlBlock>> {
     let taken = pcb.saved_user_context.lock().take();
     let mut saved = match taken {
         Some(s) => s,
