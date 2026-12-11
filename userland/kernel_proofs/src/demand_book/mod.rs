@@ -23,3 +23,5 @@
 pub mod book;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod glue_tests;
