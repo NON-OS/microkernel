@@ -55,7 +55,7 @@ fn connect_host(pid: u32, op: u16, req: &Request, body: &[u8], tx: &mut [u8]) {
     };
     // Off Direct a stream goes through the tunnel by name, so the exit
     // resolves it and net.dns is never asked.
-    match connect_way(kind == Kind::Mixnet, kind == Kind::Stream, parse_ipv4(host)) {
+    match connect_way(pid, kind == Kind::Mixnet, kind == Kind::Stream, parse_ipv4(host)) {
         Way::Tunnel => {
             let ip = parse_ipv4(host).unwrap_or([0; 4]);
             let blocking = op == OP_CONNECT_HOST;
@@ -65,7 +65,7 @@ fn connect_host(pid: u32, op: u16, req: &Request, body: &[u8], tx: &mut [u8]) {
         Way::Direct => {}
     }
     let resolve = |name: &[u8]| dns::resolve_a(state::dns(), name);
-    match host_target(kind == Kind::Mixnet, host, direct_chosen, resolve) {
+    match host_target(kind == Kind::Mixnet, host, || direct_chosen(pid), resolve) {
         Ok(ip) => finish_host::finish(pid, op, req, key, ip, port, tx),
         Err(errno) => {
             if errno == E_NAME_REFUSED {

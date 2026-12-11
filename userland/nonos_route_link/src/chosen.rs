@@ -28,7 +28,13 @@ use crate::pick::{install_route, pick, private_only, Route};
 
 impl Route {
     pub fn chosen() -> Route {
-        pick(nonos_route_choice::read(), lookup(b"net.socks5"), lookup(b"net.anon"))
+        Route::for_choice(nonos_route_choice::read())
+    }
+
+    /* The route for `chosen`, a choice already read: an app
+     * (nonos_route_choice::read_for), as net.sockets asks for its callers. */
+    pub fn for_choice(chosen: nonos_route_choice::Chosen) -> Route {
+        pick(chosen, lookup(b"net.socks5"), lookup(b"net.anon"))
     }
 
     /* The route the RPC of a wallet takes (`private_only`): Nym or Tor, never Direct. */

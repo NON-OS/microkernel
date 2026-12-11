@@ -79,3 +79,6 @@ mod watch_tests;
 mod bind_tests;
 #[cfg(test)]
 mod tcp_read_tests;
+
+#[cfg(test)]
+mod app_service_tests;

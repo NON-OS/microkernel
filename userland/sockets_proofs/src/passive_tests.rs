@@ -49,7 +49,7 @@ fn a_listen_off_the_direct_route_is_refused() {
     assert_eq!(listen_route(|| true), Ok(()));
     assert_eq!(listen_route(|| false), Err(E_NO_TRANSPORT));
     let at = |s: &str| LISTEN.find(s).unwrap_or_else(|| panic!("{s} is gone"));
-    assert!(at("listen_route(direct_chosen)") < at("tcp::listen(state::tcp(), port)"));
+    assert!(at("listen_route(|| direct_chosen(pid))") < at("tcp::listen(state::tcp(), port)"));
 }
 
 #[test]
@@ -62,7 +62,7 @@ fn only_nsh_front_may_listen() {
     assert!(!listener_allowed(FRONT, None), "nsh.front not registered");
     assert!(!listener_allowed(0, Some(0)), "pid 0 is no registration");
     let at = |s: &str| LISTEN.find(s).unwrap_or_else(|| panic!("{s} is gone"));
-    assert!(at("listener_allowed(pid, nsh_front_pid())") < at("listen_route(direct_chosen)"));
+    assert!(at("listener_allowed(pid, nsh_front_pid())") < at("listen_route(|| direct_chosen(pid))"));
     assert!(at("listen_port(&sock)") < at("listener_allowed(pid, nsh_front_pid())"));
     assert!(LISTEN.contains("b\"nsh.front\""));
 }
@@ -82,7 +82,7 @@ fn only_a_bound_stream_socket_with_no_transport_listens() {
     connected.transport_handle = 3;
     assert_eq!(listen_port(&connected), Err(E_ALREADY_BOUND), "a connection would leak");
     let at = |s: &str| LISTEN.find(s).unwrap_or_else(|| panic!("{s} is gone"));
-    assert!(at("listen_port(&sock)") < at("listen_route(direct_chosen)"));
+    assert!(at("listen_port(&sock)") < at("listen_route(|| direct_chosen(pid))"));
 }
 
 #[test]

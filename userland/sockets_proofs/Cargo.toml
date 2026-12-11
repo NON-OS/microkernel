@@ -16,5 +16,7 @@ publish = false
 path = "src/lib.rs"
 
 [dependencies]
+# The optional apps, which a caller is matched to for its own network.
+nonos_policy_proto = { path = "../policy_proto" }
 nonos_libc = { package = "net_proofs_shim", path = "../net_proofs/shim" }
 spin ={ version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }

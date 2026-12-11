@@ -45,7 +45,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     if !listener_allowed(pid, nsh_front_pid()) {
         return status(pid, req, E_NO_TRANSPORT, tx);
     }
-    if let Err(errno) = listen_route(direct_chosen) {
+    if let Err(errno) = listen_route(|| direct_chosen(pid)) {
         return status(pid, req, errno, tx);
     }
     let transport = match tcp::listen(state::tcp(), port) {

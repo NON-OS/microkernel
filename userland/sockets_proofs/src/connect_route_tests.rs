@@ -54,12 +54,12 @@ fn a_mixnet_connect_never_asks_the_route() {
 
 #[test]
 fn every_connect_asks_before_it_reaches_a_transport() {
-    let ask = "connect_way(sock.kind == Kind::Mixnet, sock.kind == Kind::Stream, Some(ip))";
+    let ask = "connect_way(pid, sock.kind == Kind::Mixnet, sock.kind == Kind::Stream, Some(ip))";
     assert!(at(CONNECT, ask) < at(CONNECT, "update_stream::update_stream("));
     assert!(at(CONNECT, ask) < at(CONNECT, "update_datagram::update_datagram("));
     assert!(at(CONNECT_NB, ask) < at(CONNECT_NB, "update_stream_nb::update_stream_nb("));
     assert!(at(CONNECT_NB, ask) < at(CONNECT_NB, "update_datagram::update_datagram("));
-    let by_name = "connect_way(kind == Kind::Mixnet, kind == Kind::Stream, parse_ipv4(host))";
+    let by_name = "connect_way(pid, kind == Kind::Mixnet, kind == Kind::Stream, parse_ipv4(host))";
     assert!(at(CONNECT_HOST, by_name) < at(CONNECT_HOST, "dns::resolve_a("));
     assert!(at(CONNECT_HOST, by_name) < at(CONNECT_HOST, "finish_host::finish("));
 }
@@ -77,7 +77,7 @@ fn a_tunnel_by_name_carries_the_name_and_never_asks_net_dns() {
 
 #[test]
 fn the_route_is_the_persons_choice_and_a_refusal_is_said() {
-    assert!(CHOSEN.contains("addr_route(mixnet, stream, dest, direct_chosen)"));
+    assert!(CHOSEN.contains("addr_route(mixnet, stream, dest, || direct_chosen(pid))"));
     assert!(CHOSEN
         .contains("[SOCKETS] connect refused: the chosen network is not Direct, \\\nand no Tor"));
     assert!(CHOSEN.contains("[SOCKETS] connect refused"));

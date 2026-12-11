@@ -19,6 +19,7 @@
 use nonos_libc::mk_debug;
 
 use super::addr_route::{addr_route, Way};
+use super::app_route::chosen_for;
 use crate::protocol::E_BAD_ADDR;
 
 /* Said once per refusal, without the address, which the log does not keep. */
@@ -27,16 +28,17 @@ and neither anonymity network carries a datagram socket\n";
 const LOCAL_REFUSED: &[u8] = b"[SOCKETS] connect refused: the chosen network is not Direct, \
 and no Tor or Nym exit reaches a local or private address\n";
 
-/// Whether the chosen network is Direct, asked afresh each time and mapped
-/// by nonos_route_choice alone.
-pub fn direct_chosen() -> bool {
-    nonos_route_choice::read().choice.is_direct()
+/// Whether the network `pid` leaves through is Direct: the route of its app
+/// over the default of the person (app_route), asked afresh each time and
+/// mapped by nonos_route_choice alone.
+pub fn direct_chosen(pid: u32) -> bool {
+    chosen_for(pid).choice.is_direct()
 }
 
-/// Where a connect on a socket of this kind goes, said in the log when
-/// refused (`addr_route` holds the rule).
-pub fn connect_way(mixnet: bool, stream: bool, dest: Option<[u8; 4]>) -> Way {
-    let way = addr_route(mixnet, stream, dest, direct_chosen);
+/// Where a connect by `pid` on a socket of this kind goes, said in the log
+/// when refused (`addr_route` holds the rule).
+pub fn connect_way(pid: u32, mixnet: bool, stream: bool, dest: Option<[u8; 4]>) -> Way {
+    let way = addr_route(mixnet, stream, dest, || direct_chosen(pid));
     match way {
         Way::Refused(E_BAD_ADDR) => mk_debug(LOCAL_REFUSED.as_ptr(), LOCAL_REFUSED.len()),
         Way::Refused(_) => mk_debug(CONNECT_REFUSED.as_ptr(), CONNECT_REFUSED.len()),

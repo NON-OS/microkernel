@@ -51,8 +51,8 @@ fn a_listener_opens_only_on_the_direct_route() {
 
 #[test]
 fn the_route_is_asked_before_net_tcp() {
-    let gate = LISTEN.find("listen_route(direct_chosen)").expect("listen asks the route");
+    let gate = LISTEN.find("listen_route(|| direct_chosen(pid))").expect("listen asks the route");
     let tcp = LISTEN.find("tcp::listen(").expect("listen asks net.tcp");
     assert!(gate < tcp, "net.tcp is asked before the route is");
-    assert!(LISTEN.contains("if let Err(errno) = listen_route(direct_chosen) {\n        return status(pid, req, errno, tx);"));
+    assert!(LISTEN.contains("if let Err(errno) = listen_route(|| direct_chosen(pid)) {\n        return status(pid, req, errno, tx);"));
 }

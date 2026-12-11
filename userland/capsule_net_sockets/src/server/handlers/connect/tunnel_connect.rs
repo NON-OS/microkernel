@@ -43,7 +43,9 @@ pub fn tunnel_connect(
     tx: &mut [u8],
 ) {
     let owed = blocking.then(|| Owed { ipc: current(), op, request_id: req.request_id });
-    let mut errno = tunnel::begin(key, Route::chosen(), host, ip, port, owed);
+    // The network the grant of the caller names, or the default (app_route).
+    let route = Route::for_choice(super::super::app_route::chosen_for(pid));
+    let mut errno = tunnel::begin(key, route, host, ip, port, owed);
     if errno == E_OK {
         let marked = SOCKETS.with(key, |s| {
             s.remote = Some(RemoteAddr4 { ip, port });
