@@ -19,8 +19,8 @@
 //! in 16 bit lanes so one multiply blends all three.
 
 use alloc::vec;
-use alloc::vec::Vec;
 
+use crate::lanes::{axis, lerp, sat, NONE};
 use crate::tile::{Tile, COVER};
 
 /// Where the tile lands: its top left in frame pixels, and tile pixels per
@@ -29,36 +29,6 @@ pub struct Place {
     pub x0: f32,
     pub y0: f32,
     pub scale: f32,
-}
-
-const NONE: u32 = u32::MAX;
-
-/// For each of `n` frame pixels along an axis: the sample it reads and its
-/// weight toward the next, in 256ths; NONE where it falls outside.
-fn axis(n: usize, scale: f32, off: f32, max: usize) -> Vec<(u32, u32)> {
-    (0..n)
-        .map(|i| {
-            let f = (i as f32 + 0.5 - off) * scale - 0.5;
-            if f < 0.0 || f >= (max - 1) as f32 {
-                (NONE, 0)
-            } else {
-                (f as u32, ((f - (f as u32) as f32) * 256.0) as u32)
-            }
-        })
-        .collect()
-}
-
-/// From `a` toward `b` by `t` of 256, all three lanes in one multiply; no
-/// lane can carry into the next.
-fn lerp(a: u64, b: u64, t: u32) -> u64 {
-    let t = t as u64;
-    ((a * (256 - t) + b * t) >> 8) & 0x00FF_00FF_00FF
-}
-
-/// Each lane over 255 back to 255.
-fn sat(c: u64) -> u64 {
-    let lane = |s: u32| ((c >> s) & 0x1FF).min(255) << s;
-    lane(32) | lane(16) | lane(0)
 }
 
 pub fn composite(
@@ -74,31 +44,66 @@ pub fn composite(
     let ts = tile.size as usize;
     let cover = tile.plane(COVER);
     let edge = |v: (u32, u32), n: usize| if v.0 == NONE { ((n - 1) as u32, 0) } else { v };
-    let (bx, by) = (axis(w as usize, 0.25, 0.0, qw + 1), axis(h as usize, 0.25, 0.0, qh + 1));
+    let by = axis(h as usize, 0.25, 0.0, qh + 1);
     let (tx, ty) = (axis(w as usize, at.scale, at.x0, ts), axis(h as usize, at.scale, at.y0, ts));
-    let mut row = vec![0u64; qw];
+    /* The columns the tile covers, one span for every row. */
+    let xa = tx.iter().position(|t| t.0 != NONE).unwrap_or(w as usize);
+    let xb = tx.iter().rposition(|t| t.0 != NONE).map_or(xa, |x| x + 1);
+    let (mut row, mut wide) = (vec![0u64; qw], vec![0u64; qw * 4]);
+    let span = xb - xa;
+    let (mut upper, mut lower) = (vec![0u64; span], vec![0u64; span]);
+    let (mut ucover, mut lcover) = (vec![0u8; span], vec![0u8; span]);
+    let mut cached = usize::MAX;
+    let across = |out: &mut [u64], cov: &mut [u8], j: usize| {
+        let j = j.min(ts - 1);
+        for (k, x) in (xa..xb).enumerate() {
+            let (txi, txw) = tx[x];
+            let a = j * ts + txi as usize;
+            out[k] = lerp(mk[a], mk[a + 1], txw);
+            cov[k] = cover[a];
+        }
+    };
     for y in 0..h as usize {
         let (byi, byw) = edge(by[y], qh);
         let (r0, r1) = (byi as usize * qw, (byi as usize + 1).min(qh - 1) * qw);
         for (i, v) in row.iter_mut().enumerate() {
             *v = lerp(bg[r0 + i], bg[r1 + i], byw);
         }
+        /* Four times as wide, by the fixed weights a quarter size sample
+        spreads over its four pixels: 5/8 and 7/8 of the way from the
+        sample before, 1/8 and 3/8 toward the one after. */
+        for i in 0..qw {
+            let (p, c, n) = (row[i.saturating_sub(1)], row[i], row[(i + 1).min(qw - 1)]);
+            wide[i * 4] = lerp(p, c, 160);
+            wide[i * 4 + 1] = lerp(p, c, 224);
+            wide[i * 4 + 2] = lerp(c, n, 32);
+            wide[i * 4 + 3] = lerp(c, n, 96);
+        }
         let (tyi, tyw) = ty[y];
-        let out = &mut px[y * stride..y * stride + w as usize];
-        for (x, o) in out.iter_mut().enumerate() {
-            let (bxi, bxw) = edge(bx[x], qw);
-            let i = bxi as usize;
-            let mut c = lerp(row[i], row[(i + 1).min(qw - 1)], bxw);
-            let (txi, txw) = tx[x];
-            if txi != NONE && tyi != NONE {
-                let (i, j) = (txi as usize, tyi as usize);
-                let (a, b) = (j * ts + i, (j + 1) * ts + i);
-                let m = lerp(lerp(mk[a], mk[a + 1], txw), lerp(mk[b], mk[b + 1], txw), tyw);
-                let cv = cover[a] as u32;
+        if tyi != NONE {
+            let j = tyi as usize;
+            /* Tile rows j and j + 1 across the span, interpolated along x
+            once and kept while the screen rows stay between them. */
+            if cached != j {
+                if cached.wrapping_add(1) == j {
+                    core::mem::swap(&mut upper, &mut lower);
+                    core::mem::swap(&mut ucover, &mut lcover);
+                } else {
+                    across(&mut upper, &mut ucover, j);
+                }
+                across(&mut lower, &mut lcover, j + 1);
+                cached = j;
+            }
+            for (k, x) in (xa..xb).enumerate() {
+                let m = lerp(upper[k], lower[k], tyw);
+                let cv = ucover[k] as u32;
                 /* What the mark leaves of the background, plus the mark,
                 already weighted by its coverage when it was lit. */
-                c = sat(lerp(c, 0, cv + (cv >> 7)) + m);
+                wide[x] = sat(lerp(wide[x], 0, cv + (cv >> 7)) + m);
             }
+        }
+        let out = &mut px[y * stride..y * stride + w as usize];
+        for (o, &c) in out.iter_mut().zip(&wide) {
             *o = 0xFF00_0000
                 | ((c >> 16) & 0xFF_0000) as u32
                 | ((c >> 8) & 0xFF00) as u32

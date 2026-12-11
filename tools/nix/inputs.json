@@ -72,7 +72,8 @@
   "include": [
    ".cargo",
    "nonos-boot-scene",
-   "nonos-brand-spec"
+   "nonos-brand-spec",
+   "userland/inflate"
   ],
   "md": [],
   "signed": []

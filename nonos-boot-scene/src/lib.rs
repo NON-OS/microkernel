@@ -37,6 +37,7 @@ mod fastfield;
 pub mod frame;
 mod front;
 pub mod glyphs;
+mod lanes;
 pub mod light;
 pub mod look;
 pub mod math;

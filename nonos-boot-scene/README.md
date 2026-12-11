@@ -78,7 +78,12 @@ each row stored as differences and the whole deflated, 240 KiB
   the light behind the mark from column and row tables;
 - both are toned once at their own size, and `composite.rs` scales them
   onto the frame, three channels to a word in 16 bit lanes so one multiply
-  blends all three.
+  blends all three (`lanes.rs`): the background four times wider by the
+  fixed weights a quarter size sample spreads over its four pixels, the
+  tile only over the columns it covers, each tile row interpolated along x
+  once and kept while the screen rows stay between it and the next;
+- the mark is lit again only when its light changes; between beats the
+  last lit tile stands.
 
 ## Cost
 
@@ -94,8 +99,8 @@ The runtime path from the tile (`tests/runtime.rs`, feature `bake`):
 
 | | frame, p50 | frame, p99 |
 |---|---|---|
-| 1920x1080 | 16.7 ms | 18 ms |
-| 3840x2160 | 55 ms | 84 ms |
+| 1920x1080 | 13.6 ms | 15.8 ms |
+| 3840x2160 | 42 ms | 49 ms |
 
 The runtime frame is within 27 dB PSNR of the reference at the same
 moment; the difference is the light rays and the streak the runtime does

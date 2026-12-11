@@ -93,6 +93,12 @@ pub fn relight(tile: &Tile, studio: &Studio, look: &Look, lit: f32, out: &mut Li
         (p(RX), p(RY), p(FRES), p(COVER), p(AO), p(KEY), p(INLAY), p(ACROSS), p(GLOW));
     let halo = p(HALO);
     for i in 0..n {
+        /* A corner of the tile the mark, its glow and its bloom leave
+        dark: nothing to light. */
+        if cover[i] == 0 && gl[i] == 0 && halo[i] == 0 {
+            out.rgb[i] = [0; 3];
+            continue;
+        }
         let g = glow[gl[i] as usize];
         let mut rgb = [0u32; 3];
         if cover[i] > 0 {
