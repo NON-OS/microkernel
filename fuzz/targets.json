@@ -537,6 +537,14 @@
       "target": "pkg_chunks"
     },
     {
+      "crate": "userland/nonos_pkg_drive",
+      "target": "pkg_proof"
+    },
+    {
+      "crate": "nonos-bootloader/boot_proofs",
+      "target": "tpm_nv_answer"
+    },
+    {
       "crate": "userland/world_record",
       "target": "world_decode"
     },

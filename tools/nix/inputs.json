@@ -105,6 +105,7 @@
    "nonos-attest-path/fuzz",
    "nonos-boot-measure/fuzz",
    "nonos-bootloader/boot_proofs",
+   "nonos-bootloader/boot_proofs/fuzz",
    "nonos-bootloader/tools/embed-trailer",
    "nonos-bootloader/tools/keygen",
    "nonos-bootloader/tools/sign-kernel",
@@ -124,7 +125,9 @@
   "signed": []
  },
  "nonos-bootloader/boot_proofs": {
-  "exclude": [],
+  "exclude": [
+   "nonos-bootloader/boot_proofs/fuzz"
+  ],
   "include": [
    ".cargo",
    "nonos-bootloader/.cargo",

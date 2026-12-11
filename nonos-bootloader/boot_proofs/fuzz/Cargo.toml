@@ -1,0 +1,27 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Fuzz targets for the TPM response parsers of the loader: what an NV_Read, an
+# NV_Increment or another NV command without output answered, over any bytes
+# a TPM (or something standing in for one) could send back.
+[package]
+name = "boot_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+boot_proofs = { path = ".." }
+
+[[bin]]
+name = "tpm_nv_answer"
+path = "fuzz_targets/tpm_nv_answer.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
