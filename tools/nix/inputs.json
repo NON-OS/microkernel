@@ -9764,8 +9764,11 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "userland/nonos_hash",
+   "userland/nonos_hd",
    "userland/nonos_memory",
-   "userland/nonos_seal"
+   "userland/nonos_seal",
+   "userland/nonos_vault"
   ],
   "md": [],
   "signed": []

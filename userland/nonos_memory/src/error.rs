@@ -16,6 +16,7 @@
 //! Why a record was not sealed or opened.
 
 use nonos_seal::SealError;
+use nonos_vault::VaultError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MemoryError {
@@ -32,6 +33,11 @@ pub enum MemoryError {
     BadHeader,
     /// The tag did not verify: wrong key, or the blob was changed.
     AuthFailed,
+    /// The opened key table is not in its format: a length, an all-zero
+    /// key, or records out of order or repeated.
+    BadTable,
+    /// The vault refused to seal or open the key table.
+    Vault(VaultError),
 }
 
 impl From<SealError> for MemoryError {

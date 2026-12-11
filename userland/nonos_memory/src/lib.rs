@@ -30,16 +30,19 @@
 
 extern crate alloc;
 
+mod encode;
 mod error;
 mod keys;
 mod label;
 mod record;
+mod sealed;
 mod wipe;
 
 pub use error::MemoryError;
 pub use keys::KeyTable;
 pub use label::{Label, RecordId};
 pub use record::{open, seal, Header, HEADER_LEN, OVERHEAD};
+pub use sealed::{open_table, seal_table, TABLE_RECORD};
 
 #[cfg(test)]
 mod tests;
