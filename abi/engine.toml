@@ -1,0 +1,215 @@
+# The engine ABI: how an agent asks the local inference engine (Tide) for
+# tokens. One IPC service, engine.tide; every message, request or reply, is
+# a [frame_v1] followed by its body, little-endian, 8-byte aligned. Bodies
+# that carry tokens end in a u32 array whose length a count field gives.
+# The meaning of each call is in docs/abi/engine.md; the codec that writes
+# and reads these bytes is userland/tide_abi, and tide_abi_proofs holds both to
+# this file.
+version = 1
+endian = "little"
+service = "engine.tide"
+max_frame_bytes = 1048576
+draft_k_max = 16
+
+# A reply echoes op and sets flags.reply; status is 0 or a negative errno
+# from abi/syscalls.toml [errors], and a failed reply has no body.
+[frame_v1]
+size_bytes = 16
+align = 8
+magic    = {offset = 0,  type = "u32", value = 0x45444954}  # "TIDE"
+version  = {offset = 4,  type = "u16", value = 1}
+op       = {offset = 6,  type = "u16"}
+flags    = {offset = 8,  type = "u16"}
+reserved = {offset = 10, type = "u16", value = 0}
+status   = {offset = 12, type = "i32"}
+
+[frame_v1.flags]
+reply = 1
+
+[ops]
+open_model    = 1
+close_model   = 2
+put_prefix    = 3
+open_session  = 4
+submit        = 5
+poll          = 6
+cancel        = 7
+hibernate     = 8
+resume        = 9
+close_session = 10
+receipt       = 11
+status        = 12
+
+# Interactive sessions are served between waves (one stays fast while the
+# tide runs); wave sessions ride every wave; background sessions ride only
+# the slots wave sessions leave free.
+[priority]
+interactive = 0
+wave        = 1
+background  = 2
+
+[mode]
+fast          = 0
+deterministic = 1
+
+# The kernel set a token was computed with. Deterministic sessions name the
+# class in their receipt; two machines of one class give the same tokens.
+[cpu_class]
+scalar     = 0
+x86_v2     = 1   # SSE4.2
+x86_v3     = 2   # AVX2 and FMA
+x86_avx512 = 3
+x86_vnni   = 4   # AVX-512 VNNI
+x86_amx    = 5
+arm_neon   = 16
+arm_dot    = 17  # NEON with the dot-product extension
+arm_sme    = 18
+
+[kv_bits]
+q4  = 4
+q8  = 8
+f16 = 16
+
+# open_model: models are named by the SHA-256 the signed catalogue pins.
+# A zero fitted or adapter digest means none. allow_fitted lets the engine
+# serve a fitted model that passed its sealed tests in place of the full one.
+[open_model_v1]
+size_bytes = 104
+model_sha256   = {offset = 0,   type = "[u8;32]"}
+fitted_sha256  = {offset = 32,  type = "[u8;32]"}
+adapter_sha256 = {offset = 64,  type = "[u8;32]"}
+flags          = {offset = 96,  type = "u32"}
+reserved       = {offset = 100, type = "u32", value = 0}
+
+[open_model_v1.flags]
+allow_fitted = 1
+
+# The reply to open_model. handle is never 0. streamed says the model does
+# not fit in the memory of the engine and rides the tide from the SSD.
+[model_info_v1]
+size_bytes = 48
+handle          = {offset = 0,  type = "u32"}
+n_layers        = {offset = 4,  type = "u32"}
+n_vocab         = {offset = 8,  type = "u32"}
+n_ctx_max       = {offset = 12, type = "u32"}
+n_experts       = {offset = 16, type = "u32"}
+n_experts_used  = {offset = 20, type = "u32"}
+layer_bytes_max = {offset = 24, type = "u64"}
+resident_bytes  = {offset = 32, type = "u64"}
+streamed        = {offset = 40, type = "u32"}
+cpu_class       = {offset = 44, type = "u32"}
+
+# close_model, close_session, cancel, hibernate, resume, receipt: one id.
+[handle_v1]
+size_bytes = 8
+id = {offset = 0, type = "u64"}
+
+# put_prefix: a token prefix many sessions share, processed and stored once.
+# Followed by n_tokens u32 tokens. The reply is [prefix_v1].
+[put_prefix_v1]
+size_bytes = 8
+model    = {offset = 0, type = "u32"}
+n_tokens = {offset = 4, type = "u32"}
+
+# id is SHA-256("tide.prefix.v1" || model_sha256 || tokens as u32 LE).
+[prefix_v1]
+size_bytes = 40
+id       = {offset = 0,  type = "[u8;32]"}
+kv_bytes = {offset = 32, type = "u64"}
+
+# open_session: the context of an agent. draft is a model handle or 0; draft_k is
+# how many tokens the draft proposes per wave (0 without a draft). A zero
+# prefix means none. The reply is [handle_v1], the session id, never 0.
+# draft_k is at most draft_k_max: more drafted tokens cost more to check
+# than they save.
+[open_session_v1]
+size_bytes = 64
+model    = {offset = 0,  type = "u32"}
+draft    = {offset = 4,  type = "u32"}
+priority = {offset = 8,  type = "u32"}
+mode     = {offset = 12, type = "u32"}
+seed     = {offset = 16, type = "u64"}
+kv_bits  = {offset = 24, type = "u32"}
+draft_k  = {offset = 28, type = "u32"}
+prefix   = {offset = 32, type = "[u8;32]"}
+
+# submit: append n_input tokens and generate up to max_new more. Followed by
+# n_input then n_stop u32 tokens. Temperature and top_p are Q16 fixed point
+# so a request means one thing on every machine; temperature 0 is greedy.
+# The reply is [handle_v1], the request id, never 0.
+[submit_v1]
+size_bytes = 32
+session        = {offset = 0,  type = "u64"}
+max_new        = {offset = 8,  type = "u32"}
+n_input        = {offset = 12, type = "u32"}
+n_stop         = {offset = 16, type = "u32"}
+temperature_16 = {offset = 20, type = "u32"}
+top_k          = {offset = 24, type = "u32"}
+top_p_16       = {offset = 28, type = "u32"}
+
+# poll: wait up to timeout_ms (0 looks once) for tokens of the session
+# current request. The reply is [tokens_v1] and n_tokens u32 tokens.
+[poll_v1]
+size_bytes = 16
+session    = {offset = 0,  type = "u64"}
+max_tokens = {offset = 8,  type = "u32"}
+timeout_ms = {offset = 12, type = "u32"}
+
+[tokens_v1]
+size_bytes = 32
+request  = {offset = 0,  type = "u64"}
+wave     = {offset = 8,  type = "u64"}
+state    = {offset = 16, type = "u32"}
+n_tokens = {offset = 20, type = "u32"}
+position = {offset = 24, type = "u64"}
+
+[tokens_v1.state]
+running   = 0
+length    = 1
+stop      = 2
+cancelled = 3
+context   = 4
+
+# The receipt of a finished request. Nothing in it depends on time, on
+# which other sessions shared a wave, or on the machine beyond its class:
+# in deterministic mode two runs on one class give the same bytes. digest is
+# SHA-256 over bytes 0..288. input_sha256 covers the whole context of the session
+# with the new input, prefix included; token streams are hashed as u32 LE.
+[receipt_v1]
+size_bytes = 320
+format         = {offset = 0,   type = "u32", value = 1}
+mode           = {offset = 4,   type = "u32"}
+cpu_class      = {offset = 8,   type = "u32"}
+engine_version = {offset = 12,  type = "u32"}
+model_sha256   = {offset = 16,  type = "[u8;32]"}
+fitted_sha256  = {offset = 48,  type = "[u8;32]"}
+adapter_sha256 = {offset = 80,  type = "[u8;32]"}
+draft_sha256   = {offset = 112, type = "[u8;32]"}
+prefix         = {offset = 144, type = "[u8;32]"}
+input_sha256   = {offset = 176, type = "[u8;32]"}
+output_sha256  = {offset = 208, type = "[u8;32]"}
+seed           = {offset = 240, type = "u64"}
+temperature_16 = {offset = 248, type = "u32"}
+top_k          = {offset = 252, type = "u32"}
+top_p_16       = {offset = 256, type = "u32"}
+kv_bits        = {offset = 260, type = "u32"}
+n_input        = {offset = 264, type = "u32"}
+n_output       = {offset = 268, type = "u32"}
+start_position = {offset = 272, type = "u64"}
+end_state      = {offset = 280, type = "u32"}
+draft_k        = {offset = 284, type = "u32"}
+digest         = {offset = 288, type = "[u8;32]"}
+
+# status: no body. The counters of the engine since it started.
+[status_v1]
+size_bytes = 64
+waves             = {offset = 0,  type = "u64"}
+tokens            = {offset = 8,  type = "u64"}
+drafted_accepted  = {offset = 16, type = "u64"}
+bytes_streamed    = {offset = 24, type = "u64"}
+sessions_alive    = {offset = 32, type = "u32"}
+sessions_active   = {offset = 36, type = "u32"}
+sessions_asleep   = {offset = 40, type = "u32"}
+models_open       = {offset = 44, type = "u32"}
+resident_bytes    = {offset = 48, type = "u64"}
+kv_bytes          = {offset = 56, type = "u64"}

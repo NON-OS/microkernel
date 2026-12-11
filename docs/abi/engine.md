@@ -1,0 +1,113 @@
+# The engine ABI
+
+The engine is Tide, the local inference service every agent asks for tokens.
+It is one IPC service, `engine.tide`; the bytes of every call are pinned in
+`abi/engine.toml` (version 1), written and read by `userland/tide_abi`, and
+held to that file by `userland/tide_abi_proofs`. Nothing leaves the machine:
+models, caches and receipts stay local.
+
+## Frames
+
+Every request and every reply is a 16-byte `frame_v1` and then the call
+body. A reply echoes the op, sets `flags.reply`, and carries `status`: 0, or
+a negative errno from `abi/syscalls.toml` `[errors]`, in which case it has
+no body. A body that carries tokens ends in a `u32` array whose length a
+count field before it gives; a frame whose length disagrees with its counts
+is `EINVAL`. A frame is at most 1 MiB, the IPC message limit.
+
+| Errno | When |
+|---|---|
+| `EINVAL` | Malformed frame, unknown enum value, a count that disagrees with the length |
+| `ENOSYS` | An op this engine version does not know |
+| `ENOENT` | No such model handle, session, prefix or request |
+| `EACCES` | A model digest the signed catalogue does not pin, or bytes that do not hash to it |
+| `ENOMEM` | No room for the cache of the session even after hibernating idle ones |
+| `EBUSY` | The session already has a request running |
+| `ERANGE` | The request would run past the context of the model |
+| `E2BIG` | More tokens than one frame can carry |
+
+## Models
+
+`open_model` names a model by the SHA-256 the signed model catalogue pins,
+and optionally a fitted model and an adapter by theirs. The engine maps the
+model as a read-only kernel object, shared by every session on it: a second
+agent on the same model adds only its own cache. `model_info_v1.streamed`
+says the model is larger than the memory of the engine and rides the tide from
+the SSD, a layer at a time. With `allow_fitted`, the engine may serve a
+fitted model (a compact model of the experts and neurons this machine work
+uses, with the full model as fallback) only if it passed the same sealed
+tests as the full one; the receipt names whichever produced the tokens.
+
+## Sessions, prefixes and requests
+
+A session is the context of one agent: its tokens and its KV cache, stored at
+`kv_bits` per value. Sessions are cheap and many may exist; a few dozen are
+active per wave, and an idle one is hibernated to the SSD as a kernel object
+and resumed exactly, by the engine under memory pressure or by the agent
+with `hibernate` and `resume`.
+
+`put_prefix` processes a token prefix once and keeps its cache; sessions
+opened on that prefix start from it without recomputing or copying it. Its
+id is the SHA-256 of `"tide.prefix.v1"`, the model digest and the tokens.
+
+`submit` appends tokens to a session and asks for up to `max_new` more; one
+request runs per session at a time. `poll` hands back the tokens generated
+so far and the state of the request: running, or finished by length, by a stop
+token, by `cancel`, or by reaching the context limit.
+
+## Waves
+
+A wave is one pass of the layers of the model. Each layer is read once, from
+memory or by direct NVMe DMA into a pinned buffer while the previous layer
+computes, and applied to the hidden state of every waiting session; one wave is
+one step for every session riding it. With a draft model a session draft
+proposes `draft_k` tokens before the wave, and the wave checks them all, so
+a session can advance up to `draft_k + 1` tokens per wave.
+
+| Priority | Served |
+|---|---|
+| `interactive` | Between waves, on its own, so a chat stays fast while agents ride the tide |
+| `wave` | In every wave |
+| `background` | In the slots wave sessions leave free |
+
+## Sampling
+
+Temperature and top-p are Q16 fixed point (65536 is 1.0) so a request means
+the same on every machine; temperature 0 is greedy, ties going to the lower
+token id. Otherwise the candidates are the `top_k` highest logits (all when
+0), ordered by logit and then token id, scaled by the temperature, turned
+into probabilities with the maximum subtracted first, and cut where their
+running sum reaches `top_p`. The draw for the token at absolute position `p`
+is `u = (splitmix64(seed ^ splitmix64(p)) >> 40) / 2^24`, and the token is
+the first candidate whose running sum reaches `u` times the total.
+
+Because the draw depends only on the seed and the position, a draft token
+is accepted exactly when it equals the token the model would sample there:
+speculation changes how many waves a request takes, never its tokens.
+
+## Deterministic mode
+
+The tokens of a deterministic session depend only on the models, the CPU class,
+the tokens of the session, its seed and the sampling settings. The engine holds
+that by computing every row with the kernel set of one CPU class whatever
+the machine also offers, by fixed reduction orders that do not depend on
+how many sessions share a wave (the kernels are batch-invariant), by fixed
+wave slots in ascending session order, and by the sampler above. A fast
+session may use any kernel the CPU has and makes no such promise.
+
+## Receipts
+
+`receipt` returns `receipt_v1` for a finished request. It names the model,
+fitted model, adapter, draft and prefix by digest; the CPU class and engine
+version; the seed and sampling settings; the SHA-256 of the whole context of the session with the new input, prefix included, and of the tokens it produced; and `digest`, the
+SHA-256 of the first 288 bytes. Nothing in it depends on time or on which
+other sessions shared a wave, so in deterministic mode two runs on two
+machines of one class give byte-identical receipts. The machine signed
+statement carries these digests; the engine itself signs nothing.
+
+## Status
+
+`status` returns `status_v1`: waves run, tokens produced, draft tokens
+accepted, bytes streamed from the SSD, sessions alive, active and asleep,
+models open, and resident and cache bytes. These are the counters the Tide
+gates are measured with.

@@ -11,3 +11,4 @@ the NONOS kernel: how a call is made, which number names it, which
 - [Calling convention; Return values](abi-calling-convention.md)
 - [Stability in 0.9.2](abi-stability-in-092.md)
 - [How the tables are checked; See also](abi-how-the-tables.md)
+- [The engine: Tide, local inference for agents](engine.md)
