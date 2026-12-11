@@ -8,8 +8,9 @@ P256VERIFY and checks quotes on tests/p256.py stand-in; here the compiled
 NoxQuoteCheck is deployed on the node from one of its own development
 accounts and the quote path runs on the node precompile: a quote signed
 by the attestation key passes, and the same quote with its signature,
-challenge, release or posture changed is refused. Every write goes to that
-local node; the URL must be 127.0.0.1."""
+challenge, release or posture changed is refused. Started with a hardfork
+that has no P256VERIFY (anvil --hardfork prague), the same signed quote is
+refused. Every write goes to that local node; the URL must be 127.0.0.1."""
 
 import hashlib
 import json
@@ -33,6 +34,7 @@ URL = os.environ.get("NOX_ANVIL_RPC", "")
 pytestmark = pytest.mark.skipif(not URL, reason="NOX_ANVIL_RPC not set")
 POSTURE_T = "(bytes32,bytes32,uint8,bool,uint32,uint32)"
 ARGS = ["bytes32", "bytes32", "bytes32", "bytes32", POSTURE_T, "bytes", "bytes32", "bytes32"]
+NO_P256 = {"prague", "cancun", "shanghai", "paris", "london", "berlin"}
 SIG = "check(bytes32,bytes32,bytes32,bytes32,%s,bytes,bytes32,bytes32)" % POSTURE_T
 
 
@@ -69,6 +71,15 @@ def test_the_quote_check_runs_on_a_real_p256_precompile():
     q = quote(bound(challenge, POSTURE), digest=DIGEST)
     r, s = p256.sign(priv, hashlib.sha256(q).digest())
     good = [x, y, image, challenge, POSTURE, q, r, s]
+    vector = hashlib.sha256(q).digest() + r + s + x + y
+    fork = rpc("anvil_nodeInfo")["result"]["hardFork"].lower()
+    if fork in NO_P256:
+        # No P256VERIFY: the precompile address answers nothing, and the
+        # signed quote is refused, so such a chain admits no machine.
+        out = rpc("eth_call", {"to": "0x" + "00" * 18 + "0100", "data": "0x" + vector.hex()}, "latest")
+        assert out["result"] in ("0x", "0x" + "00" * 32), fork
+        assert not checked(at, good), f"a quote passed on {fork}, which has no P256VERIFY"
+        return
     assert checked(at, good)
 
     bad_s = (int.from_bytes(s, "big") ^ 1).to_bytes(32, "big")
@@ -78,6 +89,5 @@ def test_the_quote_check_runs_on_a_real_p256_precompile():
         args[i] = v
         assert not checked(at, args), f"argument {i} changed"
 
-    vector = hashlib.sha256(q).digest() + r + s + x + y
     out = rpc("eth_call", {"to": "0x" + "00" * 18 + "0100", "data": "0x" + vector.hex()}, "latest")
     assert int(out["result"], 16) == 1, "the node's own P256VERIFY"
