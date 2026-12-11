@@ -29,7 +29,8 @@ contract DeployDevnet is Script {
         address settlement = vm.computeCreateAddress(me, 1);
         address jury = vm.computeCreateAddress(me, 2);
         vm.startBroadcast(me);
-        NoxMachineBond bond = new NoxMachineBond(NOX, me, settlement, jury, me, me, 1_000 ether, 1e27);
+        NoxMachineBond bond =
+            new NoxMachineBond(NOX, me, settlement, jury, me, me, 1_000 ether, 1e27);
         NoxWorkSettlement work =
             new NoxWorkSettlement(NOX, bond, NoxJury(jury), me, me, me, 500, 50 ether, 1e27);
         new NoxJury(bond, address(work));
