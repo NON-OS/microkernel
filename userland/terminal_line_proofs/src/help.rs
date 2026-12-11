@@ -6,8 +6,8 @@ pub mod help_layout;
 #[path = "../../capsule_terminal/src/command/builtin/help_pages.rs"]
 pub mod help_pages;
 // The key sets of the hint bar, held to the keys page so the two never disagree.
-#[path = "../../capsule_terminal/src/paint/hint_sets.rs"]
-pub mod hint_sets;
+// footer.rs mounts them, as the capsule does; this is the same module.
+pub use crate::footer::hint_sets;
 #[path = "../../capsule_terminal/src/command/builtin/tool_list.rs"]
 pub mod tool_list;
 
