@@ -68,6 +68,9 @@ pub struct Known {
     /// A work sale handed to the wallet: its gates are asked again until
     /// the market reads the purchase (fill_order::BUY_RECHECKS at most).
     pub buying: bool,
+    /// The trust prompt for its developer key is up: the release is read
+    /// again on each recheck until it reads as vouched for.
+    pub trusting: bool,
     pub rechecks: u8,
 }
 

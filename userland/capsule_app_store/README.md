@@ -21,8 +21,8 @@ same groups of four, and the sentence that the kernel checks the start tag at ev
 A `no_std` application on `nonos_app_skeleton` (`src/main.rs` calls `nonos_app_skeleton::run`
 with `store::Store::new`). The kernel embeds it under `nonos-capsule-app-store` through the mirror
 at `src/userspace/capsule_app_store/`. That feature is in `microkernel-desktop-base`, so the
-standard desktop images carry the window and the offline desktop does not. The handbook page is
-[docs/handbook/apps/market-and-store.md](../../docs/handbook/apps/market-and-store.md).
+standard desktop images carry the window and the offline desktop does not. The page is
+[docs/using/marketplace.md](../../docs/using/marketplace.md).
 
 ## Capabilities
 
@@ -88,6 +88,15 @@ answers the store service; the skeleton hands that frame to `peer_frame`, and on
 the request awaited, from the pid that owned `app.terminal` when it was sent, is read. Each answer
 reads as a sentence in `src/store/local_start.rs`, which `market_proofs` mounts.
 
+From build to run: `nonos dev build`, then `nonos dev publish` lists the app as `community.NAME`.
+Enter on it while its release is not vouched for asks the desktop shell (`desktop_shell`,
+OP_ASK_TRUST_KEY) to raise the trust prompt, with the listing key, its name cut to 64 printable
+bytes and its id (`src/store/trust_send.rs`); the window says `the system asks you to trust its
+developer key`, `another prompt is open: answer it, then press Enter`, or `the system did not
+ask:` and why (`src/store/trust_ask.rs`, `trust_said.rs`). Trust in the prompt; the release is
+read again every 5 seconds for two minutes, or on `r`, and once it reads as vouched for Enter
+runs the app in the Terminal.
+
 ## State and privacy
 
 In memory only: the listings with the install progress of each one, the cursor, scroll, tab, search
@@ -108,6 +117,7 @@ in, the progress words and buttons, and what Enter and `u` do (`src/store/next_s
 ## Not done yet
 
 - Only `linux.` listings can be installed or opened (`src/store/install.rs`), and Community
-  listings built on this machine started; NONOS listings and other Community listings answer
-  "part of this system: start it from the dock".
+  listings built on this machine started or their key trusted; NONOS listings, and Community
+  listings whose release the market did not return, answer "part of this system: start it from
+  the dock".
 - `build.rs` exports `ABOUT_GIT_SHA`, but nothing in `src/` reads it.

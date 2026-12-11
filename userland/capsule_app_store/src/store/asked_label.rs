@@ -50,6 +50,7 @@ impl Asked {
             Asked::NoTerminal => super::local_start::NO_TERMINAL,
             Asked::TerminalSilent => super::local_start::SILENT,
             Asked::Terminal(status) => super::local_start::said(status),
+            Asked::Trust(trust) => super::trust_said::said(trust),
             Asked::NoMeter => b"the meter did not answer, so the wallet was not asked; try again",
         }
     }

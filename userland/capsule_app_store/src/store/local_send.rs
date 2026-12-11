@@ -38,7 +38,7 @@ impl State {
                 Some(self.start_local(&name))
             }
             Local::NotReady => Some(Asked::NotReady),
-            Local::Other => None,
+            Local::Other => self.ask_trust(),
         }
     }
 

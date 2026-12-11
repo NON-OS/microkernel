@@ -25,6 +25,8 @@ pub const RECHECKS: u8 = 6;
 pub const RECHECK_MS: u64 = 5_000;
 /// How often while the wallet buys a work sale: three minutes of asking.
 pub const BUY_RECHECKS: u8 = 36;
+/// How often while the trust prompt waits on the person: two minutes.
+pub const TRUST_RECHECKS: u8 = 24;
 
 /// Which listing to ask about next, and whether it is the selection: the
 /// selection first, until its release and gates are known or its recheck is
@@ -39,13 +41,20 @@ pub fn next(listings: &[Listing], selected: Option<usize>, now_ms: u64) -> Optio
 }
 
 /// Ask the gates again in RECHECK_MS while only the bond is unread, at most
-/// RECHECKS times, or while the wallet buys a work sale, at most
-/// BUY_RECHECKS times; never once the gates are settled either way.
+/// RECHECKS times, while the wallet buys a work sale, at most BUY_RECHECKS
+/// times, or while the trust prompt waits and the release is not vouched
+/// for, at most TRUST_RECHECKS times; never once none of these holds.
 pub fn recheck(k: &mut Known, now: u64) {
     let v = k.readiness.map(|r| Verdict::of(&r));
     let buying = k.buying && v == Some(Verdict::ToBuy);
-    let checking = v == Some(Verdict::Checking) || buying;
-    let most = if k.buying { BUY_RECHECKS } else { RECHECKS };
+    k.trusting &= !k.vouched;
+    let checking = v == Some(Verdict::Checking) || buying || k.trusting;
+    let most = match (k.buying, k.trusting) {
+        (true, _) => BUY_RECHECKS,
+        (false, true) => TRUST_RECHECKS,
+        (false, false) => RECHECKS,
+    };
     k.recheck_at = (checking && k.rechecks < most).then(|| now + RECHECK_MS);
     k.rechecks += u8::from(k.recheck_at.is_some());
+    k.trusting &= k.recheck_at.is_some();
 }
