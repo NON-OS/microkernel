@@ -7,6 +7,8 @@ program of work, row by row, is [the roadmap](../roadmap/apple.md).
 
 | Page | What it covers |
 |---|---|
+| [install.md](install.md) | Installing NØNOS on the M5: which build, what to have ready, the steps in order, and going back |
+| [support.md](support.md) | What NØNOS supports on the M5, part by part, and what each still needs |
 | [installer/](installer/README.md) | `nonos-install-mac`: overview, design, interfaces, operations |
 | [install-a1-dev.md](install-a1-dev.md) | Installing the first stage with the development build of the installer, step by step, and removing it |
 | [install-partition.md](install-partition.md) | Installing with the partition build: the boot area and data area beside macOS, and removing them |

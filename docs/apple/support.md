@@ -1,0 +1,29 @@
+# MacBook Air M5: what NØNOS supports
+
+Each part of the M5, what the tree holds for it, and what it still needs.
+"Held" means tested, and fuzzed where it parses, off the target or under
+QEMU. Nothing below has run on the M5 yet: the first run is row A1
+([a1-stage1-on-the-panel.md](a1-stage1-on-the-panel.md)). The device-tree
+detail and the evidence behind each line are in [the M5 map](m5-map.md),
+row by row.
+
+| Part | Row | In the tree | Still needed |
+|---|---|---|---|
+| First stage | A1 | Reads the boot arguments, the ADT and the machine; starts and parks every core; checks the two signatures of the carried kernel, self-attestation and rollback floor; writes the kernel device tree and handoff. Held under QEMU at three load addresses (`check_apple_stage1.py`) | The A1 run on the panel |
+| CPU cores | A-CPU | Every core started from the ADT and brought up by the kernel | Cluster frequency and idle states through the power manager |
+| Interrupts | A-AIC | AIC3 driver: lines, FIQ sources, fast IPIs; layout and sources held | A run on the M5 |
+| IOMMU | A-DART | t8110 DART: geometry, 16 KiB page tables, reset, attach, flush, faults; held and fuzzed | A run on the M5; grants placed on 16 KiB pages by the broker |
+| Coprocessors | A-RTK | ASC mailbox, RTKit messages and boot handshake, one coprocessor run end to end, its memory through its DART; held and fuzzed | A coprocessor started on the M5 |
+| Display | A-FB | iBoot framebuffer handed to the kernel at depth 32 (BGRX) or 30 (XRGB2101010), drawn by the console of the kernel | A run on the M5. Brightness, modes and external screens need DCP (A-DCP) |
+| Keyboard and trackpad | A-IN | DockChannel FIFOs and the HID transport over MTP; held and fuzzed | MTP started through RTKit on the M5, the interrupts of the DockChannel, the reports |
+| Power | A-PWR | Watchdog driver (arm, feed, disarm, restart); reboot through it; the SMC protocol, its probe and power-off sequence; held and fuzzed | the answer of the SMC probe on the M5, power off wired to it, SMC keys (battery, thermals, lid, power button), power domains, sleep |
+| SME | A-SME | Offered to tasks, saved per task with TPIDR2_EL0, kept across switches and power-down, named in HWCAP2 with its sub-features ([sme.md](sme.md)) | SME across an asynchronous redirect; a run on the M5 |
+| Storage | A-NVMe | Nothing on the controller of Apple; the NVMe capsule serves PCIe controllers | ANS brought up through RTKit, the SART that bounds its DMA (the M5 `coastguard` variant, undocumented), NVMe queues over the MMIO of ANS |
+| USB-C | A-USB | xHCI and the USB class drivers, for PC hardware; nothing on the M5 port nodes | In order: the SPMI controller and the SN201202x port controller, the ATC PHY USB2 and USB3 bring-up, the DWC3 in host mode, after which the existing xHCI driver runs on it |
+| Wi-Fi and Bluetooth | A-NET | Nothing: The N1 chip of Apple, with no public driver or documentation | The PCIe root complex (`apcie`), DART, and a driver written from the behaviour of the device. Until then, USB Ethernet |
+| Display coprocessor | A-DCP | Nothing | DCP over RTKit |
+
+## Installing
+
+[install.md](install.md) is the route from macOS to the first stage on the
+panel and back, with macOS left as it was.
