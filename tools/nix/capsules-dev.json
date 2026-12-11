@@ -32,7 +32,7 @@
  {
   "slug": "tide",
   "dev_cargo_features": "gate",
-  "dev_optional_caps": ""
+  "dev_optional_caps": "0x2000000000000"
  },
  {
   "slug": "city",

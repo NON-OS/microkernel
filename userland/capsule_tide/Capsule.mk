@@ -27,6 +27,12 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_tide
 CAPSULE_DEV_ONLY         := 1
 # The development set builds it with the Tide gate (src/gate.rs).
 CAPSULE_DEV_CARGO_FEATURES := gate
+# DriveModels (1 << 49), the right to read the models drive (MkDriveRead,
+# role 2), for a development image alone until the release trust set is
+# sealed again with it (docs/release/0.9.4-gates.md). Only a development
+# seal adds it to the manifest optional caps and the ceiling, and only a
+# development kernel (nonos-dev-attest) asks for it when it spawns Tide.
+CAPSULE_DEV_OPTIONAL_CAPS := 0x2000000000000
 
 CAPSULE_IPC_PEERS        := app.browser app.terminal power tool.tokei
 include nonos-mk/capsule.mk

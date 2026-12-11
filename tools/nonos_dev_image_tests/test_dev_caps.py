@@ -17,8 +17,9 @@
 """A capability a capsule takes on development images first
 (CAPSULE_DEV_OPTIONAL_CAPS, tools/nix/capsules-dev.json): a development seal
 adds it to that capsule optional caps and ceiling, and to those of no other; a
-release seal never reads it. The DrivePackages of the vfs (bit 48), for /pkg, is
-the first, until the release trust set is sealed again with it."""
+release seal never reads it. The vfs DrivePackages (bit 48), for /pkg, and
+the DriveModels of engine.tide (bit 49), for the models drive, are the two, until
+the release trust set is sealed again with them."""
 
 import json
 import sys
@@ -31,6 +32,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 from nonos_seal import capsules  # noqa: E402
 
 DRIVE_PACKAGES = 1 << 48
+DRIVE_MODELS = 1 << 49
+# Each capsule a development seal grants more, and what.
+DEV_CAPS = {"vfs": DRIVE_PACKAGES, "tide": DRIVE_MODELS}
 
 
 def sealed(development):
@@ -49,22 +53,28 @@ class DevCaps(unittest.TestCase):
         os.chdir(ROOT)
         self.addCleanup(os.chdir, self.cwd)
 
-    def test_a_development_seal_gives_the_vfs_drive_packages_and_a_release_does_not(self):
-        rel, dev = sealed(False)["vfs"], sealed(True)["vfs"]
-        for caps in ("optional_caps", "caps_ceiling"):
-            self.assertEqual(int(rel[caps], 16) & DRIVE_PACKAGES, 0, f"release {caps}")
-            self.assertEqual(int(dev[caps], 16), int(rel[caps], 16) | DRIVE_PACKAGES, f"development {caps}")
-        self.assertEqual(dev["required_caps"], rel["required_caps"], "required caps are the release's")
+    def test_a_development_seal_grants_each_its_cap_and_a_release_does_not(self):
+        rel_all, dev_all = sealed(False), sealed(True)
+        for slug, bit in DEV_CAPS.items():
+            rel, dev = rel_all.get(slug), dev_all[slug]
+            if rel is None:
+                # A dev_only capsule (Tide): no release seal signs it at all.
+                rel = {k: hex(int(dev[k], 16) & ~bit) for k in ("optional_caps", "caps_ceiling")}
+                rel["required_caps"] = dev["required_caps"]
+            for caps in ("optional_caps", "caps_ceiling"):
+                self.assertEqual(int(rel[caps], 16) & bit, 0, f"{slug}: release {caps}")
+                self.assertEqual(int(dev[caps], 16), int(rel[caps], 16) | bit, f"{slug}: development {caps}")
+            self.assertEqual(dev["required_caps"], rel["required_caps"], f"{slug}: required caps")
 
     def test_no_other_capsule_changes(self):
         rel, dev = sealed(False), sealed(True)
-        changed = [s for s in rel if s != "vfs" and rel[s] != dev[s]]
+        changed = [s for s in rel if s not in DEV_CAPS and rel[s] != dev[s]]
         self.assertEqual(changed, [])
 
-    def test_the_vfs_row_is_the_one_naming_caps(self):
+    def test_the_named_rows_are_the_vfs_and_tide(self):
         rows = json.loads((ROOT / "tools/nix/capsules-dev.json").read_text())
         named = {r["slug"]: r["dev_optional_caps"] for r in rows if r["dev_optional_caps"]}
-        self.assertEqual(named, {"vfs": hex(DRIVE_PACKAGES)})
+        self.assertEqual(named, {s: hex(b) for s, b in DEV_CAPS.items()})
 
 
 if __name__ == "__main__":

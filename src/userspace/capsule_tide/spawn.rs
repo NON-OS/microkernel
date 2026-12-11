@@ -34,6 +34,18 @@ const REPLY_INBOX: &str = "endpoint.tide.reply";
 const REPLY_PORT: u32 = 4621;
 const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
 
+/// DriveModels, the right to read the models drive (MkDriveRead, role 2),
+/// for a development kernel alone: only a development seal puts it in
+/// The manifest of Tide (CAPSULE_DEV_OPTIONAL_CAPS), until the release trust set
+/// is sealed again with it.
+const fn dev_drive_models() -> u64 {
+    if cfg!(feature = "nonos-dev-attest") {
+        Capability::DriveModels.bit()
+    } else {
+        0
+    }
+}
+
 pub fn spawn_tide_capsule() -> Result<(), SpawnError> {
     let trust_anchor = decode_trust_anchor(BAKED_TRUST_ANCHOR_POLICY)
         .map_err(|_| SpawnError::NonosIdCertRejected(IdCertVerifyError::TrustAnchorPolicy))?;
@@ -53,6 +65,7 @@ pub fn spawn_tide_capsule() -> Result<(), SpawnError> {
             | Capability::GraphicsSurfaceCreate.bit()
             | Capability::StoreWrite.bit()
             | Capability::StreamImport.bit()
+            | dev_drive_models()
             | crate::capabilities::serial_debug_cap(),
         debug_tag: b"",
     };
