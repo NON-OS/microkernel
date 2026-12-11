@@ -97,7 +97,9 @@ a fuzzed run reproduces the overdraw the rounding of the reference allowed.
 `BondLedger.lean` proves that over every run of register, top-up, exit,
 withdrawal, harvest, slash and forfeit, the NOX balance of the bond is exactly
 every bond plus every credit plus `reserved` plus `undistributed`, the sum
-`solvent()` checks.
+`solvent()` checks. `BondCover.lean` carries the rounding proof into those
+calls: on every reachable state a reward claim, a slash and a forfeit go
+through, a harvest never exceeding `reserved`.
 
 **A forged STARK proof.** At 80 provable bits, forging is not ruled out at
 the level funds require. That is why no funds depend on the verifier.

@@ -264,3 +264,8 @@ import Formal
 #print axioms Formal.Nox.Bond.step_good
 #print axioms Formal.Nox.Bond.bond_ledger
 #print axioms Formal.Nox.Bond.bond_solvent
+#print axioms Formal.Nox.Bond.step_cov
+#print axioms Formal.Nox.Bond.bond_cov
+#print axioms Formal.Nox.Bond.claim_ok
+#print axioms Formal.Nox.Bond.slash_ok
+#print axioms Formal.Nox.Bond.forfeit_ok
