@@ -96,6 +96,7 @@ def ofIdx : Nat → Option Cap
   | 47 => some .RawNetCapture
   | 48 => some .DrivePackages
   | 49 => some .DriveModels
+  | 50 => some .ThreadRedirect
   | _ => none
 
 theorem ofIdx_idx (c : Cap) : ofIdx (idx c) = some c := by
@@ -110,8 +111,7 @@ theorem idx_inj {a b : Cap} (h : idx a = idx b) : a = b := by
 
 /-! ### What the folder is supposed to return -/
 
-/-- The bits of the table ORed into a starting word, in table order. This is the
-    specification; the extracted loop is connected to it below. -/
+/-- The specification: the table bits ORed into a word, in table order. -/
 def folded (table : List Cap) (acc : Nat) : Nat :=
   table.foldl (fun a c => a ||| 2 ^ idx c) acc
 

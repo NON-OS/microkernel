@@ -22215,6 +22215,89 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.ModDriversPciErrorRefinement.drivers_pci_error_PciError_Insts_CoreCloneClone_clone_never_fails",
+  "file": "NonosExtraction/ModDriversPciError/Refinement.lean",
+  "area": "Drivers",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ModDriversPciErrorRefinement.drivers_pci_error_PciError_Insts_CoreConvertFromHotplugError_from_never_fails",
+  "file": "NonosExtraction/ModDriversPciError/Refinement.lean",
+  "area": "Drivers",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ModDriversPciErrorRefinement.drivers_pci_error_PciError_Insts_CoreConvertFromPmError_from_never_fails",
+  "file": "NonosExtraction/ModDriversPciError/Refinement.lean",
+  "area": "Drivers",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ModDriversPciErrorRefinement.drivers_pci_error_PciError_Insts_CoreConvertFromSecurityViolation_from_never_fails",
+  "file": "NonosExtraction/ModDriversPciError/Refinement.lean",
+  "area": "Drivers",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ModDriversPciErrorRefinement.drivers_pci_error_PciError_is_fatal_never_fails",
+  "file": "NonosExtraction/ModDriversPciError/Refinement.lean",
+  "area": "Drivers",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ModDriversPciErrorRefinement.drivers_pci_error_PciError_is_recoverable_never_fails",
+  "file": "NonosExtraction/ModDriversPciError/Refinement.lean",
+  "area": "Drivers",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.ModDriversPciErrorRefinement.drivers_pci_error_PciError_is_security_related_never_fails",
+  "file": "NonosExtraction/ModDriversPciError/Refinement.lean",
+  "area": "Drivers",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.ModDriversPciTypesAddressRefinement.drivers_pci_constants_address_packing_pci_config_address_never_fails",
   "file": "NonosExtraction/ModDriversPciTypesAddress/Refinement.lean",
   "area": "Drivers",
@@ -34340,39 +34423,6 @@
    "propext",
    "Classical.choice",
    "Quot.sound"
-  ],
-  "externals": [],
-  "bv_decide": []
- },
- {
-  "theorem": "NonosExtraction.PciError.the_pcierror_is_fatal_wrapper_is_its_method",
-  "file": "NonosExtraction/PciErrorRefinement.lean",
-  "area": "Pci",
-  "tier": "extracted",
-  "axioms": [
-   "propext"
-  ],
-  "externals": [],
-  "bv_decide": []
- },
- {
-  "theorem": "NonosExtraction.PciError.the_pcierror_is_recoverable_wrapper_is_its_method",
-  "file": "NonosExtraction/PciErrorRefinement.lean",
-  "area": "Pci",
-  "tier": "extracted",
-  "axioms": [
-   "propext"
-  ],
-  "externals": [],
-  "bv_decide": []
- },
- {
-  "theorem": "NonosExtraction.PciError.the_pcierror_is_security_related_wrapper_is_its_method",
-  "file": "NonosExtraction/PciErrorRefinement.lean",
-  "area": "Pci",
-  "tier": "extracted",
-  "axioms": [
-   "propext"
   ],
   "externals": [],
   "bv_decide": []

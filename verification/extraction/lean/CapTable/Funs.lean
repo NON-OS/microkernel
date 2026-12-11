@@ -31,57 +31,13 @@ def capabilities.types.defs.Capability.Insts.CoreCmpPartialEqCapability.eq
   let other1 := read_discriminant other
   ok (self1 = other1)
 
-/-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants::{impl core::ops::function::FnMut<(&'_ nonos_x_cap_table::capabilities::types::defs::Capability,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants::closure<'_0>}::call_mut]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 23:36-23:49 -/
-def
-  capabilities.token.types.query.CapabilityToken.grants.closure.Insts.CoreOpsFunctionFnMutTupleSharedCapabilityBool.call_mut
-  (c : capabilities.token.types.query.CapabilityToken.grants.closure)
-  (tupled_args : capabilities.types.defs.Capability) :
-  Result (Bool ×
-    capabilities.token.types.query.CapabilityToken.grants.closure)
-  := do
-  let b ←
-    capabilities.types.defs.Capability.Insts.CoreCmpPartialEqCapability.eq
-      tupled_args c
-  ok (b, c)
-
-/-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants::{impl core::ops::function::FnOnce<(&'_ nonos_x_cap_table::capabilities::types::defs::Capability,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants::closure<'_0>}::call_once]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 23:36-23:49 -/
-def
-  capabilities.token.types.query.CapabilityToken.grants.closure.Insts.CoreOpsFunctionFnOnceTupleSharedCapabilityBool.call_once
-  (c : capabilities.token.types.query.CapabilityToken.grants.closure)
-  (c1 : capabilities.types.defs.Capability) :
-  Result Bool
-  := do
-  let (b, _) ←
-    capabilities.token.types.query.CapabilityToken.grants.closure.Insts.CoreOpsFunctionFnMutTupleSharedCapabilityBool.call_mut
-      c c1
-  ok b
-
-/-- Trait implementation: [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants::{impl core::ops::function::FnOnce<(&'_ nonos_x_cap_table::capabilities::types::defs::Capability,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants::closure<'_0>}]
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 23:36-23:49 -/
+/-- Trait implementation: [nonos_x_cap_table::capabilities::types::defs::{impl core::cmp::PartialEq<nonos_x_cap_table::capabilities::types::defs::Capability> for nonos_x_cap_table::capabilities::types::defs::Capability}]
+    Source: 'src/../../../../../src/capabilities/types/table.rs', lines 21:37-21:46 -/
 @[reducible]
-def
-  capabilities.token.types.query.CapabilityToken.grants.closure.Insts.CoreOpsFunctionFnOnceTupleSharedCapabilityBool
-  : core.ops.function.FnOnce
-  capabilities.token.types.query.CapabilityToken.grants.closure
-  capabilities.types.defs.Capability Bool := {
-  call_once :=
-    capabilities.token.types.query.CapabilityToken.grants.closure.Insts.CoreOpsFunctionFnOnceTupleSharedCapabilityBool.call_once
-}
-
-/-- Trait implementation: [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants::{impl core::ops::function::FnMut<(&'_ nonos_x_cap_table::capabilities::types::defs::Capability,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants::closure<'_0>}]
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 23:36-23:49 -/
-@[reducible]
-def
-  capabilities.token.types.query.CapabilityToken.grants.closure.Insts.CoreOpsFunctionFnMutTupleSharedCapabilityBool
-  : core.ops.function.FnMut
-  capabilities.token.types.query.CapabilityToken.grants.closure
-  capabilities.types.defs.Capability Bool := {
-  FnOnceInst :=
-    capabilities.token.types.query.CapabilityToken.grants.closure.Insts.CoreOpsFunctionFnOnceTupleSharedCapabilityBool
-  call_mut :=
-    capabilities.token.types.query.CapabilityToken.grants.closure.Insts.CoreOpsFunctionFnMutTupleSharedCapabilityBool.call_mut
+def capabilities.types.defs.Capability.Insts.CoreCmpPartialEqCapability :
+  core.cmp.PartialEq capabilities.types.defs.Capability
+  capabilities.types.defs.Capability := {
+  eq := capabilities.types.defs.Capability.Insts.CoreCmpPartialEqCapability.eq
 }
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::grants]:
@@ -93,12 +49,8 @@ def capabilities.token.types.query.CapabilityToken.grants
   Result Bool
   := do
   let s := alloc.vec.Vec.deref self.permissions
-  let i ← core.slice.Slice.iter s
-  let (b, _) ←
-    core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any
-      capabilities.token.types.query.CapabilityToken.grants.closure.Insts.CoreOpsFunctionFnMutTupleSharedCapabilityBool
-      i cap
-  ok b
+  core.slice.Slice.contains
+    capabilities.types.defs.Capability.Insts.CoreCmpPartialEqCapability s cap
 
 /-- [nonos_x_cap_table::capabilities::token::types::authority_admin::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::can_device_enum]:
     Source: 'src/../../../../../src/capabilities/token/types/authority_admin.rs', lines 32:4-34:5
@@ -190,7 +142,7 @@ def
     capabilities.types.defs.Capability.InputConsumer
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::not_expired::{impl core::ops::function::FnOnce<(u64,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::not_expired::closure}::call_once]:
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 27:40-27:83 -/
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 27:38-27:81 -/
 def
   capabilities.token.types.query.CapabilityToken.not_expired.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once
   (c : capabilities.token.types.query.CapabilityToken.not_expired.closure)
@@ -201,7 +153,7 @@ def
   ok (i < tupled_args)
 
 /-- Trait implementation: [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::not_expired::{impl core::ops::function::FnOnce<(u64,), bool> for nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::not_expired::closure}]
-    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 27:40-27:83 -/
+    Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 27:38-27:81 -/
 @[reducible]
 def
   capabilities.token.types.query.CapabilityToken.not_expired.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool
@@ -217,9 +169,9 @@ def
     Visibility: public -/
 def capabilities.token.types.query.CapabilityToken.not_expired
   (self : capabilities.token.types.defs.CapabilityToken) : Result Bool := do
-  core.option.Option.map_or
+  core.option.Option.is_none_or
     capabilities.token.types.query.CapabilityToken.not_expired.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool
-    self.expires_at_ms true ()
+    self.expires_at_ms ()
 
 /-- [nonos_x_cap_table::capabilities::token::types::query::{nonos_x_cap_table::capabilities::token::types::defs::CapabilityToken}::has_any_permission]:
     Source: 'src/../../../../../src/capabilities/token/types/query.rs', lines 29:4-31:5

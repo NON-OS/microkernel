@@ -15,15 +15,15 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_x_cap_table
 
-/-- [core::option::{core::option::Option<T>}::map_or]:
-    Source: '/rustc/library/core/src/option.rs', lines 1221:4-1224:28
-    Name pattern: [core::option::{core::option::Option<@T>}::map_or]
+/-- [core::option::{core::option::Option<T>}::is_none_or]:
+    Source: '/rustc/library/core/src/option.rs', lines 707:4-707:95
+    Name pattern: [core::option::{core::option::Option<@T>}::is_none_or]
     Visibility: public -/
-@[rust_fun "core::option::{core::option::Option<@T>}::map_or"]
-axiom core.option.Option.map_or
-  {T : Type} {U : Type} {F : Type} (opsfunctionFnOnceFTupleTUInst :
-  core.ops.function.FnOnce F T U) :
-  Option T → U → F → Result U
+@[rust_fun "core::option::{core::option::Option<@T>}::is_none_or"]
+axiom core.option.Option.is_none_or
+  {T : Type} {T1 : Type} (opsfunctionFnOnceT1TupleTBoolInst :
+  core.ops.function.FnOnce T1 T Bool) :
+  Option T → T1 → Result Bool
 
 /-- [core::option::{core::option::Option<T>}::or_else]:
     Source: '/rustc/library/core/src/option.rs', lines 1644:4-1649:28
@@ -42,17 +42,6 @@ axiom core.option.Option.or_else
 @[rust_fun
   "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::all"]
 axiom core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all
-  {T : Type} {F : Type} (opsfunctionFnMutFTupleSharedATBoolInst :
-  core.ops.function.FnMut F T Bool) :
-  core.slice.iter.Iter T → F → Result (Bool × (core.slice.iter.Iter T))
-
-/-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::any]:
-    Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 326:12-329:45
-    Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::any]
-    Visibility: public -/
-@[rust_fun
-  "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::any"]
-axiom core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any
   {T : Type} {F : Type} (opsfunctionFnMutFTupleSharedATBoolInst :
   core.ops.function.FnMut F T Bool) :
   core.slice.iter.Iter T → F → Result (Bool × (core.slice.iter.Iter T))

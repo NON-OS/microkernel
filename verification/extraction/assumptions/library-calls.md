@@ -60,17 +60,18 @@ as a hypothesis.
 ## Library calls in the capability table, defined rather than assumed
 
 `CapTable`, the extraction of `src/syscall/contract/cap_table` with the token
-type and the checks it reads, calls five standard-library functions Aeneas has
+type and the checks it reads, calls four standard-library functions Aeneas has
 no model for. They are not axioms here. `CapTable/FunsExternal.lean` defines
 each by the behaviour the Rust standard library documents, as
 `Policy/FunsExternal.lean` defines `ok_or`:
 
-- **`Option::map_or`**: the default on `None`, the result of the function on `Some`.
+- **`Option::is_none_or`**: true on `None`, the result of the function on `Some`;
+  `CapabilityToken::not_expired` is `is_none_or`.
 - **`Option::or_else`**: the option itself when `Some`, the closure result
   when `None`. The table chains its ten groups with it.
-- **`Iterator::any`** and **`Iterator::all`** over a slice iterator: the
-  closure is called on each remaining element in order, stopping at the first
-  that decides; `CapabilityToken::grants` is `any`.
+- **`Iterator::all`** over a slice iterator: the closure is called on each
+  remaining element in order, stopping at the first that decides;
+  `CapabilityToken::grants_all` is `all`.
 - **`Vec::is_empty`**: the length is zero.
 
 A definition is trusted the standard-library model of the way Aeneas is: a

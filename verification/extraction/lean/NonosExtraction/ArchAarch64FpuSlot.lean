@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_arch_aarch64_fpu_slot
 
 /-- [nonos_x_arch_aarch64_fpu_slot::arch::aarch64::fpu::context::FpSimdContext]
-    Source: 'src/arch/aarch64/fpu/../../../../../../../../src/arch/aarch64/fpu/context.rs', lines 19:0-24:1
+    Source: 'src/arch/aarch64/fpu/../../../../../../../../src/arch/aarch64/fpu/context.rs', lines 22:0-27:1
     Visibility: public -/
 structure arch.aarch64.fpu.context.FpSimdContext where
   q : Array Std.U128 32#usize
@@ -24,7 +24,7 @@ structure arch.aarch64.fpu.context.FpSimdContext where
   _pad : Array Std.U32 2#usize
 
 /-- [nonos_x_arch_aarch64_fpu_slot::arch::aarch64::fpu::context::{nonos_x_arch_aarch64_fpu_slot::arch::aarch64::fpu::context::FpSimdContext}::zeroed]:
-    Source: 'src/arch/aarch64/fpu/../../../../../../../../src/arch/aarch64/fpu/context.rs', lines 27:4-29:5
+    Source: 'src/arch/aarch64/fpu/../../../../../../../../src/arch/aarch64/fpu/context.rs', lines 30:4-32:5
     Visibility: public -/
 def arch.aarch64.fpu.context.FpSimdContext.zeroed
   : Result arch.aarch64.fpu.context.FpSimdContext := do
@@ -33,11 +33,12 @@ def arch.aarch64.fpu.context.FpSimdContext.zeroed
   ok { q := a, fpsr := 0#u32, fpcr := 0#u32, _pad := a1 }
 
 /-- [nonos_x_arch_aarch64_fpu_slot::arch::aarch64::fpu::sme_layout::Saved]
-    Source: 'src/arch/aarch64/fpu/../../../../../../../../src/arch/aarch64/fpu/sme_layout.rs', lines 88:0-91:1
+    Source: 'src/arch/aarch64/fpu/../../../../../../../../src/arch/aarch64/fpu/sme_layout.rs', lines 89:0-93:1
     Visibility: public -/
 structure arch.aarch64.fpu.sme_layout.Saved where
   svcr : Std.U64
   fpsr : Std.U64
+  fpcr : Std.U64
 
 /-- [nonos_x_arch_aarch64_fpu_slot::arch::aarch64::fpu::sme_layout::SmeLayout]
     Source: 'src/arch/aarch64/fpu/../../../../../../../../src/arch/aarch64/fpu/sme_layout.rs', lines 30:0-33:1
@@ -47,7 +48,7 @@ structure arch.aarch64.fpu.sme_layout.SmeLayout where
   sme2 : Bool
 
 /-- [nonos_x_arch_aarch64_fpu_slot::arch::aarch64::fpu::sme_slot::SmeSlot]
-    Source: 'src/arch/aarch64/fpu/../../../../../../../../src/arch/aarch64/fpu/sme_slot.rs', lines 31:0-37:1
+    Source: 'src/arch/aarch64/fpu/../../../../../../../../src/arch/aarch64/fpu/sme_slot.rs', lines 33:0-41:1
     Visibility: public -/
 structure arch.aarch64.fpu.sme_slot.SmeSlot where
   area : Option (Slice Std.U128)
@@ -55,9 +56,10 @@ structure arch.aarch64.fpu.sme_slot.SmeSlot where
   saved : arch.aarch64.fpu.sme_layout.Saved
   «open» : Bool
   live : Bool
+  tpidr2 : Std.U64
 
 /-- [nonos_x_arch_aarch64_fpu_slot::arch::aarch64::fpu::slot::FpSimdSlot]
-    Source: 'src/arch/aarch64/fpu/../../../../../../../../src/arch/aarch64/fpu/slot.rs', lines 21:0-27:1
+    Source: 'src/arch/aarch64/fpu/../../../../../../../../src/arch/aarch64/fpu/slot.rs', lines 24:0-30:1
     Visibility: public -/
 structure arch.aarch64.fpu.slot.FpSimdSlot where
   ctx : arch.aarch64.fpu.context.FpSimdContext
@@ -67,7 +69,7 @@ structure arch.aarch64.fpu.slot.FpSimdSlot where
   sme : arch.aarch64.fpu.sme_slot.SmeSlot
 
 /-- [nonos_x_arch_aarch64_fpu_slot::arch::aarch64::fpu::sme_slot::{nonos_x_arch_aarch64_fpu_slot::arch::aarch64::fpu::sme_slot::SmeSlot}::zeroed]:
-    Source: 'src/arch/aarch64/fpu/../../../../../../../../src/arch/aarch64/fpu/sme_slot.rs', lines 40:4-48:5
+    Source: 'src/arch/aarch64/fpu/../../../../../../../../src/arch/aarch64/fpu/sme_slot.rs', lines 44:4-53:5
     Visibility: public -/
 def arch.aarch64.fpu.sme_slot.SmeSlot.zeroed
   : Result arch.aarch64.fpu.sme_slot.SmeSlot := do
@@ -75,13 +77,14 @@ def arch.aarch64.fpu.sme_slot.SmeSlot.zeroed
     {
       area := none,
       layout := none,
-      saved := { svcr := 0#u64, fpsr := 0#u64 },
+      saved := { svcr := 0#u64, fpsr := 0#u64, fpcr := 0#u64 },
       «open» := false,
-      live := false
+      live := false,
+      tpidr2 := 0#u64
     }
 
 /-- [nonos_x_arch_aarch64_fpu_slot::arch::aarch64::fpu::slot::{nonos_x_arch_aarch64_fpu_slot::arch::aarch64::fpu::slot::FpSimdSlot}::zeroed]:
-    Source: 'src/arch/aarch64/fpu/../../../../../../../../src/arch/aarch64/fpu/slot.rs', lines 30:4-38:5
+    Source: 'src/arch/aarch64/fpu/../../../../../../../../src/arch/aarch64/fpu/slot.rs', lines 33:4-41:5
     Visibility: public -/
 def arch.aarch64.fpu.slot.FpSimdSlot.zeroed
   : Result arch.aarch64.fpu.slot.FpSimdSlot := do

@@ -56,7 +56,7 @@ def syscall.contract.allowlist.set.Allowlist.impl.plain
   else ok false
 
 /-- [nonos_x_allowlist::syscall::contract::allowlist::decide::allowed]:
-    Source: 'src/../../../../../src/syscall/contract/allowlist/decide.rs', lines 27:0-33:1
+    Source: 'src/../../../../../src/syscall/contract/allowlist/decide.rs', lines 25:0-31:1
     Visibility: public -/
 def syscall.contract.allowlist.decide.allowed
   (list : syscall.contract.allowlist.set.Allowlist) (nr : Std.U64)

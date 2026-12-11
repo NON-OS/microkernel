@@ -388,18 +388,6 @@
       ]
     },
     {
-      "name": "pci_error",
-      "crate": "nonos_x_pci_error",
-      "dir": "verification/extraction/sweep/pci_error",
-      "lean": "PciError",
-      "generated": "PciError.lean",
-      "starts": [
-        "nonos_x_pci_error::pcierror_is_fatal",
-        "nonos_x_pci_error::pcierror_is_security_related",
-        "nonos_x_pci_error::pcierror_is_recoverable"
-      ]
-    },
-    {
       "name": "types_ids",
       "crate": "nonos_x_types_ids",
       "dir": "verification/extraction/sweep/types_ids",

@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_bti_pad
 
 /-- [nonos_x_bti_pad::pad::is_bti_landing_pad]:
-    Source: 'src/../../../../../src/arch/aarch64/security/bti/pad.rs', lines 27:0-29:1
+    Source: 'src/../../../../../src/arch/aarch64/security/bti/pad.rs', lines 30:0-32:1
     Visibility: public -/
 def pad.is_bti_landing_pad (instruction : Std.U32) : Result Bool := do
   match instruction with

@@ -4,8 +4,8 @@ Generated: do not edit. `tools/extraction/sweep.py` writes every crate here: one
 
 | | |
 |---|---|
-| Crates | 220, listed in `verification/extraction/crates.json` |
-| With a refinement theorem | 220 |
+| Crates | 219, listed in `verification/extraction/crates.json` |
+| With a refinement theorem | 219 |
 | Add a crate | `python3 tools/extraction/sweep.py src/PATH/FILE.rs ...` |
 | Drift check | `python3 tools/extraction/regen.py` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -26,7 +26,6 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `microbench_sample` | `src/sys/microbench/sample.rs` | `NonosExtraction.MicrobenchSample` | `MicrobenchSampleRefinement` |
 | `spectre_mitigations_cpuid` | `src/security/hardening/spectre_mitigations/cpuid.rs` | `NonosExtraction.SpectreMitigationsCpuid` | `SpectreMitigationsCpuidRefinement` |
 | `addr_virt` | `src/memory/addr/virt.rs` | `NonosExtraction.AddrVirt` | `AddrVirtRefinement` |
-| `pci_error` | `src/drivers/pci/error.rs` | `NonosExtraction.PciError` | `PciErrorRefinement` |
 | `types_ids` | `src/arch/x86_64/iommu/types/ids.rs` | `NonosExtraction.TypesIds` | `TypesIdsRefinement` |
 | `tables_sl_pte` | `src/arch/x86_64/iommu/tables/sl_pte.rs` | `NonosExtraction.TablesSlPte` | `TablesSlPteRefinement` |
 | `tables_context` | `src/arch/x86_64/iommu/tables/context.rs` | `NonosExtraction.TablesContext` | `TablesContextRefinement` |

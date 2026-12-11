@@ -169,6 +169,7 @@
   "src/drivers/pci/bar/slots.rs",
   "src/drivers/pci/config/check.rs",
   "src/drivers/pci/config/transport/route.rs",
+  "src/drivers/pci/error.rs",
   "src/drivers/pci/types/address.rs",
   "src/drivers/pci/types/bar.rs",
   "src/drivers/pci/types/device.rs",
@@ -501,6 +502,12 @@
   ]
  },
  "exclude": {
+  "src/drivers/pci/error.rs": [
+   "crate::drivers::pci::error::{impl core::fmt::Debug for crate::drivers::pci::error::PciError}",
+   "crate::drivers::pci::error::{impl core::cmp::PartialEq<crate::drivers::pci::error::PciError> for crate::drivers::pci::error::PciError}",
+   "crate::drivers::pci::error::{impl core::cmp::Eq for crate::drivers::pci::error::PciError}",
+   "crate::drivers::pci::error::{impl core::marker::StructuralPartialEq for crate::drivers::pci::error::PciError}"
+  ],
   "src/hardware/boot_census/rule.rs": [
    "crate::hardware::boot_census::rule::{impl core::fmt::Debug for crate::hardware::boot_census::rule::Census}",
    "crate::hardware::boot_census::rule::{impl core::cmp::PartialEq<crate::hardware::boot_census::rule::Census> for crate::hardware::boot_census::rule::Census}",

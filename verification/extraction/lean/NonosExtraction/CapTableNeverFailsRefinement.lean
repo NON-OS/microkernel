@@ -53,7 +53,7 @@ theorem has_any_permission_never_fails (t : Token) :
 theorem not_expired_ok (t : Token) (clock : Clock) :
     ∃ b, capabilities.token.types.query.CapabilityToken.not_expired t = ok b := by
   obtain ⟨v, hv⟩ := clock
-  unfold capabilities.token.types.query.CapabilityToken.not_expired core.option.Option.map_or
+  unfold capabilities.token.types.query.CapabilityToken.not_expired core.option.Option.is_none_or
   cases t.expires_at_ms <;> simp [capabilities.token.types.query.CapabilityToken.not_expired.closure.Insts.CoreOpsFunctionFnOnceTupleU64Bool.call_once, hv]
 
 @[step]

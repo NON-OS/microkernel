@@ -20,7 +20,7 @@ noncomputable section
 namespace nonos_x_gic_state
 
 /-- [nonos_x_gic_state::state::VERSION]
-    Source: 'src/../../../../../src/arch/aarch64/gic/state.rs', lines 22:0-22:44 -/
+    Source: 'src/../../../../../src/arch/aarch64/gic/state.rs', lines 25:0-25:44 -/
 @[global_simps, irreducible]
 def state.VERSION
   :
@@ -30,7 +30,7 @@ def state.VERSION
   core.sync.atomic.AtomicU8Align1U8.new 0#u8
 
 /-- [nonos_x_gic_state::state::DIST_BASE]
-    Source: 'src/../../../../../src/arch/aarch64/gic/state.rs', lines 23:0-23:48 -/
+    Source: 'src/../../../../../src/arch/aarch64/gic/state.rs', lines 26:0-26:48 -/
 @[global_simps, irreducible]
 def state.DIST_BASE
   :
@@ -40,7 +40,7 @@ def state.DIST_BASE
   core.sync.atomic.AtomicU64Align8U64.new 0#u64
 
 /-- [nonos_x_gic_state::state::CPU_BASE]
-    Source: 'src/../../../../../src/arch/aarch64/gic/state.rs', lines 25:0-25:47 -/
+    Source: 'src/../../../../../src/arch/aarch64/gic/state.rs', lines 28:0-28:47 -/
 @[global_simps, irreducible]
 def state.CPU_BASE
   :
@@ -50,7 +50,7 @@ def state.CPU_BASE
   core.sync.atomic.AtomicU64Align8U64.new 0#u64
 
 /-- [nonos_x_gic_state::state::REDIST_BASE]
-    Source: 'src/../../../../../src/arch/aarch64/gic/state.rs', lines 27:0-27:50 -/
+    Source: 'src/../../../../../src/arch/aarch64/gic/state.rs', lines 30:0-30:50 -/
 @[global_simps, irreducible]
 def state.REDIST_BASE
   :
@@ -60,7 +60,7 @@ def state.REDIST_BASE
   core.sync.atomic.AtomicU64Align8U64.new 0#u64
 
 /-- [nonos_x_gic_state::state::set_layout]:
-    Source: 'src/../../../../../src/arch/aarch64/gic/state.rs', lines 29:0-38:1 -/
+    Source: 'src/../../../../../src/arch/aarch64/gic/state.rs', lines 32:0-41:1 -/
 def state.set_layout
   (gic : version.GicVersion) (dist : Std.U64) (cpu : Std.U64)
   (redist : Std.U64) :
@@ -84,13 +84,13 @@ def state.set_layout
     core.sync.atomic.Ordering.Release
 
 /-- [nonos_x_gic_state::state::dist_base]:
-    Source: 'src/../../../../../src/arch/aarch64/gic/state.rs', lines 50:0-52:1 -/
+    Source: 'src/../../../../../src/arch/aarch64/gic/state.rs', lines 53:0-55:1 -/
 def state.dist_base : Result Std.U64 := do
   let a ← state.DIST_BASE
   core.sync.atomic.AtomicU64Align8U64.load a core.sync.atomic.Ordering.Acquire
 
 /-- [nonos_x_gic_state::state::redist_base]:
-    Source: 'src/../../../../../src/arch/aarch64/gic/state.rs', lines 58:0-60:1 -/
+    Source: 'src/../../../../../src/arch/aarch64/gic/state.rs', lines 61:0-63:1 -/
 def state.redist_base : Result Std.U64 := do
   let a ← state.REDIST_BASE
   core.sync.atomic.AtomicU64Align8U64.load a core.sync.atomic.Ordering.Acquire

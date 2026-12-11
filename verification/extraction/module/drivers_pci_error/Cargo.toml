@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/drivers/pci/error.rs.
+[package]
+name = "nonos_m_drivers_pci_error"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

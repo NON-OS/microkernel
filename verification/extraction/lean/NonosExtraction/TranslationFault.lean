@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_translation_fault
 
 /-- [nonos_x_translation_fault::fault::TranslationFault]
-    Source: 'src/../../../../../src/arch/aarch64/mmu/translation/fault.rs', lines 18:0-22:1
+    Source: 'src/../../../../../src/arch/aarch64/mmu/translation/fault.rs', lines 21:0-25:1
     Visibility: public -/
 structure fault.TranslationFault where
   fault_status : Std.U8
@@ -23,7 +23,7 @@ structure fault.TranslationFault where
   ptw_fault : Bool
 
 /-- [nonos_x_translation_fault::fault::{nonos_x_translation_fault::fault::TranslationFault}::is_translation_fault]:
-    Source: 'src/../../../../../src/arch/aarch64/mmu/translation/fault.rs', lines 25:4-27:5
+    Source: 'src/../../../../../src/arch/aarch64/mmu/translation/fault.rs', lines 28:4-30:5
     Visibility: public -/
 def fault.TranslationFault.is_translation_fault
   (self : fault.TranslationFault) : Result Bool := do
@@ -31,7 +31,7 @@ def fault.TranslationFault.is_translation_fault
   ok (i = 4#u8)
 
 /-- [nonos_x_translation_fault::fault::{nonos_x_translation_fault::fault::TranslationFault}::is_access_fault]:
-    Source: 'src/../../../../../src/arch/aarch64/mmu/translation/fault.rs', lines 29:4-31:5
+    Source: 'src/../../../../../src/arch/aarch64/mmu/translation/fault.rs', lines 32:4-34:5
     Visibility: public -/
 def fault.TranslationFault.is_access_fault
   (self : fault.TranslationFault) : Result Bool := do
@@ -39,7 +39,7 @@ def fault.TranslationFault.is_access_fault
   ok (i = 8#u8)
 
 /-- [nonos_x_translation_fault::fault::{nonos_x_translation_fault::fault::TranslationFault}::is_permission_fault]:
-    Source: 'src/../../../../../src/arch/aarch64/mmu/translation/fault.rs', lines 33:4-35:5
+    Source: 'src/../../../../../src/arch/aarch64/mmu/translation/fault.rs', lines 36:4-38:5
     Visibility: public -/
 def fault.TranslationFault.is_permission_fault
   (self : fault.TranslationFault) : Result Bool := do
@@ -47,7 +47,7 @@ def fault.TranslationFault.is_permission_fault
   ok (i = 12#u8)
 
 /-- [nonos_x_translation_fault::fault::{nonos_x_translation_fault::fault::TranslationFault}::level]:
-    Source: 'src/../../../../../src/arch/aarch64/mmu/translation/fault.rs', lines 37:4-39:5
+    Source: 'src/../../../../../src/arch/aarch64/mmu/translation/fault.rs', lines 40:4-42:5
     Visibility: public -/
 def fault.TranslationFault.level
   (self : fault.TranslationFault) : Result Std.U8 := do

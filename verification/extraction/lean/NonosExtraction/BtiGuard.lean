@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_bti_guard
 
 /-- [nonos_x_bti_guard::guard::BtiGuard]
-    Source: 'src/../../../../../src/arch/aarch64/security/bti/guard.rs', lines 19:0-24:1
+    Source: 'src/../../../../../src/arch/aarch64/security/bti/guard.rs', lines 22:0-27:1
     Visibility: public -/
 @[discriminant u8]
 inductive guard.BtiGuard where
@@ -25,7 +25,7 @@ inductive guard.BtiGuard where
 | Jc : guard.BtiGuard
 
 /-- [nonos_x_bti_guard::guard::{nonos_x_bti_guard::guard::BtiGuard}::instruction]:
-    Source: 'src/../../../../../src/arch/aarch64/security/bti/guard.rs', lines 27:4-34:5
+    Source: 'src/../../../../../src/arch/aarch64/security/bti/guard.rs', lines 30:4-37:5
     Visibility: public -/
 def guard.BtiGuard.instruction (self : guard.BtiGuard) : Result Std.U32 := do
   match self with
