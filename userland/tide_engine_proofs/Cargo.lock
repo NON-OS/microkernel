@@ -78,6 +78,7 @@ dependencies = [
  "rayon",
  "tide_abi",
  "tide_engine",
+ "tide_text",
 ]
 
 [[package]]
@@ -97,5 +98,12 @@ dependencies = [
  "nonos_hash",
  "tide_abi",
  "tide_bench",
+ "tide_engine",
+]
+
+[[package]]
+name = "tide_text"
+version = "0.1.0"
+dependencies = [
  "tide_engine",
 ]

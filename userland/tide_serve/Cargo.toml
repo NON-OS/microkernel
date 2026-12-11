@@ -1,0 +1,45 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+#
+# tide-serve: Tide behind the HTTP endpoint the agents already speak, the
+# one the server answers of llama.cpp, so a host swaps one program for the other.
+
+[package]
+name = "tide_serve"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[package.metadata.nonos]
+test-lane = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tide-serve"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1.0"
+tide_abi = { path = "../tide_abi" }
+tide_bench = { path = "../tide_bench" }
+tide_engine = { path = "../tide_engine" }
+tide_text = { path = "../tide_text" }
+
+[profile.release]
+debug = false

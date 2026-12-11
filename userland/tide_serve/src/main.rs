@@ -1,0 +1,108 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! tide-serve -m MODEL [--host H] [--port P] [-t THREADS] [-c CONTEXT]
+//! [-np 1] [--streamed | --resident]: the Tide engine on MODEL (its first
+//! part, if split) behind llama.cpp server endpoints, GET /health and
+//! POST /v1/chat/completions, one request at a time.
+
+use std::net::TcpListener;
+use std::path::Path;
+use tide_bench::{best, header, parts, Loaded, Streamed as Open, Threads};
+use tide_engine::engine::{Engine, ModelId, Resident, Runner, Streamed};
+use tide_engine::forward::Ctx;
+use tide_engine::model::Resident as Whole;
+use tide_engine::tide::{Hooks, Tide};
+use tide_serve::args::{parse, Args};
+use tide_serve::ask::Model;
+use tide_serve::{chat, http};
+use tide_text::{Template, Tokenizer};
+
+fn fail(why: String) -> ! {
+    eprintln!("tide-serve: {why}");
+    std::process::exit(1)
+}
+
+/// Whether the files of the model take the memory of more than half the machine.
+fn too_large(model: &Path) -> bool {
+    let bytes: u64 =
+        parts::paths(model).iter().filter_map(|p| std::fs::metadata(p).ok()).map(|m| m.len()).sum();
+    let total_kib: u64 = std::fs::read_to_string("/proc/meminfo")
+        .ok()
+        .and_then(|m| m.lines().find(|l| l.starts_with("MemTotal:")).map(String::from))
+        .and_then(|l| l.split_whitespace().nth(1).and_then(|n| n.parse().ok()))
+        .unwrap_or(u64::MAX / 2048);
+    bytes > total_kib * 1024 / 2
+}
+
+fn serve(listener: &TcpListener, m: &mut Model, name: &str) {
+    for stream in listener.incoming() {
+        let Ok(stream) = stream else { continue };
+        let (status, body) = match http::read(&stream) {
+            Err(why) => (400, chat::error(&why)),
+            Ok(r) => match (r.method.as_str(), r.path.as_str()) {
+                ("GET", "/health") => (200, br#"{"status":"ok"}"#.to_vec()),
+                ("POST", "/v1/chat/completions") => match chat::parse(&r.body) {
+                    Err(why) => (400, chat::error(&why)),
+                    Ok(ask) => match m.chat(&ask) {
+                        Ok(reply) => (200, chat::answer(&reply, name)),
+                        Err(why) => (500, chat::error(&why)),
+                    },
+                },
+                _ => (404, chat::error("no such endpoint")),
+            },
+        };
+        // A client gone before its answer loses only that answer.
+        let _ = http::write(&stream, status, &body);
+    }
+}
+
+fn main() {
+    let words: Vec<String> = std::env::args().skip(1).collect();
+    let a: Args = parse(&words).unwrap_or_else(|e| fail(e));
+    let g = header(&a.model).unwrap_or_else(|e| fail(e));
+    let tokenizer = Tokenizer::read(&g).unwrap_or_else(|e| fail(format!("tokenizer: {e:?}")));
+    let jinja =
+        g.str(b"tokenizer.chat_template").unwrap_or_else(|_| fail("no chat template".into()));
+    let template = Template::detect(&String::from_utf8_lossy(jinja))
+        .unwrap_or_else(|e| fail(format!("template: {e:?}")));
+    let pool = Threads::new(a.threads).unwrap_or_else(|e| fail(e));
+    let k = best();
+    let id = ModelId { sha256: [0; 32], cpu_class: k.class, engine_version: 1 };
+    let name = a.model.file_name().map_or(String::new(), |n| n.to_string_lossy().into_owned());
+    let listener = TcpListener::bind((a.host.as_str(), a.port))
+        .unwrap_or_else(|e| fail(format!("{}:{}: {e}", a.host, a.port)));
+    let model = |engine: Engine, runner: &mut dyn Runner| {
+        let mut m = Model { engine, runner, tokenizer, template, context: a.context };
+        serve(&listener, &mut m, &name)
+    };
+    if a.streamed.unwrap_or_else(|| too_large(&a.model)) {
+        let (cfg, refs, plan, mut io) = Open::open(&a.model).unwrap_or_else(|e| fail(e));
+        let tide = Tide {
+            pool: &pool,
+            kernels: k,
+            cfg: &cfg,
+            refs: &refs,
+            plan: &plan,
+            hooks: Hooks::default(),
+        };
+        model(Engine::new(cfg, id), &mut Streamed { tide, io: &mut io })
+    } else {
+        let m = Loaded::open(&a.model).unwrap_or_else(|e| fail(e));
+        let store = Whole { file: &m.file };
+        let cx = Ctx { pool: &pool, kernels: k, store: &store, cfg: &m.cfg, refs: &m.refs };
+        model(Engine::new(m.cfg, id), &mut Resident::new(cx))
+    }
+}

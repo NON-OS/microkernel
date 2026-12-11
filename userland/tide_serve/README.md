@@ -1,0 +1,39 @@
+# tide-serve
+
+The agents (`userland/agent_forge`) ask their models through llama.cpp
+server: they start it with `-m MODEL --host 127.0.0.1 --port P -t T -c C
+-np 1`, wait for `GET /health`, and `POST /v1/chat/completions` with the
+conversation, `max_tokens`, `temperature`, `seed` and `stop`, reading back
+the content and the token counts. `tide-serve` takes that command line and
+answers those endpoints with the Tide engine, so the agents' `--server`
+names it instead and nothing else changes.
+
+- The model is the file `-m` names, or the first part of a split model. It
+  rides the tide when it is larger than half the machine memory
+  (`--streamed` and `--resident` decide it outright).
+- The conversation is rendered in the template the file names and
+  tokenized by `tide_text`, as llama.cpp does; the answer ends at the
+  model end-of-turn tokens, at a stop text, or at `max_tokens` or the
+  context `-c` allows.
+- Sampling at temperature 0 is greedy; above it, the engine
+  deterministic sampler with the server top-k 40 and top-p 0.95, seeded
+  by `seed`, so an answer is a function of its request.
+- One request at a time, as `-np 1` asks; LoRA adapters are refused.
+
+## Gate: the agents' client against Tide
+
+Qwen2.5-Coder-7B-Instruct, its two pinned parts, resident, 4 threads, on
+the 4-vCPU Xeon:
+
+| Request | Result |
+|---|---|
+| The ChatML conversation of the coder check of gate M1, 64 tokens at temperature 0 | 32 prompt tokens, 64 answer tokens, exactly the 64 greedy tokens of llama.cpp; 22.9 s |
+| "What is the capital of France?", one word asked | "Paris", finish `stop`, 2 answer tokens; 2.4 s |
+| "Say hi.", temperature 0.7, seed 3 | "Hi there! How can I help you today?", finish `stop` |
+| An unknown path; a body that is not JSON | 404; 400 with the reason |
+
+The agents' own engine client, `agent_forge::engine::Llama` built from
+their branch unchanged, given `tide-serve` as its server: it started it,
+waited for health, asked for `int add(int a, int b)` at temperature 0 and
+got the function, 43 tokens in and 21 out, 21.5 s with the load of the model;
+asking for a model not installed gives its "no model named" error.

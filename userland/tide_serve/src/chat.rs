@@ -1,0 +1,91 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The chat request and answer as llama.cpp server reads and writes them
+//! at /v1/chat/completions, the fields the agents use.
+
+use serde_json::{json, Value};
+
+#[derive(Debug, PartialEq)]
+pub struct ChatAsk {
+    /// (role, content), in order.
+    pub messages: Vec<(String, String)>,
+    pub max_tokens: Option<u32>,
+    pub temperature: f64,
+    pub seed: u64,
+    /// Texts that end the answer where they first appear; not included.
+    pub stop: Vec<String>,
+}
+
+pub fn parse(body: &[u8]) -> Result<ChatAsk, String> {
+    let v: Value = serde_json::from_slice(body).map_err(|e| e.to_string())?;
+    let messages = v["messages"]
+        .as_array()
+        .ok_or("no messages")?
+        .iter()
+        .map(|m| match (m["role"].as_str(), m["content"].as_str()) {
+            (Some(r), Some(c)) => Ok((r.to_string(), c.to_string())),
+            _ => Err("a message needs a role and text content".to_string()),
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let stop = match &v["stop"] {
+        Value::String(s) => vec![s.clone()],
+        Value::Array(a) => a.iter().filter_map(|s| s.as_str().map(String::from)).collect(),
+        _ => Vec::new(),
+    };
+    let temperature = v["temperature"].as_f64().unwrap_or(0.8);
+    if !(0.0..=8.0).contains(&temperature) {
+        return Err("temperature out of range".into());
+    }
+    Ok(ChatAsk {
+        messages,
+        max_tokens: v["max_tokens"].as_u64().map(|n| n.min(u32::MAX as u64) as u32),
+        temperature,
+        seed: v["seed"].as_u64().unwrap_or(0),
+        stop,
+    })
+}
+
+pub struct Reply {
+    pub text: String,
+    pub prompt_tokens: usize,
+    pub completion_tokens: usize,
+    /// "stop" when the model ended its turn or met a stop text, "length"
+    /// when it ran out of tokens.
+    pub finish: &'static str,
+}
+
+pub fn answer(r: &Reply, model: &str) -> Vec<u8> {
+    json!({
+        "object": "chat.completion",
+        "model": model,
+        "choices": [{
+            "index": 0,
+            "message": {"role": "assistant", "content": r.text},
+            "finish_reason": r.finish,
+        }],
+        "usage": {
+            "prompt_tokens": r.prompt_tokens,
+            "completion_tokens": r.completion_tokens,
+            "total_tokens": r.prompt_tokens + r.completion_tokens,
+        },
+    })
+    .to_string()
+    .into_bytes()
+}
+
+pub fn error(why: &str) -> Vec<u8> {
+    json!({"error": {"message": why}}).to_string().into_bytes()
+}
