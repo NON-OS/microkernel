@@ -27,5 +27,7 @@ pub mod display;
 pub mod out;
 #[path = "../../../libc/src/slice/service.rs"]
 pub mod service;
+#[path = "../../../libc/src/slice/spawn.rs"]
+pub mod spawn;
 #[path = "../../../libc/src/slice/surface.rs"]
 pub mod surface;

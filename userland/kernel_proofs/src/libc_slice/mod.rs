@@ -23,5 +23,6 @@ pub mod surface_registry;
 pub mod syscall;
 mod tests;
 mod tests_out;
+mod tests_spawn;
 mod tests_broker;
 mod tests_surface;

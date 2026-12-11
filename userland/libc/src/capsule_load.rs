@@ -53,3 +53,18 @@ pub extern "C" fn mk_capsule_load(req: *const CapsuleLoadRequest) -> i64 {
     // the mappings of the process: a wrong one fails or reaches only this process.
     unsafe { call_raw(N_MK_CAPSULE_LOAD, [req as u64, 0, 0, 0, 0, 0]) }
 }
+
+// The slice form (slice/spawn.rs) writes this layout through its own Request.
+const _: () = {
+    use core::mem::{offset_of, size_of};
+    use crate::slice::spawn::Request as R;
+    assert!(size_of::<CapsuleLoadRequest>() == size_of::<R>());
+    assert!(offset_of!(CapsuleLoadRequest, elf_ptr) == offset_of!(R, ptrs));
+    assert!(offset_of!(CapsuleLoadRequest, trailer_ptr) == offset_of!(R, ptrs) + 24);
+    assert!(offset_of!(CapsuleLoadRequest, requested_caps) == offset_of!(R, requested_caps));
+    assert!(offset_of!(CapsuleLoadRequest, args_ptr) == offset_of!(R, args_ptr));
+    assert!(offset_of!(CapsuleLoadRequest, elf_len) == offset_of!(R, lens));
+    assert!(offset_of!(CapsuleLoadRequest, trailer_len) == offset_of!(R, lens) + 12);
+    assert!(offset_of!(CapsuleLoadRequest, args_len) == offset_of!(R, args_len));
+    assert!(offset_of!(CapsuleLoadRequest, on_behalf_of) == offset_of!(R, last));
+};

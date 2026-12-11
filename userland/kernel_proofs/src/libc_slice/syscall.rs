@@ -50,18 +50,24 @@ pub const N_MK_HV_POST: i64 = 29;
 pub const N_MK_HV_RECV: i64 = 30;
 pub const N_MK_HV_EVENTS: i64 = 31;
 pub const N_MK_HV_BACKDOOR: i64 = 32;
+pub const N_MK_PROC_SPAWN: i64 = 33;
+pub const N_MK_CAPSULE_LOAD: i64 = 34;
 
 thread_local! {
     pub static SEEN: RefCell<Vec<(i64, [u64; 6])>> = const { RefCell::new(Vec::new()) };
     pub static ANSWER: RefCell<i64> = const { RefCell::new(0) };
     pub static WRITES: RefCell<Vec<(usize, Vec<u8>)>> = const { RefCell::new(Vec::new()) };
+    /// Bytes to read at the address in argument 0, as the kernel would.
+    pub static READ_LEN: RefCell<usize> = const { RefCell::new(0) };
+    pub static READ: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
 }
 
 /// # Safety
 ///
 /// Every address `WRITES` names an argument for must be live and writable
-/// for the bytes written there; the tests only name outputs the code under
-/// test hands the kernel.
+/// for the bytes written there, and with `READ_LEN` set argument 0 must be
+/// readable for that many; the tests only name what the code under test
+/// hands the kernel.
 pub unsafe fn call_raw(num: i64, args: [u64; 6]) -> i64 {
     SEEN.with(|s| s.borrow_mut().push((num, args)));
     for (at, bytes) in WRITES.with(|w| w.borrow().clone()) {
@@ -73,7 +79,23 @@ pub unsafe fn call_raw(num: i64, args: [u64; 6]) -> i64 {
             };
         }
     }
+    let n = READ_LEN.with(|r| *r.borrow());
+    if n != 0 && args[0] != 0 {
+        // SAFETY: by this function contract argument 0 then names an input
+        // at least `n` bytes long, as the kernel is.
+        let got = unsafe { core::slice::from_raw_parts(args[0] as *const u8, n) }.to_vec();
+        READ.with(|r| *r.borrow_mut() = got);
+    }
     ANSWER.with(|a| *a.borrow())
+}
+
+/// Read `n` bytes at argument 0 on each call from now; 0 stops.
+pub fn read_arg0(n: usize) {
+    READ_LEN.with(|r| *r.borrow_mut() = n);
+}
+
+pub fn read() -> Vec<u8> {
+    READ.with(|r| r.borrow().clone())
 }
 
 pub fn calls() -> usize {

@@ -46,3 +46,18 @@ pub extern "C" fn mk_proc_spawn(req: *const ProcSpawnRequest) -> i64 {
     // the mappings of the process: a wrong one fails or reaches only this process.
     unsafe { call_raw(N_MK_PROC_SPAWN, [req as u64, 0, 0, 0, 0, 0]) }
 }
+
+// The slice form (slice/spawn.rs) writes this layout through its own Request.
+const _: () = {
+    use core::mem::{offset_of, size_of};
+    use crate::slice::spawn::Request as R;
+    assert!(size_of::<ProcSpawnRequest>() == size_of::<R>());
+    assert!(offset_of!(ProcSpawnRequest, elf_ptr) == offset_of!(R, ptrs));
+    assert!(offset_of!(ProcSpawnRequest, trailer_ptr) == offset_of!(R, ptrs) + 24);
+    assert!(offset_of!(ProcSpawnRequest, requested_caps) == offset_of!(R, requested_caps));
+    assert!(offset_of!(ProcSpawnRequest, args_ptr) == offset_of!(R, args_ptr));
+    assert!(offset_of!(ProcSpawnRequest, elf_len) == offset_of!(R, lens));
+    assert!(offset_of!(ProcSpawnRequest, trailer_len) == offset_of!(R, lens) + 12);
+    assert!(offset_of!(ProcSpawnRequest, args_len) == offset_of!(R, args_len));
+    assert!(offset_of!(ProcSpawnRequest, reserved) == offset_of!(R, last));
+};
