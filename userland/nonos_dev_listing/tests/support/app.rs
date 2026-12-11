@@ -30,7 +30,6 @@ pub fn built(m: &nonos_dev::Manifest) -> Built<'_> {
         program: PROGRAM,
         recipe: [7; 32],
         tag: TAG,
-        package_path: "/home/app-name/out/app-name",
         publisher_name: "this machine",
         description: "a first app",
     }

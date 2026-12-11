@@ -39,7 +39,7 @@ fn the_proposal_reads_back_as_the_market_reads_it() {
     assert_eq!(r.package_hash, *blake3::hash(PROGRAM).as_bytes());
     assert_eq!(r.manifest_hash, *blake3::hash(MANIFEST).as_bytes());
     assert_eq!(e.capsule_id, r.package_hash);
-    assert_eq!(r.package_url, "local:/home/app-name/out/app-name");
+    assert_eq!(r.package_url, "local:app-name/out/app-name", "the app folder alone");
     assert_eq!(r.supported_arches, [ARCH]);
     assert_eq!(r.required_capabilities, ["run", "keep its own files"]);
     assert_eq!(r.zk_trailer_hash, [0; 32], "no prover has measured it");

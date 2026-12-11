@@ -21,8 +21,12 @@
 
 extern crate alloc;
 
+mod check;
 mod fields;
+mod parts;
 mod seal;
 
-pub use fields::{capabilities, entry, free, release, Built, APP_PREFIX, ARCH};
-pub use seal::{key_id, proposal, seal, summary, Refusal, OPERATOR_ID, PROPOSAL_MAX};
+pub use check::{Refusal, PROPOSAL_MAX};
+pub use fields::{entry, free, release, Built, APP_PREFIX, ARCH};
+pub use parts::{capabilities, parts, plausible, Parts, TEXT_MAX};
+pub use seal::{key_id, proposal, seal, summary, OPERATOR_ID};

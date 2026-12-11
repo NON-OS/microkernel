@@ -24,7 +24,9 @@ use alloc::string::String;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_dev::{Manifest, WORDS};
+use nonos_dev::Manifest;
+
+use super::parts::Parts;
 use nonos_marketplace_abi::{
     commerce_hash_input, CapsuleRelease, Commerce, MarketplaceEntry, PriceKind, PriceModel,
     ReleaseExt, SettleMode, TokenInfo, ValidationReport, ValidationStatus,
@@ -42,38 +44,31 @@ pub struct Built<'a> {
     /// The start tag `nonos dev build` wrote, which the kernel checks at
     /// every start on this machine.
     pub tag: &'a [u8],
-    pub package_path: &'a str,
     pub publisher_name: &'a str,
     pub description: &'a str,
 }
 
-/// The manifest required bits in its own words, in the order the table
-/// lists them.
-pub fn capabilities(required: u64) -> Vec<String> {
-    let held = |bits: u64| bits != 0 && required & bits == bits;
-    WORDS.iter().filter(|(_, b)| held(*b)).map(|(w, _)| String::from(*w)).collect()
-}
-
-/// The release, its signature still empty.
-pub fn release(b: &Built<'_>) -> CapsuleRelease {
-    let package_hash = *blake3::hash(b.program).as_bytes();
-    let hex: String = package_hash[..8].iter().map(|x| format!("{x:02x}")).collect();
+/// The release, its signature still empty. The package is named by the app
+/// folder alone, relative to the home folder, so no other folder name of
+/// the person leaves the machine.
+pub fn release(p: &Parts) -> CapsuleRelease {
+    let hex: String = p.package_hash[..8].iter().map(|x| format!("{x:02x}")).collect();
     CapsuleRelease {
-        release_id: format!("{}-{hex}", b.manifest.name),
-        manifest_hash: *blake3::hash(b.manifest_bytes).as_bytes(),
-        package_hash,
-        package_url: format!("local:{}", b.package_path),
+        release_id: format!("{}-{hex}", p.name),
+        manifest_hash: p.manifest_hash,
+        package_hash: p.package_hash,
+        package_url: format!("local:{0}/out/{0}", p.name),
         publisher_signature: Vec::new(),
         supported_arches: vec![String::from(ARCH)],
         kernel_abi_min: 1,
-        required_capabilities: capabilities(b.manifest.required),
+        required_capabilities: p.capabilities.clone(),
         zk_trailer_hash: [0; 32],
         ext: Some(ReleaseExt {
             commerce_hash: *blake3::hash(&commerce_hash_input(&free())).as_bytes(),
             guest_policy: Vec::new(),
             chunk_root: [0; 32],
             content_len: 0,
-            proof_anchors: vec![b.recipe, *blake3::hash(b.tag).as_bytes()],
+            proof_anchors: vec![p.recipe, p.tag_hash],
             release_attest_sig: [0; 65],
         }),
         validation: ValidationReport {
@@ -99,16 +94,17 @@ pub fn free() -> Commerce {
     }
 }
 
-/// The entry that carries `release`, under the developer key `publisher`.
-pub fn entry(b: &Built<'_>, publisher: [u8; 32], release: CapsuleRelease) -> MarketplaceEntry {
+/// The entry with its one unsigned release, under the developer key
+/// `publisher`.
+pub fn entry(p: &Parts, publisher: [u8; 32]) -> MarketplaceEntry {
     MarketplaceEntry {
-        listing_id: format!("{APP_PREFIX}{}", b.manifest.name),
-        capsule_id: release.package_hash,
-        name: b.manifest.name.clone(),
-        publisher_name: String::from(b.publisher_name),
+        listing_id: format!("{APP_PREFIX}{}", p.name),
+        capsule_id: p.package_hash,
+        name: p.name.clone(),
+        publisher_name: p.publisher_name.clone(),
         publisher_pubkey: publisher,
         publisher_eth_address: [0; 20],
-        description: String::from(b.description),
+        description: p.description.clone(),
         logo_hash: [0; 32],
         price: PriceModel { kind: PriceKind::Free, amount_atomic: 0, period_seconds: 0 },
         token: TokenInfo {
@@ -118,6 +114,6 @@ pub fn entry(b: &Built<'_>, publisher: [u8; 32], release: CapsuleRelease) -> Mar
             contract_address: Vec::new(),
         },
         commerce: Some(free()),
-        releases: vec![release],
+        releases: vec![release(p)],
     }
 }

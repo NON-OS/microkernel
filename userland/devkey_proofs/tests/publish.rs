@@ -32,7 +32,6 @@ fn doc(key: [u8; 32]) -> Vec<u8> {
         program: b"\x7fELF built here",
         recipe: [7; 32],
         tag: b"the start tag of this machine",
-        package_path: "/home/app-name/out/app-name",
         publisher_name: "this machine",
         description: "a first app",
     };
