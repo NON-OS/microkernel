@@ -286,13 +286,38 @@ let
     '';
   };
 
+  # compiler-rt builtins for x86_64 Linux, the generic and 80-bit sources
+  # its own CMakeLists names, compiled by the pinned clang on whatever host
+  # builds. nixpkgs' compiler-rt is built for the build host, so a darwin
+  # host carries no Linux archive at all: nonos-cc found no NONOS_RT there
+  # and the decimal module of CPython linked with __udivti3 and __umodti3
+  # undefined. Built here the same way on every host, so the interpreter is
+  # the same bytes on each, as the reproducible lane compares.
+  linuxBuiltins = pkgs.runCommand "nonos-compiler-rt-builtins-x86_64" {
+    nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm ];
+  } ''
+    b=${pins.llvm.compiler-rt.src}/compiler-rt/lib/builtins
+    awk '/^set\((GENERIC_SOURCES|x86_80_BIT_SOURCES)$/ { on = 1; next }
+         on && /^\)/ { on = 0 }
+         on { print $1 }' $b/CMakeLists.txt | sort -u > sources
+    [ "$(wc -l < sources)" -gt 100 ] || { echo "builtins: no source list in $b/CMakeLists.txt" >&2; exit 1; }
+    while read -r f; do
+      clang --target=x86_64-unknown-linux-musl -ffreestanding -fno-builtin -fomit-frame-pointer \
+        -fvisibility=hidden -DVISIBILITY_HIDDEN -fno-stack-protector -O2 \
+        -c $b/$f -o "$(echo "$f" | sed 's|/|_|g; s|\.c$|.o|')"
+    done < sources
+    mkdir -p $out/lib
+    llvm-ar rcsD $out/lib/libclang_rt.builtins-x86_64.a $(sed 's|/|_|g; s|\.c$|.o|' sources)
+  '';
+
   # CPython 3.14 for NONOS (userland/nonos_cpython) on the same C library:
   # every source is the tarball build.sh pins, checked against the same
   # sha256, and the python of the build machine is nixpkgs' 3.14 (build.sh takes
   # any of the same major.minor). The standard library comes out beside the
   # interpreter, in lib/, for the image store (mk/40-run.mk). nonos-cc links
   # compiler-rt builtins from NONOS_RT: clang-unwrapped ships none, and
-  # The decimal module of CPython needs the 128-bit division helpers.
+  # The decimal module of CPython needs the 128-bit division helpers, which
+  # linuxBuiltins provides on every build host.
   cpythonTarball = name: url: sha256: { ${name} = pkgs.fetchurl { inherit url sha256; }; };
   cpython = pkgs.stdenv.mkDerivation ({
     name = "nonos-upstream-cpython";
@@ -305,7 +330,7 @@ let
     buildPhase = ''
       export HOME=$TMPDIR
       CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
-      export NONOS_RT=${pins.llvm.compiler-rt}/lib/linux/libclang_rt.builtins-x86_64.a
+      export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a
       NONOS_CC=$TMPDIR/musl/nonos-cc HOST_PYTHON=${pkgs.python314}/bin/python3.14 JOBS=$NIX_BUILD_CORES \
         bash userland/nonos_cpython/build.sh $TMPDIR/py
     '';
