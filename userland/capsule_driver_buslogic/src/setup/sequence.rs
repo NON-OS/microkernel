@@ -20,7 +20,7 @@
 //! the incoming mailbox.
 
 use nonos_libc::{
-    mk_device_claim, mk_device_release, mk_dma_map, mk_dma_unmap,
+    mk_device_claim, mk_device_release, slice::into::dma_map_into, mk_dma_unmap,
     slice::into::pio_grant_into, mk_pio_release, DmaMapOut, PioGrantOut, MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32,
 };
 
@@ -60,13 +60,7 @@ pub fn run(dev: Found) -> Result<Driver, &'static str> {
     }
     let port = Port::new(ports.grant_id);
     let mut dma = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-    if mk_dma_map(
-        dev.device_id,
-        epoch,
-        GRANT_BYTES,
-        MK_DMA_MAP_DMA32 | MK_DMA_MAP_COHERENT,
-        &mut dma,
-    ) < 0
+    if dma_map_into(dev.device_id, epoch, GRANT_BYTES, MK_DMA_MAP_DMA32 | MK_DMA_MAP_COHERENT, &mut dma) < 0
     {
         abandon(&port, dev.device_id, ports.grant_id, None);
         return Err("dma map failed");
