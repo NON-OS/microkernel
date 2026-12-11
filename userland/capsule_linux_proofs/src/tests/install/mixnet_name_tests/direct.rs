@@ -37,15 +37,16 @@ fn only_the_direct_route_is_direct() {
         assert!(!is_direct(Some(v)), "route {v}");
     }
     assert!(ROUTE_CHOSEN.contains("get_u8(port, Field::NetworkRoute)"));
-    assert!(
-        HANDLE_HOST.contains("use super::super::route_chosen::{connect_allowed, direct_chosen};")
-    );
+    assert!(HANDLE_HOST.contains("use super::super::route_chosen::{connect_way, direct_chosen};"));
     assert!(HANDLE_HOST
         .contains("match host_target(kind == Kind::Mixnet, host, direct_chosen, resolve) {"));
 }
 
+/// host_target is reached off Direct only by a mixnet or datagram socket: a
+/// stream goes through the tunnel by name before it (connect_way). There a
+/// name is refused and net.dns is never asked.
 #[test]
-fn a_name_on_a_plain_socket_is_refused_unless_direct_is_chosen() {
+fn a_name_reaching_host_target_off_direct_is_refused() {
     for mixnet in [false, true] {
         for host in [&b"example.com"[..], b"dl-cdn.alpinelinux.org"] {
             let (got, asked) = connect_under(false, mixnet, host, Ok([93, 184, 216, 34]));
@@ -56,14 +57,16 @@ fn a_name_on_a_plain_socket_is_refused_unless_direct_is_chosen() {
 }
 
 /// An address needs no lookup, so host_target hands it on whatever the
-/// chosen network; the connect is then held to the route like every other
-/// (`connect_allowed`, sockets_proofs connect_route_tests).
+/// chosen network; where the connect goes was decided before it
+/// (`connect_way`, sockets_proofs connect_route_tests).
 #[test]
 fn an_address_is_handed_on_to_the_route_check() {
     for mixnet in [false, true] {
         let (got, asked) = connect_under(false, mixnet, b"10.0.2.2", Err(7));
         assert_eq!((got, asked), (Ok([10, 0, 2, 2]), 0));
     }
-    let held = HANDLE_HOST.find("connect_allowed(kind == Kind::Mixnet)").expect("held");
+    let way = "connect_way(kind == Kind::Mixnet, kind == Kind::Stream)";
+    let held = HANDLE_HOST.find(way).expect("held");
+    assert!(held < HANDLE_HOST.find("host_target(").expect("host_target"));
     assert!(held < HANDLE_HOST.find("finish_host::finish(").expect("finish"));
 }

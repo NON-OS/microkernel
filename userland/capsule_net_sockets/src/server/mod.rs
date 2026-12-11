@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub mod handlers;
-mod parse_req;
+pub(crate) mod parse_req;
 mod request;
-mod respond;
+pub(crate) mod respond;
 mod runner;
 
 pub use runner::run;

@@ -13,29 +13,37 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-
-//! Whether a connect by address may open a path of its own. A stream or
-//! datagram socket goes straight to net.tcp or net.udp, outside every
-//! anonymity network, so it may connect only while the person chosen
-//! network is Direct. Under Nym or Tor, or with a policy store that does not
-//! answer, it is refused as having no transport, as a listener is
-//! (listen_route.rs); an application reaches the network on those routes
-//! through net.anon or net.nym (nonos_route_link), and net.anon and net.nym
-//! reach their relays through net.tcp, not through this service. A mixnet
-//! the frames of the socket cross the Nym mixnet, so it is never held here.
-//!
-//! A connect by name is held earlier, by host_target.rs, before any lookup.
-//! Pure, so the host proofs hold it.
+//! How a connect leaves, decided before anything is sent. A stream or
+//! datagram socket reaches net.tcp or net.udp directly only while the
+//! the chosen network of person is Direct. Off Direct, or with a policy store
+//! that does not answer, a stream is carried through a tunnel this service
+//! opens through net.anon (Tor) or net.socks5 (Nym) (tunnel/), and a
+//! datagram socket is refused as having no transport, since neither proxy
+//! carries datagrams. net.anon and net.nym reach their relays through
+//! net.tcp, not through this service. A mixnet socket crosses the Nym
+//! mixnet and is never held here. Pure, so the host proofs hold it.
 
 use crate::protocol::E_NO_TRANSPORT;
 
-/// Ok when a connect may proceed. `mixnet` says whether the socket is a
-/// mixnet socket; `direct` says whether the chosen network is Direct and is
-/// asked only for a socket that is not.
-pub fn addr_route(mixnet: bool, direct: impl FnOnce() -> bool) -> Result<(), u16> {
+/// Where a connect goes.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Way {
+    /// Its own transport: net.tcp, net.udp, or net.nym for a mixnet socket.
+    Direct,
+    /// Through a tunnel to the chosen anonymity network.
+    Tunnel,
+    Refused(u16),
+}
+
+/// The way for a socket that is a mixnet one (`mixnet`) or a stream one
+/// (`stream`); `direct` says whether the chosen network is Direct and is
+/// asked only for a socket that is not a mixnet one.
+pub fn addr_route(mixnet: bool, stream: bool, direct: impl FnOnce() -> bool) -> Way {
     if mixnet || direct() {
-        Ok(())
+        Way::Direct
+    } else if stream {
+        Way::Tunnel
     } else {
-        Err(E_NO_TRANSPORT)
+        Way::Refused(E_NO_TRANSPORT)
     }
 }

@@ -97,6 +97,8 @@ pub fn watch(sender: u32, body: &[u8]) -> Result<u8, u16> {
 fn below(sock: &Socket, interest: u8) -> Result<u8, u16> {
     let token = token_of(sock.key);
     match sock.kind {
+        // The level of a tunnel is this service (tunnel/pump.rs tells its rises).
+        Kind::Stream if sock.tunnel => Ok(sock.tunnel_level & interest),
         Kind::Stream if sock.transport_handle != 0 => {
             core::watch_tcp(state::tcp(), sock.transport_handle, interest, token)
                 .map_err(|_| E_NO_TRANSPORT)
@@ -161,6 +163,14 @@ pub fn from_core(sender: u32, msg: &[u8]) -> bool {
     arm_core(h.seq, &mut due);
     ring(&due);
     true
+}
+
+/// Readiness this service found itself, a tunnel (tunnel/pump.rs), told
+/// to its watcher as the doorbell of the net.core is.
+pub fn tell(key: SocketKey, bits: u8) {
+    let mut due = Vec::new();
+    told(token_of(key), bits, &mut due);
+    ring(&due);
 }
 
 fn told(token: u64, bits: u8, due: &mut Vec<u32>) {

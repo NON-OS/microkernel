@@ -32,6 +32,11 @@ pub fn release(sock: &Socket) -> Result<(), u16> {
     crate::watch::unwatch(sock, false);
     // A connect still waiting on it is answered now, not at its deadline.
     super::connect::cancel_pending(key);
+    // A tunnel is dropped, which ends its stream at the proxy, and a
+    // blocking connect still waiting on its opening is answered now.
+    if sock.tunnel {
+        crate::tunnel::close(key);
+    }
     if sock.kind == Kind::Stream
         && sock.transport_handle != 0
         && tcp::close(state::tcp(), sock.transport_handle).is_err()

@@ -27,6 +27,9 @@ spin = { version = "0.9", default-features = false, features = ["mutex", "spin_m
 # The chosen network of the person, read before a name is looked up in the clear.
 nonos_policy_client = { path = "../policy_client" }
 nonos_policy_proto = { path = "../policy_proto" }
+# A stream connected off Direct is carried through net.anon or net.socks5.
+nonos_route_link = { path = "../nonos_route_link" }
+nonos_socket = { path = "../nonos_socket" }
 
 [profile.release]
 panic = "abort"

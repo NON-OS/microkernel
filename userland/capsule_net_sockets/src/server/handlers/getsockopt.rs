@@ -54,5 +54,5 @@ fn flags(sock: &Socket) -> u32 {
     (sock.bound as u32)
         | ((sock.listening as u32) << 1)
         | ((sock.remote.is_some() as u32) << 2)
-        | ((sock.transport_handle != 0) as u32) << 3
+        | ((sock.transport_handle != 0 || sock.tunnel) as u32) << 3
 }

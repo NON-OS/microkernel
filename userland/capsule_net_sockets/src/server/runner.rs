@@ -42,15 +42,19 @@ pub fn run() -> ! {
     let mut tx = vec![0u8; BUF_LEN];
     loop {
         let mut sender = 0u32;
-        let wait = if handlers::connects_waiting() {
-            PENDING_POLL_MS
-        } else if crate::watch::owed() {
-            RETRY_MS
-        } else {
-            0
-        };
+        // The soonest of what is owed; 0 waits for a request alone.
+        let wait = [
+            handlers::connects_waiting().then_some(PENDING_POLL_MS),
+            crate::tunnel::wait_ms(),
+            crate::watch::owed().then_some(RETRY_MS),
+        ]
+        .into_iter()
+        .flatten()
+        .min()
+        .unwrap_or(0);
         let n = receive(&mut rx, wait, &mut sender);
         handlers::advance_connects(&mut tx);
+        crate::tunnel::pump(&mut tx);
         handlers::reap_if_due();
         crate::watch::settle();
         if n <= 0 || sender == 0 {

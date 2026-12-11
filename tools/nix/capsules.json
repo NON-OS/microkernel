@@ -4883,7 +4883,7 @@
   "service_endpoint": "service:4460:net.sockets",
   "reply_endpoint": "reply:4461:endpoint.net.sockets.reply",
   "instance_endpoints": "",
-  "ipc_peers": "app.* net.dns net.nym net.tcp net.udp nsh.front policy power tool.tokei vfs_pool",
+  "ipc_peers": "app.* net.anon net.dns net.nym net.socks5 net.tcp net.udp nsh.front policy power tool.tokei vfs_pool",
   "required_caps": "0x0001c",
   "optional_caps": "0x100",
   "caps_ceiling": "0x11C",

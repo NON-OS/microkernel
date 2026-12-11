@@ -31,7 +31,7 @@ use crate::sockets::{Kind, Socket};
 /// transport yet, neither a connection nor a listener.
 pub fn listen_port(sock: &Socket) -> Result<u16, u16> {
     let local = sock.local.filter(|_| sock.kind == Kind::Stream).ok_or(E_NOT_BOUND)?;
-    if sock.listening || sock.transport_handle != 0 {
+    if sock.listening || sock.transport_handle != 0 || sock.tunnel {
         return Err(E_ALREADY_BOUND);
     }
     Ok(local.port)

@@ -27,6 +27,7 @@ mod parse_ipv4;
 mod pending;
 mod status;
 mod status_host;
+mod tunnel_connect;
 mod update_datagram;
 mod update_mixnet;
 mod update_stream;

@@ -49,6 +49,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
 
 fn send_socket(sock: Socket, payload: &[u8]) -> u16 {
     match sock.kind {
+        Kind::Stream if sock.tunnel => crate::tunnel::send(sock.key, payload),
         Kind::Stream if sock.transport_handle != 0 => {
             tcp::send(state::tcp(), sock.transport_handle, payload)
                 .map(|_| E_OK)

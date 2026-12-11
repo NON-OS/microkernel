@@ -42,6 +42,8 @@ pub mod watch;
 pub mod clients;
 #[path = "../../capsule_net_sockets/src/state.rs"]
 pub mod state;
+#[path = "../../capsule_net_sockets/src/tunnel/rules.rs"]
+pub mod tunnel_rules;
 
 #[cfg(test)]
 mod envelope_tests;
@@ -51,6 +53,8 @@ mod fresh_table;
 mod held_reply_tests;
 #[cfg(test)]
 mod connect_route_tests;
+#[cfg(test)]
+mod tunnel_rules_tests;
 #[cfg(test)]
 mod passive_tests;
 #[cfg(test)]

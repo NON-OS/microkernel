@@ -27,4 +27,4 @@ mod serve;
 pub mod table;
 pub mod waiter_gone;
 
-pub use serve::{arm, from_core, owed, rearm_after, settle, unwatch, watch};
+pub use serve::{arm, from_core, owed, rearm_after, settle, tell, unwatch, watch};

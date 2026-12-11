@@ -19,12 +19,12 @@
 use nonos_libc::mk_debug;
 use nonos_policy_proto::Field;
 
-use super::addr_route::addr_route;
+use super::addr_route::{addr_route, Way};
 use super::connect::is_direct;
 
 /* Said once per refusal, without the address, which the log does not keep. */
 const CONNECT_REFUSED: &[u8] = b"[SOCKETS] connect refused: the chosen network is not Direct, \
-and a stream or datagram socket would leave outside it\n";
+and neither anonymity network carries a datagram socket\n";
 
 /// Whether the chosen network is Direct, asked afresh each time
 /// (`is_direct` holds the rule).
@@ -35,10 +35,12 @@ pub fn direct_chosen() -> bool {
     )
 }
 
-/// Whether a connect by address may proceed on a socket of this kind, said
-/// in the log when refused (`addr_route` holds the rule).
-pub fn connect_allowed(mixnet: bool) -> Result<(), u16> {
-    addr_route(mixnet, direct_chosen).inspect_err(|_| {
+/// Where a connect on a socket of this kind goes, said in the log when
+/// refused (`addr_route` holds the rule).
+pub fn connect_way(mixnet: bool, stream: bool) -> Way {
+    let way = addr_route(mixnet, stream, direct_chosen);
+    if let Way::Refused(_) = way {
         mk_debug(CONNECT_REFUSED.as_ptr(), CONNECT_REFUSED.len());
-    })
+    }
+    way
 }

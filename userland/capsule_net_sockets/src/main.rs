@@ -24,6 +24,7 @@ mod protocol;
 mod server;
 mod sockets;
 mod state;
+mod tunnel;
 mod watch;
 
 use nonos_libc::{heap_init, mk_exit, mk_ipc_recv};

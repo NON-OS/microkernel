@@ -31,6 +31,12 @@ pub struct Socket {
     pub local: Option<LocalAddr4>,
     pub remote: Option<RemoteAddr4>,
     pub transport_handle: u32,
+    /// Connected off Direct: its bytes go through a tunnel this service
+    /// holds (tunnel/), not through net.tcp, and transport_handle is 0.
+    pub tunnel: bool,
+    /// The readiness bits of a tunnel, kept here by the tunnel each time they
+    /// change (tunnel/io.rs), so a poll or a watch reads them off the record.
+    pub tunnel_level: u8,
     pub bound: bool,
     pub listening: bool,
 }

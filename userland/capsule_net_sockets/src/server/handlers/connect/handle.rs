@@ -18,8 +18,11 @@ use crate::protocol::{E_BAD_ADDR, E_NO_HANDLE};
 use crate::server::parse_req::Request;
 use crate::sockets::{Kind, SocketKey, SOCKETS};
 
-use super::super::route_chosen::connect_allowed;
+use super::super::addr_route::Way;
+use super::super::route_chosen::connect_way;
+use super::tunnel_connect::tunnel_connect;
 use super::{parse_body, status, update_datagram, update_mixnet, update_stream};
+use crate::protocol::OP_CONNECT;
 
 pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let (handle, ip, port) = match parse_body::parse_body(body) {
@@ -33,8 +36,10 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let Some(sock) = SOCKETS.with(key, |s| *s) else {
         return status::status(pid, req, E_NO_HANDLE, tx);
     };
-    if let Err(e) = connect_allowed(sock.kind == Kind::Mixnet) {
-        return status::status(pid, req, e, tx);
+    match connect_way(sock.kind == Kind::Mixnet, sock.kind == Kind::Stream) {
+        Way::Direct => {}
+        Way::Tunnel => return tunnel_connect(pid, OP_CONNECT, req, key, b"", ip, port, true, tx),
+        Way::Refused(e) => return status::status(pid, req, e, tx),
     }
     match sock.kind {
         Kind::Datagram => update_datagram::update_datagram(pid, req, key, ip, port, tx),

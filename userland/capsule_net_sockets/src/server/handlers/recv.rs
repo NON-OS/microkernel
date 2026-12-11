@@ -78,6 +78,7 @@ pub(super) fn recv_socket(sock: Socket, out: &mut [u8]) -> Result<usize, u16> {
     match sock.kind {
         // An empty queue on an open stream is E_RX_EMPTY; the end of the
         // stream is E_OK with no bytes.
+        Kind::Stream if sock.tunnel => crate::tunnel::recv(sock.key, out),
         Kind::Stream if sock.transport_handle != 0 => {
             match tcp::read(state::tcp(), sock.transport_handle, out) {
                 Ok(tcp::Read::Bytes(n)) => Ok(n),

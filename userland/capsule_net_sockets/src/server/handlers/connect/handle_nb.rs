@@ -19,7 +19,9 @@ use crate::server::parse_req::Request;
 use crate::server::respond::respond;
 use crate::sockets::{Kind, SocketKey, SOCKETS};
 
-use super::super::route_chosen::connect_allowed;
+use super::super::addr_route::Way;
+use super::super::route_chosen::connect_way;
+use super::tunnel_connect::tunnel_connect;
 use super::{parse_body, update_datagram, update_mixnet, update_stream_nb};
 
 // Non-blocking counterpart of `handle`. A stream socket initiates its handshake
@@ -43,9 +45,15 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         respond(pid, OP_CONNECT_NB, E_NO_HANDLE, req.request_id, 0, tx);
         return;
     };
-    if let Err(e) = connect_allowed(sock.kind == Kind::Mixnet) {
-        respond(pid, OP_CONNECT_NB, e, req.request_id, 0, tx);
-        return;
+    match connect_way(sock.kind == Kind::Mixnet, sock.kind == Kind::Stream) {
+        Way::Direct => {}
+        Way::Tunnel => {
+            return tunnel_connect(pid, OP_CONNECT_NB, req, key, b"", ip, port, false, tx);
+        }
+        Way::Refused(e) => {
+            respond(pid, OP_CONNECT_NB, e, req.request_id, 0, tx);
+            return;
+        }
     }
     match sock.kind {
         Kind::Datagram => update_datagram::update_datagram(pid, req, key, ip, port, tx),

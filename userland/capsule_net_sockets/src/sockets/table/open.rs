@@ -46,6 +46,8 @@ impl Socket {
             local: None,
             remote: None,
             transport_handle: 0,
+            tunnel: false,
+            tunnel_level: 0,
             bound: false,
             listening: false,
         }

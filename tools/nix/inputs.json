@@ -4499,6 +4499,8 @@
    "src/userspace/init/app_choice/bits.rs",
    "userland/capsule_net_sockets",
    "userland/libc",
+   "userland/nonos_route_link",
+   "userland/nonos_socket",
    "userland/policy_client",
    "userland/policy_proto"
   ],
@@ -11701,6 +11703,7 @@
    "userland/capsule_net_sockets/src/server/respond.rs",
    "userland/capsule_net_sockets/src/sockets",
    "userland/capsule_net_sockets/src/state.rs",
+   "userland/capsule_net_sockets/src/tunnel/rules.rs",
    "userland/capsule_net_sockets/src/watch/body.rs",
    "userland/capsule_net_sockets/src/watch/doorbell.rs",
    "userland/capsule_net_sockets/src/watch/doorbell_read.rs",

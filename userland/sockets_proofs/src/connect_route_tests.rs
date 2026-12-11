@@ -13,14 +13,13 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-
-//! A connect by address as net.sockets holds it (handlers/addr_route.rs):
-//! a stream or datagram socket opens a path of its own only on Direct, and
-//! every connect handler asks before it reaches net.tcp or net.udp. A
-//! mixnet socket crosses the Nym mixnet and is never held.
+//! Where a connect by address goes, as net.sockets holds it
+//! (handlers/addr_route.rs): its own transport only on Direct, a stream
+//! through a tunnel off Direct, and a datagram socket refused off Direct.
+//! Every connect handler asks before it reaches net.tcp or net.udp.
 
 use crate::protocol::E_NO_TRANSPORT;
-use crate::server::handlers::addr_route::addr_route;
+use crate::server::handlers::addr_route::{addr_route, Way};
 
 const CONNECT: &str =
     include_str!("../../capsule_net_sockets/src/server/handlers/connect/handle.rs");
@@ -35,29 +34,43 @@ fn at(src: &str, needle: &str) -> usize {
 }
 
 #[test]
-fn a_connect_off_the_direct_route_is_refused() {
-    assert_eq!(addr_route(false, || true), Ok(()));
-    assert_eq!(addr_route(false, || false), Err(E_NO_TRANSPORT));
+fn on_direct_every_socket_uses_its_own_transport() {
+    for stream in [false, true] {
+        assert_eq!(addr_route(false, stream, || true), Way::Direct);
+    }
+}
+
+#[test]
+fn off_direct_a_stream_is_tunnelled_and_a_datagram_refused() {
+    assert_eq!(addr_route(false, true, || false), Way::Tunnel);
+    assert_eq!(addr_route(false, false, || false), Way::Refused(E_NO_TRANSPORT));
 }
 
 #[test]
 fn a_mixnet_connect_never_asks_the_route() {
-    assert_eq!(addr_route(true, || panic!("asked")), Ok(()));
+    assert_eq!(addr_route(true, false, || panic!("asked")), Way::Direct);
 }
 
 #[test]
 fn every_connect_asks_before_it_reaches_a_transport() {
-    let ask = "connect_allowed(sock.kind == Kind::Mixnet)";
+    let ask = "connect_way(sock.kind == Kind::Mixnet, sock.kind == Kind::Stream)";
     assert!(at(CONNECT, ask) < at(CONNECT, "update_stream::update_stream("));
     assert!(at(CONNECT, ask) < at(CONNECT, "update_datagram::update_datagram("));
     assert!(at(CONNECT_NB, ask) < at(CONNECT_NB, "update_stream_nb::update_stream_nb("));
     assert!(at(CONNECT_NB, ask) < at(CONNECT_NB, "update_datagram::update_datagram("));
-    let by_name = "connect_allowed(kind == Kind::Mixnet)";
+    let by_name = "connect_way(kind == Kind::Mixnet, kind == Kind::Stream)";
+    assert!(at(CONNECT_HOST, by_name) < at(CONNECT_HOST, "dns::resolve_a("));
     assert!(at(CONNECT_HOST, by_name) < at(CONNECT_HOST, "finish_host::finish("));
 }
 
 #[test]
+fn a_tunnel_by_name_carries_the_name_and_never_asks_net_dns() {
+    let tunnel = at(CONNECT_HOST, "tunnel_connect(pid, OP_CONNECT_HOST, req, key, host,");
+    assert!(tunnel < at(CONNECT_HOST, "dns::resolve_a("));
+}
+
+#[test]
 fn the_route_is_the_persons_choice_and_a_refusal_is_said() {
-    assert!(CHOSEN.contains("addr_route(mixnet, direct_chosen)"));
+    assert!(CHOSEN.contains("addr_route(mixnet, stream, direct_chosen)"));
     assert!(CHOSEN.contains("[SOCKETS] connect refused"));
 }

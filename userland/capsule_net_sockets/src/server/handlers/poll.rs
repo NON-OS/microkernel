@@ -66,6 +66,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
 
 fn poll_socket(sock: Socket) -> Result<u8, u16> {
     match sock.kind {
+        Kind::Stream if sock.tunnel => Ok(sock.tunnel_level),
         Kind::Stream if sock.transport_handle != 0 => {
             tcp::poll(state::tcp(), sock.transport_handle).map_err(|_| E_NO_TRANSPORT)
         }

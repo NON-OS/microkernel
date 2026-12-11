@@ -16,13 +16,16 @@
 
 use nonos_libc::mk_debug;
 
-use crate::protocol::{E_BAD_LEN, E_NAME_REFUSED, E_NO_HANDLE};
+use crate::protocol::{E_BAD_LEN, E_NAME_REFUSED, E_NO_HANDLE, OP_CONNECT_HOST};
 use crate::server::parse_req::Request;
 use crate::sockets::{Kind, SocketKey, SOCKETS};
 use crate::{clients::dns, state};
 
-use super::super::route_chosen::{connect_allowed, direct_chosen};
+use super::super::addr_route::Way;
+use super::super::route_chosen::{connect_way, direct_chosen};
 use super::host_target::host_target;
+use super::parse_ipv4::parse_ipv4;
+use super::tunnel_connect::tunnel_connect;
 use super::{finish_host, parse_host, status_host};
 
 /* Said once per refusal, without the name, which the log does not keep. */
@@ -38,12 +41,19 @@ pub fn handle_host(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let Some(kind) = SOCKETS.with(key, |s| s.kind) else {
         return status_host::status(pid, req, E_NO_HANDLE, tx);
     };
+    // Off Direct a stream goes through the tunnel by name, so the exit
+    // resolves it and net.dns is never asked.
+    match connect_way(kind == Kind::Mixnet, kind == Kind::Stream) {
+        Way::Tunnel => {
+            let ip = parse_ipv4(host).unwrap_or([0; 4]);
+            return tunnel_connect(pid, OP_CONNECT_HOST, req, key, host, ip, port, true, tx);
+        }
+        Way::Refused(errno) => return status_host::status(pid, req, errno, tx),
+        Way::Direct => {}
+    }
     let resolve = |name: &[u8]| dns::resolve_a(state::dns(), name);
     match host_target(kind == Kind::Mixnet, host, direct_chosen, resolve) {
-        Ok(ip) => match connect_allowed(kind == Kind::Mixnet) {
-            Ok(()) => finish_host::finish(pid, req, key, ip, port, tx),
-            Err(errno) => status_host::status(pid, req, errno, tx),
-        },
+        Ok(ip) => finish_host::finish(pid, req, key, ip, port, tx),
         Err(errno) => {
             if errno == E_NAME_REFUSED {
                 mk_debug(NAME_REFUSED.as_ptr(), NAME_REFUSED.len());
