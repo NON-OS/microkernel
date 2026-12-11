@@ -241,3 +241,8 @@ import Formal
 #print axioms Formal.Stark.Transcript.context_bound
 #print axioms Formal.Stark.Transcript.context_bound_cf
 #print axioms Formal.Stark.Transcript.fri_root_bound
+#print axioms Formal.Stark.Soundness.format8_provable_100
+#print axioms Formal.Stark.Soundness.format8_fold_128
+#print axioms Formal.Stark.Soundness.format8_deep_131
+#print axioms Formal.Stark.Soundness.format8_query_tight
+#print axioms Formal.Stark.Soundness.fallback_provable_100
