@@ -23,6 +23,8 @@
 mod grant_rule;
 #[path = "../../../src/security/consent_throttle.rs"]
 mod consent_throttle;
+/* Asked ceiling and bit are read by dev_grants/consent.rs, not mounted here. */
+#[allow(dead_code)]
 #[path = "../../../src/security/dev_grants/pending.rs"]
 mod pending;
 
@@ -30,6 +32,8 @@ use consent_throttle::{LONGEST_WAIT_MS, OPEN_ASKS_PER_BOOT};
 use grant_rule::{after_grant, may_ask};
 use pending::{arm, redeem, Asked, Held};
 
+/* bits_of and word_of are nonos_dev, used by its manifest, not by these tests. */
+#[allow(dead_code)]
 #[path = "../../nonos_dev/src/words.rs"]
 mod words;
 

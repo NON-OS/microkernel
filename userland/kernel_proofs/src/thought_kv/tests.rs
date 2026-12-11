@@ -51,7 +51,8 @@ fn a_write_to_a_shared_page_copies_it_once_and_the_parent_keeps_its_own() {
     assert_ne!(to, before);
     assert_eq!((pool.shares(before), pool.shares(to)), (1, 1));
     assert_eq!(write(&mut pool, &mut child, 2), Ok(Write::InPlace(to)), "the copy is its own now");
-    assert_eq!(write(&mut pool, &mut Kv::EMPTY, 0), Err(KvError::Past));
+    let mut empty = Kv::EMPTY;
+    assert_eq!(write(&mut pool, &mut empty, 0), Err(KvError::Past));
 }
 
 #[test]

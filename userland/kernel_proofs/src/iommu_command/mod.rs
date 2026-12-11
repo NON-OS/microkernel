@@ -23,4 +23,5 @@
 pub mod global;
 #[path = "../../../../src/arch/x86_64/iommu/regs/cap/behaviour.rs"]
 pub mod behaviour;
+#[cfg(test)]
 mod tests;
