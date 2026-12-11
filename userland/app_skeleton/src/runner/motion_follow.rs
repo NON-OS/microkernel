@@ -23,9 +23,14 @@ use nonos_policy_proto::Field;
 use nonos_toolkit::animation::{enabled, set_enabled};
 
 /// Take the AnimationsEnabled of the store into this process; true when it changed.
-/// A store that does not answer leaves motion as it is.
 pub(super) fn follow(port: u32) -> bool {
-    let Some(on) = get_bool(port, Field::AnimationsEnabled) else { return false };
+    take(get_bool(port, Field::AnimationsEnabled))
+}
+
+/// Take one answer from the store: `None`, a store that did not answer,
+/// leaves motion as it is. True when motion changed.
+pub fn take(answer: Option<bool>) -> bool {
+    let Some(on) = answer else { return false };
     if on == enabled() {
         return false;
     }

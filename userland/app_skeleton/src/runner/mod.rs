@@ -68,7 +68,7 @@ mod service_frame;
 pub mod swap_paint;
 mod teardown;
 pub mod teardown_steps;
-mod motion_follow;
+pub mod motion_follow;
 mod theme_follow;
 pub mod tick_grid;
 mod window_ops;
