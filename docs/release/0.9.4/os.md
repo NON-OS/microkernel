@@ -19,6 +19,8 @@ Kernel, boot, drivers, storage and network. Roadmap:
 | O-K9 | every system call, IPC message and parser has a fuzz target running continuously; crashes triaged within a day | kernel | open |
 | O-K10 | a kernel fault writes a local crash record (never sent without a yes) and reboots to the last good slot, shown on a booted image | kernel | open |
 | O-K11 | parked lend frames returned after the fence: a block lend parked until the next answer of its driver (src/hardware/broker/dma/import/fence.rs) gives its frames back to the allocator once fenced, through a releasable quarantine; today they stay out for good, at most HELD_PAGES_MAX pages per driver lifetime | kernel | open |
+| O-K12 | MkDriveProof on a booted image: a /pkg program run by capsule_linux is admitted on the kernel walk of the packages drive, its digest in the family seal under DRIVE, with no zk trailer beside it | kernel | open |
+| O-K13 | the refusals of MkDriveProof on a booted image: a drive swapped during the walk (ESTALE), a flipped chunk (EIO), and a dev drive on a release image (never kept) | kernel | open |
 
 ## Drivers
 
