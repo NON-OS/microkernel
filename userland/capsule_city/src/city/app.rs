@@ -19,11 +19,11 @@
 //! replayed, with the heads-up display over it.
 
 use nonos_app_skeleton::{App, AppManifest, EventOutcome, InputEvent, InputKind, PaintBuffer};
-use nonos_city::recorder::Bounds;
 use nonos_city::{City, Renderer, Tape};
 use nonos_eventlog::{LogHeader, LogWriter};
 use nonos_libc::crypto_random;
 
+use super::agora::Square;
 use super::clock::Clock;
 use super::hud::Hud;
 use super::look::Eyes;
@@ -43,10 +43,11 @@ pub struct CityApp {
     /// A recording being replayed instead of the live city, with its own
     /// slider.
     pub(super) replay: Option<(Replay, Timeline)>,
-    eyes: Eyes,
+    pub(super) square: Square,
+    pub(super) eyes: Eyes,
     pub(super) renderer: Renderer,
     clock: Clock,
-    last_look: Option<u64>,
+    pub(super) last_look: Option<u64>,
     pub(super) now: u64,
 }
 
@@ -66,31 +67,13 @@ impl CityApp {
             hud: Hud::new(),
             store: Store::new(),
             replay: None,
+            square: Square::new(),
             eyes: Eyes::new(),
             renderer: Renderer::new(),
             clock,
             last_look: None,
             now: 0,
         }
-    }
-
-    /// The bounds of the live tape: it ends at the present.
-    pub(super) fn live_bounds(&self) -> Bounds {
-        Bounds { clock: self.now, first: self.tape.span().0, end: self.now }
-    }
-
-    /// Log time in the live log: the clock less where a fork began.
-    pub(super) fn log_time(&self) -> u64 {
-        self.now.saturating_sub(self.tape.shift())
-    }
-
-    fn look(&mut self) {
-        // A record the log refuses ends this look; the next one tries again.
-        let t = self.log_time();
-        let _ = self.eyes.look(&mut self.log, t);
-        let _ = self.tape.catch_up(self.log.bytes());
-        self.store.tend(self.log.bytes(), self.now);
-        self.last_look = Some(self.now);
     }
 }
 

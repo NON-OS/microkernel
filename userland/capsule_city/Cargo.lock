@@ -23,6 +23,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "city_agora"
+version = "0.1.0"
+dependencies = [
+ "nonos_eventlog",
+ "nonos_hash",
+]
+
+[[package]]
 name = "city_sense"
 version = "0.1.0"
 dependencies = [
@@ -83,6 +91,7 @@ dependencies = [
 name = "nonos_city_capsule"
 version = "0.1.0"
 dependencies = [
+ "city_agora",
  "city_sense",
  "nonos_app_skeleton",
  "nonos_city",

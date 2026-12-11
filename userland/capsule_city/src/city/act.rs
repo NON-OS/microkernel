@@ -24,7 +24,15 @@ use super::mode::{on_key as action_of, Action};
 use super::recordings;
 
 pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
-    match action_of(app.hud.mode, code) {
+    if app.square.draft.is_some() {
+        super::square::draft_key(app, code);
+        return EventOutcome::Repaint;
+    }
+    let action = action_of(app.hud.mode, code);
+    if super::square::act(app, action) {
+        return EventOutcome::Repaint;
+    }
+    match action {
         Action::Nothing => return EventOutcome::Idle,
         Action::Close => return close(app),
         Action::Switch(mode) => app.hud.mode = mode,
@@ -39,7 +47,10 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
         Action::Open => open(app),
         Action::Toggle => super::command::toggle(app),
         Action::Fork => fork(app),
-        slider => move_playhead(app, slider),
+        Action::Seek(_) | Action::PlayPause | Action::Speed(_) | Action::Live => {
+            move_playhead(app, action)
+        }
+        _ => return EventOutcome::Idle,
     }
     EventOutcome::Repaint
 }
@@ -57,7 +68,10 @@ fn close(app: &mut CityApp) -> EventOutcome {
 }
 
 fn pick(app: &mut CityApp, by: i32) {
-    if let Some((names, picked)) = &mut app.hud.recordings {
+    if app.square.panel {
+        let last = app.square.agora.peers.len().saturating_sub(1) as i64;
+        app.square.picked = (app.square.picked as i64 + by as i64).clamp(0, last) as usize;
+    } else if let Some((names, picked)) = &mut app.hud.recordings {
         *picked =
             (*picked as i64 + by as i64).clamp(0, names.len().saturating_sub(1) as i64) as usize;
     } else if app.hud.mode == super::mode::Mode::Command {

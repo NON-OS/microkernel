@@ -23,6 +23,7 @@ nonos_toolkit = { path = "../toolkit", default-features = false }
 nonos_eventlog = { path = "../nonos_eventlog" }
 nonos_city = { path = "../nonos_city" }
 city_sense = { path = "../city_sense" }
+city_agora = { path = "../city_agora" }
 
 [profile.release]
 panic = "abort"

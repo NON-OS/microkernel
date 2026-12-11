@@ -48,6 +48,15 @@ pub enum Action {
     Speed(bool),
     Live,
     Fork,
+    /// The Agora: open or close its panel; greet every peer, visit or
+    /// message the picked one, paste the address of a peer, open or close this
+    /// city to visitors.
+    Agora,
+    Greet,
+    Visit,
+    Compose,
+    Paste,
+    Gate,
     Close,
 }
 
@@ -69,6 +78,12 @@ pub fn on_key(mode: Mode, code: u32) -> Action {
         (_, Some(']')) => Action::Speed(true),
         (_, Some('[')) => Action::Speed(false),
         (_, Some('f')) => Action::Fork,
+        (_, Some('a')) => Action::Agora,
+        (_, Some('g')) => Action::Greet,
+        (_, Some('v')) => Action::Visit,
+        (_, Some('m')) => Action::Compose,
+        (_, Some('p')) => Action::Paste,
+        (_, Some('o')) => Action::Gate,
         (KEY_UP, _) => Action::Pick(-1),
         (KEY_DOWN, _) => Action::Pick(1),
         (KEY_ENTER, _) => Action::Open,

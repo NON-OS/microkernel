@@ -41,6 +41,26 @@ A `no_std` application on `nonos_app_skeleton`. `src/main.rs` calls
   - Each file chain and seals are checked whole before a tape folds it.
   - Each fork is checked against its parent.
   - The replay has its own slider, and Esc returns to the live city.
+- `src/city/agora`: the Agora over net.nym, with no account and no
+  server.
+  - The city opens a session of its own and asks net.nym for its address
+    (`OP_ADDRESS`). The owner gives that address to people.
+  - Once a look it reads what was delivered. `city_agora` decides what
+    each frame does:
+    - an ask to visit is answered with the log of the city, or refused;
+    - the parts of a visit are laid and checked by their seals;
+    - a message is recorded.
+  - Messages and visits, made and served, are `message` and `peer_visit`
+    records in the log.
+  - Keys:
+    - A opens the panel. Up and Down pick a peer.
+    - P pastes the address of a peer from the clipboard. G greets every peer.
+    - V visits the picked peer. M writes it a message (Enter sends).
+    - O opens or closes the city to visitors. That is a `visitors` law,
+      so the log keeps the choice of the owner, and the city is closed until
+      opened.
+  - Spectate draws the city of the picked peer as far as its seals prove,
+    read-only.
 - `src/city/hud`: glass panels.
   - The mode chips.
   - The city in numbers (`nonos_city::Stats`).
@@ -48,6 +68,7 @@ A `no_std` application on `nonos_app_skeleton`. `src/main.rs` calls
   - The legend of what each thing is, on L.
   - The time slider.
   - The recordings list and the replay banner.
+  - The Agora panel.
   - The key line.
 
 ## Capabilities
@@ -71,7 +92,9 @@ the logs it was forked from. A log holds:
 - the refusals of the kernel;
 - the commands of the owner.
 
-It holds no Network or Debug bit.
+It holds no Network or Debug bit. The Agora goes through net.nym over
+IPC. A visitor sees the log of the city only while its owner keeps the city
+open.
 
 ## Build and test
 

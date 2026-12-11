@@ -17,7 +17,9 @@
 //! modes and the display drawn over the city.
 
 mod act;
+mod agora;
 mod app;
+mod app_look;
 mod clock;
 mod command;
 mod hud;
@@ -26,6 +28,7 @@ mod manifest;
 mod mode;
 mod paint;
 mod recordings;
+mod square;
 mod store;
 mod timeline;
 
