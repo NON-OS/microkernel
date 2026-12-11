@@ -111,6 +111,10 @@ name = "nonos_eth_rpc"
 version = "0.1.0"
 
 [[package]]
+name = "nonos_hash"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_marketplace_abi"
 version = "0.3.0"
 dependencies = [
@@ -140,6 +144,7 @@ dependencies = [
  "nonos_nox_chunks",
  "nonos_nox_config",
  "nonos_payment_proto",
+ "nonos_secp256k1",
  "nonos_settle_proto",
  "sha3",
  "x25519-dalek",
@@ -152,6 +157,13 @@ version = "0.1.0"
 [[package]]
 name = "nonos_seal"
 version = "0.3.0"
+
+[[package]]
+name = "nonos_secp256k1"
+version = "0.1.0"
+dependencies = [
+ "nonos_hash",
+]
 
 [[package]]
 name = "nonos_settle_proto"
