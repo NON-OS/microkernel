@@ -42,6 +42,7 @@ override, and the seal refuses to seal it for release.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -63,6 +64,50 @@ def sh(*cmd, cwd=TREE, env=None, capture=False):
     if r.returncode != 0:
         sys.exit(f"nonos-dev-image: {' '.join(cmd[:3])} failed" + (f":\n{r.stderr}" if capture else ""))
     return r.stdout.strip() if capture else None
+
+
+def tree_home():
+    """Where the copy's files live: outside the checkout, one place per
+    checkout. Cargo reads every .cargo/config.toml from the directory it runs
+    in up to the root and joins their arrays, so a copy inside the checkout
+    built with both its own config and the checkout's, every rustflag twice
+    (`-Z branch-protection` among them, HW-T1-005). Its nix builds take the
+    copy's own config, so the copy keeps it, and lives where no other config
+    is above it. The place still ends in target/dev/tree, which is how the
+    seal knows a development copy (nonos_seal/dev_market.py)."""
+    cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+    key = hashlib.sha256(str(ROOT.resolve()).encode()).hexdigest()[:16]
+    return cache / "nonos-dev-tree" / key / "target/dev/tree"
+
+
+# The checkout's operator key, public, which the seal compares the copy's
+# throwaway key with at <copy>/../../../ (nonos_seal/dev_market.py).
+OPERATOR_PUB = ".keys/marketplace_operator_ed25519.pub"
+
+
+def place_tree():
+    """Make TREE the link to tree_home(), moving a copy made before it there.
+    Every path under TREE still names the copy, and a process started in it
+    runs, as cargo sees it, outside the checkout. The checkout's public
+    operator key is linked where the seal looks for it from the copy."""
+    home = tree_home()
+    if TREE.is_symlink():
+        if Path(os.readlink(TREE)) != home:
+            TREE.unlink()
+    elif TREE.is_dir():
+        if home.exists():
+            sys.exit(f"nonos-dev-image: both {TREE} and {home} hold a copy; remove one")
+        home.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(TREE), str(home))
+    home.mkdir(parents=True, exist_ok=True)
+    if not TREE.is_symlink():
+        TREE.parent.mkdir(parents=True, exist_ok=True)
+        os.symlink(home, TREE)
+    pub = home.parents[2] / OPERATOR_PUB
+    if (ROOT / OPERATOR_PUB).is_file() and not pub.is_symlink():
+        pub.parent.mkdir(parents=True, exist_ok=True)
+        pub.unlink(missing_ok=True)
+        os.symlink(ROOT / OPERATOR_PUB, pub)
 
 
 def tracked():
@@ -446,8 +491,8 @@ def main():
     if a.agentproof_job and a.profile != "gauntlet":
         sys.exit("nonos-dev-image: --agentproof-job builds the gauntlet profile, whose apps start at boot")
     attr = "dev" if a.profile == "dev" else f"{a.profile}-dev"
-    TREE.mkdir(parents=True, exist_ok=True)
-    print(f"nonos-dev-image: {attr}, in {TREE.relative_to(ROOT)}")
+    place_tree()
+    print(f"nonos-dev-image: {attr}, in {TREE.relative_to(ROOT)} ({tree_home()})")
     sync()
     commit()
     # host-tools mounts the market's key file, so a fresh copy holds the
