@@ -290,3 +290,17 @@ def test_a_failed_jury_then_a_second_challenge_match():
         got.append((w.r.challenges(cid), w.r.held(),
                     w.r.credit(PEOPLE[3]) - refund, w.r.reproduced(aid, DIGESTS[1])))
     assert got[0] == got[1] and got[0][0] == 2
+
+
+def test_a_challenge_writes_its_effects_before_it_calls_the_jury():
+    """Every write the jury id does not decide (the claim state, its
+    challenger, fee and stake, and what the registry holds) comes before
+    the call to the jury, on both registries: the jury sees the fee and the
+    stake already held when it is called."""
+    for reference in (False, True):
+        w = World(reference)
+        w.jury.watch()
+        aid = anchored(w)
+        with boa.env.prank(PEOPLE[3]):
+            w.r.challenge(aid, DIGESTS[0])
+        assert w.jury.heldSeen() == FEE + STAKE, "reference" if reference else "vyper"

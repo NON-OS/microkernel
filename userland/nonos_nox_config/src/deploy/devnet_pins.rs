@@ -37,7 +37,7 @@ pub(super) const JURY: [u8; 32] =
 
 /// NoxReleaseRegistry at 0x0165878a594ca255338adfa4d48449f69242eb8f: 9659 bytes.
 pub(super) const REGISTRY: [u8; 32] =
-    crate::hex::hex32("abeb3bb81b0878f016eb60cb388e4a516b6417823c600c556d26b99026024be9");
+    crate::hex::hex32("2815badf8d567c5bc4220ffd6a75db4edc51cd920219aed7076982ae0d9e8b5f");
 
 /// NoxProofBounty at 0xa513e6e4b8f2a923d98304ec87f64353c4d5c853: 14364 bytes.
 pub(super) const PROOFS: [u8; 32] =

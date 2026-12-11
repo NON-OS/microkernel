@@ -71,18 +71,20 @@ def challenge(anchorId: bytes32, digest: bytes32) -> bytes32:
     n: uint256 = registry_state.challenges[cid]
     assert n < registry_state.MAX_CHALLENGES, "too many challenges"
     registry_state.challenges[cid] = n + 1
-    jid: bytes32 = extcall registry_state.jury.open(registry_state.SUBJECT_RELEASE,
-                                                    keccak256(abi_encode(cid, n)), c.attesters)
+    # Every write the jury id does not decide comes before the call to the
+    # jury (checks, effects, interactions).
     registry_state.claims[cid].counted = (len(c.attesters) >= registry_state.QUORUM
                                           and block.timestamp >= convert(registry_state.windowEnd[cid], uint256))
     registry_state.claims[cid].state = registry_state.CHALLENGED
     registry_state.claims[cid].challenger = msg.sender
     registry_state.claims[cid].fee = fee
     registry_state.claims[cid].stake = s
+    registry_state.held += fee + s
+    jid: bytes32 = extcall registry_state.jury.open(registry_state.SUBJECT_RELEASE,
+                                                    keccak256(abi_encode(cid, n)), c.attesters)
     registry_state.claims[cid].juryId = jid
     registry_state.claimOfJury[jid] = cid
     if fee + s != 0:
-        registry_state.held += fee + s
         nox_flow.pull(msg.sender, fee + s)
     log Challenged(claimId=cid, challenger=msg.sender, juryId=jid)
     return jid
