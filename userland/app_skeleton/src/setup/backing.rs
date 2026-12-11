@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_mmap;
+use nonos_libc::slice::service::mmap_fresh;
 
 const PROT_READ_WRITE: i32 = 0x3;
 const MAP_PRIVATE_ANON: i32 = 0x22;
@@ -26,7 +26,7 @@ pub(super) fn alloc_backing(width: u32, height: u32) -> Result<(u64, u32, u64), 
     let stride = width.checked_mul(4).ok_or("stride overflow")?;
     let byte_len = (stride as u64).checked_mul(height as u64).ok_or("backing size overflow")?;
     let base =
-        mk_mmap(core::ptr::null_mut(), byte_len as usize, PROT_READ_WRITE, MAP_PRIVATE_ANON, -1, 0);
+        mmap_fresh(byte_len as usize, (PROT_READ_WRITE) as u32).unwrap_or_else(|e| e as *mut u8);
     if (base as isize) <= 0 {
         return Err("backing mmap failed");
     }
