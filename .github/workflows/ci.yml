@@ -64,6 +64,47 @@ jobs:
       - name: Verify the baked trust artifact ledger
         run: cd nonos-data/trust && sha256sum -c MANIFEST.sha256
 
+  # Every Markdown page changed since the base meets
+  # docs/contributing/writing-documentation.md: no filler, no first person,
+  # no topic page over 250 lines.
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Changed pages meet the documentation standard
+        run: bash nonos-ci/check-docs.sh "${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}"
+
+  # No lint switch added: every #[allow] in src and userland is either in
+  # scripts/baselines/allows.txt or was already there before this push. A
+  # backlog the baseline does not hold yet neither fails a push that adds
+  # none nor hides one that adds one.
+  lint-switches:
+    name: lint-switches
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Self-test
+        run: python3 scripts/check_allows.py --self-test
+      - name: No switch added since the base
+        # A push compares with the commit main held before it; a new branch
+        # (an all-zero before) and a pull request with their merge base.
+        env:
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          base="${PR_BASE:-$BEFORE}"
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base="$(git merge-base origin/main HEAD)"
+          fi
+          python3 scripts/check_allows.py --since "$base"
+
   # Same reasoning for the double-build lane: it only ever ran on tags,
   # so its own defects surfaced as release failures. Scratch mode here;
   # the release keeps running it in production mode.
@@ -105,7 +146,7 @@ jobs:
     secrets: inherit
 
   attestation:
-    needs: [build, trust-ledger, reproducible, supply-chain, trust-chain, adversarial, evidence, benchmark]
+    needs: [build, trust-ledger, docs, lint-switches, reproducible, supply-chain, trust-chain, adversarial, evidence, benchmark]
     if: always()
     uses: ./.github/workflows/ci-attestation.yml
     with:
