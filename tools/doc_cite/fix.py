@@ -83,7 +83,7 @@ def prose_names(page_lines, cite):
     after = [m for m in PROSE.finditer(here[cite.col + len(cite.raw) :])]
     prev = [m for m in PROSE.finditer(page_lines[cite.line - 2])] if cite.line > 1 else []
     ordered = [m.group(1) for m in reversed(before)] + [m.group(1) for m in after] + [m.group(1) for m in reversed(prev)]
-    return [n.split("::")[-1] for n in ordered if len(n.split("::")[-1]) >= 3]
+    return [n.split("::")[-1] for n in ordered if len(n.split("::")[-1]) >= 5]
 
 
 def choose(cite, old_text, page_lines):
@@ -147,10 +147,31 @@ def repair(root, cite, page_lines):
             symbol = choose(cite, text, page_lines)
             if symbol:
                 break
+    parts = cite.path.split("/")
+    scope = "/".join(parts[:2]) if parts[0] in ("userland", "tools") and len(parts) > 2 else parts[0]
+    stem = os.path.splitext(cite.path)[0]
+    def holds(p, name):
+        return p and os.path.isfile(os.path.join(root, p)) and name in open(os.path.join(root, p), errors="replace").read()
+    def defines(p, name):
+        if not holds(p, name):
+            return False
+        text = open(os.path.join(root, p), errors="replace").read().split("\n")
+        return any((m := d.search(l)) and m.group(1) == name for l in text for d in DEF[:7])
+    if symbol is None or not (holds(path, symbol) or defined_once(root, symbol, scope, stem)):
+        # The sentence names the code; take a name it gives that is defined
+        # in the cited file now, or once in the same crate.
+        for name in prose_names(page_lines, cite):
+            if defines(path, name):
+                symbol = name
+                break
+            elsewhere = defined_once(root, name, scope, stem)
+            if elsewhere:
+                symbol, path = name, elsewhere
+                break
     if symbol is None:
         return None
-    if path is None or not os.path.isfile(os.path.join(root, path)) or symbol not in open(os.path.join(root, path), errors="replace").read():
-        path = defined_once(root, symbol, cite.path.split("/")[0], os.path.splitext(cite.path)[0])
+    if not holds(path, symbol):
+        path = defined_once(root, symbol, scope, stem)
         if path is None:
             return None
     with open(os.path.join(root, path), errors="replace") as f:
