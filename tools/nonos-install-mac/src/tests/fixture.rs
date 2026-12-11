@@ -35,8 +35,15 @@ pub const MACOS: [Vol; 5] = [
 
 /// A stable fake volume UUID for a device, in diskutil 8-4-4-4-12 form.
 pub fn uuid_of(dev: &str) -> String {
-    let n: u64 = dev.rsplit('s').next().and_then(|n| n.parse().ok()).unwrap_or(0);
-    format!("00000000-0000-4000-8000-{n:012}")
+    let (disk, slice) = dev.trim_start_matches("disk").split_once('s').unwrap_or((dev, "0"));
+    let (d, n): (u64, u64) = (disk.parse().unwrap_or(0), slice.parse().unwrap_or(0));
+    format!("00000000-0000-4000-8{d:03}-{n:012}")
+}
+
+/// The container the device of a fixture volume sits in: disk3s7 in disk3.
+pub fn container_of(dev: &str) -> String {
+    let rest = dev.trim_start_matches("disk");
+    format!("disk{}", rest.split('s').next().unwrap_or(rest))
 }
 
 pub fn xml(v: Value) -> Vec<u8> {
@@ -46,7 +53,21 @@ pub fn xml(v: Value) -> Vec<u8> {
 }
 
 pub fn apfs_list(vols: &[Vol], free: u64) -> Vec<u8> {
-    let volumes = vols.iter().map(|&(dev, name, roles, _, _)| {
+    let mut refs: Vec<String> = Vec::new();
+    for r in vols.iter().map(|v| container_of(v.0)) {
+        if !refs.contains(&r) {
+            refs.push(r);
+        }
+    }
+    let containers = refs.iter().map(|r| container(r, vols, free));
+    let mut top = Dictionary::new();
+    top.insert("Containers".into(), Value::Array(containers.collect()));
+    xml(Value::Dictionary(top))
+}
+
+fn container(reference: &str, vols: &[Vol], free: u64) -> Value {
+    let ours = vols.iter().filter(|v| container_of(v.0) == reference);
+    let volumes = ours.map(|&(dev, name, roles, _, _)| {
         let mut d = Dictionary::new();
         d.insert("DeviceIdentifier".into(), dev.into());
         d.insert("Name".into(), name.into());
@@ -57,21 +78,19 @@ pub fn apfs_list(vols: &[Vol], free: u64) -> Vec<u8> {
         Value::Dictionary(d)
     });
     let mut c = Dictionary::new();
-    c.insert("ContainerReference".into(), "disk3".into());
-    c.insert("APFSContainerUUID".into(), "CONTAINER-UUID".into());
+    c.insert("ContainerReference".into(), reference.into());
+    c.insert("APFSContainerUUID".into(), format!("CONTAINER-{reference}").into());
     c.insert("CapacityCeiling".into(), 994_662_584_320u64.into());
     c.insert("CapacityFree".into(), free.into());
     c.insert("Volumes".into(), Value::Array(volumes.collect()));
-    let mut top = Dictionary::new();
-    top.insert("Containers".into(), Value::Array(vec![Value::Dictionary(c)]));
-    xml(Value::Dictionary(top))
+    Value::Dictionary(c)
 }
 
 pub fn info_of(v: &Vol) -> Vec<u8> {
     let mut d = Dictionary::new();
     d.insert("DeviceIdentifier".into(), v.0.into());
     d.insert("VolumeName".into(), v.1.into());
-    d.insert("APFSContainerReference".into(), "disk3".into());
+    d.insert("APFSContainerReference".into(), container_of(v.0).into());
     if let Some(g) = v.3 {
         d.insert("APFSVolumeGroupID".into(), g.into());
     }
@@ -120,7 +139,11 @@ impl Mac for Recorded {
     fn run(&mut self, prog: &str, args: &[&str]) -> Ran {
         self.ran.push(format!("{prog} {}", args.join(" ")));
         let out = match (prog, args) {
-            ("diskutil", ["info", "-plist", "/"]) => Some(info_of(&self.vols[1])),
+            // macOS 11 and later: the root is the System volume sealed
+            // snapshot, here with no group of its own.
+            ("diskutil", ["info", "-plist", "/"]) => {
+                Some(info_of(&("disk3s3s1", "Macintosh HD", &[], None, Some("/"))))
+            }
             ("diskutil", ["info", "-plist", dev]) => {
                 self.vols.iter().find(|v| v.0 == *dev).map(info_of)
             }

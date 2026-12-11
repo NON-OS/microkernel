@@ -34,9 +34,31 @@ pub(crate) fn plist<M: Mac>(
     }
 }
 
+/// The volume macOS runs from. From macOS 11 the root is the System
+/// volume sealed snapshot (disk3s3s1); where the snapshot names no group,
+/// its parent volume in the same container is asked.
 pub(crate) fn running<M: Mac>(mac: &mut M) -> Result<Info, Stop> {
     let raw = plist(mac, &["info", "-plist", "/"], "diskutil info /")?;
-    info(&raw).map_err(|e| Stop::Unreadable(e.0))
+    let root = info(&raw).map_err(|e| Stop::Unreadable(e.0))?;
+    if root.group.is_some() {
+        return Ok(root);
+    }
+    let parent =
+        snapshot_parent(&root.device).ok_or(Stop::Unreadable("the running system's group"))?;
+    let raw = plist(mac, &["info", "-plist", &parent], "diskutil info of the root's volume")?;
+    let volume = info(&raw).map_err(|e| Stop::Unreadable(e.0))?;
+    if volume.container != root.container || volume.group.is_none() {
+        return Err(Stop::Unreadable("the running system's group"));
+    }
+    Ok(volume)
+}
+
+/// The volume a snapshot device is of: disk3s3s1 is that of disk3s3.
+pub(crate) fn snapshot_parent(device: &str) -> Option<String> {
+    let rest = device.strip_prefix("disk")?;
+    let parts: Vec<&str> = rest.split('s').collect();
+    let digits = |p: &&str| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit());
+    (parts.len() == 3 && parts.iter().all(digits)).then(|| format!("disk{}s{}", parts[0], parts[1]))
 }
 
 pub(crate) fn list<M: Mac>(mac: &mut M, when: &str) -> Result<Vec<Container>, Stop> {
