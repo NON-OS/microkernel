@@ -18,7 +18,7 @@
 //! interface 10h, with its registers in memory BAR0. Every one found is
 //! served, as one host (server/many).
 
-use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_MMIO};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO};
 
 use crate::facts::pci::{CLASS_SERIAL, MMIO_BAR, MMIO_MIN, PROGIF_OHCI, SUBCLASS_USB};
 use crate::server::many::MAX_HC;
@@ -39,7 +39,7 @@ pub struct Found {
 pub fn find_all() -> [Option<Found>; MAX_HC] {
     let mut out = [None; MAX_HC];
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     let n = usize::try_from(n).unwrap_or(0).min(MAX_DEVICES);
     for (slot, r) in out.iter_mut().zip(buf[..n].iter().filter(|r| is_ohci(r))) {
         let size = r.bars[MMIO_BAR as usize].size;
