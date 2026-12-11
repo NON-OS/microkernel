@@ -35,4 +35,6 @@ mod ident_tests;
 #[cfg(test)]
 mod reach_tests;
 #[cfg(test)]
+mod regs_tests;
+#[cfg(test)]
 mod tests;
