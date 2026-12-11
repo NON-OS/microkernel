@@ -23,7 +23,7 @@ reports that the verdict of the panel to the client that opened it, through
 constructor changes only: no selector of 1 or 1.1 changes.
 
 Subject kinds: 1 bounty, 2 escrowed order, 3 score (the settlement), 4
-release claim (the registry).
+release claim (the registry), 5 proof bounty (NoxProofBounty).
 
 ## NoxReleaseRegistry
 
@@ -42,3 +42,20 @@ release claim (the registry).
     ANCHOR_TAG = keccak256("NONOS.nox.anchor.v1")
 
 The full ABI is `nox/package/abi/NoxReleaseRegistry.json`.
+
+## NoxProofBounty
+
+    post(bytes32 statement, uint256 reward, uint64 commitEnd, uint64 revealEnd) -> bountyId
+    commit(bytes32 bountyId, bytes32 machineId, bytes32 commit)
+    reveal(bytes32 bountyId, bytes32 machineId, bytes32 proofHash, bytes32 salt)
+    judge(bytes32 bountyId) -> juryId
+    onVerdict(bytes32 juryId, uint256 outcome, bool failed, address[] winners)
+    withdrawCredit(address to)
+    setJuryFee(uint256 juryFee)                        [timelock]
+
+    bountyId = keccak256(abi.encode(PROOF_BOUNTY_TAG, chainId, contract, poster, nonce))
+    commit   = keccak256(abi.encode(PROOF_COMMIT_TAG, bountyId, machineId, proofHash, salt))
+    PROOF_BOUNTY_TAG = keccak256("NONOS.nox.proof.bounty.v1")
+    PROOF_COMMIT_TAG = keccak256("NONOS.nox.proof.commit.v1")
+
+The full ABI is `nox/package/abi/NoxProofBounty.json`.

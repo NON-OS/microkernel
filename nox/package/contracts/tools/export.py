@@ -13,7 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-CONTRACTS = ["NoxMachineBond", "NoxWorkSettlement", "NoxJury", "NoxReleaseRegistry"]
+CONTRACTS = ["NoxMachineBond", "NoxWorkSettlement", "NoxJury", "NoxReleaseRegistry", "NoxProofBounty"]
 HERE = Path(__file__).resolve().parent.parent
 PACKAGE = HERE.parent
 

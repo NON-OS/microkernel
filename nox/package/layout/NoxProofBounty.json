@@ -1,0 +1,50 @@
+[
+  {
+    "label": "paused",
+    "offset": 0,
+    "slot": 0,
+    "type": "bool"
+  },
+  {
+    "label": "juryFee",
+    "offset": 0,
+    "slot": 1,
+    "type": "uint256"
+  },
+  {
+    "label": "totalCredit",
+    "offset": 0,
+    "slot": 2,
+    "type": "uint256"
+  },
+  {
+    "label": "held",
+    "offset": 0,
+    "slot": 3,
+    "type": "uint256"
+  },
+  {
+    "label": "bounties",
+    "offset": 0,
+    "slot": 4,
+    "type": "mapping(bytes32 => struct INoxProofBounty.Bounty)"
+  },
+  {
+    "label": "postNonce",
+    "offset": 0,
+    "slot": 5,
+    "type": "mapping(address => uint256)"
+  },
+  {
+    "label": "bountyOfJury",
+    "offset": 0,
+    "slot": 6,
+    "type": "mapping(bytes32 => bytes32)"
+  },
+  {
+    "label": "credit",
+    "offset": 0,
+    "slot": 7,
+    "type": "mapping(address => uint256)"
+  }
+]
