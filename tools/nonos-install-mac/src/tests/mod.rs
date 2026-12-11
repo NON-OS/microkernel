@@ -1,0 +1,7 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! The decisions of the installer on recorded diskutil output, run on any host.
+
+mod fixture;
+mod flow_tests;
+mod recovery_tests;
+mod verify_tests;

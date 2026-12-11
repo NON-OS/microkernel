@@ -1,0 +1,30 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# The NONOS installer for Apple silicon, run from macOS: it adds the NONOS
+# APFS volume beside macOS without erasing or resizing anything, verifies
+# the first stage it installs, and writes the recoveryOS script for the
+# two steps only a person can take there. Every decision that names a disk
+# is made in code that runs on any host against recorded diskutil output
+# (tests/), so the guards are tested without a Mac.
+[package]
+name = "nonos-install-mac"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[[bin]]
+name = "nonos-install-mac"
+path = "src/main.rs"
+
+[dependencies]
+plist = { version = "1.7", default-features = false }
+sha2 = "0.10"
+blake3 = "1.5"
+ed25519-dalek = { version = "2.1.1", default-features = false }
+nonos-mldsa65 = { path = "../../nonos-mldsa65" }
+
+[build-dependencies]
+ed25519-dalek = { version = "2.1", default-features = false }
+blake3 = "1.5"
