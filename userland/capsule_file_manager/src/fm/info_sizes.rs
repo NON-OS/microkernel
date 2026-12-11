@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::entries::Entry;
-use super::info_row::KV_ADV;
-use super::layout::px;
+use super::layout::kv_adv;
 use super::open_with_table::handlers_for;
 
 // The inner padding of the panel, the advance a section heading costs, the gap
@@ -34,13 +33,13 @@ pub const SUB_PX: f32 = 14.0;
 pub const SEC_PX: f32 = 14.0;
 
 /// How tall `info_dir` or `info_file` will run for `entry`. Both stack rows of
-/// the constant `KV_ADV`, and the handler count comes from a table rather than
+/// the advance `kv_adv`, and the handler count comes from a table rather than
 /// from the store, so the height is known before a pixel is drawn -- which is
 /// what lets the hit-test place the sections under it without a PaintBuffer.
 pub fn body_h(entry: &Entry) -> u32 {
     if entry.is_dir {
-        return px(KV_ADV) * 3;
+        return kv_adv() * 3;
     }
     let rows = 3 + handlers_for(&entry.full_path).len().max(1) as u32;
-    px(KV_ADV) * rows + px(KV_ADV) / 2
+    kv_adv() * rows + kv_adv() / 2
 }

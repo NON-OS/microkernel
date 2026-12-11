@@ -13,19 +13,27 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The landmarks' state: the kernel quarter, the plant, the harbour, the
+
 //! Files at every text size up to 200%, on every display scale: a list row
 //! holds its name and the location line under it, the footer and a sidebar
 //! row hold their line, and a grid card holds its glyph, its name and the
-//! meta line under that; at the usual size every band is its 1x size. Its
-//! own binary, so setting the scale and the text size races no other test.
+//! meta line under that; the recents, search and tags rows, their section
+//! labels, home rows and the lines of the info panel hold theirs; at the usual
+//! size every band is its 1x size. Its own binary, so setting the scale and
+//! the text size races no other test.
 
 use apps_proofs::fm::layout::{
-    font, grid_meta_dy, metrics, px, row_sub_dy, FOOT_PX, GRID_GLYPH, GRID_GLYPH_DY, GRID_META_PX,
-    GRID_NAME_PX, ROW_NAME_PX, ROW_SUB_PX, SIDE_LABEL_PX,
+    font, grid_meta_dy, home_row_h, home_sub_dy, kv_adv, metrics, px, row_sub_dy, FOOT_PX,
+    GRID_GLYPH, GRID_GLYPH_DY, GRID_META_PX, GRID_NAME_PX, HOME_SUB_PX, HOME_TITLE_PX, KV_PX,
+    ROW_NAME_PX, ROW_SUB_PX, SIDE_LABEL_PX,
 };
 use nonos_toolkit::design::scale::set_scale;
 use nonos_toolkit::font::ttf::{line_height, text_scale};
+use screen_row::{label_adv, line_box, list_row_h, row_text, LABEL_PX, SUB_PX, TITLE_PX};
+
+// The lists' row geometry, mounted beside the layout it reads.
+#[path = "../../capsule_file_manager/src/fm/screen_row_geom.rs"]
+mod screen_row;
 
 fn line(size: f32) -> u32 {
     line_height(font(size)).max(0) as u32
@@ -44,6 +52,8 @@ fn every_text_size_stays_inside_its_band() {
             "q={q}: the usual text size moved a band"
         );
         assert_eq!((row_sub_dy(), grid_meta_dy()), (at(22), at(26)), "q={q}: a second line");
+        let others = (list_row_h(), label_adv(), line_box(), home_row_h(), home_sub_dy(), kv_adv());
+        assert_eq!(others, (at(48), at(28), at(22), at(44), at(22), at(27)), "q={q}: a list");
         for steps in 0..text_scale::step_count() {
             text_scale::set_steps(steps);
             let (m, what) = (metrics(), format!("q={q} text size {steps}"));
@@ -55,6 +65,15 @@ fn every_text_size_stays_inside_its_band() {
             assert!(name_end <= grid_meta_dy(), "{what}: a card's name over its meta");
             let card = px(GRID_GLYPH_DY + GRID_GLYPH) + grid_meta_dy() + line(GRID_META_PX);
             assert!(card <= m.grid_cell_h, "{what}: a card's meta leaves the card");
+            assert!(line(TITLE_PX) <= line_box(), "{what}: a list title over its sub line");
+            let list = px(4) + line_box() + line(SUB_PX);
+            assert!(list <= list_row_h(), "{what}: a list row's sub line leaves the row");
+            assert!(line(LABEL_PX) <= label_adv(), "{what}: a section label");
+            let (_, title_y, sub_y) = row_text(0, 0);
+            assert_eq!(sub_y - title_y, line_box(), "{what}: the painter's sub line");
+            assert!(px(1) + line(HOME_TITLE_PX) <= home_sub_dy(), "{what}: home title");
+            assert!(home_sub_dy() + line(HOME_SUB_PX) <= home_row_h(), "{what}: a home row");
+            assert!(line(KV_PX) <= kv_adv(), "{what}: an info line");
         }
         text_scale::set_steps(1);
     }

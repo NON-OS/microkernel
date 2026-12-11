@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The landmarks' state: the kernel quarter, the plant, the harbour, the
+
 //! The text sizes the fixed bands of the window hold, and where a second line
 //! sits under a first, so each band grows with the chosen text size and the
 //! usual sizes stay as they are.
@@ -37,6 +37,15 @@ pub const GRID_GLYPH_DY: u32 = 10;
 /// meta line below its glyph, at the usual text size.
 const ROW_SUB_DY: u32 = 22;
 const GRID_META_DY: u32 = 26;
+// The journal of Home rows, stacked tighter than the full-screen lists so the
+// category and storage rows keep their band at the default window size.
+pub const HOME_TITLE_PX: f32 = 15.0;
+pub const HOME_SUB_PX: f32 = 13.0;
+const HOME_ROW_H: u32 = 44;
+const HOME_SUB_DY: u32 = 22;
+// The info panel label and value lines.
+pub const KV_PX: f32 = 14.0;
+const KV_ADV: u32 = 27;
 
 /// Where the location line of a list row starts below the top of the row: under the
 /// name, however large the chosen text size draws it.
@@ -71,4 +80,20 @@ pub fn side_row_h(base: u32) -> u32 {
 /// A grid card: `base`, or its glyph, name, meta line and air.
 pub fn grid_cell_h(base: u32) -> u32 {
     base.max(px(GRID_GLYPH_DY + GRID_GLYPH) + grid_meta_dy() + line(GRID_META_PX) + px(8))
+}
+
+/// Where the sub line of a home row starts: under its title.
+pub fn home_sub_dy() -> u32 {
+    px(HOME_SUB_DY).max(px(1) + line(HOME_TITLE_PX))
+}
+
+/// A home row: `base`, or its two lines and a little air.
+pub fn home_row_h() -> u32 {
+    px(HOME_ROW_H).max(home_sub_dy() + line(HOME_SUB_PX) + px(4))
+}
+
+/// The advance of a label and value line: the usual one, or the line and a little
+/// air when the chosen text size draws it taller.
+pub fn kv_adv() -> u32 {
+    band(px(KV_ADV), font(KV_PX), 1, px(6))
 }

@@ -18,12 +18,10 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::text;
 
-use super::layout::{font, px};
+use super::layout::{font, kv_adv, px, KV_PX};
 
-// One label/value line in the info panel, and the advance a column of them
-// stacks by, so no caller repeats the arithmetic.
-pub const KV_ADV: u32 = 27;
-const KV_PX: f32 = 14.0;
+// One label/value line in the info panel. The advance a column of them
+// stacks by is the layout `kv_adv`, so no caller repeats the arithmetic.
 
 /// A label on the left and its value right-aligned on `x + w`, the value cut to
 /// whatever the label leaves behind. Returns its own advance.
@@ -33,5 +31,5 @@ pub fn kv(fb: &mut PaintBuffer, x: u32, y: u32, w: u32, label: &str, value: &str
     let room = w.saturating_sub(text::width(label, kv_px) + px(12));
     let value = text::truncate(value, room, kv_px);
     text::right(fb, x + w, y as i32, &value, r.text_2, kv_px);
-    px(KV_ADV)
+    kv_adv()
 }

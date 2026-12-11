@@ -19,7 +19,7 @@ use nonos_toolkit::theme::roles;
 
 use super::layout::font;
 use super::recents_group::parent_of;
-use super::screen_row::{row_text, LINE_BOX, SUB_PX, TITLE_PX};
+use super::screen_row::{line_box, row_text, SUB_PX, TITLE_PX};
 use super::sidebar_rows::base_label;
 
 const HL_PAD: u32 = 3;
@@ -66,5 +66,5 @@ fn band(fb: &mut PaintBuffer, x: u32, y: u32, text: &str, query: &str, px: f32) 
         return;
     }
     let (wash, pad) = (roles().accent_wash.argb(), super::layout::px(HL_PAD));
-    fb.fill_round(x + ax, y.saturating_sub(pad), w + pad, super::layout::px(LINE_BOX), pad, wash);
+    fb.fill_round(x + ax, y.saturating_sub(pad), w + pad, line_box(), pad, wash);
 }

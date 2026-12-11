@@ -18,7 +18,7 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 
-use super::home_rows::HOME_ROW_H;
+use super::layout::home_row_h;
 use super::layout::{font, metrics, px};
 use super::recents_group::rel_time;
 use super::screen_list::Line;
@@ -98,7 +98,7 @@ pub fn stor_label_y(win_h: u32) -> u32 {
 /// them, so a row opens the path it is showing.
 pub fn home_lines(state: &State, now: u64) -> Vec<Line> {
     let bottom = stor_label_y(state.win_h).saturating_sub(px(SEC_PAD));
-    let (mut y, row_h) = (cards_label_y() + label_adv(), px(HOME_ROW_H));
+    let (mut y, row_h) = (cards_label_y() + label_adv(), home_row_h());
     let mut out = Vec::new();
     for (ms, path) in state.recents.iter().take(RECENT_MAX) {
         if y + row_h > bottom {
