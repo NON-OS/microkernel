@@ -27,14 +27,14 @@ abstract contract RegistryChallenges is RegistryState {
         if (n >= 2 ** 32) revert TooManyChallenges();
         challenges[claimId] = n + 1;
         (uint256 fee, uint256 s) = (juryFee, stake);
+        // Every write the jury id does not decide comes before the call to
+        // the jury (checks, effects, interactions).
+        (c.state, c.challenger, c.fee, c.stake) = (ClaimState.Challenged, msg.sender, fee, s);
+        held += fee + s;
         juryId = jury.open(SUBJECT_RELEASE, keccak256(abi.encode(claimId, n)), c.attesters);
-        (c.state, c.challenger, c.fee, c.stake, c.juryId) =
-        (ClaimState.Challenged, msg.sender, fee, s, juryId);
+        c.juryId = juryId;
         claimOfJury[juryId] = claimId;
-        if (fee + s != 0) {
-            held += fee + s;
-            NoxFlow.pull(nox, msg.sender, fee + s);
-        }
+        if (fee + s != 0) NoxFlow.pull(nox, msg.sender, fee + s);
         emit Challenged(claimId, msg.sender, juryId);
     }
 
