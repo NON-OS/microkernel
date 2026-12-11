@@ -89,7 +89,7 @@ of depth 64 (16,384 calls).
 | Invariant | Held by | Kind | Result |
 |---|---|---|---|
 | I1 Bond solvency | `invariant_bondSolvencyAndLocks`, `invariant_bondSolventUnderForfeits` (with juror forfeits and appeals), `invariant_bondSolventUnderSlashesAndForfeits` (with attester slashes) | invariant fuzz | pass |
-| I2 Settlement solvency | `invariant_settlementBalanceSheet` | invariant fuzz | pass |
+| I2 Settlement solvency | `invariant_settlementBalanceSheet` (with escrowed sales contested, judged by random votes and appealed at random; a rejected sale slashes its seller, so later buys of its listings revert, about 600 of 16,384 calls) | invariant fuzz | pass |
 | I3 No mint | `invariant_noMint` | invariant fuzz | pass |
 | I4 Pull only | `tools/pull_only.py` (every NoxFlow.send under src/ is inside `withdrawCredit` or `claimPool`, and no other transfer, approval or value send exists; 6 sends), `test_withdrawCreditRefusesNothingAndZeroAddress`, `test_aBlacklistedPayoutBlocksOnlyItself` (fork), `test_attack_aPayeeReenteringTheSettlementIsPaidOnce` | static, unit, fork | pass |
 | I5 Fee cap | `check_feePartsSumExactlyToTheFee` (halmos, the split), `testFuzz_feePartsSumAndStayUnderTheCap`, `test_theFeeNeverExceedsTenPercent` | symbolic, fuzz, unit | pass; the cap itself is fuzzed, not proven, because halmos timed out on it |
