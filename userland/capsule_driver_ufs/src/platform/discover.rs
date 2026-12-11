@@ -18,7 +18,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_device_list, slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
 
 use super::hosts::{is_host, is_ufs_class};
 use super::say::unlisted;
@@ -37,7 +37,7 @@ pub struct Found {
 }
 
 pub fn find() -> Option<Found> {
-    let total = mk_device_list(0, core::ptr::null_mut(), 0);
+    let total = device_list(0, &mut []);
     let room = core::cmp::min(total.max(0) as usize, MAX_RECORDS);
     let mut buf = vec![DeviceRecord::empty(); room];
     let n = device_list(0, &mut buf[..room as usize]);
