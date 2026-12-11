@@ -25,11 +25,13 @@
 //! this tool is given the AK it activated and refuses a document quoted
 //! by any other.
 
+mod ak;
 mod body;
 mod boot;
 mod challenge;
 mod check;
 mod client_policy;
+mod credential;
 mod encode;
 mod error;
 pub mod files;
@@ -42,10 +44,12 @@ mod serial;
 mod show;
 mod sign;
 
+pub use ak::{ak_public, AkPublic};
 pub use body::body;
 pub use boot::applications;
 pub use challenge::challenge;
 pub use client_policy::client_policy;
+pub use credential::{activated, credential, Ek, Made, EXPECT_LEN};
 pub use error::Error;
 pub use inspect::inspect;
 pub use keys::AuthorityKey;

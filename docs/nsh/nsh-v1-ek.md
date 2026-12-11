@@ -99,11 +99,44 @@ Implemented in: `userland/nsh_ek/src/make.rs`,
   `activate_credential`, for both an RSA and an ECC EK; made for another
   AK name it does not activate.
 
+## The registrar commands
+
+```
+nsh-enrol credential --ek-public F --ek-cert F [--ek-ca F ...] --ak-public F --out DIR
+nsh-enrol activated --expect F --answer F
+```
+
+`credential` reads the EK public area and the AK public area, each a
+TPM2B_PUBLIC as `TPM2_ReadPublic` returns it. The AK is accepted only in
+the exact shape of the kernel AK template (`src/security/tpm/ak/template.rs`):
+a restricted P-256 ECDSA signing key over SHA-256, attributes `0x00050072`,
+no policy, both coordinates 32 bytes, nothing trailing. Its name is
+`0x000B` then SHA-256 of its TPMT_PUBLIC. The EK certificate must reach a
+pinned root as above. The command then draws a 32-byte credential and 64
+random bytes from the system, runs MakeCredential, and writes into a new
+directory `credential.blob` and `credential.secret` for the machine, and
+`credential.expect` (mode 0600) for the operator: `NSHX`, version 1, the
+AK point, and SHA-256 of the credential. The credential itself is wiped
+and never written.
+
+`activated` prints the AK point, x then y in hex, the value `body --ak`
+takes, only when the answer of the machine hashes to the digest in the
+expect file; any other answer, of any length, is refused.
+
+Implemented in: `tools/nsh-enrol/src/ak.rs`, `credential.rs`,
+`cli/credential.rs`. Tests: `tools/nsh-enrol/tests/credential.rs` (a
+credential made under the software TPM local CA as root, only that
+credential accepted back, an EK under the vendor roots refused as
+`Chain`, another EK as `Key`, every byte of the AK shape and every cut
+refused) and `tests/cli_credential.rs` (nothing written for a refused EK;
+only the credential prints the AK).
+
 ## State of the system
 
 - No genuine vendor-issued EK certificate is among the vectors: the
   chain to the vendor roots is proved on genuine manufacturing CAs, and
   the EK end of it on a software TPM certificate.
-- `nsh-enrol` and nsh.attest carry neither the EK certificate, the
-  credential nor the activated secret in the enrolment exchange; the
-  checks above run in the library and the proofs.
+- nsh.attest does not yet send the EK public area, the EK certificate
+  and the AK public area, nor return the activated credential; the
+  operator moves those files. `body` takes the AK as `--ak` and does not
+  itself require the `activated` step.

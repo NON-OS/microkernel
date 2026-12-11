@@ -35,12 +35,19 @@
 //!   `nsh-client-policy/1` file, opened as a client would before it is
 //!   written.
 //!
+//! - `credential --ek-public F --ek-cert F [--ek-ca F ...] --ak-public F
+//!   --out DIR`: the EK checked to a pinned TPM vendor root, and a
+//!   credential made to it for that AK.
+//! - `activated --expect F --answer F`: the AK, once the machine answered
+//!   with the credential.
+//!
 //! No command overwrites a file, so a key or a certificate is never lost
 //! to a mistyped path.
 
 mod args;
 mod challenge;
 mod client_policy;
+mod credential;
 mod inspect;
 mod keygen;
 mod make;

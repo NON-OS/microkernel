@@ -662,6 +662,9 @@
    "userland/nonos_seal",
    "userland/nsh_attest",
    "userland/nsh_crypto",
+   "userland/nsh_cvm",
+   "userland/nsh_ek",
+   "userland/nsh_ek_proofs/vectors",
    "userland/nsh_wire"
   ],
   "md": [],
@@ -689,6 +692,9 @@
    "userland/nonos_seal",
    "userland/nsh_attest",
    "userland/nsh_crypto",
+   "userland/nsh_cvm",
+   "userland/nsh_ek",
+   "userland/nsh_ek_proofs/vectors",
    "userland/nsh_roles",
    "userland/nsh_wire"
   ],
@@ -10144,6 +10150,9 @@
    "userland/nsh_attest",
    "userland/nsh_attest_proofs",
    "userland/nsh_crypto",
+   "userland/nsh_cvm",
+   "userland/nsh_ek",
+   "userland/nsh_ek_proofs/vectors",
    "userland/nsh_wire"
   ],
   "md": [],
@@ -10270,6 +10279,9 @@
    "userland/nonos_shell",
    "userland/nsh_attest",
    "userland/nsh_crypto",
+   "userland/nsh_cvm",
+   "userland/nsh_ek",
+   "userland/nsh_ek_proofs/vectors",
    "userland/nsh_front_proofs",
    "userland/nsh_front_wire",
    "userland/nsh_server/src/why.rs",
@@ -12801,6 +12813,7 @@
    "userland/libc/src/time/clock_page.rs",
    "userland/nsh_cvm",
    "userland/nsh_ek",
+   "userland/nsh_ek_proofs/vectors",
    "userland/tpm_enroll_proofs"
   ],
   "md": [
