@@ -27,7 +27,7 @@ in its own volume group, with that group alone set to Permissive Security;
 the macOS installation the machine already has is not changed and stays
 the default. The procedure is [install-a1-dev.md](install-a1-dev.md), which
 `nonos-install-mac` and its recoveryOS script carry out. It is the only
-procedure: the checks it makes before each step (the group of macOS refused,
+procedure: the checks it makes before each step (the macOS group refused,
 the script run only in the paired recoveryOS of NONOS) are in the
 installer, not in a list of commands typed by hand.
 
@@ -56,10 +56,10 @@ The whole panel, sharp enough to read every line, with: SoC t0x8142 (the
 console prints every hex value with its 0x); the
 RAM size, which for 24 GB is about 24,000 MiB less the region iBoot
 keeps; AIC3; 10 cores; cores started and checked in both 9, the booting
-core being the tenth, and the MPIDR of that core, whose low byte (Aff0) the
+core being the tenth, and that core MPIDR, whose low byte (Aff0) the
 the entry of kernel reads as the boot CPU (`src/arch/aarch64/asm/start.S`);
 and the final line with status 0x50. Two lines
-answer what the next rows depend on: the depth of the panel (32 is 8 bits a
+answer what the next rows depend on: the panel depth (32 is 8 bits a
 channel, 30 is 10 bits a channel; the stage hands either over and the
 the console of kernel draws both), and whether iBoot
 left an entropy seed in `/chosen` (the line reads `no random-seed in
@@ -67,7 +67,7 @@ left an entropy seed in `/chosen` (the line reads `no random-seed in
 rule needs that seed, handed over as those of the firmware, to start. Any other final
 line names the step that stopped, and its status is the evidence instead.
 
-File the photograph with the commit, the SHA-256 of the image, the macOS and
+File the photograph with the commit, the image SHA-256, the macOS and
 firmware versions (`sw_vers`, and System Information System Firmware
 Version), and the date.
 

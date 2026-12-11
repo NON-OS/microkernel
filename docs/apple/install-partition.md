@@ -9,12 +9,12 @@ under `tools/nonos-install-mac/`.
 
 ## What changes on the Mac
 
-`partition` shrinks the APFS container of macOS with `diskutil apfs
+`partition` shrinks the macOS APFS container with `diskutil apfs
 resizeContainer` and adds two partitions after it: the boot area, 4 GiB,
 and the data area, 128 GiB (`BOOT_SIZE`, `DATA_SIZE` in `tools/nonos-install-mac/src/disks.rs`).
 macOS keeps at least 60 GB free (`MIN_FREE` in `tools/nonos-install-mac/src/guard.rs`). No volume
 is erased or formatted. `uninstall` erases exactly the two recorded
-partitions and grows the container of macOS back to the size recorded before
+partitions and grows the macOS container back to the size recorded before
 the shrink (`tools/nonos-install-mac/src/flow_unpartition.rs`).
 
 ```mermaid
@@ -126,7 +126,7 @@ From the default macOS, with the same partition build:
     sudo target/release/nonos-install-mac uninstall
 
 It erases the data area, then the boot area, each found again by its GPT
-UUID and only while it still follows the store of macOS directly, then runs
+UUID and only while it still follows the macOS store directly, then runs
 `diskutil apfs resizeContainer <store> 0` and checks the store is back to
 its recorded size. It also removes the NONOS volume group, as in
 [install-a1-dev.md](install-a1-dev.md). A build without the partition

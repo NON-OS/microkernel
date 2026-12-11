@@ -4,7 +4,7 @@ This page is for someone changing how NØNOS confines DMA on the MacBook
 Air M5. Each DMA master there sits behind its own DART, an IOMMU of
 Apple: 29 nodes `dart,t8110` in the M5 device tree
 ([m5-map.md](m5-map.md), A-DART). The driver is in
-`src/arch/aarch64/iommu/dart/`, from the layout of Linux driver
+`src/arch/aarch64/iommu/dart/`, from the layout of the Linux driver
 (`drivers/iommu/apple-dart.c` and `drivers/iommu/io-pgtable-dart.c`,
 torvalds/linux master). Its host tests and fuzz targets are in
 `userland/apple_proofs/`.
@@ -75,7 +75,7 @@ root and keeps the physical address out of the hands of the caller.
 
 A t8110 reads the tables coherently, by the driver rule rather than a
 device-tree property: the ADT carries no `dma-coherent`, so the stage writes
-none and the kernel reads none. Linux Apple DART driver sets
+none and the kernel reads none. The Linux Apple DART driver sets
 `coherent_walk` for every DART it drives (AsahiLinux/linux at 201be96,
 `drivers/iommu/apple-dart.c` line 804), and its `io-pgtable-dart.c`
 (line 414) refuses a non-coherent walk; m1n1 (its `dart.c` at 1c6e5d8)
@@ -120,7 +120,7 @@ page stays out of use. A stream detached since was flushed by its detach.
 
 The first stage reads each `dart,t8110` node under `/arm-io`
 (`nonos-apple-stage1/src/adt_dart.rs`) and writes the DARTs it keeps into
-the tree of the kernel. Every DART on the M5 has three to eight register
+the kernel tree. Every DART on the M5 has three to eight register
 windows, named by its `instance` property: 16 bytes a window, a fourcc
 stored byte-reversed, an index and an 8-byte name. Beside the DART window
 are power-state windows (`PSWR`) and on some a DMA address filter
@@ -130,7 +130,7 @@ with several (`dart-usb0` and `-usb1`, `dart-ave`, `dart-isp`,
 M5, but none of its mappers is taken until a device class says which
 instance a stream is on. A node of several windows and no `instance` is
 left out. A window whose end runs past the address space refuses every
-DART, as the finder of the kernel refuses it. An `instance` not 16 bytes a window, or naming no DART window,
+DART, as the kernel finder refuses it. An `instance` not 16 bytes a window, or naming no DART window,
 refuses every DART.
 
 ### DARTs of several DART windows (row A-9a)
@@ -138,17 +138,17 @@ refuses every DART.
 USB-C needs `dart-usb0` and `dart-usb1`. On the M5 each has four windows:
 `DART` 0 (named `LLT`) at +0x0 and `DART` 1 (named `BLK`) at +0x80000,
 each 0xc000 long, then two `PSWR`. Its one mapper, `mapper-usb0`, is
-stream 1, and the node `sid` is `<1, 14>`. The two sources agree on the
+stream 1, and the `sid` of the node is `<1, 14>`. The two sources agree on the
 second window and differ on the first:
 
 - m1n1 (its `usb.c` at 1c6e5d8, `usb_dart_init`) programs window 1 alone,
   with the stream of the mapper;
-- The t8112 tree of Asahi Linux (at 201be96) gives the controller both,
+- Asahi the Linux t8112 tree (at 201be96) gives the controller both,
   `iommus = <&dwc3_0_dart_0 0>, <&dwc3_0_dart_1 1>`: stream 0 on the
   first instance, stream 1 on the second.
 
 The stage describes each DART window of such a node as its own DART in
-the tree of the kernel, with its own phandle. The kernel `iommus` reader
+the kernel tree, with its own phandle. The kernel `iommus` reader
 takes one unit and refuses a list of several, so a device behind such a
 DART gets no DMA (below).
 
@@ -172,7 +172,7 @@ before its tables go; a stream that does not go off keeps both. A stream
 whose attach flush stuck is that of the domain, so it goes off with the domain.
 
 The set stands behind `memory::iommu` (`backend/`). On aarch64 the backend
-is the SMMUv3 when the SMMU of the tree comes into service, else the DARTs when
+is the SMMUv3 when the tree SMMU comes into service, else the DARTs when
 any does; the choice is made once, at bring-up, before any domain exists.
 Tables are 16 KiB runs taken from the frame allocator, aligned, zeroed and
 scrubbed when they go back. The broker names a DART device by the DART

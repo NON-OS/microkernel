@@ -3,7 +3,7 @@
 Some devices on an Apple silicon Mac run only with firmware Apple ships in
 macOS. The trackpad is the first: its multi-touch controller is sent a
 firmware payload before it reports touches. NØNOS never ships or
-redistributes Apple firmware. The installer, running in the user macOS
+redistributes Apple firmware. The installer, running in the macOS of the user
 on the same machine, reads the firmware from that macOS, read only, and
 copies it into the boot partition of NØNOS beside a manifest. At boot the kernel
 sends a firmware file to a device only if the manifest lists it with the
@@ -11,10 +11,10 @@ size and SHA-256 the file has.
 
 ## Where the files are found
 
-The way of the Asahi installer (AsahiLinux/asahi-installer at 0259acb983e7,
+The Asahi installer way (AsahiLinux/asahi-installer at 0259acb983e7,
 its `stub.py`, `collect_firmware`, and `asahi_firmware/multitouch.py`):
 
-1. The boot of the macOS system caches (`bless2`) name its restore bundle
+1. The macOS system boot caches (`bless2`) name its restore bundle
    (`RestoreBundlePath`) on the Preboot volume.
 2. The build manifest of the bundle has one identity for this machine; its
    entries marked `IsFUDFirmware`, loaded by neither iBoot stage and
@@ -23,7 +23,7 @@ its `stub.py`, `collect_firmware`, and `asahi_firmware/multitouch.py`):
    25G72) the image of the trackpad is the manifest `Multitouch` entry,
    `Firmware/J813_Multitouch.im4p`: marked `IsFUDFirmware`, loaded by
    neither iBoot stage. Inside it, the firmware is keyed by the device
-   personality, `C1FD1,4` for this trackpad (the ADT `multi-touch`
+   personality, `C1FD1,4` for this trackpad (the `multi-touch` of the ADT
    interface carries the same `hid-merge-personality`); a key beginning
    `C1FD` is a trackpad. Its payload is a property list, serialised into a
    `HIDF` file as `multitouch.py` does (`plist_to_bin_trackpad`).
@@ -37,7 +37,7 @@ Nothing else is read, and nothing on the macOS volumes is written.
 | `tpmtfw-j813.bin` | `J813_Multitouch.im4p`, its `C1FD1,4` payload | the interface of the trackpad on MTP ([input.md](input.md)) |
 
 A `HIDF` file is five le32 words (magic `HIDF`, version 1, the header
-length, the payload length, and the offset of the byte that names the
+length, the length of the payload, and the offset of the byte that names the
 interface) and the payload. `firmware_hidf.rs` refuses a file shorter than
 its header, of another magic or version, or whose payload or interface
 byte lies past the file.

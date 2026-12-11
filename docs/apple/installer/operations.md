@@ -42,13 +42,13 @@ tests that use it:
 - An Apple M5 Mac as recorded (`tools/nonos-install-mac/src/tests/fixtures/m5/`): `diskutil apfs
   list`, `apfs listVolumeGroups`, `list` and `info /`, with UUIDs replaced
   by stable values and its own volume names replaced by generic
-  ones. the root of macOS is the sealed snapshot of its System volume.
-- On the M5, a volume named `NONOS-DECOY` and a user volume in macOS
+  ones. The macOS root is its System volume sealed snapshot.
+- On the M5, a volume named `NONOS-DECOY` and a user volume in the macOS
   container, in no group, which no command may touch (`m5_tests.rs`); and
-  a decoy `NONOS - Data` inside the group of macOS (`uninstall_tests.rs`).
-- `diskutil` renumbering the slices of a disk on every add and erase, and a
+  a decoy `NONOS - Data` inside the macOS own group (`uninstall_tests.rs`).
+- `diskutil` renumbering a disk slices on every add and erase, and a
   store that grows back only to its original neighbour.
-the root links of - macOS (`/var`, `/tmp`, `/etc`), through which no path is
+- The macOS root links (`/var`, `/tmp`, `/etc`), through which no path is
   read or written, as the real walk refuses them. A test walks a model
   root with `var -> private/var` through `files_at.rs` itself
   (`files_tests.rs`).
@@ -83,5 +83,5 @@ constructor beside `Recorded::m5()`.
 | The prompts recoveryOS shows on the M5 | Not yet shown; photographed at the A1 run |
 | `/private/var/db/nonos-install` made on the machine | Not yet shown; the log of the A1 run shows it |
 | The startup picker and `iSCPreboot` after `uninstall` | Not yet shown |
-| `diskutil list` giving the partitions of a disk in on-disk order | Not yet shown on the M5; `flow_unpartition.rs` depends on it |
+| `diskutil list` giving a disk partitions in on-disk order | Not yet shown on the M5; `flow_unpartition.rs` depends on it |
 | `bputil -d` exact fields on the M5 | Recorded from macOS ([../macos-intact.md](../macos-intact.md)); from recoveryOS, at the A1 run. `recovery.sh` matches `: Paired` and `one true recoveryOS`, as the installer of Asahi does |

@@ -2,7 +2,7 @@
 
 This page is for someone changing how NØNOS talks to the M5
 coprocessors: ANS for the SSD, DCP for the display, SMC, MTP and the rest.
-Each runs Apple RTKit firmware and exchanges 64-bit messages with the
+Each runs the Apple RTKit firmware and exchanges 64-bit messages with the
 application processor through an ASC mailbox. The code is in
 `src/arch/aarch64/apple/`; its host tests and fuzz targets are in
 `userland/apple_proofs/`.
@@ -36,9 +36,9 @@ flowchart LR
 
 ## The mailbox
 
-The layout is that of the driver of Linux for `apple,asc-mailbox-v4`
+The layout is that of the Linux driver for `apple,asc-mailbox-v4`
 (`drivers/soc/apple/mailbox.c`, torvalds/linux master). Offsets are from
-the window of the mailbox as the device tree gives it:
+the window of the mailbox itself as the device tree gives it:
 
 | Register | Offset | Width |
 |---|---|---|
@@ -62,7 +62,7 @@ so no read or write through the type leaves the window.
 
 ## RTKit messages
 
-The fields are those of the driver of Linux (`drivers/soc/apple/rtkit.c` and
+The fields are those of the Linux driver (`drivers/soc/apple/rtkit.c` and
 `rtkit-internal.h`). A management message carries its type in bits 59:52:
 
 | Type | Message | Fields |
@@ -87,12 +87,12 @@ Endpoints below 0x20 are RTKit:
 - **Syslog:** init (type 8) gives the entry count in bits 7:0 and the
   message size in 31:24; each entry is 0x20 bytes plus that size. A log
   message (type 5) is acknowledged by sending it back.
-- **I/O report:** types 0x8 and 0xc must be echoed as they came. Linux
+- **I/O report:** types 0x8 and 0xc must be echoed as they came. The Linux
   source notes that the coprocessor hangs otherwise.
 
 ## The boot handshake
 
-`rtkit_boot.rs` follows the order of Linux `apple_rtkit_wake` and
+`rtkit_boot.rs` follows the order of the Linux `apple_rtkit_wake` and
 `apple_rtkit_boot`:
 
 ```mermaid
@@ -123,7 +123,7 @@ posts what is held, then reads one message and answers it:
 
 - management goes to the handshake, and its replies are posted;
 - a buffer request (crash log, syslog, I/O report, OS log) is answered
-  with memory from the caller `Buffers`, which maps it through the
+  with memory from the `Buffers` of the caller, which maps it through the
   coprocessor IOMMU at the address the coprocessor chose, or anywhere
   when it chose none. The buffer of each endpoint is given once. The crash log
   asking again means the coprocessor crashed, as Linux reads it;
@@ -134,7 +134,7 @@ posts what is held, then reads one message and answers it:
   driver, and before the handshake finishes it stops the session.
 
 Messages the FIFO has no room for are held, up to 16, and posted in order.
-A session that fails stops and posts nothing more. An endpoint buffer
+A session that fails stops and posts nothing more. The buffer of an endpoint
 bit is taken with a checked shift, and the endpoints of only RTKit (below
 0x20) reach the buffer service.
 
@@ -170,8 +170,8 @@ Fuzz runs at the commits that added each target, on the build host, with
 a stranded run whose address could be given again; it is now kept.
 
 Not yet shown: a coprocessor started on the M5. The tests drive models
-built from the source of Linux, not the hardware. No driver maps a mailbox yet:
-the first stage copies no coprocessor node into the tree of the kernel until a
+built from the Linux source, not the hardware. No driver maps a mailbox yet:
+the first stage copies no coprocessor node into the kernel tree until a
 driver for it exists. The buffers RTKit asks for go through the
 the IOMMU of coprocessor: DART for most ([dart.md](dart.md)), whose grants are
 whole 16 KiB pages, and for ANS a SART whose M5 variant has no sourced

@@ -9,7 +9,7 @@ row by row.
 
 | Part | Row | In the tree | Still needed |
 |---|---|---|---|
-| First stage | A1 | Reads the boot arguments, the ADT and the machine; starts and parks every core; checks the two signatures of the carried kernel, self-attestation and rollback floor; writes the kernel device tree and handoff. Held under QEMU at three load addresses (`check_apple_stage1.py`) | The A1 run on the panel |
+| First stage | A1 | Reads the boot arguments, the ADT and the machine; starts and parks every core; checks the carried kernel two signatures, self-attestation and rollback floor; writes the kernel device tree and handoff. Held under QEMU at three load addresses (`check_apple_stage1.py`) | The A1 run on the panel |
 | CPU cores | A-CPU | Every core started from the ADT and brought up by the kernel | Cluster frequency and idle states through the power manager |
 | Interrupts | A-AIC | AIC3 driver: lines, FIQ sources, fast IPIs; layout and sources held | A run on the M5 |
 | IOMMU | A-DART | t8110 DART: geometry, 16 KiB page tables, reset, attach, flush, faults; held and fuzzed | A run on the M5; grants placed on 16 KiB pages by the broker |
@@ -20,7 +20,7 @@ row by row.
 | SME | A-SME | Offered to tasks, saved per task with TPIDR2_EL0, kept across switches, power-down and an asynchronous redirect (ADR 0002), named in HWCAP2 with its sub-features; Tide declares its SME class from those words ([sme.md](sme.md)) | The M5 run of the ZT0 moves of SME2 and of `tide-sme-check` |
 | Storage | A-NVMe | Nothing on the controller of Apple; the NVMe capsule serves PCIe controllers | ANS brought up through RTKit, the SART that bounds its DMA (the M5 `coastguard` variant, undocumented), NVMe queues over the MMIO of ANS |
 | USB-C | A-USB | xHCI and the USB class drivers, for PC hardware; nothing on the M5 port nodes | In order: the SPMI controller and the SN201202x port controller, the ATC PHY USB2 and USB3 bring-up, the DWC3 in host mode, after which the existing xHCI driver runs on it |
-| Wi-Fi and Bluetooth | A-NET | Nothing: The N1 chip of Apple, with no public driver or documentation | The PCIe root complex (`apcie`), DART, and a driver written from the behaviour of the device. Until then, USB Ethernet |
+| Wi-Fi and Bluetooth | A-NET | Nothing: The Apple own N1 chip, with no public driver or documentation | The PCIe root complex (`apcie`), DART, and a driver written from the device behaviour. Until then, USB Ethernet |
 | Display coprocessor | A-DCP | Nothing | DCP over RTKit |
 
 ## Installing

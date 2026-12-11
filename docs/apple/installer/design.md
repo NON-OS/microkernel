@@ -39,9 +39,9 @@ stateDiagram-v2
   ML-DSA-65, over `NONOS:APPLE:BOOT-OBJECT:v1\0`, the length and the
   SHA-256 (`boot_object.rs`). Both must hold. It then takes `NONOS` and
   `NONOS - Data` only if the recorded volume is one of them, their group
-  is not macOS (`nonos_group`) and both are in the same group. It writes
+  is not the macOS (`nonos_group`) and both are in the same group. It writes
   only onto that data volume: before each write, the folder held open is
-  checked to be on the device of that volume with `fstatfs`
+  checked to be on that volume device with `fstatfs`
   (`files.rs::write_on`), so a volume mounted over the folder is refused
   (`m5_tests.rs`).
 - **recovery.sh** (`recovery.rs`) runs in 1TR. Before `bputil` it checks
@@ -52,7 +52,7 @@ stateDiagram-v2
   prints the policy and the command that finishes or undoes the step.
 - **uninstall** (`flow_uninstall.rs`, `guard.rs::plan_remove`) removes the
   recorded group whole, or the recorded volume alone before macOS was
-  installed onto it. It refuses the group of macOS, and a group holding any
+  installed onto it. It refuses the macOS group, and a group holding any
   volume not named `NONOS` or `NONOS - Data`, or in a shared role. A
   recorded group or volume already gone counts as removed. It never
   selects by name.
@@ -71,12 +71,12 @@ The install record (`record.rs`) is kept twice: in the Library of the person,
 and as the copy of the root at `/private/var/db/nonos-install/install-record.txt`,
 mode 0600 (`records.rs`). Each update writes the copy of the root first. Every
 command acts only when both copies exist and are the same record, or
-neither does. `uninstall --adopt-user-record` checks the person copy
+neither does. `uninstall --adopt-user-record` checks the copy of the person
 against the disk before writing root (`adopt.rs`).
 
 ## The partition build
 
-`partition` (`flow_partition.rs`) shrinks the container of macOS with `diskutil
+`partition` (`flow_partition.rs`) shrinks the macOS container with `diskutil
 apfs resizeContainer` and adds two raw GPT partitions after it: the boot
 area, 4 GiB, and the data area, 128 GiB (`BOOT_SIZE` and `DATA_SIZE` in
 `disks.rs`). Both sizes are fixed; neither is taken from the command line.
@@ -85,15 +85,15 @@ yesterday by the local time of the Mac, with less than 60 GB left free, when the
 record already names a store, or beside a NONOS-type partition no record
 names. It also refuses when macOS runs from anything but the internal
 storage (`Internal`, not `RemovableMediaOrExternalDevice`, in `diskutil
-info /`), and while any volume of the container of macOS is locked or FileVault
+info /`), and while any volume of the macOS container is locked or FileVault
 is being turned on or off in it (`Locked`, `CryptoMigrationOn` in `diskutil
 apfs list`). FileVault on and finished, as on the recorded M5, is allowed.
 It changes only the layout of Apple (`layout.rs`): the disk of the store holds
-the iSC container, macOS container and the Recovery container in that
-order and nothing else, and the container of macOS lives on that one store and
+the iSC container, the macOS container and the Recovery container in that
+order and nothing else, and the macOS container lives on that one store and
 spans all of it. The partitions of Another system, space already carved out, or
 a container on several stores are refused before anything changes.
-A partition it adds is looked for only on the disk of the store, and more
+A partition it adds is looked for only on the disk of the store itself, and more
 than one new partition of the type there stops the run.
 
 Before it writes anything it also asks the Mac (`preflight.rs`): `pmset -g
@@ -104,7 +104,7 @@ being written while the container shrinks; and each volume `Locked` and
 the store is read again by its GPT UUID and must still have the device name
 and size the resize is given. The store GPT UUID and size are recorded before the shrink, and
 each area as soon as it exists. After any stop it reads the disk again and
-records every NONOS-type partition on the disk of the store (`flow_areas.rs`,
+records every NONOS-type partition on the store disk (`flow_areas.rs`,
 `settle`).
 
 The half of Uninstall (`flow_unpartition.rs`) reads the partition list again
@@ -123,8 +123,8 @@ with the size recorded before the shrink.
 ## Why
 
 - **A second macOS installation, not a raw partition, for the stage.**
-  The boot policy of Apple is per installation, and a custom boot object is
-  registered against one. A second installation keeps the policy of macOS
+  The Apple boot policy is per installation, and a custom boot object is
+  registered against one. A second installation keeps the macOS own policy
   at Full Security.
 - **A raw partition for the boot area.** The SSD encrypts APFS volumes
   with keys only macOS holds, so a kernel the stage loads from disk has to
