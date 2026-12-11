@@ -187,8 +187,17 @@ def draw_count(b):
     return n
 
 
+def drawn_raw(b, mid):
+    """The word the Vyper bond stores for `mid` in bond_state.drawn: twice
+    the draw weight plus the genesis class bit (review J2). Read from
+    storage at keccak256(slot, key), the slot taken from the compiled
+    layout, as the bond exports no getter and eval would compile code on
+    every read."""
+    slot = b.compiler_data.storage_layout["storage_layout"]["bond_state"]["drawn"]["slot"]
+    return boa.env.get_storage(b.address, int.from_bytes(
+        keccak(slot.to_bytes(32, "big") + bytes(mid)), "big"))
+
+
 def drawn(b, mid):
-    """The draw weight the Vyper bond holds for `mid` now: its storage, which
-    keeps twice the weight plus the genesis class bit, as the bond exports
-    no getter for it (review J2)."""
-    return b.eval(f"bond_state.drawn[0x{bytes(mid).hex()}]") >> 1
+    """The draw weight the Vyper bond holds for `mid` now."""
+    return drawn_raw(b, mid) >> 1

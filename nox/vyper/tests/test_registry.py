@@ -22,9 +22,9 @@ import pytest
 from eth_abi import encode
 from eth_hash.auto import keccak
 from hypothesis import settings, strategies as st
-from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
+from hypothesis.stateful import invariant, rule
 
-from conftest import SRC, load, runs
+from conftest import Fresh, SRC, load, runs
 from market import next_address
 from reference import _deploy_artifact, gate
 
@@ -79,7 +79,7 @@ def both(worlds, f):
     return out
 
 
-class Registry(RuleBasedStateMachine):
+class Registry(Fresh):
     def __init__(self):
         super().__init__()
         self.w = [World(False), World(True)]

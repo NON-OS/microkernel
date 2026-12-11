@@ -17,12 +17,12 @@ import boa
 from boa.contracts.base_evm_contract import BoaError
 import pytest
 from hypothesis import event, settings, strategies as st
-from hypothesis.stateful import RuleBasedStateMachine, invariant, precondition, rule
+from hypothesis.stateful import invariant, precondition, rule
 
 import reference
 from eth_account import Account
 
-from conftest import load, runs
+from conftest import Fresh, load, runs
 from market import Operator
 from vouchers import sign, voucher
 
@@ -49,7 +49,7 @@ def both(name, calls):
     return out
 
 
-class Pair(RuleBasedStateMachine):
+class Pair(Fresh):
     def __init__(self):
         super().__init__()
         self.token = load("token.vy", 0)

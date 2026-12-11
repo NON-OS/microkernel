@@ -10,9 +10,9 @@ when the team withdraws."""
 
 import boa
 from hypothesis import settings, strategies as st
-from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
+from hypothesis.stateful import invariant, rule
 
-from conftest import CAP_CEILING, CAP_START, EPOCH, YEAR, fund, load, runs
+from conftest import CAP_CEILING, CAP_START, EPOCH, Fresh, YEAR, fund, load, runs
 
 ACTORS = [boa.env.generate_address(f"actor{i}") for i in range(4)]
 ZERO = "0x" + "00" * 20
@@ -21,7 +21,7 @@ maybe = st.sampled_from(ACTORS + [ZERO])
 amounts = st.integers(min_value=1, max_value=10**22)
 
 
-class Ledger(RuleBasedStateMachine):
+class Ledger(Fresh):
     def __init__(self):
         super().__init__()
         self.team = boa.env.generate_address("team")

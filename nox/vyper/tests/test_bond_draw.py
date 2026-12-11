@@ -11,16 +11,16 @@ below the total and values past 2^112 - 1 are refused."""
 
 import boa
 from hypothesis import settings, strategies as st
-from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
+from hypothesis.stateful import invariant, rule
 
-from conftest import load, runs
+from conftest import Fresh, load, runs
 
 CAP = 2**20
 EPOCH = 7200
 SLOTS = [1, 2, 3, 7, 8, 1000, 2**19, CAP - 1, CAP]
 
 
-class Draw(RuleBasedStateMachine):
+class Draw(Fresh):
     def __init__(self):
         super().__init__()
         self.h = load("bond_draw_harness.vy")
