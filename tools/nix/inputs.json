@@ -5105,6 +5105,7 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "userland/capsule_tide/src/crew.rs",
    "userland/capsule_tide/src/text.rs",
    "userland/capsule_tide_proofs",
    "userland/nonos_hash",
