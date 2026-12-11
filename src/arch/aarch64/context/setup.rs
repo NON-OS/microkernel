@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Records the first EL0 entry of a process: checks the entry point and user
+//! stack, then stores a `UserEntry` as the pending entry of the PCB.
+
 use crate::process::core::{Pid, PROCESS_TABLE};
 
 use super::enter::SPSR_EL0T_INITIAL;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reads of the DAIF interrupt mask bits and the NZCV condition flags.
+
 use core::arch::asm;
 
 pub fn read_daif() -> u64 {

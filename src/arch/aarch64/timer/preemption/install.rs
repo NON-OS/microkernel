@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Claims the PPI of the timer for the preemption tick on the boot CPU, and enables
+//! it and arms the timer on each secondary.
+
 use crate::arch::aarch64::interrupt_controller::lines;
 use crate::arch::aarch64::timer::set_timer;
 

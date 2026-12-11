@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MsiError`: why an MSI controller refused to bind, route or take back
+//! vectors.
+
 /// Why an MSI controller would not hand out, route or take back vectors.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MsiError {

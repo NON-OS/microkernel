@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Binding, enabling and unbinding MSI vectors on a GICv2m frame: each is an
+//! edge-triggered SPI from its range, cleared of pending state on release.
+
 use super::super::distributor::GicDistributor;
 use super::super::msi::{MsiError, Vector};
 use super::super::state::dist_base;

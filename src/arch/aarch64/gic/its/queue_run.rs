@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Running a batch on the ITS command queue: write the commands and a SYNC,
+//! advance GITS_CWRITER, and poll GITS_CREADR until the ITS consumes them.
+
 use super::super::msi::MsiError;
 use super::super::wait::until;
 use super::encode::cmd::Cmd;

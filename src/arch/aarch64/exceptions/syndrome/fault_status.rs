@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `FaultStatusCode`: the DFSC/IFSC encodings for address size, translation,
+//! access flag and permission faults by level, and the other abort kinds.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FaultStatusCode {
     AddressSizeFaultL0,

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reads of the current stack pointer, link register and program counter.
+
 use core::arch::asm;
 
 pub fn read_sp() -> u64 {

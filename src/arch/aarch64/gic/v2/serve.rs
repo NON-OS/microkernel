@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICv2 acknowledge and end of interrupt through the CPU interface, keeping
+//! the whole IAR value, since the EOI of an SGI must name its sender.
+
 use super::cpu_interface::CpuInterface;
 use super::encode::iar_intid;
 use crate::arch::aarch64::gic::acked::Acked;

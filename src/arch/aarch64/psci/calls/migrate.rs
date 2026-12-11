@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PSCI MIGRATE_INFO_TYPE: the Trusted OS migration type, or none required.
+
 use super::super::error::PsciError;
 use super::super::function::PSCI_MIGRATE_INFO_TYPE;
 use super::super::raw::psci_call0;

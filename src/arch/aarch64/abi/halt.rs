@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Halt for `ArchOps`: masks D, A, I and F in DAIF, then waits in WFI for good.
+
 use core::arch::asm;
 
 #[inline(always)]

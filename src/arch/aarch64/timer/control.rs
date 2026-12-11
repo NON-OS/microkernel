@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CNTKCTL_EL1: lets EL0 read the physical and virtual counters.
+
 use core::arch::asm;
 
 pub(super) fn enable_timer_access() {

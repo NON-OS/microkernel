@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reads an instruction word from memory and reports whether a guarded
+//! branch may land on it.
+
 use super::pad::is_bti_landing_pad;
 
 /// Whether the instruction at `at` is one a guarded branch may land on.

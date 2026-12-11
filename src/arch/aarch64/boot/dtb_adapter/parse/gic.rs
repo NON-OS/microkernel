@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The interrupt controller the tree names: a GICv2 or GICv3 distributor with
+//! its CPU interface or redistributor base, or else an Apple AIC.
+
 use super::describe;
 use crate::arch::aarch64::boot::info::BootInfo;
 use crate::arch::aarch64::gic::GicVersion;

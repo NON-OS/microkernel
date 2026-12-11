@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reads the device tree the loader leaves in x0 into `BootInfo`; `populate`
+//! reports what became of it as an `Outcome`.
+
 mod parse;
 
 pub use parse::{populate, Outcome};

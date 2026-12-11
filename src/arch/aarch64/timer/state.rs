@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The latched counter frequency, and the device tree `clock-frequency` kept
+//! for a CNTFRQ_EL0 that reads 0.
+
 use core::sync::atomic::{AtomicU64, Ordering};
 
 static TIMER_FREQ: AtomicU64 = AtomicU64::new(0);

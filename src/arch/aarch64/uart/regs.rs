@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A 16550-style register file: register `n` at `base + (n << shift)`, read
+//! and written 1 or 4 bytes at a time as device memory.
+
 use crate::arch::aarch64::mmu::pointer::device;
 use core::ptr::{read_volatile, write_volatile};
 

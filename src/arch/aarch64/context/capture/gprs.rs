@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Copies x0 to x30 from an exception frame into a `SavedUser`.
+
 use crate::arch::aarch64::context::types::SavedUser;
 use crate::arch::aarch64::exceptions::frame::ExceptionFrame;
 

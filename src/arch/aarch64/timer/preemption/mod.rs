@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The preemption tick of the scheduler on the interrupt of the physical timer.
+
 #[cfg(feature = "nonos-proof-timer-fiq")]
 mod fiq_proof;
 mod handler;

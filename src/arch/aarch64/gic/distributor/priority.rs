@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICD_IPRIORITYR and GICD_ITARGETSR: byte writes of one interrupt
+//! priority and GICv2 CPU target mask, ignored past INTID 1019.
+
 use core::ptr::write_volatile;
 
 use super::constants::{GICD_IPRIORITYR, GICD_ITARGETSR};

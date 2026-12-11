@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `KernelStack`: the 32 KiB of one CPU page-aligned stack, the size of a stack
+//! window slot.
+
 pub const KERNEL_STACK_SIZE: usize = 32768;
 
 // Each bank slot is one stack in the window, which maps it page by page.

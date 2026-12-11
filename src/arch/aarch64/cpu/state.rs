@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reads of the current state of this CPU: exception level, exception and flag
+//! registers, SP, LR and PC, and a `CpuState` snapshot.
+
 mod exception_level;
 mod registers;
 mod snapshot;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Gic`, the GICv3 front end: the distributor for SPIs, and the calling
+//! The redistributor frame of CPU for SGIs and PPIs (INTID below 32).
+
 use super::distributor::GicDistributor;
 use super::frames;
 

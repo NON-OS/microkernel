@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! WFE and SEV: waiting for an event and signalling one to the other cores.
+
 use core::arch::asm;
 
 pub fn wait_for_event() {

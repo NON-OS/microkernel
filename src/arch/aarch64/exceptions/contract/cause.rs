@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Maps the ESR_EL1 class of an exception to the architecture-neutral `TrapCause`:
+//! aborts become page faults, alignment and SError have their own causes.
+
 use crate::arch::aarch64::exceptions::frame::ExceptionFrame;
 use crate::arch::aarch64::exceptions::syndrome::ExceptionClass;
 use crate::arch::trap::contract::TrapCause;

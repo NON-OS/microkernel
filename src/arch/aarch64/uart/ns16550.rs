@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The 16550 UART driver, which also drives the Raspberry Pi mini-UART.
+
 mod config;
 mod constants;
 mod device;

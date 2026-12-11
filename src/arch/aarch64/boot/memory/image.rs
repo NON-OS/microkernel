@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The physical bounds of the kernel image, rounded out to whole pages, from the
+//! linker `__kernel_image_start` and `__kernel_image_end`.
+
 use super::PAGE_SIZE;
 
 extern "C" {

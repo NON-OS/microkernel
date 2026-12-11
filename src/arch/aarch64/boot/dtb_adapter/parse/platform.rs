@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Platform devices, the firmware mailbox and a TPM window from the tree,
+//! kept for the capsule broker and the drivers that read them later.
+
 use super::describe;
 use crate::arch::fdt::Fdt;
 

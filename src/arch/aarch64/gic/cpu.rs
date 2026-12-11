@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICv3 per-CPU bring-up: find the redistributor frame of the calling core, set
+//! up its SGIs and PPIs, record it, and enable the ICC_* CPU interface.
+
 use super::frames;
 use super::icc;
 use super::redistributor;

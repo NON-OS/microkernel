@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Volatile 32-bit and 64-bit accessors for a redistributor frame
+//! registers, by offset from its RD_base.
+
 use core::ptr::{read_volatile, write_volatile};
 
 use super::device::GicRedistributor;

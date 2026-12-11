@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Entries for vectors the kernel never expects: the SP_EL0 group and the
+//! AArch32 lower-EL group. Each reports which slot fired and stops.
+
 use crate::arch::aarch64::exceptions::frame::ExceptionFrame;
 
 use super::fatal::{fatal, fatal_interrupt};

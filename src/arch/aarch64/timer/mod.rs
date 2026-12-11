@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Arm generic timer: counter, clock and delays, the physical and virtual
+//! EL1 timers, the preemption tick and the broadcast timer for idle CPUs.
+
 pub mod broadcast;
 mod clock;
 mod control;

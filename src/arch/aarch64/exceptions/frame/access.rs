@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reads from a saved frame: the EL taken from (SPSR.M[3:2]), the EC of ESR_EL1,
+//! IL and ISS fields, and the return, fault, link, frame and stack addresses.
+
 use super::state::ExceptionFrame;
 
 impl ExceptionFrame {

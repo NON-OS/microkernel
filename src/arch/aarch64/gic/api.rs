@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GIC bring-up entry points: `init_gic` picks GICv2 or GICv3 and starts the
+//! distributor and boot CPU, and `init_gic_cpu` starts the half of a secondary.
+
 use super::device::Gic;
 use super::select::select;
 use super::state::{cpu_base, dist_base, set_layout, version};

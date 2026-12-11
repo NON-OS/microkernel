@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `walk_page_tables`: a software walk to the output address and level that
+//! map a virtual address, reaching each table through the lookup of a caller.
+
 use super::super::attributes::{PTE_ADDR_MASK, PTE_TABLE, PTE_VALID};
 use super::super::granule::Granule;
 use super::page_table::PageTable;

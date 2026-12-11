@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICD_IROUTER and GICD_TYPER.ITLinesNumber: routing an SPI to a CPU by
+//! MPIDR affinity, and the number of interrupt lines implemented.
+
 use super::constants::{GICD_IROUTER, GICD_TYPER};
 use super::device::GicDistributor;
 

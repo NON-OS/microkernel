@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Page offset, alignment down and up, and page count for a given granule.
+
 use super::kind::Granule;
 
 pub const fn page_offset(addr: u64, granule: Granule) -> usize {

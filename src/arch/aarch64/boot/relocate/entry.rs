@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `aarch64_relocate`: the call `start.S` makes with the MMU off to relocate
+//! the image, from its `.rela.dyn`, to the address it was loaded at.
+
 use super::apply::apply;
 use super::rela::{Placement, Rela};
 

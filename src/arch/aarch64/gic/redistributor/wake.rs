@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICR_WAKER and GICR_CTLR.RWP: waking a redistributor for its CPU, and
+//! waiting for disable writes to take effect.
+
 use super::constants::{GICR_CTLR, GICR_WAKER, WAKER_CHILDREN_ASLEEP, WAKER_PROCESSOR_SLEEP};
 use super::device::GicRedistributor;
 use crate::arch::aarch64::gic::wait::until;

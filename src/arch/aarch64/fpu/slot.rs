@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `FpSimdSlot`: a task saved FP and SIMD context, its valid, enabled and
+//! dirty flags, and its SME slot.
+
 use super::context::FpSimdContext;
 use super::sme_slot::SmeSlot;
 

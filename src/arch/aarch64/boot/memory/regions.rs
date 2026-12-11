@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A memory region page-aligned bounds, aligned inward at both ends.
+
 use super::PAGE_SIZE;
 use crate::arch::aarch64::boot::info::MemoryRegion;
 

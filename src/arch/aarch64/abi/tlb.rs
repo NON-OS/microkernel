@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Single-page TLB flush for `ArchOps`: TLBI VAAE1IS on the page, all ASIDs,
+//! inner shareable, between DSBs and followed by an ISB.
+
 use core::arch::asm;
 
 use crate::memory::addr::VirtAddr;

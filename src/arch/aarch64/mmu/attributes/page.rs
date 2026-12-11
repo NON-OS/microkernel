@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageAttributes`: the memory type, access permissions and descriptor
+//! flags a mapping asks for, including the BTI guard.
+
 use super::kind::MemoryType;
 
 #[derive(Debug, Clone, Copy)]

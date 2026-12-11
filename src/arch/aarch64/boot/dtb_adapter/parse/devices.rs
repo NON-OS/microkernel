@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The devices boot reaches before any driver, read from the tree: the UART,
+//! interrupt controller, architected timer, PCI windows, RTC, SMMU, Apple
+//! DARTs, MTP, watchdog and SMC, and the PCI MSI map.
+
 use super::describe;
 use crate::arch::aarch64::boot::info::BootInfo;
 use crate::arch::fdt::find::dart;

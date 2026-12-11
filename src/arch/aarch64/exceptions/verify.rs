@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Checks that VBAR_EL1 still holds the address of the installed vector table.
+
 use core::arch::asm;
 
 use crate::arch::aarch64::asm::vectors_el1_addr;

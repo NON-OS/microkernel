@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The GIC distributor (GICD_*): one memory-mapped register window shared by
+//! all CPUs, split by register group, with the GICv2 setup in `v2`.
+
 mod config;
 mod constants;
 mod device;

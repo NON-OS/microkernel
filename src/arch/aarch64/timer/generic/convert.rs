@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Conversion between counter ticks and nanoseconds, microseconds and
+//! milliseconds at the frequency of the counter.
+
 use super::freq::frequency;
 
 pub fn nanoseconds_to_ticks(ns: u64) -> u64 {

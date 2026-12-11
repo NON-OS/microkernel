@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! First entry to EL0: checks a `UserEntry` entry point, user stack and
+//! kernel stack, then hands it to the `aarch64_enter_user` stub.
+
 use super::types::UserEntry;
 
 extern "C" {

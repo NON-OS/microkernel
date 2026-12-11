@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Acked`: an interrupt this CPU has acknowledged and not yet ended. It
+//! keeps the INTID and the raw IAR value the EOI writes back; `RAW_GROUP0`
+//! marks a GICv3 Group 0 acknowledge, which ends through ICC_EOIR0_EL1.
+
 /// An interrupt this CPU has acknowledged and not yet finished.
 ///
 /// `raw` is what the acknowledge register returned and what the end of

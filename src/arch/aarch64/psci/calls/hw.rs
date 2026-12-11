@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PSCI NODE_HW_STATE: the hardware power state of a CPU or a higher node.
+
 use super::super::error::PsciError;
 use super::super::function::PSCI_NODE_HW_STATE_64;
 use super::super::raw::psci_call2;

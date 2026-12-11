@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICR_ICFGR0 and GICR_ICFGR1: setting one SGI or PPI edge or level
+//! triggered on this redistributor.
+
 use super::constants::{GICR_ICFGR0, GICR_ICFGR1};
 use super::device::GicRedistributor;
 

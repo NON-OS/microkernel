@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! One SMCCC fast call through SMC or HVC, clobbering X1 to X17 as SMCCC 1.0
+//! allows, since the version of the firmware is not known before it is asked.
+
 use core::arch::asm;
 
 use crate::arch::aarch64::psci::PsciMethod;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Writing an STE into the two-level stream table: the level 2 table made on
+//! demand, then CFGI_STE and CFGI_CD so the unit drops its cached copies.
+
 use crate::memory::iommu::IommuError;
 
 use super::cmdq::Cmdq;

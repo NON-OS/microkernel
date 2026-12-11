@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MMIO access ordering on aarch64: single register accesses in relaxed,
+//! acquire and release forms, and DSB fences.
+
 pub(super) mod access;
 pub(super) mod fences;
 

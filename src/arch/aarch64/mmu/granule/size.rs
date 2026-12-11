@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-granule page size and shift, entries per table, index bits per level
+//! and the number of translation levels.
+
 use super::kind::Granule;
 
 impl Granule {

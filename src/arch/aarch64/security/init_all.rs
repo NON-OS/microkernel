@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-CPU protections in SCTLR_EL1 and PSTATE: PAN, BTI, MTE and the
+//! Spectre mitigations, each gated on its own ID register field.
+
 use super::bti::init_bti;
 use super::mte::init_mte;
 use super::pan::init_pan;

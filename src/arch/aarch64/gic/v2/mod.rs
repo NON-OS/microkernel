@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The GICv2 backend: distributor and CPU interface bring-up, acknowledge
+//! and end of interrupt, and SGIs through GICD_SGIR.
+
 mod cpu;
 mod cpu_interface;
 pub mod encode;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IPIs and end of interrupt for `arch::interrupt_controller`: SGIs through
+//! the GIC, or the IPIs of the Apple AIC when it is active, with CPUs named by
+//! affinity.
+
 use super::apple_aic;
 use super::intid::intid_of;
 use crate::arch::aarch64::cpu::cpu_affinity;

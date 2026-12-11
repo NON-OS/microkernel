@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `aarch64_rebase`: the call `go_high.S` makes before the jump to the high
+//! half, rewriting the pointers of the image for the address it will run at.
+
 use super::rebase::rebase;
 use super::rela::{Placement, Rela};
 

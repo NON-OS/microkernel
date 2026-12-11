@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A load followed by CSDB, so no later instruction speculates on the value
+//! under a mispredicted bounds check.
+
 use core::arch::asm;
 
 /// Loads `*ptr`, then a CSDB so no later instruction runs speculatively on

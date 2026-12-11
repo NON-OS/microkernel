@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PSCI conduit, HVC or SMC, as the device tree names it. Every SMCCC
+//! firmware call goes through the same one.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PsciMethod {
     Hvc,

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Named constants for the 4 KiB, 16 KiB and 64 KiB translation granules.
+
 use super::kind::Granule;
 
 pub const GRANULE_4K: Granule = Granule::G4K;

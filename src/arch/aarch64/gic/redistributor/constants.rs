@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICR_* register offsets, in the RD_base frame and the SGI_base frame
+//! 64 KiB above it, and the GICR_WAKER bits.
+
 pub(super) const GICR_CTLR: u64 = 0x0000;
 pub(super) const GICR_TYPER: u64 = 0x0008;
 pub(super) const GICR_WAKER: u64 = 0x0014;

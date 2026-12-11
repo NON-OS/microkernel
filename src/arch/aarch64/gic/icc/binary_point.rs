@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ICC_BPR1_EL1: reading and setting how Group 1 priorities split into
+//! preemption groups on this CPU.
+
 use core::arch::asm;
 
 pub fn binary_point() -> u8 {

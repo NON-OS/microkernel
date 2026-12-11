@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The EPD1 trampoline: its code page and the page naming the kernel
+//! vectors, mapped in top-level slot 508 of the kernel root and every user
+//! root.
+
 pub(crate) mod geometry;
 mod install;
 pub(crate) mod leaves;

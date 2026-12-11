@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Timer bring-up: latches the counter rate from CNTFRQ_EL0 or the device tree
+//! and opens the counters to EL0, on the boot CPU and on each secondary.
+
 use super::control::enable_timer_access;
 use super::generic::freq_register;
 use super::state::{set_frequency, tree_frequency};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PSCI_FEATURES queries: whether a function ID is implemented, and the
+//! CPU_SUSPEND feature flags.
+
 use super::super::error::PsciError;
 use super::super::function::*;
 use super::super::raw::psci_call1;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICR_ISENABLER0 and GICR_ICENABLER0: enabling and disabling one SGI or
+//! PPI on this redistributor.
+
 use super::constants::{GICR_ICENABLER0, GICR_ISENABLER0};
 use super::device::GicRedistributor;
 

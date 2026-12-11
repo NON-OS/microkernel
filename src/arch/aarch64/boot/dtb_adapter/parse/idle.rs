@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CPU idle states and the memory-mapped broadcast timer from the tree. A
+//! description that cannot be read costs only the states, never the boot.
+
 use super::describe;
 use crate::arch::fdt::find::idle::Refusal;
 use crate::arch::fdt::Fdt;

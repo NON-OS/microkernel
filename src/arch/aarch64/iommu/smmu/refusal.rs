@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The wording of the boot log for each reason an SMMUv3 is left off, from the
+//! features its ID registers lack.
+
 use super::encode::idr::Unusable;
 
 /// A unit the driver leaves off, said the way the boot log says it.

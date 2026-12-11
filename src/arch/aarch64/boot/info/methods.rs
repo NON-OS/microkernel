@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BootInfo` methods: the filled part of the memory map, adding a region to
+//! its fixed storage, and the totals and usable span derived from them.
+
 use super::memory::{MemoryRegion, MemoryType};
 use super::types::BootInfo;
 

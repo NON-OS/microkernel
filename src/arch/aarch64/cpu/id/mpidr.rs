@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reads MPIDR_EL1, the register that holds the affinity of this CPU.
+
 use core::arch::asm;
 
 pub fn mpidr() -> u64 {

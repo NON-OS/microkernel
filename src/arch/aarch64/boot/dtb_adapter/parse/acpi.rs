@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The RSDP `/chosen` names, recorded on every boot, and the refusal of a
+//! machine described only by ACPI tables, which aarch64 does not read yet.
+
 use super::describe;
 use crate::arch::aarch64::boot::acpi::record;
 use crate::arch::fdt::chosen::Tables;

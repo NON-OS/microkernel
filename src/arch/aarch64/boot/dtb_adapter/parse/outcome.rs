@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Outcome`: whether the loader passed no device tree, one that parsed, or
+//! one refused as broken, with the reason.
+
 /// What became of the pointer the loader left in x0.
 pub enum Outcome {
     /// x0 was zero: QEMU ELF boot, or a loader that passes no tree.

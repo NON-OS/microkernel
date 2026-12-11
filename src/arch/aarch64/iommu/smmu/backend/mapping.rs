@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Mapping and unmapping IOVA ranges in a domain stage 1 tables; an unmap
+//! returns only once the TLB entries of the ASID are invalidated.
+
 use crate::memory::addr::PhysAddr;
 use crate::memory::iommu::{DomainId, IommuError, IommuProtection};
 

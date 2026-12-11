@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The id of the current CPU for `ArchOps`: its packed MPIDR_EL1 affinity, all
+//! four levels, not a dense index.
+
 /// The hardware of this CPU id: its packed affinity, all four levels, the value
 /// the GIC compares and the descriptors are filled from (`local_id`). It
 /// used to leave Aff3 out, so on a part with Aff3 set it matched no

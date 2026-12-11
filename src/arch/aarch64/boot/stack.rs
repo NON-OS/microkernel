@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel stack of each CPU: the bank in the image used before the stack
+//! window exists, and the move onto a window stack.
+
 mod api;
 mod register;
 mod state;

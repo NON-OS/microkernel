@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The assembly entry points the Rust side links against: boot and secondary
+//! CPU entry, and the address of the EL1 exception vector table.
+
 mod secondary_start;
 mod start;
 mod vectors;

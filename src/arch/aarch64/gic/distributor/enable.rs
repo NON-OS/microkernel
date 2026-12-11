@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICD_ISENABLER and GICD_ICENABLER: enabling and disabling one SPI at the
+//! distributor.
+
 use super::constants::{GICD_ICENABLER, GICD_ISENABLER};
 use super::device::GicDistributor;
 

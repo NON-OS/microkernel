@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Pointer authentication part of the boot hardening line: on with its key
+//! source, absent, or off and why.
+
 use super::prepare::{ABSENT, NOT_BUILT, NO_ENTROPY};
 use super::secret::Source;
 use super::state::status;

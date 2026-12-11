@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Allocating a domain level 1 table and CD, and freeing a domain: its
+//! streams aborted and the TLB entries of its ASID invalidated before its frames go.
+
 use crate::memory::iommu::{DomainId, IommuError};
 
 use super::super::domain::{asid, id, slot, Domain, MAX_STREAMS};

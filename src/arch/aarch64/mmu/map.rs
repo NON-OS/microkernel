@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map_page`: one 4 KiB page into the level 3 tables of the identity map, then a
+//! TLB flush; `PageIndex` splits a virtual address into its four indices.
+
 use super::l2_pool::l2_under;
 use super::state;
 use super::{tlb, PageAttributes};

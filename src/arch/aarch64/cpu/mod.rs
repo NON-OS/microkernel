@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Core CPU support on aarch64: bring-up, barriers, feature and identity
+//! registers, exception level, interrupt masking, wait and hwcap words.
+
 mod barrier;
 mod control;
 pub mod features;

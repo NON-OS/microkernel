@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Boot CPU bring-up in order: console, CPU, roster, per-CPU block, vectors,
+//! security features, the 4 KiB granule check and the MMU; then the GIC,
+//! timer and secondary CPUs, with interrupts unmasked last.
+
 use super::info::BootInfo;
 use crate::arch::aarch64::{cpu, exceptions, interrupt_controller, mmu, security, uart};
 

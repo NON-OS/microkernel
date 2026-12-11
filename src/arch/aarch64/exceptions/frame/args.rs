@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! System call registers in a saved frame: the number in x8, arguments in x0
+//! to x5, and the return value written back to x0.
+
 use super::state::ExceptionFrame;
 
 impl ExceptionFrame {

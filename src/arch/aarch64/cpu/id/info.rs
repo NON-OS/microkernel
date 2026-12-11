@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CpuInfo`: the current CPU index, core and cluster ids and its MIDR_EL1
+//! implementer, part number, variant and revision.
+
 use super::affinity::{cluster_id, core_id};
 use super::index::cpu_id;
 use super::main_id::{implementer, part_number, revision, variant};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CPU identification: MIDR_EL1 fields, MPIDR_EL1 affinity, the logical CPU
+//! index and the `CpuInfo` summary.
+
 mod affinity;
 mod index;
 mod info;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Synchronous exception entries. From EL0, SVC, FP/SIMD and SME traps are
+//! handled here; anything else, and every EL1 trap, goes to the trap contract.
+
 use crate::arch::aarch64::exceptions::frame::ExceptionFrame;
 use crate::arch::aarch64::fpu::{try_enable_for_current_task, try_sme_for_current_task};
 use crate::arch::trap::contract::deliver;

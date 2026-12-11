@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Starting the clock at boot: the counter rate, the time anchor and this
+//! The preemption tick of CPU. An unknown rate refuses the boot.
+
 use super::info::BootInfo;
 use crate::arch::aarch64::timer;
 

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `aarch64_ap_entry`: where a secondary CPU lands with the MMU on. It checks
+//! the roster, installs the PAC key, per-CPU block, vectors, interrupt
+//! controller and timer tick, then counts itself online and idles.
+
 use core::sync::atomic::Ordering;
 
 use crate::arch::aarch64::boot::refuse;

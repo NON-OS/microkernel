@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `virt_to_phys`: arithmetic inside the direct map, AT S1E1R elsewhere.
+
 use super::stage::translate_stage1_read;
 
 use crate::memory::layout::{DIRECTMAP_BASE as DIRECT_START, DIRECTMAP_SIZE};

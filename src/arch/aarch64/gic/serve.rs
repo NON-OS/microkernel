@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Acknowledging and ending interrupts on whichever GIC is in service: IRQ
+//! (Group 1) and, on GICv3, FIQ (Group 0).
+
 use super::acked::{Acked, RAW_GROUP0};
 use super::state::{cpu_base, version};
 use super::version::GicVersion;

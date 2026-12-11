@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The frequency of the counter: the latched rate, or CNTFRQ_EL0 before it is set.
+
 use core::arch::asm;
 
 /// Counter ticks per second: the rate `init_timer` latched, and before it

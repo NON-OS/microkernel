@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ICC_IAR0/1_EL1, ICC_EOIR0/1_EL1 and ICC_DIR_EL1: acknowledging, ending
+//! and deactivating Group 0 and Group 1 interrupts on this CPU.
+
 use core::arch::asm;
 
 pub fn acknowledge_interrupt() -> Option<u32> {

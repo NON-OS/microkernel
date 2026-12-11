@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reads of the EL1 exception registers: SPSR_EL1, ELR_EL1, ESR_EL1 and
+//! FAR_EL1.
+
 use core::arch::asm;
 
 pub fn read_spsr_el1() -> u64 {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The stack pointer in assembly: reading SP, and continuing in a function
+//! on a new stack with the frame pointer and link register cleared.
+
 use core::arch::asm;
 
 /// Continue in `f(arg)` on the stack whose top is `top`, leaving the current

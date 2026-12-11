@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The EPD1 trampoline for CPUs exposed to Meltdown: when it is turned on, the
+//! user roots that carry it, and the boot line that reports it.
+
 mod activate;
 mod report;
 mod state;

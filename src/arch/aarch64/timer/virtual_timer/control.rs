@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CNTV_CTL_EL0 writes: enabling, disabling and masking the virtual timer.
+
 use core::arch::asm;
 
 use super::VirtualTimer;

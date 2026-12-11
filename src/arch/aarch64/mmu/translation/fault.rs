@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PAR_EL1 decoded: the output address of a walk, or a `TranslationFault`
+//! with its fault status code, level and stage.
+
 #[derive(Debug, Clone, Copy)]
 pub struct TranslationFault {
     pub fault_status: u8,

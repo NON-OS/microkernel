@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ICC_SRE_EL1 bits: SRE, DFB, DIB and Enable, which `init` sets together to
+//! use the system-register CPU interface.
+
 pub(super) const ICC_SRE_SRE: u64 = 1 << 0;
 pub(super) const ICC_SRE_DFB: u64 = 1 << 1;
 pub(super) const ICC_SRE_DIB: u64 = 1 << 2;

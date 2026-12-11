@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Mini-UART setup: interrupts off, 8-bit mode, FIFOs cleared and the baud
+//! register written, or with no divisor only the AUX CNTL RX and TX enables.
+
 use super::super::line::Line;
 use super::constants::*;
 use super::device::Ns16550;

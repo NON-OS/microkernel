@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Taking from the frame allocator what is not free: frames no loader free
+//! run covers, the device tree reserved ranges and a DMA pool carved from
+//! the span of the allocator.
+
 use super::dma_window::LowPool;
 use super::ram::Ram;
 use super::PAGE_SIZE;

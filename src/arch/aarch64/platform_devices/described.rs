@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A platform device from the tree as the broker `Described` record: its
+//! interface, windows, IRQ, DMA window, IOMMU streams and, for the Pi 4
+//! eMMC2, its clock rate from the firmware.
+
 use crate::arch::aarch64::firmware;
 use crate::arch::fdt::find::iommus::Iommus;
 use crate::arch::fdt::find::platform::{PlatformDevice, PlatformKind};

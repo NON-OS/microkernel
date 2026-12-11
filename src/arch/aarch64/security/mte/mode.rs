@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MteMode`: the tag check fault modes and the TCF field value for each.
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MteMode {
     Disabled,

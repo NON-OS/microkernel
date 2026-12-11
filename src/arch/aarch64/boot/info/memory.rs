@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `MemoryRegion` and `MemoryType`: one entry of the boot memory map.
+
 #[derive(Debug, Clone, Copy)]
 pub struct MemoryRegion {
     pub base: u64,

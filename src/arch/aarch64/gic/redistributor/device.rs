@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `GicRedistributor`: a handle on one redistributor frame at its RD_base,
+//! built only inside the gic module.
+
 pub struct GicRedistributor {
     pub(super) base: u64,
 }

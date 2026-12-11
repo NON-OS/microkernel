@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! 16550 setup: interrupts off, the divisor latched through LCR.DLAB, 8N1,
+//! FIFOs reset, and DTR and RTS raised.
+
 use super::super::line::Line;
 use super::constants::*;
 use super::device::Ns16550;

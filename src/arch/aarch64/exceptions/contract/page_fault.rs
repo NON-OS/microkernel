@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Data and instruction aborts as `PageFaultInfo`: FAR_EL1 for the address,
+//! ISS.WnR for the access, and DFSC/IFSC to tell a translation fault apart.
+
 use crate::arch::aarch64::exceptions::frame::ExceptionFrame;
 use crate::arch::trap::contract::{FaultAccess, PageFaultInfo};
 

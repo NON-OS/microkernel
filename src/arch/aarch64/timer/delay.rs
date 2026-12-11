@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Busy-wait delays in nanoseconds, microseconds and milliseconds.
+
 use super::clock::current_time_ns;
 
 pub fn delay_ns(ns: u64) {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-CPU bring-up: SCTLR_EL1 setup, FP and SIMD access, then an
+//! instruction cache invalidate.
+
 use super::control::enable_fp_simd;
 use super::icache::configure_cache;
 use super::sctlr::configure_sctlr;

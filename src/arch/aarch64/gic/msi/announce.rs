@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Bringing up the MSI controller and logging the result: which controller
+//! serves PCI MSI and MSI-X, or why PCI falls back to INTx.
+
 use crate::sys::serial::Line;
 
 /// Bring the MSI controller up and say what PCI functions can bind as a

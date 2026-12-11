@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! BTI landing pad encodings: BTI c, j and jc, and PACIASP and PACIBSP, which
+//! act as BTI c.
+
 pub(crate) const BTI_C: u32 = 0xD503245F;
 pub(crate) const BTI_J: u32 = 0xD503249F;
 pub(crate) const BTI_JC: u32 = 0xD50324DF;

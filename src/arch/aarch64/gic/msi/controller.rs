@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The MSI controller the device tree names for PCI, an ITS or a GICv2m
+//! frame: recorded at boot, brought up later, and asked for its doorbell
+//! address and the device id a requester id maps to.
+
 use core::sync::atomic::{AtomicU64, AtomicU8, Ordering};
 
 use spin::Once;

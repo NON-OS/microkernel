@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RAM from the memory nodes of the device tree, recorded as available regions.
+
 use super::describe;
 use crate::arch::aarch64::boot::info::{BootInfo, MemoryType};
 use crate::arch::fdt::find::memory::{find, MemoryRange};

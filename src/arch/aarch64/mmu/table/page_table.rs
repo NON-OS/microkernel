@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageTable`: one 4 KiB-aligned table of 512 descriptors.
+
 #[repr(C, align(4096))]
 #[derive(Clone, Copy)]
 pub struct PageTable {

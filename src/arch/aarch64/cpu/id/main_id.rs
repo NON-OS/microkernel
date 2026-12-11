@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MIDR_EL1 and its fields: implementer, variant, architecture, part number
+//! and revision.
+
 use core::arch::asm;
 
 pub fn main_id() -> u64 {

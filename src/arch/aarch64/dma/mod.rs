@@ -14,5 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! DMA memory on aarch64: the non-cacheable block carved from the low DMA
+//! pool, and whether PCI devices snoop the CPU caches.
+
 pub mod carve;
 pub mod coherent;

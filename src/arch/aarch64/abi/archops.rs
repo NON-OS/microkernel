@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Aarch64`, the `ArchOps` implementation: each operation forwards to its
+//! own module in this directory.
+
 use crate::arch::abi::ArchOps;
 use crate::memory::addr::{PhysAddr, VirtAddr};
 

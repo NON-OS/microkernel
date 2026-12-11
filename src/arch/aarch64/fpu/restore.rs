@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Loads the FP and SIMD registers from an `FpSimdContext` through the
+//! `aarch64_fpu_restore` stub.
+
 use super::context::FpSimdContext;
 
 extern "C" {

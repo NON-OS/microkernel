@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Pl011`: volatile 32-bit access to a PL011 device-memory registers.
+
 use crate::arch::aarch64::mmu::pointer::device;
 use core::ptr::{read_volatile, write_volatile};
 

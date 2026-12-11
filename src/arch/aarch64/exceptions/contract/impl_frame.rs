@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TrapFrame` for `ExceptionFrame`: ELR, SP, the EL the trap came from, the
+//! decoded cause and the raw ESR_EL1, as the generic trap contract reads them.
+
 use crate::arch::aarch64::exceptions::frame::ExceptionFrame;
 use crate::arch::trap::contract::{TrapCause, TrapFrame as ContractFrame};
 

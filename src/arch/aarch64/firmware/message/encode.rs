@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Encoding tags into a property message buffer: its size and request code,
+//! each tag id, value size and request code, and the end tag.
+
 use super::tag::{MessageError, Tag, REQUEST, WORDS};
 
 /// Lay `tags` out in `buf`; returns the size of the buffer in bytes.

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The allowlisted platform devices found in the device tree at boot, their
+//! publication to the broker, and the trigger mode of the SPI of each one.
+
 use spin::Once;
 
 use crate::arch::fdt::find::platform::{self, PlatformDevice, MAX_PLATFORM};

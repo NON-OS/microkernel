@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The physical timer INTID from the device tree, and the test for whether
+//! an interrupt is the preemption tick.
+
 use core::sync::atomic::{AtomicU32, Ordering};
 
 static PHYS_INTID: AtomicU32 = AtomicU32::new(0);

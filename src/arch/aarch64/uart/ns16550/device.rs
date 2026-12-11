@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Ns16550`: a 16550 or mini-UART over a strided register file.
+
 use super::super::regs::Regs;
 
 /// A 16550, or the mini-UART: the same transmit and receive registers at a

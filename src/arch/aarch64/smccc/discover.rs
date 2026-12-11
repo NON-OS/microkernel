@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SMCCC_VERSION and SMCCC_ARCH_FEATURES discovery, each asked only where
+//! PSCI_FEATURES or the SMCCC version says the call exists.
+
 use super::call::call;
 use super::ids::{ARCH_FEATURES, V1_1, VERSION};
 use crate::arch::aarch64::psci::{self, conduit};

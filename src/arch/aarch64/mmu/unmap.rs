@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `unmap_page`: clearing one page in the level 3 tables of the identity map, then
+//! a TLB flush. A page inside a block or a foreign table is left alone.
+
 use super::l2_pool::existing_l2;
 use super::map::PageIndex;
 use super::{state, tlb};

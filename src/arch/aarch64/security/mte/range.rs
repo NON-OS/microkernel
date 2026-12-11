@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Clears the allocation tags and the data of a byte range, one 16-byte
+//! granule at a time, with STZG.
+
 use core::arch::asm;
 
 /// Zeroes the tags and the data of every 16-byte granule `[ptr, ptr + size)`

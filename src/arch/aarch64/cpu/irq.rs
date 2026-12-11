@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Masking and unmasking all of D, A, I and F in DAIF, and reading whether
+//! any of them is masked.
+
 use core::arch::asm;
 
 pub fn enable_interrupts() {

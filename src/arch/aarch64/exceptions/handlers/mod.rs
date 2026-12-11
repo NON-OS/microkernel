@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Rust targets of the EL1 vector table: synchronous, IRQ, FIQ, SError,
+//! stack overflow and the unexpected groups, and the return path to EL0.
+
 mod el0_return;
 mod fatal;
 

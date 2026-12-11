@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BootInfo`: what the kernel knows of the machine at entry, from the device
+//! tree or, without one, the QEMU virt defaults.
+
 mod defaults;
 mod limits;
 mod memory;

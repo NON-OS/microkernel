@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The root node `model` property, printed as one line of plain ASCII.
+
 use crate::arch::fdt::Fdt;
 use crate::sys::serial;
 

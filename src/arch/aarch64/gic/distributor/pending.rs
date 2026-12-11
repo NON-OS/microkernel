@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICD_ISPENDR and GICD_ICPENDR: setting and clearing one interrupt
+//! pending state at the distributor.
+
 use super::constants::{GICD_ICPENDR, GICD_ISPENDR};
 use super::device::GicDistributor;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICR_TYPER: the whole register, and the affinity of the CPU that this
+//! redistributor frame belongs to.
+
 use super::constants::GICR_TYPER;
 use super::device::GicRedistributor;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SCTLR_EL1.BT1: turns on BTI checks for EL1 branches into guarded pages
+//! where the core has FEAT_BTI and the kernel was built with landing pads.
+
 use core::arch::asm;
 
 use crate::arch::aarch64::cpu::features::{has_feature, CpuFeature};

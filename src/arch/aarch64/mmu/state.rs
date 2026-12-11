@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The kernel static top-level tables: level 0, the identity map level 1
+//! and the high half level 1, by reference and by physical address.
+
 pub(super) use super::l3_tables::{l3, l3_addr, L3_L1_SPAN};
 pub(super) use super::table::PageTable;
 

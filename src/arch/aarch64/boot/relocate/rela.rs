@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Elf64_Rela`, `R_AARCH64_RELATIVE`, the 2 MiB load alignment, the
+//! `Refused` codes the entry code stops on, and the image `Placement`.
+
 /// One `Elf64_Rela`.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

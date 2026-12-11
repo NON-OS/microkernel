@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PSCI discovery: the PSCI version of the firmware and which functions it offers.
+
 mod capabilities;
 mod query;
 mod version;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! FP, Advanced SIMD and SME state on aarch64: per-task save areas, lazy
+//! enabling through CPACR_EL1 traps, and save and restore on a task switch.
+
 mod context;
 mod current;
 mod enable;

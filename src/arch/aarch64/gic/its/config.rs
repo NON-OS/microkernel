@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! LPI configuration table entries for the vectors of an ITS device: writing the
+//! enable byte, cleaning it for a non-coherent GIC, then an INV per vector.
+
 use super::super::intid::{is_lpi, LPI_BASE};
 use super::super::msi::{MsiError, Vector};
 use super::encode::cmd::{inv, Cmd};

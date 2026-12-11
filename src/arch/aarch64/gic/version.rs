@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `GicVersion`: the GIC architecture in service, GICv2 or GICv3.
+
 /// The two GIC architectures the kernel drives. GICv2 covers GIC-400, the
 /// those of Raspberry Pi 4; GICv3 covers GICv4 parts too, which add only virtual
 /// interrupt features this kernel does not use.

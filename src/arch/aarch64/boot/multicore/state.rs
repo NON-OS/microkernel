@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CPUS_ONLINE`: how many CPUs have checked in, with queries and a wait on it.
+
 use core::sync::atomic::{AtomicU32, Ordering};
 
 pub(super) static CPUS_ONLINE: AtomicU32 = AtomicU32::new(1);

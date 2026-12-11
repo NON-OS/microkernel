@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Resuming a process at EL0 on a switch: takes its saved `SavedUser`, loads
+//! its address space, FP state, thread register and PAC key, then returns to
+//! user mode.
+
 use alloc::sync::Arc;
 use core::sync::atomic::Ordering;
 

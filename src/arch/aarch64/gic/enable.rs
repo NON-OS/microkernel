@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Enabling and disabling an SGI, PPI or SPI on whichever GIC is in service,
+//! and moving an SGI or PPI to Group 0 so a GICv3 delivers it as an FIQ.
+
 use super::device::Gic;
 use super::distributor::GicDistributor;
 use super::intid::LINES;

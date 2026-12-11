@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Taking a GICv2m MSI frame into service: its SPI range from the device
+//! tree or MSI_TYPER, and the MSI_SETSPI_NS doorbell address.
+
 use core::ptr::read_volatile;
 
 use super::super::intid::is_spi;

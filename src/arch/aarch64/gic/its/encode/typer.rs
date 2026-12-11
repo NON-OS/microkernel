@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GITS_TYPER decoding: physical LPIs, ITT entry size, EventID and DeviceID
+//! widths, PTA, and the collections held in hardware (HCC).
+
 /// What `GITS_TYPER` says the ITS can do.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ItsTyper {

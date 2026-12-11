@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CPACR_EL1.FPEN: turning FP and SIMD access on, or off so that the next use
+//! traps for the lazy FPU path.
+
 use core::arch::asm;
 
 const CPACR_FPEN_FULL: u64 = 0b11 << 20;

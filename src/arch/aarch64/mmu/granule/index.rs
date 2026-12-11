@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-granule block sizes, the TCR_EL1.TG0 encoding, and the table index of
+//! an address at a given level.
+
 use super::kind::Granule;
 
 impl Granule {

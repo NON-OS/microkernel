@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The exception frame: x0 to x30, SP, ELR, SPSR, ESR, FAR and the saved EL0
+//! PAC key, in the 304-byte layout vectors.S builds by hand.
+
 #[repr(C)]
 #[derive(Debug, Clone, Copy, Default)]
 pub struct ExceptionFrame {

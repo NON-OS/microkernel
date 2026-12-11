@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The AArch64 side of the generic trap contract: an `ExceptionFrame` read as
+//! a `TrapFrame`, with its ESR_EL1 decoded into a `TrapCause`.
+
 mod cause;
 mod impl_frame;
 mod page_fault;

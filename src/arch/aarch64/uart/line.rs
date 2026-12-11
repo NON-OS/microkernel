@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Line settings for `init_uart`: the baud divisor for each UART kind, or
+//! the speed of firmware kept when no clock rate is known.
+
 use crate::arch::fdt::find::uart::{UartInfo, UartKind};
 
 use super::divisor;

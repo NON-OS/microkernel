@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Device mappings at boot: the 2 MiB blocks of the UART, GIC or AIC, Apple
+//! MTP, watchdog and SMC, the MSI controller, PCI windows and RTC, each at
+//! its identity address and its high alias.
+
 use super::super::boot::info::BootInfo;
 use super::geometry::{BLOCK_2M, ENTRIES};
 use super::l1_span::{l2_for, Half};

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICD_ICFGR: setting one SPI edge or level triggered at the distributor.
+
 use super::constants::GICD_ICFGR;
 use super::device::GicDistributor;
 

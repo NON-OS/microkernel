@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICv3 distributor bring-up: disable, clear and group every SPI, set the
+//! default priority, turn on affinity routing, route every SPI to the boot
+//! CPU, then set EnableGrp0 and EnableGrp1NS in GICD_CTLR.
+
 use super::constants::{
     CTLR_ARE_NS, CTLR_ARE_S, CTLR_ENABLE_G0, CTLR_ENABLE_G1NS, GICD_CTLR, GICD_ICENABLER,
     GICD_ICPENDR, GICD_IGROUPR, GICD_IPRIORITYR,

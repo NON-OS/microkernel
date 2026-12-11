@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CPACR_EL1 access for the vector registers: FPEN for FP and Advanced SIMD
+//! on every CPU, and ZEN as well where SVE is implemented.
+
 use core::arch::asm;
 
 /// Let this exception level use the vector registers.

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICD_* register offsets and the GICD_CTLR bits the distributor code uses.
+
 pub(super) const GICD_CTLR: u64 = 0x0000;
 pub(super) const GICD_TYPER: u64 = 0x0004;
 pub(super) const GICD_IGROUPR: u64 = 0x0080;

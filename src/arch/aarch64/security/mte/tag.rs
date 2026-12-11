@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MTE tag instructions: IRG for a random tag, STG to set the tag of a granule,
+//! LDG to compare the tag of a granule with those of a pointer.
+
 use core::arch::asm;
 
 pub fn generate_tag() -> u8 {

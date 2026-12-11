@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The time counter for `ArchOps`: the physical count in CNTPCT_EL0.
+
 use core::arch::asm;
 
 #[inline(always)]

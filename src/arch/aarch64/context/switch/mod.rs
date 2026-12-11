@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Switching this CPU to a user process, by first entry, kernel context
+//! resume or EL0 resume.
+
 mod address_space;
 mod dispatch;
 mod first_entry;

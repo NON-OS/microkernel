@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The console UART as recorded: a PL011, 16550, mini-UART or Samsung driver
+//! built from the current state, with its line setup and interrupt clear.
+
 use crate::arch::fdt::find::uart::UartKind;
 
 use super::line::Line;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The first entry of a process to EL0 on a switch: takes its pending `UserEntry`,
+//! loads its address space, FP state, thread register and PAC key, then
+//! enters user mode. Marks the PCB failed where the entry cannot happen.
+
 use alloc::sync::Arc;
 use core::sync::atomic::Ordering;
 

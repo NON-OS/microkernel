@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ExceptionFrame::new`: a frame with every register and field zeroed.
+
 use super::state::ExceptionFrame;
 
 impl ExceptionFrame {

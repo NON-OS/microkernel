@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageAttributes` encoded as block and page descriptor bits: AttrIndx,
+//! AP[2:1], SH, AF, nG, Contiguous, PXN, UXN and GP.
+
 use super::page::PageAttributes;
 use super::pte::{
     PTE_AF, PTE_AP_RO_ALL, PTE_AP_RO_EL1, PTE_AP_RW_ALL, PTE_AP_RW_EL1, PTE_CONT, PTE_GP, PTE_NG,

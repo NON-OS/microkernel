@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Return to EL0 from a `SavedUser`: checks the kernel stack and that SPSR
+//! names EL0t, then hands it to the `aarch64_resume_user` stub.
+
 use super::types::SavedUser;
 
 extern "C" {

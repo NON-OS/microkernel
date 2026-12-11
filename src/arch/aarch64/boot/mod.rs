@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! aarch64 boot: the path from the loader through relocation, device tree
+//! parsing, memory and MMU setup to bring-up of every CPU, and the refusal
+//! that stops a boot that cannot go on.
+
 mod acpi;
 mod core_entry;
 pub mod dtb_adapter;

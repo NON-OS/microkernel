@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! RAM the allocator must leave alone: the blob itself, the initrd, the
+//! memory reservation block and the fixed `/reserved-memory` ranges.
+
 use super::describe;
 use crate::arch::aarch64::boot::info::BootInfo;
 use crate::arch::fdt::{Fdt, FdtError};

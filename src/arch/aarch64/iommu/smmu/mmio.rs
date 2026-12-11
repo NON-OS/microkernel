@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The SMMUv3 register window: 32-bit and 64-bit volatile accesses at offsets
+//! from its mapped base.
+
 use core::ptr::{read_volatile, write_volatile};
 
 use crate::arch::aarch64::mmu::pointer::mapped;

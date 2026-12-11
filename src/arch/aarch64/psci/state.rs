@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PSCI conduit the device tree named, kept in an atomic; none until then.
+
 use core::sync::atomic::{AtomicU8, Ordering};
 
 use super::method::PsciMethod;

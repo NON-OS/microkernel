@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The boot log line naming the GIC version chosen and the physical bases of
+//! its distributor and its CPU interface or redistributor region.
+
 use super::version::GicVersion;
 use crate::sys::serial::Line;
 

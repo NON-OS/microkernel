@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Preset `PageAttributes`: kernel code, data and read-only data, user code
+//! and data, and Device-nGnRnE memory.
+
 use super::kind::MemoryType;
 use super::page::PageAttributes;
 

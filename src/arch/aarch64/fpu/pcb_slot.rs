@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PcbArchFpu`: the FP slot a PCB carries, in an `UnsafeCell` reached only
+//! by the CPU running the process.
+
 use core::cell::UnsafeCell;
 
 use super::slot::FpSimdSlot;

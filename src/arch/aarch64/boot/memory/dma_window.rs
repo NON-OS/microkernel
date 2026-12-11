@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Placing the below-4 GiB DMA pool above the first 16 MiB: in free RAM clear
+//! of the span of the allocator, the image and reserved ranges, or else carved
+//! from inside the span of the allocator.
+
 use super::dma_place::place;
 use super::dma_size::{low_usable, sizes};
 use super::PAGE_SIZE;

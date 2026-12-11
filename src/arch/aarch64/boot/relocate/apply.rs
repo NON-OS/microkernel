@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Applying `R_AARCH64_RELATIVE` entries to the loaded image. Every entry is
+//! checked to lie aligned inside the image before any is written.
+
 use super::rela::{Placement, Refused, Rela, LOAD_ALIGN, R_AARCH64_RELATIVE};
 
 /// Write every entry of `relas` into the image at `at.load_base`. Returns how

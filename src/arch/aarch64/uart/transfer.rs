@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Byte transfer on the active console: transmit-ready, send and receive,
+//! dispatched to the driver for its UART kind.
+
 use super::active::Active;
 
 /// The byte path: the same three calls on every UART here.

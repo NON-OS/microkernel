@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Bring-up state of SCTLR_EL1: SA0, UCT and UCI set, WXN clear, EnTP2 where
+//! SME is in use. M, C and I are left for the MMU enable.
+
 use core::arch::asm;
 
 /// Put SCTLR_EL1 into the state the rest of bring-up expects.

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PSCI function IDs (DEN0022), with the SMC64 forms where a call has one.
+
 pub(super) const PSCI_VERSION: u32 = 0x8400_0000;
 pub(super) const PSCI_CPU_SUSPEND_64: u32 = 0xC400_0001;
 pub(super) const PSCI_CPU_OFF: u32 = 0x8400_0002;

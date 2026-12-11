@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Interrupt masking for `ArchOps`: sets the I and F bits in DAIF together.
+
 use core::arch::asm;
 
 #[inline(always)]

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Bit fields of a VMSAv8-64 stage 1 descriptor: valid, table/page, AttrIndx,
+//! NS, AP, SH, AF, nG, GP, Contiguous, PXN, UXN and the output address mask.
+
 pub const PTE_VALID: u64 = 1 << 0;
 pub const PTE_TABLE: u64 = 1 << 1;
 pub const PTE_PAGE: u64 = 1 << 1;

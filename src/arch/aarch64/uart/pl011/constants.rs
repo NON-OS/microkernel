@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PL011 register offsets and the UARTFR, UARTCR and UARTLCR_H bits used.
+
 pub(super) const UARTDR: u64 = 0x000;
 pub(super) const UARTFR: u64 = 0x018;
 pub(super) const UARTIBRD: u64 = 0x024;

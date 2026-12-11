@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! 16550 register indices and bits, and the AUX CNTL of the mini-UART and BAUD
+//! registers and IIR clear value.
+
 // Register indices; `Regs` turns them into offsets with the shift of the port.
 pub(super) const RBR: u64 = 0;
 pub(super) const THR: u64 = 0;

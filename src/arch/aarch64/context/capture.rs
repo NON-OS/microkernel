@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Saves the EL0 registers of the running process from an exception frame into
+//! its PCB as a `SavedUser`, with its kernel stack top, for a later resume.
+
 use core::sync::atomic::Ordering;
 
 use crate::arch::aarch64::exceptions::frame::ExceptionFrame;

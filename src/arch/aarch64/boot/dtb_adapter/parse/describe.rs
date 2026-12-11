@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `FdtError` to a short reason, for the line a refused device tree stops on.
+
 use crate::arch::fdt::FdtError;
 
 /// Why a blob was refused, as a reason for `refuse`.

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICR_IPRIORITYR: a byte write of one SGI or the priority of PPI on this
+//! redistributor.
+
 use core::ptr::write_volatile;
 
 use super::constants::GICR_IPRIORITYR;

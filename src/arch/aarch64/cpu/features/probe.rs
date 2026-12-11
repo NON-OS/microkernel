@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `has_feature`: answers a `CpuFeature` from its field in ID_AA64ISAR0/1/2,
+//! ID_AA64PFR0/1, ID_AA64ZFR0 or ID_AA64MMFR1/2.
+
 use super::kind::CpuFeature;
 use super::registers::{
     read_aa64isar0, read_aa64isar1, read_aa64mmfr1, read_aa64pfr0, read_aa64pfr1, read_aa64zfr0,

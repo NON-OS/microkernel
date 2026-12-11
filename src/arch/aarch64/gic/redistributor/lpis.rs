@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! LPI support on a redistributor: GICR_TYPER.PLPIS and processor number,
+//! GICR_PROPBASER and GICR_PENDBASER, and GICR_CTLR.EnableLPIs.
+
 use super::constants::GICR_CTLR;
 use super::device::GicRedistributor;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The preemption tick: rearms the timer for the next 10 ms period and runs
+//! the tick of the scheduler.
+
 use crate::arch::aarch64::timer::set_timer;
 use crate::process::scheduler::preemption::tick;
 

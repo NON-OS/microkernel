@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Interrupt unmasking for `ArchOps`: clears the I and F bits in DAIF
+//! together, since GICv3 Group 0 and Apple timer and IPI interrupts are FIQs.
+
 use core::arch::asm;
 
 #[inline(always)]

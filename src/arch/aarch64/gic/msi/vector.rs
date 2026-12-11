@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Vector`: one message-signalled interrupt, the INTID the GIC delivers and
+//! the data word the device writes to the doorbell.
+
 /// One interrupt a device raises by message: the INTID the GIC delivers,
 /// and the data word the device writes to the doorbell to raise it. An ITS
 /// takes an event id there, a GICv2m frame the INTID of the SPI.

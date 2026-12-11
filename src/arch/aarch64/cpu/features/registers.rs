@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reads of the ID_AA64ISAR0, ID_AA64ISAR1, ID_AA64PFR0, ID_AA64PFR1,
+//! ID_AA64ZFR0 and ID_AA64MMFR1 identification registers.
+
 use core::arch::asm;
 
 pub(super) fn read_aa64isar0() -> u64 {

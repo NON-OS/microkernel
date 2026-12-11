@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CNTP_CTL_EL0 reads: whether the physical timer has fired (ISTATUS) and
+//! whether it is armed (ENABLE set, IMASK clear).
+
 use core::arch::asm;
 
 use super::PhysicalTimer;

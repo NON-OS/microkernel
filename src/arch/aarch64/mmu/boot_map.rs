@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_mmu`: MAIR_EL1 and TCR_EL1, the boot page tables, TTBR0_EL1 and
+//! TTBR1_EL1, then translation on, on the boot CPU.
+
 use super::super::boot::info::BootInfo;
 use super::{control, state, tables_build, ttbr};
 

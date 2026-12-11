@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PL011 setup: waits for UARTFR.BUSY to clear, then programs UARTIBRD,
+//! UARTFBRD and UARTLCR_H (8 bits, FIFOs on) with the UART off in UARTCR.
+
 use super::super::line::Line;
 use super::super::wait;
 use super::constants::*;

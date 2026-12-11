@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Setting an SPI edge or level triggered through GICD_ICFGR, with the line
+//! disabled first as the architecture requires.
+
 use super::distributor::GicDistributor;
 use super::enable::disable_irq;
 use super::state::{dist_base, version};

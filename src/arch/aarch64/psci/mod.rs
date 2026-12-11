@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PSCI, the Arm firmware interface for CPU and system power: function IDs,
+//! calls through the conduit of the device tree, error codes and feature discovery.
+
 pub mod calls;
 pub mod error;
 pub mod features;

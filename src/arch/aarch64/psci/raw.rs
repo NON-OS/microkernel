@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Raw PSCI calls with zero to three arguments, made through `smccc::call`.
+//! With no conduit known, each answers NOT_SUPPORTED.
+
 use super::error::PsciError;
 use super::state::method;
 use crate::arch::aarch64::smccc::call;

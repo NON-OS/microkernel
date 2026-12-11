@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICD_TYPER.LPIS and IDbits: whether the GIC implements LPIs, and how many
+//! INTID bits it then supports.
+
 use super::constants::GICD_TYPER;
 use super::device::GicDistributor;
 

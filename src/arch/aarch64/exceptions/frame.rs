@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The register frame the exception vectors save, and its accessors.
+
 mod access;
 mod args;
 mod init;

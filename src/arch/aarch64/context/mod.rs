@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Execution contexts on aarch64: saving EL0 state at a trap, first entry
+//! and resume to EL0, the kernel switch context, the user thread register,
+//! and switching the CPU to a process.
+
 mod capture;
 mod enter;
 mod kernel;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICR_IGROUPR0 and GICR_IGRPMODR0: moving one SGI or PPI into Group 0.
+
 use super::constants::{GICR_IGROUPR0, GICR_IGRPMODR0};
 use super::device::GicRedistributor;
 

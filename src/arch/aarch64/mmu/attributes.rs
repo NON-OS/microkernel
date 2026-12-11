@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Page attributes and the VMSAv8-64 stage 1 descriptor bits they encode to.
+
 mod constructors;
 mod descriptor;
 mod kind;

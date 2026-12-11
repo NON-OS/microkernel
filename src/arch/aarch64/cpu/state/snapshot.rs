@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CpuState`: a snapshot of x0 to x30, SP, PC and PSTATE. `capture` fills
+//! SP, PC and SPSR_EL1 only; the general registers stay zero.
+
 use super::registers::{read_pc, read_sp, read_spsr_el1};
 
 #[derive(Debug, Clone, Copy, Default)]

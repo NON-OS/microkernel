@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Attaching the stream of a device to a domain with a stage 1 STE over the
+//! domain CD, and detaching it back to an aborting STE.
+
 use crate::memory::iommu::{DeviceAddress, DomainId, IommuError};
 
 use super::super::domain::slot;

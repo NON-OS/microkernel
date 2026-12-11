@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The console UART base, kind, register shift and width, held atomically,
+//! and the stall flag set when a byte times out.
+
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 
 use crate::arch::fdt::find::uart::{UartInfo, UartKind};

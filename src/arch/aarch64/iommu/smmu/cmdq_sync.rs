@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CMD_SYNC on the SMMUv3 command queue: waiting for the unit to consume
+//! every command before it, and failing on a CONS error or a timeout.
+
 use crate::memory::iommu::IommuError;
 
 use super::cmdq::Cmdq;

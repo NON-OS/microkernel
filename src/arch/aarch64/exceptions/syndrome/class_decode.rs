@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ESR_EL1.EC (bits 31:26) to `ExceptionClass`, per the EC table of the Arm ARM.
+//! Encodings with no variant decode as `Unknown`.
+
 use super::class::ExceptionClass;
 
 impl From<u8> for ExceptionClass {

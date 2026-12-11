@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Device tree parsing at boot: checks the blob at x0, then fills `BootInfo`
+//! step by step (ACPI, memory, devices, PSCI, CPUs, idle states, reserved
+//! ranges) and stops at the first step that refuses the tree.
+
 mod acpi;
 mod announce;
 mod describe;

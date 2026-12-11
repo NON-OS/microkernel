@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `install_kernel_key!`: writes the IA of the kernel key to APIAKeyLo_EL1 and
+//! APIAKeyHi_EL1 and sets SCTLR_EL1.EnIA, from functions that never return.
+
 /// Put the IA key of the kernel in APIAKey_EL1 and set SCTLR_EL1.EnIA on this CPU.
 ///
 /// A macro, and used only in functions that never return (`kernel_entry`,

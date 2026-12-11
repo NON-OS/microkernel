@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PSCI_VERSION: the firmware major and minor PSCI version.
+
 use super::super::function::PSCI_VERSION;
 use super::super::raw::psci_call0;
 

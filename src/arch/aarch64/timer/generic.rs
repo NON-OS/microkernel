@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Arm generic timer counter: CNTPCT_EL0, CNTVCT_EL0, its frequency, and
+//! conversion between ticks and time.
+
 mod convert;
 mod count;
 mod freq;

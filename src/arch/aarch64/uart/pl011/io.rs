@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PL011 byte I/O through UARTDR, gated on UARTFR.TXFF and UARTFR.RXFE, and
+//! clearing every interrupt through UARTICR.
+
 use super::constants::{FR_RXFE, FR_TXFF, INTERRUPT_CLEAR_ALL, UARTDR, UARTFR, UARTICR};
 use super::device::Pl011;
 

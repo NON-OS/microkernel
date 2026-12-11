@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Inner shareable TLB maintenance: TLBI VMALLE1IS for everything, VAAE1IS
+//! for one page in every ASID, ASIDE1IS for one ASID.
+
 use core::arch::asm;
 
 use super::tlbi_operand;

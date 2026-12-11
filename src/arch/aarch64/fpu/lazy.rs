@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Lazy FPU traps: on the first FP of a task or SIMD use, enables the unit and loads
+//! its saved state; on a trapped SME instruction, opens SME for the task.
+
 use super::current::with_slot;
 use super::enable::enable;
 use super::restore::restore;

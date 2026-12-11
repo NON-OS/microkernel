@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The console interface: selecting and setting up the UART, and writing and
+//! reading bytes, with a stall mode that drops output a port cannot take.
+
 use crate::arch::fdt::find::uart::UartInfo;
 
 use super::active::Active;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `GicDistributor`: a handle on one distributor register window, built only
+//! inside the gic module from a base the boot path vouched for.
+
 pub struct GicDistributor {
     pub(super) base: u64,
 }

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The `BootInfo` record: RAM, the kernel image, the device tree, console,
+//! interrupt controller, CPUs, timer, PCI windows, IOMMUs, Apple devices and
+//! the memory map, all in fixed storage filled before the heap exists.
+
 use super::limits::{MAX_CPUS, MAX_MEMORY_REGIONS};
 use super::memory::MemoryRegion;
 use crate::arch::aarch64::gic::GicVersion;

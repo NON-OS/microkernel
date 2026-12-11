@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The bank of `MAX_CPUS` kernel stacks in the image, handed out only as
+//! addresses so no reference into a stack in use is ever formed.
+
 use core::cell::UnsafeCell;
 
 use super::types::KernelStack;

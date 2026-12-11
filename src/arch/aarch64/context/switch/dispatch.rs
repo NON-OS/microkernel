@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Switching this CPU to a process: tries a pending first entry, then a saved
+//! kernel context, then a saved EL0 frame, and marks it ready if none ran.
+
 use crate::process::core::PROCESS_TABLE;
 
 use super::first_entry::try_first_entry;

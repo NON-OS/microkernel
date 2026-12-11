@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Calling the handler registered for an acknowledged INTID, if its slot
+//! holds one.
+
 use core::sync::atomic::Ordering;
 
 use super::super::intid::slot;

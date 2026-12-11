@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reading the RTCDR of the PL031: seconds since the Unix epoch.
+
 use super::state::base;
 use crate::arch::aarch64::mmu::pointer::device;
 

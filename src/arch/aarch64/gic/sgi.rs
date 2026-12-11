@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Sending an SGI to one CPU or to all others, through ICC_SGI1R_EL1 on a
+//! GICv3 or GICD_SGIR on a GICv2.
+
 use super::state::{dist_base, version};
 use super::v2;
 use super::version::GicVersion;

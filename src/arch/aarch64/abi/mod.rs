@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The aarch64 implementation of the architecture-neutral `ArchOps` trait,
+//! one operation per module, exported as `Aarch64`.
+
 mod address_space;
 mod archops;
 mod cpu_id;

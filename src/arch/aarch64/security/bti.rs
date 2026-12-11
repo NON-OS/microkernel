@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Branch Target Identification (FEAT_BTI): build checks, enabling BT1 for
+//! kernel text, and recognising landing pad instructions.
+
 mod built;
 mod control;
 mod guard;

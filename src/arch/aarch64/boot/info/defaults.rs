@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BootInfo` defaults for the QEMU virt board: RAM, UART, GIC, timer INTIDs,
+//! PCIe ECAM and windows, and the PL031 RTC, for a boot with no device tree.
+
 use super::limits::MAX_CPUS;
 use super::types::BootInfo;
 use super::virt_ram::{memory_map, RAM_BASE, RAM_SIZE};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Access to the FP slot of the running process through its PCB, for the switch,
+//! trap and signal paths on this CPU.
+
 use core::sync::atomic::Ordering;
 
 use crate::process::core::{CURRENT_PID, PROCESS_TABLE};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICv2 bring-up: the distributor with every SPI aimed at the boot CPU, and
+//! each CPU banked SGI and PPI state, interface number and CPU interface.
+
 use super::cpu_interface::CpuInterface;
 use super::masks;
 use crate::arch::aarch64::boot::multicore::roster;

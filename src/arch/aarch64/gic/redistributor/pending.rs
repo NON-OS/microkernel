@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICR_ISPENDR0 and GICR_ICPENDR0: setting and clearing one SGI or PPI
+//! pending state on this redistributor.
+
 use super::constants::{GICR_ICPENDR0, GICR_ISPENDR0};
 use super::device::GicRedistributor;
 

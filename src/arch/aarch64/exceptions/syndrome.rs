@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ESR_EL1 decoding: exception class, data abort ISS and fault status codes.
+
 mod class;
 mod class_decode;
 mod class_kind;

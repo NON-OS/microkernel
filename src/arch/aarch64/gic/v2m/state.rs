@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The GICv2m frame in service: its SPI range and a bitmap of the SPIs
+//! handed out.
+
 use spin::Mutex;
 
 /// Enough words for the 1024 SPIs a frame ten-bit count can name.

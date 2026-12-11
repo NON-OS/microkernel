@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Secondary CPUs: the roster, release by PSCI or spin table, the entry each
+//! secondary runs, and the count of CPUs online.
+
 mod ap_entry;
 mod outside;
 pub mod roster;

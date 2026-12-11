@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The stack top of each CPU, in the stack window or the bank of the image, moving the
+//! boot CPU onto its window stack, and the space left on the current stack.
+
 use super::{register, state};
 use crate::arch::aarch64::mmu;
 

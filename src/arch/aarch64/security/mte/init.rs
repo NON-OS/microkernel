@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! MTE setup at EL1 with FEAT_MTE2: TBI0 and TBI1 in TCR_EL1, ATA in
+//! SCTLR_EL1, and the GCR_EL1 tags IRG may generate.
+
 use core::arch::asm;
 
 use crate::arch::aarch64::cpu::features::{has_feature, CpuFeature};

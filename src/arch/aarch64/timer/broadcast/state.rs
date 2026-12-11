@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Broadcast timer state: the memory-mapped timer frame the tree describes, the
+//! CPU its interrupt targets, and the book of sleeping CPUs' deadlines.
+
 use spin::{Mutex, Once};
 
 use super::book::Book;

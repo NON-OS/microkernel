@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Invalidates the instruction cache of this CPU to the point of unification
+//! (IC IALLU) during bring-up.
+
 use core::arch::asm;
 
 /// Drop every instruction cache line to the point of unification, so this

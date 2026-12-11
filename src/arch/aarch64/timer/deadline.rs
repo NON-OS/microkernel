@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Arms the EL1 physical timer to fire a given number of nanoseconds from now,
+//! or turns it off.
+
 use super::generic::current_count;
 use super::physical::PhysicalTimer;
 use super::state::frequency;

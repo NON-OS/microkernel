@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The handler table and the claim table, one slot per `intid::slot`, and
+//! the free, kernel and capsule claim values.
+
 use core::sync::atomic::{AtomicPtr, AtomicU8};
 
 use super::super::intid::SLOTS;

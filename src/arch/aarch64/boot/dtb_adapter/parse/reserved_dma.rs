@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reserved DMA ranges from the tree, kept for the IOMMU and the broker
+//! claims. A range that cannot be read is reported, never fatal to the boot.
+
 use super::describe;
 use crate::arch::fdt::find::reserved_dma::Refusal;
 use crate::arch::fdt::Fdt;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Per-CPU Spectre and Meltdown mitigations: decides a plan from the ID
+//! registers and firmware, applies SSBD, publishes the EL0 entry word, and
+//! reports the plan when it differs from those of the boot CPU.
+
 use spin::Once;
 
 use super::barrier::speculative_barrier;

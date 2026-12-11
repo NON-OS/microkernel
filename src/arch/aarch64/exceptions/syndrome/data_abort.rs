@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The data abort ISS: WnR, DFSC, CM, S1PTW and, when ISV is set, the access
+//! size, sign extension, register and width of the faulting load or store.
+
 #[derive(Debug, Clone, Copy)]
 pub struct DataAbortInfo {
     pub wnr: bool,

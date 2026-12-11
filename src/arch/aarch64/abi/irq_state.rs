@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Interrupt state for `ArchOps`: reads DAIF and reports IRQs enabled when
+//! the I bit is clear.
+
 use core::arch::asm;
 
 #[inline(always)]

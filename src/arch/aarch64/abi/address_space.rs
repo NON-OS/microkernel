@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Address space switch for `ArchOps`: loads a translation root with its
+//! own ASID through `mmu::asid::switch_root`.
+
 use crate::memory::addr::PhysAddr;
 
 /// With the ASID of the root: written bare, every root ran as ASID 0 and a

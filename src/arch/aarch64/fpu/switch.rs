@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! FP state on a task switch: the registers of the outgoing task are saved when
+//! dirty, and the incoming task are loaded when it has a valid save.
+
 use super::current::with_slot;
 use super::enable::{disable, enable};
 use super::restore::restore;

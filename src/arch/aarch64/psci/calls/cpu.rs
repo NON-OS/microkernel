@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! PSCI CPU_ON, CPU_OFF, CPU_SUSPEND and CPU_DEFAULT_SUSPEND.
+
 use super::super::error::PsciError;
 use super::super::function::{
     PSCI_CPU_DEFAULT_SUSPEND_64, PSCI_CPU_OFF, PSCI_CPU_ON_64, PSCI_CPU_SUSPEND_64,

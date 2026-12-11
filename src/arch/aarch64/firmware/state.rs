@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The firmware mailbox the device tree describes, kept at boot, with its
+//! registers mapped on first use.
+
 use spin::Once;
 
 use crate::arch::fdt::find::mailbox::{find, MailboxInfo};

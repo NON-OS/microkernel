@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Points VBAR_EL1 at the EL1 vector table of the kernel.
+
 use core::arch::asm;
 
 use crate::arch::aarch64::asm::vectors_el1_addr;

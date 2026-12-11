@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! What the SMMUv3 backend reports to the IOMMU contract: its vendor, the
+//! capabilities in force, which devices it translates, and no identity devices.
+
 use crate::memory::iommu::{DeviceAddress, IommuCapabilities, IommuVendor};
 
 use super::super::domain::MAX_DOMAINS;

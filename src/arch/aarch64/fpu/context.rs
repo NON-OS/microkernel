@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `FpSimdContext`: the saved FP and Advanced SIMD state, Q0 to Q31 with
+//! FPSR and FPCR, 16-aligned, in the layout the save and restore stubs use.
+
 #[repr(C, align(16))]
 #[derive(Clone)]
 pub struct FpSimdContext {

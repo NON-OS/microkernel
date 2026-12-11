@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICv3 CPU interface bring-up: ICC_SRE_EL1 for system-register access,
+//! ICC_PMR_EL1 opened fully, and the ICC_IGRPEN0/1_EL1 group enables.
+
 use core::arch::asm;
 
 use super::constants::{ICC_SRE_DFB, ICC_SRE_DIB, ICC_SRE_ENABLE, ICC_SRE_SRE};

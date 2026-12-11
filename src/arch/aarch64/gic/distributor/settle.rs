@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICD_CTLR.RWP: waiting for a distributor control or disable write to take
+//! effect, with an error if it never does.
+
 use super::constants::GICD_CTLR;
 use super::device::GicDistributor;
 use crate::arch::aarch64::gic::wait::until;

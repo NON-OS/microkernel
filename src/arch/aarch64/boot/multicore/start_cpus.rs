@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Starting every secondary CPU in the roster, each on its own kernel stack,
+//! then waiting a bounded time for them to check in and reporting the count.
+
 use core::sync::atomic::Ordering;
 
 use crate::arch::aarch64::boot::info::BootInfo;

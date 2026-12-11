@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PSCI calls the kernel makes: CPU power, affinity and node state,
+//! migration type, and system off, reset and suspend.
+
 mod affinity;
 mod cpu;
 mod hw;

@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The aarch64 MMU: boot page tables, the identity and high-half kernel maps,
+//! stack windows, page map and unmap, TLB maintenance, TTBR access and
+//! address translation through AT.
+
 pub mod asid;
 pub mod attributes;
 mod boot_devices;

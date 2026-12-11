@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! 16550 byte I/O: LSR.THRE before a transmit, LSR.DR before a receive.
+
 use super::constants::{LSR, LSR_DR, LSR_THRE, RBR, THR};
 use super::device::Ns16550;
 

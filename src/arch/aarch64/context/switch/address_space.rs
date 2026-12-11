@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Loads the translation root of a process (its PCB `cr3` word) on a switch to it;
+//! a zero root leaves the current address space in place.
+
 use alloc::sync::Arc;
 use core::sync::atomic::Ordering;
 

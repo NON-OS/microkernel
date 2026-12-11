@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Stage 1 translation with AT S1E1R, S1E1W, S1E0R and S1E0W, read back
+//! from PAR_EL1.
+
 use core::arch::asm;
 
 use super::fault::{parse_par, TranslationFault};

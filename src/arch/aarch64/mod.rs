@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The aarch64 architecture layer: its submodules, and the entry points the
+//! rest of the kernel calls for boot, CPUs, MMU, GIC, timer, PSCI and UART.
+
 // A number becomes a pointer only in `mmu::pointer`, which says what each
 // kind of address means; anywhere else it is refused at compile time, and
 // the few allowed exceptions are counted (nonos-ci/run-static-checks.sh).

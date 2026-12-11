@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! TTBR0_EL1 and TTBR1_EL1: loading a table root, with an ASID for TTBR0,
+//! and reading either back.
+
 use core::arch::asm;
 
 /// Loads TTBR0_EL1 with `addr` tagged `asid`.

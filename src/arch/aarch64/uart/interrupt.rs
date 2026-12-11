@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The UART receive interrupt: drains the FIFO, bounded, and acknowledges it.
+
 use super::active::Active;
 
 /// Longer than any FIFO here (the 32 bytes of the PL011, the mini-UART 8), so

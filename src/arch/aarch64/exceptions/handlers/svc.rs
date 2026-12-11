@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! SVC64 from EL0: dispatches x8 with x0 to x5 to the system call table, or to
+//! a guest supervisor for an unknown number, and puts the result in x0.
+
 use crate::arch::aarch64::exceptions::frame::ExceptionFrame;
 use crate::syscall::contract::{dispatch as contract_dispatch, SyscallArgs};
 use crate::syscall::numbers::SyscallNumber;

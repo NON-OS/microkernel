@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Full-system barriers: DMB SY for memory order, ISB for the instruction
+//! stream and DSB SY for completion.
+
 use core::arch::asm;
 
 pub fn memory_barrier() {

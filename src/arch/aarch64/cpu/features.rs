@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! CPU feature detection from the ID_AA64 identification registers.
+
 mod kind;
 mod probe;
 mod registers;

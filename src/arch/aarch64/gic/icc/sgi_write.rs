@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ICC_SGI1R_EL1: the single write that raises a GICv3 SGI, preceded by
+//! `dsb ishst` so the target sees every earlier store.
+
 use core::arch::asm;
 
 /// The one way both send paths raise an SGI. The target must see every

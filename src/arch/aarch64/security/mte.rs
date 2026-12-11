@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Memory Tagging Extension: EL1 setup, the tag check fault mode, and tag
+//! generation, setting, checking and clearing.
+
 mod control;
 mod init;
 mod mode;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICD_SGIR: raising a GICv2 software-generated interrupt, after a DSB so
+//! the target sees every earlier store.
+
 use core::arch::asm;
 
 use super::device::GicDistributor;

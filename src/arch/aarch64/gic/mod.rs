@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Arm Generic Interrupt Controller, GICv2 and GICv3: bring-up, enabling
+//! lines, acknowledge and EOI, SGIs, handler registration, and MSI through
+//! an ITS or a GICv2m frame.
+
 mod acked;
 mod announce;
 mod api;

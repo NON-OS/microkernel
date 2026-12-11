@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The PSCI conduit the tree names, SMC or HVC. Without one, CPU_ON,
+//! SYSTEM_OFF and SYSTEM_RESET answer NOT_SUPPORTED.
+
 use super::describe;
 use crate::arch::aarch64::psci::{set_method, PsciMethod};
 use crate::arch::fdt::find::psci::{find, Conduit};

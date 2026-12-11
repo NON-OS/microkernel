@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Translation granules (4 KiB, 16 KiB, 64 KiB): sizes, table geometry and
+//! address alignment for each.
+
 mod align;
 mod constants;
 mod index;

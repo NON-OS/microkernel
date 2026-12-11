@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Entry symbols for secondary CPUs, defined in assembly: the CPU_ON entry
+//! point and the address a spin-table CPU is released to.
+
 extern "C" {
     pub fn _aarch64_secondary_start();
     /// Where a spin-table CPU is released to (`spin_table_start.S`).

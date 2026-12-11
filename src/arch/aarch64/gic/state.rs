@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The GIC version chosen and its register bases, written once by the boot
+//! CPU and read by every later GIC operation.
+
 use core::sync::atomic::{AtomicU64, AtomicU8, Ordering};
 
 use super::version::GicVersion;

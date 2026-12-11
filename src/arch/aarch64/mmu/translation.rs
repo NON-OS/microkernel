@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Address translation through the AT instructions and PAR_EL1, the current
+//! ASID, and the fault a failed walk reports.
+
 mod address;
 mod asid;
 mod fault;

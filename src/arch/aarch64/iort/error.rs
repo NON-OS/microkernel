@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `IortError`: why an IORT (the ACPI I/O Remapping Table) is refused.
+
 /// Why an IORT was refused. Each is a table that would route a device
 /// DMA or MSIs somewhere the table does not say, if guessed past.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

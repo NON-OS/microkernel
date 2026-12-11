@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! ID_AA64PFR0_EL1.GIC: whether this CPU implements the GICv3
+//! system-register CPU interface.
+
 use core::arch::asm;
 
 /// `ID_AA64PFR0_EL1.GIC`, bits 27:24: non-zero when this CPU implements the

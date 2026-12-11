@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A property message tag, the buffer size and codes, and the errors that
+//! encoding and reading back can report.
+
 pub(crate) const WORDS: usize = 64;
 pub(super) const REQUEST: u32 = 0;
 pub(super) const ANSWERED: u32 = 0x8000_0000;

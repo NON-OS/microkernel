@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The handler of the timer interrupt: rearms the physical timer for the next tick.
+
 const TICK_PERIOD_NS: u64 = 10_000_000;
 
 pub fn handle_timer_interrupt() {

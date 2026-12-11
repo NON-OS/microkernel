@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The CPU nodes: the MPIDR affinity of each CPU in tree order, which fixes the
+//! kernel dense CPU index, and its spin-table release address if any.
+
 use crate::arch::aarch64::boot::info::BootInfo;
 use crate::arch::fdt::find::cpus;
 use crate::arch::fdt::Fdt;

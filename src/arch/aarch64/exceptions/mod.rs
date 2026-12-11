@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AArch64 exception handling: the saved frame, the vector handlers, ESR_EL1
+//! decoding, VBAR_EL1 install and check, and the generic trap contract.
+
 pub mod contract;
 pub mod frame;
 pub mod handlers;

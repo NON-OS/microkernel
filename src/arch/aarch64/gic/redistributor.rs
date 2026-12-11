@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The GICv3 redistributor (GICR_*): one frame per CPU holding its SGI and
+//! PPI state, LPI tables and wake state, found for the calling CPU.
+
 mod affinity;
 mod config;
 mod constants;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `PageTable`: a 512-entry translation table, its entry accessors and walks.
+
 mod entry;
 mod leaf;
 mod page_table;

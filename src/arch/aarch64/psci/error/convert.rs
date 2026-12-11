@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Conversion between PSCI return words (0 to -9) and `PsciError`.
+
 use super::kind::PsciError;
 
 impl PsciError {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reading and writing one `PageTable` entry: valid, table and block tests,
+//! output addresses, and table, block and page descriptors.
+
 use super::super::attributes::{PageAttributes, PTE_ADDR_MASK, PTE_PAGE, PTE_TABLE, PTE_VALID};
 use super::page_table::PageTable;
 

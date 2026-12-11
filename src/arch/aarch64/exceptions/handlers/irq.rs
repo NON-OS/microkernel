@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! IRQ entries from EL1 and EL0: acknowledge at the interrupt controller, run
+//! the handler of the line, complete it, and do the extra work of the preemption tick.
+
 use crate::arch::aarch64::context::save_user_frame;
 use crate::arch::aarch64::exceptions::frame::ExceptionFrame;
 use crate::arch::aarch64::interrupt_controller::entry::{self, Taken};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICD_CTLR.DS: whether the GIC presents one security state, which decides
+//! whether Group 0 is the kernel to use.
+
 use super::constants::{CTLR_DS, GICD_CTLR};
 use super::device::GicDistributor;
 

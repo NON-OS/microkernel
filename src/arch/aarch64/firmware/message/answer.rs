@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Reading the answer of a tag back from a property message the firmware has
+//! filled, after checking the buffer and the answered codes of the tag.
+
 use super::tag::{MessageError, Tag, ANSWERED, TAG_ANSWERED, WORDS};
 
 /// The answer to the `index`th tag of `tags`, as encoded into `buf`.

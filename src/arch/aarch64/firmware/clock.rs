@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Clock rates from the Get clock rate tag of the VideoCore firmware (0x00030002),
+//! such as those of the eMMC2 controller, which the device tree does not give.
+
 use super::call::call;
 use super::message::{answer, Tag};
 

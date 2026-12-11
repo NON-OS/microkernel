@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! GICv2 SGIs through GICD_SGIR: to one CPU by its interface number, or to
+//! all CPUs but the caller.
+
 use super::encode::{sgir_all_others, sgir_to};
 use super::masks;
 use crate::arch::aarch64::gic::distributor::GicDistributor;
