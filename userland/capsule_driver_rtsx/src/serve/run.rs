@@ -21,7 +21,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, recv_ready};
+use nonos_libc::{ipc_recv_from, recv_ready};
 
 use super::medium::Medium;
 use super::request::serve;
@@ -47,7 +47,7 @@ pub fn run(drv: &mut Driver) -> ! {
 /// both buffers once the reply is out.
 pub fn serve_one(drv: &mut Driver, medium: &mut Medium, rx: &mut [u8], tx: &mut [u8]) {
     let mut sender = 0u32;
-    let n = mk_ipc_recv_from(0, rx.as_mut_ptr(), rx.len(), LOOK_MS, &mut sender);
+    let n = ipc_recv_from(0, &mut rx[..], LOOK_MS, &mut sender, None);
     if !recv_ready(n) {
         return;
     }

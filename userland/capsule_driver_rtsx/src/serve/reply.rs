@@ -19,7 +19,7 @@
 //! it from the fixed reply endpoint by request id; a capsule caller gets it
 //! matched to its call, as the USB storage driver answers.
 
-use nonos_libc::{mk_ipc_reply, mk_ipc_send};
+use nonos_libc::{ipc_reply, ipc_send};
 
 use crate::protocol::{encode_reply, Request, E_OK, HDR_LEN, KERNEL_REPLY_ENDPOINT, STATUS_LEN};
 
@@ -35,9 +35,9 @@ pub fn send(sender: u32, req: &Request, answer: Result<usize, i32>, tx: &mut [u8
     encode_reply(head, req, status, body as u32);
     let Some(frame) = tx.get(..len) else { return 0 };
     let _ = if sender == 0 {
-        mk_ipc_send(KERNEL_REPLY_ENDPOINT, frame.as_ptr(), frame.len())
+        ipc_send(KERNEL_REPLY_ENDPOINT, &frame)
     } else {
-        mk_ipc_reply(sender, frame.as_ptr(), frame.len())
+        ipc_reply(sender, &frame)
     };
     len
 }

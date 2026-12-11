@@ -17,7 +17,7 @@
 //! Every Realtek card reader in the list of the broker is named in the log; the
 //! first one this driver has a bring-up for is the one it takes.
 
-use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
 
 use crate::chip::{family, is_linux_reader, register_bar, Family};
 use crate::log::{emit, Line};
@@ -39,7 +39,7 @@ pub struct Found {
 
 pub fn find() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     if n <= 0 {
         return None;
     }

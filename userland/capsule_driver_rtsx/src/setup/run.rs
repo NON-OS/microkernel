@@ -22,7 +22,7 @@
 //! release takes back whatever the steps before it were granted.
 
 use nonos_libc::{
-    mk_device_claim, mk_mmio_map, mk_pci_config_write, MmioMapOut, MK_PCI_CFG_COMMAND,
+    mk_device_claim, slice::into::mmio_map_into, mk_pci_config_write, MmioMapOut, MK_PCI_CFG_COMMAND,
 };
 
 use super::claim::Claim;
@@ -47,7 +47,7 @@ pub fn run(found: &Found) -> Result<Driver> {
     let claim = Claim { device_id: found.device_id, epoch: claim_epoch };
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
     let (id, size) = (found.device_id, found.bar_size);
-    if mk_mmio_map(id, claim_epoch, found.bar, 0, 0, size, &mut out) < 0 || out.length < 0x1C {
+    if mmio_map_into(id, claim_epoch, found.bar, 0, 0, size, &mut out) < 0 || out.length < 0x1C {
         return Err(RtsxError::MapBar);
     }
     if mk_pci_config_write(id, claim_epoch, MK_PCI_CFG_COMMAND, QUIET) < 0 {

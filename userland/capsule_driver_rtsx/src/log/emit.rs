@@ -17,14 +17,14 @@
 //! Sending a line to the kernel console, and the two shapes most lines
 //! take: a step that stopped, and the result of a step passed on.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::line::Line;
 use crate::error::{Result, RtsxError};
 
 pub fn emit(line: &mut Line) {
     let bytes = line.finish();
-    let _ = mk_debug(bytes.as_ptr(), bytes.len());
+    let _ = debug_line(&bytes);
 }
 
 /// "rtsx: <what>: <error name>", for a step that stopped.

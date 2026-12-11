@@ -20,7 +20,7 @@
 //! is off (claim.rs), and an unmap before that would free a frame the
 //! reader can still write.
 
-use nonos_libc::{mk_dma_map, DmaMapOut, MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32};
+use nonos_libc::{slice::into::dma_map_into, DmaMapOut, MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32};
 
 use crate::error::{Result, RtsxError};
 
@@ -34,7 +34,7 @@ impl Region {
     pub fn map(device_id: u64, claim_epoch: u64, len: u64) -> Result<Self> {
         let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
         let flags = MK_DMA_MAP_DMA32 | MK_DMA_MAP_COHERENT;
-        if mk_dma_map(device_id, claim_epoch, len, flags, &mut out) < 0 {
+        if dma_map_into(device_id, claim_epoch, len, flags, &mut out) < 0 {
             return Err(RtsxError::DmaMap);
         }
         let end = out.device_addr.checked_add(len).ok_or(RtsxError::DmaAbove4G)?;
