@@ -22,12 +22,13 @@ in the boot menu. A boot that would take it but for the consent stops.
   refusing), the boot either takes it or stops for consent, never both and
   never neither.
 - never_both, wants_only_when_applies: no boot both takes it and stops for
-  consent, and it stops for consent only when the posture applies.
+  consent. This stop requires no unit in service and no stricter refusal.
 
 - kernel_enters_only_with_flag, kernel_fails_closed: the kernel takes
   consent only from DMA_CONSENT (bit 17) in the handoff it was given. With
-  no handoff, or the bit clear, it never takes the posture, and where the
-  posture applies it stops for consent.
+  no handoff or a clear bit, a boot without a unit stops.
+
+A build without the allowlist stops even when the handoff carries consent.
 
 Out of scope: that consent comes only from the boot menu, through a
 boot-service-only firmware variable handed over as DMA_CONSENT. That is the
@@ -40,7 +41,10 @@ def enters (built unit refusing consent : Bool) : Bool :=
   built && !unit && !refusing && consent
 
 def wantsConsent (built unit refusing consent : Bool) : Bool :=
-  built && !unit && !refusing && !consent
+  !unit && !refusing && !(built && consent)
+
+theorem unbuilt_needs_protection (consent : Bool) :
+    wantsConsent false false false consent = true := rfl
 
 def refusingBoot (hardened airGapped : Bool) : Bool := hardened || airGapped
 
@@ -69,7 +73,7 @@ theorem enters_xor_wants (c : Bool) :
   cases c <;> rfl
 
 theorem wants_only_when_applies (b u r c : Bool) (h : wantsConsent b u r c = true) :
-    b = true ∧ u = false ∧ r = false ∧ c = false := by
+    u = false ∧ r = false ∧ (b && c) = false := by
   cases b <;> cases u <;> cases r <;> cases c <;> simp_all [wantsConsent]
 
 theorem never_both (b u r c : Bool) :
@@ -104,7 +108,7 @@ theorem kernel_enters_only_with_flag (built unit refusing : Bool) (h : Option Na
 theorem kernel_fails_closed (built unit refusing : Bool) (h : Option Nat)
     (hn : ∀ flags, h = some flags → flags &&& DMA_CONSENT = 0) :
     enters built unit refusing (kernelConsent h) = false ∧
-    wantsConsent built unit refusing (kernelConsent h) = (built && !unit && !refusing) := by
+    wantsConsent built unit refusing (kernelConsent h) = (!unit && !refusing) := by
   have hc : kernelConsent h = false := by
     cases h with
     | none => rfl

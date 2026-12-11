@@ -42,7 +42,7 @@ pub(super) fn unconfined(device_id: u64, v: Verdict) -> Result<(), Refused> {
         return Err(Refused);
     }
     if v == Verdict::Unconfined && !take_slot(device_id) {
-        say(b"refused: no IOMMU confines it; only one storage and one display controller may, or every device with no DMA protection chosen in the boot menu");
+        say(b"refused: no IOMMU confines it; only one storage and one display controller may");
         return Err(Refused);
     }
     without_domain(v)
@@ -52,19 +52,18 @@ pub(super) fn unconfined(device_id: u64, v: Verdict) -> Result<(), Refused> {
 /// slot is taken once and kept for the boot, so a driver that restarts gets
 /// its controller back and no other device ever gets it.
 fn take_slot(device_id: u64) -> bool {
-    let narrowed = !crate::memory::iommu::no_iommu::wide_open();
     let class = class_of(device_id);
     let Some(slot) = slot_of(class).map(|i| &HELD[i]) else {
-        return admits(narrowed, class, None, device_id);
+        return admits(class, None, device_id);
     };
     let held = match slot.load(Ordering::Acquire) {
         FREE => None,
         d => Some(d),
     };
-    if !admits(narrowed, class, held, device_id) {
+    if !admits(class, held, device_id) {
         return false;
     }
-    if !narrowed || held.is_some() {
+    if held.is_some() {
         return true;
     }
     match slot.compare_exchange(FREE, device_id, Ordering::AcqRel, Ordering::Acquire) {

@@ -55,9 +55,9 @@ pub fn gather_system_info(
     let dma_consent = crate::boot_entry::dma_consent(st.runtime_services());
     if dma_consent {
         crate::display::log_panel::log_ok(if crate::boot_entry::EMULATION_CONSENT {
-            b"device memory: allowed by this emulation build"
+            b"no DMA protection: allowed by this development emulation build"
         } else {
-            b"device memory: allowed in the boot menu"
+            b"no DMA protection: allowed in the boot menu"
         });
     }
     let acpi_rsdp = get_acpi_rsdp(st);

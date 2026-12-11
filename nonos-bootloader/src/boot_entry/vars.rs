@@ -70,11 +70,12 @@ pub fn write_record(rt: &RuntimeServices, record: &[u8]) -> bool {
     rt.set_variable(RECORD, &NONOS_VENDOR, attributes, record).is_ok()
 }
 
-/// An emulation build (standard-qemu, dev-qemu) gives the consent itself:
-/// it runs in a virtual machine the developer configured, where no person
-/// sits at a boot menu, and its QEMU lanes have no IOMMU unless they ask for
-/// one. A build for real hardware never does.
-pub const EMULATION_CONSENT: bool = cfg!(any(feature = "standard-qemu", feature = "dev-qemu"));
+/// A development emulation build (dev-qemu) gives the consent itself: it
+/// runs in a virtual machine the developer configured, where no person sits
+/// at a boot menu. Every other loader, standard-qemu included, carries
+/// nonos-release and takes the consent from the boot menu alone
+/// (NKA-2026-030).
+pub const EMULATION_CONSENT: bool = cfg!(feature = "dev-qemu");
 
 /// Whether the person allowed devices full memory access on a machine with
 /// no IOMMU in service. Only the exact value [1] counts.

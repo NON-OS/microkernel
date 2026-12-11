@@ -83,7 +83,7 @@ jobs:
           echo "::error::the lab server did not come up"; exit 1
       - name: Boot it
         run: |
-          nix run .#qemu -- --profile recon-lab --tpm --headless --net nat --timeout "$BOOT_TIMEOUT" \
+          nix run .#qemu -- --profile recon-lab --tpm --headless --net nat --lane iommu=intel --timeout "$BOOT_TIMEOUT" \
             --serial target/qemu/serial-recon-lab.log \
             --expect 'Handoff OK' --expect '\[RECON-PROBE\] lab run spawned' \
             --expect '"stato":200'
