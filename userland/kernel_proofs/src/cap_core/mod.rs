@@ -33,3 +33,5 @@ mod transfer_tests;
 mod notify_tests;
 #[cfg(test)]
 mod life_tests;
+#[cfg(test)]
+mod thread_tests;

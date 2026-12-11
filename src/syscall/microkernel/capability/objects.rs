@@ -26,10 +26,15 @@ use crate::capabilities::held;
 use crate::syscall::microkernel::errnos::{ERRNO_AGAIN, ERRNO_BUSY, ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOENT, ERRNO_PERM, ERRNO_SRCH};
 use crate::usercopy::copy_to_user;
 
-/// The calling process: its thread group, or the pid of the thread.
-fn caller() -> Option<u32> {
+/// The calling process: its thread group (or the pid of the thread) and the
+/// key of the process the thread belongs to, so a thread whose leader has
+/// ended, its pid since reused, reaches no table (ESRCH).
+fn caller() -> Option<(u32, usize)> {
     let pid = crate::process::current_pid()?;
-    crate::process::with_process(pid, |pcb| pcb.thread_group_id()).filter(|&g| g != 0).or(Some(pid))
+    crate::process::with_process(pid, |pcb| {
+        let g = pcb.thread_group_id();
+        (if g != 0 { g } else { pid }, held::key_of(pcb))
+    })
 }
 
 /// A refusal as an errno: what the caller can act on.
@@ -46,7 +51,7 @@ fn errno(e: CapError) -> i64 {
 
 fn run(call: Call) -> i64 {
     match caller() {
-        Some(c) => held::run(c, call).map_or_else(errno, |()| 0),
+        Some((c, key)) => held::run(c, key, call).map_or_else(errno, |()| 0),
         None => ERRNO_SRCH,
     }
 }
@@ -93,10 +98,10 @@ pub fn sys_obj_revoke(slot: u64) -> i64 {
 /// `cap_identify(h, out)`: writes kind (u8), rights (u16) and badge (u64),
 /// little-endian, 11 bytes, at `out`.
 pub fn sys_obj_identify(slot: u64, out: u64) -> i64 {
-    let (Some(slot), Some(c)) = (h(slot), caller()) else {
+    let (Some(slot), Some((c, key))) = (h(slot), caller()) else {
         return ERRNO_INVAL;
     };
-    let Some((kind, rights, badge)) = held::identify(c, slot) else {
+    let Some((kind, rights, badge)) = held::identify(c, key, slot) else {
         return ERRNO_NOENT;
     };
     let mut b = [0u8; 11];

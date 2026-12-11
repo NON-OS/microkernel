@@ -23,12 +23,16 @@ use alloc::vec::Vec;
 
 use super::ipc::{Ipc, Notes, TState};
 use super::step::step;
-use super::types::{Call, Pid, Table};
+use super::types::{Call, CapError, Pid, Table};
 
 /// Everything the core holds, as the kernel keeps it: every process
 /// table, the IPC state of every thread, the word of every notification, the clock.
+/// `owners[p]` is the key of the process that opened table `p`, one its
+/// threads share and a later process at the same pid does not, so a thread
+/// that outlives its leader reaches the table of no other process.
 pub struct Held {
     pub tables: Vec<Table>,
+    pub owners: Vec<usize>,
     pub ipc: Ipc,
     pub notes: Notes,
     pub clock: u64,
@@ -38,19 +42,36 @@ impl Held {
     /// Nothing held, room for `endpoints` endpoints and `notifications`
     /// notifications. The clock starts at 1.
     pub fn new(endpoints: usize, notifications: usize) -> Held {
-        Held { tables: Vec::new(), ipc: Ipc::new(0, endpoints), notes: Notes::new(notifications), clock: 1 }
+        Held { tables: Vec::new(), owners: Vec::new(), ipc: Ipc::new(0, endpoints), notes: Notes::new(notifications), clock: 1 }
+    }
+
+    /// Whether `pid` table is open and was opened by the process `key`.
+    pub fn owned(&self, pid: Pid, key: usize) -> bool {
+        let i = pid as usize;
+        i < self.tables.len() && self.tables[i].live && self.owners[i] == key
     }
 }
 
-/// Open `pid` table: `capacity` slots (at most `SLOTS`) under class
-/// `mask`, empty, and its IPC state as those of a new process. A pid reused after
-/// a close starts clean.
-pub fn open(h: &mut Held, pid: Pid, mask: u64, capacity: usize) {
+/// `call` for `pid`, if `key` is the process that opened its table; a
+/// thread whose process has ended, its pid since reused, is NoCaller.
+pub fn run(h: &mut Held, pid: Pid, key: usize, call: Call) -> Result<(), CapError> {
+    if !h.owned(pid, key) {
+        return Err(CapError::NoCaller);
+    }
+    step(&mut h.tables, &mut h.clock, pid, call)
+}
+
+/// Open `pid` table for the process `key`: `capacity` slots (at most
+/// `SLOTS`) under class `mask`, empty, and its IPC state as a new
+//those of / process. A pid reused after a close starts clean.
+pub fn open(h: &mut Held, pid: Pid, key: usize, mask: u64, capacity: usize) {
     let i = pid as usize;
     if h.tables.len() <= i {
         h.tables.resize(i + 1, Table::EMPTY);
+        h.owners.resize(i + 1, 0);
     }
     h.tables[i] = Table::new(mask, capacity);
+    h.owners[i] = key;
     h.ipc.reset(pid);
 }
 
@@ -59,10 +80,12 @@ pub fn open(h: &mut Held, pid: Pid, mask: u64, capacity: usize) {
 /// parent, as Delete promises; a thread blocked through a slot now empty
 /// runs again and leaves its queue; whoever waits for a reply it owed is
 /// released, and so is its own wait for one. Then the table is a dead one.
-/// A second close of the same pid does nothing.
-pub fn close(h: &mut Held, pid: Pid) {
+/// Only the process that opened it closes it: a thread of it ending, or a
+/// stale close after the pid was reused, does nothing. So does a second
+/// close.
+pub fn close(h: &mut Held, pid: Pid, key: usize) {
     let i = pid as usize;
-    if i >= h.tables.len() || !h.tables[i].live {
+    if !h.owned(pid, key) {
         return;
     }
     let mut slot = 1;
@@ -83,4 +106,5 @@ pub fn close(h: &mut Held, pid: Pid) {
     }
     h.ipc.reset(pid);
     h.tables[i] = Table::EMPTY;
+    h.owners[i] = 0;
 }

@@ -23,8 +23,9 @@
 
 use spin::Mutex;
 
-use super::core::life::{close, open, Held};
-use super::core::{step, Call, CapError, Handle, Pid};
+use super::core::life::{close, open, run as run_as, Held};
+use super::core::{Call, CapError, Handle, Pid};
+use crate::process::nonos_core::ProcessControlBlock;
 
 /// Slots the table of a process opens with: 40 bytes each, 2,560 in all.
 /// Handle 0 is never used, so 63 capabilities.
@@ -32,38 +33,48 @@ pub const OPEN_SLOTS: usize = 64;
 
 static HELD: Mutex<Option<Held>> = Mutex::new(None);
 
-/// Open `pid` table under the class mask `classes`, the process
-/// capability word: the 44-bit catalogue is the class mask of the target model.
-pub fn open_process(pid: Pid, classes: u64) {
-    let mut g = HELD.lock();
-    let held = g.get_or_insert_with(|| Held::new(0, 0));
-    open(held, pid, classes, OPEN_SLOTS);
+/// The key of the process `pcb` belongs to: the address of the mmap
+/// allocator the process and every thread of it share. A thread keeps it
+/// alive after its leader exits, and a process at a reused pid gets a new
+/// one, so the key names one process for as long as any of it runs.
+pub fn key_of(pcb: &ProcessControlBlock) -> usize {
+    alloc::sync::Arc::as_ptr(&pcb.mmap_va) as usize
 }
 
-/// Close `pid` table and its IPC state; a second call does nothing.
-pub fn close_process(pid: Pid) {
+/// Open `pid` table for the process `key` under the class mask
+/// `classes`, the capability word of the process: the 44-bit catalogue is the
+/// the class mask of target model.
+pub fn open_process(pid: Pid, key: usize, classes: u64) {
+    let mut g = HELD.lock();
+    let held = g.get_or_insert_with(|| Held::new(0, 0));
+    open(held, pid, key, classes, OPEN_SLOTS);
+}
+
+/// Close `pid` table if the process `key` opened it: a thread ending, a
+/// second call, or a stale call after the pid was reused does nothing.
+pub fn close_process(pid: Pid, key: usize) {
     if let Some(held) = HELD.lock().as_mut() {
-        close(held, pid);
+        close(held, pid, key);
     }
 }
 
-/// Carry out `call` for the process `caller` through the one entry of the core.
-/// NoCaller before any process has a table.
-pub fn run(caller: Pid, call: Call) -> Result<(), CapError> {
+/// Carry out `call` on `caller` table for the process `key`, through the
+/// the one entry of core. NoCaller when that process holds no open table.
+pub fn run(caller: Pid, key: usize, call: Call) -> Result<(), CapError> {
     let mut g = HELD.lock();
     let held = g.as_mut().ok_or(CapError::NoCaller)?;
-    step(&mut held.tables, &mut held.clock, caller, call)
+    run_as(held, caller, key, call)
 }
 
 /// The kind, rights and badge of the capability at `caller` handle `h`,
-/// or None for an empty or invalid slot.
-pub fn identify(caller: Pid, h: Handle) -> Option<(u8, u16, u64)> {
+/// for the process `key`; None for an empty or invalid slot or a table the
+/// process does not hold.
+pub fn identify(caller: Pid, key: usize, h: Handle) -> Option<(u8, u16, u64)> {
     let g = HELD.lock();
     let held = g.as_ref()?;
-    let t = held.tables.get(caller as usize)?;
-    if !t.live || h == 0 {
+    if !held.owned(caller, key) || h == 0 {
         return None;
     }
-    let k = (*t.slots.get(h as usize)?)?;
+    let k = (*held.tables[caller as usize].slots.get(h as usize)?)?;
     Some((k.kind, k.rights, k.badge))
 }

@@ -112,7 +112,8 @@ fn create_flagged(
     crate::process::address_space::lifecycle::allocate(&pcb)?;
     crate::process::caps::rebind_address_space(&pcb).ok_or("boot session nonce missing")?;
     pcb.flags.fetch_or(flags, Ordering::Release);
+    let key = crate::capabilities::held::key_of(&pcb);
     PROCESS_TABLE.add(pcb);
-    crate::capabilities::held::open_process(pid, caps);
+    crate::capabilities::held::open_process(pid, key, caps);
     Ok(pid)
 }
