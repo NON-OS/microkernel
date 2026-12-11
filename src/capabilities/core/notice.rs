@@ -49,8 +49,6 @@ pub fn wait(h: &mut Held, group: Pid, key: usize, tid: Pid, n: Handle, list: boo
     if bits == 0 && list {
         let i = object(h, group, n);
         h.waits.list(i, tid);
-    } else {
-        h.waits.unlist(tid);
     }
     Ok(bits)
 }

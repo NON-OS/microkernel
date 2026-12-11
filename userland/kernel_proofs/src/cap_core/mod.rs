@@ -43,3 +43,5 @@ mod make_tests;
 mod rendezvous_tests;
 #[cfg(test)]
 mod notice_tests;
+#[cfg(test)]
+mod race_tests;
