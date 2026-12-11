@@ -44,4 +44,10 @@ fi
 # The per-theorem assumption table (F-12) is current for this profile.
 python3 "$(dirname "$0")/assumptions.py" <(printf '%s\n' "$profile") --check
 python3 "$(dirname "$0")/test_assumptions.py" <(printf '%s\n' "$profile")
+# The same table for verification/lean, over the theorems AxiomProfile.lean
+# names (the flagship set its corpus root hashes).
+vl="$(dirname "$0")/../../verification/lean"
+vl_profile="$(cd "$vl" && lake env lean AxiomProfile.lean)"
+python3 "$(dirname "$0")/assumptions.py" <(printf '%s\n' "$vl_profile") --check \
+  --tree "$vl" --src Nonos --axioms "$vl/AxiomProfile.lean"
 echo "check_axioms: ok" >&2
