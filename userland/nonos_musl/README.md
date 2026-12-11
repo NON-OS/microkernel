@@ -1,7 +1,7 @@
 # nonos_musl: the NONOS C library
 
-musl 1.2.6, unmodified above its system-call layer, with that layer replaced
-so C programs run as native NONOS processes: they hold capabilities and talk
+musl 1.2.6 with a native system-call layer and a patch for time parsing.
+C programs run as native NONOS processes: they hold capabilities and talk
 to the kernel and to the userland services directly, as Rust std and Go do.
 Nothing here runs under the Linux personality.
 
@@ -9,7 +9,8 @@ Nothing here runs under the Linux personality.
 
 - `build.sh [out-dir [arch]]` unpacks the pinned musl release (sha256
   checked), removes the files in `remove.list`, copies `overlay/` over the
-  tree, and builds `libc.a`, the crt objects and the headers into a sysroot,
+  tree, applies `strptime.patch`, and builds `libc.a`, the crt objects and
+  the headers into a sysroot,
   plus `nonos-cc`, which compiles and links a static PIE whose only
   relocations are relative. `arch` is `x86_64` (the default) or `aarch64`.
 the code of - musl asks for Linux-numbered system calls through

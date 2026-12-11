@@ -1,0 +1,56 @@
+--- a/src/time/strptime.c
++++ b/src/time/strptime.c
+@@ -1,0 +2,2 @@
++#include <errno.h>
++#include <inttypes.h>
+@@ -133,7 +135,15 @@
+-		case 's':
+-			/* Parse only. Effect on tm is unspecified
+-			 * and presently no effect is implemented.. */
+-			if (*s == '-') s++;
+-			if (!isdigit(*s)) return 0;
+-			while (isdigit(*s)) s++;
+-			break;
++		case 's': {
++			const char *digits = s + (*s == '-');
++			if (!isdigit((unsigned char)*digits)) return 0;
++			char *end;
++			int prior_errno = errno;
++			errno = 0;
++			intmax_t seconds = strtoimax(s, &end, 10);
++			if (errno == ERANGE) return 0;
++			time_t epoch = (time_t)seconds;
++			if ((intmax_t)epoch != seconds || !localtime_r(&epoch, tm)) return 0;
++			errno = prior_errno;
++			s = end;
++			want_century = century = relyear = 0;
++			break;
++		}
+@@ -199,10 +209,17 @@
+-		case 'z':
+-			if (*s == '+') neg = 0;
+-			else if (*s == '-') neg = 1;
+-			else return 0;
+-			for (i=0; i<4; i++) if (!isdigit(s[1+i])) return 0;
+-			tm->__tm_gmtoff = (s[1]-'0')*36000+(s[2]-'0')*3600
+-				+ (s[3]-'0')*600 + (s[4]-'0')*60;
+-			if (neg) tm->__tm_gmtoff = -tm->__tm_gmtoff;
+-			s += 5;
+-			break;
++		case 'z': {
++			if (*s != '+' && *s != '-') return 0;
++			neg = *s++ == '-';
++			if (!isdigit((unsigned char)s[0]) || !isdigit((unsigned char)s[1])) return 0;
++			int hours = (s[0]-'0')*10 + s[1]-'0';
++			s += 2;
++			int minutes = 0;
++			if (isdigit((unsigned char)s[0])) {
++				if (!isdigit((unsigned char)s[1])) return 0;
++				minutes = (s[0]-'0')*10 + s[1]-'0';
++				if (minutes >= 60) return 0;
++				s += 2;
++			}
++			long offset = hours*3600L + minutes*60L;
++			tm->__tm_gmtoff = neg ? -offset : offset;
++			break;
++		}
