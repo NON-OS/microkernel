@@ -56,6 +56,13 @@ jobs:
         run: make nonos-mk-arm SIGNING_KEY=.keys/signing_key_v1.bin
       - name: Check the image is a loadable AArch64 kernel
         run: python3 scripts/check_kernel_elf.py --arch aarch64 --elf target/aarch64-nonos/release/nonos-kernel
+      - name: Build the aarch64 kernel with the Apple SMC probe
+        # The probe runs only on an M5 (docs/apple/m5-runs.md, run 4); this
+        # keeps the code its feature gates compiling and holds its ELF to the
+        # same checks as the core kernel.
+        run: |
+          make nonos-mk-arm SIGNING_KEY=.keys/signing_key_v1.bin ARM_KERNEL_FEATURES=microkernel-core,nonos-arch-preview,nonos-apple-smc-probe
+          python3 scripts/check_kernel_elf.py --arch aarch64 --elf target/aarch64-nonos/release/nonos-kernel
       - name: Build every driver capsule for aarch64-nonos-user
         # Each driver through the same make rule the arm lanes use, then its
         # The machine of ELF checked: the rule once built x86_64 here with every
