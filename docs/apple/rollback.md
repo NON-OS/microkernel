@@ -80,9 +80,13 @@ does not offer NØNOS.
   console says it beside the index of the kernel. Every build must name it: an
   unset or empty floor stops the build rather than meaning 0, and
   `make nonos-mk-apple-stage1-check` proves that refusal each run.
-- Option 2, next, with the read path of the stage from the boot area: the boot
-  the header of the area will carry the highest rollback index the kernel has
-  booted at, written by the kernel once it is up; the stage will tell the
-  kernel in its handoff when the kernel it entered is below it, and the
-  kernel will warn at the boot menu, or refuse under the Hardened and
-  Air-Gapped profiles.
+- Option 2: the header of the boot area carries the recorded floor, the
+  highest signed rollback index a kernel from the area has come up at
+  (`nonos-apple-stage1/src/slots.rs`, at byte 16 of each header copy,
+  under the hash of the copy). The kernel raises it once it is up, into the
+  header copy not being read, so a raise torn by power loss leaves the old
+  header (`slots_write.rs`, which the stage does not carry); `below_recorded`
+  is the stage test of an admitted kernel against it. Next, with the
+  the read path of the stage from the boot area: the stage says in its handoff when
+  the kernel it entered is below the recorded floor, and the kernel warns
+  at the boot menu, or refuses under the Hardened and Air-Gapped profiles.

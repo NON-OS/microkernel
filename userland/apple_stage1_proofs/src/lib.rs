@@ -33,6 +33,8 @@ pub mod ram_map;
 pub mod relocate;
 #[path = "../../../nonos-apple-stage1/src/slots.rs"]
 pub mod slots;
+#[path = "../../../nonos-apple-stage1/src/slots_write.rs"]
+pub mod slots_write;
 #[path = "../../../nonos-apple-stage1/src/start.rs"]
 pub mod start;
 // The boot of the kernel log font, at the path the stage gives it (src/sys.rs).

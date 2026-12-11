@@ -7,29 +7,38 @@
 //!
 //! The area starts with two copies of its header, at 0 and at HEADER_SPAN,
 //! so a write torn by power loss leaves the other copy whole; the copy with
-//! the higher sequence number whose own hash holds is the header. Each
-//! header names two slots, each a byte range of the area with the kernel
-//! generation, a state and, for a kernel on trial, the boots it has left.
+//! the higher sequence number whose own hash holds is the header, and each
+//! new header goes to the copy the current one is not in (`write_at`).
+//! Each header names two slots, each a byte range of the area with the
+//! kernel generation, a state and, for a kernel on trial, the boots it
+//! has left; and the recorded floor, the highest signed rollback index a
+//! kernel from this area has come up at (docs/apple/rollback.md, option 2).
 //! Little-endian throughout:
 //!
 //! | at | bytes | |
 //! |---|---|---|
-//! | 0 | 8 | `NONOSBA1` |
+//! | 0 | 8 | `NONOSBA2` |
 //! | 8 | 8 | sequence |
-//! | 16 | 64 x 2 | slot: start, length, generation (u64 each), tries (u8), state (u8), 6 zero, BLAKE3 of the image (32) |
-//! | 144 | 32 | BLAKE3 of bytes 0..144 |
+//! | 16 | 8 | recorded floor |
+//! | 24 | 64 x 2 | slot: start, length, generation (u64 each), tries (u8), state (u8), 6 zero, BLAKE3 of the image (32) |
+//! | 152 | 32 | BLAKE3 of bytes 0..152 |
 //!
 //! The kernel, not the stage, writes the header (the stage reads only):
-//! it takes a try from a trial slot before anything else it does, and marks
-//! the slot good once it has come up.
+//! it takes a try from a trial slot before anything else it does, marks
+//! the slot good once it has come up, and raises the recorded floor to its
+//! own index (slots_write.rs, which the stage does not carry). The floor here is a warning, not the guarantee:
+//! anything that can write the area can lower it, which is why the stage
+//! own compiled floor (admitted.rs) is the one that refuses.
 
-pub const MAGIC: [u8; 8] = *b"NONOSBA1";
+pub const MAGIC: [u8; 8] = *b"NONOSBA2";
 /// Where the second header copy starts, and where slots may begin.
 pub const HEADER_SPAN: u64 = 4096;
-pub const HEADER_LEN: usize = 176;
-const SLOT_AT: usize = 16;
-const SLOT_LEN: usize = 64;
-const HASHED: usize = SLOT_AT + 2 * SLOT_LEN;
+pub const HEADER_LEN: usize = 184;
+pub const FLOOR_AT: usize = 16;
+pub const SLOT_AT: usize = 24;
+pub const SLOT_LEN: usize = 64;
+/// The bytes the hash covers of the header.
+pub const HASHED: usize = SLOT_AT + 2 * SLOT_LEN;
 /// The largest kernel image a slot holds.
 pub const MAX_IMAGE: u64 = 512 << 20;
 
@@ -56,6 +65,8 @@ pub struct Slot {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Header {
     pub sequence: u64,
+    /// The highest signed rollback index a kernel from this area came up at.
+    pub floor: u64,
     pub slots: [Slot; 2],
 }
 
@@ -91,7 +102,7 @@ pub fn header(b: &[u8]) -> Option<Header> {
             blake3: s[32..64].try_into().ok()?,
         })
     };
-    Some(Header { sequence: u64_at(b, 8), slots: [slot(0)?, slot(1)?] })
+    Some(Header { sequence: u64_at(b, 8), floor: u64_at(b, FLOOR_AT), slots: [slot(0)?, slot(1)?] })
 }
 
 /// The header of an area whose first bytes are `first` and whose bytes
@@ -142,4 +153,11 @@ pub fn order(h: &Header, area_len: u64) -> ([Option<usize>; 2], usize) {
 /// cheap check before the signatures, which decide whether it boots.
 pub fn image_holds(s: &Slot, image: &[u8]) -> bool {
     image.len() as u64 == s.len && *blake3::hash(image).as_bytes() == s.blake3
+}
+
+/// Whether a kernel admitted at signed rollback index `index` is below the
+/// floor the area records: the stage says so in its handoff, and the
+/// kernel warns, or refuses under the Hardened and Air-Gapped profiles.
+pub fn below_recorded(h: &Header, index: u64) -> bool {
+    index < h.floor
 }

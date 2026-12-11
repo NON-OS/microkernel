@@ -4,9 +4,12 @@
 //! kernel it replaces, which stays as the fallback; a spent trial, a bad
 //! slot, one outside the area or over the headers, or a second slot over
 //! the same bytes, is never offered; and any bytes at all are read without
-//! a panic and never yield a slot outside the area.
+//! a panic and never yield a slot outside the area. The recorded floor:
+//! a kernel below it is flagged, it only rises, each raise goes to the copy
+//! not being read, and a raise torn by power loss leaves the old header.
 
 use crate::slots::*;
+use crate::slots_write::*;
 
 const AREA: u64 = 64 << 20;
 
@@ -21,8 +24,13 @@ fn slot(start: u64, len: u64, generation: u64, tries: u8, state: u8) -> [u8; 64]
 }
 
 fn bytes(sequence: u64, a: [u8; 64], b: [u8; 64]) -> Vec<u8> {
+    floored(sequence, 0, a, b)
+}
+
+fn floored(sequence: u64, floor: u64, a: [u8; 64], b: [u8; 64]) -> Vec<u8> {
     let mut h = MAGIC.to_vec();
     h.extend_from_slice(&sequence.to_le_bytes());
+    h.extend_from_slice(&floor.to_le_bytes());
     h.extend_from_slice(&a);
     h.extend_from_slice(&b);
     let sum = *blake3::hash(&h).as_bytes();
@@ -133,17 +141,18 @@ fn any_header_bytes_are_read_safely() {
             *b = next() as u8;
         }
         raw[..8].copy_from_slice(&MAGIC);
-        for at in [16 + 25, 16 + 64 + 25] {
+        for at in [SLOT_AT + 25, SLOT_AT + 64 + 25] {
             raw[at] %= 5;
         }
-        for at in (16 + 26..16 + 32).chain(16 + 64 + 26..16 + 64 + 32) {
+        for at in (SLOT_AT + 26..SLOT_AT + 32).chain(SLOT_AT + 64 + 26..SLOT_AT + 64 + 32) {
             raw[at] = if next() % 8 == 0 { 1 } else { 0 };
         }
-        let sum = *blake3::hash(&raw[..144]).as_bytes();
-        raw[144..].copy_from_slice(&sum);
+        let sum = *blake3::hash(&raw[..HASHED]).as_bytes();
+        raw[HASHED..].copy_from_slice(&sum);
         let area = next() % (1 << 34);
         for copy in [&raw[..], &raw[..next() as usize % HEADER_LEN]] {
             if let Some(h) = current(copy, &raw) {
+                assert_eq!(header(&encode(&h)), Some(h), "what is read encodes back");
                 let (o, n) = order(&h, area);
                 for i in o[..n].iter().flatten() {
                     let s = h.slots[*i];
@@ -154,4 +163,48 @@ fn any_header_bytes_are_read_safely() {
             }
         }
     }
+}
+
+/// The header the kernel writes is the header the stage reads, field for
+/// field, and its bytes are those of the layout: the floor at 16, the slots from 24.
+#[test]
+fn an_encoded_header_reads_back_and_matches_the_layout() {
+    let raw = floored(9, 42, slot(OLD, 4096, 7, 0, 2), slot(NEW, 8192, 8, 3, 1));
+    let h = header(&raw).unwrap();
+    assert_eq!((h.sequence, h.floor), (9, 42));
+    assert_eq!(encode(&h).to_vec(), raw);
+    assert_eq!(header(&encode(&h)), Some(h));
+}
+
+/// A kernel below the recorded floor is flagged; at or above it, not.
+#[test]
+fn a_kernel_below_the_recorded_floor_is_flagged() {
+    let h = header(&floored(1, 5, slot(OLD, 4096, 7, 0, 2), [0; 64])).unwrap();
+    assert!(below_recorded(&h, 4));
+    assert!(!below_recorded(&h, 5) && !below_recorded(&h, 6));
+}
+
+/// The floor only rises, each raise moves the sequence on and goes to the
+/// copy not holding the current header, and a raise torn mid-write leaves
+/// the header it replaced.
+#[test]
+fn the_floor_only_rises_into_the_other_copy() {
+    let h = header(&floored(4, 5, slot(OLD, 4096, 7, 0, 2), [0; 64])).unwrap();
+    assert_eq!(raised(&h, 5), None);
+    assert_eq!(raised(&h, 3), None);
+    let up = raised(&h, 6).unwrap();
+    assert_eq!((up.sequence, up.floor, up.slots), (5, 6, h.slots));
+    assert_ne!(write_at(up.sequence), write_at(h.sequence));
+    assert_eq!(raised(&Header { sequence: u64::MAX, ..h }, 9), None);
+    let mut area = vec![0u8; 2 * HEADER_SPAN as usize];
+    let put = |area: &mut Vec<u8>, at: u64, b: &[u8]| {
+        area[at as usize..at as usize + b.len()].copy_from_slice(b);
+    };
+    put(&mut area, write_at(h.sequence), &encode(&h));
+    let new = encode(&up);
+    put(&mut area, write_at(up.sequence), &new[..HEADER_LEN / 2]);
+    let read = |a: &[u8]| current(&a[..HEADER_LEN], &a[HEADER_SPAN as usize..]);
+    assert_eq!(read(&area), Some(h), "torn: the old header stands");
+    put(&mut area, write_at(up.sequence), &new);
+    assert_eq!(read(&area), Some(up));
 }
