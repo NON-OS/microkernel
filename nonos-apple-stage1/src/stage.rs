@@ -29,7 +29,6 @@ use core::ptr::{addr_of, addr_of_mut, read_volatile, write_volatile};
 use crate::adt::Adt;
 use crate::boot_args::{self, BootArgs};
 use crate::carry::{self, Carried};
-use crate::cpu;
 use crate::fbcon::Console;
 use crate::kernel_check::{self, Anchors, Refused};
 use crate::kernel_load;
@@ -38,6 +37,7 @@ use crate::machine::{self, Machine};
 use crate::mmu::{self, ENTRIES, SLOTS};
 use crate::start::{self, Write};
 use crate::{allocator, heap};
+use crate::{cpu, handoff_write};
 use crate::{CORES, STACK, STAGE1_CHECKIN, STAGE1_MPIDRS, STAGE1_SPIN, STAGE1_STACKS};
 
 /// Where the stage stopped, and why: the value left in `STAGE1_STATUS`.
@@ -76,6 +76,11 @@ pub enum Stop {
     KernelEntering = 0x58,
     /// RAM holds no 2 MiB block for the kernel clear of everything in use.
     NoKernelRoom = 0x59,
+    /// iBoot left no `random-seed` in `/chosen`, or a short one, and the
+    /// kernel has no other entropy on this machine to start from.
+    NoSeed = 0x5A,
+    /// The memory map for the kernel could not be written.
+    NoHandoffMap = 0x5B,
 }
 
 #[no_mangle]
@@ -153,6 +158,8 @@ impl Stop {
             Stop::KernelUnplaceable => b"the kernel is not an image the stage can place",
             Stop::KernelEntering => b"entering the kernel",
             Stop::NoKernelRoom => b"no room in RAM for the kernel clear of what is in use",
+            Stop::NoSeed => b"no random-seed in /chosen for the kernel's entropy",
+            Stop::NoHandoffMap => b"the kernel's memory map could not be written",
         }
     }
 }
@@ -370,7 +377,10 @@ pub fn run(args_at: u64, base: u64) -> ! {
             fb,
             (arena, arena_len),
         ];
-        load(&mut con, kernel, args.top_of_kernel_data, args.phys_base, ram_end, &avoid)
+        let entry =
+            load(&mut con, kernel, args.top_of_kernel_data, args.phys_base, ram_end, &avoid);
+        let handoff = hand_over(&mut con, &args, &adt, &m, (base, end), args_at, kernel, entry);
+        (entry, handoff)
     });
     // Caching off again before anything that runs with the MMU off reads
     // what was written: the tree, the data of the stage, the screen, and the
@@ -380,13 +390,52 @@ pub fn run(args_at: u64, base: u64) -> ! {
     // SAFETY: everything written with caching on was cleaned just above.
     unsafe { cpu::off() };
     status(4);
-    let Some(entry) = entry else { stop(&mut con, Stop::NoKernel) };
+    let Some((entry, handoff)) = entry else { stop(&mut con, Stop::NoKernel) };
     status(Stop::KernelEntering as u64);
     // SAFETY: the MMU and caches are off; the image of the kernel, its tree and
     // the spin table its secondaries wait on were cleaned to the point of
     // coherency with the MMU on; `entry` is inside the image `load` placed
-    // and wrote, and the tree is the one written above.
-    unsafe { cpu::enter(entry, addr_of!(FDT) as u64) }
+    // and wrote, the tree is the one written above, and the handoff and its
+    // map are in the image of the stage, cleaned with it.
+    unsafe { cpu::enter(entry, addr_of!(FDT) as u64, handoff) }
+}
+
+/// Write the handoff of the kernel (handoff_write.rs); its address, for x1.
+#[allow(clippy::too_many_arguments)]
+fn hand_over(
+    con: &mut Option<Console>,
+    args: &BootArgs,
+    adt: &Adt,
+    m: &Machine,
+    stage: (u64, u64),
+    args_at: u64,
+    kernel: &[u8],
+    entry: u64,
+) -> u64 {
+    use crate::ram_map::{LOADER_DATA, RESERVED};
+    let v = &args.video;
+    let kept = [
+        (stage.0, stage.1 - stage.0, LOADER_DATA),
+        (args_at, boot_args::HEADER_LEN as u64, LOADER_DATA),
+        (args.devtree, args.devtree_size, LOADER_DATA),
+        (v.base, v.stride.saturating_mul(v.height), RESERVED),
+    ];
+    let drawn = con.as_ref().map_or(0, |c| c.drawn_bytes() as u64);
+    let facts = handoff_write::Facts {
+        entry,
+        kernel,
+        seed: adt.path("/chosen").and_then(|n| n.prop("random-seed")),
+        dram: (m.dram_base, m.dram_size),
+        free: (args.top_of_kernel_data, args.phys_base.saturating_add(args.mem_size)),
+        kept: &kept,
+        video: v,
+        drawn_rows: drawn.checked_div(v.stride).unwrap_or(0),
+    };
+    match handoff_write::write(&facts) {
+        Ok(at) => at,
+        Err(handoff_write::Refused::NoSeed) => stop(con, Stop::NoSeed),
+        Err(handoff_write::Refused::NoMap) => stop(con, Stop::NoHandoffMap),
+    }
 }
 
 /// The carried image copied into the arena: from here on only the copy is

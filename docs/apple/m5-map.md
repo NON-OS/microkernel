@@ -62,9 +62,9 @@ undocumented), and NVMe queues over the MMIO of ANS.
 
 **A-FB.** iBoot leaves the panel lit at 2560x1664 and passes the
 framebuffer in its boot arguments. Today: stage 1 draws its console on it
-(`fbcon.rs`). Missing: the FDT stage 1 writes for the kernel carries no
-framebuffer, so the kernel cannot draw on the panel; the stage must pass
-the boot arguments' base, size, stride and format, and reserve the region.
+(`fbcon.rs`) and hands it to the kernel in the loader handoff at depth 32,
+Reserved in the memory map of the handoff. Missing: a panel left at depth 30,
+10 bits a channel, which the console of the kernel does not draw.
 
 **A-IN.** Nodes: `mtp@84600000`, `dockchannel-mtp@84B00000`
 (`dockchannel,t8002`), `dart-mtp@84800000`, `mtp-aop-mux`. Today: nothing.

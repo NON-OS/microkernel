@@ -35,12 +35,16 @@ mod carry;
 mod cpu;
 mod fbcon;
 mod fdt_write;
+mod handoff;
+mod handoff_write;
 mod heap;
 mod kernel_check;
 mod kernel_load;
 mod kernel_tree;
 mod machine;
+mod memory;
 mod mmu;
+mod ram_map;
 mod relocate;
 #[cfg(feature = "semihosting")]
 mod semihosting;

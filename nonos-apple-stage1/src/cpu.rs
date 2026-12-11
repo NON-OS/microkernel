@@ -134,19 +134,19 @@ pub unsafe fn off() {
 
 /// Enter the kernel by the arm64 boot protocol, as the UEFI loader does
 /// (nonos-bootloader/src/arch/aarch64/asm/enter_kernel.S): every exception
-/// masked, x0 the device tree, x1 to x3 zero, at the EL the stage runs at
-/// (EL2), whose kernel `_start` drops to EL1 itself. No loader handoff
-/// exists here, so x1 is zero, which the kernel reads as none.
+/// masked, x0 the device tree, x1 the loader handoff (handoff_write.rs), x2
+/// and x3 zero, at the EL the stage runs at (EL2), whose kernel `_start`
+/// drops to EL1 itself.
 ///
 /// # Safety
 /// The MMU and caches are off (`off`), everything the kernel reads before
 /// its own MMU is on was cleaned to the point of coherency, `entry` is the
-/// placed image physical entry and `fdt` the kernel tree.
-pub unsafe fn enter(entry: u64, fdt: u64) -> ! {
+/// the physical entry of placed image, `fdt` the kernel tree and `handoff`
+/// the record `handoff_write::write` returned.
+pub unsafe fn enter(entry: u64, fdt: u64, handoff: u64) -> ! {
     unsafe {
         asm!(
             "msr daifset, #0xf",
-            "mov x1, xzr",
             "mov x2, xzr",
             "mov x3, xzr",
             "dsb sy",
@@ -155,6 +155,7 @@ pub unsafe fn enter(entry: u64, fdt: u64) -> ! {
             // x4, not a register the lines above zero.
             in("x4") entry,
             in("x0") fdt,
+            in("x1") handoff,
             options(noreturn, nostack),
         )
     };

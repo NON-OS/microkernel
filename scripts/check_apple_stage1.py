@@ -37,7 +37,11 @@ the UEFI loader reads one from the ESP, appended past its .bss: the
 reporting test kernel (apple_stage1_test_kernel.py --entered). The stage
 must copy it, check the copy, place it in the 2 MiB block this script
 own model of the rule predicts, write its segments, zero its BSS and enter
-it at EL2 with the MMU off and x0 its tree, saying 0x58 last. The block is
+it at EL2 with the MMU off, x0 its tree and x1 its handoff, saying 0x58
+last. The handoff must carry the entry, a seed derived from /chosen
+random-seed and flagged as those of the firmware, the framebuffer iBoot left, and a
+memory map covering RAM in which nothing the kernel must keep is free; with
+no random-seed the stage must stop (0x5A). The block is
 filled with 0xA5 before the boot, so a BSS the kernel finds zero was zeroed
 by the stage; the stage overwrites the bytes iBoot loaded once copied, so a
 kernel that runs ran from the checked copy. The kernel reports what it was
@@ -97,6 +101,13 @@ STOP_NO_KERNEL = 0x50
 BAD_CARRY, KERNEL_IMAGE, KERNEL_SIGNER, KERNEL_SIGNATURE = 0x51, 0x52, 0x53, 0x54
 KERNEL_NO_PROOF, KERNEL_ATTESTATION = 0x55, 0x56
 KERNEL_UNPLACEABLE, KERNEL_ENTERING, NO_KERNEL_ROOM = 0x57, 0x58, 0x59
+NO_SEED = 0x5A
+# The entropy iBoot leaves in /chosen, and the handoff the stage writes
+# from it (src/boot/handoff/types: layout.rs and constants.rs).
+SEED = bytes(range(1, 65))
+HANDOFF_MAGIC, HANDOFF_VERSION, HANDOFF_LEN, MAP_ENTRY = 0x4E4F4E4F, 2, 2008, 40
+FB_AVAILABLE, RNG_FIRMWARE, BGRX = 1 << 6, 1 << 18, 3
+EFI_CONVENTIONAL, EFI_PAGE = 7, 0x1000
 # virt RAM starts here: the first byte of the backing file.
 VIRT_RAM = 0x4000_0000
 # The boot argument bytes the stage reads (boot_args::HEADER_LEN).
@@ -155,14 +166,16 @@ def adt_write(node, out):
         adt_write(child, out)
 
 
-def machine_adt():
-    """A two-core machine in the RAM of the virt, shaped as the tree of an M5 is."""
+def machine_adt(seed=SEED):
+    """A two-core machine in the RAM of the virt, shaped as the tree of an M5 is, with
+    `seed` as /chosen random-seed, or none."""
     cpu = lambda i, reg, running: adt_node(f"cpu{i}", [  # noqa: E731
         ("reg", u32(reg)), ("cpu-impl-reg", u64s(IMPL[i], 0x9010)),
         ("state", strs("running" if running else "waiting"))])
     tree = adt_node("device-tree", [("compatible", strs("NONOS-QEMU", "AppleARM")),
                                     ("#address-cells", u32(2)), ("#size-cells", u32(2))], [
-        adt_node("chosen", [("dram-base", u64s(RAM)), ("dram-size", u64s(RAM_SIZE))]),
+        adt_node("chosen", [("dram-base", u64s(RAM)), ("dram-size", u64s(RAM_SIZE))]
+                 + ([("random-seed", seed)] if seed else [])),
         adt_node("cpus", [], [cpu(0, 0x100, True), cpu(1, 0x0, False)]),
         adt_node("arm-io", [("compatible", strs("arm-io,t8142")), ("#address-cells", u32(2)),
                             ("#size-cells", u32(2)), ("ranges", u64s(0, 0, 1 << 32))], [
@@ -201,10 +214,11 @@ def symbol(elf, name):
     raise ValueError(f"{name} not in {elf}")
 
 
-def boot(qemu, stage, load, deadline, e2h=False, top=TOP, mem_size=RAM_SIZE, video=None, fill=()):
+def boot(qemu, stage, load, deadline, e2h=False, top=TOP, mem_size=RAM_SIZE, video=None, fill=(),
+         seed=SEED):
     """`fill`: (address, length) ranges of RAM set to 0xA5 before the boot."""
     tmp = Path(tempfile.mkdtemp())
-    adt = machine_adt()
+    adt = machine_adt(seed)
     (tmp / "adt.bin").write_bytes(adt)
     (tmp / "args.bin").write_bytes(boot_args(len(adt), top, mem_size, video))
     (tmp / "stub.bin").write_bytes(iboot_stub(ARGS, load + 0x800, e2h))
@@ -359,7 +373,51 @@ def model_block(top, ram_end, avoid, virt_min=KERNEL_TEXT, footprint=KERNEL_FOOT
         block = up(max(b + n for b, n in hit))
 
 
-def entered(tmp, block, avoid):
+def handed_over(tmp, x1, entry, top, video):
+    """What is wrong with the handoff the stage passed in x1, or nothing."""
+    h, m = tmp / "stage1-handoff.bin", tmp / "stage1-handoff-map.bin"
+    if not h.exists() or not m.exists():
+        return ["the stage wrote no handoff"]
+    bad, rec, raw = [], h.read_bytes(), m.read_bytes()
+    magic, version, size, flags, ep = struct.unpack_from("<IHHQQ", rec, 0)
+    if (magic, version, size, len(rec)) != (HANDOFF_MAGIC, HANDOFF_VERSION, HANDOFF_LEN, HANDOFF_LEN):
+        bad.append(f"handoff {magic:#x} v{version}, {size} bytes, is not the kernel's")
+    if x1 == 0 or x1 % 8:
+        bad.append(f"x1 {x1:#x} is no handoff address")
+    if ep != entry:
+        bad.append(f"handoff entry {ep:#x}, want {entry:#x}")
+    seed = rec[176:208]
+    if not flags & RNG_FIRMWARE or seed in (bytes(32), SEED[:32]):
+        bad.append("the seed is not derived from /chosen's random-seed and flagged as firmware's")
+    if rec[136 + 32] != 1:
+        bad.append("the handoff does not say the kernel's signatures held")
+    fb = struct.unpack_from("<QQIIII", rec, 24)
+    if video:
+        want = (video[0], video[1] * video[3], video[2], video[3], video[1], BGRX)
+        if not flags & FB_AVAILABLE or fb != want:
+            bad.append(f"framebuffer {fb}, want {want}")
+    elif flags & FB_AVAILABLE:
+        bad.append("a framebuffer handed over where iBoot left none")
+    ptr, esize, count = struct.unpack_from("<QII", rec, 64)
+    if esize != MAP_ENTRY or count * MAP_ENTRY != len(raw):
+        return bad + [f"memory map of {count} entries of {esize} bytes"]
+    runs = [struct.unpack_from("<IIQQQQ", raw, MAP_ENTRY * i) for i in range(count)]
+    at = RAM
+    for kind, _, start, _, pages, _ in runs:
+        if start != at:
+            bad.append(f"memory map run at {start:#x}, want {at:#x}")
+        at = start + pages * EFI_PAGE
+    if at < RAM + RAM_SIZE:
+        bad.append(f"memory map ends at {at:#x}, short of RAM's end")
+    free = [(r[2], r[2] + r[4] * EFI_PAGE) for r in runs if r[0] == EFI_CONVENTIONAL]
+    kept = [(x1, HANDOFF_LEN), (ptr, len(raw)), (RAM, top - RAM)]
+    kept += [(video[0], video[1] * video[3])] if video else []
+    if not free or any(b < e and s < b + n for s, e in free for b, n in kept):
+        bad.append(f"free RAM {[(hex(s), hex(e)) for s, e in free]} meets what the kernel must keep")
+    return bad
+
+
+def entered(tmp, block, avoid, top, video=None):
     """What is wrong with what the stage placed and what the kernel it
     entered reported, or nothing."""
     bad = []
@@ -379,7 +437,7 @@ def entered(tmp, block, avoid):
     rec = dict(zip(test_kernel.FIELDS, struct.unpack(f"<{len(test_kernel.FIELDS)}Q", record_file.read_bytes())))
     want = {
         "magic": struct.unpack("<Q", test_kernel.RECORD_MAGIC)[0],
-        "x0": fdt, "x1": 0, "x2": 0, "x3": 0,
+        "x0": fdt, "x2": 0, "x3": 0,
         "el": 2 << 2, "pc": p_entry, "fdt": FDT_MAGIC_LE, "bss": 0, "known": test_kernel.KNOWN,
     }
     for k, v in want.items():
@@ -389,7 +447,7 @@ def entered(tmp, block, avoid):
         bad.append(f"kernel entered with the MMU or data cache on (SCTLR_EL2 {rec['sctlr']:#x})")
     if fdt % 8:
         bad.append(f"tree at {fdt:#x} is not 8-byte aligned")
-    return bad
+    return bad + handed_over(tmp, rec["x1"], p_entry, top, video)
 
 
 def kernel_boots(a, image, unattested):
@@ -425,7 +483,7 @@ def kernel_boots(a, image, unattested):
                                 fill=[(block, KERNEL_TEXT + KERNEL_FOOTPRINT)])
         bad = judge(code, lines, tmp, load, a.elf, KERNEL_ENTERING, top, kept, arena_len,
                     exit=test_kernel.ENTERED_EXIT)
-        bad += entered(tmp, block, avoid)
+        bad += entered(tmp, block, avoid, top)
         check = tmp / "stage1-kernel-check.bin"
         if not check.exists():
             bad.append("no record of the kernel check")
@@ -457,7 +515,7 @@ def kernel_boots(a, image, unattested):
     code, lines, tmp = boot(a.qemu, str(raw), load, a.deadline, False, top, video=video,
                             fill=[(block, KERNEL_TEXT + KERNEL_FOOTPRINT)])
     bad = judge(code, lines, tmp, load, a.elf, KERNEL_ENTERING, top, kept, arena_len,
-                exit=test_kernel.ENTERED_EXIT) + entered(tmp, block, avoid)
+                exit=test_kernel.ENTERED_EXIT) + entered(tmp, block, avoid, top, video)
     if block == first:
         bad.append("the model did not move the block past the framebuffer")
     print(f"apple-stage1: a framebuffer on the kernel's block: "
@@ -473,6 +531,14 @@ def kernel_boots(a, image, unattested):
     ok = code == NO_KERNEL_ROOM and lines == want
     print("apple-stage1: RAM ending inside the kernel's block: "
           + (f"refused ({NO_KERNEL_ROOM:#x})" if ok else f"FAILED, exit {code}, {lines}"))
+    failed |= not ok
+
+    # No random-seed in /chosen: the kernel would have no entropy, refused.
+    code, lines, _ = boot(a.qemu, str(raw), load, a.deadline, False, top, seed=None)
+    want = [f"[STAGE1] status 0x{v:016x}" for v in (1, 2, 3, NO_SEED)]
+    ok = code == NO_SEED and lines == want
+    print("apple-stage1: no random-seed in /chosen: "
+          + (f"refused ({NO_SEED:#x})" if ok else f"FAILED, exit {code}, {lines}"))
     failed |= not ok
 
     for name, mutant, length, stop in mutants(image, unattested):

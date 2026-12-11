@@ -25,6 +25,8 @@ pub mod kernel_tree;
 pub mod machine;
 #[path = "../../../nonos-apple-stage1/src/mmu.rs"]
 pub mod mmu;
+#[path = "../../../nonos-apple-stage1/src/ram_map.rs"]
+pub mod ram_map;
 #[path = "../../../nonos-apple-stage1/src/relocate.rs"]
 pub mod relocate;
 #[path = "../../../nonos-apple-stage1/src/start.rs"]
@@ -44,6 +46,9 @@ pub mod signature_message;
 
 #[path = "../../../src/memory/iommu/reserved/range.rs"]
 pub mod reserved_range;
+
+#[cfg(test)]
+mod kernel_ram;
 
 // The parser of the kernel, at the path the kernel gives it: its visibility
 // names `crate::arch::fdt` (src/arch.rs).

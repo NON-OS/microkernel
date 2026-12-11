@@ -80,6 +80,21 @@ What it does so far, on the booting core:
   the first from top_of_kernel_data that touches nothing the stage still
   uses: itself and what it carries, its arguments, the Apple tree, the
   framebuffer and the arena.
+- `src/handoff_write.rs`, with the handoff types of the kernel mounted
+  (`src/handoff`, `src/memory`): the loader handoff the kernel takes from
+  x1. It carries the entry, the BLAKE3 digest of the kernel and that its
+  signatures held, the panel when its depth is 32 (BGRX, with the rows the
+  the console of the stage drew), and a seed for the entropy of the kernel: the M5 has
+  no RNDR, so it is `/chosen` `random-seed`, which iBoot leaves for XNU,
+  run through the key derivation of BLAKE3, flagged as those of the firmware, and
+  wiped from the Apple tree. With no seed, or one under 32 bytes, the stage
+  stops at 0x5A rather than enter a kernel that cannot start.
+- `src/ram_map.rs`: the memory map of the handoff, in EFI terms, from which the
+  kernel alone takes free RAM: Conventional only inside the window iBoot
+  leaves (top_of_kernel_data to the end of its RAM), less the stage
+  pages, its arguments and the Apple tree (Loader Data) and the
+  framebuffer (Reserved), each rounded out to pages; everything else in
+  DRAM Reserved.
 - `src/stage.rs`: the steps in order. With no kernel carried it stops after
   writing the tree of the kernel with the MMU off again, status 0x50. Carrying
   one, it first copies the image into the arena, which is sized to hold
@@ -87,12 +102,14 @@ What it does so far, on the booting core:
   placed and entered, so nothing can change between the check and the
   entry. It stops at the first refusal (0x51 a bad header, 0x52 the image,
   0x53 a signer, 0x54 a signature, 0x55 no proof, 0x56 the proof, 0x57 an
-  admitted kernel it cannot place, 0x59 no room for it). Otherwise it
+  admitted kernel it cannot place, 0x59 no room for it, 0x5A no seed,
+  0x5B no memory map). Otherwise it
   writes the segments of the kernel, zeroes what follows their file bytes,
   cleans the kernel and its own data to the point of coherency, turns the
   MMU and caches off, says 0x58 and enters the kernel as the loader does:
   at EL2, every exception masked, x0 the tree of the kernel (on an 8-byte
-  boundary), x1 to x3 zero. The kernel `_start` drops to EL1 itself. The
+  boundary), x1 the handoff, x2 and x3 zero. The kernel `_start` drops
+  to EL1 itself. The
   other cores stay on the spin table of the stage, which the tree names.
 
 What the stage does not do yet:
@@ -101,8 +118,8 @@ What the stage does not do yet:
   Mac has no TPM to keep the floor in, as the UEFI loader keeps it; until
   the stage has a place for one, an older signed kernel is admitted as
   readily as the newest.
-- Hand the kernel a boot report. It enters with x1 zero, no loader
-  handoff, so the kernel check of its loader finds no evidence and starts
+- Hand the kernel boot evidence. The firmware record of the handoff is left
+  empty, so the kernel check of its loader finds no evidence and starts
   no userspace. That refusal is that of the kernel, and correct; the stage
   report is a design waiting for review.
 
@@ -124,12 +141,15 @@ as the loader places one, and reports what it was handed: the stage must
 admit it, with its hash and rollback index, place it in the 2 MiB block
 the model predicts of the checker, clear of everything in use, and enter
 it. The kernel must find itself at its entry, at EL2 with the MMU and data
-cache off, x0 an 8-byte-aligned device tree and x1 to x3 zero, its data
+cache off, x0 an 8-byte-aligned device tree, x1 a handoff with its
+entry, a seed derived from `/chosen` random-seed, the framebuffer and a
+memory map in which nothing it must keep is free, x2 and x3 zero, its data
 intact and its BSS zero, though the checker filled that block with 0xA5
 before the boot. Under QEMU the stage overwrites the bytes iBoot loaded as
 soon as it has copied them, so every such boot also shows it ran the copy
 it checked. A framebuffer lying on that block must move the kernel past
-it; RAM ending one byte short of it must stop the stage at 0x59. Carrying
+it; RAM ending one byte short of it must stop the stage at 0x59, and an
+Apple tree with no random-seed at 0x5A. Carrying
 each of ten mutants, it must stop at the refusal of that mutant: a byte of
 the kernel, of either signature or of the proof changed, either signer id
 or the magic of the bundle changed, the magic of the footer changed, no proof, a
