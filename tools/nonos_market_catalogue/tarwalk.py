@@ -30,6 +30,8 @@ class Entry(NamedTuple):
     name: bytes
     kind: str
     body: bytes
+    # The piece of a larger file a file is, as an image member says.
+    piece: object = None
 
 
 KINDS = {0x30: "file", 0: "file", 0x37: "file", 0x31: "hardlink", 0x32: "symlink", 0x35: "dir"}
@@ -53,8 +55,8 @@ def walk(data: bytes) -> list:
             setattr(nxt, "path" if flag == 0x4C else "link", cstr(body))
         elif flag in KINDS:
             kind = KINDS[flag]
-            out.append(Entry(member(nxt.path if nxt.path is not None else name_of(head)), kind,
-                             body if kind == "file" else b""))
+            name = member(nxt.path if nxt.path is not None else name_of(head))
+            out.append(Entry(name, kind, body if kind == "file" else b"", nxt.piece if kind == "file" else None))
             nxt = tarpax.Overrides()
         elif flag != 0x67:
             nxt = tarpax.Overrides()

@@ -25,6 +25,8 @@ from typing import NamedTuple
 from .image_hash import digest
 
 IMAGE_MAGIC, LIST_MAGIC, VERSION = b"NONOSAI1", b"NONOSAC1", 1
+# nonos_app_image format.rs: an image whose members may carry pieces.
+VERSION_PIECES = 2
 HEADER_LEN = MEMBER_LEN = 64
 LIST_HEAD = 32
 MAX_MEMBERS, MAX_IMAGE, MAX_RAW = 1024, 1 << 30, 256 << 20
@@ -47,9 +49,11 @@ def shaped(p: Part) -> bool:
             and (p.codec != TAR or p.stored == p.tar))
 
 
-def build(parts: list) -> bytes:
-    """The image of `parts`, the listed package first; ValueError for any
-    part the parser of the device would refuse."""
+def build(parts: list, version: int = VERSION) -> bytes:
+    """The image of `parts`, the listed package first, of `version`;
+    ValueError for any part the parser of the device would refuse."""
+    if version not in (VERSION, VERSION_PIECES):
+        raise ValueError(f"an image is version {VERSION} or {VERSION_PIECES}")
     names = [p.name for p in parts]
     data_at = HEADER_LEN + MEMBER_LEN * len(parts) + sum(map(len, names))
     total = data_at + sum(len(p.stored) for p in parts)
@@ -57,7 +61,7 @@ def build(parts: list) -> bytes:
         raise ValueError(f"an image holds 1 to {MAX_MEMBERS} members and at most {MAX_IMAGE} bytes")
     if len(set(names)) != len(names) or not all(map(shaped, parts)):
         raise ValueError("a member is misnamed, named twice, or not a whole tar")
-    head = struct.pack("<8sHHHHII Q", IMAGE_MAGIC, VERSION, 0, len(parts), 0,
+    head = struct.pack("<8sHHHHII Q", IMAGE_MAGIC, version, 0, len(parts), 0,
                        sum(map(len, names)), 0, total).ljust(HEADER_LEN, b"\0")
     rows = b"".join(struct.pack("<QQHBB12x", len(p.stored), len(p.tar), len(p.name), p.codec,
                                 int(i == 0)) + digest(p.tar) for i, p in enumerate(parts))

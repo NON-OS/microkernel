@@ -18,15 +18,21 @@
 and the measurement it pins, unsigned. the signing step of the project adds the
 publisher signature; nothing here holds a key."""
 
+from . import image_format
+
 FORMAT = "nonos.app-image-entry.v1"
+# An entry for an image whose members carry pieces names its version, which
+# a device that does not place pieces refuses; one with none is as it was.
+FORMAT_PIECES = "nonos.app-image-entry.v2"
 PREFIX = "nonos-image-"
 
 
 def entry(name: str, built: dict, mirror_host: str, chunk: int) -> dict:
     root = built["measurement"].hex()
     version = dict(built["packages"])[name]
-    return {
-        "format": FORMAT,
+    pieced = built.get("version", image_format.VERSION) == image_format.VERSION_PIECES
+    out = {
+        "format": FORMAT_PIECES if pieced else FORMAT,
         "listing_id": f"linux.{PREFIX}{name}",
         "name": name,
         "version": version,
@@ -45,3 +51,6 @@ def entry(name: str, built: dict, mirror_host: str, chunk: int) -> dict:
             for p in built["members"]
         ],
     }
+    if pieced:
+        out["image_version"] = image_format.VERSION_PIECES
+    return out

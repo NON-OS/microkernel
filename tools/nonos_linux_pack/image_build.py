@@ -70,20 +70,23 @@ def carried_out(name: str, tar: bytes, image: list) -> bytes:
 
 
 def build(ix: Index, mirror: str, cache: Path, name: str, extras: tuple, chunk: int, gtk: bool = True,
-          shipped: Path = None) -> dict:
+          shipped: Path = None, program: str = None) -> dict:
     """The image, its chunk list, the measurement and what went in: the
     the members of the closure, each without the files the NONOS image carries
     (image_carried.py), then the files `shipped` holds (image_files.py), then
     The caches of GTK when the closure carries GTK
-    tools and `gtk` asks for them (image_gtk.py)."""
+    tools and `gtk` asks for them (image_gtk.py). `program` is the listed
+    the program of the package, whose member goes first when that package is cut."""
     pkgs = image_closure.closure(ix, name, extras)
     image = image_carried.carried()
-    parts = image_members.members([(p.name, carried_out(p.name, files(mirror, cache, p), image)) for p in pkgs])
+    packages = [(p.name, carried_out(p.name, files(mirror, cache, p), image)) for p in pkgs]
+    parts = image_members.members(packages, program)
     if shipped is not None:
         parts = parts + [image_files.member(shipped)]
     extra = image_gtk.caches(parts) if gtk else None
     parts = parts + [extra] if extra else parts
-    image = image_format.build(parts)
+    version = image_members.version(parts)
+    image = image_format.build(parts, version)
     listing = image_format.chunk_list(image, chunk)
     return {
         "image": image,
@@ -91,4 +94,5 @@ def build(ix: Index, mirror: str, cache: Path, name: str, extras: tuple, chunk: 
         "measurement": image_format.measurement(listing),
         "packages": [(p.name, p.version) for p in pkgs],
         "members": parts,
+        "version": version,
     }

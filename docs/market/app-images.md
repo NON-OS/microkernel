@@ -66,6 +66,39 @@ fetches it in 4 MiB chunks. An image is kept no larger than the one the
 mirror already serves for it, so a re-pin never asks more of the content
 host.
 
+## Files larger than a pack
+
+A package is placed as packs, one store object each, and a store object
+holds 64 MiB. A package larger than that is cut between its files into
+several members (`<package>.p2`, `<package>.p3`...), and a single file no
+member can hold, such as the library of LLVM, is cut into pieces:
+
+- each piece is a tar entry of the path of the file, after a pax record
+  `NONOS.piece=<number> <count> <at> <whole> <digest>`, the digest the first
+  16 bytes of the whole file BLAKE3 (`tools/nonos_linux_pack/image_pieces.py`);
+- every piece but the last is whole 4 KiB pages, sized so a member holding
+  it alone is one pack, and two pieces of one file never share a member;
+- the device packs each piece as a file of a version 3 pack, which records
+  where it sits in the whole (`nonos_linux_pack` piece.rs), serves the whole
+  from every pack that holds a piece of it once they make one whole, and
+  vouches for the whole once its last piece is in.
+
+An image with a piece is version 2 (`nonos_app_image` VERSION_PIECES), and
+its entry is `nonos.app-image-entry.v2` with `"image_version": 2`. A device
+that does not place pieces refuses such an image whole, and the device
+places a piece only from such an image: an apk or a version 1 image
+member carrying the record is refused. An image with no piece is version 1,
+byte for byte what it was, so no measurement moves.
+
+The listed package may be cut too: the member carrying its `--program` goes
+first, as the member the device places under the name of the listing, and its
+other parts follow it. A listed package that needs more than one member and
+names no program, or whose program would be cut into pieces, is refused.
+
+A library is mapped executable only whole, up to the 256 MiB a run reads a
+program in (`capsule_linux` program_max.rs), which the shared library of LLVM is
+inside; a larger one is installed and read, and is not vouched.
+
 ## Publishing a new image
 
 Place `<measurement>.image` and `<measurement>.chunks` on the package mirror

@@ -102,12 +102,10 @@ class Split(unittest.TestCase):
             self.assertEqual(len(p) % 512, 0)
         self.assertEqual(image_split.names("x", 3), ["x", "x.p2", "x.p3"])
 
-    def test_the_listed_package_is_never_cut_and_a_file_no_pack_holds_is_refused(self):
+    def test_the_listed_package_is_cut_only_with_its_program_named_and_a_bad_tar_is_refused(self):
         big = {f"usr/share/x/{i}": bytes([i]) * (40 << 20) for i in range(2)}
         with self.assertRaises(ValueError):
             image_split.split(image_vector.tar(big), held=True)
-        with self.assertRaises(ValueError):
-            image_split.split(image_vector.tar({"usr/share/huge": bytes(70 << 20)}), held=False)
         with self.assertRaises(ValueError):
             image_split.entries(b"x" * 512)
 

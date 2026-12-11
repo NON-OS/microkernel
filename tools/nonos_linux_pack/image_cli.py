@@ -56,7 +56,7 @@ def main(argv) -> int:
     try:
         ix = image_build.index(a.mirror, cache)
         built = image_build.build(ix, a.mirror, cache, a.package, tuple(a.extras), a.chunk, not a.no_gtk_caches,
-                                  a.files)
+                                  a.files, a.program)
     except ValueError as why:
         print(f"nonos-linux-pack image: {a.package}: {why}")
         return 1

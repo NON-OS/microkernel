@@ -21,6 +21,8 @@ and stored xz-compressed when that is smaller."""
 
 import lzma
 
+from nonos_market_catalogue import tarwalk
+
 from . import image_format, image_split
 
 # One preset, one check, one thread: the same tar gives the same stream on
@@ -33,13 +35,22 @@ def stored(tar: bytes) -> tuple:
     return (image_format.XZ, packed) if len(packed) < len(tar) else (image_format.TAR, tar)
 
 
-def members(packages: list) -> list:
+def members(packages: list, program: str = None) -> list:
     """`packages` is [(name, files tar)], the listed package first. Each
-    becomes one member, or several when its files need more than one pack."""
+    becomes one member, or several when its files need more than one pack;
+    the listed package first is the one carrying `program`, its path."""
     parts = []
+    named = program.lstrip("/").encode() if program else None
     for i, (name, tar) in enumerate(packages):
-        cuts = image_split.split(tar, held=i == 0)
+        cuts = image_split.split(tar, held=i == 0, program=named if i == 0 else None)
         for member, cut in zip(image_split.names(name, len(cuts)), cuts):
             codec, body = stored(cut)
             parts.append(image_format.Part(member.encode(), codec, cut, body))
     return parts
+
+
+def version(parts: list) -> int:
+    """The image version `parts` need: VERSION_PIECES when a member carries
+    a piece of a file, else VERSION, so an image with none is as it was."""
+    pieced = any(e.piece is not None for p in parts for e in tarwalk.files(p.tar))
+    return image_format.VERSION_PIECES if pieced else image_format.VERSION

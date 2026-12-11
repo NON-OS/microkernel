@@ -31,8 +31,9 @@ MAX_ENTRIES = 65536
 MAX_FILE = 1 << 28
 HEADER_LEN, ENTRY_LEN, DATA_ALIGN, FILE_ALIGN = 64, 48, 4096, 64
 # Version 2 (format.rs): one 16-byte digest for each 4 KiB page of each file,
-# after the names; a file of a page or more starts on a page.
-PAGE, DIGEST_LEN = 4096, 16
+# after the names; a file of a page or more starts on a page. Version 3: a
+# 48-byte record for each piece of a larger file, after the digests.
+PAGE, DIGEST_LEN, PIECE_LEN = 4096, 16, 48
 # src/security/local_build/trailer.rs TRAILER_LEN, and install/market/minted.rs TRAILER.
 TRAILER_LEN = 8 + 32 + 32
 TRAILER = b".zk_trailer.bin"
@@ -42,25 +43,39 @@ def up(n: int, to: int) -> int:
     return -(-n // to) * to
 
 
-def sizes(files: bytes, held: bool = False) -> dict:
-    """Every name the pack holds and its length, as install/place/packed.rs
+def kept(files: bytes, held: bool = False) -> dict:
+    """Every file the pack holds, name to entry, as install/place/packed.rs
     gathers them: names the installer passes over (a leading `.`) are not,
     nor, when `held`, the programs it writes beside the pack."""
-    kept = {e.name: e.body for e in tarwalk.files(files) if not e.name.startswith(b".")}
-    kept = {n: b for n, b in kept.items() if not (held and b.startswith(b"\x7fELF"))}
-    out = {name: len(body) for name, body in kept.items()}
-    out.update({n + TRAILER: TRAILER_LEN for n, b in kept.items() if b.startswith(b"\x7fELF")})
+    out = {e.name: e for e in tarwalk.files(files) if not e.name.startswith(b".")}
+    return {n: e for n, e in out.items() if not (held and loose(e))}
+
+
+def loose(e) -> bool:
+    """The program of a held package, written beside its pack; a piece is no
+    program on its own and is packed whatever is held."""
+    return e.body.startswith(b"\x7fELF") and e.piece is None
+
+
+def sizes(files: bytes, held: bool = False) -> dict:
+    """Every name the pack holds and its length, with the trailer the
+    installer mints beside each ELF that is not a piece."""
+    files_of = kept(files, held)
+    out = {name: len(e.body) for name, e in files_of.items()}
+    elf = [n for n, e in files_of.items() if e.body.startswith(b"\x7fELF") and e.piece is None]
+    out.update({n + TRAILER: TRAILER_LEN for n in elf})
     return out
 
 
 def pack_len(files: bytes, held: bool = False) -> int:
-    kept = sizes(files, held)
-    names = sorted(kept)
-    table = DIGEST_LEN * sum(up(n, PAGE) // PAGE for n in kept.values())
+    kept_sizes = sizes(files, held)
+    names = sorted(kept_sizes)
+    pieces = sum(e.piece is not None for e in kept(files, held).values())
+    table = DIGEST_LEN * sum(up(n, PAGE) // PAGE for n in kept_sizes.values()) + PIECE_LEN * pieces
     end = up(HEADER_LEN + ENTRY_LEN * len(names) + sum(map(len, names)) + table, DATA_ALIGN)
     for name in names:
-        if kept[name]:
-            end = up(end, PAGE if kept[name] >= PAGE else FILE_ALIGN) + kept[name]
+        if kept_sizes[name]:
+            end = up(end, PAGE if kept_sizes[name] >= PAGE else FILE_ALIGN) + kept_sizes[name]
     return end
 
 

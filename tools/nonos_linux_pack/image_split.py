@@ -19,9 +19,17 @@ files make one pack (userland/nonos_linux_pack MAX_PACK) and its tar stays
 within PART_RAW, so the install role decompresses and packs it inside its
 heap. A cut falls only between entries, and an entry keeps the pax or
 long-name records before it, so every member is the bytes of the package
-in its own order, and the device reads each as it reads the package."""
+in its own order, and the device reads each as it reads the package. A
+file no member holds is cut into pieces (image_pieces.py), each one an
+entry of its own.
 
-from nonos_market_catalogue import pack_size
+The listed package is cut too when it needs more than one pack: the member
+carrying its program goes first, as the listed one the device places under
+the listing name, and the rest follow as its other parts."""
+
+from nonos_market_catalogue import pack_size, tarwalk
+
+from . import image_pieces
 
 BLOCK = 512
 END = b"\0" * (2 * BLOCK)
@@ -62,28 +70,60 @@ def fits(tar: bytes, held: bool) -> bool:
     return pack_size.pack_len(tar, held) <= pack_size.MAX_PACK
 
 
-def split(tar: bytes, held: bool) -> list:
+def units(tar: bytes) -> list:
+    """Each entry, or its pieces when no member holds it alone, with the
+    name a piece is of (None for an entry whole)."""
+    out = []
+    for e in entries(tar):
+        if image_pieces.fits_alone(e, PART_RAW):
+            out.append((e, None))
+            continue
+        found = tarwalk.walk(e + END)
+        if len(found) != 1 or found[0].kind != "file":
+            raise ValueError("one of its entries is larger than a member holds and is no file")
+        out.extend((p, found[0].name) for p in image_pieces.cut(found[0].name, found[0].body))
+    return out
+
+
+def greedy(units_of: list, held: bool) -> list:
+    """`units_of` in order, as few member tars as hold them, each ending in
+    two zero blocks. Two pieces of one file never share a member: a member
+    holds one file at a name, as the device packs it."""
+    parts, cur, named = [], b"", set()
+    for e, piece_of in units_of:
+        grown = cur + e
+        if cur and (len(grown) + len(END) > PART_RAW or not fits(grown + END, held) or piece_of in named):
+            parts.append(cur + END)
+            grown, named = e, set()
+        cur = grown
+        if piece_of is not None:
+            named.add(piece_of)
+    return parts + [cur + END]
+
+
+def split(tar: bytes, held: bool, program: bytes = None) -> list:
     """The tar whole when one member holds it, else member tars that each
     end in two zero blocks.
     `held` says the package is the listed one, whose programs land beside
-    its pack. ValueError when one entry alone cannot be packed."""
-    parts, cur = [], b""
-    for e in entries(tar):
-        grown = cur + e
-        if cur and (len(grown) + len(END) > PART_RAW or not fits(grown + END, held)):
-            parts.append(cur + END)
-            grown = e
-        if len(grown) + len(END) > PART_RAW or not fits(grown + END, held):
-            raise ValueError("one of its files is larger than a member holds")
-        cur = grown
-    if not parts:
+    the pack of the member that carries `program`, its path in the package;
+    that member comes first. ValueError when the listed package needs more
+    than one member and names no program, or its program is cut."""
+    if fits(tar, held) and len(tar) <= PART_RAW:
         # Uncut, a package is its own tar, the bytes the device reads today.
         return [tar]
-    parts.append(cur + END)
-    if held:
-        # The device records the program of the listed package from one member.
-        raise ValueError("the listed package needs more than one pack")
-    return parts
+    # Cut, only the listed member holds its programs beside its pack, and
+    # which that is is known once cut: every member is cut as one that
+    # packs its programs, which holds no less.
+    parts = greedy(units(tar), False)
+    if not held:
+        return parts
+    if program is None:
+        raise ValueError("the listed package needs more than one pack, and names no program to place first")
+    carries = [i for i, p in enumerate(parts) if any(e.name == program and e.piece is None for e in tarwalk.files(p))]
+    if len(carries) != 1:
+        raise ValueError(f"its program {program.decode(errors='replace')} is not in one member whole")
+    first = carries[0]
+    return [parts[first]] + parts[:first] + parts[first + 1:]
 
 
 def names(package: str, count: int) -> list:

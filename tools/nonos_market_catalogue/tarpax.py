@@ -14,13 +14,17 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Pax extended headers, as install/tar_pax.rs reads them: `length
-key=value\\n` records, of which `path` is taken."""
+key=value\\n` records, of which `path` is taken, and an image member piece
+record (tarpiece.py)."""
+
+from . import tarpiece
 
 
 class Overrides:
     def __init__(self):
         self.path = None
         self.link = None
+        self.piece = None
 
 
 def decimal(text: bytes):
@@ -49,4 +53,6 @@ def read(body: bytes, into: Overrides) -> None:
         key, eq, value = record.partition(b"=")
         if eq and key == b"path":  # linkpath too in Rust; nothing here reads a link
             into.path = value
+        elif eq and key == tarpiece.KEY:
+            into.piece = tarpiece.read(value)
         at = end
