@@ -36,8 +36,8 @@ namespace NonosExtraction.AssignCommandRule
 theorem the_while_sizing_wrapper_is_its_method (a : Std.U16) :
     while_sizing a = command_rule.while_sizing a := rfl
 
-theorem the_after_assign_wrapper_is_its_method (a : Std.U16) :
-    after_assign a = command_rule.after_assign a := rfl
+theorem the_after_assign_wrapper_is_its_method (a : Std.U16) (b c : Bool) :
+    after_assign a b c = command_rule.after_assign a b c := rfl
 
 /-! ### Axiom profile -/
 
@@ -78,5 +78,15 @@ theorem sizing_decodes_nothing (f r io mem : Std.U16) (h : while_sizing f = ok r
     clear_bits f (io ||| mem) mem (fun i hi => or_covers_right io mem i hi)⟩
 
 #print axioms NonosExtraction.AssignCommandRule.sizing_decodes_nothing
+
+/-- **No decoder without a placed BAR (NKA-2026-040).** With no BAR of
+    either kind holding an address, the boot pass writes back the Command
+    value it found: it turns on no decoder. -/
+theorem nothing_placed_turns_nothing_on (f : Std.U16) :
+    after_assign f false false = ok f := by
+  unfold after_assign command_rule.after_assign
+  simp only [Bool.false_eq_true, if_false, lift, bind_tc_ok]
+
+#print axioms NonosExtraction.AssignCommandRule.nothing_placed_turns_nothing_on
 
 end NonosExtraction.AssignCommandRule

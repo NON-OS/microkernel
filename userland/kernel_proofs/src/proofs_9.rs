@@ -99,3 +99,7 @@ pub(crate) mod formal_model;
 /// A dying process releases its reply name only while it owns it (H-19).
 #[path = "reply_owner/mod.rs"]
 pub mod reply_owner;
+
+/// A Command write leaves the latched error bits of Status as they are (NKA-2026-040).
+#[path = "pci_half_write/mod.rs"]
+pub mod pci_half_write;

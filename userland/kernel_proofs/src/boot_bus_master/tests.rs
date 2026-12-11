@@ -24,17 +24,26 @@ const BUS_MASTER: u16 = 1 << 2;
 fn the_boot_pass_never_turns_bus_mastering_on() {
     // Every value a Command register can hold: Bus Master leaves as it came.
     for found in 0..=u16::MAX {
-        assert_eq!(after_assign(found) & BUS_MASTER, found & BUS_MASTER, "found {found:#06x}");
+        for (io, mem) in [(false, false), (true, false), (false, true), (true, true)] {
+            let left = after_assign(found, io, mem);
+            assert_eq!(left & BUS_MASTER, found & BUS_MASTER, "found {found:#06x}");
+        }
         assert_eq!(while_sizing(found) & BUS_MASTER, found & BUS_MASTER, "found {found:#06x}");
     }
 }
 
 #[test]
-fn the_decoders_are_off_while_sizing_and_on_after() {
-    for found in [0u16, DECODERS, BUS_MASTER, 0x0407, 0xFFFF] {
+fn the_decoders_are_off_while_sizing_and_on_only_where_a_bar_is_placed() {
+    // Every Command value and every pair of placed kinds (NKA-2026-040).
+    for found in 0..=u16::MAX {
         assert_eq!(while_sizing(found) & DECODERS, 0);
-        assert_eq!(after_assign(found) & DECODERS, DECODERS);
-        // Nothing else the register held is touched.
-        assert_eq!(after_assign(found) & !DECODERS, found & !DECODERS);
+        for (io, mem) in [(false, false), (true, false), (false, true), (true, true)] {
+            let left = after_assign(found, io, mem);
+            assert_eq!(left & IO_SPACE != 0, io || found & IO_SPACE != 0, "{found:#06x} io {io}");
+            assert_eq!(left & MEMORY_SPACE != 0, mem || found & MEMORY_SPACE != 0, "{found:#06x}");
+            // Nothing else the register held is touched.
+            assert_eq!(left & !DECODERS, found & !DECODERS);
+        }
     }
+    assert_eq!(after_assign(0, false, false), 0, "no placed BAR, no decoder turned on");
 }

@@ -11,7 +11,7 @@ pub fn while_sizing(found: u16) -> u16 {
     command_rule::while_sizing(found)
 }
 
-pub fn after_assign(found: u16) -> u16 {
-    command_rule::after_assign(found)
+pub fn after_assign(found: u16, io_placed: bool, mem_placed: bool) -> u16 {
+    command_rule::after_assign(found, io_placed, mem_placed)
 }
 

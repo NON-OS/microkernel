@@ -21,6 +21,7 @@
 //! what the platform published, so this reads real config space on a board
 //! that has no I/O ports at all.
 
+use super::half_write::merge16;
 use crate::drivers::pci::{read32_unchecked, write32_unchecked};
 
 pub(super) fn read32(bus: u8, device: u8, function: u8, offset: u8) -> u32 {
@@ -41,14 +42,10 @@ pub(super) fn read8(bus: u8, device: u8, function: u8, offset: u8) -> u8 {
     ((word >> ((offset & 3) * 8)) & 0xFF) as u8
 }
 
-/// Read the containing dword, replace the half we own and write it back.
-///
-/// Config space tolerates a narrower write, but the accessor underneath deals
-/// in dwords, so this keeps the neighbouring half as it was.
+/// Read the containing dword, replace the half we own and write it back,
+/// with the neighbouring half as `half_write::merge16` keeps it.
 pub(super) fn write16(bus: u8, device: u8, function: u8, offset: u8, value: u16) {
     let aligned = offset & 0xFC;
-    let shift = (offset & 2) * 8;
     let word = read32(bus, device, function, aligned);
-    let cleared = word & !(0xFFFFu32 << shift);
-    write32(bus, device, function, aligned, cleared | ((value as u32) << shift));
+    write32(bus, device, function, aligned, merge16(word, offset, value));
 }

@@ -28,8 +28,8 @@ theorem bus_pci_assign_command_rule_while_sizing_never_fails (found : Std.U16) :
 /-- `after_assign` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
-theorem bus_pci_assign_command_rule_after_assign_never_fails (found : Std.U16) :
-    bus.pci.assign.command_rule.after_assign found ⦃ _ => True ⦄ := by
+theorem bus_pci_assign_command_rule_after_assign_never_fails (found : Std.U16) (io_placed : Bool) (mem_placed : Bool) :
+    bus.pci.assign.command_rule.after_assign found io_placed mem_placed ⦃ _ => True ⦄ := by
   first
   | no_sorry (unfold bus.pci.assign.command_rule.after_assign; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
   | no_sorry (simp [bus.pci.assign.command_rule.after_assign, lift])

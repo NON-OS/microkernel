@@ -15,23 +15,20 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The command register the boot pass leaves on each function (K10a),
-//! pure: its decoders on, so it can be enumerated and claimed, and Bus
+//! pure: its decoders as `command_rule::after_assign` set them, and Bus
 //! Master never set. A function firmware left mastering is stopped, so an
 //! engine it left armed (a PXE NIC still receiving) masters nothing until
 //! a driver has stopped it and turned Bus Master on through its claim. A
 //! display keeps the bit as found: the scanout of the firmware, which the boot
 //! console draws on, reads through it. kernel_proofs::bus::boot_command.
 
-pub(super) const IO_SPACE: u16 = 1 << 0;
-pub(super) const MEMORY_SPACE: u16 = 1 << 1;
 pub(super) const BUS_MASTER: u16 = 1 << 2;
 pub(super) const CLASS_DISPLAY: u8 = 0x03;
 
 pub(super) const fn boot_command(found: u16, class: u8) -> u16 {
-    let decoding = found | IO_SPACE | MEMORY_SPACE;
     if class == CLASS_DISPLAY {
-        decoding
+        found
     } else {
-        decoding & !BUS_MASTER
+        found & !BUS_MASTER
     }
 }

@@ -19,6 +19,7 @@ mod boot_command;
 mod carve;
 pub(crate) mod command_rule;
 mod device;
+pub(crate) mod half_write;
 mod run;
 mod size;
 mod window;

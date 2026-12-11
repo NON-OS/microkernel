@@ -34,12 +34,21 @@ def command_rule.while_sizing (found : Std.U16) : Result Std.U16 := do
   ok (found &&& i3)
 
 /-- [nonos_x_assign_command_rule::command_rule::after_assign]:
-    Source: 'src/../../../../../src/bus/pci/assign/command_rule.rs', lines 33:0-35:1 -/
-def command_rule.after_assign (found : Std.U16) : Result Std.U16 := do
-  let i ← command_rule.IO_SPACE
-  let i1 ← lift (found ||| i)
-  let i2 ← command_rule.MEMORY_SPACE
-  ok (i1 ||| i2)
+    Source: 'src/../../../../../src/bus/pci/assign/command_rule.rs', lines 36:0-45:1 -/
+def command_rule.after_assign
+  (found : Std.U16) (io_placed : Bool) (mem_placed : Bool) :
+  Result Std.U16
+  := do
+  let on ←
+    if io_placed
+    then do
+         let i ← command_rule.IO_SPACE
+         ok (found ||| i)
+    else ok found
+  if mem_placed
+  then let i ← command_rule.MEMORY_SPACE
+       ok (on ||| i)
+  else ok on
 
 /-- [nonos_x_assign_command_rule::while_sizing]:
     Source: 'src/lib.rs', lines 10:0-12:1
@@ -50,7 +59,10 @@ def while_sizing (found : Std.U16) : Result Std.U16 := do
 /-- [nonos_x_assign_command_rule::after_assign]:
     Source: 'src/lib.rs', lines 14:0-16:1
     Visibility: public -/
-def after_assign (found : Std.U16) : Result Std.U16 := do
-  command_rule.after_assign found
+def after_assign
+  (found : Std.U16) (io_placed : Bool) (mem_placed : Bool) :
+  Result Std.U16
+  := do
+  command_rule.after_assign found io_placed mem_placed
 
 end nonos_x_assign_command_rule

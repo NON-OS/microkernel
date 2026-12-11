@@ -37,12 +37,20 @@ def bus.pci.assign.command_rule.while_sizing
   ok (found &&& i3)
 
 /-- [nonos_m_bus_pci_assign_command_rule::bus::pci::assign::command_rule::after_assign]:
-    Source: 'src/bus/pci/assign/../../../../../../../../src/bus/pci/assign/command_rule.rs', lines 33:0-35:1 -/
+    Source: 'src/bus/pci/assign/../../../../../../../../src/bus/pci/assign/command_rule.rs', lines 36:0-45:1 -/
 def bus.pci.assign.command_rule.after_assign
-  (found : Std.U16) : Result Std.U16 := do
-  let i ← bus.pci.assign.command_rule.IO_SPACE
-  let i1 ← lift (found ||| i)
-  let i2 ← bus.pci.assign.command_rule.MEMORY_SPACE
-  ok (i1 ||| i2)
+  (found : Std.U16) (io_placed : Bool) (mem_placed : Bool) :
+  Result Std.U16
+  := do
+  let on ←
+    if io_placed
+    then do
+         let i ← bus.pci.assign.command_rule.IO_SPACE
+         ok (found ||| i)
+    else ok found
+  if mem_placed
+  then let i ← bus.pci.assign.command_rule.MEMORY_SPACE
+       ok (on ||| i)
+  else ok on
 
 end nonos_m_bus_pci_assign_command_rule

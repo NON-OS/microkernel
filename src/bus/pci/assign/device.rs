@@ -17,10 +17,10 @@
 use super::access::{read16, read32, write16, write32};
 use super::boot_command::boot_command;
 use super::command_rule::{after_assign, while_sizing};
+use super::half_write::COMMAND;
 use super::size::size_bar;
 use super::window::{alloc_io, alloc_mmio};
 
-const COMMAND: u8 = 0x04;
 const FIRST_BAR: u8 = 0x10;
 const BAR_COUNT: u8 = 6;
 
@@ -34,6 +34,7 @@ pub(super) fn assign_device(bus: u8, device: u8, function: u8) -> bool {
     write16(bus, device, function, COMMAND, while_sizing(command));
 
     let mut assigned = false;
+    let (mut io_placed, mut mem_placed) = (false, false);
     let mut index = 0;
     while index < BAR_COUNT {
         let offset = FIRST_BAR + index * 4;
@@ -45,6 +46,8 @@ pub(super) fn assign_device(bus: u8, device: u8, function: u8) -> bool {
         let current = read32(bus, device, function, offset);
         let occupied = if bar.is_io { current & !0x3 } else { current & !0xF };
         if occupied != 0 {
+            io_placed |= bar.is_io;
+            mem_placed |= !bar.is_io;
             index += if bar.is_64bit { 2 } else { 1 };
             continue;
         }
@@ -57,13 +60,17 @@ pub(super) fn assign_device(bus: u8, device: u8, function: u8) -> bool {
                 write32(bus, device, function, offset + 4, (base >> 32) as u32);
             }
             assigned = true;
+            io_placed |= bar.is_io;
+            mem_placed |= !bar.is_io;
         }
 
         index += if bar.is_64bit { 2 } else { 1 };
     }
 
-    // Decoders on; Bus Master never set, and off but on a display (K10a).
+    // A decoder on where a BAR of its kind holds an address; Bus Master never
+    // set, and off but on a display (K10a).
     let class = (read32(bus, device, function, 0x08) >> 24) as u8;
-    write16(bus, device, function, COMMAND, boot_command(after_assign(command), class));
+    let decoding = after_assign(command, io_placed, mem_placed);
+    write16(bus, device, function, COMMAND, boot_command(decoding, class));
     assigned
 }
