@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The one attention head of one row over its decoded keys and values: scores
-//! by the class `dot8`, scaled; softmax by `libm::expf`; each value
+//! by the class `dot8`, scaled; softmax by tide `exp::exp`; each value
 //! weighed into the output in key order. A class with AVX2 runs the same
 //! arithmetic eight keys and 64 outputs at a time (`x86_attend`), each
 //! score and each output made by the same operations in the same order,
@@ -32,22 +32,19 @@ pub fn head(k: &Kernels, q: &[f32], ks: &[f32], vs: &[f32], scale: f32, o: &mut 
     let n = ks.len() / hd.max(1);
     let mut s = Vec::with_capacity(n);
     #[cfg(target_arch = "x86_64")]
-    if matches!(
-        k.class,
-        CpuClass::X86V3 | CpuClass::X86Avx512 | CpuClass::X86Vnni | CpuClass::X86Amx
-    ) {
+    if avx2(k) {
         s.resize(n, 0.0);
         // SAFETY: these classes' tables are handed out only once CPUID shows
         // AVX2, which the two functions need.
         unsafe { super::x86_attend::scores(q, ks, scale, &mut s) };
-        weights(&mut s);
+        weights(k, &mut s);
         // SAFETY: weigh needs AVX2 too, which these classes' tables are
         // handed out only with.
         unsafe { super::x86_attend::weigh(&s, vs, o) };
         return;
     }
     s.extend(ks.chunks_exact(hd).map(|key| k.dot8(q, key) * scale));
-    weights(&mut s);
+    weights(k, &mut s);
     for (p, v) in s.iter().zip(vs.chunks_exact(o.len())) {
         for (acc, x) in o.iter_mut().zip(v) {
             *acc += p * x;
@@ -71,17 +68,14 @@ pub fn heads(
     let m = upto.len();
     let (hd, hv) = (qs.len() / m.max(1), o.len() / m.max(1));
     #[cfg(target_arch = "x86_64")]
-    if matches!(
-        k.class,
-        CpuClass::X86V3 | CpuClass::X86Avx512 | CpuClass::X86Vnni | CpuClass::X86Amx
-    ) {
+    if avx2(k) {
         let n = upto.iter().copied().max().unwrap_or(0);
         let mut s = alloc::vec![0f32; m * n];
         // SAFETY: these classes' tables are handed out only once CPUID shows
         // AVX2, which the two functions need.
         unsafe { super::x86_attend_many::scores(qs, ks, upto, scale, n, &mut s) };
         for (i, u) in upto.iter().enumerate() {
-            weights(&mut s[i * n..i * n + u]);
+            weights(k, &mut s[i * n..i * n + u]);
         }
         // SAFETY: weigh needs AVX2 too, which these classes' tables are
         // handed out only with.
@@ -94,15 +88,18 @@ pub fn heads(
     }
 }
 
-/// Scores to softmax weights: each `expf(s - max)` over their sum, as
-/// `s * (1 / sum)`, the sum taken in key order.
-fn weights(s: &mut [f32]) {
+/// Scores to softmax weights: each `exp(s - max)` (tide `exp::exp`)
+/// over their sum, as `s * (1 / sum)`, the sum taken in key order.
+fn weights(k: &Kernels, s: &mut [f32]) {
     let max = s.iter().fold(f32::NEG_INFINITY, |m, v| m.max(*v));
-    let mut sum = 0f32;
-    for v in s.iter_mut() {
-        *v = libm::expf(*v - max);
-        sum += *v;
-    }
-    let inv = 1.0 / sum;
+    s.iter_mut().for_each(|v| *v -= max);
+    super::exp::exp_slice(k, s);
+    let inv = 1.0 / s.iter().fold(0f32, |sum, v| sum + v);
     s.iter_mut().for_each(|v| *v *= inv);
+}
+
+/// Whether `k` is a class with AVX2.
+#[cfg(target_arch = "x86_64")]
+fn avx2(k: &Kernels) -> bool {
+    matches!(k.class, CpuClass::X86V3 | CpuClass::X86Avx512 | CpuClass::X86Vnni | CpuClass::X86Amx)
 }

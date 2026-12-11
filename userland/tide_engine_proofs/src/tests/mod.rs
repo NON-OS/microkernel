@@ -30,6 +30,7 @@ mod copy;
 mod deepseek;
 mod direct;
 mod engine;
+mod exp_bound;
 mod engine_waves;
 mod f16;
 mod fits;

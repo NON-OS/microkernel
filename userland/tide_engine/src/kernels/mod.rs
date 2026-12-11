@@ -42,6 +42,7 @@ arch_mods!("x86_64";
     x86,
     x86_attend,
     x86_attend_many,
+    x86_exp,
     x86_amx,
     x86_amx_k,
     x86_amx_kfold,
@@ -70,6 +71,7 @@ arch_mods!("x86_64";
 );
 pub mod attend;
 mod batch;
+pub mod exp;
 mod class;
 mod declared;
 mod fold;
@@ -88,7 +90,7 @@ pub use batch::{ActRow, BatchKind};
 /// value depends on. Any change to the bits any class gives any input
 /// takes a new number, so an inference record re-runs only on an engine
 /// whose arithmetic is the one that wrote it.
-pub const KERNEL_SET: u32 = 1;
+pub const KERNEL_SET: u32 = 2;
 pub use class::{available, best, kernels};
 pub use declared::declare;
 pub use scalar::SCALAR;
