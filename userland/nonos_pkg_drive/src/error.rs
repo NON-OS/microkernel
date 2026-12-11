@@ -20,8 +20,18 @@
 pub enum Error {
     /// Not a package drive: the magic differs.
     Magic,
-    /// A version, role, chunk size or group size this reader does not take.
-    Unsupported,
+    /// Version field differs from the package drive format version.
+    Version(u32),
+    /// Role field names neither a package drive nor a model drive.
+    Role(u32),
+    /// Chunk byte count differs from the format chunk size.
+    ChunkBytes(u32),
+    /// Chunk count per group differs from the format group size.
+    GroupChunks(u32),
+    /// Domain bytes differ from the package drive domain.
+    Domain,
+    /// Reserved header bytes contain a nonzero value.
+    Reserved,
     /// A region out of place: unaligned, overlapping, or past the drive.
     Geometry,
     /// A length that does not match what the header says.

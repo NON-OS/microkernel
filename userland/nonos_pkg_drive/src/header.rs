@@ -29,7 +29,9 @@
 use crate::digest::Digest;
 use crate::error::Error;
 use crate::layout::*;
-use crate::le::{d32_at, u32_at, u64_at};
+use crate::le::{d32_at, u64_at};
+
+mod fields;
 
 /// What the drive holds, so a reader finds it by what it is, not by where
 /// it is plugged in.
@@ -73,18 +75,7 @@ impl Header {
         if b[..8] != MAGIC {
             return Err(Error::Magic);
         }
-        let role = match u32_at(b, 12)? {
-            1 => Role::Packages,
-            2 => Role::Models,
-            _ => return Err(Error::Unsupported),
-        };
-        let fixed = u32_at(b, 8)? == VERSION
-            && u64::from(u32_at(b, 16)?) == CHUNK_BYTES
-            && u64::from(u32_at(b, 20)?) == GROUP_CHUNKS;
-        let zero = b[SERIAL_AT + 8..SIGNED_BYTES].iter().all(|x| *x == 0);
-        if !fixed || b[DOMAIN_AT..DOMAIN_AT + DOMAIN.len()] != DOMAIN || !zero {
-            return Err(Error::Unsupported);
-        }
+        let role = fields::check_fields(b)?;
         let h = Header {
             role,
             table_off: u64_at(b, 24)?,

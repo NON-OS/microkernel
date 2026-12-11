@@ -61,7 +61,10 @@ fn a_directory_lists_its_children_alone_past_a_sibling_that_sorts_between() {
     let names = |dir: &[u8]| d.table.children(dir).map(|e| e.path.to_vec()).collect::<Vec<_>>();
     assert_eq!(names(b"lib/rustlib"), vec![b"lib/rustlib/std.rlib".to_vec()]);
     let lib = names(b"lib");
-    assert_eq!(lib, vec![b"lib/empty".to_vec(), b"lib/rustlib".to_vec(), b"lib/rustlib-x".to_vec()]);
+    assert_eq!(
+        lib,
+        vec![b"lib/empty".to_vec(), b"lib/rustlib".to_vec(), b"lib/rustlib-x".to_vec()]
+    );
     assert_eq!(names(b"").len(), 3);
     assert_eq!(names(b"bin/rustc").len(), 0);
 }
@@ -98,11 +101,22 @@ fn a_flipped_byte_is_refused_where_it_lies() {
 }
 
 #[test]
-fn a_header_out_of_shape_is_refused() {
+fn each_invalid_header_field_reports_the_cause() {
     let img = image(&tree());
-    for (at, want) in [(0, Error::Magic), (8, Error::Unsupported), (64, Error::Geometry), (190, Error::Unsupported), (220, Error::Unsupported)] {
+    let cases = [
+        (0, "Magic"),
+        (8, "Version(99)"),
+        (12, "Role(99)"),
+        (16, "ChunkBytes(99)"),
+        (20, "GroupChunks(99)"),
+        (64, "Geometry"),
+        (190, "Domain"),
+        (220, "Reserved"),
+    ];
+    for (at, expected) in cases {
         let mut bad = img.clone();
-        bad[at] ^= 1;
-        assert_eq!(open(bad).err(), Some(want), "byte {at}");
+        bad[at..at + 4].copy_from_slice(&99u32.to_le_bytes());
+        let error = open(bad).err().expect("invalid header must fail");
+        assert_eq!(format!("{error:?}"), expected, "field at byte {at}");
     }
 }
