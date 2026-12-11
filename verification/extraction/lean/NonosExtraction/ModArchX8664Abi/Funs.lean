@@ -34,7 +34,7 @@ def memory.addr.virt.VirtAddr.as_u64
   ok self
 
 /-- [nonos_m_arch_x86_64_abi::smp::state::SMP_INITIALIZED]
-    Source: 'src/smp/../../../../../../src/smp/state.rs', lines 32:0-32:71 -/
+    Source: 'src/smp/../../../../../../src/smp/state.rs', lines 35:0-35:71 -/
 @[global_simps, irreducible]
 def smp.state.SMP_INITIALIZED
   :
@@ -44,7 +44,7 @@ def smp.state.SMP_INITIALIZED
   core.sync.atomic.AtomicBoolAlign1U8.new false
 
 /-- [nonos_m_arch_x86_64_abi::smp::state::BSP_APIC_ID]
-    Source: 'src/smp/../../../../../../src/smp/state.rs', lines 30:0-30:61 -/
+    Source: 'src/smp/../../../../../../src/smp/state.rs', lines 33:0-33:61 -/
 @[global_simps, irreducible]
 def smp.state.BSP_APIC_ID
   :
@@ -54,7 +54,7 @@ def smp.state.BSP_APIC_ID
   core.sync.atomic.AtomicU32Align4U32.new 0#u32
 
 /-- [nonos_m_arch_x86_64_abi::smp::state::CPU_COUNT]
-    Source: 'src/smp/../../../../../../src/smp/state.rs', lines 26:0-26:63 -/
+    Source: 'src/smp/../../../../../../src/smp/state.rs', lines 29:0-29:63 -/
 @[global_simps, irreducible]
 def smp.state.CPU_COUNT
   :
@@ -64,7 +64,7 @@ def smp.state.CPU_COUNT
   core.sync.atomic.AtomicUsizeAlign8Usize.new 1#usize
 
 /-- [nonos_m_arch_x86_64_abi::smp::sole_cpu::sole_cpu_apic_id]:
-    Source: 'src/smp/../../../../../../src/smp/sole_cpu.rs', lines 29:0-37:1
+    Source: 'src/smp/../../../../../../src/smp/sole_cpu.rs', lines 32:0-40:1
     Visibility: public -/
 def smp.sole_cpu.sole_cpu_apic_id : Result (Option Std.U32) := do
   let a ← smp.state.SMP_INITIALIZED

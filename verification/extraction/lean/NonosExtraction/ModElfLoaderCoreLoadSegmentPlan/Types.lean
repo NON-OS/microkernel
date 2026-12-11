@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_elf_loader_core_load_segment_plan
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::errors::types::state::ElfError]
-    Source: 'src/elf/../../../../../../src/elf/errors/types/state.rs', lines 18:0-59:1
+    Source: 'src/elf/../../../../../../src/elf/errors/types/state.rs', lines 20:0-61:1
     Visibility: public -/
 @[discriminant isize]
 inductive elf.errors.types.state.ElfError where
@@ -61,7 +61,7 @@ inductive elf.errors.types.state.ElfError where
 | Other : Str → elf.errors.types.state.ElfError
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::types::program::state::ProgramHeader]
-    Source: 'src/elf/../../../../../../src/elf/types/program/state.rs', lines 19:0-28:1
+    Source: 'src/elf/../../../../../../src/elf/types/program/state.rs', lines 22:0-31:1
     Visibility: public -/
 structure elf.types.program.state.ProgramHeader where
   p_type : Std.U32
@@ -74,7 +74,7 @@ structure elf.types.program.state.ProgramHeader where
   p_align : Std.U64
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::plan::SegmentPlan]
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/plan.rs', lines 26:0-33:1 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/plan.rs', lines 30:0-37:1 -/
 structure elf.loader.core.load_segment.plan.SegmentPlan where
   file_offset : Std.Usize
   file_size : Std.Usize
@@ -90,22 +90,22 @@ structure elf.loader.core.load_segment.plan.SegmentPlan where
 def memory.addr.virt.VirtAddr := Std.U64
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::closure#3]
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 41:64-41:92 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 45:64-45:92 -/
 @[reducible]
 def elf.loader.core.load_segment.validate.input_fields.closure_3 := Unit
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::closure#2]
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 40:49-40:85 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 44:49-44:85 -/
 @[reducible]
 def elf.loader.core.load_segment.validate.input_fields.closure_2 := Unit
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::closure#1]
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 38:59-38:95 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 42:59-42:95 -/
 @[reducible]
 def elf.loader.core.load_segment.validate.input_fields.closure_1 := Unit
 
 /-- [nonos_m_elf_loader_core_load_segment_plan::elf::loader::core::load_segment::validate::input_fields::closure]
-    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 37:49-37:85 -/
+    Source: 'src/elf/loader/core/load_segment/../../../../../../../../../src/elf/loader/core/load_segment/validate.rs', lines 41:49-41:85 -/
 @[reducible]
 def elf.loader.core.load_segment.validate.input_fields.closure := Unit
 

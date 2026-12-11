@@ -16,17 +16,17 @@ set_option maxRecDepth 2048
 namespace nonos_m_syscall_dispatch_router_admin_policy_push_map_err
 
 /-- [nonos_m_syscall_dispatch_router_admin_policy_push_map_err::syscall::dispatch::router::admin::errno::E_OK]
-    Source: 'src/syscall/dispatch/router/admin/../../../../../../../../../src/syscall/dispatch/router/admin/errno.rs', lines 17:0-17:31 -/
+    Source: 'src/syscall/dispatch/router/admin/../../../../../../../../../src/syscall/dispatch/router/admin/errno.rs', lines 19:0-19:31 -/
 @[global_simps, irreducible]
 def syscall.dispatch.router.admin.errno.E_OK : Std.I64 := 0#i64
 
 /-- [nonos_m_syscall_dispatch_router_admin_policy_push_map_err::syscall::dispatch::router::admin::errno::E_INVAL]
-    Source: 'src/syscall/dispatch/router/admin/../../../../../../../../../src/syscall/dispatch/router/admin/errno.rs', lines 18:0-18:36 -/
+    Source: 'src/syscall/dispatch/router/admin/../../../../../../../../../src/syscall/dispatch/router/admin/errno.rs', lines 20:0-20:36 -/
 @[global_simps, irreducible]
 def syscall.dispatch.router.admin.errno.E_INVAL : Std.I64 := (-22)#i64
 
 /-- [nonos_m_syscall_dispatch_router_admin_policy_push_map_err::syscall::dispatch::router::admin::policy_push::map_err::map_err]:
-    Source: 'src/syscall/dispatch/router/admin/policy_push/../../../../../../../../../../src/syscall/dispatch/router/admin/policy_push/map_err.rs', lines 21:0-26:1 -/
+    Source: 'src/syscall/dispatch/router/admin/policy_push/../../../../../../../../../../src/syscall/dispatch/router/admin/policy_push/map_err.rs', lines 23:0-28:1 -/
 def syscall.dispatch.router.admin.policy_push.map_err.map_err
   (result : core.result.Result Unit sys.policy.push.error.PolicyPushError) :
   Result Std.I64

@@ -19,7 +19,7 @@ noncomputable section
 namespace nonos_m_smp_types
 
 /-- [nonos_m_smp_types::smp::types::{impl core::fmt::Debug for nonos_m_smp_types::smp::types::CpuState}::fmt]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:9-21:14
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 23:9-23:14
     Visibility: public -/
 def smp.types.CpuState.Insts.CoreFmtDebug.fmt
   (self : smp.types.CpuState) (f : core.fmt.Formatter) :
@@ -38,7 +38,7 @@ def smp.types.CpuState.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter.write_str f (toStr "Halted")
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::fmt::Debug for nonos_m_smp_types::smp::types::CpuState}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:9-21:14 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 23:9-23:14 -/
 @[reducible]
 def smp.types.CpuState.Insts.CoreFmtDebug : core.fmt.Debug smp.types.CpuState
   := {
@@ -46,14 +46,14 @@ def smp.types.CpuState.Insts.CoreFmtDebug : core.fmt.Debug smp.types.CpuState
 }
 
 /-- [nonos_m_smp_types::smp::types::{impl core::clone::Clone for nonos_m_smp_types::smp::types::CpuState}::clone]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:16-21:21
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 23:16-23:21
     Visibility: public -/
 def smp.types.CpuState.Insts.CoreCloneClone.clone
   (self : smp.types.CpuState) : Result smp.types.CpuState := do
   ok self
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::clone::Clone for nonos_m_smp_types::smp::types::CpuState}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:16-21:21 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 23:16-23:21 -/
 @[reducible]
 def smp.types.CpuState.Insts.CoreCloneClone : core.clone.Clone
   smp.types.CpuState := {
@@ -61,7 +61,7 @@ def smp.types.CpuState.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::marker::Copy for nonos_m_smp_types::smp::types::CpuState}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:23-21:27 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 23:23-23:27 -/
 @[reducible]
 def smp.types.CpuState.Insts.CoreMarkerCopy : core.marker.Copy
   smp.types.CpuState := {
@@ -69,14 +69,14 @@ def smp.types.CpuState.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::marker::StructuralPartialEq for nonos_m_smp_types::smp::types::CpuState}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:29-21:38 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 23:29-23:38 -/
 @[reducible]
 def smp.types.CpuState.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq smp.types.CpuState := {
 }
 
 /-- [nonos_m_smp_types::smp::types::{impl core::cmp::PartialEq<nonos_m_smp_types::smp::types::CpuState> for nonos_m_smp_types::smp::types::CpuState}::eq]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:29-21:38
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 23:29-23:38
     Visibility: public -/
 def smp.types.CpuState.Insts.CoreCmpPartialEqCpuState.eq
   (self : smp.types.CpuState) (other : smp.types.CpuState) : Result Bool := do
@@ -85,7 +85,7 @@ def smp.types.CpuState.Insts.CoreCmpPartialEqCpuState.eq
   ok (self1 = other1)
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::cmp::PartialEq<nonos_m_smp_types::smp::types::CpuState> for nonos_m_smp_types::smp::types::CpuState}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:29-21:38 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 23:29-23:38 -/
 @[reducible]
 def smp.types.CpuState.Insts.CoreCmpPartialEqCpuState : core.cmp.PartialEq
   smp.types.CpuState smp.types.CpuState := {
@@ -93,14 +93,14 @@ def smp.types.CpuState.Insts.CoreCmpPartialEqCpuState : core.cmp.PartialEq
 }
 
 /-- [nonos_m_smp_types::smp::types::{impl core::cmp::Eq for nonos_m_smp_types::smp::types::CpuState}::assert_fields_are_eq]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:40-21:42
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 23:40-23:42
     Visibility: public -/
 def smp.types.CpuState.Insts.CoreCmpEq.assert_fields_are_eq
   (self : smp.types.CpuState) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::cmp::Eq for nonos_m_smp_types::smp::types::CpuState}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 21:40-21:42 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 23:40-23:42 -/
 @[reducible]
 def smp.types.CpuState.Insts.CoreCmpEq : core.cmp.Eq smp.types.CpuState := {
   partialEqInst := smp.types.CpuState.Insts.CoreCmpPartialEqCpuState
@@ -109,7 +109,7 @@ def smp.types.CpuState.Insts.CoreCmpEq : core.cmp.Eq smp.types.CpuState := {
 }
 
 /-- [nonos_m_smp_types::smp::types::{impl core::convert::From<u8> for nonos_m_smp_types::smp::types::CpuState}::from]:
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 32:4-41:5
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 34:4-43:5
     Visibility: public -/
 def smp.types.CpuState.Insts.CoreConvertFromU8.from
   (v : Std.U8) : Result smp.types.CpuState := do
@@ -122,7 +122,7 @@ def smp.types.CpuState.Insts.CoreConvertFromU8.from
   | _ => ok smp.types.CpuState.Offline
 
 /-- Trait implementation: [nonos_m_smp_types::smp::types::{impl core::convert::From<u8> for nonos_m_smp_types::smp::types::CpuState}]
-    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 31:0-42:1 -/
+    Source: 'src/smp/../../../../../../src/smp/types.rs', lines 33:0-44:1 -/
 @[reducible]
 def smp.types.CpuState.Insts.CoreConvertFromU8 : core.convert.From
   smp.types.CpuState Std.U8 := {

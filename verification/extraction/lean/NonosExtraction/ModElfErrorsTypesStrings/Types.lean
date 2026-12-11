@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_elf_errors_types_strings
 
 /-- [nonos_m_elf_errors_types_strings::elf::errors::types::state::ElfError]
-    Source: 'src/elf/../../../../../../src/elf/errors/types/state.rs', lines 18:0-59:1
+    Source: 'src/elf/../../../../../../src/elf/errors/types/state.rs', lines 20:0-61:1
     Visibility: public -/
 @[discriminant isize]
 inductive elf.errors.types.state.ElfError where

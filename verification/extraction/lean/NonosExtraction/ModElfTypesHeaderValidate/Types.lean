@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_elf_types_header_validate
 
 /-- [nonos_m_elf_types_header_validate::elf::types::header::state::ElfHeader]
-    Source: 'src/elf/../../../../../../src/elf/types/header/state.rs', lines 19:0-34:1
+    Source: 'src/elf/../../../../../../src/elf/types/header/state.rs', lines 21:0-36:1
     Visibility: public -/
 structure elf.types.header.state.ElfHeader where
   ident : Array Std.U8 16#usize

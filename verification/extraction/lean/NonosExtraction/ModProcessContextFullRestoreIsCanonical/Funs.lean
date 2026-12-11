@@ -16,19 +16,19 @@ set_option maxRecDepth 2048
 namespace nonos_m_process_context_full_restore_is_canonical
 
 /-- [nonos_m_process_context_full_restore_is_canonical::process::context::full::restore::consts::USER_SPACE_MAX]
-    Source: 'src/process/context/full/restore/../../../../../../../../../src/process/context/full/restore/consts.rs', lines 19:0-19:61 -/
+    Source: 'src/process/context/full/restore/../../../../../../../../../src/process/context/full/restore/consts.rs', lines 21:0-21:61 -/
 @[global_simps, irreducible]
 def process.context.full.restore.consts.USER_SPACE_MAX : Std.U64 :=
   140737488355327#u64
 
 /-- [nonos_m_process_context_full_restore_is_canonical::process::context::full::restore::consts::KERNEL_SPACE_MIN]
-    Source: 'src/process/context/full/restore/../../../../../../../../../src/process/context/full/restore/consts.rs', lines 20:0-20:63 -/
+    Source: 'src/process/context/full/restore/../../../../../../../../../src/process/context/full/restore/consts.rs', lines 22:0-22:63 -/
 @[global_simps, irreducible]
 def process.context.full.restore.consts.KERNEL_SPACE_MIN : Std.U64 :=
   18446603336221196288#u64
 
 /-- [nonos_m_process_context_full_restore_is_canonical::process::context::full::restore::is_canonical::{nonos_m_process_context_full_restore_is_canonical::process::context::full::definition::Context}::is_canonical]:
-    Source: 'src/process/context/full/restore/../../../../../../../../../src/process/context/full/restore/is_canonical.rs', lines 21:4-23:5 -/
+    Source: 'src/process/context/full/restore/../../../../../../../../../src/process/context/full/restore/is_canonical.rs', lines 24:4-26:5 -/
 def process.context.full.restore.is_canonical.Context.is_canonical
   (addr : Std.U64) : Result Bool := do
   if addr <= process.context.full.restore.consts.USER_SPACE_MAX

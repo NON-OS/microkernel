@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_elf_loader_core_parse_header_bounds
 
 /-- [nonos_m_elf_loader_core_parse_header_bounds::elf::errors::types::state::ElfError]
-    Source: 'src/elf/../../../../../../src/elf/errors/types/state.rs', lines 18:0-59:1
+    Source: 'src/elf/../../../../../../src/elf/errors/types/state.rs', lines 20:0-61:1
     Visibility: public -/
 @[discriminant isize]
 inductive elf.errors.types.state.ElfError where
@@ -61,7 +61,7 @@ inductive elf.errors.types.state.ElfError where
 | Other : Str → elf.errors.types.state.ElfError
 
 /-- [nonos_m_elf_loader_core_parse_header_bounds::elf::types::header::state::ElfHeader]
-    Source: 'src/elf/../../../../../../src/elf/types/header/state.rs', lines 19:0-34:1
+    Source: 'src/elf/../../../../../../src/elf/types/header/state.rs', lines 21:0-36:1
     Visibility: public -/
 structure elf.types.header.state.ElfHeader where
   ident : Array Std.U8 16#usize
@@ -80,7 +80,7 @@ structure elf.types.header.state.ElfHeader where
   e_shstrndx : Std.U16
 
 /-- [nonos_m_elf_loader_core_parse_header_bounds::elf::types::program::state::ProgramHeader]
-    Source: 'src/elf/../../../../../../src/elf/types/program/state.rs', lines 19:0-28:1
+    Source: 'src/elf/../../../../../../src/elf/types/program/state.rs', lines 22:0-31:1
     Visibility: public -/
 structure elf.types.program.state.ProgramHeader where
   p_type : Std.U32
@@ -93,7 +93,7 @@ structure elf.types.program.state.ProgramHeader where
   p_align : Std.U64
 
 /-- [nonos_m_elf_loader_core_parse_header_bounds::elf::loader::core::parse_header::bounds::program_header_bounds::closure]
-    Source: 'src/elf/loader/core/parse_header/../../../../../../../../../src/elf/loader/core/parse_header/bounds.rs', lines 23:48-23:87 -/
+    Source: 'src/elf/loader/core/parse_header/../../../../../../../../../src/elf/loader/core/parse_header/bounds.rs', lines 26:48-26:87 -/
 @[reducible]
 def elf.loader.core.parse_header.bounds.program_header_bounds.closure := Unit
 
