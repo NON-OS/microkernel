@@ -67,8 +67,8 @@ theorem copy_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (hcls : ClassesNamed P kd t)
     (hacts : Formal.Cap.Acts (abs kd base t clock) c.val) :
     capabilities.core.derive.derive t clock c hs hd rights none ⦃ r =>
-      (r.1 = .Ok () → Formal.Cap.StepOf P (abs kd base t clock) (abs kd base r.2.1 r.2.2) c.val) ∧
-      (r.1 ≠ .Ok () → r.2 = (t, clock)) ⦄ := by
+      (r.1 = .Ok () → Formal.Cap.StepAs P (abs kd base t clock) (abs kd base r.2.1 r.2.2)
+        (.copy c.val hs.val hd.val rights.val)) ∧ (r.1 ≠ .Ok () → r.2 = (t, clock)) ⦄ := by
   unfold capabilities.core.derive.derive
   simp only [handle_ok_spec, get_spec, bind_tc_ok, lift]
   split
@@ -117,7 +117,7 @@ theorem copy_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
                     (checked_add_some hn)
                   simp only [derived] at e
                   rw [e]
-                  exact Formal.Cap.StepOf.copy _ c.val hs.val _ hd.val _ hlook hw hlands hacts
+                  exact Formal.Cap.StepAs.copy _ c.val hs.val _ hd.val _ hlook hw hlands hacts
             · simp
     · simp
   · simp
@@ -129,8 +129,8 @@ theorem mint_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (hcls : ClassesNamed P kd t) (hkd : KindsNamed kd)
     (hacts : Formal.Cap.Acts (abs kd base t clock) c.val) :
     capabilities.core.derive.derive t clock c hs hd rights (some b) ⦃ r =>
-      (r.1 = .Ok () → Formal.Cap.StepOf P (abs kd base t clock) (abs kd base r.2.1 r.2.2) c.val) ∧
-      (r.1 ≠ .Ok () → r.2 = (t, clock)) ⦄ := by
+      (r.1 = .Ok () → Formal.Cap.StepAs P (abs kd base t clock) (abs kd base r.2.1 r.2.2)
+        (.mint c.val hs.val hd.val rights.val b.val)) ∧ (r.1 ≠ .Ok () → r.2 = (t, clock)) ⦄ := by
   unfold capabilities.core.derive.derive
   simp only [handle_ok_spec, get_spec, bind_tc_ok, lift]
   split
@@ -179,8 +179,8 @@ theorem mint_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
                       let tables1 ← capabilities.core.slot.put t { pid := c, handle := hd }
                         (some (derived k rights b ⟨c, hs⟩ clock))
                       ok (core.result.Result.Ok (), tables1, n)) ⦃ r =>
-                      (r.1 = .Ok () → Formal.Cap.StepOf P (abs kd base t clock)
-                        (abs kd base r.2.1 r.2.2) c.val) ∧ (r.1 ≠ .Ok () → r.2 = (t, clock)) ⦄ := by
+                      (r.1 = .Ok () → Formal.Cap.StepAs P (abs kd base t clock) (abs kd base r.2.1
+                        r.2.2) (.mint c.val hs.val hd.val rights.val b.val)) ∧ (r.1 ≠ .Ok () → r.2 = (t, clock)) ⦄ := by
                   intro hkind hb0
                   split
                   · simp
@@ -196,7 +196,7 @@ theorem mint_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
                       · exact Or.inl hkd.1
                       · exact Or.inr hkd.2
                     have hb0' : (absCap kd k).badge = 0 := by simp [absCap, hb0]
-                    exact Formal.Cap.StepOf.mint _ c.val hs.val _ hd.val _ b.val hlook hw hk' hb0' hlands hacts
+                    exact Formal.Cap.StepAs.mint _ c.val hs.val _ hd.val _ b.val hlook hw hk' hb0' hlands hacts
                 split
                 · rename_i hne
                   split

@@ -33,8 +33,8 @@ theorem revoke_refines_all (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kin
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c h : Std.U32) (O : IdxOk t)
     (hsz : 2 * total t + 2 ≤ Usize.max) (hacts : Formal.Cap.Acts (abs kd base t clock) c.val) :
     capabilities.core.revoke.revoke t clock c h ⦃ r =>
-      (r.1 = .Ok () → Formal.Cap.StepOf P (abs kd base t clock)
-        (Formal.Cap.cancelled (abs kd base t clock) (abs kd base r.2.1 r.2.2)) c.val) ∧
+      (r.1 = .Ok () → Formal.Cap.StepAs P (abs kd base t clock)
+        (Formal.Cap.cancelled (abs kd base t clock) (abs kd base r.2.1 r.2.2)) (.revoke c.val h.val)) ∧
       (r.1 ≠ .Ok () → r.2 = (t, clock)) ⦄ := by
   by_cases hok : okB t c h = true
   · by_cases hc : cell t ⟨c, h⟩ = none
@@ -68,14 +68,14 @@ theorem step_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
         s'.procs = (abs kd base r.2.1 r.2.2).procs ∧ s'.clock = r.2.2.val) ∧
       (r.1 ≠ .Ok () → r.2 = (t, clock)) ⦄ := by
   have fin : ∀ (x : Result ((core.result.Result Unit capabilities.core.types.CapError) ×
-      Tables × Std.U64)) (s' : Tables → Std.U64 → Formal.Cap.St),
+      Tables × Std.U64)) (s' : Tables → Std.U64 → Formal.Cap.St) (a : Formal.Cap.Act),
       (∀ u c', (s' u c').procs = (abs kd base u c').procs ∧ (s' u c').clock = c'.val) →
-      x ⦃ r => (r.1 = .Ok () → Formal.Cap.StepOf P (abs kd base t clock) (s' r.2.1 r.2.2) c.val) ∧
+      x ⦃ r => (r.1 = .Ok () → Formal.Cap.StepAs P (abs kd base t clock) (s' r.2.1 r.2.2) a) ∧
         (r.1 ≠ .Ok () → r.2 = (t, clock)) ⦄ →
       x ⦃ r => (r.1 = .Ok () → ∃ s', Formal.Cap.Step P (abs kd base t clock) s' ∧
         s'.procs = (abs kd base r.2.1 r.2.2).procs ∧ s'.clock = r.2.2.val) ∧
         (r.1 ≠ .Ok () → r.2 = (t, clock)) ⦄ := by
-    intro x s' hs hx
+    intro x s' a hs hx
     apply WP.spec_mono hx
     rintro r ⟨h1, h2⟩
     exact ⟨fun e => ⟨_, (h1 e).step, (hs _ _).1, (hs _ _).2⟩, h2⟩
@@ -89,27 +89,27 @@ theorem step_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   | .Copy hs hd rights =>
     unfold capabilities.core.step.step; rw [live_spec]; simp only [bind_tc_ok]
     split
-    · exact fin _ _ ha (copy_refines P kd base t clock c hs hd rights hslots hrow hcls hacts)
+    · exact fin _ _ _ ha (copy_refines P kd base t clock c hs hd rights hslots hrow hcls hacts)
     · simp
   | .Mint hs hd rights b =>
     unfold capabilities.core.step.step; rw [live_spec]; simp only [bind_tc_ok]
     split
-    · exact fin _ _ ha (mint_refines P kd base t clock c hs hd rights b hslots hrow hcls hkd hacts)
+    · exact fin _ _ _ ha (mint_refines P kd base t clock c hs hd rights b hslots hrow hcls hkd hacts)
     · simp
   | .Move hs hd =>
     unfold capabilities.core.step.step; rw [live_spec]; simp only [bind_tc_ok]
     split
-    · exact fin _ _ hc (move_refines P kd base t clock c hs hd hslots hrow hcls O hlc hsz hacts)
+    · exact fin _ _ _ hc (move_refines P kd base t clock c hs hd hslots hrow hcls O hlc hsz hacts)
     · simp
   | .Delete h =>
     unfold capabilities.core.step.step; rw [live_spec]; simp only [bind_tc_ok]
     split
-    · exact fin _ _ hc (delete_refines P kd base t clock c h O hpa hsz hacts)
+    · exact fin _ _ _ hc (delete_refines P kd base t clock c h O hpa hsz hacts)
     · simp
   | .Revoke h =>
     unfold capabilities.core.step.step; rw [live_spec]; simp only [bind_tc_ok]
     split
-    · exact fin _ _ hc (revoke_refines_all P kd base t clock c h O hsz hacts)
+    · exact fin _ _ _ hc (revoke_refines_all P kd base t clock c h O hsz hacts)
     · simp
 
 #print axioms step_refines
