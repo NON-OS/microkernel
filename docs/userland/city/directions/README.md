@@ -1,0 +1,46 @@
+# City art directions: host renders
+
+Rendered on the host from the shipped renderer, not a booted capture.
+Booted captures from the KVM host replace these pictures when they exist.
+
+Each picture is the 16-agent recorded run (`userland/city_proofs/vectors/terminal16.nevl`)
+drawn by the renderers the City ships, with no HUD, then graded in one art
+direction by the grade of the City (`userland/capsule_city/src/city/grade.rs`,
+tokens in `userland/toolkit/src/design/city_theme.rs`):
+
+- `overview-model`: the overview in the model look (`nonos_city`).
+- `overview-neon`: the overview in the neon look (`city_neon`), a 960x540
+  picture scaled 2x onto a 1080p screen and 4x onto a 4K screen.
+- `street`: a street frame (`city_scene`), its picture scaled 4x at 1080p
+  and 9x at 4K, as the City scales Street.
+
+## The directions
+
+| Direction | Palette | Motion |
+|---|---|---|
+| `neon-noir` | the neon of the city over a deep night: cyan for healthy, magenta for agents at work, red and amber for refusals and warnings. | A short persistence on whatever moves; bloom on lit tubes. |
+| `phosphor` | One green at the brightness of each record; refusals stay red and warnings amber. | A long phosphor trail behind moving agents and IPC; a fine scanline. |
+| `glacier` | Ice-white light on black; only refusals and warnings carry colour. | A faint trail; no scanline. |
+
+The trail is motion across frames, so a single still shows a direction
+colour and scanline but not its trail. In `phosphor`, the neon overview is
+dark: its night ramp grades to deep green.
+
+## How they were made
+
+At on the host (Linux, 4 CPUs, release build):
+
+```
+cd userland/city_proofs
+cargo run --release --example directions -- <dir>
+python3 -I <script> <dir> docs/userland/city/directions
+```
+
+The example writes binary PPMs; each was written as a PNG with the Sub
+filter and zlib level 9, pixel for pixel.
+
+| Picture | 1920x1080 | 3840x2160 |
+|---|---|---|
+| neon-noir | [model](neon-noir-overview-model-1920x1080.png) · [neon](neon-noir-overview-neon-1920x1080.png) · [street](neon-noir-street-1920x1080.png) | [model](neon-noir-overview-model-3840x2160.png) · [neon](neon-noir-overview-neon-3840x2160.png) · [street](neon-noir-street-3840x2160.png) |
+| phosphor | [model](phosphor-overview-model-1920x1080.png) · [neon](phosphor-overview-neon-1920x1080.png) · [street](phosphor-street-1920x1080.png) | [model](phosphor-overview-model-3840x2160.png) · [neon](phosphor-overview-neon-3840x2160.png) · [street](phosphor-street-3840x2160.png) |
+| glacier | [model](glacier-overview-model-1920x1080.png) · [neon](glacier-overview-neon-1920x1080.png) · [street](glacier-street-1920x1080.png) | [model](glacier-overview-model-3840x2160.png) · [neon](glacier-overview-neon-3840x2160.png) · [street](glacier-street-3840x2160.png) |
