@@ -21,7 +21,7 @@ the live NOX V3_1 token bytecode; the owner runs the deploy scripts.
 | Gas of every call, code size margins | `contracts/spec/GAS.md`, written by `contracts/tools/gas_table.py` | EXISTS, measured |
 | Economics | `contracts/spec/ECONOMICS.md` | EXISTS; to be extended |
 | Governance, pause and upgrade policy | `contracts/spec/GOVERNANCE.md` | EXISTS |
-| Deploy scripts the owner runs | `contracts/script/` | devnet only; TO BUILD for a chosen network |
+| Deploy script the owner runs, with its refusals | `contracts/script/Deploy.s.sol`, `contracts/spec/DEPLOY.md`, `contracts/tools/rehearse_deploy.sh` | EXISTS, rehearsed on a local mainnet fork; never run on a network |
 
 `contracts/tools/check.sh` runs the whole check: dependency pins, format,
 build with warnings denied, the ABI and layout drift check, a check that
