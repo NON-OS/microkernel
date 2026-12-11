@@ -1376,7 +1376,7 @@
    "userland/capsule_audio_player/src/decode/mp3_index.rs",
    "userland/capsule_audio_player/src/decode/wav.rs",
    "userland/capsule_audio_player/src/decode/wav_pcm.rs",
-   "userland/capsule_audio_player/src/fetch/list.rs",
+   "userland/capsule_audio_player/src/fetch/list",
    "userland/capsule_audio_player/src/fetch/name.rs",
    "userland/capsule_audio_player/src/fetch/row_text.rs",
    "userland/capsule_audio_player/src/library/cover_art.rs",

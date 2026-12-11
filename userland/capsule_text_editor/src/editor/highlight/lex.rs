@@ -14,36 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The one generic lexer every language shares: comments, strings,
+//! numbers and words, each byte given its token kind.
+
 extern crate alloc;
 
 use alloc::vec;
 use alloc::vec::Vec;
 
-use super::theme::Theme;
-
-#[derive(Clone, Copy, PartialEq)]
-pub enum Tok {
-    Text,
-    Keyword,
-    String,
-    Comment,
-    Number,
-    Type,
-    Function,
-}
-
-/// The colour `t` paints in under `th`.
-pub fn color(th: &Theme, t: Tok) -> u32 {
-    match t {
-        Tok::Text => th.foreground,
-        Tok::Keyword => th.syn_keyword,
-        Tok::String => th.syn_string,
-        Tok::Comment => th.syn_comment,
-        Tok::Function => th.syn_function,
-        Tok::Number => th.syn_number,
-        Tok::Type => th.syn_type,
-    }
-}
+use super::{is_keyword, Tok};
 
 // A single generic lexer that covers the common surface of most languages:
 // `//`, `#` and `--` line comments, `/* */` block comments, `"` and `'`
@@ -128,125 +107,4 @@ pub fn classify(buf: &[u8]) -> Vec<Tok> {
         i += 1;
     }
     out
-}
-
-// Union of keywords across Rust, C/C++, JS/TS, Python, Go, shell and a few
-// more. Broad on purpose: highlighting a keyword that a given language does not
-// use is harmless; missing common ones is what looks amateur.
-fn is_keyword(w: &[u8]) -> bool {
-    matches!(
-        w,
-        b"fn"
-            | b"let"
-            | b"mut"
-            | b"const"
-            | b"static"
-            | b"pub"
-            | b"use"
-            | b"mod"
-            | b"struct"
-            | b"enum"
-            | b"trait"
-            | b"impl"
-            | b"where"
-            | b"match"
-            | b"as"
-            | b"dyn"
-            | b"move"
-            | b"ref"
-            | b"crate"
-            | b"super"
-            | b"self"
-            | b"Self"
-            | b"if"
-            | b"else"
-            | b"for"
-            | b"while"
-            | b"loop"
-            | b"break"
-            | b"continue"
-            | b"return"
-            | b"in"
-            | b"do"
-            | b"switch"
-            | b"case"
-            | b"default"
-            | b"goto"
-            | b"def"
-            | b"class"
-            | b"lambda"
-            | b"pass"
-            | b"yield"
-            | b"with"
-            | b"try"
-            | b"except"
-            | b"finally"
-            | b"raise"
-            | b"import"
-            | b"from"
-            | b"global"
-            | b"nonlocal"
-            | b"async"
-            | b"await"
-            | b"function"
-            | b"var"
-            | b"new"
-            | b"delete"
-            | b"typeof"
-            | b"instanceof"
-            | b"extends"
-            | b"implements"
-            | b"interface"
-            | b"type"
-            | b"public"
-            | b"private"
-            | b"protected"
-            | b"package"
-            | b"void"
-            | b"int"
-            | b"char"
-            | b"long"
-            | b"short"
-            | b"float"
-            | b"double"
-            | b"bool"
-            | b"unsigned"
-            | b"signed"
-            | b"sizeof"
-            | b"typedef"
-            | b"union"
-            | b"volatile"
-            | b"register"
-            | b"extern"
-            | b"inline"
-            | b"go"
-            | b"func"
-            | b"defer"
-            | b"chan"
-            | b"map"
-            | b"range"
-            | b"select"
-            | b"throw"
-            | b"catch"
-            | b"finally_"
-            | b"true"
-            | b"false"
-            | b"null"
-            | b"nil"
-            | b"None"
-            | b"True"
-            | b"False"
-            | b"and"
-            | b"or"
-            | b"not"
-            | b"is"
-            | b"then"
-            | b"fi"
-            | b"elif"
-            | b"echo"
-            | b"export"
-            | b"local"
-            | b"unset"
-            | b"end"
-    )
 }

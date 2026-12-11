@@ -15,7 +15,7 @@ Nine capsules link it:
 | `app.terminal` | `http` with an `https://` URL, and `git clone` | `answer`, `userland/capsule_terminal/src/mixnet/exchange/tls_check.rs:53` |
 | `app.terminal` | `git push` | `exchange`, `userland/capsule_terminal/src/git/transport/round_trip.rs:60` |
 | `tool.model-fetch` | model files at a mirror | `connect`, `userland/capsule_model_fetch/src/http/open.rs:45` |
-| `app.audio_player` | an MP3 or WAV file at an `https://` address | `connect`, `userland/capsule_audio_player/src/fetch/job.rs:141` |
+| `app.audio_player` | an MP3 or WAV file at an `https://` address | `connect`, `userland/capsule_audio_player/src/fetch/job/head.rs:54` |
 | `net.nym` | the [Nym mixnet](../overview/glossary-linux-personality.md#nym-mixnet) directory at `validator.nymtech.net` | `exchange`, `userland/capsule_net_nym/src/directory_sync/fetch_at.rs:53` |
 | `net.anon` | relay links, chain not checked | `connect_unauthenticated`, `userland/capsule_net_anon/src/link/open.rs:52` |
 | `nonos.shield` | the RPC of the shield wallet requests, through `shield_core` | `exchange`, `userland/shield_core/src/net/tor/tls.rs:51` |

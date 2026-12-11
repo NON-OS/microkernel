@@ -63,10 +63,12 @@ pub mod doc_pos;
 #[path = "../../capsule_text_editor/src/editor/edit.rs"]
 pub mod edit;
 #[cfg(test)]
+pub mod editor;
+#[cfg(test)]
 #[path = "../../capsule_text_editor/src/editor/find.rs"]
 pub mod find;
 #[cfg(test)]
-#[path = "../../capsule_text_editor/src/editor/highlight.rs"]
+#[path = "../../capsule_text_editor/src/editor/highlight/mod.rs"]
 pub mod highlight;
 #[cfg(test)]
 #[path = "../../capsule_text_editor/src/editor/indent.rs"]
@@ -132,8 +134,6 @@ pub mod style_marks;
 #[path = "../../capsule_text_editor/src/editor/theme/mod.rs"]
 pub mod theme;
 #[cfg(test)]
-pub mod editor;
-#[cfg(test)]
 #[path = "../../capsule_text_editor/src/editor/toggle_comment.rs"]
 pub mod toggle_comment;
 #[cfg(test)]
@@ -154,9 +154,9 @@ mod doc_pos_tests;
 #[cfg(test)]
 pub(crate) mod edit_tests;
 #[cfg(test)]
-mod first_key_tests;
-#[cfg(test)]
 mod feature_tests;
+#[cfg(test)]
+mod first_key_tests;
 #[cfg(test)]
 mod language_tests;
 #[cfg(test)]

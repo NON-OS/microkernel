@@ -342,11 +342,11 @@ pub mod decode {
 /// track it reads whole.
 #[path = "../../capsule_audio_player/src/peaks.rs"]
 pub mod peaks;
-#[path = "../../capsule_audio_player/src/track_limit.rs"]
-pub mod track_limit;
 /// The format label Now Playing shows for the loaded track.
 #[path = "../../capsule_audio_player/src/track_fmt.rs"]
 pub mod track_fmt;
+#[path = "../../capsule_audio_player/src/track_limit.rs"]
+pub mod track_limit;
 
 pub mod mark {
     pub fn mark(_line: &str) {}
@@ -410,9 +410,9 @@ mod calc_hover_tests;
 #[cfg(test)]
 mod calc_keypad_tests;
 #[cfg(test)]
-mod calc_tests;
-#[cfg(test)]
 mod calc_paste_tests;
+#[cfg(test)]
+mod calc_tests;
 #[cfg(test)]
 mod clock_span_tests;
 #[cfg(test)]
@@ -450,15 +450,15 @@ mod video_tests;
 #[cfg(test)]
 mod wheel_tests;
 
+#[path = "../../capsule_process_manager/src/pm/ui/metrics.rs"]
+pub mod metrics;
+#[path = "../../capsule_process_manager/src/pm/ui/fit.rs"]
+pub mod pm_fit;
 /// How the process monitor shares its width between the sidebar, the screen
 /// and the inspector. fit.rs names `crate::pm::state::Screen` and
 /// `super::metrics`, so both are given those names here.
 #[path = "../../capsule_process_manager/src/pm/state/screen.rs"]
 pub mod pm_screen;
-#[path = "../../capsule_process_manager/src/pm/ui/metrics.rs"]
-pub mod metrics;
-#[path = "../../capsule_process_manager/src/pm/ui/fit.rs"]
-pub mod pm_fit;
 /// The process monitor hit test and the hover named by it, mounted as the
 /// capsule has them over a stand-in for its state, under `pm` so the files'
 /// `crate::pm::` and `super::` paths resolve.
@@ -556,10 +556,10 @@ pub mod audio_ui {
     pub mod shell {
         #[path = "../../capsule_audio_player/src/ui/shell/bar.rs"]
         pub mod bar;
-        #[path = "../../capsule_audio_player/src/ui/shell/ground.rs"]
-        pub mod ground;
         #[path = "../../capsule_audio_player/src/ui/shell/chrome_geom.rs"]
         pub mod chrome_geom;
+        #[path = "../../capsule_audio_player/src/ui/shell/ground.rs"]
+        pub mod ground;
         #[path = "../../capsule_audio_player/src/ui/shell/rail_geom.rs"]
         pub mod rail_geom;
     }
@@ -599,7 +599,7 @@ mod audio_keys_tests;
 /// `super::list`, so both sit in one module as they do in `fetch`.
 #[path = "."]
 pub mod audio_downloads {
-    #[path = "../../capsule_audio_player/src/fetch/list.rs"]
+    #[path = "../../capsule_audio_player/src/fetch/list/mod.rs"]
     pub mod list;
     #[path = "../../capsule_audio_player/src/fetch/row_text.rs"]
     pub mod row_text;
@@ -636,11 +636,11 @@ mod audio_time_tests;
 pub use about::data as about_data;
 
 #[cfg(test)]
-mod about_tests;
-#[cfg(test)]
 mod about_mono_tests;
 #[cfg(test)]
 mod about_old_wrap;
+#[cfg(test)]
+mod about_tests;
 #[cfg(test)]
 mod about_wrap_tests;
 
