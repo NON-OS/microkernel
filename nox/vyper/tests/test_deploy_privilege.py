@@ -89,5 +89,15 @@ def test_every_paired_function_refuses_an_ordinary_account():
     reason = {"bond": "not locker", "jury": "not settlement", "settlement": "not jury",
               "registry": "not jury"}
     for c, n in paired:
-        with boa.env.prank(stranger), boa.reverts(reason[c]):
+        why = "not slasher" if n == "slashFor" else reason[c]
+        with boa.env.prank(stranger), boa.reverts(why):
             getattr(deployed[c], n)(*args(NAMES[c], n))
+
+
+def test_the_jury_cannot_slash():
+    """The jury delivers verdicts; the settlement or registry that receives
+    one slashes. The bond refuses the jury itself."""
+    from test_nox_deploy import deploy
+    k = deploy()
+    with boa.env.prank(k.jury.address), boa.reverts("not slasher"):
+        k.b.slashFor(b"\x01" * 32, k.treasury)

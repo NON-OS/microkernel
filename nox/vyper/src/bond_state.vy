@@ -148,6 +148,15 @@ def _locker(who: address) -> bool:
 
 @internal
 @view
+def _slasher(who: address) -> bool:
+    """Who may slash: the settlement, the registry and the other clients,
+    each on a verdict it received. Not the jury, which delivers verdicts and
+    never slashes; a permission no code exercises is not granted."""
+    return who != empty(address) and (who == settlement or who in clients)
+
+
+@internal
+@view
 def _is_jury(who: address) -> bool:
     return who == jury
 

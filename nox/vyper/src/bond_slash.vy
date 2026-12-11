@@ -8,9 +8,10 @@ the operator of @notice A machine signs statements under EIP-712 (domain "NONOS
         Bond", version "1"). Anyone holding two of its statements for one
         slot that say different things, or one naming an attestation the
         machine never made or a release it did not attest, takes the whole
-        bond: half to the prover, half to every other active bond. A locker
-        slashes a machine a jury found did not reproduce; the jury takes up
-        to a fixed amount of the free bond of each loser. No slash follows from a
+        bond: half to the prover, half to every other active bond. The
+        settlement or the registry slashes a machine a jury found against,
+        on the verdict it received; the jury itself never slashes, and takes
+        up to a fixed amount of the free bond of each loser. No slash follows from a
         The answer of STARK verifier.
 """
 
@@ -144,7 +145,7 @@ def proveContradiction(s: Statement, sig: Bytes[96]):
 @external
 @nonreentrant
 def slashFor(machineId: bytes32, prover: address) -> uint256:
-    assert bond_state._locker(msg.sender), "not locker"
+    assert bond_state._slasher(msg.sender), "not slasher"
     return self._slash(machineId, 3, prover)
 
 

@@ -232,3 +232,4 @@ import Formal
 #print axioms Formal.Nox.Deploy.gates_name_only_the_set
 #print axioms Formal.Nox.Deploy.every_call_is_admitted
 #print axioms Formal.Nox.Deploy.every_call_starts_in_public
+#print axioms Formal.Nox.Deploy.every_admission_is_exercised

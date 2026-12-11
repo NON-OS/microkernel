@@ -21,9 +21,9 @@ or names contracts of the set; every call between contracts is one its
 the gate of callee admits; and every such call starts from an open function,
 directly or through one paired step. So no account outside the set holds
 a call that others lack, and every privileged effect follows from a
-public call that anyone may make. The gate of the bond admits the jury to
-slashFor, which the code of the jury never calls; that permission is never
-exercised (no edge), and its code cannot change.
+public call that anyone may make. And every admission a gate grants is
+exercised by some call: no contract holds a permission its code never
+uses.
 -/
 
 namespace Formal.Nox.Deploy
@@ -55,7 +55,7 @@ open C Gate in
 def surface : List Entry :=
   [ ⟨bond, "lock", paired [settlement, jury, registry]⟩,
     ⟨bond, "unlock", paired [settlement, jury, registry]⟩,
-    ⟨bond, "slashFor", paired [settlement, jury, registry]⟩,
+    ⟨bond, "slashFor", paired [settlement, registry]⟩,
     ⟨bond, "forfeit", paired [jury]⟩,
     ⟨bond, "register", open_⟩, ⟨bond, "reattest", open_⟩, ⟨bond, "topUpBond", open_⟩,
     ⟨bond, "warm", open_⟩, ⟨bond, "requestExit", open_⟩, ⟨bond, "withdrawBond", open_⟩,
@@ -134,6 +134,15 @@ theorem every_call_starts_in_public :
     edges.all (fun d => isOpen d.caller d.origin ||
       edges.any (fun d' => d'.callee == d.caller && d'.fn == d.origin &&
         isOpen d'.caller d'.origin)) = true := by
+  decide
+
+/-- Least privilege: every contract a paired gate admits calls that
+function from some external function of its own. -/
+theorem every_admission_is_exercised :
+    surface.all (fun e => match e.gate with
+      | .open_ => true
+      | .paired ks => ks.all (fun k =>
+          edges.any (fun d => d.caller == k && d.callee == e.c && d.fn == e.name))) = true := by
   decide
 
 end Formal.Nox.Deploy

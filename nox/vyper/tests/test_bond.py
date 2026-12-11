@@ -103,7 +103,7 @@ def test_only_lockers_lock_and_slash_and_only_the_jury_forfeits(k):
     mid = k.register(0, 2 * MIN_BOND)
     with boa.reverts("not locker"):
         k.b.lock(mid, 1)
-    with boa.reverts("not locker"):
+    with boa.reverts("not slasher"):
         k.b.slashFor(mid, k.treasury)
     with boa.reverts("not locker"):
         k.b.forfeit([mid], 1, [])
