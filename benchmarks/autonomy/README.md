@@ -154,4 +154,4 @@ bench9, causes read from its logs:
 - 19-event-emitter: the model, with a loop gap. Its `off()` removed every registration of the
   listener rather than one (count 0, expected 1), the same on all three retries; the note that a
   retry failed the same way never fired, as it read pytest and shell reports but not node TAP
-  `not ok` lines. Fixed in the commit after this one.
+  `not ok` lines; a later change reads them.
