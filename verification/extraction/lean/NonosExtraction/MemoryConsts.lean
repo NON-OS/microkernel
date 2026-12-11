@@ -20,7 +20,7 @@ namespace nonos_x_memory_consts
 def consts.USER_SPACE_MAX : Std.U64 := 140737488355327#u64
 
 /-- [nonos_x_memory_consts::consts::is_user_space]:
-    Source: 'src/../../../../../src/syscall/microkernel/memory/consts.rs', lines 47:0-49:1 -/
+    Source: 'src/../../../../../src/syscall/microkernel/memory/consts.rs', lines 51:0-53:1 -/
 def consts.is_user_space (addr : Std.U64) (len : Std.Usize) : Result Bool := do
   if addr <= consts.USER_SPACE_MAX
   then

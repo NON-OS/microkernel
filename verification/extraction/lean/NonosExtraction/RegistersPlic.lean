@@ -21,13 +21,12 @@ structure plic.Plic where
   base : Std.U64
 
 /-- [nonos_x_registers_plic::plic::{nonos_x_registers_plic::plic::Plic}::new]:
-    Source: 'src/../../../../../src/arch/riscv64/plic/registers/plic.rs', lines 23:4-25:5
-    Visibility: public -/
+    Source: 'src/../../../../../src/arch/riscv64/plic/registers/plic.rs', lines 25:4-27:5 -/
 def plic.Plic.new (base : Std.U64) : Result plic.Plic := do
   ok { base }
 
 /-- [nonos_x_registers_plic::plic::{nonos_x_registers_plic::plic::Plic}::base]:
-    Source: 'src/../../../../../src/arch/riscv64/plic/registers/plic.rs', lines 27:4-29:5
+    Source: 'src/../../../../../src/arch/riscv64/plic/registers/plic.rs', lines 29:4-31:5
     Visibility: public -/
 def plic.Plic.impl.base (self : plic.Plic) : Result Std.U64 := do
   ok self.base
