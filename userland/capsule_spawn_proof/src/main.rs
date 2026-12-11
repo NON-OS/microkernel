@@ -27,6 +27,7 @@ mod job_stop;
 mod latency;
 mod local_build;
 mod local_peer;
+mod net_udp;
 mod overflow;
 mod parent;
 mod raw;

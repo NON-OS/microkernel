@@ -80,8 +80,8 @@ pub fn run() {
     report("file permissions, times and locks", file_meta());
     report("rename and modified time", rename_and_mtime());
     report("create_new is exclusive", create_new_exclusive());
-    report("udp timeouts and options", udp_options());
-    report("udp datagrams", udp_datagrams());
+    report("udp timeouts and options", crate::net_udp::udp_options());
+    report("udp datagrams", crate::net_udp::udp_datagrams());
     report("socket2 datagrams and timeouts", socket2_datagrams());
     tcp_stream_intact();
     tcp_across_threads();
@@ -123,11 +123,14 @@ fn cross_thread_file() -> Result<String, String> {
         return Err(format!("read back {text:?}"));
     }
 
-    let opener = std::thread::spawn(move || std::fs::File::create(path).map_err(|e| format!("create on a worker: {e}")));
+    let opener = std::thread::spawn(move || {
+        std::fs::File::create(path).map_err(|e| format!("create on a worker: {e}"))
+    });
     let mut file = opener.join().map_err(|_| "opener panicked".to_string())??;
     std::thread::sleep(std::time::Duration::from_millis(2500));
     let _ = std::fs::metadata(path);
-    file.write_all(b"after the opener ended").map_err(|e| format!("write after the opener ended: {e}"))?;
+    file.write_all(b"after the opener ended")
+        .map_err(|e| format!("write after the opener ended: {e}"))?;
     file.seek(SeekFrom::Start(0)).map_err(|e| format!("seek after the opener ended: {e}"))?;
     let mut back = String::new();
     file.read_to_string(&mut back).map_err(|e| format!("read after the opener ended: {e}"))?;
@@ -149,7 +152,8 @@ fn thread_reads_program() -> Result<String, String> {
         "/capsules/spawn_proof.elf"
     };
     let worker = std::thread::spawn(move || -> Result<String, String> {
-        let len = std::fs::metadata(path).map(|m| m.len()).map_err(|e| format!("metadata: {e:?}"))?;
+        let len =
+            std::fs::metadata(path).map(|m| m.len()).map_err(|e| format!("metadata: {e:?}"))?;
         let bytes = std::fs::read(path).map_err(|e| format!("read of {len} bytes: {e:?}"))?;
         Ok(format!("{path}: metadata {len} bytes, read {}", bytes.len()))
     });
@@ -208,7 +212,8 @@ fn dir_tree() -> Result<String, String> {
     std::fs::create_dir_all(format!("{root}/sub/deep")).map_err(|e| format!("mkdir: {e:?}"))?;
     std::fs::create_dir_all(sibling).map_err(|e| format!("mkdir sibling: {e:?}"))?;
     std::fs::write(format!("{root}/a.txt"), b"abc").map_err(|e| format!("write a.txt: {e:?}"))?;
-    std::fs::write(format!("{root}/sub/deep/b.txt"), b"b").map_err(|e| format!("write b.txt: {e:?}"))?;
+    std::fs::write(format!("{root}/sub/deep/b.txt"), b"b")
+        .map_err(|e| format!("write b.txt: {e:?}"))?;
     let mut seen: Vec<(String, String, bool, u64)> = Vec::new();
     for entry in std::fs::read_dir(root).map_err(|e| format!("read_dir: {e:?}"))? {
         let entry = entry.map_err(|e| format!("entry: {e:?}"))?;
@@ -253,7 +258,10 @@ fn stack_guard() -> Result<String, String> {
     // The verdict counts of Only the child. A child ended by a fault proves
     // nothing: an overflow that ran through the heap ends that way too.
     match out.status.code() {
-        Some(INTACT) => Ok("the thread ran through its stack and faulted at the guard; the heap canary is intact".into()),
+        Some(INTACT) => Ok(
+            "the thread ran through its stack and faulted at the guard; the heap canary is intact"
+                .into(),
+        ),
         Some(CORRUPTED) => Err("the overflow ran past the stack into the heap".into()),
         Some(RETURNED) => Err("an endless recursion returned".into()),
         Some(SHALLOW) => Err("the thread stopped before it had used its stack".into()),
@@ -276,11 +284,18 @@ fn stdout_backpressure() -> Result<String, String> {
         .map_err(|e| format!("spawn: {e}"))?;
     std::thread::sleep(std::time::Duration::from_secs(3));
     let mut got = Vec::with_capacity(LINES * LINE);
-    child.stdout.take().ok_or("no stdout pipe")?.read_to_end(&mut got).map_err(|e| format!("read: {e}"))?;
+    child
+        .stdout
+        .take()
+        .ok_or("no stdout pipe")?
+        .read_to_end(&mut got)
+        .map_err(|e| format!("read: {e}"))?;
     let status = child.wait().map_err(|e| format!("wait: {e}"))?;
     let lines: Vec<&[u8]> = got.split_inclusive(|&b| b == b'\n').collect();
     let first_wrong = (0..LINES).find(|&i| {
-        lines.get(i).is_none_or(|l| l.len() != LINE || !l.starts_with(format!("{i:06}:").as_bytes()))
+        lines
+            .get(i)
+            .is_none_or(|l| l.len() != LINE || !l.starts_with(format!("{i:06}:").as_bytes()))
     });
     match (status.code(), first_wrong) {
         (Some(0), None) if lines.len() == LINES => Ok(format!("{LINES} lines, {} bytes, in order after a 3 s stall", got.len())),
@@ -289,10 +304,10 @@ fn stdout_backpressure() -> Result<String, String> {
     }
 }
 
-/// Three thousand detached threads, one after another, each with std
-/// 1 MiB stack. The stack of a detached thread used to be leaked, about 3 GiB
-/// here, until spawning failed for lack of memory; now each later spawn
-/// frees the stacks of threads that have ended.
+/// Three thousand detached threads, one after another, each with the 1 MiB
+/// stack std gives a thread. Each later spawn frees the stacks of threads
+/// that have ended, so the run never holds the 3 GiB that leaked stacks of
+/// detached threads would add up to, and no spawn fails for lack of memory.
 fn detached_threads() -> Result<String, String> {
     const N: usize = 3000;
     let (tx, rx) = std::sync::mpsc::channel::<usize>();
@@ -303,7 +318,8 @@ fn detached_threads() -> Result<String, String> {
                 let _ = tx.send(i);
             })
             .map_err(|e| format!("spawn {i}: {e:?}"))?;
-        rx.recv_timeout(std::time::Duration::from_secs(30)).map_err(|e| format!("thread {i}: {e:?}"))?;
+        rx.recv_timeout(std::time::Duration::from_secs(30))
+            .map_err(|e| format!("thread {i}: {e:?}"))?;
     }
     Ok(format!("{N} detached threads spawned and ended, their stacks reused"))
 }
@@ -337,7 +353,8 @@ fn remap_part() -> Result<String, String> {
             return Err(format!("munmap of {pages} pages at {at:#x}: {rc}"));
         }
     }
-    Ok("16 pages mapped, the middle 8 unmapped and mapped again in place, every piece unmapped".into())
+    Ok("16 pages mapped, the middle 8 unmapped and mapped again in place, every piece unmapped"
+        .into())
 }
 
 /// The flags of MMAP at their edges: a bit the kernel does not know is refused, not
@@ -425,7 +442,9 @@ fn write_exec_refused() -> Result<String, String> {
 /// stamps. A temporary renamed over a file replaces it in one step, which is
 /// how cargo, rustc and git write a file atomically.
 fn rename_and_mtime() -> Result<String, String> {
-    use std::io::ErrorKind::{DirectoryNotEmpty, InvalidInput, IsADirectory, NotADirectory, NotFound, Unsupported};
+    use std::io::ErrorKind::{
+        DirectoryNotEmpty, InvalidInput, IsADirectory, NotADirectory, NotFound, Unsupported,
+    };
     use std::time::{Duration, SystemTime};
     let root = "/tmp/spawn_proof/ren";
     let _ = std::fs::remove_dir_all(root);
@@ -448,7 +467,9 @@ fn rename_and_mtime() -> Result<String, String> {
     }
     std::fs::write(at("d1/f"), b"f").map_err(|e| format!("write d1/f: {e:?}"))?;
     std::fs::rename(at("d1"), at("d2")).map_err(|e| format!("rename d1 -> d2: {e:?}"))?;
-    if std::fs::read(at("d2/f")).ok().as_deref() != Some(&b"f"[..]) || std::fs::metadata(at("d1")).is_ok() {
+    if std::fs::read(at("d2/f")).ok().as_deref() != Some(&b"f"[..])
+        || std::fs::metadata(at("d1")).is_ok()
+    {
         return Err("d2/f missing or d1 left behind".into());
     }
     std::fs::create_dir_all(at("d3")).map_err(|e| format!("mkdir d3: {e:?}"))?;
@@ -470,11 +491,15 @@ fn rename_and_mtime() -> Result<String, String> {
     }
     std::thread::sleep(Duration::from_millis(20));
     std::fs::write(at("x"), b"again").map_err(|e| format!("rewrite x: {e:?}"))?;
-    let second = std::fs::metadata(at("x")).and_then(|m| m.modified()).map_err(|e| format!("modified again: {e:?}"))?;
+    let second = std::fs::metadata(at("x"))
+        .and_then(|m| m.modified())
+        .map_err(|e| format!("modified again: {e:?}"))?;
     if second <= first {
         return Err(format!("a write did not move modified: {first:?} then {second:?}"));
     }
-    if meta.accessed().map_err(|e| e.kind()) != Err(Unsupported) || meta.created().map_err(|e| e.kind()) != Err(Unsupported) {
+    if meta.accessed().map_err(|e| e.kind()) != Err(Unsupported)
+        || meta.created().map_err(|e| e.kind()) != Err(Unsupported)
+    {
         return Err("accessed or created answered without a store time behind it".into());
     }
     std::fs::remove_dir_all(root).map_err(|e| format!("cleanup: {e:?}"))?;
@@ -540,7 +565,10 @@ fn file_meta() -> Result<String, String> {
         let mut p = std::fs::metadata(path).map_err(|e| format!("metadata: {e:?}"))?.permissions();
         p.set_readonly(on);
         std::fs::set_permissions(path, p).map_err(|e| format!("set_permissions({on}): {e:?}"))?;
-        Ok(std::fs::metadata(path).map_err(|e| format!("metadata: {e:?}"))?.permissions().readonly())
+        Ok(std::fs::metadata(path)
+            .map_err(|e| format!("metadata: {e:?}"))?
+            .permissions()
+            .readonly())
     };
     if !readonly(true)? {
         return Err("read-only did not stick".into());
@@ -548,7 +576,11 @@ fn file_meta() -> Result<String, String> {
     if readonly(false)? {
         return Err("writable did not stick".into());
     }
-    let f = std::fs::File::options().read(true).write(true).open(path).map_err(|e| format!("open: {e:?}"))?;
+    let f = std::fs::File::options()
+        .read(true)
+        .write(true)
+        .open(path)
+        .map_err(|e| format!("open: {e:?}"))?;
     match f.set_modified(std::time::SystemTime::UNIX_EPOCH) {
         Err(e) if e.kind() == Unsupported => {}
         other => return Err(format!("set_modified gave {other:?}, not Unsupported")),
@@ -566,41 +598,6 @@ fn file_meta() -> Result<String, String> {
     Ok("read-only set and cleared through the store; times and locks Unsupported".into())
 }
 
-/// A UDP receive honours its timeout and nonblocking mode, and each option
-/// either does what the stack does or says Unsupported.
-fn udp_options() -> Result<String, String> {
-    use std::io::ErrorKind::{TimedOut, Unsupported, WouldBlock};
-    let sock = std::net::UdpSocket::bind("0.0.0.0:4600").map_err(|e| format!("bind: {e:?}"))?;
-    let mut buf = [0u8; 64];
-    sock.set_read_timeout(Some(std::time::Duration::from_millis(300))).map_err(|e| format!("{e:?}"))?;
-    let began = std::time::Instant::now();
-    match sock.recv(&mut buf) {
-        Err(e) if e.kind() == TimedOut || e.kind() == WouldBlock => {}
-        other => return Err(format!("recv with a timeout and nothing sent gave {other:?}")),
-    }
-    let waited = began.elapsed();
-    if waited < std::time::Duration::from_millis(250) {
-        return Err(format!("the 300 ms timeout lapsed after {waited:?}"));
-    }
-    sock.set_nonblocking(true).map_err(|e| format!("{e:?}"))?;
-    match sock.recv(&mut buf) {
-        Err(e) if e.kind() == WouldBlock => {}
-        other => return Err(format!("a nonblocking recv gave {other:?}, not WouldBlock")),
-    }
-    sock.set_ttl(64).map_err(|e| format!("set_ttl(64): {e:?}"))?;
-    for (what, r) in [
-        ("set_ttl(32)", sock.set_ttl(32)),
-        ("set_broadcast(true)", sock.set_broadcast(true)),
-        ("set_multicast_ttl_v4", sock.set_multicast_ttl_v4(4)),
-    ] {
-        match r {
-            Err(e) if e.kind() == Unsupported => {}
-            other => return Err(format!("{what} gave {other:?}, not Unsupported")),
-        }
-    }
-    Ok(format!("timeout waited {waited:?}; nonblocking WouldBlock; ttl 64 kept, others Unsupported"))
-}
-
 /// A peer on the host (the 10.0.2.2, port 4590 of QEMU) sends 256 KiB, byte i
 /// being (i * 31 + 7) mod 256. Every byte must arrive, read through buffers of
 /// odd sizes, half of them in nonblocking mode, where a read that lapses used
@@ -609,10 +606,14 @@ fn tcp_stream_intact() {
     use std::io::Read;
     const TOTAL: usize = 256 * 1024;
     let peer: std::net::SocketAddr = "10.0.2.2:4590".parse().expect("address");
-    let mut s = match std::net::TcpStream::connect_timeout(&peer, std::time::Duration::from_secs(5)) {
+    let mut s = match std::net::TcpStream::connect_timeout(&peer, std::time::Duration::from_secs(5))
+    {
         Ok(s) => s,
         Err(e) => {
-            println!("NONOS spawn proof SKIP tcp stream intact: {}", super::local_peer::why(peer, &e));
+            println!(
+                "NONOS spawn proof SKIP tcp stream intact: {}",
+                super::local_peer::why(peer, &e)
+            );
             return;
         }
     };
@@ -650,64 +651,19 @@ fn tcp_stream_intact() {
     report("tcp stream intact", result);
 }
 
-/// Datagrams to the UDP echo of the host (QEMU 10.0.2.2:4591) and back. The
-/// payload must come back as sent, without the six bytes of source address
-/// the UDP service puts ahead of it, and recv_from must name the echo as its
-/// sender. A datagram longer than the buffer is cut, and none of it is left
-/// for the next read. A connected socket sends and receives without
-/// addresses; an unconnected one refuses send.
-fn udp_datagrams() -> Result<String, String> {
-    use std::io::ErrorKind::{NotConnected, TimedOut, WouldBlock};
-    use std::net::{SocketAddr, UdpSocket};
-    let echo: SocketAddr = "10.0.2.2:4591".parse().expect("address");
-    let s = UdpSocket::bind("0.0.0.0:0").map_err(|e| format!("bind: {e:?}"))?;
-    s.set_read_timeout(Some(std::time::Duration::from_secs(5))).map_err(|e| format!("{e:?}"))?;
-    match s.send(b"nowhere") {
-        Err(e) if e.kind() == NotConnected => {}
-        other => return Err(format!("send unconnected: {other:?}, not NotConnected")),
-    }
-    s.send_to(b"hello-nonos", echo).map_err(|e| format!("send_to: {e:?}"))?;
-    let mut buf = [0u8; 64];
-    let (n, from) = s.recv_from(&mut buf).map_err(|e| format!("recv_from: {e:?}"))?;
-    if &buf[..n] != b"hello-nonos" {
-        return Err(format!("echo came back as {:?}", &buf[..n]));
-    }
-    if from != echo {
-        return Err(format!("recv_from named {from}, not {echo}"));
-    }
-    let long: Vec<u8> = (0..100u8).collect();
-    s.send_to(&long, echo).map_err(|e| format!("send_to 100: {e:?}"))?;
-    let mut small = [0u8; 10];
-    let (n, _) = s.recv_from(&mut small).map_err(|e| format!("recv_from 10: {e:?}"))?;
-    if n != 10 || small[..] != long[..10] {
-        return Err(format!("a 100-byte datagram into 10 bytes gave {n}: {small:?}"));
-    }
-    s.set_read_timeout(Some(std::time::Duration::from_millis(500))).map_err(|e| format!("{e:?}"))?;
-    match s.recv_from(&mut buf) {
-        Err(e) if e.kind() == TimedOut || e.kind() == WouldBlock => {}
-        other => return Err(format!("the cut datagram's rest came back: {other:?}")),
-    }
-    s.set_read_timeout(Some(std::time::Duration::from_secs(5))).map_err(|e| format!("{e:?}"))?;
-    s.connect(echo).map_err(|e| format!("connect: {e:?}"))?;
-    s.send(b"connected").map_err(|e| format!("send connected: {e:?}"))?;
-    let n = s.recv(&mut buf).map_err(|e| format!("recv connected: {e:?}"))?;
-    if &buf[..n] != b"connected" {
-        return Err(format!("connected echo came back as {:?}", &buf[..n]));
-    }
-    Ok(format!("payload whole and from {echo}; 100 bytes cut to 10 with nothing left over; connected send and recv; unconnected send refused"))
-}
-
-/// The UDP of the host echo through socket2, as tokio and other crates reach
+/// The UDP echo on the host through socket2, as tokio and other crates reach
 /// sockets. The socket says it is DGRAM; recv_from returns the payload as
-/// sent, without the service six-byte sender, and names the echo; and a
-/// read timeout set on the socket holds, where it used to be set on a
-/// borrowed std socket and lost, so the read waited forever.
+/// sent, without the six-byte sender the service puts ahead of it, and names
+/// the echo; and a read timeout set on the socket holds, on the socket
+/// itself rather than on a borrowed std socket, so a read never waits
+/// forever.
 fn socket2_datagrams() -> Result<String, String> {
     use socket2::{Domain, Protocol, SockAddr, Socket, Type};
     use std::mem::MaybeUninit;
     use std::time::{Duration, Instant};
     let echo: std::net::SocketAddr = "10.0.2.2:4591".parse().expect("address");
-    let s = Socket::new(Domain::IPV4, Type::DGRAM, Some(Protocol::UDP)).map_err(|e| format!("new: {e:?}"))?;
+    let s = Socket::new(Domain::IPV4, Type::DGRAM, Some(Protocol::UDP))
+        .map_err(|e| format!("new: {e:?}"))?;
     if s.r#type().map_err(|e| format!("{e:?}"))? != Type::DGRAM {
         return Err("type() is not DGRAM".into());
     }
@@ -731,14 +687,21 @@ fn socket2_datagrams() -> Result<String, String> {
     }
     let start = Instant::now();
     match s.recv(&mut buf) {
-        Err(e) if matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock) => {}
+        Err(e)
+            if matches!(
+                e.kind(),
+                std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
+            ) => {}
         other => return Err(format!("a read with nothing sent gave {other:?}")),
     }
     let waited = start.elapsed();
     if waited > Duration::from_secs(5) {
         return Err(format!("the 300 ms timeout took {waited:?}"));
     }
-    Ok(format!("DGRAM; payload whole from {echo}; an idle read timed out after {} ms", waited.as_millis()))
+    Ok(format!(
+        "DGRAM; payload whole from {echo}; an idle read timed out after {} ms",
+        waited.as_millis()
+    ))
 }
 
 /// A stream opened on this thread, half read on a worker that then ends, the
@@ -755,20 +718,25 @@ fn tcp_across_threads() {
     let s = match std::net::TcpStream::connect_timeout(&peer, std::time::Duration::from_secs(5)) {
         Ok(s) => s,
         Err(e) => {
-            println!("NONOS spawn proof SKIP tcp stream across threads: {}", super::local_peer::why(peer, &e));
+            println!(
+                "NONOS spawn proof SKIP tcp stream across threads: {}",
+                super::local_peer::why(peer, &e)
+            );
             return;
         }
     };
     let result = (|| -> Result<String, String> {
-        let worker = std::thread::spawn(move || -> Result<(std::net::TcpStream, Vec<u8>), String> {
-            let mut s = s;
-            let mut first = vec![0u8; HALF];
-            s.read_exact(&mut first).map_err(|e| format!("read on the worker: {e:?}"))?;
-            Ok((s, first))
-        });
+        let worker =
+            std::thread::spawn(move || -> Result<(std::net::TcpStream, Vec<u8>), String> {
+                let mut s = s;
+                let mut first = vec![0u8; HALF];
+                s.read_exact(&mut first).map_err(|e| format!("read on the worker: {e:?}"))?;
+                Ok((s, first))
+            });
         let (mut s, mut got) = worker.join().map_err(|_| "worker panicked".to_string())??;
         std::thread::sleep(std::time::Duration::from_millis(2500));
-        s.set_read_timeout(Some(std::time::Duration::from_secs(60))).map_err(|e| format!("{e:?}"))?;
+        s.set_read_timeout(Some(std::time::Duration::from_secs(60)))
+            .map_err(|e| format!("{e:?}"))?;
         let mut rest = vec![0u8; TOTAL - HALF];
         s.read_exact(&mut rest).map_err(|e| format!("read here after the worker ended: {e:?}"))?;
         got.extend_from_slice(&rest);
@@ -792,7 +760,9 @@ fn std_tests() {
         return;
     }
     println!("NONOS std tests START");
-    match Command::new("std_tests").arg("--test-threads=1").status() {
+    // The suite runs with the PATH a shell gives a program: the program
+    // directory of the store, which a bare name also falls back to.
+    match Command::new("std_tests").arg("--test-threads=1").env("PATH", "/capsules").status() {
         Ok(status) => println!("NONOS std tests DONE: {status}"),
         Err(e) => println!("NONOS std tests DONE: not started: {e}"),
     }
@@ -832,13 +802,16 @@ fn roundtrip() -> Result<String, String> {
     if out.status.code() != Some(crate::child::EXIT) {
         return Err(format!("exit {:?}, expected {}", out.status.code(), crate::child::EXIT));
     }
-    Ok(format!("pid {pid}: argv, cwd, env, stdin to EOF, stdout, exit 7; child refused MSPN and MCLD"))
+    Ok(format!(
+        "pid {pid}: argv, cwd, env, stdin to EOF, stdout, exit 7; child refused MSPN and MCLD"
+    ))
 }
 
 /// The manifest declares two endpoint pairs: this process holds one, a
 /// running child the other, so a third copy must be refused as busy.
 fn busy() -> Result<String, String> {
-    let held = || Command::new(SELF).arg("child").stdin(Stdio::piped()).stdout(Stdio::null()).spawn();
+    let held =
+        || Command::new(SELF).arg("child").stdin(Stdio::piped()).stdout(Stdio::null()).spawn();
     let mut first = held().map_err(|e| format!("first spawn: {e}"))?;
     let mut second = held().map_err(|e| format!("second spawn: {e}"))?;
     let third = Command::new(SELF).arg("child").spawn();
@@ -867,7 +840,14 @@ fn busy() -> Result<String, String> {
 fn inherited_stdin() -> Result<String, String> {
     const SENT: &[u8] = b"first line\nsecond line\n";
     let files = Files::read(BASE).map_err(|e| format!("read: {e}"))?;
-    let start = [&b"\x01nonos-start/1"[..], b"cwd=/tmp/spawn_proof", b"\x01", b"spawn_proof", b"stdin-middle"].join(&0u8);
+    let start = [
+        &b"\x01nonos-start/1"[..],
+        b"cwd=/tmp/spawn_proof",
+        b"\x01",
+        b"spawn_proof",
+        b"stdin-middle",
+    ]
+    .join(&0u8);
     let pid = files.spawn(raw::PROCESS_SPAWN, &start);
     if pid <= 0 {
         return Err(format!("spawn of the middle: {pid}"));
@@ -895,7 +875,10 @@ fn inherited_stdin() -> Result<String, String> {
             break rc;
         }
         if std::time::Instant::now() > deadline {
-            return Err(format!("the middle had not exited after 60 s; read {:?}", String::from_utf8_lossy(&got)));
+            return Err(format!(
+                "the middle had not exited after 60 s; read {:?}",
+                String::from_utf8_lossy(&got)
+            ));
         }
     };
     drain(&mut got, &mut buf);
