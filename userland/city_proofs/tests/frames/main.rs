@@ -24,4 +24,5 @@ mod replay;
 mod samples;
 mod samples_landmarks;
 mod shots;
+mod street;
 mod trace;
