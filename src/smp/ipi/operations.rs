@@ -33,10 +33,8 @@ pub use crate::smp::cpu_id;
 // critical section below therefore also masks interrupts, and splitting the
 // lock keeps a cpu draining its own queue from blocking a sender aimed
 // somewhere else.
-static IPI_QUEUES: [Mutex<IpiWorkQueue>; MAX_CPUS] = {
-    const INIT: Mutex<IpiWorkQueue> = Mutex::new(IpiWorkQueue::new());
-    [INIT; MAX_CPUS]
-};
+static IPI_QUEUES: [Mutex<IpiWorkQueue>; MAX_CPUS] =
+    [const { Mutex::new(IpiWorkQueue::new()) }; MAX_CPUS];
 
 static BARRIER_ARRIVED: AtomicU32 = AtomicU32::new(0);
 static BARRIER_TARGET: AtomicU32 = AtomicU32::new(0);

@@ -19,10 +19,7 @@ use core::sync::atomic::Ordering;
 use super::types::PerCpuData;
 use crate::smp::{cpu_id, MAX_CPUS};
 
-static mut PERCPU_DATA: [PerCpuData; MAX_CPUS] = {
-    const INIT: PerCpuData = PerCpuData::new();
-    [INIT; MAX_CPUS]
-};
+static mut PERCPU_DATA: [PerCpuData; MAX_CPUS] = [const { PerCpuData::new() }; MAX_CPUS];
 
 // GS_BASE / KERNEL_GS_BASE policy:
 //

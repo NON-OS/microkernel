@@ -22,8 +22,7 @@ use super::definition::Context;
 use core::sync::atomic::{AtomicBool, Ordering};
 
 const MAX_CPUS: usize = 256;
-const INIT_FALSE: AtomicBool = AtomicBool::new(false);
-static CONTEXT_JUST_RESTORED: [AtomicBool; MAX_CPUS] = [INIT_FALSE; MAX_CPUS];
+static CONTEXT_JUST_RESTORED: [AtomicBool; MAX_CPUS] = [const { AtomicBool::new(false) }; MAX_CPUS];
 
 #[inline]
 fn current_cpu_index() -> usize {

@@ -43,10 +43,8 @@ pub(super) static PENDING: Mutex<BTreeMap<u32, VecDeque<Entry>>> = Mutex::new(BT
 // call. The token names the request outright. Lock-free fixed table because
 // this is touched on every dequeue, including under held IPC locks.
 const SERVED_SLOTS: usize = 1024;
-#[allow(clippy::declare_interior_mutable_const)]
-const SERVED_SLOT_INIT: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
 static LAST_SERVED: [core::sync::atomic::AtomicU64; SERVED_SLOTS] =
-    [SERVED_SLOT_INIT; SERVED_SLOTS];
+    [const { core::sync::atomic::AtomicU64::new(0) }; SERVED_SLOTS];
 
 pub(super) fn record_served(server_pid: u32, correlation: u64) {
     LAST_SERVED[server_pid as usize % SERVED_SLOTS]

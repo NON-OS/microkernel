@@ -27,10 +27,8 @@ use crate::arch::x86_64::acpi::parser::other::ivrs_walk::MAX_AMD_IOMMUS;
 use crate::arch::x86_64::iommu::tables::frame::allocate_table;
 use crate::arch::x86_64::iommu::tables::view::Frame;
 
-const NONE: AtomicU64 = AtomicU64::new(0);
-
 /// The event log page of each unit, zero before bring-up.
-pub(super) static LOGS: [AtomicU64; MAX_AMD_IOMMUS] = [NONE; MAX_AMD_IOMMUS];
+pub(super) static LOGS: [AtomicU64; MAX_AMD_IOMMUS] = [const { AtomicU64::new(0) }; MAX_AMD_IOMMUS];
 
 /// Point the unit at a fresh event log with head and tail at zero before
 /// EVENT_LOG_EN, so the first entry of the unit and the first read meet of the kernel.

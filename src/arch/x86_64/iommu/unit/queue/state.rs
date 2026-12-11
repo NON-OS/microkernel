@@ -38,10 +38,9 @@ pub(super) struct Queue {
     pub live: bool,
 }
 
-const IDLE: Mutex<Queue> =
-    Mutex::new(Queue { ring_phys: 0, status_phys: 0, tail: 0, sequence: 0, live: false });
-
-pub(super) static QUEUES: [Mutex<Queue>; MAX_UNITS] = [IDLE; MAX_UNITS];
+pub(super) static QUEUES: [Mutex<Queue>; MAX_UNITS] = [const {
+    Mutex::new(Queue { ring_phys: 0, status_phys: 0, tail: 0, sequence: 0, live: false })
+}; MAX_UNITS];
 
 /// The queue slot of a probed unit: its position in DMAR order.
 pub(super) fn slot_of(unit: &RemapUnit) -> Option<&'static Mutex<Queue>> {

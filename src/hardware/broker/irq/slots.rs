@@ -51,8 +51,7 @@ impl IrqSlot {
     }
 }
 
-const SLOT_INIT: IrqSlot = IrqSlot::new();
-pub(super) static SLOTS: [IrqSlot; BROKER_VEC_COUNT] = [SLOT_INIT; BROKER_VEC_COUNT];
+pub(super) static SLOTS: [IrqSlot; BROKER_VEC_COUNT] = [const { IrqSlot::new() }; BROKER_VEC_COUNT];
 
 // One bit per broker vector. The pool is sized so a `u64` is always
 // exactly enough; the const-assert keeps that honest.
