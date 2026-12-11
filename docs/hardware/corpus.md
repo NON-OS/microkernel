@@ -75,28 +75,27 @@ so the grammar of the interpreter meets every short body.
 ## Result
 
 The run was `nonos-ci/acpi-replay.sh` on the branch `arcology/w8-hardware`,
-on a 4-CPU x86_64 Linux runner, 4 December 2026, with the `nonos_aml` fix
-for HW-T2-002:
+on a 4-CPU x86_64 Linux runner, 4 December 2026, with the `nonos_aml` fixes
+for HW-T2-002 and HW-T2-001:
 
-- 662 machines, 11,923 tables. 11,916 were taken and 7 were refused, each by
-  name. **0 panicked.** (Before that fix, 11,913 and 10.)
+- 662 machines, 11,923 tables. 11,922 were taken and 1 was refused, by
+  name. **0 panicked.** (Before both fixes, 11,913 and 10. After the
+  HW-T2-002 fix only, 11,916 and 7.)
 - 516,202 prefixes of fixed tables. **0 panicked.**
 
 The gate is that nothing panics or reads out of bounds, and that every
-refusal is named. It holds on this corpus. These are the refusals:
+refusal is named. It holds on this corpus. This is the refusal:
 
 | Machine (linuxhw path) | Table | Refusal | What it is |
 |---|---|---|---|
 | All In One/Dell/Inspiron/Inspiron One 2310/5F83FBD970E4 | SSDT 2 | `aml-checksum` | the bytes of the table do not sum to zero. acpidump warned of the same thing on that machine. |
-| Desktop/ASRock/H170/H170 Pro4S/418B3B8D51D7 | SSDT 5 | `aml-misplaced` | Opcode 0x08 (Name) at 0x2C7, inside a package. The firmware `LPSS` package claims 995 bytes but its 16 entries end after 531, so its length runs over the `Name (TPSS …)` after it. The firmware is outside the grammar: HW-T2-001. |
-| Desktop/ASRock/Z170/Z170 Extreme4/FBF904E4434D | SSDT 5 | `aml-misplaced` | The same, at 0x2C7. HW-T2-001. |
-| Desktop/ASUSTek Computer/Z170/Z170-A/8251618FD9B2 | SSDT 2 | `aml-misplaced` | The same, at 0x2C7. HW-T2-001. |
-| Notebook/ASUSTek Computer/G752/G752VL/FC552E246162 | SSDT 5 | `aml-misplaced` | The same, at 0x2C7. HW-T2-001. |
-| Notebook/ASUSTek Computer/GL752/GL752VW/DC7E16B401CB | SSDT 6 | `aml-misplaced` | The same, at 0x2C7. HW-T2-001. |
-| Notebook/Dell/Inspiron/Inspiron 5759/E5739F64CFE9 | SSDT 5 | `aml-misplaced` | The same, at 0x2C7. HW-T2-001. |
 
 A refused SSDT adds nothing to the namespace, and the rest still load
-(`capsule_acpi` `load_rule`).
+(`capsule_acpi` `load_rule`). The six Skylake processor-power SSDTs of
+HW-T2-001, refused before, now load: their over-long `LPSS` package ends
+after its 16 declared entries, and the `TPSS` after it is read whole. The
+ASRock H170 Pro4S table is the regression fixture
+(`acpi_replay_proofs/tests/skylake_lpss.rs`).
 
 Three more SSDTs were refused before the fix: SSDTs 9 and 23 of the ASUS TUF
 Gaming A16 FA607PV, and SSDT 11 of the ROG Strix G713PV. They define
