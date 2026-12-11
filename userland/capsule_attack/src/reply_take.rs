@@ -17,7 +17,7 @@
 //! the calls of reply-twice to itself and its receives (reply_twice.rs).
 
 use nonos_libc::ipc::{mk_ipc_recv_req, IpcReqMeta};
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 /// the service port of the test.attack (src/userspace/capsule_attack/spawn.rs).
 pub const OWN_PORT: u64 = 4954;
@@ -27,7 +27,7 @@ const TAKE_MS: u64 = 2_000;
 /// A call to itself nobody answers in time: its request stays queued.
 pub fn unanswered(body: &[u8; 1]) -> bool {
     let mut back = [0u8; 8];
-    let rc = mk_ipc_call_timeout(OWN_PORT, body.as_ptr(), 1, back.as_mut_ptr(), back.len(), 50);
+    let rc = ipc_call(OWN_PORT, &body[..1], &mut back[..], 50);
     rc == ETIMEDOUT
 }
 

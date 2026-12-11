@@ -19,7 +19,7 @@
 //! what the person copied, and a copy would put its own text where the
 //! person pastes next. Both must be refused, EACCES (ledger H-46).
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 use crate::line::{escaped, note, verdict};
 
@@ -53,7 +53,7 @@ fn attempt(port: u32, op: u16, text: &[u8], what: &[u8]) {
     tx[HDR..HDR + 4].copy_from_slice(&TEXT.to_le_bytes());
     tx[HDR + 4..HDR + len].copy_from_slice(text);
     let mut rx = [0u8; HDR + 4 + 4 + 64];
-    let rc = mk_ipc_call_timeout(u64::from(port), tx.as_ptr(), HDR + len, rx.as_mut_ptr(), rx.len(), CALL_MS);
+    let rc = ipc_call(u64::from(port), &tx[..HDR + len], &mut rx[..], CALL_MS);
     if rc < (HDR + 4) as i64 {
         verdict(b"deputy-escape", what, rc.min(-1));
         return;

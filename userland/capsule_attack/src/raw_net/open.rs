@@ -17,7 +17,7 @@
 //! One OPEN asked of net.raw, and its answer named as the errno it stands
 //! for (raw_net/mod.rs says why).
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 use nonos_raw_wire::{answer, request, E_PERM, HEADER, OP_OPEN};
 
 use crate::line::{escaped, note, verdict};
@@ -32,7 +32,7 @@ pub(super) fn open(port: u64, rid: u32, want: u32, what: &[u8]) {
     let mut tx = [0u8; HEADER + 4];
     let Some(n) = request(&mut tx, OP_OPEN, rid, &want.to_le_bytes()) else { return };
     let mut rx = [0u8; HEADER + 8];
-    let got = mk_ipc_call_timeout(port, tx.as_ptr(), n, rx.as_mut_ptr(), rx.len(), NET_RAW_MS);
+    let got = ipc_call(port, &tx[..n], &mut rx[..], NET_RAW_MS);
     if got < 0 {
         // The call itself was refused or timed out: the answer of the kernel.
         verdict(b"raw-escape", what, got);

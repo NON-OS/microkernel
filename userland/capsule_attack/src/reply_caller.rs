@@ -21,7 +21,7 @@
 use core::sync::atomic::{AtomicI64, AtomicU8, Ordering};
 
 use nonos_libc::thread::WorkerSeat;
-use nonos_libc::{mk_ipc_call_timeout, mk_uptime_ms, mk_yield};
+use nonos_libc::{ipc_call, mk_uptime_ms, mk_yield};
 
 use crate::reply_take::OWN_PORT;
 
@@ -35,7 +35,7 @@ static FIRST: AtomicU8 = AtomicU8::new(0);
 
 fn call(body: usize) {
     let (req, mut back) = ([body as u8], [0u8; 8]);
-    let rc = mk_ipc_call_timeout(OWN_PORT, req.as_ptr(), 1, back.as_mut_ptr(), back.len(), WAIT_MS);
+    let rc = ipc_call(OWN_PORT, &req[..1], &mut back[..], WAIT_MS);
     FIRST.store(back[0], Ordering::Relaxed);
     RC.store(rc, Ordering::Release);
 }
