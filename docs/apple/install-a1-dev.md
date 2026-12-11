@@ -86,7 +86,11 @@ drive or by any other means, and write down the SHA-256. The two `.seed` files s
         cd ~/nonos/tools/nonos-install-mac
         NONOS_TRUST_ANCHOR_PUBKEY="$A1/ed25519.pub" \
         NONOS_MLDSA65_PUBKEY="$A1/mldsa65.pub" \
+        SDKROOT=$(xcrun --sdk macosx26.5 --show-sdk-path) \
             cargo build --release --features dev-trust
+
+   `SDKROOT` names the macOS 26.5 SDK: with the macOS 27 beta SDK selected,
+   the 26.6 linker fails to link the installer.
 
 The installer is `target/release/nonos-install-mac`. Its log is
 `~/Library/Logs/nonos-install-mac.log`; keep it with the run. It records
