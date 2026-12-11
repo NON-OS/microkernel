@@ -99,6 +99,7 @@ The Lean specification builds from `formal/` with `lake build`, then
 | `docs/gas.md` | the gas of every user call, the verifier and the shielded pool |
 | `docs/operations.md` | deployment with `tools/deploy_plan.py` and `tools/shield_plan.py`, CI |
 | `docs/release-check.md` | the node-gated suites and their recorded runs |
+| `docs/devnet-flows.md` | every flow of the set end to end on a local devnet, with a TPM, and the books checked after each |
 | `docs/verification.md` | checkers, tests, fuzzing, halmos checks, Lean theorems |
 | `docs/audit-scope.md` | files, questions, materials and exclusions for an audit |
 | [Internal contract reviews](docs/review/README.md) | findings and review scope by contract |

@@ -48,6 +48,13 @@ jobs:
           echo "$RUNNER_TEMP/foundry" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/foundry/forge" --version
           "$RUNNER_TEMP/foundry/anvil" --version
+      - name: Install a software TPM and the TPM tools for the juror check tests
+        working-directory: .
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends swtpm swtpm-tools tpm2-tools gnutls-bin
+          swtpm --version
       - name: Build the Solidity reference the differential tests compare against
         working-directory: nox/package/contracts
         run: |
