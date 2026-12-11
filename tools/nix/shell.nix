@@ -5,7 +5,10 @@
 let
   # Secure Boot signing and the TPM command-line tools exist only for Linux;
   # on macOS the seal signs with osslsigncode and the TPM proofs run in CI.
-  linuxOnly = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.sbsigntool pkgs.tpm2-tools ];
+  # the dev output of musl brings musl-gcc, which the Linux guests' C programs are
+  # built with (userland/linux_guests/Guests.mk); the selftest Linux lane
+  # failed in this shell without it.
+  linuxOnly = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.sbsigntool pkgs.tpm2-tools pkgs.musl ];
   # QEMU build of the UEFI firmware, the same on every host.
   firmware = "${pkgs.qemu}/share/qemu";
   # Every tool, as the packages themselves. The apps put these on PATH
