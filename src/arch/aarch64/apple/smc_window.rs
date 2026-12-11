@@ -16,8 +16,8 @@
 //! The mailbox of the SMC at its device alias: the boot mapped it as device
 //! memory (`mmu::boot_devices`), at +0x8000 in the ASC window the stage
 //! described. Built with nonos-apple-smc-probe, for a first boot on a new
-//! machine, `probe_and_report` wakes the SMC and prints where its shared
-//! buffer and RTKit buffers lie, which is how the SMC SRAM of the M5 is found;
+//! machine, `probe_and_report` wakes the SMC and shows on the panel and
+//! the serial port where its shared buffer and RTKit buffers lie, which is how the SMC SRAM of the M5 is found;
 //! nothing else wakes the SMC until power-off through it is proven.
 
 use spin::Once;
@@ -41,10 +41,9 @@ pub fn probe_and_report() {
     use super::asc_window::AscWindow;
     use super::smc_probe::probe;
     use crate::arch::aarch64::mmu::pointer::device;
-    use crate::sys::serial::Line;
 
     let Some(&base) = BASE.get() else {
-        Line::new().str(b"[SMC] the device tree names no SMC").end();
+        crate::sys::boot_log::ok("SMC", "the device tree names no SMC");
         return;
     };
     let va = device::<u8>(base + MAILBOX.0, 0) as u64;
@@ -54,18 +53,44 @@ pub fn probe_and_report() {
     let deadline = crate::time::monotonic_ns().saturating_add(2_000_000_000);
     match probe(regs, || crate::time::monotonic_ns() >= deadline) {
         Ok(p) => {
-            Line::new().str(b"[SMC] shared buffer at ").hex(p.shmem).end();
+            show(b"shared buffer at ", p.shmem, None);
             for n in &p.buffers.named[..p.buffers.count] {
-                Line::new()
-                    .str(b"[SMC] RTKit buffer ep=")
-                    .hex(u64::from(n.endpoint))
-                    .str(b" at ")
-                    .hex(n.at)
-                    .str(b" bytes=")
-                    .hex(n.bytes)
-                    .end();
+                show(b"RTKit buffer at ", n.at, Some(n.bytes));
             }
         }
-        Err(_) => Line::new().str(b"[SMC] no answer to INITIALIZE").end(),
+        Err(_) => crate::sys::boot_log::ok("SMC", "no answer to INITIALIZE"),
     }
+}
+
+/// One line to the serial port and the panel, which a first boot is read
+/// from: `what`, the address, and a length when there is one, in hex.
+#[cfg(feature = "nonos-apple-smc-probe")]
+fn show(what: &[u8], at: u64, bytes: Option<u64>) {
+    let mut buf = [0u8; 64];
+    let mut n = 0;
+    let mut put = |b: &[u8]| {
+        for &c in b {
+            if let Some(slot) = buf.get_mut(n) {
+                *slot = c;
+                n += 1;
+            }
+        }
+    };
+    put(what);
+    put(&hex(at));
+    if let Some(len) = bytes {
+        put(b" bytes=");
+        put(&hex(len));
+    }
+    let text = core::str::from_utf8(&buf[..n]).unwrap_or("?");
+    crate::sys::boot_log::ok("SMC", text);
+}
+
+#[cfg(feature = "nonos-apple-smc-probe")]
+fn hex(v: u64) -> [u8; 18] {
+    let mut out = *b"0x0000000000000000";
+    for i in 0..16 {
+        out[17 - i] = b"0123456789ABCDEF"[((v >> (4 * i)) & 0xf) as usize];
+    }
+    out
 }
