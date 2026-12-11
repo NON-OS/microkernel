@@ -251,8 +251,6 @@ src/crypto/util/constant_time/copy.rs:20 ct_conditional_move
 src/crypto/util/constant_time/copy.rs:32 ct_conditional_swap
 src/crypto/util/constant_time/copy.rs:46 ct_conditional_swap_32
 src/crypto/util/constant_time/lookup.rs:46 ct_lookup_u8_16
-src/crypto/util/constant_time/lookup.rs:58 ct_lookup_u32
-src/crypto/util/constant_time/lookup.rs:80 ct_is_nonzero_slice
 src/crypto/util/constant_time/math.rs:114 ct_reduce_once_u64
 src/crypto/util/constant_time/math.rs:120 ct_conditional_negate
 src/crypto/util/constant_time/math.rs:27 ct_sub_u64
