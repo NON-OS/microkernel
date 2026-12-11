@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_libc::{
-    mk_mmap, mk_service_lookup, mk_surface_register, mk_surface_share, SurfaceDescriptor,
+    mk_mmap, slice::service::service_lookup_into, mk_surface_register, mk_surface_share, SurfaceDescriptor,
     SURFACE_FORMAT_ARGB8888,
 };
 
@@ -58,7 +58,7 @@ pub(crate) fn setup(w: u32, h: u32, stride: u32) -> Option<(u64, u64)> {
 fn compositor_pid() -> u32 {
     let name = b"compositor";
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 {
         0
     } else {

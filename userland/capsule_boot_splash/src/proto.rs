@@ -17,7 +17,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_ipc_call, mk_service_lookup};
+use nonos_libc::{mk_ipc_call, slice::service::service_lookup_into};
 
 pub(crate) const MAGIC: u32 = 0x4E43_4D50;
 pub(crate) const VERSION: u16 = 1;
@@ -53,7 +53,7 @@ pub(crate) fn call_status(port: u32, tx: &[u8]) -> Result<(), i32> {
 pub(crate) fn lookup(name: &[u8]) -> Option<u32> {
     let mut pid: u32 = 0;
     let mut port: u32 = 0;
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 || port == 0 {
         return None;
     }

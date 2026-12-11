@@ -18,7 +18,7 @@
 //! line spins, and it ends when `dwell` says the desktop has it, or with
 //! the new size of the compositor when its canvas changes (`follow`).
 
-use nonos_libc::{mk_ipc_recv_from, mk_uptime_ms, mk_yield};
+use nonos_libc::{ipc_recv_from, mk_uptime_ms, mk_yield};
 
 use crate::follow::{Follow, Size};
 use crate::look::Look;
@@ -52,7 +52,7 @@ pub(crate) fn interact(comp: u32, base: u64, look: &Look, f: &mut Follow) -> Opt
                 return Some(size);
             }
         }
-        let n = mk_ipc_recv_from(0, rx.as_mut_ptr(), rx.len(), 50, &mut sender);
+        let n = ipc_recv_from(0, &mut rx[..], 50, &mut sender, None);
         if n > 0 {
             keys::key(comp, base, f.size, look, &rx[..n as usize], &mut show_detail);
             continue;

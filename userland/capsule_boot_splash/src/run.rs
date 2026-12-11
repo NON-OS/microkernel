@@ -17,7 +17,7 @@
 //! The whole life of the splash: raised on the compositor, redrawn at each new
 //! size the person asks for, and given back when they are done.
 
-use nonos_libc::{mk_attest_status, mk_uptime_ms, AttestStatus};
+use nonos_libc::{attest_status_into, mk_uptime_ms, AttestStatus};
 
 use crate::{display, follow, input, interact, look, proto, ready, scene, show};
 
@@ -25,7 +25,7 @@ pub fn run() -> i32 {
     let Some(comp) = ready::wait_compositor() else { return 2 };
     let Ok(size) = display::query(comp, 2) else { return 4 };
     let mut att = AttestStatus::default();
-    let rc = mk_attest_status(&mut att);
+    let rc = attest_status_into(&mut att);
     let chain = look::chain(&att, rc);
     let (mut up, mut look) = match show::raise(comp, size, att, chain) {
         Ok(u) => u,

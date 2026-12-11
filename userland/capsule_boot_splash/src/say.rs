@@ -20,11 +20,11 @@
 
 use alloc::format;
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 pub(crate) fn line(text: &str) {
     let l = format!("[SPLASH] {}\n", text);
-    let _ = mk_debug(l.as_ptr(), l.len());
+    let _ = debug_line(l.as_ref());
 }
 
 /// The splash stepping aside at `now`, and why.
