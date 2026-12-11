@@ -28,6 +28,11 @@ pub enum SetupError {
 }
 
 pub fn setup_initial_user_pcb(pid: u32, entry: u64, user_sp: u64) -> Result<(), SetupError> {
+    // A stack pointer this instruction set cannot enter on is refused before
+    // any arch records it, from a spawn, MkThreadSpawn or a guest start alike.
+    if !super::entry_stack::entry_sp_valid(user_sp) {
+        return Err(SetupError::NonUserStack);
+    }
     #[cfg(target_arch = "x86_64")]
     {
         crate::arch::x86_64::context::setup_initial_user_pcb_x86_64(pid, entry, user_sp)
