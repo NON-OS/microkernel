@@ -60,14 +60,18 @@ both signatures, and stage 1 reads it
         APPLE_ROLLBACK_FLOOR=N \
         APPLE_KERNEL=kernel_attested.bin
 
-- `NONOS_TRUST_ANCHOR_PUBKEY` is the 32-byte raw Ed25519 public key. The
-  target stops without it, so the build never falls back to a seed.
+Each of the five must be named, on the command line or in the environment,
+and each file must exist; otherwise the target stops. It never falls back
+to the defaults under the keys directory, whose make rules would generate a
+key (`apple_named` in `mk/20-build.mk`).
+
+- `NONOS_TRUST_ANCHOR_PUBKEY` is the 32-byte raw Ed25519 public key.
 - `KERNEL_MLDSA65_PUB` is the key tools' envelope: `NONOSPK1`, the
   algorithm byte, a big-endian length, then the 1952-byte key, 1963 bytes
   in all (`tools/nonos-install-mac/src/dev_trust.rs`, `enveloped`). make
   hands it to the build of the stage as `NONOS_MLDSA65_PUBKEY`.
-- `ARM_KERNEL_ATTEST_ROOT_BIN` is the root from step 1. Without it the
-  stage `build.rs` stops: the stage has no development mode.
+- `ARM_KERNEL_ATTEST_ROOT_BIN` is the 32-byte root from step 1. The stage
+  is built against it, and its `build.rs` stops without one.
 - `APPLE_ROLLBACK_FLOOR` is the lowest kernel rollback index the stage
   admits. Unset, the build stops (`nonos-apple-stage1/build.rs`). Its
   meaning is in [rollback.md](rollback.md).
@@ -77,17 +81,30 @@ The target builds the raw stage (`nonos-mk-apple-stage1`), then
 `tools/nonos-apple-boot-object` appends the kernel where the stage looks
 for it: the raw image padded to its `__image_end` symbol, a header of
 `NONOSKRN` and the length of the kernel, then the kernel
-(`nonos-apple-stage1/src/carry.rs`). Before it appends the kernel, the
-tool runs the checks of the stage (`kernel_check.rs`, mounted from the
-the source of the stage) against the same keys and floor. It refuses a kernel
-signed by other keys, one without a self-attestation trailer, and one
-whose rollback index is below the floor. It then reads the whole object
-back as the stage does, and prints its size and SHA-256. The result is
+(`nonos-apple-stage1/src/carry.rs`).
+
+Before it appends the kernel, the tool admits it as the stage does
+(`nonos-apple-stage1/src/stage.rs`), with the code of the stage mounted from
+its source:
+
+1. `kernel_check::signed`: the image format, the two signers' ids, and both
+   signatures over the kernel BLAKE3 hash and rollback index.
+2. `admitted::admit`: the rollback index against `APPLE_ROLLBACK_FLOOR`
+   first, then the self-attestation trailer, whose Merkle path and STARK
+   proof must hold under `ARM_KERNEL_ATTEST_ROOT_BIN`
+   (`nonos-bootloader/src/kernel_verify/self_attest_check.rs`, the check
+   the stage and the UEFI loader run against their baked-in root).
+
+It then reads the whole object back as the stage does, and prints its size,
+the kernel rollback index and the SHA-256 of the object. The result is
 `target/apple-stage1/boot-object/boot.bin`.
 
-`tests/carry.rs` in the tool holds these refusals, as well as a truncated
-carry and bytes past the kernel. The two fuzz targets of the tool are the ELF
-symbol reader and the read-back (`fuzz/targets.json`).
+`tests/carry.rs` in the tool builds objects from a real enrolment
+(`tests/fixture`) and holds the refusals: a kernel signed by other keys, a
+changed kernel byte, a missing trailer, a forged trailer, another root, an
+index below the floor (refused before its proof is run), a truncated carry
+and bytes past the kernel. The two fuzz targets of the tool are the ELF symbol
+reader and the read-back (`fuzz/targets.json`).
 
 ## 4. Signing boot.bin, on the owner Mac
 
