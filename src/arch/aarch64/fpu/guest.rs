@@ -26,8 +26,8 @@ use super::context::FpSimdContext;
 use super::current::with_slot;
 use super::restore::restore;
 use super::save::save;
+use super::slot::FpSimdSlot;
 
-/// The state of the thread as it is now, kept off the slot.
 /// A foreign thread signal handler, or its return, while the thread is in
 /// streaming mode or has ZA on: its state cannot be kept or put back by the
 /// FP/SIMD moves here, so the thread ends with SIGILL, said on the console.
@@ -44,6 +44,7 @@ fn refuse_if_sme_live(what: &[u8]) {
     }
 }
 
+/// The state of the thread as it is now, kept off the slot.
 pub fn keep() -> Box<FpSimdContext> {
     refuse_if_sme_live(b"a signal handler");
     crate::arch::run_without_interrupts(|| {
@@ -64,20 +65,23 @@ pub fn keep() -> Box<FpSimdContext> {
 pub fn put(ctx: &FpSimdContext) {
     refuse_if_sme_live(b"a signal handler's return");
     crate::arch::run_without_interrupts(|| {
-        with_slot(|s| {
-            s.ctx = ctx.clone();
-            s.valid = true;
-            if s.enabled {
-                // SAFETY: as in `keep`: the unit is on for this thread.
-                unsafe { restore(&s.ctx) };
-                s.dirty = true;
-            }
-        });
+        with_slot(|s| put_slot(s, ctx));
     })
 }
 
-/// The unit of a handler: every register zero, FPCR and FPSR zero, as a new
-/// Linux thread on arm64 starts.
+/// `put` on a given slot, whose registers are the CPU now: the boot proof
+/// cleans a slot by the steps the unit of a redirect handler is cleaned by.
+pub(super) fn put_slot(s: &mut FpSimdSlot, ctx: &FpSimdContext) {
+    s.ctx = ctx.clone();
+    s.valid = true;
+    if s.enabled {
+        // SAFETY: the slot is enabled, so the unit is on and its registers
+        // are those of this thread; `s.ctx` is a whole context borrowed from it.
+        unsafe { restore(&s.ctx) };
+        s.dirty = true;
+    }
+}
+
 /// A new program image in this task (a foreign exec): no SME state and
 /// TPIDR2_EL0 0 from the old image, then a clean FP/SIMD unit.
 pub fn fresh_image() {
@@ -85,6 +89,8 @@ pub fn fresh_image() {
     clean();
 }
 
+/// The unit of a handler: every register zero, FPCR and FPSR zero, as a new
+/// Linux thread on arm64 starts.
 pub fn clean() {
     put(&FpSimdContext::zeroed());
 }

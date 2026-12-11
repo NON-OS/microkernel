@@ -130,10 +130,12 @@ first design got wrong, and each is fixed in `arch/aarch64/fpu/held.rs`:
 
 kernel_proofs holds the hand-over (`thread_redirect/arm/`): the area Box
 moves out and comes back the same, with no allocation, and the source
-keeps the order of each step. The proof-sme boot cell, which would mark a
-thread mid-SME, pattern ZA, Z0, P0, ZT0, SVCR, TPIDR2, Q, FPSR and FPCR,
-let its handler use SME and check every byte after op 2, is not yet
-written. Signals the C library delivers itself need none of this. A
+keeps the order of each step. The proof-sme boot cell marks a thread mid-SME
+through the redirect slots, patterns ZA, Z, P, ZT0 with SME2, SVCR,
+TPIDR2_EL0, Q, FPSR and FPCR, checks the unit of the handler is clean, lets the
+handler use SME and checks every byte after op 2
+(`fpu/sme_redirect_thread_proof.rs`); it has not run under QEMU or on the
+M5 yet. Signals the C library delivers itself need none of this. A
 thread raises them inside an ordinary library call, whose caller has
 already left streaming mode and made ZA dormant.
 

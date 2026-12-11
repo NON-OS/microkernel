@@ -96,14 +96,26 @@ open with streaming mode or ZA on (`idle_states/allow.rs`,
 
 | Check | What it holds |
 |---|---|
-| `proof-sme` boot cell | the save and restore round trip of Z, P, ZA, ZT0 and FPSR; two slots through the halves of the switch, each with its own TPIDR2_EL0; a slot redirected in streaming mode with ZA on, through the delivery and op 2 halves, back byte for byte with its TPIDR2_EL0, FPSR and FPCR after a handler used SME (`[SME-REDIRECT] delivered=yes restored=yes handler-sme=discarded`) |
+| `proof-sme` boot cell | the save and restore round trip of Z, P, ZA, ZT0 and FPSR; two slots through the halves of the switch, each with its own TPIDR2_EL0; a slot redirected in streaming mode with ZA on, through the delivery and op 2 halves, back byte for byte with its TPIDR2_EL0, FPSR and FPCR after a handler used SME (`[SME-REDIRECT] delivered=yes restored=yes handler-sme=discarded`); a thread marked mid-SME through the redirect slots, its handler starting with TPIDR2_EL0, FPSR, FPCR and Q 0 and using SME, back with every byte of Z, P, ZA, ZT0 with SME2, Q, SVCR, FPSR, FPCR and TPIDR2_EL0 after op 2 (`[SME-REDIRECT] thread: ... tpidr2=yes`, run as under [Running the proof-sme cell](#running-the-proof-sme-cell)) |
 | `kernel_proofs` (`thread_redirect/arm`) | the hand-over on the host: no allocation at delivery, the same area back, TPIDR2_EL0, SVCR and FPSR round trips, and a clean FP/SIMD state for the handler |
 | `esp-capsules` boot cell | an EL0 task ZA, Z0, P0 and TPIDR2_EL0 across 200 yields each; the kernel `[SME] svl= ezt0= smever=` line at the first open; the classes of Tide declared from the hwcap words, and its SME tiles against dot where the SMOPA of the unit is the architecture |
 | `tide-sme-check` on the M5 | the tiled products of the SME class bit for bit against the dot-product class on the unit of the M5 ([decode on the M5](m5-decode.md), step 5) |
 | `apple_proofs` and its `hwcap` fuzz target | the HWCAP words from any ID registers: no SME bit unless the core has SME and it is offered |
 | `suspend_proofs` | the suspend context offsets and flags, the same in `suspend.h` and Rust |
 
+## Running the proof-sme cell
+
+On a host with `qemu-system-aarch64` (8.2 or later), from the root of the tree:
+
+```
+make nonos-mk-arm-proof-sme SIGNING_KEY=.keys/signing_key_v1.bin
+python3 scripts/check_aarch64_boot.py --cell proof-sme \
+  --elf target/aarch64-nonos/release/nonos-kernel --log /tmp/proof-sme.log
+```
+
 ## Not yet
+
+- A run of the thread of the cell redirect: it has not booted under QEMU yet.
 
 - A run on the M5 itself: SME2 ZT0 moves and EZT0 have run in no
   emulator, since QEMU 8.2 has SME1 alone, and its 4-way SMOPA is not the

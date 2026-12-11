@@ -193,8 +193,9 @@ core without SME refuses, and says why. Tide `sme` class tiles a batch
 of sixteen activations or more through the streaming unit outer
 products (`kernels/arm_sme*.rs`), and on macOS the bench declares it from
 sysctl ([decode on the M5](m5-decode.md)). An asynchronous redirect
-(ADR 0002) holds SME state and TPIDR2_EL0 across its handler. Missing:
-that redirect proof-sme cell, a run on the M5, and the Tide capsule on
+(ADR 0002) holds SME state and TPIDR2_EL0 across its handler, which the
+`proof-sme` cell checks byte for byte. Missing: a run of that cell, a run
+on the M5, and the Tide capsule on
 NØNOS declaring the class from the hwcaps of the kernel.
 
 ## Device classes, for production ready

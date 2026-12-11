@@ -68,13 +68,14 @@ proof-sme          built with nonos-proof-sme: the boot CPU asks for a 512-bit
                    ZA (and ZT0 with SME2) by the restore path and out by the
                    save path, and says it came back whole with its FPSR, that
                    entering streaming mode afresh zeroed it, and that a second
-                   restore brought it back; then that two slots switched
-                   out and in by the halves of the context switch, one in
-                   streaming mode with ZA on and one in streaming mode
-                   alone, each get back their own state; then that a slot
-                   redirected mid-SME by a thread redirect delivery and op 2
-                   halves gets back every byte after a handler used SME;
-                   then the core cell markers
+                   restore brought it back; that two slots switched by the
+                   the halves of context switch, one in streaming mode with ZA
+                   on and one in streaming mode alone, get back their own; that
+                   a slot redirected mid-SME by a redirect delivery and op 2
+                   halves gets back every byte after a handler used SME; that a
+                   thread marked mid-SME gets a clean handler unit and every
+                   byte back after op 2 (sme_redirect_thread_proof.rs); then
+                   the core cell markers
 esp-capsules       esp-userspace with the capsules of the init built in (ARM_CAPSULES):
                    the kernel verifies the signature of each one and spawns it, and
                    says so for ramfs, keyring, entropy, crypto and vfs in turn;
@@ -260,6 +261,8 @@ FIQ_TOOK = [f"[FIQ-PROOF] cpu={cpu} took 100 ticks as FIQ" for cpu in (1, 2, 3)]
 SME_HELD = re.compile(r"^\[SME-PROOF\] svl=64 sme2=[01] saved=yes entering-zeroed=yes restored=yes$")
 SME_SWITCH = "[SME-PROOF] switch: a=yes b=yes"
 SME_REDIRECT = "[SME-REDIRECT] delivered=yes restored=yes handler-sme=discarded"
+SME_THREAD = re.compile(r"^\[SME-REDIRECT\] thread: marked=yes entry-clean=yes handler-sme=yes z-p-za=yes "
+                        r"zt0=(yes|none) q=yes svcr-fpsr-fpcr=yes tpidr2=yes$")
 EC_DATA_ABORT_SAME = 0x25
 DFSC_TRANSLATION_L0 = 0x04
 WNR = 1 << 6
@@ -392,8 +395,13 @@ def judge_sme(lines, elf):
     held = len(sme) == 2 and SME_HELD.match(sme[0]) and sme[1] == SME_SWITCH
     failed = [] if held else [f"SME proof lines: {sme}"]
     redirect = [line for line in lines if line.startswith("[SME-REDIRECT]")]
-    if redirect != [SME_REDIRECT]:
-        failed.append(f"want exactly `{SME_REDIRECT}`, got {redirect}")
+    if redirect[:1] != [SME_REDIRECT]:
+        failed.append(f"want `{SME_REDIRECT}` first, got {redirect}")
+    thread = SME_THREAD.match(redirect[1]) if len(redirect) == 2 else None
+    # ZT0 is held with SME2 and only then: the line of the round trip says which.
+    sme2 = held and sme[0].split()[2] == "sme2=1"
+    if not thread or (thread.group(1) == "yes") != sme2:
+        failed.append(f"want the thread redirect's line second, its zt0 as sme2 says, got {redirect}")
     return failed + judge_core(lines, elf)
 
 
@@ -699,6 +707,11 @@ def self_test():
     good_abort = ["[TRAP] KERNEL FATAL TRAP: Page Fault esr=0x0000000096000004 "
                   "elr=0x00000000400C6D5C sp=0x000000004140FB80 origin=EL1", ABORT_DETAIL]
     good_core = CORE_MARKERS[:]
+    sme1 = "[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes"
+    sme_thread = "[SME-REDIRECT] thread: marked=yes entry-clean=yes handler-sme=yes z-p-za=yes zt0=none q=yes " \
+        "svcr-fpsr-fpcr=yes tpidr2=yes"
+    good_sme = [sme1, SME_SWITCH, SME_REDIRECT, sme_thread]
+    good_sme2 = [sme1.replace("sme2=0", "sme2=1"), SME_SWITCH, SME_REDIRECT, sme_thread.replace("zt0=none", "zt0=yes")]
     good_thread = [
         "[TRAP-PROOF] thread stacks a=0xFFFFFE8001208000 b=0xFFFFFE8001218000 in use=2",
         "[TRAP-PROOF] stack a held 0x0000000000005A5A 0x000000000000A5A5; freed=1 translates=0 in use=1",
@@ -862,21 +875,23 @@ def self_test():
         ("proof-timer-fiq", FIQ_MOVED + good_core[:2] + ["[TRAP] FIQ EL1 elr=0x0000000040100000"] + FIQ_TOOK,
          False),
         ("proof-timer-fiq", FIQ_MOVED + FIQ_TOOK, False),
-        ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH, SME_REDIRECT] + good_core, True),
-        ("proof-sme", ["[SME-PROOF] svl=64 sme2=1 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH, SME_REDIRECT] + good_core, True),
+        ("proof-sme", good_sme + good_core, True),
+        ("proof-sme", good_sme2 + good_core, True),
         ("proof-sme", good_core, False),
-        ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH] + good_core, False),
-        ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH,
-                       "[SME-REDIRECT] delivered=yes restored=no handler-sme=kept"] + good_core, False),
-        ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH,
-                       "[SME-REDIRECT] delivered=no restored=yes handler-sme=discarded"] + good_core, False),
-        ("proof-sme", ["[SME-PROOF] svl=32 sme2=0 saved=yes entering-zeroed=yes restored=yes"] + good_core, False),
-        ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=no"] + good_core, False),
-        ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=no restored=yes"] + good_core, False),
+        ("proof-sme", good_sme, False),
         ("proof-sme", ["[SME-PROOF] no SME on this core"] + good_core, False),
-        ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH, SME_REDIRECT], False),
-        ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes"] + good_core, False),
-        ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH.replace("b=yes", "b=no")] + good_core, False),
+        *[("proof-sme", good_sme[:n] + good_core, False) for n in (1, 2, 3)],
+        *[("proof-sme", [sme1.replace(a, b)] + good_sme[1:] + good_core, False)
+          for a, b in (("svl=64", "svl=32"), ("restored=yes", "restored=no"), ("zeroed=yes", "zeroed=no"))],
+        ("proof-sme", [sme1, SME_SWITCH.replace("b=yes", "b=no")] + good_sme[2:] + good_core, False),
+        *[("proof-sme", good_sme[:2] + [SME_REDIRECT.replace(a, b), sme_thread] + good_core, False)
+          for a, b in (("restored=yes", "restored=no"), ("delivered=yes", "delivered=no"))],
+        ("proof-sme", good_sme[:2] + [sme_thread, SME_REDIRECT] + good_core, False),
+        ("proof-sme", good_sme + [sme_thread] + good_core, False),
+        *[("proof-sme", good_sme[:3] + [sme_thread.replace(f" {k}=yes", f" {k}=no")] + good_core, False)
+          for k in ("marked", "entry-clean", "handler-sme", "z-p-za", "q", "svcr-fpsr-fpcr", "tpidr2")],
+        *[("proof-sme", good[:3] + [sme_thread.replace("zt0=none", z)] + good_core, False)
+          for good, z in ((good_sme, "zt0=yes"), (good_sme2, "zt0=none"), (good_sme2, "zt0=no"))],
     ]
     wrong = [(cell, i) for i, (cell, log, ok) in enumerate(cases)
              if (not CELLS[cell][0](log, None)) != ok]

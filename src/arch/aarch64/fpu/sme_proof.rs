@@ -70,6 +70,7 @@ pub fn run() {
         .end();
     super::sme_switch_proof::run(&layout);
     super::sme_redirect_proof::run(&layout);
+    super::sme_redirect_thread_proof::run(&layout);
 }
 
 pub(super) fn ok(b: bool) -> &'static [u8] {

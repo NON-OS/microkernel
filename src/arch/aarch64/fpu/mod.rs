@@ -34,6 +34,8 @@ pub mod sme_open;
 pub mod sme_proof;
 #[cfg(feature = "nonos-proof-sme")]
 mod sme_redirect_proof;
+#[cfg(feature = "nonos-proof-sme")]
+mod sme_redirect_thread_proof;
 mod sme_slot;
 pub mod sme_switch;
 #[cfg(feature = "nonos-proof-sme")]
