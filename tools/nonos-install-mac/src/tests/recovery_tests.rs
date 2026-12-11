@@ -156,6 +156,26 @@ fn run_with(
     show: Show,
     digest: Digest,
 ) -> (bool, String) {
+    let r = run_full(sys, data, tag, show, digest);
+    (r.ok, r.calls)
+}
+
+/// One run: its exit, the commands it ran, what it printed, and whether
+/// its log reached the data volume.
+struct Run {
+    ok: bool,
+    calls: String,
+    out: String,
+    log_kept: bool,
+}
+
+fn run_full(
+    sys: (&str, &str, &str),
+    data: (&str, &str, &str),
+    tag: &str,
+    show: Show,
+    digest: Digest,
+) -> Run {
     // One at a time: a stand-in written while another test forks can be
     // held open by that child, and exec then fails with ETXTBSY.
     let _one = RUNS.lock().unwrap_or_else(|e| e.into_inner());
@@ -163,17 +183,17 @@ fn run_with(
     let _ = std::fs::remove_dir_all(&dir);
     stand_ins(&dir, sys, data, show, digest);
     let s = script(&target(NONOS_GROUP, sys.0, data.0), "test").unwrap();
-    let ok = std::process::Command::new("/bin/sh")
+    let ran = std::process::Command::new("/bin/sh")
         .arg("-c")
         .arg(s)
         .env("PATH", dir.join("bin"))
         .output()
-        .unwrap()
-        .status
-        .success();
+        .unwrap();
     let calls = std::fs::read_to_string(dir.join("calls")).unwrap_or_default();
+    let log_kept = dir.join("data/nonos-install/recovery.log").exists();
     std::fs::remove_dir_all(&dir).unwrap();
-    (ok, calls)
+    let out = String::from_utf8_lossy(&ran.stdout).into_owned();
+    Run { ok: ran.status.success(), calls, out, log_kept }
 }
 
 #[test]
@@ -245,4 +265,23 @@ fn openssl_stands_in_for_a_missing_shasum_and_neither_stops_the_script() {
     assert!(ok && calls.lines().count() == 2, "{calls}");
     let (ok, calls) = run_with(nonos, nonos_data, "neither", Show::Mounted, Digest::Neither);
     assert!(!ok && calls.is_empty(), "{calls}");
+}
+
+#[test]
+fn a_stop_after_bputil_says_the_policy_is_lowered_and_how_to_finish_or_undo_it() {
+    let (sys, data) = (uuid_of("disk3s8"), uuid_of("disk3s7"));
+    let nonos = (sys.as_str(), NONOS_GROUP, "NONOS");
+    let nonos_data = (data.as_str(), NONOS_GROUP, "NONOS - Data");
+    let r = run_full(nonos, nonos_data, "lowered", Show::Moves, Digest::Shasum);
+    assert!(!r.ok && r.log_kept, "{}", r.out);
+    assert!(r.out.contains("NONOS's boot policy is lowered"), "{}", r.out);
+    assert!(r.out.contains(&format!("bputil -f -v {NONOS_GROUP}")), "{}", r.out);
+    let early = run_full(nonos, nonos_data, "early", Show::Unmounted, Digest::Shasum);
+    assert!(
+        !early.ok && !early.out.contains("lowered"),
+        "nothing lowered, nothing said: {}",
+        early.out
+    );
+    let done = run_full(nonos, nonos_data, "done", Show::Mounted, Digest::Shasum);
+    assert!(done.ok && done.log_kept && !done.out.contains("lowered"), "{}", done.out);
 }

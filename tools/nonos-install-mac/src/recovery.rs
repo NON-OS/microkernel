@@ -70,6 +70,20 @@ DATA_UUID="{data}"
 SHA256="{sha}"
 LOG=/tmp/nonos-recovery.log
 say() {{ echo "nonos: $*"; echo "$(date -u +%FT%TZ) $*" >>"$LOG"; }}
+# Whatever happens, the log goes beside boot.bin; and a stop after NONOS's
+# policy was lowered says so, and how to finish or undo it.
+LOWERED=0
+DATA=""
+finish() {{
+    rc=$?
+    if [ "$rc" -ne 0 ] && [ "$LOWERED" = 1 ]; then
+        say "NONOS's boot policy is lowered, but no stage was registered."
+        say "Run this script again to finish, or restore NONOS to Full Security: bputil -f -v $VGID"
+    fi
+    [ -n "$DATA" ] && cp "$LOG" "$DATA/{dir}/recovery.log" 2>/dev/null
+    exit "$rc"
+}}
+trap finish EXIT
 
 say "checking this is NONOS's paired one true recoveryOS (bputil -d)"
 bputil -d -v "$VGID" >/tmp/nonos-bp.txt
@@ -115,11 +129,11 @@ say "boot.bin $SHA256 as verified"
 
 say "lowering NONOS's boot policy: bputil -nc -v $VGID (macOS credentials)"
 bputil -nc -v "$VGID"
+LOWERED=1
 ours "$SYSTEM_UUID" "NONOS"
 [ "$(field "$SYSTEM_UUID" 'Mount Point')" = "$SYSTEM" ] && [ -d "$SYSTEM" ] || {{ say "the NONOS system volume moved from $SYSTEM: stopping before kmutil"; exit 1; }}
 say "registering the first stage: kmutil configure-boot -v $SYSTEM"
 kmutil configure-boot -c "$OBJECT" --raw --entry-point {entry} --lowest-virtual-address {low} -v "$SYSTEM"
-cp "$LOG" "$DATA/{dir}/recovery.log" 2>/dev/null || true
 say "done: restart, hold the power button, choose NONOS"
 "#,
         group = t.group,
