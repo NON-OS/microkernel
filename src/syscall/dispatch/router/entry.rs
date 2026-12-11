@@ -14,22 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `handle_syscall_dispatch`: the router entry; counts the call, dispatches,
-//! counts success, failure and EPERM separately, and audits results marked
-//! for audit.
+//! `handle_syscall_dispatch`: the router entry, which hands each call to
+//! the dispatch of its family.
 
-use core::sync::atomic::Ordering;
-
-use crate::syscall::dispatch::audit::{audit_syscall, SYSCALL_STATS};
 use crate::syscall::numbers::SyscallNumber;
 use crate::syscall::SyscallResult;
 
 use super::dispatch_fn::dispatch_syscall;
 
-// Public router entry. Bumps counters, dispatches, and audits when the
-// handler marks the result for audit. Permission-denied (errno EPERM=1)
-// is counted separately so the drop reasons of the cap boundary are visible
-// without a separate logging layer.
 pub(crate) fn handle_syscall_dispatch(
     syscall: SyscallNumber,
     a0: u64,
@@ -39,18 +31,5 @@ pub(crate) fn handle_syscall_dispatch(
     a4: u64,
     a5: u64,
 ) -> SyscallResult {
-    SYSCALL_STATS.total_calls.fetch_add(1, Ordering::Relaxed);
-    let result = dispatch_syscall(syscall, a0, a1, a2, a3, a4, a5);
-    if result.value >= 0 {
-        SYSCALL_STATS.successful_calls.fetch_add(1, Ordering::Relaxed);
-    } else {
-        SYSCALL_STATS.failed_calls.fetch_add(1, Ordering::Relaxed);
-        if result.value == -1 {
-            SYSCALL_STATS.permission_denied.fetch_add(1, Ordering::Relaxed);
-        }
-    }
-    if result.audit_required {
-        audit_syscall(syscall, [a0, a1, a2, a3], &result);
-    }
-    result
+    dispatch_syscall(syscall, a0, a1, a2, a3, a4, a5)
 }

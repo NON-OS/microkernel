@@ -526,6 +526,4 @@ src/sys/timer/util.rs:34 format_uptime
 src/syscall/caps/checks/fs.rs:21 can_read
 src/syscall/caps/checks/fs.rs:25 can_write
 src/syscall/caps/checks/hardware.rs:25 can_hardware
-src/syscall/dispatch/audit/entry.rs:41 get_audit_log
-src/syscall/dispatch/audit/entry.rs:45 clear_audit_log
 src/usercopy/string.rs:26 read_user_string

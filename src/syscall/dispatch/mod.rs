@@ -14,17 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Syscall dispatch: auditing, crypto handlers, the router and errno
+//! Syscall dispatch: crypto handlers, the router and errno
 //! utilities, re-exported for the syscall entry.
 
-pub mod audit;
 pub mod crypto;
 pub mod router;
 pub mod util;
 
 mod helpers;
 
-pub use audit::*;
 pub use crypto::*;
 pub(crate) use router::*;
 pub use util::*;

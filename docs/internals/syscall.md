@@ -14,7 +14,7 @@ flowchart TB
     num -->|known| disp["dispatch(number, args)<br/>contract/dispatch.rs:35"]
     disp --> res["Capability::resolve<br/>contract/capability.rs:39"]
     res -->|none| eperm["SyscallResult::error(EPERM)"]
-    res -->|ok| route["router fan-out<br/>dispatch/router/entry.rs:33"]
+    res -->|ok| route["router fan-out<br/>dispatch/router/entry.rs:25"]
     route --> handler["one of ~65 microkernel/ handlers"]
     handler -->|touch user memory| uc["usercopy: copy_from_user / read_user_bytes"]
 ```
@@ -28,7 +28,7 @@ src/syscall/
   entry.rs          handle_syscall: the shim entry, validates and accounts
   numbers/          defs.rs (SyscallNumber, 176 of them), convert.rs (from_u64)
   contract/         dispatch.rs (the single dispatch), capability.rs (resolve), args.rs
-  dispatch/         router/ (fan-out), crypto/, audit/, helpers
+  dispatch/         router/ (fan-out), crypto/, helpers
   microkernel/      ~65 handler files: app_install, attest, dma, pci, store_*, tty, ipc/, ...
   caps/, abi/, types/, validation/
 ```
@@ -42,8 +42,8 @@ src/syscall/
 | `struct SyscallArgs` | `src/syscall/contract/args.rs:21` | The raw six-register argument block. |
 | `enum SyscallNumber` | `src/syscall/numbers/defs.rs:17` | The 179 syscall numbers (FourCC tags, `:18-196`). |
 | `from_u64` | `src/syscall/numbers/convert.rs:24` | Map a raw id to a `SyscallNumber` or none. |
-| `struct SyscallResult` | `src/syscall/types/result.rs:20` | The result: value, capability consumed, audit required. |
-| `handle_syscall_dispatch` | `src/syscall/dispatch/router/entry.rs:33` | Fan out a resolved call to its handler. |
+| `struct SyscallResult` | `src/syscall/types/result.rs:20` | The result: value, capability consumed, and an audit flag the kernel no longer reads. |
+| `handle_syscall_dispatch` | `src/syscall/dispatch/router/entry.rs:25` | Fan out a resolved call to its handler. |
 
 ## usercopy
 

@@ -22,54 +22,20 @@ extern crate alloc;
 pub mod arch;
 pub mod arm_guest_regs;
 #[cfg(test)]
-mod audit_percpu;
-#[cfg(test)]
-mod clock_page_map;
-#[cfg(test)]
-mod crypto_reply_tests;
-#[cfg(test)]
-mod reply_drain_tests;
-#[cfg(test)]
-mod entry_state_tests;
-#[cfg(test)]
-mod fresh_leaf_tests;
-#[cfg(test)]
-mod group_end_tests;
-#[cfg(test)]
-mod irq_bind_order_tests;
-#[cfg(test)]
-mod mapping_records_tests;
-#[cfg(test)]
-mod mmio_va;
-#[cfg(test)]
-mod proof_ring;
-#[cfg(test)]
-mod id_cert_entries;
-#[cfg(test)]
 mod attest_pace;
 #[cfg(test)]
 mod attest_whole;
-#[cfg(test)]
-mod rtc_time;
-#[cfg(test)]
-mod switch_refs_tests;
-#[cfg(test)]
-mod tpm_seal_finish_pin;
-#[cfg(test)]
-mod wx_install_pins;
-#[cfg(test)]
-mod live_boot_tests;
+pub mod bus;
+pub mod capabilities;
 #[cfg(test)]
 mod caps_lock_order_tests;
 #[cfg(test)]
-mod held_lock_order_tests;
-pub mod bus;
 #[cfg(test)]
-pub mod libc_ipc_slice;
-pub mod send_consent;
-pub mod capabilities;
+mod clock_page_map;
 #[cfg(any(test, feature = "fuzz"))]
 pub mod crypto;
+#[cfg(test)]
+mod crypto_reply_tests;
 pub mod device_windows;
 #[cfg(test)]
 pub mod dmar_scope;
@@ -77,10 +43,43 @@ pub mod driver_end;
 /// The driver-grant surface (A10): the cap of each call, hold and grant.
 pub mod driver_grants;
 pub mod elf;
+#[cfg(test)]
+mod entry_state_tests;
 pub mod fb_frame;
+#[cfg(test)]
+mod fresh_leaf_tests;
 pub mod fs;
 #[cfg(test)]
+mod group_end_tests;
+#[cfg(test)]
 pub mod hardware;
+#[cfg(test)]
+mod held_lock_order_tests;
+#[cfg(test)]
+mod id_cert_entries;
+#[cfg(test)]
+mod irq_bind_order_tests;
+#[cfg(test)]
+pub mod libc_ipc_slice;
+#[cfg(test)]
+mod live_boot_tests;
+#[cfg(test)]
+mod mapping_records_tests;
+#[cfg(test)]
+mod mmio_va;
+#[cfg(test)]
+mod proof_ring;
+#[cfg(test)]
+mod reply_drain_tests;
+#[cfg(test)]
+mod rtc_time;
+pub mod send_consent;
+#[cfg(test)]
+mod switch_refs_tests;
+#[cfg(test)]
+mod tpm_seal_finish_pin;
+#[cfg(test)]
+mod wx_install_pins;
 // Copies of admitted programs, found by the measurement of the gate.
 pub mod admitted_copies;
 #[cfg(test)]
@@ -129,6 +128,8 @@ pub mod vfs_rename;
 pub use proofs::*;
 #[cfg(test)]
 mod dead_parser_tests;
+#[cfg(test)]
+mod iommu_docs_tests;
 mod mmap_masked;
 #[cfg(test)]
 mod registry_support;
@@ -138,5 +139,3 @@ pub mod syscall;
 pub mod time;
 pub mod usercopy;
 pub mod workbench_rule;
-#[cfg(test)]
-mod iommu_docs_tests;
