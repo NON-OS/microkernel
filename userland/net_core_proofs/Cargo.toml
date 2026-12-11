@@ -14,6 +14,11 @@ publish = false
 [lib]
 path = "src/lib.rs"
 
+[features]
+# capsule_net_core, so gate.rs dev-mirror arms build here as they do
+# in the capsule. The flake runs without it: the gate of a release build.
+dev-mirror = []
+
 [dependencies]
 nonos_libc = { package = "net_proofs_shim", path = "../net_proofs/shim" }
 # The route values the DNS gate reads (route_gate_tests).

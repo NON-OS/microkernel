@@ -19,8 +19,9 @@
 //! to an address the caller names is the anonymity transports' alone, so an
 //! app holding Network cannot reach the clearnet around Nym or Anyone.
 
-use super::listeners::gate::connect_allowed;
+use super::listeners::gate::{connect_allowed, connect_allowed_to};
 use nonos_policy_proto::route;
+use smoltcp::wire::{IpAddress, Ipv4Address};
 
 const NYM: u32 = 41;
 const ANON: u32 = 42;
@@ -59,4 +60,34 @@ fn an_unregistered_transport_lets_no_one_through() {
     let chosen = Some(route::DIRECT.wrapping_add(1));
     assert!(!connect_allowed(0, &[Some(0), None], chosen), "pid 0 is no registration");
     assert!(!connect_allowed(APP, &[None, None], chosen));
+}
+
+/// The host dev-mirror relay as the user network of QEMU gives it.
+const MIRROR: IpAddress = IpAddress::Ipv4(Ipv4Address::new(10, 0, 2, 2));
+
+#[test]
+fn a_named_destination_is_held_to_the_route_as_any_other() {
+    let off = Some(route::DIRECT.wrapping_add(1));
+    let clearnet = IpAddress::Ipv4(Ipv4Address::new(93, 184, 216, 34));
+    assert!(!connect_allowed_to(APP, &transports(), off, clearnet, 443));
+    assert!(connect_allowed_to(NYM, &transports(), off, clearnet, 443));
+    assert!(connect_allowed_to(APP, &transports(), Some(route::DIRECT), clearnet, 443));
+    // The port of Only the relay at the address of the relay is ever set apart.
+    assert!(!connect_allowed_to(APP, &transports(), off, MIRROR, 8081));
+    assert!(!connect_allowed_to(APP, &transports(), off, clearnet, 8080));
+}
+
+#[cfg(not(feature = "dev-mirror"))]
+#[test]
+fn a_release_gate_refuses_the_dev_mirror_off_direct() {
+    let off = Some(route::DIRECT.wrapping_add(1));
+    assert!(!connect_allowed_to(APP, &transports(), off, MIRROR, 8080));
+    assert!(!connect_allowed_to(APP, &transports(), None, MIRROR, 8080));
+}
+
+#[cfg(feature = "dev-mirror")]
+#[test]
+fn a_development_gate_answers_the_dev_mirror_off_direct() {
+    let off = Some(route::DIRECT.wrapping_add(1));
+    assert!(connect_allowed_to(APP, &transports(), off, MIRROR, 8080));
 }
