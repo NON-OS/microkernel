@@ -26,6 +26,7 @@ mod cli;
 mod cli_bind;
 mod cli_kit;
 mod cli_usage;
+mod connect_policy;
 mod enrol;
 mod enrol_time;
 mod fuzzed;

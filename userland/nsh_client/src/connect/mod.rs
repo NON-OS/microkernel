@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `nsh`, the client's command line: connect to a host, check it as the
+//! `nsh`, the command line of the client: connect to a host, check it as the
 //! client checks every host (its hybrid signature, its `NONOSATT` document
-//! for this handshake against the fleet's releases, its enrolment under the
-//! fleet's authority, its firmware), and only then log in with the user's
-//! key and grant. Exit status: the shell's, or 255 when the session was
+//! for this handshake against the releases of the fleet, its enrolment under the
+//! fleet authority, its firmware), and only then log in with the user
+//! key and grant. Exit status: those of the shell, or 255 when the session was
 //! refused or broken, or 2 for a usage error.
 
 pub mod args;
@@ -40,10 +40,13 @@ mod releases;
 mod report;
 mod report_record;
 mod resize;
+mod serial;
 mod session;
 mod session_keys;
+mod signed;
 mod start;
 pub mod term;
+mod trust;
 
 pub use input::{keys, urandom};
 
@@ -53,7 +56,7 @@ use report::say;
 use std::io::Write;
 use std::sync::mpsc::Receiver;
 
-/// Run `nsh` with `args`, typed keys from `keys`, and the shell's output
+/// Run `nsh` with `args`, typed keys from `keys`, and the shell output
 /// to `out`; the exit status.
 pub fn run(argv: &[String], keys: Receiver<Vec<u8>>, out: &mut dyn Write) -> i32 {
     let Some(a) = args::parse(argv) else {

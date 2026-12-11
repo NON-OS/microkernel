@@ -38,6 +38,16 @@ impl Policy {
         &self.releases
     }
 
+    /// The enrolment authorities, in the order the policy was built with.
+    pub fn authorities(&self) -> &[Authority] {
+        &self.authorities
+    }
+
+    /// Every withdrawn enrolment, by the SHA-512 of its certificate.
+    pub fn revoked_all(&self) -> &[[u8; 64]] {
+        &self.revoked
+    }
+
     /// Whether an enrolment, by the SHA-512 of its certificate, is revoked.
     pub fn revoked(&self, cert_digest: &[u8; 64]) -> bool {
         self.revoked.iter().any(|r| r == cert_digest)

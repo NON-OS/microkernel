@@ -34,6 +34,7 @@ path = "src/lib.rs"
 nonos_ed25519 = { path = "../nonos_ed25519" }
 nonos_hash = { path = "../nonos_hash" }
 nonos-mldsa65 = { path = "../../nonos-mldsa65" }
-nsh_client = { path = "../nsh_client", features = ["cli"] }
+nsh_client = { path = "../nsh_client", features = ["cli", "nonos"] }
+nsh_attest = { path = "../nsh_attest" }
 nsh_crypto = { path = "../nsh_crypto" }
 nsh_wire = { path = "../nsh_wire" }
