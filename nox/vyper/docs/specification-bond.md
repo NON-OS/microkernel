@@ -22,7 +22,12 @@ to three further clients, the TPM challenge, up to four genesis
 releases, `minBond`, the deployment time, the cap start and ceiling.
 
 A machine id is `keccak256(abi_encode(keccak256("NONOS.nox.machine.v1"),
-ekHash))`. A release id is `keccak256(abi_encode(keccak256("NONOS.nox.release.v1"),
+ekHash))` while `ekHash` has no not-genuine verdict, and
+`keccak256(abi_encode(keccak256("NONOS.nox.machine.v1"), ekHash, n))`
+after n of them: each `slashFor` from the TPM challenge moves the key to a
+fresh id, so a software key that registered a real TPM key first does not
+shut that TPM out (review B10). `machineIdOf(ekHash)` returns the id now.
+Every other slash leaves the id closed. A release id is `keccak256(abi_encode(keccak256("NONOS.nox.release.v1"),
 image id, releaseSet))`, so a capsule set missing, extra or changed is
 another release. A release counts when the registry `reproduced(anchor,
 release)` is true, or, named with a zero anchor, when it is a genesis

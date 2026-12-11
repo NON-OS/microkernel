@@ -93,6 +93,19 @@ def _posture(mid: bytes32, n: uint32, p: bond_state.Posture):
                         unconfinedGrants=p.unconfinedGrants, identityDevices=p.identityDevices)
 
 
+@internal
+@view
+def _machine_id(ek: bytes32) -> bytes32:
+    """The id an endorsement key hash registers under: the hash of the key
+    hash alone until a TPM jury finds a key under it not genuine, then the
+    hash with the count of such verdicts, so a key a stranger took first is
+    free again for its TPM (review B10)."""
+    n: uint256 = bond_state.ekGeneration[ek]
+    if n == 0:
+        return keccak256(abi_encode(MACHINE_TAG, ek))
+    return keccak256(abi_encode(MACHINE_TAG, ek, n))
+
+
 @external
 @nonreentrant
 def register(r: Registration, posture: bond_state.Posture, quote: Bytes[256], sigR: bytes32, sigS: bytes32,
@@ -120,7 +133,7 @@ def register(r: Registration, posture: bond_state.Posture, quote: Bytes[256], si
     """
     assert r.operator != empty(address) and r.owner != empty(address), "zero address"
     self._r_not_operator(msg.sender == r.operator)
-    mid: bytes32 = keccak256(abi_encode(MACHINE_TAG, r.ekHash))
+    mid: bytes32 = self._machine_id(r.ekHash)
     assert bond_state.machines[mid].status == bond_state.UNREGISTERED, "already registered"
     assert amount >= bond_state.minBond, "bond too small"
     bond_state._within_cap(amount)
@@ -134,6 +147,7 @@ def register(r: Registration, posture: bond_state.Posture, quote: Bytes[256], si
         operator=r.operator, slot=slot, attestations=1, status=bond_state.ACTIVE, exitAt=0,
         owner=r.owner, akX=r.akX, akY=r.akY, release=rid, bond=amount, locked=0, rewardDebt=0)
     bond_state.machineAtSlot[slot] = mid
+    bond_state.ekOf[mid] = r.ekHash
     bond_state.attestedRelease[mid][0] = rid
     bond_state.anchorOf[mid][0] = r.anchorId
     bond_state.totalBonded += amount

@@ -117,7 +117,7 @@ $NOX; `before` found the deployer at nonce 0 and the thirteen addresses
 empty; the thirteen creations from `deploy_commands.py` order landed at
 their planned addresses; `after` passed its 45 checks and returned the
 thirteen pins. `nox/vyper/tools/fork_dry_run.py` at the same block passed, with the
-sizes and creation gas the dossier records (33,258,167 gas for the
+sizes and creation gas the dossier records (33,318,297 gas for the
 thirteen).
 
 ## Checklist

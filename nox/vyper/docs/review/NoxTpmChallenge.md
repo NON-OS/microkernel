@@ -59,7 +59,7 @@ and a paid `challenge` of any machine stays open to anyone. A seed from
 a later `prevrandao`, or from several blocks, would narrow it. No test
 covers it.
 
-### T2 (Medium) A genuine machine that is offline loses its whole bond
+### T2 (Low, was Medium) A genuine machine that is offline loses its whole bond
 
 The specification treats a machine that does not answer as not genuine.
 Nothing on chain or in `userland/nsh_ek` defines how the jurors reach
@@ -71,6 +71,15 @@ audit costs the caller nothing, so this exposure exists every day for
 the machine the seed draws. A stated answer window and a juror protocol
 with retries are needed before deployment; the contract needs no change
 for them.
+
+Now stated: the answer window is the commit window, a juror retries
+through it and votes not genuine on silence only at its end, and an
+appeal gives a second window (`specification-tpm-challenge.md`). Since
+B10 the key of a machine slashed this way may register again under a
+fresh id, so an honest machine that was down loses its bond, not its
+place. What is left is the duty of any bonded validator to stay
+reachable. The juror side of `userland/nsh_ek` must implement the
+retries.
 
 ### T3 (Low) The owner of a drawn fake can audit it and keep half
 
@@ -119,11 +128,12 @@ rests on an honest majority of bonded stake, as `threat-model.md`
 states; the bond cap and the bond a party risks bound how fast it gets
 there.
 
-### T8 (Note) A slashed fake spends the machine id
+### T8 (Note, fixed) A slashed fake spent the machine id
 
-A not-genuine verdict leaves the machine id SLASHED, which no later
-registration can use. When the fake registered the `ekHash` of a real
-TPM, that TPM is shut out for good. See `NoxMachineBond.md` B10.
+A not-genuine verdict left the machine id SLASHED, which no later
+registration could use, so a fake under the `ekHash` of a real TPM shut
+that TPM out for good. The key now moves to a fresh id on such a
+verdict. See `NoxMachineBond.md` B10.
 
 ### T9 (Note) Fee and credit accounting
 
@@ -162,8 +172,7 @@ would close this.
 
 ## Open
 
-- T2 needs a stated answer window and juror protocol before deployment.
-- B10 of `NoxMachineBond.md` (T8) needs a contract change.
+- The retries of T2 in the juror side of `userland/nsh_ek`.
 
 ## Residual assumptions
 

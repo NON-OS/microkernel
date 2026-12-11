@@ -79,7 +79,8 @@ same values.
 
 Derivations, `keccak256(abi.encode(...))` unless stated:
 
-    machineId  = (MACHINE_TAG, ekHash)
+    machineId  = (MACHINE_TAG, ekHash), or (MACHINE_TAG, ekHash, n) after
+                 n not-genuine TPM verdicts (bond machineIdOf)
     imageId    = (IMAGE_TAG, sha256(pcrSelection), pcrDigest)
     releaseId  = (RELEASE_TAG, imageId, releaseSet)
     challenge  = sha256(abi.encode(QUOTE_TAG, chainId, bond, machineId,

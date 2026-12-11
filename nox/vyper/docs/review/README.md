@@ -1,27 +1,48 @@
 # Internal reviews of the NOX set
 
-Internal reviews of the contracts at private revision `ebb52b99e3`.
+Internal reviews of the contracts, first written at private revision
+`ebb52b99e3` and checked again at `82ef8a79f` (kernel-full main). Each
+review states in its Scope which files were read at which commit.
 See [audit scope](../audit-scope.md) for the scope of an independent audit.
 
-| Contract | Review | High | Medium | Low |
-|---|---|---:|---:|---:|
-| NoxV4Openings, NoxV4Verifier | [NoxV4Verifier.md](NoxV4Verifier.md) | 0 | 0 | 0 |
-| NoxQuoteCheck | [NoxQuoteCheck.md](NoxQuoteCheck.md) | 0 | 0 | 1 |
-| NoxMachineBond | [NoxMachineBond.md](NoxMachineBond.md) | 0 | 2 | 0 |
-| NoxWorkSettlement | [NoxWorkSettlement.md](NoxWorkSettlement.md) | 0 | 1 | 2 |
-| NoxJury | [NoxJury.md](NoxJury.md) | 0 | 2 | 0 |
-| NoxReleaseRegistry | [NoxReleaseRegistry.md](NoxReleaseRegistry.md) | 0 | 1 | 0 |
-| NoxProofBounty | [NoxProofBounty.md](NoxProofBounty.md) | 0 | 0 | 1 |
-| NoxDepositForwarder, NoxChunkEscrow | [NoxChunkEscrow.md](NoxChunkEscrow.md) | 0 | 0 | 4 |
-| NoxListingRegistry | [NoxListingRegistry.md](NoxListingRegistry.md) | 0 | 0 | 1 |
-| NoxProofAnchor | [NoxProofAnchor.md](NoxProofAnchor.md) | 0 | 0 | 0 |
+The counts are the findings still open, by severity. A fixed finding
+keeps its number and names the commit and the test that close it.
+
+| Contract | Review | High | Medium | Low | Fixed since `ebb52b99e3` |
+|---|---|---:|---:|---:|---|
+| NoxV4Openings, NoxV4Verifier | [NoxV4Verifier.md](NoxV4Verifier.md) | 0 | 0 | 0 | |
+| NoxQuoteCheck | [NoxQuoteCheck.md](NoxQuoteCheck.md) | 0 | 0 | 1 | |
+| NoxMachineBond | [NoxMachineBond.md](NoxMachineBond.md) | 0 | 0 | 0 | B1, B2, B10 |
+| NoxWorkSettlement | [NoxWorkSettlement.md](NoxWorkSettlement.md) | 0 | 0 | 2 | W4 |
+| NoxJury | [NoxJury.md](NoxJury.md) | 0 | 0 | 0 | J1, J2 |
+| NoxReleaseRegistry | [NoxReleaseRegistry.md](NoxReleaseRegistry.md) | 0 | 0 | 0 | R1 |
+| NoxProofBounty | [NoxProofBounty.md](NoxProofBounty.md) | 0 | 0 | 1 | |
+| NoxDepositForwarder, NoxChunkEscrow | [NoxChunkEscrow.md](NoxChunkEscrow.md) | 0 | 0 | 4 | |
+| NoxListingRegistry | [NoxListingRegistry.md](NoxListingRegistry.md) | 0 | 0 | 1 | |
+| NoxProofAnchor | [NoxProofAnchor.md](NoxProofAnchor.md) | 0 | 0 | 0 | |
+| NoxTpmChallenge | [NoxTpmChallenge.md](NoxTpmChallenge.md) | 0 | 0 | 3 | T8; new at `82ef8a79f` |
+
+## Fixed since the first pass
+
+| Finding | What | Fixed in | Test |
+|---|---|---|---|
+| NoxJury J1, NoxMachineBond B2 | an exit removed draw weight after the seed was public | `9941cd2d0` (draw on the tree of the epoch start); reference `0370e7b62` | `test_an_exit_after_the_seed_leaves_the_seats` |
+| NoxMachineBond B1 | anyone could send a registration under another owner | `9941cd2d0` (`register` from the operator only) | `test_a_copied_registration_under_another_owner_is_refused` |
+| NoxReleaseRegistry R1 | repeated challenges kept a release suspended while juries failed | `4670b847d`, `dbc41baeb`, `8d3298662` | `test_repeated_challenges_keep_the_machines_active_and_each_costs_its_fee` |
+| NoxJury J2, NoxWorkSettlement W4 | a draw that could not seat five failed, and a failed order jury refunded the buyer | `52bbf91ef` (jury minimum of 25, drawable floor of 11, no owner) | `test_settlement_starts_no_jury_work_while_short` |
+| NoxMachineBond B10, NoxTpmChallenge T8 | a fake under the `ekHash` of a real TPM, once slashed, spent the id for good | the bond moves the key to a fresh id on a not-genuine verdict | `test_a_fake_found_not_genuine_frees_the_key_for_its_tpm` |
+
+`9941cd2d0` is the earliest commit in this checkout; B1 and the vyper
+part of J1 are in the tree there.
 
 ## Open before deployment
 
 | Finding | What | Needs |
 |---|---|---|
-| NoxJury J1, NoxMachineBond B2 | an exit removes draw weight after the seed is public, so seats can be steered | a contract change: removed weight cools past the draw window |
-| NoxMachineBond B1 | the quote binds the operator but not the owner, so a registration can be taken and the TPM shut out for good | a contract change: bind the owner, or accept `register` only from the operator |
-| NoxReleaseRegistry R1 | repeated challenges keep a release suspended while juries fail | a contract change: a claim stays reproduced until refuted, and a failed jury keeps the fee |
-| NoxJury J2, NoxWorkSettlement W4 | a draw that cannot seat five fails, and a failed order jury refunds the buyer | a stated minimum of eligible machines |
+| NoxTpmChallenge T2 | a genuine machine offline for the whole answer window loses its bond | the retries of the stated window in the juror side of `userland/nsh_ek` |
+| NoxTpmChallenge T7, NoxMachineBond B8 | the per-machine cap holds only against fakes that have been challenged | a stated assumption: an honest majority of bonded stake |
 | NoxV4Verifier | the composition, DEEP and FRI arithmetic not re-derived in this pass | the independent audit |
+
+## Not yet reviewed
+
+- NoxShieldPool (`NoxShieldPool.vy` and the `shield_*.vy` modules).

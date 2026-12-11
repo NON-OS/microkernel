@@ -16,7 +16,7 @@ ERC-20 in `tests/harness/token.vy`; transfers of $NOX cost a different
 amount.
 
 Each call is measured as its own transaction: earlier writes are committed
-first, so a slot first write costs what it does on chain (EIP-2200), and
+first, so the first write to a slot costs what it does on chain (EIP-2200), and
 every address and slot starts cold (EIP-2929).
 
 | Column | Meaning |
@@ -31,7 +31,7 @@ cost depends on state.
 
 | Contract | Call | Execution | Refund | Transaction |
 |---|---|---:|---:|---:|
-| NoxMachineBond | `register` | 489,027 | 0 | 518,239 |
+| NoxMachineBond | `register` | 513,457 | 0 | 542,669 |
 | NoxMachineBond | `topUpBond` | 95,202 | 9,600 | 107,378 |
 | NoxMachineBond | `warm` | 245,140 | 4,800 | 261,916 |
 | NoxReleaseRegistry | `publish` | 113,375 | 0 | 135,975 |
