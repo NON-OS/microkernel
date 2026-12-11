@@ -76,8 +76,12 @@ inductive hardware.broker.acpi.rule.refusal.Refusal where
   hardware.broker.acpi.rule.refusal.Refusal
 | Bridge : hardware.broker.acpi.rule.refusal.Refusal
 
+/-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::bridge_write::closure]
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 75:18-75:60 -/
+def hardware.broker.acpi.rule.bridge.bridge_write.closure := Std.U16 × Std.U16
+
 /-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::Tell]
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 58:0-64:1
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 93:0-99:1
     Visibility: public -/
 @[discriminant isize]
 inductive hardware.broker.acpi.rule.bridge.Tell where

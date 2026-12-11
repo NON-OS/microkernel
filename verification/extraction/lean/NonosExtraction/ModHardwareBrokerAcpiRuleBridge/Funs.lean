@@ -16,29 +16,128 @@ set_option maxRecDepth 2048
 namespace nonos_m_hardware_broker_acpi_rule_bridge
 
 /-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::COMMAND]
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 23:0-23:26 -/
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 27:0-27:26 -/
 @[global_simps, irreducible]
 def hardware.broker.acpi.rule.bridge.COMMAND : Std.U16 := 4#u16
 
-/-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::BUS_MASTER]
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 24:0-24:31 -/
+/-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::DECODE]
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 29:0-29:26 -/
 @[global_simps, irreducible]
-def hardware.broker.acpi.rule.bridge.BUS_MASTER : Result Std.U32 :=
-  1#u32 <<< 2#i32
+def hardware.broker.acpi.rule.bridge.DECODE : Std.U32 := 7#u32
+
+/-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::BARS]
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 31:0-31:42
+    Visibility: public -/
+@[global_simps, irreducible]
+def hardware.broker.acpi.rule.bridge.BARS : (Std.U16 × Std.U16) :=
+  (16#u16, 24#u16)
 
 /-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::ROUTING]
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 28:0-28:45
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 35:0-35:45
     Visibility: public -/
 @[global_simps, irreducible]
 def hardware.broker.acpi.rule.bridge.ROUTING : (Std.U16 × Std.U16) :=
   (24#u16, 48#u16)
 
+/-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::BRIDGE_CONTROL]
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 36:0-36:37
+    Visibility: public -/
+@[global_simps, irreducible]
+def hardware.broker.acpi.rule.bridge.BRIDGE_CONTROL : Std.U16 := 62#u16
+
+/-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::REPORTING]
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 38:0-38:28 -/
+@[global_simps, irreducible]
+def hardware.broker.acpi.rule.bridge.REPORTING : Std.U32 := 3#u32
+
+/-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::written]: loop body 0:
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 48:4-54:5 -/
+@[rust_loop_body]
+def hardware.broker.acpi.rule.bridge.written_loop.body
+  (at1 : Std.U16) (value : Std.U32) (reg : Std.U16) (end1 : Std.U16)
+  (iter : core.ops.range.Range Std.U16) (out : Std.U32) :
+  Result (ControlFlow ((core.ops.range.Range Std.U16) × Std.U32) Std.U32)
+  := do
+  let (o, iter1) ←
+    core.iter.range.IteratorRange.next core.iter.range.StepU16 iter
+  match o with
+  | none => ok (done out)
+  | some byte =>
+    let off ← reg + byte
+    if at1 <= off
+    then
+      if off < end1
+      then
+        let i ← off - at1
+        let i1 ← lift (core.convert.num.FromU32U16.from i)
+        let i2 ← i1 * 8#u32
+        let i3 ← value >>> i2
+        let b ← lift (i3 &&& 255#u32)
+        let i4 ← 8#u16 * byte
+        let i5 ← 255#u32 <<< i4
+        let i6 ← lift (~~~ i5)
+        let i7 ← lift (out &&& i6)
+        let i8 ← b <<< i4
+        let out1 ← lift (i7 ||| i8)
+        ok (cont (iter1, out1))
+      else ok (cont (iter1, out))
+    else ok (cont (iter1, out))
+
+/-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::written]: loop 0:
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 48:4-54:5 -/
+@[rust_loop]
+def hardware.broker.acpi.rule.bridge.written_loop
+  (iter : core.ops.range.Range Std.U16) (at1 : Std.U16) (value : Std.U32)
+  (reg : Std.U16) (end1 : Std.U16) (out : Std.U32) :
+  Result Std.U32
+  := do
+  loop
+    (fun (iter1, out1) => hardware.broker.acpi.rule.bridge.written_loop.body
+      at1 value reg end1 iter1 out1)
+    (iter, out)
+
+/-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::written]:
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 42:0-56:1 -/
+def hardware.broker.acpi.rule.bridge.written
+  (at1 : Std.U16) (width : Std.U8) (value : Std.U32) (reg : Std.U16)
+  (len : Std.U16) (now : Std.U16) :
+  Result (Option Std.U32)
+  := do
+  let i ← lift (core.convert.num.FromU16U8.from width)
+  let end1 ← lift (core.num.U16.saturating_add at1 i)
+  let i1 ← reg + len
+  if at1 < i1
+  then
+    if reg < end1
+    then
+      let out ← lift (core.convert.num.FromU32U16.from now)
+      let out1 ←
+        hardware.broker.acpi.rule.bridge.written_loop
+          { start := 0#u16, «end» := len } at1 value reg end1 out
+      ok (some out1)
+    else ok none
+  else ok none
+
+/-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::bridge_write::{impl core::ops::function::Fn<((u16, u16),), bool> for nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::bridge_write::closure<'_0, '_1>}::call]:
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 75:18-75:60 -/
+def
+  hardware.broker.acpi.rule.bridge.bridge_write.closure.Insts.CoreOpsFunctionFnTuplePairU16U16Bool.call
+  (c : hardware.broker.acpi.rule.bridge.bridge_write.closure)
+  (tupled_args : (Std.U16 × Std.U16)) :
+  Result Bool
+  := do
+  let (i, i1) := c
+  let (lo, hi) := tupled_args
+  if i < hi
+  then ok (lo < i1)
+  else ok false
+
 /-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::bridge_write]:
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 34:0-55:1
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 63:0-90:1
     Visibility: public -/
 def hardware.broker.acpi.rule.bridge.bridge_write
   (header : Std.U8) (at1 : Std.U16) (width : Std.U8) (value : Std.U32)
-  (command : Std.U16) :
+  (command : Std.U16) (control : Std.U16) :
   Result (core.result.Result Unit hardware.broker.acpi.rule.refusal.Refusal)
   := do
   let i ← lift (header &&& 127#u8)
@@ -51,58 +150,137 @@ def hardware.broker.acpi.rule.bridge.bridge_write
   then
     let i1 ← lift (core.convert.num.FromU16U8.from width)
     let end1 ← lift (core.num.U16.saturating_add at1 i1)
-    let (_, i2) := hardware.broker.acpi.rule.bridge.ROUTING
-    if at1 < i2
+    let b1 ←
+      hardware.broker.acpi.rule.bridge.bridge_write.closure.Insts.CoreOpsFunctionFnTuplePairU16U16Bool.call
+        (at1, end1) hardware.broker.acpi.rule.bridge.BARS
+    if b1
     then
-      let (i3, _) := hardware.broker.acpi.rule.bridge.ROUTING
-      if i3 < end1
+      ok (core.result.Result.Err
+        hardware.broker.acpi.rule.refusal.Refusal.Bridge)
+    else
+      let b2 ←
+        hardware.broker.acpi.rule.bridge.bridge_write.closure.Insts.CoreOpsFunctionFnTuplePairU16U16Bool.call
+          (at1, end1) hardware.broker.acpi.rule.bridge.ROUTING
+      if b2
       then
         ok (core.result.Result.Err
           hardware.broker.acpi.rule.refusal.Refusal.Bridge)
       else
-        if at1 <= hardware.broker.acpi.rule.bridge.COMMAND
-        then
-          if hardware.broker.acpi.rule.bridge.COMMAND < end1
-          then
-            let i4 ← hardware.broker.acpi.rule.bridge.COMMAND - at1
-            let i5 ← lift (core.convert.num.FromU32U16.from i4)
-            let i6 ← i5 * 8#u32
-            let i7 ← value >>> i6
-            let i8 ← hardware.broker.acpi.rule.bridge.BUS_MASTER
-            let asked ← lift (i7 &&& i8)
-            let i9 ← lift (core.convert.num.FromU32U16.from command)
-            let i10 ← lift (i9 &&& i8)
-            if asked != i10
+        let o ←
+          hardware.broker.acpi.rule.bridge.written at1 width value
+            hardware.broker.acpi.rule.bridge.COMMAND 2#u16 command
+        match o with
+        | none =>
+          let o1 ←
+            hardware.broker.acpi.rule.bridge.written at1 width value
+              hardware.broker.acpi.rule.bridge.BRIDGE_CONTROL 2#u16 control
+          match o1 with
+          | none => ok (core.result.Result.Ok ())
+          | some asked =>
+            let i2 ← lift (~~~ hardware.broker.acpi.rule.bridge.REPORTING)
+            let i3 ← lift (asked &&& i2)
+            let i4 ← lift (core.convert.num.FromU32U16.from control)
+            let i5 ← lift (~~~ hardware.broker.acpi.rule.bridge.REPORTING)
+            let i6 ← lift (i4 &&& i5)
+            if i3 != i6
             then
               ok (core.result.Result.Err
                 hardware.broker.acpi.rule.refusal.Refusal.Bridge)
             else ok (core.result.Result.Ok ())
-          else ok (core.result.Result.Ok ())
-        else ok (core.result.Result.Ok ())
-    else
-      if at1 <= hardware.broker.acpi.rule.bridge.COMMAND
-      then
-        if hardware.broker.acpi.rule.bridge.COMMAND < end1
-        then
-          let i3 ← hardware.broker.acpi.rule.bridge.COMMAND - at1
-          let i4 ← lift (core.convert.num.FromU32U16.from i3)
-          let i5 ← i4 * 8#u32
-          let i6 ← value >>> i5
-          let i7 ← hardware.broker.acpi.rule.bridge.BUS_MASTER
-          let asked ← lift (i6 &&& i7)
-          let i8 ← lift (core.convert.num.FromU32U16.from command)
-          let i9 ← lift (i8 &&& i7)
-          if asked != i9
+        | some asked =>
+          let i2 ← lift (asked &&& hardware.broker.acpi.rule.bridge.DECODE)
+          let i3 ← lift (core.convert.num.FromU32U16.from command)
+          let i4 ← lift (i3 &&& hardware.broker.acpi.rule.bridge.DECODE)
+          if i2 != i4
           then
             ok (core.result.Result.Err
               hardware.broker.acpi.rule.refusal.Refusal.Bridge)
-          else ok (core.result.Result.Ok ())
-        else ok (core.result.Result.Ok ())
-      else ok (core.result.Result.Ok ())
+          else
+            let o1 ←
+              hardware.broker.acpi.rule.bridge.written at1 width value
+                hardware.broker.acpi.rule.bridge.BRIDGE_CONTROL 2#u16 control
+            match o1 with
+            | none => ok (core.result.Result.Ok ())
+            | some asked1 =>
+              let i5 ← lift (~~~ hardware.broker.acpi.rule.bridge.REPORTING)
+              let i6 ← lift (asked1 &&& i5)
+              let i7 ← lift (core.convert.num.FromU32U16.from control)
+              let i8 ← lift (~~~ hardware.broker.acpi.rule.bridge.REPORTING)
+              let i9 ← lift (i7 &&& i8)
+              if i6 != i9
+              then
+                ok (core.result.Result.Err
+                  hardware.broker.acpi.rule.refusal.Refusal.Bridge)
+              else ok (core.result.Result.Ok ())
   else ok (core.result.Result.Ok ())
 
+/-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::bridge_write::{impl core::ops::function::FnMut<((u16, u16),), bool> for nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::bridge_write::closure<'_0, '_1>}::call_mut]:
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 75:18-75:60 -/
+def
+  hardware.broker.acpi.rule.bridge.bridge_write.closure.Insts.CoreOpsFunctionFnMutTuplePairU16U16Bool.call_mut
+  (state : hardware.broker.acpi.rule.bridge.bridge_write.closure)
+  (args : (Std.U16 × Std.U16)) :
+  Result (Bool × hardware.broker.acpi.rule.bridge.bridge_write.closure)
+  := do
+  let b ←
+    hardware.broker.acpi.rule.bridge.bridge_write.closure.Insts.CoreOpsFunctionFnTuplePairU16U16Bool.call
+      state args
+  ok (b, state)
+
+/-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::bridge_write::{impl core::ops::function::FnOnce<((u16, u16),), bool> for nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::bridge_write::closure<'_0, '_1>}::call_once]:
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 75:18-75:60 -/
+def
+  hardware.broker.acpi.rule.bridge.bridge_write.closure.Insts.CoreOpsFunctionFnOnceTuplePairU16U16Bool.call_once
+  (c : hardware.broker.acpi.rule.bridge.bridge_write.closure)
+  (p : (Std.U16 × Std.U16)) :
+  Result Bool
+  := do
+  let (b, _) ←
+    hardware.broker.acpi.rule.bridge.bridge_write.closure.Insts.CoreOpsFunctionFnMutTuplePairU16U16Bool.call_mut
+      c p
+  ok b
+
+/-- Trait implementation: [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::bridge_write::{impl core::ops::function::FnOnce<((u16, u16),), bool> for nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::bridge_write::closure<'_0, '_1>}]
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 75:18-75:60 -/
+@[reducible]
+def
+  hardware.broker.acpi.rule.bridge.bridge_write.closure.Insts.CoreOpsFunctionFnOnceTuplePairU16U16Bool
+  : core.ops.function.FnOnce
+  hardware.broker.acpi.rule.bridge.bridge_write.closure (Std.U16 × Std.U16)
+  Bool := {
+  call_once :=
+    hardware.broker.acpi.rule.bridge.bridge_write.closure.Insts.CoreOpsFunctionFnOnceTuplePairU16U16Bool.call_once
+}
+
+/-- Trait implementation: [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::bridge_write::{impl core::ops::function::FnMut<((u16, u16),), bool> for nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::bridge_write::closure<'_0, '_1>}]
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 75:18-75:60 -/
+@[reducible]
+def
+  hardware.broker.acpi.rule.bridge.bridge_write.closure.Insts.CoreOpsFunctionFnMutTuplePairU16U16Bool
+  : core.ops.function.FnMut
+  hardware.broker.acpi.rule.bridge.bridge_write.closure (Std.U16 × Std.U16)
+  Bool := {
+  FnOnceInst :=
+    hardware.broker.acpi.rule.bridge.bridge_write.closure.Insts.CoreOpsFunctionFnOnceTuplePairU16U16Bool
+  call_mut :=
+    hardware.broker.acpi.rule.bridge.bridge_write.closure.Insts.CoreOpsFunctionFnMutTuplePairU16U16Bool.call_mut
+}
+
+/-- Trait implementation: [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::bridge_write::{impl core::ops::function::Fn<((u16, u16),), bool> for nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::bridge_write::closure<'_0, '_1>}]
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 75:18-75:60 -/
+@[reducible]
+def
+  hardware.broker.acpi.rule.bridge.bridge_write.closure.Insts.CoreOpsFunctionFnTuplePairU16U16Bool
+  : core.ops.function.Fn hardware.broker.acpi.rule.bridge.bridge_write.closure
+  (Std.U16 × Std.U16) Bool := {
+  FnMutInst :=
+    hardware.broker.acpi.rule.bridge.bridge_write.closure.Insts.CoreOpsFunctionFnMutTuplePairU16U16Bool
+  call :=
+    hardware.broker.acpi.rule.bridge.bridge_write.closure.Insts.CoreOpsFunctionFnTuplePairU16U16Bool.call
+}
+
 /-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::{impl core::clone::Clone for nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::Tell}::clone]:
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 57:9-57:14
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 92:9-92:14
     Visibility: public -/
 def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreCloneClone.clone
   (self : hardware.broker.acpi.rule.bridge.Tell) :
@@ -111,7 +289,7 @@ def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::{impl core::clone::Clone for nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::Tell}]
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 57:9-57:14 -/
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 92:9-92:14 -/
 @[reducible]
 def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreCloneClone :
   core.clone.Clone hardware.broker.acpi.rule.bridge.Tell := {
@@ -119,7 +297,7 @@ def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::{impl core::marker::Copy for nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::Tell}]
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 57:16-57:20 -/
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 92:16-92:20 -/
 @[reducible]
 def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreMarkerCopy :
   core.marker.Copy hardware.broker.acpi.rule.bridge.Tell := {
@@ -127,7 +305,7 @@ def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreMarkerCopy :
 }
 
 /-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::{impl core::fmt::Debug for nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::Tell}::fmt]:
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 57:22-57:27
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 92:22-92:27
     Visibility: public -/
 def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreFmtDebug.fmt
   (self : hardware.broker.acpi.rule.bridge.Tell) (f : core.fmt.Formatter) :
@@ -142,7 +320,7 @@ def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter.write_str f (toStr "Quiet")
 
 /-- Trait implementation: [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::{impl core::fmt::Debug for nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::Tell}]
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 57:22-57:27 -/
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 92:22-92:27 -/
 @[reducible]
 def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreFmtDebug : core.fmt.Debug
   hardware.broker.acpi.rule.bridge.Tell := {
@@ -150,14 +328,14 @@ def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- Trait implementation: [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::{impl core::marker::StructuralPartialEq for nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::Tell}]
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 57:29-57:38 -/
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 92:29-92:38 -/
 @[reducible]
 def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq hardware.broker.acpi.rule.bridge.Tell := {
 }
 
 /-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::{impl core::cmp::PartialEq<nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::Tell> for nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::Tell}::eq]:
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 57:29-57:38
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 92:29-92:38
     Visibility: public -/
 def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreCmpPartialEqTell.eq
   (self : hardware.broker.acpi.rule.bridge.Tell)
@@ -169,7 +347,7 @@ def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreCmpPartialEqTell.eq
   ok (self1 = other1)
 
 /-- Trait implementation: [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::{impl core::cmp::PartialEq<nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::Tell> for nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::Tell}]
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 57:29-57:38 -/
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 92:29-92:38 -/
 @[reducible]
 def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreCmpPartialEqTell :
   core.cmp.PartialEq hardware.broker.acpi.rule.bridge.Tell
@@ -178,14 +356,14 @@ def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreCmpPartialEqTell :
 }
 
 /-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::{impl core::cmp::Eq for nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::Tell}::assert_fields_are_eq]:
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 57:40-57:42
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 92:40-92:42
     Visibility: public -/
 def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreCmpEq.assert_fields_are_eq
   (self : hardware.broker.acpi.rule.bridge.Tell) : Result Unit := do
   ok ()
 
 /-- Trait implementation: [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::{impl core::cmp::Eq for nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::Tell}]
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 57:40-57:42 -/
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 92:40-92:42 -/
 @[reducible]
 def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreCmpEq : core.cmp.Eq
   hardware.broker.acpi.rule.bridge.Tell := {
@@ -196,7 +374,7 @@ def hardware.broker.acpi.rule.bridge.Tell.Insts.CoreCmpEq : core.cmp.Eq
 }
 
 /-- [nonos_m_hardware_broker_acpi_rule_bridge::hardware::broker::acpi::rule::bridge::tell]:
-    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 69:0-75:1
+    Source: 'src/hardware/broker/acpi/rule/../../../../../../../../../src/hardware/broker/acpi/rule/bridge.rs', lines 104:0-110:1
     Visibility: public -/
 def hardware.broker.acpi.rule.bridge.tell
   (known : Bool) (remembered : Std.Usize) (bound : Std.Usize) :

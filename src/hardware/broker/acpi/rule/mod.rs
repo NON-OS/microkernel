@@ -29,7 +29,7 @@ mod sleep_enable;
 mod table;
 
 pub use allowed::AML_PORTS;
-pub use bridge::{bridge_write, tell, Tell, ROUTING};
+pub use bridge::{bridge_write, tell, Tell, BARS, BRIDGE_CONTROL, ROUTING};
 pub use facts::{Facts, MemKind};
 pub use legacy::LEGACY_PORTS;
 pub use memory::memory;

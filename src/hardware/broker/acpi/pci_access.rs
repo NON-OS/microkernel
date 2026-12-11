@@ -43,7 +43,8 @@ pub fn pci_write(
     let cfg = admit(pid, bdf, at, width, true)?;
     let header = cfg.read8(0x0E).map_err(|_| RegionError::Platform)?;
     let command = cfg.read16(0x04).map_err(|_| RegionError::Platform)?;
-    if let Err(r) = bridge_write(header, at, width, value, command) {
+    let control = cfg.read16(0x3E).map_err(|_| RegionError::Platform)?;
+    if let Err(r) = bridge_write(header, at, width, value, command, control) {
         refused(packed(bdf), at, width, value);
         return Err(RegionError::Refused(r));
     }
