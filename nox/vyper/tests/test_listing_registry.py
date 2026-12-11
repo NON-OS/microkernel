@@ -16,7 +16,7 @@ import pytest
 from eth_abi import encode
 from eth_utils import keccak
 
-from conftest import SRC, load
+from conftest import SRC, load, nox_load
 
 LISTING_TAG = keccak(b"NONOS.nox.listing.v1")
 RELEASE_TAG = keccak(b"NONOS.nox.release.v1")
@@ -47,7 +47,7 @@ def w():
     op, op2 = boa.env.generate_address("operator"), boa.env.generate_address("operator2")
     bond.enrol(MACHINE, op, b"\x01" * 32, 10**18)
     bond.enrol(OTHER, op2, b"\x01" * 32, 10**18)
-    r = boa.load(os.path.join(SRC, "NoxListingRegistry.vy"), bond.address)
+    r = nox_load(os.path.join(SRC, "NoxListingRegistry.vy"), bond.address)
     return type("W", (), dict(r=r, bond=bond, op=op, op2=op2))
 
 
@@ -80,11 +80,11 @@ def test_the_constructor_fixes_the_bond_and_refuses_zero(w):
     assert w.r.bond() == w.bond.address
     assert w.r.MAX_URI() == 256
     with boa.reverts("zero bond"):
-        boa.load(os.path.join(SRC, "NoxListingRegistry.vy"), "0x" + "00" * 20)
+        nox_load(os.path.join(SRC, "NoxListingRegistry.vy"), "0x" + "00" * 20)
 
 
 def test_the_listing_id_is_marketplace_abis():
-    r = boa.load(os.path.join(SRC, "NoxListingRegistry.vy"), boa.env.generate_address("b"))
+    r = nox_load(os.path.join(SRC, "NoxListingRegistry.vy"), boa.env.generate_address("b"))
     assert r.listingIdOf(KEY, keccak(APP.encode())) == LID
     assert LISTING_TAG.hex() == "fc28c341928084c4d621b5d5ca20ad5fe5f9626b525ba55ca86203e2b12545b4"
 
@@ -253,7 +253,7 @@ def test_on_the_machine_bond_an_exiting_machine_stops_publishing(token):
     owner = boa.env.generate_address("owner")
     mid = k.register(0, who=owner)
     op = k.ops[0].public_key.to_checksum_address()
-    r = boa.load(os.path.join(SRC, "NoxListingRegistry.vy"), k.b.address)
+    r = nox_load(os.path.join(SRC, "NoxListingRegistry.vy"), k.b.address)
     assert k.b.isActive(mid)
     with boa.env.prank(owner), boa.reverts("not operator"):
         r.publish(KEY, keccak(APP.encode()), RID, HASH, mid, URI)

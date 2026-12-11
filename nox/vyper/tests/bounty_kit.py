@@ -16,7 +16,7 @@ from boa.contracts.abi.abi_contract import ABIContractFactory
 from eth_abi import encode
 from eth_utils import keccak
 
-from conftest import HERE, SRC
+from conftest import HERE, SRC, nox_load
 from market import next_address
 
 DAY = 86400
@@ -48,8 +48,8 @@ class World:
 
 def _parts(token, seat):
     eoa = str(boa.env.eoa)
-    bond = boa.load(os.path.join(HERE, "harness", "bond.vy"), boa.env.generate_address("s"), seat)
-    jury = boa.load(os.path.join(HERE, "harness", "proof_jury.vy"))
+    bond = nox_load(os.path.join(HERE, "harness", "bond.vy"), boa.env.generate_address("s"), seat)
+    jury = nox_load(os.path.join(HERE, "harness", "proof_jury.vy"))
     bond.pair_jury(jury.address, token.address)
     at = next_address(eoa, 0)
     bond.set_client(at, True)
@@ -61,7 +61,7 @@ def deploy(token, fee=JURY_FEE, seat=SEAT):
     """The Vyper bounty: it names no treasury and burns what one received
     (review T1), so its World has none."""
     bond, jury, at = _parts(token, seat)
-    b = boa.load(os.path.join(SRC, "NoxProofBounty.vy"), bond.address, jury.address, fee)
+    b = nox_load(os.path.join(SRC, "NoxProofBounty.vy"), bond.address, jury.address, fee)
     assert b.address == at
     return World(b, bond, jury, token, None)
 

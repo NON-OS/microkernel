@@ -12,7 +12,7 @@ from eth_hash.auto import keccak
 
 import p256
 from bond_kit import ANCHOR, CAP_START, MIN_BOND, POSTURE, Kit, proof
-from conftest import load
+from conftest import load, nox_load
 
 DAY = 86400
 EPOCH = 7200
@@ -243,7 +243,7 @@ def test_the_bond_takes_only_the_pinned_quote_check(token):
     assert keccak(bytes.fromhex(out[2:])).hex() == pinned.group(1)
     yes = boa.loads("@external\n@view\ndef check(a: bytes32) -> bool:\n    return True\n")
     with boa.reverts("quote check"):
-        boa.load(os.path.join(SRC, "NoxMachineBond.vy"), token.address, k_addr(), k_addr(),
+        nox_load(os.path.join(SRC, "NoxMachineBond.vy"), token.address, k_addr(), k_addr(),
                  k_addr(), yes.address, [], [b"\x01" * 32], [], 10**18, 10**22, 10**24)
 
 

@@ -14,7 +14,7 @@ from eth_keys import keys
 from eth_utils import keccak
 
 import spec
-from conftest import HERE, fund
+from conftest import HERE, fund, nox_load
 from market import SEAT, SRC, Operator, build
 
 PAID, ESCROWED = 1, 3
@@ -33,9 +33,9 @@ def op(m):
 
 
 def test_pairing_required(token, team):
-    bond = boa.load(os.path.join(HERE, "harness", "bond.vy"), PAYOUT, SEAT)
+    bond = nox_load(os.path.join(HERE, "harness", "bond.vy"), PAYOUT, SEAT)
     with boa.reverts("not paired"):
-        boa.load(os.path.join(SRC, "NoxWorkSettlement.vy"), token.address, bond.address, PAYOUT,
+        nox_load(os.path.join(SRC, "NoxWorkSettlement.vy"), token.address, bond.address, PAYOUT,
                  team, 1, 2, 0)
 
 

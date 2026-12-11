@@ -11,7 +11,7 @@ import boa
 from eth_abi import encode
 from eth_utils import keccak
 
-from conftest import HERE, load
+from conftest import HERE, load, nox_load
 from market import SRC, next_address
 
 SEAT = 10**18
@@ -32,7 +32,7 @@ def build_court(token, n=12, bond_each=100 * SEAT):
     bond = load("bond.vy", sink.address, SEAT)
     planned = next_address(str(boa.env.eoa))
     bond.pair_jury(planned, token.address)
-    jury = boa.load(os.path.join(SRC, "NoxJury.vy"), bond.address, sink.address, [])
+    jury = nox_load(os.path.join(SRC, "NoxJury.vy"), bond.address, sink.address, [])
     assert jury.address == planned
     sink.set_jury(jury.address)
     machines = []

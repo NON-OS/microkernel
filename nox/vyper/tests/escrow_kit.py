@@ -15,7 +15,7 @@ import boa
 from eth_abi import encode
 from eth_utils import keccak, to_checksum_address
 
-from conftest import CAP_CEILING, CAP_START, SRC
+from conftest import CAP_CEILING, CAP_START, SRC, nox_load
 from market import next_address
 
 CHUNK = 1024
@@ -126,8 +126,8 @@ def deploy(token, team, cap_start=CAP_START, cap_ceiling=CAP_CEILING):
     """The forwarder, then the escrow at the address it names."""
     eoa = str(boa.env.eoa)
     at = next_address(eoa, 1)
-    fwd = boa.load(os.path.join(SRC, "NoxDepositForwarder.vy"), at)
-    e = boa.load(os.path.join(SRC, "NoxChunkEscrow.vy"), token.address, fwd.address, team,
+    fwd = nox_load(os.path.join(SRC, "NoxDepositForwarder.vy"), at)
+    e = nox_load(os.path.join(SRC, "NoxChunkEscrow.vy"), token.address, fwd.address, team,
                  cap_start, cap_ceiling)
     assert e.address == at
     return e, fwd

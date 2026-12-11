@@ -16,7 +16,7 @@ import boa
 import pytest
 from eth_hash.auto import keccak
 
-from conftest import SRC
+from conftest import SRC, nox_load
 from gas_fresh import cold
 from test_v4_header import VEC, vector
 
@@ -27,8 +27,8 @@ with open(os.path.join(VEC, "attest-program.bin"), "rb") as f:
 
 @pytest.fixture(scope="module")
 def v():
-    o = boa.load(os.path.join(SRC, "NoxV4Openings.vy"))
-    return boa.load(os.path.join(SRC, "NoxV4Verifier.vy"), o.address)
+    o = nox_load(os.path.join(SRC, "NoxV4Openings.vy"))
+    return nox_load(os.path.join(SRC, "NoxV4Verifier.vy"), o.address)
 
 
 @pytest.mark.parametrize("kind", KINDS)
@@ -55,7 +55,7 @@ def test_it_releases_no_funds(v):
 
 def test_it_needs_a_contract_for_its_openings():
     with boa.reverts("openings"):
-        boa.load(os.path.join(SRC, "NoxV4Verifier.vy"), boa.env.generate_address("eoa"))
+        nox_load(os.path.join(SRC, "NoxV4Verifier.vy"), boa.env.generate_address("eoa"))
 
 
 def test_it_takes_only_the_pinned_openings_code():
@@ -72,7 +72,7 @@ def test_it_takes_only_the_pinned_openings_code():
         "@external\n@view\ndef check(proof: Bytes[131072], L: uint256[43], b: uint256,"
         " f: uint256[2][3], p: uint256[26]) -> bool:\n    return True\n")
     with boa.reverts("openings"):
-        boa.load(os.path.join(SRC, "NoxV4Verifier.vy"), yes.address)
+        nox_load(os.path.join(SRC, "NoxV4Verifier.vy"), yes.address)
 
 
 @pytest.mark.parametrize("kind", KINDS)

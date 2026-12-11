@@ -11,7 +11,7 @@ from eth_hash.auto import keccak
 
 import shield_poseidon as pos
 import shield_record as sr
-from conftest import HERE, load
+from conftest import HERE, load, nox_load
 
 SRC = os.path.join(HERE, "..", "src")
 EMPTY = "0x" + "00" * 20
@@ -26,7 +26,7 @@ def word():
 
 def deploy(token, verifier=None):
     v = verifier or load("shield_verifier_stub.vy")
-    pool = boa.load(os.path.join(SRC, "NoxShieldPool.vy"), v.address, keccak(boa.env.get_code(v.address)),
+    pool = nox_load(os.path.join(SRC, "NoxShieldPool.vy"), v.address, keccak(boa.env.get_code(v.address)),
                     token.address)
     return pool, v
 

@@ -15,7 +15,7 @@ from eth_hash.auto import keccak
 
 import shield_kit as K
 import shield_record as sr
-from conftest import load
+from conftest import load, nox_load
 
 U = sr.UNIT
 
@@ -47,7 +47,7 @@ def test_deployment_refuses_other_verifier_code(env):
     nox, _ = env
     v = load("shield_verifier_stub.vy")
     with boa.reverts("verifier code"):
-        boa.load(os.path.join(K.SRC, "NoxShieldPool.vy"), v.address, b"\x01" * 32, nox.address)
+        nox_load(os.path.join(K.SRC, "NoxShieldPool.vy"), v.address, b"\x01" * 32, nox.address)
 
 
 def test_the_empty_root_is_the_poseidon2_reference():
