@@ -24,7 +24,7 @@ use crate::error::Error;
 use crate::groups::{Group, Groups};
 use crate::header::Header;
 use crate::layout::{DIGEST_BYTES, HEADER_BYTES};
-use crate::sig::{at_least, verify, Keys};
+use crate::sig::{verify_header, Keys};
 use crate::table::Table;
 
 use super::cache::Cache;
@@ -55,9 +55,7 @@ impl<S: Sectors> Drive<S> {
     pub fn open(dev: S, capacity: u64, keys: &Keys, floor: u64, cache: usize) -> Result<Self, Error> {
         let mut block = vec![0u8; HEADER_BYTES];
         read_bytes(&dev, 0, &mut block)?;
-        verify(&block, keys)?;
-        let header = Header::parse(&block)?;
-        at_least(&header, floor)?;
+        let header = verify_header(&block, keys, floor)?;
         if !header.fits(capacity) {
             return Err(Error::Geometry);
         }

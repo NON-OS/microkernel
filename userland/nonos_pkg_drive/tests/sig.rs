@@ -24,7 +24,8 @@ mod common;
 use common::{dir, file, image};
 use nonos_pkg_drive::layout::{ED25519_AT, HEADER_BYTES, MLDSA65_AT, SERIAL_AT};
 use nonos_pkg_drive::pack::sign::sign;
-use nonos_pkg_drive::sig::{at_least, verify, Keys};
+use nonos_pkg_drive::sig::{at_least, verify, verify_header, Keys};
+use nonos_pkg_drive::Role;
 use nonos_pkg_drive::{Error, Header};
 
 struct Signer {
@@ -97,4 +98,18 @@ fn a_serial_below_the_floor_is_refused() {
     assert_eq!(at_least(&h, 1), Ok(()));
     assert_eq!(at_least(&h, 0), Ok(()));
     assert_eq!(at_least(&h, 2), Err(Error::Rollback));
+}
+
+#[test]
+fn verify_header_gives_the_role_and_roots_only_once_all_checks_pass() {
+    let s = signer(1);
+    let img = signed(&s);
+    let h = verify_header(&img, &keys(&s), 1).unwrap();
+    assert_eq!(h, Header::parse(&img[..HEADER_BYTES]).unwrap());
+    assert_eq!(h.role, Role::Packages);
+    assert_eq!(verify_header(&img, &keys(&s), 2).err(), Some(Error::Rollback));
+    assert_eq!(verify_header(&img, &keys(&signer(2)), 0).err(), Some(Error::Signature));
+    let mut models = img.clone();
+    models[12] = 2;
+    assert_eq!(verify_header(&models, &keys(&s), 0).err(), Some(Error::Signature), "the role is signed");
 }

@@ -50,3 +50,16 @@ pub fn at_least(h: &Header, floor: u64) -> Result<(), Error> {
     }
     Ok(())
 }
+
+/// The header of a drive, taken only once it verifies: both signatures over the
+/// signed part, then its shape (magic, version, role, domain, geometry), then
+/// the serial against `floor`. The role (byte 12), the table and the group
+/// list digests and the serial all lie in the signed part, so a models
+/// image cannot pass as packages, and the roots a reader is handed are the
+//those of / signer. Pure and no_std: the kernel calls it before it keeps a drive.
+pub fn verify_header(block: &[u8], keys: &Keys, floor: u64) -> Result<Header, Error> {
+    verify(block, keys)?;
+    let h = Header::parse(block)?;
+    at_least(&h, floor)?;
+    Ok(h)
+}
