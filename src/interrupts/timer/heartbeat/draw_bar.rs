@@ -24,6 +24,8 @@ pub(super) fn draw_bar(y0: u32, len: u32, color: u32) {
         return;
     }
     let w = len.min(fb.width - BAR_X0);
+    // The panel word for the color: green is green on a 10-bit panel too.
+    let native = fb.packing.pack(color);
     let row_px = (fb.stride / 4) as u64;
     let base = (fb.base_va.as_u64() + fb.offset as u64) as *mut u32;
     for y in 0..BAR_H as u64 {
@@ -31,7 +33,7 @@ pub(super) fn draw_bar(y0: u32, len: u32, color: u32) {
             let off = (y0 as u64 + y) * row_px + BAR_X0 as u64 + x;
             // SAFETY: bounds checked against the live framebuffer geometry; this
             // fixed bar region has a single writer (the timer tick).
-            unsafe { core::ptr::write_volatile(base.add(off as usize), color) };
+            unsafe { core::ptr::write_volatile(base.add(off as usize), native) };
         }
     }
 }
