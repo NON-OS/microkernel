@@ -21,12 +21,9 @@ use nonos_city::City;
 
 use super::style::*;
 
-pub const WIDTH: u32 = 340;
-
-pub fn paint(fb: &mut PaintBuffer, city: &City) {
-    let x = (fb.width.saturating_sub(WIDTH)) / 2;
-    let y = MARGIN;
-    glass(fb, x, y, WIDTH, 64);
+pub fn paint(fb: &mut PaintBuffer, city: &City, replaying: bool) {
+    let (x, y, w, h) = super::layout::spectate(fb.width, replaying);
+    glass(fb, x, y, w, h);
     fb.text_ttf((x + PAD) as i32, (y + PAD) as i32, "Spectate", INK, BODY);
     let line = if city.agora.visits == 0 {
         "No city visited yet: peers met in the Agora appear here"

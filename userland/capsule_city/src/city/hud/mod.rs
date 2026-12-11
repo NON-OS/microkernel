@@ -21,6 +21,7 @@ mod agora;
 mod approvals;
 mod display;
 mod fault;
+pub mod layout;
 mod legend;
 mod map;
 mod numbers;

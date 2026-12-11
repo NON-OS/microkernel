@@ -65,9 +65,8 @@ pub fn list(fb: &mut PaintBuffer, names: &[alloc::string::String], picked: usize
 }
 
 pub fn banner(fb: &mut PaintBuffer, name: &str) {
-    let text = alloc::format!("Replaying log {}   Esc returns to the live city", short(name));
-    let w = fb.measure_ttf(&text, SMALL).max(0) as u32 + PAD * 2;
-    let x = (fb.width.saturating_sub(w)) / 2;
-    fb.fill_round(x, MARGIN, w, 30, 15, through(WARM, 0xE0));
-    fb.text_ttf((x + PAD) as i32, (MARGIN + 8) as i32, &text, ON_FILL, SMALL);
+    let (x, y, w, h) = super::layout::banner(fb, name);
+    fb.fill_round(x, y, w, h, h / 2, through(WARM, 0xE0));
+    let text = super::layout::banner_text(name);
+    fb.text_ttf((x + PAD) as i32, (y + 8) as i32, &text, ON_FILL, SMALL);
 }

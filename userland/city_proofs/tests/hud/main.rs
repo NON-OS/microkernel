@@ -24,6 +24,7 @@ mod agora_shots;
 mod city;
 mod faults;
 mod keys;
+mod layout;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
 mod png;
 mod receipt_shots;

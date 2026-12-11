@@ -40,7 +40,7 @@ pub fn paint(
     match hud.mode {
         Mode::Watch => {}
         Mode::Command => agents::paint(fb, city, hud.picked),
-        Mode::Spectate => spectate::paint(fb, city),
+        Mode::Spectate => spectate::paint(fb, city, hud.replaying.is_some()),
         Mode::Street => street::paint(fb, city, hud),
     }
     if hud.legend {

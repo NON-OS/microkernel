@@ -27,14 +27,11 @@ use nonos_city::City;
 use super::state::Hud;
 use super::style::*;
 
-pub const WIDTH: u32 = 400;
-
 pub fn paint(fb: &mut PaintBuffer, city: &City, hud: &Hud) {
-    let x = (fb.width.saturating_sub(WIDTH)) / 2;
-    let y = MARGIN;
     let picked = hud.picked;
     let hand = hand(city, hud);
-    glass(fb, x, y, WIDTH, if hand.is_some() { 88 } else { 64 });
+    let (x, y, w, h) = super::layout::street(fb.width, hud.replaying.is_some(), hand.is_some());
+    glass(fb, x, y, w, h);
     let keys = "Left and Right or A and D walk  ·  Tab next agent  ·  E map";
     fb.text_ttf((x + PAD) as i32, (y + PAD) as i32, keys, MUTED, SMALL);
     let line = match city.agents.get(picked) {
