@@ -18,6 +18,7 @@
 //! the reader for answers through an anonymity network: whole flights,
 //! early stops, and every wait bounded by time rather than by a count.
 
+use crate::route_choice::choice;
 use nonos_policy_proto::route::{TOR, DIRECT, NYM};
 
 use crate::pick::{pick, Route, NYM_DOWN};
@@ -26,7 +27,7 @@ use crate::wallet::net::wallet_route::WalletRoute;
 
 /* The route as the wallet holds it, from what route link picked. */
 fn held(default: u8, nym: u32, anon: u32) -> Option<WalletRoute> {
-    Some(WalletRoute::from_link(pick(Some(default), nym, anon)))
+    Some(WalletRoute::from_link(pick(choice(Some(default)), nym, anon)))
 }
 
 #[test]
@@ -64,7 +65,7 @@ fn the_wallet_reads_the_chain_only_over_an_anonymity_network() {
     assert_eq!(private_only(Route::Down(NYM_DOWN), 0, 0), Route::Down(NYM_DOWN));
     for default in [Some(DIRECT), Some(NYM), Some(TOR), None] {
         for (nym, anon) in [(0, 0), (7, 0), (0, 9), (7, 9)] {
-            let r = private_only(pick(default, nym, anon), nym, anon);
+            let r = private_only(pick(choice(default), nym, anon), nym, anon);
             assert_ne!(r, Route::Direct, "{default:?} {nym} {anon}");
         }
     }

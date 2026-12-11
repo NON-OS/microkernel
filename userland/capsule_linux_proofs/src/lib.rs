@@ -16,6 +16,10 @@
 
 //! The shipped source, included and exercised.
 
+// The network choice of the person, mapped once (nonos_route_choice).
+#[path = "../../route_choice/src/choice.rs"]
+pub mod route_choice;
+
 extern crate alloc;
 
 #[path = "../../capsule_linux/src/linux/wayland/args.rs"]

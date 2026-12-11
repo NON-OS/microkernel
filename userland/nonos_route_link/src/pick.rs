@@ -27,7 +27,7 @@
  * when the default says so.
  */
 
-use nonos_policy_proto::route;
+use crate::route_choice::{Choice, Chosen, How};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Route {
@@ -109,17 +109,17 @@ pub fn for_host(route: Route, host: &str, anon: u32) -> Route {
 }
 
 /*
- * The route for `default`, the answer of the policy store (None when it could
- * not be asked), with `nym` and `anon` the ports of net.socks5 and net.anon,
- * 0 for one that is not running.
+ * The route for `chosen`, the choice of the person as nonos_route_choice maps it,
+ * with `nym` and `anon` the ports of net.socks5 and net.anon, 0 for one that
+ * is not running. No other input: a refusal heard elsewhere cannot reach it.
  */
-pub fn pick(default: Option<u8>, nym: u32, anon: u32) -> Route {
-    match default {
-        Some(route::DIRECT) => Route::Direct,
-        Some(route::TOR) if anon != 0 => Route::Anon(anon),
-        Some(route::TOR) => Route::Down(TOR_DOWN),
-        _ if nym != 0 => Route::Nym(nym),
-        Some(_) => Route::Down(NYM_DOWN),
-        None => Route::Down(UNREAD),
+pub fn pick(chosen: Chosen, nym: u32, anon: u32) -> Route {
+    match (chosen.choice, chosen.how) {
+        (Choice::Direct, _) => Route::Direct,
+        (Choice::Tor, _) if anon != 0 => Route::Anon(anon),
+        (Choice::Tor, _) => Route::Down(TOR_DOWN),
+        (Choice::Nym, _) if nym != 0 => Route::Nym(nym),
+        (Choice::Nym, How::Unread) => Route::Down(UNREAD),
+        (Choice::Nym, _) => Route::Down(NYM_DOWN),
     }
 }

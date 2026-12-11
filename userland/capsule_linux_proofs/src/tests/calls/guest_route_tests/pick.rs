@@ -16,6 +16,7 @@
 
 //! What each network choice gives the stream of a guest.
 
+use crate::route_choice::choice;
 use nonos_policy_proto::route::{DIRECT, NYM, TOR};
 
 use super::table::{every_default, ANON, SOCKS, UP_DOWN};
@@ -25,14 +26,14 @@ use crate::pick::{pick, Route};
 #[test]
 fn tor_with_net_anon_up_goes_to_net_anon_and_nowhere_else() {
     for nym in [0, SOCKS] {
-        assert_eq!(path(Some(TOR), nym, ANON), Path::Tor(ANON));
+        assert_eq!(path(choice(Some(TOR)), nym, ANON), Path::Tor(ANON));
     }
 }
 
 #[test]
 fn tor_with_net_anon_down_waits_for_it_and_never_takes_nym() {
     for nym in [0, SOCKS] {
-        let got = path(Some(TOR), nym, 0);
+        let got = path(choice(Some(TOR)), nym, 0);
         assert!(matches!(got, Path::Wait(Net::Tor, _)), "nym={nym}: {got:?}");
     }
 }
@@ -40,17 +41,17 @@ fn tor_with_net_anon_down_waits_for_it_and_never_takes_nym() {
 #[test]
 fn nym_goes_to_net_socks5_at_its_own_port() {
     for anon in [0, ANON] {
-        assert_eq!(path(Some(NYM), SOCKS, anon), Path::Nym(SOCKS));
-        assert_eq!(pick(Some(NYM), SOCKS, anon), Route::Nym(SOCKS));
+        assert_eq!(path(choice(Some(NYM)), SOCKS, anon), Path::Nym(SOCKS));
+        assert_eq!(pick(choice(Some(NYM)), SOCKS, anon), Route::Nym(SOCKS));
     }
 }
 
 #[test]
 fn direct_keeps_a_guest_on_nym_and_waits_when_net_socks5_is_not_there() {
     for (nym, anon) in UP_DOWN {
-        assert_eq!(pick(Some(DIRECT), nym, anon), Route::Direct);
+        assert_eq!(pick(choice(Some(DIRECT)), nym, anon), Route::Direct);
         let want = if nym != 0 { Path::Nym(nym) } else { Path::Wait(Net::Nym, SOCKS_DOWN) };
-        assert_eq!(path(Some(DIRECT), nym, anon), want, "anon={anon}");
+        assert_eq!(path(choice(Some(DIRECT)), nym, anon), want, "anon={anon}");
     }
 }
 
@@ -58,8 +59,8 @@ fn direct_keeps_a_guest_on_nym_and_waits_when_net_socks5_is_not_there() {
 fn an_unreadable_default_is_waited_for_and_never_becomes_nym() {
     for (nym, anon) in UP_DOWN {
         /* The pick of What route link does with it: Nym whenever net.socks5 runs. */
-        assert_eq!(matches!(pick(None, nym, anon), Route::Nym(_)), nym != 0);
-        assert!(matches!(path(None, nym, anon), Path::Wait(Net::Unread, _)), "{nym} {anon}");
+        assert_eq!(matches!(pick(choice(None), nym, anon), Route::Nym(_)), nym != 0);
+        assert!(matches!(path(choice(None), nym, anon), Path::Wait(Net::Unread, _)), "{nym} {anon}");
     }
 }
 
@@ -67,7 +68,7 @@ fn an_unreadable_default_is_waited_for_and_never_becomes_nym() {
 fn only_the_tor_default_ever_reaches_net_anon() {
     for default in every_default() {
         for (nym, anon) in UP_DOWN {
-            if matches!(path(default, nym, anon), Path::Tor(_)) {
+            if matches!(path(choice(default), nym, anon), Path::Tor(_)) {
                 assert_eq!(default, Some(TOR), "nym={nym} anon={anon}");
             }
         }

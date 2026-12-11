@@ -20,6 +20,7 @@
  * with both down nothing opens and the wallet says why.
  */
 
+use crate::route_choice::choice;
 use crate::pick::{pick, private_only, Route};
 use crate::wallet::net::private_route::{refused, WAITING};
 use crate::wallet::net::wallet_route::WalletRoute;
@@ -27,7 +28,7 @@ use nonos_policy_proto::route::DIRECT;
 
 /* The route the exchange of a wallet is given, as Route::for_wallet makes it. */
 fn for_wallet(nym: u32, anon: u32) -> WalletRoute {
-    WalletRoute::from_link(private_only(pick(Some(DIRECT), nym, anon), nym, anon))
+    WalletRoute::from_link(private_only(pick(choice(Some(DIRECT)), nym, anon), nym, anon))
 }
 
 #[test]

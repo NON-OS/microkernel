@@ -18,6 +18,10 @@
 //! Proxy and its patience, by path, with the Route patience.rs also
 //! answers for, and a stand-in RouteStream.
 
+// The network choice of the person, mapped once (nonos_route_choice).
+#[path = "../../../route_choice/src/choice.rs"]
+pub mod route_choice;
+
 #[path = "../../../nonos_route_link/src/patience.rs"]
 pub mod patience;
 #[path = "../../../nonos_route_link/src/pick.rs"]

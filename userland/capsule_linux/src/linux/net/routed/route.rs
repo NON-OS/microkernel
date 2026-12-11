@@ -22,7 +22,6 @@
 //! route names before its first stream there (net/grant).
 
 use nonos_app_skeleton::discover::lookup_service;
-use nonos_route_link::default_route;
 
 use super::super::grant::{Front, NOT_GRANTED};
 use super::super::guest_route::{path, Net, Path};
@@ -43,7 +42,7 @@ pub fn route(e: &mut Entry, now: i64, spare: Option<u32>) -> Option<Outcome> {
         return Some(fail(e, ENETUNREACH, HELD));
     }
     let port_of = |name: &[u8]| lookup_service(name).map_or(0, |s| s.port);
-    match path(default_route(), port_of(b"net.socks5"), port_of(b"net.anon")) {
+    match path(nonos_route_choice::read(), port_of(b"net.socks5"), port_of(b"net.anon")) {
         Path::Wait(net, why) => {
             e.why = (net, why);
             Some(match retry::again(e.until, now) {

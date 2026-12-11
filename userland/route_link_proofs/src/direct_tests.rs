@@ -18,6 +18,7 @@
 //! boot, the Terminal ping and its lookups in the clear. Each is made only
 //! when Direct is the default, which is exactly when `pick` goes direct.
 
+use crate::route_choice::choice;
 use nonos_policy_proto::route::{TOR, DIRECT, NYM};
 
 use crate::direct_only::direct_refused;
@@ -27,11 +28,11 @@ use crate::pick::{pick, Route};
 fn only_direct_lets_a_direct_contact_through() {
     let defaults = core::iter::once(None).chain((0..=u8::MAX).map(Some));
     for default in defaults {
-        let allowed = direct_refused(default).is_none();
+        let allowed = direct_refused(choice(default)).is_none();
         assert_eq!(allowed, default == Some(DIRECT), "{default:?}");
         /* The same answer pick gives, whichever networks are running. */
         for (nym, anon) in [(0, 0), (7, 0), (0, 9), (7, 9)] {
-            assert_eq!(allowed, pick(default, nym, anon) == Route::Direct, "{default:?}");
+            assert_eq!(allowed, pick(choice(default), nym, anon) == Route::Direct, "{default:?}");
         }
     }
 }
@@ -39,22 +40,22 @@ fn only_direct_lets_a_direct_contact_through() {
 #[test]
 fn time_sync_is_skipped_unless_direct_and_says_why() {
     /* The NTP decision at boot, for each default the store can hold. */
-    assert_eq!(direct_refused(Some(DIRECT)), None);
-    let nym = direct_refused(Some(NYM)).unwrap_or_default();
+    assert_eq!(direct_refused(choice(Some(DIRECT))), None);
+    let nym = direct_refused(choice(Some(NYM))).unwrap_or_default();
     assert!(nym.contains("Nym mixnet") && nym.contains("anonymous"), "{nym}");
-    let tor = direct_refused(Some(TOR)).unwrap_or_default();
+    let tor = direct_refused(choice(Some(TOR))).unwrap_or_default();
     assert!(tor.contains("Tor") && tor.contains("anonymous"), "{tor}");
     /* Run before the store is up: unreadable is the default, the mixnet. */
-    let unread = direct_refused(None).unwrap_or_default();
+    let unread = direct_refused(choice(None)).unwrap_or_default();
     assert!(unread.contains("could not be read") && unread.contains("Nym mixnet"), "{unread}");
-    let unknown = direct_refused(Some(200)).unwrap_or_default();
+    let unknown = direct_refused(choice(Some(200))).unwrap_or_default();
     assert!(unknown.contains("Nym mixnet"), "{unknown}");
 }
 
 #[test]
 fn every_refusal_is_one_plain_line() {
     let defaults = core::iter::once(None).chain((0..=u8::MAX).map(Some));
-    for why in defaults.filter_map(direct_refused) {
+    for why in defaults.filter_map(|d| direct_refused(choice(d))) {
         assert!(!why.is_empty() && why.is_ascii() && !why.contains('\n'), "{why}");
     }
 }

@@ -35,8 +35,8 @@ devnet = []
 # sleep. The heap and the panic handler are the business of the capsule.
 nonos_libc = { package = "nonos_userland_libc", path = "../libc", default-features = false }
 nonos_socket = { path = "../nonos_socket" }
-nonos_policy_client = { path = "../policy_client" }
-nonos_policy_proto = { path = "../policy_proto" }
+# The network choice of the person, read and mapped in one place.
+nonos_route_choice = { path = "../route_choice" }
 
 [profile.release]
 opt-level = 2

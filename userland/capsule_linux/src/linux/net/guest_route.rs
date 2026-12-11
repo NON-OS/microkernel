@@ -32,7 +32,7 @@
 //!
 //! No failure on one network is answered by trying another.
 
-use super::{pick, Route, TOR_DOWN};
+use super::{pick, Chosen, How, Route, TOR_DOWN};
 
 /// The network a stream opens on, or waits for.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -56,14 +56,15 @@ pub enum Path {
 pub const UNREAD: &str = "the default network could not be read from the policy store";
 pub const SOCKS_DOWN: &str = "net.socks5, which carries a program's streams, is not running";
 
-/// The path for `default`, the answer of the policy store (None when it did not
-/// give one), with `nym` and `anon` the ports of net.socks5 and net.anon, 0
-/// for a service that has not registered.
-pub fn path(default: Option<u8>, nym: u32, anon: u32) -> Path {
-    let Some(chosen) = default else {
+/// The path for `chosen`, the choice of the person as nonos_route_choice maps it,
+/// with `nym` and `anon` the ports of net.socks5 and net.anon, 0 for a
+/// service that has not registered. A store that did not answer is waited
+/// for, never taken as Nym.
+pub fn path(chosen: Chosen, nym: u32, anon: u32) -> Path {
+    if chosen.how == How::Unread {
         return Path::Wait(Net::Unread, UNREAD);
-    };
-    match pick(Some(chosen), nym, anon) {
+    }
+    match pick(chosen, nym, anon) {
         Route::Anon(port) => Path::Tor(port),
         Route::Nym(port) => Path::Nym(port),
         Route::Direct if nym != 0 => Path::Nym(nym),

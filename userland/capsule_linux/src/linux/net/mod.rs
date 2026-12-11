@@ -74,7 +74,7 @@ mod try_call;
 mod xfer;
 
 /* The route every capsule holding Network leaves by, and its bounds (routed/). */
-use nonos_route_link::{pick, Proxy, Route, NOT_YET_GAP_MS, OPEN_MS, TOR_DOWN};
+use nonos_route_link::{pick, Chosen, How, Proxy, Route, NOT_YET_GAP_MS, OPEN_MS, TOR_DOWN};
 
 pub use api::*;
 pub use offline::{any_inet, refuse_socket};

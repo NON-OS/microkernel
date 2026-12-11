@@ -60,7 +60,11 @@ mod tunnel_io;
 mod tunnel_open;
 
 pub use bounds::{NOT_YET_GAP_MS, OPEN_MS};
-pub use chosen::{default_route, direct_refusal};
+pub use chosen::direct_refusal;
+pub use nonos_route_choice::{Choice, Chosen, How};
+// pick.rs and direct_only.rs name the choice by this path, as the host
+// proofs that mount them do.
+use nonos_route_choice::choice as route_choice;
 #[cfg(feature = "devnet")]
 pub use devnet::{DEVNET_RPC_AT, DEVNET_RPC_HOST};
 pub use direct_only::direct_refused;

@@ -19,6 +19,7 @@
 //! Direct. Before, every app connection was a direct socket and every name a
 //! lookup in the clear, whatever was chosen.
 
+use crate::route_choice::choice;
 use nonos_policy_proto::route;
 
 use crate::pick::{pick, Route};
@@ -34,7 +35,7 @@ fn every_choice() -> impl Iterator<Item = (Option<u8>, u32, u32)> {
 #[test]
 fn an_app_connection_takes_the_chosen_network_and_no_other() {
     for (default, nym, anon) in every_choice() {
-        let route = pick(default, nym, anon);
+        let route = pick(choice(default), nym, anon);
         let got = way(route);
         match default {
             Some(route::DIRECT) => assert_eq!(got, Way::Direct),
@@ -54,7 +55,7 @@ fn an_app_connection_takes_the_chosen_network_and_no_other() {
 #[test]
 fn a_lookup_or_a_datagram_leaves_only_on_direct() {
     for (default, nym, anon) in every_choice() {
-        let route = pick(default, nym, anon);
+        let route = pick(choice(default), nym, anon);
         for off in [LOOKUP_OFF_DIRECT, DATAGRAMS_OFF_DIRECT] {
             let r = direct_only(route, off);
             if default == Some(route::DIRECT) {

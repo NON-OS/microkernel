@@ -4,6 +4,10 @@
 
 // The capsule sources are no_std and reach the heap through `alloc`. Declaring
 // it here lets them compile unchanged against the host std.
+// The network choice of the person, mapped once (nonos_route_choice).
+#[path = "../../route_choice/src/choice.rs"]
+pub mod route_choice;
+
 extern crate alloc;
 
 /// The module layout of the capsule, mirrored so its sources compile unchanged.

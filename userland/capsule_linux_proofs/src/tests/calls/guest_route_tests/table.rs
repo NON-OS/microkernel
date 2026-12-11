@@ -16,6 +16,7 @@
 
 //! Every default and network state, and the one path each gives.
 
+use crate::route_choice::choice;
 use nonos_policy_proto::route::{DIRECT, TOR};
 
 use crate::linux::net::guest_route::{path, Net, Path, SOCKS_DOWN, UNREAD};
@@ -45,7 +46,7 @@ fn the_whole_table() {
                 Some(DIRECT) => Path::Wait(Net::Nym, SOCKS_DOWN),
                 Some(_) => Path::Wait(Net::Nym, NYM_DOWN),
             };
-            assert_eq!(path(default, nym, anon), want, "{default:?} nym={nym} anon={anon}");
+            assert_eq!(path(choice(default), nym, anon), want, "{default:?} nym={nym} anon={anon}");
         }
     }
 }
@@ -54,7 +55,7 @@ fn the_whole_table() {
 fn every_wait_names_its_network_and_a_reason() {
     for default in every_default() {
         for (nym, anon) in UP_DOWN {
-            if let Path::Wait(net, why) = path(default, nym, anon) {
+            if let Path::Wait(net, why) = path(choice(default), nym, anon) {
                 assert!(!why.is_empty());
                 let named = match net {
                     Net::Tor => why.contains("Tor"),

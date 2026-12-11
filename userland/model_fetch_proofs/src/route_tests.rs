@@ -21,6 +21,7 @@
  * up or the policy store could not be asked.
  */
 
+use crate::route_choice::choice;
 use nonos_policy_proto::route::{TOR, DIRECT, NYM};
 
 use crate::net::pick::{pick, Route, TOR_DOWN, NYM_DOWN, UNREAD};
@@ -30,26 +31,26 @@ const ANON: u32 = 9;
 
 #[test]
 fn the_chosen_network_is_the_one_taken() {
-    assert_eq!(pick(Some(NYM), SOCKS, ANON), Route::Nym(SOCKS));
-    assert_eq!(pick(Some(TOR), SOCKS, ANON), Route::Anon(ANON));
-    assert_eq!(pick(Some(DIRECT), SOCKS, ANON), Route::Direct);
-    assert_eq!(pick(Some(DIRECT), 0, 0), Route::Direct);
+    assert_eq!(pick(choice(Some(NYM)), SOCKS, ANON), Route::Nym(SOCKS));
+    assert_eq!(pick(choice(Some(TOR)), SOCKS, ANON), Route::Anon(ANON));
+    assert_eq!(pick(choice(Some(DIRECT)), SOCKS, ANON), Route::Direct);
+    assert_eq!(pick(choice(Some(DIRECT)), 0, 0), Route::Direct);
     /* No answer from the store, or one this build does not know: the default, the mixnet. */
-    assert_eq!(pick(None, SOCKS, ANON), Route::Nym(SOCKS));
-    assert_eq!(pick(Some(200), SOCKS, ANON), Route::Nym(SOCKS));
+    assert_eq!(pick(choice(None), SOCKS, ANON), Route::Nym(SOCKS));
+    assert_eq!(pick(choice(Some(200)), SOCKS, ANON), Route::Nym(SOCKS));
 }
 
 #[test]
 fn a_network_that_is_not_running_is_no_route_and_nothing_falls_back() {
-    assert_eq!(pick(Some(NYM), 0, ANON), Route::Down(NYM_DOWN));
-    assert_eq!(pick(Some(NYM), 0, 0), Route::Down(NYM_DOWN));
-    assert_eq!(pick(Some(TOR), SOCKS, 0), Route::Down(TOR_DOWN));
+    assert_eq!(pick(choice(Some(NYM)), 0, ANON), Route::Down(NYM_DOWN));
+    assert_eq!(pick(choice(Some(NYM)), 0, 0), Route::Down(NYM_DOWN));
+    assert_eq!(pick(choice(Some(TOR)), SOCKS, 0), Route::Down(TOR_DOWN));
     /*
      * The store could not be asked and the mixnet is down: before, this went
      * to Tor, or with neither up, straight to the mirror.
      */
-    assert_eq!(pick(None, 0, ANON), Route::Down(UNREAD));
-    assert_eq!(pick(None, 0, 0), Route::Down(UNREAD));
+    assert_eq!(pick(choice(None), 0, ANON), Route::Down(UNREAD));
+    assert_eq!(pick(choice(None), 0, 0), Route::Down(UNREAD));
 }
 
 /* Every answer the store could give, with every network up or down. */
@@ -58,7 +59,7 @@ fn only_the_choice_itself_leads_anywhere_but_the_mixnet() {
     let defaults = core::iter::once(None).chain((0..=u8::MAX).map(Some));
     for default in defaults {
         for (nym, anon) in [(0, 0), (SOCKS, 0), (0, ANON), (SOCKS, ANON)] {
-            let got = pick(default, nym, anon);
+            let got = pick(choice(default), nym, anon);
             match got {
                 Route::Direct => assert_eq!(default, Some(DIRECT)),
                 Route::Anon(port) => assert_eq!((default, port), (Some(TOR), ANON)),

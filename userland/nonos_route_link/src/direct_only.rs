@@ -23,20 +23,20 @@
  * unknown default is the Nym mixnet here as there.
  */
 
-use nonos_policy_proto::route;
+use crate::route_choice::{Choice, Chosen, How};
 
 /*
- * Why a direct-only contact must not be made under `default`, the policy
- * store answer (None when it could not be asked), or None when Direct is
- * the choice and it may.
+ * Why a direct-only contact must not be made under `chosen`, the person
+ * choice as nonos_route_choice maps it, or None when Direct is the choice
+ * and it may.
  */
-pub fn direct_refused(default: Option<u8>) -> Option<&'static str> {
-    match default {
-        Some(route::DIRECT) => None,
-        Some(route::TOR) => Some(TOR),
-        Some(route::NYM) => Some(NYM),
-        Some(_) => Some(UNKNOWN),
-        None => Some(UNREAD),
+pub fn direct_refused(chosen: Chosen) -> Option<&'static str> {
+    match (chosen.choice, chosen.how) {
+        (Choice::Direct, _) => None,
+        (Choice::Tor, _) => Some(TOR),
+        (Choice::Nym, How::Stored) => Some(NYM),
+        (Choice::Nym, How::Unknown) => Some(UNKNOWN),
+        (Choice::Nym, How::Unread) => Some(UNREAD),
     }
 }
 

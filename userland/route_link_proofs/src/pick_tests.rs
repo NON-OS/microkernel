@@ -18,6 +18,7 @@
 //! answer the policy store could give, with each anonymity network up or
 //! down, and nothing ever leads to a direct connection but Direct itself.
 
+use crate::route_choice::choice;
 use nonos_policy_proto::route::{TOR, DIRECT, NYM};
 
 use crate::pick::{pick, Route, TOR_DOWN, NYM_DOWN, UNREAD};
@@ -43,7 +44,7 @@ fn the_whole_table() {
                 Some(_) => Route::Down(NYM_DOWN),
                 None => Route::Down(UNREAD),
             };
-            assert_eq!(pick(default, nym, anon), want, "{default:?} nym={nym} anon={anon}");
+            assert_eq!(pick(choice(default), nym, anon), want, "{default:?} nym={nym} anon={anon}");
         }
     }
 }
@@ -52,7 +53,7 @@ fn the_whole_table() {
 fn nothing_but_direct_itself_goes_direct() {
     for default in every_default() {
         for (nym, anon) in UP_DOWN {
-            if pick(default, nym, anon) == Route::Direct {
+            if pick(choice(default), nym, anon) == Route::Direct {
                 assert_eq!(default, Some(DIRECT), "nym={nym} anon={anon}");
             }
         }
@@ -63,7 +64,7 @@ fn nothing_but_direct_itself_goes_direct() {
 fn a_network_that_is_down_is_never_replaced_by_another() {
     for default in every_default() {
         for (nym, anon) in UP_DOWN {
-            match pick(default, nym, anon) {
+            match pick(choice(default), nym, anon) {
                 Route::Anon(port) => assert_eq!((default, port), (Some(TOR), ANON)),
                 Route::Nym(port) => {
                     assert!(default != Some(TOR) && default != Some(DIRECT));
@@ -82,11 +83,11 @@ fn a_network_that_is_down_is_never_replaced_by_another() {
 
 #[test]
 fn an_unreadable_or_unknown_default_is_the_mixnet() {
-    assert_eq!(pick(None, SOCKS, ANON), Route::Nym(SOCKS));
-    assert_eq!(pick(Some(3), SOCKS, ANON), Route::Nym(SOCKS));
-    assert_eq!(pick(Some(u8::MAX), 0, ANON), Route::Down(NYM_DOWN));
-    assert_eq!(pick(None, 0, ANON), Route::Down(UNREAD));
-    assert_eq!(pick(Some(NYM), SOCKS, 0), Route::Nym(SOCKS));
+    assert_eq!(pick(choice(None), SOCKS, ANON), Route::Nym(SOCKS));
+    assert_eq!(pick(choice(Some(3)), SOCKS, ANON), Route::Nym(SOCKS));
+    assert_eq!(pick(choice(Some(u8::MAX)), 0, ANON), Route::Down(NYM_DOWN));
+    assert_eq!(pick(choice(None), 0, ANON), Route::Down(UNREAD));
+    assert_eq!(pick(choice(Some(NYM)), SOCKS, 0), Route::Nym(SOCKS));
 }
 
 #[test]
@@ -115,7 +116,7 @@ fn an_onion_service_goes_through_net_anon_whatever_the_default() {
     use crate::pick::for_host;
     for default in every_default() {
         for (nym, anon) in UP_DOWN {
-            let chosen = pick(default, nym, anon);
+            let chosen = pick(choice(default), nym, anon);
             let want =
                 if anon != 0 { Route::Anon(anon) } else { Route::Down(crate::pick::ONION_NEEDED) };
             assert_eq!(
@@ -150,7 +151,7 @@ fn every_other_host_keeps_the_chosen_route() {
     ];
     for default in every_default() {
         for (nym, anon) in UP_DOWN {
-            let chosen = pick(default, nym, anon);
+            let chosen = pick(choice(default), nym, anon);
             for host in hosts {
                 assert_eq!(for_host(chosen, host, anon), chosen, "{host}");
             }

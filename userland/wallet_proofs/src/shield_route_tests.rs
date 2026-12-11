@@ -16,6 +16,7 @@
 
 //! The route of Shield set (shield_core net::tor): Nym, Tor or none, never a Direct kind.
 
+use crate::route_choice::choice;
 use nonos_policy_proto::route::{TOR, DIRECT, NYM};
 
 use crate::pick::{pick, private_only, Route, PRIVATE_DOWN};
@@ -51,7 +52,7 @@ fn the_shield_route_set_holds_no_direct_kind() {
 #[test]
 fn for_shield_holds_nym_or_tor_and_never_a_direct() {
     let held = |d: Option<u8>, nym, anon| {
-        let link = private_only(pick(d, nym, anon), nym, anon);
+        let link = private_only(pick(choice(d), nym, anon), nym, anon);
         assert_ne!(link, Route::Direct, "{d:?} {nym} {anon}: the gate is never the path");
         ShieldRoute::from_link(link)
     };

@@ -21,6 +21,10 @@
 
 // The no_std sources of the capsule reach the heap through `alloc`; declaring it
 // lets them compile unchanged against the host std.
+// The network choice of the person, mapped once (nonos_route_choice).
+#[path = "../../route_choice/src/choice.rs"]
+pub mod route_choice;
+
 extern crate alloc;
 
 const WALLET: &str = "../capsule_wallet_nonos/src/wallet";

@@ -5,6 +5,10 @@
  * Qwen tier from the store, in every pure part it passes through.
  */
 
+// The network choice of the person, mapped once (nonos_route_choice).
+#[path = "../../route_choice/src/choice.rs"]
+pub mod route_choice;
+
 extern crate alloc;
 
 #[path = "../../capsule_model_fetch/src/pins/mod.rs"]

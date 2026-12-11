@@ -15,31 +15,20 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The route this boot offers now: the default network of the policy store, and
- * which of the anonymity networks have registered their services, as `pick`
- * reads them. Asked for each connection, so a choice changed in Settings
- * holds from the next one on.
+ * The route this boot offers now: the network choice of the person, read and
+ * mapped by nonos_route_choice, and which of the anonymity networks have
+ * registered their services, as `pick` reads them. Asked for each
+ * connection, so a choice changed in Settings holds from the next one on.
  */
 
-use nonos_policy_proto::Field;
 use nonos_socket::lookup;
 
 use crate::direct_only::direct_refused;
 use crate::pick::{install_route, pick, private_only, Route};
 
-/*
- * The default network as the policy store holds it, or None when the store
- * has not announced itself or did not answer. None is read as the Nym
- * mixnet wherever it is used, never as Direct.
- */
-pub fn default_route() -> Option<u8> {
-    nonos_policy_client::lookup()
-        .and_then(|port| nonos_policy_client::get_u8(port, Field::NetworkRoute))
-}
-
 impl Route {
     pub fn chosen() -> Route {
-        pick(default_route(), lookup(b"net.socks5"), lookup(b"net.anon"))
+        pick(nonos_route_choice::read(), lookup(b"net.socks5"), lookup(b"net.anon"))
     }
 
     /* The route the RPC of a wallet takes (`private_only`): Nym or Tor, never Direct. */
@@ -55,8 +44,8 @@ impl Route {
 
 /*
  * Why a contact that can only leave directly must not be made now, or None
- * when Direct is the default and it may.
+ * when Direct is the choice and it may.
  */
 pub fn direct_refusal() -> Option<&'static str> {
-    direct_refused(default_route())
+    direct_refused(nonos_route_choice::read())
 }

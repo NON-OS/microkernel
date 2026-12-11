@@ -24,6 +24,7 @@
 //! The client of the terminal is nonos_route_link now, so these are its frames
 //! and its rule, held against the parsing of this proxy.
 
+use crate::route_choice::choice;
 use nonos_policy_proto::route;
 
 use crate::kept_harness::{serve, Exit};
@@ -109,24 +110,24 @@ fn a_poll_whose_answer_was_lost_collects_it_next_time() {
 /// assertion encoded the leak; the rule now fails closed.
 #[test]
 fn an_unreadable_store_is_the_mixnet_and_never_direct() {
-    assert_eq!(pick(None, SOCKS, ANON), Route::Nym(SOCKS));
-    assert_eq!(pick(None, 0, ANON), Route::Down(UNREAD), "no proxy: no route, not direct");
-    assert_eq!(pick(None, 0, 0), Route::Down(UNREAD));
+    assert_eq!(pick(choice(None), SOCKS, ANON), Route::Nym(SOCKS));
+    assert_eq!(pick(choice(None), 0, ANON), Route::Down(UNREAD), "no proxy: no route, not direct");
+    assert_eq!(pick(choice(None), 0, 0), Route::Down(UNREAD));
 }
 
 #[test]
 fn the_terminal_leaves_by_the_chosen_network_whichever_proxies_run() {
     for (nym, anon) in [(0, 0), (SOCKS, 0), (0, ANON), (SOCKS, ANON)] {
         /* Direct only when chosen, even with net.socks5 running. */
-        assert_eq!(pick(Some(route::DIRECT), nym, anon), Route::Direct);
+        assert_eq!(pick(choice(Some(route::DIRECT)), nym, anon), Route::Direct);
         /* Tor through net.anon, never through Nym. */
-        let tor = pick(Some(route::TOR), nym, anon);
+        let tor = pick(choice(Some(route::TOR)), nym, anon);
         let want = if anon != 0 { Route::Anon(ANON) } else { Route::Down(TOR_DOWN) };
         assert_eq!(tor, want);
         /* The mixnet, or no route; a value this build does not know too. */
         for default in [Some(route::NYM), Some(200)] {
             let want = if nym != 0 { Route::Nym(SOCKS) } else { Route::Down(NYM_DOWN) };
-            assert_eq!(pick(default, nym, anon), want);
+            assert_eq!(pick(choice(default), nym, anon), want);
         }
     }
 }

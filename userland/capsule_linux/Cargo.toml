@@ -54,6 +54,7 @@ nonos_xz = { path = "../xz" }
 # The network the person chose, read the way every capsule holding Network
 # reads it: the stream of a guest follows it (src/linux/net/guest_route.rs).
 nonos_route_link = { path = "../nonos_route_link" }
+nonos_route_choice = { path = "../route_choice" }
 sha1 = { version = "0.10", default-features = false }
 blake3 = { version = "1", default-features = false, features = ["pure"] }
 # The box each guest runs in, as its publisher signed it (src/linux/app).

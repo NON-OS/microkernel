@@ -4,6 +4,10 @@
 
 // The sources of the shared route client reach the heap through `alloc` at their
 // root, as they do in their own crate.
+// The network choice of the person, mapped once (nonos_route_choice).
+#[path = "../../route_choice/src/choice.rs"]
+pub mod route_choice;
+
 extern crate alloc;
 
 #[path = "../../capsule_socks5/src/nym/batch.rs"]

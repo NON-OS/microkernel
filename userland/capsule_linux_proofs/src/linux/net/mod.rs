@@ -30,6 +30,7 @@ pub mod dns;
  * refusals: nonos_route_link. */
 pub use crate::bounds::{NOT_YET_GAP_MS, OPEN_MS};
 pub use crate::pick::{pick, Route, TOR_DOWN};
+pub use crate::route_choice::{Chosen, How};
 pub use crate::refusal::Proxy;
 
 #[path = "../../../../capsule_linux/src/linux/net/guest_route.rs"]

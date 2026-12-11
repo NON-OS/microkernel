@@ -16,6 +16,7 @@
 
 //! The route set of the wallet: Nym, Tor or none, and never a Direct kind.
 
+use crate::route_choice::choice;
 use nonos_policy_proto::route::{TOR, DIRECT, NYM};
 
 use crate::pick::{pick, private_only, Route, PRIVATE_DOWN};
@@ -48,7 +49,7 @@ fn the_wallet_route_set_holds_no_direct_kind() {
 #[test]
 fn for_wallet_holds_nym_or_tor_and_never_a_direct() {
     let held = |d: Option<u8>, nym, anon| {
-        let link = private_only(pick(d, nym, anon), nym, anon);
+        let link = private_only(pick(choice(d), nym, anon), nym, anon);
         assert_ne!(link, Route::Direct, "{d:?} {nym} {anon}: the gate is never the path");
         WalletRoute::from_link(link)
     };

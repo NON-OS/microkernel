@@ -2070,6 +2070,7 @@
    "userland/payment_proto",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice",
    "userland/toolkit"
   ],
   "md": [],
@@ -2148,6 +2149,7 @@
    "userland/nonos_tls",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice",
    "userland/toolkit"
   ],
   "md": [],
@@ -2200,6 +2202,7 @@
    "userland/nonos_tls",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice",
    "userland/toolkit"
   ],
   "md": [],
@@ -2463,6 +2466,7 @@
    "userland/nonos_tls/src/verify_rsa_checked.rs",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice",
    "userland/tls_proofs",
    "userland/toolkit"
   ],
@@ -4113,6 +4117,7 @@
    "userland/openpgp",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice",
    "userland/toolkit",
    "userland/xz",
    "userland/zstd"
@@ -4192,6 +4197,7 @@
    "userland/nonos_serve_wire",
    "userland/openpgp",
    "userland/policy_proto",
+   "userland/route_choice/src/choice.rs",
    "userland/toolkit",
    "userland/xz",
    "userland/zstd"
@@ -4333,7 +4339,8 @@
    "userland/nonos_tls",
    "userland/nonos_user_agent",
    "userland/policy_client",
-   "userland/policy_proto"
+   "userland/policy_proto",
+   "userland/route_choice"
   ],
   "md": [],
   "signed": [
@@ -4475,7 +4482,8 @@
    "userland/nonos_route_link",
    "userland/nonos_socket",
    "userland/policy_client",
-   "userland/policy_proto"
+   "userland/policy_proto",
+   "userland/route_choice"
   ],
   "md": [],
   "signed": []
@@ -4531,7 +4539,8 @@
    "userland/nonos_route_link",
    "userland/nonos_socket",
    "userland/policy_client",
-   "userland/policy_proto"
+   "userland/policy_proto",
+   "userland/route_choice"
   ],
   "md": [],
   "signed": []
@@ -4618,6 +4627,7 @@
    "userland/payment_proto",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice",
    "userland/settle_proto"
   ],
   "md": [],
@@ -4685,7 +4695,8 @@
    "userland/nsh_server",
    "userland/nsh_wire",
    "userland/policy_client",
-   "userland/policy_proto"
+   "userland/policy_proto",
+   "userland/route_choice"
   ],
   "md": [],
   "signed": []
@@ -4872,7 +4883,8 @@
    "userland/nonos_socket",
    "userland/nonos_tls",
    "userland/policy_client",
-   "userland/policy_proto"
+   "userland/policy_proto",
+   "userland/route_choice"
   ],
   "md": [],
   "signed": []
@@ -5124,6 +5136,7 @@
    "userland/nonos_vault",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice",
    "userland/shield_core",
    "userland/shield_wire",
    "userland/wallet_proofs/fixtures/nox1-phone.txt",
@@ -5216,7 +5229,8 @@
    "userland/nonos_route_link/src/answer.rs",
    "userland/nonos_route_link/src/frame.rs",
    "userland/nonos_route_link/src/pick.rs",
-   "userland/policy_proto"
+   "userland/policy_proto",
+   "userland/route_choice/src/choice.rs"
   ],
   "md": [],
   "signed": []
@@ -5308,6 +5322,7 @@
    "userland/nonos_vt",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice",
    "userland/toolkit"
   ],
   "md": [
@@ -5514,6 +5529,7 @@
    "userland/payment_proto",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice",
    "userland/settle_proto",
    "userland/shield_wire",
    "userland/toolkit",
@@ -6482,6 +6498,7 @@
    "userland/openpgp/tests/vectors",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice",
    "userland/route_proof",
    "userland/tide_engine/src/adapt/night.rs",
    "userland/tide_engine/src/engine/copy.rs",
@@ -8887,7 +8904,8 @@
    "userland/nonos_ed25519",
    "userland/nonos_hash",
    "userland/nonos_route_link/src/pick.rs",
-   "userland/policy_proto"
+   "userland/policy_proto",
+   "userland/route_choice/src/choice.rs"
   ],
   "md": [],
   "signed": [
@@ -11540,6 +11558,7 @@
    "userland/nonos_tls",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice",
    "userland/shield_core",
    "userland/wallet_proofs/fixtures/nox1-phone.txt",
    "userland/wallet_proofs/fixtures/nox1-pinned.txt"
@@ -11566,6 +11585,7 @@
    "userland/nonos_tls",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice",
    "userland/shield_core",
    "userland/shield_fuzz_proofs",
    "userland/wallet_proofs/fixtures/nox1-phone.txt",
@@ -12161,6 +12181,7 @@
    "userland/nonos_vt",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice/src/choice.rs",
    "userland/terminal_line_proofs",
    "userland/toolkit"
   ],
@@ -12437,6 +12458,7 @@
    "userland/nonos_tls/src/verify_rsa.rs",
    "userland/nonos_tls/src/verify_rsa_checked.rs",
    "userland/policy_proto",
+   "userland/route_choice/src/choice.rs",
    "userland/tls_proofs"
   ],
   "md": [],
@@ -13493,6 +13515,7 @@
    "userland/nonos_secp256k1",
    "userland/payment_proto",
    "userland/policy_proto",
+   "userland/route_choice/src/choice.rs",
    "userland/settle_proto",
    "userland/shield_core/src/net/tor/shield_route.rs",
    "userland/shield_wire",

@@ -22,6 +22,7 @@
  * for a tier only; and the room refusal for a live boot and a disk.
  */
 
+use crate::route_choice::choice;
 use crate::errno::no_room;
 use crate::eta::{eta, MEASURED_BYTES, MEASURED_MS};
 use crate::init_direct::{split, DIRECT};
@@ -47,7 +48,7 @@ fn direct_only_when_asked_for_this_download() {
         assert_eq!(route_for(r, true), Route::Direct);
     }
     /* A default of Nym that is down stays down: no download, never a quiet direct one. */
-    let down = pick(Some(route::NYM), 0, 0);
+    let down = pick(choice(Some(route::NYM)), 0, 0);
     assert!(matches!(route_for(down, false), Route::Down(_)));
 }
 
@@ -64,7 +65,7 @@ fn a_download_never_goes_through_nym() {
     }
     for default in [Some(route::NYM), Some(route::TOR), Some(route::DIRECT), None] {
         for (socks, anon) in [(0, 0), (9050, 0), (0, 9150), (9050, 9150)] {
-            let r = route_for(pick(default, socks, anon), false);
+            let r = route_for(pick(choice(default), socks, anon), false);
             assert!(!matches!(r, Route::Nym(_)), "{default:?} {socks} {anon}: {r:?}");
         }
     }
