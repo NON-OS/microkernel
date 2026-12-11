@@ -81,7 +81,7 @@ settlement: public(immutable(address))  # paired: the settlement that locks and 
 jury: public(immutable(address))  # paired: the jury that locks and forfeits
 registry: public(immutable(Registry))  # paired: the release registry, also a client
 quoteCheck: public(immutable(QuoteCheck))
-clients: public(immutable(address[MAX_CLIENTS]))  # paired: the other clients that lock
+clients: public(immutable(address[MAX_CLIENTS]))  # paired: the registry, then up to three other clients that lock
 enrolRoots: public(immutable(bytes32[MAX_ROOTS]))
 genesisReleases: public(immutable(bytes32[MAX_GENESIS]))
 minBond: public(immutable(uint256))
