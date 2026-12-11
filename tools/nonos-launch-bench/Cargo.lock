@@ -275,7 +275,6 @@ dependencies = [
  "nonos-mldsa65",
  "nonos-sign",
  "nonos-surface",
- "nonos_ed25519",
  "nox_verify",
  "spin",
 ]
@@ -315,18 +314,6 @@ version = "0.3.0"
 dependencies = [
  "nonos-abi",
 ]
-
-[[package]]
-name = "nonos_ed25519"
-version = "0.1.0"
-dependencies = [
- "nonos_hash",
- "spin",
-]
-
-[[package]]
-name = "nonos_hash"
-version = "0.1.0"
 
 [[package]]
 name = "nox_verify"

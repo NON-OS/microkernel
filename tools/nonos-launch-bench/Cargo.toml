@@ -19,7 +19,6 @@ path = "src/main.rs"
 
 [dependencies]
 nonos-boot-measure = { path = "../../nonos-boot-measure" }
-nonos_ed25519 = { path = "../../userland/nonos_ed25519" }
 nonos-mldsa65 = { path = "../../nonos-mldsa65" }
 nonos-surface = { path = "../../userland/nonos_surface" }
 nonos-attest-path = { path = "../../nonos-attest-path", features = ["alloc"] }
