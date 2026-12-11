@@ -48,25 +48,33 @@ pub fn wave(
     }
     let mut logits = vec![0f32; logits_for.len() * c.n_vocab];
     let units = &t.plan.units;
-    if let Some(u) = units.first() {
-        start(io, &u.ranges);
+    let held = |i: usize| t.hooks.held.and_then(|h| h.get(i));
+    if !units.is_empty() && held(0).is_none() {
+        start(io, &units[0].ranges);
     }
     for (i, unit) in units.iter().enumerate() {
-        let next: Option<&Unit> = units.get(i + 1);
+        // The next unit to read: none when it is held.
+        let next: Option<&Unit> = units.get(i + 1).filter(|_| held(i + 1).is_none());
         let moe = matches!(unit.kind, UnitKind::Layer(l) if matches!(t.refs.layers[l].ffn, Ffn::Moe { .. }));
         if !moe {
             next.into_iter().for_each(|n| start(io, &n.ranges));
         }
-        let core = take(io, unit.ranges.len())?;
-        let cx = t.cx(&core);
+        let mut read = None;
+        let core = match held(i) {
+            Some(c) => c,
+            None => &*read.insert(take(io, unit.ranges.len())?),
+        };
+        let cx = t.cx(core);
         match unit.kind {
-            UnitKind::Layer(l) if moe => moe_layer(t, io, &core, l, (rows, &mut h, kvs), next)?,
+            UnitKind::Layer(l) if moe => moe_layer(t, io, core, l, (rows, &mut h, kvs), next)?,
             UnitKind::Layer(l) => apply_layer(cx, l, rows, &mut h, kvs),
             UnitKind::Head { first, rows: n } => {
                 head(cx, &t.plan.out_norm, &h, logits_for, first, n, &mut logits)
             }
         }
-        give(io, core);
+        if let Some(r) = read {
+            give(io, r);
+        }
         if let Some(f) = t.hooks.between {
             f();
         }

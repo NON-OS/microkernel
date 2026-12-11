@@ -42,6 +42,13 @@ sequenceDiagram
     dropping the least recently used first and counting hits and misses.
     With `Recent`, each expert is read in spans of its own so it is kept
     whole. `tide-run ... streamed cache=<MiB>` reports its hits.
+
+  `Held` holds whole units in memory within a byte budget, read once. A
+  wave neither reads a held unit nor gives its buffers back. A mixture of
+  experts' layer units leave out the routed experts, so holding every
+  unit keeps attention, norms, routers, shared experts and the output
+  matrix while only routed experts stream. `tide-run ... streamed
+  held=<MiB> cache=<MiB>` sets both budgets.
 - **`Held`** and **`Riding`** are the owning forms the capsule uses, on
   the same forward pass.
 

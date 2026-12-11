@@ -35,6 +35,7 @@ mod forward_batch;
 mod gate;
 mod gate_records;
 mod gguf;
+mod held;
 pub(crate) mod hibernate;
 mod interactive;
 mod jury;
