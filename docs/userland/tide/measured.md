@@ -133,3 +133,10 @@ it; none won, so none is in the engine.
   item a hand-out and its lists built per call; a later attempt should
   hand out sixteen-row slices as `multiply` does. This guest allows 4
   threads, so the case for many threads is untested here.
+- **AVX2 batched Q6_K eight activations at a time.** The Q4_K batch
+  the treatment of the kernel (an `hadd` tree for the integer sums, one
+  `vpmaddwd` for the offset, the fold lane by lane, the multiplier by
+  F16C), bit for bit the same: pp512 on the AVX2 class, three pairs,
+  68.5 to 68.8 tok/s (two faster), llama.cpp built for AVX2 alone at
+  100.8 in the same loop. Q6_K is about 11% of the prefill of the class, too
+  little for its fold to show.
