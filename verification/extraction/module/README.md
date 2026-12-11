@@ -5,7 +5,7 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 | | |
 |---|---|
 | Crates | 474, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 103 |
+| With a refinement theorem | 104 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -114,6 +114,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `security_zerostate_keep_rule` | `src/security/zerostate/keep_rule.rs` | `NonosExtraction.ModSecurityZerostateKeepRule` | `ZerostateErasesRefinement` |
 | `sys_apic_local_calibrate_sane` | `src/sys/apic/local_calibrate/sane.rs` | `NonosExtraction.ModSysApicLocalCalibrateSane` | `TscSaneRefinement` |
 | `syscall_dispatch_router_microkernel_ops_ops1` | `src/syscall/dispatch/router/microkernel_ops/ops1.rs` | `NonosExtraction.ModSyscallDispatchRouterMicrokernelOpsOps1` | `RouterOps1Refinement` |
+| `syscall_dispatch_router_surface_handlers_cap` | `src/syscall/dispatch/router/surface_handlers/cap.rs` | `NonosExtraction.ModSyscallDispatchRouterSurfaceHandlersCap` | `SurfaceCapSlicesRefinement` |
 | `syscall_microkernel_acpi_owner_gate` | `src/syscall/microkernel/acpi/owner_gate.rs` | `NonosExtraction.ModSyscallMicrokernelAcpiOwnerGate` | `AcpiOwnerOnlyRefinement` |
 | `syscall_microkernel_capability_decide` | `src/syscall/microkernel/capability/decide.rs` | `NonosExtraction.ModSyscallMicrokernelCapabilityDecide` | `CapDecideRefinement` |
 | `syscall_microkernel_data_name_shape` | `src/syscall/microkernel/data/name_shape.rs` | `NonosExtraction.ModSyscallMicrokernelDataNameShape` | `DataNameShapeRefinement` |
