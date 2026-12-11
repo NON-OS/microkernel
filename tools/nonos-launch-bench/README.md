@@ -22,8 +22,13 @@ median and p90 over the repeats. Every figure is labelled `host`.
 
 It mounts the kernel and the sources of libc for each phase (`src/crypto`,
 `src/syscall` and the rest), so the timed code is the code that ships. The
-capability core is mounted by the library of the crate (`src/lib.rs`), public, so
-the binary uses it with nothing left unused. The recorded figures are in
+capability core and the kernel Ed25519 (`src/crypto/asymmetric/ed25519`, with
+the kernel SHA-512 and constant-time helpers it reaches) are mounted by the
+crate library (`src/lib.rs`), public, so the binary uses them with nothing
+left unused. Ed25519 verification in every phase is the kernel scheme, not
+the `userland/nonos_ed25519` copy; `tests/kernel_ed25519.rs` runs RFC 8032
+test 1 through it. ML-DSA-65 is `nonos-mldsa65`, over the pinned PQClean
+source the kernel compiles behind its own wrapper. The recorded figures are in
 [docs/kernel/ipc-latency.md](../../docs/kernel/ipc-latency.md).
 
 ## Build and test

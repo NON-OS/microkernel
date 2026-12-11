@@ -607,8 +607,6 @@
    "userland/admission_proofs",
    "userland/libc/src/time/clock_page.rs",
    "userland/nonos_abi",
-   "userland/nonos_ed25519",
-   "userland/nonos_hash",
    "userland/nonos_surface"
   ],
   "md": [],

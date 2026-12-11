@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's signature dispatch and the verifiers it links.
+//! The kernel signature dispatch and the verifiers it links.
 
 // The kernel file names every algorithm; the gate reads two.
 #[allow(dead_code)]
@@ -30,5 +30,5 @@ pub mod alg_id {
 }
 
 pub mod ed25519 {
-    pub use nonos_ed25519::{verify, Signature};
+    pub use nonos_launch_bench::crypto::asymmetric::ed25519::{verify, Signature};
 }
