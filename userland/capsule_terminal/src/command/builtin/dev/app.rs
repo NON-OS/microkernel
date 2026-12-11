@@ -26,6 +26,9 @@ use nonos_dev::{parse, Manifest};
 use super::super::fs::{abspath, pid};
 use crate::term::state::State;
 
+/// The most a program built here may take.
+pub(super) const PROGRAM_MAX: u32 = 256 << 20;
+
 /// The file `rel` in the app folder `name`, at most `max` bytes.
 pub(super) fn file(
     state: &mut State,

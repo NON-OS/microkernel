@@ -25,6 +25,7 @@ mod capture;
 pub use capture::After;
 mod classify;
 mod dev_build;
+mod dev_run;
 mod env;
 mod external;
 mod external_io;

@@ -29,7 +29,6 @@ use crate::command::output::Output;
 use crate::term::state::State;
 
 /// The largest program a grant is asked for, as the kernel maps one.
-const PROGRAM_MAX: u32 = 256 << 20;
 
 pub(super) fn grant(state: &mut State, args: &[&[u8]]) -> bool {
     let Some((name, phrase)) = args.split_first().map(|(n, rest)| (*n, words(rest))) else {
@@ -60,7 +59,13 @@ pub(super) fn grant(state: &mut State, args: &[&[u8]]) -> bool {
         };
         return say(state, line.as_bytes());
     };
-    let elf = match super::app::file(state, "grant", name, &layout::program(name), PROGRAM_MAX) {
+    let elf = match super::app::file(
+        state,
+        "grant",
+        name,
+        &layout::program(name),
+        super::app::PROGRAM_MAX,
+    ) {
         Ok(e) => e,
         Err(why) => {
             return say(state, alloc::format!("{why}; run nonos dev build {name}").as_bytes())

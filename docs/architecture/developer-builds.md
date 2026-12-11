@@ -95,8 +95,11 @@ Rust template carries `.cargo/config.toml`, naming the target and
 `-Zunstable-options`. Rust builds today; the other languages say they are
 not built on the machine yet. The Terminal of a development image holds
 LocalSign and ProcessSpawn, which only a development seal grants
-(`CAPSULE_DEV_OPTIONAL_CAPS`), so it tags what it built and starts it. A
-release Terminal holds neither: there the build keeps nothing and says so
-(`nonos_dev::judge`). The release shape, a small signer capsule holding
+(`CAPSULE_DEV_OPTIONAL_CAPS`), so it tags what it built and starts it:
+`nonos dev run NAME` starts `out/NAME` in the local form of MkProcSpawn, its start
+tag the trailer, exactly the caps its manifest needs, the app folder its
+file root, on the screen of the Terminal. A release Terminal holds neither: there
+the build keeps nothing and the run is refused, each saying so
+(`nonos_dev::judge`, `run_refused`). The release shape, a small signer capsule holding
 LocalSign that tags only within the local ceiling and logs each tag, is
 open.

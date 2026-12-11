@@ -1,0 +1,54 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The start blob `nonos dev run` hands the kernel with a local build, in
+//! the form nonos-std reads back (toolchain/nonos-std/sys/process/nonos.rs,
+//! start_blob): the version word, the working directory, the end of the
+//! environment, then the arguments, NUL-separated.
+
+use alloc::vec::Vec;
+
+/// The kernel bound on the blob (ARGV_BYTES_MAX).
+pub const ARGV_MAX: usize = 4096;
+
+/// The blob for a program started in `cwd` with `args` (its name first), no
+/// environment given; None when a word holds a NUL or the blob passes
+/// ARGV_MAX.
+pub fn start_blob(cwd: &[u8], args: &[&[u8]]) -> Option<Vec<u8>> {
+    let cwd_word = [&b"cwd="[..], cwd].concat();
+    let mut words: Vec<&[u8]> = alloc::vec![b"\x01nonos-start/1", &cwd_word, b"\x01"];
+    words.extend_from_slice(args);
+    if words.iter().any(|w| w.contains(&0)) {
+        return None;
+    }
+    let blob = words.join(&0u8);
+    (blob.len() <= ARGV_MAX).then_some(blob)
+}
+
+/// The line `nonos dev run` says when the kernel refuses to start `name`
+/// with `rc`: a release Terminal holds no ProcessSpawn (EPERM); a tag that
+/// is not this machine for this build (EACCES) asks for a build again.
+pub fn run_refused(name: &str, rc: i64) -> alloc::string::String {
+    match rc {
+        -1 => alloc::string::String::from(
+            "nonos dev run: the Terminal holds no ProcessSpawn on this image",
+        ),
+        -13 => alloc::format!(
+            "nonos dev run: {name}'s tag is not this machine's for this build; run nonos dev build {name}"
+        ),
+        -11 => alloc::string::String::from("nonos dev run: too many programs of this Terminal are running"),
+        e => alloc::format!("nonos dev run: refused ({e})"),
+    }
+}

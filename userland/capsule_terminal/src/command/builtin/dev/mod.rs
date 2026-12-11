@@ -17,7 +17,8 @@
 //! `nonos dev`: building an app on this machine. `nonos dev new NAME
 //! LANGUAGE` starts one from a template (new.rs); `nonos dev build NAME`
 //! compiles it here and tags it (build.rs, built.rs, run as a job by
-//! jobs/dev_build.rs); `nonos dev grant` and `nonos dev confirm` give it a
+//! jobs/dev_build.rs); `nonos dev run NAME` starts what it built (start.rs,
+//! jobs/dev_run.rs); `nonos dev grant` and `nonos dev confirm` give it a
 //! capability at the console (grant.rs, confirm.rs).
 
 mod app;
@@ -27,7 +28,9 @@ mod confirm;
 mod grant;
 mod new;
 mod run;
+mod start;
 mod templates;
 
 pub use build::plan as build_plan;
 pub use run::run;
+pub use start::start;
