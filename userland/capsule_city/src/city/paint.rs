@@ -82,6 +82,9 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
         hud::paint_tags(fb, city, &tags, app.hud.picked);
     }
     hud::paint(fb, &app.hud, &Stats::of(city), city, &slider, agora);
+    if app.hud.mode == Mode::Street {
+        hud::paint_radar(fb, city, &app.feet.walker, at, app.hud.picked);
+    }
 }
 
 fn peer_lines(app: &CityApp) -> Vec<PeerLine> {

@@ -107,5 +107,8 @@ fn the_street_with_its_display_and_name_tags_over_it() {
     assert_ne!(fb.pixels[at_tag as usize], bare[at_tag as usize], "its tag is painted over it");
     let hud = Hud { mode: Mode::Street, picked: i, ..Hud::new() };
     hud::paint(&mut fb, &hud, &Stats::of(&city), &city, &slider(&city, Playhead::Live), None);
+    let before = fb.pixels.to_vec();
+    hud::paint_radar(&mut fb, &city, &owner, now, i);
+    assert_ne!(fb.pixels.to_vec(), before, "the radar is painted");
     png::save("city_hud_street_1280x720", &px, w);
 }

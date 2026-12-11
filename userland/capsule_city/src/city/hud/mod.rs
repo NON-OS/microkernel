@@ -22,6 +22,7 @@ mod approvals;
 mod display;
 mod legend;
 mod numbers;
+mod radar;
 mod recordings;
 mod slider;
 mod spectate;
@@ -33,5 +34,6 @@ mod top;
 
 pub use agora::{AgoraView, PeerLine};
 pub use display::paint;
+pub use radar::paint as paint_radar;
 pub use state::{Hud, Slider};
 pub use tags::paint as paint_tags;
