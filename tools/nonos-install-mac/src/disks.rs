@@ -74,9 +74,14 @@ pub fn whole(device: &str) -> &str {
 /// How far to shrink the container whose physical store is `store`, with
 /// `free` bytes free in it, to make the boot area and the data area; None
 /// if macOS would keep less than `floor` free, or if what diskutil reports
-/// is inconsistent (more free than the store holds).
+/// is inconsistent (more free than the store holds). The store need not
+/// start on a MiB boundary (the M5 does not), so a partition added after
+/// it may start up to a MiB later: the gap keeps a MiB more for each.
 pub fn plan(store: &Partition, free: u64, floor: u64) -> Option<u64> {
-    let take = BOOT_SIZE.checked_add(DATA_SIZE)?;
+    if free > store.size {
+        return None;
+    }
+    let take = BOOT_SIZE.checked_add(DATA_SIZE)?.checked_add(2 * ALIGN)?;
     let left = free.checked_sub(take)?;
     let size = store.size.checked_sub(take)? & !(ALIGN - 1);
     (left >= floor && size > 0).then_some(size)

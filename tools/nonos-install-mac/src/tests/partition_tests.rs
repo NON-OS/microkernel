@@ -71,9 +71,11 @@ fn the_plan_takes_the_boot_area_and_the_data_area_and_keeps_60_gb() {
     let mac = Recorded::m5();
     let s = store(&mac);
     let new = plan(&s, mac.free, MIN_FREE).unwrap();
-    assert_eq!(new, (s.size - BOOT_SIZE - DATA_SIZE) & !(ALIGN - 1));
+    assert_eq!(new, (s.size - BOOT_SIZE - DATA_SIZE - 2 * ALIGN) & !(ALIGN - 1));
     assert_eq!(new % ALIGN, 0);
-    let need = BOOT_SIZE + DATA_SIZE + MIN_FREE;
+    assert!(s.size - new >= BOOT_SIZE + DATA_SIZE + 2 * ALIGN, "a MiB to spare for each area");
+    assert!(plan(&s, s.size + 1, MIN_FREE).is_none(), "more free than the store holds");
+    let need = BOOT_SIZE + DATA_SIZE + 2 * ALIGN + MIN_FREE;
     assert!(plan(&s, need, MIN_FREE).is_some());
     assert!(plan(&s, need - 1, MIN_FREE).is_none(), "under 60 GB left");
     // A store diskutil reports smaller than its own free space is refused,
@@ -89,7 +91,7 @@ fn partition_shrinks_macos_adds_and_records_the_areas_and_touches_no_volume() {
     assert_eq!(partition(&mut mac, REC, NOW), Ok(()));
     let changes: Vec<&String> =
         mac.ran.iter().filter(|c| !c.contains("-plist") && !c.starts_with("tmutil")).collect();
-    let new = (store(&Recorded::m5()).size - BOOT_SIZE - DATA_SIZE) & !(ALIGN - 1);
+    let new = (store(&Recorded::m5()).size - BOOT_SIZE - DATA_SIZE - 2 * ALIGN) & !(ALIGN - 1);
     assert_eq!(
         changes,
         [
@@ -118,7 +120,7 @@ fn no_fresh_backup_too_little_room_or_a_second_run_changes_nothing() {
     let r = partition(&mut stale, REC, NOW + 2 * 86_400);
     assert_eq!(r, Err(Stop::Refused(Refusal::NoBackup)));
     let mut full = Recorded::m5();
-    full.free = BOOT_SIZE + DATA_SIZE + MIN_FREE - 1;
+    full.free = BOOT_SIZE + DATA_SIZE + 2 * ALIGN + MIN_FREE - 1;
     let r = partition(&mut full, REC, NOW);
     assert!(matches!(r, Err(Stop::Refused(Refusal::TooLittleFree { .. }))));
     let mut twice = Recorded::m5();
