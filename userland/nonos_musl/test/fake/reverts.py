@@ -527,6 +527,54 @@ REVERTS = {
     "futex2-mask": ("zig_calls_routed", "sys_tests", [
         (SYS, "\tif (mask >> 32 || !mask || ((uintptr_t)uaddr & 3)) return -EINVAL;\n", ""),
     ]),
+    "futex2-wait-dispatch": ("futex2_wait_checks", "sys_tests", [
+        (SYS, "\tcase SYS_futex_wait:  return futex2_wait((void *)a, b, c, d, (void *)e, f);\n", ""),
+    ]),
+    "futex2-wait-fit": ("futex2_wait_checks", "sys_tests", [
+        (SYS, "\tif (val >> 32 || mask >> 32) return -EINVAL;\n", ""),
+    ]),
+    "futex2-wait-clock": ("futex2_wait_checks", "sys_tests", [
+        (SYS, "\tif (at && clockid != CLOCK_REALTIME && clockid != CLOCK_MONOTONIC) return -EINVAL;\n", ""),
+    ]),
+    "futex2-wait-time": ("futex2_wait_checks", "sys_tests", [
+        (SYS, "\tif (at && (at->tv_sec < 0 || at->tv_nsec < 0 || at->tv_nsec >= 1000000000)) return -EINVAL;\n", ""),
+    ]),
+    "futex2-wait-mask": ("futex2_wait_checks", "sys_tests", [
+        (SYS, "\tif (!mask || ((uintptr_t)uaddr & 3)) return -EINVAL;\n\tint op", "\tint op"),
+    ]),
+    "futex2-wait-realtime": ("futex2_wait_checks", "sys_tests", [
+        (SYS, "(at && clockid == CLOCK_REALTIME ? FUTEX_CLOCK_REALTIME : 0)", "0"),
+    ]),
+    "futex2-wait-value": ("futex2_wait_woken", "sys_tests", [
+        (SYS, "return do_futex(uaddr, op, (int)val, at, 0, -1);", "return do_futex(uaddr, op, (int)val + 1, at, 0, -1);"),
+    ]),
+    "futex2-requeue-dispatch": ("futex2_requeue_checks", "sys_tests", [
+        (SYS, "\tcase SYS_futex_requeue: return futex2_requeue((void *)a, b, c, d);\n", ""),
+    ]),
+    "futex2-requeue-flags": ("futex2_requeue_checks", "sys_tests", [
+        (SYS, "\tif (flags || !v) return -EINVAL;\n", "\tif (!v) return -EINVAL;\n"),
+    ]),
+    "futex2-requeue-entry": ("futex2_requeue_checks", "sys_tests", [
+        (SYS, "\t\tif ((v[i].flags & FUTEX2_SIZE_MASK) != FUTEX2_SIZE_U32 || (v[i].flags & FUTEX2_NUMA)) return -EINVAL;\n", ""),
+    ]),
+    "futex2-requeue-reserved": ("futex2_requeue_checks", "sys_tests", [
+        (SYS, " || v[i].reserved) return -EINVAL;", ") return -EINVAL;"),
+    ]),
+    "futex2-requeue-fit": ("futex2_requeue_checks", "sys_tests", [
+        (SYS, "\t\tif (v[i].val >> 32 || (v[i].uaddr & 3)) return -EINVAL;\n", ""),
+    ]),
+    "futex2-requeue-counts": ("futex2_requeue_checks", "sys_tests", [
+        (SYS, "\tif (nr_wake < 0 || nr_requeue < 0) return -EINVAL;\n", ""),
+    ]),
+    "futex2-requeue-compare": ("futex2_requeue_checks", "sys_tests", [
+        (SYS, "\tif ((uint32_t)*word != (uint32_t)v[0].val) return -EAGAIN;\n", ""),
+    ]),
+    "futex2-requeue-wake": ("futex2_requeue_wakes", "sys_tests", [
+        (SYS, "\tlong r = futex_wake(word, INT_MAX), most", "\tlong r = 0, most"),
+    ]),
+    "futex2-requeue-cap": ("futex2_requeue_capped", "sys_tests", [
+        (SYS, "\treturn r < most ? r : most;\n}", "\treturn r;\n}"),
+    ]),
     "epoll-create-flags": ("epoll_refusals", "tests", [
         (EPOLL, "\tif (flags & ~EPOLL_CLOEXEC) return -EINVAL;\n", ""),
     ]),

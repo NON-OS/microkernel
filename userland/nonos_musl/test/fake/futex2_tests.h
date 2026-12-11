@@ -1,0 +1,18 @@
+/* futex2 test helpers shared by futex2_tests.c and futex2_requeue_tests.c. */
+#ifndef FUTEX2_TESTS_H
+#define FUTEX2_TESTS_H
+
+#include <pthread.h>
+
+#define U32 2       /* FUTEX2_SIZE_U32 */
+#define PRIV 128    /* FUTEX2_PRIVATE */
+
+/* The word the waiter sleeps on, and what its futex_wait answered. */
+extern int futex2_word;
+extern long futex2_woke;
+
+/* Start a thread waiting on futex2_word (value 0) and return once it
+ * sleeps in the fake kernel. */
+void futex2_start_waiter(pthread_t *t);
+
+#endif

@@ -23,6 +23,8 @@
 
 long __nonos_syscall(long, long, long, long, long, long, long);
 int zig_calls_routed(void);   /* route_tests.c */
+int futex2_wait_checks(void), futex2_wait_woken(void);         /* futex2_tests.c */
+int futex2_requeue_checks(void), futex2_requeue_wakes(void), futex2_requeue_capped(void);
 void __nonos_thread_started(uint32_t, uint32_t);
 
 /* The thread exit (svc.c), which these tests never reach. */
@@ -122,6 +124,11 @@ static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "cancel_timed_slice", cancel_timed_slice },
 	{ "cancel_marks_thread", cancel_marks_thread },
 	{ "zig_calls_routed", zig_calls_routed },
+	{ "futex2_wait_checks", futex2_wait_checks },
+	{ "futex2_wait_woken", futex2_wait_woken },
+	{ "futex2_requeue_checks", futex2_requeue_checks },
+	{ "futex2_requeue_wakes", futex2_requeue_wakes },
+	{ "futex2_requeue_capped", futex2_requeue_capped },
 	{ 0, 0 },
 };
 

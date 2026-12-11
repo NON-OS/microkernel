@@ -500,6 +500,46 @@ static long do_futex(volatile int *uaddr, int op, int val, const struct timespec
 	}
 }
 
+/* futex_wait (futex2): the futex2_wake checks, a value and mask that fit
+ * the word, and an absolute time on CLOCK_MONOTONIC or CLOCK_REALTIME, in
+ * Linux order; then the FUTEX_WAIT_BITSET wait above. A waiter here is woken
+ * by any wake of its word, whatever its mask: a spurious return, which a
+ * futex wait allows. */
+static long futex2_wait(volatile int *uaddr, unsigned long val, unsigned long mask,
+                        unsigned flags, const struct timespec *at, long clockid)
+{
+	if (flags & ~(FUTEX2_SIZE_MASK | FUTEX2_NUMA | FUTEX2_PRIVATE)) return -EINVAL;
+	if ((flags & FUTEX2_SIZE_MASK) != FUTEX2_SIZE_U32 || (flags & FUTEX2_NUMA)) return -EINVAL;
+	if (val >> 32 || mask >> 32) return -EINVAL;
+	if (at && clockid != CLOCK_REALTIME && clockid != CLOCK_MONOTONIC) return -EINVAL;
+	if (at && (at->tv_sec < 0 || at->tv_nsec < 0 || at->tv_nsec >= 1000000000)) return -EINVAL;
+	if (!mask || ((uintptr_t)uaddr & 3)) return -EINVAL;
+	int op = FUTEX_WAIT_BITSET | (at && clockid == CLOCK_REALTIME ? FUTEX_CLOCK_REALTIME : 0);
+	return do_futex(uaddr, op, (int)val, at, 0, -1);
+}
+
+/* futex_requeue (futex2): two futex_waitv entries, the word and the one to
+ * move waiters onto, each a 32-bit word with no reserved bits, and flags 0.
+ * The value is compared as FUTEX_CMP_REQUEUE does, then every waiter on the
+ * word is woken, as that op is made above; the count answered is at most
+ * nr_wake + nr_requeue. */
+struct nonos_waitv { uint64_t val, uaddr; uint32_t flags, reserved; };
+
+static long futex2_requeue(const struct nonos_waitv *v, unsigned flags, int nr_wake, int nr_requeue)
+{
+	if (flags || !v) return -EINVAL;
+	for (int i = 0; i < 2; i++) {
+		if ((v[i].flags & ~(FUTEX2_SIZE_MASK | FUTEX2_NUMA | FUTEX2_PRIVATE)) || v[i].reserved) return -EINVAL;
+		if ((v[i].flags & FUTEX2_SIZE_MASK) != FUTEX2_SIZE_U32 || (v[i].flags & FUTEX2_NUMA)) return -EINVAL;
+		if (v[i].val >> 32 || (v[i].uaddr & 3)) return -EINVAL;
+	}
+	if (nr_wake < 0 || nr_requeue < 0) return -EINVAL;
+	volatile int *word = (volatile int *)(uintptr_t)v[0].uaddr;
+	if ((uint32_t)*word != (uint32_t)v[0].val) return -EAGAIN;
+	long r = futex_wake(word, INT_MAX), most = (long)nr_wake + nr_requeue;
+	return r < most ? r : most;
+}
+
 /* ------------------------------------------------------------ threads */
 
 #define THREADS_MAX 1024
@@ -799,6 +839,12 @@ static long dispatch(long n, long a, long b, long c, long d, long e, long f)
 	case SYS_futex:       return do_futex((void *)a, b, c, (void *)d, (void *)e, f);
 #ifdef SYS_futex_wake
 	case SYS_futex_wake:  return futex2_wake((void *)a, b, c, d);
+#endif
+#ifdef SYS_futex_wait
+	case SYS_futex_wait:  return futex2_wait((void *)a, b, c, d, (void *)e, f);
+#endif
+#ifdef SYS_futex_requeue
+	case SYS_futex_requeue: return futex2_requeue((void *)a, b, c, d);
 #endif
 #ifdef SYS_futex_waitv
 	/* Waiting on several words at once: a waiter here sleeps on one. */
