@@ -32,6 +32,7 @@ import Formal.Cap.Isolation
 import Formal.Cap.ThreadLocality
 import Formal.Cap.OutRun
 import Formal.Cap.StepOf
+import Formal.Cap.ViewOut
 import Formal.Cap.RevokeLeaf
 import Formal.Cap.RevokeBroken
 import Formal.Cap.Label

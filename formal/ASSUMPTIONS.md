@@ -48,6 +48,7 @@ the inputs it runs; it is a test, not a proof.
 | `Formal/Cap/SepStep.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/TableBy.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Cap/ThreadBy.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
+| `Formal/Cap/ViewOut.lean` | 1 | model | the state model | an abstract model naming no code; tied to code only by refinement (F-6) |
 | `Formal/Crypto/Ed25519Verify.lean` | 5 | model | `scalar/ops.rs`, `src/crypto/asymmetric/ed25519/signature.rs` | the code computes what the model does; assumed, not checked |
 | `Formal/Crypto/Ed25519Verify/Scalar.lean` | 1 | model | `scalar/constants.rs`, `src/crypto/asymmetric/ed25519/scalar/ops.rs` | the code computes what the model does; assumed, not checked |
 | `Formal/Crypto/MlDsaHint.lean` | 3 | model | `src/crypto/pqc/ml_dsa_65`, `third_party/pqclean/crypto_sign/ml-dsa-65/clean/packing.c` | the code computes what the model does; checked by the differential (a test) (`scripts/mldsa_diff.sh`) |

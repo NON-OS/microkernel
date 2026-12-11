@@ -1313,6 +1313,25 @@
   ]
  },
  {
+  "theorem": "Formal.Cap.view_out",
+  "file": "Formal/Cap/ViewOut.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Fresh",
+   "Inv",
+   "MapSep",
+   "Owned",
+   "SpaceInv"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
   "theorem": "Formal.Cap.fresh_unique",
   "file": "Formal/Cap/Label.lean",
   "tier": "model",

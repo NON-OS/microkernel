@@ -178,6 +178,13 @@ Over the code, `run_local_respect` and `run_outside_kept`
 `life::run`, whose refinement names the caller as the actor (`run_by`); the
 other entries of the core are refined with no actor named.
 
+`View D s t` (`View.lean`) is the relation the second half is stated in: `s`
+and `t` are the same to `D`, slots compared up to the ghost `born`.
+`view_out` (`ViewOut.lean`): a step outside a separated `D` that takes no free
+pid of `D` keeps it, under `Owned` (every pid of `D` acts on the table of a
+member) and `MapSep` (an address space a member holds maps only memory objects
+no outsider holds). On `life::run`: `run_view_out`.
+
 Open: step consistency (what a member does next depends on the part of `D`
 alone), and with it the theorem that purges outsider steps from a run with
 member steps in it. Which fresh object, pid and frame a step may take is
