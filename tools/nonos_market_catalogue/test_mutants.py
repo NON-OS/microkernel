@@ -21,10 +21,12 @@ python3 -m unittest discover -s tools/nonos_market_catalogue -t tools"""
 
 import json
 import os
+import queue
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -40,6 +42,8 @@ COPY = ("tools/nonos_market_catalogue", "tools/nonos_linux_pack", "tools/nix/sto
         "docs/market/logos-licences.md", "nonos-data/market/index.json", "tools/devnet/market/index.json", VFS,
         "userland/capsule_linux/src/linux/net/routed/endpoint.rs", "userland/capsule_simplex_ui/src/proto/cmd.rs")
 MUTANTS = json.loads((HERE / "mutants.json").read_text())
+# Mutants run this many at a time, each worker in a tree of its own.
+JOBS = max(1, int(os.environ.get("NONOS_MUTANT_JOBS", min(4, os.cpu_count() or 1))))
 
 
 def suite(tree: Path) -> int:
@@ -57,23 +61,46 @@ def suite(tree: Path) -> int:
 class Mutants(unittest.TestCase):
     def test_each_mutant_applies_once_and_the_suite_kills_it(self):
         with tempfile.TemporaryDirectory() as d:
-            tree = Path(d)
-            for rel in COPY:
-                (tree / rel).parent.mkdir(parents=True, exist_ok=True)
-                (shutil.copytree if (ROOT / rel).is_dir() else shutil.copyfile)(ROOT / rel, tree / rel)
-            self.assertEqual(suite(tree), 0, "the unmutated copy fails")
-            stale, survivors = [], []
+            trees = [copy_tree(Path(d) / str(i)) for i in range(JOBS)]
+            self.assertEqual(suite(trees[0]), 0, "the unmutated copy fails")
+            todo: queue.Queue = queue.Queue()
             for m in MUTANTS:
-                path = tree / "tools/nonos_market_catalogue" / m["file"]
-                text = path.read_text()
-                if text.count(m["old"]) != 1:
-                    stale.append(m["name"])
-                    continue
-                path.write_text(text.replace(m["old"], m["new"]))
-                survivors += [m["name"]] if suite(tree) == 0 else []
-                path.write_text(text)
-            self.assertEqual((stale, survivors), ([], []), "(no longer apply once, survive the suite)")
+                todo.put(m)
+            stale, survivors = [], []
+            workers = [threading.Thread(target=run_mutants, args=(t, todo, stale, survivors)) for t in trees]
+            for w in workers:
+                w.start()
+            for w in workers:
+                w.join()
+            self.assertEqual((sorted(stale), sorted(survivors)), ([], []),
+                             "(no longer apply once, survive the suite)")
 
+
+def copy_tree(tree: Path) -> Path:
+    """A copy of what the suite reads, at `tree`."""
+    for rel in COPY:
+        (tree / rel).parent.mkdir(parents=True, exist_ok=True)
+        (shutil.copytree if (ROOT / rel).is_dir() else shutil.copyfile)(ROOT / rel, tree / rel)
+    return tree
+
+
+def run_mutants(tree: Path, todo: "queue.Queue", stale: list, survivors: list) -> None:
+    """Take mutants from `todo` until none are left, each applied to `tree`,
+    the suite run, and the file put back."""
+    while True:
+        try:
+            m = todo.get_nowait()
+        except queue.Empty:
+            return
+        path = tree / "tools/nonos_market_catalogue" / m["file"]
+        text = path.read_text()
+        if text.count(m["old"]) != 1:
+            stale.append(m["name"])
+            continue
+        path.write_text(text.replace(m["old"], m["new"]))
+        if suite(tree) == 0:
+            survivors.append(m["name"])
+        path.write_text(text)
 
 if __name__ == "__main__":
     unittest.main()
