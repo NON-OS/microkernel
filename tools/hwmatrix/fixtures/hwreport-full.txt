@@ -1,0 +1,21 @@
+NONOS-HWREPORT 1
+build 1536ccef3a1b standard
+posture confined
+pci 8086:15b8 class=02.00.00 claimed=1 external=0
+pci 1af4:1001 class=01.00.00 claimed=1 external=0
+pci 8086:2922 class=01.06.01 claimed=0 external=0
+acpi DSDT 0 8192 20c488ff36f8602e68f4da2823de541bfd9c0bfa52a8e18262299f950a58f480
+acpi MSDM 0 85 -
+census storage up 1 1
+census network missing 1 0 no-driver
+census summary 1 0 0 1 red
+cpu 47656e75696e65496e74656c 000906ea l1=7ffafbbf.bfebfbff l7=029c6fbf.40000000.bc000400 x1=00000121.2c100800
+bench mem-read 12000 MB/s 9
+bench mem-copy 6700 MB/s 5
+tpm 494e5443 v=534c4239.36373000.00000000.00000000 type=00000000 fw=00070055.000a0000
+driver e1000e 8086:15b8 bound
+driver virtio_blk 1af4:1001 failed timeout
+image 6105d6cc76af400325e94d588ce511be5bfdbb73b437dc51eca43917d7a43e3d
+log [SMBIOS] 3.0 QEMU Standard PC (Q35 + ICH9, 2009), BIOS 0.0.0 (2015), chassis 1
+log -
+end 20

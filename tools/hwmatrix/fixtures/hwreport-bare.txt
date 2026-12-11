@@ -1,0 +1,5 @@
+NONOS-HWREPORT 1
+build c0ffee standard-dev
+posture dma-unconfined
+census summary 0 0 0 0 green
+end 4

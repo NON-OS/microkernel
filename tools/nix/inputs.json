@@ -7816,6 +7816,7 @@
    "src/hardware/boot_census/rule_tally.rs",
    "src/hardware/boot_census/rule_words.rs",
    "src/hardware/boot_census/when.rs",
+   "tools/hwmatrix/fixtures",
    "userland/capsule_about/src/about/data/census.rs",
    "userland/capsule_hwreport/src/pure",
    "userland/hwreport_proofs",

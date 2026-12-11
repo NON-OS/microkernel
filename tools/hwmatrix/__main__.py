@@ -20,9 +20,11 @@
   python3 -m hwmatrix --list                    the rows and their axes
   python3 -m hwmatrix --plan                    what this runner would do with each
   python3 -m hwmatrix --render                  docs/hardware/emulated-matrix.md from the results
+  python3 -m hwmatrix report FILE...            evidence rows from hwreport files, tab-separated
 
 Run from tools/ (or with tools/ on PYTHONPATH); paths are those of the checkout.
-The exit status is the number of rows that booted and failed."""
+The exit status is the number of rows that booted and failed, or for
+`report` the number of files refused."""
 
 import argparse
 import hashlib
@@ -30,7 +32,7 @@ import os
 import sys
 from types import SimpleNamespace
 
-from . import facts, feasible, render
+from . import facts, feasible, render, report
 from .rows import select
 from .run import row_record, write
 
@@ -65,7 +67,24 @@ def sha256_of(path):
     return h.hexdigest()
 
 
+def report_rows(files):
+    """Each file read into rows, printed under one heading; a refused file
+    is named with its line and why, and gives no row."""
+    print("\t".join(report.FIELDS))
+    refused = 0
+    for path in files:
+        try:
+            for r in report.read(path):
+                print("\t".join(r))
+        except (OSError, report.ReportRefused) as e:
+            refused += 1
+            print(f"hwmatrix: {path}: refused: {e}", file=sys.stderr)
+    return refused
+
+
 def main():
+    if sys.argv[1:2] == ["report"]:
+        return report_rows(sys.argv[2:])
     a = arguments()
     if a.render:
         return render.write(a.out, os.path.join(ROOT, "docs/hardware/emulated-matrix.md"))

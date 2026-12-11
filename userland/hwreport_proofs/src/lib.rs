@@ -39,6 +39,8 @@ mod driver_tests;
 #[cfg(test)]
 mod image_tests;
 #[cfg(test)]
+mod matrix_fixture_tests;
+#[cfg(test)]
 mod parse_sweep_tests;
 #[cfg(test)]
 mod parse_tests;
