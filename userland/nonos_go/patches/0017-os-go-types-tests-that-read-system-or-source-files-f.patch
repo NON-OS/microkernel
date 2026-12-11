@@ -1,0 +1,69 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Mon, 7 Dec 2026 14:14:31 +0000
+Subject: [PATCH] os, go/types: tests that read system or source files find
+ them on nonos
+
+NONOS has no /etc, so the os tests that stat, open and list a system
+directory (sysdir: TestStat, TestFstat, TestLstat, TestReaddirnames,
+TestReaddir, TestReadDir and the rest that use sfdir) found nothing. On
+nonos they now use the package directory the test binary runs in, and
+its dir.go, file.go and path.go. go/types TestGenerate reads the compiler
+sources under GOROOT/src; it now asks testenv.MustHaveSource first, so a
+test binary without the source tree skips it with that reason.
+
+With the nonos branch of sysdir taken on linux instead, the os tests that
+use it pass in the package directory.
+---
+ src/go/types/generate_test.go |  4 ++++
+ src/os/os_test.go             | 15 +++++++++++++++
+ 2 files changed, 19 insertions(+)
+
+diff --git a/src/go/types/generate_test.go b/src/go/types/generate_test.go
+index d1ffd99a..2ff4f80a 100644
+--- a/src/go/types/generate_test.go
++++ b/src/go/types/generate_test.go
+@@ -16,6 +16,7 @@ import (
+ 	"go/parser"
+ 	"go/token"
+ 	"internal/diff"
++	"internal/testenv"
+ 	"os"
+ 	"path/filepath"
+ 	"runtime"
+@@ -34,6 +35,9 @@ const (
+ // counterpart. If -write is set, this test actually writes the expected
+ // content to go/types; otherwise, it just compares with the existing content.
+ func TestGenerate(t *testing.T) {
++	// The sources it compares are in GOROOT/src, which a test binary copied
++	// to another machine may not have.
++	testenv.MustHaveSource(t)
+ 	// If filesToWrite is set, write the generated content to disk.
+ 	// In the special case of "all", write all files in filemap.
+ 	write := *filesToWrite != ""
+diff --git a/src/os/os_test.go b/src/os/os_test.go
+index 62c85443..531a5b7c 100644
+--- a/src/os/os_test.go
++++ b/src/os/os_test.go
+@@ -58,6 +58,21 @@ type sysDir struct {
+ 
+ var sysdir = func() *sysDir {
+ 	switch runtime.GOOS {
++	case "nonos":
++		// NONOS has no /etc. The test binary runs in a copy of the
++		// package directory, whose own sources are the files.
++		wd, err := Getwd()
++		if err != nil {
++			wd = "."
++		}
++		return &sysDir{
++			wd,
++			[]string{
++				"dir.go",
++				"file.go",
++				"path.go",
++			},
++		}
+ 	case "android":
+ 		return &sysDir{
+ 			"/system/lib",
