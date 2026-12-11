@@ -1,9 +1,13 @@
 # NØNOS verification map
 
-The single idea: prove the code that runs, connect it to a specification, leave
-no gap. Four verification technologies, each where it belongs, linked into one
-refinement chain. Every row is checked by machine and reproducible from a clean
-checkout.
+The aim: prove the code that runs and connect it to a specification. Four
+verification technologies, each where it belongs. Not every row reaches the
+code: a Lean module is tied to the kernel only where
+[lean/REFINEMENT.md](lean/REFINEMENT.md) puts it at level 1 or 2; the Verus
+crate proves its theorems for its own restatement of the kernel functions, and
+includes no kernel file ([verus/README.md](verus/README.md)); a PRIMITIVE entry
+is tests (known answers, fuzzing), not a proof. Every row is run by machine and
+reproducible from a clean checkout (NKA-2026-037).
 
 ```
                           THE REFINEMENT CHAIN
@@ -15,7 +19,8 @@ checkout.
    │ security theorem│  onto   │ Kani (all      │   on     │ vs NIST / RFC  │
    │                │          │       inputs)  │          │ vectors        │
    └────────────────┘          └────────────────┘          └────────────────┘
-   what must be true        the real Rust satisfies it     the primitive is exact
+   what must be true        Kani: on the real Rust;        tested against
+                            Verus: on a restatement        the vectors
 
 
                       WHAT IS PROVEN, AND BY WHAT
@@ -28,9 +33,9 @@ checkout.
     ChaCha/AES-GCM                                           found + fixed)
     Ed25519/P-256/P-384
     secp256k1/RSA
-  Capabilities          Capability    Verus                 .               #264
-  IPC length gate       Ipc           Verus                 .               #264
-  Paging permissions    Paging        Verus                 .               #264
+  Capabilities          Capability    Verus (restatement)   .               #264
+  IPC length gate       Ipc           Verus (restatement)   .               #264
+  Paging permissions    Paging        Verus (restatement)   .               #264
   Boot anti-rollback    AntiRollback  Kani (all u64)        runnable        #266
   Boot image parser     BootImage     Kani (total)          fuzz            #266
   Kernel W^X            Isolation     Kani (all bits)       runnable        #268

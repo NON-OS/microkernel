@@ -389,7 +389,9 @@ non-interference, the capability algebra and its delegation, the spawn path and 
 capabilities a spawn installs, page-table permissions, the user-copy boundary, the attestation
 binding, the anti-rollback floor and the ZeroState wipe: 1,584 theorems in
 `verification/lean`, with no `sorry` in any Lean tree. An extraction pipeline turns kernel
-functions into Lean so theorems speak about the shipped code, not a model of it. Verus takes
+functions into Lean so the theorems over those extracted modules speak about the shipped code;
+the specification modules are models, each tied to the code only as
+`verification/lean/REFINEMENT.md` says. Verus takes
 the properties that live in real bit operations. 114 Kani harnesses sit under `userland/`. 239 proof
 crates pull the shipped source in through `#[path]` and run it.
 

@@ -69,6 +69,7 @@ kernel subsystem it abstracts. The mechanical tie to that code is the backlog.
 
 | Module | Kernel subsystem |
 | --- | --- |
+| `Secure`, `NonInterference` | the whole step machine: spawn, IPC, mapping and `dmaMap`, which is an abstract step here with no tie to `src/hardware/broker/dma` (NKA-2026-037) |
 | `Authorization` | `src/syscall` cap table and token grants. Not extraction-bound: no refinement imports it, and its theorems restate its own definitions (`Grants`, the gate); `userland/kernel_proofs` checks `is_allowed` against the same properties as Rust tests (NKA-2026-036) |
 | `Crypto` | the tag comparison under every MAC, AEAD and signature check. Its theorems restate `Accepts`; `userland/crypto_proofs` checks `ct_eq` (NKA-2026-036) |
 | `ReplyAuthorization` | `src/syscall/microkernel/ipc/pending_reply` (the table operations as written, with the key each caller passes) |
