@@ -18,7 +18,7 @@
 
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::budget::may_start;
 use super::wire::{BULK_MAX, DATA_AT, E_IO, HDR_LEN, MAGIC, VERSION};
@@ -47,8 +47,7 @@ pub fn call(port: u32, op: u16, body: &[u8], resp: &mut [u8]) -> Result<usize, i
     req[12..16].copy_from_slice(&rid.to_le_bytes());
     req[16..20].copy_from_slice(&(body.len() as u32).to_le_bytes());
     req[HDR_LEN..total].copy_from_slice(body);
-    let (rp, rl) = (resp.as_mut_ptr(), resp.len());
-    let n = mk_ipc_call_timeout(port as u64, req.as_ptr(), total, rp, rl, CALL_TIMEOUT_MS);
+    let n = ipc_call(port as u64, &req[..total], &mut resp[..], CALL_TIMEOUT_MS);
     // The reply is read only as far as it came: a length word past the
     // bytes received would have the stale rest of `resp` read as data.
     let Some(got) = usize::try_from(n).ok().filter(|&g| g >= DATA_AT && g <= resp.len()) else {
