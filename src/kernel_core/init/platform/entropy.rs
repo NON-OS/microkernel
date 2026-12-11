@@ -28,11 +28,17 @@ pub(super) fn init_entropy() {
     let cpu = rng::has_cpu_entropy() || rng::has_cpu_random();
     match decide(cpu, rng::vouched(Device::Firmware), tpm_seed) {
         Ok(Seeded::Cpu) => serial::println(b"[NONOS] Entropy: CPU RNG"),
-        Ok(Seeded::Firmware) => serial::println(b"[NONOS] Entropy: no CPU RNG; the firmware's EFI_RNG_PROTOCOL seed"),
+        Ok(Seeded::Firmware) => {
+            serial::println(b"[NONOS] Entropy: no CPU RNG; the firmware's EFI_RNG_PROTOCOL seed")
+        }
         Ok(Seeded::Tpm) => serial::println(b"[NONOS] Entropy: no CPU RNG; TPM2_GetRandom"),
         Err(_) => {
             serial::println(
                 b"[FATAL] entropy: no source a device vouches for: no RDSEED or RDRAND, no EFI_RNG_PROTOCOL seed, no TPM; refusing to boot",
+            );
+            // On the screen too: a machine with no serial in reach shows it.
+            crate::sys::boot_log::error(
+                "entropy: no source a device vouches for; refusing to boot",
             );
             crate::arch::halt_loop();
         }
