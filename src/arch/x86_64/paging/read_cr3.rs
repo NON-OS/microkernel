@@ -19,6 +19,7 @@
 #[inline]
 pub fn read_cr3() -> u64 {
     let cr3: u64;
+    // SAFETY: a MOV from CR3 at ring 0 copies the register; no state changes.
     unsafe {
         core::arch::asm!(
             "mov %cr3, {0}",

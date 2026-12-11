@@ -30,7 +30,7 @@ use super::msr_regs::IA32_STAR;
 // 8-byte-adjacent slots in the GDT, with the user pair laid out as
 // (USER_SS, USER_CS) immediately above STAR[63:48].
 //
-// Caller passes the **raw** GDT selectors (RPL=0). With our GDT:
+// Caller passes the **raw** GDT selectors (RPL=0). With the GDT of the kernel:
 // kernel_code_raw=0x08, kernel_data_raw=0x10, user_data_raw=0x18,
 // user_code_raw=0x20. STAR[63:48] is (user_data_raw - 8) | 3 = 0x13
 // so that:
@@ -50,6 +50,9 @@ pub fn setup_star(kernel_code_raw: u16, user_data_raw: u16) -> Result<(), &'stat
     let sysret_base = ((user_data_raw - 8) | 3) as u64;
     let syscall_field = (kernel_code_raw as u64) << 32;
     let sysret_field = sysret_base << 48;
-    write_msr(IA32_STAR, syscall_field | sysret_field);
+    // SAFETY: STAR only names the selector bases SYSCALL and SYSRET load,
+    // checked aligned above; a selector that names no matching descriptor
+    // makes SYSRET fault, it cannot raise privilege.
+    unsafe { write_msr(IA32_STAR, syscall_field | sysret_field) };
     Ok(())
 }

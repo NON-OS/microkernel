@@ -14,10 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+/// # Safety
+/// Ring 0, and `msr` exists on this CPU (the caller checked the vendor).
 #[inline]
 pub unsafe fn read_msr(msr: u32) -> u64 {
     let lo: u32;
     let hi: u32;
+    // SAFETY: RDMSR at ring 0 of an MSR this CPU has (the contract of this fn)
+    // changes no state.
     unsafe {
         core::arch::asm!(
             "rdmsr",
@@ -30,10 +34,14 @@ pub unsafe fn read_msr(msr: u32) -> u64 {
     ((hi as u64) << 32) | (lo as u64)
 }
 
+/// # Safety
+/// As read_msr, and the write keeps the state sound of the kernel (no paging,
+/// segment or syscall entry change).
 #[inline]
 pub unsafe fn write_msr(msr: u32, value: u64) {
     let lo = value as u32;
     let hi = (value >> 32) as u32;
+    // SAFETY: WRMSR at ring 0 under the contract of this fn.
     unsafe {
         core::arch::asm!(
             "wrmsr",

@@ -31,6 +31,8 @@ impl SmmManager {
         let smi_en =
             unsafe { x86_64::instructions::port::Port::<u32>::new(pm_base + SMI_EN_OFFSET).read() };
 
+        // SAFETY: as SMI_EN above: SMI_STS is a read-only status port in the
+        // same ACPI PM block; the read has no side effect.
         let smi_sts = unsafe {
             x86_64::instructions::port::Port::<u32>::new(pm_base + SMI_STS_OFFSET).read()
         };

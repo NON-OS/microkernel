@@ -30,6 +30,8 @@ impl ArchOps for X86_64 {
     fn halt() -> ! {
         loop {
             // Not `nomem`: no store before the halt may sink past it.
+            // SAFETY: CLI then HLT at ring 0 only stop this CPU for good; an
+            // NMI that wakes it lands back in this loop.
             unsafe {
                 asm!("cli; hlt", options(nostack, preserves_flags));
             }
@@ -88,6 +90,8 @@ impl ArchOps for X86_64 {
         // happens elsewhere in `sys::timer::tsc`.
         let lo: u32;
         let hi: u32;
+        // SAFETY: RDTSC reads the counter and touches no memory; the kernel
+        // never sets CR4.TSD.
         unsafe {
             asm!("rdtsc", out("eax") lo, out("edx") hi, options(nomem, nostack, preserves_flags));
         }

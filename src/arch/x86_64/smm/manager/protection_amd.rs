@@ -21,10 +21,14 @@ use crate::arch::x86_64::smm::hw::{read_msr, write_msr};
 
 impl SmmManager {
     pub(super) fn enable_amd_protection(&self) -> Result<(), SmmError> {
+        // SAFETY: SMM_MASK exists on every AMD CPU, the only vendor this
+        // path runs for, read at ring 0.
         let mut smm_mask = unsafe { read_msr(amd_msr::SMM_MASK) };
 
         if (smm_mask & amd_msr::LOCK_BIT) == 0 {
             smm_mask |= amd_msr::LOCK_BIT;
+            // SAFETY: the same MSR with only its lock bit added, which freezes
+            // the SMM range registers; no kernel state changes.
             unsafe { write_msr(amd_msr::SMM_MASK, smm_mask) };
             crate::log::info!("AMD SMM: lock bit set");
         }

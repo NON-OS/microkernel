@@ -24,6 +24,8 @@ pub enum CpuVendor {
 impl CpuVendor {
     pub fn detect() -> Self {
         let result = core::arch::x86_64::__cpuid(0);
+        // SAFETY: [u32; 3] and [u8; 12] have the same size, and any bytes are
+        // valid u8s; this is the vendor string of CPUID in register order.
         let vendor_bytes: [u8; 12] =
             unsafe { core::mem::transmute([result.ebx, result.edx, result.ecx]) };
 

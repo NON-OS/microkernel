@@ -22,6 +22,8 @@ pub fn rdmsr(msr: u32) -> u64 {
     increment_reads();
     let low: u32;
     let high: u32;
+    // SAFETY: RDMSR at ring 0 changes no state. An MSR this CPU lacks raises
+    // #GP, a fault and not undefined behaviour.
     unsafe {
         asm!(
             "rdmsr",

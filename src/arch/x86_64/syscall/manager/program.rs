@@ -23,7 +23,8 @@ use crate::arch::x86_64::syscall::msr;
 /// Write the syscall registers of the calling CPU and read STAR back.
 pub(super) fn program_this_cpu() -> Result<(), &'static str> {
     msr::setup_star(SEL_KERNEL_CODE_RAW, SEL_USER_DATA_RAW)?;
-    msr::setup_lstar(syscall_entry_asm as *const () as u64);
+    // SAFETY: syscall_entry_asm is the SYSCALL entry stub of the kernel.
+    unsafe { msr::setup_lstar(syscall_entry_asm as *const () as u64) };
     msr::setup_fmask();
     msr::enable_sce();
 

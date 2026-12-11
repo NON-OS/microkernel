@@ -19,6 +19,8 @@ pub use super::msr_star::setup_star;
 
 #[inline]
 pub fn read_msr(msr_addr: u32) -> u64 {
+    // SAFETY: RDMSR at ring 0 changes no state; an MSR this CPU lacks raises
+    // #GP, a fault and not undefined behaviour.
     unsafe {
         let lo: u32;
         let hi: u32;
@@ -33,8 +35,12 @@ pub fn read_msr(msr_addr: u32) -> u64 {
     }
 }
 
+/// # Safety
+/// Ring 0, and the write keeps what the kernel relies on: paging, segment
+/// bases and the syscall entry change only as the caller intends.
 #[inline]
-pub fn write_msr(msr_addr: u32, value: u64) {
+pub unsafe fn write_msr(msr_addr: u32, value: u64) {
+    // SAFETY: WRMSR at ring 0 under the contract of this fn.
     unsafe {
         let lo = value as u32;
         let hi = (value >> 32) as u32;
@@ -48,18 +54,26 @@ pub fn write_msr(msr_addr: u32, value: u64) {
     }
 }
 
-pub fn setup_lstar(entry_point: u64) {
-    write_msr(IA32_LSTAR, entry_point);
+/// # Safety
+/// `entry_point` is the SYSCALL entry stub of the kernel: from the next SYSCALL
+/// on this CPU, user mode lands there at ring 0.
+pub unsafe fn setup_lstar(entry_point: u64) {
+    // SAFETY: the contract of this fn: LSTAR names the entry stub.
+    unsafe { write_msr(IA32_LSTAR, entry_point) };
 }
 
 pub fn setup_fmask() {
-    write_msr(IA32_FMASK, SYSCALL_FMASK);
+    // SAFETY: FMASK only names the RFLAGS bits SYSCALL clears, the kernel
+    // fixed SYSCALL_FMASK (IF, TF, DF and AC among them).
+    unsafe { write_msr(IA32_FMASK, SYSCALL_FMASK) };
 }
 
 pub fn enable_sce() {
     let mut efer = read_msr(IA32_EFER);
     efer |= EFER_SCE;
-    write_msr(IA32_EFER, efer);
+    // SAFETY: EFER as read, with only SCE added: SYSCALL becomes legal; LME,
+    // LMA and NXE stay as they are.
+    unsafe { write_msr(IA32_EFER, efer) };
 }
 
 pub fn is_sce_enabled() -> bool {

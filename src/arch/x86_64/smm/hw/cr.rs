@@ -24,8 +24,13 @@ pub unsafe fn read_cr4() -> u64 {
     cr4
 }
 
+/// # Safety
+/// Ring 0, and `value` keeps every CR4 bit the kernel relies on (PAE,
+/// PGE, OSFXSR and the rest) as it is.
 #[inline]
 pub unsafe fn write_cr4(value: u64) {
+    // SAFETY: the contract of this fn; no `nomem`, as some bits change how
+    // memory is reached.
     unsafe {
         core::arch::asm!("mov cr4, {}", in(reg) value);
     }

@@ -74,8 +74,6 @@ pub use abi::ArchOps;
 pub(crate) use acpi_capsule::*;
 pub(crate) use active_page_table_root::active_page_table_root;
 pub(crate) use common::own_core_kind::own_core_kind;
-#[cfg(target_arch = "x86_64")]
-pub use cpu::init_cpu_features;
 pub use cpu::{cpu_yield, disable_interrupts, enable_interrupts, get_cpu_id, idle_cpu};
 pub(crate) use dma_snoops_caches::{
     dma_snoops_caches, pci_dma_coherent, uncached_grants_need_uncached_frames,

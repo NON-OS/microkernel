@@ -19,10 +19,6 @@
 //! Generic kernel code can call any of the names below. Internally
 //! every shim dispatches through `<Arch as ArchOps>::method()` so
 //! the implementation stays one place per arch.
-//!
-//! `init_cpu_features` is x86_64-only kernel-startup setup of CR0
-//! / CR4 / XCR0 bits. It does not belong in the cross-arch trait
-//! and stays here as a cfg-gated free function.
 
 mod cpu_yield;
 mod dense_cpu_index;
@@ -30,8 +26,6 @@ mod disable_interrupts;
 mod enable_interrupts;
 mod get_cpu_id;
 mod idle_cpu;
-#[cfg(target_arch = "x86_64")]
-mod init_cpu_features;
 mod interrupts_enabled;
 mod read_time_counter;
 mod report_ap_tsc_rate;
@@ -42,8 +36,6 @@ pub use disable_interrupts::disable_interrupts;
 pub use enable_interrupts::enable_interrupts;
 pub use get_cpu_id::get_cpu_id;
 pub use idle_cpu::idle_cpu;
-#[cfg(target_arch = "x86_64")]
-pub use init_cpu_features::init_cpu_features;
 pub use interrupts_enabled::interrupts_enabled;
 pub use read_time_counter::read_time_counter;
 pub use report_ap_tsc_rate::report_ap_tsc_rate;

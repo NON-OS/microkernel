@@ -72,5 +72,7 @@ unsafe fn write() {
     // entry WC_INDEX changes; the MMIO mapper selects that entry only once
     // wc_ready() says every CPU has been given it.
     unsafe { wrmsr(IA32_PAT, with_wc(rdmsr(IA32_PAT))) };
+    // SAFETY: as the first WBINVD: it only writes back and drops this CPU
+    // caches, so lines filled under the old table go.
     unsafe { core::arch::asm!("wbinvd", options(nostack, preserves_flags)) };
 }
