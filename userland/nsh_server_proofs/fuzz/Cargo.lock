@@ -401,6 +401,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "nsh_front_wire"
+version = "0.1.0"
+
+[[package]]
 name = "nsh_record_store"
 version = "0.1.0"
 dependencies = [
@@ -440,9 +444,11 @@ dependencies = [
  "nonos_ed25519",
  "nonos_hash",
  "nonos_shell",
+ "nonos_shell_proofs",
  "nsh_attest",
  "nsh_client",
  "nsh_crypto",
+ "nsh_front_wire",
  "nsh_record_store",
  "nsh_roles",
  "nsh_server",
