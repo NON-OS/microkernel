@@ -43,6 +43,7 @@ impl<'a> Doc<'a> {
 fn body(mut r: Be<'_>) -> Result<Doc<'_>, FormatFault> {
     let challenge = r.array()?;
     let registry_root = r.array()?;
+    let release_set = r.array()?;
     let capsule_count = r.u32()?;
     let registry_complete = r.flag()?;
     let iommu_vendor = r.u8()?;
@@ -68,7 +69,7 @@ fn body(mut r: Be<'_>) -> Result<Doc<'_>, FormatFault> {
     let ak_public = r.sized(true, AK_LEN, AK_LEN)?.try_into().map_err(|_| FormatFault::Value)?;
     r.finish()?;
     #[rustfmt::skip]
-    let doc = Doc { challenge, registry_root, capsule_count, registry_complete, iommu_vendor,
+    let doc = Doc { challenge, registry_root, release_set, capsule_count, registry_complete, iommu_vendor,
         iommu_enforcing, unconfined_grants, identity_devices, pcrs, log, attest, signature,
         ak_public };
     Ok(doc)

@@ -23,6 +23,7 @@ pub(crate) fn doc() -> AttestationDoc {
     AttestationDoc {
         challenge: [7; 32],
         registry_root: [0xAB; 32],
+        release_set: [0x5E; 32],
         capsule_count: 3,
         registry_complete: true,
         iommu_vendor: IOMMU_INTEL_VTD,
@@ -38,23 +39,24 @@ pub(crate) fn doc() -> AttestationDoc {
 }
 
 /// Where the DMA posture ends, then the PCRs, the log and the blobs.
-pub(crate) const PCRS_AT: usize = 8 + 4 + 32 + 32 + 4 + 1 + 1 + 1 + 4 + 4;
+pub(crate) const PCRS_AT: usize = 8 + 4 + 32 + 32 + 32 + 4 + 1 + 1 + 1 + 4 + 4;
 const ATTEST_LEN_AT: usize = PCRS_AT + 1 + 33 * 8 + 4 + 3;
 
 #[test]
-fn the_version_is_five_because_the_layout_grew() {
-    assert_eq!(DOC_VERSION, 5);
+fn the_version_is_six_because_the_layout_grew() {
+    assert_eq!(DOC_VERSION, 6);
     let b = doc().encode();
-    assert_eq!(&b[8..12], &5u32.to_be_bytes());
+    assert_eq!(&b[8..12], &6u32.to_be_bytes());
+    assert_eq!(&b[76..108], &[0x5E; 32], "the release set follows the root");
 }
 
 #[test]
 fn the_dma_posture_follows_the_completeness_byte() {
     let b = doc().encode();
-    assert_eq!(b[81], IOMMU_INTEL_VTD);
-    assert_eq!(b[82], 1);
-    assert_eq!(&b[83..87], &13u32.to_be_bytes());
-    assert_eq!(&b[87..91], &5u32.to_be_bytes(), "identity devices after the grants");
+    assert_eq!(b[113], IOMMU_INTEL_VTD);
+    assert_eq!(b[114], 1);
+    assert_eq!(&b[115..119], &13u32.to_be_bytes());
+    assert_eq!(&b[119..123], &5u32.to_be_bytes(), "identity devices after the grants");
     assert_eq!(&b[ATTEST_LEN_AT..ATTEST_LEN_AT + 4], &4u32.to_be_bytes());
 }
 

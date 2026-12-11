@@ -45,6 +45,8 @@ mod refinement_tests;
 mod registry_fold_tests;
 #[path = "registry_set_tests.rs"]
 mod registry_set_tests;
+#[path = "attest_release_set.rs"]
+mod attest_release_set;
 #[path = "service_policy_tests.rs"]
 mod service_policy_tests;
 #[path = "supervisor_tests.rs"]

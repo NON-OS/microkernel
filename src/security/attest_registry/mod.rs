@@ -32,6 +32,7 @@ mod lookup;
 mod namespace;
 mod order;
 mod record;
+mod release_set;
 mod root;
 mod table;
 
@@ -44,4 +45,5 @@ pub use format::{DOMAIN, ENTRY_LEN};
 pub use lookup::attested_of;
 pub use namespace::{bound_namespace_of, record_namespace};
 pub use record::{forget_attested, record_attested};
-pub use root::{attested_count, registry_root};
+pub use release_set::RELEASE_DOMAIN;
+pub use root::{attested_count, registry_root, release_set_digest};

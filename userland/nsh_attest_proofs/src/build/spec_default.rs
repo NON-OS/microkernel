@@ -28,7 +28,7 @@ use super::tcg_log::Log;
 impl Default for Spec {
     fn default() -> Self {
         Spec {
-            version: 5,
+            version: 6,
             th: [0x77; 64],
             host: b"db-1.eu.example".to_vec(),
             now_ms: 5_000,
@@ -51,6 +51,7 @@ impl Default for Spec {
                 entry(6, [0xA7; 32], 1 << 9),
             ],
             root: None,
+            set: None,
             cert: |_| {},
             cert_signer: 1,
             cert_bytes: |_| {},

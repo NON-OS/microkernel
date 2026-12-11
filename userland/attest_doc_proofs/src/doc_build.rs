@@ -7,7 +7,7 @@ pub(crate) const CHALLENGE: [u8; 32] = [7u8; 32];
 
 /// Where the completeness byte sits, for the tests that write a byte the kernel
 /// never would.
-pub(crate) const COMPLETE_AT: usize = 8 + 4 + 32 + 32 + 4;
+pub(crate) const COMPLETE_AT: usize = 8 + 4 + 32 + 32 + 32 + 4;
 pub(crate) const VENDOR_AT: usize = COMPLETE_AT + 1;
 pub(crate) const ENFORCING_AT: usize = VENDOR_AT + 1;
 pub(crate) const IDENTITY_AT: usize = ENFORCING_AT + 1 + 4;
@@ -34,6 +34,7 @@ pub(crate) fn encoded(
     AttestationDoc {
         challenge: *challenge,
         registry_root: [0xAB; 32],
+        release_set: [0x5E; 32],
         capsule_count: count,
         registry_complete: true,
         iommu_vendor: vendor,

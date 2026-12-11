@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `NONOSATT` version 5, read exactly. Big-endian, every length bounded,
+//! `NONOSATT` version 6, read exactly. Big-endian, every length bounded,
 //! nothing left over. A version other than 5 is refused before any field
 //! after it is read, so a version 3 or 4 document never reaches a check.
 
@@ -22,9 +22,10 @@ mod parse;
 
 use crate::consts::{AK_LEN, PCR_COUNT, PCR_LEN};
 
-/// A version 5 document, borrowed from the bytes it was read from.
+/// A version 6 document, borrowed from the bytes it was read from.
 ///
-/// `challenge`, `registry_root` and the DMA posture are authenticated only
+/// `challenge`, `registry_root`, `release_set` and the DMA posture are
+/// authenticated only
 /// through the quote `extraData`. `capsule_count` is not bound, and is
 /// checked against the entries, which are. `registry_complete` is not bound
 /// either and is no evidence: anyone on the way can set it. What says the
@@ -35,6 +36,8 @@ use crate::consts::{AK_LEN, PCR_COUNT, PCR_LEN};
 pub struct Doc<'a> {
     pub challenge: &'a [u8; 32],
     pub registry_root: &'a [u8; 32],
+    /// The release set of what runs: its capsules' measurements alone.
+    pub release_set: &'a [u8; 32],
     pub capsule_count: u32,
     pub registry_complete: bool,
     pub iommu_vendor: u8,

@@ -20,7 +20,9 @@ use super::error::AttestDocError;
 use super::log::tcg_log;
 use super::posture::dma_posture;
 use super::produce_quote::quote_pcrs;
-use crate::security::attest_registry::{attested_count, registry_complete, registry_root};
+use crate::security::attest_registry::{
+    attested_count, registry_complete, registry_root, release_set_digest,
+};
 use crate::security::capsule_measure::with_events;
 use crate::security::tpm::ak::ak_public;
 use crate::security::tpm::error::TpmError;
@@ -38,8 +40,9 @@ pub(super) fn produce(
         return Err(AttestDocError::RegistryIncomplete);
     }
     let root = registry_root();
+    let release_set = release_set_digest();
     let dma = dma_posture();
-    let qualifying = qualifying_data(challenge, &root, &dma);
+    let qualifying = qualifying_data(challenge, &root, &release_set, &dma);
     // The log copy and the quote under the lock every PCR 14 extend takes,
     // so the log carried is the one whose events the quoted PCR 14 holds.
     let taken = with_events(|events| {
@@ -56,6 +59,7 @@ pub(super) fn produce(
     Ok(AttestationDoc {
         challenge: *challenge,
         registry_root: root,
+        release_set,
         capsule_count: attested_count() as u32,
         registry_complete: true,
         iommu_vendor: dma.vendor,

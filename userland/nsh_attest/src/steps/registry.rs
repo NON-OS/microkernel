@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Step 7: the registry. The entries fold to the root the quote bound, and
+//! Step 7: the registry. The entries fold to the root the quote bound and
+//! give the release set it bound, and
 //! the count the document states is the count sent. The kernel quotes only
 //! when its registry is complete, checked before and after the quote; the
 //! unbound flag that says so is only held to the 1 it always writes, never
@@ -47,10 +48,21 @@ pub fn fold(entries: &[u8]) -> [u8; 32] {
     *h.finalize().as_bytes()
 }
 
+/// The release set of these entries, as the kernel takes it: every
+/// measurement but the firmware entry (pid 0).
+pub fn set_of(entries: &[u8]) -> [u8; 32] {
+    let mut m: Vec<[u8; 32]> = entries
+        .chunks_exact(ENTRY_LEN)
+        .filter(|e| e[..4] != [0; 4])
+        .map(|e| e[4..36].try_into().unwrap_or([0; 32]))
+        .collect();
+    super::release_set::release_set(&mut m)
+}
+
 pub fn registry(doc: &Doc<'_>, entries: &[u8], release: &Release) -> Result<(), Refusal> {
     // Whole records, 1 to 1024: `Evidence::verify` read them with nsh_wire.
     let n = entries.len() / ENTRY_LEN;
-    if fold(entries) != *doc.registry_root {
+    if fold(entries) != *doc.registry_root || set_of(entries) != *doc.release_set {
         return Err(Refusal::Registry);
     }
     if !doc.registry_complete {

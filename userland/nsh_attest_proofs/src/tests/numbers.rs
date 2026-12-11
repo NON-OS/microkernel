@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The fixed numbers of docs/nsh/nonosatt-v5.md and docs/nsh/nsh-v1-attest.md, held to
+//! The fixed numbers of docs/nsh/nonosatt-v6.md and docs/nsh/nsh-v1-attest.md, held to
 //! their written values, and the fields whose stated count must be the
 //! count that follows.
 
@@ -50,11 +50,11 @@ fn pcr_7_is_replayed_even_when_enrolled_alike() {
 
 #[test]
 fn a_pcr_count_below_the_entries_that_follow_is_refused() {
-    // Byte 91 is pcr_count: magic 8, version 4, 32 + 32, count 4, 3 flags,
-    // grants 4, identity 4.
-    let s = Spec { bytes: |d| d[91] = 7, ..Spec::default() };
+    // Byte 123 is pcr_count: magic 8, version 4, 32 + 32 + 32, count 4,
+    // 3 flags, grants 4, identity 4.
+    let s = Spec { bytes: |d| d[123] = 7, ..Spec::default() };
     assert_eq!(refused(s), Refusal::Format(FormatFault::Value));
-    passes(Spec { bytes: |d| assert_eq!(d[91], 8), ..Spec::default() });
+    passes(Spec { bytes: |d| assert_eq!(d[123], 8), ..Spec::default() });
 }
 
 #[test]

@@ -24,6 +24,9 @@ pub mod binding;
 /// The registry fold domain and entry width, from the file of the kernel.
 #[path = "../../../../src/security/attest_registry/format.rs"]
 mod format;
+/// The kernel release-set rule, so the client recomputes it from the entries.
+#[path = "../../../../src/security/attest_registry/release_set.rs"]
+pub mod release_set;
 
 mod capsules;
 mod challenge;
@@ -42,5 +45,5 @@ pub use enrol::enrol;
 pub use firmware::firmware;
 pub use log::log;
 pub use quote::quote;
-pub use registry::{fold, registry, NETWORK, VENDOR};
+pub use registry::{fold, registry, set_of, NETWORK, VENDOR};
 pub use release::release;

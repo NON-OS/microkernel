@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Step 3 for a version 5 document: the quote over `QUOTED_PCRS_V4`, its
+//! Step 3 for a version 6 document: the quote over `QUOTED_PCRS_V4`, its
 //! `extraData` recomputed by the client from the challenge of the document,
 //! registry root and DMA posture, its digest over the values of the document.
 
@@ -30,7 +30,7 @@ pub fn quote(doc: &Doc<'_>) -> Result<(), Refusal> {
         unconfined_grants: doc.unconfined_grants,
         identity_devices: doc.identity_devices,
     };
-    let extra = qualifying_data(doc.challenge, doc.registry_root, &dma);
+    let extra = qualifying_data(doc.challenge, doc.registry_root, doc.release_set, &dma);
     check_quote(doc.attest, doc.signature, doc.ak_public, &extra, &QUOTED_PCRS_V4, &doc.pcrs)?;
     Ok(())
 }

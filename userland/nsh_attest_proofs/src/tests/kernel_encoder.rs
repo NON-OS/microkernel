@@ -37,6 +37,7 @@ fn by_the_kernel(bytes: &[u8]) -> Vec<u8> {
     AttestationDoc {
         challenge: *d.challenge,
         registry_root: *d.registry_root,
+        release_set: *d.release_set,
         capsule_count: d.capsule_count,
         registry_complete: d.registry_complete,
         iommu_vendor: d.iommu_vendor,

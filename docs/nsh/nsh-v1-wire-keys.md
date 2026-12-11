@@ -1,0 +1,108 @@
+# nsh/1 keys, labels and sealed frames
+
+The key schedule, the labelled digests and how frames are sealed. Framing and
+the hellos are in [nsh-v1-wire.md](nsh-v1-wire.md).
+
+## Keys
+
+HKDF is HKDF-SHA-512. `Extract(salt, ikm)` is `HMAC-SHA-512(salt, ikm)`.
+`Expand(prk, info, 32)` gives 32 bytes. The info strings carry no
+terminating zero byte.
+
+```
+hs        = Extract(salt = TH(SERVER_HELLO), ikm = ss)
+c2s_hs    = Expand(hs, "nsh/1 c2s hs",   32)
+s2c_hs    = Expand(hs, "nsh/1 s2c hs",   32)
+
+ts        = Extract(salt = TH(AUTH_OK), ikm = hs)
+c2s_data  = Expand(ts, "nsh/1 c2s data", 32)
+s2c_data  = Expand(ts, "nsh/1 s2c data", 32)
+```
+
+| Keys | Seal |
+|---|---|
+| `s2c_hs` | `HOST_PROOF`, `AUTH_OK`, `AUTH_REFUSED`, and the server `ABORT` before `AUTH_OK`. |
+| `c2s_hs` | `USER_AUTH`, and the client `ABORT` before `AUTH_OK`. |
+| `s2c_data` | Every server frame after `AUTH_OK`. |
+| `c2s_data` | Every client frame after `AUTH_OK`. |
+
+- Each direction has its own key. A frame sealed one way does not open the
+  other way.
+- Taking the session keys consumes `hs`, which is then wiped. The
+  handshake keys are dropped when the session keys are made.
+- Each new key starts its own frame and byte counts at zero.
+
+Implemented in: `userland/nsh_crypto/src/schedule.rs`, `userland/nsh_client/src/client/hello.rs`, `userland/nsh_client/src/client/auth.rs`. Vectors: `userland/nsh_crypto_proofs/vectors/schedule.txt`.
+
+## Labels
+
+Every digest a hybrid key signs is `SHA-512(label || inner)`. Each label
+names one purpose and ends in a zero byte, so a signature made for one
+purpose cannot be presented for another.
+
+| Label | Signed by | `inner` |
+|---|---|---|
+| `nsh/1 host-sig\0` | host keys | `TH(HOST_PROOF without its signatures)` |
+| `nsh/1 user-sig\0` | user key | `TH(USER_AUTH without its signatures)` |
+| `nsh/1 record-sig\0` | host keys | `SHA-512(record bytes before the footer signature)` |
+| `nsh/1 record-ckpt\0` | host keys | `SHA-512(checkpoint bytes before its signature)` |
+| `nsh/1 grant\0` | role authority | the grant bytes up to and including `issuer` |
+| `nsh/1 approve\0` | approver | `SHA-512("nsh/1 grant\0" || the grant bytes up to and including issuer)` |
+| `nsh/1 enrol\0` | enrolment authority | the certificate bytes before its signature |
+| `nsh/1 policy\0` | role authority | the role table bytes before its signature |
+| `nsh/1 revoke\0` | role authority | the revocation list bytes before its signature |
+
+Other fixed strings:
+
+| String | Use |
+|---|---|
+| `nsh/1 transcript\0` | Start of the transcript chain. |
+| `nsh/1 attest\0` | Attestation challenge ([nsh-v1-attest.md](nsh-v1-attest.md)). |
+| `nsh/1 record\0` | Start of the record chain ([nsh-v1-record.md](nsh-v1-record.md)). |
+| `nsh-enrol challenge\0` | Challenge for an enrolment document ([nsh-v1-attest.md](nsh-v1-attest.md)). |
+
+Both halves of a hybrid signature sign the same 64-byte digest.
+
+Implemented in: `userland/nsh_crypto/src/labels.rs`, `userland/nsh_crypto/src/challenge.rs`, `userland/nsh_client/src/record/walk.rs`, `tools/nsh-enrol/src/challenge.rs`. Vectors: `userland/nsh_crypto_proofs/vectors/schedule.txt` (all labels but `policy` and `revoke`).
+
+## Sealed frames
+
+```
+len  = u32 LE (1 + body length + 16)
+out  = len || ChaCha20-Poly1305(key, nonce, aad = len, type || body) || tag
+```
+
+| Nonce byte | Value |
+|---|---|
+| 0 to 3 | zero |
+| 4 to 11 | `seq`, `u64` LE |
+
+- `seq` is the number of frames sealed before this one in this direction
+  under this key, from 0. It is never sent. Both sides count.
+- The associated data is the four bytes of the length field.
+- The length field must equal the number of sealed bytes after it, and
+  that number must exceed 16. A mismatch is refused even when the tag is
+  good.
+- A frame with no type byte is never sealed and never opened.
+
+### Limits per direction
+
+| Limit | Value |
+|---|---|
+| Frames | 2^32: the last frame has `seq` = 4 294 967 295. |
+| Bytes | 2^32 bytes of type and body, summed over the direction. |
+
+- A frame that would pass either limit is refused and is not counted.
+- A spent direction cannot seal even an `ABORT`. The session then closes
+  without a frame.
+- Nothing is counted until a frame seals or opens.
+
+### Failure
+
+- Once a frame fails to open, or arrives past a limit, the receiver opens
+  no later frame. Nothing after a forged, dropped or reordered frame is
+  trusted.
+- The client does not answer a frame that does not open. It ends the
+  session without a frame.
+
+Implemented in: `userland/nsh_crypto/src/sealer.rs`, `userland/nsh_crypto/src/opener.rs`, `userland/nsh_crypto/src/count.rs`, `userland/nsh_client/src/client/send.rs`. Vectors: `userland/nsh_crypto_proofs/vectors/frames.txt` (key `00..1f`, `seq` 0, 1, 300 and 4 294 967 295).

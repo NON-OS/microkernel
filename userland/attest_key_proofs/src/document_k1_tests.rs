@@ -47,12 +47,13 @@ fn an_empty_log_is_carried_as_a_zero_length() {
 }
 
 #[test]
-fn everything_before_the_posture_is_where_version_one_put_it() {
+fn the_root_then_the_release_set_then_the_count_and_completeness() {
     let b = doc().encode();
     assert_eq!(&b[..8], b"NONOSATT");
     assert_eq!(&b[44..76], &[0xAB; 32]);
-    assert_eq!(&b[76..80], &3u32.to_be_bytes());
-    assert_eq!(b[80], 1);
+    assert_eq!(&b[76..108], &[0x5E; 32]);
+    assert_eq!(&b[108..112], &3u32.to_be_bytes());
+    assert_eq!(b[112], 1);
 }
 
 #[test]

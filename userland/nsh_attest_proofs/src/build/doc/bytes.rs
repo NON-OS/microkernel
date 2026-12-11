@@ -30,6 +30,9 @@ impl Parts {
         out.extend(self.version.to_be_bytes());
         out.extend(self.challenge);
         out.extend(self.root);
+        if self.version >= 6 {
+            out.extend(self.set);
+        }
         out.extend(self.count.to_be_bytes());
         out.extend(self.flags);
         out.extend(self.grants.to_be_bytes());
@@ -41,7 +44,8 @@ impl Parts {
         [&self.attest, &self.sig, &self.ak].iter().for_each(|v| sized(out, v));
     }
 
-    pub fn v5(&self) -> Vec<u8> {
+    /// Version 5 and on: the head, then the quoted PCRs and the log.
+    pub fn pcrs_and_log(&self) -> Vec<u8> {
         let mut out = self.head();
         out.push(self.pcrs.len() as u8);
         for (i, v) in &self.pcrs {

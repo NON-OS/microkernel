@@ -1,4 +1,4 @@
-# NONOSATT version 5
+# NONOSATT version 6
 
 The attestation document a NØNOS kernel produces to answer "what is this
 machine running", signed by its TPM. nsh/1 carries it in `HOST_PROOF`. The
@@ -7,8 +7,9 @@ client reads it in step 1 of [nsh-v1-attest.md](nsh-v1-attest.md).
 - Big-endian throughout, to match the TPM structures it carries.
 - Every variable field is length-prefixed with a `u32`.
 - A reader that does not recognise the version must refuse the document.
-  nsh/1 reads version 5 only; versions 3 and 4 quote PCRs 0, 1, 2 and 7
-  alone, which names the firmware and not the NØNOS chain.
+  nsh/1 reads version 6 only. Version 5 had no release set; versions 3
+  and 4 quote PCRs 0, 1, 2 and 7 alone, which names the firmware and not
+  the NØNOS chain.
 
 Implemented in: `src/security/attest_doc/document.rs`, `src/security/attest_doc/document_consts.rs`, `userland/nsh_attest/src/consts.rs`.
 
@@ -17,18 +18,19 @@ Implemented in: `src/security/attest_doc/document.rs`, `src/security/attest_doc/
 | Offset | Field | Size | Rule |
 |---|---|---|---|
 | 0 | `magic` | 8 | `NONOSATT` |
-| 8 | `version` | `u32` | 5 |
+| 8 | `version` | `u32` | 6 |
 | 12 | `challenge` | 32 | |
 | 44 | `registry_root` | 32 | |
-| 76 | `capsule_count` | `u32` | |
-| 80 | `registry_complete` | `u8` | 0 or 1 |
-| 81 | `iommu_vendor` | `u8` | 0 to 4 |
-| 82 | `iommu_enforcing` | `u8` | 0 or 1 |
-| 83 | `unconfined_grants` | `u32` | |
-| 87 | `identity_devices` | `u32` | |
-| 91 | `pcr_count` | `u8` | 8 |
-| 92 | PCR entries | 8 × 33 | each `index: u8`, `value: 32`; indices 0, 1, 2, 4, 7, 8, 9, 14 in that order |
-| 356 | `log_len`, `log` | `u32` + 0 to 1 048 576 | the TCG event log |
+| 76 | `release_set` | 32 | |
+| 108 | `capsule_count` | `u32` | |
+| 112 | `registry_complete` | `u8` | 0 or 1 |
+| 113 | `iommu_vendor` | `u8` | 0 to 4 |
+| 114 | `iommu_enforcing` | `u8` | 0 or 1 |
+| 115 | `unconfined_grants` | `u32` | |
+| 119 | `identity_devices` | `u32` | |
+| 123 | `pcr_count` | `u8` | 8 |
+| 124 | PCR entries | 8 × 33 | each `index: u8`, `value: 32`; indices 0, 1, 2, 4, 7, 8, 9, 14 in that order |
+| 388 | `log_len`, `log` | `u32` + 0 to 1 048 576 | the TCG event log |
 | | `attest_len`, `attest` | `u32` + 1 to 1024 | `TPMS_ATTEST`, byte for byte as the TPM signed it |
 | | `sig_len`, `signature` | `u32` + 1 to 72 | `TPMT_SIGNATURE`, whole |
 | | `ak_len`, `ak_public` | `u32` + 64 | the uncompressed P-256 point of the AK, x then y; `ak_len` is exactly 64 |
@@ -49,6 +51,7 @@ Implemented in: `src/security/attest_doc/document_encode.rs`, `userland/nsh_atte
 |---|---|---|
 | `challenge` | The 32 bytes the requester asked the document to carry. In nsh/1, the attestation challenge. | yes, through `extraData` |
 | `registry_root` | the root of the registry over every capsule that passed the spawn gate and has not exited. | yes, through `extraData` |
+| `release_set` | What runs, by its measurements alone: the same value for the same set of capsule images, whatever their pids, caps, start order or how many copies run. | yes, through `extraData` |
 | `capsule_count` | How many entries the registry holds. | no |
 | `registry_complete` | 1 while every running capsule is in the registry. The kernel refuses to produce a document otherwise, so it always writes 1. | no |
 | `iommu_vendor` | 0 none, 1 Intel VT-d, 2 AMD-Vi, 3 ARM SMMUv3, 4 Apple DART (one per DMA master, every stream translated, never in bypass; `docs/apple/dart.md`). Any other value is refused, never read as 0 or as another unit. | yes |
@@ -83,13 +86,14 @@ Implemented in: `src/security/attest_doc/document_consts.rs`, `src/security/atte
 ## The binding
 
 The kernel hands the TPM, as `qualifyingData`, a value that folds the
-challenge, the registry root and the DMA posture:
+challenge, the registry root, the release set and the DMA posture:
 
 ```
 qualifying_data = BLAKE3(
-    "nonos.attest.bind.v3"
+    "nonos.attest.bind.v4"
     || challenge                  (32)
     || registry_root              (32)
+    || release_set                (32)
     || iommu_vendor               (u8)
     || iommu_enforcing            (u8, 0 or 1)
     || unconfined_grants          (u32 BE)
@@ -97,17 +101,36 @@ qualifying_data = BLAKE3(
 )                                 = 32 bytes
 ```
 
-The quote `extraData` is this value. A verifier recomputes it from the fields of the document and compares. Replacing the challenge, the root or
-any posture value gives a different value than the one the TPM signed.
+The quote `extraData` is this value. A verifier recomputes it from the fields of the document and compares. Replacing the challenge, the root, the
+release set or any posture value gives a different value than the one the TPM signed.
 
 Implemented in: `src/security/attest_doc/binding.rs` (compiled unchanged into `userland/nsh_attest/src/steps/mod.rs`).
+
+## The release set
+
+The release set names the capsule images running, and nothing else: no
+pid, cap, start order or count of copies.
+
+```
+release_set = BLAKE3(
+    "nonos.attest.release-set.v1"
+    || distinct_count             (u32 BE)
+    || measurement_1 .. measurement_n   (32 each, ascending byte order, each once)
+)
+```
+
+The measurements are those of every registry entry but the firmware
+(pid 0). A client recomputes it from the registry entries it is sent and
+refuses a document whose `release_set` differs.
+
+Implemented in: `src/security/attest_registry/release_set.rs`, `src/security/attest_registry/root.rs` (compiled unchanged into `userland/nsh_attest/src/steps/mod.rs`), `userland/nsh_attest/src/steps/registry.rs`.
 
 ## Production
 
 The kernel produces a document as follows:
 
 1. It refuses if the registry is incomplete.
-2. It reads the registry root and the DMA posture once, and computes the
+2. It reads the registry root, the release set and the DMA posture once, and computes the
    binding from them.
 3. Under the lock every PCR 14 extend takes, it copies the log and takes
    the quote, so the log carried is the one whose events the quoted PCR 14

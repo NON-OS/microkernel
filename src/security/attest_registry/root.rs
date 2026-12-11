@@ -16,7 +16,9 @@
 
 use super::format::DOMAIN;
 use super::order::sorted_order;
-use super::table::TABLE;
+use super::firmware::FIRMWARE_PID;
+use super::release_set::release_set;
+use super::table::{MAX_ATTESTED, TABLE};
 
 /// A digest over everything currently running that passed the spawn gate.
 ///
@@ -44,4 +46,21 @@ pub fn registry_root() -> [u8; 32] {
 /// How many capsules the registry currently holds.
 pub fn attested_count() -> usize {
     TABLE.lock().used
+}
+
+/// The release set of what is running now (release_set.rs): every capsule
+/// measurement, the firmware entry left out since it names this machine
+/// devices, not the release.
+pub fn release_set_digest() -> [u8; 32] {
+    let table = TABLE.lock();
+    let mut all = [[0u8; 32]; MAX_ATTESTED];
+    let mut n = 0;
+    for e in &table.entries[..table.used] {
+        if e.pid != FIRMWARE_PID {
+            all[n] = e.measurement;
+            n += 1;
+        }
+    }
+    drop(table);
+    release_set(&mut all[..n])
 }

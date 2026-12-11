@@ -23,13 +23,14 @@ impl AttestationDoc {
     /// field ends. Big-endian throughout to match the TPM structures it
     /// carries, rather than mixing conventions inside one document.
     pub fn encode(&self) -> Vec<u8> {
-        let fixed = 128 + 1 + 33 * QUOTED_PCRS.len() + 4;
+        let fixed = 160 + 1 + 33 * QUOTED_PCRS.len() + 4;
         let mut out =
             Vec::with_capacity(fixed + self.log.len() + self.attest.len() + self.signature.len());
         out.extend_from_slice(DOC_MAGIC);
         out.extend_from_slice(&DOC_VERSION.to_be_bytes());
         out.extend_from_slice(&self.challenge);
         out.extend_from_slice(&self.registry_root);
+        out.extend_from_slice(&self.release_set);
         out.extend_from_slice(&self.capsule_count.to_be_bytes());
         out.push(u8::from(self.registry_complete));
         out.push(self.iommu_vendor);

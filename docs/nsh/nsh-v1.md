@@ -9,7 +9,7 @@ The parts:
 - [nsh-v1-wire.md](nsh-v1-wire.md): framing, the handshake frames, keys.
 - [nsh-v1-wire-session.md](nsh-v1-wire-session.md): the session frames and reason codes.
 - [nsh-v1-attest.md](nsh-v1-attest.md): how the client checks a host.
-- [nonosatt-v5.md](nonosatt-v5.md): the attestation document.
+- [nonosatt-v6.md](nonosatt-v6.md): the attestation document.
 - [nsh-v1-roles.md](nsh-v1-roles.md): grants, the role table, the checks of the server.
 - [nsh-v1-record.md](nsh-v1-record.md): the session record.
 - [nsh-v1-refusals.md](nsh-v1-refusals.md): every refusal and what each side is told.

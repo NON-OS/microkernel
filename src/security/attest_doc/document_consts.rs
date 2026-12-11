@@ -20,8 +20,9 @@
 /// Wire format version. A verifier that does not recognise it must refuse
 /// rather than parse optimistically: a document it half understands is worse
 /// than one it rejects. Version 5 quotes the PCRs NONOS extends and
-/// carries their values and the event log of the firmware.
-pub const DOC_VERSION: u32 = 5;
+/// carries their values and the event log of the firmware. Version 6 carries the
+/// release set after the registry root and binds it into the quote.
+pub const DOC_VERSION: u32 = 6;
 
 pub const DOC_MAGIC: &[u8; 8] = b"NONOSATT";
 

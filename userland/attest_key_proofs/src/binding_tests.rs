@@ -24,6 +24,7 @@ use crate::security::attest_doc::binding::{qualifying_data, DmaPosture};
 
 const CHALLENGE: [u8; 32] = [7; 32];
 const ROOT: [u8; 32] = [0xAB; 32];
+const SET: [u8; 32] = [0x5E; 32];
 
 fn posture() -> DmaPosture {
     DmaPosture { vendor: 1, enforcing: true, unconfined_grants: 13, identity_devices: 2 }
@@ -32,14 +33,14 @@ fn posture() -> DmaPosture {
 #[test]
 fn the_same_inputs_bind_to_the_same_value() {
     assert_eq!(
-        qualifying_data(&CHALLENGE, &ROOT, &posture()),
-        qualifying_data(&CHALLENGE, &ROOT, &posture())
+        qualifying_data(&CHALLENGE, &ROOT, &SET, &posture()),
+        qualifying_data(&CHALLENGE, &ROOT, &SET, &posture())
     );
 }
 
 #[test]
 fn every_part_of_the_posture_changes_what_is_signed() {
-    let base = qualifying_data(&CHALLENGE, &ROOT, &posture());
+    let base = qualifying_data(&CHALLENGE, &ROOT, &SET, &posture());
     let variants = [
         DmaPosture { unconfined_grants: 0, ..posture() },
         DmaPosture { unconfined_grants: 12, ..posture() },
@@ -53,7 +54,7 @@ fn every_part_of_the_posture_changes_what_is_signed() {
     for v in variants {
         assert_ne!(
             base,
-            qualifying_data(&CHALLENGE, &ROOT, &v),
+            qualifying_data(&CHALLENGE, &ROOT, &SET, &v),
             "{v:?} binds like {:?}",
             posture()
         );
@@ -61,8 +62,11 @@ fn every_part_of_the_posture_changes_what_is_signed() {
 }
 
 #[test]
-fn the_challenge_and_the_root_still_change_what_is_signed() {
-    let base = qualifying_data(&CHALLENGE, &ROOT, &posture());
-    assert_ne!(base, qualifying_data(&[8; 32], &ROOT, &posture()));
-    assert_ne!(base, qualifying_data(&CHALLENGE, &[0xAC; 32], &posture()));
+fn the_challenge_the_root_and_the_release_set_still_change_what_is_signed() {
+    let base = qualifying_data(&CHALLENGE, &ROOT, &SET, &posture());
+    assert_ne!(base, qualifying_data(&[8; 32], &ROOT, &SET, &posture()));
+    assert_ne!(base, qualifying_data(&CHALLENGE, &[0xAC; 32], &SET, &posture()));
+    assert_ne!(base, qualifying_data(&CHALLENGE, &ROOT, &[0x5F; 32], &posture()));
+    // The root and the set are separate fields: swapping them moves the value.
+    assert_ne!(base, qualifying_data(&CHALLENGE, &SET, &ROOT, &posture()));
 }

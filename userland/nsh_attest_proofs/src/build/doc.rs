@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `NONOSATT` documents: version 5 as docs/nsh/nonosatt-v5.md lays it out,
-//! and versions 4 and 3 as the kernel encoded them before it.
+//! `NONOSATT` documents: version 6 as docs/nsh/nonosatt-v6.md lays it out,
+//! version 5 without its release set, and versions 4 and 3 as the kernel encoded them before it.
 
 mod bytes;
 
@@ -24,6 +24,8 @@ pub struct Parts {
     pub version: u32,
     pub challenge: [u8; 32],
     pub root: [u8; 32],
+    /// Written after `root` from version 6.
+    pub set: [u8; 32],
     pub count: u32,
     pub flags: [u8; 3],
     pub grants: u32,

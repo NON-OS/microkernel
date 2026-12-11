@@ -51,6 +51,8 @@ pub struct Spec {
     pub bytes: fn(&mut Vec<u8>),
     pub entries: Vec<Entry>,
     pub root: Option<[u8; 32]>,
+    /// A release set in place of the one the entries give.
+    pub set: Option<[u8; 32]>,
     pub cert: fn(&mut Cert),
     pub cert_signer: u8,
     pub cert_bytes: fn(&mut Vec<u8>),

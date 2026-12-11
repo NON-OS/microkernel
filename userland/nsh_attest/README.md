@@ -1,12 +1,12 @@
 # nsh_attest
 
 The nsh/1 client check of a host, run before any credential is sent:
-steps 1 to 7 of [docs/nsh/nsh-v1-attest.md](../../docs/nsh/nsh-v1-attest.md) over a `NONOSATT` version 5
-document ([docs/nsh/nonosatt-v5.md](../../docs/nsh/nonosatt-v5.md)). The first failed step ends the
+steps 1 to 7 of [docs/nsh/nsh-v1-attest.md](../../docs/nsh/nsh-v1-attest.md) over a `NONOSATT` version 6
+document ([docs/nsh/nonosatt-v6.md](../../docs/nsh/nonosatt-v6.md)). The first failed step ends the
 session with `ABORT(POLICY)`, shown to the user as `POLICY (<name>)`.
 Proofs, mutants and fuzz targets are in `../nsh_attest_proofs`.
 
-The kernel writes `DOC_VERSION` 5 (`src/security/attest_doc/document_consts.rs`),
+The kernel writes `DOC_VERSION` 6 (`src/security/attest_doc/document_consts.rs`),
 the version this checker reads; version 4 and older are refused.
 
 ## The checks, as docs/nsh/nsh-v1-attest.md states them

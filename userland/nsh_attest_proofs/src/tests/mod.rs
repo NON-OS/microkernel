@@ -62,6 +62,7 @@ mod quote_struct;
 mod quote_v3;
 mod quote_v3_order;
 mod registry;
+mod release_set;
 mod release;
 mod robust;
 mod tool;

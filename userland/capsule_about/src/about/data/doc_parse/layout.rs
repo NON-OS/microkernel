@@ -18,7 +18,7 @@
 
 // Big-endian throughout, matching the TPM structures the document carries.
 pub(super) const MAGIC: &[u8; 8] = b"NONOSATT";
-pub(super) const VERSION: u32 = 5;
+pub(super) const VERSION: u32 = 6;
 
 // The firmware event log, at most 1 MiB, and a TPMS_ATTEST with an ECDSA
 // signature land well inside this. The syscall refuses rather than truncating
@@ -27,7 +27,9 @@ pub(super) const VERSION: u32 = 5;
 pub const DOC_CAP: usize = 1024 * 1024 + 64 * 1024;
 
 pub(super) const ROOT_AT: usize = 8 + 4 + 32;
-pub(super) const COUNT_AT: usize = ROOT_AT + 32;
+// The release set follows the root; this page does not show it.
+pub(super) const SET_AT: usize = ROOT_AT + 32;
+pub(super) const COUNT_AT: usize = SET_AT + 32;
 pub(super) const COMPLETE_AT: usize = COUNT_AT + 4;
 pub(super) const VENDOR_AT: usize = COMPLETE_AT + 1;
 pub(super) const ENFORCING_AT: usize = VENDOR_AT + 1;

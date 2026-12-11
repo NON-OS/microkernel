@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What version 5 adds after the DMA posture: the quoted PCRs, each index
+//! What versions 5 and 6 carry after the DMA posture: the quoted PCRs, each index
 //! and its SHA-256 value, exactly the kernel eight in its order, then the
 //! the event log of the firmware, length first.
 

@@ -29,6 +29,9 @@ pub use consts::*;
 pub struct AttestationDoc {
     pub challenge: [u8; 32],
     pub registry_root: [u8; 32],
+    /// The release set of what is running (attest_registry release_set.rs),
+    /// bound into the quote beside the root.
+    pub release_set: [u8; 32],
     pub capsule_count: u32,
     /// False once any running capsule could not be recorded. A verifier must
     /// treat a document with this clear as a statement that the machine no
