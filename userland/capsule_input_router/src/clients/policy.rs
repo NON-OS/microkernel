@@ -16,7 +16,7 @@
 
 use core::ptr;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 const SERVICE: &[u8] = b"policy";
 const HDR_LEN: usize = 12;
@@ -56,12 +56,7 @@ fn get_u8(port_slot: &mut u32, field: u32) -> Option<u8> {
 fn get(port_slot: &mut u32, field: u32, kind: u8) -> Option<u8> {
     if *port_slot == 0 {
         let mut port = 0u32;
-        let rc = mk_service_lookup(
-            SERVICE.as_ptr(),
-            SERVICE.len(),
-            &mut port as *mut u32,
-            ptr::null_mut(),
-        );
+        let rc = service_lookup_into(&SERVICE, Some(&mut port), None);
         if rc < 0 || port == 0 {
             return None;
         }
@@ -72,14 +67,7 @@ fn get(port_slot: &mut u32, field: u32, kind: u8) -> Option<u8> {
     tx[2..6].copy_from_slice(&field.to_le_bytes());
     tx[6] = kind;
     let mut rx = [0u8; HDR_LEN + 4];
-    let n = mk_ipc_call_timeout(
-        *port_slot as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        REPLY_TIMEOUT_MS,
-    );
+    let n = ipc_call(*port_slot as u64, &tx, &mut rx[..], REPLY_TIMEOUT_MS);
     if n < HDR_LEN as i64 {
         *port_slot = 0;
         return None;

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_recv_from;
+use nonos_libc::ipc_recv_from;
 
 use crate::protocol::{
     parse, E_BAD_OP, E_INVAL, OP_DISPLAY_SIZE, OP_GRAB_RELEASE, OP_GRAB_REQUEST, OP_HEALTHCHECK,
@@ -29,13 +29,7 @@ const RECV_NOWAIT: u64 = 1;
 pub(super) fn drain_ipc(ctx: &mut Context, rx: &mut [u8], tx: &mut [u8]) {
     loop {
         let mut sender_pid = 0u32;
-        let n = mk_ipc_recv_from(
-            SERVICE_INBOX,
-            rx.as_mut_ptr(),
-            rx.len(),
-            RECV_NOWAIT,
-            &mut sender_pid,
-        );
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], RECV_NOWAIT, &mut sender_pid, None);
         if n <= 0 || sender_pid == 0 {
             return;
         }
