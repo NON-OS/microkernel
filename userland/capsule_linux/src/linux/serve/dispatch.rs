@@ -29,7 +29,7 @@ use crate::linux::guest::Guest;
 pub fn answer(guest: &mut Guest, frame: &ForeignFrame) -> Answer {
     super::tally::call();
     let got = route(guest, frame);
-    // An EAGAIN re-arms the descriptor's edge-triggered epoll entries.
+    // An EAGAIN re-arms the descriptor edge-triggered epoll entries.
     if let Answer::Reply(value) = got {
         crate::linux::recent::note(frame.nr, frame.args()[0], value);
         crate::linux::file::rearm(guest, frame.nr, frame.args()[0], value);
@@ -43,6 +43,7 @@ fn route(guest: &mut Guest, frame: &ForeignFrame) -> Answer {
         nr::CLONE => clone(guest, frame),
         nr::FORK | nr::VFORK => crate::linux::call::fork(guest, frame.pid),
         nr::EXECVE => crate::linux::call::execve(guest, frame.pid, a[0], a[1], a[2]),
+        nr::EXECVEAT => crate::linux::call::execveat(guest, frame.pid, a),
         nr::WAIT4 => crate::linux::call::wait4(guest, a[0], a[1], a[2], frame.pid),
         // A thread exiting is not the process exiting.
         nr::EXIT if frame.pid != guest.pid => exit_thread(guest, frame.pid),
@@ -53,7 +54,7 @@ fn route(guest: &mut Guest, frame: &ForeignFrame) -> Answer {
         }
         nr::RT_SIGRETURN => crate::linux::call::rt_sigreturn(guest, frame.pid),
         nr::FUTEX => futex(guest, frame.pid, a),
-        // The caller's own thread, which is not always the process.
+        // The thread of the caller, which is not always the process.
         nr::GETTID => Answer::value(u64::from(frame.pid)),
         nr::SET_TID_ADDRESS => crate::linux::call::set_tid_address(guest, frame.pid, a[0]),
         nr::NANOSLEEP => crate::linux::call::nanosleep(guest, frame.pid, a[0]),

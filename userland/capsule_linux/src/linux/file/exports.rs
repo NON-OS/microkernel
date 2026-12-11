@@ -34,8 +34,8 @@ pub use super::memfd::{fcntl_seal, is_seal_cmd, map_sealed, memfd_write, resize_
 pub use super::memfd::{is_memfd, memfd_create, seals_keep, seals_start, write_sealed};
 pub use super::memfd_map::{memfd_id, set_mapped, staged};
 pub use super::meta::{
-    access, chmod, faccessat, fchmod, fchmodat, fchmodat2, fstat, fstatfs, look, newfstatat,
-    readlinkat, statfs, statx,
+    access, chmod, exec_target, faccessat, fchmod, fchmodat, fchmodat2, fstat, fstatfs, look,
+    newfstatat, readlinkat, statfs, statx,
 };
 pub use super::mknod::mknodat;
 pub use super::open::openat;

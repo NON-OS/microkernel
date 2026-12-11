@@ -60,7 +60,9 @@ pub use super::signalfd::read::{is_signalfd, signalfd_read};
 pub use super::signalfd::take::{signalfd_bits, signalfd_now, signalfd_take};
 pub use super::sigreturn::rt_sigreturn;
 pub use super::sleep::{clock_nanosleep, nanosleep};
-pub use super::spawn::{clone, clone_process, execve, fork, vfork, wait4, wait4_usage, waitid};
+pub use super::spawn::{
+    clone, clone_process, execve, execveat, fork, vfork, wait4, wait4_usage, waitid,
+};
 pub use super::spawn::{pidfd, tasks, wait_take, WALL, WCLONE, WNOHANG, WNOWAIT};
 pub use super::thread::{arch_prctl, getrandom};
 pub use super::timeops::{gettimeofday, time};

@@ -26,13 +26,24 @@ use super::exec_load::load_over;
 use super::exec_resolve::resolve;
 
 pub fn execve(guest: &mut Guest, pid: u32, path: u64, argv: u64, envp: u64) -> Answer {
-    if !crate::linux::app::granted(guest, nonos_linux_policy::mask::EXEC) {
-        return Answer::value(crate::linux::app::refuse("execve", "EXEC", errno::EACCES));
+    if let Some(no) = refused(guest, "execve") {
+        return no;
     }
-    let name = match crate::linux::file::name_of(guest, path) {
-        Ok(name) => name,
-        Err(e) => return Answer::value(errno::fail(e)),
-    };
+    match crate::linux::file::name_of(guest, path) {
+        Ok(name) => exec_named(guest, pid, &name, argv, envp),
+        Err(e) => Answer::value(errno::fail(e)),
+    }
+}
+
+/// A program without the EXEC grant runs nothing.
+pub(super) fn refused(guest: &Guest, call: &str) -> Option<Answer> {
+    let granted = crate::linux::app::granted(guest, nonos_linux_policy::mask::EXEC);
+    (!granted).then(|| Answer::value(crate::linux::app::refuse(call, "EXEC", errno::EACCES)))
+}
+
+/// The named file, relative to the working directory or absolute, run in
+/// place of the caller.
+pub(super) fn exec_named(guest: &mut Guest, pid: u32, name: &[u8], argv: u64, envp: u64) -> Answer {
     /*
      * argv and envp live in the memory that is about to be unmapped, so they
      * are copied out here and not one step later.
@@ -46,7 +57,7 @@ pub fn execve(guest: &mut Guest, pid: u32, path: u64, argv: u64, envp: u64) -> A
      * Found, followed through any `#!` line, and proved at every step, all
      * while the caller still has an address space to be told no in.
      */
-    let program = match resolve(&guest.links, &guest.cwd, &name, &args) {
+    let program = match resolve(&guest.links, &guest.cwd, name, &args) {
         Ok(p) => p,
         Err(e) => return Answer::value(e),
     };
@@ -62,8 +73,8 @@ pub fn execve(guest: &mut Guest, pid: u32, path: u64, argv: u64, envp: u64) -> A
     }
 }
 
-/// The new program keeps what Linux keeps of the old one's signals, and a
-/// vfork parent waiting on this exec is let go with the child's pid.
+/// The new program keeps what Linux keeps of the signals of the old one, and a
+/// vfork parent waiting on this exec is let go with the pid of the child.
 fn released(guest: &mut Guest, pid: u32) {
     guest.signals.exec_reset(pid);
     if let Some(parent) = guest.signals.vfork.take() {

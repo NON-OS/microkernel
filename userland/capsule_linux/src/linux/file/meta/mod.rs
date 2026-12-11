@@ -18,6 +18,7 @@
 
 /* What the store knows about a name, and what a program may do with it. */
 
+mod exec_target;
 mod node;
 mod perms;
 mod perms_at2;
@@ -28,6 +29,7 @@ mod statbuf;
 mod statfs;
 mod statx;
 
+pub use exec_target::exec_target;
 pub use node::{now as now_ms, of as meta_of};
 pub use perms::{chmod, fchmod, fchmodat};
 pub use perms_at2::fchmodat2;

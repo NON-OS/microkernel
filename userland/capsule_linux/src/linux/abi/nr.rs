@@ -61,6 +61,7 @@ pub const CLONE: u64 = 56;
 pub const FORK: u64 = 57;
 pub const VFORK: u64 = 58;
 pub const EXECVE: u64 = 59;
+pub const EXECVEAT: u64 = 322;
 pub const EXIT: u64 = 60;
 pub const UNAME: u64 = 63;
 pub const FCNTL: u64 = 72;

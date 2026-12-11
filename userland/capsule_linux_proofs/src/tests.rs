@@ -27,6 +27,7 @@ mod boxed;
 mod calls;
 mod chown_found_tests;
 mod committed_policy_tests;
+mod exec_at_tests;
 mod gl_env_tests;
 mod heap_choice_tests;
 mod home_seed_tests;
