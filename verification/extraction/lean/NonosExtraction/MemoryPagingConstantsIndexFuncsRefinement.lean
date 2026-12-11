@@ -21,6 +21,7 @@ them take are stated once in NonosExtraction.Shapes.
 -/
 
 import NonosExtraction.MemoryPagingConstantsIndexFuncs
+import NonosExtraction.Bits
 
 open Aeneas Aeneas.Std Result
 open nonos_x_memory_paging_constants_index_funcs
@@ -47,6 +48,73 @@ theorem the_pt_index_wrapper_is_its_method (a : Std.U64) :
 theorem the_page_offset_wrapper_is_its_method (a : Std.U64) :
     page_offset a = memory.paging.constants.index_funcs.page_offset a := rfl
 
+/-! ### The page-table indices of a virtual address
+
+The page-table walkers (`walk`, `map_page`, `unmap_page`, `translate`) index each
+level 512-entry table with these. Each index is the nine bits of the address
+at the shift of that level, so it is always a valid slot, and none of them fails on
+any address. `page_offset` is the low twelve bits. -/
+
+private theorem shr_u64 (x s : Std.U64) (h : s.val < 64) :
+    ∃ z : Std.U64, x >>> s = ok z ∧ z.val = x.val / 2 ^ s.val := by
+  obtain ⟨z, hz, hv, -⟩ := WP.spec_imp_exists (UScalar.ShiftRight_spec x s (by simpa using h))
+  exact ⟨z, hz, by rw [hv, Nat.shiftRight_eq_div_pow]⟩
+
+private theorem index_at (va s : Std.U64) (k : Nat) (hs : s.val = k) (hk : k < 64) :
+    ∃ i : Std.Usize, (do
+        let i ← va >>> s
+        let i1 ← lift (i &&& memory.paging.constants.pt_index.INDEX_MASK)
+        ok (UScalar.cast .Usize i1)) = ok i ∧
+      i.val = va.val / 2 ^ k % 512 := by
+  obtain ⟨z, hz, hv⟩ := shr_u64 va s (by omega)
+  refine ⟨UScalar.cast .Usize (z &&& memory.paging.constants.pt_index.INDEX_MASK),
+    by simp [hz, lift], ?_⟩
+  rw [UScalar.cast_val_eq, Bits.land_low_mask z _ 9 (by simp [memory.paging.constants.pt_index.INDEX_MASK]), hv, hs]
+  have hw : 9 ≤ UScalarTy.Usize.numBits := by
+    simp [UScalarTy.numBits]; have := System.Platform.numBits_eq; omega
+  rw [Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (Nat.mod_lt _ (Nat.two_pow_pos _))
+    (Nat.pow_le_pow_right (by decide) hw))]
+
+theorem pml4_index_is_bits_39_to_47 (va : Std.U64) :
+    ∃ i : Std.Usize, memory.paging.constants.index_funcs.pml4_index va = ok i ∧
+      i.val = va.val / 2 ^ 39 % 512 ∧ i.val < 512 := by
+  obtain ⟨i, hi, hv⟩ := index_at va memory.paging.constants.pt_index.PML4_SHIFT 39
+    (by simp [memory.paging.constants.pt_index.PML4_SHIFT]) (by decide)
+  exact ⟨i, hi, hv, by omega⟩
+
+theorem pdpt_index_is_bits_30_to_38 (va : Std.U64) :
+    ∃ i : Std.Usize, memory.paging.constants.index_funcs.pdpt_index va = ok i ∧
+      i.val = va.val / 2 ^ 30 % 512 ∧ i.val < 512 := by
+  obtain ⟨i, hi, hv⟩ := index_at va memory.paging.constants.pt_index.PDPT_SHIFT 30
+    (by simp [memory.paging.constants.pt_index.PDPT_SHIFT]) (by decide)
+  exact ⟨i, hi, hv, by omega⟩
+
+theorem pd_index_is_bits_21_to_29 (va : Std.U64) :
+    ∃ i : Std.Usize, memory.paging.constants.index_funcs.pd_index va = ok i ∧
+      i.val = va.val / 2 ^ 21 % 512 ∧ i.val < 512 := by
+  obtain ⟨i, hi, hv⟩ := index_at va memory.paging.constants.pt_index.PD_SHIFT 21
+    (by simp [memory.paging.constants.pt_index.PD_SHIFT]) (by decide)
+  exact ⟨i, hi, hv, by omega⟩
+
+theorem pt_index_is_bits_12_to_20 (va : Std.U64) :
+    ∃ i : Std.Usize, memory.paging.constants.index_funcs.pt_index va = ok i ∧
+      i.val = va.val / 2 ^ 12 % 512 ∧ i.val < 512 := by
+  obtain ⟨i, hi, hv⟩ := index_at va memory.paging.constants.pt_index.PT_SHIFT 12
+    (by simp [memory.paging.constants.pt_index.PT_SHIFT]) (by decide)
+  exact ⟨i, hi, hv, by omega⟩
+
+theorem page_offset_is_low_12_bits (va : Std.U64) :
+    ∃ i : Std.Usize, memory.paging.constants.index_funcs.page_offset va = ok i ∧
+      i.val = va.val % 4096 := by
+  refine ⟨UScalar.cast .Usize (va &&& memory.paging.constants.pt_index.PAGE_OFFSET_MASK),
+    by simp [memory.paging.constants.index_funcs.page_offset, lift], ?_⟩
+  rw [UScalar.cast_val_eq, Bits.land_low_mask va _ 12
+    (by simp [memory.paging.constants.pt_index.PAGE_OFFSET_MASK])]
+  have hw : 12 ≤ UScalarTy.Usize.numBits := by
+    simp [UScalarTy.numBits]; have := System.Platform.numBits_eq; omega
+  rw [Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (Nat.mod_lt _ (Nat.two_pow_pos _))
+    (Nat.pow_le_pow_right (by decide) hw))]
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.MemoryPagingConstantsIndexFuncs.the_pml4_index_wrapper_is_its_method
@@ -54,5 +122,10 @@ theorem the_page_offset_wrapper_is_its_method (a : Std.U64) :
 #print axioms NonosExtraction.MemoryPagingConstantsIndexFuncs.the_pd_index_wrapper_is_its_method
 #print axioms NonosExtraction.MemoryPagingConstantsIndexFuncs.the_pt_index_wrapper_is_its_method
 #print axioms NonosExtraction.MemoryPagingConstantsIndexFuncs.the_page_offset_wrapper_is_its_method
+#print axioms NonosExtraction.MemoryPagingConstantsIndexFuncs.pml4_index_is_bits_39_to_47
+#print axioms NonosExtraction.MemoryPagingConstantsIndexFuncs.pdpt_index_is_bits_30_to_38
+#print axioms NonosExtraction.MemoryPagingConstantsIndexFuncs.pd_index_is_bits_21_to_29
+#print axioms NonosExtraction.MemoryPagingConstantsIndexFuncs.pt_index_is_bits_12_to_20
+#print axioms NonosExtraction.MemoryPagingConstantsIndexFuncs.page_offset_is_low_12_bits
 
 end NonosExtraction.MemoryPagingConstantsIndexFuncs

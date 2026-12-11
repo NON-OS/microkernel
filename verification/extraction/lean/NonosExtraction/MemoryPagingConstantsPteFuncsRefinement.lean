@@ -21,6 +21,7 @@ them take are stated once in NonosExtraction.Shapes.
 -/
 
 import NonosExtraction.MemoryPagingConstantsPteFuncs
+import NonosExtraction.Bits
 
 open Aeneas Aeneas.Std Result
 open nonos_x_memory_paging_constants_pte_funcs
@@ -50,6 +51,95 @@ theorem the_pte_is_executable_wrapper_is_its_method (a : Std.U64) :
 theorem the_pte_is_user_wrapper_is_its_method (a : Std.U64) :
     pte_is_user a = memory.paging.constants.pte_funcs.pte_is_user a := rfl
 
+/-! ### What each reader says about a live x86_64 entry
+
+The page-table manager reads every entry it walks through these six. On the
+x86_64 backend each is one bit of the entry: present is bit 0, writable bit 1,
+user bit 2, a block (huge page) is bit 7 of a present entry, and an entry is
+executable when it is present and NX, bit 63, is clear. The address is bits 12
+to 51, so it is page aligned and below 2^52 whatever else the entry holds. None
+of them fails on any entry. -/
+
+open arch.paging.descriptor in
+private theorem flag_values :
+    flags.PRESENT = ok 1#u64 ∧ flags.WRITABLE = ok 2#u64 ∧ flags.USER = ok 4#u64 ∧
+      flags.HUGE = ok 128#u64 ∧ flags.NO_EXECUTE = ok 9223372036854775808#u64 := by
+  simp only [flags.PRESENT, flags.WRITABLE, flags.USER, flags.HUGE, flags.NO_EXECUTE]
+  refine ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+private theorem bit (e : Std.U64) (m : Std.U64) (k : Nat) (hm : m.val = 2 ^ k) :
+    (e &&& m != 0#u64) = e.val.testBit k := Bits.reads_bit e m 0#u64 k hm rfl
+
+theorem pte_is_present_is_bit_0 (pte : Std.U64) :
+    memory.paging.constants.pte_funcs.pte_is_present pte = ok (pte.val.testBit 0) := by
+  simp [memory.paging.constants.pte_funcs.pte_is_present,
+    arch.paging.descriptor.backend.is_present, flag_values.1, lift, bit pte 1#u64 0 rfl]
+
+theorem pte_is_writable_is_bit_1 (pte : Std.U64) :
+    memory.paging.constants.pte_funcs.pte_is_writable pte = ok (pte.val.testBit 1) := by
+  simp [memory.paging.constants.pte_funcs.pte_is_writable,
+    arch.paging.descriptor.backend.is_writable, flag_values.2.1, lift, bit pte 2#u64 1 rfl]
+
+theorem pte_is_user_is_bit_2 (pte : Std.U64) :
+    memory.paging.constants.pte_funcs.pte_is_user pte = ok (pte.val.testBit 2) := by
+  simp [memory.paging.constants.pte_funcs.pte_is_user,
+    arch.paging.descriptor.backend.is_user, flag_values.2.2.1, lift, bit pte 4#u64 2 rfl]
+
+theorem pte_is_huge_is_present_and_bit_7 (pte : Std.U64) :
+    memory.paging.constants.pte_funcs.pte_is_huge pte =
+      ok (pte.val.testBit 0 && pte.val.testBit 7) := by
+  simp only [memory.paging.constants.pte_funcs.pte_is_huge,
+    arch.paging.descriptor.backend.is_block, arch.paging.descriptor.backend.is_present,
+    flag_values.1, flag_values.2.2.2.1, lift, bind_tc_ok, bit pte 1#u64 0 rfl,
+    bit pte 128#u64 7 rfl]
+  cases pte.val.testBit 0 <;> simp
+
+theorem pte_is_executable_is_present_and_not_nx (pte : Std.U64) :
+    memory.paging.constants.pte_funcs.pte_is_executable pte =
+      ok (pte.val.testBit 0 && !pte.val.testBit 63) := by
+  have hz : decide (pte &&& 9223372036854775808#u64 = 0#u64) = !pte.val.testBit 63 := by
+    rw [← bit pte 9223372036854775808#u64 63 rfl]
+    by_cases h : pte &&& 9223372036854775808#u64 = 0#u64 <;> simp [h]
+  simp only [memory.paging.constants.pte_funcs.pte_is_executable,
+    arch.paging.descriptor.backend.is_executable, arch.paging.descriptor.backend.is_present,
+    flag_values.1, flag_values.2.2.2.2, lift, bind_tc_ok, bit pte 1#u64 0 rfl]
+  cases pte.val.testBit 0 <;> simp [hz]
+
+private theorem addr_mask_bits (i : Nat) :
+    (4503599627366400 : Nat).testBit i = (decide (12 ≤ i) && decide (i < 52)) := by
+  have : (4503599627366400 : Nat) = (2 ^ 40 - 1) * 2 ^ 12 := by norm_num
+  rw [this, Nat.testBit_mul_two_pow, Nat.testBit_two_pow_sub_one]
+  by_cases h : 12 ≤ i
+  · simp [h]; omega
+  · simp [h]
+
+/-- The frame address an entry names is bits 12 to 51 of it and nothing else. -/
+theorem pte_address_is_bits_12_to_51 (pte : Std.U64) :
+    ∃ a : Std.U64, memory.paging.constants.pte_funcs.pte_address pte = ok a ∧
+      ∀ i, a.val.testBit i = (decide (12 ≤ i) && decide (i < 52) && pte.val.testBit i) := by
+  refine ⟨pte &&& arch.paging.descriptor.backend.ADDR_MASK, by
+    simp [memory.paging.constants.pte_funcs.pte_address, arch.paging.descriptor.backend.address], ?_⟩
+  intro i
+  rw [UScalar.val_and, Nat.testBit_and]
+  simp only [arch.paging.descriptor.backend.ADDR_MASK]
+  rw [show (4503599627366400#u64 : Std.U64).val = 4503599627366400 from rfl, addr_mask_bits]
+  cases pte.val.testBit i <;> simp [Bool.and_comm]
+
+/-- So the frame address is page aligned and below 2^52. -/
+theorem pte_address_is_aligned_and_below_2_pow_52 (pte : Std.U64) :
+    ∃ a : Std.U64, memory.paging.constants.pte_funcs.pte_address pte = ok a ∧
+      a.val % 4096 = 0 ∧ a.val < 2 ^ 52 := by
+  obtain ⟨a, ha, hb⟩ := pte_address_is_bits_12_to_51 pte
+  refine ⟨a, ha, ?_, ?_⟩
+  · have : a.val % 2 ^ 12 = 0 := by
+      apply Nat.eq_of_testBit_eq; intro i
+      rw [Nat.testBit_mod_two_pow, hb]
+      by_cases h : i < 12 <;> simp [h]
+    simpa using this
+  · apply Nat.lt_pow_two_of_testBit
+    intro i hi
+    rw [hb]; simp; omega
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.MemoryPagingConstantsPteFuncs.the_pte_is_present_wrapper_is_its_method
@@ -58,5 +148,12 @@ theorem the_pte_is_user_wrapper_is_its_method (a : Std.U64) :
 #print axioms NonosExtraction.MemoryPagingConstantsPteFuncs.the_pte_is_writable_wrapper_is_its_method
 #print axioms NonosExtraction.MemoryPagingConstantsPteFuncs.the_pte_is_executable_wrapper_is_its_method
 #print axioms NonosExtraction.MemoryPagingConstantsPteFuncs.the_pte_is_user_wrapper_is_its_method
+#print axioms NonosExtraction.MemoryPagingConstantsPteFuncs.pte_is_present_is_bit_0
+#print axioms NonosExtraction.MemoryPagingConstantsPteFuncs.pte_is_writable_is_bit_1
+#print axioms NonosExtraction.MemoryPagingConstantsPteFuncs.pte_is_user_is_bit_2
+#print axioms NonosExtraction.MemoryPagingConstantsPteFuncs.pte_is_huge_is_present_and_bit_7
+#print axioms NonosExtraction.MemoryPagingConstantsPteFuncs.pte_is_executable_is_present_and_not_nx
+#print axioms NonosExtraction.MemoryPagingConstantsPteFuncs.pte_address_is_bits_12_to_51
+#print axioms NonosExtraction.MemoryPagingConstantsPteFuncs.pte_address_is_aligned_and_below_2_pow_52
 
 end NonosExtraction.MemoryPagingConstantsPteFuncs
