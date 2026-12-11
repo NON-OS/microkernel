@@ -26,6 +26,7 @@ extern crate alloc;
 
 pub mod avatar;
 pub mod bloom;
+pub mod cache;
 pub mod building;
 pub mod chunks;
 pub mod conduit;

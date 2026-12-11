@@ -23,6 +23,7 @@ mod blueprint;
 mod bounds;
 mod egress;
 mod grade;
+mod lit_cache;
 mod neon;
 mod present;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
