@@ -44,8 +44,12 @@ to be proved of `add`.
 - Module: a new `NonosExtraction/CapCoreRevokeRefinement.lean` over
   `ModCapabilitiesCoreStep`, beside `CapCoreRefinesRefinement.lean`, whose
   `abs` it uses.
-- Caller: `sys_cap_revoke`, through `capabilities::core::step`. Copy, Mint,
-  Move and Delete are proved against `Formal.Cap.Step`; Revoke is the one operation of the capability core that is not.
+- Caller: none in the image yet. The capability core is the target object
+  model (`formal/SCOREBOARD.md`); the current `sys_cap_revoke` clears a mask of
+  capability bits, and its rule is proved in
+  `formal/Formal/Proofs/Revoke.lean`. This refinement holds for the core
+  that replaces it. Copy, Mint, Move and Delete are proved against
+  `Formal.Cap.Step`; Revoke is the one operation of the core that is not.
 - The proof goes in four steps, each a theorem of its own:
   1. `is_desc_spec`: `is_desc(t, fuel, x, a)` answers whether `x` reaches
      `a` within `fuel` parent links through what `get` reads.
