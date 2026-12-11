@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Zeroing secrets so the optimiser cannot drop the stores.
 
 pub fn wipe(bytes: &mut [u8]) {
@@ -24,4 +23,14 @@ pub fn wipe(bytes: &mut [u8]) {
         unsafe { core::ptr::write_volatile(byte, 0) };
     }
     core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+}
+
+/// A secret held on the stack, wiped when it goes out of scope by any path,
+/// an early return included.
+pub struct Wiped<const N: usize>(pub [u8; N]);
+
+impl<const N: usize> Drop for Wiped<N> {
+    fn drop(&mut self) {
+        wipe(&mut self.0);
+    }
 }

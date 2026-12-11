@@ -31,7 +31,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let Some(gateway) = TABLE.lock().with_mut(pid, id, |s| s.gateway.identity) else {
         return respond(pid, OP_ADDRESS, E_NO_SESSION, req.request_id, 0, tx);
     };
-    let (Some(identity), Some(encryption)) = (client_identity(), client_encryption()) else {
+    let (Some(identity), Ok(encryption)) = (client_identity(), client_encryption()) else {
         return respond(pid, OP_ADDRESS, E_CRYPTO, req.request_id, 0, tx);
     };
     if tx.len() < 20 + 96 {

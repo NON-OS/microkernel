@@ -21,7 +21,7 @@
 
 use crate::crypto::x25519_public;
 use crate::message::{data_of, prepare_built, repliable_data, ACK_OVERHEAD, PLAINTEXT_PER_PACKET};
-use crate::payload::{build_payload, open_payload};
+use crate::payload::{build_payload, open_payload, Unopened};
 use crate::reply::{Collected, Reassembly};
 
 const SECRET: [u8; 32] = [0x42; 32];
@@ -58,7 +58,8 @@ fn a_payload_sealed_to_another_key_does_not_reassemble() {
     assert_ne!(opened.fragment, packets.fragments[0]);
     let mut pending = Reassembly::new();
     assert!(!matches!(pending.collect(&opened.fragment, 0), Collected::Complete(_)));
-    assert!(open_payload(&sealed[..ACK_OVERHEAD + 32], &SECRET).is_none(), "nothing past the key");
+    let short = open_payload(&sealed[..ACK_OVERHEAD + 32], &SECRET).err();
+    assert_eq!(short, Some(Unopened::Short), "nothing past the key");
 }
 
 #[test]

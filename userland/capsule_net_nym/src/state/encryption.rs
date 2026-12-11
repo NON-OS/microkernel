@@ -39,15 +39,17 @@ impl Drop for EncryptionKey {
     }
 }
 
-/// The key, generating one if there is none yet.
-pub fn client_encryption() -> Option<EncryptionKey> {
+/// The key, generating one if there is none yet, or why none could be
+/// made. A half-made key is wiped as it drops.
+pub fn client_encryption() -> Result<EncryptionKey, &'static str> {
     let mut slot = KEY.lock();
     if let Some(key) = slot.as_ref() {
-        return Some(key.clone());
+        return Ok(key.clone());
     }
     let mut key = EncryptionKey { secret: [0u8; 32], public: [0u8; 32] };
-    fill_random(&mut key.secret).ok()?;
-    x25519_public(&key.secret, &mut key.public).ok()?;
+    fill_random(&mut key.secret).map_err(|_| "no randomness for the encryption key")?;
+    x25519_public(&key.secret, &mut key.public)
+        .map_err(|_| "the encryption key has no public half")?;
     *slot = Some(key.clone());
-    Some(key)
+    Ok(key)
 }

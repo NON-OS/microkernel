@@ -23,4 +23,4 @@ pub mod open;
 pub mod shared;
 
 pub use build::build_payload;
-pub use open::open_payload;
+pub use open::{open_payload, Unopened};

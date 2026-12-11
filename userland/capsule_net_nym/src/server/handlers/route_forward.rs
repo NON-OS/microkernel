@@ -25,7 +25,7 @@ use spin::Mutex;
 
 use crate::message::data_of;
 use crate::mixnet::frame_mix_packet;
-use crate::payload::open_payload;
+use crate::payload::{open_payload, Unopened};
 use crate::reply::{Collected, Reassembly};
 use crate::server::{enqueue, Done, Frame};
 use crate::state::client_encryption;
@@ -40,8 +40,23 @@ const ACK_ADDRESS: usize = crate::ack::PADDED_ADDRESS_BYTES;
 
 /// Takes `payload` if it was sealed to this client; false when it was not.
 pub fn route_forward(payload: &[u8]) -> bool {
-    let Some(key) = client_encryption() else { return false };
-    let Some(opened) = open_payload(payload, &key.secret) else { return false };
+    let key = match client_encryption() {
+        Ok(key) => key,
+        Err(why) => {
+            trace::say(why.as_bytes());
+            return false;
+        }
+    };
+    // A payload too short, or whose agreement fails, was not sealed to this
+    // client; one whose key cannot be derived is the fault of this client.
+    let opened = match open_payload(payload, &key.secret) {
+        Ok(opened) => opened,
+        Err(Unopened::Derive) => {
+            trace::say(b"a forward payload's key could not be derived");
+            return false;
+        }
+        Err(Unopened::Short | Unopened::Agreement) => return false,
+    };
     let mut pending = PENDING.lock();
     let message = match pending.collect(&opened.fragment, mk_uptime_ms()) {
         Collected::Complete(message) => message,
