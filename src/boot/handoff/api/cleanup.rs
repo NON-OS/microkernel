@@ -34,7 +34,7 @@ pub fn wipe_boot_seed() {
         if ptr.is_null() {
             return;
         }
-        // SAFETY: eKisNonos <ekisanon@proton.me> - `BOOT_HANDOFF` holds the bootloader
+        // SAFETY: `BOOT_HANDOFF` holds the bootloader
         // handoff page, mapped for the life of the kernel, and this is the
         // only writer of the seed field after the CSPRNG has consumed it.
         unsafe {
@@ -48,7 +48,7 @@ pub fn wipe_boot_seed() {
 /// read again.
 fn wipe_seed(seed: &mut [u8; 32]) {
     for b in seed.iter_mut() {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - `b` is a live byte of the handoff seed
+        // SAFETY: `b` is a live byte of the handoff seed
         // array borrowed mutably above.
         unsafe {
             ptr::write_volatile(b, 0);
