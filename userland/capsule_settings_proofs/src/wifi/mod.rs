@@ -20,4 +20,4 @@ pub mod pending_tick;
 #[path = "../../../capsule_settings/src/wifi/station.rs"]
 pub mod station;
 #[path = "../../../capsule_settings/src/wifi/station_words.rs"]
-mod station_words;
+pub(crate) mod station_words;

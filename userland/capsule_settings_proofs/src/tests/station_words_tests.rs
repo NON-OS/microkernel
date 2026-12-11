@@ -16,8 +16,8 @@
 //! The Network page words for each address source, and its rows: none
 //! when there is nothing to say, one with a note line for Hyper-V address.
 
-use super::station_tests::station::{rows, said};
-use super::station_tests::station_words::HYPER_V;
+use crate::wifi::station::{rows, said};
+use crate::wifi::station_words::HYPER_V;
 
 #[test]
 fn each_source_has_its_words() {

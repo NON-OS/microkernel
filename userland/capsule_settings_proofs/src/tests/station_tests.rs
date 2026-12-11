@@ -20,16 +20,12 @@
 mod counters;
 #[path = "../../../nonos_usbnet/src/nnet/encode.rs"]
 pub mod encode;
-#[path = "../../../capsule_settings/src/wifi/station.rs"]
-pub(super) mod station;
-#[path = "../../../capsule_settings/src/wifi/station_words.rs"]
-pub(super) mod station_words;
 #[path = "../../../nonos_usbnet/src/nnet/stats.rs"]
 pub mod stats;
 #[path = "../../../nonos_usbnet/src/nnet/wire.rs"]
 pub mod wire;
 
-use station::{station_of, stats_request, REPLY_LEN};
+use crate::wifi::station::{station_of, stats_request, REPLY_LEN};
 
 fn answer(id: u32, source: u32, status: i32) -> Vec<u8> {
     let req = wire::decode(&stats_request(id)).expect("the driver reads our request");

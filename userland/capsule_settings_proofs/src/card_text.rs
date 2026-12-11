@@ -16,11 +16,7 @@
 //! The Settings card text and the widths it is laid out in: the tokens, the
 //! note breaker and the window the capsule asks for, as the capsule has them.
 
-#[path = "../../capsule_settings/src/settings/ui/field_note_system.rs"]
-pub mod field_note_system;
-#[path = "../../capsule_settings/src/settings/manifest.rs"]
-pub mod manifest;
-#[path = "../../capsule_settings/src/settings/ui/metrics.rs"]
-pub mod metrics;
-#[path = "../../capsule_settings/src/settings/ui/note_wrap.rs"]
-pub mod note_wrap;
+// The settings mount (settings_schema.rs, settings_ui.rs) carries each of
+// these; they are named here, not mounted a second time.
+pub use crate::settings::manifest;
+pub use crate::settings::ui::{field_note_system, metrics, note_wrap};

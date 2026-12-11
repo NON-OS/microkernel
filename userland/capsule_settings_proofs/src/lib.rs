@@ -45,8 +45,7 @@ pub mod settings;
 pub mod bluetooth;
 
 // The notes under the rows a person sets, Sound among them.
-#[path = "../../capsule_settings/src/settings/ui/field_note_user.rs"]
-pub mod field_note_user;
+pub use settings::ui::field_note_user;
 
 pub mod card_text;
 
