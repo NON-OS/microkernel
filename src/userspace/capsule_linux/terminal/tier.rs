@@ -51,13 +51,22 @@ const TIERS: [&str; 20] = [
 /// The tier `word` names, as an index into the allowlist, or `None` for any
 /// word outside it. NUL bytes after the word are not part of it.
 pub(super) fn parse(word: &[u8]) -> Option<u8> {
-    let end = word.iter().rposition(|&b| b != 0).map_or(0, |i| i + 1);
+    let mut end = word.len();
+    while end > 0 && word[end - 1] == 0 {
+        end -= 1;
+    }
     let word = &word[..end];
     if word.is_empty() {
         return Some(0);
     }
-    let i = TIERS.iter().position(|t| t.as_bytes() == word)?;
-    u8::try_from(i).ok()
+    let mut i = 0;
+    while i < TIERS.len() {
+        if TIERS[i].as_bytes() == word {
+            return u8::try_from(i).ok();
+        }
+        i += 1;
+    }
+    None
 }
 
 /// The run request for tier `index`, as the personality reads it with

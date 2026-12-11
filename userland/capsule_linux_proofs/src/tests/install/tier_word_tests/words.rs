@@ -32,4 +32,9 @@ fn every_word_the_kernel_takes_is_a_shipped_tier() {
     assert_eq!(parse(b""), Some(0));
     assert_eq!(parse(b"small\0\0"), Some(0));
     assert_eq!(parse(b"window"), None);
+    // Only trailing NULs end a word: all NULs is the empty word, one inside
+    // is part of it, and a word outside the list stays outside with them.
+    assert_eq!(parse(b"\0\0"), Some(0));
+    assert_eq!(parse(b"sm\0all"), None);
+    assert_eq!(parse(b"window\0"), None);
 }
