@@ -13,12 +13,7 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Every committed steps file a drive or a lane reads, parsed as nonos-drive
-takes it: each step a kind it knows with an argument of the right shape,
-every typed character one a key types, and every file that boots to the
-desktop unlocking the boot lock screen first: the passphrase, Enter, at
-least 30 s for its hash, then Esc for the install offer of the live session.
-Recorded evidence under docs/ is what a past run did, and is left as it was."""
+"""Check the step syntax and the unlock sequence of every drive script."""
 
 import re
 import sys
