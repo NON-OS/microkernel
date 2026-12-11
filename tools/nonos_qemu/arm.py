@@ -16,7 +16,7 @@
 """The aarch64 machine (--arch aarch64): QEMU virt with a GICv3, an SMMUv3
 and edk2 (AAVMF) booting an ESP directory, as the esp cells of
 scripts/check_aarch64_boot.py boot it, with the devices of a desktop:
-virtio-gpu at the screen size, a virtio keyboard and tablet, and an RNG,
+a virtio boot disk, GPU at the screen size, keyboard, tablet and RNG,
 each behind the SMMU (iommu.THROUGH), since the kernel confines every
 bus master to a domain and refuses one it cannot confine. The serial
 console, the QMP socket and the display modes are those of the x86_64
@@ -88,7 +88,8 @@ def command(esp, target, mem, smp, size, serial, to_file, display):
                                  f"target/esp-aarch64 from make nonos-mk-arm-esp: {esp}")
     return ["qemu-system-aarch64", "-machine", "virt,gic-version=3,acpi=off,iommu=smmuv3", *accel(),
             "-m", mem, "-smp", str(smp), *firmware(target),
-            "-drive", f"format=raw,file=fat:rw:{os.path.abspath(esp)}",
+            "-drive", f"if=none,id=esp,format=raw,file=fat:rw:{os.path.abspath(esp)}",
+            "-device", f"virtio-blk-pci,drive=esp{THROUGH}",
             *devices(os.path.join(target, "qmp.sock"), size),
             *machine.serial(serial, to_file), *display, "-no-reboot"]
 

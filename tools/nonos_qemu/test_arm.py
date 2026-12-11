@@ -72,7 +72,8 @@ class Command(unittest.TestCase):
         self.assertIn("virt,gic-version=3,acpi=off,iommu=smmuv3", c)
         self.assertIn("virtio-gpu-pci,xres=1920,yres=1080,disable-legacy=on,iommu_platform=on", c)
         self.assertIn("virtio-tablet-pci,disable-legacy=on,iommu_platform=on", c)
-        self.assertIn(f"format=raw,file=fat:rw:{os.path.abspath(self.esp)}", c)
+        self.assertIn(f"if=none,id=esp,format=raw,file=fat:rw:{os.path.abspath(self.esp)}", c)
+        self.assertIn("virtio-blk-pci,drive=esp,disable-legacy=on,iommu_platform=on", c)
 
     def test_an_image_that_is_not_a_directory_is_refused(self):
         with self.assertRaises(NotADirectoryError):
