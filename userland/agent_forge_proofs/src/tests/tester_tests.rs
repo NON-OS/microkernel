@@ -123,3 +123,15 @@ fn a_tester_test_that_never_reaches_the_code_is_not_held_against_it() {
     assert!(!unreached("E       AssertionError: assert 'a-b' == 'ab'"));
     assert!(!unreached("FAIL - hello world\n  expected: [3]\n  actual:   []"));
 }
+
+#[test]
+fn only_an_assertion_on_the_code_is_evidence() {
+    use agent_forge::check::evidence;
+    let py = "/tmp/added/test_extra.py";
+    assert!(evidence(py, "E       AssertionError: assert 'a-b' == 'ab'"));
+    assert!(evidence(py, "    def test_x():\n>       assert f(1) == 2\nE       assert 3 == 2"));
+    assert!(!evidence(py, "E       TypeError: test_x() missing 1 required positional argument"));
+    assert!(!evidence(py, "no tests ran in 0.00s"));
+    assert!(evidence("/tmp/added/test_extra.sh", "FAIL - hello world"));
+    assert!(!evidence("/tmp/added/test_extra.sh", "sh: 1: NameError"));
+}

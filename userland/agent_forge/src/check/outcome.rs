@@ -80,3 +80,17 @@ pub fn unreached(output: &str) -> bool {
     .iter()
     .any(|m| output.contains(m))
 }
+
+/// A failure of the file of the tester at `path` that is evidence about the code:
+/// for Python and JavaScript, an assertion that ran against it and failed;
+/// for a shell test, which has no such mark, any failure that reached it.
+pub fn evidence(path: &str, output: &str) -> bool {
+    if unreached(output) {
+        return false;
+    }
+    match path.rsplit_once('.').map(|(_, e)| e) {
+        Some("py") => output.contains("AssertionError") || output.contains("\nE       assert "),
+        Some("js" | "mjs") => output.contains("AssertionError"),
+        _ => true,
+    }
+}

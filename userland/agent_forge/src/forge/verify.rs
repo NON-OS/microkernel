@@ -27,7 +27,7 @@ use agent_graph::Role;
 use super::error::ForgeError;
 use super::steps::{Step, Work};
 use crate::agents::{edits, tester};
-use crate::check::{failures, parses, run_tests, unreached, Score};
+use crate::check::{evidence, failures, parses, run_tests, Score};
 use crate::engine::Engine;
 use crate::jail::Boxed;
 use crate::tree::Tree;
@@ -98,9 +98,9 @@ pub fn test<E: Engine>(
             let path = format!("{ADDED}/{name}");
             if parses(&boxed, &path) {
                 added = run_tests(&boxed, &[path]);
-                // A test that cannot reach the code, when the sealed tests
-                // already did, is the mistake of the tester, not those of the change.
-                added.retain(|o| o.passed || !unreached(&o.output));
+                // A failure that is not an assertion on the code, when the
+                // sealed tests already ran it, is the mistake of the tester.
+                added.retain(|o| o.passed || evidence(&o.path, &o.output));
             }
             w.spent(i, n, 0, since)?;
         }
