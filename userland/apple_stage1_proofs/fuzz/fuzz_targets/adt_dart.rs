@@ -21,7 +21,8 @@
 //! machine reads back, by the finder of the kernel, as exactly the windows
 //! the stage kept, each with the phandle the stage gave it; every kept
 //! the phandle of mapper resolves to the `iommus` of its own DART and stream;
-//! and MTP is written only when read whole and behind a DART kept.
+//! MTP is written only when read whole and behind a DART kept; and the
+//! watchdog kept holds its registers and reads back as written.
 
 #![no_main]
 
@@ -30,6 +31,7 @@ use std::sync::OnceLock;
 use apple_stage1_proofs::adt::Adt;
 use apple_stage1_proofs::adt_dart::{PHANDLE_BASE, STREAMS};
 use apple_stage1_proofs::arch::fdt::find::dart as kernel_dart;
+use apple_stage1_proofs::arch::fdt::find::wdt as kernel_wdt;
 use apple_stage1_proofs::arch::fdt::parser::Fdt;
 use apple_stage1_proofs::fixture::*;
 use apple_stage1_proofs::kernel_tree::{self, Plan};
@@ -99,6 +101,11 @@ fn seed() -> &'static [u8] {
         let io = at(&mut t, &["arm-io"]);
         io.children.push(node("mtp", mtp_props, vec![]));
         io.children.push(node("dockchannel-mtp", dc, vec![transport]));
+        let wdt = vec![
+            ("compatible", strs(&["wdt,t8142", "wdt,s5l8960x"])),
+            ("reg", u64s(&[0x782b_0000, 0x4000, 0x782b_c230, 4])),
+        ];
+        io.children.push(node("wdt", wdt, vec![]));
         bytes(&t)
     })
 }
@@ -128,6 +135,12 @@ fuzz_target!(|data: &[u8]| {
     let (mut out, mut strings) = (vec![0u8; 65536], vec![0u8; 4096]);
     let Ok(len) = kernel_tree::write(&m, &PLAN, &mut out, &mut strings) else { return };
     let fdt = Fdt::from_bytes(&out[..len]).expect("the stage's own tree parses");
+    // The watchdog the stage keeps holds its registers and is read back
+    // by the finder of the kernel as it was written.
+    if let Some((base, size)) = m.wdt {
+        assert!(size >= 0x20 && base.checked_add(size).is_some());
+    }
+    assert_eq!(kernel_wdt::find(&fdt).ok().flatten(), m.wdt, "the watchdog read back");
     // MTP is written only behind a DART the stage kept, its FIFO in range.
     let written = fdt.nodes().flatten().any(|n| n.name.starts_with(b"input@"));
     match &m.mtp {
