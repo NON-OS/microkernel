@@ -23,11 +23,11 @@ structure arch.x86_64.acpi.parser.other.dmar_ioapic.IoapicScope where
   path : Array (Std.U8 × Std.U8) 4#usize
   path_len : Std.U8
 
-/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source::arch::x86_64::acpi::parser::other::dmar_ioapic_source::source_id::closure]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_ioapic_source.rs', lines 27:56-27:81 -/
-@[reducible]
-def arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id.closure (T0 :
-  Type) :=
-Unit
+/-- Trait declaration: [nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source::arch::x86_64::acpi::parser::other::dmar_ioapic_source::Secondary]
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_ioapic_source.rs', lines 25:0-27:1
+    Visibility: public -/
+structure arch.x86_64.acpi.parser.other.dmar_ioapic_source.Secondary (Self :
+  Type) where
+  secondary : Self → Std.U8 → Std.U8 → Std.U8 → Result (Option Std.U8)
 
 end nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source

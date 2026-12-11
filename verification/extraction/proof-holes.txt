@@ -3,7 +3,6 @@
 # Each is explained, with what closes it, in holes.md.
 # The list may only shrink (tools/ratchets/proof_holes.py).
 ModArchX8664AcpiDevicesI2cWalk/Funs arch.x86_64.acpi.devices.i2c.walk.devices
-ModArchX8664AcpiParserOtherDmarIoapicSource/Funs arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id
 ModArchX8664AcpiTablesRsdpExtended/Funs arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.validate_extended_checksum
 ModArchX8664CpuXstate/Funs arch.x86_64.cpu.xstate.record_boot
 ModArchX8664SyscallManagerInit/Funs arch.x86_64.syscall.manager.init.init

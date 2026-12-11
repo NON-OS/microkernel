@@ -35,23 +35,26 @@ pub fn source_id<S: Secondary>(s: &IoapicScope, bridges: &S) -> Option<u16> {
         return None;
     }
     let mut i = 0;
+    let mut valid = true;
     while i < n {
         let (d, f) = s.path[i];
-        if d > 31 || f > 7 {
-            return None;
-        }
+        valid = valid && d <= 31 && f <= 7;
         i += 1;
     }
-    let mut bus = s.start_bus;
+    if !valid {
+        return None;
+    }
+    let mut bus = Some(s.start_bus);
     let mut i = 0;
     while i + 1 < n {
         let (d, f) = s.path[i];
-        bus = match bridges.secondary(bus, d, f) {
-            Some(b) => b,
-            None => return None,
+        bus = match bus {
+            Some(b) => bridges.secondary(b, d, f),
+            None => None,
         };
         i += 1;
     }
+    let bus = bus?;
     let (d, f) = s.path[n - 1];
     Some((bus as u16) << 8 | (d as u16) << 3 | f as u16)
 }

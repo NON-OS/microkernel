@@ -25,80 +25,128 @@ namespace nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source
 @[global_simps, irreducible]
 def arch.x86_64.acpi.parser.other.dmar_scope.MAX_PATH : Std.Usize := 4#usize
 
-/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source::arch::x86_64::acpi::parser::other::dmar_ioapic_source::source_id::{impl core::ops::function::FnMut<(&'_ (u8, u8),), bool> for nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source::arch::x86_64::acpi::parser::other::dmar_ioapic_source::source_id::closure<T0>}::call_mut]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_ioapic_source.rs', lines 27:56-27:81 -/
-def
-  arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU8U8Bool.call_mut
-  {T0 : Type} (coreopsfunctionFnT0TupleU8U8U8OptionU8Inst :
-  core.ops.function.Fn T0 (Std.U8 × Std.U8 × Std.U8) (Option Std.U8))
-  (c : arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id.closure T0)
-  (tupled_args : (Std.U8 × Std.U8)) :
-  Result (Bool ×
-    (arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id.closure T0))
+/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source::arch::x86_64::acpi::parser::other::dmar_ioapic_source::source_id]: loop body 0:
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_ioapic_source.rs', lines 39:4-43:5
+    Visibility: public -/
+@[rust_loop_body]
+def arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id_loop0.body
+  (a : Array (Std.U8 × Std.U8) 4#usize) (n : Std.Usize) (i : Std.Usize)
+  (valid : Bool) :
+  Result (ControlFlow (Std.Usize × Bool) Bool)
   := do
-  let (d, f) := tupled_args
-  if d > 31#u8
-  then ok (true, c)
-  else ok (f > 7#u8, c)
+  if i < n
+  then
+    let p ← Array.index_usize a i
+    let (d, _) := p
+    let (_, f) := p
+    let valid1 ←
+      if valid
+      then if d <= 31#u8
+           then ok (f <= 7#u8)
+           else ok false
+      else ok false
+    let i1 ← i + 1#usize
+    ok (cont (i1, valid1))
+  else ok (done valid)
 
-/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source::arch::x86_64::acpi::parser::other::dmar_ioapic_source::source_id::{impl core::ops::function::FnOnce<(&'_ (u8, u8),), bool> for nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source::arch::x86_64::acpi::parser::other::dmar_ioapic_source::source_id::closure<T0>}::call_once]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_ioapic_source.rs', lines 27:56-27:81 -/
-def
-  arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU8U8Bool.call_once
-  {T0 : Type} (coreopsfunctionFnT0TupleU8U8U8OptionU8Inst :
-  core.ops.function.Fn T0 (Std.U8 × Std.U8 × Std.U8) (Option Std.U8))
-  (c : arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id.closure T0)
-  (p : (Std.U8 × Std.U8)) :
+/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source::arch::x86_64::acpi::parser::other::dmar_ioapic_source::source_id]: loop 0:
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_ioapic_source.rs', lines 39:4-43:5
+    Visibility: public -/
+@[rust_loop]
+def arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id_loop0
+  (a : Array (Std.U8 × Std.U8) 4#usize) (n : Std.Usize) (i : Std.Usize)
+  (valid : Bool) :
   Result Bool
   := do
-  let (b, _) ←
-    arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU8U8Bool.call_mut
-      coreopsfunctionFnT0TupleU8U8U8OptionU8Inst c p
-  ok b
+  loop
+    (fun (i1, valid1) =>
+      arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id_loop0.body a n
+      i1 valid1)
+    (i, valid)
 
-/-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source::arch::x86_64::acpi::parser::other::dmar_ioapic_source::source_id::{impl core::ops::function::FnOnce<(&'_ (u8, u8),), bool> for nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source::arch::x86_64::acpi::parser::other::dmar_ioapic_source::source_id::closure<T0>}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_ioapic_source.rs', lines 27:56-27:81 -/
-@[reducible]
-def
-  arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU8U8Bool
-  {T0 : Type} (coreopsfunctionFnT0TupleU8U8U8OptionU8Inst :
-  core.ops.function.Fn T0 (Std.U8 × Std.U8 × Std.U8) (Option Std.U8)) :
-  core.ops.function.FnOnce
-  (arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id.closure T0)
-  (Std.U8 × Std.U8) Bool := {
-  call_once :=
-    arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU8U8Bool.call_once
-    coreopsfunctionFnT0TupleU8U8U8OptionU8Inst
-}
+/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source::arch::x86_64::acpi::parser::other::dmar_ioapic_source::source_id]: loop body 1:
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_ioapic_source.rs', lines 49:4-56:5
+    Visibility: public -/
+@[rust_loop_body]
+def arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id_loop1.body
+  {S : Type} (SecondaryInst :
+  arch.x86_64.acpi.parser.other.dmar_ioapic_source.Secondary S)
+  (a : Array (Std.U8 × Std.U8) 4#usize) (bridges : S) (n : Std.Usize)
+  (bus : Option Std.U8) (i : Std.Usize) :
+  Result (ControlFlow ((Option Std.U8) × Std.Usize) (Option Std.U8))
+  := do
+  let i1 ← i + 1#usize
+  if i1 < n
+  then
+    let p ← Array.index_usize a i
+    let (d, _) := p
+    let (_, f) := p
+    let bus1 ←
+      match bus with
+      | none => ok none
+      | some b => SecondaryInst.secondary bridges b d f
+    ok (cont (bus1, i1))
+  else ok (done bus)
 
-/-- Trait implementation: [nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source::arch::x86_64::acpi::parser::other::dmar_ioapic_source::source_id::{impl core::ops::function::FnMut<(&'_ (u8, u8),), bool> for nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source::arch::x86_64::acpi::parser::other::dmar_ioapic_source::source_id::closure<T0>}]
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_ioapic_source.rs', lines 27:56-27:81 -/
-@[reducible]
-def
-  arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU8U8Bool
-  {T0 : Type} (coreopsfunctionFnT0TupleU8U8U8OptionU8Inst :
-  core.ops.function.Fn T0 (Std.U8 × Std.U8 × Std.U8) (Option Std.U8)) :
-  core.ops.function.FnMut
-  (arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id.closure T0)
-  (Std.U8 × Std.U8) Bool := {
-  FnOnceInst :=
-    arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU8U8Bool
-    coreopsfunctionFnT0TupleU8U8U8OptionU8Inst
-  call_mut :=
-    arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU8U8Bool.call_mut
-    coreopsfunctionFnT0TupleU8U8U8OptionU8Inst
-}
+/-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source::arch::x86_64::acpi::parser::other::dmar_ioapic_source::source_id]: loop 1:
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_ioapic_source.rs', lines 49:4-56:5
+    Visibility: public -/
+@[rust_loop]
+def arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id_loop1
+  {S : Type} (SecondaryInst :
+  arch.x86_64.acpi.parser.other.dmar_ioapic_source.Secondary S)
+  (a : Array (Std.U8 × Std.U8) 4#usize) (bridges : S) (n : Std.Usize)
+  (bus : Option Std.U8) (i : Std.Usize) :
+  Result (Option Std.U8)
+  := do
+  loop
+    (fun (bus1, i1) =>
+      arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id_loop1.body
+      SecondaryInst a bridges n bus1 i1)
+    (bus, i)
 
 /-- [nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source::arch::x86_64::acpi::parser::other::dmar_ioapic_source::source_id]:
-    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_ioapic_source.rs', lines 25:0-36:1
+    Source: 'src/arch/x86_64/acpi/parser/other/../../../../../../../../../../src/arch/x86_64/acpi/parser/other/dmar_ioapic_source.rs', lines 32:0-60:1
     Visibility: public -/
 def arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id
-  {T0 : Type} (coreopsfunctionFnT0TupleU8U8U8OptionU8Inst :
-  core.ops.function.Fn T0 (Std.U8 × Std.U8 × Std.U8) (Option Std.U8))
-  (s : arch.x86_64.acpi.parser.other.dmar_ioapic.IoapicScope) (secondary : T0)
-  :
+  {S : Type} (SecondaryInst :
+  arch.x86_64.acpi.parser.other.dmar_ioapic_source.Secondary S)
+  (s : arch.x86_64.acpi.parser.other.dmar_ioapic.IoapicScope) (bridges : S) :
   Result (Option Std.U16)
   := do
-  sorry
+  let n ← lift (UScalar.cast .Usize s.path_len)
+  if n = 0#usize
+  then ok none
+  else
+    if n > arch.x86_64.acpi.parser.other.dmar_scope.MAX_PATH
+    then ok none
+    else
+      let valid ←
+        arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id_loop0 
+          s.path n 0#usize true
+      if valid
+      then
+        let bus ←
+          arch.x86_64.acpi.parser.other.dmar_ioapic_source.source_id_loop1
+            SecondaryInst s.path bridges n (some s.start_bus) 0#usize
+        let cf ← core.option.Option.Insts.CoreOpsTry_traitTry.branch bus
+        match cf with
+        | core.ops.control_flow.ControlFlow.Continue val =>
+          let i ← n - 1#usize
+          let p ← Array.index_usize s.path i
+          let (d, _) := p
+          let (_, f) := p
+          let i1 ← lift (UScalar.cast .U16 val)
+          let i2 ← i1 <<< 8#i32
+          let i3 ← lift (UScalar.cast .U16 d)
+          let i4 ← i3 <<< 3#i32
+          let i5 ← lift (i2 ||| i4)
+          let i6 ← lift (UScalar.cast .U16 f)
+          let i7 ← lift (i5 ||| i6)
+          ok (some i7)
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
+            Std.U16 residual
+      else ok none
 
 end nonos_m_arch_x86_64_acpi_parser_other_dmar_ioapic_source
