@@ -82,4 +82,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "rtkit_session"
+path = "fuzz_targets/rtkit_session.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

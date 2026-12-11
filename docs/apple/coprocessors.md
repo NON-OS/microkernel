@@ -17,6 +17,7 @@ application processor through an ASC mailbox. The code is in
 | `rtkit_system.rs` | Crash log, syslog, I/O report and OS log messages | no |
 | `rtkit_endpoints.rs` | The set of endpoints a coprocessor announces | no |
 | `rtkit_boot.rs`, `rtkit_out.rs` | The boot handshake as a state machine | no |
+| `rtkit_session.rs`, `rtkit_session_system.rs`, `rtkit_session_types.rs` | One coprocessor from wake on: the handshake over the mailbox and the endpoints of RTKit served | no |
 
 Every file but `asc_window.rs` only computes, and is tested and fuzzed
 on the host.
@@ -113,6 +114,26 @@ HELLO, a map page out of turn, or a version neither side speaks is a
 `Fault`, and the coprocessor is not used. `running()` holds only once AP
 power ON was sent and both power states read ON.
 
+## A session
+
+`Session` runs one coprocessor. `wake` posts IOP power INIT; each `poll`
+posts what is held, then reads one message and answers it:
+
+- management goes to the handshake, and its replies are posted;
+- a buffer request (crash log, syslog, I/O report, OS log) is answered
+  with memory from the caller `Buffers`, which maps it through the
+  coprocessor IOMMU at the address the coprocessor chose, or anywhere
+  when it chose none. The buffer of each endpoint is given once. The crash log
+  asking again means the coprocessor crashed, as Linux reads it;
+- an I/O report of type 0x8 or 0xc is sent back as it came;
+- a syslog entry is handed to the caller and acknowledged on the next
+  poll, so the caller may read it before the coprocessor reuses it;
+- a message for one of the endpoints of the coprocessor goes to its
+  driver, and before the handshake finishes it stops the session.
+
+Messages the FIFO has no room for are held, up to 16, and posted in order.
+A session that fails stops and posts nothing more.
+
 ## What is shown, and what is not
 
 | Property | Shown by |
@@ -120,14 +141,18 @@ power ON was sent and both power states read ON.
 | Every message built reads back as what it says; any mailbox words parse without a panic | `rtkit_tests.rs`; fuzz target `rtkit_message` |
 | The order of the handshake, endpoints started only from the map, running only after both power states read ON | `rtkit_boot_tests.rs`; fuzz target `rtkit_boot` |
 | Nothing is written while FULL, nothing read while EMPTY, the second word written last | `asc_mailbox_tests.rs`; fuzz target `asc_mailbox` |
+| A session boots in order, gives each buffer once, echoes, acknowledges a syslog entry late, holds and posts in order, and posts nothing once stopped | `rtkit_session_tests.rs`; fuzz target `rtkit_session` |
 
 Fuzz runs at the commits that added each target, on the build host, with
 `cargo fuzz run <target> -- -max_total_time=60` in
 `userland/apple_proofs/fuzz`: `rtkit_message` 11.3 million inputs,
-`rtkit_boot` 5.8 million and `asc_mailbox` 22.1 million, none failing.
+`rtkit_boot` 5.8 million, `asc_mailbox` 22.1 million and `rtkit_session`
+10 million, none failing.
 
 Not yet shown: a coprocessor started on the M5. The tests drive models
-built from the source of Linux, not the hardware. No driver maps a mailbox yet,
-and the buffers RTKit asks for need DMA through the IOMMU of the coprocessor:
-DART for most ([dart.md](dart.md)), and for ANS a SART whose M5 variant
-has no sourced layout (release row A-SART).
+built from the source of Linux, not the hardware. No driver maps a mailbox yet:
+the first stage copies no coprocessor node into the tree of the kernel until a
+driver for it exists. The buffers RTKit asks for go through the
+the IOMMU of coprocessor: DART for most ([dart.md](dart.md)), whose grants are
+whole 16 KiB pages, and for ANS a SART whose M5 variant has no sourced
+layout (release row A-SART).

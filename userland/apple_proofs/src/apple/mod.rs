@@ -16,5 +16,11 @@ pub mod rtkit_boot;
 pub mod rtkit_endpoints;
 #[path = "../../../../src/arch/aarch64/apple/rtkit_out.rs"]
 pub mod rtkit_out;
+#[path = "../../../../src/arch/aarch64/apple/rtkit_session.rs"]
+pub mod rtkit_session;
+#[path = "../../../../src/arch/aarch64/apple/rtkit_session_system.rs"]
+mod rtkit_session_system;
+#[path = "../../../../src/arch/aarch64/apple/rtkit_session_types.rs"]
+pub mod rtkit_session_types;
 #[path = "../../../../src/arch/aarch64/apple/rtkit_system.rs"]
 pub mod rtkit_system;
