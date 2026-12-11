@@ -23,7 +23,7 @@ import os
 import subprocess
 import sys
 
-from . import capsules, chain, floor_gate, go_tests, keys, market, market_inputs, media, release_set, store_fit, verify
+from . import capsules, ceiling, chain, floor_gate, go_tests, keys, market, market_inputs, media, release_set, store_fit, verify
 from .run import Step, nix_build, nix_json, say
 
 
@@ -47,6 +47,7 @@ def preflight(release):
     outside = [l for l in dirty if not l[3:].startswith(("nonos-data/trust/", "nonos-data/market/", "nonos-data/models/"))]
     if outside and release:
         sys.exit("  a release seals a committed tree; these files differ from HEAD:\n    " + "\n    ".join(outside))
+    ceiling.require(release)
     keys.guard(release)
 
 

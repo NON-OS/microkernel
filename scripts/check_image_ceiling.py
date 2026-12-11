@@ -11,19 +11,28 @@
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 # GNU Affero General Public License for more details.
-"""The committed image ceiling admits every catalogue capsule's ceiling, no more (B-02).
+"""The committed image ceiling admits the ceiling of every catalogue capsule, no more (B-02).
 
 A make-built kernel bakes nonos-data/trust/policy/image_capability_ceiling.bin
 as committed (build.rs); nix writes its own per profile. The value had stayed
 at 0x7FFFFFFF after capabilities passed bit 31, so a make-built desktop
 refused input_router (InputConsumer) and seven more capsules.
+
+--regen regenerates the ceiling from the catalogue in memory, compares it
+byte for byte with the committed file and fails on any difference, naming the
+capabilities and capsules (tools/nonos_seal/ceiling.py, which a release seal
+runs; NKA-2026-023). It writes nothing.
 """
 
 import argparse
+import importlib
 import json
 import struct
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+ceiling = importlib.import_module("nonos_seal.ceiling")
 
 
 def union(catalogue: list) -> int:
@@ -63,7 +72,14 @@ def unexplained(blob: bytes, catalogue: list) -> list:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--regen", action="store_true", help="compare the committed bytes with the regenerated ones")
     a = ap.parse_args()
+    if a.regen and not a.self_test:
+        found = ceiling.differences(*ceiling.load())
+        for line in found:
+            print(f"image-ceiling --regen: {line}")
+        print(f"image-ceiling --regen: {'DIFFERS' if found else 'the committed bytes are the regenerated ones'}")
+        return 1 if found else 0
     blob = Path("nonos-data/trust/policy/image_capability_ceiling.bin").read_bytes()
     cat = json.loads(Path("tools/nix/capsules.json").read_text())
     if a.self_test:
@@ -76,6 +92,17 @@ def main() -> int:
                  ("the old 31-bit value", struct.pack("<Q", 0x7FFFFFFF), cat, 2),
                  ("a short file", blob[:4], cat, 1)]
         bad = [w for w, b, c, n in cases if len(unexplained(b, c)) != n]
+        # The regeneration: the first line names both byte strings, then one
+        # line for each capability refused or admitted.
+        same, extra = ceiling.regenerate(cat), struct.pack("<Q", union(cat) | 1 << spare)
+        regen = [("regenerated", same, cat, []), ("a capsule gains a bit", same, grown, [f"bit {spare}", cat[0]["slug"]]),
+                 ("a bit no capsule declares", extra, cat, [f"admits the cap (bit {spare}), which no capsule"]),
+                 ("as committed", blob, cat, ["refuses"] if blob != same else [])]
+        for w, b, c, want in regen:
+            got = "\n".join(ceiling.differences(b, c, {spare: "the cap"}))
+            if bool(got) != bool(want) or any(x not in got for x in want):
+                bad.append(f"regen: {w}")
+        cases += regen
         print(f"image-ceiling self-test: {len(cases)} cases, {len(bad)} wrong {bad if bad else ''}")
         return 1 if bad else 0
     found = problems(blob, cat)
