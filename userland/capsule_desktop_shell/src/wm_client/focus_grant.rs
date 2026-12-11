@@ -27,10 +27,7 @@ use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
 use crate::protocol::read_i32;
 use crate::state::person_input;
 
-const MAGIC: u32 = 0x4E57_4D50;
-const VERSION: u16 = 1;
-const HDR_LEN: usize = 20;
-const STATUS_LEN: usize = 4;
+use super::{HDR_LEN, MAGIC, STATUS_LEN, VERSION};
 /// OP_FOCUS_GRANT, for an open the press of a person caused.
 const OP_PRESS: u16 = 0x0013;
 /// OP_FOCUS_GRANT_PASSED, for an open another process asked for: held only
