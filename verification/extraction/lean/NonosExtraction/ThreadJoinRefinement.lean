@@ -44,8 +44,9 @@ theorem chosen_join_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Ki
     (hn : h.tables.length ≤ capabilities.core.ipc.types.NO_TABLE.val)
     (hacts : Formal.Cap.Acts (absI kd base h.tables h.ipc h.clock) group.val)
     (hstep : capabilities.core.member.join h group key pid = ok h') :
-    h' = h ∨ Formal.Cap.Step P (absI kd base h.tables h.ipc h.clock)
-      (absI kd (joinBase base pid.val) h'.tables h'.ipc h'.clock) := by
+    h' = h ∨ Formal.Cap.StepAs P (absI kd base h.tables h.ipc h.clock)
+      (absI kd (joinBase base pid.val) h'.tables h'.ipc h'.clock)
+      (.threadJoin group.val pid.val) := by
   obtain ⟨-, -, hf⟩ :=
     spec_of (PidChoose.choose_pid_spec inst is_active hcall current) hchoose pid next rfl
   have hfree : ¬ Holds h.tables pid := fun hh => by rw [htaken pid hh] at hf; cases hf

@@ -120,8 +120,8 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
 - Module: `NonosExtraction/CapCoreMemberRefinement.lean`, over the core step
   module, which extracts `member::join` with `Held` (modules.json `with`).
   `join_refines` is proved there: a join that returns either leaves `Held`
-  as it was or moves `absI` by `threadJoin` (ghost base `joinBase`).
-  `leave_refines` (`CapCoreLeaveRefinement.lean`) is proved for a member
+  as it was or moves `absI` by `threadJoin` (ghost base `joinBase`), the
+  label named (`StepAs`); so does `leave_refines` (`CapCoreLeaveRefinement.lean`), for a member
   that is not the last and not the leader, under the named premise
   `ReplyPair`, which is two halves of `Formal.Cap.IpcInv`, kept by every
   step (`CapCoreLeaveInvRefinement.lean`: the `_inv` forms take the

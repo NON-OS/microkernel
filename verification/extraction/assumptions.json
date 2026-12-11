@@ -5279,6 +5279,45 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.join_paired_both",
+  "file": "NonosExtraction/JoinPairRefinement.lean",
+  "area": "Join",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.join_paired_left",
+  "file": "NonosExtraction/JoinPairRefinement.lean",
+  "area": "Join",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.join_paired_right",
+  "file": "NonosExtraction/JoinPairRefinement.lean",
+  "area": "Join",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.join_ready",
   "file": "NonosExtraction/JoinReadyRefinement.lean",
   "area": "Join",
@@ -5360,6 +5399,45 @@
   "theorem": "NonosExtraction.CapCoreView.leave_leader_refines_inv",
   "file": "NonosExtraction/CapCoreLeaveInvRefinement.lean",
   "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.leave_paired_both",
+  "file": "NonosExtraction/LeavePairRefinement.lean",
+  "area": "Leave",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.leave_paired_left",
+  "file": "NonosExtraction/LeavePairRefinement.lean",
+  "area": "Leave",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.leave_paired_right",
+  "file": "NonosExtraction/LeavePairRefinement.lean",
+  "area": "Leave",
   "tier": "extracted",
   "axioms": [
    "propext",

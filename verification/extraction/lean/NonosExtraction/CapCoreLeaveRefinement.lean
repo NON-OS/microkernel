@@ -340,11 +340,11 @@ theorem leave_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (b
     (hsp : (absI kd base h.tables h.ipc h.clock).ipc.space tid.val ≠ tid.val)
     (hpair : ReplyPair (absI kd base h.tables h.ipc h.clock) tid.val)
     (hstep : capabilities.core.member.leave h group key tid = ok (false, h')) :
-    h' = h ∨ Formal.Cap.Step P (absI kd base h.tables h.ipc h.clock)
-      (absI kd (leaveBase base tid.val) h'.tables h'.ipc h'.clock) := by
+    h' = h ∨ Formal.Cap.StepAs P (absI kd base h.tables h.ipc h.clock)
+      (absI kd (leaveBase base tid.val) h'.tables h'.ipc h'.clock) (.threadLeave tid.val) := by
   rcases leave_post kd base h h' group key tid S ht hn hpast hpair hstep with e | e
   · exact Or.inl e
-  · right; rw [e]; exact Formal.Cap.Step.threadLeave _ _ hsp
+  · right; rw [e]; exact Formal.Cap.StepAs.threadLeave _ _ hsp
 
 /-- **The leader leaving while members remain refines
     `Step.threadLeaveLeader`**: the table stays live for the members, and
@@ -358,11 +358,11 @@ theorem leave_leader_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.K
     (hlive : (absI kd base h.tables h.ipc h.clock).maskOf tid.val ≠ none)
     (hpair : ReplyPair (absI kd base h.tables h.ipc h.clock) tid.val)
     (hstep : capabilities.core.member.leave h group key tid = ok (false, h')) :
-    h' = h ∨ Formal.Cap.Step P (absI kd base h.tables h.ipc h.clock)
-      (absI kd (leaveBase base tid.val) h'.tables h'.ipc h'.clock) := by
+    h' = h ∨ Formal.Cap.StepAs P (absI kd base h.tables h.ipc h.clock)
+      (absI kd (leaveBase base tid.val) h'.tables h'.ipc h'.clock) (.threadLeave tid.val) := by
   rcases leave_post kd base h h' group key tid S ht hn hpast hpair hstep with e | e
   · exact Or.inl e
-  · right; rw [e]; exact Formal.Cap.Step.threadLeaveLeader _ _ hlead hlive
+  · right; rw [e]; exact Formal.Cap.StepAs.threadLeaveLeader _ _ hlead hlive
 
 #print axioms leave_refines
 #print axioms leave_leader_refines

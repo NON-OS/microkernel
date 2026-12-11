@@ -21,7 +21,7 @@ in the specification exactly when the parent of its cell fields lead to `a`.
 -/
 
 import NonosExtraction.CapCoreDescSetRefinement
-import Formal.Cap.StepAs
+import Formal.Cap.StepAsLife
 
 open Aeneas Aeneas.Std Result ControlFlow
 open nonos_m_capabilities_core_step

@@ -54,8 +54,9 @@ theorem allocated_join_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap
     (hn : h.tables.length ≤ capabilities.core.ipc.types.NO_TABLE.val)
     (hacts : Formal.Cap.Acts (absI kd base h.tables h.ipc h.clock) group.val)
     (hstep : capabilities.core.member.join h group key pid = ok h') :
-    h' = h ∨ Formal.Cap.Step P (absI kd base h.tables h.ipc h.clock)
-      (absI kd (joinBase base pid.val) h'.tables h'.ipc h'.clock) :=
+    h' = h ∨ Formal.Cap.StepAs P (absI kd base h.tables h.ipc h.clock)
+      (absI kd (joinBase base pid.val) h'.tables h'.ipc h'.clock)
+      (.threadJoin group.val pid.val) :=
   chosen_join_refines P kd base h h' group key boolFn (pidTaken inProc h) current pid next
     (fun p => ⟨_, rfl⟩)
     (fun p hp => by simp only [boolFn]; rw [holds_taken inProc h p hp])

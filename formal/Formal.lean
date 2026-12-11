@@ -35,6 +35,7 @@ import Formal.Cap.StepOf
 import Formal.Cap.ViewOut
 import Formal.Cap.Noninterference
 import Formal.Cap.StepAs
+import Formal.Cap.StepAsLife
 import Formal.Cap.RevokeLeaf
 import Formal.Cap.RevokeBroken
 import Formal.Cap.Label

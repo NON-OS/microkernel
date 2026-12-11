@@ -41,8 +41,8 @@ theorem leave_refines_inv (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind
     (hsp : (absI kd base h.tables h.ipc h.clock).ipc.space tid.val ≠ tid.val)
     (J : Formal.Cap.IpcInv P (absI kd base h.tables h.ipc h.clock))
     (hstep : capabilities.core.member.leave h group key tid = ok (false, h')) :
-    h' = h ∨ Formal.Cap.Step P (absI kd base h.tables h.ipc h.clock)
-      (absI kd (leaveBase base tid.val) h'.tables h'.ipc h'.clock) :=
+    h' = h ∨ Formal.Cap.StepAs P (absI kd base h.tables h.ipc h.clock)
+      (absI kd (leaveBase base tid.val) h'.tables h'.ipc h'.clock) (.threadLeave tid.val) :=
   leave_refines P kd base h h' group key tid S ht hn hpast hsp (replyPair_of_ipcInv J _) hstep
 
 /-- `leave_leader_refines` with ReplyPair discharged by the IPC invariant. -/
@@ -55,8 +55,8 @@ theorem leave_leader_refines_inv (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.C
     (hlive : (absI kd base h.tables h.ipc h.clock).maskOf tid.val ≠ none)
     (J : Formal.Cap.IpcInv P (absI kd base h.tables h.ipc h.clock))
     (hstep : capabilities.core.member.leave h group key tid = ok (false, h')) :
-    h' = h ∨ Formal.Cap.Step P (absI kd base h.tables h.ipc h.clock)
-      (absI kd (leaveBase base tid.val) h'.tables h'.ipc h'.clock) :=
+    h' = h ∨ Formal.Cap.StepAs P (absI kd base h.tables h.ipc h.clock)
+      (absI kd (leaveBase base tid.val) h'.tables h'.ipc h'.clock) (.threadLeave tid.val) :=
   leave_leader_refines P kd base h h' group key tid S ht hn hpast hlead hlive
     (replyPair_of_ipcInv J _) hstep
 
