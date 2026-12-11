@@ -60,9 +60,18 @@ impl Gguf {
         for _ in 0..n_tensors {
             tensors.push(TensorInfo::read(&mut c)?);
         }
+        let head = &bytes[..c.at];
+        if !distinct(head, meta.iter().map(|(k, _)| k))
+            || !distinct(head, tensors.iter().map(|t| &t.name))
+        {
+            return Err(GgufError::Malformed);
+        }
         let mut file = Gguf { head: bytes[..c.at].to_vec(), meta, entries, tensors, data_start: 0 };
         let align = match file.get(b"general.alignment") {
-            Some(Value::Int(a)) if *a > 0 && (*a as u64).is_power_of_two() => *a as u64,
+            Some(Value::Int(a)) => match u64::try_from(*a) {
+                Ok(a) if a.is_power_of_two() => a,
+                _ => return Err(GgufError::Malformed),
+            },
             None => DEFAULT_ALIGNMENT,
             Some(_) => return Err(GgufError::Malformed),
         };
@@ -72,6 +81,7 @@ impl Gguf {
                 return Err(GgufError::Malformed);
             }
             t.offset = t.offset.checked_add(data_start).ok_or(GgufError::Malformed)?;
+            t.offset.checked_add(t.bytes).ok_or(GgufError::Malformed)?;
         }
         file.data_start = data_start;
         Ok(file)
@@ -80,4 +90,12 @@ impl Gguf {
     pub(super) fn get(&self, key: &[u8]) -> Option<&Value> {
         self.meta.iter().find(|(k, _)| self.head.get(k.clone()) == Some(key)).map(|(_, v)| v)
     }
+}
+
+/// Whether no two of `names` (ranges of `head`) hold the same bytes: a key
+/// or tensor named twice is refused, as ggml refuses it.
+fn distinct<'a>(head: &[u8], names: impl Iterator<Item = &'a Range<usize>>) -> bool {
+    let mut all: Vec<&[u8]> = names.map(|r| &head[r.clone()]).collect();
+    all.sort_unstable();
+    all.windows(2).all(|w| w[0] != w[1])
 }

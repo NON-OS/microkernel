@@ -44,6 +44,9 @@ impl TensorInfo {
         for d in dims.iter_mut().take(n_dims) {
             *d = c.u64()?;
         }
+        if dims.contains(&0) {
+            return Err(GgufError::Malformed);
+        }
         let raw = c.u32()?;
         let ty = GgmlType::from_u32(raw).ok_or(GgufError::UnknownTensorType(raw))?;
         let offset = c.u64()?;

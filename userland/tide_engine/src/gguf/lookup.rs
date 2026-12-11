@@ -95,6 +95,16 @@ impl Gguf {
         }
     }
 
+    /// Every metadata entry key and value, in the order of the file.
+    pub fn metadata(&self) -> impl Iterator<Item = (&[u8], &Value)> {
+        self.meta.iter().map(|(k, v)| (&self.head[k.clone()], v))
+    }
+
+    /// The bytes of the header: where the tensor table ends.
+    pub fn head_len(&self) -> usize {
+        self.head.len()
+    }
+
     pub fn tensor(&self, name: &[u8]) -> Option<&TensorInfo> {
         self.tensors.iter().find(|t| self.head.get(t.name.clone()) == Some(name))
     }

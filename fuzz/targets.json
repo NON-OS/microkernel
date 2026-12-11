@@ -551,6 +551,10 @@
     {
       "crate": "userland/apple_stage1_proofs",
       "target": "adt_dart"
+    },
+    {
+      "crate": "userland/tide_engine",
+      "target": "gguf_header"
     }
   ],
   "not_in_ci": [

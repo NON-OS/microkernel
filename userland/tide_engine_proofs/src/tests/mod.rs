@@ -36,6 +36,7 @@ mod forward_batch;
 mod gate;
 mod gate_records;
 mod gguf;
+mod gguf_edges;
 mod held;
 pub(crate) mod hibernate;
 mod interactive;

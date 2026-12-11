@@ -26,6 +26,7 @@ model file and quantisation. Last host measurement, Qwen3-30B-A3B in 15 GB,
 | B-12 | exact memoisation with sameness receipts (T22) | engine | open |
 | B-13 | deterministic mode: identical tokens on two machines of a class | engine | open |
 | B-14 | the Hardware Oracle within 10% of exhaustive search (T15) | engine | open |
+| B-15 | the GGUF header, its metadata and its tensor table fuzzed (`gguf_header`): a malformed header is refused, never a panic | engine | built |
 
 ## The records
 

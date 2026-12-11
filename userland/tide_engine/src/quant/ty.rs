@@ -82,9 +82,13 @@ impl GgmlType {
         }
     }
 
-    /// Bytes of a row of `n` values; None when `n` is not whole blocks.
+    /// Bytes of a row of `n` values; None when `n` is not whole blocks or
+    /// its bytes do not fit a u64.
     pub fn row_bytes(self, n: u64) -> Option<u64> {
         let (per, bytes) = self.block();
-        n.is_multiple_of(per as u64).then(|| n / per as u64 * bytes as u64)
+        if !n.is_multiple_of(per as u64) {
+            return None;
+        }
+        (n / per as u64).checked_mul(bytes as u64)
     }
 }
