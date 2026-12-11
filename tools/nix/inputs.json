@@ -7814,6 +7814,7 @@
   "include": [
    ".cargo",
    "src/hardware/boot_census/rule.rs",
+   "src/hardware/boot_census/rule_render.rs",
    "src/hardware/boot_census/rule_tally.rs",
    "src/hardware/boot_census/when.rs",
    "userland/capsule_about/src/about/data/census.rs",

@@ -17,14 +17,14 @@
 //! The census looked at on the tick of the init, once a second, and said when
 //! `when::say_now` says so.
 
-use super::rule::{render, render_summary, rows, Row, Tally};
+use super::rule::{census, render, render_summary, Census, Tally};
 use super::when::{say_now, Look};
 use crate::sys::serial::Line;
 use spin::Mutex;
 
 struct State {
     from: Option<u64>,
-    said: Option<[Row; 11]>,
+    said: Option<Census>,
 }
 
 static STATE: Mutex<State> = Mutex::new(State { from: None, said: None });
@@ -38,11 +38,11 @@ pub fn tick(now_ms: u64) {
     let mut s = STATE.lock();
     let Some(from) = s.from else { return };
     let facts = super::gather::facts(now_ms);
-    let now = rows(&facts);
+    let now = census(&facts);
     let look = Look {
         said: s.said.is_some(),
         changed: s.said.as_ref() != Some(&now),
-        green: Tally::of(&now).green(),
+        green: Tally::of(&now.rows).green(),
         pass_done: crate::hardware::broker::acpi::first_pass::done() || !facts.acpi_capsule,
         waited_ms: now_ms.saturating_sub(from),
     };
@@ -55,27 +55,27 @@ pub fn tick(now_ms: u64) {
 /// The census last said, as its lines (`MkBootCensus`); empty before it is.
 pub fn text() -> alloc::vec::Vec<u8> {
     let mut v = alloc::vec::Vec::new();
-    let Some(rows) = STATE.lock().said else { return v };
-    for r in &rows {
-        render(r, &mut |b| v.extend_from_slice(b));
+    let Some(c) = STATE.lock().said else { return v };
+    for (r, why) in c.rows.iter().zip(c.why) {
+        render(r, why, &mut |b| v.extend_from_slice(b));
         v.push(b'\n');
     }
-    render_summary(&Tally::of(&rows), &mut |b| v.extend_from_slice(b));
+    render_summary(&Tally::of(&c.rows), &mut |b| v.extend_from_slice(b));
     v.push(b'\n');
     v
 }
 
-fn say(rows: &[Row; 11], after_ms: u64) {
+fn say(c: &Census, after_ms: u64) {
     Line::new().str(b"[CENSUS] taken ").dec(after_ms).str(b" ms after init's spawns").end();
-    for r in rows {
+    for (r, why) in c.rows.iter().zip(c.why) {
         let mut l = Line::new();
-        render(r, &mut |b| {
+        render(r, why, &mut |b| {
             l.str(b);
         });
         l.end();
     }
     let mut l = Line::new();
-    render_summary(&Tally::of(rows), &mut |b| {
+    render_summary(&Tally::of(&c.rows), &mut |b| {
         l.str(b);
     });
     l.end();

@@ -27,7 +27,7 @@ mod when;
 use nonos_hwreport::census::{parse, Census, State};
 use nonos_hwreport::parse::check;
 use nonos_hwreport::report::Report;
-use rule::{rows, Battery, Count, Declared, Facts, Row, Seen, Tally};
+use rule::{census, Battery, Count, Declared, Facts, Row, Seen, Tally};
 
 fn one(up: u8) -> Count {
     Count { expected: 1, up, ..Count::default() }
@@ -77,13 +77,21 @@ fn vm() -> Facts {
     }
 }
 
-fn seen(f: &Facts, name: &str) -> Seen {
-    rows(f).iter().find(|r| r.class.name() == name).map(|r| r.seen).expect("a row")
+/// The rows alone, in the classes' order.
+fn rows(f: &Facts) -> [Row; 11] {
+    census(f).rows
 }
 
-fn line(r: &Row) -> Vec<u8> {
+/// The row of a class as it was seen, with its reason.
+fn seen(f: &Facts, name: &str) -> (Seen, Option<&'static str>) {
+    let c = census(f);
+    let i = c.rows.iter().position(|r| r.class.name() == name).expect("a row");
+    (c.rows[i].seen, c.why[i])
+}
+
+fn line(r: &Row, why: Option<&str>) -> Vec<u8> {
     let mut v = Vec::new();
-    rule::render(r, &mut |b| v.extend_from_slice(b));
+    rule::render(r, why, &mut |b| v.extend_from_slice(b));
     v
 }
 
@@ -100,7 +108,7 @@ fn the_laptop_is_green_with_every_row_up_but_thermal_held() {
     assert_eq!((t.up, t.absent, t.held, t.missing), (10, 0, 1, 0));
     assert_eq!(summary(&f), b"[CENSUS] summary up=10 absent=0 held=1 missing=0 verdict=green");
     assert_eq!(
-        line(&rows(&f)[0]),
+        line(&rows(&f)[0], None),
         b"[CENSUS] battery up expected=1 up=1".to_vec(),
         "the battery row"
     );
@@ -109,15 +117,18 @@ fn the_laptop_is_green_with_every_row_up_but_thermal_held() {
 #[test]
 fn a_battery_not_read_or_not_reported_is_missing_and_red() {
     let unread = Facts { battery: Battery::Unread, ..laptop() };
-    assert_eq!(seen(&unread, "battery"), Seen::Missing("present, its charge not read"));
+    assert_eq!(seen(&unread, "battery"), (Seen::Missing, Some("present, its charge not read")));
     assert!(!Tally::of(&rows(&unread)).green());
     let quiet = Facts { battery: Battery::Unreported, ac_known: false, ..laptop() };
-    assert_eq!(seen(&quiet, "battery"), Seen::Missing("no report from the ACPI capsule yet"));
-    assert_eq!(seen(&quiet, "ac"), Seen::Missing("adapter state not read"));
+    assert_eq!(
+        seen(&quiet, "battery"),
+        (Seen::Missing, Some("no report from the ACPI capsule yet"))
+    );
+    assert_eq!(seen(&quiet, "ac"), (Seen::Missing, Some("adapter state not read")));
     let gone = Facts { acpi_capsule: false, ..laptop() };
-    assert_eq!(seen(&gone, "lid"), Seen::Missing("the ACPI capsule is not running"));
+    assert_eq!(seen(&gone, "lid"), (Seen::Missing, Some("the ACPI capsule is not running")));
     let empty = Facts { battery: Battery::Empty, ..laptop() };
-    assert_eq!(seen(&empty, "battery"), Seen::Absent("the battery slot is empty"));
+    assert_eq!(seen(&empty, "battery"), (Seen::Absent, Some("the battery slot is empty")));
     assert!(Tally::of(&rows(&empty)).green(), "an empty slot is not a fault");
 }
 
@@ -125,28 +136,28 @@ fn a_battery_not_read_or_not_reported_is_missing_and_red() {
 fn the_desktop_has_no_battery_ac_lid_or_touchpad_and_is_green() {
     let f = desktop();
     for c in ["battery", "ac", "lid"] {
-        assert_eq!(seen(&f, c), Seen::Absent("firmware declares none"), "{c}");
+        assert_eq!(seen(&f, c), (Seen::Absent, Some("firmware declares none")), "{c}");
     }
-    assert_eq!(seen(&f, "pointer"), Seen::Absent("no touchpad declared"));
+    assert_eq!(seen(&f, "pointer"), (Seen::Absent, Some("no touchpad declared")));
     assert!(Tally::of(&rows(&f)).green());
 }
 
 #[test]
 fn the_vm_is_green_on_the_firmware_framebuffer() {
     let f = vm();
-    assert_eq!(seen(&f, "display"), Seen::Up, "the firmware framebuffer is a display");
-    assert_eq!(seen(&f, "thermal"), Seen::Absent("firmware declares none"));
-    assert_eq!(seen(&f, "audio"), Seen::Absent("no audio device"));
+    assert_eq!(seen(&f, "display"), (Seen::Up, None), "the firmware framebuffer is a display");
+    assert_eq!(seen(&f, "thermal"), (Seen::Absent, Some("firmware declares none")));
+    assert_eq!(seen(&f, "audio"), (Seen::Absent, Some("no audio device")));
     assert!(Tally::of(&rows(&f)).green());
     let no_acpi = Facts { acpi: None, ..vm() };
-    assert_eq!(seen(&no_acpi, "battery"), Seen::Absent("no ACPI tables"));
+    assert_eq!(seen(&no_acpi, "battery"), (Seen::Absent, Some("no ACPI tables")));
 }
 
 #[test]
 fn a_device_no_driver_claimed_is_missing_by_its_driver_and_a_held_one_is_not() {
     let nvme = Count { expected: 1, up: 0, unclaimed_by: Some("driver_nvme"), ..Count::default() };
     let f = Facts { storage: nvme, ..laptop() };
-    assert_eq!(seen(&f, "storage"), Seen::Missing("driver_nvme"));
+    assert_eq!(seen(&f, "storage"), (Seen::Missing, Some("driver_nvme")));
     assert_eq!(summary(&f), b"[CENSUS] summary up=9 absent=0 held=1 missing=1 verdict=red");
     let wifi = Count {
         held: 1,
@@ -154,7 +165,7 @@ fn a_device_no_driver_claimed_is_missing_by_its_driver_and_a_held_one_is_not() {
         ..Count::default()
     };
     let f = Facts { network: wifi, ..laptop() };
-    assert_eq!(seen(&f, "network"), Seen::Held("no driver for this Realtek Wi-Fi part"));
+    assert_eq!(seen(&f, "network"), (Seen::Held, Some("no driver for this Realtek Wi-Fi part")));
     assert!(Tally::of(&rows(&f)).green());
 }
 
@@ -166,14 +177,15 @@ fn each_line_reads_back_and_rides_in_a_report() {
     let mut r = Report::new(&mut buf, b"87f5807bd", b"standard-dev", false);
     let mut carried = 0;
     for f in [laptop(), desktop(), vm(), Facts { battery: Battery::Unread, ..laptop() }] {
-        for row in rows(&f) {
-            let l = line(&row);
+        let c = census(&f);
+        for (row, why) in c.rows.into_iter().zip(c.why) {
+            let l = line(&row, why);
             let Some(Census::Row(p)) = parse(&l) else { panic!("{}", String::from_utf8_lossy(&l)) };
             assert_eq!(
                 (p.class, p.expected, p.up),
                 (row.class.name().as_bytes(), row.expected, row.up)
             );
-            assert_eq!(p.why, row.seen.why().map(str::as_bytes));
+            assert_eq!(p.why, why.map(str::as_bytes));
             assert_eq!(p.state == State::Up, row.seen == Seen::Up);
             assert!(r.census(&l));
             carried += 1;
@@ -269,8 +281,9 @@ mod about;
 
 fn about_rows(f: &Facts) -> Vec<(String, String)> {
     let mut text = Vec::new();
-    for r in rows(f) {
-        text.extend(line(&r));
+    let c = census(f);
+    for (r, why) in c.rows.iter().zip(c.why) {
+        text.extend(line(r, why));
         text.push(b'\n');
     }
     text.extend(summary(f));

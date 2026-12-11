@@ -34,9 +34,9 @@ impl Tally {
         while i < rows.len() {
             match rows[i].seen {
                 Seen::Up => t.up += 1,
-                Seen::Absent(_) => t.absent += 1,
-                Seen::Missing(_) => t.missing += 1,
-                Seen::Held(_) => t.held += 1,
+                Seen::Absent => t.absent += 1,
+                Seen::Missing => t.missing += 1,
+                Seen::Held => t.held += 1,
             }
             i += 1;
         }

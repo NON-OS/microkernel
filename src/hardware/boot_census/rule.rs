@@ -71,35 +71,37 @@ impl Class {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Seen {
     Up,
-    Absent(&'static str),
-    Missing(&'static str),
-    Held(&'static str),
+    Absent,
+    Missing,
+    Held,
 }
 
 impl Seen {
     pub fn word(self) -> &'static str {
         match self {
             Seen::Up => "up",
-            Seen::Absent(_) => "absent",
-            Seen::Missing(_) => "missing",
-            Seen::Held(_) => "held",
-        }
-    }
-
-    pub fn why(self) -> Option<&'static str> {
-        match self {
-            Seen::Up => None,
-            Seen::Absent(w) | Seen::Missing(w) | Seen::Held(w) => Some(w),
+            Seen::Absent => "absent",
+            Seen::Missing => "missing",
+            Seen::Held => "held",
         }
     }
 }
 
+/// A row holds no text: the extraction takes no `&'static str` in a struct
+/// its functions read, so the reason of each row rides beside it in `Census`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Row {
     pub class: Class,
     pub expected: u8,
     pub up: u8,
     pub seen: Seen,
+}
+
+/// The rows, and beside each the reason it is not up (None when it is).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Census {
+    pub rows: [Row; 11],
+    pub why: [Option<&'static str>; 11],
 }
 
 /// What the ACPI capsule last said of the battery, from its fresh report.
@@ -162,61 +164,78 @@ const NOT_DECLARED: &str = "firmware declares none";
 const NO_CAPSULE: &str = "the ACPI capsule is not running";
 const NO_REPORT: &str = "no report from the ACPI capsule yet";
 
-fn row(class: Class, expected: u8, up: u8, seen: Seen) -> Row {
-    Row { class, expected, up, seen }
+/// A row and its reason.
+type Said = (Row, Option<&'static str>);
+
+fn row(class: Class, expected: u8, up: u8, seen: Seen, why: Option<&'static str>) -> Said {
+    (Row { class, expected, up, seen }, why)
+}
+
+fn up_or(b: bool, seen: Seen, why: &'static str) -> (Seen, Option<&'static str>) {
+    if b {
+        (Seen::Up, None)
+    } else {
+        (seen, Some(why))
+    }
 }
 
 /// A row from what the capsule reports, for a device the tables declare.
-fn acpi_row(f: &Facts, class: Class, declared: impl Fn(&Declared) -> bool, up: Seen) -> Row {
+fn acpi_row(f: &Facts, class: Class, declared: bool, up: (Seen, Option<&'static str>)) -> Said {
     match f.acpi {
-        None => row(class, 0, 0, Seen::Absent(NO_ACPI)),
-        Some(d) if !declared(&d) => row(class, 0, 0, Seen::Absent(NOT_DECLARED)),
-        Some(_) if !f.acpi_capsule => row(class, 1, 0, Seen::Missing(NO_CAPSULE)),
-        Some(_) => row(class, 1, u8::from(up == Seen::Up), up),
+        None => row(class, 0, 0, Seen::Absent, Some(NO_ACPI)),
+        Some(_) if !declared => row(class, 0, 0, Seen::Absent, Some(NOT_DECLARED)),
+        Some(_) if !f.acpi_capsule => row(class, 1, 0, Seen::Missing, Some(NO_CAPSULE)),
+        Some(_) => row(class, 1, u8::from(up.0 == Seen::Up), up.0, up.1),
     }
 }
 
-fn battery(f: &Facts) -> Row {
+fn battery(f: &Facts) -> Said {
     let seen = match f.battery {
-        Battery::Charged => Seen::Up,
-        Battery::Unreported => Seen::Missing(NO_REPORT),
-        Battery::Unread => Seen::Missing("present, its charge not read"),
-        Battery::Empty => Seen::Absent("the battery slot is empty"),
+        Battery::Charged => (Seen::Up, None),
+        Battery::Unreported => (Seen::Missing, Some(NO_REPORT)),
+        Battery::Unread => (Seen::Missing, Some("present, its charge not read")),
+        Battery::Empty => (Seen::Absent, Some("the battery slot is empty")),
     };
-    acpi_row(f, Class::Battery, |d| d.battery, seen)
+    acpi_row(f, Class::Battery, f.acpi.unwrap_or_default().battery, seen)
 }
 
-fn from_table(class: Class, c: &Count, none: &'static str) -> Row {
+fn from_table(class: Class, c: &Count, none: &'static str) -> Said {
     match (c.expected, c.up >= c.expected) {
         (0, _) if c.held > 0 => {
-            row(class, 0, 0, Seen::Held(c.held_why.unwrap_or("no driver here")))
+            row(class, 0, 0, Seen::Held, Some(c.held_why.unwrap_or("no driver here")))
         }
-        (0, _) => row(class, 0, 0, Seen::Absent(none)),
-        (n, true) => row(class, n, c.up, Seen::Up),
-        (n, false) => row(class, n, c.up, Seen::Missing(c.unclaimed_by.unwrap_or("not claimed"))),
+        (0, _) => row(class, 0, 0, Seen::Absent, Some(none)),
+        (n, true) => row(class, n, c.up, Seen::Up, None),
+        (n, false) => {
+            row(class, n, c.up, Seen::Missing, Some(c.unclaimed_by.unwrap_or("not claimed")))
+        }
     }
 }
 
-pub fn rows(f: &Facts) -> [Row; 11] {
-    let on = |b: bool, why: &'static str| if b { Seen::Up } else { Seen::Missing(why) };
+pub fn census(f: &Facts) -> Census {
+    let d = f.acpi.unwrap_or_default();
     let thermal = match f.acpi {
-        None => row(Class::Thermal, 0, 0, Seen::Absent(NO_ACPI)),
-        Some(d) if d.thermal_zones == 0 => row(Class::Thermal, 0, 0, Seen::Absent(NOT_DECLARED)),
+        None => row(Class::Thermal, 0, 0, Seen::Absent, Some(NO_ACPI)),
+        Some(d) if d.thermal_zones == 0 => {
+            row(Class::Thermal, 0, 0, Seen::Absent, Some(NOT_DECLARED))
+        }
         Some(d) => row(
             Class::Thermal,
             d.thermal_zones.min(255) as u8,
             0,
-            Seen::Held("zones declared; their temperatures are the ACPI capsule's own"),
+            Seen::Held,
+            Some("zones declared; their temperatures are the ACPI capsule's own"),
         ),
     };
     let mut display = from_table(Class::Display, &f.display, "no display device");
-    if f.boot_framebuffer && display.seen != Seen::Up {
-        display = row(Class::Display, display.expected.max(1), display.up.max(1), Seen::Up);
+    if f.boot_framebuffer && display.0.seen != Seen::Up {
+        let (e, u) = (display.0.expected.max(1), display.0.up.max(1));
+        display = row(Class::Display, e, u, Seen::Up, None);
     }
-    [
+    let said = [
         battery(f),
-        acpi_row(f, Class::Ac, |d| d.ac, on(f.ac_known, "adapter state not read")),
-        acpi_row(f, Class::Lid, |d| d.lid, on(f.lid_known, "lid state not read")),
+        acpi_row(f, Class::Ac, d.ac, up_or(f.ac_known, Seen::Missing, "adapter state not read")),
+        acpi_row(f, Class::Lid, d.lid, up_or(f.lid_known, Seen::Missing, "lid state not read")),
         thermal,
         from_table(Class::Keyboard, &f.keyboard, "no PS/2 or virtual keyboard; USB ones are usb's"),
         from_table(Class::Pointer, &f.pointer, "no touchpad declared"),
@@ -225,51 +244,13 @@ pub fn rows(f: &Facts) -> [Row; 11] {
         from_table(Class::Network, &f.network, "no network device"),
         from_table(Class::Usb, &f.usb, "no USB host"),
         from_table(Class::Audio, &f.audio, "no audio device"),
-    ]
+    ];
+    Census { rows: said.map(|s| s.0), why: said.map(|s| s.1) }
 }
 
+#[path = "rule_render.rs"]
+mod render;
+pub use render::{render, render_summary};
 #[path = "rule_tally.rs"]
 mod tally;
 pub use tally::Tally;
-
-fn dec(n: u8, put: &mut dyn FnMut(&[u8])) {
-    let digits = [b'0' + n / 100, b'0' + n / 10 % 10, b'0' + n % 10];
-    let from = if n >= 100 {
-        0
-    } else if n >= 10 {
-        1
-    } else {
-        2
-    };
-    put(&digits[from..]);
-}
-
-/// `[CENSUS] <class> <up|absent|missing|held> expected=<n> up=<n>[ why=<reason>]`
-pub fn render(r: &Row, put: &mut dyn FnMut(&[u8])) {
-    put(b"[CENSUS] ");
-    put(r.class.name().as_bytes());
-    put(b" ");
-    put(r.seen.word().as_bytes());
-    put(b" expected=");
-    dec(r.expected, put);
-    put(b" up=");
-    dec(r.up, put);
-    if let Some(why) = r.seen.why() {
-        put(b" why=");
-        put(why.as_bytes());
-    }
-}
-
-/// `[CENSUS] summary up=<n> absent=<n> held=<n> missing=<n> verdict=<green|red>`:
-/// the line the boot matrix and tools/nonos-bringup-gate read.
-pub fn render_summary(t: &Tally, put: &mut dyn FnMut(&[u8])) {
-    put(b"[CENSUS] summary up=");
-    dec(t.up, put);
-    put(b" absent=");
-    dec(t.absent, put);
-    put(b" held=");
-    dec(t.held, put);
-    put(b" missing=");
-    dec(t.missing, put);
-    put(if t.green() { b" verdict=green" } else { b" verdict=red" });
-}
