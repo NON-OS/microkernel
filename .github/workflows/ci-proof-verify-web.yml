@@ -1,0 +1,56 @@
+name: ci-proof-verify-web
+
+# The proof verifier page module, pinned. `nix build .#proof-verify-web`
+# twice from source with no binary cache, the second a forced rebuild that
+# nix compares with the first; the run fails unless both give the same
+# bytes, and prints the sha256 of the wasm and of flake.lock, which a web
+# page that ships the module pins from this log.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ci-proof-verify-web-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pin:
+    name: proof-verify-web, built twice
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/nix-setup
+        with:
+          use-cache: "false"
+      - name: First build
+        run: nix build .#proof-verify-web -L --out-link first
+      - name: Second build, forced, compared by nix
+        run: nix build .#proof-verify-web -L --rebuild --out-link second
+      - name: The pins
+        run: |
+          set -euo pipefail
+          a="$(sha256sum first/nonos_proof_verify_wasm.wasm | cut -d' ' -f1)"
+          b="$(sha256sum second/nonos_proof_verify_wasm.wasm | cut -d' ' -f1)"
+          lock="$(sha256sum flake.lock | cut -d' ' -f1)"
+          echo "commit $GITHUB_SHA"
+          echo "flake.lock sha256 $lock"
+          echo "nonos_proof_verify_wasm.wasm sha256 $a (first build)"
+          echo "nonos_proof_verify_wasm.wasm sha256 $b (second build)"
+          {
+            echo "| commit | flake.lock sha256 | wasm sha256 |"
+            echo "|---|---|---|"
+            echo "| \`$GITHUB_SHA\` | \`$lock\` | \`$a\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$a" = "$b" ] || { echo "the two builds differ"; exit 1; }

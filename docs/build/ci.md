@@ -67,6 +67,7 @@ that is `tools/nonos-proofs-all`, the same steps as `ci-proofs-all.yml`.
 |---|---|---|
 | `ci`, `verify`, `lean` | push to `main` or `develop` | the same as on a pull request |
 | `ci-boot-smoke` | push to `main` | the same as on a pull request |
+| `ci-proof-verify-web` | push to `main`, or by hand | builds `.#proof-verify-web` twice from source, the second a forced rebuild nix compares, and prints the sha256 of the page module and of `flake.lock`; fails if the builds differ (`.github/workflows/ci-proof-verify-web.yml`) |
 | `nightly` | daily, 06:00 UTC | build, trust chain, adversarial, supply chain, evidence, the QEMU runtime checks, the reproducibility comparison and every proof crate (`ci-proofs-all`) (`cron`, `.github/workflows/nightly.yml:7-10`) |
 | `ci-boot-matrix` | daily, 06:00 UTC | boots every cell of the machine matrix; its header says it is not a merge check and that the [SMP](../overview/glossary-rollback-index.md#smp) cells are known to fail (`schedule`, `.github/workflows/ci-boot-matrix.yml:3-14`) |
 | `ci-recon-lab` | daily, 05:40 UTC, or by hand | seals the `recon-lab` profile, serves a page on the runner at 127.0.0.1:18082 and boots it; the lab run of the recon probe must reach that server through the QEMU host address 10.0.2.2 and print a 200 on the serial line. Not a merge check (`on`, `.github/workflows/ci-recon-lab.yml:1-18`) |
