@@ -114,62 +114,8 @@ These hold under either grant rule unless stated, in every reachable state.
 
 ### NOX settlement (`Formal/Nox/`)
 
-The money of `nox/vyper` as one ledger state machine (`Ledger.lean`): credit,
-held funds, the work and creator pools and the token balance, under calls
-that hold, settle, refund, pay a pool share and withdraw.
-
-- `split_sum`, `team_bounds`, `creators_bounds`, `work_bounds`, `split_exact`:
-  the fee is 10% of a payment rounded down, and its parts are 50% work, 20%
-  creators and 30% team, each within one wei of the exact share (work within
-  1.8 wei, from the rounding of the other two), summing to the fee exactly.
-  `no_overflow`: the contract `uint256` arithmetic does not overflow.
-- `step_solvent`, `reachable_solvent`: for every set of distinct addresses,
-  their credit plus everything held and pooled is covered by the balance,
-  after every call from deployment.
-- `capAt_mono`, `capAt_eq`, `reachable_held_le_cap`: the cap on held funds
-  doubles every whole year up to a ceiling and never shrinks, the contract
-  overflow-free formula equals it, and held funds never exceed it. The
-  contract reads the clock from `block.timestamp`; the start (at least 1)
-  and the ceiling are immutables the deployer fixes at construction.
-- `shr_eq_div`, `shl_fits`, `capAt_le_ceiling`, `capAt_saturates`,
-  `capAt_saturates_by_256` (`Cap.lean`): the right shift of the EVM equals
-  division for every shift amount, the left shift runs only when its result
-  fits a word, and the cap stays at the ceiling once it reaches it, at the
-  latest 256 years after deployment.
-- `lock_only_lockers`, `lockers_fixed`, `locked_le_bond`, `paired_unique`,
-  `unpaired_cannot_lock` (`BondPair.lean`): only the settlement and the jury
-  the bond names at construction lock or unlock stake, no call changes who
-  they are, locked stake never exceeds the bond, and since the settlement
-  constructor refuses a bond that does not name it, a bond pairs with one
-  settlement only.
-- `majority_decides_bit`, `majority_decides`, `no_quorum_no_verdict`,
-  `bits_sum`, `jury_fee_conserved` (`Jury.lean`): bit `b` of a verdict is
-  set when at least three of the five revealed votes set it; three equal
-  votes are the verdict whatever the other two say; fewer than three
-  revealed votes give none; the jury fee shared among the winners loses
-  nothing, the remainder under one wei per winner going to the team.
-- `accept_records`, `no_second_accept`, `one_claim_per_context`,
-  `distinct_machines_distinct_tags`, `contexts_independent`, `tag_not_leaf`,
-  `statement_release_live` (`Anon.lean`): what an anonymous proof states. A
-  bonded machine leaf `H [LEAF, secret, release]` is under the root of the bond,
-  its release is published, and the tag of the claim is `H [TAG, secret, ctx]`.
-  The contract accepts a tag once; one machine has one tag per context; with
-  a collision-free `H` (a hypothesis of each theorem that needs it, never an
-  axiom) distinct machines and distinct contexts give distinct tags and no
-  tag is a leaf. That a tag reveals nothing of the secret is a property of
-  the hash and the proof system and is not claimed.
-- `kind_restricted`, `leaf_binds`, `weeks_independent`, `keys_independent`,
-  `tag_not_key` (`V4.lean`): what two statements of `nox_verify` v4
-  (NON-OS/STARKs at a41bb8bb0dac) state about their public words. An
-  attestation names a kernel, capsule or bootloader slot whose leaf, public,
-  binds one context digest and kind. The weekly tag of an activity claim differs
-  across weeks and across keys and is never a key commitment, given a
-  collision-free compression, taken as a hypothesis, never an axiom.
-- `caller_irrelevant`, `team_no_power`, `withdraw_own`, `team_only_receives`,
-  `settle_pays`: parameters are fixed at deployment and no call returns new
-  ones; every call but a withdrawal has the same outcome whoever makes it; a
-  withdrawal reaches the credit of only the caller; the credit of the team only grows
-  unless it withdraws; a settlement credits the team exactly its 30%.
+The money of `nox/vyper` as ledger state machines, with the contracts that
+settle through them: [their own page](Formal/Nox/README.md).
 
 ## What is assumed
 
@@ -263,50 +209,9 @@ such as `derive` loop and the token MAC check.
 
 ## Gaps
 
-What the model does not cover, stated so no theorem is read as more than it
+What the model does not cover is listed in
+[depth/limits.md](depth/limits.md), so no theorem is read as more than it
 says.
-
-1. **The grant envelope is read, not executed, end to end.** The decision
-   `grant_rule::grant_decision` runs on the host; the PCB field, its set-once
-   record at spawn and the lookups of the handler are kernel code the model
-   transcribes. Processes with no recorded envelope (kernel-created
-   processes, threads) have a zero envelope, so nothing can be granted to
-   them.
-2. **Capsules only.** Kernel-created processes (`create_process_with_parent`
-   with `AMBIENT_CAPS`, pid 1), threads (`spawn_thread_parked`, which carry
-   the process word) and foreign Linux peers (`process::foreign`, the
-   MkPeer* calls) are outside the model.
-3. **Spawn is one step.** The real spawn creates the process with inherited
-   ambient bits, then installs the manifest word. The model treats it as
-   atomic because `install::finish` calls `install_caps` before
-   `add_to_run_queue`, so no user instruction runs on the inherited word.
-4. **Admission composition is transcribed.** The bit rules run on the host;
-   the order `preflight::run` composes them in, and `dispatch::run`
-   signature loop (`sigOk`), are read from the source, not executed.
-5. **Tokens.** Only subject, epoch, word and allowlist are modelled.
-   Signature, boot session, ASID and expiry checks are taken to pass for the token of the capsule; tokens minted by `new_token` carry no expiry, so
-   `is_valid` is the non-empty test. The MAC of the token is checked once, when
-   the allowlist is derived, and a token that fails it gets the empty list
-   (with `nonos-syscall-token-mac-every-call`, on every call as well); the model does not distinguish the two
-   modes, since it takes the MAC check to pass either way.
-6. **Handlers.** The handlers with an effect in the model are grant, revoke,
-   mmap, munmap, IPC send and the four surface calls. Every other handler is
-   `Handler.other`: its effect on state outside the model is not checked.
-   Device memory (MMIO, DMA, PIO), IRQs and the device broker are not in the
-   frame model.
-7. **Surface registry.** Receivers are pids in the model and thread groups in
-   the code (`holder_of`, `same_process`). The share limits (`NAMED_MAX`,
-   `MAX_RECEIVERS`) are left out, which only adds behaviours, so the
-   theorems still hold for the code.
-8. **Paging.** One leaf per (pid, address); no page sizes, no kernel half,
-   no TLB. The W^X refusal of every leaf writer is read from the source; the
-   refusal rules and the leaf encoders run on the host.
-9. **Concurrency.** Steps are atomic. Locks, atomics and SMP interleavings
-   are not modelled.
-10. **Words.** the words of the model are unbounded `Nat`; the code are `u64`.
-    The generator refuses a bit at or above 64.
-11. **Teardown** frees private frames at once; the code deferred reclaim
-    and zeroing are covered by `verification/lean` Zeroization, not here.
 
 ## Layout
 

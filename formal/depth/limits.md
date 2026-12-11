@@ -34,6 +34,55 @@ code. W^X for the user half of the running kernel is that theorem plus the
 pins. The bootloader identity map of low memory is W+X and kernel-only
 until `clear_low_half`: a stated exception.
 
+## Limits of the kernel model
+
+What `formal/` does not cover, so no theorem is read as more than it says.
+
+What the model does not cover, stated so no theorem is read as more than it
+says.
+
+1. **The grant envelope is read, not executed, end to end.** The decision
+   `grant_rule::grant_decision` runs on the host; the PCB field, its set-once
+   record at spawn and the lookups of the handler are kernel code the model
+   transcribes. Processes with no recorded envelope (kernel-created
+   processes, threads) have a zero envelope, so nothing can be granted to
+   them.
+2. **Capsules only.** Kernel-created processes (`create_process_with_parent`
+   with `AMBIENT_CAPS`, pid 1), threads (`spawn_thread_parked`, which carry
+   the process word) and foreign Linux peers (`process::foreign`, the
+   MkPeer* calls) are outside the model.
+3. **Spawn is one step.** The real spawn creates the process with inherited
+   ambient bits, then installs the manifest word. The model treats it as
+   atomic because `install::finish` calls `install_caps` before
+   `add_to_run_queue`, so no user instruction runs on the inherited word.
+4. **Admission composition is transcribed.** The bit rules run on the host;
+   the order `preflight::run` composes them in, and `dispatch::run`
+   signature loop (`sigOk`), are read from the source, not executed.
+5. **Tokens.** Only subject, epoch, word and allowlist are modelled.
+   Signature, boot session, ASID and expiry checks are taken to pass for the token of the capsule; tokens minted by `new_token` carry no expiry, so
+   `is_valid` is the non-empty test. The MAC of the token is checked once, when
+   the allowlist is derived, and a token that fails it gets the empty list
+   (with `nonos-syscall-token-mac-every-call`, on every call as well); the model does not distinguish the two
+   modes, since it takes the MAC check to pass either way.
+6. **Handlers.** The handlers with an effect in the model are grant, revoke,
+   mmap, munmap, IPC send and the four surface calls. Every other handler is
+   `Handler.other`: its effect on state outside the model is not checked.
+   Device memory (MMIO, DMA, PIO), IRQs and the device broker are not in the
+   frame model.
+7. **Surface registry.** Receivers are pids in the model and thread groups in
+   the code (`holder_of`, `same_process`). The share limits (`NAMED_MAX`,
+   `MAX_RECEIVERS`) are left out, which only adds behaviours, so the
+   theorems still hold for the code.
+8. **Paging.** One leaf per (pid, address); no page sizes, no kernel half,
+   no TLB. The W^X refusal of every leaf writer is read from the source; the
+   refusal rules and the leaf encoders run on the host.
+9. **Concurrency.** Steps are atomic. Locks, atomics and SMP interleavings
+   are not modelled.
+10. **Words.** the words of the model are unbounded `Nat`; the code are `u64`.
+    The generator refuses a bit at or above 64.
+11. **Teardown** frees private frames at once; the code deferred reclaim
+    and zeroing are covered by `verification/lean` Zeroization, not here.
+
 ## Limits of the extraction
 
 - **Loops.** A loop whose state is one unsigned counter is proved when the
