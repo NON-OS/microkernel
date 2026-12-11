@@ -38,17 +38,26 @@ const ROLES: [(&str, &str); 4] = [
 ];
 
 /// the server of llama.cpp over the models a `--models` file lists, one
-/// `<name> <gguf file>` per line.
+/// `<name> <gguf file>` per line, or `<name> <gguf file> <lora gguf>` for a
+/// model with a fine-tuned adapter laid over it.
 pub fn engine(a: &Args) -> Result<Llama, String> {
     let list = fs::read_to_string(a.need("models")?).map_err(|e| e.to_string())?;
     let models = list
         .lines()
         .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
-        .map(|l| match l.split_once(' ') {
-            Some((name, path)) => {
-                Ok(ModelFile { name: name.into(), path: PathBuf::from(path.trim()) })
+        .map(|l| {
+            let words: Vec<&str> = l.split_whitespace().collect();
+            match words.as_slice() {
+                [name, path] => {
+                    Ok(ModelFile { name: (*name).into(), path: path.into(), lora: None })
+                }
+                [name, path, lora] => Ok(ModelFile {
+                    name: (*name).into(),
+                    path: path.into(),
+                    lora: Some(lora.into()),
+                }),
+                _ => Err(format!("a models line is <name> <file> [<lora>]: {l}")),
             }
-            None => Err(format!("a models line is <name> <file>: {l}")),
         })
         .collect::<Result<Vec<_>, _>>()?;
     let num = |k: &str, d: u32| {

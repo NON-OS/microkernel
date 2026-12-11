@@ -20,11 +20,14 @@
 //! replay <run> [--events on]`: the log of the run, checked and folded. `forge
 //! bench <benchmark> <runs> --approver <key> ...`: the autonomy benchmark;
 //! `forge bench-check <benchmark> <scratch>`: that each of its projects is fair.
+//! `forge examples <runs> <out>`: the verified examples the runs gave.
 
 use std::path::Path;
 use std::process::ExitCode;
 
-use agent_forge::cli::{bench, bench_check, read_project, replay, run, seal_root_of, Args};
+use agent_forge::cli::{
+    bench, bench_check, examples, read_project, replay, run, seal_root_of, Args,
+};
 use agent_graph::hash::hex;
 
 fn main() -> ExitCode {
@@ -43,6 +46,7 @@ fn main() -> ExitCode {
         }),
         ["bench", suite, runs] => bench(&args, Path::new(suite), Path::new(runs)).map(|s| print!("{s}")),
         ["bench-check", suite, scratch] => bench_check(Path::new(suite), Path::new(scratch)).map(|s| print!("{s}")),
+        ["examples", runs, out] => examples(Path::new(runs), Path::new(out)).map(|s| print!("{s}")),
         ["replay", dir] => {
             replay(Path::new(dir), args.get("events") == Some("on")).map(|s| print!("{s}"))
         }

@@ -40,9 +40,12 @@ impl Llama {
             .iter()
             .find(|m| m.name == model)
             .ok_or(EngineError::UnknownModel(model.into()))?;
-        let child = Command::new(&self.server)
-            .arg("-m")
-            .arg(&file.path)
+        let mut command = Command::new(&self.server);
+        command.arg("-m").arg(&file.path);
+        if let Some(lora) = &file.lora {
+            command.arg("--lora").arg(lora);
+        }
+        let child = command
             .args(["--host", "127.0.0.1", "--port", &self.port.to_string()])
             .args(["-t", &self.threads.to_string(), "-c", &self.context.to_string(), "-np", "1"])
             .stdout(Stdio::null())

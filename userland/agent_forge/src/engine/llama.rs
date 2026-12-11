@@ -32,6 +32,8 @@ use super::http::request;
 pub struct ModelFile {
     pub name: String,
     pub path: PathBuf,
+    /// A LoRA adapter laid over the model, as the GGUF of llama.cpp.
+    pub lora: Option<PathBuf>,
 }
 
 pub struct Llama {
