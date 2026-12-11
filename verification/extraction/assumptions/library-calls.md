@@ -124,9 +124,6 @@ theorem that used it would show it in its axiom profile, which
 a named hypothesis instead, as `CtSelectClzRefinement.lean` does for
 two-complement negation.
 
-- `Ct/FunsExternal.lean`: `core::num::u8::wrapping_neg` and
-  `core::num::u64::wrapping_neg`, two-complement negation; the
-  constant-time selects take it as the hypothesis `hneg`.
 - `DriversPciStatsPciStats/FunsExternal.lean`: `BTreeMap::new` and
   `BTreeMap::default`, the empty map; no theorem reads the contents of the map.
 - `Elf/FunsExternal.lean`: `core::mem::size_of`, the size of a type in bytes;
@@ -145,3 +142,9 @@ zero), `Vec::pop`, `Vec::remove`, `Vec::swap_remove` and `Vec::retain` by
 the behaviour the Rust standard library documents. The shared library
 imports it, and `module_crate.py` and `regen.py` take these definitions in
 place of an axiom per module, so no extracted module declares them.
+
+`NonosExtraction/Std/NumOps.lean` defines `wrapping_neg` on `u8`, `u32` and
+`u64`: the word `0 - x` modulo two to the width.
+The constant-time theorems over `ct_is_zero_u64` and `ct_clz_u64`
+(`CtSelectClzRefinement.lean`) use that definition and take no hypothesis
+about it.

@@ -20,10 +20,8 @@ the operands with it. The theorems below say each returns its first operand on
 
 `ct_clz_u64` is six stages of `ct_is_zero_u64` and the selectors, halving the
 width each time, and a final one-bit step. `ct_is_zero_u64` calls
-`u64::wrapping_neg`, which the extraction leaves opaque, so no statement about
-either can be proven outright. Every theorem that needs it takes the Rust
-meaning of `wrapping_neg`, the complement negation of two, as the hypothesis `hneg`,
-the way `ElfBoundsRefinement` takes `Option::ok_or`. Under it, `ct_is_zero_u64`
+`u64::wrapping_neg`, negation modulo `2^64`, which the shared library
+defines (`Std/NumOps.lean`). `ct_is_zero_u64`
 is one exactly at zero, and `ct_clz_u64` returns 64 for zero and otherwise the
 shift that brings the leading one to bit 63. The proof keeps an invariant per
 stage: the word is the input times a power of two without overflow, and its
@@ -134,15 +132,15 @@ theorem ct_select_usize_selects (c : Bool) (a b : Std.Usize) :
 
 /-! ### Zero test and leading-zero count -/
 
-/-- Given the Rust meaning of `wrapping_neg`, `ct_is_zero_u64` answers one
+/-- `ct_is_zero_u64` answers one
     exactly at zero and zero everywhere else. The top bit of `y | -y` is set
     exactly when `y` is not zero. -/
 theorem ct_is_zero_u64_is_one_exactly_at_zero
-    (hneg : ∀ x : Std.U64, core.num.U64.wrapping_neg x = ok ⟨-x.bv⟩) (y : Std.U64) :
+    (y : Std.U64) :
     crypto.util.constant_time.compare.ct_is_zero_u64 y =
       ok (if y.val = 0 then 1#u64 else 0#u64) := by
   unfold crypto.util.constant_time.compare.ct_is_zero_u64
-  simp only [hneg, lift, bind_tc_ok]
+  simp only [core.num.U64.wrapping_neg, lift, bind_tc_ok]
   have hy := y.hBounds
   simp only [UScalarTy.U64_numBits_eq] at hy
   obtain ⟨z, hz, hzv, -⟩ := WP.spec_imp_exists
@@ -238,20 +236,18 @@ private theorem sel64_step (c : Bool) (a b : Std.U64) :
   rw [ct_select_u64_selects]; simp
 
 @[local step]
-private theorem is_zero_step
-    (hneg : ∀ x : Std.U64, core.num.U64.wrapping_neg x = ok ⟨-x.bv⟩)
-    (y : Std.U64) :
+private theorem is_zero_step (y : Std.U64) :
     crypto.util.constant_time.compare.ct_is_zero_u64 y ⦃ r =>
       ((r != 0#u64) = true ↔ y.val = 0) ⦄ := by
-  rw [ct_is_zero_u64_is_one_exactly_at_zero hneg]
+  rw [ct_is_zero_u64_is_one_exactly_at_zero]
   by_cases h : y.val = 0 <;> simp [h]
 
 set_option maxHeartbeats 4000000 in
-/-- Given the Rust meaning of `wrapping_neg`, `ct_clz_u64` counts leading zeros:
+/-- `ct_clz_u64` counts leading zeros:
     it returns 64 for zero, and for any other word the shift `n` that brings its
     leading one to bit 63, so `2 ^ 63 ≤ x * 2 ^ n < 2 ^ 64`. -/
 theorem ct_clz_u64_counts_leading_zeros
-    (hneg : ∀ x : Std.U64, core.num.U64.wrapping_neg x = ok ⟨-x.bv⟩) (x : Std.U64) :
+    (x : Std.U64) :
     crypto.util.constant_time.math.ct_clz_u64 x ⦃ n =>
       (x.val = 0 ∧ n.val = 64) ∨
         (x.val ≠ 0 ∧ 2 ^ 63 ≤ x.val * 2 ^ n.val ∧ x.val * 2 ^ n.val < 2 ^ 64) ⦄ := by
