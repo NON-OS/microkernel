@@ -31,8 +31,13 @@ pub(super) const ASK: &str = concat!(
     include_str!("../../../../src/security/workbench/ask/take.rs"),
     include_str!("../../../../src/security/workbench/ask/widening.rs"),
 );
-pub(super) const HANDLER: &str =
-    include_str!("../../../../src/syscall/microkernel/workbench_consent.rs");
+/// Every file of the MkWorkbenchConsent handler, read as one text.
+pub(super) const HANDLER: &str = concat!(
+    include_str!("../../../../src/syscall/microkernel/workbench_consent/errno.rs"),
+    include_str!("../../../../src/syscall/microkernel/workbench_consent/host.rs"),
+    include_str!("../../../../src/syscall/microkernel/workbench_consent/mod.rs"),
+    include_str!("../../../../src/syscall/microkernel/workbench_consent/ops.rs"),
+);
 pub(super) const POST: &str =
     include_str!("../../../../src/kernel_core/surface_registry/input_ring/post.rs");
 pub(super) const HELD: &str = include_str!("../../../../src/kernel_core/init/framebuffer/held.rs");
