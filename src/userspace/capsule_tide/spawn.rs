@@ -15,15 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::embed::{
-    TIDE_ATTESTATION_BYTES, TIDE_ELF, TIDE_MANIFEST_BYTES,
-    TIDE_NONOS_ID_CERT_BYTES,
+    TIDE_ATTESTATION_BYTES, TIDE_ELF, TIDE_MANIFEST_BYTES, TIDE_NONOS_ID_CERT_BYTES,
 };
 use super::state;
 use crate::capabilities::Capability;
 use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified};
 use crate::security::nonos_id_cert::IdCertVerifyError;
 use crate::security::nonos_trust_anchor::{
-    decode as decode_trust_anchor, BAKED_TRUST_ANCHOR_POLICY,
+    decode as decode_trust_anchor, NonosTrustAnchorPolicy, BAKED_TRUST_ANCHOR_POLICY,
 };
 
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
@@ -69,7 +68,25 @@ pub fn spawn_tide_capsule() -> Result<(), SpawnError> {
             | crate::capabilities::serial_debug_cap(),
         debug_tag: b"",
     };
-    let pid = capsule_spawn::spawn_verified(&spec, &trust_anchor, None)?;
+    let pid = spawn(&spec, &trust_anchor)?;
     state::set_alive(pid);
     Ok(())
+}
+
+/// On aarch64 Tide starts with an empty nonos-start/1 header, which
+/// `process::set_argv` fills with the hwcap of the kernel and hwcap2 words
+/// (`cpu/start_words.rs`): EL0 cannot read the ID registers, and Tide
+/// declares the dot-product and SME classes from those words. Elsewhere it
+/// starts with no argv, as before.
+#[cfg(target_arch = "aarch64")]
+fn spawn(spec: &CapsuleSpecVerified, anchor: &NonosTrustAnchorPolicy) -> Result<u32, SpawnError> {
+    use crate::arch::aarch64::cpu::start_words::{END, MAGIC};
+    use alloc::string::String;
+    let argv = alloc::vec![String::from(MAGIC), String::from(END)];
+    capsule_spawn::spawn_verified_with_argv(spec, anchor, None, argv)
+}
+
+#[cfg(not(target_arch = "aarch64"))]
+fn spawn(spec: &CapsuleSpecVerified, anchor: &NonosTrustAnchorPolicy) -> Result<u32, SpawnError> {
+    capsule_spawn::spawn_verified(spec, anchor, None)
 }
