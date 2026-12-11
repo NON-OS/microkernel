@@ -25,7 +25,7 @@
 #![no_main]
 
 use fdt_proofs::arch::fdt::find::{
-    cpus, framebuffer, gic, memory, msi, pci, psci, rtc, smmu, timer, uart,
+    cpus, dart, framebuffer, gic, memory, msi, pci, psci, rtc, smmu, timer, uart,
 };
 use fdt_proofs::arch::fdt::irq::{gic_edge, gic_intid};
 use fdt_proofs::arch::fdt::limits::{MAX_BLOB, MAX_DEPTH};
@@ -82,6 +82,17 @@ fn finders(fdt: &Fdt) {
     let _ = (uart::find(fdt), gic::find(fdt), timer::find(fdt), rtc::find(fdt));
     let _ = (pci::find(fdt), pci::interrupt_map(fdt), psci::find(fdt));
     let _ = (smmu::find(fdt), smmu::pci_iommu_map(fdt), msi::pci_msi_map(fdt));
+    // Whatever DARTs a tree yields are ones the driver can program and a
+    // device can name: a full window, a nonzero phandle, none twice.
+    if let Ok(darts) = dart::find(fdt) {
+        assert!(darts.count <= dart::MAX_DARTS);
+        let all: Vec<_> = darts.iter().collect();
+        assert_eq!(all.len(), darts.count);
+        for (i, d) in all.iter().enumerate() {
+            assert!(d.size >= dart::WINDOW_MIN && d.phandle != 0);
+            assert!(all[..i].iter().all(|e| e.phandle != d.phandle));
+        }
+    }
     let _ = framebuffer::find(fdt);
     let _ = (fdt.stdout(), fdt.initrd(), fdt.acpi_rsdp(), fdt.tables());
     let _ = fdt.reservations().take(256).count();

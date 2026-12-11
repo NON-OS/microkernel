@@ -16,6 +16,7 @@
 
 pub mod aic;
 pub mod cpus;
+pub mod dart;
 pub mod framebuffer;
 pub mod gic;
 pub mod idle;

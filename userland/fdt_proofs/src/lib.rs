@@ -98,6 +98,8 @@ mod seed_erase_tests;
 #[cfg(test)]
 mod smmu_irq_tests;
 #[cfg(test)]
+mod dart_tests;
+#[cfg(test)]
 mod smmu_tests;
 #[cfg(test)]
 mod structure_tests;
