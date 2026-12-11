@@ -25,6 +25,14 @@ use crate::render::frame::mix;
 pub const FLOOR: i64 = 720;
 pub const BAY: i64 = 340;
 
+/// The street is seen at night: what a face would be by day, taken down
+/// toward the night sky blue, so lit windows and lamps carry the scene.
+pub const NIGHT: u32 = 0xFF0E_1220;
+
+pub fn by_night(c: u32) -> u32 {
+    mix(NIGHT, c, 112)
+}
+
 pub struct Flat(pub u32);
 
 impl Surface for Flat {
@@ -63,7 +71,9 @@ impl Surface for Facade {
         let cell = scramble(self.id, (u / BAY) as u32 * 4 + self.face, (v / FLOOR) as u32);
         match self.share {
             Some(s) if cell % 256 < s => self.lit,
-            _ => mix(self.glass, self.wall, (floor * 64 / FLOOR) as u32),
+            // Dark glass holds a little of the sky, brighter toward the top
+            // of its pane, and a little of the room behind it.
+            _ => mix(self.glass, 0xFF3A_4468, ((FLOOR - floor) * 96 / FLOOR) as u32 + cell % 24),
         }
     }
 

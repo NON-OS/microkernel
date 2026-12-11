@@ -22,7 +22,7 @@ use super::draw::{obox, OBox};
 use super::glow::project_glow;
 use super::place::{plot_centre, TILE};
 use super::raster::Surface;
-use super::surface::Flat;
+use super::surface::{by_night, Flat};
 use super::target::Target;
 use super::trig::{v3, V3};
 use crate::render::light::{face, LEFT, RIGHT, ROOF};
@@ -32,7 +32,8 @@ use crate::world::layout::{plot_wrapped, HALL_BLOCK, HARBOUR_BLOCK, KERNEL_BLOCK
 use crate::world::City;
 
 fn solid(t: &mut Target, cam: &Camera, base: V3, half: i64, h: i64, c: u32) {
-    let (l, r, top) = (Flat(face(c, LEFT)), Flat(face(c, RIGHT)), Flat(face(c, ROOF)));
+    let lit = |k| Flat(by_night(face(c, k)));
+    let (l, r, top) = (lit(LEFT), lit(RIGHT), lit(ROOF));
     let walls: [&dyn Surface; 4] = [&r, &l, &l, &r];
     obox(t, cam, &OBox { base, hx: half, hz: half, h, yaw: 0 }, walls, &top);
 }

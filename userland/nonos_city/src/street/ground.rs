@@ -44,8 +44,14 @@ pub fn block(t: &mut Target, cam: &Camera, b: u32) {
         HALL_BLOCK | AGORA_BLOCK => (PLAZA, 24),
         _ => (GROUND, 24),
     };
+    if b != HARBOUR_BLOCK {
+        super::paving::paving(t, cam, (x0, z0), plots, side - plots);
+    }
     ground(t, cam, (x0 + 40, z0 + 40), (x0 + plots - 40, z0 + plots - 40), edge, c);
-    lamp(t, cam, v3(x0 + side - TILE / 2, 0, z0 + side - TILE / 2));
+    let kerb = plots + super::paving::PAVEMENT / 2;
+    for (dx, dz) in [(kerb, kerb), (kerb, plots / 2), (plots / 2, kerb)] {
+        lamp(t, cam, v3(x0 + dx, 0, z0 + dz));
+    }
 }
 
 /// A post and its lamp, and the pool of light at its foot.

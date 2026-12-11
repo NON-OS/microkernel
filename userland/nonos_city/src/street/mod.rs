@@ -24,6 +24,7 @@ pub mod draw;
 mod glow;
 mod ground;
 mod landmarks;
+mod paving;
 mod place;
 pub mod raster;
 mod scene;

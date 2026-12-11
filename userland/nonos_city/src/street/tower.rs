@@ -21,7 +21,7 @@ use super::camera::Camera;
 use super::draw::{obox, OBox};
 use super::place::building_base;
 use super::raster::Surface;
-use super::surface::{Facade, Flat, FLOOR};
+use super::surface::{by_night, Facade, Flat, FLOOR};
 use super::target::Target;
 use crate::render::building::{floors, RISE_MS};
 use crate::render::light::{face, LEFT, RIGHT, ROOF};
@@ -46,7 +46,7 @@ pub fn draw(t: &mut Target, cam: &Camera, city: &City, id: usize, now: u64, ligh
     let task = city.tasks.get(&b.task).filter(|t| t.tested_ms.is_some());
     let share = task.map(|t| (t.passed * 256).checked_div(t.passed + t.failed).unwrap_or(0));
     let lit = crate::render::frame::mix(LIT[id % LIT.len()], 0xFF00_0000, 256 - light.min(256));
-    let roof = Flat(face(m.roof, ROOF));
+    let roof = Flat(by_night(face(m.roof, ROOF)));
     let mut below = 0;
     for (k, (fl, share_of)) in tiers(n).into_iter().enumerate().filter(|(_, t)| t.0 > 0) {
         let h = (fl * FLOOR).min(risen - below * FLOOR);
@@ -56,8 +56,8 @@ pub fn draw(t: &mut Target, cam: &Camera, city: &City, id: usize, now: u64, ligh
         let hx = half * share_of / 100;
         let base = at.plus(super::trig::v3(0, below * FLOOR, 0));
         let walls: [Facade; 4] = core::array::from_fn(|f| Facade {
-            wall: face(m.wall, if f % 2 == 0 { LEFT } else { RIGHT }),
-            glass: m.glass,
+            wall: by_night(face(m.wall, if f % 2 == 0 { LEFT } else { RIGHT })),
+            glass: by_night(m.glass),
             lit,
             id: id as u32 * 3 + k as u32,
             face: f as u32,
