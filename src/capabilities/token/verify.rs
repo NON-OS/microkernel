@@ -15,16 +15,22 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `verify_token`: recomputes the tag of a token under the signing key and
-//! compares it in constant time, false when no key is set.
+//! compares it in constant time, false when no key is set and false for a
+//! token that expires at 0, which no tag stands for.
 
 use crate::capabilities::bits::caps_to_bits;
 use crate::crypto::util::constant_time::ct_eq_64;
 
-use super::material::{mac64, token_material};
+use super::material::{expiry_has_word, mac64, token_material};
 use super::signing_key::signing_key;
 use super::types::CapabilityToken;
 
+/// True only when a signing key is set, the expiry has its own word and
+/// the tag equals the one the key gives over the material.
 pub fn verify_token(tok: &CapabilityToken) -> bool {
+    if !expiry_has_word(tok) {
+        return false;
+    }
     let Some(key) = signing_key() else {
         return false;
     };
