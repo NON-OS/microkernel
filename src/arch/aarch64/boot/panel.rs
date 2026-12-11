@@ -29,14 +29,14 @@ use crate::sys::boot_log::get_char_bitmap;
 
 use super::panel_draw::{CELL_H, CELL_W};
 
-static BASE: AtomicU64 = AtomicU64::new(0);
+pub(super) static BASE: AtomicU64 = AtomicU64::new(0);
 static WIDTH: AtomicU32 = AtomicU32::new(0);
 static HEIGHT: AtomicU32 = AtomicU32::new(0);
 static STRIDE: AtomicU32 = AtomicU32::new(0);
 static WHITE: AtomicU32 = AtomicU32::new(0);
-static TOP: AtomicU32 = AtomicU32::new(0);
-static ROW: AtomicU32 = AtomicU32::new(0);
-static COL: AtomicU32 = AtomicU32::new(0);
+pub(super) static TOP: AtomicU32 = AtomicU32::new(0);
+pub(super) static ROW: AtomicU32 = AtomicU32::new(0);
+pub(super) static COL: AtomicU32 = AtomicU32::new(0);
 static BUSY: AtomicBool = AtomicBool::new(false);
 
 /// At kernel entry, before the tree is read: the framebuffer the loader

@@ -69,3 +69,26 @@ pub(super) fn draw_char(fb: &KernelFramebuffer, x: u32, y: u32, ch: u8, color: u
         }
     }
 }
+
+/// Move the rows from `top + by` to the bottom up by `by`, and clear the
+/// `by` rows that leaves at the bottom; rows above `top` are kept.
+pub(super) fn scroll_up(fb: &KernelFramebuffer, top: u32, by: u32) {
+    let (stride, width, height) = (fb.stride as usize, fb.width as usize, fb.height as usize);
+    let row = |y: usize| fb.base_va.as_u64() as usize + fb.offset + y * stride;
+    for y in top as usize..height {
+        let from = y + by as usize;
+        for x in 0..width {
+            // SAFETY: rows y and from lie below height and pixel x below
+            // width, so each aligned u32 is inside the stride * height
+            // bytes the KernelFramebuffer maps.
+            unsafe {
+                let v = if from < height {
+                    core::ptr::read_volatile((row(from) as *const u32).add(x))
+                } else {
+                    0
+                };
+                core::ptr::write_volatile((row(y) as *mut u32).add(x), v);
+            }
+        }
+    }
+}
