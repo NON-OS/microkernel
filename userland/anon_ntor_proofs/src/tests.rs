@@ -79,6 +79,7 @@ mod sha1_tests;
 mod sha256_more_tests;
 mod sha256_tests;
 mod socks_proofs;
+mod stream_close_tests;
 mod stream_owner_tests;
 mod stream_rule_tests;
 mod stream_scope_tests;

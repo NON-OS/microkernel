@@ -19,7 +19,7 @@
 use crate::circuit::destroy;
 use crate::manager::Manager;
 use crate::protocol::{E_NO_CIRCUIT, E_NO_STREAM, E_OK};
-use crate::stream::{carries_others, owned, StreamStage, REASON_DONE};
+use crate::stream::{may_close, owned, StreamStage, REASON_DONE};
 
 /// Close one stream, leaving its circuit up for the next one.
 pub fn close_stream(state: &mut Manager, sender: u32, body: &[u8]) -> u16 {
@@ -49,13 +49,14 @@ pub fn end_stream(state: &mut Manager, index: usize) {
  * transport one call did both jobs, and the day a rotation forgot the second half
  * every later rebind failed for the life of the boot.
  */
-/// Tear down one circuit and drop every stream on it.
+/// Tear down one circuit and drop every stream on it: only one that carries
+/// the caller streams and no one else (stream/owned.rs, may_close).
 pub fn close_circuit(state: &mut Manager, sender: u32, body: &[u8]) -> u16 {
     if body.len() < 4 {
         return E_NO_CIRCUIT;
     }
     let id = u32::from_le_bytes([body[0], body[1], body[2], body[3]]);
-    if !state.circuits.iter().any(|c| c.id == id) || carries_others(&state.streams, sender, id) {
+    if !state.circuits.iter().any(|c| c.id == id) || !may_close(&state.streams, sender, id) {
         return E_NO_CIRCUIT;
     }
     for stream in state.streams.iter_mut().filter(|s| s.circuit == id) {

@@ -58,6 +58,6 @@ pub mod held;
 pub mod owned;
 
 pub use find::find_on;
-pub use owned::{carries_others, may_open, orphaned, owned, FRONT};
+pub use owned::{carries_others, may_close, may_open, orphaned, owned, FRONT};
 pub use stage::StreamStage;
 pub use table::{Stream, REASON_DESTROY};

@@ -64,3 +64,12 @@ pub fn orphaned(streams: &[Stream], alive: impl Fn(u32) -> bool) -> Vec<u16> {
 pub fn carries_others(streams: &[Stream], owner: u32, circuit: u32) -> bool {
     streams.iter().any(|s| s.circuit == circuit && s.owner != owner)
 }
+
+/// Whether `owner` may tear down circuit `circuit`: it carries a stream of
+/// `owner` and none of those of anyone else. An idle or just-built circuit is no
+//those of / caller, and ids are sequential, so without the first half any caller
+/// could close every circuit no one else had a stream on (NKA-2026-125).
+pub fn may_close(streams: &[Stream], owner: u32, circuit: u32) -> bool {
+    let carries_own = streams.iter().any(|s| s.circuit == circuit && s.owner == owner);
+    carries_own && !carries_others(streams, owner, circuit)
+}
