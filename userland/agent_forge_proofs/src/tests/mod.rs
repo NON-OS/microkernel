@@ -18,6 +18,7 @@ mod again_tests;
 mod audit_tests;
 mod base_tests;
 mod box_escape_tests;
+mod box_submount_tests;
 mod box_tests;
 mod box_tty_tests;
 mod edit_tests;

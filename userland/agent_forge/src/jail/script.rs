@@ -16,7 +16,8 @@
 
 //! The script that builds a box inside its new namespaces, given the stage,
 //! the worktree, the added tests, then the toolchains, `--`, the task
-//! folders, `--`, and the program: system folders bound read-only on a
+//! folders, `--`, and the program: system folders bound read-only, with
+//! every mount inside them read-only too, on a
 //! tmpfs root, the worktree read-only with the folders of the task bound back
 //! writable, a /dev of its own with only the few devices a program needs,
 //! the loopback brought up (SIOCSIFFLAGS, through the python3 of the system where
@@ -27,12 +28,18 @@
 
 pub(super) const SCRIPT: &str = r#"set -e
 root=$1; wt=$2; added=$3; shift 3
+# Binds $1 at $2 read-only, with every mount inside it read-only too.
+ro_tree() {
+  mount -n --rbind "$1" "$2"
+  findmnt -R -n -l -o TARGET "$2" | while IFS= read -r m; do
+    mount -n -o remount,ro,bind "$m" || exit 1
+  done
+}
 mount -n -t tmpfs tmpfs "$root"
 for d in bin sbin lib lib32 lib64 usr etc opt nix; do
   if [ -d "/$d" ]; then
     mkdir -p "$root/$d"
-    mount -n --rbind "/$d" "$root/$d"
-    mount -n -o remount,ro,bind "$root/$d"
+    ro_tree "/$d" "$root/$d"
   fi
 done
 mkdir -p "$root/dev" "$root/proc" "$root/tmp/wt" "$root/tmp/added"
@@ -53,8 +60,7 @@ mount -n -o remount,ro,nosuid,noexec "$root/dev"
 mount -n -t proc proc "$root/proc"
 while [ "$1" != "--" ]; do
   mkdir -p "$root$1"
-  mount -n --rbind "$1" "$root$1"
-  mount -n -o remount,ro,bind "$root$1"
+  ro_tree "$1" "$root$1"
   shift
 done
 shift
