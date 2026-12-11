@@ -4,7 +4,7 @@
 """The outgoing seal (shield_change.py): a sender, holding only its spending
 secret, recovers every change note from settled records alone; a recipient,
 holding its own keys and the opening of the payment, learns nothing about the
-change it did not already have; and no seal key serves two proof attempts."""
+change it did not already have; and a seal key repeats only with its plaintext."""
 
 import os
 
@@ -21,15 +21,21 @@ def secret():
     return [int.from_bytes(os.urandom(8), "big") % ch.P for _ in range(4)]
 
 
-def make(pool, tree, sender, pk_to, values, asset=bytes(20), rho0=None, nfs=None):
-    """An honest record from `sender` (a secret): its outputs, seal and new root."""
+def make(pool, tree, sender, pk_to, values, asset=bytes(20), rho0=None, nfs=None, **public):
+    """An honest record from `sender` (a secret): its outputs, new root and seal."""
     nk, pk = ch.keys(sender)
     nf0, nf1 = nfs or (K.word(), K.word())
-    cm0, cm1, cm2, seal = ch.outputs(nk, pk, pk_to, nf0, nf1, values, asset, rho0 or secret())
-    return sr.encode({"insert_index": pool.count() if pool else 0, "root_index": pool.count() if pool else 0,
-                      "new_root": tree.insert(cm0, cm1, cm2) if tree else K.word(), "nf0": nf0, "nf1": nf1,
-                      "cm0": cm0, "cm1": cm1, "cm2": cm2, "fee": 0, "tip": 0, "amount_in": 0, "amount_out": 0,
-                      "asset": asset, "counterparty": bytes(20), "notes": os.urandom(sr.PAYMENT) + seal})
+    cm0, cm1, cm2 = ch.outputs(nk, pk, pk_to, nf0, nf1, values, asset, rho0 or secret())
+    n = pool.count() if pool else 0
+    rec = {"insert_index": n, "root_index": n, "new_root": tree.insert(cm0, cm1, cm2) if tree else K.word(),
+           "nf0": nf0, "nf1": nf1, "cm0": cm0, "cm1": cm1, "cm2": cm2, "fee": 0, "tip": 0, "amount_in": 0,
+           "amount_out": 0, "asset": asset, "counterparty": bytes(20), "notes": bytes(sr.NOTES), **public}
+    header = sr.encode(rec)[: sr.HEADER]
+    return header + os.urandom(sr.PAYMENT) + ch.sealed(nk, header, values)
+
+
+def key_of(sk, raw):
+    return ch.seal_key(ch.ovk(ch.keys(sk)[0]), raw[: sr.HEADER])
 
 
 def test_a_sender_recovers_its_change_from_settled_records_alone():
@@ -76,37 +82,41 @@ def test_the_recipient_learns_nothing_new_about_the_change():
     rec = sr.decode(make(None, None, alice, b_pk, [500, 37, 2]))
     seal = rec["notes"][-ch.SEAL :]
     for o in (ch.ovk(b_nk), ch._hkdf(pos.to_word(b_pk), b"", b"NONOS shield ovk v1", 32), bytes(32)):
-        key, rho1, _ = ch.change_secrets(o, rec["nf0"], rec["nf1"], rec["cm0"])
-        assert ch.open_seal(key, seal) is None
+        assert ch.open_seal(ch.seal_key(o, sr.encode(rec)[: sr.HEADER]), seal) is None
+        rho1, _ = ch.blindings(o, rec["nf0"], rec["nf1"], rec["cm0"])
         assert all(ch.commit(a_pk, v, 0, rho1) != rec["cm1"] for v in range(200))
-    key, rho1, _ = ch.change_secrets(ch.ovk(a_nk), rec["nf0"], rec["nf1"], rec["cm0"])
-    assert ch.open_seal(key, seal) == [500, 37, 2]
+    assert ch.open_seal(key_of(alice, sr.encode(rec)), seal) == [500, 37, 2]
+    rho1, _ = ch.blindings(ch.ovk(a_nk), rec["nf0"], rec["nf1"], rec["cm0"])
     assert [v for v in range(200) if ch.commit(a_pk, v, 0, rho1) == rec["cm1"]] == [37]
     assert ch.scan(bob, [sr.encode(rec)]) == []
 
 
-def test_no_seal_key_serves_two_proof_attempts():
-    """A transfer re-proved after a stale root spends the same inputs; its
-    payment blinding is drawn afresh, so its seal key and change differ."""
+def test_a_seal_key_repeats_only_with_its_plaintext():
+    """The key is taken over the whole header, which binds every output. Two
+    records spending the same inputs that differ in any output, or in any
+    public field, have different keys; a record made twice exactly is the
+    same seal, byte for byte, and reveals only that it is the same record."""
     alice, bob = secret(), secret()
-    _, b_pk = ch.keys(bob)
-    nfs = (K.word(), K.word())
-    first = sr.decode(make(None, None, alice, b_pk, [5, 6, 7], nfs=nfs))
-    again = sr.decode(make(None, None, alice, b_pk, [5, 6, 8], nfs=nfs))
-    o = ch.ovk(ch.keys(alice)[0])
-    k1 = ch.change_secrets(o, first["nf0"], first["nf1"], first["cm0"])
-    k2 = ch.change_secrets(o, again["nf0"], again["nf1"], again["cm0"])
-    assert k1[0] != k2[0] and k1[1] != k2[1] and first["cm1"] != again["cm1"]
+    b_pk = ch.keys(bob)[1]
+    nfs, rho0 = (K.word(), K.word()), secret()
+    base = {"nfs": nfs, "rho0": rho0, "new_root": K.word()}
+    first = make(None, None, alice, b_pk, [5, 6, 7], **base)
+    variants = [make(None, None, alice, b_pk, v, **base) for v in ([4, 6, 7], [5, 9, 7], [5, 6, 8])]
+    variants += [make(None, None, alice, b_pk, [5, 6, 7], **base, **kw)
+                 for kw in ({"fee": 1}, {"tip": 1}, {"amount_out": 1}, {"insert_index": 1}, {"asset": b"\x01" * 20})]
+    variants.append(make(None, None, alice, b_pk, [5, 6, 7], nfs=nfs))  # a fresh payment blinding
+    keys = {key_of(alice, raw) for raw in [first] + variants}
+    assert len(keys) == 1 + len(variants)
+    again = make(None, None, alice, b_pk, [5, 6, 7], **base)
+    assert again[: sr.HEADER] == first[: sr.HEADER] and again[-ch.SEAL :] == first[-ch.SEAL :]
 
 
 def test_a_changed_seal_does_not_open():
     alice, bob = secret(), secret()
-    nk, _ = ch.keys(alice)
-    rec = sr.decode(make(None, None, alice, ch.keys(bob)[1], [1, 2, 3]))
-    key = ch.change_secrets(ch.ovk(nk), rec["nf0"], rec["nf1"], rec["cm0"])[0]
-    seal = bytearray(rec["notes"][-ch.SEAL :])
+    raw = make(None, None, alice, ch.keys(bob)[1], [1, 2, 3])
+    key, seal = key_of(alice, raw), raw[-ch.SEAL :]
     for i in (0, 23, 31, 47):
         bad = bytearray(seal)
         bad[i] ^= 1
         assert ch.open_seal(key, bytes(bad)) is None
-    assert ch.open_seal(key, bytes(seal)) == [1, 2, 3]
+    assert ch.open_seal(key, seal) == [1, 2, 3]

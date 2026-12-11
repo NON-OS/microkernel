@@ -101,12 +101,13 @@ def test_fresh_sync_from_chain_data_alone(node):
         n = len(roots) - 1
         kw = {"amount_in": 10**9, "counterparty": me_b} if k == 0 else {}
         nf0, nf1, rho0 = K.word(), K.word(), [k + 1] * 4
-        *cms, seal = ch.outputs(nk, pk, [9] * 4, nf0, nf1, [k, 100 + k, 200 + k], bytes(20), rho0)
+        cms = ch.outputs(nk, pk, [9] * 4, nf0, nf1, [k, 100 + k, 200 + k], bytes(20), rho0)
         rec = sr.encode({"insert_index": n, "root_index": max(0, n - 2), "new_root": honest.insert(*cms),
                          "nf0": nf0, "nf1": nf1, "cm0": cms[0], "cm1": cms[1], "cm2": cms[2],
                          "fee": 0, "tip": 0,
                          "amount_in": 0, "amount_out": 0, "asset": bytes(20), "counterparty": bytes(20),
-                         "notes": os.urandom(sr.PAYMENT) + seal, **kw})
+                         "notes": bytes(sr.NOTES), **kw})
+        rec = rec[: sr.HEADER] + os.urandom(sr.PAYMENT) + ch.sealed(nk, rec[: sr.HEADER], [k, 100 + k, 200 + k])
         words = sr.public_words(rec, node.chain_id, pool_b, me_b, roots[n], roots[max(0, n - 2)])
         node.tx(pool, "settle(bytes,bytes,address)", ["bytes", "bytes", "address"],
                 [rec, sr.stand_in_proof(words), me], 10**9 * U if k == 0 else 0)

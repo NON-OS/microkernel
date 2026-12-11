@@ -72,7 +72,12 @@ as a zero note. The payment ciphertext is a 1,186-byte X-Wing blob
 sender derives their secrets (`tests/shield_change.py`):
 
 - `ovk = HKDF-SHA256(nk)`; per transfer, `HKDF-SHA256(ovk, salt nf0 || nf1
-  || cm0)` gives the seal key and the two change blindings.
+  || cm0)` gives the two change blindings.
+- The seal key is `HKDF-SHA256(ovk, salt` the whole 272-byte of the record
+  header`)`. The header binds every output through `cm0`, `cm1` and `cm2`
+  and every public field, so a key can repeat only with the same outputs,
+  that is, the same plaintext: a record made twice is the same seal, byte
+  for byte.
 - One 48-byte seal, ChaCha20-Poly1305 under that key with a zero nonce,
   holds the three output values. Every record carries 1,234 bytes of
   ciphertext in one layout.
@@ -82,10 +87,8 @@ sender derives their secrets (`tests/shield_change.py`):
 - Nothing the recipient holds enters the derivation: no key it can derive
   opens the seal, and no blinding it can derive confirms a guess of a
   change value.
-- The key is unique per proof attempt: a transfer re-proved after "stale"
-  spends the same inputs but draws a fresh payment blinding, so `cm0`
-  differs. Reusing `cm0` with other values would reuse the key; the wallet
-  never does.
+- Two records that differ in any output or any public field have
+  different seal keys, so no keystream is ever used for two plaintexts.
 
 `tests/test_shield_change.py` shows each point, and `tests/test_shield_fork.py`
 recovers the change from the calldata of a local node alone.
