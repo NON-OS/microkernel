@@ -16,10 +16,12 @@ set_option maxRecDepth 2048
 namespace nonos_m_hardware_broker_dma_import_table_rule
 
 /-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::Import]
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 25:0-36:1 -/
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 25:0-43:1 -/
 structure hardware.broker.dma.import.table_rule.Import where
   id : Std.U64
   pid : Std.U32
+  lender : Std.U32
+  device_writes : Bool
   device_id : Std.U64
   epoch : Std.U64
   handle : Std.U64
@@ -28,7 +30,7 @@ structure hardware.broker.dma.import.table_rule.Import where
   runs : alloc.vec.Vec (Std.U64 × Std.U64)
 
 /-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::UnimportError]
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 39:0-42:1
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 46:0-49:1
     Visibility: public -/
 @[discriminant isize]
 inductive hardware.broker.dma.import.table_rule.UnimportError where
@@ -36,12 +38,12 @@ inductive hardware.broker.dma.import.table_rule.UnimportError where
 | NotHolder : hardware.broker.dma.import.table_rule.UnimportError
 
 /-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::held_by::closure]
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 45:23-45:39 -/
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 54:23-54:59 -/
 @[reducible]
 def hardware.broker.dma.import.table_rule.held_by.closure := Std.U32
 
 /-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::take_one::closure]
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 50:34-50:48 -/
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 75:34-75:48 -/
 @[reducible]
 def hardware.broker.dma.import.table_rule.take_one.closure := Std.U64
 
