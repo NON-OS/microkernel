@@ -84,3 +84,7 @@ fn verify_alg(
     }
     Err(SignError::VerifyTrustAnchorBadSig(alg.label()))
 }
+
+#[cfg(test)]
+#[path = "cert_window_tests.rs"]
+mod cert_window_tests;
