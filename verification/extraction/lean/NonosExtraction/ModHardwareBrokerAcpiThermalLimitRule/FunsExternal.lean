@@ -26,19 +26,6 @@ open nonos_m_hardware_broker_acpi_thermal_limit_rule
 axiom core.result.Result.is_err
   {T : Type} {E : Type} : core.result.Result T E → Result Bool
 
-/-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::position]:
-    Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 377:12-379:45
-    Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::position]
-    Visibility: public -/
-@[rust_fun
-  "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::position"]
-axiom
-  core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.position
-  {T : Type} {P : Type} (opsfunctionFnMutPTupleSharedATBoolInst :
-  core.ops.function.FnMut P T Bool) :
-  core.slice.iter.Iter T → P → Result ((Option Std.Usize) ×
-    (core.slice.iter.Iter T))
-
 /-- [alloc::vec::{alloc::vec::Vec<T>}::try_reserve]:
     Source: '/rustc/library/alloc/src/vec/mod.rs', lines 1537:4-1537:83
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::try_reserve]

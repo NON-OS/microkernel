@@ -18,19 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_arch_x86_64_iommu_amd_vi_intr_handles
 
-/-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::position]:
-    Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 377:12-379:45
-    Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::position]
-    Visibility: public -/
-@[rust_fun
-  "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::position"]
-axiom
-  core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.position
-  {T : Type} {P : Type} (opsfunctionFnMutPTupleSharedATBoolInst :
-  core.ops.function.FnMut P T Bool) :
-  core.slice.iter.Iter T → P → Result ((Option Std.Usize) ×
-    (core.slice.iter.Iter T))
-
 /-- [spin::mutex::{spin::mutex::Mutex<T, R>}::new]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spin-0.9.9/src/mutex.rs', lines 148:4-148:38
     Name pattern: [spin::mutex::{spin::mutex::Mutex<@T, @R>}::new]

@@ -102,15 +102,6 @@ axiom core.ptr.mut_ptr.RawPtrMutT.cast
 axiom core.ptr.mut_ptr.RawPtrMutT.add
   {T : Type} : MutRawPtr T → Std.Usize → Result (MutRawPtr T)
 
-/-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::count]:
-    Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 224:12-224:35
-    Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::count]
-    Visibility: public -/
-@[rust_fun
-  "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::count"]
-axiom core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.count
-  {T : Type} : core.slice.iter.Iter T → Result Std.Usize
-
 /-- [core::slice::{[T]}::as_mut_ptr]:
     Source: '/rustc/library/core/src/slice/mod.rs', lines 758:4-758:48
     Name pattern: [core::slice::{[@T]}::as_mut_ptr]

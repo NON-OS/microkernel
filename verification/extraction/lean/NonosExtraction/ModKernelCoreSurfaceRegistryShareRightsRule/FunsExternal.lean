@@ -66,15 +66,6 @@ axiom core.iter.traits.iterator.Iterator.find.default
   P Clause0_Item Bool) :
   Self → P → Result ((Option Clause0_Item) × Self)
 
-/-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::count]:
-    Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 224:12-224:35
-    Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::count]
-    Visibility: public -/
-@[rust_fun
-  "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::count"]
-axiom core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.count
-  {T : Type} : core.slice.iter.Iter T → Result Std.Usize
-
 /-- [alloc::vec::{alloc::vec::Vec<T>}::retain]:
     Source: '/rustc/library/alloc/src/vec/mod.rs', lines 2485:4-2487:29
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::retain]

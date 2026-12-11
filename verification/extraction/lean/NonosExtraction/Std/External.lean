@@ -320,6 +320,15 @@ def iterAll {T F : Type} (inst : core.ops.function.FnMut F T Bool) :
     let r ← inst.call_mut f x
     if r.1 then iterAll inst xs r.2 (i + 1) else .ok (false, i + 1)
 
+/-- `Iterator::position`: the index, from the place of the iterator, of the first
+    element the predicate accepts, and how far the iterator went. -/
+def iterPosition {T F : Type} (inst : core.ops.function.FnMut F T Bool) :
+    List T → F → Nat → Nat → Result (Option Nat × Nat)
+  | [], _, _, i => .ok (none, i)
+  | x :: xs, f, n, i => do
+    let r ← inst.call_mut f x
+    if r.1 then .ok (some n, i + 1) else iterPosition inst xs r.2 (n + 1) (i + 1)
+
 /-- `Iterator::fold`. -/
 def iterFold {T B F : Type} (inst : core.ops.function.FnMut F (B × T) B) :
     List T → B → F → Result B
@@ -423,6 +432,23 @@ def core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all {T F :
     Result (Bool × core.slice.iter.Iter T) := do
   let r ← iterAll inst (it.slice.val.drop it.i) f it.i
   Aeneas.Std.Result.ok (r.1, { it with i := r.2 })
+
+/-- A found index is below the length of the slice, which a `Slice` keeps within
+    `usize`, so the conversion below loses nothing. -/
+@[rust_fun
+  "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::position"]
+def core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.position {T F : Type}
+    (inst : core.ops.function.FnMut F T Bool) (it : core.slice.iter.Iter T) (f : F) :
+    Result (Option Std.Usize × core.slice.iter.Iter T) := do
+  let r ← iterPosition inst (it.slice.val.drop it.i) f 0 it.i
+  Aeneas.Std.Result.ok (r.1.map (fun n => ⟨BitVec.ofNat _ n⟩), { it with i := r.2 })
+
+/-- `Iterator::count` on a slice iterator: the elements left. -/
+@[rust_fun
+  "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::count"]
+def core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.count {T : Type}
+    (it : core.slice.iter.Iter T) : Result Std.Usize :=
+  Aeneas.Std.Result.ok ⟨BitVec.ofNat _ (it.slice.val.length - it.i)⟩
 
 @[rust_fun
   "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::fold"]
@@ -600,6 +626,21 @@ theorem NonosExtraction.Std.iterAll_spec {T F : Type} (inst : core.ops.function.
       split <;> simp_all
     | fail _ => simp_all
     | div => simp_all
+theorem NonosExtraction.Std.iterPosition_spec {T F : Type}
+    (inst : core.ops.function.FnMut F T Bool) (h : ∀ f x, inst.call_mut f x ⦃ _ => True ⦄) :
+    ∀ xs f n i, iterPosition inst xs f n i ⦃ _ => True ⦄
+  | [], _, _, _ => by simp [iterPosition]
+  | x :: xs, f, n, i => by
+    have hx := h f x
+    simp only [iterPosition]
+    cases hc : inst.call_mut f x with
+    | ok r =>
+      obtain ⟨b, f'⟩ := r
+      have ih := NonosExtraction.Std.iterPosition_spec inst h xs f' (n + 1) (i + 1)
+      simp only [bind_tc_ok]
+      split <;> simp_all
+    | fail _ => simp_all
+    | div => simp_all
 theorem NonosExtraction.Std.iterFold_spec {T B F : Type}
     (inst : core.ops.function.FnMut F (B × T) B)
     (h : ∀ f a, inst.call_mut f a ⦃ _ => True ⦄) :
@@ -632,6 +673,18 @@ theorem NonosExtraction.Std.iterFold_spec {T B F : Type}
   unfold core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all
   have := NonosExtraction.Std.iterAll_spec inst h (it.slice.val.drop it.i) f it.i
   cases hc : iterAll inst (it.slice.val.drop it.i) f it.i <;> simp_all
+@[step] theorem core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.position_spec
+    {T F : Type} (inst : core.ops.function.FnMut F T Bool) (it : core.slice.iter.Iter T) (f : F)
+    (h : ∀ f x, inst.call_mut f x ⦃ _ => True ⦄) :
+    core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.position inst it f
+      ⦃ _ => True ⦄ := by
+  unfold core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.position
+  have := NonosExtraction.Std.iterPosition_spec inst h (it.slice.val.drop it.i) f 0 it.i
+  cases hc : iterPosition inst (it.slice.val.drop it.i) f 0 it.i <;> simp_all
+@[step] theorem core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.count_spec
+    {T : Type} (it : core.slice.iter.Iter T) :
+    core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.count it ⦃ _ => True ⦄ := by
+  simp [core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.count]
 @[step] theorem core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.fold_spec
     {T B F : Type} (inst : core.ops.function.FnMut F (B × T) B) (it : core.slice.iter.Iter T)
     (init : B) (f : F) (h : ∀ f a, inst.call_mut f a ⦃ _ => True ⦄) :
