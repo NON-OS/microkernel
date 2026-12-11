@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use super::header::{parse_response, write_request};
 use super::seq;
@@ -39,7 +39,7 @@ pub fn resolve(l2_port: u32, target: [u8; 4]) -> Result<[u8; 6], ArpError> {
     write_request(&mut req, OP_ARP_RESOLVE, rid, 4);
     req[L2_HDR_LEN..total].copy_from_slice(&target);
     let mut resp = [0u8; L2_HDR_LEN + 6];
-    let n = mk_ipc_call(l2_port as u64, req.as_ptr(), total, resp.as_mut_ptr(), resp.len());
+    let n = ipc_call(l2_port as u64, &req[..total], &mut resp[..], 0);
     if n < 0 {
         return Err(ArpError::SendFailed);
     }

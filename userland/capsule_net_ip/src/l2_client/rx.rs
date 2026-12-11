@@ -17,7 +17,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use super::header::{parse_response, write_request};
 use super::seq;
@@ -42,7 +42,7 @@ pub fn poll_frame(l2_port: u32) -> Result<Vec<u8>, RxError> {
     let rid = seq::next();
     write_request(&mut req, OP_POLL_FRAME, rid, 0);
     let mut resp = vec![0u8; L2_HDR_LEN + MAX_FRAME];
-    let n = mk_ipc_call(l2_port as u64, req.as_ptr(), L2_HDR_LEN, resp.as_mut_ptr(), resp.len());
+    let n = ipc_call(l2_port as u64, &req[..L2_HDR_LEN], &mut resp[..], 0);
     if n < 0 {
         return Err(RxError::SendFailed);
     }
