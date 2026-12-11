@@ -33,6 +33,10 @@ pub mod fitted;
 pub mod forced;
 mod header;
 mod keeping;
+mod kept;
+mod kept_alloc;
+#[cfg(test)]
+mod kept_tests;
 mod load;
 pub mod parts;
 #[cfg(test)]
@@ -45,6 +49,10 @@ mod streamed;
 mod threads;
 pub mod vault;
 mod workload;
+
+/// Freed large buffers are kept for the next pass rather than unmapped.
+#[global_allocator]
+static ALLOC: kept::Kept = kept::Kept::new();
 
 pub use blocks::blocks;
 pub use class::{best, class_named, table};
