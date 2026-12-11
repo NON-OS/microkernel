@@ -34,5 +34,5 @@ CAPSULE_IPC_PEERS          := vfs_pool
 include nonos-mk/capsule.mk
 
 $(T262_OUT)/bin/test262: $(T262_MUSL)/nonos-cc userland/nonos_js/test262/build.sh
-	TEST262_DRIVE=0 CC=$(T262_MUSL)/nonos-cc userland/nonos_js/test262/build.sh $(T262_OUT)/build
+	TEST262_DRIVE=0 CC=$(T262_MUSL)/nonos-cc userland/nonos_js/test262/build.sh $(T262_OUT)/build $(T262_ARCH)
 	mkdir -p $(@D) && cp $(T262_OUT)/build/bin/run-test262 $@
