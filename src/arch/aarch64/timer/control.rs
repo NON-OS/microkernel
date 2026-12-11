@@ -17,6 +17,9 @@
 use core::arch::asm;
 
 pub(super) fn enable_timer_access() {
+    // SAFETY: EL1 sets CNTKCTL_EL1 EL0PCTEN and EL0VCTEN, letting EL0 read
+    // the counters (as a vDSO clock does); x0 is declared clobbered and no
+    // memory is touched.
     unsafe {
         asm!(
             "mrs x0, cntkctl_el1",

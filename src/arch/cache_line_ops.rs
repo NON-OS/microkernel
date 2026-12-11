@@ -24,6 +24,8 @@ pub(super) fn flush_line(line: u64) {
     unsafe {
         core::arch::asm!("clflush [{}]", in(reg) line, options(nostack, preserves_flags));
     }
+    // SAFETY: as above, for the aarch64 clean-and-invalidate to the point of
+    // coherency.
     #[cfg(target_arch = "aarch64")]
     unsafe {
         core::arch::asm!("dc civac, {}", in(reg) line, options(nostack, preserves_flags));

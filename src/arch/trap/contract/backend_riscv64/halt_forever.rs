@@ -17,8 +17,10 @@
 use core::arch::asm;
 
 pub(in crate::arch::trap::contract) fn halt_forever() -> ! {
+    // SAFETY: clearing sstatus.SIE only stops this hart taking interrupts;
+    // it then waits for good, so nothing depends on them.
     unsafe {
-        asm!("csrci sstatus, 2", options(nomem, nostack));
+        asm!("csrci sstatus, 2", options(nostack));
     }
     loop {
         // SAFETY: WFI only waits for an interrupt; it touches no memory and no register.

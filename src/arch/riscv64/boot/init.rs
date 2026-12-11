@@ -18,7 +18,8 @@ use super::info::BootInfo;
 use crate::arch::riscv64::{cpu, interrupts, mmu, plic, security, timer, uart};
 
 pub fn init(boot_info: &BootInfo) {
-    uart::init_uart(boot_info.uart_base);
+    // SAFETY: the 16550 the device tree names, as the boot path recorded it.
+    unsafe { uart::init_uart(boot_info.uart_base) };
     cpu::init_cpu();
     interrupts::install_stvec();
     security::init_all();

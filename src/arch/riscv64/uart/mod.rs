@@ -18,4 +18,4 @@ mod ns16550;
 mod state;
 
 pub use ns16550::{getc, handle_uart_interrupt, init_uart, putc, puts, Ns16550};
-pub use state::{set_uart_base, uart_base};
+pub use state::uart_base;

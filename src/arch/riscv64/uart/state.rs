@@ -16,9 +16,13 @@
 
 use core::sync::atomic::{AtomicU64, Ordering};
 
+/// QEMU virt 16550 until init_uart records those of the device tree.
 static UART_BASE: AtomicU64 = AtomicU64::new(0x1000_0000);
 
-pub fn set_uart_base(base: u64) {
+/// # Safety
+/// `base` is a the register window of 16550, reachable as device memory for the
+/// kernel life.
+pub(in crate::arch::riscv64::uart) unsafe fn set_uart_base(base: u64) {
     UART_BASE.store(base, Ordering::Release);
 }
 

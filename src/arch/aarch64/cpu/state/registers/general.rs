@@ -18,6 +18,7 @@ use core::arch::asm;
 
 pub fn read_sp() -> u64 {
     let sp: u64;
+    // SAFETY: copies SP into a register; nothing is written.
     unsafe {
         asm!("mov {}, sp", out(reg) sp, options(nostack));
     }
@@ -26,6 +27,7 @@ pub fn read_sp() -> u64 {
 
 pub fn read_lr() -> u64 {
     let lr: u64;
+    // SAFETY: copies the link register into another; nothing is written.
     unsafe {
         asm!("mov {}, lr", out(reg) lr, options(nostack));
     }
@@ -34,6 +36,7 @@ pub fn read_lr() -> u64 {
 
 pub fn read_pc() -> u64 {
     let pc: u64;
+    // SAFETY: ADR computes the address of this instruction into a register.
     unsafe {
         asm!("adr {}, .", out(reg) pc, options(nostack));
     }

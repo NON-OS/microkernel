@@ -21,8 +21,12 @@ fn current() -> Ns16550 {
     Ns16550::new(state::uart_base())
 }
 
-pub fn init_uart(base: u64) {
-    state::set_uart_base(base);
+/// # Safety
+/// `base` is the register window of the 16550 as the device tree gives it,
+/// reachable as device memory for the life of the kernel.
+pub unsafe fn init_uart(base: u64) {
+    // SAFETY: the contract of this fn, passed on.
+    unsafe { state::set_uart_base(base) };
     if Ns16550::new(base).init(115200, 1_843_200).is_err() {
         crate::arch::riscv64::cpu::halt();
     }

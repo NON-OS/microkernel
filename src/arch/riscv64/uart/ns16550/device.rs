@@ -21,15 +21,20 @@ pub struct Ns16550 {
 }
 
 impl Ns16550 {
-    pub fn new(base: u64) -> Self {
+    /// The 16550 at `base`. Every caller passes uart_base(): QEMU virt
+    /// window, or the caller of the one init_uart vouched for.
+    pub(in crate::arch) fn new(base: u64) -> Self {
         Self { base }
     }
 
     pub(crate) fn read_reg(&self, offset: u64) -> u8 {
+        // SAFETY: `base` is a 16550 window (the invariant of new) and `offset` one
+        // of its eight byte registers, which the driver names as constants.
         unsafe { read_volatile((self.base + offset) as *const u8) }
     }
 
     pub(crate) fn write_reg(&self, offset: u64, value: u8) {
+        // SAFETY: the same window and register offsets as read_reg.
         unsafe { write_volatile((self.base + offset) as *mut u8, value) }
     }
 }

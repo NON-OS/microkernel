@@ -20,5 +20,8 @@ extern "C" {
 
 #[inline]
 pub fn vectors_el1_addr() -> u64 {
+    // SAFETY: the symbol is the vector table vectors.S defines in the
+    // the text of the kernel, so its address is fixed and readable; only the address
+    // is taken.
     unsafe { &__aarch64_vectors_el1 as *const u8 as u64 }
 }

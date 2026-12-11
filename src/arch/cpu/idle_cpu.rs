@@ -73,7 +73,10 @@ pub fn idle_cpu() {
 #[cfg(target_arch = "riscv64")]
 #[inline(always)]
 pub fn idle_cpu() {
+    // SAFETY: setting sstatus.SIE lets this hart take interrupts, whose trap
+    // vector is installed, and WFI waits for one. Not `nomem`: memory
+    // accesses must not move across the unmask.
     unsafe {
-        asm!("csrsi sstatus, 2", "wfi", options(nomem, nostack));
+        asm!("csrsi sstatus, 2", "wfi", options(nostack));
     }
 }

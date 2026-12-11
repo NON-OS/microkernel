@@ -17,6 +17,7 @@
 use core::arch::asm;
 
 pub fn memory_barrier() {
+    // SAFETY: DMB only orders memory accesses; it writes nothing.
     unsafe {
         asm!("dmb sy", options(nostack));
     }

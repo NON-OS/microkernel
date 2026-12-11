@@ -19,5 +19,7 @@ use crate::arch::Arch;
 
 #[inline(always)]
 pub fn enable_interrupts() {
+    // SAFETY: unmasking lets this CPU take interrupts, whose vectors are
+    // installed before anything that calls this runs.
     unsafe { Arch::enable_interrupts() }
 }

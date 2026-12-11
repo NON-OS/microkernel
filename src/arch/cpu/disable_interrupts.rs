@@ -19,5 +19,6 @@ use crate::arch::Arch;
 
 #[inline(always)]
 pub fn disable_interrupts() {
+    // SAFETY: masking interrupts on this CPU only stops it taking them.
     unsafe { Arch::disable_interrupts() }
 }

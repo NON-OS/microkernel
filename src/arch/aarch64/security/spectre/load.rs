@@ -16,8 +16,15 @@
 
 use core::arch::asm;
 
-pub fn speculation_safe_load<T: Copy>(ptr: *const T) -> T {
+/// Loads `*ptr`, then a CSDB so no later instruction runs speculatively on
+/// a value from a mispredicted bounds check before it.
+///
+/// # Safety
+/// `ptr` is valid for a read of a `T` and aligned for it.
+pub unsafe fn speculation_safe_load<T: Copy>(ptr: *const T) -> T {
     let value: T;
+    // SAFETY: the read is the contract of this fn; CSDB only orders speculation
+    // and touches no memory.
     unsafe {
         value = *ptr;
         asm!("csdb", options(nomem, nostack));

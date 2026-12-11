@@ -18,21 +18,31 @@ use core::arch::asm;
 
 pub fn generate_tag() -> u8 {
     let tag: u64;
+    // SAFETY: IRG only computes a random tag into a register; no memory.
     unsafe {
         asm!("irg {0}, {0}", inout(reg) 0u64 => tag);
     }
     ((tag >> 56) & 0xF) as u8
 }
 
-pub fn set_tag(ptr: *mut u8, tag: u8) {
+/// # Safety
+/// `ptr` is in tagged memory the caller owns; the new tag of the granule must
+/// match the pointers later accesses to it use, or they fault.
+pub unsafe fn set_tag(ptr: *mut u8, tag: u8) {
     let tagged_ptr = (ptr as u64 & 0x00FF_FFFF_FFFF_FFFF) | ((tag as u64) << 56);
+    // SAFETY: STG writes only the allocation tag of the granule at `ptr`,
+    // memory the caller owns (this fn contract); the data is unchanged.
     unsafe {
         asm!("stg {0}, [{0}]", in(reg) tagged_ptr);
     }
 }
 
-pub fn check_tag(ptr: *const u8) -> bool {
+/// # Safety
+/// `ptr` is mapped tagged memory.
+pub unsafe fn check_tag(ptr: *const u8) -> bool {
     let result: u64;
+    // SAFETY: LDG only reads the allocation tag of a mapped granule (this
+    // the contract of fn) into a register.
     unsafe {
         asm!("ldg {0}, [{0}]", inout(reg) ptr as u64 => result);
     }

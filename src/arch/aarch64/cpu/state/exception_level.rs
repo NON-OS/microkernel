@@ -26,6 +26,7 @@ pub enum ExceptionLevel {
 
 pub fn current_el() -> ExceptionLevel {
     let el: u64;
+    // SAFETY: an MRS of CurrentEL, readable at EL1 and above; no state changes.
     unsafe {
         asm!("mrs {}, CurrentEL", out(reg) el, options(nostack));
     }
