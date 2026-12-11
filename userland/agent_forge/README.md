@@ -14,8 +14,10 @@ The agents that build a project from its sealed tests, offline, on the task grap
 - `jail/`: the box of the host. New user, mount, network and pid namespaces and a root holding
   the program folders of only the system, read-only, and the worktree at `/tmp/wt`, read-only
   but for the folders of the task: the same shape as `linux --box allow:/tmp/wt/...` on NØNOS.
-- `engine/`: the engine ABI the roles are asked through, and the server of llama.cpp behind it on
-  the loopback.
+- `engine/`: the engine trait the roles are asked through, and two engines behind it: Tide,
+  the NONOS engine (`abi/engine.toml`), in process, each question a deterministic session whose
+  receipt digest the run keeps in `talk/`, its text turned into tokens by `agent_tokens`; and
+  the server of llama.cpp on the loopback. A models line `<name> tide <gguf>` puts a model on Tide.
 - `agents/`: what each role is told, and how its answer is read.
 - `tree/`, `check/`: worktrees, their hashes and diffs; running test files.
 

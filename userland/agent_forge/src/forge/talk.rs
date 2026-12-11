@@ -22,13 +22,15 @@ use std::path::Path;
 
 use crate::engine::Message;
 
-/// Writes exchange number `seq` of `who` and returns the next number.
+/// Writes exchange number `seq` of `who`, with the receipt of the engine for the
+/// answer when it gave one, and returns the next number.
 pub fn keep(
     dir: &Path,
     seq: u32,
     who: &str,
     asked: &[Message],
     answer: &str,
+    receipt: Option<[u8; 32]>,
 ) -> std::io::Result<u32> {
     let talk = dir.join("talk");
     fs::create_dir_all(&talk)?;
@@ -37,6 +39,10 @@ pub fn keep(
         text.push_str(&format!("=== {}\n{}\n", m.speaker.word(), m.text));
     }
     text.push_str(&format!("=== answer\n{answer}\n"));
+    if let Some(r) = receipt {
+        let hex: String = r.iter().map(|b| format!("{b:02x}")).collect();
+        text.push_str(&format!("=== engine receipt\n{hex}\n"));
+    }
     fs::write(talk.join(format!("{seq:04}-{who}.txt")), text)?;
     Ok(seq + 1)
 }

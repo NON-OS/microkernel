@@ -14,12 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The models: the ABI every engine honours, and the server of llama.cpp behind it.
+//! The models: the ABI every engine honours, and the two behind it: Tide,
+//! the NONOS engine, in process, and the server of llama.cpp.
 
 mod abi;
 mod http;
 mod llama;
+mod route;
 mod server;
+mod tide;
+mod tide_open;
 
 pub use abi::{Answer, Ask, Engine, EngineError, Message, Speaker};
 pub use llama::{Llama, ModelFile};
+pub use route::Engines;
+pub use tide::Tide;

@@ -25,7 +25,7 @@ use agent_graph::Unit;
 use super::args::Args;
 use super::base::read_base;
 use super::project::{read_project, seal_root_of};
-use crate::engine::{Llama, ModelFile};
+use crate::engine::{Engines, Llama, ModelFile, Tide};
 use crate::forge::{run_project, Config, Order, Outcome};
 use crate::purse::HostKeyring;
 
@@ -38,39 +38,41 @@ const ROLES: [(&str, &str); 4] = [
     ("reviewer", "deepseek-coder-1.3b"),
 ];
 
-/// the server of llama.cpp over the models a `--models` file lists, one
-/// `<name> <gguf file>` per line, or `<name> <gguf file> <lora gguf>` for a
-/// model with a fine-tuned adapter laid over it.
-pub fn engine(a: &Args) -> Result<Llama, String> {
+/// The engines over the models a `--models` file lists, one per line:
+/// `<name> <gguf>` or `<name> <gguf> <lora gguf>` for the server of llama.cpp, and
+/// `<name> tide <gguf>` for Tide, the NONOS engine, in process.
+pub fn engine(a: &Args) -> Result<Engines, String> {
     let list = fs::read_to_string(a.need("models")?).map_err(|e| e.to_string())?;
-    let models = list
-        .lines()
-        .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
-        .map(|l| {
-            let words: Vec<&str> = l.split_whitespace().collect();
-            match words.as_slice() {
-                [name, path] => {
-                    Ok(ModelFile { name: (*name).into(), path: path.into(), lora: None })
-                }
-                [name, path, lora] => Ok(ModelFile {
-                    name: (*name).into(),
-                    path: path.into(),
-                    lora: Some(lora.into()),
-                }),
-                _ => Err(format!("a models line is <name> <file> [<lora>]: {l}")),
+    let (mut served, mut tide) = (Vec::new(), Vec::new());
+    for l in list.lines().filter(|l| !l.trim().is_empty() && !l.starts_with('#')) {
+        let file = |name: &str, path: &str, lora: Option<&str>| ModelFile {
+            name: name.into(),
+            path: path.into(),
+            lora: lora.map(PathBuf::from),
+        };
+        match l.split_whitespace().collect::<Vec<_>>().as_slice() {
+            [name, "tide", path] => tide.push(file(name, path, None)),
+            [name, path] => served.push(file(name, path, None)),
+            [name, path, lora] => served.push(file(name, path, Some(lora))),
+            _ => {
+                return Err(format!(
+                    "a models line is <name> <file> [<lora>] or <name> tide <file>: {l}"
+                ))
             }
-        })
-        .collect::<Result<Vec<_>, _>>()?;
+        }
+    }
     let num = |k: &str, d: u32| {
         a.get(k).map_or(Ok(d), |v| v.parse().map_err(|_| format!("--{k} is a number")))
     };
-    Ok(Llama::new(
-        PathBuf::from(a.need("server")?),
-        models,
+    let threads = num("threads", 4)?;
+    let llama = Llama::new(
+        PathBuf::from(a.get("server").unwrap_or("llama-server")),
+        served,
         num("port", 8191)? as u16,
-        num("threads", 4)?,
+        threads,
         num("context", 8192)?,
-    ))
+    );
+    Ok(Engines { llama, tide: Tide::new(tide, threads as usize)? })
 }
 
 pub fn config(a: &Args) -> Result<Config, String> {

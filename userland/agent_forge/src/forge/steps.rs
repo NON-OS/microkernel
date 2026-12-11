@@ -76,16 +76,16 @@ impl<E: Engine> Work<'_, '_, E> {
             temperature_milli: if n == 1 { 0 } else { 700 },
             seed: self.cfg.seed + u64::from(n),
         };
-        let (text, tokens) = match self.engine.ask(&ask) {
-            Ok(a) => (a.text, a.tokens_in + a.tokens_out),
-            Err(e) => (format!("(the engine failed: {e})"), 0),
+        let (text, tokens, receipt) = match self.engine.ask(&ask) {
+            Ok(a) => (a.text, a.tokens_in + a.tokens_out, a.receipt),
+            Err(e) => (format!("(the engine failed: {e})"), 0, None),
         };
         let who = format!(
             "{}-{}-{n}",
             String::from_utf8_lossy(role.word()),
             String::from_utf8_lossy(&self.graph.tasks[usize::from(i)].id)
         );
-        self.talks = keep(&self.dir, self.talks, &who, messages, &text)?;
+        self.talks = keep(&self.dir, self.talks, &who, messages, &text, receipt)?;
         self.spent(i, n, tokens, since)?;
         Ok(match self.over(i)? {
             true => Step::Ended,

@@ -107,6 +107,7 @@ impl Engine for Llama {
             text: text.into(),
             tokens_in: count("prompt_tokens"),
             tokens_out: count("completion_tokens"),
+            receipt: None,
         })
     }
 }

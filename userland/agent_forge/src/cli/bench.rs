@@ -30,7 +30,7 @@ use agent_graph::{parse, Unit};
 use super::args::Args;
 use super::run::{config, engine};
 use crate::bench::{grade, projects, summary, BenchProject, Entry};
-use crate::engine::Llama;
+use crate::engine::Engines;
 use crate::forge::{run_project, Config, Order};
 use crate::purse::HostKeyring;
 use crate::tree::Tree;
@@ -77,7 +77,7 @@ pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
 /// One project run and graded. The owner of the benchmark approved its sealed
 /// tests when they wrote it, with the key `approver`.
 fn one(
-    llama: &mut Llama,
+    llama: &mut Engines,
     cfg: &Config,
     p: &BenchProject,
     dir: &Path,

@@ -28,3 +28,9 @@ serde_json = "1"
 nonos_allowance = { path = "../nonos_allowance" }
 # SHA-256 for the NEVL chain (abi/event_log.md), as the crate uses of the event log.
 nonos_hash = { path = "../nonos_hash" }
+# Tide, the engine behind abi/engine.toml, run in process; its host pool and
+# kernel choice; and the tokenizer that turns a role words into its tokens.
+tide_abi = { path = "../tide_abi" }
+tide_bench = { path = "../tide_bench" }
+tide_engine = { path = "../tide_engine" }
+agent_tokens = { path = "../agent_tokens" }

@@ -60,7 +60,7 @@ pub fn plan<E: Engine>(
             seed: cfg.seed + u64::from(try_no),
         };
         let answer = engine.ask(&ask)?;
-        keep(dir, try_no, &format!("planner-{try_no}"), &messages, &answer.text)?;
+        keep(dir, try_no, &format!("planner-{try_no}"), &messages, &answer.text, answer.receipt)?;
         tokens += answer.tokens_in + answer.tokens_out;
         let text = compose(project, prompt, seals, &answer.text, cfg);
         match parse(text.as_bytes()) {

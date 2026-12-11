@@ -74,6 +74,9 @@ pub struct Answer {
     pub text: String,
     pub tokens_in: u64,
     pub tokens_out: u64,
+    /// The receipt of the engine for the answer, by its digest, where the engine
+    /// gives one (Tide receipt_v1).
+    pub receipt: Option<[u8; 32]>,
 }
 
 #[derive(Debug)]
