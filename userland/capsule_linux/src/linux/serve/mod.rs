@@ -17,6 +17,7 @@
 //! Answering for a guest: the loop, and the table it answers from.
 
 mod answer;
+mod arch_call;
 mod clone_tid;
 mod deliver;
 mod deliver_enter;

@@ -40,7 +40,7 @@ pub fn serve(guest: Guest) -> i32 {
         let woke = crate::linux::unix::waited(mk_foreign_wait(&mut frame, wait));
         /* A quiet stream waits once a pass at most (net/routed/pass.rs). */
         net::begin_pass();
-        if woke > 0 {
+        if woke > 0 && super::arch_call::served(&mut frame) {
             family.answer(&frame);
         }
         family.settle_tty_interrupt();

@@ -205,6 +205,10 @@ pub mod install;
 #[path = "../../capsule_linux/src/linux/serve/trace_link.rs"]
 pub mod trace_link;
 
+/// An arm64 guest call numbers as the x86_64 ones the personality serves.
+#[path = "../../capsule_linux/src/linux/abi/arm64.rs"]
+pub mod arm64_numbers;
+
 #[cfg(test)]
 mod tests;
 

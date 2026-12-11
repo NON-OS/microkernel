@@ -17,6 +17,10 @@
 //! The Linux contract a compiled binary was built against: its numbers, its
 //! errnos, and the names it knows them by.
 
+#[cfg(target_arch = "aarch64")]
+pub mod arm64;
+#[cfg(target_arch = "aarch64")]
+pub mod arm64_frame;
 pub mod errno;
 pub mod errno_sock;
 pub mod name;

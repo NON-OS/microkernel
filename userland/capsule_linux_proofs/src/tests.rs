@@ -16,6 +16,7 @@
 
 //! Every proof, by the thing it constrains.
 
+mod arm64_numbers_tests;
 mod random;
 mod serve_refusal_tests;
 mod terminal_elsewhere_tests;
