@@ -19,7 +19,7 @@
 
 import unittest
 
-from . import copies, memo
+from . import copies, memo, train
 from .draft import draft_table, drafts
 from .table import classes, files
 
@@ -59,6 +59,16 @@ class Runs(unittest.TestCase):
         self.assertIn("| 8g | coder-7b | 129 | 9000, 129 | 2, 0 | from the memo | the same |",
                       memo.memo_table([("8g", "8192M", 0, serial)]))
         self.assertEqual(memo.memo_table([("4g", "4096M", 0, "")]), "")
+
+
+    def test_night_runs_become_their_table(self):
+        serial = ("[TIDE-TRAIN] class 16g coder-32b: 14 lessons, 504 examples learned, held-out 61 -> 97 "
+                  "of 168; kept adapter 1a2b3c4d; 41000 ms, 22 MiB\n")
+        self.assertEqual(train.trains(serial), [("16g", "coder-32b", 14, 504, 61, 97, 168,
+                                                 "kept adapter 1a2b3c4d", 41000, 22)])
+        self.assertIn("| 16g | coder-32b | 14 | 504 | 61 / 97 of 168 | kept adapter 1a2b3c4d | 41000 | 22 |",
+                      train.train_table([("16g", "16384M", 0, serial)]))
+        self.assertEqual(train.train_table([("4g", "4096M", 0, "")]), "")
 
 
 if __name__ == "__main__":
