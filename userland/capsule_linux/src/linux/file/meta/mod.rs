@@ -20,6 +20,8 @@
 
 mod node;
 mod perms;
+mod perms_at2;
+mod perms_target;
 mod query;
 pub(super) mod stat;
 mod statbuf;
@@ -28,6 +30,7 @@ mod statx;
 
 pub use node::{now as now_ms, of as meta_of};
 pub use perms::{chmod, fchmod, fchmodat};
+pub use perms_at2::fchmodat2;
 pub use query::{access, faccessat, is_link, readlinkat};
 pub use stat::{fstat, look, newfstatat};
 pub use statfs::{fstatfs, statfs};

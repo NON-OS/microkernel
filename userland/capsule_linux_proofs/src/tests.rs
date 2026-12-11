@@ -38,6 +38,7 @@ mod install_timing_tests;
 mod install_window_tests;
 mod ioprio_word_tests;
 mod keep_alive_tests;
+mod perms_target_tests;
 mod policy_domain_tests;
 mod rlimit_same_tests;
 mod routed_opening_tests;

@@ -48,6 +48,9 @@ pub mod rr_interval;
 #[path = "../../capsule_linux/src/linux/call/process/ids/ioprio_word.rs"]
 pub mod ioprio_word;
 
+#[path = "../../capsule_linux/src/linux/file/meta/perms_target.rs"]
+pub mod perms_target;
+
 #[path = "../../capsule_linux/src/linux/file/owner/timeval.rs"]
 pub mod timeval;
 

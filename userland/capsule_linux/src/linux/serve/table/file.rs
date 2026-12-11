@@ -69,6 +69,7 @@ pub fn file_ops(guest: &mut Guest, tid: u32, nr: u64, a: [u64; 6]) -> Option<u64
         np::CHMOD => file::chmod(guest, a[0], a[1]),
         np::FCHMOD => file::fchmod(guest, a[0], a[1]),
         np::FCHMODAT => file::fchmodat(guest, a[0], a[1], a[2]),
+        np::FCHMODAT2 => file::fchmodat2(guest, a[0], a[1], a[2], a[3]),
         _ => {
             let looked = super::meta::meta_ops(guest, nr, a);
             return looked.or_else(|| super::sys::sys_ops(guest, tid, nr, a));
