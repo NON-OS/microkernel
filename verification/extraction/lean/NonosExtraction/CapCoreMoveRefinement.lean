@@ -34,8 +34,8 @@ theorem move_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (hsz : 2 * total t + 2 ≤ Usize.max)
     (hacts : Formal.Cap.Acts (abs kd base t clock) c.val) :
     capabilities.core.relink.move_cap t clock c hs hd ⦃ r =>
-      (r.1 = .Ok () → Formal.Cap.Step P (abs kd base t clock)
-        (Formal.Cap.cancelled (abs kd base t clock) (abs kd base r.2.1 r.2.2))) ∧
+      (r.1 = .Ok () → Formal.Cap.StepOf P (abs kd base t clock)
+        (Formal.Cap.cancelled (abs kd base t clock) (abs kd base r.2.1 r.2.2)) c.val) ∧
       (r.1 ≠ .Ok () → r.2 = (t, clock)) ⦄ := by
   unfold capabilities.core.relink.move_cap
   simp only [handle_ok_spec, get_spec, bind_tc_ok, lift]
@@ -106,7 +106,7 @@ theorem move_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
                 have e3 := abs_put kd base clock n hcu3 (rows_putV _ _ _)
                 simp only [hk]
                 rw [e3, e2]
-                have := Formal.Cap.Step.move (P := P) _ c.val hs.val _ hd.val hlook hlands hacts
+                have := Formal.Cap.StepOf.move (P := P) _ c.val hs.val _ hd.val hlook hlands hacts
                 unfold Formal.Cap.movePost at this
                 convert this using 1
                 simp only [Formal.Cap.cancelled, Formal.Cap.St.tick, Option.map_none]

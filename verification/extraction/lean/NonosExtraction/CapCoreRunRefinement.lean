@@ -44,8 +44,8 @@ theorem step_exact (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (O : IdxOk t) (hpa : ParAddr t) (hlc : LinksCover t) (hsz : 2 * total t + 2 ≤ Usize.max)
     (hacts : Formal.Cap.Acts (abs kd base t clock) c.val) :
     capabilities.core.step.step t clock c call ⦃ r =>
-      (r.1 = .Ok () → Formal.Cap.Step P (abs kd base t clock)
-        (postOf call (abs kd base t clock) (abs kd base r.2.1 r.2.2))) ∧
+      (r.1 = .Ok () → Formal.Cap.StepOf P (abs kd base t clock)
+        (postOf call (abs kd base t clock) (abs kd base r.2.1 r.2.2)) c.val) ∧
       (r.1 ≠ .Ok () → r.2 = (t, clock)) ⦄ := by
   match call with
   | .Copy hs hd rights =>

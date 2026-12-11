@@ -48,7 +48,7 @@ theorem run_slot_integrity (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kin
     ∃ c, Formal.Cap.Acts (absI kd base (tabs h) h.ipc h.clock) c ∧
       Formal.Cap.Holds (absI kd base (tabs h) h.ipc h.clock) c o :=
   Formal.Cap.slot_integrity hinv
-    ((run_refines P kd base h pid key call _ h' G h64 hslots hkd hacts S hL hpast hblk e).1 rfl)
+    ((run_refines P kd base h pid key call _ h' G h64 hslots hkd hacts S hL hpast hblk e).1 rfl).step
     hold hc
 
 /-- **`life::run` keeps holdings inside a transfer-closed policy.** -/
@@ -70,7 +70,7 @@ theorem run_confined (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (hold : (absI kd base (tabs h) h.ipc h.clock).created o ≠ none)
     (hh : Formal.Cap.Holds (absI kd base (tabs h') h'.ipc h'.clock) p o) : pas p o :=
   Formal.Cap.authority_confinement pas hcl hin J
-    ((run_refines P kd base h pid key call _ h' G h64 hslots hkd hacts S hL hpast hblk e).1 rfl)
+    ((run_refines P kd base h pid key call _ h' G h64 hslots hkd hacts S hL hpast hblk e).1 rfl).step
     hold hh
 
 #print axioms run_slot_integrity

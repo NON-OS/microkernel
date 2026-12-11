@@ -116,16 +116,16 @@ theorem step_delete (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (bas
       (r.1 = .Ok () ∧ r.2.2.val = clock.val + 1 ∧
         (∀ y, cell r.2.1 y = if y = ⟨pid, slot⟩ then none else (cell t y).map (repoint ⟨pid, slot⟩ k.parent)) ∧
         SameRows t r.2.1 ∧ (∀ p hd, okB r.2.1 p hd = okB t p hd)) ∧
-      ((r.1 = .Ok () → Formal.Cap.Step P (abs kd base t clock)
-        (Formal.Cap.cancelled (abs kd base t clock) (abs kd base r.2.1 r.2.2))) ∧
+      ((r.1 = .Ok () → Formal.Cap.StepOf P (abs kd base t clock)
+        (Formal.Cap.cancelled (abs kd base t clock) (abs kd base r.2.1 r.2.2)) pid.val) ∧
         (r.1 ≠ .Ok () → r.2 = (t, clock))) ∧ Good P kd r.2.1 ⦄ := by
   have hg := step_good P kd t clock pid (.Delete slot) G h64
   have hd : capabilities.core.step.step t clock pid (.Delete slot) ⦃ r =>
       (r.1 = .Ok () ∧ r.2.2.val = clock.val + 1 ∧
         (∀ y, cell r.2.1 y = if y = ⟨pid, slot⟩ then none else (cell t y).map (repoint ⟨pid, slot⟩ k.parent)) ∧
         SameRows t r.2.1 ∧ (∀ p hd, okB r.2.1 p hd = okB t p hd)) ∧
-      ((r.1 = .Ok () → Formal.Cap.Step P (abs kd base t clock)
-        (Formal.Cap.cancelled (abs kd base t clock) (abs kd base r.2.1 r.2.2))) ∧
+      ((r.1 = .Ok () → Formal.Cap.StepOf P (abs kd base t clock)
+        (Formal.Cap.cancelled (abs kd base t clock) (abs kd base r.2.1 r.2.2)) pid.val) ∧
         (r.1 ≠ .Ok () → r.2 = (t, clock))) ⦄ := by
     unfold capabilities.core.step.step
     simp only [live_spec, hlive, Bool.not_true, Bool.false_eq_true, if_false, bind_tc_ok]
