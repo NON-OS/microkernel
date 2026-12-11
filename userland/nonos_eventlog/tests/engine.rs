@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The engine wave and replay records round-trip, and a replay record
+//! The engine wave, replay and agent records round-trip, and a replay record
 //! whose verdict contradicts itself is refused: matched with an earlier
 //! divergence, unmatched with none, or a divergence past the output.
 
@@ -53,4 +53,33 @@ fn wave_and_replay_records() {
             "{matched} {at}"
         );
     }
+}
+
+#[test]
+fn agent_records_round_trip_and_refuse_what_is_out_of_range() {
+    let a = EngineAgent {
+        wave: 7,
+        session: 3,
+        request: 9,
+        produced: 5,
+        last_wave: 6,
+        tokens_per_s_milli: 833,
+        priority: 0,
+        state: 2,
+    };
+    let e = Event::EngineAgent(a);
+    assert_eq!(round_trip(e), Ok(format!("{e:?}")));
+    for bad in [EngineAgent { priority: 3, ..a }, EngineAgent { state: 3, ..a }] {
+        assert_eq!(round_trip(Event::EngineAgent(bad)), Err(LogError::BadValue));
+    }
+    // engine.tide writes the fields in this order (tide_engine::engine::agents).
+    let mut body = Vec::new();
+    for v in [7u64, 3, 9] {
+        body.extend_from_slice(&v.to_le_bytes());
+    }
+    body.extend_from_slice(&5u32.to_le_bytes());
+    body.extend_from_slice(&6u64.to_le_bytes());
+    body.extend_from_slice(&833u32.to_le_bytes());
+    body.extend_from_slice(&[0, 2]);
+    assert_eq!(Event::decode(0x0404, &body), Ok(e));
 }

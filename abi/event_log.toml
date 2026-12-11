@@ -109,6 +109,10 @@ body = "wave u64, sessions u32, rows u32, tokens u32"
 number = 0x0403
 body = "record u8[32], cpu_class u32, kernel_set u32, tokens u32, matched flag, first_diverging u32"
 
+[kinds.engine_agent]
+number = 0x0404
+body = "wave u64, session u64, request u64, produced u32, last_wave u64, tokens_per_s_milli u32, priority u8 (0 interactive, 1 wave, 2 background), state u8 (0 idle, 1 running, 2 asleep)"
+
 [kinds.build_done]
 number = 0x0501
 body = "task u32, ok flag, duration_ms u32, artifact u8[32], receipt u8[32], target text"

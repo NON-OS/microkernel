@@ -81,6 +81,16 @@ pub fn every_kind() -> Vec<Event<'static>> {
             matched: true,
             first_diverging: 24,
         }),
+        Event::EngineAgent(EngineAgent {
+            wave: 7,
+            session: 2,
+            request: 4,
+            produced: 9,
+            last_wave: 6,
+            tokens_per_s_milli: 4_000,
+            priority: 1,
+            state: 1,
+        }),
         Event::BuildDone(BuildDone {
             task: 3,
             ok: true,

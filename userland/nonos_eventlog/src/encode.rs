@@ -39,6 +39,7 @@ macro_rules! each {
             Event::EngineStats($b) => $body,
             Event::EngineWave($b) => $body,
             Event::EngineReplay($b) => $body,
+            Event::EngineAgent($b) => $body,
             Event::BuildDone($b) => $body,
             Event::Receipt($b) => $body,
             Event::Wallet($b) => $body,

@@ -50,6 +50,7 @@ pub enum Kind {
     EngineStats = 0x0401,
     EngineWave = 0x0402,
     EngineReplay = 0x0403,
+    EngineAgent = 0x0404,
     BuildDone = 0x0501,
     Receipt = 0x0502,
     Wallet = 0x0601,
@@ -60,7 +61,7 @@ pub enum Kind {
     Message = 0x0802,
 }
 
-pub const KINDS: [Kind; 23] = [
+pub const KINDS: [Kind; 24] = [
     Kind::Seal,
     Kind::Fork,
     Kind::TaskOpen,
@@ -76,6 +77,7 @@ pub const KINDS: [Kind; 23] = [
     Kind::EngineStats,
     Kind::EngineWave,
     Kind::EngineReplay,
+    Kind::EngineAgent,
     Kind::BuildDone,
     Kind::Receipt,
     Kind::Wallet,

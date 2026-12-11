@@ -47,6 +47,7 @@ pub fn decode(kind: u16, body: &[u8]) -> Result<Event<'_>, LogError> {
         Kind::EngineStats => Event::EngineStats(EngineStats::decode(c)?),
         Kind::EngineWave => Event::EngineWave(EngineWave::decode(c)?),
         Kind::EngineReplay => Event::EngineReplay(EngineReplay::decode(c)?),
+        Kind::EngineAgent => Event::EngineAgent(EngineAgent::decode(c)?),
         Kind::BuildDone => Event::BuildDone(BuildDone::decode(c)?),
         Kind::Receipt => Event::Receipt(Receipt::decode(c)?),
         Kind::Wallet => Event::Wallet(Wallet::decode(c)?),

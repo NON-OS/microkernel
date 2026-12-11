@@ -18,6 +18,7 @@
 mod agent;
 mod byte_enum;
 mod engine;
+mod engine_agent;
 mod flag;
 mod kernel;
 mod log;
@@ -30,6 +31,7 @@ mod work;
 
 pub use agent::{Edit, Outcome, Role, TaskClose, TaskOpen};
 pub use engine::{EngineReplay, EngineStats, EngineWave};
+pub use engine_agent::EngineAgent;
 pub use kernel::{CapsuleExit, CapsuleStart, Refusal};
 pub use log::Fork;
 pub use machine::{BoxRun, ComputeLoad, BOX_KINDS, BOX_KIND_NAMES};
