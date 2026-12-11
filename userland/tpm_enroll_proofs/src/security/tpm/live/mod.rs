@@ -26,6 +26,7 @@ mod da_lockout_tests;
 mod dir;
 mod ek_tests;
 mod floor_authorisation_tests;
+mod floor_base_deleted_tests;
 mod floor_release;
 mod floor_shadow_tests;
 /// The kernel half of the floor shadow, for floor_shadow_tests.

@@ -35,6 +35,8 @@ pub mod old_pair;
 pub mod pair;
 #[path = "../../../../src/security/tpm_nv/pair_cmd.rs"]
 pub mod pair_cmd;
+#[path = "../../../../src/security/tpm_nv/pair_read.rs"]
+pub mod pair_read;
 #[path = "../../../../src/security/tpm_nv/pcr4.rs"]
 pub mod pcr4;
 #[path = "../../../../src/security/tpm_nv/policy_cmd.rs"]

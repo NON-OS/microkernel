@@ -80,6 +80,10 @@ A TPM clear deletes both indices, and the platform hierarchy can clear a TPM wit
 
 The shadow is unauthenticated. It lies outside the sealed key and its associated data, so writing it opens nothing. Whoever can write the disk can lower or erase it. Against a party who both clears the TPM and edits the disk it holds nothing, and the platform offers no store that would.
 
+## A deleted base
+
+Before the installer seals the owner, the empty owner password deletes the base of the pair with `TPM2_NV_UndefineSpace`. The loader used to define a missing base again from the counter, so the floor began again at 0. The base is now defined before the counter is first incremented, so a counter that has been written always has its base beside it. A written counter with no base reads as deleted (`base_start` in `nonos-bootloader/src/security/tpm_nv/pair_read.rs`), and the loader refuses to boot a profile that signs its kernel, saying that the rollback record of the TPM was deleted and that a TPM clear in the firmware setup starts it again (`deleted_base` in `nonos-bootloader/src/boot/crypto/rollback/floor.rs`). A profile that does not sign its kernel boots and warns. A clear deletes both indices, the next boot starts the pair as on a new TPM, and the floor shadow holds older kernels out meanwhile. A machine whose base define failed after its counter was written, under a loader before this order, reads the same way and takes the same clear. Tests against swtpm: `userland/tpm_enroll_proofs/src/security/tpm/live/floor_base_deleted_tests.rs`.
+
 ## Owner and lockout authorisations
 
 With the pair under policy, only the empty owner and lockout authorisations remain open: with them a party can `TPM2_NV_UndefineSpace` the pair or run `TPM2_Clear` through the lockout hierarchy, and the floor starts again at 0. The interim system call `MkTpmOwner` (`MTOW`, `src/syscall/microkernel/tpm_owner.rs`) closes both. It is removed once the TPM service exists (step 3).
@@ -104,6 +108,8 @@ Then, each step only after the last succeeded, none retried (`src/security/tpm/o
 A stop returns EIO and writes the steps done to the word of the caller. The kernel logs `tpm: owner and lockout sealed by <installer measurement prefix>` on success. The new authValue crosses the bus of the TPM in the clear during SEAL, as TPM 2.0 allows with an unsalted session.
 
 **The question.** Each installer asks before it calls SEAL, after a good install and never on an update. The window installer shows its own screen, and the command line asks at the console. Both say that NØNOS will take ownership of this TPM, that another system will then need a TPM clear in the firmware to use it, and that a clear will not lower the rollback protection of NØNOS because the record of the disk restores it. Only Y in the window, or a typed `yes` at the console, passes the consent flag; `--yes` on the command line never answers it.
+
+The seal waits for that answer because owning the TPM shuts out any other system on the machine until a firmware clear. A person who says no leaves the owner password empty. The pair stays under the release policy, so nobody else raises the floor or rewrites the base, and deleting the base now stops the boot instead of starting the floor again (above).
 
 **What still needs the owner after SEAL.** Each owner-authorised command in the tree:
 

@@ -17,28 +17,39 @@
 //! The rollback floor over the TCG2 protocol of the firmware.
 
 use super::authorize::Policy;
-use super::floor_seq::{floor_and_base_with, raise_with};
+use super::floor_seq::raise_with;
+use super::pair_read::{pair_read_with, PairRead};
 use super::pcr4::pcr4_with;
 use crate::log::logger::log_info;
 use crate::security::{audit, AuditEvent};
 use crate::security::tpm_extend::{submit_tpm_command, tpm_present};
 use uefi::table::boot::BootServices;
 
-/// The rollback floor of the TPM, `None` without a TPM or a readable protected
-/// pair. A base set on this read is said and audited: on a machine that had
-/// one, it means the pair was deleted, and the floor began again at what the
-/// old pair carried, or 0.
-pub fn read_floor(bs: &BootServices, policy: &Policy) -> Option<u64> {
+/// The base of the protected pair is gone while its counter has been written: it
+/// was deleted, and the floor is not begun again (NKA-2026-006).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BaseDeleted;
+
+/// The rollback floor of the TPM, `Ok(None)` without a TPM or a readable protected
+/// pair, `Err(BaseDeleted)` when its base was deleted. A base set on this
+/// read is said and audited: a new TPM, a cleared one, or the first boot
+/// after the old pair.
+pub fn read_floor(bs: &BootServices, policy: &Policy) -> Result<Option<u64>, BaseDeleted> {
     if !tpm_present(bs) {
-        return None;
+        return Ok(None);
     }
     let submit = |cmd: &[u8], resp: &mut [u8]| submit_tpm_command(bs, cmd, resp).ok();
-    let (floor, set) = floor_and_base_with(submit, policy)?;
-    if set {
-        log_info("rollback", "floor base set on the protected tpm pair");
-        audit(AuditEvent::PolicyEnforced, 0, b"rollback floor base set");
+    match pair_read_with(submit, policy) {
+        PairRead::Floor { floor, set } => {
+            if set {
+                log_info("rollback", "floor base set on the protected tpm pair");
+                audit(AuditEvent::PolicyEnforced, 0, b"rollback floor base set");
+            }
+            Ok(Some(floor))
+        }
+        PairRead::BaseDeleted => Err(BaseDeleted),
+        PairRead::Unreadable => Ok(None),
     }
-    Some(floor)
 }
 
 /// Raise the floor to `target`; false without a TPM or when an increment fails.

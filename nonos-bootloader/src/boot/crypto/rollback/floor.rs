@@ -24,11 +24,15 @@ use crate::display::{log_warn, show_error_screen};
 use crate::log::logger::{log_error, log_info_st};
 use crate::menu::SecurityMode;
 use crate::loader::file::read_floor_shadow;
-use crate::security::{audit, floor_rule, read_floor, AuditEvent, Floor};
+use crate::security::{audit, floor_rule, read_floor, AuditEvent, BaseDeleted, Floor};
 use alloc::format;
 
 pub(super) fn enforce_floor(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: bool, index: u64) {
-    let tpm = super::policy::floor_policy(st).and_then(|p| read_floor(st.boot_services(), &p));
+    let tpm = match super::policy::floor_policy(st).map(|p| read_floor(st.boot_services(), &p)) {
+        Some(Ok(floor)) => floor,
+        Some(Err(BaseDeleted)) => return deleted_base(st, mode, gop),
+        None => None,
+    };
     let shadow = read_floor_shadow(st.boot_services());
     log_info_st(st, "rollback", &format!("tpm floor {:?} shadow {:?} index {}", tpm, shadow, index));
     match floor_rule(tpm, shadow, mode.requires_tpm()) {
@@ -60,6 +64,29 @@ pub(super) fn enforce_floor(st: &mut SystemTable<Boot>, mode: SecurityMode, gop:
             }
         }
     }
+}
+
+/*
+ * The base of the pair was deleted while its counter stays (NKA-2026-006): the
+ * floor is not begun again at 0. A profile that signs its kernel stops here;
+ * a TPM clear in the firmware deletes both, and the next boot starts the pair
+ * again, held to the floor shadow of the data volume.
+ */
+fn deleted_base(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: bool) {
+    log_error("rollback", "the tpm floor base was deleted; its counter remains");
+    audit(AuditEvent::PolicyEnforced, 0, b"rollback floor base deleted");
+    if !mode.requires_signature() {
+        if gop {
+            log_warn(b"The TPM rollback floor was tampered with: rollback protection is off");
+        }
+        return;
+    }
+    if gop {
+        show_error_screen(
+            b"The TPM's rollback record was deleted. Clear the TPM in the firmware setup to start it again; the disk's record keeps older kernels out.",
+        );
+    }
+    fatal_reset(st, "rollback floor base deleted");
 }
 
 /* The index of the image against `floor`, refused below it when the profile signs. */

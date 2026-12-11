@@ -28,16 +28,18 @@
 //! definition. When the protected base is first written, the floor of the old
 //! pair (0x01000020, 0x01000021) is carried across: the new base is the new
 //! counter less the old floor. Deletion is closed by the owner and lockout
-//! authorisations once they are set; a TPM clear deletes both indices, and the
+//! authorisations once they are set. Before then a deleted base is refused,
+//! not defined again (pair_read.rs); a TPM clear deletes both indices, and the
 //! floor shadow on the data volume restores the floor (anti_rollback).
 
 use super::authorize::{authorized, Policy};
 use super::floor_cmd::{floor_read, succeeded, FloorRead};
 use super::name_check::{found, Found};
 use super::old_pair::old_floor;
-use super::pair::{base_public, counter_public, define, BASE, COUNTER};
+use super::pair::{define, BASE, COUNTER};
+use super::pair_read::{pair_read_with, PairRead};
 use super::pair_cmd::{increment as nv_increment, read as nv_read, write, write_lock};
-use super::policy_digest::{auth_policy, TPM_CC_NV_INCREMENT, TPM_CC_NV_WRITE, TPM_CC_NV_WRITE_LOCK};
+use super::policy_digest::{TPM_CC_NV_INCREMENT, TPM_CC_NV_WRITE, TPM_CC_NV_WRITE_LOCK};
 use super::submit::send;
 
 pub use super::submit::Submit;
@@ -52,7 +54,7 @@ fn read(submit: &mut impl Submit, index: u32) -> FloorRead {
     }
 }
 
-fn ran(submit: &mut impl Submit, cmd: &[u8]) -> bool {
+pub(super) fn ran(submit: &mut impl Submit, cmd: &[u8]) -> bool {
     send(submit, cmd).is_some_and(|(r, n)| succeeded(&r, n))
 }
 
@@ -64,10 +66,11 @@ fn increment(submit: &mut impl Submit, policy: &Policy) -> bool {
     }
 }
 
-/// `index` ready for use: the definition of the loader, defined now if absent.
-/// `None` for a squatted index or a define the TPM refused, for instance when
-/// another system holds the owner authorisation.
-fn ours(submit: &mut impl Submit, index: u32, public: &[u8]) -> Option<bool> {
+/// `index` ready for use, and whether it was written: the loader
+/// definition, defined now if absent. `None` for a squatted index or a define
+/// the TPM refused, for instance when another system holds the owner
+/// authorisation.
+pub(super) fn ours(submit: &mut impl Submit, index: u32, public: &[u8]) -> Option<bool> {
     match found(submit, index, public) {
         Found::Ours { written } => Some(written),
         Found::Absent if ran(submit, &define(public)) => Some(false),
@@ -76,9 +79,8 @@ fn ours(submit: &mut impl Submit, index: u32, public: &[u8]) -> Option<bool> {
 }
 
 /// The value of the counter. One never incremented is incremented once, which
-/// needs the approved policy.
-fn counter(submit: &mut impl Submit, policy: &Policy, auth: &[u8; 32]) -> Option<u64> {
-    ours(submit, COUNTER, &counter_public(auth))?;
+/// needs the approved policy; pair_read.rs defines the base before this.
+pub(super) fn counter_value(submit: &mut impl Submit, policy: &Policy) -> Option<u64> {
     match read(submit, COUNTER) {
         FloorRead::Value(v) => Some(v),
         FloorRead::Uninitialized if increment(submit, policy) => match read(submit, COUNTER) {
@@ -92,8 +94,7 @@ fn counter(submit: &mut impl Submit, policy: &Policy, auth: &[u8; 32]) -> Option
 /// The base, and whether it was set now. A base not yet written is set to
 /// the counter less the floor of the old pair, the counter first raised to that
 /// floor when it is below it, then written and locked under the policy.
-fn base(submit: &mut impl Submit, policy: &Policy, auth: &[u8; 32], value: u64) -> Option<(u64, u64, bool)> {
-    let written = ours(submit, BASE, &base_public(auth))?;
+pub(super) fn base(submit: &mut impl Submit, policy: &Policy, written: bool, value: u64) -> Option<(u64, u64, bool)> {
     if written {
         return match read(submit, BASE) {
             FloorRead::Value(b) if b <= value => Some((value, b, false)),
@@ -123,12 +124,13 @@ fn base(submit: &mut impl Submit, policy: &Policy, auth: &[u8; 32], value: u64) 
 }
 
 /// The floor, and whether its base was set on this read (a new TPM, a TPM
-/// cleared, or the first boot after the old pair).
-pub fn floor_and_base_with(mut submit: impl Submit, policy: &Policy) -> Option<(u64, bool)> {
-    let auth = auth_policy(&policy.key_name());
-    let value = counter(&mut submit, policy, &auth)?;
-    let (value, b, set) = base(&mut submit, policy, &auth, value)?;
-    Some((value - b, set))
+/// cleared, or the first boot after the old pair). `None` for a deleted base
+/// as for any unreadable pair; pair_read.rs tells the two apart.
+pub fn floor_and_base_with(submit: impl Submit, policy: &Policy) -> Option<(u64, bool)> {
+    match pair_read_with(submit, policy) {
+        PairRead::Floor { floor, set } => Some((floor, set)),
+        PairRead::BaseDeleted | PairRead::Unreadable => None,
+    }
 }
 
 /// The floor.
