@@ -137,7 +137,11 @@ it must show are in [a1-stage1-on-the-panel.md](a1-stage1-on-the-panel.md).
 
 From the default macOS: `sudo target/release/nonos-install-mac uninstall`.
 It removes exactly the volume group it recorded, and nothing if there is no
-record or the record names anything else. The startup picker then stops
+record or the record names anything else. If it stops because root copy
+of the record is missing or differs from yours, and yours is right,
+`sudo target/release/nonos-install-mac uninstall --adopt-user-record`
+checks your copy against the disk (never the group of macOS, only NONOS
+volumes), keeps it as the copy of the root too, and uninstalls. The startup picker then stops
 offering NONOS, since it lists volume groups. The boot policy recoveryOS
 made for NONOS in step 6 stays in the iSC partition, at
 `/System/Volumes/iSCPreboot/<the removed group UUID>`: it names a group

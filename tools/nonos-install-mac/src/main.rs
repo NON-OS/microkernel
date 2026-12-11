@@ -6,7 +6,7 @@
 //!     sudo nonos-install-mac stage --from <release URL or directory> --sha256 <boot.bin SHA-256>
 //!     sudo nonos-install-mac verify --from <release URL or directory> --sha256 <boot.bin SHA-256>
 //!     sudo nonos-install-mac partition --data-gb <GiB>   (the partition feature)
-//!     sudo nonos-install-mac uninstall
+//!     sudo nonos-install-mac uninstall [--adopt-user-record]
 //!
 //! `prepare` adds the NONOS volume beside macOS; macOS is then installed
 //! onto it; `stage` verifies the release boot.bin and writes it with the
@@ -18,6 +18,7 @@
 #![cfg_attr(test, allow(dead_code))]
 
 mod apfs;
+mod adopt;
 mod apfs_groups;
 mod boot_object;
 mod boot_policy;
@@ -74,7 +75,7 @@ const USAGE: &str = "usage: sudo nonos-install-mac prepare [--go-on-without-back
        sudo nonos-install-mac stage --from <release URL or directory> --sha256 <hex>
        sudo nonos-install-mac verify --from <release URL or directory> --sha256 <hex>
        sudo nonos-install-mac partition --data-gb <GiB, 0 for none> (builds with the partition feature)
-       sudo nonos-install-mac uninstall";
+       sudo nonos-install-mac uninstall [--adopt-user-record]";
 
 #[cfg(not(test))]
 fn main() {
@@ -126,7 +127,15 @@ fn main() {
                 _ => Err(flow::Stop::Command("fetching boot.bin and boot.bin.sig")),
             }
         }
-        Some("uninstall") => flow_uninstall::uninstall(&mut mac, &record_at),
+        Some("uninstall") => {
+            let adopted = !args.iter().any(|a| a == "--adopt-user-record")
+                || adopt::adopt(&mut mac, &record_at).is_ok();
+            if adopted {
+                flow_uninstall::uninstall(&mut mac, &record_at)
+            } else {
+                Err(flow::Stop::Refused(guard::Refusal::RecordsDiffer))
+            }
+        }
         #[cfg(feature = "partition")]
         Some("partition") => {
             let gib = value(&args, "--data-gb").and_then(|g| g.parse::<u64>().ok());

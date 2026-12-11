@@ -31,9 +31,12 @@ pub fn load<M: Mac>(mac: &mut M, at: &str) -> Result<Option<Record>, Stop> {
         return Ok(Some(record));
     }
     mac.log(&format!(
-        "the install record {at} and root's copy {ROOT_RECORD} are not the same record: \
-         stopping; compare them, and keep the one that matches what is on disk"
+        "the install record {at} and root's copy {ROOT_RECORD} are not the same record: stopping"
     ));
+    mac.log(
+        "if your copy is right, `sudo nonos-install-mac uninstall --adopt-user-record` \
+         checks it against the disk, keeps it as root's copy too, and uninstalls",
+    );
     Err(Stop::Refused(Refusal::RecordsDiffer))
 }
 
