@@ -11,5 +11,5 @@ U1-U6).
 | DS-4 | every screen redesigned to the system and approved from booted screenshots | desktop | open |
 | DS-5 | 60 frames per second on every screen (U6) | desktop | open |
 | DS-6 | first boot clear in every step, from booted screenshots | desktop | open |
-| DS-7 | the street art drawn for NØNOS, with no third-party pack | desktop | open |
+| DS-7 | the City uses first-party street art, and Terminal World preserves the original licensed scene across palettes | desktop | open |
 | DS-8 | no application draws its own chrome (U1) | desktop | open |

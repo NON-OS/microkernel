@@ -21,7 +21,7 @@ use crate::npx::Image;
 
 macro_rules! baked {
     ($bad:ident, $n:literal) => {
-        Image::read(include_bytes!(concat!("../../art/city/baked/", $n, ".npx"))).unwrap_or_else(
+        Image::read(include_bytes!(concat!("../../art/city/original/", $n, ".npx"))).unwrap_or_else(
             |_| {
                 $bad.push($n);
                 Image::default()
