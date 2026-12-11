@@ -384,6 +384,20 @@ pinned SHA-256 `0d003f6662faee786ed5da3e31b29c978de5ae5d275c8794c606a7f3c01aa8f5
 The first 16 greedy tokens of the bench prompt are those of llama.cpp, token for
 token (both digests f0806aea).
 
+DeepSeek-Coder-V2-Lite-Instruct Q4_K_M (`deepseek2`, 10364416768 bytes,
+SHA-256 `603bd3f8...`, checked): 27 layers, the first dense, the rest 64
+experts with 6 used beside 2 shared ones; attention through a 512-wide
+latent with 192-wide keys of which 64 turn and 128-wide values; YaRN
+stretching 4096 trained positions 40 times. Its own template prompt
+("User: Write a C function that reverses a string in place.\n\nAssistant:"),
+128 greedy tokens, streamed through the tide on this host: Tide gives
+the tokens of llama.cpp, all 128, which both its attention paths agree on.
+Decode runs at 1.25 tokens/s streamed. The proofs build a tiny model of the
+same shape (YaRN past its trained length, a dense layer, routed and shared
+experts) and show a batch equals its steps and a streamed wave the resident
+bits, and that its routing scales the softmax weights without
+renormalizing them.
+
 ## Gate M7: fitted models
 
 A profile counts the experts the waves of a machine choose; the most chosen,

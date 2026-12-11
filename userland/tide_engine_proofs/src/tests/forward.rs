@@ -21,7 +21,7 @@ use tide_engine::forward::{forward, logits, Ctx, Row};
 use tide_engine::gguf::Gguf;
 use tide_engine::kernels::SCALAR;
 use tide_engine::kv::KvCache;
-use tide_engine::model::{ranges, Arch, Config, ModelRefs, Resident};
+use tide_engine::model::{ranges, Arch, Attn, Config, ModelRefs, Resident};
 use tide_engine::pool::Serial;
 
 pub struct Open {
@@ -48,10 +48,10 @@ fn shapes_are_read_back() {
         (tiny::LAYERS, 256, 512, 4, 2)
     );
     assert_eq!((c.head_dim, c.n_vocab, c.rope_base), (64, 64, 1e6));
-    assert!(m.refs.layers[0].qk_norm.is_some() && m.refs.layers[0].qkv_bias.is_none());
+    assert!(matches!(m.refs.layers[0].attn, Attn::Gqa { norm: Some(_), bias: None, .. }));
     assert_eq!(m.refs.output, m.refs.embd, "no output tensor: tied to the embedding");
     let m = open("qwen2");
-    assert!(m.refs.layers[1].qkv_bias.is_some() && m.refs.layers[1].qk_norm.is_none());
+    assert!(matches!(m.refs.layers[1].attn, Attn::Gqa { norm: None, bias: Some(_), .. }));
     let spans = ranges(&m.refs.layers[1].core());
     let (start, end) = (spans[0].0, spans[spans.len() - 1].1);
     assert!(start < end && end <= m.file.len() as u64);

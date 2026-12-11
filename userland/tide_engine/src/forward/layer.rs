@@ -17,16 +17,16 @@
 //! SwiGLU feed-forward, each added back into the rows' hidden states.
 
 use super::attention::attend;
-use super::moe::{apply_experts, route};
+use super::moe::{add_shared, apply_experts, route};
 use super::Ctx;
 use super::{matmul, rms_norm, Row};
 use crate::kv::KvCache;
-use crate::model::{Config, Ffn, Store, TensorRef};
+use crate::model::{Attn, Config, Ffn, Store, TensorRef};
 use alloc::vec;
 use alloc::vec::Vec;
 
 /// The hidden state of every row, normed by `weight`.
-fn normed(store: &dyn Store, c: &Config, t: &TensorRef, h: &[f32]) -> Vec<f32> {
+pub(super) fn normed(store: &dyn Store, c: &Config, t: &TensorRef, h: &[f32]) -> Vec<f32> {
     let w = store.f32s(t);
     let mut out = vec![0f32; h.len()];
     for (x, o) in h.chunks_exact(c.n_embd).zip(out.chunks_exact_mut(c.n_embd)) {
@@ -58,7 +58,9 @@ pub fn apply_layer(cx: Ctx, layer: usize, rows: &[Row], h: &mut [f32], kvs: &mut
         Ffn::Dense { gate, up, down } => swiglu(cx, gate, up, down, &x),
         Ffn::Moe { .. } => {
             let routes = route(cx, layer, &x);
-            apply_experts(cx, layer, &x, &routes)
+            let mut out = apply_experts(cx, layer, &x, &routes);
+            add_shared(cx, layer, &x, &mut out);
+            out
         }
     };
     h.iter_mut().zip(&out).for_each(|(a, b)| *a += b);
@@ -66,16 +68,30 @@ pub fn apply_layer(cx: Ctx, layer: usize, rows: &[Row], h: &mut [f32], kvs: &mut
 
 /// The attention half of a layer, added into `h`.
 pub fn attention_block(cx: Ctx, layer: usize, rows: &[Row], h: &mut [f32], kvs: &mut [KvCache]) {
+    let l = &cx.refs.layers[layer];
+    let x = normed(cx.store, cx.cfg, &l.attn_norm, h);
+    let q = match &l.attn {
+        Attn::Gqa { .. } => gqa(cx, layer, rows, &x, kvs),
+        Attn::Mla { .. } => super::mla::project(cx, layer, rows, &x, kvs),
+    };
+    let attended = attend(cx, layer, rows, &q, kvs);
+    let o = matmul(cx, &l.o, &attended);
+    h.iter_mut().zip(&o).for_each(|(a, b)| *a += b);
+}
+
+/// Q, K and V for every row, turned; K and V written to the caches, Q
+/// returned.
+fn gqa(cx: Ctx, layer: usize, rows: &[Row], x: &[f32], kvs: &mut [KvCache]) -> Vec<f32> {
     let (store, c) = (cx.store, cx.cfg);
     let l = &cx.refs.layers[layer];
-    let x = normed(store, c, &l.attn_norm, h);
-    let (mut q, mut k, mut v) = (matmul(cx, &l.q, &x), matmul(cx, &l.k, &x), matmul(cx, &l.v, &x));
-    if let Some([qb, kb, vb]) = &l.qkv_bias {
+    let Attn::Gqa { q, k, v, bias, norm } = &l.attn else { return Vec::new() };
+    let (mut q, mut k, mut v) = (matmul(cx, q, x), matmul(cx, k, x), matmul(cx, v, x));
+    if let Some([qb, kb, vb]) = bias {
         add_rows(&mut q, &store.f32s(qb));
         add_rows(&mut k, &store.f32s(kb));
         add_rows(&mut v, &store.f32s(vb));
     }
-    if let Some([qn, kn]) = &l.qk_norm {
+    if let Some([qn, kn]) = norm {
         norm_heads(&mut q, &store.f32s(qn), c.rms_eps);
         norm_heads(&mut k, &store.f32s(kn), c.rms_eps);
     }
@@ -87,12 +103,9 @@ pub fn attention_block(cx: Ctx, layer: usize, rows: &[Row], h: &mut [f32], kvs: 
         turn.apply(&mut k[i * kd..(i + 1) * kd], c.head_dim, c.n_rot, row.pos);
         kvs[row.slot].write(layer, row.pos, &k[i * kd..(i + 1) * kd], &v[i * vd..(i + 1) * vd]);
     }
-    let attended = attend(cx, layer, rows, &q, kvs);
-    let o = matmul(cx, &l.o, &attended);
-    h.iter_mut().zip(&o).for_each(|(a, b)| *a += b);
+    q
 }
 
-/// The input of the feed-forward half: every row normed.
 pub fn ffn_input(cx: Ctx, layer: usize, h: &[f32]) -> Vec<f32> {
     normed(cx.store, cx.cfg, &cx.refs.layers[layer].ffn_norm, h)
 }

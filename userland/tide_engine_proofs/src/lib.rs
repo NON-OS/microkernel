@@ -26,3 +26,4 @@ mod quants;
 mod rng;
 mod tests;
 mod tiny;
+mod tiny_ds;

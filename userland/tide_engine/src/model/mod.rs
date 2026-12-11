@@ -20,6 +20,7 @@ mod arch;
 mod config;
 mod experts;
 mod layer;
+mod layer_read;
 mod ranges;
 mod refs;
 mod rotary;
@@ -27,7 +28,8 @@ mod store;
 
 pub use arch::{Arch, Experts, RopeStyle};
 pub use config::{Config, MAX_HEAD_DIM};
-pub use layer::{Ffn, LayerRefs, ModelRefs};
+pub use layer::{Attn, Ffn, LayerRefs};
+pub use layer_read::ModelRefs;
 pub use ranges::ranges;
 pub use refs::TensorRef;
 pub use rotary::{angle as rotary_angle, Yarn};

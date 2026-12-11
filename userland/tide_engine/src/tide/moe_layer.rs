@@ -19,7 +19,7 @@
 
 use super::reads::{give, start, take};
 use super::{IoError, Prefetch, ReadOrKept, Spans, Tide, Unit};
-use crate::forward::{apply_experts, attention_block, ffn_input, route, Row};
+use crate::forward::{add_shared, apply_experts, attention_block, ffn_input, route, Row};
 use crate::kv::KvCache;
 use crate::model::ranges;
 use alloc::vec::Vec;
@@ -55,7 +55,8 @@ pub(super) fn moe_layer(
     start(io, &wanted);
     next.into_iter().for_each(|n| start(io, &n.ranges));
     let experts = take(io, wanted.len())?;
-    let out = apply_experts(t.cx(&ReadOrKept { read: &experts, kept }), l, &xf, &routes);
+    let mut out = apply_experts(t.cx(&ReadOrKept { read: &experts, kept }), l, &xf, &routes);
+    add_shared(cx, l, &xf, &mut out);
     h.iter_mut().zip(&out).for_each(|(a, b)| *a += b);
     give(io, experts);
     Ok(())

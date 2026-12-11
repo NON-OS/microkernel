@@ -15,21 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Every tensor of every layer, found and shape-checked once at open.
 
-use super::{Arch, Config, TensorRef};
-use crate::gguf::{Gguf, GgufError};
-use alloc::format;
+use super::TensorRef;
 use alloc::vec::Vec;
 
 #[derive(Clone, Debug)]
 pub struct LayerRefs {
     pub attn_norm: TensorRef,
-    pub q: TensorRef,
-    pub k: TensorRef,
-    pub v: TensorRef,
-    /// Q, K and V biases: Qwen2 only.
-    pub qkv_bias: Option<[TensorRef; 3]>,
-    /// Per-head norms of Q and K: Qwen3 only.
-    pub qk_norm: Option<[TensorRef; 2]>,
+    pub attn: Attn,
     pub o: TensorRef,
     pub ffn_norm: TensorRef,
     pub ffn: Ffn,
@@ -38,8 +30,24 @@ pub struct LayerRefs {
     pub rope_freqs: Option<TensorRef>,
 }
 
-/// The feed-forward part of a layer: one SwiGLU, or many experts and the
-/// router that picks among them.
+#[derive(Clone, Debug)]
+pub enum Attn {
+    /// Q, K and V projections, K and V shared by groups of the heads of Q.
+    Gqa {
+        q: TensorRef,
+        k: TensorRef,
+        v: TensorRef,
+        /// Q, K and V biases: Qwen2 only.
+        bias: Option<[TensorRef; 3]>,
+        /// Per-head norms of Q and K: Qwen3 only.
+        norm: Option<[TensorRef; 2]>,
+    },
+    /// The latent attention of DeepSeek-V2: Q, a compressed latent with the
+    /// rotary part of the K of every head beside it (`kv_a`), the norm of the latent,
+    /// and its expansion to each head unturned K and its V (`kv_b`).
+    Mla { q: TensorRef, kv_a: TensorRef, kv_norm: TensorRef, kv_b: TensorRef },
+}
+
 #[derive(Clone, Debug)]
 pub enum Ffn {
     Dense {
@@ -49,106 +57,38 @@ pub enum Ffn {
     },
     /// The rows of each expert are a contiguous run of each of the three
     /// tensors (`Experts::of`), so a wave can read only those it needs.
+    /// DeepSeek-V2 adds shared experts every token goes through, one
+    /// feed-forward of their combined width.
     Moe {
         router: TensorRef,
         gate: TensorRef,
         up: TensorRef,
         down: TensorRef,
+        shared: Option<[TensorRef; 3]>,
     },
 }
 
 impl LayerRefs {
     /// Every tensor the layer reads whole: all of them for a dense layer,
-    /// all but the experts for a mixture of experts.
+    /// all but the routed experts for a mixture of experts.
     pub fn core(&self) -> Vec<TensorRef> {
-        let mut all = Vec::from([self.attn_norm, self.q, self.k, self.v, self.o, self.ffn_norm]);
-        all.extend(self.qkv_bias.iter().flatten());
-        all.extend(self.qk_norm.iter().flatten());
+        let mut all = Vec::from([self.attn_norm, self.o, self.ffn_norm]);
+        match &self.attn {
+            Attn::Gqa { q, k, v, bias, norm } => {
+                all.extend([*q, *k, *v]);
+                all.extend(bias.iter().flatten());
+                all.extend(norm.iter().flatten());
+            }
+            Attn::Mla { q, kv_a, kv_norm, kv_b } => all.extend([*q, *kv_a, *kv_norm, *kv_b]),
+        }
         all.extend(self.rope_freqs);
         match &self.ffn {
             Ffn::Dense { gate, up, down } => all.extend([*gate, *up, *down]),
-            Ffn::Moe { router, .. } => all.push(*router),
+            Ffn::Moe { router, shared, .. } => {
+                all.push(*router);
+                all.extend(shared.iter().flatten());
+            }
         }
         all
-    }
-
-    fn read(
-        g: &Gguf,
-        c: &Config,
-        i: usize,
-        rope_freqs: Option<TensorRef>,
-    ) -> Result<LayerRefs, GgufError> {
-        let t = |n: &str| TensorRef::find(g, format!("blk.{i}.{n}").as_bytes());
-        let (e, q, kv, hd) = (c.n_embd, c.q_dim(), c.kv_dim(), c.head_dim);
-        Ok(LayerRefs {
-            attn_norm: t("attn_norm.weight")?.shaped(e, 1)?,
-            q: t("attn_q.weight")?.shaped(e, q)?,
-            k: t("attn_k.weight")?.shaped(e, kv)?,
-            v: t("attn_v.weight")?.shaped(e, c.kv_dim_v())?,
-            qkv_bias: match c.arch {
-                Arch::Qwen2 => Some([
-                    t("attn_q.bias")?.shaped(q, 1)?,
-                    t("attn_k.bias")?.shaped(kv, 1)?,
-                    t("attn_v.bias")?.shaped(kv, 1)?,
-                ]),
-                _ => None,
-            },
-            qk_norm: match c.arch {
-                Arch::Qwen3 | Arch::Qwen3Moe => Some([
-                    t("attn_q_norm.weight")?.shaped(hd, 1)?,
-                    t("attn_k_norm.weight")?.shaped(hd, 1)?,
-                ]),
-                _ => None,
-            },
-            o: t("attn_output.weight")?.shaped(c.out_dim(), e)?,
-            ffn_norm: t("ffn_norm.weight")?.shaped(e, 1)?,
-            rope_freqs,
-            ffn: match c.experts {
-                None => Ffn::Dense {
-                    gate: t("ffn_gate.weight")?.shaped(e, c.n_ff)?,
-                    up: t("ffn_up.weight")?.shaped(e, c.n_ff)?,
-                    down: t("ffn_down.weight")?.shaped(c.n_ff, e)?,
-                },
-                Some(x) => Ffn::Moe {
-                    router: t("ffn_gate_inp.weight")?.shaped(e, x.count)?,
-                    gate: t("ffn_gate_exps.weight")?.shaped(e, x.n_ff * x.count)?,
-                    up: t("ffn_up_exps.weight")?.shaped(e, x.n_ff * x.count)?,
-                    down: t("ffn_down_exps.weight")?.shaped(x.n_ff, e * x.count)?,
-                },
-            },
-        })
-    }
-}
-
-#[derive(Clone, Debug)]
-pub struct ModelRefs {
-    pub embd: TensorRef,
-    pub out_norm: TensorRef,
-    /// The output projection; the embedding itself when the file ties them.
-    pub output: TensorRef,
-    pub layers: Vec<LayerRefs>,
-}
-
-impl ModelRefs {
-    pub fn read(g: &Gguf, c: &Config) -> Result<ModelRefs, GgufError> {
-        let embd = TensorRef::find(g, b"token_embd.weight")?.shaped(c.n_embd, c.n_vocab)?;
-        let output = match TensorRef::find(g, b"output.weight") {
-            Ok(t) => t.shaped(c.n_embd, c.n_vocab)?,
-            Err(GgufError::Missing) => embd,
-            Err(e) => return Err(e),
-        };
-        let rope_freqs = match TensorRef::find(g, b"rope_freqs.weight") {
-            Ok(t) => Some(t.shaped(c.head_dim / 2, 1)?),
-            Err(GgufError::Missing) => None,
-            Err(e) => return Err(e),
-        };
-        Ok(ModelRefs {
-            embd,
-            out_norm: TensorRef::find(g, b"output_norm.weight")?.shaped(c.n_embd, 1)?,
-            output,
-            layers: (0..c.n_layer)
-                .map(|i| LayerRefs::read(g, c, i, rope_freqs))
-                .collect::<Result<_, _>>()?,
-        })
     }
 }

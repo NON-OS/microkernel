@@ -42,8 +42,10 @@ through the waves of Tide.
 | | qwen2.5-coder-32b-q4_k_m-00003-of-00003.gguf | 3917389312 | 4d893bec57ae6b2c898c0f2f0f9804a5d855dc7091255b76f3671cb8787919fe | |
 | coder-v2-lite | DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf | 10364416768 | 603bd3f8a0281d16571da7c08bd661ee17ff0d1be6fcbd1b42242da257ef0bb8 | bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF |
 
-DeepSeek-Coder-V2-Lite is the `deepseek2` architecture (latent attention and
-a mixture of experts); the engine reads Qwen2, Qwen3 and Llama today.
+DeepSeek-Coder-V2-Lite is the `deepseek2` architecture: latent attention,
+YaRN stretched rotary, and 64 experts, 6 used, beside 2 shared ones. The
+engine runs it (README, gate M6), and its file keeps fourteen tensors as
+Q5_0, which every class reads.
 
 ## Reviewers and testers
 

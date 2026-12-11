@@ -45,6 +45,10 @@ pub struct Config {
     pub yarn: Option<Yarn>,
     /// The attention scale of Q·K.
     pub attn_scale: f32,
+    /// The latent width of DeepSeek-V2; 0 for the others.
+    pub kv_rank: usize,
+    /// Layers before the first mixture of experts, dense.
+    pub dense_lead: usize,
 }
 
 impl Config {
@@ -54,6 +58,7 @@ impl Config {
             b"qwen3" => Arch::Qwen3,
             b"llama" => Arch::Llama,
             b"qwen3moe" => Arch::Qwen3Moe,
+            b"deepseek2" => Arch::DeepSeek2,
             _ => return Err(GgufError::Missing),
         };
         let u = |k: &[u8]| g.arch_key(k).and_then(|k| g.u32(&k)).map(|v| v as usize);
@@ -82,16 +87,33 @@ impl Config {
             yarn,
             attn_scale: yarn.map_or(1.0 / libm::sqrtf(head_dim as f32), |y| y.attn_scale),
             rms_eps: g.arch_key(b"attention.layer_norm_rms_epsilon").and_then(|k| g.f32(&k))?,
-            rope: if arch == Arch::Llama { RopeStyle::Normal } else { RopeStyle::Neox },
+            rope: match arch {
+                Arch::Llama | Arch::DeepSeek2 => RopeStyle::Normal,
+                _ => RopeStyle::Neox,
+            },
             experts: match arch {
-                Arch::Qwen3Moe => Some(Experts {
+                Arch::Qwen3Moe | Arch::DeepSeek2 => Some(Experts {
                     count: u(b"expert_count")?,
                     used: u(b"expert_used_count")?,
                     n_ff: u(b"expert_feed_forward_length")?,
+                    shared: u(b"expert_shared_count").unwrap_or(0),
+                    norm: g
+                        .arch_key(b"expert_weights_norm")
+                        .and_then(|k| g.bool(&k))
+                        .unwrap_or(arch == Arch::Qwen3Moe),
+                    scale: g
+                        .arch_key(b"expert_weights_scale")
+                        .and_then(|k| g.f32(&k))
+                        .unwrap_or(1.0),
                 }),
                 _ => None,
             },
+            kv_rank: u(b"attention.kv_lora_rank").unwrap_or(0),
+            dense_lead: u(b"leading_dense_block_count").unwrap_or(0),
         };
+        if arch == Arch::DeepSeek2 && (cfg.kv_rank == 0 || cfg.n_rot >= cfg.head_dim) {
+            return Err(GgufError::Malformed);
+        }
         if cfg.experts.is_some_and(|x| x.used == 0 || x.used > x.count) {
             return Err(GgufError::Malformed);
         }

@@ -108,7 +108,10 @@ pub fn pieces(arch: &'static str, seed: u64) -> (Vec<(&'static str, Meta)>, Vec<
         ts.push(t("rope_freqs.weight".into(), &[HEAD_DIM / 2], 0, f32s(&factors)));
     }
     for i in 0..LAYERS {
-        ts.extend(layer(&mut r, arch, i));
+        match arch {
+            "deepseek2" => ts.extend(crate::tiny_ds::layer(&mut r, i)),
+            _ => ts.extend(layer(&mut r, arch, i)),
+        }
     }
     let p = |k: &str| -> &'static str { Box::leak(format!("{arch}.{k}").into_boxed_str()) };
     let mut meta = vec![
@@ -118,11 +121,17 @@ pub fn pieces(arch: &'static str, seed: u64) -> (Vec<(&'static str, Meta)>, Vec<
         (p("embedding_length"), Meta::U32(EMBD as u32)),
         (p("feed_forward_length"), Meta::U32(FF as u32)),
         (p("attention.head_count"), Meta::U32(HEADS as u32)),
-        (p("attention.head_count_kv"), Meta::U32(KV_HEADS as u32)),
+        (
+            p("attention.head_count_kv"),
+            Meta::U32(if arch == "deepseek2" { HEADS } else { KV_HEADS } as u32),
+        ),
         (p("attention.key_length"), Meta::U32(HEAD_DIM as u32)),
         (p("rope.freq_base"), Meta::F32(1_000_000.0)),
         (p("attention.layer_norm_rms_epsilon"), Meta::F32(1e-6)),
     ];
+    if arch == "deepseek2" {
+        meta.extend(crate::tiny_ds::meta(&p));
+    }
     if arch == "qwen3moe" {
         meta.push((p("expert_count"), Meta::U32(EXPERTS as u32)));
         meta.push((p("expert_used_count"), Meta::U32(EXPERTS_USED)));

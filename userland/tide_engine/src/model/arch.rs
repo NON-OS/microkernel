@@ -41,11 +41,18 @@ pub enum RopeStyle {
 }
 
 /// A mixture of experts' shape.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Experts {
     pub count: usize,
     /// Experts each token uses.
     pub used: usize,
     /// One expert feed-forward width.
     pub n_ff: usize,
+    /// Shared experts every token goes through: DeepSeek-V2 two.
+    pub shared: usize,
+    /// Whether the chosen experts' weights are divided by their sum
+    /// (Qwen3), or kept as the softmax gave them (DeepSeek-V2).
+    pub norm: bool,
+    /// The chosen experts' weights are multiplied by this.
+    pub scale: f32,
 }

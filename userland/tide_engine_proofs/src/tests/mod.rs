@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 mod batch;
 mod classes;
+mod deepseek;
 mod direct;
 mod engine;
 mod engine_waves;

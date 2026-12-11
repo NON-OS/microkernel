@@ -59,7 +59,8 @@ pub fn route(cx: Ctx, layer: usize, x: &[f32]) -> Routes {
         order.sort_by(|a, b| e[*b].total_cmp(&e[*a]).then(a.cmp(b)));
         let chosen = &order[..m.used];
         let sum: f32 = chosen.iter().map(|i| e[*i] / total).sum();
-        picks.extend(chosen.iter().map(|i| (*i, (e[*i] / total) / sum.max(MIN_SUM))));
+        let weight = |p: f32| (if m.norm { p / sum.max(MIN_SUM) } else { p }) * m.scale;
+        picks.extend(chosen.iter().map(|i| (*i, weight(e[*i] / total))));
     }
     Routes { used: m.used, picks }
 }
@@ -92,4 +93,15 @@ pub fn apply_experts(cx: Ctx, layer: usize, x: &[f32], routes: &Routes) -> Vec<f
         }
     }
     out
+}
+
+/// Adds the shared experts of the layer to `out`, the routed experts' sum, as
+/// DeepSeek-V2 does; they are part of the core of the layer, read with it.
+pub fn add_shared(cx: Ctx, layer: usize, x: &[f32], out: &mut [f32]) {
+    if let crate::model::Ffn::Moe { shared: Some([gate, up, down]), .. } =
+        &cx.refs.layers[layer].ffn
+    {
+        let s = swiglu(cx, gate, up, down, x);
+        out.iter_mut().zip(&s).for_each(|(a, b)| *a += b);
+    }
 }
