@@ -31,7 +31,7 @@ abstract contract JurySeats is JuryVotes {
         view
         returns (address[] memory keepers, bytes32[] memory losers)
     {
-        uint256 kept;
+        uint256 kept = 0;
         for (uint256 i; i < SIZE; ++i) {
             if (_kept(p, i, decided, outcome)) ++kept;
         }

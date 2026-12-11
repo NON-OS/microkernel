@@ -41,4 +41,36 @@ line_length = 100
 # claim bit masks are written 1 << i, which incorrect-shift reports as a
 # swapped shift.
 [lint]
-exclude_lints = ["block-timestamp", "incorrect-shift"]
+# Kinds left out by design, each with the guard that covers it (README.md, Lint).
+# Every other kind fails the build (forge build --deny warnings).
+exclude_lints = [
+    "block-timestamp",
+    "incorrect-shift",
+    # Every external call goes to a contract fixed at construction (token, bond,
+    # jury, settlement, the deploy-time clients) or the P-256 precompile.
+    "reentrancy-events",
+    # The bond, the one callee, calls nothing back into its callers.
+    "reentrancy-no-eth",
+    # Loops are bounded: SIZE 5 jurors, MAX_TRIES 64, MAX_CLAIMS 8 claims,
+    # MAX_ATTESTERS 9, MAX_EXCLUDE 9, or the deploy-time client list.
+    "calls-loop",
+    # A revert in a loop refuses a malformed input as a whole call.
+    "require-revert-in-loop",
+    # Narrowed values are block numbers or timestamps (uint64 holds them for
+    # 5e11 years) or a tree slot at most 2^20 (uint32).
+    "unsafe-typecast",
+    # Equal-share splits take the remainder as total minus shares, exactly.
+    "divide-before-multiply",
+    # held, accRewardPerBond and undistributed are public and move only inside
+    # flows that emit their own events.
+    "missing-events-arithmetic",
+    # whenNotPaused only reads a flag and reverts, so either order with
+    # nonReentrant gives the same outcome.
+    "non-reentrant-not-first",
+    # The jury takes only the settlement its bond names (nonzero, refused by
+    # the bond constructor) and that names it back: address zero reverts
+    # NotPaired (JuryRefusals.t.sol).
+    "missing-zero-check",
+    # slashFor returns the amount the bond also emits in Slashed.
+    "unused-return",
+]

@@ -13,7 +13,7 @@ contract BondExitTest is BondFixture {
         bond.requestExit(g.machineId);
         assertEq(bond.drawWeight(), 0);
         assertFalse(bond.isActive(g.machineId));
-        vm.warp(block.timestamp + 21 days - 1);
+        vm.warp(vm.getBlockTimestamp() + 21 days - 1);
         vm.prank(g.owner);
         vm.expectPartialRevert(INoxMachineBondTypes.ExitPending.selector);
         bond.withdrawBond(g.machineId);
