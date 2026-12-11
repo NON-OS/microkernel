@@ -8,7 +8,7 @@ now.
 |---|---|---|
 | symbol link | [`src/syscall/abi/tag.rs:23`](../../src/syscall/abi/tag.rs#L23 "tag4") | the file exists, the lines exist, and the lines hold the name in the title |
 | line cite | `src/x.rs:42` or `src/x.rs:42-50` | the file and the lines exist |
-| file reference | [text](../../src/x.rs) or `src/x.rs` | the file exists |
+| file reference | text or `src/x.rs` | the file exists |
 
 A link whose text is one identifier in backticks and has no title names
 that identifier. A path in backticks counts only when its first part is a
@@ -47,3 +47,13 @@ of five or more characters the sentence gives that the file, or one file
 of the crate, defines is taken instead. A citation whose file is gone with no rename, or whose
 name is not found or found at two equally near lines, is printed as left
 for a person.
+
+## Apostrophe s on the lines a sweep touches
+
+`check-apostrophe-s.py` reads every line a unit adds, so a citation sweep
+also rewrites the possessives and contractions on the lines it touches.
+`apos.py BASE PAGE...` rewrites the forms that have one safe rewrite on
+the lines changed since `BASE`: a contraction (`it is`), an owner named as
+a kind of system part in front of its noun (`the kernel heap`), and a
+proper name (`the Linux chip table`). It leaves `own` and an owner at the
+end of a phrase alone, and prints every form left for a person.
