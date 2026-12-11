@@ -22,6 +22,7 @@ mod last_serial;
 mod local;
 mod publisher_signature_verified;
 mod store_type;
+mod trust;
 
 pub use accepted::Accepted;
 pub use local::NotKept;

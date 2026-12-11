@@ -15,8 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A listing published on this machine (OP_PUBLISH_LOCAL): read by the
-//! market ingest (ingest.rs) and kept by its store (keep.rs).
+//! market ingest (ingest.rs), kept by its store (keep.rs), and vouched for
+//! once the person trusts its key (trust.rs).
 
 mod ingest;
 mod keep;
 mod signer;
+mod trust;

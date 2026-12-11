@@ -30,3 +30,9 @@ pub const OP_GET_LOGO: u16 = 9;
 /// A one-entry index a developer signed on this machine (`nonos dev
 /// publish`), listed apart from the operator catalogue.
 pub const OP_PUBLISH_LOCAL: u16 = 10;
+/// The person trusts a local developer key: its 32 bytes. Taken only from
+/// the desktop shell, which asks the person first.
+pub const OP_TRUST_LOCAL: u16 = 11;
+/// The validator a release of a trusted local key names: the person, on this
+/// machine, not the marketplace operator.
+pub const LOCAL_VALIDATOR: &str = "this machine";

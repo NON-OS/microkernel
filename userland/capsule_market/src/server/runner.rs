@@ -20,10 +20,10 @@ use nonos_libc::ipc_recv_from;
 
 use crate::bonds::Bonds;
 use crate::clock::now_ms;
-use crate::protocol::OP_PUBLISH_LOCAL;
 use crate::protocol::{decode_request, E_INVAL, E_MSGSIZE, HDR_LEN, RX_BUF_LEN, TX_BUF_LEN};
 use crate::protocol::{OP_GET_APP, OP_GET_COMMERCE, OP_GET_LINUX_POLICY, OP_GET_RELEASE};
 use crate::protocol::{OP_GET_LOGO, OP_HEALTHCHECK, OP_INSTALL_READY, OP_LIST_APPS, OP_LOAD_INDEX};
+use crate::protocol::{OP_PUBLISH_LOCAL, OP_TRUST_LOCAL};
 use crate::server::error::{reply_decode_failed, reply_status};
 use crate::server::handlers;
 use crate::store::Store;
@@ -75,6 +75,7 @@ pub fn run<V: Verifier>(store: &mut Store, verifier: &V) -> ! {
             OP_PUBLISH_LOCAL => {
                 handlers::publish_local::handle(store, verifier, body, &req, &mut tx)
             }
+            OP_TRUST_LOCAL => handlers::trust_local::handle(store, sender, body, &req, &mut tx),
             _ => reply_status(&mut tx, &req, E_INVAL),
         }
     }

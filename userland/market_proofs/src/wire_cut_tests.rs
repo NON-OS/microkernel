@@ -43,7 +43,8 @@ fn a_refusal_is_its_status_and_never_a_body() {
     let rx = reply(OP_LIST_APPS, 3, -61, b"");
     assert_eq!(reply_body(&rx, OP_LIST_APPS, 3), Err(ReplyError::Status(-61)));
     assert_eq!(status_name(-61), Some("ENODATA"));
-    assert_eq!(status_name(-1), None);
+    assert_eq!(status_name(-1), Some("EPERM"));
+    assert_eq!(status_name(-2), None);
 }
 
 #[test]

@@ -19,7 +19,8 @@
 //! publisher of its releases. It never counts as signed by the operator, so
 //! its index signature gate stays failed and it is listed but not ready to
 //! install; and a release that claims the operator validated it is refused,
-//! since only the operator catalogue may say so.
+//! since only the operator catalogue may say so. Its listing id must be in
+//! the community namespace, so it never shows as an app of the system.
 
 use nonos_marketplace_abi::{decode_index, ValidationStatus};
 
@@ -28,10 +29,15 @@ use super::Verified;
 use crate::ingest::IngestError;
 use crate::verify::{Verdict, Verifier};
 
+const COMMUNITY: &str = "community.";
+
 pub fn load_local<V: Verifier>(blob: &[u8], verifier: &V) -> Result<Verified, IngestError> {
     let decoded = decode_index(blob).map_err(|_| IngestError::Malformed)?;
     let index = &decoded.index;
     let [entry] = index.entries.as_slice() else { return Err(IngestError::Malformed) };
+    if !entry.listing_id.starts_with(COMMUNITY) {
+        return Err(IngestError::Malformed);
+    }
     if entry.publisher_pubkey != index.operator_pubkey {
         return Err(IngestError::Malformed);
     }

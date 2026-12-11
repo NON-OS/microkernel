@@ -52,6 +52,7 @@ the Terminal cannot disagree on them.
 | 6 | `OP_HEALTHCHECK` | status |
 | 7 | `OP_GET_COMMERCE` | one release commerce: verdicts, on-chain ids, chain, token, block |
 | 10 | `OP_PUBLISH_LOCAL` | status; `E_INVAL`, `E_KEYREJECTED`, `E_EXIST` or `E_MSGSIZE` on refusal |
+| 11 | `OP_TRUST_LOCAL` | status; `E_PERM` from any sender but the desktop shell, `E_INVAL` or `E_MSGSIZE` |
 
 `OP_PUBLISH_LOCAL` takes a one-entry index that a developer key signed on
 this machine (`nonos dev publish`), as both its operator and its publisher
@@ -63,7 +64,18 @@ publisher other than its signer, or claims the operator validated a release
 (`E_INVAL`); when its signature does not verify (`E_KEYREJECTED`); when its
 listing id is held by the operator catalogue or by another key (`E_EXIST`); and
 past sixteen (`E_MSGSIZE`). Only its own key replaces it, with a higher
-serial (`E_STALE` otherwise), so an older blob is not replayed.
+serial (`E_STALE` otherwise), so an older blob is not replayed. Its
+listing id must start with `community.`, so it never shows as an app of
+the system.
+
+`OP_TRUST_LOCAL` takes the 32-byte developer key the person chose to trust
+in the prompt of the desktop shell, and only from the desktop shell (the pid
+the service lookup names); any other sender gets `E_PERM`. Up to sixteen
+keys are kept (`src/store/state/trust.rs`). Each local index of a trusted
+key, kept before or after the trust, then counts as signed and its releases
+as validated by `this machine` (`LOCAL_VALIDATOR` in `nonos_market_proto`),
+the person and not the operator; the package, publisher signature,
+architecture and proof gates still decide.
 
 a request whose declared `payload_len` runs past the received bytes is
 refused with `E_MSGSIZE` before any handler runs; an unknown op gets

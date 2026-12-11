@@ -54,11 +54,14 @@ impl Store {
             return Err(NotKept::Held);
         }
         let at = self.local.iter().position(|a| names_any(a, &ids));
-        let kept = Accepted {
+        let mut kept = Accepted {
             index: v.index,
             signature_verified: v.signature_verified,
             publisher_signature_verified: v.publisher_signature_verified,
         };
+        if self.trusts(&key) {
+            super::trust::vouch(&mut kept);
+        }
         let full = self.local.len() >= LOCAL_MAX;
         match at.and_then(|at| self.local.get_mut(at)) {
             Some(slot) if slot.index.serial >= kept.index.serial => return Err(NotKept::Stale),
