@@ -78,3 +78,5 @@ mod toast_order_tests;
 mod trust_ask_tests;
 #[cfg(test)]
 mod trust_prompt_tests;
+#[cfg(test)]
+mod untrust_ask_tests;

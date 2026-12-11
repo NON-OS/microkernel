@@ -11,7 +11,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_market_proto::{reply_body, request, ReplyError, OP_TRUST_LOCAL};
+use nonos_market_proto::{reply_body, request, ReplyError, OP_TRUST_LOCAL, OP_UNTRUST_LOCAL};
 
 pub const KEY_LEN: usize = 32;
 pub const NAME_MAX: usize = 64;
@@ -25,6 +25,9 @@ pub struct TrustAsk {
     /// The uptime in milliseconds the request raised the prompt at: it
     /// ignores input at first and no key approves it (consent_guard.rs).
     pub raised: i64,
+    /// The person is asked to stop trusting the key (ASK_UNTRUST_KEY), not
+    /// to trust it.
+    pub revoke: bool,
 }
 
 /// Why a request raises no prompt, in the order it is checked.
@@ -62,7 +65,7 @@ pub fn decode(body: &[u8], now: i64) -> Option<TrustAsk> {
     if !printable(name) || !community(listing) {
         return None;
     }
-    Some(TrustAsk { key: *key, name: name.to_vec(), raised: now })
+    Some(TrustAsk { key: *key, name: name.to_vec(), raised: now, revoke: false })
 }
 
 fn printable(text: &[u8]) -> bool {
@@ -77,15 +80,26 @@ fn community(id: &[u8]) -> bool {
         && !id.contains(&b' ')
 }
 
-/// The market request that trusts `key`: OP_TRUST_LOCAL, the key its body.
-pub fn trust_frame(key: &[u8; KEY_LEN], request_id: u32) -> Option<Vec<u8>> {
-    request(OP_TRUST_LOCAL, request_id, key)
+/// The market op an answer sends: OP_TRUST_LOCAL, or OP_UNTRUST_LOCAL when
+/// the person stops trusting the key.
+pub fn market_op(revoke: bool) -> u16 {
+    if revoke {
+        OP_UNTRUST_LOCAL
+    } else {
+        OP_TRUST_LOCAL
+    }
+}
+
+/// The market request that trusts `key`, or stops trusting it: the key its
+/// body.
+pub fn trust_frame(key: &[u8; KEY_LEN], revoke: bool, request_id: u32) -> Option<Vec<u8>> {
+    request(market_op(revoke), request_id, key)
 }
 
 /// The status the market answered `rx` with, or None when `rx` is not its
 /// answer to this request.
-pub fn trust_status(rx: &[u8], request_id: u32) -> Option<i32> {
-    match reply_body(rx, OP_TRUST_LOCAL, request_id) {
+pub fn trust_status(rx: &[u8], revoke: bool, request_id: u32) -> Option<i32> {
+    match reply_body(rx, market_op(revoke), request_id) {
         Ok(_) => Some(0),
         Err(ReplyError::Status(status)) => Some(status),
         Err(_) => None,

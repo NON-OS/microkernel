@@ -24,6 +24,7 @@ use super::state::State;
 const KEY_D: u32 = b'd' as u32;
 const KEY_O: u32 = b'o' as u32;
 const KEY_R: u32 = b'r' as u32;
+const KEY_T: u32 = b't' as u32;
 const KEY_U: u32 = b'u' as u32;
 const KEY_W: u32 = b'w' as u32;
 
@@ -56,6 +57,11 @@ pub(super) fn act(state: &mut State, code: u32) -> EventOutcome {
         // Write a review of the app selected, installed here.
         KEY_W => {
             state.asked = state.open_draft();
+            true
+        }
+        // Stop trusting the developer key of the listing selected.
+        KEY_T => {
+            state.asked = Some(state.ask_untrust());
             true
         }
         KEY_R => {

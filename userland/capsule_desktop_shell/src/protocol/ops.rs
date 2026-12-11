@@ -60,3 +60,7 @@ pub const OP_SCENE: u16 = 0x0017;
 /// there, and on a click on Post hand it to the market to sign
 /// (server/handlers/review_ask).
 pub const OP_ASK_REVIEW: u16 = 0x0018;
+/// From the Marketplace only: ask the person to stop trusting a developer
+/// key, and on a click on Stop trusting take it back from the market, the
+/// same prompt as OP_ASK_TRUST_KEY in its other sense.
+pub const OP_ASK_UNTRUST_KEY: u16 = 0x0019;

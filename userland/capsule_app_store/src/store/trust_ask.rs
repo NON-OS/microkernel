@@ -6,7 +6,9 @@
 //! yet: the window asks the desktop shell (OP_ASK_TRUST_KEY) to raise the
 //! prompt that trusts the developer key the listing names. The shell takes
 //! the 32-byte key, one byte giving the name length, the name (1 to 64
-//! printable bytes), then the `community.` listing id as the rest.
+//! printable bytes), then the `community.` listing id as the rest. `t` on
+//! a listing vouched for sends the same body with OP_ASK_UNTRUST_KEY, to
+//! raise the prompt that stops trusting the key.
 
 use alloc::vec::Vec;
 
@@ -17,6 +19,7 @@ pub const SHELL: &[u8] = b"desktop_shell";
 pub const OP_ASK_TRUST_KEY: u16 = 0x0016;
 /// Ask the shell to raise the review prompt (review_send.rs).
 pub const OP_ASK_REVIEW: u16 = 0x0018;
+pub const OP_ASK_UNTRUST_KEY: u16 = 0x0019;
 pub const MAGIC: u32 = 0x4E44_5348;
 pub const VERSION: u16 = 1;
 pub const HDR_LEN: usize = 20;
@@ -30,6 +33,12 @@ const COMMUNITY: &[u8] = b"community.";
 /// `community.` listing whose release was read and is not vouched for.
 pub fn wants(l: &Listing) -> bool {
     l.id.starts_with(COMMUNITY) && l.known.release.is_some() && !l.known.vouched
+}
+
+/// Whether `t` on `l` asks the person to stop trusting its developer key:
+/// a `community.` listing whose release reads as vouched for.
+pub fn revokes(l: &Listing) -> bool {
+    l.id.starts_with(COMMUNITY) && l.known.release.is_some() && l.known.vouched
 }
 
 /// The body for `l`, or None when it has no key, no printable name or an
@@ -80,7 +89,8 @@ pub fn answer(rx: &[u8], op: u16, request_id: u32) -> Option<i32> {
 }
 
 /// The prompt is up: the release is read again on the recheck ticks until
-/// it reads as vouched for (fill_order::recheck).
-pub fn await_trust(k: &mut Known, now_ms: u64) {
-    (k.trusting, k.rechecks, k.recheck_at) = (true, 0, Some(now_ms + RECHECK_MS));
+/// it reads as vouched for, or with `revoke` as not (fill_order::recheck).
+pub fn await_trust(k: &mut Known, revoke: bool, now_ms: u64) {
+    (k.trusting, k.untrusting) = (!revoke, revoke);
+    (k.rechecks, k.recheck_at) = (0, Some(now_ms + RECHECK_MS));
 }

@@ -53,10 +53,12 @@ pub fn recheck(k: &mut Known, now: u64) {
     let v = k.readiness.map(|r| Verdict::of(&r));
     let buying = k.buying && v == Some(Verdict::ToBuy);
     k.trusting &= !k.vouched;
+    k.untrusting &= k.vouched;
+    let keyed = k.trusting || k.untrusting;
     let posting = k.posting.as_ref().is_some_and(|p| !shows(k.reviews.as_ref(), p));
     let unread = v == Some(Verdict::Checking) || k.rebuilt == Some(Rebuilt::Unread);
-    let checking = unread || buying || k.trusting || posting;
-    let most = match (k.buying, k.trusting || posting) {
+    let checking = unread || buying || keyed || posting;
+    let most = match (k.buying, keyed || posting) {
         (true, _) => BUY_RECHECKS,
         (false, true) => TRUST_RECHECKS,
         (false, false) => RECHECKS,
@@ -64,6 +66,7 @@ pub fn recheck(k: &mut Known, now: u64) {
     k.recheck_at = (checking && k.rechecks < most).then(|| now + RECHECK_MS);
     k.rechecks += u8::from(k.recheck_at.is_some());
     k.trusting &= k.recheck_at.is_some();
+    k.untrusting &= k.recheck_at.is_some();
     if !posting || k.recheck_at.is_none() {
         k.posting = None;
     }

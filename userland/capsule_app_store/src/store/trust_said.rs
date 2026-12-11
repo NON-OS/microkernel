@@ -19,6 +19,19 @@ pub enum Trust {
     Unsendable,
 }
 
+/// `t` on a listing whose developer key is not trusted here.
+pub const NO_TRUSTED_KEY: &[u8] = b"no developer key of this listing is trusted here";
+
+/// The line after asking to stop trusting a key: as for trusting it, but
+/// for what the prompt asks and the key to press again.
+pub fn said_untrust(trust: Trust) -> &'static [u8] {
+    match trust {
+        Trust::Said(0) => b"the system asks you to stop trusting its developer key",
+        Trust::Said(E_BUSY) => b"another prompt is open: answer it, then press t",
+        other => said(other),
+    }
+}
+
 pub fn said(trust: Trust) -> &'static [u8] {
     match trust {
         Trust::Said(0) => b"the system asks you to trust its developer key",

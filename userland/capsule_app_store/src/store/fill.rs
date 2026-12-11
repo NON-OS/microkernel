@@ -49,7 +49,12 @@ impl State {
             l.known.described = true;
         }
         // The price names the chain the gates are read on: asked until it reads.
-        if selected && (!l.known.judged || l.known.trusting || l.known.price.is_none()) {
+        if selected
+            && (!l.known.judged
+                || l.known.trusting
+                || l.known.untrusting
+                || l.known.price.is_none())
+        {
             let release = market::get_release(port, market::next_id(), &l.id);
             l.known.vouched = matches!(release, Ok((_, true)));
             // A failed ask keeps the release last read, as the card does.

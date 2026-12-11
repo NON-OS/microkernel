@@ -23,7 +23,7 @@ use crate::clock::now_ms;
 use crate::protocol::{decode_request, E_INVAL, E_MSGSIZE, HDR_LEN, RX_BUF_LEN, TX_BUF_LEN};
 use crate::protocol::{OP_GET_APP, OP_GET_COMMERCE, OP_GET_LINUX_POLICY, OP_GET_RELEASE};
 use crate::protocol::{OP_GET_LOGO, OP_HEALTHCHECK, OP_INSTALL_READY, OP_LIST_APPS, OP_LOAD_INDEX};
-use crate::protocol::{OP_GET_REBUILT, OP_SHARE_REVIEWS, OP_WRITE_REVIEW};
+use crate::protocol::{OP_GET_REBUILT, OP_SHARE_REVIEWS, OP_UNTRUST_LOCAL, OP_WRITE_REVIEW};
 use crate::protocol::{OP_GET_REVIEWS, OP_PUBLISH_LOCAL, OP_PUT_REVIEW, OP_TRUST_LOCAL};
 use crate::reviews::Reviews;
 use crate::server::error::{reply_decode_failed, reply_status};
@@ -85,6 +85,7 @@ pub fn run<V: Verifier>(store: &mut Store, verifier: &V, mut restored: bool) -> 
                 handlers::publish_local::handle(store, verifier, body, &req, &mut tx)
             }
             OP_TRUST_LOCAL => handlers::trust_local::handle(store, sender, body, &req, &mut tx),
+            OP_UNTRUST_LOCAL => handlers::untrust_local::handle(store, sender, body, &req, &mut tx),
             OP_PUT_REVIEW => {
                 handlers::put_review::handle(store, &mut reviews, sender, body, &req, &mut tx)
             }
