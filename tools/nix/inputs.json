@@ -9683,6 +9683,21 @@
   ],
   "signed": []
  },
+ "userland/nonos_dev_root": {
+  "exclude": [
+   "nonos-attest-path/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "nonos-attest-path",
+   "src/security/capsule_attest/against_root.rs",
+   "src/security/capsule_attest/layout.rs",
+   "src/security/capsule_attest/path.rs",
+   "userland/nonos_dev_root"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/nonos_devkey": {
   "exclude": [],
   "include": [

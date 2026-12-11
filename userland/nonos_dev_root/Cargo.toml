@@ -1,0 +1,25 @@
+# NONOS userland: nonos_dev_root
+#
+# The proof an app built with nonos dev carries to another machine: its own
+# v5 policy tree, one leaf for its measurement and the capabilities it
+# requires, the root that tree folds to, and the trailer the spawn gate folds
+# against a developer root the person enrolled there. Pure and no_std; built
+# with the attestation crate the seal itself uses.
+
+[package]
+name = "nonos_dev_root"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "The developer root and v5 trailer of one app built with nonos dev; no_std"
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+nonos-attest-path = { path = "../../nonos-attest-path", features = ["alloc"] }
+blake3 = { version = "1.5", default-features = false, features = ["pure"] }
+
+[package.metadata.nonos]
+test-lane = true
