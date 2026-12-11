@@ -45,8 +45,10 @@ impl Owners {
             Use::Transfer(_) => Ok(()),
             Use::Configure(p) if other(self.owner(slot, p)) => Err(E_BUSY),
             Use::Configure(p) if self.owner(slot, p).is_some() => Ok(()),
-            Use::Configure(_) if self.list.len() >= OWNERS && shared => Err(E_BUSY),
-            Use::Configure(_) if self.list.len() >= OWNERS => Ok(()),
+            // A full table refuses every new pipe: an unshared slot pipe
+            // once went unrecorded, and a later claimant of the slot used
+            // it as its own (NKA-2026-114).
+            Use::Configure(_) if self.list.len() >= OWNERS => Err(E_BUSY),
             Use::Configure(p) => {
                 self.list.push((slot, p, pid));
                 Ok(())

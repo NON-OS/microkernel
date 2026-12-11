@@ -6,6 +6,7 @@ mod authorize_tests;
 mod bind_wiring_tests;
 mod claims_tests;
 mod joined_tests;
+mod owner_full_tests;
 mod park_tests;
 mod police_more_tests;
 mod police_tests;
