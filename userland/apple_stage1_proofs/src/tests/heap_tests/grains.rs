@@ -54,7 +54,11 @@ fn alignment_splits_off_a_free_front() {
     assert_eq!(free[0], (base + 16, p - base - 16), "the front, free");
     assert_eq!(free[1].0, p + 112, "the back, free");
     // Freeing both brings the arena back whole.
+    // SAFETY: `s` came from this heap `alloc` with `small`, and is not
+    // used again, as `dealloc` asks.
     unsafe { h.dealloc(s, small) };
+    // SAFETY: `p` came from this heap `alloc` with `page`, and is not
+    // used again, as `dealloc` asks.
     unsafe { h.dealloc(core::ptr::NonNull::new(p as *mut u8).unwrap(), page) };
     assert_eq!(blocks(&h), vec![(base, 1 << 16)]);
     assert_eq!(h.used(), 0);

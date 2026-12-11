@@ -2,30 +2,12 @@
 # SAFETY comments under 20 characters (short) and ones naming an address
 # (email) each held. May only go down: tools/ratchets/safety_comments.py.
 bare 1 nonos-sign/src/algs/mldsa65/verify.rs
-bare 1 userland/ahci_link_proofs/src/bring_up_tests.rs
-bare 2 userland/apple_stage1_proofs/src/tests/heap_tests/grains.rs
-bare 4 userland/apple_stage1_proofs/src/tests/heap_tests/refusals.rs
-bare 2 userland/apple_stage1_proofs/src/tests/heap_tests/traffic.rs
-bare 1 userland/bootfb_proofs/src/tests/fb_tests.rs
-bare 2 userland/capsule_settings_proofs/src/tests/interface_names_tests.rs
-bare 1 userland/capsule_settings_proofs/src/tests/interface_tests.rs
 bare 10 userland/capsule_std_tests/src/env_modify.rs
 bare 4 userland/capsule_std_tests/src/path.rs
 bare 2 userland/capsule_std_tests/src/switch-stdout.rs
 bare 2 userland/capsule_std_tests/src/sync/once.rs
 bare 10 userland/capsule_std_tests/src/thread_local/tests.rs
 bare 1 userland/capsule_std_tests/src/volatile-fat-ptr.rs
-bare 1 userland/capsule_wayland_proofs/tests/desk_clipboard.rs
-bare 1 userland/demo_screen_proofs/libc_shim/src/proc.rs
-bare 2 userland/emmc_proofs/src/model/host/dma.rs
-bare 1 userland/emmc_proofs/src/model/host/walk_desc.rs
-bare 3 userland/fs_proofs/tests/vfs_grow_wipe.rs
-bare 3 userland/image_paint_proofs/tests/png_peak.rs
-bare 3 userland/inflate/tests/refusing/mod.rs
-bare 2 userland/iwlwifi_proofs/src/dram_map_tests.rs
-bare 1 userland/mechanism_proofs/src/heap/classes_tests.rs
-bare 1 userland/rtl8821ce_proofs/src/bounds_tests.rs
-bare 1 userland/std_pal_proofs/src/trampoline_tests.rs
 bare 4 userland/upstream-src/atty-0.2.14/src/lib.rs
 bare 2 userland/upstream-src/ctrlc-3.5.2/src/lib.rs
 bare 2 userland/upstream-src/ctrlc-3.5.2/src/platform/unix/mod.rs

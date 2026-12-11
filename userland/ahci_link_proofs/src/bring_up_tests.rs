@@ -33,6 +33,8 @@ fn an_empty_port_is_no_disk_soon_after_comreset() {
     let sctl = unsafe { core::ptr::read_volatile(base.add(PORT_SCTL as usize / 4)) };
     assert_eq!(sctl & SCTL_DET_MASK, 0, "PHY left in COMRESET");
     assert_eq!(sctl & !SCTL_DET_MASK, 0x300, "other PxSCTL fields changed");
+    // SAFETY: `base` points at `file`, which outlives the reads, and PxSSTS
+    // lies inside the register block of the port there.
     let ssts = unsafe { core::ptr::read_volatile(base.add(PORT_SSTS as usize / 4)) };
     assert_eq!(ssts, 0);
 }

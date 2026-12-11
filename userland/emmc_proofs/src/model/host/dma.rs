@@ -24,6 +24,8 @@ impl Sim {
         let mut o = 0;
         for &(addr, l) in segs {
             let p = self.ptr(addr, l);
+            // SAFETY: `ptr` found `l` bytes at `addr` inside a live region, or
+            // panicked, and `bytes[o..]` holds at least `l` more.
             unsafe { std::ptr::copy_nonoverlapping(bytes[o..].as_ptr(), p, l) };
             o += l;
         }
@@ -33,6 +35,8 @@ impl Sim {
         let mut v = Vec::with_capacity(len);
         for &(addr, l) in segs {
             let p = self.ptr(addr, l);
+            // SAFETY: `ptr` found `l` bytes at `addr` inside a live region, or
+            // panicked.
             v.extend_from_slice(unsafe { std::slice::from_raw_parts(p, l) });
         }
         v

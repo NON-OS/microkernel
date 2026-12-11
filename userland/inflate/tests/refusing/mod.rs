@@ -24,14 +24,19 @@ pub static LIMIT: AtomicUsize = AtomicUsize::new(usize::MAX);
 
 struct Refusing;
 
+// SAFETY: every block comes from System and goes back to it with the
+// same layout; this allocator only counts, reads or refuses first.
 unsafe impl GlobalAlloc for Refusing {
     unsafe fn alloc(&self, l: Layout) -> *mut u8 {
         if l.size() > LIMIT.load(Ordering::Relaxed) {
             return core::ptr::null_mut();
         }
+        // SAFETY: the `alloc` request of the caller, passed to System unchanged.
         unsafe { System.alloc(l) }
     }
     unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
+        // SAFETY: `p` came from System through `alloc` above, with this layout,
+        // as the caller `dealloc` contract says.
         unsafe { System.dealloc(p, l) }
     }
 }

@@ -38,11 +38,15 @@ fn random_traffic_never_overlaps_and_frees_back_whole() {
                 let i = rng.below(live.len() as u64) as usize;
                 let (p, layout, tag) = live.swap_remove(i);
                 // SAFETY: still held, so the heap has not touched it.
+                // SAFETY: `p` is a live block of `layout.size()` bytes from this heap,
+                // still held, so nothing else writes it.
                 let bytes = unsafe { core::slice::from_raw_parts(p as *const u8, layout.size()) };
                 assert!(
                     bytes.iter().all(|b| *b == tag),
                     "seed {seed} step {step}: contents changed"
                 );
+                // SAFETY: `p` came from this heap `alloc` with `layout`, left `live`
+                // just now, and is not used again.
                 unsafe { h.dealloc(core::ptr::NonNull::new(p as *mut u8).unwrap(), layout) };
             }
             let held: usize = live.iter().map(|(_, l, _)| l.size().max(16).div_ceil(16) * 16).sum();
@@ -54,6 +58,8 @@ fn random_traffic_never_overlaps_and_frees_back_whole() {
             assert!(free.iter().map(|b| b.1).sum::<usize>() + held <= SIZE);
         }
         while let Some((p, layout, _)) = live.pop() {
+            // SAFETY: `p` came from this heap `alloc` with `layout`, left `live`
+            // just now, and is not used again.
             unsafe { h.dealloc(core::ptr::NonNull::new(p as *mut u8).unwrap(), layout) };
         }
         assert_eq!(blocks(&h), vec![(base, SIZE)], "seed {seed}");

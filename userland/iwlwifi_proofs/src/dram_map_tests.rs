@@ -50,6 +50,8 @@ fn stage_places_each_chunk_on_its_own_page_and_copies_it() {
     let user_va = region.as_mut_ptr() as u64;
     let device_addr = 0x1_0000_0000u64;
 
+    // SAFETY: `region` is `region.len()` writable bytes at `user_va`, live for the test;
+    // the device address is a fake no access follows.
     let p = unsafe { stage(AX210, user_va, device_addr, region.len()) }.expect("fits");
     assert_eq!(p.lmac.len(), 15);
     assert_eq!(p.umac.len(), 16);
@@ -77,6 +79,8 @@ fn stage_places_each_chunk_on_its_own_page_and_copies_it() {
 fn stage_refuses_a_region_that_cannot_hold_the_images() {
     let mut tiny = vec![0u8; 64 * 1024];
     let user_va = tiny.as_mut_ptr() as u64;
+    // SAFETY: `region` is `tiny.len()` writable bytes at `user_va`, live for the test;
+    // the device address is a fake no access follows.
     let r = unsafe { stage(AX210, user_va, 0x1_0000_0000, tiny.len()) };
     assert!(r.is_err(), "a region too small to hold the images is refused");
 }

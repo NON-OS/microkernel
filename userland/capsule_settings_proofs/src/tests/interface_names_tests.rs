@@ -13,6 +13,8 @@ use crate::wifi_class::discover;
 #[test]
 fn discover_never_overruns_the_output_buffer() {
     let devices = [wifi(0x10EC, 0xC821), wifi(0x8086, 0x51F0), wifi(0x1234, 0x5678)];
+    // SAFETY: WifiInterface is a byte array, a usize and two u16s, for which
+    // all-zero bytes are a valid value.
     let mut out: [WifiInterface; 2] = unsafe { core::mem::zeroed() };
     let n = discover(&devices, &mut out);
     assert_eq!(n, 2, "fills to capacity and drops the rest");
@@ -40,6 +42,8 @@ fn known_parts_get_specific_names() {
 #[test]
 fn a_discovered_adapter_keeps_its_ids() {
     let devices = [wifi(0x14C3, 0x0616)];
+    // SAFETY: WifiInterface is a byte array, a usize and two u16s, for which
+    // all-zero bytes are a valid value.
     let mut out: [WifiInterface; 1] = unsafe { core::mem::zeroed() };
     assert_eq!(discover(&devices, &mut out), 1);
     assert_eq!(out[0].ids(), (0x14C3, 0x0616));

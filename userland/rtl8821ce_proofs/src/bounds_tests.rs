@@ -20,6 +20,8 @@ fn the_register_window_reads_all_ones_past_its_end_and_takes_no_write_there() {
     r.write16(16, 0xBEEF);
     r.write8(16, 0xEF);
     assert_eq!(words[4], 0, "a write past the window goes nowhere");
+    // SAFETY: 16 bytes of `words` are live for the whole test, the same
+    // window as above, made again.
     let r = unsafe { Regs::new(base, 16) };
     assert_eq!((r.read32(16), r.read16(16), r.read8(16)), (u32::MAX, u16::MAX, u8::MAX));
     assert_eq!(r.read32(14), u32::MAX, "a word crossing the end");

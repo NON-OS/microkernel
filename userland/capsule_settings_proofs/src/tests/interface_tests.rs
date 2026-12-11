@@ -54,6 +54,8 @@ fn discover_lists_only_the_wifi_devices_and_names_them() {
         wifi(0x10EC, 0xC821), // Realtek RTL8821CE
         wifi(0x1234, 0x5678), // unknown wireless card
     ];
+    // SAFETY: WifiInterface is a byte array, a usize and two u16s, for which
+    // all-zero bytes are a valid value.
     let mut out: [WifiInterface; 8] = unsafe { core::mem::zeroed() };
     let n = discover(&devices, &mut out);
     assert_eq!(n, 3, "three WiFi adapters, the Ethernet NIC excluded");

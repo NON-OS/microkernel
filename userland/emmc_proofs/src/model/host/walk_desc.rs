@@ -49,6 +49,8 @@ impl Sim {
     pub(super) fn desc(&mut self, at: u64, wide: bool) -> Desc {
         let dl = if wide { 12 } else { 8 };
         let p = self.ptr(at, dl);
+        // SAFETY: `ptr` found `dl` bytes at `at` inside a live region, or
+        // panicked.
         let d = unsafe { std::slice::from_raw_parts(p, dl) };
         let attr = u16::from_le_bytes([d[0], d[1]]);
         let l = u16::from_le_bytes([d[2], d[3]]) as u32;

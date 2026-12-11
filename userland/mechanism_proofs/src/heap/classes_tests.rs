@@ -62,6 +62,8 @@ fn a_size_keeps_no_more_than_keep_bytes() {
     let most = KEEP / 512;
     // SAFETY: every block is freed once, after all are taken.
     let blocks: Vec<*mut u8> = (0..most + 4).map(|_| unsafe { heap.alloc(layout) }).collect();
+    // SAFETY: each block came from `heap.alloc` with `layout`, and each is
+    // freed once, here.
     blocks.iter().for_each(|&b| unsafe { heap.dealloc(b, layout) });
     // SAFETY: as above; the kept ones come back last freed first.
     let again: Vec<*mut u8> = (0..most + 4).map(|_| unsafe { heap.alloc(layout) }).collect();

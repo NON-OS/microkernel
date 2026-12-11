@@ -28,14 +28,19 @@ struct Counting;
 static LIVE: AtomicUsize = AtomicUsize::new(0);
 static PEAK: AtomicUsize = AtomicUsize::new(0);
 
+// SAFETY: every block comes from System and goes back to it with the
+// same layout; this allocator only counts, reads or refuses first.
 unsafe impl GlobalAlloc for Counting {
     unsafe fn alloc(&self, l: Layout) -> *mut u8 {
         let now = LIVE.fetch_add(l.size(), Relaxed) + l.size();
         PEAK.fetch_max(now, Relaxed);
+        // SAFETY: the `alloc` request of the caller, passed to System unchanged.
         unsafe { System.alloc(l) }
     }
     unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
         LIVE.fetch_sub(l.size(), Relaxed);
+        // SAFETY: `p` came from System through `alloc` above, with this layout,
+        // as the caller `dealloc` contract says.
         unsafe { System.dealloc(p, l) }
     }
 }

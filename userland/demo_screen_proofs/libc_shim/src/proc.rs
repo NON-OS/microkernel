@@ -51,9 +51,9 @@ pub fn mk_proc_stat(buf: *mut u8, max: u32) -> i64 {
         return PROCS.len() as i64;
     }
     let rows = (max as usize).min(PROCS.len());
+    let (head, row) = (size_of::<ProcStatHeader>(), size_of::<ProcStatEntry>());
     // SAFETY: the caller hands room for a header and `max` rows, as the
     // real call requires; both are plain integers written unaligned.
-    let (head, row) = (size_of::<ProcStatHeader>(), size_of::<ProcStatEntry>());
     unsafe {
         crate::user_mem::put(buf as usize, header());
         (0..rows).for_each(|i| crate::user_mem::put(buf as usize + head + i * row, entry(i)));

@@ -11,13 +11,21 @@ fn a_request_no_block_holds_is_refused() {
     let p = h.alloc(all).unwrap();
     assert!(blocks(&h).is_empty());
     assert!(h.alloc(Layout::new::<u8>()).is_none(), "nothing left");
+    // SAFETY: `p` came from this heap `alloc` with `all`, and is not
+    // used again, as `dealloc` asks.
     unsafe { h.dealloc(p, all) };
     // Fragmented: two free grains apart do not make a two-grain block.
     let g = Layout::from_size_align(16, 16).unwrap();
     let ps: Vec<_> = (0..256).map(|_| h.alloc(g).unwrap()).collect();
+    // SAFETY: `ps[10]` came from this heap `alloc` with `g`, and is not
+    // used again, as `dealloc` asks.
     unsafe { h.dealloc(ps[10], g) };
+    // SAFETY: `ps[12]` came from this heap `alloc` with `g`, and is not
+    // used again, as `dealloc` asks.
     unsafe { h.dealloc(ps[12], g) };
     assert!(h.alloc(Layout::from_size_align(32, 16).unwrap()).is_none());
+    // SAFETY: `ps[11]` came from this heap `alloc` with `g`, and is not
+    // used again, as `dealloc` asks.
     unsafe { h.dealloc(ps[11], g) };
     assert!(h.alloc(Layout::from_size_align(48, 16).unwrap()).is_some(), "merged across");
 }

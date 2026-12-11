@@ -43,13 +43,18 @@ static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 /// Whether the `len` bytes at `p` hold RUN bytes of the byte of the test in a row.
 fn holds_run(p: *const u8, len: usize) -> bool {
     // SAFETY: `p` is a live block of `len` bytes, read before it is freed.
+    // SAFETY: the one caller passes a block `dealloc` is about to free, `len`
+    // bytes long and still live.
     let bytes = unsafe { core::slice::from_raw_parts(p, len) };
     let mark = MARK.load(SeqCst);
     bytes.windows(RUN).any(|w| w.iter().all(|&b| b == mark))
 }
 
+// SAFETY: every block comes from System and goes back to it with the
+// same layout; this allocator only counts, reads or refuses first.
 unsafe impl GlobalAlloc for Looking {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        // SAFETY: the `alloc` request of the caller, passed to System unchanged.
         unsafe { System.alloc(layout) }
     }
     unsafe fn dealloc(&self, p: *mut u8, layout: Layout) {
@@ -59,6 +64,8 @@ unsafe impl GlobalAlloc for Looking {
                 MARKED.fetch_add(1, SeqCst);
             }
         }
+        // SAFETY: `p` came from System through `alloc` above, with this layout,
+        // as the caller `dealloc` contract says.
         unsafe { System.dealloc(p, layout) }
     }
 }

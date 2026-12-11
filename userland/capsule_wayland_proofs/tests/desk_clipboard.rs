@@ -101,6 +101,8 @@ fn the_desktops_text_is_pasted_into_a_guest_that_holds_none() {
     let mut got = [0u8; 64];
     // SAFETY: the read end this test holds; the writer is closed by now.
     let n = unsafe { libc::read(read, got.as_mut_ptr().cast(), got.len()) };
+    // SAFETY: `read` is the pipe end this test opened and still owns, closed
+    // once here.
     unsafe { libc::close(read) };
     assert_eq!(&got[..n.max(0) as usize], b"from the desktop");
 }

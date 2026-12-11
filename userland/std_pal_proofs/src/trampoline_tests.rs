@@ -50,6 +50,8 @@ pub(crate) fn spawn_like_the_kernel(arg: u64) -> (u64, usize, std::ops::Range<us
     let entry = thread_entry as *const () as usize;
     // The thread ends with a bare exit, which the join of std would read as a
     // thread lost, so it is left detached and its answer waited for.
+    // SAFETY: `entry_sp` is 16-aligned inside the leaked stack, written above
+    // as Thread::new writes it, and `thread_entry` ends the thread.
     drop(std::thread::spawn(move || unsafe { enter(entry, entry_sp) }));
     crate::enter::wait_for(|| SEEN.load(Ordering::SeqCst) != 0);
     (SEEN.load(Ordering::SeqCst), SP_AT_ENTRY.load(Ordering::SeqCst), base..top)

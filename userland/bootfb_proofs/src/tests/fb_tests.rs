@@ -28,6 +28,7 @@ fn a_mapping_too_small_or_misaligned_is_no_framebuffer() {
     assert!(Fb::new(p, 4095, (32, 32), 128, Layout::BlueFirst).is_none(), "one byte short");
     assert!(Fb::new(p, 4096, (32, 32), 124, Layout::BlueFirst).is_none(), "stride under a line");
     assert!(Fb::new(p, 4096, (0, 32), 128, Layout::BlueFirst).is_none());
+    // SAFETY: one byte past `p` is still inside `mem` 4096 bytes.
     assert!(Fb::new(unsafe { p.add(1) }, 4000, (8, 8), 32, Layout::BlueFirst).is_none());
     assert!(Fb::new(p, usize::MAX, (u32::MAX, u32::MAX), u32::MAX, Layout::RedFirst).is_none());
 }
