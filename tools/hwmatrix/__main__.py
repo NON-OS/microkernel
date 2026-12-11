@@ -25,11 +25,12 @@ Run from tools/ (or with tools/ on PYTHONPATH); paths are those of the checkout.
 The exit status is the number of rows that booted and failed."""
 
 import argparse
+import hashlib
 import os
 import sys
 from types import SimpleNamespace
 
-from . import facts, feasible, record, render
+from . import facts, feasible, render
 from .rows import select
 from .run import row_record, write
 
@@ -52,6 +53,14 @@ def arguments():
     return ap.parse_args()
 
 
+def sha256_of(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def main():
     a = arguments()
     if a.render:
@@ -69,9 +78,9 @@ def main():
     if not a.image or not os.path.isfile(a.image):
         sys.exit("hwmatrix: --image must name the built selftest image")
     os.makedirs(a.scratch, exist_ok=True)
-    print(f"hwmatrix: digesting {a.image}", flush=True)
-    with open(a.image, "rb") as f:
-        image_fact = {"path": os.path.relpath(a.image, ROOT), "blake3": record.digest(f.read())}
+    # SHA-256, as the build-receipt.json of the seal names the image, so the
+    # two can be compared without hashing it again.
+    image_fact = {"path": os.path.relpath(a.image, ROOT), "sha256": sha256_of(a.image)}
     ctx = SimpleNamespace(root=ROOT, image=os.path.abspath(a.image), timeout=a.timeout, runner=runner,
                           scratch=a.scratch, commit=facts.commit(ROOT), image_fact=image_fact,
                           host=facts.host(runner), qemu_version=facts.qemu_version("qemu-system-x86_64"))
