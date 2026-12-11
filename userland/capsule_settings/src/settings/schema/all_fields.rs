@@ -35,6 +35,7 @@ pub const ALL_FIELDS: &[Field] = &[
     Field::Theme,                // every app and the shell theme_follow
     Field::HighContrast,         // every app and the shell theme_follow
     Field::AnimationsEnabled,    // every app motion_follow
+    Field::FontSize,             // every app text_follow
     Field::Persistent,           // vfs persistence gate
     Field::SoundEnabled,         // shell tones
     Field::Volume,               // shell tones

@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Following the theme chosen in the policy store: read at most once a second,
-//! and taken into the theme store of this process when it changes.
+//! and taken into the theme store of this process when it changes. Motion and the
+//! text size are read on the same check (motion_follow, text_follow).
 
 use core::sync::atomic::{AtomicI64, AtomicU32, Ordering};
 
@@ -54,10 +55,11 @@ pub fn follow() -> bool {
         return false;
     };
     super::motion_follow::follow(port);
+    let text = super::text_follow::follow(port);
     let high_contrast = get_bool(port, Field::HighContrast).unwrap_or(false);
     let choice = APPLIED_BIT | (u32::from(high_contrast) << 8) | u32::from(index);
     if APPLIED.load(Ordering::Relaxed) == choice {
-        return false;
+        return text;
     }
     store::replace(theme_of(index, high_contrast));
     APPLIED.store(choice, Ordering::Relaxed);

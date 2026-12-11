@@ -28,6 +28,7 @@ pub const APPEARANCE: &[Block] = &[
             Row::Field(Field::Theme),
             Row::Field(Field::HighContrast),
             Row::Field(Field::AnimationsEnabled),
+            Row::Field(Field::FontSize),
         ],
     },
     Block { title: "Desktop", note: None, pill: Pill::None, rows: &[Row::Field(Field::Wallpaper)] },

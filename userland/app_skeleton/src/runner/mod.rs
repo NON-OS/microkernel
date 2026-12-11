@@ -69,6 +69,7 @@ pub mod swap_paint;
 mod teardown;
 pub mod teardown_steps;
 pub mod motion_follow;
+pub mod text_follow;
 mod theme_follow;
 pub mod tick_grid;
 mod window_ops;
