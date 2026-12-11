@@ -36,6 +36,9 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import module_crate as mc  # noqa: E402
+
 
 def run(cmd, cwd, timeout=900):
     try:
@@ -84,20 +87,42 @@ def regen_one(root, crate, workdir, write):
     if isinstance(wanted, str):
         wanted = [wanted]
     leanroot = root / 'verification/extraction/lean'
+    # A split crate marked "shared" takes the external functions the shared
+    # library defines from it: its Types.lean drops the core types the library
+    # declares, and its FunsExternal.lean is the template less every axiom the
+    # library defines, so only what nothing models is left an axiom.
+    shared = split and crate.get('shared', False)
+    outputs = []
     for fname in wanted:
         produced = dest / fname
         if not produced.is_file():
             found = sorted(q.name for q in dest.glob('*.lean'))
             return 'expected %s, got %s' % (fname, found)
+        text = produced.read_text()
+        if shared and fname == 'Types.lean':
+            text = mc.strip_shared(text)[0]
+        outputs.append((fname, text))
+        if shared and fname == 'FunsExternal_Template.lean':
+            outputs.append(('FunsExternal.lean',
+                            mc.external_file(text, crate['lean'])[0]
+                            .replace('tools/extraction/module_crate.py', 'tools/extraction/regen.py')))
+    types_tmpl = dest / 'TypesExternal_Template.lean'
+    if shared and types_tmpl.is_file():
+        text = types_tmpl.read_text()
+        outputs.append(('TypesExternal_Template.lean', text))
+        outputs.append(('TypesExternal.lean', mc.strip_shared(text)[0]))
+    for fname, text in outputs:
         committed = (leanroot / crate['lean'] / fname) if split \
             else (leanroot / 'NonosExtraction' / ('%s.lean' % crate['lean']))
         if write:
-            committed.write_text(produced.read_text())
+            committed.write_text(text)
             continue
         if not committed.is_file():
             return 'no committed module at %s' % committed
-        if committed.read_text() != produced.read_text():
-            rc, diff = run(['diff', '-u', str(committed), str(produced)], root)
+        if committed.read_text() != text:
+            scratch = dest / ('expected-' + fname)
+            scratch.write_text(text)
+            rc, diff = run(['diff', '-u', str(committed), str(scratch)], root)
             return 'drift in %s:\n%s' % (fname, diff)
     return None
 
