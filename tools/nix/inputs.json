@@ -10950,6 +10950,7 @@
    "userland/nonos_route_link/src/tunnel_io.rs",
    "userland/nonos_route_link/src/tunnel_open.rs",
    "userland/policy_proto",
+   "userland/route_choice/src/choice.rs",
    "userland/route_link_proofs",
    "userland/sdk/nonos_std/src/net/way.rs"
   ],

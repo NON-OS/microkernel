@@ -23,6 +23,10 @@ extern crate alloc;
 include!("modules.rs");
 
 /* the decision of the net.ntp, made from the rule above before every exchange. */
+// The network choice of the person, mapped once (nonos_route_choice).
+#[path = "../../route_choice/src/choice.rs"]
+pub mod route_choice;
+
 #[path = "../../capsule_net_ntp/src/decide.rs"]
 pub mod ntp_decide;
 
@@ -37,6 +41,8 @@ mod fake;
 
 #[cfg(test)]
 mod answer_tests;
+#[cfg(test)]
+mod choice_tests;
 #[cfg(test)]
 mod devnet_tests;
 #[cfg(test)]

@@ -1,0 +1,20 @@
+# NONOS userland: nonos_route_choice
+#
+# The one place the network choice of the person is read and mapped to Nym, Tor or
+# Direct. Every reader of the choice calls it; nonos-ci/check-route-choice.sh
+# fails a build in which anything else reads the stored byte. no_std, no
+# alloc, and no failure enters it, so a refusal elsewhere can never become a
+# different route here.
+[package]
+name = "nonos_route_choice"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_policy_client = { path = "../policy_client" }
+nonos_policy_proto = { path = "../policy_proto" }
