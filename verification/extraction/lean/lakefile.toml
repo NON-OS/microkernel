@@ -35,6 +35,11 @@ globs = ["NonosExtraction.+"]
 [[lean_lib]]
 name = "Policy"
 
+# Tide direct-read rules (the bounds rule and the lend rule), translated
+# split so its FunsExternal.lean defines div_ceil and ok_or.
+[[lean_lib]]
+name = "ImportRead"
+
 # The syscall capability table, translated split so its FunsExternal.lean
 # defines the library calls it makes.
 [[lean_lib]]

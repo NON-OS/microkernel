@@ -1,0 +1,16 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Extraction root for the direct reads of Tide (docs/kernel/tide-direct-read.md):
+# the bounds rule that decides a read of a plan import before anything is
+# lent, and the rule that decides a block lend. The kernel source is included
+# with #[path], never copied.
+[package]
+name = "nonos_import_read"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]

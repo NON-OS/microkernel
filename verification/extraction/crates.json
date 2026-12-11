@@ -4073,6 +4073,22 @@
         "nonos_x_workbench_rule::answer_route",
         "nonos_x_workbench_rule::answer_lapsed"
       ]
+    },
+    {
+      "name": "import_read",
+      "crate": "nonos_import_read",
+      "dir": "verification/extraction/import_read",
+      "lean": "ImportRead",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
+      "starts": [
+        "nonos_import_read::import_read_rule::plan",
+        "nonos_import_read::lend_rule::admit",
+        "nonos_import_read::lend_rule::admit_surface"
+      ]
     }
   ]
 }
