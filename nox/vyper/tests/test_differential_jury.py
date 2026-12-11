@@ -85,13 +85,36 @@ def score(m, ops, votes, revealed):
     fund(m.token, m.s, CHALLENGER, SEAT + JURY_FEE)
     with boa.env.prank(CHALLENGER):
         m.s.challengeScore(lid)
-    # The Vyper settlement opens score challenge n on keccak256(abi_encode(
-    # lid, n)) (review S1); the reference opens its only one on the listing.
-    subject = lid
-    if hasattr(m.s, "scoreChallenges"):
-        subject = keccak(encode(["bytes32", "uint256"], [lid, 0]))
-    judge(m, ops, jury_id(m, 3, subject), votes, revealed)
+    judge(m, ops, score_jury(m, lid, 0), votes, revealed)
     return {"challenger": m.s.credit(CHALLENGER), "payout": m.s.credit(PAYOUT),
+            "bond": m.bond.machineOf(seller.machine)[9],
+            "listing": tuple(m.s.listingOf(lid))[2:], "held": m.s.held()}
+
+
+def score_jury(m, lid, n):
+    """Score challenge n of a listing opens its jury on keccak256(abi_encode(
+    lid, n)) on both sides (review S1)."""
+    return jury_id(m, 3, keccak(encode(["bytes32", "uint256"], [lid, n])))
+
+
+def rescore(m, ops, votes, revealed):
+    """A score jury that fails, a second challenge of the same listing, and
+    its verdict (review S1): without the per-listing counter on either side
+    the second challenge is refused there and the two sides part."""
+    seller = ops[0]
+    lst = seller.listing(1, 10**18, PAYOUT)
+    lid = seller.list(m, lst[:6] + (keccak(b"claim"),) + lst[7:])
+    fund(m.token, m.s, CHALLENGER, 2 * (SEAT + JURY_FEE))
+    with boa.env.prank(CHALLENGER):
+        m.s.challengeScore(lid)
+    judge(m, ops, score_jury(m, lid, 0), [1] * 5, set())
+    failed = m.jury.panelOf(score_jury(m, lid, 0))[2]
+    assert failed == 4, "the first score jury failed"
+    with boa.env.prank(CHALLENGER):
+        m.s.challengeScore(lid)
+    judge(m, ops, score_jury(m, lid, 1), votes, revealed)
+    return {"first": failed, "challenges": m.s.scoreChallenges(lid),
+            "challenger": m.s.credit(CHALLENGER), "payout": m.s.credit(PAYOUT),
             "bond": m.bond.machineOf(seller.machine)[9],
             "listing": tuple(m.s.listingOf(lid))[2:], "held": m.s.held()}
 
@@ -139,12 +162,23 @@ revealed_st = st.one_of(st.just({0, 1, 2, 3, 4}), st.sets(st.integers(0, 4), max
 
 @settings(max_examples=80, deadline=None,
           suppress_health_check=[HealthCheck.function_scoped_fixture])
-@given(kind=st.sampled_from(["contest", "score", "bounty"]), votes=votes_st, revealed=revealed_st)
+@given(kind=st.sampled_from(["contest", "score", "rescore", "bounty"]), votes=votes_st,
+       revealed=revealed_st)
 def test_same_outcome_for_every_party(kind, votes, revealed):
     token = load("token.vy", 0)
     v, r, ops = pair(token)
-    run = {"contest": contest, "score": score, "bounty": bounty}[kind]
+    run = {"contest": contest, "score": score, "rescore": rescore, "bounty": bounty}[kind]
     got = run(v, ops, votes, revealed)
     assert got == run(r, ops, votes, revealed)
     event(f"{kind}: " + ", ".join(f"{k}={'set' if got[k] else 'zero'}"
                                     for k in sorted(got) if k not in ("listing", "locks")))
+
+
+def test_a_second_score_challenge_after_a_failed_jury_matches():
+    """The fixed case of `rescore`, so that dropping the per-listing counter
+    on either side fails here whatever the fuzzing draws."""
+    token = load("token.vy", 0)
+    v, r, ops = pair(token)
+    got = rescore(v, ops, [1] * 5, {0, 1, 2, 3, 4})
+    assert got["challenges"] == 2
+    assert got == rescore(r, ops, [1] * 5, {0, 1, 2, 3, 4})

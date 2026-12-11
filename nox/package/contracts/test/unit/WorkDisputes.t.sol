@@ -4,11 +4,17 @@
 pragma solidity 0.8.31;
 import {INoxJury} from "../../src/interfaces/INoxJury.sol";
 import {INoxMachineBondTypes} from "../../src/interfaces/INoxMachineBondTypes.sol";
+import {IWorkEvents} from "../../src/interfaces/IWorkEvents.sol";
 import {IWorkTypes} from "../../src/interfaces/IWorkTypes.sol";
 import {Ids} from "../../src/lib/Ids.sol";
 import {WorkFixture} from "../helpers/WorkFixture.sol";
+import {stdStorage, StdStorage} from "forge-std/Test.sol";
 
 contract WorkDisputesTest is WorkFixture {
+    using stdStorage for StdStorage;
+
+    StdStorage private store;
+
     uint256 internal constant ABSENT = type(uint256).max;
     Rig internal seller;
     address internal payout = makeAddr("payout");
@@ -88,7 +94,10 @@ contract WorkDisputesTest is WorkFixture {
         address challenger = funded(makeAddr("challenger"), 1_000 ether);
         vm.prank(challenger);
         work.challengeScore(pack);
-        judge(Ids.jury(address(jury), 3, pack, 0), [uint256(0), 0, 0, 1, 1]);
+        judge(
+            Ids.jury(address(jury), 3, keccak256(abi.encode(pack, uint256(0))), 0),
+            [uint256(0), 0, 0, 1, 1]
+        );
         assertEq(work.credit(challenger), MIN_BOND / 10);
         assertEq(bond.credit(challenger), MIN_BOND / 2);
         assertFalse(work.listingOf(pack).active);
@@ -99,12 +108,42 @@ contract WorkDisputesTest is WorkFixture {
         address challenger = funded(makeAddr("challenger"), 1_000 ether);
         vm.prank(challenger);
         work.challengeScore(pack);
-        judge(Ids.jury(address(jury), 3, pack, 0), all(1));
+        judge(Ids.jury(address(jury), 3, keccak256(abi.encode(pack, uint256(0))), 0), all(1));
         assertEq(work.credit(payout), MIN_BOND / 10);
         assertEq(work.credit(challenger), 0);
         assertTrue(work.listingOf(pack).active);
         assertEq(bond.machineOf(seller.machineId).locked, 2 * (MIN_BOND / 10));
         assertTrue(balanceSheet());
+    }
+
+    function test_aScoreChallengeOpensItsJuryOnItsOwnSubject() public {
+        address challenger = funded(makeAddr("challenger"), 1_000 ether);
+        vm.prank(challenger);
+        work.challengeScore(pack);
+        assertEq(work.scoreChallenges(pack), 1);
+        bytes32 juryId = Ids.jury(address(jury), 3, keccak256(abi.encode(pack, uint256(0))), 0);
+        assertEq(uint8(jury.panelOf(juryId).state), uint8(INoxJury.PanelState.Open));
+    }
+
+    function test_aListingTakesAtMostTwoToTheThirtyTwoScoreChallenges() public {
+        store.target(address(work))
+            .sig("scoreChallenges(bytes32)")
+            .with_key(pack)
+            .checked_write(2 ** 32);
+        address challenger = funded(makeAddr("challenger"), 1_000 ether);
+        vm.prank(challenger);
+        vm.expectRevert(IWorkEvents.TooManyChallenges.selector);
+        work.challengeScore(pack);
+    }
+
+    function test_aSecondScoreChallengeWaitsForTheOpenOne() public {
+        address challenger = funded(makeAddr("challenger"), 1_000 ether);
+        vm.startPrank(challenger);
+        work.challengeScore(pack);
+        vm.expectRevert(IWorkEvents.ChallengeOpen.selector);
+        work.challengeScore(pack);
+        vm.stopPrank();
+        assertEq(work.scoreChallenges(pack), 1);
     }
 
     function test_votesStayHiddenUntilTheCommitWindowCloses() public {

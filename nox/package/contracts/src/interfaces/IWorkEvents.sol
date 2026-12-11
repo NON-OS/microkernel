@@ -69,6 +69,8 @@ interface IWorkEvents {
     error MachineInactive(bytes32 machineId);
     error NotOperator();
     error WrongState();
+    error ChallengeOpen();
+    error TooManyChallenges();
     error NotBuyer();
     error TooEarly();
     error TooLate();

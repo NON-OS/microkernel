@@ -99,7 +99,7 @@ contract WorkBountyEventsTest is WorkFixture {
         uint64 epoch = work.epochNow();
         vm.prank(poster);
         work.buy(id, 100 ether);
-        bytes32 juryId = Ids.jury(address(jury), 3, id, 0);
+        bytes32 juryId = Ids.jury(address(jury), 3, keccak256(abi.encode(id, uint256(0))), 0);
         vm.expectEmit(address(work));
         emit IWorkEvents.ScoreChallenged(id, poster, juryId);
         vm.prank(poster);
