@@ -19,6 +19,7 @@
 //! has no such exception, so it does not compile this at all.
 
 use crate::pick::Route;
+use crate::stream::RouteStream;
 
 impl Route {
     /// `self`, the route of the wallet, for `host`; Direct for the RPC of the local chain.
@@ -28,5 +29,21 @@ impl Route {
         } else {
             self
         }
+    }
+}
+
+/* Said when a name other than the local chain RPC asks for its stream. */
+const NOT_DEVNET: &str = "only the local test chain RPC is dialled directly";
+
+impl RouteStream {
+    /// A direct stream to the local chain RPC, `host` exactly, at the
+    /// address the boot lane forwards (`devnet::dial_at`). Any other name is
+    /// refused and nothing is dialled, so a caller that holds no Direct of
+    /// its own (the wallet) reaches the local chain and nothing else.
+    pub fn devnet_rpc(host: &str, port: u16) -> Result<RouteStream, &'static str> {
+        if !crate::devnet::is_devnet_rpc(host) {
+            return Err(NOT_DEVNET);
+        }
+        RouteStream::connect(Route::Direct, host, port)
     }
 }

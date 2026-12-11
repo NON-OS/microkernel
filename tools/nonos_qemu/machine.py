@@ -159,14 +159,16 @@ def forward(spec):
     return (host, guest) if 0 < host < 65536 and 0 < guest < 65536 else None
 
 
-def netdev(forwards, isolated=False):
+def netdev(forwards, isolated=False, extra=""):
     """The user-mode network, with each forward bound to the host loopback
     only, so the listener of a guest is never reachable from another machine.
     `isolated` keeps the guest inside it: QEMU still answers DHCP and the
     forwards still reach the guest, but nothing the guest sends leaves the
-    host, so a boot cannot depend on what the internet answers."""
+    host, so a boot cannot depend on what the internet answers. `extra` is
+    options a lane adds, already escaped: --dev-chain (dev_chain.py)."""
     restrict = ",restrict=on" if isolated else ""
-    return "user,id=net0" + restrict + "".join(f",hostfwd=tcp:127.0.0.1:{h}-:{g}" for h, g in forwards)
+    return ("user,id=net0" + restrict + "".join(f",hostfwd=tcp:127.0.0.1:{h}-:{g}" for h, g in forwards)
+            + extra)
 
 
 # The second card of a lab image (profile lab): a virtio-net at 00:10.0, the
@@ -188,10 +190,11 @@ def lab_card(first):
     return card, LAB_SLOT + (1 if first else -1)
 
 
-def devices(net, tpm_sock, qmp, swaps=None, forwards=(), size=(1920, 1080), lab=None):
+def devices(net, tpm_sock, qmp, swaps=None, forwards=(), size=(1920, 1080), lab=None, net_extra=""):
     """`swaps`, a lane (lanes.py), puts a model in place of the virtio GPU,
     the virtio NIC or tpm-crb. `forwards` are (host, guest) TCP ports. `lab`,
-    "after" or "first", adds the second card of a lab image (lab_card)."""
+    "after" or "first", adds the second card of a lab image (lab_card).
+    `net_extra` goes on the uplink network (netdev)."""
     swap = swaps or {}
     gpu = swap.get("gpu", f"virtio-vga,vectors=0,edid=on,xres={size[0]},yres={size[1]}")
     args = ["-device", gpu, "-device", "qemu-xhci,id=xhci", "-device", "virtio-rng-pci"]
@@ -201,7 +204,7 @@ def devices(net, tpm_sock, qmp, swaps=None, forwards=(), size=(1920, 1080), lab=
     if net in ("nat", "isolated"):
         at = f",addr={uplink_slot:#x}" if uplink_slot else ""
         args += ["-device", f"{swap.get('nic', 'virtio-net-pci')},netdev=net0{at}",
-                 "-netdev", netdev(forwards, isolated=net == "isolated")]
+                 "-netdev", netdev(forwards, isolated=net == "isolated", extra=net_extra)]
     else:
         # No NIC at all: without this, q35 adds its default e1000e.
         args += ["-nic", "none"]

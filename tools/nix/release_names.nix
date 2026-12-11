@@ -19,12 +19,17 @@ let
     "NONOS-devnet-throwaway-root"
   ];
   twinNames = [
-    "10.0.2.2"
+    "10.0.2.100"
   ];
   # sha256 of tools/devnet/tls/root_spki.der; a stale value fails the carriers.
   pin = "fca7184fe002e4d959866cfbb8e273f3960031924457fcfdb10544b7f7a4a12d";
   # The development capsules that dial the RPC of the local chain.
-  carriers = [ "nox-settle" ];
+  carriers = [ "nox-settle" "wallet-nonos" ];
+  # The network the development wallet lists for that chain, by name alone
+  # (its dev-chain build): no release capsule carries the name, and the
+  # development wallet must.
+  walletNames = [ "Local dev chain" ];
+  walletCarriers = [ "wallet-nonos" ];
   # The throwaway chain of the std proof (tools/std-tls), which the
   # development spawn_proof alone compiles in (its std-tls-chain feature): the
   # the name of the leaf, the root name, and the public key of the root, the 65 bytes of
@@ -66,6 +71,11 @@ let
       ${f.test} || { echo "development ${slug} lacks ${f.what}: the search finds nothing" >&2; exit 1; }
     '') (map (name: { test = holds name "${capsules.bySlugDev.${slug}}/*"; what = name; }) (names ++ twinNames)
       ++ [ { test = holdsPin "${capsules.bySlugDev.${slug}}/*"; what = "the root's pin"; } ]);
+  presentWallet =
+    slug:
+    lib.concatMapStrings (name: ''
+      ${holds name "${capsules.bySlugDev.${slug}}/*"} || { echo "development ${slug} lacks ${name}: the search finds nothing" >&2; exit 1; }
+    '') walletNames;
   presentStd =
     slug:
     lib.concatMapStrings (f: ''
@@ -78,6 +88,8 @@ pkgs.runCommand "release-names" { } ''
   ${absent holdsPin "the throwaway root's pin" capsules.catalogue}
   ${lib.concatMapStrings (n: absent (holds n) n twins) twinNames}
   ${lib.concatMapStrings present carriers}
+  ${lib.concatMapStrings (n: absent (holds n) n capsules.catalogue) walletNames}
+  ${lib.concatMapStrings presentWallet walletCarriers}
   ${lib.concatMapStrings (n: absent (holds n) n capsules.catalogue) stdNames}
   ${absent holdsStdKey "the std throwaway root's key" capsules.catalogue}
   ${lib.concatMapStrings presentStd stdTwins}

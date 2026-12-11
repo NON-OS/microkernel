@@ -1,8 +1,9 @@
 # The TLS root of the local test chain (P5)
 
-The settle capsule of a development image (a `devnet` build) dials
-`rpc.devnet.nonos.test` directly at 10.0.2.2, the host of QEMU, over TLS. These
-files let a TLS proxy on the host answer it in front of a local node.
+The settle capsule of a development image (a `devnet` build) and its wallet
+(a `dev-chain` build, the network Local dev chain) dial
+`rpc.devnet.nonos.test` directly at 10.0.2.100, port 443, over TLS. These
+files let the boot lane answer it in front of a local node.
 
 | File | Holds |
 |------|-------|
@@ -41,11 +42,16 @@ in tls_proofs fails until the hash there matches `root_spki.der`.
 
 ## The proxy
 
-Most proxies take PEM:
+`nix run .#qemu -- --dev-chain [PORT]` is the proxy: QEMU forwards
+10.0.2.100:443, and that address alone, to `tools/nonos_qemu/dev_chain.py`,
+which serves this chain over TLS 1.3 and carries the stream to the node at
+127.0.0.1:PORT, 8545 unless named (`nox/vyper/docs/operations.md`).
+
+Another proxy takes PEM:
 
     openssl x509 -inform DER -in leaf.der > /tmp/devnet-chain.pem
     openssl x509 -inform DER -in root.der >> /tmp/devnet-chain.pem
     openssl pkey -inform DER -in leaf-key.throwaway.der > /tmp/devnet-leaf-key.pem
 
-Then serve TLS 1.3 on the host port 443 with that chain and key, and
-forward the plain stream to the RPC port of the node.
+Then serve TLS 1.3 with that chain and key where the guest reaches
+10.0.2.100:443, and forward the plain stream to the node RPC port.
