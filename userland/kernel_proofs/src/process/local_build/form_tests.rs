@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A local-form spawn is proved by this machine's enrolled local-build root
-//! alone, chosen by an empty certificate, and its label is nobody's service.
+//! A local-form spawn is proved by this machine enrolled local-build root
+//! alone, chosen by an empty certificate, and its label is the service of nobody.
 
 use super::{at, body};
 
@@ -45,19 +45,23 @@ fn only_this_machines_enrolled_local_root_proves_a_local_spawn() {
     let spawn = body(LOADER, "pub(crate) fn spawn_local_child(");
     let proof = at(spawn, "proved(elf, trailer, requested_caps)?");
     assert!(proof < at(spawn, "rules::local_admit(true,"));
-    assert!(spawn.contains("root: Some(root),"), "a local build is always held to a root");
+    assert!(at(spawn, "rules::local_admit(true,") < at(spawn, "start(parent, Admitted {"));
+    // The start the local and release forms share.
+    let start = body(LOADER, "pub(super) fn start(");
+    assert!(start.contains("root: Some(root),"), "a local build is always held to a root");
     assert!(
-        spawn.contains("crate::process::file_root(parent.pid()).ok_or(LoadError::BeyondParent)?"),
+        start.contains("crate::process::file_root(parent.pid()).ok_or(LoadError::BeyondParent)?"),
         "a parent with no live record is refused, never read as the whole store"
     );
-    assert!(spawn.contains("rules::narrow_root(parent_root.as_deref(), asked_root)"));
+    assert!(start.contains("rules::narrow_root(parent_root.as_deref(), asked_root)"));
 }
 
 #[test]
 fn the_local_form_is_chosen_by_an_empty_certificate_and_names_a_root() {
     let run = body(SPAWN_CALL, "fn run(");
     assert!(at(run, "if req.cert_len == 0 {") < at(run, "let artifacts = CapsuleArtifacts"));
-    let local = body(LOCAL_CALL, "pub(super) fn local(");
+    assert!(body(LOCAL_CALL, "pub(super) fn local(").contains("spawn_local_child)"));
+    let local = body(LOCAL_CALL, "fn cert_less(");
     assert!(local.contains("req.manifest_len == 0 || req.manifest_len as usize > FILE_ROOT_MAX"));
     assert!(local.contains("core::str::from_utf8(&root)"));
 }

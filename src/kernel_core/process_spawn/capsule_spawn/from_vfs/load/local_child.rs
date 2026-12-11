@@ -29,6 +29,7 @@ use super::local_proof::{label, proved, refused};
 use crate::kernel_core::process_spawn::capsule_spawn::{
     spawn_local_install, AttestedParent, LocalParams,
 };
+use crate::security::dev_roots::Authority;
 use crate::security::local_build::rules;
 
 pub(crate) fn spawn_local_child(
@@ -52,17 +53,37 @@ pub(crate) fn spawn_local_child(
     // added, and the sum is held to the same ceiling and caller as ever.
     let asked = requested_caps | crate::security::dev_grants::granted(&measurement);
     let caps = rules::local_admit(true, asked, held).map_err(|r| refused(caller, r))?;
+    start(parent, Admitted { measurement, authority, caps }, elf, asked_root, args, stdio)
+}
+
+/// What proved a cert-less program and the caps it was admitted with.
+pub(super) struct Admitted {
+    pub(super) measurement: [u8; 32],
+    pub(super) authority: Authority,
+    pub(super) caps: u64,
+}
+
+/// Start an admitted program, local or release (release_child.rs), as the
+/// child of the caller, its file root held inside the root of the caller.
+pub(super) fn start(
+    parent: AttestedParent,
+    a: Admitted,
+    elf: &[u8],
+    asked_root: &str,
+    args: &[u8],
+    stdio: crate::process::stdio_route::Routes,
+) -> Result<u32, LoadError> {
     // The root of the parent bounds those of the child: a parent that has ended has
     // none to give, and is refused rather than read as the whole store.
     let parent_root = crate::process::file_root(parent.pid()).ok_or(LoadError::BeyondParent)?;
     let root = rules::narrow_root(parent_root.as_deref(), asked_root).ok_or(LoadError::FileRoot)?;
-    let name = label(&measurement);
+    let name = label(&a.measurement);
     let params = LocalParams {
         name: &name,
         elf,
-        caps,
-        measurement,
-        authority,
+        caps: a.caps,
+        measurement: a.measurement,
+        authority: a.authority,
         root: Some(root),
         argv: super::child::exact_argv(args),
         stdio,

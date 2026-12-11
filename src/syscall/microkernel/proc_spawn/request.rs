@@ -30,6 +30,16 @@
 //! `cert_len`, `manifest_len` and `trailer_len` all 0 select the copy form
 //! (copy.rs): the program of the caller again, from its ELF alone, with
 //! `requested_caps` 0.
+//!
+//! `RELEASE_FORM` set in `reserved`, with `cert_len == 0`, selects the
+//! release form: a program built on another machine. The manifest field
+//! carries the file root as for the local form, the trailer is its v5 path
+//! at slot 0, and `requested_caps` must be exactly the caps of the release
+//! root the person enrolled for it.
+
+/// The bit of `reserved` that selects the release form; the stdio routes
+/// keep bits 0 to 5.
+pub(super) const RELEASE_FORM: u32 = 1 << 8;
 
 crate::plain_struct! {
     #[repr(C)]

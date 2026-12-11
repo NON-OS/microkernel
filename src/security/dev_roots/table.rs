@@ -113,6 +113,12 @@ impl Table {
     pub(super) fn find(&self, root: &[u8; 32]) -> Option<u8> {
         self.roots.iter().position(|s| s.used && &s.root == root).map(|i| i as u8)
     }
+
+    /// The slot and pin of the release root `root`.
+    pub(super) fn pinned(&self, root: &[u8; 32]) -> Option<(u8, Pin)> {
+        let i = self.roots.iter().position(|s| s.used && &s.root == root)?;
+        self.roots[i].pin.map(|p| (i as u8, p))
+    }
 }
 
 pub(super) static TABLE: Mutex<Table> = Mutex::new(Table::new());

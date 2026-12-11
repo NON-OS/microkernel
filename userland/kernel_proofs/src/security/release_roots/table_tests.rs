@@ -112,3 +112,13 @@ fn whole_and_release_roots_are_removed_each_by_their_own_call() {
     assert_eq!(t.remove_pinned(&root(3)), Some(pin(1)));
     assert_eq!(t.find(&root(3)), None);
 }
+
+#[test]
+fn only_a_release_root_is_found_with_its_pin() {
+    let mut t = filled();
+    assert_eq!(t.pinned(&root(4)), Some((4, pin(1))));
+    assert_eq!(t.remove_pinned(&root(4)), Some(pin(1)));
+    assert_eq!(t.pinned(&root(4)), None);
+    assert_eq!(t.insert([0xEE; 32]), Some(4));
+    assert_eq!(t.pinned(&[0xEE; 32]), None, "a whole root found as a release");
+}

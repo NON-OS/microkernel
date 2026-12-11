@@ -35,7 +35,7 @@ use crate::kernel_core::process_spawn::capsule_spawn::{spawn_child, CapsuleArtif
 use copy::copy;
 use errno::errno;
 use local::local;
-use request::ProcSpawnRequest;
+use request::{ProcSpawnRequest, RELEASE_FORM};
 
 pub fn sys_proc_spawn(req_ptr: u64) -> i64 {
     match run(req_ptr) {
@@ -53,9 +53,17 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
         crate::usercopy::read_user_value(req_ptr).map_err(|_| ERRNO_FAULT)?;
     // The reserved word says where the stdout of the child goes and its stdin
     // comes from (process::stdio_route); every other bit must still be zero.
-    let Some(stdio) = crate::process::stdio_route::Routes::from_request(req.reserved) else {
+    let release = req.reserved & RELEASE_FORM != 0;
+    let Some(stdio) =
+        crate::process::stdio_route::Routes::from_request(req.reserved & !RELEASE_FORM)
+    else {
         return Err(ERRNO_INVAL);
     };
+    // A release form carries no certificate: a request naming both is no
+    // form at all.
+    if release && req.cert_len != 0 {
+        return Err(ERRNO_INVAL);
+    }
     // Held until the spawn returns, on either form, with the image copied
     // last.
     let _held = hold(&[
@@ -67,6 +75,9 @@ fn run(req_ptr: u64) -> Result<i64, i64> {
     ])?;
     let args = read_blob(Artifact::Args, req.args_ptr, req.args_len)?;
     if req.cert_len == 0 {
+        if release {
+            return local::release(&req, &args, stdio);
+        }
         if req.manifest_len == 0 && req.trailer_len == 0 {
             return copy(&req, &args, stdio);
         }

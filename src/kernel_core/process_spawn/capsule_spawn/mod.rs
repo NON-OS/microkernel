@@ -37,7 +37,7 @@ pub use spec::{CapsuleSpecVerified, SpawnError};
 pub(crate) use from_vfs::validity_now_ms;
 pub(crate) use from_vfs::{
     beyond_parent, child_caps, load_capsule_from_vfs, spawn_child, spawn_copy_child,
-    spawn_local_child,
+    spawn_local_child, spawn_release_child,
 };
 pub use from_vfs::{CapsuleArtifacts, LoadError};
 // Spawning an extra window instance of an embedded, attested app capsule.
