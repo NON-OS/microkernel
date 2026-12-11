@@ -44,5 +44,6 @@ fn no_guest_path_names_anything_but_one_flat_file() {
     let mut p = b"/models/".to_vec();
     p.extend_from_slice(&long);
     assert_eq!(volume_name(&p), None);
-    assert!(volume_name(&p[..p.len() - 1]).is_some());
+    /* 63 bytes is a well-formed name, but not a pinned one (NKA-2026-119). */
+    assert_eq!(volume_name(&p[..p.len() - 1]), None);
 }

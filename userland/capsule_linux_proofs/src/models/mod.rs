@@ -32,6 +32,10 @@ pub mod apps_vl;
 pub mod chat_pick;
 #[path = "../../../capsule_linux/src/linux/file/models/hex.rs"]
 pub mod hex;
+#[path = "../../../capsule_linux/src/linux/file/models/name.rs"]
+pub mod name;
+#[cfg(test)]
+mod name_tests;
 #[path = "../../../capsule_linux/src/linux/file/models/pinned.rs"]
 pub mod pinned;
 #[path = "../../../capsule_linux/src/linux/file/models/pinned_coder.rs"]

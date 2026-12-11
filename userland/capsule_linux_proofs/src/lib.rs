@@ -131,8 +131,8 @@ pub mod chown_rule;
 pub mod hash_windows;
 #[path = "../../capsule_linux/src/linux/file/dev_metrics_parse.rs"]
 pub mod metrics_parse;
-#[path = "../../capsule_linux/src/linux/file/models/name.rs"]
-pub mod model_name;
+/* The models/ name rule, mounted beside the pinned table it reads. */
+pub use models::name as model_name;
 #[path = "../../capsule_linux/src/linux/file/resolve.rs"]
 pub mod resolve;
 #[path = "../../capsule_linux/src/linux/file/root.rs"]
