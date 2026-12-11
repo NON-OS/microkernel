@@ -26,7 +26,10 @@ cargo test --manifest-path userland/linux_net_grant/Cargo.toml
 
 | File | Tests | What it shows |
 |---|---|---|
-| `src/tests/mod.rs` | 19 | The grant rule held to the facts a test chooses: no NET_ANON gets none, a family the kernel proved neither the policy nor the program in gets none, a box is read from the argv of the kernel alone and carries its destinations, and a grant serves only the family it was made for |
+| `src/tests/vouched.rs` | 6 | A grant by policy: NET_ANON in a policy vouched as a local trailer and a program proved in the same family, and nothing for bytes that are not a policy or a blob measured another way |
+| `src/tests/reach.rs` | 4 | A box is read from the argv of the kernel alone and reaches only its destinations, a policy grant reaches anywhere on its network, and a sender with neither Network nor a grant is not served |
+| `src/tests/rows.rs` | 5 | A grant serves only the family it was made for: none while the family changes, the next family under the pid is refused, ended families are reaped, and a full table keeps its rows |
+| `src/tests/fronts.rs` | 4 | The fronts read as text: net.anon numbers the grant ops as this crate does, both fronts gate every request and stream open, and neither logs or keeps the argv |
 
 The CI lane is `userland/linux_net_grant` (`tools/nix/test-lanes.json`).
 

@@ -44,7 +44,9 @@ Beyond the parsers, the crate runs some of the capsules' own state and rules:
   and when it is answered, through the real handler.
 - `dhcp_frame_tests.rs`: the IPv4 and UDP checks the DHCP client makes on a
   reply it reads off the link.
-- `dns_answer_tests.rs`: the answer for the name asked, along its CNAME chain.
+- `dns_answer_tests/`: the answer for the name asked, along its CNAME chain
+  (`chain.rs`), names on the wire and compression pointers (`pointers.rs`),
+  and names read back from queries and from noise (`noise.rs`).
 - `lease_admin_tests.rs`: only Settings may request, renew or release the
   lease.
 - `sntp_tests.rs`: the NTP client request and the reply checks: mode,

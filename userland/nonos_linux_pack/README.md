@@ -24,7 +24,7 @@ cargo test --manifest-path userland/nonos_linux_pack/Cargo.toml
 | `tests/gap_refusals.rs` | 1 | One pack has one form: a byte that is no file and no page those of digest, set anywhere between the names and the end, refuses the whole pack, though every file in it still reads as its digest |
 | `tests/header_refusals.rs` | 1 | The header held to its layout: a pack whose header is not exactly the layout is refused whole, with the reason |
 | `tests/index_read.rs` | 2 | A pack read as a run reads it: its first 64 bytes, then its index, and the bytes of a file from the store only when one is served, checked then |
-| `tests/pages.rs` | 9 | Version 2: the bytes of each file start on a page, one digest a page sits in the head (so the trailer over the head binds it), and a page is served only as its digest |
+| `tests/pages/` | 9 | Version 2: the bytes of each file start on a page, one digest a page sits in the head (so the trailer over the head binds it), and a page is served only as its digest |
 | `tests/piece_table.rs` | 2 | Version 3 piece table held to the format, and pieces found in several packs put together into one whole only when they make one |
 | `tests/pieces.rs` | 3 | Version 3: a file larger than a pack cut into pieces, each the file of its own pack with a record of where it sits in the whole |
 | `tests/round_trip.rs` | 3 | What the builder writes, the parser reads back: every entry, by name, with its kind, mode and bytes, and each file only as its digest |
