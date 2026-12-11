@@ -92,7 +92,7 @@ pub(crate) fn write_byte(ch: u8) {
     // refuses an atomic swap; only the boot CPU runs then, so none is taken.
     let shared = translated();
     if base == 0
-        || crate::sys::boot_log::on_screen()
+        || crate::sys::boot_log::has_screen()
         || shared && BUSY.swap(true, Ordering::Acquire)
     {
         return;

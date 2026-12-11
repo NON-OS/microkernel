@@ -78,4 +78,7 @@ pub(crate) fn init_framebuffer_from(fb: &FramebufferInfo) {
     if packing.pack(0x00_D060) == 0xFF00_D060 {
         paint_mapped_marker(base_va, f.offset, fb.stride, fb.width);
     }
+    // The boot log takes the panel from the panel console here, where it can
+    // first draw, so no line between the two is lost.
+    crate::sys::boot_log::take_screen();
 }

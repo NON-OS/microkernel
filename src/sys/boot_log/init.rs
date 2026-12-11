@@ -18,7 +18,7 @@
 //! on-screen log only in `NONOS_FBCONSOLE=1` builds, and `on_screen` reports
 //! whether it is drawn.
 
-use super::state::{BAND_PITCH, DISPLAY_ENABLED, LOG_Y, MIN_LOG_Y};
+use super::state::{BAND_PITCH, DISPLAY_ENABLED, HAS_SCREEN, LOG_Y, MIN_LOG_Y};
 use core::sync::atomic::Ordering;
 
 const TOP: u32 = 24;
@@ -32,18 +32,37 @@ const FBCONSOLE: Option<&'static str> = option_env!("NONOS_FBCONSOLE");
 
 pub fn init_after_fb(_cursor_y: u32) {
     let on = matches!(FBCONSOLE, Some("1"));
-    // Said before the rows are taken, so the panel console draws it on a row
-    // of its own and the log starts under it.
+    // Said while the panel console still has the screen, so it draws it.
     crate::sys::serial::println(if on {
         b"[fbconsole] on-screen log enabled (bring-up build)"
     } else {
         b"[fbconsole] on-screen log disabled; serial only"
     });
+    DISPLAY_ENABLED.store(on, Ordering::Release);
+    if crate::kernel_core::init::framebuffer::drawable().is_some() {
+        take_screen();
+    }
+}
+
+/// The log takes the panel: called once the kernel framebuffer is mapped
+/// (and from init_after_fb when it already is). Until then the panel console
+/// of a NONOS loader keeps drawing every line, so none is lost between the
+/// two; from here the log starts under what it drew.
+pub fn take_screen() {
+    if !DISPLAY_ENABLED.load(Ordering::Acquire) || HAS_SCREEN.load(Ordering::Acquire) {
+        return;
+    }
     let (band, next, pitch) = start_rows();
     LOG_Y.store(next, Ordering::SeqCst);
     MIN_LOG_Y.store(band, Ordering::SeqCst);
     BAND_PITCH.store(pitch, Ordering::SeqCst);
-    DISPLAY_ENABLED.store(on, Ordering::Release);
+    HAS_SCREEN.store(true, Ordering::Release);
+}
+
+/// Whether the log draws on the panel now; until it does, the panel console
+/// of a NONOS loader keeps the screen.
+pub fn has_screen() -> bool {
+    on_screen() && HAS_SCREEN.load(Ordering::Acquire)
 }
 
 /// Whether the boot log is being drawn on the framebuffer: only in a

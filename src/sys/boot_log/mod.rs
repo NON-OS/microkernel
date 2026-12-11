@@ -31,7 +31,7 @@ mod state;
 /// The text drawing of the console, for the consent strip of the workbench.
 pub(crate) use draw::{fill_rect, scale};
 pub(crate) use font::get_char_bitmap;
-pub use init::{disable_display, init_after_fb, on_screen};
+pub use init::{disable_display, has_screen, init_after_fb, on_screen, take_screen};
 pub use notice_screen::show_notice;
 pub use output::{error, fatal_line, info, mirror, ok, stage, warn};
 pub(crate) use panic_screen::draw_text;
