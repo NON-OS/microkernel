@@ -9554,6 +9554,31 @@
   ],
   "signed": []
  },
+ "userland/nonos_dev_listing": {
+  "exclude": [
+   "userland/nonos_dev/templates/rust"
+  ],
+  "include": [
+   ".cargo",
+   "abi/receipt_chain.toml",
+   "docs/using/build-an-app.md",
+   "src/security/local_build/rules_admit.rs",
+   "userland/marketplace_abi",
+   "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev_listing",
+   "userland/nonos_ed25519",
+   "userland/nonos_hash",
+   "userland/nonos_nox_config"
+  ],
+  "md": [
+   "docs/using/build-an-app.md",
+   "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/cargo-config.toml"
+  ],
+  "signed": []
+ },
  "userland/nonos_devmodel": {
   "exclude": [],
   "include": [
