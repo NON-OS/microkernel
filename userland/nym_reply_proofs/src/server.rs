@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! net.nym `server` module as far as a frame goes before dispatch: the
-//! header decode, and the reply the loop answers a refused frame with. The
-//! handlers and the receive loop stay out.
+//! header decode, and the reply the loop answers a refused frame with, and
+//! the two handlers that bind a session to a destination or to the inbox.
+//! The other handlers and the receive loop stay out.
 
 #[path = "../../capsule_net_nym/src/server/link_health/mod.rs"]
 pub mod link_health;
@@ -29,3 +30,8 @@ pub mod parse_req;
 pub mod respond;
 #[path = "../../capsule_net_nym/src/server/handlers/said.rs"]
 pub mod said;
+
+/// The handlers that hold a session to a destination or to the inbox, as they
+/// ship, answering into the frame a proof hands them.
+#[path = "server_handlers.rs"]
+pub mod handlers;

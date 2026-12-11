@@ -30,7 +30,7 @@ impl Table {
         topology_gate::check()?;
         let gateway = self.gateway.ok_or(TableError::NoGateway)?;
         let id = self.alloc_id();
-        self.sessions.push(Session::new(owner, id, gateway, key));
+        self.sessions.push(Session::new(owner, id, super::serial::next(), gateway, key));
         Ok(id)
     }
 
@@ -47,8 +47,7 @@ impl Table {
         let Some(pos) = self.sessions.iter().position(|s| s.owner == owner && s.id == id) else {
             return false;
         };
-        let mut session = self.sessions.remove(pos);
-        session.zeroize();
+        super::retire::retire(&mut self.sessions.remove(pos));
         true
     }
 

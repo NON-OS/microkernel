@@ -28,7 +28,9 @@
 
 use libfuzzer_sys::fuzz_target;
 use nym_reply_proofs::message::{parse, unpad, UNLINKED_HEADER_LEN};
-use nym_reply_proofs::reply::{reply_message, Collected, Reassembly, MAX_PENDING, MESSAGE_MAX, PENDING_BYTES_MAX};
+use nym_reply_proofs::reply::{
+    reply_message, Collected, Reassembly, MAX_PENDING, MESSAGE_MAX, PENDING_BYTES_MAX,
+};
 use nym_reply_proofs::server::parse_req;
 use nym_reply_proofs::ws_frame::parse::next;
 use nym_reply_proofs::ws_frame::types::FrameKind;
@@ -87,7 +89,7 @@ fn reassembly(bytes: &[u8]) {
         let n = usize::from(*len).min(tail.len());
         let (fragment, more) = tail.split_at(n);
         now += i64::from(*step) * 50;
-        if let Collected::Complete(message) = r.collect(fragment, now) {
+        if let Collected::Complete(message) = r.collect(1, fragment, now) {
             assert!(message.len() <= MESSAGE_MAX, "a message past the limit");
             let _ = reply_message(&message);
         }

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `open_reply`: match the leading key digest to a stored reply-block key, take it, and
-//! decrypt the rest with AES-128-CTR from a zero counter.
+//! decrypt the rest with AES-128-CTR from a zero counter, naming the owner of the key.
 
 use alloc::vec::Vec;
 
@@ -40,18 +40,21 @@ use crate::surb::take_key;
 /// on it means a reply is opened with the one key that can open it, instead
 /// of trying each in turn and treating whichever produces bytes as correct. A
 /// block is used once, so its key is taken out as it is matched.
-pub fn open_reply(payload: &[u8]) -> Option<Vec<u8>> {
+///
+/// The answer carries the serial of the session the block was built for,
+/// which is where the reply goes and nowhere else.
+pub fn open_reply(payload: &[u8]) -> Option<(Vec<u8>, u64)> {
     if payload.len() < DIGEST_BYTES {
         return None;
     }
     let digest = &payload[..DIGEST_BYTES];
     let sealed = &payload[DIGEST_BYTES..];
 
-    let key = take_key(digest)?;
+    let (key, owner) = take_key(digest)?;
     let mut fragment = Vec::with_capacity(sealed.len());
     fragment.extend_from_slice(sealed);
     // The key opened one packet only, so the counter starts where it did when
     // the far end sealed it.
     Ctr64Be::new(&key, &[0u8; 16]).apply(&mut fragment);
-    Some(fragment)
+    Some((fragment, owner))
 }

@@ -20,6 +20,8 @@
 
 #[path = "../../capsule_net_nym/src/reply/assembly.rs"]
 mod assembly;
+#[path = "../../capsule_net_nym/src/reply/held.rs"]
+mod held;
 #[path = "../../capsule_net_nym/src/reply/message.rs"]
 mod message;
 #[path = "../../capsule_net_nym/src/reply/reassemble/mod.rs"]
@@ -27,6 +29,7 @@ mod reassemble;
 #[path = "../../capsule_net_nym/src/reply/types.rs"]
 mod types;
 
+pub use held::{forget as forget_sets, FORWARDED, REPLIES};
 pub use message::{reply_message, Reply};
 pub use reassemble::{
     Collected, Reassembly, MAX_PENDING, MESSAGE_MAX, PENDING_BYTES_MAX, RECENT_DONE, STALE_MS,

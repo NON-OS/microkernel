@@ -64,7 +64,8 @@ pub fn ready(session: &Session, blocks: usize) -> Result<Ready, u16> {
     // Reply blocks and acknowledgements both need a route ending at the
     // gateway holding our session, which needs the record of the directory for it.
     let gateway_identity = session.gateway.identity;
-    let Some(reply_surbs) = build_supply(&gateway_identity, &identity.public, blocks) else {
+    let built = build_supply(&gateway_identity, &identity.public, blocks, session.serial);
+    let Some(reply_surbs) = built else {
         trace::say(b"send refused: no reply blocks, gateway not in directory yet");
         return Err(E_NO_ROUTE);
     };

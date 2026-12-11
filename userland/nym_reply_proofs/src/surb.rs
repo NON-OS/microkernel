@@ -15,13 +15,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The reply block accounting of net.nym that stands alone: the store of
-//! keys awaiting a reply, and the budget of blocks the far end holds.
+//! keys awaiting a reply, each with the session it is for, and the budget of
+//! blocks the far end holds.
 
 #[path = "../../capsule_net_nym/src/surb/budget.rs"]
 pub mod budget;
+#[path = "../../capsule_net_nym/src/surb/keys.rs"]
+pub mod keys;
 #[path = "../../capsule_net_nym/src/surb/store.rs"]
 pub mod store;
 #[path = "../../capsule_net_nym/src/surb/types.rs"]
 pub mod types;
 
 pub use budget::Budget;
+pub use keys::forget as forget_keys;

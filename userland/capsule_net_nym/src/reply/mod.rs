@@ -18,11 +18,13 @@
 //! out, sealed under the key of that block.
 
 mod assembly;
+mod held;
 mod message;
 mod open;
 mod reassemble;
 mod types;
 
+pub use held::{forget as forget_sets, FORWARDED, REPLIES};
 pub use message::{reply_message, Reply};
 pub use open::open_reply;
 pub use reassemble::{Collected, Reassembly};

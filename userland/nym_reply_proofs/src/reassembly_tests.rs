@@ -73,7 +73,7 @@ impl Lcg {
 fn feed(pool: &mut Reassembly, pieces: &[Vec<u8>], now_ms: i64) -> Vec<Vec<u8>> {
     let mut done = Vec::new();
     for piece in pieces {
-        if let Collected::Complete(message) = pool.collect(piece, now_ms) {
+        if let Collected::Complete(message) = pool.collect(1, piece, now_ms) {
             done.push(message);
         }
     }
@@ -134,10 +134,10 @@ fn a_repeated_fragment_is_not_counted_twice() {
     let pieces = fragments_of(&body(4000, 3), 11, WIDTH);
     assert!(pieces.len() > 2);
     let mut pool = Reassembly::new();
-    assert!(matches!(pool.collect(&pieces[0], 0), Collected::Held));
+    assert!(matches!(pool.collect(1, &pieces[0], 0), Collected::Held));
     for _ in 0..pieces.len() * 2 {
         assert!(
-            matches!(pool.collect(&pieces[0], 0), Collected::Duplicate),
+            matches!(pool.collect(1, &pieces[0], 0), Collected::Duplicate),
             "a copy of a placed piece is a copy, not progress"
         );
     }
@@ -156,7 +156,7 @@ fn a_copy_arriving_after_its_message_is_not_a_second_message() {
     let mut pool = Reassembly::new();
     assert_eq!(only_body(&feed(&mut pool, &pieces, 0)), sent);
     assert!(
-        matches!(pool.collect(&pieces[0], 10), Collected::Duplicate),
+        matches!(pool.collect(1, &pieces[0], 10), Collected::Duplicate),
         "the same set again is a copy of what was delivered"
     );
 }
@@ -170,7 +170,7 @@ fn a_late_copy_does_not_take_a_slot() {
     let mut pool = Reassembly::new();
     assert_eq!(feed(&mut pool, &pieces, 0).len(), 1);
     for piece in &pieces {
-        assert!(matches!(pool.collect(piece, 5), Collected::Duplicate));
+        assert!(matches!(pool.collect(1, piece, 5), Collected::Duplicate));
     }
     assert_eq!(pool.pending(), 0, "no shell was opened for the copies");
 }
@@ -193,7 +193,7 @@ fn dozens_of_interleaved_replies_all_complete() {
     // of half-built messages a burst can produce.
     for at in 0..per {
         for set in &sets {
-            if let Collected::Complete(message) = pool.collect(&set[at], at as i64) {
+            if let Collected::Complete(message) = pool.collect(1, &set[at], at as i64) {
                 done.push(reply_body(&message).expect("a data reply").to_vec());
             }
         }
@@ -207,20 +207,20 @@ fn a_set_missing_a_piece_is_abandoned_once_stale() {
     let pieces = fragments_of(&body(4000, 6), 14, WIDTH);
     assert_eq!(pieces.len(), 3);
     let mut pool = Reassembly::new();
-    assert!(matches!(pool.collect(&pieces[0], 0), Collected::Held));
-    assert!(matches!(pool.collect(&pieces[2], 1_000), Collected::Held));
+    assert!(matches!(pool.collect(1, &pieces[0], 0), Collected::Held));
+    assert!(matches!(pool.collect(1, &pieces[2], 1_000), Collected::Held));
     assert!(pool.held_bytes() > 0);
 
     // Nothing for longer than the far end would wait on an acknowledgement.
     let later = 1_000 + STALE_MS + 1;
     let other = fragments_of(&body(4000, 7), 15, WIDTH);
-    assert!(matches!(pool.collect(&other[0], later), Collected::Held));
+    assert!(matches!(pool.collect(1, &other[0], later), Collected::Held));
     assert_eq!(pool.pending(), 1, "only the fresh set is left");
     assert_eq!(pool.held_bytes(), other[0].len() - crate::message::UNLINKED_HEADER_LEN);
 
     // The missing piece turning up now starts over rather than completing a
     // message out of pieces that are gone.
-    assert!(matches!(pool.collect(&pieces[1], later + 1), Collected::Held));
+    assert!(matches!(pool.collect(1, &pieces[1], later + 1), Collected::Held));
 }
 
 #[test]
@@ -232,7 +232,7 @@ fn a_set_still_hearing_pieces_is_not_abandoned() {
     // Slow but steady: each piece lands just inside the stale window of the
     // one before, so the set as a whole takes far longer than the window.
     for (i, piece) in pieces.iter().enumerate() {
-        if let Collected::Complete(m) = pool.collect(piece, i as i64 * (STALE_MS - 1)) {
+        if let Collected::Complete(m) = pool.collect(1, piece, i as i64 * (STALE_MS - 1)) {
             done.push(m);
         }
     }
@@ -247,7 +247,7 @@ fn a_set_claiming_more_than_a_message_may_hold_is_refused() {
     let claimed = Fragment { set_id: 17, total: 255, current: 1 }.into_bytes(&vec![0xAB; width]);
     assert!(255 * width > MESSAGE_MAX);
     let mut pool = Reassembly::new();
-    assert!(matches!(pool.collect(&claimed, 0), Collected::Refused));
+    assert!(matches!(pool.collect(1, &claimed, 0), Collected::Refused));
     assert_eq!(pool.pending(), 0);
     assert_eq!(pool.held_bytes(), 0);
 }
@@ -257,8 +257,8 @@ fn a_piece_naming_another_size_for_a_set_under_way_is_refused() {
     let mut pool = Reassembly::new();
     let first = Fragment { set_id: 18, total: 3, current: 1 }.into_bytes(&[1; 64]);
     let liar = Fragment { set_id: 18, total: 2, current: 2 }.into_bytes(&[2; 64]);
-    assert!(matches!(pool.collect(&first, 0), Collected::Held));
-    assert!(matches!(pool.collect(&liar, 0), Collected::Refused));
+    assert!(matches!(pool.collect(1, &first, 0), Collected::Held));
+    assert!(matches!(pool.collect(1, &liar, 0), Collected::Refused));
     assert_eq!(pool.pending(), 1);
 }
 
@@ -267,7 +267,7 @@ fn the_pool_never_names_more_sets_than_its_bound() {
     let mut pool = Reassembly::new();
     for id in 0..1000 {
         let piece = Fragment { set_id: id, total: 2, current: 1 }.into_bytes(&[0; 32]);
-        let _ = pool.collect(&piece, id as i64);
+        let _ = pool.collect(1, &piece, id as i64);
         assert!(pool.pending() <= MAX_PENDING);
     }
     assert_eq!(pool.pending(), MAX_PENDING);
@@ -283,7 +283,7 @@ fn the_pool_never_holds_more_bytes_than_its_bound() {
         // them piling up.
         let piece = Fragment { set_id: id, total: 15, current: 1 + (id % 14) as u8 }
             .into_bytes(&vec![id as u8; width]);
-        let _ = pool.collect(&piece, id as i64);
+        let _ = pool.collect(1, &piece, id as i64);
         assert!(pool.held_bytes() <= PENDING_BYTES_MAX, "after set {id}");
     }
     assert!(pool.held_bytes() > PENDING_BYTES_MAX / 2, "the bound is used, not avoided");
@@ -297,22 +297,22 @@ fn the_set_abandoned_is_the_one_heard_from_least_recently() {
     let mut pool = Reassembly::new();
     let keeper = fragments_of(&body(4000, 9), 5000, WIDTH);
     assert_eq!(keeper.len(), 3);
-    assert!(matches!(pool.collect(&keeper[0], 0), Collected::Held));
+    assert!(matches!(pool.collect(1, &keeper[0], 0), Collected::Held));
     for id in 1..MAX_PENDING as i32 {
         let piece = Fragment { set_id: id, total: 2, current: 1 }.into_bytes(&[0; 32]);
-        assert!(matches!(pool.collect(&piece, id as i64), Collected::Held));
+        assert!(matches!(pool.collect(1, &piece, id as i64), Collected::Held));
     }
     // The keeper hears again after everything else, then a newcomer needs a
     // slot: set 1, the stalest, is the one to go.
-    assert!(matches!(pool.collect(&keeper[1], 1_000), Collected::Held));
+    assert!(matches!(pool.collect(1, &keeper[1], 1_000), Collected::Held));
     let newcomer = Fragment { set_id: 9999, total: 2, current: 1 }.into_bytes(&[0; 32]);
-    assert!(matches!(pool.collect(&newcomer, 1_001), Collected::Held));
+    assert!(matches!(pool.collect(1, &newcomer, 1_001), Collected::Held));
     assert_eq!(pool.pending(), MAX_PENDING);
     let done = feed(&mut pool, &keeper[2..], 1_002);
     assert_eq!(done.len(), 1, "the set that was nearly done survived to finish");
     let gone = Fragment { set_id: 1, total: 2, current: 2 }.into_bytes(&[0; 32]);
     assert!(
-        matches!(pool.collect(&gone, 1_003), Collected::Held),
+        matches!(pool.collect(1, &gone, 1_003), Collected::Held),
         "set 1 was the one abandoned, so its second piece starts over"
     );
 }
@@ -338,7 +338,7 @@ fn malformed_fragment_headers_are_refused() {
     linked[6] = 1;
     cases.push(linked);
     for case in &cases {
-        assert!(matches!(pool.collect(case, 0), Collected::Refused), "{case:?}");
+        assert!(matches!(pool.collect(1, case, 0), Collected::Refused), "{case:?}");
     }
     assert_eq!(pool.pending(), 0);
 }
@@ -357,7 +357,7 @@ fn arbitrary_bytes_never_panic_or_escape_the_bounds() {
             bytes[5] = 1 + (rng.next() % bytes[4] as u64) as u8;
             bytes[6] = 0;
         }
-        let _ = pool.collect(&bytes, step);
+        let _ = pool.collect(1, &bytes, step);
         assert!(pool.pending() <= MAX_PENDING);
         assert!(pool.held_bytes() <= PENDING_BYTES_MAX);
     }

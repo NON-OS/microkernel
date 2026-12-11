@@ -14,24 +14,33 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A reply, rebuilt, handed to the session waiting on it.
+//! A message, rebuilt, handed to the session it is for, by serial.
 
 use alloc::vec::Vec;
 
 use crate::state::{RX_DEPTH, TABLE};
 use crate::trace;
 
-/// Hand a reply to the session waiting on one.
+/// Hand a message to the session with serial `owner`.
 ///
-/// A reply names no session: it came back on a block the client handed out, and the
-/// session that handed it out is the one holding a destination.
-pub(super) fn deliver(body: &[u8]) {
+/// A reply names no session on the wire: it came back on a block the client
+/// handed out, and the key of that block was kept with the serial of the
+/// session it was built for. Mail nobody asked for goes to the session that
+/// listens for it. A session that has closed since is gone, and so is what
+/// was meant for it: dropped here, with no answer to anyone.
+pub(super) fn deliver(owner: u64, body: &[u8]) {
     let mut owned = Vec::with_capacity(body.len());
     owned.extend_from_slice(body);
-    let backlog = TABLE.lock().with_sphinx_session(|session| {
+    let backlog = TABLE.lock().with_serial(owner, |session| {
         session.push(owned);
         session.backlog()
     });
+    if backlog.is_none() {
+        trace::say_num(
+            b"push dropped: the session it was for has closed, bytes",
+            body.len() as u64,
+        );
+    }
     // Half full means the reader has stopped collecting, and past full the
     // oldest message goes: worth a line before that happens, not after.
     if let Some((messages, bytes)) = backlog {

@@ -39,6 +39,12 @@ pub mod table;
 
 pub use gateway::{Gateway, Transport};
 pub use session::Session;
+pub use table::TABLE;
+
+/// The one session that takes mail sealed to the address of the client.
+#[path = "../../capsule_net_nym/src/state/inbox.rs"]
+pub mod inbox;
+pub use inbox::{release as release_inbox, INBOX};
 
 /// The client identity and the gateway key, the two secrets net.nym keeps for
 /// the life of the boot, so a proof can watch their wipes.

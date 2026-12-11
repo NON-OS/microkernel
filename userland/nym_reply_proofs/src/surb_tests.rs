@@ -45,9 +45,9 @@ fn digest(n: u32) -> [u8; DIGEST_BYTES] {
 fn a_reply_finds_the_key_its_digest_names() {
     let mut store = KeyStore::new();
     for n in 0..50 {
-        store.remember(key(n), digest(n));
+        store.remember(key(n), digest(n), 1);
     }
-    assert_eq!(store.take(&digest(17)), Some(key(17)));
+    assert_eq!(store.take(&digest(17)), Some((key(17), 1)));
     assert_eq!(store.take(&[0u8; DIGEST_BYTES]), None, "a digest of nothing we handed out");
     assert_eq!(store.take(&digest(17)[..16]), None, "a short digest matches nothing");
 }
@@ -55,8 +55,8 @@ fn a_reply_finds_the_key_its_digest_names() {
 #[test]
 fn a_key_opens_one_reply_only() {
     let mut store = KeyStore::new();
-    store.remember(key(1), digest(1));
-    assert_eq!(store.take(&digest(1)), Some(key(1)));
+    store.remember(key(1), digest(1), 1);
+    assert_eq!(store.take(&digest(1)), Some((key(1), 1)));
     assert_eq!(store.take(&digest(1)), None, "a second reply on one block is a copy");
     assert!(store.is_empty());
 }
@@ -69,9 +69,9 @@ fn a_key_opens_one_reply_only() {
 fn a_block_handed_out_long_ago_still_opens() {
     let mut store = KeyStore::new();
     for n in 0..2_000 {
-        store.remember(key(n), digest(n));
+        store.remember(key(n), digest(n), 1);
     }
-    assert_eq!(store.take(&digest(0)), Some(key(0)), "the oldest unanswered block");
+    assert_eq!(store.take(&digest(0)), Some((key(0), 1)), "the oldest unanswered block");
     assert_eq!(store.len(), 1_999);
 }
 
@@ -80,14 +80,14 @@ fn the_store_is_bounded_and_lets_go_of_the_oldest() {
     let mut store = KeyStore::new();
     let total = KEYS_MAX as u32 + 10;
     for n in 0..total {
-        store.remember(key(n), digest(n));
+        store.remember(key(n), digest(n), 1);
         assert!(store.len() <= KEYS_MAX);
     }
     for n in 0..10 {
         assert_eq!(store.take(&digest(n)), None, "the oldest ten went");
     }
-    assert_eq!(store.take(&digest(10)), Some(key(10)));
-    assert_eq!(store.take(&digest(total - 1)), Some(key(total - 1)));
+    assert_eq!(store.take(&digest(10)), Some((key(10), 1)));
+    assert_eq!(store.take(&digest(total - 1)), Some((key(total - 1), 1)));
 }
 
 #[test]

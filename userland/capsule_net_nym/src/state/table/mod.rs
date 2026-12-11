@@ -21,6 +21,8 @@ mod gateway_set;
 mod ops;
 mod owner;
 mod reset;
+mod retire;
+mod serial;
 mod sphinx;
 mod topology_gate;
 mod types;

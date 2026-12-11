@@ -25,14 +25,16 @@ use super::limits::{Resend, Swept, LEDGER_RECIPIENT, MAX_SENDS};
 impl Ledger {
     /// Take every fragment whose wait has run out, for `current` recipient.
     ///
-    /// A fragment for any other recipient is dropped: the session moved to
-    /// another exit, and the old one is not going to be asked for anything
-    /// again. A fragment that has had all its sends is dropped too. What is
+    /// A fragment for a recipient not in `live`, the recipients sessions are
+    /// bound to now, is dropped: its session moved to another exit or closed,
+    /// and the old one is not asked for anything again. A fragment for another
+    /// live recipient is left for its own turn. A fragment that has had all its sends is dropped too. What is
     /// returned is out of the ledger until `sent` puts it back, so a resend
     /// that could not be built is simply not tried again.
     pub fn due(
         &mut self,
         now_ms: i64,
+        live: &[[u8; LEDGER_RECIPIENT]],
         current: Option<&[u8; LEDGER_RECIPIENT]>,
         out: &mut Vec<Resend>,
     ) -> Swept {
@@ -40,8 +42,8 @@ impl Ledger {
         let mut at = 0;
         while at < self.held.len() {
             let o = &self.held[at];
-            let stale = current != Some(&o.recipient);
-            let ready = now_ms >= o.due_ms;
+            let stale = !live.contains(&o.recipient);
+            let ready = now_ms >= o.due_ms && current == Some(&o.recipient);
             if !stale && !ready {
                 at += 1;
                 continue;

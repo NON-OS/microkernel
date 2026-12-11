@@ -35,11 +35,14 @@ use crate::sphinx::constants::DESTINATION_ADDRESS_LENGTH;
 /// Each block gets its own route, so the far end cannot tell from two blocks
 /// that they lead to the same place. The keys are kept here because a reply
 /// arrives sealed under one of them and there is nothing in the packet that
-/// says which; matching is by trying the keys held here.
+/// says which; matching is by trying the keys held here. Each key is kept
+/// for `owner`, the serial of the session the blocks are built for, so a
+/// reply on one reaches that session alone.
 pub fn build_supply(
     gateway_identity: &[u8; 32],
     our_identity: &[u8; DESTINATION_ADDRESS_LENGTH],
     count: usize,
+    owner: u64,
 ) -> Option<Vec<Vec<u8>>> {
     let mut out = Vec::with_capacity(count);
     for _ in 0..count {
@@ -49,7 +52,7 @@ pub fn build_supply(
         let delays = hop_delays_for(home.len())?;
         let surb = build_surb(&home, &delays, our_identity).ok()?;
         out.push(surb_bytes(&surb));
-        remember(surb.key);
+        remember(surb.key, owner);
     }
     Some(out)
 }

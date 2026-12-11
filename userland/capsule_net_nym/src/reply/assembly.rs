@@ -14,13 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `Assembly`: the fragments of one set held by position, with count, bytes held and
-//! the time the last one arrived.
+//! `Assembly`: the fragments of one set held by position, with the owner it is
+//! rebuilt for, count, bytes held and the time the last one arrived.
 
 use alloc::vec::Vec;
 
 /// Fragments of one message, held until all of them have arrived.
 pub struct Assembly {
+    /// The serial of the session the set is rebuilt for. A set id is chosen
+    /// by the far end, so two owners may meet the same one; a set is named
+    /// by both, and a fragment of one owner never lands in a set of another.
+    pub(super) owner: u64,
     pub(super) set_id: i32,
     pub(super) total: u8,
     pub(super) pieces: Vec<Option<Vec<u8>>>,
@@ -34,14 +38,14 @@ pub struct Assembly {
 }
 
 impl Assembly {
-    pub(super) fn new(set_id: i32, total: u8, now_ms: i64) -> Self {
+    pub(super) fn new(owner: u64, set_id: i32, total: u8, now_ms: i64) -> Self {
         let mut pieces = Vec::with_capacity(total as usize);
         pieces.resize_with(total as usize, || None);
-        Self { set_id, total, pieces, held: 0, bytes: 0, touched_ms: now_ms }
+        Self { owner, set_id, total, pieces, held: 0, bytes: 0, touched_ms: now_ms }
     }
 
-    /// Whether this holds fragments of `set_id`.
-    pub fn holds(&self, set_id: i32) -> bool {
-        self.set_id == set_id
+    /// Whether this holds fragments of `set_id` for `owner`.
+    pub fn holds(&self, owner: u64, set_id: i32) -> bool {
+        self.owner == owner && self.set_id == set_id
     }
 }

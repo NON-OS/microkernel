@@ -24,10 +24,11 @@ use super::super::rx_queue::RxQueue;
 use super::types::Session;
 
 impl Session {
-    pub fn new(owner: u32, id: u32, gateway: Gateway, key: Key) -> Self {
+    pub fn new(owner: u32, id: u32, serial: u64, gateway: Gateway, key: Key) -> Self {
         Self {
             owner,
             id,
+            serial,
             gateway,
             key,
             dest: [0u8; 32],

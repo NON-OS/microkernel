@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The store of reply-block keys by BLAKE3 digest: `remember` on build, `take` when a
-//! reply names one, `held` for the count.
+//! The store of reply-block keys by BLAKE3 digest: `remember` on build, with the
+//! session it is for, `take` when a reply names one, `forget` when that session
+//! closes, `held` for the count.
 
 use spin::Mutex;
 
@@ -32,23 +33,31 @@ static STORE: Mutex<KeyStore> = Mutex::new(KeyStore::new());
 /// The digest is worked out once, here, rather than for every held key on
 /// every packet that arrives: that was 512 hashes a packet, and a page is
 /// hundreds of packets.
-pub fn remember(key: [u8; SURB_KEY_BYTES]) {
+///
+/// `owner` is the serial of the session the block is built for.
+pub fn remember(key: [u8; SURB_KEY_BYTES], owner: u64) {
     let mut digest = [0u8; DIGEST_BYTES];
     // A key whose digest cannot be worked out could never be matched, so it
     // is not kept.
     if blake3(&key, &mut digest).is_err() {
         return;
     }
-    STORE.lock().remember(key, digest);
+    STORE.lock().remember(key, digest, owner);
 }
 
-/// The key a reply names by `digest`, taken out of the store.
-pub fn take(digest: &[u8]) -> Option<[u8; SURB_KEY_BYTES]> {
+/// The key a reply names by `digest`, taken out of the store, with the
+/// serial of the session it was built for.
+pub fn take(digest: &[u8]) -> Option<([u8; SURB_KEY_BYTES], u64)> {
     let mut store = STORE.lock();
     if store.is_empty() {
         return None;
     }
     store.take(digest)
+}
+
+/// Let go of every key held for the session with `serial`, which closed.
+pub fn forget(serial: u64) -> usize {
+    STORE.lock().forget(serial)
 }
 
 /// Keys held for blocks not yet answered on.

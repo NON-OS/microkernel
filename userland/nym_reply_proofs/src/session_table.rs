@@ -27,6 +27,10 @@ mod ops;
 mod owner;
 #[path = "../../capsule_net_nym/src/state/table/reset.rs"]
 mod reset;
+#[path = "../../capsule_net_nym/src/state/table/retire.rs"]
+mod retire;
+#[path = "../../capsule_net_nym/src/state/table/serial.rs"]
+mod serial;
 #[path = "../../capsule_net_nym/src/state/table/sphinx.rs"]
 mod sphinx;
 #[path = "../../capsule_net_nym/src/state/table/topology_gate.rs"]

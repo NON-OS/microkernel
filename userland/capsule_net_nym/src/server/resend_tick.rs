@@ -37,11 +37,7 @@ static LEDGER: Mutex<Ledger> = Mutex::new(Ledger::new());
 
 /// Who the messages of a session are for: identity, encryption key, gateway.
 pub fn recipient_of(session: &Session) -> [u8; LEDGER_RECIPIENT] {
-    let mut out = [0u8; LEDGER_RECIPIENT];
-    out[..32].copy_from_slice(&session.dest);
-    out[32..64].copy_from_slice(&session.dest_encryption);
-    out[64..].copy_from_slice(&session.dest_gateway);
-    out
+    session.recipient()
 }
 
 /// Record fragments that have just gone out to `recipient` for the first
@@ -54,7 +50,11 @@ pub fn record(recipient: &[u8; LEDGER_RECIPIENT], sent: Vec<Encoded>) {
         evicted += ledger.sent(e.frag_id, *recipient, e.fragment, now, e.wait_ms, 1);
     }
     if evicted != 0 {
-        trace::say_two(b"resend: ledger full, let go, bytes held", evicted as u64, ledger.bytes() as u64);
+        trace::say_two(
+            b"resend: ledger full, let go, bytes held",
+            evicted as u64,
+            ledger.bytes() as u64,
+        );
     }
 }
 
@@ -85,23 +85,23 @@ pub fn resend_tick() {
         }
     }
     let mut table = TABLE.lock();
-    if table.sphinx_session_count() == 0 {
-        // No session is bound to a recipient any more, so nothing held can
-        // be for one that is still being talked to.
-        let mut dropped = Vec::new();
-        let swept = LEDGER.lock().due(now, None, &mut dropped);
-        drop(table);
-        if swept.stale != 0 {
-            trace::say_num(b"resend: session ended, fragments let go", swept.stale as u64);
-        }
-        return;
+    // Any number of sessions are bound, each to its own recipient or a shared
+    // one. A fragment for a recipient no session is bound to any more is let
+    // go: nobody is talking to it. The rest are resent by a session bound to
+    // their recipient.
+    let live = table.recipients();
+    let swept = LEDGER.lock().due(now, &live, None, &mut Vec::new());
+    if swept.stale != 0 {
+        trace::say_num(b"resend: recipient no longer bound, fragments let go", swept.stale as u64);
     }
-    let built = table.with_sphinx_session(|session| build(session, now));
+    let mut built = Vec::new();
+    for recipient in live.iter() {
+        built.extend(table.with_recipient(recipient, |s| build(s, now, &live)).flatten());
+    }
     drop(table);
-    let Some((_via, recipient, packets)) = built.flatten() else {
-        return;
-    };
-    send(&recipient, packets);
+    for (_via, recipient, packets) in built {
+        send(&recipient, packets);
+    }
 }
 
 /// A resend sealed and ready, with what its record needs once it has left.
@@ -115,13 +115,10 @@ type Built = Option<(Gateway, [u8; LEDGER_RECIPIENT], Vec<Ready>)>;
 
 /// Seal everything due for the recipient of this session. Built while the table
 /// is held and sent once it is released, as a top up is.
-fn build(session: &Session, now: i64) -> Built {
+fn build(session: &Session, now: i64, live: &[[u8; LEDGER_RECIPIENT]]) -> Built {
     let recipient = recipient_of(session);
     let mut due = Vec::new();
-    let swept = LEDGER.lock().due(now, Some(&recipient), &mut due);
-    if swept.stale != 0 {
-        trace::say_num(b"resend: recipient changed, fragments let go", swept.stale as u64);
-    }
+    let swept = LEDGER.lock().due(now, live, Some(&recipient), &mut due);
     if swept.given_up != 0 {
         trace::say_num(b"resend: fragments out of tries, given up", swept.given_up as u64);
     }
@@ -134,9 +131,7 @@ fn build(session: &Session, now: i64) -> Built {
         trace::say_num(b"resend: could not prepare, fragments let go", due.len() as u64);
         return None;
     };
-    let mut identity = [0u8; 32];
-    let mut encryption = [0u8; 32];
-    let mut gateway = [0u8; 32];
+    let (mut identity, mut encryption, mut gateway) = ([0u8; 32], [0u8; 32], [0u8; 32]);
     identity.copy_from_slice(&recipient[..32]);
     encryption.copy_from_slice(&recipient[32..64]);
     gateway.copy_from_slice(&recipient[64..]);
@@ -152,7 +147,8 @@ fn build(session: &Session, now: i64) -> Built {
     };
     let mut out = Vec::with_capacity(due.len());
     for resend in due {
-        let Some((packet, fresh_ms)) = encode_fragment(&addressed, resend.frag_id, &resend.fragment)
+        let Some((packet, fresh_ms)) =
+            encode_fragment(&addressed, resend.frag_id, &resend.fragment)
         else {
             continue;
         };
