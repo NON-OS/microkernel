@@ -19,6 +19,7 @@ mod call;
 mod decode;
 mod decode_words;
 mod decode_work;
+mod decode_work_fields;
 mod encode;
 mod entry;
 mod entry_bond;

@@ -49,6 +49,11 @@ fn price_name(model: u8) -> &'static str {
     }
 }
 
+fn iommu(enforcing: bool, unconfined: u32, identity: u32) -> String {
+    let state = if enforcing { "enforcing" } else { "not enforcing" };
+    format!("{state}, {unconfined} unconfined mappings, {identity} devices reaching all memory")
+}
+
 pub fn work_rows(p: &Publisher, k: &impl Keccak, nox: fn(u128) -> String) -> Option<Rows> {
     let s = |t: &str| t.to_string();
     Some(match p {
@@ -64,18 +69,22 @@ pub fn work_rows(p: &Publisher, k: &impl Keccak, nox: fn(u128) -> String) -> Opt
             ("release it runs", hex(&st.release)),
             ("signed by", s("this machine's key, slashable if it lies")),
         ]),
-        Publisher::Register { registration: r, quote, amount, enrol_proof, .. } => Vec::from([
-            ("action", s("register this machine and bond NOX behind it")),
-            ("bond", format!("{} NOX, withdrawable 21 days after exit", nox(*amount))),
-            ("machine", hex(&r.machine_id(k))),
-            ("release it runs", hex(&r.release)),
-            ("signs as", addr_text(k, &r.operator)),
-            ("bond returns to", addr_text(k, &r.owner)),
-            (
-                "TPM evidence",
-                format!("a {}-byte quote, {} proof steps", quote.len(), enrol_proof.len()),
-            ),
-        ]),
+        Publisher::Register { registration: r, posture: p, quote, amount, enrol_proof, .. } => {
+            Vec::from([
+                ("action", s("register this machine and bond NOX behind it")),
+                ("bond", format!("{} NOX, withdrawable 21 days after exit", nox(*amount))),
+                ("machine", hex(&r.machine_id(k))),
+                ("release it runs", hex(&r.release)),
+                ("signs as", addr_text(k, &r.operator)),
+                ("bond returns to", addr_text(k, &r.owner)),
+                (
+                    "TPM evidence",
+                    format!("a {}-byte quote, {} proof steps", quote.len(), enrol_proof.len()),
+                ),
+                ("capsules running", hex(&p.registry_root)),
+                ("IOMMU", iommu(p.dma_enforcing, p.unconfined_grants, p.identity_devices)),
+            ])
+        }
         _ => return None,
     })
 }

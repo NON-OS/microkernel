@@ -23,11 +23,10 @@
 
 use alloc::vec::Vec;
 
-use nonos_nox_work::{Listing, Registration, Statement};
-
 use super::abi::word_u64;
 use super::call::Publisher;
-use super::decode_words::{address, amount, uint8};
+use super::decode_words::amount;
+use super::decode_work_fields::{listing, posture, registration, statement};
 use super::encode::encode;
 
 /// A TPMS_ATTEST is a few hundred bytes; the enrolment tree is at most
@@ -43,48 +42,6 @@ fn words(data: &[u8]) -> Option<Vec<[u8; 32]>> {
         return None;
     }
     Some(body.chunks(32).filter_map(|c| c.try_into().ok()).collect())
-}
-
-fn u32_word(w: &[u8; 32]) -> Option<u32> {
-    word_u64(w).and_then(|n| u32::try_from(n).ok())
-}
-
-fn listing(w: &[[u8; 32]]) -> Option<Listing> {
-    Some(Listing {
-        kind: uint8(&w[0])?,
-        price_model: uint8(&w[1])?,
-        unit: w[2],
-        price: amount(&w[3])?,
-        payout: address(&w[4])?,
-        content_hash: w[5],
-        claim_hash: w[6],
-        stake: amount(&w[7])?,
-        salt: w[8],
-    })
-}
-
-fn statement(w: &[[u8; 32]]) -> Option<Statement> {
-    Some(Statement {
-        machine_id: w[0],
-        kind: uint8(&w[1])?,
-        subject: w[2],
-        seq: word_u64(&w[3])?,
-        body: w[4],
-        release: w[5],
-        attestation: u32_word(&w[6])?,
-    })
-}
-
-fn registration(w: &[[u8; 32]]) -> Option<Registration> {
-    Some(Registration {
-        ek_hash: w[0],
-        ak_x: w[1],
-        ak_y: w[2],
-        operator: address(&w[3])?,
-        owner: address(&w[4])?,
-        release: w[5],
-        ref_block: word_u64(&w[6])?,
-    })
 }
 
 /// The bytes the offset word points of a dynamic argument at, by its length word.
@@ -110,10 +67,12 @@ pub fn list(data: &[u8]) -> Option<Publisher> {
 
 pub fn register(data: &[u8]) -> Option<Publisher> {
     let w = words(data)?;
-    let registration = registration(w.get(..7)?)?;
-    let quote = tail(data, w.get(7)?, 1, MAX_QUOTE)?.to_vec();
-    let proof = tail(data, w.get(10)?, 32, MAX_PROOF)?;
+    let (registration, posture) = (registration(w.get(..7)?)?, posture(w.get(7..12)?)?);
+    let quote = tail(data, w.get(12)?, 1, MAX_QUOTE)?.to_vec();
+    let proof = tail(data, w.get(15)?, 32, MAX_PROOF)?;
     let enrol_proof: Vec<[u8; 32]> = proof.chunks(32).filter_map(|c| c.try_into().ok()).collect();
-    let (sig_r, sig_s, amount) = (*w.get(8)?, *w.get(9)?, amount(w.get(11)?)?);
-    same(Publisher::Register { registration, quote, sig_r, sig_s, enrol_proof, amount }, data)
+    let (sig_r, sig_s, amount) = (*w.get(13)?, *w.get(14)?, amount(w.get(16)?)?);
+    let call =
+        Publisher::Register { registration, posture, quote, sig_r, sig_s, enrol_proof, amount };
+    same(call, data)
 }

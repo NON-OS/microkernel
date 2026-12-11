@@ -16,6 +16,8 @@ mod encode;
 mod entry;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/decode_work.rs"]
 mod decode_work;
+#[path = "../../../capsule_wallet_nonos/src/wallet/intent/decode_work_fields.rs"]
+mod decode_work_fields;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/entry_bond.rs"]
 mod entry_bond;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/entry_publish.rs"]

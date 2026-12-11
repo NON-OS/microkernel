@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_nox_config::{Contract, MAINNET, SEPOLIA};
-use nonos_nox_work::{Listing, Registration, Statement};
+use nonos_nox_work::{Listing, Posture, Registration, Statement};
 use nonos_settle_proto::kind_of;
 
 use crate::intent::{calldata, encode, to, Publisher};
@@ -44,6 +44,7 @@ pub(crate) fn every() -> Vec<Publisher> {
         List { listing: work_listing(), statement: work_statement(), sig: [0x1b; 65] },
         Register {
             registration: work_registration(),
+            posture: work_posture(),
             quote: vec![0xc0; 145],
             sig_r: [0x12; 32],
             sig_s: [0x34; 32],
@@ -76,6 +77,16 @@ pub(crate) fn work_statement() -> Statement {
         body: [0x46; 32],
         release: [0x55; 32],
         attestation: 3,
+    }
+}
+
+pub(crate) fn work_posture() -> Posture {
+    Posture {
+        registry_root: [0x5a; 32],
+        dma_vendor: 1,
+        dma_enforcing: true,
+        unconfined_grants: 0,
+        identity_devices: 3,
     }
 }
 

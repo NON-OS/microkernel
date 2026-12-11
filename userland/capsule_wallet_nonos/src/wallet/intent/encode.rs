@@ -80,10 +80,10 @@ pub fn encode(p: &Publisher, at: impl Fn(Contract) -> Option<[u8; 20]>) -> Optio
         {
             return None
         }
-        Register { registration, quote, sig_r, sig_s, enrol_proof, amount } => {
+        Register { registration, posture, quote, sig_r, sig_s, enrol_proof, amount } => {
             at(Contract::PublisherBond)?;
             let sig = (sig_r, sig_s);
-            nonos_nox_work::register(registration, quote, sig, enrol_proof, *amount)
+            nonos_nox_work::register_bound(registration, posture, quote, sig, enrol_proof, *amount)
         }
     })
 }
