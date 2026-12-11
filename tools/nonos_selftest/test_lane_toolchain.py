@@ -78,6 +78,13 @@ class LinuxGuestCompiler(unittest.TestCase):
         guests = (self.GUESTS / "Guests.mk").read_text()
         self.assertIn("MUSL_CC := $(or $(NONOS_LINUX_MUSL_CC),musl-gcc)", guests)
 
+    def test_the_go_guests_use_the_shells_go(self):
+        # GO is a prerequisite of the rules of the suite, so it is a path; the
+        # host /usr/local/go is only the fallback off the shell.
+        self.assertIn('NONOS_GO = "${pins.go}/bin/go";', (ROOT / "tools/nix/shell.nix").read_text())
+        guests = (self.GUESTS / "Guests.mk").read_text()
+        self.assertIn("GO := $(or $(NONOS_GO),/usr/local/go/bin/go)", guests)
+
     def test_the_shared_guest_names_itself_so_a_program_finds_it_in_lib(self):
         # Without a soname a linker may record the build path of the library, which
         # the /lib of the guest never holds.
