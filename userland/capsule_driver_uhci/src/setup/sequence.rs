@@ -17,7 +17,7 @@
 //! One bring-up attempt: claim, PCI side, the ports and the schedule region
 //! granted, and the controller started on them.
 
-use nonos_libc::{mk_dma_map, mk_pio_grant, DmaMapOut, PioGrantOut};
+use nonos_libc::{slice::into::dma_map_into, slice::into::pio_grant_into, DmaMapOut, PioGrantOut};
 use nonos_libc::{MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32};
 
 use super::claim::Claim;
@@ -42,12 +42,12 @@ pub fn run(dev: Found) -> Result<Driver, &'static str> {
     let claim = Claim::take(dev.device_id)?;
     pci::enable(&claim)?;
     let mut pio = PioGrantOut { port_base: 0, port_count: 0, _pad: 0, grant_id: 0 };
-    if mk_pio_grant(claim.device_id, claim.epoch, IO_BAR as u8, 0, &mut pio) < 0 {
+    if pio_grant_into(claim.device_id, claim.epoch, IO_BAR as u8, 0, &mut pio) < 0 {
         return Err("uhci: the broker refused the port grant");
     }
     let mut map = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
     let flags = MK_DMA_MAP_DMA32 | MK_DMA_MAP_COHERENT;
-    if mk_dma_map(claim.device_id, claim.epoch, REGION as u64, flags, &mut map) < 0 {
+    if dma_map_into(claim.device_id, claim.epoch, REGION as u64, flags, &mut map) < 0 {
         return Err("uhci: the broker refused the schedule region");
     }
     let region = Region::new(&map).ok_or("uhci: schedule region not below 4 GiB")?;
