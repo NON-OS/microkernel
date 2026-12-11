@@ -34,7 +34,7 @@ fn sizes() -> Vec<(f32, i32, i32, i32)> {
 }
 
 fn mixed_page() -> Vec<Line> {
-    let line = |i: usize| Line { style: STYLES[i % 6], spans: Vec::new(), lead: i % 2 == 0 };
+    let line = |i: usize| Line { style: STYLES[i % 6], spans: Vec::new(), lead: i.is_multiple_of(2) };
     (0..60).map(line).collect()
 }
 
