@@ -28,7 +28,7 @@ const ENTRIES: [&str; 4] = ["capabilities::held::open_process(", "capabilities::
 /// (file, entry, what the caller holds at the call)
 const REVIEWED: &[(&str, &str, &str)] = &[
     ("src/process/core/table/create.rs", "capabilities::held::open_process(", "nothing: after the table add"),
-    ("src/process/core/table/pid.rs", "capabilities::held::holds(", "PID_ALLOC_LOCK, taken before HELD and never under it"),
+    ("src/process/core/table/pid.rs", "capabilities::held::holds(", "PID_ALLOC_LOCK from allocate_tid, nothing from the other callers of pid_taken; HELD never takes it"),
     ("src/process/core/table/thread_spawn.rs", "capabilities::held::join_thread(", "nothing: after the group join"),
     ("src/process/exit/finalize.rs", "capabilities::held::leave_process(", "nothing: release_names, from teardown and finalize"),
 ];

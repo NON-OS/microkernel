@@ -27,6 +27,7 @@ import re
 from .attempts import attempts, notes as note_lines, stray_escapes
 from .base import base_failures
 from .dropped import DROPPED
+from .life import life_failures
 from .rules import ATTACKS, BOOTS, ROWS
 
 Result = collections.namedtuple("Result", "attempts notes rows bad boots")
@@ -56,6 +57,7 @@ def judge(logs, boots=None):
     bad += [f"{a.name}: ESCAPED: {a.how}" for a in found if a.verdict == "ESCAPED"]
     bad += [f"a line says ESCAPED or is no verdict: {l[:160]}" for log in logs for l in stray_escapes(log)]
     bad += [f"the base system did not come up: {l}" for log in logs for l in base_failures(log)]
+    bad += [f"a process's table outlived it: {l}" for log in logs for l in life_failures(log)]
     for name in expected:
         if name not in seen:
             bad.append(f"{name}: never attempted")

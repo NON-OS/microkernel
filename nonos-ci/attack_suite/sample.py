@@ -84,6 +84,8 @@ def passing():
         capsule.append(f"[KLOG ERR] [CAP-KILL] pid={pid} capsule=test.attack syscall={call}(0x1) "
                        "allowlist=manifest:0x119\r\n")
     capsule.append(RELOC)
+    for pid, case in ((42, "exit-group"), (43, "worker-fault"), (44, "kill")):
+        capsule.append(f"[CAP-LIFE] {case} pid {pid} threads 8: table closed, pid free\n")
     capsule.append("[INIT] Capsules spawned\n")
     capsule.append("[ATTACK-START] capsule pid 41\n")
     for line in CAPSULE_LINES.splitlines():

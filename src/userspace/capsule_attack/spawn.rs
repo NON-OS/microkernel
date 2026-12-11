@@ -42,9 +42,11 @@ const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
 pub fn run() {
     // The attack of the loader first, in the kernel, before any capsule runs
     // (reloc.rs); then the attempts the kernel ends the capsule for, one
-    // process each, then the main run with every other attempt (gates.rs).
+    // process each (gates.rs), then the table of a process across its three ends
+    // (life.rs), then the main run with every other attempt.
     super::reloc::run();
     super::gates::run();
+    super::life::run();
     match spawn(None) {
         Ok(_) => boot_log::ok("SELFTEST", "attack capsule spawned"),
         Err(_) => boot_log::error("SELFTEST attack capsule spawn failed"),

@@ -36,6 +36,7 @@ mod deputy_port;
 mod disks;
 mod errno;
 mod gate;
+mod life;
 mod line;
 mod medium;
 mod network;
@@ -56,6 +57,10 @@ pub unsafe extern "C" fn _start() -> ! {
     // attempt alone (gate.rs).
     if let Some(n) = gate::chosen() {
         gate::run(n)
+    }
+    // A process whose end the kernel watches (life.rs).
+    if let Some(n) = life::chosen() {
+        life::run(n)
     }
     // First, so the checker pairs each refusal with the kernel
     // [CAP-DENY] line for this pid and those of no other.

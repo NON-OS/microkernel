@@ -24,6 +24,7 @@ compile_error!("the attack suite's capsule is a development test and never ships
 
 mod embed;
 mod gates;
+mod life;
 mod reloc;
 mod reloc_image;
 mod spawn;

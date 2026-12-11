@@ -20,6 +20,7 @@ mod bits;
 pub mod calls;
 pub mod core;
 pub mod held;
+pub mod watch;
 mod serial_debug;
 mod types;
 

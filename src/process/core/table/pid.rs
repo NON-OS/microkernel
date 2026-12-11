@@ -24,17 +24,19 @@ static NEXT_PID: AtomicU32 = AtomicU32::new(1);
 
 static PID_ALLOC_LOCK: spin::Mutex<()> = spin::Mutex::new(());
 
+/// Whether `allocate_tid` would pass over `p`: a process holds it, or a
+/// capability table is open at it. The table of a process stays at its leader
+/// pid until its last thread ends, after the leader has left the process
+/// table.
+pub fn pid_taken(p: Pid) -> bool {
+    PROCESS_TABLE.is_taken_pid(p) || crate::capabilities::held::holds(p)
+}
+
 pub fn allocate_tid() -> Option<Pid> {
     /* The single serialized PID allocator. */
     let _guard = PID_ALLOC_LOCK.lock();
     let current = NEXT_PID.load(Ordering::SeqCst);
-    /*
-     * A pid whose capability table is open is taken: the table of a process stays
-     * at the pid of its leader until its last thread ends, after the leader has
-     * left the process table.
-     */
-    let taken = |p| PROCESS_TABLE.is_taken_pid(p) || crate::capabilities::held::holds(p);
-    match super::pid_alloc::choose_pid(current, taken) {
+    match super::pid_alloc::choose_pid(current, pid_taken) {
         Some((pid, next)) => {
             NEXT_PID.store(next, Ordering::SeqCst);
             crate::process::exit::purge_for_new_pid(pid);

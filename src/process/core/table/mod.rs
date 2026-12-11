@@ -41,7 +41,7 @@ pub(crate) use create::create_installing;
 pub(crate) use create::create_process_with_parent;
 pub use create::{create_process, create_process_with_mem};
 pub use current_pid::CURRENT_PID;
-pub use pid::allocate_tid;
+pub use pid::{allocate_tid, pid_taken};
 pub use thread_room_check::NO_THREAD_ROOM;
 pub use thread_spawn::{admit_thread, spawn_thread, spawn_thread_in, spawn_thread_parked};
 pub(crate) use thread_start::start_in_user_half;
