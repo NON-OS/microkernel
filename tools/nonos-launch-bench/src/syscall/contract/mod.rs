@@ -24,9 +24,6 @@ pub mod cap_table;
 #[path = "../../../../../src/syscall/contract/allowlist/mod.rs"]
 pub mod allowlist;
 
-pub fn tables_allow(
-    t: &crate::capabilities::CapabilityToken,
-    n: crate::syscall::numbers::SyscallNumber,
-) -> bool {
-    cap_table::is_allowed(t, n, false)
-}
+mod allow;
+
+pub use allow::tables_allow;
