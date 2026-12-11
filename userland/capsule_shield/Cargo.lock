@@ -23,6 +23,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "air8"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=a34169137cc6a090f3427d0a72e961328aab0d20#a34169137cc6a090f3427d0a72e961328aab0d20"
+dependencies = [
+ "stark8",
+]
+
+[[package]]
 name = "arrayvec"
 version = "0.7.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -359,7 +367,7 @@ dependencies = [
  "digest 0.11.3",
  "ff",
  "group",
- "hkdf",
+ "hkdf 0.13.0",
  "hybrid-array",
  "rand_core",
  "sec1",
@@ -419,6 +427,15 @@ dependencies = [
  "ff",
  "rand_core",
  "subtle",
+]
+
+[[package]]
+name = "hkdf"
+version = "0.12.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7b5f8eb2ad728638ea2c7d47a21db23b7b58a72ed6a38256b8a1849f15fbbdf7"
+dependencies = [
+ "hmac 0.12.1",
 ]
 
 [[package]]
@@ -565,6 +582,11 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_hd"
+version = "0.3.0"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=a34169137cc6a090f3427d0a72e961328aab0d20#a34169137cc6a090f3427d0a72e961328aab0d20"
+
+[[package]]
 name = "nonos_nox_config"
 version = "0.1.0"
 
@@ -602,6 +624,11 @@ name = "nonos_seal"
 version = "0.3.0"
 
 [[package]]
+name = "nonos_seal"
+version = "0.3.0"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=a34169137cc6a090f3427d0a72e961328aab0d20#a34169137cc6a090f3427d0a72e961328aab0d20"
+
+[[package]]
 name = "nonos_shield"
 version = "0.1.0"
 dependencies = [
@@ -611,7 +638,9 @@ dependencies = [
  "nonos_vault",
  "nox_prover",
  "rayon",
+ "sha2 0.10.9",
  "shield_wire",
+ "shielded-pool-core",
  "zeroize",
 ]
 
@@ -624,10 +653,10 @@ dependencies = [
  "getrandom",
  "k256",
  "nonos-stark",
- "nonos_hd",
+ "nonos_hd 0.3.0",
  "nonos_nox_config",
  "nonos_route_link",
- "nonos_seal",
+ "nonos_seal 0.3.0",
  "nonos_tls",
  "nonos_userland_libc",
  "nox_prover",
@@ -666,8 +695,8 @@ version = "0.3.0"
 name = "nonos_vault"
 version = "0.1.0"
 dependencies = [
- "nonos_hd",
- "nonos_seal",
+ "nonos_hd 0.3.0",
+ "nonos_seal 0.3.0",
 ]
 
 [[package]]
@@ -896,6 +925,22 @@ name = "shield_wire"
 version = "0.1.0"
 
 [[package]]
+name = "shielded-pool-core"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=a34169137cc6a090f3427d0a72e961328aab0d20#a34169137cc6a090f3427d0a72e961328aab0d20"
+dependencies = [
+ "air8",
+ "getrandom",
+ "hkdf 0.12.4",
+ "nonos_hd 0.3.0 (git+https://github.com/NON-OS/shielded-pool.git?rev=a34169137cc6a090f3427d0a72e961328aab0d20)",
+ "nonos_seal 0.3.0 (git+https://github.com/NON-OS/shielded-pool.git?rev=a34169137cc6a090f3427d0a72e961328aab0d20)",
+ "sha2 0.10.9",
+ "stark8",
+ "x-wing",
+ "zeroize",
+]
+
+[[package]]
 name = "shlex"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -916,6 +961,11 @@ name = "sponge-cursor"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a0219bd7d979d58245a4f41f695e1ac9f8befdffadd7f61f1bae9e39abc6620"
+
+[[package]]
+name = "stark8"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=a34169137cc6a090f3427d0a72e961328aab0d20#a34169137cc6a090f3427d0a72e961328aab0d20"
 
 [[package]]
 name = "stark_proofs"
