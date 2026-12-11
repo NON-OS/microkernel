@@ -443,9 +443,3 @@ fn a_token_altered_after_signing_gets_an_empty_list() {
     t.permissions.pop();
     assert_eq!(super::allowlist::for_token(&t), Allowlist::EMPTY);
 }
-
-#[test]
-fn a_nonce_drawn_without_randomness_is_an_error_not_zeros() {
-    // The host stands in for a machine whose RNG does not answer.
-    assert!(crate::capabilities::token::secure_nonce().is_err());
-}

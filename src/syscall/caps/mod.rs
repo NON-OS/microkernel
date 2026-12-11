@@ -14,14 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Syscall capability helpers: re-exports token creation, signing,
-//! verification and revocation, and the per-process token calls.
+//! Syscall capability helpers: re-exports token signing and verification,
+//! and the per-process token calls.
 
 mod checks;
 mod tokens;
 
-pub use crate::capabilities::{
-    create_token, revoke_token, sign_token, verify_token, Capability, CapabilityToken,
-};
+pub use crate::capabilities::{sign_token, verify_token, Capability, CapabilityToken};
 
-pub use tokens::{current_caps, current_caps_or_default, mint_process_token, revoke_process_token};
+pub use tokens::{current_caps, current_caps_or_default};

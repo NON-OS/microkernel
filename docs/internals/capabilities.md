@@ -11,12 +11,12 @@ flowchart TB
     table["capability_table! macro<br/>types/defs.rs:19 (44 bits)"] --> cap["enum Capability<br/>types/table.rs:22"]
     cap --> bits["caps_to_bits / has_capability<br/>bits.rs:64"]
     bits --> word["a capsule capability word (u64)"]
-    create["create_token<br/>token/create.rs:29"] --> tok["CapabilityToken (MAC-signed)"]
+    create["process::caps::mint<br/>sign_token"] --> tok["CapabilityToken (MAC-signed)"]
     tok --> verify["verify_token<br/>token/verify.rs:27"]
     verify --> mac["crypto MAC / signing"]
 ```
 
-The 44 bits are declared by one macro, which generates the `Capability` enum. Folding a set of capabilities gives the `u64` word a capsule carries. A `CapabilityToken` is MAC-signed and verified against that signature. There is no delegation, multisig, quota or audit-log mechanism: modules for each existed with no caller and were deleted. The syscall layer `Capability::resolve` is the consumer of all of this.
+The 44 bits are declared by one macro, which generates the `Capability` enum. Folding a set of capabilities gives the `u64` word a capsule carries. A `CapabilityToken` is MAC-signed by `process::caps::mint` and verified against that signature. The revocation set by nonce has no writer, so every token reads as not revoked; revocation acts through the revocation epoch. There is no delegation, multisig, quota or audit-log mechanism: modules for each existed with no caller and were deleted. The syscall layer `Capability::resolve` is the consumer of all of this.
 
 ## The subtree
 
@@ -24,7 +24,7 @@ The 44 bits are declared by one macro, which generates the `Capability` enum. Fo
 src/capabilities/
   types/           defs.rs (the 37-bit capability_table! macro), table.rs (enum Capability), guard, display
   bits.rs          caps_to_bits / bits_to_caps / has_capability and the word operations
-  token/           create, verify, sign, validate, revocation, nonce, signing_key, material
+  token/           verify, sign, validate, revocation, nonce, signing_key, material
   serial_debug.rs
 ```
 
@@ -36,7 +36,7 @@ src/capabilities/
 | `enum Capability` | `src/capabilities/types/table.rs:22` | The generated enum (`all()` at `:35`, `count()` at `:41`). |
 | `caps_to_bits` | `src/capabilities/bits.rs:64` | Fold a capability slice into a `u64` mask. |
 | `has_capability` | `src/capabilities/bits.rs:74` | Test a bit in a capability word. |
-| `create_token` | `src/capabilities/token/create.rs:29` | Mint a `CapabilityToken`. |
+| `sign_token` | `src/capabilities/token/sign.rs` | MAC-sign a token; `process::caps::mint` is the one minter. |
 | `verify_token` | `src/capabilities/token/verify.rs:27` | MAC-verify a token. |
 
 ## Wiring

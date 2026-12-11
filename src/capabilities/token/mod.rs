@@ -14,10 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The capability token: its creation, signature, nonce, revocation set,
+//! The capability token: its signature, nonce, revocation set,
 //! binary form and checks, and the signing key, re-exported as one surface.
 
-mod create;
 mod material;
 mod nonce;
 mod revocation;
@@ -28,12 +27,9 @@ mod types;
 mod validate;
 mod verify;
 
-pub use create::{create_secure_token, create_token, create_token_with_nonce};
 pub use material::{mac64, token_material};
 pub use nonce::{current_nonce_counter, default_nonce};
-pub use revocation::{
-    clear_revocations, is_revoked, revoke_all_for_owner, revoke_token, revoked_count,
-};
+pub use revocation::is_revoked;
 pub use serialization::{from_bytes, to_bytes, TOKEN_BINARY_SIZE, TOKEN_VERSION};
 pub use sign::sign_token;
 pub use signing_key::{set_signing_key, signing_key};

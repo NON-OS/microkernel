@@ -15,10 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Process capability tokens: `current_caps` and
-//! `current_caps_or_default` read the current process token, and
-//! `mint_process_token` and `revoke_process_token` create and revoke them.
+//! `current_caps_or_default` read the current process token.
 
-use crate::capabilities::{create_token, revoke_token, Capability, CapabilityToken};
+use crate::capabilities::CapabilityToken;
 
 pub fn current_caps() -> Option<CapabilityToken> {
     let proc = crate::process::current_process()?;
@@ -27,16 +26,4 @@ pub fn current_caps() -> Option<CapabilityToken> {
 
 pub fn current_caps_or_default() -> CapabilityToken {
     current_caps().unwrap_or_else(|| CapabilityToken::empty())
-}
-
-pub fn mint_process_token(
-    owner_module: u64,
-    role: &[Capability],
-    ttl_ms: Option<u64>,
-) -> Result<CapabilityToken, &'static str> {
-    create_token(owner_module, role, ttl_ms)
-}
-
-pub fn revoke_process_token(token: &CapabilityToken) {
-    revoke_token(token.owner_module, token.nonce);
 }

@@ -14,25 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A token 128-bit nonce is refused before seeding, never zeros. The
-//! 64-bit nonce, which only has to be unique, falls back to a count.
+//! The 64-bit token nonce, which only has to be unique, is drawn from the
+//! seeded RNG and falls back to a count.
 
-use crate::nonce::{current_nonce_counter, default_nonce, secure_nonce_128};
+use crate::nonce::{current_nonce_counter, default_nonce};
 use crate::stand_in::{sources, SEEDED_TAG};
 
-#[test]
-fn the_128_bit_nonce_is_refused_before_seeding() {
-    sources(false, true, true);
-    assert_eq!(secure_nonce_128(), Err("no randomness"));
-}
 
-#[test]
-fn the_128_bit_nonce_comes_from_the_seeded_rng() {
-    sources(true, true, false);
-    let n = secure_nonce_128().expect("drawn");
-    assert_eq!(u64::from_le_bytes(n[..8].try_into().unwrap()) >> 56, SEEDED_TAG);
-    assert_eq!(u64::from_le_bytes(n[8..].try_into().unwrap()) >> 56, SEEDED_TAG);
-}
 
 // The only test that moves the shared count.
 #[test]

@@ -35,7 +35,7 @@ pub mod validate;
 #[path = "../../../../../src/capabilities/token/verify.rs"]
 pub mod verify;
 
-pub use revocation::{is_revoked, revoke_token};
+pub use revocation::is_revoked;
 pub use sign::sign_token;
 pub use signing_key::{set_signing_key, signing_key};
 pub use validate::is_token_not_revoked;
@@ -44,10 +44,4 @@ pub use verify::verify_token;
 /// One key for every proof in this crate; the cell is set once.
 pub fn test_key() {
     let _ = set_signing_key(&[0x5a; 32]);
-}
-
-/// The unguessable nonce of the kernel draw, as the proofs (and the fuzz build,
-/// which shares this module) reach it.
-pub fn secure_nonce() -> Result<[u8; 16], &'static str> {
-    nonce::secure_nonce_128()
 }

@@ -32,14 +32,6 @@ pub fn default_nonce() -> u64 {
     }
 }
 
-/// A nonce that must not be guessed: from the RNG, or an error. A failed
-/// draw is never handed out as sixteen zero bytes.
-#[inline]
-pub(crate) fn secure_nonce_128() -> Result<[u8; 16], &'static str> {
-    let mut buf = [0u8; 16];
-    crate::crypto::random_api::get_bytes_secure(&mut buf).map_err(|_| "no randomness")?;
-    Ok(buf)
-}
 
 #[inline]
 pub fn current_nonce_counter() -> u64 {
