@@ -35,6 +35,12 @@ pub fn calls() -> Vec<Asked> {
     ASKED.with(|a| a.borrow().clone())
 }
 
+/// Drop the calls recorded on this thread, so a fuzz run of millions of
+/// inputs keeps those of only the current input.
+pub fn forget_calls() {
+    ASKED.with(|a| a.borrow_mut().clear());
+}
+
 pub fn mk_ipc_call_timeout(
     _port: u64,
     req: *const u8,

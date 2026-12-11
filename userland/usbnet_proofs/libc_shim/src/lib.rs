@@ -18,6 +18,6 @@ mod time;
 pub use debug::{lines, mk_debug};
 pub use entropy::{crypto_random, set_entropy};
 pub use inbox::{mk_ipc_recv_from, mk_ipc_reply};
-pub use ipc::{calls, mk_ipc_call_timeout, mk_service_lookup, play, Asked};
+pub use ipc::{calls, forget_calls, mk_ipc_call_timeout, mk_service_lookup, play, Asked};
 pub use serial::serial;
 pub use time::{advance, mk_uptime_ms, Deadline};

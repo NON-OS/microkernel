@@ -207,6 +207,10 @@
       "seed": true
     },
     {
+      "crate": "userland/usbnet_proofs",
+      "target": "usbnet_bulk_in"
+    },
+    {
       "crate": "userland/mio_ready_proofs",
       "target": "mio_ready_parse"
     },

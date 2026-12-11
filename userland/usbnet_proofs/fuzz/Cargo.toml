@@ -1,0 +1,28 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Fuzz target for the shared receive path of the USB network core: the reply
+# driver.xhci0 gives a bulk IN poll, carrying what the device sent, read by
+# the bulk_in_poll of the core that every USB the bus calls of NIC driver.
+[package]
+name = "usbnet_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+nonos_libc = { package = "usbnet_proofs_libc_shim", path = "../libc_shim" }
+usbnet_proofs = { path = ".." }
+
+[[bin]]
+name = "usbnet_bulk_in"
+path = "fuzz_targets/usbnet_bulk_in.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
