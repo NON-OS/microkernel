@@ -240,7 +240,7 @@ def arch.x86_64.iommu.unit.enable.release.Released.Insts.CoreCmpEq :
 }
 
 /-- [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::wait]: loop body 0:
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 68:4-75:1 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 72:4-79:1 -/
 @[rust_loop_body]
 def arch.x86_64.iommu.unit.enable.release.wait_loop.body
   {T0 : Type} (coreopsfunctionFnT0TupleBoolInst : core.ops.function.Fn T0 Unit
@@ -262,7 +262,7 @@ def arch.x86_64.iommu.unit.enable.release.wait_loop.body
          ok (cont iter1)
 
 /-- [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::wait]: loop 0:
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 68:4-75:1 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 72:4-79:1 -/
 @[rust_loop]
 def arch.x86_64.iommu.unit.enable.release.wait_loop
   {T0 : Type} (coreopsfunctionFnT0TupleBoolInst : core.ops.function.Fn T0 Unit
@@ -275,7 +275,7 @@ def arch.x86_64.iommu.unit.enable.release.wait_loop
     iter
 
 /-- [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::wait]:
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 67:0-75:1 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 71:0-79:1 -/
 @[reducible]
 def arch.x86_64.iommu.unit.enable.release.wait
   {T0 : Type} (coreopsfunctionFnT0TupleBoolInst : core.ops.function.Fn T0 Unit
@@ -290,7 +290,7 @@ def arch.x86_64.iommu.unit.enable.release.wait
     } done1
 
 /-- [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_protected_regions::{impl core::ops::function::Fn<(), bool> for nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_protected_regions::closure<'_0>}::call]:
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 45:9-45:63 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 47:9-47:63 -/
 def
   arch.x86_64.iommu.unit.enable.release.release_protected_regions.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : arch.x86_64.iommu.unit.enable.release.release_protected_regions.closure)
@@ -305,7 +305,7 @@ def
   ok (i2 = 0#u32)
 
 /-- [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_protected_regions::{impl core::ops::function::FnMut<(), bool> for nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_protected_regions::closure<'_0>}::call_mut]:
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 45:9-45:63 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 47:9-47:63 -/
 def
   arch.x86_64.iommu.unit.enable.release.release_protected_regions.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state :
@@ -320,7 +320,7 @@ def
   ok (b, state)
 
 /-- [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_protected_regions::{impl core::ops::function::FnOnce<(), bool> for nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_protected_regions::closure<'_0>}::call_once]:
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 45:9-45:63 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 47:9-47:63 -/
 def
   arch.x86_64.iommu.unit.enable.release.release_protected_regions.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : arch.x86_64.iommu.unit.enable.release.release_protected_regions.closure)
@@ -333,7 +333,7 @@ def
   ok b
 
 /-- Trait implementation: [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_protected_regions::{impl core::ops::function::FnOnce<(), bool> for nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_protected_regions::closure<'_0>}]
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 45:9-45:63 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 47:9-47:63 -/
 @[reducible]
 def
   arch.x86_64.iommu.unit.enable.release.release_protected_regions.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -345,7 +345,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_protected_regions::{impl core::ops::function::FnMut<(), bool> for nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_protected_regions::closure<'_0>}]
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 45:9-45:63 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 47:9-47:63 -/
 @[reducible]
 def
   arch.x86_64.iommu.unit.enable.release.release_protected_regions.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -359,7 +359,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_protected_regions::{impl core::ops::function::Fn<(), bool> for nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_protected_regions::closure<'_0>}]
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 45:9-45:63 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 47:9-47:63 -/
 @[reducible]
 def
   arch.x86_64.iommu.unit.enable.release.release_protected_regions.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -373,7 +373,7 @@ def
 }
 
 /-- [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_protected_regions]:
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 37:0-47:1
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 37:0-49:1
     Visibility: public -/
 def arch.x86_64.iommu.unit.enable.release.release_protected_regions
   (unit : arch.x86_64.iommu.unit.access.RemapUnit) :
@@ -410,7 +410,7 @@ def arch.x86_64.iommu.unit.enable.release.release_protected_regions
   else ok (core.result.Result.Ok false)
 
 /-- [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_from_firmware::{impl core::ops::function::Fn<(), bool> for nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_from_firmware::closure<'_0>}::call]:
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 61:13-61:67 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 65:13-65:67 -/
 def
   arch.x86_64.iommu.unit.enable.release.release_from_firmware.closure.Insts.CoreOpsFunctionFnTupleBool.call
   (c : arch.x86_64.iommu.unit.enable.release.release_from_firmware.closure)
@@ -425,7 +425,7 @@ def
   ok (i2 = 0#u32)
 
 /-- [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_from_firmware::{impl core::ops::function::FnMut<(), bool> for nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_from_firmware::closure<'_0>}::call_mut]:
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 61:13-61:67 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 65:13-65:67 -/
 def
   arch.x86_64.iommu.unit.enable.release.release_from_firmware.closure.Insts.CoreOpsFunctionFnMutTupleBool.call_mut
   (state : arch.x86_64.iommu.unit.enable.release.release_from_firmware.closure)
@@ -439,7 +439,7 @@ def
   ok (b, state)
 
 /-- [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_from_firmware::{impl core::ops::function::FnOnce<(), bool> for nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_from_firmware::closure<'_0>}::call_once]:
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 61:13-61:67 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 65:13-65:67 -/
 def
   arch.x86_64.iommu.unit.enable.release.release_from_firmware.closure.Insts.CoreOpsFunctionFnOnceTupleBool.call_once
   (c : arch.x86_64.iommu.unit.enable.release.release_from_firmware.closure)
@@ -452,7 +452,7 @@ def
   ok b
 
 /-- Trait implementation: [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_from_firmware::{impl core::ops::function::FnOnce<(), bool> for nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_from_firmware::closure<'_0>}]
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 61:13-61:67 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 65:13-65:67 -/
 @[reducible]
 def
   arch.x86_64.iommu.unit.enable.release.release_from_firmware.closure.Insts.CoreOpsFunctionFnOnceTupleBool
@@ -464,7 +464,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_from_firmware::{impl core::ops::function::FnMut<(), bool> for nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_from_firmware::closure<'_0>}]
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 61:13-61:67 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 65:13-65:67 -/
 @[reducible]
 def
   arch.x86_64.iommu.unit.enable.release.release_from_firmware.closure.Insts.CoreOpsFunctionFnMutTupleBool
@@ -478,7 +478,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_from_firmware::{impl core::ops::function::Fn<(), bool> for nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_from_firmware::closure<'_0>}]
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 61:13-61:67 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 65:13-65:67 -/
 @[reducible]
 def
   arch.x86_64.iommu.unit.enable.release.release_from_firmware.closure.Insts.CoreOpsFunctionFnTupleBool
@@ -492,7 +492,7 @@ def
 }
 
 /-- [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_from_firmware]:
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 52:0-65:1
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 54:0-69:1
     Visibility: public -/
 def arch.x86_64.iommu.unit.enable.release.release_from_firmware
   (unit : arch.x86_64.iommu.unit.access.RemapUnit) :

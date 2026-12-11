@@ -33,13 +33,13 @@ axiom core.ptr.read_volatile {T : Type} : ConstRawPtr T → Result T
 axiom core.ptr.write_volatile {T : Type} : MutRawPtr T → T → Result Unit
 
 /-- [nonos_m_arch_x86_64_mmio_order_access::arch::x86_64::mmio_order::access::read_acquire]:
-    Source: 'src/arch/x86_64/mmio_order/../../../../../../../../src/arch/x86_64/mmio_order/access.rs', lines 58:0-68:1 -/
+    Source: 'src/arch/x86_64/mmio_order/../../../../../../../../src/arch/x86_64/mmio_order/access.rs', lines 54:0-65:1 -/
 axiom arch.x86_64.mmio_order.access.read_acquire
   {T : Type} (coremarkerCopyInst : core.marker.Copy T) :
   ConstRawPtr T → Result T
 
 /-- [nonos_m_arch_x86_64_mmio_order_access::arch::x86_64::mmio_order::access::write_release]:
-    Source: 'src/arch/x86_64/mmio_order/../../../../../../../../src/arch/x86_64/mmio_order/access.rs', lines 81:0-91:1 -/
+    Source: 'src/arch/x86_64/mmio_order/../../../../../../../../src/arch/x86_64/mmio_order/access.rs', lines 76:0-86:1 -/
 axiom arch.x86_64.mmio_order.access.write_release
   {T : Type} (coremarkerCopyInst : core.marker.Copy T) :
   MutRawPtr T → T → Result Unit

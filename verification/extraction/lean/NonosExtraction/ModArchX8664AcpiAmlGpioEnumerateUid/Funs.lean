@@ -40,7 +40,7 @@ def arch.x86_64.acpi.aml.scan.NAME_OP : Std.U8 := 8#u8
 def arch.x86_64.acpi.aml.scan.MAX_STEPS : Std.Usize := 1000000#usize
 
 /-- [nonos_m_arch_x86_64_acpi_aml_gpio_enumerate_uid::arch::x86_64::acpi::aml::scan::skip_name_string]: loop body 0:
-    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 384:14-384:48
+    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 394:14-394:48
     Visibility: public -/
 @[rust_loop_body]
 def arch.x86_64.acpi.aml.scan.skip_name_string_loop.body
@@ -59,7 +59,7 @@ def arch.x86_64.acpi.aml.scan.skip_name_string_loop.body
   else ok (done i)
 
 /-- [nonos_m_arch_x86_64_acpi_aml_gpio_enumerate_uid::arch::x86_64::acpi::aml::scan::skip_name_string]: loop 0:
-    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 384:14-384:48
+    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 394:14-394:48
     Visibility: public -/
 @[rust_loop]
 def arch.x86_64.acpi.aml.scan.skip_name_string_loop
@@ -69,7 +69,7 @@ def arch.x86_64.acpi.aml.scan.skip_name_string_loop
     i
 
 /-- [nonos_m_arch_x86_64_acpi_aml_gpio_enumerate_uid::arch::x86_64::acpi::aml::scan::skip_name_string]:
-    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 378:0-423:1
+    Source: 'src/arch/x86_64/acpi/aml/../../../../../../../../../src/arch/x86_64/acpi/aml/scan.rs', lines 388:0-433:1
     Visibility: public -/
 def arch.x86_64.acpi.aml.scan.skip_name_string
   (data : Slice Std.U8) (at1 : Std.Usize) : Result (Option Std.Usize) := do

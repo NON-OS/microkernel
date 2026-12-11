@@ -62,13 +62,13 @@ structure arch.x86_64.iommu.unit.enable.release.Released where
   translation : Bool
 
 /-- [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_protected_regions::closure]
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 45:9-45:63 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 47:9-47:63 -/
 @[reducible]
 def arch.x86_64.iommu.unit.enable.release.release_protected_regions.closure :=
   arch.x86_64.iommu.unit.access.RemapUnit
 
 /-- [nonos_m_arch_x86_64_iommu_unit_enable_release::arch::x86_64::iommu::unit::enable::release::release_from_firmware::closure]
-    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 61:13-61:67 -/
+    Source: 'src/arch/x86_64/iommu/unit/enable/../../../../../../../../../../src/arch/x86_64/iommu/unit/enable/release.rs', lines 65:13-65:67 -/
 @[reducible]
 def arch.x86_64.iommu.unit.enable.release.release_from_firmware.closure :=
   arch.x86_64.iommu.unit.access.RemapUnit

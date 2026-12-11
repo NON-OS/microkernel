@@ -20,7 +20,7 @@ noncomputable section
 namespace nonos_m_arch_x86_64_mmio_order_access
 
 /-- [nonos_m_arch_x86_64_mmio_order_access::arch::x86_64::mmio_order::access::read_relaxed]:
-    Source: 'src/arch/x86_64/mmio_order/../../../../../../../../src/arch/x86_64/mmio_order/access.rs', lines 28:0-31:1 -/
+    Source: 'src/arch/x86_64/mmio_order/../../../../../../../../src/arch/x86_64/mmio_order/access.rs', lines 26:0-30:1 -/
 def arch.x86_64.mmio_order.access.read_relaxed
   {T : Type} (coremarkerCopyInst : core.marker.Copy T) (ptr : ConstRawPtr T) :
   Result T
@@ -28,7 +28,7 @@ def arch.x86_64.mmio_order.access.read_relaxed
   core.ptr.read_volatile ptr
 
 /-- [nonos_m_arch_x86_64_mmio_order_access::arch::x86_64::mmio_order::access::write_relaxed]:
-    Source: 'src/arch/x86_64/mmio_order/../../../../../../../../src/arch/x86_64/mmio_order/access.rs', lines 42:0-45:1 -/
+    Source: 'src/arch/x86_64/mmio_order/../../../../../../../../src/arch/x86_64/mmio_order/access.rs', lines 39:0-43:1 -/
 def arch.x86_64.mmio_order.access.write_relaxed
   {T : Type} (coremarkerCopyInst : core.marker.Copy T) (ptr : MutRawPtr T)
   (value : T) :
