@@ -59,15 +59,18 @@ impl Looks {
         (self.tone, self.grade.room, self.neon.kept.room) = ((theme, moving), room, room);
     }
 
-    /// Let go what only the looks not shown keep: the layer of the model while a
-    /// neon look shows, the neon city buffers and caches while another does.
+    /// Let go the layer of the model while a neon look shows. The neon city
+    /// buffers are kept while another look shows, because each is a block
+    /// the size of its picture and a heap that let them go and then held
+    /// other blocks may have no run that large left when a neon look comes
+    /// back; its kept towers, sized to the room of the heap, go.
     pub(super) fn keep_only(&mut self, look: Look) {
         if matches!(look, Look::Neon | Look::Ascii) {
             if self.model.layer_bytes() > 0 {
                 self.model = Renderer::default();
             }
-        } else if self.neon.g.w > 1 {
-            self.neon = Default::default();
+        } else if self.neon.kept.bytes() > 0 {
+            self.neon.kept = Default::default();
         }
     }
 

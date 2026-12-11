@@ -41,6 +41,7 @@ pub(super) struct Last {
     /// The lit picture before the focus, and the soft picture it made.
     pub lit: Vec<u32>,
     pub soft: Option<Layer>,
+    pub scratch: super::relight_scratch::Scratch,
 }
 
 #[derive(Default)]
@@ -114,7 +115,9 @@ impl Relight {
                 kept.depth.copy_from_slice(&g.depth);
                 kept.kind.copy_from_slice(&g.kind);
                 kept.lift.copy_from_slice(&g.lift);
-                self.last = Some(Last { g: kept, wet, bloom: b, depths: d, focus, lit, soft });
+                let scratch = Default::default();
+                self.last =
+                    Some(Last { g: kept, wet, bloom: b, depths: d, focus, lit, soft, scratch });
             }
         }
     }

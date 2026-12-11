@@ -59,6 +59,7 @@ pub mod plate;
 pub mod present;
 pub mod prism;
 pub mod relight;
+mod relight_scratch;
 mod relight_step;
 pub mod render;
 pub mod roof;

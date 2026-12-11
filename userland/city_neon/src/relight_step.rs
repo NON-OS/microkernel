@@ -27,6 +27,7 @@ use super::gbuf::Gbuf;
 use super::layer_part::{redo, tiles};
 use super::light::{compose_some, depths};
 use super::relight::{finish, same_row, Last};
+use super::relight_scratch::Scratch;
 use super::wet::reflect_columns;
 
 fn split(c: u32) -> [u32; 3] {
@@ -35,8 +36,11 @@ fn split(c: u32) -> [u32; 3] {
 
 pub(super) fn step(mut l: Last, g: &Gbuf, out: &mut [u32]) -> Last {
     let (w, h) = (g.w, g.h);
-    let mut dirty = alloc::vec![false; w * h];
-    let mut changed = Vec::new();
+    // The lists of the frame, their room kept from the frame before (Scratch).
+    let Scratch { mut dirty, mut changed, mut tight, mut wide, mut moved } =
+        core::mem::take(&mut l.scratch);
+    (dirty.clear(), changed.clear(), tight.clear(), wide.clear(), moved.clear());
+    dirty.resize(w * h, false);
     let mut rows = alloc::vec![false; h];
     for y in (0..h).filter(|&y| !same_row(g, &l.g, y)) {
         rows[y] = true;
@@ -66,7 +70,6 @@ pub(super) fn step(mut l: Last, g: &Gbuf, out: &mut [u32]) -> Last {
         }
     }
     // Each bloom layer, in the tiles over a changed source pixel.
-    let (mut tight, mut wide) = (Vec::new(), Vec::new());
     let t = &mut l.bloom.tight;
     for r in tiles(changed.iter().map(|&i| ((i % w) / 2, (i / w) / 2)), (t.w, t.h), 4) {
         redo(t, &|i| split(g.emit[i]), (w, h), r, &[2, 2], &mut tight);
@@ -88,7 +91,7 @@ pub(super) fn step(mut l: Last, g: &Gbuf, out: &mut [u32]) -> Last {
     // the sharp band reads (focus::read_rows).
     let mut blend = dirty.clone();
     if let Some(s) = &mut l.soft {
-        let (lit, mut moved) = (&l.lit, Vec::new());
+        let lit = &l.lit;
         let lit_again = super::dirty_runs::cells(&dirty, w);
         let read = super::focus::read_rows(s, h);
         for r in
@@ -107,5 +110,6 @@ pub(super) fn step(mut l: Last, g: &Gbuf, out: &mut [u32]) -> Last {
         l.g.kind[r.clone()].copy_from_slice(&g.kind[r.clone()]);
         l.g.lift[r.clone()].copy_from_slice(&g.lift[r]);
     }
+    l.scratch = Scratch { dirty, changed, tight, wide, moved };
     l
 }

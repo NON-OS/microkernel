@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The heap of the City at 4K: each look D steps to, drawn and graded at
-//! 3836x1994 (the window a 3840x2160 screen leaves it) with its decoration
+//! 3840x2160 (the whole screen, the most a full screen window paints) with its decoration
 //! moving and the trail on, holds at most what the 128 MiB heap leaves the
 //! looks, the trail kept under the neon looks. The frame itself is the
 //! the surface of the window, mapped, not the heap.
 
 use nonos_toolkit::design::city_theme::CITY_THEMES;
 
-use super::counted::{from_now, live, peak};
+use super::counted::{blocks, from_now, live, peak, LARGE_BLOCK};
 use super::neon::neon_city;
 use crate::city::looks::{Look, Looks};
 
-const W: u32 = 3836;
-const H: u32 = 1994;
+const W: u32 = 3840;
+const H: u32 = 2160;
 const MIB: isize = 1 << 20;
 /// Frames a look is drawn; CITY_4K_FRAMES=220 fills the kept towers.
 const FRAMES: u64 = 6;
@@ -60,8 +60,10 @@ const CAP: isize = 128 * MIB;
 /// (its city, recordings, timeline and HUD), taken generously.
 const RESERVE: isize = 16 * MIB;
 const OTHER: isize = 24 * MIB;
-/// The least the heap keeps free at the peak of any look.
-const HEADROOM: isize = 8 * MIB;
+/// The least the heap keeps free at the peak of any look. The caches fill to the
+/// budget reserve and the lists of a frame spend into it, so a look peaks
+/// above the cap less the reserve by design, never past the heap.
+const HEADROOM: isize = 4 * MIB;
 
 #[test]
 fn every_look_at_4k_holds_within_the_heap() {
@@ -77,4 +79,35 @@ fn every_look_at_4k_holds_within_the_heap() {
             assert!(held >= trail, "{look} at 4K let the {trail} MiB trail go: held {held} MiB");
         }
     }
+}
+
+/// Once each look has drawn, D round the looks again asks for no block of
+/// a MiB or more: every buffer the size of a picture is kept from the first
+/// round, so a heap that has since held other blocks is never asked for a
+/// run that large again. The largest block any look asks for is the trail.
+#[test]
+fn a_second_round_of_the_looks_asks_for_no_large_block() {
+    let room = |used: isize| Some((CAP - OTHER - used - RESERVE).max(0) as usize);
+    let (city, mut looks) = (neon_city(), Looks::default());
+    let mut px = vec![0u32; (W * H) as usize];
+    let theme = CITY_THEMES.iter().position(|t| t.persist > 0).unwrap_or(0);
+    let base = live();
+    let mut round = |deco: u64, looks: &mut Looks| {
+        from_now();
+        let mut look = Look::Ascii;
+        for n in 0..4u64 {
+            for f in 0..3 {
+                looks.before(theme, true, room(live() - base));
+                let at = (city.t_ms, deco + (n * 3 + f) * 16);
+                looks.draw(look, &city, at, (&mut px, W as usize), (W, H)).unwrap();
+                looks.grade.apply(&CITY_THEMES[theme], (&mut px, W as usize), (W, H), true);
+            }
+            look = look.next();
+        }
+        blocks()
+    };
+    let (largest, _) = round(0, &mut looks);
+    assert_eq!(largest, (W * H * 4) as usize, "the trail is the largest block");
+    let (largest, large) = round(1 << 20, &mut looks);
+    assert_eq!(large, 0, "the second round asked for {large} blocks of {LARGE_BLOCK} B or more, the largest {largest}");
 }

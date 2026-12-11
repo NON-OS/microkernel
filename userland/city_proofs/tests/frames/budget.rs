@@ -16,8 +16,9 @@
 
 //! The City within its heap: with no room for its caches the neon city keeps
 //! no tower sprite and no sea and draws the same picture; the looks let go
-//! what only the look not shown keeps; the grade keeps no trail it has no
-//! room for, the frame then graded as with motion off.
+//! what only the look not shown keeps, but for the buffers of the neon city; the
+//! grade keeps no trail it has no room for, the frame then graded as with
+//! motion off.
 
 use city_neon::iso::TILE;
 use city_neon::Neon;
@@ -53,13 +54,10 @@ fn the_looks_let_go_what_the_look_not_shown_keeps() {
     assert!(looks.model.layer_bytes() > 0);
     looks.draw(Look::Neon, &city, at, (&mut px, w as usize), (w, h)).unwrap();
     assert_eq!(looks.model.layer_bytes(), 0, "the model's layer kept under the neon look");
-    assert!(looks.neon.g.w > 1);
+    assert!(looks.neon.g.w > 1 && looks.neon.kept.bytes() > 0);
     looks.draw(Look::Blueprint, &city, at, (&mut px, w as usize), (w, h)).unwrap();
-    assert_eq!(
-        (looks.neon.g.w, looks.neon.kept.bytes()),
-        (1, 0),
-        "the neon city kept under the blueprint"
-    );
+    assert_eq!(looks.neon.kept.bytes(), 0, "the kept towers held under the blueprint");
+    assert!(looks.neon.g.w > 1, "the neon city's buffers kept, for its return");
 }
 
 #[test]

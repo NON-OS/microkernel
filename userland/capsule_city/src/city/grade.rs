@@ -23,28 +23,19 @@ use alloc::vec::Vec;
 pub use nonos_toolkit::design::city_theme::tone;
 use nonos_toolkit::design::city_theme::CityTheme;
 
-/// `now` with `last` kept at `persist` of 256, channel by channel: the brighter
-/// of the two, so a lit cell fades over frames instead of going out at once.
-pub fn persist(now: u32, last: u32, persist: u32) -> u32 {
-    let ch = |s: u32| {
-        let held = ((last >> s) & 0xFF) * persist / 256;
-        ((now >> s) & 0xFF).max(held) << s
-    };
-    ch(16) | ch(8) | ch(0)
-}
-
-/// `c` at `k` of 256 of its brightness.
-pub fn scale(c: u32, k: u32) -> u32 {
-    let ch = |s: u32| ((((c >> s) & 0xFF) * k / 256) & 0xFF) << s;
-    ch(16) | ch(8) | ch(0)
-}
+#[path = "grade_ink.rs"]
+mod ink;
+pub use ink::{persist, scale};
 
 /// What the grade keeps between frames: the last graded frame, for the trail,
-/// held only while the decoration moves.
+/// held only while the decoration moves; and the trail of the other size it
+/// grades at (those of the neon picture, those of the frame), so a look switch takes back
+/// a trail already made rather than a new block the size of the frame.
 #[derive(Default)]
 pub struct Grade {
     last: Vec<u32>,
     size: (usize, usize),
+    other: (Vec<u32>, (usize, usize)),
     /// A picture graded at its own size (`small`), and whether the frame it
     /// is laid into is graded already, so the next `apply` leaves it.
     pub(super) copy: Vec<u32>,
@@ -75,7 +66,7 @@ impl Grade {
             return;
         }
         if !moving && self.size != (0, 0) {
-            (self.last, self.size) = (Vec::new(), (0, 0));
+            (self.last, self.size, self.other) = Default::default();
         }
         let trail = moving && theme.persist > 0 && self.ready(w, h);
         for y in 0..h {
@@ -102,15 +93,20 @@ impl Grade {
         }
     }
 
-    /// Whether the buffer of the trail is the size of the frame, made so with room for
-    /// it and SPARE; held, let go under SPARE. Without it, no trail.
+    /// Whether the buffer of the trail is the size of the frame, the other size taken
+    /// back, else made so with room for it and SPARE (the other then kept);
+    /// held, both let go under SPARE. Without it, no trail.
     fn ready(&mut self, w: usize, h: usize) -> bool {
+        if self.size != (w, h) {
+            core::mem::swap(&mut self.last, &mut self.other.0);
+            core::mem::swap(&mut self.size, &mut self.other.1);
+        }
         let short = |need: usize| self.room.is_some_and(|r| r < need);
         if self.size == (w, h) && !short(SPARE) {
             return true;
         }
         if short(w * h * 4 + SPARE) {
-            (self.last, self.size) = (Vec::new(), (0, 0));
+            (self.last, self.size, self.other) = Default::default();
             return false;
         }
         self.last.clear();

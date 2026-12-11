@@ -16,7 +16,7 @@
 //! The heap a test thread holds: every allocation this binary makes goes
 //! through the system allocator and is counted on the thread that made it,
 //! so a test reads what its own frames keep, whatever runs beside it, and
-//! the most they held at once.
+//! the most they held at once, and the largest single blocks they asked for.
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
@@ -26,6 +26,19 @@ struct Counted;
 thread_local! {
     static LIVE: Cell<isize> = const { Cell::new(0) };
     static PEAK: Cell<isize> = const { Cell::new(0) };
+    static LARGEST: Cell<usize> = const { Cell::new(0) };
+    static LARGE: Cell<usize> = const { Cell::new(0) };
+}
+
+/// A block at least this large is counted as a large one.
+pub const LARGE_BLOCK: usize = 1 << 20;
+
+/// A block of `size` asked for: the largest, and the large ones, counted.
+fn asked(size: usize) {
+    let _ = LARGEST.try_with(|l| l.set(l.get().max(size)));
+    if size >= LARGE_BLOCK {
+        let _ = LARGE.try_with(|l| l.set(l.get() + 1));
+    }
 }
 
 fn count(by: isize) {
@@ -41,6 +54,7 @@ fn count(by: isize) {
 unsafe impl GlobalAlloc for Counted {
     unsafe fn alloc(&self, l: Layout) -> *mut u8 {
         count(l.size() as isize);
+        asked(l.size());
         // SAFETY: `l` is the layout of the caller, nonzero in size as `alloc` requires.
         unsafe { System.alloc(l) }
     }
@@ -53,6 +67,7 @@ unsafe impl GlobalAlloc for Counted {
 
     unsafe fn realloc(&self, p: *mut u8, l: Layout, size: usize) -> *mut u8 {
         count(size as isize - l.size() as isize);
+        asked(size);
         // SAFETY: `p` came from `System` with `l`; `size` is the caller, nonzero.
         unsafe { System.realloc(p, l, size) }
     }
@@ -71,7 +86,15 @@ pub fn peak() -> isize {
     PEAK.with(Cell::get)
 }
 
-/// Start the high-water mark again from what the thread holds now.
+/// The largest block asked for, and how many of LARGE_BLOCK or more, since
+/// `from_now` was last called.
+pub fn blocks() -> (usize, usize) {
+    (LARGEST.with(Cell::get), LARGE.with(Cell::get))
+}
+
+/// Start the high-water mark and the block counts again from now.
 pub fn from_now() {
     PEAK.with(|p| p.set(live()));
+    LARGEST.with(|l| l.set(0));
+    LARGE.with(|l| l.set(0));
 }
