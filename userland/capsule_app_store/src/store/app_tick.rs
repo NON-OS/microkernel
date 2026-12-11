@@ -16,7 +16,9 @@
 
 //! One tick of the store: the catalogue, a moving install, the fetcher, what is unasked.
 
+use super::super::asked::Asked;
 use super::super::fill_step::Step;
+use super::super::local_start::silent;
 use super::super::state::State;
 
 pub(super) fn tick(state: &mut State) -> bool {
@@ -34,7 +36,18 @@ pub(super) fn tick(state: &mut State) -> bool {
         state.asked = None;
     }
     let filled = state.fill() == Step::Shown;
-    moved || others || fetched || filled
+    moved || others || fetched || filled || gave_up(state)
+}
+
+/// A start the Terminal did not answer in time is said once, and Enter
+/// asks again; a late answer to it is then dropped unread.
+fn gave_up(state: &mut State) -> bool {
+    if !silent(state.starting, super::super::fill_step::now_ms()) {
+        return false;
+    }
+    state.starting = None;
+    state.asked = Some(Asked::TerminalSilent);
+    true
 }
 
 /// Every few seconds, every Linux listing: an install the Terminal asked

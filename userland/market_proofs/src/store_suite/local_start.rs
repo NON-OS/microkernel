@@ -24,7 +24,8 @@ use nonos_terminal_start::{answer, Status};
 
 use super::fixture::listing;
 use crate::store::listing::Listing;
-use crate::store::local_start::{heard, local, said, Local, Pending, NO_TERMINAL, WAITING};
+use crate::store::local_start::{heard, local, said, silent, Local, Pending, ANSWER_MS};
+use crate::store::local_start::{NO_TERMINAL, SILENT, WAITING};
 
 fn shown(id: &[u8], vouched: bool, ready: Option<bool>) -> Listing {
     let mut l = listing(id, b"App");
@@ -62,7 +63,7 @@ fn every_other_listing_keeps_what_enter_did() {
 
 #[test]
 fn only_the_answer_to_the_request_awaited_is_read() {
-    let p = Pending { seq: 7, terminal: 40 };
+    let p = Pending { seq: 7, terminal: 40, sent_ms: 0 };
     let started = answer(7, Status::Started);
     assert_eq!(heard(Some(p), 40, &started), Some(0));
     assert_eq!(heard(Some(p), 41, &started), None, "a stray sender");
@@ -91,4 +92,15 @@ fn each_answer_reads_as_its_own_sentence() {
     each.sort_unstable();
     each.dedup();
     assert_eq!(each.len(), 7, "no two answers read alike");
+}
+
+#[test]
+fn a_start_unanswered_for_ten_seconds_is_given_up_and_said() {
+    let p = Some(Pending { seq: 7, terminal: 40, sent_ms: 1_000 });
+    assert!(!silent(p, 1_000));
+    assert!(!silent(p, 1_000 + ANSWER_MS - 1));
+    assert!(silent(p, 1_000 + ANSWER_MS));
+    assert!(!silent(None, u64::MAX), "nothing awaited is never silent");
+    assert!(!silent(p, 0), "a clock behind the send is not past the time");
+    assert_eq!(SILENT, b"the Terminal did not answer: press Enter to ask again");
 }
