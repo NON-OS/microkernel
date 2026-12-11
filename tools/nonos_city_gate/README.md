@@ -55,6 +55,16 @@ internet: the cities go through net.nym to the Nym mixnet.
 Each guest serial log and `[CITY-AGORA]` lines are kept, the second
 beside `--out` with `.peer`.
 
+## Art directions
+
+    tools/nonos-city-gate --shots --size 3840x2160 --out gate/shots.json --smp 4
+
+Opens the City over its 16-agent recorded log and, after `--warm` seconds,
+takes a screendump of each look it can draw (the model city, the neon
+megacity, the Blueprint schematic), pressing D between them. The shots are
+`shots-<look>-<size>.png` beside `--out`; the key line on each names its
+look.
+
 ## Exit
 
 0 with the result printed as JSON; 1 with the reason when the image does

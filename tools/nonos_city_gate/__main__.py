@@ -22,7 +22,8 @@ the City paints over --window seconds from its [CITY-FT] lines. With
 rewinds 30 s, forks, opens the fork from the recordings and reads the
 City [CITY-REC] verdict on the replay. With --agora it boots a second
 guest from the worktree --peer-at, both with --net nat; the second city
-pastes the address of the first and visits it over Nym. It writes the result, the QEMU
+pastes the address of the first and visits it over Nym. With --shots it takes
+a screendump of each art direction after --warm seconds. It writes the result, the QEMU
 command, the serial log and the lines it read beside --out. Run it from the
 repository root."""
 
@@ -32,6 +33,7 @@ import sys
 
 from .agora import run_agora
 from .recorder import run_recorder
+from .shots import run_shots
 from .run import run
 
 
@@ -48,13 +50,21 @@ def main(argv=None):
     gate = p.add_mutually_exclusive_group()
     gate.add_argument("--recorder", action="store_true", help="the recorder gate, not the frame rate")
     gate.add_argument("--agora", action="store_true", help="the Agora gate between two guests")
+    gate.add_argument("--shots", action="store_true", help="a screendump of each art direction")
     p.add_argument("--peer-at", help="with --agora: a second worktree the other guest runs from")
     p.add_argument("--live", type=int, default=90, help="seconds on the live city before rewinding")
     args = p.parse_args(argv)
     try:
         if args.agora and not args.peer_at:
             raise ValueError("--agora needs --peer-at, a second worktree")
-        out = run_agora(args) if args.agora else run_recorder(args) if args.recorder else run(args)
+        if args.agora:
+            out = run_agora(args)
+        elif args.recorder:
+            out = run_recorder(args)
+        elif args.shots:
+            out = run_shots(args)
+        else:
+            out = run(args)
     except (TimeoutError, ValueError, RuntimeError) as e:
         print(f"nonos-city-gate: {e}", file=sys.stderr)
         return 1
