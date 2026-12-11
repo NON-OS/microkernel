@@ -75,8 +75,8 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
     };
     let mut marks = None;
     if app.hud.mode == Mode::Street {
-        let (scene, owner) = (&mut app.scene, &app.feet.owner);
-        marks = Some(street(scene, owner, city, at, fb.pixels, stride, (w as usize, h as usize)));
+        let (scene, owner, size) = (&mut app.scene, &app.feet.owner, (w as usize, h as usize));
+        marks = Some(street(scene, owner, city, (at, deco), fb.pixels, stride, size));
     } else {
         match app.looks.draw(app.look, city, (at, deco), (fb.pixels, stride), (w, h)) {
             Ok(()) => super::look_lines::painted(&mut app.look_said, app.look, (w, h)),
@@ -107,7 +107,7 @@ fn street(
     scene: &mut Scene,
     owner: &Owner,
     city: &City,
-    at: u64,
+    (at, deco): (u64, u64),
     px: &mut [u32],
     stride: usize,
     (w, h): (usize, usize),
@@ -115,7 +115,7 @@ fn street(
     let k = (h / 240).max(2);
     let (sw, sh) = (w / k, h / k);
     scene.below = BELOW + hud::foot() as i64 / k as i64;
-    scene.render(city, at, owner, sw, sh);
+    scene.render_with(city, (at, deco), owner, sw, sh);
     let o = ((w - sw * k) / 2, (h - sh * k) / 2);
     scene.canvas.present(px, stride, (w, h), o, k);
     let on = |v: i64, o: usize| (o as i64 + v * k as i64) as i32;

@@ -44,7 +44,7 @@ pub fn figures(
     city: &City,
     figs: &[Figure],
     owner: &Owner,
-    now: u64,
+    deco: u64,
     v: View,
 ) {
     let View { cam, ground } = v;
@@ -53,7 +53,7 @@ pub fn figures(
         let a = &city.agents[f.agent];
         let builder = a.role == Role::Builder;
         let moves = if builder { &art.builder } else { &art.worker };
-        let beat = now / 90 + f.agent as u64 * 3;
+        let beat = deco / 90 + f.agent as u64 * 3;
         let (img, frame) = match f.running {
             true => (&moves.run, beat % 8),
             false => (&moves.idle, 0),

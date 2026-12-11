@@ -90,8 +90,22 @@ impl Scene {
     }
 
     /// Draws the street at `now` as it stands around `owner` into a picture
-    /// `w` by `h` street pixels.
+    /// `w` by `h` street pixels. The figures' strides move with `now` too, as
+    /// a replay draws them.
     pub fn render(&mut self, city: &City, now: u64, owner: &Owner, w: usize, h: usize) {
+        self.render_with(city, (now, now), owner, w, h);
+    }
+
+    /// As `render`, with where each figure stands drawn at the records'
+    /// clock `now` and its running stride at `deco`, a clock of its own.
+    pub fn render_with(
+        &mut self,
+        city: &City,
+        (now, deco): (u64, u64),
+        owner: &Owner,
+        w: usize,
+        h: usize,
+    ) {
         self.lay_out(city);
         if self.canvas.w != w || self.canvas.h != h {
             self.canvas = Canvas::new(w.max(1), h.max(1));
@@ -101,7 +115,7 @@ impl Scene {
         self.figures = agents(city, &self.street, now);
         let (c, v) = (&mut self.canvas, View { cam: self.cam, ground: g });
         backdrop(c, &self.art, city, &self.street, v);
-        figures(c, &self.art, city, &self.figures, owner, now, v);
+        figures(c, &self.art, city, &self.figures, owner, deco, v);
         lamps(c, &self.art, &self.street, v);
         markers(c, city, &self.figures, v);
     }
