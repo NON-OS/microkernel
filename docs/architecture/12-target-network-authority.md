@@ -96,7 +96,7 @@ enum Scope {
 // and for Scope::Box the destination is in the list. Otherwise EACCES.
 ```
 
-The exact encodings of the call arguments and answers are in `abi/syscalls.toml` and the ABI documentation; the table above states what each answer means.
+The exact encodings of the arguments of the call and answers are in `abi/syscalls.toml` and the ABI documentation; the table above states what each answer means.
 
 ### What the fronts are now trusted for
 
@@ -115,7 +115,7 @@ A separate grant service is the target once capabilities exist, for these reason
 - **The fronts go back to their narrow trust.** They carry streams for whoever holds a capability to them, and enforce the destination list attached to a badge. Reading Linux policy, the measured-set read capability and the family binding leave the processes that parse untrusted network input.
 - **The decision becomes a separate proof target.** netgrant has no network stack and no parser of network input. `linux_net_grant` becomes its core and can be proved alone, without the onion, TLS and SOCKS code around it.
 - **One authority for every network grant.** The installer role holds Network to reach package mirrors ([`src/userspace/capsule_linux/roles.rs:35-49`](../../src/userspace/capsule_linux/roles.rs#L35-L49 "INSTALL")). With netgrant it receives a factory scoped to the mirror hosts; without it, each front would grow a second kind of grant.
-- **Revocation replaces the generation.** Ending a family revokes its factory and every stream derived from it through the derivation tree of the kernel. The generation counter is the interim stand-in for that revocation, and it goes away with `MkFamilyFact`.
+- **Revocation replaces the generation.** Ending a family revokes its factory and every stream derived from it through the kernel derivation tree. The generation counter is the interim stand-in for that revocation, and it goes away with `MkFamilyFact`.
 
 **Why the interim does without it.** Without capability transfer netgrant can hand the personality nothing it could use. It would have to proxy every stream, or each front would have to ask it on every open: a hop per stream for no gain in isolation. Placing the decision in the fronts is the right choice for the kernel of the today.
 
@@ -151,7 +151,7 @@ Kernel support needed: endpoint badges, capability transfer over IPC, `Revoke`, 
 | Use the network for a guest whose program lacks `NET_ANON` | Yes, if its own check fails, for any guest of that run | No: the front finds no row for the family | No: it has no factory for that family |
 | Reach a destination outside the list of a box run | Yes, if its own check fails | No: the front checks the row | No: the front checks the list of the badge |
 | Keep a grant after the family ends | n/a | No: the generation no longer matches | No: the factory is revoked |
-| Use the grant of one guest for another guest of the same family | n/a | Yes | Yes. The personality multiplexes its guests, and separating them is its job, as it is for their files. This is the residual trust |
+| Use one guest grant for another guest of the same family | n/a | Yes | Yes. The personality multiplexes its guests, and separating them is its job, as it is for their files. This is the residual trust |
 | Restart to gain the network | Yes, through `MkLinuxRunNet` | Not needed: `MkLinuxRunNet`, the `app.linux.run.net` and `app.linux.term.net` roles and the terminal ticket are deleted | As interim |
 
 ## Migration

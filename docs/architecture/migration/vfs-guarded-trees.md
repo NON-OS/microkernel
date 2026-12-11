@@ -28,7 +28,7 @@ Every new operation that walks the store is a new chance to forget. The class is
 
 ## Target design
 
-**A client namespace is the capability it holds.** vfs keeps one store but every request is interpreted relative to a namespace root, and the API of the store cannot walk outside a root.
+**A client namespace is the capability it holds.** vfs keeps one store but every request is interpreted relative to a namespace root, and the store API cannot walk outside a root.
 
 - **Namespaces.** A namespace is a root directory node plus rights (read, write, create, install). The Linux personality family trees, the private directory of each guest family and the home of each app are separate namespaces. The files of the user (what the file manager shows) are a namespace whose root does not contain `/linux-home` or `/linux-private`: those trees are siblings of it in the store, not children.
 - **Store API.** Every store operation takes a `&Namespace` and starts its walk at the root node of the namespace. There is no operation that iterates all files. `search`, `dirstat`, `usage`, `list`, `journal` and `copy` are written against a subtree by construction, so a handler that forgets a check can reach the namespace of only the caller.
@@ -36,7 +36,7 @@ Every new operation that walks the store is a new chance to forget. The class is
 - **Identity.** In the target, each namespace is a badged endpoint capability vfs mints; the badge selects the namespace. Before the object model exists, a namespace table in vfs maps a kernel-stamped sender pid to its namespaces, written only by init over a separate admin endpoint.
 - **The private run directories** leave the shared store. They are cleared at the end of every run (`docs/userland/linux-personality.md` describes this), so they belong in memory the personality owns: a per-run ramfs instance, or the personality own memory. That removes both the shared-store size caps and the guarded tree `/linux-private`.
 - **The kernel-internal client** and the sender-0 trust path are deleted; nothing in the kernel needs to read files.
-- **The Linux trees get their own store.** `/linux-home` and the family trees move to a second store partition with a capacity drawn from the volume once, at install or on first boot, and fixed thereafter. Every accounting operation (usage, free space, the 8,192-file limit) is per store, so the user store figures never include a Linux file, and the occupancy of the Linux store is visible only to its own namespaces. A fixed reservation inside one store cannot do this, because the number of families and per-app homes varies; a separate partition with a fixed size can.
+- **The Linux trees get their own store.** `/linux-home` and the family trees move to a second store partition with a capacity drawn from the volume once, at install or on first boot, and fixed thereafter. Every accounting operation (usage, free space, the 8,192-file limit) is per store, so the user store figures never include a Linux file, and the Linux store occupancy is visible only to its own namespaces. A fixed reservation inside one store cannot do this, because the number of families and per-app homes varies; a separate partition with a fixed size can.
 - **Free space for ordinary capsules** is the user store: used bytes, used names and its capacity, where its capacity is the capacity of the volume less the fixed size of the Linux partition. That subtraction is a constant set at install, so it reveals nothing about what the Linux trees hold or when they change. The file manager and the disk bars of the terminal show the user store; the personality reports the figures of its partition to its guests (as `statfs`) from the Linux store.
 
 ## Interface specification
@@ -66,7 +66,7 @@ bitflags! { struct NsRights: u16 { READ = 1; WRITE = 2; CREATE = 4; INSTALL = 8;
 
 - The caller-pid prefix in every payload (`split_caller`, [`userland/capsule_vfs/src/server/handlers/util.rs:77-86`](../../../userland/capsule_vfs/src/server/handlers/util.rs#L77-L86 "split_caller")) is removed. The namespace comes from the sender (interim) or the badge (target).
 - Paths stay absolute strings, now absolute within the namespace.
-- A client bound to several namespaces (the personality: its family tree, the home of the guest) selects one with a `u32` namespace index in the request header, which vfs checks against the bindings of the sender.
+- A client bound to several namespaces (the personality: its family tree, the guest home) selects one with a `u32` namespace index in the request header, which vfs checks against the bindings of the sender.
 - Errors: `EACCES` when the sender has no binding for the namespace or lacks the right; `ENOENT` for any path outside it, never a different error, so nothing outside a namespace is distinguishable from absence.
 
 ### Store API
@@ -96,7 +96,7 @@ To make "cannot walk outside a root" structural, the flat `files: Vec<File>` bec
 4. **Introduce the node tree and namespaces in the store**, with one namespace, `/`, bound to every FileSystem holder. No behaviour changes.
    *Invariant*: every operation returns what it returned before. *Test*: the full `fs_proofs` suite.
 5. **Split the stores and the namespaces.** The Linux trees move to their own store partition with a fixed capacity; `OP_USAGE` and every other accounting operation answer per store. Init creates the user namespace over the user store, one namespace per Linux family tree and per app home over the Linux store, and binds them: the file manager and other FileSystem holders to the user namespace, the personality to its family trees and homes. `guarded` and `touches` stay as a second check.
-   *Invariant*: no client bound only to the user namespace can name, list, search, count or copy anything in a Linux tree, and the usage figures of the user store do not change when a Linux file is written. *Test*: a test that writes a guarded file and checks that `OP_USAGE` for a user-namespace client is unchanged; the step-1 regression tests, now passing with the filters disabled in a test build, which shows the isolation is structural.
+   *Invariant*: no client bound only to the user namespace can name, list, search, count or copy anything in a Linux tree, and the user store usage figures do not change when a Linux file is written. *Test*: a test that writes a guarded file and checks that `OP_USAGE` for a user-namespace client is unchanged; the step-1 regression tests, now passing with the filters disabled in a test build, which shows the isolation is structural.
 6. **Badged namespace capabilities.** When endpoints and capability transfer exist, vfs mints one badged capability per namespace; init hands them out; the admin endpoint `Bind` and the kernel `mk_cap_check` for FileSystem and ForeignExec are removed from vfs.
    *Invariant*: as step 5. *Test*: as step 5, plus a test that a capability for one namespace cannot be used for another.
 

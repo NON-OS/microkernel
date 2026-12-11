@@ -12,12 +12,12 @@ Types: `H` is a `CapHandle` (`u32`), `Va` a user virtual address, `Rights` a `u1
 |---|---|---|
 | `KCPY` | `cap_copy(src: H, dst: H, rights: Rights)` | A derived copy into the empty slot `dst` of the table of the caller; rights only shrink; refused if the class is outside the class mask of the table |
 | `KMNT` | `cap_mint(src: H, dst: H, rights: Rights, badge: Badge)` | As `cap_copy`, with a badge; only from an unbadged endpoint or notification |
-| `KMOV` | `cap_move(src: H, dst: H)` | To the empty slot `dst` of the table of the caller; what was derived from it follows it |
+| `KMOV` | `cap_move(src: H, dst: H)` | To the empty slot `dst` of the table of the caller itself; what was derived from it follows it |
 | `KDEL` | `cap_delete(h: H)` | Remove one slot; what was derived from it hangs off its own parent |
 | `KRVK` | `cap_revoke(h: H)` | Delete every capability derived from `h`, in every process |
 | `KIDN` | `cap_identify(h: H, out: Va)` | Write kind, rights and badge of `h` |
 
-These six act on the table of the caller and name both slots, as
+These six act on the table of the caller itself and name both slots, as
 `Formal.Cap` `copy`, `mint`, `move`, `delete` and `revoke` steps do. A
 capability reaches another process only by IPC transfer: a `send` through
 an endpoint held with `Grant` carrying it into a slot the receiver named
@@ -51,7 +51,7 @@ one landed at 8; `KWAI` writes the bits at a third argument, since a
 64-bit word does not fit beside a negative errno. IPC state is per thread in
 the kernel: any number of the threads of a process may be blocked at once, each
 acting on the table of its process, and a delete, move or revoke that empties
-the slot a thread waits through cancels that the call of the thread. `Formal.Cap`
+the slot a thread waits through cancels the call of that thread. `Formal.Cap`
 keeps it per thread as well: `Ipc.space` names the table each thread acts
 on, `Step.threadJoin` and `Step.threadLeave` add and end a thread, and a
 the caller of table step is any running thread acting on that table (`Acts`).
@@ -99,7 +99,7 @@ the caller of table step is any running thread acting on that table (`Acts`).
 | `KDCR` | `dev_config_read(d: H, off: u16, width: u8) -> u32` | Allow-listed config read |
 | `KDCW` | `dev_config_write(d: H, off: u16, width: u8, val: u32)` | Allow-listed config write; `BusMaster` and memory-space enable need those rights |
 | `KDBR` | `dev_bar(d: H, bar: u8) -> H` | The BAR as a device MemoryObject (mapped with `KMAP`) or a PortRange |
-| `KDRS` | `dev_reset(d: H)` | FLR or the reset method of the device |
+| `KDRS` | `dev_reset(d: H)` | FLR or the device reset method |
 | `KIOA` | `iommu_attach(dom: H, d: H)` | Attach a device to a domain |
 | `KIOM` | `iommu_map(dom: H, iova: u64, m: H, offset: u64, pages: u32, perms: u32)` | Map a MemoryObject for DMA |
 | `KIRB` | `irq_bind(src: H, n: H, bit: u8) -> H` | Bind an interrupt source (INTx, MSI, MSI-X entry) to a notification bit |
@@ -114,7 +114,7 @@ the caller of table step is any running thread acting on that table (`Acts`).
 | `KTMR` | `timer_arm(n: H, bit: u8, deadline_ns: u64)` | One-shot timer onto a notification |
 | `KTAD` | `time_adjust(clock: H, delta_ns: i64)` | Needs the TimeSet class |
 | `KPWR` | `power(pwr: H, op: u32)` | Reset, S5 or sleep, after the RAM wipe |
-| `KRND` | `random(buf: Va, len: u32)` | the RNG of the kernel, at most 256 bytes a call |
+| `KRND` | `random(buf: Va, len: u32)` | The kernel RNG, at most 256 bytes a call |
 | `KDBG` | `debug_write(dbg: H, buf: Va, len: u32)` | Serial console |
 
 The clock page is a read-only MemoryObject every process receives at start; reading time needs no call.
@@ -128,7 +128,7 @@ The clock page is a read-only MemoryObject every process receives at start; read
 | IPC and services (11) | `KSND`, `KCAL`, `KRCV`, `KRPY`; service lookup and registration move to the names service |
 | Memory (2) | `KMEM`, `KMAP`, `KUNM`, `KPRT` |
 | Process, thread, spawn, session, stdio (24) | `KPRC`, `KSTA`, `KVRD`, `KKIL`, `KTHC`, `KEXT`, `KYLD`, futex; capsule load and verify go to init and verifier; process statistics, terminals and stdio go to procmgr |
-| Foreign process (20) | Thread register and resume calls, `KACP`, `KMAP` and `KPRT` on the address space of the guest; the syscall-redirect endpoint replaces `MkForeignWait` and `MkForeignReply`; `MkLinuxRunNet` is deleted ([12-target-network-authority.md](12-target-network-authority.md)) |
+| Foreign process (20) | Thread register and resume calls, `KACP`, `KMAP` and `KPRT` on the guest address space; the syscall-redirect endpoint replaces `MkForeignWait` and `MkForeignReply`; `MkLinuxRunNet` is deleted ([12-target-network-authority.md](12-target-network-authority.md)) |
 | Device broker (27) | Eight device calls plus `KMAP`; per-access port I/O and the hypervisor pass-throughs become PortRange and MemoryObject capabilities |
 | ACPI, platform, NUMA (33) | The acpi service, using MemoryObjects of firmware tables, PortRanges and the power capability |
 | Storage, data volume, user files (15) | The volume and storage services |

@@ -2,7 +2,7 @@
 
 The audit (`NON-OS/auditing` at `0f5e792`) has 16 published findings, all open (`findings/published/README.md` in that repository). Each was read in full. For each: the boundary it shows failing, using the six trust boundaries of the audit (firmware to kernel, kernel to capsule, capsule to capsule, capsule to device, machine to network, build to release); what the target design does to its class; and whether its in-place fix stays necessary after the migration.
 
-"Removes the class" means the target makes the whole family of bugs impossible or harmless at the boundary, by construction. "Moves" means the same code, with the same kind of bug, runs elsewhere with less authority. "Unrelated" means the finding is about something the shape of the kernel does not touch: a process, a document, a cryptographic parameter or another component.
+"Removes the class" means the target makes the whole family of bugs impossible or harmless at the boundary, by construction. "Moves" means the same code, with the same kind of bug, runs elsewhere with less authority. "Unrelated" means the finding is about something the kernel shape does not touch: a process, a document, a cryptographic parameter or another component.
 
 ## Summary
 
@@ -32,7 +32,7 @@ Seven of the sixteen sit on the boundaries of the kernel, on the capsule-to-caps
 ### NKA-2026-020: the relocator writes capsule-chosen bytes across a frame boundary
 
 - **What fails.** Ring 0 performs a store whose address and value a capsule ELF chooses. `apply_relative_relocations` checks `r_offset` only against the writable `PT_LOAD` range in virtual terms, translates one address and stores eight bytes through the direct map ([`src/elf/loader/core/relocate.rs:113-122`](../../src/elf/loader/core/relocate.rs#L113-L122 "r_offset")). An unaligned offset near the end of a page spills into the physically next frame, which the ascending order of the allocator and `populate_page` allocating the data frame before any table frame can make a page-table frame ([`src/elf/loader/core/load_segment/populate_page.rs:34`](../../src/elf/loader/core/load_segment/populate_page.rs#L34 "populate_page")).
-- **Target.** Ring 0 never writes bytes chosen by a capsule image into a frame while loading. Capsules self-relocate in their own address space before they hold any capability ([migration/elf-loading.md](migration/elf-loading.md)); a bad relocation faults the capsule. The loader in userland maps file bytes into frames through ordinary mappings, so even a loader bug writes the frames of only the child.
+- **Target.** Ring 0 never writes bytes chosen by a capsule image into a frame while loading. Capsules self-relocate in their own address space before they hold any capability ([migration/elf-loading.md](migration/elf-loading.md)); a bad relocation faults the capsule. The loader in userland maps file bytes into frames through ordinary mappings, so even a loader bug writes only the frames of the child.
 - **In-place fix.** The page-safe store primitive for every kernel write into another address space stays necessary: after the migration, ring 0 still copies IPC messages into a receiver, serves `copy_to_user` and copies for the foreign-process peer operations. The loader-specific alignment check is deleted with the loader. The frame-adjacency hazard is answered separately by a page-table frame pool ([07-target-object-model.md](07-target-object-model.md)).
 
 ### NKA-2026-021: `e_entry` overflow panics the kernel; the RELRO walk is unbounded under a global lock

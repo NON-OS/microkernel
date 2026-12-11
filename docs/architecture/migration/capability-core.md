@@ -8,7 +8,7 @@ Target design: [07-target-object-model.md](../07-target-object-model.md) (Table,
 
 Nothing in the kernel calls it. The capabilities of a process are still a 44-bit word (`src/capabilities/types/defs.rs`), and `sys_cap_grant`, `sys_cap_revoke` and `sys_cap_check` (`src/syscall/microkernel/capability/handlers.rs`) set, clear and test bits of it. The refinement theorems therefore hold of code no image runs; [formal/SCOREBOARD.md](../../../formal/SCOREBOARD.md) says so.
 
-Two properties of the data of the core keep it out of the kernel as written:
+Two properties of the core data keep it out of the kernel as written:
 
 | Property | Where | Cost |
 |---|---|---|

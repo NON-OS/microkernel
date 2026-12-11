@@ -27,7 +27,7 @@ None of these needs ring 0 after boot. Each is a command buffer written to the T
 
 ## The boundary failure
 
-NKA-2026-006 is a failure at the firmware-to-kernel boundary, and the kernel is not where it fails. Anyone who can send TPM commands with the default empty owner and index authorisation, for example by booting another operating system, can increment the counter (raising the floor until every shipped kernel is refused), undefine the base (resetting the floor to 0), or define the base first with a value of their choosing. The audit reproduced all three against `swtpm` with the code of the loader.
+NKA-2026-006 is a failure at the firmware-to-kernel boundary, and the kernel is not where it fails. Anyone who can send TPM commands with the default empty owner and index authorisation, for example by booting another operating system, can increment the counter (raising the floor until every shipped kernel is refused), undefine the base (resetting the floor to 0), or define the base first with a value of their choosing. The audit reproduced all three against `swtpm` with the code of the loader itself.
 
 The part of the kernel is small: its read path assumes the indices it reads are those of the bootloader, and authorises the read with an empty password. That assumption is what the attack breaks.
 
@@ -49,10 +49,10 @@ So an owner index is deleted with `TPM2_NV_UndefineSpace` under the owner author
 Before NØNOS is installed, the owner authorisation is empty, so anyone can define `0x01000022` or `0x01000023` first. The loader therefore never trusts an index it finds: it reads the public area of each index with `TPM2_NV_ReadPublic` and compares the name of the index with the name of its own definition. The name is `nameAlg` followed by the hash of the public area, which holds the index handle, `nameAlg`, the attributes, `authPolicy` and `dataSize`; the TPM returns the public area and its name together, and the loader checks both.
 
 - **A different name is refused.** The floor is then unreadable, and the rule of the today applies: refuse under a profile that requires a TPM, boot with protection off otherwise. The installer reports it.
-- **An equal name with `TPMA_NV_WRITTEN` clear is adopted.** The index is exactly the definition of the loader and holds nothing yet, so the loader writes it as on a fresh TPM.
+- **An equal name with `TPMA_NV_WRITTEN` clear is adopted.** The index is exactly the definition of the loader itself and holds nothing yet, so the loader writes it as on a fresh TPM.
 - **`TPMA_NV_WRITTEN` set means the write policy was satisfied.** For both indices that policy is the loader-bound one above, so a squatter cannot have written either. For the counter, written means incremented under it.
 - **The state bits are part of the name.** `TPMA_NV_WRITTEN` and, for the base, `TPMA_NV_WRITELOCKED` change the attributes and with them the name. The loader compares the public area with those state bits masked, or equivalently holds the expected name for each allowed state (unwritten; written; written and locked).
-- **What a squatter keeps.** It can still undefine the index, which is the deletion case again, closed by the owner authorisation. It chose the `authValue`; with `POLICYWRITE` that opens no write, and with `AUTHREAD` a non-empty value only makes the read of the loader fail. That is a refusal to boot or an unprotected boot, never a rollback.
+- **What a squatter keeps.** It can still undefine the index, which is the deletion case again, closed by the owner authorisation. It chose the `authValue`; with `POLICYWRITE` that opens no write, and with `AUTHREAD` a non-empty value only makes the loader read fail. That is a refusal to boot or an unprotected boot, never a rollback.
 
 #### When the owner authorisation is already taken
 
@@ -81,7 +81,7 @@ The new counter index avoids redefining a live index whose attributes cannot be 
 
 ### The TPM service
 
-The `tpm` userland service holds the locality-0 page of the TPM as a device MemoryObject, received from devmgr, and the ACPI TPM2 table as a read-only MemoryObject from acpi (today the transport reads the start method from that table, `src/security/tpm/transport/detect.rs`). It serialises every command, as the kernel `transact` lock does today, and serves:
+The `tpm` userland service holds the TPM locality-0 page as a device MemoryObject, received from devmgr, and the ACPI TPM2 table as a read-only MemoryObject from acpi (today the transport reads the start method from that table, `src/security/tpm/transport/detect.rs`). It serialises every command, as the kernel `transact` lock does today, and serves:
 
 ```rust
 enum TpmRequest {
@@ -155,9 +155,9 @@ MkTpmOwner(op, flags) -> state word or errno          interim: deleted in step 3
 
 Every key the kernel derives (the machine keys, the device secret, the volume keys and the local-build keys) comes from `TPM2_CreatePrimary` under `TPM_RH_OWNER` ([`src/security/tpm/machine_key/create.rs:39`](../../../src/security/tpm/machine_key/create.rs#L39 "TPM_RH_OWNER"), reused by `src/security/tpm/device_secret/authorized.rs:51`), authorised today by the empty owner password. Changing the owner authorisation alone would refuse every one of those derivations, and the data volume would never open again. The primary policy keeps exactly one command open under the owner hierarchy: after the seal, the kernel creates its primaries through a policy session that satisfies `PolicyCommandCode(CreatePrimary)`. The storage seed does not change, so every derived key keeps its value and no volume is migrated. `NV_UndefineSpace`, `NV_DefineSpace`, `EvictControl`, `HierarchyControl` and `Clear` stay closed.
 
-The loader never takes ownership on its own: after a deliberate clear, for example to hand the TPM to another system, NØNOS boots with the shadow protection and seals again only if the person reinstalls and agrees.
+The loader never takes ownership on its own: after a deliberate clear, for example to hand the TPM to another system, NØNOS boots with the protection of the shadow and seals again only if the person reinstalls and agrees.
 
-The floor shadow, a plaintext field of the header of the data volume:
+The floor shadow, a plaintext field of the data volume header:
 
 ```
 offset   fixed, in the header plaintext part
@@ -165,7 +165,7 @@ magic    u32le 0x5744_4853   /* "SHDW" */
 index    u64le               /* highest rollback index accepted by this installation */
 ```
 
-The sequence changes of the bootloader in `nonos-bootloader/src/security/tpm_nv/floor_seq.rs`: on finding the old indices and not the new ones, define the new pair and set the new base to the new counter less the old floor; from then on read and increment only the new pair; take the floor as the larger of the TPM floor and the shadow; after verifying a kernel, raise the TPM counter to its index as today. The handoff gains the accepted rollback index.
+The bootloader sequence changes in `nonos-bootloader/src/security/tpm_nv/floor_seq.rs`: on finding the old indices and not the new ones, define the new pair and set the new base to the new counter less the old floor; from then on read and increment only the new pair; take the floor as the larger of the TPM floor and the shadow; after verifying a kernel, raise the TPM counter to its index as today. The handoff gains the accepted rollback index.
 
 ## Migration steps
 
@@ -175,14 +175,14 @@ The sequence changes of the bootloader in `nonos-bootloader/src/security/tpm_nv/
    *Invariant*: after any TPM reset on an installed machine, a kernel below the shadow is refused and the current kernel boots and restores the TPM floor. *Test*: under `swtpm`, raise the floor to 5, clear the TPM, offer index 4 (refused) and then index 5 (boots; the floor reads 5 again). The kernel read of the new pair (`src/security/tpm/boot_reads/floor.rs`, now `0x01000022` and `0x01000023`, still an empty-password index read) lands in the same step, and the floor of the verdict equals the log line of the loader.
 3. **The tpm service.** Ship the userland service holding the locality-0 page, with the command builders of the today moved into a `no_std` crate. Move `MkDeviceSecret`, `MkEnroll`, `MkAttestDoc`, `CryptoMachineKey` and the volume and the key derivations of local build to it, one at a time; each kernel call stays until its last user moves.
    *Invariant*: every key derived is the same bytes as before (same label, same PCR policy). *Test*: derive each key both ways in a test build and compare; open an existing data volume.
-4. **Boot verdict to userland, PCR 14 at locality 1.** The attest service computes the boot verdict through the tpm service; init gates the boot set on it. The PCR 14 extend moves of the kernel from the full driver to the minimal locality-1 command path, fed from the append-only measurement log.
+4. **Boot verdict to userland, PCR 14 at locality 1.** The attest service computes the boot verdict through the tpm service; init gates the boot set on it. The kernel PCR 14 extend moves from the full driver to the minimal locality-1 command path, fed from the append-only measurement log.
    *Invariant*: the same PCR 14 value for the same boot set, in the same order. *Test*: quote PCR 14 before and after for a fixed boot set.
 5. **Remove the rest of the kernel TPM code.** Delete `src/security/tpm` apart from the extend path, `src/security/boot`, `src/security/capsule_measure` and `src/security/attest_doc`; the kernel maps only the locality-1 page.
    *Invariant*: the only TPM command ring 0 sends is `PCR_Extend` of PCR 14. *Test*: a kernel build contains one TPM command code, `0x182`; boot, receipts and nsh attestation verify through the service.
 
 ## Does the in-place fix stay necessary?
 
-Yes. It is the fix: the authorisations on the owner and lockout hierarchies, the write and increment policies, the name check and the shadow are what stop a local TPM user, wherever the code that reads the floor runs. Moving the read to userland neither helps nor hurts. The remediation of the audit, `POLICY_DELETE` on the base, cannot be applied to an owner index, as above.
+Yes. It is the fix: the authorisations on the owner and lockout hierarchies, the write and increment policies, the name check and the shadow are what stop a local TPM user, wherever the code that reads the floor runs. Moving the read to userland neither helps nor hurts. The remediation of the audit itself, `POLICY_DELETE` on the base, cannot be applied to an owner index, as above.
 
 ## Risks
 

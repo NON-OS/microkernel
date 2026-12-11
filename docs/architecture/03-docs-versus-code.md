@@ -1,6 +1,6 @@
 # Where the documents and the code disagree
 
-The project documents under `docs/internals/`, `docs/kernel/`, `docs/abi/` and the comments in the code were read as claims and checked against the code at `551bbd34`. These are the disagreements that bear on the architecture. In each case the code is what runs; the document or comment is what a reader is told.
+The documents of the project under `docs/internals/`, `docs/kernel/`, `docs/abi/` and the comments in the code were read as claims and checked against the code at `551bbd34`. These are the disagreements that bear on the architecture. In each case the code is what runs; the document or comment is what a reader is told.
 
 | # | Claim | Where it is made | What the code does | Where |
 |---|---|---|---|---|

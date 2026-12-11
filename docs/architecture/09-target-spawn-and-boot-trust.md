@@ -1,6 +1,6 @@
 # Target kernel: spawn and boot trust
 
-How a capsule comes to run once ELF parsing and attestation verification leave ring 0, how the kernel still knows what runs, and how it trusts the answer of a userland verifier. The per-finding migration steps are in [migration/elf-loading.md](migration/elf-loading.md) and [migration/spawn-gate.md](migration/spawn-gate.md).
+How a capsule comes to run once ELF parsing and attestation verification leave ring 0, how the kernel still knows what runs, and how it trusts a userland verifier answer. The per-finding migration steps are in [migration/elf-loading.md](migration/elf-loading.md) and [migration/spawn-gate.md](migration/spawn-gate.md).
 
 ## Today
 
@@ -23,7 +23,7 @@ sequenceDiagram
 
 1. `spawn_verified` refuses an image built without the capsule and applies the boot profile ([`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:27-31`](../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L27-L31 "spawn_verified")).
 2. `preflight::run` verifies the identity certificate against the baked trust anchor (`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:35-38`), measures the ELF once with BLAKE3 (`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:54`), verifies the manifest and its publisher signature against that measurement, the target triple, the requested capabilities and the declared endpoints (`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:55-66`), applies the image ceiling (`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:70-74`), and checks the attestation trailer against the measurement and the manifest required capabilities, under the vendor root first and then enrolled roots (`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:80-85`, [`src/security/capsule_attest/verify.rs:44-73`](../../src/security/capsule_attest/verify.rs#L44-L73 "verify_capsule_digest")).
-3. `install` creates the process, loads the ELF with the loader of the kernel (`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:100`), installs the capabilities trimmed by the boot profile (`src/kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs:24-41`), maps stacks and the clock page, registers endpoints, records the measurement in the attestation registry and queues the process (`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:90-128`).
+3. `install` creates the process, loads the ELF with the kernel loader (`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:100`), installs the capabilities trimmed by the boot profile (`src/kernel_core/process_spawn/capsule_spawn/runner/install/install_caps.rs:24-41`), maps stacks and the clock page, registers endpoints, records the measurement in the attestation registry and queues the process (`src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs:90-128`).
 
 The binding between what was measured and what runs is implicit: the same kernel function holds the bytes it hashed and the bytes it copies into frames. A store-loaded capsule takes the same path through `MkCapsuleLoad` (`src/syscall/microkernel/capsule_load/handle.rs:55`).
 
@@ -98,7 +98,7 @@ Three ways to pay less were weighed:
 |---|---|---|
 | Hash once per sealed object and reuse, as above | Yes: the kernel computes every digest it records | About 150 lines (a digest array per sealed object) |
 | A bounded SIMD region: save the FPU state, run BLAKE3 SSE4.1 or AVX2 path compiled for that one function, restore | Yes | About 200 lines, plus the review burden of the only vector code in ring 0 and the FPU save on that path |
-| The verifier hashes and the kernel checks only a commitment | No: the record would be the claim of the verifier, and a compromised verifier could make it describe other bytes | Least |
+| The verifier hashes and the kernel checks only a commitment | No: the record would be the verifier claim, and a compromised verifier could make it describe other bytes | Least |
 
 The first is the design: it removes repeated hashing, which is most of the cost of the today, and keeps the measurement trustworthy. The second can be added if first-start hashing of large images still matters after measurement. The third is rejected, because the measurement record is the one fact the kernel guarantees independently of every userland component ([05-trusted-computing-base.md](05-trusted-computing-base.md)).
 
@@ -120,7 +120,7 @@ A compromised loader cannot make a different image run: the start is refused. A 
 The verifier cannot verify itself, and init must exist before anything can be spawned.
 
 - **init** is a flat image inside the signed kernel image: a fixed header (magic, entry offset, up to four segments with offset, size, memory size, address and permissions) produced and checked by the build. The kernel maps it without an ELF parser and records its digest. Its bytes are covered by the bootloader signature over the kernel image ([`nonos-bootloader/src/kernel_verify/verify.rs:34`](../../nonos-bootloader/src/kernel_verify/verify.rs#L34 "verify_kernel_crypto")), so the kernel is not parsing untrusted input.
-- **The pinned set** is a table in the kernel image of `(D_load, class_set)` for the components that cannot be verified by the verifier: the verifier itself, and optionally devmgr and names. `process_create` accepts, in place of a verdict, a request naming a pinned entry; `process_start` then requires `D_load` to equal the pinned digest. `VerdictAuthority` is granted only to the process started from the pinned entry of the verifier.
+- **The pinned set** is a table in the kernel image of `(D_load, class_set)` for the components that cannot be verified by the verifier: the verifier itself, and optionally devmgr and names. `process_create` accepts, in place of a verdict, a request naming a pinned entry; `process_start` then requires `D_load` to equal the pinned digest. `VerdictAuthority` is granted only to the process started from the verifier pinned entry.
 - **The boot package** replaces the 422 `baked_trust!` and 147 `include_bytes!` sites: one section of the kernel image holding the ELF, certificate, manifest and trailer of every boot capsule, plus the spawn plan of init as data. The kernel hands init a sealed, read-only MemoryObject over it and never parses it. Because the section is inside the signed kernel image, its integrity is the integrity of the kernel.
 
 ### Store-loaded capsules
@@ -129,7 +129,7 @@ Today `MkCapsuleLoad` copies the four artefacts from the installer and runs the 
 
 ### Linux guests
 
-Unchanged in shape. The personality already parses and maps guest ELFs in userland (`userland/capsule_linux/src/linux/image/load.rs`, `userland/capsule_linux/src/linux/image/segment.rs`) and verifies guest programs through the verification calls of the kernel (`userland/capsule_linux/src/linux/attest_publisher.rs`, `userland/capsule_linux/src/linux/attest_local.rs`). In the target those calls go to the verifier; guests keep class mask 0 (`src/process/foreign/spawn_guest.rs:42`).
+Unchanged in shape. The personality already parses and maps guest ELFs in userland (`userland/capsule_linux/src/linux/image/load.rs`, `userland/capsule_linux/src/linux/image/segment.rs`) and verifies guest programs through the kernel verification calls (`userland/capsule_linux/src/linux/attest_publisher.rs`, `userland/capsule_linux/src/linux/attest_local.rs`). In the target those calls go to the verifier; guests keep class mask 0 (`src/process/foreign/spawn_guest.rs:42`).
 
 ## Boot trust
 
@@ -160,9 +160,9 @@ What each party can then do:
 | Withhold or forge a quote | A forged quote fails the AK signature check; a withheld one is a denial of service |
 | Report a different log | Detected: the log must replay to the quoted PCR 14, and the root of the kernel `R_n` is in the measurement table, which the verifier can also read through the report of attest |
 
-What the root guarantees of the kernel on its own, without the TPM: the sequence of every image that started, with its digests, since boot, as observed by the kernel. What the quote adds: that this sequence ran on this machine after this measured boot chain (PCRs 0 to 7) and that the kernel itself was the measured one. The binding between them is the replay: a verifier recomputes PCR 14 from the log entries and compares it with the quoted value, as the receipt and nsh verifiers do today.
+What the kernel root guarantees on its own, without the TPM: the sequence of every image that started, with its digests, since boot, as observed by the kernel. What the quote adds: that this sequence ran on this machine after this measured boot chain (PCRs 0 to 7) and that the kernel itself was the measured one. The binding between them is the replay: a verifier recomputes PCR 14 from the log entries and compares it with the quoted value, as the receipt and nsh verifiers do today.
 
-Whether locality 1 is available depends on the TPM interface of the platform; where it is not, the kernel extends at locality 0 and the tpm service must be stopped from mapping the TPM page while the extend runs of the kernel, which reintroduces a shared lock. [14-open-questions.md](14-open-questions.md) keeps this as a platform check.
+Whether locality 1 is available depends on the platform TPM interface; where it is not, the kernel extends at locality 0 and the tpm service must be stopped from mapping the TPM page while the kernel extend runs, which reintroduces a shared lock. [14-open-questions.md](14-open-questions.md) keeps this as a platform check.
 
 ## The rule for kernel-recorded facts
 

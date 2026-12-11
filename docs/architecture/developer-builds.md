@@ -43,7 +43,7 @@ its x86_64 assembly.
 `nonos-ci/arch-reach/cfg-x86_64.txt` and `arch-x86_64-uses.txt` are edited
 only in a commit whose message names each row it changes, and each file
 header says so. A row moves when the code it describes moves, so a refactor
-that takes a file out of a ledger is that the change of the file, not a ledger tidy-up.
+that takes a file out of a ledger is the change of that file, not a ledger tidy-up.
 
 ## The compiler `nonos dev build` runs (A2.2)
 
@@ -52,7 +52,7 @@ compiles on the machine. The compiler is the pinned nightly: rustc
 and cargo 1.94.0-nightly of 2026-01-16, the build Rust publishes for
 `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl`, run under the
 Linux personality. Beside them goes a sysroot for `x86_64-nonos-user` built
-ahead of time from the std of this tree (`toolchain/nonos-std`) by the same
+ahead of time from this tree std (`toolchain/nonos-std`) by the same
 nightly, so rustc on the machine finds `std` for the NØNOS target without
 `-Zbuild-std`, and rust-lld links. `tools/nonos_rust_sysroot` makes it:
 std and the crates under it with their bitcode kept, the std startup object
@@ -96,7 +96,7 @@ and wrote an ELF image. It makes both tags before it writes anything, so a
 failed build leaves `out/` as it was (`command/builtin/dev/built.rs`). The
 Rust template carries `.cargo/config.toml`, naming the target and
 `-Zunstable-options`. Rust builds today; the other languages say they are
-not built on the machine yet. The Terminal of a development image holds
+not built on the machine yet. A development image Terminal holds
 LocalSign and ProcessSpawn, which only a development seal grants
 (`CAPSULE_DEV_OPTIONAL_CAPS`), so it tags what it built and starts it:
 `nonos dev run NAME` starts `out/NAME` in the local form of MkProcSpawn, its start
