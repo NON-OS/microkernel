@@ -216,11 +216,16 @@ runs it. INVARIANTS.md has the invariant tests.
 - Try: profit from rounding; pay a contract less than it records.
 - Stops it: fee parts sum exactly to the fee (proved by halmos), dust goes
   to the treasury; every pull checks the amount that arrived; no path sends
-  zero.
+  zero: NoxFlow refuses a zero pull or send with `ZeroAmount` before the
+  token is called, so a zero channel, top-up, bond top-up or bounty is
+  refused by name and not by the token.
 - Tests: `check_feePartsSumExactlyToTheFee` (halmos),
   `testFuzz_feePartsSumAndStayUnderTheCap`, `test_aPullThatArrivesShortIsRefused`,
   `test_aTransferFeeIsRefusedUntilTheContractIsExempt` (fork),
-  `test_theTokenRefusesZeroAndAFreeSaleSendsNone`.
+  `test_theTokenRefusesZeroAndAFreeSaleSendsNone`,
+  `test_aChannelOfZeroIsRefused`, `test_aTopUpOfZeroIsRefused`,
+  `test_aBondTopUpOfZeroIsRefused`, `test_aBountyOfZeroIsRefused`,
+  `test_theFlowItselfMovesNoZero`.
 
 **X13 Blacklist, stuck funds and unbounded loops** (A1, A6).
 - Try: block others' payouts with a blacklisted address; lock funds
