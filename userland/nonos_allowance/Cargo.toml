@@ -1,0 +1,19 @@
+# NØNOS userland: nonos_allowance
+#
+# What an agent may spend: the allowance of each agent (a NOX limit, the
+# recipients it may pay, the key it pays from), the check the keyring makes
+# before it signs the transfer of an agent, the log of every spend it refused,
+# and the wire of the three allowance ops. Pure: the keyring mounts it, and
+# so do its proofs, so the rule proved is the rule enforced.
+
+[package]
+name = "nonos_allowance"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
