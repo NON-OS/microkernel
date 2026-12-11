@@ -21,6 +21,7 @@ use crate::special::{partition, Piece};
 use crate::vocab::{Vocab, CONTROL, USER_DEFINED};
 use crate::{bpe, bytes, pre, TextError};
 use alloc::vec::Vec;
+use core::ops::Range;
 use tide_engine::gguf::Gguf;
 
 pub struct Tokenizer {
@@ -37,6 +38,12 @@ impl Tokenizer {
 
     /// The tokens of `text`, BOS first when the vocabulary adds it.
     pub fn encode(&self, text: &str) -> Vec<u32> {
+        self.encode_marked(text, &[])
+    }
+
+    /// `encode`, with no special token read inside a range of `plain`: the
+    /// ranges `Template::render_marked` gives for what each speaker wrote.
+    pub fn encode_marked(&self, text: &str, plain: &[Range<usize>]) -> Vec<u32> {
         let v = &self.vocab;
         let mut out = Vec::new();
         if let (true, Some(bos)) = (v.add_bos, v.bos) {
@@ -44,7 +51,7 @@ impl Tokenizer {
         }
         let named: Vec<(u32, &str)> =
             self.specials.iter().map(|i| (*i, v.texts[*i as usize].as_str())).collect();
-        for p in partition(text, &named) {
+        for p in partition(text, &named, plain) {
             match p {
                 Piece::Token(id) => out.push(id),
                 Piece::Text(r) => {

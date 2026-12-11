@@ -17,6 +17,7 @@
 //! the chat formats.
 mod bpe;
 mod chat;
+mod chat_marked;
 mod pre;
 mod pre_cases;
 mod pre_ds;

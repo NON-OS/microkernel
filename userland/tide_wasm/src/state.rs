@@ -70,7 +70,10 @@ impl State {
     /// The user message `text` as the template lays out a turn.
     pub fn chat(&mut self, text: &str) -> Option<u32> {
         let ids = match self.template {
-            Some(t) => self.tok.encode(&t.render(&[Message { role: "user", text }], true)),
+            Some(t) => {
+                let (turn, plain) = t.render_marked(&[Message { role: "user", text }], true);
+                self.tok.encode_marked(&turn, &plain)
+            }
             None => self.tok.encode(text),
         };
         let first = self.start(ids);
