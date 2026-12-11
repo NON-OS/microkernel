@@ -28,6 +28,8 @@ mod fitted;
 mod gate;
 #[cfg(feature = "gate")]
 mod gate_call;
+#[cfg(feature = "gate")]
+mod gate_run;
 mod host;
 mod memory;
 mod server;

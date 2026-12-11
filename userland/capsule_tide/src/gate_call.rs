@@ -68,6 +68,22 @@ pub fn body<B: Body>(bytes: &[u8]) -> Result<B, i32> {
 /// The models of the gate, smallest first.
 const TIERS: [&str; 3] = ["qwen3-1.7b", "qwen3-4b", "qwen3-8b"];
 
+/// The model set `tier`, opened whole, with no fitted model.
+pub fn open_tier(
+    host: &mut TideHost,
+    s: &mut Service,
+    tier: &str,
+) -> Result<(&'static Entry, ModelInfo), (&'static str, i32)> {
+    let entry =
+        MODELS.iter().find(|e| e.tier == tier).ok_or(("catalogue", tide_abi::errno::ENOENT))?;
+    let sha = entry.digest().ok_or(("catalogue", tide_abi::errno::EINVAL))?;
+    let open =
+        OpenModel { model_sha256: sha, fitted_sha256: [0; 32], adapter_sha256: [0; 32], flags: 0 };
+    let info =
+        call(s, host, Op::OpenModel, &open, &[]).and_then(|b| body(&b)).map_err(|e| ("open", e))?;
+    Ok((entry, info))
+}
+
 /// The first of the models of the gate larger than `mem` MiB that opens: one
 /// the disk does not carry answers ENOENT, and the next is tried.
 pub fn open_larger(
@@ -75,23 +91,15 @@ pub fn open_larger(
     s: &mut Service,
     mem: u64,
 ) -> Result<(&'static Entry, ModelInfo), (&'static str, i32)> {
-    let mut last = tide_abi::errno::ENOENT;
+    let mut last = ("open", tide_abi::errno::ENOENT);
     for tier in TIERS {
-        let Some(entry) = MODELS.iter().find(|e| e.tier == tier) else { continue };
-        if entry.bytes <= mem << 20 {
-            continue;
-        }
-        let sha = entry.digest().ok_or(("catalogue", tide_abi::errno::EINVAL))?;
-        let open = OpenModel {
-            model_sha256: sha,
-            fitted_sha256: [0; 32],
-            adapter_sha256: [0; 32],
-            flags: 0,
-        };
-        match call(s, host, Op::OpenModel, &open, &[]).and_then(|b| body(&b)) {
-            Ok(info) => return Ok((entry, info)),
-            Err(e) => last = e,
+        match MODELS.iter().find(|e| e.tier == tier) {
+            Some(e) if e.bytes > mem << 20 => match open_tier(host, s, tier) {
+                Ok(opened) => return Ok(opened),
+                Err(e) => last = e,
+            },
+            _ => {}
         }
     }
-    Err(("open", last))
+    Err(last)
 }
