@@ -44,6 +44,14 @@ testing (Q4_K_M, Q8_0 for Qwen3), through the server of llama.cpp.
   (`abi/task_graph.md` section 5); the failing test of a tester is now evidence for the reviewer, shown
   to the coder only when the reviewer rejects.
 
+- **bench4**, with testers' tests as evidence, stopped at 1 of 3: 02-slugify
+  ran out of wall time while a full Lean build loaded the machine beside it (its tester call
+  took 1,614 s), a run that measures nothing; and in 03-caesar-cipher the answer of the tester ran
+  out mid-file, the forge ran the broken file and handed its collection error to the reviewer
+  as evidence, and the reviewer rejected a correct change. A tester file that does not parse
+  is now dropped, and testers are asked for at most six short tests. Nothing else runs on the
+  machine during a benchmark.
+
 How often the test of a tester fails on a change whose sealed tests all pass is measured from the
 logs with `forge testers <runs>`. On the seven runs of bench3 it was 6 of 7 such attempts (85.7%),
 with Qwen3 1.7B as the tester: a weakness of the tester, published as it is, and the reason its
