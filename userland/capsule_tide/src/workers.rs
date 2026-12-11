@@ -19,7 +19,7 @@
 //! call, so no service ever sees the id of a worker in place of those of the engine.
 
 use core::sync::atomic::AtomicU32;
-use nonos_libc::{mk_syscall_raw, WorkerSeat};
+use nonos_libc::{syscall_raw, WorkerSeat};
 use tide_engine::pool::{Crew, Park, Pool};
 
 /// The syscall tag of the kernel, as the numbers table of libc builds it.
@@ -40,11 +40,15 @@ impl Park for Futex {
     fn wait(&self, word: &AtomicU32, expected: u32) {
         // Untimed: the kernel caps the sleep at its safety bound, and the
         // crew looks at the word again on return.
-        mk_syscall_raw(FUTEX_WAIT, [word.as_ptr() as u64, u64::from(expected), 0, 0, 0, 0]);
+        // SAFETY: the kernel only reads the u32 at `word`, an AtomicU32 borrowed for the call; it
+        // never writes it.
+        unsafe { syscall_raw(FUTEX_WAIT, [word.as_ptr() as u64, u64::from(expected), 0, 0, 0, 0]) };
     }
 
     fn wake_all(&self, word: &AtomicU32) {
-        mk_syscall_raw(FUTEX_WAKE, [word.as_ptr() as u64, u64::from(u32::MAX), 0, 0, 0, 0]);
+        // SAFETY: the kernel takes `word` address only to find its waiters; it neither reads nor
+        // writes the u32.
+        unsafe { syscall_raw(FUTEX_WAKE, [word.as_ptr() as u64, u64::from(u32::MAX), 0, 0, 0, 0]) };
     }
 }
 
