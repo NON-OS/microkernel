@@ -5101,6 +5101,20 @@
   "md": [],
   "signed": []
  },
+ "userland/capsule_tide": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "src/hardware/broker/acpi/dgon_wire.rs",
+   "userland/capsule_tide",
+   "userland/libc",
+   "userland/nonos_hash",
+   "userland/tide_abi",
+   "userland/tide_engine"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/capsule_tide_proofs": {
   "exclude": [],
   "include": [
@@ -8990,6 +9004,17 @@
   "include": [
    ".cargo",
    "userland/nonos_eth_rpc"
+  ],
+  "md": [],
+  "signed": []
+ },
+ "userland/nonos_eventlog": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "abi/event_log.toml",
+   "userland/nonos_eventlog",
+   "userland/nonos_hash"
   ],
   "md": [],
   "signed": []

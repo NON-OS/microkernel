@@ -17,6 +17,7 @@
 //! logits for, keeps the proposals of its draft while they match, and a request
 //! that is done gets its receipt.
 
+use super::events::WaveDone;
 use super::runner::Runner;
 use super::{Engine, WavePlan};
 use crate::sample::sample;
@@ -67,7 +68,11 @@ impl Engine {
         }
         let logits = runner.run(&plan.rows, &plan.tokens, &mut self.kvs, &plan.logits_for)?;
         self.waves += 1;
-        Ok(self.finish(&plan, &logits))
+        let made = self.finish(&plan, &logits);
+        let n = |v: usize| v.min(u32::MAX as usize) as u32;
+        let (sessions, rows, tokens) = (n(plan.riders.len()), n(plan.rows.len()), n(made));
+        self.last_wave = Some(WaveDone { wave: self.waves, sessions, rows, tokens });
+        Ok(made)
     }
 
     fn finish(&mut self, plan: &WavePlan, logits: &[f32]) -> usize {

@@ -18,7 +18,7 @@
 //! the proofs hold to it.
 
 /// What a re-run found.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Verdict {
     /// Every output token, and the count, as the record has them.
     Match,

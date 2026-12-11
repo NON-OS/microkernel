@@ -40,6 +40,7 @@ close_session = 10
 receipt       = 11
 status        = 12
 record        = 13
+replay        = 14
 
 # Interactive sessions are served between waves (one stays fast while the
 # tide runs); wave sessions ride every wave; background sessions ride only
@@ -230,6 +231,27 @@ receipt        = {offset = 88, type = "receipt_v1"}
 [inference_record_v1.digest]
 hash = "blake3"
 domain = "NONOS.engine.inference.v1"
+
+# replay: the call of a jury, added to version 1 with nothing before it
+# changed. The model handle to re-run on, then an inference record head
+# (above), then its n_context and n_output tokens. The engine re-runs the
+# record in a fresh deterministic session and replies [replay_verdict_v1]:
+# matched, and first_diverging, the first output token the re-run gave
+# otherwise or n_output when none. It logs engine_replay
+# (abi/event_log.toml). EINVAL: the streams are not the ones the head
+# names, the record is of a fast-mode request, or it names another model;
+# ENOSYS: it was made with another kernel set. Proof by re-execution.
+[replay_v1]
+size_bytes = 416
+model  = {offset = 0, type = "u64"}
+record = {offset = 8, type = "inference_record_v1"}
+
+[replay_verdict_v1]
+size_bytes = 16
+matched         = {offset = 0,  type = "u32"}
+first_diverging = {offset = 4,  type = "u32"}
+tokens          = {offset = 8,  type = "u32"}
+reserved        = {offset = 12, type = "u32", value = 0}
 
 # status: no body. The counters of the engine since it started.
 [status_v1]

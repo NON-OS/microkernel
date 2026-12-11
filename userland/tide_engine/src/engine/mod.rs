@@ -19,6 +19,7 @@
 //! `Runner` business: resident in memory or riding the tide.
 
 mod draft;
+pub mod events;
 mod finish;
 mod hibernate;
 mod owned;

@@ -16,6 +16,7 @@
 //! The state of the engine: one model, its sessions and their caches, the
 //! receipts of finished requests, and the counters status reports.
 
+use super::events::WaveDone;
 use super::prefix::Prefix;
 use super::Session;
 use crate::kv::KvCache;
@@ -51,6 +52,8 @@ pub struct Engine {
     /// The most rows one wave carries; a longer prompt is written over
     /// several waves, so no layer of a wave runs long.
     pub(super) rows_per_wave: usize,
+    /// The last wave run, until the host takes it (`take_wave`).
+    pub(super) last_wave: Option<WaveDone>,
 }
 
 impl Engine {
@@ -93,12 +96,18 @@ impl Engine {
             accepted: 0,
             prefixes: Vec::new(),
             rows_per_wave: usize::MAX,
+            last_wave: None,
         }
     }
 
     /// Caps the rows a wave carries (at least one); unlimited by default.
     pub fn set_rows_per_wave(&mut self, rows: usize) {
         self.rows_per_wave = rows.max(1);
+    }
+
+    /// The last wave run since the host last asked, for its event log.
+    pub fn take_wave(&mut self) -> Option<WaveDone> {
+        self.last_wave.take()
     }
 
     pub(super) fn session_mut(&mut self, id: u64) -> Result<&mut Session, i32> {

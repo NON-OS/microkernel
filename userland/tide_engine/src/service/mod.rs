@@ -21,6 +21,7 @@
 
 mod dispatch;
 mod host;
+mod jury;
 mod models;
 mod requests;
 mod sessions;

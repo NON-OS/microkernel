@@ -53,6 +53,11 @@ impl Engine {
         self.base.model_sha256
     }
 
+    /// The CPU class the kernels of this engine run, as its receipts name it.
+    pub fn cpu_class(&self) -> tide_abi::CpuClass {
+        self.base.cpu_class
+    }
+
     pub fn receipt(&self, request: u64) -> Result<Receipt, i32> {
         self.receipts
             .iter()
