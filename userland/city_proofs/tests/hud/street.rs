@@ -47,7 +47,7 @@ fn e_goes_into_the_street_and_back_and_tab_and_the_hand_work_there() {
 
 #[test]
 fn the_feet_walk_while_a_key_is_held_at_one_pace() {
-    let city = replay(TERMINAL16);
+    let city = replay(TERMINAL16).expect("the recorded log reads");
     let street = lay(&city, &[60; 7], &[0, 1, 2, 3, 4, 5, 6]);
     let (mut fine, mut coarse) = (Feet::new(), Feet::new());
     assert!(fine.key(KEY_RIGHT, true) && coarse.key('D' as u32, true));
@@ -74,7 +74,7 @@ fn tab_puts_the_owner_just_behind_an_agent_facing_its_way() {
 
 #[test]
 fn the_street_with_its_tags_map_and_display_over_it() {
-    let city = replay(TERMINAL16);
+    let city = replay(TERMINAL16).expect("the recorded log reads");
     let i = (0..city.agents.len()).max_by_key(|&i| city.agents[i].moved_ms).expect("agents");
     let now = city.agents[i].moved_ms + 300;
     let (_, scene) = super::scene_shot(&city, now, &Owner::new());

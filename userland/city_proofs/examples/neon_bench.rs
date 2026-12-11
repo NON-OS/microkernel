@@ -82,7 +82,7 @@ fn run(name: &str, city: &City, (w, h): (usize, usize)) {
 }
 
 fn main() {
-    let city = replay(TERMINAL16);
+    let city = replay(TERMINAL16).expect("the recorded log reads");
     let many = crowded(city.clone());
     for (label, size) in [("1280x720 at 3x", (426, 240)), ("1920x1080 at 3x", (640, 360))] {
         run(label, &city, size);

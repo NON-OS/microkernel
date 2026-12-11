@@ -34,7 +34,7 @@ fn main() {
         .and_then(|s| s.split_once('x').map(|(a, b)| (a.parse().ok(), b.parse().ok())))
         .and_then(|p| Some((p.0?, p.1?)))
         .unwrap_or((1280u32, 720u32));
-    let city = replay(TERMINAL16);
+    let city = replay(TERMINAL16).expect("the recorded log reads");
     let mut px = vec![0u32; (w * h) as usize];
     let mut times = Vec::with_capacity(FRAMES);
     let mut renderer = Renderer::new();

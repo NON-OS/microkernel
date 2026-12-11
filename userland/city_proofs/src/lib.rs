@@ -17,29 +17,26 @@
 //! drawing it into a fresh frame, and the hash of a frame.
 
 use nonos_city::{render, City, Frame};
-use nonos_eventlog::LogReader;
+use nonos_eventlog::{LogError, LogReader};
 
 /// The 16-agent fixture: the tree of capsule_terminal dealt to 16 builders by
 /// `city_feed tree userland/capsule_terminal <log> 16`, a load fixture of
 /// real files, not a record of who wrote them.
 pub const TERMINAL16: &[u8] = include_bytes!("../vectors/terminal16.nevl");
 
-/// The city after every record of `log`, which must read whole.
-pub fn replay(log: &[u8]) -> City {
-    let mut city = City::new();
-    for record in LogReader::new(log).expect("a NEVL header") {
-        city.apply(&record.expect("a record that reads"));
-    }
-    city
+/// The city after every record of `log`, or the first error that stops a
+/// record from reading: a log that does not read draws nothing.
+pub fn replay(log: &[u8]) -> Result<City, LogError> {
+    replay_to(log, usize::MAX)
 }
 
-/// The city after its first `n` records.
-pub fn replay_to(log: &[u8], n: usize) -> City {
+/// The city after the first `n` records of `log`.
+pub fn replay_to(log: &[u8], n: usize) -> Result<City, LogError> {
     let mut city = City::new();
-    for record in LogReader::new(log).expect("a NEVL header").take(n) {
-        city.apply(&record.expect("a record that reads"));
+    for record in LogReader::new(log)?.take(n) {
+        city.apply(&record?);
     }
-    city
+    Ok(city)
 }
 
 /// `city` drawn at `now` into a new w by h frame.

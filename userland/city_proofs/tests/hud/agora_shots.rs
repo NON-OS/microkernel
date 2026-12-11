@@ -28,7 +28,7 @@ use super::shots::slider;
 
 #[test]
 fn the_agora_panel_shows_the_address_the_gate_and_the_peers() {
-    let city = replay(TERMINAL16);
+    let city = replay(TERMINAL16).expect("the recorded log reads");
     let peers = vec![
         PeerLine { name: "harbour city".into(), records: 812, proven: Some(512), refused: false },
         PeerLine { name: String::new(), records: 40, proven: None, refused: true },

@@ -27,7 +27,7 @@ use super::png;
 use super::samples::{context, drawn};
 
 pub fn neon_city() -> City {
-    let mut city = replay(TERMINAL16);
+    let mut city = replay(TERMINAL16).expect("the recorded log reads");
     let t = city.t_ms;
     for e in context().into_iter().chain(drawn().into_iter().map(|(_, e)| e)) {
         city.apply_event(t, &e);

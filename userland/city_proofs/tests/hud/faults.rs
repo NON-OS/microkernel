@@ -59,7 +59,7 @@ fn every_kind_of_failure_says_what_was_being_done() {
 
 #[test]
 fn the_latest_failure_shows_over_the_keys() {
-    let city = replay(TERMINAL16);
+    let city = replay(TERMINAL16).expect("the recorded log reads");
     let draw = |hud: &Hud| {
         let mut px = vec![0u32; 1280 * 720];
         render(&city, city.t_ms, &mut Frame::new(&mut px, 1280, 1280, 720).unwrap());

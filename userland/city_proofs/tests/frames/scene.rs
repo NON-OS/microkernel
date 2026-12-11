@@ -39,7 +39,7 @@ pub fn shot(city: &City, now: u64, owner: &Owner, (w, h): (usize, usize)) -> (Ve
 
 #[test]
 fn the_street_from_the_square_among_the_towers_and_behind_a_runner() {
-    let city = replay(TERMINAL16);
+    let city = replay(TERMINAL16).expect("the recorded log reads");
     let start = Owner::new();
     let (px, scene) = shot(&city, city.t_ms, &start, (1280, 720));
     png::save("scene_square_1280x720", &px, 1280);

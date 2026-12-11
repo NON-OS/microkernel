@@ -24,20 +24,20 @@ use super::samples::{context, drawn};
 
 #[test]
 fn the_fixture_city_at_its_end_and_half_way() {
-    let city = replay(TERMINAL16);
+    let city = replay(TERMINAL16).expect("the recorded log reads");
     assert_eq!(city.agents.len(), 16);
     for (w, h) in [(1280, 720), (1920, 1080), (800, 600)] {
         let px = draw(&city, city.t_ms, w, h);
         png::save(&format!("city_terminal16_{w}x{h}"), &px, w);
     }
-    let half = replay_to(TERMINAL16, 500);
+    let half = replay_to(TERMINAL16, 500).expect("the recorded log reads");
     let px = draw(&half, half.t_ms, 1280, 720);
     png::save("city_terminal16_half_1280x720", &px, 1280);
 }
 
 #[test]
 fn every_landmark_at_work_over_the_fixture() {
-    let mut city = replay(TERMINAL16);
+    let mut city = replay(TERMINAL16).expect("the recorded log reads");
     let t = city.t_ms;
     for e in context().into_iter().chain(drawn().into_iter().map(|(_, e)| e)) {
         city.apply_event(t, &e);

@@ -45,7 +45,7 @@ fn frame_at(city: &City, hud: &Hud, playhead: Playhead, w: u32, h: u32) -> Vec<u
 
 #[test]
 fn every_mode_paints_its_panels_over_the_city() {
-    let mut city = replay(TERMINAL16);
+    let mut city = replay(TERMINAL16).expect("the recorded log reads");
     for (n, suite) in [(1u8, "wire"), (2, "parser")] {
         let sealed = nonos_eventlog::TestSealed { digest: [n; 32], suite };
         city.apply_event(city.t_ms, &nonos_eventlog::Event::TestSealed(sealed));
@@ -73,7 +73,7 @@ fn every_mode_paints_its_panels_over_the_city() {
 
 #[test]
 fn the_display_fits_the_smallest_window() {
-    let city = replay(TERMINAL16);
+    let city = replay(TERMINAL16).expect("the recorded log reads");
     let hud = Hud { mode: Mode::Command, legend: true, ..Hud::new() };
     let px = frame(&city, &hud, 800, 600);
     png::save("city_hud_command_legend_800x600", &px, 800);
@@ -81,7 +81,7 @@ fn the_display_fits_the_smallest_window() {
 
 #[test]
 fn the_slider_says_live_held_and_playing_and_the_lists_show() {
-    let city = replay(TERMINAL16);
+    let city = replay(TERMINAL16).expect("the recorded log reads");
     let end = city.t_ms;
     let mut seen = Vec::new();
     for (playhead, name) in [

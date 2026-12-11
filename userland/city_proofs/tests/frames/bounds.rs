@@ -24,7 +24,7 @@ const PAD: u32 = 0x5A5A_5A5A;
 
 #[test]
 fn any_frame_size_draws_inside_its_rows() {
-    let city = replay(TERMINAL16);
+    let city = replay(TERMINAL16).expect("the recorded log reads");
     for (w, h) in [(1, 1), (2, 3), (37, 19), (333, 77), (64, 480), (1024, 2)] {
         let stride = w as usize + 13;
         let mut px = vec![PAD; stride * h as usize];
