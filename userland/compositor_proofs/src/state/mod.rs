@@ -62,6 +62,8 @@ pub mod scene_remove;
 pub mod scene_submit;
 #[path = "../../../compositor/src/state/twin.rs"]
 pub mod twin;
+#[path = "../../../compositor/src/state/router_rule.rs"]
+pub mod router_rule;
 #[path = "../../../compositor/src/state/trusted_rule.rs"]
 pub mod trusted_rule;
 #[path = "../../../compositor/src/state/visible.rs"]

@@ -14,17 +14,25 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::protocol::Request;
+use crate::protocol::{Request, E_PERM};
+use crate::server::respond;
+use crate::server::router_pid::router_pid;
 use crate::state::cursor_pick::repaint;
+use crate::state::router_rule::admits;
 use crate::state::Context;
 
+/// Only the input router moves or hides the drawn pointer; any other sender
+/// is E_PERM (state/router_rule.rs, NKA-2026-133).
 pub fn handle(
     ctx: &mut Context,
-    _sender_pid: u32,
-    _req: &Request,
+    sender_pid: u32,
+    req: &Request,
     body: &[u8],
-    _tx: &mut [u8],
+    tx: &mut [u8],
 ) -> Result<(), &'static str> {
+    if !admits(sender_pid, router_pid()) {
+        return respond::status(sender_pid, req, E_PERM, tx);
+    }
     let Some(c) = crate::requests::pointer::cursor_update(body) else {
         return Ok(());
     };

@@ -18,6 +18,7 @@
 
 pub(crate) mod band_rig;
 mod band_session_tests;
+mod router_rule_tests;
 mod screenshot_tests;
 mod trusted_capture_tests;
 pub(crate) mod trusted_desk;

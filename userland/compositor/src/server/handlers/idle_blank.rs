@@ -21,19 +21,11 @@
 //! (state/lid_rule.rs); waking draws the whole canvas again, unless the lid
 //! still holds it dark.
 
-use nonos_libc::mk_service_lookup;
-
 use crate::protocol::{Request, E_INVAL, E_PERM};
 use crate::server::respond;
+use crate::server::router_pid::router_pid;
+use crate::state::router_rule::admits;
 use crate::state::Context;
-
-const ROUTER: &[u8] = b"input_router";
-
-fn router_pid() -> Option<u32> {
-    let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(ROUTER.as_ptr(), ROUTER.len(), &mut port, &mut pid);
-    (rc >= 0 && pid != 0).then_some(pid)
-}
 
 pub fn handle(
     ctx: &mut Context,
@@ -42,7 +34,7 @@ pub fn handle(
     body: &[u8],
     tx: &mut [u8],
 ) -> Result<(), &'static str> {
-    if sender == 0 || router_pid() != Some(sender) {
+    if !admits(sender, router_pid()) {
         return respond::status(sender, req, E_PERM, tx);
     }
     let Some(blank) = crate::requests::toggles::idle_blank(body) else {

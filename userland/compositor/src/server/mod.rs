@@ -17,6 +17,7 @@
 pub mod display_notice;
 pub mod handlers;
 pub mod respond;
+pub mod router_pid;
 pub mod router_send;
 pub mod runner;
 pub mod trusted_notice;
