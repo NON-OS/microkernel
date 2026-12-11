@@ -1,0 +1,63 @@
+# NoxJury specification
+
+NoxJury has no owner, timelock, guardian, pause or settable parameter. Only
+the settlement and the clients fixed at construction open panels, and each
+is told its panels' verdicts through `onVerdict`. Its only NOX is appeal
+deposits and the credit they become.
+
+## open and draw
+
+- `open(subjectKind, subjectId, exclude)`: at most 9 exclusions; `juryId =
+  keccak256(JURY_TAG, chainid, jury, subjectKind, subjectId, 0)` must be
+  new; `drawBlock = block.number + DRAW_DELAY`.
+- `draw`: anyone, once `block.number > drawBlock`. If the hash of that block is
+  no longer readable, `drawBlock` moves to `block.number + DRAW_DELAY` and
+  nothing else happens. Otherwise the seat is `seatLock()` and, for up to
+  64 tries, `keccak256(seed, t) % drawWeight` picks a machine by warmed
+  bond weight, where `seed = keccak256(blockhash, juryId, round)`; an
+  excluded, already seated, ineligible or under-bonded machine is skipped,
+  and the seat of each seated juror is locked. With fewer than 5 seated, the
+  seats are released and the panel fails at once.
+
+## Votes
+
+`commitVote` before `commitEnd` (2 days after the draw) and `revealVote`
+until `revealEnd` (2 days later), each sent by the operator of the juror. The
+commit is `keccak256(juryId, machineId, vote, salt)` and the reveal must
+open it.
+
+## resolve
+
+Anyone, after `revealEnd` or once all five revealed.
+- Fewer than 3 reveals: the seats are released and every juror that did
+  not reveal forfeits its seat. Round 0 reopens as round 1 with a new draw
+  block; any other round fails and its client is told at once.
+- Otherwise bit i of the 8-bit outcome is set when at least 3 reveals set
+  it. The winners are the owners of jurors whose revealed vote equals the
+  outcome. The verdict of a first panel waits `APPEAL_WINDOW` with its seats
+  still locked; `finalize`, callable by anyone after that, settles the
+  seats against the verdict and tells the client.
+
+When a verdict is final, or a panel fails for want of reveals, every juror
+of the panel that did not reveal, or revealed other than the final
+outcome, forfeits up to its seat lock from free bond through
+`NoxMachineBond.forfeit`, and the jurors that kept their seats share it.
+
+## appeal
+
+Anyone, once per first panel, before its `appealEnd`. The appellant
+deposits `APPEAL_SEATS * seatLock()`. An appeal panel (round 2) is opened
+for the same subject, excluding the first panel exclusions and its five
+jurors; it is drawn and voted as any panel and never redrawn. Its verdict
+is final:
+- upheld: the deposit is credited in equal shares to the appeal panel
+  winners, remainder to the first of them, or to the appellant when there
+  is no winner;
+- reversed: the deposit is credited back to the appellant, and the
+  client is told the appeal outcome and winners;
+- appeal panel failed: the deposit is credited back and the first verdict
+  stands.
+
+The seats of the first panel are then settled against the final verdict, so a
+reversal charges the first majority. `withdrawCredit(to)` pays the
+the jury credit of caller.

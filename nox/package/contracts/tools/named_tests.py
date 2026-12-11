@@ -11,7 +11,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PAGES = ["spec/INVARIANTS.md", "spec/THREAT-MODEL.md", "spec/ECONOMICS.md", "spec/DEPLOY.md"]
+PAGES = ["spec/INVARIANTS.md", "spec/THREAT-MODEL.md", "spec/THREAT-MODEL-FUNDS.md", "spec/ECONOMICS.md", "spec/DEPLOY.md"]
 NAMED = re.compile(r"`((?:test|testFuzz|check|invariant)_\w+)`")
 DEFINED = re.compile(r"function ((?:test|testFuzz|check|invariant)_\w+)\(")
 
