@@ -73,6 +73,10 @@ import deploy_plan  # noqa: E402
 
 REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 CHAIN, FORK_BLOCK = 31337, 26578595
+# The timestamp of mainnet block FORK_BLOCK, where the block clock starts:
+# the bond and the settlement keep the time of their deploy block as an
+# immutable, so tools/code_pins.py deploys at the same times.
+FORK_TIME = 1796649587
 NOX = deploy_plan.NOX_MAINNET
 PAIR = "0x07CE5889D2EB681Af3bD61db24Ab2602c502Bd1B"
 DEPLOYER = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
@@ -223,6 +227,8 @@ def fresh(node):
     if int(info["currentBlockNumber"], 16) != FORK_BLOCK:
         raise SystemExit("the node has mined past the fork block: start a fresh node")
     node.clock = int(info["currentBlockTimestamp"])
+    if node.clock != FORK_TIME:
+        raise SystemExit(f"fork block time {node.clock}, not {FORK_TIME}")
 
 
 def config():

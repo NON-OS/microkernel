@@ -17,7 +17,11 @@
 mod deployment;
 #[cfg(feature = "devnet")]
 mod devnet;
+#[cfg(feature = "devnet")]
+mod devnet_pins;
 mod mainnet;
+mod pin;
 mod sepolia;
 
-pub use deployment::{deployment, Deployed, Deployment};
+pub use deployment::{deployment, Deployment};
+pub use pin::{Pin, PinnedCode};

@@ -16,12 +16,12 @@
 
 use crate::chain::Chain;
 use crate::contract::Contract;
-use crate::deploy::{deployment, Deployed};
+use crate::deploy::{deployment, Pin};
 use crate::error::ConfigError;
 
 /// `contract` on `chain_id`, its address and deploy block, or why there is
 /// none.
-pub const fn deployed(chain_id: u64, contract: Contract) -> Result<Deployed, ConfigError> {
+pub const fn deployed(chain_id: u64, contract: Contract) -> Result<Pin, ConfigError> {
     let chain = match Chain::from_id(chain_id) {
         Some(c) => c,
         None => return Err(ConfigError::UnknownChain(chain_id)),
@@ -37,5 +37,14 @@ pub const fn address(chain_id: u64, contract: Contract) -> Result<[u8; 20], Conf
     match deployed(chain_id, contract) {
         Ok(d) => Ok(d.address),
         Err(e) => Err(e),
+    }
+}
+
+/// The configured contract at `address` on `chain_id`, when one is there:
+/// what the runtime gate holds its code to.
+pub const fn pinned_at(chain_id: u64, address: &[u8; 20]) -> Option<Pin> {
+    match Chain::from_id(chain_id) {
+        Some(c) => deployment(c).pinned_at(address),
+        None => None,
     }
 }

@@ -36,6 +36,7 @@ mod gas;
 mod hex;
 mod lookup;
 mod offer;
+mod pin_check;
 mod shield_events;
 mod tags;
 mod typed;
@@ -45,7 +46,7 @@ mod units;
 pub use chain::DEVNET;
 pub use chain::{Chain, MAINNET, MAINNET_BLOCK_MS, SEPOLIA, SEPOLIA_BLOCK_MS};
 pub use contract::{Contract, CONTRACTS};
-pub use deploy::{deployment, Deployed, Deployment};
+pub use deploy::{deployment, Deployment, Pin, PinnedCode};
 pub use domain::{
     domain_answer_matches, domain_words, domain_words_at, Domain, BOND, EIP712_DOMAIN_TYPE,
 };
@@ -54,15 +55,16 @@ pub use error::ConfigError;
 pub use escrow::{forwarder_initcode_hash, DELIVER_MARGIN, DISPUTE_WINDOW, MAX_DELIVERY};
 pub use escrow::{ORDER_MIN_LEAD, UNBOND_DELAY_MIN};
 pub use final_token::{nox_final_code_matches, nox_version_matches, IMPLEMENTATION_SLOT};
+pub use final_token::{NOX_FINAL, NOX_FINAL_SELF_WORDS, NOX_FINAL_VERSION};
 pub use final_token::{NOX_FINAL_CODE_HASH, NOX_FINAL_IMPLEMENTATION, NOX_FINAL_RUNTIME_LEN};
-pub use final_token::{NOX_FINAL_SELF_WORDS, NOX_FINAL_VERSION};
 pub use gas::{
     APPROVE_GAS, CLAIM_GAS, CLOSE_GAS, MAX_FEE_PER_GAS, MAX_PRIORITY_FEE_PER_GAS, OPEN_GAS,
 };
 pub use gas::{BUY_GAS, DISPUTE_GAS, REFUND_GAS, SETTLE_GAS_MAX, TOPUP_GAS};
 pub use hex::{hex20, hex32};
-pub use lookup::{address, deployed};
+pub use lookup::{address, deployed, pinned_at};
 pub use offer::{ESCROW_POW_EFFORT, MAX_OFFERS, OFFER_TTL};
+pub use pin_check::pin_matches;
 pub use shield_events::{INTENT_UNSHIELDED, NOTE_COMMITTED, PAYOUT_CLAIMED, PAYOUT_CREDITED};
 pub use shield_events::{POLICY_PAUSED, POLICY_UNPAUSED, SHIELD_EVENTS};
 pub use tags::{ANCHOR_TAG, PROOF_BOUNTY_TAG, PROOF_COMMIT_TAG};
