@@ -23,8 +23,8 @@
 //! net.tcp, not through this service. A mixnet socket crosses the Nym
 //! mixnet and is never held here. A stream to this host or its own
 //! networks (local_dest.rs) is refused off Direct with BAD_ADDR rather than
-//! tunnelled: no exit can reach it. A datagram to 127.0.0.0/8 is loopback,
-//! whatever the chosen network. Pure, so the host proofs hold it.
+//! tunnelled: no exit can reach it. A datagram or stream to 127.0.0.0/8 is
+//! loopback, whatever the chosen network. Pure, so the host proofs hold it.
 
 use super::local_dest::local_only;
 use crate::protocol::{E_BAD_ADDR, E_NO_TRANSPORT};
@@ -52,7 +52,7 @@ pub fn addr_route(
     dest: Option<[u8; 4]>,
     direct: impl FnOnce() -> bool,
 ) -> Way {
-    if !mixnet && !stream && dest.is_some_and(crate::loopback::is_loopback) {
+    if !mixnet && dest.is_some_and(crate::loopback::is_loopback) {
         Way::Loopback
     } else if mixnet || direct() {
         Way::Direct

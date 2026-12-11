@@ -29,6 +29,7 @@ its test shows.
 | C5. Every connection made without your asking is listed, with why and how to stop it | A3 | `tools/nonos-egress-audit`, in the static checks |
 | C6. A capsule without Network is refused every network service by the kernel | A5 | the send gate in `src/syscall/microkernel/ipc/send_caps.rs`; a booted refusal test is still to come |
 | C7. The health report states the privacy posture and carries no serial, address or other lasting identifier | A6 | still to come |
+| C8. A loopback socket, to 127.0.0.0/8, never leaves the machine and grants nothing beyond Network: net.sockets carries it itself and never asks net.core, net.tcp, net.udp or any interface, whatever network is chosen; each socket, listener and process is bounded | A3, A5 | `sockets_proofs` loopback tests: delivery with no call to any service and nothing pushed to any process, the route never asked, the bounds; `capsule_net_sockets/src/loopback/` |
 
 ## What is not claimed
 
@@ -43,6 +44,9 @@ its test shows.
   the DHCP lease named.
 - The local network sees that this machine runs Nym and Tor, under every
   network choice (see [What leaves without your asking](privacy-unprompted.md)).
+- A loopback peer is any capsule holding Network, as a listener is. 127.0.0.1
+  says nothing about who is calling, so no service on NONOS may trust a
+  connection for coming from it.
 - A capsule holding StoreWrite can still reach a disk raw sectors through its
   driver. Every Linux role holds StoreWrite today; narrowing that to the install
   role is proposed to the owners of the Linux personality.

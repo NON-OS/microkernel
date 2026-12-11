@@ -37,6 +37,13 @@ pub fn release(sock: &Socket) -> Result<(), u16> {
     if sock.tunnel {
         crate::tunnel::close(key);
     }
+    // A loopback listener closes what still waits on it; a loopback stream
+    // is its peer end of stream.
+    match (sock.looped, sock.listening) {
+        (true, true) => crate::loopback::listen::close_listener(key),
+        (true, false) => crate::loopback::stream::close(key),
+        _ => {}
+    }
     if sock.kind == Kind::Stream
         && sock.transport_handle != 0
         && tcp::close(state::tcp(), sock.transport_handle).is_err()

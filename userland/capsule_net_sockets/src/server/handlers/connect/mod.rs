@@ -21,6 +21,7 @@ mod handle_host;
 mod handle_nb;
 mod host_target;
 mod install_transport;
+mod loop_connect;
 mod parse_body;
 mod parse_host;
 mod parse_ipv4;

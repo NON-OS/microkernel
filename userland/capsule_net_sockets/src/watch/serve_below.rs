@@ -28,7 +28,7 @@ pub(super) fn below(sock: &Socket, interest: u8) -> Result<u8, u16> {
     let token = token_of(sock.key);
     match sock.kind {
         // The level of a tunnel is this service (tunnel/pump.rs tells its rises).
-        Kind::Stream if sock.tunnel => Ok(sock.tunnel_level & interest),
+        Kind::Stream if sock.tunnel || sock.looped => Ok(sock.tunnel_level & interest),
         Kind::Stream if sock.transport_handle != 0 => {
             core::watch_tcp(state::tcp(), sock.transport_handle, interest, token)
                 .map_err(|_| E_NO_TRANSPORT)

@@ -42,3 +42,6 @@ pub const E_BAD_WAITER: u16 = 17;
 /// open: nothing has arrived yet. Not the end of the stream, which is a read
 /// answered E_OK with no bytes.
 pub const E_RX_EMPTY: u16 = 18;
+/// A loopback connect to a port no loopback listener holds, or to one whose
+/// backlog is full: nothing on this machine takes it (ECONNREFUSED).
+pub const E_CONN_REFUSED: u16 = 19;

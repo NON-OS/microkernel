@@ -32,6 +32,9 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let Some(sock) = SOCKETS.with(SocketKey::of(pid, handle), |s| *s) else {
         return status(pid, req, E_NO_HANDLE, tx);
     };
+    if sock.looped && sock.listening {
+        return loop_accept(pid, req, sock.key, tx);
+    }
     let parent = match accept_parent(&sock) {
         Ok(parent) => parent,
         Err(errno) => return status(pid, req, errno, tx),
@@ -64,6 +67,20 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     });
     tx[20..24].copy_from_slice(&key.handle.to_le_bytes());
     respond(pid, OP_ACCEPT, E_OK, req.request_id, 4, tx);
+}
+
+/// ACCEPT on a loopback listener: the next connection waiting on it.
+fn loop_accept(pid: u32, req: &Request, listener: SocketKey, tx: &mut [u8]) {
+    match crate::loopback::listen::accept(listener) {
+        Ok(key) => {
+            tx[20..24].copy_from_slice(&key.handle.to_le_bytes());
+            respond(pid, OP_ACCEPT, E_OK, req.request_id, 4, tx);
+        }
+        Err(errno) => {
+            crate::watch::rearm_after(listener, crate::watch::table::READ);
+            status(pid, req, errno, tx)
+        }
+    }
 }
 
 fn status(pid: u32, req: &Request, errno: u16, tx: &mut [u8]) {

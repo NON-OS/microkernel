@@ -21,7 +21,9 @@
 //! beyond the Network grant a capsule already needs to reach this service.
 
 pub mod dgram;
+pub mod listen;
 pub mod rules;
+pub mod stream;
 
 /// Whether `ip` is the loopback network of this machine, 127.0.0.0/8.
 pub fn is_loopback(ip: [u8; 4]) -> bool {

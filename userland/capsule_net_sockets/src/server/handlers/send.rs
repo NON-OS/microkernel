@@ -41,6 +41,15 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     if super::shut::halves(key) & super::shut::WRITE != 0 {
         return status(pid, req, E_NO_TRANSPORT, tx);
     }
+    // A loopback stream with no room at its peer holds the send likewise.
+    if sock.kind == Kind::Stream && sock.looped {
+        let ipc = current();
+        let owed = crate::loopback::stream::Owed { ipc, op: OP_SEND, request_id: req.request_id };
+        match crate::loopback::stream::send(key, &body[4..], owed) {
+            Some(errno) => return status(pid, req, errno, tx),
+            None => return,
+        }
+    }
     // A tunnel with no room yet holds the send and answers it later.
     if sock.kind == Kind::Stream && sock.tunnel {
         let owed = Owed { ipc: current(), op: OP_SEND, request_id: req.request_id };

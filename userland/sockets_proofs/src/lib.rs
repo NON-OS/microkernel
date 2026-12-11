@@ -60,7 +60,11 @@ mod fresh_table;
 #[cfg(test)]
 mod held_reply_tests;
 #[cfg(test)]
+mod loopback_bounds_tests;
+#[cfg(test)]
 mod loopback_dgram_tests;
+#[cfg(test)]
+mod loopback_stream_tests;
 #[cfg(test)]
 mod passive_tests;
 #[cfg(test)]

@@ -84,7 +84,7 @@ fn the_route_is_the_persons_choice_and_a_refusal_is_said() {
 
 #[test]
 fn off_direct_a_local_address_is_refused_not_tunnelled() {
-    for ip in [[10, 0, 2, 2], [127, 0, 0, 1], [192, 168, 1, 1], [172, 20, 0, 1], [169, 254, 1, 1]] {
+    for ip in [[10, 0, 2, 2], [0, 0, 0, 7], [192, 168, 1, 1], [172, 20, 0, 1], [169, 254, 1, 1]] {
         assert_eq!(addr_route(false, true, Some(ip), || false), Way::Refused(E_BAD_ADDR), "{ip:?}");
         assert_eq!(addr_route(false, true, Some(ip), || true), Way::Direct, "{ip:?} on Direct");
     }

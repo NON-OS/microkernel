@@ -106,11 +106,20 @@ fails or eight seconds pass. it is long lived and holds the one endpoint open.
 - a client that ended without closing its sockets has them freed, releasing
   their transports through the close handler `release`.
 - a malformed frame is answered rather than dropped.
-- `OP_LISTEN` is refused with `E_NO_TRANSPORT` unless the sender is the pid
-  the service registry names as nsh.front (`listen_who.rs`) and the chosen
-  network is Direct (`listen_route.rs`): a listener takes connections from
-  outside any mixnet. net.core takes a listen only from net.sockets and only
-  on Direct, and release and production kernels refuse nsh.front.
+- `OP_LISTEN` opens a network listener only for the pid the service
+  registry names as nsh.front (`listen_who.rs`), and only while the chosen
+  network is Direct (`listen_route.rs`): such a listener takes connections
+  from outside any mixnet. net.core takes a listen only from net.sockets and
+  only on Direct, and release and production kernels refuse nsh.front. Any
+  the listen of other sender is for loopback alone (`src/loopback/listen.rs`).
+- loopback, 127.0.0.0/8, is carried here (`src/loopback/`): a datagram goes
+  into the queue of the socket bound to its port, and a stream connect pairs
+  at once with the loopback listener on its port, whose ACCEPT takes it, or
+  is refused with `E_CONN_REFUSED` (19). net.core, net.tcp and net.udp are
+  never asked, whatever network is chosen. Bounds (`loopback/rules.rs`):
+  64 datagrams or 128 KiB held per socket, 64 KiB unread per stream (a send
+  past it waits for a read), 16 waiting connections per listener, and per
+  process 8 loopback listeners and 64 loopback streams.
 
 ## Current implemented surface
 
@@ -188,11 +197,7 @@ refused frame gets.
   a listener. An outbound stream socket here is a direct connection whatever
   network the person chose; callers that follow the choice decide before
   they come here.
-- `OP_LISTEN` is refused with `E_NO_TRANSPORT` unless the sender is the pid
-  the service registry names as nsh.front (`listen_who.rs`) and the chosen
-  network is Direct (`listen_route.rs`): a listener takes connections from
-  outside any mixnet. net.core takes a listen only from net.sockets and only
-  on Direct, and release and production kernels refuse nsh.front.
+- `OP_LISTEN` from any sender but nsh.front is a loopback listener (above).
 - no IPv6, no TLS, no raw sockets.
 
 ## Verification

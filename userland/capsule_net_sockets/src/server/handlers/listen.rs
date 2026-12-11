@@ -42,8 +42,11 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         Ok(port) => port,
         Err(errno) => return status(pid, req, errno, tx),
     };
+    // Any other capsule listens for this machine alone (loopback/listen.rs):
+    // net.tcp is never asked, so nothing off this machine reaches it.
     if !listener_allowed(pid, nsh_front_pid()) {
-        return status(pid, req, E_NO_TRANSPORT, tx);
+        let errno = crate::loopback::listen::listen(key).err().unwrap_or(E_OK);
+        return status(pid, req, errno, tx);
     }
     if let Err(errno) = listen_route(|| direct_chosen(pid)) {
         return status(pid, req, errno, tx);

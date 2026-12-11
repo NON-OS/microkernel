@@ -266,6 +266,7 @@ NAME_REFUSED = { code = 15, errno = "EACCES" }
 NO_DNS = { code = 16, errno = "EHOSTUNREACH" }   # no DNS server reachable (a connect by name)
 BAD_WAITER = { code = 17, errno = "EINVAL" }     # WATCH named a thread outside the caller process
 RX_EMPTY = { code = 18, errno = "EAGAIN" }       # a stream RECV with nothing queued yet
+CONN_REFUSED = { code = 19, errno = "ECONNREFUSED" }   # a loopback connect no listener takes
 # 11 is unassigned. An unknown code is EPROTO, never retried.
 #
 # NO_TRANSPORT on CONNECT is ENOTCONN, not ECONNREFUSED: the connect path

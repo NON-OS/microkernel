@@ -43,14 +43,21 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     if sock.kind != Kind::Stream {
         return status(pid, req, E_BAD_KIND, tx);
     }
-    if sock.transport_handle == 0 && !sock.tunnel {
+    if sock.transport_handle == 0 && !sock.tunnel && !sock.looped {
         return status(pid, req, E_NOT_CONNECTED, tx);
     }
     // FIN goes once: a second shutdown of the write half has nothing to send.
     // Neither proxy carries a half close, so the write half of a tunnel is shut
     // here alone and the far end learns the end when the socket closes.
     let fin = how & shut::WRITE != 0 && shut::halves(key) & shut::WRITE == 0;
-    if fin && !sock.tunnel && tcp::shutdown(state::tcp(), sock.transport_handle).is_err() {
+    if fin && sock.looped {
+        crate::loopback::stream::finish(key);
+    }
+    if fin
+        && !sock.tunnel
+        && !sock.looped
+        && tcp::shutdown(state::tcp(), sock.transport_handle).is_err()
+    {
         return status(pid, req, E_NO_TRANSPORT, tx);
     }
     if how & shut::READ != 0 {
