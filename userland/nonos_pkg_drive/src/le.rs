@@ -14,20 +14,29 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Little-endian fields at fixed places of a checked slice.
+//! Little-endian fields at fixed places. Every read is bounds-checked: bytes
+//! from a drive that end early are refused as Error::Length, never indexed
+//! past their end.
 
-pub fn u16_at(b: &[u8], at: usize) -> u16 {
-    u16::from_le_bytes([b[at], b[at + 1]])
+use crate::error::Error;
+
+fn at<const N: usize>(b: &[u8], at: usize) -> Result<[u8; N], Error> {
+    let end = at.checked_add(N).ok_or(Error::Length)?;
+    b.get(at..end).and_then(|s| s.try_into().ok()).ok_or(Error::Length)
 }
 
-pub fn u32_at(b: &[u8], at: usize) -> u32 {
-    u32::from_le_bytes(b[at..at + 4].try_into().unwrap_or([0; 4]))
+pub fn u16_at(b: &[u8], i: usize) -> Result<u16, Error> {
+    at(b, i).map(u16::from_le_bytes)
 }
 
-pub fn u64_at(b: &[u8], at: usize) -> u64 {
-    u64::from_le_bytes(b[at..at + 8].try_into().unwrap_or([0; 8]))
+pub fn u32_at(b: &[u8], i: usize) -> Result<u32, Error> {
+    at(b, i).map(u32::from_le_bytes)
 }
 
-pub fn d32_at(b: &[u8], at: usize) -> [u8; 32] {
-    b[at..at + 32].try_into().unwrap_or([0; 32])
+pub fn u64_at(b: &[u8], i: usize) -> Result<u64, Error> {
+    at(b, i).map(u64::from_le_bytes)
+}
+
+pub fn d32_at(b: &[u8], i: usize) -> Result<[u8; 32], Error> {
+    at(b, i)
 }

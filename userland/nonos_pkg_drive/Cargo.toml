@@ -38,3 +38,7 @@ required-features = ["pack"]
 [[test]]
 name = "groups"
 required-features = ["pack"]
+
+[[test]]
+name = "short"
+required-features = ["pack"]

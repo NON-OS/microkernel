@@ -41,7 +41,7 @@ impl Groups {
         if digest::groups(bytes) != h.groups_digest {
             return Err(Error::Digest);
         }
-        let list = (0..bytes.len() / DIGEST_BYTES).map(|i| d32_at(bytes, i * DIGEST_BYTES)).collect();
+        let list = (0..bytes.len() / DIGEST_BYTES).map(|i| d32_at(bytes, i * DIGEST_BYTES)).collect::<Result<_, _>>()?;
         Ok(Groups { list, chunks: h.chunks() })
     }
 
@@ -51,7 +51,10 @@ impl Groups {
         if g >= self.list.len() as u64 {
             return Err(Error::Range);
         }
-        let n = core::cmp::min(GROUP_CHUNKS, self.chunks - g * GROUP_CHUNKS);
+        let n = core::cmp::min(GROUP_CHUNKS, self.chunks.saturating_sub(g * GROUP_CHUNKS));
+        if n == 0 {
+            return Err(Error::Range);
+        }
         Ok((g * CHUNK_BYTES, n as usize * DIGEST_BYTES))
     }
 
@@ -91,7 +94,7 @@ impl Group {
         if bytes.is_empty() || bytes.len() as u64 > CHUNK_BYTES {
             return Err(Error::Length);
         }
-        if digest::chunk(bytes) != d32_at(&self.digests, i * DIGEST_BYTES) {
+        if digest::chunk(bytes) != d32_at(&self.digests, i * DIGEST_BYTES)? {
             return Err(Error::Digest);
         }
         Ok(())

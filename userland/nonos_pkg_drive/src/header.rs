@@ -69,29 +69,29 @@ impl Header {
         if b[..8] != MAGIC {
             return Err(Error::Magic);
         }
-        let role = match u32_at(b, 12) {
+        let role = match u32_at(b, 12)? {
             1 => Role::Packages,
             2 => Role::Models,
             _ => return Err(Error::Unsupported),
         };
-        let fixed = u32_at(b, 8) == VERSION
-            && u64::from(u32_at(b, 16)) == CHUNK_BYTES
-            && u64::from(u32_at(b, 20)) == GROUP_CHUNKS;
+        let fixed = u32_at(b, 8)? == VERSION
+            && u64::from(u32_at(b, 16)?) == CHUNK_BYTES
+            && u64::from(u32_at(b, 20)?) == GROUP_CHUNKS;
         if !fixed || b[184..SIGNED_BYTES].iter().any(|x| *x != 0) {
             return Err(Error::Unsupported);
         }
         let h = Header {
             role,
-            table_off: u64_at(b, 24),
-            table_bytes: u64_at(b, 32),
-            groups_off: u64_at(b, 40),
-            groups: u64_at(b, 48),
-            digests_off: u64_at(b, 56),
-            data_off: u64_at(b, 64),
-            data_bytes: u64_at(b, 72),
-            image_bytes: u64_at(b, 80),
-            table_digest: d32_at(b, 88),
-            groups_digest: d32_at(b, 120),
+            table_off: u64_at(b, 24)?,
+            table_bytes: u64_at(b, 32)?,
+            groups_off: u64_at(b, 40)?,
+            groups: u64_at(b, 48)?,
+            digests_off: u64_at(b, 56)?,
+            data_off: u64_at(b, 64)?,
+            data_bytes: u64_at(b, 72)?,
+            image_bytes: u64_at(b, 80)?,
+            table_digest: d32_at(b, 88)?,
+            groups_digest: d32_at(b, 120)?,
             label: b[152..184].try_into().map_err(|_| Error::Length)?,
         };
         h.geometry().map(|()| h)

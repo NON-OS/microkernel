@@ -49,9 +49,9 @@ impl Table {
         if digest::table(&bytes) != h.table_digest {
             return Err(Error::Digest);
         }
-        let count = u32_at(&bytes, 0) as usize;
+        let count = u32_at(&bytes, 0)? as usize;
         let pool = count.checked_mul(RECORD_BYTES).and_then(|r| r.checked_add(TABLE_HEAD_BYTES));
-        if pool != Some(u32_at(&bytes, 4) as usize) || pool.is_none_or(|p| p > bytes.len()) {
+        if pool != Some(u32_at(&bytes, 4)? as usize) || pool.is_none_or(|p| p > bytes.len()) {
             return Err(Error::Table("the pool is not after the records"));
         }
         let t = Table { bytes, count };
@@ -70,25 +70,29 @@ impl Table {
     /// Entry `i`, decoded from a table already checked; Err only when a
     /// record fields break a rule, which check() reports first.
     pub fn entry(&self, i: usize) -> Result<Entry<'_>, Error> {
-        let r = &self.bytes[TABLE_HEAD_BYTES + i * RECORD_BYTES..][..RECORD_BYTES];
+        let at = i.checked_mul(RECORD_BYTES).and_then(|o| o.checked_add(TABLE_HEAD_BYTES));
+        let r = match at.and_then(|a| self.bytes.get(a..a.checked_add(RECORD_BYTES)?)) {
+            Some(r) if i < self.count => r,
+            _ => return Err(Error::Range),
+        };
         let kind = match r[16] {
             1 => Kind::File,
             2 => Kind::Dir,
             3 => Kind::Link,
             _ => return Err(Error::Table("a kind that is none of file, dir, link")),
         };
-        let path = self.pool(u32_at(r, 0), u32_at(r, 4))?;
-        let link = self.pool(u32_at(r, 8), u32_at(r, 12))?;
-        let sha256 = (r[17] & HAS_SHA256 != 0).then(|| d32_at(r, 40));
-        if r[17] & !HAS_SHA256 != 0 || u32_at(r, 20) != 0 {
+        let path = self.pool(u32_at(r, 0)?, u32_at(r, 4)?)?;
+        let link = self.pool(u32_at(r, 8)?, u32_at(r, 12)?)?;
+        let sha256 = if r[17] & HAS_SHA256 != 0 { Some(d32_at(r, 40)?) } else { None };
+        if r[17] & !HAS_SHA256 != 0 || u32_at(r, 20)? != 0 {
             return Err(Error::Table("a flag or reserved field set"));
         }
-        let (offset, size, mode) = (u64_at(r, 24), u64_at(r, 32), u16_at(r, 18));
+        let (offset, size, mode) = (u64_at(r, 24)?, u64_at(r, 32)?, u16_at(r, 18)?);
         Ok(Entry { path, kind, mode, offset, size, link, sha256 })
     }
 
     fn pool(&self, off: u32, len: u32) -> Result<&[u8], Error> {
-        let start = u32_at(&self.bytes, 4) as usize;
+        let start = u32_at(&self.bytes, 4)? as usize;
         let at = start.checked_add(off as usize).ok_or(Error::Table("a string past the pool"))?;
         at.checked_add(len as usize)
             .and_then(|end| self.bytes.get(at..end))
