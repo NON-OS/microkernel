@@ -44,7 +44,7 @@ def test_an_audit_challenges_the_drawn_machine_for_free(token, t):
     c = tc.challengeOf(MID)
     assert c.challenger == auditor and c.fee == 0 and token.balanceOf(tc.address) == 0
     assert tc.audited(boa.env.evm.patch.block_number // EPOCH)
-    jury.deliver(jid, 0, False, [])
+    jury.deliver(jid, 0, False, [boa.env.generate_address("w%d" % i) for i in range(3)])
     assert bond.slashedTo(MID) == auditor
 
 

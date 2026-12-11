@@ -121,11 +121,11 @@ anvil --port 8547 --chain-id 31337 --fork-url "$RPC_URL"
 python3 -I tools/deploy_rehearsal.py http://127.0.0.1:8547 rehearsal/ [CONFIG.json]
 ```
 
-Run on 2026-12-11 on a fork of mainnet at block 26,608,454, with the
+Run on 2026-12-11 on a fork of mainnet at block 26,608,805, with the
 devnet values and a stand-in deployer and team: `plan` passed against the
 live $NOX; `before` found the deployer at nonce 0 and the thirteen
 addresses empty; the thirteen creations landed at their planned
-addresses, one a block, for 33,344,062 gas; `after` passed its 45 checks
+addresses, one a block, for 33,351,835 gas; `after` passed its 45 checks
 and returned thirteen pins, each the keccak-256 of the code the node
 returns. With the mainnet `CONFIG.json` the same run gives the mainnet
 addresses before anything is sent. `nox/vyper/tests/test_deploy_rehearsal.py`

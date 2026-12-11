@@ -19,6 +19,9 @@ from . import INoxJuryOpen
 SUBJECT_TPM: constant(uint8) = 6
 # Bit 0 of a verdict: the machine answered from a genuine TPM.
 GENUINE: constant(uint256) = 1
+# The jurors who must have voted not genuine, of the five, for a slash: the
+# same three a GENUINE bit needs (jury_state.MAJORITY).
+SLASH_VOTES: constant(uint256) = 3
 # At most this many challenges of one machine; one more is refused.
 MAX_CHALLENGES: constant(uint256) = 2**32
 

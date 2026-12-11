@@ -209,7 +209,7 @@ token, the thirteen contracts landed at their planned addresses, and
 `deploy_plan.self_check` passed. Each creation was measured as a
 transaction of its own (review G1), under Prague rules; creation calls no
 MODEXP, so Osaka prices it the same. Its output has sha256
-`7562d86920dfa2be9584d43bbaddb29ed32f82eb46216eb16e1d74565bc2573f`.
+`103ea607be37342f1ba8b909d977abd823f69bbe273ee4170f689448daf24aef`.
 
 | Order | Contract | Runtime bytes | Creation gas |
 |---|---|---:|---:|
@@ -225,9 +225,9 @@ MODEXP, so Osaka prices it the same. Its output has sha256
 | 9 | NoxChunkEscrow | 13,738 | 3,033,105 |
 | 10 | NoxListingRegistry | 2,443 | 581,682 |
 | 11 | NoxProofAnchor | 587 | 180,520 |
-| 12 | NoxTpmChallenge | 6,188 | 1,398,271 |
+| 12 | NoxTpmChallenge | 6,224 | 1,406,046 |
 
-The thirteen creations take 33,353,998 gas in all; the run repeats with the mainnet
+The thirteen creations take 33,361,773 gas in all; the run repeats with the mainnet
 configuration. Each runtime is at most the EIP-170 limit of
 24,576 bytes (NoxWorkSettlement is closest, 23,500 bytes, a margin of 1,076; NoxMachineBond
 23,362, a margin of 1,214) and each creation is under the Osaka per-transaction gas cap of 2^24 =

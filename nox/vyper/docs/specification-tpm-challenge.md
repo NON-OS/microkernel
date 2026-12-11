@@ -45,12 +45,14 @@ more jurors for another full window. Staying reachable is the duty of a bonded
 machine: one down for more than two days when drawn loses its bond, and
 its key may register again under a fresh id.
 
-Verdict: bit 0 (`GENUINE`) set clears the machine; clear slashes it with
+Verdict: bit 0 (`GENUINE`) set clears the machine. Without it, three or
+more jurors who voted not genuine (`SLASH_VOTES`) slash it with
 `slashFor`, half its bond to the challenger and half to the bonded
 machines, unless it has no bond left. Either way the fee is split equally
 among the owners of the jurors who voted with the outcome and the
-remainder is burned. A failed jury burns the whole fee, so a challenge
-always costs it, and the machine may be challenged again.
+remainder is burned. A panel that reached neither, and a failed jury,
+burn the whole fee and leave the machine as it was, so a challenge always
+costs the fee, and the machine may be challenged again.
 
 The bond names this contract as its `tpmChallenge`: the only bond power it
 holds is `slashFor`, used on a not-genuine verdict. It is no client of the

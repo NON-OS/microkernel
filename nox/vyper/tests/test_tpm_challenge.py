@@ -44,12 +44,25 @@ def ask(token, tc, who, mid=MID):
 
 def test_a_fake_machine_is_slashed_for_the_challenger(token, t):
     bond, jury, tc = t
-    who, w1, w2 = (boa.env.generate_address(n) for n in ("challenger", "w1", "w2"))
+    who, w1, w2, w3 = (boa.env.generate_address(n) for n in ("challenger", "w1", "w2", "w3"))
     jid = ask(token, tc, who)
     assert jury.excluded(jid, 0) == MID and tc.held() == FEE
-    jury.deliver(jid, 0, False, [w1, w2])
+    jury.deliver(jid, 0, False, [w1, w2, w3])
     assert bond.slashedTo(MID) == who and bond.bonds(MID) == 0
-    assert tc.credit(w1) == tc.credit(w2) == FEE // 2 and tc.held() == 0
+    assert tc.credit(w1) == tc.credit(w2) == tc.credit(w3) == FEE // 3 and tc.held() == 0
+
+
+def test_fewer_than_three_not_genuine_votes_slash_nothing(token, t):
+    """A panel without GENUINE whose not-genuine jurors are fewer than three
+    decided nothing (review T12): the fee is burned, the bond stays."""
+    bond, jury, tc = t
+    w1, w2 = boa.env.generate_address("w1"), boa.env.generate_address("w2")
+    for winners in ([w1, w2], [w1], []):
+        jid = ask(token, tc, boa.env.generate_address("challenger"))
+        supply = token.totalSupply()
+        jury.deliver(jid, 0, False, winners)
+        assert bond.bonds(MID) == 7 * FEE and token.totalSupply() == supply - FEE
+        assert tc.credit(w1) == tc.credit(w2) == 0 and tc.held() == 0
 
 
 def test_a_genuine_machine_is_cleared_and_may_be_asked_again(token, t):
