@@ -1,7 +1,12 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! Existence checks over the file service distinguish absence from refusal.
 
+extern crate alloc;
+
 use std::{io, path};
+#[path = "vfs_stat/server.rs"]
+mod server;
+use server::{protocol, store};
 
 #[path = "../../../toolchain/nonos-std/sys/fs/nonos/ops/stat.rs"]
 mod stat;
@@ -41,13 +46,20 @@ mod sys {
                     assert_eq!((port, op), (7, OP_STAT));
                     let mut reply = vec![0; BODY_OFF];
                     match body {
-                        b"present" => reply.resize(BODY_OFF + cap, 0),
+                        b"present" => {
+                            reply = crate::server::reply();
+                            assert!(cap >= reply.len() - BODY_OFF);
+                        }
+                        b"metadata-prefix" => reply.resize(BODY_OFF + 36, 0),
+                        b"one-byte-short" => reply.resize(BODY_OFF + 47, 0),
+                        b"one-byte-extra" => reply.resize(BODY_OFF + 49, 0),
                         b"truncated" => reply.push(0),
                         b"absent" => return Err(io::Error::from(io::ErrorKind::NotFound)),
                         b"denied" => return Err(io::Error::from(io::ErrorKind::PermissionDenied)),
                         b"timed-out" => return Err(io::Error::from(io::ErrorKind::TimedOut)),
                         _ => return Err(io::Error::from(io::ErrorKind::InvalidInput)),
                     }
+                    reply.truncate(BODY_OFF + cap);
                     Ok(reply)
                 }
 
@@ -70,7 +82,7 @@ fn distinguishes_present_and_absent_paths() -> io::Result<()> {
     assert!(stat::exists(path::Path::new("present"))?);
     assert!(!stat::exists(path::Path::new("absent"))?);
     let FileAttr(size, dir, times, writable) = stat::lstat(path::Path::new("present"))?;
-    assert_eq!((size, dir, times, writable), (0, false, [0; 3], false));
+    assert_eq!((size, dir, times, writable), (5, true, [10, 20, 30], true));
     Ok(())
 }
 
@@ -87,6 +99,13 @@ fn reports_transport_failure() {
 #[test]
 fn reports_incomplete_metadata() {
     check_error("truncated", io::ErrorKind::Other);
+    check_error("metadata-prefix", io::ErrorKind::Other);
+    check_error("one-byte-short", io::ErrorKind::Other);
+}
+
+#[test]
+fn rejects_metadata_with_trailing_bytes() {
+    check_error("one-byte-extra", io::ErrorKind::Other);
 }
 
 fn check_error(path: &str, expected: io::ErrorKind) {
