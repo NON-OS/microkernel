@@ -80,9 +80,12 @@ pub fn available(class: CpuClass) -> bool {
     }
 }
 
-/// Every class this build has kernels for, best last.
+/// Every class this build has kernels for, preferred last. AVX2 comes after
+/// the 512-bit classes because it measured faster for one row at a time on
+/// every machine measured so far (tide_engine/README.md); the 512-bit ones
+/// remain for any session that names them.
 const BUILT: &[CpuClass] =
-    &[CpuClass::Scalar, CpuClass::X86V3, CpuClass::X86Avx512, CpuClass::X86Vnni];
+    &[CpuClass::Scalar, CpuClass::X86Avx512, CpuClass::X86Vnni, CpuClass::X86V3];
 
 /// The kernels of `class`, or None when this CPU or build cannot run it.
 pub fn kernels(class: CpuClass) -> Option<&'static Kernels> {
