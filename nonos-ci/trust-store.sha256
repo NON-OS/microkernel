@@ -1,4 +1,4 @@
-# nonos_tls's compiled-in trust store (nonos-ci/check-trust-store.py)
+# nonos_tls's compiled-in trust store (scripts/check_trust_store.py)
 89b1da910a2c3d7b93164329fda99ffae5a1d1fd27a0d6df04a8b4672cdfc89f  chunk0.rs
 1ce8f8a6fba74b700d69f6425ab9e09ef35c43c97dd4b4edf44091c5b0396da0  chunk1.rs
 205bfc1538a717760455dde9b5631e07b5393c6b04b627906ca51e8cc162f716  chunk2.rs

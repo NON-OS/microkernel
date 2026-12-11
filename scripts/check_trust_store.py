@@ -16,11 +16,11 @@ only with a build, and a release build is signed. This holds it there:
   - no Cargo.toml in the tree depends on another root store (webpki-roots,
     rustls-native-certs, openssl-probe).
 
-Usage: check-trust-store.py [root]      check the tree
-       check-trust-store.py --selftest  also show a planted drift, a mutable
+Usage: check_trust_store.py [root]      check the tree
+       check_trust_store.py --selftest  also show a planted drift, a mutable
                                         root, a second store and a development
                                         root outside devnet caught
-       check-trust-store.py --write     rewrite the pin from the tree
+       check_trust_store.py --write     rewrite the pin from the tree
 """
 import hashlib
 import os
@@ -118,7 +118,7 @@ def plant_toml(root, line):
 def write_pin(root):
     body = "".join(f"{h}  {f}\n" for f, h in digests(root).items())
     open(os.path.join(root, PIN), "w").write(
-        "# nonos_tls's compiled-in trust store (nonos-ci/check-trust-store.py)\n" + body)
+        "# nonos_tls's compiled-in trust store (scripts/check_trust_store.py)\n" + body)
 
 
 def main(argv):
