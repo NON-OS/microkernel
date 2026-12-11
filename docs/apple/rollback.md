@@ -1,0 +1,71 @@
+# Rollback protection on the Mac, without a TPM
+
+On a PC the loader keeps the rollback floor in the TPM: each verified boot
+raises it to the signed rollback index of the booted kernel, and a kernel below
+it is refused (`docs/install/update.md`, the rollback floor). The Mac has
+no TPM NØNOS may use, and its one monotonic store, the Secure Enclave
+anti-replay storage, is off limits: nothing in NØNOS touches the Secure
+Enclave. This page is the threat model and the options. Which option ships
+is a decision, not made here.
+
+## What there is to build on
+
+- Every signed kernel carries a rollback index under both signatures, and
+  stage 1 reads it (`nonos-apple-stage1/src/kernel_check.rs`).
+- The stage itself is the custom boot object of the NONOS install. Its hash is
+  in the LocalPolicy of that install, which the Secure Enclave signs (`coih`,
+  in the notes of the Asahi project on the boot policy, docs/fw/boot.md).
+  Changing the stage takes the recoveryOS of the install entered as 1TR and the
+  the credentials of macOS administrator (`bputil`, `kmutil configure-boot`).
+  So the stage is the one thing on the machine an attacker without
+  physical presence and those credentials cannot replace.
+- Once stage 1 loads kernels from disk (the row of the program 0), the kernel
+  can change without a trip to recoveryOS. The rollback question is then
+  about the kernel slots on the NONOS volume, not about the stage.
+
+## Who the floor is against
+
+| Attacker | Can | Cannot |
+|---|---|---|
+| A. Code running as root in NØNOS | write the NONOS volume, its kernel slots and any file there | change the stage, enter 1TR |
+| B. Code running as root in the owner macOS | mount and write the NONOS volume | change the stage without the credentials of the owner in 1TR |
+| C. Someone holding the machine, without the credentials | boot the startup options, replace the contents of the disk from another Mac | change the LocalPolicy |
+| D. The owner, with the credentials | everything | (a downgrade by the owner is allowed by design) |
+
+The floor matters against A, B and C putting back an older signed kernel
+with a known hole. Against D it is not a protection and is not meant to
+be.
+
+## Options
+
+1. **A floor compiled into the stage.** The stage refuses a kernel whose
+   index is below its own constant. Raising the floor is installing a new
+   stage, which `nonos-install-mac` prepares and the owner completes in
+   1TR. Holds against A, B and C, because the floor lives in the one
+   object they cannot change. Cost: each raise is a recoveryOS trip, so
+   the floor moves only at security releases, and between raises any
+   signed kernel at or above it boots.
+2. **A floor file on the NONOS volume.** The stage raises it after each
+   verified boot and refuses below it. The stage has no secret to seal it
+   with (its image is readable), so A and B can rewrite it. It catches an
+   accidental downgrade and a careless attacker, nothing more.
+3. **A floor in the system NVRAM.** macOS root can write NVRAM (B), and
+   NØNOS writing the NVRAM of Apple risks the boot of the machine. Not offered.
+4. **The Secure Enclave anti-replay counters.** The right primitive, and
+   closed: no public interface, and NØNOS never touches the Secure
+   Enclave. Not offered.
+
+## Recommended for the decision
+
+Option 1 as the guarantee, with option 2 beside it as a warning: a kernel
+below the floor of the file but at or above the stage is booted only on the
+owner word at the boot menu, and refused outright under the Hardened and
+Air-Gapped profiles, as a PC without a TPM is today. A security release
+that must stop an older kernel raises the floor of the stage and ships a new
+stage; the installer `stage` step and the recoveryOS script are already
+the way to install one.
+
+What this leaves open: between floor raises, A and B can boot any signed
+kernel at or above the floor of the stage, with the owner warned at the boot
+menu. Closing that needs storage only the stage can write, which the Mac
+does not offer NØNOS.
