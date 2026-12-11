@@ -66,7 +66,7 @@ pub fn run(st: &mut SystemTable<Boot>, sec: &SecurityContext, _hw: &HardwareInfo
             Some(Pick::Run(action)) => return action,
             /*
              * Switched here, in the loader, before any kernel runs: the
-             * setting is the person's, said with the keyboard at the boot
+             * setting is that of the person, said with the keyboard at the boot
              * menu. It is kept only if the firmware kept it; what the menu
              * shows is read back, not assumed.
              */

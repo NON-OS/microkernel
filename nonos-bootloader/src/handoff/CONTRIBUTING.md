@@ -15,7 +15,7 @@ Location & organisation
 
 Coding rules (my expectations)
 - Use `#![no_std]`.
-- Keep BootHandoffV1 exactly matching the kernel’s ABI. Do not change layout without a coordinated kernel change.
+- Keep BootHandoffV1 exactly matching the ABI of the kernel. Do not change layout without a coordinated kernel change.
 - Minimize `unsafe`. When you must use `unsafe`, add a one-line justification above the block describing the invariant you rely on.
 - No runtime heap in the hot path. Use BootServices `allocate_pages` / `free_pages` only.
 - Use SystemTable-based logging helpers (log_info/log_error): we need serial output for CI and debugging.
@@ -80,4 +80,4 @@ What I expect reviewers to check
 - safe handling/freeing on errors (do not free on success)
 - test evidence in PR (serial.log or CI passing)
 
-That’s it. Keep the code small and testable. 
+That is it. Keep the code small and testable. 

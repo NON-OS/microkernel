@@ -18,7 +18,7 @@
 //! base at 0x01000023, both defined under TPM_RH_OWNER. Each is written only
 //! under its authPolicy, PolicyAuthorize by the release policy key, so an
 //! increment or a base write succeeds only in a policy the release approved:
-//! the command's code and PCR 4 as the enrolled loader leaves it. Reads stay
+//! the command code and PCR 4 as the enrolled loader leaves it. Reads stay
 //! authorized by the index with an empty password, as the kernel reads them.
 //! An owner index cannot carry POLICY_DELETE (TPM_RC_ATTRIBUTES), so deletion
 //! is closed by the owner and lockout authorisations instead.
@@ -50,7 +50,7 @@ pub const COUNTER_ATTRIBUTES: u32 = NT_COUNTER | POLICYWRITE | AUTHREAD | NO_DA;
 /// The base: ORDINARY | POLICYWRITE | AUTHREAD | WRITEDEFINE | NO_DA.
 pub const BASE_ATTRIBUTES: u32 = POLICYWRITE | AUTHREAD | WRITEDEFINE | NO_DA;
 /// The state bits the TPM sets as an index is used; they change the name and
-/// are masked when an index found is compared with the loader's definition.
+/// are masked when an index found is compared with the definition of the loader.
 pub const STATE_BITS: u32 = WRITTEN | WRITELOCKED;
 
 pub const DATA_SIZE: u16 = 8;
@@ -66,12 +66,12 @@ pub fn nv_public(index: u32, attributes: u32, auth_policy: &[u8; 32]) -> Vec<u8>
     p
 }
 
-/// The counter's public area as the loader defines it.
+/// The public area of the counter as the loader defines it.
 pub fn counter_public(auth_policy: &[u8; 32]) -> Vec<u8> {
     nv_public(COUNTER, COUNTER_ATTRIBUTES, auth_policy)
 }
 
-/// The base's public area as the loader defines it.
+/// The public area of the base as the loader defines it.
 pub fn base_public(auth_policy: &[u8; 32]) -> Vec<u8> {
     nv_public(BASE, BASE_ATTRIBUTES, auth_policy)
 }

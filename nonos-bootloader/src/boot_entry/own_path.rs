@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The loader's own full device path, and whether it was read from a fixed
+//! The full device path of the loader, and whether it was read from a fixed
 //! disk. The path is the one firmware passed to LoadImage, as the Loaded
 //! Image Device Path protocol keeps it: the disk, the partition and the
 //! file. A disk is fixed when its path has no USB node and its block I/O
@@ -37,7 +37,7 @@ pub fn own_path(bs: &BootServices) -> Option<Vec<u8>> {
     }
     .ok()?;
     let len = core::mem::size_of_val::<uefi::proto::device_path::DevicePath>(&path);
-    /* SAFETY: the protocol's path is `len` bytes, End node included, and
+    /* SAFETY: the path of the protocol is `len` bytes, End node included, and
      * lives while `path` is held; the bytes are copied before it is closed. */
     let bytes = unsafe { core::slice::from_raw_parts(path.as_ffi_ptr().cast::<u8>(), len) };
     Some(bytes.to_vec())

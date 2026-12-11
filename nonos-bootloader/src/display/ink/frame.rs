@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The brand's frame: a thin rounded outline in cyan with a soft glow, that
+//! The frame of the brand: a thin rounded outline in cyan with a soft glow, that
 //! can be drawn part way, clockwise from the top centre, as it draws itself
 //! in the recording. Integer only.
 

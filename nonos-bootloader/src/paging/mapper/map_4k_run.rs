@@ -30,7 +30,7 @@ use super::pt_index::pt_index;
 // Map a contiguous run of 4 KiB pages from `phys_base` to `va_base`
 // for `size` bytes. Walks PML4 -> PDPT -> PD -> PT, allocating
 // intermediate frames as needed, and writes leaf entries with the
-// supplied flags. Caller's flags must NOT include the address bits
+// supplied flags. The flags of Caller must NOT include the address bits
 // or the PS bit; this function adds `PTE_P` and the phys address.
 //
 // Both `va_base` and `phys_base` must be 4 KiB-aligned. `size` is

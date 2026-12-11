@@ -115,7 +115,7 @@ pub fn exit_and_jump(
     // Switch CR3 to the bootloader-built PML4 immediately before
     // transferring control. After this write, only mappings
     // present in the new PML4 are reachable; the identity-mapped
-    // low region keeps the bootloader's running code valid
+    // low region keeps the bootloader running code valid
     // through these last instructions.
     fb_probe::dot(3);
     unsafe { switch_to_kernel_pml4(new_pml4) };

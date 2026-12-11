@@ -19,7 +19,7 @@
 // (symbol `nonos_arch_handoff_jump`); this is the pure-Rust seam
 // everything else calls.
 //
-// On return the kernel's `_start` runs at `entry` with `rsp =
+// On return the kernel `_start` runs at `entry` with `rsp =
 // stack`, `rdi = handoff` (System V argument 0), and all other
 // GPRs zeroed.
 

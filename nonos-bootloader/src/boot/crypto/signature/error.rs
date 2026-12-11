@@ -60,7 +60,7 @@ pub fn handle_invalid_signature(st: &mut SystemTable<Boot>, mode: SecurityMode, 
 
 /// The kernel signed correctly but its self-attestation path did not verify
 /// against the enrolled boot root. In every mode this is a hard refuse: a
-/// signature alone is not enough, the kernel's measurement must also be
+/// signature alone is not enough, the measurement of the kernel must also be
 /// enrolled.
 /* A kernel whose STARK does not verify never boots, in any mode. */
 pub fn handle_failed_attestation(st: &mut SystemTable<Boot>, gop: bool) {

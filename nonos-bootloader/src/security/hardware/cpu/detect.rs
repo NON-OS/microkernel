@@ -30,7 +30,7 @@ pub fn detect_cpu_security_features() -> CpuSecurityFeatures {
 }
 
 /// Execute-never and PXN are in every AArch64 translation regime, so the
-/// NX and SMEP answers are the architecture's; PAN, RNDR, AES and SHA-256
+/// NX and SMEP answers are those of the architecture; PAN, RNDR, AES and SHA-256
 /// are each an ID register field.
 #[cfg(target_arch = "aarch64")]
 fn detect_arm(f: &mut CpuSecurityFeatures) {

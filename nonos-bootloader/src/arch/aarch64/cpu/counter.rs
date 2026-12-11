@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The generic timer's virtual count, CNTVCT_EL0. It ticks at CNTFRQ_EL0, not
-//! at the CPU's clock, so a count is a time, never a cycle of work. Callers
+//! The virtual count of the generic timer, CNTVCT_EL0. It ticks at CNTFRQ_EL0, not
+//! at the clock of the CPU, so a count is a time, never a cycle of work. Callers
 //! that time something subtract two counts; the rest only want a value that
 //! moves, as the TSC is used on x86_64.
 
 /// The virtual count now. The ISB keeps it from being read early, ahead of
-/// instructions before it (Arm ARM, the generic timer's reads of CNTVCT_EL0).
+/// instructions before it (Arm ARM, the generic timer reads of CNTVCT_EL0).
 #[inline(always)]
 pub fn cycles() -> u64 {
     let v: u64;

@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The firmware variables the loader's own entry is made of: Boot#### and
-//! BootOrder under the global vendor, and the loader's record that it
+//! The firmware variables the entry of the loader is made of: Boot#### and
+//! BootOrder under the global vendor, and the record of the loader that it
 //! placed its entry, under the NØNOS vendor GUID. The record is
 //! non-volatile and boot-service only, so nothing after ExitBootServices
-//! reads or writes it. The boot menu's Device memory setting is kept the
+//! reads or writes it. The Device memory setting of the boot menu is kept the
 //! same way, for the same reason: no running system can grant it to
 //! itself.
 
@@ -46,7 +46,7 @@ fn global_attributes() -> VariableAttributes {
         | VariableAttributes::RUNTIME_ACCESS
 }
 
-/// A variable's value, `None` when it is absent or cannot be read.
+/// The value of a variable, `None` when it is absent or cannot be read.
 fn read(rt: &RuntimeServices, name: &CStr16, vendor: &VariableVendor) -> Option<Vec<u8>> {
     let size = rt.get_variable_size(name, vendor).ok()?;
     let mut buf = vec![0u8; size];
@@ -107,7 +107,7 @@ pub fn write_boot_option(rt: &RuntimeServices, number: u16, option: &[u8]) -> bo
     rt.set_variable(name, &VariableVendor::GLOBAL_VARIABLE, global_attributes(), option).is_ok()
 }
 
-/// BootOrder's value; an absent BootOrder is an empty one.
+/// The value of BootOrder; an absent BootOrder is an empty one.
 pub fn boot_order(rt: &RuntimeServices) -> Vec<u8> {
     read(rt, BOOT_ORDER, &VariableVendor::GLOBAL_VARIABLE).unwrap_or_default()
 }

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The kernel image held to the rollback floor, by profile: the protected TPM
-//! pair's floor, raised to the data volume's floor shadow (NKA-2026-006).
+//! the floor of pair, raised to the floor shadow of the data volume (NKA-2026-006).
 
 use uefi::prelude::*;
 
@@ -62,7 +62,7 @@ pub(super) fn enforce_floor(st: &mut SystemTable<Boot>, mode: SecurityMode, gop:
     }
 }
 
-/* The image's index against `floor`, refused below it when the profile signs. */
+/* The index of the image against `floor`, refused below it when the profile signs. */
 fn held(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: bool, floor: u64, index: u64) {
     log_info_st(st, "rollback", &format!("floor {} index {}", floor, index));
     if index < floor && mode.requires_signature() {

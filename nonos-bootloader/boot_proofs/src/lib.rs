@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host-runnable proofs for the bootloader's rollback floor. The real
+//! Host-runnable proofs for the rollback floor of the bootloader. The real
 //! `security::tpm_nv` read and raise sequences and the floor rule are pulled in
 //! via `#[path]` and run against a TPM scripted to the specification, so the
 //! invariants are proven about the code that gates a kernel boot.

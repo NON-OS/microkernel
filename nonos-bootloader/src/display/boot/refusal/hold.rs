@@ -37,7 +37,7 @@ pub fn hold(s: &Scene) {
     if ptr.is_null() {
         return;
     }
-    /* The logger keeps the firmware's boot services table, valid until exit. */
+    /* The logger keeps the boot services table of the firmware, valid until exit. */
     let bs: &BootServices = unsafe { &*ptr };
     let (w, h) = get_dimensions();
     let (u, mono) = (s.u, metrics(Style::Mono));

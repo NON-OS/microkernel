@@ -21,7 +21,7 @@
 //
 // Caller invariants (see the asm file for the architectural
 // detail): `pml4_phys` is a 4-KiB-aligned PML4 frame whose
-// entries cover the bootloader's current execution range,
+// entries cover the current execution range of the bootloader,
 // interrupts are masked, and ExitBootServices has been called.
 
 unsafe extern "C" {

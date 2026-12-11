@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The NØNOS mark: the brand's Ø from nonos-icon-cyan.svg, lit, with its
+//! The NØNOS mark: the Ø of the brand from nonos-icon-cyan.svg, lit, with its
 //! glow, as the recording on nonos.software shows it.
 
 use super::glyph::glyph;

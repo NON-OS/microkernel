@@ -25,7 +25,7 @@ use crate::display::ink::{dot, draw_wrapped, label, metrics, Style};
 use crate::display::text::Text;
 use crate::security::SecurityContext;
 
-/// Lines the selected entry's sentence may take.
+/// Lines the sentence of the selected entry may take.
 pub(super) const ABOUT_LINES: u32 = 1;
 
 pub(super) fn draw_about(l: &Layout, sel: usize, sec: &SecurityContext) {

@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The firmware's EFI_RNG_PROTOCOL, one of the two strong sources; the rule
+//! The EFI_RNG_PROTOCOL of the firmware, one of the two strong sources; the rule
 //! over them is `strong_rule`.
 
 use uefi::table::boot::BootServices;
 
 /// 64 bytes from EFI_RNG_PROTOCOL into `h`; whether the firmware gave them.
 /// Built where the feature asks for it, and always on aarch64, where the
-/// CPU's generator is optional and the firmware's is often the only one.
+/// The generator of CPU is optional and the firmware is often the only one.
 #[cfg(any(feature = "efi-rng", target_arch = "aarch64"))]
 pub fn collect_efi_rng(bs: &BootServices, h: &mut blake3::Hasher) -> bool {
     use uefi::proto::rng::Rng;

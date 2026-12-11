@@ -19,7 +19,7 @@ use super::nav::Nav;
 use crate::menu::{MenuAction, SecurityMode};
 use crate::security::SecurityPolicy;
 
-/// Move the selection by one key. Enter returns the selected entry's action.
+/// Move the selection by one key. Enter returns the action of the selected entry.
 pub(super) fn apply(nav: Nav, sel: &mut usize) -> Option<Pick> {
     let n = ENTRIES.len();
     match nav {

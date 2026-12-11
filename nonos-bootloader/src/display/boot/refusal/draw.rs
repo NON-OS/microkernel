@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The refusal screen, in the brand's language: the frame in red with the Ø
+//! The refusal screen, in the language of the brand: the frame in red with the Ø
 //! unlit, and numbered sections saying what happened, what to do, and the
-//! loader's own reason.
+//! the reason of loader.
 
 use super::advice::Advice;
 use crate::display::fx::fill_atmosphere;

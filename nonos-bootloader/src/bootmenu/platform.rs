@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The platform as the loader's checks found it before the menu: four facts
+//! The platform as the checks of the loader found it before the menu: four facts
 //! as mono label and value pairs, two to a row, then the kind of disk this
 //! boot started from on a row of its own.
 

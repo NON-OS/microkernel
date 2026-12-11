@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // CPUID.80000001H:EDX[26] (PDPE1GB) reports 1 GiB page support. It is
-// an optional feature: present on QEMU's default CPU and essentially
+// an optional feature: present on QEMU default CPU and essentially
 // all bare metal from the last decade, but absent on some hypervisor
-// CPU profiles, notably VirtualBox's default. Where it is absent,
+// CPU profiles, notably the default of VirtualBox. Where it is absent,
 // setting the PS bit in a PDPTE is a reserved-bit page fault, so the
 // identity and directmap builders consult this to choose 1 GiB leaves
 // where allowed and 2 MiB leaves where not.

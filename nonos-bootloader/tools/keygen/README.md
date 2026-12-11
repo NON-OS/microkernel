@@ -25,9 +25,9 @@ Ed25519 signing key generator for the NØNOS boot attestation chain.
 
 ## What This Tool Does
 
-Every kernel that boots on NØNOS must carry an Ed25519 and an ML-DSA-65 signature. This tool generates Ed25519 keypairs only. The release keys, Ed25519 and ML-DSA-65 both, come from `tools/nonos-key-ceremony` instead; see [the keys page](../../../docs/handbook/trust/keys.md).
+Every kernel that boots on NØNOS must carry an Ed25519 and an ML-DSA-65 signature. This tool generates Ed25519 keypairs only. The release keys, Ed25519 and ML-DSA-65 both, come from the release signer instead; see [the keys page](../../../docs/security/device-secrets-and-keys.md).
 
-When you run keygen, it pulls entropy from your operating system's cryptographic RNG, derives one or more Ed25519 keypairs, writes them to disk with proper permissions, and produces an audit log documenting exactly how and when the keys were created. The secret key bytes are zeroized from memory the moment they hit the filesystem.
+When you run keygen, it pulls entropy from the cryptographic RNG of your operating system, derives one or more Ed25519 keypairs, writes them to disk with proper permissions, and produces an audit log documenting exactly how and when the keys were created. The secret key bytes are zeroized from memory the moment they hit the filesystem.
 
 The output includes the raw 32-byte seed (what you actually protect), hex and base64 encoded versions for convenience, and the derived public key in all three formats. With `--signers` it also writes a signers manifest with fingerprints for each key. The bootloader has threshold code (`verify_multisig` on `KeystoreV2`), but nothing on the kernel signing path calls it, so a multisig set made here is not checked at boot.
 
@@ -70,7 +70,7 @@ For a signer set of four with a recorded threshold of three:
   --allow-write-secrets
 ```
 
-The `--operator` flag hashes your identity into the generation log for audit purposes. The `signers.json` file lists each signer's public key along with SHA-256 and BLAKE3 fingerprints so you can verify them through independent channels.
+The `--operator` flag hashes your identity into the generation log for audit purposes. The `signers.json` file lists the public key of each signer along with SHA-256 and BLAKE3 fingerprints so you can verify them through independent channels.
 
 `--pub-only` still generates fresh keypairs, then writes only their public halves and the manifest and drops the secrets. The public keys it writes belong to secrets nobody holds, so it cannot describe keys made elsewhere. It is useful only for testing the layout:
 

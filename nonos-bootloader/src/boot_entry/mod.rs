@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The loader's own entry in the firmware's boot options (place.rs), built
+//! The entry of the loader in the boot options of the firmware (place.rs), built
 //! from pure parts the host proofs test as they are: the load option, the
-//! boot order, the rule for which option is the loader's and the record
+//! boot order, the rule for which option is the loader and the record
 //! of the path it placed.
 
 pub mod boot_order;

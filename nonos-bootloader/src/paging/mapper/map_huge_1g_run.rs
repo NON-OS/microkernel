@@ -30,7 +30,7 @@ use super::pml4_index::pml4_index;
 // run touches; subsequent runs into the same PML4 slot reuse that
 // PDPT.
 //
-// Caller's `flags` must NOT include the address bits or PS bit;
+// Caller `flags` must NOT include the address bits or PS bit;
 // this function adds `PTE_P | PTE_PS` and the phys address.
 pub fn map_huge_1g_run(
     bs: &BootServices,

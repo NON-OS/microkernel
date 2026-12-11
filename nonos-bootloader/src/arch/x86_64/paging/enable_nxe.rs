@@ -19,7 +19,7 @@
 //! With NXE clear, page-table bit 63 is reserved and the first access
 //! through any NX-marked mapping (the kernel directmap, every data
 //! segment) raises a reserved-bit page fault with no IDT installed,
-//! which triple-faults the machine. QEMU's OVMF leaves NXE set, so the
+//! which triple-faults the machine. The OVMF of QEMU leaves NXE set, so the
 //! gap only shows on real firmware that boots with it clear, as HP
 //! consumer laptops do. The bootloader owns its CPU state: set the bit
 //! explicitly instead of inheriting whatever the firmware chose.
@@ -35,7 +35,7 @@ const CPUID_NX_BIT: u32 = 1 << 20;
 /// mappings would be unusable. Returns whether NXE is on when this
 /// returns. `switch_to_kernel_pml4` ignores the result and installs the
 /// NX-carrying PML4 either way; a CPU without NX is refused earlier by
-/// the loader's hardware check.
+/// the hardware check of the loader.
 pub fn enable_nxe() -> bool {
     let (mut eax, mut ebx, mut ecx, mut edx): (u32, u32, u32, u32);
     unsafe {

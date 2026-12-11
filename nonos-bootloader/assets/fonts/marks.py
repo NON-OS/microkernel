@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The NØNOS mark as atlas faces: the official Ø (assets/brand/nonos-icon-cyan.svg)
-as coverage at each screen class's size (code 0xD8), and its glow, a blur of
+as coverage at the size of each screen class (code 0xD8), and its glow, a blur of
 the same shape with room around it (code 0x04). Needs rsvg-convert and Pillow."""
 
 import io

@@ -1,6 +1,6 @@
 # embed-trailer
 
-Host tool that carries the kernel's STARK self-attestation trailer into a signed
+Host tool that carries the kernel STARK self-attestation trailer into a signed
 kernel image. It runs after `sign-kernel` and before the image goes on the ESP.
 
 ## What it does
@@ -41,6 +41,6 @@ it as `attest-poc`.
 
 ## Related
 
-- [The bootloader's host tools](../../../docs/handbook/bootloader.md)
+- [The host of the bootloader tools](../../../docs/handbook/bootloader.md)
 - [The STARK layer](../../../docs/handbook/trust/stark.md)
 - [Signing](../../../docs/handbook/trust/signing.md)

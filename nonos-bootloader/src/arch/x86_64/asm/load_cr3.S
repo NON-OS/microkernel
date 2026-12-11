@@ -16,14 +16,14 @@
  *
  * Caller invariants:
  *   - %rcx is a 4-KiB-aligned PML4 physical address.
- *   - The PML4 contains entries that cover the bootloader's
+ *   - The PML4 contains entries that cover the bootloader
  *     current execution range and stack; otherwise the next
  *     instruction (`ret`) page-faults.
  *   - Interrupts are masked (UEFI Boot Services have already
  *     been exited by the time the bootloader calls this).
  *
  * No .type/.size/.section directives: this file is consumed by
- * Rust's `global_asm!` against the PE/COFF target.
+ * Rust `global_asm!` against the PE/COFF target.
  */
 
 .global nonos_arch_load_cr3

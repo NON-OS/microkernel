@@ -52,7 +52,7 @@ fn validate_proof_if_present(parsed: &ParsedImage<'_>) -> Result<(), ImageValida
          * magic comes from the path crate, never a copy of it.
          */
         let v4 = proof_bytes.starts_with(&nonos_attest_path::MAGIC_V4);
-        // A development kernel's trailer is the path alone (dev-attest only).
+        // The trailer of a development kernel is the path alone (dev-attest only).
         let path_only =
             cfg!(feature = "dev-attest") && proof_bytes.starts_with(&nonos_attest_path::MAGIC);
         if !v4 && !path_only {

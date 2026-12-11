@@ -33,7 +33,7 @@ use super::pml4_index::pml4_index;
 // slot and one PD under each PDPT slot the run touches; later runs
 // into the same slots reuse those tables.
 //
-// Caller's `flags` must NOT include the address bits or the PS bit;
+// Caller `flags` must NOT include the address bits or the PS bit;
 // this function adds `PTE_P | PTE_PS` and the phys address.
 pub fn map_huge_2m_run(
     bs: &BootServices,

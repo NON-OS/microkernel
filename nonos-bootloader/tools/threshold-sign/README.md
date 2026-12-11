@@ -2,7 +2,7 @@
 
 FROST threshold signatures on the Edwards25519 curve. Multiple parties collaborate to produce a single 64-byte Schnorr signature under one group public key.
 
-Status: a standalone tool. Nothing in the bootloader or the kernel checks its signatures, and its key generation uses a trusted dealer. The bootloader's host tools are described in [the bootloader page](../../../docs/handbook/bootloader.md).
+Status: a standalone tool. Nothing in the bootloader or the kernel checks its signatures, and its key generation uses a trusted dealer. The host tools of the bootloader are described in [the bootloader page](../../../docs/security/boot-chain-and-signatures.md).
 
 ---
 
@@ -191,13 +191,13 @@ NONOS:FROST:CHALLENGE:v1 Schnorr challenge
 [R: 32 bytes][s: 32 bytes]
 ```
 
-The layout is Ed25519's, but the challenge is SHA-512 over the domain `NONOS:FROST:CHALLENGE:v1`, then `R`, the group key and the message. A standard Ed25519 verifier hashes `R`, the key and the message with no domain, so it refuses these signatures; check them with `threshold-verify` or `verify_signature`.
+The layout is that of Ed25519, but the challenge is SHA-512 over the domain `NONOS:FROST:CHALLENGE:v1`, then `R`, the group key and the message. A standard Ed25519 verifier hashes `R`, the key and the message with no domain, so it refuses these signatures; check them with `threshold-verify` or `verify_signature`.
 
 ---
 
 ## Bootloader integration
 
-None yet. The loader's kernel check takes one Ed25519 and one ML-DSA-65 signature from `sign-kernel`. `KeystoreV2` in the loader has a `verify_multisig` function, but nothing calls it, and it does not read FROST signatures.
+None yet. The kernel check of the loader takes one Ed25519 and one ML-DSA-65 signature from `sign-kernel`. `KeystoreV2` in the loader has a `verify_multisig` function, but nothing calls it, and it does not read FROST signatures.
 
 ---
 

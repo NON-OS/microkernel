@@ -13,9 +13,9 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Pre-render the loader's type and mark into nonos.nxf (format in nxf.py),
+"""Pre-render the loader type and mark into nonos.nxf (format in nxf.py),
 which src/display/ink/atlas.rs embeds: Geist for text, JetBrains Mono for
-labels, hashes and the marks Geist lacks, the brand's Ø (marks.py)."""
+labels, hashes and the marks Geist lacks, the brand Ø (marks.py)."""
 
 import argparse
 import freetype  # freetype-py

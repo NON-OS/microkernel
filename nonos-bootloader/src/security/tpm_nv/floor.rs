@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The rollback floor over the firmware's TCG2 protocol.
+//! The rollback floor over the TCG2 protocol of the firmware.
 
 use super::authorize::Policy;
 use super::floor_seq::{floor_and_base_with, raise_with};
@@ -24,7 +24,7 @@ use crate::security::{audit, AuditEvent};
 use crate::security::tpm_extend::{submit_tpm_command, tpm_present};
 use uefi::table::boot::BootServices;
 
-/// The TPM's rollback floor, `None` without a TPM or a readable protected
+/// The rollback floor of the TPM, `None` without a TPM or a readable protected
 /// pair. A base set on this read is said and audited: on a machine that had
 /// one, it means the pair was deleted, and the floor began again at what the
 /// old pair carried, or 0.
@@ -49,7 +49,7 @@ pub fn commit_floor(bs: &BootServices, policy: &Policy, target: u64) -> bool {
     raise_with(|cmd: &[u8], resp: &mut [u8]| submit_tpm_command(bs, cmd, resp).ok(), policy, target)
 }
 
-/// PCR 4 now, the value the floor's approvals must name; `None` without a TPM.
+/// PCR 4 now, the value the approvals of the floor must name; `None` without a TPM.
 pub fn read_pcr4(bs: &BootServices) -> Option<[u8; 32]> {
     if !tpm_present(bs) {
         return None;

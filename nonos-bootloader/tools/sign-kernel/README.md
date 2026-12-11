@@ -1,6 +1,6 @@
 # NONOS Kernel Signing Tool (Ed25519 and ML-DSA-65)
 
-Command-line tool that signs a NØNOS kernel ELF with Ed25519 and ML-DSA-65 together. The Ed25519 half comes from a local 32-byte seed file or a HashiCorp Vault transit key; the ML-DSA-65 half always comes from a local seed file. The bootloader refuses a kernel unless both signatures verify. The formats and the loader's checks are described in [the signing page](../../../docs/handbook/trust/signing.md); this tool's place in the loader's host tools is in [the bootloader page](../../../docs/handbook/bootloader.md).
+Command-line tool that signs a NØNOS kernel ELF with Ed25519 and ML-DSA-65 together. The Ed25519 half comes from a local 32-byte seed file or a HashiCorp Vault transit key; the ML-DSA-65 half always comes from a local seed file. The bootloader refuses a kernel unless both signatures verify. The formats and the checks of the loader are described in [the signing page](../../../docs/handbook/trust/signing.md); the place of this tool in the host tools of the loader is in [the bootloader page](../../../docs/handbook/bootloader.md).
 
 ---
 
@@ -13,7 +13,7 @@ This tool:
 - With `--verify`, reads the output back and checks both signatures
 - Prints the BLAKE3 hashes of the kernel and the Ed25519 public key, and the Ed25519 public key as a Rust array
 
-The make flow runs it with `--rollback-index $(NONOS_ROLLBACK_INDEX)` and `--verify`, then hands the result to `embed-trailer`, which appends the kernel's STARK trailer. The seal (`nix run .#seal`) runs the same two tools in the same order.
+The make flow runs it with `--rollback-index $(NONOS_ROLLBACK_INDEX)` and `--verify`, then hands the result to `embed-trailer`, which appends the STARK trailer of the kernel. The seal (`nix run .#seal`) runs the same two tools in the same order.
 
 ---
 
@@ -124,7 +124,7 @@ vault write transit/keys/nonos-kernel-signing \
 
 ## Vault integration
 
-The tool uses Vault's transit secrets engine for secure signing:
+The tool uses the transit secrets engine of Vault for secure signing:
 
 1. Key stays in Vault (never exported)
 2. Signing happens server-side via `transit/sign/:name`
@@ -160,7 +160,7 @@ The signed image:
 
 The bundle, in order: the magic `NKRSIG2\0` (8 bytes), the Ed25519 key id (32), the Ed25519 signature (64), the ML-DSA-65 key id (32), the ML-DSA-65 signature (3309). A key id is BLAKE3 in derive-key mode under `NONOS:KEYID:ED25519:v1` or `NONOS:KEYID:MLDSA65:v1` over the public key.
 
-The footer, little-endian: magic `NONOSIMG`, version 1, flags 0, hash algorithm 1 (BLAKE3), signature algorithm 2 (Ed25519 plus ML-DSA-65), the total image size, the kernel's offset and size, the signature's offset and size, a zero proof offset and size, image version 1 and the rollback index. `embed-trailer` later rewrites the footer to point at the STARK trailer it appends.
+The footer, little-endian: magic `NONOSIMG`, version 1, flags 0, hash algorithm 1 (BLAKE3), signature algorithm 2 (Ed25519 plus ML-DSA-65), the total image size, the kernel offset and size, the signature offset and size, a zero proof offset and size, image version 1 and the rollback index. `embed-trailer` later rewrites the footer to point at the STARK trailer it appends.
 
 Both signatures cover the 36-byte message, not the raw kernel bytes.
 
@@ -168,7 +168,7 @@ Both signatures cover the 36-byte message, not the raw kernel bytes.
 
 ## Embedding the public keys
 
-The tool prints the Ed25519 public key as a Rust array, but nothing pastes it anywhere. The bootloader's `build.rs` derives the Ed25519 key from the seed at `NONOS_SIGNING_KEY`, or reads the raw key file `NONOS_TRUST_ANCHOR_PUBKEY` names, and reads the ML-DSA-65 key from `NONOS_MLDSA65_PUBKEY`.
+The tool prints the Ed25519 public key as a Rust array, but nothing pastes it anywhere. The bootloader `build.rs` derives the Ed25519 key from the seed at `NONOS_SIGNING_KEY`, or reads the raw key file `NONOS_TRUST_ANCHOR_PUBKEY` names, and reads the ML-DSA-65 key from `NONOS_MLDSA65_PUBKEY`.
 
 ---
 

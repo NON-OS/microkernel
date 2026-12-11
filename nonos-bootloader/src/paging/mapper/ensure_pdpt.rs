@@ -22,7 +22,7 @@ use crate::paging::table::PageTable;
 
 // Return the PDPT phys backing `pml4[pml4_idx]`. Allocates a fresh
 // zeroed frame and links it into the PML4 if the slot is empty.
-// Caller's `link_flags` is stitched onto the new pointer entry
+// Caller `link_flags` is stitched onto the new pointer entry
 // (typically `PTE_RW`); `PTE_P` is added unconditionally.
 pub fn ensure_pdpt(
     bs: &BootServices,

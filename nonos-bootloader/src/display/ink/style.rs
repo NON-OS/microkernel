@@ -37,7 +37,7 @@ const PER_CLASS: usize = 7;
 
 /// 0 below 900 lines, 1 below 1000, 2 below 1700, 3 above, and never more
 /// than the width allows, so a line of body text still fits. A 1080p screen
-/// takes class 2: 23 px body text, which reads at arm's length on a laptop.
+/// takes class 2: 23 px body text, which reads at the length of arm on a laptop.
 pub fn class() -> usize {
     let (w, h) = get_dimensions();
     let by_h = [900, 1000, 1700].iter().filter(|&&t| h >= t).count();
@@ -49,7 +49,7 @@ pub fn face_of(s: Style) -> Option<Face> {
     face(class() * PER_CLASS + s as usize)
 }
 
-/// The mark's face: the brand Ø (0xD8) and its glow (0x04).
+/// The face of the mark: the brand Ø (0xD8) and its glow (0x04).
 pub fn mark_face() -> Option<Face> {
     face(class() * PER_CLASS + PER_CLASS - 1)
 }

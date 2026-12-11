@@ -29,7 +29,7 @@ fn main() {
 }
 
 // The trust anchors the loader is built with: its signing keys and the
-// kernel's attestation root. In their own file, so that every loader of the
+// the attestation root of kernel. In their own file, so that every loader of the
 // NONOS kernel is built against the same ones by the same code.
 include!("build_trust.rs");
 
@@ -72,8 +72,8 @@ fn build_mode_name() -> &'static str {
     }
 }
 
-// The release's P-256 policy key, 64 bytes (x || y), staged into this crate's
-// own OUT_DIR for policy_key.rs's include_bytes!. Mirrors the kernel crate's
+// The P-256 policy key of the release, 64 bytes (x || y), staged into this crate
+// own OUT_DIR for policy_key.rs include_bytes!. Mirrors the kernel crate
 // build_trust_stage::stage_device_policy_key (repo-root build.rs) exactly,
 // since this crate lives one directory below the trust set, not alongside it.
 fn stage_device_policy_key() {
@@ -146,7 +146,7 @@ fn compile_mldsa65() {
     build.compiler("clang");
     build.flag("-target");
     build.flag(format!("{}-unknown-windows", env::var("CARGO_CFG_TARGET_ARCH").unwrap()));
-    // read_dir yields entries in the filesystem's order, which differs between
+    // read_dir yields entries in the order of the filesystem, which differs between
     // machines; sort so the C sources are added, compiled and archived in the
     // same order everywhere and the bytes do not depend on the host.
     let mut mldsa_sources: Vec<_> = fs::read_dir(mldsa)

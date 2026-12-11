@@ -28,7 +28,7 @@ use super::zero_tail::zero_tail;
 
 // Walk every PT_LOAD recorded by the validator and stage it into
 // the freshly allocated phys range. Each iteration:
-//   1. computes the segment's phys destination as
+//   1. computes the phys of the segment destination as
 //      `phys_base + (virt - virt_min)`;
 //   2. copies `p_filesz` bytes from the payload;
 //   3. zeros the BSS tail (`p_memsz - p_filesz`);

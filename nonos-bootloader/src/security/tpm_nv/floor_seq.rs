@@ -18,13 +18,13 @@
 //!
 //! The floor is how far the counter has risen since its base. A TPM starts a
 //! new counter above the highest value any counter on it ever held, and
-//! TPM2_Clear does not reset that, so a counter's own value says nothing of
-//! this machine's releases. The base is the counter's value when the floor
+//! TPM2_Clear does not reset that, so the value of a counter says nothing of
+//! the releases of this machine. The base is the value of the counter when the floor
 //! began, written once to its own index and locked there.
 //!
 //! Both live in the protected pair (pair.rs, NKA-2026-006): defined under the
 //! owner hierarchy, written only under a policy the release approved for this
-//! loader's PCR 4, and used only when NV_ReadPublic shows the loader's own
+//! loader PCR 4, and used only when NV_ReadPublic shows the loader
 //! definition. When the protected base is first written, the floor of the old
 //! pair (0x01000020, 0x01000021) is carried across: the new base is the new
 //! counter less the old floor. Deletion is closed by the owner and lockout
@@ -64,7 +64,7 @@ fn increment(submit: &mut impl Submit, policy: &Policy) -> bool {
     }
 }
 
-/// `index` ready for use: the loader's own definition, defined now if absent.
+/// `index` ready for use: the definition of the loader, defined now if absent.
 /// `None` for a squatted index or a define the TPM refused, for instance when
 /// another system holds the owner authorisation.
 fn ours(submit: &mut impl Submit, index: u32, public: &[u8]) -> Option<bool> {
@@ -75,7 +75,7 @@ fn ours(submit: &mut impl Submit, index: u32, public: &[u8]) -> Option<bool> {
     }
 }
 
-/// The counter's value. One never incremented is incremented once, which
+/// The value of the counter. One never incremented is incremented once, which
 /// needs the approved policy.
 fn counter(submit: &mut impl Submit, policy: &Policy, auth: &[u8; 32]) -> Option<u64> {
     ours(submit, COUNTER, &counter_public(auth))?;
@@ -90,7 +90,7 @@ fn counter(submit: &mut impl Submit, policy: &Policy, auth: &[u8; 32]) -> Option
 }
 
 /// The base, and whether it was set now. A base not yet written is set to
-/// the counter less the old pair's floor, the counter first raised to that
+/// the counter less the floor of the old pair, the counter first raised to that
 /// floor when it is below it, then written and locked under the policy.
 fn base(submit: &mut impl Submit, policy: &Policy, auth: &[u8; 32], value: u64) -> Option<(u64, u64, bool)> {
     let written = ours(submit, BASE, &base_public(auth))?;

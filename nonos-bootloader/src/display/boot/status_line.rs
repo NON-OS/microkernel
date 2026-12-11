@@ -21,9 +21,9 @@ use crate::display::ink::palette::{CYAN, TEXT_3, WARN};
 use crate::display::ink::{label, label_width, metrics, Style};
 
 /// The three facts the splash keeps in view, as mono label and value pairs.
-/// The kernel's STARK reads verified only once the loader has checked it;
+/// The STARK of the kernel reads verified only once the loader has checked it;
 /// before that it says so instead of claiming it. A development loader checks
-/// the kernel's Merkle path alone, and says that, never STARK.
+/// the kernel Merkle path alone, and says that, never STARK.
 #[cfg(not(feature = "dev-attest"))]
 const KERNEL: &[u8] = b"KERNEL STARK";
 #[cfg(not(feature = "dev-attest"))]

@@ -16,7 +16,7 @@
 
 //! How the boot admits the kernel it is about to jump to.
 //!
-//! kernel_verify has already folded the kernel's self-attestation path against
+//! kernel_verify has already folded the kernel self-attestation path against
 //! the enrolled boot root and recorded the outcome on the crypto result. Here
 //! that outcome becomes the boot attestation, and the admitted kernel is
 //! measured into PCR 9.
@@ -62,7 +62,7 @@ pub fn attest_kernel(
 /*
  * PCR 9 gets the kernel the gate admitted and the root it was admitted under,
  * once, and only here. Before this the path gate extended nothing, so PCR 9
- * held no kernel and every key bound to it was bound to a constant: the vault's
+ * held no kernel and every key bound to it was bound to a constant: the vault
  * machine key did not change with the kernel, and no policy over PCR 9 said
  * anything about what ran. The value is the same on every machine for one
  * release, so the release can sign it:

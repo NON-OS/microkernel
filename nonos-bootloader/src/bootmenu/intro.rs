@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The menu's opening: the Ø assembles from particles, then its frame draws
+//! The opening of the menu: the Ø assembles from particles, then its frame draws
 //! itself, about two thirds of a second. It runs before the countdown starts
 //! and after every check the menu reports, so it delays no check.
 

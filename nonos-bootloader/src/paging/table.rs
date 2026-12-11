@@ -17,7 +17,7 @@
 // A 4 KiB page-table frame is a 512-entry u64 array. The
 // bootloader writes through the UEFI identity map to populate
 // these pages; `phys` is the bus-side address that ends up in CR3
-// or in a parent table's pointer entry.
+// or in the pointer entry of a parent table.
 
 #[derive(Debug, Clone, Copy)]
 pub struct PageTable {
@@ -31,7 +31,7 @@ impl PageTable {
 
     // SAFETY: caller guarantees `phys` is a valid 4-KiB-aligned
     // physical frame currently identity-mapped writable (true
-    // during UEFI Boot Services and the bootloader's pre-jump
+    // during UEFI Boot Services and the bootloader pre-jump
     // window).
     pub unsafe fn write_entry(&self, index: usize, value: u64) {
         let table = unsafe { &mut *(self.phys as *mut [u64; 512]) };

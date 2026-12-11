@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// The loader's rollback counter: its commands, the read's mapping and the
+// The rollback counter of the loader: its commands, the read mapping and the
 // read and raise sequences, all transport-free (REVIEW R20). Only the TCG2
 // wrapper, floor.rs, stays behind.
 #[path = "../../../../src/security/tpm_nv/approvals.rs"]

@@ -16,7 +16,7 @@
 
 //! The proofs panel: every STARK proof and boot measurement this loader
 //! handles, shown once the kernel is verified and the evidence for the
-//! kernel's check of the loader is gathered, just before the handoff.
+//! kernel check of the loader is gathered, just before the handoff.
 
 use uefi::table::boot::BootServices;
 

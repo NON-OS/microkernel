@@ -35,7 +35,7 @@ const RUNNING: u8 = 1;
 const DONE: u8 = 2;
 const FAILED: u8 = 3;
 
-/* Each stage's state, by stage number; 0 (init) is not listed. */
+/* The state of each stage, by stage number; 0 (init) is not listed. */
 static STATE: [AtomicU8; STEPS as usize + 1] = [const { AtomicU8::new(PENDING) }; STEPS as usize + 1];
 
 /// What the row names: the step, as a person reads it.
@@ -72,7 +72,7 @@ fn doing(stage: usize) -> &'static [u8] {
     }
 }
 
-/// Record a stage's state and redraw what it changes.
+/// Record the state of a stage and redraw what it changes.
 pub fn set(stage: u8, status: StageStatus) {
     let i = stage as usize;
     if i == 0 || i > STEPS as usize {
