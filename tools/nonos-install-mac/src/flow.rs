@@ -51,7 +51,8 @@ pub(crate) fn running<M: Mac>(mac: &mut M) -> Result<Info, Stop> {
     if volume.container != root.container || volume.group.is_none() {
         return Err(Stop::Unreadable("the running system's group"));
     }
-    Ok(volume)
+    // Where macOS booted from is the answer of the root.
+    Ok(Info { internal: root.internal, ..volume })
 }
 
 /// The volume a snapshot device is of: disk3s3s1 is that of disk3s3.

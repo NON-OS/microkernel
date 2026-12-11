@@ -44,11 +44,23 @@ pub fn partition<M: Mac>(mac: &mut M, record_at: &str, local_now: u64) -> Result
         return Err(Stop::Refused(Refusal::NoBackup));
     }
     let sys = running(mac)?;
+    if !sys.internal {
+        mac.log(&format!("macOS runs from {}, not the Mac's internal storage", sys.device));
+        return Err(Stop::Refused(Refusal::NotInternal(sys.device)));
+    }
     let cs = list(mac, "before")?;
     let c = cs
         .iter()
         .find(|c| c.reference == sys.container)
         .ok_or(Stop::Unreadable("macOS's container"))?;
+    if let Some(v) = c.volumes.iter().find(|v| v.locked || v.converting) {
+        mac.log(&format!(
+            "{} ({}) is locked or FileVault is being turned on or off in it: \
+             wait until it finishes (fdesetup status), then run again",
+            v.device, v.name
+        ));
+        return Err(Stop::Refused(Refusal::Encrypting(v.device.clone())));
+    }
     let store_dev =
         c.store.clone().ok_or(Stop::Unreadable("macOS's container's physical store"))?;
     let parts = disks(mac)?;

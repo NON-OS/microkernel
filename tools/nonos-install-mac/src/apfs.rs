@@ -14,6 +14,8 @@ pub struct Volume {
     pub roles: Vec<String>,
     pub filevault: bool,
     pub locked: bool,
+    /// FileVault is being turned on or off (CryptoMigrationOn).
+    pub converting: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -39,6 +41,8 @@ pub struct Info {
     pub mount: Option<String>,
     /// Its APFS volume UUID (VolumeUUID).
     pub uuid: Option<String>,
+    /// On the internal storage of the Mac, not on a removable or external disk.
+    pub internal: bool,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -74,6 +78,7 @@ fn volume(d: &Dictionary) -> Result<Volume, Unreadable> {
         roles: roles.unwrap_or_default(),
         filevault: flag(d, "FileVault"),
         locked: flag(d, "Locked"),
+        converting: flag(d, "CryptoMigrationOn"),
     })
 }
 
@@ -112,6 +117,7 @@ pub fn info(bytes: &[u8]) -> Result<Info, Unreadable> {
         container: text(&d, "APFSContainerReference")?,
         group: d.get("APFSVolumeGroupID").and_then(Value::as_string).map(str::to_owned),
         filevault: flag(&d, "FileVault"),
+        internal: flag(&d, "Internal") && !flag(&d, "RemovableMediaOrExternalDevice"),
         uuid: d.get("VolumeUUID").and_then(Value::as_string).map(str::to_owned),
         mount: d
             .get("MountPoint")

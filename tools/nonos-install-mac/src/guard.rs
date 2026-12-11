@@ -40,6 +40,14 @@ pub enum Refusal {
     /// already, so another shrink waits for uninstall to grow it back.
     #[cfg(feature = "partition")]
     ShrunkAlready(String),
+    /// macOS runs from a removable or external disk: its container is never
+    /// the one shrunk.
+    #[cfg(feature = "partition")]
+    NotInternal(String),
+    /// A volume of the container of macOS is locked, or FileVault is being turned
+    /// on or off in it: the container is not resized until that ends.
+    #[cfg(feature = "partition")]
+    Encrypting(String),
     /// The record names NONOS partitions, and this build has no code to
     /// erase them: the partition build uninstall removes them.
     PartitionsNeedTheirBuild,

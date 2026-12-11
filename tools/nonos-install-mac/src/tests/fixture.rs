@@ -153,6 +153,25 @@ pub fn volume_groups(vols: &[Vol]) -> Vec<u8> {
     xml(Value::Dictionary(top))
 }
 
+/// `plist` with `key` set to `to` in every dictionary whose `at` is `value`.
+pub fn set_in(plist: &[u8], at: &str, value: &str, key: &str, to: bool) -> Vec<u8> {
+    fn walk(v: &mut Value, at: &str, value: &str, key: &str, to: bool) {
+        match v {
+            Value::Array(a) => a.iter_mut().for_each(|v| walk(v, at, value, key, to)),
+            Value::Dictionary(d) => {
+                if d.get(at).and_then(Value::as_string) == Some(value) {
+                    d.insert(key.into(), to.into());
+                }
+                d.values_mut().for_each(|v| walk(v, at, value, key, to));
+            }
+            _ => {}
+        }
+    }
+    let mut v = Value::from_reader(std::io::Cursor::new(plist)).unwrap();
+    walk(&mut v, at, value, key, to);
+    xml(v)
+}
+
 pub fn info_of(v: &Vol) -> Vec<u8> {
     let mut d = Dictionary::new();
     d.insert("DeviceIdentifier".into(), v.0.into());
@@ -163,6 +182,7 @@ pub fn info_of(v: &Vol) -> Vec<u8> {
         d.insert("APFSVolumeGroupID".into(), g.into());
     }
     d.insert("FileVault".into(), true.into());
+    d.insert("Internal".into(), true.into());
     d.insert("MountPoint".into(), v.4.unwrap_or("").into());
     xml(Value::Dictionary(d))
 }
@@ -214,6 +234,8 @@ pub struct Recorded {
     /// On the next addPartition this partition of another disk appears too,
     /// first in the list, as a disk attached meanwhile would.
     pub arrives_on_add: Option<Partition>,
+    /// This volume carries this `diskutil apfs list` flag, set true.
+    pub volume_flag: Option<(&'static str, &'static str)>,
     list_fails: bool,
     pub logged: Vec<String>,
 }
@@ -244,6 +266,7 @@ impl Recorded {
             neighbour: None,
             list_fails_after_add: false,
             arrives_on_add: None,
+            volume_flag: None,
             list_fails: false,
             logged: Vec::new(),
         }
@@ -393,7 +416,11 @@ impl Mac for Recorded {
                 self.vols.iter().find(|v| v.0 == *dev).map(info_of)
             }
             ("diskutil", ["apfs", "list", "-plist"]) => {
-                Some(apfs_list(&self.vols, self.free, self.store.as_deref()))
+                let list = apfs_list(&self.vols, self.free, self.store.as_deref());
+                Some(match self.volume_flag {
+                    Some((dev, key)) => set_in(&list, "DeviceIdentifier", dev, key, true),
+                    None => list,
+                })
             }
             ("diskutil", ["list", "-plist"]) if std::mem::take(&mut self.list_fails) => None,
             ("diskutil", ["list", "-plist"]) => Some(disk_list(&self.parts)),
