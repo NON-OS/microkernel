@@ -75,8 +75,8 @@ fn a_v3_manifest_carries_no_list_and_v4_carries_its_own() {
 #[test]
 fn a_bad_peer_section_is_refused() {
     let err = |s: &[u8]| decode(&v4_with(s)).err();
-    let seventeen: Vec<Vec<u8>> = (0..33).map(|i| format!("svc{i}").into_bytes()).collect();
-    let refs: Vec<&[u8]> = seventeen.iter().map(|v| v.as_slice()).collect();
+    let too_many: Vec<Vec<u8>> = (0..65).map(|i| format!("svc{i}").into_bytes()).collect();
+    let refs: Vec<&[u8]> = too_many.iter().map(|v| v.as_slice()).collect();
     assert_eq!(err(&section(&refs)), Some(ManifestDecodeError::PeerCount));
     assert_eq!(err(&section(&[b""])), Some(ManifestDecodeError::PeerNameLen));
     assert_eq!(err(&section(&[&[b'a'; 49]])), Some(ManifestDecodeError::PeerNameLen));

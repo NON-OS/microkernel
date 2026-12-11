@@ -54,9 +54,9 @@ fn the_region_is_v4_and_ends_with_the_peer_list() {
 
 #[test]
 fn a_bad_list_is_not_encoded() {
-    let seventeen: Vec<String> = (0..33).map(|i| format!("s{i}")).collect();
-    let refs: Vec<&str> = seventeen.iter().map(|s| s.as_str()).collect();
-    assert!(encode_signed_region(&input(&refs)).is_err(), "33 peers");
+    let too_many: Vec<String> = (0..65).map(|i| format!("s{i}")).collect();
+    let refs: Vec<&str> = too_many.iter().map(|s| s.as_str()).collect();
+    assert!(encode_signed_region(&input(&refs)).is_err(), "65 peers");
     assert!(encode_signed_region(&input(&[""])).is_err(), "an empty name");
     assert!(encode_signed_region(&input(&[&"a".repeat(49)])).is_err(), "49 bytes");
     assert!(encode_signed_region(&input(&["a", "a"])).is_err(), "named twice");
