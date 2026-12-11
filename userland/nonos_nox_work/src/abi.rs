@@ -25,6 +25,9 @@ pub enum Arg<'a> {
     Word([u8; 32]),
     Bytes(&'a [u8]),
     Words(&'a [[u8; 32]]),
+    /// A fixed-size bytes[N]: dynamic, so an offset in the head, then N
+    /// offsets from the start of its own block, then each bytes' tail.
+    BytesN(&'a [&'a [u8]]),
 }
 
 pub fn encode(selector: [u8; 4], args: &[Arg]) -> Vec<u8> {
@@ -45,10 +48,28 @@ pub fn encode(selector: [u8; 4], args: &[Arg]) -> Vec<u8> {
                 tail.extend_from_slice(&uint(ws.len()));
                 ws.iter().for_each(|w| tail.extend_from_slice(w));
             }
+            Arg::BytesN(bs) => {
+                out.extend_from_slice(&uint(head + tail.len()));
+                tail.extend_from_slice(&bytes_n(bs));
+            }
         }
     }
     out.extend_from_slice(&tail);
     out
+}
+
+/// The block of a bytes[N]: N offsets, then each length and padded bytes.
+pub fn bytes_n(bs: &[&[u8]]) -> Vec<u8> {
+    let mut heads = Vec::new();
+    let mut tails = Vec::new();
+    for b in bs {
+        heads.extend_from_slice(&uint(32 * bs.len() + tails.len()));
+        tails.extend_from_slice(&uint(b.len()));
+        tails.extend_from_slice(b);
+        tails.resize(tails.len().next_multiple_of(32), 0);
+    }
+    heads.extend_from_slice(&tails);
+    heads
 }
 
 pub fn uint(n: usize) -> [u8; 32] {

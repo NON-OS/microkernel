@@ -18,7 +18,8 @@
 //! once and shared by the wallet, app.store and the agents: the ids, the
 //! words of a Listing, a Registration and a Statement (the last signed
 //! through the keyring typed-data entry 4), the calldata of the calls a
-//! machine and a buyer make, and the NEVL wallet record of each. Pure and no_std; hashes are injected.
+//! machine and a buyer make, the sealed-tests calls and the Sealed log a
+//! juror reads, and the NEVL wallet record of each. Pure and no_std; hashes are injected.
 
 #![cfg_attr(not(test), no_std)]
 
@@ -30,6 +31,7 @@ pub mod listing;
 pub mod nevl;
 pub mod quoted;
 pub mod registration;
+pub mod sealed;
 pub mod statement;
 
 pub use calls::{buy, buy_escrowed, claim_bounty, list, register, register_bound};
@@ -37,4 +39,5 @@ pub use listing::Listing;
 pub use nevl::{wallet_body, WalletOp};
 pub use quoted::{signature_rs, DocFields, Quoted};
 pub use registration::{Posture, Registration};
+pub use sealed::{seal, set_seal_key, Sealed, SEALED_TOPIC};
 pub use statement::Statement;
