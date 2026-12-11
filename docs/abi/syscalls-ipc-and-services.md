@@ -26,7 +26,7 @@ the ports.
 
 | Tag | Number | Name | Capability | Gate | Meaning |
 |---|---|---|---|---|---|
-| `MMAP` | `0x50414D4D` | `MkMmap` | Memory | `can_allocate_memory` `src/syscall/contract/cap_table/mk_proc.rs:38` | Map up to 1 GiB of fresh zeroed pages, at a page-aligned address the caller names or one the kernel picks; returns the address. |
+| `MMAP` | `0x50414D4D` | `MkMmap` | Memory | `can_allocate_memory` `src/syscall/contract/cap_table/mk_proc.rs:38` | Map up to 2560 MiB of fresh zeroed pages, at a page-aligned address the caller names or one the kernel picks; returns the address. |
 | `MUMP` | `0x504D554D` | `MkMunmap` | Memory | `can_deallocate_memory` `src/syscall/contract/cap_table/mk_proc.rs:39` | Unmap pages the caller mapped. |
 | `MCLD` | `0x444C434D` | `MkCapsuleLoad` | CoreExec and IPC and Memory | `grants_all` `src/syscall/contract/cap_table/mk_proc.rs:41-44` | Verify a [capsule](../overview/glossary-boot-root-record.md#capsule) from the ELF, certificate, manifest and trailer the caller passes, and start it; returns the pid. |
 | `MFRT` | `0x5452464D` | `MkFileRoot` | IPC | `grants` `src/syscall/contract/cap_table/mk_proc.rs` | The one tree `pid` may reach in the store: 0 for the whole store, else the length of the root with the root written to the buffer. Answered to the process itself and to the file service, which asks it for the sender of every request; `-EPERM` for anyone else, `-ESRCH` for a pid with no live process, which the file service refuses rather than reads as the whole store, `-ERANGE` when the root does not fit. |

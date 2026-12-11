@@ -26,3 +26,5 @@
 mod consts;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod size_tests;

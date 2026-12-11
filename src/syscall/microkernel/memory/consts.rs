@@ -16,7 +16,11 @@
 
 pub(super) const PAGE_SIZE: usize = 4096;
 pub(super) const USER_SPACE_MAX: u64 = 0x0000_7FFF_FFFF_FFFF;
-pub(super) const MAX_MMAP_SIZE: usize = 1 << 30;
+/// The longest one MkMmap or MkMunmap covers: 2560 MiB, room for one
+/// mapping of a 70B model quantised weights and its working set beside
+/// them in a 16 GB machine (release row B-R4). The frames are backed and
+/// zeroed in windows (va/map_loop.rs), so a long call keeps interrupts.
+pub(super) const MAX_MMAP_SIZE: usize = 2560 << 20;
 
 pub(super) const PROT_READ: u32 = 0x1;
 pub(super) const PROT_WRITE: u32 = 0x2;
