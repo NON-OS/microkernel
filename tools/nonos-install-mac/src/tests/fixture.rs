@@ -115,6 +115,9 @@ pub struct Recorded {
     pub tamper: bool,
     /// Every write fails, as on a full or read-only disk.
     pub fail_writes: bool,
+    /// addVolume exits non-zero: having made the volume (Some(true)) or
+    /// not (Some(false)).
+    pub add_fails: Option<bool>,
     pub logged: Vec<String>,
 }
 
@@ -130,6 +133,7 @@ impl Recorded {
             files: Default::default(),
             tamper: false,
             fail_writes: false,
+            add_fails: None,
             logged: Vec::new(),
         }
     }
@@ -148,6 +152,14 @@ impl Mac for Recorded {
                 self.vols.iter().find(|v| v.0 == *dev).map(info_of)
             }
             ("diskutil", ["apfs", "list", "-plist"]) => Some(apfs_list(&self.vols, self.free)),
+            ("diskutil", ["apfs", "addVolume", "disk3", "APFS", "NONOS"])
+                if self.add_fails.is_some() =>
+            {
+                if self.add_fails == Some(true) {
+                    self.vols.push(("disk3s7", "NONOS", &[], None, Some("/Volumes/NONOS")));
+                }
+                None
+            }
             ("diskutil", ["apfs", "addVolume", "disk3", "APFS", "NONOS"]) => {
                 self.vols.push(("disk3s7", "NONOS", &[], None, Some("/Volumes/NONOS")));
                 if self.tamper {

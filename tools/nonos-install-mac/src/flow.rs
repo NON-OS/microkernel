@@ -122,14 +122,17 @@ pub fn prepare<M: Mac>(mac: &mut M, waived: bool, record_at: &str) -> Result<(),
     let args = plan_add(&sys, &before, backed || waived).map_err(Stop::Refused)?;
     let view = default_view(mac, &before)?;
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
-    if !mac.run("diskutil", &args).ok {
-        return Err(Stop::Command("diskutil apfs addVolume"));
-    }
-    // From here the volume exists: it is recorded first, so uninstall can
-    // remove it whatever stops prepare after; if it cannot be recorded, the
-    // person is told exactly how to remove it.
+    let add_ok = mac.run("diskutil", &args).ok;
+    // From here the volume may exist, even if addVolume reported a failure:
+    // it is recorded first, so uninstall can remove it whatever stops
+    // prepare after; if it cannot be recorded, the person is told exactly
+    // how to remove it.
     let (added, after) = match record_added(mac, &before, record_at) {
         Ok(found) => found,
+        Err(Stop::Unreadable("the added NONOS volume")) if !add_ok => {
+            mac.log("addVolume failed and made no NONOS volume: nothing changed");
+            return Err(Stop::Command("diskutil apfs addVolume"));
+        }
         Err(stop) => {
             mac.log(&format!("the NONOS volume was added but not recorded ({stop:?})."));
             mac.log("remove it by hand: in `diskutil apfs list`, the volume named NONOS with no");
@@ -138,6 +141,13 @@ pub fn prepare<M: Mac>(mac: &mut M, waived: bool, record_at: &str) -> Result<(),
         }
     };
     mac.log(&format!("added {added}, recorded in {record_at}"));
+    if !add_ok {
+        mac.log(&format!("addVolume reported a failure, yet made {added}: stopping."));
+        mac.log(&format!(
+            "`nonos-install-mac uninstall`, or `diskutil apfs deleteVolume {added}`, removes it."
+        ));
+        return Err(Stop::Command("diskutil apfs addVolume"));
+    }
     if default_view(mac, &after)? != view {
         mac.log("macOS's volume group reads differently after addVolume: stopping.");
         mac.log("the NONOS volume is recorded: `nonos-install-mac uninstall` removes it.");

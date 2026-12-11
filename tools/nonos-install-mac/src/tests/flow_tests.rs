@@ -148,3 +148,19 @@ fn stage_refuses_volumes_it_did_not_add_and_unlocks_a_locked_one() {
     record(&mut mac, Some("disk3s7"), None);
     assert_eq!(staged(&mut mac, 9), Err(Stop::Refused(Refusal::NoGroupYet)));
 }
+
+#[test]
+fn an_add_that_fails_yet_made_the_volume_records_it_and_says_how_to_remove_it() {
+    let mut mac = Recorded::new(&MACOS, MIN_FREE, true);
+    mac.add_fails = Some(true);
+    assert_eq!(prepare(&mut mac, false, REC), Err(Stop::Command("diskutil apfs addVolume")));
+    assert_eq!(parse(&mac.files[REC]).unwrap().volume, Some(uuid_of("disk3s7")));
+    let want = format!("diskutil apfs deleteVolume {}", uuid_of("disk3s7"));
+    assert!(mac.logged.iter().any(|l| l.contains(&want)), "{:?}", mac.logged);
+    assert_eq!(crate::flow_stage::uninstall(&mut mac, REC), Ok(()));
+    assert_eq!(mac.vols, MACOS.to_vec());
+    let mut none = Recorded::new(&MACOS, MIN_FREE, true);
+    none.add_fails = Some(false);
+    assert_eq!(prepare(&mut none, false, REC), Err(Stop::Command("diskutil apfs addVolume")));
+    assert!(!none.files.contains_key(REC), "nothing made, nothing recorded");
+}
