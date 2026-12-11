@@ -51,3 +51,7 @@ pub mod page_descend;
 /// TME is asked of the capability before any of its MSRs is read.
 #[path = "tme_gate/mod.rs"]
 pub mod tme_gate;
+
+/// The hardening check reads only inside the kernel image read-only part.
+#[path = "image_range/mod.rs"]
+pub mod image_range;

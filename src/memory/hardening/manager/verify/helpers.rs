@@ -14,17 +14,26 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::memory::addr::VirtAddr;
-use crate::memory::paging;
+use super::image_range::inside;
+use crate::memory::layout;
 
-pub fn read_bytes(start: usize, size: usize) -> Result<&'static [u8], &'static str> {
-    let va = VirtAddr::new(start as u64);
-    if !paging::is_mapped(va) {
-        return Err("Memory not mapped");
+/// `N` bytes of the kernel image read-only part from `start`, copied out:
+/// from the start of the image (the boot header, at the head of the text
+/// segment) to the end of rodata. A range outside it is refused, so no
+/// caller can read an address that is not mapped for the life of the kernel.
+pub fn read_image_bytes<const N: usize>(start: usize) -> Result<[u8; N], &'static str> {
+    let lo = layout::kernel_start() as usize;
+    let hi = layout::kernel_sections().iter().filter(|s| !s.rw).map(|s| s.end).max();
+    if !inside(start, N, lo, hi.unwrap_or(0) as usize) {
+        return Err("Range is not in the kernel's read-only image");
     }
-    let end_va = VirtAddr::new((start + size) as u64);
-    if !paging::is_mapped(end_va) {
-        return Err("End of range not mapped");
+    let mut out = [0u8; N];
+    for (i, b) in out.iter_mut().enumerate() {
+        // SAFETY: start + i lies in [kernel_start, end of rodata) (`inside`,
+        // above): the boot header, text and rodata, mapped by the loader for
+        // the life of the kernel. A volatile byte read forms no reference, so a
+        // scoped write-protect lift elsewhere cannot race a borrow here.
+        *b = unsafe { ((start + i) as *const u8).read_volatile() };
     }
-    unsafe { Ok(core::slice::from_raw_parts(start as *const u8, size)) }
+    Ok(out)
 }

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::super::super::constants::*;
-use super::helpers::read_bytes;
+use super::helpers::read_image_bytes;
 use super::section_perms::section_conforms;
 use crate::memory::addr::VirtAddr;
 use crate::memory::paging::PagePermissions;
@@ -82,7 +82,8 @@ pub fn verify_kernel_data_integrity() -> bool {
     }
     let kernel_entry_point = layout::KERNEL_BASE;
     if paging::translate_address(VirtAddr::new(kernel_entry_point)).is_some() {
-        if let Ok(entry_bytes) = read_bytes(kernel_entry_point as usize, NOP_SLED_CHECK_SIZE) {
+        let entry = read_image_bytes::<NOP_SLED_CHECK_SIZE>(kernel_entry_point as usize);
+        if let Ok(entry_bytes) = entry {
             if entry_bytes.iter().all(|&b| b == NOP_INSTRUCTION) {
                 return false;
             }

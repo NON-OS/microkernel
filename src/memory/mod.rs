@@ -61,7 +61,7 @@ pub use api::read_process_memory;
 pub use buddy_alloc as allocator;
 pub use frame_alloc as nonos_frame_alloc;
 pub use hardening::{
-    init_module_memory_protection, read_bytes, verify_kernel_data_integrity,
+    init_module_memory_protection, read_image_bytes, verify_kernel_data_integrity,
     verify_kernel_page_tables,
 };
 pub use iommu::{DeviceAddress, DomainId, IommuDomain, IommuError, IommuProtection};

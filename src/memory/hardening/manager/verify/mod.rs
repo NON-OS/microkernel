@@ -15,12 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub(super) mod helpers;
+mod image_range;
 mod integrity;
 mod protection;
 mod section_fault;
 mod section_perms;
 
-pub use helpers::read_bytes;
+pub use helpers::read_image_bytes;
 pub use integrity::{verify_kernel_data_integrity, verify_kernel_page_tables};
 pub use protection::init_module_memory_protection;
 pub use section_fault::{Granted, SectionFault};
