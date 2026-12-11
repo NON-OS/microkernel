@@ -39,13 +39,13 @@ mod said;
 mod server;
 mod store;
 
-use nonos_libc::{heap_init, mk_debug, mk_exit};
+use nonos_libc::{heap_init, slice::bytes::debug_line, mk_exit};
 
 /// Write one line about the host keys to the serial console. Lines need
 /// Debug, which only a development twin grants; elsewhere this is a no-op.
 pub(crate) fn say(e: said::Event, key_id: Option<&[u8; 32]>) {
     let line = said::line(e, key_id);
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(&line);
 }
 
 /// # Safety

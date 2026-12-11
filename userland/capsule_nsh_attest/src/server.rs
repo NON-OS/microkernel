@@ -29,7 +29,7 @@ use crate::said::Event;
 use crate::{records, store};
 use alloc::vec;
 use alloc::vec::Vec;
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, mk_uptime_ms};
+use nonos_libc::{ipc_recv_from, ipc_reply, mk_uptime_ms};
 use nsh_front_wire::{
     parse, DIGEST_LEN, OP_DOC, OP_ENTRIES, OP_HEALTH, OP_KEYS, OP_RECORDS, OP_SIGN, REQ_MAX,
     ST_BAD_REQUEST, ST_NO_KEYS, ST_OK, ST_REFUSED_CALLER,
@@ -82,7 +82,7 @@ pub fn run() -> ! {
         host.tend();
         let wait = if host.settled() { FOREVER } else { WAKE_MS };
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(OWN_INBOX, rx.as_mut_ptr(), rx.len(), wait, &mut sender);
+        let n = ipc_recv_from(OWN_INBOX, &mut rx[..], wait, &mut sender, None);
         let Some(len) = usize::try_from(n).ok().filter(|&l| l > 0 && l <= rx.len()) else {
             continue;
         };
@@ -90,7 +90,7 @@ pub fn run() -> ! {
             continue;
         }
         let out = handle(&mut host, &rx[..len], sender);
-        let _ = mk_ipc_reply(sender, out.as_ptr(), out.len());
+        let _ = ipc_reply(sender, &out);
     }
 }
 
