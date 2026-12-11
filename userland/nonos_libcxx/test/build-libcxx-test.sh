@@ -7,10 +7,12 @@
 # RUN/PASS/FAIL/CRASH/SKIP/TIMEOUT lines and a summary. A failed assert fails
 # its test and the run goes on (assert_glue.c).
 #
-#   build-libcxx-test.sh <libcxx source tree> <out-dir>
+#   build-libcxx-test.sh <libcxx source tree> <out-dir> [arch]
 # TEST_CXX and TEST_CC default to target/nonos_libcxx/nonos-c++ and
-# target/nonos_musl/nonos-cc (userland/nonos_libcxx/build.sh first); the
+# target/nonos_musl/nonos-cc (userland/nonos_libcxx/build.sh first), or for
+# aarch64 the ones in target/nonos_libcxx-aarch64 and nonos_musl-aarch64; the
 # Linux baseline sets both to those of the host, with a libc++ of the same release.
+# Linked by a nonos-c++, the program is held to tools/nonos-native-check.
 # CXX and CC are not read: `nix develop` sets them to the compilers of the host.
 # JOBS compiles in parallel; ONLY, a regular expression, keeps the tests
 # whose names match it.
@@ -19,11 +21,11 @@ LCX="$(cd "$1" && pwd)"
 OUT="$(mkdir -p "$2" && cd "$2" && pwd)"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
-CXX="${TEST_CXX:-$ROOT/target/nonos_libcxx/nonos-c++}"
-CC="${TEST_CC:-$ROOT/target/nonos_musl/nonos-cc}"
-OBJ="$OUT/obj"
-rm -rf "$OBJ"; mkdir -p "$OBJ"
-rm -f "$OUT/libcxx-test"
+# binutils on x86_64 reads only x86 objects: LLVM renames the symbols of another machine.
+SUFFIX=""; [ "${3:-x86_64}" = x86_64 ] || { SUFFIX="-$3"; export NM="${NM:-llvm-nm}" OBJCOPY="${OBJCOPY:-llvm-objcopy}"; }
+CXX="${TEST_CXX:-$ROOT/target/nonos_libcxx$SUFFIX/nonos-c++}"
+CC="${TEST_CC:-$ROOT/target/nonos_musl$SUFFIX/nonos-cc}"
+OBJ="$OUT/obj"; rm -rf "$OBJ" "$OUT/libcxx-test"; mkdir -p "$OBJ"
 : > "$OUT/build-failures.txt"
 
 (cd "$ROOT/tools" && python3 -m nonos_libcxx_tests "$LCX" "$OUT")
@@ -31,10 +33,7 @@ if [ -n "${ONLY:-}" ]; then
 	for manifest in tests skips; do
 		awk -F '\t' '$1 ~ ENVIRON["ONLY"]' "$OUT/$manifest.txt" > "$OUT/$manifest.only"
 	done
-	if [ ! -s "$OUT/tests.only" ]; then
-		echo "build-libcxx-test: ONLY matched no runnable test names" >&2
-		exit 1
-	fi
+	[ -s "$OUT/tests.only" ] || { echo "build-libcxx-test: ONLY matched no runnable test names" >&2; exit 1; }
 	mv "$OUT/tests.only" "$OUT/tests.txt"
 	mv "$OUT/skips.only" "$OUT/skips.txt"
 fi
@@ -118,6 +117,9 @@ RUNNER_DEFS=(-DAT_FILE='"/tmp/libcxx-test.at"' -DDONE_FILE='"/tmp/libcxx-test.do
 "$CC" -O1 -w -include "$HERE/initializers.h" -c "$OBJ/table.c" -o "$OBJ/table.o"
 "$CC" -O1 -w "${RUNNER_DEFS[@]}" -D_GNU_SOURCE -c "$ROOT/userland/nonos_musl/test/runner.c" -o "$OBJ/runner.o"
 "$CC" -O1 -w -c "$HERE/assert_glue.c" -o "$OBJ/assert_glue.o"
-"$CXX" -fexperimental-library -o "$OUT/libcxx-test" @"$OBJ/link.rsp" "$OBJ/table.o" "$OBJ/runner.o" "$OBJ/assert_glue.o" -lpthread
+"$CXX" -fexperimental-library -o "$OBJ/libcxx-test" @"$OBJ/link.rsp" "$OBJ/table.o" "$OBJ/runner.o" "$OBJ/assert_glue.o" -lpthread
+# Native or not built: the Linux baseline is a program of the build machine.
+case "$CXX" in */nonos-c++) bash "$ROOT/tools/nonos-native-check" program "${3:-x86_64}" "$OBJ/libcxx-test" "$(dirname "$CXX")" ;; esac
+mv "$OBJ/libcxx-test" "$OUT/libcxx-test"
 echo "libcxx-test: $(wc -l < "$OUT/built.txt") tests linked, $(wc -l < "$OUT/skips.txt") left out," \
 	"$(wc -l < "$OUT/build-failures.txt") failed to build"

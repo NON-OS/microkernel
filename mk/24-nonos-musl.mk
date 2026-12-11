@@ -20,3 +20,21 @@ target/nonos_musl-%/nonos-cc: userland/nonos_musl/build.sh userland/nonos_musl/n
 		$(wildcard userland/nonos_musl/overlay/*/* userland/nonos_musl/overlay/*/*/* \
 			userland/nonos_musl/overlay/*/*/*/*)
 	userland/nonos_musl/build.sh target/nonos_musl-$* $*
+
+# Every native runtime that is built, held to tools/nonos-native-check for
+# both machines without running anything: first the check itself, which must
+# refuse tools/nonos_native_check/traps.c, then the check script of each
+# runtime over its out directory (@ stands for the suffix of the machine). A
+# runtime not built for a machine is named and passed over. The C library is
+# built only when it is missing: a runtime is held to the library it linked.
+NONOS_NATIVE_CHECKS := userland/nonos_libcxx/test/check-native.sh:nonos_libcxx@
+.PHONY: nonos-mk-native-check
+nonos-mk-native-check: | $(NONOS_MUSL_CC) target/nonos_musl-aarch64/nonos-cc
+	@for arch in x86_64 aarch64; do suffix=; [ $$arch = x86_64 ] || suffix=-$$arch; \
+		bash tools/nonos-native-check refuses $$arch target/nonos_musl$$suffix || exit 1; \
+		for check in $(NONOS_NATIVE_CHECKS); do \
+			out=target/$$(echo $${check#*:} | sed "s/@/$$suffix/"); \
+			if [ -d $$out ]; then bash $${check%%:*} $$out $$arch || exit 1; \
+			else echo "nonos-mk-native-check: $$out is not built, not checked"; fi; \
+		done; \
+	done

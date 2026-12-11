@@ -3,30 +3,34 @@
 # static archives on the NONOS C library (userland/nonos_musl), and
 # nonos-c++, the driver that compiles and links C++ the way nonos-cc does C.
 #
-#   userland/nonos_libcxx/build.sh [out-dir [arch]]  (default target/nonos_libcxx, x86_64)
+#   userland/nonos_libcxx/build.sh [out-dir [arch]]
+# arch is x86_64 (the default, out-dir target/nonos_libcxx) or aarch64
+# (target/nonos_libcxx-aarch64).
 #
 # It needs userland/nonos_musl/build.sh to have run for the same arch
 # (target/nonos_musl, or target/nonos_musl-<arch> past x86_64), or NONOS_SYSROOT
 # naming its sysroot. LLVM_DL names a directory already holding the pinned
-# tarballs instead of fetching them.
+# tarballs instead of fetching them; JOBS bounds the parallel compiles.
 # Output: $OUT/sysroot, the C library sysroot with the C++ headers and
 # archives added, and $OUT/nonos-c++.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-OUT="${1:-$ROOT/target/nonos_libcxx}"
 ARCH="${2:-x86_64}"
 case "$ARCH" in
-	x86_64) MUSL_DIR=nonos_musl; MARCH="-march=x86-64" ;;
-	aarch64) MUSL_DIR=nonos_musl-aarch64; MARCH="-march=armv8-a -mbranch-protection=standard" ;;
+	x86_64) SUFFIX=""; MARCH="-march=x86-64" ;;
+	aarch64) SUFFIX="-aarch64"; MARCH="-march=armv8-a -mbranch-protection=standard" ;;
 	*) echo "build.sh: no port for $ARCH (x86_64, aarch64)" >&2; exit 2 ;;
 esac
+OUT="${1:-$ROOT/target/nonos_libcxx$SUFFIX}"
+MUSL_DIR="nonos_musl$SUFFIX"
 TRIPLE="$ARCH-unknown-linux-musl"
 MUSL_SYSROOT="${NONOS_SYSROOT:-$ROOT/target/$MUSL_DIR/sysroot}"
 [ -f "$MUSL_SYSROOT/lib/libc.a" ] || { echo "build.sh: no $MUSL_SYSROOT; run userland/nonos_musl/build.sh first" >&2; exit 1; }
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
+rm -f "$OUT/nonos-c++"
 MUSL_SYSROOT="$(cd "$MUSL_SYSROOT" && pwd)"
 
 # LLVM 21.1.8, the release tools/nix/pins.nix llvmPackages_21 is at, as
@@ -85,8 +89,13 @@ cmake -G Ninja -S "$SRC/runtimes" -B "$B" \
 	-DLIBCXX_INCLUDE_TESTS=OFF -DLIBCXX_INCLUDE_BENCHMARKS=OFF \
 	-DLIBCXXABI_INCLUDE_TESTS=OFF -DLIBUNWIND_INCLUDE_TESTS=OFF \
 	> "$OUT/configure.log" 2>&1 || { tail -40 "$OUT/configure.log"; exit 1; }
-ninja -C "$B" install-cxx install-cxxabi install-unwind > "$OUT/build.log" 2>&1 \
+ninja -C "$B" ${JOBS:+-j"$JOBS"} install-cxx install-cxxabi install-unwind > "$OUT/build.log" 2>&1 \
 	|| { tail -40 "$OUT/build.log"; exit 1; }
+# The runtime reaches the kernel only through the C library: an archive
+# holding a trap of its own stops the build, and takes the four archives with
+# it. The driver of an earlier run is already gone: native or not built.
+ARCHIVES=("$SYSROOT/lib/libc++.a" "$SYSROOT/lib/libc++abi.a" "$SYSROOT/lib/libc++experimental.a" "$SYSROOT/lib/libunwind.a")
+bash "$ROOT/tools/nonos-native-check" objects "$ARCH" "${ARCHIVES[@]}" || { rm -f "${ARCHIVES[@]}"; exit 1; }
 
 sed -e "s|@SYSROOT@|$SYSROOT|g" -e "s|@TRIPLE@|$TRIPLE|g" -e "s|@MARCH@|$MARCH|g" \
 	-e "1s|.*|#!$(command -v bash)|" "$HERE/nonos-c++.in" > "$OUT/nonos-c++"
