@@ -1,7 +1,15 @@
 //! What comes back, and the ways it must not be read.
 
 use crate::message::{pad_to_packets, Fragment};
-use crate::reply::{collect, reply_body, TAG_REPLY_DATA, TYPE_REPLY};
+use crate::reply::{reply_body, Collected, Reassembly, TAG_REPLY_DATA, TYPE_REPLY};
+
+/// Hand one fragment over and take the message if it completed one.
+fn collect(pool: &mut Reassembly, piece: &[u8]) -> Option<Vec<u8>> {
+    match pool.collect(piece, 0) {
+        Collected::Complete(message) => Some(message),
+        Collected::Held | Collected::Duplicate | Collected::Refused => None,
+    }
+}
 
 /// Build the fragments a reply of `body` would arrive as.
 fn fragments_of(body: &[u8], set_id: i32, width: usize) -> Vec<Vec<u8>> {
@@ -20,7 +28,7 @@ fn fragments_of(body: &[u8], set_id: i32, width: usize) -> Vec<Vec<u8>> {
 
 #[test]
 fn a_single_fragment_reply_completes() {
-    let mut slot = None;
+    let mut slot = Reassembly::new();
     let pieces = fragments_of(b"HTTP/1.1 200 OK", 5, 256);
     assert_eq!(pieces.len(), 1);
     let done = collect(&mut slot, &pieces[0]).expect("one fragment completes one message");
@@ -35,7 +43,7 @@ fn fragments_reassemble_out_of_order() {
     let pieces = fragments_of(&body, 9, 128);
     assert!(pieces.len() > 2, "this reply has to span packets");
 
-    let mut slot = None;
+    let mut slot = Reassembly::new();
     let mut done = None;
     // Deliver back to front, which is a real arrival order for a mixnet.
     for piece in pieces.iter().rev() {
@@ -55,7 +63,7 @@ fn a_repeated_fragment_does_not_complete_a_message() {
     let pieces = fragments_of(&body, 11, 128);
     assert!(pieces.len() > 2);
 
-    let mut slot = None;
+    let mut slot = Reassembly::new();
     for _ in 0..pieces.len() * 2 {
         assert!(collect(&mut slot, &pieces[0]).is_none(), "one fragment is not a message");
     }
@@ -65,7 +73,7 @@ fn a_repeated_fragment_does_not_complete_a_message() {
 /// belongs to a protocol this does not speak.
 #[test]
 fn a_message_of_the_wrong_type_is_refused() {
-    let mut slot = None;
+    let mut slot = Reassembly::new();
     let mut pieces = fragments_of(b"body", 13, 256);
     // Flip the type byte, which sits first in the message.
     let header = crate::message::UNLINKED_HEADER_LEN;
@@ -74,15 +82,25 @@ fn a_message_of_the_wrong_type_is_refused() {
     assert!(reply_body(&done).is_none(), "a foreign type must not be read past");
 }
 
-/// A new message replaces one that can never complete, rather than being
-/// dropped behind it.
+/// A message that is still missing pieces does not hold up the next one:
+/// both complete, whichever order their fragments arrive in.
 #[test]
-fn a_new_message_displaces_an_unfinished_one() {
-    let mut slot = None;
-    let stalled = fragments_of(&vec![1u8; 600], 21, 128);
-    assert!(collect(&mut slot, &stalled[0]).is_none());
+fn interleaved_messages_both_complete() {
+    let mut slot = Reassembly::new();
+    let first = fragments_of(&vec![1u8; 600], 21, 128);
+    assert!(first.len() > 2);
+    assert!(collect(&mut slot, &first[0]).is_none());
 
     let fresh = fragments_of(b"second", 22, 256);
     let done = collect(&mut slot, &fresh[0]).expect("the newer message must complete");
     assert_eq!(reply_body(&done).expect("the body must strip"), b"second");
+
+    let mut rest = None;
+    for piece in &first[1..] {
+        if let Some(message) = collect(&mut slot, piece) {
+            rest = Some(message);
+        }
+    }
+    let message = rest.expect("the earlier message must still complete");
+    assert_eq!(reply_body(&message).expect("the body must strip"), &vec![1u8; 600][..]);
 }

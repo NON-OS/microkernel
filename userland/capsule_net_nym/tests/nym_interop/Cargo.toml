@@ -16,5 +16,7 @@ sha2 = "0.10"
 sphinx-packet = "=0.6.0"
 nym-sphinx-anonymous-replies = "=1.22.1"
 nym-sphinx-params = "=1.22.1"
+# The ed25519 of the capsule, which its crypto/ed25519.rs calls.
+nonos_ed25519 = { path = "../../../nonos_ed25519" }
 
 [workspace]

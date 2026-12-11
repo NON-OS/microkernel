@@ -495,6 +495,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
+name = "nonos_ed25519"
+version = "0.1.0"
+dependencies = [
+ "nonos_hash",
+ "spin",
+]
+
+[[package]]
+name = "nonos_hash"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_libc"
 version = "0.1.0"
 dependencies = [
@@ -520,6 +532,7 @@ dependencies = [
  "ed25519-dalek",
  "hkdf 0.12.4",
  "hmac 0.12.1",
+ "nonos_ed25519",
  "nonos_libc",
  "rand 0.8.7",
  "serde_json",
@@ -758,6 +771,12 @@ dependencies = [
  "x25519-dalek 3.0.0",
  "zeroize",
 ]
+
+[[package]]
+name = "spin"
+version = "0.9.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3763264f6b73151db08c50ff20d7d8a0b8796e021cdea7ceedad07b80155fa0e"
 
 [[package]]
 name = "spki"

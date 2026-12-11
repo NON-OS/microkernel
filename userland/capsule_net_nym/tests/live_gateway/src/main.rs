@@ -13,7 +13,7 @@ mod oracle;
 mod surb;
 #[path = "../../../src/ack/mod.rs"]
 mod ack;
-#[path = "../../../src/payload/mod.rs"]
+#[path = "payload_mod.rs"]
 mod payload;
 #[path = "reply_mod.rs"]
 mod reply;
@@ -27,13 +27,14 @@ mod reply_vectors;
 mod payload_vectors;
 #[cfg(test)]
 mod surb_vectors;
-#[path = "../../../src/message/mod.rs"]
+#[path = "message_mod.rs"]
 mod message;
 #[path = "sphinx_mod.rs"]
 mod sphinx_root;
 use sphinx_root::sphinx;
 
-use gateway_client::handshake::{run_handshake, HandshakeError, Identity, Wire};
+use gateway_client::handshake::wire::{HandshakeError, Wire};
+use gateway_client::handshake::{run_handshake, Identity};
 use ed25519_dalek::SigningKey;
 use rand::RngCore;
 use tungstenite::{connect, Message, WebSocket, stream::MaybeTlsStream};

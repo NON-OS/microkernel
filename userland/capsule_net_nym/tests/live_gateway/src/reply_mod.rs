@@ -14,7 +14,15 @@ pub mod types;
 #[path = "../../../src/reply/message.rs"]
 pub mod message;
 
-pub use message::reply_body;
-pub use assembly::Assembly;
-pub use reassemble::collect;
+pub use message::{reply_message, Reply};
+pub use reassemble::{Collected, Reassembly};
 pub use types::{TAG_REPLY_DATA, TYPE_REPLY};
+
+/// The data a reply message carries, or nothing when it is a request for
+/// more reply blocks or not a reply at all.
+pub fn reply_body(message: &[u8]) -> Option<&[u8]> {
+    match reply_message(message)? {
+        Reply::Data(data) => Some(data),
+        Reply::SurbRequest { .. } => None,
+    }
+}

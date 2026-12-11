@@ -16,6 +16,12 @@ pub mod chacha20;
 pub mod blake2b;
 #[path = "../../../src/crypto/lioness/mod.rs"]
 pub mod lioness;
+#[path = "../../../src/crypto/wipe.rs"]
+pub mod wipe;
+#[path = "../../../src/crypto/ed25519.rs"]
+pub mod ed25519;
+#[path = "../../../src/crypto/ed25519_verify.rs"]
+pub mod ed25519_verify;
 
 /// HKDF and HMAC over SHA-256, which are syscalls in the capsule. Sphinx key
 /// expansion uses these; the gateway handshake uses the BLAKE3 variant above.

@@ -3087,6 +3087,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_ed25519"
+version = "0.1.0"
+dependencies = [
+ "nonos_hash",
+ "spin",
+]
+
+[[package]]
+name = "nonos_hash"
+version = "0.1.0"
+
+[[package]]
 name = "num-bigint"
 version = "0.4.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3503,6 +3515,7 @@ dependencies = [
  "blake3",
  "hkdf",
  "hmac",
+ "nonos_ed25519",
  "nym-sphinx-anonymous-replies",
  "nym-sphinx-params",
  "rand 0.8.8",
