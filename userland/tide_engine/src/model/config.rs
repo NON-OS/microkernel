@@ -15,42 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The shape of the model, read from the GGUF metadata.
 
+use super::arch::{Arch, Experts, RopeStyle};
+use super::rotary::{self, Yarn};
 use crate::gguf::{Gguf, GgufError};
 
 /// The widest head the angle table of the rotary embedding holds.
 pub const MAX_HEAD_DIM: usize = 512;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Arch {
-    /// Qwen2 and Qwen2.5: biases on Q, K and V.
-    Qwen2,
-    /// Qwen3: no biases, an RMS norm on each head of Q and K.
-    Qwen3,
-    /// Llama and the DeepSeek-R1 Llama distillation.
-    Llama,
-    /// Qwen3 mixture of experts: Qwen3 attention, and a router choosing
-    /// a few of many feed-forward experts for each token.
-    Qwen3Moe,
-}
-
-/// How rotary embedding pairs the dimensions of a head.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum RopeStyle {
-    /// Dimension i with i + head_dim / 2: Qwen.
-    Neox,
-    /// Dimension 2i with 2i + 1: Llama.
-    Normal,
-}
-
-/// A mixture of experts' shape.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Experts {
-    pub count: usize,
-    /// Experts each token uses.
-    pub used: usize,
-    /// One expert feed-forward width.
-    pub n_ff: usize,
-}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Config {
@@ -70,6 +40,11 @@ pub struct Config {
     pub rms_eps: f32,
     pub experts: Option<Experts>,
     pub rope: RopeStyle,
+    /// Dimensions of a head the rotary turns: all but for DeepSeek-V2.
+    pub n_rot: usize,
+    pub yarn: Option<Yarn>,
+    /// The attention scale of Q·K.
+    pub attn_scale: f32,
 }
 
 impl Config {
@@ -85,6 +60,10 @@ impl Config {
         let n_embd = u(b"embedding_length")?;
         let n_head = u(b"attention.head_count")?;
         let embd = g.tensor(b"token_embd.weight").ok_or(GgufError::Missing)?;
+        let head_dim = u(b"attention.key_length").unwrap_or(n_embd / n_head.max(1));
+        let rope_base = g.arch_key(b"rope.freq_base").and_then(|k| g.f32(&k)).unwrap_or(10_000.0);
+        let n_rot = u(b"rope.dimension_count").unwrap_or(head_dim);
+        let yarn = rotary::read(g, arch, n_rot, head_dim, rope_base);
         let cfg = Config {
             arch,
             n_layer: u(b"block_count")?,
@@ -92,13 +71,16 @@ impl Config {
             n_ff: u(b"feed_forward_length")?,
             n_head,
             n_head_kv: u(b"attention.head_count_kv").unwrap_or(n_head),
-            head_dim: u(b"attention.key_length").unwrap_or(n_embd / n_head.max(1)),
+            head_dim,
             head_dim_v: u(b"attention.value_length")
                 .or_else(|_| u(b"attention.key_length"))
                 .unwrap_or(n_embd / n_head.max(1)),
             n_vocab: embd.rows(),
             n_ctx: u(b"context_length")?,
-            rope_base: g.arch_key(b"rope.freq_base").and_then(|k| g.f32(&k)).unwrap_or(10_000.0),
+            rope_base,
+            n_rot,
+            yarn,
+            attn_scale: yarn.map_or(1.0 / libm::sqrtf(head_dim as f32), |y| y.attn_scale),
             rms_eps: g.arch_key(b"attention.layer_norm_rms_epsilon").and_then(|k| g.f32(&k))?,
             rope: if arch == Arch::Llama { RopeStyle::Normal } else { RopeStyle::Neox },
             experts: match arch {
@@ -117,6 +99,8 @@ impl Config {
         if cfg.n_layer == 0
             || !even_heads
             || !cfg.head_dim.is_multiple_of(2)
+            || !cfg.n_rot.is_multiple_of(2)
+            || cfg.n_rot > cfg.head_dim
             || cfg.head_dim > MAX_HEAD_DIM
             || cfg.head_dim_v > MAX_HEAD_DIM
             || embd.row_len() != n_embd

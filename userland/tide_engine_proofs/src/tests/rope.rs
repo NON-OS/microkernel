@@ -19,7 +19,7 @@
 
 use super::forward::{bits, open};
 use crate::memory::Memory;
-use tide_engine::forward::{forward, logits, rope, Ctx, Row};
+use tide_engine::forward::{forward, logits, Ctx, Row, Turn};
 use tide_engine::kernels::SCALAR;
 use tide_engine::kv::KvCache;
 use tide_engine::model::{Resident, RopeStyle};
@@ -38,12 +38,13 @@ fn pairs_and_factors() {
     let step = libm::powf(base, -2.0 / 8.0);
     let angle = |i: usize| (0..i).fold(pos as f32, |t, _| t * step);
     let mut neox = x.clone();
-    rope(&mut neox, 8, pos, base, RopeStyle::Neox, None);
+    let turn = |style, factors| Turn { base, style, factors, yarn: None };
+    turn(RopeStyle::Neox, None).apply(&mut neox, 8, 8, pos);
     let mut normal = x.clone();
-    rope(&mut normal, 8, pos, base, RopeStyle::Normal, None);
+    turn(RopeStyle::Normal, None).apply(&mut normal, 8, 8, pos);
     let factors = [1.0f32, 2.0, 4.0, 8.0];
     let mut scaled = x.clone();
-    rope(&mut scaled, 8, pos, base, RopeStyle::Normal, Some(&factors));
+    turn(RopeStyle::Normal, Some(&factors[..])).apply(&mut scaled, 8, 8, pos);
     for i in 0..4 {
         assert_eq!((neox[i], neox[i + 4]), turned(&x, i, i + 4, angle(i)), "NeoX pair {i}");
         assert_eq!(

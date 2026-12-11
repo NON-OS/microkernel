@@ -16,15 +16,19 @@
 //! What a model is to the engine: its shape from the GGUF metadata, and for
 //! every layer the tensors it reads and the span of the file they occupy.
 
+mod arch;
 mod config;
 mod experts;
 mod layer;
 mod ranges;
 mod refs;
+mod rotary;
 mod store;
 
-pub use config::{Arch, Config, Experts, RopeStyle, MAX_HEAD_DIM};
+pub use arch::{Arch, Experts, RopeStyle};
+pub use config::{Config, MAX_HEAD_DIM};
 pub use layer::{Ffn, LayerRefs, ModelRefs};
 pub use ranges::ranges;
 pub use refs::TensorRef;
+pub use rotary::{angle as rotary_angle, Yarn};
 pub use store::{Resident, Store};

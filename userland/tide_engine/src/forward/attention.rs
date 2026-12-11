@@ -29,7 +29,7 @@ pub fn attend(cx: Ctx, layer: usize, rows: &[Row], q: &[f32], kvs: &[KvCache]) -
     let c = cx.cfg;
     let (hd, hv) = (c.head_dim, c.head_dim_v);
     let group = c.n_head / c.n_head_kv;
-    let scale = 1.0 / libm::sqrtf(hd as f32);
+    let scale = c.attn_scale;
     let mut out = vec![0f32; rows.len() * c.out_dim()];
     cx.pool.chunks(&mut out, hv, &|i, o| {
         let (row, head) = (&rows[i / c.n_head], i % c.n_head);
