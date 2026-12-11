@@ -49,6 +49,9 @@ mod ram_map;
 mod relocate;
 #[cfg(feature = "semihosting")]
 mod semihosting;
+// The slots of the boot area: read once the NVMe path lands of the stage (row 0).
+#[allow(dead_code)]
+mod slots;
 mod stage;
 mod start;
 mod survey;
