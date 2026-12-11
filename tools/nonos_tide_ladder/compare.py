@@ -33,11 +33,13 @@ def ratio(tide, llama):
 
 
 def table(serials, llama):
-    """serials: {class: serial_text}; llama: [(class, tier, result or error)]."""
+    """serials: {class: serial_text}; llama: [(class, tier, result or error,
+    cap)]. The last lines name llama.cpp commit, its CPU and each cap."""
     tide = {(c, t): (ttft, pp, tg) for text in serials.values()
             for c, t, _, ttft, pp, _, _, tg in speeds(text)}
-    out, seen = list(HEAD), set()
-    for name, tier, got in llama:
+    out, seen, caps = list(HEAD), set(), {}
+    for name, tier, got, cap in llama:
+        caps.setdefault(cap, []).append(name)
         mine = tide.get((name, tier), ("-", "-", "-"))
         if isinstance(got, str):
             out.append(f"| {name} | {tier} | {mine[0]} / - | {mine[1]} / - | {mine[2]} / - "
@@ -49,4 +51,6 @@ def table(serials, llama):
                    f"| {mine[2]} / {tg:.2f} | {ratio(mine[2], tg)} |")
     for commit, cpu in sorted(seen):
         out.append(f"\nllama.cpp {commit} on {cpu}")
+    for cap, names in caps.items():
+        out.append(f"\nllama.cpp memory cap: {cap} ({', '.join(dict.fromkeys(names))})")
     return "\n".join(out) + "\n"
