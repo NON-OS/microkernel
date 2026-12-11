@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_service_register;
+use nonos_libc::slice::service::service_register;
 
 use super::{port::SERVICE_PORT, service_name::SERVICE_NAME};
 
 pub fn register() -> bool {
-    mk_service_register(SERVICE_NAME.as_ptr(), SERVICE_NAME.len(), SERVICE_PORT) == 0
+    service_register(&SERVICE_NAME, SERVICE_PORT) == 0
 }
