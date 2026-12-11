@@ -16,7 +16,7 @@ ERC-20 in `tests/harness/token.vy`; transfers of $NOX cost a different
 amount.
 
 Each call is measured as its own transaction: earlier writes are committed
-first, so a slot first write costs what it does on chain (EIP-2200), and
+first, so the first write to a slot costs what it does on chain (EIP-2200), and
 every address and slot starts cold (EIP-2929).
 
 | Column | Meaning |
@@ -31,34 +31,34 @@ cost depends on state.
 
 | Contract | Call | Execution | Refund | Transaction |
 |---|---|---:|---:|---:|
-| NoxMachineBond | `register` | 490,615 | 0 | 522,179 |
-| NoxMachineBond | `topUpBond` | 90,405 | 9,600 | 102,581 |
+| NoxMachineBond | `register` | 490,650 | 0 | 522,214 |
+| NoxMachineBond | `topUpBond` | 90,440 | 9,600 | 102,616 |
 | NoxMachineBond | `warm` | 147,377 | 4,800 | 164,153 |
 | NoxReleaseRegistry | `publish` | 113,375 | 0 | 135,975 |
 | NoxReleaseRegistry | `attest` | 276,673 | 0 | 299,273 |
 | NoxReleaseRegistry | `releaseLock` | 79,167 | 4,800 | 96,455 |
-| NoxMachineBond | `reattest` | 198,799 | 0 | 226,447 |
+| NoxMachineBond | `reattest` | 198,845 | 0 | 226,493 |
 | NoxWorkSettlement | `list` | 294,381 | 0 | 321,673 |
-| NoxWorkSettlement | `buy` | 404,034 | 19,900 | 405,910 |
-| NoxWorkSettlement | `withdraw_credit` | 48,773 | 4,800 | 65,405 |
-| NoxWorkSettlement | `buyEscrowed` | 227,685 | 0 | 249,473 |
+| NoxWorkSettlement | `buy` | 404,069 | 19,900 | 405,945 |
+| NoxWorkSettlement | `withdraw_credit` | 48,808 | 4,800 | 65,440 |
+| NoxWorkSettlement | `buyEscrowed` | 227,720 | 0 | 249,508 |
 | NoxWorkSettlement | `confirm` | 92,163 | 9,600 | 104,139 |
 | NoxWorkSettlement | `collect` | 143,463 | 9,600 | 155,427 |
-| NoxWorkSettlement | `open` | 195,020 | 0 | 217,336 |
-| NoxWorkSettlement | `topUp` | 54,424 | 0 | 76,212 |
+| NoxWorkSettlement | `open` | 195,055 | 0 | 217,371 |
+| NoxWorkSettlement | `topUp` | 54,459 | 0 | 76,247 |
 | NoxWorkSettlement | `settle` | 129,484 | 0 | 154,712 |
 | NoxWorkSettlement | `close` | 74,391 | 4,800 | 91,167 |
-| NoxWorkSettlement | `post` | 273,145 | 9,600 | 285,685 |
+| NoxWorkSettlement | `post` | 273,180 | 9,600 | 285,720 |
 | NoxWorkSettlement | `claimBounty` | 159,198 | 0 | 184,662 |
 | NoxWorkSettlement | `openVault` | 362,321 | 0 | 384,921 |
-| NoxJury | `draw` | 857,322 | 0 | 878,886 |
+| NoxJury | `draw` | 857,414 | 0 | 878,978 |
 | NoxJury | `commitVote` | 89,298 | 0 | 111,874 |
 | NoxJury | `revealVote` | 109,864 | 0 | 132,580 |
 | NoxJury | `resolve` | 298,704 | 0 | 320,268 |
 | NoxJury | `finalize` | 827,096 | 52,800 | 795,860 |
-| NoxReleaseRegistry | `challenge` | 451,729 | 9,600 | 464,217 |
+| NoxReleaseRegistry | `challenge` | 456,268 | 9,600 | 468,756 |
 | NoxMachineBond | `proveEquivocation` | 285,502 | 4,800 | 309,554 |
-| NoxMachineBond | `withdrawCredit` | 48,775 | 9,600 | 60,607 |
+| NoxMachineBond | `withdrawCredit` | 48,810 | 9,600 | 60,642 |
 | NoxMachineBond | `claimRewards` | 102,966 | 0 | 124,542 |
 | NoxMachineBond | `requestExit` | 191,622 | 4,800 | 208,398 |
 | NoxMachineBond | `withdrawBond` | 60,068 | 4,800 | 76,844 |

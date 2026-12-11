@@ -7,8 +7,11 @@ chooses. In fuzzed runs of anchors, attestations, lock releases,
 challenges, verdicts and withdrawals, the two accept and refuse the same
 calls and agree on every credit, on what is held, on the state of each claim and
 attesters, on every machine bond and lock, and on which releases are
-reproduced; the token balance of the registry is always what it holds plus what
-it owes, to the wei. The Vyper registry has no fee setter, pause or
+reproduced; the registry token balance is always what it holds plus what
+it owes, to the wei. Two differences are deliberate (review R1):
+the Vyper registry burns the fee of a failed jury, where the reference
+credits it back, and keeps a claim counted while a challenge of it is
+open if it counted before. The Vyper registry has no fee setter, pause or
 guardian; the reference are never called."""
 
 import os
@@ -16,6 +19,7 @@ import os
 import boa
 import pytest
 from eth_abi import encode
+from eth_hash.auto import keccak
 from hypothesis import settings, strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
 
@@ -78,6 +82,9 @@ class Registry(RuleBasedStateMachine):
     def __init__(self):
         super().__init__()
         self.w = [World(False), World(True)]
+        # Fees the Vyper registry burned on failed juries, by challenger
+        # (review R1): the reference credits them back instead.
+        self.burned = {}
 
     @rule(p=st.integers(0, 3), s=st.integers(0, 1), d=st.integers(0, 1))
     def publish(self, p, s, d):
@@ -114,9 +121,14 @@ class Registry(RuleBasedStateMachine):
     def verdict(self, j, outcome, failed, n):
         if not self.w[0].juries:
             return
+        k = j % len(self.w[0].juries)
+        v = self.w[0]
+        claim = v.r.claimOf(v.r.claimOfJury(v.juries[k]))
         for w in self.w:
-            jid = w.juries.pop(j % len(w.juries))
+            jid = w.juries.pop(k)
             w.jury.deliver(jid, outcome, failed, PEOPLE[:n % 5])
+        if failed:
+            self.burned[claim[3]] = self.burned.get(claim[3], 0) + claim[4]
 
     @rule(days=st.integers(0, 9))
     def wait(self, days):
@@ -125,20 +137,28 @@ class Registry(RuleBasedStateMachine):
     @rule(p=st.integers(0, 4))
     def withdraw(self, p):
         who = (PEOPLE + [TREASURY])[p]
-        both(self.w, lambda w: w.call(who, "withdrawCredit", who))
+        if both(self.w, lambda w: w.call(who, "withdrawCredit", who))[0][0]:
+            self.burned[who] = 0
 
     @invariant()
     def the_two_agree_and_hold_what_they_owe(self):
         v, r = self.w
         for who in PEOPLE + [TREASURY]:
-            assert v.r.credit(who) == r.r.credit(who)
-        assert v.r.held() == r.r.held() and v.r.totalCredit() == r.r.totalCredit()
+            assert v.r.credit(who) + self.burned.get(who, 0) == r.r.credit(who)
+        assert v.r.held() == r.r.held()
+        assert v.r.totalCredit() + sum(self.burned.values()) == r.r.totalCredit()
         for w in self.w:
             assert w.token.balanceOf(w.r.address) == w.r.held() + w.r.totalCredit()
         for m in MACHINES:
             assert v.bond.machineOf(m)[9:11] == r.bond.machineOf(m)[9:11]
         for va, ra in zip(v.anchors, r.anchors):
             for d in DIGESTS:
+                claim = v.r.claimOf(keccak(encode(["bytes32", "bytes32"], [va, d])))
+                if claim[2] == 2 and claim[8]:
+                    # Challenged after it counted: it keeps counting until
+                    # refuted (review R1); the reference stops counting it.
+                    assert v.r.reproduced(va, d)
+                    continue
                 assert v.r.reproduced(va, d) == r.r.reproduced(ra, d)
 
 
@@ -193,7 +213,7 @@ def test_a_refuted_release_slashes_its_attesters_and_returns_the_stake():
     assert w.bond.credit(PEOPLE[3]) == 3 * (10 * SEAT // 2)
 
 
-def test_an_upheld_release_pays_the_stake_to_its_attesters_and_a_failed_jury_refunds():
+def test_an_upheld_release_pays_the_stake_to_its_attesters_and_a_failed_jury_returns_the_stake():
     w = World(False)
     aid = anchored(w)
     with boa.env.prank(PEOPLE[3]):
@@ -205,7 +225,31 @@ def test_an_upheld_release_pays_the_stake_to_its_attesters_and_a_failed_jury_ref
     before = w.r.credit(PEOPLE[3])
     with boa.env.prank(PEOPLE[3]):
         jid2 = w.r.challenge(aid2, DIGESTS[1])
+    supply = w.token.totalSupply()
     w.jury.deliver(jid2, 0, True, [])
-    assert w.r.credit(PEOPLE[3]) == before + FEE + STAKE
+    # A failed jury returns the stake and burns the fee (review R1).
+    assert w.r.credit(PEOPLE[3]) == before + STAKE
+    assert w.token.totalSupply() == supply - FEE
     with boa.reverts("unknown jury"):
         w.jury.deliver(jid2, 0, True, [])
+    # The claim can be challenged again, on a jury of its own (review R2).
+    with boa.env.prank(PEOPLE[3]):
+        jid3 = w.r.challenge(aid2, DIGESTS[1])
+    cid = keccak(encode(["bytes32", "bytes32"], [aid2, DIGESTS[1]]))
+    assert jid3 != jid2 and w.r.challenges(cid) == 2
+
+
+def test_an_upheld_verdict_leaves_the_claim_reproduced_counted_or_not():
+    """An upheld claim counts whether or not it counted when challenged
+    (review R1): challenged before its window ended, and after."""
+    for wait in (0, WEEK):
+        w = World(False)
+        aid = anchored(w)
+        boa.env.time_travel(seconds=wait)
+        with boa.env.prank(PEOPLE[3]):
+            jid = w.r.challenge(aid, DIGESTS[0])
+        cid = keccak(encode(["bytes32", "bytes32"], [aid, DIGESTS[0]]))
+        assert w.r.claimOf(cid)[8] == (wait == WEEK)
+        w.jury.deliver(jid, 1, False, [])
+        assert w.r.claimOf(cid)[2] == 4 and not w.r.claimOf(cid)[8]
+        assert w.r.reproduced(aid, DIGESTS[0])

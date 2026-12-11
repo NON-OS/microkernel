@@ -73,6 +73,8 @@ def challenge(anchorId: bytes32, digest: bytes32) -> bytes32:
     registry_state.challenges[cid] = n + 1
     jid: bytes32 = extcall registry_state.jury.open(registry_state.SUBJECT_RELEASE,
                                                     keccak256(abi_encode(cid, n)), c.attesters)
+    registry_state.claims[cid].counted = (len(c.attesters) >= registry_state.QUORUM
+                                          and block.timestamp >= convert(registry_state.windowEnd[cid], uint256))
     registry_state.claims[cid].state = registry_state.CHALLENGED
     registry_state.claims[cid].challenger = msg.sender
     registry_state.claims[cid].fee = fee
@@ -90,9 +92,9 @@ def challenge(anchorId: bytes32, digest: bytes32) -> bytes32:
 @nonreentrant
 def onVerdict(juryId: bytes32, outcome: uint256, failed: bool, winners: DynArray[address, 5]):
     """
-    @notice Applies the verdict of the jury to a challenged claim. A failed jury
-            reopens the claim and credits the fee and stake back to the
-            challenger. Otherwise the fee is split among `winners`; if the
+    @notice Applies the jury verdict to a challenged claim. A failed jury
+            reopens the claim, credits the stake back to the challenger and
+            burns the fee. Otherwise the fee is split among `winners`; if the
             digest reproduces, the claim is upheld and the stake is split among
             the attesters' owners; if not, the claim is refuted, the stake is
             credited back and every attester still bonded is slashed for the
@@ -109,10 +111,17 @@ def onVerdict(juryId: bytes32, outcome: uint256, failed: bool, winners: DynArray
     assert cid != empty(bytes32), "unknown jury"
     registry_state.claimOfJury[juryId] = empty(bytes32)
     c: registry_state.Claim = registry_state.claims[cid]
+    registry_state.claims[cid].counted = False
     if failed:
+        # The stake goes back; the fee is burned, so a challenge always costs
+        # its fee (review R1). A failed jury has no voters to pay, and the
+        # fee goes to no address.
         registry_state.claims[cid].state = registry_state.OPEN
         registry_state.held -= c.fee + c.stake
-        registry_state._credit(c.challenger, c.fee + c.stake)
+        registry_state._credit(c.challenger, c.stake)
+        if c.fee != 0:
+            nox_flow.burn(c.fee)
+            log registry_state.FeeBurned(claimId=cid, amount=c.fee)
         log ChallengeFailed(claimId=cid)
         return
     w: DynArray[address, registry_state.MAX_ATTESTERS] = []
