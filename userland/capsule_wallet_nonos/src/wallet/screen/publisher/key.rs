@@ -19,7 +19,8 @@ use alloc::string::String;
 use nonos_app_skeleton::{EventOutcome, KEY_BACKSPACE, KEY_ENTER};
 
 use crate::wallet::nox::NOX_DECIMALS;
-use crate::wallet::publish::{PublisherUi, FOCUS_AGENT, FOCUS_AMOUNT, FOCUS_PATH, FOCUS_URI};
+use crate::wallet::publish::FOCUS_URI;
+use crate::wallet::publish::{PublisherUi, FOCUS_AGENT, FOCUS_AMOUNT, FOCUS_MACHINE, FOCUS_PATH};
 use crate::wallet::state::{State, VIEW_PUBLISHER};
 
 /// The longest path typed; the screen refuses one past 200 on Open.
@@ -28,12 +29,15 @@ const PATH_MAX: usize = 255;
 /// refused on its press rather than cut.
 const AGENT_MAX: usize = 42;
 const URI_MAX: usize = 257;
+/// A machine id with its 0x.
+const MACHINE_MAX: usize = 66;
 
 /// The focused text field and its longest.
 fn text(p: &mut PublisherUi) -> (&mut String, usize) {
     match p.focus {
         FOCUS_AGENT => (&mut p.agent, AGENT_MAX),
         FOCUS_URI => (&mut p.uri, URI_MAX),
+        FOCUS_MACHINE => (&mut p.machine, MACHINE_MAX),
         _ => (&mut p.path, PATH_MAX),
     }
 }

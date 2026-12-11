@@ -19,7 +19,9 @@
  * READ for an entry that is that of this account: bondOf (30) greys Withdraw
  * the bond until it unlocks (Q6), credit (35) the credit of the Bond at 0
  * (Q7); MIN_BOND (33) and NOX allowance (2) build the bond (Q1, Q2).
- * A row whose view has not answered stays greyed: none is guessed.
+ * The machineOf of a typed machine (81) comes first, since the retired bond
+ * views do not answer on the work contracts, and it lights the work
+ * listing. A row whose view has not answered stays greyed: none is guessed.
  */
 
 use alloc::vec::Vec;
@@ -37,6 +39,9 @@ pub struct Views {
     pub credit: Option<[u8; 32]>,
     pub min_bond: Option<[u8; 32]>,
     pub allowance: Option<[u8; 32]>,
+    /// The machine typed, and the twelve words once of machineOf read for it.
+    pub machine_id: Option<[u8; 32]>,
+    pub machine: Option<Vec<[u8; 32]>>,
     pub next_ms: u64,
 }
 
@@ -46,7 +51,8 @@ impl Views {
     pub fn next(&self, k: &impl Keccak, e: &MarketplaceEntry, me: &[u8; 20]) -> Option<Read> {
         let at = |c| address(self.chain_id, c).ok();
         let read = |p: &Publisher| landed_read(k, p, me, &at);
-        let (view, args) = match () {
+        let (view, args) = match self.machine_id {
+            Some(id) if self.machine.is_none() => (81, Vec::from([id])),
             _ if self.bond.is_none() => read(unbond_of(k, e, me).ok()?.first()?)?,
             _ if self.credit.is_none() => read(&Publisher::WithdrawBondCredit { to: *me })?,
             _ if self.min_bond.is_none() => (33, Vec::new()),
@@ -63,6 +69,11 @@ impl Views {
     /// Whether they were taken.
     pub fn took(&mut self, view: u16, words: Vec<[u8; 32]>) -> bool {
         let one = <[[u8; 32]; 1]>::try_from(words.as_slice()).ok().map(|[w]| w);
+        if view == 81 {
+            let twelve = words.len() == 12;
+            self.machine = Some(words).filter(|_| twelve);
+            return twelve;
+        }
         match view {
             30 => self.bond = Some(words),
             35 => self.credit = one,

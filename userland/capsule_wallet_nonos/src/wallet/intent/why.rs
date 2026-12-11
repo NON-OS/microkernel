@@ -46,6 +46,9 @@ pub enum Why {
     Uri,
     /// A schema 2 release, never signed under v3.
     Schema2,
+    /// A work listing with no price model the settlement sells by (a
+    /// subscription, or a paid listing at 0), an unknown kind, or no stake.
+    Unpriced,
 }
 
 impl From<Refused> for Why {

@@ -21,5 +21,7 @@ mod words;
 
 pub use check::{believed, struct_hash, Asked};
 pub use reply::REPLY_LEN;
-pub use request::{typed_request, ENTRY_ATTEST, ENTRY_BINDING, OP_SIGN_TYPED_DATA};
+pub use request::{
+    typed_request, ENTRY_ATTEST, ENTRY_BINDING, ENTRY_STATEMENT, OP_SIGN_TYPED_DATA,
+};
 pub use words::{attest_words, binding_words, Wrong};

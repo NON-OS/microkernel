@@ -19,7 +19,7 @@
  * for entries 2 (PublisherBinding) and 3 (ReleaseAttest): pid u32 | key u32
  * | entry u16 | reserved u16 = 0 | chain_id u64 | n u8 | n words, LE. The
  * the table of keyring holds each entry type string and domain, so the
- * wallet names neither. Op 30 is that of C; it reaches this branch at the merge.
+ * wallet names neither. Op 30 belongs to C.
  */
 
 use alloc::vec::Vec;
@@ -27,6 +27,7 @@ use alloc::vec::Vec;
 pub const OP_SIGN_TYPED_DATA: u16 = 30;
 pub const ENTRY_BINDING: u16 = 2;
 pub const ENTRY_ATTEST: u16 = 3;
+pub const ENTRY_STATEMENT: u16 = 4;
 
 pub fn typed_request(pid: u32, key: u32, entry: u16, chain_id: u64, words: &[[u8; 32]]) -> Vec<u8> {
     let mut out = Vec::with_capacity(21 + 32 * words.len());

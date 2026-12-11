@@ -36,6 +36,11 @@ pub(super) fn ask(state: &mut State, now_ms: u64) -> Option<(Asked, Vec<u8>)> {
     if p.views.chain_id != chain_id {
         p.views = Views { chain_id, ..Views::default() };
     }
+    let typed = super::work_flow::machine_id(&p.machine);
+    if p.views.machine_id != typed {
+        p.views.machine_id = typed;
+        p.views.machine = None;
+    }
     let r = (now_ms >= p.views.next_ms).then(|| p.views.next(&Kec, e, &state.acct.address))??;
     Some((Asked::View(r.view), r.encode()?))
 }

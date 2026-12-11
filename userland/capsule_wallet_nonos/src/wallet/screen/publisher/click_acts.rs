@@ -23,7 +23,7 @@ use crate::wallet::intent::{agent_of, anchors_of, bond_of, credit_of, publish_of
 use crate::wallet::intent::{unbond_of, withdraw_bond_of, withdraw_of};
 use crate::wallet::nox::NOX_DECIMALS;
 use crate::wallet::publish::send_start::start;
-use crate::wallet::publish::Kec;
+use crate::wallet::publish::{list_call, Kec};
 use crate::wallet::state::State;
 
 const NOT_READ: &str = "the Bond's minimum and this account's allowance are not read yet";
@@ -54,6 +54,13 @@ pub fn press(state: &mut State, r: u8) {
             withdraw_bond_of(&Kec, e, me, v.bond.as_deref().unwrap_or(&[]), now)
         }
         x if x == ROW_INTENT + 4 => credit_of(me, &v.credit.unwrap_or([0; 32])),
+        x if x == ROW_INTENT + 5 => match list_call(state, e, p.amount.scaled(NOX_DECIMALS)) {
+            Ok(call) => Ok(alloc::vec::Vec::from([call])),
+            Err(why) => {
+                state.failure = Some(why);
+                return;
+            }
+        },
         x if x >= ROW_RELEASE => {
             let (i, which) = (usize::from((x - ROW_RELEASE) / 3), (x - ROW_RELEASE) % 3);
             match which {

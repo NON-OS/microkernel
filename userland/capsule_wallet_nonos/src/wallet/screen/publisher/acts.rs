@@ -25,7 +25,7 @@ use nonos_toolkit::widgets::Rect;
 
 use crate::wallet::etna::parts::quiet::quiet_group;
 use crate::wallet::etna::tokens::GAP;
-use crate::wallet::publish::{FOCUS_AGENT, FOCUS_AMOUNT, FOCUS_URI};
+use crate::wallet::publish::{FOCUS_AGENT, FOCUS_AMOUNT, FOCUS_MACHINE, FOCUS_URI};
 use crate::wallet::screen::hits::{self, Press};
 use crate::wallet::screen::shield::parts::field;
 use crate::wallet::send::amount_text;
@@ -38,6 +38,7 @@ pub fn acts(state: &State, e: &MarketplaceEntry, fb: &mut PaintBuffer, c: Rect, 
         (FOCUS_AMOUNT, "BOND AMOUNT (NOX)", amount.as_str(), "0.0"),
         (FOCUS_AGENT, "DELIVERY AGENT", p.agent.as_str(), "0x and 40 hex digits"),
         (FOCUS_URI, "RELEASE URI (https)", p.uri.as_str(), "https://"),
+        (FOCUS_MACHINE, "BONDED MACHINE", p.machine.as_str(), "0x and 64 hex digits"),
     ];
     let mut h = GAP;
     for (n, name, text, hint) in fields {

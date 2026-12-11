@@ -35,6 +35,7 @@ pub const FOCUS_PATH: u8 = 0;
 pub const FOCUS_AMOUNT: u8 = 1;
 pub const FOCUS_AGENT: u8 = 2;
 pub const FOCUS_URI: u8 = 3;
+pub const FOCUS_MACHINE: u8 = 4;
 
 #[derive(Default)]
 pub struct PublisherUi {
@@ -47,6 +48,8 @@ pub struct PublisherUi {
     pub amount: Amount,
     pub agent: String,
     pub uri: String,
+    /// The bonded machine a work listing rests on, as typed (0x and 64 hex).
+    pub machine: String,
     pub sending: Option<Sending>,
     pub views: Views,
     pub asked: Option<Asked>,

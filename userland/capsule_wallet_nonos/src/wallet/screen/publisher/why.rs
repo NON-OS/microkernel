@@ -18,7 +18,7 @@
 //! words: the refusals of the entry as the binding says them.
 
 use crate::wallet::intent::Why;
-use crate::wallet::publish::why as entry_why;
+use crate::wallet::publish::{why as entry_why, UNPRICED};
 
 pub fn why(w: Why) -> &'static str {
     match w {
@@ -32,5 +32,6 @@ pub fn why(w: Why) -> &'static str {
         Why::NoCredit => "the Bond holds no credit for this account",
         Why::Uri => "the uri is https, at most 256 bytes, with no user, password or port",
         Why::Schema2 => "this is a schema 2 release, which is never signed under v3",
+        Why::Unpriced => UNPRICED,
     }
 }

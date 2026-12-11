@@ -22,6 +22,8 @@ mod entry_bond;
 mod entry_publish;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/entry_release.rs"]
 mod entry_release;
+#[path = "../../../capsule_wallet_nonos/src/wallet/intent/entry_work.rs"]
+mod entry_work;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/followed.rs"]
 pub mod followed;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/landed.rs"]
@@ -65,6 +67,7 @@ pub use entry::{agent_of, bond_of};
 pub use entry_bond::{credit_of, may_withdraw, unbond_of, withdraw_bond_of};
 pub use entry_publish::publish_of;
 pub use entry_release::{anchors_of, withdraw_of};
+pub use entry_work::{list_of, Behind};
 pub use landed::landed;
 pub use landed_read::{landed_read, listing_of};
 pub use page::{head_rows, rows};

@@ -30,6 +30,11 @@ use crate::wallet::intent::{credit_of, may_withdraw};
 use crate::wallet::send::amount_text;
 use crate::wallet::state::State;
 
+/// the status word of machineOf (the fourth) says Active.
+fn active(m: &[[u8; 32]]) -> bool {
+    m.get(3).is_some_and(|w| w[..31] == [0; 31] && w[31] == 1)
+}
+
 /// Each row text, whether it is lit, and its row number.
 pub fn rows(state: &State, e: &MarketplaceEntry) -> Vec<(String, bool, u8)> {
     let (p, me) = (&state.publisher, &state.acct.address);
@@ -39,12 +44,14 @@ pub fn rows(state: &State, e: &MarketplaceEntry) -> Vec<(String, bool, u8)> {
     let unlocked =
         v.bond.as_deref().is_some_and(|b| may_withdraw(b, crate::wallet::clock::now_s()));
     let credit = v.credit.is_some_and(|c| credit_of(me, &c).is_ok());
+    let work = !p.amount.is_zero() && v.machine.as_deref().is_some_and(active);
     let mut out = Vec::from([
         (format!("Bond {n} NOX for this publisher key"), bond, ROW_INTENT),
         ("Name the delivery agent".into(), !p.agent.is_empty(), ROW_INTENT + 1),
         ("Start unbonding".into(), true, ROW_INTENT + 2),
         ("Withdraw the bond".into(), unlocked, ROW_INTENT + 3),
         ("Withdraw the Bond's credit".into(), credit, ROW_INTENT + 4),
+        (format!("List on the work market, {n} NOX staked"), work, ROW_INTENT + 5),
     ]);
     for (i, rel) in (0u8..).zip(e.releases.iter().take(16)) {
         let (r, id) = (ROW_RELEASE + 3 * i, &rel.release_id);
