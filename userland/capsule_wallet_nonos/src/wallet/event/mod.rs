@@ -21,6 +21,7 @@ mod etna_click;
 mod etna_click_receive;
 mod etna_click_views;
 mod etna_scroll;
+mod focus_key;
 pub(crate) mod hex_digit;
 pub(crate) mod locking;
 mod on_event;

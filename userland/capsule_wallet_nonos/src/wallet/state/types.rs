@@ -71,4 +71,6 @@ pub struct State {
     pub arm: crate::wallet::arm::look::Arm,
     /// Whether the frame last shown drew that guard armed (`arm::tick`).
     pub arm_lit: bool,
+    /// The keyboard focus over the controls on show (`focus`).
+    pub focus: super::focus::Focus,
 }

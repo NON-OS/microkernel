@@ -29,6 +29,7 @@ use crate::wallet::state::{
 };
 
 pub(super) fn go(state: &mut State, view: u8) -> EventOutcome {
+    state.focus.selected = None;
     state.view = view;
     state.scroll = 0;
     state.failure = None;
@@ -36,9 +37,16 @@ pub(super) fn go(state: &mut State, view: u8) -> EventOutcome {
 }
 
 pub fn etna_click(state: &mut State, x: u32, y: u32) -> EventOutcome {
-    let Some(press) = at(x, y) else {
-        return EventOutcome::Idle;
-    };
+    state.focus.selected = None;
+    match at(x, y) {
+        Some(press) => pressed(state, press),
+        None => EventOutcome::Idle,
+    }
+}
+
+/// A press of a control on the screen on show, by pointer or by key
+/// (focus_key.rs): the same guards, the same handler.
+pub(super) fn pressed(state: &mut State, press: Press) -> EventOutcome {
     if state.locked {
         if press == Press::Footer(0) {
             return super::locking::lock::unlock(state);

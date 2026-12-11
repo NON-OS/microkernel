@@ -33,6 +33,28 @@ pub fn paint(state: &State, fb: &mut PaintBuffer) {
     if state.keys.backup_active {
         return screen::backup::backup(state, fb);
     }
+    screen_for(state, fb);
+    /* The keyboard focus, around the control it is on, once a key moved it. */
+    if state.focus.selected.is_some() && state.focus.view == state.view {
+        let at = state.focus.at;
+        if let Some((_, r)) =
+            screen::hits::nth(at).filter(|(p, _)| Some(*p) == state.focus.selected)
+        {
+            let (x, y) = (r.x.saturating_sub(4), r.y.saturating_sub(4));
+            fb.stroke_round(
+                x,
+                y,
+                r.w.saturating_add(8),
+                r.h.saturating_add(8),
+                10,
+                2,
+                crate::wallet::etna::tokens::CYAN,
+            );
+        }
+    }
+}
+
+fn screen_for(state: &State, fb: &mut PaintBuffer) {
     match (state.view, state.acct.address_ready) {
         (VIEW_IMPORT | VIEW_RECOVER | VIEW_EXPORT, _) => screen::custody::show(state, fb),
         (VIEW_SETTINGS, _) => screen::settings::show(state, fb),
