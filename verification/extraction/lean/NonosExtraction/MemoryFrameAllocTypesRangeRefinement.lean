@@ -38,9 +38,42 @@ theorem the_framerange_frames_remaining_wrapper_is_its_method (a : memory.frame_
 theorem the_framerange_is_exhausted_wrapper_is_its_method (a : memory.frame_alloc.types.range.FrameRange) :
     framerange_is_exhausted a = memory.frame_alloc.types.range.FrameRange.is_exhausted a := rfl
 
+/-! ### What `frames_remaining` counts -/
+
+/-- For a range whose start is frame aligned, as `FrameRange::new` requires,
+    `frames_remaining` returns and counts the whole frames from the start to
+    the end: zero when the start is not below the end. The premise matters:
+    for an unaligned start within a frame of `u64::MAX`, `align_up` overflows
+    and the call halts. `h64`: the kernel is built for a 64-bit target,
+    where the count fits a `usize`. -/
+theorem frames_remaining_of_aligned (r : memory.frame_alloc.types.range.FrameRange)
+    (h : r.start.val % 4096 = 0) (h64 : System.Platform.numBits = 64) :
+    ∃ n, memory.frame_alloc.types.range.FrameRange.frames_remaining r = ok n ∧
+      n.val = if r.start.val < r.«end».val then (r.«end».val - r.start.val) / 4096 else 0 := by
+  unfold memory.frame_alloc.types.range.FrameRange.frames_remaining
+    memory.addr.phys.PhysAddr.align_up memory.addr.phys.PhysAddr.as_u64
+  simp only [memory.frame_alloc.constants.FRAME_SIZE]
+  obtain ⟨m, hm, hmv⟩ := WP.spec_imp_exists (UScalar.rem_spec r.start (y := 4096#u64) (by decide))
+  have hm0 : m = 0#u64 := by
+    apply UScalar.eq_of_val_eq; rw [hmv]; simpa using h
+  simp only [show ¬ (4096#u64 = 0#u64) by decide, if_false, hm, hm0, if_true, bind_tc_ok]
+  by_cases hc : r.start ≥ r.«end»
+  · refine ⟨0#usize, by simp [hc], ?_⟩
+    have : ¬ r.start.val < r.«end».val := by scalar_tac
+    simp [this]
+  · simp only [hc, if_false]
+    obtain ⟨d, hd, hdv⟩ := WP.spec_imp_exists (UScalar.sub_spec (x := r.«end») (y := r.start) (by scalar_tac))
+    obtain ⟨q, hq, hqv⟩ := UScalar.div_spec d (y := 4096#u64) (by decide)
+    refine ⟨UScalar.cast .Usize q, by simp [hd, hq], ?_⟩
+    have hlt : r.start.val < r.«end».val := by scalar_tac
+    simp only [hlt, if_true]
+    have hq64 : q.val < 2 ^ 64 := by scalar_tac
+    simp [hqv, hdv.1, h64]
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.MemoryFrameAllocTypesRange.the_framerange_frames_remaining_wrapper_is_its_method
 #print axioms NonosExtraction.MemoryFrameAllocTypesRange.the_framerange_is_exhausted_wrapper_is_its_method
+#print axioms NonosExtraction.MemoryFrameAllocTypesRange.frames_remaining_of_aligned
 
 end NonosExtraction.MemoryFrameAllocTypesRange

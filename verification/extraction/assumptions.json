@@ -14409,6 +14409,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.MemoryFrameAllocTypesRange.frames_remaining_of_aligned",
+  "file": "NonosExtraction/MemoryFrameAllocTypesRangeRefinement.lean",
+  "area": "Memory",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.MemoryFrameAllocTypesRange.the_framerange_frames_remaining_wrapper_is_its_method",
   "file": "NonosExtraction/MemoryFrameAllocTypesRangeRefinement.lean",
   "area": "Memory",
@@ -14416,12 +14429,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "memory.addr.phys.PhysAddr.Insts.CoreCmpPartialOrdPhysAddr.ge"
+   "Quot.sound"
   ],
-  "externals": [
-   "memory.addr.phys.PhysAddr.Insts.CoreCmpPartialOrdPhysAddr.ge"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
@@ -14432,12 +14442,9 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "memory.addr.phys.PhysAddr.Insts.CoreCmpPartialOrdPhysAddr.ge"
+   "Quot.sound"
   ],
-  "externals": [
-   "memory.addr.phys.PhysAddr.Insts.CoreCmpPartialOrdPhysAddr.ge"
-  ],
+  "externals": [],
   "bv_decide": []
  },
  {
