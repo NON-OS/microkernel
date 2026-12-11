@@ -13,10 +13,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The three art directions the user picks from (City v2 brief, section
-//! 5), each drawn from the same city: the model city, the neon megacity
-//! (city_neon, its art bible) and the Blueprint schematic. D steps through
-//! them; the HUD names the one shown.
+//! The looks the user picks from (City v2 brief, section 5), each drawn
+//! from the same city: the neon megacity set in type (city_neon ASCII
+//! look, the first shown), the neon megacity itself (its art bible), the
+//! model city and the Blueprint schematic. D steps through them; the HUD
+//! names the one shown.
 
 use city_neon::iso::{FARTHEST, TILE};
 use city_neon::Neon;
@@ -27,6 +28,7 @@ use nonos_city::{City, Frame, Renderer};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Look {
+    Ascii,
     Model,
     Neon,
     Blueprint,
@@ -35,14 +37,16 @@ pub enum Look {
 impl Look {
     pub fn next(self) -> Look {
         match self {
-            Look::Model => Look::Neon,
-            Look::Neon => Look::Blueprint,
-            Look::Blueprint => Look::Model,
+            Look::Ascii => Look::Neon,
+            Look::Neon => Look::Model,
+            Look::Model => Look::Blueprint,
+            Look::Blueprint => Look::Ascii,
         }
     }
 
     pub fn name(self) -> &'static str {
         match self {
+            Look::Ascii => "ASCII city",
             Look::Model => "Model city",
             Look::Neon => "Neon megacity",
             Look::Blueprint => "Blueprint",
@@ -95,12 +99,19 @@ impl Looks {
         (px, stride): (&mut [u32], usize),
         (w, h): (u32, u32),
     ) -> Result<(), &'static str> {
-        if look == Look::Neon {
+        if matches!(look, Look::Neon | Look::Ascii) {
             let k = neon_scale(h);
             let (w, h) = (w as usize, h as usize);
-            self.neon.render(city, at, (TILE * 4, TILE * 4), self.out, w / k, h / k);
+            // Set in type, the city stands one step closer, so a tower is
+            // tall enough in characters to read.
+            let out = if look == Look::Ascii { self.out.saturating_sub(1) } else { self.out };
+            self.neon.render(city, at, (TILE * 4, TILE * 4), out, w / k, h / k);
             let off = ((w - w / k * k) / 2, (h - h / k * k) / 2);
-            self.neon.present(px, stride, (w, h), off, k);
+            if look == Look::Ascii {
+                self.neon.present_ascii(px, stride, (w, h), off, k);
+            } else {
+                self.neon.present(px, stride, (w, h), off, k);
+            }
             return Ok(());
         }
         let mut f = Frame::new(px, stride, w, h).ok_or(TOO_FEW_PIXELS)?;

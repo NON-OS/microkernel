@@ -26,9 +26,9 @@ from nonos_selftest import frame
 
 from .run import City
 
-LOOKS = ("model", "neon", "blueprint")
+LOOKS = ("ascii", "neon", "model", "blueprint")
 # The names the City says each look by (capsule_city city/looks.rs).
-NAMES = {"model": "Model city", "neon": "Neon megacity", "blueprint": "Blueprint"}
+NAMES = {"ascii": "ASCII city", "neon": "Neon megacity", "model": "Model city", "blueprint": "Blueprint"}
 # Two looks of one city differ over far more of the screen than the clock,
 # the only moving text of the HUD, which is under one percent of it.
 DIFFER = 0.05

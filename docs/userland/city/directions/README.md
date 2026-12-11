@@ -7,9 +7,13 @@ drawn by the renderers the City ships, with no HUD, then graded in one art
 direction by the grade of the City (`userland/capsule_city/src/city/grade.rs`,
 tokens in `userland/toolkit/src/design/city_theme.rs`):
 
-- `overview-model`: the overview in the model look (`nonos_city`).
+- `overview-ascii`: the overview set in type, the look the City opens in
+  (`city_neon` ascii.rs): the neon picture one step closer, each 4x8 of its
+  pixels one character of an 8x16 face, as bright as the cell or a stroke
+  along an edge through it.
 - `overview-neon`: the overview in the neon look (`city_neon`), a 960x540
   picture scaled 2x onto a 1080p screen and 4x onto a 4K screen.
+- `overview-model`: the overview in the model look (`nonos_city`).
 - `street`: a street frame (`city_scene`), its picture scaled 4x at 1080p
   and 9x at 4K, as the City scales Street.
 

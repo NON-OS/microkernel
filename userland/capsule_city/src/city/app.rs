@@ -84,7 +84,7 @@ impl CityApp {
             replay: None,
             square: Square::new(),
             eyes: Eyes::new(),
-            look: super::looks::Look::Neon,
+            look: super::looks::Look::Ascii,
             look_said: None,
             theme: 0,
             grade: Default::default(),
@@ -96,6 +96,7 @@ impl CityApp {
             last_look: None,
             now: 0,
         };
+        app.hud.look = app.look.name();
         match super::frametime::recorded() {
             Some(Ok((replay, timeline))) => {
                 app.hud.replaying = Some(replay.name.clone());

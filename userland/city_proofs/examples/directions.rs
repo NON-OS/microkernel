@@ -42,13 +42,19 @@ fn model(city: &City, w: usize, h: usize) -> Vec<u32> {
     px
 }
 
-/// The overview in the neon look, as capsule_city city/looks.rs draws it.
-fn neon(city: &City, w: usize, h: usize) -> Vec<u32> {
+/// The overview in the neon look, or set in type (`ascii`), as
+/// capsule_city city/looks.rs draws them.
+fn neon(city: &City, w: usize, h: usize, ascii: bool) -> Vec<u32> {
     let k = h.div_ceil(540).max(2);
     let mut n = Neon::new();
-    n.render(city, city.t_ms, (TILE * 4, TILE * 4), 1, w / k, h / k);
+    n.render(city, city.t_ms, (TILE * 4, TILE * 4), if ascii { 0 } else { 1 }, w / k, h / k);
     let mut px = vec![0u32; w * h];
-    n.present(&mut px, w, (w, h), ((w - w / k * k) / 2, (h - h / k * k) / 2), k);
+    let off = ((w - w / k * k) / 2, (h - h / k * k) / 2);
+    if ascii {
+        n.present_ascii(&mut px, w, (w, h), off, k);
+    } else {
+        n.present(&mut px, w, (w, h), off, k);
+    }
     px
 }
 
@@ -75,7 +81,12 @@ fn main() {
     std::fs::create_dir_all(&dir).expect("the directory");
     let city = replay(TERMINAL16).expect("the recorded log reads");
     for (w, h) in [(1920usize, 1080usize), (3840, 2160)] {
-        let views = [("overview-model", model(&city, w, h)), ("overview-neon", neon(&city, w, h)), ("street", street(&city, w, h))];
+        let views = [
+            ("overview-ascii", neon(&city, w, h, true)),
+            ("overview-neon", neon(&city, w, h, false)),
+            ("overview-model", model(&city, w, h)),
+            ("street", street(&city, w, h)),
+        ];
         for theme in &CITY_THEMES {
             for (view, px) in &views {
                 let mut px = px.clone();

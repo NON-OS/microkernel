@@ -62,7 +62,7 @@ impl Hud {
         Hud {
             mode: Mode::Watch,
             legend: false,
-            look: "Model city",
+            look: "",
             picked: 0,
             recordings: None,
             receipt: None,

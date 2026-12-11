@@ -15,8 +15,9 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """One art direction, booted: the City opened over its recorded log, the
 direction chosen with T until the City says it painted it ([CITY-THEME]),
-then three judged screendumps, each look reached with D: the overview in the model look, the overview
-in the neon look, and a street-level frame. Each carries the spread of the
+then four judged screendumps, each look reached with D: the overview set
+in type (the ASCII look), in the neon look and in the model look, and a
+street-level frame. Each carries the spread of the
 The last paints of City ([CITY-FRAMES])."""
 
 import os
@@ -28,7 +29,12 @@ from .showcase_lines import spread
 
 DIRECTIONS = ("glacier", "neon-noir", "phosphor")
 # Each shot: its name, the look it is in, and a key pressed after.
-SHOTS = (("overview-model", "model", None), ("overview-neon", "neon", None), ("street", "neon", "e"))
+SHOTS = (
+    ("overview-ascii", "ascii", None),
+    ("overview-neon", "neon", None),
+    ("overview-model", "model", None),
+    ("street", "ascii", "e"),
+)
 
 
 def themed(log, key):
