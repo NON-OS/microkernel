@@ -1,9 +1,10 @@
 # Where the street art of the City comes from
 
-Every sprite and background the Street of the City draws comes from one source:
-**Warped City** and **Warped City 2**, pixel art packs by Luis Zuno
-(@ansimuz). None was drawn here. Their licence, as the packs publish it, is
-copied beside this file as `LICENSE-warped-city.txt`; the copy the sources
+The Street of the City draws two kinds of image. Those drawn for NØNOS are
+computed by scripts in this repository, from no image file; the table names
+each, and its script. The rest come from **Warped City** and **Warped City
+2**, pixel art packs by Luis Zuno (@ansimuz). Their licence, as the packs
+publish it, is copied beside this file as `LICENSE-warped-city.txt`; the copy the sources
 sit beside is `userland/nonos_scene/art/city/src/LICENSE.txt`.
 
 - Warped City: "Public domain and free to use on whatever you want, personal
@@ -34,7 +35,7 @@ pane; they add no drawing of their own.
 | `antenna` | `nonos_scene/art/city/baked/antenna.npx` | `antenna.png` | `nonos_scene/art/city/bake.py` |
 | `owner` (the shinobi, run and idle) | `nonos_scene/art/city/baked/hero-run.npx`, `hero-idle.npx` | `Run1.png` to `Run8.png`, `Idle1.png` to `Idle4.png`, recoloured | `nonos_scene/art/city/bake.py` |
 | `keeper` (the keeper of the hall) | `nonos_scene/art/city/baked/vendor.npx` | `cop1.png`, with a breathing frame made from it | `nonos_scene/art/city/bake.py` |
-| `towers` (seven) | `city_scene/art/baked/tower-0..6.npx` | `towers-tiles.png` cut by `towers-map.json` | `city_scene/art/bake.py` |
+| `towers` (seven) | `city_scene/art/baked/tower-0..6.npx` | drawn for NØNOS: stepped slabs, paired panes, ledges, crown, mast and signs, computed with no source image | `city_scene/art/draw.py` |
 | `worker` (run and idle) | `city_scene/art/baked/worker-run.npx`, `worker-idle.npx` | `Run1.png` to `Run8.png`, `Idle1.png` to `Idle4.png`, with each agent six colours | `city_scene/art/bake.py` |
 | `builder` (run and idle, under a hard hat) | `city_scene/art/baked/builder-run.npx`, `builder-idle.npx` | the same runner frames, the script cutting the spiked hair of the runner to a hard hat with a brim | `city_scene/art/bake.py` |
 

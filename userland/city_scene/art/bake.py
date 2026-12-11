@@ -22,19 +22,16 @@ in the format nonos_scene bake writes and its reader checks.
 
 Run from this directory with Pillow installed; commit baked/ with it.
 
-- tower-0 .. tower-6: the pack towers, cut apart from its tile map and
-  each kept once, every window pane with an unlit twin so a tower
-  windows can be dark;
 - worker-run, worker-idle: the runner of the pack as a worker, its palette
   opened with six colours the street gives each agent (jacket and shade,
   trousers and shade, hair and shade);
 - builder-run, builder-idle: the same worker under a hard hat, the hat
   in the two hair colours, so the hat of a builder is its own colour too.
 
-The keeper of the hall is the terminal (`vendor`), read from there.
+The keeper of the hall is the terminal (`vendor`), read from there. The
+towers are drawn in code, by draw.py.
 """
 
-import json
 import os
 import struct
 import sys
@@ -43,23 +40,10 @@ from PIL import Image
 
 SRC = "../../nonos_scene/art/city/src"
 OUT = "baked"
-GLASS = {(65, 128, 99), (209, 247, 186), (110, 196, 108), (70, 172, 120),
-         (165, 236, 150), (37, 237, 207), (25, 78, 67)}
-# The runner cloth and hair, in the order the street recolours them.
-ROLES = [(252, 252, 252), (160, 150, 209), (236, 90, 12), (195, 34, 16),
-         (74, 140, 216), (44, 71, 190)]
-EYE = (236, 240, 248)
 
 
 def load(name):
     return Image.open(os.path.join(SRC, name)).convert("RGBA")
-
-
-def unlit(c):
-    if c not in GLASS:
-        return c
-    l = (c[0] * 0.2 + c[1] * 0.7 + c[2] * 0.1) / 255
-    return (int(8 + 20 * l), int(22 + 40 * l), int(28 + 40 * l))
 
 
 def write(name, img, frames=1, dark=None, first=()):
@@ -111,40 +95,6 @@ def strip(frames):
     return s
 
 
-def skyline():
-    m = json.load(open(os.path.join(SRC, "towers-map.json")))
-    ts = load("towers-tiles.png")
-    cols = ts.width // 16
-    img = Image.new("RGBA", (m["width"] * 16, m["height"] * 16), (0, 0, 0, 0))
-    lay = [l for l in m["layers"] if l["name"] == "Main Layer"][0]
-    for i, g in enumerate(lay["data"]):
-        g &= 0x1FFFFFFF
-        if g:
-            g -= 1
-            tile = ts.crop(((g % cols) * 16, (g // cols) * 16, (g % cols) * 16 + 16, (g // cols) * 16 + 16))
-            img.alpha_composite(tile, ((i % m["width"]) * 16, (i // m["width"]) * 16))
-    return img
-
-
-def towers(img):
-    """The towers of the skyline, each a run of columns with something in them,
-    cropped to what they hold."""
-    w, h = img.size
-    px = img.load()
-    used = [any(px[x, y][3] > 128 for y in range(h)) for x in range(w)]
-    out, x = [], 0
-    while x < w:
-        if not used[x]:
-            x += 1
-            continue
-        x0 = x
-        while x < w and used[x]:
-            x += 1
-        t = img.crop((x0, 0, x, h))
-        out.append(t.crop(t.getbbox()))
-    return out
-
-
 def worker(img, hat):
     """The runner with its eyes kept apart from the white of its tank, and
     for a builder, the spiked hair cut to a hard hat with a brim."""
@@ -177,11 +127,6 @@ def worker(img, hat):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    seen = []
-    for t in towers(skyline()):
-        if t.tobytes() not in seen:
-            seen.append(t.tobytes())
-            write(f"tower-{len(seen) - 1}", t, dark=unlit)
     for hat, who in ((False, "worker"), (True, "builder")):
         run = [worker(load(f"Run{i}.png"), hat) for i in range(1, 9)]
         idle = [worker(load(f"Idle{i}.png"), hat) for i in range(1, 5)]
