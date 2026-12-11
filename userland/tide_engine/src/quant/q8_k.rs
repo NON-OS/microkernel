@@ -32,25 +32,6 @@ fn nearest(v: f32) -> i32 {
     ((v + SHIFT) - SHIFT) as i32
 }
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn nearest_is_rintf() {
-        let mut s = 7u64;
-        for k in 0..2_000_000u32 {
-            s = crate::sample::splitmix64(s);
-            let v = match k % 4 {
-                0 if f32::from_bits(s as u32).abs() >= 4_194_304.0 => f32::INFINITY,
-                0 => f32::from_bits(s as u32),
-                1 => (s as i32 as f32) / 65_536.0,
-                2 => (k as f32 - 1_000_000.0) / 2.0,
-                _ => ((s >> 40) as f32 - 8_388_608.0) * 0.5,
-            };
-            assert_eq!(super::nearest(v), libm::rintf(v) as i32, "{v} ({:#x})", v.to_bits());
-        }
-    }
-}
-
 /// Quantizes `x` as the reference of ggml does: the scale comes from the value
 /// of largest magnitude, the first one found, with its sign.
 pub fn quantize(x: &[f32], d: &mut [f32], qs: &mut [i8], bsums: &mut [i16]) {
@@ -74,5 +55,24 @@ pub fn quantize(x: &[f32], d: &mut [f32], qs: &mut [i8], bsums: &mut [i16]) {
             *s = g.iter().map(|q| *q as i16).sum();
         }
         *db = 1.0 / iscale;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn nearest_is_rintf() {
+        let mut s = 7u64;
+        for k in 0..2_000_000u32 {
+            s = crate::sample::splitmix64(s);
+            let v = match k % 4 {
+                0 if f32::from_bits(s as u32).abs() >= 4_194_304.0 => f32::INFINITY,
+                0 => f32::from_bits(s as u32),
+                1 => (s as i32 as f32) / 65_536.0,
+                2 => (k as f32 - 1_000_000.0) / 2.0,
+                _ => ((s >> 40) as f32 - 8_388_608.0) * 0.5,
+            };
+            assert_eq!(super::nearest(v), libm::rintf(v) as i32, "{v} ({:#x})", v.to_bits());
+        }
     }
 }
