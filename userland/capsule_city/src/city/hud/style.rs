@@ -26,6 +26,7 @@ pub const ACCENT: u32 = 0xFF4F_D8E8;
 pub const WARM: u32 = 0xFFFF_C46A;
 pub const EMBER: u32 = 0xFFFF_5A36;
 pub const SEALED: u32 = 0xFF5E_E0A0;
+pub const GOLD: u32 = 0xFFE8_C060;
 
 pub const SMALL: f32 = 12.0;
 pub const BODY: f32 = 14.0;

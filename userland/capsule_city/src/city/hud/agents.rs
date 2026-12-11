@@ -48,9 +48,13 @@ fn fit<'a>(fb: &PaintBuffer, text: &'a str, room: i32) -> &'a str {
 
 pub fn paint(fb: &mut PaintBuffer, city: &City, picked: usize) {
     let x = fb.width.saturating_sub(WIDTH + MARGIN);
-    let y = MARGIN + 190;
-    let first = picked.saturating_sub(SHOWN - 1);
-    let shown = city.agents.len().saturating_sub(first).min(SHOWN);
+    let y = MARGIN + 270;
+    // As many rows as fit above the time slider, at most SHOWN.
+    let room = fb.height.saturating_sub(y + PAD * 2 + 44 + MARGIN + super::slider::HEIGHT + 30);
+    let rows = ((room / ROW) as usize).clamp(1, SHOWN);
+    let first = picked.saturating_sub(rows - 1);
+    let shown = city.agents.len().saturating_sub(first).min(rows);
+    super::approvals::paint(fb, city, x, y - 70);
     glass(fb, x, y, WIDTH, PAD * 2 + 44 + ROW * shown.max(1) as u32);
     fb.text_ttf((x + PAD) as i32, (y + PAD) as i32, "Agents", INK, BODY);
     fb.text_ttf(

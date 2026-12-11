@@ -46,6 +46,7 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
         Action::Pick(by) => pick(app, by),
         Action::Open => open(app),
         Action::Toggle => super::command::toggle(app),
+        Action::Approve(yes) => super::command::decide(app, yes),
         Action::Fork => fork(app),
         Action::Seek(_) | Action::PlayPause | Action::Speed(_) | Action::Live => {
             move_playhead(app, action)

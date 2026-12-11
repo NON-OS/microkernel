@@ -41,6 +41,8 @@ pub enum Action {
     Open,
     /// Halt the picked agent, or set it back to its task if halted.
     Toggle,
+    /// Approve (true) or refuse the next sealed suite awaiting the owner.
+    Approve(bool),
     /// The time slider: seek by this many ms, play or pause, a speed up or
     /// down, back to live, fork from the moment shown.
     Seek(i64),
@@ -89,6 +91,8 @@ pub fn on_key(mode: Mode, code: u32) -> Action {
         (KEY_ENTER, _) => Action::Open,
         (_, Some('r')) => Action::Recordings,
         (_, Some('h')) if mode == Mode::Command => Action::Toggle,
+        (_, Some('y')) if mode == Mode::Command => Action::Approve(true),
+        (_, Some('n')) if mode == Mode::Command => Action::Approve(false),
         _ => Action::Nothing,
     }
 }

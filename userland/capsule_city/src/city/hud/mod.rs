@@ -18,6 +18,7 @@
 
 mod agents;
 mod agora;
+mod approvals;
 mod display;
 mod legend;
 mod numbers;

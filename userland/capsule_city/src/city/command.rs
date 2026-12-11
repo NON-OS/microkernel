@@ -14,11 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The hand of the owner in Command: halting the picked agent, or setting a
-//! halted one back to its task. Each is a record in the log of the city, so the
+//! halted one back to its task, and approving or refusing the sealed suite
+//! that has waited longest. Each is a record in the log of the city, so the
 //! city shows it the way it shows everything else, and the recorder keeps
 //! it.
 
-use nonos_eventlog::{Command, CommandOp, Event};
+use nonos_eventlog::{Command, CommandOp, Event, SealedApproval};
 
 use super::app::CityApp;
 
@@ -32,6 +33,21 @@ pub fn toggle(app: &mut CityApp) {
     let command = Command { op, agent: agent.id, task, arg: "" };
     let t = app.log_time();
     if app.log.append(t, &Event::Command(command)).is_ok() {
+        let _ = app.tape.catch_up(app.log.bytes());
+    }
+}
+
+/// Approves (`yes`) or refuses the oldest sealed suite awaiting the owner,
+/// naming the digest the approval covers.
+pub fn decide(app: &mut CityApp, yes: bool) {
+    let Some((digest, suite)) =
+        app.tape.head().hall.pending.iter().next().map(|(d, s)| (*d, s.clone()))
+    else {
+        return;
+    };
+    let t = app.log_time();
+    let approval = SealedApproval { approved: yes, digest, suite: &suite };
+    if app.log.append(t, &Event::SealedApproval(approval)).is_ok() {
         let _ = app.tape.catch_up(app.log.bytes());
     }
 }
