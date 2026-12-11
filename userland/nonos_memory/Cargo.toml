@@ -19,3 +19,4 @@ path = "src/lib.rs"
 
 [dependencies]
 nonos_seal = { path = "../nonos_seal" }
+nonos_vault = { path = "../nonos_vault" }

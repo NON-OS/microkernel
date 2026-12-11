@@ -95,6 +95,11 @@ impl KeyTable {
         self.labels.is_empty()
     }
 
+    /// Every record with its key, in label and then record order.
+    pub(crate) fn entries(&self) -> impl Iterator<Item = (Label, RecordId, &[u8; 32])> {
+        self.labels.iter().flat_map(|(l, part)| part.iter().map(move |(r, k)| (*l, *r, &k.0)))
+    }
+
     /// Every key that remains, for a check that a forgotten record opens
     /// under none of them.
     pub fn each_key(&self) -> impl Iterator<Item = &[u8; 32]> {
