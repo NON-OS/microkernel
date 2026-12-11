@@ -4,15 +4,25 @@
 # through the NONOS C library (std-syscall.patch), and nonos-zig, which
 # compiles a Zig program against the NONOS C library and links it with
 # nonos-cc (see README.md). Output: OUT/lib, OUT/libc.txt, OUT/nonos-zig.
-#   userland/nonos_zig/build.sh [out-dir]  (default target/nonos_zig)
-# The NONOS C library comes first: NONOS_MUSL (default target/nonos_musl),
+#   userland/nonos_zig/build.sh [out-dir [arch]]
+# arch is x86_64 (the default, out-dir target/nonos_zig) or aarch64
+# (target/nonos_zig-aarch64). The NONOS C library for the same machine comes
+# first: NONOS_MUSL (default target/nonos_musl, or target/nonos_musl-aarch64),
 # as userland/nonos_musl/build.sh makes it.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-OUT="${1:-$ROOT/target/nonos_zig}"
-MUSL="${NONOS_MUSL:-$ROOT/target/nonos_musl}"
+ARCH="${2:-x86_64}"
+# The trap each machine makes, which nonos-zig refuses in an object, and a
+# disassembler that reads that machine (binutils on x86_64 reads only x86).
+case "$ARCH" in
+	x86_64) SUFFIX="" TRAP=syscall DIS=objdump ;;
+	aarch64) SUFFIX="-aarch64" TRAP=svc DIS=llvm-objdump ;;
+	*) echo "nonos_zig: no port for $ARCH (x86_64, aarch64)" >&2; exit 2 ;;
+esac
+OUT="${1:-$ROOT/target/nonos_zig$SUFFIX}"
+MUSL="${NONOS_MUSL:-$ROOT/target/nonos_musl$SUFFIX}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 SYSROOT="$MUSL/sysroot"
@@ -20,8 +30,7 @@ for f in "$SYSROOT/lib/libc.a" "$SYSROOT/include/stdio.h" "$MUSL/nonos-cc"; do
 	[ -e "$f" ] || { echo "nonos_zig: $f missing: build userland/nonos_musl first" >&2; exit 1; }
 done
 
-# Only x86_64 has its system-call layer patched; a host or target that is
-# not x86_64 stops here rather than build a program that traps as Linux.
+# The pinned Zig runs on an x86_64 build machine, whichever machine it builds for.
 [ "$(uname -m)" = x86_64 ] || { echo "nonos_zig: the pinned Zig is the x86_64-linux build" >&2; exit 2; }
 
 ZIG="$(cd "$ROOT/tools" && python3 -m nonos_zig "$ROOT/target/zig" \
@@ -32,7 +41,9 @@ ZIG="$(cd "$ROOT/tools" && python3 -m nonos_zig "$ROOT/target/zig" \
 # under the patch stops the build.
 rm -rf "$OUT/lib"
 cp -R "$(dirname "$ZIG")/lib" "$OUT/lib"
-patch -d "$OUT" -p1 -f -F 0 < "$HERE/std-syscall.patch" >/dev/null
+for p in std-syscall.patch std-syscall-aarch64.patch; do
+	patch -d "$OUT" -p1 -f -F 0 < "$HERE/$p" >/dev/null
+done
 
 # Where Zig finds the C library: the NONOS sysroot, never its own musl.
 # gcc_dir is required for a Linux target and holds no file Zig reads here.
@@ -48,6 +59,7 @@ EOF
 
 sed -e "s|@BASH@|$(command -v bash)|g" -e "s|@ZIG@|$ZIG|g" -e "s|@LIB@|$OUT/lib|g" \
 	-e "s|@LIBC@|$OUT/libc.txt|g" -e "s|@CC@|$MUSL/nonos-cc|g" -e "s|@CACHE@|$OUT/cache|g" \
+	-e "s|@TARGET@|$ARCH-linux-musl|g" -e "s|@TRAP@|$TRAP|g" -e "s|@OBJDUMP@|$DIS|g" \
 	"$HERE/nonos-zig.in" > "$OUT/nonos-zig"
 chmod +x "$OUT/nonos-zig"
-echo "nonos_zig: $OUT/nonos-zig, zig $("$ZIG" version), C library $SYSROOT"
+echo "nonos_zig: $OUT/nonos-zig for $ARCH, zig $("$ZIG" version), C library $SYSROOT"
