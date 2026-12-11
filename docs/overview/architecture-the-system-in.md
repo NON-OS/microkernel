@@ -37,7 +37,7 @@ reaches only the buffers granted to that driver.
 
 The loader in `nonos-bootloader/` is a UEFI application. Its menu has seven
 entries: Standard, Hardened, Safe Mode, Air-Gapped, Recovery, `Install NØNOS`
-and Shut down (`ENTRIES` in `nonos-bootloader/src/bootmenu/entries.rs:33-56`).
+and Shut down (`ENTRIES` in [`nonos-bootloader/src/bootmenu/entries.rs:41-64`](../../nonos-bootloader/src/bootmenu/entries.rs#L41-L64 "ENTRIES")).
 Under every entry that boots, the menu names what the loader checks before the
 kernel runs: Ed25519, ML-DSA-65, STARK, rollback and RNG, with [Secure
 Boot](glossary-rollback-index.md#secure-boot) and [TPM](glossary-stark-proof.md#tpm) 2.0 added under
@@ -45,11 +45,11 @@ Hardened (`STD` in `nonos-bootloader/src/bootmenu/entries.rs:40-59`). The code
 that runs those checks is the verification module of the loader, which these pages do
 not describe; the security pages say what the loader does with its verdict. The
 loader then hands the kernel a boot record (`BootHandoffV1` in
-`src/boot/handoff/types/handoff.rs:28`). Before init, the kernel checks the
+[`src/boot/handoff/types/handoff.rs:28`](../../src/boot/handoff/types/handoff.rs#L28 "BootHandoffV1")). Before init, the kernel checks the
 loader in turn against the signed [boot-root
 record](glossary-boot-root-record.md#boot-root-record), and starts no program when that check
 fails (`check_bootloader` in
-`src/kernel_core/init/entry/microkernel_main.rs:28-31`). [Boot chain and
+[`src/security/boot/loader_check/run.rs:28-31`](../../src/security/boot/loader_check/run.rs#L28-L31 "check_bootloader")). [Boot chain and
 signatures](../security/boot-chain-and-signatures.md), [Rollback
 protection](../security/rollback-protection.md) and [Measured boot and the
 TPM](../security/measured-boot-and-tpm.md) cover the checks, [Boot

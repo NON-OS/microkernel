@@ -23,21 +23,21 @@ The sections below give the code behind each guard.
 It runs with the bits its [manifest](glossary-linux-personality.md#manifest) grants and no others,
 unless a capsule holding Admin grants it more, and only bits that capsule holds
 itself (`sys_cap_grant` in
-`src/syscall/microkernel/capability/handlers.rs:33-52`). Every NONOS syscall it
+[`src/syscall/microkernel/capability/handlers.rs:36-55`](../../src/syscall/microkernel/capability/handlers.rs#L36-L55 "sys_cap_grant")). Every NONOS syscall it
 makes passes the capability check (`dispatch` in
-`src/syscall/contract/dispatch.rs:29-44`). Reaching any of the 11 services that
+[`src/syscall/contract/dispatch.rs:35-50`](../../src/syscall/contract/dispatch.rs#L35-L50 "dispatch")). Reaching any of the 11 services that
 carry traffic off the machine needs Network (`NETWORK_SERVICES` in
-`src/services/registry/policy.rs:19-45`). It cannot read the file store without
+[`src/services/registry/policy.rs:26-52`](../../src/services/registry/policy.rs#L26-L52 "NETWORK_SERVICES")). It cannot read the file store without
 FileSystem (`CAP_FILE_SYSTEM` in
-`userland/capsule_vfs/src/server/fs_gate.rs:35-40`), and with FileSystem it can
+[`userland/capsule_vfs/src/server/fs_gate.rs:44-49`](../../userland/capsule_vfs/src/server/fs_gate.rs#L44-L49 "CAP_FILE_SYSTEM")), and with FileSystem it can
 open any file there, another capsule included, since `open` checks the file
 mode and not who made it
-(`userland/capsule_vfs/src/store/fdtable/open.rs:25-50`). It cannot read raw
+([`userland/capsule_vfs/src/store/fdtable/open.rs:27-52`](../../userland/capsule_vfs/src/store/fdtable/open.rs#L27-L52 "open")). It cannot read raw
 sectors from the NVMe, AHCI or virtio-blk driver without StoreWrite (`permits`
-in `userland/capsule_driver_nvme/src/server/medium.rs:25-30`). It cannot have
+in [`userland/capsule_driver_nvme/src/server/medium.rs:28-31`](../../userland/capsule_driver_nvme/src/server/medium.rs#L28-L31 "permits")). It cannot have
 the keyring open the sealed record of the wallet unless the service registry names it
 as the wallet (`allowed` in
-`userland/capsule_keyring/src/server/vault_gate/mod.rs:23-30`). A capsule that
+[`userland/capsule_keyring/src/server/vault_gate/mod.rs:22-24`](../../userland/capsule_keyring/src/server/vault_gate/mod.rs#L22-L24 "allowed")). A capsule that
 holds Crypto and FileSystem can read the sealed blob under `/data`, but cannot
 open it: the vault root is the machine key under a label the kernel binds to the
 sealing the namespace of capsule (`ROOT_LABEL`, `userland/nonos_vault/src/subkey.rs`;
@@ -49,10 +49,10 @@ only for the keyring and the shield, which carry such records across
 (`src/security/tpm/machine_key/bound_label.rs`), so a copy kept elsewhere opens
 for no other capsule. A flood of messages from one sender fills at
 most half of any one [inbox](glossary-hardware-broker.md#inbox) (`SHARE_BYTES_MAX` in
-`src/ipc/nonos_inbox/budget/mod.rs:17-43`). The `DeviceSecret` bit, which receives
+[`src/ipc/nonos_inbox/budget/mod.rs:25-51`](../../src/ipc/nonos_inbox/budget/mod.rs#L25-L51 "SHARE_BYTES_MAX")). The `DeviceSecret` bit, which receives
 the TPM-derived device secret, is held by one capsule, `app.prove`
-(`DeviceSecret` in `src/capabilities/types/defs.rs:80-82`, `CAPSULE_HANDLE` in
-`userland/capsule_prove/Capsule.mk:17-25`).
+(`DeviceSecret` in [`src/capabilities/types/defs.rs:69-71`](../../src/capabilities/types/defs.rs#L69-L71 "DeviceSecret"), `CAPSULE_HANDLE` in
+[`userland/capsule_prove/Capsule.mk:25-33`](../../userland/capsule_prove/Capsule.mk#L25-L33 "CAPSULE_HANDLE")).
 
 `userland/capsule_attack` tries escapes of this kind with raw syscalls, a socket
 without Network and an MMIO window without Mmio among them, and prints the
@@ -63,14 +63,14 @@ it yet, so no image carries it (`userland/capsule_attack/Capsule.mk`).
 
 A Linux program holds no NONOS capabilities. The kernel parks each of its Linux
 syscalls for the [Linux personality](glossary-linux-personality.md#linux-personality) to answer
-(`redirect` in `src/process/foreign/trap.rs:26-54`), and refuses every NONOS
+(`redirect` in [`src/process/foreign/trap.rs:28-56`](../../src/process/foreign/trap.rs#L28-L56 "redirect")), and refuses every NONOS
 syscall it tries except `MkTtyQuery`, which only describes its own streams
-(`MkTtyQuery` in `src/syscall/contract/cap_table/mk_surface.rs:58`). The
+(`MkTtyQuery` in [`src/syscall/contract/cap_table/mk_surface.rs:62`](../../src/syscall/contract/cap_table/mk_surface.rs#L62 "MkTtyQuery")). The
 personality run and terminal roles hold no Network, and every network service
 requires it (`RUN` and `TERMINAL` in
-`src/userspace/capsule_linux/roles.rs:46-67`). The personality is itself a
+[`src/userspace/capsule_linux/roles.rs:65-72`](../../src/userspace/capsule_linux/roles.rs#L65-L72 "TERMINAL")). The personality is itself a
 capsule, so a program that subverts it gets the bits of the personality and no more:
 CoreExec, IPC, Memory, Crypto, FileSystem, Debug, two display bits, StoreWrite,
 ForeignExec and LocalSign, and Network as well in the install role
 (`CAPSULE_REQUIRED_CAPS` and `CAPSULE_OPTIONAL_CAPS` in
-`userland/capsule_linux/Capsule.mk:45-48`).
+[`userland/capsule_linux/Capsule.mk:56-59`](../../userland/capsule_linux/Capsule.mk#L56-L59 "CAPSULE_OPTIONAL_CAPS")).

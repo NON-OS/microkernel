@@ -7,14 +7,14 @@ Part of [Design principles](design-principles.md).
 A [proof crate](glossary-peer-list.md#proof-crate) mounts the shipped source by `#[path]`
 and tests it on the host with `cargo test`. For example, `kernel_proofs` mounts
 the service registry policy of the kernel (`service_policy` in
-`userland/kernel_proofs/src/lib.rs:136-138`). `nix flake check` runs every
+[`userland/kernel_proofs/src/lib.rs:115-117`](../../userland/kernel_proofs/src/lib.rs#L115-L117 "service_policy")). `nix flake check` runs every
 `*_proofs` crate under `userland/` that has a lock file, the bootloader
 `boot_proofs` and six more host crates (`proofDirs` in
-`tools/nix/checks.nix:18-29`). Each runs its tests with overflow checks on in
+[`tools/nix/checks.nix:22-33`](../../tools/nix/checks.nix#L22-L33 "proofDirs")). Each runs its tests with overflow checks on in
 the release build, then clippy with warnings as errors (`proof` in
-`tools/nix/checks.nix:70-97`). Clippy skips three crates that are not clean yet
+[`tools/nix/checks.nix:103-130`](../../tools/nix/checks.nix#L103-L130 "proof")). Clippy skips three crates that are not clean yet
 and lints only the library of eight more (`lintNone` and `lintLib` in
-`tools/nix/checks.nix:44-62`).
+[`tools/nix/checks.nix:81-99`](../../tools/nix/checks.nix#L81-L99 "lintLib")).
 
 The flake defines 114 proof-crate checks. In the check run on this commit, 113
 were built and 110 passed; `proofs-model_fetch_proofs` did not evaluate, as

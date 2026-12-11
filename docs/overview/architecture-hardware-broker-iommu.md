@@ -10,7 +10,7 @@ it: MMIO windows, DMA buffers, interrupt bindings and, on x86_64 only, port I/O.
 Each kind of call needs its own bit: claiming needs Driver, an MMIO window Mmio,
 an interrupt binding Irq, a DMA buffer Dma and port I/O Pio (`MkDeviceClaim`,
 `MkMmioMap`, `MkIrqBind`, `MkDmaMap` and `MkPioGrant` in
-`src/syscall/contract/cap_table/mk_device.rs:25-38`).
+[`src/syscall/contract/cap_table/mk_device.rs:39-52`](../../src/syscall/contract/cap_table/mk_device.rs#L39-L52 "MkPioGrant")).
 
 The broker gives each driver capsule its own [IOMMU
 domain](glossary-hardware-broker.md#iommu-domain), which every device that capsule claims shares
@@ -19,7 +19,7 @@ VT-d and AMD-Vi, and every image turns translation and interrupt remapping on at
 boot (`nonos-iommu-enforce`, `nonos-iommu-intremap` and `nonos-iommu-amdvi` in
 `microkernel-core`). When a claim
 is released, the broker turns the bus mastering of the device off, then detaches it
-from its domain (`release` in `src/hardware/broker/claim/release.rs:24-36`).
+from its domain (`release` in [`src/hardware/broker/claim/release.rs:50-62`](../../src/hardware/broker/claim/release.rs#L50-L62 "release")).
 
 Confinement does not reach every device. A device found at boot that no driver
 claims is blocked, but for the memory firmware reserved for it (see [identity
@@ -54,7 +54,7 @@ claim and grant it held (`release_all_for_pid` in
 `src/process/exit/teardown.rs:51-55`). The NVMe, AHCI and virtio-blk drivers
 serve raw sectors only to the client of the kernel and to holders of StoreWrite,
 and ask the kernel on every request (`permits` in
-`userland/capsule_driver_nvme/src/server/medium.rs:17-30`).
+[`userland/capsule_driver_nvme/src/server/medium.rs:28-31`](../../userland/capsule_driver_nvme/src/server/medium.rs#L28-L31 "permits")).
 
 [Drivers](../drivers/README.md) describes the driver model, [Writing a
 driver](../drivers/writing-a-driver.md) builds one, and the [support

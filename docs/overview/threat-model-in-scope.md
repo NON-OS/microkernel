@@ -21,11 +21,11 @@ Part of [Threat model](threat-model.md).
 - An older signed kernel on a machine with no TPM, where every entry but
   Hardened and Air-Gapped boots with rollback protection off
   (`Floor::Unprotected` in
-  `nonos-bootloader/src/boot/crypto/rollback/floor.rs:52-58`), or on one whose
+  [`nonos-bootloader/src/boot/crypto/rollback/floor.rs:63-69`](../../nonos-bootloader/src/boot/crypto/rollback/floor.rs#L63-L69 "Unprotected")), or on one whose
   TPM was cleared, which starts the floor again at 0.
 - A changed loader on a machine with no TPM, or one that hands the kernel no TCG
   log: the kernel check of it then rests on the word of the loader (`decide` in
-  `src/security/boot/loader_check/run.rs:34-55`).
+  [`src/security/boot/loader_check/run.rs:34-55`](../../src/security/boot/loader_check/run.rs#L34-L55 "decide")).
 - A whole image sealed with other keys, booted with Secure Boot off. Booting
   with Secure Boot on is not tested in this release.
 - Physical access to a running machine, including bus, JTAG and cold-boot
@@ -47,25 +47,25 @@ Part of [Threat model](threat-model.md).
   `userland/capsule_linux/src/linux/install/route_read.rs:84-94`).
 - Seeing that NONOS runs Nym and Tor. Both anonymity transports start on
   every boot that starts the network stack, whatever the choice (`spawn_nym` and
-  `spawn_anon` in `src/userspace/init/spawn_plan/network/spawn.rs:21-33`).
+  `spawn_anon` in [`src/userspace/init/spawn_plan/network/spawn.rs:28-40`](../../src/userspace/init/spawn_plan/network/spawn.rs#L28-L40 "spawn_anon")).
   net.nym reaches for a gateway from its serve loop while idle (`_start` in
-  `userland/capsule_net_nym/src/main.rs:48-63`), and net.anon fetches its
+  [`userland/capsule_net_nym/src/main.rs:52-67`](../../userland/capsule_net_nym/src/main.rs#L52-L67 "_start")), and net.anon fetches its
   directory, opens a link to a guard and builds a circuit while idle (`idle` in
-  `userland/capsule_net_anon/src/server/idle.rs:43-51`).
+  [`userland/capsule_net_anon/src/server/idle.rs:44-52`](../../userland/capsule_net_anon/src/server/idle.rs#L44-L52 "idle")).
 - Serial output on an image built from any profile but `hardened` and
   `airgapped`. Capsules may write diagnostics to the [serial
   console](glossary-rollback-index.md#serial-console) there; only those two profiles take that
-  out (`debugFeatures` in `tools/nix/config.nix:60-92`).
-- A `dev` image, which promises nothing (`tools/nix/config.nix:102-109`).
+  out (`debugFeatures` in [`tools/nix/config.nix:76-108`](../../tools/nix/config.nix#L76-L108 "debugFeatures")).
+- A `dev` image, which promises nothing ([`tools/nix/config.nix:150-157`](../../tools/nix/config.nix#L150-L157 "dev")).
 - Timing and cache side channels between capsules, which can run at the same
   moment on cores that share a cache, since the kernel schedules on every core.
   At each syscall entry the kernel fills the return stack buffer and sets IBRS
   where the CPU has it (`kernel_entry` in
-  `src/arch/x86_64/syscall/manager/entry.rs:34-36`). It also works out at boot
+  [`src/arch/x86_64/syscall/manager/entry.rs:36-38`](../../src/arch/x86_64/syscall/manager/entry.rs#L36-L38 "kernel_entry")). It also works out at boot
   what the CPU is exposed to and which mitigations are on, but writes that
   report through the structured log, which nothing initialises in this release,
   so it is never printed (`vulnerabilities` and `mitigations` in
-  `src/security/hardening/spectre_mitigations/report.rs:22-44`). This model
+  [`src/security/hardening/spectre_mitigations/report.rs:33-44`](../../src/security/hardening/spectre_mitigations/report.rs#L33-L44 "mitigations")). This model
   claims nothing beyond that.
 - A kernel panic. It halts every CPU without the ZeroState wipe (`panic` in
-  `src/boot/panic/handler.rs:45-68`).
+  [`src/boot/panic/handler.rs:61-75`](../../src/boot/panic/handler.rs#L61-L75 "panic")).

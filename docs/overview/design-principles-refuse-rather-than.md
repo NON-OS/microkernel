@@ -9,9 +9,9 @@ taking a weaker path.
 
 - No route beats the wrong route. A chosen network that is not running gives
   `Down`, never `Direct` (`pick` in
-  `userland/nonos_route_link/src/pick.rs:125-139`). The chain of the wallet reads go
+  [`userland/nonos_route_link/src/pick.rs:119-126`](../../userland/nonos_route_link/src/pick.rs#L119-L126 "Direct")). The wallet chain reads go
   over Nym or Tor even when Direct is chosen (`private_only` in
-  `userland/nonos_route_link/src/pick.rs:86-100`).
+  [`userland/nonos_route_link/src/pick.rs:84-98`](../../userland/nonos_route_link/src/pick.rs#L84-L98 "private_only")).
 - No factory address on the wire. The e1000 driver fails when it has no
   randomness for a station address, rather than fall back to the address in its
   EEPROM (`draw` in
@@ -20,17 +20,17 @@ taking a weaker path.
   Direct is chosen (`step` in `userland/capsule_net_ntp/src/decide.rs:17-45`).
   No image built from a build profile starts it: init has `spawn_ntp` only when
   `nonos-capsule-net-core` is off
-  (`src/userspace/init/spawn_plan/network/mod.rs:31-32`), and no build profile
+  ([`src/userspace/init/spawn_plan/network/mod.rs:31-32`](../../src/userspace/init/spawn_plan/network/mod.rs#L31-L32 "spawn_legacy_stack")), and no build profile
   turns on `nonos-capsule-net-ntp` (`tools/nix/config.nix`). The one kernel that
   carries it, the `nonos-mk-ntp-test` smoke test, has no [policy
   store](glossary-peer-list.md#policy-store), so net.ntp there cannot read Direct and asks
   nothing.
 - No guessed CPU. The kernel runs on every core, and a CPU whose APIC id is in
   no descriptor halts rather than run as the boot CPU with another CPU process
-  and authority (`cpu_id` in `src/smp/cpu_id.rs:32-43`).
+  and authority (`cpu_id` in [`src/smp/cpu_id.rs:40-51`](../../src/smp/cpu_id.rs#L40-L51 "cpu_id")).
 - No guessed Linux call. A call the Linux personality does not serve answers
   ENOSYS and names itself on the log (`unserved` in
-  `userland/capsule_linux/src/linux/serve/unserved.rs:21-41`).
+  [`userland/capsule_linux/src/linux/serve/unserved.rs:23-43`](../../userland/capsule_linux/src/linux/serve/unserved.rs#L23-L43 "unserved")).
 
 ## Small files, and mod.rs only declares
 
@@ -38,9 +38,9 @@ The house rule is a file of at most 75 lines that does one thing, and a `mod.rs`
 that only declares modules and re-exports them; `verification/ASSUMPTIONS.md`
 calls it the 75-line rule. `nonos-ci/run-static-checks.sh` enforces it for the
 bootloader: a bootloader `mod.rs` with anything but declarations fails
-(`boot_mod_bodies` at `nonos-ci/run-static-checks.sh:2217-2237`), and so does
+(`boot_mod_bodies` at [`nonos-ci/run-static-checks.sh:2483-2503`](../../nonos-ci/run-static-checks.sh#L2483-L2503 "firmware_sig")), and so does
 one past 75 lines (`boot_mod_oversize` at
-`nonos-ci/run-static-checks.sh:2240-2246`).
+[`nonos-ci/run-static-checks.sh:2506-2512`](../../nonos-ci/run-static-checks.sh#L2506-L2512 "f")).
 
 In the kernel it is a convention, not a check. 790 of the 5,761 Rust files under
 `src/` are longer than 75 lines, and 36 of its 841 `mod.rs` files define a
