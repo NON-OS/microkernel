@@ -32,6 +32,7 @@ pub mod graph;
 pub mod hash;
 pub mod limits;
 pub mod replay;
+pub mod rules;
 pub mod state;
 pub mod text;
 

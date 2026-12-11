@@ -21,11 +21,7 @@
 use super::draft::Draft;
 use super::error::Error;
 use crate::graph::Unit;
-
-/// `path` is `folder` or inside it.
-pub fn under(path: &[u8], folder: &[u8]) -> bool {
-    path.starts_with(folder) && matches!(path.get(folder.len()), None | Some(b'/'))
-}
+use crate::rules::under;
 
 pub fn sealed(d: &Draft) -> Result<(), Error> {
     for w in &d.writes {

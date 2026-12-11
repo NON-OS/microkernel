@@ -23,6 +23,7 @@ mod merge_tests;
 mod read_tests;
 mod refusal_tests;
 mod replay_tests;
+mod rules_tests;
 mod spend_tests;
 mod state_tests;
 mod sweep_tests;

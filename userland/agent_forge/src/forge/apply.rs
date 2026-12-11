@@ -15,14 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The files of the coder, written into the worktree where the box of the task lets
-//! them be and refused, with a `refused` event each, where it does not: the
-//! same folder rule capsule_linux holds every write in a box to.
+//! them be (the folder rule capsule_linux holds every write in a box to) and
+//! no sealed test is touched (agent_graph::rules), and refused, with a
+//! `refused` event each, where not.
 
 use std::fs;
 use std::path::Path;
 
 use agent_graph::boxed::{inside, writable};
 use agent_graph::event::{Event, What};
+use agent_graph::rules::write_allowed;
 
 use super::error::ForgeError;
 use super::steps::Work;
@@ -38,9 +40,11 @@ pub fn apply<E: Engine>(
     answer: &str,
 ) -> Result<Vec<String>, ForgeError> {
     let task = &w.graph.tasks[usize::from(i)];
+    let sealed: Vec<&[u8]> = w.sealed.iter().map(|(p, _)| p.as_bytes()).collect();
     let mut refused = Vec::new();
     for e in edits(answer) {
-        if writable(task, e.path.as_bytes()) {
+        let path = e.path.as_bytes();
+        if write_allowed(writable(task, path), path, &sealed) {
             let at = wt.join(&e.path);
             at.parent().map(fs::create_dir_all).transpose()?;
             fs::write(at, &e.content)?;
