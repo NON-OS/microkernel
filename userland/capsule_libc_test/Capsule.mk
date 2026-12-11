@@ -24,15 +24,31 @@ CAPSULE_REQUIRED_CAPS      := 0x5D
 # Debug, for the serial console: nothing fails without it.
 CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_CAPS_CEILING       := 0x15D
-CAPSULE_PREBUILT_BIN       := target/upstream-libc-test/bin/libc-test
+# Built for the machine the user target names: the C library and the suite
+# both, each into a directory of its own.
+# A machine the C library has no port for stops build.sh, so this capsule is
+# never built for one target as another.
+LIBC_TEST_ARCH             := $(firstword $(subst -, ,$(or $(NONOS_USER_TARGET),x86_64-nonos-user)))
+LIBC_TEST_SUFFIX           := $(if $(filter x86_64,$(LIBC_TEST_ARCH)),,-$(LIBC_TEST_ARCH))
+LIBC_TEST_OUT              := target/upstream-libc-test$(LIBC_TEST_SUFFIX)
+LIBC_TEST_MUSL             := target/nonos_musl$(LIBC_TEST_SUFFIX)
+CAPSULE_PREBUILT_BIN       := $(LIBC_TEST_OUT)/bin/libc-test
 CAPSULE_METADATA           := libc-test conformance suite, NONOS C library
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
 include nonos-mk/capsule.mk
 
-# The make build of the binary the Nix build makes in capsules.nix.
-LIBC_TEST_SRC ?= $(HOME)/libc-test
-# The C library comes from its one rule in mk/24-nonos-musl.mk.
-target/upstream-libc-test/bin/libc-test: target/nonos_musl/nonos-cc $(wildcard userland/nonos_musl/test/*)
-	LIBC_TEST_CC=target/nonos_musl/nonos-cc userland/nonos_musl/test/build-libc-test.sh $(LIBC_TEST_SRC) target/upstream-libc-test/build
-	mkdir -p $(@D) && cp target/upstream-libc-test/build/libc-test $@
+# The make build of the binary the Nix build makes in capsules.nix. The suite
+# is the revision capsules.nix pins, fetched into target/ unless a checkout
+# is named; a named checkout is used as it stands. The C library comes from
+# its one rule in mk/24-nonos-musl.mk, for the machine LIBC_TEST_ARCH names.
+LIBC_TEST_REV := 63e36e934e8f2bedf645303a90b64098e2af6c8f
+LIBC_TEST_SRC ?= target/libc-test-src
+target/libc-test-src/src:
+	rm -rf target/libc-test-src
+	git clone -q https://repo.or.cz/libc-test.git target/libc-test-src
+	git -C target/libc-test-src checkout -q $(LIBC_TEST_REV)
+$(LIBC_TEST_OUT)/bin/libc-test: $(LIBC_TEST_MUSL)/nonos-cc $(wildcard userland/nonos_musl/test/*) | $(LIBC_TEST_SRC)/src
+	LIBC_TEST_CC=$(LIBC_TEST_MUSL)/nonos-cc OBJCOPY=llvm-objcopy \
+		userland/nonos_musl/test/build-libc-test.sh $(LIBC_TEST_SRC) $(LIBC_TEST_OUT)/build
+	mkdir -p $(@D) && cp $(LIBC_TEST_OUT)/build/libc-test $@
