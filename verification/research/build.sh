@@ -14,7 +14,7 @@ cd "$(dirname "$0")"
 
 out="nonos-verification.docx"
 
-pandoc nonos-verification.md \
+pandoc nonos-verification.md nonos-verification-[2-6]-*.md \
   --citeproc --bibliography=references.bib \
   --reference-doc=branded-reference.docx \
   --number-sections --toc --toc-depth=2 \
