@@ -33,6 +33,7 @@ mod jury;
 mod kv;
 mod kv_formats;
 mod kv_widths;
+mod machines;
 mod models;
 mod moe;
 mod owned;
