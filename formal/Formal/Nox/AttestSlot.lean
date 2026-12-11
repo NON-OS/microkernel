@@ -20,7 +20,11 @@ is used, never an axiom):
 * `leafAt_binds`: one v5 leaf names one context digest, one kind, one slot;
 * `leafAt_ne_leaf`: no v5 leaf, slot 0 included, equals a slot-free leaf;
 * `fold_binds`: at one slot, a root fixes the leaf and all eight siblings, so
-  two contexts that fold to one root at one slot are one context and kind.
+  two contexts that fold to one root at one slot are one context and kind;
+* `opens_at_slot`: in a tree whose enrollment wrote each leaf with its own
+  `slot + 1` (`Enrolled`), any leaf preimage that opens under the root at
+  position `p` carries `p + 1` in lane 6, the domain in lane 0 and zero in
+  lane 7, so a path at one position never opens the leaf of another.
 
 Inner nodes are `compress` of two free digests, with no domain of their own,
 so no lemma here separates a node from a leaf by its value: the gate keeps
@@ -103,6 +107,26 @@ theorem fold_binds (c : Word4 → Word4 → Word4) (inj : Injective2 c) (root d 
   obtain ⟨hn, hs⟩ := fold_inj c inj slot 0 _ _ sibs sibs' (by rw [hl, hl']) (hf.trans hf'.symm)
   obtain ⟨hd, hk, -⟩ := leafAt_binds c inj d d' k k' slot slot hn
   exact ⟨hd, hk, hs⟩
+
+/-- The enrollment invariant: every slot `p` of the tree holds the leaf of
+    some context and kind at `p`, its own `slot + 1` in lane 6, and folds to
+    the root by its eight siblings. -/
+def Enrolled (c : Word4 → Word4 → Word4) (root : Word4) : Prop :=
+  ∀ p, p < 2 ^ DEPTH → ∃ d k sibs, sibs.length = DEPTH ∧ fold c p 0 (leafAt c d k p) sibs = root
+
+/-- **A leaf that opens at position `p` carries `p + 1` in lane 6.** Under the
+    root of an enrolled tree, a leaf preimage `[a | b]` that folds to the root
+    at position `p` by eight siblings is the enrolled leaf at `p`, so `b` holds
+    `p + 1` in lane 6 and zero in lane 7, and `a` starts with the leaf domain. -/
+theorem opens_at_slot (c : Word4 → Word4 → Word4) (inj : Injective2 c) (root : Word4)
+    (en : Enrolled c root) (p : Nat) (hp : p < 2 ^ DEPTH) (a b : Word4) (sibs : List Word4)
+    (hl : sibs.length = DEPTH) (h : fold c p 0 (c a b) sibs = root) :
+    b.2.2.1 = p + 1 ∧ b.2.2.2 = 0 ∧ a.1 = LEAF_DOMAIN := by
+  obtain ⟨d, k, sibs', hl', hf⟩ := en p hp
+  obtain ⟨hn, -⟩ := fold_inj c inj p 0 _ _ sibs sibs' (by rw [hl, hl']) (h.trans hf.symm)
+  obtain ⟨ha, hb⟩ := inj _ _ _ _ hn
+  subst ha hb
+  exact ⟨rfl, rfl, rfl⟩
 
 /-- **The gate takes no leaf value**: what it folds is the leaf it rebuilds
     from the context, at the slot the trailer names, over exactly eight

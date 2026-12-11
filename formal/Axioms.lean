@@ -226,6 +226,7 @@ import Formal
 #print axioms Formal.Nox.AttestSlot.leafAt_ne_leaf
 #print axioms Formal.Nox.AttestSlot.fold_binds
 #print axioms Formal.Nox.AttestSlot.verify_rebuilds
+#print axioms Formal.Nox.AttestSlot.opens_at_slot
 #print axioms Formal.Nox.Reward.distribute
 #print axioms Formal.Nox.Reward.harvest
 #print axioms Formal.Nox.Reward.join
