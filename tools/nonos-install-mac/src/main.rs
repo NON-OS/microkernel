@@ -2,11 +2,11 @@
 //! nonos-install-mac: the NONOS installer for Apple silicon, run from the
 //! macOS the Mac already has.
 //!
-//!     nonos-install-mac prepare [--go-on-without-backup]
+//!     sudo nonos-install-mac prepare [--go-on-without-backup]
 //!     sudo nonos-install-mac stage --from <release URL or directory> --sha256 <boot.bin SHA-256>
-//!     nonos-install-mac verify --from <release URL or directory> --sha256 <boot.bin SHA-256>
+//!     sudo nonos-install-mac verify --from <release URL or directory> --sha256 <boot.bin SHA-256>
 //!     sudo nonos-install-mac partition --data-gb <GiB>   (the partition feature)
-//!     nonos-install-mac uninstall
+//!     sudo nonos-install-mac uninstall
 //!
 //! `prepare` adds the NONOS volume beside macOS; macOS is then installed
 //! onto it; `stage` verifies the release boot.bin and writes it with the
@@ -69,11 +69,11 @@ use mac::{Mac, System};
 use std::path::Path;
 
 #[cfg(not(test))]
-const USAGE: &str = "usage: nonos-install-mac prepare [--go-on-without-backup]
+const USAGE: &str = "usage: sudo nonos-install-mac prepare [--go-on-without-backup]
        sudo nonos-install-mac stage --from <release URL or directory> --sha256 <hex>
-       nonos-install-mac verify --from <release URL or directory> --sha256 <hex>
+       sudo nonos-install-mac verify --from <release URL or directory> --sha256 <hex>
        sudo nonos-install-mac partition --data-gb <GiB, 0 for none> (builds with the partition feature)
-       nonos-install-mac uninstall";
+       sudo nonos-install-mac uninstall";
 
 #[cfg(not(test))]
 fn main() {

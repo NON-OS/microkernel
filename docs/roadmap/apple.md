@@ -40,7 +40,7 @@ None of this has yet run on Apple hardware.
 
 Only the NØNOS volume group is set to Permissive; macOS keeps Full
 Security. Nothing touches the Secure Enclave or the keys of macOS, and nothing
-writes the volume group of macOS. `nonos-install-mac uninstall` removes NØNOS.
+writes the volume group of macOS. `sudo nonos-install-mac uninstall` removes NØNOS.
 
 ## The program
 

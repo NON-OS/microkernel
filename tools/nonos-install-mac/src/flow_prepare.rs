@@ -50,7 +50,7 @@ pub fn prepare<M: Mac>(mac: &mut M, waived: bool, record_at: &str) -> Result<(),
         Err(stop) => {
             mac.log(&format!("the NONOS volume was added but not recorded ({stop:?})."));
             mac.log("remove it by hand: in `diskutil apfs list`, the volume named NONOS with no");
-            mac.log("volume group is it; run `diskutil apfs deleteVolume <its APFS Volume UUID>`.");
+            mac.log("volume group is it; run `sudo diskutil apfs deleteVolume <its APFS Volume UUID>`.");
             return Err(stop);
         }
     };
@@ -58,16 +58,16 @@ pub fn prepare<M: Mac>(mac: &mut M, waived: bool, record_at: &str) -> Result<(),
     if !add_ok {
         mac.log(&format!("addVolume reported a failure, yet made {added}: stopping."));
         mac.log(&format!(
-            "`nonos-install-mac uninstall`, or `diskutil apfs deleteVolume {added}`, removes it."
+            "`sudo nonos-install-mac uninstall`, or `sudo diskutil apfs deleteVolume {added}`, removes it."
         ));
         return Err(Stop::Command("diskutil apfs addVolume"));
     }
     if default_view(mac, &after)? != view {
         mac.log("macOS's volume group reads differently after addVolume: stopping.");
-        mac.log("the NONOS volume is recorded: `nonos-install-mac uninstall` removes it.");
+        mac.log("the NONOS volume is recorded: `sudo nonos-install-mac uninstall` removes it.");
         return Err(Stop::Refused(Refusal::DefaultChanged));
     }
-    mac.log("next: install macOS onto NONOS, then run `nonos-install-mac stage`");
+    mac.log("next: install macOS onto NONOS, then run `sudo nonos-install-mac stage`");
     Ok(())
 }
 
@@ -87,7 +87,7 @@ fn record_added<M: Mac>(
     let record = Record { volume: Some(uuid.clone()), group: None, ..kept };
     if !crate::records::save(mac, record_at, &record) {
         mac.log(&format!(
-            "the added volume is {uuid}: `diskutil apfs deleteVolume {uuid}` removes it"
+            "the added volume is {uuid}: `sudo diskutil apfs deleteVolume {uuid}` removes it"
         ));
         return Err(Stop::Command("writing the install record"));
     }

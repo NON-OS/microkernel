@@ -39,9 +39,9 @@ pub fn settle<M: Mac>(mac: &mut M, store: &Partition, at: &str, record: &mut Rec
     let by_hand = |mac: &mut M, ours: &[Partition], store: &str| {
         mac.log("macOS's container is shrunk, and the record cannot say so; restore it by hand:");
         for p in ours.iter().rev() {
-            mac.log(&format!("  diskutil eraseVolume free free {}", p.device));
+            mac.log(&format!("  sudo diskutil eraseVolume free free {}", p.device));
         }
-        mac.log(&format!("  diskutil apfs resizeContainer {store} 0"));
+        mac.log(&format!("  sudo diskutil apfs resizeContainer {store} 0"));
     };
     let Ok(parts) = disks(mac) else {
         mac.log(&format!(

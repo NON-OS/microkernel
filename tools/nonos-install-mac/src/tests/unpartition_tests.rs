@@ -78,7 +78,7 @@ fn the_store_is_held_to_its_size_before_the_shrink() {
     assert_eq!(r, Err(Stop::Command("growing macOS's container back to its size")));
     let said = format!(
         "macOS's container is {} bytes, {was} before NONOS: grow it with \
-         `diskutil apfs resizeContainer disk0s2 0`",
+         `sudo diskutil apfs resizeContainer disk0s2 0`",
         was - GIB
     );
     assert!(short.logged.contains(&said), "{:?}", short.logged);

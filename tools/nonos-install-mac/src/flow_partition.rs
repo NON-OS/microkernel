@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! `partition`: the NONOS boot area, and a NONOS data area if asked, as raw
 //! GPT partitions beside the container of macOS, which is shrunk to make room
-//! with `diskutil apfs resizeContainer` and nothing else, as the Asahi
+//! with `sudo diskutil apfs resizeContainer` and nothing else, as the Asahi
 //! installer makes its own. Stage 1 reads kernels from the boot area: the
 //! SSD encrypts APFS volumes with keys only macOS has, so a raw partition
 //! is the one place it can read. Refused without a Time Machine backup made
@@ -32,7 +32,7 @@ pub fn partition<M: Mac>(
         let store = record.store.clone().unwrap_or_else(|| "unrecorded".into());
         mac.log(&format!(
             "macOS's container was shrunk for NONOS already (store {store}, in {record_at}): \
-             run `nonos-install-mac uninstall` first, which grows it back"
+             run `sudo nonos-install-mac uninstall` first, which grows it back"
         ));
         return Err(Stop::Refused(Refusal::ShrunkAlready(store)));
     }
@@ -87,7 +87,7 @@ pub fn partition<M: Mac>(
     ));
     if !mac.run("diskutil", &["apfs", "resizeContainer", &store.device, &new_size.to_string()]).ok {
         mac.log("resizeContainer failed: macOS's group is read again below");
-        mac.log("run `nonos-install-mac uninstall` to clear the record and grow macOS back if it shrank");
+        mac.log("run `sudo nonos-install-mac uninstall` to clear the record and grow macOS back if it shrank");
         let after = list(mac, "after")?;
         if default_view(mac, &after)? != view {
             return Err(Stop::Refused(Refusal::DefaultChanged));

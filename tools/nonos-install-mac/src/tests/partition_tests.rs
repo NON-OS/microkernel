@@ -161,7 +161,7 @@ fn a_store_alone_on_record_stops_a_second_shrink() {
     let before = mac.parts.clone();
     let r = partition(&mut mac, 0, REC, NOW);
     assert_eq!(r, Err(Stop::Refused(Refusal::ShrunkAlready(store(&mac).uuid))));
-    assert!(mac.logged.iter().any(|l| l.contains("run `nonos-install-mac uninstall` first")));
+    assert!(mac.logged.iter().any(|l| l.contains("run `sudo nonos-install-mac uninstall` first")));
     assert_eq!(mac.parts, before);
     assert!(!mac.ran.iter().any(|c| c.contains("resizeContainer") || c.contains("addPartition")));
 }
@@ -208,7 +208,7 @@ fn a_stop_after_the_shrink_says_how_to_restore_macos() {
 #[test]
 fn an_unrecorded_step_names_exactly_what_to_undo() {
     let steps = |mac: &Recorded| -> Vec<String> {
-        mac.logged.iter().filter_map(|l| l.strip_prefix("  diskutil ")).map(str::to_owned).collect()
+        mac.logged.iter().filter_map(|l| l.strip_prefix("  sudo diskutil ")).map(str::to_owned).collect()
     };
     let unrecorded = Err(Stop::Command("writing the install record"));
     // The store is on record, in both copies, the boot area added but not.

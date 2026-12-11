@@ -67,7 +67,7 @@ pub fn remove_partitions<M: Mac>(mac: &mut M, record: &mut Record) -> Result<(),
     if !mac.run("diskutil", &["apfs", "resizeContainer", &store.device, "0"]).ok {
         mac.log(&format!(
             "the NONOS partitions are gone; grow macOS back with \
-             `diskutil apfs resizeContainer {} 0`",
+             `sudo diskutil apfs resizeContainer {} 0`",
             store.device
         ));
         return Err(Stop::Command("diskutil apfs resizeContainer"));
@@ -77,7 +77,7 @@ pub fn remove_partitions<M: Mac>(mac: &mut M, record: &mut Record) -> Result<(),
         Some(was) if now.size < was => {
             mac.log(&format!(
                 "macOS's container is {} bytes, {was} before NONOS: grow it with \
-                 `diskutil apfs resizeContainer {} 0`",
+                 `sudo diskutil apfs resizeContainer {} 0`",
                 now.size, now.device
             ));
             return Err(Stop::Command("growing macOS's container back to its size"));
