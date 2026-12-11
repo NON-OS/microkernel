@@ -67,11 +67,11 @@ pub fn list(data: &[u8]) -> Option<Publisher> {
 
 pub fn register(data: &[u8]) -> Option<Publisher> {
     let w = words(data)?;
-    let (registration, posture) = (registration(w.get(..7)?)?, posture(w.get(7..12)?)?);
-    let quote = tail(data, w.get(12)?, 1, MAX_QUOTE)?.to_vec();
-    let proof = tail(data, w.get(15)?, 32, MAX_PROOF)?;
+    let (registration, posture) = (registration(w.get(..8)?)?, posture(w.get(8..14)?)?);
+    let quote = tail(data, w.get(14)?, 1, MAX_QUOTE)?.to_vec();
+    let proof = tail(data, w.get(17)?, 32, MAX_PROOF)?;
     let enrol_proof: Vec<[u8; 32]> = proof.chunks(32).filter_map(|c| c.try_into().ok()).collect();
-    let (sig_r, sig_s, amount) = (*w.get(13)?, *w.get(14)?, amount(w.get(16)?)?);
+    let (sig_r, sig_s, amount) = (*w.get(15)?, *w.get(16)?, amount(w.get(18)?)?);
     let call =
         Publisher::Register { registration, posture, quote, sig_r, sig_s, enrol_proof, amount };
     same(call, data)

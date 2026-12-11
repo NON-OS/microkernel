@@ -54,9 +54,11 @@ pub const VOUCHER_TUPLE: &str =
 pub const LISTING_TUPLE: &str =
     "(uint8,uint8,bytes32,uint256,address,bytes32,bytes32,uint256,bytes32)";
 pub const STATEMENT_TUPLE: &str = "(bytes32,uint8,bytes32,uint64,bytes32,bytes32,uint32)";
-pub const REGISTRATION_TUPLE: &str = "(bytes32,bytes32,bytes32,address,address,bytes32,uint64)";
-/// "P" the kernel quote binding: registry root and DMA posture.
-pub const POSTURE_TUPLE: &str = "(bytes32,uint8,bool,uint32,uint32)";
+pub const REGISTRATION_TUPLE: &str =
+    "(bytes32,bytes32,bytes32,address,address,bytes32,bytes32,uint64)";
+/// "P" the kernel quote binding: registry root, release set and DMA
+/// posture (nonos.attest.bind.v4).
+pub const POSTURE_TUPLE: &str = "(bytes32,bytes32,uint8,bool,uint32,uint32)";
 
 pub const KINDS: [Kind; 31] = [
     k(1, N, &[("approve(address,uint256)", 0x095ea7b3)]),
@@ -104,10 +106,8 @@ pub const KINDS: [Kind; 31] = [
         27,
         B,
         &[
-            ("register(G,bytes,bytes32,bytes32,bytes32[],uint256)", 0xe473b89c),
-            ("reattest(bytes32,bytes32,uint64,bytes,bytes32,bytes32)", 0x0b49e6f4),
-            ("registerBound(G,P,bytes,bytes32,bytes32,bytes32[],uint256)", 0x27ca3f77),
-            ("reattestBound(bytes32,bytes32,uint64,P,bytes,bytes32,bytes32)", 0x911b1a07),
+            ("register(G,P,bytes,bytes32,bytes32,bytes32[],uint256)", 0x66ab165a),
+            ("reattest(bytes32,bytes32,bytes32,uint64,P,bytes,bytes32,bytes32)", 0x12228a9f),
         ],
     ),
     k(

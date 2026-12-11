@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod decode;
+mod decode_fuzz;
 mod decode_string;
 mod fixture;
 mod followed;

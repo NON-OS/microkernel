@@ -19,7 +19,7 @@
  * strictly for its type: a value no canonical encoding would hold is None.
  */
 
-use nonos_nox_work::{Listing, Posture, Registration, Statement};
+use nonos_nox_work::{BondPosture, BondRegistration, Listing, Statement};
 
 use super::abi::word_u64;
 use super::decode_words::{address, amount, uint8};
@@ -54,28 +54,30 @@ pub(super) fn statement(w: &[[u8; 32]]) -> Option<Statement> {
     })
 }
 
-pub(super) fn registration(w: &[[u8; 32]]) -> Option<Registration> {
-    Some(Registration {
+pub(super) fn registration(w: &[[u8; 32]]) -> Option<BondRegistration> {
+    Some(BondRegistration {
         ek_hash: w[0],
         ak_x: w[1],
         ak_y: w[2],
         operator: address(&w[3])?,
         owner: address(&w[4])?,
-        release: w[5],
-        ref_block: word_u64(&w[6])?,
+        image: w[5],
+        anchor_id: w[6],
+        ref_block: word_u64(&w[7])?,
     })
 }
 
-pub(super) fn posture(w: &[[u8; 32]]) -> Option<Posture> {
-    Some(Posture {
+pub(super) fn posture(w: &[[u8; 32]]) -> Option<BondPosture> {
+    Some(BondPosture {
         registry_root: w[0],
-        dma_vendor: uint8(&w[1])?,
-        dma_enforcing: match uint8(&w[2])? {
+        release_set: w[1],
+        dma_vendor: uint8(&w[2])?,
+        dma_enforcing: match uint8(&w[3])? {
             0 => false,
             1 => true,
             _ => return None,
         },
-        unconfined_grants: u32_word(&w[3])?,
-        identity_devices: u32_word(&w[4])?,
+        unconfined_grants: u32_word(&w[4])?,
+        identity_devices: u32_word(&w[5])?,
     })
 }

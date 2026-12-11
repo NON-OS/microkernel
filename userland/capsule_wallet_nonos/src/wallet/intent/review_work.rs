@@ -74,7 +74,8 @@ pub fn work_rows(p: &Publisher, k: &impl Keccak, nox: fn(u128) -> String) -> Opt
                 ("action", s("register this machine and bond NOX behind it")),
                 ("bond", format!("{} NOX, withdrawable 21 days after exit", nox(*amount))),
                 ("machine", hex(&r.machine_id(k))),
-                ("release it runs", hex(&r.release)),
+                ("image it boots", hex(&r.image)),
+                ("release anchor", hex(&r.anchor_id)),
                 ("signs as", addr_text(k, &r.operator)),
                 ("bond returns to", addr_text(k, &r.owner)),
                 (
@@ -82,6 +83,7 @@ pub fn work_rows(p: &Publisher, k: &impl Keccak, nox: fn(u128) -> String) -> Opt
                     format!("a {}-byte quote, {} proof steps", quote.len(), enrol_proof.len()),
                 ),
                 ("capsules running", hex(&p.registry_root)),
+                ("release set", hex(&p.release_set)),
                 ("IOMMU", iommu(p.dma_enforcing, p.unconfined_grants, p.identity_devices)),
             ])
         }

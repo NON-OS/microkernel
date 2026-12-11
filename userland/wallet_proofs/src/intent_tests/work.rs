@@ -57,7 +57,7 @@ fn a_listing_lands_only_active_and_as_signed() {
 fn a_registration_lands_active_with_its_key_and_bond() {
     let r = work_registration();
     let mut answer = vec![addr(r.operator), n(1), n(1), n(1), n(0), addr(r.owner)];
-    answer.extend([r.ak_x, r.ak_y, r.release, n(1_000), n(0), n(0)]);
+    answer.extend([r.ak_x, r.ak_y, [0x57; 32], n(1_000), n(0), n(0)]);
     assert!(landed(&register(), &answer));
     answer[3] = n(2);
     assert!(!landed(&register(), &answer), "exiting is not landed");
@@ -82,9 +82,9 @@ fn a_work_call_reads_back_only_in_the_wallets_own_encoding() {
     let rd = encode(&register(), at).unwrap();
     assert_eq!(decode(27, &rd, at), Some(register()));
     assert_eq!(decode(27, &cd, at), None, "a listing is no registration");
-    assert_eq!(&rd[..4], &[0x27, 0xca, 0x3f, 0x77], "registerBound, the kernel's quote");
+    assert_eq!(&rd[..4], &[0x66, 0xab, 0x16, 0x5a], "register, the kernel's quote");
     let mut not_bool = rd.clone();
-    not_bool[4 + 9 * 32 + 31] = 2;
+    not_bool[4 + 11 * 32 + 31] = 2;
     assert_eq!(decode(27, &not_bool, at), None, "an enforcing word that is no bool");
 }
 

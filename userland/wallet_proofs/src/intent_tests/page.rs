@@ -57,14 +57,14 @@ fn the_page_is_the_calldatas() {
     assert!(signed_to[0].1.ends_with(&spelt(&[0x7E; 20])), "the `to` signed, not a default");
 }
 
-/// A Register is signed as registerBound, the quote of the kernel, and the page
-/// says so: never kind the first call of 27, register.
+/// A Register is signed as register, the quote of the kernel, and the page says
+/// so: never kind the other call of 27, reattest.
 #[test]
 fn the_function_shown_is_the_one_signed() {
     let p = every().into_iter().find(|p| p.kind() == 27).unwrap();
     let shown = page(27, &built(&p)).unwrap();
     let function = &shown.iter().find(|r| r.0 == "function").unwrap().1;
-    assert!(function.starts_with("registerBound("), "{function}");
+    assert!(function.starts_with("register("), "{function}");
     let mut other = built(&p);
     other[..4].copy_from_slice(&[0xde, 0xad, 0xbe, 0xef]);
     assert_eq!(head_rows(27, &other, &[1; 20], &K), None, "a selector the kind lacks");

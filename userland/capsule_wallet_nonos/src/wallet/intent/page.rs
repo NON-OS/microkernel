@@ -34,7 +34,7 @@ use super::review_bond::{At, Rows};
 use super::text::placed;
 
 /// The contract called at `to`, the function the selector of the calldata
-/// names (a kind can hold several: a Register is signed as registerBound),
+/// names (a kind can hold several: a Register is signed as register),
 /// and the value sent.
 pub fn head_rows(kind: u8, calldata: &[u8], to: &[u8; 20], k: &impl Keccak) -> Option<Rows> {
     let kd = KINDS.iter().find(|x| x.id == kind)?;

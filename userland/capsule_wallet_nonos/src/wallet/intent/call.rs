@@ -24,7 +24,7 @@
 use alloc::vec::Vec;
 
 use nonos_nox_config::Contract;
-use nonos_nox_work::{Listing, Posture, Registration, Statement};
+use nonos_nox_work::{BondPosture, BondRegistration, Listing, Statement};
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Publisher {
@@ -58,10 +58,10 @@ pub enum Publisher {
     /// Statement and its keyring signature (typed-data entry 4).
     List { listing: Listing, statement: Statement, sig: [u8; 65] },
     /// Kind 27: register this machine on NoxMachineBond from the quote its
-    /// kernel signed (registerBound), with the posture the quote binds.
+    /// kernel signed (register), with the posture the quote binds.
     Register {
-        registration: Registration,
-        posture: Posture,
+        registration: BondRegistration,
+        posture: BondPosture,
         quote: Vec<u8>,
         sig_r: [u8; 32],
         sig_s: [u8; 32],

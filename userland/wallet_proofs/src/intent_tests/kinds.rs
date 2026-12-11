@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_nox_config::{Contract, MAINNET, SEPOLIA};
-use nonos_nox_work::{Listing, Posture, Registration, Statement};
+use nonos_nox_work::{BondPosture, BondRegistration, Listing, Statement};
 use nonos_settle_proto::kind_of;
 
 use crate::intent::{calldata, encode, to, Publisher};
@@ -80,9 +80,10 @@ pub(crate) fn work_statement() -> Statement {
     }
 }
 
-pub(crate) fn work_posture() -> Posture {
-    Posture {
+pub(crate) fn work_posture() -> BondPosture {
+    BondPosture {
         registry_root: [0x5a; 32],
+        release_set: [0x5b; 32],
         dma_vendor: 1,
         dma_enforcing: true,
         unconfined_grants: 0,
@@ -90,14 +91,15 @@ pub(crate) fn work_posture() -> Posture {
     }
 }
 
-pub(crate) fn work_registration() -> Registration {
-    Registration {
+pub(crate) fn work_registration() -> BondRegistration {
+    BondRegistration {
         ek_hash: [0x77; 32],
         ak_x: [0x88; 32],
         ak_y: [0x99; 32],
         operator: [0xaa; 20],
         owner: [0xbb; 20],
-        release: [0x55; 32],
+        image: [0x55; 32],
+        anchor_id: [0x56; 32],
         ref_block: 26_550_770,
     }
 }
