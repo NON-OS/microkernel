@@ -16,6 +16,7 @@
 
 mod call;
 mod call_one;
+mod channel;
 mod check;
 mod final_pin;
 mod flags;
@@ -28,6 +29,7 @@ mod words;
 
 pub use call::{eth_calls, eth_calls_at};
 pub use call_one::eth_call;
+pub use channel::channel_of;
 pub use head::head;
 pub use live::Live;
-pub use words::{word_bool, word_u128, word_u64};
+pub use words::{word_bool, word_u128};
