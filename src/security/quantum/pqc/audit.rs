@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `QuantumAuditLog`: an in-memory list of post-quantum key events with
-//! timestamp, type, details and optional key id, and a `recent` reader.
+//! timestamp, type, details and optional key id.
 
 extern crate alloc;
 use super::types::QuantumAuditEvent;
@@ -38,10 +38,5 @@ impl QuantumAuditLog {
             details: details.into(),
             key_id,
         })
-    }
-
-    pub fn recent(&self, n: usize) -> Vec<QuantumAuditEvent> {
-        let log = self.events.lock();
-        log.iter().rev().take(n).cloned().collect()
     }
 }
