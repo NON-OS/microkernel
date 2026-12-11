@@ -31,6 +31,7 @@ mod fault;
 mod hand_over;
 mod image;
 mod memory;
+mod regs;
 mod report;
 mod run;
 mod stop;
