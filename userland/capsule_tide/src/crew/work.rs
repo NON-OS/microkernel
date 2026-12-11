@@ -1,0 +1,58 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The side of a worker: waiting for a round, taking chunks, counting out.
+
+use super::state::{Crew, Job, Park};
+use core::sync::atomic::Ordering;
+
+impl<P: Park> Crew<P> {
+    /// The life of a worker: every round, its share of the chunks, then a count.
+    pub fn work(&self) -> ! {
+        let mut seen = 0;
+        loop {
+            let round = self.round.load(Ordering::Acquire);
+            if round == seen {
+                self.park.wait(&self.round, round);
+                continue;
+            }
+            seen = round;
+            // SAFETY: the round is open, so the job is published and stays
+            // until the count of this worker below lets the poster go on.
+            if let Some(job) = unsafe { *self.job.get() } {
+                self.take_chunks(job);
+            }
+            if self.left.fetch_sub(1, Ordering::AcqRel) == 1 {
+                self.park.wake_all(&self.left);
+            }
+        }
+    }
+
+    pub(super) fn take_chunks(&self, job: Job) {
+        loop {
+            let i = self.next.fetch_add(1, Ordering::Relaxed);
+            if i >= job.count {
+                return;
+            }
+            let start = i * job.chunk;
+            let n = job.chunk.min(job.len - start);
+            // SAFETY: chunk i is handed to one thread only (`next`), lies
+            // inside the buffer of the job, and the buffer outlives the round.
+            let chunk = unsafe { core::slice::from_raw_parts_mut(job.data.add(start), n) };
+            // SAFETY: the task outlives the round, as the buffer does.
+            unsafe { (*job.task)(i, chunk) };
+        }
+    }
+}

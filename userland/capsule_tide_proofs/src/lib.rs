@@ -21,7 +21,7 @@
 
 extern crate alloc;
 
-#[path = "../../capsule_tide/src/crew.rs"]
+#[path = "../../capsule_tide/src/crew/mod.rs"]
 mod crew;
 #[path = "../../capsule_tide/src/text.rs"]
 mod text;

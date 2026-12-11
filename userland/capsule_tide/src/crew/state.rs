@@ -1,0 +1,84 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The shared state of the crew: the job in flight, the round, and who is in it.
+
+use core::cell::UnsafeCell;
+use core::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
+
+/// How a thread sleeps while a word holds a value, and wakes the others.
+/// A wait may return early; callers look at the word again.
+pub trait Park: Sync {
+    fn wait(&self, word: &AtomicU32, expected: u32);
+    fn wake_all(&self, word: &AtomicU32);
+}
+
+pub(super) type Task<'a> = dyn Fn(usize, &mut [f32]) + Sync + 'a;
+
+/// The job being run: `data` cut into `count` chunks of `chunk`.
+#[derive(Clone, Copy)]
+pub(super) struct Job {
+    pub(super) data: *mut f32,
+    pub(super) len: usize,
+    pub(super) chunk: usize,
+    pub(super) count: usize,
+    pub(super) task: *const Task<'static>,
+}
+
+pub struct Crew<P: Park> {
+    pub(super) park: P,
+    pub(super) hands: AtomicU32,
+    pub(super) round: AtomicU32,
+    pub(super) left: AtomicU32,
+    pub(super) next: AtomicUsize,
+    pub(super) busy: AtomicBool,
+    pub(super) job: UnsafeCell<Option<Job>>,
+}
+
+// SAFETY: `job` is written only by the poster while no worker reads it (no
+// round is open: `left` is 0) and read by workers only within the round it
+// was published for, after the Acquire of `round` that the poster
+// Release store made visible; chunks are disjoint, so no two threads hold
+// the same element.
+unsafe impl<P: Park> Sync for Crew<P> {}
+
+// SAFETY: the pointers of the job are the only fields not Send, and they are
+// meaningful only within a round, as for Sync above.
+unsafe impl<P: Park + Send> Send for Crew<P> {}
+
+impl<P: Park> Crew<P> {
+    /// A crew with no workers yet; each joins with `joined`.
+    pub const fn new(park: P) -> Self {
+        Crew {
+            park,
+            hands: AtomicU32::new(0),
+            round: AtomicU32::new(0),
+            left: AtomicU32::new(0),
+            next: AtomicUsize::new(0),
+            busy: AtomicBool::new(false),
+            job: UnsafeCell::new(None),
+        }
+    }
+
+    /// Counts in a worker whose thread now runs, or soon will, `work`.
+    /// Workers join before the first job: a round counts out every hand.
+    pub fn joined(&self) {
+        self.hands.fetch_add(1, Ordering::AcqRel);
+    }
+
+    pub fn hands(&self) -> u32 {
+        self.hands.load(Ordering::Acquire)
+    }
+}
