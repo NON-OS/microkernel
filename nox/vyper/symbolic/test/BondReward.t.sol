@@ -84,6 +84,17 @@ contract BondRewardSymbolic {
         assert(r.pending(A) <= r.reserved());
     }
 
+    /// Control, not a claim: the share of the survivor can equal the
+    /// reserve, so a strict bound is false. tools/run_halmos.sh requires
+    /// that the solver command the wide checks use does not prove it. On
+    /// this harness the integer solver of z3 proves a true claim but gives
+    /// no model for a false one: it answers unknown, which halmos reports
+    /// as a timeout.
+    function control_slash_two_strict(uint64 a, uint64 c) public {
+        _two(a, c);
+        assert(r.pending(A) < r.reserved());
+    }
+
     function check_slash_two_accounted(uint64 a, uint64 c) public {
         _two(a, c);
         _accounted();
