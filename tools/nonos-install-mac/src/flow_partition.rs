@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! `partition`: the NONOS boot area, and a NONOS data area if asked, as raw
+//! `partition`: the NONOS boot area and the NONOS data area, as raw
 //! GPT partitions beside the container of macOS, which is shrunk to make room
 //! with `sudo diskutil apfs resizeContainer` and nothing else, as the Asahi
 //! installer makes its own. Stage 1 reads kernels from the boot area: the
@@ -76,6 +76,10 @@ pub fn partition<M: Mac>(mac: &mut M, record_at: &str, local_now: u64) -> Result
             p.device, p.device
         ));
         return Err(Stop::Refused(Refusal::AlreadyThere(p.device.clone())));
+    }
+    if let Some(why) = crate::layout::not_apple(c, &store, &parts) {
+        mac.log(&format!("{why}: partition changes only Apple's own layout"));
+        return Err(Stop::Refused(Refusal::NotAppleLayout(whole(&store.device).to_owned())));
     }
     let new_size = plan(&store, c.free, MIN_FREE)
         .ok_or(Stop::Refused(Refusal::TooLittleFree { free: c.free }))?;

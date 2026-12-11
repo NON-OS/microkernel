@@ -48,6 +48,9 @@ pub enum Refusal {
     /// on or off in it: the container is not resized until that ends.
     #[cfg(feature = "partition")]
     Encrypting(String),
+    /// The disk around the store of macOS is not the layout of Apple (layout.rs).
+    #[cfg(feature = "partition")]
+    NotAppleLayout(String),
     /// The record names NONOS partitions, and this build has no code to
     /// erase them: the partition build uninstall removes them.
     PartitionsNeedTheirBuild,

@@ -25,8 +25,10 @@ pub struct Container {
     pub ceiling: u64,
     pub free: u64,
     pub volumes: Vec<Volume>,
-    /// The partition the container lives on (DesignatedPhysicalStore).
+    /// The partition the container lives on (DesignatedPhysicalStore), and
+    /// how many it lives on (PhysicalStores).
     pub store: Option<String>,
+    pub stores: usize,
 }
 
 /// One volume as `diskutil info -plist` gives it.
@@ -99,6 +101,7 @@ pub fn containers(bytes: &[u8]) -> Result<Vec<Container>, Unreadable> {
                     .get("DesignatedPhysicalStore")
                     .and_then(Value::as_string)
                     .map(str::to_owned),
+                stores: c.get("PhysicalStores").and_then(Value::as_array).map_or(0, Vec::len),
                 volumes: vols
                     .iter()
                     .map(|v| volume(v.as_dictionary().ok_or(Unreadable("a volume"))?))

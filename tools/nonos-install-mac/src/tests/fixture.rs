@@ -50,7 +50,9 @@ pub fn xml(v: Value) -> Vec<u8> {
     out
 }
 
-pub fn apfs_list(vols: &[Vol], free: u64, store: Option<&str>) -> Vec<u8> {
+/// `store` is macOS container physical store and its size, which the
+/// the ceiling of the container is, as on the recorded M5.
+pub fn apfs_list(vols: &[Vol], free: u64, store: Option<(&str, u64)>) -> Vec<u8> {
     let mut refs: Vec<String> = Vec::new();
     for r in vols.iter().map(|v| container_of(v.0)) {
         if !refs.contains(&r) {
@@ -63,7 +65,7 @@ pub fn apfs_list(vols: &[Vol], free: u64, store: Option<&str>) -> Vec<u8> {
     xml(Value::Dictionary(top))
 }
 
-fn container(reference: &str, vols: &[Vol], free: u64, store: Option<&str>) -> Value {
+fn container(reference: &str, vols: &[Vol], free: u64, store: Option<(&str, u64)>) -> Value {
     let ours = vols.iter().filter(|v| container_of(v.0) == reference);
     let volumes = ours.map(|&(dev, name, roles, _, _)| {
         let mut d = Dictionary::new();
@@ -78,11 +80,16 @@ fn container(reference: &str, vols: &[Vol], free: u64, store: Option<&str>) -> V
     let mut c = Dictionary::new();
     c.insert("ContainerReference".into(), reference.into());
     c.insert("APFSContainerUUID".into(), format!("CONTAINER-{reference}").into());
-    c.insert("CapacityCeiling".into(), 994_662_584_320u64.into());
+    let ceiling = store.map_or(994_610_155_520, |s| s.1);
+    c.insert("CapacityCeiling".into(), ceiling.into());
     c.insert("CapacityFree".into(), free.into());
     c.insert("Volumes".into(), Value::Array(volumes.collect()));
-    if let Some(s) = store {
+    if let Some((s, size)) = store {
         c.insert("DesignatedPhysicalStore".into(), s.into());
+        let mut one = Dictionary::new();
+        one.insert("DeviceIdentifier".into(), s.into());
+        one.insert("Size".into(), size.into());
+        c.insert("PhysicalStores".into(), Value::Array(vec![Value::Dictionary(one)]));
     }
     Value::Dictionary(c)
 }
@@ -416,7 +423,10 @@ impl Mac for Recorded {
                 self.vols.iter().find(|v| v.0 == *dev).map(info_of)
             }
             ("diskutil", ["apfs", "list", "-plist"]) => {
-                let list = apfs_list(&self.vols, self.free, self.store.as_deref());
+                let store = self.store.as_deref().and_then(|s| {
+                    self.parts.iter().find(|p| p.device == s).map(|p| (s, p.size))
+                });
+                let list = apfs_list(&self.vols, self.free, store);
                 Some(match self.volume_flag {
                     Some((dev, key)) => set_in(&list, "DeviceIdentifier", dev, key, true),
                     None => list,
