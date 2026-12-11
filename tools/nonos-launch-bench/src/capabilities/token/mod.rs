@@ -24,6 +24,4 @@ pub mod types;
 pub mod material;
 
 /// The MAC check of the kernel under the key of the bench, for `allowlist::for_token`.
-pub fn verify_token(t: &types::CapabilityToken) -> bool {
-    crate::gate::verify_token(t)
-}
+pub(crate) use crate::gate::verify_token;
