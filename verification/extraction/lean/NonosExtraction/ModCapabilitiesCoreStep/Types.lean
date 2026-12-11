@@ -82,4 +82,74 @@ inductive capabilities.core.types.Call where
 | Delete : Std.U32 → capabilities.core.types.Call
 | Revoke : Std.U32 → capabilities.core.types.Call
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::IpcError]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 149:0-164:1
+    Visibility: public -/
+@[discriminant isize]
+inductive capabilities.core.ipc.types.IpcError where
+| NotRunning : capabilities.core.ipc.types.IpcError
+| BadHandle : capabilities.core.ipc.types.IpcError
+| Empty : capabilities.core.ipc.types.IpcError
+| NotEndpoint : capabilities.core.ipc.types.IpcError
+| NotNotification : capabilities.core.ipc.types.IpcError
+| NoRight : capabilities.core.ipc.types.IpcError
+| OwesReply : capabilities.core.ipc.types.IpcError
+| NoCaller : capabilities.core.ipc.types.IpcError
+| NoReceiver : capabilities.core.ipc.types.IpcError
+| NoLanding : capabilities.core.ipc.types.IpcError
+| ClockExhausted : capabilities.core.ipc.types.IpcError
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::Queue]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 80:0-83:1
+    Visibility: public -/
+structure capabilities.core.ipc.types.Queue where
+  head : Option Std.U32
+  tail : Option Std.U32
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::Msg]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 47:0-50:1
+    Visibility: public -/
+structure capabilities.core.ipc.types.Msg where
+  words : Array Std.U64 8#usize
+  len : Std.U8
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::Delivered]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 70:0-74:1
+    Visibility: public -/
+structure capabilities.core.ipc.types.Delivered where
+  «from» : Std.U32
+  badge : Std.U64
+  msg : capabilities.core.ipc.types.Msg
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::TState]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 59:0-65:1
+    Visibility: public -/
+@[discriminant isize]
+inductive capabilities.core.ipc.types.TState where
+| Running : capabilities.core.ipc.types.TState
+| SendBlocked :
+  Std.U64 →
+  Std.U32 →
+  Std.U64 →
+  capabilities.core.ipc.types.Msg →
+  Bool →
+  capabilities.core.ipc.types.TState
+| RecvBlocked :
+  Std.U64 →
+  Std.U32 →
+  Std.U32 →
+  capabilities.core.ipc.types.TState
+| ReplyWait : Std.U32 → capabilities.core.ipc.types.TState
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::Ipc]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 90:0-97:1
+    Visibility: public -/
+structure capabilities.core.ipc.types.Ipc where
+  th : alloc.vec.Vec capabilities.core.ipc.types.TState
+  space : alloc.vec.Vec Std.U32
+  next : alloc.vec.Vec (Option Std.U32)
+  queues : alloc.vec.Vec capabilities.core.ipc.types.Queue
+  inbox : alloc.vec.Vec (Option capabilities.core.ipc.types.Delivered)
+  reply_to : alloc.vec.Vec (Option Std.U32)
+
 end nonos_m_capabilities_core_step

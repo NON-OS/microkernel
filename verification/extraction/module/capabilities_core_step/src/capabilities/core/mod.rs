@@ -3,6 +3,8 @@
 #[path = "../../../../../../../src/capabilities/core/derive.rs"]
 pub mod derive;
 
+pub mod ipc;
+
 #[path = "../../../../../../../src/capabilities/core/links.rs"]
 pub mod links;
 

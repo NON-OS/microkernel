@@ -1129,4 +1129,350 @@ def capabilities.core.step.step
     ok (core.result.Result.Err capabilities.core.types.CapError.NoCaller,
       tables, clock)
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::cmp::PartialEq<nonos_m_capabilities_core_step::capabilities::core::ipc::types::Msg> for nonos_m_capabilities_core_step::capabilities::core::ipc::types::Msg}::eq]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 46:29-46:38
+    Visibility: public -/
+def capabilities.core.ipc.types.Msg.Insts.CoreCmpPartialEqMsg.eq
+  (self : capabilities.core.ipc.types.Msg)
+  (other : capabilities.core.ipc.types.Msg) :
+  Result Bool
+  := do
+  if self.len = other.len
+  then
+    core.array.equality.PartialEqArray.eq core.cmp.PartialEqU64 self.words
+      other.words
+  else ok false
+
+/-- Trait implementation: [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::cmp::PartialEq<nonos_m_capabilities_core_step::capabilities::core::ipc::types::Msg> for nonos_m_capabilities_core_step::capabilities::core::ipc::types::Msg}]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 46:29-46:38 -/
+@[reducible]
+def capabilities.core.ipc.types.Msg.Insts.CoreCmpPartialEqMsg :
+  core.cmp.PartialEq capabilities.core.ipc.types.Msg
+  capabilities.core.ipc.types.Msg := {
+  eq := capabilities.core.ipc.types.Msg.Insts.CoreCmpPartialEqMsg.eq
+}
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{impl core::cmp::PartialEq<nonos_m_capabilities_core_step::capabilities::core::ipc::types::TState> for nonos_m_capabilities_core_step::capabilities::core::ipc::types::TState}::eq]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 58:29-58:38
+    Visibility: public -/
+def capabilities.core.ipc.types.TState.Insts.CoreCmpPartialEqTState.eq
+  (self : capabilities.core.ipc.types.TState)
+  (other : capabilities.core.ipc.types.TState) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  if self1 = other1
+  then
+    match self with
+    | capabilities.core.ipc.types.TState.Running => ok true
+    | capabilities.core.ipc.types.TState.SendBlocked __self_0 __self_1 __self_2
+      __self_3 __self_4 =>
+      match other with
+      | capabilities.core.ipc.types.TState.Running => ok true
+      | capabilities.core.ipc.types.TState.SendBlocked __arg1_0 __arg1_1
+        __arg1_2 __arg1_3 __arg1_4 =>
+        let b ← lift (core.cmp.impls.PartialEqU64.eq __self_0 __arg1_0)
+        if b
+        then
+          let b1 ← lift (core.cmp.impls.PartialEqU64.eq __self_2 __arg1_2)
+          if b1
+          then
+            let b2 ← core.cmp.impls.PartialEqBool.eq __self_4 __arg1_4
+            if b2
+            then
+              let b3 ←
+                lift (core.cmp.impls.PartialEqU32.eq __self_1 __arg1_1)
+              if b3
+              then
+                capabilities.core.ipc.types.Msg.Insts.CoreCmpPartialEqMsg.eq
+                  __self_3 __arg1_3
+              else ok false
+            else ok false
+          else ok false
+        else ok false
+      | capabilities.core.ipc.types.TState.RecvBlocked _ _ _ => ok true
+      | capabilities.core.ipc.types.TState.ReplyWait _ => ok true
+    | capabilities.core.ipc.types.TState.RecvBlocked __self_0 __self_1 __self_2
+      =>
+      match other with
+      | capabilities.core.ipc.types.TState.Running => ok true
+      | capabilities.core.ipc.types.TState.SendBlocked _ _ _ _ _ => ok true
+      | capabilities.core.ipc.types.TState.RecvBlocked __arg1_0 __arg1_1
+        __arg1_2 =>
+        let b ← lift (core.cmp.impls.PartialEqU64.eq __self_0 __arg1_0)
+        if b
+        then
+          let b1 ← lift (core.cmp.impls.PartialEqU32.eq __self_1 __arg1_1)
+          if b1
+          then lift (core.cmp.impls.PartialEqU32.eq __self_2 __arg1_2)
+          else ok false
+        else ok false
+      | capabilities.core.ipc.types.TState.ReplyWait _ => ok true
+    | capabilities.core.ipc.types.TState.ReplyWait __self_0 =>
+      match other with
+      | capabilities.core.ipc.types.TState.Running => ok true
+      | capabilities.core.ipc.types.TState.SendBlocked _ _ _ _ _ => ok true
+      | capabilities.core.ipc.types.TState.RecvBlocked _ _ _ => ok true
+      | capabilities.core.ipc.types.TState.ReplyWait __arg1_0 =>
+        lift (core.cmp.impls.PartialEqU32.eq __self_0 __arg1_0)
+  else ok false
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{nonos_m_capabilities_core_step::capabilities::core::ipc::types::Ipc}::running]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 142:4-144:5 -/
+def capabilities.core.ipc.types.Ipc.running
+  (self : capabilities.core.ipc.types.Ipc) (p : Std.U32) : Result Bool := do
+  let i ← lift (UScalar.cast .Usize p)
+  let i1 := alloc.vec.Vec.len self.th
+  if i < i1
+  then
+    let i2 ← lift (UScalar.cast .Usize p)
+    let t ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+        capabilities.core.ipc.types.TState) self.th i2
+    capabilities.core.ipc.types.TState.Insts.CoreCmpPartialEqTState.eq t
+      capabilities.core.ipc.types.TState.Running
+  else ok false
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::NO_TABLE]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 41:0-41:35
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.ipc.types.NO_TABLE : Std.U32 := core.num.U32.MAX
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::{nonos_m_capabilities_core_step::capabilities::core::ipc::types::Ipc}::space_of]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 138:4-140:5
+    Visibility: public -/
+def capabilities.core.ipc.types.Ipc.space_of
+  (self : capabilities.core.ipc.types.Ipc) (t : Std.U32) : Result Std.U32 := do
+  let s := alloc.vec.Vec.deref self.space
+  let i ← lift (UScalar.cast .Usize t)
+  let o ←
+    core.slice.Slice.get (core.slice.index.SliceIndexUsizeSlice Std.U32) s i
+  let o1 ← core.option.OptionShared0T.copied core.marker.CopyU32 o
+  ok (core.option.Option.unwrap_or o1 capabilities.core.ipc.types.NO_TABLE)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::OBJ_INDEX_BITS]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 32:0-32:35
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.ipc.types.OBJ_INDEX_BITS : Std.U32 := 16#u32
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::ix]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 35:0-37:1
+    Visibility: public -/
+def capabilities.core.ipc.types.ix (object : Std.U64) : Result Std.Usize := do
+  let i ← 1#u64 <<< capabilities.core.ipc.types.OBJ_INDEX_BITS
+  let i1 ← i - 1#u64
+  let i2 ← lift (object &&& i1)
+  ok (UScalar.cast .Usize i2)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::meet::endpoint]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/meet.rs', lines 26:0-48:1 -/
+def capabilities.core.ipc.meet.endpoint
+  (tables : Slice capabilities.core.types.Table)
+  (ipc : capabilities.core.ipc.types.Ipc) (caller : Std.U32) (h : Std.U32)
+  (right : Std.U16) :
+  Result (core.result.Result capabilities.core.types.Cap
+    capabilities.core.ipc.types.IpcError)
+  := do
+  let s ← capabilities.core.ipc.types.Ipc.space_of ipc caller
+  let b ← capabilities.core.slot.live tables s
+  if b
+  then
+    let b1 ← capabilities.core.ipc.types.Ipc.running ipc caller
+    if b1
+    then
+      let b2 ← capabilities.core.slot.handle_ok tables s h
+      if b2
+      then
+        let o ← capabilities.core.slot.get tables { pid := s, handle := h }
+        match o with
+        | none =>
+          ok (core.result.Result.Err
+            capabilities.core.ipc.types.IpcError.Empty)
+        | some k =>
+          if k.kind != capabilities.core.types.KIND_ENDPOINT
+          then
+            ok (core.result.Result.Err
+              capabilities.core.ipc.types.IpcError.NotEndpoint)
+          else
+            let i ← capabilities.core.ipc.types.ix k.object
+            let i1 := alloc.vec.Vec.len ipc.queues
+            if i >= i1
+            then
+              ok (core.result.Result.Err
+                capabilities.core.ipc.types.IpcError.NotEndpoint)
+            else
+              let i2 ← lift (k.rights &&& right)
+              if i2 = 0#u16
+              then
+                ok (core.result.Result.Err
+                  capabilities.core.ipc.types.IpcError.NoRight)
+              else ok (core.result.Result.Ok k)
+      else
+        ok (core.result.Result.Err
+          capabilities.core.ipc.types.IpcError.BadHandle)
+    else
+      ok (core.result.Result.Err
+        capabilities.core.ipc.types.IpcError.NotRunning)
+  else
+    ok (core.result.Result.Err capabilities.core.ipc.types.IpcError.NoCaller)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::meet::peek_receiver]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/meet.rs', lines 52:0-58:1 -/
+def capabilities.core.ipc.meet.peek_receiver
+  (ipc : capabilities.core.ipc.types.Ipc) (ep : Std.U64) :
+  Result (Option (Std.U32 × Std.U32))
+  := do
+  let i ← capabilities.core.ipc.types.ix ep
+  let q ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+      capabilities.core.ipc.types.Queue) ipc.queues i
+  let cf ← core.option.Option.Insts.CoreOpsTry_traitTry.branch q.head
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let i1 ← lift (UScalar.cast .Usize val)
+    let t ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+        capabilities.core.ipc.types.TState) ipc.th i1
+    match t with
+    | capabilities.core.ipc.types.TState.Running => ok none
+    | capabilities.core.ipc.types.TState.SendBlocked _ _ _ _ _ => ok none
+    | capabilities.core.ipc.types.TState.RecvBlocked _ _ land =>
+      ok (some (val, land))
+    | capabilities.core.ipc.types.TState.ReplyWait _ => ok none
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
+      (Std.U32 × Std.U32) residual
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::rule::tick]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/rule.rs', lines 24:0-26:1 -/
+def capabilities.core.ipc.rule.tick
+  (clock : Std.U64) :
+  Result (core.result.Result Std.U64 capabilities.core.ipc.types.IpcError)
+  := do
+  let o ← lift (U64.checked_add clock 1#u64)
+  core.option.Option.ok_or o
+    capabilities.core.ipc.types.IpcError.ClockExhausted
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::RIGHT_GRANT]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 28:0-28:36
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.ipc.types.RIGHT_GRANT : Result Std.U16 := 1#u16 <<< 2#i32
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::RIGHT_SEND]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 26:0-26:35
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.ipc.types.RIGHT_SEND : Result Std.U16 := 1#u16 <<< 0#i32
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::transfer::transfer]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/transfer.rs', lines 34:0-58:1
+    Visibility: public -/
+def capabilities.core.ipc.transfer.transfer
+  (tables : Slice capabilities.core.types.Table)
+  (ipc : capabilities.core.ipc.types.Ipc) (clock : Std.U64) (caller : Std.U32)
+  (ep : Std.U32) (src : Std.U32) :
+  Result ((core.result.Result Std.U32 capabilities.core.ipc.types.IpcError) ×
+    (Slice capabilities.core.types.Table) × Std.U64)
+  := do
+  let i ← capabilities.core.ipc.types.RIGHT_SEND
+  let r ← capabilities.core.ipc.meet.endpoint tables ipc caller ep i
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let i1 ← capabilities.core.ipc.types.RIGHT_GRANT
+    let i2 ← lift (val.rights &&& i1)
+    if i2 = 0#u16
+    then
+      ok (core.result.Result.Err capabilities.core.ipc.types.IpcError.NoRight,
+        tables, clock)
+    else
+      let s ← capabilities.core.ipc.types.Ipc.space_of ipc caller
+      let b ← capabilities.core.slot.handle_ok tables s src
+      if b
+      then
+        let o ← capabilities.core.slot.get tables { pid := s, handle := src }
+        match o with
+        | none =>
+          ok (core.result.Result.Err
+            capabilities.core.ipc.types.IpcError.Empty, tables, clock)
+        | some k =>
+          let o1 ← capabilities.core.ipc.meet.peek_receiver ipc val.object
+          let r1 ←
+            core.option.Option.ok_or o1
+              capabilities.core.ipc.types.IpcError.NoReceiver
+          let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+          match cf1 with
+          | core.ops.control_flow.ControlFlow.Continue val1 =>
+            let (r2, land) := val1
+            let rs ← capabilities.core.ipc.types.Ipc.space_of ipc r2
+            if land = 0#u32
+            then
+              ok (core.result.Result.Err
+                capabilities.core.ipc.types.IpcError.NoLanding, tables, clock)
+            else
+              let b1 ← capabilities.core.slot.handle_ok tables rs land
+              if b1
+              then
+                let o2 ←
+                  capabilities.core.slot.get tables
+                    { pid := rs, handle := land }
+                let b2 := core.option.Option.is_some o2
+                if b2
+                then
+                  ok (core.result.Result.Err
+                    capabilities.core.ipc.types.IpcError.NoLanding, tables,
+                    clock)
+                else
+                  let b3 ←
+                    capabilities.core.slot.admits tables rs k.«class»
+                  if b3
+                  then
+                    let r3 ← capabilities.core.ipc.rule.tick clock
+                    let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r3
+                    match cf2 with
+                    | core.ops.control_flow.ControlFlow.Continue val2 =>
+                      let tables1 ←
+                        capabilities.core.slot.put tables
+                          { pid := rs, handle := land } (some
+                          {
+                            k
+                              with
+                              parent := (some { pid := s, handle := src }),
+                              born := clock
+                          })
+                      ok (core.result.Result.Ok r2, tables1, val2)
+                    | core.ops.control_flow.ControlFlow.Break residual =>
+                      let r4 ←
+                        core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+                          Std.U32 (core.convert.FromSame
+                          capabilities.core.ipc.types.IpcError) residual
+                      ok (r4, tables, clock)
+                  else
+                    ok (core.result.Result.Err
+                      capabilities.core.ipc.types.IpcError.NoLanding, tables,
+                      clock)
+              else
+                ok (core.result.Result.Err
+                  capabilities.core.ipc.types.IpcError.NoLanding, tables,
+                  clock)
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            let r2 ←
+              core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+                Std.U32 (core.convert.FromSame
+                capabilities.core.ipc.types.IpcError) residual
+            ok (r2, tables, clock)
+      else
+        ok (core.result.Result.Err
+          capabilities.core.ipc.types.IpcError.BadHandle, tables, clock)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let r1 ←
+      core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+        Std.U32 (core.convert.FromSame capabilities.core.ipc.types.IpcError)
+        residual
+    ok (r1, tables, clock)
+
 end nonos_m_capabilities_core_step
