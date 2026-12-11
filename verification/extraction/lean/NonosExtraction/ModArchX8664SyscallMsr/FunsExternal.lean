@@ -19,12 +19,12 @@ set_option maxRecDepth 2048
 open nonos_m_arch_x86_64_syscall_msr
 
 /-- [nonos_m_arch_x86_64_syscall_msr::arch::x86_64::syscall::msr::read_msr]:
-    Source: 'src/arch/x86_64/syscall/../../../../../../../../src/arch/x86_64/syscall/msr.rs', lines 21:0-34:1
+    Source: 'src/arch/x86_64/syscall/../../../../../../../../src/arch/x86_64/syscall/msr.rs', lines 21:0-36:1
     Visibility: public -/
 axiom arch.x86_64.syscall.msr.read_msr : Std.U32 → Result Std.U64
 
 /-- [nonos_m_arch_x86_64_syscall_msr::arch::x86_64::syscall::msr::write_msr]:
-    Source: 'src/arch/x86_64/syscall/../../../../../../../../src/arch/x86_64/syscall/msr.rs', lines 37:0-49:1
+    Source: 'src/arch/x86_64/syscall/../../../../../../../../src/arch/x86_64/syscall/msr.rs', lines 42:0-55:1
     Visibility: public -/
 axiom arch.x86_64.syscall.msr.write_msr : Std.U32 → Std.U64 → Result Unit
 
