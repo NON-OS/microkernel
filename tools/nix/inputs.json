@@ -274,6 +274,17 @@
   "md": [],
   "signed": []
  },
+ "nonos-proof-bundle": {
+  "exclude": [
+   "nonos-proof-bundle/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "nonos-proof-bundle"
+  ],
+  "md": [],
+  "signed": []
+ },
  "nonos-proof-verify": {
   "exclude": [
    "nonos-attest-path/fuzz",
