@@ -4,7 +4,7 @@ How to move an installed NONOS to a newer release, what carries over, and what t
 
 ## Two ways to update
 
-From 0.9.3 the installer can update an installed NØNOS in place and keep its encrypted [data volume](../overview/glossary-claim-epoch.md#data-volume). It rewrites the boot partition and the [store](../overview/glossary-linux-personality.md#store) and nothing else. Where it cannot keep the data, it installs over the old system as before: a whole new disk from the running image, the old data volume erased. There are still no A/B system slots, and the Marketplace installs programs into the store, never the system itself. The boot slots of the kernel feed the anonymous device proof, and are not an update mechanism.
+From 0.9.3 the installer can update an installed NØNOS in place and keep its encrypted [data volume](../overview/glossary-claim-epoch.md#data-volume). It rewrites the boot partition and the [store](../overview/glossary-linux-personality.md#store) and nothing else. Where it cannot keep the data, it installs over the old system as before: a whole new disk from the running image, the old data volume erased. There are still no A/B system slots, and the Marketplace installs programs into the store, never the system itself. The kernel boot slots feed the anonymous device proof, and are not an update mechanism.
 
 The installer offers the update when the disk is laid out as the installer lays one out and the new release can open its data volume:
 
@@ -18,7 +18,7 @@ How a prepared volume opens under the next release is in [Measured boot and the 
 
 1. Start your installed NØNOS, open the Install tile on the dock, and press P on the first screen, beside `Prepare this computer for an update`. The row is there only on a boot from an installed disk. When it says `Ready. Restart from the new NØNOS stick and choose Update NØNOS (keep my data). Until you do, your data volume opens without the bootloader check for one start.`, go on. A data volume kept by a passphrase answers `Your data is kept by a passphrase: nothing to prepare.`, and needs nothing more.
 2. Get the newer image and write it to a stick ([Get an image](get-an-image.md), [Write a USB stick](usb-stick.md)).
-3. Boot the stick and choose `Install NØNOS` in the boot menu ([Boot modes](boot-modes.md)), and answer setup ([First boot](first-boot.md)). An update carries the answers of the disk when it has them, and these when it does not.
+3. Boot the stick and choose `Install NØNOS` in the boot menu ([Boot modes](boot-modes.md)), and answer setup ([First boot](first-boot.md)). An update carries the answers of the disk itself when it has them, and these when it does not.
 4. On the Disks screen choose the disk that holds the old system. Its row says `NONOS installed`.
 5. The Confirm screen, titled `Your data volume will be kept`, has two rows: `Update NØNOS (keep my data)`, lit, and `Erase everything and install`. Up and Down move between them, and each move clears what you typed. Leave the update row lit, read what the plan keeps and what it does not (its `kept` and `not kept` rows, the second saying `store apps, settings since setup, the vault of the wallet, Wi-Fi`), type the word of the disk, and press Enter.
 6. Let the installer write and read back. The Done screen is titled `Updated`. Remove the stick and restart.
@@ -29,7 +29,7 @@ On a NØNOS disk the update cannot keep, there is one way, the install, and the 
 
 ## Install over the old system
 
-Where the update is not offered, or to start afresh, install the newer release over the old one. Boot the stick, choose `Install NØNOS` and answer setup. On the Disks screen choose the disk that holds the old system, and on the Confirm screen, when it shows the two rows, light `Erase everything and install` with Down. The screen warns `holds NØNOS; its store and data volume are lost`. Type the word of the disk, let the installer write and read back, remove the stick and restart ([Install to disk](install-to-disk.md)).
+Where the update is not offered, or to start afresh, install the newer release over the old one. Boot the stick, choose `Install NØNOS` and answer setup. On the Disks screen choose the disk that holds the old system, and on the Confirm screen, when it shows the two rows, light `Erase everything and install` with Down. The screen warns `holds NØNOS; its store and data volume are lost`. Type the disk word, let the installer write and read back, remove the stick and restart ([Install to disk](install-to-disk.md)).
 
 An update from one release to another is not tested in this release.
 
@@ -66,7 +66,7 @@ Every signed kernel carries a [rollback index](../overview/glossary-rollback-ind
 
 So on a machine with a TPM:
 
-- Booting the stick of a newer release once is enough to raise the floor, if that release raised its index. From then on the older system on the disk is refused, so update it or install the newer one.
+- Booting a newer release stick once is enough to raise the floor, if that release raised its index. From then on the older system on the disk is refused, so update it or install the newer one.
 - There is no way back to an older release on that machine once the floor has passed its index, short of clearing the TPM, which also loses every key the TPM derives.
 
 Without a TPM the loader keeps no floor. Hardened and Air-Gapped then refuse to boot; every other entry notes `No TPM: rollback protection is off`, and an older signed kernel boots.
@@ -80,9 +80,9 @@ A data volume keyed by a TPM key bound to its kernel, and the key that seals rem
 
 A data volume formatted by 0.9.3 on a boot the release approved is keyed another way: its key is random, wrapped under a key the TPM gives a kernel the release approved on this machine firmware, bootloader and Secure Boot state. A signed update keeps it, and the handover a prepare leaves carries it across a new bootloader for one boot. A firmware update or a Secure Boot change still closes it, as it closes the volumes above ([Device secrets and keys](../security/device-secrets-and-keys.md#the-handover)).
 
-The kernel never formats over a volume it cannot open: it leaves it, and a program that asks for it gets EIO while the serial console says `[DATA] refused with EIO: Unopenable`. The line of the kernel for this goes to its structured log, which nothing installs in this release, so it does not print. Putting the firmware and the Secure Boot setting back the way they were gives the old key back. Clearing the TPM changes the seed these keys come from, and every such key with it, for good.
+The kernel never formats over a volume it cannot open: it leaves it, and a program that asks for it gets EIO while the serial console says `[DATA] refused with EIO: Unopenable`. The line of the kernel itself for this goes to its structured log, which nothing installs in this release, so it does not print. Putting the firmware and the Secure Boot setting back the way they were gives the old key back. Clearing the TPM changes the seed these keys come from, and every such key with it, for good.
 
-An install over the old system is not affected: the installer clears the key header and the header ring of the volume, so the new system makes a new volume on its first boot. An update clears neither.
+An install over the old system is not affected: the installer clears the key header and the volume header ring, so the new system makes a new volume on its first boot. An update clears neither.
 
 ## Where this comes from
 

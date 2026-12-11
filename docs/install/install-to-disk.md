@@ -30,9 +30,9 @@ stateDiagram-v2
 The screens run in a fixed order. Nothing touches the disk before you press Enter on Confirm.
 
 1. Welcome, titled `Install NØNOS on this computer`. Read what will be written: the loader and kernel sizes, the kernel measurement, the boot verdict, the firmware [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) state and the [TPM](../overview/glossary-stark-proof.md#tpm). Press Enter. On a boot from an installed NØNOS, a row under them offers `Prepare this computer for an update`, which P runs ([Update](update.md#update-and-keep-your-data)).
-2. Proofs, titled `What this boot proved`. Read what each proof found. `VERIFIED` and `FAILED` are verdicts a check reached. `SELF-REPORTED` is a pass on the word of the loader alone, with nothing measuring it. `NOT VERIFIED`, `NOT CHECKED` and `UNKNOWN` are not passes. Press Enter to list the disks.
+2. Proofs, titled `What this boot proved`. Read what each proof found. `VERIFIED` and `FAILED` are verdicts a check reached. `SELF-REPORTED` is a pass on the loader word alone, with nothing measuring it. `NOT VERIFIED`, `NOT CHECKED` and `UNKNOWN` are not passes. Press Enter to list the disks.
 3. Disks, titled `Choose the disk`. Choose a disk with Up and Down, press `r` to look again, and press Enter.
-4. Confirm, titled `Everything on this disk will be erased`. Read what is erased and written, type the word of the disk, and press Enter. On a NØNOS disk whose data an update can keep, Confirm offers `Update NØNOS (keep my data)` and `Erase everything and install` instead, and on the update row it is titled `Your data volume will be kept` ([Update](update.md#update-and-keep-your-data)).
+4. Confirm, titled `Everything on this disk will be erased`. Read what is erased and written, type the disk word, and press Enter. On a NØNOS disk whose data an update can keep, Confirm offers `Update NØNOS (keep my data)` and `Erase everything and install` instead, and on the update row it is titled `Your data volume will be kept` ([Update](update.md#update-and-keep-your-data)).
 5. Writing, titled `Writing`. Watch the bar. Escape stops the write only until the new partition table starts, and leaves a disk with no partition table. An update writes no table: Escape stops it until its last write, and leaves the data as it was.
 6. Verifying, titled `Reading back`. Every sector written is read back and compared. This cannot be stopped.
 7. Done, titled `Installed`, or `Updated` after an update. Remove the USB stick, then press Enter to restart.
@@ -50,13 +50,13 @@ Some rows are not targets, and say why:
 - The stick this boot came from is left off the list, by the loader record of its partition.
 - A disk that holds a copy of the running loader, with no such record to tell it from the stick, reads `holds the loader this boot ran, so it may be the boot disk: not offered`.
 - A controller that gave no disk reads, for example, `SATA controller found, no disk on it (empty, or its driver did not start)`. Many laptops have a SATA controller with nothing on it beside an NVMe disk; that line is then expected and harmless.
-- A disk whose first sectors do not read reads `its first sectors did not read:` with the status of the driver, and `not offered`.
+- A disk whose first sectors do not read reads `its first sectors did not read:` with the driver status, and `not offered`.
 
 USB disks never appear: the list asks those three drivers only. While the list has nothing to install to, or a driver is missing, it looks again every two seconds, or after four times as long as the last look took when that is longer. Press `r` to look at once. With no disk and an Intel RST or VMD controller on the bus, the screen says `Intel RST/VMD is on: set the BIOS storage mode to AHCI (or turn VMD off), then boot this stick again.` It adds that a Windows already on the computer may need switching to AHCI first, or it will not start after the change.
 
 ## The confirmation word
 
-The Confirm screen names the disk again, says what erasing it destroys, lists every region it erases and writes, and shows the word to type beside the field: `the word is` and the word. The word is the last four characters of the serial of the disk, in lower case, when they are printable. Otherwise it is the bus name, `nvme`, `sata` or `virtio`, with the instance number after it past the first, as in `sata1`.
+The Confirm screen names the disk again, says what erasing it destroys, lists every region it erases and writes, and shows the word to type beside the field: `the word is` and the word. The word is the last four characters of the disk serial, in lower case, when they are printable. Otherwise it is the bus name, `nvme`, `sata` or `virtio`, with the instance number after it past the first, as in `sata1`.
 
 What you type is turned to lower case. Enter does nothing until the word matches and the plan for the disk is made, so no single key can start an erase.
 
@@ -67,7 +67,7 @@ The installer makes the whole plan when you choose the disk, and says on the Con
 | Message | Why |
 |---|---|
 | `the disk holds ...; NONOS needs a disk of at least ... (2177 MiB)` | the disk is smaller than 2177 MiB, the floor for every image whose boot files fit in 1 GiB |
-| `this disk uses 4096-byte blocks, and NONOS lays its partition table out in 512-byte ones, which firmware would not find here` | the logical blocks of the disk are not 512 bytes |
+| `this disk uses 4096-byte blocks, and NONOS lays its partition table out in 512-byte ones, which firmware would not find here` | the disk logical blocks are not 512 bytes |
 | `this boot store is still loading; choose the disk again` | the running store is not loaded yet, so what it carries is not all there |
 | `the kernel gave no entropy for the identifiers` and an errno | no randomness for the disk and partition GUIDs |
 | `that disk has no working driver` | the row is not a disk the installer can write |
@@ -91,13 +91,13 @@ The store carries, in this order, while it has room: setup answers and their mar
 
 The data volume is the encrypted part. The installer clears its key header and zeroes its header ring, so the first boot from the disk keys the volume with the TPM and formats it.
 
-The installer is not a secure wipe. It first wipes the old partition tables and the markers of the kernel, then writes the ESP, the zeroed header ring and key header, the store, the disk plan and the new tables, in that order. The rest of the data region is not overwritten: what the disk held there stays on it until the new volume writes over it. NONOS never reads those old bytes, but they are not destroyed.
+The installer is not a secure wipe. It first wipes the old partition tables and the kernel markers, then writes the ESP, the zeroed header ring and key header, the store, the disk plan and the new tables, in that order. The rest of the data region is not overwritten: what the disk held there stays on it until the new volume writes over it. NONOS never reads those old bytes, but they are not destroyed.
 
 ### What an update writes
 
 An update, `Update NØNOS (keep my data)` on the Confirm screen, writes less. It lays the same ESP over the `NONOS-ESP` the disk already has, and the new store over `NONOS-STORE`, and writes nothing to sectors 0 to 33, `NONOS-PLAN`, `NONOS-DATA` or the backup GPT: the table, its GUIDs, the disk plan, the key header and the data volume stay as they are. It first clears the first sectors of the ESP and the header of the store, then writes the ESP tables, directories and files, then the store with its header last, and the first sectors of the ESP last of all, so no firmware finds a volume to boot there until the update is whole. Its store carries what an install does, but the answers of the setup come from the store of the disk when they are there and check. Nothing else the old store held carries over, and neither the old store bytes nor the old ESP past what the update writes are destroyed. [Update](update.md) has the steps.
 
-The installer offers an update only on a disk whose table, extents and plan are the ones above, and whose key header says a new release opens the data volume: a passphrase, or a TPM key wrapped under the release-approved chain with the handover the installed system leaves when it is prepared. The ESP files of the new release must fit the `NONOS-ESP` there.
+The installer offers an update only on a disk whose table, extents and plan are the ones above, and whose key header says a new release opens the data volume: a passphrase, or a TPM key wrapped under the release-approved chain with the handover the installed system leaves when it is prepared. The new release ESP files must fit the `NONOS-ESP` there.
 
 ## How long it takes
 
@@ -109,7 +109,7 @@ The Done screen says `Remove the USB stick, then press Enter to restart.`
 
 1. Remove the USB stick.
 2. Press Enter. The machine restarts.
-3. If the machine does not start NONOS from the disk, choose that disk in the boot menu of the firmware.
+3. If the machine does not start NONOS from the disk, choose that disk in the firmware boot menu.
 
 The installer writes no firmware boot entry: the firmware finds the loader at the fallback path `EFI/BOOT/BOOTX64.EFI`. The installed disk shows the same boot menu as the stick, because it carries the same loader. The stick has to come out because the firmware may start it again instead of the disk. The kernel keeps the disk the loader was read from, and never another NONOS disk in its place: a boot from the stick is a stick session, amnesic and with setup, however the internal disk is set up. When the kernel cannot drive the stick, it reads the loader copy of the store of the stick, keeps nothing, and says `[BLOCK] the disk this boot came from is not driven` once on the serial console. The platform panel of the boot menu says which disk started: `STARTING FROM` is `USB STICK`, `INTERNAL DISK` for an NVMe or SATA disk, or `THIS DISK` for any other.
 

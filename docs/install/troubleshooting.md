@@ -12,7 +12,7 @@ Find the last thing the machine showed, then read its section.
 | `REFUSED HERE: NO` under a boot menu entry | [The boot menu says REFUSED HERE](#the-boot-menu-says-refused-here) |
 | `BOOT REFUSED` and a title | [The loader stops](#the-loader-stops) |
 | a notice band, such as `NONOS BOOT STOPPED` | [The kernel stops](#the-kernel-stops) |
-| the boot menu or the proofs panel of the loader, then a screen that never changes | [The kernel stops](#the-kernel-stops) |
+| the boot menu or the loader proofs panel, then a screen that never changes | [The kernel stops](#the-kernel-stops) |
 | a `[PROFILE]` line, or an app that does not open | [Programs that do not start](#programs-that-do-not-start) |
 | a message in setup, or a Wi-Fi join that fails | [Setup and Wi-Fi](#setup-and-wi-fi) |
 | a message in the installer | [The installer](#the-installer) |
@@ -34,7 +34,7 @@ log > boot-log.txt
 
 Not tested in this release.
 
-The kernel keeps that log on `standard`, `qemu` and development images. On a `standard` image it holds the lines only of the kernel, since no capsule writes to the console there. A `hardened` or `airgapped` image keeps nothing, and `log` prints `log: no line matches`. If `log` prints `log: the kernel would not hand over its log (this terminal needs AttestRead)`, this Terminal was not granted the log.
+The kernel keeps that log on `standard`, `qemu` and development images. On a `standard` image it holds the lines of the kernel itself only, since no capsule writes to the console there. A `hardened` or `airgapped` image keeps nothing, and `log` prints `log: no line matches`. If `log` prints `log: the kernel would not hand over its log (this terminal needs AttestRead)`, this Terminal was not granted the log.
 
 To report a machine, follow [Reporting a machine](../hardware/report.md).
 
@@ -69,7 +69,7 @@ A loader refusal shows `BOOT REFUSED`, a title, then three numbered parts: `WHAT
 | No kernel on this disk | no `EFI/nonos/kernel.bin` on the EFI partition | boot the stick you made, or write it again |
 | The kernel is not signed | the kernel carries no release signature | boot a sealed image |
 | The kernel signature does not match | Ed25519 and ML-DSA-65 did not both verify | write the stick again from one release: loader and kernel must match |
-| The STARK attestation of the kernel failed | the proof did not verify against the root this loader enrolled | use the loader and kernel of one release together |
+| The kernel STARK attestation failed | the proof did not verify against the root this loader enrolled | use the loader and kernel of one release together |
 | The kernel has no STARK attestation | this loader boots only an enrolled kernel | the same |
 | The kernel could not be read | its program headers did not load | the media may be damaged; write it again |
 | This kernel is older than allowed | its [rollback index](../overview/glossary-rollback-index.md#rollback-index) is below this machine [TPM floor](../overview/glossary-peer-list.md#rollback-floor); the reason reads `Rollback: tpm floor` and the two numbers | boot a release at least as new as the last one used here ([Update](update.md)) |
@@ -81,7 +81,7 @@ Three reasons, as the screen gives them:
 
 - `This CPU has no NX bit` or `This CPU addresses under 36 bits of physical memory`, under `Boot stopped`. The processor lacks a feature NONOS needs. If the firmware can turn NX off, check that it is on.
 - `Air-Gapped needs a TPM: its rollback floor keeps an older signed kernel from booting`, under `Boot stopped`, and the same for Hardened. Turn the TPM on, or pick another entry.
-- `Rollback floor could not be raised to index` and a number, on Hardened and Air-Gapped. The TPM did not take the new floor. Because the reason starts with `Rollback`, the title of the screen reads `This kernel is older than allowed`, though the kernel was not refused for its age. On other entries the loader only warns `Rollback floor not raised: an older kernel may still boot`.
+- `Rollback floor could not be raised to index` and a number, on Hardened and Air-Gapped. The TPM did not take the new floor. Because the reason starts with `Rollback`, the screen title reads `This kernel is older than allowed`, though the kernel was not refused for its age. On other entries the loader only warns `Rollback floor not raised: an older kernel may still boot`.
 
 The loader also has titles for each missing Secure Boot key, the TPM and the random source, but in this release every policy refusal reaches the screen as `Security policy enforcement failed`, so those titles are not shown.
 
@@ -156,7 +156,7 @@ When a write stops, the Stopped screen says whether the disk has a complete tabl
 | `[DATA] live boot:` and `no volume in memory` | a boot from the stick with too little free memory for the data volume in RAM |
 | `[VFS] refused persist: amnesic boot` | the Mode step chose Amnesic, so nothing is kept |
 
-The two `refused with EIO` lines print when a program, such as the model fetcher, asks for the volume. The lines of the kernel for the first two, `[DATA] no machine key` and `[DATA] the volume holds data this key cannot open`, go to its structured log, which nothing installs in this release, so they never print ([Logging](../kernel/logging.md#the-structured-log-and-the-debug-ring)). `[DATA] formatted a volume of` goes straight to the console and does print.
+The two `refused with EIO` lines print when a program, such as the model fetcher, asks for the volume. The lines of the kernel itself for the first two, `[DATA] no machine key` and `[DATA] the volume holds data this key cannot open`, go to its structured log, which nothing installs in this release, so they never print ([Logging](../kernel/logging.md#the-structured-log-and-the-debug-ring)). `[DATA] formatted a volume of` goes straight to the console and does print.
 
 ## Where this comes from
 
