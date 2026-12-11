@@ -9,7 +9,7 @@ later version. See <https://www.gnu.org/licenses/>.
 
 Every capability check the syscall table calls returns, on every token.
 
-A check is `grants` (membership in the token's list) and then `is_valid`,
+A check is `grants` (membership in the list of the token) and then `is_valid`,
 which reads the kernel clock when the token has an expiry. The clock,
 `time::timestamp_millis`, is opaque in the extraction: it is hardware. So the
 checks are proved under the one hypothesis `clock`, that reading the clock

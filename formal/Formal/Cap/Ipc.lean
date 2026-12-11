@@ -51,7 +51,7 @@ theorem ipcinv_init (P : Plat) : IpcInv P (init P) where
 
 /-! ### Steps that change no IPC state -/
 
-/-- Every slot outside the caller's table keeps what it names. -/
+/-- Every slot outside the table of the caller keeps what it names. -/
 def Keeps (s s' : St) (c : Pid) : Prop :=
   ∀ x k, x.pid ≠ c → s.lookup x = some k →
     ∃ k', s'.lookup x = some k' ∧ k'.obj = k.obj ∧ k'.kind = k.kind ∧
@@ -139,7 +139,7 @@ theorem ipcinv_of_same {P : Plat} {s s' : St} (J : IpcInv P s) (hp : s'.procs = 
   · intro q srv h; rw [hth] at h; rw [hre]; exact J.replyPair q srv h
   · intro p hp'; rw [M] at hp'; rw [hth, hre]; exact J.dead p hp'
 
-/-- A live process's thread: the caller of a step. -/
+/-- The thread of a live process: the caller of a step. -/
 theorem live_of_lookup {s : St} {x : Slot} {k : Cap} (h : s.lookup x = some k) :
     s.maskOf x.pid ≠ none := maskOf_of_lookup h
 
@@ -614,8 +614,8 @@ theorem reply_only_to_caller {P : Plat} {s : St} (hr : Reachable P s) {srv q : P
 theorem reply_once (s : St) (c q : Pid) (m : List Nat) : (replyPost s c q m).ipc.replyTo c = none := by
   show setF s.ipc.replyTo c none c = none; simp
 
-/-- **Every message is authorised.** A message a step puts in a process's inbox
-    is either the reply to that process's own call, or carries the badge of a
+/-- **Every message is authorised.** A message a step puts in a process inbox
+    is either the reply to the call of that process, or carries the badge of a
     Send capability its sender held, to an endpoint the receiver held a
     Receive capability to. -/
 theorem delivery_authorized {P : Plat} {s s' : St} (J : IpcInv P s) (st : Step P s s')

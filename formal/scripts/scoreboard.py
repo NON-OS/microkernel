@@ -14,20 +14,20 @@
 #   functions   every function symbol defined in the ELF (llvm-nm), split by
 #               the crate that owns it; with --dwarf-obj, also every function DWARF
 #               says has code in the image, inlined copies included
-#   sources     the files rustc compiled into it (cargo's dep-info .d file)
+#   sources     the files rustc compiled into it (cargo dep-info .d file)
 #   unsafe/asm  every unsafe block, unsafe fn, unsafe impl and asm macro in
 #               those files
 #   assumptions every row of verification/ASSUMPTIONS.md, by kind
 #
 # The numerators come from the proof trees:
-#   extracted   an Aeneas definition whose Source: line names the function's
-#               file and whose name ends in the function's name
+#   extracted   an Aeneas definition whose Source: line names the function
+#               file and whose name ends in the function name
 #   property    extracted, and named by a theorem in a *Refinement*.lean module
 #               other than the generated "wrapper is its method" floor
 #   formal      extracted, and named in a module that imports formal/
 #   spec        refined to a whole-kernel abstract specification: none exists
 #               yet, and the count says so rather than borrowing another tier
-#   tested      the function's file is included by #[path] into a *_proofs
+#   tested      the file of the function is included by #[path] into a *_proofs
 #               crate (unit tests, Kani or differential tests), not extracted
 #
 # Matching is by (module path, function name). A generic instantiated many
@@ -49,7 +49,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 KERNEL_CRATE = "nonos_kernel"
 STATUS_FILE = os.path.join(ROOT, "formal", "scoreboard-status.json")
 
-# seL4's open assumptions (docs.sel4.systems verified-configurations.md,
+# the open assumptions of seL4 (docs.sel4.systems verified-configurations.md,
 # 2026-10-24; sel4.systems/Verification/assumptions.html, 2026-08-28) and the
 # theorem, if any, by which NONOS closes each. A row moves to "closed" only by
 # naming a theorem that exists, is bound to running code and has a standard
@@ -93,7 +93,7 @@ def split_symbol(sym):
         self_ty = re.sub(r"<.*", "", self_ty).lstrip("&*").replace("mut ", "").replace("const ", "")
         parts = self_ty.split("::")
         if len(parts) < 2:
-            # a primitive or foreign self type: own it by the trait's crate
+            # a primitive or foreign self type: own it by the trait crate
             tr = (m.group(2) or "").split("::")
             return (tr[0] if tr and tr[0] else "?", "", parts[-1], fn)
         return (parts[0], "::".join(parts[1:-1]), parts[-1], fn)
@@ -140,7 +140,7 @@ def dwarf_functions(obj, elf):
     """Every function with code in the linked image, as {mangled: (name, file)}:
     each concrete subprogram in the post-LTO object whose symbol the final ELF
     still defines, and everything DWARF records as inlined into one of them,
-    at any depth. `file` is the subprogram's DW_AT_decl_file, which says
+    at any depth. `file` is the DW_AT_decl_file of the subprogram, which says
     whose code it is: a standard-library generic instantiated on a kernel
     type is declared in the library, not in the kernel. Code the linker
     discarded is not counted."""
@@ -227,7 +227,7 @@ def lean_module(path):
 
 def import_closure():
     """module -> every module it imports, directly or not, within the
-    extraction's Lean root."""
+    the Lean root of the extraction."""
     direct = {}
     for path in glob.glob(os.path.join(LEAN_ROOT, "**", "*.lean"), recursive=True):
         if "/.lake/" in path:
@@ -249,7 +249,7 @@ def import_closure():
 
 def extracted_functions():
     """(kernel file, fn) -> the Lean definition names Aeneas generated for it,
-    read from every generated module's doc comments and the `def` after each."""
+    read from every generated module doc comments and the `def` after each."""
     found = defaultdict(list)
     pat = re.compile(r"/-- \[([^\]]+)\]:\s*\n\s*Source: '([^']+)'[^\n]*?(?:\n[^\n]*?)*?-/\s*\n"
                      r"(?:@\[[^\]]*\]\s*\n)?(?:noncomputable |partial |private )*def\s+([^\s(:]+)")
@@ -272,14 +272,14 @@ def extracted_functions():
             if re.search(r":=\s*(?:do\s*)?sorry\s*$", body):
                 continue
             if "library/" in src or src.startswith("/rustc"):
-                continue  # Rust's own core and alloc, modelled by Aeneas, not kernel code
+                continue  # the core of Rust and alloc, modelled by Aeneas, not kernel code
             norm = os.path.normpath(src)
             i = norm.rfind("src/")
             if i < 0:
                 continue
             rel = norm[i:]
             if rel == "src/lib.rs" and "../" not in src:
-                continue  # the crate's own forwarding wrapper
+                continue  # the forwarding wrapper of the crate
             fn = re.split(r"::|\.", name)[-1]
             found[(rel, fn)].append(lean)
             DEFINED_IN[lean].add(lean_module(path))
@@ -471,7 +471,7 @@ def main():
         kroot = os.path.join(ROOT, "src") + os.sep
         for mangled, (name, decl) in found.items():
             if not name or not decl or not decl.startswith(kroot):
-                continue  # declared outside the kernel's src/: library code
+                continue  # declared outside the src/ of the kernel: library code
             key = (os.path.relpath(decl, ROOT), name)
             keys.add(key)
             own.setdefault(key, dem.get(mangled, mangled))
@@ -529,7 +529,7 @@ def main():
                      if (f, fn) not in own]
     # A name that appears in src/ only where a function of that name is
     # defined has no caller in any build: dead code, not code of another
-    # feature set. A name used elsewhere may still be another function's.
+    # feature set. A name used elsewhere may still be that of another function.
     uses, defs = Counter(), Counter()
     for path in glob.glob(os.path.join(ROOT, "src", "**", "*.rs"), recursive=True):
         text = re.sub(r"//[^\n]*", "", open(path, encoding="utf-8", errors="replace").read())

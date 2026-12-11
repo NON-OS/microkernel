@@ -18,7 +18,7 @@ alongside the rest is inflating its own number.
 This file exists so the two sets agree. Four of the six are closed here; a fifth,
 `generates_core_dump`, was too, until signal-delivery step 3 deleted it from the
 kernel and its theorems with it. The sixth, `program_header_bounds`, is closed in `ElfBoundsRefinement`, because its
-theorems carry four opaque standard-library calls this file's profile does not.
+theorems carry four opaque standard-library calls the profile of this file does not.
 
 `ct_lt_u32` is the one that matters. It is the function whose defect started the
 whole constant-time pass, and until now it was covered only at witnesses while
@@ -28,7 +28,7 @@ function returns one exactly when the first is below the second.
 
 That proof leans on `bv_decide`, which discharges the bitvector identity by SAT
 and checks the resulting LRAT certificate. The check runs as compiled code rather
-than in the Lean kernel, so it contributes trust beyond Lean's own three axioms.
+than in the Lean kernel, so it contributes trust beyond the three axioms of Lean.
 
 Stated precisely, because an earlier version of this paragraph was not. The
 tactic generates one axiom per theorem, named `<theorem>._native.bv_decide.ax_N`,
@@ -44,8 +44,7 @@ reduction adds nothing. This paragraph previously said three, which was true whe
 it was written and had stopped being true.
 
 None of it reaches the core corpus under `verification/lean`, and
-`proof-corpus-root.sh` still refuses to emit a root for anything outside Lean's
-own three, which is the claim the release identity makes.
+`proof-corpus-root.sh` still refuses to emit a root for anything outside the three of Lean, which is the claim the release identity makes.
 -/
 
 import NonosExtraction.Caps

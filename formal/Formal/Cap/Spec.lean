@@ -20,14 +20,14 @@ Two behaviours the design does not state are fixed here, because the
 properties depend on them:
 
 * `cap_delete` of a slot that has derived children re-links each child to the
-  deleted slot's own parent, as seL4's mapping database does. Leaving the link
+  deleted the parent of the slot, as the mapping database of seL4 does. Leaving the link
   dangling would let a revoke of the grandparent miss the children, and a later
   capability written into the reused slot would become their parent.
 * `cap_move` re-points every child of the moved slot at its new slot, for the
   same reason.
 
 Process exit requires the table to be empty: teardown deletes slot by slot
-first, so every child elsewhere is re-linked before its parent's table goes.
+first, so every child elsewhere is re-linked before the table of its parent goes.
 -/
 
 import Formal.Cap.State
@@ -76,8 +76,8 @@ def exitPost (s : St) (p : Pid) : St :=
 /-! ### IPC -/
 
 /-- A send meets a receiver blocked on the endpoint: the message and the
-    sender's badge are delivered; a call leaves the caller waiting for the
-    receiver's reply and gives the receiver its one-shot reply right. -/
+    the badge of the sender are delivered; a call leaves the caller waiting for the
+    receiver reply and gives the receiver its one-shot reply right. -/
 def deliverPost (s : St) (c r : Pid) (b : Badge) (m : List Nat) (call : Bool) : St :=
   { s with ipc := { s.ipc with
       inbox := setF s.ipc.inbox r (some (c, b, m))
@@ -116,7 +116,7 @@ def waitPost (s : St) (c : Pid) (o : ObjRef) : St :=
 /-! ### Memory objects and address spaces -/
 
 /-- `mem_create`: a new memory object over frames no object owns, and the root
-    capability to it in the caller's table. -/
+    capability to it in the table of the caller. -/
 def memCreatePost (s : St) (c : Pid) (o : ObjRef) (r : Rights) (h : Handle) (fs : List Nat) :
     St :=
   { createPost s c o .memoryObject r h with
@@ -181,13 +181,13 @@ def Lands (P : Plat) (s : St) (dst : Slot) (cls : Nat) : Prop :=
 inductive Step (P : Plat) : St → St → Prop
   /-- Object creation (`mem_create`, `as_create`, `thread_create`, endpoint and
       notification creation, and so on): a new object and the root capability
-      to it, full rights, in the caller's table. -/
+      to it, full rights, in the table of the caller. -/
   | create (s : St) (c : Pid) (o : ObjRef) (kind : Kind) (r : Rights) (h : Handle) :
       s.created o = none → kind ≠ .process →
       Lands P s ⟨c, h⟩ (P.classOf o kind) →
       s.ipc.th c = .running →
       Step P s (createPost s c o kind r h)
-  /-- `cap_copy(src, rights)`: a derived copy within the caller's own table.
+  /-- `cap_copy(src, rights)`: a derived copy within the table of the caller.
       Capabilities reach another process only by IPC transfer. -/
   | copy (s : St) (c : Pid) (hs : Handle) (k : Cap) (hd : Handle) (r : Rights) :
       s.lookup ⟨c, hs⟩ = some k → Within r k.rights →
@@ -213,7 +213,7 @@ inductive Step (P : Plat) : St → St → Prop
       Lands P s dst (P.classOf k.obj k.kind) →
       s.ipc.th c = .running →
       Step P s (derivePost s ⟨c, hs⟩ dst k k.rights k.badge)
-  /-- `cap_move(src, dst)`: to another slot of the caller's own table. -/
+  /-- `cap_move(src, dst)`: to another slot of the table of the caller. -/
   | move (s : St) (c : Pid) (hs : Handle) (k : Cap) (hd : Handle) :
       s.lookup ⟨c, hs⟩ = some k →
       Lands P s ⟨c, hd⟩ (P.classOf k.obj k.kind) →
@@ -229,8 +229,8 @@ inductive Step (P : Plat) : St → St → Prop
       s.lookup ⟨c, h⟩ = some k → RevokePost s s' ⟨c, h⟩ →
       s.ipc.th c = .running →
       Step P s s'
-  /-- `process_create`: the child's class mask is what was verified, cut by the
-      creator's mask and the ceiling; the creator gets the root Process
+  /-- `process_create`: the class mask of the child is what was verified, cut by the
+      creator mask and the ceiling; the creator gets the root Process
       capability. -/
   | spawn (s : St) (c : Pid) (m : Caps) (child : Pid) (verified : Caps) (o : ObjRef) (r : Rights)
       (h : Handle) :
@@ -277,7 +277,7 @@ inductive Step (P : Plat) : St → St → Prop
       s.ipc.th c = .running → s.lookup ⟨c, h⟩ = some k → k.kind = .notification →
       has k.rights P.signalRight = true →
       Step P s (signalPost s k.obj bits)
-  /-- `wait`: take and clear a notification's pending bits. -/
+  /-- `wait`: take and clear the pending bits of a notification. -/
   | wait (s : St) (c : Pid) (h : Handle) (k : Cap) :
       s.ipc.th c = .running → s.lookup ⟨c, h⟩ = some k → k.kind = .notification →
       has k.rights P.waitRight = true →

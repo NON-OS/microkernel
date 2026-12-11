@@ -2,8 +2,8 @@
 
 The `verification/lean` tree is the specification and proof layer of the NONOS
 microkernel. It is a Lean 4 development, built with `lake`, that states the
-kernel's security properties as theorems and proves them by machine. A clean
-`lake build` means every theorem in the tree has been checked by Lean's kernel.
+kernel security properties as theorems and proves them by machine. A clean
+`lake build` means every theorem in the tree has been checked by the kernel of Lean.
 Nothing is left as `sorry`, and the axiom closure of every flagship theorem is
 printed as evidence, so a reader can see exactly what each proof rests on.
 
@@ -26,7 +26,7 @@ between them, with the trusted computing base named rather than hidden.
    |  predicates + operations|
    +-------------------------+
              |
-             |   lake build      every theorem checked by Lean's kernel
+             |   lake build      every theorem checked by Lean kernel
              v
    +-------------------------+
    |  theorems               |   400+, zero sorry
@@ -45,7 +45,7 @@ the real implementation, not a paraphrase of it. The specification layer models
 each subsystem as a small state machine over `Nat` and `Prop`. The theorems are
 the security properties, proved against those models. `#print axioms` reports
 the exact set of axioms each proof depends on, and that set is never anything
-but Lean's own three.
+but the three of Lean.
 
 
 ## Layers, in the l4v sense
@@ -127,7 +127,7 @@ the axioms the proof depends on. The whole file is expected to name at most:
    Quot.sound           soundness of quotients
 ```
 
-These are Lean's three standard axioms. Many theorems here depend on fewer, and
+These are the three standard axioms of Lean. Many theorems here depend on fewer, and
 some on none. What never appears is `sorryAx`, the marker Lean inserts wherever
 a `sorry` stands in for a missing proof. The continuous integration job greps
 the profile output for `sorryAx` and fails the build if it finds one, so an
@@ -154,7 +154,7 @@ themselves proved here, from the standard axioms, in `Nonos/Stark/`.
    on these axioms, with no sorry
 ```
 
-The evidence is not a claim in a README. It is the output of Lean's own kernel,
+The evidence is not a claim in a README. It is the output of the kernel of Lean,
 captured per commit and kept as a build artifact.
 
 
@@ -166,7 +166,7 @@ captured per commit and kept as a build artifact.
    lake env lean AxiomProfile.lean  # the axiom closure of each flagship theorem
 ```
 
-The toolchain is pinned in `lean-toolchain`. The development uses only Lean's
+The toolchain is pinned in `lean-toolchain`. The development uses only Lean
 core library, no mathlib, so any machine with the pinned Lean reproduces the
 result without fetching a proof library.
 

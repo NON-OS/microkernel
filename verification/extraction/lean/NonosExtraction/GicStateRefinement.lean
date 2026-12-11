@@ -56,7 +56,7 @@ holding zero, the value a reader sees before `set_bases` has run.
 Aeneas leaves `AtomicU64::new`, `load` and `store` opaque and threads no memory
 through `Result`, so nothing here can establish that a load returns what an
 earlier store wrote, that the `Release`/`Acquire` pair orders the stores before a
-reader's later device accesses, or even that the statics are distinct objects: in
+the later device of reader accesses, or even that the statics are distinct objects: in
 this model the three base cells are all the value `AtomicU64::new(0)` and cannot
 be told apart. What the theorems pin down is the program text the memory model
 acts on: which argument goes to which cell, in which order, and with which

@@ -6,10 +6,10 @@ AGPL-3.0-or-later
 
 # Binding the proof corpus into the boot attestation
 
-The kernel's self-attestation checks, at boot, that the image about to run is
+The kernel self-attestation checks, at boot, that the image about to run is
 the one enrolled under the trusted root: the bootloader builds the context
 `blake3(image) || boot_epoch`, makes it a leaf with `nonos-attest-path`, and folds
-the trailer's path to the compiled-in root. There is no proof system in it.
+the path of the trailer to the compiled-in root. There is no proof system in it.
 
 This design depends on that. While the gate was a public-leaf STARK, the context
 was transcript salt and building a trailer took no secret, so anyone could make a
@@ -32,7 +32,7 @@ change with a build and a boot to prove it.
   `verification_root`.
 - The CI Lean job runs it as a gate, so the root is already trustworthy.
 - `nonos-stark-enroll/src/context.rs::kernel_context` builds the kernel
-  attestation context as `blake3(image) || BOOT_EPOCH`, and the bootloader's
+  attestation context as `blake3(image) || BOOT_EPOCH`, and the bootloader
   `kernel_verify/stark_attest.rs` builds the same bytes.
 
 ## The change

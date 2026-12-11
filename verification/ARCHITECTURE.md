@@ -15,7 +15,7 @@ refines that model is a separate question, and usually an unanswered one. That
 gap is where real defects live.
 
 NØNOS is verified on the other side of that gap. The proofs run the actual
-`src/` and capsule source, included unmodified through Rust's `#[path]`
+`src/` and capsule source, included unmodified through Rust `#[path]`
 mechanism, and check it against the properties we care about. Where a property
 is naturally stated as an abstract theorem, we state it in Lean and then show,
 with a second proof over the real code, that the implementation satisfies it. The
@@ -29,8 +29,8 @@ talks to untrusted peripherals and networks.
 
 - The bytes of any capsule image, its signature, and its ELF headers.
 - The bytes of any network packet the system receives.
-- The bytes any peripheral returns, including a USB device's descriptors and a
-  storage device's identify structure.
+- The bytes any peripheral returns, including a USB device descriptors and a
+  the identify structure of storage device.
 - The arguments any userspace process passes across the syscall boundary.
 - The contents of a persisted anti-rollback record, subject to the monotonic
   counter the TPM enforces.
@@ -71,11 +71,11 @@ same property on the implementation, so the model connects to what runs. See
 For every property that has both a specification and an implementation proof,
 the two are linked by name. The Lean theorem `AntiRollback.no_rollback_after_boot`
 states that once a version boots, no strictly older version is ever accepted
-again. The tests in `boot_proofs` hold the real loader's TPM floor to it: the
+again. The tests in `boot_proofs` hold the TPM floor of the real loader to it: the
 floor is raised only after a kernel is verified and never lowered, a counter the project deletes reads above its old floor when defined again, and the floor rule
 refuses an index below it in every profile. The Lean theorem `Capability.attenuate_confines` states that an
 attenuated token grants nothing the parent lacked; the Verus proof in
-`capabilities.rs` proves the kernel's `bits & mask` operation implements it. The
+`capabilities.rs` proves the kernel `bits & mask` operation implements it. The
 mapping is recorded in `verification/lean/README.md`.
 
 The result is a refinement chain: an abstract security theorem in Lean, refined
@@ -156,7 +156,7 @@ and authorization boundary:
 
 ### IPC and paging
 
-The Verus crate proves the kernel's IPC length gate (zero rejected, oversized
+The Verus crate proves the IPC length gate of the kernel (zero rejected, oversized
 rejected, accepted lengths bounded, send and reply sharing one gate) and the
 page-permission encoding (present, writable, user, and no-execute bits matching
 their permissions, no W+X under a non-violating permission, and permission
@@ -187,7 +187,7 @@ more bindings than its fixed cap.
 
 The same pattern covers the other storage and transport drivers. The crate
 `userland/nvme_proofs` proves the NVMe command bounds and that the identify
-page parsers stay inside device-returned buffers, and runs the driver's
+page parsers stay inside device-returned buffers, and runs the driver
 enable, disable and completion waits against scripted hostile controllers:
 each ends in bounded time, succeeds only on what the spec allows, and keeps
 every doorbell and ring index in range. The crate
@@ -294,9 +294,9 @@ here exactly as it is everywhere else in this document.
 ## Findings
 
 Writing the proofs surfaced two defects in the kernel ZK verifier, both fixed in
-the same change that added the proof that catches them. The PLONK verifier's
+the same change that added the proof that catches them. The PLONK verifier
 `ct_is_all_zero` returned one for an all-zero input but `0xFE` otherwise, so the
-verifier's `1 - ct_is_all_zero(commitment)` underflowed for any nonzero
+verifier `1 - ct_is_all_zero(commitment)` underflowed for any nonzero
 commitment: a panic in debug, and in release a wrapped value that corrupts the
 validity flag. The range verifier accepted a degenerate zero-bit proof, in which
 the structure checks pass vacuously and no bit proofs are examined, so attacker

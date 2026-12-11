@@ -9,8 +9,8 @@ later version. See <https://www.gnu.org/licenses/>.
 
 The root of the extraction library, so `lake build` builds all of it.
 
-Lake's default target builds this module, and for a while it listed five of the
-library's modules while more existed. The ones it left out were never elaborated:
+The default target of Lake builds this module, and for a while it listed five of the
+the modules of the library while more existed. The ones it left out were never elaborated:
 `lake build` reported success without checking them, and so did the CI job that
 runs it. Every generated and refinement module belongs here, because one that is
 not imported below is checked by nothing.

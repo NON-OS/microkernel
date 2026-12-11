@@ -12,7 +12,7 @@ CapTable/Funs.lean. Do not edit: run the script.
 
 The capability indices, read off the declaration order, and the tactic every
 row runs: unfold the extracted table and the token checks down to membership
-in the token's list, evaluate the model's table entry, and compare.
+in the list of the token, evaluate the table entry of the model, and compare.
 -/
 
 import NonosExtraction.CapTableRefinementLemmas
@@ -72,9 +72,9 @@ open nonos_x_cap_table
 @[simp] theorem idx_RawNetInject : idx .RawNetInject = 46 := rfl
 @[simp] theorem idx_RawNetCapture : idx .RawNetCapture = 47 := rfl
 
-/-- One row: the extracted table against the model's entry, for a token
+/-- One row: the extracted table against the entry of the model, for a token
     whose validity is `is_valid_spec`. The row hands it the entry, checked
-    against the model's table by `rfl`. -/
+    against the table of the model by `rfl`. -/
 macro "cap_row" h:term "," hp:term : tactic =>
   `(tactic| (simp [capabilities.token.types.authority_admin.CapabilityToken.can_device_enum,
       capabilities.token.types.authority_admin.CapabilityToken.can_set_time,

@@ -45,12 +45,12 @@ contract the code owes. Moving an entry to level 2 or 1 is tracked work.
 | `Loader` | `src/elf` loader | `userland/kernel_proofs` (segment bounds) |
 | `Syscall` | `src/syscall` numbers | `userland/kernel_proofs` (decode totality and registry agreement) |
 
-The proof crates run in CI: `.github/workflows/verify.yml` runs each crate's
+The proof crates run in CI: `.github/workflows/verify.yml` runs each crate
 `cargo test` and clippy, and a Kani job runs the model checks for all inputs.
 
 ### Constants
 
-A level 3 module states the kernel's constants as its own Lean literals, so
+A level 3 module states the kernel constants as its own Lean literals, so
 the two agree only until someone edits one of them. `mechanism_proofs`
 includes the real constant definitions by `#[path]` and holds them against the
 numbers the specifications quote, in `constants_tests.rs`. Editing
@@ -84,10 +84,10 @@ kernel subsystem it abstracts. The mechanical tie to that code is the backlog.
 | `Reaper` | the process table |
 | `Rng` | entropy under `src/crypto` |
 | `Endpoint` | IPC endpoints |
-| `Fd`, `Vfs` | none: the kernel's descriptor tables and VFS they modelled were deleted from `src/fs`, which now holds only the storage capsules' kernel side |
+| `Fd`, `Vfs` | none: the kernel descriptor tables and VFS they modelled were deleted from `src/fs`, which now holds only the storage capsules' kernel side |
 | `TokenBucket` | rate limiting in the network path |
 | `Quota`, `Nonce` | none: the resource token they were bound to had no caller and was deleted |
-| `Mmio` | the broker's window check in `src/hardware/broker/mmio/window.rs`. It was bound to `validate_mmio_region` in `src/drivers/security`, which nothing called and which was deleted |
+| `Mmio` | the window check of the broker in `src/hardware/broker/mmio/window.rs`. It was bound to `validate_mmio_region` in `src/drivers/security`, which nothing called and which was deleted |
 | `Priority` | run-queue selection in `src/process/scheduler/selection`. It was bound to `SchedAttr::effective_priority` in a policy registry nothing consulted, which was deleted |
 | `Interval`, `Vma` | `Vma::overlaps` and `Vma::contains` in `src/process/address_space/types.rs`. They were bound to `src/memory/region/overlap.rs`, which no live code called and which was deleted; `types.rs` pulls in paging and the frame allocator, so the range test has to move to a file of its own before it can be `#[path]`-included |
 | `Cow` | copy-on-write pages |

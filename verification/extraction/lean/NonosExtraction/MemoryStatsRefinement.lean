@@ -105,7 +105,7 @@ theorem init_stores_its_argument_in_the_counter_total_bytes_reads
 /-- `add_used` is one relaxed `fetch_add` of its argument on the atomic that
     `used_bytes` loads. The previous value is dropped and there is no checked
     arithmetic, so the call has no failure of its own for any byte count,
-    `u64::MAX` included; what happens at the top of the word is the atomic's
+    `u64::MAX` included; what happens at the top of the word is the atomic
     business, and it wraps. -/
 theorem add_used_adds_its_argument_to_the_counter_used_bytes_reads
     (a : core.sync.atomic.Atomic Std.U64 (core.sync.atomic.private.Align8 Std.U64))

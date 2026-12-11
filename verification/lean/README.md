@@ -1,6 +1,6 @@
 # NØNOS Lean specification proofs
 
-Lean 4 proofs of NØNOS's **abstract security theorems**. They are the top of a
+Lean 4 proofs of NØNOS **abstract security theorems**. They are the top of a
 refinement chain: Lean states and proves the property about a mathematical
 model, and the code-level proofs elsewhere in this repository discharge that
 same property on the implementation that actually runs.
@@ -22,7 +22,7 @@ models only, level 3 in `REFINEMENT.md`, which lists which is which.
 
 | Lean theorem | Refined onto the code by |
 |---|---|
-| `AntiRollback.update_never_lowers_floor`, `no_rollback_after_boot` | `nonos-bootloader/boot_proofs`: the loader's TPM floor read and raise against a TPM scripted to the specification (raise never lowers; an undefined counter reads above its old floor), `floor_rule` per profile; the same files on swtpm in `userland/tpm_enroll_proofs` |
+| `AntiRollback.update_never_lowers_floor`, `no_rollback_after_boot` | `nonos-bootloader/boot_proofs`: the TPM floor of the loader read and raise against a TPM scripted to the specification (raise never lowers; an undefined counter reads above its old floor), `floor_rule` per profile; the same files on swtpm in `userland/tpm_enroll_proofs` |
 | `Capability.grant_adds` / `revoke_drops` / `attenuate_confines` | `verification/verus/src/capabilities.rs` (Verus over the bit ops) |
 | `Isolation.no_wx_page` | `userland/kernel_proofs` W^X (`to_pte_flags`, runnable + Kani) |
 | `Isolation.accepted_stays_in_user_space` | `userland/kernel_proofs` user-copy (`check_range`, runnable + Kani) |
@@ -47,14 +47,14 @@ models only, level 3 in `REFINEMENT.md`, which lists which is which.
 | `Stark.Attest.accepted_leaf_is_enrolled` / `a_proof_for_one_capsule_is_rejected_for_another` | `userland/stark_proofs` `air_tests.rs` (`an_enrolled_capsule_attestation_is_accepted`, `attestation_is_denied_for_a_different_capsule_or_root`); composes Merkle binding + Fiat-Shamir binding |
 | `Stark.Fri.enough_folds_reach_a_constant` / `a_mismatched_final_layer_is_rejected` | `userland/stark_proofs` `fri_tests.rs` (honest low-degree verifies, high-degree rejected) + the `FinalLayerConstant` AIR in `recursive_verifier_tests.rs` |
 | `Stark.Fold.eval_split` / `evens_length` / `odds_length` | the FRI split identity `f(x) = f_even(x^2) + x f_odd(x^2)` and the coefficient halving that makes folding shrink the degree; `userland/stark_proofs` `fri_tests.rs` |
-| `Stark.Fold.the_honest_fold_reaches_a_constant` | the concrete form of the FRI conclusion on the real polynomial: a word of length at most `2^r` folded `r` times is a single coefficient, binding `Fri.enough_folds_reach_a_constant`'s abstract bound to the actual iterated fold |
+| `Stark.Fold.the_honest_fold_reaches_a_constant` | the concrete form of the FRI conclusion on the real polynomial: a word of length at most `2^r` folded `r` times is a single coefficient, binding `Fri.enough_folds_reach_a_constant` abstract bound to the actual iterated fold |
 | `Stark.Lookup.non_table_value_has_zero_multiplicity` / `present_value_has_positive_multiplicity` | `userland/stark_proofs` `air_tests.rs` (`an_out_of_table_value_is_rejected`, `the_lookup_is_sound_under_a_transcript_challenge`) |
 | `Stark.Permutation.perm_preserves_count` / `a_missing_value_is_not_a_permutation` | `userland/stark_proofs` `air_tests.rs` (`a_permutation_argument_verifies`, `a_non_permutation_is_rejected`) |
 | `Stark.RunningSum.final_is_total` / `conservation` / `follows_pins_the_trace` | the additive accumulator value conservation rests on: the column ends at its total (boundary check reads the sum), and the per-row transition constraints pin the trace given its start; gives `sum(inputs) = sum(outputs) + fee` with no inflation, the shielded-pool value gate |
-| `Stark.NullifierSet.a_recorded_nullifier_cannot_be_respent` / `spend_only_grows` | double-spend soundness as a state machine over the spent set: a fresh nullifier is recorded, a spent one is rejected, the set only grows, and a recorded nullifier can never be spent again; no note is spent twice, the pool's balance-safety guard |
+| `Stark.NullifierSet.a_recorded_nullifier_cannot_be_respent` / `spend_only_grows` | double-spend soundness as a state machine over the spent set: a fresh nullifier is recorded, a spent one is rejected, the set only grows, and a recorded nullifier can never be spent again; no note is spent twice, the pool balance-safety guard |
 | `Stark.Pool.every_reachable_pool_is_solvent` | the solvency capstone: the held balance exactly backs the shielded total after any sequence of deposits and withdrawals, with withdraw gated through the nullifier guard; the on-chain solvency invariant an auditor demands, proven over all traces |
 | `Stark.AssociationSet.an_excluded_deposit_cannot_pass` / `the_registry_only_grows` | decentralized compliance without a gatekeeper: a withdrawal accepted against a set that excludes a commitment cannot be a spend of it (choosing a clean set proves clean funds without deanonymizing), and the registry of published sets is append-only and permissionless so no publisher can censor another or invalidate an old proof |
-| `Stark.Commitment.commitment_binds_value` / `distinct_values_distinct_commitments` | the note commitment fixes the amount: under the hash's injectivity (its collision resistance, a named hypothesis discharged by the Poseidon KATs) equal commitments force equal values, so a deposit cannot be reopened to a different amount |
+| `Stark.Commitment.commitment_binds_value` / `distinct_values_distinct_commitments` | the note commitment fixes the amount: under the injectivity of the hash (its collision resistance, a named hypothesis discharged by the Poseidon KATs) equal commitments force equal values, so a deposit cannot be reopened to a different amount |
 | `Stark.FeeRouter.route_conserves` / `an_accepted_fee_is_within_cap` | revenue integrity: the three fee shares sum to exactly the fee (no mint, no leak), and any fee governance sets is at or below the hard cap, so it cannot rug users by raising the rate |
 | `Stark.RootWindow.a_pushed_root_is_accepted` / `the_window_never_exceeds_the_cap` | the recent-roots window so proofs and deposits do not race: a freshly committed root is accepted, the buffer is bounded by its cap and ages deterministically, and only committed roots verify |
 | `Stark.Staking.rewards_never_exceed_fees` | the no-inflation invariant of staking, over all traces: total rewards distributed never exceed total fees funded, so yield is a claim on real revenue and nothing is minted |

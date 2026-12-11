@@ -2,7 +2,7 @@
 
 This directory makes the refinement between the Lean specification and the
 kernel machine-checked instead of nominal. The pipeline lowers the real kernel
-source to Lean through the compiler's own MIR and proves the security semantics
+source to Lean through the MIR of the compiler and proves the security semantics
 about the result:
 
 ```

@@ -10,7 +10,7 @@ later version. See <https://www.gnu.org/licenses/>.
 Real definitions of the Rust standard-library functions kernel code calls and
 Aeneas does not model. Without these, Aeneas declares each one an axiom in
 every module that calls it, and no theorem about the caller can have a
-standard axiom closure. Each definition follows the function's documented
+standard axiom closure. Each definition follows the function documented
 behaviour in core, and each carries the specification `step` uses.
 -/
 import Aeneas
@@ -18,7 +18,7 @@ open Aeneas Aeneas.Std Result
 
 namespace NonosExtraction.Std
 
-/-- Saturating multiplication: the product, or the type's maximum. -/
+/-- Saturating multiplication: the product, or the maximum of the type. -/
 def satMul {ty : UScalarTy} (x y : UScalar ty) : UScalar ty :=
   ⟨BitVec.ofNat _ (Min.min (UScalar.max ty) (x.val * y.val))⟩
 
@@ -37,7 +37,7 @@ def nextPow2Nat (n : Nat) : Nat :=
 
 /-- `next_power_of_two`. The kernel builds with overflow checks, and core marks
     this function `#[rustc_inherit_overflow_checks]`, so a result past the
-    type's maximum is a panic, not the wrap-to-zero of an unchecked build. -/
+    the maximum of the type is a panic, not the wrap-to-zero of an unchecked build. -/
 def nextPow2 {ty : UScalarTy} (x : UScalar ty) : Result (UScalar ty) :=
   if nextPow2Nat x.val ≤ UScalar.max ty then ok ⟨BitVec.ofNat _ (nextPow2Nat x.val)⟩
   else fail .panic
@@ -167,7 +167,7 @@ def core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_r
   simp [core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual]
 
 /-- `RangeInclusive::contains`: `start <= item` and `item <= end`, where an
-    exhausted range's end bound is exclusive (`RangeBounds::end_bound` returns
+    the end of exhausted range bound is exclusive (`RangeBounds::end_bound` returns
     `Excluded(end)` once the iterator has yielded its last element). -/
 @[rust_fun "core::ops::range::{core::ops::range::RangeInclusive<@Idx>}::contains"]
 def core.ops.range.RangeInclusive.contains {Idx : Type} {U : Type}
@@ -233,7 +233,7 @@ def core.option.Option.Insts.CoreCmpPartialEqOption.eq {T : Type}
   | some x, some y => inst.eq x y
   | _, _ => Aeneas.Std.Result.ok false
 
-/-- `Option`'s `ne` is the trait's default, the negation of `eq`. -/
+/-- `Option` `ne` is the default of the trait, the negation of `eq`. -/
 @[rust_fun
   "core::option::{core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>}::ne"]
 def core.option.Option.Insts.CoreCmpPartialEqOption.ne {T : Type}
@@ -269,7 +269,7 @@ closure; `step` then proves the closure at each call site. -/
 
 namespace NonosExtraction.Std
 
-/-- Element-wise slice equality with Rust's short-circuit order. -/
+/-- Element-wise slice equality with Rust short-circuit order. -/
 def listEq {T U : Type} (inst : core.cmp.PartialEq T U) : List T → List U → Result Bool
   | [], [] => .ok true
   | a :: xs, b :: ys => do

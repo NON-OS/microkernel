@@ -40,7 +40,7 @@ name = "Policy"
 [[lean_lib]]
 name = "CapTable"
 
-# The allowlist's bitmap and its per-call decision, translated split with the
+# The allowlist bitmap and its per-call decision, translated split with the
 # registry index opaque.
 [[lean_lib]]
 name = "Allowlist"

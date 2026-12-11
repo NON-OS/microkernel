@@ -38,14 +38,14 @@ theorem the_sys_battery_status_wrapper_is_its_method (a : Std.U64) :
 /-! ### What the battery call answers when nothing has reported
 
     `MkBatteryStatus` returns a charge from a fresh report of the ACPI capsule,
-    and otherwise a negative errno: `ERRNO_NODEV` when the firmware's tables
+    and otherwise a negative errno: `ERRNO_NODEV` when the firmware tables
     declare no battery, `ERRNO_NOTSUP` when a battery is declared or the kernel
     cannot tell, and `ERRNO_INVAL` for a form other than 0 (percentage) and 1
     (the whole report). The crate models the machine where nothing reports: the
-    fresh report is always absent and the firmware's verdict on the tables is not
+    fresh report is always absent and the verdict of the firmware on the tables is not
     known. So these theorems say what the call does with no number to give: it
     never invents one. They cannot say what it answers from a fresh report; that
-    path is the ACPI capsule's and is not extracted here.
+    path is the ACPI capsule and is not extracted here.
 -/
 
 /-- Forms 0 and 1, with nothing reporting, never answer with a number that is not

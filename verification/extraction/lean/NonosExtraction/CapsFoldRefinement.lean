@@ -9,15 +9,15 @@ later version. See <https://www.gnu.org/licenses/>.
 
 The folder, on the extracted code.
 
-`fold_caps` turns a table of capabilities into a token word: it ORs each entry's
+`fold_caps` turns a table of capabilities into a token word: it ORs each entry
 bit into an accumulator. `caps_to_bits` is `fold_caps` from zero, and it is how a
-capsule's declared capabilities become the word the kernel checks, so a table
+the declared capabilities of capsule become the word the kernel checks, so a table
 entry whose bit went missing here would be a capability the capsule asked for and
 never held, and an entry that set a bit it does not own would be authority nobody
 granted.
 
 `fold_caps_spec` is the whole content: the extracted loop computes the fold of
-the table's bits into the starting word. `folding_grants_exactly` is what a caller
+the table bits into the starting word. `folding_grants_exactly` is what a caller
 relies on: the word it returns grants a capability exactly when the starting word
 already granted it or the table lists it, and nothing else. `folding_then_resolving`
 closes the loop with the resolver in `CapsComplete`: fold a table from the empty
@@ -25,7 +25,7 @@ word and resolve the result against the same table, and every entry comes back.
 
 What these theorems do not say: that a table is the whole enumeration. The table is
 an argument, and `Capability::all` is a static Charon leaves opaque; that it is
-complete is the `capability_table!` macro's job, as `CapsComplete` states.
+complete is the `capability_table!` macro job, as `CapsComplete` states.
 -/
 
 import NonosExtraction.Caps
@@ -107,7 +107,7 @@ theorem idx_inj {a b : Cap} (h : idx a = idx b) : a = b := by
 
 /-! ### What the folder is supposed to return -/
 
-/-- The table's bits ORed into a starting word, in table order. This is the
+/-- The bits of the table ORed into a starting word, in table order. This is the
     specification; the extracted loop is connected to it below. -/
 def folded (table : List Cap) (acc : Nat) : Nat :=
   table.foldl (fun a c => a ||| 2 ^ idx c) acc
@@ -200,7 +200,7 @@ theorem fold_caps_loop_spec (table : Slice Cap) (acc : Std.U64) (i : Std.Usize)
       simp
   · exact ⟨Nat.le_refl _, hi, by simp [folded]⟩
 
-/-- The folder returns the table's bits ORed into the starting word.
+/-- The folder returns the bits of the table ORed into the starting word.
 
     About the extracted definition, which is the real `fold_caps` lowered from the
     MIR rustc compiles, not a model of it. -/

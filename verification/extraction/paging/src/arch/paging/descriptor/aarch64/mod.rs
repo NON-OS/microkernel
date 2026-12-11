@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 // The aarch64 backend. `read.rs` reads its bit positions through `super::bits`
 // and `build.rs` reads the neutral flags through `super::super::flags`, so all
-// three files are mirrored and the module graph matches the kernel's.
+// three files are mirrored and the module graph matches those of the kernel.
 // `build.rs` picks its MAIR slot through `super::memory_type`, which names
 // `crate::arch::aarch64::mmu::MemoryType`, so that file is mounted too. It is
 // private, as in the kernel: nothing outside this backend calls it.

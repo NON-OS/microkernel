@@ -16,8 +16,8 @@ know is refused with UnsupportedFlags before any device state is consulted.
 
 The extracted `validate_msix_request` calls `Option::ok_or` on the later
 device-handle path, which Aeneas models as an opaque axiom; because that call is
-in the function's definition, every theorem about it carries that one Aeneas
-axiom in its closure alongside Lean's standard three, even a proof like this one
+in the definition of the function, every theorem about it carries that one Aeneas
+axiom in its closure alongside Lean standard three, even a proof like this one
 that returns before reaching it. It is a faithful stand-in for the core method,
 not a `sorry`.
 -/

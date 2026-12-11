@@ -11,7 +11,7 @@ with 978 entry points: 13 hand-built, 129 made by
 `tools/extraction/sweep.py` under `sweep/`. `tools/ratchets/proven_functions.py`
 counts all 978 as carrying a proof, 492 of them with a property beyond the
 theorem that the forwarding wrapper equals its method. Each crate mirrors the
-kernel's module paths with `#[path]` so the included files find each other at
+the module paths of kernel with `#[path]` so the included files find each other at
 the paths they already use, and each one holds no lock, no atomic and no
 hardware access.
 
@@ -52,12 +52,12 @@ test
 `kernel_proofs::elf_tests::program_header_table_never_overflows_or_escapes_the_file`
 still runs.
 
-`select_caps` was written with iterator adapters, which are outside Aeneas's
+`select_caps` was written with iterator adapters, which are outside Aeneas
 supported fragment, so it could not be extracted at all; it takes its table as
 an argument and walks it now, and `CapsComplete.lean` proves the resulting loop
 against a specification. `Capability::all` is a static, so Charon leaves it
 opaque: the resolver is proven faithful to the table it is handed, and that the
-table is the whole enumeration is the `capability_table!` macro's job, checked
+table is the whole enumeration is the `capability_table!` macro job, checked
 at compile time by `guard.rs`. The unsafe hardware glue is out of extraction
 scope by design and remains under Kani and Verus.
 

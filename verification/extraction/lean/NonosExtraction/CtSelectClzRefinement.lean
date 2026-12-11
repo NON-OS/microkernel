@@ -22,7 +22,7 @@ the operands with it. The theorems below say each returns its first operand on
 width each time, and a final one-bit step. `ct_is_zero_u64` calls
 `u64::wrapping_neg`, which the extraction leaves opaque, so no statement about
 either can be proven outright. Every theorem that needs it takes the Rust
-meaning of `wrapping_neg`, two's complement negation, as the hypothesis `hneg`,
+meaning of `wrapping_neg`, the complement negation of two, as the hypothesis `hneg`,
 the way `ElfBoundsRefinement` takes `Option::ok_or`. Under it, `ct_is_zero_u64`
 is one exactly at zero, and `ct_clz_u64` returns 64 for zero and otherwise the
 shift that brings the leading one to bit 63. The proof keeps an invariant per

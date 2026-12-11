@@ -10,11 +10,11 @@ later version. See <https://www.gnu.org/licenses/>.
 The ELF program-header bounds check, on the extracted code.
 
 `program_header_bounds` stands in front of every program-header read. It turns the
-header's `e_phoff`, `e_phentsize` and `e_phnum` into an offset, a stride and a
+header `e_phoff`, `e_phentsize` and `e_phnum` into an offset, a stride and a
 count, and `parse_program_header_at` then reads `size_of::<ProgramHeader>()` bytes
 at `offset + stride * index` with `ptr::read_unaligned`. Slicing `elf_data[off..]`
 checks only where that read starts. That the rest of it is inside the image is this
-function's promise and nobody else's, and the image is attacker-controlled bytes,
+function promise and those of nobody else, and the image is attacker-controlled bytes,
 so a table that ran past the end would be an out-of-bounds read in unsafe code.
 
 `accepted_table_is_inside_the_file` is that promise over the extracted function:
@@ -26,7 +26,7 @@ read at that index ends inside the image. Both take one assumption, that
 
 `program_header_bounds_is_the_model` is the stronger statement. On every header
 whose offset fits a `usize`, the extracted function returns exactly the verdict of
-`Nonos.ElfPhdr.check`, the core corpus's hand-written model of this check: the same
+`Nonos.ElfPhdr.check`, the core corpus hand-written model of this check: the same
 offset, stride and count when it accepts, and the same error when it refuses. The
 model and the code were written apart and have to agree, and this is where they are
 shown to. `an_offset_beyond_the_word_is_refused` covers the headers that are left.
@@ -122,7 +122,7 @@ def ProgramHeaderIsFiftySixBytes : Prop :=
 /-! ### Accepted means inside the file -/
 
 /-- An accepted non-empty table has the stride of a program header and ends at or
-    before the end of the image. The count and stride are the header's own fields.
+    before the end of the image. The count and stride are the fields of the header.
     An empty table is accepted without looking at its stride, which is harmless
     because nothing is read from it. -/
 theorem accepted_table_is_inside_the_file (hok : OkOrInventsNothing)

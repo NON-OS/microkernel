@@ -36,12 +36,12 @@ namespace NonosExtraction.ConstantTimeAes
 theorem the_sbox_ct_wrapper_is_its_method (a : Std.U8) :
     sbox_ct a = aes.sbox_ct a := rfl
 
-/-! ### The table-free S-box is the kernel's S-box table
+/-! ### The table-free S-box is the kernel S-box table
 
 `sbox_ct` computes the AES S-box without a table: it inverts in GF(2^8) as
 `x^254` through an eleven-step addition chain of shift-and-add multiplies
 reduced by 0x1B, sends 0 to 0, and applies the FIPS-197 affine map
-`b ^ rotl1 ^ rotl2 ^ rotl3 ^ rotl4 ^ 0x63`. The kernel's AES does not call it:
+`b ^ rotl1 ^ rotl2 ^ rotl3 ^ rotl4 ^ 0x63`. The AES of the kernel does not call it:
 `sub_bytes` and the key schedule read the 256-entry `SBOX` in
 `src/crypto/symmetric/aes/core.rs` through `ct_lookup_u8`. Two implementations
 of one fact, and the theorems below prove they agree on every byte.
@@ -272,7 +272,7 @@ theorem the_affine_map_is_the_value_map (x : Std.U8) :
     the_inversion_is_the_value_chain, rotN]
   rfl
 
-/-- `sbox_ct` is the S-box table the kernel's AES uses, at every input byte:
+/-- `sbox_ct` is the S-box table the AES uses of the kernel, at every input byte:
     it computes `SBOX[x]`, calls `compiler_fence(SeqCst)` once, and returns what
     it computed. A reduction constant of 0x1D instead of 0x1B, an addition chain
     that reaches `x^253`, a dropped `^ 0x63` or a rotation the wrong way each

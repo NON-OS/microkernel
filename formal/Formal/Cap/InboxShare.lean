@@ -7,9 +7,9 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-One inbox's share rule (src/ipc/nonos_inbox/budget.rs, NKA-2026-007), as
+The share rule of one inbox (src/ipc/nonos_inbox/budget.rs, NKA-2026-007), as
 built: a message from sender group `g` costing `c` is held only when the
-total, the inbox's bytes, `g`'s bytes and `g`'s slots all stay within their
+total, the bytes of the inbox, `g` bytes and `g` slots all stay within their
 maxima; the kernel (sender 0) counts against the total and the inbox only.
 
 What it gives, and what it does not:
@@ -18,14 +18,14 @@ What it gives, and what it does not:
   empty inbox no group ever holds more, whatever it sends.
 - one_flooder_leaves_room: while at most one other group holds anything,
   a group within its own share is refused only for the total, never for
-  this inbox's bytes or slots.
-- two_flooders_fill: two groups at their shares fill the inbox's bytes, so
-  a third group's message is refused although it holds nothing. The share
+  this inbox bytes or slots.
+- two_flooders_fill: two groups at their shares fill the bytes of the inbox, so
+  the message of a third group is refused although it holds nothing. The share
   stops one flooder, not two.
 
 So the share bounds one sender, not a coalition. Senders working together
 are outside it, and so is the shared total they spend across inboxes:
-today MkIpcSendToPid needs only ambient IPC to reach another process's
+today MkIpcSendToPid needs only ambient IPC to reach another process
 reply inbox, so about six groups at their 8 MiB fill the total and every
 large send is refused system-wide (H-51). That case stays outside this
 statement until H-51 closes; SendToPid.lean states the rule that closes it.
@@ -46,7 +46,7 @@ structure Held where
 
 def fits (held max c : Nat) : Bool := decide (held + c ≤ max)
 
-/-- The sender's share after a message of cost `c`; the kernel has none. -/
+/-- The share of the sender after a message of cost `c`; the kernel has none. -/
 def charge (s : Group → Nat × Nat) (g : Group) (c : Nat) : Group → Nat × Nat :=
   fun x => if g ≠ 0 ∧ x = g then ((s g).1 + c, (s g).2 + 1) else s x
 

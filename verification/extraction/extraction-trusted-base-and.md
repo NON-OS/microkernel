@@ -11,9 +11,9 @@ Part of [Rust to Lean extraction](README.md).
   core-only on its own pinned toolchain; this project rebuilds it from the same
   sources under rc2 through a lake path dependency.
 - The claim "Caps.lean is the real bits.rs" rests on Charon reading the MIR of
-  the included file and on Aeneas's translation soundness, the same way the host
+  the included file and on the translation soundness of Aeneas, the same way the host
   proofs rest on rustc.
-- The refinement theorems depend on Lean's standard axioms only (propext,
+- The refinement theorems depend on Lean standard axioms only (propext,
   Classical.choice, Quot.sound); `#print axioms` shows no sorry. The Aeneas
   library itself carries sorries in modules these proofs do not use (Slice,
   StringIter); they do not enter the axiom profile of any theorem here.
@@ -50,5 +50,5 @@ aeneas -backend lean -split-files policy.llbc -dest ../lean/Policy
 cd ../lean && lake exe cache get && lake build   # 0 errors == verified
 
 # lakefile.toml builds every module under NonosExtraction by glob, so a module
-# missing from NonosExtraction.lean's imports is still built and checked.
+# missing from the imports of NonosExtraction.lean is still built and checked.
 ```

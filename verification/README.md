@@ -60,7 +60,7 @@ verus --crate-type=lib src/lib.rs
 ## What is and is not tied to the code
 
 The runnable proofs and Kani compile the shipped source through `#[path]`, so
-a change to that source reaches them. Verus restates the kernel's bit
+a change to that source reaches them. Verus restates the kernel bit
 operations and rules in its own spec functions, so it proves the restatement,
 and a drift between the two is not caught there. The Lean specification in
 `lean/` is tied to the code by extraction for some modules, by proof crates for
@@ -69,8 +69,8 @@ others, and not at all for the rest; `lean/REFINEMENT.md` names which.
 ## CI
 
 `.github/workflows/verify.yml` runs `nix flake check`, which holds every proof
-crate's tests, and separate jobs for Kani (`kani` on `fs_proofs`,
+crate tests, and separate jobs for Kani (`kani` on `fs_proofs`,
 `proof-crates-kani` on fifteen more crates, `nonos-attest-path` and the
-loader's `boot_proofs`), Verus, the Lean specification and the extraction.
+loader `boot_proofs`), Verus, the Lean specification and the extraction.
 `.github/workflows/lean.yml` builds the Lean specification again and fails on
 any `sorryAx` in its axiom profile.

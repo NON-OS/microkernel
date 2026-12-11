@@ -31,7 +31,7 @@ in the boot menu. A boot that would take it but for the consent stops.
 
 Out of scope: that consent comes only from the boot menu, through a
 boot-service-only firmware variable handed over as DMA_CONSENT. That is the
-loader's and the handoff's, not this rule's.
+loader and those of the handoff, not those of this rule.
 -/
 
 namespace Formal.Cap.DmaConsent

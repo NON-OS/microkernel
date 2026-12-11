@@ -27,7 +27,7 @@ import Formal.Bits
 namespace Formal.Cap
 
 abbrev Pid := Nat
-/-- An index into a process's table. Handle 0 is never valid. -/
+/-- An index into the table of a process. Handle 0 is never valid. -/
 abbrev Handle := Nat
 /-- A kernel object. Never visible to userland; the table holds it. -/
 abbrev ObjRef := Nat
@@ -46,7 +46,7 @@ structure Slot where
   handle : Handle
   deriving DecidableEq, Repr
 
-/-- One capability (`Cap` in the design). `born` is ghost: the kernel's step
+/-- One capability (`Cap` in the design). `born` is ghost: the kernel step
     count when the slot was filled by derivation or creation. It is what makes
     the derivation links a forest: a parent is always older than its child. -/
 structure Cap where
@@ -73,12 +73,12 @@ structure Plat where
   /-- The class a process needs to create a child (SpawnBroker, bit 23). -/
   spawnClass : Nat
   /-- The Grant right on an endpoint capability: a send through it may carry
-      a capability into the receiver's table. -/
+      a capability into the table of the receiver. -/
   grantRight : Nat
   /-- Slots per table (4096). -/
   slots : Nat
   /-- The endpoint rights `Send` and `Receive`, and the notification rights
-      `Signal` and `Wait`, as bit indices in a capability's rights. -/
+      `Signal` and `Wait`, as bit indices in the rights of a capability. -/
   sendRight : Nat
   recvRight : Nat
   signalRight : Nat
@@ -90,7 +90,7 @@ structure Plat where
   sealRight : Nat
   asMapRight : Nat
 
-/-- What a process's thread is doing, as far as IPC is concerned. A blocked
+/-- What the thread of a process is doing, as far as IPC is concerned. A blocked
     thread records the slot whose capability it blocked on, so a revoke that
     clears that slot can cancel it. -/
 inductive TState where
@@ -116,9 +116,9 @@ structure Ipc where
   inbox : Pid → Option (Pid × Badge × List Nat)
   /-- The one-shot reply right a server holds for the call it took. -/
   replyTo : Pid → Option Pid
-  /-- Each notification object's word of pending bits. -/
+  /-- Each notification object word of pending bits. -/
   notif : ObjRef → Nat
-  /-- The bits a process's last `wait` took. -/
+  /-- The bits the last `wait` took of a process. -/
   got : Pid → Option Nat
 
 def Ipc.empty : Ipc where
@@ -145,7 +145,7 @@ structure Mem where
   owner : Nat → Option ObjRef
   /-- `mem_seal` has made the object immutable. -/
   sealed : ObjRef → Bool
-  /-- Each address space's mappings, by virtual page. -/
+  /-- The mappings of each address space, by virtual page. -/
   maps : ObjRef → Nat → Option MapEnt
 
 def Mem.empty : Mem where

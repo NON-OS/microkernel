@@ -29,7 +29,7 @@ structure MemInv (s : St) : Prop where
       frame is owned by the object. -/
   mapFrame : ∀ a va e, s.mem.maps a va = some e →
     (s.mem.frames e.mo)[e.page]? = some e.frame ∧ s.mem.owner e.frame = some e.mo
-  /-- An object's frames are owned by it. -/
+  /-- The frames of an object are owned by it. -/
   framesOwned : ∀ o f, f ∈ s.mem.frames o → s.mem.owner f = some o
   /-- A writable mapping is never to a sealed object. -/
   writeUnsealed : ∀ a va e, s.mem.maps a va = some e → e.write = true → s.mem.sealed e.mo = false
@@ -50,7 +50,7 @@ theorem meminv_of_same {s s' : St} (M : MemInv s) (hm : s'.mem = s.mem)
   writeUnsealed := by intro a va e h; rw [hm] at h ⊢; exact M.writeUnsealed a va e h
   uncreated := by intro o h; rw [hm]; exact M.uncreated o (hc o h)
 
-/-- A mapping's frame is owned by its object, so its object has a frame. -/
+/-- The frame of a mapping is owned by its object, so its object has a frame. -/
 theorem mapped_created {s : St} (M : MemInv s) {a va e} (h : s.mem.maps a va = some e) :
     s.mem.frames e.mo ≠ [] := by
   intro hnil

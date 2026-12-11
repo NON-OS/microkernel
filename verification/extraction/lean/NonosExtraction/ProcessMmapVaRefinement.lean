@@ -38,7 +38,7 @@ theorem the_mmapva_new_wrapper_is_its_method :
 /-! ### The allocator starts empty, page aligned, and clear of the PIE window
 
 `mmapva_new` is the state every process control block is built with
-(`build_pcb` stores it behind the process's `mmap_va` lock), and
+(`build_pcb` stores it behind the process `mmap_va` lock), and
 `reserve_va` and `release_va` then act on it. The theorems below establish
 that this starting state already satisfies what those operations assume: the
 bump cursor is page aligned, it lies above the highest byte an ASLR
@@ -83,7 +83,7 @@ theorem mmapva_new_leaves_this_much_room_above_the_highest_pie_base :
   unfold mmap_va.USER_MMAP_BASE
   decide
 
-/-- The first bump reservation of `n` pages passes `take_from_bump`'s
+/-- The first bump reservation of `n` pages passes `take_from_bump`
 `end > USER_MMAP_END` refusal exactly when `n` is at most `0x6_FFF8_0000`
 pages: the cursor starts with `0x6FFF_8000_0000` bytes of room. -/
 theorem mmapva_new_admits_exactly_this_many_bump_pages :

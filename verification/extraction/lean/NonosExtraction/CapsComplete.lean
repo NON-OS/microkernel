@@ -35,12 +35,12 @@ is a static, so Charon leaves it opaque; what makes it complete is that the
 `capability_table!` macro generates the enumeration and the list from one source,
 which is a structural argument about the macro rather than a theorem about
 extracted code. These theorems say the resolver is faithful to the table it is
-handed. That the table is the whole enumeration is the macro's job, and
+handed. That the table is the whole enumeration is the job of the macro, and
 `guard.rs` checks the rest at compile time.
 
 The axiom profile is at the end of the file rather than in a separate ledger, so
 the CI step that builds this library prints it: standard axioms only, and not even
-Aeneas's opaque `Option::ok_or`, because nothing in the closure of these
+the opaque `Option::ok_or` of Aeneas, because nothing in the closure of these
 definitions calls it.
 -/
 
@@ -251,7 +251,7 @@ theorem granting_resolves (table : Slice Cap) (c : Cap) (hmem : c ∈ table.val)
   exact (mem_selected table.val bits.val c).mpr ⟨hmem, hgrant⟩
 
 /-- Nothing resolves out of a word that does not grant it. The confinement half:
-    a capsule's resolved list never names authority its token lacks. -/
+    the resolved list of a capsule never names authority its token lacks. -/
 theorem resolving_is_sound (table : Slice Cap) (bits : Std.U64) :
     ∃ out, capabilities.bits.select_caps table bits = ok out ∧
       ∀ c ∈ out.val, capsOf bits.val (idx c) = true := by
@@ -284,7 +284,7 @@ theorem resolution_is_faithful (table : Slice Cap) (bits : Std.U64) (c : Cap) :
   exact mem_selected table.val bits.val c
 
 /-- An empty token resolves to nothing: a guest spawned with no capabilities holds
-    none, over the extracted resolver rather than over the spawn path's comment. -/
+    none, over the extracted resolver rather than over the comment of the spawn path. -/
 theorem empty_token_resolves_to_nothing (table : Slice Cap) :
     ∃ out, capabilities.bits.select_caps table 0#u64 = ok out ∧ out.val = [] := by
   obtain ⟨out, hcall, hout⟩ := select_caps_eq table 0#u64

@@ -14,7 +14,7 @@ The kernel used to have `ct_eq_32` twice. One in
 accumulating loop and the test against zero, and a `pub(crate)` copy inside
 `crypto/asymmetric/ed25519/field/` which did not.
 
-Nothing in the loop's value depended on that fence, which is exactly why an
+Nothing in the value of the loop depended on that fence, which is exactly why an
 optimiser was free without it to notice `diff` only grows, exit once it is
 non-zero, and make the running time depend on where the first differing byte is.
 The unfenced copy was what `signature.rs` used for the final verification
@@ -54,7 +54,7 @@ namespace NonosExtraction.CtEq
 
 /-! ### The duplicate is gone -/
 
-/-- ed25519's `ct_eq_32` is a call to the shared one and nothing else. There is
+/-- ed25519 `ct_eq_32` is a call to the shared one and nothing else. There is
     no second loop left to drift. -/
 theorem the_ed25519_entry_point_is_a_call_to_the_shared_one
     (a b : Array Std.U8 32#usize) :

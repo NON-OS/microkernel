@@ -41,7 +41,7 @@ theorem capability_integrity {P : Plat} {s : St} (hr : Reachable P s) {x : Slot}
   exact ⟨k', h1, h2, h3, h4⟩
 
 /-- A derived capability never exceeds any ancestor: same object, rights
-    inside the ancestor's. -/
+    inside those of the ancestor. -/
 theorem derived_within_ancestor {P : Plat} {s : St} (I : Inv P s) {x a : Slot} (hd : Desc s x a) :
     ∀ kx, s.lookup x = some kx → ∃ ka, s.lookup a = some ka ∧ ka.obj = kx.obj ∧
       ka.kind = kx.kind ∧ Within kx.rights ka.rights ∧ ka.born < kx.born := by
@@ -65,7 +65,7 @@ theorem derivation_acyclic {P : Plat} {s : St} (hr : Reachable P s) (x : Slot) :
 
 /-! ### The ceiling -/
 
-/-- **The ceiling.** Every process's class mask is inside the ceiling, and no
+/-- **The ceiling.** the class mask of every process is inside the ceiling, and no
     process holds a capability whose class is outside its mask, hence none
     outside the ceiling. -/
 theorem ceiling_respected {P : Plat} {s : St} (hr : Reachable P s) {p : Pid} {m : Caps}
@@ -78,7 +78,7 @@ theorem ceiling_respected {P : Plat} {s : St} (hr : Reachable P s) {p : Pid} {m 
   rw [hm] at hm'; cases hm'
   exact ⟨hc, has_of_within (I.ceil p m hm) hc⟩
 
-/-- **Class masks never grow.** A step leaves every live process's mask as it
+/-- **Class masks never grow.** A step leaves the mask of every live process as it
     was, or ends the process. -/
 theorem class_mask_fixed {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m : Caps}
     (hm : s.maskOf p = some m) : s'.maskOf p = some m ∨ s'.maskOf p = none := by
@@ -112,7 +112,7 @@ theorem class_mask_fixed {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m 
   | asUnmap => left; exact hm
   | memSeal => left; exact hm
 
-/-- **A new process's mask is bounded by its creator's and the ceiling.** -/
+/-- **A new process mask is bounded by its creator and the ceiling.** -/
 theorem new_mask_bounded {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m' : Caps}
     (hn : s.maskOf p = none) (hm' : s'.maskOf p = some m') :
     ∃ c mc, s.maskOf c = some mc ∧ Within m' mc ∧ Within m' P.ceiling := by
@@ -180,7 +180,7 @@ theorem delete_keeps_derivation {P : Plat} {s : St} (I : Inv P s) {x0 : Slot} {k
     x ≠ x0 → Desc (deletePost s x0 k) x a := by
   have h0 : s.maskOf x0.pid ≠ none := maskOf_of_lookup hk
   have L := lookup_delete (k := k) h0
-  -- the motive also says where the deleted slot's own chain goes
+  -- the motive also says where the chain of the deleted slot goes
   suffices H : (x ≠ x0 → Desc (deletePost s x0 k) x a) ∧
       (x = x0 → k.parent = some a ∨ ∃ y, k.parent = some y ∧ y ≠ x0 ∧
         Desc (deletePost s x0 k) y a) from H.1
@@ -302,7 +302,7 @@ theorem authority_from_authority {P : Plat} {s s' : St} (st : Step P s s')
 
 /-- **A badge appears only by minting.** Every capability after a step, to an
     object that existed before it, has the badge of a capability already held
-    to that object, or was minted in that step, in the minter's own table, from
+    to that object, or was minted in that step, in the table of the minter, from
     an unbadged endpoint or notification capability. With
     `delivery_authorized`, a badge a server receives was set by a holder of the
     unbadged capability: a client cannot forge one. -/

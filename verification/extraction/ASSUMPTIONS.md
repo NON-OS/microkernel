@@ -1,6 +1,6 @@
 # What the extraction tier assumes
 
-Every theorem under `verification/extraction` depends on Lean's three standard
+Every theorem under `verification/extraction` depends on the three standard of Lean
 axioms, `propext`, `Classical.choice` and `Quot.sound`, and on nothing else
 except the entries below. `tools/ratchets/stated_axioms.py` fails the build when
 an axiom appears that is not listed here, so this file cannot silently fall
@@ -45,7 +45,7 @@ Aeneas does not model shared mutable state, so every atomic is opaque. A theorem
 about a function that loads an atomic says what the function does with whatever
 the load returned, and says nothing about ordering, visibility or races.
 
-This is a real limit and it is why the kernel's concurrency claims are not made
+This is a real limit and it is why the concurrency claims of the kernel are not made
 here. Where a property depends on what two processors observe, the statement
 belongs in the core corpus over an explicit model, as
 `Nonos.PerCpuAsid` and `Nonos.ApBringup` do.
@@ -62,7 +62,7 @@ that does not, which `NonosExtraction.CtEq` states rather than works around.
 **`core.core_arch.x86.cpuid.__cpuid`** and
 **`core.core_arch.x86.cpuid.__cpuid_count`**, 10 uses.
 
-What `CPUID` returns is the processor's business. The theorems that depend on
+What `CPUID` returns is the business of the processor. The theorems that depend on
 these say what the kernel does with the result: which bit of `edx` a Spectre
 probe reads, and that the six probes read six distinct bits. They do not and
 cannot say that a given part sets a given bit.
@@ -86,11 +86,11 @@ cannot say that a given part sets a given bit.
 - **`core.num.U64.div_ceil`**, 2 uses, and **`core.num.U64.saturating_mul`**,
   1 use. Division rounding up and saturating multiplication on 64-bit words,
   in crates added by the 2 November 2026 sweep.
-- **`core.num.U32.is_power_of_two`**, 2 uses. The library's power-of-two test.
+- **`core.num.U32.is_power_of_two`**, 2 uses. The library power-of-two test.
 - **`core.ops.range.RangeInclusive.contains`**, 1 use. Membership in an
   inclusive range.
 - **`core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any`**,
-  2 uses. `Iterator::any` over a slice, in AcpiOwnerGate and in the loader's
+  2 uses. `Iterator::any` over a slice, in AcpiOwnerGate and in the loader
   `covers`. `ElfRefinement.a_wrapping_write_is_refused` reaches it by
   unfolding `covers` and holds whatever it computes: a write whose end wraps
   returns before the call.
@@ -112,12 +112,12 @@ which hold by `rfl` whatever the opaque function computes.
   `String::new`: the allocator is not in the extracted set.
 
 Each only declares that the function exists, with no equation about what it
-returns, so a theorem that reaches one says nothing about that call's result.
+returns, so a theorem that reaches one says nothing about the result of that call.
 
 ## Kernel code left opaque
 
 **`memory.addr.phys.PhysAddr.Insts.CoreCmpPartialOrdPhysAddr.ge`**, 2 uses.
-This one is not the standard library. It is the kernel's own `>=` on `PhysAddr`,
+This one is not the standard library. It is the `>=` of the kernel on `PhysAddr`,
 which the extraction of `memory::frame_alloc::types::range` did not bring in, so
 Aeneas declared it without a body.
 
@@ -132,7 +132,7 @@ of physical addresses rests on it, and none is claimed. `frames_remaining` and
 `program_header_bounds` makes four calls Aeneas has no model for, and each is
 emitted into `Elf.lean` as an opaque axiom. They are in the profile of every
 theorem in `NonosExtraction.ElfBoundsRefinement`, because they are in the
-function's definition, 5 uses each.
+the definition of the function, 5 uses each.
 
 - **`Usize.Insts.CoreConvertTryFromU64TryFromIntError.try_from`**
   (`nonos_elf.Usize.Insts.CoreConvertTryFromU64TryFromIntError.try_from`).
@@ -144,7 +144,7 @@ function's definition, 5 uses each.
   `Option::ok_or`. The policy crate gives it its four-line definition in
   `Policy/FunsExternal.lean`; here it stays opaque.
 - **`core.mem.size_of`** (`nonos_elf.core.mem.size_of`). The size of a type, which
-  is the compiler's layout decision.
+  is the layout decision of the compiler.
 
 None is a proof axiom. Each declares only that a function of the given type
 exists, with no equation about what it returns. A theorem that needs the behaviour
@@ -158,7 +158,7 @@ caller relies on, `accepted_table_is_inside_the_file`, takes only the weakest: t
 
 `scale` in `sys::timer::tsc::convert` widens to `u128`, multiplies, divides,
 and narrows back with a saturating fallback. `sys_battery_status` compares the
-firmware's answer, an `Option<bool>`, with `Some(false)`. Aeneas has no model
+the answer of firmware, an `Option<bool>`, with `Some(false)`. Aeneas has no model
 for three of the library calls this takes, and emits each as an opaque axiom.
 
 - **`U64.Insts.CoreConvertTryFromU128TryFromIntError.try_from`**, 5 uses.
@@ -186,15 +186,15 @@ no model for. They are not axioms here. `CapTable/FunsExternal.lean` defines
 each by the behaviour the Rust standard library documents, as
 `Policy/FunsExternal.lean` defines `ok_or`:
 
-- **`Option::map_or`**: the default on `None`, the function's result on `Some`.
-- **`Option::or_else`**: the option itself when `Some`, the closure's result
+- **`Option::map_or`**: the default on `None`, the result of the function on `Some`.
+- **`Option::or_else`**: the option itself when `Some`, the closure result
   when `None`. The table chains its ten groups with it.
 - **`Iterator::any`** and **`Iterator::all`** over a slice iterator: the
   closure is called on each remaining element in order, stopping at the first
   that decides; `CapabilityToken::grants` is `any`.
 - **`Vec::is_empty`**: the length is zero.
 
-A definition is trusted the way Aeneas's own standard-library model is: a
+A definition is trusted the standard-library model of the way Aeneas is: a
 reader checks it against the Rust documentation, and it cannot make Lean
 inconsistent. The kernel clock, `time::timestamp_millis`, is declared without
 a body in the extraction root and is a Lean `opaque` constant, which asserts
@@ -202,15 +202,15 @@ only that a reading exists and adds no axiom. A process token has no expiry,
 and `is_valid_spec` takes that as its hypothesis, so no theorem about a
 process token depends on what the clock returns.
 
-## The allowlist's registry index, opaque by design
+## The registry index of the allowlist, opaque by design
 
 `Allowlist`, the extraction of `src/syscall/contract/allowlist/{set,decide}.rs`,
 translates the registry index `syscall::abi::index` opaque. Its hash table
 and its slot count are statics built by `const fn` at compile time, which
 Aeneas does not translate. In `Allowlist/FunsExternal.lean`, `COUNT` and
 `slot_of` are Lean `opaque` constants and add no axiom. Every allowlist
-theorem is stated for whatever count (up to the bitmap's 192 bits) and
-whatever lookup they are, so none depends on the table's contents. The index
+theorem is stated for whatever count (up to the 192 bits of the bitmap) and
+whatever lookup they are, so none depends on the contents of the table. The index
 is tested on the host in kernel_proofs `syscall/index_tests.rs`.
 `usize::div_ceil`, which sizes the bitmap, is defined there by its documented
 behaviour.

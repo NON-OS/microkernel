@@ -9,7 +9,7 @@ later version. See <https://www.gnu.org/licenses/>.
 
 The axiom closure of every headline theorem, printed by Lean. CI runs this
 file through formal/scripts/check_axioms.sh, which fails on `sorryAx` or on
-any axiom outside Lean's standard three (propext, Classical.choice,
+any axiom outside Lean standard three (propext, Classical.choice,
 Quot.sound). The model adds no axiom of its own: the cryptographic primitives
 are parameters of `Formal.Platform`.
 -/

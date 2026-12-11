@@ -28,12 +28,12 @@ bounded by the shared `1..=1048576` rule.
 
 `src/stark_attestation.rs` models a trailer reader: a length prefix capped at
 the remaining bytes never over-reserves, the cursor never leaves the buffer,
-and acceptance is the conjunction of the gate's checks.
+and acceptance is the conjunction of the checks of the gate.
 
 The crate includes no kernel file. Each spec function is written out to match
-the kernel's, so the theorems hold for the restatement; a change to the kernel
+those of the kernel, so the theorems hold for the restatement; a change to the kernel
 does not reach them, and a drift between the two is not caught here. The
-proofs page says the same: [docs/handbook/verification/proofs.md](../../docs/handbook/verification/proofs.md).
+proofs page says the same: [docs/overview/proving-the-kernel.md](../../docs/overview/proving-the-kernel.md).
 
 ## Verify
 

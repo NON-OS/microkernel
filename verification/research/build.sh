@@ -7,7 +7,7 @@
 # pandoc and a zip/unzip. The NONOS brand (Poppins typeface, teal accents) is
 # carried by branded-reference.docx, built from nonos.systems/brand-guidelines;
 # a post-processing pass adds a cover page and a branded footer with page
-# numbers, which pandoc's reference-doc mechanism cannot express on its own.
+# numbers, which pandoc reference-doc mechanism cannot express on its own.
 
 set -euo pipefail
 cd "$(dirname "$0")"

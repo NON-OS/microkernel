@@ -9,17 +9,17 @@ abstract: |
   correctness, NØNOS proves a focused set of security-critical properties and,
   crucially, proves them over the code that actually runs. The architecture is
   layered by the strength of the proof-to-code link: a source-hygiene floor;
-  runnable proofs that execute the real kernel source through Rust's path
+  runnable proofs that execute the real kernel source through Rust path
   inclusion; bounded model checking with Kani; a specification corpus of 887
   machine-checked Lean theorems across 120 modules with zero `sorry`; a Verus
   refinement over the real Rust bit-operations; and, strongest, a mechanical
   extraction in which real kernel functions are lowered from the MIR that the
   compiler produces (via Charon) into pure Lean definitions (via Aeneas), with
   theorems proven directly on those extracted definitions. Every flagship
-  theorem's axiom closure is machine-audited to contain only the three standard
+  the axiom closure of theorem is machine-audited to contain only the three standard
   axioms of Lean and never the placeholder that a `sorry` would introduce. A
-  transparent, post-quantum STARK gate re-verifies each capsule's attestation at
-  spawn and the kernel's own measurement at boot; the whole verification surface
+  transparent, post-quantum STARK gate re-verifies the attestation of each capsule at
+  spawn and the measurement of the kernel at boot; the whole verification surface
   is summarized in a reproducible, CI-checked evidence manifest. We give the
   formal statements of the load-bearing theorems, the semantics of the
   extraction pipeline, and an honest account of what is and is not established.
@@ -41,10 +41,10 @@ deliberately different trade. It does not attempt total correctness of a large
 system. Instead it (i) fixes a set of *security-critical* properties, (ii)
 proves them over the *real source*, and (iii) builds on a memory-safe language,
 eliminating by construction the class of spatial and temporal memory-corruption
-defects that dominate a C kernel's proof obligations. The contribution of this
+defects that dominate the proof obligations of a C kernel. The contribution of this
 paper is the *architecture* by which the second point is achieved: a spectrum of
 proof techniques ordered by the tightness of their link to the running code,
-culminating in mechanical extraction of the executable's own intermediate
+culminating in mechanical extraction of the intermediate of the executable
 representation.
 
 All quantitative claims in this document are machine-derived from the source
@@ -64,7 +64,7 @@ trustworthiness, and it is a poor one. It says nothing about what the code will
 do, and it fails exactly when it matters, when an attacker controls the
 provenance. Every privilege-escalation chain, every supply-chain compromise, and
 every driver that turns a peripheral into a foothold is a failure of
-provenance-based trust. The industry's response has been to add more layers of
+provenance-based trust. The response of the industry has been to add more layers of
 the same idea: more signatures, more sandboxes, more allowlists, each trusting
 the layer below by where it sits rather than by what it is.
 
@@ -84,10 +84,10 @@ the kernel holds only primitives, and every driver is a userspace capsule behind
 the same boundary as any other program, so the surface that must be correct is
 narrow enough to prove. Second, the implementation language is memory-safe, which
 removes by construction the largest historical class of kernel defects, the
-spatial and temporal memory-corruption bugs that a C kernel's proof must labor to
+spatial and temporal memory-corruption bugs that the proof of a C kernel must labor to
 exclude, so the proof effort can be spent on the properties that remain. Third,
 the system keeps no mutable state on disk and leaves nothing behind at power-off,
-the ZeroState model, so that the medium which carries state across a program's
+the ZeroState model, so that the medium which carries state across a program
 life, memory, is the one place a residue could survive, and scrubbing it closes
 the leak.
 
@@ -104,7 +104,7 @@ the paper is the "how".
 
 # What Is Novel
 
-NØNOS does not claim to out-verify seL4 on seL4's own terms; that is not the
+NØNOS does not claim to out-verify seL4 on the terms of seL4; that is not the
 contribution. The contribution is a way of building a large, useful,
 memory-safe system so that its security-critical behaviour is machine-checked
 over the code that runs, and several elements of the approach are, to our
@@ -116,15 +116,15 @@ the code, or a heroic total-correctness refinement for a minimal kernel. NØNOS
 instead layers techniques by how tightly each binds to the executable, from a
 source-hygiene floor, through proofs that execute the real source and bounded
 model checking, to abstract Lean theorems, to Verus over the real bit-operations,
-and finally to definitions lowered from the compiler's own MIR by Charon and
+and finally to definitions lowered from the MIR of the compiler by Charon and
 Aeneas and proven in Lean. The last layer removes the human transcription step
-entirely: the object proved is the compiler's lowering of the function that runs,
+entirely: the object proved is the compiler lowering of the function that runs,
 not a model a person retyped from it. Applying this Rust-verification toolchain
-to live kernel functions, and organizing an entire kernel's security surface
+to live kernel functions, and organizing an entire kernel security surface
 along this spectrum, is the central novelty.
 
 **A machine-audited axiom policy, enforced continuously.** Every flagship
-theorem's complete axiom closure is computed by the proof kernel and checked in
+the complete axiom closure of theorem is computed by the proof kernel and checked in
 continuous integration to contain only the three standard axioms and never the
 placeholder a `sorry` introduces. A verification claim can therefore not rest on
 an unproven step without failing the build. This moves the guarantee from "the
@@ -186,8 +186,8 @@ mechanism by which the system decides what any code may do.
 The system is RAM-resident and keeps no mutable state on disk; a power cycle
 leaves nothing behind, the ZeroState model the name refers to. This makes the
 zeroization guarantee (Theorem 10s) load-bearing rather than hygienic: since
-memory is the only medium that carries state across a capsule's life, scrubbing
-freed memory is what prevents one tenant's data from reaching another.
+memory is the only medium that carries state across the life of a capsule, scrubbing
+freed memory is what prevents the data of one tenant from reaching another.
 
 Admission to execution is governed by a proof rather than by provenance. Every
 capsule carries a transparent, post-quantum attestation of what it is and what it
@@ -217,7 +217,7 @@ library, so any conforming Lean 4 kernel checks it and no theorem can rest on an
 unintended lemma. A Lean theorem $T$ has an **axiom closure** $\mathrm{Ax}(T)$,
 the set of axioms its proof term ultimately depends on, computable by the kernel
 itself. We write $\mathcal{S} = \{\mathsf{propext}, \mathsf{Classical.choice},
-\mathsf{Quot.sound}\}$ for the three standard axioms of Lean's logic. A `sorry`
+\mathsf{Quot.sound}\}$ for the three standard axioms of the logic of Lean. A `sorry`
 anywhere in a proof introduces the distinguished axiom $\mathsf{sorryAx}$ into
 the closure.
 
@@ -240,7 +240,7 @@ invariant that the production surface contains no panic path and no stubbed
 logic.
 
 **Layer 1 (runnable proofs over real source).** Host crates include the actual
-kernel and capsule source unmodified through Rust's `#[path]` mechanism and
+kernel and capsule source unmodified through Rust `#[path]` mechanism and
 execute it under `cargo test`, asserting concrete guarantees: VFS store and
 path-canonicalization invariants, protocol-codec robustness against hostile
 input, caller-attestation rejecting impersonation, and differential and random
@@ -329,13 +329,13 @@ $$
 $$
 where $\pi$ projects the concrete state onto the abstract floor and
 $\mathrm{Accepts}$ is the abstract predicate of Theorem 5. Thus the abstract
-no-rollback theorem holds of the code's real control flow.
+no-rollback theorem holds of the real control flow of the code.
 
 ## The hardware broker
 
 **Theorem 7 (Bounded, owned DMA; `DmaMap.accepted_*`).** An admitted DMA mapping
 is page-aligned and non-empty, its device is claimed by exactly the calling
-process, its claim epoch equals the request's (so a stale claim cannot be
+process, its claim epoch equals the request (so a stale claim cannot be
 replayed), and its page count is within the device class limit. No caller can
 program a device to transfer outside a window it currently and legitimately
 owns.
@@ -400,7 +400,7 @@ assumes.
 
 **Theorem 10e (Physical frame allocation; `Buddy`, `Bitmap`).** The buddy
 allocator returns an aligned block of the requested order that lies inside the
-managed region, and the frame bitmap's index arithmetic is a bijection between a
+managed region, and the index of the frame bitmap arithmetic is a bijection between a
 frame number and its bit position, so a frame is neither double-allocated nor
 lost. Freeing a block restores exactly the bits its allocation cleared.
 
@@ -433,10 +433,10 @@ thread holds the lock at any time; a ticket lock additionally serves waiters in
 arrival order, so acquisition is fair and starvation-free. The lock and unlock
 operations are inverses on the held state.
 
-**Theorem 10j (Sequence lock; `Seqlock`).** The sequence lock's even-odd
+**Theorem 10j (Sequence lock; `Seqlock`).** The sequence lock even-odd
 counter discipline lets a reader detect any writer that overlapped its critical
 section, so a torn read is always caught and retried rather than returned. The
-kernel's `SeqLock` follows it, and so does the clock page, written by `publish`
+kernel `SeqLock` follows it, and so does the clock page, written by `publish`
 and read by the C library.
 
 **Theorem 10k (Futex; `Futex`).** The futex wait queue releases waiters in
@@ -463,13 +463,13 @@ not granted and ends holding none.
 ## Interprocess communication and scheduling
 
 **Theorem 10o (Message and endpoint invariants; `Ipc`, `Endpoint`, `Ring`).** A
-message accepted for delivery has a length within the endpoint's bound, the ring
+message accepted for delivery has a length within the endpoint bound, the ring
 buffer that carries it never reports full while it can still admit an entry and
 never overwrites an unconsumed one, and an endpoint delivers a message only to a
 holder of the matching receive authority.
 
 **Theorem 10p (Fair scheduling and rate limiting; `Scheduler`, `Priority`,
-`Quota`, `TokenBucket`).** The scheduler's priority walk selects a runnable
+`Quota`, `TokenBucket`).** the priority walk of the scheduler selects a runnable
 thread of the highest ready class and never starves a lower class indefinitely
 under the aging discipline; a quota is a monotone ceiling that admits a request
 only while consumption stays under it; and the token-bucket limiter admits
@@ -494,7 +494,7 @@ scope every mint to the boot that issued it.
 
 **Theorem 10s (No cross-lifetime residue; `Zeroization`, `Zeroize`).** Freed
 memory is scrubbed before it can be reallocated, so no byte of a previous
-tenant's data survives into a later allocation; the scrub covers the whole region
+the data of tenant survives into a later allocation; the scrub covers the whole region
 and leaves no tail, which is the property the RAM-resident, leave-nothing-behind
 model depends on.
 
@@ -528,13 +528,13 @@ transcription step for selected functions.
 ## The pipeline
 
 Let $f$ be a Rust function. The Rust compiler lowers $f$ to MIR, a control-flow
-graph over typed places. **Charon** [@charon] reads the compiler's own MIR and
+graph over typed places. **Charon** [@charon] reads the MIR of the compiler and
 emits it as LLBC, a serialized, borrow-resolved low-level representation.
 **Aeneas** [@aeneas] translates LLBC into a pure, total functional program in
 Lean, modelling machine integers as bounded scalars in a `Result` monad that
 makes overflow and failure explicit, and modelling the `?` operator as an
 explicit control-flow branch. Write $\llbracket f \rrbracket$ for the resulting
-Lean definition. Because the input is the compiler's MIR and not a human
+Lean definition. Because the input is the compiler MIR and not a human
 transcription, $\llbracket f \rrbracket$ *is* the function, up to the (published,
 audited) semantics of Charon and Aeneas.
 
@@ -548,7 +548,7 @@ silently diverge from the source.
 **Theorem 11 (Extracted revocation confinement;
 `NonosExtraction.extracted_remove_confines`).** Let
 $\llbracket \mathrm{remove\_capability} \rrbracket$ be the Aeneas extraction of
-the kernel's real capability-clear function. For any word $b$, capability $c$
+the kernel real capability-clear function. For any word $b$, capability $c$
 and index $x$, if the extracted function yields $r$ then
 $$
   \mathrm{Grants}(\mathrm{caps}(r), x)
@@ -573,7 +573,7 @@ tracks the extracted control flow through the checked addition (whose overflow
 case is handled explicitly) and the two-power page mask.
 
 **Theorem 13 (Extracted W^X encoder;
-`NonosExtraction.extracted_no_wx_page`).** The Aeneas extraction of the kernel's
+`NonosExtraction.extracted_no_wx_page`).** The Aeneas extraction of the kernel
 page-permission encoder never emits a page-table entry that is simultaneously
 writable and executable.
 
@@ -634,7 +634,7 @@ that $x \land \overline{P - 1} = \lfloor x \rfloor_P \le x$, so an accepted
 range whose last byte is at most $U$ has a masked end also at most $U$. The
 consequence, Theorem 4 restated over the extracted code, is that no address the
 copy touches can escape user space. There is no model between this theorem and
-the bytes the kernel moves; the theorem is about the compiler's own lowering of
+the bytes the kernel moves; the theorem is about the compiler lowering of
 the function that moves them.
 
 ## Proof methodology and the axiom audit
@@ -665,9 +665,9 @@ the archetype: the four-branch bootloader check, with its trust gating, is prove
 to accept exactly what the abstract monotone-floor predicate accepts, so the
 abstract no-rollback theorem lands on the real control flow. Verus (Layer 2b) and
 the Aeneas extraction (Layer 2c) are the two mechanized forms of the same
-discipline, one over the Rust semantics and one over the compiler's MIR.
+discipline, one over the Rust semantics and one over the MIR of the compiler.
 
-The audit that ties these together is the axiom profile. Lean's kernel can
+The audit that ties these together is the axiom profile. The kernel of Lean can
 compute, for any theorem, the exact set of axioms its proof term depends on. The
 project enumerates its flagship theorems in a single file and prints that set for
 each, and the continuous-integration gate rejects any run in which a set contains
@@ -683,7 +683,7 @@ Admission to execution is governed by a proof, not by provenance. Each capsule
 carries a transparent, post-quantum STARK establishing membership of its
 measurement in an enrolled policy commitment; the kernel re-verifies it at every
 spawn, before the process receives memory, and the bootloader verifies the
-kernel's own measurement the same way before the jump.
+kernel measurement the same way before the jump.
 
 ## Structure of the proof system
 
@@ -706,7 +706,7 @@ proof and the challenges cannot be ground against.
 The measurement itself is a length-prefixed encoding of the capsule image hash,
 the granted capability mask, the policy epoch and a domain separator, hashed into
 the field. Length prefixing makes the encoding injective, which is what stops a
-capsule from presenting a measurement that collides with another's under a
+capsule from presenting a measurement that collides with another under a
 different field split; this injectivity is one of the Lean theorems. The trailer
 that carries the proof through the image is parsed by untrusted code, so its
 deserializer is proven total: it terminates without panic and reserves no buffer
@@ -748,7 +748,7 @@ The generator refuses to emit $\rho$ unless the corpus builds and every profiled
 theorem is admissible; a single `sorry` or a non-standard axiom aborts it. Thus
 $\rho$ is a 32-byte commitment whose existence certifies that a specific corpus,
 under a specific toolchain, is fully proven under $\mathcal{S}$. The design for
-binding $\rho$ as a public input of the kernel's boot attestation, so that the
+binding $\rho$ as a public input of the boot attestation of the kernel, so that the
 boot proof commits to the exact set of proven properties, is specified
 separately; it is an engineering binding, not a proof of the Lean kernel itself,
 and is stated as such.
@@ -789,8 +789,8 @@ denial-of-service surface. A proof that fails to compile against the code it
 includes is a bug report, and several were exactly that.
 
 **Cost and structure.** The corpus is organized so that the expensive reasoning
-is localized. A validator's branch analysis is done once in a characterization
-lemma and reused; an allocator's guarantee is a single induction; a refinement is
+is localized. The branch analysis of a validator is done once in a characterization
+lemma and reused; the guarantee of an allocator is a single induction; a refinement is
 a single biconditional. The core-only discipline keeps the proofs fast to check,
 a full `lake build` of the specification completing in seconds, which matters
 because a proof that is slow to check is a proof that is rarely checked. The
@@ -822,7 +822,7 @@ We state the boundaries plainly, because an honest scope is the point.
   and structural, not timing proofs; the crypto documentation states where a
   primitive is not constant-time.
 - **Hardware below the IOMMU line is trusted.** With the IOMMU backend not
-  engaged, DMA safety rests on the broker's software bounds (Theorem 7) plus
+  engaged, DMA safety rests on the software bounds of the broker (Theorem 7) plus
   non-malicious device hardware.
 - **The extraction trusts Charon and Aeneas** and the Lean kernel; these are
   small, published, and audited, and are the trusted computing base of Layer 2c.
@@ -833,9 +833,9 @@ seL4 [@klein2009sel4] proves total functional correctness of a minimal C kernel
 and its refinement to the compiled code; it is the strongest whole-kernel result
 and a different point on the spectrum from NØNOS, which proves a focused property
 set over a larger Rust system. CompCert [@leroy2009compcert] verifies a C
-compiler, addressing the compile-time gap that seL4's C-refinement also confronts;
+compiler, addressing the compile-time gap that seL4 C-refinement also confronts;
 NØNOS sidesteps part of this for its extracted functions by reasoning over the
-compiler's own MIR via Charon and Aeneas [@charon; @aeneas], the same toolchain
+the MIR of compiler via Charon and Aeneas [@charon; @aeneas], the same toolchain
 used to verify cryptographic and systems Rust. RustBelt [@jung2018rustbelt]
 establishes the soundness of the Rust type system that NØNOS relies on for its
 memory-safety baseline.
@@ -857,7 +857,7 @@ validators and allocators, are the natural next targets.
 
 **Binding the corpus to the boot attestation.** The proof-corpus root of
 Definition 16 is a commitment to exactly what is proven. Feeding it as a public
-input of the kernel's boot attestation would make the boot proof state not only
+input of the boot attestation of the kernel would make the boot proof state not only
 that the image is the enrolled one but that it is the image whose properties were
 machine-checked, checkable by anyone who rebuilds the repository and recomputes
 the root. This is an engineering binding across the enrollment tool, the
@@ -865,12 +865,12 @@ kernel-side verifier, and the build, proven by a boot rather than a theorem, and
 it is honest about its claim: it commits the running image to its proof corpus,
 it does not arithmetize the Lean checker.
 
-**Closing the compiler gap.** The extraction reasons over the compiler's MIR,
+**Closing the compiler gap.** The extraction reasons over the MIR of the compiler,
 which removes the human transcription step but still trusts the lowering from MIR
 to machine code. A verified backend in the mold of CompCert, or a translation
 validator over the emitted code, would close the remaining gap, at which point the
 chain from theorem to instruction would be mechanically checked end to end for the
-extracted functions. This is the same frontier seL4's C-refinement and CompCert
+extracted functions. This is the same frontier seL4 C-refinement and CompCert
 address, approached from the Rust side.
 
 # Conclusion
@@ -878,7 +878,7 @@ address, approached from the Rust side.
 NØNOS demonstrates that a substantial, memory-safe systems kernel can carry
 machine-checked security proofs whose link to the running code is not left as an
 act of faith. Runnable proofs execute the real source, Verus reasons over the
-real bit-operations, and mechanical extraction lowers the compiler's own MIR into
+real bit-operations, and mechanical extraction lowers the MIR of the compiler into
 Lean for direct proof, so a spectrum of techniques covers the trusted path,
 ordered by the tightness of their link to the executable. The corpus is large,
 887 admissible theorems across 120 modules, audited to the axiom with 168 flagship
@@ -981,7 +981,7 @@ settlement objects the commercial pool builds on.
 | $x \sqsubseteq m$ | $x$ is a submask of $m$ |
 | $U$ | canonical user-space ceiling |
 | $\mathrm{Ax}(T)$ | the axiom closure of theorem $T$ |
-| $\mathcal{S}$ | Lean's three standard axioms |
+| $\mathcal{S}$ | Lean three standard axioms |
 | $\mathsf{sorryAx}$ | the axiom a `sorry` introduces |
 | $\mathsf{Result}\,\tau$ | Aeneas result monad over $\tau$ |
 | $\llbracket f \rrbracket$ | the Aeneas extraction of function $f$ |

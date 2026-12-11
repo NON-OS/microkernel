@@ -37,7 +37,7 @@ theorem the_gic_intid_wrapper_is_its_method (a : Slice Std.U8) :
 
 /-! ### What a GIC interrupt specifier turns into
 
-    A GIC binding's interrupt specifier is three big-endian words: the type, the
+    A GIC binding interrupt specifier is three big-endian words: the type, the
     number, the flags. `gic_intid` returns the interrupt id the GIC uses: a
     shared peripheral interrupt (type 0) with a number up to 987 becomes
     `32 + number`, a private peripheral interrupt (type 1) with a number up to 15

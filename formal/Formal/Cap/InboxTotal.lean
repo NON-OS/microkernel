@@ -17,9 +17,9 @@ The per-inbox and per-sender checks are in InboxShare.lean.
 - take_total_le, release_total_le: the bytes waiting never pass the cap.
 - take_own_le, release_own_le: no group holds more than 8 MiB in its own
   inboxes, whatever it takes and gives back.
-- other_inbox_not_own: a message into an inbox the sender's group does not
-  own leaves the group's own count unchanged. What it spends there is
-  bounded only by the shared total and each inbox's half share: a capsule
+- other_inbox_not_own: a message into an inbox the group of the sender does not
+  own leaves the count of the group unchanged. What it spends there is
+  bounded only by the shared total and the half share of each inbox: a capsule
   sending into services that never read still uses the total, as the
   commit says.
 -/
@@ -31,7 +31,7 @@ abbrev Group := Nat
 def TOTAL_BYTES_MAX : Nat := 96 * 2 ^ 20
 def OWN_BYTES_MAX : Nat := 8 * 2 ^ 20
 
-/-- `total_cap`: half the heap, at most 96 MiB; 96 MiB when the heap's size
+/-- `total_cap`: half the heap, at most 96 MiB; 96 MiB when the heap size
     is not known yet. -/
 def totalCap (heap : Nat) : Nat := if heap = 0 then TOTAL_BYTES_MAX else min TOTAL_BYTES_MAX (heap / 2)
 
@@ -46,17 +46,17 @@ structure Books where
   bytes : Nat
   own : Group → Nat
 
-/-- Whether a message is charged to its group's own allowance: into an inbox
-    the sender's group owns, from a sender that is not the kernel. -/
+/-- Whether a message is charged to the allowance of its group: into an inbox
+    the group of the sender owns, from a sender that is not the kernel. -/
 def charged (own : Bool) (g : Group) : Bool := own && g != 0
 
-/-- Each group's own count, with `f` applied to `g`'s when `b` says the
+/-- The count of each group, with `f` applied to `g` when `b` says the
     message is charged. -/
 def ownAfter (k : Books) (g : Group) (b : Bool) (f : Nat → Nat) : Group → Nat :=
   fun x => if b && x == g then f (k.own g) else k.own x
 
 /-- The shared part of the admission check: a message of cost `c` from
-    group `g`, `own` when the inbox belongs to `g`'s group. -/
+    group `g`, `own` when the inbox belongs to `g` group. -/
 def take (k : Books) (cap : Nat) (g : Group) (own : Bool) (c : Nat) : Option Books :=
   if cap < k.bytes + c then none
   else if charged own g && decide (OWN_BYTES_MAX < k.own g + c) then none

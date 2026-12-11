@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-The ELF loader's relocation bound, on the extracted code.
+The relocation of the ELF loader bound, on the extracted code.
 
 An ELF image is attacker-controlled bytes, so the check between a relocation
 entry and the word the loader writes is one worth proving over the code rather
@@ -74,7 +74,7 @@ theorem a_segment_admits_what_lies_inside (offset «end» : Std.U64)
     simp [hs, he] <;> rfl
 
 /-- What one segment admits is `Nonos.Bounds.safe`: a write of `len` bytes at
-    `offset`, measured from the segment's start inside a buffer the size of the
+    `offset`, measured from the start of the segment inside a buffer the size of the
     segment, stays inside the buffer. -/
 theorem a_segment_admits_a_safe_access (offset len : Std.U64) (e : Std.U64)
     (r : elf.loader.core.writable.Range)

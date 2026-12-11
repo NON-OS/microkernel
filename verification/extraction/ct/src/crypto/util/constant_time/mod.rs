@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 // The comparison, selection, lookup and arithmetic primitives from
 // src/crypto/util/constant_time, and the barriers module they read their fences
-// from. The re-exports mirror the real module's, because each of these files
+// from. The re-exports mirror those of the real module, because each of these files
 // reaches for the others through `super`.
 #[path = "../../../../../../../src/crypto/util/constant_time/barriers.rs"]
 pub mod barriers;

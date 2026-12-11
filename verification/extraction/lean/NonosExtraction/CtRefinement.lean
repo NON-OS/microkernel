@@ -71,7 +71,7 @@ abbrev opsLt : Std.U64 → Std.U64 → Result Std.U64 :=
     exactly why it stops holding if one of them is edited alone. -/
 theorem the_two_implementations_agree (a b : Std.U64) : opsLt a b = utilLt a b := rfl
 
-/-- And the greater-than one of them defines is the other's less-than with the
+/-- And the greater-than one of them defines is the other less-than with the
     arguments swapped, so the pair of operations is consistent as well as each
     one. -/
 theorem greater_than_is_less_than_reversed (a b : Std.U64) :
@@ -191,7 +191,7 @@ theorem the_selector_is_correct :
     way the thirty-two byte one does, so the shared module is internally
     consistent and there is no second place for a caller to pick the wrong one.
 
-    The thirty-two byte side lives in `NonosExtraction.CtEq`, with ed25519's
+    The thirty-two byte side lives in `NonosExtraction.CtEq`, with ed25519
     delegation to it. -/
 theorem the_sixty_four_byte_comparison_also_fences (a b : Std.Array Std.U8 64#usize) :
     crypto.util.constant_time.compare.ct_eq_64 a b =

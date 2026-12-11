@@ -49,7 +49,7 @@ theorem the_zonestats_free_bytes_wrapper_is_its_method (a : zone_stats.ZoneStats
 
 /-! ### Counts, percentages and byte totals
 
-`new` keeps its arguments in the order the allocator's `get_zone_stats` passes
+`new` keeps its arguments in the order the allocator `get_zone_stats` passes
 them, `frames_allocated` is total less free floored at zero, and
 `usage_percent` is 0 for an empty zone, the rounded down allocated share
 otherwise, never above 100 when it returns, and aborts exactly when the checked

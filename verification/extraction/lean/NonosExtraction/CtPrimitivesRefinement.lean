@@ -30,7 +30,7 @@ expected to exist. `a_condition_outside_zero_and_one_mixes_the_operands` is that
 
 On what "constant time" means here. These theorems are about values, and
 constant-time is a property of a trace, which this corpus does not model. What is
-proven is the part that is a value property: the lookup's scan bounds are the
+proven is the part that is a value property: the scan bounds of the lookup are the
 literal range `0..256`, not a function of the index, and the selectors compute
 with masks rather than branches. `the_lookup_scans_the_whole_table` says the first
 of those about the extracted definition. It does not say the compiler kept it, and
@@ -151,12 +151,12 @@ theorem a_condition_outside_zero_and_one_mixes_the_operands :
     every entry and masks, so the addresses it touches do not depend on the
     index. -/
 
-/-- The scan walks the table's own entries, whatever the index is.
+/-- The scan walks the entries of the table, whatever the index is.
 
-    Stated as the equation between the function and its loop over the table's
+    Stated as the equation between the function and its loop over the table
     enumerating iterator, which is what the extraction produces: the iterator is
     built from the table alone, the result starts at zero, and the index is
-    passed to the loop body, where it is compared against the entry's position
+    passed to the loop body, where it is compared against the entry position
     rather than used to address the table. That is the value-level half of the
     constant-time claim, and it is the only half this corpus can make. -/
 theorem the_lookup_scans_the_whole_table
