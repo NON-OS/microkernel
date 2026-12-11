@@ -45,7 +45,7 @@ is public.
         --input kernel.enrolled.elf --output kernel_signed.bin \
         --rollback-index N --verify
 
-`N` is the rollback index of the release. It is signed into the kernel under
+`N` is the release rollback index. It is signed into the kernel under
 both signatures, and stage 1 reads it
 (`nonos-apple-stage1/src/kernel_check.rs`). Back on the build host,
 `embed-trailer --input kernel_signed.bin --output kernel_attested.bin
@@ -80,7 +80,7 @@ key (`apple_named` in `mk/20-build.mk`).
 The target builds the raw stage (`nonos-mk-apple-stage1`), then
 `tools/nonos-apple-boot-object` appends the kernel where the stage looks
 for it: the raw image padded to its `__image_end` symbol, a header of
-`NONOSKRN` and the length of the kernel, then the kernel
+`NONOSKRN` and the kernel length, then the kernel
 (`nonos-apple-stage1/src/carry.rs`).
 
 Before it appends the kernel, the tool admits it as the stage does
@@ -110,7 +110,7 @@ reader and the read-back (`fuzz/targets.json`).
 same `SOURCE_DATE_EPOCH`, keys and enrolment, give the same `boot.bin`
 except for the carried kernel ML-DSA-65 signature. ML-DSA-65 signs
 hedged, with fresh randomness each time, as FIPS 204 recommends, so those
-3,309 bytes differ from build to build, and `boot.bin.sig` two signatures
+3,309 bytes differ from build to build, and the two signatures in `boot.bin.sig`
 with them. Every other byte must match:
 
     python3 scripts/check_boot_object_repro.py A/boot.bin B/boot.bin
@@ -131,7 +131,7 @@ with.
         --mldsa65-key <release mldsa65 seed> --mldsa65-pub <release mldsa65.pub> \
         -i boot.bin -o boot.bin.sig
 
-`--boot-object` signs the message of the installer over the object with both
+`--boot-object` signs the installer message over the object with both
 keys, checks both signatures, and writes them alone to the output. It
 refuses a rollback index: the object carries none, its kernel is signed
 into the kernel

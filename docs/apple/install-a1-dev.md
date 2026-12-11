@@ -4,7 +4,7 @@ This page is for the person installing the first stage of NØNOS on a MacBook
 Air M5 for the A1 lab run ([a1-stage1-on-the-panel.md](a1-stage1-on-the-panel.md)).
 It is the procedure, step by step, with every prompt the person sees and
 what to do when a step stops. The stage is signed with keys made for this
-run only. The development build of the installer says so in red each time it
+run only. The installer development build says so in red each time it
 runs (`tools/nonos-install-mac/src/dev_trust.rs`, `BANNER`).
 
 ## What changes on the Mac
@@ -12,8 +12,8 @@ runs (`tools/nonos-install-mac/src/dev_trust.rs`, `BANNER`).
 The installer adds one APFS volume, `NONOS`, to the container macOS runs
 from; macOS is then installed onto it, which makes it a volume group of its
 own. The boot policy of Only that install is lowered, in its own recoveryOS.
-the volume group of macOS, its volumes and its Full Security policy are never
-named by any command the installer runs: every step reads macOS group
+The macOS volume group, its volumes and its Full Security policy are never
+named by any command the installer runs: every step reads the macOS group
 from the running system first and refuses it
 (`tools/nonos-install-mac/src/guard.rs`, `nonos_group`, `plan_remove`;
 tested in `tools/nonos-install-mac/src/tests/m5_tests.rs` on the recorded `diskutil` output of the M5).
@@ -73,7 +73,7 @@ drive or by any other means, and write down the SHA-256. The two `.seed` files s
 
 ## 2. On the Mac, in macOS, once
 
-1. The command line tools of Install Apple: `xcode-select --install`. A dialog
+1. Install the Apple command line tools: `xcode-select --install`. A dialog
    asks to install the tools: Install, then Agree.
 2. Install Rust for this user: `curl --proto '=https' -sSf https://sh.rustup.rs | sh`.
    It asks how to proceed: 1, the default. Then open a new terminal.
@@ -145,11 +145,11 @@ expands `$A1` before `sudo` runs. In a new terminal, set `A1` again first.
 
 It checks `boot.bin` against that SHA-256 and both signatures before it
 writes anything (`tools/nonos-install-mac/src/verify.rs`). It finds the NONOS volume group,
-refusing those of macOS, and records it. If FileVault is on for NONOS, it asks for
+refusing the macOS, and records it. If FileVault is on for NONOS, it asks for
 the password of the NONOS account to unlock the data volume. It writes
 `boot.bin`, `recovery.sh` and a copy of the record to `NONOS -
 Data/nonos-install/`, onto that volume only (`write_on` in `tools/nonos-install-mac/src/files.rs`
-checks the folder device). It prints the recoveryOS command and the
+checks the device of the folder). It prints the recoveryOS command and the
 SHA-256 of `recovery.sh`: write that SHA-256 down.
 
 ## 6. The recoveryOS step
@@ -194,7 +194,7 @@ changes nothing after the step named. The reasons a person can meet here:
 | `Refused(RecordsDiffer)` | your copy of the record and root differ | See "Removing it" |
 | `Verify(..)` | `boot.bin` fails its SHA-256 or a signature | Copy the files again from the build host |
 
-In step 6, a stop after `bputil` says that the policy of NONOS is lowered,
+In step 6, a stop after `bputil` says the policy of that NONOS is lowered,
 prints it as `bputil -d` shows it, and prints the command that finishes the
 step and `bputil -f -v <group>`, which restores NONOS to Full Security.
 
@@ -209,15 +209,15 @@ record or the record names anything else (`tools/nonos-install-mac/src/flow_unin
 recorded group that is already gone counts as removed. If it stops with
 `RecordsDiffer` and your copy is the right one,
 `sudo target/release/nonos-install-mac uninstall --adopt-user-record`
-checks your copy against the disk (never the group of macOS, only NONOS
+checks your copy against the disk (never the macOS group, only NONOS
 volumes; `tools/nonos-install-mac/src/adopt.rs`), keeps it as root copy too, and uninstalls.
 
 The startup picker then stops offering NONOS, since it lists volume groups.
-The boot policy recoveryOS made in step 6 stays in the iSC partition of Apple,
+The boot policy recoveryOS made in step 6 stays in the Apple iSC partition,
 at `/System/Volumes/iSCPreboot/<the removed group UUID>`; it names a
 group that no longer exists, so no boot reads it, and the installer never
 writes that partition (`tools/nonos-install-mac/src/boot_policy.rs`). `bputil -d` from macOS shows
-the policy of macOS unchanged. If Startup Disk was ever set to NONOS, set it
+The macOS own policy unchanged. If Startup Disk was ever set to NONOS, set it
 back to `Macintosh HD` (System Settings, General, Startup Disk). Both the
 folder and the behaviour of the picker are yet to be confirmed on the M5 with a
 photograph.

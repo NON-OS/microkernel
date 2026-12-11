@@ -4,7 +4,7 @@ Row A-16: installing NØNOS leaves the macOS of the user as it was. Its volume
 group is untouched and its boot policy stays at Full Security. The evidence
 is `bputil -d` run in macOS before the install and again after it. The
 fields below must read the same both times. Only these settings are
-recorded here: the output also holds the chip ID of the machine, its volume
+recorded here: the output also holds the machine chip ID, its volume
 group and key group UUIDs and the policy hashes, which identify one
 machine and stay out of the repository.
 

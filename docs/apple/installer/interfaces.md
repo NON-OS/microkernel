@@ -47,7 +47,7 @@ unlockVolume` in recoveryOS.
 | Path | Mode, owner | What |
 |---|---|---|
 | `~/Library/Logs/nonos-install-mac.log` | 0644, the person | Every step and command |
-| `~/Library/Application Support/NONOS/install-record.txt` | 0644, the person | The person copy of the record |
+| `~/Library/Application Support/NONOS/install-record.txt` | 0644, the person | The copy of the person of the record |
 | `/private/var/db/nonos-install/install-record.txt` | 0600, root (folder 0700) | root copy of the record |
 | `NONOS - Data/nonos-install/boot.bin` | 0644 | The verified first stage |
 | `NONOS - Data/nonos-install/recovery.sh` | 0755 | The recoveryOS step |

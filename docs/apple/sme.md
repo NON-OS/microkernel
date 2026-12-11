@@ -72,12 +72,12 @@ its slot (`fpu/sme_tpidr2.rs`).
   SME shut, SVCR clear and TPIDR2_EL0 zero (`sme_tpidr2::fresh_image`).
 - A native program learns of SME from the `hwcap=` and `hwcap2=` words the
   kernel puts in its start header (`cpu/hwcap.rs`, `cpu/start_words.rs`),
-  in Linux AT_HWCAP2 bit layout: SME, SME2, SME2p1 and the sub-features
+  in the Linux AT_HWCAP2 bit layout: SME, SME2, SME2p1 and the sub-features
   ID_AA64SMFR0_EL1 reports (SME_I8I32, SME_F32F32 and the rest), named
   only once tasks are offered SME.
 - The Tide capsule is spawned on aarch64 with an empty start header for
   those words (`src/userspace/capsule_tide/spawn.rs`), since EL0 cannot read the
-  ID registers. The argv is outside the attestation of the capsule, which
+  ID registers. The argv is outside the capsule attestation, which
   measures only the ELF: the header is a kernel constant, the words are
   written by the kernel from its own ID register read inside the spawn
   (any a parent passes are dropped), and they grant no capability, so a
@@ -96,7 +96,7 @@ open with streaming mode or ZA on (`idle_states/allow.rs`,
 
 | Check | What it holds |
 |---|---|
-| `proof-sme` boot cell | the save and restore round trip of Z, P, ZA, ZT0 and FPSR; two slots through the halves of the switch, each with its own TPIDR2_EL0; a slot redirected in streaming mode with ZA on, through the delivery and op 2 halves, back byte for byte with its TPIDR2_EL0, FPSR and FPCR after a handler used SME (`[SME-REDIRECT] delivered=yes restored=yes handler-sme=discarded`); a thread marked mid-SME through the redirect slots, its handler starting with TPIDR2_EL0, FPSR, FPCR and Q 0 and using SME, back with every byte of Z, P, ZA, ZT0 with SME2, Q, SVCR, FPSR, FPCR and TPIDR2_EL0 after op 2 (`[SME-REDIRECT] thread: ... tpidr2=yes`, run as under [Running the proof-sme cell](#running-the-proof-sme-cell)) |
+| `proof-sme` boot cell | the save and restore round trip of Z, P, ZA, ZT0 and FPSR; two slots through the halves of the switch itself, each with its own TPIDR2_EL0; a slot redirected in streaming mode with ZA on, through the delivery and op 2 halves, back byte for byte with its TPIDR2_EL0, FPSR and FPCR after a handler used SME (`[SME-REDIRECT] delivered=yes restored=yes handler-sme=discarded`); a thread marked mid-SME through the redirect slots, its handler starting with TPIDR2_EL0, FPSR, FPCR and Q 0 and using SME, back with every byte of Z, P, ZA, ZT0 with SME2, Q, SVCR, FPSR, FPCR and TPIDR2_EL0 after op 2 (`[SME-REDIRECT] thread: ... tpidr2=yes`, run as under [Running the proof-sme cell](#running-the-proof-sme-cell)) |
 | `proof-sme-nofa64` boot cell | every `proof-sme` claim on a core without FA64, and the kernel `fa64=0` |
 | `kernel_proofs` (`thread_redirect/arm`) | the hand-over on the host: no allocation at delivery, the same area back, TPIDR2_EL0, SVCR and FPSR round trips, and a clean FP/SIMD state for the handler |
 | `esp-capsules` boot cell | an EL0 task ZA, Z0, P0 and TPIDR2_EL0 across 200 yields each; the kernel `[SME] svl= ezt0= smever= fa64=` line at the first open; the classes of Tide declared from the hwcap words, and its SME tiles against dot where the SMOPA of the unit is the architecture |
@@ -106,7 +106,7 @@ open with streaming mode or ZA on (`idle_states/allow.rs`,
 
 ## Running the proof-sme cell
 
-On a host with `qemu-system-aarch64` (8.2 or later), from the root of the tree:
+On a host with `qemu-system-aarch64` (8.2 or later), from the tree root:
 
 ```
 make nonos-mk-arm-proof-sme SIGNING_KEY=.keys/signing_key_v1.bin
@@ -114,7 +114,7 @@ python3 scripts/check_aarch64_boot.py --cell proof-sme \
   --elf target/aarch64-nonos/release/nonos-kernel --log /tmp/proof-sme.log
 ```
 
-Both pass under QEMU 8.2 with `-cpu max`. The line of the kernel reads
+Both pass under QEMU 8.2 with `-cpu max`. The kernel line reads
 `[SME] svl=64 ezt0=0 smever=0 fa64=1` there, then every `[SME-PROOF]` and
 `[SME-REDIRECT]` line ends in `yes` (`zt0=none`, as QEMU has SME1 alone).
 

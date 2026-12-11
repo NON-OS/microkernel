@@ -1,7 +1,7 @@
 # Rollback protection on the Mac, without a TPM
 
 On a PC the loader keeps the rollback floor in the TPM: each verified boot
-raises it to the signed rollback index of the booted kernel, and a kernel below
+raises it to the booted kernel signed rollback index, and a kernel below
 it is refused (`docs/install/update.md`, the rollback floor). The Mac has
 no TPM NØNOS may use, and its one monotonic store, the Secure Enclave
 anti-replay storage, is off limits: nothing in NØNOS touches the Secure
@@ -29,7 +29,7 @@ options 1 and 2 together.
 |---|---|---|
 | A. Code running as root in NØNOS | write the NONOS volume, its kernel slots and any file there | change the stage, enter 1TR |
 | B. Code running as root in the user macOS | mount and write the NONOS volume | change the stage without the credentials of the user in 1TR |
-| C. Someone holding the machine, without the credentials | boot the startup options, replace the contents of the disk from another Mac | change the LocalPolicy |
+| C. Someone holding the machine, without the credentials | boot the startup options, replace the disk contents from another Mac | change the LocalPolicy |
 | D. The user, with the credentials | everything | (a downgrade by the user is allowed by design) |
 
 The floor matters against A, B and C putting back an older signed kernel
@@ -50,7 +50,7 @@ be.
    with (its image is readable), so A and B can rewrite it. It catches an
    accidental downgrade and a careless attacker, nothing more.
 3. **A floor in the system NVRAM.** macOS root can write NVRAM (B), and
-   NØNOS writing the NVRAM of Apple risks the boot of the machine. Not offered.
+   NØNOS writing the Apple NVRAM risks the machine boot. Not offered.
 4. **The Secure Enclave anti-replay counters.** The right primitive, and
    closed: no public interface, and NØNOS never touches the Secure
    Enclave. Not offered.
@@ -77,16 +77,16 @@ does not offer NØNOS.
   proof runs (`nonos-apple-stage1/src/admitted.rs`). The floor is
   `NONOS_APPLE_ROLLBACK_FLOOR` when the stage is built (`make
   nonos-mk-apple-stage1 APPLE_ROLLBACK_FLOOR=<n>`), and the stage
-  console says it beside the index of the kernel. Every build must name it: an
+  console says it beside the kernel index. Every build must name it: an
   unset or empty floor stops the build rather than meaning 0, and
   `make nonos-mk-apple-stage1-check` proves that refusal each run.
 - Option 2: the header of the boot area carries the recorded floor, the
   highest signed rollback index a kernel from the area has come up at
   (`nonos-apple-stage1/src/slots.rs`, at byte 16 of each header copy,
-  under the hash of the copy). The kernel raises it once it is up, into the
+  under the hash of the copy itself). The kernel raises it once it is up, into the
   header copy not being read, so a raise torn by power loss leaves the old
   header (`slots_write.rs`, which the stage does not carry); `below_recorded`
-  is the stage test of an admitted kernel against it. Next, with the
+  is the test of the stage of an admitted kernel against it. Next, with the
   the read path of the stage from the boot area: the stage says in its handoff when
   the kernel it entered is below the recorded floor, and the kernel warns
   at the boot menu, or refuses under the Hardened and Air-Gapped profiles.

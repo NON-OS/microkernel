@@ -2,7 +2,7 @@
 
 The route from a Mac running macOS to the first stage of NØNOS on the panel,
 and back. Each step names the page that holds its commands, prompts and
-what to do when it stops. Nothing here changes the volume group of macOS or
+what to do when it stops. Nothing here changes the macOS own volume group or
 its Full Security boot policy; [macos-intact.md](macos-intact.md) is how
 that is checked.
 
@@ -30,7 +30,7 @@ release stage is signed by the release signer
   without one.
 - The charger plugged in, and FileVault settled (`fdesetup status` says On
   or Off, not converting).
-- Free space in the container of macOS: 60 GB for the development build, 202 GB
+- Free space in the macOS container: 60 GB for the development build, 202 GB
   for the partition build.
 - A USB drive, and time for a full macOS reinstall onto the new volume.
 - The three published hashes of the build being installed (`boot.bin`, its
@@ -38,7 +38,7 @@ release stage is signed by the release signer
 
 ## The steps
 
-1. **Record macOS boot policy.** Run the commands under "Before the
+1. **Record the macOS boot policy.** Run the commands under "Before the
    install" in [macos-intact.md](macos-intact.md) and keep the output.
 2. **Prepare.** The installer adds the `NONOS` volume (development build,
    step 3; partition build, step 2).
@@ -47,8 +47,8 @@ release stage is signed by the release signer
 4. **Verify and place the stage.** The installer checks the SHA-256 and
    both signatures before it writes anything (development build, step 5).
 5. **The recoveryOS step.** In the recoveryOS of the `NONOS` install, the
-   recorded script lowers that install policy and configures the stage
-   to boot (development build, step 6). the policy of macOS is not named.
+   recorded script lowers the policy of that install and configures the stage
+   to boot (development build, step 6). The macOS policy is not named.
 6. **Boot it.** Choose `NONOS` in the startup picker. The stage reports
    the machine on the panel; what the photograph must show is in
    [a1-stage1-on-the-panel.md](a1-stage1-on-the-panel.md).
@@ -61,7 +61,7 @@ release stage is signed by the release signer
 ## Going back
 
 Each install page ends with "Removing it": the installer removes exactly
-what it recorded adding, and the partition build grows macOS container
+what it recorded adding, and the partition build grows the macOS container
 back to its recorded size. The Time Machine backup is the fallback for
 anything else.
 

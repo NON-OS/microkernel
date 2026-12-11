@@ -12,15 +12,15 @@ covers the DockChannel; MTP itself is started as every coprocessor is
 | `src/arch/aarch64/apple/dockchannel.rs` | the byte FIFOs of the DockChannel, polled | no |
 | `src/arch/aarch64/apple/dockchannel_window.rs` | Its config and data registers over device memory, each access checked against its window | yes |
 | `src/arch/aarch64/apple/dchid_frame.rs` | the packets of the HID transport: header, checksum, commands | no |
-| `src/arch/aarch64/apple/dchid_event.rs`, `dchid_event_blocks.rs` | What a packet says: events about the transport, or the report of a device | no |
-| `src/arch/aarch64/apple/dchid_start.rs`, `dchid_start_cmd.rs`, `dchid_start_types.rs` | the start of the transport: interfaces enabled, commands sent and answered, GPIO commands | no |
+| `src/arch/aarch64/apple/dchid_event.rs`, `dchid_event_blocks.rs` | What a packet says: events about the transport, or a device report | no |
+| `src/arch/aarch64/apple/dchid_start.rs`, `dchid_start_cmd.rs`, `dchid_start_types.rs` | The start of the transport: interfaces enabled, commands sent and answered, GPIO commands | no |
 | `src/arch/aarch64/apple/dchid_pump.rs` | The transport run over the DockChannel: packets in and out, routed | no |
-| `src/arch/aarch64/apple/hid_relay.rs` | The bounded channel that hands each interface descriptor and reports to the HID capsule | no |
+| `src/arch/aarch64/apple/hid_relay.rs` | The bounded channel that hands the descriptor of each interface and reports to the HID capsule | no |
 
 ## From the ADT to the kernel
 
 The first stage reads MTP and its DockChannel (`adt_mtp.rs`) and writes
-them into the tree of the kernel (`kernel_tree_mtp.rs`):
+them into the kernel tree (`kernel_tree_mtp.rs`):
 
 | Node written | From | Holds |
 |---|---|---|
@@ -28,7 +28,7 @@ them into the tree of the kernel (`kernel_tree_mtp.rs`):
 | `input@…`, `apple,dockchannel-hid` | `dockchannel-mtp` windows 2 and 3 | `config` and `data`, and `apple,fifo-size` |
 
 `dockchannel-mtp` has six windows on the M5. They lie at the offsets
-The t8112 tree of Asahi Linux (at 201be96) gives the same block: 0 (not named
+Asahi the Linux t8112 tree (at 201be96) gives the same block: 0 (not named
 there), 0x14000 the interrupt registers, 0x30000 config, 0x34000 data,
 0x28000 and 0x2c000 the side of the coprocessor. A node whose windows lie
 elsewhere is refused, not guessed at. Both nodes carry the `iommus` of MTP
@@ -48,16 +48,16 @@ queued, a packet at a time, resumed where the FIFO filled. It takes in
 what the FIFO holds, a header and then the rest that header says, into a
 buffer of the largest packet a header can describe (8 + 0xfffc + 4
 bytes). A whole packet is decoded: a reply closes the command it answers,
-an event goes to the start, the report of a device to the caller. A packet
+an event goes to the start, a device report to the caller. A packet
 refused, a header out of form or a wrong sum, is counted and dropped, and
 reading goes on from the next byte. A command unanswered for a second,
-Linux `COMMAND_TIMEOUT_MS`, fails.
+The Linux `COMMAND_TIMEOUT_MS`, fails.
 
 ## To the HID capsule
 
 No HID decoding runs in the kernel: a report descriptor and a report are
 bytes from a device, and their parser belongs outside the kernel. MTP
-driver is a transport. It hands each interface descriptor and raw
+driver is a transport. It hands the descriptor of each interface and raw
 reports to the HID capsule, which decodes them with the same keyboard and
 touchpad decoders it uses for USB and posts key and pointer events to the
 the input ring of kernel as it does today.
@@ -101,7 +101,7 @@ then freed, and then the domain is dropped, which turns the stream off and
 frees its tables. A run whose unmap failed is never freed.
 
 
-The layout is that of the driver of Asahi Linux (AsahiLinux/linux at 201be96,
+The layout is that of Asahi the Linux driver (AsahiLinux/linux at 201be96,
 `drivers/soc/apple/dockchannel.c`). A DockChannel has a config window and
 a data window; the device tree gives both, and the size of the FIFO as
 `apple,fifo-size`.
@@ -126,7 +126,7 @@ FIFO size or the buffer of the caller.
 
 ## The HID transport packets
 
-MTP frames its HID traffic as Asahi Linux `dockchannel-hid.c` (at
+MTP frames its HID traffic as Asahi the Linux `dockchannel-hid.c` (at
 201be96) reads and writes it:
 
 | Bytes | Field |
@@ -172,7 +172,7 @@ Each interface MTP announces is enabled once its announcement is whole:
 STM at once, every other only after STM says it is ready, as Linux
 does. Commands go to interface 0 one at a time as feature report sets
 (flags 0x80): enable is `0xb4, interface`. A reply closes a command only
-if it carries the command sequence, flags and first byte; a timeout
+if it carries the sequence of the command, flags and first byte; a timeout
 closes it as failed; the sequence moves on either way. A GPIO command is
 pulsed only for the GPIO its interface asked for, with command 3, and
 acknowledged with 0; any other is acknowledged with 0xe000f00d, as Linux
@@ -184,7 +184,7 @@ an acknowledgement says only what was done.
 
 | Property | Shown by |
 |---|---|
-| Bytes out in order, never past the room, the FIFO size or the message; bytes in in order, never past the count, the FIFO size or the buffer; an empty FIFO arms its threshold | `dockchannel_tests.rs`; fuzz target `dockchannel` |
+| Bytes out in order, never past the room, the size of the FIFO or the message; bytes in in order, never past the count, the size of the FIFO or the buffer; an empty FIFO arms its threshold | `dockchannel_tests.rs`; fuzz target `dockchannel` |
 | A command framed as Linux frames it reads back whole; a packet not whole and right is refused | `dchid_frame_tests.rs`; fuzz target `dchid_frame` |
 | Events on interface 0 and reports on the others; init blocks to the terminator, each inside the packet; interfaces below 16 | `dchid_event_tests.rs`; fuzz target `dchid_event` |
 | STM enabled first and the rest after it is ready; one command out at a time, closed only by its own reply or a timeout; GPIO pulsed only when asked for | `dchid_start_tests.rs`; fuzz target `dchid_start` |

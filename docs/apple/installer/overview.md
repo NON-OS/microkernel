@@ -12,13 +12,13 @@ a Mac already has. It prepares a second macOS installation, `NONOS`, in
 its own APFS volume group, places the first stage of NØNOS (`boot.bin`) on that
 installation data volume after checking it, and writes the script that
 registers the stage as the boot object of that installation from recoveryOS.
-It also removes all of it again. the installation of macOS stays the
+It also removes all of it again. The macOS own installation stays the
 default and is never named by a command the installer runs
 (`tools/nonos-install-mac/src/guard.rs`).
 
-The boot policy of Apple is per installation: lowering it, and registering a
+The Apple boot policy is per installation: lowering it, and registering a
 custom boot object, are done in the recoveryOS of that installation, entered
-as one true recoveryOS (1TR), with an administrator password
+as one true recoveryOS (1TR), with the password of an administrator
 (`bputil`, `kmutil configure-boot`). The installer cannot do those steps
 from macOS. It writes them as a script, and the person runs it there.
 
@@ -37,11 +37,11 @@ flowchart LR
 
 | Command | What it does |
 |---|---|
-| `prepare` | Adds the `NONOS` APFS volume to the container of macOS and records it |
+| `prepare` | Adds the `NONOS` APFS volume to the macOS container and records it |
 | `verify` | Checks a release `boot.bin` against its SHA-256 and both signatures; writes nothing |
 | `stage` | Verifies, then writes `boot.bin`, `recovery.sh` and a record copy to `NONOS - Data` |
 | `uninstall` | Removes exactly what the record names |
-| `partition` | Adds raw GPT partitions beside the container of macOS; only in a build with the `partition` feature, which needs a sign-off flag to build (see [design.md](design.md)) |
+| `partition` | Adds raw GPT partitions beside the macOS container; only in a build with the `partition` feature, which needs a sign-off flag to build (see [design.md](design.md)) |
 
 ## Builds
 
