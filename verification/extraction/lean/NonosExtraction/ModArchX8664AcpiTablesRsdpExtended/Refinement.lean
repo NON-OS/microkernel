@@ -10,6 +10,21 @@ set_option maxHeartbeats 400000
 open nonos_m_arch_x86_64_acpi_tables_rsdp_extended
 namespace NonosExtraction.ModArchX8664AcpiTablesRsdpExtendedRefinement
 
+/-- `clone` never fails. Tagged so that the functions calling it can
+    step over the call. -/
+@[step]
+theorem arch_x86_64_acpi_tables_rsdp_extended_RsdpExtended_Insts_CoreCloneClone_clone_never_fails (self : arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended) :
+    arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.Insts.CoreCloneClone.clone self ⦃ _ => True ⦄ := by
+  first
+  | no_sorry (unfold arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (simp [arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.Insts.CoreCloneClone.clone, lift])
+  | no_sorry (unfold arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.Insts.CoreCloneClone.clone; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
+  | no_sorry (unfold arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.Insts.CoreCloneClone.clone; simp_all)
+  | no_sorry (unfold arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
+  | no_sorry (unfold arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
+      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
+  | no_sorry (unfold arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
+
 /-- `has_xsdt` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -24,7 +39,6 @@ theorem arch_x86_64_acpi_tables_rsdp_extended_RsdpExtended_has_xsdt_never_fails 
   | no_sorry (unfold arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.has_xsdt; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.has_xsdt; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.has_xsdt; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.validate_extended_checksum.closure.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8.call_mut, arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.validate_extended_checksum.closure.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `rsdt_address` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -40,8 +54,8 @@ theorem arch_x86_64_acpi_tables_rsdp_extended_RsdpExtended_rsdt_address_never_fa
   | no_sorry (unfold arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.rsdt_address; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.rsdt_address; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.rsdt_address; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.validate_extended_checksum.closure.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8.call_mut, arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.validate_extended_checksum.closure.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
+#print axioms NonosExtraction.ModArchX8664AcpiTablesRsdpExtendedRefinement.arch_x86_64_acpi_tables_rsdp_extended_RsdpExtended_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiTablesRsdpExtendedRefinement.arch_x86_64_acpi_tables_rsdp_extended_RsdpExtended_has_xsdt_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiTablesRsdpExtendedRefinement.arch_x86_64_acpi_tables_rsdp_extended_RsdpExtended_rsdt_address_never_fails
 end NonosExtraction.ModArchX8664AcpiTablesRsdpExtendedRefinement

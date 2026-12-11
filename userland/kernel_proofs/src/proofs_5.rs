@@ -41,7 +41,7 @@ pub mod boot_cpu_id;
 pub mod device_shown;
 #[path = "entry_ac_tests.rs"]
 mod entry_ac_tests;
-/// The kernel heap grows past its bootstrap array; a process's mapping leaves it a floor.
+/// The kernel heap grows past its bootstrap array; the mapping of a process leaves it a floor.
 #[path = "heap_growth/mod.rs"]
 mod heap_growth;
 #[path = "holder_choice/mod.rs"]
@@ -64,6 +64,8 @@ pub mod pci_ecam;
 mod registry_firmware_tests;
 #[path = "registry_namespace_tests.rs"]
 mod registry_namespace_tests;
+#[path = "rsdp_sum/mod.rs"]
+pub mod rsdp_sum;
 #[path = "seeded_tables/mod.rs"]
 pub mod seeded_tables;
 #[path = "smbios/mod.rs"]

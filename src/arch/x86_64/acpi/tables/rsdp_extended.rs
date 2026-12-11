@@ -15,7 +15,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use core::mem;
-use core::slice;
 
 use super::rsdp_base::Rsdp;
 
@@ -29,22 +28,52 @@ pub struct RsdpExtended {
     pub reserved: [u8; 3],
 }
 
+/// The size of the ACPI 2.0 RSDP, the only length the extended checksum covers.
+const SIZE: u32 = 36;
+const _: () = assert!(mem::size_of::<RsdpExtended>() == SIZE as usize);
+
+/// `sum` plus every byte of `bytes`, modulo 256.
+fn add_bytes(mut sum: u8, bytes: &[u8]) -> u8 {
+    let mut i = 0;
+    while i < bytes.len() {
+        sum = sum.wrapping_add(bytes[i]);
+        i += 1;
+    }
+    sum
+}
+
+/// `sum` plus the low `width` bytes of `value`, little-endian, modulo 256.
+fn add_le(mut sum: u8, value: u64, width: u32) -> u8 {
+    let mut i = 0;
+    while i < width {
+        sum = sum.wrapping_add((value >> (8 * i)) as u8);
+        i += 1;
+    }
+    sum
+}
+
 impl RsdpExtended {
-    /// Whether the extended checksum holds. The structure is a copy read out
-    /// of firmware memory, so only a length equal to its own size can be
-    /// summed here; any other length fails, and the caller falls back to the
-    /// v1 part.
+    /// Whether the extended checksum holds: the 36 bytes of the table sum to
+    /// zero. The structure is a copy read out of firmware memory, so only a
+    /// length equal to its own size can be summed here; any other length
+    /// fails, and the caller falls back to the v1 part. Summed field by
+    /// field in the packed little-endian layout, as `Rsdp::validate_checksum`
+    /// does, with no raw pointer.
     pub fn validate_extended_checksum(&self) -> bool {
-        let len = self.length as usize;
-        if len != mem::size_of::<Self>() {
+        if self.length != SIZE {
             return false;
         }
-        // SAFETY: `len` is exactly the size of Self (checked), a packed struct
-        // of integers, so the slice covers the bytes of this value and no more.
-        unsafe {
-            let bytes = slice::from_raw_parts(self as *const Self as *const u8, len);
-            bytes.iter().fold(0u8, |acc, &b| acc.wrapping_add(b)) == 0
-        }
+        let base = self.base;
+        let (signature, oem_id, reserved) = (base.signature, base.oem_id, self.reserved);
+        let mut sum = base.checksum.wrapping_add(base.revision);
+        sum = sum.wrapping_add(self.extended_checksum);
+        sum = add_bytes(sum, &signature);
+        sum = add_bytes(sum, &oem_id);
+        sum = add_bytes(sum, &reserved);
+        sum = add_le(sum, base.rsdt_address as u64, 4);
+        sum = add_le(sum, self.length as u64, 4);
+        sum = add_le(sum, self.xsdt_address, 8);
+        sum == 0
     }
 
     pub fn from_rsdp(rsdp: Rsdp) -> Self {

@@ -18236,6 +18236,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.ModArchX8664AcpiTablesRsdpExtendedRefinement.arch_x86_64_acpi_tables_rsdp_extended_RsdpExtended_Insts_CoreCloneClone_clone_never_fails",
+  "file": "NonosExtraction/ModArchX8664AcpiTablesRsdpExtended/Refinement.lean",
+  "area": "Acpi",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.ModArchX8664AcpiTablesRsdpExtendedRefinement.arch_x86_64_acpi_tables_rsdp_extended_RsdpExtended_has_xsdt_never_fails",
   "file": "NonosExtraction/ModArchX8664AcpiTablesRsdpExtended/Refinement.lean",
   "area": "Acpi",

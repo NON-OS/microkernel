@@ -25,7 +25,7 @@ structure arch.x86_64.acpi.tables.rsdp_base.Rsdp where
   rsdt_address : Std.U32
 
 /-- [nonos_m_arch_x86_64_acpi_tables_rsdp_extended::arch::x86_64::acpi::tables::rsdp_extended::RsdpExtended]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_extended.rs', lines 24:0-30:1
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_extended.rs', lines 23:0-29:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended where
   base : arch.x86_64.acpi.tables.rsdp_base.Rsdp
@@ -33,12 +33,5 @@ structure arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended where
   xsdt_address : Std.U64
   extended_checksum : Std.U8
   reserved : Array Std.U8 3#usize
-
-/-- [nonos_m_arch_x86_64_acpi_tables_rsdp_extended::arch::x86_64::acpi::tables::rsdp_extended::{nonos_m_arch_x86_64_acpi_tables_rsdp_extended::arch::x86_64::acpi::tables::rsdp_extended::RsdpExtended}::validate_extended_checksum::closure]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_extended.rs', lines 46:35-46:64 -/
-@[reducible]
-def arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.validate_extended_checksum.closure
-  :=
-Unit
 
 end nonos_m_arch_x86_64_acpi_tables_rsdp_extended
