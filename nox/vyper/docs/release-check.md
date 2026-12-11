@@ -14,15 +14,18 @@ On osaka, which has P256VERIFY (EIP-7951), the anvil suite checks that a
 signed quote passes and each altered quote is refused. On prague, which
 has none, it checks that the same signed quote is refused.
 
-The fork suite deploys the seven contracts on the live $NOX as
+The fork suite deploys the twelve contracts on the live $NOX as
 `tools/deploy_plan.py` plans them, passes the self-check, and buys a paid
-listing with $NOX from a holder, twice: with and without the plan
-final-implementation checks. `tests/test_fork_market.py` defaults to block
-26,571,166 (`grep -n NOX_FORK_BLOCK tests/test_fork_market.py`), which
-precedes the final implementation (upgrade block in
-`tools/final_token_pin.json`, `deployed.upgrade_block`); on such a block the
-checked run skips unless `NOX_FINAL_BIN` names the final implementation
-creation code. The pin suite runs `deploy_plan.final_ok` on the live token
+listing with $NOX from a holder, twice: with and without the
+final-implementation checks of the plan. Every fork test reads block
+26,578,595 unless `NOX_FORK_BLOCK` names another (`tests/fork.py`), a block
+after the final implementation (upgrade block in
+`tools/final_token_pin.json`, `deployed.upgrade_block`). On a block before
+it the checked run skips unless `NOX_FINAL_BIN` names the creation code of
+the final implementation. A transport fault (refused or dropped
+connection, timeout, JSON-RPC error) is printed as an RPC fault and the
+test runs once more; an assertion or a revert fails at once. The pin suite
+runs `deploy_plan.final_ok` on the live token
 and on four altered forks, each of which it must refuse.
 
 ## Record

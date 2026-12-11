@@ -23,8 +23,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import deploy_plan  # noqa: E402
 from boa.util.abi import Address  # noqa: E402
 
-RPC = os.environ.get("NOX_FORK_RPC")
-BLOCK = os.environ.get("NOX_FORK_BLOCK")
+from fork import BLOCK, RPC, rpc_retry  # noqa: E402
 pytestmark = pytest.mark.skipif(not RPC, reason="NOX_FORK_RPC not set")
 NOX = deploy_plan.NOX_MAINNET
 V3_2 = "0x893db5816d98632728C1432083514AE58A0e83bf"
@@ -43,7 +42,7 @@ def upgradeToAndCall(impl: address, data: Bytes[64]):
 
 
 def fork():
-    boa.fork(RPC, block_identifier=int(BLOCK) if BLOCK else "latest", allow_dirty=True)
+    boa.fork(RPC, block_identifier=BLOCK, allow_dirty=True)
 
 
 def live_impl():
@@ -56,11 +55,13 @@ def refused(match):
     return str(e.value)
 
 
+@rpc_retry
 def test_mainnet_runs_the_final_implementation():
     fork()
     deploy_plan.token_ok(NOX)
 
 
+@rpc_retry
 def test_v3_2_behind_the_proxy_is_refused_by_its_code():
     fork()
     boa.env.evm.set_storage(Address(NOX), deploy_plan.IMPL_SLOT, int(V3_2, 16))
@@ -68,6 +69,7 @@ def test_v3_2_behind_the_proxy_is_refused_by_its_code():
     assert str(deploy_plan.FINAL_PIN["runtime_length"]) in msg
 
 
+@rpc_retry
 def test_a_fake_with_the_right_version_string_is_refused():
     fork()
     fake = boa.loads(FAKE)
@@ -77,6 +79,7 @@ def test_a_fake_with_the_right_version_string_is_refused():
     assert str(fake.address).lower() in msg.lower()
 
 
+@rpc_retry
 def test_the_final_code_at_another_address_is_refused_by_its_immutable():
     """The live final runtime copied to an address that is not its own
     __self: the masked words would match, so the immutable check refuses it."""
@@ -89,6 +92,7 @@ def test_the_final_code_at_another_address_is_refused_by_its_immutable():
     assert impl[2:].lower() in msg.lower()
 
 
+@rpc_retry
 def test_a_set_admin_slot_is_refused():
     fork()
     boa.env.evm.set_storage(Address(NOX), deploy_plan.ADMIN_SLOT, 1)

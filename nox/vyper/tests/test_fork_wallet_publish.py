@@ -18,7 +18,8 @@ import os
 import boa
 import pytest
 
-from test_fork_market import RPC, deployed, deploy_plan
+from fork import RPC, rpc_retry
+from test_fork_market import deployed, deploy_plan
 
 pytestmark = pytest.mark.skipif(not RPC, reason="NOX_FORK_RPC not set")
 FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "wallet_publish.json")
@@ -28,6 +29,7 @@ def word(hex_):
     return bytes.fromhex(hex_.removeprefix("0x"))
 
 
+@rpc_retry
 def test_the_wallets_publish_lands_from_the_machines_operator_only():
     with open(FIXTURE) as f:
         fx = json.load(f)

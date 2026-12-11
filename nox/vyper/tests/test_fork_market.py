@@ -47,8 +47,7 @@ from test_nox_access import PAID, listed, withdrawn
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import deploy_plan  # noqa: E402
 
-RPC = os.environ.get("NOX_FORK_RPC")
-BLOCK = int(os.environ.get("NOX_FORK_BLOCK", "26571166"))
+from fork import BLOCK, RPC, rpc_retry  # noqa: E402
 NOX = deploy_plan.NOX_MAINNET
 PAIR = "0x07CE5889D2EB681Af3bD61db24Ab2602c502Bd1B"   # the listed V2 pair: a real holder
 SAFE = "0x3a52ea60F61036Afbbec25F46a64485Ac4477Ccc"
@@ -160,6 +159,7 @@ def deployed(final):
 
 
 @pytest.mark.parametrize("final", [False, True])
+@rpc_retry
 def test_a_listing_is_bought_and_paid_on_a_mainnet_fork(final):
     nox, supply, buyer, k, at, mid = deployed(final)
     seller, price = boa.env.generate_address("seller"), 7 * 10**18 + 3
