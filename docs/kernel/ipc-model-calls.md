@@ -42,4 +42,4 @@ The four letter tags are [syscall tags](../overview/glossary-stark-proof.md#sysc
 - A service name passed to lookup or register is at most `NAME_MAX`, 64 bytes, in both `lookup.rs` (`src/syscall/microkernel/ipc/lookup.rs`, `const NAME_MAX`) and `register.rs` (`src/syscall/microkernel/ipc/register.rs`, `const NAME_MAX`).
 - `register_endpoint` refuses a new endpoint once `MAX_SERVICES`, 256, are registered (`src/services/registry.rs`, `fn register_endpoint`), and `sys_service_register` reports that as `ERRNO_NOMEM`, -12 (`src/syscall/microkernel/ipc/register.rs`, `fn sys_service_register`).
 
-A message that does not fit is refused, never cut on the way in: `try_enqueue` checks the count and the byte budget under one lock and hands the message back (`src/ipc/nonos_inbox/inbox.rs`, `fn try_enqueue`).
+A message that does not fit is refused, never cut on the way in: `try_enqueue` checks the count and the byte budget under one lock and hands the message back (`src/ipc/nonos_inbox/inbox/traffic.rs`, `fn try_enqueue`).

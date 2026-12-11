@@ -71,10 +71,11 @@ fn a_roomy_heap_still_takes_the_whole_cap() {
 
 #[test]
 fn the_kernel_asks_the_heap_at_every_admission() {
-    let inbox = include_str!("../../../../src/ipc/nonos_inbox/inbox.rs");
-    let at = inbox.find("let cap = cap_now(*bytes);").expect("the cap taken under the books' lock");
-    let admit = inbox.find("q.held.admit_with(bytes, cap,").expect("the admission");
+    let traffic = include_str!("../../../../src/ipc/nonos_inbox/inbox/traffic.rs");
+    let books = include_str!("../../../../src/ipc/nonos_inbox/inbox/books.rs");
+    let at = traffic.find("let cap = cap_now(*bytes);").expect("the cap taken under the books' lock");
+    let admit = traffic.find("q.held.admit_with(bytes, cap,").expect("the admission");
     assert!(at < admit);
-    assert!(inbox.contains("crate::memory::heap::get_allocator().free_bytes()"));
-    assert!(inbox.contains("crate::memory::heap::constants::USER_MAP_FLOOR"));
+    assert!(books.contains("crate::memory::heap::get_allocator().free_bytes()"));
+    assert!(books.contains("crate::memory::heap::constants::USER_MAP_FLOOR"));
 }
