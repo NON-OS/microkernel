@@ -193,6 +193,11 @@ def core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_r
       ⦃ _ => True ⦄ := by
   simp [core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual]
 
+/-- `<u64 as BitAnd<&u64>>::bitand`: the bitwise and, the right operand by
+    reference. -/
+def U64.Insts.CoreOpsBitBitAndShared0U64U64.bitand (x y : Std.U64) : Result Std.U64 :=
+  ok (x &&& y)
+
 /-- `Range::contains`: `start <= item` and `item < end`. -/
 @[rust_fun "core::ops::range::{core::ops::range::Range<@Idx>}::contains"]
 def core.ops.range.Range.contains {Idx : Type} {U : Type}

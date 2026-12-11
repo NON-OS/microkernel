@@ -18,15 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_arch_x86_64_iommu_regs_cap_shared
 
-/-- [core::ops::bit::{impl core::ops::bit::BitAnd<&'_0 u64, u64> for u64}::bitand]:
-    Source: '/rustc/library/core/src/internal_macros.rs', lines 38:12-38:68
-    Name pattern: [core::ops::bit::{core::ops::bit::BitAnd<u64, &'0 u64, u64>}::bitand]
-    Visibility: public -/
-@[rust_fun
-  "core::ops::bit::{core::ops::bit::BitAnd<u64, &'0 u64, u64>}::bitand"]
-axiom U64.Insts.CoreOpsBitBitAndShared0U64U64.bitand
-  : Std.U64 → Std.U64 → Result Std.U64
-
 /-- [core::iter::adapters::map::{impl core::iter::traits::iterator::Iterator<B> for core::iter::adapters::map::Map<I, F>}::min]:
     Source: '/rustc/library/core/src/iter/adapters/map.rs', lines 99:0-101:27
     Name pattern: [core::iter::adapters::map::{core::iter::traits::iterator::Iterator<core::iter::adapters::map::Map<@I, @F>, @B>}::min]
