@@ -137,7 +137,6 @@ pub(super) fn embedded_tools() -> Vec<ToolCapsule> {
 /// manifest declares. They are offered whether or not the crates.io tools are
 /// baked in, since they need no prebuilt binary.
 fn first_party_tools() -> Vec<ToolCapsule> {
-    #[allow(unused_mut)]
     let mut tools = Vec::new();
     /*
      * The recon probe: a scope-checked HTTP probe for authorised testing. The
