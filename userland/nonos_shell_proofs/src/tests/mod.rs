@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod added;
+mod aliases;
 mod attest;
 mod edit_complete;
 mod edit_decode;
@@ -22,11 +23,11 @@ mod edit_line;
 mod edit_screen;
 mod edit_width;
 mod history;
-mod aliases;
 mod moved;
-mod pages;
 mod net;
+mod pages;
 mod ps;
+mod read;
 mod release;
 mod role_gate;
 mod service;

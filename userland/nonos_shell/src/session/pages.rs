@@ -352,6 +352,18 @@ pub const PAGES: &[Page] = &[
         &[b"unset host"],
     ),
     page(
+        b"read",
+        Session,
+        b"set a variable from a line of input",
+        &[b"read NAME"],
+        &[
+            b"Sets NAME to the next line of the program's input, without its newline.",
+            b"At the end of the input, or where there is none (the Terminal, a remote",
+            b"session), NAME is left as it was and read fails.",
+        ],
+        &[b"read answer", b"echo $answer"],
+    ),
+    page(
         b"env",
         Session,
         b"the variables set",
@@ -669,46 +681,5 @@ pub fn summary(name: &[u8]) -> &'static [u8] {
     find(name).map_or(b"", |p| p.summary)
 }
 
-/// A flag and what it does.
-pub type Flag = (&'static [u8], &'static [u8]);
-
-/// The flags each command takes, with what each does, for Tab to offer
-/// after a `-`. The proofs run every one of them.
-pub const FLAGS: &[(&[u8], &[Flag])] = &[
-    (
-        b"grep",
-        &[
-            (b"-i", b"ignore case"),
-            (b"-v", b"keep the lines without the text"),
-            (b"-n", b"number the lines kept"),
-            (b"-c", b"only how many lines"),
-        ],
-    ),
-    (b"sort", &[(b"-n", b"by the leading number"), (b"-r", b"backwards"), (b"-u", b"one of each")]),
-    (b"uniq", &[(b"-c", b"count each line")]),
-    (b"cut", &[(b"-d", b"the character fields are split at"), (b"-f", b"the field to keep")]),
-    (b"wc", &[(b"-l", b"lines only"), (b"-w", b"words only"), (b"-c", b"bytes only")]),
-    (b"head", &[(b"-n", b"how many lines")]),
-    (b"tail", &[(b"-n", b"how many lines")]),
-    (b"hash", &[(b"-a", b"the algorithm: sha256 or sha512")]),
-    (b"hex", &[(b"-d", b"decode hex back to text")]),
-    (b"b64", &[(b"-d", b"decode base64 back to text")]),
-    (
-        b"test",
-        &[
-            (b"-eq", b"numbers equal"),
-            (b"-ne", b"numbers differ"),
-            (b"-lt", b"less than"),
-            (b"-le", b"at most"),
-            (b"-gt", b"greater than"),
-            (b"-ge", b"at least"),
-            (b"-n", b"the text is not empty"),
-            (b"-z", b"the text is empty"),
-        ],
-    ),
-];
-
-/// The flags `name` takes.
-pub fn flags(name: &[u8]) -> &'static [Flag] {
-    FLAGS.iter().find(|(n, _)| *n == name).map_or(&[], |(_, f)| f)
-}
+mod flags;
+pub use flags::{flags, Flag, FLAGS};

@@ -24,6 +24,9 @@
 
 use alloc::vec::Vec;
 
+mod net;
+pub use net::{Echo, Resolve};
+
 /// Memory figures, in bytes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Mem {
@@ -72,40 +75,6 @@ pub const PROOF_STARK: u8 = 1;
 /// A development kernel, checked on its Merkle path alone.
 pub const PROOF_PATH_ONLY: u8 = 2;
 
-/// What looking a name up in the clear came to.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Resolve {
-    Addr([u8; 4]),
-    /// Not sent: the chosen network is not Direct, for this reason.
-    Refused(&'static str),
-    /// The DNS servers answered that the name has no address.
-    NoName,
-    /// No DNS server answered.
-    NoDns,
-    /// This host cannot look names up.
-    Unavailable,
-}
-
-/// What one ICMP echo came to.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Echo {
-    /// Answered, after this many milliseconds.
-    Reply(u64),
-    /// Sent, and not answered in time.
-    Timeout,
-    /// Never sent: the next hop did not answer ARP in time.
-    Unreachable,
-    NoRoute,
-    /// The interface has no address yet.
-    NotReady,
-    /// The stack refused to send it.
-    Failed,
-    /// Not sent: the chosen network is not Direct, for this reason.
-    Refused(&'static str),
-    /// This host cannot send echoes.
-    Unavailable,
-}
-
 pub trait Host {
     /// Fill `buf` from the generator of the kernel; false if it would not.
     fn random(&mut self, buf: &mut [u8]) -> bool;
@@ -120,6 +89,11 @@ pub trait Host {
     /// The bytes of a file, read whole and held to `max`; None if it cannot be
     /// read or is longer.
     fn read_file(&mut self, path: &[u8], max: usize) -> Option<Vec<u8>>;
+    /// The next line of the standard input of the program, its newline left
+    /// out; None at its end, or for a host that has none (`read`).
+    fn read_line(&mut self) -> Option<Vec<u8>> {
+        None
+    }
     /// The measured state of this boot, if the kernel recorded one. A host that
     /// cannot read it keeps the default and `attest` says so.
     fn attest(&mut self) -> Option<Attest> {

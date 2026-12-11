@@ -34,6 +34,9 @@ use crate::builtin::{
 };
 use crate::host::Host;
 use crate::out::{ShellOut, Tone};
+use vars::{env, read, set, unset};
+
+mod vars;
 
 pub(super) enum Done {
     Status(i32),
@@ -68,6 +71,7 @@ pub const NAMES: &[&[u8]] = &[
     b"printf",
     b"ps",
     b"rand",
+    b"read",
     b"seq",
     b"service",
     b"set",
@@ -126,6 +130,7 @@ pub(super) fn call(
         b"env" => env(s, out),
         b"set" => set(s, out, w),
         b"unset" => unset(s, out, w),
+        b"read" => read(s, out, host, w),
         b"alias" => alias(s, out, w),
         b"unalias" => unalias(s, out, w),
         b"type" | b"which" => kind(s, out, w),
@@ -155,42 +160,6 @@ pub const CLEAR: &[u8] = b"\x1b[H\x1b[2J";
 fn clear(out: &mut dyn ShellOut) -> bool {
     out.writeln(CLEAR);
     true
-}
-
-fn env(s: &Session, out: &mut dyn ShellOut) -> bool {
-    for (n, v) in &s.vars {
-        out.writeln(&[&n[..], b"=", &v[..]].concat());
-    }
-    true
-}
-
-fn set(s: &mut Session, out: &mut dyn ShellOut, w: &[&[u8]]) -> bool {
-    match w {
-        [_, name, value @ ..] if is_name(name) => {
-            let set = s.set_var(name, &value.join(&b' '));
-            if !set {
-                out.writeln(VAR_REFUSED);
-            }
-            set
-        }
-        _ => {
-            out.writeln(b"usage: set NAME [VALUE...]");
-            false
-        }
-    }
-}
-
-fn unset(s: &mut Session, out: &mut dyn ShellOut, w: &[&[u8]]) -> bool {
-    match w {
-        [_, name] => {
-            s.vars.retain(|(n, _)| n != name);
-            true
-        }
-        _ => {
-            out.writeln(b"usage: unset NAME");
-            false
-        }
-    }
 }
 
 /// `NAME=VALUE` alone sets a variable; any other word is not a command.
