@@ -2,7 +2,7 @@
 //! How a typed line becomes words, statements and redirects, and "did you mean".
 
 // The tokenizer, the `;`/`&&`/`&` split, and the redirect plan the dispatch
-// and a tool's job both read.
+// and a tool job both read.
 #[path = "../../nonos_shell/src/parse/mod.rs"]
 pub mod parse;
 #[path = "../../nonos_shell/src/redirect.rs"]
@@ -15,9 +15,15 @@ pub mod tool_admit;
 #[path = "../../nonos_shell/src/suggest.rs"]
 pub mod suggest;
 
+// What a name no command runs opens, and the log line it leaves.
+#[path = "../../capsule_terminal/src/command/builtin/nox/open_name.rs"]
+pub mod open_name;
+
+#[cfg(test)]
+mod open_name_tests;
 #[cfg(test)]
 mod redirect_tests;
 #[cfg(test)]
-mod words_tests;
-#[cfg(test)]
 mod suggest_tests;
+#[cfg(test)]
+mod words_tests;

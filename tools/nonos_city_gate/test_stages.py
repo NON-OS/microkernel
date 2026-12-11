@@ -45,6 +45,16 @@ class Stages(unittest.TestCase):
         log = "[SPAWN] login spawned\n[APP-FAIL] City: no window: surface\n[PANIC] at x.rs:1\n"
         self.assertEqual(faults(log), ["[APP-FAIL] City: no window: surface", "[PANIC] at x.rs:1"])
 
+    def test_the_terminal_failing_to_open_the_city_is_a_fault(self):
+        unlisted = "[TERM-OPEN] the list failed: the desktop shell did not answer"
+        unnamed = "[TERM-OPEN] no app by that name among 17 listed"
+        refused = "[TERM-OPEN] City not opened: the City is off"
+        log = BOOTED + "[TERM-OPEN] City opened: City opened\n"
+        self.assertEqual(faults(log), [])
+        for line in (unlisted, unnamed, refused):
+            self.assertEqual(faults(BOOTED + line + "\n"), [line])
+            self.assertIn(line, str(stopped(BOOTED + line + "\n", 1200)))
+
     def test_a_stop_names_the_stage_and_the_last_fault(self):
         e = stopped(REFUSED, 1200)
         self.assertIn("before city frame after 1200 s", str(e))
