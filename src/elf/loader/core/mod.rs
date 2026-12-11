@@ -12,6 +12,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod entry;
+mod image_pages;
 mod load_segment;
 mod loader;
 mod map_image;

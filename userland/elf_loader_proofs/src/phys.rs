@@ -27,10 +27,25 @@ struct Machine {
 
 thread_local! {
     static MACHINE: RefCell<Option<Machine>> = const { RefCell::new(None) };
+    /// Free frames the machine has beyond the model, which
+    /// total_free_frames reports with them: plenty unless a test says not.
+    static BEYOND: core::cell::Cell<usize> = const { core::cell::Cell::new(1 << 20) };
+}
+
+/// Free frames the machine has beyond those of the model, until the next call.
+pub fn set_free_beyond(frames: usize) {
+    BEYOND.with(|b| b.set(frames));
+}
+
+/// The model free frames and those beyond it, as the allocator counts them.
+pub fn total_free_frames() -> usize {
+    let own = with(|m| m.allocated.iter().filter(|a| !**a).count());
+    own + BEYOND.with(|b| b.get())
 }
 
 /// A fresh machine of `count` zeroed frames and no mappings.
 pub fn boot(count: usize) {
+    set_free_beyond(1 << 20);
     let frames = (0..count).map(|_| Frame([0; PAGE])).collect::<Vec<_>>().into_boxed_slice();
     MACHINE.with(|m| {
         *m.borrow_mut() = Some(Machine {

@@ -4,6 +4,9 @@
 #[path = "../../../../../../src/elf/loader/core/entry.rs"]
 pub(crate) mod entry;
 
+#[path = "../../../../../../src/elf/loader/core/image_pages.rs"]
+pub(crate) mod image_pages;
+
 #[path = "../../../../../../src/elf/loader/core/load_segment/mod.rs"]
 pub(crate) mod load_segment;
 
@@ -39,3 +42,7 @@ mod relocate_tests;
 #[cfg(test)]
 #[path = "../../../window_tests.rs"]
 mod window_tests;
+
+#[cfg(test)]
+#[path = "../../../image_pages_tests.rs"]
+mod image_pages_tests;

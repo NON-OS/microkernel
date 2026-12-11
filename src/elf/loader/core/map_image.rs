@@ -56,6 +56,12 @@ pub(in crate::elf::loader::core) fn map_image(
     if spans.windows(2).any(|pair| pair[1].0 < pair[0].1) {
         return Err(ElfError::InvalidAddress);
     }
+    // The spans do not overlap, so their sum is the frames the load takes.
+    let pages = spans.iter().map(|(start, end)| (end - start) / PAGE).sum::<u64>();
+    let free = crate::memory::frame_alloc::total_free_frames() as u64;
+    if !super::image_pages::image_admitted(pages, free) {
+        return Err(ElfError::MemoryAllocationFailed);
+    }
     for index in 0..ph_count {
         let ph = parse_program_header_at(elf_data, header, index)?;
         if ph.p_type == phdr_type::PT_LOAD {
