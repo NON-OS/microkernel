@@ -19,11 +19,13 @@
 //! a bulk OUT; and the interrupt IN its link reports come on, when the
 //! interface has one whose packet size and interval USB allows.
 
-use nonos_usbnet::desc::{interfaces, notify_ep, CLASS_VENDOR};
+use nonos_usbnet::desc::{interfaces, notify_ep, CLASS_COMM, CLASS_VENDOR};
 use nonos_usbnet::{Notify, Pipes};
 
 const SUBCLASS_VENDOR: u8 = 0xFF;
 const PROTOCOL: u8 = 0x00;
+/// The Network Control Model subclass of CDC.
+const SUBCLASS_NCM: u8 = 0x0D;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct AxFunction {
@@ -40,4 +42,11 @@ pub fn find_ax(raw: &[u8]) -> Option<AxFunction> {
     let ifs = interfaces(raw);
     let i = ifs.iter().find(ours)?;
     Some(AxFunction { interface: i.number, pipes: i.pipes, status: notify_ep(raw, i.number) })
+}
+
+/// Whether a configuration offers CDC-NCM, which the class driver
+/// (capsule_driver_cdc_ncm) serves: the AX88179A and AX88179B offer it
+/// beside their vendor interface, and macOS binds them that way.
+pub fn offers_ncm(raw: &[u8]) -> bool {
+    interfaces(raw).iter().any(|i| i.class == CLASS_COMM && i.subclass == SUBCLASS_NCM)
 }

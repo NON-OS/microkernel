@@ -48,3 +48,19 @@ fn an_interface_another_driver_holds_is_never_taken_over() {
     assert_eq!(said, "interface held by another driver");
     assert!(!calls.iter().any(|c| matches!(c, Call::Out(..) | Call::Configure(_))));
 }
+
+#[test]
+fn a_device_that_offers_ncm_is_left_to_the_class_driver() {
+    // An AX88179B as macOS saw it: the vendor configuration and an NCM one.
+    let mut ncm = CONFIG.to_vec();
+    (ncm[5], ncm[14], ncm[15], ncm[16]) = (2, 0x02, 0x0D, 0x00);
+    let mut two = DEVICE;
+    two[17] = 2;
+    for configs in [vec![CONFIG.to_vec(), ncm.clone()], vec![ncm.clone(), CONFIG.to_vec()]] {
+        assert_eq!(verdict(two, configs), ("not ours", vec![]), "nothing sent to the device");
+    }
+    // ECM (subclass 0x06) is no reason to step aside: the vendor mode is faster.
+    let mut ecm = ncm;
+    ecm[15] = 0x06;
+    assert_eq!(verdict(two, vec![CONFIG.to_vec(), ecm]).0, "ours");
+}

@@ -21,7 +21,9 @@
 //! brought up (bring_up.rs) with the drawn station address of the run written
 //! into it. The factory address is never read. Each step that stops the
 //! bind is named; a listed device with no vendor interface is another
-//! driver (a class configuration), never failed here.
+//! driver (a class configuration), never failed here. A device that
+//! offers CDC-NCM in any configuration is left to the NCM class driver,
+//! the vendor mode being the fallback for chips that offer no class.
 
 use alloc::vec::Vec;
 
@@ -30,12 +32,13 @@ use nonos_usbnet::{Bind, Bus, Found, Setup, Station};
 
 use super::bring_up::{bring_up, Pause, Stop};
 use super::claim::{hold, Claim};
-use super::function::{find_ax, AxFunction};
+use super::function::{find_ax, offers_ncm, AxFunction};
 use super::ids::is_ax;
 use super::link::Ax;
 
 pub fn bind<B: Bus + Claim + Pause>(mut bus: B, found: &Found, drawn: Station) -> Bind<Ax<B>> {
-    if !is_ax(found.info.vendor, found.info.product) {
+    if !is_ax(found.info.vendor, found.info.product) || found.configs.iter().any(|c| offers_ncm(c))
+    {
         return Bind::NotOurs;
     }
     let pick = |raw: &Vec<u8>| Some((config_header(raw)?.1, find_ax(raw)?));
