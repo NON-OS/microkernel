@@ -47,8 +47,11 @@ pub(super) fn numbers_in(name: &str) -> Vec<usize> {
     rest[open..end].split(|c: char| !c.is_ascii_digit()).filter_map(|t| t.parse().ok()).collect()
 }
 
-/// Each region rows, and each chain schedule and pinned cells.
-pub(super) fn regions(air: &WiredMultiGen) -> Vec<(usize, Option<(usize, usize, usize)>, usize)> {
+/// The row count, membership schedule and boundary pin count of a region.
+pub(super) type Shape = (usize, Option<(usize, usize, usize)>, usize);
+
+/// Read each region in the terms of the circuit model.
+pub(super) fn regions(air: &WiredMultiGen) -> Vec<Shape> {
     let shape = |g: &ShieldRegion| match g {
         ShieldRegion::Membership(m) => (Air::rows(m), Some(m.schedule()), Air::boundary(m).len()),
         ShieldRegion::Publics(p) => (Air::rows(p), None, p.words.len()),
