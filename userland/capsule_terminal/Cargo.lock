@@ -626,12 +626,17 @@ dependencies = [
  "nonos_scene",
  "nonos_shell",
  "nonos_socket",
+ "nonos_terminal_start",
  "nonos_tls",
  "nonos_toolkit",
  "nonos_user_agent",
  "nonos_userland_libc",
  "nonos_vt",
 ]
+
+[[package]]
+name = "nonos_terminal_start"
+version = "0.1.0"
 
 [[package]]
 name = "nonos_tls"

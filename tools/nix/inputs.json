@@ -5695,6 +5695,7 @@
    "userland/nonos_surface/src/swapchain.rs",
    "userland/nonos_surface/src/swapchain_damage.rs",
    "userland/nonos_surface/src/swapchain_turns.rs",
+   "userland/nonos_terminal_start",
    "userland/nonos_tls",
    "userland/nonos_user_agent",
    "userland/nonos_vt",
@@ -6807,6 +6808,7 @@
    "userland/nonos_surface/src/swapchain.rs",
    "userland/nonos_surface/src/swapchain_damage.rs",
    "userland/nonos_surface/src/swapchain_turns.rs",
+   "userland/nonos_terminal_start",
    "userland/nonos_tls",
    "userland/nonos_usb_hub/src/budget.rs",
    "userland/nonos_usbnet/src/hosts.rs",
@@ -10123,6 +10125,27 @@
    "userland/nonos_smbios_proofs"
   ],
   "md": [],
+  "signed": []
+ },
+ "userland/nonos_terminal_start": {
+  "exclude": [
+   "userland/nonos_dev/templates/rust"
+  ],
+  "include": [
+   ".cargo",
+   "abi/receipt_chain.toml",
+   "docs/using/build-an-app.md",
+   "src/security/local_build/rules_admit.rs",
+   "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_terminal_start"
+  ],
+  "md": [
+   "docs/using/build-an-app.md",
+   "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/cargo-config.toml"
+  ],
   "signed": []
  },
  "userland/nonos_ucsi_proofs": {

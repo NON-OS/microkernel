@@ -62,6 +62,8 @@ nonos_dev = { path = "../nonos_dev" }
 # nonos dev publish, in the mounted Terminal: the listing and the keyring framing.
 nonos_dev_listing = { path = "../nonos_dev_listing" }
 nonos_devkey = { path = "../nonos_devkey" }
+# The store start request, in the mounted Terminal (term/terminal/store_start.rs).
+nonos_terminal_start = { path = "../nonos_terminal_start" }
 nonos_user_agent = { path = "../nonos_user_agent" }
 # those of The desktop shell, as capsule_desktop_shell links them.
 nonos_audio_proto = { path = "../audio_proto" }

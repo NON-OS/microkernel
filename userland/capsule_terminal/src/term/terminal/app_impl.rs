@@ -68,6 +68,10 @@ impl App for Terminal {
         self.accessory_event(event)
     }
 
+    fn peer_frame(&mut self, sender: u32, frame: &[u8]) -> bool {
+        self.store_frame(sender, frame)
+    }
+
     fn close_requested(&mut self) -> bool {
         self.hang_up_all();
         true
