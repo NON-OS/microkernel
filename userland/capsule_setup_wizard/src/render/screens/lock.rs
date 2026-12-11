@@ -30,7 +30,7 @@ use crate::state::Context;
 
 const RULES: &[&[u8]] = &[
     b"The screen locks after the idle time set in Settings, on Super+L,",
-    b"and when the lid closes. This passphrase is asked for then.",
+    b"and when the lid closes. It is asked then, and at every start.",
     b"At least 8 characters. Only a slow hash of it is kept.",
     b"There is no way to recover a forgotten passphrase.",
 ];
