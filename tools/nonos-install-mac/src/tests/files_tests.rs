@@ -69,18 +69,19 @@ fn what_is_made_for_a_person_is_theirs_and_closed_to_others() {
     let d = scratch("owner");
     // SAFETY: getuid and getgid only read the ids of this process.
     let ids = unsafe { (libc::getuid(), libc::getgid()) };
-    let me = Some(if ids.0 == 0 { (501, 20) } else { ids });
+    let person = if ids.0 == 0 { (501, 20) } else { ids };
+    let me = Some(person);
     assert!(make_dir(&d.join("Library/Logs"), me));
     for dir in ["Library", "Library/Logs"] {
         let m = std::fs::metadata(d.join(dir)).unwrap();
         assert_eq!(m.mode() & 0o777, 0o700, "{dir}");
-        assert_eq!((m.uid(), m.gid()), me.unwrap(), "{dir}");
+        assert_eq!((m.uid(), m.gid()), person, "{dir}");
     }
     assert!(write(&d.join("Library/Logs/r.txt"), b"1", false, me));
     assert!(append(&d.join("Library/Logs/n.log"), me).is_some());
     for f in ["Library/Logs/r.txt", "Library/Logs/n.log"] {
         let m = std::fs::metadata(d.join(f)).unwrap();
-        assert_eq!((m.uid(), m.gid()), me.unwrap(), "{f}");
+        assert_eq!((m.uid(), m.gid()), person, "{f}");
     }
     assert!(make_dir(&d.join("Shared/x"), None));
     assert_eq!(std::fs::metadata(d.join("Shared")).unwrap().mode() & 0o777, 0o755);
