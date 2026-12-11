@@ -131,6 +131,7 @@ macro_rules! arm_table {
             dot8: super::arm_float::dot8,
             widen: super::arm_float::widen,
             batch,
+            tiles: None,
         };
     };
 }

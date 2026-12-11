@@ -47,4 +47,5 @@ mod speculative;
 mod split;
 mod stats;
 mod tide;
+mod tiles;
 mod yarn;

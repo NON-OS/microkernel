@@ -24,6 +24,9 @@ type KRow = fn(&[u8], &[f32], &[i8], &[i16]) -> f32;
 /// A row against every activation of a batch.
 type Batch = fn(&Kernels, BatchKind, &[u8], &[ActRow], &mut [f32]);
 
+/// Sixteen rows, `row_bytes` apart, against a batch `tiles::pack` laid out.
+type Rows16 = fn(BatchKind, &[u8], usize, &[ActRow], &[i8], &mut [f32]);
+
 pub struct Kernels {
     pub class: CpuClass,
     pub(super) q8_0: fn(&[u8], &[f32], &[i8]) -> f32,
@@ -33,6 +36,7 @@ pub struct Kernels {
     pub(super) dot8: fn(&[f32], &[f32]) -> f32,
     pub(super) widen: fn(&[u16], &mut [f32]),
     pub(super) batch: Batch,
+    pub(super) tiles: Option<Rows16>,
 }
 
 impl Kernels {
@@ -71,5 +75,43 @@ impl Kernels {
     /// f16 values widened to f32, exactly, as many as `out` holds.
     pub fn widen(&self, h: &[u16], out: &mut [f32]) {
         (self.widen)(h, out)
+    }
+
+    /// Whether this class multiplies `kind` sixteen rows at a time by tile
+    /// products, which want the batch packed once (`tiles::pack`).
+    pub fn tiled(&self, kind: BatchKind) -> bool {
+        self.tiles.is_some() && super::tiles::tiled(kind)
+    }
+
+    /// `TILE_ROWS` rows of `kind`, `row_bytes` apart in `w`, against every
+    /// activation; `out` holds the outputs of each row in turn. Tiled when the
+    /// class tiles `kind` and `packed` is the batch `tiles::pack`, else
+    /// each row through `batch`; the bits are the same either way.
+    pub fn rows16(
+        &self,
+        kind: BatchKind,
+        w: &[u8],
+        row_bytes: usize,
+        acts: &[ActRow],
+        packed: &[i8],
+        out: &mut [f32],
+    ) {
+        use super::tiles::{packed_len, TILE_ROWS};
+        let len = acts.first().map_or(0, |a| a.qs.len());
+        let whole = w.len() >= TILE_ROWS * row_bytes
+            && out.len() >= TILE_ROWS * acts.len()
+            && acts.iter().all(|a| a.qs.len() == len)
+            && packed.len() == packed_len(acts.len(), len);
+        match self.tiles {
+            Some(tiles) if whole && self.tiled(kind) && !acts.is_empty() => {
+                tiles(kind, w, row_bytes, acts, packed, out)
+            }
+            _ => {
+                let rows = w.chunks_exact(row_bytes).zip(out.chunks_exact_mut(acts.len().max(1)));
+                for (row, o) in rows.take(TILE_ROWS) {
+                    self.batch(kind, row, acts, &mut o[..acts.len()]);
+                }
+            }
+        }
     }
 }

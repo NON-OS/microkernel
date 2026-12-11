@@ -65,17 +65,17 @@ fn q6_k_simd(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
 
 // The table below is handed out only by `kernels`, after CPUID says AVX2 is
 // present and the OS saves its registers, so these calls are sound.
-fn q8_0_row(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
+pub(super) fn q8_0_row(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
     // SAFETY: reached only through AVX2, which `kernels` checked this CPU has.
     unsafe { q8_0_simd(row, d, qs) }
 }
 
-fn q4_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
+pub(super) fn q4_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
     // SAFETY: as q8_0_row.
     unsafe { q4_k_simd(row, d, qs, bsums) }
 }
 
-fn q6_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
+pub(super) fn q6_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
     // SAFETY: as q8_0_row.
     unsafe { q6_k_simd(row, d, qs, bsums) }
 }
@@ -99,4 +99,5 @@ pub static AVX2: Kernels = Kernels {
     dot8,
     widen,
     batch: super::x86_avx2_batch::batch,
+    tiles: None,
 };

@@ -18,13 +18,14 @@
 //! heart of a wave: the cost of reading a row is shared by all who ride it.
 
 use super::Ctx;
+use crate::kernels::{pack, tile_from, TILE_ROWS};
 use crate::model::TensorRef;
 use crate::quant::Act;
 use alloc::vec;
 use alloc::vec::Vec;
 
-/// Weight rows one worker takes at a time.
-const ROWS_PER_TASK: usize = 16;
+/// Weight rows one worker takes at a time: the rows of a tile pass.
+const ROWS_PER_TASK: usize = TILE_ROWS;
 
 /// Activations one weight row meets at a time: 32 rows of the widest
 /// model activations fit the L2 of a core beside the weights.
@@ -42,8 +43,21 @@ pub fn matmul(cx: Ctx, t: &TensorRef, xs: &[f32]) -> Vec<f32> {
     let quantized = Act::rows(&acts);
     let (w, row_bytes) = (store.bytes(t), t.row_bytes());
     // Laid out weight row by weight row, so each task owns a contiguous run.
+    let tiled = match &quantized {
+        Some((kind, rows)) if k.tiled(*kind) && batch >= tile_from(*kind) => {
+            Some(pack(rows, t.row_len))
+        }
+        _ => None,
+    };
     let mut by_row = vec![0f32; t.rows * batch];
     pool.chunks(&mut by_row, ROWS_PER_TASK * batch, &|task, out| {
+        if let (Some(packed), Some((kind, rows))) = (&tiled, &quantized) {
+            if out.len() == ROWS_PER_TASK * batch {
+                let first = task * ROWS_PER_TASK * row_bytes;
+                let w = &w[first..first + ROWS_PER_TASK * row_bytes];
+                return k.rows16(*kind, w, row_bytes, rows, packed, out);
+            }
+        }
         // A tile of activations stays in cache while the rows of the task sweep
         // it, rather than every row sweeping the whole batch.
         for first in (0..batch).step_by(ACTS_PER_TILE) {

@@ -64,6 +64,19 @@ mod x86 {
         const VNNI: u32 = 1 << 11;
         avx512bw() && ecx & VNNI != 0
     }
+
+    /// The tile unit with its int8 products, its state saved by the OS
+    /// (XCR0 bits 17 and 18), and granted to this process: Linux grants
+    /// the tile data only on request, so the host must have declared it.
+    pub fn amx() -> bool {
+        let edx = __cpuid_count(7, 0).edx;
+        const TILE: u32 = 1 << 24;
+        const INT8: u32 = 1 << 25;
+        avx512vnni()
+            && edx & (TILE | INT8) == TILE | INT8
+            && os_saves(0b11 << 17)
+            && super::super::declared::declared(super::CpuClass::X86Amx)
+    }
 }
 
 /// Whether this CPU can run `class`.
@@ -76,6 +89,8 @@ pub fn available(class: CpuClass) -> bool {
         CpuClass::X86Avx512 => x86::avx512bw(),
         #[cfg(target_arch = "x86_64")]
         CpuClass::X86Vnni => x86::avx512vnni(),
+        #[cfg(target_arch = "x86_64")]
+        CpuClass::X86Amx => x86::amx(),
         #[cfg(target_arch = "aarch64")]
         CpuClass::ArmNeon | CpuClass::ArmDot => super::class_arm::available(class),
         _ => false,
@@ -85,12 +100,14 @@ pub fn available(class: CpuClass) -> bool {
 /// Every class this build has kernels for, preferred last. AVX2 comes after
 /// the 512-bit classes because it measured faster for one row at a time on
 /// every machine measured so far (tide_engine/README.md); the 512-bit ones
-/// remain for any session that names them.
+/// remain for any session that names them. AMX, where granted, comes last:
+/// its rows one at a time are those of AVX2, and its batches are tile products.
 const BUILT: &[CpuClass] = &[
     CpuClass::Scalar,
     CpuClass::X86Avx512,
     CpuClass::X86Vnni,
     CpuClass::X86V3,
+    CpuClass::X86Amx,
     CpuClass::ArmNeon,
     CpuClass::ArmDot,
 ];
@@ -108,6 +125,8 @@ pub fn kernels(class: CpuClass) -> Option<&'static Kernels> {
         CpuClass::X86Avx512 => Some(&super::x86_avx512::AVX512),
         #[cfg(target_arch = "x86_64")]
         CpuClass::X86Vnni => Some(&super::x86_vnni::VNNI),
+        #[cfg(target_arch = "x86_64")]
+        CpuClass::X86Amx => Some(&super::x86_amx::AMX),
         #[cfg(target_arch = "aarch64")]
         CpuClass::ArmNeon => Some(&super::arm_neon::NEON),
         #[cfg(target_arch = "aarch64")]

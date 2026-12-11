@@ -58,4 +58,5 @@ pub static SCALAR: Kernels = Kernels {
     dot8,
     widen,
     batch: super::batch::one_by_one,
+    tiles: None,
 };

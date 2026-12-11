@@ -33,11 +33,19 @@ mod batch;
 mod class;
 #[cfg(target_arch = "aarch64")]
 mod class_arm;
+mod declared;
 mod fold;
 mod scalar;
 mod set;
+mod tiles;
 #[cfg(target_arch = "x86_64")]
 mod x86;
+#[cfg(target_arch = "x86_64")]
+mod x86_amx;
+#[cfg(target_arch = "x86_64")]
+mod x86_amx_k;
+#[cfg(target_arch = "x86_64")]
+mod x86_amx_rows;
 #[cfg(target_arch = "x86_64")]
 mod x86_avx2;
 #[cfg(target_arch = "x86_64")]
@@ -57,7 +65,7 @@ mod x86_wide_k;
 
 pub use batch::{ActRow, BatchKind};
 pub use class::{available, best, kernels};
-#[cfg(target_arch = "aarch64")]
-pub use class_arm::declare;
+pub use declared::declare;
 pub use scalar::SCALAR;
 pub use set::Kernels;
+pub use tiles::{pack, tile_from, TILE_ROWS};
