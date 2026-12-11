@@ -9,18 +9,21 @@ A pin change moves the trust path, so before it lands the new commit faces
 its own red team: every single bit of the pinned T1 proof flipped alone, each
 forgery family, the verifier fuzz (mutants of the pinned and the user proof
 judged by the Rust verifier and the chain entry, at a seed named by the
-commit), and forged transfers sent as transactions to the verifier on a local
-anvil chain. Any forgery accepted, or any part that does not run, fails.
+commit), forged transfers sent as transactions to the verifier on a local
+anvil chain, and the cross-test: the Rust, wasm, Vyper and Yul verifiers on
+the pinned proofs and their forgeries, with the Lean parameter set held to
+the pin. Any forgery accepted, any two verifiers apart, or any part that does
+not run, fails.
 
     tools/starks-redteam [--fuzz CASES] [--forged N]
 
 The source is fetched from GitHub at the pinned commit and held to the
 narHash in flake.lock (nix hash path over git archive), so the commit tested
 is the commit pinned. Work stays in $XDG_CACHE_HOME/nonos/starks-redteam.
-The chain run needs anvil (NONOS_ANVIL or on PATH); the fuzz and the chain
-run need a Python with the packages of the pin's evm/requirements.txt
-(NONOS_REDTEAM_PYTHON, default python3). Nothing is deployed to a public
-chain and no key is used.
+The chain run needs anvil (NONOS_ANVIL or on PATH). The fuzz, the chain run
+and the cross-test need node and a Python with the packages that
+evm/requirements.txt names at the pin (NONOS_REDTEAM_PYTHON, default
+python3). Nothing is deployed to a public chain and no key is used.
 """
 
 import argparse
@@ -105,7 +108,14 @@ def main():
     for spec in ("spec/t1", "spec/t1-user"):
         run([py, "evm/redteam_chain.py", "--anvil", chain, "--forged", str(a.forged),
              "--spec", spec], src)
-    print(f"starks-redteam: ok, no forgery accepted at {rev}")
+    run(["cargo", "test", "--release", "-q", "-p", "t1lab", "--test", "lean_set"], src)
+    run(["cargo", "build", "-q", "--profile", "wallet", "-p", "nox_verify_wasm", "--target",
+         "wasm32-unknown-unknown"], src)
+    wasm = src / "target" / "wasm32-unknown-unknown" / "wallet" / "nox_verify_wasm.wasm"
+    for spec in ("spec/t1", "spec/t1-user"):
+        run([py, "../../ci/cross_verify.py", bins / "t1_verify_dir", wasm, "--spec",
+             src / spec], src / "evm" / "tests")
+    print(f"starks-redteam: ok, no forgery accepted, four verifiers agree at {rev}")
 
 
 main()
