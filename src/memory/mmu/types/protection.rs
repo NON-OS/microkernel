@@ -53,4 +53,14 @@ impl ProtectionFlags {
     pub const fn is_fully_protected(&self) -> bool {
         self.smep_enabled && self.smap_enabled && self.nx_enabled && self.wp_enabled
     }
+
+    /// State why an x86 release must stop when a required CR4 bit is absent.
+    pub fn release_boot_refusal(&self, release: bool) -> Option<&'static str> {
+        match (release, self.smep_enabled, self.smap_enabled) {
+            (true, false, false) => Some("SMEP and SMAP are required"),
+            (true, false, true) => Some("SMEP is required"),
+            (true, true, false) => Some("SMAP is required"),
+            _ => None,
+        }
+    }
 }

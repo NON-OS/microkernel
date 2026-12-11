@@ -45,10 +45,12 @@ pub(super) fn draw_about(l: &Layout, sel: usize, sec: &SecurityContext) {
     let m = missing(sec, policy);
     let y = y.max(l.about_y + about_height(u) - metrics(Style::Mono).line);
     let room = l.col_w.saturating_sub(dot_room(u));
-    let (t, color) = if m.len == 0 {
-        (Text::new().push(b"READY ON THIS MACHINE"), CYAN)
-    } else {
+    let (t, color) = if m.len != 0 {
         (refused(&m.names[..m.len], room), BAD)
+    } else if sec.umip_available == Some(false) {
+        (Text::new().push(b"UMIP UNAVAILABLE"), BAD)
+    } else {
+        (Text::new().push(b"READY ON THIS MACHINE"), CYAN)
     };
     let d = dot(l.col_x, y, Style::Mono, color);
     label(l.col_x + d + 2 * u, y, t.as_bytes(), color);

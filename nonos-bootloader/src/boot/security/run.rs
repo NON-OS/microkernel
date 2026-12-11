@@ -37,6 +37,7 @@ pub fn run_security_checks(st: &mut SystemTable<Boot>, gop: bool) -> SecurityCon
     let hw_caps = verify_hardware_requirements(st, gop);
     verify_platform(&hw_caps, gop);
     let mut security = init_subsystems(st, gop);
+    security.umip_available = cfg!(target_arch = "x86_64").then_some(hw_caps.cpu.umip);
     verify_chain(&security, st);
     match tpm_counter_selftest(st.boot_services()) {
         Ok(value) => {

@@ -26,6 +26,8 @@ pub struct SecurityContext {
     pub key_count: usize,
     pub measured_boot_active: bool,
     pub tpm_counter_ok: bool,
+    /// UMIP as reported by an x86 CPU. Other architectures have no value.
+    pub umip_available: Option<bool>,
 }
 
 impl SecurityContext {
@@ -41,6 +43,7 @@ impl SecurityContext {
             key_count: 0,
             measured_boot_active: false,
             tpm_counter_ok: false,
+            umip_available: None,
         }
     }
 }

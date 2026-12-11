@@ -26,7 +26,7 @@ use super::init_core_services::init_core_services;
 use super::init_dma_protection::init_dma_protection;
 use super::init_extended_state::init_extended_state;
 use super::init_runtime::{init_device_routing, init_process_runtime};
-use super::init_vm_and_protection::init_vm_and_protection;
+use super::init_vm_and_protection::{enforce_cpu_protection, init_vm_and_protection};
 use crate::boot::handoff::KernelHandoff;
 use crate::sys::boot_log;
 
@@ -72,6 +72,7 @@ pub fn microkernel_init(handoff: &KernelHandoff) {
     // memory/framebuffer step failed to map on real GOP framebuffers because
     // the page-table machinery was not ready yet.
     init_arch_framebuffer(handoff);
+    enforce_cpu_protection(handoff);
 
     init_device_routing();
     init_process_runtime();

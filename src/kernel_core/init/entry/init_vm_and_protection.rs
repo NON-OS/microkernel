@@ -18,7 +18,7 @@
 //! is settled.
 
 use super::fatal::fatal;
-#[cfg(target_arch = "x86_64")]
+use crate::boot::handoff::{ArchSpecificHandoff, KernelHandoff};
 use crate::memory::mmu;
 
 pub(super) fn init_vm_and_protection() {
@@ -49,6 +49,26 @@ pub(super) fn init_vm_and_protection() {
     report_el1_protection();
     arm_stack_guards();
     super::report_sections::report_kernel_sections();
+}
+
+/// Apply the x86 CPU floor after the panel is ready to show a refusal.
+pub(super) fn enforce_cpu_protection(handoff: &KernelHandoff) {
+    if !matches!(handoff.arch, ArchSpecificHandoff::X86_64 { .. }) {
+        return;
+    }
+    let Ok(flags) = mmu::protection_flags() else {
+        fatal("CPU protection", "MMU protection flags unavailable");
+    };
+    let release = cfg!(any(
+        feature = "nonos-release",
+        all(feature = "nonos-production", not(feature = "nonos-dev-attest"))
+    ));
+    if let Some(reason) = flags.release_boot_refusal(release) {
+        fatal("CPU protection", reason);
+    }
+    if !flags.umip_enabled {
+        crate::sys::boot_log::error("CPU protection: UMIP unavailable");
+    }
 }
 
 /// Take the guard page under each of the boot the fault of CPU stacks out of the

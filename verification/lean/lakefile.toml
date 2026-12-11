@@ -6,3 +6,4 @@ defaultTargets = ["Nonos"]
 
 [[lean_lib]]
 name = "Nonos"
+globs = ["Nonos", "Nonos.CpuBootFloor"]

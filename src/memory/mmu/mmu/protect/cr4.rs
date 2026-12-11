@@ -47,11 +47,15 @@ pub(super) fn enable(have: Supported) -> Cr4Live {
     }
     write(cr4);
     let live = read();
-    let smap = live & CR4_SMAP != 0;
+    let smap = have.smap && live & CR4_SMAP != 0;
     if smap {
         clear_alignment_check();
     }
-    Cr4Live { smep: live & CR4_SMEP != 0, smap, umip: live & CR4_UMIP != 0 }
+    Cr4Live {
+        smep: have.smep && live & CR4_SMEP != 0,
+        smap,
+        umip: have.umip && live & CR4_UMIP != 0,
+    }
 }
 
 pub(super) fn read() -> u64 {
