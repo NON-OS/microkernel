@@ -16,6 +16,7 @@
 
 mod box_tests;
 mod edit_tests;
+mod example_tests;
 mod plan_tests;
 mod recover_tests;
 mod sealed_tests;
