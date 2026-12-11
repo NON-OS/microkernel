@@ -19,6 +19,7 @@
 //! directly, so the properties the Lean `Nonos.Seqlock` model states are proven
 //! about the code the kernel actually executes.
 
+pub mod mutex;
 pub mod oncelock;
 pub mod seqlock;
 pub mod spec;

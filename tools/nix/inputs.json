@@ -12214,7 +12214,9 @@
    "src/sys/sync/seqlock/read.rs",
    "src/sys/sync/seqlock/state.rs",
    "src/sys/sync/seqlock/write.rs",
+   "userland/sdk/nonos_std/src/sync/mutex.rs",
    "userland/sdk/nonos_std/src/sync/oncelock.rs",
+   "userland/sdk/nonos_std/src/sync/poison.rs",
    "userland/sync_proofs"
   ],
   "md": [],

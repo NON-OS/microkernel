@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use core::cell::UnsafeCell;
+use core::marker::PhantomData;
 use core::ops::{Deref, DerefMut};
 use core::sync::atomic::{AtomicBool, Ordering};
 
@@ -42,20 +43,24 @@ impl<T: ?Sized> Mutex<T> {
         while self.locked.swap(true, Ordering::Acquire) {
             nonos_libc::mk_yield();
         }
-        Ok(MutexGuard { lock: self })
+        Ok(MutexGuard { lock: self, _shared: PhantomData })
     }
 
     pub fn try_lock(&self) -> TryLockResult<MutexGuard<'_, T>> {
         if self.locked.swap(true, Ordering::Acquire) {
             Err(TryLockError::WouldBlock)
         } else {
-            Ok(MutexGuard { lock: self })
+            Ok(MutexGuard { lock: self, _shared: PhantomData })
         }
     }
 }
 
 pub struct MutexGuard<'a, T: ?Sized> {
     lock: &'a Mutex<T>,
+    // A shared guard hands out &T, so the guard is Sync only when T is Sync,
+    // as std is; without this it was Sync whenever Mutex<T> was (T: Send),
+    // and a &MutexGuard<Cell<_>> could reach two threads at once.
+    _shared: PhantomData<&'a T>,
 }
 
 impl<T: ?Sized> Deref for MutexGuard<'_, T> {
