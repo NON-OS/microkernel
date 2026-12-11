@@ -50,7 +50,7 @@ An AP runs user processes only if its syscall registers were set and its CPU pro
 
 ## Per-CPU state
 
-Each CPU has one 4096-byte `PerCpuData` block in a static array of `MAX_CPUS` blocks ([`src/smp/percpu/types.rs:33-73`](../../src/smp/percpu/types.rs#L33-L73 "PerCpuData"), [`src/smp/percpu/operations.rs:22-25`](../../src/smp/percpu/operations.rs#L22-L25 "MAX_CPUS")). The syscall entry stub and some inline assembly address the block by fixed offsets, so the offsets of four fields are asserted at build time: a change that moves `SELF_PTR` or its neighbours fails the build rather than the stub ([`src/smp/percpu/layout.rs:24-28`](../../src/smp/percpu/layout.rs#L24-L28 "SELF_PTR")).
+Each CPU has one 4096-byte `PerCpuData` block in a static array of `MAX_CPUS` blocks ([`src/smp/percpu/types.rs:33-73`](../../src/smp/percpu/types.rs#L33-L73 "PerCpuData"), [`src/smp/percpu/operations/storage.rs:23`](../../src/smp/percpu/operations/storage.rs#L23 "MAX_CPUS")). The syscall entry stub and some inline assembly address the block by fixed offsets, so the offsets of four fields are asserted at build time: a change that moves `SELF_PTR` or its neighbours fails the build rather than the stub ([`src/smp/percpu/layout.rs:24-28`](../../src/smp/percpu/layout.rs#L24-L28 "SELF_PTR")).
 
 | Offset | Field | Use |
 |---|---|---|
@@ -59,7 +59,7 @@ Each CPU has one 4096-byte `PerCpuData` block in a static array of `MAX_CPUS` bl
 | `0x20` | `kernel_stack_top` | the stack the syscall entry switches to |
 | `0x28` | `user_stack_saved` | the user stack saved on syscall entry |
 
-The other fields are read from Rust only: the current process, the time slice and reschedule flag, whether the current tick came from user mode, the active address-space id for shootdown targeting, and the time of the last tick. In kernel mode the GS base points at the block, and in user mode it is zero, as `init_bsp` and the entry paths arrange ([`src/smp/percpu/operations.rs:52-77`](../../src/smp/percpu/operations.rs#L52-L77 "init_bsp")).
+The other fields are read from Rust only: the current process, the time slice and reschedule flag, whether the current tick came from user mode, the active address-space id for shootdown targeting, and the time of the last tick. In kernel mode the GS base points at the block, and in user mode it is zero, as `init_bsp` and the entry paths arrange ([`src/smp/percpu/operations/storage.rs:36-66`](../../src/smp/percpu/operations/storage.rs#L36-L66 "init_bsp")).
 
 Not every entry path swaps the base yet. The NMI, `#NM`, `#MF` and `#VE` vectors, the keyboard and mouse vectors and `int 0x80` can arrive from user mode without a `swapgs`, so kernel code there runs on the user GS base. That is why `cpu_id` finds the current CPU from its local APIC id, not from GS, and halts a CPU whose id is in no descriptor rather than guess ([`src/smp/cpu_id.rs:40-59`](../../src/smp/cpu_id.rs#L40-L59 "cpu_id")). Guessing 0 would let it act as the boot CPU with that CPU current process and [capabilities](../overview/glossary-boot-root-record.md#capability).
 

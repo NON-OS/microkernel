@@ -6,10 +6,10 @@ catalogue ships, and how its logs become the apps' measured boxes.
 ## The image
 
 - A debug build of the merged main, sealed with a throwaway operator key
-  made for the run, never the production key, so that the market
-  baseline index carries the 17 listings (mk/21 and the seal pass
+  made for the run, never the production key, so that the
+  baseline index of the market carries the 17 listings (mk/21 and the seal pass
   `--catalogue` now). The log says which key it was. Re-signing with the
-  real key is the project, offline.
+  real key belongs to the project, offline.
 - QEMU with the IOMMU on, Tor up (installs leave through it),
   and the serial log kept. Then the test-matrix hardware where it can run.
 
@@ -35,7 +35,7 @@ catalogue ships, and how its logs become the apps' measured boxes.
 | fzf | `ls /usr/bin \| fzf --filter=sh`; `fzf` by hand |
 | git | `git init r`, add, commit, branch, merge, `git log`, `git diff` |
 | tig | in `r`: `tig`, browse the log, quit |
-| lazygit | install `linux.git` first (the lazygit of Alpine does not pull it); in `r`: stage, commit, quit |
+| lazygit | install `linux.git` first (the Alpine lazygit does not pull it); in `r`: stage, commit, quit |
 | age | `age -p -o a.age notes.txt`, then `age -d -o back.txt a.age`; compare |
 | minisign | `minisign -GW`; sign a file; verify it |
 | flac | `head -c 16000 /dev/urandom > in.raw`; encode it raw (16-bit mono 8 kHz); decode |

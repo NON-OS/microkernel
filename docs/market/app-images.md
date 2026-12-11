@@ -16,7 +16,7 @@ The measurement moves when any input moves:
 - the pack tool cuts a package at other places, because the size a pack
   takes changed (`tools/nonos_market_catalogue/pack_size.py`, which follows
   the device pack format);
-- the files the image ships, or the caches of GTK, change;
+- the files the image ships, or the GTK caches, change;
 - a file the NONOS image itself carries in its Linux tree (the "linux"
   group of `tools/nix/store.json`) is in the closure, or stops being one:
   the device refuses any package that would replace one of those files
@@ -46,7 +46,7 @@ python3 -m nonos_linux_pack image --package libreoffice \
 
 Nothing in the closure of LibreOffice depends on a font, so the two `--with`
 lines are part of the recipe: without them the image has no fonts and
-draws no text. The shipped files are the Work path of LibreOffice,
+draws no text. The shipped files are the LibreOffice Work path,
 `$(home)/Documents`, in a registry file under its share/registry
 (`nonos-files-20be4d6acbd6e3c2`).
 
@@ -71,11 +71,11 @@ host.
 A package is placed as packs, one store object each, and a store object
 holds 64 MiB. A package larger than that is cut between its files into
 several members (`<package>.p2`, `<package>.p3`...), and a single file no
-member can hold, such as the library of LLVM, is cut into pieces:
+member can hold, such as the LLVM library, is cut into pieces:
 
 - each piece is a tar entry of the path of the file, after a pax record
   `NONOS.piece=<number> <count> <at> <whole> <digest>`, the digest the first
-  16 bytes of the whole file BLAKE3 (`tools/nonos_linux_pack/image_pieces.py`);
+  16 bytes of the BLAKE3 of the whole file (`tools/nonos_linux_pack/image_pieces.py`);
 - every piece but the last is whole 4 KiB pages, sized so a member holding
   it alone is one pack, and two pieces of one file never share a member;
 - the device packs each piece as a file of a version 3 pack, which records
@@ -96,7 +96,7 @@ other parts follow it. A listed package that needs more than one member and
 names no program, or whose program would be cut into pieces, is refused.
 
 A library is mapped executable only whole, up to the 256 MiB a run reads a
-program in (`capsule_linux` program_max.rs), which the shared library of LLVM is
+program in (`capsule_linux` program_max.rs), which the LLVM shared library is
 inside; a larger one is installed and read, and is not vouched.
 
 ## Publishing a new image
@@ -112,7 +112,7 @@ changed is the pack format: since the per-page digest change a NONOSPK2 pack car
 digest for each 4 KiB page and starts each file of a page or more on a page,
 and `pack_size.py` counts that. libreoffice-common is cut into six members,
 each the most its 64 MiB pack holds, so the larger count moves the cuts
-after its second member. Cutting the package of the today with `pack_size.py` as it
+after its second member. Cutting the package of today with `pack_size.py` as it
 was before that change gives exactly the six cuts of the old entry; with it
 as it is now, the old third and fifth members no longer fit. The package
 list is the same 245, and every other member, the shipped files among
@@ -134,7 +134,7 @@ then the install failed at python3, a package of the closure:
 `[LINUX] python3: refused member usr/bin/python3: the image carries it,
 or a file under it; nothing of it is written`. The NONOS image carries
 its own `/usr/bin/python3`. The image is now built without that one
-symlink; Alpine `python3.12` and `libpython3.12.so.1.0`, which
+symlink; the Alpine `python3.12` and `libpython3.12.so.1.0`, which
 LibreOffice loads, stay. Every other member is the one it was, and the
 Telegram image built the same way comes out as its pin, 720f7756..., as
 its closure holds none of the image files.
@@ -151,7 +151,7 @@ its closure holds none of the image files.
 The language toolchains an agent builds with ship as app images, each in a
 box with the home folder, the right to start its own programs and a
 terminal, and no network: a build fetches nothing, so pip and npm install
-only what is already on the machine. The box of Node adds JIT, which V8 needs.
+only what is already on the machine. The Node box adds JIT, which V8 needs.
 Each is built as above, from `tools`, with b3sum on the PATH:
 
 ```
@@ -181,10 +181,10 @@ python3 -m nonos_linux_pack image --package clang17 --with lld --with musl-dev \
 | `linux.nonos-image-clang17` | 17.0.6-r1 | 101711877 bytes | 28 |
 
 `go` is larger than one pack, so the image cuts it into three members, the
-one carrying `go` first. Rust and the images of Clang carry LLVM library
-(`libLLVM-17.so`, 150047768 bytes, three pieces), and Clang also
+one carrying `go` first. The Rust and Clang images carry the LLVM library
+(`libLLVM-17.so`, 150047768 bytes, three pieces), and the Clang one also
 `libclang-cpp.so.17` (82443488 bytes, two pieces), in pieces (see "Files
 larger than a pack"), so they are version 2 and only a device that places
-pieces installs them; both are inside the 256 MiB a run maps executable. Clang
+pieces installs them; both are inside the 256 MiB a run maps executable. The Clang
 box names `clang++`: `clang-17` is the same bytes, and the device binds the
 first path carrying them.
