@@ -93,6 +93,8 @@ configure topology, timing, credentials and the trust anchor.
 | `OP_SET_IDENTITY` | 18 | admin |
 | `OP_GET_EXIT` | 19 | any |
 | `OP_RECV_BATCH` | 20 | session owner |
+| `OP_SET_COVER` | 21 | admin |
+| `OP_ADDRESS` | 22 | session owner |
 
 "Admin" means the sender pid must equal the pid registered as `net.admin`
 (`src/server/authz.rs`). No capsule registers that name today, so every admin op answers
@@ -201,6 +203,26 @@ buffer and dropped without a reply (`src/main.rs`).
  digest until answered, up to 4096 (`src/surb/store.rs`); a per-session estimate of the
  blocks the exit holds, topped up ahead of need (`src/surb/budget.rs`).
 - Control ops gated on `net.admin`.
+- Messages other clients seal to the address of this client. `OP_ADDRESS`
+  (body: a session id) answers 96 bytes:
+  - the identity of the client;
+  - its x25519 encryption key (`src/state/encryption.rs`), made on first
+    use and never persisted, as the identity is;
+  - the gateway of the session.
+
+  A pushed payload that opens under no reply block key is opened under
+  that encryption key, the inverse of `build_payload`
+  (`src/payload/open.rs`). Then:
+  - its acknowledgement is sent on to its first hop, so the sender stops
+    resending it;
+  - its fragments are rebuilt apart from replies;
+  the data of - a repliable message (`src/message/read.rs`) is delivered, as a
+    reply is, to the session holding a destination
+    (`src/server/handlers/route_forward.rs`).
+
+  `userland/nym_inbox_proofs` proves that the opening inverts the sealing,
+  that a payload sealed to another key never reassembles, and that a
+  the packets of the message opened in any order give back its data.
 
 ## Wire format
 
@@ -217,7 +239,7 @@ as pieces flagged as beginning and continuing it, so a reader never takes a piec
 
 ### Packet format
 
-Sphinx, matching the wire format of Nym so a live gateway reads our traffic.
+Sphinx, matching the wire format of Nym so a live gateway reads the traffic of net.nym.
 
 | | bytes |
 |---|---|

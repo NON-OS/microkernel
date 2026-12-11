@@ -101,7 +101,7 @@ asks again. if the heap cannot initialise at start, `_start` calls
 the seven ops above, each with a handler in `src/server/handlers`. ARP
 (`src/arp/handle.rs`) ignores any operation but request and reply and any
 sender whose MAC is zero or a group address; it learns a sender only when the
-address is one a neighbour can hold (not 0/8, loopback, 224 and up, or our own),
+address is one a neighbour can hold (not 0/8, loopback, 224 and up, or the machine),
 only when the binding was solicited, and never rebinds a known address to a new
 MAC; it answers a request for the local address once `OP_SET_IP` has set one.
 the cache holds `ENTRY_CAP`, 64 entries, and evicts the oldest.

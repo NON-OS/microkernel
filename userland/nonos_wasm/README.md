@@ -68,7 +68,7 @@ two WASI programs rustc builds: `test/wasi_check.rs`, thirteen checks of
 the layer and of every way out of the preopened directory, and
 `test/exit_code.rs`, that the exit code of a module is that of the run. The run of the device is the gate of the booted image.
 
-## Signing: what the owner does
+## Signing: what the release signer does
 
 `userland/capsule_wasm/Capsule.mk` declares `wasm`: handle `wasm`,
 namespace `systems.nonos.tool.wasm`, endpoints 5218 and 5219, required

@@ -65,7 +65,7 @@ answers -19 while there is no key, and every op but HEALTHCHECK and OPEN
 
 As above; every field little-endian. To the key, CTAPHID (as recalled,
 unverified): 64-byte reports, INIT 86h, CBOR 90h, CANCEL 91h, KEEPALIVE
-BBh, ERROR BFh. INIT is taken only with our nonce and a channel neither 0
+BBh, ERROR BFh. INIT is taken only with the nonce the driver sent and a channel neither 0
 nor broadcast; a message is at most 7609 bytes, its continuations 0 to 127
 in order, another channel reports never spliced in, and one opened
 again before it ended is broken. KEEPALIVE is taken only with one byte,

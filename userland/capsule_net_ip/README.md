@@ -98,7 +98,7 @@ the seven ops above, each with a handler in `src/server/handlers`. egress
 (prefix 0 is the default), resolves it through `net.l2` and sends the frame; the
 table holds `TABLE_CAP`, 16 routes. ingress happens inside `OP_POLL_PACKET`: up
 to `POLL_BUDGET`, eight, frames are pulled from `net.l2` per call; options are
-carried but not decoded. an echo request to our address is answered by
+carried but not decoded. an echo request to the address of the machine is answered by
 `try_reply` (`src/icmp`) and never reaches a caller; one to the broadcast
 address is not answered. the `tcp-chaos` cargo feature, off in every shipped
 build, drops inbound TCP segments 3 and 6 to exercise retransmission.
@@ -126,7 +126,7 @@ in memory for the life of the process. the route table changes only through
   asks.
 - the default route is installed by `OP_SET_CONFIG` from `net.dhcp.client`; the
   `net.admin` route ops are inert until something registers that name.
-- ICMP echo to our own address is handled in-capsule and never surfaces to a
+- ICMP echo to the address of the machine is handled in-capsule and never surfaces to a
   caller.
 - one interface, the one `net.l2` bound.
 
@@ -148,7 +148,7 @@ played from the host. `userland/net_proofs` runs the IPv4 and ICMP parsers. the
 - [ ] the seven ops answer, and authz refuses `OP_SET_CONFIG` to any sender but
       `net.dhcp.client` and both route ops to everyone.
 - [ ] ingress rejects bad version, length, checksum, fragments and spoofed or
-      misaddressed sources; ICMP echo to our address is answered.
+      misaddressed sources; ICMP echo to the address of the machine is answered.
 - [ ] `tcp-chaos` is off in the shipped build.
 - [ ] `ip_proofs` and `net_proofs` pass.
 

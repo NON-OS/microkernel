@@ -6,9 +6,9 @@
 capsules that own them, holds the wallet Ethereum and NOX keys, signs with
 them, and seals the account of the wallet into a vault record that survives a reboot.
 It ships and is spawned at init; it is not parked. The capsule catalog is
-[docs/handbook/apps/capsule-catalog.md](../../docs/handbook/apps/capsule-catalog.md),
+[docs/using/apps.md](../../docs/using/apps.md),
 and the wallet page is
-[docs/handbook/apps/wallet.md](../../docs/handbook/apps/wallet.md).
+[docs/using/wallet.md](../../docs/using/wallet.md).
 
 ```text
 client capsule (wallet, login, ...)
@@ -123,7 +123,7 @@ An agent the forge runs pays NOX only through the keyring, and only within
 the allowance its owner gave it (`src/allowance.rs`, handlers in
 `src/server/handlers/agent.rs`, table, log and wire in
 `userland/nonos_allowance`). An allowance names the agent (32 bytes, the
-hash its box and task go by), the owner key it pays from, a limit in NOX
+hash its box and task go by), the user key it pays from, a limit in NOX
 smallest unit and one to sixteen recipients; at most 32 agents hold one.
 
 | Op | Callers | Body after `pid u32` | Answer |
@@ -140,7 +140,7 @@ id, pay more than nothing, carry a priority fee no higher than its max fee
 per gas, keep the most it could pay in fees (gas limit times max fee per
 gas), added to what its earlier payments could have, within its `max_fee`
 ceiling for all of them, name its recipient and have the amount left under
-its limit; then it is signed with the key of the owner, as the owner, and only
+its limit; then it is signed with the key of the user, as the user, and only
 once signed are its amount and its fee counted. A payment refused for what it
 asked is answered `ENOENT` (no allowance), `EACCES` (a recipient not named),
 `EDQUOT` (past the limit) or `EINVAL` (not a NOX transfer, another chain, a fee past the ceiling or a tip past the max fee, or a payment of 0), and kept in the

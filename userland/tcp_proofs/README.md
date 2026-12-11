@@ -10,7 +10,7 @@ The tests (`src/tests/`) cover the handshake, passive open and the first ACK of
 an accepted connection; RTT and retransmission; the MSS of the peer; the ACK range
 (RFC 5961 5.2); resets believed only where RFC 9293 and RFC 5961 allow;
 segments to or from impossible addresses; overlapping and wrapped segments;
-FIN order after our FIN and in CLOSE-WAIT; the persist timer and window
+FIN order after the local FIN and in CLOSE-WAIT; the persist timer and window
 updates; a read bounded by its reply; half-open connections under a SYN flood;
 TIME-WAIT and FIN-WAIT-2 lingering; the reset of the connections of an ended owner;
 hostile input; and the reply a refused frame gets.
@@ -20,5 +20,5 @@ Run: `cd userland/tcp_proofs && cargo test --release`. `nix flake check` runs it
 checks on, then clippy; CI runs `nix flake check` in `.github/workflows/verify.yml`. The segment parser and reassembly buffer are
 also in `net_proofs`.
 
-See [the network stack](../../docs/handbook/network/stack.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [the network stack](../../docs/using/wifi-and-networking.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

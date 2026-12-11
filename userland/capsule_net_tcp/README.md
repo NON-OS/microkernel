@@ -141,7 +141,7 @@ wrap.
 - scope every connection to the project pid; a connection answers only its owner.
 - hold a listener to `HALF_OPEN_MAX` half-open connections so a forged SYN
   cannot hold a place past its listener few (`src/state/table/half_open.rs`).
-- end a FIN-WAIT-2 entry `FIN_WAIT_2_MS` (60 s) after our FIN was acknowledged
+- end a FIN-WAIT-2 entry `FIN_WAIT_2_MS` (60 s) after the FIN of net.tcp was acknowledged
   if the peer never sends its own (`src/state/table/linger.rs`).
 - reset and free the connections of an owner that ended without closing them,
   looked for every two seconds while the stack is busy

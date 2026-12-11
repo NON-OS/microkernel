@@ -30,7 +30,7 @@ Pairing, step by step:
 2. The response must carry Secure Connections and a 16-octet key, and no
    OOB flag.
 3. The public keys are exchanged. A key off the curve, the debug key, or
-   our own key sent back each end pairing.
+   the key of the local device sent back each end pairing.
 4. Stage 1 runs by the chosen method:
    - Just Works.
    - Numeric comparison: the user confirms six digits.
