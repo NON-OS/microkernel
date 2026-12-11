@@ -48,4 +48,8 @@ pub fn show_notice(title: &[u8], lines: &[&[u8]]) {
     for (i, line) in lines.iter().enumerate() {
         draw_text(fb, 24 * s, top + pitch * (i as u32 + 1), line, TEXT_COLOR);
     }
+    // A line logged after the notice goes under its band, never over it.
+    let under = band.saturating_add(pitch / 2);
+    super::state::MIN_LOG_Y.store(under, core::sync::atomic::Ordering::Relaxed);
+    super::state::LOG_Y.store(under, core::sync::atomic::Ordering::Relaxed);
 }
