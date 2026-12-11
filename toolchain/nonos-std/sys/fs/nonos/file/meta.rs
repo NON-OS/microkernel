@@ -16,13 +16,14 @@
 
 // Metadata and the operations that have no VFS by-fd form. file_attr and
 // size stat the path captured at open, and set_permissions sets it there;
-// duplicate is unsupported (the protocol has no dup), and so are file times
-// (the store has no call to set them).
+// duplicate is unsupported (the protocol has no dup). set_times sets the
+// the times of the path, as set_permissions does its mode.
 
 use super::File;
 use crate::io;
 use crate::path::Path;
-use crate::sys::fs::nonos::attr::{FileAttr, FilePermissions, FileTimes};
+use crate::sys::fs::nonos::attr::{FileAttr, FilePermissions};
+use crate::sys::fs::nonos::times::FileTimes;
 use crate::sys::fs::nonos::ops::stat;
 use crate::sys::fs::nonos::transport::err;
 use crate::sys::unsupported;

@@ -29,14 +29,16 @@ mod dir;
 mod file;
 mod open_options;
 mod ops;
+mod times;
 mod transport;
 
 pub use crate::sys::fs::common::Dir;
 
-pub use attr::{FileAttr, FilePermissions, FileType, FileTimes};
+pub use attr::{FileAttr, FilePermissions, FileType};
 pub use dir::{DirBuilder, DirEntry, ReadDir, readdir};
 pub use file::File;
 pub use open_options::OpenOptions;
+pub use times::FileTimes;
 pub use ops::{
     canonicalize, copy, exists, link, lstat, readlink, remove_dir_all, rename, rmdir, set_perm,
     set_times, set_times_nofollow, stat, symlink, unlink,

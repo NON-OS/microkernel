@@ -15,10 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // Metadata types the VFS backend hands to std: file size and type, the
-// readonly permission the store reports, and the modified-time stamp the
-// store records. The store keeps no access or creation time, so those answer
-// Unsupported rather than a modified time dressed as one. Built through the
-// pub(crate) constructors so the fields stay private to this file.
+// readonly permission the store reports, and the three times the store keeps:
+// modified, accessed (relatime) and created, which no write moves. Built
+// through the pub(crate) constructors so the fields stay private to this file.
 
 use crate::io;
 use crate::sys::time::SystemTime;
@@ -27,17 +26,13 @@ use crate::sys::time::SystemTime;
 pub struct FileAttr {
     size: u64,
     is_dir: bool,
-    // Last-modified time in unix milliseconds, stamped by the store on
-    // create, write and truncate. 0: no time is known, because the store had
-    // no clock yet or the reply carried none.
-    mtime: u64,
+    // Modified, accessed and created, in unix milliseconds. 0: no time is
+    // known, because the store had no clock yet or the reply carried none.
+    times: [u64; 3],
     // The store writable flag: the mode owner-write bit, and not under a
     // read-only part of the store.
     writable: bool,
 }
-
-#[derive(Copy, Clone, Debug, Default)]
-pub struct FileTimes {}
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct FilePermissions {
@@ -50,8 +45,8 @@ pub struct FileType {
 }
 
 impl FileAttr {
-    pub(crate) fn new(size: u64, is_dir: bool, mtime: u64, writable: bool) -> FileAttr {
-        FileAttr { size, is_dir, mtime, writable }
+    pub(crate) fn new(size: u64, is_dir: bool, times: [u64; 3], writable: bool) -> FileAttr {
+        FileAttr { size, is_dir, times, writable }
     }
     pub fn size(&self) -> u64 {
         self.size
@@ -63,19 +58,13 @@ impl FileAttr {
         FileType { is_dir: self.is_dir }
     }
     pub fn modified(&self) -> io::Result<SystemTime> {
-        // No time is an error, not 1970: a build tool comparing times would
-        // take the file for older than everything.
-        if self.mtime == 0 {
-            return Err(io::const_error!(io::ErrorKind::Other, "the file service knows no modified time for this file"));
-        }
-        Ok(SystemTime::from_unix_millis(self.mtime))
+        known(self.times[0])
     }
     pub fn accessed(&self) -> io::Result<SystemTime> {
-        Err(io::const_error!(io::ErrorKind::Unsupported, "the file service keeps no access time"))
+        known(self.times[1])
     }
     pub fn created(&self) -> io::Result<SystemTime> {
-        // The stamp moves on every write, so it is no creation time.
-        Err(io::const_error!(io::ErrorKind::Unsupported, "the file service keeps no creation time"))
+        known(self.times[2])
     }
 }
 
@@ -86,11 +75,6 @@ impl FilePermissions {
     pub fn set_readonly(&mut self, readonly: bool) {
         self.readonly = readonly;
     }
-}
-
-impl FileTimes {
-    pub fn set_accessed(&mut self, _t: SystemTime) {}
-    pub fn set_modified(&mut self, _t: SystemTime) {}
 }
 
 impl FileType {
@@ -106,4 +90,13 @@ impl FileType {
     pub fn is_symlink(&self) -> bool {
         false
     }
+}
+
+// No time is an error, not 1970: a build tool comparing times would take the
+// file for older than everything.
+fn known(ms: u64) -> io::Result<SystemTime> {
+    if ms == 0 {
+        return Err(io::const_error!(io::ErrorKind::Other, "the file service knows no such time for this file"));
+    }
+    Ok(SystemTime::from_unix_millis(ms))
 }

@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // stat and its thin relatives. OP_STAT returns size, a flags word (bit 0 is
-// directory), and an appended mtime older replies omit. lstat has no symlinks
+// directory), then modified, accessed and created times, each of which an
+// older store may leave off. lstat has no symlinks
 // to differ on, and exists is a stat that maps any error to "no".
 
 use crate::io;
@@ -25,22 +26,18 @@ use crate::sys::fs::nonos::transport::{BODY_OFF, OP_STAT, call, err, getpid, pat
 
 pub fn stat(p: &Path) -> io::Result<FileAttr> {
     let port = vfs_port()?;
-    let rx = call(port, OP_STAT, &path_body(getpid(), p)?, 24)?;
+    let rx = call(port, OP_STAT, &path_body(getpid(), p)?, 36)?;
     let b = &rx[BODY_OFF..];
     if b.len() < 12 {
         return Err(err("short stat"));
     }
     let size = u64::from_le_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]]);
     let flags = read_u32(b, 8);
-    // mtime is appended after size+flags; older replies omit it. 0 says no
-    // time is known, which modified() reports as an error.
-    let mtime = if b.len() >= 20 {
-        u64::from_le_bytes([b[12], b[13], b[14], b[15], b[16], b[17], b[18], b[19]])
-    } else {
-        0
-    };
+    // A time the reply leaves off reads 0, which says no time is known.
+    let time = |at: usize| b.get(at..at + 8).and_then(|w| w.try_into().ok()).map_or(0, u64::from_le_bytes);
+    let times = [time(12), time(20), time(28)];
     // FLAG_DIR is bit 0 and FLAG_WRITABLE bit 1 (capsule_vfs handlers/stat.rs).
-    Ok(FileAttr::new(size, flags & 1 != 0, mtime, flags & 2 != 0))
+    Ok(FileAttr::new(size, flags & 1 != 0, times, flags & 2 != 0))
 }
 
 pub fn lstat(p: &Path) -> io::Result<FileAttr> {

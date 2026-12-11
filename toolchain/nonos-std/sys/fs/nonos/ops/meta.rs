@@ -14,14 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// By-path metadata setters: permissions through the store chmod, and file
-// times refused as Unsupported, since the store has no call to set them.
+// By-path metadata setters: permissions through the chmod of the store, and the
+// access and modification times through its settimes.
 
 use crate::io;
 use crate::path::Path;
-use crate::sys::fs::nonos::attr::{FilePermissions, FileTimes};
+use crate::sys::fs::nonos::attr::FilePermissions;
 use crate::sys::fs::nonos::ops::stat;
-use crate::sys::fs::nonos::transport::{OP_CHMOD, call, getpid, path_body, vfs_port};
+use crate::sys::fs::nonos::times::FileTimes;
+use crate::sys::fs::nonos::transport::{OP_CHMOD, OP_SETTIMES, call, getpid, path_body, vfs_port};
 
 // NONOS permissions say only whether a file may be written, so a mode follows
 // from that and the type of the file: the write bit of the owner set or clear, read
@@ -40,12 +41,16 @@ pub fn set_perm(p: &Path, perm: FilePermissions) -> io::Result<()> {
     call(vfs_port()?, OP_CHMOD, &body, 0).map(drop)
 }
 
-// The store stamps the modified time of a file as it writes and keeps no other
-// time, and has no call to set one. Saying it was done would be untrue.
-pub fn set_times(_p: &Path, _times: FileTimes) -> io::Result<()> {
-    Err(io::const_error!(io::ErrorKind::Unsupported, "the NONOS store keeps no settable file times"))
+// A time the caller left unset stays as the store has it.
+pub fn set_times(p: &Path, times: FileTimes) -> io::Result<()> {
+    let mut body = path_body(getpid(), p)?;
+    for word in times.words()? {
+        body.extend_from_slice(&word.to_le_bytes());
+    }
+    call(vfs_port()?, OP_SETTIMES, &body, 0).map(drop)
 }
 
+// The store has no links, so not following one is following the path.
 pub fn set_times_nofollow(p: &Path, times: FileTimes) -> io::Result<()> {
     set_times(p, times)
 }
