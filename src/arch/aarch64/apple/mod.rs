@@ -24,9 +24,9 @@
 
 pub mod aic;
 pub mod aic_layout;
-pub mod fiq_sources;
 pub mod asc_mailbox;
 pub mod asc_window;
+pub mod fiq_sources;
 pub mod rtkit;
 pub mod rtkit_boot;
 pub mod rtkit_endpoints;

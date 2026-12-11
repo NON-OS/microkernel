@@ -54,7 +54,10 @@ pub trait AscRegs {
 pub enum Received {
     Message(Message),
     /// Two words whose second names no endpoint: read and dropped.
-    NotAMessage { payload: u64, second: u32 },
+    NotAMessage {
+        payload: u64,
+        second: u32,
+    },
 }
 
 pub struct Mailbox<R: AscRegs> {

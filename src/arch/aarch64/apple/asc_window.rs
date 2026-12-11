@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! An ASC mailbox window as `asc_mailbox::AscRegs`: registers in a window
-//! the kernel mapped as device memory (`memory::mmio::map_device_memory`)
+//! the kernel mapped as device memory for itself alone (`memory::mmio`)
 //! and keeps for as long as the mailbox is used.
 
 use core::arch::asm;
@@ -56,7 +56,8 @@ impl AscRegs for AscWindow {
     }
 
     fn write64(&self, offset: u64, value: u64) {
-        // SAFETY: as for `read64`.
+        // SAFETY: `new` contract, an offset below WINDOW_LEN and 8-byte
+        // alignment, as for `read64`; a send word is the mailbox to write.
         unsafe { write_volatile(mapped::<u64>(self.va, offset), value) }
     }
 

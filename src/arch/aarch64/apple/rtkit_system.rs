@@ -36,13 +36,24 @@ const OSLOG_PAGES_LIMIT: u64 = 1 << 36;
 pub enum System {
     /// The crash log, syslog or I/O report endpoint wants `pages` of 4 KiB
     /// at a device address; zero means the application processor chooses.
-    BufferRequest { pages: u8, iova: u64 },
+    BufferRequest {
+        pages: u8,
+        iova: u64,
+    },
     /// The OS log endpoint wants `bytes` at a device address.
-    OslogBufferRequest { bytes: u32, iova: u64 },
+    OslogBufferRequest {
+        bytes: u32,
+        iova: u64,
+    },
     /// The syslog has `entries` entries, each `entry_size(msg_size)` long.
-    SyslogInit { entries: u8, msg_size: u8 },
+    SyslogInit {
+        entries: u8,
+        msg_size: u8,
+    },
     /// Entry `index` of the syslog buffer is ready.
-    SyslogEntry { index: u8 },
+    SyslogEntry {
+        index: u8,
+    },
     /// An I/O report message of type 0x8 or 0xc: it must be sent back as
     /// it came, or the coprocessor hangs.
     Echo,
@@ -76,10 +87,9 @@ pub fn system(m: Message) -> Option<System> {
         (ep::CRASHLOG | ep::SYSLOG | ep::IOREPORT, 1) => {
             System::BufferRequest { pages: ((p >> 44) & 0xff) as u8, iova: p & (IOVA_LIMIT - 1) }
         }
-        (ep::SYSLOG, 8) => System::SyslogInit {
-            entries: (p & 0xff) as u8,
-            msg_size: ((p >> 24) & 0xff) as u8,
-        },
+        (ep::SYSLOG, 8) => {
+            System::SyslogInit { entries: (p & 0xff) as u8, msg_size: ((p >> 24) & 0xff) as u8 }
+        }
         (ep::SYSLOG, 5) => System::SyslogEntry { index: (p & 0xff) as u8 },
         (ep::IOREPORT, 0x8 | 0xc) => System::Echo,
         (_, k) => System::Other(k),
