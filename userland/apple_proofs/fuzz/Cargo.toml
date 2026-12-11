@@ -17,7 +17,7 @@
 # Fuzz targets for the Apple coprocessors' messages: The management of RTKit and
 # system endpoints as the mailbox delivers them, its boot handshake, and the
 # ASC mailbox itself; and the parameters of the t8110 DART, page-table entries and
-# address spaces. Run one with:
+# address spaces, and the programming of the unit. Run one with:
 # cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
@@ -64,6 +64,13 @@ bench = false
 [[bin]]
 name = "dart_table"
 path = "fuzz_targets/dart_table.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "dart_unit"
+path = "fuzz_targets/dart_unit.rs"
 test = false
 doc = false
 bench = false

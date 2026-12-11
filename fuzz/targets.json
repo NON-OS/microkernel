@@ -519,6 +519,10 @@
     {
       "crate": "userland/apple_proofs",
       "target": "dart_table"
+    },
+    {
+      "crate": "userland/apple_proofs",
+      "target": "dart_unit"
     }
   ],
   "not_in_ci": [
