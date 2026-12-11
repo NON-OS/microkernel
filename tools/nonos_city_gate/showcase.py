@@ -83,32 +83,46 @@ def run_showcase(args):
     with Desktop(args) as desk:
         if args.frame_trace:
             desk.qmp.key("ctrl+alt+shift+f", 3)
-        for screen, steps in SCREENS:
-            for s in steps:
-                step(desk, s)
-            time.sleep(args.warm)
-            before = desk.serial.text()
-            time.sleep(args.window)
-            name = f"{screen}-{args.size}.png"
-            path = os.path.join(out_dir, name)
-            desk.qmp.cmd("screendump", {"filename": path, "format": "png"})
-            try:
-                judge(path)
-                verdict = "shows a picture"
-            except RuntimeError as e:
-                verdict = f"FAILED: {e}"
-            after = desk.serial.text()
-            source, ms = frame_time(before, after)
-            p50, p99 = spread(before, after)
-            shots.append({"size": args.size, "screen": screen, "file": name, "source": source,
-                          "ms": ms, "p50": p50, "p99": p99, "verdict": verdict})
-            print(f"[SHOWCASE] {args.size} {screen}: {verdict}; frame {ms if ms is not None else '-'} ms "
-                  f"from {source or 'no line'}, p50 {p50} p99 {p99}", flush=True)
-        out = {"size": args.size, "shots": shots}
-        if args.frame_trace:
-            log = desk.serial.text()
-            lines = [l for l in log.splitlines() if LINE.search(l)]
-            with open(os.path.join(out_dir, f"ftrace-input-{args.size}.txt"), "w") as f:
-                f.write("".join(l + "\n" for l in lines))
-            out["input"] = input_spread(log)
+        try:
+            for screen, steps in SCREENS:
+                shots.append(shoot(desk, args, out_dir, screen, steps))
+        finally:
+            out = {"size": args.size, "shots": shots}
+            if args.frame_trace:
+                log = desk.serial.text()
+                lines = [l for l in log.splitlines() if LINE.search(l)]
+                with open(os.path.join(out_dir, f"ftrace-input-{args.size}.txt"), "w") as f:
+                    f.write("".join(l + "\n" for l in lines))
+                out["input"] = input_spread(log) if lines else None
         return desk.keep(out, "-F")
+
+
+def shoot(desk, args, out_dir, screen, steps):
+    """One screen: its steps, a shot and its verdict. A step that does not
+    come about (a frame never reached) is the failure of the shot, said and kept,
+    and the next screen is still shot."""
+    try:
+        for s in steps:
+            step(desk, s)
+    except RuntimeError as e:
+        print(f"[SHOWCASE] {args.size} {screen}: FAILED: {e}", flush=True)
+        return {"size": args.size, "screen": screen, "file": "", "source": None, "ms": None,
+                "p50": None, "p99": None, "verdict": f"FAILED: {e}"}
+    time.sleep(args.warm)
+    before = desk.serial.text()
+    time.sleep(args.window)
+    name = f"{screen}-{args.size}.png"
+    path = os.path.join(out_dir, name)
+    desk.qmp.cmd("screendump", {"filename": path, "format": "png"})
+    try:
+        judge(path)
+        verdict = "shows a picture"
+    except RuntimeError as e:
+        verdict = f"FAILED: {e}"
+    after = desk.serial.text()
+    source, ms = frame_time(before, after)
+    p50, p99 = spread(before, after)
+    print(f"[SHOWCASE] {args.size} {screen}: {verdict}; frame {ms if ms is not None else '-'} ms "
+          f"from {source or 'no line'}, p50 {p50} p99 {p99}", flush=True)
+    return {"size": args.size, "screen": screen, "file": name, "source": source,
+            "ms": ms, "p50": p50, "p99": p99, "verdict": verdict}

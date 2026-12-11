@@ -21,7 +21,7 @@ import re
 import tempfile
 import unittest
 
-from nonos_city_gate.showcase import SCREENS
+from nonos_city_gate.showcase import SCREENS, shoot
 from nonos_city_gate.showcase_lines import frame_time, index, shell_readings, spread, write_index
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -83,6 +83,37 @@ class Showcase(unittest.TestCase):
                 json.dump({"shots": [shot, bad]}, f)
             self.assertEqual(write_index(d, [("commit", "abc")]), 1)
             self.assertTrue(os.path.exists(os.path.join(d, "index.md")))
+
+
+    def test_with_no_city_or_shell_line_the_compositor_trace_times_the_screen(self):
+        with open(os.path.join(HERE, "../../userland/compositor/src/frame_pacer/trace/line.rs")) as f:
+            self.assertIn('"frame,ready_ns,wake_ns,damage_ns,composite_ns,flip_ns,total_ns,rects,pixels"', f.read())
+        row = "[FTRACE] {},,,100,200,300,{},4,5000\n"
+        before = "[FTRACE] # clock=tsc ticks_per_ms=1000\n" + row.format(1, 9_000_000)
+        after = before + "".join(row.format(2 + i, t) for i, t in enumerate([4_000_000, 6_000_000, 20_000_000]))
+        self.assertEqual(frame_time(before, after), ("compositor", 10.0))
+        self.assertEqual(spread(before, after), (6.0, 20.0))
+        self.assertEqual(frame_time(CITY_A, CITY_B + row.format(9, 1_000_000)), ("city", 15.0))
+
+    def test_a_screen_never_reached_is_a_failed_shot_and_the_next_is_still_shot(self):
+        class Desk:
+            def __init__(self):
+                self.serial, self.qmp, self.log = self, self, ""
+
+            def text(self):
+                return self.log
+
+            def wait(self, ready, every, tries, what):
+                raise RuntimeError(f"{what}: not reached")
+
+        args = type("A", (), {"size": "1920x1080"})()
+        shot = shoot(Desk(), args, "/nonexistent", "city", [("city",)])
+        self.assertTrue(shot["verdict"].startswith("FAILED: the City's first [CITY-FT] line"))
+
+    def test_an_index_with_nothing_judged_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(RuntimeError):
+                write_index(d, [("commit", "abc")])
 
 
 if __name__ == "__main__":

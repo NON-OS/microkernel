@@ -38,14 +38,34 @@ def shell_readings(log):
 FRAMES = re.compile(r"\[CITY-FRAMES\] last \d+ paints: p50_ms=(\d+) p99_ms=(\d+) max_ms=(\d+)")
 
 
+# The frame trace of the compositor (compositor frame_pacer/trace/line.rs): one
+# row a frame, frame,ready,wake,damage,composite,flip,total,rects,pixels in ns.
+TRACE = re.compile(r"\[FTRACE\] \d+,\d*,\d*,\d+,\d+,\d+,(\d+),\d+,\d+")
+
+
+def traced_ms(log):
+    """The total of each traced frame in `log`, in ms."""
+    return [int(t) / 1e6 for t in TRACE.findall(log)]
+
+
+def said(log_before, log_after):
+    """What `log_after` says past the end of `log_before`."""
+    return log_after[len(log_before):] if log_after.startswith(log_before) else ""
+
+
 def spread(log_before, log_after):
     """(p50, p99) ms of the newest [CITY-FRAMES] line said after `log_before`
-    ends, or (None, None) when none was."""
-    lines = FRAMES.findall(log_after[len(log_before):]) if log_after.startswith(log_before) else []
-    if not lines:
+    ends, else of the compositor traced frames then, nearest rank; or
+    (None, None) when there were neither."""
+    lines = FRAMES.findall(said(log_before, log_after))
+    if lines:
+        p50, p99, _ = lines[-1]
+        return int(p50), int(p99)
+    ms = sorted(traced_ms(said(log_before, log_after)))
+    if not ms:
         return None, None
-    p50, p99, _ = lines[-1]
-    return int(p50), int(p99)
+    rank = lambda pct: round(ms[max(1, -(-len(ms) * pct // 100)) - 1], 2)
+    return rank(50), rank(99)
 
 
 def mean_ms(before, after):
@@ -59,14 +79,17 @@ def mean_ms(before, after):
 
 def frame_time(log_before, log_after):
     """The mean frame time of the screen from whichever line advanced while it was
-    up, the City first: (source, ms) or (None, None). The lines carry
-    totals, not single frames, so this is a mean, not a percentile."""
+    up, the City first, else the traced frames of the compositor: (source, ms)
+    or (None, None). The lines carry totals, so this is a mean."""
     for source, read in (("city", city_pairs), ("shell", shell_readings)):
         a, b = read(log_before), read(log_after)
         if a and b:
             ms = mean_ms(a[-1], b[-1])
             if ms is not None:
                 return source, ms
+    traced = traced_ms(said(log_before, log_after))
+    if traced:
+        return "compositor", round(sum(traced) / len(traced), 2)
     return None, None
 
 
@@ -100,6 +123,8 @@ def write_index(out_dir, head):
     for path in sorted(glob.glob(os.path.join(out_dir, "showcase-*.json"))):
         with open(path) as f:
             shots += json.load(f)["shots"]
+    if not shots:
+        raise RuntimeError(f"no showcase shot in {out_dir}: nothing was judged")
     with open(os.path.join(out_dir, "index.md"), "w") as f:
         f.write(index(head, shots))
     return sum(1 for s in shots if s["verdict"].startswith("FAILED"))
