@@ -24,6 +24,7 @@
 
 use super::batch::ActRow;
 use super::tiles::TILE_ROWS as T;
+use super::x86_avx2_out::Out;
 use super::x86_avx2_tile_q6_pack::{eight, Block, ROWS};
 use crate::quant::q6_k;
 use core::arch::x86_64::*;
@@ -81,7 +82,7 @@ fn sums(
 /// Whole tiles of Q6_K rows against the packed batch; `Kernels::rows`
 /// checked the lengths.
 #[target_feature(enable = "avx2,f16c")]
-pub(super) fn q6_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], out: &mut [f32]) {
+pub(super) fn q6_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], mut out: Out) {
     let (len, batch) = (256 * (row_bytes / q6_k::BLOCK), acts.len());
     for first in (0..w.len() / row_bytes).step_by(ROWS) {
         let blocks = eight(w, row_bytes, first);
@@ -101,12 +102,7 @@ pub(super) fn q6_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], o
                 }
             }
             for (i, c) in acc.iter().enumerate().take(batch.saturating_sub(j).min(J)) {
-                let mut lanes = [0f32; ROWS];
-                // SAFETY: eight writable f32; no alignment rule.
-                unsafe { _mm256_storeu_ps(lanes.as_mut_ptr(), *c) };
-                for (r, v) in lanes.iter().enumerate() {
-                    out[(first + r) * batch + j + i] = *v;
-                }
+                out.put(first, (j + i, batch), *c);
             }
         }
     }

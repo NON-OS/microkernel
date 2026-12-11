@@ -23,6 +23,7 @@
 //! the row kernels. Q6_K takes `x86_avx2_tile_q6`; Q8_0 goes row by row.
 
 use super::batch::{ActRow, BatchKind};
+use super::x86_avx2_out::Out;
 use super::x86_avx2_tile_pack::{eight, ROWS};
 use super::x86_avx2_tile_sums::{mins, sums4};
 use core::arch::x86_64::*;
@@ -43,12 +44,12 @@ pub(super) fn rows(
     match kind {
         // SAFETY: reached only through the AVX2 table, which `kernels`
         // hands out once CPUID shows AVX2 and F16C.
-        BatchKind::Q4K => unsafe { q4_k(w, row_bytes, acts, packed, out) },
+        BatchKind::Q4K => unsafe { q4_k(w, row_bytes, acts, packed, Out::Rows(out)) },
         // SAFETY: as Q4_K: the AVX2 table alone reaches this. A single
         // activation, as in decode, keeps the row kernel: the tile pass
         // would spend a load on three empty activations.
         BatchKind::Q6K if acts.len() > 1 => unsafe {
-            super::x86_avx2_tile_q6::q6_k(w, row_bytes, acts, packed, out)
+            super::x86_avx2_tile_q6::q6_k(w, row_bytes, acts, packed, Out::Rows(out))
         },
         // Thirty-two activations at a time, as `forward::matmul` hands the
         // untiled classes theirs: a slice stays in L1 while the rows sweep it.
@@ -66,7 +67,7 @@ pub(super) fn rows(
 }
 
 #[target_feature(enable = "avx2,f16c")]
-fn q4_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], out: &mut [f32]) {
+pub(super) fn q4_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], mut out: Out) {
     let (len, batch) = (256 * (row_bytes / 144), acts.len());
     // Whole fours of the packed groups; the packing zero-fills a group
     // missing activations, so a four past the batch reads zeros, unused.
@@ -95,12 +96,7 @@ fn q4_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], out: &mut [f
                 }
             }
             for (i, c) in acc.iter().enumerate().take(batch.saturating_sub(j).min(4)) {
-                let mut lanes = [0f32; ROWS];
-                // SAFETY: eight writable f32; no alignment rule.
-                unsafe { _mm256_storeu_ps(lanes.as_mut_ptr(), *c) };
-                for (r, v) in lanes.iter().enumerate() {
-                    out[(first + r) * batch + j + i] = *v;
-                }
+                out.put(first, (j + i, batch), *c);
             }
         }
     }

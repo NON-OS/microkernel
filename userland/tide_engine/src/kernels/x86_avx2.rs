@@ -111,5 +111,5 @@ pub static AVX2: Kernels = Kernels {
     gate: super::x86_gate::gate,
     batch: super::x86_avx2_batch::batch,
     tiles: Some(super::x86_avx2_tile::rows),
-    by_act: None,
+    by_act: Some(super::x86_avx2_out::rows_by_act),
 };

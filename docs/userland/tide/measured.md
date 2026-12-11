@@ -94,6 +94,12 @@ design they change is in [design.md](design.md).
   sum in the same order. pp2048 on the AVX2 class, three pairs, 76.3 to
   80.0 tok/s (three faster) against the AVX2 build of llama.cpp at 86.6
   (0.92x); the VNNI class at pp1024 moved 147.9 to 153.5 (two of two).
+- **AVX2 tiles straight into the activation-major result.** A
+  register of the tile pass is eight weight rows of one activation, so
+  it goes into the row of that activation as one run and the turn after the
+  matmul goes, as on the VNNI and AMX classes. AVX2 class, three pairs
+  each: pp2048 78.6 to 81.4 tok/s against the AVX2 build of llama.cpp at 85.2
+  (0.96x), pp512 95.4 to 97.8 against 90.6 (1.08x), all six faster.
 
 ## Set aside
 
