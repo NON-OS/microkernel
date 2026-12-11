@@ -43,7 +43,7 @@ contract ForkMeterTest is ForkFixture {
         super.setUp();
         exempt();
         string[] memory lines = vm.split(
-            vm.readFile("../../userland/nonos_nox_meter/tests/fixtures/meter_devnet.txt"), "\n"
+            vm.readFile("../../../userland/nonos_nox_meter/tests/fixtures/meter_devnet.txt"), "\n"
         );
         for (uint256 i; i < lines.length; ++i) {
             if (bytes(lines[i]).length == 0) continue;

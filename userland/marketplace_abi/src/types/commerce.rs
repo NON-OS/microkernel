@@ -33,7 +33,7 @@ pub enum SettleMode {
     Escrow = 2,
     /// Bought once, outright, on NoxWorkSettlement: `bond_id` is the work
     /// listing id, `payee` its payout, `unit` the install unit
-    /// (contracts/nox-work/spec/INSTALL-GATE.md).
+    /// (nox/package/contracts/spec/INSTALL-GATE.md).
     Work = 3,
 }
 

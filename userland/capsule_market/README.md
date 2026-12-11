@@ -7,8 +7,8 @@
 against the committed operator key, and answers what is listed and whether a
 release passes the install gates. it does not fetch, download or install
 anything itself; the verdict it returns is advisory to the store and the
-Linux installer. the handbook page is
-[docs/handbook/apps/market-and-store.md](../../docs/handbook/apps/market-and-store.md).
+Linux installer. the page is
+[docs/using/marketplace.md](../../docs/using/marketplace.md).
 
 ```text
 built-in baseline (target/market/index.bin), then /nonos/marketplace/index.bin
@@ -127,7 +127,7 @@ installer authenticates the bytes.
 The last byte is the code of the bond gate (`nonos_market_proto::BondCode`). For
 a sold listing it is read from the bond cache: views 30, 31 and 33 through
 settle. For a listing sold under the Work mode it is the work gate
-(`src/work`, contracts/nox-work/spec/INSTALL-GATE.md): the work listing by
+(`src/work`, nox/package/contracts/spec/INSTALL-GATE.md): the work listing by
 view 80, the meter OWNED answer (payment_proto op 23), and the order
 that answer names by view 82. It is Active only for a paid order of this
 machine for that listing, NotBought before the purchase, and WorkDiffers

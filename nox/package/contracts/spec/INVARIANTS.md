@@ -1,7 +1,7 @@
 # Invariants
 
 Status: DESIGNED. Each invariant names the test that holds it. Every test is
-TO BUILD under `contracts/nox-work/test/invariant/`, run by forge stateful
+TO BUILD under `nox/package/contracts/test/invariant/`, run by forge stateful
 fuzzer, with handlers that call every external function, including a
 handler that warps time.
 

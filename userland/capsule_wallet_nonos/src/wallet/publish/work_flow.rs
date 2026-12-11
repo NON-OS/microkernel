@@ -21,7 +21,7 @@
  * listing sells, except under the Work mode: there the commerce block,
  * which the hash covers of every release, names the id of the listing, so the
  * listing sells the catalogue entry by its id, the same for every release
- * (contracts/nox-work/spec/INSTALL-GATE.md). Its LISTING Statement is signed here by the keyring
+ * (nox/package/contracts/spec/INSTALL-GATE.md). Its LISTING Statement is signed here by the keyring
  * (typed-data entry 4), and only then is the List call built for the
  * person to review and sign.
  */

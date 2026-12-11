@@ -1,6 +1,6 @@
 # NOX work settlement: specification
 
-Status: DESIGNED. Contracts TO BUILD under `contracts/nox-work/src`. The
+Status: DESIGNED. Contracts TO BUILD under `nox/package/contracts/src`. The
 interface is `abi/NOX_WORK_V1.md`; this page says what each operation does,
 in the order state changes, and what it refuses.
 

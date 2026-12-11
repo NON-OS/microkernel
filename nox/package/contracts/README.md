@@ -51,7 +51,7 @@ Foundry 1.7.1 and solc 0.8.31 are used, targeting the `osaka` EVM so that
 P256VERIFY at `0x100` exists in tests as it does on mainnet.
 
 ```sh
-cd contracts/nox-work
+cd nox/package/contracts
 ./tools/check.sh                              # what CI runs
 NOX_FORK_RPC=<mainnet https url> ./tools/check.sh   # also the fork suite
 ```

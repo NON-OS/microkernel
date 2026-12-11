@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A paid install proved from the receipt a chain really returned: the buy
-//! on the devnet (contracts/nox-work/tools/paid_install.sh, an anvil fork
+//! on the devnet (nox/package/contracts/tools/paid_install.sh, an anvil fork
 //! of mainnet with the live NOX), saved verbatim as
 //! fixtures/devnet_buy.json.
 

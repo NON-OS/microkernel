@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The Work install gate: the listing of the chain against the commerce block,
-//! then the order of this machine for it (contracts/nox-work/spec/INSTALL-GATE.md).
+//! then the order of this machine for it (nox/package/contracts/spec/INSTALL-GATE.md).
 
 use nonos_marketplace_abi::{bond_verdict, work_verdict, BondVerdict, MarketplaceEntry as E};
 use nonos_marketplace_abi::{Ownership, SettleMode, WorkListing, WorkOrder, WorkVerdict};

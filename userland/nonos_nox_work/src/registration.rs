@@ -16,7 +16,7 @@
 
 //! What a machine registers with: its EK hash and P-256 attestation key,
 //! the operator that will sign its Statements, the owner its bond answers
-//! to, and the release its quote proves (contracts/nox-work/spec/TPM-QUOTE.md).
+//! to, and the release its quote proves (nox/package/contracts/spec/TPM-QUOTE.md).
 
 use nonos_hash::sha256;
 use nonos_marketplace_abi::Keccak;

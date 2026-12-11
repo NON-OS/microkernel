@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Every id and every call this crate builds, for fixed inputs, held equal
-//! to tests/fixtures/work_calls.txt. contracts/nox-work WorkParity test
+//! to tests/fixtures/work_calls.txt. nox/package/contracts WorkParity test
 //! holds the contracts' own Ids and abi.encodeCall to the same file, so the
 //! OS and the contracts cannot drift apart.
 

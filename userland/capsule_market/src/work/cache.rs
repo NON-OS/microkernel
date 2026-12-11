@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The work cache of the market (contracts/nox-work/spec/INSTALL-GATE.md): for
+//! The work cache of the market (nox/package/contracts/spec/INSTALL-GATE.md): for
 //! each (chain, work listing id) the listing as listingOf read it, the
 //! meter OWNED answer, and the order that answer names as orderOf read
 //! it. INSTALL_READY answers only from here; what is missing or due is

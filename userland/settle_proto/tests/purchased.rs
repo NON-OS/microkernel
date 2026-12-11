@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! PURCHASED: the Purchased event of the settlement, read strictly from the log
-//! the buy of the devnet really emitted (contracts/nox-work/tools/paid_install.sh).
+//! the buy of the devnet really emitted (nox/package/contracts/tools/paid_install.sh).
 
 use nonos_settle_proto::{callers, Purchased, OP_PURCHASED, PURCHASED, PURCHASED_TOPIC};
 use sha3::{Digest, Keccak256};

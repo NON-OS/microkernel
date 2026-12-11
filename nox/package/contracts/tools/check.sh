@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# What CI runs for contracts/nox-work, in order. The fork suite runs only
+# What CI runs for nox/package/contracts, in order. The fork suite runs only
 # when NOX_FORK_RPC names an Ethereum mainnet endpoint.
 set -euo pipefail
 cd "$(dirname "$0")/.."

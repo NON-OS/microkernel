@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The install gate of a listing sold under SettleMode::Work
-//! (contracts/nox-work/spec/INSTALL-GATE.md): the work listing the commerce
+//! (nox/package/contracts/spec/INSTALL-GATE.md): the work listing the commerce
 //! block names sells once, outright, at the block price, unit and payee;
 //! and the meter of this machine holds a paid order for it. Both readings come
 //! from the chain through settle, under BOND_MAX_AGE old.

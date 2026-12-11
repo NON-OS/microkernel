@@ -27,7 +27,7 @@ yet. The wallet and NOX are described in
 `src/kani_proofs.rs`. Four tests check purchases against
 `src/tests/fixtures/devnet_buy.json`. That is the receipt a local anvil
 fork of mainnet returned for the buy in
-`contracts/nox-work/tools/paid_install.sh`, saved verbatim.
+`nox/package/contracts/tools/paid_install.sh`, saved verbatim.
 
 ```sh
 cd userland/nonos_nox_receipt

@@ -18,7 +18,7 @@
 //! approve, open and settle calldata the meter sends for one channel on the
 //! local devnet (chain 31337), with the voucher signed by the keyring
 //! signer and v biased by 27 as op 30 returns it. It holds them equal to
-//! tests/fixtures/meter_devnet.txt, which contracts/nox-work fork suite
+//! tests/fixtures/meter_devnet.txt, which nox/package/contracts fork suite
 //! replays verbatim against the deployed contracts (ForkMeter.t.sol).
 
 mod host;

@@ -16,7 +16,7 @@
 
 //! The meter and NoxWorkSettlement must hash a voucher and derive a channel
 //! id identically. Both sides pin the same two values for the same inputs:
-//! this file, and contracts/nox-work/test/unit/MeterParity.t.sol, which
+//! this file, and nox/package/contracts/test/unit/MeterParity.t.sol, which
 //! computes them with the code of the contract.
 
 mod host;

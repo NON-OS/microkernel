@@ -1,7 +1,7 @@
 # NOX work payment ABI, version 1
 
 Status: DRAFT, proposed for freeze. Nothing here is deployed. The contracts
-are TO BUILD under `contracts/nox-work/`; this page is the interface they and
+are TO BUILD under `nox/package/contracts/`; this page is the interface they and
 the OS must agree on byte for byte.
 
 This page fixes the on-chain surface through which NØNOS machines pay each
@@ -44,7 +44,7 @@ selectors and channel id unchanged.
 
 NOX is the V3_1 token at `0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`
 (`abi/nox_deployment.json`). Its behaviour, read from mainnet and exercised
-on a fork in `contracts/nox-work/test/fork/`:
+on a fork in `nox/package/contracts/test/fork/`:
 - a transfer fee the Safe can set, skipped when either side is fee exempt;
 - a blacklist the Safe controls (`isBlacklisted`, `blacklistRenounced` false);
 - a revert on a zero-amount transfer between two non-exempt addresses;
@@ -162,7 +162,7 @@ contract parses it and requires:
 
 The AK reaches the TPM through the enrolment root: `enrolLeaf` must sit under
 a root the timelock accepted. Root anchoring and its trust are in
-`contracts/nox-work/spec/TPM-QUOTE.md`.
+`nox/package/contracts/spec/TPM-QUOTE.md`.
 
 ## 6. NoxMachineBond
 

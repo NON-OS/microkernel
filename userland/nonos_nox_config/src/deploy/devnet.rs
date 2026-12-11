@@ -16,7 +16,7 @@
 
 //! The local test chain (P5, development images only): an anvil fork of
 //! mainnet at block 26,550,773, run as chain 31337 by
-//! contracts/nox-work/tools/devnet.sh. NOX is the forked live V3_1 token. The
+//! nox/package/contracts/tools/devnet.sh. NOX is the forked live V3_1 token. The
 //! work contracts are the first three deployments of the first local account, so
 //! the same script always puts them here: the bond in the PublisherBond slot,
 //! the settlement in the Settlement slot, the jury in its own

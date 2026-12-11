@@ -46,7 +46,7 @@ contract WorkParityTest is Test {
 
     function setUp() public {
         vm.chainId(31_337);
-        string memory path = "../../userland/nonos_nox_work/tests/fixtures/work_calls.txt";
+        string memory path = "../../../userland/nonos_nox_work/tests/fixtures/work_calls.txt";
         string[] memory lines = vm.split(vm.readFile(path), "\n");
         for (uint256 i; i < lines.length; ++i) {
             if (bytes(lines[i]).length == 0) continue;

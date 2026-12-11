@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A work sale on the card of the store (contracts/nox-work/spec/
+//! A work sale on the card of the store (nox/package/contracts/spec/
 //! INSTALL-GATE.md): For sale until this machine has bought it, handed to
 //! the wallet by Enter, its gates asked again while the wallet buys, and
 //! installed like any listing once the market reads the purchase.

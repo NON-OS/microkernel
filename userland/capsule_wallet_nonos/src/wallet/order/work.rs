@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 /*
- * A listing sold under the Work mode (contracts/nox-work/spec/
+ * A listing sold under the Work mode (nox/package/contracts/spec/
  * INSTALL-GATE.md): bought once, outright, on NoxWorkSettlement, by the
  * the BUY of meter. The bond of the commerce block id is that of the work listing.
  */

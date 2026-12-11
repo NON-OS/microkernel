@@ -10,8 +10,8 @@ optimizer_runs = 200
 via_ir = true
 bytecode_hash = "none"
 fs_permissions = [
-    { access = "read", path = "../../userland/nonos_nox_meter/tests/fixtures" },
-    { access = "read", path = "../../userland/nonos_nox_work/tests/fixtures" },
+    { access = "read", path = "../../../userland/nonos_nox_meter/tests/fixtures" },
+    { access = "read", path = "../../../userland/nonos_nox_work/tests/fixtures" },
 ]
 deny = "warnings"
 # forge-std v1.9.7 trips solc 0.8.31 deprecation notices (2424); the overflow

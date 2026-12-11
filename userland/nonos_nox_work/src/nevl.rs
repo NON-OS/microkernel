@@ -16,7 +16,7 @@
 
 //! The body of a NEVL v1 `wallet` record (abi/event_log.md, kind
 //! 0x0601), the record written for each work-contract event a machine is
-//! party to (contracts/nox-work/spec/JURY-EVIDENCE.md). NEVL is
+//! party to (nox/package/contracts/spec/JURY-EVIDENCE.md). NEVL is
 //! little-endian, unlike the contracts' words.
 
 use alloc::vec::Vec;
