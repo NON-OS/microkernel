@@ -15,6 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The shipped source, included and exercised.
+//! The personality builds for the two architectures the kernel hosts guests
+//! on (nonos-ci/arch-reach/capsules.txt), so its proofs exist for those two.
+#![cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 
 // The network choice of the person, mapped once (nonos_route_choice).
 #[path = "../../route_choice/src/choice.rs"]

@@ -53,7 +53,7 @@ pub fn mk_foreign_signal(pid: u32, regs: &ForeignRegs, kind: u64) -> i64 {
 /// and hand it over parked, numbered `FOREIGN_NR_INTERRUPTED`, so a signal can
 /// be delivered to it. 1 says it is parked in a call already and is left as it
 /// is: deliver with the answer of that call, or, when the answer cannot carry a
-//those of / handler (rt_sigreturn), call this again once it is answered. 0 says it
+/// handler (rt_sigreturn), call this again once it is answered. 0 says it
 /// will be stopped.
 pub fn mk_foreign_interrupt(pid: u32) -> i64 {
     // SAFETY: any pointer passed is from the borrowed slices of this function or

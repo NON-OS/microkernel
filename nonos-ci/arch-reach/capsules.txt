@@ -21,6 +21,10 @@ userland/capsule_libc_test riscv64-nonos-user
     The C library's test suite, built against the NONOS musl (userland/nonos_musl), whose
     system-call overlay carries x86_64 and aarch64. A riscv64 port is that overlay's trap,
     thread and cancellation files for riscv64, as aarch64 has them.
+userland/capsule_linux riscv64-nonos-user
+    The Linux personality serves guests the kernel hosts, and the kernel hosts guests on x86_64
+    and aarch64 only (src/arch/guest.rs). A port is guest hosting in the riscv64 kernel first,
+    then the register map, signal frame, call numbers and archive keys of the personality.
 userland/capsule_nonos_install aarch64-nonos-user,riscv64-nonos-user
     The installer is written wholly in x86_64 assembly (src/arch/x86_64/asm), system calls and
     all. A port is a rewrite: in Rust over libc, or in each architecture's assembly. It is kept,
