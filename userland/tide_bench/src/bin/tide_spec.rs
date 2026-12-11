@@ -18,12 +18,13 @@
 //! tokens each per wave (K 0: no draft). Each session asks greedily for
 //! TOKENS tokens; the program runs waves until all are made and prints the
 //! waves taken, the tokens per wave, the proposals kept, and each session
-//! output digest, which must not depend on K.
+//! output digest, which must not depend on K. DRAFT `self:<layers>` is the
+//! model itself keeping those layers (`tide_bench::drafts`).
 
 use std::path::Path;
 use std::time::Instant;
-use tide_abi::{token_digest, KvBits};
-use tide_bench::{asks, prompts, Loaded, Streamed as Open, Threads};
+use tide_abi::KvBits;
+use tide_bench::{asks, drafts, prompts, Streamed as Open, Threads};
 use tide_engine::engine::{Engine, ModelId, Resident, Runner, Streamed};
 use tide_engine::forward::Ctx;
 use tide_engine::model::Resident as Whole;
@@ -50,15 +51,10 @@ fn main() {
     let pool = Threads::new(threads).unwrap_or_else(|e| fail(e));
     let kern = tide_bench::best();
     let (cfg, refs, plan, mut io) = Open::open(Path::new(&args[1])).unwrap_or_else(|e| fail(e));
-    let d = Loaded::open(Path::new(&args[2])).unwrap_or_else(|e| fail(e));
+    let (d, dcfg, drefs, dsha) = drafts::open(&args[2], &args[1]).unwrap_or_else(|e| fail(e));
     let dstore = Whole { file: &d.file };
-    let mut draft = Resident::new(Ctx {
-        pool: &pool,
-        kernels: kern,
-        store: &dstore,
-        cfg: &d.cfg,
-        refs: &d.refs,
-    });
+    let dcx = Ctx { pool: &pool, kernels: kern, store: &dstore, cfg: &dcfg, refs: &drefs };
+    let mut draft = Resident::new(dcx);
     let tide = Tide {
         pool: &pool,
         kernels: kern,
@@ -71,7 +67,7 @@ fn main() {
     let mut e =
         Engine::new(cfg, ModelId { sha256: [0; 32], cpu_class: kern.class, engine_version: 1 });
     if k > 0 {
-        e.attach_draft(d.cfg, [0; 32], d.cfg.n_vocab == cfg.n_vocab)
+        e.attach_draft(dcfg, dsha, dcfg.n_vocab == cfg.n_vocab)
             .unwrap_or_else(|e| fail(format!("draft: {e}")));
     }
     let (_, tokens, last) = prompts::prefill(n);
@@ -108,17 +104,5 @@ fn main() {
         made as f64 / secs,
         st.drafted_accepted
     );
-    for s in sessions {
-        let (out, ..) = e.poll(s, usize::MAX).unwrap_or_else(|e| fail(format!("poll: {e}")));
-        let digest = token_digest(out.iter().copied());
-        println!(
-            "session {s}: {} tokens, first {:?}, digest {:02x}{:02x}{:02x}{:02x}",
-            out.len(),
-            &out[..out.len().min(8)],
-            digest[0],
-            digest[1],
-            digest[2],
-            digest[3]
-        );
-    }
+    drafts::outputs(&mut e, &sessions).unwrap_or_else(|e| fail(e));
 }

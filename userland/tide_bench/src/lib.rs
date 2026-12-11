@@ -22,6 +22,7 @@ mod blocks;
 mod class;
 pub mod det;
 pub mod direct;
+pub mod drafts;
 pub mod fitted;
 pub mod forced;
 mod header;
@@ -29,6 +30,8 @@ mod load;
 pub mod parts;
 #[cfg(test)]
 mod parts_tests;
+#[cfg(test)]
+mod drafts_tests;
 pub mod prompts;
 pub mod records;
 mod rss;
