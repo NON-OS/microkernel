@@ -43,6 +43,8 @@ status        = 12
 record        = 13
 replay        = 14
 put_source    = 15
+depart        = 16
+arrive        = 17
 
 # Interactive sessions are served between waves (one stays fast while the
 # tide runs); wave sessions ride every wave; background sessions ride only
@@ -128,6 +130,33 @@ size_bytes = 16
 session  = {offset = 0,  type = "u64"}
 n_tokens = {offset = 8,  type = "u32"}
 reserved = {offset = 12, type = "u32", value = 0}
+
+# depart: a session taken out of its engine, to be opened in another engine
+# of the same model by arrive (docs/abi/engine.md). The call is
+# [handle_v1], the session, which depart closes. The reply is [image_v1]
+# and the image: n_bytes bytes as n_words u32 words, little-endian, the
+# last word padded with zero bytes. Added to version 1 with nothing before
+# it changed.
+[image_v1]
+size_bytes = 8
+n_bytes = {offset = 0, type = "u32"}
+n_words = {offset = 4, type = "u32"}
+
+# arrive: the image depart gave, opened as a session of the caller on the
+# model, its request going on where it stood. Followed by the image as
+# [image_v1] carries it. The reply is [arrived_v1]: the session, and the
+# request it brought, 0 if none.
+[arrive_v1]
+size_bytes = 16
+model    = {offset = 0,  type = "u32"}
+n_bytes  = {offset = 4,  type = "u32"}
+n_words  = {offset = 8,  type = "u32"}
+reserved = {offset = 12, type = "u32", value = 0}
+
+[arrived_v1]
+size_bytes = 16
+session = {offset = 0, type = "u64"}
+request = {offset = 8, type = "u64"}
 
 # id is SHA-256("tide.prefix.v1" || model_sha256 || tokens as u32 LE).
 [prefix_v1]

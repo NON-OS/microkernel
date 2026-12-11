@@ -98,6 +98,7 @@ mod sampler;
 mod sampler_spec;
 mod self_draft;
 mod service;
+mod service_move;
 mod service_owner;
 mod service_refusals;
 mod service_wire;
