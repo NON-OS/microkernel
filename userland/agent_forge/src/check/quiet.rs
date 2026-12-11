@@ -15,15 +15,62 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The output of a failed test without the frames of the runtime that
-//! ran it. A JavaScript failure ends in a stack whose frames inside the
-//! runtime say nothing of the code under test; they cost a small model
-//! tokens on every retry and push the assertion out of what is kept.
+//! ran it and without the time it took. A JavaScript failure ends in a
+//! stack whose frames inside the runtime say nothing of the code under
+//! test; they cost a small model tokens on every retry and push the
+//! assertion out of what is kept. The times a runner prints differ from
+//! one run to the next: told to a model they make the same failure two
+//! questions, so a run asked again does not repeat its answers.
 
-/// The output with each stack frame inside the runtime of Node taken out.
+/// The output with each stack frame inside the runtime of Node and each
+/// time a runner printed taken out.
 pub fn quiet(output: &str) -> String {
     let inside = |l: &str| {
         let frame = l.trim_start_matches(['#', ' ']);
-        frame.starts_with("at ") && frame.contains("node:internal/")
+        (frame.starts_with("at ") && frame.contains("node:internal/"))
+            || frame.starts_with("duration_ms")
     };
-    output.lines().filter(|l| !inside(l)).map(|l| format!("{l}\n")).collect()
+    output.lines().filter(|l| !inside(l)).map(|l| format!("{}\n", timeless(l))).collect()
+}
+
+/// Whether `word` is a time as runners print it: `0.02s`, `12ms`, and
+/// the same in brackets, as `(0.00s)` or `(0:01:01)`.
+fn time(word: &str) -> bool {
+    let w = word.trim_matches(['(', ')', ',', ';']);
+    let n = w.strip_suffix("ms").or_else(|| w.strip_suffix('s'));
+    let clock = word.starts_with('(') && w.split(':').all(|p| p.parse::<u32>().is_ok());
+    n.is_some_and(|n| !n.is_empty() && n.parse::<f64>().is_ok()) || clock && w.contains(':')
+}
+
+/// A line of the summaries pytest, unittest, cargo and go print, without
+/// the times in it, and the `in` or `finished in` before a time. Any other
+/// line is kept as it is, so a time an assertion names is never touched.
+fn timeless(line: &str) -> String {
+    let t = line.trim();
+    let summary = (t.starts_with('=') && t.ends_with('='))
+        || t.starts_with("Ran ")
+        || t.starts_with("test result:")
+        || t.starts_with("--- FAIL:")
+        || t.starts_with("--- PASS:")
+        || t.starts_with("ok \t")
+        || t.starts_with("FAIL\t");
+    if !summary || !line.split_whitespace().any(time) {
+        return line.to_string();
+    }
+    let mut kept: Vec<&str> = Vec::new();
+    for word in line.split_whitespace() {
+        if time(word) {
+            while kept.last().is_some_and(|w| matches!(*w, "in" | "finished" | "; finished")) {
+                kept.pop();
+            }
+            continue;
+        }
+        kept.push(word);
+    }
+    let end = kept.last().map(|w| w.trim_end_matches(';')).unwrap_or_default();
+    let n = kept.len();
+    if n > 0 {
+        kept[n - 1] = end;
+    }
+    kept.join(" ")
 }

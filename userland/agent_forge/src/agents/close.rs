@@ -53,8 +53,18 @@ pub fn close(failure: &str) -> bool {
 /// `== 1 failed, 3 passed in 0.02s ==`. A run with an error in it did not
 /// reach its tests, and is never close.
 fn counts(line: &str) -> Option<(usize, usize)> {
-    let (said, time) = line.trim_matches(['=', ' ']).rsplit_once(" in ")?;
-    time.strip_suffix('s')?.parse::<f64>().ok()?;
+    let t = line.trim();
+    let wrapped = t.starts_with('=') && t.ends_with('=');
+    let said = match t.trim_matches(['=', ' ']).rsplit_once(" in ") {
+        Some((said, time)) => {
+            time.strip_suffix('s')?.parse::<f64>().ok()?;
+            said
+        }
+        // Told without its time (`check::quiet`), the line is known by
+        // the rules around it.
+        None if wrapped => t.trim_matches(['=', ' ']),
+        None => return None,
+    };
     let mut out = (0, 0);
     for part in said.split(", ") {
         let (n, what) = part.split_once(' ')?;
