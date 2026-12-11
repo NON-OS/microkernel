@@ -85,6 +85,27 @@ pub(crate) const fn issue(set: u64, change: Change, current: u64, advanced: Opti
 /// The outcome of the group after one more member, from `so_far`. An exhausted
 /// epoch is reported over a failed mint, and the first failed mint over
 /// success, so the caller learns that a revoke left a member with nothing.
+/// What the cells of a member hold once its new token is minted, or is not.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Fate {
+    /// The new token replaces the old one.
+    Publish,
+    /// A revoke could not mint: the old token is cleared, not left standing.
+    Withdraw,
+    /// A grant or set could not mint: the old token stands.
+    Keep,
+}
+
+pub(crate) const fn fate(change: Change, minted: bool) -> Fate {
+    if minted {
+        Fate::Publish
+    } else if advances_epoch(change) {
+        Fate::Withdraw
+    } else {
+        Fate::Keep
+    }
+}
+
 pub(crate) const fn settle(so_far: Result<(), Refusal>, exhausted: bool, minted: bool) -> Result<(), Refusal> {
     if exhausted {
         return Err(Refusal::EpochExhausted);

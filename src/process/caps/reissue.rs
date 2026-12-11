@@ -20,7 +20,7 @@ use super::authority::{publish, withdraw, Cells};
 use super::epoch::advance;
 use super::mint::{mint, Binding};
 pub(crate) use super::rule::{Change, Refusal};
-use super::rule::{advances_epoch, issue, new_set, settle};
+use super::rule::{advances_epoch, fate, issue, new_set, settle, Fate};
 
 /// One PCB of a thread group: its authority cells and what its token binds.
 pub(crate) struct Member<'a> {
@@ -46,10 +46,10 @@ pub(crate) fn reissue(members: &[Member], from: u64, change: Change) -> Result<(
         let given = issue(bits, change, m.cells.epoch.load(Ordering::Acquire), advanced);
         let minted = mint(given.held, Binding { epoch: given.epoch, ..m.binding });
         outcome = settle(outcome, given.exhausted, minted.is_some());
-        match minted {
-            Some(token) => publish(&m.cells, token),
-            None if advances_epoch(change) => withdraw(&m.cells),
-            None => {}
+        match (fate(change, minted.is_some()), minted) {
+            (Fate::Publish, Some(token)) => publish(&m.cells, token),
+            (Fate::Withdraw, _) => withdraw(&m.cells),
+            _ => {}
         }
     }
     outcome

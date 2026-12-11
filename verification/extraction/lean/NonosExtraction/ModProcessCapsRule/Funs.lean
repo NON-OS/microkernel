@@ -190,8 +190,88 @@ def process.caps.rule.issue
     | some epoch => ok { epoch, held := set, exhausted := false }
   else ok { epoch := current, held := set, exhausted := false }
 
+/-- [nonos_m_process_caps_rule::process::caps::rule::{impl core::clone::Clone for nonos_m_process_caps_rule::process::caps::rule::Fate}::clone]:
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 89:9-89:14
+    Visibility: public -/
+def process.caps.rule.Fate.Insts.CoreCloneClone.clone
+  (self : process.caps.rule.Fate) : Result process.caps.rule.Fate := do
+  ok self
+
+/-- Trait implementation: [nonos_m_process_caps_rule::process::caps::rule::{impl core::clone::Clone for nonos_m_process_caps_rule::process::caps::rule::Fate}]
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 89:9-89:14 -/
+@[reducible]
+def process.caps.rule.Fate.Insts.CoreCloneClone : core.clone.Clone
+  process.caps.rule.Fate := {
+  clone := process.caps.rule.Fate.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [nonos_m_process_caps_rule::process::caps::rule::{impl core::marker::Copy for nonos_m_process_caps_rule::process::caps::rule::Fate}]
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 89:16-89:20 -/
+@[reducible]
+def process.caps.rule.Fate.Insts.CoreMarkerCopy : core.marker.Copy
+  process.caps.rule.Fate := {
+  cloneInst := process.caps.rule.Fate.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [nonos_m_process_caps_rule::process::caps::rule::{impl core::marker::StructuralPartialEq for nonos_m_process_caps_rule::process::caps::rule::Fate}]
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 89:22-89:31 -/
+@[reducible]
+def process.caps.rule.Fate.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq process.caps.rule.Fate := {
+}
+
+/-- [nonos_m_process_caps_rule::process::caps::rule::{impl core::cmp::PartialEq<nonos_m_process_caps_rule::process::caps::rule::Fate> for nonos_m_process_caps_rule::process::caps::rule::Fate}::eq]:
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 89:22-89:31
+    Visibility: public -/
+def process.caps.rule.Fate.Insts.CoreCmpPartialEqFate.eq
+  (self : process.caps.rule.Fate) (other : process.caps.rule.Fate) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [nonos_m_process_caps_rule::process::caps::rule::{impl core::cmp::PartialEq<nonos_m_process_caps_rule::process::caps::rule::Fate> for nonos_m_process_caps_rule::process::caps::rule::Fate}]
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 89:22-89:31 -/
+@[reducible]
+def process.caps.rule.Fate.Insts.CoreCmpPartialEqFate : core.cmp.PartialEq
+  process.caps.rule.Fate process.caps.rule.Fate := {
+  eq := process.caps.rule.Fate.Insts.CoreCmpPartialEqFate.eq
+}
+
+/-- [nonos_m_process_caps_rule::process::caps::rule::{impl core::cmp::Eq for nonos_m_process_caps_rule::process::caps::rule::Fate}::assert_fields_are_eq]:
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 89:33-89:35
+    Visibility: public -/
+def process.caps.rule.Fate.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : process.caps.rule.Fate) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [nonos_m_process_caps_rule::process::caps::rule::{impl core::cmp::Eq for nonos_m_process_caps_rule::process::caps::rule::Fate}]
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 89:33-89:35 -/
+@[reducible]
+def process.caps.rule.Fate.Insts.CoreCmpEq : core.cmp.Eq process.caps.rule.Fate
+  := {
+  partialEqInst := process.caps.rule.Fate.Insts.CoreCmpPartialEqFate
+  assert_fields_are_eq :=
+    process.caps.rule.Fate.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [nonos_m_process_caps_rule::process::caps::rule::fate]:
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 99:0-107:1 -/
+def process.caps.rule.fate
+  (change : process.caps.rule.Change) (minted : Bool) :
+  Result process.caps.rule.Fate
+  := do
+  if minted
+  then ok process.caps.rule.Fate.Publish
+  else
+    let b ← process.caps.rule.advances_epoch change
+    if b
+    then ok process.caps.rule.Fate.Withdraw
+    else ok process.caps.rule.Fate.Keep
+
 /-- [nonos_m_process_caps_rule::process::caps::rule::settle]:
-    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 88:0-96:1 -/
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 109:0-117:1 -/
 def process.caps.rule.settle
   (so_far : core.result.Result Unit process.caps.rule.Refusal)
   (exhausted : Bool) (minted : Bool) :

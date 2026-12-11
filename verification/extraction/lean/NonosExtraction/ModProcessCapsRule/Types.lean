@@ -36,4 +36,12 @@ structure process.caps.rule.Issue where
   held : Std.U64
   exhausted : Bool
 
+/-- [nonos_m_process_caps_rule::process::caps::rule::Fate]
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 90:0-97:1 -/
+@[discriminant isize]
+inductive process.caps.rule.Fate where
+| Publish : process.caps.rule.Fate
+| Withdraw : process.caps.rule.Fate
+| Keep : process.caps.rule.Fate
+
 end nonos_m_process_caps_rule
