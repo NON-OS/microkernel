@@ -68,8 +68,10 @@ fn the_box_holds_the_worktree_alone() {
     let host = s.path().display().to_string();
     let script = format!(
         "test ! -e /home && test ! -e /root && test ! -e '{host}/wt' && test ! -e '{host}/stage' && test -e '{host}/tool' && test ! -e /tmp/wt/../stage \
-         && ls /tmp && echo x > /usr/forge-x"
+         && ls /tmp && (echo x > /usr/forge-x) 2>&1"
     );
+    // The refusal is sent to stdout: stdout and stderr are read apart and
+    // may interleave mid-line in what the box gives back.
     let ran = in_box(&s, &script, Duration::from_secs(20));
     // /tmp holds the worktree, the added tests, and the way down to the
     // toolchain when the scratch folder itself sits under /tmp.
