@@ -36,10 +36,16 @@ log a value that was never enrolled.
 
 ## Proving
 
-The slots are proven on worker threads: `NONOS_ENROLL_JOBS` when set, else a
-quarter of the cores, at most 8. Each proof peaks near 3 GB. Each finished
-proof prints one `progress:` line on stderr with the count, the slot, the time
-spent and an estimate of the time left.
+The slots are proven on worker threads: `NONOS_JOBS` (or `NONOS_ENROLL_JOBS`)
+when set, else every core but one, never more than `NONOS_PROOF_MEM_MB`
+(three quarters of the memory by default) holds at 512 MiB a proof
+(`src/stark/budget.rs`). A format 8 proof of one kernel slot measured 193 ms
+with a peak of 6,720 KiB, and its trailer verified in 28 ms (one slot on a
+4-core x86_64 host, 10 December 2026; the tool prints both figures per proof).
+Capsule slots are native paths and prove nothing: 170 slots enrolled in
+0.07 s and verified in 0.04 s on the same host. Each finished proof prints one
+`progress:` line on stderr with the count, the slot, the time spent and an
+estimate of the time left.
 
 The prover `stark_proofs` (with `fri8` and `parallel`) and the verifier
 `nox_verify` come from STARKs main. The commit is the flake `starks` input,
