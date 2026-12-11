@@ -53,18 +53,6 @@ axiom
   core.slice.iter.Iter T → F → Result ((Option B) × (core.slice.iter.Iter
     T))
 
-/-- [core::tuple::{impl core::cmp::PartialEq<(V, U, T)> for (V, U, T)}::eq]:
-    Source: '/rustc/library/core/src/tuple.rs', lines 30:16-30:55
-    Name pattern: [core::tuple::{core::cmp::PartialEq<(@V, @U, @T), (@V, @U, @T)>}::eq]
-    Visibility: public -/
-@[rust_fun
-  "core::tuple::{core::cmp::PartialEq<(@V, @U, @T), (@V, @U, @T)>}::eq"]
-axiom TupleVUT.Insts.CoreCmpPartialEqTupleVUT.eq
-  {V : Type} {U : Type} {T : Type} (cmpPartialEqInst : core.cmp.PartialEq V V)
-  (cmpPartialEqInst1 : core.cmp.PartialEq U U) (cmpPartialEqInst2 :
-  core.cmp.PartialEq T T) :
-  (V × U × T) → (V × U × T) → Result Bool
-
 /-- [nonos_m_hardware_broker_confine_port_only::hardware::broker::confine::port_only::blocker]:
     Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/port_only.rs', lines 39:0-46:1 -/
 axiom hardware.broker.confine.port_only.blocker

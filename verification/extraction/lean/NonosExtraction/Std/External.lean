@@ -202,6 +202,17 @@ def alloc.vec.Vec.pop {T : Type} (A : Type) (v : alloc.vec.Vec T) :
   | some x => ok (some x, ⟨v.val.dropLast, by
       have := v.property; rw [List.length_dropLast]; omega⟩)
 
+/-- `PartialEq` for a 3-tuple: field by field, stopping at the first that
+    differs. -/
+def TupleVUT.Insts.CoreCmpPartialEqTupleVUT.eq {V U T : Type} (i0 : core.cmp.PartialEq V V)
+    (i1 : core.cmp.PartialEq U U) (i2 : core.cmp.PartialEq T T) (a b : V × U × T) :
+    Result Bool := do
+  let e0 ← i0.eq a.1 b.1
+  if e0 then do
+    let e1 ← i1.eq a.2.1 b.2.1
+    if e1 then i2.eq a.2.2 b.2.2 else ok false
+  else ok false
+
 /-- `<u64 as BitAnd<&u64>>::bitand`: the bitwise and, the right operand by
     reference. -/
 def U64.Insts.CoreOpsBitBitAndShared0U64U64.bitand (x y : Std.U64) : Result Std.U64 :=
