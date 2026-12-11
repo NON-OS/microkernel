@@ -44,7 +44,7 @@ pub fn client_flight(host: &[u8]) -> Option<ClientFlight> {
     #[cfg(feature = "inproc-crypto")]
     super::crypto_inproc::x25519_public(private, &mut public);
     #[cfg(not(feature = "inproc-crypto"))]
-    if nonos_libc::crypto_x25519_public(private.as_ptr(), public.as_mut_ptr()) != 32 {
+    if nonos_libc::x25519_public_into(&private, &mut public) != 32 {
         return None;
     }
     let p256_public = super::p256_share::generate(&mut flight.p256_private)?;
