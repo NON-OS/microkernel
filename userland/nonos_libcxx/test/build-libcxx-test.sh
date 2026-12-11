@@ -96,7 +96,7 @@ one() {
 	printf '%s\t%s\t%s\n' "$name" "$id" "$threads" > "$o.line"
 }
 export -f one
-tr '\n' '\0' < "$OUT/tests.txt" | xargs -0 -P "${JOBS:-4}" -I{} bash -c 'one "$@"' _ {}
+tr '\n' '\0' < "$OUT/tests.txt" | xargs -0 -n 1 -P "${JOBS:-4}" bash -c 'if [ "$#" -ne 0 ]; then one "$1"; fi' _
 LC_ALL=C sort -o "$OUT/build-failures.txt" "$OUT/build-failures.txt"
 bash "$HERE/link-inputs.sh" "$OBJ" "$OUT/built.txt"
 

@@ -46,6 +46,19 @@ class BuildFilter(unittest.TestCase):
         self.assertEqual((self.output / "build-failures.txt").read_text(),
                          "std/containers/vector build-failed\n")
 
+    def test_a_long_manifest_row_reaches_the_compiler(self):
+        component = "case_" + "x" * 50
+        name = f"std/containers/{component}/{component}/{component}/long_case"
+        source = self.source / "test" / f"{name}.pass.cpp"
+        source.parent.mkdir(parents=True)
+        source.write_text("int main(int, char**) {}\n")
+        run = self.run_filter(f"^{name}$")
+        manifest = self.output / "tests.txt"
+        self.assertTrue(manifest.exists(), run.stderr)
+        self.assertGreater(manifest.stat().st_size, 256)
+        self.assertEqual((self.output / "build-failures.txt").read_text(),
+                         f"{name} build-failed\n")
+
     def test_only_does_not_match_an_internal_test_identifier(self):
         entries, _ = select.choose(self.source)
         internal = next(ident for name, ident, *_ in entries if name == "std/containers/vector")
