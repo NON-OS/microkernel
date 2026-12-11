@@ -147,8 +147,12 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   the named shape premises. `delete_succeeds` makes `close` spent-clock
   fallback (reparent and clear by hand) unreachable while
   clock + slots ≤ u64::MAX, so it is dead code in every state the theorem
-  covers. Open: the whole `leave` of the last member, its own reset composed
-  with `close_refines`.
+  covers. The whole `leave` of the last member is `leave_last_refines`
+  (`CapCoreLeaveLastRefinement.lean`): `threadLeave` or
+  `threadLeaveLeader`, then `close` Deletes and `exit`, with the kernel
+  premises of the state `close` starts from carried there by
+  `abandon_shape`, `reset_shape` and `space_set_shape`. E6 is proved for
+  every leave, under the named premises of each theorem.
 - Caller: thread create and thread exit, through `capabilities::held`
   (`join` and `leave`), and spawn and the last exit (`open` and `close`).
 - `join` refines `Step.threadJoin` when the thread is `Fresh` and the
