@@ -102,6 +102,7 @@ pub mod services;
 pub mod smp;
 pub mod sys;
 pub mod syscall;
+pub mod thought;
 pub mod time;
 pub mod usercopy;
 pub mod userspace;
