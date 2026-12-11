@@ -17,31 +17,26 @@
 //! The kept list of release roots enrolled again, once a boot (op 14). The
 //! keyring hands in the bytes the shell kept on the disk, or none when
 //! there is no file; that one call opens enrolment for the boot
-//! (`restored`), so a store that asks first is told to wait rather than
+//! (early_rule.rs), so a store that asks first is told to wait rather than
 //! lose every kept root to a restore refused later. Neither the keyring nor
-//! the shell reads the bytes: the seal checked here is the only check.
+//! the shell reads the bytes: the seal checked in restore_rule.rs is the
+//! only check. Each root restored is recorded, so a root removed in
+//! Settings that comes back with an older copy of the list is seen.
 
 use core::sync::atomic::{AtomicBool, Ordering};
 
-use super::early_rule::record_once;
+use super::early_rule::{first_restore, record_once};
 use super::release::ReleaseError;
+use super::release_record::record;
+use super::restore_rule::{each_restored, load, RESTORED};
 use super::sealed::{app_ok, seal, GENERATION, SEALED_LEN};
-use super::sealed_rule::{after_restore, decode, BODY_LEN};
+use super::sealed_rule::{after_restore, BODY_LEN};
 use super::table::TABLE;
 use crate::security::local_build::rules::LOCAL_CEILING;
 use crate::security::{log_security_event, AuditSeverity};
 
-/// Set by the one restore of this boot: a later one could bring back a
-/// root the person removed since.
-static RESTORED: AtomicBool = AtomicBool::new(false);
-
 /// Set once the early refusal below was recorded this boot.
 static EARLY_NOTED: AtomicBool = AtomicBool::new(false);
-
-/// Whether op 14 was called this boot, which ASK_ENROL waits for.
-pub fn restored() -> bool {
-    RESTORED.load(Ordering::SeqCst)
-}
 
 /// ASK_ENROL was refused for want of op 14: one record a boot.
 pub fn refused_early() {
@@ -64,7 +59,7 @@ pub enum Given {
 /// No file, and a machine with no key to check a list with, restore
 /// nothing and are recorded each in its own words; every first call counts.
 pub fn restore_list(given: Given) -> Result<usize, ReleaseError> {
-    if RESTORED.swap(true, Ordering::SeqCst) {
+    if !first_restore() {
         return Err(ReleaseError::Again);
     }
     let list = match given {
@@ -75,26 +70,17 @@ pub fn restore_list(given: Given) -> Result<usize, ReleaseError> {
     let Some(want) = seal(&list[..BODY_LEN]) else {
         return Ok(restored_none("no machine key, so no saved list can be checked"));
     };
-    let differs = want.iter().zip(&list[BODY_LEN..]).fold(0u8, |acc, (a, b)| acc | (a ^ b));
-    let kept = if differs == 0 { decode(&list[..BODY_LEN], LOCAL_CEILING, app_ok) } else { None };
-    let Some(kept) = kept else {
-        return refused("its seal or its layout does not check");
+    let loaded = load(&mut TABLE.lock(), &list, &want, LOCAL_CEILING, app_ok);
+    let kept = match loaded {
+        Ok(kept) => kept,
+        Err(why) => return refused(why),
     };
-    let mut table = TABLE.lock();
-    let free = table.roots.iter().filter(|s| !s.used).count();
-    let clash = kept.roots[..kept.n].iter().any(|(r, _)| table.find(r).is_some());
-    if clash || free < kept.n {
-        drop(table);
-        return refused("a root is already held, or the table has no room");
-    }
-    for (root, pin) in kept.roots[..kept.n].iter() {
-        // Room and absence were checked under this same lock.
-        let _ = table.insert_pinned(*root, *pin);
-    }
-    drop(table);
     crate::security::admission_cache::forget_all();
     let _ = GENERATION.fetch_update(Ordering::SeqCst, Ordering::SeqCst, |g| {
         Some(after_restore(g, kept.generation))
+    });
+    each_restored(&kept, |app, release, root, caps| {
+        record(app, release, root, caps, RESTORED, None)
     });
     let line = alloc::format!(
         "kept release roots restored: generation {}, {} roots",

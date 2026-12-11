@@ -59,7 +59,9 @@ pub(super) fn kept(out: u64) -> i64 {
 
 /// REMOVE_ROOT: the release root at `root` removed, and recorded; then as
 /// `kept` into `out`. ENOENT when no release holds it. Narrowing, so no
-/// code is asked: the person is in Settings, its one caller.
+/// code is asked: the person is in Settings, its one caller. The removal
+/// lasts until an older copy of the kept list is put back on the disk or
+/// the shell is compromised (adr/0005, open question 6).
 pub(super) fn remove_root(asker: u32, root: u64, out: u64) -> i64 {
     if out == 0 || crate::usercopy::validate_user_write(out, SEALED_LEN).is_err() {
         return ERRNO_FAULT;

@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Release roots, as the kernel holds them: the rule that may ask for one,
-//! the table that keeps them, and the layout of their kept list, each the
-//! own file of the kernel (src/security/dev_roots).
+//! the table that keeps them, the layout of their kept list and what op 14
+//! decides about it, each the own file of the kernel
+//! (src/security/dev_roots).
 
 #[cfg(test)]
 #[path = "../../../../../src/security/dev_roots/early_rule.rs"]
@@ -26,6 +27,9 @@ mod early_rule;
 mod latest;
 #[path = "../../../../../src/security/dev_roots/release_rule.rs"]
 pub mod release_rule;
+#[cfg(test)]
+#[path = "../../../../../src/security/dev_roots/restore_rule.rs"]
+mod restore_rule;
 #[cfg(test)]
 mod sealed;
 #[path = "../../../../../src/security/dev_roots/sealed_rule.rs"]
@@ -40,6 +44,12 @@ mod early_tests;
 mod enrol_tests;
 #[cfg(test)]
 mod latest_tests;
+#[cfg(test)]
+mod restore_fixture;
+#[cfg(test)]
+mod restore_place_tests;
+#[cfg(test)]
+mod restore_seal_tests;
 #[cfg(test)]
 mod sealed_tests;
 #[cfg(test)]

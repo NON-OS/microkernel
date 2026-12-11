@@ -26,6 +26,7 @@ use super::release_rule::{Pin, MAX_RELEASE};
 use super::sealed_rule::{encode, BODY_LEN};
 use super::table::TABLE;
 use crate::crypto::hash::hmac_sha256;
+use crate::security::hardening::memory_sanitization::secure_zero_slice;
 use crate::security::tpm::machine_key::derive_for_kernel;
 
 /// The list and its seal.
@@ -36,9 +37,18 @@ pub const SEALED_LEN: usize = BODY_LEN + 32;
 /// an earlier one in the record.
 pub(super) static GENERATION: AtomicU64 = AtomicU64::new(0);
 
+/// The seal key, wiped with volatile stores when it goes out of scope.
+struct SealKey([u8; 32]);
+
+impl Drop for SealKey {
+    fn drop(&mut self) {
+        secure_zero_slice(&mut self.0);
+    }
+}
+
 pub(super) fn seal(body: &[u8]) -> Option<[u8; 32]> {
-    let key = derive_for_kernel(b"dev_roots/release_list").ok()?;
-    Some(hmac_sha256(&key, body))
+    let key = SealKey(derive_for_kernel(b"dev_roots/release_list").ok()?);
+    Some(hmac_sha256(&key.0, body))
 }
 
 pub(super) fn app_ok(raw: &[u8]) -> bool {

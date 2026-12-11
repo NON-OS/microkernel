@@ -54,7 +54,7 @@ fn the_restore_runs_once_and_every_first_call_opens_enrolment() {
     let r = code(RESTORE);
     let head = "pub fn restore_list(given: Given) -> Result<usize, ReleaseError> {";
     let body = &r[r.find(head).unwrap() + head.len()..];
-    let once = body.find("if RESTORED.swap(true, Ordering::SeqCst) {").unwrap();
+    let once = body.find("if !first_restore() {").unwrap();
     assert!(body[once..].trim_start().contains("return Err(ReleaseError::Again);"));
     for later in ["let list = match given {", "let Some(want) = seal(", "TABLE.lock()"] {
         assert!(once < body.find(later).unwrap(), "{later} runs before the boot is marked");
