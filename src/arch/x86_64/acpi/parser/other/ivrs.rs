@@ -48,7 +48,7 @@ pub fn parse_ivrs(registry: &mut TableRegistry) {
     let Some((addr, header)) = super::super::phys::mapped_table(phys) else {
         return;
     };
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the registry holds tables firmware published;
+    // SAFETY: the registry holds tables firmware published;
     // mapped_table found its whole declared length in the direct map, and the
     // checksum is checked over that length.
     let bytes = unsafe {

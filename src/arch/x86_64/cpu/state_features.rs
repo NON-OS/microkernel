@@ -24,7 +24,7 @@ use super::state_globals::CPU_FEATURES;
 /// Fill the feature cache from CPUID. Idempotent; `init` fills it again later.
 pub fn detect_features() {
     let found = CpuFeatures::detect();
-    // SAFETY: eKisNonos <ekisanon@proton.me> - called on the boot CPU before any other CPU
+    // SAFETY: called on the boot CPU before any other CPU
     // or thread runs, so nothing reads the cache while it is written.
     unsafe { CPU_FEATURES = found };
 }

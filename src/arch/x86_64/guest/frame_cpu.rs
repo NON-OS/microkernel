@@ -21,7 +21,7 @@
 pub(super) fn user_rsp() -> u64 {
     let rsp: u64;
     /*
-     * SAFETY: eKisNonos <ekisanon@proton.me> - reads `user_stack_saved` in PerCpuData
+     * SAFETY: reads `user_stack_saved` in PerCpuData
      * at a compile-time offset. Kernel GS is still active on this path:
      * neither sysret nor iretq has run, which is the same condition the
      * sigreturn path relies on for the same read.

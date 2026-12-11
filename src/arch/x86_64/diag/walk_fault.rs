@@ -33,7 +33,7 @@ pub(super) fn print_walk(cr3: u64, va: u64) {
     for (level, shift) in shifts.iter().enumerate() {
         let index = (va >> shift) & 0x1FF;
         let slot = (DIRECTMAP_BASE + table + index * 8) as *const u64;
-        // SAFETY: eKisNonos <ekisanon@proton.me> - `table` is a page-table frame taken
+        // SAFETY: `table` is a page-table frame taken
         // from cr3 or a present entry above it, so the directmap maps it,
         // and `index` is below 512, inside that 4 KiB frame.
         let entry = unsafe { core::ptr::read_volatile(slot) };

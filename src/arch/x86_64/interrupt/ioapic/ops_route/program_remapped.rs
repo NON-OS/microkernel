@@ -35,7 +35,7 @@ pub(super) fn program_remapped(gsi: u32, rte: Rte) -> IoApicResult<u16> {
     let route = Route { vector: rte.vector, destination, source, level: rte.level_trigger };
     let handle = route_entry(route).map_err(|_| IoApicError::NotRemapped)?;
     let (low, high) = remappable(handle, rte.vector, rte.level_trigger, rte.active_low);
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the registers of the chip were mapped at init and
+    // SAFETY: the registers of the chip were mapped at init and
     // `idx` lies within its redirections; the entry is written masked.
     let (back_low, back_high) = unsafe {
         redtbl_write(chip.mmio, idx, low, high);

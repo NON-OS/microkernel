@@ -44,7 +44,7 @@ pub unsafe fn record_boot() {
         if needed() <= AREA {
             break;
         }
-        // SAFETY: eKisNonos <ekisanon@proton.me> - OSXSAVE is set, checked above; both keep x87 and SSE.
+        // SAFETY: OSXSAVE is set, checked above; both keep x87 and SSE.
         unsafe { write_xcr0(read_xcr0() & fallback) };
     }
     XCR0.store(read_xcr0(), Ordering::Release);
@@ -59,7 +59,7 @@ pub unsafe fn mirror_on_ap() {
     if !XSAVE.load(Ordering::Acquire) {
         return;
     }
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the boot CPU has XSAVE and every CPU the same features.
+    // SAFETY: the boot CPU has XSAVE and every CPU the same features.
     unsafe {
         write_cr4(read_cr4() | CR4_OSXSAVE);
         write_xcr0(XCR0.load(Ordering::Acquire));

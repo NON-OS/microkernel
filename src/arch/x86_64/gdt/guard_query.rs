@@ -39,14 +39,16 @@ fn block_holds(stacks: &CpuStacks, va: u64) -> bool {
 /// True when `va` falls in a guard page under one of the stacks of this kernel,
 /// whether or not it has been armed yet.
 pub fn is_stack_guard(va: u64) -> bool {
-    // SAFETY: ek@nonos.systems - both statics live for the whole run and are
+    // SAFETY: both statics live for the whole run and are
     // read here only for the addresses of their guard fields. No stack in use
     // is reached through this path; those go through RSP and the TSS.
     let bsp = unsafe { &*addr_of!(BSP_STACKS) };
     if block_holds(bsp, va) {
         return true;
     }
-    // SAFETY: ek@nonos.systems - as above, and the slice is read, never written.
+    // SAFETY: AP_STACKS lives for the whole run and is read here only for
+    // the addresses of its guard fields, never written; stacks in use are
+    // reached through RSP and the TSS.
     let aps = unsafe { &*addr_of!(AP_STACKS) };
     aps.iter().any(|stacks| block_holds(stacks, va))
 }

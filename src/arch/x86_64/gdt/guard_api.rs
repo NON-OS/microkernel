@@ -29,7 +29,7 @@ use super::percpu_guards::{arm, GUARDS_PER_CPU};
 use super::percpu_stacks::{AP_STACKS, BSP_STACKS};
 
 pub fn arm_bsp_guards() -> usize {
-    // SAFETY: ek@nonos.systems - `BSP_STACKS` is a static that lives for the
+    // SAFETY: `BSP_STACKS` is a static that lives for the
     // whole run and belongs to this CPU alone. The shared reference is used
     // only to read guard addresses; the stacks in use are reached through RSP
     // and the TSS, never through this path.
@@ -39,10 +39,11 @@ pub fn arm_bsp_guards() -> usize {
 /// `cpu_id` is the slot the BSP handed this CPU, so the block is its own.
 pub fn arm_ap_guards(cpu_id: u32) -> usize {
     let idx = cpu_id as usize;
-    if idx == 0 || idx > MAX_CPUS {
+    // The slots init_ap accepts: 1 to MAX_CPUS - 1.
+    if idx == 0 || idx >= MAX_CPUS {
         return 0;
     }
-    // SAFETY: ek@nonos.systems - slot `idx - 1` was handed to this CPU alone
+    // SAFETY: slot `idx - 1` was handed to this CPU alone
     // and is never reused, so nothing else reads or writes this block.
     arm(unsafe { &(*addr_of!(AP_STACKS))[idx - 1] })
 }

@@ -32,7 +32,7 @@ const DRHD_TYPE: u16 = 0;
 pub(super) fn entry(kind: u16, bytes: &[u8]) -> bool {
     match kind {
         DRHD_TYPE if bytes.len() >= mem::size_of::<Drhd>() => {
-            // SAFETY: eKisNonos <ekisanon@proton.me> - `bytes` holds a whole Drhd, packed.
+            // SAFETY: `bytes` holds a whole Drhd, packed.
             let drhd = unsafe { ptr::read_unaligned(bytes.as_ptr() as *const Drhd) };
             let (segment, base) = (drhd.segment, drhd.register_base_address);
             return super::dmar_units::record_drhd(bytes, segment, base);

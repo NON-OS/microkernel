@@ -18,21 +18,18 @@ use core::sync::atomic::{compiler_fence, Ordering};
 
 /// # Safety
 ///
-/// ek@nonos.systems
-///
 /// `ptr` must address a kernel-mapped MMIO register exactly
 /// `size_of::<T>()` bytes wide, naturally aligned for `T`, on a UC- or
 /// WC-attributed page. The function performs one volatile load and
 /// returns the bus value verbatim.
 #[inline(always)]
 pub(crate) unsafe fn read_relaxed<T: Copy>(ptr: *const T) -> T {
-    // SAFETY: ek@nonos.systems: caller has proved the pointer per the fn contract.
+    // SAFETY: the caller meets the contract of this function: a mapped device
+    // register of this width, naturally aligned, on a UC or WC page.
     unsafe { core::ptr::read_volatile(ptr) }
 }
 
 /// # Safety
-///
-/// ek@nonos.systems
 ///
 /// `ptr` must address a kernel-mapped MMIO register of width
 /// `size_of::<T>()`, naturally aligned, on a UC- or WC-attributed page.
@@ -40,13 +37,12 @@ pub(crate) unsafe fn read_relaxed<T: Copy>(ptr: *const T) -> T {
 /// well-formed for the register is not the concern of the function.
 #[inline(always)]
 pub(crate) unsafe fn write_relaxed<T: Copy>(ptr: *mut T, value: T) {
-    // SAFETY: ek@nonos.systems: caller has proved the pointer per the fn contract.
+    // SAFETY: the caller meets the contract of this function: a mapped device
+    // register of this width, naturally aligned, on a UC or WC page.
     unsafe { core::ptr::write_volatile(ptr, value) }
 }
 
 /// # Safety
-///
-/// ek@nonos.systems
 ///
 /// `ptr` is the same MMIO pointer expected by `read_relaxed`. The
 /// returned value is observed before any subsequent same-thread access:
@@ -56,9 +52,10 @@ pub(crate) unsafe fn write_relaxed<T: Copy>(ptr: *mut T, value: T) {
 /// makes no claim about cross-CPU acquire-release pairing.
 #[inline(always)]
 pub(crate) unsafe fn read_acquire<T: Copy>(ptr: *const T) -> T {
-    // SAFETY: ek@nonos.systems: single volatile load against the proved pointer.
+    // SAFETY: the caller meets the contract of read_relaxed for `ptr`, which this
+    // the contract repeats of the function: one volatile load of a mapped register.
     let value = unsafe { core::ptr::read_volatile(ptr) };
-    // SAFETY: ek@nonos.systems: `lfence` is unconditional on x86_64,
+    // SAFETY: `lfence` is unconditional on x86_64,
     // takes no operands, and modifies neither registers nor flags.
     unsafe {
         core::arch::asm!("lfence", options(nostack, preserves_flags));
@@ -69,8 +66,6 @@ pub(crate) unsafe fn read_acquire<T: Copy>(ptr: *const T) -> T {
 
 /// # Safety
 ///
-/// ek@nonos.systems
-///
 /// `ptr` is the same MMIO pointer expected by `write_relaxed`. The
 /// `sfence` ahead of the store drains the write-combining buffer so
 /// prior WC writes are observable before this one (required on WC
@@ -80,12 +75,12 @@ pub(crate) unsafe fn read_acquire<T: Copy>(ptr: *const T) -> T {
 #[inline(always)]
 pub(crate) unsafe fn write_release<T: Copy>(ptr: *mut T, value: T) {
     compiler_fence(Ordering::Release);
-    // SAFETY: ek@nonos.systems: `sfence` is unconditional on x86_64,
+    // SAFETY: `sfence` is unconditional on x86_64,
     // takes no operands, and modifies neither registers nor flags.
     unsafe {
         core::arch::asm!("sfence", options(nostack, preserves_flags));
     }
-    // SAFETY: ek@nonos.systems: the release envelope is established by
+    // SAFETY: the release envelope is established by
     // the fences above; this is the volatile store itself.
     unsafe { core::ptr::write_volatile(ptr, value) }
 }

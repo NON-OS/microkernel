@@ -27,7 +27,7 @@ use crate::arch::x86_64::acpi::tables::{Dmar, SIG_DMAR};
 pub fn parse_dmar(registry: &mut TableRegistry) {
     let Some(&addr) = registry.tables.get(&SIG_DMAR) else { return };
     let Some((addr, header)) = mapped_table(addr) else { return };
-    // SAFETY: eKisNonos <ekisanon@proton.me> - `addr` is the directmapped table ACPI
+    // SAFETY: `addr` is the directmapped table ACPI
     // published, mapped for its whole length (mapped_table); the checksum
     // refuses a length under the header or past MAX_TABLE_BYTES before the
     // slice is made over it.
@@ -38,7 +38,7 @@ pub fn parse_dmar(registry: &mut TableRegistry) {
         core::slice::from_raw_parts(addr as *const u8, header.length as usize)
     };
     if table.len() >= mem::size_of::<Dmar>() {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - `table` holds a whole Dmar, packed.
+        // SAFETY: `table` holds a whole Dmar, packed.
         let dmar = unsafe { ptr::read_unaligned(table.as_ptr() as *const Dmar) };
         super::dmar_flags::record(dmar.flags);
         super::dmar_flags::record_width(dmar.host_address_width);
