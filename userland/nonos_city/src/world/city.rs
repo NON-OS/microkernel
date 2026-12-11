@@ -84,6 +84,7 @@ impl City {
             Event::TaskClose(e) => self.task_close(t, e),
             Event::Edit(e) => self.edit(t, e),
             Event::TestRun(e) => self.test_run(t, e),
+            Event::TestSealed(e) => self.test_sealed(t, e),
             Event::Refusal(e) => self.refusal(t, e),
             Event::CapsuleStart(e) => self.capsule_start(t, e),
             Event::CapsuleExit(e) => self.capsule_exit(t, e),
@@ -102,27 +103,6 @@ impl City {
             Event::Message(e) => self.message(t, e),
             Event::Seal(_) | Event::Fork(_) | Event::Unknown { .. } => {}
         }
-    }
-
-    /// The agent with this id, met now if it was not before.
-    pub(crate) fn agent(&mut self, id: u16, t: u64) -> &mut Agent {
-        let at = match self.agents.iter().position(|a| a.id == id) {
-            Some(at) => at,
-            None => {
-                self.agents.push(Agent {
-                    id,
-                    role: nonos_eventlog::Role::Builder,
-                    task: None,
-                    building: None,
-                    seen_ms: t,
-                    halted: false,
-                });
-                self.agents.len() - 1
-            }
-        };
-        let agent = &mut self.agents[at];
-        agent.seen_ms = t;
-        agent
     }
 }
 

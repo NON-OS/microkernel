@@ -23,6 +23,7 @@ mod fold_verdicts;
 mod fold_work;
 mod landmarks;
 pub mod layout;
+mod meet;
 mod parts;
 
 pub use city::{City, PEERS_KEPT, SHIPS_KEPT, SPARKS_KEPT};

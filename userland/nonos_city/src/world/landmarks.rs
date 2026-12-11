@@ -96,13 +96,15 @@ pub struct Ship {
 }
 
 /// The town hall: the owner decisions and the treasury (`permission`,
-/// `sealed_approval`, `command`, `wallet`).
+/// `test_sealed`, `sealed_approval`, `command`, `wallet`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Hall {
     pub grants: u32,
     pub withdrawals: u32,
     pub approvals: u32,
     pub rejections: u32,
+    /// Sealed suites awaiting the owner, by the digest an approval covers.
+    pub pending: BTreeMap<[u8; 32], String>,
     pub laws: BTreeMap<String, String>,
     pub earned: u128,
     pub spent: u128,

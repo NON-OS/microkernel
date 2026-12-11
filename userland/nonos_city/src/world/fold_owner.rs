@@ -18,7 +18,8 @@
 use alloc::string::ToString;
 
 use nonos_eventlog::{
-    Command, CommandOp, Message, PeerVisit, Permission, SealedApproval, Wallet, WalletOp,
+    Command, CommandOp, Message, PeerVisit, Permission, SealedApproval, TestSealed, Wallet,
+    WalletOp,
 };
 
 use super::city::{keep_last, City, PEERS_KEPT};
@@ -48,7 +49,13 @@ impl City {
         self.hall.last_ms = t;
     }
 
+    pub(crate) fn test_sealed(&mut self, t: u64, e: &TestSealed<'_>) {
+        self.hall.pending.insert(e.digest, e.suite.to_string());
+        self.hall.last_ms = t;
+    }
+
     pub(crate) fn sealed_approval(&mut self, t: u64, e: &SealedApproval<'_>) {
+        self.hall.pending.remove(&e.digest);
         if e.approved {
             self.hall.approvals += 1;
         } else {

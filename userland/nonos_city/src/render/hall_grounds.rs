@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The grounds of the town hall: a lit obelisk for each sealed suite the owner
-//! approved and an ember one for each refused, the vault of the treasury as
+//! approved, an ember one for each refused and a gold one for each awaiting
+//! the owner, the vault of the treasury as
 //! tall as what is held, and idle agents waiting on the steps.
 
 use super::boxes::block_box;
@@ -32,7 +33,10 @@ pub const PILLARS: u32 = 5;
 
 pub fn obelisks(f: &mut Frame, cam: &Camera, city: &City) {
     let hw = cam.hw;
-    for (count, row, c) in [(city.hall.approvals, 0, SEALED), (city.hall.rejections, 6, EMBER)] {
+    let waiting = city.hall.pending.len() as u32;
+    for (count, row, c) in
+        [(city.hall.approvals, 0, SEALED), (city.hall.rejections, 6, EMBER), (waiting, 2, GOLD)]
+    {
         for i in 0..count.min(PILLARS) as i32 {
             let p = block_box(
                 f,
