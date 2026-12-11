@@ -39,7 +39,6 @@ pub mod tool_slot;
 #[path = "service_owner/mod.rs"]
 pub mod service_owner;
 
-
 /// Each CPU timer fires for its tick and, between ticks, for a sleeper
 /// deadline, so a timed wait ends at its own millisecond.
 #[path = "wake_plan/mod.rs"]
