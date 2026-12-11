@@ -262,6 +262,12 @@ net.sockets services that can be made to lie, runs every test, and then
 takes each fix back out (`test/fake/reverts.py`) to show its test fails
 without it.
 
+Under ThreadSanitizer, run.sh tries each race revert up to TSAN_TRIES
+times (40 in the gate). The revert `flags-atomic` shows its race in
+about 6 to 8 of 40 single runs, so on a host under heavy load one run
+of 40 tries can miss it and report `NOT CAUGHT flags-atomic`; a second
+run catches it. Any other NOT CAUGHT line is a real failure.
+
 `test/check-fetch.sh` holds `fetch.sh` to its order and its refusal
 against hosts made as file: URLs, with no network.
 
