@@ -10,4 +10,6 @@ mod aic_tests;
 #[cfg(test)]
 mod fiq_sources_tests;
 #[cfg(test)]
+mod rtkit_boot_tests;
+#[cfg(test)]
 mod rtkit_tests;
