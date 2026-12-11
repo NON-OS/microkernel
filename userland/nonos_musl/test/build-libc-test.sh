@@ -10,6 +10,7 @@
 #   build-libc-test.sh <libc-test checkout> <out-dir>
 # Needs target/nonos_musl (userland/nonos_musl/build.sh) first.
 set -euo pipefail
+export LC_ALL=C
 LT="$(cd "$1" && pwd)"
 OUT="$(mkdir -p "$2" && cd "$2" && pwd)"
 HERE="$(cd "$(dirname "$0")" && pwd)"
