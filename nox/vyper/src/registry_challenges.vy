@@ -58,8 +58,9 @@ def challenge(anchorId: bytes32, digest: bytes32) -> bytes32:
     @return The jury panel id.
     @dev Reverts if the claim is not open, it has no attesters, the jury does
          not open a panel, or the fee and stake cannot be pulled from the
-         caller.
+         caller, or too few machines have draw weight (review J2).
     """
+    assert staticcall registry_state.bond.juryReady(), "too few machines"
     cid: bytes32 = registry_state._claim_id(anchorId, digest)
     c: registry_state.Claim = registry_state.claims[cid]
     assert c.state == registry_state.OPEN, "wrong claim state"

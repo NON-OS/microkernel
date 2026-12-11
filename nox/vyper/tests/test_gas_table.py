@@ -20,7 +20,7 @@ import pytest
 from eth_abi import encode
 from eth_hash.auto import keccak
 
-from gas_kit import Gas, bond_and_registry
+from gas_kit import N, Gas, bond_and_registry
 from jury_kit import mine_with_hashes
 from test_channels import NONE, PAYER, RECLAIM
 from test_nox_access import ESCROWED, PAID, TAG_BOUNTY, TAG_VAULT, listed, pay
@@ -57,8 +57,8 @@ def market(g, k):
     g(PAYER.address, k.s, "close", cid)
 
 
-def bounty_and_jury(g, k, mids):
-    poster = boa.env.generate_address("poster")
+def bounty_and_jury(g, k, mids, poster=None):
+    poster = poster or boa.env.generate_address("poster")
     reward = 10**20
     vh, vk = keccak(b"hidden tests"), keccak(b"vault key")
     bid = keccak(encode(["bytes32", "uint256", "address", "address", "uint256"],
@@ -115,7 +115,7 @@ def table():
     boa.env.set_random_seed(7)
     boa.env.evm.patch.timestamp = 1_800_000_000
     g = Gas()
-    k = deploy()
+    k = deploy(N)
     mids = bond_and_registry(g, k)
     market(g, k)
     bounty_and_jury(g, k, mids)

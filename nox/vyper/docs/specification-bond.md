@@ -47,20 +47,36 @@ release and fewer than 180 days have passed since deployment.
 | `settleOwing(machineId)` | anyone | Pays what the machine owes its seats from free bond into the seat locks, then takes its debt from forfeited seats and distributes it. |
 | `lock(machineId, amount)` | settlement or a client | Locks more of the bond of an active machine; `amount` may not exceed the bond that is neither locked nor owed to a jury seat. |
 | `unlock(machineId, amount)` | settlement or a client | Releases locked bond, which pays first what the machine owes its jury seats; does nothing for a slashed machine. |
+| `prune(machineId)` | anyone | Brings the draw weight of a machine, and the jury count, to what they should be now: zero once its latest release stops counting (review J2). |
 
 Views: `verifyStatement`, `solvent`, `machineOf`, `isActive` (active and
 the release of the latest attestation still counts), `isClient`, `freeBond`,
-`ownerOf`, `operatorOf`, `seatLock` (`minBond // 10`), `drawWeight` and
-`sample` (both on the draw tree as it stood when the current epoch
-began), `drawable` (active when the epoch began, on a release that counts,
-with epoch-start free bond covering the seats reserved in the epoch and
-this one), `owingOf` (seat bond owed and debt), `pendingRewards`, and the
+`ownerOf`, `operatorOf`, `seatLock` (`minBond // 10`), `drawWeight`,
+`sample` (on the draw tree as it stood when the current epoch began),
+`drawCounts` (the stored words of the slots with weight, of those on a
+genesis release and of the slots that left each class in the epoch, from
+which the jury counts; `specification-jury.md`), `juryReady` (the jury `juryReady()`),
+`genesis` and `GENESIS_PERIOD`,
+`drawable` (active when the epoch began, on a release that counts, with
+epoch-start free bond covering the seats reserved in the epoch and this
+one), `owingOf` (seat bond owed and debt), `pendingRewards`, and the
 getters of the state above.
 
 Epochs are `EPOCH_BLOCKS` = 7,200 blocks. Every change of draw weight
 (warm, exit, slash, forfeit) takes effect for draws from the next epoch;
 the draw tree and the eligibility of each machine are read as they stood when
 the current epoch began (`bond_draw.vy`, `Formal/Nox/DrawEpoch.lean`).
+
+Draw weight (review J2, `bond_state._draw_weight`, `Formal/Nox/DrawCap.lean`):
+a machine weighs `min(warmed bond, DRAW_CAP_MULT * minBond)` while it is
+active, its warmed bond (bond less warming) is at least `minBond` and its
+free bond is at least the seat lock, and nothing otherwise. Every change of
+status, bond, warming, locks or owing brings its slot in the tree, and the
+count of slots with weight, to that value (`_sync`). So every counted weight
+lies in `[minBond, 6 minBond]` by construction. Release liveness and panel
+exclusions depend on time, the registry and the panel, not on the machine:
+the draw still checks them through `drawable` and the exclusion list, so a
+counted machine can still be skipped at draw time.
 Amounts in the epoch words are at most 2^96 - 1 (2^112 - 1 in the tree);
 a larger one is refused (`"amount"`).
 
@@ -93,3 +109,5 @@ the reasons of NoxQuoteCheck.
 | `GENESIS_PERIOD` | 180 days |
 | clients, enrolment roots, genesis releases | at most 4 each (the registry is client 0) |
 | draw tree | 2^20 slots |
+| `DRAW_CAP_MULT` | 6 (a draw weight counts at most 6 `minBond`) |
+| `MIN_JURY_MACHINES` | 25 (NoxJury `juryReady`) |

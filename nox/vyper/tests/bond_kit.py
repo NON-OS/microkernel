@@ -168,3 +168,27 @@ class Kit:
         sh = keccak(encode(["bytes32"] + STATEMENT_T, [TYPEHASH] + list(st)))
         sig = self.ops[i].sign_msg_hash(keccak(b"\x19\x01" + domain + sh))
         return st, sig.to_bytes()[:64] + bytes([sig.v + 27])
+
+
+def draw_count(b):
+    """The jury count (jury_state._draw_count) from the words the bond
+    stores, for tests of the bond without a jury (review J2)."""
+    cw, gw, dw = b.drawCounts()
+    tag = boa.env.evm.patch.block_number // 7200 + 1
+    mask = 2**112 - 1
+
+    def start(w):
+        return (w >> 112) & mask if w >> 224 >= tag else w & mask
+    a, g = start(cw), start(gw)
+    dn, dg = (dw & mask, (dw >> 112) & mask) if dw >> 224 >= tag else (0, 0)
+    n = max(a - g - dn, 0)
+    if boa.env.evm.patch.timestamp < b.genesis() + 180 * 86400:
+        n += max(g - dg, 0)
+    return n
+
+
+def drawn(b, mid):
+    """The draw weight the Vyper bond holds for `mid` now: its storage, which
+    keeps twice the weight plus the genesis class bit, as the bond exports
+    no getter for it (review J2)."""
+    return b.eval(f"bond_state.drawn[0x{bytes(mid).hex()}]") >> 1

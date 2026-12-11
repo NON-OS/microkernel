@@ -25,6 +25,11 @@ library DrawTree {
     struct Tree {
         mapping(uint256 => uint256) node;
         uint256 total;
+        /// The slots with weight above zero, in the same word form (J2).
+        uint256 count;
+        /// The slots that lost their weight in the current epoch, in bits
+        /// 0..111, with the tag in 224..255 (J2).
+        uint256 downs;
     }
 
     error SlotOutOfRange(uint256 slot);
@@ -52,6 +57,25 @@ library DrawTree {
     /// @return The total weight as it stood when the current epoch began.
     function startTotal(Tree storage t) internal view returns (uint256) {
         return _read(t.total);
+    }
+
+    /// @dev One slot moves from zero weight to some weight, or back; a
+    /// slot that loses its weight is recorded for the epoch.
+    function countStep(Tree storage t, bool up) internal {
+        uint256 live = t.count & VALUE_MAX;
+        t.count = _write(t.count, up ? live + 1 : live - 1);
+        if (!up) t.downs = (epochDowns(t) + 1) | (_tag() << 224);
+    }
+
+    /// @return The slots that lost their weight in the current epoch.
+    function epochDowns(Tree storage t) internal view returns (uint256) {
+        uint256 w = t.downs;
+        return (w >> 224) < _tag() ? 0 : w & VALUE_MAX;
+    }
+
+    /// @return The slots with weight above zero when the epoch began.
+    function startCount(Tree storage t) internal view returns (uint256) {
+        return _read(t.count);
     }
 
     /// @return The total weight after every write so far.

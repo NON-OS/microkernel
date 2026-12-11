@@ -24,6 +24,7 @@ abstract contract BondLocks is BondState {
         if (free < amount) revert InsufficientFreeBond(free, amount);
         _touch(machineId);
         m.locked += amount;
+        _sync(machineId);
         emit BondChanged(machineId, m.bond, m.locked);
     }
 
@@ -35,6 +36,7 @@ abstract contract BondLocks is BondState {
         if (m.status == Status.Slashed) return;
         _touch(machineId);
         m.locked -= amount;
+        _sync(machineId);
         emit BondChanged(machineId, m.bond, m.locked);
         uint256 taken = _settle(machineId);
         if (taken != 0) _distribute(taken);
@@ -52,6 +54,7 @@ abstract contract BondLocks is BondState {
         _setOwing(machineId, _seatOwed(machineId) + amount - held, _seatDebt(machineId));
         Machine storage m = machines[machineId];
         m.locked += held;
+        _sync(machineId);
         emit BondChanged(machineId, m.bond, m.locked);
     }
 
@@ -67,6 +70,7 @@ abstract contract BondLocks is BondState {
         uint256 fromOwed = owed < amount ? owed : amount;
         _setOwing(machineId, owed - fromOwed, _seatDebt(machineId));
         m.locked -= amount - fromOwed;
+        _sync(machineId);
         emit BondChanged(machineId, m.bond, m.locked);
         uint256 taken = _settle(machineId);
         if (taken != 0) _distribute(taken);
@@ -110,6 +114,24 @@ abstract contract BondLocks is BondState {
 
     function seatLock() external view returns (uint256) {
         return minBond / 10;
+    }
+
+    /// @return The machines with draw weight when the epoch began, less
+    /// every one that lost it since (J2).
+    function drawCount() public view returns (uint256) {
+        uint256 a = tree.startCount();
+        uint256 d = tree.epochDowns();
+        return a > d ? a - d : 0;
+    }
+
+    function juryReady() external view returns (bool) {
+        return drawCount() >= MIN_JURY_MACHINES;
+    }
+
+    /// @notice Brings the draw weight of a machine, and the jury count, to
+    /// what they should be now: zero once its release stops counting (J2).
+    function prune(bytes32 machineId) external {
+        _sync(machineId);
     }
 
     function drawWeight() external view returns (uint256) {

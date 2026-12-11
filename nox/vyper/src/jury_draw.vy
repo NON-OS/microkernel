@@ -56,6 +56,10 @@ def open(kind: uint8, subject: bytes32, exclude: DynArray[bytes32, 9]) -> bytes3
 MOVED: constant(uint8) = 0
 DRAWN: constant(uint8) = 1
 SHORT: constant(uint8) = 2
+# Review J2: a draw seats only when at least this many machines it may
+# seat can remain, so none holds more than 6 / 16 of their weight
+# (Formal/Nox/DrawCap.lean, `panel_floor`); otherwise it is SHORT.
+MIN_DRAWABLE: constant(uint256) = 11
 
 
 @internal
@@ -80,12 +84,18 @@ def _draw(jid: bytes32) -> uint8:
         return MOVED
     p.seat = staticcall jury_state.bond.seatLock()
     weight: uint256 = staticcall jury_state.bond.drawWeight()
+    # Each exclusion removes at most one machine the count holds.
+    if jury_state._draw_count() < len(p.exclude) + MIN_DRAWABLE:
+        weight = 0
     seed = keccak256(abi_encode(seed, jid, p.round))
     for t: uint256 in range(jury_state.MAX_TRIES):
         if weight == 0 or p.seated == 5:
             break
         m: bytes32 = staticcall jury_state.bond.sample(convert(keccak256(abi_encode(seed, t)), uint256) % weight)
-        if jury_state._excluded(p, m) or not staticcall jury_state.bond.drawable(m, p.seat):
+        if jury_state._excluded(p, m):
+            continue
+        if not staticcall jury_state.bond.drawable(m, p.seat):
+            extcall jury_state.bond.prune(m)
             continue
         extcall jury_state.bond.seat(m, p.seat)
         p.jurors[convert(p.seated, uint256)] = m

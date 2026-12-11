@@ -54,7 +54,7 @@ MAX_ROOTS: constant(uint256) = 4
 MAX_GENESIS: constant(uint256) = 4
 # How long the releases named at deployment count without the registry:
 # time for the first machines to bond and attest the releases after them.
-GENESIS_PERIOD: constant(uint256) = 180 * 86400
+GENESIS_PERIOD: public(constant(uint256)) = 180 * 86400
 
 struct Machine:
     operator: address
@@ -262,9 +262,9 @@ def _weigh_in(mid: bytes32, amount: uint256):
 
 @internal
 def _weigh_out(mid: bytes32):
-    """Takes all of the bond of an active machine out, warm or not."""
+    """Takes all the bond of an active machine out of the slash-share base,
+    warm or not; the draw follows at the next _sync."""
     m: Machine = self.machines[mid]
-    bond_draw._sub(convert(m.slot, uint256), m.bond - self.warming[mid])
     bond_reward.totalActiveBond -= m.bond
     self.warming[mid] = 0
 
@@ -333,6 +333,65 @@ def _drawable(mid: bytes32, seat: uint256) -> bool:
     if not self._live(mid, self.machines[mid].attestations - 1):
         return False
     return free >= seated + seat
+
+
+# Review J2: a draw weight counts at most DRAW_CAP_MULT times the minimum
+# bond, and only while the machine could take a seat: active, free bond at
+# least the seat lock, warmed bond at least the minimum bond, its latest
+# release counting. Every counted weight is then in [minBond, 6 minBond],
+# so with MIN_JURY_MACHINES or more counted no machine holds more than
+# 6 / (6 + 24) = 1/5 of the draw.
+DRAW_CAP_MULT: constant(uint256) = 6
+# Twice the draw weight each machine has in the tree now (live, not epoch
+# start), plus 1 while it is counted in the genesis class.
+drawn: HashMap[bytes32, uint256]
+
+
+@internal
+@view
+def _draw_weight(mid: bytes32) -> uint256:
+    """The weight the machine should have in the draw tree now."""
+    m: Machine = self.machines[mid]
+    if m.status != ACTIVE:
+        return 0
+    warmed: uint256 = m.bond - self.warming[mid]
+    if warmed < minBond or self._free_now(mid) < minBond // 10:
+        return 0
+    if not self._live(mid, m.attestations - 1):
+        return 0
+    return min(warmed, DRAW_CAP_MULT * minBond)
+
+
+@internal
+@view
+def _genesis(mid: bytes32) -> bool:
+    """The latest attestation of the machine names a genesis release."""
+    return self.anchorOf[mid][self.machines[mid].attestations - 1] == empty(bytes32)
+
+
+@internal
+def _sync(mid: bytes32):
+    """Bring the draw tree, and the count of slots with weight, to the
+    weight the machine should have now. Called after every change of its
+    status, bond, warming, locks, owing or release, and by `prune`."""
+    want: uint256 = self._draw_weight(mid)
+    w: uint256 = self.drawn[mid]
+    had: uint256 = w >> 1
+    had_g: bool = w & 1 != 0
+    want_g: bool = want != 0 and self._genesis(mid)
+    if want == had and want_g == had_g:
+        return
+    slot: uint256 = convert(self.machines[mid].slot, uint256)
+    if want > had:
+        bond_draw._add(slot, want - had)
+    elif want < had:
+        bond_draw._sub(slot, had - want)
+    moved: bool = want_g != had_g
+    if had != 0 and (want == 0 or moved):
+        bond_draw._leave(had_g, want == 0 or want_g)
+    if want != 0 and (had == 0 or moved):
+        bond_draw._join(want_g)
+    self.drawn[mid] = want << 1 | convert(want_g, uint256)
 
 
 @internal

@@ -24,13 +24,16 @@ import bond_admit
 import bond_exit
 import bond_slash
 
+interface JuryCount:
+    def juryReady() -> bool: view
+
 initializes: nox_flow
 initializes: bond_reward[nox_flow := nox_flow]
 initializes: bond_draw
 initializes: bond_state[bond_reward := bond_reward, bond_draw := bond_draw]
 initializes: bond_admit[bond_state := bond_state, nox_flow := nox_flow]
-initializes: bond_exit[bond_state := bond_state, bond_reward := bond_reward, bond_draw := bond_draw, nox_flow := nox_flow]
-initializes: bond_slash[bond_state := bond_state, bond_reward := bond_reward, bond_draw := bond_draw]
+initializes: bond_exit[bond_state := bond_state, bond_reward := bond_reward, nox_flow := nox_flow]
+initializes: bond_slash[bond_state := bond_state, bond_reward := bond_reward]
 
 exports: (
     nox_flow.nox,
@@ -45,7 +48,9 @@ exports: (
     bond_state.registry,
     bond_state.quoteCheck,
     bond_state.minBond,
+    bond_state.GENESIS_PERIOD,
     bond_state.genesisReleases,
+    bond_state.genesis,
     bond_state.totalBonded,
     bond_state.attestedRelease,
     bond_state.anchorOf,
@@ -108,6 +113,7 @@ def lock(machineId: bytes32, amount: uint256):
     bond: uint256 = bond_state.machines[machineId].bond
     locked: uint256 = bond_state.machines[machineId].locked + amount
     bond_state.machines[machineId].locked = locked
+    bond_state._sync(machineId)
     log bond_state.BondChanged(machineId=machineId, bond=bond, locked=locked)
 
 
@@ -131,6 +137,7 @@ def unlock(machineId: bytes32, amount: uint256):
     bond_state._touch(machineId)
     locked: uint256 = bond_state.machines[machineId].locked - amount
     bond_state.machines[machineId].locked = locked
+    bond_state._sync(machineId)
     log bond_state.BondChanged(machineId=machineId, bond=bond_state.machines[machineId].bond,
                                locked=locked)
     taken: uint256 = bond_slash._settle(machineId)
@@ -159,6 +166,7 @@ def seat(machineId: bytes32, amount: uint256):
                           bond_state._seat_debt(machineId))
     locked: uint256 = bond_state.machines[machineId].locked + held
     bond_state.machines[machineId].locked = locked
+    bond_state._sync(machineId)
     log bond_state.BondChanged(machineId=machineId, bond=bond_state.machines[machineId].bond,
                                locked=locked)
 
@@ -184,6 +192,7 @@ def unseat(machineId: bytes32, amount: uint256):
     bond_state._set_owing(machineId, owed - from_owed, bond_state._seat_debt(machineId))
     locked: uint256 = bond_state.machines[machineId].locked - (amount - from_owed)
     bond_state.machines[machineId].locked = locked
+    bond_state._sync(machineId)
     log bond_state.BondChanged(machineId=machineId, bond=bond_state.machines[machineId].bond,
                                locked=locked)
     taken: uint256 = bond_slash._settle(machineId)
@@ -309,9 +318,44 @@ def seatLock() -> uint256:
 
 @external
 @view
+def drawCounts() -> (uint256, uint256, uint256):
+    """
+    @notice Returns the words the jury counts machines from (review J2), as
+            stored (bond_draw.vy): the slots with draw weight, those of them
+            on a genesis release, and the slots that left each class in the
+            epoch the word records.
+    """
+    return bond_draw.count, bond_draw.gcount, bond_draw.downs
+
+
+@external
+@view
+def juryReady() -> bool:
+    """
+    @notice Whether new jury work may start, as the jury counts it
+            (NoxJury.juryReady).
+    """
+    return staticcall JuryCount(bond_state.jury).juryReady()
+
+
+@external
+def prune(machineId: bytes32):
+    """
+    @notice Brings the draw weight of a machine, and the jury count, to what
+            they should be now: zero once its release stops counting. Anyone
+            may call it; the jury calls it on every machine its draw skips
+            (review J2).
+    @param machineId The machine.
+    """
+    bond_state._sync(machineId)
+
+
+@external
+@view
 def drawWeight() -> uint256:
     """
-    @notice Returns the total warmed bond in the jury draw as it stood when
+    @notice Returns the total draw weight (warmed bond, capped per machine at
+            DRAW_CAP_MULT times the minimum bond) as it stood when
             the current epoch began (bond_draw.vy).
     @return The sum of the draw weights of all machines at the epoch start.
     """

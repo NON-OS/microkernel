@@ -109,7 +109,7 @@ def machines(n):
 
 def deployed(final):
     """The plan deployed on the fork, with or without the final token
-    required, and the first machine of the kit registered and warmed: the
+    required, and 25 machines of the kit registered and warmed: the
     token, its supply, a buyer holding 1000 $NOX, the kit, the addresses of
     the plan by contract, and the machine id."""
     boa.fork(RPC, block_identifier=BLOCK, allow_dirty=True)
@@ -122,7 +122,8 @@ def deployed(final):
     buyer = boa.env.generate_address("buyer")
     with boa.env.prank(PAIR):
         nox.transfer(buyer, 1000 * 10**18)
-    k = machines(1)
+    # 25 machines: the jury minimum new jury work needs (review J2).
+    k = machines(25)
     me = boa.env.generate_address("deployer")
     cfg = {
         "deployer": str(me), "nonce": boa.env.evm.vm.state.get_nonce(bytes.fromhex(str(me)[2:])),
@@ -152,9 +153,13 @@ def deployed(final):
     k.b = deploy_plan._at("NoxMachineBond", at["NoxMachineBond"])
     k.s = deploy_plan._at("NoxWorkSettlement", at["NoxWorkSettlement"])
     mid = k.register(0, 10 * MIN_BOND, anchor=b"\x00" * 32)
+    rest = [k.register(i, MIN_BOND, anchor=b"\x00" * 32) for i in range(1, 25)]
     boa.env.time_travel(seconds=7 * 86400)
-    k.b.warm(mid)
-    assert k.b.isActive(mid)
+    for m in [mid] + rest:
+        k.b.warm(m)
+    # Warmed weight counts from the next epoch (reviews J1 and J2).
+    boa.env.time_travel(blocks=7200)
+    assert k.b.isActive(mid) and k.b.juryReady()
     return nox, supply, buyer, k, at, mid
 
 

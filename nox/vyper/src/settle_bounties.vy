@@ -95,8 +95,10 @@ def post(vault_commit: bytes32, reward: uint256, claim_end: uint64, reveal_end: 
     @return The bounty id.
     @dev Reverts if claim_end is not in the future, reveal_end is less than one
          day after claim_end, reward is zero, held funds would exceed the cap,
-         or the token pull fails.
+         the token pull fails, or too few machines have draw weight
+         (review J2).
     """
+    settle_listings._jury_ready()
     assert convert(claim_end, uint256) > block.timestamp, "bad windows"
     assert convert(reveal_end, uint256) >= convert(claim_end, uint256) + REVEAL_MIN, "bad windows"
     assert reward != 0, "zero amount"

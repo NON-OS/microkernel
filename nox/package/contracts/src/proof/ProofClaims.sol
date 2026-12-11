@@ -39,6 +39,7 @@ abstract contract ProofClaims is ProofState {
         uint64 revealEnd,
         bool sealedTests
     ) private returns (bytes32 bountyId) {
+        require(bond.juryReady(), "too few machines");
         if (commitEnd <= block.timestamp || revealEnd < commitEnd + MIN_REVEAL) {
             revert BadWindows();
         }

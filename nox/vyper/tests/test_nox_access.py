@@ -20,7 +20,7 @@ from eth_hash.auto import keccak
 from bond_kit import MIN_BOND
 from jury_kit import mine_with_hashes
 from market import LISTING_T
-from test_nox_deploy import N, deploy, op
+from test_nox_deploy import JN, deploy, op
 
 ZERO = b"\x00" * 32
 DAY = 86400
@@ -30,11 +30,14 @@ TAG_VAULT = keccak(b"NONOS.nox.vault.v1")
 
 
 def world():
-    k = deploy()
-    mids = [k.register(i, 10 * MIN_BOND, anchor=ZERO) for i in range(N)]
+    # 25 machines, the jury minimum new jury work needs (review J2); their
+    # warmed weight counts from the next epoch.
+    k = deploy(JN)
+    mids = [k.register(i, 10 * MIN_BOND, anchor=ZERO) for i in range(JN)]
     boa.env.time_travel(seconds=7 * DAY)
     for m in mids:
         k.b.warm(m)
+    mine_with_hashes(7200)
     return k, mids
 
 
@@ -75,7 +78,7 @@ def test_a_bonded_machine_earns_its_share_of_a_slash():
     assert withdrawn(k, k.b, prover) == 5 * MIN_BOND
     k.b.claimRewards(mids[1])
     got = withdrawn(k, k.b, op(k, 1))
-    assert 0 < got <= 5 * MIN_BOND // (N - 1)
+    assert 0 < got <= 5 * MIN_BOND // (JN - 1)
 
 
 def test_a_paid_install_and_an_escrowed_purchase_pay_the_seller():

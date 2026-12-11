@@ -14,6 +14,8 @@ abstract contract JuryState is INoxJury {
     uint8 internal constant MAJORITY = 3;
     uint8 internal constant MAX_TRIES = 64;
     uint8 internal constant MAX_EXCLUDE = 9;
+    /// J2: a draw seats only when this many machines it may seat remain.
+    uint256 internal constant MIN_DRAWABLE = 11;
     uint8 internal constant BITS = 8;
     uint64 internal constant DRAW_DELAY = 5;
     uint64 internal constant COMMIT_WINDOW = 2 days;

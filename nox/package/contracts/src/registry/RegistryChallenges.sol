@@ -19,6 +19,7 @@ abstract contract RegistryChallenges is RegistryState {
         nonReentrant
         returns (bytes32 juryId)
     {
+        require(bond.juryReady(), "too few machines");
         bytes32 claimId = Ids.claim(anchorId, digest);
         Claim storage c = claims[claimId];
         if (c.state != ClaimState.Open) revert WrongClaimState(c.state);

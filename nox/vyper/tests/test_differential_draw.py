@@ -39,8 +39,9 @@ class Side:
         self.bond, self.jury, self.settlement, self.opener = bond, jury, settlement, opener
 
 
-def pair():
-    k = deploy()
+def pair(bonds=None):
+    bonds = bonds or [BOND + i * MIN_BOND // 3 for i in range(N)]
+    k = deploy(max(N, len(bonds)))
     eoa = str(boa.env.eoa)
     sink = load("verdict_sink.vy")
     planned = next_address(eoa, 1)
@@ -53,7 +54,7 @@ def pair():
                                       ["address", "address"], [bond.address, sink.address],
                                       "SeededJury")
     assert str(jury.address) == planned
-    mids = [k.register(i, BOND + i * MIN_BOND // 3, anchor=b"\x00" * 32) for i in range(N)]
+    mids = [k.register(i, bonds[i], anchor=b"\x00" * 32) for i in range(len(bonds))]
     k.token.mint(eoa, 10**30)
     k.token.approve(bond.address, 10**30)
     for m in mids:

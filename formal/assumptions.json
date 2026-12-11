@@ -5306,6 +5306,93 @@
   "axioms": []
  },
  {
+  "theorem": "Formal.Nox.DrawCap.share_fifth",
+  "file": "Formal/Nox/DrawCap.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/bond_state.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.DrawCap.share_panel",
+  "file": "Formal/Nox/DrawCap.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/bond_state.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.DrawCap.panel_floor",
+  "file": "Formal/Nox/DrawCap.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/bond_state.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.DrawCap.juryCount_eq",
+  "file": "Formal/Nox/DrawCap.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/bond_state.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.DrawCount.count_bound",
+  "file": "Formal/Nox/DrawCount.lean",
+  "tier": "model",
+  "code": [
+   "bond_draw.vy",
+   "nox/vyper/src/jury_state.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.DrawCount.lose_exact",
+  "file": "Formal/Nox/DrawCount.lean",
+  "tier": "model",
+  "code": [
+   "bond_draw.vy",
+   "nox/vyper/src/jury_state.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
   "theorem": "Formal.Boot.Admit.admit_names_cert",
   "file": "Formal/Boot/AdmitChecks.lean",
   "tier": "model",

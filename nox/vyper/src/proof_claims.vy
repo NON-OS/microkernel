@@ -43,7 +43,9 @@ event Revealed:
 def _post(statement: bytes32, reward: uint256, commit_end: uint64, reveal_end: uint64,
           sealed_tests: bool) -> bytes32:
     # Bounty.lean `post`: a future commit deadline, a reveal window of at
-    # least MIN_REVEAL, a nonzero reward; reward and fee held.
+    # least MIN_REVEAL, a nonzero reward; reward and fee held. Review J2:
+    # refused while too few machines have draw weight.
+    assert staticcall proof_state.bond.juryReady(), "too few machines"
     assert convert(commit_end, uint256) > block.timestamp, "bad windows"
     assert convert(reveal_end, uint256) >= convert(commit_end, uint256) + convert(proof_state.MIN_REVEAL, uint256), "bad windows"
     assert reward != 0, "zero reward"
@@ -82,7 +84,8 @@ def post(statement: bytes32, reward: uint256, commitEnd: uint64, revealEnd: uint
     @return The bounty id, keccak256(abi_encode(PROOF_BOUNTY_TAG, chain id,
             this contract, the poster, its post count)).
     @dev Reverts if commitEnd is not in the future, revealEnd is less than
-         MIN_REVEAL after it, the reward is zero, or the pull fails.
+         MIN_REVEAL after it, the reward is zero, the pull fails, or too few
+         machines have draw weight (review J2).
     """
     return self._post(statement, reward, commitEnd, revealEnd, False)
 

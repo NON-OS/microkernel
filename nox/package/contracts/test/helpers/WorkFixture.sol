@@ -48,6 +48,11 @@ abstract contract WorkFixture is BondFixture, JuryDriver {
             nox, bond, jury, treasury, timelock, guardian, JURY_FEE, ANCHOR_STAKE
         );
         proofs = new NoxProofBounty(nox, bond, jury, treasury, timelock, guardian, JURY_FEE);
+        // The jury minimum and the drawable floor (J2) hold here unless a
+        // test clears these mocks; test/unit/JuryMinimum.t.sol runs the
+        // gates on the real count.
+        vm.mockCall(address(bond), abi.encodeCall(bond.juryReady, ()), abi.encode(true));
+        vm.mockCall(address(bond), abi.encodeCall(bond.drawCount, ()), abi.encode(uint256(25)));
     }
 
     function funded(address who, uint256 amount) internal returns (address) {

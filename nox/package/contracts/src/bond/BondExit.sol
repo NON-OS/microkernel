@@ -3,14 +3,11 @@
 // Copyright (C) 2026 NONOS Contributors
 pragma solidity 0.8.31;
 import {BondState} from "./BondState.sol";
-import {DrawTree} from "../lib/DrawTree.sol";
 import {NoxFlow} from "../lib/NoxFlow.sol";
 
 /// @notice Growing a bond, leaving after the 21-day exit, and pulling
 /// credit. Exits and withdrawals never pause.
 abstract contract BondExit is BondState {
-    using DrawTree for DrawTree.Tree;
-
     function topUpBond(bytes32 machineId, uint256 amount) external nonReentrant whenNotPaused {
         Machine storage m = _machine(machineId);
         if (m.status != Status.Active) revert NotActive(machineId);
@@ -21,6 +18,7 @@ abstract contract BondExit is BondState {
         totalBonded += amount;
         _weighIn(machineId, amount);
         _rebase(m);
+        _sync(machineId);
         NoxFlow.pull(nox, msg.sender, amount);
         emit BondChanged(machineId, m.bond, m.locked);
     }
@@ -33,7 +31,7 @@ abstract contract BondExit is BondState {
         if (w == 0) revert NothingWarming(machineId);
         if (block.timestamp < warmAt[machineId]) revert NotWarm(warmAt[machineId]);
         warming[machineId] = 0;
-        tree.add(m.slot, w);
+        _sync(machineId);
         emit Warmed(machineId, w);
     }
 
@@ -46,6 +44,7 @@ abstract contract BondExit is BondState {
         _weighOut(machineId, m);
         m.status = Status.Exiting;
         m.exitAt = uint64(block.timestamp) + EXIT_DELAY;
+        _sync(machineId);
         _rebase(m);
         emit ExitRequested(machineId, m.exitAt);
     }

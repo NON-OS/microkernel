@@ -87,8 +87,10 @@ def buyEscrowed(lid: bytes32, max_price: uint256) -> bytes32:
     @return The order id.
     @dev Reverts if the listing is unknown or inactive, its machine is
          inactive, its price model is not ESCROWED, its price is above
-         max_price, held funds would exceed the cap, or the token pull fails.
+         max_price, held funds would exceed the cap, the token pull fails, or
+         too few machines have draw weight (review J2).
     """
+    settle_listings._jury_ready()
     e: settle_listings.Entry = settle_listings._usable(lid, settle_listings.ESCROWED)
     oid: bytes32 = self._order(lid, e.listing.price, max_price, True)
     self.orders[oid].state = HELD

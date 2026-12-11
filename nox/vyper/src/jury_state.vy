@@ -83,6 +83,10 @@ event VerdictFinal:
     reversed: bool
 
 bond: public(immutable(INoxJuryBond))  # paired: the bond that names this jury
+# When the genesis releases of the bond stop counting: its genesis plus its
+# GENESIS_PERIOD, read from the bond at construction (review J2).
+genesisEnd: public(immutable(uint256))
+COUNT_MAX: constant(uint256) = 2**112 - 1
 settlement: public(immutable(address))  # paired: the settlement the bond names
 clients: public(immutable(address[MAX_CLIENTS]))  # paired: contracts the bond names
 
@@ -113,6 +117,7 @@ def __init__(bond_: INoxJuryBond, settlement_: address, clients_: DynArray[addre
     bond = bond_
     settlement = settlement_
     clients = fixed
+    genesisEnd = staticcall bond_.genesis() + staticcall bond_.GENESIS_PERIOD()
 
 
 @internal
@@ -188,3 +193,43 @@ def _draw_block() -> uint64:
     if b // EPOCH_BLOCKS != block.number // EPOCH_BLOCKS:
         b = (block.number // EPOCH_BLOCKS + 1) * EPOCH_BLOCKS + DRAW_DELAY
     return convert(b, uint64)
+
+
+@internal
+@view
+def _draw_count() -> uint256:
+    """The machines a draw in this epoch can count on (review J2): those
+    with draw weight when the epoch began, less every one that lost it
+    since, the genesis class only while the genesis period lasts.
+    Exact while every machine on a release that stopped counting is
+    pruned."""
+    cw: uint256 = 0
+    gw: uint256 = 0
+    dw: uint256 = 0
+    cw, gw, dw = staticcall bond.drawCounts()
+    # Each word is {live, base, tag} (bond_draw.vy): as the epoch began it
+    # is base when its tag is this epoch, else live; the downs word counts
+    # only in the epoch it records.
+    tag: uint256 = block.number // EPOCH_BLOCKS + 1
+    a: uint256 = cw & COUNT_MAX
+    if cw >> 224 >= tag:
+        a = (cw >> 112) & COUNT_MAX
+    g: uint256 = gw & COUNT_MAX
+    if gw >> 224 >= tag:
+        g = (gw >> 112) & COUNT_MAX
+    dn: uint256 = 0
+    dg: uint256 = 0
+    if dw >> 224 >= tag:
+        dn = dw & COUNT_MAX
+        dg = (dw >> 112) & COUNT_MAX
+    # While the genesis releases count, every slot of the epoch start counts
+    # less every loss; after, only the other class does, less its losses
+    # (a slot that moved out of the genesis class and then lost its weight
+    # is a loss of the other class).
+    if block.timestamp < genesisEnd:
+        if a > dn + dg:
+            return a - dn - dg
+        return 0
+    if a - g > dn:
+        return a - g - dn
+    return 0

@@ -48,7 +48,8 @@ contract JuryForfeitTest is WorkFixture {
             assertEq(uint8(_juror(i).status), uint8(INoxMachineBondTypes.Status.Active));
             assertEq(_juror(i).locked, 0);
         }
-        assertEq(liveWeight(), weight - 2 * seat);
+        // Below the minimum bond, both leave the draw (J2).
+        assertEq(liveWeight(), weight - 2 * MIN_BOND);
         assertEq(bond.totalBonded(), bonded - 2 * seat);
     }
 

@@ -54,6 +54,32 @@ def seatLock() -> uint256:
 
 @view
 @external
+def drawCounts() -> (uint256, uint256, uint256):
+    """
+    @notice Returns the stored words of the slots with draw weight, of those
+            on a genesis release, and of the slots that left each class in
+            the epoch the word records (review J2).
+    """
+    ...
+
+@view
+@external
+def genesis() -> uint256:
+    """
+    @notice Returns the deployment time the genesis period counts from.
+    """
+    ...
+
+@view
+@external
+def GENESIS_PERIOD() -> uint256:
+    """
+    @notice Returns how long the genesis releases count.
+    """
+    ...
+
+@view
+@external
 def drawWeight() -> uint256:
     """
     @notice Returns the total weight of the machines the draw samples from.
@@ -168,5 +194,15 @@ def unseat(machineId: bytes32, amount: uint256):
     @notice Releases a seat of `amount`, owed part first.
     @param machineId The machine id.
     @param amount The seat lock.
+    """
+    ...
+
+
+@external
+def prune(machineId: bytes32):
+    """
+    @notice Brings the draw weight of a machine, and the jury count, to what
+            they should be now (review J2). Anyone may call it.
+    @param machineId The machine.
     """
     ...

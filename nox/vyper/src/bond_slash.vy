@@ -15,10 +15,9 @@ the operator of @notice A machine signs statements under EIP-712 (domain "NONOS
         The answer of STARK verifier.
 """
 
-uses: (bond_state, bond_reward, bond_draw)
+uses: (bond_state, bond_reward)
 import bond_state
 import bond_reward
-import bond_draw
 
 TYPEHASH: constant(bytes32) = keccak256(
     "Statement(bytes32 machineId,uint8 kind,bytes32 subject,uint64 seq,bytes32 body,bytes32 release,uint32 attestation)"
@@ -87,6 +86,7 @@ def _slash(mid: bytes32, reason: uint8, prover: address) -> uint256:
     bond_state.machines[mid].locked = 0
     bond_state.machines[mid].status = bond_state.SLASHED
     bond_state.machines[mid].rewardDebt = 0
+    bond_state._sync(mid)
     bond_state.totalBonded -= m.bond
     half: uint256 = m.bond // 2
     bond_reward._credit(prover, half)
@@ -106,11 +106,11 @@ def _cut(mid: bytes32, amount: uint256):
         w: uint256 = bond_state.warming[mid]
         cold: uint256 = min(amount, w)
         bond_state.warming[mid] = w - cold
-        bond_draw._sub(convert(m.slot, uint256), amount - cold)
         bond_reward.totalActiveBond -= amount
     bond_state.machines[mid].bond = m.bond - amount
     bond_state.totalBonded -= amount
     bond_state._rebase(mid)
+    bond_state._sync(mid)
     log Forfeited(machineId=mid, amount=amount)
     log bond_state.BondChanged(machineId=mid, bond=m.bond - amount,
                                locked=bond_state.machines[mid].locked)
@@ -131,7 +131,9 @@ def _forfeit_seat(mid: bytes32, seat: uint256) -> uint256:
     bond_state.machines[mid].locked = m.locked - held
     if held != 0:
         self._cut(mid, held)
-    return held + self._settle(mid)
+    taken: uint256 = self._settle(mid)
+    bond_state._sync(mid)
+    return held + taken
 
 
 @internal
@@ -156,6 +158,7 @@ def _settle(mid: bytes32) -> uint256:
     bond_state.machines[mid].locked = m.locked + paid
     if taken != 0:
         self._cut(mid, taken)
+    bond_state._sync(mid)
     return taken
 
 

@@ -46,7 +46,7 @@ def test_addresses_and_pins_are_the_ones_the_os_carries(both):
 def test_only_the_deploy_time_contracts_wait_for_their_block(both):
     rows, _, _ = both
     waiting = {c for c, r in rows.items() if r["pin"] == "after deploy"}
-    assert waiting == {"NoxMachineBond", "NoxWorkSettlement", "NoxChunkEscrow"}
+    assert waiting == {"NoxMachineBond", "NoxWorkSettlement", "NoxChunkEscrow", "NoxJury"}
     for r in rows.values():
         assert r["compiled_runtime_keccak"].startswith("0x") and len(r["initcode_keccak"]) == 66
 
@@ -56,7 +56,8 @@ OSAKA_TX_CAP = 2**24  # EIP-7825
 
 
 def test_every_contract_fits_eip_170_and_every_creation_the_osaka_cap(both):
-    """Each runtime at most 24,576 bytes (EIP-170), each creation under
+    """Each deployed code, immutables included, as the chain holds it after
+    the deploy, at most 24,576 bytes (EIP-170), each creation under
     the Osaka per-transaction gas cap of 2^24 (EIP-7825); the margins
     print with -s."""
     rows, _, _ = both

@@ -56,6 +56,8 @@ the inputs it runs; it is a test, not a proof.
 | `Formal/Nox/BountyRun.lean` | 6 | model | `docs/nox/os-contracts`, `nox/vyper/src/NoxProofBounty.vy`, `proof_judging.vy`, ... | the code computes what the model does; assumed, not checked |
 | `Formal/Nox/Cap.lean` | 5 | model | `nox/vyper/src/settle_ledger.vy` | the code computes what the model does; assumed, not checked |
 | `Formal/Nox/Deploy.lean` | 5 | model | `nox/vyper/tests/test_deploy_privilege` | the code computes what the model does; assumed, not checked |
+| `Formal/Nox/DrawCap.lean` | 4 | model | `nox/vyper/src/bond_state.vy` | the code computes what the model does; assumed, not checked |
+| `Formal/Nox/DrawCount.lean` | 2 | model | `bond_draw.vy`, `nox/vyper/src/jury_state.vy` | the code computes what the model does; assumed, not checked |
 | `Formal/Nox/EscrowRun.lean` | 5 | model | `docs/nox/os-contracts`, `settle_ledger.vy` | the code computes what the model does; assumed, not checked |
 | `Formal/Nox/Fee.lean` | 8 | model | `nox/vyper/src/fee_split.vy` | the code computes what the model does; assumed, not checked |
 | `Formal/Nox/Forwarder.lean` | 5 | model | `docs/nox/os-contracts` | the code computes what the model does; assumed, not checked |

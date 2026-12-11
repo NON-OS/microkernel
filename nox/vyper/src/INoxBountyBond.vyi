@@ -34,6 +34,16 @@ def isClient(who: address) -> bool:
 
 @view
 @external
+def juryReady() -> bool:
+    """
+    @notice Whether new jury work may start: enough machines had draw
+            weight when the current epoch began (review J2).
+    @return True while the jury minimum holds.
+    """
+    ...
+
+@view
+@external
 def seatLock() -> uint256:
     """
     @notice Returns the amount clients lock per seat or claim.

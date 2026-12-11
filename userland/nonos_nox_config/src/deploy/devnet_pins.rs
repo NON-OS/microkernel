@@ -23,25 +23,25 @@
 //! after deploy_plan deploys it from the devnet inputs of tools/devnet.py at
 //! the blocks and times tools/devnet.py mines it at.
 
-/// NoxMachineBond at 0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9: 22926 bytes.
+/// NoxMachineBond at 0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9: 24512 bytes.
 pub(super) const BOND: [u8; 32] =
-    crate::hex::hex32("ee99fbcfdd88ce8eb36168f97ea9b1d1dcf0efdbd511f189eb876373fb03fd55");
+    crate::hex::hex32("69ca2833551ad4197c087b44942d174891bb801f2708f68372df60e269ac56a9");
 
-/// NoxWorkSettlement at 0xdc64a140aa3e981100a9beca4e685f962f0cf6c9: 24264 bytes.
+/// NoxWorkSettlement at 0xdc64a140aa3e981100a9beca4e685f962f0cf6c9: 24491 bytes.
 pub(super) const SETTLEMENT: [u8; 32] =
-    crate::hex::hex32("9dc1791246f1556749253f535274c5fdf3df93fca54bf1c4d5ce6dfd9915649e");
+    crate::hex::hex32("169dbe3d051cecf0357f34d483eafecd50c2f7d4b5ff81a9f168f27adfcde27e");
 
-/// NoxJury at 0x5fc8d32690cc91d4c39d9d3abcbd16989f875707: 16804 bytes.
+/// NoxJury at 0x5fc8d32690cc91d4c39d9d3abcbd16989f875707: 17570 bytes.
 pub(super) const JURY: [u8; 32] =
-    crate::hex::hex32("71c3ebaf2053ec27c0388159b64bca14bbbbefb642839cb4fdebca4182c96842");
+    crate::hex::hex32("f6a0438b18f259f9855f3472f007bf7e4f46ef2674a368f7f77ae68009453868");
 
-/// NoxReleaseRegistry at 0x0165878a594ca255338adfa4d48449f69242eb8f: 9659 bytes.
+/// NoxReleaseRegistry at 0x0165878a594ca255338adfa4d48449f69242eb8f: 9873 bytes.
 pub(super) const REGISTRY: [u8; 32] =
-    crate::hex::hex32("2815badf8d567c5bc4220ffd6a75db4edc51cd920219aed7076982ae0d9e8b5f");
+    crate::hex::hex32("3bd5844ff00b66f79dc9543a8bd3445362c55c393cec12cd6679cef6da95e7f7");
 
-/// NoxProofBounty at 0xa513e6e4b8f2a923d98304ec87f64353c4d5c853: 14364 bytes.
+/// NoxProofBounty at 0xa513e6e4b8f2a923d98304ec87f64353c4d5c853: 14578 bytes.
 pub(super) const PROOFS: [u8; 32] =
-    crate::hex::hex32("f238222009ea1122a4d8ce095c16c06917022003f965b7edc698f22ab157a288");
+    crate::hex::hex32("073e988969169c12d4385025ff09c8fe4f171c2f7d907ea1df6a51712698303d");
 
 /// NoxChunkEscrow at 0x8a791620dd6260079bf849dc5567adc3f2fdc318: 13738 bytes.
 pub(super) const ESCROW: [u8; 32] =

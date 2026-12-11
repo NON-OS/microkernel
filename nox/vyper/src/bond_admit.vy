@@ -191,5 +191,6 @@ def reattest(machineId: bytes32, image: bytes32, anchorId: bytes32, refBlock: ui
     bond_state.machines[machineId].release = release
     bond_state.attestedRelease[machineId][n] = release
     bond_state.anchorOf[machineId][n] = anchorId
+    bond_state._sync(machineId)
     log Reattested(machineId=machineId, attestation=n, release=release)
     self._posture(machineId, n, posture)

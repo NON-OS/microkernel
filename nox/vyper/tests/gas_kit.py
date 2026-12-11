@@ -8,9 +8,12 @@ import boa
 
 from bond_kit import MIN_BOND, POSTURE, proof
 from gas_fresh import fresh
-from test_nox_deploy import N, op
+from test_nox_deploy import op
 
 DAY = 86400
+# The machines the scenes register: the jury minimum that new jury work
+# needs (review J2).
+N = 25
 
 
 class Gas:

@@ -15,8 +15,9 @@ pinned before that block. The set is deployed twice, a week apart; a
 contract whose runtime differs between the two is reported "after deploy":
 its pin is read from the chain once deployed and checked against the
 compiled runtime and the configured arguments. Today these are
-NoxMachineBond, and NoxWorkSettlement and NoxChunkEscrow, whose cap
-schedule (settle_ledger.vy) starts at its deploy time.
+NoxMachineBond, NoxWorkSettlement and NoxChunkEscrow, whose cap
+schedule (settle_ledger.vy) starts at its deploy time, and NoxJury, which
+holds the genesis end of the bond (review J2).
 
 The token at the configured address is replaced by the test token of
 tests/harness in the local EVM, so constructors that read it can run; the

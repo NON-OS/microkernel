@@ -23,6 +23,19 @@ deposits and the credit they become.
   through `bond.seat`. Nothing done once the seed is public moves the
   seats (review J1). The head of the queue moves on; with fewer than 5
   seated, the seats are released and the panel fails at once.
+- Jury minimum (J2): `juryReady()` asks the bond whether its `drawCount()`,
+  the machines with draw weight when the epoch began less every one that
+  lost it since, is at least `MIN_JURY_MACHINES` (25). A draw seats only
+  while `drawCount()` is at least its exclusions plus `MIN_DRAWABLE` (11),
+  and prunes every machine it samples that is not drawable.
+  The settlement `buyEscrowed`, `challengeScore` and bounty `post`, the
+  registry `challenge` and the proof bounty posts refuse with "too few
+  machines" otherwise; a panel already open is drawn as before and, short
+  of five seats, fails into its refund. Each weight lies in `[minBond, 6
+  minBond]`, so one machine holds at most 1/5 of the draw among 25, and up
+  to 6/16 (37.5%) of what is left to a panel that excluded 14 of 25, still
+  one seat of five. Release liveness is checked at draw time, like the
+  exclusions.
 
 ## Votes
 

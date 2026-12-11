@@ -85,8 +85,14 @@ Each test is under `test/`; `forge test --match-test <name>` runs it, and
   `test_tooFewRevealsChargesTheSilentAndRedraws`,
   `test_aReversalRefundsTheAppellantAndChargesTheFirstMajority`,
   `testFuzz_anAppealEndsFinalSolventAndUnlocked`.
-- Left: an attacker with enough warmed bond to win 3 seats on both panels
-  wins. [ECONOMICS.md](ECONOMICS.md) gives the odds. A bribe paid off chain
+- Also (J2): a draw weight counts at most 6 `minBond` and only while the
+  machine could take a seat, so each counted weight lies in `[minBond, 6
+  minBond]`; new jury work needs 25 machines with weight. One machine then
+  holds at most 1/5 of the draw, and at most 37.5% of what is left to a
+  panel that excluded 14 of 25, one seat of five. Release liveness is
+  checked at draw time, like exclusions.
+- Left: an attacker with enough machines with draw weight to win 3 seats
+  on both panels wins. [ECONOMICS.md](ECONOMICS.md) gives the odds. A bribe paid off chain
   is not visible.
 
 ### X5 Draw-seed grinding (A4, A1)

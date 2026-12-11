@@ -106,6 +106,7 @@ abstract contract BondQuote is BondState {
         n = m.attestations++;
         attestedRelease[machineId][n] = release;
         m.release = release;
+        _sync(machineId);
         emit Reattested(machineId, n, release);
     }
 }

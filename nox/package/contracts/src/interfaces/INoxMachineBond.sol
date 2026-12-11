@@ -69,6 +69,12 @@ interface INoxMachineBond is INoxMachineBondTypes {
     function freeBond(bytes32 machineId) external view returns (uint256);
     function seatLock() external view returns (uint256);
     function drawWeight() external view returns (uint256);
+    /// @return The machines a draw in this epoch can count on (J2).
+    function drawCount() external view returns (uint256);
+    /// @notice Brings the draw weight of a machine to what it should be now.
+    function prune(bytes32 machineId) external;
+    /// @return Whether new jury work may start (J2).
+    function juryReady() external view returns (bool);
     function sample(uint256 target) external view returns (bytes32 machineId);
     function verifyStatement(Statements.Statement calldata s, bytes calldata sig)
         external

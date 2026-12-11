@@ -24,6 +24,7 @@ abstract contract SettleDisputes is SettleOrders {
     }
 
     function challengeScore(bytes32 listingId) external nonReentrant whenNotPaused {
+        require(bond.juryReady(), "too few machines");
         Entry storage e = _entry(listingId);
         if (!e.active || e.listing.claimHash == bytes32(0)) revert WrongState();
         if (scoreOpen[listingId]) revert ChallengeOpen();

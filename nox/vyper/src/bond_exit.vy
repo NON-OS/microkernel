@@ -11,10 +11,9 @@ the owner of @notice A machine adds bond, asks to exit, and after EXIT_DELAY wit
         pulls; nothing here can be stopped.
 """
 
-uses: (bond_state, bond_reward, bond_draw, nox_flow)
+uses: (bond_state, bond_reward, nox_flow)
 import bond_state
 import bond_reward
-import bond_draw
 import nox_flow
 
 # Emitted when an owner starts the exit of a machine.
@@ -57,6 +56,7 @@ def topUpBond(machineId: bytes32, amount: uint256):
     bond_state.totalBonded += amount
     bond_state._weigh_in(machineId, amount)
     bond_state._rebase(machineId)
+    bond_state._sync(machineId)
     nox_flow.pull(msg.sender, amount)
     log bond_state.BondChanged(machineId=machineId, bond=m.bond + amount, locked=m.locked)
 
@@ -76,7 +76,7 @@ def warm(machineId: bytes32):
     assert w != 0, "nothing warming"
     assert block.timestamp >= convert(bond_state.warmAt[machineId], uint256), "not warm"
     bond_state.warming[machineId] = 0
-    bond_draw._add(convert(m.slot, uint256), w)
+    bond_state._sync(machineId)
 
 
 @external
@@ -98,6 +98,7 @@ def requestExit(machineId: bytes32):
     exit_at: uint64 = convert(block.timestamp, uint64) + bond_state.EXIT_DELAY
     bond_state.machines[machineId].status = bond_state.EXITING
     bond_state.machines[machineId].exitAt = exit_at
+    bond_state._sync(machineId)
     bond_state._rebase(machineId)
     log ExitRequested(machineId=machineId, exitAt=exit_at)
 

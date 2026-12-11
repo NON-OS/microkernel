@@ -45,6 +45,8 @@ abstract contract BondForfeit is BondState {
         _setOwing(machineId, owed - fromOwed, _seatDebt(machineId) + fromOwed);
         m.locked -= held;
         if (held != 0) _cut(machineId, held);
-        return held + _settle(machineId);
+        uint256 taken = _settle(machineId);
+        _sync(machineId);
+        return held + taken;
     }
 }

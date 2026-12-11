@@ -4,29 +4,38 @@
 """NoxMachineBond under fuzzed runs of every state change it has: top-ups,
 warming, exits, withdrawals, locks and unlocks by a client, equivocation
 proved by anyone, slashes by a locker, forfeits by the jury, harvests,
-credit withdrawals and the passage of time. After every step: every token
+credit withdrawals, a release that stops or starts counting, the end of the
+genesis period, prunes and the passage of time. After every step: every token
 the bond holds is a bond, a credit, reserved or carried, to the wei; the
 pending harvests never exceed what is reserved; no lock exceeds its bond;
 the active bond, the bonded total and the draw weight are each the sum of
-what they count."""
+what they count, and each draw weight follows the capped rule of review J2:
+the stored weight and its genesis bit, every leaf of the draw tree, and the
+count and genesis count of slots with weight, with genesis count at most the
+count (review J2)."""
 
 import boa
 from hypothesis import settings, strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
 
-from bond_kit import MIN_BOND, Kit
+from bond_kit import ANCHOR, MIN_BOND, Kit, drawn
 from conftest import load, runs
 
 N = 5
 EPOCH_BLOCKS = 7200
+ZERO = b"\x00" * 32
+GENESIS_PERIOD = 180 * 86400
 PROVER = boa.env.generate_address("prover")
 
 
 class Bond(RuleBasedStateMachine):
     def __init__(self):
         super().__init__()
-        self.k = Kit(load("token.vy", 0), N)
-        self.mids = [self.k.register(i, (i + 1) * MIN_BOND) for i in range(N)]
+        self.k = Kit(load("token.vy", 0), N, genesis=True)
+        # Even machines on the genesis release, odd ones on the anchored one.
+        self.mids = [self.k.register(i, (i + 1) * MIN_BOND,
+                                     anchor=ZERO if i % 2 == 0 else ANCHOR) for i in range(N)]
+        self.live = True
         self.owners = [self.k.b.ownerOf(m) for m in self.mids]
 
     def m(self, i):
@@ -96,6 +105,28 @@ class Bond(RuleBasedStateMachine):
     @rule(days=st.integers(0, 25))
     def wait(self, days):
         boa.env.time_travel(seconds=days * 86400)
+        self.prune_all()
+
+    @rule(live=st.booleans())
+    def release(self, live):
+        """The anchored release stops or starts counting; anyone prunes."""
+        self.k.reg.set_live(ANCHOR, self.k.release, live)
+        self.live = live
+        self.prune_all()
+
+    @rule(i=st.integers(0, N - 1))
+    def prune(self, i):
+        self.k.b.prune(self.mids[i])
+
+    def prune_all(self):
+        for mid in self.mids:
+            self.k.b.prune(mid)
+
+    def counts(self, i):
+        """Whether machine i is on a release that counts now."""
+        if i % 2 == 0:
+            return boa.env.evm.patch.timestamp < self.k.b.genesis() + GENESIS_PERIOD
+        return self.live
 
     @invariant()
     def accounts(self):
@@ -110,15 +141,49 @@ class Bond(RuleBasedStateMachine):
         assert b.totalActiveBond() == sum(m[9] for m in ms if m[3] == 1)
         assert b.totalBonded() == sum(m[9] for m in ms if m[3] in (1, 2))
         # The draw reads the weights as the epoch began (review J1): in the
-        # next epoch they are the warmed active bonds of now.
+        # next epoch they are the weights of now. Each is the warmed bond
+        # capped at 6 minimum bonds, for an active machine with warmed bond
+        # at least the minimum and free bond at least the seat lock, and
+        # zero otherwise (review J2).
+        want = [weight(b, m, mid) if self.counts(i) else 0
+                for i, (m, mid) in enumerate(zip(ms, self.mids))]
+        assert [drawn(b, mid) for mid in self.mids] == want
+        raw = [b.eval(f"bond_state.drawn[0x{bytes(mid).hex()}]") & 1 for mid in self.mids]
+        gen = [int(w != 0 and i % 2 == 0) for i, w in enumerate(want)]
+        assert raw == gen, "the genesis bit is set exactly on weighted genesis slots"
         patch = boa.env.evm.patch
         now = patch.block_number
         patch.block_number = now + EPOCH_BLOCKS
         try:
             nxt = b.drawWeight()
+            cw, gw, _ = b.drawCounts()
+            tag = patch.block_number // EPOCH_BLOCKS + 1
+            mask = 2**112 - 1
+            a = (cw >> 112) & mask if cw >> 224 >= tag else cw & mask
+            g = (gw >> 112) & mask if gw >> 224 >= tag else gw & mask
+            # Every leaf of the tree: the slot ranges, in slot order, hold
+            # exactly the stored weights.
+            cum = 0
+            for m, mid, w in sorted(zip(ms, self.mids, want), key=lambda x: x[0][1]):
+                if w:
+                    assert b.sample(cum) == mid and b.sample(cum + w - 1) == mid
+                    cum += w
+            assert cum == nxt
         finally:
             patch.block_number = now
-        assert nxt == sum(m[9] - b.warming(mid) for m, mid in zip(ms, self.mids) if m[3] == 1)
+        assert nxt == sum(want) and a == sum(1 for w in want if w) and g == sum(gen)
+        assert g <= a
+
+
+def weight(b, m, mid):
+    if m[3] != 1:
+        return 0
+    warmed = m[9] - b.warming(mid)
+    owed, debt = b.owingOf(mid)
+    free = max(m[9] - m[10] - owed - debt, 0)
+    if warmed < MIN_BOND or free < MIN_BOND // 10:
+        return 0
+    return min(warmed, 6 * MIN_BOND)
 
 
 TestBond = Bond.TestCase
