@@ -39,7 +39,7 @@ draws, on a black screen, top left:
 
     NONOS first stage for Apple silicon
 
-    SoC t8142, RAM <base> + <MiB> MiB, AIC3 at <address>, 10 cores
+    SoC t0x8142, RAM <base> + <MiB> MiB, AIC3 at <address>, 10 cores
     panel <width>x<height>, depth <bits>, stride <n> bytes
     random-seed <n> bytes
     cores started 9, checked in 9
@@ -52,7 +52,8 @@ turn the machine off.
 
 ## What the photograph must show
 
-The whole panel, sharp enough to read every line, with: SoC t8142; the
+The whole panel, sharp enough to read every line, with: SoC t0x8142 (the
+console prints every hex value with its 0x); the
 RAM size, which for 24 GB is about 24,000 MiB less the region iBoot
 keeps; AIC3; 10 cores; cores started and checked in both 9, the booting
 core being the tenth; and the final line with status 0x50. Two lines
