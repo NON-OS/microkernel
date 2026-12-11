@@ -1,14 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The book `Default`, the proofs' alone: the static of the kernel needs its
-//! const `new`, and nothing in the kernel wants another way to make one.
-
-use crate::book::Book;
-
-impl<const N: usize> Default for Book<N> {
-    fn default() -> Self {
-        Self::new()
-    }
-}
+//! The book `Default` (in the kernel book.rs) makes the book `new` makes.
 
 #[cfg(test)]
 mod tests {
