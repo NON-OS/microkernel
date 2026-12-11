@@ -102,11 +102,17 @@ impl Engine for Llama {
         let text = v["choices"][0]["message"]["content"]
             .as_str()
             .ok_or(EngineError::Failed("no content".into()))?;
-        let count = |k: &str| v["usage"][k].as_u64().unwrap_or(0);
+        // The token budget of a task is held to these counts: an answer without
+        // them would cost nothing, so it is no answer.
+        let count = |k: &str| {
+            v["usage"][k]
+                .as_u64()
+                .ok_or(EngineError::Failed(format!("the answer has no usage.{k}")))
+        };
         Ok(Answer {
             text: text.into(),
-            tokens_in: count("prompt_tokens"),
-            tokens_out: count("completion_tokens"),
+            tokens_in: count("prompt_tokens")?,
+            tokens_out: count("completion_tokens")?,
             receipt: None,
         })
     }
