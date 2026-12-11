@@ -47,3 +47,25 @@ fn every_lit_pixel_is_where_the_click_lands() {
     }
     set_scale(4);
 }
+
+#[test]
+fn palette_leaves_pixels_outside_its_controls_untouched() {
+    let _g = serial();
+    let all = entries();
+    for (q, body, needle) in cases() {
+        set_scale(q);
+        let rows = items(&matches(&all, needle.as_bytes()));
+        let v = view(body, &rows);
+        let canvas = paint(body, &typed(needle), &all);
+        for (i, &pixel) in canvas.iter().enumerate() {
+            if pixel == 0 {
+                continue;
+            }
+            let x = (i as u32 % crate::palette_boxes::W) as i32;
+            let y = (i as u32 / crate::palette_boxes::W) as i32;
+            use nonos_toolkit::widgets::rect::contains;
+            assert!(contains(v.field, x, y) || contains(v.at, x, y), "paint escaped at {x},{y}");
+        }
+    }
+    set_scale(4);
+}

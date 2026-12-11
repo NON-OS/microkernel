@@ -15,19 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_app_skeleton::PaintBuffer;
-use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{Field, Rect, State};
 
 use super::palette_view::{items, lit, matches, view};
 use crate::palette::{Entry, Palette};
 
-const PLACEHOLDER: &str = "Run a command, open a session or a project";
+const PLACEHOLDER: &str = "Search commands, sessions and projects";
 
-/// The first overlay layer in this window: a scrim over the body, the query
-/// field holding the keyboard, and the shared menu of what it matches, with
-/// the selection washed and a held row filled.
+/// Paint the focused query field and its matches inside their control bounds.
 pub fn draw(fb: &mut PaintBuffer, body: Rect, pal: &Palette, entries: &[Entry]) {
-    fb.blend_rect(body.x, body.y, body.w, body.h, roles().scrim.argb());
     let m = matches(entries, pal.needle());
     let rows = items(&m);
     let v = view(body, &rows);
