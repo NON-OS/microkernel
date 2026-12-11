@@ -8760,7 +8760,8 @@
    "userland/nonos_dev/src/words.rs",
    "userland/nonos_pkg_drive/src/layout.rs",
    "userland/tool_install/Capsule.mk",
-   "userland/toolkit/Capsule.mk"
+   "userland/toolkit/Capsule.mk",
+   "x86_64-nonos.json"
   ],
   "md": [
    "abi/driver_broker_abi.md"

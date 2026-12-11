@@ -37,17 +37,18 @@ pub fn enable_mitigations() -> MitigationStatus {
     status.stibp_enabled = bits & SPEC_CTRL_STIBP != 0;
     status.ssbd_enabled = bits & SPEC_CTRL_SSBD != 0;
 
-    // These two are buffer-clearing operations rather than modes. With
-    // md_clear present every return to user mode issues VERW: the syscall
-    // path through kernel_exit, each IRETQ return path through VERW_TO_USER.
-    // l1d_flush has no caller, so L1D support is recorded and the flush is
-    // never issued.
+    // With md_clear present every return to user mode issues VERW: the
+    // syscall path through kernel_exit, each IRETQ return path through
+    // VERW_TO_USER. No path issues an L1D flush, so l1d_flush_enabled stays
+    // false whatever the part supports.
     status.mds_clear_enabled = cpuid::has_md_clear();
     super::mds::set_md_clear(status.mds_clear_enabled);
-    status.l1d_flush_enabled = cpuid::has_l1d_flush();
 
     // Unconditional: kernel_entry_mitigations refills the return stack buffer
-    // with no feature check on every syscall entry. The exit hook does not.
+    // with no feature check on syscall entry and on each assembly trap entry
+    // from ring 3. The exit hook does not. Retpoline stays false: no build
+    // turns on retpoline code generation, so the thunks in retpoline.rs are
+    // never branched through.
     status.rsb_stuffing_enabled = true;
 
     // KPTI stays false because this kernel does not implement it. It was

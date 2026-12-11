@@ -39,7 +39,7 @@ pub(super) static mut CPU_VULNERABILITIES: CpuVulnerabilities = CpuVulnerabiliti
 
 pub(super) static mut MITIGATION_STATUS: MitigationStatus = MitigationStatus {
     kpti_enabled: false,
-    retpoline_enabled: true,
+    retpoline_enabled: false,
     ibrs_enabled: false,
     ibpb_enabled: false,
     stibp_enabled: false,

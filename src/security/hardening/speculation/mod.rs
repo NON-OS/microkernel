@@ -17,8 +17,8 @@
 //! Speculative-execution mitigations, as the rest of the kernel asks for them.
 //!
 //! What has to be done is completely different per architecture. x86_64 sets
-//! IBRS, STIBP and SSBD through model-specific registers and routes indirect
-//! branches through retpoline thunks; aarch64 sets SSBS in PSTATE, relies on
+//! IBRS, STIBP and SSBD through model-specific registers and refills the
+//! return stack buffer on entry; aarch64 sets SSBS in PSTATE, relies on
 //! CSV2 and CSV3 to say whether the core needs anything at all, and separates
 //! contexts with `SB`. Nothing about those two vocabularies maps onto each
 //! other, so this boundary carries only the three moments the shared kernel
