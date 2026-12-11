@@ -69,12 +69,19 @@ sequenceDiagram
 
 `forward::matmul` multiplies one weight tensor by every row of the wave.
 The rows are quantized once (Q8_0 or Q8_K, `quant::act`), each worker
-takes 16 weight rows at a time (`ROWS_PER_TASK`), and each weight row
-meets every activation. On a class with a tile unit and enough rows
+takes 16 weight rows at a time, and each weight row meets every
+activation. On a class with a tile unit and enough rows
 (`kernels::tile_from`), the batch is packed once and the tile kernels
-form 16 rows by 16 activations per product. The quantization, the
-transpose of the outputs and the SwiGLU gate are split over the pool by
-output too; a single decoding row stays on the calling thread.
+form 16 rows by 16 activations per product. When the packed batch is
+the L2 of more than half a core (`kernels::l2_bytes`: The cache leaves of CPUID,
+or the size the host declares), a worker takes four tiles, and each
+pair of activation groups meets all four from cache. Where the class
+writes the kind so (`Kernels::rows_by_act`: the K-quants on VNNI and
+AMX), tiles are stored straight into the row of each activation, each
+the lines of tile prefetched for writing before its products; otherwise the
+outputs are formed weight row by weight row and transposed after. The
+quantization, the transpose and the SwiGLU gate are split over the
+pool by output too; a single decoding row stays on the calling thread.
 
 ## Why results do not depend on the batch
 
@@ -163,3 +170,27 @@ read its positions from its cache and hold only their own.
 - **No threads in the engine.** The capsule and the host bench run the
   same code with different pools, so a host measurement is a measurement
   of the engine the capsule runs.
+
+## Measured and set aside
+
+Each was bit-exact and measured in interleaved pairs at pp2048 on an
+x86-64 KVM guest with AVX-512 VNNI, 4 threads, against the code before
+it; none won, so none is in the engine.
+
+- **Q4_K sums eight rows at a time.** Eight rows against two groups,
+  each sub-block scaled sums added into the tile in memory, saves
+  activation loads but adds a read and a write of the tile per
+  sub-block: `tide-kernels` Q4_K fell from about 127 to 108-112 G
+  products/s, and pp2048 from 122.1 to 116.4 tok/s (one pair of three
+  faster). The register-held four rows by two groups stays.
+- **Fused multiply-add in attention.** The two-query scores and value
+  weighing on `vfmadd` left their profile shares unchanged (10.0% and
+  9.4%) and pp2048 at 137.2 against 136.5 tok/s: attention is not bound
+  by floating-point issue, so changing the bits of every class buys nothing.
+- **512-bit attention.** Two keys to a register in the scores and
+  sixteen outputs a lane group in the weighing: shares 10% to 10% and
+  9.2% to 8.0%, pp2048 within noise.
+- **Skipping the zeroing of reused buffers.** The most an engine-held
+  buffer stash could save, measured by not zeroing at all: pp2048 126.5
+  to 129.9 tok/s (two pairs of three), pp512 149.6 to 146.3; within the
+  spread, so no stash.
