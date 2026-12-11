@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use capsule_browser_proofs::browser::ui::sidebar_geom::{rows, RowKind};
+use capsule_browser_proofs::browser::ui::sidebar_geom::{groups_head, rows, RowKind};
 use nonos_toolkit::widgets::{Controls, Step};
 
 use super::kit::{at_scale, changed, look, mid, paint, side};
@@ -44,5 +44,28 @@ fn a_full_window_s_new_group_takes_nothing() {
         c.moved(x, y);
         assert_eq!(paint(false, s, &k, &mut c), unlit, "lit at {q}");
         assert!(!matches!(c.pressed(x, y), Step::Act(_)) && c.at(x, y).is_none(), "at {q}");
+    }
+}
+
+#[test]
+fn the_group_section_starts_with_its_first_group_or_the_create_action() {
+    for (q, height) in [(4, 1080), (8, 2160)] {
+        let _g = at_scale(q);
+        let s = side(false, height);
+        let mut controls = Controls::acting_on_press();
+        let mut k = look(Some(RowKind::Tabs), false);
+        for (groups, first) in [(&[][..], RowKind::NewGroup), (k.groups, RowKind::Group(0))] {
+            k.groups = groups;
+            let head = groups_head(false, s, groups.len()).unwrap();
+            let row = rows(false, s, groups.len()).into_iter().find(|r| r.kind == first).unwrap();
+            assert_eq!(row.rect.y, head.bottom(), "first group action at scale {q}");
+            let pixels = paint(false, s, &k, &mut controls);
+            let (x, y) = mid(row.rect);
+            assert_eq!(controls.at(x, y), Some(first));
+            let contains_ink = (row.rect.y..row.rect.bottom()).any(|y| {
+                (row.rect.x..row.rect.right()).any(|x| pixels[(y * s.right() + x) as usize] != 0)
+            });
+            assert!(contains_ink, "row has no paint at scale {q}");
+        }
     }
 }

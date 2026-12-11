@@ -34,7 +34,6 @@ fn names(kind: RowKind) -> (Option<IconId>, &'static str) {
         RowKind::Downloads => (IconId::Download, "Downloads"),
         RowKind::History => (IconId::History, "History"),
         RowKind::Settings => (IconId::Sliders, "Settings"),
-        RowKind::AllTabs => (IconId::Layers, "All tabs"),
         RowKind::NewGroup => (IconId::Plus, "New group"),
         RowKind::Group(_) => return (None, ""),
     };

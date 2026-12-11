@@ -39,7 +39,6 @@ pub enum RowKind {
     Downloads,
     History,
     Settings,
-    AllTabs,
     Group(usize),
     NewGroup,
 }
@@ -81,7 +80,7 @@ pub fn rows(rail: bool, side: Rect, groups: usize) -> Vec<Row> {
     let (gtop, shown) = section(rail, side, groups);
     let top = gtop - UPPER.len() as i32 * step;
     let lower_top = gtop + shown.map_or(0, group_rows::height) + divider;
-    let mut out = Vec::with_capacity(ROWS + groups + 2);
+    let mut out = Vec::with_capacity(ROWS + groups + 1);
     for (i, k) in UPPER.iter().enumerate() {
         out.push(row(rail, side, top + i as i32 * step, *k));
     }
