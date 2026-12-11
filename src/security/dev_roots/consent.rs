@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::error::EnrolError;
+use super::misses::open;
 use super::pending::PENDING;
 
 /// Six digits, so it is short enough to read off a screen and retype without
@@ -38,12 +40,20 @@ const CHALLENGE_MODULUS: u32 = 1_000_000;
 /// Weaker designs put the decision in a window drawn by userspace. That only
 /// moves the trust into whichever process draws the window, and a compromised
 /// shell then approves silently on the behalf of the user.
-/// `None` when the entropy source will not answer. A fallback constant would
-/// be a code the caller can guess, and the caller is the one asking to be
-/// approved.
-pub(super) fn arm_challenge(root: [u8; 32]) -> Option<u32> {
-    let challenge = crate::crypto::rng::random_u32_secure().ok()? % CHALLENGE_MODULUS;
-    PENDING.lock().arm(root, challenge);
+/// `EntropyUnavailable` when the entropy source will not answer. A fallback
+/// constant would be a code the caller can guess, and the caller is the one
+/// asking to be approved. `Closed` once this boot has taken MAX_MISSES wrong
+/// codes (misses.rs): nothing is armed or shown.
+pub(super) fn arm_challenge(root: [u8; 32]) -> Result<u32, EnrolError> {
+    let mut pending = PENDING.lock();
+    if !open(pending.misses) {
+        return Err(EnrolError::Closed);
+    }
+    let challenge = crate::crypto::rng::random_u32_secure()
+        .map_err(|_| EnrolError::EntropyUnavailable)?
+        % CHALLENGE_MODULUS;
+    pending.arm(root, challenge);
+    drop(pending);
 
     crate::sys::serial::println(b"");
     crate::sys::serial::println(b"  == DEVELOPER ROOT ENROLMENT REQUESTED ==");
@@ -53,7 +63,7 @@ pub(super) fn arm_challenge(root: [u8; 32]) -> Option<u32> {
     l.str(b"  Confirmation code: ").dec(challenge as u64).end_unkept();
     crate::sys::serial::println(b"  Type this code to approve. Ignore it if you did not ask.");
     crate::sys::serial::println(b"");
-    Some(challenge)
+    Ok(challenge)
 }
 
 /// Complete an enrolment if `answer` matches the displayed code.

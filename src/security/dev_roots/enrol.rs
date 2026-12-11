@@ -44,7 +44,7 @@ pub fn request_dev_root(caller_caps: u64, root: [u8; 32]) -> Result<(), EnrolErr
     if TABLE.lock().is_full() {
         return Err(EnrolError::NoSlots);
     }
-    consent::arm_challenge(root).ok_or(EnrolError::EntropyUnavailable)?;
+    consent::arm_challenge(root)?;
     Ok(())
 }
 

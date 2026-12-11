@@ -32,6 +32,9 @@ pub enum EnrolError {
     /// The entropy source would not answer, so no confirmation code was armed.
     /// A fallback constant would be a code the caller could guess.
     EntropyUnavailable,
+    /// This boot has taken too many wrong codes; enrolment is closed until
+    /// the next (misses.rs).
+    Closed,
 }
 
 impl EnrolError {
@@ -43,6 +46,7 @@ impl EnrolError {
             Self::NoSlots => "no developer root slots remain",
             Self::NotConfirmed => "no pending enrolment, or wrong code",
             Self::EntropyUnavailable => "no entropy for a confirmation code",
+            Self::Closed => "too many wrong codes: enrolment closed until reboot",
         }
     }
 
@@ -57,6 +61,7 @@ impl EnrolError {
             Self::NoSlots => -28,
             Self::NotConfirmed => -1,
             Self::EntropyUnavailable => -5,
+            Self::Closed => -16,
         }
     }
 }

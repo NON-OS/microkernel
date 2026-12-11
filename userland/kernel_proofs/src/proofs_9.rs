@@ -23,6 +23,9 @@ mod argv_before_run_tests;
 #[path = "dev_root_code_tests.rs"]
 #[cfg(test)]
 mod dev_root_code_tests;
+/// Enrolment closes after a few wrong codes (NKA-2026-073).
+#[path = "dev_root_misses/mod.rs"]
+pub mod dev_root_misses;
 /// How large each artifact of a capsule load or spawn may be (NKA-2026-051).
 #[path = "artifact_bounds/mod.rs"]
 pub mod artifact_bounds;
