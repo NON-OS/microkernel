@@ -17,15 +17,19 @@ Every file in `nox/vyper/src`, compiled with the Vyper release pinned in
 | jury | `NoxJury.vy`, `jury_*.vy` | 752 |
 | release registry | `NoxReleaseRegistry.vy`, `registry_*.vy` | 484 |
 | shielded pool | `NoxShieldPool.vy`, `shield_*.vy` | 397 |
-| interfaces | `*.vyi` | 455 |
+| chunk escrow | `NoxChunkEscrow.vy`, `NoxDepositForwarder.vy`, `escrow_chunk.vy` | 617 |
+| proof bounty | `NoxProofBounty.vy`, `proof_*.vy` | 742 |
+| interfaces | `*.vyi` | 597 |
 
 Each count is `cat FILES | wc -l` run in `src/` over the files of its row.
 `nox_flow.vy` is counted once, under the settlement, and is also used by
-the bond, the jury and the registry.
+the bond, the jury, the registry, the proof bounty and the chunk escrow;
+the chunk escrow also uses `settle_ledger.vy`, `settle_pools.vy` and
+`fee_split.vy`, counted under the settlement.
 
 Also in scope:
 
-- `tools/deploy_plan.py`: the seven creation transactions, the token
+- `tools/deploy_plan.py`: the ten creation transactions, the token
   checks (decimals, supply bound, final implementation against
   `tools/final_token_pin.json`) and the read-only self-check.
 - `tools/shield_plan.py`: the creation transaction of the shielded pool and
@@ -49,6 +53,13 @@ Also in scope:
    or accept a nullifier twice?
 9. Does the deployment plan reproduce the audited bytecode, pairings and
    parameters, and does its self-check detect a deviation?
+10. Can a chunk escrow order be released, refunded or swept other than as
+    `specification.md` states, or a deposit address drained by anyone but
+    the escrow for its own order?
+11. Does the on-chain chunk check accept a good chunk as bad, or refuse a
+    bad chunk whose paths and key are the order?
+12. Does every proof bounty closing credit exactly its reward and fee, and
+    does the fallback serve anything but `seal(bytes32,bytes32,bytes[5])`?
 
 ## Materials
 

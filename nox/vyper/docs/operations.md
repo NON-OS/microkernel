@@ -6,7 +6,7 @@ deployer sends them.
 
 ## Deploying the set
 
-`tools/deploy_plan.py` plans the seven contracts of the set on an
+`tools/deploy_plan.py` plans the ten contracts of the set on an
 existing token. It is run as `deploy_plan.py CONFIG.json > PLAN.json`, or
 from Python as `deploy_plan.plan(config)`. Planning reads the token, so it
 runs on a fork of the target chain (`boa.fork(RPC)`), as
@@ -23,24 +23,31 @@ runs on a fork of the target chain (`boa.fork(RPC)`), as
 | `min_bond`, `bond_cap_start`, `bond_cap_ceiling` | the bond minimum and cap |
 | `cap_start`, `cap_ceiling`, `jury_fee` | the settlement cap and jury fee |
 | `registry_jury_fee`, `registry_stake` | the registry jury fee and challenge stake |
+| `bounty_jury_fee` | the jury fee of the proof bounty |
+| `escrow_cap_start`, `escrow_cap_ceiling` | the cap of the chunk escrow on held orders |
 | `token_final_required` | optional, default true; false waives the final-implementation checks below |
 
 `plan` does the following, and raises on the first failure:
 
 1. Compiles every contract with the pinned Vyper and refuses if
-   `NoxV4Openings` or `NoxQuoteCheck` does not hash to the code hash
-   pinned in `NoxV4Verifier.vy` or `bond_state.vy`.
+   `NoxV4Openings`, `NoxQuoteCheck` or `NoxDepositForwarder` does not
+   hash to the code hash pinned in `NoxV4Verifier.vy`, `bond_state.vy` or
+   `NoxChunkEscrow.vy`.
 2. Computes each genesis release id: keccak256 of the release tag, the
    image id (keccak256 of the image tag, the SHA-256 of the PCR selection
    and the PCR digest) and the release set (BLAKE3 over
    `"nonos.attest.release-set.v1"`, the count and the distinct capsule
    measurements in ascending order). Anyone can recompute it from the
    published image.
-3. Predicts every address from the nonces of the deployer and builds the seven
+3. Predicts every address from the nonces of the deployer and builds the ten
    creation transactions in order: openings, verifier, quote check, bond,
-   settlement, jury, registry.
+   settlement, jury, registry, proof bounty, deposit forwarder, chunk
+   escrow. The bond names the proof bounty as its client and the jury
+   names the registry and the proof bounty, each by predicted address; the
+   forwarder names those of the escrow. The three after the registry leave the
+   the nonces of first seven as they were.
 4. Where the token has code, checks it (below).
-5. Sends the seven transactions in a local EVM from the same deployer and
+5. Sends the ten transactions in a local EVM from the same deployer and
    nonces, the pairing check of every constructor included, and runs the
    self-check on the result.
 
@@ -62,13 +69,17 @@ For every token, `token_ok` then requires 18 decimals and a supply below
 
 ### After sending
 
-The deployer sends the seven transactions as planned, from that address
+The deployer sends the ten transactions as planned, from that address
 and those nonces, and runs `deploy_plan.self_check(PLAN)` read-only on a
 fork of the chain. It confirms that each address holds the planned runtime
 code followed only by immutable data, repeats the token checks, and reads
-back 23 pairings and parameters (`grep -c '^        ("'
-tools/deploy_plan.py`), among them the verifier `RELEASES_FUNDS` False
-and the registry as the client of the bond. A nonce spent elsewhere first, or
+back 37 pairings and parameters (`grep -c '^        ("'
+tools/deploy_plan.py`), among them the verifier `RELEASES_FUNDS` False,
+the registry and the proof bounty as the clients of the bond, the two clients of the jury, the escrow and forwarder naming each other, the escrow deposit
+initcode hash, and the escrow `MAX_DELIVERY` and `DISPUTE_WINDOW` equal
+to those of the OS. The OS `forwarder_initcode_hash` for the chain
+(`userland/nonos_nox_config/src/escrow.rs`) is pinned to the escrow
+`FORWARDER_INITCODE_HASH()`. A nonce spent elsewhere first, or
 other code at a planned address, fails it (`tests/test_deploy_plan.py`).
 
 ## Deploying the shielded pool

@@ -10,25 +10,33 @@ in `specification.md`; what a transaction makes public is in
 
 | Assumption | Why the set needs it | What bounds it |
 |---|---|---|
-| $NOX runs its final implementation | the bond, settlement, jury and registry hold $NOX | `tools/deploy_plan.py` refuses mainnet $NOX unless the code behind its proxy matches the pin in `tools/final_token_pin.json` (length and keccak256 with the two `__self` words masked, each `__self` equal to the implementation address), the EIP-1967 admin slot is zero, `upgradeToAndCall` from the Safe reverts, and `noxVersion()` is `"NONOS_NOX_FINAL"`. The final implementation has no upgrade, blacklist, pause or mint function; its Safe can only lower the buy and sell tax on the listed Uniswap V2 pair. |
+| $NOX runs its final implementation | the bond, settlement, jury, registry, proof bounty and chunk escrow hold $NOX | `tools/deploy_plan.py` refuses mainnet $NOX unless the code behind its proxy matches the pin in `tools/final_token_pin.json` (length and keccak256 with the two `__self` words masked, each `__self` equal to the implementation address), the EIP-1967 admin slot is zero, `upgradeToAndCall` from the Safe reverts, and `noxVersion()` is `"NONOS_NOX_FINAL"`. The final implementation has no upgrade, blacklist, pause or mint function; its Safe can only lower the buy and sell tax on the listed Uniswap V2 pair. |
 | A transfer between an account and the set moves the exact amount | the ledgers count what they receive | $NOX taxes only transfers with its listed pair; `nox_flow.vy` reverts on any other balance change |
 | The genesis releases are what their published PCR values and capsule sets say | the first machines need a release to bond on | at most four, named at deployment, counted for 180 days only; after that only releases the registry reports reproduced count |
 | The TPM enrolment roots name genuine TPMs | the bond counts one machine per TPM | at most four roots, fixed at deployment |
 | A TPM signs only what the kernel measured | a quote is the evidence of the kernel, capsules and DMA posture | a TPM that signs arbitrary PCR values defeats attestation for that machine; its bond is what is at stake |
 | A majority of seated jurors votes on the evidence | juries decide disputes, bounties and release challenges | seats are drawn by warmed bond, bounded by the cap and the enrolled TPMs; minority jurors forfeit their seat lock; an appeal re-runs the case before five other machines |
 | The chain has P256VERIFY at `0x100` (EIP-7951) | the quote signature check | on a chain without it every quote is refused, so no machine registers (`tests/test_anvil_quote.py`) |
+| A buyer keeps the refund address and salt its terms commit to | the chunk escrow pays a refund only to the committed address, and only a call that opens the commitment triggers it | a disputed order, or a funded one past its deadline, stays held until the opening is sent; nobody else can redirect it |
+| The key of the payee opens only the order it was made for | a delivered key is public in `Delivered` and in `keyOf` | the cipher of each order is made under a fresh key (`userland/nonos_nox_chunks`); a key reused across orders opens all of them |
 
 ## Parties
 
 | Party | Can | Cannot |
 |---|---|---|
-| any account | call every open function: register a machine with a valid quote, buy, open channels, post bounties, anchor and challenge releases, appeal, prove equivocation or contradiction for half the bond, settle shielded transfers, and run the timed steps (`warm`, `claimRewards`, `collect`, `close`, `lapseBounty`, `draw`, `resolve`, `finalize`, `releaseLock`, `roll_pool`) | change a parameter or pairing; take the credit of another address; move funds outside the rules below |
+| any account | call every open function: register a machine with a valid quote, buy, open channels, post bounties, anchor and challenge releases, appeal, prove equivocation or contradiction for half the bond, settle shielded transfers, and run the timed steps (`warm`, `claimRewards`, `collect`, `close`, `lapseBounty`, `draw`, `resolve`, `finalize`, `releaseLock`, `roll_pool`, the escrow `release` and `fundFrom`, the proof bounty `judge`) | change a parameter or pairing; take the credit of another address; move funds outside the rules below |
 | machine operator | reattest, sign listing and claim statements, delist, attest releases, commit and reveal the machine votes | withdraw or move the bond; sign two statements for one slot without losing the whole bond |
 | machine owner | request exit, withdraw the bond 21 days later with nothing locked, receive slash shares and credit | withdraw while any bond is locked or before the delay |
 | buyer | confirm an escrowed order, contest it within 3 days | take a held payment back outside a verdict |
+| chunk escrow buyer | fund an order from its account or its deposit address, prove a chunk bad within 3 days of delivery, refund to its committed address a disputed order, an undelivered order after its deadline, or NOX left at the deposit address | take back an order whose key was delivered and whose chunks hash as listed; refund to any address but the committed one |
+| chunk escrow payee | deliver the key up to the deadline, be credited the amount less the fee after the dispute window | be paid before the window ends or after a proven bad chunk; deliver after the deadline |
+| proof bounty poster | seal the tests to a drawn panel before its commit end | recover the reward when its jury finds a passing claim; recover a sealed-tests reward by not sealing or by sealing garbage (both default to the revealed claimants) |
+| proof bounty claimant (machine operator) | commit before the commit end, reveal its own commitment after it | claim with the revealed proof of another machine; claim twice; move the claim lock before the bounty closes |
 | channel payer | sign cumulative vouchers | reclaim the deposit before one day after expiry |
 | bounty poster | open the vault in the reveal window | recover the pot after letting the reveal window pass with claims |
 | settlement, registry | lock, unlock, and slash a machine on a verdict they received; open juries | forfeit bond |
+| proof bounty | lock and unlock claim locks; open juries | slash; take more than reward and fee from a bounty |
+| deposit forwarder clone | approve the escrow for an amount the escrow names | move NOX by itself, or for anyone but the escrow |
 | jury | lock, unlock, forfeit losing jurors' free bond up to a seat lock, report verdicts | slash |
 | `team` address | receive 30% of every fee and jury fee remainders, and withdraw that credit | call anything with effect beyond its own credit (`Privilege.lean`, `team_no_power`) |
 | treasury | receive slash shares when no bond is active, and registry remainders | anything beyond its own credit |
@@ -41,7 +49,13 @@ variable, reads `tx.origin`, or reaches `selfdestruct`, a code-deploying
 builtin, or a `raw_call` other than a static call or a gas-bounded payout
 that cannot revert its caller. Role checks against the field of one object (the buyer of one order,
 the operator of one machine) pass, since they grant nothing beyond that
-object. `Deploy.lean` proves that every gate is open or names contracts of
+object. Two narrow exceptions: `create_minimal_proxy_to` of an immutable
+marked `# paired:`, with a salt and no value (the escrow deposit
+addresses, whose code the constructor checks byte for byte), and an
+external function whose name is a setter and nothing else, marked `#
+own record:` and comparing `msg.sender` with one object role
+(`setSealKey`, gated by the operator of the machine, a name the OS ABI
+fixes). `Deploy.lean` proves that every gate is open or names contracts of
 the set, and `tests/test_deploy_privilege.py` holds its tables to the
 compiled ABI.
 
@@ -60,6 +74,13 @@ compiled ABI.
 | reentrancy | every external function reaching a non-static external call is `@nonreentrant` (`tools/check_reentrancy.py`) |
 | rounding that pays out more than set aside | shares set aside rounded up, harvests rounded down (`Reward.lean`); every token in the bond is a bond, credit, reserve or carry (`BondLedger.lean`, `bond_ledger`) |
 | a payout recipient that reverts or burns gas in the shielded pool | payouts forward 2,300 gas for ETH and 60,000 for the token, and a failed payout becomes a credit |
+| a payee delivering a key whose chunks are not the listed ones | any chunk whose cipher leaf is under `cipherRoot` and whose decryption under the delivered key does not hash to its leaf under `chunkRoot` refunds the whole order |
+| a buyer disputing a good chunk | the dispute reverts (`"chunk is good"`) unless both Merkle paths hold and the decryption differs from the listed hash; the payee is paid after the window |
+| a dispute about the chunk of another order | both roots and the key are the order (its terms and its delivered key); a leaf binds its index and tree |
+| a refund sent to the wrong address | it pays only `refundTo` opening the terms' `refundCommit`, whoever sends it |
+| draining a deposit address | only the escrow can make a clone approve, and the escrow pulls only the amount of the order in `fundFrom` and only to the committed refund address of the order in `refund` |
+| other code at a deposit address | the escrow takes only a forwarder whose runtime code hashes to `FORWARDER_CODEHASH` and names it, and the code of a clone is fixed by its initcode |
+| claiming a proof seen in a reveal | a commitment binds the machine and precedes every reveal |
 
 ## Known limits
 
@@ -80,8 +101,28 @@ compiled ABI.
   does not measure the balance change; it relies on $NOX moving the exact
   amount between an account and a contract. Its proof verifier is not
   part of this set; the pool accepts the code hash given at construction.
-- `NoxWorkSettlement` is 1,101 bytes under the EIP-170 limit
-  (`python3 -m pytest -q -s -p no:cacheprovider tests/test_size.py`).
+- `NoxWorkSettlement` is 755 bytes under the EIP-170 limit, the proof
+  bounty 10,724 and the chunk escrow 10,838 (`python3 -m pytest -q -s -p
+  no:cacheprovider tests/test_size.py`).
+- The chunk escrow does not slash the bond of the payee on a proven bad chunk:
+  `Escrow.lean` leaves the slash to the bond, and nothing in the terms
+  binds `bondId` to the payee who delivers, so a slash there would let a
+  buyer name any machine. `bondId` is carried in the terms and the order
+  id and checked by no call.
+- A proven bad chunk moves the order to disputed; the whole amount is
+  credited when the refund is sent with the opening of `refundCommit`,
+  since the dispute call carries no refund address. Until then it stays
+  held.
+- The deposit addresses of the escrow use Vyper `create_minimal_proxy_to`
+  initcode, whose 9-byte loader differs from the 10-byte one of
+  `nonos_nox_chunks::clone_initcode_hash`; the deployed clone code is
+  EIP-1167 either way. The hash the OS pins must be the escrow
+  `FORWARDER_INITCODE_HASH()`, or NOX sent to the address it derives
+  reaches no clone the escrow can deploy.
+- Tokens other than NOX, and ETH, sent to a deposit address stay there.
+- The pools of the escrow are weighted to the payee of each release, so a payee
+  alone in an epoch claims back the 70% of the fee that goes to the pools.
+- The proof bounty has no cap on what it holds.
 - An operator key is the operator to keep: a stolen key can sign
   statements that slash the bond of its machine.
 - No relayer exists. Every call is sent by the account it concerns.

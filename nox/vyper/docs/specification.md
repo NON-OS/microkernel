@@ -10,12 +10,20 @@ compiled with Vyper 0.4.3, pinned by wheel hash in `compiler.lock`.
 
 - No owner, admin, guardian, pause, proxy, setter, `selfdestruct` or
   delegate call. Every parameter is a constant or a constructor immutable,
-  and no function changes a pairing after construction.
+  and no function changes a pairing after construction. One exception to
+  the proxy rule: each deposit address of `NoxChunkEscrow` is an EIP-1167
+  clone that delegates to `NoxDepositForwarder`, whose code the escrow
+  checks byte for byte at construction and whose address is an immutable;
+  no call changes what a clone runs (`tools/check_no_privilege.py` admits
+  `create_minimal_proxy_to` only of a paired immutable, with a salt and no
+  value).
 - Payouts are pulled. A contract credits an address, and only that address
   withdraws its credit, to any recipient it names.
 - Every external function that reaches an external call other than a
   static call is `@nonreentrant`.
-- Token movements go through `src/nox_flow.vy`. `pull` and `send` refuse a
+- Token movements go through `src/nox_flow.vy`. The forwarder `allow`
+  approves the escrow and moves nothing; the escrow then pulls through
+  `nox_flow.vy`. `pull` and `send` refuse a
   zero amount (`"zero amount"`), a call returning false (`"transfer
   failed"`) and any transfer whose balance change differs from the amount
   (`"fee charged"`). A token returning no value is accepted.
@@ -27,7 +35,7 @@ The constants in the tables below are those of the source files; `grep
 
 ## The set
 
-`tools/deploy_plan.py` deploys seven contracts in this order, each
+`tools/deploy_plan.py` deploys ten contracts in this order, each
 constructor checking its pairing with the others. `NoxShieldPool` is
 deployed on its own by `tools/shield_plan.py`.
 
@@ -40,9 +48,18 @@ deployed on its own by `tools/shield_plan.py`.
 | 5 | `NoxWorkSettlement` | held payments, fee pools, credit | the bond names this contract as its settlement and the given jury as its jury |
 | 6 | `NoxJury` | appeal deposits, credit | the bond names this contract as its jury and the given settlement; each client is a client of the bond |
 | 7 | `NoxReleaseRegistry` | challenge fees and stakes, credit | the bond names this contract as a client; nonzero treasury |
+| 8 | `NoxProofBounty` | rewards and jury fees, credit | the bond names this contract as a client and the given jury as its jury; the jury names this contract among its clients; nonzero treasury |
+| 9 | `NoxDepositForwarder` | nothing | nonzero escrow |
+| 10 | `NoxChunkEscrow` | held orders, fee pools, credit | the runtime code hashes of the forwarder to `FORWARDER_CODEHASH`, is `FORWARDER_RUNTIME` bytes plus one immutable word, and names this contract; nonzero team; `0 < cap_start <= cap_ceiling` |
 
-The bond is deployed before the settlement, jury and registry, so its
-constructor takes their addresses as predicted from the nonces of the deployer.
+The bond is deployed before the settlement, jury, registry and proof
+bounty, so its constructor takes their addresses as predicted from the
+the nonces of the deployer; the client list of the bond is the proof bounty, the
+registry being its first client by construction. The jury names the
+registry and the proof bounty as its clients. The forwarder takes the
+the predicted address of escrow. The three contracts after the first seven
+leave the seven nonces and addresses as they were. The chunk escrow is a
+client of neither the bond nor the jury.
 `formal/Formal/Nox/Deploy.lean` lists every state-changing function with
 who may call it and every call between contracts;
 `tests/test_deploy_privilege.py` holds that table to the compiled ABI.
@@ -409,6 +426,164 @@ anchored"`, `"unknown anchor"`, `"not operator"`, `"already attested"`,
 | quorum | 3 attesters |
 | attesters per claim | 9 |
 | jury subject kind | 4 (the settlement uses 1 to 3) |
+
+## NoxProofBounty
+
+Purpose: a reward behind a sealed Lean theorem statement, or behind hidden
+tests sealed to the drawn jurors; bonded machines commit to work, reveal
+it, and a jury re-checks each claim. The Vyper port of
+`nox/package/contracts/src/NoxProofBounty.sol` (spec
+`nox/package/contracts/spec/PROOF-BOUNTY.md`) without its timelock,
+guardian, pause and `setJuryFee`; its money is
+`formal/Formal/Nox/Bounty.lean`.
+
+State: bounties keyed by `keccak256(abi_encode(PROOF_BOUNTY_TAG, chainid,
+contract, poster, nonce))` (poster, statement, reward, jury fee, claim
+lock, commit and reveal ends, state, claim count, revealed bits, up to 8
+claimants, commitments and proof hashes, sealed-tests flag, jury id),
+`postNonce`, `bountyOfJury`, `sealKey` per machine, `sealOf` per panel,
+`held`, `credit`, `totalCredit`. Immutables: token, bond, jury, treasury,
+`juryFee`. Bounty states: none, open, judging, closed.
+
+| Function | Caller | Effect |
+|---|---|---|
+| `post(statement, reward, commitEnd, revealEnd) -> bytes32` | anyone | Requires `commitEnd` in the future, `revealEnd >= commitEnd + 1 day`, a nonzero reward; fixes the jury fee and one seat lock as the claim lock on the bounty and pulls `reward + juryFee`. |
+| `postSealed(vaultCommit, reward, commitEnd, revealEnd) -> bytes32` | anyone | The same, for tests sealed to the jurors; `vaultCommit` is `keccak256(abi_encode(VAULT_TAG, bountyId, vaultHash, vaultKey))`. |
+| `commit(bountyId, machineId, commit)` | machine operator | Before `commitEnd`, once per machine, at most 8 claims (7 with sealed tests): records `keccak256(abi_encode(PROOF_COMMIT_TAG, bountyId, machineId, proofHash, salt))` and locks the claim lock in the bond. |
+| `reveal(bountyId, machineId, proofHash, salt)` | machine operator | From `commitEnd` to before `revealEnd`, opens the commitment of the machine once. |
+| `judge(bountyId) -> bytes32` | anyone | From `revealEnd`: with nothing revealed, closes the bounty and credits the poster reward and fee (`Unmet` 1); otherwise opens a jury of subject kind 5 that excludes every claimant. |
+| `setSealKey(machineId, key)` | machine operator | Publishes the X25519 key of the machine for sealed tests. |
+| `seal(bountyId, panelId, wraps)` | poster | For a judging sealed-tests bounty, once per panel (its first panel or the appeal panel), while the panel is drawn and before its commit end: each wrap is 80 bytes for a juror with a key and empty otherwise; stores `keccak256(abi_encode(wraps))`. |
+| fallback | poster | Serves `seal(bytes32,bytes32,bytes[5])` (0x58df6d38), the call of the OS, whose calldata equals `seal`; any other calldata reverts. |
+| `onVerdict(juryId, outcome, failed, winners)` | jury | Applies the verdict, below, and closes the bounty. |
+| `withdrawCredit(to)` | credit holder | Sends all of the credit of the caller. |
+
+A verdict credits exactly the reward and the fee (`payout_whole`). A
+failed jury returns both to the poster (`Unmet` 3). Otherwise the jury fee
+is shared equally by `winners`, the remainder to the treasury; the
+earliest revealed claim whose bit is set is credited the reward to its
+the owner of the machine (`Won`); with none, the reward returns to the poster
+(`Unmet` 2). A sealed-tests bounty whose first panel was never sealed, or
+whose verdict sets bit 7, shares the reward equally among the revealed
+claimants' owners, the remainder to the treasury (`Defaulted`); a failed
+jury on such an unsealed bounty does the same, the fee to the treasury.
+Every closing unlocks each claim lock.
+
+Vyper has no static array of `bytes`, so `seal` takes a tuple of five
+`Bytes[80]`, which the ABI encodes as `bytes[5]` but names
+`seal(bytes32,bytes32,(bytes,bytes,bytes,bytes,bytes))`; the fallback
+serves the selector of the OS. For the same reason `Sealed` carries the five
+wraps as five `bytes` fields (`wrap0` to `wrap4`) where the reference has
+one `bytes[5]`.
+
+Views: `bountyOf`, `SUBJECT_PROOF`, `MAX_CLAIMS`, `MIN_REVEAL`,
+`SEAL_FAILED_BIT`, `WRAP_LEN`, and the getters of the state above.
+
+Events: `Posted`, `Committed`, `Revealed`, `Judging`, `Won`, `Unmet`,
+`Defaulted`, `SealKeySet`, `Sealed`, `Credited`, `CreditWithdrawn`.
+
+Reverts: `"not paired"`, `"zero address"`, `"bad windows"`, `"zero
+reward"`, `"wrong state"`, `"too late"`, `"too early"`, `"too many
+claims"`, `"not operator"`, `"already claimed"`, `"not claimant"`,
+`"already revealed"`, `"commit mismatch"`, `"not jury"`, `"unknown
+jury"`, `"not sealed tests"`, `"not poster"`, `"not its panel"`,
+`"already sealed"`, `"bad wrap"`, `"no such function"`, `"nothing to
+withdraw"`, the reasons of the bond on a lock, and `nox_flow` reasons.
+
+| Constant | Value |
+|---|---|
+| jury subject kind | 5 |
+| claims per bounty | 8, 7 with sealed tests |
+| shortest reveal window | 86,400 s |
+| seal failed bit | 7 |
+| wrap length | 80 bytes |
+
+## NoxDepositForwarder
+
+Purpose: the code behind every deposit address of `NoxChunkEscrow`
+(`formal/Formal/Nox/Forwarder.lean`). The escrow deploys an EIP-1167
+clone of it by CREATE2 with the order id as salt.
+
+State: none. Immutable: `escrow`.
+
+| Function | Caller | Effect |
+|---|---|---|
+| `allow(token, amount)` | escrow | Approves the escrow for exactly `amount` of `token` from this address. |
+
+Views: `escrow`. Events: none. Reverts: `"zero address"`, `"not
+escrow"`, `"approve failed"`.
+
+## NoxChunkEscrow
+
+Purpose: encrypted package escrow with chunk disputes and refunds, over
+the settlement ledger (`settle_ledger.vy`, `settle_pools.vy`) and the fee
+split (`fee_split.vy`); `formal/Formal/Nox/Escrow.lean`,
+`EscrowInv.lean`, `EscrowRun.lean`. It serves the Escrow slot of the OS.
+
+An order is its terms, the fourteen-word `OrderTerms` tuple of
+`userland/settle_proto/src/kinds.rs` (listing, release and bond ids,
+payee, token, amount, delivery deadline, dispute window, chunk root,
+content length, cipher root, key commitment, refund commitment, salt). Its
+id is `keccak256(abi_encode(ORDER_TAG, chainid, escrow, terms))`, so
+every call takes the terms and no terms are stored. The refund address is
+committed as `keccak256(abi_encode(REFUND_TAG, refundTo, refundSalt))`.
+
+State: per order its state, funding and delivery times, amount and the
+delivered key; the ledger credit, held, pools and weights. Immutables:
+token, team, genesis, cap start and ceiling, forwarder,
+`FORWARDER_INITCODE_HASH`. Order states: 0 none, 1 funded, 2 delivered, 3
+disputed, 4 released, 5 refunded.
+
+| Function | Caller | Effect |
+|---|---|---|
+| `fund(terms) -> bytes32` | anyone | Requires the token to be NOX, a nonzero amount and payee, `disputeWindow == DISPUTE_WINDOW`, `now <= deliveryDeadline <= now + MAX_DELIVERY`, a new order and room under the cap; holds and pulls the amount. |
+| `fundFrom(terms, amount) -> bytes32` | anyone | The same with `amount` equal to the terms' amount, pulled from the deposit address of the order, whose clone is deployed first if it has none. NOX beyond the amount stays at the address. |
+| `deliver(terms, key)` | the terms' payee | For a funded order, up to its deadline, with `keccak256(key) == keyCommit`: stores the key, starts the dispute window, emits `Delivered(orderId, key)`. |
+| `dispute(terms, i, c, plainHash, cipherProof, leafProof)` | anyone | Inside the window, proves chunk `i` bad (below); the order becomes disputed. |
+| `release(terms)` | anyone | After the window, settles the order: the payee is credited the amount less the fee, the team its part, and both pools their parts weighted to the payee. |
+| `refund(terms, refundTo, refundSalt)` | anyone | With the opening of the refund commitment: a disputed order, or a funded order past its deadline, is credited whole to `refundTo`; then NOX at the deposit address is swept to the same credit. Refused for a delivered order and, before its deadline, for a funded or never funded one. |
+| `withdrawCredit(to)` | credit holder | Sends all of the credit of the caller. |
+| `claim_pool(pool, epoch, to)`, `roll_pool(pool, epoch)` | weighted account, anyone | As in the settlement. |
+
+A chunk is proven bad when its 1024-byte cipher chunk leaf
+`keccak256(abi_encode(uint8 1, uint64 i, keccak256(c)))` is under
+`cipherRoot` by `cipherProof`, the leaf `keccak256(abi_encode(uint8 0,
+uint64 i, plainHash))` is under `chunkRoot` by `leafProof` (pairs hashed
+sorted), `i * 1024 < contentLen`, and `c` XOR the keystream words
+`keccak256(abi_encode(key, uint64 i, uint32 j))` does not hash to
+`plainHash` (`src/escrow_chunk.vy`).
+
+The deposit address of an order is `CREATE2(escrow, orderId,
+FORWARDER_INITCODE_HASH)`, where the hash is of Vyper
+`create_minimal_proxy_to` initcode for the forwarder:
+`602d3d8160093d39f3 363d3d373d3d3d363d73 <forwarder> 5af43d82803e903d91602b57fd5bf3`.
+
+Views: `orderOf` (state, funded amount, extra, funding time, delivery
+time; extra is always zero), `keyOf`, `orderId`, `depositAddress`,
+`MAX_DELIVERY`, `DISPUTE_WINDOW`, `feeBps`, `eip712Domain` ("NONOS
+Escrow", version 1; the escrow verifies no signature), `forwarder`,
+`FORWARDER_INITCODE_HASH`, and the ledger and pools' getters.
+
+Events: `Funded`, `Delivered`, `Disputed`, `Released`, `Refunded`,
+`Swept`, `CreditWithdrawn`, and the ledger and pools' `FeeTaken`,
+`PoolClaimed`, `PoolRolled`.
+
+Reverts: `"forwarder code"`, `"not paired"`, `"zero address"`, `"bad
+cap"`, `"wrong token"`, `"zero amount"`, `"wrong window"`, `"bad
+deadline"`, `"order exists"`, `"over cap"`, `"wrong amount"`, `"deposit
+address"`, `"not payee"`, `"wrong state"`, `"too late"`, `"too early"`,
+`"wrong key"`, `"not a chunk"`, `"no such chunk"`, `"not the cipher"`,
+`"not the listing"`, `"chunk is good"`, `"not refundTo"`, `"nothing to
+refund"`, `"nothing to withdraw"`, the pools' reasons, and `nox_flow`
+reasons.
+
+| Constant | Value |
+|---|---|
+| `MAX_DELIVERY` | 604,800 s |
+| `DISPUTE_WINDOW` | 259,200 s |
+| chunk | 1024 bytes |
+| Merkle path | at most 40 nodes |
+| fee | 1000 basis points, `fee_split.vy` |
 
 ## NoxShieldPool
 

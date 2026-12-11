@@ -2,8 +2,9 @@
 
 The NØNOS contract set in Vyper: a machine bond that admits one machine
 per TPM on a checked quote, a work settlement with a fixed 10% fee, a jury
-of five bonded machines, a release registry, a TPM quote check, a STARK
-verifier in two contracts, and a shielded pool. The set holds the existing
+of five bonded machines, a release registry, a proof bounty, an encrypted
+package escrow with chunk disputes and its deposit forwarder, a TPM quote
+check, a STARK verifier in two contracts, and a shielded pool. The set holds the existing
 $NOX token and deploys no token of its own. It is not deployed on any
 network and has not been audited.
 
@@ -27,7 +28,7 @@ implementation.
 
 ## Trust model
 
-1. No contract has an owner, admin, pause, proxy, setter, `selfdestruct` or delegate call; every parameter is fixed at deployment.
+1. No contract has an owner, admin, pause, proxy, setter, `selfdestruct` or delegate call; every parameter is fixed at deployment. The one delegate call is in the deposit addresses of the chunk escrow: EIP-1167 clones of `NoxDepositForwarder`, whose code the escrow checks byte for byte at construction.
 2. The set relies on $NOX for 18 decimals and a supply below 2^61 * 10^9 base units, checked by `tools/deploy_plan.py`, and for exact transfers, checked on each transfer by `src/nox_flow.vy`.
 3. A machine is trusted as far as its TPM quote and its bond: a provable lie costs the whole bond, and a jury of five bonded machines decides what code cannot.
 
@@ -38,10 +39,13 @@ implementation.
 | `NoxV4Openings` | Merkle openings and FRI folds of a v4 proof | 10,644 | 0 | 10,644 |
 | `NoxV4Verifier` | the `nox_verify` v4 attestation verifier; moves no funds | 19,802 | 32 | 19,834 |
 | `NoxQuoteCheck` | TPM quote, BLAKE3 binding, DMA posture, P-256 signature | 7,984 | 0 | 7,984 |
-| `NoxMachineBond` | machine bonds, slashes, slash shares, jury draw weights | 16,951 | 704 | 17,655 |
-| `NoxWorkSettlement` | listings, orders, channels, disputes, bounties, fee pools | 23,219 | 256 | 23,475 |
+| `NoxMachineBond` | machine bonds, slashes, slash shares, jury draw weights | 17,276 | 704 | 17,980 |
+| `NoxWorkSettlement` | listings, orders, channels, disputes, bounties, fee pools | 23,565 | 256 | 23,821 |
 | `NoxJury` | panels of five, commit-reveal votes, appeals | 15,954 | 224 | 16,178 |
 | `NoxReleaseRegistry` | release anchors, attestations, challenges | 8,466 | 192 | 8,658 |
+| `NoxProofBounty` | proof and sealed-test bounties judged by the jury | 13,692 | 160 | 13,852 |
+| `NoxChunkEscrow` | encrypted package orders, chunk disputes, refunds, fee pools | 13,514 | 224 | 13,738 |
+| `NoxDepositForwarder` | the code of every order deposit address | 485 | 32 | 517 |
 | `NoxShieldPool` | private transfers of ETH and $NOX | 5,890 | 64 | 5,954 |
 
 Sizes are in bytes, as compiled by the pinned Vyper; the EIP-170 limit is
@@ -52,9 +56,10 @@ python3 -m pytest -q -s -p no:cacheprovider tests/test_size.py
 ```
 
 Each contract is assembled from the modules in `src/` named after it
-(`bond_*.vy`, `settle_*.vy`, `jury_*.vy`, `registry_*.vy`, `v4_*.vy`,
-`shield_*.vy`), with `nox_flow.vy`, `fee_split.vy`, `eip712_sig.vy` and
-`channel_vouchers.vy` shared.
+(`bond_*.vy`, `settle_*.vy`, `jury_*.vy`, `registry_*.vy`, `proof_*.vy`,
+`escrow_*.vy`, `v4_*.vy`, `shield_*.vy`), with `nox_flow.vy`,
+`fee_split.vy`, `eip712_sig.vy` and `channel_vouchers.vy` shared; the
+chunk escrow also reuses `settle_ledger.vy` and `settle_pools.vy`.
 
 ## Build, test and verify
 

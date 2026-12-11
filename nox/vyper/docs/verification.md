@@ -13,7 +13,7 @@ python3 -I tools/check_reentrancy.py src/*.vy
 ```
 
 Each parses every file with the parser of the pinned compiler and exits 1 on a
-finding; on the current sources each prints `52 files, 0 findings`.
+finding; on the current sources each prints `60 files, 0 findings`.
 
 `check_no_privilege.py` refuses `selfdestruct`, a code-deploying builtin,
 `tx.origin`, a `raw_call` other than a literal static call or a bounded
@@ -21,7 +21,12 @@ payout (literal `revert_on_failure=False`, gas at most 100,000 given as a
 literal or constant, no delegate flag), a comparison of `msg.sender` with
 a contract-wide value, and an external function or contract-wide variable
 with a governance name (owner, admin, guardian, timelock, pause, upgrade,
-`set_` and others). `check_reentrancy.py` refuses an external function
+`set_` and others). It admits two narrow forms: `create_minimal_proxy_to`
+of an immutable marked `# paired:` with a salt and no value (the chunk
+escrow deposit addresses), and an external function named only as a
+setter, marked `# own record:` on its `def` line, that compares
+`msg.sender` with the role of one object (the proof bounty `setSealKey`).
+`check_reentrancy.py` refuses an external function
 without `@nonreentrant` that reaches an `extcall`, a `send` or a non-static
 `raw_call`, directly, through an internal function or through a module.
 `tests/test_no_privilege.py` and `tests/test_reentrancy_check.py` show
@@ -49,9 +54,11 @@ built first (`cd nox/package/contracts && python3 -I tools/fetch_deps.py
 | machine bond | `test_bond.py`, `test_bond_invariant.py`, `test_bond_reward.py`, `test_bond_draw.py` | every registration refusal, genesis expiry, exit, slashes and forfeits; under fuzzed runs, every token in the bond is a bond, credit, reserve or carry to the wei, pending harvests stay within the reserve, and the draw tree matches a plain list |
 | quote check | `test_bond_tpm.py`, `test_bond_blake3.py`, `test_bond_calls.py` | quotes read and refused exactly as the reference parser does; BLAKE3 equal to the Rust crate and the binding of the kernel; the call encoders of the OS equal to the compiled ABI |
 | registry | `test_registry.py` | fuzzed runs side by side with the reference registry: the same calls accepted and refused, the same credits, locks and reproduced releases |
+| chunk escrow | `test_escrow.py`, `test_escrow_invariant.py` | every function and revert of `NoxChunkEscrow` and `NoxDepositForwarder` on chunks, trees, keys and deposit addresses derived as `userland/nonos_nox_chunks` derives them; under random sequences the results of `Escrow*.lean` and `Forwarder.lean`: held exactly the open orders, balance exactly credit plus held plus pooled, a refund whole, a closed order unchanged, no deposit address moved by the call of another order, `fundFrom` exact |
+| proof bounty | `test_bounty.py`, `test_bounty_invariant.py`, `test_differential_bounty.py` | every function, revert and verdict branch of `NoxProofBounty`, the OS `seal(bytes32,bytes32,bytes[5])` through the fallback; under random sequences the results of `Bounty*.lean` (P8, P14, P15, the cover, `payout_whole`, `closes_once`, P22 and P24) and every claim lock released; against the Solidity reference on fuzzed bounties, every observable agrees |
 | the set together | `test_nox_deploy.py`, `test_nox_access.py`, `test_market_invariant.py`, `test_gas_table.py` | the contracts deployed with their pairings: registration, attestation, challenge and slash; paid, escrowed and bounty paths ending in withdrawals; under random sequences no token is created or lost; the gas table in `gas.md` |
 | deployment and privilege | `test_deploy_plan.py`, `test_deploy_privilege.py`, `test_no_privilege.py`, `test_reentrancy_check.py`, `test_size.py` | the plan deploys and self-checks; `Deploy.lean` tables equal the compiled ABI and every paired function refuses an ordinary account; the checkers; every contract under EIP-170 |
-| differential | `test_differential.py`, `test_differential_jury.py` | the settlement and jury against the Solidity reference in `nox/package/contracts` on fuzzed sequences; every observable agrees except the fee split, which differs by design |
+| differential | `test_differential.py`, `test_differential_jury.py`, `test_differential_bounty.py` | the settlement, jury and proof bounty against the Solidity reference in `nox/package/contracts` on fuzzed sequences; every observable agrees except the fee split of the settlement, which differs by design |
 | STARK verifier | `test_v4_header.py`, `test_v4_decode.py`, `test_v4_trees.py`, `test_v4_transcript.py`, `test_v4_fri.py`, `test_v4_deep.py`, `test_v4_compose.py`, `test_v4_verifier.py` | each stage against a line-by-line Python mirror of the Rust v4 verifier on the three pinned attestation proofs and fuzzed changes; the two contracts end to end, every sampled byte change refused |
 | shielded pool | `test_shield_pool.py`, `test_shield_record.py`, `test_shield_conservation.py`, `test_shield_trust.py`, `test_shield_plan.py`, `test_shield_notes.py`, `test_shield_change.py`, `test_shield_gas.py` | every refusal and the root window; the record against pinned vectors; per asset, holdings equal unspent notes plus credits under random sequences; no role or restricted entry; the deployment plan |
 | node-gated | `test_anvil_quote.py`, `test_fork_market.py`, `test_final_pin.py`, `test_shield_fork.py` | see `release-check.md`; `test_shield_fork.py` runs when `anvil` is on `PATH` or named by `NOX_ANVIL` |
@@ -61,8 +68,9 @@ built first (`cd nox/package/contracts && python3 -I tools/fetch_deps.py
 The invariant suites use Hypothesis stateful machines on titanoboa:
 `test_ledger_invariant.py`, `test_bond_invariant.py`,
 `test_bond_reward.py`, `test_bond_draw.py`, `test_market_invariant.py`,
-`test_registry.py`, `test_differential.py`, `test_shield_conservation.py`.
-`NOX_DEEP=N` raises each of the first seven to at least N sequences
+`test_registry.py`, `test_differential.py`, `test_escrow_invariant.py`,
+`test_bounty_invariant.py`, `test_shield_conservation.py`.
+`NOX_DEEP=N` raises each of the first nine to at least N sequences
 (`tests/conftest.py`, `runs`); `SHIELD_EXAMPLES=N` sets the last. A failure
 replays with the same `NOX_DEEP` and `--hypothesis-seed`. echidna and
 medusa are not used.
@@ -74,14 +82,17 @@ halmos runs on the bytecode in `symbolic/src/VyperBytecode.sol`, which
 compares). The checks are in `symbolic/test/Ledger.t.sol` (fee split,
 cap, privilege, on `tests/harness/ledger_harness.vy`) and
 `symbolic/test/BondReward.t.sol` (slash shares, on
-`tests/harness/bond_reward_harness.vy`, bonds below 2^64).
+`tests/harness/bond_reward_harness.vy`, bonds below 2^64) and
+`symbolic/test/BountyShare.t.sol` (the equal shares of the proof bounty, on
+`tests/harness/proof_share_harness.vy`).
 
 ```sh
 tools/run_halmos.sh
 ```
 
-runs the ten checks below on the default of the halmos solver and fails unless each
-passes.
+runs the thirteen checks below on the default of the halmos solver and fails unless
+each passes; the three share checks run with `--storage-layout generic
+--loop 4` and fail if a loop is left unexplored.
 
 | Check | Property | Lean |
 |---|---|---|
@@ -94,6 +105,12 @@ passes.
 | `check_slash_two_accounted`, `check_slash_three_accounted` | after a slash with two or three stakers, every token is a bond, credit, reserve or carry | `Reward.lean` |
 | `check_harvest_two_covered` | after the survivor harvests, what it is still owed is within the reserve | `Reward.lean`, `harvest` |
 | `check_harvest_two_accounted` | the same, every token accounted | `Reward.lean` |
+| `check_shares_whole` | three equal shares and the remainder credit exactly the amount, out of exactly as much held, for any recipients | `Bounty.lean`, `shares_amt` |
+| `check_shares_equal` | two distinct recipients get `amount / 2` each and the treasury the rest, under two wei | `shares`, `evenSplit` |
+| `check_shares_none` | with no recipient the treasury is credited all of it | `evenSplit` |
+
+The money moves of the chunk escrow are `settle_ledger.vy`, whose split and
+cap the checks above cover; no escrow-specific halmos check is added.
 
 Five checks are run by hand with bitwuzla, from `nox/vyper/symbolic`:
 
@@ -135,6 +152,8 @@ contain `sorry`, `admit` or an axiom declaration.
 | `Deploy.lean` | `verifiers_stateless`, `gates_name_only_the_set`, `every_call_is_admitted`, `every_call_starts_in_public` |
 | `Token.lean` | `transfer_keeps_sum`, `note_holds_supply` |
 | `Shield.lean`, `ShieldLedger.lean`, `ShieldTree.lean`, `ShieldConserve.lean` | `paid_from_notes`, `pool_ledger`, `insList_good`, `eth_conserves`, `token_conserves`, `six_lt` |
+| `Escrow.lean`, `EscrowInv.lean`, `EscrowRun.lean`, `Forwarder.lean` | `held_exact`, `esc_solvent`, `never_stuck`, `refund_whole`, `settles_once`; `fwd_own`, `fundFrom_exact`, `fwd_inv`, `fwd_solv` (held to `NoxChunkEscrow` by `test_escrow_invariant.py`) |
+| `Bounty.lean`, `BountyInv.lean`, `BountyRun.lean` | `bounty_balance`, `bounty_held`, `bounty_cover`, `payout_whole`, `closes_once`, `no_proof_refund`, `default_pays_claimants` (held to `NoxProofBounty` by `test_bounty_invariant.py`) |
 
 The theorem names are listed by `grep -oE "^theorem [A-Za-z_0-9']+"
 formal/Formal/Nox/*.lean`. What the set assumes of the token is the

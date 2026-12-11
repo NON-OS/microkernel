@@ -33,8 +33,9 @@ domains, tags and price units are in `userland/nonos_nox_config`.
 the wallet (`capsule_wallet_nonos`) and the meter (`capsule_payment`) sign
 through the keyring. The wallet has two market modes
 (`capsule_wallet_nonos/src/wallet/publisher/market.rs`): Work, served by the
-work contracts, and Listing, which calls an Escrow, a ListingBond, a
-ListingRegistry and a ProofAnchor that exist in no source tree here.
+work contracts, and Listing, which calls an Escrow, served by
+`NoxChunkEscrow`, and a ListingBond, a ListingRegistry and a ProofAnchor
+that exist in no source tree here.
 
 ## Token reads after the final upgrade
 
@@ -65,17 +66,19 @@ the set with the pinned vyper and fails when an entry of `kinds.rs`,
 `views.rs` or `market/topics.rs` has no function or event of the same
 signature, selector, argument forms and indexed parameters in the contract
 its slot names. Each config slot is served by a contract of the set
-(`Settlement`, `PublisherBond`, `Jury`, `ReleaseRegistry`), has none
-(`NoxToken`, `Escrow`, `ListingRegistry`, `ProofAnchor`, `AmountPolicy`,
-`ProofBounty`), or is exempt (`ShieldPool`: the deployed Sepolia pool,
-Solidity; the Vyper NoxShieldPool ABI differs and is aligned separately);
-entries on a slot with none or exempt are not compared. The differences
-that remain:
+(`Settlement`, `PublisherBond`, `Jury`, `ReleaseRegistry`, `Escrow` by
+`NoxChunkEscrow`, `ProofBounty` by `NoxProofBounty`), has none
+(`NoxToken`, `ListingRegistry`, `ProofAnchor`, `AmountPolicy`), or is
+exempt (`ShieldPool`: the deployed Sepolia pool, Solidity; the Vyper
+NoxShieldPool ABI differs and is aligned separately); entries on a slot
+with none or exempt are not compared. The test also holds
+`settle_proto/src/delivered_log.rs` `Delivered(bytes32,bytes32)`, its
+order id indexed, to `NoxChunkEscrow`. The differences that remain:
 
 | OS expects | Vyper set has | Where the OS uses it |
 |---|---|---|
 | `bond`, `setDeliveryAgent`, `requestUnbond`, `withdraw` (kinds 2 to 5); `bondOf`, `deliveryAgentOf`, `MIN_BOND` (views 30, 32, 33), all on the `PublisherBond` slot | absent from `NoxMachineBond` | the publisher bond of the Listing market (`capsule_wallet_nonos/src/wallet/publisher/market.rs`), offered only where the slot holds a Listing bond; the test lists these seven entries and requires them absent from `NoxMachineBond` |
-| the proof bounty: kind 31, events `Posted`, `Won`, `Unmet` | no contract | `nonos_nox_work`, `settle_proto/src/market/proof.rs` |
+| `seal(bytes32,bytes32,bytes[5])` 0x58df6d38 (kind 31) | `NoxProofBounty.seal(bytes32,bytes32,(bytes,bytes,bytes,bytes,bytes))`, the same calldata under another selector, and a fallback that serves 0x58df6d38: Vyper has no static array of `bytes` | `nonos_nox_work/src/sealed.rs`; the test requires the twin and the fallback |
 | `claim(uint64,address)` 0x881a1ce0 (kind 20), `claimable(uint64,address)` and `amountPolicy()` (views 60, 61) on the Shield pool | `NoxShieldPool.claim(address,address)` 0x21c0b342 and `owed(address,address)` 0x28079e4a; no `amountPolicy` | the meter CLAIM and ORDER_STATUS, settle start-up check of the pool, `shield_core` claim and recoverable read; these follow the deployed Sepolia pool (Solidity) and are aligned separately |
 | `shield_core` other pool calls (`betaRefund`, `betaRefundable`, `commitRoot`, deposits and settlement) and the pool `AmountPolicy` (views 70 to 75); `nonos_nox_config` `SHIELD_EVENTS` | `NoxShieldPool` has `settle(bytes,bytes,address)`, `spent`, `root`, `count`, one event `Transfer(uint256,bytes32)` and no policy | `shield_core`, `capsule_shield`, the ORDER_NEW of the meter; those of the Sepolia pool, as above |
 
@@ -111,6 +114,9 @@ Each figure in the sections below is a constant of the Vyper set.
 | `SIZE`, `MAJORITY`, `APPEAL_WINDOW`, `APPEAL_SEATS`, `MAX_CLIENTS` | 5, 3, 172,800 s, 5, 4 | `grep -n "^SIZE\|^MAJORITY\|^APPEAL\|^MAX_CLIENTS" nox/vyper/src/jury_state.vy` |
 | `WINDOW`, `QUORUM`, `MAX_ATTESTERS` | 7 days, 3, 9 | `grep -n "^WINDOW\|^QUORUM\|^MAX_ATTESTERS" nox/vyper/src/registry_state.vy` |
 | `PROOF_MAX`, `UNIT` | 16,384 bytes, 10**9 base units | `grep -n "^PROOF_MAX" nox/vyper/src/NoxShieldPool.vy; grep -n "^UNIT" nox/vyper/src/shield_record.vy` |
+| escrow `MAX_DELIVERY`, `DISPUTE_WINDOW` | 604,800 s, 259,200 s, as `nonos_nox_config/src/escrow.rs` | `grep -n "^MAX_DELIVERY_S\|^DISPUTE_WINDOW_S" nox/vyper/src/NoxChunkEscrow.vy` |
+| escrow chunk, Merkle path | 1024 bytes, at most 40 nodes | `grep -n "^CHUNK\|^MAX_DEPTH" nox/vyper/src/escrow_chunk.vy` |
+| proof bounty `SUBJECT_PROOF`, `MAX_CLAIMS`, `MIN_REVEAL`, `SEAL_FAILED_BIT`, `WRAP_LEN` | 5, 8, 86,400 s, 7, 80 bytes | `grep -n "^SUBJECT_PROOF\|^MAX_CLAIMS\|^MIN_REVEAL\|^SEAL_FAILED_BIT\|^WRAP_LEN" nox/vyper/src/proof_state.vy` |
 | `PROVABLE_BITS`, `FUNDS_THRESHOLD_BITS` | 78, 100 | `grep -n "BITS: public" nox/vyper/src/NoxV4Verifier.vy` |
 
 ## 1. Machine bond and publisher admission
@@ -176,12 +182,24 @@ Fixed at deployment: bond, jury, treasury, jury fee, challenge stake.
 
 ## 6. Encrypted package escrow, chunk disputes and refunds
 
-The Escrow slot of the OS: kinds 9 to 12 and 18, views 20 to 27, the wallet
-order flow (`capsule_wallet_nonos/src/wallet/order/`), `userland/nonos_nox_chunks`
-and the domain "NONOS Escrow". Not built. Its proposed design is modelled
-in `formal/Formal/Nox/Escrow*.lean` over the settlement ledger: solvency,
-held funds equal to the open orders, a refund of the whole amount, each
-order settling once.
+| | |
+|---|---|
+| Purpose | A package sold encrypted under a fresh key per buyer: the payee is paid only after revealing the key and a dispute window in which any chunk that does not decrypt to its listed hash refunds the buyer whole. |
+| Called by | Kinds 9 to 12 and 18 and views 20 to 27 through the order flow of the wallet (`capsule_wallet_nonos/src/wallet/order/`) and the meter ORDER_STATUS and ORDER_DELIVERED (`userland/nonos_nox_meter`); terms, ids, chunk trees, ciphers, disputes and deposit addresses from `userland/nonos_nox_chunks`; the `Delivered` log read by the DELIVERED of settle_proto (`delivered_log.rs`); the domain "NONOS Escrow" checked at settle start with `MAX_DELIVERY` and `DISPUTE_WINDOW` (`capsule_nox_settle/src/chain/check.rs`, `times.rs`). The payee `deliver(terms, key)` is not in the OS tables: it is the step of the seller (`nonos-mk escrow-serve` keeps the key for it). |
+| Contract | `NoxChunkEscrow.vy` with `escrow_chunk.vy`, `settle_ledger.vy`, `settle_pools.vy`, `fee_split.vy`, `nox_flow.vy`; each deposit address an EIP-1167 clone of `NoxDepositForwarder.vy`. |
+| NOX flows | `fund` pulls the terms' amount from the caller, `fundFrom` from the CREATE2 deposit address of the order, exactly the amount; the ledger holds it under a cap. `release`, after the payee `deliver` and a 3-day window, credits the payee the amount less the 10% fee, split as on the settlement into the credit of the team and the pools of the escrow, both weighted to the payee. A proven bad chunk (`dispute`) or no delivery by the terms' deadline lets `refund` credit the whole amount, with no fee, to the address the terms commit to; `refund` also sweeps NOX left at the deposit address to that address. Every payout is a credit withdrawn by `withdrawCredit`. |
+| Trust | The buyer checked the offer before funding (the chunk hashes make `chunkRoot`, the ciphertext makes `cipherRoot`). The key of the payee is fresh per order. The escrow neither locks nor slashes the bond of the payee, and checks `bondId` against nothing. |
+
+Fixed at deployment: token, forwarder, team address, held-funds cap start
+and ceiling. The money is `formal/Formal/Nox/Escrow*.lean` and
+`Forwarder.lean`; where the contract goes beyond the model (the terms'
+own deadline within `MAX_DELIVERY`, a disputed state before the refund,
+the sweep, the pools' claims) is stated in
+`nox/vyper/docs/specification.md`. The hash the OS pins for deposit
+addresses (`forwarder_initcode_hash` in `nonos_nox_config/src/escrow.rs`)
+must be the escrow `FORWARDER_INITCODE_HASH()`: Vyper clone initcode
+has a 9-byte loader, where `nonos_nox_chunks::clone_initcode_hash`
+assumes the 10-byte one.
 
 ## 7. Release publication and withdrawal
 
@@ -195,13 +213,22 @@ The ProofAnchor slot of the OS: kind 8 and view 50. Not built.
 
 ## 9. Proof bounties
 
-The OS ProofBounty slot: kind 31, `nonos_nox_work/src/v12_calls.rs` and
-`sealed.rs`, and the feed `Posted`, `Won` and `Unmet`. The Solidity
-reference is `nox/package/contracts/src/NoxProofBounty.sol`. Not built in the
-Vyper set. Its money, as a port without timelock, guardian or
-`setJuryFee` keeps it, is modelled in `formal/Formal/Nox/Bounty*.lean`:
-P8, P14 and P15 of `PROOF-BOUNTY.md`, every closing paying exactly reward
-and fee, and a default paying only claimants, jurors and the treasury.
+| | |
+|---|---|
+| Purpose | A reward for a proof of a sealed Lean statement, or for passing tests sealed to the drawn jurors, paid only to work a jury of bonded machines finds passes. |
+| Called by | Kind 31 (`nonos_nox_work/src/v12_calls.rs`, `sealed.rs`); the feed `Posted`, `Won` and `Unmet` (`settle_proto/src/market/proof.rs`). |
+| Contract | `NoxProofBounty.vy`: `proof_state.vy`, `proof_claims.vy`, `proof_judging.vy`, `proof_seal.vy`, with `nox_flow.vy`. A client of `NoxMachineBond` and `NoxJury`, named by both at their construction. |
+| NOX flows | `post` and `postSealed` pull the reward and the jury fee whole. Each claim locks one seat lock of the bond of the claiming machine until the bounty closes. With nothing revealed, `judge` credits the poster both. Otherwise the jury verdict credits the jury fee to the majority jurors' owners, remainder to the treasury, and the reward to the owner of the earliest passing revealed claim, or back to the poster when none passes; a failed jury returns both. A sealed-tests bounty whose first panel the poster never sealed, or whose verdict says the seal did not open, shares the reward among the revealed claimants' owners. No fee is taken and a failed proof is not slashed. Every payout is a credit withdrawn by `withdrawCredit`. |
+| Trust | The majority of the drawn jurors runs the check honestly; a juror that leaks sealed tests is not caught on chain. |
+
+Fixed at deployment: bond, jury, treasury, jury fee. The Vyper port has no
+timelock, guardian, pause or `setJuryFee` of the Solidity reference
+(`nox/package/contracts/src/NoxProofBounty.sol`); its money is
+`formal/Formal/Nox/Bounty*.lean` (P8, P14 and P15 of `PROOF-BOUNTY.md`,
+every closing paying exactly reward and fee, a default paying only
+claimants, jurors and the treasury), and
+`nox/vyper/tests/test_differential_bounty.py` compares it with the
+reference on fuzzed bounties.
 
 ## 10. Private payments and meter funding
 
