@@ -24,7 +24,7 @@ No function unlocks the stake.
 
 1. refuses any caller but the EntryPoint fixed at deployment;
 2. requires the nonce key to be the top 192 bits of the first nullifier;
-3. requires `callGasLimit` to be at least 95,000 plus 175,000 per transfer,
+3. requires `callGasLimit` to be at least 200,000 plus 175,000 per transfer,
    the floor derived below, so execution cannot run out of gas;
 4. requires the fees of the batch to cover the gas limits at `maxFeePerGas`;
 5. checks every root is known, every nullifier is unspent and not already
@@ -70,13 +70,15 @@ reserve each time. So execution is made unable to fail:
   - ETH payouts that create accounts;
   - a token that burns its whole 60,000 and fails.
 
-  Worst execution measured 240,823 at N = 1, 409,187 at N = 2, 555,019 at
-  N = 3, 1,331,371 at N = 8 and 4,888,069 at N = 32. The floor,
-  95,000 + 175,000 N, is at least 10% above each.
-- The test of the prototype runs those worst cases through the real EntryPoint
-  with `callGasLimit` exactly at the floor, for N = 1, 2, 3, 8 and 32. Every
-  batch executes: all nullifiers are spent and every output is inserted. One
-  gas below the floor is refused at validation.
+  Worst execution of `NoxShieldPool` measured 337,954 at N = 1, 487,519 at
+  N = 2, 637,946 at N = 3, 788,171 at N = 4, 1,393,967 at N = 8, 2,621,931
+  at N = 16 and 5,141,771 at N = 32. The floor, 200,000 + 175,000 N, is at
+  least 10% above each. The test fails if a change ever narrows that margin.
+- `nox/vyper/tests/test_shield_floor.py` runs those worst cases on
+  `NoxShieldPool` through the real EntryPoint, with `callGasLimit` exactly
+  at the floor, for N = 1, 2, 3, 8 and 32. Every batch executes: all
+  nullifiers are spent and every output is inserted. One gas below the floor
+  is refused at validation.
 
 The assets of the pool are fixed at deployment (ETH and NOX), so the token bound
 is a margin, not a defence against an unknown token. A future fork that

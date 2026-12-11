@@ -35,7 +35,7 @@ struct PackedUserOperation:
     signature: Bytes[batch.PROOF_MAX]
 
 CALL_OFFSET: constant(uint256) = 100
-EXEC_BASE: constant(uint256) = 95000
+EXEC_BASE: constant(uint256) = 200000
 EXEC_PER: constant(uint256) = 175000
 PREFUND_GAS: constant(uint256) = 60000
 LO: constant(uint256) = 2**128 - 1

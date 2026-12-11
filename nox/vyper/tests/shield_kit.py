@@ -20,7 +20,7 @@ SRC = os.path.join(HERE, "..", "src")
 STAKE = 10**18
 SEED = 5 * 10**18
 EMPTY = "0x" + "00" * 20
-EXEC_BASE, EXEC_PER = 95_000, 175_000
+EXEC_BASE, EXEC_PER = 200_000, 175_000
 EMPTY_ROOT = bytes.fromhex("27ae5ba08d7291c96c8cbddcc148bf48a6d68c7974b94356f53754ef6171d757")
 
 
