@@ -1335,6 +1335,30 @@ nonos-mk-arm-gui-run: nonos-mk-arm-gui
 	@echo "Booting aarch64 desktop under QEMU..."
 	@qemu-system-aarch64 $(ARM_GUI_QEMU_FLAGS) -kernel $(ARM_IMAGE)
 
+# The Linux lane on aarch64, as nonos-mk-run-serial-log is on x86_64: the
+# desktop kernel, which carries the Linux personality, booted on virt with
+# the store on a virtio-blk disk. With NONOS_LINUX_GUESTS=1 the store holds
+# the test guests, built for aarch64 (userland/linux_guests/Guests.mk). The
+# disk is aarch64, so the x86_64 lanes' store is never repacked under
+# it. The serial console goes to QEMU_SERIAL_LOG, and QEMU stops at power
+# off.
+ARM_BLK_IMG := $(TARGET_DIR)/qemu-virtio-blk-aarch64.img
+ARM_LINUX_QEMU_FLAGS := -M virt,gic-version=3 -cpu max -m 2048 \
+		-device virtio-gpu-pci -device virtio-keyboard-pci \
+		-device virtio-tablet-pci -device virtio-rng-pci \
+		-drive "file=$(ARM_BLK_IMG),if=none,id=vd0,format=raw" -device virtio-blk-pci,drive=vd0 \
+		-display none -no-reboot
+
+.PHONY: nonos-mk-arm-serial-log
+nonos-mk-arm-serial-log:
+	@$(MAKE) --no-print-directory NONOS_USER_TARGET=aarch64-nonos-user \
+		QEMU_BLK_IMG=$(ARM_BLK_IMG) $(ARM_BLK_IMG).store.stamp
+	@$(MAKE) --no-print-directory nonos-mk-arm-gui
+	@$(LLVM_OBJCOPY) -O binary $(TARGET_DIR)/aarch64-nonos/release/nonos-kernel $(ARM_IMAGE)
+	@mkdir -p $(dir $(QEMU_SERIAL_LOG))
+	@echo "Booting the aarch64 desktop under QEMU, serial to $(QEMU_SERIAL_LOG)..."
+	@qemu-system-aarch64 $(ARM_LINUX_QEMU_FLAGS) -serial "file:$(QEMU_SERIAL_LOG)" -kernel $(ARM_IMAGE)
+
 nonos-mk-core: nonos-mk-check-deps nonos-mk-ensure-signing-key
 	$(call nonos_kernel_build,microkernel-core,microkernel-core)
 
