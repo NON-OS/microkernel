@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The IPC length gate in Verus: a message length is accepted when it is
+//! nonzero and at most 1 MiB, and send and reply share that one gate.
+
 use vstd::prelude::*;
 
 verus! {

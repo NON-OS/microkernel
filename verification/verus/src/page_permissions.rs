@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The x86_64 page-table entry encoding in Verus: present, writable, user and
+//! no-execute bits follow the requested permission, a write-and-execute
+//! request is refused, and the permissions of a child stay within those of its parent.
+
 use vstd::prelude::*;
 
 verus! {

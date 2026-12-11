@@ -1,4 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The kernel modules under `src/arch/paging/descriptor/aarch64/` this crate reaches, each included by #[path].
 // The aarch64 backend. `read.rs` reads its bit positions through `super::bits`
 // and `build.rs` reads the neutral flags through `super::super::flags`, so all
 // three files are mirrored and the module graph matches those of the kernel.
@@ -18,5 +19,6 @@ pub mod read;
 pub mod build;
 
 pub use build::{leaf, table};
-pub use read::{address, is_block, is_executable, is_present, is_user, is_writable,
-    table_grants_user};
+pub use read::{
+    address, is_block, is_executable, is_present, is_user, is_writable, table_grants_user,
+};

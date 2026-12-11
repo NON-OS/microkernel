@@ -1,4 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
+//! The kernel modules under `src/crypto/util/constant_time/` this crate reaches, each included by #[path].
 // The comparison, selection, lookup and arithmetic primitives from
 // src/crypto/util/constant_time, and the barriers module they read their fences
 // from. The re-exports mirror those of the real module, because each of these files
