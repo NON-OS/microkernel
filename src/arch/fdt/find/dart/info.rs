@@ -22,8 +22,8 @@
 //! (AsahiLinux/linux at 201be96, drivers/iommu/apple-dart.c) and m1n1
 //! writes its tables with a store barrier alone (src/dart.c at 1c6e5d8).
 
-/// DARTs kept from one tree. An Apple M5 Mac has 29.
-pub const MAX_DARTS: usize = 32;
+/// DARTs kept from one tree. An Apple M5 Mac has 36 DART instances.
+pub const MAX_DARTS: usize = 40;
 /// The registers of 256 streams end here (the driver `regs::WINDOW_LEN`).
 pub const WINDOW_MIN: u64 = 0x1800;
 

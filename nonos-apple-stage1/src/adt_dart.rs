@@ -35,8 +35,10 @@
 //! windows, and some a DMA address filter (`DAPF`, which m1n1 dapf.c
 //! takes as window 1 of `dart-mtp`) or an `SMMU` window. The DART window is
 //! the one used. A node with several DART windows (USB, the video encoder,
-//! ISP, ANE) is left out, since its mappers do not say which serves which
-//! device; so is one of several windows and no `instance`.
+//! ISP, ANE) has each described as a DART of its own, but none of its
+//! mappers is taken, since the ADT does not say which instance a mapper
+//! stream is on (docs/apple/dart.md); a node of several windows and no
+//! `instance` is left out.
 
 use crate::adt::{Adt, AdtError, Lineage, Node};
 pub use crate::adt_dart_types::*;
@@ -81,37 +83,48 @@ pub fn find(adt: &Adt<'_>) -> Result<Darts, DartError> {
         for i in 0..reg / stride {
             lineage.reg(i).map_err(DartError::Adt)?;
         }
-        let Some(window) = dart_window(node.prop("instance"), reg / stride)? else {
+        let Some(windows) = dart_windows(node.prop("instance"), reg / stride)? else {
             darts.left_out += 1;
             continue;
         };
-        let (base, size) = lineage.reg(window).map_err(DartError::Adt)?;
-        if size < WINDOW_MIN || base.checked_add(size).is_none() {
-            return Err(DartError::Window);
+        let one = windows.count_ones() == 1;
+        for window in (0..32).filter(|i| windows >> i & 1 == 1) {
+            let (base, size) = lineage.reg(window).map_err(DartError::Adt)?;
+            if size < WINDOW_MIN || base.checked_add(size).is_none() {
+                return Err(DartError::Window);
+            }
+            let index = darts.count;
+            let slot = darts.units.get_mut(index).ok_or(DartError::TooMany)?;
+            *slot = Some(Dart { base, size });
+            darts.count += 1;
+            if one {
+                mappers(&mut darts, node, index)?;
+            }
         }
-        let index = darts.count;
-        let slot = darts.units.get_mut(index).ok_or(DartError::TooMany)?;
-        *slot = Some(Dart { base, size });
-        darts.count += 1;
-        mappers(&mut darts, node, index)?;
+        // Several DART windows: each is described, but the ADT does not say
+        // which one the stream of a mapper is on, so no mapper is taken.
+        darts.left_out += usize::from(!one);
     }
     Ok(darts)
 }
 
-/// The window of a DART node that is the DART itself, None to leave the
-/// node out, or why its `instance` is read wrongly.
-fn dart_window(instance: Option<&[u8]>, windows: usize) -> Result<Option<usize>, DartError> {
+/// The windows of a DART node that are DARTs, one bit each; None to leave
+/// a node of several windows and no `instance` out; or why its `instance`
+/// is read wrongly.
+fn dart_windows(instance: Option<&[u8]>, windows: usize) -> Result<Option<u32>, DartError> {
     let Some(inst) = instance else {
-        return Ok((windows == 1).then_some(0));
+        return Ok((windows == 1).then_some(1));
     };
-    if inst.len() != 16 * windows {
+    if inst.len() != 16 * windows || windows > 32 {
         return Err(DartError::Instance);
     }
-    let mut darts =
-        inst.chunks_exact(16).enumerate().filter(|(_, e)| e[..4] == *b"TRAD").map(|(i, _)| i);
-    match (darts.next(), darts.next()) {
-        (Some(w), None) => Ok(Some(w)),
-        (Some(_), Some(_)) => Ok(None),
-        (None, _) => Err(DartError::Instance),
+    let mask = inst
+        .chunks_exact(16)
+        .enumerate()
+        .filter(|(_, e)| e[..4] == *b"TRAD")
+        .fold(0u32, |m, (i, _)| m | 1 << i);
+    if mask == 0 {
+        return Err(DartError::Instance);
     }
+    Ok(Some(mask))
 }

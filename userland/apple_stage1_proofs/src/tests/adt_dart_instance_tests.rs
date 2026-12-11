@@ -2,7 +2,7 @@
 //! A DART node windows as its `instance` names them, in the shapes the
 //! The ADT of M5 has: the one DART window is used whatever its neighbours
 //! (`DAPF`, `SMMU`, `PSWR`), so MTP DART and mapper are kept; a node of
-//! several DART windows is left out with its mappers; an `instance` not 16
+//! several DART windows has each described and no mapper taken; an `instance` not 16
 //! bytes a window, or naming no DART, refuses every DART.
 
 use super::adt_dart_tests::{adt_with, dart_named, mapper};
@@ -37,16 +37,18 @@ fn the_dart_window_is_used_beside_a_dapf_and_power_windows() {
 }
 
 #[test]
-fn several_dart_windows_leave_the_node_and_its_mappers_out() {
+fn several_dart_windows_are_each_described_and_no_mapper_taken() {
     let usb = dart_named(
         "dart-usb0",
         0x0_7480_0000,
         4,
-        Some(&[DART, DART, b"PSWR", b"PSWR"]),
+        Some(&[b"DART", b"DART", b"PSWR", b"PSWR"]),
         vec![mapper("m", 0x60, 1)],
     );
     let d = find(&Adt::new(&adt_with(vec![usb])).unwrap()).unwrap();
-    assert_eq!((d.count, d.left_out, d.resolve(0x60)), (0, 1, None));
+    assert_eq!((d.count, d.left_out, d.resolve(0x60)), (2, 1, None));
+    assert_eq!(d.units[0], Some(Dart { base: 0x2_8480_0000, size: 0x4000 }), "the LLT instance");
+    assert_eq!(d.units[1], Some(Dart { base: 0x2_8480_4000, size: 0x4000 }), "the BLK instance");
 }
 
 #[test]

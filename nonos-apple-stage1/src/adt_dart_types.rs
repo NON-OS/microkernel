@@ -18,8 +18,9 @@
 
 use crate::adt::AdtError;
 
-/// DARTs and mappers kept. An Apple M5 Mac has 29 DARTs and 109 mappers.
-pub const MAX_DARTS: usize = 32;
+/// DARTs and mappers kept. An Apple M5 Mac has 36 DART instances in 29
+/// nodes, and 109 mappers.
+pub const MAX_DARTS: usize = 40;
 pub const MAX_MAPPERS: usize = 160;
 /// Streams on a t8110 DART.
 pub const STREAMS: u32 = 256;
@@ -66,8 +67,8 @@ pub struct Darts {
     pub count: usize,
     pub mappers: [Option<Mapper>; MAX_MAPPERS],
     pub mapper_count: usize,
-    /// DARTs left out: several DART windows, or several windows and no
-    /// `instance` to name them.
+    /// Nodes whose mappers were left out (several DART windows) or that
+    /// were left out whole (several windows and no `instance`).
     pub left_out: usize,
 }
 

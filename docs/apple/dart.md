@@ -124,11 +124,13 @@ the tree of the kernel. Every DART on the M5 has three to eight register
 windows, named by its `instance` property: 16 bytes a window, a fourcc
 stored byte-reversed, an index and an 8-byte name. Beside the DART window
 are power-state windows (`PSWR`) and on some a DMA address filter
-(`DAPF`) or an `SMMU` window. The stage uses the one DART window. A node
-with several DART windows (`dart-usb0` and `-usb1`, `dart-ave`,
-`dart-isp`, `dart-ane`) is left out with its mappers until a device class
-says which instance it uses; so is a node of several windows and no
-`instance`. An `instance` not 16 bytes a window, or naming no DART window,
+(`DAPF`) or an `SMMU` window. The stage uses the DART windows: a node
+with several (`dart-usb0` and `-usb1`, `dart-ave`, `dart-isp`,
+`dart-ane`) has each described as a DART of its own, 36 instances on the
+M5, but none of its mappers is taken until a device class says which
+instance a stream is on. A node of several windows and no `instance` is
+left out. A window whose end runs past the address space refuses every
+DART, as the finder of the kernel refuses it. An `instance` not 16 bytes a window, or naming no DART window,
 refuses every DART.
 
 ### DARTs of several DART windows (row A-9a)
@@ -148,7 +150,7 @@ second window and differ on the first:
 The plan, in its own commits:
 
 1. The stage describes each DART window of such a node as its own DART
-   in the tree of the kernel, with its own phandle.
+   in the tree of the kernel, with its own phandle. Done.
 2. A device behind one names every instance it uses in `iommus`, as
    The tree of Asahi does. The kernel `iommus` reader takes several units
    (today it refuses them), and the broker attaches every stream on every
