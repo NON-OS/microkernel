@@ -15,7 +15,8 @@ must go. A descriptor that named the wrong domain, or the wrong granularity,
 would flush someone else entries and leave the stale ones live. The theorem:
 `iotlb_domain` builds a descriptor of type IOTLB (2) with domain-selective
 granularity (2), the domain ID in bits 31:16 exactly, the drain bits as asked,
-and an upper quadword of zero.
+and an upper quadword of zero; and `iotlb_global` builds the global flush,
+type IOTLB with global granularity (1).
 -/
 
 import NonosExtraction.ModArchX8664IommuUnitQueueDescriptor.Funs
@@ -84,6 +85,23 @@ theorem iotlb_domain_names_the_domain (did : Std.U16) (dr dw : Bool) :
       Bool.false_eq_true, if_false, if_true]
      exact finish did _ (low _ _) rfl (by decide) (by decide) (by decide))
 
+/-- **The global flush is type IOTLB with global granularity.** -/
+theorem iotlb_global_is_global (dr dw : Bool) :
+    arch.x86_64.iommu.unit.queue.descriptor.iotlb_global dr dw =
+      ok (Array.make 2#usize
+        [⟨BitVec.ofNat 64 (0x12 + (if dr then 0x80 else 0) + (if dw then 0x40 else 0))⟩, 0#u64]
+        (by simp)) := by
+  have s14 : (1#u64 <<< 4#i32) = ok 16#u64 := by rfl
+  have s16 : (1#u64 <<< 6#i32) = ok 64#u64 := by rfl
+  have s17 : (1#u64 <<< 7#i32) = ok 128#u64 := by rfl
+  cases dr <;> cases dw <;>
+    (unfold arch.x86_64.iommu.unit.queue.descriptor.iotlb_global
+     simp only [lift, bind_tc_ok, arch.x86_64.iommu.unit.queue.descriptor.GRANULARITY_GLOBAL,
+      arch.x86_64.iommu.unit.queue.descriptor.TYPE_IOTLB, s14, s16, s17,
+      Bool.false_eq_true, if_false, if_true]
+     rfl)
+
 #print axioms NonosExtraction.IotlbDescriptor.iotlb_domain_names_the_domain
+#print axioms NonosExtraction.IotlbDescriptor.iotlb_global_is_global
 
 end NonosExtraction.IotlbDescriptor
