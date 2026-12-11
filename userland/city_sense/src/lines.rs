@@ -50,16 +50,16 @@ pub struct Refused<'a> {
 /// The refusal a `[CAP-DENY]` or `[CAP-KILL]` line reports; a line without
 /// either is none, and one with either that does not read is named.
 /// A syscall the kernel refused, from a `[CAP-DENY]` or `[CAP-KILL]` line.
-/// An IPC send the kernel refused is written as a `[CAP-DENY]` line too,
-/// naming the target it was sent to and no syscall. The event log refusal
-/// record is a syscall (abi/event_log.md), so such a line is known and
-/// not one of these, rather than one that does not read.
+/// An IPC send or a name lookup the kernel refused is written as a
+/// `[CAP-DENY]` line too, naming the target and no syscall. The event log
+/// refusal record is a syscall (abi/event_log.md), so such a line is
+/// known and not one of these, rather than one that does not read.
 pub fn refusal(line: &str) -> Result<Option<Refused<'_>>, &'static str> {
     let killed = line.contains("[CAP-KILL]");
     if !killed && !line.contains("[CAP-DENY]") {
         return Ok(None);
     }
-    if !killed && line.contains(" ipc to ") {
+    if !killed && (line.contains(" ipc to ") || line.contains(" lookup ")) {
         return Ok(None);
     }
     refused(line, killed).map(Some).ok_or("a capability refusal line that does not read")

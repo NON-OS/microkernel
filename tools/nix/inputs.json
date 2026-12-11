@@ -6182,6 +6182,7 @@
    "src/services/registry/displays.rs",
    "src/syscall/microkernel/ipc/wait_rule.rs",
    "userland/app_skeleton/src/setup/backing.rs",
+   "userland/capsule_about/Capsule.mk",
    "userland/capsule_boot_splash/src/surface.rs",
    "userland/capsule_boot_splash/src/warning.rs",
    "userland/capsule_desktop_shell/src/compositor_client/present_body.rs",

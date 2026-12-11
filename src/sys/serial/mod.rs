@@ -27,3 +27,8 @@ mod who;
 pub use core::init;
 pub use line::Line;
 pub use print::{line, line_unkept, passthrough, print, println};
+
+/// A process name as the console shows it (who.rs).
+pub(crate) fn shown_name(name: &[u8]) -> &[u8] {
+    who::shown(name, cfg!(feature = "capsule-serial-debug"))
+}

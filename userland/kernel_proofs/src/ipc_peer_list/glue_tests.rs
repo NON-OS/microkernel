@@ -47,10 +47,18 @@ fn every_started_send_asks_the_list_and_says_a_refusal() {
     let local = at(CHECK, "if peers_local::held_from(target) {");
     let signed = at(CHECK, "if !super::peers_signed::admits_send(target) {");
     let lookup = at(CHECK, "let ep = lookup_service(target);");
-    assert!(local < signed && signed < lookup && lookup < usize::MAX, "by name, before anything else");
+    assert!(
+        local < signed && signed < lookup && lookup < usize::MAX,
+        "by name, before anything else"
+    );
     assert!(INBOX.contains("caller_may_answer_pid(dest) && super::peers_signed::admits_pid(dest)"));
-    assert_eq!(SIGNED.matches("\"[CAP-DENY]").count(), 3, "by lookup, by name and by pid, each said");
-    assert!(SIGNED.contains("[CAP-DENY] pid={} lookup {}: not on its signed peer list"));
+    assert_eq!(
+        SIGNED.matches("\"[CAP-DENY]").count(),
+        3,
+        "by lookup, by name and by pid, each said"
+    );
+    assert!(SIGNED.contains("[CAP-DENY] pid={} ({}) lookup {}: not on its signed peer list"));
+    assert!(SIGNED.contains("ipc to pid {} ({}): serves nothing"), "both ends named");
     assert!(LOOKUP.contains("signed_list_lookup(name)"), "a lookup learns only listed names");
 }
 

@@ -18,11 +18,12 @@
 //! process beside the lists of the kernel (peers.rs). The spawn gate took it
 //! from the verified manifest; a process with none, started by the kernel
 //! or from a v3 manifest a development kernel admitted, is not held to one.
-//! A refused send says so with a `[CAP-DENY]` line.
+//! A refused send says so with a `[CAP-DENY]` line naming the processes.
 
 use alloc::string::String;
 use alloc::sync::Arc;
 
+use super::deny_name::named;
 use super::lookup_service;
 use super::peer_rule::admits;
 use super::peers_check::{caller_group, caller_owns};
@@ -51,7 +52,13 @@ pub(crate) fn admits_lookup(target: &str) -> bool {
         return true;
     }
     let pid = crate::process::current_pid().unwrap_or(0);
-    crate::log::warn!("[CAP-DENY] pid={} lookup {}: not on its signed peer list", pid, target);
+    let who = named(pid);
+    crate::log::warn!(
+        "[CAP-DENY] pid={} ({}) lookup {}: not on its signed peer list",
+        pid,
+        who,
+        target
+    );
     false
 }
 
@@ -61,7 +68,13 @@ pub(crate) fn admits_send(target: &str) -> bool {
         return true;
     }
     let pid = crate::process::current_pid().unwrap_or(0);
-    crate::log::warn!("[CAP-DENY] pid={} ipc to {}: not on its signed peer list", pid, target);
+    let who = named(pid);
+    crate::log::warn!(
+        "[CAP-DENY] pid={} ({}) ipc to {}: not on its signed peer list",
+        pid,
+        who,
+        target
+    );
     false
 }
 
@@ -78,9 +91,11 @@ pub(crate) fn admits_pid(dest: u32) -> bool {
     }
     let pid = crate::process::current_pid().unwrap_or(0);
     crate::log::warn!(
-        "[CAP-DENY] pid={} ipc to pid {}: serves nothing on its signed peer list",
+        "[CAP-DENY] pid={} ({}) ipc to pid {} ({}): serves nothing on its signed peer list",
         pid,
-        dest
+        named(pid),
+        dest,
+        named(dest)
     );
     false
 }

@@ -69,6 +69,8 @@ fn a_refused_ipc_send_is_known_and_is_not_a_syscall_refusal() {
     for line in [
         "[KLOG WARN] [CAP-DENY] pid=46 ipc to net.nym needs caps 0xc, holds 0x80001959",
         "[CAP-DENY] pid=46 ipc to pid 12 fails a gate it serves, holds 0x8",
+        "[CAP-DENY] pid=28 (vfs_pool) ipc to pid 47 (app.city): serves nothing on its signed peer list",
+        "[KLOG WARN] [CAP-DENY] pid=8 (compositor) lookup driver.hv_synthvid0: not on its signed peer list",
     ] {
         assert_eq!(refusal(line), Ok(None), "{line}");
     }
