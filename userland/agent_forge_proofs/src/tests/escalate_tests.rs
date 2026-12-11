@@ -1,0 +1,47 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! A task that repeats a failed change asks the larger coder `coder_up`
+//! names from then on; without one, or before a repeat, the coder is the
+//! own of the role. The larger coder sees the failure without the code that
+//! failed.
+
+use crate::project::{config, run, script, BAD, GOOD};
+
+fn coders(engine: &crate::script::Script) -> Vec<String> {
+    engine.asked.iter().map(|(m, _)| m.clone()).filter(|m| m.starts_with("coder")).collect()
+}
+
+#[test]
+fn a_repeat_escalates_to_the_larger_coder() {
+    let mut cfg = config(false);
+    cfg.coder_up = Some("coder-up".into());
+    // The first coder only ever writes the bad script; the larger one fixes it.
+    let mut engine = script(&[BAD]).answer("coder-up", GOOD);
+    let (outcome, _dir) = run(&mut engine, &cfg);
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    assert_eq!(coders(&engine), ["coder", "coder", "coder-up"]);
+    let up = engine.shown("coder-up").concat();
+    assert!(up.contains("same change as an attempt that failed"), "{up}");
+    assert!(!up.contains("echo $(($1 - $2))"), "the failing code is not shown: {up}");
+}
+
+#[test]
+fn without_coder_up_the_coder_stays() {
+    let mut engine = script(&[BAD, BAD, GOOD]);
+    let (outcome, _dir) = run(&mut engine, &config(false));
+    assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
+    assert_eq!(coders(&engine), ["coder", "coder", "coder"]);
+}

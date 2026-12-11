@@ -31,18 +31,20 @@ use super::args::Args;
 
 const ROLES: [&str; 4] = ["planner", "coder", "tester", "reviewer"];
 
-/// One line per role: `<role> <model> <engine> <file sha256> <adapter sha256 or ->`.
-pub fn pins(a: &Args, models: &[String; 4]) -> Result<String, String> {
+/// One line per role: `<role> <model> <engine> <file sha256> <adapter sha256 or ->`,
+/// and a `coder-up` line for the coder a repeated failure escalates to.
+pub fn pins(a: &Args, models: &[String; 4], up: Option<&str>) -> Result<String, String> {
     let list = fs::read_to_string(a.need("models")?).map_err(|e| e.to_string())?;
     let lines: Vec<Vec<&str>> = (list.lines())
         .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
         .map(|l| l.split_whitespace().collect())
         .collect();
     let mut out = String::new();
-    for (role, model) in ROLES.iter().zip(models) {
+    let up = up.map(|m| ("coder-up", m));
+    for (role, model) in ROLES.iter().copied().zip(models.iter().map(String::as_str)).chain(up) {
         let line = lines
             .iter()
-            .find(|l| l.first() == Some(&model.as_str()))
+            .find(|l| l.first() == Some(&model))
             .ok_or(format!("the {role}'s model {model} is not in the models file"))?;
         let (engine, file, adapter) = match line.as_slice() {
             [_, "tide", path] => ("tide", *path, None),

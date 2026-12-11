@@ -71,11 +71,16 @@ impl<E: Engine> Work<'_, '_, E> {
         messages: &[Message],
     ) -> Result<Step<String>, ForgeError> {
         let since = Instant::now();
+        let repeats = self.rec.project().runs[usize::from(i)].repeats;
+        let model = match (&self.cfg.coder_up, role) {
+            (Some(up), Role::Coder) if repeats > 0 => up,
+            _ => &self.cfg.models[role as usize],
+        };
         let ask = Ask {
-            model: &self.cfg.models[role as usize],
+            model,
             messages,
             max_tokens: self.cfg.answer_tokens[role as usize],
-            temperature_milli: heat(n, self.rec.project().runs[usize::from(i)].repeats),
+            temperature_milli: heat(n, repeats),
             seed: self.cfg.seed + u64::from(n),
         };
         let (text, tokens, (receipt, session)) = match self.engine.ask(&ask) {

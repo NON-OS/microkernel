@@ -26,8 +26,8 @@ use agent_graph::hash::unhex;
 use nonos_hash::sha256;
 
 use super::args::Args;
+use super::config::config;
 use super::machine::keyring;
-use super::run::config;
 use crate::bench::{pack as write, Pack};
 use crate::purse::{signed_json, Keyring, Statement, SCORE};
 

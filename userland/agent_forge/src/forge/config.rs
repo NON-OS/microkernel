@@ -26,6 +26,9 @@ use crate::purse::Machine;
 pub struct Config {
     /// The model of each role, in `Role::ALL` order.
     pub models: [String; 4],
+    /// The coder a task asks once it has repeated a failed change: a larger
+    /// model, where the first one keeps writing the same wrong code.
+    pub coder_up: Option<String>,
     /// The limit of each task.
     pub limit: Allowance,
     /// Whether testers add tests to each green change.
@@ -58,6 +61,7 @@ impl Config {
         limit.set(Unit::Attempts, 4);
         Config {
             models,
+            coder_up: None,
             limit,
             testers: true,
             answer_tokens: [240, 1500, 800, 400],

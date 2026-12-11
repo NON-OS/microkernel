@@ -20,24 +20,15 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use agent_graph::hash::{hex, unhex};
-use agent_graph::Unit;
 
 use super::args::Args;
 use super::base::read_base;
-use super::machine::{keyring, machine};
+use super::config::config;
+use super::machine::keyring;
 use super::pins::{lock, pins};
 use super::project::{read_project, seal_root_of};
 use crate::engine::{Engines, Llama, ModelFile, Tide};
-use crate::forge::{resume_project, run_project, run_shown, shown, Config, Order, Outcome};
-
-/// The roles' models when no flag names them: DeepSeek plans and reviews,
-/// Qwen codes and tests.
-const ROLES: [(&str, &str); 4] = [
-    ("planner", "deepseek-coder-1.3b"),
-    ("coder", "qwen2.5-coder-1.5b"),
-    ("tester", "qwen3-1.7b"),
-    ("reviewer", "deepseek-coder-1.3b"),
-];
+use crate::forge::{resume_project, run_project, run_shown, shown, Order, Outcome};
 
 /// The engines over the models a `--models` file lists, one per line:
 /// `<name> <gguf>` or `<name> <gguf> <lora gguf>` for the server of llama.cpp, and
@@ -76,23 +67,6 @@ pub fn engine(a: &Args) -> Result<Engines, String> {
     Ok(Engines { llama, tide: Tide::new(tide, threads as usize)? })
 }
 
-pub fn config(a: &Args) -> Result<Config, String> {
-    let models = ROLES.map(|(role, default)| a.get(role).unwrap_or(default).to_string());
-    let mut cfg = Config::new(models);
-    cfg.testers = a.get("testers") != Some("off");
-    cfg.machine = machine(a)?;
-    cfg.tools =
-        a.get("tools").map(|t| t.split(',').map(PathBuf::from).collect()).unwrap_or_default();
-    for (flag, unit) in
-        [("attempts", Unit::Attempts), ("tokens", Unit::Tokens), ("wall", Unit::Wall)]
-    {
-        if let Some(v) = a.get(flag) {
-            cfg.limit.set(unit, v.parse().map_err(|_| format!("--{flag} is a number"))?);
-        }
-    }
-    Ok(cfg)
-}
-
 /// The run, once `--approve` names the seal root of the tests of the project: the
 /// the one approval of user, after reading them. A project the town hall laid
 /// out is built by the plan the hall showed. With `--resume on`, a run left
@@ -116,7 +90,7 @@ pub fn run(a: &Args, project: &Path, dir: &Path) -> Result<Outcome, String> {
     let order = Order { project: &name, prompt: &prompt, seals: &seals, approver, base: &base };
     let keyring = &mut keyring(a)?;
     let resume = a.get("resume") == Some("on") && dir.join("log.ntge").exists();
-    lock(dir, &pins(a, &cfg.models)?, resume)?;
+    lock(dir, &pins(a, &cfg.models, cfg.coder_up.as_deref())?, resume)?;
     match (resume, shown(project)) {
         (true, _) => resume_project(&mut engine, keyring, &cfg, dir, &order),
         (false, true) => run_shown(&mut engine, keyring, &cfg, (project, dir), &order),

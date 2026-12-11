@@ -21,8 +21,9 @@ use std::fs;
 use std::path::Path;
 
 use super::args::Args;
+use super::config::config;
 use super::pins::{keep_pins, pins};
-use super::run::{config, engine};
+use super::run::engine;
 use crate::forge::{hall as town_hall, write_spec, HALL};
 
 pub fn spec(a: &Args, prompt_file: &Path, project: &Path) -> Result<String, String> {
@@ -37,6 +38,6 @@ pub fn hall(a: &Args, goal_file: &Path, project: &Path) -> Result<String, String
     let goal =
         fs::read_to_string(goal_file).map_err(|e| format!("{}: {e}", goal_file.display()))?;
     let cfg = config(a)?;
-    keep_pins(&project.join(HALL), &pins(a, &cfg.models)?)?;
+    keep_pins(&project.join(HALL), &pins(a, &cfg.models, cfg.coder_up.as_deref())?)?;
     town_hall(&mut engine(a)?, &cfg, &goal, project)
 }
