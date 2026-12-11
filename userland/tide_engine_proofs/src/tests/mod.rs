@@ -33,6 +33,7 @@ mod models;
 mod moe;
 mod owned;
 mod prefix;
+mod prune;
 mod quant_k;
 mod quant_q5;
 mod quant_q8;

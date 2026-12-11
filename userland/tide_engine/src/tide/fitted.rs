@@ -62,6 +62,28 @@ impl Profile {
 }
 
 /// Per layer, the experts a fitted model keeps in memory, ascending.
+impl Profile {
+    /// Each layer `k` most chosen experts, in ascending order; among
+    /// equals, the lower. A layer no row routed through keeps none.
+    pub fn top(&self, k: usize) -> Fitted {
+        let keep = self
+            .counts
+            .iter()
+            .map(|c| {
+                if c.iter().all(|n| *n == 0) {
+                    return Vec::new();
+                }
+                let mut order: Vec<usize> = (0..c.len()).collect();
+                order.sort_by(|a, b| c[*b].cmp(&c[*a]).then(a.cmp(b)));
+                let mut kept: Vec<usize> = order.into_iter().take(k).collect();
+                kept.sort_unstable();
+                kept
+            })
+            .collect();
+        Fitted { keep }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Fitted {
     pub keep: Vec<Vec<usize>>,

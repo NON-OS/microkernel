@@ -28,6 +28,8 @@ pub struct Gguf {
     /// The file bytes up to the data section; every range points here.
     pub(super) head: Vec<u8>,
     pub(super) meta: Vec<(Range<usize>, Value)>,
+    /// The whole bytes of each metadata entry, key, type and value, in order.
+    pub(super) entries: Vec<Range<usize>>,
     pub tensors: Vec<TensorInfo>,
     pub data_start: u64,
 }
@@ -46,17 +48,19 @@ impl Gguf {
         }
         let n_tensors = c.u64()?;
         let n_meta = c.u64()?;
-        let mut meta = Vec::new();
+        let (mut meta, mut entries) = (Vec::new(), Vec::new());
         for _ in 0..n_meta {
+            let start = c.at;
             let key = c.string()?;
             let kind = Value::read_kind(&mut c)?;
             meta.push((key, Value::read(&mut c, kind)?));
+            entries.push(start..c.at);
         }
         let mut tensors = Vec::new();
         for _ in 0..n_tensors {
             tensors.push(TensorInfo::read(&mut c)?);
         }
-        let mut file = Gguf { head: bytes[..c.at].to_vec(), meta, tensors, data_start: 0 };
+        let mut file = Gguf { head: bytes[..c.at].to_vec(), meta, entries, tensors, data_start: 0 };
         let align = match file.get(b"general.alignment") {
             Some(Value::Int(a)) if *a > 0 && (*a as u64).is_power_of_two() => *a as u64,
             None => DEFAULT_ALIGNMENT,

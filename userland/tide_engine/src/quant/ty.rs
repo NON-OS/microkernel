@@ -38,6 +38,18 @@ impl GgmlType {
         })
     }
 
+    /// The number of the type in a GGUF file.
+    pub fn code(self) -> u32 {
+        match self {
+            GgmlType::F32 => 0,
+            GgmlType::F16 => 1,
+            GgmlType::Q5_0 => 6,
+            GgmlType::Q8_0 => 8,
+            GgmlType::Q4K => 12,
+            GgmlType::Q6K => 14,
+        }
+    }
+
     /// Values per block and bytes per block.
     pub fn block(self) -> (usize, usize) {
         match self {

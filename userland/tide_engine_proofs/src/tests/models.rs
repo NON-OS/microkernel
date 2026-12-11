@@ -75,6 +75,9 @@ fn the_catalogue_is_the_model_set() {
     let parts = files(&coder.digest().unwrap()).unwrap();
     assert_eq!(parts.len(), 3);
     assert!(parts.iter().all(|p| p.tier == "coder-32b"));
-    assert!(files(&parts[1].digest().unwrap()).is_none(), "a split model is named by its first part");
+    assert!(
+        files(&parts[1].digest().unwrap()).is_none(),
+        "a split model is named by its first part"
+    );
     assert!(files(&[0; 32]).is_none());
 }

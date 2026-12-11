@@ -20,12 +20,15 @@
 mod cursor;
 mod file;
 mod lookup;
+mod prune;
+mod rewrite;
 mod split;
 mod tensor;
 mod value;
 
 pub use cursor::GgufError;
 pub use file::Gguf;
+pub use rewrite::{Piece, Rewrite};
 pub use split::PART_ALIGN;
 pub use tensor::TensorInfo;
 pub use value::{Value, ValueKind};
