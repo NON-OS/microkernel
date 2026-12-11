@@ -14,13 +14,15 @@ from `nonos_hash`.
 - `calls`: calldata for `list`, `claimBounty`, `buy`, `buyEscrowed` and
   `register`, with the selectors settle_proto kinds 21, 22, 25 and 27
   admit.
+- `nevl`: the body of the NEVL v1 `wallet` record (kind 0x0601, the City
+  `abi/event_log.md`) that NOX writes for each work-contract event.
 - `abi`: the head and tail encoding those calls need.
 
 ## Tests
 
 `tests/parity.rs` computes every id and call for fixed inputs and holds
 them equal to `tests/fixtures/work_calls.txt`.
-`contracts/nox-work/test/unit/WorkParity.t.sol` holds the contracts' own
+`nox/package/contracts/test/unit/WorkParity.t.sol` holds the contracts' own
 `Ids` and `abi.encodeCall` to the same file, so a drift on either side
 fails a test.
 

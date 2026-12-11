@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The body of a NEVL v1 `wallet` record (abi/event_log.md, kind
-//! 0x0601), the record written for each work-contract event a machine is
+//! The body of a NEVL v1 `wallet` record (the City abi/event_log.md,
+//! kind 0x0601), the record NOX writes for each work-contract event a machine is
 //! party to (nox/package/contracts/spec/JURY-EVIDENCE.md). NEVL is
 //! little-endian, unlike the contracts' words.
 

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The body of the wallet record, byte for byte as the NEVL v1 table lays out
+//! The body of the wallet record, byte for byte as the NEVL v1 table of the City lays out
 //! kind 0x0601: op u8, amount u128 LE, counterparty, receipt, u16 LE text.
 
 use nonos_nox_work::nevl::{wallet_body, WalletOp, MAX_MEMO, WALLET_KIND};

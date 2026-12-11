@@ -25,6 +25,15 @@ and NOX are described in
 The crate names no payee. The broker checks a payment against the payee the
 signed listing names and the token `nonos_nox_config` names.
 
+## Where it stands
+
+No capsule links this crate, and none is planned for NOX. What it was for
+is served elsewhere: a use paid as it happens is a meter voucher on a
+NoxWorkSettlement channel (`nonos_nox_meter`, PAY), and a tool bought
+once is a Work sale (nox/package/contracts/spec/INSTALL-GATE.md). The meter
+holds no Ed25519 key and reads no NXL1 record. Whether to retire this
+crate is the decision of the owner; until then it is kept building and tested.
+
 ## Tests
 
 14 host tests in `src/tests.rs`, which sign with `ed25519-dalek` as a
