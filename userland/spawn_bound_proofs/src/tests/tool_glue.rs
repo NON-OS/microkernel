@@ -28,10 +28,11 @@ fn the_run_path_checks_before_every_spawn() {
     assert!(linux < at("super::linux_terminal::run(argv)"));
     assert!(linux < at("run_qwen_for_caller(argv)"));
     assert!(at("ifname==LINUX_TOOL||name==QWEN_TOOL{") < linux);
-    let tool = at("lettool=embedded(name)?;super::bound::check(tool.manifest,tool.caps,name)?;letpid=spawn(&tool,argv)?;");
+    let tool = at("lettool=embedded(name)?;super::bound::check(tool.manifest,tool.caps,name)?;letpid=spawn(&tool,argv).inspect_err(");
     assert!(tool < at("pubfnrun_embedded_for_kernel("), "run_named checks before its spawn");
     assert!(!code.contains("LINUX_NET_TOOL") && !code.contains("run_net("), "no network role");
-    let fetch = at("super::bound::check(super::model_fetch::MANIFEST,super::model_fetch::CAPS,name)?;");
+    let fetch =
+        at("super::bound::check(super::model_fetch::MANIFEST,super::model_fetch::CAPS,name)?;");
     assert!(fetch < at("super::model_fetch::run_for_caller(argv)"));
     assert_eq!(code.matches("bound::check(").count(), 3);
 }
@@ -46,7 +47,8 @@ fn only_init_s_self_test_takes_the_kernel_run() {
     let syscall = include_str!("../../../../src/syscall/microkernel/tool_run.rs");
     assert!(syscall.contains("tool_capsules::run_named(") && !syscall.contains("for_kernel"));
     let init = include_str!("../../../../src/userspace/init/entry.rs");
-    let selftest = init.split("#[cfg(feature = \"nonos-tool-selftest\")]\nfn run_tool_selftest()").nth(1);
+    let selftest =
+        init.split("#[cfg(feature = \"nonos-tool-selftest\")]\nfn run_tool_selftest()").nth(1);
     let body = selftest.expect("init's self-test").split("\n}\n").next().unwrap();
     assert!(body.contains("run_embedded_for_kernel(service, argv)"));
     assert_eq!(init.matches("run_embedded_for_kernel").count(), 1, "init calls it there only");
