@@ -23,8 +23,6 @@ ModHardwareBootCensusRule/Funs hardware.boot_census.rule.census.closure_1.Insts.
 ModHardwareBrokerAcpiCpuStore/Funs hardware.broker.acpi.cpu_store.thermal_limit.set
 ModInterruptsTimerHooks/Funs interrupts.timer.hooks.clear_tick_hook
 ModInterruptsTimerHooks/Funs interrupts.timer.hooks.invoke_hook
-ModLogBackendRamBuffer/Funs log.backend.ram_buffer.RamBufferBackend.get_entries
-ModLogBackendRamBuffer/Funs log.backend.ram_buffer.RamBufferBackend.get_recent
 ModLogBackendRamBuffer/Funs log.backend.ram_buffer.RamBufferBackend.wipe
 ModMemoryLayoutManagerState/Funs memory.layout.manager.state.kernel_end
 ModMemoryLayoutManagerState/Funs memory.layout.manager.state.kernel_sections

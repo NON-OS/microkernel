@@ -24,7 +24,7 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 14 awaiting Aeneas support, none awaiting a
+Totals: 21 trusted and stated, 12 awaiting Aeneas support, none awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
 
@@ -59,6 +59,13 @@ pub fn any_eq(l: &[&str], x: &str) -> bool {
     found
 }
 ```
+
+`RamBufferBackend::get_entries` and `get_recent` left the hole list
+translated. Each bound a reference into an element of the entry array
+(`if let Some(ref entry) = self.buf[idx]`), which Aeneas could not
+translate; both now read the element through `at`, which returns a copy,
+and `get_recent` stops with a flag instead of `break`, which Aeneas could
+not join. The entries returned, and their order, are the same.
 
 ## Not extracted
 
@@ -99,8 +106,6 @@ so no extracted module reaches `all` and nothing about it is proved.
 | `hardware.broker.acpi.cpu_store.thermal_limit.set` | `src/hardware/broker/acpi/thermal_limit.rs:33` | static, atomic | trusted, stated |
 | `interrupts.timer.hooks.clear_tick_hook` | `src/interrupts/timer/hooks.rs:33` | static | trusted, stated |
 | `interrupts.timer.hooks.invoke_hook` | `src/interrupts/timer/hooks.rs:39` | fn pointer | trusted, stated |
-| `log.backend.ram_buffer.RamBufferBackend.get_entries` | `src/log/backend/ram_buffer.rs:33` | borrow into an array element | Aeneas support |
-| `log.backend.ram_buffer.RamBufferBackend.get_recent` | `src/log/backend/ram_buffer.rs:46` | borrow into an array element | Aeneas support |
 | `log.backend.ram_buffer.RamBufferBackend.wipe` | `src/log/backend/ram_buffer.rs:71` | raw pointer | trusted, stated |
 | `memory.layout.manager.state.kernel_end` | `src/memory/layout/manager/state.rs:92` | linker static | trusted, stated |
 | `memory.layout.manager.state.kernel_sections` | `src/memory/layout/manager/state.rs:47` | linker static | trusted, stated |

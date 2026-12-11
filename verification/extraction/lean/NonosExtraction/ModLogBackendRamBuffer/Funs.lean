@@ -62,26 +62,148 @@ def log.types.entry.LogEntry.Insts.CoreCloneClone.clone
   let a ← core.array.CloneArray.clone core.clone.CloneU8 self.hash
   ok { ts := i, cpu := i1, sev := s, msg := s1, hash := a }
 
+/-- Trait implementation: [nonos_m_log_backend_ram_buffer::log::types::entry::{impl core::clone::Clone for nonos_m_log_backend_ram_buffer::log::types::entry::LogEntry}]
+    Source: 'src/log/types/../../../../../../../src/log/types/entry.rs', lines 19:9-19:14 -/
+@[reducible]
+def log.types.entry.LogEntry.Insts.CoreCloneClone : core.clone.Clone
+  log.types.entry.LogEntry := {
+  clone := log.types.entry.LogEntry.Insts.CoreCloneClone.clone
+}
+
+/-- [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::at]:
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 35:4-37:5 -/
+def log.backend.ram_buffer.RamBufferBackend.at
+  (self : log.backend.ram_buffer.RamBufferBackend) (idx : Std.Usize) :
+  Result (Option log.types.entry.LogEntry)
+  := do
+  let o ← Array.index_usize self.buf idx
+  core.option.Option.Insts.CoreCloneClone.clone
+    log.types.entry.LogEntry.Insts.CoreCloneClone o
+
+/-- [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::get_entries]: loop body 0:
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 42:8-47:9
+    Visibility: public -/
+@[rust_loop_body]
+def log.backend.ram_buffer.RamBufferBackend.get_entries_loop.body
+  (self : log.backend.ram_buffer.RamBufferBackend)
+  (iter : core.ops.range.Range Std.Usize)
+  (entries : alloc.vec.Vec log.types.entry.LogEntry) :
+  Result (ControlFlow ((core.ops.range.Range Std.Usize) × (alloc.vec.Vec
+    log.types.entry.LogEntry)) (alloc.vec.Vec log.types.entry.LogEntry))
+  := do
+  let (o, iter1) ←
+    core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
+  match o with
+  | none => ok (done entries)
+  | some i =>
+    let i1 ← self.head + i
+    let idx ← i1 % log.backend.ram_buffer.RAM_BUF_SIZE
+    let o1 ← log.backend.ram_buffer.RamBufferBackend.at self idx
+    match o1 with
+    | none => ok (cont (iter1, entries))
+    | some entry =>
+      let entries1 ← alloc.vec.Vec.push entries entry
+      ok (cont (iter1, entries1))
+
+/-- [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::get_entries]: loop 0:
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 42:8-47:9
+    Visibility: public -/
+@[rust_loop]
+def log.backend.ram_buffer.RamBufferBackend.get_entries_loop
+  (iter : core.ops.range.Range Std.Usize)
+  (self : log.backend.ram_buffer.RamBufferBackend)
+  (entries : alloc.vec.Vec log.types.entry.LogEntry) :
+  Result (alloc.vec.Vec log.types.entry.LogEntry)
+  := do
+  loop
+    (fun (iter1, entries1) =>
+      log.backend.ram_buffer.RamBufferBackend.get_entries_loop.body self iter1
+      entries1)
+    (iter, entries)
+
 /-- [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::get_entries]:
-    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 33:4-44:5
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 39:4-50:5
     Visibility: public -/
 def log.backend.ram_buffer.RamBufferBackend.get_entries
   (self : log.backend.ram_buffer.RamBufferBackend) :
   Result (alloc.vec.Vec log.types.entry.LogEntry)
   := do
-  sorry
+  let entries :=
+    alloc.vec.Vec.with_capacity log.types.entry.LogEntry
+      log.backend.ram_buffer.RAM_BUF_SIZE
+  log.backend.ram_buffer.RamBufferBackend.get_entries_loop
+    { start := 0#usize, «end» := log.backend.ram_buffer.RAM_BUF_SIZE } self
+    entries
+
+/-- [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::get_recent]: loop body 0:
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 57:8-64:9
+    Visibility: public -/
+@[rust_loop_body]
+def log.backend.ram_buffer.RamBufferBackend.get_recent_loop.body
+  (self : log.backend.ram_buffer.RamBufferBackend) (count : Std.Usize)
+  (entries : alloc.vec.Vec log.types.entry.LogEntry) (i : Std.Usize)
+  (done1 : Bool) :
+  Result (ControlFlow ((alloc.vec.Vec log.types.entry.LogEntry) × Std.Usize ×
+    Bool) (alloc.vec.Vec log.types.entry.LogEntry))
+  := do
+  if i < log.backend.ram_buffer.RAM_BUF_SIZE
+  then
+    if done1
+    then ok (done entries)
+    else
+      let i1 ← self.head + log.backend.ram_buffer.RAM_BUF_SIZE
+      let i2 ← i1 - 1#usize
+      let i3 ← i2 - i
+      let idx ← i3 % log.backend.ram_buffer.RAM_BUF_SIZE
+      let o ← log.backend.ram_buffer.RamBufferBackend.at self idx
+      let (entries1, done2) ←
+        match o with
+        | none => ok (entries, false)
+        | some entry =>
+          do
+          let entries2 ← alloc.vec.Vec.push entries entry
+          let i4 := alloc.vec.Vec.len entries2
+          ok (entries2, i4 >= count)
+      let i4 ← i + 1#usize
+      ok (cont (entries1, i4, done2))
+  else ok (done entries)
+
+/-- [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::get_recent]: loop 0:
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 57:8-64:9
+    Visibility: public -/
+@[rust_loop]
+def log.backend.ram_buffer.RamBufferBackend.get_recent_loop
+  (self : log.backend.ram_buffer.RamBufferBackend) (count : Std.Usize)
+  (entries : alloc.vec.Vec log.types.entry.LogEntry) (i : Std.Usize)
+  (done1 : Bool) :
+  Result (alloc.vec.Vec log.types.entry.LogEntry)
+  := do
+  loop
+    (fun (entries1, i1, done2) =>
+      log.backend.ram_buffer.RamBufferBackend.get_recent_loop.body self count
+      entries1 i1 done2)
+    (entries, i, done1)
 
 /-- [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::get_recent]:
-    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 46:4-61:5
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 52:4-68:5
     Visibility: public -/
 def log.backend.ram_buffer.RamBufferBackend.get_recent
   (self : log.backend.ram_buffer.RamBufferBackend) (count : Std.Usize) :
   Result (alloc.vec.Vec log.types.entry.LogEntry)
   := do
-  sorry
+  let i ←
+    lift (core.cmp.impls.OrdUsize.min count
+      log.backend.ram_buffer.RAM_BUF_SIZE)
+  let entries := alloc.vec.Vec.with_capacity log.types.entry.LogEntry i
+  let entries1 ←
+    log.backend.ram_buffer.RamBufferBackend.get_recent_loop self count entries
+      0#usize false
+  let (s, deref_mut_back) ← lift (alloc.vec.Vec.deref_mut entries1)
+  let s1 ← lift (core.slice.Slice.reverse s)
+  ok (deref_mut_back s1)
 
 /-- [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::entry_count::{impl core::ops::function::FnMut<(&'_ &'_ core::option::Option<nonos_m_log_backend_ram_buffer::log::types::entry::LogEntry>,), bool> for nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::entry_count::closure}::call_mut]:
-    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 64:31-64:46 -/
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 71:31-71:46 -/
 def
   log.backend.ram_buffer.RamBufferBackend.entry_count.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedOptionLogEntryBool.call_mut
   (c : log.backend.ram_buffer.RamBufferBackend.entry_count.closure)
@@ -92,7 +214,7 @@ def
   ok (b, c)
 
 /-- [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::entry_count::{impl core::ops::function::FnOnce<(&'_ &'_ core::option::Option<nonos_m_log_backend_ram_buffer::log::types::entry::LogEntry>,), bool> for nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::entry_count::closure}::call_once]:
-    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 64:31-64:46 -/
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 71:31-71:46 -/
 def
   log.backend.ram_buffer.RamBufferBackend.entry_count.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedOptionLogEntryBool.call_once
   (c : log.backend.ram_buffer.RamBufferBackend.entry_count.closure)
@@ -105,7 +227,7 @@ def
   ok b
 
 /-- Trait implementation: [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::entry_count::{impl core::ops::function::FnOnce<(&'_ &'_ core::option::Option<nonos_m_log_backend_ram_buffer::log::types::entry::LogEntry>,), bool> for nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::entry_count::closure}]
-    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 64:31-64:46 -/
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 71:31-71:46 -/
 @[reducible]
 def
   log.backend.ram_buffer.RamBufferBackend.entry_count.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedOptionLogEntryBool
@@ -117,7 +239,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::entry_count::{impl core::ops::function::FnMut<(&'_ &'_ core::option::Option<nonos_m_log_backend_ram_buffer::log::types::entry::LogEntry>,), bool> for nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::entry_count::closure}]
-    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 64:31-64:46 -/
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 71:31-71:46 -/
 @[reducible]
 def
   log.backend.ram_buffer.RamBufferBackend.entry_count.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedOptionLogEntryBool
@@ -131,7 +253,7 @@ def
 }
 
 /-- [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::wipe]:
-    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 71:4-90:5
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 78:4-97:5
     Visibility: public -/
 def log.backend.ram_buffer.RamBufferBackend.wipe
   (self : log.backend.ram_buffer.RamBufferBackend) :
@@ -140,7 +262,7 @@ def log.backend.ram_buffer.RamBufferBackend.wipe
   sorry
 
 /-- [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::clear]: loop body 0:
-    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 93:8-95:9
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 100:8-102:9
     Visibility: public -/
 @[rust_loop_body]
 def log.backend.ram_buffer.RamBufferBackend.clear_loop.body
@@ -162,7 +284,7 @@ def log.backend.ram_buffer.RamBufferBackend.clear_loop.body
                                back im1))
 
 /-- [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::clear]: loop 0:
-    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 93:8-95:9
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 100:8-102:9
     Visibility: public -/
 @[rust_loop]
 def log.backend.ram_buffer.RamBufferBackend.clear_loop
@@ -177,7 +299,7 @@ def log.backend.ram_buffer.RamBufferBackend.clear_loop
     (iter, back)
 
 /-- [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::clear]:
-    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 92:4-97:5
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 99:4-104:5
     Visibility: public -/
 def log.backend.ram_buffer.RamBufferBackend.clear
   (self : log.backend.ram_buffer.RamBufferBackend) :
@@ -192,7 +314,7 @@ def log.backend.ram_buffer.RamBufferBackend.clear
   ok { buf := a, head := 0#usize }
 
 /-- [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{impl nonos_m_log_backend_ram_buffer::log::backend::traits::LogBackend for nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::write]:
-    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 101:4-110:5
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 108:4-117:5
     Visibility: public -/
 def
   log.backend.ram_buffer.RamBufferBackend.Insts.Nonos_m_log_backend_ram_bufferLogBackendTraitsLogBackend.write
@@ -210,7 +332,7 @@ def
   ok { buf := a1, head := i1 }
 
 /-- Trait implementation: [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{impl nonos_m_log_backend_ram_buffer::log::backend::traits::LogBackend for nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}]
-    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 100:0-111:1 -/
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 107:0-118:1 -/
 @[reducible]
 def
   log.backend.ram_buffer.RamBufferBackend.Insts.Nonos_m_log_backend_ram_bufferLogBackendTraitsLogBackend

@@ -121,7 +121,7 @@ axiom heapless.string.String.Insts.CoreCloneClone.clone
   heapless.string.String N → Result (heapless.string.String N)
 
 /-- [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::entry_count]:
-    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 63:4-65:5
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 70:4-72:5
     Visibility: public -/
 axiom log.backend.ram_buffer.RamBufferBackend.entry_count
   : log.backend.ram_buffer.RamBufferBackend → Result Std.Usize

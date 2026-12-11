@@ -44,7 +44,7 @@ structure log.backend.ram_buffer.RamBufferBackend where
   head : Std.Usize
 
 /-- [nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::{nonos_m_log_backend_ram_buffer::log::backend::ram_buffer::RamBufferBackend}::entry_count::closure]
-    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 64:31-64:46 -/
+    Source: 'src/log/backend/../../../../../../../src/log/backend/ram_buffer.rs', lines 71:31-71:46 -/
 @[reducible]
 def log.backend.ram_buffer.RamBufferBackend.entry_count.closure := Unit
 
