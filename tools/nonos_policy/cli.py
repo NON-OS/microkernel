@@ -19,7 +19,7 @@
         --key policy_p256.pem --out boot_root.approval
     nonos-policy-approve boot-root-show --record boot_root.approval --pub policy_p256.pub.pem
 
-The key is the release's P-256 policy key, the one that approves kernels for the
+The key is the P-256 policy key of the release, the one that approves kernels for the
 device secret. Like every verb here, these never create a key.
 """
 

@@ -2,18 +2,18 @@
 # (capsules.json, kept in step by the capsule-catalogue check).
 #
 # A capsule builds exactly as nonos-mk/capsule.mk builds it: cargo build
-# --release for x86_64-nonos-user with -Zbuild-std, from the capsule's own
+# --release for x86_64-nonos-user with -Zbuild-std, from the capsule
 # directory and its own lock. The prebuilt capsules (the crates.io tools and
 # the Linux userland) take their binary from the rule that makes it.
 { pkgs, lib, pins, rustBuild, src, periodic, linuxUserland, busybox, packageMirror ? "", debMirror ? "" }:
 let
   catalogue = lib.importJSON ./capsules.json;
   userTarget = "x86_64-nonos-user";
-  # Every capsule's own crates, and the target it is built for.
+  # The crates of every capsule, and the target it is built for.
   targetJson = "userland/${userTarget}.json";
   source = dir: src.crate dir [ targetJson ];
 
-  # The standard library with NONOS's platform layer applied, which the std
+  # The standard library with the platform layer of NONOS applied, which the std
   # capsules (ripgrep, sd and the other crates.io tools) are built against.
   # toolchain/nonos-std/apply.sh patches a rustup sysroot in place; here it
   # patches a copy, so the pinned toolchain itself is never touched.
@@ -36,8 +36,8 @@ let
     sed -i 's#^PY_BIN=/usr/bin/python3#PY_BIN=python3#' $TMPDIR/nonos-std/apply.sh
     PATH=$TMPDIR/shim:$PATH bash $TMPDIR/nonos-std/apply.sh
     # rustc finds its sysroot from the librustc_driver it loads, which is the
-    # pinned toolchain's, so the copy says where its own sysroot is, unless
-    # the caller (cargo's -Zbuild-std) already names one.
+    # pinned those of toolchain, so the copy says where its own sysroot is, unless
+    # the caller (cargo -Zbuild-std) already names one.
     mv $out/bin/rustc $out/bin/.rustc-unwrapped
     cat > $out/bin/rustc <<EOF
     #!${pkgs.runtimeShell}
@@ -51,10 +51,10 @@ let
   '';
   rustStd = mkRustStd pins.rust;
 
-  # A crate that compiles C for the capsule triple (blake3's SIMD, in the
+  # A crate that compiles C for the capsule triple (the SIMD of blake3, in the
   # crypto and shield capsules) gets it from cc-rs, which takes the build
-  # machine's compiler. An aarch64 Linux gcc cannot target x86_64, so there
-  # the capsule triple's C compiler is an x86_64 cross gcc. x86_64 Linux and
+  # the compiler of the machine. An aarch64 Linux gcc cannot target x86_64, so there
+  # the C compiler of the capsule triple is an x86_64 cross gcc. x86_64 Linux and
   # macOS build as they always have, so nothing changes there.
   nativeX86 = !(pkgs.stdenv.hostPlatform.isLinux && pkgs.stdenv.hostPlatform.isAarch64);
   x86Cc = pkgs.pkgsCross.gnu64.stdenv.cc;
@@ -123,7 +123,7 @@ let
         export PATH=${pins.llvm.clang-unwrapped}/bin:$PATH
         ${signedInputs}
         ${lib.optionalString (e.slug == "linux") ''
-          # The personality's built-in BusyBox, built from source here; the
+          # The personality built-in BusyBox, built from source here; the
           # committed guests/busybox.elf is the same bytes, for make.
           cp ${busybox}/busybox ${e.dir}/guests/busybox.elf
           # The vendor programs its policies.txt binds, by their BLAKE3, as
@@ -134,7 +134,7 @@ let
           export NONOS_PACKAGE_MIRROR=${packageMirror}''}${lib.optionalString (debMirror != "") ''
 
           # The Debian archive Debian-family listings install from (nonos.toml
-          # linux_debian): Kali's, the one the catalogue lists from and whose
+          # linux_debian): those of Kali, the one the catalogue lists from and whose
           # key the personality pins (build.rs NONOS_DEB_KEYRING).
           export NONOS_DEB_MIRROR=${debMirror}
           export NONOS_DEB_HOST=${lib.head (lib.splitString ":" debMirror)}
@@ -147,8 +147,8 @@ let
           export NONOS_PERIODIC_CACHE=${periodic}/periodic.top
         ''}
         cd ${e.dir}
-        # Pin curve25519-dalek's backend. Left to choose, it reads the BUILD
-        # host's CPU and takes an AVX/SIMD backend on an x86 host and the serial
+        # Pin the backend of curve25519-dalek. Left to choose, it reads the BUILD
+        # host CPU and takes an AVX/SIMD backend on an x86 host and the serial
         # one on aarch64, so the same capsule came out with different bytes on a
         # Linux runner than on a macOS one and `reproducible / compare` failed.
         # The kernel and image builds already pin serial (mk/20-build.mk,
@@ -193,7 +193,7 @@ let
   };
 
   # The Go toolchain with the NONOS port (userland/nonos_go): the go1.27.4
-  # release source, its sha256 as go.dev/dl publishes it, with the port's
+  # release source, its sha256 as go.dev/dl publishes it, with the port
   # patches, bootstrapped by nixpkgs' Go 1.26. It builds programs for
   # GOOS=nonos GOARCH=amd64 as static PIE capsules.
   goSrcTarball = pkgs.fetchurl {
@@ -216,7 +216,7 @@ let
     dontFixup = true;
   };
 
-  # The Go standard library's test binaries for NONOS, with each package's
+  # The test binaries of the Go standard library for NONOS, with each package
   # directory zipped beside its binary and an index of both
   # (userland/nonos_go/gotests.py); a development image carries a batch of
   # them for the go_tests capsule to run.
@@ -239,7 +239,7 @@ let
     { tool, dir, lock, features ? "", rdrand ? false }:
     build {
       name = "nonos-upstream-${tool}";
-      # ripgrep's crate is unpacked in the build; the others are in the tree.
+      # the crate of the ripgrep is unpacked in the build; the others are in the tree.
       src = if tool == "rg" then src.paths [ ".cargo" targetJson ] else source dir;
       lockFiles = [ lock ];
       rust = rustStd;
@@ -288,11 +288,11 @@ let
 
   # CPython 3.14 for NONOS (userland/nonos_cpython) on the same C library:
   # every source is the tarball build.sh pins, checked against the same
-  # sha256, and the build machine's python is nixpkgs' 3.14 (build.sh takes
+  # sha256, and the python of the build machine is nixpkgs' 3.14 (build.sh takes
   # any of the same major.minor). The standard library comes out beside the
   # interpreter, in lib/, for the image store (mk/40-run.mk). nonos-cc links
-  # compiler-rt's builtins from NONOS_RT: clang-unwrapped ships none, and
-  # CPython's decimal module needs the 128-bit division helpers.
+  # compiler-rt builtins from NONOS_RT: clang-unwrapped ships none, and
+  # The decimal module of CPython needs the 128-bit division helpers.
   cpythonTarball = name: url: sha256: { ${name} = pkgs.fetchurl { inherit url sha256; }; };
   cpython = pkgs.stdenv.mkDerivation ({
     name = "nonos-upstream-cpython";
@@ -315,7 +315,7 @@ let
       cp $TMPDIR/py/lib/python314.zip $out/lib/python314.zip
       cp $TMPDIR/py/lib/python3.14/os.py $TMPDIR/py/lib/python3.14/build-details.json $out/lib/python3.14/
       cp $TMPDIR/py/lib/python3.14/lib-dynload/README $out/lib/python3.14/lib-dynload/README
-      # The test suite and its runner, for nonos.toml's [store] cpython_tests.
+      # The test suite and its runner, for nonos.toml [store] cpython_tests.
       cp $TMPDIR/py/lib/python314-tests.zip $TMPDIR/py/lib/nonos_regrtest.py \
         $TMPDIR/py/lib/nonos-regrtest.pth $out/lib/
     '';
@@ -335,7 +335,7 @@ let
     ripgrep = upstreamTool { tool = "rg"; dir = "userland/upstream-src/ripgrep-14.1.1"; lock = ./locks/ripgrep-14.1.1.Cargo.lock; };
     sd = upstreamTool { tool = "sd"; dir = "userland/upstream-src/sd-1.0.0"; lock = src.root + "/userland/upstream-src/sd-1.0.0/Cargo.lock"; };
     tokio-smoke = upstreamTool { tool = "tokio-smoke"; dir = "userland/upstream-src/tokio-smoke"; lock = src.root + "/userland/upstream-src/tokio-smoke/Cargo.lock"; };
-    # The Go standard library's test runner, a development capsule.
+    # The test runner of the Go standard library, a development capsule.
     go-tests = pkgs.stdenvNoCC.mkDerivation {
       name = "nonos-upstream-go-tests";
       src = src.paths [ "userland/capsule_go_tests/src" ];
@@ -350,7 +350,7 @@ let
       '';
       dontFixup = true;
     };
-    # The Go port's bring-up proof, a development capsule, built by goNonos.
+    # The Go port bring-up proof, a development capsule, built by goNonos.
     go-proof = pkgs.stdenvNoCC.mkDerivation {
       name = "nonos-upstream-go-proof";
       src = src.paths [ "userland/capsule_go_proof/src" ];

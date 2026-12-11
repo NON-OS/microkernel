@@ -4,7 +4,7 @@
 #
 # What stays in its own workflow, because it needs a network or a toolchain no
 # lock can pin yet: Kani (cargo kani setup downloads CBMC), Verus, the
-# Charon/Aeneas extraction, cargo-fuzz runs and cargo-audit's advisory feed.
+# Charon/Aeneas extraction, cargo-fuzz runs and the advisory feed of cargo-audit.
 { pkgs, lib, pins, cargo, rustBuild, src, capsules, config, image, self, starks, busybox, periodic }:
 let
   # The static and drift checks read the tree as a reviewer does, docs and
@@ -34,11 +34,11 @@ let
     "userland/user_files_proofs" "userland/std_pal_proofs" "userland/loader_arm_proofs"
     "userland/capsule_wayland_proofs"
   ];
-  # The proof crates whose lock reaches the host's OpenSSL (nonos-harden's HTTP
+  # The proof crates whose lock reaches the host OpenSSL (nonos-harden HTTP
   # client); their build script needs pkg-config and the library.
   needsOpenssl = [ "nonos-harden" ];
   # The proof crates whose tests listen on the loopback. A macOS build sandbox
-  # refuses bind() unless the derivation asks for local networking; Linux's
+  # refuses bind() unless the derivation asks for local networking; Linux
   # has its own loopback and the derivation is left as it was there.
   needsLoopback = [ "userland/nsh_server_proofs" ];
   loopback = lib.optionalAttrs pkgs.stdenv.isDarwin { __darwinAllowLocalNetworking = true; };
@@ -59,7 +59,7 @@ let
     # a macro (third_party/pqclean/.gitattributes), so neutralize any [attr]
     # line in a third_party/ .gitattributes in this throwaway working copy,
     # or the git add below fails. The committed files are untouched; the
-    # pqclean pin check reads this copy's HEAD and undoes the same edit before
+    # pqclean pin check reads the HEAD of this copy and undoes the same edit before
     # it hashes .gitattributes (nonos-ci/check-pqclean-pin.sh). third_party is
     # already out of scope for our whitespace gates.
     find third_party -name .gitattributes -type f \
@@ -87,11 +87,11 @@ let
     else if builtins.elem name lintLib then "cargo clippy --frozen --release ${features} -- -D warnings"
     else "cargo clippy --frozen --release --all-targets ${features} -- -D warnings";
 
-  # What a marked crate's manifest adds to cargo test, as nonos-sign's does.
+  # What the manifest of a marked crate adds to cargo test, as the does of nonos-sign.
   testArgs = key: lanes.${key} or "";
 
   # A feature lane is <dir>+<feature> (feature-lanes in the manifest): the
-  # crate's tests and its lint again with that feature on.
+  # crate tests and its lint again with that feature on.
   laneParts = key: lib.splitString "+" key;
   laneName = key: "proofs-${builtins.replaceStrings [ "+" ] [ "-" ] (builtins.baseNameOf key)}";
 
@@ -114,7 +114,7 @@ let
         // lib.optionalAttrs (builtins.elem dir needsLoopback) loopback;
       # Overflow checks stay on in the release test build. Capsules ship
       # without them, so an overflow wraps silently on a device; a proof built
-      # the same way agrees with the wrapped value and passes. net.ntp's 1968
+      # the same way agrees with the wrapped value and passes. net.ntp 1968
       # timestamp wrapped the clock that way, with its proof green.
       script = ''
         export RUST_TEST_THREADS=1
@@ -160,7 +160,7 @@ let
 
   # The rest of what verify.yml ran with cargo.
   cargoChecks = {
-    # The verification engine's own lint, and its scan of shipping code for
+    # The lint of the verification engine, and its scan of shipping code for
     # panics and stubs.
     nonos-verify = cargoCheck {
       name = "nonos-verify";
@@ -186,7 +186,7 @@ let
       source = src.crate "security/nonos-secops" [ "security/tests" ];
       script = "bash security/tests/run.sh 50000";
     };
-    # The browser's DOM prelude, run under node against its own tests.
+    # The DOM prelude of the browser, run under node against its own tests.
     qjs-prelude = pkgs.runCommand "qjs-prelude" { src = src.paths [ "userland/nonos_qjs" "userland/capsule_browser/src/browser/http/request.rs" ]; nativeBuildInputs = [ pkgs.nodejs ]; } ''
       cd $src/userland/nonos_qjs && node tests/prelude/run.mjs
       touch $out
@@ -209,13 +209,13 @@ let
     '';
   })) kernelFeatureSets);
 
-  # Every profile's kernel type-checks with exactly the features nonos.toml
+  # Every profile kernel type-checks with exactly the features nonos.toml
   # resolves for it, so a profile that names a feature its code cannot build
-  # with fails here and not on a maintainer's machine. The capsule ELFs the kernel
+  # with fails here and not on the machine of a maintainer. The capsule ELFs the kernel
   # embeds are one-byte stand-ins, and so is the trust set of a capsule the seal
   # has not written yet: this checks the code, `nix build` checks the image.
   # One byte, not none: a capsule built in with an empty file fails to compile
-  # (each embed's `const _: () = assert!`), as a real build's should.
+  # (each embed `const _: () = assert!`), as the should of a real build.
   # The files each stand-in is made at, one a line. A file, not the script:
   # written inline, one command per file, the script outgrew the 128 KiB a
   # single environment string may hold, and every profile check failed to
@@ -273,7 +273,7 @@ let
       "scripts/check_test_lanes.py --self-test" "scripts/check_test_lanes.py"
       "-m unittest discover -s tools/nonos_selftest -p 'test_*.py'"
       "-m unittest discover -s tools/agentproof_gauntlet -t tools -p 'test_*.py'"
-      # The market catalogue tool's suite but its mutants (market-catalogue-mutants);
+      # The market catalogue tool suite but its mutants (market-catalogue-mutants);
       # its digests are BLAKE3, so b3sum.
       "-m unittest discover -s tools/nonos_market_catalogue -t tools -p 'test_[!m]*.py'"
       # The other tools' suites, each a few seconds; check_tool_suites fails
@@ -291,7 +291,7 @@ let
       "-m unittest discover -s tools/nonos_dev_image_tests -p 'test_*.py'"
       "scripts/check_tool_suites.py --self-test" "scripts/check_tool_suites.py"
     ]);
-    # The catalogue's mutants: the suite once a mutant, so a lane of its own.
+    # The mutants of the catalogue: the suite once a mutant, so a lane of its own.
     market-catalogue-mutants = static "catalogue-mutants" (scripts [
       "-m unittest discover -s tools/nonos_market_catalogue -t tools -p 'test_mutants.py'"
     ]);
@@ -347,7 +347,7 @@ let
     '';
   };
 
-  # The flake's own inputs, held to the tree they mirror.
+  # The inputs of the flake, held to the tree they mirror.
   driftChecks = {
     # capsules.json and store.json are what make prints about the capsules
     # and the store; a Capsule.mk or store entry edited without regenerating
@@ -375,10 +375,10 @@ let
       python3 nonos-ci/check-capsule-targets.py
       touch $out
     '';
-    # The shell's character-width table is what the pinned Unicode database
+    # The shell character-width table is what the pinned Unicode database
     # gives (tools/nonos-unicode-width/gen.py): a table edited by hand, or a
     # generator changed without writing the table again, fails here. -I keeps
-    # the tree's own files off the interpreter's import path.
+    # the tree files off the import path of the interpreter.
     unicode-width = pkgs.runCommand "unicode-width" {
       src = root;
       nativeBuildInputs = [ pins.pythonUnicode ];
@@ -394,10 +394,10 @@ let
     inputs = static "inputs" "git add -A -f . && python3 tools/nix/inputs.py --check";
     # Every git commit a Cargo.lock names has an entry in git-sources.json.
     git-pins = static "git-pins" "python3 tools/nonos-nix-pin --check";
-    # The wallpaper catalog's pins are the files the collection packs.
+    # The pins of the wallpaper catalog are the files the collection packs.
     wallpaper-pins = static "wallpaper-pins" "python3 tools/nonos-wallpaper-pack check";
     # Every manifest follows STARKs main and every lock names the commit
-    # flake.lock pins, so STARKs has one pin and it is the flake's.
+    # flake.lock pins, so STARKs has one pin and it is that of the flake.
     starks-pin = static "starks-pin" "python3 tools/nonos-starks-sync --check --rev ${starks.rev}";
     # The wallet vectors Test 5 proves on the machine (userland/
     # capsule_shield_vectors) are STARKs' own, at the commit flake.lock pins.
@@ -426,7 +426,7 @@ let
     # vectors with capsule_shield_vectors' own modules, transfer-eth from
     # nothing (the tree it builds held to the shipped cache) and the other
     # three from the shipped cache, each held to the pinned bytes. About four
-    # minutes, so its own check: the proof lane's cargo test never runs the
+    # minutes, so its own check: the cargo test of the proof lane never runs the
     # binary.
     shield-vectors-prove = cargoCheck {
       name = "shield-vectors-prove";
@@ -444,12 +444,12 @@ let
       touch $out
     '' else "touch $out");
     # The standard library lock -Zbuild-std resolves against, held to the
-    # pinned toolchain's.
+    # pinned those of toolchain.
     rust-src-lock = pkgs.runCommand "rust-src-lock" { } ''
       cmp ${cargo.rustSrcLock} $(readlink -f ${pins.rust}/lib/rustlib/src)/rust/library/Cargo.lock
       touch $out
     '';
-    # nonos.toml resolves, for every profile, against Cargo.toml's features;
+    # nonos.toml resolves, for every profile, against the features of Cargo.toml;
     # a release image that asks for the meter fails to evaluate, while its
     # development twin, the same request with dev = true, resolves; and every
     # development twin carries the meter, and settle unless the profile takes
@@ -492,9 +492,9 @@ let
       assert lib.assertMsg (!(resolves (nsh "selftest" "nonos-capsule-go-tests" false)))
         "config: the selftest profile resolved with nonos-capsule-go-tests";
       pkgs.writeText "config" (builtins.toJSON (map (p: (config.resolve (config.file // { profile = p; })).features) (builtins.attrNames config.profiles)));
-    # Capsule serial output: a profile's development twin keeps it, and no
+    # Capsule serial output: the development twin of a profile keeps it, and no
     # profile a release loader boots may carry it. The last assertion is the
-    # rule's self-test: qemu, which keeps it, refused on a standard loader.
+    # rule self-test: qemu, which keeps it, refused on a standard loader.
     profile-serial =
       let
         has = r: builtins.elem "capsule-serial-debug" r.enabled;
@@ -513,7 +513,7 @@ let
   # its ../libc path dependency differs, the R2 leak) and under two different
   # __CARGO_DEFAULT_LIB_METADATA values (the exact channel cargo folds the rustc
   # host triple through, so a stand-in foreign host, the R1 leak), then the two
-  # ELFs are compared. With the nonos-rustc wrapper recomputing each crate's
+  # ELFs are compared. With the nonos-rustc wrapper recomputing each crate
   # -C metadata from host- and path-neutral inputs, the two are byte-identical;
   # revert the wrapper (or set NONOS_RUSTC_NORMALIZE=0) and they differ, which
   # is how this check earns its keep.
@@ -538,7 +538,7 @@ let
         buildPhase = ''
           runHook preBuild
           export AR=llvm-ar RANLIB=llvm-ranlib
-          # The wrapper's own property test, as a gate.
+          # The property test of the wrapper, as a gate.
           python3 ${./nonos-rustc.py} --self-test
           ${cargo.setup vendor}
 
@@ -576,7 +576,7 @@ let
       };
     };
 
-  # No release capsule carries the local test chain's names (P5).
+  # No release capsule carries the names of the local test chain (P5).
   releaseChecks.release-names = import ./release_names.nix { inherit pkgs lib capsules; };
 in
 proofChecks // cargoChecks // profileChecks // staticChecks // driftChecks // reproChecks // releaseChecks

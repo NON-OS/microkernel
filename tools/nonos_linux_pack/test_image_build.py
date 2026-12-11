@@ -14,10 +14,10 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""The image builder's steps: the device's closure order (the same cases
+"""The steps of the image builder: the closure order of the device (the same cases
 capsule_linux_proofs' install_closure_tests.rs holds the device to), the
 cut between entries, the members, the catalogue entry, and a whole build
-from Alpine's own signed package (the catalogue's vector)."""
+from the signed package of Alpine (the catalogue vector)."""
 
 import json
 import os

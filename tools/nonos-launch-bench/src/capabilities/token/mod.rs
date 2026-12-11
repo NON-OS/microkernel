@@ -23,7 +23,7 @@ pub mod types;
 #[path = "../../../../../src/capabilities/token/material.rs"]
 pub mod material;
 
-/// The kernel's MAC check under the bench's key, for `allowlist::for_token`.
+/// The MAC check of the kernel under the key of the bench, for `allowlist::for_token`.
 pub fn verify_token(t: &types::CapabilityToken) -> bool {
     crate::gate::verify_token(t)
 }

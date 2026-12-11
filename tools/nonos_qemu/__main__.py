@@ -119,7 +119,7 @@ def sealed_image(profile):
     root = "target/release"
     names = sorted(n for n in os.listdir(root) if os.path.isfile(os.path.join(root, n, "nonos.img"))) \
         if os.path.isdir(root) else []
-    # "default" is nonos.toml's profile, sealed under its own name: the one
+    # "default" is the profile of nonos.toml, sealed under its own name: the one
     # image there is, as with no profile.
     if profile and profile != "default":
         names = [n for n in names if n == profile or n.startswith(profile + "-")]

@@ -21,7 +21,7 @@ store or a plan on it, which is the data disk, and opens the encrypted
 volume from its plan.
 
 The data disk is kept between boots, so the volume keeps what it holds: a
-sealed model, the wallet's vault, the shield's store. A new seal, or
+sealed model, the vault of the wallet, the store of the shield. A new seal, or
 --fresh, starts it again from the image. A model is laid on a data disk only
 when it starts again, because laying one writes a new plan for the volume.
 
@@ -38,9 +38,9 @@ from nonos_data_plan.image import PLAN_LBA, SECTOR, clear_gpt
 from nonos_seal.media import ESP_MB
 
 MODELS = "target/models/files"
-# The stick's store region: the kernel reads it from LBA 256, the disk plan
+# The store region of the stick: the kernel reads it from LBA 256, the disk plan
 # sits at 120 MiB, and the ESP starts where the seal put it. Both are taken
-# from the seal's own number: this file once kept its own 64 MiB, and when the
+# from the number of the seal: this file once kept its own 64 MiB, and when the
 # store grew and the ESP moved to 128 MiB it read no ESP at all.
 STORE_BYTES = ESP_MB << 20
 ESP_OFFSET = f"{ESP_MB}M"
@@ -63,8 +63,8 @@ def needs_copy(source, data, fresh):
 
 
 def esp(source, into):
-    """The ESP's files, copied out of the stick into a folder QEMU serves as
-    a FAT drive. Taken again on every boot, so it is always this seal's."""
+    """The files of the ESP, copied out of the stick into a folder QEMU serves as
+    a FAT drive. Taken again on every boot, so it is always that of this seal."""
     shutil.rmtree(into, ignore_errors=True)
     os.makedirs(into)
     rc = subprocess.call(["mcopy", "-i", f"{source}@@{ESP_OFFSET}", "-s", "-n", "::/*", into])
@@ -73,8 +73,8 @@ def esp(source, into):
 
 
 def drop_gpt(data):
-    """Take the stick's partition table off the data disk. It comes with the
-    store region and says the disk ends at the stick's size, so it puts its
+    """Take the partition table of the stick off the data disk. It comes with the
+    store region and says the disk ends at the size of the stick, so it puts its
     backup inside the data volume, and the firmware writes that backup back
     over the volume at every boot. The data disk is found by its store and
     plan, never by a partition. Whether one was there."""
@@ -82,7 +82,7 @@ def drop_gpt(data):
 
 
 def store(source, data):
-    """A new data disk: the stick's store region, and the files the stick's
+    """A new data disk: the stick store region, and the files the stick
     live plan names (the Qwen tier it carries), each at its own LBA, so the
     plan copied with the store names only what this disk holds."""
     with open(source, "rb") as src, open(data, "wb") as dst:
@@ -119,14 +119,14 @@ def live_imports(src):
 
 
 def memory_bytes(mem):
-    """QEMU's -m value in bytes: 8G, 8192M, or MiB with no suffix."""
+    """The -m value of QEMU in bytes: 8G, 8192M, or MiB with no suffix."""
     units = {"G": 1 << 30, "M": MIB, "K": 1 << 10}
     text = mem.strip().upper()
     return int(text[:-1]) * units[text[-1]] if text[-1] in units else int(text) * MIB
 
 
 def fits(file, memory):
-    """The setup wizard's rule (capsule_setup_wizard/src/qwen/fit.rs): the
+    """The rule of the setup wizard (capsule_setup_wizard/src/qwen/fit.rs): the
     file and a fifth again, 512 MiB for the runtime, 1 GiB kept for the
     system."""
     return file + file // 5 + 512 * MIB <= memory - 1024 * MIB
@@ -143,7 +143,7 @@ def auto(memory):
 
 
 def resolve(tiers, mem):
-    """`auto` becomes setup's own pick for the machine's memory."""
+    """`auto` becomes the pick of the setup for the memory of the machine."""
     if "auto" not in tiers:
         return tiers
     picked = auto(memory_bytes(mem))
@@ -152,7 +152,7 @@ def resolve(tiers, mem):
 
 
 def lay_models(data, tiers):
-    """Fetch each tier's pinned files once into target/models/files, checked
+    """Fetch each tier pinned files once into target/models/files, checked
     against their pins, and lay them on the data disk as imports for their
     first use, as nonos-qwen-tier.py plan does for any disk."""
     os.makedirs(MODELS, exist_ok=True)
@@ -164,7 +164,7 @@ def lay_models(data, tiers):
 
 
 def vars_store(target, pristine, keep=False):
-    """The firmware's variable store for this boot: the last boot's as it left
+    """The variable store of the firmware for this boot: the last boot as it left
     it, with keep, else a new copy of the pristine one."""
     store_ = os.path.join(target, "OVMF_VARS.fd")
     if keep and os.path.exists(store_):

@@ -2,7 +2,7 @@
 #
 # Each compiled artifact embeds only what the tree holds: the kernel embeds the
 # capsule ELFs built here and the trust set committed under nonos-data/trust,
-# and the bootloader embeds the kernel root and the kernel's public keys
+# and the bootloader embeds the kernel root and the kernel public keys
 # committed there. Enrollment and signing write those files; the flake reads
 # them. So the artifacts are a function of the source, and a sealed release is
 # these artifacts plus what the seal added to them.
@@ -10,7 +10,7 @@
 let
   llvm = pins.llvm;
 
-  # The kernel's crates and what they name (tools/nix/inputs.py), its target,
+  # The kernel crates and what they name (tools/nix/inputs.py), its target,
   # and the script that lists its unenforced controls into the output.
   kernelSource = src.crate "." [
     "x86_64-nonos.json"
@@ -23,7 +23,7 @@ let
     "scripts/unreachable_scan.py"
   ];
 
-  # The kernel's build script asks git for the commit it names in its build
+  # The build script of the kernel asks git for the commit it names in its build
   # identity. There is no repository in the sandbox, so this answers with the
   # commit the flake was evaluated at.
   rev = self.shortRev or self.dirtyShortRev or "unknown";
@@ -35,13 +35,13 @@ let
   '';
 
   # The build time every artifact carries: the release date in
-  # tools/nix/source-date-epoch, never the clock's and never the commit's. The
+  # tools/nix/source-date-epoch, never the clock and those of never the commit. The
   # kernel signs it into its manifest, so the commit time made every commit,
   # a docs one included, a different kernel: the image a seal made on one
   # commit could not match a build of the commit that records it.
   epoch = lib.removeSuffix "\n" (builtins.readFile ./source-date-epoch);
 
-  # The kernel's build script signs a legacy manifest section with
+  # The build script of the kernel signs a legacy manifest section with
   # NONOS_SIGNING_KEY and refuses a release build without one. Nothing reads
   # that section (the loader checks the signature the seal adds), so the build
   # passes the published CI placeholder from nonos-ci/setup-signing-key.sh:
@@ -53,7 +53,7 @@ let
   '';
 
   # Puts each capsule the kernel embeds where its include_bytes! reads it.
-  # Every capsule the kernel's features embed, where the kernel's
+  # Every capsule the features of the kernel embed, where the kernel
   # include_bytes! reads it. The crates.io tools in the tool registry
   # (src/userspace/tool_capsules/registry.rs) are embedded under
   # nonos-tool-capsules, not their own features, from target/upstream-*/bin.
@@ -63,7 +63,7 @@ let
     builtins.filter (e: builtins.elem e.feature enabled
       || (registryTool e && builtins.elem "nonos-tool-capsules" enabled)) capsules.catalogue;
 
-  # The image's capability ceiling: every bit a capsule this profile ships
+  # The capability ceiling of the image: every bit a capsule this profile ships
   # declares in its own ceiling, and no other. A profile that leaves out the
   # Linux personality cannot hand a capsule ForeignExec; one that ships About
   # holds AttestRead. The kernel bakes it (build.rs, src/security/image_ceiling).
@@ -97,7 +97,7 @@ let
 
   kernel = cfg: if cfg.blocked != null then refuse cfg "kernel" else kernelFor cfg;
 
-  # The kernel embeds each shipped capsule's certificate, manifest and STARK
+  # The kernel embeds each shipped capsule certificate, manifest and STARK
   # trailer from nonos-data/trust, which the seal writes and a maintainer commits. A
   # capsule added since the last seal has none yet, so the kernel cannot be
   # built until the next seal; these are the capsules waiting for it.
@@ -157,7 +157,7 @@ let
     cfg:
     rustBuild {
       name = "nonos-bootloader-${cfg.loader}";
-      # The loader's crates, and the kernel keys the seal commits for it.
+      # The loader crates, and the kernel keys the seal commits for it.
       src = src.crate "nonos-bootloader" (builtins.filter (f: builtins.pathExists (src.root + "/${f}")) (builtins.attrValues kernelKeys));
       lockFiles = [ (src.root + "/nonos-bootloader/Cargo.lock") ];
       buildStd = false;
@@ -193,7 +193,7 @@ let
       name = "nonos-host-${name}";
       src = src.crate dir [ ];
       lockFiles = [ (src.root + "/${dir}/Cargo.lock") ];
-      # sign-kernel's HTTP client links the host's OpenSSL; the others ignore it.
+      # the HTTP client of sign-kernel links the OpenSSL of the host; the others ignore it.
       nativeBuildInputs = [ pkgs.pkg-config ];
       extra.buildInputs = [ pkgs.openssl ];
       script = ''
@@ -214,7 +214,7 @@ let
     nonos-verify = hostTool { name = "nonos-verify"; dir = "nonos-verify"; bins = [ "nonos-verify" ]; };
     proof-verify = hostTool { name = "proof-verify"; dir = "nonos-proof-verify"; bins = [ "nonos-proof-verify" ]; };
   };
-  # The loader compiles in the kernel's public keys and root, which the seal
+  # The loader compiles in the kernel public keys and root, which the seal
   # writes and a maintainer commits. Until the first seal is committed the tree has none,
   # and a build without them leaves the loader out and says so.
   loaderReady = lib.all (f: builtins.pathExists (src.root + "/${f}")) (builtins.attrValues kernelKeys);

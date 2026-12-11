@@ -1,5 +1,5 @@
-# nonos.toml, read and checked, turned into what one build needs: the kernel's
-# cargo features, the bootloader's policy and the store's contents.
+# nonos.toml, read and checked, turned into what one build needs: the kernel
+# cargo features, the bootloader policy and the contents of the store.
 #
 # A profile is a kind of image, and it sets floors, not defaults: a nonos.toml
 # that asks a profile for less than its floor fails to evaluate. The kernel
@@ -7,7 +7,7 @@
 # name nothing the kernel does not have, and what a profile takes out is taken
 # out of the binary, not switched off at run time.
 #
-# The boot menu's Standard, Hardened, Safe, Air-Gapped and Recovery choices are
+# The boot menu Standard, Hardened, Safe, Air-Gapped and Recovery choices are
 # a different thing: a run-time posture any image offers. The build profiles
 # decide what the image can ever do; the boot menu narrows it further.
 { lib, root }:
@@ -36,7 +36,7 @@ let
       else [ f ]
     ) fs;
 
-  # Features the kernel's code tests by name (cfg(feature = "...")), so they
+  # Features the code tests of the kernel by name (cfg(feature = "...")), so they
   # can only be on as themselves, never replaced by their members.
   markers = [ "microkernel-setup-wizard" "microkernel-input-probe" "nonos-server" ];
 
@@ -66,7 +66,7 @@ let
     "nonos-capsule-model-fetch" "nonos-capsule-shield" "nonos-capsule-nox-settle" "nonos-capsule-prove-fetch"
   ];
 
-  # The radios that are not a network: Bluetooth's LE host, which pairs
+  # The radios that are not a network: The LE host of Bluetooth, which pairs
   # keyboards and mice and so listens on the air. Hardened and Air-Gapped
   # take it out, as Air-Gapped takes out every network driver.
   radioFeatures = [ "nonos-capsule-driver-bt-usb" ];
@@ -79,22 +79,22 @@ let
   # said everywhere; a hardened image must refuse those claims instead.
   # Would let a boot share an isolation group between two vendor drivers when
   # only a port without ACS joins them. Traffic between the two devices never
-  # reaches the IOMMU, so one could read and write the other's registers and
+  # reaches the IOMMU, so one could read and write the registers of the other and
   # rings: no release image carries it, and the second claim is refused.
   sharedGroupFeatures = [ "nonos-shared-group-posture" ];
   postureFeatures = [ "nonos-dma-unconfined-posture" ] ++ sharedGroupFeatures;
 
-  # Keeps the kernel's own console lines in memory for the Terminal's `log`
+  # Keeps the console lines of the kernel in memory for the Terminal `log`
   # (src/sys/serial/tail.rs); a hardened image keeps nothing.
   tailFeatures = [ "nonos-log-tail" ];
 
-  # The marketplace's payment path, for development images only: the meter, which no release seal has re-signed since its caps were
+  # The payment path of the marketplace, for development images only: the meter, which no release seal has re-signed since its caps were
   # narrowed, and settle beside it. A release image gets the meter only when
   # the project names its profile and seals it; settle is already in
-  # microkernel-full-gui by the project's choice.
+  # microkernel-full-gui by the choice of the project.
   marketDevFeatures = [ "nonos-capsule-payment" "nonos-capsule-nox-settle" ];
 
-  # The bootloader's policies, weakest first. Development compiles in the F12
+  # The policies of the bootloader, weakest first. Development compiles in the F12
   # override and is never sealed for release.
   loaders = [ "dev-qemu" "standard-qemu" "standard" "production" ];
   level = l: lib.lists.findFirstIndex (x: x == l) (throw "nonos.toml: loader \"${l}\" is not one of ${toString loaders}") loaders;
@@ -153,7 +153,7 @@ let
       for = "the self-test: tools/nonos-selftest boots it and judges every refusal";
       privacy = "none promised, as dev; the kernel's warnings also go to the serial line";
       # No first-boot setup: the desktop comes up at once, so the shell the
-      # attack capsule's deputy-escape asks is serving when it runs.
+      # attack capsule deputy-escape asks is serving when it runs.
       kernel = [ "microkernel-desktop-gui" "nonos-dev-attest" "nonos-capsule-attack" ];
       loader = "dev-qemu";
       drop = [ ];
@@ -170,7 +170,7 @@ let
       about = "the dev image with net.raw and the lab card it sends and captures on: raw sockets on a separate lab segment";
       for = "reproducing scans and protocol faults against hosts on a lab network, never the person's own";
       privacy = "none promised, as dev; a program holding RawNetInject sends hand-built packets on the lab card and one holding RawNetCapture reads every frame that card hears, with the band's raw network mark lit while it does; the person's own card stays the stack's alone and net.raw cannot reach it";
-      # The attack suite's capsule too: holding neither raw bit, it asks
+      # The capsule of the attack suite too: holding neither raw bit, it asks
       # net.raw for raw sockets and must be refused (attack suite, lab boot).
       kernel = [ "microkernel-desktop-gui" "nonos-dev-attest" "nonos-capsule-net-raw" "nonos-capsule-lab-probe" "nonos-capsule-attack" ];
       loader = "dev-qemu";
@@ -199,7 +199,7 @@ let
   defaults = {
     profile = "standard";
     # A development twin of the profile: its kernel features unchanged, with
-    # path-only attestation and the loader's development policy, so a test
+    # path-only attestation and the development policy of the loader, so a test
     # image is enrolled in seconds. Named <profile>-dev and never sealed for
     # release.
     dev = false;
@@ -207,14 +207,14 @@ let
     install = true;
     rollback_index = 1;
     features = [ ];
-    # A lab build's lab (profile lab): the lab card's PCI location, its own
+    # A the lab of lab build (profile lab): the PCI location of the lab card, its own
     # address and the networks net.raw may send to. Empty in any other build.
     lab = { nic = ""; addr = ""; nets = ""; };
     # The NONOS package mirror the in-tree tools install from; empty, none.
     linux_packages = ""; linux_sources = ""; # and where source recipes' content is
     # The Debian archive Debian-family listings install from; empty, none.
     linux_debian = "";
-    # go_tests = "K/N": batch K of N of the Go standard library's tests, for
+    # go_tests = "K/N": batch K of N of the tests of the Go standard library, for
     # the go_tests capsule; development images only (tools/nonos_seal/go_tests.py).
     store = { linux = true; media = true; cpython_tests = false; go_tests = ""; };
   };
@@ -226,7 +226,7 @@ let
       unknown = lib.subtractLists (builtins.attrNames defaults ++ [ "loader" ]) (builtins.attrNames raw);
       p = profiles.${c.profile} or (throw "nonos.toml: profile \"${c.profile}\" is not one of ${toString (builtins.attrNames profiles)}");
       loader = if c.dev then "dev-qemu" else raw.loader or p.loader;
-      # A development twin keeps the capsule serial output its profile's kernel
+      # A development twin keeps the capsule serial output its profile kernel
       # has, whatever the profile takes out (docs/build/profiles.md): bring-up
       # reads the drivers' lines. It adds none a kernel never had (core).
       drop = (if c.dev then lib.subtractLists debugFeatures p.drop else p.drop)
@@ -236,7 +236,7 @@ let
         ++ lib.optionals (loader == "dev-qemu") marketDevFeatures
         ++ lib.optional (loader != "dev-qemu") "nonos-release";
       # A kernel that admits capsules on their path alone says so with the
-      # development twin's marker; beside nonos-production it does not compile
+      # the marker of development twin; beside nonos-production it does not compile
       # without it (src/lib.rs).
       features = without drop (listed
         ++ lib.optional (builtins.elem "nonos-dev-attest" listed) "nonos-dev-twin");
@@ -245,7 +245,7 @@ let
       leaked = builtins.filter (f: builtins.elem f enabled) drop;
       base = p.kernel ++ lib.optional c.smp "nonos-smp" ++ c.features;
       # A marker the profile needs, whose members bring in something the
-      # profile takes out, cannot be kept: the kernel's Cargo.toml has to stop
+      # profile takes out, cannot be kept: the Cargo.toml of the kernel has to stop
       # tying the two together first.
       tangled = builtins.filter (m: !(builtins.elem m drop) && builtins.elem m (closure base)
         && lib.any (d: builtins.elem d (closure [ m ])) drop) markers;
@@ -258,7 +258,7 @@ let
     # image a release loader (standard, production) boots may carry them.
     assert lib.assertMsg (!(lib.any (f: builtins.elem f enabled) debugFeatures) || level loader < level "standard")
       "nonos.toml: profile ${c.profile} with loader ${loader} cannot carry ${toString debugFeatures}";
-    # Two devices behind a port without ACS reach each other's registers
+    # Two devices behind a port without ACS reach each other registers
     # without passing the IOMMU: no image a real-hardware loader (standard,
     # production) boots may let two drivers hold such a pair.
     assert lib.assertMsg (!(lib.any (f: builtins.elem f enabled) sharedGroupFeatures) || level loader < level "standard")
@@ -277,21 +277,21 @@ let
     # never in an image any other loader boots.
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-shield-vectors" enabled) || loader == "dev-qemu")
       "nonos.toml: nonos-capsule-shield-vectors is Test 5, for development images only (dev = true)";
-    # The attack suite's capsule tries what an attacker would: a development
+    # The capsule of the attack suite tries what an attacker would: a development
     # test, never in an image any other loader boots.
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-attack" enabled) || loader == "dev-qemu")
       "nonos.toml: nonos-capsule-attack is the attack suite, for development images only (profile selftest)";
-    # The Go port's proof and the Go standard library's test runner run
+    # The Go port proof and the Go standard library test runner run
     # development programs with Network, FileSystem and ProcessSpawn: never
-    # in an image any other loader boots. The runner's children open real
-    # listeners and write real files, so it stays out of the attack suite's
+    # in an image any other loader boots. The children of the runner open real
+    # listeners and write real files, so it stays out of the attack suite
     # image too, where a test could perturb the boot the suite judges.
     assert lib.assertMsg (!(lib.any (f: builtins.elem f enabled) [ "nonos-capsule-go-proof" "nonos-capsule-go-tests" ])
       || loader == "dev-qemu")
       "nonos.toml: nonos-capsule-go-proof and nonos-capsule-go-tests are for development images only (dev = true)";
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-go-tests" enabled && builtins.elem "nonos-capsule-attack" enabled))
       "nonos.toml: nonos-capsule-go-tests stays out of the attack suite's image (profile selftest)";
-    # The meter's sealed manifest is stale and no release profile names it:
+    # The sealed manifest of the meter is stale and no release profile names it:
     # until the project does, only the development loader carries it.
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-payment" enabled) || loader == "dev-qemu")
       "nonos.toml: nonos-capsule-payment, the meter, is for development images only until the project seals it into a release profile";
@@ -310,7 +310,7 @@ let
     c // {
       inherit features enabled loader;
       # What the profile takes out, closed over Cargo.toml: none of it may be
-      # in the kernel, and the receipt checks the kernel's bytes for it.
+      # in the kernel, and the receipt checks the bytes of the kernel for it.
       taken_out = lib.unique (lib.concatMap (d: closure [ d ]) drop);
       blocked =
         if tangled == [ ] then null

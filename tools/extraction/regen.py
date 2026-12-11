@@ -56,7 +56,7 @@ def regen_one(root, crate, workdir, write):
     args = ['charon', 'cargo', '--preset=aeneas']
     for s in crate['starts']:
         args += ['--start-from', s]
-    # Items translated as declarations only; each lands in the crate's
+    # Items translated as declarations only; each lands in the crate
     # FunsExternal.lean, which says what stands in for it.
     for o in crate.get('opaque', []):
         args += ['--opaque', o]

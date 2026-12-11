@@ -16,13 +16,13 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Extract every function of one kernel file, whatever its signature.
 
-mirror_crate.py and closure_crate.py reach a file's functions through
+mirror_crate.py and closure_crate.py reach a file functions through
 forwarding wrappers, and they can only write a wrapper when every argument
 and the result is a scalar or the owning type. A file whose functions take a
 slice, a reference or another struct yields nothing, which left most of the
 kernel out of reach. Charon does not need the wrappers: started at a module,
-it translates the module's items and everything they call. So this builds the
-file's module closure exactly as closure_crate.py does, with no wrappers, and
+it translates the module items and everything they call. So this builds the
+the module closure of the file exactly as closure_crate.py does, with no wrappers, and
 starts Charon at the target module.
 
 The kernel source is never copied: every file is included by #[path], so the
@@ -62,7 +62,7 @@ DECL = re.compile(r'^(?:@\[[^\]]*\]\s*\n?)?(?:noncomputable )?(?:axiom|def|induc
 
 def strip_shared(text):
     """Drop from a generated Types or TypesExternal file every declaration of a
-    core type the shared library defines, so the module's references resolve to
+    core type the shared library defines, so the references of the module resolve to
     the one shared definition, and import the library when anything went.
     Returns the new text and the names dropped."""
     have = shared_names()
@@ -77,7 +77,7 @@ def strip_shared(text):
             dropped.append(m.group(1))
             tail = b[b.find('\n\n', m.end()):] if '\n\n' in b[m.end():] else ''
             # keep whatever follows the declaration in its block, such as the
-            # namespace's closing line
+            # namespace closing line
             if tail.strip():
                 keep.append(tail.lstrip('\n'))
         else:
@@ -166,8 +166,8 @@ def build(source, max_files=200, keep=False, out=None, leandir=None):
     if rc != 0:
         return fail('charon: %s' % out.strip().splitlines()[-1:])
     import tempfile
-    # Aeneas's own output, private to this run: a fixed path would let two
-    # runs, or another user's, read each other's half-written files.
+    # The output of Aeneas, private to this run: a fixed path would let two
+    # runs, or those of another user, read each other half-written files.
     dest = Path(tempfile.mkdtemp(prefix='nonos-aeneas-%s-' % name))
     scratch['dest'] = dest
     rc, out = cc.run(['aeneas', '-backend', 'lean', '-split-files', '%s.llbc' % name,
@@ -292,7 +292,7 @@ if __name__ == '__main__':
 
 
 def refresh_externals(lean):
-    """Drop from a generated module's FunsExternal.lean every axiom the shared
+    """Drop from a generated module FunsExternal.lean every axiom the shared
     library has since come to define. Returns the axioms still left."""
     for f in ('Types.lean', 'TypesExternal.lean'):
         tp = LEANDIR / lean / f

@@ -90,7 +90,7 @@ class Clock:
 
 class Stall(unittest.TestCase):
     """A run held behind one phase ends at once, naming where it stopped,
-    instead of sitting in the boot's whole budget."""
+    instead of sitting in the whole budget of the boot."""
 
     START = "[ATTACK-START] capsule pid 12\n"
 

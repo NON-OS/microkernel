@@ -14,23 +14,23 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""The Go standard library's tests in a development image.
+"""The tests of the Go standard library in a development image.
 
-nonos.toml's [store] go_tests = "K/N" puts batch K of the N batches the test
-binaries make (the flake's go-std-tests, packed by userland/nonos_go/gotests.py
+nonos.toml [store] go_tests = "K/N" puts batch K of the N batches the test
+binaries make (the flake go-std-tests, packed by userland/nonos_go/gotests.py
 so each fits what one store can carry) in the image for the go_tests capsule
 to run. Each test binary is a program of its own, signed under go_tests'
 identity, with go_tests' endpoints and
 capabilities, and enrolled with the set: the store carries it at
 /capsules/go_tests/<name> with its certificate, manifest and trailer, and the
-package's directory at /go_tests/<name>.zip; /go_tests/index lists the batch.
+the directory of the package at /go_tests/<name>.zip; /go_tests/index lists the batch.
 
 Every test binary and the runner share go_tests' certificate and namespace,
 each with its own manifest and so its own capsule id: revoking the
 certificate revokes them all, and any data a service keys by namespace
 rather than by capsule id is shared between them. A test binary runs in one
 of go_tests' instance endpoint pairs; the kernel gives each spawn the first
-pair no live program holds, so the runner's own pair is never handed out.
+pair no live program holds, so the pair of the runner is never handed out.
 
 Only a development seal takes it: a release refuses the setting."""
 
@@ -54,7 +54,7 @@ def _gotests():
 
 
 def prepare(step, cfg, out, nix_build):
-    """Signs nothing yet: names the batch's test binaries as variants of
+    """Signs nothing yet: names the batch test binaries as variants of
     go_tests for the capsule seal, and answers the store entries that carry
     them. No setting, no entries."""
     spec = cfg["store"].get("go_tests", "")

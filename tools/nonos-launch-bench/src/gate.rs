@@ -111,7 +111,7 @@ fn per_call<F: FnMut(u64) -> bool>(mut f: F) -> f64 {
     best
 }
 
-/// Runs the gate section; returns the default build's modelled gate cost.
+/// Runs the gate section; returns the modelled gate cost of the default build.
 pub fn run() -> f64 {
     let token = app_token();
     let arc = Arc::new(token.clone());

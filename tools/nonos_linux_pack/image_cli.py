@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""`nonos-linux-pack image --package NAME --out DIR`: build an app's image
+"""`nonos-linux-pack image --package NAME --out DIR`: build an app image
 from Alpine with its closure, write `<measurement>.image` and
 `<measurement>.chunks` for the package mirror, and print the unsigned
 catalogue entry. The same inputs build the same bytes."""

@@ -14,12 +14,12 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""tools/nonos-dev-image adds a copy-only feature to nonos.toml's features
+"""tools/nonos-dev-image adds a copy-only feature to nonos.toml features
 line once, keeps what is there, touches nothing else, and refuses a file
 with no features line. The nsh switch asks for both nsh capsules and the
-devkit's records beside the copy; no build bakes an identity in. --offline
+devkit records beside the copy; no build bakes an identity in. --offline
 clears the package mirror and the source recipes and nothing else; without
-it the package mirror is the host's relay and nothing else moves. Nothing
+it the package mirror is the host relay and nothing else moves. Nothing
 here builds or copies anything."""
 
 import importlib.machinery

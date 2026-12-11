@@ -13,8 +13,8 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""A listing's logo (the logos design): the upstream file,
-vendored byte for byte where its recipe's `logo` names it, and the raster
+"""The logo of a listing (the logos design): the upstream file,
+vendored byte for byte where its recipe `logo` names it, and the raster
 the device gets, made once by a maintainer and committed at
 nonos-data/market/logos/linux.<package>.rgba. A recipe may name a logo only
 where the record allows it. The lock pins G, the BLAKE3 of the source, and
@@ -23,7 +23,7 @@ logo_hash. Nothing here fetches, and the build never remakes a raster.
 
     python3 -m nonos_market_catalogue.logos --rasterise
 
-run from the tree's root with PYTHONPATH=tools, is the maintainer's step:
+run from the root of the tree with PYTHONPATH=tools, is the step of the maintainer:
 it needs Pillow and rsvg-convert, writes every raster, and is followed by
 --update-lock and review."""
 
@@ -38,12 +38,12 @@ RECORD = "docs/market/logos-licences.md"
 RASTERS = "nonos-data/market/logos"
 # The decision on the UNCLEAR rows, as the record writes it in the row.
 RULING = 'owner 2026-10-25: "Use them anyway"'
-# The store's tile, and the largest raster drawn at its own pixels.
+# The store tile, and the largest raster drawn at its own pixels.
 TILE, OWN_MAX = 36, 48
 
 
 def verdicts(text: str) -> dict:
-    """{app: its row's Verdict cell}, from the record's first table."""
+    """{app: its row Verdict cell}, from the first table of the record."""
     rows = {}
     for line in text.split("## Table", 1)[-1].split("\n## ", 1)[0].splitlines():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -97,7 +97,7 @@ def held(marks: dict, pins: dict) -> None:
 def rasterise(source: Path) -> bytes:
     """Square RGBA: a small square image at its own pixels, anything else
     fitted into the tile and centred on a clear square."""
-    from PIL import Image  # the maintainer's step only
+    from PIL import Image  # the step of the maintainer only
 
     if source.suffix == ".svg":
         png = subprocess.run(["rsvg-convert", "-a", "-w", "288", "-h", "288", "-b", "none", str(source)],

@@ -28,7 +28,7 @@
 //!   --cap NAME ... --hours N [--parent HEX] --key F --out F`: a base grant,
 //!   or with `--parent` an escalation of it, from now for `--hours`.
 //! - `approve --table F --anchor HEX --grant F --key F --out F`: the grant
-//!   with this approver's approval added.
+//!   with the approval of this approver added.
 //! - `show --table F --anchor HEX [--list F | --grant F]`: checked, and
 //!   shown field by field.
 //!

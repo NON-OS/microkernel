@@ -15,7 +15,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 """The catalogue entry an image is listed by: the fields a release needs
-and the measurement it pins, unsigned. the project's signing step adds the
+and the measurement it pins, unsigned. the signing step of the project adds the
 publisher signature; nothing here holds a key."""
 
 FORMAT = "nonos.app-image-entry.v1"

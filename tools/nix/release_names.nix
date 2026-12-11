@@ -1,16 +1,16 @@
-# No release capsule carries the local test chain's names (P5). Every capsule
+# No release capsule carries the names of the local test chain (P5). Every capsule
 # a release image takes (capsules.nix, bySlug) is searched for the RPC name,
 # which only a development build compiles in, and for the throwaway TLS root
-# a development nonos_tls trusts (tools/devnet/tls): its subject's name and
-# its key's SHA-256, the pin src/roots/dev.rs compiles in, read through od so
+# a development nonos_tls trusts (tools/devnet/tls): the name of its subject and
+# the SHA-256 of its key, the pin src/roots/dev.rs compiles in, read through od so
 # a newline byte in it cannot split the search. Every capsule with a
 # development twin (dev_cargo_features) is also searched for the address that
 # name is dialled at. Another capsule may hold that address for its own
-# reasons: tokio-smoke dials QEMU's host by default. The carriers' development
+# reasons: tokio-smoke dials the host of QEMU by default. The carriers' development
 # twins must hold all of them, so a search that stopped finding them fails,
 # not passes. scripts/check_devnet_feature.py lets this file name them, and
-# only them. The std proof's throwaway chain (tools/std-tls) is held to the
-# same rule: no release capsule carries its names or its root's key, and a
+# only them. The throwaway chain of the std proof (tools/std-tls) is held to the
+# same rule: no release capsule carries its names or the key of its root, and a
 # development spawn_proof built with the chain must.
 { pkgs, lib, capsules }:
 let
@@ -23,11 +23,11 @@ let
   ];
   # sha256 of tools/devnet/tls/root_spki.der; a stale value fails the carriers.
   pin = "fca7184fe002e4d959866cfbb8e273f3960031924457fcfdb10544b7f7a4a12d";
-  # The development capsules that dial the local chain's RPC.
+  # The development capsules that dial the RPC of the local chain.
   carriers = [ "nox-settle" ];
-  # The std proof's own throwaway chain (tools/std-tls), which the
+  # The throwaway chain of the std proof (tools/std-tls), which the
   # development spawn_proof alone compiles in (its std-tls-chain feature): the
-  # leaf's name, the root's name, and the root's public key, the 65 bytes of
+  # the name of the leaf, the root name, and the public key of the root, the 65 bytes of
   # its P-256 point, which the embedded root.der holds as they are.
   stdNames = [
     "tls-proof.std.nonos.test"
@@ -35,7 +35,7 @@ let
   ];
   stdKey = "043626538b1aa2859f1825870bd5a270461d8148f9b6cb662a53d7c786166b527b3e6e2cdcef08793cc4dcc1dfb60ae39d3f4d9ababbf2045ae3b1bb0aa92eabbf";
   stdCarriers = [ "spawn-proof" ];
-  # The chain's root is not in the tree: generate.py writes it on the machine
+  # The root of the chain is not in the tree: generate.py writes it on the machine
   # that runs the check, and no flake build turns std-tls-chain on. A carrier
   # must hold the chain only once its development build differs from its
   # release one, so the search for it starts when a build does.
@@ -44,7 +44,7 @@ let
   pinBytes = hexBytes pin;
   stdKeyBytes = hexBytes stdKey;
   # A twin: a capsule bySlugDev builds again, so its two drvs differ. The std
-  # chain's carriers are twins for that chain alone: spawn_proof's release
+  # the carriers of the chain are twins for that chain alone: spawn_proof release
   # build reaches the host at the address for its socket checks.
   twins = builtins.filter (e: capsules.bySlugDev.${e.slug}.drvPath != capsules.bySlug.${e.slug}.drvPath
     && !(lib.elem e.slug stdCarriers)) capsules.catalogue;

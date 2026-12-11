@@ -29,7 +29,7 @@ fn grants_are_held_to_the_table() {
     let d = fresh("grant");
     let anchor = fleet(&d);
     let t = ["--table", "table", "--anchor", anchor.as_str()];
-    let who = ["--subject", "user.public", "--user", "ek", "--key", "auth.secret"];
+    let who = ["--subject", "user.public", "--user", "user", "--key", "auth.secret"];
     let g = |role: &'static str, h: &'static str, out: &'static str| {
         [&["grant"][..], &t, &who, &["--role", role, "--cap", "IPC", "--hours", h, "--out", out]]
             .concat()

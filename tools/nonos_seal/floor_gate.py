@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""The rollback floor's gate on release media (NKA-2026-006). A release image
+"""The gate of the rollback floor on release media (NKA-2026-006). A release image
 must carry a floor.approval that tools/nonos_policy/floor_check.py finds fit:
 without one, a Hardened or Air-Gapped boot on a new TPM can start no floor
 and refuses to boot. The seal places the staged file in the ESP and, for a
@@ -38,7 +38,7 @@ def staged():
 
 
 def problems(esp_root, paths=PATHS, release_key=RELEASE_KEY):
-    """Every reason the ESP's floor.approval is not fit to ship."""
+    """Every reason the floor.approval of the ESP is not fit to ship."""
     sys.path.insert(0, "tools")
     from nonos_policy import floor_check, floor_paths
     declared = []

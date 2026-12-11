@@ -14,13 +14,13 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""What fail closed means in source, rule by rule. Each rule reads one file's
+"""What fail closed means in source, rule by rule. Each rule reads one file
 cut text and returns (line, words) for each place it breaks.
 
-Tor failing is said four ways to a caller of net.anon: OP_OPEN_STREAM's
-E_UNAVAILABLE (27), SOCKS reply 0x0A (REP_UNAVAILABLE), OP_STATUS's
+Tor failing is said four ways to a caller of net.anon: OP_OPEN_STREAM
+E_UNAVAILABLE (27), SOCKS reply 0x0A (REP_UNAVAILABLE), OP_STATUS
 availability byte, and the errors a caller turns those into (ENETUNREACH in
-capsule_linux, the fetcher's refusal). None of them may become a stream on
+capsule_linux, the fetcher refusal). None of them may become a stream on
 another network: not the Nym mixnet, which the person did not choose for
 this, and never a direct connection, which names this machine."""
 
@@ -29,7 +29,7 @@ import re
 from .rust import arms, functions, line_of
 
 # A caller hearing net.anon say Tor failed, by the names the code gives it.
-# "Tor is not running" (TOR_DOWN and its kin) is a route picker's answer, not
+# "Tor is not running" (TOR_DOWN and its kin) is the answer of a route picker, not
 # something a caller hears, and the arm rules hold the pickers.
 UNAVAILABLE = re.compile(
     r"\b(E_UNAVAILABLE|REP_UNAVAILABLE|tor_unavailable|unavailable_because|"
@@ -133,7 +133,7 @@ def tor_arm_stays_tor(code, path="", used=None):
     return out
 
 
-# capsule_linux reads a stream's route once, when the connect is made or a
+# capsule_linux reads the route of a stream once, when the connect is made or a
 # SOCKS CONNECT arrives, and again only while it waits for a network to come
 # up. A phase on one network never becomes a phase on another.
 ROUTED = "userland/capsule_linux/src/linux/net/routed/"
@@ -157,18 +157,18 @@ def phase_set_in_one_place(code, path):
     return out
 
 
-# A download over a direct connection is the person's own choice for that
-# download: the store's `d`, or the fetcher's `--direct` typed on its command
+# A download over a direct connection is the choice of the person for that
+# download: the store `d`, or the fetcher `--direct` typed on its command
 # line. The words that ask for one appear in those places and nowhere else.
 DIRECT_ASK = re.compile(r'"(@direct|--direct)"')
 DIRECT_ASKERS = {
-    # The store's `d`, for the selected tier, this install only.
+    # The store `d`, for the selected tier, this install only.
     "userland/capsule_app_store/src/store/install_direct.rs",
-    # The fetcher's own command line.
+    # The command line of the fetcher.
     "userland/capsule_model_fetch/src/get/run.rs",
-    # The terminal's `qwen get`, the words the person typed.
+    # The terminal `qwen get`, the words the person typed.
     "userland/capsule_terminal/src/command/builtin/qwen/fetch_words.rs",
-    # init, reading the store's release word back.
+    # init, reading the release word of the store back.
     "src/userspace/init/linux_jobs/direct.rs",
 }
 

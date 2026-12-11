@@ -18,12 +18,12 @@
 seal runs before it writes release media (tools/nonos_seal/floor_gate.py) and
 tools/nonos-release-floor-check runs on a published image.
 
-The file is fit when it is the release's NONOSFA1 file, not a development
+The file is fit when it is the NONOSFA1 file of the release, not a development
 NONOSFD1 one; every entry is a floor command whose signature verifies against
 the release policy key the loader pins (NONOS_DEVICE_POLICY_PUBKEY, 64 bytes,
 x then y); and every (family, boot path) the release declares has an entry for
 each of the three commands, approved at its PCR 4. The loader needs all three
-to start a floor on a new TPM: the increment, the base's write and its lock."""
+to start a floor on a new TPM: the increment, the base write and its lock."""
 
 import struct
 
@@ -41,7 +41,7 @@ NAMES = {floor.TPM_CC_NV_INCREMENT: "NV_Increment", floor.TPM_CC_NV_WRITE: "NV_W
 
 
 def release_key(raw):
-    """The P-256 public key from the loader's pinned 64 bytes."""
+    """The P-256 public key from the loader pinned 64 bytes."""
     if len(raw) != 64:
         raise ValueError(f"the release policy key is 64 bytes (x, y), not {len(raw)}")
     return ec.EllipticCurvePublicNumbers(int.from_bytes(raw[:32], "big"), int.from_bytes(raw[32:], "big"),

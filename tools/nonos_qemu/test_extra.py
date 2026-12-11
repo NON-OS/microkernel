@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""The opt-in extra words on QEMU's command line; nothing here starts QEMU."""
+"""The opt-in extra words on the command line of QEMU; nothing here starts QEMU."""
 
 import os
 import sys

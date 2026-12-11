@@ -19,7 +19,7 @@
 //! - `keygen --out DIR`: a new fleet authority key, `authority.secret`
 //!   (mode 0600) and `authority.public`, and its key id.
 //! - `challenge --host-keys F`: a fresh nonce, and the challenge the
-//!   machine's document must answer for those keys.
+//!   the document of the machine must answer for those keys.
 //! - `body --doc F --nonce HEX --ak HEX --host-keys F --host NAME
 //!   --fleet HEX --loader HEX [--loader HEX ...] [--boot-app HEX ...]
 //!   --days N --authority F --out F`: the unsigned certificate body, shown,
@@ -27,7 +27,7 @@
 //! - `sign --body F --expect HEX --key F --out F`: the signed certificate,
 //!   checked and shown before it is written.
 //! - `show --cert F --authority F`: a checked certificate, field by field.
-//! - `inspect --doc F | --serial F [--challenge HEX]`: a machine's document,
+//! - `inspect --doc F | --serial F [--challenge HEX]`: the document of a machine,
 //!   checked as far as it can be without an enrolment, and described.
 //!
 //! No command overwrites a file, so a key or a certificate is never lost

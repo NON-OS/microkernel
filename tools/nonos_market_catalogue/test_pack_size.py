@@ -13,8 +13,8 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""A package whose pack would pass the format's bounds is refused when its
-listing is built (pack_size.py). The length is the one nonos_linux_pack's
+"""A package whose pack would pass the bounds of the format is refused when its
+listing is built (pack_size.py). The length is the one nonos_linux_pack
 build writes: 13192 was read off `build` (version 2) for the same files,
 9288 off version 1. Run:
 python3 -m unittest discover -s tools/nonos_market_catalogue -t tools"""

@@ -14,11 +14,11 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""An app's image from Alpine, built offline: both signed indexes fetched
+"""The image of an app from Alpine, built offline: both signed indexes fetched
 fresh and verified under the keys the device pins, the closure resolved by
-the device's rule, each package fetched from its own branch, held to its
-signed size and authenticated by the device's chain, then cut and stored
-as members. Nothing is signed here: the measurement is what the project's
+the rule of the device, each package fetched from its own branch, held to its
+signed size and authenticated by the chain of the device, then cut and stored
+as members. Nothing is signed here: the measurement is what the project
 signing step signs."""
 
 import sys
@@ -48,7 +48,7 @@ def index(mirror: str, cache: Path) -> Index:
 
 
 def files(mirror: str, cache: Path, pkg) -> bytes:
-    """The package's files, or ValueError naming it."""
+    """The package files, or ValueError naming it."""
     branch = BRANCHES[pkg.branch]
     url = f"{mirror}/{RELEASE}/{branch}/{ARCH}/{pkg.name}-{pkg.version}.apk"
     apk = fetch(url, cache / branch / f"{pkg.name}-{pkg.version}.apk", pkg.size)
@@ -72,9 +72,9 @@ def carried_out(name: str, tar: bytes, image: list) -> bytes:
 def build(ix: Index, mirror: str, cache: Path, name: str, extras: tuple, chunk: int, gtk: bool = True,
           shipped: Path = None) -> dict:
     """The image, its chunk list, the measurement and what went in: the
-    closure's members, each without the files the NONOS image carries
+    the members of the closure, each without the files the NONOS image carries
     (image_carried.py), then the files `shipped` holds (image_files.py), then
-    GTK's caches when the closure carries GTK's
+    The caches of GTK when the closure carries GTK
     tools and `gtk` asks for them (image_gtk.py)."""
     pkgs = image_closure.closure(ix, name, extras)
     image = image_carried.carried()

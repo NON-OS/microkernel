@@ -30,7 +30,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("image")
     ap.add_argument("--volume-sectors", type=int)
-    # A live stick's plan: no volume on the disk, the files to import laid
+    # The plan of a live stick: no volume on the disk, the files to import laid
     # from this LBA on (the release stick puts them past its ESP).
     ap.add_argument("--live-at", type=int)
     ap.add_argument("--import", dest="blobs", action="append", default=[])

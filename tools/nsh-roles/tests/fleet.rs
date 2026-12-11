@@ -39,11 +39,11 @@ fn a_fleet_made_here_is_one_a_host_accepts() {
     let t = ["--table", "table", "--anchor", anchor.as_str()];
     ok(&d, &[&["revoke"][..], &t, &["--key", "auth.secret", "--out", "list"]].concat());
     let base =
-        [&t[..], &["--subject", "user.public", "--user", "ek", "--role", "operator"]].concat();
+        [&t[..], &["--subject", "user.public", "--user", "user", "--role", "operator"]].concat();
     let caps = ["--cap", "CoreExec", "--cap", "IPC", "--hours", "4", "--key", "auth.secret"];
     ok(&d, &[&["grant"][..], &base, &caps, &["--out", "base"]].concat());
     let l = host_login(&d, &a, "list").expect("the grant logs in");
-    assert_eq!(l.user, b"ek");
+    assert_eq!(l.user, b"user");
     let base_id = hex(Grant::parse(&read(&d, "base")).expect("grant").grant_id);
     let esc =
         ["--cap", "CoreExec", "--cap", "Network", "--hours", "1", "--parent", base_id.as_str()];

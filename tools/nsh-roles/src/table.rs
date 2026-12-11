@@ -16,7 +16,7 @@
 
 //! `nsh-policy/1`, the role table, laid out field by field
 //! (docs/nsh/nsh-v1-roles.md), signed by a role authority, and opened as a
-//! host opens it under that authority's key id before it is handed back.
+//! host opens it under the key id of that authority before it is handed back.
 
 use crate::error::{value, Error};
 use crate::keys::{id, sorted, Public};

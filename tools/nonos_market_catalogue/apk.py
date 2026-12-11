@@ -22,14 +22,14 @@ name, since the installer writes entries in order."""
 from . import tarwalk
 
 # install/market/bind.rs reads a bound program through store_read(.., MAX_IMAGE),
-# which is capsule_linux's PROGRAM_MAX (program_max.rs).
+# which is the PROGRAM_MAX of capsule_linux (program_max.rs).
 MAX_IMAGE = 128 << 20
 
 
 def program(files: bytes, name: str, wanted: str = ""):
     """(path, body) of the program, None when there is none, or ValueError
     when the recorded file is not an ELF: the program could not start, and
-    a policy naming it would name nothing that runs. `wanted` is a recipe's
+    a policy naming it would name nothing that runs. `wanted` is a recipe
     `program`, the path its listing sells; the device records by the bytes
     the policy names (install/market/choose.rs), so the path must be the one
     those bytes lead it to."""
@@ -49,7 +49,7 @@ def program(files: bytes, name: str, wanted: str = ""):
 
 
 def bound(path: str, body: bytes) -> bytes:
-    """The program's bytes, or ValueError when they are not an ELF or are
+    """The program bytes, or ValueError when they are not an ELF or are
     past what the device binds."""
     if not body.startswith(b"\x7fELF"):
         raise ValueError(f"its {path} is not an ELF")
@@ -59,8 +59,8 @@ def bound(path: str, body: bytes) -> bytes:
 
 
 def chosen_by_bytes(entries, name: str, wanted: str):
-    """choose.rs's rule with a policy: of the usr/bin names whose last copy
-    is an ELF of the wanted program's bytes, usr/bin/<name> if one, else the
+    """choose.rs rule with a policy: of the usr/bin names whose last copy
+    is an ELF of the bytes of the wanted program, usr/bin/<name> if one, else the
     first in archive order. It must lead back to `wanted`, or the device
     would record another path than the one the listing sells."""
     want = wanted.encode()

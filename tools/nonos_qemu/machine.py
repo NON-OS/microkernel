@@ -25,21 +25,21 @@ INSTALL_TARGET_GB = 8
 
 def accel():
     """KVM where /dev/kvm opens read-write, the hypervisor framework on an
-    Intel Mac, the emulator otherwise: Apple silicon's hypervisor runs only
+    Intel Mac, the emulator otherwise: The hypervisor of Apple silicon runs only
     arm64 guests. Under TCG the CPU is emulated, so it is `max`."""
     if os.access("/dev/kvm", os.R_OK | os.W_OK):
         return ["-accel", "kvm", "-cpu", "host,+rdrand,+rdseed"]
     if platform.system() == "Darwin" and platform.machine() == "x86_64":
         return ["-accel", "hvf", "-cpu", "host,+rdrand,+rdseed"]
     # Emulated: one host thread per guest CPU, and a translation cache large
-    # enough that a model's inner loops stay translated. AVX2 is left out:
+    # enough that the inner loops of a model stay translated. AVX2 is left out:
     # the emulator reads every lane of a masked load (vpmaskmovd), so a lane
-    # a real CPU skips can fault, and Qt's image code relies on the skip.
+    # a real CPU skips can fault, and the image code of Qt relies on the skip.
     return ["-accel", "tcg,thread=multi,tb-size=1024", "-cpu", "max,-avx2"]
 
 
 def cpus(asked):
-    """The guest's CPUs: as asked, else eight, or every core this machine has
+    """The CPUs of the guest: as asked, else eight, or every core this machine has
     when it has fewer. Every profile is built with SMP on, and a model or a
     proof uses every core it is given. Emulated, each guest CPU runs on its
     own host thread, so more of them is the largest speed-up there."""
@@ -69,7 +69,7 @@ def display(headless, shown=False, vnc=None):
 
 def vnc_secret(password):
     """The VNC password display() names, as a QEMU secret object: never a
-    bare password=on, which (QEMU's own set_password aside) takes none."""
+    bare password=on, which (the set_password of QEMU aside) takes none."""
     return ["-object", f"secret,id=vncpw0,data={password}"]
 
 
@@ -106,7 +106,7 @@ def disks(boot, target, installed, usb=False):
 def usb_stick(path, block_size=512):
     """A USB mass-storage stick on the xHCI controller `devices` adds, first
     to boot: driver.xhci0 and driver.usb_msc0 serve it, not a disk driver of
-    the kernel's own. A `block_size` past 512 gives it logical blocks of that
+    the kernel. A `block_size` past 512 gives it logical blocks of that
     many bytes, as a 4Kn drive in a USB case has."""
     stick = "usb-storage,bus=xhci.0,drive=usbstick,removable=on,bootindex=0"
     if block_size != 512:
@@ -121,7 +121,7 @@ def ingress_path(path):
 
 
 def capture(path):
-    """Two filter-dumps on net0. queue=rx is the netdev's receive queue, so
+    """Two filter-dumps on net0. queue=rx is the receive queue of the netdev, so
     every frame the guest sent and nothing else, to `path` (the egress the
     judge reads); queue=tx is what the network sent the guest, to
     ingress_path(path), read only for relays. A comma in an option value is
@@ -147,8 +147,8 @@ def forward(spec):
 
 
 def netdev(forwards, isolated=False):
-    """The user-mode network, with each forward bound to the host's loopback
-    only, so a guest's listener is never reachable from another machine.
+    """The user-mode network, with each forward bound to the host loopback
+    only, so the listener of a guest is never reachable from another machine.
     `isolated` keeps the guest inside it: QEMU still answers DHCP and the
     forwards still reach the guest, but nothing the guest sends leaves the
     host, so a boot cannot depend on what the internet answers."""
@@ -156,11 +156,11 @@ def netdev(forwards, isolated=False):
     return "user,id=net0" + restrict + "".join(f",hostfwd=tcp:127.0.0.1:{h}-:{g}" for h, g in forwards)
 
 
-# A lab image's second card (profile lab): a virtio-net at 00:10.0, the
+# The second card of a lab image (profile lab): a virtio-net at 00:10.0, the
 # location the image is built to pin (nonos.toml [lab] nic), on a user network
-# of its own whose host, 10.9.0.2, answers for this machine's loopback
+# of its own whose host, 10.9.0.2, answers for this machine loopback
 # listeners. QEMU gives a device with no addr the lowest free slot as it reads
-# it, so the lab card sits well past the slots the machine's other devices
+# it, so the lab card sits well past the slots the machine other devices
 # take, and the uplink is pinned beside it: at 00:0f.0, found before the lab
 # card, or with `first` at 00:11.0, found after it. The bus is walked by slot,
 # so the two orders are the two a driver that took cards by order could get
@@ -170,15 +170,15 @@ LAB_NET = "user,id=lab0,net=10.9.0.0/24,host=10.9.0.2,dhcpstart=10.9.0.15"
 
 
 def lab_card(first):
-    """The lab card's device and network, and the uplink's slot."""
+    """The lab card device and network, and the slot of the uplink."""
     card = ["-device", f"virtio-net-pci,netdev=lab0,addr={LAB_SLOT:#x}", "-netdev", LAB_NET]
     return card, LAB_SLOT + (1 if first else -1)
 
 
 def devices(net, tpm_sock, qmp, swaps=None, forwards=(), size=(1920, 1080), lab=None):
-    """`swaps`, a lane's (lanes.py), puts a model in place of the virtio GPU,
+    """`swaps`, a lane (lanes.py), puts a model in place of the virtio GPU,
     the virtio NIC or tpm-crb. `forwards` are (host, guest) TCP ports. `lab`,
-    "after" or "first", adds a lab image's second card (lab_card)."""
+    "after" or "first", adds the second card of a lab image (lab_card)."""
     swap = swaps or {}
     gpu = swap.get("gpu", f"virtio-vga,vectors=0,edid=on,xres={size[0]},yres={size[1]}")
     args = ["-device", gpu, "-device", "qemu-xhci,id=xhci", "-device", "virtio-rng-pci"]

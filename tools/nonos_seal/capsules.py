@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""Phase 2: every capsule's certificate and signed manifest, then the one
+"""Phase 2: the certificate of every capsule and signed manifest, then the one
 STARK enrollment of the whole set. The arguments are the ones
 nonos-mk/capsule.mk has always passed, read from the catalogue make prints
 (tools/nix/capsules.json), so the capsules are signed for exactly what they
@@ -36,7 +36,7 @@ POLICY = f"{keys.TRUST}/policy/nonos_trust_anchor.policy.bin"
 CAPSULE_ROOT = f"{keys.TRUST}/policy/zk_capsule_policy_root.bin"
 
 
-# Whether this seal is a development image's. The catalogue marks the
+# Whether this seal is that of a development image. The catalogue marks the
 # development tests dev_only (CAPSULE_DEV_ONLY): a development image signs and
 # enrolls them with the rest, and any other image never sees them.
 DEVELOPMENT = False
@@ -44,13 +44,13 @@ DEVELOPMENT = False
 
 def attr():
     """The flake output the capsules are built from: an image that is not a
-    release takes the development set, which adds each capsule's
+    release takes the development set, which adds each capsule
     CAPSULE_DEV_CARGO_FEATURES (capsules.nix, bySlugDev)."""
     return "capsules-dev" if DEVELOPMENT else "capsules"
 
 
-# Further programs a development capsule's identity signs (go_tests.py):
-# each a Variant, signed under that capsule's certificate with its endpoints
+# Further programs the identity signs of a development capsule (go_tests.py):
+# each a Variant, signed under the certificate of that capsule with its endpoints
 # and capabilities, and enrolled with the set. Only a development seal adds
 # any, and only for a dev_only capsule.
 VARIANTS = []
@@ -71,8 +71,8 @@ def elf(capsules_out, entry):
 
 
 def names_these_anchors(path):
-    """Whether the policy file carries this machine's trust anchor keys: it
-    holds each anchor's raw public key, the tail of its .pub file."""
+    """Whether the policy file carries the trust anchor of this machine keys: it
+    holds the raw public key of each anchor, the tail of its .pub file."""
     body = open(path, "rb").read()
     return all(open(p, "rb").read()[-32:] in body for p in keys.TA_PUBS.values())
 
@@ -127,7 +127,7 @@ def specs(capsules_out):
 
 
 def sign_variant(step, tools, e, v):
-    """A variant's manifest: the capsule's, for the variant's ELF."""
+    """The manifest of a variant: those of the capsule, for the ELF of the variant."""
     if not DEVELOPMENT or not e["dev_only"]:
         sys.exit(f"  {v.elf}: only a development seal signs variants, and only of a dev_only capsule")
     endpoints = [e["service_endpoint"], e["reply_endpoint"]] + e["instance_endpoints"].split()
@@ -142,8 +142,8 @@ def sign_variant(step, tools, e, v):
 
 def enrolled(step, tools, specs):
     """Whether the root and trailers already in the tree prove these capsules,
-    by the check the kernel's spawn gate runs at boot: each trailer against
-    this capsule's BLAKE3 and capability word. Proving the set takes hours, and
+    by the check the spawn gate runs of the kernel at boot: each trailer against
+    this capsule BLAKE3 and capability word. Proving the set takes hours, and
     a seal that stopped after enrolling should not have to do it again; any
     capsule whose bytes or capabilities changed fails the check, and then the
     whole set is enrolled afresh."""

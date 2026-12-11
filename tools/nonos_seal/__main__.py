@@ -130,7 +130,7 @@ def main():
     serial = market_inputs.serial()
     say(f"sealing {cfg['name']}: {cfg['about']}")
     # A development image (nonos-dev-attest): every trailer is the path alone,
-    # which only that image's gates take, so it is enrolled in seconds. Its
+    # which the gates of only that image take, so it is enrolled in seconds. Its
     # loader is the development one, which a release refuses above.
     path_only = "nonos-dev-attest" in cfg["features"]
     capsules.DEVELOPMENT = not cfg["release"]
@@ -144,7 +144,7 @@ def main():
                 os.path.join(out, "packages"), required=cfg["release"] and not path_only, sources=cfg.get("linux_sources", ""))
 
     say("[2/6] capsules")
-    # The Go standard library's tests a development image carries: named
+    # The Go standard library tests a development image carries: named
     # before the capsules are checked, since they are enrolled with them.
     go_entries = go_tests.prepare(step, cfg, out, nix_build)
     capsules_out, kept = current_capsules(step, tools)

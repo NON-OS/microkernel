@@ -1,5 +1,5 @@
 # One cargo build in the sandbox: offline, frozen to its lock, against a vendor
-# directory holding exactly that lock's crates. dontFixup because these are
+# directory holding the crates of exactly that lock. dontFixup because these are
 # NONOS binaries, and the blanket strip a fixup would run changes the bytes that
 # get measured. The one section a fixup is not trusted with but that must go is
 # .comment: rust-lld writes its own provenance there, and that string is the

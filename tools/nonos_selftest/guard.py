@@ -18,7 +18,7 @@
 """What the self-test refuses before it runs anything: a boot that would
 read a key in this checkout. A make lane signs with the keys beside it, so
 one run here would need .keys/; every make boot runs in the copy, with the
-copy's throwaway keys, or not at all."""
+copy throwaway keys, or not at all."""
 
 import os
 

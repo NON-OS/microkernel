@@ -9,10 +9,10 @@
 #   kernel/nonos-kernel   the kernel ELF, before signing, once the tree holds
 #                         the trust set of every capsule it embeds
 #   bootloader/           BOOTX64 before enrollment and Secure Boot signing,
-#                         once the tree holds the kernel's public keys
+#                         once the tree holds the kernel public keys
 #   capsules/<slug>/      every capsule ELF the trust set enrolls
 #   firmware/mediatek/    the firmware package, beside the image and never in
-#                         it: linux-firmware's pinned files and their licence,
+#                         it: linux-firmware pinned files and their licence,
 #                         for EFI/nonos/firmware/mediatek on the boot medium
 #   linux/                the Linux userland and its data files
 #   nonos.cdx.json        the software bill of materials
@@ -73,7 +73,7 @@ pkgs.runCommand "nonos-${cfg.name}" {
     mkdir -p $out/capsules/${e.slug}
     cp ${(image.capsuleSet cfg).${e.slug}}/${e.bin} $out/capsules/${e.slug}/${e.bin}
   '') (builtins.filter (e: !e.dev_only || !cfg.release) capsules.catalogue)}
-  # -r: a program can carry its own data directory (Tcl's script library).
+  # -r: a program can carry its own data directory (Tcl script library).
   cp -rL ${userland.all}/* $out/linux/
   cp ${sbom} $out/nonos.cdx.json
   cp ${./capsules.json} $out/capsules/catalogue.json

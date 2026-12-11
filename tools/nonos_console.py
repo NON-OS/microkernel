@@ -1067,7 +1067,7 @@ OVMF_CANDIDATES = [
 
 
 def parse_ubench(text):
-    """Pull the kernel's own microbenchmark markers out of a serial log."""
+    """Pull the kernel microbenchmark markers out of a serial log."""
     cases = {}
     meta = {}
     for line in text.splitlines():

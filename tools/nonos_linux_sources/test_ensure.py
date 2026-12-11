@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""Every source recipe's content made present and held to its pin: the
+"""The content of every source recipe made present and held to its pin: the
 order it is looked for in, a tar off its pin never taken from anywhere,
 the cache filled and reused, the content branch read through git alone,
 and a package nothing gives named with how it is built, or, for a

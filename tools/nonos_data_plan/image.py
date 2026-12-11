@@ -46,8 +46,8 @@ def backup_gpt(img):
 def clear_gpt(image, first, end):
     """Remove a partition table whose backup lies inside [first, end), the
     data volume and its imports, so no firmware writes it back over them.
-    The sealed stick's table comes along when the store region is copied
-    from it, and it says the disk ends at the stick's 384 MiB, inside the
+    The table of the sealed stick comes along when the store region is copied
+    from it, and it says the disk ends at the 384 MiB of the stick, inside the
     volume. Only an image file is changed; a real disk with such a table is
     refused. The protective MBR, the header and the entries go. Whether one
     was removed."""
@@ -70,8 +70,8 @@ def clear_gpt(image, first, end):
 
 
 def kept_sectors(image, base):
-    """The volume the image's plan already gives at `base`, or 0. A volume is
-    formatted to its plan's size, and a later plan must not give it less: the
+    """The volume the plan of the image already gives at `base`, or 0. A volume is
+    formatted to the size of its plan, and a later plan must not give it less: the
     blocks past the smaller window could not be read, and imports placed there
     would overwrite them."""
     try:
@@ -88,7 +88,7 @@ def kept_sectors(image, base):
 
 def write(image, plan, entries, end, base, fresh):
     """Put `plan` at PLAN_LBA and each import at its LBA; with `fresh`, zero
-    the volume's header ring at `base` and the key header at KEY_LBA. `end`
+    the volume header ring at `base` and the key header at KEY_LBA. `end`
     is the first sector past it all."""
     if clear_gpt(image, base, end):
         print(f"{image}: removed the partition table copied with the store; its backup lay "
@@ -117,7 +117,7 @@ def write(image, plan, entries, end, base, fresh):
 
 
 def write_live(image, plan, entries, end):
-    """A live stick's plan at PLAN_LBA and each import at its LBA. Nothing
+    """A live stick plan at PLAN_LBA and each import at its LBA. Nothing
     else on the stick is touched: its partition table and ESP stay, and the
     imports lie past them."""
     with open(image, "r+b") as img:

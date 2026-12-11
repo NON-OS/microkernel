@@ -11,9 +11,9 @@
 mirror_crate.py mirrors a single file, which only works for files that name
 nothing else in the kernel. Most kernel files name their neighbours through
 `crate::` and `super::`, so this follows those paths (and the `pub use`
-re-exports in each directory's mod.rs) to the files that define what is named,
-recreates their place in the kernel's module tree with real directories and
-`#[path]`, and forwards the target file's functions from the crate root with
+re-exports in the mod.rs of each directory) to the files that define what is named,
+recreates their place in the module tree of the kernel with real directories and
+`#[path]`, and forwards the functions of the target file from the crate root with
 mirror_crate.py. Modules gated off an x86_64 host build are not followed. A
 closure that reaches an unsupported external crate, or grows past the file
 bound, is refused rather than patched.
@@ -83,7 +83,7 @@ def reexports(d):
 
 def resolve(parts, depth=0):
     """Deepest module file for an absolute module path, following `pub use`
-    re-exports out of a directory's mod.rs: ('file', comps) for a leaf .rs,
+    re-exports out of the mod.rs of a directory: ('file', comps) for a leaf .rs,
     ('dir', comps) when the item lives in a mod.rs itself."""
     if depth > 6:
         return None

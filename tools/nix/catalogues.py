@@ -14,12 +14,12 @@
 
 """Writes, or checks, tools/nix/capsules.json, tools/nix/capsules-dev.json and
 tools/nix/store.json from what make prints about the capsules, the
-development set's features and the store (mk/60-nix.mk).
+development set features and the store (mk/60-nix.mk).
 
     python3 tools/nix/catalogues.py          regenerate all three, from make
     python3 tools/nix/catalogues.py --check  fail if any is stale
 
-The flake's `catalogues` check writes make's output to
+The flake `catalogues` check writes the output of make to
 $TMPDIR/{capsule,capsule-dev,store}.json first, and --check reads it there.
 From a plain shell, where those files are not, --check asks make itself, as
 regenerating does."""
@@ -40,7 +40,7 @@ def from_make(which):
 
 
 def made(which):
-    """Make's catalogue: the flake's copy in $TMPDIR when it wrote one, else make's."""
+    """Make catalogue: the copy of the flake in $TMPDIR when it wrote one, else make."""
     tmp = os.environ.get("TMPDIR")
     path = os.path.join(tmp, f"{which}.json") if tmp else None
     if path and os.path.isfile(path):

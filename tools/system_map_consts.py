@@ -13,7 +13,7 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""nonos_system_map's paths, capability names and colours, and its pace,
+"""nonos_system_map paths, capability names and colours, and its pace,
 which main may set to zero."""
 
 import os
@@ -29,7 +29,7 @@ EM_MACHINES = {62: "x86-64", 183: "AArch64", 243: "RISC-V"}
 # Mirrors the capability list in src/capabilities/types/defs.rs, the one place the
 # kernel declares them. A bit the kernel knows and this does not is reported as its
 # number rather than dropped, so the two cannot drift apart quietly. ForeignExec was
-# missing here and from the kernel's own array alike: a list kept by hand beside another.
+# missing here and from the array of the kernel alike: a list kept by hand beside another.
 CAPABILITIES = [
     (1 << 0, "CoreExec"), (1 << 1, "IO"), (1 << 2, "Network"), (1 << 3, "IPC"),
     (1 << 4, "Memory"), (1 << 5, "Crypto"), (1 << 6, "FileSystem"),

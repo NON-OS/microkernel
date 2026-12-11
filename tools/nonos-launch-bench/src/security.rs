@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's admission code, the files the spawn gate runs.
+//! The admission code of the kernel, the files the spawn gate runs.
 
 #[path = "../../../src/security/admission_cache/mod.rs"]
 pub mod admission_cache;
@@ -49,7 +49,7 @@ pub mod capsule_attest {
     pub(crate) mod measure;
     mod path;
 
-    /// The spawn gate's check against one root, as `against_root` calls it.
+    /// The check of the spawn gate against one root, as `against_root` calls it.
     pub fn verify_against(
         trailer: &[u8],
         digest: &[u8; 32],

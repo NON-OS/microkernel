@@ -14,9 +14,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""An image's members from authenticated packages: each package's files
-as the device's own check yields them (capsule_linux install/auth/
-package.rs, the catalogue's alpine_auth.py), cut where a pack needs it,
+"""The members of an image from authenticated packages: each package files
+as the check of the device yields them (capsule_linux install/auth/
+package.rs, the catalogue alpine_auth.py), cut where a pack needs it,
 and stored xz-compressed when that is smaller."""
 
 import lzma

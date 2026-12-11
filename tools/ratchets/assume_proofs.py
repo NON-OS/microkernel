@@ -22,8 +22,8 @@ EXTRACTORS = ["aeneas", "charon", "kani", "verus"]
 
 
 def ours(path):
-    """A file of the tree's own, not of a Lake package cache. `lake build`
-    leaves every dependency's sources under .lake, mathlib's and Aeneas's
+    """A file of the tree, not of a Lake package cache. `lake build`
+    leaves every dependency sources under .lake, mathlib and Aeneas
     axioms among them; none of them is something NØNOS rests on unless one
     of its own modules says so, and those are scanned."""
     return ".lake" not in path.parts

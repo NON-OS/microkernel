@@ -15,10 +15,10 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The boot-root record: which bootloader tree the release vouches for, at which epoch.
 
-104 bytes, as nonos-boot-measure's record module reads them: the root (32),
+104 bytes, as the record module of nonos-boot-measure reads them: the root (32),
 the epoch as u64 little-endian, then ECDSA P-256 r and s, 32 bytes each,
 big-endian, over SHA-256("NONOS-BOOT-ROOT-v1" || root || epoch). The epoch is the
-release's rollback index; the kernel refuses a record below the TPM floor."""
+the rollback index of release; the kernel refuses a record below the TPM floor."""
 
 import hashlib
 import struct

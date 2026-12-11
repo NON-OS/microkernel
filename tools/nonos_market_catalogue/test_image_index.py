@@ -15,7 +15,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 """The app images' listings in the catalogue a seal signs: one per committed
-entry, published by the operator, unsigned until the seal's signing step,
+entry, published by the operator, unsigned until the signing step of the seal,
 and a listing id twice refused."""
 
 import json

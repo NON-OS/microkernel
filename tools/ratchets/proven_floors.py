@@ -70,7 +70,7 @@
 # relocation bound, covers, in their place, one function proven.
 # boot_memory was deleted when asid_store took over its handoff-time writes,
 # and the align crate's boot_align_up and boot_align_down went with its
-# helpers. With the modules regenerated for kernel-full's source, measured on
+# helpers. With the modules regenerated for this source, measured on
 # the tree that holds both: 1039 to 1019 proven, 479 to 473 substantive.
 FLOOR = 1019
 GAP_CEILING = 0

@@ -16,7 +16,7 @@
 
 //! The syscall audit record, four threads recording at once: the one shared
 //! ring behind a spin lock (as before) against the per-CPU rings (the
-//! kernel's `percpu.rs`). The record is the kernel's shape; the clock read
+//! kernel `percpu.rs`). The record is the shape of the kernel; the clock read
 //! and current-process lookup around it are the same before and after and
 //! are not timed.
 

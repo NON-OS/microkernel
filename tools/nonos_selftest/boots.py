@@ -27,7 +27,7 @@ import re
 TREE = "target/dev/tree"
 DEV_IMAGE = f"{TREE}/target/release/selftest-dev/nonos.img"
 
-# log: its serial log's absolute path. until: patterns that, once all are in
+# log: the absolute path of its serial log. until: patterns that, once all are in
 # the log, end the boot after `settle` seconds; with none the command ends by
 # itself. cwd: where it runs. env: what it adds to the environment. fail: the
 # log so far to why the boot cannot show its patterns any more, or None.
@@ -42,7 +42,7 @@ def attack_cut_short(body):
     """Why the capsule boot can no longer reach [ATTACK-FAULT], or None. The
     kernel ending the attack capsule itself ([CAP-KILL] for its pid) before
     [ATTACK-DONE] means every attempt after that one never runs: since
-    kill-on-deny, a gated call the capsule's manifest does not declare ends it
+    kill-on-deny, a gated call the manifest of the capsule does not declare ends it
     instead of returning EPERM. A kernel panic ends every boot."""
     if PANIC.search(body):
         return "the kernel panicked; see the serial log"
@@ -70,10 +70,9 @@ BETWEEN = 300
 
 class Stalled:
     """Why the capsule boot has stopped moving, or None. The bound is the
-    boot's whole budget; a suite stuck behind one phase used to sit in it for
+    the whole budget of the boot; a suite stuck behind one phase used to sit in it for
     an hour and report every group after the phase as never attempted. This
-    ends it at once instead, naming the last attempt seen and the serial's
-    last line, so the phase that held it is in the report."""
+    ends it at once instead, naming the last attempt seen and the last line of the serial, so the phase that held it is in the report."""
 
     def __init__(self, clock=None):
         import time
@@ -115,16 +114,16 @@ def capsule_cannot_finish(stalled):
 
 
 def in_copy(root):
-    """A make lane's place and its signing key: the copy's, never ours."""
+    """A make lane place and its signing key: those of the copy, never ours."""
     tree = os.path.join(root, TREE)
     return tree, {"NONOS_SIGNING_KEY": os.path.join(tree, ".keys/signing_key_v1.bin")}
 
 
 def capsule(root, out, iommu):
     """The selftest image, the attack capsule last at boot. It runs on after
-    the capsule's fault, to show the kernel went on. One CPU: the kernel's
-    trap dump is several writes, which another CPU's line could split.
-    The network is isolated: every attempt is judged by the kernel's answer
+    the fault of the capsule, to show the kernel went on. One CPU: the kernel
+    trap dump is several writes, which the line of another CPU could split.
+    The network is isolated: every attempt is judged by the kernel answer
     on this machine, and none needs the internet. On a host with an uplink,
     nat let net.anon spend the one CPU fetching the whole anonymity
     directory, and the suite behind it ran out of time."""
@@ -136,7 +135,7 @@ def capsule(root, out, iommu):
 
 
 def attest(root, out):
-    """The spawn gate against tampered trailers, make's lane in the copy; it
+    """The spawn gate against tampered trailers, make lane in the copy; it
     stops its QEMU at 240 s."""
     log = os.path.join(out, "attest.log")
     cmd = ["make", "--no-print-directory", "nonos-mk-attest-refusal-run", f"ATTEST_REFUSAL_LOG={log}"]
@@ -144,7 +143,7 @@ def attest(root, out):
 
 
 def linux(root, out):
-    """/bin/suite under the Linux personality, make's lane in the copy."""
+    """/bin/suite under the Linux personality, make lane in the copy."""
     log = os.path.join(out, "linux.log")
     cmd = ["make", "--no-print-directory", "nonos-mk-run-serial-log", "NONOS_DEV=1",
            "NONOS_LINUX_GUESTS=1", "LINUX_GUEST_SET=suite", f"QEMU_SERIAL_LOG={log}"]

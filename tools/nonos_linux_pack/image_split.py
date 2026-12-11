@@ -14,18 +14,18 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""A package's tar cut into members the device can land: each member's
+"""The tar cut of a package into members the device can land: each member
 files make one pack (userland/nonos_linux_pack MAX_PACK) and its tar stays
 within PART_RAW, so the install role decompresses and packs it inside its
 heap. A cut falls only between entries, and an entry keeps the pax or
-long-name records before it, so every member is the package's own bytes
+long-name records before it, so every member is the bytes of the package
 in its own order, and the device reads each as it reads the package."""
 
 from nonos_market_catalogue import pack_size
 
 BLOCK = 512
 END = b"\0" * (2 * BLOCK)
-# The most one member's tar holds: what the device inflates one package to
+# The tar of the most one member holds: what the device inflates one package to
 # today (capsule_linux install/unpacked.rs MAX_INFLATED).
 PART_RAW = 128 << 20
 # Records that belong to the entry after them: pax, GNU long name and link.
@@ -33,7 +33,7 @@ CARRIED = (0x78, 0x67, 0x4C, 0x4B)
 
 
 def entries(tar: bytes) -> list:
-    """Each entry's bytes with the records before it, in archive order;
+    """The bytes of each entry with the records before it, in archive order;
     ValueError for a tar the walk would stop in."""
     out, at, start = [], 0, None
     while at + BLOCK <= len(tar):
@@ -81,7 +81,7 @@ def split(tar: bytes, held: bool) -> list:
         return [tar]
     parts.append(cur + END)
     if held:
-        # The device records the listed package's program from one member.
+        # The device records the program of the listed package from one member.
         raise ValueError("the listed package needs more than one pack")
     return parts
 

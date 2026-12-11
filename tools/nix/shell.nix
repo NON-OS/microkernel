@@ -3,14 +3,14 @@
 # Arch, Debian, macOS or WSL2 is the same shell.
 { pkgs, lib, pins, userland, capsules }:
 let
-  # Secure Boot signing and the TPM's command-line tools exist only for Linux;
+  # Secure Boot signing and the TPM command-line tools exist only for Linux;
   # on macOS the seal signs with osslsigncode and the TPM proofs run in CI.
   linuxOnly = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.sbsigntool pkgs.tpm2-tools ];
-  # QEMU's own build of the UEFI firmware, the same on every host.
+  # QEMU build of the UEFI firmware, the same on every host.
   firmware = "${pkgs.qemu}/share/qemu";
   # Every tool, as the packages themselves. The apps put these on PATH
-  # (tools/nix/apps.nix): read back off the shell, mkShell's list holds each
-  # package's dev output, whose bin has no xorriso, openssl or jq.
+  # (tools/nix/apps.nix): read back off the shell, the list of mkShell holds each
+  # the dev output of the package, whose bin has no xorriso, openssl or jq.
   tools = [
     # The pinned nightly with rust-src, the UEFI and wasm32 targets, and the
     # std platform layer already applied to a copy of it, so make never has
@@ -33,12 +33,12 @@ let
     pkgs.osslsigncode
     pkgs.openssl
     # How openssl-sys finds the OpenSSL above when make builds sign-kernel, as
-    # the flake's own host-tool build does (image.nix). Without it the crate
-    # fell back to the host's /usr/include, a different OpenSSL from the
+    # the host-tool build of the flake does (image.nix). Without it the crate
+    # fell back to the host /usr/include, a different OpenSSL from the
     # library it links.
     pkgs.pkg-config
     pkgs.b3sum
-    # the verify page's smoke test and the browser prelude's tests
+    # the verify page smoke test and the browser prelude tests
     pkgs.nodejs
     # the supply chain lane: advisories, licences, the cargo SBOM
     pkgs.cargo-audit
@@ -52,7 +52,7 @@ let
     pkgs.coreutils
     pkgs.findutils
     # the Linux userland build scripts the make lane runs in this shell: unzip
-    # reads gojq's module zips, go builds gojq, ruby builds mruby's mrbc.
+    # reads the module zips of gojq, go builds gojq, the mrbc of ruby builds mruby.
     pkgs.unzip
     pins.go
     pkgs.ruby

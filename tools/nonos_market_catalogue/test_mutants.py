@@ -43,7 +43,7 @@ MUTANTS = json.loads((HERE / "mutants.json").read_text())
 
 
 def suite(tree: Path) -> int:
-    """The suite's exit status in `tree`, this test left out; a hang fails."""
+    """The exit status of the suite in `tree`, this test left out; a hang fails."""
     try:
         return subprocess.run([sys.executable, "-m", "unittest", "discover", "-s",
                                "tools/nonos_market_catalogue", "-t", "tools"], cwd=tree,

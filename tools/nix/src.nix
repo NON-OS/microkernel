@@ -43,7 +43,7 @@ let
     (maybe "wallpapers")
   ]);
 
-  # The flake's source is already the tracked files only.
+  # The source of the flake is already the tracked files only.
   set = name: files: fs.toSource { inherit root; fileset = files; };
 in
 {
@@ -55,9 +55,9 @@ in
     (at "tools/nonos-busybox-build")
     (at "userland/capsule_linux/guests/busybox.config")
   ]);
-  # One Linux program's build: the driver, its own recipe, and the files that
+  # The build of one Linux program: the driver, its own recipe, and the files that
   # recipe names. The pins it fetches come in a sources.txt of their own
-  # (tools/nix/userland.nix), so no other program's edit or pin reaches it.
+  # (tools/nix/userland.nix), so no other program edit or pin reaches it.
   userlandScripts = name: files: set "linux-${name}" (fs.unions ([
     (at "tools/nonos-linux-userland-build")
     (at "tools/nonos-zig")

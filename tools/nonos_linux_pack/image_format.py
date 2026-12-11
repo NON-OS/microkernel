@@ -15,8 +15,8 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 """The app image and its chunk list, written byte for byte as
-userland/nonos_app_image's builder writes them (build.rs, build_list.rs).
-The list's BLAKE3 is the image's measurement: the pin a listing signs."""
+userland/nonos_app_image builder writes them (build.rs, build_list.rs).
+The BLAKE3 of the list is the measurement of the image: the pin a listing signs."""
 
 import re
 import struct
@@ -49,7 +49,7 @@ def shaped(p: Part) -> bool:
 
 def build(parts: list) -> bytes:
     """The image of `parts`, the listed package first; ValueError for any
-    part the device's parser would refuse."""
+    part the parser of the device would refuse."""
     names = [p.name for p in parts]
     data_at = HEADER_LEN + MEMBER_LEN * len(parts) + sum(map(len, names))
     total = data_at + sum(len(p.stored) for p in parts)

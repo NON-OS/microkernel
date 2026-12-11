@@ -17,7 +17,7 @@
 """The lanes with no disk, one line each. A plain lane adds its QEMU
 arguments; {audio} is the audio backend, and each sound lane names an
 audiodev of its own, since a make target may define none. A swap lane puts
-its model in place of one of machine.py's devices: the virtio NIC, tpm-crb
+its model in place of one of the devices of machine.py: the virtio NIC, tpm-crb
 or the virtio GPU (vmware-svga, gpu=bga, gpu=gop-only)."""
 
 PLAIN = {
@@ -35,12 +35,12 @@ PLAIN = {
     "virtio-balloon": "-device virtio-balloon-pci",
     "vmbus": "-device vmbus-bridge -device hv-balloon",
     # Not a device: the machine stops at power-off instead of exiting, so a
-    # test can read its memory after the wipe. The launcher's -no-reboot
+    # test can read its memory after the wipe. The launcher -no-reboot
     # makes a restart a power-off, so a restart stops there too.
     "hold-at-off": "-action shutdown=pause",
 }
 
-# The screen sizes a gpu=virtio- lane offers: the splash's smallest (no logo),
+# The screen sizes a gpu=virtio- lane offers: the splash smallest (no logo),
 # a small laptop panel, a common one, Full HD, and one that takes the 1.5x scale.
 SCREENS = ((640, 480), (1280, 800), (1366, 768), (1920, 1080), (2560, 1440))
 
@@ -52,15 +52,15 @@ SWAPS = {
     "tpm-tis": ("tpm", "tpm-tis"),
     "vmware-svga": ("gpu", "vmware-svga"),
     "bochs-display": ("gpu", "bochs-display"),
-    # QEMU's usb-net offers RNDIS and CDC-ECM configurations, on the xHCI the
-    # machine always has; as net0 its frames are the capture's.
+    # QEMU usb-net offers RNDIS and CDC-ECM configurations, on the xHCI the
+    # machine always has; as net0 its frames are those of the capture.
     "nic=usb-net": ("nic", "usb-net,bus=xhci.0"),
-    # QEMU's -vga std: the Bochs display (1234:1111) driver.bga is for.
+    # QEMU -vga std: the Bochs display (1234:1111) driver.bga is for.
     "gpu=bga": ("gpu", "VGA"),
     # The virtio GPU on a 1024x768 panel, the smallest display mode windows
     # are fitted to (demo_screen_proofs app_windows.rs).
     "gpu=1024x768": ("gpu", "virtio-vga,vectors=0,edid=on,xres=1024,yres=768"),
-    # No PCI display at all: OVMF's GOP over ramfb, the boot framebuffer alone.
+    # No PCI display at all: The GOP of OVMF over ramfb, the boot framebuffer alone.
     "gpu=gop-only": ("gpu", "ramfb"),
     # The same virtio GPU with another preferred mode in its EDID, so a UI
     # change can be booted and screendumped at more than one screen size.

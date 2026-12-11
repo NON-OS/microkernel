@@ -1,5 +1,5 @@
-# The flake's programs. Each runs on the host, outside the sandbox, with the
-# flake's tools first on PATH, so `nix run` behaves the same on every machine.
+# The programs of the flake. Each runs on the host, outside the sandbox, with the
+# flake tools first on PATH, so `nix run` behaves the same on every machine.
 #
 #   nix run .#seal   the release step: enroll, sign and pack the artifacts into a
 #                    bootable image, with the release keys (tools/nonos-seal)
@@ -38,7 +38,7 @@ let
 in
 {
   seal = app "seal" "python3 tools/nonos-seal";
-  # Booting needs QEMU, the software TPM and the firmware, never the seal's
+  # Booting needs QEMU, the software TPM and the firmware, never the seal
   # host tools, so a change to those does not hold up a boot.
   qemu = {
     type = "app";
@@ -51,7 +51,7 @@ in
     '');
     meta.description = "NONOS qemu";
   };
-  # make build's receipt and make check's report (tools/nonos-receipt,
+  # make the receipt of build and make the report of the check (tools/nonos-receipt,
   # tools/nonos-check-report): the build saying what it proved.
   receipt = report "receipt" "python3 tools/nonos-receipt";
   check-report = report "check-report" "python3 tools/nonos-check-report";

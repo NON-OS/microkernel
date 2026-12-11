@@ -14,9 +14,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""An app image's listing: the release pins the measurement and the chunk
-list's URL, and the policy names the box's program in the recipe's box,
-with the same set and services as the app's listing from Alpine."""
+"""The listing of an app image: the release pins the measurement and the chunk
+list URL, and the policy names the program of the box in the box of the recipe,
+with the same set and services as the listing of the app from Alpine."""
 
 import json
 import unittest

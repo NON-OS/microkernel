@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""The check's own proofs. Each rule is shown to pass the file as it is and to
+"""The proofs of the check. Each rule is shown to pass the file as it is and to
 catch a fallback planted in that same file, the way one would be written, so
 a rule that stopped matching cannot pass quietly. Run with
 `python3 -m unittest nonos_anon_fail_closed.test_fail_closed` from tools/."""

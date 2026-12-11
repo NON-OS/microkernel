@@ -24,14 +24,14 @@ That is the whole story on every platform:
 Nothing comes from the host but the source. The toolchain is pinned in
 `flake.lock` and `rust-toolchain.toml`, every crate by the sha256 in its own
 `Cargo.lock`, every C source by the sha256 in `tools/nix/sources.txt`, and the
-build runs in Nix's sandbox with no network.
+build runs in the sandbox of Nix with no network.
 
 STARKs, the prover and verifier the trust path is built on, is pinned once:
 the `starks` input in `flake.lock`, which follows STARKs main. The manifests
 that use it name only the branch; `tools/nonos-starks-sync` writes the
-input's commit into every `Cargo.lock`, and `nix flake check` fails if one
+input commit into every `Cargo.lock`, and `nix flake check` fails if one
 disagrees. `starks-bump.yml` moves the input when main moves and opens a pull
-request for a maintainer, since the trust path changes only by a maintainer's merge. `nix develop` drops you into the
+request for a maintainer, since the trust path changes only by the merge of a maintainer. `nix develop` drops you into the
 same tools for work by hand; `make` is a short way to type all of this
 (`make help`).
 
@@ -50,12 +50,12 @@ unchanged.
 | `hardened` | standard, with Secure Boot and a TPM required at boot | production: Secure Boot and a TPM required |
 | `airgapped` | hardened, with no network driver, network stack or online program compiled in; installs from offline media only | production |
 | `qemu` | the desktop for virtual machines, without the drivers only real hardware has | standard-qemu |
-| `dev` | qemu with the loader's development policy; never sealed for release | dev-qemu |
-| `selftest` | dev with the attack suite's capsule, run at boot and judged by `tools/nonos-selftest`; never sealed for release | dev-qemu |
+| `dev` | qemu with the development policy of the loader; never sealed for release | dev-qemu |
+| `selftest` | dev with the capsule of the attack suite, run at boot and judged by `tools/nonos-selftest`; never sealed for release | dev-qemu |
 | `core` | the microkernel and its base capsules, no desktop | standard-qemu |
 
 A profile sets floors. Asking it for less (a weaker loader, a feature it takes
-out) fails before anything builds. The kernel's features are derived from
+out) fails before anything builds. The features of the kernel are derived from
 `Cargo.toml`, so what a profile takes out is not in the binary at all.
 
 Every boot of every image is amnesic: nothing is kept unless the person
@@ -70,7 +70,7 @@ and no serial console for capsules, and first-boot setup is the
 `microkernel-setup-wizard` feature, which brings in neither, so hardened and
 airgapped keep both.
 `make profiles` prints what each profile is for and what it promises, and
-`nix flake check` type-checks every profile's kernel with exactly its features.
+`nix flake check` type-checks the kernel of every profile with exactly its features.
 
 ## What is reproducible, and what is not
 
@@ -78,7 +78,7 @@ airgapped keep both.
 machine: the kernel ELF, every capsule ELF, the Linux userland, the bootloader
 EFI binary. `result/nonos-build.json` names every one of them by sha256. Rust
 paths are rewritten to fixed names (`/cargo`, `/rust`, `/nonos`), clocks
-are the commit's, and nothing reads the host. `ci-reproducible` builds on
+are those of the commit, and nothing reads the host. `ci-reproducible` builds on
 three machines with no shared cache and fails if any hash differs.
 
 **Not reproducible, by design:** the sealed image. Enrolling a binary under a
@@ -89,9 +89,9 @@ rebuilding the kernel and loader from the tree and failing unless they are the
 ones it sealed.
 
 The kernel and loader embed what the tree holds: the capsule trust set under
-`nonos-data/trust`, the kernel root, and the kernel's public keys. The seal
+`nonos-data/trust`, the kernel root, and the public keys of the kernel. The seal
 writes those files and a maintainer commits them, so the next `nix build` gives exactly
-the sealed artifacts. Until the kernel's public keys are committed under
+the sealed artifacts. Until the public keys of the kernel are committed under
 `nonos-data/trust/keys/`, `nix build` leaves the loader out and writes
 `bootloader/README` saying why (`tools/nix/artifacts.nix`).
 
@@ -112,10 +112,10 @@ the sandbox, in the order the trust chain needs:
 
 1. the market index and the model catalogue, signed by the market operator
  key, which two capsules embed (`nonos-data/market`, `nonos-data/models`);
-2. each capsule's certificate and signed manifest, then one STARK enrollment
+2. each capsule certificate and signed manifest, then one STARK enrollment
  of the whole set;
 3. the kernel, built against that set, enrolled under its own root;
-4. the loader, built against the kernel root and the kernel's public keys,
+4. the loader, built against the kernel root and the public keys of the kernel,
  enrolled under its own root;
 5. the kernel signed (Ed25519 and ML-DSA-65) with its trailer embedded,
  `boot_root.approval` and `kernel.approval` from the device policy key,
@@ -157,7 +157,7 @@ uses (`userland/nonos_disk_map`). The ESP holds:
 ```
 EFI/BOOT/BOOTX64.EFI the enrolled, Secure Boot signed loader
 EFI/nonos/kernel.bin the signed kernel with its STARK trailer
-EFI/nonos/bootloader.trailer the loader's STARK trailer
+EFI/nonos/bootloader.trailer the loader STARK trailer
 EFI/nonos/boot_root.approval the record the kernel holds the loader to
 EFI/nonos/kernel.approval under which the TPM releases the device secret
 EFI/nonos/boot.cfg
@@ -176,7 +176,7 @@ manifest, every sealed file by sha256, and what to commit.
 
 ## What a build sees
 
-A derivation's source is only what it reads, so an edit reaches a build only
+The source of a derivation is only what it reads, so an edit reaches a build only
 through a file that build reads, and everything else keeps its store path and
 is never rebuilt. `tools/nix/src.nix` makes each source from
 `tools/nix/inputs.json`, which `tools/nix/inputs.py` writes:
@@ -187,18 +187,18 @@ is never rebuilt. `tools/nix/src.nix` makes each source from
 | the kernel | its manifest, `build.rs`, `src/`, the crates it depends on by path, the files they name (the trust set, the linker scripts, the PQClean sources), its target JSON and the scripts its build runs |
 | the loader, each host tool | its crate, the crates it reaches and the files they name; the loader also gets the kernel keys the seal commits |
 | a proof check | its crate, the crates it reaches and the sources it mounts by `#[path]`, followed through the modules those declare |
-| the Linux userland | one program's recipe and the files it names (`userlandScripts`) |
+| the Linux userland | one program recipe and the files it names (`userlandScripts`) |
 | the static and drift checks, `nonos-verify` | the whole tree but media, as a reviewer reads it |
 
 No build sees a `*.md` file unless its Rust names that file. A file the build
 script is handed for a marker in the source (`MARKERS` in `inputs.py`: the
-market index, the model catalogue, the trust set's `COMMIT`) reaches only the
+market index, the model catalogue, the trust set `COMMIT`) reaches only the
 capsules that carry the marker, so a seal rebuilds only those.
 
 So a docs edit rebuilds no capsule, no Linux program, no host tool and no
 proof; an edit to one capsule rebuilds that capsule, the proofs that mount
 its files, and the kernel and images that embed it. The kernel and the loader
-carry the commit's time (`SOURCE_DATE_EPOCH`) and the kernel its short rev,
+carry the time of the commit (`SOURCE_DATE_EPOCH`) and the kernel its short rev,
 so they and the images are rebuilt for every commit whatever it changes.
 
 After adding a path dependency, a `#[path]`, an `include_*!` or a new crate
@@ -224,7 +224,7 @@ it with its reports.
 | `flake.nix`, `flake.lock` | the inputs and the outputs |
 | `nonos.toml` | the configuration |
 | `tools/nix/` | how each artifact is built, one file per job |
-| `tools/nix/capsules.json`, `store.json` | what make's Capsule.mk files declare, printed by `mk/60-nix.mk`; `python3 tools/nix/catalogues.py` regenerates them and `nix flake check` fails when they are stale |
+| `tools/nix/capsules.json`, `store.json` | what make Capsule.mk files declare, printed by `mk/60-nix.mk`; `python3 tools/nix/catalogues.py` regenerates them and `nix flake check` fails when they are stale |
 | `tools/nix/inputs.json` | what each cargo build reads, written by `python3 tools/nix/inputs.py` (What a build sees) |
 | `tools/nix/sources.txt`, `git-sources.json` | the C sources and git dependencies, by hash |
 | `tools/nonos_seal/`, `tools/nonos_qemu/` | the seal and the QEMU runner |
@@ -243,7 +243,7 @@ it with its reports.
  commit the two JSON files.
 - **A Cargo.lock changed.** Nothing to do: the lock is the pin.
 - **A boot says store status 9, or a file is missing from the store.**
- `tools/nonos-store-check nonos.img` (or the stick's device) reads the
+ `tools/nonos-store-check nonos.img` (or the device of the stick) reads the
  store as vfs does and names each entry it would refuse, and why.
 - **The `inputs` check fails, or a build cannot find a file the tree has.**
  A path dependency, `#[path]` or `include_*!` was added: `python3

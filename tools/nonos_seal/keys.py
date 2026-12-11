@@ -35,7 +35,7 @@ OPERATOR_SEED = ".keys/marketplace_operator_ed25519.seed"
 OPERATOR_PUB = ".keys/marketplace_operator_ed25519.pub"
 DB_KEY, DB_CERT = ".keys/secureboot/db.key", ".keys/secureboot/db.crt"
 
-# The public halves of the kernel signing keys, where the flake's bootloader
+# The public halves of the kernel signing keys, where the flake bootloader
 # build reads them (tools/nix/image.nix).
 KERNEL_ED25519_PUB = f"{TRUST}/keys/kernel_signing_ed25519.pub"
 KERNEL_MLDSA65_PUB = f"{TRUST}/keys/kernel_mldsa65.pub"

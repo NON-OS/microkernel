@@ -13,7 +13,7 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""`plan`: check a tier's files against their pins and lay them on a disk."""
+"""`plan`: check a tier files against their pins and lay them on a disk."""
 
 import os
 import subprocess

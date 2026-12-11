@@ -14,19 +14,19 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""An app image's listing (capsule_linux install/image/): the release a
+"""The listing of an app image (capsule_linux install/image/): the release a
 market document carries for `linux.nonos-image-<package>`, from the entry
-`nonos-linux-pack image` wrote and the app's recipe. The release pins the
-image's measurement, fetched as its chunk list from the NONOS mirror, and
-its guest policy names the program the entry's box names, by its BLAKE3,
-in the recipe's box: the same policy rule as any listing. Unsigned: the
+`nonos-linux-pack image` wrote and the recipe of the app. The release pins the
+the measurement of the image, fetched as its chunk list from the NONOS mirror, and
+its guest policy names the program the box names of the entry, by its BLAKE3,
+in the box of the recipe: the same policy rule as any listing. Unsigned: the
 publisher signs it as any release (`marketplace-index sign-release`).
 
     python3 -m nonos_market_catalogue.image_listing --entry ENTRY.json \\
         --recipes userland/capsule_market/linux-catalogue.json \\
         --operator-pubkey HEX --serial N --out DOC.json
 
-A recipe is looked up by the entry's package in each recipes file given,
+A recipe is looked up by the package of the entry in each recipes file given,
 the Alpine catalogue first, then userland/capsule_market/linux-images.json."""
 
 import argparse
@@ -46,7 +46,7 @@ FORMAT = "nonos.app-image-entry.v1"
 
 
 def policy(recipe: dict, image: dict, publisher: bytes) -> bytes:
-    """The 256-byte policy and the listed arguments, for the box's program."""
+    """The 256-byte policy and the listed arguments, for the program of the box."""
     lid = listing_id(publisher, image["listing_id"])
     hashed = dests_hash(recipe["dests"]) if recipe["dests"] else bytes(32)
     program = bytes.fromhex(image["box"]["program_blake3"])

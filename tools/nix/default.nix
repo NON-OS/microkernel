@@ -1,4 +1,4 @@
-# The flake's body, one system at a time. Each file here does one job; this one
+# The body of the flake, one system at a time. Each file here does one job; this one
 # wires them together.
 { self, nixpkgs, rust-overlay, starks, system }:
 let
@@ -70,7 +70,7 @@ in
     default = artifacts configured;
   }
   // lib.genAttrs (builtins.attrNames config.profiles) (p: artifacts (profile p))
-  # Each profile's development twin, for a test boot without the prover.
+  # The development twin of each profile, for a test boot without the prover.
   // lib.listToAttrs (map (p: lib.nameValuePair "${p}-dev" (artifacts (config.resolve (config.file // { profile = p; dev = true; }))))
     (builtins.filter (p: p != "dev") (builtins.attrNames config.profiles)))
   // {
@@ -99,8 +99,8 @@ in
         cp nox_verify_wasm/js/*.mjs $out/
       '';
     };
-    # The proof verifier's page: nonos-proof-verify compiled to wasm, beside
-    # the page that runs it. The module runs the host tool's own command line,
+    # The page of the proof verifier: nonos-proof-verify compiled to wasm, beside
+    # the page that runs it. The module runs the command line of the host tool,
     # so the page and `nonos-proof-verify` answer alike (web/smoke.mjs).
     proof-verify-web = rustBuild {
       name = "nonos-proof-verify-web";
@@ -135,7 +135,7 @@ in
   // lib.mapAttrs' (n: v: lib.nameValuePair "upstream-${n}" v) capsules.upstream
   // lib.mapAttrs' (n: v: lib.nameValuePair "host-${n}" v) image.hostTools
   # U-Boot for QEMU virt, the UEFI that m1n1 hands over to on Apple silicon,
-  # which the aarch64 boot lane's uboot-userspace cell boots the ESP with.
+  # which the aarch64 boot lane uboot-userspace cell boots the ESP with.
   # It is aarch64 code on every host, so off aarch64 it is cross compiled.
   # Linux hosts only: the lane runs on Linux, and nothing on macOS boots it.
   // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {

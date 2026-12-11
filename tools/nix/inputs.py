@@ -25,7 +25,7 @@ way up; and the files a marker in the source says the build script hands
 it. The repository root is a crate whose directory holds everything, so of
 it only the manifest, the build scripts and src/ count.
 
-tools/nix/src.nix turns an entry into the derivation's source, without *.md
+tools/nix/src.nix turns an entry into the source of the derivation, without *.md
 unless the Rust names one. `--check` fails when the committed file is not
 what this prints, which `nix flake check` runs (inputs drift check).
 """
@@ -74,7 +74,7 @@ EXTRA_ROOTS = [
 # What the repository root crate is, beyond the files its Rust names.
 ROOT_CRATE = ["Cargo.toml", "Cargo.lock", "build.rs", "src"]
 
-# A marker in a crate's source, and the files the build hands it for that
+# A marker in the source of a crate, and the files the build hands it for that
 # marker (tools/nix/capsules.nix, signedInputs).
 MARKERS = {
     "NONOS_BUILD_SHA": ["nonos-data/trust/COMMIT"],
@@ -83,16 +83,16 @@ MARKERS = {
 }
 
 # A glob a source names as a string literal: every tracked file or directory
-# it matches, at the glob's own depth, is that crate's input (the system-name
-# proof reads every capsule's Capsule.mk, L61; the app census reads every
-# capsule's source directory; the link-symbol proof reads every linker script).
+# it matches, at the depth of the glob, is that the input of the crate (the system-name
+# proof reads the Capsule.mk of every capsule, L61; the app census reads every
+# the source directory of the capsule; the link-symbol proof reads every linker script).
 GLOBS = ("userland/*/Capsule.mk", "userland/capsule_*/src", "linker*.ld")
 
 # The trust set the seal rewrites as it signs and enrolls. A capsule that read
-# any of it would be rebuilt between its signing and the kernel's build, and
+# any of it would be rebuilt between its signing and the build of the kernel, and
 # the kernel would embed bytes its signed manifest does not name, which the
-# spawn gate refuses (vfs_pool, which names hello's trust files for a
-# development seed it does not build here). So no capsule's build sees it but
+# spawn gate refuses (vfs_pool, which names the trust files of hello for a
+# development seed it does not build here). So the build of no capsule sees it but
 # for what a marker hands it.
 TRUST = "nonos-data/trust"
 
@@ -102,7 +102,7 @@ PATHLIKE = re.compile(r"^[\w./+@-]+$")
 PY_IMPORT = re.compile(r"^\s*(?:from|import)\s+(\w+)", re.M)
 RERUN = re.compile(r"rerun-if-changed=([\w./+@-]+)")
 # A trust file the kernel names through baked_trust!, relative to the trust
-# set's root: the tree's is TRUST (build_baked_trust.rs).
+# the root of the set: the tree is TRUST (build_baked_trust.rs).
 BAKED = re.compile(r'baked_trust!\(\s*(?:concat!\(\s*)?"([^"]+)"')
 MODULE = re.compile(r"^\s*(?:pub(?:\([\w:]+\))?\s+)?mod\s+(\w+)\s*;", re.M)
 
@@ -232,7 +232,7 @@ class Inputs:
             if p.endswith(".rs"):
                 self.queue.append(p)
                 stem, name = p[:-3], os.path.basename(p)
-                # A mounted module's own modules: beside it, or in its directory.
+                # A the modules of mounted module: beside it, or in its directory.
                 if name in ("mod.rs", "lib.rs", "main.rs"):
                     self.add(norm(os.path.dirname(p)))
                 elif stem in DIRS:
@@ -273,8 +273,8 @@ class Inputs:
                     self.add(p)
             return
         self.include.add(d)
-        # A build script the manifest points at outside the crate's directory
-        # (demo_screen_proofs runs About's own), which no Rust source names.
+        # A build script the manifest points at outside the crate directory
+        # (demo_screen_proofs runs About), which no Rust source names.
         manifest = os.path.join(TOP, d, "Cargo.toml")
         if os.path.exists(manifest):
             with open(manifest, "rb") as h:
@@ -290,7 +290,7 @@ class Inputs:
 
     def literal(self, src, crate, text):
         # A path built with format!: what precedes the first hole, or after a
-        # leading one ("{root}/../x", the crate's directory), up to the next.
+        # leading one ("{root}/../x", the crate directory), up to the next.
         if "{" in text:
             lead = re.match(r"^\{\w*\}/([^{]+)", text)
             text = lead.group(1) if lead else text[: text.index("{")]
@@ -317,7 +317,7 @@ class Inputs:
                     self.signed.add(p)
 
     def modules(self, f, body):
-        """`mod x;` in a file no crate directory holds, as a build script's."""
+        """`mod x;` in a file no crate directory holds, as those of a build script."""
         if any(under(f, c) for c in self.crates if c != "."):
             return
         here, stem = os.path.dirname(f), f[:-3]
@@ -411,7 +411,7 @@ def roots():
             found.add(d)
     found.update(r for r in EXTRA_ROOTS if r == "." or r in CRATES)
     # A crate that asks for a test lane (scripts/check_test_lanes.py); a
-    # feature lane, <dir>+<feature>, reads what its crate's lane reads.
+    # feature lane, <dir>+<feature>, reads what the lane of its crate reads.
     with open(os.path.join(HERE, "test-lanes.json")) as f:
         found.update(k.partition("+")[0] for k in json.load(f))
     return sorted(found)

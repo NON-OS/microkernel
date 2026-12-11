@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Which licences a catalogue listing may carry: open-source licences that
-permit redistribution, as SPDX names, the way Alpine's index writes them.
+permit redistribution, as SPDX names, the way the index of Alpine writes them.
 
 Every licence a package names must be on the list, whichever way the
 expression joins them: a package offered under "X OR Y" is still refused

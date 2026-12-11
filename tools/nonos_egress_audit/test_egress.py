@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""The audit's own proofs: it passes a tree its list matches, and each way a
+"""The proofs of the audit: it passes a tree its list matches, and each way a
 new path can land, or the list go stale, is caught. Run with
 `python3 -m unittest nonos_egress_audit.test_egress` from tools/."""
 

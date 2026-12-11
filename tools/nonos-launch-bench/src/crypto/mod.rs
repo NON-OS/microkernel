@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's `crate::crypto` as the admission code reaches it. `alg_id`
-//! and the BLAKE3 hasher are the kernel's own files; the two signature
+//! The kernel `crate::crypto` as the admission code reaches it. `alg_id`
+//! and the BLAKE3 hasher are the files of the kernel; the two signature
 //! verifiers are the crates whose code the kernel links.
 
 pub mod asymmetric;

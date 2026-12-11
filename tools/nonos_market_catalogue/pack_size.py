@@ -13,14 +13,14 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""How long a package's pack is (userland/nonos_linux_pack, build.rs), so
-a package whose pack would pass the format's bounds is refused when its
+"""How long the pack of a package is (userland/nonos_linux_pack, build.rs), so
+a package whose pack would pass the bounds of the format is refused when its
 listing is built, never cut at install. It counts every regular file the
 installer may pack, the last copy of a name, and the trailer it mints
-beside each ELF. A listed package's programs are held until its policy is
+beside each ELF. The programs of a listed package are held until its policy is
 bound, each a file of its own beside the pack (install/place/packed.rs,
 `held && elf`), so check() leaves its ELFs out of the pack and holds each
-to the store's largest file instead."""
+to the largest file of the store instead."""
 
 from . import tarwalk
 
@@ -65,7 +65,7 @@ def pack_len(files: bytes, held: bool = False) -> int:
 
 
 def check(files: bytes) -> None:
-    """ValueError when a listed package's files do not make one pack and
+    """ValueError when the files of a listed package do not make one pack and
     held programs the store takes."""
     big = [e.name for e in tarwalk.files(files) if e.body.startswith(b"\x7fELF") and len(e.body) > MAX_FILE]
     if big:

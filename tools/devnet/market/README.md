@@ -1,7 +1,7 @@
 # The development market catalogue
 
 `index.json` is a schema 3 marketplace catalogue for development images
-only. It lets a dev image's Marketplace list priced listings, so the paid
+only. It lets the Marketplace list of a dev image priced listings, so the paid
 paths (meter vouchers, an escrow order) can be walked by hand. The release
 catalogue, `nonos-data/market/index.json`, is schema 2 and lists only free
 Qwen tiers.
@@ -39,7 +39,7 @@ None of these values is real, and nobody holds a key for any of them:
 ## Who reads it
 
 Only `tools/nonos_seal/dev_market.py`, and only when the seal is a
-development seal (not `cfg.release`) running in nonos-dev-image's copy at
+development seal (not `cfg.release`) running in the copy of nonos-dev-image at
 `target/dev/tree`. There the index lists the release catalogue first and
 these entries after it (`tools/nonos-market-index --extra`,
 `tools/nonos_market_catalogue/union.py`), so a development image installs
@@ -50,7 +50,7 @@ checkout holds. A release market trusts only the operator key the
 checkout tracks (`userland/capsule_market/src/bootstrap_trust/keys.rs`), so
 it refuses this catalogue even if the bytes were copied into a release
 image. `nonos-mk/tests/dev_catalogue_*.rs` proves both cases against the
-capsule's own ingest code. `scripts/check_dev_catalogue.py` fails if a
+the ingest code of capsule. `scripts/check_dev_catalogue.py` fails if a
 release path names this directory.
 
 The signature is the only refusal. Every build reads schema 2 and schema 3
@@ -58,7 +58,7 @@ alike, and the market capsule never checks the schema, so nothing refuses
 this catalogue for being schema 3: do not count on a schema gate.
 
 Every listing is priced on the local test chain, 31337, so a development
-image's market reads go to the devnet node behind its TLS proxy and nothing
+the market of the image reads go to the devnet node behind its TLS proxy and nothing
 real. No contract is deployed there, so a read stops at the first contract
 it needs; no payment completes until test contracts exist (P1). A catalogue
 under nonos-data/market, the one a release seals, may not name 31337

@@ -8,13 +8,13 @@
 { pkgs, lib, self }:
 let
   rust = pkgs.rust-bin.fromRustupToolchainFile (self + "/rust-toolchain.toml");
-  # The same toolchain with the UEFI target's prebuilt core, which the
+  # The same toolchain with the prebuilt core of the UEFI target, which the
   # bootloader builds against (nonos-bootloader/rust-toolchain.toml names it).
   rustUefi = rust.override { targets = [ "x86_64-unknown-uefi" ]; };
-  # The shell's toolchain: both UEFI targets (the aarch64 ESP lanes build the
+  # The toolchain of the shell: both UEFI targets (the aarch64 ESP lanes build the
   # loader in the shell), wasm32 for the verifier the release
   # lane ships with the attestation surface (stark-attest), and the static musl
-  # target so the make lane builds the Linux userland's Rust tools (ripgrep, fd)
+  # target so the make lane builds the Rust tools of the Linux userland (ripgrep, fd)
   # in `nix develop` the same way the nix lane builds them with rustMusl.
   rustShell = rust.override { targets = [ "x86_64-unknown-uefi" "aarch64-unknown-uefi" "wasm32-unknown-unknown" "x86_64-unknown-linux-musl" ]; };
   # The same toolchain with the static musl target, for the Rust programs in
@@ -23,9 +23,9 @@ let
   zig = pkgs.zig_0_16;
   cmake = pkgs.cmake;
   pythonUnicode = pkgs.python313;
-  # The Go the Linux userland's Go programs (gojq) are built with.
+  # The Go the Go programs of the Linux userland (gojq) are built with.
   go = pkgs.go_1_26;
-  # The C compiler for every C file built into a NONOS binary (the kernel's
+  # The C compiler for every C file built into a NONOS binary (the kernel
   # pqclean and assembly, QuickJS and minimp3 in the capsules): one clang,
   # which targets any triple, so no host compiler reaches an artifact.
   llvm = pkgs.llvmPackages_21;
@@ -35,10 +35,10 @@ let
   # and the proofs hold the kernel to that answer.
   libtpms = pkgs.libtpms.overrideAttrs (_: {
     version = "0.9.6";
-    # The snapshot's patches are for the snapshot.
+    # The patches of the snapshot are for the snapshot.
     patches = [ ];
-    # gcc 16 warns where gcc of the release's day did not, and the release
-    # builds with -Werror. The warning is gcc's; clang, on macOS, knows no
+    # gcc 16 warns where gcc of the day of the release did not, and the release
+    # builds with -Werror. The warning is that of gcc; clang, on macOS, knows no
     # such option and refuses it.
     env.NIX_CFLAGS_COMPILE = lib.optionalString pkgs.stdenv.cc.isGNU "-Wno-error=discarded-qualifiers";
     src = pkgs.fetchFromGitHub {
@@ -64,7 +64,7 @@ let
     # The proofs talk to it over TCP; the character device interface wants a
     # FUSE the release predates.
     configureFlags = builtins.filter (f: f != "--with-cuse") old.configureFlags ++ [ "--without-cuse" ];
-    # What nixpkgs does to the snapshot, for the release's sources: openssl
+    # What nixpkgs does to the snapshot, for the sources of the release: openssl
     # is found on PATH, which every user of this swtpm puts there.
     postPatch = ''
       patchShebangs tests/*
@@ -84,7 +84,7 @@ assert lib.assertMsg (lib.versions.major llvm.clang-unwrapped.version == "21") "
   # (tools/nonos-seal, tools/nonos-policy-approve, tools/nonos-key-ceremony):
   # what the shell, the apps and the checks run Python scripts with.
   pythonTools = pkgs.python312.withPackages (p: [ p.cryptography ]);
-  # The interpreter whose Unicode database the shell's character widths are
+  # The interpreter whose Unicode database the character widths of the shell are
   # written from (tools/nonos-unicode-width/gen.py): Python 3.13 carries
   # Unicode 15.1. A move to another minor version changes the database, so
   # it is a change to the table, made on purpose, not by a nixpkgs bump.

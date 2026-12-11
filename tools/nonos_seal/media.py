@@ -38,28 +38,28 @@ USB_MB, ESP_MB = 384, 128
 # The Qwen tier the stick carries, so Qwen answers offline on any machine.
 # It is laid past the ESP under a live plan (src/fs/blockfs_volume/
 # plan_types.rs): the stick keeps no volume, and the kernel imports the
-# tier into the session's volume in RAM only when its digest is the one the
+# tier into the volume of the session in RAM only when its digest is the one the
 # signed catalogue pins. Every other tier is chosen and fetched.
 STICK_TIER = "qwen3-0.6b"
 MODELS = "target/models/files"
-# Kept empty after the last import, where the partition table's backup goes.
+# Kept empty after the last import, where the backup of the partition table goes.
 GPT_TAIL = 2048
-# Every timestamp that reaches an image is pinned, so the media's own bytes
+# Every timestamp that reaches an image is pinned, so the bytes of the media
 # carry no clock.
 IMAGE_DATE, IMAGE_TOUCH, FAT_SERIAL = "2026010100000000", "202601010000.00", "4e4f4e4f"
 IMAGE_EPOCH = "1767225600"  # IMAGE_DATE as seconds since 1970, UTC
 
 
-# The firmware package's place on the medium, where the loader reads it
+# The place of the firmware package on the medium, where the loader reads it
 # (nonos-bootloader/src/entry/firmware_package.rs, scripts/mediatek_firmware.py).
 FIRMWARE_DIR = f"{ESP_FILES}/firmware/mediatek"
 
 
 def esp(out, loader, kernel, loader_trailer, boot_root, approval, firmware=None, floor_approval=None):
-    """The ESP. `firmware` is the artifact tree's firmware/mediatek (the pinned
+    """The ESP. `firmware` is the artifact tree firmware/mediatek (the pinned
     files and their licence), placed beside the image and never in it; without
     it the medium boots and mt7921e reports the package missing.
-    `floor_approval` is the rollback floor's approvals (floor_gate.py)."""
+    `floor_approval` is the approvals of the rollback floor (floor_gate.py)."""
     root = os.path.join(out, "esp")
     shutil.rmtree(root, ignore_errors=True)
     os.makedirs(os.path.join(root, "EFI/BOOT"))
@@ -101,7 +101,7 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
     # The development tests' files go only where their capsules were enrolled.
     if capsules.DEVELOPMENT:
         wanted.append("dev")
-    # CPython's test suite is asked for, never assumed (a zip the desktop never uses).
+    # The test suite of CPython is asked for, never assumed (a zip the desktop never uses).
     if store.get("cpython_tests", False):
         wanted.append("cpython_tests")
     if "nonos-capsule-wallpaper-catalog" in enabled:
@@ -112,8 +112,8 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
             if src in by_bin:
                 src = by_bin[src]
             elif src.startswith("target/upstream-") and "/lib/" in src:
-                # A tool's files beside its binary (CPython's standard
-                # library), in the tool capsule's own output.
+                # A tool files beside its binary (CPython standard
+                # library), in the output of the tool capsule.
                 slug, rest = src[len("target/upstream-"):].split("/", 1)
                 src = os.path.join(capsules_out, slug, rest)
             elif src.startswith("target/linux-userland/"):
@@ -140,8 +140,8 @@ def usb(step, out, esp_root, entries):
 
 
 def stick_tier(step, img):
-    """Lays STICK_TIER's pinned files past the ESP, under a live plan, and
-    moves the partition table's backup to the stick's new end."""
+    """Lays STICK_TIER pinned files past the ESP, under a live plan, and
+    moves the backup of the partition table to the new end of the stick."""
     import sys
     sys.path.insert(0, "tools")
     from nonos_qwen_tier.pins import pins
