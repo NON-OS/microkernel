@@ -18,7 +18,7 @@ extern crate alloc;
 
 use alloc::vec;
 
-use nonos_libc::{mk_exit, mk_ipc_recv_from, mk_ipc_reply};
+use nonos_libc::{mk_exit, ipc_recv_from, ipc_reply};
 
 use crate::protocol::{
     decode, encode, refusal, Header, HDR_LEN, IPC_PAYLOAD_MAX, TOOLKIT_ENDPOINT,
@@ -33,7 +33,7 @@ pub fn run() -> ! {
     let mut tx = vec![0u8; HDR_LEN + IPC_PAYLOAD_MAX];
     loop {
         let mut sender_pid = 0u32;
-        let n = mk_ipc_recv_from(TOOLKIT_ENDPOINT, rx.as_mut_ptr(), rx.len(), 0, &mut sender_pid);
+        let n = ipc_recv_from(TOOLKIT_ENDPOINT, &mut rx, 0, &mut sender_pid, None);
         if n == ENOTSUP {
             mk_exit(95);
         }
@@ -44,7 +44,7 @@ pub fn run() -> ! {
         let Some(hdr) = decode(&rx[..used]) else {
             let (reply_hdr, status) = refusal(&rx[..used]);
             encode(&mut tx[..HDR_LEN], &reply_hdr, status);
-            let _ = mk_ipc_reply(sender_pid, tx.as_ptr(), HDR_LEN);
+            let _ = ipc_reply(sender_pid, &tx[..HDR_LEN]);
             continue;
         };
         let payload = &rx[HDR_LEN..used];
@@ -52,7 +52,7 @@ pub fn run() -> ! {
         let reply_hdr =
             Header { op: hdr.op, request_id: hdr.request_id, payload_len: reply_len as u32 };
         encode(&mut tx[..HDR_LEN], &reply_hdr, status);
-        if mk_ipc_reply(sender_pid, tx.as_ptr(), HDR_LEN + reply_len) < 0 {
+        if ipc_reply(sender_pid, &tx[..HDR_LEN + reply_len]) < 0 {
             continue;
         }
     }
