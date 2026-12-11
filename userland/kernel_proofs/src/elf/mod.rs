@@ -29,18 +29,5 @@ mod default_tests;
 #[cfg(test)]
 mod writable_tests;
 
-use errors::ElfError;
-use types::ElfHeader;
-
-// Public surface for the proofs: parse the fixed ELF header, and compute the
-// program-header table bounds, from untrusted bytes.
-pub fn parse_header(bytes: &[u8]) -> Result<ElfHeader, ElfError> {
-    loader::core::parse_header::parse_elf_header(bytes)
-}
-
-pub fn program_header_bounds(
-    bytes: &[u8],
-    header: &ElfHeader,
-) -> Result<(usize, usize, usize), ElfError> {
-    loader::core::parse_header::program_header_bounds(bytes, header)
-}
+mod surface;
+pub use surface::{parse_header, program_header_bounds};
