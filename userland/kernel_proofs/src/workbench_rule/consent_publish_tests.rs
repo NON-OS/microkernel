@@ -25,12 +25,14 @@ fn the_publish_ops_belong_to_the_keyring_and_the_rest_to_the_shell() {
     let h = code(HANDLER);
     let at = h.find("pub const fn caller_for(op: u64) -> &'static str {").unwrap();
     let body: Vec<&str> =
-        h[at..].lines().skip(1).take(4).map(str::trim).filter(|l| !l.is_empty()).collect();
+        h[at..].lines().skip(1).take(6).map(str::trim).filter(|l| !l.is_empty()).collect();
     assert_eq!(
         body,
         [
             "match op {",
             "ASK_PUBLISH | APPLY_PUBLISH | WITHDRAW_PUBLISH => \"keyring\",",
+            "ASK_ENROL | APPLY_ENROL | WITHDRAW_ENROL | RESTORE_ROOTS => \"app.store\",",
+            "REMOVE_ROOT => \"app.settings\",",
             "_ => \"desktop_shell\",",
             "}"
         ]
@@ -46,7 +48,8 @@ fn the_publish_ops_belong_to_the_keyring_and_the_rest_to_the_shell() {
 #[test]
 fn a_publish_ask_is_collected_only_with_its_digest_and_nonce() {
     let a = code(ASK);
-    let shell = "collect(asker, ticket, &|w| !matches!(w, Widening::Publish { .. }))";
+    let shell =
+        "collect(asker, ticket, &|w| !matches!(w, Widening::Publish { .. } | Widening::Enrol { .. }))";
     assert!(a.contains(shell), "apply collects a publish ask");
     let keyring = "Widening::Publish { digest: d, nonce: n, .. } => binds(&d, &n, digest, nonce),";
     assert!(a.contains(keyring), "apply_publish no longer binds the pair");

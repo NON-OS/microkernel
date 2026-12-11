@@ -1,0 +1,34 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Release roots, as the kernel holds them: the rule that may ask for one,
+//! the table that keeps them, and the layout of their kept list, each the
+//! own file of the kernel (src/security/dev_roots).
+
+#[path = "../../../../../src/security/dev_roots/release_rule.rs"]
+pub mod release_rule;
+#[path = "../../../../../src/security/dev_roots/sealed_rule.rs"]
+pub mod sealed_rule;
+#[cfg(test)]
+#[path = "../../../../../src/security/dev_roots/table.rs"]
+mod table;
+
+#[cfg(test)]
+mod enrol_tests;
+#[cfg(test)]
+mod sealed_tests;
+#[cfg(test)]
+mod table_tests;

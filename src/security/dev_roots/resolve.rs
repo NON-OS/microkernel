@@ -16,7 +16,7 @@
 
 //! Developer-root lookup: `authority_for` maps an enrolled root to
 //! `Authority::Developer`, kept apart from the vendor root, and
-//! `enrolled_roots` copies every enrolled root out for verifiers.
+//! `enrolled_roots` copies every whole enrolled root out for verifiers.
 
 use super::authority::Authority;
 use super::table::TABLE;
@@ -32,7 +32,12 @@ pub fn authority_for(root: &[u8; 32]) -> Option<Authority> {
     TABLE.lock().find(root).map(Authority::Developer)
 }
 
-/// Every enrolled root, for a verifier that wants to try each in turn.
+/// Every whole enrolled root, for a verifier that wants to try each in turn.
+///
+/// A release root is left out: it admits its one app at slot 0 with its own
+/// caps, through the release form of MkProcSpawn alone, so the signed gate
+/// never folds a release tree at a slot or with caps the person was not
+/// shown.
 ///
 /// Returned by value rather than as a borrow of the table, so the lock is not
 /// held while a caller runs proof verification against them.
@@ -41,7 +46,7 @@ pub fn enrolled_roots() -> ([[u8; 32]; super::table::MAX_DEV_ROOTS], usize) {
     let mut out = [[0u8; 32]; super::table::MAX_DEV_ROOTS];
     let mut n = 0;
     for slot in table.roots.iter() {
-        if slot.used {
+        if slot.used && slot.pin.is_none() {
             out[n] = slot.root;
             n += 1;
         }

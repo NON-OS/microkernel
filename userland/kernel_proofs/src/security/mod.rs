@@ -17,9 +17,9 @@
 //! The attestation registry, as the kernel runs it.
 //!
 //! Included from its own `mod.rs`, so the table, the ordering, the fold and
-//! the receipt bytes are the kernel's files with their real module shape.
-//! `attest_receipt` proves the reader's half against a fold restated in the
-//! test; this proves the kernel's half against the kernel's own code.
+//! the receipt bytes are the files of the kernel with their real module shape.
+//! `attest_receipt` proves the half of the reader against a fold restated in the
+//! test; this proves the half of the kernel against the code of the kernel.
 
 /// The one kernel type the registry names that cannot come along: the real
 /// `Authority` drags in the developer-root table. Only the enum is restated.
@@ -28,10 +28,14 @@ pub mod dev_roots;
 #[path = "../../../../src/security/attest_registry/mod.rs"]
 pub mod attest_registry;
 
-/// The local-build tier's rules (src/security/local_build/rules.rs).
+/// The rules of the local-build tier (src/security/local_build/rules.rs).
 pub mod local_build_rules;
 
-// The two generators the CryptoRandom handler draws from, over the host's
+/// Release roots: who may be asked for one, their table and their kept
+/// list (src/security/dev_roots).
+pub mod release_roots;
+
+// The two generators the CryptoRandom handler draws from, over the host
 // own random source.
 #[cfg(test)]
 pub mod crypto;

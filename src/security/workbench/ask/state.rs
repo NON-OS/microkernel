@@ -42,7 +42,8 @@ pub(super) struct Pending {
     pub(super) what: Widening,
     /// The generation of the workbench when asked; 0 for `Create`.
     pub(super) generation: u64,
-    /// The name the strip shows: the host for `Cred`, the app for `Publish`.
+    /// The name the strip shows: the host for `Cred`, the app for `Publish`
+    /// and `Enrol`.
     pub(super) host: [u8; 253],
     pub(super) host_len: usize,
     pub(super) code: u32,

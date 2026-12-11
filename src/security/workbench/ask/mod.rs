@@ -42,6 +42,8 @@
 mod apply;
 mod asking;
 mod describe;
+mod enrol;
+pub mod enrol_words;
 mod keys;
 mod lifecycle;
 mod publish;
@@ -53,6 +55,7 @@ mod widening;
 
 pub use apply::{apply, apply_publish, withdraw};
 pub use asking::ask;
+pub use enrol::apply_enrol;
 pub use keys::takes;
 pub use publish::{app_named, MAX_APP};
 pub use screen::after_present;

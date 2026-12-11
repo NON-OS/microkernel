@@ -22,6 +22,8 @@
 #[cfg(test)]
 mod answer_tests;
 #[cfg(test)]
+mod consent_enrol_tests;
+#[cfg(test)]
 mod consent_pin_tests;
 #[cfg(test)]
 mod consent_publish_tests;
@@ -31,6 +33,11 @@ mod consent_screen_tests;
 mod consent_sources;
 #[cfg(test)]
 mod cred_tests;
+#[cfg(test)]
+mod enrol_tests;
+#[cfg(test)]
+#[path = "../../../../src/security/workbench/ask/enrol_words.rs"]
+mod enrol_words;
 #[cfg(test)]
 #[path = "../../../../src/security/workbench/ask/publish.rs"]
 mod publish;

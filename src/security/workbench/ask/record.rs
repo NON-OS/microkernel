@@ -16,7 +16,8 @@
 
 //! The decision record of a publish ask: one line in the security audit
 //! when the ask ends, naming the asker, the app, the release, the digest
-//! prefix and the answer, and never the code.
+//! prefix and the answer, and never the code. An enrol ask ends in the
+//! record of its release root (dev_roots::record_release).
 
 extern crate alloc;
 
@@ -25,10 +26,16 @@ use alloc::format;
 use super::publish::digest_prefix;
 use super::state::Pending;
 use super::widening::Widening;
+use crate::security::dev_roots::record_release;
 use crate::security::{log_security_event, AuditSeverity};
 
-/// Record how the ask `p` ended, if it is a publish ask.
+/// Record how the ask `p` ended, if it is a publish or an enrol ask.
 pub(super) fn record(p: &Pending, answer: &str) {
+    if let Widening::Enrol { release, root, caps } = p.what {
+        let app = &p.host[..p.host_len];
+        record_release(app, release, &root, caps, answer, Some(p.asker));
+        return;
+    }
     let Widening::Publish { release, digest, .. } = p.what else {
         return;
     };
