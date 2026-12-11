@@ -17,7 +17,7 @@
 //! Mapping part of a memory BAR. The broker maps whole pages around the
 //! request and hands back the address of its first byte.
 
-use nonos_libc::{mk_mmio_map, MmioMapOut};
+use nonos_libc::{slice::into::mmio_map_into, MmioMapOut};
 
 pub fn map(
     device_id: u64,
@@ -27,7 +27,7 @@ pub fn map(
     len: u64,
 ) -> Result<MmioMapOut, &'static str> {
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
-    if mk_mmio_map(device_id, epoch, bar, 0, offset, len, &mut out) < 0 || out.length < len {
+    if mmio_map_into(device_id, epoch, bar, 0, offset, len, &mut out) < 0 || out.length < len {
         return Err("mmio map failed");
     }
     Ok(out)

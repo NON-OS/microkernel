@@ -17,7 +17,7 @@
 //! The service, under the name the compositor looks up after those of virtio-gpu.
 
 use nonos_gfx_pool::Pool;
-use nonos_libc::{mk_exit, mk_service_register};
+use nonos_libc::{mk_exit, slice::service::service_register};
 
 use crate::setup::Driver;
 
@@ -31,7 +31,7 @@ pub const SERVICE_PORT: u32 = 4280;
 /// Whether the kernel took the service. Only the compositor is meant to
 /// reach it: the kernel holder table names who may send to it.
 pub fn announce() -> bool {
-    mk_service_register(SERVICE_NAME.as_ptr(), SERVICE_NAME.len(), SERVICE_PORT) >= 0
+    service_register(&SERVICE_NAME, SERVICE_PORT) >= 0
 }
 
 /// `driver`, once its service is taken. The compositor finds the display

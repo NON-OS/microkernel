@@ -17,7 +17,7 @@
 //! The boot line: the mode the screen runs in, and whether the firmware
 //! chose it.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::display::Svga;
 
@@ -36,7 +36,7 @@ pub fn up(d: &Svga) {
     push(dec(d.mode.height).as_slice());
     push(b"x32");
     line[n] = b'\n';
-    let _ = mk_debug(line.as_ptr(), n + 1);
+    let _ = debug_line(&line[..n + 1]);
 }
 
 fn dec(v: u32) -> alloc::vec::Vec<u8> {

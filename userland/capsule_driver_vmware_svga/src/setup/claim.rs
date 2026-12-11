@@ -17,7 +17,7 @@
 //! Claim phase, and the port I/O grant on BAR0 the registers are reached
 //! through. A refused grant gives the claim back.
 
-use nonos_libc::{mk_device_claim, mk_device_release, mk_pio_grant, PioGrantOut};
+use nonos_libc::{mk_device_claim, mk_device_release, slice::into::pio_grant_into, PioGrantOut};
 
 pub fn claim(device_id: u64, port_bar: u8) -> Result<(u64, u64), &'static str> {
     let epoch = mk_device_claim(device_id);
@@ -25,7 +25,7 @@ pub fn claim(device_id: u64, port_bar: u8) -> Result<(u64, u64), &'static str> {
         return Err("claim failed");
     }
     let mut out = PioGrantOut { port_base: 0, port_count: 0, _pad: 0, grant_id: 0 };
-    if mk_pio_grant(device_id, epoch as u64, port_bar, 0, &mut out) < 0 || out.port_count < 2 {
+    if pio_grant_into(device_id, epoch as u64, port_bar, 0, &mut out) < 0 || out.port_count < 2 {
         let _ = mk_device_release(device_id);
         return Err("port grant failed");
     }

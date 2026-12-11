@@ -18,7 +18,7 @@
 //! kernel performs every in and out; a refused access reads as zero and a
 //! refused write is dropped, which the register checks above catch.
 
-use nonos_libc::{mk_pio_read, mk_pio_write};
+use nonos_libc::{slice::into::pio_read_into, mk_pio_write};
 
 #[derive(Clone, Copy)]
 pub struct Port {
@@ -32,7 +32,7 @@ impl Port {
 
     pub fn read32(&self, port: u16) -> u32 {
         let mut v = 0u32;
-        if mk_pio_read(self.grant, port, 4, &mut v) < 0 {
+        if pio_read_into(self.grant, port, 4, &mut v) < 0 {
             return 0;
         }
         v
