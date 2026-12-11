@@ -29,7 +29,9 @@ use super::{trust_caps, trust_caps_list, trust_chain};
 pub fn content_h(state: &State, rect: &Rect) -> u32 {
     let m = metrics();
     let inner = card::inner(rect.w);
-    trust_chain::height(inner) + m.card_gap + trust_caps_list::height(inner, state.held)
+    trust_chain::height(inner, state.dma_warning)
+        + m.card_gap
+        + trust_caps_list::height(inner, state.held)
 }
 
 pub fn paint(state: &State, fb: &mut PaintBuffer, rect: &Rect) {
@@ -37,7 +39,7 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, rect: &Rect) {
     let mut pane = fb.sub(rect.x, rect.y, rect.w, rect.h);
     let y = -(state.scroll as i32);
     let inner = card::inner(rect.w);
-    trust_chain::paint(&mut pane, y, rect.w);
-    let caps_y = y + (trust_chain::height(inner) + m.card_gap) as i32;
+    trust_chain::paint(&mut pane, y, rect.w, state.dma_warning);
+    let caps_y = y + (trust_chain::height(inner, state.dma_warning) + m.card_gap) as i32;
     trust_caps::paint(&mut pane, caps_y, rect.w, state.held);
 }

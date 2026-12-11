@@ -23,10 +23,7 @@ use super::data::proofs::{read as read_proofs, Snapshot};
 use super::section::{Section, SECTIONS};
 use super::ui::metrics::metrics;
 
-// Scroll is in pixels, not rows: the screens are cards and gauges of differing
-// heights, so a row index no longer names a position on any of them. The frame
-// funnel records the pane height and the content height of the active screen on the
-// way through, which is the only place both are known at once.
+// The frame records the active pane extent and pixel scroll position.
 pub struct State {
     pub section: Section,
     pub scroll: u32,
@@ -42,12 +39,10 @@ pub struct State {
     // The live proof board, sampled when the screen opens and once a second
     // while it stays open, so painting it never waits on IPC.
     pub proofs: Option<Snapshot>,
-    // The capability word the kernel recorded for this window, and how its
-    // spawn gate admitted it. Read once at open: neither changes while the
-    // process lives, and the Overview and Trust screens draw from these
-    // rather than from what the build declared.
+    // Process grants, admission and boot posture are sampled at open.
     pub held: Option<u64>,
     pub admission: Admission,
+    pub dma_warning: Option<&'static [u8]>,
     /// The pointer over the window, and the sidebar entry under it.
     pub pointer: Pointer,
     pub hover: Option<Section>,
@@ -66,6 +61,7 @@ impl State {
             proofs: None,
             held: own::held_mask(),
             admission: own::admission(),
+            dma_warning: own::dma_warning(),
             pointer: Pointer::new(),
             hover: None,
         }

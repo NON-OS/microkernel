@@ -30,21 +30,35 @@ use super::{chain, prose};
 const CHAIN_GAP: u32 = 14;
 const EVIDENCE_GAP: u32 = 12;
 
-pub fn height(inner: u32) -> u32 {
+fn warning_height(inner: u32, warning: Option<&[u8]>) -> u32 {
+    warning.map_or(0, |text| prose::height(text, inner) + scale().px(EVIDENCE_GAP))
+}
+
+pub fn height(inner: u32, warning: Option<&[u8]>) -> u32 {
     let (m, rh) = (metrics(), row_h());
     let chain_gap = scale().px(CHAIN_GAP);
     let ev_gap = scale().px(EVIDENCE_GAP);
     let evidence = m.pair_line + prose::height(trust::STATUS, inner);
-    card::overhead() + m.chain_h + chain_gap + rh * 3 + ev_gap + evidence
+    card::overhead()
+        + m.chain_h
+        + chain_gap
+        + rh * 3
+        + ev_gap
+        + evidence
+        + warning_height(inner, warning)
 }
 
-pub fn paint(fb: &mut PaintBuffer, y: i32, w: u32) {
+pub fn paint(fb: &mut PaintBuffer, y: i32, w: u32, warning: Option<&[u8]>) {
     let (m, rh) = (metrics(), row_h());
     let chain_gap = scale().px(CHAIN_GAP);
     let ev_gap = scale().px(EVIDENCE_GAP);
     let r = roles();
     let inner = card::inner(w);
-    let top = titled(fb, 0, y, w, height(inner), b"Signing chain");
+    let start = titled(fb, 0, y, w, height(inner, warning), b"Signing chain");
+    if let Some(text) = warning {
+        prose::paint(fb, m.card_pad, start, inner, text, r.danger);
+    }
+    let top = start + warning_height(inner, warning) as i32;
     let mut hops: [&'static [u8]; 4] = [b""; 4];
     let count = nodes(&mut hops);
     chain::paint(fb, m.card_pad, top, &hops[..count]);
