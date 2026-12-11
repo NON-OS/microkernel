@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use nonos_toolkit::font::ttf::band;
+
 use super::layout::{font, px};
 
 // Control-strip metrics: the em size the label of every control is measured and drawn
@@ -67,12 +69,13 @@ pub struct Strip {
     pub icon_pad: u32,
 }
 
-/// The strip at the display scale in force: each logical size read once.
+/// The strip at the display scale in force: each logical size read once, the
+/// band grown with the chosen text size to hold its labels.
 pub fn strip() -> Strip {
     Strip {
         px: font(TOOL_PX),
         gap: px(TOOL_GAP),
-        h: px(TOOL_H),
+        h: band(px(TOOL_H), font(TOOL_PX), 1, px(8)),
         icon_btn: px(ICON_BTN),
         glyph: px(GLYPH_S),
         glyph_gap: px(GLYPH_GAP),

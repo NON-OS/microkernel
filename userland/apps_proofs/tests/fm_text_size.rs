@@ -18,10 +18,12 @@
 //! holds its name and the location line under it, the footer and a sidebar
 //! row hold their line, and a grid card holds its glyph, its name and the
 //! meta line under that; the recents, search and tags rows, their section
-//! labels, home rows and the lines of the info panel hold theirs; at the usual
+//! labels, the rows of the home, the info panel lines and the header control band
+//! hold theirs; at the usual
 //! size every band is its 1x size. Its own binary, so setting the scale and
 //! the text size races no other test.
 
+use apps_proofs::fm::header_slots::{strip, CRUMB_PX};
 use apps_proofs::fm::layout::{
     font, grid_meta_dy, home_row_h, home_sub_dy, kv_adv, metrics, px, row_sub_dy, FOOT_PX,
     GRID_GLYPH, GRID_GLYPH_DY, GRID_META_PX, GRID_NAME_PX, HOME_SUB_PX, HOME_TITLE_PX, KV_PX,
@@ -52,6 +54,7 @@ fn every_text_size_stays_inside_its_band() {
             "q={q}: the usual text size moved a band"
         );
         assert_eq!((row_sub_dy(), grid_meta_dy()), (at(22), at(26)), "q={q}: a second line");
+        assert_eq!(strip().h, at(32), "q={q}: the header's control band");
         let others = (list_row_h(), label_adv(), line_box(), home_row_h(), home_sub_dy(), kv_adv());
         assert_eq!(others, (at(48), at(28), at(22), at(44), at(22), at(27)), "q={q}: a list");
         for steps in 0..text_scale::step_count() {
@@ -74,6 +77,11 @@ fn every_text_size_stays_inside_its_band() {
             assert!(px(1) + line(HOME_TITLE_PX) <= home_sub_dy(), "{what}: home title");
             assert!(home_sub_dy() + line(HOME_SUB_PX) <= home_row_h(), "{what}: a home row");
             assert!(line(KV_PX) <= kv_adv(), "{what}: an info line");
+            let (band, tools) = (strip().h, line_height(strip().px).max(0) as u32);
+            assert!(tools <= band && line(CRUMB_PX) <= band, "{what}: a header label");
+            // Where header_layout::tool_y puts the band: centred, 6 px down.
+            let bottom = (m.header_h - band) / 2 + px(6) + band;
+            assert!(bottom <= m.header_h, "{what}: the control band leaves the header");
         }
         text_scale::set_steps(1);
     }
