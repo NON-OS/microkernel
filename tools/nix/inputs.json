@@ -12830,6 +12830,7 @@
    "src/userspace/capsule_linux/terminal/tier_words.rs",
    "src/userspace/capsule_recon_probe",
    "src/userspace/init/app_choice/bits.rs",
+   "src/userspace/tool_capsules/dev_tools.rs",
    "src/userspace/tool_capsules/first_party.rs",
    "src/userspace/tool_capsules/registry.rs",
    "userland/app_skeleton",

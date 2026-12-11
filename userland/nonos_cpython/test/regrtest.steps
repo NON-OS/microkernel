@@ -599,3 +599,5 @@ type:cpython /usr/lib/nonos_regrtest.py resume
 key:ret
 wait:420
 shot:round-60
+# A run that never printed its verdict fails here, not in the comparison.
+until:SUMMARY modules:900

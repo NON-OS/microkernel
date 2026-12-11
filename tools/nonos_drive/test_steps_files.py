@@ -102,6 +102,18 @@ class StepsFiles(unittest.TestCase):
                     self.assertGreaterEqual(float(after[3][5:]), 30, "the hash needs about 30 s")
                     self.assertEqual(after[4], "key:esc", "the install offer")
 
+    def test_a_resumed_suite_waits_for_its_verdict(self):
+        """A drive that types `NAME resume` ends waiting for the SUMMARY line,
+        so a suite the Terminal never started fails the drive."""
+        for path in steps_files():
+            ss = steps(path)
+            resumes = [i for i, s in enumerate(ss) if s.startswith("type:") and s.endswith(" resume")]
+            if not resumes:
+                continue
+            with self.subTest(file=str(path.relative_to(ROOT))):
+                rest = ss[resumes[-1] + 1:]
+                self.assertTrue(any(s.startswith("until:SUMMARY") for s in rest), path)
+
     def test_a_step_out_of_shape_is_caught(self):
         for bad in ("wait:soon", "key:Ctrl+C", "hold:ret", "jump:1", "until:", "click:middle", "type:\x01"):
             self.assertIsNotNone(problem(bad), bad)

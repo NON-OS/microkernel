@@ -103,3 +103,5 @@ type:lua-test resume
 key:ret
 wait:300
 shot:run-04
+# A run that never printed its verdict fails here, not in the comparison.
+until:SUMMARY total:900

@@ -24,9 +24,10 @@ pub use tool_spawn::prepare;
 /// The typed name comes first because it need not be the service's: a tool
 /// can keep the name its users have in their fingers without renaming its
 /// capsule. Every service here is one `userland/apps.list` registers, but
-/// `linux`, which the kernel runs itself (`tool.linux`), and the first-party
-/// tools the kernel's registry names itself (`recon-probe`);
-/// terminal_line_proofs checks all three, so a name on this list always has a
+/// `linux`, which the kernel runs itself (`tool.linux`), the first-party
+/// tools the kernel's registry names itself (`recon-probe`), and the test
+/// tools of a development image (src/userspace/tool_capsules/dev_tools.rs);
+/// terminal_line_proofs checks all four, so a name on this list always has a
 /// program behind it in an image built with that program.
 pub const TOOLS: &[(&[u8], &[u8])] = &[
     (b"grex", b"grex"),
@@ -40,6 +41,14 @@ pub const TOOLS: &[(&[u8], &[u8])] = &[
     (b"libc-test", b"libc-test"),
     /* CPython 3.14 on the NONOS C library (userland/nonos_cpython). */
     (b"cpython", b"cpython"),
+    /* Development images only: the kernel registers these (dev_tools.rs). */
+    (b"wasm", b"wasm"),
+    (b"test262", b"test262"),
+    (b"libcxx-test", b"libcxx-test"),
+    (b"zig-test", b"zig-test"),
+    (b"zig-std", b"zig-std"),
+    (b"lua-test", b"lua-test"),
+    (b"ruby-test", b"ruby-test"),
     /* Not a crates.io tool: the Linux personality, running a Linux program. */
     (b"linux", b"linux"),
     /* First-party: the scope-checked HTTP probe, built from this tree. */

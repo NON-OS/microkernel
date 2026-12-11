@@ -18,6 +18,7 @@ fn every_tool_the_terminal_offers_is_registered() {
     let kernel = include_str!("../../../../../src/userspace/tool_capsules/registry.rs");
     let first_party_list =
         include_str!("../../../../../src/userspace/tool_capsules/first_party.rs");
+    let dev = include_str!("../../../../../src/userspace/tool_capsules/dev_tools.rs");
     let registered: Vec<&str> = apps
         .lines()
         .filter(|l| !l.trim_start().starts_with('#'))
@@ -30,6 +31,9 @@ fn every_tool_the_terminal_offers_is_registered() {
         let typed = String::from_utf8(typed).unwrap();
         if service == "linux" {
             assert!(kernel.contains("b\"tool.linux\""), "the kernel runs no tool.linux");
+            continue;
+        }
+        if dev.contains(&format!("\"tool.{service}\",")) {
             continue;
         }
         if let Some(capsule) = first_party(&service) {
@@ -58,6 +62,25 @@ fn every_tool_the_terminal_offers_is_registered() {
             registered.contains(&service.as_str()),
             "{typed} runs tool.{service}, which apps.list does not register"
         );
+    }
+}
+
+/// Every test tool a development image registers can be typed: a suite the
+/// kernel carries but the Terminal does not offer answers "not found", and a
+/// booted run of it prints no verdict at all.
+#[test]
+fn every_tool_a_development_image_registers_is_offered() {
+    let dev = include_str!("../../../../../src/userspace/tool_capsules/dev_tools.rs");
+    let services: Vec<String> =
+        tool_table().into_iter().map(|(_, service)| String::from_utf8(service).unwrap()).collect();
+    let names: Vec<&str> = dev
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix("\"tool."))
+        .filter_map(|l| l.strip_suffix("\","))
+        .collect();
+    assert!(names.len() >= 7, "parsed {names:?}");
+    for name in names {
+        assert!(services.iter().any(|s| s == name), "the Terminal does not offer {name}");
     }
 }
 
