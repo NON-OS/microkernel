@@ -31,3 +31,9 @@ mod waves;
 
 pub use host::Host;
 pub use table::Service;
+
+/// The caller the host of the engine speaks as when it drives its own service
+/// (a gate at start): 0, which no IPC sender is, so no client names its
+/// sessions. It is the service itself, never an exited process, and its
+/// sessions are never reaped, whatever the host says of pid 0.
+pub const OWN: u32 = 0;

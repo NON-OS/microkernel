@@ -40,10 +40,12 @@ impl Body for Nothing {
     }
 }
 
-/// The gate speaks as caller 0, which no IPC sender is: the service loop
-/// answers only messages whose sender it knows, so no client names the
-/// gate sessions.
-const GATE: u32 = 0;
+/// The gate speaks as the caller of the service (OWN), which no IPC sender
+/// is: no client names the sessions of the gate, and the service never takes
+/// them for those of an exited process. Pid 0 is no live process in NONOS, so as
+/// an ordinary caller every open_session would close the gate sessions
+/// before it, their records with them (ENOENT at record).
+const GATE: u32 = tide_engine::service::OWN;
 
 /// The reply body bytes, or its errno: a frame the service would not
 /// answer is EINVAL.

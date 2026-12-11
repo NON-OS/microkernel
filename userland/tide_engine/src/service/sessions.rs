@@ -58,12 +58,13 @@ impl Service {
         reply(out, Op::OpenSession, &Handle { id }, &[])
     }
 
-    /// Closes every session whose opener has exited, freeing its cache.
+    /// Closes every session whose opener has exited, freeing its cache. The
+    /// the sessions of service (OWN) are not a process and stay.
     fn reap(&mut self, host: &dyn Host) {
         let mut owners: Vec<u32> = self.sessions.iter().map(|s| s.owner).collect();
         owners.sort_unstable();
         owners.dedup();
-        owners.retain(|&pid| !host.alive(pid));
+        owners.retain(|&pid| pid != super::OWN && !host.alive(pid));
         let gone: Vec<Named> =
             self.sessions.iter().filter(|s| owners.contains(&s.owner)).copied().collect();
         for n in gone {

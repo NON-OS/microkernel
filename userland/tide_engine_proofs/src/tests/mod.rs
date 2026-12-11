@@ -28,6 +28,7 @@ mod fitted_file;
 mod fits;
 pub(crate) mod forward;
 mod forward_batch;
+mod gate_records;
 mod gguf;
 pub(crate) mod hibernate;
 mod interactive;
