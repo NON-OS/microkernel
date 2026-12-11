@@ -366,9 +366,9 @@ image, and is it older than what this machine already accepted. The details are 
 
 - The kernel and every capsule carry a STARK proof that their measurement belongs to one policy root, and
   the boot refuses an image whose proof does not verify.
-- Lean 4 holds 1,584 theorems about isolation, capabilities, the spawn path, page-table permissions, the
+- Lean 4 holds 1,586 theorems about isolation, capabilities, the spawn path, page-table permissions, the
   attestation binding, the anti-rollback floor and the wipe at power off, with no `sorry` in any Lean tree.
-  114 Kani harnesses under `userland/` and 239 proof crates run against the shipped source. These are the
+  114 Kani harnesses under `userland/` and 258 proof crates run against the shipped source. These are the
   figures in [verification/evidence/EVIDENCE.json](verification/evidence/EVIDENCE.json); other counting rules
   give slightly higher numbers.
 - The build is reproducible: `make` ends with a receipt of every artifact by sha256, and `REPRODUCED` when
@@ -387,12 +387,12 @@ constrains.
 The security-critical surface is machine-checked. Lean 4 carries isolation and
 non-interference, the capability algebra and its delegation, the spawn path and the
 capabilities a spawn installs, page-table permissions, the user-copy boundary, the attestation
-binding, the anti-rollback floor and the ZeroState wipe: 1,584 theorems in
+binding, the anti-rollback floor and the ZeroState wipe: 1,586 theorems in
 `verification/lean`, with no `sorry` in any Lean tree. An extraction pipeline turns kernel
 functions into Lean so the theorems over those extracted modules speak about the shipped code;
 the specification modules are models, each tied to the code only as
 `verification/lean/REFINEMENT.md` says. Verus takes
-the properties that live in real bit operations. 114 Kani harnesses sit under `userland/`. 239 proof
+the properties that live in real bit operations. 114 Kani harnesses sit under `userland/`. 258 proof
 crates pull the shipped source in through `#[path]` and run it.
 
 NONOS does not claim functional correctness of the whole kernel. The proved surface is what may
