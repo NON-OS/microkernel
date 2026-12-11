@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A whole frame of the neon city: the ground, the harbour, the sea, every building
 //! and figure in sight drawn into the buffers, then the wet streets, the
-//! bloom, the light pass and the rain.
+//! bloom and the light pass.
 
 use alloc::vec::Vec;
 use nonos_city::world::layout::block_origin;
@@ -30,7 +30,6 @@ use super::ground::{street, tile};
 use super::iso::{View, TILE};
 use super::lamps::street_lights;
 use super::light::compose;
-use super::rain::rain;
 use super::wet::reflect;
 
 pub struct Neon {
@@ -38,7 +37,6 @@ pub struct Neon {
     pub chunks: Chunks,
     /// The lit picture, 0xFFRRGGBB.
     pub out: Vec<u32>,
-    pub rain: bool,
     /// Whether the picture softens toward its top and bottom.
     pub focus: bool,
 }
@@ -52,13 +50,7 @@ pub fn plot(city: &City, id: usize) -> (i64, i64) {
 
 impl Neon {
     pub fn new() -> Neon {
-        Neon {
-            g: Gbuf::new(1, 1),
-            chunks: Chunks::default(),
-            out: Vec::new(),
-            rain: true,
-            focus: true,
-        }
+        Neon { g: Gbuf::new(1, 1), chunks: Chunks::default(), out: Vec::new(), focus: true }
     }
 
     /// Draws `city` at `now` into a `w` by `h` picture with world point
@@ -103,9 +95,6 @@ impl Neon {
         let wet = reflect(&self.g);
         let b = bloom(&self.g.emit, w, h);
         compose(&self.g, &b, &wet, &mut self.out);
-        if self.rain {
-            rain(&mut self.out, w, h, now);
-        }
         if self.focus {
             super::focus::focus(&mut self.out, w, h);
         }

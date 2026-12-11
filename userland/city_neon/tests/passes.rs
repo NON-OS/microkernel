@@ -14,13 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The passes: bloom spreads light and only light, the wet street mirrors
-//! a lit wall above it, rain is the same at the same moment, and a whole
-//! frame is drawn the same from the same records.
+//! a lit wall above it, and a whole frame is drawn the same from the same records.
 
 use city_neon::bloom::bloom;
 use city_neon::gbuf::{kind, Gbuf, Texel};
 use city_neon::palette::*;
-use city_neon::rain::rain;
 use city_neon::wet::reflect;
 use city_neon::Neon;
 use nonos_city::City;
@@ -56,17 +54,6 @@ fn the_wet_street_mirrors_a_lit_wall_above_it_in_a_streak() {
     let lit: Vec<usize> = (10..30).filter(|&y| r[y * 4 + 1] != 0).collect();
     assert!(lit.contains(&10) && lit.contains(&13), "the light by the foot trails down: {lit:?}");
     assert!(lit.iter().all(|&y| y < 20), "and ends, where the mirror reaches above it: {lit:?}");
-}
-
-#[test]
-fn rain_is_the_same_at_the_same_moment() {
-    let (mut a, mut b) = (vec![0xFF10_1020u32; 200 * 120], vec![0xFF10_1020u32; 200 * 120]);
-    rain(&mut a, 200, 120, 5_000);
-    rain(&mut b, 200, 120, 5_000);
-    assert!(a == b && a.iter().any(|&p| p != 0xFF10_1020));
-    let mut c = vec![0xFF10_1020u32; 200 * 120];
-    rain(&mut c, 200, 120, 5_300);
-    assert!(a != c, "and falls as the clock runs");
 }
 
 #[test]

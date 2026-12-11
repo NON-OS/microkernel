@@ -29,7 +29,7 @@ All colours come from these ramps, darkest first. Code names them in
 | `DUSK`   | `#121730` | haze, far blocks                        |
 | `SLATE`  | `#1C2340` | lit concrete, street                    |
 | `STEEL`  | `#2C3558` | facades facing the sky glow             |
-| `MIST`   | `#45507A` | edges catching light, rain              |
+| `MIST`   | `#45507A` | edges catching light                    |
 
 ### Neon accents: fixed roles, never swapped
 
@@ -63,9 +63,8 @@ that are lit but carry no state of their own, such as the hall of a district.
   where a roof meets gear, 6 px wide at zoom 1.
 - Wet streets: the street mirrors the emissive buffer above it, darkened
   to 40% and broken by ripple, so every sign has a reflection.
-- Rain: thin streaks at a fixed slant (2 across for 7 down), `MIST` at
-  30%, brighter where they cross emissive light. Rain varies; night does
-  not.
+- No rain falls. Nothing in the frame moves unless a record moves it, so
+  the streets are wet from rain that has passed.
 
 ## 4. Materials
 

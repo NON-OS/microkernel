@@ -16,7 +16,7 @@
 //! The cost of the neon city: the 16-agent fixture, and the same with 48 more
 //! agents sent to its files by edit records (a load fixture), each drawn
 //! for FRAMES frames of 60 Hz over its busiest district, through every
-//! pass (buffers, lamps, wet streets, bloom, light, rain), at the picture
+//! pass (buffers, lamps, wet streets, bloom, light), at the picture
 //! sizes the capsule draws 1280x720 and 1920x1080 at. Prints the mean, the
 //! 99th percentile and the frames per second the mean allows. Run with
 //! --release.

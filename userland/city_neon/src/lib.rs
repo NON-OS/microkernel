@@ -16,8 +16,8 @@
 //! The City as a neon megacity at night: the city the agents build, from
 //! the NEVL event log, drawn isometric in software to the art bible
 //! (docs/art-bible.md). Geometry is drawn into buffers of albedo, light,
-//! depth, kind and height; then the wet streets, bloom, light, fog, haze
-//! and rain. no_std with alloc, no unsafe, no floats.
+//! depth, kind and height; then the wet streets, bloom, light, fog and
+//! haze. no_std with alloc, no unsafe, no floats.
 
 #![cfg_attr(not(test), no_std)]
 #![forbid(unsafe_code)]
@@ -51,7 +51,6 @@ pub mod plant;
 pub mod plate;
 pub mod present;
 pub mod prism;
-pub mod rain;
 pub mod render;
 pub mod roof;
 pub mod rooms;

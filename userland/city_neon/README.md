@@ -84,7 +84,6 @@ Milestone pictures are in `docs/shots/`.
      The wide one is also the light neon spills on nearby surfaces.
    - `light` lights each face by the sky as it is turned and by the spill,
      then adds the glow, the mirror, fog by distance, height haze and bloom.
-   - `rain` lays streaks that brighten where they cross light.
 
 ## Tests and pictures
 
@@ -94,7 +93,7 @@ Milestone pictures are in `docs/shots/`.
   - the lettering and signs;
   - a building floors and state;
   - lamps and brownouts;
-  - bloom, the wet mirror and rain;
+  - bloom and the wet mirror;
   - a frame drawn the same twice;
   - standing back, tiles in sight, and chunks (`tests/scale.rs`);
   - the crowd states, walks and figures (`tests/crowd.rs`);

@@ -59,7 +59,7 @@ pub fn shot(
 }
 
 #[test]
-fn the_busiest_district_at_night_in_the_rain() {
+fn the_busiest_district_at_night() {
     let city = neon_city();
     let px = shot(&city, city.t_ms + 60_000, busiest(&city), 0, (1280, 720), 3);
     png::save("neon_district_1280x720", &px, 1280);
