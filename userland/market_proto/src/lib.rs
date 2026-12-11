@@ -50,6 +50,9 @@ pub mod readiness;
 #[cfg(test)]
 mod readiness_tests;
 pub mod reason;
+mod rebuilt;
+#[cfg(test)]
+mod rebuilt_tests;
 pub mod release;
 mod release_anchors;
 pub mod release_escrow;
@@ -79,6 +82,7 @@ pub use listing::{parse_list, Entry};
 pub use ops::*;
 pub use readiness::{parse_readiness, Readiness, GATES, READINESS_LEN};
 pub use reason::{installed_line, reason, removal_only, Reason};
+pub use rebuilt::Rebuilt;
 pub use release::{parse_release, Release};
 pub use release_anchors::MAX_PROOF_ANCHORS;
 pub use release_escrow::{parse_release_escrow, ReleaseEscrow};

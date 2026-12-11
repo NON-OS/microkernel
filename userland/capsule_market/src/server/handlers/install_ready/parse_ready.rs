@@ -20,7 +20,7 @@
 
 use crate::server::lp::take_lp;
 
-pub(super) fn parse_ready(buf: &[u8]) -> Option<(&str, &str, Option<u64>)> {
+pub(crate) fn parse_ready(buf: &[u8]) -> Option<(&str, &str, Option<u64>)> {
     let (first, rest) = take_lp(buf)?;
     let (second, rest) = take_lp(rest)?;
     let chain = match rest.len() {

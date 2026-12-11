@@ -36,6 +36,7 @@ mod purchase;
 mod purchase_chain;
 mod ready;
 mod reasons;
+mod rebuilt;
 mod recheck;
 mod review_draft;
 mod review_post;

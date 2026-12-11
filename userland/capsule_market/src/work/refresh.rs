@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The chain of the work cache reads, one at a time: READ 80 (listingOf) for a
-//! listing, READ 82 (orderOf) for an order, as ASYNC steps through settle,
+//! listing, READ 82 (orderOf) for an order, READ 90 (reproduced) for an
+//! anchor and a package, as ASYNC steps through settle,
 //! sharing the one read of the bond cache in flight. Pure.
 
 use alloc::vec::Vec;
@@ -26,6 +27,7 @@ use crate::bonds::{Ask, STEP_MS};
 
 pub const VIEW_LISTING: u16 = 80;
 pub const VIEW_ORDER: u16 = 82;
+pub const VIEW_REBUILT: u16 = 90;
 
 /// Keep `row` in place of those of its key, the oldest reading leaving when full.
 fn put<T: Copy>(rows: &mut Vec<(WorkKey, T)>, key: WorkKey, row: T, read_at: impl Fn(&T) -> u64) {
@@ -46,11 +48,12 @@ impl WorkCache {
         }
         let read = self.queue.remove(0);
         self.step = Some((read, now_ms));
-        let (view, (chain, id)) = match read {
-            Read::Listing(k) => (VIEW_LISTING, k),
-            Read::Order(k) => (VIEW_ORDER, k),
+        let (chain, view, args) = match read {
+            Read::Listing((chain, id)) => (chain, VIEW_LISTING, Vec::from([id])),
+            Read::Order((chain, id)) => (chain, VIEW_ORDER, Vec::from([id])),
+            Read::Rebuilt(k) => (k.chain, VIEW_REBUILT, Vec::from([k.anchor, k.digest])),
         };
-        Some(Ask { chain, view, args: Vec::from([id]) })
+        Some(Ask { chain, view, args })
     }
 
     /// The read in flight answered with words, or failed (None); the next.
@@ -68,6 +71,7 @@ impl WorkCache {
                     put(&mut self.orders, k, o, |o| o.read_at);
                 }
             }
+            (Read::Rebuilt(k), Some(w)) => self.put_rebuilt(k, &w, now),
             (_, None) => {}
         }
         self.next(now_ms)
