@@ -77,3 +77,20 @@ pub fn verify_path_ext(root: &[u8; 32], index: usize, leaf: Fp2, path: &[[u8; 32
     }
     idx == 0 && node == *root
 }
+
+/// Verify an authentication path from a leaf digest the caller hashed under
+/// its own domain, so a new leaf shape needs no new path walker.
+pub fn verify_path_digest(
+    root: &[u8; 32],
+    index: usize,
+    leaf: [u8; 32],
+    path: &[[u8; 32]],
+) -> bool {
+    let mut node = leaf;
+    let mut idx = index;
+    for sibling in path {
+        node = if idx & 1 == 0 { hash_node(&node, sibling) } else { hash_node(sibling, &node) };
+        idx >>= 1;
+    }
+    idx == 0 && node == *root
+}
