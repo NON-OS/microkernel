@@ -21,14 +21,20 @@ if ! python3 tools/doc_ref/doc_ref.py --check; then
     echo "check-docs: FAIL, the generated reference is stale"
     exit 1
 fi
+# Every driver row of the hardware matrix matches the Standard image
+# (tools/matrix_check/README.md).
+if ! python3 tools/matrix_check/matrix_check.py; then
+    echo "check-docs: FAIL, the hardware matrix and the Standard image disagree"
+    exit 1
+fi
 mapfile -t pages < <(git diff --name-only --diff-filter=AM "$base" -- '*.md')
 if [ "${#pages[@]}" -eq 0 ]; then
     echo "check-docs: no changed pages since $base"
     exit 0
 fi
 
-filler=''
-voice=''
+filler='\b(delve[sd]?|dive into|seamless(ly)?|robust(?!(?: list| futex|-detach|[\w -]*mutex))|leverag(e|es|ed|ing)|utiliz(e|es|ed|ing)|cutting-edge|state-of-the-art|pivotal|holistic|it is (important|worth) (to note|noting)|in (summary|conclusion)|stands as|serves as a testament|plays a (key|crucial|vital) role)\b'
+voice='\b(we|our|us(?= to| a | the ))\b'
 
 fail=0
 for page in "${pages[@]}"; do
