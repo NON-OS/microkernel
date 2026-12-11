@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """--rust-drive commands: the packer built in the copy, then the sysroot
-packed and signed with the throwaway anchor of the copy, and nothing read from
+and the wheel of pip packed and signed with the throwaway anchor of the copy, and nothing read from
 the keys of the checkout."""
 
 import sys
@@ -40,6 +40,19 @@ class RustDrive(unittest.TestCase):
             for k in keys:
                 self.assertTrue(k.startswith(str(tree.resolve() / ".keys")), k)
             self.assertIn("--serial", pack)
+
+    def test_pips_wheel_goes_to_python_wheels(self):
+        with tempfile.TemporaryDirectory() as d:
+            wheels = Path(d) / "lib/python3.14/wheels"
+            wheels.mkdir(parents=True)
+            with self.assertRaisesRegex(SystemExit, "0 pip wheels"):
+                nonos_dev_drive.adds(d)
+            whl = wheels / "pip-26.2.2-py3-none-any.whl"
+            whl.write_bytes(b"PK")
+            extra = nonos_dev_drive.adds(d)
+            self.assertEqual(extra, ["--add", f"python/wheels/{whl.name}={whl}"])
+            pack = nonos_dev_drive.commands(Path(d) / "tree", "/sysroot", "rust", extra)[1]
+            self.assertEqual(pack[-2:], extra)
 
     def test_a_key_outside_the_copy_is_refused(self):
         with tempfile.TemporaryDirectory() as d:

@@ -81,8 +81,12 @@
    "file": "target/upstream-cpython/lib/python3.14/build-details.json"
   },
   {
-   "path": "/usr/lib/python3.14/wheels/pip-26.2.2-py3-none-any.whl",
-   "file": "target/upstream-cpython/lib/python3.14/wheels/pip-26.2.2-py3-none-any.whl"
+   "path": "/usr/lib/python3.14/nopkg/pip/__init__.py",
+   "file": "target/upstream-cpython/lib/python3.14/nopkg/pip/__init__.py"
+  },
+  {
+   "path": "/usr/lib/python3.14/nopkg/pip/__main__.py",
+   "file": "target/upstream-cpython/lib/python3.14/nopkg/pip/__main__.py"
   },
   {
    "path": "/usr/lib/python3.14/site-packages/pip.pth",

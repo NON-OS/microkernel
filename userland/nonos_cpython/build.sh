@@ -18,8 +18,9 @@
 # Output: $OUT/bin/cpython, stripped, $OUT/lib/python3XY.zip, the standard
 # library as tools/nonos-python-stdlib-zip makes it, $OUT/lib/python3XY-tests.zip,
 # the test suite, and $OUT/lib/nonos_regrtest.py, which runs it; pip wheel
-# in $OUT/lib/python3.XY/wheels, the .pth that puts it on the path and
-# $OUT/pip.conf, which keeps it offline.
+# in $OUT/lib/python3.XY/wheels (for the packages drive), the .pth that puts
+# it on the path, lib/python3.XY/nopkg and $OUT/pip.conf, which keeps it
+# offline.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -315,15 +316,19 @@ mkdir -p "$OUT/lib/python${PY%.*}/lib-dynload"
 cp "$SRC/Lib/os.py" "$OUT/lib/python${PY%.*}/os.py"
 cp "$HERE/lib-dynload.txt" "$OUT/lib/python${PY%.*}/lib-dynload/README"
 # pip, offline: the wheel this release bundles for ensurepip (the standard
-# library zip leaves ensurepip out) in the wheelhouse beside the standard
-# library, a .pth putting it on the path of every interpreter, so `cpython -m pip`
-# runs from it as pip runs from its own wheel, and pip.conf at the prefix,
-# which keeps pip to that wheelhouse and off every index.
+# library zip leaves ensurepip out) in the wheelhouse of $OUT, which the packages
+# drive carries at /pkg/python/wheels, not the store. pip.pth puts that wheel
+# on the path of every interpreter when the drive is mounted, so `cpython -m pip`
+# runs from it as pip runs from its own wheel, and otherwise lib/nopkg, whose
+# pip says in words that no drive is mounted. pip.conf at the prefix keeps
+# pip to that wheelhouse and off every index.
 WHEELS="$OUT/lib/python${PY%.*}/wheels"
-rm -rf "$WHEELS"
+rm -rf "$WHEELS" "$OUT/lib/python${PY%.*}/nopkg"
 mkdir -p "$WHEELS" "$OUT/lib/python${PY%.*}/site-packages"
 PIP_WHEEL="$(cd "$SRC/Lib/ensurepip/_bundled" && ls pip-*-py3-none-any.whl)"
 cp "$SRC/Lib/ensurepip/_bundled/$PIP_WHEEL" "$WHEELS/"
-printf '%s\n' "/usr/lib/python${PY%.*}/wheels/$PIP_WHEEL" > "$OUT/lib/python${PY%.*}/site-packages/pip.pth"
+cp -r "$HERE/nopkg" "$OUT/lib/python${PY%.*}/nopkg"
+printf "import os, sys; w = '%s'; sys.path.append(w if os.path.isfile(w) else '%s')\n" \
+	"/pkg/python/wheels/$PIP_WHEEL" "/usr/lib/python${PY%.*}/nopkg" > "$OUT/lib/python${PY%.*}/site-packages/pip.pth"
 cp "$HERE/pip.conf" "$OUT/pip.conf"
 echo "nonos_cpython: $OUT/bin/cpython, $OUT/lib/python$V.zip, $OUT/lib/python$V-tests.zip, $PIP_WHEEL"

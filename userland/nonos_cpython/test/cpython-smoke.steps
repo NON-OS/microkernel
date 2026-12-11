@@ -1,8 +1,9 @@
 # CPython's first run on a development image (tools/nonos-dev-image), driven
 # with tools/nonos-drive: first-boot setup as libc-test.steps walks it, then
-# the Terminal runs cpython on a few one-liners, then pip from its wheel:
-# its version, and an install no wheelhouse holds, refused with no index
-# asked. Its output is on the Terminal and, since the capsule holds Debug,
+# the Terminal runs cpython on a few one-liners, then pip from its wheel on
+# the packages drive (boot with nonos-dev-image --rust-drive's drive): its
+# version, and an install no wheelhouse holds, refused with no index asked.
+# With no drive, pip says that no drive is mounted at /pkg. Its output is on the Terminal and, since the capsule holds Debug,
 # in serial.log.
 until:[SETUP-WIZARD] capsule spawned:1800
 wait:360

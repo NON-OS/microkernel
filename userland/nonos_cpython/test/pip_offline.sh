@@ -2,6 +2,7 @@
 # pip as NONOS ships it, run on this host: from the wheel CPython bundles,
 # under the pip.conf the image carries, with no network. With the shipped
 # configuration pip asks no index, so a package no wheelhouse holds fails
+# (the wheelhouse of the image is on the packages drive, at /pkg/python/wheels)
 # at once; one in a wheelhouse --find-links names installs. The device
 # own run is the gate of the booted image (test/cpython-smoke.steps).
 #   userland/nonos_cpython/test/pip_offline.sh OUT  (an OUT build.sh wrote)
@@ -13,8 +14,29 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 PIP="$(ls "$OUT"/lib/python3.*/wheels/pip-*-py3-none-any.whl)"
 cmp -s "$HERE/pip.conf" "$OUT/pip.conf" || { echo "pip_offline: OUT/pip.conf is not pip.conf" >&2; exit 1; }
-[ "$(cat "$OUT"/lib/python3.*/site-packages/pip.pth)" = "/usr/lib/${PIP#"$OUT/lib/"}" ] ||
-	{ echo "pip_offline: pip.pth does not name the wheel at its place on NONOS" >&2; exit 1; }
+# pip.pth, run as site runs it, with the drive wheel present and absent:
+# the wheel goes on the path when /pkg holds it, nopkg when it does not.
+NOPKG="$(echo "$OUT"/lib/python3.*/nopkg)"
+python3 -I - "$OUT"/lib/python3.*/site-packages/pip.pth "$PIP" "$NOPKG" <<'PY' ||
+import os, sys
+line, wheel, nopkg = open(sys.argv[1]).read().strip(), sys.argv[2], sys.argv[3]
+on_drive = "/pkg/python/wheels/" + os.path.basename(wheel)
+here = "/usr/lib/" + os.path.relpath(nopkg, os.path.dirname(os.path.dirname(nopkg)))
+assert line.startswith("import ") and on_drive in line and here in line, line
+for present, want in ((True, wheel), (False, nopkg)):
+    path = []
+    fake = type("os", (), {"path": type("p", (), {"isfile": staticmethod(lambda w: present and w == wheel)})})
+    exec(line.replace(on_drive, wheel).replace(here, nopkg).replace("import os, sys; ", ""),
+         {"os": fake, "sys": type("s", (), {"path": path})})
+    assert path == [want], (present, path)
+PY
+	{ echo "pip_offline: pip.pth does not put the drive's wheel, or nopkg, on the path" >&2; exit 1; }
+# With no drive, the pip of nopkg says so in words and fails.
+if python3 -I -c 'import runpy, sys; sys.path.insert(0, sys.argv[1]); runpy.run_module("pip", run_name="__main__")' \
+	"$NOPKG" > "$WORK/nopkg.log" 2>&1; then
+	echo "pip_offline: nopkg's pip ran" >&2; exit 1
+fi
+grep -q "no packages drive is mounted at /pkg" "$WORK/nopkg.log" || { cat "$WORK/nopkg.log" >&2; exit 1; }
 
 # A wheel of one module, made here, in a wheelhouse of its own.
 mkdir -p "$WORK/house"

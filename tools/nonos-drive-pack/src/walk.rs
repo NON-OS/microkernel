@@ -59,7 +59,7 @@ fn walk(root: &Path, dir: &Path, sha256: bool, out: &mut Vec<(Vec<u8>, Item)>) -
     Ok(())
 }
 
-fn sum(p: &Path) -> std::io::Result<[u8; 32]> {
+pub fn sum(p: &Path) -> std::io::Result<[u8; 32]> {
     let mut f = fs::File::open(p)?;
     let mut h = Sha256::new();
     let mut buf = vec![0u8; 1 << 20];

@@ -14,9 +14,10 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The toolchain drive of the development image (nonos-dev-image --rust-drive):
-the Rust sysroot packed as a packages drive and signed with the copy
-throwaway trust anchor, so a development kernel keeps it and the vfs mounts
-it at /pkg. Every key read is that of the copy, under target/dev/tree/.keys, never
+the Rust sysroot packed as a packages drive, with the wheel of pip at
+python/wheels (the offline pip of CPython reads it at /pkg/python/wheels), signed
+with the throwaway trust anchor of the copy, so a development kernel keeps it and
+the vfs mounts it at /pkg. Every key read is that of the copy, under target/dev/tree/.keys, never
 the checkout .keys."""
 
 from pathlib import Path
@@ -25,7 +26,15 @@ PACKER = "tools/nonos-drive-pack"
 IMAGE = "target/dev/pkg-rust.img"
 
 
-def commands(tree: Path, sysroot: str, label: str):
+def adds(cpython: str):
+    """The --add words of the packer for the wheel of pip from CPython build `cpython`."""
+    wheels = sorted(Path(cpython).glob("lib/python3.*/wheels/pip-*-py3-none-any.whl"))
+    if len(wheels) != 1:
+        raise SystemExit(f"{cpython}: {len(wheels)} pip wheels, not one")
+    return ["--add", f"python/wheels/{wheels[0].name}={wheels[0]}"]
+
+
+def commands(tree: Path, sysroot: str, label: str, extra=()):
     """The build of the packer, then the pack and sign, each run in `tree`."""
     tree = tree.resolve()
     ed = tree / ".keys/nonos_trust_anchor_ed25519.seed"
@@ -37,5 +46,5 @@ def commands(tree: Path, sysroot: str, label: str):
         ["cargo", "build", "--release", "--manifest-path", f"{PACKER}/Cargo.toml"],
         [str(tree / PACKER / "target/release/nonos-drive-pack"), sysroot, str(tree / IMAGE),
          "--label", label[:32], "--serial", "1",
-         "--sign-ed25519", str(ed), "--sign-mldsa65", str(ml)],
+         "--sign-ed25519", str(ed), "--sign-mldsa65", str(ml), *extra],
     ]

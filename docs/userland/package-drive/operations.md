@@ -16,6 +16,21 @@ Model files, each with its SHA-256:
 nonos-drive-pack models/ target/models.img --role models --sha256 --serial 1
 ```
 
+`--add DEST=FILE` puts one more host file at DEST on the drive, with the
+directories above it that the tree lacks; a DEST the tree already holds is
+refused. the wheel of pip goes at `python/wheels`, where CPython offline pip
+reads it (`/pkg/python/wheels`, `userland/nonos_cpython/pip.conf`):
+
+```
+nonos-drive-pack "$(rustc --print sysroot)" target/rust.img --serial 1 \
+    --add python/wheels/pip-26.2.2-py3-none-any.whl=OUT/lib/python3.14/wheels/pip-26.2.2-py3-none-any.whl
+```
+
+On a machine with no packages drive, `cpython -m pip` says that no drive is
+mounted at `/pkg` and exits with status 1. `tools/nonos-dev-image
+--rust-drive` packs the sysroot and the wheel of pip and signs the drive with the
+the throwaway anchor of copy.
+
 The tool prints the entry count, data bytes, chunk count and image size.
 
 ## Boot with a drive

@@ -377,9 +377,11 @@ let
       cp $TMPDIR/py/lib/python314.zip $out/lib/python314.zip
       cp $TMPDIR/py/lib/python3.14/os.py $TMPDIR/py/lib/python3.14/build-details.json $out/lib/python3.14/
       cp $TMPDIR/py/lib/python3.14/lib-dynload/README $out/lib/python3.14/lib-dynload/README
-      # pip offline: its wheel, the .pth that puts it on the path, pip.conf.
+      # pip offline: its wheel (for the packages drive), the .pth that puts it
+      # on the path, nopkg stand-in for a machine with no drive, pip.conf.
       mkdir -p $out/lib/python3.14/wheels $out/lib/python3.14/site-packages
       cp $TMPDIR/py/lib/python3.14/wheels/*.whl $out/lib/python3.14/wheels/
+      cp -r $TMPDIR/py/lib/python3.14/nopkg $out/lib/python3.14/nopkg
       cp $TMPDIR/py/lib/python3.14/site-packages/pip.pth $out/lib/python3.14/site-packages/
       cp $TMPDIR/py/pip.conf $out/pip.conf
       # The test suite and its runner, for nonos.toml [store] cpython_tests.
