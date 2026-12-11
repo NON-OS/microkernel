@@ -4,7 +4,8 @@ Zig 0.17.1 (`tools/nonos_zig/pins.py`) building native NONOS programs on
 the NONOS C library (`userland/nonos_musl`): `nonos-zig` compiles a Zig
 program against the C library and links it with `nonos-cc`, into the same
 static PIE a C program is. Nothing here runs under the Linux personality.
-x86_64 only so far.
+It builds for x86_64 and aarch64; the compiler itself runs on an x86_64
+build machine.
 
 ## Building
 
@@ -14,11 +15,21 @@ userland/nonos_zig/build.sh target/nonos_zig
 target/nonos_zig/nonos-zig app.zig -o app
 ```
 
+For aarch64, each step takes the machine, and each output has a
+directory of its own:
+
+```
+userland/nonos_musl/build.sh target/nonos_musl-aarch64 aarch64
+NONOS_MUSL=target/nonos_musl-aarch64 userland/nonos_zig/build.sh target/nonos_zig-aarch64 aarch64
+target/nonos_zig-aarch64/nonos-zig app.zig -o app
+```
+
 `build.sh` takes the pinned compiler from `python3 -m nonos_zig` (run in
 `tools/`), which fetches the release tarball into `target/src-cache`
 (`NONOS_SRC_CACHE`), refuses it unless its sha256 is the pinned one, and
 unpacks it under `target/zig`. It copies the compiler library into
-`$OUT/lib`, applies `std-syscall.patch` there with no fuzz, writes
+`$OUT/lib`, applies `std-syscall.patch` (x86_64) and
+`std-syscall-aarch64.patch` there with no fuzz, writes
 `$OUT/libc.txt`, which names the NONOS sysroot as the C library, and
 writes `$OUT/nonos-zig` from `nonos-zig.in`.
 
@@ -30,15 +41,18 @@ Zig std on a Linux target goes to the C library for most of its work when
 Linux system calls: futex waits in `std.Io.Threaded`, `statx`,
 `getdents64`, `mprotect`, `close` and others. On NONOS a raw Linux trap
 reaches nothing that understands it, so the patch replaces the bodies of
-`syscall0` to `syscall6` in `lib/std/os/linux/x86_64.zig` with calls to
+`syscall0` to `syscall6` in `lib/std/os/linux/x86_64.zig` and
+`lib/std/os/linux/aarch64.zig` with calls to
 `__nonos_syscall`, the function the C library sends its own Linux-numbered
 calls to (`userland/nonos_musl/overlay/src/nonos/sys.c`). That function
 answers each call from NONOS calls and services or refuses it with a fixed
 errno, so a Zig program and a C program get the same answers.
 
-`nonos-zig` builds the program as an object for `x86_64-linux-musl`
-(`-fPIE`, Zig compiler-rt built in for stack probes and the integer
-helpers), refuses an object that still holds a `syscall` instruction, and
+`nonos-zig` builds the program as an object for `x86_64-linux-musl` or
+`aarch64-linux-musl` (`-fPIE`, Zig compiler-rt built in for stack probes
+and the integer helpers), refuses an object that still holds a trap
+(`syscall` on x86_64, `svc` on aarch64, read with `llvm-objdump`, since
+binutils on an x86_64 machine does not read aarch64), and
 hands it to `nonos-cc`, which links crt1, the C library and nothing else.
 
 | Part | On NONOS |
@@ -56,7 +70,8 @@ path kind, so those fail on NONOS until the C library answers it.
 
 ## Tests
 
-`test/run.sh` checks, on the build machine:
+`test/run.sh [out [arch]]` checks, on the build machine (the first two
+only for x86_64, since nothing here runs an aarch64 program):
 - `test/std_libc.zig` (the allocator, a file under /tmp written, read back
   and removed, a thread joined, two clock readings) built for the host
   prints `test/std_libc.expected`;

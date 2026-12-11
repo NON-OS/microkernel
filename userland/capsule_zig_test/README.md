@@ -50,7 +50,8 @@ graphics or key authority.
 
 ## Build and test
 
-- `make target/upstream-zig-test/bin/zig-test`, or the Nix build of a development image with
+- `make target/upstream-zig-test/bin/zig-test` (with `NONOS_USER_TARGET=aarch64-nonos-user`,
+  `target/upstream-zig-test-aarch64/bin/zig-test`), or the Nix build of a development image with
   `nonos-capsule-zig-test` (`upstream.zig-test` in `tools/nix/capsules.nix`).
 - On the build machine, the same program with the pinned Zig for the host prints
   `src/zig_test.expected`, and `userland/nonos_zig/test/run.sh` checks the toolchain.
@@ -59,6 +60,6 @@ graphics or key authority.
 
 ## Not done yet
 
-- x86_64 only: the system-call layer of the Zig library is patched for x86_64 alone.
+- The Nix build (`upstream.zig-test`) builds for x86_64 only; aarch64 is built with make.
 - `length` needs the statx case of the NONOS C library (`userland/nonos_musl/overlay/src/nonos`);
   without it Zig std gets ENOSYS and the check fails.
