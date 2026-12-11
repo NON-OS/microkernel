@@ -23,12 +23,12 @@
 use std::fs;
 use std::path::Path;
 
-const MUTATORS: [&str; 5] = ["grant(", "revoke(", "install_spawn(", "join_group(", "rebind_address_space("];
+const MUTATORS: [&str; 6] =
+    ["grant(", "revoke(", "carry_out(", "install_spawn(", "join_group(", "rebind_address_space("];
 
 /// (file, mutator, what the caller holds at the call)
 const REVIEWED: &[(&str, &str, &str)] = &[
-    ("src/syscall/microkernel/capability/handlers.rs", "grant(", "nothing: syscall context"),
-    ("src/syscall/microkernel/capability/handlers.rs", "revoke(", "nothing: syscall context"),
+    ("src/syscall/microkernel/capability/handlers.rs", "carry_out(", "nothing: syscall context"),
     ("src/process/address_space/lifecycle/holder.rs", "rebind_address_space(", "RELEASE only, which is above MUTATE"),
     ("src/process/foreign/spawn_guest.rs", "install_spawn(", "nothing: the guest is built, not yet run"),
     ("src/process/core/table/create.rs", "rebind_address_space(", "nothing: before the table add"),

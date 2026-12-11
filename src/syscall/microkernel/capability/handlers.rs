@@ -47,10 +47,10 @@ pub fn sys_cap_grant(target_pid: u32, caps_mask: u64) -> i64 {
         target_envelope: caps_envelope::envelope(target_pid),
         mask: caps_mask,
     };
-    if decide(call, admin_bit()).is_none() {
+    let Some(change) = decide(call, admin_bit()) else {
         return ERRNO_PERM;
-    }
-    if caps::grant(target_pid, caps_mask).is_none() {
+    };
+    if caps::carry_out(target_pid, change).is_none() {
         return ERRNO_PERM;
     }
     0
@@ -84,10 +84,10 @@ pub fn sys_cap_revoke(target_pid: u32, caps_mask: u64) -> i64 {
         caller_is_parent: caller_group == parent,
         target_protected: revoke_target::protected(target_group),
     };
-    if decide(CapCall::Revoke { facts, mask: caps_mask }, admin_bit()).is_none() {
+    let Some(change) = decide(CapCall::Revoke { facts, mask: caps_mask }, admin_bit()) else {
         return ERRNO_PERM;
-    }
-    if caps::revoke(target_pid, caps_mask).is_none() {
+    };
+    if caps::carry_out(target_pid, change).is_none() {
         return ERRNO_PERM;
     }
     0

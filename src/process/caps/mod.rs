@@ -173,6 +173,16 @@ pub fn revoke(pid: u32, mask: u64) -> Option<()> {
     }
 }
 
+/// Carries out a change `syscall::microkernel::capability::decide` returned.
+/// A whole-set replacement is not a syscall to make and is refused.
+pub(crate) fn carry_out(pid: u32, change: Change) -> Option<()> {
+    match change {
+        Change::Grant(mask) => grant(pid, mask),
+        Change::Revoke(mask) => revoke(pid, mask),
+        Change::Set(_) => None,
+    }
+}
+
 /// The bits `pid` signed manifest declares, for the deny path.
 pub fn declare(pid: u32, envelope: u64) -> Option<()> {
     with_process(pid, |pcb| pcb.declared_caps.store(envelope, Ordering::Release))
