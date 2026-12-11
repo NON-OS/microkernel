@@ -83,7 +83,6 @@ userland/fs_proofs/src/blk_pci_tests.rs:108
 userland/fs_proofs/src/blk_pci_tests.rs:112
 userland/fs_proofs/src/blockfs_dir/mod.rs:28
 userland/fs_proofs/src/blockfs_reclaim/mod.rs:28
-userland/fs_proofs/src/ramfs/tests_handles.rs:33
 userland/fs_proofs/src/vfs_store/mod.rs:22
 userland/hda_proofs/src/controller/mod.rs:20
 userland/i2c_pci_proofs/src/discover.rs:38
