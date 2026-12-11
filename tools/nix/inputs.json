@@ -473,6 +473,16 @@
   "md": [],
   "signed": []
  },
+ "tools/nonos-drive-pack": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "tools/nonos-drive-pack",
+   "userland/nonos_pkg_drive"
+  ],
+  "md": [],
+  "signed": []
+ },
  "tools/nonos-install-mac": {
   "exclude": [],
   "include": [

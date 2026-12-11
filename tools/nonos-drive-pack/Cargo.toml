@@ -1,0 +1,24 @@
+# NONOS host tool: nonos-drive-pack
+#
+# Packs a directory into a read-only package drive image
+# (userland/nonos_pkg_drive): a toolchain under role packages, or model
+# files under role models, each with its SHA-256 so engine.tide opens it by
+# its catalogue digest.
+
+[package]
+name = "nonos-drive-pack"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[package.metadata.nonos]
+test-lane = true
+
+[[bin]]
+name = "nonos-drive-pack"
+path = "src/main.rs"
+
+[dependencies]
+nonos_pkg_drive = { path = "../../userland/nonos_pkg_drive", features = ["pack"] }
+sha2 = "0.10"

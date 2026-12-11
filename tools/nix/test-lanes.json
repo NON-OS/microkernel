@@ -9,6 +9,7 @@
  "nonos-proof-verify/wasm": "",
  "nonos-sign": "--lib --bins --test host_trust --test release",
  "tools/nonos-apple-boot-object": "",
+ "tools/nonos-drive-pack": "",
  "tools/nonos-install-mac": "",
  "tools/nonos-install-mac+partition": "--features partition",
  "tools/nonos-launch-bench": "",
