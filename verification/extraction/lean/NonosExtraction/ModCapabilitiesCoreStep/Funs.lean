@@ -2497,6 +2497,48 @@ def capabilities.core.waits.Waits.clear
     let v2 := index_mut_back1 0#u32
     ok { self with actor := v, taken := v1, landed := v2 }
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::types::SLOTS]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 27:0-27:30
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.types.SLOTS : Std.Usize := 4096#usize
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::links::{impl core::clone::Clone for nonos_m_capabilities_core_step::capabilities::core::links::Link}::clone]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/links.rs', lines 28:9-28:14
+    Visibility: public -/
+def capabilities.core.links.Link.Insts.CoreCloneClone.clone
+  (self : capabilities.core.links.Link) :
+  Result capabilities.core.links.Link
+  := do
+  ok self
+
+/-- Trait implementation: [nonos_m_capabilities_core_step::capabilities::core::links::{impl core::clone::Clone for nonos_m_capabilities_core_step::capabilities::core::links::Link}]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/links.rs', lines 28:9-28:14 -/
+@[reducible]
+def capabilities.core.links.Link.Insts.CoreCloneClone : core.clone.Clone
+  capabilities.core.links.Link := {
+  clone := capabilities.core.links.Link.Insts.CoreCloneClone.clone
+}
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::types::{nonos_m_capabilities_core_step::capabilities::core::types::Table}::new]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 86:4-89:5
+    Visibility: public -/
+def capabilities.core.types.Table.new
+  (mask : Std.U64) (capacity : Std.Usize) :
+  Result capabilities.core.types.Table
+  := do
+  let n ←
+    if capacity > capabilities.core.types.SLOTS
+    then ok capabilities.core.types.SLOTS
+    else ok capacity
+  let v ←
+    alloc.vec.from_elem (core.option.Option.Insts.CoreCloneClone
+      capabilities.core.types.Cap.Insts.CoreCloneClone) none n
+  let v1 ←
+    alloc.vec.from_elem capabilities.core.links.Link.Insts.CoreCloneClone
+      capabilities.core.links.Link.NONE n
+  ok { live := true, mask, slots := v, links := v1 }
+
 /-- [nonos_m_capabilities_core_step::capabilities::core::types::{nonos_m_capabilities_core_step::capabilities::core::types::Table}::EMPTY]
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 82:4-82:98
     Visibility: public -/
@@ -2508,6 +2550,155 @@ def capabilities.core.types.Table.EMPTY : capabilities.core.types.Table :=
     slots := (alloc.vec.Vec.new (Option capabilities.core.types.Cap)),
     links := (alloc.vec.Vec.new capabilities.core.links.Link)
   }
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::types::{impl core::clone::Clone for nonos_m_capabilities_core_step::capabilities::core::types::Table}::clone]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 71:9-71:14
+    Visibility: public -/
+def capabilities.core.types.Table.Insts.CoreCloneClone.clone
+  (self : capabilities.core.types.Table) :
+  Result capabilities.core.types.Table
+  := do
+  let b ← lift (core.clone.impls.CloneBool.clone self.live)
+  let i ← lift (core.clone.impls.CloneU64.clone self.mask)
+  let v ←
+    alloc.vec.CloneVec.clone (core.option.Option.Insts.CoreCloneClone
+      capabilities.core.types.Cap.Insts.CoreCloneClone) self.slots
+  let v1 ←
+    alloc.vec.CloneVec.clone capabilities.core.links.Link.Insts.CoreCloneClone
+      self.links
+  ok { live := b, mask := i, slots := v, links := v1 }
+
+/-- Trait implementation: [nonos_m_capabilities_core_step::capabilities::core::types::{impl core::clone::Clone for nonos_m_capabilities_core_step::capabilities::core::types::Table}]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 71:9-71:14 -/
+@[reducible]
+def capabilities.core.types.Table.Insts.CoreCloneClone : core.clone.Clone
+  capabilities.core.types.Table := {
+  clone := capabilities.core.types.Table.Insts.CoreCloneClone.clone
+}
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::quota::NONE]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/quota.rs', lines 44:0-44:27 -/
+@[global_simps, irreducible]
+def capabilities.core.quota.NONE : Std.U32 := core.num.U32.MAX
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::quota::{nonos_m_capabilities_core_step::capabilities::core::quota::Quota}::forget]: loop body 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/quota.rs', lines 88:8-93:9
+    Visibility: public -/
+@[rust_loop_body]
+def capabilities.core.quota.Quota.forget_loop.body
+  (pid : Std.U32) (v : alloc.vec.Vec Std.U32) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U32) × Std.Usize) (alloc.vec.Vec
+    Std.U32))
+  := do
+  let i1 := alloc.vec.Vec.len v
+  if i < i1
+  then
+    let i2 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U32) v i
+    let v1 ←
+      if i2 = pid
+      then
+        do
+        let (_, index_mut_back) ←
+          alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+            Std.U32) v i
+        ok (index_mut_back capabilities.core.quota.NONE)
+      else ok v
+    let i3 ← i + 1#usize
+    ok (cont (v1, i3))
+  else ok (done v)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::quota::{nonos_m_capabilities_core_step::capabilities::core::quota::Quota}::forget]: loop 0:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/quota.rs', lines 88:8-93:9
+    Visibility: public -/
+@[rust_loop]
+def capabilities.core.quota.Quota.forget_loop
+  (v : alloc.vec.Vec Std.U32) (pid : Std.U32) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U32)
+  := do
+  loop
+    (fun (v1, i1) => capabilities.core.quota.Quota.forget_loop.body pid v1 i1)
+    (v, i)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::quota::{nonos_m_capabilities_core_step::capabilities::core::quota::Quota}::forget]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/quota.rs', lines 83:4-94:5
+    Visibility: public -/
+def capabilities.core.quota.Quota.forget
+  (self : capabilities.core.quota.Quota) (pid : Std.U32) :
+  Result capabilities.core.quota.Quota
+  := do
+  let (s, deref_mut_back) ← lift (alloc.vec.Vec.deref_mut self.count)
+  let i ← lift (UScalar.cast .Usize pid)
+  let (o, get_mut_back) ←
+    core.slice.Slice.get_mut (core.slice.index.SliceIndexUsizeSlice Std.U32) s
+      i
+  let s1 ←
+    match o with
+    | none => ok (get_mut_back none)
+    | some _ => ok (get_mut_back (some 0#u32))
+  let v := deref_mut_back s1
+  let v1 ← capabilities.core.quota.Quota.forget_loop self.maker pid 0#usize
+  ok { count := v, maker := v1 }
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::life::open]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/life.rs', lines 99:0-113:1
+    Visibility: public -/
+def capabilities.core.life.open
+  (h : capabilities.core.life.Held) (pid : Std.U32) (key : Std.Usize)
+  (mask : Std.U64) (capacity : Std.Usize) :
+  Result capabilities.core.life.Held
+  := do
+  let i ← lift (UScalar.cast .Usize pid)
+  let i1 := alloc.vec.Vec.len h.tables
+  let (v, v1, v2) ←
+    if i1 <= i
+    then
+      do
+      let i2 ← i + 1#usize
+      let v3 ←
+        alloc.vec.Vec.resize capabilities.core.types.Table.Insts.CoreCloneClone
+          h.tables i2 capabilities.core.types.Table.EMPTY
+      let v4 ← alloc.vec.Vec.resize core.clone.CloneUsize h.owners i2 0#usize
+      let v5 ←
+        alloc.vec.Vec.resize (core.clone.CloneallocvecVec core.clone.CloneU32)
+          h.members i2 (alloc.vec.Vec.new Std.U32)
+      ok (v3, v4, v5)
+    else ok (h.tables, h.owners, h.members)
+  let t ← capabilities.core.types.Table.new mask capacity
+  let (_, index_mut_back) ←
+    alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+      capabilities.core.types.Table) v i
+  let (_, index_mut_back1) ←
+    alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+      v1 i
+  let y ←
+    lift (Std.Array.to_slice (Array.make 1#usize [ pid ] : Array Std.U32
+      1#usize))
+  let ret := alloc.slice.Slice.into_vec y
+  let (_, index_mut_back2) ←
+    alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+      (alloc.vec.Vec Std.U32)) v2 i
+  let i2 ← capabilities.core.ipc.types.Ipc.reset h.ipc pid
+  let (_, index_mut_back3) ←
+    alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Std.U32)
+      i2.space i
+  let w ← capabilities.core.waits.Waits.clear h.waits pid
+  let q ← capabilities.core.quota.Quota.forget h.quota pid
+  let v3 := index_mut_back t
+  let v4 := index_mut_back1 key
+  let v5 := index_mut_back2 ret
+  let v6 := index_mut_back3 pid
+  ok
+    {
+      h
+        with
+        tables := v3,
+        owners := v4,
+        members := v5,
+        quota := q,
+        waits := w,
+        ipc := { i2 with space := v6 }
+    }
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::adopt_all]: loop body 1:
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 109:8-116:9 -/
@@ -2607,70 +2798,6 @@ def capabilities.core.slot.adopt_all
   let tables1 ←
     capabilities.core.slot.adopt_all_loop0 tables from1 to1 0#usize
   capabilities.core.links.rebuild tables1
-
-/-- [nonos_m_capabilities_core_step::capabilities::core::quota::NONE]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/quota.rs', lines 44:0-44:27 -/
-@[global_simps, irreducible]
-def capabilities.core.quota.NONE : Std.U32 := core.num.U32.MAX
-
-/-- [nonos_m_capabilities_core_step::capabilities::core::quota::{nonos_m_capabilities_core_step::capabilities::core::quota::Quota}::forget]: loop body 0:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/quota.rs', lines 88:8-93:9
-    Visibility: public -/
-@[rust_loop_body]
-def capabilities.core.quota.Quota.forget_loop.body
-  (pid : Std.U32) (v : alloc.vec.Vec Std.U32) (i : Std.Usize) :
-  Result (ControlFlow ((alloc.vec.Vec Std.U32) × Std.Usize) (alloc.vec.Vec
-    Std.U32))
-  := do
-  let i1 := alloc.vec.Vec.len v
-  if i < i1
-  then
-    let i2 ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U32) v i
-    let v1 ←
-      if i2 = pid
-      then
-        do
-        let (_, index_mut_back) ←
-          alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
-            Std.U32) v i
-        ok (index_mut_back capabilities.core.quota.NONE)
-      else ok v
-    let i3 ← i + 1#usize
-    ok (cont (v1, i3))
-  else ok (done v)
-
-/-- [nonos_m_capabilities_core_step::capabilities::core::quota::{nonos_m_capabilities_core_step::capabilities::core::quota::Quota}::forget]: loop 0:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/quota.rs', lines 88:8-93:9
-    Visibility: public -/
-@[rust_loop]
-def capabilities.core.quota.Quota.forget_loop
-  (v : alloc.vec.Vec Std.U32) (pid : Std.U32) (i : Std.Usize) :
-  Result (alloc.vec.Vec Std.U32)
-  := do
-  loop
-    (fun (v1, i1) => capabilities.core.quota.Quota.forget_loop.body pid v1 i1)
-    (v, i)
-
-/-- [nonos_m_capabilities_core_step::capabilities::core::quota::{nonos_m_capabilities_core_step::capabilities::core::quota::Quota}::forget]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/quota.rs', lines 83:4-94:5
-    Visibility: public -/
-def capabilities.core.quota.Quota.forget
-  (self : capabilities.core.quota.Quota) (pid : Std.U32) :
-  Result capabilities.core.quota.Quota
-  := do
-  let (s, deref_mut_back) ← lift (alloc.vec.Vec.deref_mut self.count)
-  let i ← lift (UScalar.cast .Usize pid)
-  let (o, get_mut_back) ←
-    core.slice.Slice.get_mut (core.slice.index.SliceIndexUsizeSlice Std.U32) s
-      i
-  let s1 ←
-    match o with
-    | none => ok (get_mut_back none)
-    | some _ => ok (get_mut_back (some 0#u32))
-  let v := deref_mut_back s1
-  let v1 ← capabilities.core.quota.Quota.forget_loop self.maker pid 0#usize
-  ok { count := v, maker := v1 }
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::life::close]: loop body 0:
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/life.rs', lines 127:4-144:5
