@@ -25,6 +25,8 @@
 // `dns`, and re-exported here.
 
 mod dns;
+mod name_map;
+mod names;
 mod shared;
 mod socket;
 mod tcp_listener;

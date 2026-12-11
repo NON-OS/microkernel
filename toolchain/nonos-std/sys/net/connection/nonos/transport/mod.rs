@@ -32,12 +32,14 @@ mod syscall;
 
 pub(crate) use addr::{endpoint, unspecified, v4_parts};
 pub(crate) use consts::{
-    BODY, DNS_MAGIC, DNS_NAME, E_RX_EMPTY, MAX_PAYLOAD, OP_ACCEPT, OP_BIND, OP_CONNECT, OP_LISTEN,
-    OP_POLL, OP_RECV, OP_SEND, OP_SHUTDOWN,
+    BODY, DNS_MAGIC, DNS_NAME, DNS_NOT_DIRECT, E_RX_EMPTY, MAX_PAYLOAD, OP_ACCEPT, OP_BIND,
+    OP_CONNECT, OP_CONNECT_HOST, OP_LISTEN, OP_POLL, OP_RECV, OP_SEND, OP_SHUTDOWN,
 };
 pub(crate) use duration::{dur_to_ms, ms_to_dur};
 pub(crate) use ephemeral::bind_port;
 pub(crate) use err::{err, no, read_u32, TTL};
-pub(crate) use ipc::{ipc, sk, sk_answer, sk_status, sk_timed, status_error};
+pub(crate) use ipc::{
+    dns_error, ipc, ipc_answer, sk, sk_answer, sk_status, sk_timed, status_error,
+};
 pub(crate) use peek::peek;
 pub(crate) use socket::{RECV_MAX, close, open_socket, owed_read, recv_numbered, send_timed};

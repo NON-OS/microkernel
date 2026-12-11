@@ -27,10 +27,12 @@
 use super::TcpStream;
 use crate::io;
 use crate::net::{SocketAddr, ToSocketAddrs};
+use crate::sys::net::connection::nonos::names::name_of;
 use crate::sys::net::connection::nonos::transport::{
-    OP_CONNECT, close, endpoint, err, open_socket, sk_timed, v4_parts,
+    OP_CONNECT, OP_CONNECT_HOST, close, endpoint, err, open_socket, sk_timed, v4_parts,
 };
 use crate::time::Duration;
+use crate::vec::Vec;
 
 impl TcpStream {
     pub fn connect<A: ToSocketAddrs>(addr: A) -> io::Result<TcpStream> {
@@ -47,7 +49,12 @@ impl TcpStream {
     fn connect_addr(addr: &SocketAddr, wait_ms: u64) -> io::Result<TcpStream> {
         let (ip, port) = v4_parts(addr)?;
         let handle = open_socket(1)?;
-        if let Err(e) = sk_timed(OP_CONNECT, &endpoint(handle, ip, port), 0, wait_ms) {
+        // An address this process gave a name off Direct goes by that name.
+        let asked = match name_of(ip) {
+            Some(name) => sk_timed(OP_CONNECT_HOST, &by_name(handle, port, &name), 0, wait_ms),
+            None => sk_timed(OP_CONNECT, &endpoint(handle, ip, port), 0, wait_ms),
+        };
+        if let Err(e) = asked {
             close(handle);
             return Err(e);
         }
@@ -62,6 +69,17 @@ impl TcpStream {
         let ms = timeout.as_millis().clamp(1, u64::MAX as u128) as u64;
         Self::connect_addr(addr, ms)
     }
+}
+
+/// A connect by name: the handle, the port, the length of the name, the name
+/// (capsule_net_sockets connect/parse_host.rs), little endian.
+fn by_name(handle: u32, port: u16, name: &str) -> Vec<u8> {
+    let mut b = Vec::with_capacity(8 + name.len());
+    b.extend_from_slice(&handle.to_le_bytes());
+    b.extend_from_slice(&port.to_le_bytes());
+    b.extend_from_slice(&(name.len() as u16).to_le_bytes());
+    b.extend_from_slice(name.as_bytes());
+    b
 }
 
 /// How long a plain connect waits: past net.sockets' 45 s tunnel deadline.

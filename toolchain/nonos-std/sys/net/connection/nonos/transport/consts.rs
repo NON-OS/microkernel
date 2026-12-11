@@ -32,6 +32,11 @@ pub(crate) const OP_CONNECT: u16 = 6;
 pub(crate) const OP_SEND: u16 = 7;
 pub(crate) const OP_RECV: u16 = 8;
 pub(crate) const OP_CLOSE: u16 = 9;
+// A stream connect that names its host; net.sockets resolves it on Direct
+// and sends it unresolved through Tor or Nym otherwise.
+pub(crate) const OP_CONNECT_HOST: u16 = 12;
+// net.dns refusing a lookup because the chosen network is not Direct.
+pub(crate) const DNS_NOT_DIRECT: u16 = 12;
 // Non-consuming readiness poll for a stream socket (ops 10-12 are
 // getsockopt/setsockopt/connect_host, which this PAL does not use).
 pub(crate) const OP_POLL: u16 = 13;

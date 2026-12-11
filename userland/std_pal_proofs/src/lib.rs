@@ -1,7 +1,14 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! Host proofs for the thread registers of the std layer and of libc.
 //! `thread_regs` and `libc_entry` are their own files; `enter` and `leave`
-//! stand in for the side of the kernel, and `unistd` for the exit of libc.
+//! stand in for the side of the kernel, and `unistd` for the exit of libc. The net
+//! layer table of names off Direct is mounted as it is; it names std
+//! collections through the crate root, which re-exports them here.
+
+pub(crate) use std::{collections, string, vec};
+
+#[path = "../../../toolchain/nonos-std/sys/net/connection/nonos/name_map.rs"]
+pub mod name_map;
 
 #[path = "../../../toolchain/nonos-std/sys/pal/nonos/thread_regs.rs"]
 pub mod thread_regs;
@@ -14,6 +21,8 @@ mod enter;
 mod libc_entry;
 #[cfg(test)]
 mod libc_entry_tests;
+#[cfg(test)]
+mod name_map_tests;
 #[cfg(test)]
 mod unistd {
     /// the thread exit of libc, here the bare Linux one.

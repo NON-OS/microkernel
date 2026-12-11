@@ -11848,6 +11848,7 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "toolchain/nonos-std/sys/net/connection/nonos/name_map.rs",
    "toolchain/nonos-std/sys/pal/nonos/thread_regs.rs",
    "userland/libc/src/thread/entry.rs",
    "userland/std_pal_proofs"

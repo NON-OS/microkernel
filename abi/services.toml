@@ -147,7 +147,8 @@ BIND = 3           # endpoint (the address is ignored). Port 0 is BAD_ADDR for a
                    # 49152..65535, which the reply does not name.
 LISTEN = 4         # handle u32
 ACCEPT = 5         # handle u32                             -> handle u32
-CONNECT = 6        # endpoint; the reply waits for the TCP handshake (8 s at most)
+CONNECT = 6        # endpoint; the reply waits for the TCP handshake (8 s at most),
+                   # or off Direct for the tunnel to open (45 s at most; [sockets.route])
 SEND = 7           # handle u32, bytes
 RECV = 8           # handle u32 [, seq u32 [, want u32]]   -> bytes
                    # A reader that numbers its reads sends seq; a call that
@@ -161,7 +162,8 @@ GETSOCKOPT = 10    # handle u32 -> kind u32, flags u32 (bit0 bound, bit1 listeni
                    #               bit2 has peer, bit3 has transport), transport u32, 0 u32
 SETSOCKOPT = 11    # handle u32, level u16, opt u16 (only mixnet cover traffic exists)
 CONNECT_HOST = 12  # handle u32, port u16, len u16, name (1..=253 bytes),
-                   # resolved inside the socket layer
+                   # resolved inside the socket layer on Direct, and off Direct
+                   # sent unresolved through the tunnel, so the exit resolves it
 POLL = 13          # handle u32 -> bits u8 (bit0 readable, bit1 writable, bit2
                    # finished: the peer will send nothing more and nothing is
                    # left to read). A stream asks net.tcp op 10, which
@@ -203,6 +205,32 @@ SHUTDOWN = 19      # handle u32, how u8 (0 read, 1 write, 2 both)
                    # it is NO_TRANSPORT. A shut read half reads as the end at
                    # once (RECV and PEEK answer OK with no bytes, POLL bit0 and
                    # bit2), and what it had yet to read is dropped.
+
+# Where a connect leaves (capsule_net_sockets handlers/addr_route.rs). On
+# Direct every socket uses its own transport. Off Direct (the person
+# network is Tor or Nym, or the policy store does not answer):
+# - a STREAM CONNECT, CONNECT_NB and CONNECT_HOST go through a tunnel
+#   net.sockets opens through net.anon (Tor) or net.socks5 (Nym), a .onion
+#   host always through net.anon. The socket is unchanged to its caller:
+#   SEND, RECV, POLL, WATCH and CLOSE behave as on a TCP stream. A SEND that
+#   finds no room is held and answered once its bytes fit, as a full TCP send
+#   buffer holds it. A connect past the 23 tunnels net.sockets may hold at
+#   once is TABLE_FULL. A shut write half reaches the far end at CLOSE:
+#   neither proxy carries a half close.
+# the connect of - a DATAGRAM is NO_TRANSPORT: neither proxy carries datagrams.
+# - a MIXNET socket is never held: it crosses the Nym mixnet already.
+#
+# A runtime that resolves before it connects gets NOT_DIRECT from net.dns off
+# Direct and must not ask elsewhere in the clear. It gives the name an
+# address of its own from 240.0.0.0/8 (reserved, RFC 1112, and routed by no
+# network), one per name for the life of the process and never reused, and
+# sends a connect to that address as CONNECT_HOST with the name. nonos-std
+# does this (sys/net/connection/nonos/name_map.rs); its addresses are
+# 240.0.0.1 onward, in the order names were first looked up.
+[sockets.route]
+tunnels_max = 23
+tunnel_open_ms = 45000
+stand_in_net = "240.0.0.0/8"
 
 [sockets.kind]
 STREAM = 1
@@ -298,7 +326,8 @@ NXDOMAIN = { code = 7, eai = "EAI_NONAME" }
 SERVFAIL = { code = 8, eai = "EAI_AGAIN" }
 NAME_INVALID = { code = 9, eai = "EAI_NONAME" }
 PERM = { code = 10, eai = "EAI_FAIL" }
-# 5 is unassigned. An unknown code is EAI_FAIL. A lookup or call failure
+NOT_DIRECT = { code = 12, eai = "EAI_FAIL" }  # the chosen route is not Direct: no lookup in the clear
+# 5 and 11 are unassigned. An unknown code is EAI_FAIL. A lookup or call failure
 # (net.dns not registered, or MICL failing) is EAI_AGAIN.
 #
 # The RESOLVE handlers answer with the status of the exchange: NXDOMAIN,
