@@ -35354,6 +35354,122 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.Released.named_ok",
+  "file": "NonosExtraction/ReleasedReturnsRefinement.lean",
+  "area": "Released",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.Released.released_frame",
+  "file": "NonosExtraction/ReleasedRefinement.lean",
+  "area": "Released",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.Released.released_step",
+  "file": "NonosExtraction/ReleasedRefinement.lean",
+  "area": "Released",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.Released.retain_ok",
+  "file": "NonosExtraction/ReleasedReturnsRefinement.lean",
+  "area": "Released",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.Released.stir_notes_frame",
+  "file": "NonosExtraction/ReleasedRefinement.lean",
+  "area": "Released",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.Released.stir_notes_loop_kept",
+  "file": "NonosExtraction/ReleasedLoopRefinement.lean",
+  "area": "Released",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.Released.stirred_ok",
+  "file": "NonosExtraction/ReleasedReturnsRefinement.lean",
+  "area": "Released",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.Released.unlist_ok",
+  "file": "NonosExtraction/ReleasedReturnsRefinement.lean",
+  "area": "Released",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.Released.vretain_ok",
+  "file": "NonosExtraction/ReleasedReturnsRefinement.lean",
+  "area": "Released",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.RemapIrta.irta_names_256_entries",
   "file": "NonosExtraction/RemapIrtaRefinement.lean",
   "area": "Remap",
