@@ -39,6 +39,8 @@ pub enum MemoryError {
     /// The sealed table is older than the TPM counter says the newest is: a
     /// copy kept from before a forget.
     Stale { generation: u64, floor: u64 },
+    /// The key table is that of an amnesic session, which is never sealed.
+    Amnesic,
     /// The vault refused to seal or open the key table.
     Vault(VaultError),
 }

@@ -36,11 +36,23 @@ impl Drop for Key {
 #[derive(Default)]
 pub struct KeyTable {
     labels: BTreeMap<Label, BTreeMap<RecordId, Key>>,
+    amnesic: bool,
 }
 
 impl KeyTable {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// The table of an amnesic session: it gives and erases keys as any
+    /// other, and `seal_table` refuses it, so its keys exist only in this
+    /// value and are wiped when it is dropped.
+    pub fn amnesic() -> Self {
+        Self { amnesic: true, ..Self::default() }
+    }
+
+    pub fn is_amnesic(&self) -> bool {
+        self.amnesic
     }
 
     /// Gives `record` of `label` the key `entropy`, 32 bytes from the TPM.
