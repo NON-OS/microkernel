@@ -22,6 +22,15 @@ On a development image (QEMU, 4 CPUs), with the suite built `panic=unwind`:
 498 passed, 4 failed, 2 ignored, of 504. Every one that does not pass is
 listed here with its cause.
 
+The same crate on Linux, as the comparison: `cargo test --release --target
+x86_64-unknown-linux-gnu --bin std_tests -- --test-threads=1` with
+nightly-2026-01-16, on a 4-vCPU x86_64 build container, gives
+510 passed, 1 failed, 1 ignored, of 512. The one failure is
+`type_name_unsized::type_name_unsized`, the layout artifact below. Linux has
+8 tests more: the files' `cfg(unix)` tests, which NONOS, not a `unix` target,
+does not compile. On Linux the runner first waits its 120 s for `/capsules`,
+which a host does not have, so the run takes 133 s.
+
 | Test | Result | Why |
 | --- | --- | --- |
 | `path::test_push` | fails | The test expects `/` only under `cfg(unix)`, wasi or SGX, and Windows' `\` on any other target. NONOS is none of those, but its paths are `/`-separated, so it gets `foo/bar` where the test wants `foo\bar`. std behaves as the paths of NONOS do; the target list of the test does not know them. |
