@@ -5193,6 +5193,15 @@ else
     fail_with "third_party/pqclean differs from the hash PROVENANCE.md pins"
 fi
 
+# The release workflow runs these checks and ships nothing past them
+# (NKA-2026-066).
+if rel_out="$(python3 nonos-ci/release_static_check.py 2>&1)"; then
+    note ok "release.yml's artifacts, attestation and publish need the static checks (release_static_check)"
+else
+    printf '%s\n' "${rel_out}" >&2
+    fail_with "release.yml ships past the static checks"
+fi
+
 # The verification figures of README are the ones EVIDENCE.json derives
 # (NKA-2026-039).
 if fig_out="$(python3 nonos-ci/readme_figures_check.py 2>&1)"; then
