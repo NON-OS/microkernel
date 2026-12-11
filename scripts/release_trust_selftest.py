@@ -46,11 +46,16 @@ def self_test(unsealed, verdict):
         assert len(got) == 1 and "sealed now" in got[0], got
         got = verdict([], {"waiting"}, {"sealed"})
         assert len(got) == 1 and "no longer shipped" in got[0], got
-    from release_trust_lists import BEGIN, END, doc_slugs, drift, unnamed
+    from release_trust_lists import BEGIN, END, development_only, doc_slugs, drift, unnamed
     entries = [{"slug": "sealed"}, {"slug": "waiting"}]
     assert unnamed(entries, ["sealed", "waiting"]) == [], "a named slug was refused"
     got = unnamed(entries, ["sealed", "made-up"])
     assert len(got) == 1 and "made-up ships" in got[0], got
+    # A development tool reaches a release profile: refused, baselined or not.
+    entries = [{"slug": "sealed", "dev_only": False}, {"slug": "dev-tool", "dev_only": True}, {"slug": "old"}]
+    assert development_only(entries, ["sealed", "old"]) == [], "a release capsule was refused"
+    got = development_only(entries, ["sealed", "dev-tool"])
+    assert len(got) == 1 and "dev-tool is development only" in got[0], got
     listed = doc_slugs(f"x\n{BEGIN}\n`waiting`, `b-2`.\n{END}\n`outside`")
     assert listed == {"waiting", "b-2"}, listed
     assert drift({"waiting", "b-2"}, listed) == [], "equal lists drifted"
