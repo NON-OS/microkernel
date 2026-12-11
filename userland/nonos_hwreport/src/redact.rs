@@ -49,7 +49,11 @@ pub fn scrub(line: &[u8], max: usize, out: &mut Sink) -> Scrubbed {
     while i < line.len() && out.len() - start < max {
         let n = value_at(line, i);
         if n > 0 {
-            out.bytes(b"<x>");
+            let marker = b"<x>";
+            if max - (out.len() - start) < marker.len() {
+                break;
+            }
+            out.bytes(marker);
             i += n;
             continue;
         }
