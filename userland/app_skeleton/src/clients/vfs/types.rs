@@ -45,6 +45,10 @@ pub const OP_SEARCH: u16 = 25;
 pub const STORE_INSTALL_FINAL: u8 = 1 << 0;
 pub const O_CREATE: u32 = 1 << 0;
 pub const O_TRUNC: u32 = 1 << 1;
+/// With O_CREATE: make a new file, refused with EXISTS when one is there.
+pub const O_EXCL: u32 = 1 << 3;
+/// EEXIST, as the store refuses an O_EXCL open of a name already taken.
+pub const EXISTS: i32 = -17;
 /// The handle is for writing: a file without its write bit is refused at the open.
 pub const O_WRITE: u32 = 1 << 4;
 /// In the flags byte of an OP_MKDIR payload: make the missing parents too (mkdir -p).

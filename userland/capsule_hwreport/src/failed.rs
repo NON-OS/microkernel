@@ -23,6 +23,7 @@ use alloc::string::String;
 
 use hwreport_seal::Refused;
 
+use crate::failed_save::SaveFailed;
 use crate::failed_send::SendFailed;
 use crate::pure::args;
 
@@ -52,6 +53,8 @@ pub enum Failed {
     Output(i64),
     /// `--send` ended without the receipt sent (failed_send.rs).
     Send(SendFailed),
+    /// The report file was not written (failed_save.rs).
+    Save(SaveFailed),
 }
 
 impl Failed {
@@ -59,16 +62,12 @@ impl Failed {
         match self {
             Failed::Argv(_) | Failed::Args(_) | Failed::SealToTerminal => 2,
             Failed::Heap => 3,
-            Failed::ProcStat(_) | Failed::Acpi(_) | Failed::AcpiRagged(_) => 4,
-            Failed::Census(_)
-            | Failed::CensusNotSaid
-            | Failed::LogTail(_)
-            | Failed::Devices(_)
-            | Failed::Tpm(_) => 4,
             Failed::Quote(_) | Failed::QuoteLength(_) => 5,
             Failed::Bundle(_) => 6,
             Failed::Output(_) => 7,
             Failed::Send(_) => 8,
+            Failed::Save(_) => 9,
+            _ => 4,
         }
     }
 
@@ -79,6 +78,7 @@ impl Failed {
         match (self, self.detail()) {
             (Failed::Bundle(r), _) => format!("hwreport: {words} ({r:?})\n"),
             (Failed::Send(f), _) => format!("hwreport: {}\n", f.message()),
+            (Failed::Save(f), _) => format!("hwreport: {}\n", f.message()),
             (_, Some(d)) => format!("hwreport: {words} ({d})\n"),
             (_, None) => format!("hwreport: {words}\n"),
         }
@@ -103,12 +103,7 @@ impl Failed {
     fn words(&self) -> &'static str {
         match self {
             Failed::Argv(_) => "the kernel would not give the arguments",
-            Failed::Args(args::Refused::Unknown) => {
-                "unknown argument; it takes none, --seal or --send"
-            }
-            Failed::Args(args::Refused::TooMany) => {
-                "too many arguments; it takes none, --seal or --send"
-            }
+            Failed::Args(r) => r.words(),
             Failed::SealToTerminal => "a receipt is written to a file: hwreport --seal > receipt",
             Failed::Heap => "no memory for the bandwidth buffer",
             Failed::ProcStat(_) => "the kernel would not give the boot flags",
@@ -124,6 +119,7 @@ impl Failed {
             Failed::Bundle(_) => "the receipt would not assemble",
             Failed::Output(_) => "the output would not take the bytes",
             Failed::Send(_) => "the receipt was not sent",
+            Failed::Save(_) => "the report file was not written",
         }
     }
 }

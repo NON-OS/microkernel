@@ -51,6 +51,8 @@ mod rng;
 #[cfg(test)]
 mod sample;
 #[cfg(test)]
+mod save_tests;
+#[cfg(test)]
 mod scrub_run;
 #[cfg(test)]
 mod seal_tests;

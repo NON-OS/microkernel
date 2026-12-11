@@ -24,5 +24,6 @@ pub mod drivers;
 pub mod pci;
 pub mod rate;
 pub mod records;
+pub mod save;
 pub mod sent;
 pub mod smbios;

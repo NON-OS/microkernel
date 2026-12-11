@@ -25,17 +25,48 @@ use crate::wire::{read_u32, HDR_LEN};
 const CHUNK: usize = 60 * 1024;
 
 pub fn write_file(owner_pid: u32, path: &[u8], data: &[u8]) -> Result<(), &'static str> {
+    let flags = super::types::O_CREATE | super::types::O_TRUNC;
+    write_open(owner_pid, path, flags, data)?.map_err(|_| "vfs open failed")
+}
+
+/// Write `data` to `path` only when no file is there (O_EXCL), so nothing is
+/// overwritten even when another writer picks the same name at once: true
+/// when written, false when the name was taken. A write that fails after
+/// the file was made removes the file, so no partial file is left.
+pub fn write_new(owner_pid: u32, path: &[u8], data: &[u8]) -> Result<bool, &'static str> {
+    let flags = super::types::O_CREATE | super::types::O_EXCL;
+    match write_open(owner_pid, path, flags, data) {
+        Ok(Ok(())) => Ok(true),
+        Ok(Err(super::types::EXISTS)) => Ok(false),
+        Ok(Err(status)) => Err(super::errmsg::errmsg(status)),
+        Err(e) => Err(e),
+    }
+}
+
+// Open `path` with `flags` and write all of `data`: the refusal of the open
+// as the store gave it, or the failure of a write. A file this open made new
+// (O_EXCL) is removed when its write fails; no other file is touched.
+fn write_open(
+    owner_pid: u32,
+    path: &[u8],
+    flags: u32,
+    data: &[u8],
+) -> Result<Result<(), i32>, &'static str> {
     let port = super::resolve::vfs_port();
     let mut rx = vec![0u8; HDR_LEN + 8];
-    let flags = super::types::O_CREATE | super::types::O_TRUNC;
-    let fd = super::open_write::open_write(port, owner_pid, path, flags, &mut rx)?
-        .map_err(|_| "vfs open failed")?;
+    let fd = match super::open_write::open_write(port, owner_pid, path, flags, &mut rx)? {
+        Ok(fd) => fd,
+        Err(status) => return Ok(Err(status)),
+    };
     let result = write_all(port, owner_pid, fd, data, &mut rx);
     let mut close = [0u8; 8];
     close[..4].copy_from_slice(&owner_pid.to_le_bytes());
     close[4..8].copy_from_slice(&fd.to_le_bytes());
     let _ = super::call::call(port, super::types::OP_CLOSE, 7, &close, &mut rx);
-    result
+    if result.is_err() && flags & super::types::O_EXCL != 0 {
+        let _ = super::unlink::unlink(owner_pid, path);
+    }
+    result.map(Ok)
 }
 
 // Send the whole buffer to the open fd one chunk at a time, advancing across
