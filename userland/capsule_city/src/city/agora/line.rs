@@ -26,7 +26,7 @@ use city_agora::nymwire::{
     reply, request, OP_ADDRESS, OP_OPEN_SESSION, OP_RECV_BATCH, OP_SEND, OP_SET_DESTINATION,
 };
 use city_agora::Address;
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 /// A mixnet send builds Sphinx packets and writes them to a gateway.
 const TIMEOUT_MS: u64 = 15_000;
@@ -64,14 +64,7 @@ impl Line {
         self.next = self.next.wrapping_add(1);
         let tx = request(op, self.next, body);
         let mut rx = vec![0u8; REPLY_MAX];
-        let got = mk_ipc_call_timeout(
-            self.port as u64,
-            tx.as_ptr(),
-            tx.len(),
-            rx.as_mut_ptr(),
-            rx.len(),
-            TIMEOUT_MS,
-        );
+        let got = ipc_call(self.port as u64, &tx, &mut rx[..], TIMEOUT_MS);
         if got <= 0 {
             return Err("net.nym did not answer");
         }
