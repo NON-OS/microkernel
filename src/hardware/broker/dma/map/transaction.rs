@@ -25,6 +25,13 @@ use crate::memory::iommu::IommuProtection;
 // record. Each step is a single responsibility in its own file; this
 // function is the transaction boundary and owns the rollback chain.
 pub fn map_for_caller(pid: u32, req: DmaMapRequest) -> Result<DmaMapResult, DmaMapError> {
+    // Whole units of the smallest leaf of the remapping unit (dma/unit_rule.rs),
+    // before anything is checked, so the limits and the quota see what the
+    // grant holds; the answer names the rounded length.
+    let req = match whole_units(req) {
+        Some(req) => req,
+        None => return fail("validate", DmaMapError::BadLength),
+    };
     let held = match validate::validate(&req, pid) {
         Ok(held) => held,
         Err(e) => return fail("validate", e),
@@ -71,4 +78,11 @@ pub fn map_for_caller(pid: u32, req: DmaMapRequest) -> Result<DmaMapResult, DmaM
         }
     };
     Ok(DmaMapResult { user_va, device_addr, length: req.length, grant_id })
+}
+
+fn whole_units(mut req: DmaMapRequest) -> Option<DmaMapRequest> {
+    use crate::hardware::broker::dma::unit_rule::{grant_unit, rounded};
+    let unit = grant_unit(crate::memory::iommu::capabilities().page_sizes);
+    req.length = rounded(req.length, unit)?;
+    Some(req)
 }

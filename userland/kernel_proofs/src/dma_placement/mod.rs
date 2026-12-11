@@ -22,6 +22,10 @@
 
 #[path = "../../../../src/hardware/broker/dma/placement.rs"]
 pub mod placement;
+#[path = "../../../../src/hardware/broker/dma/unit_rule.rs"]
+pub mod unit_rule;
+#[cfg(test)]
+mod unit_tests;
 #[path = "../../../../src/hardware/broker/dma/sources.rs"]
 pub mod sources;
 mod sources_tests;

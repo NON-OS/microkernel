@@ -34,6 +34,7 @@ mod held;
 mod interrupts;
 mod import_map;
 mod iova;
+mod iova_align;
 mod iova_holes;
 mod iova_space;
 mod join;

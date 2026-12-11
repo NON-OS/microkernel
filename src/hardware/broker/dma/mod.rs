@@ -29,6 +29,7 @@ mod kept_settle;
 mod limits;
 mod map;
 mod placement;
+pub(crate) mod unit_rule;
 pub(crate) mod pool;
 mod records;
 mod release;

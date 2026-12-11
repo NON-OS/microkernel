@@ -17,6 +17,7 @@
 use super::super::pool;
 use super::take::take;
 use crate::hardware::broker::dma::types::DmaMapError;
+use crate::hardware::broker::dma::unit_rule::{asked, grant_unit, trim, FRAME};
 use crate::memory::phys::free_contiguous;
 
 // Allocate `pages` physically-contiguous frames (take.rs says from where)
@@ -28,12 +29,27 @@ pub(super) fn alloc_and_zero(
     dma_flags: u32,
     uncached_frames: bool,
 ) -> Result<u64, DmaMapError> {
-    let phys_start = if uncached_frames {
-        pool::uncached_alloc(pages as usize)
+    let unit = grant_unit(crate::memory::iommu::capabilities().page_sizes);
+    let want = asked(pages, unit).ok_or(DmaMapError::BadLength)?;
+    let raw = if uncached_frames {
+        pool::uncached_alloc(want as usize)
     } else {
-        take(pages as usize, dma_flags)
+        take(want as usize, dma_flags)
     };
-    let phys_start = phys_start.ok_or(DmaMapError::NoMemory)?;
+    let raw = raw.ok_or(DmaMapError::NoMemory)?;
+    // The frames before the first unit boundary and those past the grant
+    // go back at once: the grant holds whole units and nothing else.
+    let Some((phys_start, head)) = trim(raw, unit) else {
+        free(raw, want);
+        return Err(DmaMapError::NoMemory);
+    };
+    if head > 0 {
+        free(raw, head);
+    }
+    let tail = want - head - pages;
+    if tail > 0 {
+        free(phys_start + pages * FRAME, tail);
+    }
     super::zero::zero_run(phys_start, length);
     Ok(phys_start)
 }

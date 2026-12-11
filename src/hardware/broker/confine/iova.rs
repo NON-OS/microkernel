@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::avoid::place_avoiding;
+use super::iova_align::{align_up, take_aligned_hole};
 use super::iova_holes::take_hole;
+use crate::hardware::broker::dma::unit_rule::{grant_unit, FRAME};
 use super::table::Capsule;
 
 pub(super) use super::iova_space::IOVA_BASE;
@@ -26,6 +28,10 @@ pub(super) use super::iova_space::IOVA_BASE;
 /// RMRR region and reserved range the capsule holds (`avoid`); holes touch
 /// none of them, since no grant does.
 pub(super) fn take(c: &mut Capsule, length: u64) -> Option<u64> {
+    let unit = grant_unit(crate::memory::iommu::capabilities().page_sizes);
+    if unit != FRAME {
+        return take_aligned(c, length, unit);
+    }
     if let Some(start) = take_hole(&mut c.holes, length) {
         return Some(start);
     }
@@ -33,6 +39,29 @@ pub(super) fn take(c: &mut Capsule, length: u64) -> Option<u64> {
     let (start, end) = place_avoiding(c.next_iova, length, &spans)?;
     c.next_iova = end;
     Some(start)
+}
+
+/// As `take`, with the run starting on a `unit` boundary (dma/unit_rule.rs):
+/// an aligned run in a hole, else fresh space, moved past each reserved
+/// span and up to the next boundary until both hold. The bytes stepped over
+/// below an aligned start are left unused.
+fn take_aligned(c: &mut Capsule, length: u64, unit: u64) -> Option<u64> {
+    if let Some(start) = take_aligned_hole(&mut c.holes, length, unit) {
+        return Some(start);
+    }
+    let spans = c.reserved_spans();
+    let mut at = align_up(c.next_iova, unit)?;
+    let mut round = 0;
+    while round <= spans.len() + 1 {
+        let (start, end) = place_avoiding(at, length, &spans)?;
+        if start & (unit - 1) == 0 {
+            c.next_iova = end;
+            return Some(start);
+        }
+        at = align_up(start, unit)?;
+        round += 1;
+    }
+    None
 }
 
 pub(super) fn give_back(c: &mut Capsule, iova: u64, length: u64) {
