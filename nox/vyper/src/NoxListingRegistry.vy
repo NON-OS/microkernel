@@ -7,7 +7,7 @@
 @notice The releases a publisher offers, each with the hash of its signed
         release document and the URI it is fetched from, recorded so any
         machine finds new and withdrawn releases from the chain
-        (docs/nox/os-contracts.md, piece 7). A row is one release of one
+        (docs/nox/os-features.md, piece 7). A row is one release of one
         listing, keyed by (listingId, releaseId); the listing id is
         recomputed here from the publisher key and the app id hash as
         marketplace_abi derives it. The first publish of a row binds it to

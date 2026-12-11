@@ -5,7 +5,7 @@
 """
 @title NoxProofAnchor
 @notice Records the block by which a 32-byte hash existed, under a kind and
-        a scope (docs/nox/os-contracts.md, piece 8). Kind 1, the only kind,
+        a scope (docs/nox/os-features.md, piece 8). Kind 1, the only kind,
         is a release proof anchor: one proof container root of a schema 3
         release, scoped to its listing id. Anyone may anchor. The first
         anchoring of a (hash, kind, scope) triple is kept; a later one
