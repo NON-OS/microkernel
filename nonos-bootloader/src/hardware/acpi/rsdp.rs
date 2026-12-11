@@ -33,6 +33,9 @@ fn validate_rsdp(rsdp_address: u64) -> bool {
     if rsdp_address == 0 {
         return false;
     }
+    // SAFETY: a non-zero address from the configuration table of the firmware,
+    // identity mapped while boot services run; RsdpDescriptor is packed and
+    // the checksum reads its first 20 bytes, the ACPI 1.0 part every RSDP has.
     unsafe {
         let rsdp = &*(rsdp_address as *const RsdpDescriptor);
         if &rsdp.signature != RsdpDescriptor::SIGNATURE {

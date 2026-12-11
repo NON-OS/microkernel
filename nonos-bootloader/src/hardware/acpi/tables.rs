@@ -28,11 +28,18 @@ pub struct AcpiSdtHeader {
 }
 
 impl AcpiSdtHeader {
-    pub fn validate(&self) -> bool {
+    /// Whether the bytes of the table sum to zero.
+    ///
+    /// # Safety
+    /// `self` is a header in place in the table of the firmware, with the
+    /// `length` bytes it names mapped behind it: never a copy.
+    pub unsafe fn validate(&self) -> bool {
         let len = self.length as usize;
         if len < core::mem::size_of::<Self>() {
             return false;
         }
+        // SAFETY: the contract of this fn: `self` is in place in the firmware
+        // table with `len` bytes mapped behind it, `len` at least the header.
         let bytes = unsafe { core::slice::from_raw_parts(self as *const _ as *const u8, len) };
         bytes.iter().fold(0u8, |acc, &b| acc.wrapping_add(b)) == 0
     }

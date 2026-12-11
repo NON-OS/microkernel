@@ -25,6 +25,10 @@ pub fn parse_madt_cpu_count(madt_addr: u64) -> usize {
     if madt_addr == 0 {
         return 1;
     }
+    // SAFETY: `madt_addr` is the MADT find_madt_table found and validated in
+    // identity-mapped firmware memory; every read below stays inside the
+    // length its header gives (bounded by MADT_MAX_LEN), bytes are read as
+    // bytes and the flags word unaligned.
     unsafe {
         let hdr = &*(madt_addr as *const AcpiSdtHeader);
         let length = hdr.length as usize;
@@ -40,7 +44,8 @@ pub fn parse_madt_cpu_count(madt_addr: u64) -> usize {
                 break;
             }
             if entry_type == LAPIC_ENTRY_TYPE && entry_len >= 8 {
-                let flags = *((madt_addr + offset as u64 + 4) as *const u32);
+                let flags =
+                    core::ptr::read_unaligned((madt_addr + offset as u64 + 4) as *const u32);
                 if flags & LAPIC_FLAGS_ENABLED != 0 {
                     cpu_count += 1;
                 }

@@ -30,6 +30,10 @@ pub fn get_pixel(x: u32, y: u32) -> u32 {
         return 0;
     }
     let fb = FB_PTR.load(Ordering::Relaxed) as *const u32;
+    // SAFETY: FB_PTR is the GOP frame buffer, set with FB_WIDTH, FB_HEIGHT and FB_STRIDE when
+    // it was initialized (is_initialized); the pixel is inside the visible rectangle, checked
+    // just above, and the stride is at least the width (GOP PixelsPerScanLine), so the 32-bit
+    // pixel lies in the buffer.
     let native = unsafe { fb.offset((y * s + x) as isize).read_volatile() };
     convert_color(native)
 }

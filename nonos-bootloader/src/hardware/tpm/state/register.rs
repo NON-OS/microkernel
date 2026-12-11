@@ -19,16 +19,28 @@ use super::core::TpmState;
 impl TpmState {
     pub(crate) fn read_reg8(&self, offset: u32) -> u8 {
         let addr = (self.base + offset as u64) as *const u8;
+        // SAFETY: `base` is TPM_MMIO_BASE, the TCG platform fixed TIS/CRB
+        // window, identity mapped as MMIO while boot services run; every
+        // caller passes one of the register offsets inside its five 4 KiB
+        // locality windows, and the access is volatile at the width of the register.
         unsafe { core::ptr::read_volatile(addr) }
     }
 
     pub(crate) fn write_reg8(&self, offset: u32, value: u8) {
         let addr = (self.base + offset as u64) as *mut u8;
+        // SAFETY: `base` is TPM_MMIO_BASE, the TCG platform fixed TIS/CRB
+        // window, identity mapped as MMIO while boot services run; every
+        // caller passes one of the register offsets inside its five 4 KiB
+        // locality windows, and the access is volatile at the width of the register.
         unsafe { core::ptr::write_volatile(addr, value) }
     }
 
     pub(crate) fn read_reg32(&self, offset: u32) -> u32 {
         let addr = (self.base + offset as u64) as *const u32;
+        // SAFETY: `base` is TPM_MMIO_BASE, the TCG platform fixed TIS/CRB
+        // window, identity mapped as MMIO while boot services run; every
+        // caller passes one of the register offsets inside its five 4 KiB
+        // locality windows, and the access is volatile at the width of the register.
         unsafe { core::ptr::read_volatile(addr) }
     }
 
@@ -36,6 +48,10 @@ impl TpmState {
     /// not accept a byte write, so they need this rather than `write_reg8`.
     pub(crate) fn write_reg32(&self, offset: u32, value: u32) {
         let addr = (self.base + offset as u64) as *mut u32;
+        // SAFETY: `base` is TPM_MMIO_BASE, the TCG platform fixed TIS/CRB
+        // window, identity mapped as MMIO while boot services run; every
+        // caller passes one of the register offsets inside its five 4 KiB
+        // locality windows, and the access is volatile at the width of the register.
         unsafe { core::ptr::write_volatile(addr, value) }
     }
 }

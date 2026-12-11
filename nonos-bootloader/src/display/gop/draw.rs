@@ -31,6 +31,10 @@ pub fn put_pixel(x: u32, y: u32, color: u32) {
         return;
     }
     let fb = FB_PTR.load(Ordering::Relaxed) as *mut u32;
+    // SAFETY: FB_PTR is the GOP frame buffer, set with FB_WIDTH, FB_HEIGHT and FB_STRIDE when
+    // it was initialized (is_initialized); the pixel is inside the visible rectangle, checked
+    // just above, and the stride is at least the width (GOP PixelsPerScanLine), so the 32-bit
+    // pixel lies in the buffer.
     unsafe {
         fb.offset((y * s + x) as isize).write_volatile(convert_color(color));
     }
@@ -57,6 +61,10 @@ pub fn fill_rect(x: u32, y: u32, w: u32, h: u32, color: u32) {
             if px >= fw {
                 break;
             }
+            // SAFETY: FB_PTR is the GOP frame buffer, set with FB_WIDTH, FB_HEIGHT and
+            // FB_STRIDE when it was initialized (is_initialized); the pixel is inside the
+            // visible rectangle, checked just above, and the stride is at least the width
+            // (GOP PixelsPerScanLine), so the 32-bit pixel lies in the buffer.
             unsafe {
                 fb.offset((py * fs + px) as isize).write_volatile(nc);
             }

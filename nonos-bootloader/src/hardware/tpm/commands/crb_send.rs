@@ -64,6 +64,8 @@ pub(crate) fn crb_send(state: &TpmState, cmd: &[u8]) -> Result<(), TpmError> {
     // the physical address is directly writable, and the length was checked
     // against the buffer above.
     for (offset, byte) in cmd.iter().enumerate() {
+        // SAFETY: as above: `offset` is below the length of the command, which was
+        // checked against the buffer the registers of the part named.
         unsafe {
             core::ptr::write_volatile((buffer.addr as *mut u8).add(offset), *byte);
         }
