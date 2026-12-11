@@ -27,6 +27,7 @@ dependencies = [
  "agent_graph",
  "agent_tokens",
  "nonos_allowance",
+ "nonos_hash",
  "nonos_nox_config",
  "nonos_secp256k1",
  "serde_json",

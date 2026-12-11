@@ -25,6 +25,7 @@ use agent_graph::Unit;
 use super::args::Args;
 use super::base::read_base;
 use super::machine::{keyring, machine};
+use super::pins::{lock, pins};
 use super::project::{read_project, seal_root_of};
 use crate::engine::{Engines, Llama, ModelFile, Tide};
 use crate::forge::{resume_project, run_project, Config, Order, Outcome};
@@ -113,7 +114,9 @@ pub fn run(a: &Args, project: &Path, dir: &Path) -> Result<Outcome, String> {
     let mut engine = engine(a)?;
     let order = Order { project: &name, prompt: &prompt, seals: &seals, approver, base: &base };
     let keyring = &mut keyring(a)?;
-    match a.get("resume") == Some("on") && dir.join("log.ntge").exists() {
+    let resume = a.get("resume") == Some("on") && dir.join("log.ntge").exists();
+    lock(dir, &pins(a, &cfg.models)?, resume)?;
+    match resume {
         true => resume_project(&mut engine, keyring, &cfg, dir, &order),
         false => run_project(&mut engine, keyring, &cfg, dir, &order),
     }

@@ -24,6 +24,7 @@ use std::path::Path;
 use super::args::Args;
 use super::bench_one::one;
 use super::machine::keyring;
+use super::pins::{check_pins, keep_pins, pins};
 use super::run::{config, engine};
 use crate::bench::{projects, summary, Entry};
 
@@ -33,6 +34,8 @@ pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
     let only: Vec<&str> = a.get("only").map(|o| o.split(',').collect()).unwrap_or_default();
     let cfg = config(a)?;
     let mut llama = engine(a)?;
+    // Hashed once: the folder of each project keeps the same lock.
+    let pinned = pins(a, &cfg.models)?;
     let mut entries = Vec::new();
     for p in projects(suite)? {
         if !only.is_empty() && !only.iter().any(|o| p.name.starts_with(o)) {
@@ -40,10 +43,14 @@ pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
         }
         let dir = runs.join(&p.name);
         let resume = a.get("resume") == Some("on");
+        if resume {
+            check_pins(&dir, &pinned)?;
+        }
         let entry = match resume.then(|| kept(&dir)).transpose()?.flatten() {
             Some(e) => e,
             None => one(&mut llama, &cfg, &p, &dir, approver, resume, &mut keyring(a)?)?,
         };
+        keep_pins(&dir, &pinned)?;
         eprintln!(
             "{} tier {} autonomous {} ({}/{} sealed)",
             entry.name,

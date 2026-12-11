@@ -26,6 +26,7 @@ nonos_allowance = { path = "../nonos_allowance" }
 nonos_secp256k1 = { path = "../nonos_secp256k1" }
 nonos_nox_config = { path = "../nonos_nox_config" }
 serde_json = "1"
+nonos_hash = { path = "../nonos_hash" }
 agent_tokens = { path = "../agent_tokens" }
 # The engine, for the tiny model the proofs of the engine build (mounted from
 # tide_engine_proofs by #[path]), given a vocabulary to drive the Tide backend.

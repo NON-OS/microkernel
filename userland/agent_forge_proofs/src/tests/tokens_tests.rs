@@ -54,7 +54,14 @@ fn a_kept_result_that_does_not_read_stops_a_resumed_benchmark() {
     let kept = s.path().join("runs/01-adder");
     fs::create_dir_all(&kept).unwrap_or_else(|e| panic!("{e}"));
     fs::write(kept.join("result.json"), "{\"project\": ").unwrap_or_else(|e| panic!("{e}"));
-    fs::write(s.path().join("models"), "").unwrap_or_else(|e| panic!("{e}"));
+    // The role models are listed, so the bench gets as far as the kept result.
+    let gguf = s.path().join("m.gguf");
+    fs::write(&gguf, "m").unwrap_or_else(|e| panic!("{e}"));
+    let listed: String = ["deepseek-coder-1.3b", "qwen2.5-coder-1.5b", "qwen3-1.7b"]
+        .iter()
+        .map(|m| format!("{m} {}\n", gguf.display()))
+        .collect();
+    fs::write(s.path().join("models"), listed).unwrap_or_else(|e| panic!("{e}"));
     let at = |f: &str| s.path().join(f).display().to_string();
     let argv = ["--approver", &"00".repeat(32), "--models", &at("models"), "--resume", "on"];
     let args = Args::parse(argv.iter().map(|a| a.to_string())).unwrap_or_else(|e| panic!("{e}"));
